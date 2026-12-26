@@ -557,19 +557,75 @@ export const WORLD: ArticleGroup = {
         },
         { h: 'Capanna del cacciatore', when: 'hut.hunters' },
         {
-          p: 'Solo i [[tribe:2|Franchi]] costruiscono la [[building:work_hunter_hut|Capanna del cacciatore]]. Ci lavorano fino a {{hut.hunters}} cacciatori e un portatore. Seguono da soli le tracce della selvaggina, che non finisce mai, quindi non ti servono né un branco selvatico né un [[building:work_animal_farm|Allevamento]].',
+          p: 'I Franchi costruiscono la [[building:work_hunter_hut|Capanna del cacciatore]]. I suoi cacciatori trovano da soli la selvaggina, che non finisce mai, e la lavorano sul posto: [[article:hunter-hut|Capanna del cacciatore]].',
           when: 'hut.hunters',
+        },
+      ],
+      see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
+    },
+    {
+      id: 'hunter-hut',
+      name: 'Capanna del cacciatore',
+      lead: 'I cacciatori dei Franchi trovano da soli la selvaggina per la capanna, e non finisce mai. Non ti servono né un branco selvatico né un Allevamento.',
+      blocks: [
+        {
+          p: 'Solo i [[tribe:2|Franchi]] costruiscono la [[building:work_hunter_hut|Capanna del cacciatore]]. Ci lavorano fino a {{hut.hunters}} [[job:hunter|cacciatori]] e un [[job:carrier|trasportatore]]. Ogni cacciatore cerca per conto suo.',
+        },
+        { h: 'Dalla traccia alla carne' },
+        {
+          steps: [
+            "Il cacciatore esce dall'insediamento, a {{hut.near}}-{{hut.far}} esagoni dalla porta della capanna. Lì mette un laccio (circa {{hut.snareSeconds}} s) o si guarda intorno in cerca di orme (circa {{hut.trackSeconds}} s). Decide il caso, ma col tempo fa più o meno tanti lacci quante ricerche di orme.",
+            'Poi va nel posto successivo. Ognuno di questi segni lo avvicina a un animale, e la sua finestra mostra a che percentuale è arrivato. Un cacciatore solo, lontano dagli edifici, ha bisogno di circa {{hut.signsNovice}} segni da principiante e di circa {{hut.signsMaster}} da maestro.',
+            "Quando arriva in fondo, nei dintorni compare un animale, di solito entro {{hut.gameFar}} esagoni dall'ultimo segno. Il cacciatore lo insegue, e gli altri tuoi cacciatori glielo lasciano.",
+            "Porta l'animale intero alla capanna. Anche uno piccolo vale come un pezzo intero di [[good:game|Selvaggina]].",
+            'Nella capanna ne ricava lui stesso {{hut.meat}} [[good:meat|Carne]] e {{hut.leather}} [[good:leather|Cuoio]], e il trasportatore li porta in un magazzino.',
+          ],
+        },
+        { h: 'Cosa fa per primo' },
+        {
+          list: [
+            "Prima lavora la selvaggina che aspetta nella capanna. Poi caccia gli animali selvatici entro {{flag.hunter}} esagoni dalla capanna. Cerca tracce solo quando non c'è niente da cacciare.",
+            'Un ordine, un colpo, un allarme, la fame o la stanchezza lo staccano da un segno. Quello che ha già fatto non si perde, a meno che cambi mestiere.',
+            'Non ha bisogno di [[article:roads|cartelli]].',
+          ],
+        },
+        { h: 'Lacci e orme a terra' },
+        {
+          list: [
+            'Un laccio resta dove il cacciatore lo ha messo, le orme qualche esagono più in là, nella direzione in cui guardava.',
+            'Spariscono quando lo hanno portato a un animale, e al più tardi dopo {{hut.signMinutes}} min. Il progresso non si perde.',
+            'Puoi costruirci sopra.',
+          ],
+        },
+        { h: 'Dove costruire la capanna' },
+        {
+          table: {
+            head: ['Edificio più vicino', 'Quanto vale un segno'],
+            rows: [
+              ['{{hut.wild}} esagoni o più', '100%'],
+              ['{{hut.halfGap}} esagoni', '{{hut.halfSign}}%'],
+              ['Proprio accanto', '{{hut.townSign}}%'],
+            ],
+            num: [1],
+            foot: 'Contano gli edifici di tutti i giocatori.',
+          },
         },
         {
           list: [
-            "Il cacciatore mette lacci e legge le orme a {{hut.near}}-{{hut.far}} esagoni dalla porta della capanna. Ognuno caccia per conto suo. Un principiante trova un animale dopo circa {{hut.signsNovice}} di questi segni, un maestro dopo {{hut.signsMaster}}. La sua finestra mostra a che punto è. Se c'è un animale selvatico vicino, lo insegue subito.",
-            "Il cacciatore porta alla capanna l'animale intero e solo lì ne ricava {{hut.meat}} [[good:meat|Carne]] e {{hut.leather}} [[good:leather|Cuoio]]. Esperienza e attrezzo gli fanno ricavare di più, come a un artigiano. Quando nella capanna non c'è più posto per la Carne o per il Cuoio, i cacciatori li portano in un magazzino. Se nemmeno lì c'è posto per uno dei due, la sua eccedenza va persa e la caccia continua. Se non c'è posto né per la Carne né per il Cuoio, i cacciatori si fermano.",
-            "I segni valgono di più ad almeno {{hut.wild}} esagoni dagli edifici, e proprio accanto a un edificio solo il {{hut.townSign}}% di tanto. Quando l'insediamento cresce intorno alla capanna, i cacciatori vanno più lontano e cercano più a lungo. Il posto migliore per la capanna è ai margini.",
-            "La selvaggina compare lontano dagli edifici. Se intorno ci sono solo case, il cacciatore la insegue fuori dall'insediamento. Dipende anche dal territorio: capre nel deserto, capre e cervi in montagna, cervi sui prati e sulla neve.",
-            'Se dai al cacciatore una bandiera di lavoro, cerca le tracce intorno a quella. Porta comunque la preda alla capanna, quindi più la bandiera è lontana, più di rado ne porta una.',
-            'Tutte le tue capanne si dividono la selvaggina. Ogni cacciatore in più ne aggiunge meno, e dal {{hut.pastLast}}° in poi non si aggiunge nulla.',
+            "Il posto migliore è ai margini dell'insediamento. Quando le case crescono intorno alla capanna, i cacciatori vanno più lontano, fino a {{hut.outermost}} esagoni dalla porta, e cercano più a lungo. Solo se manca posto anche lì cercano tracce tra le case.",
+            'Il cacciatore non cerca dove dovrebbe fare un giro molto lungo, per esempio oltre un fiume con un guado lontano.',
+            "La selvaggina compare lontano dagli edifici. Se intorno ci sono solo case, il cacciatore la insegue fuori dall'insediamento.",
+            'Dipende anche dal territorio: capre nel deserto, capre e cervi in montagna, cervi sui prati e sulla neve.',
+            "Lo stato «Nessun posto per cercare tracce» significa che intorno alla capanna non c'è terreno libero o non ci si arriva. Aiuta una bandierina di lavoro più lontana dagli edifici.",
           ],
-          when: 'hut.hunters',
+        },
+        { h: 'Bandierina di lavoro' },
+        {
+          p: "Puoi dare al cacciatore una [[article:work-flag|bandierina di lavoro]]. Allora cerca intorno a quella, se può entro {{hut.flagNear}} esagoni. Porta comunque la preda alla capanna, quindi più la bandierina è lontana, più di rado ne porta una. Funziona anche in mezzo all'insediamento, ma lì i segni valgono meno.",
+        },
+        { h: 'Quanti cacciatori' },
+        {
+          p: 'Tutte le tue capanne si dividono la selvaggina. Ogni cacciatore in più ne aggiunge meno, e dal {{hut.pastLast}}° in poi non si aggiunge nulla.',
         },
         {
           table: {
@@ -582,10 +638,31 @@ export const WORLD: ArticleGroup = {
             ],
             num: [0, 1, 2],
           },
-          when: 'hut.hunters',
+        },
+        { h: 'Esperienza' },
+        {
+          list: [
+            'Il segno di un cacciatore esperto vale fino al {{hut.skill}}% in più, quindi trova prima un animale.',
+            'Quando lavora la preda, esperienza e attrezzo gli danno più pezzi, come a un artigiano nella bottega.',
+            'La preda più ricca che i Franchi ricavano dalla caccia non cambia quello che si ottiene nella capanna.',
+          ],
+        },
+        { h: 'Scaffali pieni' },
+        {
+          list: [
+            'La capanna contiene {{hut.bodies}} Selvaggina e {{hut.shelf}} ciascuno di Carne e Cuoio.',
+            "Quando non c'è più posto per la Carne o per il Cuoio, i cacciatori li portano da soli in un magazzino.",
+            "Se nemmeno lì c'è posto per uno dei due, la sua eccedenza va persa e la caccia continua. Se non c'è posto né per la Carne né per il Cuoio, i cacciatori si fermano.",
+          ],
         },
       ],
-      see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
+      see: [
+        'building:work_hunter_hut',
+        'job:hunter',
+        'article:wildlife',
+        'article:work-flag',
+        'article:exp-work',
+      ],
     },
     {
       id: 'livestock',

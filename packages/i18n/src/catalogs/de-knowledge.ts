@@ -616,6 +616,7 @@ export const deKnowledge = {
       vehicles: 'Mechanik: Fahrzeuge und Schiffe',
       heroes: 'Mechanik: Helden',
       wildlife: 'Mechanik: Wildtiere',
+      'hunter-hut': 'Mechanik: Jagdhütte',
     },
   },
   figures: {

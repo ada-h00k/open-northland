@@ -614,6 +614,7 @@ export const itKnowledge = {
       vehicles: 'Meccaniche: veicoli e navi',
       heroes: 'Meccaniche: eroi',
       wildlife: 'Meccaniche: animali selvatici',
+      'hunter-hut': 'Meccaniche: Capanna del cacciatore',
     },
   },
   figures: {

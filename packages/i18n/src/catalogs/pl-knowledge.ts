@@ -588,6 +588,7 @@ export const plKnowledge = {
       vehicles: 'Mechanika: pojazdy i statki',
       heroes: 'Mechanika: bohaterowie',
       wildlife: 'Mechanika: dzikie zwierzęta',
+      'hunter-hut': 'Mechanika: Chata myśliwego',
     },
   },
   figures: {

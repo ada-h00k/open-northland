@@ -588,6 +588,7 @@ export const enKnowledge = {
       vehicles: 'Mechanics: vehicles and ships',
       heroes: 'Mechanics: heroes',
       wildlife: 'Mechanics: wild animals',
+      'hunter-hut': "Mechanics: Hunter's Hut",
     },
   },
   figures: {

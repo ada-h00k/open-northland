@@ -371,7 +371,11 @@ export function renderBuilding(context: KnowledgeContext, building: KnowledgeBui
       case 'health':
         return healthBlock(context, building);
       case 'links':
-        return articleLinks(context, { kind: 'building', id: building.id }, []);
+        return articleLinks(
+          context,
+          { kind: 'building', id: building.id },
+          building.row.game === undefined ? [] : ['hunter-hut'],
+        );
       case 'origin':
         return originBlock(building.help);
     }

@@ -579,6 +579,7 @@ export const chtKnowledge = {
       vehicles: '機制：載具與船隻',
       heroes: '機制：英雄',
       wildlife: '機制：野生動物',
+      'hunter-hut': '機制：獵人小屋',
     },
   },
   figures: {

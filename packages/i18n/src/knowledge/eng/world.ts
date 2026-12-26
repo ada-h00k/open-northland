@@ -529,19 +529,75 @@ export const WORLD: ArticleGroup = {
         },
         { h: "Hunter's Hut", when: 'hut.hunters' },
         {
-          p: "Only the [[tribe:2|Franks]] build the [[building:work_hunter_hut|Hunter's Hut]]. Up to {{hut.hunters}} Hunters and a Carrier work there. They track down game for it themselves, and it never runs out, so you need neither a wild herd nor a [[building:work_animal_farm|Cattle Farm]].",
+          p: "The Franks build the [[building:work_hunter_hut|Hunter's Hut]]. Its Hunters track down game themselves, never run out of it, and dress it on the spot: [[article:hunter-hut|Hunter's Hut]].",
           when: 'hut.hunters',
+        },
+      ],
+      see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
+    },
+    {
+      id: 'hunter-hut',
+      name: "Hunter's Hut",
+      lead: "The Franks' Hunters track down game for the hut themselves, and it never runs out. You need neither a wild herd nor a Cattle Farm.",
+      blocks: [
+        {
+          p: "Only the [[tribe:2|Franks]] build the [[building:work_hunter_hut|Hunter's Hut]]. Up to {{hut.hunters}} [[job:hunter|Hunters]] and a [[job:carrier|Carrier]] work there. Each Hunter tracks on his own account.",
+        },
+        { h: 'From trail to meat' },
+        {
+          steps: [
+            'The Hunter goes out past the settlement, {{hut.near}}-{{hut.far}} hexes from the door of the hut. There he sets a snare (about {{hut.snareSeconds}} s) or looks round for tracks (about {{hut.trackSeconds}} s). Chance decides, but in time he does about as many of each.',
+            'Then he goes on to the next spot. Each such sign brings him closer to an animal, and his window shows how many percent he has tracked. The only Hunter, far from buildings, needs about {{hut.signsNovice}} signs at first and about {{hut.signsMaster}} as a master.',
+            'When he gets there, an animal shows up nearby, usually within {{hut.gameFar}} hexes of the last sign. The Hunter goes after it, and your other Hunters leave it to him.',
+            'He carries the kill to the hut whole. Even a small animal counts as a whole piece of [[good:game|Game]].',
+            'In the hut he dresses it himself into {{hut.meat}} [[good:meat|Meat]] and {{hut.leather}} [[good:leather|Leather]], and the Carrier takes them to a store.',
+          ],
+        },
+        { h: 'What he does first' },
+        {
+          list: [
+            'First he dresses the game waiting in the hut. Then he hunts wild animals within {{flag.hunter}} hexes of the hut. He looks for trails only when there is nothing to hunt.',
+            'An order, a blow, an alarm, hunger or fatigue takes him off a sign. What he has tracked so far is kept, unless he changes his trade.',
+            'He needs no [[article:roads|signposts]].',
+          ],
+        },
+        { h: 'Snares and tracks on the ground' },
+        {
+          list: [
+            'A snare lies where the Hunter set it, tracks a few hexes off, the way he was looking.',
+            'They go once they have led him to an animal, and after {{hut.signMinutes}} min at the latest. That takes nothing off his progress.',
+            'You can build over them.',
+          ],
+        },
+        { h: 'Where to build the hut' },
+        {
+          table: {
+            head: ['Nearest building', 'What a sign is worth'],
+            rows: [
+              ['{{hut.wild}} hexes or more', '100%'],
+              ['{{hut.halfGap}} hexes', '{{hut.halfSign}}%'],
+              ['Right beside it', '{{hut.townSign}}%'],
+            ],
+            num: [1],
+            foot: "Every player's buildings count.",
+          },
         },
         {
           list: [
-            'The Hunter sets snares and reads tracks {{hut.near}}-{{hut.far}} hexes from the door of the hut. Each one hunts on his own account. A novice comes upon an animal after about {{hut.signsNovice}} such signs, a master after {{hut.signsMaster}}. His window shows how far he has got. When a wild animal is close by, he goes after it at once.',
-            'The Hunter carries the whole animal to the hut and only there dresses it into {{hut.meat}} [[good:meat|Meat]] and {{hut.leather}} [[good:leather|Leather]]. Experience and a tool give him more, as they do a craftsman. When the hut runs out of room for the Meat or the Leather, the Hunters carry it to a store. If no store has room for one of the two either, its surplus is lost and the hunt goes on. When there is no room left for both, the Hunters stop.',
-            'Signs are worth most at least {{hut.wild}} hexes from buildings, and right beside a building only {{hut.townSign}}% of that. Once the settlement grows round the hut, the Hunters walk farther and track longer. The edge of the settlement is the best place for it.',
-            'The game shows up away from buildings. With nothing but houses around, the Hunter goes after it out of the settlement. It also depends on the country: goats in the desert, goats and deer in the mountains, deer on meadows and snow.',
-            'A Hunter you give a work flag looks for trails around it instead. He still carries his kill to the hut, so the farther the flag, the less often he brings one.',
-            'All your huts share the game. Each further Hunter adds less of it, and from the {{hut.pastLast}}th on nothing is added.',
+            'The edge of the settlement is best. Once houses grow round the hut, the Hunters walk farther, up to {{hut.outermost}} hexes from the door, and track longer. Only when there is no room there either do they look for trails between the houses.',
+            'A Hunter does not track where he would have to go a long way round, as across a river with a distant ford.',
+            'The game shows up away from buildings. With nothing but houses around, the Hunter goes after it out of the settlement.',
+            'It also depends on the country: goats in the desert, goats and deer in the mountains, deer on meadows and snow.',
+            'The status "Nowhere to look for trails" means there is no open ground round the hut, or no way to it. A work flag farther from the buildings helps.',
           ],
-          when: 'hut.hunters',
+        },
+        { h: 'Work flag' },
+        {
+          p: 'You can give a Hunter a [[article:work-flag|work flag]]. He then tracks around it, within {{hut.flagNear}} hexes if he can. He still carries his kill to the hut, so the farther the flag, the less often he brings one. A flag in the middle of the settlement works too, but signs are worth less there.',
+        },
+        { h: 'How many Hunters' },
+        {
+          p: 'All your huts share the game. Each further Hunter adds less of it, and from the {{hut.pastLast}}th on nothing is added.',
         },
         {
           table: {
@@ -554,10 +610,31 @@ export const WORLD: ArticleGroup = {
             ],
             num: [0, 1, 2],
           },
-          when: 'hut.hunters',
+        },
+        { h: 'Experience' },
+        {
+          list: [
+            "An experienced Hunter's sign is worth up to {{hut.skill}}% more, so he comes upon an animal sooner.",
+            'When he dresses it, experience and a tool give him more pieces, as they do a craftsman in a workshop.',
+            'The bigger kill the Franks take from a hunt does not change what dressing gives in the hut.',
+          ],
+        },
+        { h: 'Full shelves' },
+        {
+          list: [
+            'The hut holds {{hut.bodies}} Game and {{hut.shelf}} each of Meat and Leather.',
+            'When it runs out of room for the Meat or the Leather, the Hunters carry it to a store themselves.',
+            'If no store has room for one of the two either, its surplus is lost and the hunt goes on. When there is no room left for both, the Hunters stop.',
+          ],
         },
       ],
-      see: ['article:damage', 'article:gathering', 'article:livestock', 'job:hunter'],
+      see: [
+        'building:work_hunter_hut',
+        'job:hunter',
+        'article:wildlife',
+        'article:work-flag',
+        'article:exp-work',
+      ],
     },
     {
       id: 'livestock',

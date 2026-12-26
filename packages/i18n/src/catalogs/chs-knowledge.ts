@@ -579,6 +579,7 @@ export const chsKnowledge = {
       vehicles: '机制：载具与船只',
       heroes: '机制：英雄',
       wildlife: '机制：野生动物',
+      'hunter-hut': '机制：猎人小屋',
     },
   },
   figures: {

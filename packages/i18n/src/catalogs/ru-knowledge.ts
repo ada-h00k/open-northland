@@ -587,6 +587,7 @@ export const ruKnowledge = {
       vehicles: 'Механика: машины и корабли',
       heroes: 'Механика: герои',
       wildlife: 'Механика: дикие животные',
+      'hunter-hut': 'Механика: Охотничья хижина',
     },
   },
   figures: {
