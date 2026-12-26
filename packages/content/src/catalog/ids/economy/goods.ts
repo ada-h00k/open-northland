@@ -201,8 +201,9 @@ const BERSERKER_RAGE = {
 /** The agility potion's sips: it costs what the healing potion costs and holds as many. Our balance. */
 const AGILITY_SIPS = HEALING_POTION_USES;
 /** Our balance. The dodge chance was measured at 60 and 75 percent with unarmoured long swords charging long
- *  bows: twenty swords under the draught lose to forty bowmen at 60 and beat them at 75. */
-const AGILITY_EFFECT = { seconds: 30, dodgeChancePct: 70, hasteSeconds: 10, walkPacePct: 130 } as const;
+ *  bows: twenty swords under the draught lose to forty bowmen at 60 and beat them at 75. A step takes whole
+ *  ticks, rounded up, so 130 percent would leave the four-tick step of a shod soldier as it is. */
+const AGILITY_EFFECT = { seconds: 30, dodgeChancePct: 70, hasteSeconds: 10, walkPacePct: 135 } as const;
 /** Beer, our balance: sips to a mug and the seconds one sip keeps the company bar from falling. */
 const BEER_SIPS = 3;
 const BEER_COMPANY_HOLD_SECONDS = 600;

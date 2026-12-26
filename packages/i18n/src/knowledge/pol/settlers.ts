@@ -780,7 +780,7 @@ export const SETTLERS: ArticleGroup = {
             'Łyk wypija sam, w miejscu, każdy kto ją nosi, w chwili gdy zrani go strzała. Ta strzała zadaje jeszcze obrażenia. Bohater może ją nosić.',
             'Przez {{agility.seconds}} s po łyku każda strzała, która miałaby go trafić, z dowolnej strony, ma {{agility.dodgePct}}% szansy przelecieć obok i wbić się w ziemię za nim. Tarcza krótkiego miecza działa osobno i próbuje pierwsza.',
             'Strzała, która go minęła, może jeszcze trafić kogoś, kto stoi za nim, jak każda chybiona.',
-            'Przez pierwsze {{agility.hasteSeconds}} s po łyku chodzi o {{agility.walkPct}}% szybciej.',
+            'Przez pierwsze {{agility.hasteSeconds}} s po łyku chodzi nawet o {{agility.walkPct}}% szybciej.',
             'Unika tylko strzał i bełtów. Ciosy w walce wręcz, rzucane oszczepy i toporki oraz kamienie katapult trafiają jak zwykle.',
             'Gdy działanie minie, następna rana od strzały wypija kolejny łyk.',
             'Postać pod działaniem mikstury okrywa jasna, turkusowa poświata.',
