@@ -93,7 +93,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             "Con una [[good:parchment|Pergamena]] nella borsa ogni lavoro del mestiere di chi la porta conta ×{{parchment.factor}}. L'esperienza di combattimento, l'addestramento a monete e la [[building:school|Scuola]] restano come sono. Sui veicoli aumenta solo l'efficienza, i requisiti contano come al solito.",
             "Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere: {{parchment.wood}} alberi, {{parchment.craft}} pezzi di argilla o pietra, {{parchment.workshop}} cicli di bottega o {{parchment.build}} colpi di martello. Una seconda Pergamena nella stessa borsa aspetta che la prima si consumi.",
-            "Il [[job:sewer|Sarto]] la fa nella [[building:work_tailor_01|Bottega del sarto 2]] con {{parchment.leather}} [[good:leather|Cuoio]] quando ha Cucito: {{parchment.need}} volte, come per una [[good:armor_wool|Tunica]]. Ogni nazione la fa. Il comando Pergamena dell'Assistente la dà ai lavoratori il cui mestiere accumula esperienza, mai a soldati, [[job:carrier|Trasportatori]], [[job:trader|Mercanti]], [[job:priest|Sacerdoti]] o [[job:scout|Esploratori]].",
+            "Il [[job:sewer|Sarto]] la fa con {{parchment.leather}} [[good:leather|Cuoio]] già nella [[building:work_tailor_00|Bottega del sarto 1]], senza esperienza, proprio come le [[good:shoes|Scarpe]]. Ogni nazione la fa. Il comando Pergamena dell'Assistente la dà ai lavoratori il cui mestiere accumula esperienza, mai a soldati, [[job:carrier|Trasportatori]], [[job:trader|Mercanti]], [[job:priest|Sacerdoti]] o [[job:scout|Esploratori]].",
           ],
         },
         {

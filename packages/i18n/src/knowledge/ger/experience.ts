@@ -88,7 +88,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers ×{{parchment.factor}}. Kampferfahrung, Münzdrill und [[building:school|Schule]] bleiben, wie sie sind. Beim Fahrzeugbau hebt es nur die Leistung, die Voraussetzungen zählen wie sonst.',
             'Es nutzt sich mit der Erfahrung ab, die es hinzufügt, und reicht so in jedem Beruf gleich lange: {{parchment.wood}} Bäume, {{parchment.craft}} Stück Lehm oder Bruchstein, {{parchment.workshop}} Werkstattzyklen oder {{parchment.build}} Hammerschläge. Ein zweites Pergament in derselben Tasche wartet, bis das erste verbraucht ist.',
-            'Der [[job:sewer|Näher]] fertigt es in der [[building:work_tailor_01|Näherei (Stufe 2)]] aus {{parchment.leather}} [[good:leather|Leder]], sobald er Nähen: {{parchment.need}} Mal hat, wie für einen [[good:armor_wool|Waffenrock]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Arbeitern, deren Beruf Erfahrung sammelt, nie Soldaten, [[job:carrier|Trägern]], [[job:trader|Händlern]], [[job:priest|Priestern]] oder [[job:scout|Kundschaftern]].',
+            'Der [[job:sewer|Näher]] fertigt es aus {{parchment.leather}} [[good:leather|Leder]] schon in der [[building:work_tailor_00|Näherei (Stufe 1)]], ohne Erfahrung, genau wie [[good:shoes|Schuhe]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Arbeitern, deren Beruf Erfahrung sammelt, nie Soldaten, [[job:carrier|Trägern]], [[job:trader|Händlern]], [[job:priest|Priestern]] oder [[job:scout|Kundschaftern]].',
           ],
         },
         {

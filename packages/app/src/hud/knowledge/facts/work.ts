@@ -545,7 +545,6 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'parchment.workshop': whole((base) => parchmentWorks(base, 'smith_general')),
   'parchment.build': whole((base) => parchmentWorks(base, 'builder_general')),
   'parchment.leather': whole((base) => recipeAmountOf(base, PARCHMENT, 'leather')),
-  'parchment.need': whole((base) => goodNeed(base, PARCHMENT)),
   'school.seats': whole((base) => buildingOf(base, 'school')?.schoolSize),
   'practice.session': whole(systems.PRACTICE_SESSION_PCT),
   'practice.cooldownMinutes': whole(minutes(systems.PRACTICE_COOLDOWN_TICKS)),

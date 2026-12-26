@@ -113,7 +113,7 @@ export const itContent = {
   },
   goodHelp: {
     parchment:
-      "La Pergamena la fa il Sarto nella Bottega del sarto 2 con il cuoio, quando ha l'esperienza che serve per una tunica. Un lavoratore che la porta guadagna più esperienza da ogni lavoro del suo mestiere finché non si consuma. Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere. L'esperienza di combattimento non conta.",
+      "La Pergamena la fa il Sarto con il cuoio, proprio come le scarpe: già nella prima Bottega del sarto e senza esperienza. Un lavoratore che la porta guadagna più esperienza da ogni lavoro del suo mestiere finché non si consuma. Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere. L'esperienza di combattimento non conta.",
     balm_heal:
       "Il balsamo curativo lo prepara solo il druido egizio, nella grande capanna dell'alchimista, con acqua ed erbe. Chi lo porta se ne spalma un po' da solo quando una ferita gli fa scendere la salute sotto una soglia. Non cura subito: la salute torna piano per un certo tempo, e una pozione di guarigione agisce più in fretta.",
     potion_berserker:

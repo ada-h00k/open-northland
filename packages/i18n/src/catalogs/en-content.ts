@@ -115,7 +115,7 @@ export const enContent = {
   /** The Knowledge description of each good the pack's help text does not cover, by good slug. */
   goodHelp: {
     parchment:
-      "Parchment is made by the Tailor in the Tailor's Workshop 2 from leather, once he has the experience a tunic needs. A worker who carries it gains more experience from every work of his trade until it is used up. It wears by the experience it adds, so it lasts as long in every trade. Combat experience does not count.",
+      "Parchment is made by the Tailor from leather, just like shoes: in the first Tailor's Workshop already and without any experience. A worker who carries it gains more experience from every work of his trade until it is used up. It wears by the experience it adds, so it lasts as long in every trade. Combat experience does not count.",
     balm_heal:
       "The healing balm is mixed only by the Egyptian druid, in the large alchemist's hut, from water and herbs. Whoever carries it rubs some in by himself once a wound takes his health below a mark. It does not heal at once: his health comes back slowly over a while, and a healing potion works faster.",
     potion_berserker:

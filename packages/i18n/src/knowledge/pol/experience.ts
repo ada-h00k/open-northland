@@ -83,7 +83,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'Z [[good:parchment|Pergaminem]] w torbie każda praca zawodu jego właściciela liczy się ×{{parchment.factor}}. Doświadczenie bojowe, trening za monety i [[building:school|Szkoła]] zostają bez zmian. Przy budowie pojazdów podnosi tylko wydajność, a wymogi liczą się zwykle.',
             'Zużywa się z doświadczeniem, które dodaje, więc w każdym zawodzie starcza na tyle samo: {{parchment.wood}} drzew, {{parchment.craft}} sztuk gliny lub kamienia, {{parchment.workshop}} cykli warsztatu albo {{parchment.build}} uderzeń młotkiem. Drugi Pergamin w tej samej torbie czeka, aż pierwszy się zużyje.',
-            '[[job:sewer|Krawiec]] robi go w [[building:work_tailor_01|Zakładzie krawieckim (poziom 2)]] z {{parchment.leather}} [[good:leather|Skóry]], gdy ma Szycie: {{parchment.need}} razy, tyle co do [[good:armor_wool|Tuniki]]. Robi go każda nacja. Przełącznik Pergamin w Asystencie daje go pracownikom, których zawód zdobywa doświadczenie, nigdy żołnierzom, [[job:carrier|Tragarzom]], [[job:trader|Kupcom]], [[job:priest|Kapłanom]] ani [[job:scout|Zwiadowcom]].',
+            '[[job:sewer|Krawiec]] robi go z {{parchment.leather}} [[good:leather|Skóry]] już w [[building:work_tailor_00|Zakładzie krawieckim (poziom 1)]], bez doświadczenia, tak jak [[good:shoes|Buty]]. Robi go każda nacja. Przełącznik Pergamin w Asystencie daje go pracownikom, których zawód zdobywa doświadczenie, nigdy żołnierzom, [[job:carrier|Tragarzom]], [[job:trader|Kupcom]], [[job:priest|Kapłanom]] ani [[job:scout|Zwiadowcom]].',
           ],
         },
         {

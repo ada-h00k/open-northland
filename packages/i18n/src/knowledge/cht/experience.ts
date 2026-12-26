@@ -78,7 +78,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             '包裡有[[good:parchment|羊皮紙]]時，攜帶者本職業的每項工作按×{{parchment.factor}}計算。戰鬥經驗、金幣訓練和[[building:school|學校]]不受影響。造載具時只提高效率，解鎖條件照常計算。',
             '它隨所加經驗消耗，因此在各職業中持續得一樣久：{{parchment.wood}}棵樹、{{parchment.craft}}份黏土或石料、{{parchment.workshop}}個作坊週期或{{parchment.build}}次錘擊。同一個包裡的第二張羊皮紙要等第一張用完。',
-            '[[job:sewer|裁縫]]在[[building:work_tailor_01|二級裁縫鋪]]用{{parchment.leather}}份[[good:leather|皮革]]製作，前提是他已有縫紉：{{parchment.need}}次，與[[good:armor_wool|布甲]]相同。每個民族都能製作。助手的羊皮紙開關只把它發給會累積經驗的職業的工人，從不發給士兵、[[job:carrier|搬運工]]、[[job:trader|商人]]、[[job:priest|祭司]]或[[job:scout|偵察兵]]。',
+            '[[job:sewer|裁縫]]在[[building:work_tailor_00|一級裁縫鋪]]即可用{{parchment.leather}}份[[good:leather|皮革]]製作，無需經驗，與[[good:shoes|鞋子]]相同。每個民族都能製作。助手的羊皮紙開關只把它發給會累積經驗的職業的工人，從不發給士兵、[[job:carrier|搬運工]]、[[job:trader|商人]]、[[job:priest|祭司]]或[[job:scout|偵察兵]]。',
           ],
         },
         {

@@ -112,7 +112,7 @@ export const deContent = {
   },
   goodHelp: {
     parchment:
-      'Pergament fertigt der Näher in der Näherei (Stufe 2) aus Leder, sobald er die Erfahrung für einen Waffenrock hat. Ein Arbeiter, der es trägt, sammelt bei jeder Arbeit seines Berufs mehr Erfahrung, bis es verbraucht ist. Es nutzt sich mit der hinzugefügten Erfahrung ab und reicht so in jedem Beruf gleich lange. Kampferfahrung zählt nicht.',
+      'Pergament fertigt der Näher aus Leder, genau wie Schuhe: schon in der ersten Näherei und ohne Erfahrung. Ein Arbeiter, der es trägt, sammelt bei jeder Arbeit seines Berufs mehr Erfahrung, bis es verbraucht ist. Es nutzt sich mit der hinzugefügten Erfahrung ab und reicht so in jedem Beruf gleich lange. Kampferfahrung zählt nicht.',
     balm_heal:
       'Den Heilbalsam rührt nur der ägyptische Druide in der großen Alchemistenhütte an, aus Wasser und Kräutern. Wer ihn trägt, reibt sich von selbst etwas davon ein, sobald eine Wunde seine Gesundheit unter eine Schwelle drückt. Er heilt nicht sofort: Die Gesundheit kehrt über eine Weile langsam zurück, ein Heiltrank wirkt schneller.',
     potion_berserker:

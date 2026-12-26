@@ -570,7 +570,7 @@ export const plKnowledge = {
       sewer_general: 'Szycie',
       farmer_general: 'Rolnictwo',
       miller_general: 'Mielenie',
-      baker_general: 'Pieczenie',
+      baker_general: 'Piekarstwo',
       brewer_general: 'Warzenie',
       herb_general: 'Ogrodnictwo',
       druid_general: 'Alchemia',

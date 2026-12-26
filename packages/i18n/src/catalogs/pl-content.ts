@@ -112,7 +112,7 @@ export const plContent = {
   },
   goodHelp: {
     parchment:
-      'Pergamin robi Krawiec w Zakładzie krawieckim (poziom 2) ze skóry, gdy ma już doświadczenie potrzebne do tuniki. Pracownik, który go nosi, zdobywa więcej doświadczenia z każdej pracy swojego zawodu, aż pergamin się zużyje. Zużywa się z dodanym doświadczeniem, więc w każdym zawodzie starcza na tyle samo. Doświadczenie bojowe się nie liczy.',
+      'Pergamin robi Krawiec ze skóry, tak jak buty: od pierwszego Zakładu krawieckiego i bez doświadczenia. Pracownik, który go nosi, zdobywa więcej doświadczenia z każdej pracy swojego zawodu, aż pergamin się zużyje. Zużywa się z dodanym doświadczeniem, więc w każdym zawodzie starcza na tyle samo. Doświadczenie bojowe się nie liczy.',
     balm_heal:
       'Balsam Leczniczy uciera tylko egipski druid w dużej chatce alchemika, z wody i ziół. Kto go nosi, sam wciera porcję, gdy rana obniży jego zdrowie poniżej progu. Nie leczy od razu: zdrowie wraca powoli przez dłuższą chwilę, a Mikstura Lecznicza działa szybciej.',
     potion_berserker:
