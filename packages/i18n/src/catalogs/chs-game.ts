@@ -1298,8 +1298,6 @@ export const chsGame = {
         graceUnits: '恩典',
         graceTooltip:
           '你的所有神庙共用这份储备。用它支付的仪式在“行动”里举行。\n祭司献上：{good}。每件可得：{grace}。',
-        gatherers: '积攒恩典的祭司：{gatherers} / {priests}',
-        gatherersTooltip: '每名祭司的任务单独设置：在工作人员中点击他，然后在“生产”里选择。',
         tasks: {
           bless: { label: '祝福', tooltip: '祝福神庙附近的士兵。' },
           grace: { label: '恩典', tooltip: '积攒恩典，献上：{good}。如果同时要祝福，则先祝福。' },

@@ -1346,9 +1346,6 @@ export const plGame = {
         graceUnits: 'łaski',
         graceTooltip:
           'Zapas wspólny dla wszystkich twoich Świątyń. Obrzędy za łaskę odprawisz w Akcjach.\nKapłani składają w ofierze: {good}. Każda sztuka daje: {grace}.',
-        gatherers: 'Kapłani zbierający łaskę: {gatherers} / {priests}',
-        gatherersTooltip:
-          'Zadania wybierzesz osobno dla każdego Kapłana: kliknij go w obsadzie i ustaw je w sekcji Produkcja.',
         tasks: {
           bless: { label: 'Błogosławieństwa', tooltip: 'Błogosławi żołnierzy w pobliżu Świątyni.' },
           grace: {

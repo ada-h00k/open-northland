@@ -18,7 +18,6 @@ import {
   type RoundButtonModel,
 } from '@open-northland/ui/parts/round-button';
 import { createSection } from '@open-northland/ui/parts/section';
-import { createSwitch } from '@open-northland/ui/parts/switch';
 import {
   PRODUCTION_COUNT_MAX,
   PRODUCTION_UNLIMITED,
@@ -95,7 +94,7 @@ const PRODUCTION_FOLDED_MAX = 3;
 
 /** Production: one row per product the trade makes or gathers here, the good's button, its name, and
  *  its counter, or for a locked product a lock seal on the good and a note in the counter's place. A
- *  priest's rows are his tasks, each with a switch. Open in full for every person; folds behind its
+ *  priest's rows are his tasks, which have no counter. Open in full for every person; folds behind its
  *  "N more" toggle only when the panel asks, and opens again for another person. */
 export interface ProductionSection {
   readonly element: HTMLElement;
@@ -185,22 +184,20 @@ export function createProductionSection(
     };
   };
 
-  const taskView = ({ task, label, tooltip }: PriestTaskRow): RowView => {
+  const taskView = ({ task, label }: PriestTaskRow): RowView => {
     const item = element('li', 'on-prod-row');
     let on = true;
     const order = (next: components.PriestTaskOrder): void => actions.setPriestTask(id(), task, next);
-    const turn = (next: boolean): void => order(next ? 'on' : 'off');
     const face = createRoundButton(
       'good',
       (event) => {
-        if (event.ctrlKey || event.metaKey) turn(!on);
+        if (event.ctrlKey || event.metaKey) order(on ? 'off' : 'on');
         else order('only');
       },
       deps.icons,
     );
     const name = element('span', 'on-prod-row__name', label);
-    const toggle = createSwitch(label, tooltip, turn);
-    item.append(face.element, name, toggle.element);
+    item.append(face.element, name);
     return {
       item,
       update(production, index, refused): void {
@@ -209,8 +206,6 @@ export function createProductionSection(
         on = row.count > 0;
         face.update(taskButton(row, refused));
         setClass(item, 'on-prod-row--stopped', !on);
-        setTip(toggle.element, refused ?? tooltip);
-        toggle.update(on, refused === undefined);
       },
     };
   };

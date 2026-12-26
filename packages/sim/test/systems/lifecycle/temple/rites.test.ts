@@ -281,6 +281,27 @@ describe('planPriest - priests burn units for grace', () => {
     expect(sim.world.has(priest, PriestTasks)).toBe(false);
   });
 
+  it('keeps the tasks on a move between temples, and starts a newly posted priest on both', () => {
+    const sim = fresh();
+    const [first, second] = [60, 80].map((at) => houseAt(sim, RITE_TEMPLE, at, 60, 0));
+    if (first === undefined || second === undefined) throw new Error('no temples');
+    const priest = personAt(sim, PRIEST, 60, { workplace: first });
+    const post = (building: Entity): void => {
+      sim.enqueueSetup({ kind: 'assignWorker', entity: priest, building, jobPriority: [PRIEST] });
+      sim.step();
+      expect(sim.world.get(priest, JobAssignment).workplace).toBe(building);
+    };
+    sim.step();
+    sim.enqueueSetup({ kind: 'setPriestTask', entity: priest, task: 'grace', order: 'only' });
+    post(second);
+    expect(sim.world.get(priest, PriestTasks)).toEqual({ bless: false, grace: true });
+
+    sim.enqueueSetup({ kind: 'unassignWorker', entity: priest });
+    sim.step();
+    post(first);
+    expect(sim.world.has(priest, PriestTasks)).toBe(false);
+  });
+
   it.each([
     ['a priest', PRIEST],
     ['the porter', RITE_PORTER],

@@ -1381,9 +1381,6 @@ export const itGame = {
         graceUnits: 'grazia',
         graceTooltip:
           'Una riserva comune a tutti i tuoi templi. I riti che paga si celebrano tra le Azioni.\nI sacerdoti offrono: {good}. Ogni pezzo dà: {grace}.',
-        gatherers: 'Sacerdoti che raccolgono grazia: {gatherers} / {priests}',
-        gatherersTooltip:
-          'Ogni sacerdote ha i propri compiti: cliccalo tra i lavoratori e impostali in Produzione.',
         tasks: {
           bless: { label: 'Benedizioni', tooltip: 'Benedice i soldati vicino al tempio.' },
           grace: {

@@ -1451,9 +1451,6 @@ export const deGame = {
         graceUnits: 'Gnade',
         graceTooltip:
           'Ein Vorrat für alle deine Tempel. Die Riten dafür hältst du unter Aktionen ab.\nDie Priester opfern: {good}. Jedes Stück gibt: {grace}.',
-        gatherers: 'Priester, die Gnade sammeln: {gatherers} / {priests}',
-        gatherersTooltip:
-          'Jeder Priester hat eigene Aufgaben: Klicke ihn unter den Arbeitern an und stelle sie unter Produktion ein.',
         tasks: {
           bless: { label: 'Segnen', tooltip: 'Segnet die Soldaten in der Nähe des Tempels.' },
           grace: {

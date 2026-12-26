@@ -33,8 +33,10 @@ describe("the production section of a priest's panel", () => {
   );
   const rowOf = (task: components.PriestTask): Element | undefined =>
     [...section.element.querySelectorAll('.on-prod-row')].find((item) => item.textContent === task);
-  const switchOf = (task: components.PriestTask) =>
-    rowOf(task)?.querySelector<HTMLElement>('[role="switch"]');
+  const press = (task: components.PriestTask, ctrlKey: boolean) =>
+    rowOf(task)
+      ?.querySelector('.on-round')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey }));
 
   beforeEach(() => {
     setPriestTask.mockClear();
@@ -42,30 +44,27 @@ describe("the production section of a priest's panel", () => {
     section.update(model, true);
   });
 
-  it('shows each task as a switch and turns the pressed one alone', () => {
-    expect(switchOf('bless')?.getAttribute('aria-checked')).toBe('true');
-    expect(switchOf('grace')?.getAttribute('aria-checked')).toBe('false');
-    switchOf('grace')?.click();
-    switchOf('bless')?.click();
+  it('dims the task he leaves', () => {
+    const dimmed = components.PRIEST_TASKS.map((task) =>
+      rowOf(task)?.classList.contains('on-prod-row--stopped'),
+    );
+    expect(dimmed).toEqual([false, true]);
+  });
+
+  it("sets the task alone with its picture, and with Ctrl turns it as a good's button does", () => {
+    press('grace', false);
+    press('grace', true);
+    press('bless', true);
     expect(setPriestTask.mock.calls).toEqual([
+      [PRIEST, 'grace', 'only'],
       [PRIEST, 'grace', 'on'],
       [PRIEST, 'bless', 'off'],
     ]);
   });
 
-  it("sets the task alone with its picture, and with Ctrl turns it as a good's button does", () => {
-    const face = rowOf('grace')?.querySelector('.on-round');
-    face?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    face?.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
-    expect(setPriestTask.mock.calls).toEqual([
-      [PRIEST, 'grace', 'only'],
-      [PRIEST, 'grace', 'on'],
-    ]);
-  });
-
   it('gives way to the products of a person who makes goods', () => {
     section.update(warmModel(['wood']), true);
-    expect(section.element.querySelector('[role="switch"]')).toBeNull();
+    expect(rowOf('bless')).toBeUndefined();
     expect(section.element.querySelector('.on-counter')).not.toBeNull();
   });
 });

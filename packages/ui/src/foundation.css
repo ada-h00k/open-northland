@@ -8667,12 +8667,6 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   width: 18px;
   height: 18px;
 }
-/* How many of a temple's priests gather it, under its grace. */
-.on-hud .on-grace {
-  margin: 5px 0 8px;
-  font-size: 12px;
-  color: var(--muted);
-}
 
 /* ---------- switch: a small groove whose iron rivet slides over and lights the slot amber ---------- */
 .on-hud {

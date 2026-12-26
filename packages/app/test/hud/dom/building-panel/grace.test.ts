@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 
-import { formatMessage, messages } from '@open-northland/i18n';
 import { describe, expect, it, vi } from 'vitest';
 import type { TempleRitesModel } from '../../../../src/hud/details-panel/model/index.js';
 import type { BuildingPanelDeps } from '../../../../src/hud/dom/building-panel/actions.js';
@@ -31,12 +30,8 @@ function sectionFor(model: TempleRitesModel | null): HTMLElement {
 }
 
 describe('building panel grace', () => {
-  it('shows the store and how many of the priests gather it', () => {
-    const text = sectionFor(RITES).textContent;
-    expect(text).toContain('1240/2500');
-    expect(text).toContain(
-      formatMessage(messages().hud.buildingPanel.rites.gatherers, { gatherers: 2, priests: 3 }),
-    );
+  it('shows how full the store is', () => {
+    expect(sectionFor(RITES).textContent).toContain('1240/2500');
   });
 
   it('is hidden on a house without rites', () => {

@@ -1367,9 +1367,6 @@ export const enGame = {
         graceUnits: 'grace',
         graceTooltip:
           'One store for all your temples. Hold the rites it pays for under Actions.\nThe priests offer up: {good}. Each one gives: {grace}.',
-        gatherers: 'Priests gathering grace: {gatherers} / {priests}',
-        gatherersTooltip:
-          'Each Priest has his own tasks: click him among the workers and set them under Production.',
         tasks: {
           bless: { label: 'Blessings', tooltip: 'Blesses the soldiers near the Temple.' },
           grace: {

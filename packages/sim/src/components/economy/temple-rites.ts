@@ -20,8 +20,8 @@ export type PriestTaskSet = Record<PriestTask, boolean>;
 export const PRIEST_TASK_ORDERS = ['on', 'off', 'only'] as const;
 export type PriestTaskOrder = (typeof PRIEST_TASK_ORDERS)[number];
 
-/** The tasks a priest's owner set him to; one without the component does them all. A temple without rites
- *  ignores it. */
+/** The tasks a priest's owner set him to at his post; one without the component does them all, as a newly
+ *  posted one. A temple without rites ignores it. */
 export const PriestTasks = defineComponent<PriestTaskSet>('PriestTasks', 'economy');
 
 /** The grace a player's temples have gathered, one pool for them all. */

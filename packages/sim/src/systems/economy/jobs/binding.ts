@@ -3,6 +3,7 @@ import {
   Building,
   GraduateWait,
   JobAssignment,
+  PriestTasks,
   ProductionCounters,
   productionCountOf,
   Settler,
@@ -32,7 +33,7 @@ export interface EmploymentOrigin {
  * banks into its stock instead of a flag yard, and production counters set at another post would
  * mis-steer this one, which offers a different product and store set. A craft operator starts on the
  * workplace's first product, or on the `preferred` goods it makes ({@link startOnProducts}). Owner rule:
- * a move straight `from` a workplace of the same upgrade chain keeps the counters
+ * a move straight `from` a workplace of the same upgrade chain keeps the counters, and a priest's tasks
  * ({@link carryProductionChoices}).
  */
 export function bindEmployment(
@@ -48,7 +49,7 @@ export function bindEmployment(
   if (isTraderPostedAtMarket(world, ctx, e, workplace)) endTradeRoute(world, ctx, e);
   removeWorkFlag(world, e);
   if (from !== undefined && carryProductionChoices(world, ctx, e, from, workplace)) return;
-  world.remove(e, ProductionCounters);
+  removeWorkChoices(world, e);
   startOnProducts(world, ctx, e, workplace, preferred);
 }
 
@@ -187,14 +188,20 @@ export function craftsAnyAt(
  * employment they were set under. The exact inverse of {@link bindEmployment}, so the player's release
  * order and a razed workplace leave a settler in one state.
  *
- * The counters go with this binding, so a later post never inherits them.
+ * The counters go with this binding, so a later post never inherits them, and a priest's tasks with them.
  */
 export function releaseEmployment(world: World, ctx: SystemContext, e: Entity): void {
   releaseHaulingCart(world, ctx, e); // the post's cart stays behind with it
   world.remove(e, JobAssignment);
   const jobType = world.tryGet(e, Settler)?.jobType;
   if (jobType != null) syncWorkFlagToJob(world, ctx, e, jobType);
+  removeWorkChoices(world, e);
+}
+
+/** Forget what `e` was set to do at its post: a craftsman's or gatherer's counters, a priest's tasks. */
+function removeWorkChoices(world: World, e: Entity): void {
   world.remove(e, ProductionCounters);
+  world.remove(e, PriestTasks);
 }
 
 /**
