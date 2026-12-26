@@ -756,6 +756,7 @@ export const chsGame = {
       takeOffLeaves: '放下后变为：{good}。',
       carrying: '携带',
       towards: '前往{place}',
+      tracking: '正在追踪猎物：{pct}%',
       idleReasons: {
         awaitingOrders: '等待命令',
         outputDestination: {

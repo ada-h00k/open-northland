@@ -40,6 +40,8 @@ export type SpriteBindings = Readonly<{
   berrybush?: number | ResourceTypeBinding;
   /** A closed treasure chest, per `[GfxLandscape]` record (wooden or magical). */
   chest?: number | ResourceTypeBinding;
+  /** A hunter's snare or track, per `[GfxLandscape]` record. */
+  gamesign?: number | ResourceTypeBinding;
   /** The post and direction-board frames of a scout's signpost. */
   signpost?: SignpostBinding;
   /** The effects an in-house program stages beside its worker (a cauldron's fire and smoke). */
@@ -59,4 +61,5 @@ export const DECOR_BINDING_KEY = {
   stump: 'stump',
   berrybush: 'berrybush',
   chest: 'chest',
+  gamesign: 'gamesign',
 } as const satisfies Partial<Record<SpriteKind, keyof SpriteBindings>>;

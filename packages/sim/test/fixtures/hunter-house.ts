@@ -46,11 +46,24 @@ const DRESS_CLIP = 'viking_hunter_dress_game';
 export const DRESS_TICKS = 12;
 const MAP_CELLS = 48;
 
+const SNARE_LANDSCAPE = 106;
+const TRACK_LANDSCAPE = 107;
+/** The `[GfxLandscape]` records of the fixture's one snare and one track. */
+export const SNARE_GFX = 906;
+export const TRACK_GFX = 907;
+/** The prey of desert ground (the fixture's deer). */
+export const DESERT_PREY = 14;
+
 export const HOUSE_GAME: HouseGame = {
   good: GAME,
+  signsPerAnimal: 4,
+  skillPct: 100,
+  signs: [
+    { landscapeType: SNARE_LANDSCAPE, atomic: HARVEST_CADAVER, times: 2 },
+    { landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: 1 },
+  ],
   tribes: [COW],
-  ticksPerAnimal: 120,
-  waitingPerHunter: 2,
+  grounds: [{ climate: 'desert', tribes: [DESERT_PREY] }],
   hunterSharePct: [100, 50, 20],
 };
 
@@ -75,6 +88,15 @@ export function hunterHouseContent(game: HouseGame = HOUSE_GAME): ContentSet {
       atomicAnimations: [
         ...societyContent.atomicAnimations,
         { id: DRESS_CLIP, name: DRESS_CLIP, length: DRESS_TICKS, events: [] },
+      ],
+      landscape: [
+        ...economyContent.landscape,
+        { typeId: SNARE_LANDSCAPE, id: 'snare' },
+        { typeId: TRACK_LANDSCAPE, id: 'game_track' },
+      ],
+      landscapeGfx: [
+        { index: SNARE_GFX, editName: 'snare', logicType: SNARE_LANDSCAPE },
+        { index: TRACK_GFX, editName: 'track', logicType: TRACK_LANDSCAPE },
       ],
       goods: [
         ...economyContent.goods.map((g) =>

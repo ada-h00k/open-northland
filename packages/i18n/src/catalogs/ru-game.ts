@@ -841,6 +841,7 @@ export const ruGame = {
       takeOffLeaves: 'Если положить, станет: {good}.',
       carrying: 'несёт',
       towards: 'Пункт назначения: {place}',
+      tracking: 'выслеживает дичь: {pct}%',
       idleReasons: {
         awaitingOrders: 'Ожидает приказов',
         outputDestination: {

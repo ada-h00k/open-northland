@@ -813,6 +813,7 @@ export const enGame = {
       takeOffLeaves: 'Set down, it becomes {good}.',
       carrying: 'carrying',
       towards: 'to {place}',
+      tracking: 'tracking game: {pct}%',
       idleReasons: {
         awaitingOrders: 'Awaiting orders',
         outputDestination: {

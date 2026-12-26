@@ -38,7 +38,7 @@ import {
   stowIntoHaulingCart,
   unloadHaulingCart,
 } from '../../../vehicles/hauling-cart.js';
-import { findGame } from '../../../wildlife/house-game.js';
+import { workGameSign } from '../../../wildlife/house-game.js';
 import { serveCoinDrillRepetition } from '../../drives/coin-drill-coins.js';
 import { serveDrillRepetition } from '../../drives/training.js';
 import {
@@ -70,7 +70,7 @@ export function applyEffect(
     case 'harvest':
       return landHarvestStroke(world, ctx, settler, effect, atomic.atomicId);
     case 'track':
-      findGame(world, ctx, settler);
+      workGameSign(world, ctx, settler);
       return;
     // Fishing owns its multi-clip state machine in the executor; it never reaches the generic applier.
     case 'fish':

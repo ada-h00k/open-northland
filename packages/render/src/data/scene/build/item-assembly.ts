@@ -10,6 +10,7 @@ import {
   type AtomicLookOf,
   assignStaticFields,
   type PlayedJobOf,
+  readGameSignGfxIndex,
   readHaulingCartDriver,
   readOwnerPlayer,
   readRoadSiteClaimed,
@@ -90,6 +91,11 @@ export function assembleItem(
     case 'chest':
       assignStaticFields(item, kind, components);
       break;
+    case 'gamesign': {
+      const gfxIndex = readGameSignGfxIndex(components);
+      if (gfxIndex !== undefined) item.gfxIndex = gfxIndex;
+      break;
+    }
     case 'fish':
       assignFishFields(item, components);
       break;

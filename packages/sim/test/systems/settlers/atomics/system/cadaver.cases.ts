@@ -12,6 +12,7 @@ import type { Entity } from '../../../../../src/ecs/world.js';
 import { fx, nodeOfPosition, positionOfNode, Simulation } from '../../../../../src/index.js';
 import { nearestLiveResource } from '../../../../../src/systems/computer-player/live-resources.js';
 import { atomicSystem } from '../../../../../src/systems/index.js';
+import { EXPERIENCE_MASTERY_XP } from '../../../../../src/systems/progression/bonus.js';
 import {
   harvestFromNode,
   PICKUP_STROKES_PER_UNIT,
@@ -141,6 +142,16 @@ describe('atomicSystem - hunter kill leaves a harvestable carcass (spawnCarcasse
       [MEAT, 1],
       [LEATHER, 1],
     ]);
+  });
+
+  it('a hunter of full experience gets half as much again out of a body', () => {
+    const sim = simWithMap();
+    const hunter = combatant(sim, VIKING, HUNTER, 0, 0);
+    sim.world.mut(hunter, SettlerProgress).skill = new Map([[HUNTER_GENERAL_TRACK, EXPERIENCE_MASTERY_XP]]);
+    const cow = prey(sim, COW, 3, 0, 20);
+    startAtomic(sim, hunter, { kind: 'attack', target: cow, damage: 100 }, 1, 81);
+    atomicSystem(sim.world, nextTickCtxOf(sim));
+    expect(plucks(sim)).toHaveLength(6);
   });
 
   it('draining a layer re-arms the SAME body as the next good; only the last drain removes it', () => {

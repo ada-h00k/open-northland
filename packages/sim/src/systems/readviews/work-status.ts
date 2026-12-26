@@ -158,8 +158,9 @@ export type WorkStatus =
   | { readonly kind: 'noGame' }
   /** The only game in a hunter's ground stands across a terrain seam or was given up as unreachable. */
   | { readonly kind: 'gameOutOfReach' }
-  /** A hunter of a hunters' house on a trail, after his prey, or on the way home with it. */
-  | { readonly kind: 'hunting' }
+  /** A hunter of a hunters' house at his hunt. While he sets his signs, `trailPct` is how near they have
+   *  brought him to his next animal; null while he is after one or on the way home with it. */
+  | { readonly kind: 'hunting'; readonly trailPct: number | null }
   /** A hunter of a hunters' house whose surroundings hold no open ground for its game. */
   | { readonly kind: 'noGameGround' }
   /** No swarm with fish left lies within a fisher's shore search. */

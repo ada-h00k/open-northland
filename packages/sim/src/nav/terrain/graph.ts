@@ -1,4 +1,11 @@
-import { HEX_EDGE, NEUTRAL_TINT, type NodeBox, ROAD_RESISTANCE } from '@open-northland/data';
+import {
+  GROUND_CLIMATES,
+  type GroundClimate,
+  HEX_EDGE,
+  NEUTRAL_TINT,
+  type NodeBox,
+  ROAD_RESISTANCE,
+} from '@open-northland/data';
 import { type Fixed, fx, ONE } from '../../core/fixed.js';
 import { NodeChangeStamps } from '../change-stamps.js';
 import { cellOfNode, type NodeArea } from '../halfcell.js';
@@ -108,6 +115,8 @@ export class TerrainGraph extends TerrainEdges {
   private readonly elevation: ArrayLike<number> | undefined;
   /** Indexed by component label; built on the first ask, since the components never change. */
   private componentBoxes: readonly ComponentBox[] | null = null;
+  /** The country each cell is, row-major over {@link cellColumns}; absent, every cell is temperate. */
+  private readonly climates: Uint8Array | undefined;
   /** Per-node `lmpr` roughness, or undefined for the uniform default. */
   private readonly roughness: Uint8Array | undefined;
   /** The map author's tint colour per cell, row-major over {@link cellColumns}; absent, every cell
@@ -149,6 +158,7 @@ export class TerrainGraph extends TerrainEdges {
     tints?: ArrayLike<number>,
     groundEdges?: ArrayLike<number>,
     noRoadsOrWalls?: ArrayLike<number>,
+    climates?: ArrayLike<number>,
     basis?: LatticeBasis<TerrainGraph>,
   ) {
     super(width, height, typeIds, props, groundKinds, groundEdges, noRoadsOrWalls, basis);
@@ -200,7 +210,11 @@ export class TerrainGraph extends TerrainEdges {
       throw new Error(`vertex colour lane has ${tints.length} cells, expected ${cellCount}`);
     }
     this.authoredTints = tints === undefined ? undefined : Uint32Array.from(tints);
+    if (climates !== undefined && climates.length !== cellCount) {
+      throw new Error(`climate lane has ${climates.length} cells, expected ${cellCount}`);
+    }
     this.elevation = elevation === undefined ? undefined : compactLane(elevation);
+    this.climates = climates === undefined ? undefined : Uint8Array.from(climates);
     // The labels follow the step lanes and where each class may stand alone.
     if (before !== undefined && this.adoptSteps(before, changed)) {
       this.components = before.components;
@@ -243,6 +257,7 @@ export class TerrainGraph extends TerrainEdges {
       map.tints,
       map.groundEdges,
       map.noRoadsOrWalls,
+      map.climates,
       { lattice: this, changed },
     );
   }
@@ -441,13 +456,20 @@ export class TerrainGraph extends TerrainEdges {
 
   /** Source elevation unit under one half-cell node; absent maps are flat. */
   elevationAt(hx: number, hy: number): number {
-    if (this.elevation === undefined) return 0;
-    const cellWidth = Math.ceil(this.width / 2);
-    const cellHeight = Math.ceil(this.height / 2);
+    return this.elevation?.[this.cellIndexAt(hx, hy)] ?? 0;
+  }
+
+  /** The country the ground under one half-cell node is. */
+  climateAt(hx: number, hy: number): GroundClimate {
+    return GROUND_CLIMATES[this.climates?.[this.cellIndexAt(hx, hy)] ?? 0] ?? 'temperate';
+  }
+
+  /** The row-major index, over {@link cellColumns}, of the cell under one half-cell node. */
+  private cellIndexAt(hx: number, hy: number): number {
     const cell = cellOfNode(hx, hy);
-    const x = Math.max(0, Math.min(cellWidth - 1, cell.cx));
-    const y = Math.max(0, Math.min(cellHeight - 1, cell.cy));
-    return this.elevation[y * cellWidth + x] ?? 0;
+    const x = Math.max(0, Math.min(this.cellColumns - 1, cell.cx));
+    const y = Math.max(0, Math.min(this.cellRows - 1, cell.cy));
+    return y * this.cellColumns + x;
   }
 
   /**

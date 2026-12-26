@@ -195,9 +195,13 @@ function checkHouseGame(
 ): string[] {
   const errors: string[] = [];
   if (!goodIds.has(game.good)) errors.push(`building "${b.id}" draws game as unknown goodType ${game.good}`);
-  for (const tribe of game.tribes) {
+  for (const tribe of [...game.tribes, ...game.grounds.flatMap((ground) => ground.tribes)]) {
     if (!set.animals.some((animal) => animal.tribeType === tribe))
       errors.push(`building "${b.id}" draws game of tribe ${tribe}, which has no animal record`);
+  }
+  for (const { landscapeType } of game.signs) {
+    if (!set.landscapeGfx.some((record) => record.logicType === landscapeType))
+      errors.push(`building "${b.id}" sets signs of landscape type ${landscapeType}, which has no picture`);
   }
   if (!b.stock.some((slot) => slot.goodType === game.good))
     errors.push(`building "${b.id}" has no store for the game it draws`);

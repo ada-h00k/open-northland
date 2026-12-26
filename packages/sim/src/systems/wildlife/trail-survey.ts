@@ -10,14 +10,19 @@ import { walkLengthsFrom } from '../signposts/index.js';
 import { hexNodeDistance } from '../spatial/metric.js';
 import { buildingSectors } from './building-sectors.js';
 
-// Where the hunters of a hunters' house look for game (our rule): out past the town, a walk away that does not
-// wind round a river or a cliff. The numbers are authored.
+// Where the hunters of a hunters' house set their signs (our rule): out past the town, a walk away that does
+// not wind round a river or a cliff. The numbers are authored.
 
-/** How near and how far (map points) from the house's door its hunters look for trails with open ground all
+/** How near and how far (map points) from the house's door its hunters set their signs with open ground all
  *  round. */
 export const TRAIL_NEAREST_NODES = 24;
 export const TRAIL_FARTHEST_NODES = 38;
-/** Trails run at least this far (map points) from every player's buildings. */
+/** Ground this far (map points) from every player's buildings is wild: a sign there is worth its full share,
+ *  and where enough of it lies near the house its hunters go nowhere else. */
+export const WILD_GROUND_NODES = 20;
+/** What a sign right beside a building is worth, in percent of one on wild ground; it grows evenly between. */
+export const TOWN_SIGN_PCT = 40;
+/** Signs keep at least this far (map points) from every player's buildings. */
 export const TRAIL_BUILDING_CLEARANCE_NODES = 9;
 /** The same where the town has left too little such ground within {@link SURVEY_BANDS}: the gaps between
  *  houses. */
@@ -34,24 +39,32 @@ const ENOUGH_SPOTS = 6;
 const SURVEY_RING_STEP_NODES = 5;
 const SURVEY_BEARINGS = 24;
 const SURVEY_PERIOD_TICKS = TICKS_PER_MINUTE;
-/** How far (map points) from where it was found drawn game roams, and so how far past the outermost spot its
+/** How far (map points) from where it was found an animal roams, and so how far past the outermost spot its
  *  hunters go after it. */
 export const GAME_LEASH_NODES = 12;
 
 const PERCENT = 100;
+
+/** What a sign on `node` is worth, in percent of one on wild ground. */
+export function signWorthPct(world: World, terrain: TerrainGraph, node: NodeId): number {
+  const x = terrain.xOf(node);
+  const y = terrain.yOf(node);
+  const gap = buildingSectors(world, terrain).nearestWithin(x, y, WILD_GROUND_NODES) ?? WILD_GROUND_NODES;
+  return TOWN_SIGN_PCT + Math.floor(((PERCENT - TOWN_SIGN_PCT) * gap) / WILD_GROUND_NODES);
+}
 
 /** The longest walk, in steps, to a spot `range` map points away that is not a detour. */
 function walkCap(range: number): number {
   return Math.floor((3 * range) / 2) + TRAIL_BUILDING_CLEARANCE_NODES;
 }
 
-/** How much of the ground a hunters' house at `(x, y)` would send its hunters to is clear of buildings, in
- *  percent, water, cliffs and other land left out: what its survey would find, but for the walks there. */
-export function clearGroundPct(world: World, terrain: TerrainGraph, x: number, y: number): number {
+/** How much of the ground a hunters' house at `(x, y)` would send its hunters to is wild, in percent, water,
+ *  cliffs and other land left out: what its survey would find, but for the walks there. */
+export function wildGroundPct(world: World, terrain: TerrainGraph, x: number, y: number): number {
   const sectors = buildingSectors(world, terrain);
   const land = terrain.componentOf(terrain.nodeAt(x, y));
   let ground = 0;
-  let clear = 0;
+  let wild = 0;
   for (let range = TRAIL_NEAREST_NODES; range <= TRAIL_FARTHEST_NODES; range += SURVEY_RING_STEP_NODES) {
     const length = hexRingLength(range);
     for (let bearing = 0; bearing < SURVEY_BEARINGS; bearing++) {
@@ -60,10 +73,10 @@ export function clearGroundPct(world: World, terrain: TerrainGraph, x: number, y
       const hy = hexRingHy(y, range, step);
       if (!terrain.inBounds(hx, hy) || terrain.componentOf(terrain.nodeAt(hx, hy)) !== land) continue;
       ground++;
-      if (!sectors.anyWithin(hx, hy, TRAIL_BUILDING_CLEARANCE_NODES)) clear++;
+      if (!sectors.anyWithin(hx, hy, WILD_GROUND_NODES)) wild++;
     }
   }
-  return ground === 0 ? 0 : Math.floor((PERCENT * clear) / ground);
+  return ground === 0 ? 0 : Math.floor((PERCENT * wild) / ground);
 }
 
 /** Whether a walk of no more than {@link walkCap} leads from where `ring` is centred to a node of it. */
@@ -100,53 +113,53 @@ export function surveyTrailGround(
 interface SurveyedGround {
   spots: NodeId[];
   reach: number;
-  clearPct: number;
 }
 
 function groundRound(world: World, ctx: SystemContext, terrain: TerrainGraph, house: Entity): SurveyedGround {
-  const ground = {
-    spots: [] as NodeId[],
-    reach: HUNTER_WORK_FLAG_RADIUS,
-    clearPct: PERCENT,
-  };
   const door = interactionCellOf(world, ctx, terrain, house);
-  if (door === null) return ground;
+  if (door === null) return { spots: [], reach: HUNTER_WORK_FLAG_RADIUS };
   const sectors = buildingSectors(world, terrain);
   const x = terrain.xOf(door);
   const y = terrain.yOf(door);
-  /** Take the nodes of ring `range` a walk leads to that stand `clearance` off every building; answers how
-   *  many a walk leads to. */
-  const takeRing = (inWalk: InWalk, range: number, clearance: number): number => {
-    let reached = 0;
-    const length = hexRingLength(range);
-    for (let bearing = 0; bearing < SURVEY_BEARINGS; bearing++) {
-      const step = Math.floor((bearing * length) / SURVEY_BEARINGS);
-      const hx = hexRingHx(x, y, range, step);
-      const hy = hexRingHy(y, range, step);
-      if (!inWalk(hx, hy, range)) continue;
-      reached++;
-      if (sectors.anyWithin(hx, hy, clearance)) continue;
-      ground.spots.push(terrain.nodeAt(hx, hy));
-      ground.reach = Math.max(ground.reach, range + GAME_LEASH_NODES);
+  /** The nodes of band `index` a walk leads to, asked for once. */
+  const walked: { readonly node: NodeId; readonly range: number }[][] = [];
+  const bandNodes = (index: number): readonly { readonly node: NodeId; readonly range: number }[] => {
+    const held = walked[index];
+    const band = SURVEY_BANDS[index];
+    if (held !== undefined || band === undefined) return held ?? [];
+    const inWalk = walksFrom(world, ctx, terrain, door, band.far);
+    const nodes: { readonly node: NodeId; readonly range: number }[] = [];
+    for (let range = band.near; range <= band.far; range += SURVEY_RING_STEP_NODES) {
+      const length = hexRingLength(range);
+      for (let bearing = 0; bearing < SURVEY_BEARINGS; bearing++) {
+        const step = Math.floor((bearing * length) / SURVEY_BEARINGS);
+        const hx = hexRingHx(x, y, range, step);
+        const hy = hexRingHy(y, range, step);
+        if (inWalk(hx, hy, range)) nodes.push({ node: terrain.nodeAt(hx, hy), range });
+      }
     }
-    return reached;
+    walked[index] = nodes;
+    return nodes;
   };
-  let inWalk: InWalk = () => false;
-  for (const band of SURVEY_BANDS) {
-    inWalk = walksFrom(world, ctx, terrain, door, band.far);
-    let reached = 0;
-    for (let range = band.near; range <= band.far; range += SURVEY_RING_STEP_NODES)
-      reached += takeRing(inWalk, range, TRAIL_BUILDING_CLEARANCE_NODES);
-    if (band === SURVEY_BANDS[0] && reached > 0)
-      ground.clearPct = Math.floor((PERCENT * ground.spots.length) / reached);
-    if (ground.spots.length >= ENOUGH_SPOTS) return ground;
+  /** The nodes of the first `bands` bands that stand `clearance` off every building. */
+  const clearOf = (clearance: number, bands: number): SurveyedGround => {
+    const ground: SurveyedGround = { spots: [], reach: HUNTER_WORK_FLAG_RADIUS };
+    for (let index = 0; index < bands; index++) {
+      for (const { node, range } of bandNodes(index)) {
+        if (sectors.anyWithin(terrain.xOf(node), terrain.yOf(node), clearance)) continue;
+        ground.spots.push(node);
+        ground.reach = Math.max(ground.reach, range + GAME_LEASH_NODES);
+      }
+    }
+    return ground;
+  };
+  const wild = clearOf(WILD_GROUND_NODES, 1);
+  if (wild.spots.length >= ENOUGH_SPOTS) return wild;
+  for (let bands = 1; bands <= SURVEY_BANDS.length; bands++) {
+    const clear = clearOf(TRAIL_BUILDING_CLEARANCE_NODES, bands);
+    if (clear.spots.length >= ENOUGH_SPOTS) return clear;
   }
-  // The few spots found lie in the gaps too.
-  ground.spots = [];
-  for (const band of SURVEY_BANDS)
-    for (let range = band.near; range <= band.far; range += SURVEY_RING_STEP_NODES)
-      takeRing(inWalk, range, TOWN_GAP_CLEARANCE_NODES);
-  return ground;
+  return clearOf(TOWN_GAP_CLEARANCE_NODES, SURVEY_BANDS.length);
 }
 
 /** The ring `near` to `far` map points round `center`. */

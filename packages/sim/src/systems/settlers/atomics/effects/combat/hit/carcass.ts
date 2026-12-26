@@ -13,7 +13,9 @@ import type { NodeId } from '../../../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../../../context.js';
 import { placeCarcass } from '../../../../../economy/carcasses.js';
 import { sowNodeOccupied } from '../../../../../economy/fields.js';
+import { hunterHouseOf } from '../../../../../economy/house-game.js';
 import { dynamicBlockOverlay } from '../../../../../footprint/index.js';
+import { jobExperiencePercent } from '../../../../../progression/index.js';
 import { animalRecord, huntCadaverPctOf, isHunterJob } from '../../../../../readviews/index.js';
 
 /**
@@ -25,8 +27,8 @@ import { animalRecord, huntCadaverPctOf, isHunterJob } from '../../../../../read
  * the next pluck and whose {@link ResourceLayers} queue the rest, each carrying its good's cadaver decal
  * index (`Resource.gfxIndex`, opaque to the sim), so the decal flips as the hunter works down the body. It
  * is player-neutral ground that names its killer through {@link KilledBy}, the claim that keeps a fellow
- * hunter off it. Our rule: the hunter's nation scales the size by its `huntCadaverPct`, rounded down, after
- * the young animal's halving.
+ * hunter off it. Our rule: after the young animal's halving the size is scaled by the hunter's nation, its
+ * `huntCadaverPct`, and by his own skill ({@link skillCadaverPct}), the two raises added and rounded down.
  */
 export function spawnCarcasses(world: World, ctx: SystemContext, attacker: Entity, target: Entity): void {
   const hunter = world.tryGet(attacker, Settler);
@@ -37,7 +39,8 @@ export function spawnCarcasses(world: World, ctx: SystemContext, attacker: Entit
   const record = animalRecord(ctx.content, prey.tribe);
   if (record === null) return; // not an animal - no carcass
   const natural = record.maximumCadaverSize >> (world.has(target, YoungAnimal) ? YOUNG_CADAVER_SHIFT : 0);
-  const size = Math.floor((natural * huntCadaverPctOf(ctx.content, hunter.tribe)) / PERCENT);
+  const scale = huntCadaverPctOf(ctx.content, hunter.tribe) + skillCadaverPct(world, ctx, attacker);
+  const size = Math.floor((natural * scale) / PERCENT);
   const terrain = ctx.terrain;
   const at = world.tryGet(target, Position);
   if (terrain === undefined || at === undefined) return; // mapless - nowhere to fall
@@ -74,6 +77,15 @@ export function spawnCarcasses(world: World, ctx: SystemContext, attacker: Entit
 const YOUNG_CADAVER_SHIFT = 1;
 
 const PERCENT = 100;
+/** What a hunter at full experience adds to the size of a body, in percent. Our rule. */
+export const SKILL_CADAVER_PCT = 50;
+
+/** What `hunter`'s experience adds to the size of his kill, in percent. One of a hunters' house has his skill
+ *  counted when he dresses the body there instead. */
+function skillCadaverPct(world: World, ctx: SystemContext, hunter: Entity): number {
+  if (hunterHouseOf(world, ctx, hunter) !== null) return 0;
+  return Math.floor((SKILL_CADAVER_PCT * jobExperiencePercent(world, ctx, hunter, null)) / PERCENT);
+}
 
 /** The body's extraction sequence: `size` plucks walking the cadaver good cycle, merged into same-good
  *  runs. */

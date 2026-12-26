@@ -12,6 +12,7 @@ const SPRITE_PAINT_ORDER: Readonly<Record<SpriteKind, number>> = {
   resource: 0,
   berrybush: 0, // a bush sits behind the settler foraging it, like a resource node
   stump: 0,
+  gamesign: 0, // a snare lies under the hunter setting it
   chest: 0, // a chest sits behind the settler opening it, like a resource node
   building: 1,
   palisade: 1,

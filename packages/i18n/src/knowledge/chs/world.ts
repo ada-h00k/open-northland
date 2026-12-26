@@ -473,6 +473,9 @@ export const WORLD: ArticleGroup = {
           p: '成年动物留下什么见其卡片。猎人猎到的幼崽只给一半，幼马只给1份[[good:leather|皮革]]。被其他人杀死的幼崽什么也不留。',
         },
         {
+          p: '经验丰富的猎人能从猎物身上得到更多，经验满时多{{wild.skillCadaver}}%。在[[building:work_hunter_hut|猎人小屋]]里，经验则在处理猎物时起作用。',
+        },
+        {
           p: '法兰克猎人从每只猎物多得{{nation.frank.cadaverPct}}%的件数，向下取整：[[tribe:2|法兰克人]]。',
           when: 'nation.frank.cadaverPct',
         },
@@ -483,8 +486,10 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
+            '猎人在离小屋门口{{hut.near}}-{{hut.far}}格的地方布设套索、辨认足迹。每名猎人各自追踪。新手大约做{{hut.signsNovice}}次这样的记号才遇到一只猎物，大师只需{{hut.signsMaster}}次。猎人的窗口会显示进度。附近有野生动物时，他会立刻去猎取。',
             '猎人把整只猎物搬回小屋，在那里才处理成{{hut.meat}}份[[good:meat|肉]]和{{hut.leather}}份[[good:leather|皮革]]。经验和工具会让他像工匠一样产出更多。小屋里放不下肉或皮革时，猎人会把它们搬到仓库。如果仓库也放不下，多出的部分会丢失，狩猎照常进行。',
-            '猎人在离小屋门口{{hut.near}}-{{hut.far}}格、离任何建筑至少{{hut.clearance}}格的地方寻找踪迹。定居点在小屋周围扩展后，猎人要走得更远，找到的猎物也更少，在正中间大约只有平常的{{hut.townPace}}%。小屋最好建在边缘。',
+            '离建筑至少{{hut.wild}}格的记号价值最高，紧挨建筑时只有其{{hut.townSign}}%。定居点在小屋周围扩展后，猎人要走得更远，追踪得更久。小屋最好建在边缘。',
+            '猎物取决于当地环境：沙漠和山地是山羊，草地和雪地是鹿。',
             '如果给猎人一面工作旗帜，他会改在旗帜周围寻找踪迹。',
             '你的所有小屋共享猎物。每多一名猎人，增加的就更少，从第{{hut.pastLast}}名起不再增加。',
           ],
@@ -492,12 +497,12 @@ export const WORLD: ArticleGroup = {
         },
         {
           table: {
-            head: ['所有小屋的猎人', '每10分钟的猎物', '每名猎人'],
+            head: ['所有小屋的猎人', '每人追踪', '合计'],
             rows: [
-              ['{{hut.countOne}}', '{{hut.gameOne}}', '{{hut.eachOne}}'],
-              ['{{hut.countTwo}}', '{{hut.gameTwo}}', '{{hut.eachTwo}}'],
-              ['{{hut.countFour}}', '{{hut.gameFour}}', '{{hut.eachFour}}'],
-              ['{{hut.countEight}}', '{{hut.gameEight}}', '{{hut.eachEight}}'],
+              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
+              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
+              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
+              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
             ],
             num: [0, 1, 2],
           },

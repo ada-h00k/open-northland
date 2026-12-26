@@ -518,6 +518,9 @@ export const WORLD: ArticleGroup = {
           p: 'Co zostawia dorosłe zwierzę, podaje jego karta. Młode upolowane przez Myśliwego daje połowę tego, Koń młody tylko 1 [[good:leather|Skórę]]. Młode zabite przez kogoś innego nie zostawia nic.',
         },
         {
+          p: 'Doświadczony Myśliwy bierze ze zdobyczy więcej: przy pełnym doświadczeniu o {{wild.skillCadaver}}%. W [[building:work_hunter_hut|Chacie myśliwego]] liczy się ono dopiero przy oprawianiu.',
+        },
+        {
           p: 'U Franków Myśliwy dostaje z każdej zdobyczy o {{nation.frank.cadaverPct}}% więcej sztuk, w zaokrągleniu w dół: [[tribe:2|Frankowie]].',
           when: 'nation.frank.cadaverPct',
         },
@@ -528,8 +531,10 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
+            'Myśliwy zastawia wnyki i czyta ślady {{hut.near}}-{{hut.far}} hexów od drzwi chaty. Każdy tropi na własny rachunek. Nowicjusz trafia na zwierzę po około {{hut.signsNovice}} takich znakach, mistrz już po {{hut.signsMaster}}. W oknie Myśliwego widać, jak daleko zaszedł. Gdy dzikie zwierzę jest w pobliżu, od razu idzie na nie.',
             'Myśliwy niesie do chaty całe zwierzę i dopiero tam oprawia je na {{hut.meat}} szt. [[good:meat|Mięsa]] i {{hut.leather}} szt. [[good:leather|Skóry]]. Doświadczenie i narzędzie dają mu więcej, jak rzemieślnikowi w warsztacie. Gdy w chacie brakuje miejsca na Mięso albo Skórę, Myśliwi noszą je do magazynu. Jeśli i tam nie ma miejsca, nadmiar przepada, a polowanie trwa dalej.',
-            'Myśliwy szuka tropów {{hut.near}}-{{hut.far}} hexów od drzwi chaty i co najmniej {{hut.clearance}} hexów od budynków. Gdy osada obrośnie chatę, Myśliwi chodzą dalej i trafiają na mniej zwierzyny, w samym środku na około {{hut.townPace}}% zwykłej ilości. Najlepiej postaw chatę na skraju.',
+            'Znaki są warte najwięcej co najmniej {{hut.wild}} hexów od budynków, a tuż przy budynku tylko {{hut.townSign}}% tego. Gdy osada obrośnie chatę, Myśliwi chodzą dalej i tropią dłużej. Najlepiej postaw chatę na skraju.',
+            'Zwierzyna zależy od okolicy: na pustyni i w górach trafiają się kozy, na łąkach i śniegu jelenie.',
             'Jeśli dasz Myśliwemu flagę roboczą, będzie tropić wokół niej.',
             'Zwierzynę dzielą między siebie wszystkie twoje chaty. Każdy kolejny Myśliwy dokłada jej mniej, a od {{hut.pastLast}}. już nic nie przybywa.',
           ],
@@ -537,12 +542,12 @@ export const WORLD: ArticleGroup = {
         },
         {
           table: {
-            head: ['Myśliwi we wszystkich chatach', 'Zwierzęta na 10 min', 'Na jednego Myśliwego'],
+            head: ['Myśliwi we wszystkich chatach', 'Każdy z nich tropi', 'Razem'],
             rows: [
-              ['{{hut.countOne}}', '{{hut.gameOne}}', '{{hut.eachOne}}'],
-              ['{{hut.countTwo}}', '{{hut.gameTwo}}', '{{hut.eachTwo}}'],
-              ['{{hut.countFour}}', '{{hut.gameFour}}', '{{hut.eachFour}}'],
-              ['{{hut.countEight}}', '{{hut.gameEight}}', '{{hut.eachEight}}'],
+              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
+              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
+              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
+              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
             ],
             num: [0, 1, 2],
           },

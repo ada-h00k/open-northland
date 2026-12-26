@@ -21,7 +21,7 @@ import { placementBlockerGrid } from '../../../footprint/placement/blocker-grid.
 import { typeAllowed } from '../../../progression/index.js';
 import { placingHouse } from '../../../readviews/index.js';
 import { buildingSectors } from '../../../wildlife/building-sectors.js';
-import { clearGroundPct } from '../../../wildlife/trail-survey.js';
+import { wildGroundPct } from '../../../wildlife/trail-survey.js';
 import { seatBaseLand } from '../../base.js';
 import { technologyReach } from '../../technology/reach.js';
 import type { SiteSearch } from '../decision.js';
@@ -35,8 +35,6 @@ import { grassBound, grassBoundEntry } from './grass-reserve.js';
 import { hasPlot, offNodes, seatSpotAcceptor, zoneNodes } from './plots.js';
 import { type BuildReach, buildReach } from './reach.js';
 import { baseWalkTest } from './spot-walk.js';
-
-const PERCENT = 100;
 
 /** A placement that exists to serve something beside it, a workshop an `unlessWithin` entry supplies or
  *  the ships a `shore` workshop launches, a {@link grassBoundEntry} the list can go on without, or one a
@@ -217,28 +215,29 @@ function roomPenalty(
 /** How far (map points, between anchors) an `outskirts` building keeps from every other, and the seat's later
  *  buildings from it (authored): about a house's width of open ground between the two. */
 export const OUTSKIRTS_GAP_NODES = 16;
-/** The rings an `outskirts` spot pays for each map point it lacks of that gap (authored): more than the rings
- *  it takes to walk out of the town. */
-const OUTSKIRTS_SHORTFALL_RINGS = 3;
+/** The rings an `outskirts` spot pays for each map point it lacks of that gap (authored): several times the way
+ *  that one point farther out costs it. */
+const OUTSKIRTS_SHORTFALL_RINGS = 4;
 /** The rings any other building's spot pays inside the gap of one of the seat's hunters' houses (authored): the
  *  town grows to its other sides first, and round the house when they are full. */
 const HUNTERS_GROUND_PENALTY_RINGS = 12;
-/** The most rings a spot of an `outskirts` entry costs, with buildings all over the ground around it
- *  (authored). */
+/** The share of the ground round an `outskirts` spot, in percent, that is wild where its hunters have all the
+ *  room they need, and the rings a spot with none of it pays (authored). */
+const ENOUGH_WILD_PCT = 30;
 const TOWN_ROUND_MAX_RINGS = 60;
 
 /** The cost in rings of an `outskirts` entry's spot: what it lacks of {@link OUTSKIRTS_GAP_NODES}, and
- *  {@link TOWN_ROUND_MAX_RINGS} by the share of the ground its hunters would look for game on that lies among
- *  buildings. Null for any other entry. */
+ *  {@link TOWN_ROUND_MAX_RINGS} by what it lacks of {@link ENOUGH_WILD_PCT}. More wild ground than that earns
+ *  nothing, or a small town's middle, wild all round, would beat its edge. Null for any other entry. */
 function townPenalty({ world, terrain }: SiteSearch, entry: PlaceEntry): SpotCost | null {
   if (entry.outskirts !== true) return null;
   const sectors = buildingSectors(world, terrain);
   return (x, y) => {
     const gap = sectors.nearestWithin(x, y, OUTSKIRTS_GAP_NODES) ?? OUTSKIRTS_GAP_NODES;
-    const built = PERCENT - clearGroundPct(world, terrain, x, y);
+    const lacks = Math.max(0, ENOUGH_WILD_PCT - wildGroundPct(world, terrain, x, y));
     return (
       OUTSKIRTS_SHORTFALL_RINGS * (OUTSKIRTS_GAP_NODES - gap) +
-      Math.ceil((TOWN_ROUND_MAX_RINGS * built) / PERCENT)
+      Math.ceil((TOWN_ROUND_MAX_RINGS * lacks) / ENOUGH_WILD_PCT)
     );
   };
 }

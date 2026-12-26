@@ -851,6 +851,7 @@ export const deGame = {
       takeOffLeaves: 'Abgelegt wird es zu: {good}.',
       carrying: 'trägt',
       towards: 'Ziel: {place}',
+      tracking: 'Fährtensuche: {pct}%',
       idleReasons: {
         awaitingOrders: 'Wartet auf Befehle',
         outputDestination: {

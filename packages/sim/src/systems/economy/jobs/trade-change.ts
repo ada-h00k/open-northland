@@ -10,7 +10,7 @@ import {
   EquipOrder,
   ExploreOrder,
   Fleeing,
-  GameDraw,
+  GameBar,
   GameTrail,
   GraduateWait,
   HarvestFocus,
@@ -129,7 +129,7 @@ function retireTradeState(
   world.remove(e, HuntRest);
   world.remove(e, HuntFocus);
   world.remove(e, GameTrail);
-  world.remove(e, GameDraw);
+  world.remove(e, GameBar);
   world.remove(e, HarvestFocus); // the node being taken up belongs to the old trade's search
   // Owned-only, like the spawn stamp: an unowned settler keeps its content-relation combat behavior and
   // carries no Stance at all, so a neutral settler must not gain one here.

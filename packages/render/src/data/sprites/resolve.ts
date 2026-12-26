@@ -52,6 +52,7 @@ export function resolveSpriteBobId(
     case 'stump':
     case 'berrybush':
     case 'chest':
+    case 'gamesign':
     case 'grounddrop': {
       const binding = bindings[item.kind === 'resource' ? 'resource' : DECOR_BINDING_KEY[item.kind]];
       // Unlike the GPU path, this one collapses a data-pinned invisible level to the placeholder.

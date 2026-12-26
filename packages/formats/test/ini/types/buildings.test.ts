@@ -156,7 +156,8 @@ describe('extractBuildings', () => {
       parseIniSections(
         '[logichousetype]\ndebugname "hunter hut"\nlogictype 61\nlogicmaintype 3\n' +
           'logicrecipeinput 84 1\nlogicrecipeoutput 21 3\nlogicrecipeoutput 9 2\n' +
-          'logicgame 84 600 2\nlogicgametribe 11 12\nlogicgamesharepct 100 80 50\n',
+          'logicgame 84 12 50\nlogicgamesign 106 33 4\nlogicgamesign 107 33 2\nlogicgametribe 11 12\n' +
+          'logicgameground desert 14\nlogicgameground mountain 12 14\nlogicgamesharepct 100 80 50\n',
       ),
       { file: 'f.ini' },
     );
@@ -171,11 +172,31 @@ describe('extractBuildings', () => {
     ]);
     expect(hut?.game).toEqual({
       good: 84,
+      signsPerAnimal: 12,
+      skillPct: 50,
+      signs: [
+        { landscapeType: 106, atomic: 33, times: 4 },
+        { landscapeType: 107, atomic: 33, times: 2 },
+      ],
       tribes: [11, 12],
-      ticksPerAnimal: 600,
-      waitingPerHunter: 2,
+      grounds: [
+        { climate: 'desert', tribes: [14] },
+        { climate: 'mountain', tribes: [12, 14] },
+      ],
       hunterSharePct: [100, 80, 50],
     });
+  });
+
+  it('refuses a hunters` house whose game lines are short or name no known ground', () => {
+    const house = (lines: string) => () =>
+      extractBuildings(
+        parseIniSections(`[logichousetype]\ndebugname "hunter hut"\nlogictype 61\nlogicmaintype 3\n${lines}`),
+        { file: 'f.ini' },
+      );
+    const signs = 'logicgamesign 106 33 4\nlogicgametribe 11\nlogicgamesharepct 100\n';
+    expect(house(`logicgame 84 12 50\n${signs}`)).not.toThrow();
+    expect(house(`logicgame 84 12\n${signs}`)).toThrow(/bad `logicgame` lines in f.ini/);
+    expect(house(`logicgame 84 12 50\n${signs}logicgameground jungle 14\n`)).toThrow(/bad `logicgame` lines/);
   });
 
   it('reads a vehicle yard`s spawned type and its off-continent site flag', () => {

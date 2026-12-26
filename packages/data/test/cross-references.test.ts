@@ -57,7 +57,15 @@ const HUNTER_HOUSE = {
   kind: 'workplace',
   stock: [{ goodType: 1, capacity: 5, input: true }],
   recipes: [{ inputs: [{ goodType: 1, amount: 1 }], outputs: [] }],
-  game: { good: 1, tribes: [11], ticksPerAnimal: 60, waitingPerHunter: 1, hunterSharePct: [100] },
+  game: {
+    good: 1,
+    signsPerAnimal: 5,
+    skillPct: 50,
+    signs: [{ landscapeType: 106, atomic: 1, times: 1 }],
+    tribes: [11],
+    grounds: [{ climate: 'desert', tribes: [14] }],
+    hunterSharePct: [100],
+  },
 };
 /** A two-stage cadaver: each `transition` tuple is a pluck (event 3) into the other stage, yielding good
  *  1 then good 2. */
@@ -411,7 +419,13 @@ describe('validateCrossReferences', () => {
     {
       name: 'a hunters` house drawing game of a tribe no animal has',
       overrides: { buildings: [{ ...HUNTER_HOUSE }] },
-      error: /building "hut" draws game of tribe 11, which has no animal record/,
+      error:
+        /building "hut" draws game of tribe 11, which has no animal record[\s\S]*tribe 14, which has no animal record/,
+    },
+    {
+      name: 'a hunters` house whose sign has no picture',
+      overrides: { buildings: [{ ...HUNTER_HOUSE }] },
+      error: /building "hut" sets signs of landscape type 106, which has no picture/,
     },
     {
       name: 'a hunters` house with no store for its game',

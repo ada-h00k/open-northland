@@ -22,6 +22,7 @@ import {
   TERRAIN_MARGIN,
   TERRAIN_OPEN,
 } from '../catalog/terrain.js';
+import { climateLane } from './climates.js';
 import { forEachPlacement } from './placements.js';
 
 /**
@@ -42,7 +43,11 @@ import { forEachPlacement } from './placements.js';
  *  against tiny synthetic fixtures instead of full schema rows. */
 export interface CollisionIrView {
   readonly gfxPatterns?:
-    | readonly { readonly editName?: string | undefined; readonly logicType: number }[]
+    | readonly {
+        readonly editName?: string | undefined;
+        readonly editGroups?: readonly string[] | undefined;
+        readonly logicType: number;
+      }[]
     | undefined;
   readonly trianglePatternTypes?:
     | readonly {
@@ -337,7 +342,13 @@ export function buildCollisionTerrain(
       for (const c of gfx.margin) stamp(hx + footprintCellDx(hy, c), hy + c.dy, TERRAIN_MARGIN);
     });
   }
-  return deckedCollision(map, typeIds, map.lattice.kinds, bridgeDeckNodes(map, ir));
+  return deckedCollision(
+    map,
+    typeIds,
+    map.lattice.kinds,
+    climateLane(map.ground, ir.gfxPatterns),
+    bridgeDeckNodes(map, ir),
+  );
 }
 
 /**
@@ -362,7 +373,13 @@ export function patchedCollisionTerrain(
         kinds[i] = map.lattice.kinds[i] ?? 0;
     }
   }
-  return deckedCollision(map, typeIds, kinds, bridgeDeckNodes(map, ir));
+  return deckedCollision(
+    map,
+    typeIds,
+    kinds,
+    climateLane(map.ground, ir.gfxPatterns),
+    bridgeDeckNodes(map, ir),
+  );
 }
 
 /** The nodes the decks of `map`'s placed bridges cover, row-major; empty for a map without a bridge. */
@@ -403,9 +420,10 @@ function deckedCollision(
   map: CollisionMap,
   typeIds: number[],
   groundKinds: ArrayLike<number>,
+  climates: Uint8Array | undefined,
   deckNodes: ReadonlySet<number>,
 ): TerrainMap {
-  if (deckNodes.size === 0) return collisionOf(map, typeIds, groundKinds);
+  if (deckNodes.size === 0) return collisionOf(map, typeIds, groundKinds, climates);
   const nodeW = map.width * HALF_CELLS_PER_CELL;
   const nodeH = map.height * HALF_CELLS_PER_CELL;
   for (const node of deckNodes) if (typeIds[node] !== TERRAIN_BLOCKED) typeIds[node] = TERRAIN_MARGIN;
@@ -428,13 +446,14 @@ function deckedCollision(
   }
   const noRoadsOrWalls = new Uint8Array(nodeW * nodeH);
   for (const node of deckNodes) noRoadsOrWalls[node] = 1;
-  return collisionOf(map, typeIds, groundKinds, groundEdges, noRoadsOrWalls);
+  return collisionOf(map, typeIds, groundKinds, climates, groundEdges, noRoadsOrWalls);
 }
 
 function collisionOf(
   map: CollisionMap,
   typeIds: number[],
   groundKinds: ArrayLike<number>,
+  climates: Uint8Array | undefined,
   groundEdges: Uint8Array = map.lattice.edges,
   noRoadsOrWalls: Uint8Array | undefined = undefined,
 ): TerrainMap {
@@ -450,6 +469,7 @@ function collisionOf(
     ...(noRoadsOrWalls === undefined ? {} : { noRoadsOrWalls }),
     waterContinents: map.continents,
     roughness: map.roughness,
+    ...(climates === undefined ? {} : { climates }),
     fishSwarms: map.fishSwarms,
     roads: map.roads,
   };

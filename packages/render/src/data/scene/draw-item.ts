@@ -12,6 +12,7 @@ export type SpriteKind =
   | 'chest'
   | 'stockpile'
   | 'stump'
+  | 'gamesign'
   | 'grounddrop'
   | 'signpost'
   | 'projectile'

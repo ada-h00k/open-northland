@@ -236,11 +236,10 @@ function fight(
   if (spec.hold !== undefined || spec.animalSeeker === true) holdEnemy(world, ctx, e, target);
   // Woken: the rest already slept keeps, the clip is cut where it stands.
   if (dozing) removeCurrentAtomic(world, e);
-  // The walk to a trail turns into the hunt, engaged from here on as a chaser under way is.
-  if (walksToTrail(world, e)) {
-    world.remove(e, GameTrail);
-    if (!world.has(e, Engagement)) world.add(e, Engagement, engagementRecord(ctx.tick));
-  }
+  // The walk to a sign turns into the hunt, engaged from here on as a chaser under way is.
+  if (walksToTrail(world, e) && !world.has(e, Engagement))
+    world.add(e, Engagement, engagementRecord(ctx.tick));
+  world.remove(e, GameTrail);
   holdPrey(world, e, spec, target);
   // A garrison shoots from its post and throws nothing.
   const carried = stance.post === null ? readyThrow(world, ctx, e, target, dist, weapon) : null;
@@ -452,7 +451,7 @@ function walksUnderAnotherDrive(world: World, e: Entity, travelling: boolean, co
   return travelling && !world.has(e, Engagement) && !commanded && !walksToTrail(world, e);
 }
 
-/** Whether `e` is out looking for a trail, a walk the first prey in sight may end. */
+/** Whether `e` is on the way to set a sign, a walk the first prey in sight may end. */
 function walksToTrail(world: World, e: Entity): boolean {
   const spot = world.tryGet(e, GameTrail)?.spot ?? null;
   return spot !== null && world.tryGet(e, MoveGoal)?.cell === spot;

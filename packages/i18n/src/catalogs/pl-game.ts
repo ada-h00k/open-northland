@@ -796,6 +796,7 @@ export const plGame = {
       takeOffLeaves: 'Odłożony zostaje jako: {good}.',
       carrying: 'niesie',
       towards: 'do {place}',
+      tracking: 'tropi zwierzynę: {pct}%',
       idleReasons: {
         awaitingOrders: 'Czeka na rozkazy',
         outputDestination: {

@@ -1,13 +1,7 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
 import { JOB_ARMORER, JOB_HUNTER } from '@open-northland/content/catalog/jobs';
 import { type GoodQuantity, ROAD_RESISTANCE } from '@open-northland/data';
-import {
-  DEFAULT_NODE_ROUGHNESS,
-  ECONOMY_WINDOW_TICKS,
-  systems,
-  TICKS_PER_MINUTE,
-  TICKS_PER_SECOND,
-} from '@open-northland/sim';
+import { DEFAULT_NODE_ROUGHNESS, ECONOMY_WINDOW_TICKS, systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { SETTLEMENT_REACH_NODES } from '../../tool-panel/messages/fight-areas.js';
 import {
@@ -25,7 +19,6 @@ import {
   fixedOneDecimal,
   goodTypeOf,
   minutes,
-  oneDecimal,
   PERCENT,
   seconds,
   stockOf,
@@ -80,23 +73,28 @@ const dressedOf =
   (base) =>
     amountOf(base, hunterHutOf(base)?.recipes[0]?.outputs, good);
 
-const HUT_GAME_MINUTES = 10;
-
-/** The animals `hunters` hunters of one player find for all his huts in {@link HUT_GAME_MINUTES} minutes. */
-const hutGame =
+/** What `hunters` hunters of one player find for all his huts, in percent of one alone. */
+const hutTogether =
   (hunters: number): FactReader =>
   (base) => {
     const game = hunterHutOf(base)?.game;
-    if (game === undefined) return undefined;
-    const alone = (HUT_GAME_MINUTES * TICKS_PER_MINUTE) / game.ticksPerAnimal;
-    return (alone * systems.drawPct(game, hunters)) / PERCENT;
+    return game === undefined ? undefined : systems.gameFoundPct(game, hunters);
   };
 
-const hutGameEach =
+const hutEach =
   (hunters: number): FactReader =>
   (base) => {
-    const all = hutGame(hunters)(base);
-    return all === undefined ? undefined : all / hunters;
+    const together = hutTogether(hunters)(base);
+    return together === undefined ? undefined : Math.floor(together / hunters);
+  };
+
+/** The signs an animal takes the only hunter of a player on open ground at `experiencePct`. */
+const hutSigns =
+  (experiencePct: number): FactReader =>
+  (base) => {
+    const game = hunterHutOf(base)?.game;
+    if (game === undefined) return undefined;
+    return Math.ceil((game.signsPerAnimal * PERCENT) / (PERCENT + (game.skillPct * experiencePct) / PERCENT));
   };
 
 const produceAtomic = (base: KnowledgeBase, good: string): FactValue =>
@@ -200,8 +198,10 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   'hut.leather': whole(dressedOf('leather')),
   'hut.near': whole(systems.TRAIL_NEAREST_NODES),
   'hut.far': whole(systems.TRAIL_FARTHEST_NODES),
-  'hut.clearance': whole(systems.TRAIL_BUILDING_CLEARANCE_NODES),
-  'hut.townPace': whole(systems.TOWN_PACE_PCT),
+  'hut.wild': whole(systems.WILD_GROUND_NODES),
+  'hut.townSign': whole(systems.TOWN_SIGN_PCT),
+  'hut.signsNovice': whole(hutSigns(0)),
+  'hut.signsMaster': whole(hutSigns(PERCENT)),
   'hut.pastLast': whole((base) => {
     const shares = hunterHutOf(base)?.game?.hunterSharePct.length;
     return shares === undefined ? undefined : shares + 1;
@@ -210,14 +210,15 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   'hut.countTwo': whole(2),
   'hut.countFour': whole(4),
   'hut.countEight': whole(8),
-  'hut.gameOne': oneDecimal(hutGame(1)),
-  'hut.gameTwo': oneDecimal(hutGame(2)),
-  'hut.gameFour': oneDecimal(hutGame(4)),
-  'hut.gameEight': oneDecimal(hutGame(8)),
-  'hut.eachOne': oneDecimal(hutGameEach(1)),
-  'hut.eachTwo': oneDecimal(hutGameEach(2)),
-  'hut.eachFour': oneDecimal(hutGameEach(4)),
-  'hut.eachEight': oneDecimal(hutGameEach(8)),
+  'hut.togetherOne': whole(hutTogether(1)),
+  'hut.togetherTwo': whole(hutTogether(2)),
+  'hut.togetherFour': whole(hutTogether(4)),
+  'hut.togetherEight': whole(hutTogether(8)),
+  'hut.eachOne': whole(hutEach(1)),
+  'hut.eachTwo': whole(hutEach(2)),
+  'hut.eachFour': whole(hutEach(4)),
+  'hut.eachEight': whole(hutEach(8)),
+  'wild.skillCadaver': whole(systems.SKILL_CADAVER_PCT),
   'wild.aggro': whole(systems.ANIMAL_AGGRO_RADIUS_NODES),
   'wild.giveUp': whole(systems.ANIMAL_ACQUIRE_RANGE_NODES),
   'wild.angrySeconds': whole((base) => {

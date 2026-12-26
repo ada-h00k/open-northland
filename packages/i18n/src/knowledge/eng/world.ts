@@ -521,6 +521,9 @@ export const WORLD: ArticleGroup = {
           p: 'What an adult animal leaves is on its card. A young one killed by a Hunter gives half of that, a young Horse just 1 [[good:leather|Leather]]. A young one killed by anyone else leaves nothing.',
         },
         {
+          p: "An experienced Hunter takes more from his kill, {{wild.skillCadaver}}% more at full experience. At the [[building:work_hunter_hut|Hunter's Hut]] his experience counts when he dresses the animal instead.",
+        },
+        {
           p: 'A Frankish Hunter gets {{nation.frank.cadaverPct}}% more pieces from every kill, rounded down: [[tribe:2|Franks]].',
           when: 'nation.frank.cadaverPct',
         },
@@ -531,8 +534,10 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
+            'The Hunter sets snares and reads tracks {{hut.near}}-{{hut.far}} hexes from the door of the hut. Each one hunts on his own account. A novice comes upon an animal after about {{hut.signsNovice}} such signs, a master after {{hut.signsMaster}}. His window shows how far he has got. When a wild animal is close by, he goes after it at once.',
             'The Hunter carries the whole animal to the hut and only there dresses it into {{hut.meat}} [[good:meat|Meat]] and {{hut.leather}} [[good:leather|Leather]]. Experience and a tool give him more, as they do a craftsman. When the hut runs out of room for the Meat or the Leather, the Hunters carry it to a store. If no store has room either, the surplus is lost and the hunt goes on.',
-            'The Hunter looks for trails {{hut.near}}-{{hut.far}} hexes from the door of the hut and at least {{hut.clearance}} hexes from buildings. Once the settlement grows round the hut, the Hunters walk farther and find less game, about {{hut.townPace}}% of the usual amount in the very middle. The edge of the settlement is the best place for it.',
+            'Signs are worth most at least {{hut.wild}} hexes from buildings, and right beside a building only {{hut.townSign}}% of that. Once the settlement grows round the hut, the Hunters walk farther and track longer. The edge of the settlement is the best place for it.',
+            'The game depends on the country: goats in the desert and the mountains, deer on meadows and snow.',
             'A Hunter you give a work flag looks for trails around it instead.',
             'All your huts share the game. Each further Hunter adds less of it, and from the {{hut.pastLast}}th on nothing is added.',
           ],
@@ -540,12 +545,12 @@ export const WORLD: ArticleGroup = {
         },
         {
           table: {
-            head: ['Hunters in all huts', 'Animals per 10 min', 'For each Hunter'],
+            head: ['Hunters in all huts', 'Each of them tracks', 'Together'],
             rows: [
-              ['{{hut.countOne}}', '{{hut.gameOne}}', '{{hut.eachOne}}'],
-              ['{{hut.countTwo}}', '{{hut.gameTwo}}', '{{hut.eachTwo}}'],
-              ['{{hut.countFour}}', '{{hut.gameFour}}', '{{hut.eachFour}}'],
-              ['{{hut.countEight}}', '{{hut.gameEight}}', '{{hut.eachEight}}'],
+              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
+              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
+              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
+              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
             ],
             num: [0, 1, 2],
           },

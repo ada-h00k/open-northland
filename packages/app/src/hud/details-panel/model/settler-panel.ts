@@ -206,6 +206,8 @@ function statusDetail(
   if (idle && wait !== undefined) return messages().userMessages.familyBlocked.short[wait];
   const status = ctx.workStatus?.(ent.id);
   if (status === undefined) return idle && role === 'civilian' ? copy.idleReasons.noJob : null;
+  if (status.kind === 'hunting' && status.trailPct !== null)
+    return formatMessage(copy.tracking, { pct: status.trailPct });
   if (status.kind === 'crafting') return state === 'working' ? goodLabel(ctx, status.goodType) : null;
   // A missing economy diagnosis is not a problem for roles that do not operate a trade.
   if (

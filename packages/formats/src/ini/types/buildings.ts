@@ -3,7 +3,7 @@ import {
   type BuildingKind,
   BuildingType,
   type GoodQuantity,
-  type HouseGame,
+  HouseGame,
   type Market,
   PRAYER_SITE,
   type PrayerSite,
@@ -130,18 +130,29 @@ function goodQuantities(sec: RuleSection, key: string): GoodQuantity[] {
   return quantities;
 }
 
-/** The game a house draws (`logicgame <good> <ticks per animal> <waiting per hunter>`, `logicgametribe`,
- *  `logicgamesharepct`), or undefined without the `logicgame` line. */
-function houseGame(sec: RuleSection): HouseGame | undefined {
-  const [good, ticksPerAnimal, waitingPerHunter] = getIntValues(sec, 'logicgame');
-  if (good === undefined || ticksPerAnimal === undefined || waitingPerHunter === undefined) return undefined;
-  return {
+/** The game a house's hunters bring down (`logicgame <good> <signs per animal> <skill percent>`,
+ *  `logicgamesign`, `logicgametribe`, `logicgameground`, `logicgamesharepct`), or undefined without the
+ *  `logicgame` line. */
+function houseGame(sec: RuleSection, src: SourceRef): HouseGame | undefined {
+  const [good, signsPerAnimal, skillPct] = getIntValues(sec, 'logicgame');
+  if (good === undefined) return undefined;
+  const parsed = HouseGame.safeParse({
     good,
+    signsPerAnimal,
+    skillPct,
+    signs: findProps(sec, 'logicgamesign').map(({ values }) => {
+      const [landscapeType, atomic, times] = values.map(Number);
+      return { landscapeType, atomic, times };
+    }),
     tribes: getIntValues(sec, 'logicgametribe'),
-    ticksPerAnimal,
-    waitingPerHunter,
+    grounds: findProps(sec, 'logicgameground').map(({ values: [climate, ...tribes] }) => ({
+      climate,
+      tribes: tribes.map(Number),
+    })),
     hunterSharePct: getIntValues(sec, 'logicgamesharepct'),
-  };
+  });
+  if (!parsed.success) throw new Error(`ini: bad \`logicgame\` lines in ${src.file}`);
+  return parsed.data;
 }
 
 /**
@@ -181,7 +192,7 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
     const sandstorm = sandstormOf(sec, src);
     const market = marketOf(sec, src);
     const made = goodQuantities(sec, 'logicrecipeoutput');
-    const game = houseGame(sec);
+    const game = houseGame(sec, src);
     buildings.push(
       BuildingType.parse({
         typeId,

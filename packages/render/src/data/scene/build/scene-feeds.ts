@@ -79,6 +79,7 @@ const REBUILT_POSITIONS = bucketedWhere(
       'Chest',
       'OpenedChest',
       'Stump',
+      'GameSign',
       'Signpost',
       'Settler',
       'DeliveryFlag',

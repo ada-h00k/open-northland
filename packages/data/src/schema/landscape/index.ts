@@ -1,3 +1,4 @@
+export * from './climate.js';
 export * from './groups.js';
 export * from './objects.js';
 export * from './resolved.js';

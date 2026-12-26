@@ -14,7 +14,7 @@ export type AtomicEffect =
       /** A hunter posted at a hunters' house lifts the whole body, as his house's game, not one good off it. */
       readonly whole?: true;
     }
-  /** A hunter of a hunters' house bends over a trail, which may lead him to an animal. */
+  /** A hunter of a hunters' house works the sign he is at (`GameTrail`): sets a snare or reads a track. */
   | { readonly kind: 'track' }
   /** The swing a gatherer plays right after a counted stroke that left `resource` standing: the same
    *  clip again, landing nothing and wearing nothing, the node still its claim. Original behavior;

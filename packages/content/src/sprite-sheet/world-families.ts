@@ -13,10 +13,11 @@ import { munitionAtlasStems, resolveMunitionRefs } from '../object-gfx/munitions
 import { palisadeAtlasStems, resolvePalisadeGfxRefs } from '../object-gfx/palisades.js';
 import {
   berryBushAtlasStems,
-  chestAtlasStems,
   gatheringAtlasStems,
+  recordAtlasStems,
   resolveBerryBushRefs,
   resolveChestRefs,
+  resolveGameSignRefs,
   resolveGatheringRefs,
   resolveStumpRef,
 } from '../resource-gfx/index.js';
@@ -52,6 +53,7 @@ export function sharedFamilies(ir: ContentIr | null) {
   const stumpRef = resolveStumpRef(ir);
   const berryBushRefs = resolveBerryBushRefs(ir);
   const chestRefs = resolveChestRefs(ir);
+  const gameSignRefs = resolveGameSignRefs(ir);
   // The effects the in-house programs stage (`ls_smoke` fire and smoke) load as families too.
   const craftFxRefs = resolveCraftFxRefs(ir, [HOLY_FIRE_EFFECT_NAME]);
   // The shots in flight, their trails and landing smoke (`ls_smoke`, `test_arrow` under their palettes).
@@ -63,7 +65,7 @@ export function sharedFamilies(ir: ContentIr | null) {
   const stems: ReadonlySet<string> = new Set([
     ...(stumpRef === undefined ? [] : [stumpRef.stem]),
     ...berryBushAtlasStems(berryBushRefs),
-    ...chestAtlasStems(chestRefs),
+    ...recordAtlasStems([...chestRefs, ...gameSignRefs]),
     ...craftFxAtlasStems(craftFxRefs),
     ...munitionAtlasStems(munitionRefs),
     ...palisadeAtlasStems(palisadeRefs),
@@ -78,6 +80,7 @@ export function sharedFamilies(ir: ContentIr | null) {
       stumpRef,
       berryBushRefs,
       chestRefs,
+      gameSignRefs,
       craftFxRefs,
       munitionRefs,
       familyEffects,

@@ -212,6 +212,11 @@ function readChestGfxIndex(components: Readonly<Record<string, unknown>>): numbe
   return readNumField(components, 'Chest', 'gfxIndex') ?? readNumField(components, 'OpenedChest', 'gfxIndex');
 }
 
+/** The record a hunter's snare or track draws by. */
+export function readGameSignGfxIndex(components: Readonly<Record<string, unknown>>): number | undefined {
+  return readNumField(components, 'GameSign', 'gfxIndex');
+}
+
 /** The switched-on `HouseLandscapeOverlays` slots as a bit mask. A snapshot carries the sim's slot Map
  *  as its plain `[slot, active]` entry list. */
 function readLandscapeOverlayMask(components: Readonly<Record<string, unknown>>): number {

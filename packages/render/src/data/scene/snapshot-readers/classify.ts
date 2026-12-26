@@ -18,6 +18,7 @@ export function classify(components: Readonly<Record<string, unknown>>): EntityK
   if ('BerryBush' in components) return 'berrybush';
   if ('Chest' in components || 'OpenedChest' in components) return 'chest';
   if ('Stump' in components) return 'stump';
+  if ('GameSign' in components) return 'gamesign';
   if ('Signpost' in components) return 'signpost';
   // A delivery flag draws in the stockpile family but holds no goods of its own: it carries no
   // Stockpile, so the harvest piles beside it as separate loose heaps.

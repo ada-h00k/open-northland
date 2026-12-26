@@ -1,6 +1,8 @@
 import {
   Carrying,
   FishSwarm,
+  FULL_GAME_BAR,
+  GameBar,
   GameTrail,
   GroundDrop,
   HarvestedBy,
@@ -66,8 +68,8 @@ export function gatherWorkStatus(
     gathered.some((good) => contentIndex(ctx.content).goods.get(good)?.farming !== undefined);
   const load = world.tryGet(entity, Carrying);
   if (hunterHouseOf(world, ctx, entity) !== null) {
-    // One not standing idle looks for a trail, walks to his prey, stands over it or carries it home.
-    if (!world.has(entity, IdleStand)) return { kind: 'hunting' };
+    // One not standing idle sets his signs, walks to his prey, stands over it or carries it home.
+    if (!world.has(entity, IdleStand)) return hunting(world, entity);
     return houseHuntStatus(world, entity, huntWorkStatus(world, ctx, terrain, entity, jobType));
   }
   if (load !== undefined && load.amount > 0) {
@@ -184,12 +186,22 @@ export function gatherWorkStatus(
 function houseHuntStatus(world: World, hunter: Entity, hunt: WorkStatus): WorkStatus {
   switch (hunt.kind) {
     case 'noGame':
-      return { kind: world.tryGet(hunter, GameTrail)?.spot === null ? 'noGameGround' : 'hunting' };
+      return world.tryGet(hunter, GameTrail)?.spot === null
+        ? { kind: 'noGameGround' }
+        : hunting(world, hunter);
     case 'gameOutOfReach':
       return hunt;
     default:
-      return { kind: 'hunting' };
+      return hunting(world, hunter);
   }
+}
+
+const PERCENT = 100;
+
+function hunting(world: World, hunter: Entity): WorkStatus {
+  if (!world.has(hunter, GameTrail)) return { kind: 'hunting', trailPct: null };
+  const filled = world.tryGet(hunter, GameBar)?.filled ?? 0;
+  return { kind: 'hunting', trailPct: Math.floor((filled * PERCENT) / FULL_GAME_BAR) };
 }
 
 function huntWorkStatus(

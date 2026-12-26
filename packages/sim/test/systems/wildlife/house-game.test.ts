@@ -1,169 +1,202 @@
-import { hexDistanceBetween } from '@open-northland/data';
+import { GROUND_CLIMATES, hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { DrawnGame, GameDraw, HUNTER_WORK_FLAG_RADIUS, Position } from '../../../src/components/index.js';
+import {
+  DrawnGame,
+  FULL_GAME_BAR,
+  GameBar,
+  GameSign,
+  GameTrail,
+  JobAssignment,
+  Position,
+  Settler,
+  SettlerProgress,
+} from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { nodeOfPosition, positionOfNode, type Simulation } from '../../../src/index.js';
+import { nodeOfPosition, type Simulation, TICKS_PER_MINUTE } from '../../../src/index.js';
+import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/bonus.js';
+import { entityNode } from '../../../src/systems/spatial/nodes.js';
+import { gameFoundPct, houseGameSystem, workGameSign } from '../../../src/systems/wildlife/house-game.js';
 import {
-  CLEAR_GROUND_PCT,
-  drawPct,
-  findGame,
-  gamePacePct,
-  houseGameSystem,
-  TOWN_PACE_PCT,
-} from '../../../src/systems/wildlife/house-game.js';
-import {
+  TOWN_SIGN_PCT,
   TRAIL_BUILDING_CLEARANCE_NODES,
-  TRAIL_FARTHEST_NODES,
+  WILD_GROUND_NODES,
 } from '../../../src/systems/wildlife/trail-survey.js';
 import { nextTickCtxOf } from '../../fixtures/context.js';
 import {
+  COW,
+  DESERT_PREY,
   HOUSE_GAME,
+  HUNTER_GENERAL_TRACK,
   houseAt,
   hunterAt,
   hunterHouseSim,
-  townRound,
+  SNARE_GFX,
+  TRACK_GFX,
   WAREHOUSE,
-  wallRound,
 } from '../../fixtures/hunter-house.js';
+import { grassCellMap } from '../../fixtures/terrain.js';
 
 const P0 = 0;
 const P1 = 1;
+const MAP_CELLS = 48;
 const HOUSE = { hx: 48, hy: 48 } as const;
-/** How far from his house's door a hunter ends his trail here. */
+/** How far from his house's door a hunter works here. */
 const OUT = 26;
-/** Enough that the waiting cap never holds a house back. */
-const ENDLESS = { ...HOUSE_GAME, waitingPerHunter: 1000 };
+const SNARE = 0;
+const TRACK = 1;
+/** So many signs to an animal that none comes within a test. */
+const LONG_HUNT = { ...HOUSE_GAME, signsPerAnimal: 100 };
 
-function found(sim: Simulation): readonly Entity[] {
-  return [...sim.world.query(DrawnGame)];
+function standing(game = HOUSE_GAME, map = grassCellMap(MAP_CELLS, MAP_CELLS)) {
+  const sim = hunterHouseSim(game, map);
+  const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+  return { sim, house, hunter: hunterAt(sim, HOUSE.hx + OUT, HOUSE.hy, house) };
 }
 
-/** How many of the animals about `hunter` tracked down. */
-function foundBy(sim: Simulation, hunter: Entity): number {
-  return found(sim).filter((e) => sim.world.get(e, DrawnGame).hunter === hunter).length;
+/** One clip of `hunter` over a sign of kind `sign` where he stands. */
+function work(sim: Simulation, hunter: Entity, sign = TRACK, bends = 0): void {
+  const ctx = nextTickCtxOf(sim);
+  if (ctx.terrain === undefined) throw new Error('the fixture has a map');
+  if (!sim.world.has(hunter, GameTrail))
+    sim.world.add(hunter, GameTrail, { spot: entityNode(sim.world, ctx.terrain, hunter), sign, bends });
+  workGameSign(sim.world, ctx, hunter);
 }
 
-/** The animals about after `ticks` of the game system alone, each of `hunters` ending a trail every tick
- *  where he stands, so nobody hunts them. */
-function drawn(sim: Simulation, ticks: number, hunters: readonly Entity[]): number {
-  for (let i = 0; i < ticks; i++) {
-    const ctx = nextTickCtxOf(sim);
-    houseGameSystem(sim.world, ctx);
-    for (const hunter of hunters) findGame(sim.world, ctx, hunter);
-  }
-  return found(sim).length;
-}
+const bar = (sim: Simulation, hunter: Entity): number => sim.world.tryGet(hunter, GameBar)?.filled ?? 0;
+const signs = (sim: Simulation): Entity[] => [...sim.world.query(GameSign)];
+const found = (sim: Simulation): Entity[] => [...sim.world.query(DrawnGame)];
 
 describe('the game of a hunters’ house', () => {
-  it('stays out of sight until a hunter ends a trail, and stops at the number that waits per hunter', () => {
-    const sim = hunterHouseSim();
-    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
-    drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, []);
-    expect([...sim.world.query(GameDraw)]).toEqual([]);
-
-    const hunter = hunterAt(sim, HOUSE.hx + OUT, HOUSE.hy, house);
-    expect(drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [])).toBe(0);
-    expect(drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [hunter])).toBe(HOUSE_GAME.waitingPerHunter);
+  it('leaves each sign on the ground and fills the hunter’s bar until an animal stands by, his signs gone', () => {
+    const { sim, hunter } = standing();
+    for (let set = 1; set < HOUSE_GAME.signsPerAnimal; set++) {
+      work(sim, hunter);
+      expect(signs(sim)).toHaveLength(set);
+      expect(bar(sim, hunter)).toBe((set * FULL_GAME_BAR) / HOUSE_GAME.signsPerAnimal);
+      expect(found(sim)).toEqual([]);
+    }
+    work(sim, hunter);
+    const [animal, ...others] = found(sim);
+    if (animal === undefined) throw new Error('nothing was found');
+    expect(others).toEqual([]);
+    expect(sim.world.get(animal, DrawnGame).hunter).toBe(hunter);
+    expect(sim.world.get(animal, Settler).tribe).toBe(COW);
+    expect(signs(sim)).toEqual([]);
+    expect(bar(sim, hunter)).toBe(0);
   });
 
-  it('makes up for an animal that strayed where no hunter of the house hunts', () => {
-    const sim = hunterHouseSim();
-    const house = houseAt(sim, 20, HOUSE.hy, P0);
-    const hunter = hunterAt(sim, 20, HOUSE.hy + OUT, house);
-    drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [hunter]);
-    const [stray] = found(sim);
-    if (stray === undefined) throw new Error('nothing was found');
-    sim.world.add(stray, Position, positionOfNode(20 + HUNTER_WORK_FLAG_RADIUS + 4, HOUSE.hy));
-    expect(drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [hunter])).toBe(HOUSE_GAME.waitingPerHunter + 1);
+  it('sets a snare in as many bends as its kind takes, and draws each kind its own way', () => {
+    const { sim, hunter } = standing(LONG_HUNT);
+    const [snare] = HOUSE_GAME.signs;
+    for (let bend = 1; bend < (snare?.times ?? 0); bend++) {
+      work(sim, hunter, SNARE);
+      expect(signs(sim)).toEqual([]);
+    }
+    work(sim, hunter, SNARE);
+    work(sim, hunter, TRACK);
+    expect(signs(sim).map((e) => sim.world.get(e, GameSign).gfxIndex)).toEqual([SNARE_GFX, TRACK_GFX]);
   });
 
-  it('comes ever slower with each hunter of the player, in whichever house he is posted', () => {
-    const rounds = 20;
-    const caught = (housesOf: readonly number[]): number => {
-      const sim = hunterHouseSim(ENDLESS);
-      const hunters = housesOf.flatMap((posted, i) => {
-        const hx = 24 + 42 * i;
-        const house = houseAt(sim, hx, HOUSE.hy, P0);
-        return Array.from({ length: posted }, () => hunterAt(sim, hx, HOUSE.hy + OUT, house));
-      });
-      return drawn(sim, rounds * ENDLESS.ticksPerAnimal, hunters);
-    };
-    const one = caught([1]);
-    const two = caught([2]);
-    const spread = caught([1, 1]);
-    const four = caught([2, 2]);
-    expect(one).toBeGreaterThan(0);
-    expect(two).toBeGreaterThan(one);
-    expect(two).toBeLessThan(2 * one);
-    expect(Math.abs(spread - two)).toBeLessThanOrEqual(1);
-    expect(four).toBeGreaterThan(two);
-    expect(four - two).toBeLessThan(two - one);
+  it('is every hunter’s own work: a colleague neither fills his bar nor takes his signs', () => {
+    const { sim, house, hunter } = standing();
+    const colleague = hunterAt(sim, HOUSE.hx - OUT, HOUSE.hy, house);
+    work(sim, colleague);
+    const [his] = signs(sim);
+    while (found(sim).length === 0) work(sim, hunter);
+    expect(found(sim).map((e) => sim.world.get(e, DrawnGame).hunter)).toEqual([hunter]);
+    expect(signs(sim)).toEqual([his]);
+    expect(bar(sim, colleague)).toBeGreaterThan(0);
+  });
+
+  it('gives each hunter less the more of them the player has, in whichever house, and another player his own', () => {
+    const { sim, hunter } = standing(LONG_HUNT);
+    const alone = standing(LONG_HUNT);
+    work(alone.sim, alone.hunter);
+    const second = houseAt(sim, HOUSE.hx, HOUSE.hy + 30, P0);
+    hunterAt(sim, HOUSE.hx, HOUSE.hy + 32, second);
+    const other = houseAt(sim, 18, 18, P1);
+    const his = hunterAt(sim, HOUSE.hx, 14, other);
+    work(sim, hunter);
+    work(sim, his);
+    const whole = bar(alone.sim, alone.hunter);
+    expect(bar(sim, his)).toBe(whole);
+    expect(bar(sim, hunter)).toBe((whole * gameFoundPct(LONG_HUNT, 2)) / 200);
     // A hunter past the list brings nothing more.
-    expect(drawPct(ENDLESS, 4)).toBe(drawPct(ENDLESS, 3));
+    expect(gameFoundPct(LONG_HUNT, 4)).toBe(gameFoundPct(LONG_HUNT, 3));
   });
 
-  it('counts each player’s hunters apart', () => {
-    const sim = hunterHouseSim(ENDLESS);
-    const own = houseAt(sim, 24, HOUSE.hy, P0);
-    const other = houseAt(sim, 66, HOUSE.hy, P1);
-    const hunters = [hunterAt(sim, 24, HOUSE.hy + OUT, own), hunterAt(sim, 66, HOUSE.hy + OUT, other)];
-    drawn(sim, 10 * ENDLESS.ticksPerAnimal, hunters);
-    const [mine, his] = hunters.map((hunter) => foundBy(sim, hunter));
-    expect(mine).toBeGreaterThan(0);
-    expect(mine).toBe(his);
+  it('comes sooner to a hunter who has learned the trade', () => {
+    const { sim, hunter } = standing(LONG_HUNT);
+    work(sim, hunter);
+    const novice = bar(sim, hunter);
+    sim.world.mut(hunter, SettlerProgress).skill = new Map([[HUNTER_GENERAL_TRACK, EXPERIENCE_MASTERY_XP]]);
+    work(sim, hunter);
+    expect(bar(sim, hunter) - novice).toBe((novice * (100 + LONG_HUNT.skillPct)) / 100);
   });
 
-  it('comes to each hunter of a house alike, however much oftener one of them looks', () => {
-    const sim = hunterHouseSim(ENDLESS);
-    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
-    const eager = hunterAt(sim, HOUSE.hx + OUT, HOUSE.hy, house);
-    const slow = hunterAt(sim, HOUSE.hx - OUT, HOUSE.hy, house);
-    drawn(sim, 10 * ENDLESS.ticksPerAnimal, [eager]);
-    const ahead = foundBy(sim, eager);
-    expect(ahead).toBeGreaterThan(0);
-    drawn(sim, ahead, [slow]);
-    expect(foundBy(sim, slow)).toBe(ahead);
+  it('is worth less near a building, by how near it stands, and never nothing', () => {
+    const near = (gap: number): number => {
+      const { sim, hunter } = standing(LONG_HUNT);
+      houseAt(sim, HOUSE.hx + OUT, HOUSE.hy + gap, P1, WAREHOUSE);
+      work(sim, hunter);
+      return bar(sim, hunter);
+    };
+    const wild = near(WILD_GROUND_NODES);
+    expect(near(WILD_GROUND_NODES / 2)).toBe((wild * (100 + TOWN_SIGN_PCT)) / 200);
+    expect(near(1)).toBeGreaterThan((wild * TOWN_SIGN_PCT) / 100);
   });
 
-  it('makes up for an animal no way leads to any more', () => {
-    const sim = hunterHouseSim();
-    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
-    const hunter = hunterAt(sim, HOUSE.hx + OUT, HOUSE.hy, house);
-    drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [hunter]);
-    const [lost] = found(sim);
-    if (lost === undefined) throw new Error('nothing was found');
-    const pocket = { hx: HOUSE.hx + 10, hy: HOUSE.hy };
-    sim.world.add(lost, Position, positionOfNode(pocket.hx, pocket.hy));
-    wallRound(sim, pocket.hx, pocket.hy);
-    expect(drawn(sim, 10 * HOUSE_GAME.ticksPerAnimal, [hunter])).toBe(HOUSE_GAME.waitingPerHunter + 1);
-  });
-
-  it('is found clear of every building', () => {
-    const sim = hunterHouseSim(ENDLESS);
-    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
-    const hunter = hunterAt(sim, HOUSE.hx + OUT, HOUSE.hy, house);
-    const town = { hx: HOUSE.hx + OUT + 12, hy: HOUSE.hy };
+  it('is found out of the town, on the side of the sign away from it', () => {
+    const { sim, hunter } = standing({ ...HOUSE_GAME, signsPerAnimal: 1 });
+    const town = { hx: HOUSE.hx + OUT, hy: HOUSE.hy + 12 };
     houseAt(sim, town.hx, town.hy, P0, WAREHOUSE);
-    expect(drawn(sim, 20 * ENDLESS.ticksPerAnimal, [hunter])).toBeGreaterThan(0);
+    while (found(sim).length < 2) work(sim, hunter);
     for (const e of found(sim)) {
-      const { x, y } = sim.world.get(e, Position);
-      const { hx, hy } = nodeOfPosition(x, y);
+      const { hx, hy } = nodeOfPosition(sim.world.get(e, Position).x, sim.world.get(e, Position).y);
       expect(hexDistanceBetween(hx, hy, town.hx, town.hy)).toBeGreaterThan(TRAIL_BUILDING_CLEARANCE_NODES);
     }
   });
 
-  it('comes slower to a house with a town grown round it, and never stops', () => {
-    expect(gamePacePct(100)).toBe(100);
-    expect(gamePacePct(CLEAR_GROUND_PCT)).toBe(100);
-    expect(gamePacePct(0)).toBe(TOWN_PACE_PCT);
-    const progress = (town: boolean): number => {
-      const sim = hunterHouseSim(ENDLESS);
-      const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
-      if (town) townRound(sim, HOUSE.hx, HOUSE.hy, P0, TRAIL_FARTHEST_NODES);
-      const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy + 2, house);
-      drawn(sim, 10 * ENDLESS.ticksPerAnimal, []);
-      return sim.world.get(hunter, GameDraw).progress;
+  it('is the animal of the country round it, whatever a strip of other ground says', () => {
+    const DESERT = GROUND_CLIMATES.indexOf('desert');
+    const column = (HOUSE.hx + OUT) / 2;
+    const preyOn = (desertAt: (cell: number) => boolean): number | undefined => {
+      const climates = Array.from({ length: MAP_CELLS * MAP_CELLS }, (_, i) =>
+        desertAt(i % MAP_CELLS) ? DESERT : 0,
+      );
+      const { sim, hunter } = standing(
+        { ...HOUSE_GAME, signsPerAnimal: 1 },
+        { ...grassCellMap(MAP_CELLS, MAP_CELLS), climates },
+      );
+      while (found(sim).length === 0) work(sim, hunter);
+      const [animal] = found(sim);
+      return animal === undefined ? undefined : sim.world.get(animal, Settler).tribe;
     };
-    expect(progress(true)).toBeCloseTo((progress(false) * TOWN_PACE_PCT) / 100, -3);
+    expect(preyOn(() => true)).toBe(DESERT_PREY);
+    expect(preyOn((cell) => Math.abs(cell - column) <= 1)).toBe(COW);
+  });
+
+  it('waits with a full bar while the animals he found before still roam about', () => {
+    const { sim, hunter } = standing({ ...HOUSE_GAME, signsPerAnimal: 1 });
+    for (let set = 0; set < 10; set++) work(sim, hunter);
+    const roaming = found(sim);
+    expect(roaming).toHaveLength(2);
+    expect(bar(sim, hunter)).toBe(FULL_GAME_BAR);
+    const [caught] = roaming;
+    if (caught !== undefined) sim.world.destroy(caught);
+    work(sim, hunter);
+    expect(found(sim)).toHaveLength(2);
+  });
+
+  it('loses the signs that have lain too long, and those of a hunter who hunts for no house any more', () => {
+    const { sim, house, hunter } = standing(LONG_HUNT);
+    const leaver = hunterAt(sim, HOUSE.hx - OUT, HOUSE.hy, house);
+    work(sim, hunter);
+    work(sim, leaver);
+    sim.world.remove(leaver, JobAssignment);
+    for (let i = 0; i < 12; i++) houseGameSystem(sim.world, nextTickCtxOf(sim));
+    expect(signs(sim).map((e) => sim.world.get(e, GameSign).hunter)).toEqual([hunter]);
+    for (let i = 0; i < 10 * TICKS_PER_MINUTE; i++) houseGameSystem(sim.world, nextTickCtxOf(sim));
+    expect(signs(sim)).toEqual([]);
   });
 });

@@ -41,6 +41,7 @@ const CLOCKLESS_KINDS: ReadonlySet<DrawItem['kind']> = new Set<DrawItem['kind']>
   'stump',
   'berrybush',
   'chest',
+  'gamesign',
   'grounddrop',
   'signpost',
 ]);
@@ -198,6 +199,7 @@ function pushLayers(
     case 'stump':
     case 'berrybush':
     case 'chest':
+    case 'gamesign':
       return pushDecorLayers(out, sheet, item, item.kind, stillLandscape ? undefined : tick);
     case 'craftfx': {
       // Every effect ref is layer-qualified, so an unloaded `ls_smoke` family draws the placeholder rather

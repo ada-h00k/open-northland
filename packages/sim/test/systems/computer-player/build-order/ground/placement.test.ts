@@ -121,10 +121,10 @@ describe('a building that asks for the outskirts', () => {
     return Math.sign(command.y - BASE.y) * side;
   }
 
-  it('turns from the town to the open ground on the base’s other side', () => {
+  it('keeps off the side the town stands on', () => {
     const sides = [1, -1] as const;
     expect(sides.map((side) => sideTaken(side, false))).toContain(1);
-    expect(sides.map((side) => sideTaken(side, true))).toEqual([-1, -1]);
+    expect(sides.map((side) => sideTaken(side, true))).not.toContain(1);
   });
 });
 

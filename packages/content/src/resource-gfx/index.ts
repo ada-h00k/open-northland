@@ -6,5 +6,7 @@
 export * from './berry-bush.js';
 export * from './bindings.js';
 export * from './chest.js';
+export * from './game-signs.js';
+export * from './record-binding.js';
 export * from './refs.js';
 export * from './stump.js';

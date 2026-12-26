@@ -452,6 +452,7 @@ export {
 // The laid road count, which the road scene's acceptance reads; the map's painted roads, which a world
 // build lays before tick zero.
 export { roadNodeCount, seedMapRoads } from './roads/index.js';
+export { SKILL_CADAVER_PCT } from './settlers/atomics/effects/combat/hit/carcass.js';
 export {
   BACK_SIDE_HIT_PCT,
   BEHIND_HIT_PCT,
@@ -558,10 +559,12 @@ export {
   SOLDIER_VISION_NODES,
   visionRadiusForJob,
 } from './vision/system.js';
-export { drawPct, TOWN_PACE_PCT } from './wildlife/house-game.js';
+export { gameFoundPct } from './wildlife/house-game.js';
 export { BREEDING_SPAN_TICKS, BREEDING_SPANS_PER_ROUND } from './wildlife/index.js';
 export {
+  TOWN_SIGN_PCT,
   TRAIL_BUILDING_CLEARANCE_NODES,
   TRAIL_FARTHEST_NODES,
   TRAIL_NEAREST_NODES,
+  WILD_GROUND_NODES,
 } from './wildlife/trail-survey.js';

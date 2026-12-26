@@ -37,6 +37,7 @@ export function buildHumanBindings(
     readonly trunk?: ResourceTypeBinding;
     readonly berrybush?: ResourceTypeBinding;
     readonly chest?: ResourceTypeBinding;
+    readonly gamesign?: ResourceTypeBinding;
     readonly fish?: FishBinding;
   } = {},
 ): SpriteBindings {
@@ -75,6 +76,8 @@ export function buildHumanBindings(
     ...(layered.berrybush !== undefined ? { berrybush: layered.berrybush } : {}),
     // A closed chest draws its own `ls_chest` record frame, wooden or magical.
     ...(layered.chest !== undefined ? { chest: layered.chest } : {}),
+    // A hunter's snare or track draws the landscape record it was laid as.
+    ...(layered.gamesign !== undefined ? { gamesign: layered.gamesign } : {}),
     // A swarm draws one representative fish; the original draws one independently moving bob per unit.
     ...(layered.fish !== undefined ? { fish: layered.fish } : {}),
   };

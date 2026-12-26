@@ -6,6 +6,7 @@ import type { EntityKind, MutableSpriteDrawItem } from '../draw-item.js';
 const SELF_CONTAINED_KINDS: ReadonlySet<EntityKind> = new Set<EntityKind>([
   'resource',
   'stump',
+  'gamesign',
   'berrybush',
   'chest',
   'stockpile',

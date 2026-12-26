@@ -74,6 +74,7 @@ const LANDSCAPE_KINDS: ReadonlySet<DrawItem['kind']> = new Set<DrawItem['kind']>
   'stockpile',
   'grounddrop',
   'chest',
+  'gamesign',
 ]);
 
 /** Whether the view's detail tier takes the cast shadows off `item`: a settler or an animal that is not

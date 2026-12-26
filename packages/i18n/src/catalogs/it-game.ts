@@ -816,6 +816,7 @@ export const itGame = {
       takeOffLeaves: 'Posato, diventa: {good}.',
       carrying: 'trasporta',
       towards: 'verso {place}',
+      tracking: 'sulle tracce della selvaggina: {pct}%',
       idleReasons: {
         awaitingOrders: 'In attesa di ordini',
         outputDestination: {

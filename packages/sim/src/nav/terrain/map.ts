@@ -26,6 +26,9 @@ export interface TerrainMap {
   /** Original `lmpr` walking roughness at each half-cell node; absent, every node reads
    *  {@link DEFAULT_NODE_ROUGHNESS}. */
   readonly roughness?: ArrayLike<number>;
+  /** Each cell's index in `GROUND_CLIMATES` (`@open-northland/data`), by the ground painted there (length
+   *  `(width/2)*(height/2)`); absent, the whole map is temperate. */
+  readonly climates?: ArrayLike<number>;
   /** Original cell-resolution elevation lane (length `(width/2)*(height/2)`). */
   readonly elevation?: ArrayLike<number>;
   /** The author's tint colour per cell, `0xRRGGBB` (length `(width/2)*(height/2)`), `NEUTRAL_TINT`
@@ -147,5 +150,6 @@ export function buildTerrainGraph(
     map.tints,
     map.groundEdges,
     map.noRoadsOrWalls,
+    map.climates,
   );
 }

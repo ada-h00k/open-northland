@@ -18,6 +18,7 @@ export {
   readBerryBushLevel,
   readBuildingLook,
   readBuiltPct,
+  readGameSignGfxIndex,
   readHpFraction,
   readPalisadeClaimed,
   readPalisadeStatePct,

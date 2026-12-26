@@ -756,6 +756,7 @@ export const chtGame = {
       takeOffLeaves: '放下後變為：{good}。',
       carrying: '搬運中',
       towards: '前往{place}',
+      tracking: '正在追蹤獵物：{pct}%',
       idleReasons: {
         awaitingOrders: '等待命令',
         outputDestination: {

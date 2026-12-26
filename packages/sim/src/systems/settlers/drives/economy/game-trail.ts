@@ -1,15 +1,14 @@
 import { GameTrail, TrailGround } from '../../../../components/index.js';
-import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
-import { houseHoldsBody, hunterHouseOf } from '../../../economy/house-game.js';
+import { finishedHouseGame, houseHoldsBody, hunterHouseOf } from '../../../economy/house-game.js';
 import { liveFlagOf } from '../../../economy/work-flag.js';
 import { interactionCellOf } from '../../../footprint/interaction.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { MILITARY_MODE, stanceMode } from '../../../readviews/index.js';
+import { gameSignAtNode } from '../../../spatial/game-signs.js';
 import { hexNodeDistance } from '../../../spatial/metric.js';
 import { entityNode } from '../../../spatial/nodes.js';
-import { mergedRecipeOf } from '../../../stores/index.js';
 import {
   GAME_LEASH_NODES,
   openSpot,
@@ -22,27 +21,29 @@ import { atOrWalk, startAtomic } from '../../atomics/start.js';
 import type { PlannerContext } from '../../planner/context.js';
 import { isUnreachableGoal, unreachableGoals } from '../../unreachable-goals.js';
 
-/** How far (map points) a trail runs from one look at it to the next. */
-const NEXT_LOOK_NEAREST_NODES = 6;
-const NEXT_LOOK_FARTHEST_NODES = 12;
-/** How far (map points) from a flag of his own, which stands in for the house, a hunter looks for them. */
+/** How far (map points) from one sign the next is set. */
+const NEXT_SIGN_NEAREST_NODES = 12;
+const NEXT_SIGN_FARTHEST_NODES = 20;
+/** How far (map points) from a flag of his own, which stands in for the house, a hunter sets them. */
 const FLAG_TRAIL_NODES = 20;
 
 /**
- * Send the hunter of a hunters' house with no prey and no body on his hands out to look for a trail: he
- * walks from spot to spot of his ground and bends over each, and one of them leads to the next animal his
- * house has coming (`wildlife/house-game.ts`). False when there is no ground to look on, or a body waits.
+ * Send the hunter of a hunters' house with no prey and no body on his hands out to work for his next animal:
+ * he walks from spot to spot of his ground and sets a snare or reads a track on each, until they lead him to
+ * one (`wildlife/house-game.ts`). False when there is no ground to work, or a body waits.
  */
 export function planGameTrail(plan: PlannerContext): boolean {
   const { world, ctx, entity, here } = plan;
   const house = hunterHouseOf(world, ctx, entity);
   if (house === null || stanceMode(world, ctx.content, entity) !== MILITARY_MODE.IGNORE) return false;
   if (houseHoldsBody(world, ctx, house, entity)) return false;
-  const atomic = lookAtomic(plan, house);
-  if (atomic === undefined) return false;
-  const spot = trailSpot(plan, house);
-  if (world.tryGet(entity, GameTrail)?.spot !== spot) world.add(entity, GameTrail, { spot });
-  if (spot === null) return false;
+  const signs = finishedHouseGame(world, ctx, house)?.signs ?? [];
+  const held = world.tryGet(entity, GameTrail);
+  const spot = trailSpot(plan, house, held?.spot ?? null);
+  const sign = held !== undefined && held.spot === spot ? held.sign : ctx.rng.int(Math.max(1, signs.length));
+  if (held === undefined || held.spot !== spot) world.add(entity, GameTrail, { spot, sign, bends: 0 });
+  const atomic = signs[sign]?.atomic;
+  if (spot === null || atomic === undefined) return false;
   atOrWalk(world, entity, here, spot, () =>
     startAtomic(
       world,
@@ -56,19 +57,9 @@ export function planGameTrail(plan: PlannerContext): boolean {
   return true;
 }
 
-/** The bend he plucks a body with, which he reads a trail with too: no clip of the original's is for it. */
-function lookAtomic(plan: PlannerContext, house: Entity): number | undefined {
-  const { harvestAtomicByGood } = contentIndex(plan.ctx.content);
-  for (const output of mergedRecipeOf(plan.world, plan.ctx, house)?.outputs ?? []) {
-    const atomic = harvestAtomicByGood.get(output.goodType);
-    if (atomic !== undefined) return atomic;
-  }
-  return undefined;
-}
-
-/** The spot he is already on his way to, while it still serves; else a step on along the trail, or one drawn
+/** The spot he is already on his way to, `held`, while it still serves; else one a step on from here, or drawn
  *  anywhere on his ground when he is not out there yet. Null when no spot tried serves. */
-function trailSpot(plan: PlannerContext, house: Entity): NodeId | null {
+function trailSpot(plan: PlannerContext, house: Entity, held: NodeId | null): NodeId | null {
   const { world, ctx, terrain, entity, here } = plan;
   const ground = groundOf(plan, house);
   if (ground === null) return null;
@@ -78,25 +69,26 @@ function trailSpot(plan: PlannerContext, house: Entity): NodeId | null {
     if (out < ground.near || out > ground.far || isUnreachableGoal(failed, node)) return false;
     return plan.limit === null || plan.limit.allowsNode(node);
   };
-  const held = world.tryGet(entity, GameTrail)?.spot ?? null;
   if (held !== null && serves(held)) return held;
   if (ground.spots === null)
     return openSpot(world, ctx, terrain, ground, TRAIL_BUILDING_CLEARANCE_NODES, serves);
   // From one surveyed spot to the next, so that no string of short steps leads him past a far ford.
   const open = ground.spots.filter(serves);
-  const step = { center: here, near: NEXT_LOOK_NEAREST_NODES, far: NEXT_LOOK_FARTHEST_NODES };
+  const step = { center: here, near: NEXT_SIGN_NEAREST_NODES, far: NEXT_SIGN_FARTHEST_NODES };
   const onward = spotsIn(world, ctx, terrain, step, open);
-  const drawn = onward.length > 0 ? onward : open;
+  const near = onward.length > 0 ? onward : open;
+  const fresh = near.filter((node) => !gameSignAtNode(world, terrain.xOf(node), terrain.yOf(node)));
+  const drawn = fresh.length > 0 ? fresh : near;
   return drawn[ctx.rng.int(Math.max(1, drawn.length))] ?? null;
 }
 
-/** The ring a hunter looks for trails in and the spots of its survey, null for a flag's ground, which has
+/** The ring a hunter sets his signs in and the spots of its survey, null for a flag's ground, which has
  *  none. */
 interface TrailRing extends Ring {
   readonly spots: readonly NodeId[] | null;
 }
 
-/** Where he looks for trails: round the flag he was given, else out past the town where the last survey of
+/** Where he sets them: round the flag he was given, else out past the town where the last survey of
  *  `house` led; null before the first. */
 function groundOf(plan: PlannerContext, house: Entity): TrailRing | null {
   const { world, ctx, terrain, entity } = plan;

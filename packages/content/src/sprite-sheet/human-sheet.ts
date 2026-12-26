@@ -46,7 +46,7 @@ import { buildMunitionBinding, shotShapeLookup } from '../object-gfx/munitions.j
 import { buildPalisadeBinding } from '../object-gfx/palisades.js';
 import {
   buildBerryBushBinding,
-  buildChestBinding,
+  buildRecordBinding,
   buildResourceBinding,
   buildStockpileBinding,
   buildStumpBinding,
@@ -181,6 +181,7 @@ export async function loadGrowingHumanSpriteSheet(
     stumpRef,
     berryBushRefs,
     chestRefs,
+    gameSignRefs,
     craftFxRefs,
     munitionRefs,
     familyEffects,
@@ -201,7 +202,8 @@ export async function loadGrowingHumanSpriteSheet(
   const stockpileBinding = buildStockpileBinding(gatheringRefs, gatheringLoaded);
   const stumpBinding = buildStumpBinding(stumpRef, gatheringLoaded);
   const berryBushBinding = buildBerryBushBinding(berryBushRefs, gatheringLoaded);
-  const chestBinding = buildChestBinding(chestRefs, gatheringLoaded);
+  const chestBinding = buildRecordBinding(chestRefs, gatheringLoaded);
+  const gameSignBinding = buildRecordBinding(gameSignRefs, gatheringLoaded);
   const trunkBinding = buildTrunkBinding(gatheringRefs, gatheringLoaded);
   const craftFxBinding = buildCraftFxBinding(craftFxRefs, gatheringLoaded);
   const palisadeBinding = buildPalisadeBinding(palisadeRefs, gatheringLoaded);
@@ -249,6 +251,7 @@ export async function loadGrowingHumanSpriteSheet(
         ...(trunkBinding !== undefined ? { trunk: trunkBinding } : {}),
         ...(berryBushBinding !== undefined ? { berrybush: berryBushBinding } : {}),
         ...(chestBinding !== undefined ? { chest: chestBinding } : {}),
+        ...(gameSignBinding !== undefined ? { gamesign: gameSignBinding } : {}),
         ...(gatheringLoaded.has(FISH_ATLAS)
           ? { fish: { layer: FISH_ATLAS, bobs: FISH_BOBS, ticksPerFrame: 1 } }
           : {}),

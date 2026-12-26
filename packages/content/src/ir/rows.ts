@@ -283,6 +283,8 @@ export interface ContentIr {
     kind?: string;
     prayerSite?: string;
     upgradeTarget?: number;
+    /** The game of a hunters' house, narrowed to the landscape types its signs draw as. */
+    game?: { readonly signs: readonly { readonly landscapeType: number }[] };
     vehicleType?: number;
   }[];
   /** The `weapontype` rows, narrowed to the keys a shot's drawn look joins by and the row and good a
