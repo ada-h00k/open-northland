@@ -1,29 +1,16 @@
-import {
-  GameBar,
-  GameTrail,
-  type GameTrailState,
-  TrailGround,
-  type WalkDirection,
-  WalkFacing,
-} from '../../../../components/index.js';
-import type { Entity, World } from '../../../../ecs/world.js';
-import { HEX_HEADING, type HexHeading } from '../../../../nav/halfcell.js';
+import { GameBar, GameTrail, type GameTrailState, TrailGround } from '../../../../components/index.js';
+import type { Entity } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
 import { finishedHouseGame, houseHoldsBody, hunterHouseOf } from '../../../economy/house-game.js';
 import { liveFlagOf } from '../../../economy/work-flag.js';
 import { interactionCellOf } from '../../../footprint/interaction.js';
-import {
-  faceAlong,
-  INITIAL_WALK_DIRECTION,
-  walkOfHexHeading,
-  walkTurnSteps,
-} from '../../../movement/turning.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { MILITARY_MODE, stanceMode } from '../../../readviews/index.js';
 import { gameSignAtNode } from '../../../spatial/game-signs.js';
 import { hexNodeDistance } from '../../../spatial/metric.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { assignedWorkers } from '../../../stores/assigned-workers.js';
+import { lookNext } from '../../../wildlife/house-game.js';
 import {
   flagSpots,
   GAME_LEASH_NODES,
@@ -64,31 +51,11 @@ export function planGameTrail(plan: PlannerContext): boolean {
   const kind = signs[trail.sign];
   if (spot === null || kind === undefined) return false;
   atOrWalk(world, entity, here, spot, () => {
-    if (kind.headings.length > 0) lookNext(world, entity, trail, kind.headings);
+    lookNext(world, entity, trail, kind.headings);
     const ticks = atomicDuration(ctx.content, plan.identity, kind.atomic);
     startAtomic(world, entity, kind.atomic, { kind: 'track' }, ticks, null);
   });
   return true;
-}
-
-/** Turn `hunter` to the next of his sign's `headings`. The first one settles which end he goes through them from:
- *  the one nearer to the way he came. */
-function lookNext(
-  world: World,
-  hunter: Entity,
-  trail: Readonly<GameTrailState>,
-  headings: readonly HexHeading[],
-): void {
-  const last = headings.length - 1;
-  const at = trail.bends % headings.length;
-  const facingAt = (i: number): WalkDirection => walkOfHexHeading(headings[i] ?? HEX_HEADING.E);
-  let back = trail.back;
-  if (trail.bends === 0) {
-    const came = world.tryGet(hunter, WalkFacing)?.direction ?? INITIAL_WALK_DIRECTION;
-    back = walkTurnSteps(came, facingAt(last)) < walkTurnSteps(came, facingAt(0));
-    if (back) world.add(hunter, GameTrail, { ...trail, back });
-  }
-  faceAlong(world, hunter, facingAt(back ? last - at : at));
 }
 
 /** Chance draws the next kind of sign, but the last one less often than an even draw would: in the long run he

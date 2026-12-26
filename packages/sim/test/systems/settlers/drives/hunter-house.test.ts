@@ -32,6 +32,7 @@ import {
   CORE_INVARIANTS,
   checkInvariants,
   nodeOfPosition,
+  playerCommand,
   positionOfNode,
   type Simulation,
   TICKS_PER_SECOND,
@@ -344,6 +345,28 @@ describe('the hunter of a hunters’ house', () => {
     };
     expect(looksComing(HEX_HEADING.SW)).toEqual([W, NW, NE, E]);
     expect(looksComing(HEX_HEADING.SE)).toEqual([E, NE, NW, W]);
+  });
+
+  it('works a sign without standing between its clips, but lets a parked order take him off it', () => {
+    const TIMES = 4;
+    const signs = [{ landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: TIMES, headings: [] }];
+    const sim = hunterHouseSim({ ...NO_GAME, signs });
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    const working = (): boolean => sim.world.tryGet(hunter, CurrentAtomic)?.effect.kind === 'track';
+    const signsSet = (): number => [...sim.world.query(GameSign)].length;
+    runUntil(sim, 900, working);
+    let stood = 0;
+    while (signsSet() === 0) {
+      sim.step();
+      if (!working() && signsSet() === 0) stood++;
+    }
+    expect(stood).toBe(0);
+
+    runUntil(sim, 900, working);
+    sim.enqueue(playerCommand(P0, { kind: 'moveUnit', entity: hunter, x: HOUSE.hx, y: HOUSE.hy }));
+    runUntil(sim, 900, () => !working());
+    expect(signsSet()).toBe(1);
   });
 
   it('is led to an animal by his signs, and hunts it', () => {

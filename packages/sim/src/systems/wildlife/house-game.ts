@@ -5,19 +5,30 @@ import {
   GameBar,
   GameSign,
   GameTrail,
+  type GameTrailState,
   ownerOf,
   Position,
   Settler,
+  type WalkDirection,
+  WalkFacing,
   WildHabitat,
   workSlowdownFactor,
 } from '../../components/index.js';
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
-import { hexRingHx, hexRingHy, hexRingLength, positionOfNode } from '../../nav/halfcell.js';
+import {
+  HEX_HEADING,
+  type HexHeading,
+  hexRingHx,
+  hexRingHy,
+  hexRingLength,
+  positionOfNode,
+} from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import { groundDistance, type HuntingGround, huntingGround, preyInReach } from '../conflict/hunting/index.js';
 import type { System, SystemContext } from '../context.js';
 import { finishedHouseGame, hunterHouseOf } from '../economy/house-game.js';
+import { faceAlong, INITIAL_WALK_DIRECTION, walkOfHexHeading, walkTurnSteps } from '../movement/turning.js';
 import { jobExperiencePercent } from '../progression/index.js';
 import { houseRoster } from '../readviews/finished-houses.js';
 import { animalHitpoints, isHunterJob } from '../readviews/index.js';
@@ -116,11 +127,33 @@ function signFills(
   return Math.ceil((FULL_GAME_BAR * share * worth * skill) / whole);
 }
 
+/** Turn `hunter` to the next of his sign's `headings`. The first one settles which end he goes through them from:
+ *  the one nearer to the way he came. */
+export function lookNext(
+  world: World,
+  hunter: Entity,
+  trail: Readonly<GameTrailState>,
+  headings: readonly HexHeading[],
+): void {
+  if (headings.length === 0) return;
+  const last = headings.length - 1;
+  const at = trail.bends % headings.length;
+  const facingAt = (i: number): WalkDirection => walkOfHexHeading(headings[i] ?? HEX_HEADING.E);
+  let back = trail.back;
+  if (trail.bends === 0) {
+    const came = world.tryGet(hunter, WalkFacing)?.direction ?? INITIAL_WALK_DIRECTION;
+    back = walkTurnSteps(came, facingAt(last)) < walkTurnSteps(came, facingAt(0));
+    if (back) world.add(hunter, GameTrail, { ...trail, back });
+  }
+  faceAlong(world, hunter, facingAt(back ? last - at : at));
+}
+
 /**
- * A clip played over the sign `hunter` is at. The last one its kind takes leaves the sign on the ground and
- * fills his {@link GameBar}; a full bar brings an animal in sight, and his signs go.
+ * A clip played over the sign `hunter` is at; returns how many more it takes, the next one's heading taken. The
+ * last one its kind takes leaves the sign on the ground and fills his {@link GameBar}; a full bar brings an
+ * animal in sight, and his signs go.
  */
-export function workGameSign(world: World, ctx: SystemContext, hunter: Entity): void {
+export function workGameSign(world: World, ctx: SystemContext, hunter: Entity): number {
   const trail = world.tryGet(hunter, GameTrail);
   const { terrain } = ctx;
   const house = hunterHouseOf(world, ctx, hunter);
@@ -128,12 +161,13 @@ export function workGameSign(world: World, ctx: SystemContext, hunter: Entity): 
   const kind = game?.signs[trail?.sign ?? 0];
   if (trail === undefined || terrain === undefined || game === undefined || kind === undefined) {
     world.remove(hunter, GameTrail);
-    return;
+    return 0;
   }
   const bends = trail.bends + 1;
   if (bends < kind.times) {
-    world.add(hunter, GameTrail, { ...trail, bends });
-    return;
+    const onward = world.add(hunter, GameTrail, { ...trail, bends });
+    lookNext(world, hunter, onward, kind.headings);
+    return kind.times - bends;
   }
   world.remove(hunter, GameTrail);
   const here = entityNode(world, terrain, hunter);
@@ -142,9 +176,10 @@ export function workGameSign(world: World, ctx: SystemContext, hunter: Entity): 
   const filled = Math.min(FULL_GAME_BAR, before + signFills(world, ctx, terrain, game, hunter, here));
   world.add(hunter, GameBar, { filled, lastSign: trail.sign, wider: null });
   const wider = filled < FULL_GAME_BAR ? null : findGame(world, ctx, terrain, game, hunter, here);
-  if (wider === null) return;
+  if (wider === null) return 0;
   world.add(hunter, GameBar, { filled: 0, lastSign: trail.sign, wider });
   clearSignsOf(world, hunter);
+  return 0;
 }
 
 function leaveSign(

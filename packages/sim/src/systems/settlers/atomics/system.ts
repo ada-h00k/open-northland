@@ -189,6 +189,11 @@ function advanceAtomic(
   // as does the stroke that extracts. "Non-interruptible" protects the clip in flight, not the whole job,
   // so a parked order releases the settler at either boundary.
   const parked = world.has(e, DeferredOrder);
+  // One sign is one piece of work: a tick of standing between its clips would flash the idle pose.
+  if (atomic.effect.kind === 'track' && extracted !== undefined && extracted > 0 && !parked) {
+    world.add(e, AtomicClock, { startedAt: ctx.tick });
+    return;
+  }
   if (atomic.effect.kind === 'harvest') {
     const node = atomic.effect.resource;
     const takeUp =

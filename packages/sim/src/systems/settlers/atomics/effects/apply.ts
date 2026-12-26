@@ -58,7 +58,7 @@ type CompletedAtomic = Pick<
 >;
 
 /** Apply a completed atomic's effect. Returns the units a `harvest` swing extracted or a `pickup` has still
- *  to lift, undefined otherwise. */
+ *  to lift, or the clips a `track` has still to play, undefined otherwise. */
 export function applyEffect(
   world: World,
   ctx: SystemContext,
@@ -70,8 +70,7 @@ export function applyEffect(
     case 'harvest':
       return landHarvestStroke(world, ctx, settler, effect, atomic.atomicId);
     case 'track':
-      workGameSign(world, ctx, settler);
-      return;
+      return workGameSign(world, ctx, settler);
     // Fishing owns its multi-clip state machine in the executor; it never reaches the generic applier.
     case 'fish':
       return;
