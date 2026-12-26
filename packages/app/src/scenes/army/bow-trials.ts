@@ -57,8 +57,12 @@ const SWORDS = 10;
 const VETERAN_POINTS = 50;
 /** Landed stones a commander starts with: steady, not flawless. */
 const CATAPULT_SKILL = 50;
-/** The men of each bow that fill a tower. */
-const TOWER_POSTS: Readonly<Record<string, number>> = { tower_00: 3, tower_01: 4 };
+/** The men with a short bow and with a long one that fill a tower. */
+const TOWER_CREWS: Readonly<Record<string, { readonly short: number; readonly long: number }>> = {
+  tower_00: { short: 3, long: 2 },
+  tower_01: { short: 4, long: 4 },
+};
+const NO_CREW = { short: 0, long: 0 };
 const BOWMEN = [ARMED.shortBow, ARMED.longBow] as const;
 
 const otherBow = (bow: SoldierSpawn): SoldierSpawn =>
@@ -171,7 +175,8 @@ function squadsAt(
   return spawnSquads(sim, squads, { frontHx, centreHy: frame.centreHy, away }, owner, FORMATION);
 }
 
-const postsOf = (arena: Arena): number => (arena.kind === 'tower' ? (TOWER_POSTS[arena.tower] ?? 0) : 0);
+const crewOf = (arena: Arena) => (arena.kind === 'tower' ? TOWER_CREWS[arena.tower] : undefined) ?? NO_CREW;
+const postsOf = (arena: Arena): number => crewOf(arena).short + crewOf(arena).long;
 
 function arenaSpawns(sim: Simulation, arena: Arena, frame: Frame): Command[] {
   const blue = squadsAt(sim, arena.blue, frame.blueHx, frame, HUMAN_PLAYER);
@@ -180,8 +185,8 @@ function arenaSpawns(sim: Simulation, arena: Arena, frame: Frame): Command[] {
     case 'field':
       return [...blue, ...squadsAt(sim, arena.red, frame.redHx, frame, ENEMY_PLAYER)];
     case 'tower': {
-      const posts = postsOf(arena);
-      const garrison = [squad(ARMED.shortBow, posts, null), squad(ARMED.longBow, posts, null)];
+      const crew = crewOf(arena);
+      const garrison = [squad(ARMED.shortBow, crew.short, null), squad(ARMED.longBow, crew.long, null)];
       return [
         ...blue,
         {
@@ -234,7 +239,7 @@ function settlersOf(arena: Arena): number {
     case 'field':
       return headcount(arena.blue) + headcount(arena.red);
     case 'tower':
-      return headcount(arena.blue) + 2 * postsOf(arena);
+      return headcount(arena.blue) + postsOf(arena);
     case 'catapult':
       // The catapult's commander.
       return headcount(arena.blue) + 1;
@@ -242,7 +247,7 @@ function settlersOf(arena: Arena): number {
 }
 
 const SETTLERS = ARENAS.reduce((n, arena) => n + settlersOf(arena), 0);
-const POSTS = ARENAS.reduce((n, arena) => n + 2 * postsOf(arena), 0);
+const POSTS = ARENAS.reduce((n, arena) => n + postsOf(arena), 0);
 
 const { Building, Garrison, Health, Settler, Vehicle } = components;
 

@@ -12,6 +12,7 @@ import {
   Unloaded,
 } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
+import { POSTED_SWING_SHARE_PCT, standsAtPost } from '../../conflict/tower-post.js';
 import type { System, SystemContext } from '../../context.js';
 import { religionAllowsClip } from '../../lifecycle/needs/religion.js';
 import { WHOLE_CLIP } from '../../progression/index.js';
@@ -144,7 +145,10 @@ function advanceAtomic(
   // A drink borrows the eat clip, and the draught pays instead of the clip's food events.
   if (needsOn && !workshopDisplay && running.effect.kind !== 'drink' && settler !== undefined) {
     const meal = running.effect.kind === 'eat';
-    for (let at = before + 1; at <= played; at++) applyClipNeedEvents(world, ctx, e, settler, clip, at, meal);
+    const posted = running.effect.kind === 'attack' && standsAtPost(world, e) !== null;
+    const sharePct = posted ? POSTED_SWING_SHARE_PCT : undefined;
+    for (let at = before + 1; at <= played; at++)
+      applyClipNeedEvents(world, ctx, e, settler, clip, at, meal, true, sharePct);
   }
   // Tested here: only a slaughter clip deposits, and the pass is too large for the call to inline.
   if (running.effect.kind === 'slay') {

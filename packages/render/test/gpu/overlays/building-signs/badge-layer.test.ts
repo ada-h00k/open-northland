@@ -70,11 +70,13 @@ function sheet(garrison?: readonly (readonly AtlasFrame[])[]): BuildingSignSheet
   };
 }
 
-/** Five wave loops of `WAVE` frames, each frame a distinct object with a distinct width so a test can
+/** {@link FLAGS} wave loops of `WAVE` frames, each frame a distinct object with a distinct width so a test can
  *  name the frame drawn. Geometry mirrors the real `soldier` bobs (46x43 at offset -4,-38). */
 const WAVE = 8;
+/** A flag per count of men, up to the most one counts. */
+const FLAGS = 10;
 function garrisonSheet(): { sheet: BuildingSignSheet; frames: readonly (readonly AtlasFrame[])[] } {
-  const frames = Array.from({ length: 5 }, (_, star) =>
+  const frames = Array.from({ length: FLAGS }, (_, star) =>
     Array.from(
       { length: WAVE },
       (_unused, i): AtlasFrame => ({
@@ -342,8 +344,8 @@ describe('BadgeLayer (garrison flag)', () => {
     expect(flownAt(1)).toBe(frames[0]?.[0]?.y);
     expect(flownAt(3)).toBe(frames[2]?.[0]?.y);
     expect(flownAt(5)).toBe(frames[4]?.[0]?.y);
-    // The big tower employs eight bows; the art stops at five.
-    expect(flownAt(8)).toBe(frames[4]?.[0]?.y);
+    expect(flownAt(8)).toBe(frames[7]?.[0]?.y);
+    expect(flownAt(FLAGS + 2)).toBe(frames[FLAGS - 1]?.[0]?.y);
   });
 
   it('splits a flag at its cut, sorting the rows below it under the building', () => {
@@ -417,11 +419,12 @@ describe('badgeAnchor', () => {
 });
 
 describe('garrisonFlagLoop', () => {
-  it('caps at the five records the art authors, and flies nothing without a post or art', () => {
+  it('caps at the records the art authors, and flies nothing without a post or art', () => {
     const { sheet: s, frames } = garrisonSheet();
     expect(garrisonFlagLoop(s, 1)).toEqual(frames[0]);
     expect(garrisonFlagLoop(s, 5)).toEqual(frames[4]);
-    expect(garrisonFlagLoop(s, 9)).toEqual(frames[4]);
+    expect(garrisonFlagLoop(s, 9)).toEqual(frames[8]);
+    expect(garrisonFlagLoop(s, FLAGS + 2)).toEqual(frames[FLAGS - 1]);
     expect(garrisonFlagLoop(s, 0)).toBeUndefined();
     expect(garrisonFlagLoop(sheet(), 2)).toBeUndefined(); // a slot whose `soldier` records never resolved
     expect(garrisonFlagLoop(undefined, 2)).toBeUndefined();

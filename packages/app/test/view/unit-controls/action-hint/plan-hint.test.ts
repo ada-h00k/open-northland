@@ -52,7 +52,7 @@ const SHIP = 201;
 const SECOND_CART = 202;
 const STAFF = 300;
 /** The archers a small tower's shared posts take. */
-const SMALL_TOWER_POSTS = 6;
+const SMALL_TOWER_POSTS = 5;
 const TILE = { col: 6, row: 8 };
 
 const settler = (id: number, jobType: number, extra: Record<string, unknown> = {}): Ent => ({
@@ -225,13 +225,13 @@ describe('the right-click hint', () => {
       tone: 'refusal',
       refusal: 'cannotWorkHere',
     });
-    // The posts are shared: half of them held by short bows leave room for a long one, a full crew for none.
+    // The posts are shared: one short of a full crew of short bows leaves room for a long one, a full crew for none.
     const crewOf = (men: number): Ent[] =>
       Array.from({ length: men }, (_, i) =>
         armed(STAFF + i, GOOD_BOW_SHORT, { JobAssignment: { workplace: BUILDING } }),
       );
     const longBow = armed(1, GOOD_BOW_LONG);
-    expect(hintOf([longBow, ...crewOf(SMALL_TOWER_POSTS / 2), tower], [1], ON_BUILDING)).toMatchObject(work);
+    expect(hintOf([longBow, ...crewOf(SMALL_TOWER_POSTS - 1), tower], [1], ON_BUILDING)).toMatchObject(work);
     expect(hintOf([longBow, ...crewOf(SMALL_TOWER_POSTS), tower], [1], ON_BUILDING)).toEqual({
       tone: 'refusal',
       refusal: 'noFreePlaces',

@@ -1418,7 +1418,7 @@ export const enContent = {
     'tower-garrison': {
       title: 'Tower garrison',
       summary:
-        'Six archers - three short bows, three long - fill a defence tower, vanish inside it, and shoot from up there at their own bow plus the tower bonus. Instead of a sign per man the roof flies the garrison flag, five stars for the six of them. The enemy party takes arrows on the march, and once it reaches the tower it can only batter it: the men inside are out of reach.',
+        'Eight archers - three short bows, three long, two crossbows - fill a big defence tower, vanish inside it, and shoot from up there at their own bow plus the tower bonus. Instead of a sign per man the roof flies the garrison flag: a big star for five men and a small one for each of the other three. The enemy party takes arrows on the march, and once it reaches the tower it can only batter it: the men inside are out of reach.',
     },
     'death-loot': {
       title: 'Fallen soldiers',

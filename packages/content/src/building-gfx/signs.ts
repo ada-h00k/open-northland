@@ -32,13 +32,19 @@ const KIND_RECORD: Readonly<Record<BuildingSignKind, string>> = {
   construction: 'construction sign',
 };
 
-/** The garrison-flag records in star order: `soldier 01` flies one star, `soldier 05` five. */
+/** The garrison-flag records in the order of the men they count: the original's `soldier 01` to `05`, a star
+ *  each, and our pack's `06` to `10`, whose big star counts five. */
 const GARRISON_RECORDS: readonly string[] = [
   'soldier 01',
   'soldier 02',
   'soldier 03',
   'soldier 04',
   'soldier 05',
+  'soldier 06',
+  'soldier 07',
+  'soldier 08',
+  'soldier 09',
+  'soldier 10',
 ];
 
 /** The player slot whose records lend their frames to a colour the original has no records for. */
@@ -128,7 +134,7 @@ function signRecordRef(record: LandscapeGfxRow): SignRecordRef | undefined {
   return stem === undefined || first === undefined ? undefined : { stem, bobs: [first, ...rest] };
 }
 
-/** One slot's five garrison-flag wave loops, or `undefined` unless all five resolve off the slot's own
+/** One slot's garrison-flag wave loops, or `undefined` unless every record resolves off the slot's own
  *  sheet: a partial ladder would fly the wrong star count, so the flag degrades to the placeholder
  *  instead. */
 function resolveGarrisonBobs(

@@ -7,20 +7,18 @@ import type { BuildingSignSheet } from './sign-gfx.js';
 
 /**
  * The garrison flag - the marker a manned post flies from its roof instead of one worker sign per
- * soldier. The art is the original's player-coloured `ls_temp` `soldier 01`..`05` records, each an
- * eight-frame wave loop; the tower records' own `gfxsoldierflagpoint` ties those five to a manned tower
- * rather than to any other sign.
+ * soldier. The art is the player-coloured `ls_temp` `soldier 01`..`10` records, each an eight-frame wave
+ * loop: the original's five and our pack's five more. The tower records' own `gfxsoldierflagpoint` ties
+ * them to a manned tower rather than to any other sign.
  *
  * The badge layer owns where it flies and when it is rebuilt; this module owns what it looks like.
  */
 
 /**
- * The most stars a flag flies: the extracted art has five records per player slot, drawing 1..5 stars in
- * that order (`soldier 01` = bob 36 … `soldier 05` = bob 68). Approximation: one star per man, with a
- * bigger post (the big tower employs eight bows) saturating here rather than gauging its capacity across
- * the same five steps.
+ * The most men a flag counts, one record per count. The original draws a star per man up to five, and one
+ * star per man is our reading of it. Owner rule: past five a big star stands for five men.
  */
-export const GARRISON_STAR_MAX = 5;
+export const GARRISON_STAR_MAX = 10;
 
 /**
  * The flag's clickable band, world px from its mast anchor (+y down): the drawn `soldier` frame's own
@@ -45,7 +43,7 @@ export interface GarrisonFlagMark {
   readonly advance?: (clock: number) => void;
 }
 
-/** The wave loop a `stars`-strong post flies; undefined with no flag art or no post at all. Stars beyond
+/** The wave loop a `stars`-strong post flies; undefined with no flag art or no post at all. Men beyond
  *  {@link GARRISON_STAR_MAX} fly the top record. */
 export function garrisonFlagLoop(
   sheet: BuildingSignSheet | undefined,
@@ -119,8 +117,8 @@ const BANNER_HEIGHT = MAST_HEIGHT;
 const BANNER_COLOR = 0x3b6fd4;
 const STAR_RADIUS = 4;
 const STAR_COLOR = 0xffcc33;
-/** Placeholder star grid, so five fit the banner. */
-const STAR_COLUMNS = 3;
+/** Placeholder star grid, so {@link GARRISON_STAR_MAX} fit the banner. */
+const STAR_COLUMNS = 5;
 const STAR_ROWS = 2;
 
 /** The no-art flag. It leaves the box's left and bottom edges bare: the wave frames reach them, a

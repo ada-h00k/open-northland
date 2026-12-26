@@ -19,6 +19,7 @@ import {
   Projectile,
   Resting,
   Settler,
+  SettlerProgress,
   Stance,
   Stockpile,
 } from '../../../src/components/index.js';
@@ -28,7 +29,13 @@ import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { garrisonReach, TOWER_RANGE_BONUS_NODES } from '../../../src/systems/conflict/tower-post.js';
 import { plannerSystem } from '../../../src/systems/index.js';
 import { razeBuilding } from '../../../src/systems/lifecycle/cleanup.js';
-import { MILITARY_MODE, WEAPON_MAIN_TYPE } from '../../../src/systems/readviews/index.js';
+import { FIGHT_EXPERIENCE_TYPE } from '../../../src/systems/progression/experience.js';
+import {
+  ATOMIC_EVENT_CHANNEL,
+  ATOMIC_EVENT_TYPE_ATTACK,
+  MILITARY_MODE,
+  WEAPON_MAIN_TYPE,
+} from '../../../src/systems/readviews/index.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
@@ -39,7 +46,7 @@ import { needsOf, setNeeds } from '../../fixtures/settler.js';
 /**
  * The tower garrison: a bow soldier posted to a watchtower walks in, holds it, and shoots from cover at
  * the tower's extended reach without ever stepping out. The pack's `houses.ini` gives the towers one post
- * for every bowman (`logicworker 41 6` on `tower 00`, `41 8` on `tower 01`). The reach bonus, its origin at
+ * for every bowman (`logicworker 41 5` on `tower 00`, `41 8` on `tower 01`). The reach bonus, its origin at
  * the tower's nearest wall and the doubled pace are owner rules; the shelter from enemy fire is the
  * approximation the feature names (see `systems/conflict/tower-post.ts`).
  *
@@ -48,6 +55,7 @@ import { needsOf, setNeeds } from '../../fixtures/settler.js';
  */
 
 const VIKING = 1;
+const FRANK = 2;
 const HUMAN = 0;
 const ENEMY = 1;
 const CIVILIST_JOB = 6;
@@ -73,6 +81,7 @@ const STARVING = fx.div(fx.fromInt(9), fx.fromInt(10));
 const EXHAUSTED = fx.div(fx.fromInt(9), fx.fromInt(10));
 
 const SLEEP_ATOMIC = 8;
+const ATTACK_ATOMIC = 81;
 /** Long enough for the walk to the door plus the step inside. */
 const WALK_TICKS = 120;
 
@@ -82,11 +91,34 @@ const ANCHOR_ONLY: TowerBody = [{ dx: 0, dy: 0 }];
 /** A body walling the anchor in on every side, as the real towers' footprints do. */
 const SOLID_BODY: TowerBody = [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => ({ dx, dy })));
 
+/** The bowman's attack clip, which looses once and drains his food near its end. */
+const BOW_CLIP = {
+  id: 'viking_garrison_bow',
+  name: 'viking_garrison_bow',
+  length: 24,
+  events: [
+    { at: 6, type: ATOMIC_EVENT_TYPE_ATTACK },
+    { at: 22, type: ATOMIC_EVENT_CHANNEL.HUNGER, value: -40 },
+  ],
+};
+
 function towerContent(body: TowerBody = ANCHOR_ONLY): ContentSet {
   const base = testContent();
   return parseContentSet(
     withLooks({
       ...base,
+      tribes: base.tribes.map((tribe) =>
+        tribe.typeId === VIKING
+          ? {
+              ...tribe,
+              atomicBindings: [
+                ...tribe.atomicBindings,
+                { jobType: SOLDIER_JOB, atomicId: ATTACK_ATOMIC, animation: BOW_CLIP.name },
+              ],
+            }
+          : tribe,
+      ),
+      atomicAnimations: [...base.atomicAnimations, BOW_CLIP],
       buildings: [
         ...base.buildings,
         {
@@ -111,6 +143,7 @@ function towerContent(body: TowerBody = ANCHOR_ONLY): ContentSet {
           id: 'test_garrison_bow',
           tribeType: VIKING,
           jobType: SOLDIER_JOB,
+          mainType: WEAPON_MAIN_TYPE.BOW,
           munitionType: ARROW_MUNITION,
           speed: 8,
           minRange: 2,
@@ -196,6 +229,11 @@ function lowestHitpoints(sim: Simulation, ticks: number, e: Entity): number {
     lowest = Math.min(lowest, sim.world.get(e, Health).hitpoints);
   }
   return lowest;
+}
+
+/** The stored fight experience of `e`. */
+function fightPointsOf(sim: Simulation, e: Entity): number {
+  return sim.world.tryGet(e, SettlerProgress)?.experience.get(FIGHT_EXPERIENCE_TYPE.PERSONAL) ?? 0;
 }
 
 /** Post `soldier` to `tower` and run until he is up there (or the walk budget runs out). */
@@ -518,6 +556,54 @@ describe('the tower garrison - shooting from cover', () => {
       return second - first;
     };
     expect(shotTicks(false)).toBe(2 * shotTicks(true));
+  });
+
+  it('learns and hungers on his post as fast as the same man on the ground', () => {
+    const VOLLEYS = 10;
+    /** What a man shooting for ten clips of the ground's pace spent and earned. */
+    const spent = (posted: boolean) => {
+      const sim = simWithTower();
+      const archer = settlerAt(sim, SOLDIER_JOB, TOWER_X, ROW);
+      if (posted) manTheTower(sim, archer, towerAt(sim, TOWER_X, ROW));
+      // Of a people with no bow here: blows taken in return would teach the man on the ground too.
+      sim.world.mut(standingTarget(sim, TOWER_X + 1), Settler).tribe = FRANK;
+      run(sim, BOW_CLIP.length); // under way
+      const before = { food: needsOf(sim, archer).hunger, points: fightPointsOf(sim, archer) };
+      run(sim, VOLLEYS * BOW_CLIP.length);
+      return {
+        food: fx.toFloat(fx.sub(needsOf(sim, archer).hunger, before.food)),
+        points: fightPointsOf(sim, archer) - before.points,
+      };
+    };
+    const ground = spent(false);
+    const post = spent(true);
+    expect(ground.points).toBeGreaterThan(0);
+    // One shot either way of the same ten clips.
+    expect(Math.abs(post.points / ground.points - 1)).toBeLessThanOrEqual(1 / VOLLEYS);
+    expect(Math.abs(post.food / ground.food - 1)).toBeLessThanOrEqual(1 / VOLLEYS);
+  });
+
+  it('looses its arrows from the tower it stands on, and a man on the ground from none', () => {
+    /** The building the first shot of a man leaves from. */
+    const coverOf = (sim: Simulation, archer: Entity): Entity | null | undefined => {
+      standingTarget(sim, TOWER_X + 1);
+      for (let tick = 0; tick < 100; tick++) {
+        sim.step();
+        for (const shot of sim.world.query(Projectile)) {
+          const { source, cover } = sim.world.get(shot, Projectile);
+          if (source === archer) return cover;
+        }
+      }
+      return undefined;
+    };
+    const manned = simWithTower();
+    const tower = towerAt(manned, TOWER_X, ROW);
+    const garrison = settlerAt(manned, SOLDIER_JOB, 2, ROW);
+    manTheTower(manned, garrison, tower);
+    expect(coverOf(manned, garrison)).toBe(tower);
+
+    const open = simWithTower();
+    expect(coverOf(open, settlerAt(open, SOLDIER_JOB, TOWER_X, ROW))).toBeNull();
   });
 
   it('wakes on its post to shoot a raider who comes into range', () => {

@@ -3028,7 +3028,7 @@
     "table": "housesHelp",
     "id": 40,
     "from": "up to 3 longbow and 3 short bow archers",
-    "to": "up to 6 archers with any bow or crossbow",
+    "to": "up to 5 archers with any bow or crossbow",
     "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
   },
   {
@@ -3036,7 +3036,7 @@
     "table": "housesHelp",
     "id": 40,
     "from": "obsadzony przez 3 łuczników z długimi i 3 z krótkimi łukami",
-    "to": "obsadzona przez 6 łuczników z dowolnym łukiem lub kuszą",
+    "to": "obsadzona przez 5 łuczników z dowolnym łukiem lub kuszą",
     "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
   },
   {
@@ -3044,7 +3044,7 @@
     "table": "housesHelp",
     "id": 40,
     "from": "maximal 3 Lang- und 3 Kurzbogenschützen",
-    "to": "maximal 6 Schützen mit beliebigem Bogen oder Armbrust",
+    "to": "maximal 5 Schützen mit beliebigem Bogen oder Armbrust",
     "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
   },
   {
@@ -3052,7 +3052,7 @@
     "table": "housesHelp",
     "id": 40,
     "from": "до 3 лучников с длинными и 3 короткими луками",
-    "to": "до 6 лучников с любым луком или арбалетом",
+    "to": "до 5 лучников с любым луком или арбалетом",
     "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
   },
   {

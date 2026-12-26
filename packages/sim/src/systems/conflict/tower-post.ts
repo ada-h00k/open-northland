@@ -41,6 +41,13 @@ export const TOWER_RANGE_BONUS_NODES = 4;
 export const TOWER_SHOT_PACE_PCT = 200;
 
 /**
+ * The percent of a swing on the ground that one from a post counts for, in what it teaches and in what it
+ * tires. Owner rule: the post's pace wins shots alone, so a posted archer learns and hungers as fast as one on
+ * the ground.
+ */
+export const POSTED_SWING_SHARE_PCT = (FULL_PACE_PCT * FULL_PACE_PCT) / TOWER_SHOT_PACE_PCT;
+
+/**
  * The post `e` is entitled to man: the built building its {@link JobAssignment} binds it to, when that
  * building offers a fighter's post of his trade and the weapon he fights with (the towers' `logicworker 41`
  * posts, a soldier's with any bow; `jobtypes.ini` marks the bow classes `canHaveWorkHouseFlag 1`). Null for every settler that is not a posted fighter. Re-derived rather than

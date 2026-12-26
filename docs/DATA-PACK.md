@@ -119,6 +119,9 @@ The pack's goods differ from the original's too:
   number lies past the other soldiers' (31 to 41), the dryer's (56) and the caravan's own (57 and 58). Only
   the Frankish armourer has the rows to make it, at the bigger armoury (house type 28) from two wood and one
   iron. A tower's archer posts (`logicworker 41`) take every bow class, counted against the same number.
+- `landscapes.cif` has `playerNN soldier 06` to `10` beside the original's `01` to `05`, the flag of a tower that
+  many archers hold: a big star counts five men, a small one each man more. Their waves are bobs 87 to 126 of
+  `ls_temp.bmd`.
 - Every druid hut makes holy oil, the big healing potion and the bark skin potion. The rest has rows in
   one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
   mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine

@@ -72,7 +72,7 @@ export function applyAtomicNeedEvents(
 }
 
 /** {@link applyAtomicNeedEvents} for a pass that has checked needs are on and resolved the settler's clip;
- *  `meal` for one that eats a unit of food. */
+ *  `meal` for one that eats a unit of food, `sharePct` the percent of each event that counts. */
 export function applyClipNeedEvents(
   world: World,
   ctx: SystemContext,
@@ -82,6 +82,7 @@ export function applyClipNeedEvents(
   clipTick: number,
   meal: boolean,
   repeatClip = true,
+  sharePct = PERCENT,
 ): void {
   if (animation === undefined) return;
   // A workshop batch never wraps: a replacement maker may bind a shorter clip.
@@ -100,7 +101,7 @@ export function applyClipNeedEvents(
     const event = animation.events[i];
     if (event === undefined) continue;
     if (event.at !== frame) continue;
-    const delta = event.value ?? 0;
+    const delta = Math.trunc(((event.value ?? 0) * sharePct) / PERCENT);
     if (delta === 0) continue;
     if (event.type === ATOMIC_EVENT_CHANNEL.REST) {
       atHome ??= isAtOwnHome(world, ctx, e);

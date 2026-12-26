@@ -1414,7 +1414,7 @@ export const plContent = {
     'tower-garrison': {
       title: 'Załoga wieży',
       summary:
-        'Sześciu łuczników - trzy krótkie łuki i trzy długie - obsadza wieżę obronną, znika w środku i strzela z niej na zasięg swojego łuku powiększony o premię wieży. Zamiast znacznika przy każdym z nich na dachu powiewa flaga załogi: pięć gwiazdek na sześciu ludzi. Wrogi oddział dostaje strzałami już w marszu, a gdy dojdzie pod mur, może tłuc tylko w wieżę: do załogi nie sięgnie.',
+        'Ośmiu łuczników - trzy krótkie łuki, trzy długie i dwie kusze - obsadza dużą wieżę obronną, znika w środku i strzela z niej na zasięg swojego łuku powiększony o premię wieży. Zamiast znacznika przy każdym z nich na dachu powiewa flaga załogi: duża gwiazdka za pięciu ludzi i po jednej małej za każdego z pozostałych trzech. Wrogi oddział dostaje strzałami już w marszu, a gdy dojdzie pod mur, może tłuc tylko w wieżę: do załogi nie sięgnie.',
     },
     'death-loot': {
       title: 'Polegli żołnierze',

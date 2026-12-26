@@ -1428,7 +1428,7 @@ export const itContent = {
     'tower-garrison': {
       title: 'Guarnigione della torre',
       summary:
-        "Sei arcieri - tre con arco corto, tre con arco lungo - riempiono una torre di difesa, spariscono al suo interno e tirano da lassù con il proprio arco più il bonus della torre. Invece di un'insegna per ogni uomo, sul tetto sventola la bandiera della guarnigione, cinque stelle per tutti e sei. Il gruppo nemico subisce frecce durante la marcia, e una volta raggiunta la torre può solo bersagliarla: gli uomini dentro sono fuori portata.",
+        "Otto arcieri - tre con arco corto, tre con arco lungo, due con balestra - riempiono una grande torre di difesa, spariscono al suo interno e tirano da lassù con il proprio arco più il bonus della torre. Invece di un'insegna per ogni uomo, sul tetto sventola la bandiera della guarnigione: una stella grande per cinque uomini e una piccola per ognuno degli altri tre. Il gruppo nemico subisce frecce durante la marcia, e una volta raggiunta la torre può solo bersagliarla: gli uomini dentro sono fuori portata.",
     },
     'death-loot': {
       title: 'Soldati caduti',

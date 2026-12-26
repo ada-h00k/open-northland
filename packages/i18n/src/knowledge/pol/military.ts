@@ -288,7 +288,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Łucznika na posterunku nie da się trafić. Wróg może strzelać tylko do wieży.',
             'Zasięg na wieży liczy się od najbliższej ściany wieży. Na wieży każdy łuk sięga co najmniej tak daleko, jak najdalej strzelający łuk na ziemi.',
-            'Na wieży łucznik strzela {{tower.paceTimes}} razy szybciej niż na ziemi. Zadaje dużo więcej obrażeń niż cywil schowany w środku.',
+            'Na wieży łucznik strzela {{tower.paceTimes}} razy szybciej niż na ziemi. Zadaje dużo więcej obrażeń niż cywil schowany w środku. Doświadczenie zdobywa i głodnieje tak samo szybko jak na ziemi.',
           ],
         },
       ],

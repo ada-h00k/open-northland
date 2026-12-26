@@ -7,7 +7,7 @@ import type { ContentIr, LandscapeGfxRow } from '../../src/ir/rows.js';
  * resolveBuildingSignRefs - the pure IR→sign-refs join: each player slot resolves its six `ls_temp`
  * sign records (worker disc, carrier pennant, three residence banners, construction stand) into one
  * served-stem + wave-loop-per-kind ref, or `undefined` when any record is missing (the renderer then falls
- * back to slot 0's sheet or the placeholder squares). The garrison flag's five-record star ladder rides
+ * back to slot 0's sheet or the placeholder squares). The garrison flag's ten-record star ladder rides
  * along optionally: it degrades on its own without taking the slot's door badges with it.
  */
 
@@ -37,12 +37,19 @@ function playerRecords(nn: number, base: number): LandscapeGfxRow[] {
   ];
 }
 
-/** One slot's garrison-flag ladder: `soldier 01`..`05`, each a wave loop (the real sheet authors eight
+/** A flag per count of men, up to the ten the pack draws. */
+const FLAG_RECORDS = 10;
+
+/** One slot's garrison-flag ladder: `soldier 01`..`10`, each a wave loop (the real sheet authors eight
  *  frames from 36 up; three per loop is enough to prove the whole list is carried, not just its first). */
 function soldierRecords(nn: number, base: number): LandscapeGfxRow[] {
   const p = `player${String(nn).padStart(2, '0')}`;
-  return Array.from({ length: 5 }, (_, i) =>
-    rec(base + i, `${p} soldier 0${i + 1}`, `human_${p}`, [36 + i * 8, 37 + i * 8, 38 + i * 8]),
+  return Array.from({ length: FLAG_RECORDS }, (_, i) =>
+    rec(base + i, `${p} soldier ${String(i + 1).padStart(2, '0')}`, `human_${p}`, [
+      36 + i * 8,
+      37 + i * 8,
+      38 + i * 8,
+    ]),
   );
 }
 
@@ -72,6 +79,7 @@ describe('resolveBuildingSignRefs', () => {
     const refs = resolveBuildingSignRefs(irOf([...playerRecords(1, 0), ...soldierRecords(1, 10)]));
     const last = PLAYER_COLOR_COUNT - 1;
 
+    expect(refs[0]?.garrisonBobs).toHaveLength(FLAG_RECORDS);
     expect(refs[last]).toEqual({ ...refs[0], stem: `ls_temp.human_player${last + 1}` });
   });
 

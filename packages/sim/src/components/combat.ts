@@ -187,7 +187,8 @@ export const Projectile = defineComponent<{
   /** Keys the fight-XP bucket; `null` grants no fight XP. */
   weaponMainType: number | null;
   /** The attack cadence in ticks the shot stands for, which its landing earns by blow time: the shooter's
-   *  attack clip, a vehicle's attack clip, or a building's per-occupant shot period. */
+   *  attack clip (a share of it from a tower post), a vehicle's attack clip, or a building's per-occupant
+   *  shot period. */
   blowTicks: number;
   /** Which of the shooter's clip's attack events loosed the shot, so a clip of several shots earns its
    *  blow time once; absent, the shot stands for the whole cadence. */
@@ -218,7 +219,7 @@ export const Projectile = defineComponent<{
   /** Where the shot comes down, frozen at release. */
   aimX: Fixed;
   aimY: Fixed;
-  /** The defence-mode building that fired the shot itself, read only by the render. */
+  /** The building the shot left from, a defence-mode one or its archer's tower, read only by the render. */
   cover: Entity | null;
   /** The tick the string was loosed on. The drawn flight rests at the bow through it and reaches the aim
    *  the tick before {@link landTick}. */

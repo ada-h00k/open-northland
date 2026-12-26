@@ -1,5 +1,4 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
-import { BUILDING_WATCHTOWER } from '@open-northland/content/catalog/ids/index';
 import { JOB_CARRIER, JOB_SOLDIER } from '@open-northland/content/catalog/jobs';
 import { components, type Entity, type Simulation } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
@@ -24,7 +23,9 @@ interface Tile {
   readonly y: number;
 }
 
-/** Clear of the tower's footprint. The men fill the small tower's six posts, which take either bow. */
+/** The big tower: its flag shows a big star for five men beside a small one for each of the other three. */
+const TOWER_REF = 'tower_01';
+/** Clear of the tower's footprint. The men fill the tower's eight posts, which take every bow and the crossbow. */
 const SHORT_BOW_STARTS: readonly Tile[] = [
   { x: 4, y: 5 },
   { x: 4, y: 7 },
@@ -35,8 +36,12 @@ const LONG_BOW_STARTS: readonly Tile[] = [
   { x: 2, y: 7 },
   { x: 2, y: 9 },
 ];
-const GARRISON_SIZE = SHORT_BOW_STARTS.length + LONG_BOW_STARTS.length;
-const BOWMEN: readonly SoldierSpawn[] = [ARMED.shortBow, ARMED.longBow];
+const CROSSBOW_STARTS: readonly Tile[] = [
+  { x: 3, y: 10 },
+  { x: 5, y: 10 },
+];
+const GARRISON_SIZE = SHORT_BOW_STARTS.length + LONG_BOW_STARTS.length + CROSSBOW_STARTS.length;
+const BOWMEN: readonly SoldierSpawn[] = [ARMED.shortBow, ARMED.longBow, ARMED.crossbow];
 /** 8 cells (16 half-cell nodes) east of the tower: at the edge of a soldier's sight, so it advances,
  *  and past the short bow's plain `maximumrange 15`, so arrows meeting it can only be the manned 23. */
 const ASSAULT_X = 16;
@@ -55,14 +60,15 @@ const FOOD_GOOD = 'food_simple';
 const RUN_TICKS = 380;
 
 function build(sim: Simulation): void {
-  const tower = placeBuiltSandboxBuilding(sim, BUILDING_WATCHTOWER, TOWER.x, TOWER.y);
+  const tower = placeBuiltSandboxBuilding(sim, TOWER_REF, TOWER.x, TOWER.y);
   // By slug: the sandbox catalog carries the food goods at +100, so naming an id would stock a shelf
   // real content's tower does not have.
   sim.world.mut(tower, components.Stockpile).amounts.set(goodBySlug(sim, FOOD_GOOD), TOWER_RATIONS);
-  // A soldier holding a bow is played as its class, which the tower's post of that bow takes.
+  // A soldier holding a bow is played as its class, and the tower's posts take every one.
   for (const start of SHORT_BOW_STARTS) man(sim, tower, ARMED.shortBow, start);
   for (const start of LONG_BOW_STARTS) man(sim, tower, ARMED.longBow, start);
-  // The tower's third slot is a plain hauler (`logicworker 24`), not garrison.
+  for (const start of CROSSBOW_STARTS) man(sim, tower, ARMED.crossbow, start);
+  // The tower's other slot is a plain hauler (`logicworker 24`), not garrison.
   const carrier = spawnSettlerDirect(sim, JOB_CARRIER, CARRIER_START.x, CARRIER_START.y);
   sim.enqueueSetup({ kind: 'assignWorker', entity: carrier, building: tower, jobPriority: [JOB_CARRIER] });
   for (const y of ASSAULT_ROWS) enemySwordsman(sim, ASSAULT_X, y);

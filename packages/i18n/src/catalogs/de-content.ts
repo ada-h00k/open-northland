@@ -1424,7 +1424,7 @@ export const deContent = {
     'tower-garrison': {
       title: 'Turmbesatzung',
       summary:
-        'Sechs Bogenschützen, drei mit Kurz- und drei mit Langbögen, besetzen einen Wachturm und verschwinden darin. Von oben schießen sie mit der Reichweite ihres Bogens plus dem Turmbonus. Statt einer Markierung pro Mann weht auf dem Dach die Garnisonsfahne: fünf Sterne für die sechs Soldaten. Die feindliche Gruppe gerät schon beim Anmarsch unter Pfeilbeschuss. Sobald sie den Turm erreicht, kann sie nur ihn selbst angreifen; die Männer darin sind außer Reichweite.',
+        'Acht Schützen, drei mit Kurzbögen, drei mit Langbögen und zwei mit Armbrüsten, besetzen einen großen Wachturm und verschwinden darin. Von oben schießen sie mit der Reichweite ihres Bogens plus dem Turmbonus. Statt einer Markierung pro Mann weht auf dem Dach die Garnisonsfahne: ein großer Stern für fünf Mann und ein kleiner für jeden der übrigen drei. Die feindliche Gruppe gerät schon beim Anmarsch unter Pfeilbeschuss. Sobald sie den Turm erreicht, kann sie nur ihn selbst angreifen; die Männer darin sind außer Reichweite.',
     },
     'death-loot': {
       title: 'Gefallene Soldaten',

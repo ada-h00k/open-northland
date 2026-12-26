@@ -2,6 +2,7 @@ import { type EquipPoison, hexDistanceBetween } from '@open-northland/data';
 import {
   Building,
   BurningShots,
+  FULL_PACE_PCT,
   Health,
   Owner,
   Palisade,
@@ -29,6 +30,7 @@ import {
 import { blownSpread } from '../../../../../conflict/storm-hold.js';
 import { buildingBodyNodes } from '../../../../../conflict/target-node.js';
 import { spendThrow } from '../../../../../conflict/thrown.js';
+import { POSTED_SWING_SHARE_PCT, standsAtPost } from '../../../../../conflict/tower-post.js';
 import { attackClipTiming, type MissileShot } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
 import { frostOnHitPctOf, spendBurningShotUse, spendPoisonUse } from '../../../../../equipment/index.js';
@@ -48,7 +50,7 @@ export interface LooseShot {
   readonly blowTicks: number;
   /** The shot's share of that cadence (`Projectile.blowShare`); absent, the whole of it. */
   readonly blowShare?: BlowShare;
-  /** The defence-mode building that fires the shot itself, read only by the render. */
+  /** The building the shot leaves from, a defence-mode one or a posted archer's, read only by the render. */
   readonly cover: Entity | null;
   readonly aim: { readonly x: Fixed; readonly y: Fixed };
   /** Where the shot leaves from when its source stands nowhere on the map: the ship a deck bowman rides. */
@@ -111,15 +113,17 @@ export function looseSettlerShot(
   // A thrown good never flies alight, so it leaves the bearer's Greek fire unspent. The owner's ruling.
   const thrown = weapon.thrown === true;
   const lit = !thrown && spendBurningShotUse(world, ctx, shooter);
+  const post = standsAtPost(world, shooter);
+  const clipTicks = settler === undefined ? 0 : attackClipTiming(ctx.content, settler).length;
   looseProjectile(world, ctx, {
     source: shooter,
     target,
     player: world.tryGet(shooter, Owner)?.player ?? null,
     weapon,
     weaponMainType,
-    blowTicks: settler === undefined ? 0 : attackClipTiming(ctx.content, settler).length,
+    blowTicks: post === null ? clipTicks : Math.floor((clipTicks * POSTED_SWING_SHARE_PCT) / FULL_PACE_PCT),
     ...(share !== undefined && share.events > 1 ? { blowShare: share } : {}),
-    cover: null,
+    cover: post,
     aim: settlerAim(world, ctx, shooter, body, target, weapon, experience, extraSpread),
     ...(body !== shooter ? { from: release } : {}),
     ...(frostOnHitPct > 0 ? { frostOnHitPct } : {}),

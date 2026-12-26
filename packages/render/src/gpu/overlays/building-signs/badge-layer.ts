@@ -118,8 +118,8 @@ export class BadgeLayer {
       const player = sheet === undefined ? 0 : colour;
       if (!held || stack === undefined || stack.player !== player) {
         const rows = rowsKey(badge);
-        // Capped here, so the key is what the flag looks like: the sixth man onto a post does not rebuild
-        // a stack that would draw the same five stars.
+        // Capped here, so the key is what the flag looks like: a man past the top record does not rebuild
+        // a stack that would draw the same flag.
         const stars = Math.min(badge.garrison?.stars ?? 0, GARRISON_STAR_MAX);
         const behindFrom = flagBehindFrom(badge);
         if (
