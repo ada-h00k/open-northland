@@ -547,8 +547,8 @@ export function grantBlowTakenExperience(
   );
 }
 
-/** The defence points a person holds at most: he aims as a bowman half way to full. Our rule. */
-export const DEFENCE_EXPERIENCE_FULL = 50;
+/** The defence points a person holds at most, well short of a bowman's: archers are who defends best. Our rule. */
+export const DEFENCE_EXPERIENCE_FULL = 40;
 /** {@link DEFENCE_EXPERIENCE_FULL} in the counter's stored units, a point's as the fight counter's. */
 export const DEFENCE_EXPERIENCE_FULL_UNITS = DEFENCE_EXPERIENCE_FULL * FIGHT_EXPERIENCE_UNITS_PER_POINT;
 

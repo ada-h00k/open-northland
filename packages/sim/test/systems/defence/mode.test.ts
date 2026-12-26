@@ -510,7 +510,7 @@ describe('defence experience', () => {
     expect(veteran).toBeGreaterThan(trained);
   });
 
-  it('teaches the shooter from a wounding arrow, no further than half way and no fighting', () => {
+  it('teaches the shooter from a wounding arrow, no further than its full and no fighting', () => {
     const { sim, crew } = alarmed(1, 2);
     const shooter = crew[0] as Entity;
     stepUntil(sim, 2 * SHELTER_SHOT_PERIOD_TICKS, () => experienceOf(sim, shooter).size > 0);
