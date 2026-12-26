@@ -213,7 +213,8 @@ The pack's goods differ from the original's too:
   the town and leaves signs on the ground, snares and tracks, until so many of them lead him to a wild
   animal; `skill` is how much more a sign is worth to a hunter of full experience. A `logicgamesign
   <landscape type> <action> <times> <heading>...` line names one kind of sign, the action he plays for it,
-  how often, and the headings he turns to for them, 0 east and on clockwise to 5 north-east. The animal is of
+  how often, and the headings he turns to for them, 0 east and on clockwise to 5 north-east; a sign with
+  headings then lies a little way off along the last one, any other at his feet. The animal is of
   a tribe on `logicgametribe` (stags and deer), or on the `logicgameground <climate> <tribe>...` line of the
   country it stands in (goats in the desert). `logicgamesharepct` gives what each further hunter of the
   player adds, in percent of the first, over all his huts. Its hunters bring a kill home whole as good 84

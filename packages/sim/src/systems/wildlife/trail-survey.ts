@@ -61,7 +61,8 @@ function walkCap(range: number): number {
 /** How far (map points) round a sign the ground is the same land, so that no track runs out on the water. */
 const SIGN_LAND_NODES = 2;
 
-function onFirmGround(terrain: TerrainGraph, hx: number, hy: number): boolean {
+/** Whether `(hx, hy)` lies far enough from water and cliffs for a sign. */
+export function onFirmGround(terrain: TerrainGraph, hx: number, hy: number): boolean {
   const land = terrain.componentOf(terrain.nodeAt(hx, hy));
   for (let step = 0; step < hexRingLength(SIGN_LAND_NODES); step++) {
     const x = hexRingHx(hx, hy, SIGN_LAND_NODES, step);

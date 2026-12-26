@@ -15,11 +15,17 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { nodeOfPosition, positionOfNode, type Simulation, TICKS_PER_MINUTE } from '../../../src/index.js';
+import { HEX_HEADING, hexHeadingBetween } from '../../../src/nav/halfcell.js';
 import { huntingGround } from '../../../src/systems/conflict/hunting/index.js';
 import { mintFlagMarker } from '../../../src/systems/economy/work-flag.js';
 import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/bonus.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
-import { gameFoundPct, houseGameSystem, workGameSign } from '../../../src/systems/wildlife/house-game.js';
+import {
+  gameFoundPct,
+  houseGameSystem,
+  SPOTTED_FARTHEST_NODES,
+  workGameSign,
+} from '../../../src/systems/wildlife/house-game.js';
 import {
   TOWN_SIGN_PCT,
   TRAIL_BUILDING_CLEARANCE_NODES,
@@ -29,6 +35,7 @@ import { nextTickCtxOf } from '../../fixtures/context.js';
 import {
   COW,
   DESERT_PREY,
+  HARVEST_CADAVER,
   HOUSE_GAME,
   HUNTER_GENERAL_TRACK,
   houseAt,
@@ -36,6 +43,7 @@ import {
   hunterHouseSim,
   SNARE_GFX,
   TRACK_GFX,
+  TRACK_LANDSCAPE,
   townRound,
   WAREHOUSE,
 } from '../../fixtures/hunter-house.js';
@@ -72,6 +80,12 @@ function work(sim: Simulation, hunter: Entity, sign = TRACK, bends = 0): void {
   workGameSign(sim.world, ctx, hunter);
 }
 
+function nodeOf(sim: Simulation, e: Entity): { hx: number; hy: number } {
+  const { x, y } = sim.world.get(e, Position);
+  const { hx, hy } = nodeOfPosition(x, y);
+  return { hx, hy };
+}
+
 const bar = (sim: Simulation, hunter: Entity): number => sim.world.tryGet(hunter, GameBar)?.filled ?? 0;
 const signs = (sim: Simulation): Entity[] => [...sim.world.query(GameSign)];
 const found = (sim: Simulation): Entity[] => [...sim.world.query(DrawnGame)];
@@ -105,6 +119,27 @@ describe('the game of a hunters’ house', () => {
     work(sim, hunter, SNARE);
     work(sim, hunter, TRACK);
     expect(signs(sim).map((e) => sim.world.get(e, GameSign).gfxIndex)).toEqual([SNARE_GFX, TRACK_GFX]);
+  });
+
+  it('lies a little way off where he looked last when he looks round for it, or at his feet with no room', () => {
+    const { NW, NE } = HEX_HEADING;
+    const headings = [NW, NE];
+    const looked = [{ landscapeType: TRACK_LANDSCAPE, atomic: HARVEST_CADAVER, times: 1, headings }];
+    const { sim, house, hunter } = standing({ ...LONG_HUNT, signs: looked });
+    const at = { hx: HOUSE.hx + OUT, hy: HOUSE.hy };
+    const LOOKS = 20;
+    for (let sign = 0; sign < LOOKS; sign++) work(sim, hunter, 0, sign);
+    const lying = signs(sim).map((e) => nodeOf(sim, e));
+    expect(lying).toHaveLength(LOOKS);
+    lying.forEach(({ hx, hy }, sign) => {
+      expect(hexHeadingBetween(at.hx, at.hy, hx, hy)).toBe(headings[sign % headings.length]);
+      expect(hexDistanceBetween(at.hx, at.hy, hx, hy)).toBeGreaterThan(1);
+      expect(hexDistanceBetween(at.hx, at.hy, hx, hy)).toBeLessThanOrEqual(SPOTTED_FARTHEST_NODES);
+    });
+
+    const cornered = hunterAt(sim, HOUSE.hx, 0, house);
+    work(sim, cornered, 0);
+    expect(signs(sim).map((e) => nodeOf(sim, e))).toContainEqual({ hx: HOUSE.hx, hy: 0 });
   });
 
   it('is every hunter’s own work: a colleague neither fills his bar nor takes his signs', () => {

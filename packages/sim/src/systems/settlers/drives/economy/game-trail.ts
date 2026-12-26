@@ -6,11 +6,11 @@ import { liveFlagOf } from '../../../economy/work-flag.js';
 import { interactionCellOf } from '../../../footprint/interaction.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { MILITARY_MODE, stanceMode } from '../../../readviews/index.js';
-import { gameSignAtNode } from '../../../spatial/game-signs.js';
+import { gameSignWithin } from '../../../spatial/game-signs.js';
 import { hexNodeDistance } from '../../../spatial/metric.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { assignedWorkers } from '../../../stores/assigned-workers.js';
-import { lookNext } from '../../../wildlife/house-game.js';
+import { lookNext, SPOTTED_FARTHEST_NODES } from '../../../wildlife/house-game.js';
 import {
   flagSpots,
   GAME_LEASH_NODES,
@@ -89,7 +89,8 @@ function trailSpot(plan: PlannerContext, house: Entity, held: NodeId | null): No
   const apart = (node: NodeId, nodes: number): boolean =>
     others.every((spot) => hexNodeDistance(terrain, spot, node) >= nodes);
   const fresh = near.filter(
-    (node) => apart(node, 1) && !gameSignAtNode(world, terrain.xOf(node), terrain.yOf(node)),
+    (node) =>
+      apart(node, 1) && !gameSignWithin(world, terrain.xOf(node), terrain.yOf(node), SPOTTED_FARTHEST_NODES),
   );
   const alone = fresh.filter((node) => apart(node, HUNTERS_APART_NODES));
   const drawn = alone.length > 0 ? alone : fresh.length > 0 ? fresh : near;

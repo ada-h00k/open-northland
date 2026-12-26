@@ -141,7 +141,8 @@ export const GameSign = z.strictObject({
   atomic: AtomicId,
   times: z.number().int().positive(),
   /** The map-point headings he turns to for them, one after another, 0 east and on clockwise to 5 north-east;
-   *  from the end nearer to the way he came. With none he keeps the way he came. */
+   *  from the end nearer to the way he came. The sign then lies a little off along the last one. With none he
+   *  keeps the way he came and it lies at his feet. */
   headings: z.array(z.literal([0, 1, 2, 3, 4, 5])).default([]),
 });
 export type GameSign = z.infer<typeof GameSign>;

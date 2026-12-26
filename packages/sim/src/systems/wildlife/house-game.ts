@@ -9,7 +9,6 @@ import {
   ownerOf,
   Position,
   Settler,
-  type WalkDirection,
   WalkFacing,
   WildHabitat,
   workSlowdownFactor,
@@ -19,6 +18,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import {
   HEX_HEADING,
   type HexHeading,
+  hexHeadingBetween,
   hexRingHx,
   hexRingHy,
   hexRingLength,
@@ -28,16 +28,19 @@ import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import { groundDistance, type HuntingGround, huntingGround, preyInReach } from '../conflict/hunting/index.js';
 import type { System, SystemContext } from '../context.js';
 import { finishedHouseGame, hunterHouseOf } from '../economy/house-game.js';
+import { dynamicBlockOverlay } from '../footprint/index.js';
 import { faceAlong, INITIAL_WALK_DIRECTION, walkOfHexHeading, walkTurnSteps } from '../movement/turning.js';
 import { jobExperiencePercent } from '../progression/index.js';
 import { houseRoster } from '../readviews/finished-houses.js';
 import { animalHitpoints, isHunterJob } from '../readviews/index.js';
+import { gameSignAtNode } from '../spatial/game-signs.js';
 import { entityNode } from '../spatial/nodes.js';
 import { settleWildRange, stampAnimalBody, stampAnimalFlags } from '../spawn/animals.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import {
   GAME_LEASH_NODES,
   type OpenNode,
+  onFirmGround,
   openNodes,
   signWorthPct,
   surveyTrailGround,
@@ -59,6 +62,9 @@ const GAP_WORTH_NODES = 10;
 const GAME_STRAY_NODES = 6;
 /** How far (map points) past the place it was found at he goes after the animal, which runs off once shot at. */
 const GAME_FLIGHT_NODES = 30;
+/** How near and how far (map points) from where he stands a sign the hunter looked round for lies. */
+const SPOTTED_NEAREST_NODES = 3;
+export const SPOTTED_FARTHEST_NODES = 5;
 /** The animals of one hunter that may roam about at once: one he cannot get at must not stop his hunt. */
 const MAX_LOOSE_GAME = 2;
 /** How long a sign lies before it is lost in the grass, so that a slow hunt litters no meadow. */
@@ -136,16 +142,24 @@ export function lookNext(
   headings: readonly HexHeading[],
 ): void {
   if (headings.length === 0) return;
-  const last = headings.length - 1;
-  const at = trail.bends % headings.length;
-  const facingAt = (i: number): WalkDirection => walkOfHexHeading(headings[i] ?? HEX_HEADING.E);
-  let back = trail.back;
+  let look = trail;
   if (trail.bends === 0) {
     const came = world.tryGet(hunter, WalkFacing)?.direction ?? INITIAL_WALK_DIRECTION;
-    back = walkTurnSteps(came, facingAt(last)) < walkTurnSteps(came, facingAt(0));
-    if (back) world.add(hunter, GameTrail, { ...trail, back });
+    const stepsTo = (back: boolean): number =>
+      walkTurnSteps(came, walkOfHexHeading(lookHeading({ bends: 0, back }, headings)));
+    look = { ...trail, back: stepsTo(true) < stepsTo(false) };
+    if (look.back !== trail.back) world.add(hunter, GameTrail, look);
   }
-  faceAlong(world, hunter, facingAt(back ? last - at : at));
+  faceAlong(world, hunter, walkOfHexHeading(lookHeading(look, headings)));
+}
+
+/** The one of `headings`, which are some, that his look after `bends` others is along. */
+function lookHeading(
+  { bends, back }: Pick<GameTrailState, 'bends' | 'back'>,
+  headings: readonly HexHeading[],
+): HexHeading {
+  const at = bends % headings.length;
+  return headings[back ? headings.length - 1 - at : at] ?? HEX_HEADING.E;
 }
 
 /**
@@ -171,7 +185,11 @@ export function workGameSign(world: World, ctx: SystemContext, hunter: Entity): 
   }
   world.remove(hunter, GameTrail);
   const here = entityNode(world, terrain, hunter);
-  leaveSign(world, ctx, terrain, hunter, kind.landscapeType, here);
+  const at =
+    kind.headings.length === 0
+      ? here
+      : spottedNode(world, ctx, terrain, here, lookHeading(trail, kind.headings));
+  leaveSign(world, ctx, terrain, hunter, kind.landscapeType, at);
   const before = world.tryGet(hunter, GameBar)?.filled ?? 0;
   const filled = Math.min(FULL_GAME_BAR, before + signFills(world, ctx, terrain, game, hunter, here));
   world.add(hunter, GameBar, { filled, lastSign: trail.sign, wider: null });
@@ -180,6 +198,33 @@ export function workGameSign(world: World, ctx: SystemContext, hunter: Entity): 
   world.add(hunter, GameBar, { filled: 0, lastSign: trail.sign, wider });
   clearSignsOf(world, hunter);
   return 0;
+}
+
+/** Where the sign a hunter on `here` looked round for lies: on open ground a little way off along `looked`, his
+ *  last look, or at his feet when there is none. */
+function spottedNode(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  here: NodeId,
+  looked: HexHeading,
+): NodeId {
+  const x = terrain.xOf(here);
+  const y = terrain.yOf(here);
+  const land = terrain.componentOf(here);
+  const blocked = dynamicBlockOverlay(world, ctx, terrain);
+  const open: NodeId[] = [];
+  for (let range = SPOTTED_NEAREST_NODES; range <= SPOTTED_FARTHEST_NODES; range++) {
+    for (let step = 0; step < hexRingLength(range); step++) {
+      const hx = hexRingHx(x, y, range, step);
+      const hy = hexRingHy(y, range, step);
+      if (!terrain.inBounds(hx, hy) || hexHeadingBetween(x, y, hx, hy) !== looked) continue;
+      const node = terrain.nodeAt(hx, hy);
+      if (terrain.componentOf(node) !== land || !onFirmGround(terrain, hx, hy)) continue;
+      if (!blocked.has(node) && !gameSignAtNode(world, hx, hy)) open.push(node);
+    }
+  }
+  return open[ctx.rng.int(Math.max(1, open.length))] ?? here;
 }
 
 function leaveSign(
