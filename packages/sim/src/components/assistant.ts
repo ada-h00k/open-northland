@@ -1,4 +1,6 @@
 import { type Component, defineComponent, type Entity, type World } from '../ecs/world.js';
+import { PlayerPlacementRules, SeatTribeUnlocks } from './players/placement.js';
+import { ScriptUnlocks } from './players/unlocks.js';
 
 /** The assistant's production counters: the `extra*` kinds queue births, the `train*` kinds barracks
  *  drills. */
@@ -448,11 +450,20 @@ const ASSISTANT_SETTING_COMPONENTS: readonly Component<unknown>[] = [
   AssistantPractisesTrades,
 ];
 
+/** What decides the nations a seat builds as (`buildTribes`), which its default weapon lines follow. */
+const SEAT_NATION_COMPONENTS: readonly Component<unknown>[] = [
+  PlayerPlacementRules,
+  SeatTribeUnlocks,
+  ScriptUnlocks,
+];
+
+const ASSISTANT_VIEW_COMPONENTS = [...ASSISTANT_SETTING_COMPONENTS, ...SEAT_NATION_COMPONENTS];
+
 /** A token that changes whenever any seat's assistant settings may read differently: the sum of the
  *  carriers' membership and value-write generations, which only ever grow within one world. */
 export function assistantSettingsVersion(world: World): number {
   let version = 0;
-  for (const component of ASSISTANT_SETTING_COMPONENTS) {
+  for (const component of ASSISTANT_VIEW_COMPONENTS) {
     version += world.componentGeneration(component) + world.componentValueGeneration(component);
   }
   return version;

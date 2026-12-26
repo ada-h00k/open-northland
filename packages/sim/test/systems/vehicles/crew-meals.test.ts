@@ -16,7 +16,16 @@ import {
 } from '../../../src/components/index.js';
 import { type Fixed, fx, ONE, ZERO } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { type HalfCellNode, nodeOfPosition, playerCommand, Simulation } from '../../../src/index.js';
+import {
+  exportSaveGame,
+  type HalfCellNode,
+  nodeOfPosition,
+  parseSaveGame,
+  playerCommand,
+  restoreSimulation,
+  Simulation,
+  serializeSaveGame,
+} from '../../../src/index.js';
 import { hexDistance } from '../../../src/nav/halfcell.js';
 import {
   NEED_CRITICAL_THRESHOLD,
@@ -311,6 +320,37 @@ describe('a siege engine crew', () => {
       expect(inside(s, driver)).toBe(true);
       return at(s, catapult).hx === FAR_X;
     });
+  });
+
+  it('starves aboard with nothing to eat, a match restored from a save alike', () => {
+    const s = sim();
+    const { crew } = manned(s, 1);
+    const [driver] = crew as [Entity];
+    starve(s, driver, fx.sub(ONE, fx.div(ONE, fx.fromInt(50))));
+    runUntil(s, () => s.world.get(driver, SettlerNeeds).hunger === ONE);
+    const save = serializeSaveGame(exportSaveGame(s));
+    const map = waterColumnMap(MAP_W, MAP_H, WATER_COLUMN);
+    const restored = restoreSimulation(parseSaveGame(JSON.parse(save)), { content: testContent(), map });
+    for (let i = 0; i < MEAL_TICKS; i += REPEAT_TICKS) {
+      s.run(REPEAT_TICKS);
+      restored.run(REPEAT_TICKS);
+      expect(restored.hashState()).toBe(s.hashState());
+    }
+    const { hitpoints, max } = s.world.get(driver, Health);
+    expect(hitpoints).toBeLessThan(max);
+  });
+
+  it('eats by itself under a computer seat whose map AI, and with it the refill, is off', () => {
+    const s = sim();
+    store(s);
+    const { crew } = manned(s, 1);
+    const [driver] = crew as [Entity];
+    const off = { computerEnabled: false, mapAiEnabled: false };
+    s.enqueueSetup({ kind: 'setAiControl', player: P0, enabled: true, ...off });
+    s.step();
+    starve(s, driver);
+    runUntil(s, () => !inside(s, driver));
+    runUntil(s, () => inside(s, driver) && hungerOf(s, driver) < NEED_DRIVE_THRESHOLD);
   });
 
   it('loads into a ship once the man who is out has eaten and come back', () => {

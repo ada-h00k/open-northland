@@ -1,5 +1,9 @@
 import { expect, it } from 'vitest';
-import { setPlayerPlacementTribes } from '../../../src/components/index.js';
+import {
+  assistantSettingsVersion,
+  setPlayerPlacementTribes,
+  unlockSeatTribe,
+} from '../../../src/components/index.js';
 import { Simulation } from '../../../src/index.js';
 import { nationLine } from '../../../src/systems/equipment/nation-line.js';
 import { testContent } from '../../fixtures/content.js';
@@ -10,7 +14,7 @@ const [HOME, MAKERS] = [1, 2] as const;
 const [CROSSBOW, BOW, SLING] = [60, 61, 62] as const;
 const BY_STRENGTH = [CROSSBOW, BOW, SLING];
 
-it("puts another nation's weapon last, and first again for a seat whose nation makes it", () => {
+it("puts another nation's weapon last, and first again once the seat has a nation that makes it", () => {
   const base = testContent();
   const [sample] = base.tribes;
   if (sample === undefined) throw new Error('expected a tribe in testContent');
@@ -26,6 +30,9 @@ it("puts another nation's weapon last, and first again for a seat whose nation m
   expect(nationLine(world, content, PLAYER, BY_STRENGTH)).toEqual(BY_STRENGTH); // no nation declared
   setPlayerPlacementTribes(world, content, PLAYER, [HOME]);
   expect(nationLine(world, content, PLAYER, BY_STRENGTH)).toEqual([BOW, SLING, CROSSBOW]);
-  setPlayerPlacementTribes(world, content, PLAYER, [MAKERS]);
+  // The assistant's views are read again only when their version moves.
+  const version = assistantSettingsVersion(world);
+  unlockSeatTribe(world, PLAYER, MAKERS);
   expect(nationLine(world, content, PLAYER, BY_STRENGTH)).toEqual(BY_STRENGTH);
+  expect(assistantSettingsVersion(world)).toBeGreaterThan(version);
 });

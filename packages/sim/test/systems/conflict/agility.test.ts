@@ -162,6 +162,19 @@ describe('agility draught', () => {
     expect(degree(sim, carrier)).toBe(UNUSED);
   });
 
+  it('ends once its bearer takes up a weapon that shoots', () => {
+    const { sim, carrier } = setup(CERTAIN_PCT, 'bow');
+    const until = sim.tick + SECONDS * TICKS_PER_SECOND;
+    sim.world.add(carrier, Agility, {
+      until,
+      dodgeChancePct: CERTAIN_PCT,
+      hasteUntil: until,
+      walkPacePct: HASTE_PACE_PCT,
+    });
+    sim.step();
+    expect(sim.world.has(carrier, Agility)).toBe(false);
+  });
+
   it('is never drunk by a man who shoots', () => {
     const { sim, shooter, carrier } = setup(CERTAIN_PCT, 'bow');
     expect(land(sim, shooter, carrier, 'projectile')).toBeGreaterThan(0);

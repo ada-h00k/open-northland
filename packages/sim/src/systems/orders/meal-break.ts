@@ -10,6 +10,7 @@ import {
   MealBreak,
   MealBreakRetry,
   MoveGoal,
+  mapAiRuns,
   NeedOrder,
   NoRegeneration,
   OpenChestOrder,
@@ -104,8 +105,9 @@ function mealRetryPending(world: World, ctx: SystemContext, e: Entity): boolean 
 /**
  * Whether a hungry `e` may leave what it does to look for food. A soldier whose regeneration the player
  * prohibited keeps going, as it never leaves what it does to look for food; a computer seat's fighter is
- * left to its seat's refill, so a march holds together; and a unit a script controls keeps to the
- * script's walk. Drops a {@link MealBreakRetry} that has run out.
+ * left to its seat's refill, so a march holds together, but the crew of a siege engine eats where no refill
+ * comes, as its seat's map AI is off; and a unit a script controls keeps to the script's walk. Drops a
+ * {@link MealBreakRetry} that has run out.
  */
 export function mayLeaveForMeal(world: World, ctx: SystemContext, e: Entity): boolean {
   const jobType = world.tryGet(e, Settler)?.jobType ?? null;
@@ -115,7 +117,9 @@ export function mayLeaveForMeal(world: World, ctx: SystemContext, e: Entity): bo
   if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.NOT_CONTROLLABLE)) return false;
   if (!carriesNeeds(world, ctx.content, e)) return false;
   const owner = ownerOf(world, e);
-  return !(owner !== undefined && isMachinePlayer(world, owner) && isFighterJob(ctx.content, jobType));
+  if (owner === undefined || !isMachinePlayer(world, owner) || !isFighterJob(ctx.content, jobType))
+    return true;
+  return !mapAiRuns(world, owner) && crewsSiegeVehicle(world, ctx.content, e);
 }
 
 /**

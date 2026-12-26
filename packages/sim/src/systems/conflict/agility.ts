@@ -31,11 +31,12 @@ export function rolledDodge(world: World, ctx: SystemContext, victim: Entity): b
   return agility !== undefined && ctx.rng.int(PERCENT) < agility.dodgeChancePct;
 }
 
-/** End each haste and each agility on its tick. Work scales with the agile bodies. */
+/** End each haste and each agility on its tick, and both for a man re-armed with a weapon that shoots. Work
+ *  scales with the agile bodies. */
 export function agilitySystem(world: World, ctx: SystemContext): void {
   for (const e of world.query(Agility)) {
     const { until, hasteUntil } = world.get(e, Agility);
-    if (until <= ctx.tick) world.remove(e, Agility);
+    if (until <= ctx.tick || armedAtRange(world, ctx, e)) world.remove(e, Agility);
     else if (hasteUntil !== undefined && hasteUntil <= ctx.tick) world.mut(e, Agility).hasteUntil = undefined;
   }
 }

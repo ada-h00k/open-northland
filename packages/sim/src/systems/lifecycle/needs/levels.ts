@@ -66,6 +66,9 @@ function drains(drain: NeedDrain, need: NeedKind): boolean {
   }
 }
 
+/** The bars some drain raises ({@link drains}). */
+const DRAINED_BARS: readonly NeedKind[] = ['hunger', 'fatigue', 'enjoyment'];
+
 /** Whether `drain` raises hunger and fatigue. */
 export function drainsBody(drain: NeedDrain): boolean {
   return drain === 'body' || drain === 'all';
@@ -340,11 +343,11 @@ export function startDrainRelief(
 /** Whether the drain pass of `tick` raises one of the bars onto a {@link NEED_BAND_THRESHOLDS} level. */
 export function drainReachesBand(needs: SettlerNeedsView, tick: number): boolean {
   if (tick <= needs.asOf) return false;
-  return (
-    (drainsBody(needs.drain) &&
-      (passReachesBand(needs, 'hunger', tick) || passReachesBand(needs, 'fatigue', tick))) ||
-    (drainsCompany(needs.drain) && passReachesBand(needs, 'enjoyment', tick))
-  );
+  for (let i = 0; i < DRAINED_BARS.length; i++) {
+    const bar = DRAINED_BARS[i] as NeedKind;
+    if (drains(needs.drain, bar) && passReachesBand(needs, bar, tick)) return true;
+  }
+  return false;
 }
 
 function passReachesBand(needs: SettlerNeedsView, need: NeedKind, tick: number): boolean {
@@ -360,10 +363,10 @@ function passReachesBand(needs: SettlerNeedsView, need: NeedKind, tick: number):
 export function nextBandTick(needs: SettlerNeedsView, fromTick: number): number {
   const before = Math.max(needs.asOf, fromTick - 1);
   let tick = Number.POSITIVE_INFINITY;
-  if (drainsBody(needs.drain)) {
-    tick = Math.min(bandTick(needs, 'hunger', before), bandTick(needs, 'fatigue', before));
+  for (let i = 0; i < DRAINED_BARS.length; i++) {
+    const bar = DRAINED_BARS[i] as NeedKind;
+    if (drains(needs.drain, bar)) tick = Math.min(tick, bandTick(needs, bar, before));
   }
-  if (drainsCompany(needs.drain)) tick = Math.min(tick, bandTick(needs, 'enjoyment', before));
   return tick;
 }
 
