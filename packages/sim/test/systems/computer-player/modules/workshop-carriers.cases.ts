@@ -1,4 +1,4 @@
-import { type ContentSet, parseContentSet } from '@open-northland/data';
+import { type ContentSet, DEFENCE_TRACK, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   addCurrentAtomic,
@@ -461,7 +461,7 @@ describe("workforce module - the druid hut's gatherer slots", () => {
 
 describe('workforce module - a workshop ahead of its trade', () => {
   /** The miller's general track, on which the baker is earned. */
-  const MILLER_TRACK = 90;
+  const MILLER_TRACK = DEFENCE_TRACK + 1;
 
   /** The AI content with the baker earned from the miller's work, a trade nobody of the seat holds. */
   function bakerGatedContent(): ContentSet {

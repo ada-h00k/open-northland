@@ -1,4 +1,4 @@
-import { type ContentSet, parseContentSet } from '@open-northland/data';
+import { type ContentSet, DEFENCE_TRACK, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { Equipment, ensureEquipment, Settler } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
@@ -25,7 +25,7 @@ const OTHER = 64;
 const BITE = 65;
 const SIP = 66;
 const RATION = 67;
-const BUILDER_TRACK = 90;
+const BUILDER_TRACK = DEFENCE_TRACK + 1;
 
 /** {@link armedContent} with a good for every soldier, one for archers, one for the learning trades, one for
  *  the men who are no fighters, and two that form a third in the bag. */
