@@ -639,7 +639,7 @@ removes one. The pipeline stops on a pack without the file or with one that brea
 | record and type | named by at most one look |
 | `mapOnly` | the look is placed by maps and scripts, never offered in a build menu |
 | upgrade | the upgrade target of a type in a set is in the set, unless the set's nation may not build it (`allowhouse`): that nation's houses stop a level lower |
-| stages | a look with more than one stage draws a type on no upgrade chain |
+| stages | a look with more than one stage draws a type its set upgrades from or to no other type |
 | sets without a nation | their types have no workers, recipes, stock, shelter, vehicle or collect action |
 | footprint and hit points | every look of a type has both, or no look of the type has either (see below) |
 | `tribes[]` | every tribe whose `allowhouse` list in `rules/tribes/tribetypes.ini` names a house, once, with the set it builds, whose `nation` is that tribe |
