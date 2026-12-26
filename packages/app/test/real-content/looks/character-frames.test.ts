@@ -236,7 +236,7 @@ describe.runIf(hasRealIr())('every settler look draws its head', () => {
     }
   });
 
-  it("walks, stands, cheers and shoots every nation's crossbowman in his own clips", () => {
+  it("walks, stands and shoots every nation's crossbowman in his own clips", () => {
     // Without a record of his own he would show the long bowman, whose class the look falls back to.
     const sequences = humanSequences(rawIrUnderTest() as ContentIr);
     const clip = (name: string) => {
@@ -252,7 +252,11 @@ describe.runIf(hasRealIr())('every settler look draws its head', () => {
       expect(starts(look?.moving), `tribe ${tribe} walk`).toBe(clip('walk').start);
       expect(starts(look?.idle), `tribe ${tribe} wait`).toBe(clip('wait').start);
       expect(starts(look?.byAtomic?.[ATTACK_ATOMIC]), `tribe ${tribe} attack`).toBe(clip('attack').start);
-      expect(look?.idleFidgets?.map(starts), `tribe ${tribe} cheer`).toContain(clip('happy').start);
+      // He has no gesture: his waits, all of one clip, play back to back.
+      expect(look?.idleFidgets, `tribe ${tribe} gestures`).toBeUndefined();
+      expect(new Set(look?.idleChoices?.map(starts)), `tribe ${tribe} waits`).toEqual(
+        new Set([clip('wait').start]),
+      );
     }
   });
 
@@ -279,6 +283,12 @@ describe.runIf(hasRealIr())('every settler look draws its head', () => {
   });
 
   it('keeps rare gestures out of continuous wait schedules', () => {
+    const holdsOneFrame = (idle: unknown) =>
+      typeof idle === 'object' &&
+      idle !== null &&
+      'frameLists' in idle &&
+      Array.isArray(idle.frameLists) &&
+      idle.frameLists.every((list) => Array.isArray(list) && list.length <= 1);
     const backToBack: string[] = [];
     for (const [tribe, table] of tables) {
       const slots = {
@@ -296,6 +306,8 @@ describe.runIf(hasRealIr())('every settler look draws its head', () => {
               const binding = look?.binding;
               if (binding?.idleChoices === undefined) return false;
               const fidgets = binding.idleFidgets ?? [];
+              // A look standing on one held frame plays its waits back to back and has no gesture to keep apart.
+              if (fidgets.length === 0 && holdsOneFrame(binding.idle)) return false;
               // A continuous schedule may contain ordinary waits, but must leave the rare gesture
               // on its own clock, with the moving base wait still included in the schedule.
               return (
