@@ -83,10 +83,15 @@ export function startRite(world: World, run: RunningRite): void {
   });
 }
 
-/** Drop the rites that ended by `tick`; writes nothing while none did. */
-export function dropEndedRites(world: World, tick: number): void {
-  if (runningRites.read(world).runs.every((run) => run.until > tick)) return;
+const NO_RUNS: readonly RunningRite[] = [];
+
+/** Drop the rites that ended by `tick` and return them; writes nothing while none did. */
+export function dropEndedRites(world: World, tick: number): readonly RunningRite[] {
+  const { runs } = runningRites.read(world);
+  if (runs.every((run) => run.until > tick)) return NO_RUNS;
+  const ended = runs.filter((run) => run.until <= tick);
   runningRites.write(world, (state) => {
     state.runs = state.runs.filter((run) => run.until > tick);
   });
+  return ended;
 }

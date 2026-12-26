@@ -34,7 +34,7 @@ import { interactionCell, nearestStoreHolding } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
 
 /** One unit per trip, as every craftsman's fetch carries. */
-const OIL_RUN_UNITS = 1;
+const RUN_UNITS = 1;
 /** Nodes searched for a free stand: every node within {@link BLESSING_STAND_REACH}, and no wider. */
 const BLESSING_STANDS = 25;
 
@@ -186,14 +186,14 @@ function fetchForTemple(plan: PlannerContext, temple: Entity, goodType: number):
     avoid,
   );
   if (store === null || store === temple) return false;
-  supply.stampSupplyRun(e, { site: temple, goodType, amount: OIL_RUN_UNITS });
+  supply.stampSupplyRun(e, { site: temple, goodType, amount: RUN_UNITS });
   stepOut(world, e);
-  walkFetchInput(plan, store, goodType, false, OIL_RUN_UNITS);
+  walkFetchInput(plan, store, goodType, false, RUN_UNITS);
   return true;
 }
 
-/** The good `temple`'s store holds for its priests, or undefined for one that stores none. */
-export function templeOilOf(plan: PlannerContext, temple: Entity): number | undefined {
+/** The oil `temple`'s store holds for its priests' blessings, or undefined for one that stores none. */
+function templeOilOf(plan: PlannerContext, temple: Entity): number | undefined {
   const type = plan.world.tryGet(temple, Building)?.buildingType;
   return type === undefined ? undefined : templeFuelSlotOf(plan.ctx.content, type)?.goodType;
 }

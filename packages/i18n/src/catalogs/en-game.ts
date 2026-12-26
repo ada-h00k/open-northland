@@ -2449,6 +2449,7 @@ export const enGame = {
       gainPractice: 'Of it the School: +{gain}',
       gainTools: 'Besides it the tools: +{gain}',
       gainNation: 'Besides it the fixed nation extra: +{gain}',
+      gainGoldenAge: 'Besides it the Golden Age: +{gain}',
       made: '{units} units in all',
       madeTip:
         'Everything made over the chosen range, with the bonuses from experience, tools and the nation.',

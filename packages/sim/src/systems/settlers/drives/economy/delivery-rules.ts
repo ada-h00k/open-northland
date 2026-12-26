@@ -325,7 +325,7 @@ function toNearestCapableStore(
   area: DeliverySearchArea,
 ): DeliveryVerdict {
   const { world, ctx, here, owner, targets } = plan;
-  // A temple's oil is its priests' and its porter's to bring ({@link toOwnTemple}).
+  // What a temple's priests use up is theirs and its porter's to bring ({@link toOwnTemple}).
   const accepts = (store: Entity): typeof QUALIFIES | null =>
     isTempleSupply(world, ctx, store, goodType) ? null : QUALIFIES;
   return nearestStoreFor(

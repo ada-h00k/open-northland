@@ -118,13 +118,18 @@ function burnersAt(world: World, temple: Entity): number {
   return burning;
 }
 
+/** The units that fill the pool of `player`. The last one may give less than its whole grace. */
+function unitsToFill(world: World, rules: TempleRitesRule, player: number): number {
+  const lacks = rules.graceMax - (seatGraceOf(world, player)?.amount ?? 0);
+  return Math.ceil(lacks / rules.gracePerUnit);
+}
+
 /** The units `temple`'s priests may still set out to burn before the pool is full, those being burnt in any
- *  temple of its owner counted. The last one may give less than its whole grace. */
+ *  temple of its owner counted. */
 function unitsToBurn(world: World, ctx: SystemContext, rules: TempleRitesRule, temple: Entity): number {
   const player = ownerOf(world, temple);
   if (player === undefined) return 0;
-  const lacks = rules.graceMax - (seatGraceOf(world, player)?.amount ?? 0);
-  let units = Math.ceil(lacks / rules.gracePerUnit);
+  let units = unitsToFill(world, rules, player);
   for (const other of riteTemplesOf(world, ctx, player)) units -= burnersAt(world, other);
   return units;
 }
@@ -138,7 +143,8 @@ export function burnsForGrace(world: World, ctx: SystemContext, temple: Entity):
 
 /** The good `temple`'s priests burn and the units it still wants of it: what the pool takes, as far as the
  *  shelf holds, less the units there and on their way. Null while it wants none, as while no priest of its
- *  gathers grace. */
+ *  gathers grace. The priests now burning in his other temples are left out: a dormant porter is not woken
+ *  when one of them breaks off (`drives/economy/porter-dormancy.ts`). */
 export function graceSupplyWanted(
   world: World,
   ctx: SystemContext,
@@ -146,34 +152,38 @@ export function graceSupplyWanted(
   temple: Entity,
 ): { readonly goodType: number; readonly units: number } | null {
   const rules = rulesOf(world, ctx, temple);
-  if (rules === undefined || !gathersGrace(world, ctx, temple)) return null;
+  const player = ownerOf(world, temple);
+  if (rules === undefined || player === undefined || !gathersGrace(world, ctx, temple)) return null;
   const { goodType } = rules;
   const type = contentIndex(ctx.content).buildings.get(world.get(temple, Building).buildingType);
   const slot: StockSlot | undefined = type?.stock.find((line) => line.goodType === goodType);
   const stored = world.tryGet(temple, Stockpile)?.amounts.get(goodType) ?? 0;
-  const burnable = unitsToBurn(world, ctx, rules, temple) + burnersAt(world, temple);
-  const wanted = Math.min(slot?.capacity ?? 0, burnable);
+  const wanted = Math.min(slot?.capacity ?? 0, unitsToFill(world, rules, player));
   const units = wanted - stored - supply.inboundOf(temple, goodType);
   return units > 0 ? { goodType, units } : null;
 }
 
 /** `priest` has prayed over a unit of `temple`'s: it goes off the shelf and its grace to the owner, who is
- *  told of each rite it has just come to cover. */
+ *  told of each rite it has just come to cover, or, of one still at work, once that ends
+ *  ({@link endRites}). */
 export function finishBurning(world: World, ctx: SystemContext, priest: Entity, temple: Entity): void {
   if (!world.isAlive(temple)) return;
   const rules = rulesOf(world, ctx, temple);
   const player = ownerOf(world, temple);
-  const grace = player === undefined ? undefined : seatGraceOf(world, player);
-  const stored =
-    rules === undefined ? 0 : (world.tryGet(temple, Stockpile)?.amounts.get(rules.goodType) ?? 0);
-  if (rules === undefined || grace === undefined || stored <= 0 || grace.amount >= rules.graceMax) return;
+  if (rules === undefined || player === undefined) return;
+  const grace = seatGraceOf(world, player);
+  const stored = world.tryGet(temple, Stockpile)?.amounts.get(rules.goodType) ?? 0;
+  if (grace === undefined || stored <= 0 || grace.amount >= rules.graceMax) return;
   setStockAmount(world, temple, rules.goodType, stored - 1);
   recordGoods(world, player, 'goodsConsumed', rules.goodType, 1);
   const amount = Math.min(rules.graceMax, grace.amount + rules.gracePerUnit);
   setSeatGrace(world, { ...grace, amount });
-  for (const rite of RITES)
-    if (grace.amount < grace.costs[rite] && amount >= grace.costs[rite])
+  for (const rite of RITES) {
+    const covers = grace.amount < grace.costs[rite] && amount >= grace.costs[rite];
+    // One that ends at this tick is still its end's to tell.
+    if (covers && runningRite(world, player, rite, ctx.tick - 1) === undefined)
       ctx.events.emit({ kind: 'riteReady', rite, temple });
+  }
   grantProfessionExperience(world, ctx, priest);
 }
 
@@ -267,11 +277,20 @@ export function goldenAgeTenths(
   return rites === undefined || rites.goodType === goodType ? 0 : rites.goldenAge.bonusTenths;
 }
 
-/** Once a game second, end the rites and the care whose time is up. A blow past the end finds the care
- *  spent by its own tick (`equipment/draughts.ts`). */
+/** End the rites whose time is up, and tell the owner of each his grace pays for again. */
+function endRites(world: World, ctx: SystemContext): void {
+  for (const { player, rite } of dropEndedRites(world, ctx.tick)) {
+    const [temple] = riteTemplesOf(world, ctx, player);
+    if (temple !== undefined && mayCallRite(world, ctx, player, rite))
+      ctx.events.emit({ kind: 'riteReady', rite, temple });
+  }
+}
+
+/** End the rites whose time is up, and once a game second the care. A blow past the end finds the care spent
+ *  by its own tick (`equipment/draughts.ts`). */
 export const templeRiteSystem: System = (world, ctx) => {
+  endRites(world, ctx);
   if (ctx.tick % TICKS_PER_SECOND !== 0) return;
-  dropEndedRites(world, ctx.tick);
   for (const e of world.query(DivineCare))
     if (world.get(e, DivineCare).until <= ctx.tick) world.remove(e, DivineCare);
 };

@@ -215,8 +215,12 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
       if (!doesPriestTask(world, entity, workplace, 'grace')) return { kind: 'noPriestTask' };
       return graceHold(world, ctx, workplace);
     }
-    const oiled = holdsBlessingOil(world, entity) || templeHasOil(world, workplace);
-    return { kind: oiled ? 'nobodyToBless' : 'noBlessingOil' };
+    if (!holdsBlessingOil(world, entity) && !templeHasOil(world, workplace)) return { kind: 'noBlessingOil' };
+    // Of one who does both, the good he lacks says more than that nobody is hurt.
+    const hold = doesPriestTask(world, entity, workplace, 'grace')
+      ? graceHold(world, ctx, workplace)
+      : undefined;
+    return hold?.kind === 'noGraceOffering' ? hold : { kind: 'nobodyToBless' };
   }
   if (!world.has(workplace, Stockpile) || !isWorkplaceOperator(world, ctx, workplace, jobType))
     return { kind: 'unknown', reason: 'unsupportedWorkplace' };

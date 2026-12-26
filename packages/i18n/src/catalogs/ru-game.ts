@@ -2555,6 +2555,7 @@ export const ruGame = {
       gainPractice: 'Из них Школа: +{gain}',
       gainTools: 'Кроме того, инструменты: +{gain}',
       gainNation: 'Кроме того, постоянная прибавка нации: +{gain}',
+      gainGoldenAge: 'Кроме того, Золотой век: +{gain}',
       made: 'всего {units} ед.',
       madeTip: 'Вся продукция за выбранный период, с бонусами от опыта, инструментов и нации.',
       faster: 'темп +{percent}%',

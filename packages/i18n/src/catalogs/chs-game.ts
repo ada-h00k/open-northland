@@ -2348,6 +2348,7 @@ export const chsGame = {
       gainPractice: '其中学校：+{gain}',
       gainTools: '另有工具加成：+{gain}',
       gainNation: '另有民族固定加成：+{gain}',
+      gainGoldenAge: '另有黄金时代加成：+{gain}',
       made: '共{units}件',
       madeTip: '所选时段内的全部产量，包括经验、工具和民族加成。',
       faster: '速度+{percent}%',

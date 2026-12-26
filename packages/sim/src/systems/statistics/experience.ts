@@ -44,6 +44,8 @@ export interface WorkBonus {
   readonly tool: number;
   /** The nation's flat tenths for the good, whatever the worker's skill. */
   readonly nation: number;
+  /** What a golden age gives every workshop of its player. */
+  readonly goldenAge: number;
 }
 
 /** Count the `baseTenths` of `goodType` a work on `track` made and the `bonus` it earned `bonuses` times. */
@@ -63,6 +65,7 @@ export function recordWorkUnits(
     unitsPractice: bonuses * bonus.practice,
     unitsTool: bonuses * bonus.tool,
     unitsNation: bonuses * bonus.nation,
+    unitsGoldenAge: bonuses * bonus.goldenAge,
   });
 }
 

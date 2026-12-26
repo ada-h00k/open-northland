@@ -2417,6 +2417,7 @@ export const plGame = {
       gainPractice: 'W tym Szkoła: +{gain}',
       gainTools: 'Oprócz tego narzędzia: +{gain}',
       gainNation: 'Oprócz tego stały dodatek nacji: +{gain}',
+      gainGoldenAge: 'Oprócz tego Złoty Wiek: +{gain}',
       made: 'razem {units} szt.',
       madeTip: 'Cała produkcja w wybranym okresie, z premiami z doświadczenia, narzędzi i nacji.',
       faster: 'tempo +{percent}%',

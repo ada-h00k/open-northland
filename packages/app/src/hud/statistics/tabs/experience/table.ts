@@ -61,7 +61,7 @@ function gainText(goods: readonly GoodGain[]): string {
 }
 
 /** Each good on its own line, then what the nation's points above 100 percent and the school had in it, and
- *  what the tools and the nation's flat tenths gave beside it. */
+ *  what the tools, the nation's flat tenths and a golden age gave beside it. */
 function gainTip(naming: StatisticsNaming, goods: readonly GoodGain[]): string {
   const copy = messages().hud.statisticsExperience;
   const lines = goods.map((good) =>
@@ -79,6 +79,7 @@ function gainTip(naming: StatisticsNaming, goods: readonly GoodGain[]): string {
   line(copy.gainPractice, (good) => good.practice);
   line(copy.gainTools, (good) => good.tools);
   line(copy.gainNation, (good) => good.nation);
+  line(copy.gainGoldenAge, (good) => good.goldenAge);
   return lines.join('\n');
 }
 

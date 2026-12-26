@@ -3,6 +3,7 @@ import {
   BlessingOil,
   Building,
   Carrying,
+  Chat,
   CurrentAtomic,
   DivineCare,
   Health,
@@ -13,8 +14,11 @@ import {
   PRIEST_TASKS,
   type PriestTask,
   PriestTasks,
+  Resting,
   type Rite,
+  removeCurrentAtomic,
   runningRite,
+  SettlerNeeds,
   Stockpile,
   seatGraceOf,
   setNeedsEnabled,
@@ -22,11 +26,11 @@ import {
   setStockAmount,
   TempleRites,
 } from '../../../../src/components/index.js';
-import { ONE } from '../../../../src/core/fixed.js';
+import { fx, ONE } from '../../../../src/core/fixed.js';
 import { TICKS_PER_SECOND } from '../../../../src/core/loop.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
-import { positionOfNode } from '../../../../src/nav/halfcell.js';
+import { nodeOfPosition, positionOfNode } from '../../../../src/nav/halfcell.js';
 import { poison } from '../../../../src/systems/conflict/poison.js';
 import { woundBearer } from '../../../../src/systems/equipment/index.js';
 import {
@@ -249,9 +253,12 @@ describe('planPriest - priests burn units for grace', () => {
     ['grace, with nothing to burn,', ['grace'], 0, { kind: 'noGraceOffering', goodType: RITE_COIN }],
     ['grace, with a full pool,', ['grace'], RITES.graceMax, { kind: 'graceFull' }],
     ['nothing', [], 0, { kind: 'noPriestTask' }],
+    ['both, with nothing to burn,', PRIEST_TASKS, 0, { kind: 'noGraceOffering', goodType: RITE_COIN }],
+    ['both, with a full pool,', PRIEST_TASKS, RITES.graceMax, { kind: 'nobodyToBless' }],
   ] as const)('tells why a priest set to %s rests', (_, tasks, grace, status) => {
     const sim = fresh();
     const temple = houseAt(sim, RITE_TEMPLE, 60, 60, 0);
+    setStockAmount(sim.world, temple, RITE_OIL, 5);
     const priest = personAt(sim, PRIEST, 60, { workplace: temple });
     sim.step();
     setTasks(sim, priest, ...tasks);
@@ -382,6 +389,60 @@ describe('planPriest - priests burn units for grace', () => {
     expect(toldTo(0)).toEqual(['divineCare', 'goldenAge']);
     // Eleven people pay for two steps of ten, which two units do not cover.
     expect(toldTo(10)).toEqual([]);
+  });
+
+  it('tells of a rite still at work only as it ends', () => {
+    const sim = fresh();
+    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, FULL_UNITS);
+    personAt(sim, PRIEST, 60, { workplace: temple });
+    sim.step();
+    setGrace(sim, RITES.goldenAge.graceAtTen);
+    call(sim, 'goldenAge');
+    sim.step();
+    const endsAt = runningRite(sim.world, PLAYER, 'goldenAge', sim.tick)?.until ?? 0;
+    const told: number[] = [];
+    while (sim.tick < endsAt + 2 * TICKS_PER_SECOND) {
+      sim.step();
+      for (const event of sim.events.current())
+        if (event.kind === 'riteReady' && event.rite === 'goldenAge') told.push(sim.tick);
+    }
+    expect(graceIn(sim)).toBe(RITES.graceMax);
+    expect(told).toEqual([endsAt]);
+  });
+
+  it('wants a unit in one temple whatever the priests of another are burning, so no porter sleeps past it', () => {
+    const sim = fresh();
+    const [first, second] = [40, 80].map((at) => houseAt(sim, RITE_TEMPLE, at, 60, 0));
+    if (first === undefined || second === undefined) throw new Error('no temples');
+    const store = houseAt(sim, HEADQUARTERS_TYPE, 46, 60, 0);
+    absentPriest(sim, first);
+    personAt(sim, RITE_PORTER, 40, { workplace: first });
+    setStockAmount(sim.world, second, RITE_COIN, 1);
+    const burning = personAt(sim, PRIEST, 80, { workplace: second });
+    sim.step();
+    setGrace(sim, RITES.graceMax - RITES.gracePerUnit);
+    run(sim, 3);
+    setStockAmount(sim.world, store, RITE_COIN, 1);
+    run(sim, 3);
+    expect(sim.world.tryGet(burning, CurrentAtomic)?.effect.kind).toBe('burnForGrace');
+    removeCurrentAtomic(sim.world, burning);
+    expect(sim.checkInvariants()).toEqual([]);
+  });
+
+  it('has a priest who stops to chat between two units come out for it', () => {
+    const sim = fresh();
+    setNeedsEnabled(sim.world, true);
+    const temple = houseAt(sim, RITE_TEMPLE, 60, 60, FULL_UNITS);
+    const priest = personAt(sim, PRIEST, 60, { workplace: temple });
+    while (sim.world.tryGet(priest, CurrentAtomic)?.effect.kind !== 'burnForGrace') sim.step();
+    const { x, y } = sim.world.get(priest, Position);
+    const door = nodeOfPosition(x, y);
+    const friend = settlerAt(sim, { jobType: WOODCUTTER, position: positionOfNode(door.hx + 1, door.hy) });
+    sim.world.add(friend, Owner, { player: PLAYER });
+    sim.world.mut(priest, SettlerNeeds).enjoyment = fx.div(fx.fromInt(6), fx.fromInt(10));
+    while (!sim.world.has(priest, Chat) && sim.tick < 100 * TICKS_PER_SECOND) sim.step();
+    expect(sim.world.has(priest, Chat)).toBe(true);
+    expect(sim.world.has(priest, Resting)).toBe(false);
   });
 
   it('keeps its units from every other carrier', () => {

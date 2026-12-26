@@ -506,7 +506,8 @@ export type SimEvent =
       readonly entity: Entity;
     }
   | {
-      /** The grace of `temple`'s owner has come to cover what `rite` costs, so it may be called. */
+      /** `temple`'s owner may call `rite`: his grace has come to cover its cost, or the one it covers has
+       *  ended. */
       readonly kind: 'riteReady';
       readonly rite: Rite;
       readonly temple: Entity;

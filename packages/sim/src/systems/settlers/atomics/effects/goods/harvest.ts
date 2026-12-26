@@ -317,6 +317,7 @@ function luckyHarvest(
     practice: within(steps.withNation, steps.withPractice),
     tool: 0,
     nation: 0,
+    goldenAge: 0,
   });
   return roll < steps.withPractice;
 }

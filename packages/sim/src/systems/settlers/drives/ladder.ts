@@ -244,6 +244,7 @@ function planBreak(
     orderedNeed(world, e) === 'enjoyment' &&
     planGossipSeek(world, ctx, e, settler, hx, hy, pass.gossipCandidates, true)
   ) {
+    stepOut(world, e);
     return true;
   }
 
@@ -389,6 +390,7 @@ function planBreak(
     !doesNotWork(world, e) &&
     planGossipSeek(world, ctx, e, settler, hx, hy, pass.gossipCandidates, false, alert)
   ) {
+    stepOut(world, e); // a priest stays in between two units he burns
     return true;
   }
   // The housewife rung: a woman takes no trade - her work is stocking the family larder. Above the

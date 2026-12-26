@@ -47,7 +47,7 @@ export function toolBonusTenths(toolPct: number): number {
   return Math.trunc((toolPct * OUTPUT_TENTHS_PER_UNIT) / PERCENT);
 }
 
-/** What a worker's skill, tool and nation add to one unit of his work, and the experience track the work reads,
+/** What a worker's skill, tool, nation and golden age add to one unit of his work, and the experience track the work reads,
  *  null for one that reads none. */
 interface EarnedBonus {
   readonly track: HumanJobExperienceType | null;
@@ -64,9 +64,8 @@ function workBonusOf(world: World, ctx: SystemContext, worker: Entity, goodType:
     nationSkill: withNation - skill,
     practice: experienceBonusTenths(steps?.withPractice ?? 0) - withNation,
     tool: toolBonusTenths(toolProductionBonusPct(world, ctx, worker)),
-    nation:
-      productionBonusTenthsOf(ctx.content, world.get(worker, Settler).tribe, goodType) +
-      goldenAgeTenths(world, ctx, ownerOf(world, worker), goodType),
+    nation: productionBonusTenthsOf(ctx.content, world.get(worker, Settler).tribe, goodType),
+    goldenAge: goldenAgeTenths(world, ctx, ownerOf(world, worker), goodType),
   };
   return { track: steps?.track ?? null, bonus };
 }
@@ -91,7 +90,8 @@ function bankWorkBonus(
   if (track !== null) {
     recordWorkUnits(world, worker, track, outputGood, work.made * OUTPUT_TENTHS_PER_UNIT, bonuses, bonus);
   }
-  const tenths = bonus.skill + bonus.nationSkill + bonus.practice + bonus.tool + bonus.nation;
+  const tenths =
+    bonus.skill + bonus.nationSkill + bonus.practice + bonus.tool + bonus.nation + bonus.goldenAge;
   if (tenths > 0) creditBonus(world, ctx, building, outputGood, tenths * bonuses);
 }
 

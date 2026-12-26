@@ -2579,6 +2579,7 @@ export const deGame = {
       gainPractice: 'Davon Schule: +{gain}',
       gainTools: 'Dazu die Werkzeuge: +{gain}',
       gainNation: 'Dazu der feste Zuschlag der Nation: +{gain}',
+      gainGoldenAge: 'Dazu das Goldene Zeitalter: +{gain}',
       made: 'insgesamt {units} Stück',
       madeTip: 'Gesamte Produktion im gewählten Zeitraum, mit den Boni aus Erfahrung, Werkzeug und Nation.',
       faster: 'Tempo +{percent}%',

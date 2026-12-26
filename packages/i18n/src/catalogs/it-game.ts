@@ -2467,6 +2467,7 @@ export const itGame = {
       gainPractice: 'Di cui Scuola: +{gain}',
       gainTools: 'In più gli attrezzi: +{gain}',
       gainNation: 'In più il supplemento fisso della nazione: +{gain}',
+      gainGoldenAge: 'In più l’Età dell’Oro: +{gain}',
       made: '{units} unità in tutto',
       madeTip:
         "Tutta la produzione nel periodo scelto, compresi i bonus dall'esperienza, dagli attrezzi e della nazione.",

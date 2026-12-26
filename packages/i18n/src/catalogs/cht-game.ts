@@ -2349,6 +2349,7 @@ export const chtGame = {
       gainPractice: '其中學校：+{gain}',
       gainTools: '另有工具加成：+{gain}',
       gainNation: '另有民族固定加成：+{gain}',
+      gainGoldenAge: '另有黃金時代加成：+{gain}',
       made: '共{units}件',
       madeTip: '所選時段內的全部產量，包括經驗、工具和民族加成。',
       faster: '速度+{percent}%',
