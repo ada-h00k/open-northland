@@ -1741,8 +1741,8 @@ export const deGame = {
         weapon: 'Waffe',
       },
       item: {
-        what: 'Gegenstand',
-        none: 'Kein Filter',
+        label: 'Ohne Gegenstand',
+        none: 'Nicht gewählt',
         groups: { food: 'Essen und Trinken', healing: 'Heilung', fight: 'Kampf', amulets: 'Amulette' },
       },
       lackTitle: '{what}: nicht vorhanden',

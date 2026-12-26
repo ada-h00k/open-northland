@@ -1663,8 +1663,8 @@ export const itGame = {
         weapon: 'arma',
       },
       item: {
-        what: 'oggetto',
-        none: 'Nessun filtro',
+        label: 'Senza oggetto',
+        none: 'Nessuno scelto',
         groups: { food: 'Cibo e bevande', healing: 'Cure', fight: 'Combattimento', amulets: 'Amuleti' },
       },
       lackTitle: 'Senza {what}',

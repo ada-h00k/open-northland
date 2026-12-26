@@ -84,8 +84,6 @@ const ROW_MARGIN = 8;
 const ROWS_BEFORE_MEASURE = 32;
 /** Design px of a product's icon after the profession. */
 const PRODUCT_ICON_PX = 20;
-/** Design px of the picked item's icon in its cell. */
-const ITEM_ICON_PX = 18;
 /** Icons the profession column has room for beside a long trade name; the rest read as "+N". */
 const PRODUCT_ICONS_MAX = 4;
 
@@ -184,8 +182,11 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
   query.setAttribute('aria-label', copy.searchLabel);
   quietTextField(query);
   // The caption sits in the dropdown's own field, so the list opens under both.
-  const selectField = (caption: string, onPick: (key: string) => void): DropdownHandle<string> => {
-    const dropdown = dropdownControl<string>({
+  const selectField = <T extends string>(
+    caption: string,
+    onPick: (key: T | '') => void,
+  ): DropdownHandle<T | ''> => {
+    const dropdown = dropdownControl<T | ''>({
       label: caption,
       className: 'on-res-select',
       entries: [],
@@ -210,6 +211,11 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
       canBecome: deps.trades.find((trade) => tradePickKey(trade.pick) === key)?.pick ?? null,
     });
   });
+  // The carried goods are too many for chips, so one is picked from a list.
+  const itemSelect = selectField<GiveSwitchId>(copy.item.label, (id) => {
+    setFilters({ ...state.filters, item: id === '' ? null : id });
+  });
+  const itemName = (id: GiveSwitchId): string => messages().hud.assistant.switches[id].label;
   const professionGroups = professionChoices(
     pickerEntries(),
     () => true,
@@ -305,25 +311,6 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
     lackChips.set(id, view);
     lackRow.append(view.button);
   }
-  // The row's last cell picks one carried good from a list, as the goods are too many for chips.
-  const itemSelect = dropdownControl<GiveSwitchId | ''>({
-    label: formatMessage(copy.lackTitle, { what: copy.item.what }),
-    className: 'on-res-select',
-    entries: [],
-    active: '',
-    glyph: `<span class="on-res-chip__count"><span class="on-res-item__icon"></span><b></b></span><span class="on-res-chip__label"></span>`,
-    onPick: (id) => setFilters({ ...state.filters, item: id === '' ? null : id }),
-    ...(deps.icons === undefined ? {} : { icons: deps.icons }),
-  });
-  itemSelect.root.classList.add('on-res-item');
-  itemSelect.button.classList.add('on-res-chip');
-  const itemIcon = itemSelect.button.querySelector('.on-res-item__icon');
-  const itemCount = itemSelect.button.querySelector('b');
-  const itemLabel = itemSelect.button.querySelector('.on-res-chip__label');
-  if (!(itemIcon instanceof HTMLElement) || itemCount === null || itemLabel === null)
-    throw new Error('residents: item cell');
-  lackRow.append(itemSelect.root);
-  const itemName = (id: GiveSwitchId): string => messages().hud.assistant.switches[id].label;
   // Under the lacks while the soldiers group is picked: their weapon, their armour, one of each at a
   // time, and whether no tower or vehicle holds them. Every chip pressed again lets its pick go, as the
   // lacks do. The caption is a glyph, since the word outgrows the label column in most languages.
@@ -572,10 +559,9 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
     );
   };
 
-  let shownItem: GiveSwitchId | null | undefined;
   let shownItems = '';
-  /** The item cell and its list: the goods the seat can come by, each with how many of the listed people
-   *  go without it. The picked one stays listed, so the filter never clears itself under the player. */
+  /** The item list: the goods the seat can come by, each with how many of the listed people go without
+   *  it. The picked one stays listed, so the filter never clears itself under the player. */
   const showItems = (all: readonly ResidentRow[], counts: ReadonlyMap<GiveSwitchId, number>): void => {
     const picked = state.filters.item;
     const carried = new Set(all.flatMap((row) => row.carries));
@@ -592,29 +578,13 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
           })),
       }))
       .filter((group) => group.choices.length > 0);
-    setHidden(itemSelect.root, groups.length === 0);
     const key = JSON.stringify(groups);
     if (shownItems !== key) {
       shownItems = key;
       itemSelect.setEntries([{ id: '', label: copy.item.none }, ...groups]);
+      itemSelect.setDisabled(groups.length === 0);
     }
     itemSelect.setActive(picked ?? '');
-    const count = picked === null ? null : (counts.get(picked) ?? 0);
-    write(itemCount, count === null ? '' : String(count));
-    const name =
-      picked === null
-        ? formatMessage(copy.lackTitle, { what: copy.item.what })
-        : formatMessage(copy.filterItem, { name: itemName(picked) });
-    itemSelect.button.title = name;
-    setAttribute(itemSelect.button, 'aria-label', count === null ? name : `${name} · ${count}`);
-    if (shownItem === picked) return;
-    shownItem = picked;
-    itemSelect.button.classList.toggle('on-res-chip--picked', picked !== null);
-    write(itemLabel, picked === null ? capitalized(copy.item.what, locale) : itemName(picked));
-    itemIcon.innerHTML =
-      picked === null || deps.icons === undefined ? GLYPH.chest : goodIconMarkup(ITEM_ICON_PX);
-    const frame = itemIcon.querySelector<HTMLElement>('.on-good__frame');
-    if (picked !== null && frame !== null) deps.icons?.(frame, GIVE_SWITCH_GOODS[picked][0], ITEM_ICON_PX);
   };
 
   const showFilters = (): void => {

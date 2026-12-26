@@ -1571,8 +1571,8 @@ export const chsGame = {
         weapon: '武器',
       },
       item: {
-        what: '物品',
-        none: '不筛选',
+        label: '缺少物品',
+        none: '未选择',
         groups: { food: '食物与饮料', healing: '治疗', fight: '战斗', amulets: '护身符' },
       },
       lackTitle: '没有{what}',

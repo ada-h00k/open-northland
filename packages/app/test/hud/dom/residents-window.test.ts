@@ -231,13 +231,13 @@ describe('residents list', () => {
       carries: at === 3 ? (['givePoison'] as const) : [],
     }));
     const { list } = openWindow(() => rows);
-    const cell = document.querySelector<HTMLElement>('.on-res-item');
+    const cell = [...document.querySelectorAll<HTMLElement>('.on-res-field')].at(-1);
     const options = (): string[] =>
       [...(cell?.querySelectorAll('.on-res-select-option') ?? [])].map((option) => option.textContent ?? '');
-    expect(options()).toEqual(['No filter', 'Mead2', 'Poison0']); // spices are out of the seat's reach
+    expect(options()).toEqual(['None chosen', 'Mead2', 'Poison0']); // spices are out of the seat's reach
     cell?.querySelectorAll<HTMLButtonElement>('.on-res-select-option')[1]?.click();
     expect(shownNames(list)).toEqual(['Settler 0001', 'Settler 0002']);
-    expect(cell?.querySelector('.on-res-chip__label')?.textContent).toBe('Mead');
+    expect(cell?.querySelector('.on-res-select-btn-label')?.textContent).toBe('Mead');
     expect(document.querySelector('.on-res-summary')?.textContent).toContain('no item: Mead');
     document.querySelector<HTMLButtonElement>('.on-res-clear')?.click();
     expect(shownNames(list)).toHaveLength(4);

@@ -1572,8 +1572,8 @@ export const chtGame = {
         weapon: '武器',
       },
       item: {
-        what: '物品',
-        none: '不篩選',
+        label: '缺少物品',
+        none: '未選擇',
         groups: { food: '食物與飲料', healing: '治療', fight: '戰鬥', amulets: '護身符' },
       },
       lackTitle: '沒有{what}',

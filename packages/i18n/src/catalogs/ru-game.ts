@@ -1722,8 +1722,8 @@ export const ruGame = {
         weapon: 'оружие',
       },
       item: {
-        what: 'предмет',
-        none: 'Без фильтра',
+        label: 'Без предмета',
+        none: 'Не выбран',
         groups: { food: 'Еда и напитки', healing: 'Лечение', fight: 'Бой', amulets: 'Амулеты' },
       },
       lackTitle: '{what}: нет',

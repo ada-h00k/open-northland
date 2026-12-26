@@ -1647,8 +1647,8 @@ export const enGame = {
         weapon: 'weapon',
       },
       item: {
-        what: 'item',
-        none: 'No filter',
+        label: 'Without item',
+        none: 'None chosen',
         groups: { food: 'Food and drink', healing: 'Healing', fight: 'Fighting', amulets: 'Amulets' },
       },
       lackTitle: 'No {what}',

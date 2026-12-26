@@ -1625,8 +1625,8 @@ export const plGame = {
         weapon: 'broni',
       },
       item: {
-        what: 'przedmiotu',
-        none: 'Brak filtra',
+        label: 'Bez przedmiotu',
+        none: 'Nie wybrano',
         groups: { food: 'Jedzenie i napoje', healing: 'Leczenie', fight: 'Walka', amulets: 'Amulety' },
       },
       lackTitle: 'Bez {what}',
