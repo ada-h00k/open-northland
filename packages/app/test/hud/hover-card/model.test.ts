@@ -11,9 +11,10 @@ import {
   GOOD_WATER,
   GOOD_WOOD,
 } from '@open-northland/content/catalog/ids/index';
-import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
+import { JOB_CIVILIST, JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
 import { playerSwatchHex } from '@open-northland/content/catalog/roster';
-import { ONE } from '@open-northland/sim';
+import { DEFENCE_TRACK } from '@open-northland/data';
+import { ONE, systems } from '@open-northland/sim';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import {
   fixedViewerSeat,
@@ -193,6 +194,18 @@ describe('settler hover card model', () => {
     expect(settlerHoverModel(snapshot, 6, ctx)?.products).toBe('Żelazo');
     expect(settlerHoverModel(snapshot, 7, ctx)?.products).toBe('wszystko');
     expect(settlerHoverModel(snapshot, 8, ctx)?.products).toBeNull();
+  });
+
+  it('shows how far a woman of the viewer learned to defend, and nothing of another seat', () => {
+    const half = systems.fightUnitsOfPoints(systems.DEFENCE_EXPERIENCE_FULL / 2);
+    const trained = { Female: { female: true }, SettlerProgress: { experience: [[DEFENCE_TRACK, half]] } };
+    const snapshot = snapshotOf([
+      settlerEntity(1, JOB_CIVILIST, trained),
+      settlerEntity(2, JOB_CIVILIST, { ...trained, Owner: { player: OTHER_PLAYER } }),
+    ]);
+
+    expect(settlerHoverModel(snapshot, 1, hoverCtx())?.facts.map((fact) => fact.value)).toEqual(['50%']);
+    expect(settlerHoverModel(snapshot, 2, hoverCtx())?.facts).toEqual([]);
   });
 });
 

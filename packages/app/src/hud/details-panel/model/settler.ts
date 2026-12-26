@@ -154,7 +154,7 @@ function experienceBonusPct(
   practicePct: (jobType: number) => number,
 ): number | null {
   if (spec === systems.FIGHT_EXPERIENCE_TYPE.PERSONAL) return null; // the fight row states its own
-  if (track === undefined && WEAPON_XP_KEY_BY_TYPE.has(spec)) return null; // the catapult's buys aim
+  if (track === undefined && WEAPON_XP_KEY_BY_TYPE.has(spec)) return null; // the catapult's and the defence one buy aim
   if (track !== undefined && isCarrierJob(ctx, track.jobType)) return null;
   // A blessing reads no skill, a craft of his nation's does.
   if (track?.jobType === JOB_PRIEST && ctx.experiencePaysIn?.(JOB_PRIEST, tribe) !== true) return null;
@@ -205,7 +205,7 @@ function defenceRow(experience: ReadonlyMap<number, number>): DefenceRowModel {
  * accrual rate back out; a track-less bucket shows its points, the fight and defence counters' whole, and
  * a fight one belongs to the fighter trades.
  */
-export function experienceRows(
+function experienceRows(
   ctx: UnitPanelModelContext,
   snapshot: WorldSnapshot,
   comps: Comp,

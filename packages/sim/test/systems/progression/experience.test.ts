@@ -4,13 +4,16 @@ import { SettlerProgress } from '../../../src/components/index.js';
 import { Simulation } from '../../../src/index.js';
 import {
   BLOW_TAKEN_POINTS_RATE,
+  DEFENCE_EXPERIENCE_FULL_UNITS,
   DEFENCE_SHOT_POINTS_RATE,
   FIGHT_EXPERIENCE_TYPE,
+  type FightBlowTarget,
   fightUnitsPerClipTick,
   grantBlowTakenExperience,
   grantDefenceExperience,
   grantFightExperience,
   MELEE_BLOW_POINTS_RATE,
+  slowedFightUnits,
   WHOLE_CLIP,
 } from '../../../src/systems/progression/experience.js';
 import { WEAPON_MAIN_TYPE } from '../../../src/systems/readviews/combat.js';
@@ -57,21 +60,31 @@ describe('personal fight experience', () => {
 });
 
 describe('defence experience', () => {
-  /** The defence units a novice holds after one wounding arrow. */
-  function unitsAfterArrow(content: ContentSet): number {
+  /** The defence units one arrow landed on `target` teaches a person who holds `held` of them. */
+  function unitsOfArrow(content: ContentSet, target: FightBlowTarget = 'living', held = 0): number {
     const sim = new Simulation({ seed: 1, content, map: grassCellMap(4, 4) });
     const e = settlerAt(sim, { jobType: SOLDIER_JOB });
-    grantDefenceExperience(sim.world, ctxOf(sim), e, ARROW_CLIP_TICKS, 'living');
-    return sim.world.get(e, SettlerProgress).experience.get(DEFENCE_TRACK) ?? 0;
+    sim.world.mut(e, SettlerProgress).experience.set(DEFENCE_TRACK, held);
+    grantDefenceExperience(sim.world, ctxOf(sim), e, ARROW_CLIP_TICKS, target);
+    return (sim.world.get(e, SettlerProgress).experience.get(DEFENCE_TRACK) ?? 0) - held;
   }
+
+  it('grows by a quarter from a structure, and slower the more a person holds', () => {
+    const plain = testContent();
+    const arrow = ARROW_CLIP_TICKS * fightUnitsPerClipTick(DEFENCE_SHOT_POINTS_RATE);
+    const held = DEFENCE_EXPERIENCE_FULL_UNITS / 2;
+    expect(unitsOfArrow(plain, 'structure')).toBe(arrow / 4);
+    expect(unitsOfArrow(plain, 'living', held)).toBe(slowedFightUnits(arrow, held));
+    expect(slowedFightUnits(arrow, held)).toBeLessThan(arrow);
+  });
 
   it('takes the bonus of a nation that learns to fight faster, not the cut of one that learns slower', () => {
     const plain = testContent();
     const arrow = ARROW_CLIP_TICKS * fightUnitsPerClipTick(DEFENCE_SHOT_POINTS_RATE);
-    expect(unitsAfterArrow(plain)).toBe(arrow);
+    expect(unitsOfArrow(plain)).toBe(arrow);
     const faster = withNationTraits(plain, VIKING, { fightExperiencePct: FASTER_PCT });
-    expect(unitsAfterArrow(faster)).toBe(2 * arrow);
+    expect(unitsOfArrow(faster)).toBe(2 * arrow);
     const slower = withNationTraits(plain, VIKING, { fightExperiencePct: SLOWER_PCT });
-    expect(unitsAfterArrow(slower)).toBe(arrow);
+    expect(unitsOfArrow(slower)).toBe(arrow);
   });
 });

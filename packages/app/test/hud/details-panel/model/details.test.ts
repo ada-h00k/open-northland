@@ -44,7 +44,7 @@ import {
   JOB_TRADER,
   JOB_WOMAN,
 } from '@open-northland/content/catalog/jobs';
-import { NationTraits } from '@open-northland/data';
+import { DEFENCE_TRACK, NationTraits } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
 import {
   components,
@@ -1116,10 +1116,14 @@ describe('selection details panel model', () => {
     expect(rowsFor(JOB_COLLECTOR)).toEqual(['boots', 'tool', 'misc']);
   });
 
-  it('gives a woman and a child a worker’s slots, none wearable, and no experience section', () => {
+  it('gives a woman and a child a worker’s slots, none wearable, and of experience only what they learned defending', () => {
+    const defencePoints = systems.DEFENCE_EXPERIENCE_FULL / 2;
     const trained = {
       SettlerProgress: {
-        experience: [[systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.fightUnitsOfPoints(5)]],
+        experience: [
+          [systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.fightUnitsOfPoints(5)],
+          [DEFENCE_TRACK, systems.fightUnitsOfPoints(defencePoints)],
+        ],
       },
     };
     const modelFor = (jobType: number, extra: Record<string, unknown>) => {
@@ -1136,9 +1140,11 @@ describe('selection details panel model', () => {
     ]) {
       expect(model.equipmentRows.map((row) => row.group)).toEqual(['boots', 'tool', 'misc']);
       expect(model.equipmentRows.every((row) => !row.wearable)).toBe(true);
-      expect(model.experience).toEqual([]);
+      expect(model.experience.map((row) => row.defence)).toEqual([
+        { sharePct: 50, accuracyPct: systems.trueShotPct(defencePoints) },
+      ]);
     }
-    expect(modelFor(JOB_COLLECTOR, {}).experience.length).toBeGreaterThan(0);
+    expect(modelFor(JOB_COLLECTOR, {}).experience.length).toBeGreaterThan(1);
   });
 
   it('shows a hero without need bars, with locked arms and an open bag', () => {

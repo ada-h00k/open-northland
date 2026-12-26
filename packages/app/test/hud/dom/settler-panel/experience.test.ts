@@ -36,13 +36,13 @@ it('shows what a person learned defending as a share of its full, with the accur
     repeats: 20,
     bonusPct: null,
     fight: null,
-    defence: { sharePct: 40, accuracyPct: 31 },
+    defence: { sharePct: 50, accuracyPct: 31 },
     practice: null,
     own: false,
   });
-  expect(row.value).toEqual([{ text: '40%' }]);
+  expect(row.value).toEqual([{ text: '50%' }]);
   expect(row.tooltip?.split('\n')).toEqual([
-    formatMessage(copy.defenceShare, { pct: 40 }),
+    formatMessage(copy.defenceShare, { pct: 50 }),
     formatMessage(copy.defenceAccuracy, { pct: 31 }),
   ]);
 });

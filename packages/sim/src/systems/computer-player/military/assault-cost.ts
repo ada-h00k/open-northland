@@ -27,8 +27,8 @@ import { COUNTED_ONCE, meanBodyDamage, postedBowRate, razeRate, unitPoints } fro
 // What storming a town costs a wave. Its soldiers fight by the square law the points are made for
 // (`points.ts`); its houses in defence mode shoot from cover until they are razed, so a small wave dies
 // under them having felled nothing, while one twice its size loses a quarter as large a share. Rates are a
-// minute's damage. Approximation: the town's people fill its shelters evenly, every shot hits, as it does the
-// men razing the house it comes from, and all of the town's fire lasts until its last house falls.
+// minute's damage. Approximation: the town's people fill its shelters evenly, every shot hits, and all of the
+// town's fire lasts until its last house falls.
 
 /** What the men sent in bring. */
 export interface AssaultForce {

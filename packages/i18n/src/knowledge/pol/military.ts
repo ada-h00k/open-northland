@@ -519,7 +519,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Każda strzała z budynku ma swojego strzelca wśród schowanych. Bez doświadczenia {{aim.basePct}}% jego strzał leci prosto w cel. Każdy punkt doświadczenia obronnego dodaje 1%, a przy pełnych {{defence.capPoints}} pkt jest to {{defence.capPct}}%.',
-            'We wroga pod murami trafia każda strzała. Celność liczy się dopiero na odległość.',
+            'Każda strzała trafia wroga blisko środka budynku. Dalej liczy się celność, także przy skrajnych murach dużego budynku.',
             'Strzała, która kogoś zrani, daje strzelcowi {{defence.arrowPoints}} pkt, a w budynek, [[article:walls|palisadę]] albo [[article:vehicles|pojazd]] {{combat.fightStructurePct}}% tego. Im więcej punktów, tym wolniej przybywają.',
             'Kto ma więcej [[article:exp-combat|doświadczenia w walce]], na przykład [[job:hunter|Myśliwy]] albo były żołnierz, celuje nim.',
             'Doświadczenie obronne pokazuje okno osadnika w wierszu "Obrona". Nie zamienia się w doświadczenie w walce.',

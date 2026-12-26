@@ -533,7 +533,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             "Ogni freccia di un edificio è tirata da una delle persone nascoste dentro. Senza esperienza il {{aim.basePct}}% delle sue frecce va dritto a segno. Ogni punto di esperienza di difesa aggiunge l'1%, fino al {{defence.capPct}}% con tutti i {{defence.capPoints}} punti.",
-            'Contro un nemico sotto le mura va a segno ogni freccia. La precisione conta solo a distanza.',
+            "Contro un nemico vicino al centro dell'edificio va a segno ogni freccia. Più lontano conta la precisione, anche presso le mura esterne di un edificio grande.",
             'Una freccia che ferisce qualcuno dà a chi la tira {{defence.arrowPoints}} punti, una che colpisce un edificio, una [[article:walls|palizzata]] o un [[article:vehicles|veicolo]] il {{combat.fightStructurePct}}% di questo. Più punti ha, più lentamente ne arrivano.',
             'Chi ha più [[article:exp-combat|esperienza di combattimento]], per esempio un [[job:hunter|cacciatore]] o un ex soldato, mira con quella.',
             'La finestra del colono mostra l\'esperienza di difesa nella riga "Difesa". Non diventa esperienza di combattimento.',
