@@ -1,4 +1,5 @@
 import { ARTICLES } from '@open-northland/i18n/knowledge/pol/index';
+import { EFFECT_GLYPH } from '@open-northland/ui/parts/effect-icon';
 import { describe, expect, it } from 'vitest';
 import { parseInline } from '../../../src/hud/knowledge/articles.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
@@ -24,6 +25,7 @@ describe.runIf(hasRealIr())('the Mechaniki tab over the decoded content', () => 
       building: (id) => base.buildingById.has(id),
       good: (id) => base.goodById.has(id),
       job: (id) => base.jobById.has(id),
+      state: (id) => Object.hasOwn(EFFECT_GLYPH, id),
       tribe: (id) => base.tribes.some((t) => String(t.typeId) === id),
       vehicle: (id) => base.vehicles.some((v) => v.id === id),
     };
