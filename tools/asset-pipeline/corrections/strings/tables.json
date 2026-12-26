@@ -2290,6 +2290,38 @@
   {
     "lang": "pol",
     "table": "housesHelp",
+    "id": 36,
+    "from": "odżywcze, lecznicze",
+    "to": "lecznicze",
+    "reason": "Mikstur odżywczych nikt już nie warzy (decyzja właściciela), a chatka robi leczniczą i te do walki."
+  },
+  {
+    "lang": "eng",
+    "table": "housesHelp",
+    "id": 36,
+    "from": "nourishing, healing",
+    "to": "healing",
+    "reason": "Mikstur odżywczych nikt już nie warzy (decyzja właściciela), a chatka robi leczniczą i te do walki."
+  },
+  {
+    "lang": "ger",
+    "table": "housesHelp",
+    "id": 36,
+    "from": "Versorgungs-, Heil-, und",
+    "to": "Heil- und",
+    "reason": "Mikstur odżywczych nikt już nie warzy (decyzja właściciela), a chatka robi leczniczą i te do walki."
+  },
+  {
+    "lang": "rus",
+    "table": "housesHelp",
+    "id": 36,
+    "from": "питательных, лекарственных",
+    "to": "лекарственных",
+    "reason": "Mikstur odżywczych nikt już nie warzy (decyzja właściciela), a chatka robi leczniczą i te do walki."
+  },
+  {
+    "lang": "pol",
+    "table": "housesHelp",
     "id": 56,
     "from": null,
     "to": "Mur obronny stoi tylko tam, gdzie postawiła go mapa. Zagradza wrogom drogę do twojej wioski, ale nie może być obsadzony przez żołnierzy. Własny mur stawiasz z kawałków muru kamiennego.",
