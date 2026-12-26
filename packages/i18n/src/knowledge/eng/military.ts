@@ -531,6 +531,10 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          p: '[[tribe:1|Vikings]] earn ×{{nation.viking.fightXpFactor}} defence points. Every other nation learns to defend at the usual pace.',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
           h: 'Tower stock',
         },
         {

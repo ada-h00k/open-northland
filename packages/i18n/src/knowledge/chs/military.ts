@@ -524,6 +524,10 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          p: '[[tribe:1|维京人]]获得×{{nation.viking.fightXpFactor}}防守经验点数。其他民族按正常速度学习防守。',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
           h: '箭塔储备',
         },
         {

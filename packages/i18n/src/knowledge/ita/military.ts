@@ -541,6 +541,10 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          p: 'I [[tribe:1|Vichinghi]] guadagnano ×{{nation.viking.fightXpFactor}} punti di esperienza di difesa. Le altre nazioni imparano a difendersi al ritmo normale.',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
           h: 'Scorte della torre',
         },
         {

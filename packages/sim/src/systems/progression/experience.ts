@@ -554,8 +554,10 @@ export const DEFENCE_EXPERIENCE_FULL_UNITS = DEFENCE_EXPERIENCE_FULL * FIGHT_EXP
 
 /**
  * Grant `defender`, who shot a building's arrow in an alarm, the defence points of its landing on a `target`:
- * its blow time of `clipTicks` at {@link DEFENCE_SHOT_POINTS_RATE}, slowed by what he holds as a fight gain is,
- * under {@link DEFENCE_EXPERIENCE_FULL}. It trains no fight experience, so an alarm drills no army. Our rule.
+ * its blow time of `clipTicks` at {@link DEFENCE_SHOT_POINTS_RATE}, raised by his nation's fight experience
+ * bonus and slowed by what he holds as a fight gain is, under {@link DEFENCE_EXPERIENCE_FULL}. A nation that
+ * learns to fight slower makes up for it by drilling, which the sheltering never do, so its cut stays off. It
+ * trains no fight experience, so an alarm drills no army. Our rule.
  */
 export function grantDefenceExperience(
   world: World,
@@ -566,7 +568,8 @@ export function grantDefenceExperience(
 ): void {
   if (!earnsFightExperience(world, ctx, defender)) return;
   const held = world.tryGet(defender, SettlerProgress)?.experience.get(DEFENCE_TRACK) ?? 0;
-  const gain = strikerFightUnits(DEFENCE_SHOT_POINTS_RATE, clipTicks, target);
+  const bonusPct = Math.max(PERCENT, fightExperiencePctOf(ctx.content, world.get(defender, Settler).tribe));
+  const gain = nationFightUnits(strikerFightUnits(DEFENCE_SHOT_POINTS_RATE, clipTicks, target), bonusPct);
   accrueExperience(
     world,
     defender,

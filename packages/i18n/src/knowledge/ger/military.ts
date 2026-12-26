@@ -539,6 +539,10 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          p: '[[tribe:1|Wikinger]] sammeln ×{{nation.viking.fightXpFactor}} Punkte Verteidigungserfahrung. Alle anderen Nationen lernen die Verteidigung im üblichen Tempo.',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
           h: 'Turmvorrat',
         },
         {

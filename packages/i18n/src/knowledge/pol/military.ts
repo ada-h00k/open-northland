@@ -527,6 +527,10 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          p: '[[tribe:1|Wikingowie]] zdobywają ×{{nation.viking.fightXpFactor}} punktów doświadczenia obronnego. Pozostałe nacje uczą się obrony w zwykłym tempie.',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
           h: 'Zapas wieży',
         },
         {

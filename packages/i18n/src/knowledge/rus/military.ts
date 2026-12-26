@@ -535,6 +535,10 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
+          p: '[[tribe:1|Викинги]] получают ×{{nation.viking.fightXpFactor}} очков опыта обороны. Остальные народы учатся обороне в обычном темпе.',
+          when: 'nation.viking.fightXpFactor',
+        },
+        {
           h: 'Запас башни',
         },
         {
