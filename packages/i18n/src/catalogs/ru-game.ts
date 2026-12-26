@@ -144,6 +144,7 @@ export const ruGame = {
     weaponXp: {
       fight: 'Бой',
       catapult: 'Бой - Катапульта',
+      defence: 'Оборона',
     },
     trackLabels: {
       collector_wood: 'Добыча - Дерево',
@@ -1028,6 +1029,8 @@ export const ruGame = {
       fightDealt: 'Наносимый урон: +{pct}%',
       fightTaken: 'Получаемый урон: -{pct}%',
       fightAccuracy: 'Меткость: {pct}%',
+      defenceShare: 'Опыт обороны: {pct}%',
+      defenceAccuracy: 'Меткость из здания в режиме обороны: {pct}%',
       unlockTooltip: 'Открывает: {unlocks} (опыт: {track})',
       moreRows: 'ещё {count}',
       fewerRows: 'Показать меньше',

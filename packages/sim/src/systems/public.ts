@@ -271,6 +271,7 @@ export { WORK_FLAG_SNAP_MAX_RADIUS } from './orders/work/selection.js';
 export { GATE_ENEMY_NEAR_POINTS } from './palisades/gate-control.js';
 export { createPalisade, GATE_MIN_HEALTH_PCT, GATE_SPAN_OFFSETS, palisadeType } from './palisades/index.js';
 export {
+  defencePoints,
   EXPERIENCE_MASTERY_POINTS,
   EXPERIENCE_MASTERY_XP,
   EXPERIENCE_XP_PER_POINT,
@@ -282,6 +283,7 @@ export {
   personalFightPoints,
   rawXpForRepeats,
   requirementRepeats,
+  shelterAimPoints,
   withDealtBonuses,
   withFightExperience,
   withTakenBonuses,
@@ -305,6 +307,8 @@ export {
 export {
   BLOW_TAKEN_POINTS_RATE,
   CARRIED_UNIT_WORK_TICKS,
+  DEFENCE_EXPERIENCE_FULL,
+  DEFENCE_SHOT_POINTS_RATE,
   FIGHT_EXPERIENCE_FULL,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,

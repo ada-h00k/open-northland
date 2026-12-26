@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { IR_VERSION, PERSONAL_FIGHT_TRACK, PRAYER_SITE, parseContentSet } from '../src/index.js';
+import {
+  DEFENCE_TRACK,
+  IR_VERSION,
+  PERSONAL_FIGHT_TRACK,
+  PRAYER_SITE,
+  parseContentSet,
+} from '../src/index.js';
 
 /**
  * These lock the failure surface of `validateCrossReferences` (run inside `parseContentSet`): every
@@ -738,7 +744,12 @@ describe('validateCrossReferences', () => {
       overrides: {
         jobExperience: [{ typeId: PERSONAL_FIGHT_TRACK, id: 'chop_xp', jobType: 1, goodTypes: [] }],
       },
-      error: /jobExperience "chop_xp" takes track 78, a person's own fight counter/,
+      error: /jobExperience "chop_xp" takes track 78, a person's own fight or defence counter/,
+    },
+    {
+      name: "a trade's experience on the defence counter's track",
+      overrides: { jobExperience: [{ typeId: DEFENCE_TRACK, id: 'chop_xp', jobType: 1, goodTypes: [] }] },
+      error: /jobExperience "chop_xp" takes track 90, a person's own fight or defence counter/,
     },
     // cadaver chain
     {

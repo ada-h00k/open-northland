@@ -121,6 +121,7 @@ export const chsGame = {
     weaponXp: {
       fight: '战斗',
       catapult: '战斗 - 投石机',
+      defence: '防守',
     },
     trackLabels: {
       collector_wood: '采集 - 木材',
@@ -931,6 +932,8 @@ export const chsGame = {
       fightDealt: '造成的伤害：+{pct}%',
       fightTaken: '受到的伤害：-{pct}%',
       fightAccuracy: '命中率：{pct}%',
+      defenceShare: '防守经验：{pct}%',
+      defenceAccuracy: '在防御模式建筑里的命中率：{pct}%',
       unlockTooltip: '解锁{unlocks}（经验：{track}）',
       moreRows: '还有 {count} 项',
       fewerRows: '收起',

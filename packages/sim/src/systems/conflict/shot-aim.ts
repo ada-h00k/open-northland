@@ -136,17 +136,6 @@ export function widestMarksmanSpread(distance: number, fightPoints: number): num
   return spreadForRoll(distance, fightPoints, 0, AIM_ROLL_SPAN - 1);
 }
 
-/** A defence-mode building's scatter divides its reach by a roll of 1..30. Original behavior. */
-const SHELTER_SCATTER_ROLL_SPAN = 30;
-
-/** The scatter of a defence-mode building's shot over `distance` nodes: most land true and a long one
- *  sometimes lands a few nodes off. Original behavior. */
-export function shelterSpread(ctx: SystemContext, distance: number): number {
-  return Math.floor(
-    Math.floor(distance / SCATTER_RANGE_DIVISOR) / (ctx.rng.int(SHELTER_SCATTER_ROLL_SPAN) + 1),
-  );
-}
-
 const scatterHalf = (spread: number): number => Math.floor(spread / 2);
 
 /** The farthest {@link scatteredNode} shifts a mark along one axis for `spread`. */

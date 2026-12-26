@@ -3,6 +3,7 @@ import { firstByTypeId } from '../lookup.js';
 import { takesArms, weaponClassOf } from '../played-job.js';
 import {
   type ContentSet,
+  DEFENCE_TRACK,
   type HouseGame,
   type JobEnablesKind,
   type JobRequirementTarget,
@@ -589,8 +590,8 @@ function checkFoldedJobs(set: ContentSet, { goodIds }: IdSets): string[] {
 function checkJobExperience(set: ContentSet, { goodIds, jobIds }: IdSets): string[] {
   const errors: string[] = [];
   for (const x of set.jobExperience) {
-    if (x.typeId === PERSONAL_FIGHT_TRACK)
-      errors.push(`jobExperience "${x.id}" takes track ${x.typeId}, a person's own fight counter`);
+    if (x.typeId === PERSONAL_FIGHT_TRACK || x.typeId === DEFENCE_TRACK)
+      errors.push(`jobExperience "${x.id}" takes track ${x.typeId}, a person's own fight or defence counter`);
     if (!jobIds.has(x.jobType))
       errors.push(`jobExperience "${x.id}" references unknown jobType ${x.jobType}`);
     for (const goodType of x.goodTypes) {

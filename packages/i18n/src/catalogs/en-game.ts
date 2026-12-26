@@ -125,6 +125,7 @@ export const enGame = {
     weaponXp: {
       fight: 'Fighting',
       catapult: 'Fighting - Catapult',
+      defence: 'Defence',
     },
     trackLabels: {
       collector_wood: 'Extraction - Wood',
@@ -993,6 +994,8 @@ export const enGame = {
       fightDealt: 'Damage dealt: +{pct}%',
       fightTaken: 'Damage taken: -{pct}%',
       fightAccuracy: 'Accuracy: {pct}%',
+      defenceShare: 'Defence experience: {pct}%',
+      defenceAccuracy: 'Accuracy from a building on alarm: {pct}%',
       unlockTooltip: 'Unlocks {unlocks} (experience: {track})',
       moreRows: '{count} more',
       fewerRows: 'fewer',

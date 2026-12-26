@@ -22,7 +22,7 @@ import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { System, SystemContext } from '../context.js';
 import { landStrandedDrops } from '../economy/goods-evict.js';
 import { atWar } from '../match/peace.js';
-import { grantFightExperience, WHOLE_CLIP } from '../progression/index.js';
+import { grantDefenceExperience, grantFightExperience, WHOLE_CLIP } from '../progression/index.js';
 import { trySettlerIdentity } from '../readviews/index.js';
 import {
   applyPendingHitReactions,
@@ -146,6 +146,8 @@ function land(
     const weapon = proj.weaponMainType ?? undefined;
     const share = proj.blowShare ?? WHOLE_CLIP;
     grantFightExperience(world, ctx, proj.source, weapon, 'shot', proj.blowTicks, struck, share);
+    if (proj.defender !== undefined)
+      grantDefenceExperience(world, ctx, proj.defender, proj.blowTicks, struck);
   }
   if (!struckAny && !blockedAny) {
     ctx.events.emit({

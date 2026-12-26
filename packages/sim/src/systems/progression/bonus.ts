@@ -1,4 +1,4 @@
-import type { HumanJobExperienceType } from '@open-northland/data';
+import { DEFENCE_TRACK, type HumanJobExperienceType } from '@open-northland/data';
 import { learningSlowdownFactor, Settler, SettlerProgress } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
@@ -6,6 +6,7 @@ import { personJobOf } from '../readviews/people/stage.js';
 import { experienceMaxPctOf } from '../readviews/tribes/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
 import {
+  DEFENCE_EXPERIENCE_FULL,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
   FIGHT_EXPERIENCE_UNITS_PER_POINT,
@@ -209,6 +210,18 @@ export function personalFightUnits(experience: ReadonlyMap<number, number>): num
 /** A person's personal fight counter in whole points, a part of a point truncated. */
 export function personalFightPoints(experience: ReadonlyMap<number, number>): number {
   return Math.trunc(personalFightUnits(experience) / FIGHT_EXPERIENCE_UNITS_PER_POINT);
+}
+
+/** A person's defence counter in whole points, a part of a point truncated, at most full. */
+export function defencePoints(experience: ReadonlyMap<number, number>): number {
+  const held = (experience.get(DEFENCE_TRACK) ?? 0) / FIGHT_EXPERIENCE_UNITS_PER_POINT;
+  return Math.min(Math.max(Math.trunc(held), 0), DEFENCE_EXPERIENCE_FULL);
+}
+
+/** The points a person aims a building's arrows by in an alarm: what he learned doing it, or his fight
+ *  points when he holds more, as a hunter or a former soldier may. Our rule. */
+export function shelterAimPoints(experience: ReadonlyMap<number, number>): number {
+  return Math.max(defencePoints(experience), personalFightPoints(experience));
 }
 
 /** {@link personalFightUnits} of a settler; 0 for one with no progress. */

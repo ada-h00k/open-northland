@@ -42,6 +42,8 @@ import { exploreAround, SHOT_SIGHT_NODES } from '../../../../../vision/index.js'
 /** One shot as its shooter looses it: who fires, the weapon it carries, and where it comes down. */
 export interface LooseShot {
   readonly source: Entity;
+  /** The person who shoots from a building on alarm (`Projectile.defender`). */
+  readonly defender?: Entity;
   readonly target: Entity;
   readonly player: number | null;
   readonly weapon: MissileShot;
@@ -190,6 +192,7 @@ export function looseProjectile(world: World, ctx: SystemContext, shot: LooseSho
   const p = world.create();
   world.add(p, Projectile, {
     source: shot.source,
+    ...(shot.defender !== undefined ? { defender: shot.defender } : {}),
     target: shot.target,
     player: shot.player,
     hitSelf: shot.weapon.hitSelf,

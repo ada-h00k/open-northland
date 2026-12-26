@@ -288,7 +288,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Einen Bogenschützen auf dem Posten kann niemand treffen. Feinde können nur auf den Turm schießen.',
             'Die Reichweite auf dem Turm zählt ab der nächsten Turmwand. Auf dem Turm reicht jeder Bogen mindestens so weit wie der am weitesten schießende Bogen am Boden.',
-            'Auf dem Turm schießt ein Bogenschütze {{tower.paceTimes}}-mal so schnell wie am Boden. Ein erfahrener richtet weit mehr Schaden an als ein Zivilist, der sich drinnen versteckt, ein Neuling nur aus der Nähe mehr. Auf dem Posten sammelt ein Bogenschütze so schnell Erfahrung wie am Boden, und hungrig wird er auch nicht schneller.',
+            'Auf dem Turm schießt ein Bogenschütze {{tower.paceTimes}}-mal so schnell wie am Boden. Bei gleicher Erfahrung richtet er ein Mehrfaches des Schadens eines Zivilisten an, der sich drinnen versteckt. Auf dem Posten sammelt ein Bogenschütze so schnell Erfahrung wie am Boden, und hungrig wird er auch nicht schneller.',
           ],
         },
       ],
@@ -521,8 +521,20 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Ein Gebäude schießt {{shelter.range}} Hexfelder weit ab der nächsten Wand, auch auf Feinde direkt an den Mauern.',
             'Ein Gebäude schießt auch auf Feinde im Nebel.',
-            'Die Pfeile kosten nichts und bringen keine Erfahrung.',
+            'Die Pfeile kosten nichts.',
             'Es schießt zuerst auf Soldaten und Helden, auf Zivilisten erst ganz zuletzt.',
+          ],
+        },
+        {
+          h: 'Verteidigungserfahrung',
+        },
+        {
+          list: [
+            'Jeden Pfeil aus einem Gebäude schießt eine der Personen, die sich drinnen verstecken. Ohne Erfahrung fliegen {{aim.basePct}}% ihrer Pfeile genau ins Ziel. Jeder Punkt Verteidigungserfahrung bringt 1% mehr, bei vollen {{defence.capPoints}} Punkten sind es {{defence.capPct}}%.',
+            'Ein Pfeil, der jemanden verwundet, bringt dem Schützen {{defence.arrowPoints}} Punkte, ein Treffer auf ein Gebäude, eine [[article:walls|Palisade]] oder ein [[article:vehicles|Fahrzeug]] {{combat.fightStructurePct}}% davon. Je mehr Punkte, desto langsamer kommen neue dazu.',
+            'Wer mehr [[article:exp-combat|Kampferfahrung]] hat, etwa ein [[job:hunter|Jäger]] oder ein ehemaliger Soldat, zielt mit dieser.',
+            'Die Verteidigungserfahrung zeigt das Siedlerfenster in der Zeile "Verteidigung". Sie wird nicht zu Kampferfahrung.',
+            'Müdigkeit verschlechtert die Treffsicherheit der Versteckten nicht.',
           ],
         },
         {

@@ -1,4 +1,4 @@
-import type { HumanJobExperienceType } from '@open-northland/data';
+import { DEFENCE_TRACK, type HumanJobExperienceType } from '@open-northland/data';
 import { SettlerProgress } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
@@ -46,12 +46,14 @@ export function experienceRank(
 
 /** The settler's raw experience summed over every track but the builder trade's: what the seat would
  *  waste by keeping him on the building sites. Buckets no content track backs (fight, scout) count too,
- *  the personal fight counter by its whole points. */
+ *  the personal fight counter by its whole points; the defence counter serves him in any trade, so it does
+ *  not. */
 export function tradeExperience(world: World, ctx: SystemContext, e: Entity): number {
   const tracks = contentIndex(ctx.content).jobExperience;
   const experience = world.get(e, SettlerProgress).experience;
   let sum = 0;
   for (const [trackId, raw] of experience) {
+    if (trackId === DEFENCE_TRACK) continue;
     if (trackId === FIGHT_EXPERIENCE_TYPE.PERSONAL) {
       sum += personalFightPoints(experience);
       continue;

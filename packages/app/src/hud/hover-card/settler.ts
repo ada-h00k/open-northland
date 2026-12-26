@@ -9,7 +9,7 @@ import {
   type SnapshotEntity,
 } from '@open-northland/world/game/snapshot/index';
 import { playedJobIn, type UnitPanelModelContext } from '../details-panel/model/context.js';
-import { experienceRows } from '../details-panel/model/settler.js';
+import { type ExperienceRowModel, experienceRowsOf, holdsTrade } from '../details-panel/model/settler.js';
 import { settlerRole } from '../details-panel/model/settler-household.js';
 import { unlockProgress } from '../details-panel/model/settler-unlocks.js';
 import { productSelectionLabel, settlerProductSelection } from '../details-panel/model/settler-work.js';
@@ -52,37 +52,39 @@ export function settlerHoverModel(
  *  that fits beside the cursor. */
 const EXPERIENCE_FACTS_MAX = 5;
 
+/** What a capped counter's or a school practice's row reads, null for a trade's track. */
+function shareText(row: ExperienceRowModel): string | null {
+  const pct = row.fight?.sharePct ?? row.defence?.sharePct ?? row.practice?.pct;
+  return pct === undefined ? null : `${pct}%`;
+}
+
+const bonusText = ({ repeats, bonusPct }: ExperienceRowModel): string =>
+  bonusPct === null
+    ? formatMessage(messages().hud.settlerPanel.repeats, { count: repeats })
+    : `+${bonusPct}%`;
+
 /** The own person's training, one line each: its trained tracks, the panel's Experience rows with the
- *  current trade's first, and the profession nearest to unlocking, the panel's first job unlock. A woman
- *  and a child train in nothing. */
+ *  current trade's first, and the profession nearest to unlocking, the panel's first job unlock. */
 function trainingFacts(
   ctx: SettlerHoverContext,
   snapshot: WorldSnapshot,
   ent: SnapshotEntity,
 ): HoverCardFact[] {
   const role = settlerRole(ctx, ent);
-  if (role === 'woman' || role === 'child') return [];
   const facts: HoverCardFact[] = [];
-  const trainedRows = experienceRows(ctx, snapshot, ent.components);
-  const copy = messages().hud.settlerPanel;
+  const trainedRows = experienceRowsOf(ctx, snapshot, ent.components, role);
   for (const trained of trainedRows.slice(0, EXPERIENCE_FACTS_MAX)) {
     facts.push({
       label: trained.label,
       // The bonus alone keeps the card narrow; a track that buys none (a carrier's) counts its repeats,
-      // and the fight counter and a school practice read their share, as their panel rows do.
-      value:
-        trained.fight !== null
-          ? `${trained.fight.sharePct}%`
-          : trained.practice !== null
-            ? `${trained.practice.pct}%`
-            : trained.bonusPct === null
-              ? formatMessage(copy.repeats, { count: trained.repeats })
-              : `+${trained.bonusPct}%`,
+      // and the capped counters and a school practice read their share, as their panel rows do.
+      value: shareText(trained) ?? bonusText(trained),
     });
   }
   const hidden = trainedRows.length - EXPERIENCE_FACTS_MAX;
   if (hidden > 0)
     facts.push({ label: formatMessage(messages().hud.settlerPanel.moreRows, { count: hidden }), value: '' });
+  if (!holdsTrade(role)) return facts;
   const nextJob = unlockProgress(ctx, ent.components, learningGateOf(snapshot, ent)).find(
     (row) => row.target === 'job',
   );

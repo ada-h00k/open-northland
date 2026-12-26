@@ -144,6 +144,7 @@ export const deGame = {
     weaponXp: {
       fight: 'Kämpfen',
       catapult: 'Kämpfen - Katapult',
+      defence: 'Verteidigung',
     },
     trackLabels: {
       collector_wood: 'Abbau - Holz',
@@ -1040,6 +1041,8 @@ export const deGame = {
       fightDealt: 'Verursachter Schaden: +{pct}%',
       fightTaken: 'Erlittener Schaden: -{pct}%',
       fightAccuracy: 'Treffsicherheit: {pct}%',
+      defenceShare: 'Verteidigungserfahrung: {pct}%',
+      defenceAccuracy: 'Treffsicherheit aus einem Gebäude im Verteidigungsmodus: {pct}%',
       unlockTooltip: 'Schaltet {unlocks} frei (Erfahrung: {track})',
       moreRows: '{count} weitere',
       fewerRows: 'Weniger anzeigen',

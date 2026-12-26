@@ -2,6 +2,7 @@ import {
   CATAPULT_FIGHT_TRACK,
   type ContentSet,
   DEFAULT_BASE_REPEAT_COUNTER,
+  DEFENCE_TRACK,
   FIGHT_EXPERIENCE_FULL,
   type HumanJobExperienceType,
   MISSION_BEHAVIOUR,
@@ -389,6 +390,9 @@ export interface FightPointsRate {
 export const MELEE_BLOW_POINTS_RATE: FightPointsRate = { points: 3, seconds: 4 };
 export const SHOT_POINTS_RATE: FightPointsRate = { points: 1, seconds: 2 };
 export const BLOW_TAKEN_POINTS_RATE: FightPointsRate = { points: 1, seconds: 2 };
+/** What a landed arrow from a building on alarm earns the person who shot it, on his defence counter. Our
+ *  rule: half again a soldier's rate, as alarms are few. */
+export const DEFENCE_SHOT_POINTS_RATE: FightPointsRate = { points: 3, seconds: 4 };
 
 /** The stored units `rate` earns per tick of attack clip; whole by the choice of
  *  {@link FIGHT_EXPERIENCE_UNITS_PER_POINT}. */
@@ -540,6 +544,35 @@ export function grantBlowTakenExperience(
     ctx,
     victim,
     sharedFightUnits(clipTicks * fightUnitsPerClipTick(BLOW_TAKEN_POINTS_RATE), share),
+  );
+}
+
+/** The defence points a person holds at most: he aims as a bowman half way to full. Our rule. */
+export const DEFENCE_EXPERIENCE_FULL = 50;
+/** {@link DEFENCE_EXPERIENCE_FULL} in the counter's stored units, a point's as the fight counter's. */
+export const DEFENCE_EXPERIENCE_FULL_UNITS = DEFENCE_EXPERIENCE_FULL * FIGHT_EXPERIENCE_UNITS_PER_POINT;
+
+/**
+ * Grant `defender`, who shot a building's arrow in an alarm, the defence points of its landing on a `target`:
+ * its blow time of `clipTicks` at {@link DEFENCE_SHOT_POINTS_RATE}, slowed by what he holds as a fight gain is,
+ * under {@link DEFENCE_EXPERIENCE_FULL}. It trains no fight experience, so an alarm drills no army. Our rule.
+ */
+export function grantDefenceExperience(
+  world: World,
+  ctx: SystemContext,
+  defender: Entity,
+  clipTicks: number,
+  target: FightBlowTarget,
+): void {
+  if (!earnsFightExperience(world, ctx, defender)) return;
+  const held = world.tryGet(defender, SettlerProgress)?.experience.get(DEFENCE_TRACK) ?? 0;
+  const gain = strikerFightUnits(DEFENCE_SHOT_POINTS_RATE, clipTicks, target);
+  accrueExperience(
+    world,
+    defender,
+    DEFENCE_TRACK,
+    slowedFightUnits(gain, held),
+    DEFENCE_EXPERIENCE_FULL_UNITS,
   );
 }
 

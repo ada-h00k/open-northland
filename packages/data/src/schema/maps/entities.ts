@@ -25,6 +25,9 @@ export const ATTACH_ROLE = { home: 1, work: 2, builder: 4 } as const;
 export const PERSONAL_FIGHT_TRACK = 78;
 /** Full fight experience: the points the personal fight counter holds at most. Our rule. */
 export const FIGHT_EXPERIENCE_FULL = 100;
+/** The experience track of what a person learned shooting from a building on alarm: our own number, well past
+ *  the tracks content describes, so none takes it. */
+export const DEFENCE_TRACK = 90;
 /** Points of a person's personal fight counter, none to full. */
 export const FightExperiencePoints = z.number().int().min(0).max(FIGHT_EXPERIENCE_FULL);
 /** The experience track of a catapult commander's aim: `logicdefines.inc`'s

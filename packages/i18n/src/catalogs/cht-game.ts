@@ -121,6 +121,7 @@ export const chtGame = {
     weaponXp: {
       fight: '戰鬥',
       catapult: '戰鬥 - 投石機',
+      defence: '防守',
     },
     trackLabels: {
       collector_wood: '採集 - 木材',
@@ -932,6 +933,8 @@ export const chtGame = {
       fightDealt: '造成的傷害：+{pct}%',
       fightTaken: '受到的傷害：-{pct}%',
       fightAccuracy: '命中率：{pct}%',
+      defenceShare: '防守經驗：{pct}%',
+      defenceAccuracy: '在防禦模式建築裡的命中率：{pct}%',
       unlockTooltip: '解鎖：{unlocks}（經驗：{track}）',
       moreRows: '還有 {count} 項',
       fewerRows: '收合',

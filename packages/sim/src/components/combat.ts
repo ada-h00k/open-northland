@@ -168,6 +168,8 @@ export interface AttackLeash {
  */
 export const Projectile = defineComponent<{
   source: Entity;
+  /** The person who shot an arrow of a building on alarm, its `source`, and learns from its landing. */
+  defender?: Entity | undefined;
   /** The victim the shot was loosed at; it is struck first when it stands where the shot lands. Null for a
    *  siege shot aimed at a map point. */
   target: Entity | null;
@@ -232,6 +234,7 @@ export const Projectile = defineComponent<{
 }>('Projectile', 'combat', {
   // Read views carry how the shot flies and looks, not what its landing resolves.
   simOnlyFields: [
+    'defender',
     'target',
     'player',
     'hitSelf',

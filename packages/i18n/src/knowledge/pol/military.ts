@@ -288,7 +288,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Łucznika na posterunku nie da się trafić. Wróg może strzelać tylko do wieży.',
             'Zasięg na wieży liczy się od najbliższej ściany wieży. Na wieży każdy łuk sięga co najmniej tak daleko, jak najdalej strzelający łuk na ziemi.',
-            'Na wieży łucznik strzela {{tower.paceTimes}} razy szybciej niż na ziemi. Doświadczony zadaje dużo więcej obrażeń niż cywil schowany w środku, początkujący więcej tylko z bliska. Na posterunku łucznik zdobywa doświadczenie i głodnieje tak samo szybko jak na ziemi.',
+            'Na wieży łucznik strzela {{tower.paceTimes}} razy szybciej niż na ziemi. Przy tym samym doświadczeniu zadaje kilka razy więcej obrażeń niż cywil schowany w środku. Na posterunku łucznik zdobywa doświadczenie i głodnieje tak samo szybko jak na ziemi.',
           ],
         },
       ],
@@ -509,8 +509,20 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Budynek strzela na {{shelter.range}} hexów od najbliższej ściany, także do wroga pod samymi murami.',
             'Budynek strzela także do wroga we mgle.',
-            'Strzały nic nie kosztują i nie dają doświadczenia.',
+            'Strzały nic nie kosztują.',
             'Najpierw strzela do żołnierzy i bohaterów, do cywilów na samym końcu.',
+          ],
+        },
+        {
+          h: 'Doświadczenie obronne',
+        },
+        {
+          list: [
+            'Każda strzała z budynku ma swojego strzelca wśród schowanych. Bez doświadczenia {{aim.basePct}}% jego strzał leci prosto w cel. Każdy punkt doświadczenia obronnego dodaje 1%, a przy pełnych {{defence.capPoints}} pkt jest to {{defence.capPct}}%.',
+            'Strzała, która kogoś zrani, daje strzelcowi {{defence.arrowPoints}} pkt, a w budynek, [[article:walls|palisadę]] albo [[article:vehicles|pojazd]] {{combat.fightStructurePct}}% tego. Im więcej punktów, tym wolniej przybywają.',
+            'Kto ma więcej [[article:exp-combat|doświadczenia w walce]], na przykład [[job:hunter|Myśliwy]] albo były żołnierz, celuje nim.',
+            'Doświadczenie obronne pokazuje okno osadnika w wierszu "Obrona". Nie zamienia się w doświadczenie w walce.',
+            'Zmęczenie nie psuje celności schowanych.',
           ],
         },
         {

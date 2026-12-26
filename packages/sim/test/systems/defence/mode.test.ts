@@ -1,4 +1,4 @@
-import { type ContentSet, hexDistanceBetween, parseContentSet } from '@open-northland/data';
+import { type ContentSet, DEFENCE_TRACK, hexDistanceBetween, parseContentSet } from '@open-northland/data';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AttackOrder,
@@ -13,6 +13,7 @@ import {
   Position,
   Projectile,
   Resting,
+  SettlerProgress,
   Sheltering,
   Stance,
   Stockpile,
@@ -29,6 +30,14 @@ import {
   type TerrainMap,
 } from '../../../src/index.js';
 import { SHELTER_SHOT_PERIOD_TICKS, shelterFireRadius } from '../../../src/systems/conflict/shelter-fire.js';
+import {
+  DEFENCE_EXPERIENCE_FULL,
+  DEFENCE_EXPERIENCE_FULL_UNITS,
+  defencePoints,
+  FIGHT_EXPERIENCE_FULL,
+  FIGHT_EXPERIENCE_TYPE,
+  fightUnitsOfPoints,
+} from '../../../src/systems/progression/index.js';
 import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
 import { placing, standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
@@ -219,6 +228,7 @@ interface Shot {
   readonly source: Entity;
   readonly target: Entity | null;
   readonly cover: Entity | null;
+  readonly defender: Entity | undefined;
 }
 
 /** Every shot loosed over the next `ticks` ticks, read at launch. */
@@ -230,8 +240,8 @@ function collectShots(sim: Simulation, ticks: number): Shot[] {
     for (const p of sim.world.query(Projectile)) {
       if (seen.has(p)) continue;
       seen.add(p);
-      const { source, target, cover } = sim.world.get(p, Projectile);
-      shots.push({ source, target, cover });
+      const { source, target, cover, defender } = sim.world.get(p, Projectile);
+      shots.push({ source, target, cover, defender });
     }
   }
   return shots;
@@ -450,6 +460,67 @@ describe('defence mode', () => {
 
     expect(insideOf(sim, homebody)).toBe(near); // in reach of its own tower - takes cover
     expect(shelterOf(sim, outlier)).toBeUndefined(); // out of reach of both - keeps working
+  });
+});
+
+describe('defence experience', () => {
+  /** A bow that reaches a mark {@link FAR_CELLS} off, where a stray arrow lands well aside. */
+  const LONG_BOW_RANGE = 40;
+  const FAR_CELLS = 14;
+  const SHOTS = 120;
+
+  /** A tower on alarm with `people` inside and one enemy `cells` to its east who holds his ground. */
+  function alarmed(people: number, cells: number): { sim: Simulation; crew: Entity[]; mark: Entity } {
+    const sim = new Simulation({ seed: 1, content: defenceContent(LONG_BOW_RANGE), map: grass(30, 6) });
+    const tower = buildingAt(sim, 5, 2, TOWER, P1);
+    const crew = Array.from({ length: people }, (_, i) => settlerAt(sim, 4, 2 + i, P1, FARMER));
+    sim.enqueueSetup({ kind: 'setDefenceMode', building: tower, enabled: true });
+    stepUntil(sim, 400, () => crew.every((e) => insideOf(sim, e) === tower));
+    return { sim, crew, mark: standingMark(sim, 5 + cells, 2) };
+  }
+
+  const experienceOf = (sim: Simulation, e: Entity): ReadonlyMap<number, number> =>
+    sim.world.get(e, SettlerProgress).experience;
+
+  /** The arrows of {@link SHOTS} that wound a far mark, each loosed at `units` on the shooter's `track`. */
+  function hitsWith(track: number, units: number): number {
+    const { sim, crew, mark } = alarmed(1, FAR_CELLS);
+    const shooter = crew[0] as Entity;
+    let hits = 0;
+    for (let tick = 0; tick < SHOTS * SHELTER_SHOT_PERIOD_TICKS; tick++) {
+      sim.world.mut(shooter, SettlerProgress).experience = new Map([[track, units]]);
+      sim.step();
+      hits += sim.events.current().filter((ev) => ev.kind === 'projectileHit' && ev.target === mark).length;
+    }
+    return hits;
+  }
+
+  it('has everyone inside shoot in turn, one arrow a period each', () => {
+    const { sim, crew } = alarmed(TOWER_CAPACITY, 2);
+    const shots = collectShots(sim, SHELTER_SHOT_PERIOD_TICKS);
+    expect(shots.map((shot) => shot.defender).sort()).toEqual([...crew].sort());
+  });
+
+  it('lands more arrows the more the shooter learned, by his fight points when he holds more', () => {
+    const novice = hitsWith(DEFENCE_TRACK, 0);
+    const trained = hitsWith(DEFENCE_TRACK, DEFENCE_EXPERIENCE_FULL_UNITS);
+    const veteran = hitsWith(FIGHT_EXPERIENCE_TYPE.PERSONAL, fightUnitsOfPoints(FIGHT_EXPERIENCE_FULL));
+    expect(novice).toBeLessThan(SHOTS / 3);
+    expect(trained).toBeGreaterThan(SHOTS / 2);
+    expect(veteran).toBeGreaterThan(trained);
+  });
+
+  it('teaches the shooter from a wounding arrow, no further than half way and no fighting', () => {
+    const { sim, crew } = alarmed(1, 2);
+    const shooter = crew[0] as Entity;
+    stepUntil(sim, 2 * SHELTER_SHOT_PERIOD_TICKS, () => experienceOf(sim, shooter).size > 0);
+    // Two seconds of a person's fire at three quarters of a point each.
+    expect([...experienceOf(sim, shooter)]).toEqual([[DEFENCE_TRACK, fightUnitsOfPoints(3) / 2]]);
+
+    sim.world.mut(shooter, SettlerProgress).experience.set(DEFENCE_TRACK, DEFENCE_EXPERIENCE_FULL_UNITS - 1);
+    for (let tick = 0; tick < 4 * SHELTER_SHOT_PERIOD_TICKS; tick++) sim.step();
+    expect(experienceOf(sim, shooter).get(DEFENCE_TRACK)).toBe(DEFENCE_EXPERIENCE_FULL_UNITS);
+    expect(defencePoints(experienceOf(sim, shooter))).toBe(DEFENCE_EXPERIENCE_FULL);
   });
 });
 

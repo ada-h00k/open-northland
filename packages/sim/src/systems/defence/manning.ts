@@ -24,33 +24,33 @@ function reachedShelter(world: World, e: Entity): Entity | null {
   return claim !== undefined && isInside(world, e, claim.shelter) ? claim.shelter : null;
 }
 
-/** Each world's claimants inside their shelters, counted per shelter and kept by the writes to the two
+/** Each world's claimants inside their shelters, listed per shelter and kept by the writes to the two
  *  stores a claimant's {@link reachedShelter} reads. */
 interface ShelterRoster {
   readonly feed: ChangeFeed;
-  /** The shelter each counted claimant stands inside. */
+  /** The shelter each listed claimant stands inside. */
   readonly inside: Map<Entity, Entity>;
-  /** Counted claimants per shelter, a shelter with none absent. */
-  readonly counts: Map<Entity, number>;
+  /** The claimants inside each shelter, ascending; a shelter with none is absent. */
+  readonly people: Map<Entity, Entity[]>;
 }
 
 const rosters = new WeakMap<World, ShelterRoster>();
 
-/** How many settlers each defence-mode building holds right now: the arrived claimants only, since one
- *  still crossing the field adds nothing to the building's fire. Costs the claims written since the last
+/** The settlers each defence-mode building holds right now, in ascending id: the arrived claimants only, since
+ *  one still crossing the field adds nothing to the building's fire. Costs the claims written since the last
  *  call and the occupied shelters, not every claim. */
-export function shelterOccupancy(world: World): ReadonlyMap<Entity, number> {
+export function shelterOccupancy(world: World): ReadonlyMap<Entity, readonly Entity[]> {
   const roster = rosterOf(world);
-  const counts = roster.counts;
-  if (roster.feed.drain((e) => recount(world, roster, e))) {
+  const people = roster.people;
+  if (roster.feed.drain((e) => relist(world, roster, e))) {
     roster.inside.clear();
-    counts.clear();
-    for (const e of world.query(Sheltering)) recount(world, roster, e);
+    people.clear();
+    for (const e of world.query(Sheltering)) relist(world, roster, e);
   }
-  for (const shelter of counts.keys()) {
-    if (!world.has(shelter, Position)) return standingOnly(world, counts);
+  for (const shelter of people.keys()) {
+    if (!world.has(shelter, Position)) return standingOnly(world, people);
   }
-  return counts;
+  return people;
 }
 
 function rosterOf(world: World): ShelterRoster {
@@ -59,47 +59,60 @@ function rosterOf(world: World): ShelterRoster {
     roster = {
       feed: world.watchChanges([Sheltering, Resting], [Sheltering, Resting]),
       inside: new Map(),
-      counts: new Map(),
+      people: new Map(),
     };
     rosters.set(world, roster);
-    for (const e of world.query(Sheltering)) recount(world, roster, e);
+    for (const e of world.query(Sheltering)) relist(world, roster, e);
     world.registerCacheVerifier('shelterOccupancy', () => verifyOccupancy(world));
   }
   return roster;
 }
 
-/** Move `e`'s count to the shelter it stands inside now, if any. */
-function recount(world: World, roster: ShelterRoster, e: Entity): void {
+/** Move `e` to the list of the shelter it stands inside now, if any. */
+function relist(world: World, roster: ShelterRoster, e: Entity): void {
   const was = roster.inside.get(e);
   const now = reachedShelter(world, e);
   if (was === now || (was === undefined && now === null)) return;
   if (was !== undefined) {
-    const left = (roster.counts.get(was) ?? 0) - 1;
-    if (left > 0) roster.counts.set(was, left);
-    else roster.counts.delete(was);
+    const left = roster.people.get(was) ?? [];
+    left.splice(left.indexOf(e), 1);
+    if (left.length === 0) roster.people.delete(was);
     roster.inside.delete(e);
   }
   if (now !== null) {
-    roster.counts.set(now, (roster.counts.get(now) ?? 0) + 1);
+    const list = roster.people.get(now);
+    if (list === undefined) roster.people.set(now, [e]);
+    else list.splice(firstAbove(list, e), 0, e);
     roster.inside.set(e, now);
   }
 }
 
-/** `counts` without the shelters that no longer stand, whose claims the DefenceSystem has yet to shed. */
-function standingOnly(world: World, counts: ReadonlyMap<Entity, number>): Map<Entity, number> {
-  const standing = new Map<Entity, number>();
-  for (const [shelter, count] of counts) if (world.has(shelter, Position)) standing.set(shelter, count);
+/** The index in ascending `list` of the first entity above `e`. */
+function firstAbove(list: readonly Entity[], e: Entity): number {
+  let at = list.length;
+  while (at > 0 && (list[at - 1] as Entity) > e) at--;
+  return at;
+}
+
+/** `people` without the shelters that no longer stand, whose claims the DefenceSystem has yet to shed. */
+function standingOnly(
+  world: World,
+  people: ReadonlyMap<Entity, readonly Entity[]>,
+): Map<Entity, readonly Entity[]> {
+  const standing = new Map<Entity, readonly Entity[]>();
+  for (const [shelter, list] of people) if (world.has(shelter, Position)) standing.set(shelter, list);
   return standing;
 }
 
 /** The held occupancy against a fresh walk over every claim. */
 function verifyOccupancy(world: World): string[] {
   const held = shelterOccupancy(world);
-  const fresh = new Map<Entity, number>();
-  for (const e of world.query(Sheltering)) {
+  const fresh = new Map<Entity, Entity[]>();
+  for (const e of world.canonicalQuery(Sheltering)) {
     const shelter = mannedShelter(world, e);
-    if (shelter !== null) fresh.set(shelter, (fresh.get(shelter) ?? 0) + 1);
+    if (shelter !== null) fresh.set(shelter, [...(fresh.get(shelter) ?? []), e]);
   }
-  if (fresh.size === held.size && [...fresh].every(([shelter, n]) => held.get(shelter) === n)) return [];
+  const same = ([shelter, list]: [Entity, Entity[]]): boolean => held.get(shelter)?.join() === list.join();
+  if (fresh.size === held.size && [...fresh].every(same)) return [];
   return ['shelterOccupancy differs from a fresh walk over the claims'];
 }

@@ -294,7 +294,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Un arciere in postazione non può essere colpito. Un nemico può tirare solo alla torre.',
             "La gittata sulla torre si conta dal muro più vicino della torre. Sulla torre ogni arco arriva almeno lontano quanto l'arco che tira più lontano a terra.",
-            'Sulla torre un arciere tira {{tower.paceTimes}} volte più veloce che a terra. Uno esperto infligge molti più danni di un civile nascosto dentro, uno alle prime armi ne infligge di più solo da vicino. Al suo posto un arciere guadagna esperienza e ha fame alla stessa velocità che a terra.',
+            'Sulla torre un arciere tira {{tower.paceTimes}} volte più veloce che a terra. A parità di esperienza infligge danni parecchie volte superiori a quelli di un civile nascosto dentro. Al suo posto un arciere guadagna esperienza e ha fame alla stessa velocità che a terra.',
           ],
         },
       ],
@@ -523,8 +523,20 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Un edificio tira fino a {{shelter.range}} esagoni dal suo muro più vicino, anche a un nemico proprio sotto le mura.',
             'Un edificio tira anche ai nemici nella nebbia.',
-            'Le frecce non costano nulla e non danno esperienza.',
+            'Le frecce non costano nulla.',
             'Tira prima a soldati ed eroi e per ultimi ai civili.',
+          ],
+        },
+        {
+          h: 'Esperienza di difesa',
+        },
+        {
+          list: [
+            "Ogni freccia di un edificio è tirata da una delle persone nascoste dentro. Senza esperienza il {{aim.basePct}}% delle sue frecce va dritto a segno. Ogni punto di esperienza di difesa aggiunge l'1%, fino al {{defence.capPct}}% con tutti i {{defence.capPoints}} punti.",
+            'Una freccia che ferisce qualcuno dà a chi la tira {{defence.arrowPoints}} punti, una che colpisce un edificio, una [[article:walls|palizzata]] o un [[article:vehicles|veicolo]] il {{combat.fightStructurePct}}% di questo. Più punti ha, più lentamente ne arrivano.',
+            'Chi ha più [[article:exp-combat|esperienza di combattimento]], per esempio un [[job:hunter|cacciatore]] o un ex soldato, mira con quella.',
+            'La finestra del colono mostra l\'esperienza di difesa nella riga "Difesa". Non diventa esperienza di combattimento.',
+            'La stanchezza non peggiora la mira di chi è nascosto.',
           ],
         },
         {

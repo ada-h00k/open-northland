@@ -288,7 +288,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             "An archer on post can't be hit. An enemy can shoot only at the tower.",
             "Reach on a tower counts from the tower's nearest wall. On a tower every bow reaches at least as far as the farthest-shooting bow on the ground.",
-            'On a tower an archer shoots {{tower.paceTimes}} times as fast as on the ground. An experienced one deals far more damage than a civilian hiding inside, a new one deals more only up close. On post an archer gains experience and gets hungry as fast as on the ground.',
+            'On a tower an archer shoots {{tower.paceTimes}} times as fast as on the ground. With the same experience he deals several times the damage of a civilian hiding inside. On post an archer gains experience and gets hungry as fast as on the ground.',
           ],
         },
       ],
@@ -513,8 +513,20 @@ export const MILITARY: ArticleGroup = {
           list: [
             'A building shoots {{shelter.range}} hexes from its nearest wall, also at an enemy right under the walls.',
             'A building also shoots at enemies in fog.',
-            'Arrows cost nothing and give no experience.',
+            'Arrows cost nothing.',
             'It shoots at soldiers and heroes first and at civilians last.',
+          ],
+        },
+        {
+          h: 'Defence experience',
+        },
+        {
+          list: [
+            'Each arrow from a building is shot by one of the people hiding inside. With no experience {{aim.basePct}}% of their arrows fly true. Each point of defence experience adds 1%, up to {{defence.capPct}}% at the full {{defence.capPoints}} points.',
+            'An arrow that wounds someone gives its shooter {{defence.arrowPoints}} points, one that hits a building, a [[article:walls|palisade]] or a [[article:vehicles|vehicle]] {{combat.fightStructurePct}}% of that. The more points, the slower they come.',
+            'Someone with more [[article:exp-combat|combat experience]], such as a [[job:hunter|Hunter]] or a former soldier, aims by that instead.',
+            'The settler window shows defence experience in the "Defence" row. It does not turn into combat experience.',
+            'Tiredness does not spoil the aim of people hiding inside.',
           ],
         },
         {

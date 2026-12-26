@@ -35,7 +35,8 @@ import {
 } from './context.js';
 import {
   type ExperienceRowModel,
-  experienceRows,
+  experienceRowsOf,
+  holdsTrade,
   type SettlerState,
   satisfactionBars,
   settlerStatus,
@@ -336,8 +337,6 @@ export function settlerPanelModel(
       equipmentRows: [],
     };
   }
-  // A woman and a child hold no trade to train in.
-  const trains = role !== 'woman' && role !== 'child';
   const workArea = role === 'worker' ? workAreaRow(ctx, snapshot, ent, control) : null;
   return {
     ...base,
@@ -355,8 +354,8 @@ export function settlerPanelModel(
         ? { stance: stanceModeOf(ent) ?? null, regeneration: regeneratesInWorld(ent) }
         : null,
     trade,
-    experience: trains ? experienceRows(ctx, snapshot, comps) : [],
-    upcomingUnlocks: trains ? unlockProgressRows(ctx, comps, learningGate) : [],
+    experience: experienceRowsOf(ctx, snapshot, comps, role),
+    upcomingUnlocks: holdsTrade(role) ? unlockProgressRows(ctx, comps, learningGate) : [],
     equipmentRows: equipmentRows(ctx, comps, snapshot.tick),
   };
 }

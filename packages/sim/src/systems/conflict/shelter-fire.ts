@@ -8,6 +8,7 @@ import {
   isWildlife,
   Owner,
   Position,
+  SettlerProgress,
 } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { positionOfNode } from '../../nav/halfcell.js';
@@ -15,6 +16,7 @@ import type { TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { shelterOccupancy, shelterStillHolds } from '../defence/index.js';
 import { houseFootprintOf } from '../footprint/geometry.js';
+import { shelterAimPoints } from '../progression/index.js';
 import {
   type HouseKey,
   houseBow,
@@ -29,14 +31,15 @@ import { hexNodeDistance, nearestHexCell } from '../spatial/metric.js';
 import { entityNode } from '../spatial/nodes.js';
 import type { CombatIndex } from './combat-index.js';
 import { EpochMarks } from './epoch-marks.js';
-import { scatteredNode, shelterSpread } from './shot-aim.js';
+import { marksmanSpread, scatteredNode } from './shot-aim.js';
 import { blownSpread } from './storm-hold.js';
 import { buildingBodyNodes, combatTargetNode } from './target-node.js';
 import { isValidTarget } from './targeting.js';
 import { loosesMissile, missileOf } from './weapons.js';
 
-// Defence-mode fire. Original behavior: the building on alarm shoots the house bow itself, and the people
-// sheltering inside only set its rate - they neither aim nor wear a bow.
+// Defence-mode fire. Original behavior: the building on alarm shoots the house bow itself, at a rate set by
+// the people sheltering inside. Our rule: each arrow is one of theirs, who aims it by what he learned and
+// learns from it ({@link shelterAimPoints}).
 
 /** Each occupant is worth one arrow per this many ticks: a building looses `floor(n / 24)` a tick, plus one
  *  more while `tick % 24 < n % 24`. Original behavior. */
@@ -88,16 +91,14 @@ export function fireFromShelters(
   const buildings = [...occupancy.keys()].sort((a, b) => a - b);
   for (let i = 0; i < buildings.length; i++) {
     const building = buildings[i] as Entity;
-    const shots = shotsDue(ctx.tick, occupancy.get(building) ?? 0);
-    if (shots > 0) fireFrom(world, ctx, terrain, index, building, shots);
+    const people = occupancy.get(building) ?? [];
+    if (people.length > turnOf(ctx.tick)) fireFrom(world, ctx, terrain, index, building, people);
   }
 }
 
-/** The arrows `occupants` settlers are worth on `tick`. */
-function shotsDue(tick: number, occupants: number): number {
-  const whole = Math.floor(occupants / SHELTER_SHOT_PERIOD_TICKS);
-  return whole + (tick % SHELTER_SHOT_PERIOD_TICKS < occupants % SHELTER_SHOT_PERIOD_TICKS ? 1 : 0);
-}
+/** The place in a building's people of the first who shoots on `tick`; every
+ *  {@link SHELTER_SHOT_PERIOD_TICKS}th after him shoots with him. */
+const turnOf = (tick: number): number => tick % SHELTER_SHOT_PERIOD_TICKS;
 
 /** Each content's defence radii by look and anchor row parity, the only part of the anchor the reach
  *  depends on. */
@@ -177,7 +178,7 @@ function fireFrom(
   terrain: TerrainGraph,
   index: CombatIndex,
   building: Entity,
-  shots: number,
+  people: readonly Entity[],
 ): void {
   if ((world.tryGet(building, Health)?.hitpoints ?? 0) <= 0) return;
   if (!shelterStillHolds(world, ctx, building)) return;
@@ -221,18 +222,19 @@ function fireFrom(
       'hex',
     )
     .map((band) => nearestByReach(band, reach));
-  let left = shots;
+  let shooter = turnOf(ctx.tick);
   let fired = true;
-  while (left > 0 && fired) {
+  while (shooter < people.length && fired) {
     fired = false;
     for (const band of candidates) {
-      if (left === 0) break;
+      const defender = people[shooter];
+      if (defender === undefined) break;
       const nearest = band[0];
       if (nearest === undefined) continue;
       const pool = band.filter((c) => c.distance <= nearest.distance + TARGET_SPREAD_NODES);
       const pick = pool[ctx.rng.int(pool.length)] ?? nearest;
-      shoot(world, ctx, terrain, building, owner, flight, pick.entity);
-      left--;
+      shoot(world, ctx, terrain, building, defender, owner, flight, pick.entity);
+      shooter += SHELTER_SHOT_PERIOD_TICKS;
       fired = true;
     }
   }
@@ -312,12 +314,14 @@ function shoot(
   ctx: SystemContext,
   terrain: TerrainGraph,
   building: Entity,
+  defender: Entity,
   owner: number,
   flight: LooseShot['weapon'],
   target: Entity,
 ): void {
   // Original behavior: the building aims where its mark stands now, with no lead on a walker, and scatters
-  // by the range from its own position. A sandstorm blows its arrows about as anyone's.
+  // by the range from its own position. Our rule: the scatter is a bowman's, by the points of the person who
+  // shoots; hiding, he is spared the malus of a tired one. A sandstorm blows the arrows about as anyone's.
   const centre = entityNode(world, terrain, building);
   const mark = combatTargetNode(world, ctx, terrain, centre, target);
   const range = hexDistanceBetween(
@@ -333,13 +337,16 @@ function shoot(
     { hx: terrain.xOf(mark), hy: terrain.yOf(mark) },
     range,
   );
-  const landing = scatteredNode(ctx, terrain, mark, Math.max(shelterSpread(ctx, range), blown));
+  const experience = world.tryGet(defender, SettlerProgress)?.experience;
+  const own = marksmanSpread(ctx, range, experience === undefined ? 0 : shelterAimPoints(experience));
+  const landing = scatteredNode(ctx, terrain, mark, Math.max(own, blown));
   looseProjectile(world, ctx, {
     source: building,
+    defender,
     target,
     player: owner,
     weapon: flight,
-    weaponMainType: null, // a building earns no fight experience
+    weaponMainType: null, // an arrow from an alarm trains no fight experience
     // A building has no attack clip: its shot stands for one occupant's share of its fire.
     blowTicks: SHELTER_SHOT_PERIOD_TICKS,
     cover: building,

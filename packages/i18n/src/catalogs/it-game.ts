@@ -122,6 +122,7 @@ export const itGame = {
     weaponXp: {
       fight: 'Combattimento',
       catapult: 'Combattimento - Catapulta',
+      defence: 'Difesa',
     },
     trackLabels: {
       collector_wood: 'Estrazione - Legno',
@@ -1002,6 +1003,8 @@ export const itGame = {
       fightDealt: 'Danni inflitti: +{pct}%',
       fightTaken: 'Danni subiti: -{pct}%',
       fightAccuracy: 'Precisione: {pct}%',
+      defenceShare: 'Esperienza di difesa: {pct}%',
+      defenceAccuracy: 'Precisione da un edificio in allarme: {pct}%',
       unlockTooltip: 'Sblocca {unlocks} (esperienza: {track})',
       moreRows: 'altri {count}',
       fewerRows: 'meno',

@@ -82,6 +82,7 @@ export {
   type GroupStance,
 } from './group.js';
 export {
+  type DefenceRowModel,
   EXPERIENCE_FOLDED_MAX,
   type ExperienceRowModel,
   experienceShown,

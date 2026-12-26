@@ -13,6 +13,7 @@ import { createLedger, type Ledger, type LedgerModel } from '@open-northland/ui/
 import { meterFill } from '@open-northland/ui/parts/meter-row';
 import { createSection } from '@open-northland/ui/parts/section';
 import {
+  type DefenceRowModel,
   type ExperienceRowModel,
   experienceShown,
   type FightRowModel,
@@ -28,6 +29,14 @@ function fightTooltip(fight: FightRowModel): string {
   if (fight.accuracyPct !== null) lines.push(formatMessage(copy.fightAccuracy, { pct: fight.accuracyPct }));
   if (fight.takenCutPct !== null) lines.push(formatMessage(copy.fightTaken, { pct: fight.takenCutPct }));
   return lines.join('\n');
+}
+
+function defenceTooltip(defence: DefenceRowModel): string {
+  const copy = messages().hud.settlerPanel;
+  return [
+    formatMessage(copy.defenceShare, { pct: defence.sharePct }),
+    formatMessage(copy.defenceAccuracy, { pct: defence.accuracyPct }),
+  ].join('\n');
 }
 
 export function trainedRow(row: ExperienceRowModel): LedgerModel {
@@ -52,12 +61,20 @@ export function trainedRow(row: ExperienceRowModel): LedgerModel {
             ],
     };
   }
-  // The fight counter is capped: it reads as a share of its full, its bonuses in the tooltip.
+  // The fight and defence counters are capped: they read as a share of their full, their bonuses in the
+  // tooltip.
   if (row.fight !== null) {
     return {
       label: row.label,
       tooltip: fightTooltip(row.fight),
       value: [{ text: `${row.fight.sharePct}%` }],
+    };
+  }
+  if (row.defence !== null) {
+    return {
+      label: row.label,
+      tooltip: defenceTooltip(row.defence),
+      value: [{ text: `${row.defence.sharePct}%` }],
     };
   }
   return {

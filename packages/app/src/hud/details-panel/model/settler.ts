@@ -1,5 +1,6 @@
 import { JOB_PRIEST } from '@open-northland/content/catalog/jobs';
 import { WEAPON_XP_KEY_BY_TYPE } from '@open-northland/content/catalog/weapon-experience';
+import { DEFENCE_TRACK } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import {
   type AtomicEffect,
@@ -34,6 +35,7 @@ import {
   playedJobIn,
   type UnitPanelModelContext,
 } from './context.js';
+import type { SettlerRole } from './settler-household.js';
 
 function needBar(label: string, need: NeedKind, deficit: number | undefined): PanelBar {
   // A deficit below zero is reserve stored above full (`NEED_OVERFILL_FLOOR`).
@@ -81,14 +83,15 @@ export function satisfactionBars(
 }
 
 /** One Experience row: a specialization's label, its completed-work repeats ("Wood 5" means five
- *  units gathered), its bonus percent (null when that experience buys no bonus, and on the fight row),
- *  the fight counter's own reading and a trade's school practice (each null on every other row), and
- *  whether it trains the settler's current trade. */
+ *  units gathered), its bonus percent (null when that experience buys no bonus, and on the fight and
+ *  defence rows), the fight counter's own reading, the defence counter's and a trade's school practice
+ *  (each null on every other row), and whether it trains the settler's current trade. */
 export interface ExperienceRowModel {
   readonly label: string;
   readonly repeats: number;
   readonly bonusPct: number | null;
   readonly fight: FightRowModel | null;
+  readonly defence: DefenceRowModel | null;
   readonly practice: PracticeRowModel | null;
   readonly own: boolean;
 }
@@ -108,6 +111,12 @@ export interface FightRowModel {
   readonly dealtPct: number | null;
   readonly takenCutPct: number | null;
   readonly accuracyPct: number | null;
+}
+
+/** The defence counter as a share of its full, and how many of his arrows from a building on alarm fly true. */
+export interface DefenceRowModel {
+  readonly sharePct: number;
+  readonly accuracyPct: number;
 }
 
 const PERCENT = 100;
@@ -182,12 +191,19 @@ function fightRow(
   };
 }
 
+function defenceRow(experience: ReadonlyMap<number, number>): DefenceRowModel {
+  return {
+    sharePct: Math.trunc((systems.defencePoints(experience) * PERCENT) / systems.DEFENCE_EXPERIENCE_FULL),
+    accuracyPct: systems.trueShotPct(systems.shelterAimPoints(experience)),
+  };
+}
+
 /**
  * The Experience rows: the current trade's first, each group led by its school practice and then
  * most-trained first, off the settler's `SettlerProgress.experience` map (`humanjobexperiencetypes` id →
  * raw points) and its practice. Raw points are shown as completed-work repeats, dividing the track's
- * accrual rate back out; a track-less bucket (fight) belongs to the fighter trades and shows its points,
- * the personal counter's whole.
+ * accrual rate back out; a track-less bucket shows its points, the fight and defence counters' whole, and
+ * a fight one belongs to the fighter trades.
  */
 export function experienceRows(
   ctx: UnitPanelModelContext,
@@ -217,6 +233,7 @@ export function experienceRows(
       repeats: 0,
       bonusPct: null,
       fight: null,
+      defence: null,
       practice: { pct, breakMinutes },
       own: trade === jobType,
       spec: trade,
@@ -226,18 +243,23 @@ export function experienceRows(
     if (points <= 0) continue;
     const track = ctx.jobExperience.find((t) => t.typeId === spec);
     const personal = spec === systems.FIGHT_EXPERIENCE_TYPE.PERSONAL;
+    const defence = spec === DEFENCE_TRACK;
     const repeats = personal
       ? systems.personalFightPoints(experience)
-      : track !== undefined
-        ? systems.experienceRepeats(points, track)
-        : points;
+      : defence
+        ? systems.defencePoints(experience)
+        : track !== undefined
+          ? systems.experienceRepeats(points, track)
+          : points;
     if (repeats <= 0) continue; // partial credit toward the first repeat - nothing to show yet
-    const own = track !== undefined ? track.jobType === jobType : WEAPON_XP_KEY_BY_TYPE.has(spec) && fights;
+    const own =
+      track !== undefined ? track.jobType === jobType : !defence && WEAPON_XP_KEY_BY_TYPE.has(spec) && fights;
     rows.push({
       label: experienceLabel(ctx, spec, track),
       repeats,
       bonusPct: experienceBonusPct(ctx, spec, track, points, skill.get(spec) ?? 0, tribe, practicePct),
       fight: personal ? fightRow(ctx, comps, experience) : null,
+      defence: defence ? defenceRow(experience) : null,
       practice: null,
       own,
       spec,
@@ -252,11 +274,12 @@ export function experienceRows(
   );
   // The break is the settler's, not a trade's: the first practice row tells it.
   const first = rows.find((row) => row.practice !== null);
-  return rows.map(({ label, repeats, bonusPct, fight, practice, own }) => ({
+  return rows.map(({ label, repeats, bonusPct, fight, defence, practice, own }) => ({
     label,
     repeats,
     bonusPct,
     fight,
+    defence,
     practice:
       practice === null || practice === first?.practice
         ? practice
@@ -264,6 +287,21 @@ export function experienceRows(
     own,
   }));
 }
+
+/** The {@link experienceRows} a person of `role` shows: a woman and a child hold no trade to train in, but
+ *  shoot in an alarm as anyone does. */
+export function experienceRowsOf(
+  ctx: UnitPanelModelContext,
+  snapshot: WorldSnapshot,
+  comps: Comp,
+  role: SettlerRole,
+): ExperienceRowModel[] {
+  const rows = experienceRows(ctx, snapshot, comps);
+  return holdsTrade(role) ? rows : rows.filter((row) => row.defence !== null);
+}
+
+/** Whether a person of `role` holds a trade to train in: not a woman nor a child. */
+export const holdsTrade = (role: SettlerRole): boolean => role !== 'woman' && role !== 'child';
 
 export const EXPERIENCE_FOLDED_MAX = 3;
 
