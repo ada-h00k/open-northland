@@ -549,7 +549,7 @@ export const WORLD: ArticleGroup = {
         },
         { h: 'Jagdhütte', when: 'hut.hunters' },
         {
-          p: 'Die Franken bauen die [[building:work_hunter_hut|Jagdhütte]]. Ihre Jäger spüren das Wild selbst auf, es geht nie aus, und sie zerlegen es an Ort und Stelle: [[article:hunter-hut|Jagdhütte]].',
+          p: 'Die [[building:work_hunter_hut|Jagdhütte]] liefert den Franken endlos Wild: [[article:hunter-hut|so funktioniert sie]].',
           when: 'hut.hunters',
         },
       ],
@@ -558,66 +558,29 @@ export const WORLD: ArticleGroup = {
     {
       id: 'hunter-hut',
       name: 'Jagdhütte',
-      lead: 'Die Jäger der Franken spüren das Wild für die Hütte selbst auf, und es geht nie aus. Du brauchst weder ein wildes Rudel noch eine Viehzüchterei.',
+      lead: 'Ein Gebäude, das nur die Franken haben. Sie waren hervorragende Jäger, und es liefert ihnen endlos Wild, sie kommen also ohne Viehzüchterei aus.',
       blocks: [
-        {
-          p: 'Nur die [[tribe:2|Franken]] bauen die [[building:work_hunter_hut|Jagdhütte]]. Dort arbeiten bis zu {{hut.hunters}} [[job:hunter|Jäger]] und ein [[job:carrier|Träger]]. Jeder Jäger sucht auf eigene Rechnung.',
-        },
-        { h: 'Von der Fährte zum Fleisch' },
+        { h: 'So funktioniert sie' },
         {
           steps: [
-            'Der Jäger geht aus der Siedlung hinaus, {{hut.near}}-{{hut.far}} Hexfelder vom Eingang der Hütte. Dort legt er eine Schlinge aus (etwa {{hut.snareSeconds}} s) oder hält nach Fährten Ausschau (etwa {{hut.trackSeconds}} s). Der Zufall entscheidet, aber mit der Zeit wird es von beidem etwa gleich viel.',
-            'Dann geht er zur nächsten Stelle. Jedes solche Zeichen bringt ihn einem Tier näher, und sein Fenster zeigt, wie viel Prozent er schon geschafft hat. Der einzige Jäger braucht weit weg von Gebäuden anfangs etwa {{hut.signsNovice}} Zeichen, als Meister etwa {{hut.signsMaster}}.',
-            'Ist er am Ziel, taucht in der Nähe ein Tier auf, meist bis {{hut.gameFar}} Hexfelder vom letzten Zeichen. Der Jäger geht darauf los, und deine anderen Jäger lassen ihm die Beute.',
-            'Das erlegte Tier trägt er ganz zur Hütte. Auch ein kleines zählt als ganzes Stück [[good:game|Wild]].',
-            'In der Hütte zerlegt er es selbst in {{hut.meat}} [[good:meat|Fleisch]] und {{hut.leather}} [[good:leather|Leder]], und der Träger bringt beides ins Lager.',
+            'Ein [[job:hunter|Jäger]] legt {{hut.near}}-{{hut.far}} Hexfelder von der Hütte Schlingen aus und sucht Fährten.',
+            'Nach etwa {{hut.signsNovice}} Versuchen stößt er auf ein Tier, ein Meister schon nach {{hut.signsMaster}}. Den Fortschritt zeigt sein Fenster.',
+            'Er trägt die Beute zur Hütte und macht daraus {{hut.meat}} [[good:meat|Fleisch]] und {{hut.leather}} [[good:leather|Leder]].',
           ],
         },
-        { h: 'Was er zuerst tut' },
+        { p: 'Gibt es in der Nähe wilde Tiere, jagt er zuerst diese.' },
+        { h: 'Wohin damit' },
         {
           list: [
-            'Zuerst zerlegt er das Wild, das in der Hütte wartet. Dann jagt er wilde Tiere bis {{flag.hunter}} Hexfelder um die Hütte. Fährten sucht er erst, wenn es nichts zu jagen gibt.',
-            'Ein Befehl, ein Schlag, ein Alarm, Hunger oder Müdigkeit holt ihn von einem Zeichen weg. Was er schon geschafft hat, bleibt erhalten, außer er wechselt den Beruf.',
-            '[[article:roads|Wegweiser]] braucht er nicht.',
+            'An den Rand der Siedlung. Ein Versuch {{hut.wild}} Hexfelder von Gebäuden entfernt zählt voll, direkt neben einem Gebäude nur zu {{hut.townSign}} %.',
+            'Wächst die Siedlung um die Hütte herum, gehen die Jäger weiter und suchen länger.',
+            'Eine [[article:work-flag|Arbeitsfahne]] verlegt die Suche woandershin, die Beute kommt trotzdem zur Hütte.',
+            'Auf Wiesen und im Schnee gibt es Hirsche, in der Wüste Ziegen, im Gebirge beide.',
           ],
-        },
-        { h: 'Schlingen und Fährten am Boden' },
-        {
-          list: [
-            'Eine Schlinge liegt dort, wo der Jäger sie ausgelegt hat, eine Fährte ein paar Hexfelder weiter, in seiner Blickrichtung.',
-            'Sie verschwinden, wenn sie ihn zu einem Tier geführt haben, spätestens nach {{hut.signMinutes}} min. Sein Fortschritt bleibt dabei erhalten.',
-            'Du kannst darauf bauen.',
-          ],
-        },
-        { h: 'Wo du die Hütte baust' },
-        {
-          table: {
-            head: ['Nächstes Gebäude', 'Wert eines Zeichens'],
-            rows: [
-              ['{{hut.wild}} Hexfelder oder mehr', '100 %'],
-              ['{{hut.halfGap}} Hexfelder', '{{hut.halfSign}} %'],
-              ['Direkt daneben', '{{hut.townSign}} %'],
-            ],
-            num: [1],
-            foot: 'Es zählen die Gebäude aller Spieler.',
-          },
-        },
-        {
-          list: [
-            'Am besten ist der Rand der Siedlung. Wachsen Häuser um die Hütte herum, gehen die Jäger weiter, bis zu {{hut.outermost}} Hexfelder vom Eingang, und suchen länger. Erst wenn auch dort kein Platz ist, suchen sie zwischen den Häusern.',
-            'Der Jäger sucht nicht dort, wohin er einen großen Umweg gehen müsste, etwa hinter einem Fluss mit einer fernen Furt.',
-            'Das Wild zeigt sich abseits der Gebäude. Stehen ringsum nur Häuser, geht der Jäger ihm aus der Siedlung hinaus nach.',
-            'Es hängt auch von der Gegend ab: Ziegen in der Wüste, Ziegen und Hirsche im Gebirge, Hirsche auf Wiesen und im Schnee.',
-            'Der Status „Kein Gelände für Fährten“ heißt, dass es um die Hütte keinen freien Platz oder keinen Weg dorthin gibt. Dann hilft eine Arbeitsfahne weiter weg von den Gebäuden.',
-          ],
-        },
-        { h: 'Arbeitsfahne' },
-        {
-          p: 'Du kannst dem Jäger eine [[article:work-flag|Arbeitsfahne]] geben. Dann sucht er rund um sie, möglichst bis {{hut.flagNear}} Hexfelder. Die Beute trägt er trotzdem zur Hütte. Je weiter die Fahne, desto seltener bringt er etwas. Mitten in der Siedlung geht es auch, aber dort sind Zeichen weniger wert.',
         },
         { h: 'Wie viele Jäger' },
         {
-          p: 'Alle deine Hütten teilen sich das Wild. Jeder weitere Jäger bringt weniger dazu, ab dem {{hut.pastLast}}. kommt nichts mehr hinzu.',
+          p: 'In der Hütte arbeiten bis zu {{hut.hunters}} Jäger und ein [[job:carrier|Träger]]. Alle Hütten teilen sich dasselbe Wild: Jeder weitere Jäger bringt weniger dazu, ab dem {{hut.pastLast}}. nichts mehr.',
         },
         {
           table: {
@@ -633,28 +596,14 @@ export const WORLD: ArticleGroup = {
         },
         { h: 'Erfahrung' },
         {
-          list: [
-            'Das Zeichen eines erfahrenen Jägers ist bis zu {{hut.skill}} % mehr wert, er stößt also früher auf ein Tier.',
-            'Beim Zerlegen bringen ihm Erfahrung und Werkzeug mehr Stücke, wie einem Handwerker in der Werkstatt.',
-            'Die größere Beute, die Franken von der Jagd mitnehmen, ändert nichts daran, was das Zerlegen in der Hütte bringt.',
-          ],
+          p: 'Der Versuch eines Meisters zählt {{hut.skill}} % mehr. Erfahrung und Werkzeug bringen auch mehr Stücke aus einer Beute.',
         },
-        { h: 'Volle Regale' },
+        { h: 'Volle Hütte' },
         {
-          list: [
-            'In die Hütte passen {{hut.bodies}} Wild und je {{hut.shelf}} Fleisch und Leder.',
-            'Ist kein Platz mehr für Fleisch oder Leder, tragen die Jäger es selbst in ein Lager.',
-            'Ist auch dort für eines von beiden kein Platz, geht dessen Überschuss verloren und die Jagd geht weiter. Ist für beides kein Platz mehr, stellen die Jäger die Jagd ein.',
-          ],
+          p: 'Fehlt der Platz für Fleisch oder Leder, tragen die Jäger es in ein Lager. Ist auch dort für eines davon kein Platz, geht der Überschuss verloren. Ist für beides keiner, ruht die Jagd.',
         },
       ],
-      see: [
-        'building:work_hunter_hut',
-        'job:hunter',
-        'article:wildlife',
-        'article:work-flag',
-        'article:exp-work',
-      ],
+      see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
     },
     {
       id: 'livestock',

@@ -110,6 +110,8 @@ export const enContent = {
   },
   /** The Knowledge description of each building the pack's help text does not cover, by building slug. */
   houseHelp: {
+    work_hunter_hut:
+      'A building only the Franks have. They were excellent hunters, and it gives them endless game for meat and leather, so they can play without a Cattle Farm.',
     work_pyramid:
       'The Pyramid of Set is the last building of the Egyptians, and a player may have only one. Its priests burn oil and charge the Wrath of Set. A full charge calls a sandstorm that slows the walk and the attacks of every fighter in a wide area, our own too. It strikes only where one of our fighters stands nearby.',
   },

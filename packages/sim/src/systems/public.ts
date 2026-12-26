@@ -563,15 +563,12 @@ export {
   SOLDIER_VISION_NODES,
   visionRadiusForJob,
 } from './vision/system.js';
-export { GAME_FARTHEST_NODES, gameFoundPct, SIGN_TICKS } from './wildlife/house-game.js';
+export { gameFoundPct } from './wildlife/house-game.js';
 export { BREEDING_SPAN_TICKS, BREEDING_SPANS_PER_ROUND } from './wildlife/index.js';
 export {
-  FLAG_TRAIL_NODES,
-  signPctAtGap,
   TOWN_SIGN_PCT,
   TRAIL_BUILDING_CLEARANCE_NODES,
   TRAIL_FARTHEST_NODES,
   TRAIL_NEAREST_NODES,
-  TRAIL_OUTERMOST_NODES,
   WILD_GROUND_NODES,
 } from './wildlife/trail-survey.js';

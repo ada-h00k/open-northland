@@ -1,5 +1,4 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
-import { FRANK } from '@open-northland/content/catalog/civilizations';
 import { JOB_ARMORER, JOB_HUNTER } from '@open-northland/content/catalog/jobs';
 import { type GoodQuantity, ROAD_RESISTANCE } from '@open-northland/data';
 import { DEFAULT_NODE_ROUGHNESS, ECONOMY_WINDOW_TICKS, systems, TICKS_PER_SECOND } from '@open-northland/sim';
@@ -14,7 +13,6 @@ import { PRODUCTION_STALL_GRACE_TICKS } from '../../tool-panel/messages/workshop
 import { ANIMAL_TARGET, landed } from '../combat.js';
 import {
   clipNeedPct,
-  clipSeconds,
   type Fact,
   type FactReader,
   type FactValue,
@@ -98,17 +96,6 @@ const hutSigns =
     if (game === undefined) return undefined;
     return Math.ceil((game.signsPerAnimal * PERCENT) / (PERCENT + (game.skillPct * experiencePct) / PERCENT));
   };
-
-/** How long the hut's hunter is at one sign: one he looks round for, or one he sets at his feet. */
-const hutSignSeconds =
-  (looksRound: boolean): FactReader =>
-  (base) => {
-    const sign = hunterHutOf(base)?.game?.signs.find((row) => row.headings.length > 0 === looksRound);
-    const clip = sign === undefined ? undefined : clipSeconds(base, sign.atomic, JOB_HUNTER, FRANK);
-    return sign === undefined || clip === undefined ? undefined : clip * sign.times;
-  };
-
-const HALFWAY_TO_THE_WILD = systems.WILD_GROUND_NODES / 2;
 
 const produceAtomic = (base: KnowledgeBase, good: string): FactValue =>
   base.content.goods.find((row) => row.id === good)?.atomics.produce;
@@ -213,17 +200,7 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   'hut.far': whole(systems.TRAIL_FARTHEST_NODES),
   'hut.wild': whole(systems.WILD_GROUND_NODES),
   'hut.townSign': whole(systems.TOWN_SIGN_PCT),
-  'hut.halfGap': whole(HALFWAY_TO_THE_WILD),
-  'hut.halfSign': whole(systems.signPctAtGap(HALFWAY_TO_THE_WILD)),
-  'hut.outermost': whole(systems.TRAIL_OUTERMOST_NODES),
-  'hut.flagNear': whole(systems.FLAG_TRAIL_NODES),
-  'hut.gameFar': whole(systems.GAME_FARTHEST_NODES),
-  'hut.snareSeconds': whole(hutSignSeconds(false)),
-  'hut.trackSeconds': whole(hutSignSeconds(true)),
-  'hut.signMinutes': whole(minutes(systems.SIGN_TICKS)),
   'hut.skill': whole((base) => hunterHutOf(base)?.game?.skillPct),
-  'hut.bodies': whole((base) => stockOf(base, 'work_hunter_hut', 'game')),
-  'hut.shelf': whole((base) => stockOf(base, 'work_hunter_hut', 'meat')),
   'hut.signsNovice': whole(hutSigns(0)),
   'hut.signsMaster': whole(hutSigns(PERCENT)),
   'hut.pastLast': whole((base) => {

@@ -108,6 +108,8 @@ export const deContent = {
     defence_wall: 'Mauer',
   },
   houseHelp: {
+    work_hunter_hut:
+      'Ein Gebäude, das nur die Franken haben. Sie waren hervorragende Jäger, und es liefert ihnen endlos Wild für Fleisch und Leder, sie kommen also ohne Viehzüchterei aus.',
     work_pyramid:
       'Die Pyramide des Seth ist das letzte Gebäude der Ägypter, und jeder Spieler darf nur eine haben. Ihre Priester verbrennen Öl und laden den Zorn des Seth auf. Eine volle Ladung beschwört einen Sandsturm, der in einem großen Gebiet Gang und Angriffe aller Kämpfer verlangsamt, auch unserer eigenen. Er trifft nur dort, wo einer unserer Kämpfer in der Nähe steht.',
   },

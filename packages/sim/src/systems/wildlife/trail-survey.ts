@@ -27,14 +27,12 @@ export const TRAIL_BUILDING_CLEARANCE_NODES = 9;
 /** The same where the town has left too little such ground within {@link SURVEY_BANDS}: the gaps between
  *  houses. */
 export const TOWN_GAP_CLEARANCE_NODES = 3;
-/** How far (map points) from the door they go at the most, once a town has grown round the house. */
-export const TRAIL_OUTERMOST_NODES = 78;
 /** The rings searched, each only when the ones before it left fewer than {@link ENOUGH_SPOTS}: a town grown
  *  round the house sends its hunters farther, never home for good. */
 const SURVEY_BANDS = [
   { near: TRAIL_NEAREST_NODES, far: TRAIL_FARTHEST_NODES },
   { near: 42, far: 58 },
-  { near: 62, far: TRAIL_OUTERMOST_NODES },
+  { near: 62, far: 78 },
 ] as const;
 const ENOUGH_SPOTS = 6;
 /** The rings a band is sampled on lie this far apart, and each at this many bearings. */
@@ -52,11 +50,6 @@ export function signWorthPct(world: World, terrain: TerrainGraph, node: NodeId):
   const x = terrain.xOf(node);
   const y = terrain.yOf(node);
   const gap = buildingSectors(world, terrain).nearestWithin(x, y, WILD_GROUND_NODES) ?? WILD_GROUND_NODES;
-  return signPctAtGap(gap);
-}
-
-/** {@link signWorthPct} of a sign `gap` map points from the nearest building, {@link WILD_GROUND_NODES} at the most. */
-export function signPctAtGap(gap: number): number {
   return TOWN_SIGN_PCT + Math.floor(((PERCENT - TOWN_SIGN_PCT) * gap) / WILD_GROUND_NODES);
 }
 
@@ -200,7 +193,7 @@ function groundRound(world: World, ctx: SystemContext, terrain: TerrainGraph, ho
 /** How far (map points) from a flag of his own, which stands in for the house, a hunter sets his signs: near it
  *  while that leaves enough ground clear of buildings, else anywhere on the flag's ground. */
 const FLAG_NEAREST_NODES = 5;
-export const FLAG_TRAIL_NODES = 20;
+const FLAG_TRAIL_NODES = 20;
 
 /** The spots for the signs of a hunter whose own flag stands on `flag`, out to `far` map points from it. */
 export function flagSpots(

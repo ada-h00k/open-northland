@@ -109,6 +109,8 @@ export const itContent = {
     defence_wall: 'Muro difensivo',
   },
   houseHelp: {
+    work_hunter_hut:
+      'Un edificio che hanno solo i Franchi. Erano ottimi cacciatori, e la capanna dà loro selvaggina senza fine per carne e cuoio, quindi possono giocare senza Allevamento.',
     work_pyramid:
       "La Piramide di Seth è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. I suoi sacerdoti bruciano olio e caricano l'Ira di Seth. Una carica piena evoca una tempesta di sabbia che in una vasta area rallenta il passo e gli attacchi di tutti i combattenti, anche dei nostri. Colpisce solo dove c'è un nostro combattente nei paraggi.",
   },

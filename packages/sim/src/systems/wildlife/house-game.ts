@@ -54,7 +54,7 @@ import {
 /** How near and how far (map points) from the last sign the animal it led to is found on his ground, and how
  *  far out it is looked for when none of that is wild. */
 const GAME_NEAREST_NODES = 9;
-export const GAME_FARTHEST_NODES = 39;
+const GAME_FARTHEST_NODES = 39;
 const GAME_OUTERMOST_NODES = 79;
 /** How much farther (map points) from the sign a place may lie for each one it lies farther from the houses,
  *  and how much worse a place than the best one chance may draw. */
@@ -68,7 +68,7 @@ export const SPOTTED_FARTHEST_NODES = 5;
 /** The animals of one hunter that may roam about at once: one he cannot get at must not stop his hunt. */
 const MAX_LOOSE_GAME = 2;
 /** How long a sign lies before it is lost in the grass, so that a slow hunt litters no meadow. */
-export const SIGN_TICKS = 4 * TICKS_PER_MINUTE;
+const SIGN_TICKS = 4 * TICKS_PER_MINUTE;
 /** The rings round an animal's spot its country is told by, and at how many bearings each. */
 const COUNTRY_RINGS_NODES = [4, 8, 12] as const;
 const COUNTRY_BEARINGS = 12;

@@ -108,6 +108,8 @@ export const plContent = {
     defence_wall: 'Mur obronny',
   },
   houseHelp: {
+    work_hunter_hut:
+      'Unikalny budynek Franków, którzy byli świetnymi myśliwymi. Zapewnia im nieskończoną ilość zwierzyny, a z niej mięso i skórę, więc mogą grać bez Fermy bydła.',
     work_pyramid:
       'Piramida Seta to ostatni budynek Egipcjan i każdy gracz może mieć tylko jedną. Kapłani spalają w niej oliwę i ładują Gniew Seta. Pełny ładunek przywołuje burzę piaskową, która na dużym obszarze spowalnia chód i ataki wszystkich wojowników, naszych też. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik.',
   },

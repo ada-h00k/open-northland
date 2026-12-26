@@ -526,7 +526,7 @@ export const WORLD: ArticleGroup = {
         },
         { h: 'Chata myśliwego', when: 'hut.hunters' },
         {
-          p: 'Frankowie budują [[building:work_hunter_hut|Chatę myśliwego]]. Jej Myśliwi sami tropią zwierzynę, której nigdy nie zabraknie, i oprawiają ją na miejscu: [[article:hunter-hut|Chata myśliwego]].',
+          p: '[[building:work_hunter_hut|Chata myśliwego]] zapewnia Frankom nieskończoną ilość zwierzyny: [[article:hunter-hut|jak działa]].',
           when: 'hut.hunters',
         },
       ],
@@ -535,66 +535,29 @@ export const WORLD: ArticleGroup = {
     {
       id: 'hunter-hut',
       name: 'Chata myśliwego',
-      lead: 'Myśliwi Franków sami tropią zwierzynę dla chaty i nigdy jej nie zabraknie. Nie potrzebujesz ani dzikiego stada, ani Fermy bydła.',
+      lead: 'Unikalny budynek Franków, którzy byli świetnymi myśliwymi. Zapewnia im nieskończoną ilość zwierzyny, więc mogą grać bez Fermy bydła.',
       blocks: [
-        {
-          p: '[[building:work_hunter_hut|Chatę myśliwego]] budują tylko [[tribe:2|Frankowie]]. Pracuje w niej do {{hut.hunters}} [[job:hunter|Myśliwych]] i [[job:carrier|Tragarz]]. Każdy Myśliwy tropi na własny rachunek.',
-        },
-        { h: 'Od tropu do mięsa' },
+        { h: 'Jak działa' },
         {
           steps: [
-            'Myśliwy wychodzi poza osadę, {{hut.near}}-{{hut.far}} hexów od drzwi chaty. Tam zastawia wnyki (około {{hut.snareSeconds}} s) albo wypatruje śladów (około {{hut.trackSeconds}} s). Decyduje los, ale z czasem jednych i drugich wychodzi mniej więcej po równo.',
-            'Potem idzie w następne miejsce. Każdy taki znak przybliża go do zwierzęcia, a w jego oknie widać, ile procent już wytropił. Jedyny Myśliwy, daleko od budynków, potrzebuje na początku około {{hut.signsNovice}} znaków, a mistrz około {{hut.signsMaster}}.',
-            'Gdy postęp się zapełni, w okolicy pojawia się zwierzę, zwykle do {{hut.gameFar}} hexów od ostatniego znaku. Myśliwy rusza na nie, a inni twoi Myśliwi zostawiają mu tę zdobycz.',
-            'Upolowane zwierzę niesie w całości do chaty. Nawet małe liczy się jako cała sztuka [[good:game|Zwierzyny]].',
-            'W chacie sam oprawia je na {{hut.meat}} szt. [[good:meat|Mięsa]] i {{hut.leather}} szt. [[good:leather|Skóry]], a Tragarz odnosi je do magazynu.',
+            '[[job:hunter|Myśliwy]] zastawia wnyki i wypatruje śladów {{hut.near}}-{{hut.far}} hexów od chaty.',
+            'Po około {{hut.signsNovice}} próbach trafia na zwierzę, a mistrz już po {{hut.signsMaster}}. Postęp widać w jego oknie.',
+            'Zanosi zdobycz do chaty i robi z niej {{hut.meat}} szt. [[good:meat|Mięsa]] i {{hut.leather}} szt. [[good:leather|Skóry]].',
           ],
         },
-        { h: 'Co robi najpierw' },
+        { p: 'Jeśli w okolicy są dzikie zwierzęta, najpierw poluje na nie.' },
+        { h: 'Gdzie ją postawić' },
         {
           list: [
-            'Najpierw oprawia zwierzynę, która czeka w chacie. Potem poluje na dzikie zwierzęta do {{flag.hunter}} hexów od chaty. Tropi dopiero wtedy, gdy nie ma na co polować.',
-            'Od znaku odrywa go rozkaz, cios, alarm, głód albo zmęczenie. Postęp tropienia nie przepada, chyba że Myśliwy zmieni zawód.',
-            'Nie potrzebuje [[article:roads|drogowskazów]].',
+            'Na skraju osady. Próba {{hut.wild}} hexów od budynków liczy się w całości, a tuż obok budynku tylko w {{hut.townSign}}%.',
+            'Gdy osada obrośnie chatę, Myśliwi chodzą dalej i tropią dłużej.',
+            '[[article:work-flag|Flaga robocza]] przenosi tropienie w inne miejsce, ale zdobycz i tak trafia do chaty.',
+            'Na łąkach i śniegu trafiają się jelenie, na pustyni kozy, w górach jedne i drugie.',
           ],
-        },
-        { h: 'Wnyki i ślady na ziemi' },
-        {
-          list: [
-            'Wnyki leżą tam, gdzie Myśliwy je zastawił, a ślady kilka hexów dalej, w stronę, w którą patrzył.',
-            'Znikają, gdy doprowadzą go do zwierzęcia, a najpóźniej po {{hut.signMinutes}} min. To nie cofa postępu.',
-            'Możesz na nich budować.',
-          ],
-        },
-        { h: 'Gdzie postawić chatę' },
-        {
-          table: {
-            head: ['Najbliższy budynek', 'Ile wart jest znak'],
-            rows: [
-              ['{{hut.wild}} hexów albo dalej', '100%'],
-              ['{{hut.halfGap}} hexów', '{{hut.halfSign}}%'],
-              ['Tuż obok', '{{hut.townSign}}%'],
-            ],
-            num: [1],
-            foot: 'Liczą się budynki wszystkich graczy.',
-          },
-        },
-        {
-          list: [
-            'Najlepszy jest skraj osady. Gdy domy obrosną chatę, Myśliwi chodzą dalej, nawet {{hut.outermost}} hexów od drzwi, i tropią dłużej. Dopiero gdy i tam brakuje miejsca, szukają śladów między domami.',
-            'Myśliwy nie tropi tam, dokąd musiałby mocno nadkładać drogi, na przykład za rzeką z dalekim brodem.',
-            'Zwierzyna pojawia się z dala od budynków. Gdy wokół są same domy, Myśliwy idzie po nią poza osadę.',
-            'Zależy też od okolicy: na pustyni trafiają się kozy, w górach kozy i jelenie, na łąkach i śniegu jelenie.',
-            'Stan "Brak terenu do tropienia" znaczy, że wokół chaty nie ma wolnego miejsca albo dojścia. Pomoże flaga robocza dalej od zabudowań.',
-          ],
-        },
-        { h: 'Flaga robocza' },
-        {
-          p: 'Możesz wbić Myśliwemu [[article:work-flag|flagę roboczą]]. Tropi wtedy wokół niej, najchętniej do {{hut.flagNear}} hexów. Zdobycz i tak niesie do chaty, więc im dalej flaga, tym rzadziej coś przynosi. W środku osady flaga też działa, ale znaki są tam mniej warte.',
         },
         { h: 'Ilu Myśliwych' },
         {
-          p: 'Zwierzynę dzielą między siebie wszystkie twoje chaty. Każdy kolejny Myśliwy dokłada jej mniej, a od {{hut.pastLast}}. już nic nie przybywa.',
+          p: 'W chacie pracuje do {{hut.hunters}} Myśliwych i [[job:carrier|Tragarz]]. Wszystkie chaty dzielą tę samą zwierzynę: każdy kolejny Myśliwy daje mniej, a od {{hut.pastLast}}. nic.',
         },
         {
           table: {
@@ -610,28 +573,14 @@ export const WORLD: ArticleGroup = {
         },
         { h: 'Doświadczenie' },
         {
-          list: [
-            'Znak doświadczonego Myśliwego jest wart do {{hut.skill}}% więcej, więc szybciej trafia on na zwierzę.',
-            'Przy oprawianiu doświadczenie i narzędzie dają mu więcej sztuk, jak rzemieślnikowi w warsztacie.',
-            'Większy łup, który Frankowie biorą z polowania, nie zmienia tego, co daje oprawianie w chacie.',
-          ],
+          p: 'Próba mistrza liczy się o {{hut.skill}}% więcej. Doświadczenie i narzędzie dają też więcej sztuk z jednej zdobyczy.',
         },
-        { h: 'Pełne półki' },
+        { h: 'Pełna chata' },
         {
-          list: [
-            'Chata mieści {{hut.bodies}} szt. Zwierzyny oraz po {{hut.shelf}} szt. Mięsa i Skóry.',
-            'Gdy brakuje miejsca na Mięso albo Skórę, Myśliwi sami noszą je do magazynu.',
-            'Jeśli i tam brakuje miejsca na jedno z nich, jego nadmiar przepada, a polowanie trwa dalej. Gdy nie ma miejsca ani na Mięso, ani na Skórę, Myśliwi przerywają polowanie.',
-          ],
+          p: 'Gdy brakuje miejsca na Mięso albo Skórę, Myśliwi noszą je do magazynu. Jeśli i tam nie ma miejsca na jedno z nich, nadmiar przepada. Jeśli nie ma na żadne, polowanie staje.',
         },
       ],
-      see: [
-        'building:work_hunter_hut',
-        'job:hunter',
-        'article:wildlife',
-        'article:work-flag',
-        'article:exp-work',
-      ],
+      see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
     },
     {
       id: 'livestock',
