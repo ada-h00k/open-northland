@@ -156,7 +156,7 @@ export { insideBuildingReservedZone } from './economy/reserved-decor.js';
 export { startTreeGrowth, TREE_GROWTH_PERIOD_TICKS } from './economy/tree-growth.js';
 // The harvest gate a spawn's `gatherGood` passes.
 export { jobCanHarvestGood, jobUsesWorkFlag } from './economy/work-flag.js';
-export { isBattleDraught } from './equipment/battle-draught.js';
+export { draughtWeaponGoods, isBattleDraught } from './equipment/battle-draught.js';
 export {
   HEALING_DRAUGHT_BELOW_PCT,
   HEALING_DRAUGHT_MENDING_BELOW_PCT,

@@ -20,7 +20,8 @@ import {
   JOB_TRADER,
 } from '@open-northland/content/catalog/jobs';
 import type { EntitySnapshot } from '@open-northland/sim';
-import { assistantShortagesOf } from '@open-northland/world/game/assistant-shortages';
+import { GIVE_SWITCH_IDS, type GiveSwitchId } from '@open-northland/world/game/assistant-grant-ids';
+import { assistantShortagesOf, giveSwitchGearOf } from '@open-northland/world/game/assistant-shortages';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import { describe, expect, it } from 'vitest';
 import { createSceneSim } from '../../src/scenes/index.js';
@@ -83,7 +84,7 @@ describe('assistantShortagesOf', () => {
     const soldiersAlone = { lacking: 2, byGroup: { civilians: 0, workers: 0, soldiers: 2 } };
     expect(shortages.giveBerserkerBrew).toEqual(soldiersAlone);
     expect(shortages.giveAgility).toEqual(soldiersAlone);
-    expect(shortages.giveGreekFire).toEqual(soldiersAlone);
+    expect(shortages.giveGreekFire.lacking).toBe(0); // no use without a bow
     // No soldier is sent for beer: a soldier's company bar does not fall.
     expect(shortages.giveBeer).toEqual({ lacking: 3, byGroup: { civilians: 1, workers: 2, soldiers: 0 } });
   });
@@ -98,6 +99,33 @@ describe('assistantShortagesOf', () => {
     const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, off);
     expect(shortages.giveAgility.byGroup.soldiers).toBe(2);
     expect(shortages.giveMead.byGroup.soldiers).toBe(3);
+  });
+
+  it("counts for a battle draught only the soldiers whose weapon it does something for, as each man's own gear reads", () => {
+    const men = [
+      man(1, JOB_SOLDIER, { weapon: held(GOOD_BOW_LONG) }),
+      man(2, JOB_SOLDIER, { weapon: held(GOOD_SWORD_SHORT) }),
+      man(3, JOB_SOLDIER, { weapon: held(GOOD_SWORD_SHORT), misc: [held(GOOD_JAVELIN), null, null, null] }),
+      man(4, JOB_SOLDIER, { misc: [held(GOOD_MEAD), held(GOOD_MEAD), held(GOOD_MEAD), held(GOOD_MEAD)] }),
+      man(5, JOB_COLLECTOR, { misc: [held(GOOD_PARCHMENT), null, null, null] }),
+      man(6, JOB_CIVILIST, { boots: held(GOOD_SHOES) }),
+      man(7, JOB_HERO),
+      man(8, JOB_CIVILIST, {}, { Female: { female: true } }),
+      man(9, JOB_COLLECTOR, {}, { Age: { ticks: 0, asOf: null } }),
+    ];
+    const gear = men.map((e) =>
+      giveSwitchGearOf(content, e, (e.components.Settler as { jobType: number }).jobType),
+    );
+    const lacking = (id: GiveSwitchId): number[] =>
+      gear.flatMap(({ lacks }, at) => (lacks.includes(id) ? [men[at]?.id ?? 0] : []));
+    expect(lacking('giveBerserkerBrew')).toEqual([2, 3]);
+    expect(lacking('giveGreekFire')).toEqual([1]);
+    expect(lacking('giveJavelins')).toEqual([2]);
+    expect(lacking('giveMead')).toEqual([1, 2, 3, 5, 6]);
+    expect(gear[4]?.holds).toEqual(['giveParchment']);
+    // The residents window lists by the men, the assistant counts by the tallies.
+    const shortages = assistantShortagesOf(snapshotOf(men), content, HUMAN_PLAYER);
+    for (const id of GIVE_SWITCH_IDS) expect(lacking(id), id).toHaveLength(shortages[id].lacking);
   });
 
   it('counts for each thrown good only the soldiers who fight with a sword or a spear', () => {

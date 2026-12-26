@@ -35,6 +35,8 @@ function row(id: number, over: Partial<ResidentRow>): ResidentRow {
     armor: null,
     posted: false,
     lacks: [],
+    missing: [],
+    carries: [],
     ...over,
   };
 }
@@ -44,7 +46,7 @@ const nobodyRetrains = (_id: number, _pick: TradePick): boolean => false;
 describe('residents list filters', () => {
   const people = [
     row(1, { name: 'Arne', workplace: 'Piekarnia', lacks: ['shoes'] }),
-    row(2, { name: 'Bjorn', jobType: JOB_SMITH, profession: 'Kowal', lacks: ['post', 'shoes', 'mead'] }),
+    row(2, { name: 'Bjorn', jobType: JOB_SMITH, profession: 'Kowal', lacks: ['post', 'shoes', 'parchment'] }),
     row(3, { name: 'Astrid', kind: 'woman', female: true, jobType: 5, profession: 'Kobieta' }),
     row(4, { name: 'Liv', kind: 'child', female: true, jobType: 3, profession: 'Dziewczynka', ageYears: 7 }),
     row(5, { name: 'Bjarni', kind: 'hero', jobType: 50, profession: 'Bohater' }),
@@ -107,6 +109,23 @@ describe('residents list filters', () => {
 
   const listing = (filters: Partial<typeof NO_RESIDENT_FILTERS>) =>
     listResidents(people, { ...NO_RESIDENT_FILTERS, ...filters }, LOCALE, nobodyRetrains);
+
+  it('narrows by one missing item, whose list counts what another pick would show', () => {
+    const men = [
+      row(1, { lacks: ['shoes'], missing: ['giveMead', 'givePoison'] }),
+      row(2, { missing: ['giveMead'] }),
+      row(3, { kind: 'soldier', lacks: ['shoes'], missing: ['givePoison'] }),
+    ];
+    const list = (filters: Partial<typeof NO_RESIDENT_FILTERS>) =>
+      listResidents(men, { ...NO_RESIDENT_FILTERS, ...filters }, LOCALE, nobodyRetrains);
+    const mead = list({ item: 'giveMead' });
+    expect(mead.shown.map((p) => p.id)).toEqual([1, 2]);
+    expect(mead.counts.items.get('givePoison')).toBe(2);
+    expect(mead.counts.lacks.shoes).toBe(1);
+    expect(mead.counts.groups.soldiers).toBe(0);
+    expect(list({ item: 'giveMead', lacks: ['shoes'] }).shown.map((p) => p.id)).toEqual([1]);
+    expect(filtersActive({ ...NO_RESIDENT_FILTERS, item: 'giveMead' })).toBe(true);
+  });
 
   it('narrows the lack chips to the picked group and the group chips to the picked lacks', () => {
     const civilians = listing({ group: 'civilians' }).counts;

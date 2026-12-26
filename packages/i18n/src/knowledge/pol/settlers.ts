@@ -618,7 +618,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Jak Zbieracze sami przenoszą flagę: [[article:work-flag|Flaga robocza]].',
         },
         {
-          p: 'Okno "Poddani" pokazuje, ilu osadnikom brakuje domu, pracy, narzędzi, butów, pary, dzieci, broni lub miodu pitnego.',
+          p: 'Okno "Poddani" pokazuje, ilu osadnikom brakuje domu, pracy, narzędzi, butów, pergaminu, pary, dzieci lub broni. Lista "Przedmiotu" zostawia osadników bez wybranej rzeczy, która by się im przydała, na przykład miodu pitnego, mikstury lub amuletu.',
         },
       ],
       see: [

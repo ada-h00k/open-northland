@@ -631,7 +631,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Wie Abbauer ihre Fahne selbst versetzen: [[article:work-flag|Arbeitsfahne]].',
         },
         {
-          p: 'Das Fenster „Untertanen“ zeigt, wie vielen Siedlern ein Wohnhaus, Arbeit, Werkzeug, Schuhe, ein Partner, Kinder, Waffen oder Met fehlen.',
+          p: 'Das Fenster „Untertanen“ zeigt, wie vielen Siedlern ein Wohnhaus, Arbeit, Werkzeug, Schuhe, Pergament, ein Partner, Kinder oder Waffen fehlen. Die Liste „Gegenstand“ zeigt nur Siedler, denen ein gewählter, für sie nützlicher Gegenstand fehlt, etwa Met, ein Trank oder ein Amulett.',
         },
       ],
       see: [

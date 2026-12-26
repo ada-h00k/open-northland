@@ -2,7 +2,7 @@ import {
   BUILDING_JOINERY,
   BUILDING_WATCHTOWER,
   GOOD_BOW_LONG,
-  GOOD_MEAD,
+  GOOD_PARCHMENT,
   GOOD_SHOES,
   GOOD_SPEAR_IRON,
   GOOD_TOOL_WOODEN,
@@ -68,7 +68,6 @@ function context(): ResidentsProjectionContext {
         { typeId: JOB_HERO, id: 'hero_unarmed', allowedAtomics: [], forbiddenAtomics: [] },
       ],
     },
-    meadGoods: [GOOD_MEAD],
   };
 }
 
@@ -165,7 +164,7 @@ describe('residents projection', () => {
     const rows = rowsById([
       buildingEntity(1, BUILDING_JOINERY),
       person(2, JOB_COLLECTOR, {
-        Equipment: { ...geared, misc: [held(GOOD_MEAD), null, null, null] },
+        Equipment: { ...geared, misc: [held(GOOD_PARCHMENT), null, null, null] },
         Residence: { home: 1 },
         Marriage: { spouse: 3, child: null },
         JobAssignment: { workplace: 1 },
@@ -187,7 +186,7 @@ describe('residents projection', () => {
     expect(rows.get(3)?.lacks).toEqual(['home']); // a woman wears nothing, so she lacks no worn good
     expect(rows.get(4)?.lacks).toEqual([]); // a child is housed and dressed through its parents
     expect(rows.get(5)?.lacks).toEqual(['home', 'partner', 'children']);
-    expect(rows.get(6)?.lacks).toEqual(['shoes', 'weapon', 'mead']);
+    expect(rows.get(6)?.lacks).toEqual(['shoes', 'weapon']);
     expect(rows.get(7)?.lacks).toEqual([]); // a hero keeps the fixed gear of its class
     expect(rows.get(8)?.lacks).not.toContain('tool');
     expect(rows.get(10)?.lacks).toContain('tool');
@@ -195,16 +194,22 @@ describe('residents projection', () => {
     expect(rows.get(11)?.lacks).not.toContain('partner');
     expect(rows.get(13)?.lacks).not.toContain('partner'); // on the way to the wedding
     expect(rows.get(14)?.lacks).toContain('partner'); // widowed, no growing child
-    expect(rows.get(9)?.lacks).not.toContain('mead'); // the assistant plans no jobless settler
+    expect(rows.get(9)?.missing).toEqual([]); // the assistant plans no jobless settler
   });
 
-  it('asks no mead of a soldier whose mead went into his provisions', () => {
-    const GOOD_PROVISIONS = GOOD_MEAD + 1; // any good the context names beside mead
-    const gear = { Equipment: { ...NO_GEAR, misc: [held(GOOD_PROVISIONS), null, null, null] } };
-    const rows = residentRows(snapshotOf([person(1, JOB_SOLDIER, gear)]), {
-      ...context(),
-      meadGoods: [GOOD_MEAD, GOOD_PROVISIONS],
-    });
-    expect(rows[0]?.lacks).not.toContain('mead');
+  it('asks a parchment only of the trades that learn at work', () => {
+    const packed = { Equipment: { ...NO_GEAR, misc: [held(GOOD_PARCHMENT), null, null, null] } };
+    const rows = rowsById([
+      person(1, JOB_COLLECTOR),
+      person(2, JOB_COLLECTOR, packed),
+      person(3, JOB_SCOUT),
+      person(4, JOB_CIVILIST),
+      person(5, JOB_SOLDIER),
+      person(6, JOB_HERO),
+    ]);
+    expect([...rows.values()].filter((row) => row.lacks.includes('parchment')).map((row) => row.id)).toEqual([
+      1,
+    ]);
+    expect(rows.get(2)?.carries).toEqual(['giveParchment']);
   });
 });

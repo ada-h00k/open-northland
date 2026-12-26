@@ -3075,6 +3075,13 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   position: absolute;
   left: 10px;
 }
+/* A choice's count, kept to the list's right edge. */
+.on-hud .on-res-select-option-detail {
+  margin-left: auto;
+  padding-left: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 /* The chip rows share one grid, so the cells line up and fill the window edge to edge. */
 .on-hud .on-res-chips {
   flex-shrink: 0;
@@ -3089,6 +3096,13 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-res-chips--lacks,
 .on-hud .on-res-chips--gear {
   padding-bottom: 9px;
+}
+/* The words of the lacks differ most in length, so its cells are cut to them; fixed shares, so a count
+   or a picked item moves no cell. Home, post, tool, shoes, parchment, partner, children, weapon, item. */
+.on-hud .on-res-chips--lacks {
+  grid-template-columns:
+    30px minmax(0, 0.95fr) minmax(0, 1.3fr) minmax(0, 1.25fr) minmax(0, 0.9fr) minmax(0, 1.15fr)
+    minmax(0, 0.85fr) minmax(0, 0.85fr) minmax(0, 0.9fr) minmax(0, 1.6fr);
 }
 .on-hud .on-res-chips--lacks:has(+ .on-res-chips--gear:not([hidden])) {
   padding-bottom: 0;
@@ -3122,7 +3136,7 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   color: #b7ab92;
   background: linear-gradient(#5a4631, #3e3022);
 }
-.on-hud .on-res-chip[aria-pressed="true"] {
+.on-hud .on-res-chip:is([aria-pressed="true"], .on-res-chip--picked) {
   position: relative;
   background: linear-gradient(var(--parchment-hi), var(--parchment));
   border-color: #8d7549;
@@ -3152,6 +3166,29 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   width: 14px;
   height: 14px;
   stroke-width: 1.8;
+}
+/* The lacks' last cell: a chip that opens the list of carried goods, with the selects' chevron. */
+.on-hud .on-res-item {
+  display: grid;
+  min-width: 0;
+}
+.on-hud .on-res-item[hidden] {
+  display: none;
+}
+.on-hud .on-res-item > .on-res-chip {
+  position: relative;
+  box-sizing: border-box;
+  padding-inline: 4px 18px;
+}
+.on-hud .on-res-item > .on-res-chip::after {
+  position: absolute;
+  right: 5px;
+}
+.on-hud .on-res-item > .on-res-chip--picked::after {
+  border-color: var(--ink);
+}
+.on-hud .on-res-item__icon {
+  display: grid;
 }
 .on-hud .on-res-sheet {
   display: flex;

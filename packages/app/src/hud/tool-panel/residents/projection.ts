@@ -8,6 +8,7 @@ import {
 import type { ContentSet } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
 import { entityById, systems, type WorldSnapshot } from '@open-northland/sim';
+import { type GiveSwitchGear, giveSwitchGearOf } from '@open-northland/world/game/assistant-shortages';
 import { settlerName } from '@open-northland/world/game/character-names/index';
 import { buildingTitle, jobDisplayName } from '@open-northland/world/game/names';
 import {
@@ -31,30 +32,12 @@ import { vehicleLabel } from '@open-northland/world/game/technology';
 import type { ProductSelection } from '../../details-panel/model/settler-work.js';
 import type { ResidentKind, ResidentLack, ResidentRow } from './rows.js';
 
-/** The content ids of the drinks a man carries for his body bars: mead, and the spices the nations without
- *  it carry in its place, the slugs the assistant's grants resolve. */
-const MEAD_GOOD_IDS: readonly string[] = ['mead', 'spice'];
-
-/** The goods that give a man his mead in `content`: mead and spices first, then every good formed from
- *  either. */
-export function meadGoodsOf(content: ContentSet): readonly number[] {
-  const drinks = MEAD_GOOD_IDS.flatMap((id) => content.goods.find((good) => good.id === id) ?? []);
-  if (drinks.length === 0) return [];
-  const formed = content.goods.filter(
-    (good) => good.equip?.formedFrom?.some((pair) => pair.some((id) => MEAD_GOOD_IDS.includes(id))) === true,
-  );
-  return [...drinks, ...formed].map((good) => good.typeId);
-}
-
 export interface ResidentsProjectionContext {
   readonly localPlayer: number;
   /** The running content: the job roles and the workplaces' worker slots. */
   readonly content: ContentSet;
   /** The map's own string by id, which names a settler the map named. */
   readonly mapText?: ((stringId: number) => string | undefined) | undefined;
-  /** The goods that give a man his mead: mead and what forms from it (provisions). With none in the
-   *  content nobody lacks mead. */
-  readonly meadGoods: readonly number[];
   /** What a worker is set to make (`createProductSelectionCache`); absent lists no products. */
   readonly products?: ((snapshot: WorldSnapshot, ent: SnapshotEntity) => ProductSelection | null) | undefined;
 }
@@ -65,24 +48,18 @@ interface WornSlots {
   readonly weapon: boolean;
   /** The worn armour's good type. */
   readonly armor: number | undefined;
-  readonly misc: readonly number[];
 }
 
 function wornSlots(ent: SnapshotEntity): WornSlots {
   const eq = ent.components.Equipment as
-    | { boots?: unknown; tool?: unknown; weapon?: unknown; armor?: unknown; misc?: unknown }
+    | { boots?: unknown; tool?: unknown; weapon?: unknown; armor?: unknown }
     | undefined;
   const held = (slot: unknown): boolean => slot !== null && slot !== undefined;
-  const misc = Array.isArray(eq?.misc) ? eq.misc : [];
   return {
     boots: held(eq?.boots),
     tool: held(eq?.tool),
     weapon: held(eq?.weapon),
     armor: num((eq?.armor as { goodType?: unknown } | null | undefined)?.goodType),
-    misc: misc.flatMap((slot: unknown) => {
-      const goodType = num((slot as { goodType?: unknown } | null)?.goodType);
-      return goodType === undefined ? [] : [goodType];
-    }),
   };
 }
 
@@ -115,10 +92,9 @@ function tradesWithPosts(content: ContentSet): ReadonlySet<number> {
  * What the resident goes without. The groups follow the original subjects window: no home and no
  * partner skip soldiers and heroes, no children counts the women, no weapon the soldiers. The worn
  * lacks ask only a man whose equipment may change (the sim's `mayChangeEquipment`), so a woman and a
- * hero lack no shoes, tool, weapon or mead. Two are this project's own: no post is a worker whose trade
+ * hero lack no shoes, tool, weapon or parchment. Two are this project's own: no post is a worker whose trade
  * a workplace employs, standing at none and tied to no work flag, a trader aside, who plies his routes without
- * one; no mead is such a man with a job and
- * no bottle, the people the assistant's mead grant reaches. Approximation: the sim tracks a couple's
+ * one; no parchment is a worker the assistant's parchment grant would reach. Approximation: the sim tracks a couple's
  * one growing child, so "no children" means none growing now, not a family history.
  */
 function lacksOf(
@@ -128,6 +104,7 @@ function lacksOf(
   kind: ResidentKind,
   jobType: number | null,
   worn: WornSlots,
+  gear: GiveSwitchGear,
 ): ResidentLack[] {
   if (kind === 'child') return [];
   const fighter = kind === 'soldier' || kind === 'hero';
@@ -147,11 +124,10 @@ function lacksOf(
   if (kind === 'worker' && !systems.isScoutJob(ctx.content, jobType) && !worn.tool) lacks.push('tool');
   const dressable = kind !== 'hero' && kind !== 'woman';
   if (dressable && !worn.boots) lacks.push('shoes');
+  if (gear.lacks.includes('giveParchment')) lacks.push('parchment');
   if (!fighter && !isBoundByMarriage(snapshot, ent) && !isMarrying(ent)) lacks.push('partner');
   if (kind === 'woman' && !hasGrowingChild(snapshot, ent)) lacks.push('children');
   if (kind === 'soldier' && !worn.weapon) lacks.push('weapon');
-  const carriesMead = ctx.meadGoods.some((good) => worn.misc.includes(good));
-  if (dressable && ctx.meadGoods.length > 0 && jobType !== null && !carriesMead) lacks.push('mead');
   return lacks;
 }
 
@@ -241,6 +217,7 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
     const workplaceEnt = workplace === undefined ? undefined : entityById(snapshot, workplace);
     const vehicleEnt = riddenVehicleOf(snapshot, ent);
     const worn = wornSlots(ent);
+    const gear = giveSwitchGearOf(ctx.content, ent, jobType);
     const ageYears = childAgeYearsOf(snapshot, ent);
     rows.push({
       id: ent.id,
@@ -262,7 +239,9 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
             : '',
       posted: workplaceEnt !== undefined || vehicleEnt !== undefined,
       products: kind === 'worker' ? (ctx.products?.(snapshot, ent) ?? null) : null,
-      lacks: lacksOf(ctx, snapshot, ent, kind, jobType, worn),
+      lacks: lacksOf(ctx, snapshot, ent, kind, jobType, worn, gear),
+      missing: gear.lacks,
+      carries: gear.holds,
     });
   }
   return rows;

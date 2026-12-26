@@ -628,7 +628,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'How Extractors move their own flag: [[article:work-flag|Work flag]].',
         },
         {
-          p: 'The "Subjects" window shows how many settlers lack a dwelling, a job, tools, shoes, a partner, children, weapons or mead.',
+          p: 'The "Subjects" window shows how many settlers lack a dwelling, a job, tools, shoes, parchment, a partner, children or weapons. The "Item" list leaves the settlers who go without one chosen thing they could use, such as mead, a potion or an amulet.',
         },
       ],
       see: [

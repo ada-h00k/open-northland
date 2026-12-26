@@ -639,7 +639,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Come gli estrattori spostano da soli la bandierina: [[article:work-flag|Bandierina di lavoro]].',
         },
         {
-          p: 'La finestra «Cittadini» mostra quanti coloni non hanno abitazione, lavoro, attrezzi, scarpe, partner, figli, armi o idromele.',
+          p: 'La finestra «Cittadini» mostra quanti coloni non hanno abitazione, lavoro, attrezzi, scarpe, pergamena, partner, figli o armi. L’elenco «Oggetto» lascia i coloni privi di una cosa scelta che sarebbe loro utile, per esempio idromele, una pozione o un amuleto.',
         },
       ],
       see: [

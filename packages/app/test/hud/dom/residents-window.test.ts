@@ -30,6 +30,8 @@ function people(count: number): ResidentRow[] {
     armor: null,
     posted: false,
     lacks: [],
+    missing: [],
+    carries: [],
   }));
 }
 
@@ -78,6 +80,7 @@ function openWindow(
     tick: () => 0,
     canBecome: () => false,
     trades: [],
+    itemOffered: (id) => id === 'giveMead',
     selection: { ids: () => new Set(selected), version: () => 0 },
     onSelect,
     cue: () => undefined,
@@ -219,6 +222,25 @@ describe('residents list', () => {
     const attached = list.querySelectorAll('.on-res-row').length;
     expect(padPx(list) + attached * ROW_PX).toBe(PEOPLE * ROW_PX);
     expect(window?.figureSlots()).toHaveLength(VIEW_PX / ROW_PX);
+  });
+
+  it('lists the goods the seat can come by or somebody carries, and filters by the picked one', () => {
+    const rows = people(4).map((row, at) => ({
+      ...row,
+      missing: at < 2 ? (['giveMead', 'giveSpice'] as const) : [],
+      carries: at === 3 ? (['givePoison'] as const) : [],
+    }));
+    const { list } = openWindow(() => rows);
+    const cell = document.querySelector<HTMLElement>('.on-res-item');
+    const options = (): string[] =>
+      [...(cell?.querySelectorAll('.on-res-select-option') ?? [])].map((option) => option.textContent ?? '');
+    expect(options()).toEqual(['No filter', 'Mead2', 'Poison0']); // spices are out of the seat's reach
+    cell?.querySelectorAll<HTMLButtonElement>('.on-res-select-option')[1]?.click();
+    expect(shownNames(list)).toEqual(['Settler 0001', 'Settler 0002']);
+    expect(cell?.querySelector('.on-res-chip__label')?.textContent).toBe('Mead');
+    expect(document.querySelector('.on-res-summary')?.textContent).toContain('no item: Mead');
+    document.querySelector<HTMLButtonElement>('.on-res-clear')?.click();
+    expect(shownNames(list)).toHaveLength(4);
   });
 
   it('offers the gear row under the lacks for the soldiers group only, and drops its picks with another group', () => {

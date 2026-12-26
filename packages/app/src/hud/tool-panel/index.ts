@@ -26,6 +26,7 @@ import { ACTION_ART_PX, paintedIcon, RESIDENTS_TOKEN } from '@open-northland/ui/
 import { type KeyBindings, keyDisplayLabel } from '@open-northland/ui/keybindings';
 import { minimapReserve } from '@open-northland/ui/layout/minimap-reserve';
 import { planeSize } from '@open-northland/ui/layout/plane-size';
+import { giveSwitchStock } from '@open-northland/world/game/assistant-grant-ids';
 import type { MissionInfoRow } from '@open-northland/world/game/map/info-lines';
 import type { MissionBriefingAnswer, MissionReader } from '@open-northland/world/game/map/mission-brief';
 import type { ObserverSeatEntry } from '@open-northland/world/game/match/observer-seats';
@@ -44,6 +45,7 @@ import type {
 import type { KitPiece } from '@open-northland/world-view/placement/wall-pieces';
 import type { PresentationPack } from '@open-northland/world-view/presentation-pack';
 import { type AssistantSource, createAssistantWindow } from '../dom/assistant-window/index.js';
+import { giveRowShown } from '../dom/assistant-window/model.js';
 import type { BuildingPanelWindows } from '../dom/building-panel/actions.js';
 import { createConstructionWindow } from '../dom/construction-window.js';
 import { createNationEmblems, type NationEmblemPainter } from '../dom/diplomacy-window/emblems.js';
@@ -653,6 +655,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
             ? { answersVersion: opts.residents.answersVersion }
             : {}),
           trades: canBecomeOptions(),
+          itemOffered: (id) => giveRowShown(opts.assistant.madeBySeat(id), giveSwitchStock(id, stockOf)),
           selection: opts.residents.selection,
           onSelect: opts.residents.onSelect,
           ...(opts.residents.paintGood !== undefined ? { icons: opts.residents.paintGood } : {}),
