@@ -212,13 +212,15 @@ function roomPenalty(
   };
 }
 
-/** How far (map points, between anchors) an `outskirts` building keeps from every other, and the seat's later
- *  buildings from it (authored): about a house's width of open ground between the two. */
-export const OUTSKIRTS_GAP_NODES = 16;
+/** How far (map points, between anchors) an `outskirts` building keeps from every other (authored): well off
+ *  the town, some two houses' width of open ground between them. */
+export const OUTSKIRTS_GAP_NODES = 24;
+/** How far the seat's later buildings keep from its hunters' houses (authored). */
+export const HUNTERS_GROUND_NODES = 20;
 /** The rings an `outskirts` spot pays for each map point it lacks of that gap (authored): several times the way
  *  that one point farther out costs it. */
 const OUTSKIRTS_SHORTFALL_RINGS = 8;
-/** The rings any other building's spot pays inside the gap of one of the seat's hunters' houses (authored): the
+/** The rings any other building's spot pays inside {@link HUNTERS_GROUND_NODES} of one of the seat's hunters' houses (authored): the
  *  town grows to its other sides first, and round the house when they are full. */
 const HUNTERS_GROUND_PENALTY_RINGS = 12;
 /** The share of the ground round an `outskirts` spot, in percent, that is wild where its hunters have all the
@@ -255,7 +257,7 @@ function huntersGroundPenalty({ world, ctx, owned }: SiteSearch, type: BuildingT
   }
   if (houses.length === 0) return null;
   return (x, y) =>
-    houses.some((h) => hexDistanceBetween(h.hx, h.hy, x, y) < OUTSKIRTS_GAP_NODES)
+    houses.some((h) => hexDistanceBetween(h.hx, h.hy, x, y) < HUNTERS_GROUND_NODES)
       ? HUNTERS_GROUND_PENALTY_RINGS
       : 0;
 }

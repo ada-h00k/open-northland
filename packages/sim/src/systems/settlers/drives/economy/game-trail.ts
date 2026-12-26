@@ -1,4 +1,4 @@
-import { GameTrail, TrailGround } from '../../../../components/index.js';
+import { GameBar, GameTrail, TrailGround } from '../../../../components/index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
 import { finishedHouseGame, houseHoldsBody, hunterHouseOf } from '../../../economy/house-game.js';
@@ -23,8 +23,8 @@ import type { PlannerContext } from '../../planner/context.js';
 import { isUnreachableGoal, unreachableGoals } from '../../unreachable-goals.js';
 
 /** How far (map points) from one sign the next is set. */
-const NEXT_SIGN_NEAREST_NODES = 12;
-const NEXT_SIGN_FARTHEST_NODES = 20;
+const NEXT_SIGN_NEAREST_NODES = 16;
+const NEXT_SIGN_FARTHEST_NODES = 26;
 /** How far (map points) from a flag of his own, which stands in for the house, a hunter sets them. */
 const FLAG_TRAIL_NODES = 20;
 /** How far (map points) apart the hunters of one house work, while their ground leaves room. */
@@ -43,7 +43,7 @@ export function planGameTrail(plan: PlannerContext): boolean {
   const signs = finishedHouseGame(world, ctx, house)?.signs ?? [];
   const held = world.tryGet(entity, GameTrail);
   const spot = trailSpot(plan, house, held?.spot ?? null);
-  const sign = held !== undefined && held.spot === spot ? held.sign : ctx.rng.int(Math.max(1, signs.length));
+  const sign = held !== undefined && held.spot === spot ? held.sign : nextSign(plan, signs.length);
   if (held === undefined || held.spot !== spot) world.add(entity, GameTrail, { spot, sign, bends: 0 });
   const atomic = signs[sign]?.atomic;
   if (spot === null || atomic === undefined) return false;
@@ -58,6 +58,12 @@ export function planGameTrail(plan: PlannerContext): boolean {
     ),
   );
   return true;
+}
+
+/** The kinds of sign take turns, so that he sets as many snares as he reads tracks; the first is chance. */
+function nextSign({ world, ctx, entity }: PlannerContext, kinds: number): number {
+  const last = world.tryGet(entity, GameBar)?.lastSign;
+  return last === undefined ? ctx.rng.int(Math.max(1, kinds)) : (last + 1) % Math.max(1, kinds);
 }
 
 /** The spot he is already on his way to, `held`, while it still serves; else one a step on from here, or drawn

@@ -2,7 +2,10 @@ import { type ContentSet, hexDistanceBetween, parseContentSet } from '@open-nort
 import { describe, expect, it } from 'vitest';
 import type { EconomicSide } from '../../../../../src/components/index.js';
 import { Simulation } from '../../../../../src/index.js';
-import { OUTSKIRTS_GAP_NODES } from '../../../../../src/systems/computer-player/build-order/ground/placement.js';
+import {
+  HUNTERS_GROUND_NODES,
+  OUTSKIRTS_GAP_NODES,
+} from '../../../../../src/systems/computer-player/build-order/ground/placement.js';
 import { type BuildOrderEntry, buildOrderModule } from '../../../../../src/systems/computer-player/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
@@ -188,7 +191,7 @@ describe('a hunters’ house on the outskirts', () => {
     const millType = drawsGame.buildings.find((b) => b.id === MILL)?.typeId;
     if (millType === undefined) throw new Error('the content has no mill');
     const house = { type: millType, x: BASE.x - HOUSE_OFF_BASE, y: BASE.y };
-    expect(gap(next(aiContent(), HOME, [house]), house)).toBeLessThan(OUTSKIRTS_GAP_NODES);
-    expect(gap(next(drawsGame, HOME, [house]), house)).toBeGreaterThanOrEqual(OUTSKIRTS_GAP_NODES);
+    expect(gap(next(aiContent(), HOME, [house]), house)).toBeLessThan(HUNTERS_GROUND_NODES);
+    expect(gap(next(drawsGame, HOME, [house]), house)).toBeGreaterThanOrEqual(HUNTERS_GROUND_NODES);
   });
 });

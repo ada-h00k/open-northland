@@ -115,7 +115,7 @@ describe('the ground the hunters of a house set their signs on', () => {
     const looked: { hx: number; hy: number }[] = [];
     for (let i = 0; i < 12_000; i++) {
       sim.step();
-      sim.world.add(hunter, GameBar, { filled: 0 });
+      sim.world.add(hunter, GameBar, { filled: 0, lastSign: 0 });
       const spot = sim.world.tryGet(hunter, GameTrail)?.spot ?? null;
       if (spot !== null && terrain !== undefined)
         looked.push({ hx: terrain.xOf(spot), hy: terrain.yOf(spot) });

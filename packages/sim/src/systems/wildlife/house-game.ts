@@ -133,7 +133,7 @@ export function workGameSign(world: World, ctx: SystemContext, hunter: Entity): 
   const before = world.tryGet(hunter, GameBar)?.filled ?? 0;
   const filled = Math.min(FULL_GAME_BAR, before + signFills(world, ctx, terrain, game, hunter, here));
   const found = filled >= FULL_GAME_BAR && findGame(world, ctx, terrain, game, hunter, here);
-  world.add(hunter, GameBar, { filled: found ? 0 : filled });
+  world.add(hunter, GameBar, { filled: found ? 0 : filled, lastSign: trail.sign });
   if (found) clearSignsOf(world, hunter);
 }
 

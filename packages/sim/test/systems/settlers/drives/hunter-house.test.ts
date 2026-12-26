@@ -50,7 +50,9 @@ import {
   LEATHER,
   MEAT,
   preyAt,
+  SNARE_GFX,
   STORE,
+  TRACK_GFX,
   WARE_CAPACITY,
   wallRound,
 } from '../../../fixtures/hunter-house.js';
@@ -286,6 +288,20 @@ describe('the hunter of a hunters’ house', () => {
     expect(together).toBe(0);
   });
 
+  it('sets a snare and reads a track by turns', () => {
+    const sim = hunterHouseSim(NO_GAME);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    const kinds = new Map<Entity, number>();
+    runUntil(sim, 4000, () => {
+      for (const e of sim.world.query(GameSign)) kinds.set(e, sim.world.get(e, GameSign).gfxIndex);
+      return kinds.size === 6;
+    });
+    const row = [...kinds].sort(([a], [b]) => a - b).map(([, kind]) => kind);
+    expect(new Set(row)).toEqual(new Set([SNARE_GFX, TRACK_GFX]));
+    for (let i = 1; i < row.length; i++) expect(row[i]).not.toBe(row[i - 1]);
+  });
+
   it('is led to an animal by his signs, and hunts it', () => {
     const sim = hunterHouseSim(HOUSE_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
@@ -305,7 +321,7 @@ describe('the hunter of a hunters’ house', () => {
     const sim = hunterHouseSim(NO_GAME);
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
-    sim.world.add(hunter, GameBar, { filled: FULL_GAME_BAR / 2 });
+    sim.world.add(hunter, GameBar, { filled: FULL_GAME_BAR / 2, lastSign: 0 });
     preyAt(sim, HOUSE.hx + PREY_WALK, HOUSE.hy);
     runUntil(sim, 900, () => stock(sim, house, MEAT) > 0);
     expect(sim.world.get(hunter, GameBar).filled).toBe(FULL_GAME_BAR / 2);

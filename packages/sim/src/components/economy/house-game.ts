@@ -5,8 +5,11 @@ import type { NodeId } from '../../nav/terrain/index.js';
 export const FULL_GAME_BAR = 10_000;
 
 /** How far the signs a hunter of a hunters' house set have brought him toward his next animal, of
- *  {@link FULL_GAME_BAR}. `systems/wildlife/house-game` owns the lifecycle. */
-export const GameBar = defineComponent<{ filled: number }>('GameBar', 'economy');
+ *  {@link FULL_GAME_BAR}, and the place in his house's list of them of the kind he set last, which the next
+ *  one follows. `systems/wildlife/house-game` owns the lifecycle. */
+export const GameBar = defineComponent<{ filled: number; lastSign: number }>('GameBar', 'economy', {
+  simOnlyFields: ['lastSign'],
+});
 
 /** A snare or a track of a hunter of a hunters' house, lying on the ground drawn as the `[GfxLandscape]`
  *  record `gfxIndex`. It goes with the animal it led him to, or at tick `until`. */
