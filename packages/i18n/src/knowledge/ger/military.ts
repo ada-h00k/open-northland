@@ -288,7 +288,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Einen Bogenschützen auf dem Posten kann niemand treffen. Feinde können nur auf den Turm schießen.',
             'Die Reichweite auf dem Turm zählt ab der nächsten Turmwand. Auf dem Turm reicht jeder Bogen mindestens so weit wie der am weitesten schießende Bogen am Boden.',
-            'Auf dem Turm schießt ein Bogenschütze {{tower.paceTimes}}-mal so schnell wie am Boden. Er richtet weit mehr Schaden an als ein Zivilist, der sich drinnen versteckt. Erfahrung sammelt er so schnell wie am Boden, und hungrig wird er auch nicht schneller.',
+            'Auf dem Turm schießt ein Bogenschütze {{tower.paceTimes}}-mal so schnell wie am Boden. Ein erfahrener richtet weit mehr Schaden an als ein Zivilist, der sich drinnen versteckt, ein Neuling nur aus der Nähe mehr. Auf dem Posten sammelt ein Bogenschütze so schnell Erfahrung wie am Boden, und hungrig wird er auch nicht schneller.',
           ],
         },
       ],

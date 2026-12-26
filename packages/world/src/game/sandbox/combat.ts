@@ -175,18 +175,18 @@ const HUNTER_BOW_DAMAGE: Readonly<Record<string, number>> = {
   '7': 100,
 };
 // The house bow, our data pack's `weapons.ini` type 20: the extracted band and speed, and the damage columns
-// by target material (bare, wool, leather, chain, plate, vehicle, house), about half the original's.
+// by target material (bare, wool, leather, chain, plate, vehicle, house), about three quarters of the original's.
 const HOUSE_BOW_MIN_RANGE = 0;
 const HOUSE_BOW_MAX_RANGE = 29;
 const HOUSE_BOW_SPEED = 7;
 const HOUSE_BOW_DAMAGE: Readonly<Record<string, number>> = {
-  '0': 190,
-  '1': 120,
-  '2': 130,
-  '3': 75,
-  '4': 75,
-  '6': 5,
-  '7': 25,
+  '0': 280,
+  '1': 180,
+  '2': 190,
+  '3': 115,
+  '4': 115,
+  '6': 7,
+  '7': 38,
 };
 // The crossbow, our data pack's `weapons.ini` type 22 and our balance: band, bolt speed, the damage columns
 // by target material (bare, wool, leather, chain, plate, vehicle, house, animal, monster) and the better

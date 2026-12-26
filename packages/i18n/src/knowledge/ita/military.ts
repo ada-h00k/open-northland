@@ -294,7 +294,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Un arciere in postazione non può essere colpito. Un nemico può tirare solo alla torre.',
             "La gittata sulla torre si conta dal muro più vicino della torre. Sulla torre ogni arco arriva almeno lontano quanto l'arco che tira più lontano a terra.",
-            'Sulla torre un arciere tira {{tower.paceTimes}} volte più veloce che a terra. Infligge molti più danni di un civile nascosto dentro. Guadagna esperienza e ha fame alla stessa velocità che a terra.',
+            'Sulla torre un arciere tira {{tower.paceTimes}} volte più veloce che a terra. Uno esperto infligge molti più danni di un civile nascosto dentro, uno alle prime armi ne infligge di più solo da vicino. Al suo posto un arciere guadagna esperienza e ha fame alla stessa velocità che a terra.',
           ],
         },
       ],

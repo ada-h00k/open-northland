@@ -288,7 +288,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             "An archer on post can't be hit. An enemy can shoot only at the tower.",
             "Reach on a tower counts from the tower's nearest wall. On a tower every bow reaches at least as far as the farthest-shooting bow on the ground.",
-            'On a tower an archer shoots {{tower.paceTimes}} times as fast as on the ground. He deals far more damage than a civilian hiding inside. He gains experience and gets hungry as fast as on the ground.',
+            'On a tower an archer shoots {{tower.paceTimes}} times as fast as on the ground. An experienced one deals far more damage than a civilian hiding inside, a new one deals more only up close. On post an archer gains experience and gets hungry as fast as on the ground.',
           ],
         },
       ],
