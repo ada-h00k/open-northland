@@ -104,14 +104,14 @@ const CRAFT_INPUT_CAPACITY = 10;
 // Extracted `logicstock` on "work joinery 02": the cart slot is declared and never filled, since a
 // vehicle good is built on a yard, not shelved.
 const JOINERY_CART_CAPACITY = 20;
-// Extracted bills of the vehicle yards (houses 42..46): the carts' 2/5 wood, the ships' 5 leather and
-// 10 or 15 wood, the catapult's 9 wood and 1 iron; the footprints are the real ones.
-const HANDCART_YARD_WOOD = 2;
+// Extracted bills of the vehicle yards (houses 42..46): the carts' 3/5 wood, the ships' 5 leather and
+// 10 or 15 wood, the catapult's 10 wood and 1 iron; the footprints are the real ones.
+const HANDCART_YARD_WOOD = 3;
 const OXCART_YARD_WOOD = 5;
 const SHIP_YARD_LEATHER = 5;
 const SHIP_YARD_WOOD = 10;
 const SHIP_BIG_YARD_WOOD = 15;
-const CATAPULT_YARD_WOOD = 9;
+const CATAPULT_YARD_WOOD = 10;
 const CATAPULT_YARD_IRON = 1;
 /** Extracted `logicstock` caps of the level-4 joinery: 20 per input and vehicle good, 15 leather. */
 const JOINERY_03_INPUT_CAPACITY = 20;

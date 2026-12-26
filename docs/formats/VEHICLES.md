@@ -64,8 +64,8 @@ type 6, the ox-less cart. The worker producing that good:
    `r < 40` for a ship yard, so a crowded joinery still finds room and launched ships do not cap a
    shipyard's output; a reused site's work point must lie on the worker's continent;
 2. fetches and carries the house's construction goods like building materials (the IR's
-   `construction` list of houses 42..46: handcart 2 wood, ox cart 5 wood, small ship 5 leather +
-   10 wood, big ship 5 leather + 15 wood, catapult 9 wood + 1 iron), taking them from its own
+   `construction` list of houses 42..46: handcart 3 wood, ox cart 5 wood, small ship 5 leather +
+   10 wood, big ship 5 leather + 15 wood, catapult 10 wood + 1 iron), taking them from its own
    workshop's stock first, recipe inputs included, and otherwise from the nearest loose pile or
    house within radius 40 that is not a home, where another workshop's inputs stay hidden;
 3. works on the site with the ordinary build animation;
