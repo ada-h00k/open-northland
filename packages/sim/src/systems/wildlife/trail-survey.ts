@@ -58,6 +58,19 @@ function walkCap(range: number): number {
   return Math.floor((3 * range) / 2) + TRAIL_BUILDING_CLEARANCE_NODES;
 }
 
+/** How far (map points) round a sign the ground is the same land, so that no track runs out on the water. */
+const SIGN_LAND_NODES = 2;
+
+function onFirmGround(terrain: TerrainGraph, hx: number, hy: number): boolean {
+  const land = terrain.componentOf(terrain.nodeAt(hx, hy));
+  for (let step = 0; step < hexRingLength(SIGN_LAND_NODES); step++) {
+    const x = hexRingHx(hx, hy, SIGN_LAND_NODES, step);
+    const y = hexRingHy(hy, SIGN_LAND_NODES, step);
+    if (!terrain.inBounds(x, y) || terrain.componentOf(terrain.nodeAt(x, y)) !== land) return false;
+  }
+  return true;
+}
+
 /** How much of the ground a hunters' house at `(x, y)` would send its hunters to is wild, in percent, water,
  *  cliffs and other land left out: what its survey would find, but for the walks there. */
 export function wildGroundPct(world: World, terrain: TerrainGraph, x: number, y: number): number {
@@ -135,7 +148,8 @@ function groundRound(world: World, ctx: SystemContext, terrain: TerrainGraph, ho
         const step = Math.floor((bearing * length) / SURVEY_BEARINGS);
         const hx = hexRingHx(x, y, range, step);
         const hy = hexRingHy(y, range, step);
-        if (inWalk(hx, hy, range)) nodes.push({ node: terrain.nodeAt(hx, hy), range });
+        if (inWalk(hx, hy, range) && onFirmGround(terrain, hx, hy))
+          nodes.push({ node: terrain.nodeAt(hx, hy), range });
       }
     }
     walked[index] = nodes;
@@ -207,6 +221,7 @@ export function openSpot(
     const hx = hexRingHx(x, y, range, step);
     const hy = hexRingHy(y, range, step);
     if (!inWalk(hx, hy, range) || sectors.anyWithin(hx, hy, clearance)) continue;
+    if (!onFirmGround(terrain, hx, hy)) continue;
     const node = terrain.nodeAt(hx, hy);
     if (admits(node)) return node;
   }

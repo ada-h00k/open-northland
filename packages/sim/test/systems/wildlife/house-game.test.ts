@@ -12,7 +12,7 @@ import {
   SettlerProgress,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { nodeOfPosition, type Simulation, TICKS_PER_MINUTE } from '../../../src/index.js';
+import { nodeOfPosition, positionOfNode, type Simulation, TICKS_PER_MINUTE } from '../../../src/index.js';
 import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/bonus.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import { gameFoundPct, houseGameSystem, workGameSign } from '../../../src/systems/wildlife/house-game.js';
@@ -186,6 +186,23 @@ describe('the game of a hunters’ house', () => {
     if (caught !== undefined) sim.world.destroy(caught);
     work(sim, hunter);
     expect(found(sim)).toHaveLength(2);
+  });
+
+  it('comes at the very sign the house names, though the number does not divide the bar', () => {
+    const signsPerAnimal = 12;
+    const { sim, hunter } = standing({ ...HOUSE_GAME, signsPerAnimal });
+    for (let set = 1; set < signsPerAnimal; set++) work(sim, hunter);
+    expect(found(sim)).toEqual([]);
+    work(sim, hunter);
+    expect(found(sim)).toHaveLength(1);
+  });
+
+  it('comes on, the animals he left behind out of his ground lost to him', () => {
+    const { sim, hunter } = standing({ ...HOUSE_GAME, signsPerAnimal: 1 });
+    while (found(sim).length < 2) work(sim, hunter);
+    for (const e of found(sim)) sim.world.add(e, Position, positionOfNode(2, 2));
+    work(sim, hunter);
+    expect(found(sim)).toHaveLength(3);
   });
 
   it('loses the signs that have lain too long, and those of a hunter who hunts for no house any more', () => {

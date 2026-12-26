@@ -541,7 +541,7 @@ export const WORLD: ArticleGroup = {
           p: 'Was ein erwachsenes Tier hinterlässt, steht auf seiner Karte. Ein vom Jäger erlegtes Jungtier bringt die Hälfte davon, ein Fohlen nur 1 [[good:leather|Leder]]. Ein Jungtier, das jemand anderes tötet, hinterlässt nichts.',
         },
         {
-          p: 'Ein erfahrener Jäger holt mehr aus seiner Beute, bei voller Erfahrung {{wild.skillCadaver}}% mehr. In der [[building:work_hunter_hut|Jagdhütte]] zählt sie stattdessen beim Zerlegen.',
+          p: 'Ein erfahrener Jäger holt mehr aus seiner Beute, bei voller Erfahrung {{wild.skillCadaver}}% mehr. In der [[building:work_hunter_hut|Jagdhütte]] findet er stattdessen schneller Wild und bekommt beim Zerlegen mehr, wie ein Handwerker.',
         },
         {
           p: 'Ein fränkischer Jäger bekommt aus jeder Beute {{nation.frank.cadaverPct}}% mehr Stücke, abgerundet: [[tribe:2|Franken]].',
@@ -557,7 +557,7 @@ export const WORLD: ArticleGroup = {
             'Der Jäger legt {{hut.near}}-{{hut.far}} Hexfelder vom Eingang der Hütte Schlingen aus und liest Fährten. Jeder jagt auf eigene Rechnung. Ein Neuling stößt nach etwa {{hut.signsNovice}} solchen Zeichen auf ein Tier, ein Meister schon nach {{hut.signsMaster}}. Sein Fenster zeigt, wie weit er ist. Ist ein wildes Tier in der Nähe, geht er sofort darauf los.',
             'Der Jäger trägt das ganze Tier zur Hütte und zerlegt es erst dort in {{hut.meat}} [[good:meat|Fleisch]] und {{hut.leather}} [[good:leather|Leder]]. Erfahrung und Werkzeug bringen ihm mehr, wie einem Handwerker. Ist in der Hütte kein Platz mehr für Fleisch oder Leder, tragen die Jäger es in ein Lager. Ist auch dort kein Platz, geht der Überschuss verloren und die Jagd geht weiter.',
             'Am meisten bringen Zeichen mindestens {{hut.wild}} Hexfelder von Gebäuden entfernt, direkt neben einem Gebäude nur {{hut.townSign}} % davon. Wächst die Siedlung um die Hütte herum, gehen die Jäger weiter und suchen länger. Am besten baust du die Hütte am Rand.',
-            'Das Wild hängt von der Gegend ab: Ziegen in der Wüste und im Gebirge, Hirsche auf Wiesen und im Schnee.',
+            'Das Wild hängt von der Gegend ab: Ziegen in der Wüste, Ziegen und Hirsche im Gebirge, Hirsche auf Wiesen und im Schnee.',
             'Gibst du dem Jäger eine Arbeitsflagge, sucht er rund um sie nach Fährten.',
             'Alle deine Hütten teilen sich das Wild. Jeder weitere Jäger bringt weniger dazu, ab dem {{hut.pastLast}}. kommt nichts mehr hinzu.',
           ],

@@ -15,7 +15,7 @@ import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { hexRingHx, hexRingHy, hexRingLength, positionOfNode } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
-import { groundDistance, huntingGround } from '../conflict/hunting/index.js';
+import { groundDistance, huntingGround, preyInReach } from '../conflict/hunting/index.js';
 import type { System, SystemContext } from '../context.js';
 import { finishedHouseGame, hunterHouseOf } from '../economy/house-game.js';
 import { jobExperiencePercent } from '../progression/index.js';
@@ -104,7 +104,8 @@ function signFills(
   const skill =
     PERCENT + Math.floor((game.skillPct * jobExperiencePercent(world, ctx, hunter, game.good)) / PERCENT);
   const whole = PERCENT * PERCENT * PERCENT * game.signsPerAnimal * workSlowdownFactor(world);
-  return Math.floor((FULL_GAME_BAR * share * worth * skill) / whole);
+  // Rounded up, or the last of a dozen signs would leave the bar a sliver short.
+  return Math.ceil((FULL_GAME_BAR * share * worth * skill) / whole);
 }
 
 /**
@@ -169,9 +170,7 @@ function findGame(
 ): boolean {
   const ground = huntingGround(world, terrain, hunter);
   if (ground === null) return false;
-  let loose = 0;
-  for (const e of world.query(DrawnGame)) if (world.get(e, DrawnGame).hunter === hunter) loose++;
-  if (loose >= MAX_LOOSE_GAME) return false;
+  if (looseGame(world, ctx, terrain, ground, hunter, here) >= MAX_LOOSE_GAME) return false;
   const ring = { center: here, near: GAME_NEAREST_NODES, far: GAME_FARTHEST_NODES };
   // Far enough inside his ground that its roaming cannot take it out.
   const reach = ground.radius - GAME_LEASH_NODES;
@@ -181,6 +180,27 @@ function findGame(
     if (spot !== null) return standGame(world, ctx, terrain, hunter, game, spot);
   }
   return false;
+}
+
+/** How many of the animals `hunter` found he can still go after. One that strayed out of his ground, or to
+ *  where no way leads, is lost to him. */
+function looseGame(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  ground: NonNullable<ReturnType<typeof huntingGround>>,
+  hunter: Entity,
+  here: NodeId,
+): number {
+  const job = world.tryGet(hunter, Settler)?.jobType ?? null;
+  const reaches = preyInReach(world, ctx, terrain, hunter, here, job);
+  let loose = 0;
+  for (const e of world.query(DrawnGame)) {
+    if (world.get(e, DrawnGame).hunter !== hunter) continue;
+    const at = entityNode(world, terrain, e);
+    if (groundDistance(terrain, ground.anchorCell, at) <= ground.radius && reaches(e)) loose++;
+  }
+  return loose;
 }
 
 /** The country most of the land round `spot` is, so that a strip of beach makes no desert. */

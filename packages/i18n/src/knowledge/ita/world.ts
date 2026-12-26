@@ -549,7 +549,7 @@ export const WORLD: ArticleGroup = {
           p: 'Cosa lascia un animale adulto è indicato sulla sua scheda. Un piccolo ucciso da un cacciatore dà la metà, un piccolo di cavallo solo 1 [[good:leather|Cuoio]]. Un piccolo ucciso da chiunque altro non lascia nulla.',
         },
         {
-          p: 'Un cacciatore esperto ricava di più dalla preda, il {{wild.skillCadaver}}% in più a esperienza piena. Nella [[building:work_hunter_hut|Capanna del cacciatore]] conta invece quando lavora la carcassa.',
+          p: 'Un cacciatore esperto ricava di più dalla preda, il {{wild.skillCadaver}}% in più a esperienza piena. Nella [[building:work_hunter_hut|Capanna del cacciatore]] trova invece prima la selvaggina e ricava di più quando lavora la carcassa, come un artigiano.',
         },
         {
           p: 'Un cacciatore franco ricava da ogni preda il {{nation.frank.cadaverPct}}% di pezzi in più, arrotondato per difetto: [[tribe:2|Franchi]].',
@@ -565,7 +565,7 @@ export const WORLD: ArticleGroup = {
             "Il cacciatore mette lacci e legge le orme a {{hut.near}}-{{hut.far}} esagoni dalla porta della capanna. Ognuno caccia per conto suo. Un principiante trova un animale dopo circa {{hut.signsNovice}} di questi segni, un maestro dopo {{hut.signsMaster}}. La sua finestra mostra a che punto è. Se c'è un animale selvatico vicino, lo insegue subito.",
             "Il cacciatore porta alla capanna l'animale intero e solo lì ne ricava {{hut.meat}} [[good:meat|Carne]] e {{hut.leather}} [[good:leather|Cuoio]]. Esperienza e attrezzo gli fanno ricavare di più, come a un artigiano. Quando nella capanna non c'è più posto per la Carne o per il Cuoio, i cacciatori li portano in un magazzino. Se nemmeno lì c'è posto, l'eccedenza va persa e la caccia continua.",
             "I segni valgono di più ad almeno {{hut.wild}} esagoni dagli edifici, e proprio accanto a un edificio solo il {{hut.townSign}}% di tanto. Quando l'insediamento cresce intorno alla capanna, i cacciatori vanno più lontano e cercano più a lungo. Il posto migliore per la capanna è ai margini.",
-            'La selvaggina dipende dal territorio: capre nel deserto e in montagna, cervi sui prati e sulla neve.',
+            'La selvaggina dipende dal territorio: capre nel deserto, capre e cervi in montagna, cervi sui prati e sulla neve.',
             'Se dai al cacciatore una bandiera di lavoro, cerca le tracce intorno a quella.',
             'Tutte le tue capanne si dividono la selvaggina. Ogni cacciatore in più ne aggiunge meno, e dal {{hut.pastLast}}° in poi non si aggiunge nulla.',
           ],
