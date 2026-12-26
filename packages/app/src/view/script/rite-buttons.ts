@@ -24,7 +24,7 @@ export interface RiteButtonsDeps {
 const NO_BUTTONS: readonly OwnButton[] = [];
 const PERCENT = 100;
 
-/** The rites of `player`, and whether the priests of any temple of his gather grace; null without a temple. */
+/** The rites of `player`, and whether any priest of his gathers grace; null without a temple. */
 function seatRitesOf(
   content: Parameters<typeof templeRitesModel>[0],
   snapshot: WorldSnapshot,
@@ -34,7 +34,7 @@ function seatRitesOf(
     .filter((ent) => ownerPlayerOf(ent) === player)
     .flatMap((ent) => templeRitesModel(content, snapshot, ent) ?? []);
   const [model] = models;
-  return model === undefined ? null : { model, gathering: models.some((each) => each.duty !== 'bless') };
+  return model === undefined ? null : { model, gathering: models.some((each) => each.gatherers > 0) };
 }
 
 /** What stands over a rite's picture: its clock while it works, else how far the grace covers it. */
@@ -72,7 +72,7 @@ export function riteButtons(deps: RiteButtonsDeps): () => readonly OwnButton[] {
           `${copy.grace}: ${model.grace}/${graceMax}`,
           riteWords(rite.rite, model.rules, model.good),
           formatMessage(copy.cost, { step: systems.RITE_PEOPLE_STEP }),
-          payable || gathering ? '' : copy.blessOnlyHint,
+          payable || gathering ? '' : copy.nobodyGathersHint,
         ];
         return {
           row: {

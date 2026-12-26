@@ -30,7 +30,7 @@ import {
   playedJobIn,
   type UnitPanelModelContext,
 } from './context.js';
-import { craftedGoodTypes, gatheredGoodFilter, operatesCraft } from './settler-work.js';
+import { craftedGoodTypes, gatheredGoodFilter, operatesCraft, type WorkChoiceRow } from './settler-work.js';
 
 /** The figure a person's well shows: a soldier in steel, a woman, a man, or a smaller child. */
 export type PersonLook = 'man' | 'woman' | 'soldier' | 'child';
@@ -223,8 +223,9 @@ function makesForPerson(
   snapshot: WorldSnapshot,
   ent: SnapshotEntity,
 ): { makes: readonly string[] } | Record<string, never> {
-  const rows = ctx.productionOf?.(snapshot, ent)?.rows;
-  if (rows === undefined) return {};
+  const production = ctx.productionOf?.(snapshot, ent);
+  if (production == null) return {};
+  const rows: readonly WorkChoiceRow[] = production.rows;
   return { makes: rows.filter((row) => row.locked === null && row.count > 0).map((row) => row.label) };
 }
 

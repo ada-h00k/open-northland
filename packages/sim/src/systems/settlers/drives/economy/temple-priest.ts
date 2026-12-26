@@ -8,7 +8,7 @@ import {
   BLESSING_STAND_REACH,
   type BlessingGroup,
   burnsForGrace,
-  gathersGraceFirst,
+  doesPriestTask,
   graceSupplyWanted,
   holdsBlessingOil,
   nextBlessingGroup,
@@ -50,8 +50,7 @@ export function ownTemple(plan: PlannerContext): Entity | null {
  * The priest's work (owner ruling, not the original's): take oil inside the temple, walk to the soldiers round it
  * and kneel among them a group at a time until they are whole or the oil is spent; with nobody to bless, or no
  * oil, bring the temple a unit of oil its store still takes, burn what his nation's rites ask for grace, or
- * fetch a unit of that; else wait inside. Where his owner puts grace first, he burns or fetches for it before
- * he sets out to bless.
+ * fetch a unit of that; else wait inside. He leaves out the task his owner took off him.
  * Returns false for a settler that is no priest of a finished temple.
  */
 export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?: IdleStands): boolean {
@@ -66,14 +65,10 @@ export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?:
   const joined = groundJoinedTo(plan, door);
   const reaches = (cell: NodeId): boolean => land.allowsNode(cell) && avoid?.(cell) !== true && joined(cell);
   const inside = isInside(world, e, temple);
-  const graceFirst = gathersGraceFirst(world, temple);
-  if (graceFirst && inside && burnOrFetch(plan, temple, door)) return true;
-  if (holdsBlessingOil(world, e) || templeHasOil(world, temple)) {
+  const blesses = doesPriestTask(world, e, temple, 'bless');
+  if (blesses && (holdsBlessingOil(world, e) || templeHasOil(world, temple))) {
     const { x: hx, y: hy } = terrain.coordsOf(here);
     const group = nextBlessingGroup(world, ctx, terrain, e, temple, { hx, hy }, reaches);
-    // Out among the men he finishes with them first, or he would pace between them and the temple.
-    const amongThem = group?.inReach === true && holdsBlessingOil(world, e);
-    if (graceFirst && !amongThem && burnOrFetch(plan, temple, door)) return true;
     if (group !== null) {
       const goToBless = (): void => {
         stepOut(world, e);
@@ -91,7 +86,8 @@ export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?:
       return true;
     }
   }
-  if (fetchOil(plan, temple) || burnOrFetch(plan, temple, door)) return true;
+  if (blesses && fetchOil(plan, temple)) return true;
+  if (doesPriestTask(world, e, temple, 'grace') && burnOrFetch(plan, temple, door)) return true;
   enterBuilding(world, e, temple, here, door, () => idle?.stand(e, false));
   return true;
 }
@@ -161,7 +157,7 @@ function burnOrFetch(plan: PlannerContext, temple: Entity, door: NodeId): boolea
 export function burningGoesOnInside(world: World, ctx: SystemContext, priest: Entity): boolean {
   const temple = world.tryGet(priest, JobAssignment)?.workplace;
   if (temple === undefined || !isInside(world, priest, temple)) return false;
-  return burnsForGrace(world, ctx, temple);
+  return doesPriestTask(world, priest, temple, 'grace') && burnsForGrace(world, ctx, temple);
 }
 
 /** Send the priest for a unit of oil his temple's store still takes. True when it sent him. */

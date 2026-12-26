@@ -832,6 +832,9 @@ export const itGame = {
         nothingToCarry: 'Niente da trasportare nel raggio',
         nobodyToBless: 'Nessuno da benedire nei dintorni',
         noBlessingOil: "Manca l'olio per benedire",
+        graceFull: 'La riserva di grazia è piena',
+        noGraceOffering: 'Niente da offrire. Manca: {good}',
+        noPriestTask: 'Tutti i compiti sono disattivati',
         marketNoOrders: 'Nessuna merce scelta da vendere o comprare',
         marketQuiet: 'In attesa di merce o di un prezzo migliore',
         marketPurseFull: 'Valore di scambio al massimo. Un acquisto libera spazio per altre vendite',
@@ -912,6 +915,7 @@ export const itGame = {
       vehicleLoadGood: '{amount} {good}',
       vehicleEmpty: 'vuoto',
       scripted: 'Una missione vincola questa persona al suo compito',
+      onlyThisTask: 'Solo questo compito',
       onlyThis: 'Solo questo prodotto',
       onlyThisLabel: 'Solo {good}',
       loneSpeciesTitle: 'Una sola specie?',
@@ -1377,25 +1381,18 @@ export const itGame = {
         graceUnits: 'grazia',
         graceTooltip:
           'Una riserva comune a tutti i tuoi templi. I riti che paga si celebrano tra le Azioni.\nI sacerdoti offrono: {good}. Ogni pezzo dà: {grace}.',
-        work: 'Lavoro dei sacerdoti',
-        duties: {
-          bless: {
-            label: 'Benedizioni',
-            tooltip: 'I sacerdoti benedicono soltanto i soldati e non offrono nulla.',
-          },
-          both: {
-            label: 'Entrambi',
-            tooltip:
-              'Prima benedicono i soldati. Quando non c’è nessuno da benedire, raccolgono grazia e offrono: {good}.',
-          },
+        gatherers: 'Sacerdoti che raccolgono grazia: {gatherers} / {priests}',
+        gatherersTooltip:
+          'Ogni sacerdote ha i propri compiti: cliccalo tra i lavoratori e impostali in Produzione.',
+        tasks: {
+          bless: { label: 'Benedizioni', tooltip: 'Benedice i soldati vicino al tempio.' },
           grace: {
             label: 'Grazia',
-            tooltip:
-              'Prima raccolgono grazia. Benedicono i soldati quando la riserva è piena o mancano le offerte ({good}).',
+            tooltip: 'Raccoglie grazia e offre: {good}. Se deve anche benedire, lo fa per primo.',
           },
         },
-        blessOnlyHint:
-          'I tuoi sacerdoti benedicono soltanto. La raccolta della grazia si attiva nel pannello del tempio.',
+        nobodyGathersHint:
+          'Nessun sacerdote raccoglie grazia. Si attiva nel pannello di un sacerdote, in Produzione.',
         cost: 'Il costo cresce ogni {step} persone nell’insediamento.',
         runningTooltip: 'Lo stesso rito si può celebrare di nuovo quando finisce quello in corso.',
         notice: 'Celebrato da: {player}',

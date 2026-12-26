@@ -1,6 +1,6 @@
 import type { UiCue } from '@open-northland/audio';
 import type { UiString } from '@open-northland/content/gui/gfx';
-import type { NeedKind, TradeOfferChoice } from '@open-northland/sim';
+import type { components, NeedKind, TradeOfferChoice } from '@open-northland/sim';
 import type { KeybindingAction } from '@open-northland/ui/keybindings';
 import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import type { TipChip } from '@open-northland/ui/parts/tip-layer';
@@ -73,6 +73,11 @@ export interface SettlerPanelActions {
   readonly setProductionCount: (id: number, goodType: number, count: number) => void;
   /** "Only this product": this one never stops, every other product or gathered good stops. */
   readonly onlyProduct: (id: number, goodType: number) => void;
+  readonly setPriestTask: (
+    id: number,
+    task: components.PriestTask,
+    order: components.PriestTaskOrder,
+  ) => void;
   readonly setStance: (id: number, mode: number) => void;
   readonly setRegeneration: (id: number, allowed: boolean) => void;
   readonly attachTradeHouse: (id: number) => void;

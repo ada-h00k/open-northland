@@ -1,5 +1,6 @@
 import { BYZANTINE } from '@open-northland/content/catalog/civilizations';
 import { BUILDING_TEMPLE } from '@open-northland/content/catalog/ids/index';
+import { JOB_PRIEST } from '@open-northland/content/catalog/jobs';
 import { messages } from '@open-northland/i18n';
 import {
   type components,
@@ -37,11 +38,20 @@ const content = {
   houseNation: () => BYZANTINE,
 } as unknown as NonNullable<ReturnType<RiteButtonsDeps['content']>>;
 
-const temple = (id: number, player: number, duty: components.PriestDuty = 'both') =>
+const temple = (id: number, player: number) =>
   buildingEntity(id, BUILDING_TEMPLE, {
     tribe: BYZANTINE,
-    components: { Owner: { player }, TempleRites: { duty } },
+    components: { Owner: { player }, TempleRites: {} },
   });
+/** A priest of the temple `workplace`, set to `tasks`, or to all of them without. */
+const priest = (id: number, workplace: number, tasks?: components.PriestTaskSet) => ({
+  id,
+  components: {
+    Settler: { jobType: JOB_PRIEST, tribe: BYZANTINE },
+    JobAssignment: { workplace },
+    ...(tasks === undefined ? {} : { PriestTasks: tasks }),
+  },
+});
 const pool = {
   id: 8,
   components: {
@@ -83,13 +93,16 @@ describe('riteButtons', () => {
     expect(sent).toEqual([{ kind: 'callRite', player: SEAT, rite: 'goldenAge' }]);
   });
 
-  it('says to have grace gathered only while no temple of the seat gathers it', () => {
-    const hintOf = (...duties: readonly components.PriestDuty[]) =>
-      setup([TEMPLE, OTHER_TEMPLE].slice(0, duties.length).map((id, i) => temple(id, SEAT, duties[i]))).of(
-        OWN_BUTTONS.divineCare,
-      )?.row.hint;
-    expect(hintOf('bless', 'bless')).toContain(copy.blessOnlyHint);
-    expect(hintOf('bless', 'grace')).not.toContain(copy.blessOnlyHint);
+  it('says to have grace gathered only while no priest of the seat gathers it', () => {
+    const temples = [temple(TEMPLE, SEAT), temple(OTHER_TEMPLE, SEAT), temple(RIVAL_TEMPLE, RIVAL)];
+    const blesses = { bless: true, grace: false };
+    const hintWith = (...priests: ReturnType<typeof priest>[]) =>
+      setup([...temples, ...priests]).of(OWN_BUTTONS.divineCare)?.row.hint;
+    expect(hintWith()).toContain(copy.nobodyGathersHint);
+    expect(hintWith(priest(4, TEMPLE, blesses), priest(5, RIVAL_TEMPLE))).toContain(copy.nobodyGathersHint);
+    expect(hintWith(priest(4, TEMPLE, blesses), priest(5, OTHER_TEMPLE))).not.toContain(
+      copy.nobodyGathersHint,
+    );
   });
 
   it('counts down a rite that works and holds its next one back, covered or not', () => {

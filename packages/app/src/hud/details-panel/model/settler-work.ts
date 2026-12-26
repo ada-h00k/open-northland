@@ -1,5 +1,6 @@
+import { JOB_PRIEST } from '@open-northland/content/catalog/jobs';
 import { formatMessage, messages } from '@open-northland/i18n';
-import { entityById, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
+import { components, entityById, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
 import { buildingDef, buildingTitle } from '@open-northland/world/game/names';
 import {
   buildingTypeOf,
@@ -18,6 +19,7 @@ import {
   type UnitPanelModelContext,
 } from './context.js';
 import { type GoodGate, HIDDEN, harvestableGoodsFor, settlerGoodGate } from './good-gate.js';
+import { type TempleRitesModel, templeRitesModel } from './temple-rites.js';
 
 /** Where the settler works: a building the link selects, or a place with no building (a work flag). */
 export interface SettlerPlace {
@@ -25,29 +27,40 @@ export interface SettlerPlace {
   readonly label: string;
 }
 
-/** One product row: a good the trade may make or gather here. */
-export interface SettlerProductionRow {
-  readonly goodType: number;
+/** One row of what a worker is set to do. */
+export interface WorkChoiceRow {
   readonly goodId?: string;
   readonly label: string;
   /** Why the settler may not make it yet (the tooltip of its lock), null once earned. */
   readonly locked: string | null;
-  /** The product's counter, 0..`PRODUCTION_UNLIMITED`, for a crafted and a gathered good alike. */
+  /** The product's counter, 0..`PRODUCTION_UNLIMITED`, for a crafted and a gathered good alike; a priest's
+   *  task holds one of the two ends. */
   readonly count: number;
 }
 
-/** The Production section: a craft operator's products in recipe order, or a gatherer's goods in catalog
- *  order, each with its counter. */
-export interface SettlerProductionModel {
-  readonly kind: 'craft' | 'gather';
-  readonly rows: readonly SettlerProductionRow[];
+/** One product row: a good the trade may make or gather here. */
+export interface SettlerProductionRow extends WorkChoiceRow {
+  readonly goodType: number;
 }
+
+/** One task of a priest whose temple holds rites, on or off. */
+export interface PriestTaskRow extends WorkChoiceRow {
+  readonly task: components.PriestTask;
+  /** What the task does. */
+  readonly tooltip: string;
+}
+
+/** The Production section: a craft operator's products in recipe order, or a gatherer's goods in catalog
+ *  order, each with its counter; or a priest's tasks. */
+export type SettlerProductionModel =
+  | { readonly kind: 'craft' | 'gather'; readonly rows: readonly SettlerProductionRow[] }
+  | { readonly kind: 'priest'; readonly rows: readonly PriestTaskRow[] };
 
 /** What the worker is set to make: the running products, with `all` when every open one runs and
  *  there is more than one to choose from. */
 export interface ProductSelection {
   readonly all: boolean;
-  readonly running: readonly SettlerProductionRow[];
+  readonly running: readonly WorkChoiceRow[];
 }
 
 /** The products `ent`'s Production counters leave running; null without products to set or with every
@@ -58,7 +71,8 @@ export function settlerProductSelection(
   ent: SnapshotEntity,
 ): ProductSelection | null {
   const { production } = settlerWork(ctx, snapshot, ent.components, learningGateOf(snapshot, ent));
-  const open = production?.rows.filter((row) => row.locked === null) ?? [];
+  const rows: readonly WorkChoiceRow[] = production?.rows ?? [];
+  const open = rows.filter((row) => row.locked === null);
   const running = open.filter((row) => row.count > 0);
   if (running.length === 0) return null;
   return { all: running.length === open.length && open.length > 1, running };
@@ -76,20 +90,25 @@ const SELECTION_COMPONENTS = [
   'Owner',
   'SettlerProgress',
   'ProductionCounters',
+  'PriestTasks',
   'WorkFlag',
   'JobAssignment',
   'SiteAssignment',
   'TrainingOrder',
 ] as const;
 
-/** The `Building` components of the places those point at, whose type picks the recipes. */
+/** The `Building` components of the places those point at, whose type picks the recipes, and whether each
+ *  holds rites. */
 function placeBuildings(snapshot: WorldSnapshot, comps: Comp): unknown[] {
   const ids = [
     (comps.JobAssignment as { workplace?: unknown } | undefined)?.workplace,
     (comps.SiteAssignment as { site?: unknown } | undefined)?.site,
     (comps.TrainingOrder as { house?: unknown } | undefined)?.house,
   ];
-  return ids.map((id) => entityById(snapshot, num(id) ?? -1)?.components.Building);
+  return ids.flatMap((id) => {
+    const place = entityById(snapshot, num(id) ?? -1)?.components;
+    return [place?.Building, place?.TempleRites !== undefined];
+  });
 }
 
 function selectionInputs(snapshot: WorldSnapshot, ent: SnapshotEntity): unknown[] {
@@ -262,6 +281,8 @@ export function settlerWork(
   const rawType = buildingTypeAt(snapshot, workplaceId);
   const def = buildingDef(ctx, rawType);
   const place: SettlerPlace = { id: workplaceId, label: buildingTitle(ctx, rawType) };
+  const rites = jobType === JOB_PRIEST ? templeRitesAt(ctx, snapshot, workplaceId) : null;
+  if (rites !== null) return { place, production: priestProduction(rites, comps), lesson: null };
   if (!chooses) return { place, production: null, lesson: null };
   // The gather list wins over the craft list: such a job runs the sim's gather drive, never the craft
   // loop.
@@ -278,6 +299,31 @@ export function settlerWork(
     return ctx.technologyReason?.(snapshot, 'good', goodType, tribe, owner) ?? gate;
   };
   return { place, production: craftProduction(ctx, def, jobType, counters, craftGate), lesson: null };
+}
+
+/** The rites of the temple `id` names, null for any other house. */
+function templeRitesAt(
+  ctx: UnitPanelModelContext,
+  snapshot: WorldSnapshot,
+  id: number,
+): TempleRitesModel | null {
+  const temple = entityById(snapshot, id);
+  return temple === undefined ? null : templeRitesModel(ctx, snapshot, temple);
+}
+
+function priestProduction(rites: TempleRitesModel, comps: Comp): SettlerProductionModel {
+  const copy = messages().hud.buildingPanel.rites.tasks;
+  const tasks = comps.PriestTasks as components.PriestTaskSet | undefined;
+  return {
+    kind: 'priest',
+    rows: components.PRIEST_TASKS.map((task) => ({
+      task,
+      label: copy[task].label,
+      tooltip: formatMessage(copy[task].tooltip, { good: rites.good }),
+      locked: null,
+      count: tasks?.[task] === false ? 0 : PRODUCTION_UNLIMITED,
+    })),
+  };
 }
 
 type GoodEntry = UnitPanelModelContext['goods'][number];

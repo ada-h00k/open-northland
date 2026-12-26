@@ -867,6 +867,9 @@ export const deGame = {
         nothingToCarry: 'Nichts zum Tragen in Reichweite',
         nobodyToBless: 'Niemand in der Nähe zu segnen',
         noBlessingOil: 'Kein Öl zum Segnen',
+        graceFull: 'Der Vorrat an Gnade ist voll',
+        noGraceOffering: 'Nichts zu opfern. Es fehlt: {good}',
+        noPriestTask: 'Alle Aufgaben sind ausgeschaltet',
         marketNoOrders: 'Keine Ware zum Verkauf oder Kauf gewählt',
         marketQuiet: 'Wartet auf Ware oder einen besseren Preis',
         marketPurseFull: 'Handelswert voll. Ein Kauf schafft Platz für weitere Verkäufe',
@@ -952,6 +955,7 @@ export const deGame = {
       vehicleLoadGood: '{good} ×{amount}',
       vehicleEmpty: 'leer',
       scripted: 'Diese Person ist durch eine Mission an ihre Aufgabe gebunden',
+      onlyThisTask: 'Nur diese Aufgabe',
       onlyThis: 'Nur dieses Produkt',
       onlyThisLabel: 'Nur {good}',
       loneSpeciesTitle: 'Nur eine Art?',
@@ -1447,25 +1451,18 @@ export const deGame = {
         graceUnits: 'Gnade',
         graceTooltip:
           'Ein Vorrat für alle deine Tempel. Die Riten dafür hältst du unter Aktionen ab.\nDie Priester opfern: {good}. Jedes Stück gibt: {grace}.',
-        work: 'Arbeit der Priester',
-        duties: {
-          bless: {
-            label: 'Segnen',
-            tooltip: 'Die Priester segnen nur Soldaten und opfern nichts.',
-          },
-          both: {
-            label: 'Beides',
-            tooltip:
-              'Zuerst segnen sie Soldaten. Gibt es niemanden zu segnen, sammeln sie Gnade und opfern: {good}.',
-          },
+        gatherers: 'Priester, die Gnade sammeln: {gatherers} / {priests}',
+        gatherersTooltip:
+          'Jeder Priester hat eigene Aufgaben: Klicke ihn unter den Arbeitern an und stelle sie unter Produktion ein.',
+        tasks: {
+          bless: { label: 'Segnen', tooltip: 'Segnet die Soldaten in der Nähe des Tempels.' },
           grace: {
             label: 'Gnade',
-            tooltip:
-              'Zuerst sammeln sie Gnade. Soldaten segnen sie, wenn der Vorrat voll ist oder Opfergaben fehlen ({good}).',
+            tooltip: 'Sammelt Gnade und opfert: {good}. Soll er auch segnen, kommt das zuerst.',
           },
         },
-        blessOnlyHint:
-          'Deine Priester segnen nur. Das Sammeln von Gnade stellst du im Fenster des Tempels ein.',
+        nobodyGathersHint:
+          'Kein Priester sammelt Gnade. Du schaltest es im Fenster eines Priesters unter Produktion ein.',
         cost: 'Die Kosten steigen mit je {step} Menschen in der Siedlung.',
         runningTooltip: 'Denselben Ritus kannst du erst wieder abhalten, wenn der laufende endet.',
         notice: 'Abgehalten von: {player}',

@@ -747,7 +747,7 @@ export const WORLD: ArticleGroup = {
           h: 'Riti dei Bizantini',
         },
         {
-          p: 'I sacerdoti di un tempio bizantino offrono [[good:coin|monete]], che portano loro e il trasportatore, e raccolgono grazia. Ogni moneta dà {{nation.byzantine.graceCoin}} di grazia, e la riserva, comune a tutti i tuoi templi, ne contiene {{nation.byzantine.graceMax}}. Nel pannello del tempio scegli se i sacerdoti prima benedicono, prima raccolgono grazia o benedicono soltanto. Con la grazia celebri i riti quando vuoi, con i pulsanti tra le Azioni. Un bagliore avvolge le persone su cui agiscono.',
+          p: 'I sacerdoti di un tempio bizantino offrono [[good:coin|monete]], che portano loro e il trasportatore, e raccolgono grazia. Ogni moneta dà {{nation.byzantine.graceCoin}} di grazia, e la riserva, comune a tutti i tuoi templi, ne contiene {{nation.byzantine.graceMax}}. Per ogni sacerdote scegli nel suo pannello, in Produzione, se benedice i soldati o raccoglie grazia. Se deve fare entrambe le cose, prima benedice. Con la grazia celebri i riti quando vuoi, con i pulsanti tra le Azioni. Un bagliore avvolge le persone su cui agiscono.',
         },
         {
           table: {

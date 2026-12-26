@@ -919,7 +919,7 @@ describe('selection details panel model', () => {
     const fresh = buildUnitPanelModel(collector(0), new Set([1]), ctx);
     if (fresh.kind !== 'settler') throw new Error('expected a settler model');
     const ironOf = (model: SettlerPanelModel) =>
-      model.production?.rows.find((row) => row.goodType === GOOD_IRON);
+      model.production?.rows.find((row) => 'goodType' in row && row.goodType === GOOD_IRON);
     expect(ironOf(fresh)?.locked).toContain(`0/${IRON_REPEATS}`);
 
     const veteran = buildUnitPanelModel(collector(IRON_REPEATS), new Set([1]), ctx);

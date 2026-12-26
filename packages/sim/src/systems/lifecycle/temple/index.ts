@@ -28,15 +28,15 @@ export { setTempleFire, templeFuelShortfall } from './fire.js';
 export {
   burnsForGrace,
   callRite,
+  doesPriestTask,
   finishBurning,
-  gathersGraceFirst,
   goldenAgeTenths,
   graceForBothRites,
+  graceHold,
   graceSupplyWanted,
   mayCallRite,
   RITE_BURN_TICKS,
   RITE_PEOPLE_STEP,
   riteCost,
-  setPriestDuty,
   templeRiteSystem,
 } from './rites.js';

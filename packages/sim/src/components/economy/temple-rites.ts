@@ -7,13 +7,22 @@ import { defineWorldSingleton } from '../../ecs/world-singleton.js';
 export const RITES = ['divineCare', 'goldenAge'] as const;
 export type Rite = (typeof RITES)[number];
 
-/** What the priests of a temple with rites do: only bless; bless, and burn the rites' good for grace while
- *  nobody wants a blessing; or burn first, and bless while there is nothing to burn. */
-export const PRIEST_DUTIES = ['bless', 'both', 'grace'] as const;
-export type PriestDuty = (typeof PRIEST_DUTIES)[number];
+/** A finished temple of a seat whose nation holds rites. */
+export const TempleRites = defineComponent<Record<string, never>>('TempleRites', 'economy');
 
-/** A finished temple of a seat whose nation holds rites, and what its owner set its priests to. */
-export const TempleRites = defineComponent<{ duty: PriestDuty }>('TempleRites', 'economy');
+/** What a priest of a temple with rites can do, in the order he takes it up: bless soldiers, and burn the
+ *  rites' good for grace while none wants a blessing. */
+export const PRIEST_TASKS = ['bless', 'grace'] as const;
+export type PriestTask = (typeof PRIEST_TASKS)[number];
+export type PriestTaskSet = Record<PriestTask, boolean>;
+
+/** An order on one task: do it, leave it, or do it and leave every other. */
+export const PRIEST_TASK_ORDERS = ['on', 'off', 'only'] as const;
+export type PriestTaskOrder = (typeof PRIEST_TASK_ORDERS)[number];
+
+/** The tasks a priest's owner set him to; one without the component does them all. A temple without rites
+ *  ignores it. */
+export const PriestTasks = defineComponent<PriestTaskSet>('PriestTasks', 'economy');
 
 /** The grace a player's temples have gathered, one pool for them all. */
 export interface SeatGrace {

@@ -21,7 +21,7 @@ import {
   type CustomRuleBoolean,
   type CustomRuleNumber,
 } from '../../components/custom-rules.js';
-import { PRIEST_DUTIES, RITES } from '../../components/economy/temple-rites.js';
+import { PRIEST_TASK_ORDERS, PRIEST_TASKS, RITES } from '../../components/economy/temple-rites.js';
 import { MISC_EQUIP_SLOTS } from '../../components/equipment.js';
 import { DUEL_SEATS, MAX_MATCH_GOALS, type MatchGoal } from '../../components/match.js';
 import {
@@ -530,7 +530,9 @@ const COMMAND_PAYLOAD: { readonly [K in Command['kind']]: PayloadSpec<Extract<Co
   clearRallyPoint: { required: { building: 'integer' } },
   setTempleFire: { required: { building: 'integer', lit: 'boolean' } },
   callSandstorm: { required: { building: 'integer', ...NODE } },
-  setPriestDuty: { required: { building: 'integer', duty: { oneOf: PRIEST_DUTIES } } },
+  setPriestTask: {
+    required: { entity: 'integer', task: { oneOf: PRIEST_TASKS }, order: { oneOf: PRIEST_TASK_ORDERS } },
+  },
   callRite: { required: { player: 'integer', rite: { oneOf: RITES } } },
   setJob: { required: { entity: 'integer', jobType: 'integer' }, optional: JOB_GOODS },
   continueMatch: { required: { player: 'integer' } },

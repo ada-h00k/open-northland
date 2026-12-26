@@ -533,7 +533,8 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
     view.trade.textContent = profession;
     // Worded as the hover card words it: the trade, then the goods.
     job.title = made === null ? profession : `${profession} - ${made}`;
-    writeProducts(view.goods, products?.all === true ? made : null, goodIds);
+    // A priest's task has no good to picture.
+    writeProducts(view.goods, products?.all === true || goodIds.length === 0 ? made : null, goodIds);
     workplace.textContent = row.workplace === '' ? copy.noWorkplace : row.workplace;
     workplace.title = row.workplace;
     lacks.replaceChildren(

@@ -359,7 +359,7 @@ function seatPayloads(t: Targets): { readonly [K in PlayerCommand['kind']]: read
     clearRallyPoint: [{ building: t.hq }],
     setTempleFire: [{ building: t.hq, lit: false }],
     callSandstorm: [{ building: t.hq, ...node }],
-    setPriestDuty: [{ building: t.hq, duty: 'grace' }],
+    setPriestTask: [{ entity: t.worker, task: 'grace', order: 'only' }],
     callRite: [{ player: SEAT, rite: 'divineCare' }],
     setJob: [
       { entity: t.worker, jobType: CARPENTER },

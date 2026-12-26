@@ -716,7 +716,7 @@ export const WORLD: ArticleGroup = {
           h: 'Byzantine rites',
         },
         {
-          p: 'The Priests of a Byzantine Temple offer up [[good:coin|Coins]], which they and the Carrier bring, and gather grace. Each Coin gives {{nation.byzantine.graceCoin}} grace, and the store, one for all your Temples, holds {{nation.byzantine.graceMax}}. In the Temple panel you choose whether the Priests bless first, gather grace first, or only bless. Grace pays for the rites, which you hold whenever you like with the buttons under Actions. A glow surrounds the people they work on.',
+          p: "The Priests of a Byzantine Temple offer up [[good:coin|Coins]], which they and the Carrier bring, and gather grace. Each Coin gives {{nation.byzantine.graceCoin}} grace, and the store, one for all your Temples, holds {{nation.byzantine.graceMax}}. In each Priest's own panel, under Production, you choose whether he blesses soldiers or gathers grace. Set to do both, he blesses first. Grace pays for the rites, which you hold whenever you like with the buttons under Actions. A glow surrounds the people they work on.",
         },
         {
           table: {

@@ -4368,6 +4368,12 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   border: 1px dashed #c1baa866;
   box-shadow: none;
 }
+/* The grace's picture on a priest's task. */
+.on-hud .on-prod-row__rite {
+  width: 16px;
+  height: 16px;
+}
+.on-hud .on-prod-row--stopped .on-prod-row__rite,
 .on-hud .on-prod-row--stopped .on-good__frame {
   filter: grayscale(1);
   opacity: 0.55;
@@ -8661,10 +8667,8 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   width: 18px;
   height: 18px;
 }
-/* What a temple's priests do, under its grace. */
+/* How many of a temple's priests gather it, under its grace. */
 .on-hud .on-grace {
-  display: grid;
-  gap: 4px;
   margin: 5px 0 8px;
   font-size: 12px;
   color: var(--muted);

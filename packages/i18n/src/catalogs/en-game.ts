@@ -827,6 +827,9 @@ export const enGame = {
         nothingToCarry: 'Nothing to carry in reach',
         nobodyToBless: 'Nobody nearby to bless',
         noBlessingOil: 'No oil to bless with',
+        graceFull: 'The store of grace is full',
+        noGraceOffering: 'Nothing to offer up. Missing: {good}',
+        noPriestTask: 'Every task is turned off',
         marketNoOrders: 'No good chosen to sell or buy',
         marketQuiet: 'Waiting for goods or a better price',
         marketPurseFull: 'Trade value full. Buying makes room for more sales',
@@ -906,6 +909,7 @@ export const enGame = {
       vehicleLoadGood: '{amount} {good}',
       vehicleEmpty: 'empty',
       scripted: 'A mission holds this person to its task',
+      onlyThisTask: 'Only this task',
       onlyThis: 'Only this product',
       onlyThisLabel: 'Only {good}',
       loneSpeciesTitle: 'Only one species?',
@@ -1363,24 +1367,17 @@ export const enGame = {
         graceUnits: 'grace',
         graceTooltip:
           'One store for all your temples. Hold the rites it pays for under Actions.\nThe priests offer up: {good}. Each one gives: {grace}.',
-        work: 'Priests’ work',
-        duties: {
-          bless: {
-            label: 'Blessings',
-            tooltip: 'The priests only bless soldiers and offer nothing up.',
-          },
-          both: {
-            label: 'Both',
-            tooltip:
-              'They bless soldiers first. With nobody to bless, they gather grace and offer up: {good}.',
-          },
+        gatherers: 'Priests gathering grace: {gatherers} / {priests}',
+        gatherersTooltip:
+          'Each Priest has his own tasks: click him among the workers and set them under Production.',
+        tasks: {
+          bless: { label: 'Blessings', tooltip: 'Blesses the soldiers near the Temple.' },
           grace: {
             label: 'Grace',
-            tooltip:
-              'They gather grace first. They bless soldiers while the store is full or offerings run short ({good}).',
+            tooltip: 'Gathers grace and offers up: {good}. If set to bless as well, that comes first.',
           },
         },
-        blessOnlyHint: 'Your priests only bless. Set them to gather grace in the Temple panel.',
+        nobodyGathersHint: 'No Priest gathers grace. Turn it on in a Priest’s panel, under Production.',
         cost: 'The cost grows with every {step} people in the settlement.',
         runningTooltip: 'The same rite can be held again once the current one ends.',
         notice: 'Held by: {player}',

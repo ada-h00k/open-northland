@@ -8,10 +8,13 @@ import {
   isScriptedEconomySeat,
   ownerOf,
   Person,
+  type PriestTask,
+  PriestTasks,
   RITES,
   type Rite,
   recordGoods,
   runningRite,
+  Settler,
   Stockpile,
   seatGraceOf,
   setSeatGrace,
@@ -27,7 +30,7 @@ import { ownedSettlers } from '../../ai-shared/seat-roster.js';
 import type { ContentContext, System, SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { grantProfessionExperience } from '../../progression/index.js';
-import { houseNationOf, isMonster, templeRitesOf } from '../../readviews/index.js';
+import { houseNationOf, isMonster, isPriestJob, templeRitesOf } from '../../readviews/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
 import type { SupplyTally } from '../../stores/index.js';
 import { finishedTemples } from './finished.js';
@@ -77,7 +80,7 @@ export function tendTempleRites(world: World, ctx: SystemContext, temple: Entity
     if (held) world.remove(temple, TempleRites);
     return;
   }
-  if (!held) world.add(temple, TempleRites, { duty: 'both' });
+  if (!held) world.add(temple, TempleRites, {});
   const costs = costsFor(rules, ownedSettlers(world, owner).length);
   const grace = seatGraceOf(world, owner);
   if (grace !== undefined && RITES.every((rite) => grace.costs[rite] === costs[rite])) return;
@@ -88,6 +91,21 @@ export function tendTempleRites(world: World, ctx: SystemContext, temple: Entity
 function rulesOf(world: World, ctx: ContentContext, temple: Entity): TempleRitesRule | undefined {
   if (!world.has(temple, TempleRites)) return undefined;
   return templeRitesOf(ctx.content, world.get(temple, Building));
+}
+
+/** Whether `priest` does `task` in `temple`: in one with rites only what his owner set him to, in any other
+ *  he blesses. */
+export function doesPriestTask(world: World, priest: Entity, temple: Entity, task: PriestTask): boolean {
+  if (!world.has(temple, TempleRites)) return task === 'bless';
+  return world.tryGet(priest, PriestTasks)?.[task] ?? true;
+}
+
+/** Whether any priest of `temple` gathers grace. */
+function gathersGrace(world: World, ctx: ContentContext, temple: Entity): boolean {
+  return assignedWorkers(world, temple).some(
+    (e) =>
+      isPriestJob(ctx.content, world.get(e, Settler).jobType) && doesPriestTask(world, e, temple, 'grace'),
+  );
 }
 
 /** The priests of `temple` who are burning a unit right now. */
@@ -104,7 +122,7 @@ function burnersAt(world: World, temple: Entity): number {
  *  temple of its owner counted. The last one may give less than its whole grace. */
 function unitsToBurn(world: World, ctx: SystemContext, rules: TempleRitesRule, temple: Entity): number {
   const player = ownerOf(world, temple);
-  if (player === undefined || world.get(temple, TempleRites).duty === 'bless') return 0;
+  if (player === undefined) return 0;
   const lacks = rules.graceMax - (seatGraceOf(world, player)?.amount ?? 0);
   let units = Math.ceil(lacks / rules.gracePerUnit);
   for (const other of riteTemplesOf(world, ctx, player)) units -= burnersAt(world, other);
@@ -119,7 +137,8 @@ export function burnsForGrace(world: World, ctx: SystemContext, temple: Entity):
 }
 
 /** The good `temple`'s priests burn and the units it still wants of it: what the pool takes, as far as the
- *  shelf holds, less the units there and on their way. Null while it wants none. */
+ *  shelf holds, less the units there and on their way. Null while it wants none, as while no priest of its
+ *  gathers grace. */
 export function graceSupplyWanted(
   world: World,
   ctx: SystemContext,
@@ -127,7 +146,7 @@ export function graceSupplyWanted(
   temple: Entity,
 ): { readonly goodType: number; readonly units: number } | null {
   const rules = rulesOf(world, ctx, temple);
-  if (rules === undefined) return null;
+  if (rules === undefined || !gathersGrace(world, ctx, temple)) return null;
   const { goodType } = rules;
   const type = contentIndex(ctx.content).buildings.get(world.get(temple, Building).buildingType);
   const slot: StockSlot | undefined = type?.stock.find((line) => line.goodType === goodType);
@@ -158,20 +177,20 @@ export function finishBurning(world: World, ctx: SystemContext, priest: Entity, 
   grantProfessionExperience(world, ctx, priest);
 }
 
-/** Whether `temple`'s owner set its priests to burn before they bless. */
-export function gathersGraceFirst(world: World, temple: Entity): boolean {
-  return world.tryGet(temple, TempleRites)?.duty === 'grace';
-}
-
-/** The `setPriestDuty` command. Refused for a temple without rites. */
-export function setPriestDuty(
+/** What keeps a priest who only gathers grace at rest in `temple`: a full pool, or no unit to burn. */
+export function graceHold(
   world: World,
-  { building, duty }: Extract<Command, { kind: 'setPriestDuty' }>,
-): void {
-  if (!world.isAlive(building)) return;
-  const held = world.tryGet(building, TempleRites);
-  if (held === undefined || held.duty === duty) return;
-  world.mut(building, TempleRites).duty = duty;
+  ctx: ContentContext,
+  temple: Entity,
+):
+  | { readonly kind: 'graceFull' }
+  | { readonly kind: 'noGraceOffering'; readonly goodType: number }
+  | undefined {
+  const rules = rulesOf(world, ctx, temple);
+  const player = ownerOf(world, temple);
+  if (rules === undefined || player === undefined) return undefined;
+  if ((seatGraceOf(world, player)?.amount ?? 0) >= rules.graceMax) return { kind: 'graceFull' };
+  return { kind: 'noGraceOffering', goodType: rules.goodType };
 }
 
 /** The finished temples of `player` that hold rites, ascending. */

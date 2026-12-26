@@ -770,6 +770,9 @@ export const chsGame = {
         nothingToCarry: '范围内没有可搬运的物资',
         nobodyToBless: '附近没有可赐福的人',
         noBlessingOil: '没有赐福用的油',
+        graceFull: '恩典已储满',
+        noGraceOffering: '没有供品，缺少：{good}',
+        noPriestTask: '所有任务都已关闭',
         marketNoOrders: '没有选定要出售或购买的物资',
         marketQuiet: '等待物资或更好的价格',
         marketPurseFull: '贸易价值已满，购入物资后才能继续出售',
@@ -849,6 +852,7 @@ export const chsGame = {
       vehicleLoadGood: '{amount} {good}',
       vehicleEmpty: '空',
       scripted: '此人受任务约束，正在执行指定任务',
+      onlyThisTask: '仅此任务',
       onlyThis: '仅此产品',
       onlyThisLabel: '仅{good}',
       loneSpeciesTitle: '只养一种牲畜？',
@@ -1294,22 +1298,13 @@ export const chsGame = {
         graceUnits: '恩典',
         graceTooltip:
           '你的所有神庙共用这份储备。用它支付的仪式在“行动”里举行。\n祭司献上：{good}。每件可得：{grace}。',
-        work: '祭司的工作',
-        duties: {
-          bless: {
-            label: '祝福',
-            tooltip: '祭司只祝福士兵，不献上供品。',
-          },
-          both: {
-            label: '兼顾',
-            tooltip: '先祝福士兵。没有人需要祝福时积攒恩典，献上：{good}。',
-          },
-          grace: {
-            label: '恩典',
-            tooltip: '先积攒恩典。恩典储满或缺少供品（{good}）时才祝福士兵。',
-          },
+        gatherers: '积攒恩典的祭司：{gatherers} / {priests}',
+        gatherersTooltip: '每名祭司的任务单独设置：在工作人员中点击他，然后在“生产”里选择。',
+        tasks: {
+          bless: { label: '祝福', tooltip: '祝福神庙附近的士兵。' },
+          grace: { label: '恩典', tooltip: '积攒恩典，献上：{good}。如果同时要祝福，则先祝福。' },
         },
-        blessOnlyHint: '你的祭司只祝福士兵。可以在神庙面板里让他们积攒恩典。',
+        nobodyGathersHint: '没有祭司在积攒恩典。可以在祭司面板的“生产”里开启。',
         cost: '聚落每增加 {step} 人，费用上升。',
         runningTooltip: '当前仪式结束后才能再次举行同一仪式。',
         notice: '举行者：{player}',

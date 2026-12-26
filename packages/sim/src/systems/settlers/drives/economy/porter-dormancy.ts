@@ -13,6 +13,7 @@ import {
   ownerOf,
   PickupClaim,
   Position,
+  PriestTasks,
   SeatGraces,
   Settler,
   SettlerProgress,
@@ -166,7 +167,8 @@ function porterScanVersion(world: World, ctx: SystemContext): number {
     world.componentGeneration(StorePriority) +
     world.componentValueGeneration(StorePriority) +
     world.componentGeneration(TempleRites) +
-    world.componentValueGeneration(TempleRites) +
+    world.componentGeneration(PriestTasks) + // grace nobody gathers wants nothing to burn
+    world.componentValueGeneration(PriestTasks) +
     world.componentGeneration(SeatGraces) + // a full pool wants no more to burn
     world.componentValueGeneration(SeatGraces) +
     world.componentGeneration(StorageRules) + // the storage factor sizes every store's room

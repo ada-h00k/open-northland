@@ -710,7 +710,7 @@ export const WORLD: ArticleGroup = {
           h: 'Obrzędy Bizantyjczyków',
         },
         {
-          p: 'Kapłani bizantyjskiej Świątyni składają w ofierze [[good:coin|Monety]] i zbierają łaskę. Monety przynoszą sami i z pomocą Tragarza. Każda Moneta daje {{nation.byzantine.graceCoin}} łaski, a zapas, wspólny dla wszystkich twoich Świątyń, mieści jej {{nation.byzantine.graceMax}}. W panelu Świątyni wybierzesz, czy Kapłani najpierw błogosławią, najpierw zbierają łaskę, czy tylko błogosławią. Za łaskę odprawiasz obrzędy, kiedy chcesz: przyciskami w Akcjach. Osoby, na które działają, otacza blask.',
+          p: 'Kapłani bizantyjskiej Świątyni składają w ofierze [[good:coin|Monety]] i zbierają łaskę. Monety przynoszą sami i z pomocą Tragarza. Każda Moneta daje {{nation.byzantine.graceCoin}} łaski, a zapas, wspólny dla wszystkich twoich Świątyń, mieści jej {{nation.byzantine.graceMax}}. Każdemu Kapłanowi osobno wybierzesz w jego panelu, w sekcji Produkcja, czy błogosławi żołnierzy, czy zbiera łaskę. Gdy ma robić jedno i drugie, najpierw błogosławi. Za łaskę odprawiasz obrzędy, kiedy chcesz: przyciskami w Akcjach. Osoby, na które działają, otacza blask.',
         },
         {
           table: {

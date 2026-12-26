@@ -136,6 +136,9 @@ export function stallOf(status: WorkStatus): ProductionStall | null {
     case 'nothingToCarry':
     case 'nobodyToBless':
     case 'noBlessingOil':
+    case 'graceFull':
+    case 'noGraceOffering':
+    case 'noPriestTask':
     case 'noGame':
     case 'gameOutOfReach':
     case 'noFish':

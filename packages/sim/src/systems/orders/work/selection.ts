@@ -7,8 +7,10 @@ import {
   ownerOf,
   Position,
   PRODUCTION_UNLIMITED,
+  PriestTasks,
   ProductionCounters,
   removeCurrentAtomic,
+  TempleRites,
   writeProductionCount,
   writeProductionGoods,
 } from '../../../components/index.js';
@@ -30,7 +32,7 @@ import {
 } from '../../economy/work-flag.js';
 import { nearestWorkFlagPlacement, onShoreOf } from '../../footprint/index.js';
 import { clearNavState } from '../../movement/nav-state.js';
-import { jobChangesProduction } from '../../readviews/jobs.js';
+import { isPriestJob, jobChangesProduction } from '../../readviews/jobs.js';
 import { personJobOf } from '../../readviews/people/stage.js';
 import { markIfPostedOutOfReach } from '../../settlers/drives/cut-off.js';
 import { navigationLimitFor } from '../../signposts/index.js';
@@ -211,4 +213,23 @@ export function setProductionCount(
   if (goods === undefined || !goods.includes(command.goodType)) return;
   const count = Math.min(Math.max(command.count, 0), PRODUCTION_UNLIMITED);
   writeProductionCount(world, e, command.goodType, count);
+}
+
+/** Set one of a priest's tasks - see the command doc. */
+export function setPriestTask(
+  world: World,
+  ctx: SystemContext,
+  { entity: e, task, order }: Extract<Command, { kind: 'setPriestTask' }>,
+): void {
+  if (!isOrderableSettler(world, e) || !isPriestJob(ctx.content, personJobOf(world, ctx.content, e))) return;
+  const temple = world.tryGet(e, JobAssignment)?.workplace;
+  if (temple === undefined || !world.has(temple, TempleRites)) return;
+  const held = world.tryGet(e, PriestTasks);
+  const others = order !== 'only';
+  const tasks = {
+    bless: others && (held?.bless ?? true),
+    grace: others && (held?.grace ?? true),
+    [task]: order !== 'off',
+  };
+  world.add(e, PriestTasks, tasks);
 }

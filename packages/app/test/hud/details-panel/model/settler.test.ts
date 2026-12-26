@@ -364,7 +364,8 @@ describe('the settler panel model', () => {
       ctx,
     );
     expect(model.production?.kind).toBe('craft');
-    const count = (good: number) => model.production?.rows.find((row) => row.goodType === good)?.count;
+    const count = (good: number) =>
+      model.production?.rows.find((row) => 'goodType' in row && row.goodType === good)?.count;
     expect(count(first)).toBe(3);
     expect(count(second)).toBe(PRODUCTION_UNLIMITED);
   });
@@ -390,7 +391,9 @@ describe('the settler panel model', () => {
           kind === 'good' && typeId === locked ? 'Wymaga pieca' : null,
       },
     );
-    expect(model.production?.rows.find((row) => row.goodType === locked)?.locked).toBe('Wymaga pieca');
+    expect(model.production?.rows.find((row) => 'goodType' in row && row.goodType === locked)?.locked).toBe(
+      'Wymaga pieca',
+    );
   });
 
   it('names the product being made and the reason an idle tradesman waits, from the work status', () => {

@@ -1,5 +1,11 @@
 import type { UiCue } from '@open-northland/audio';
-import { type Entity, type NeedKind, PRODUCTION_UNLIMITED, type TradeOfferChoice } from '@open-northland/sim';
+import {
+  type components,
+  type Entity,
+  type NeedKind,
+  PRODUCTION_UNLIMITED,
+  type TradeOfferChoice,
+} from '@open-northland/sim';
 import type { ActionOrderId } from '../../../hud/action-ring/index.js';
 import type { OrdersPress } from '../../../hud/dom/selection-panel.js';
 import type {
@@ -102,6 +108,9 @@ export function settlerPanelActions(
       host.askHerd(id, { goodType, count: PRODUCTION_UNLIMITED, only: true }, () =>
         enqueue({ kind: 'setProductionGoods', entity: id as Entity, goods: [goodType] }),
       ),
+    ),
+    setPriestTask: order((id, task: components.PriestTask, next: components.PriestTaskOrder) =>
+      enqueue({ kind: 'setPriestTask', entity: id as Entity, task, order: next }),
     ),
     setStance: order((id, mode: number) => enqueue({ kind: 'setStance', entity: id as Entity, mode })),
     setRegeneration: order((id, enabled: boolean) =>

@@ -36,7 +36,7 @@ import { setHouseholdGoodUse } from '../family/home-quality.js';
 import { moveOutOfUnfurnishedHomes } from '../family/lodging.js';
 import { razePalisade } from '../lifecycle/cleanup.js';
 import { sateEveryNeed } from '../lifecycle/needs/index.js';
-import { callRite, setPriestDuty, setTempleFire } from '../lifecycle/temple/index.js';
+import { callRite, setTempleFire } from '../lifecycle/temple/index.js';
 import { setMarketDeal } from '../market/index.js';
 import { surrenderSeat } from '../match/index.js';
 import { type PeaceRefusal, peaceRefusal } from '../match/peace.js';
@@ -87,6 +87,7 @@ import {
   setDefenceMode,
   setGatherGood,
   setJob,
+  setPriestTask,
   setProductionCount,
   setProductionGoods,
   setRegeneration,
@@ -474,8 +475,8 @@ function applyCommand(
     case 'callSandstorm':
       callSandstorm(world, ctx, command);
       return;
-    case 'setPriestDuty':
-      setPriestDuty(world, command);
+    case 'setPriestTask':
+      setPriestTask(world, ctx, command);
       return;
     case 'callRite':
       callRite(world, ctx, command);

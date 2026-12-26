@@ -810,6 +810,9 @@ export const plGame = {
         nothingToCarry: 'Nic do przeniesienia w zasięgu',
         nobodyToBless: 'W okolicy nie ma kogo błogosławić',
         noBlessingOil: 'Brakuje oliwy do błogosławienia',
+        graceFull: 'Zapas łaski jest pełny',
+        noGraceOffering: 'Brakuje towaru na ofiarę: {good}',
+        noPriestTask: 'Wszystkie zadania wyłączone',
         marketNoOrders: 'Brak towarów wybranych do sprzedaży i kupna',
         marketQuiet: 'Czeka na towar albo lepszą cenę',
         marketPurseFull: 'Pełna wartość handlu. Do dalszej sprzedaży potrzebne kupno',
@@ -889,6 +892,7 @@ export const plGame = {
       vehicleLoadGood: '{amount} {good}',
       vehicleEmpty: 'pusty',
       scripted: 'Misja trzyma tę postać przy jej zadaniu',
+      onlyThisTask: 'Tylko to zadanie',
       onlyThis: 'Tylko ten produkt',
       onlyThisLabel: 'Tylko {good}',
       loneSpeciesTitle: 'Tylko jeden gatunek?',
@@ -1342,24 +1346,17 @@ export const plGame = {
         graceUnits: 'łaski',
         graceTooltip:
           'Zapas wspólny dla wszystkich twoich Świątyń. Obrzędy za łaskę odprawisz w Akcjach.\nKapłani składają w ofierze: {good}. Każda sztuka daje: {grace}.',
-        work: 'Praca kapłanów',
-        duties: {
-          bless: {
-            label: 'Błogosławieństwa',
-            tooltip: 'Kapłani tylko błogosławią żołnierzy i niczego nie składają w ofierze.',
-          },
-          both: {
-            label: 'Obie',
-            tooltip:
-              'Najpierw błogosławią żołnierzy. Gdy nie ma kogo błogosławić, zbierają łaskę i składają w ofierze: {good}.',
-          },
+        gatherers: 'Kapłani zbierający łaskę: {gatherers} / {priests}',
+        gatherersTooltip:
+          'Zadania wybierzesz osobno dla każdego Kapłana: kliknij go w obsadzie i ustaw je w sekcji Produkcja.',
+        tasks: {
+          bless: { label: 'Błogosławieństwa', tooltip: 'Błogosławi żołnierzy w pobliżu Świątyni.' },
           grace: {
             label: 'Łaska',
-            tooltip:
-              'Najpierw zbierają łaskę. Błogosławią żołnierzy, gdy zapas jest pełny albo brakuje ofiar ({good}).',
+            tooltip: 'Zbiera łaskę i składa w ofierze: {good}. Gdy ma też błogosławić, robi to najpierw.',
           },
         },
-        blessOnlyHint: 'Kapłani tylko błogosławią. Zbieranie łaski włączysz w panelu Świątyni.',
+        nobodyGathersHint: 'Żaden Kapłan nie zbiera łaski. Włączysz to w panelu Kapłana, w sekcji Produkcja.',
         cost: 'Koszt rośnie co {step} osób w osadzie.',
         runningTooltip: 'Ten sam obrzęd odprawisz znowu, gdy obecny się skończy.',
         notice: 'Odprawia: {player}',

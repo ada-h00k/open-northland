@@ -1,6 +1,8 @@
 import { formatMessage, messages } from '@open-northland/i18n';
+import type { components } from '@open-northland/sim';
 import { GLYPH } from '@open-northland/ui/icons';
-import { type Counter, createCounter } from '@open-northland/ui/parts/counter';
+import { riteIconMarkup } from '@open-northland/ui/parts/button-icon';
+import { createCounter } from '@open-northland/ui/parts/counter';
 import {
   button,
   element,
@@ -12,13 +14,15 @@ import {
 } from '@open-northland/ui/parts/dom';
 import {
   createRoundButton,
-  type RoundButton,
+  type RoundButtonFace,
   type RoundButtonModel,
 } from '@open-northland/ui/parts/round-button';
 import { createSection } from '@open-northland/ui/parts/section';
+import { createSwitch } from '@open-northland/ui/parts/switch';
 import {
   PRODUCTION_COUNT_MAX,
   PRODUCTION_UNLIMITED,
+  type PriestTaskRow,
   type SettlerPanelModel,
   type SettlerProductionModel,
   type SettlerProductionRow,
@@ -32,7 +36,7 @@ const COUNTER_RANGE = { max: PRODUCTION_COUNT_MAX, unlimited: PRODUCTION_UNLIMIT
  *  out (its counter to ∞ or 0, the other rows untouched): its wording names making for a craft and
  *  gathering for a gatherer, the orders are the same. */
 function goodButton(
-  production: SettlerProductionModel,
+  kind: SettlerProductionModel['kind'],
   row: SettlerProductionRow,
   refused: string | undefined,
 ): RoundButtonModel {
@@ -41,7 +45,7 @@ function goodButton(
   const barred = row.locked ?? refused;
   if (barred !== undefined) return { face, label: row.label, tooltip: barred, enabled: false };
   const label = formatMessage(copy.onlyThisLabel, { good: row.label });
-  const only = production.kind === 'craft' ? copy.onlyThis : copy.gatherOnly;
+  const only = kind === 'craft' ? copy.onlyThis : copy.gatherOnly;
   const toggle = row.count === 0 ? copy.addProduct : copy.removeProduct;
   return { face, label, tooltip: `${only} · ${toggle}` };
 }
@@ -51,13 +55,38 @@ export function toggledProductionCount(count: number): number {
   return count === 0 ? PRODUCTION_UNLIMITED : 0;
 }
 
+/** The picture of each task: the oil a blessing takes, and the grace. */
+const TASK_FACES: Readonly<Record<components.PriestTask, RoundButtonFace>> = {
+  bless: { goodId: 'holy_oil' },
+  grace: { glyph: riteIconMarkup('grace', 'on-prod-row__rite') },
+};
+
+/** The task's button, "only this one" as a good's is. */
+function taskButton(row: PriestTaskRow, refused: string | undefined): RoundButtonModel {
+  const copy = messages().hud.settlerPanel;
+  const face = TASK_FACES[row.task];
+  if (refused !== undefined) return { face, label: row.label, tooltip: refused, enabled: false };
+  const toggle = row.count === 0 ? copy.addProduct : copy.removeProduct;
+  return {
+    face,
+    label: formatMessage(copy.onlyThisLabel, { good: row.label }),
+    tooltip: `${row.tooltip}\n${copy.onlyThisTask} · ${toggle}`,
+  };
+}
+
 interface RowView {
   readonly item: HTMLLIElement;
-  readonly good: RoundButton;
-  readonly name: HTMLElement;
-  readonly counter: Counter;
-  readonly lock: HTMLElement;
-  readonly lockedNote: HTMLElement;
+  /** `refused`: why the seat's orders are refused, undefined while it may give them. */
+  update(production: SettlerProductionModel, index: number, refused: string | undefined): void;
+}
+
+/** Which rows a model shows, whatever they are set to. */
+function rowsKey(production: SettlerProductionModel): string {
+  const keys =
+    production.kind === 'priest'
+      ? production.rows.map((row) => row.task)
+      : production.rows.map((row) => row.goodType);
+  return `${production.kind}:${keys.join(',')}`;
 }
 
 /** The rows a folded Production keeps; the fold is the last resort when the panel would run past the
@@ -65,9 +94,9 @@ interface RowView {
 const PRODUCTION_FOLDED_MAX = 3;
 
 /** Production: one row per product the trade makes or gathers here, the good's button, its name, and
- *  its counter, or for a locked product a lock seal on the good and a note in the counter's place. Open
- *  in full for every person; folds behind its "N more" toggle only when the panel asks, and opens again
- *  for another person. */
+ *  its counter, or for a locked product a lock seal on the good and a note in the counter's place. A
+ *  priest's rows are his tasks, each with a switch. Open in full for every person; folds behind its
+ *  "N more" toggle only when the panel asks, and opens again for another person. */
 export interface ProductionSection {
   readonly element: HTMLElement;
   /** True when the rows changed shape, so the owner asks the frame whether everything fits. */
@@ -104,16 +133,17 @@ export function createProductionSection(
     paintToggle();
   });
 
-  const rowView = (goodType: number): RowView => {
-    const id = (): number => current()?.entityId ?? -1;
+  const id = (): number => current()?.entityId ?? -1;
+
+  const productView = (goodType: number): RowView => {
+    let shownRow: SettlerProductionRow | null = null;
     const item = element('li', 'on-prod-row');
     const good = createRoundButton(
       'good',
       (event) => {
-        const row = current()?.production?.rows.find((candidate) => candidate.goodType === goodType);
         if (event.ctrlKey || event.metaKey) {
-          if (row !== undefined)
-            actions.setProductionCount(id(), goodType, toggledProductionCount(row.count));
+          if (shownRow !== null)
+            actions.setProductionCount(id(), goodType, toggledProductionCount(shownRow.count));
         } else actions.onlyProduct(id(), goodType);
       },
       deps.icons,
@@ -125,7 +155,64 @@ export function createProductionSection(
     lock.setAttribute('aria-hidden', 'true');
     const lockedNote = element('span', 'on-prod-row__locked');
     item.append(good.element, lock, name, counter.element, lockedNote);
-    return { item, good, name, counter, lock, lockedNote };
+    return {
+      item,
+      update(production, index, refused): void {
+        const row = production.kind === 'priest' ? undefined : production.rows[index];
+        if (row === undefined) return;
+        shownRow = row;
+        const copy = messages().hud.settlerPanel;
+        good.update(goodButton(production.kind, row, refused));
+        write(name, row.label);
+        setClass(item, 'on-prod-row--locked', row.locked !== null);
+        setClass(item, 'on-prod-row--stopped', row.count === 0);
+        setHidden(lock, row.locked === null);
+        setHidden(lockedNote, row.locked === null);
+        if (row.locked !== null) {
+          write(lockedNote, copy.productLocked);
+          setTip(lockedNote, row.locked);
+        }
+        setHidden(counter.element, row.locked !== null);
+        counter.update({
+          value: row.count,
+          lessLabel: formatMessage(copy.less, { good: row.label }),
+          moreLabel: formatMessage(copy.more, { good: row.label }),
+          lessTooltip: copy.lessTooltip,
+          moreTooltip: copy.moreTooltip,
+          ...counterRefusal(refused),
+        });
+      },
+    };
+  };
+
+  const taskView = ({ task, label, tooltip }: PriestTaskRow): RowView => {
+    const item = element('li', 'on-prod-row');
+    let on = true;
+    const order = (next: components.PriestTaskOrder): void => actions.setPriestTask(id(), task, next);
+    const turn = (next: boolean): void => order(next ? 'on' : 'off');
+    const face = createRoundButton(
+      'good',
+      (event) => {
+        if (event.ctrlKey || event.metaKey) turn(!on);
+        else order('only');
+      },
+      deps.icons,
+    );
+    const name = element('span', 'on-prod-row__name', label);
+    const toggle = createSwitch(label, tooltip, turn);
+    item.append(face.element, name, toggle.element);
+    return {
+      item,
+      update(production, index, refused): void {
+        const row = production.kind === 'priest' ? production.rows[index] : undefined;
+        if (row === undefined) return;
+        on = row.count > 0;
+        face.update(taskButton(row, refused));
+        setClass(item, 'on-prod-row--stopped', !on);
+        setTip(toggle.element, refused ?? tooltip);
+        toggle.update(on, refused === undefined);
+      },
+    };
   };
 
   return {
@@ -138,38 +225,20 @@ export function createProductionSection(
         open = true;
         folded = false;
       }
-      const copy = messages().hud;
-      title.update(copy.production);
-      const key = `${production.kind}:${production.rows.map((row) => row.goodType).join(',')}`;
+      title.update(messages().hud.production);
+      const key = rowsKey(production);
       const reshaped = key !== shown;
       if (reshaped) {
         shown = key;
-        rows = production.rows.map((row) => rowView(row.goodType));
+        rows =
+          production.kind === 'priest'
+            ? production.rows.map(taskView)
+            : production.rows.map((row) => productView(row.goodType));
         list.replaceChildren(...rows.map((view) => view.item));
       }
       paintToggle();
-      production.rows.forEach((row, index) => {
-        const view = rows[index];
-        if (view === undefined) return;
-        view.good.update(goodButton(production, row, model.ordersRefused));
-        write(view.name, row.label);
-        setClass(view.item, 'on-prod-row--locked', row.locked !== null);
-        setClass(view.item, 'on-prod-row--stopped', row.count === 0);
-        setHidden(view.lock, row.locked === null);
-        setHidden(view.lockedNote, row.locked === null);
-        if (row.locked !== null) {
-          write(view.lockedNote, copy.settlerPanel.productLocked);
-          setTip(view.lockedNote, row.locked);
-        }
-        setHidden(view.counter.element, row.locked !== null);
-        view.counter.update({
-          value: row.count,
-          lessLabel: formatMessage(copy.settlerPanel.less, { good: row.label }),
-          moreLabel: formatMessage(copy.settlerPanel.more, { good: row.label }),
-          lessTooltip: copy.settlerPanel.lessTooltip,
-          moreTooltip: copy.settlerPanel.moreTooltip,
-          ...counterRefusal(model.ordersRefused),
-        });
+      rows.forEach((view, index) => {
+        view.update(production, index, model.ordersRefused);
       });
       return fresh || reshaped;
     },

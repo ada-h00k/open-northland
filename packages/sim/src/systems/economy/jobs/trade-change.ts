@@ -24,6 +24,7 @@ import {
   ownerOf,
   PickupClaim,
   Position,
+  PriestTasks,
   ProductionCounters,
   recordGearDiscarded,
   Settler,
@@ -147,7 +148,10 @@ function retireTradeState(
   else formCarriedGoods(world, ctx, e); // the bag of a new soldier forms what only a soldier may hold
   syncWorkFlagToJob(world, ctx, e, jobType);
   // The counters name the old trade's goods; a re-order into the same trade keeps them.
-  if (tradeChanged) world.remove(e, ProductionCounters);
+  if (tradeChanged) {
+    world.remove(e, ProductionCounters);
+    world.remove(e, PriestTasks);
+  }
 }
 
 /** A profession already practised by this settler remains available after retraining. */

@@ -739,7 +739,7 @@ export const WORLD: ArticleGroup = {
           h: 'Riten der Byzantiner',
         },
         {
-          p: 'Die Priester eines byzantinischen Tempels opfern [[good:coin|Münzen]], die sie und der Träger bringen, und sammeln Gnade. Jede Münze gibt {{nation.byzantine.graceCoin}} Gnade, und der Vorrat, einer für alle deine Tempel, fasst {{nation.byzantine.graceMax}}. Im Fenster des Tempels wählst du, ob die Priester zuerst segnen, zuerst Gnade sammeln oder nur segnen. Mit Gnade bezahlst du die Riten, die du abhältst, wann du willst: mit den Schaltflächen unter Aktionen. Wen sie betreffen, den umgibt ein Schein.',
+          p: 'Die Priester eines byzantinischen Tempels opfern [[good:coin|Münzen]], die sie und der Träger bringen, und sammeln Gnade. Jede Münze gibt {{nation.byzantine.graceCoin}} Gnade, und der Vorrat, einer für alle deine Tempel, fasst {{nation.byzantine.graceMax}}. Für jeden Priester wählst du in seinem Fenster unter Produktion, ob er Soldaten segnet oder Gnade sammelt. Soll er beides tun, segnet er zuerst. Mit Gnade bezahlst du die Riten, die du abhältst, wann du willst: mit den Schaltflächen unter Aktionen. Wen sie betreffen, den umgibt ein Schein.',
         },
         {
           table: {

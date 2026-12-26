@@ -58,12 +58,12 @@ export function createHerdQuestion(deps: HerdQuestionDeps): HerdQuestion {
     if (ent === undefined) return null;
     const tribe = settlerTribeOf(ent);
     if (deps.content.tribes.find((row) => row.typeId === tribe)?.mixedHerd === undefined) return null;
-    const species = deps
-      .productionOf(snapshot, ent)
-      ?.rows.filter(
-        (row) => row.locked === null && systems.livestockTribeOfGood(deps.content, row.goodType) !== null,
-      );
-    if (species === undefined || species.length === 0) return null;
+    const production = deps.productionOf(snapshot, ent);
+    if (production === null || production.kind === 'priest') return null;
+    const species = production.rows.filter(
+      (row) => row.locked === null && systems.livestockTribeOfGood(deps.content, row.goodType) !== null,
+    );
+    if (species.length === 0) return null;
     sent = sent.filter((held) => snapshot.tick - held.tick <= PENDING_TICKS);
     return sent.reduce<readonly SettlerProductionRow[]>(
       (rows, held) => (held.id === id ? afterPress(rows, held.press) : rows),

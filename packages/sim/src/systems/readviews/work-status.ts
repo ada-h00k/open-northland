@@ -33,7 +33,7 @@ import { craftablePool } from '../economy/production/craftable-pool.js';
 import { canStartCycle, outputRoomForCycles, waitingForRecipeInput } from '../economy/production/cycles.js';
 import { sandstormPowerOf, stormChargeOf } from '../economy/production/storm-charge.js';
 import { liveHaulFlag, liveWorkFlag } from '../economy/work-flag.js';
-import { holdsBlessingOil, templeHasOil } from '../lifecycle/temple/index.js';
+import { doesPriestTask, graceHold, holdsBlessingOil, templeHasOil } from '../lifecycle/temple/index.js';
 import { marketHasDeal, marketPurseFull } from '../market/index.js';
 import { operatorRecipeEnabled } from '../progression/index.js';
 import { jobCanBuild } from '../settlers/atomics/start.js';
@@ -147,6 +147,12 @@ export type WorkStatus =
   | { readonly kind: 'nobodyToBless' }
   /** A priest waiting for oil neither his temple nor a store in reach has. */
   | { readonly kind: 'noBlessingOil' }
+  /** A priest who only gathers grace, while his owner's pool is full. */
+  | { readonly kind: 'graceFull' }
+  /** A priest who only gathers grace, waiting for the good he burns for it. */
+  | { readonly kind: 'noGraceOffering'; readonly goodType: number }
+  /** A priest whose owner took every task off him. */
+  | { readonly kind: 'noPriestTask' }
   /** A hunter's prey search finds no free game in its hunting ground. */
   | { readonly kind: 'noGame' }
   /** The only game in a hunter's ground stands across a terrain seam or was given up as unreachable. */
@@ -205,6 +211,10 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
   }
   if (isPriestJob(ctx.content, jobType) && isFinishedPrayerSite(world, ctx, workplace, PRAYER_SITE.temple)) {
     if (!world.has(entity, IdleStand)) return undefined;
+    if (!doesPriestTask(world, entity, workplace, 'bless')) {
+      if (!doesPriestTask(world, entity, workplace, 'grace')) return { kind: 'noPriestTask' };
+      return graceHold(world, ctx, workplace);
+    }
     const oiled = holdsBlessingOil(world, entity) || templeHasOil(world, workplace);
     return { kind: oiled ? 'nobodyToBless' : 'noBlessingOil' };
   }

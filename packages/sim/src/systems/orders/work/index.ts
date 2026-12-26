@@ -10,6 +10,7 @@ export {
 export {
   clearHaulFlag,
   setGatherGood,
+  setPriestTask,
   setProductionCount,
   setProductionGoods,
   setWorkFlag,

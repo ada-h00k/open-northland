@@ -60,6 +60,8 @@ export function workStatusDetail(ctx: UnitPanelModelContext, status: SettlerWork
       return formatMessage(copy.constructionShort, {
         goods: status.goodTypes.map((good) => goodLabel(ctx, good)).join(', '),
       });
+    case 'noGraceOffering':
+      return formatMessage(copy.noGraceOffering, { good: goodLabel(ctx, status.goodType) });
     case 'noOutputDestination':
       return formatMessage(copy.outputDestination[status.reason], { good: goodLabel(ctx, status.goodType) });
     case 'unknown':
@@ -69,6 +71,8 @@ export function workStatusDetail(ctx: UnitPanelModelContext, status: SettlerWork
     case 'nothingToCarry':
     case 'nobodyToBless':
     case 'noBlessingOil':
+    case 'graceFull':
+    case 'noPriestTask':
     case 'marketNoOrders':
     case 'marketQuiet':
     case 'marketPurseFull':

@@ -1,5 +1,11 @@
+import { JOB_PRIEST } from '@open-northland/content/catalog/jobs';
 import { components, entitiesWith, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
-import { ownerPlayerOf, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
+import {
+  ownerPlayerOf,
+  type SnapshotEntity,
+  settlerJobType,
+  staffOf,
+} from '@open-northland/world/game/snapshot/index';
 import { goodLabel, houseNationOf, type UnitPanelModelContext } from './context.js';
 
 type TempleRitesRule = NonNullable<UnitPanelModelContext['tribes'][number]['templeRites']>;
@@ -17,8 +23,9 @@ export interface RiteModel {
 export interface TempleRitesModel {
   /** The name of the good the priests burn. */
   readonly good: string;
-  /** What this temple's priests are set to. */
-  readonly duty: components.PriestDuty;
+  /** This temple's priests, and those of them set to gather grace. */
+  readonly priests: number;
+  readonly gatherers: number;
   /** The grace gathered; its most is in the rules. */
   readonly grace: number;
   readonly rites: readonly RiteModel[];
@@ -44,22 +51,27 @@ function graceOf(snapshot: WorldSnapshot, player: number): Readonly<components.S
   return undefined;
 }
 
+function gathersGrace(priest: SnapshotEntity): boolean {
+  return (priest.components.PriestTasks as components.PriestTaskSet | undefined)?.grace !== false;
+}
+
 /** The rites of `ent`'s owner, null for any house the sim keeps none on. */
 export function templeRitesModel(
   ctx: Pick<UnitPanelModelContext, 'goods' | 'tribes' | 'houseNation'>,
   snapshot: WorldSnapshot,
   ent: SnapshotEntity,
 ): TempleRitesModel | null {
-  const held = ent.components.TempleRites as { readonly duty: components.PriestDuty } | undefined;
   const owner = ownerPlayerOf(ent);
-  if (held === undefined || owner === undefined) return null;
+  if (ent.components.TempleRites === undefined || owner === undefined) return null;
   const nation = houseNationOf(ctx, ent);
   const rules = ctx.tribes.find((tribe) => tribe.typeId === nation)?.templeRites;
   const grace = graceOf(snapshot, owner);
   if (rules === undefined || grace === undefined) return null;
+  const priests = staffOf(snapshot, ent.id).filter((e) => settlerJobType(e) === JOB_PRIEST);
   return {
     good: goodLabel(ctx, rules.goodType),
-    duty: held.duty,
+    priests: priests.length,
+    gatherers: priests.filter(gathersGrace).length,
     grace: grace.amount,
     rites: components.RITES.map((rite) => ({
       rite,
