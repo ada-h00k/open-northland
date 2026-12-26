@@ -7,7 +7,7 @@ import {
   type SoldierArmor,
   type SoldierFamily,
 } from '@open-northland/content/catalog/soldier-classes';
-import { bcp47Tag, formatMessage, messages } from '@open-northland/i18n';
+import { bcp47Tag, formatMessage, goodName, messages } from '@open-northland/i18n';
 import { GLYPH, RESIDENTS_TOKEN } from '@open-northland/ui/icons';
 import {
   button,
@@ -21,9 +21,9 @@ import {
 import { type DropdownEntry, type DropdownHandle, dropdownControl } from '@open-northland/ui/parts/dropdown';
 import { createFigureOverlay, type FigureHolder } from '@open-northland/ui/parts/figure-overlay';
 import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
+import { createSegmented } from '@open-northland/ui/parts/segmented';
 import { quietTextField } from '@open-northland/ui/parts/text-field';
 import { centralWindowPlacer, createHudWindow } from '@open-northland/ui/window';
-import { GIVE_SWITCH_GOODS, type GiveSwitchId } from '@open-northland/world/game/assistant-grant-ids';
 import { productSelectionLabel } from '../details-panel/model/settler-work.js';
 import { type FigureBox, type FigureSlot, NO_FIGURE_SLOTS } from '../figures/live-figures.js';
 import type { CanBecomeOption } from '../tool-panel/residents/can-become.js';
@@ -31,6 +31,8 @@ import {
   filtersActive,
   filtersRemembered,
   INITIAL_RESIDENTS_STATE,
+  isUngivenItem,
+  itemMayLack,
   listResidents,
   NO_RESIDENT_FILTERS,
   type PickGesture,
@@ -41,11 +43,13 @@ import {
   RESIDENT_LACKS,
   type ResidentFilters,
   type ResidentGroup,
+  type ResidentItemId,
   type ResidentLack,
   type ResidentListing,
   type ResidentRow,
   type ResidentSortKey,
   type ResidentsWindowState,
+  residentItemGoods,
   sameTradePick,
   sortResidents,
   type TradePick,
@@ -68,6 +72,10 @@ const LACK_GLYPH: Readonly<Record<ResidentLack, string>> = {
   children: GLYPH.cradle,
   weapon: GLYPH.blade,
 };
+
+/** Whether the item filter lists the people who go without the good or those who carry it. */
+const ITEM_SIDES = ['lacking', 'held'] as const;
+type ItemSide = (typeof ITEM_SIDES)[number];
 
 const SORT_KEYS: readonly ResidentSortKey[] = ['name', 'profession', 'workplace', 'lacks'];
 
@@ -102,7 +110,7 @@ export interface ResidentsWindowDeps {
   readonly trades: readonly CanBecomeOption[];
   /** Whether the seat can come by the carried good at all: its nation makes it or it lies in store. The
    *  item list adds the ones somebody carries. */
-  readonly itemOffered: (id: GiveSwitchId) => boolean;
+  readonly itemOffered: (id: ResidentItemId) => boolean;
   /** The unit controls' selection, which the rows light for; `version` moves with every change. */
   readonly selection: { readonly ids: () => ReadonlySet<number>; readonly version: () => number };
   /** A row or the whole shown list was picked: `extend` adds to the selected group and the window
@@ -181,10 +189,16 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
   query.placeholder = copy.searchPlaceholder;
   query.setAttribute('aria-label', copy.searchLabel);
   quietTextField(query);
-  // The caption sits in the dropdown's own field, so the list opens under both.
+  const captionOf = (caption: string): HTMLElement => {
+    const text = element('span', '');
+    text.textContent = caption;
+    return text;
+  };
+  // The caption, or what stands for it, sits in the dropdown's own field, so the list opens under both.
   const selectField = <T extends string>(
     caption: string,
     onPick: (key: T | '') => void,
+    lead = captionOf(caption),
   ): DropdownHandle<T | ''> => {
     const dropdown = dropdownControl<T | ''>({
       label: caption,
@@ -195,9 +209,7 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
       ...(deps.icons === undefined ? {} : { icons: deps.icons }),
     });
     dropdown.root.classList.add('on-res-field');
-    const text = element('span', '');
-    text.textContent = caption;
-    dropdown.root.prepend(text);
+    dropdown.root.prepend(lead);
     find.append(dropdown.root);
     return dropdown;
   };
@@ -211,11 +223,20 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
       canBecome: deps.trades.find((trade) => tradePickKey(trade.pick) === key)?.pick ?? null,
     });
   });
-  // The carried goods are too many for chips, so one is picked from a list.
-  const itemSelect = selectField<GiveSwitchId>(copy.item.label, (id) => {
-    setFilters({ ...state.filters, item: id === '' ? null : id });
+  // The carried goods are too many for chips, so one is picked from a list, behind a switch between the
+  // people who go without it and those who carry it.
+  const itemSide = createSegmented<ItemSide>(ITEM_SIDES, copy.item.label, (side) => {
+    deps.cue('confirm');
+    setFilters({ ...state.filters, itemHeld: side === 'held' });
   });
-  const itemName = (id: GiveSwitchId): string => messages().hud.assistant.switches[id].label;
+  itemSide.element.classList.add('on-segmented--auto');
+  const itemSelect = selectField<ResidentItemId>(
+    copy.item.label,
+    (id) => setFilters({ ...state.filters, item: id === '' ? null : id }),
+    itemSide.element,
+  );
+  const itemName = (id: ResidentItemId): string =>
+    isUngivenItem(id) ? goodName({ id }) : messages().hud.assistant.switches[id].label;
   const professionGroups = professionChoices(
     pickerEntries(),
     () => true,
@@ -560,20 +581,24 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
   };
 
   let shownItems = '';
-  /** The item list: the goods the seat can come by, each with how many of the listed people go without
-   *  it. The picked one stays listed, so the filter never clears itself under the player. */
-  const showItems = (all: readonly ResidentRow[], counts: ReadonlyMap<GiveSwitchId, number>): void => {
-    const picked = state.filters.item;
+  /** The item list: the goods the seat can come by, each with how many of the listed people go without or
+   *  carry it. The picked one stays listed, so the filter never clears itself under the player. */
+  const showItems = (all: readonly ResidentRow[], counts: ReadonlyMap<ResidentItemId, number>): void => {
+    const { item: picked, itemHeld } = state.filters;
+    itemSide.update(copy.item.sides, itemHeld ? 'held' : 'lacking');
     const carried = new Set(all.flatMap((row) => row.carries));
     const groups = [...RESIDENT_ITEMS]
       .map(([group, ids]) => ({
         group: copy.item.groups[group],
         choices: ids
-          .filter((id) => id === picked || carried.has(id) || deps.itemOffered(id))
+          .filter(
+            (id) =>
+              id === picked || ((itemHeld || itemMayLack(id)) && (carried.has(id) || deps.itemOffered(id))),
+          )
           .map((id) => ({
             id,
             label: itemName(id),
-            goodId: GIVE_SWITCH_GOODS[id][0],
+            goodId: residentItemGoods(id)[0],
             detail: String(counts.get(id) ?? 0),
           })),
       }))
@@ -581,7 +606,7 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
     const key = JSON.stringify(groups);
     if (shownItems !== key) {
       shownItems = key;
-      itemSelect.setEntries([{ id: '', label: copy.item.none }, ...groups]);
+      itemSelect.setEntries([{ id: '', label: copy.item.none, short: copy.item.pick }, ...groups]);
       itemSelect.setDisabled(groups.length === 0);
     }
     itemSelect.setActive(picked ?? '');
@@ -615,7 +640,11 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
       ...filters.lacks.map((id) =>
         formatMessage(copy.lackTitle, { what: copy.lacks[id] }).toLocaleLowerCase(locale),
       ),
-      filters.item === null ? '' : formatMessage(copy.filterItem, { name: itemName(filters.item) }),
+      filters.item === null
+        ? ''
+        : formatMessage(filters.itemHeld ? copy.filterItemHeld : copy.filterItem, {
+            name: itemName(filters.item),
+          }),
       filters.profession === '' ? '' : formatMessage(copy.filterJob, { name: filters.profession }),
       filters.canBecome === null
         ? ''

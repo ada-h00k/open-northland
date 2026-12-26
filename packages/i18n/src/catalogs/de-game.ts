@@ -1741,9 +1741,23 @@ export const deGame = {
         weapon: 'Waffe',
       },
       item: {
-        label: 'Ohne Gegenstand',
+        label: 'Gegenstand',
         none: 'Nicht gewählt',
-        groups: { food: 'Essen und Trinken', healing: 'Heilung', fight: 'Kampf', amulets: 'Amulette' },
+        pick: 'Gegenstand wählen',
+        sides: {
+          lacking: {
+            label: 'Ohne',
+            tooltip: 'Leute, denen der gewählte Gegenstand nützen würde und die ihn nicht haben',
+          },
+          held: { label: 'Mit', tooltip: 'Leute, die den gewählten Gegenstand bei sich tragen' },
+        },
+        groups: {
+          work: 'Für die Arbeit',
+          food: 'Essen und Trinken',
+          healing: 'Heilung',
+          fight: 'Kampf',
+          amulets: 'Amulette',
+        },
       },
       lackTitle: '{what}: nicht vorhanden',
       lackCount: '{what}: nicht vorhanden · {count}',
@@ -1762,6 +1776,7 @@ export const deGame = {
       filterJob: 'Beruf: {name}',
       filterWeapon: 'Waffe: {name}',
       filterItem: 'ohne Gegenstand: {name}',
+      filterItemHeld: 'mit Gegenstand: {name}',
       filterCanBecome: 'möglicher Beruf: {name}',
       filterQuery: '„{query}“',
       clear: 'Filter zurücksetzen',

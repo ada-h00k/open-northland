@@ -30,7 +30,13 @@ import {
 } from '@open-northland/world/game/snapshot/index';
 import { vehicleLabel } from '@open-northland/world/game/technology';
 import type { ProductSelection } from '../../details-panel/model/settler-work.js';
-import type { ResidentKind, ResidentLack, ResidentRow } from './rows.js';
+import {
+  type ResidentKind,
+  type ResidentLack,
+  type ResidentRow,
+  UNGIVEN_ITEMS,
+  type UngivenItemId,
+} from './rows.js';
 
 export interface ResidentsProjectionContext {
   readonly localPlayer: number;
@@ -61,6 +67,18 @@ function wornSlots(ent: SnapshotEntity): WornSlots {
     weapon: held(eq?.weapon),
     armor: num((eq?.armor as { goodType?: unknown } | null | undefined)?.goodType),
   };
+}
+
+/** The entries of `itemOfGood` (by good type) in the bag of `ent`. */
+function bagItems<T>(ent: SnapshotEntity, itemOfGood: ReadonlyMap<number, T>): readonly T[] {
+  const { misc } = (ent.components.Equipment ?? {}) as { misc?: unknown };
+  if (!Array.isArray(misc)) return [];
+  const held = new Set<T>();
+  for (const slot of misc as readonly ({ goodType?: unknown } | null)[]) {
+    const item = itemOfGood.get(num(slot?.goodType) ?? -1);
+    if (item !== undefined) held.add(item);
+  }
+  return [...held];
 }
 
 export function residentKindOf(
@@ -208,6 +226,11 @@ function hasGrowingChild(snapshot: WorldSnapshot, ent: SnapshotEntity): boolean 
  */
 export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionContext): ResidentRow[] {
   const nameCtx = { jobs: ctx.content.jobs, mapText: ctx.mapText };
+  const ungiven = new Map<number, UngivenItemId>();
+  for (const id of UNGIVEN_ITEMS) {
+    const good = ctx.content.goods.find((each) => each.id === id);
+    if (good !== undefined) ungiven.set(good.typeId, id);
+  }
   const rows: ResidentRow[] = [];
   for (const ent of settlersOwnedBy(snapshot, ctx.localPlayer)) {
     if (isWildlife(ent)) continue;
@@ -241,7 +264,7 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
       products: kind === 'worker' ? (ctx.products?.(snapshot, ent) ?? null) : null,
       lacks: lacksOf(ctx, snapshot, ent, kind, jobType, worn, gear),
       missing: gear.lacks,
-      carries: gear.holds,
+      carries: [...gear.holds, ...bagItems(ent, ungiven)],
     });
   }
   return rows;

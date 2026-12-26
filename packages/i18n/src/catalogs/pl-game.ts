@@ -1625,9 +1625,23 @@ export const plGame = {
         weapon: 'broni',
       },
       item: {
-        label: 'Bez przedmiotu',
+        label: 'Przedmiot',
         none: 'Nie wybrano',
-        groups: { food: 'Jedzenie i napoje', healing: 'Leczenie', fight: 'Walka', amulets: 'Amulety' },
+        pick: 'Wybierz przedmiot',
+        sides: {
+          lacking: {
+            label: 'Bez',
+            tooltip: 'Ludzie, którym wybrany przedmiot by się przydał, a go nie mają',
+          },
+          held: { label: 'Ma', tooltip: 'Ludzie, którzy mają wybrany przedmiot przy sobie' },
+        },
+        groups: {
+          work: 'Do pracy',
+          food: 'Jedzenie i napoje',
+          healing: 'Leczenie',
+          fight: 'Walka',
+          amulets: 'Amulety',
+        },
       },
       lackTitle: 'Bez {what}',
       lackCount: 'Bez {what}: {count}',
@@ -1641,6 +1655,7 @@ export const plGame = {
       filterJob: 'zawód: {name}',
       filterWeapon: 'broń: {name}',
       filterItem: 'bez przedmiotu: {name}',
+      filterItemHeld: 'ma przedmiot: {name}',
       filterCanBecome: 'może zostać: {name}',
       filterQuery: '„{query}”',
       clear: 'Wyczyść filtry',

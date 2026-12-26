@@ -7,7 +7,7 @@ import {
 import { compareLabels } from '@open-northland/i18n';
 import { TICKS_PER_SECOND } from '@open-northland/sim';
 import { hasWords, searchWords } from '@open-northland/ui/parts/name-search';
-import type { GiveSwitchId } from '@open-northland/world/game/assistant-grant-ids';
+import { GIVE_SWITCH_GOODS, type GiveSwitchId } from '@open-northland/world/game/assistant-grant-ids';
 import type { ProductSelection } from '../../details-panel/model/settler-work.js';
 
 /** Who a resident is, as the original subjects window groups its people: one group each. */
@@ -40,19 +40,40 @@ export const RESIDENT_LACKS = [
 export type ResidentLack = (typeof RESIDENT_LACKS)[number];
 
 /** The headings of the item list, in its order. */
-export const RESIDENT_ITEM_GROUPS = ['food', 'healing', 'fight', 'amulets'] as const;
+export const RESIDENT_ITEM_GROUPS = ['work', 'food', 'healing', 'fight', 'amulets'] as const;
 export type ResidentItemGroup = (typeof RESIDENT_ITEM_GROUPS)[number];
 
-/** Where the item list files each of the assistant's give switches; null for one a lack chip covers. */
-const ITEM_GROUP_OF: Readonly<Record<GiveSwitchId, ResidentItemGroup | null>> = {
-  giveBoots: null,
-  giveWoodenTools: null,
-  giveIronTools: null,
-  giveParchment: null,
+/** The carried goods no give switch of the assistant hands out, by slug: found, packed by the bearer himself
+ *  or no longer made. */
+export const UNGIVEN_ITEMS = [
+  'provisions',
+  'potion_food_big',
+  'potion_food_small',
+  'potion_stamina_big',
+  'potion_stamina_small',
+  'amulet_food',
+  'amulet_stamina',
+  'amulet_frost',
+] as const;
+export type UngivenItemId = (typeof UNGIVEN_ITEMS)[number];
+
+/** An entry of the item list: one of the assistant's give switches, or a good outside them. */
+export type ResidentItemId = GiveSwitchId | UngivenItemId;
+
+const ITEM_GROUP_OF: Readonly<Record<ResidentItemId, ResidentItemGroup>> = {
+  giveBoots: 'work',
+  giveIronTools: 'work',
+  giveWoodenTools: 'work',
+  giveParchment: 'work',
   giveFood: 'food',
   giveMead: 'food',
+  provisions: 'food',
   giveBeer: 'food',
   giveSpice: 'food',
+  potion_food_big: 'food',
+  potion_food_small: 'food',
+  potion_stamina_big: 'food',
+  potion_stamina_small: 'food',
   giveHealingPotions: 'healing',
   giveHealingBalm: 'healing',
   giveBerserkerBrew: 'fight',
@@ -66,15 +87,33 @@ const ITEM_GROUP_OF: Readonly<Record<GiveSwitchId, ResidentItemGroup | null>> = 
   giveCriticalHitAmulet: 'amulets',
   giveSpeedAmulet: 'amulets',
   giveWandererAmulet: 'amulets',
+  amulet_frost: 'amulets',
+  amulet_food: 'amulets',
+  amulet_stamina: 'amulets',
 };
 
-/** The carried goods the item list picks from under each heading, as the assistant's switches name them. */
-export const RESIDENT_ITEMS: ReadonlyMap<ResidentItemGroup, readonly GiveSwitchId[]> = new Map(
+/** The carried goods the item list picks from under each heading. */
+export const RESIDENT_ITEMS: ReadonlyMap<ResidentItemGroup, readonly ResidentItemId[]> = new Map(
   RESIDENT_ITEM_GROUPS.map((group) => [
     group,
-    (Object.keys(ITEM_GROUP_OF) as GiveSwitchId[]).filter((id) => ITEM_GROUP_OF[id] === group),
+    (Object.keys(ITEM_GROUP_OF) as ResidentItemId[]).filter((id) => ITEM_GROUP_OF[id] === group),
   ]),
 );
+
+export function isUngivenItem(id: ResidentItemId): id is UngivenItemId {
+  return (UNGIVEN_ITEMS as readonly string[]).includes(id);
+}
+
+/** The goods an entry stands for, by slug, the one its icon shows first. */
+export function residentItemGoods(id: ResidentItemId): readonly [string, ...string[]] {
+  return isUngivenItem(id) ? [id] : GIVE_SWITCH_GOODS[id];
+}
+
+/** Whether the list offers `id` when it picks the people who go without it: the lack chips cover the work
+ *  gear, and nobody counts as going without a good no switch hands out. */
+export function itemMayLack(id: ResidentItemId): boolean {
+  return ITEM_GROUP_OF[id] !== 'work' && !isUngivenItem(id);
+}
 
 /** One person of the seat, as the window lists them. Plain data: the projection owns the sim reads. */
 export interface ResidentRow {
@@ -102,10 +141,9 @@ export interface ResidentRow {
   /** What a worker is set to make, as the hover card reads it; null for anyone else. */
   readonly products: ProductSelection | null;
   readonly lacks: readonly ResidentLack[];
-  /** The carried goods that would do something for them and that they go without, and the ones they carry,
-   *  as the assistant's give switches. */
-  readonly missing: readonly GiveSwitchId[];
-  readonly carries: readonly GiveSwitchId[];
+  /** The carried goods that would do something for them and that they go without, and the ones they carry. */
+  readonly missing: readonly ResidentItemId[];
+  readonly carries: readonly ResidentItemId[];
 }
 
 const GROUP_TEST: Readonly<Record<ResidentGroup, (row: ResidentRow) => boolean>> = {
@@ -149,8 +187,9 @@ export function sameTradePick(a: TradePick | null, b: TradePick | null): boolean
 export interface ResidentFilters {
   readonly group: ResidentGroup;
   readonly lacks: readonly ResidentLack[];
-  /** The carried good the listed people go without; null applies no such filter. */
-  readonly item: GiveSwitchId | null;
+  /** The good the listed people go without, or carry with `itemHeld`; null applies no such filter. */
+  readonly item: ResidentItemId | null;
+  readonly itemHeld: boolean;
   /** The soldiers' weapon family to keep, picked under the soldiers group; null keeps every one. */
   readonly weapon: SoldierFamily | null;
   /** The soldiers' armour to keep, picked beside the weapon; null keeps every one. */
@@ -168,6 +207,7 @@ export const NO_RESIDENT_FILTERS: ResidentFilters = {
   group: 'all',
   lacks: [],
   item: null,
+  itemHeld: false,
   weapon: null,
   armor: null,
   free: false,
@@ -203,6 +243,11 @@ interface FilterVerdict {
   readonly rest: boolean;
 }
 
+/** The goods an item pick finds `row` by. */
+function itemsAsked(row: ResidentRow, filters: ResidentFilters): readonly ResidentItemId[] {
+  return filters.itemHeld ? row.carries : row.missing;
+}
+
 /**
  * `canBecome` answers the trade filter for a row: the sim's own rule, asked only while that filter is
  * set and only of a grown man, since the sim's trade orders refuse a child and a woman before that
@@ -223,7 +268,7 @@ function verdictOf(
   const named = hasWords(`${row.name}\n${row.profession}\n${row.trade}\n${row.workplace}`, words);
   return {
     lacks: filters.lacks.every((lack) => row.lacks.includes(lack)),
-    item: filters.item === null || row.missing.includes(filters.item),
+    item: filters.item === null || itemsAsked(row, filters).includes(filters.item),
     weapon: filters.weapon === null || row.weapon === filters.weapon,
     armor: filters.armor === null || row.armor === filters.armor,
     free: !filters.free || !row.posted,
@@ -235,8 +280,9 @@ function verdictOf(
 export interface ResidentCounts {
   readonly groups: Readonly<Record<ResidentGroup, number>>;
   readonly lacks: Readonly<Record<ResidentLack, number>>;
-  /** What each pick of the item list would list; a good nobody listed goes without has no entry. */
-  readonly items: ReadonlyMap<GiveSwitchId, number>;
+  /** What each pick of the item list would list, going without or carrying as the filter asks; a good no
+   *  listed person answers to has no entry. */
+  readonly items: ReadonlyMap<ResidentItemId, number>;
   readonly weapons: Readonly<Record<SoldierFamily, number>>;
   readonly armors: Readonly<Record<SoldierArmor, number>>;
   /** What the free chip would list: the soldiers no post holds, under the weapon and armour picks. */
@@ -265,7 +311,7 @@ export function listResidents(
   const lacks = Object.fromEntries(RESIDENT_LACKS.map((id) => [id, 0])) as Record<ResidentLack, number>;
   const weapons = Object.fromEntries(SOLDIER_FAMILIES.map((id) => [id, 0])) as Record<SoldierFamily, number>;
   const armors = Object.fromEntries(SOLDIER_ARMORS.map((id) => [id, 0])) as Record<SoldierArmor, number>;
-  const items = new Map<GiveSwitchId, number>();
+  const items = new Map<ResidentItemId, number>();
   let free = 0;
   const professions = new Map<string, number>();
   const shown: ResidentRow[] = [];
@@ -277,7 +323,7 @@ export function listResidents(
     const grouped = inGroup(row, filters.group);
     const geared = verdict.weapon && verdict.armor && verdict.free;
     if (grouped && geared && verdict.profession) {
-      for (const id of row.missing) items.set(id, (items.get(id) ?? 0) + 1);
+      for (const id of itemsAsked(row, filters)) items.set(id, (items.get(id) ?? 0) + 1);
     }
     if (!verdict.item) continue;
     if (verdict.profession) {

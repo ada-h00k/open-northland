@@ -2976,7 +2976,7 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-res-field input::placeholder {
   color: #9aa392;
 }
-.on-hud .on-res-field > span {
+.on-hud .on-res-field > span:not(.on-segmented) {
   font: 700 10.5px var(--font-body);
   letter-spacing: 0.1em;
   text-transform: uppercase;

@@ -1,4 +1,5 @@
 import { TICKS_PER_SECOND } from '@open-northland/sim';
+import { sandboxContent } from '@open-northland/world/game/sandbox/content/index';
 import { describe, expect, it } from 'vitest';
 import {
   FILTER_MEMORY_SECONDS,
@@ -7,7 +8,9 @@ import {
   listResidents,
   NO_RESIDENT_FILTERS,
   pickedGroup,
+  RESIDENT_ITEMS,
   type ResidentRow,
+  residentItemGoods,
   type TradePick,
 } from '../../../../src/hud/tool-panel/residents/rows.js';
 
@@ -125,6 +128,29 @@ describe('residents list filters', () => {
     expect(mead.counts.groups.soldiers).toBe(0);
     expect(list({ item: 'giveMead', lacks: ['shoes'] }).shown.map((p) => p.id)).toEqual([1]);
     expect(filtersActive({ ...NO_RESIDENT_FILTERS, item: 'giveMead' })).toBe(true);
+  });
+
+  it('turned round, finds the people who carry the item and counts the carriers of every other', () => {
+    const men = [
+      row(1, { carries: ['giveMead', 'amulet_frost'], missing: ['givePoison'] }),
+      row(2, { missing: ['giveMead'] }),
+      row(3, { kind: 'soldier', carries: ['giveMead'] }),
+    ];
+    const filters = { ...NO_RESIDENT_FILTERS, item: 'giveMead', itemHeld: true } as const;
+    const { shown, counts } = listResidents(men, filters, LOCALE, nobodyRetrains);
+    expect(shown.map((p) => p.id)).toEqual([1, 3]);
+    expect([...counts.items]).toEqual([
+      ['giveMead', 2],
+      ['amulet_frost', 1],
+    ]);
+    // Which way the switch stands filters nothing until an item is picked.
+    expect(filtersActive({ ...NO_RESIDENT_FILTERS, itemHeld: true })).toBe(false);
+  });
+
+  it('lists every good a bag can hold', () => {
+    const listed = new Set([...RESIDENT_ITEMS.values()].flat().flatMap(residentItemGoods));
+    const bagGoods = sandboxContent().goods.filter((good) => good.equip?.category === 'misc');
+    expect(bagGoods.map((good) => good.id).filter((id) => !listed.has(id))).toEqual([]);
   });
 
   it('narrows the lack chips to the picked group and the group chips to the picked lacks', () => {

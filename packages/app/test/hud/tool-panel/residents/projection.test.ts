@@ -1,6 +1,7 @@
 import {
   BUILDING_JOINERY,
   BUILDING_WATCHTOWER,
+  GOOD_AMULET_FROST,
   GOOD_BOW_LONG,
   GOOD_PARCHMENT,
   GOOD_SHOES,
@@ -198,7 +199,9 @@ describe('residents projection', () => {
   });
 
   it('asks a parchment only of the trades that learn at work', () => {
-    const packed = { Equipment: { ...NO_GEAR, misc: [held(GOOD_PARCHMENT), null, null, null] } };
+    const packed = {
+      Equipment: { ...NO_GEAR, misc: [held(GOOD_PARCHMENT), held(GOOD_AMULET_FROST), null, null] },
+    };
     const rows = rowsById([
       person(1, JOB_COLLECTOR),
       person(2, JOB_COLLECTOR, packed),
@@ -210,6 +213,6 @@ describe('residents projection', () => {
     expect([...rows.values()].filter((row) => row.lacks.includes('parchment')).map((row) => row.id)).toEqual([
       1,
     ]);
-    expect(rows.get(2)?.carries).toEqual(['giveParchment']);
+    expect(rows.get(2)?.carries).toEqual(['giveParchment', 'amulet_frost']);
   });
 });

@@ -1722,9 +1722,23 @@ export const ruGame = {
         weapon: 'оружие',
       },
       item: {
-        label: 'Без предмета',
+        label: 'Предмет',
         none: 'Не выбран',
-        groups: { food: 'Еда и напитки', healing: 'Лечение', fight: 'Бой', amulets: 'Амулеты' },
+        pick: 'Выберите предмет',
+        sides: {
+          lacking: {
+            label: 'Без',
+            tooltip: 'Люди, которым выбранный предмет пригодился бы, но у них его нет',
+          },
+          held: { label: 'Есть', tooltip: 'Люди, у которых выбранный предмет при себе' },
+        },
+        groups: {
+          work: 'Для работы',
+          food: 'Еда и напитки',
+          healing: 'Лечение',
+          fight: 'Бой',
+          amulets: 'Амулеты',
+        },
       },
       lackTitle: '{what}: нет',
       lackCount: '{what}: нет · {count}',
@@ -1743,6 +1757,7 @@ export const ruGame = {
       filterJob: 'профессия: {name}',
       filterWeapon: 'оружие: {name}',
       filterItem: 'нет предмета: {name}',
+      filterItemHeld: 'есть предмет: {name}',
       filterCanBecome: 'доступная профессия: {name}',
       filterQuery: '«{query}»',
       clear: 'Сбросить фильтры',

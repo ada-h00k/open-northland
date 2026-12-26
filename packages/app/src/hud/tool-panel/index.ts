@@ -114,7 +114,7 @@ import {
   type StandingStructure,
 } from './placement.js';
 import { canBecomeOptions } from './residents/can-become.js';
-import { NO_RESIDENT_FILTERS } from './residents/rows.js';
+import { isUngivenItem, NO_RESIDENT_FILTERS } from './residents/rows.js';
 import type { ResidentsSeam } from './residents/seam.js';
 import { createSpeedControl, type SpeedControlDeps } from './speed-control.js';
 import { type ClientPoint, createWallDemolishBrush } from './wall-demolish.js';
@@ -655,7 +655,10 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
             ? { answersVersion: opts.residents.answersVersion }
             : {}),
           trades: canBecomeOptions(),
-          itemOffered: (id) => giveRowShown(opts.assistant.madeBySeat(id), giveSwitchStock(id, stockOf)),
+          itemOffered: (id) =>
+            isUngivenItem(id)
+              ? stockOf(id) > 0
+              : giveRowShown(opts.assistant.madeBySeat(id), giveSwitchStock(id, stockOf)),
           selection: opts.residents.selection,
           onSelect: opts.residents.onSelect,
           ...(opts.residents.paintGood !== undefined ? { icons: opts.residents.paintGood } : {}),

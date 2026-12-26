@@ -1663,9 +1663,23 @@ export const itGame = {
         weapon: 'arma',
       },
       item: {
-        label: 'Senza oggetto',
+        label: 'Oggetto',
         none: 'Nessuno scelto',
-        groups: { food: 'Cibo e bevande', healing: 'Cure', fight: 'Combattimento', amulets: 'Amuleti' },
+        pick: 'Scegli un oggetto',
+        sides: {
+          lacking: {
+            label: 'Senza',
+            tooltip: 'Persone a cui l’oggetto scelto servirebbe e che non lo hanno',
+          },
+          held: { label: 'Con', tooltip: 'Persone che portano con sé l’oggetto scelto' },
+        },
+        groups: {
+          work: 'Per il lavoro',
+          food: 'Cibo e bevande',
+          healing: 'Cure',
+          fight: 'Combattimento',
+          amulets: 'Amuleti',
+        },
       },
       lackTitle: 'Senza {what}',
       lackCount: 'Senza {what}: {count}',
@@ -1679,6 +1693,7 @@ export const itGame = {
       filterJob: 'professione: {name}',
       filterWeapon: 'arma: {name}',
       filterItem: 'senza oggetto: {name}',
+      filterItemHeld: 'con oggetto: {name}',
       filterCanBecome: 'può diventare: {name}',
       filterQuery: '«{query}»',
       clear: 'Azzera i filtri',

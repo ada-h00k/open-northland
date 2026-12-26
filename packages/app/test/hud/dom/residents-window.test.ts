@@ -243,6 +243,27 @@ describe('residents list', () => {
     expect(shownNames(list)).toHaveLength(4);
   });
 
+  it('lists the carriers of the picked good once the switch before the list is turned', () => {
+    const rows = people(3).map((row, at) => ({
+      ...row,
+      missing: at === 0 ? (['givePoison'] as const) : [],
+      carries: at === 1 ? (['givePoison', 'amulet_frost'] as const) : [],
+    }));
+    const { list } = openWindow(() => rows);
+    const cell = [...document.querySelectorAll<HTMLElement>('.on-res-field')].at(-1);
+    const options = (): HTMLButtonElement[] => [
+      ...(cell?.querySelectorAll<HTMLButtonElement>('.on-res-select-option') ?? []),
+    ];
+    const texts = (): (string | null)[] => options().map((option) => option.textContent);
+    expect(texts()).toEqual(['None chosen', 'Mead0', 'Poison1']); // nobody goes without a frost amulet
+    options()[2]?.click();
+    expect(shownNames(list)).toEqual(['Settler 0001']);
+    cell?.querySelectorAll<HTMLButtonElement>('.on-segmented button')[1]?.click();
+    expect(shownNames(list)).toEqual(['Settler 0002']);
+    expect(texts()).toEqual(['None chosen', 'Mead0', 'Poison1', 'Amulet of Frost1']);
+    expect(document.querySelector('.on-res-summary')?.textContent).toContain('has item: Poison');
+  });
+
   it('offers the gear row under the lacks for the soldiers group only, and drops its picks with another group', () => {
     const gear = [
       ['spear', 'light', true],
