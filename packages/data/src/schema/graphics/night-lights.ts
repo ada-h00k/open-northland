@@ -48,14 +48,15 @@ export const NightLights = z.strictObject({
 });
 export type NightLights = z.infer<typeof NightLights>;
 
-const VEHICLE_DIRECTIONS = 8;
+/** The compass points a ship's hull is drawn at. */
+const HULL_HEADINGS = 32;
 
-/** The lantern hung on a vehicle, which no sprite draws: its place in each movement direction of the
- *  vehicle's graphics rows, `[x, y]` whole px from the bob's draw anchor, +y down. */
+/** The lantern hung on a vehicle, which no sprite draws: its place at each compass point the hull turns
+ *  to, clockwise from the top of the screen, `[x, y]` whole px from the bob's draw anchor, +y down. */
 export const VehicleLantern = z.strictObject({
   vehicleType: z.number().int().positive(),
   /** The tribes that draw this type by a body of their own; absent for the one every other tribe draws. */
   tribes: z.array(z.number().int().positive()).min(1).optional(),
-  places: z.array(z.tuple([z.number().int(), z.number().int()])).length(VEHICLE_DIRECTIONS),
+  places: z.array(z.tuple([z.number().int(), z.number().int()])).length(HULL_HEADINGS),
 });
 export type VehicleLantern = z.infer<typeof VehicleLantern>;

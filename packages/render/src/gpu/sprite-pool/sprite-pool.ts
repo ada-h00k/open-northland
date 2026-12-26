@@ -488,7 +488,10 @@ export class SpritePool {
   private hangLantern(pe: PooledEntity, item: DrawItem, out: LightSiteList): void {
     const ship = this.drawsAsHull(pe) ? pe.sprites[0] : undefined;
     if (!(ship instanceof PalettedSprite)) return;
-    const place = this.sheet?.vehicleLanterns?.(item.typeId ?? 0, item.tribe, item.facing ?? 0);
+    const vehicles = this.sheet?.bindings.vehicle;
+    const look = vehicles === undefined ? undefined : vehicleLookFor(vehicles, item);
+    if (look === undefined) return;
+    const place = this.sheet?.vehicleLanterns?.(item.typeId ?? 0, item.tribe, drawnHeading(look, item));
     if (place === undefined) return;
     const [x = 0, y = 0] = place;
     const { drawX, drawY } = pe.motion;

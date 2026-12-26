@@ -23,17 +23,17 @@ describe('parseNightLights', () => {
     });
   });
 
-  it('refuses a vehicle without a place for its lantern in every direction', () => {
+  it('refuses a vehicle without a place for its lantern at every compass point', () => {
     const vehicle = (places: number) => ({
       ...file([]),
       vehicles: [{ vehicleType: 3, places: new Array(places).fill([0, -150]) }],
     });
-    expect(parseNightLights(vehicle(8)).vehicleLanterns).toHaveLength(1);
-    expect(() => parseNightLights(vehicle(7))).toThrow();
+    expect(parseNightLights(vehicle(32)).vehicleLanterns).toHaveLength(1);
+    expect(() => parseNightLights(vehicle(31))).toThrow();
   });
 
   it('takes a vehicle type once for each tribe with a body of its own, and once for the rest', () => {
-    const places = new Array(8).fill([0, -150]);
+    const places = new Array(32).fill([0, -150]);
     const vehicles = (...tribes: (number[] | undefined)[]) =>
       parseNightLights({ ...file([]), vehicles: tribes.map((t) => ({ vehicleType: 3, tribes: t, places })) });
     expect(vehicles(undefined, [2, 3], [4]).vehicleLanterns).toHaveLength(3);

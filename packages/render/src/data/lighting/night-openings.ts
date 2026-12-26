@@ -50,12 +50,12 @@ export interface BodyLights {
  *  building kind's default atlas. */
 export type NightLightLookup = (layer: string | undefined, bob: number) => BodyLights | undefined;
 
-/** Where a vehicle of `vehicleType` and `tribe` turned to `facing` carries its lantern, `[x, y]` px from its
- *  draw anchor; undefined for one that carries none. */
+/** Where a vehicle of `vehicleType` and `tribe`, its hull drawn at compass point `heading`, carries its
+ *  lantern, `[x, y]` px from its draw anchor; undefined for one that carries none. */
 export type VehicleLanternLookup = (
   vehicleType: number,
   tribe: number | undefined,
-  facing: number,
+  heading: number,
 ) => readonly number[] | undefined;
 
 /** How far the light of an opening reaches over the wall round it, body px. */
