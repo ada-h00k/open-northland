@@ -266,7 +266,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Un [[good:javelin|Giavellotto]] va in uno spazio della borsa. Un soldato o un eroe che avanza verso un nemico si ferma a {{javelin.min}}-{{javelin.max}} esagoni e lo lancia prima del corpo a corpo.',
-            "Un lancio toglie {{javelin.damage}} di salute a un nemico senza armatura, meno attraverso l'armatura. Un Giavellotto basta per {{javelin.throws}} lanci, con {{javelin.cooldown}} s tra l'uno e l'altro.",
+            "Un lancio toglie {{javelin.damage}} di salute a un nemico senza armatura, meno attraverso l'armatura. A edifici, palizzate e veicoli non fa nulla. Un Giavellotto basta per {{javelin.throws}} lanci, con {{javelin.cooldown}} s tra l'uno e l'altro.",
             'Lo producono solo i Saraceni: il loro fabbro ne forgia uno nella Fucina con {{javelin.wood}} [[good:wood|legno]] e {{javelin.iron}} [[good:iron|ferro]]. Ogni nazione può immagazzinare, portare e lanciare un Giavellotto di cui è entrata in possesso.',
             "L'interruttore Giavellotti dell'Assistente manda a prenderne uno ogni soldato con spada o lancia; gli arcieri non ne prendono. Una nazione che non produce Giavellotti vede l'interruttore quando ne ha uno nei magazzini.",
             "Si lancia contro persone e animali, mai contro edifici, palizzate o veicoli. Un arciere il cui arco raggiunge il nemico tira con l'arco, e un soldato su una torre non lancia.",
@@ -280,7 +280,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             "Un'[[good:throwing_axe|Ascia da lancio]] va in uno spazio della borsa. Un soldato o un eroe che avanza verso un nemico si ferma a {{throwingAxe.min}}-{{throwingAxe.max}} esagoni e la lancia prima del corpo a corpo.",
-            "Un lancio toglie {{throwingAxe.damage}} di salute a un nemico senza armatura, meno attraverso l'armatura. Un'Ascia da lancio basta per {{throwingAxe.throws}} lanci, con {{throwingAxe.cooldown}} s tra l'uno e l'altro. Chi porta anche un [[good:javelin|Giavellotto]] aspetta per ciascuno a parte.",
+            "Un lancio toglie {{throwingAxe.damage}} di salute a un nemico senza armatura, meno attraverso l'armatura. A edifici, palizzate e veicoli non fa nulla. Un'Ascia da lancio basta per {{throwingAxe.throws}} lanci, con {{throwingAxe.cooldown}} s tra l'uno e l'altro. Chi porta anche un [[good:javelin|Giavellotto]] aspetta per ciascuno a parte.",
             'Ogni colpo stordisce per {{throwingAxe.stun}} s una persona o un animale che sopravvive e lo inchioda sul posto per {{throwingAxe.root}} s dal colpo: non fa un passo, anche se camminava o fuggiva, ma continua a colpire, tirare e lavorare dove si trova, abbastanza perché chi lancia si avvicini e colpisca. Ogni colpo fa ripartire entrambi. Un veicolo non viene mai stordito né inchiodato, e un corpo congelato resta congelato.',
             "La producono solo i Vichinghi: il loro fabbro ne forgia una nella Fucina con {{throwingAxe.wood}} [[good:wood|legno]] e {{throwingAxe.iron}} [[good:iron|ferro]]. Ogni nazione può immagazzinare, portare e lanciare un'Ascia da lancio di cui è entrata in possesso.",
             "L'interruttore Asce da lancio dell'Assistente manda a prenderne una ogni soldato con spada o lancia; gli arcieri non ne prendono. Una nazione che non produce Asce da lancio vede l'interruttore quando ne ha una nei magazzini.",

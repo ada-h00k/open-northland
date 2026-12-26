@@ -257,7 +257,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             '[[good:javelin|標槍]]放在背包格裡。士兵或英雄走向敵人時，會在相距{{javelin.min}}-{{javelin.max}}格處停下投出，然後再上前近戰。',
-            '一次投擲讓無甲敵人失去{{javelin.damage}}點生命，有護甲時更少。一支標槍可投{{javelin.throws}}次，兩次之間間隔{{javelin.cooldown}}秒。',
+            '一次投擲讓無甲敵人失去{{javelin.damage}}點生命，有護甲時更少。對建築、木柵欄和載具無效。一支標槍可投{{javelin.throws}}次，兩次之間間隔{{javelin.cooldown}}秒。',
             '只有撒拉遜人能製作：他們的鐵匠在鐵匠鋪用{{javelin.wood}}份[[good:wood|木材]]和{{javelin.iron}}份[[good:iron|鐵礦]]打造一支。任何民族都能存放、攜帶並投擲得到的標槍。',
             '助手的「標槍」開關讓每個持劍或持矛的士兵去領取一支；弓箭手不領取。不製作標槍的民族在倉庫裡有標槍時才會看到這個開關。',
             '標槍只投向人和動物，不投向建築、柵欄和車輛。弓能射到敵人的弓箭手會改用弓，塔上的士兵不投擲。',
@@ -271,7 +271,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             '[[good:throwing_axe|飛斧]]放在背包格裡。士兵或英雄走向敵人時，會在相距{{throwingAxe.min}}-{{throwingAxe.max}}格處停下投出，然後再上前近戰。',
-            '一次投擲讓無甲敵人失去{{throwingAxe.damage}}點生命，有護甲時更少。一把飛斧可投{{throwingAxe.throws}}次，兩次之間間隔{{throwingAxe.cooldown}}秒。同時攜帶[[good:javelin|標槍]]的人對兩者分別等待。',
+            '一次投擲讓無甲敵人失去{{throwingAxe.damage}}點生命，有護甲時更少。對建築、木柵欄和載具無效。一把飛斧可投{{throwingAxe.throws}}次，兩次之間間隔{{throwingAxe.cooldown}}秒。同時攜帶[[good:javelin|標槍]]的人對兩者分別等待。',
             '每次命中都會讓存活的人或動物暈眩{{throwingAxe.stun}}秒，並從命中起將其定在原地{{throwingAxe.root}}秒：即使正在行走或逃跑，它也邁不出一步，但仍可在原地攻擊、射擊和工作，投擲者有足夠時間走上前出手。每次命中都會讓兩者重新計時。車輛從不暈眩或被定住，凍住的身體保持凍住。',
             '只有維京人能製作：他們的鐵匠在鐵匠鋪用{{throwingAxe.wood}}份[[good:wood|木材]]和{{throwingAxe.iron}}份[[good:iron|鐵礦]]打造一把。任何民族都能存放、攜帶並投擲得到的飛斧。',
             '助手的「飛斧」開關讓每個持劍或持矛的士兵去領取一把；弓箭手不領取。不製作飛斧的民族在倉庫裡有飛斧時才會看到這個開關。',

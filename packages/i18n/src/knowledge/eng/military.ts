@@ -260,7 +260,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'A [[good:javelin|Javelin]] goes in a bag slot. A soldier or hero walking up to an enemy stops {{javelin.min}}-{{javelin.max}} hexes away and throws it before closing in.',
-            'A throw takes {{javelin.damage}} health off an unarmoured enemy, less through armour. One Javelin lasts {{javelin.throws}} throws, with {{javelin.cooldown}} s between them.',
+            'A throw takes {{javelin.damage}} health off an unarmoured enemy, less through armour. It does nothing to buildings, palisades or vehicles. One Javelin lasts {{javelin.throws}} throws, with {{javelin.cooldown}} s between them.',
             'Only the Saracens make it: their smith forges one in the Smithy from {{javelin.wood}} [[good:wood|Wood]] and {{javelin.iron}} [[good:iron|Iron]]. Every nation can store, carry and throw a Javelin it has got hold of.',
             "The Assistant's Javelins switch sends each soldier with a sword or a spear for one; bowmen take none. A nation that does not make Javelins sees the switch once it has one in its stores.",
             'It is thrown at people and animals, never at buildings, stockades or vehicles. An archer whose bow reaches the enemy shoots instead, and a soldier on a tower does not throw.',
@@ -274,7 +274,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'A [[good:throwing_axe|Throwing axe]] goes in a bag slot. A soldier or hero walking up to an enemy stops {{throwingAxe.min}}-{{throwingAxe.max}} hexes away and throws it before closing in.',
-            'A throw takes {{throwingAxe.damage}} health off an unarmoured enemy, less through armour. One Throwing axe lasts {{throwingAxe.throws}} throws, with {{throwingAxe.cooldown}} s between them. A bearer who carries a [[good:javelin|Javelin]] too waits on each apart.',
+            'A throw takes {{throwingAxe.damage}} health off an unarmoured enemy, less through armour. It does nothing to buildings, palisades or vehicles. One Throwing axe lasts {{throwingAxe.throws}} throws, with {{throwingAxe.cooldown}} s between them. A bearer who carries a [[good:javelin|Javelin]] too waits on each apart.',
             'Every hit on a person or an animal it leaves alive stuns it for {{throwingAxe.stun}} s and roots it to the spot for {{throwingAxe.root}} s, counted from the hit: it takes no step, a walking or fleeing one too, but still strikes, shoots and works where it stands, long enough for the thrower to walk up and strike. Every hit starts both again. Nothing stuns or roots a vehicle, and a frozen body stays frozen.',
             'Only the Vikings make it: their smith forges one in the Smithy from {{throwingAxe.wood}} [[good:wood|Wood]] and {{throwingAxe.iron}} [[good:iron|Iron]]. Every nation can store, carry and throw a Throwing axe it has got hold of.',
             "The Assistant's Throwing axes switch sends each soldier with a sword or a spear for one; bowmen take none. A nation that does not make Throwing axes sees the switch once it has one in its stores.",

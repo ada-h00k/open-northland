@@ -260,7 +260,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Ein [[good:javelin|Wurfspeer]] kommt in einen Taschenplatz. Ein Soldat oder Held, der auf einen Feind zugeht, bleibt {{javelin.min}}-{{javelin.max}} Felder vor ihm stehen und wirft, bevor er in den Nahkampf geht.',
-            'Ein Wurf nimmt einem Feind ohne Rüstung {{javelin.damage}} Gesundheit, durch Rüstung weniger. Ein Wurfspeer reicht für {{javelin.throws}} Würfe mit {{javelin.cooldown}} s Pause dazwischen.',
+            'Ein Wurf nimmt einem Feind ohne Rüstung {{javelin.damage}} Gesundheit, durch Rüstung weniger. Gebäuden, Palisaden und Fahrzeugen schadet er nicht. Ein Wurfspeer reicht für {{javelin.throws}} Würfe mit {{javelin.cooldown}} s Pause dazwischen.',
             'Nur die Sarazenen stellen ihn her: Ihr Schmied schmiedet einen in der Schmiede aus {{javelin.wood}} [[good:wood|Holz]] und {{javelin.iron}} [[good:iron|Eisen]]. Jedes Volk kann einen erbeuteten Wurfspeer lagern, tragen und werfen.',
             'Der Schalter Wurfspeere des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem; Bogenschützen nehmen keinen. Ein Volk, das keine Wurfspeere herstellt, sieht den Schalter, sobald es einen im Lager hat.',
             'Geworfen wird auf Menschen und Tiere, nie auf Gebäude, Palisaden oder Fahrzeuge. Ein Bogenschütze, dessen Bogen den Feind erreicht, schießt stattdessen, und ein Soldat auf einem Turm wirft nicht.',
@@ -274,7 +274,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Ein [[good:throwing_axe|Wurfbeil]] kommt in einen Taschenplatz. Ein Soldat oder Held, der auf einen Feind zugeht, bleibt {{throwingAxe.min}}-{{throwingAxe.max}} Felder vor ihm stehen und wirft, bevor er in den Nahkampf geht.',
-            'Ein Wurf nimmt einem Feind ohne Rüstung {{throwingAxe.damage}} Gesundheit, durch Rüstung weniger. Ein Wurfbeil reicht für {{throwingAxe.throws}} Würfe mit {{throwingAxe.cooldown}} s Pause dazwischen. Wer auch einen [[good:javelin|Wurfspeer]] trägt, wartet auf jeden für sich.',
+            'Ein Wurf nimmt einem Feind ohne Rüstung {{throwingAxe.damage}} Gesundheit, durch Rüstung weniger. Gebäuden, Palisaden und Fahrzeugen schadet er nicht. Ein Wurfbeil reicht für {{throwingAxe.throws}} Würfe mit {{throwingAxe.cooldown}} s Pause dazwischen. Wer auch einen [[good:javelin|Wurfspeer]] trägt, wartet auf jeden für sich.',
             'Jeder Treffer betäubt einen Menschen oder ein Tier, das ihn überlebt, für {{throwingAxe.stun}} s und hält es ab dem Treffer {{throwingAxe.root}} s an der Stelle fest: Es macht keinen Schritt, auch wenn es ging oder floh, schlägt, schießt und arbeitet aber weiter, wo es steht, lange genug, dass der Werfer herankommt und zuschlägt. Jeder Treffer beginnt beides von vorn. Ein Fahrzeug wird nie betäubt oder festgehalten, ein Gefrorener bleibt gefroren.',
             'Nur die Wikinger stellen es her: Ihr Schmied schmiedet eines in der Schmiede aus {{throwingAxe.wood}} [[good:wood|Holz]] und {{throwingAxe.iron}} [[good:iron|Eisen]]. Jedes Volk kann ein erbeutetes Wurfbeil lagern, tragen und werfen.',
             'Der Schalter Wurfbeile des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem; Bogenschützen nehmen keines. Ein Volk, das keine Wurfbeile herstellt, sieht den Schalter, sobald es eines im Lager hat.',

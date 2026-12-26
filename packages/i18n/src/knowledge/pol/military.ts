@@ -260,7 +260,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             '[[good:javelin|Oszczep]] wkłada się do torby. Żołnierz albo bohater, podchodząc do wroga, zatrzymuje się {{javelin.min}}-{{javelin.max}} pól od niego i rzuca, zanim ruszy do walki wręcz.',
-            'Rzut zabiera {{javelin.damage}} zdrowia wrogowi bez zbroi, przez zbroję mniej. Jeden Oszczep starcza na {{javelin.throws}} rzuty, z przerwą {{javelin.cooldown}} s między nimi.',
+            'Rzut zabiera {{javelin.damage}} zdrowia wrogowi bez zbroi, przez zbroję mniej. Budynkom, palisadom i pojazdom nic nie robi. Jeden Oszczep starcza na {{javelin.throws}} rzuty, z przerwą {{javelin.cooldown}} s między nimi.',
             'Wytwarzają go tylko Saraceni: ich kowal wykuwa jeden w Kuźni z {{javelin.wood}} [[good:wood|Drewna]] i {{javelin.iron}} [[good:iron|Żelaza]]. Każda nacja może magazynować, nosić i rzucać Oszczep, który zdobyła.',
             'Przełącznik Oszczepy u Asystenta wysyła po jeden każdego żołnierza z mieczem lub włócznią; łucznicy ich nie biorą. Nacja, która nie wytwarza Oszczepów, widzi przełącznik, gdy ma choć jeden w magazynach.',
             'Rzuca się nim w ludzi i zwierzęta, nigdy w budynki, palisady ani pojazdy. Łucznik, którego łuk sięga wroga, strzela zamiast rzucać, a żołnierz na wieży nie rzuca.',
@@ -274,7 +274,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             '[[good:throwing_axe|Toporek]] wkłada się do torby. Żołnierz albo bohater, podchodząc do wroga, zatrzymuje się {{throwingAxe.min}}-{{throwingAxe.max}} pól od niego i rzuca, zanim ruszy do walki wręcz.',
-            'Rzut zabiera {{throwingAxe.damage}} zdrowia wrogowi bez zbroi, przez zbroję mniej. Jeden Toporek starcza na {{throwingAxe.throws}} rzutów, z przerwą {{throwingAxe.cooldown}} s między nimi. Kto niesie też [[good:javelin|Oszczep]], czeka na każdy z nich osobno.',
+            'Rzut zabiera {{throwingAxe.damage}} zdrowia wrogowi bez zbroi, przez zbroję mniej. Budynkom, palisadom i pojazdom nic nie robi. Jeden Toporek starcza na {{throwingAxe.throws}} rzutów, z przerwą {{throwingAxe.cooldown}} s między nimi. Kto niesie też [[good:javelin|Oszczep]], czeka na każdy z nich osobno.',
             'Każde trafienie ogłusza człowieka albo zwierzę, które przeżyje, na {{throwingAxe.stun}} s i przykuwa je do miejsca na {{throwingAxe.root}} s, licząc od trafienia: nie robi kroku, także gdy szło albo uciekało, ale wciąż uderza, strzela i pracuje tam, gdzie stoi, a rzucający zdąży podejść i zadać cios. Każde trafienie liczy jedno i drugie od nowa. Pojazdu nic nie ogłusza ani nie przykuwa, a zamrożony pozostaje zamrożony.',
             'Wytwarzają go tylko Wikingowie: ich kowal wykuwa jeden w Kuźni z {{throwingAxe.wood}} [[good:wood|Drewna]] i {{throwingAxe.iron}} [[good:iron|Żelaza]]. Każda nacja może magazynować, nosić i rzucać Toporek, który zdobyła.',
             'Przełącznik Toporki u Asystenta wysyła po jeden każdego żołnierza z mieczem lub włócznią; łucznicy ich nie biorą. Nacja, która nie wytwarza Toporków, widzi przełącznik, gdy ma choć jeden w magazynach.',
