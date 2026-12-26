@@ -14,6 +14,7 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
 import { positionOfNode } from '../../../../src/nav/halfcell.js';
 import {
+  CARE_ARMY_PART,
   CARE_ENEMIES_ENGAGED,
   CARE_MEN_ENGAGED,
   CARE_MEN_FALLEN,
@@ -95,6 +96,21 @@ describe('riteOrders', () => {
     expect(inFight(CARE_MEN_ENGAGED, 1, CARE_MEN_FALLEN)).toEqual([CARE]);
     expect(inFight(CARE_MEN_ENGAGED, CARE_ENEMIES_ENGAGED - 1, CARE_MEN_FALLEN - 1)).not.toContainEqual(CARE);
     expect(inFight(CARE_MEN_ENGAGED - 1, CARE_ENEMIES_ENGAGED, CARE_MEN_FALLEN)).not.toContainEqual(CARE);
+  });
+
+  it('keeps Divine Care for a fight that a fair part of its army is in', () => {
+    const withIdle = (idle: number) => {
+      const sim = seatWith(divineCare.graceAtTen * 10);
+      clash(sim, CARE_MEN_ENGAGED, CARE_ENEMIES_ENGAGED);
+      for (let i = 0; i < idle; i++) {
+        const position = positionOfNode(20 + 2 * i, 80);
+        sim.world.add(settlerAt(sim, { jobType: SOLDIER, position }), Owner, { player: SEAT });
+      }
+      return orders(sim);
+    };
+    const mostIdle = CARE_MEN_ENGAGED * (CARE_ARMY_PART - 1);
+    expect(withIdle(mostIdle)).toEqual([CARE]);
+    expect(withIdle(mostIdle + 1)).not.toContainEqual(CARE);
   });
 
   it('spends its grace on a golden age while no battle is near, else only once it covers both rites', () => {

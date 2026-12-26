@@ -118,10 +118,10 @@ export interface SandboxTribe
 const BYZANTINE_TRAITS = {
   templeRites: {
     goodType: GOOD_COIN,
-    gracePerUnit: 100,
+    gracePerUnit: 25,
     graceMax: 2500,
-    divineCare: { seconds: 120, leftPct: 10, graceAtTen: 70 },
-    goldenAge: { seconds: 240, bonusTenths: 5, graceAtTen: 95 },
+    divineCare: { seconds: 120, leftPct: 10, graceAtTen: 95 },
+    goldenAge: { seconds: 240, bonusTenths: 5, graceAtTen: 60 },
   },
   practiceHouses: [BUILDING_SCHOOL],
   atomicBindings: [

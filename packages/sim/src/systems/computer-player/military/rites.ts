@@ -26,6 +26,9 @@ export const CARE_MEN_ENGAGED = 8;
 export const CARE_ENEMIES_ENGAGED = 6;
 export const CARE_MEN_FALLEN = 3;
 export const CARE_FALLEN_WITHIN_TICKS = 30 * TICKS_PER_SECOND;
+/** One in this many of its soldiers must be locked too (authored): the price follows the whole settlement, and
+ *  the care of a man who does not fight is lost. */
+export const CARE_ARMY_PART = 4;
 /** How far off the end of its peace, and how long past the last soldier it lost, a seat spends the grace Divine
  *  Care would cost on a golden age (authored). */
 export const QUIET_TICKS = minutesToTicks(10);
@@ -59,7 +62,8 @@ function seatQuiet(world: World, ctx: SystemContext, player: number): boolean {
 function battleJoined(world: World, ctx: SystemContext, player: number): boolean {
   const enemies = new Set<Entity>();
   let men = 0;
-  for (const e of ownedFightersOf(world, ctx.content, player)) {
+  const army = ownedFightersOf(world, ctx.content, player);
+  for (const e of army) {
     const target = world.tryGet(e, Engagement)?.target;
     if (target === undefined || !world.isAlive(target)) continue;
     const owner = ownerOf(world, target);
@@ -67,7 +71,7 @@ function battleJoined(world: World, ctx: SystemContext, player: number): boolean
     men++;
     if (isFighter(world, ctx.content, target)) enemies.add(target);
   }
-  if (men < CARE_MEN_ENGAGED) return false;
+  if (men < CARE_MEN_ENGAGED || men * CARE_ARMY_PART < army.length) return false;
   return (
     enemies.size >= CARE_ENEMIES_ENGAGED ||
     fallenSince(world, player, ctx.tick - CARE_FALLEN_WITHIN_TICKS) >= CARE_MEN_FALLEN
