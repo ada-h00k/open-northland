@@ -16,8 +16,7 @@ export function shelterCapacityOf(content: ContentSet, buildingType: number): nu
 }
 
 /** Whether a settler of `jobType` runs for cover when the alarm goes up. Authored: everyone hides but the
- *  fighters and the scout. Babies and children hide with the rest; `defence/manning.ts` is what keeps a
- *  bow out of their hands. */
+ *  fighters and the scout. Babies and children hide with the rest, and shoot with them. */
 export function sheltersOnAlarm(content: ContentSet, jobType: number | null): boolean {
   return !isFighterJob(content, jobType) && !isScoutJob(content, jobType);
 }

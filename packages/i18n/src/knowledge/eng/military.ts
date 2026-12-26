@@ -523,6 +523,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Each arrow from a building is shot by one of the people hiding inside. With no experience {{aim.basePct}}% of their arrows fly true. Each point of defence experience adds 1%, up to {{defence.capPct}}% at the full {{defence.capPoints}} points.',
+            'Every arrow hits an enemy at the walls. Accuracy counts only at a distance.',
             'An arrow that wounds someone gives its shooter {{defence.arrowPoints}} points, one that hits a building, a [[article:walls|palisade]] or a [[article:vehicles|vehicle]] {{combat.fightStructurePct}}% of that. The more points, the slower they come.',
             'Someone with more [[article:exp-combat|combat experience]], such as a [[job:hunter|Hunter]] or a former soldier, aims by that instead.',
             'The settler window shows defence experience in the "Defence" row. It does not turn into combat experience.',

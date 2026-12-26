@@ -516,6 +516,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             '建築射出的每一箭都由躲在裡面的某個人射出。沒有經驗時，他的箭有{{aim.basePct}}%正中目標。每一點防守經驗增加1%，滿{{defence.capPoints}}點時為{{defence.capPct}}%。',
+            '對牆腳下的敵人，每一箭都會射中。命中率只在遠處才起作用。',
             '射傷目標的一箭給射手{{defence.arrowPoints}}點，射中建築、[[article:walls|木柵欄]]或[[article:vehicles|載具]]的給其中的{{combat.fightStructurePct}}%。點數越多，增長越慢。',
             '[[article:exp-combat|戰鬥經驗]]更高的人，例如[[job:hunter|獵人]]或退役士兵，用戰鬥經驗瞄準。',
             '防守經驗顯示在居民視窗的「防守」一行，不會變成戰鬥經驗。',

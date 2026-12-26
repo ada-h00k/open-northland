@@ -531,6 +531,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Jeden Pfeil aus einem Gebäude schießt eine der Personen, die sich drinnen verstecken. Ohne Erfahrung fliegen {{aim.basePct}}% ihrer Pfeile genau ins Ziel. Jeder Punkt Verteidigungserfahrung bringt 1% mehr, bei vollen {{defence.capPoints}} Punkten sind es {{defence.capPct}}%.',
+            'Einen Feind an den Mauern trifft jeder Pfeil. Die Treffsicherheit zählt erst auf Entfernung.',
             'Ein Pfeil, der jemanden verwundet, bringt dem Schützen {{defence.arrowPoints}} Punkte, ein Treffer auf ein Gebäude, eine [[article:walls|Palisade]] oder ein [[article:vehicles|Fahrzeug]] {{combat.fightStructurePct}}% davon. Je mehr Punkte, desto langsamer kommen neue dazu.',
             'Wer mehr [[article:exp-combat|Kampferfahrung]] hat, etwa ein [[job:hunter|Jäger]] oder ein ehemaliger Soldat, zielt mit dieser.',
             'Die Verteidigungserfahrung zeigt das Siedlerfenster in der Zeile "Verteidigung". Sie wird nicht zu Kampferfahrung.',
