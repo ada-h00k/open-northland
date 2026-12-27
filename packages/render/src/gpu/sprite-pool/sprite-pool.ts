@@ -91,7 +91,7 @@ import { PortraitSubject } from './portrait-subject.js';
 import { atRest, SNAP_DISTANCE } from './presentation/motion.js';
 import { presentEntity } from './presentation/present-entity.js';
 import { presentAtRest, repeatsInTick, repeatWithinTick } from './presentation/present-item.js';
-import { loopStepOf } from './presentation/presentation.js';
+import { loopStepOf, walkPose } from './presentation/presentation.js';
 import { reconcileSprites } from './reconcile.js';
 import { SpriteSceneCache } from './scene-cache.js';
 import { SelectionEffects } from './selection-effects.js';
@@ -417,8 +417,10 @@ export class SpritePool {
       return item === undefined ? [] : damageScaffoldLayers(this.sheet, item);
     },
     (ref) => {
-      const item = this.pool.get(ref)?.bound.item;
-      return item === undefined ? undefined : vehicleStillLayers(this.sheet, item);
+      const pe = this.pool.get(ref);
+      if (pe?.bound.item === undefined) return undefined;
+      // The pose as drawn: a vehicle turning on the spot shows its wait while the scene says it moves.
+      return vehicleStillLayers(this.sheet, walkPose(pe.bound.item, pe.kind, pe.motion, pe.lastFacing));
     },
   );
   private readonly damageSubject = (ref: number): PooledEntity | undefined => {

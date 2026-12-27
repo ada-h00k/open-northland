@@ -4,6 +4,7 @@ import type { FrameListAnim } from '../../../src/data/sprites/settler-bindings.j
 import {
   drawnHeading,
   resolveVehicleDraw,
+  resolveVehicleStills,
   resolveVehicleYardSiteDraw,
   VEHICLE_ATTACK_TICKS,
   VEHICLE_SHOT_CLIP_TICK,
@@ -166,6 +167,24 @@ describe('resolveVehicleDraw', () => {
       }
       expect(bobs.size).toBe(FACINGS);
     }
+  });
+});
+
+describe('resolveVehicleStills', () => {
+  const bobs = (fields: Parameters<typeof item>[0]) => {
+    const stills = resolveVehicleStills(binding, item({ facing: 3, ...fields }));
+    return stills === null ? null : [stills.wait.bob, stills.playing.bob];
+  };
+
+  it('names the first frame of the wait and of the clip played, whatever frame that clip is at', () => {
+    expect(bobs({ typeId: HANDCART, state: 'idle' })).toEqual([1003, 1003]);
+    expect(bobs({ typeId: HANDCART, state: 'moving' })).toEqual([1003, 2300]);
+    expect(bobs({ typeId: HANDCART, state: 'moving', carrying: true, carryGood: WOOD })).toEqual([
+      1003, 4300,
+    ]);
+    for (const attackClipStart of [0, 17])
+      expect(bobs({ typeId: CATAPULT, task: 'attacks', attackClipStart })).toEqual([8003, 9300]);
+    expect(bobs({ typeId: 6 })).toBeNull();
   });
 });
 

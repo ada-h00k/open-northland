@@ -21,7 +21,7 @@ type Pixels = Uint8ClampedArray;
 const RGBA = 4;
 const SOLID_ALPHA = 128;
 /** Two pictures show one body when this share of their pixels is the same. In the shipped vehicles a
- *  body's wait and drive share 0.71 and more, two facings or two different bodies 0.2 and less. */
+ *  body's wait and drive share 0.71 and more, two facings or two different bodies 0.32 and less. */
 const SAME_BODY_SHARE = 0.5;
 
 /**

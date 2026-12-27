@@ -10,6 +10,7 @@ import {
   healthAtDamageLevel,
   MAX_DAMAGE_LEVEL,
 } from '../../../src/gpu/building-damage/surface.js';
+import * as wounds from '../../../src/gpu/building-damage/vehicle-wounds.js';
 import * as drawable from '../../../src/gpu/textures/drawable-resource.js';
 
 const W = 96,
@@ -216,6 +217,40 @@ describe('visible damage ownership', () => {
     damage.draw([], () => undefined, 11, undefined, true, true, 1);
     expect(ahead.destroyed).toBe(true);
     expect(aside.destroyed).toBe(true);
+    damage.destroy();
+  });
+
+  it('bakes a vehicle’s frame anew when its clip gives way to one of another body', () => {
+    mockCanvas();
+    const cart = subject();
+    const still = (offsetX: number) => ({
+      source: new TextureSource({ width: W, height: H }),
+      frame: { x: 0, y: 0, width: W, height: H, offsetX, offsetY: 0 },
+      scale: 1,
+    });
+    const wait = still(0);
+    const drive = still(1);
+    let playing = wait;
+    const choose = vi.spyOn(wounds, 'chooseWounds').mockImplementation((stills) => ({
+      on: stills.playing,
+      fractures: [],
+    }));
+    const damage = new BuildingDamage(undefined, () => ({ wait, playing }));
+    const draw = () =>
+      damage.draw([{ ref: 7, hpFrac: 0.1, vehicle: true }], () => cart, 10, undefined, true, true, 1);
+    draw();
+    const standing = cart.body.texture;
+    playing = drive;
+    draw();
+    const driving = cart.body.texture;
+    expect(standing.destroyed).toBe(true);
+    expect([cart.texture, standing]).not.toContain(driving);
+    draw();
+    expect(cart.body.texture).toBe(driving);
+    playing = wait;
+    draw();
+    expect(driving.destroyed).toBe(true);
+    expect(choose).toHaveBeenCalledTimes(2);
     damage.destroy();
   });
 
