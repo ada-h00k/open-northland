@@ -2,6 +2,7 @@ import type { MilitaryPlan } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
+import type { Share } from '../difficulty.js';
 import { seatNation } from '../herd.js';
 
 /** The armed classes of a field army, named as the recruit intents that fill them. */
@@ -22,7 +23,23 @@ export interface NationLean {
   readonly shortBowPct: number;
   /** Of the swords made for the army once the long one is earned, the percent that are short. */
   readonly shortSwordPct: number;
+  readonly hold: HoldLean;
 }
+
+/** The tempo a nation keeps on a map won by standing in an area (owner ruling: Byzantines and Franks take it
+ *  when they are strong and sit in it, Saracens press whoever holds it early and often, Vikings rest on
+ *  fighting, Egypt plays the common game). The figures are authored. */
+export interface HoldLean {
+  /** Whether a band short of the strength to take the area sets out all the same, to camp before it and wait
+   *  for its chance there; else it waits at home until it can take it. */
+  readonly campsEarly: boolean;
+  /** Once a rival has been paid there, the share of the usual edge over him a band goes in with. */
+  readonly strikeEdge: Share;
+  /** How much more of an enemy than usual it takes to make a band leave the area it stands in. */
+  readonly sits: Share;
+}
+
+const WHOLE: Share = { num: 1, den: 1 };
 
 /** A seat whose nation has no lean of its own: a balanced mix. */
 const COMMON: NationLean = {
@@ -30,6 +47,7 @@ const COMMON: NationLean = {
   field: { trainSword: 3, trainBow: 4, trainSpear: 3 },
   shortBowPct: 50,
   shortSwordPct: 33,
+  hold: { campsEarly: true, strikeEdge: WHOLE, sits: WHOLE },
 };
 
 /**
@@ -46,6 +64,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     field: { trainSword: 5, trainBow: 3, trainSpear: 2 },
     shortBowPct: 50,
     shortSwordPct: 50,
+    hold: { campsEarly: true, strikeEdge: { num: 9, den: 10 }, sits: WHOLE },
   },
   // Smiths who forge more iron arms a batch, for men tougher in every armour.
   frank: {
@@ -53,6 +72,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     field: { trainSword: 4, trainBow: 3, trainSpear: 3 },
     shortBowPct: 50,
     shortSwordPct: 25,
+    hold: { campsEarly: false, strikeEdge: WHOLE, sits: { num: 4, den: 3 } },
   },
   // The better long sword, and archers for the Greek fire beside the catapults.
   byzantine: {
@@ -60,6 +80,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     field: { trainSword: 4, trainBow: 4, trainSpear: 2 },
     shortBowPct: 50,
     shortSwordPct: 25,
+    hold: { campsEarly: false, strikeEdge: WHOLE, sits: { num: 4, den: 3 } },
   },
   // The stronger short bow, and javelins for swordsmen and spearmen alike.
   saracen: {
@@ -67,6 +88,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     field: { trainSword: 2, trainBow: 5, trainSpear: 3 },
     shortBowPct: 67,
     shortSwordPct: 33,
+    hold: { campsEarly: true, strikeEdge: { num: 3, den: 4 }, sits: WHOLE },
   },
   // The quicker spear.
   egypt: {
@@ -74,6 +96,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     field: { trainSword: 2, trainBow: 3, trainSpear: 5 },
     shortBowPct: 50,
     shortSwordPct: 33,
+    hold: { campsEarly: true, strikeEdge: WHOLE, sits: WHOLE },
   },
 };
 

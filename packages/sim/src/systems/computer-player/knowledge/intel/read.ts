@@ -64,6 +64,17 @@ export function believedFighterPoints(
   return forces === undefined ? null : knownOnly(standingForces(world, seat, forces, tick).points);
 }
 
+/** The last tick `seat` saw any fighter of `owner`'s and the map-brief zone most of them stood in then; null
+ *  when it has seen none. */
+export function lastFighterSighting(
+  world: World,
+  seat: number,
+  owner: number,
+): { readonly seenAt: number; readonly zone: number } | null {
+  const forces = intelOf(world, seat)?.forces.find((f) => f.player === owner);
+  return forces === undefined ? null : { seenAt: forces.lastSeenAt, zone: forces.lastZone };
+}
+
 /** The sighting {@link believedFighterPoints} ages, less the men killed since; null when none is remembered. */
 export function rememberedFighterPeak(world: World, seat: number, owner: number): number | null {
   const forces = intelOf(world, seat)?.forces.find((f) => f.player === owner);

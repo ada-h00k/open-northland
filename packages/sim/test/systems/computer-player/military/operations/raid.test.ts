@@ -178,7 +178,7 @@ function holdPosture(
     threatInTicks: null,
     underAttack: false,
     raidTargetKnown: false,
-    holdAimed: false,
+    holdAim: null,
   };
   const military = { ...selectPosture(plan, inputs, null), posture, plan, decidedAt: 0, challenger: null };
   const economy = {

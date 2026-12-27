@@ -1,57 +1,180 @@
 import {
+  Engagement,
   type HoldOperation,
   type OperationEndReason,
+  operationMembersOf,
+  PlayerOrder,
+  Stance,
   seatPeaceEndTick,
 } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { Entity, World } from '../../../../ecs/world.js';
+import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
+import type { NodeId } from '../../../../nav/terrain/index.js';
 import { moduleBeatDue } from '../../../ai-shared/cadence.js';
+import { holdAreaOf } from '../../../ai-shared/hold-ground.js';
+import { joinsBand, onErrand } from '../../../ai-shared/military/errand.js';
+import { seatPlaysForGround } from '../../../ai-shared/military/settlement-defence.js';
 import { stanceOrder } from '../../../ai-shared/military/stance.js';
+import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
 import { isTravelling } from '../../../movement/nav-state.js';
 import { MILITARY_MODE } from '../../../readviews/index.js';
-import { computerProfileOf, type Share } from '../../difficulty.js';
+import { entityNode } from '../../../spatial/nodes.js';
+import { playerSeesNode } from '../../../vision/gates.js';
+import { computerProfileOf, type Share, shareTimes } from '../../difficulty.js';
 import type { IntentArea } from '../../knowledge/map-intent/index.js';
 import type { HoldTuning } from '../../strategy/military.js';
+import { seatNationLean } from '../../strategy/nation-lean.js';
 import { militaryDeadlineTick } from '../deadline.js';
-import { WAVE_MIN_SOLDIERS } from '../muster.js';
-import { unitPoints } from '../points.js';
-import { gatheredAt, homeOf, readyAtHome, walkTo } from './band.js';
-import { believedAreaDefence, friendHoldsArea, holdAreaOf, insideArea, postOf } from './hold-area.js';
+import { nodeOf } from '../march/geometry.js';
+import { asGroupOrder, orderable, ringOrders } from '../march/orders.js';
+import {
+  enemyHouseNodes,
+  enemyTownNodes,
+  GATHER_TOWN_CLEARANCE_HEX,
+  gatheringPoint,
+} from '../march/route.js';
+import { rallyAt, WAVE_MIN_SOLDIERS } from '../muster.js';
+import { isLiveFighter, unitPoints } from '../points.js';
+import { gatheredAt, homeOf, walkTo } from './band.js';
+import {
+  believedAreaDefence,
+  friendPointsIn,
+  HOLD_WATCH_MARGIN_POINTS,
+  insideArea,
+  postOf,
+  strongestSideSeen,
+  unseenGuardian,
+} from './hold-area.js';
+import { fortCrew, fortPoints, fortTower } from './hold-fort.js';
+import { holdRaceOf } from './hold-race.js';
 import { enter, type OperationEnv, type OperationHandler } from './lifecycle.js';
-import { nodeOfEntity } from './raid-target.js';
+import { nodeOfEntity, visibleEnemyFighters } from './raid-target.js';
 
-// A hold (owner ruling: hold-the-centre play is a foundation the owner tunes later): once the seat's
-// military deadline has passed, a band takes the area the map rewards it for holding, keeps its men inside,
-// draws more men from the army when the enemy it sees there grows, and comes home when clearly outmatched,
-// to try again later. Every figure below is authored.
+// A hold: on a map won by standing in an area a band sets out for it once the seat's military deadline has
+// passed, camps short of it until it is strong enough for the men who guard it, goes in together, keeps its
+// men inside, fortifies the ground, is topped up from home in bodies of men, and comes home when clearly
+// outmatched, to go again once it is strong enough.
+// Owner rulings: such a map is about taking the middle and keeping it, not about razing a rival; nobody may
+// stand there for free; a rival close to winning is worth the whole army. Every figure below is authored.
 
 const SECONDS_PER_MINUTE = 60;
 
-/** The fewest men a hold sets out with or keeps before it turns back. */
-const HOLD_MIN_MEN = 4;
-/** The free men a hold always leaves at the barracks door: the smallest wave. */
+/** The free men a hold leaves at the barracks door while no rival is near winning: the smallest wave. */
 export const HOLD_HOME_FLOOR_MEN = WAVE_MIN_SOLDIERS;
-/** A band sets out, and reinforces, until its points reach this share of the defence believed at the
- *  area: clearly stronger than what holds it. */
-const HOLD_EDGE: Share = { num: 5, den: 4 };
-/** A band turns back once the believed defence reaches this share of its points, reinforced as far as the
- *  army allows: clearly outmatched. */
-const HOLD_OUTMATCHED: Share = { num: 3, den: 2 };
-/** The share of all the men it sent, in percent, a hold may lose before it turns back. */
-const HOLD_LOSS_PCT = 60;
-/** How long after a hold ends before the next one forms: a retry once the enemy has moved on. */
-const HOLD_RETRY_TICKS = 5 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
-/** How near the door the band counts as gathered, and the most it waits there. */
+/** The fewest men a hold sets out with, and the fewest while it knows nothing of the men who guard the area,
+ *  or of the rival who was paid for it: such a band is a few dozen men, and one this strong can break off
+ *  from it. */
+const HOLD_BODY_MEN = 8;
+const HOLD_BLIND_MEN = 15;
+/** The fewest men it sets out with when they outweigh what they face this many times over: a handful of
+ *  holders worn down in the last fight are worth striking before they are relieved. */
+const HOLD_SURE_MEN = 4;
+const SURE_EDGE: Share = { num: 2, den: 1 };
+/** The fewest men sent after a hold that wants for strength, unless fewer tip the scales, and the fewest
+ *  sent to one that does not: a body, never a trickle that dies man by man. */
+const REINFORCE_MEN = 6;
+const RELIEF_MEN = 12;
+/** How long after a hold ends before the next one may form: the men are home by then, and how strong the
+ *  next one must be is weighed against the enemy as remembered. */
+const HOLD_RETRY_TICKS = 1 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+/** How near the door a band that came home counts as there. */
 const HOLD_GATHER_RADIUS_NODES = 10;
-const HOLD_FORM_TIMEOUT_TICKS = 30 * TICKS_PER_SECOND;
-/** The most a band walks to its area, or home, before it counts as arrived: a large map's crossing. */
-const HOLD_MARCH_TIMEOUT_TICKS = 6 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
-/** Every how many of the seat's decisions it looks for a hold to open: the read counts the enemies'
- *  fighters. */
+/** How long before its peace ends the seat may set out: about the walk to the gathering point, so the band
+ *  goes in as the peace ends. */
+const HOLD_LEAD_TICKS = 3 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+/** The most a band walks to its gathering point and waits there, or walks home: a large map's crossing. */
+export const HOLD_MARCH_TIMEOUT_TICKS = 6 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+/** How long a band that goes in has to reach the area from its camp before it counts as driven out. */
+const HOLD_GO_IN_TICKS = 90 * TICKS_PER_SECOND;
+/** How near its camp, in map points, a band counts the enemies it faces while it waits: past a soldier's sight
+ *  by the band's own spread. */
+const CAMP_WATCH_POINTS = 24;
+/** The share of the band, in percent, that stands at the gathering point before it goes in. */
+const HOLD_QUORUM_PCT = 75;
+/** How near the gathering point, in map points, a man counts as there. */
+const HOLD_STAGED_POINTS = 14;
+/** Farther than this from the middle of the area, in map points, a band is still on its way: about where it
+ *  camps. There a man this near his own door or an enemy house walks past any fight: past a house bow's
+ *  reach by a decision's walk. Towns on such a map touch, and men sent out on an attack-move stopped at a
+ *  neighbour's houses and died under his bows. */
+const HOLD_MARCH_POINTS = GATHER_TOWN_CLEARANCE_HEX + HOLD_STAGED_POINTS;
+const HOLD_TOWN_POINTS = 40;
+/** The fewest men who stay inside whatever they need: below it a meal or a fetch of gear waits, since an
+ *  area left empty for a moment starts the count anew. */
+const HOLD_CORE_MEN = 4;
+/** The men inside before the band raises a tower. */
+const HOLD_FORT_MEN = 6;
+/** Every how many of the seat's decisions it looks for a hold to open, and for a tower's spot: the one
+ *  reads the enemies' fighters, the other tries the area's ground. */
 export const HOLD_LOOK_EVERY_DECISIONS = 3;
+const FORT_LOOK_EVERY_DECISIONS = 6;
 
 const PERCENT = 100;
+
+/** How hard the seat goes for the area by how near a rival may be to winning. */
+interface HoldStage {
+  /** From this share, in percent, of the rewards a win takes paid to rivals. */
+  readonly fromPct: number;
+  /** The share of the defence believed at the area a band sets out with, and is reinforced to. */
+  readonly edge: Share;
+  /** A band turns back once the believed defence reaches this share of its points; null for never. */
+  readonly outmatched: Share | null;
+  /** The men left at the barracks door. */
+  readonly homeFloor: number;
+  /** Whether every spare man goes, whatever part of them the seat's plan would send. */
+  readonly everyone: boolean;
+}
+
+/** Owner ruling: the closer a rival is to winning the harder the seat goes for him, and a near win is the
+ *  one thing worth the whole army, home floor included. Even then half the defence it believes there is
+ *  asked for, since a handful sent at a fortified band dies on its way in. The last stage that applies
+ *  counts. */
+const HOLD_STAGES: readonly [HoldStage, ...HoldStage[]] = [
+  {
+    fromPct: 0,
+    edge: { num: 5, den: 4 },
+    outmatched: { num: 3, den: 2 },
+    homeFloor: HOLD_HOME_FLOOR_MEN,
+    everyone: false,
+  },
+  {
+    fromPct: 40,
+    edge: { num: 1, den: 1 },
+    outmatched: { num: 7, den: 4 },
+    homeFloor: HOLD_HOME_FLOOR_MEN,
+    everyone: false,
+  },
+  {
+    fromPct: 60,
+    edge: { num: 3, den: 4 },
+    outmatched: { num: 5, den: 2 },
+    homeFloor: HOLD_HOME_FLOOR_MEN,
+    everyone: true,
+  },
+  { fromPct: 80, edge: { num: 1, den: 2 }, outmatched: null, homeFloor: 0, everyone: true },
+];
+
+/** Whether a rival has been paid for the area already: whoever the map set to guard it no longer keeps
+ *  people out. */
+function rivalsPaid({ world, ctx, seat }: OperationEnv): boolean {
+  return (holdRaceOf(world, ctx, seat)?.rivals ?? 0) > 0;
+}
+
+function stageOf(env: OperationEnv): HoldStage {
+  const race = holdRaceOf(env.world, env.ctx, env.seat);
+  const rivals = race?.rivals ?? 0;
+  let stage = HOLD_STAGES[0];
+  for (const next of HOLD_STAGES)
+    if (race !== null && rivals * PERCENT >= race.reward.checks * next.fromPct) stage = next;
+  const { strikeEdge, sits } = seatNationLean(env.world, env.ctx, env.seat).hold;
+  return {
+    ...stage,
+    edge: rivals > 0 ? shareTimes(stage.edge, strikeEdge) : stage.edge,
+    outmatched: stage.outmatched === null ? null : shareTimes(stage.outmatched, sits),
+  };
+}
 
 /** `a` reaches `share` of `b`: integer cross-multiplication. */
 function reaches(a: number, b: number, share: Share): boolean {
@@ -68,30 +191,38 @@ function areaOf(op: HoldOperation): IntentArea {
   return { point: { hx: op.target.hx, hy: op.target.hy }, range: op.range };
 }
 
-/** The free men on the door's land, on no errand, past the home floor: strongest first, then by id. */
-function spareMen(env: OperationEnv, free: readonly Entity[]): Entity[] {
-  const { world } = env;
-  const ready = readyAtHome(env, free);
+/** The free men on the door's land who may join a band ({@link joinsBand}), strongest first, then by id, less
+ *  what `floor` still wants once the seat's other soldiers at home are counted: the archers on its towers, the
+ *  men out for gear and those answering a raid guard it as well. */
+function spareMen(env: OperationEnv, free: readonly Entity[], floor: number): Entity[] {
+  const { world, ctx, terrain, seat } = env;
+  const land = terrain.componentOf(env.home);
+  const ready = free.filter(
+    (e) => joinsBand(world, e) && terrain.componentOf(entityNode(world, terrain, e)) === land,
+  );
+  const army = ownedFightersOf(world, ctx.content, seat).filter((e) => isLiveFighter(world, e)).length;
+  const staying = army - operationMembersOf(world, seat).size - ready.length;
   return ready
-    .map((e) => ({ e, points: unitPoints(world, env.ctx, e) }))
+    .map((e) => ({ e, points: unitPoints(world, ctx, e) }))
     .sort((a, b) => b.points - a.points || a.e - b.e)
-    .slice(0, Math.max(0, ready.length - HOLD_HOME_FLOOR_MEN))
+    .slice(0, Math.max(0, ready.length - Math.max(0, floor - staying)))
     .map(({ e }) => e);
 }
 
 /** Of `spare` in order, the men a band of `held` points draws: at least `atLeast` of them, and more until
- *  the band reaches {@link HOLD_EDGE} of `defence`. */
+ *  the band reaches `edge` of `defence`. */
 function draft(
   env: OperationEnv,
   spare: readonly Entity[],
   held: number,
   defence: number,
   atLeast: number,
+  edge: Share,
 ): Entity[] {
   const taken: Entity[] = [];
   let points = held;
   for (const e of spare) {
-    if (taken.length >= atLeast && reaches(points, defence, HOLD_EDGE)) break;
+    if (taken.length >= atLeast && reaches(points, defence, edge)) break;
     taken.push(e);
     points += unitPoints(env.world, env.ctx, e);
   }
@@ -103,72 +234,80 @@ function sharedMen(spare: number, tuning: HoldTuning): number {
   return Math.ceil((spare * tuning.spareShare.num) / tuning.spareShare.den);
 }
 
-function stanceOrders(world: World, men: readonly Entity[]): PlayerCommand[] {
-  return men.flatMap((e) => stanceOrder(world, e, MILITARY_MODE.ATTACK));
-}
-
 /** Turn the band home for `reason`. */
 function withdraw(env: OperationEnv, op: HoldOperation, reason: OperationEndReason): PlayerCommand[] {
   enter(op, 'withdrawing', env.ctx.tick, reason);
-  return walkTo(env.world, op.members, homeOf(env), 'moveUnit', true, HOLD_GATHER_RADIUS_NODES);
+  return [
+    ...op.members.flatMap((e) => stanceOrder(env.world, e, MILITARY_MODE.IGNORE)),
+    ...walkTo(env.world, op.members, homeOf(env), 'moveUnit', true, HOLD_GATHER_RADIUS_NODES),
+  ];
 }
 
-/** The band's men outside the area who are not already walking go back to its post. */
-function keepInside(env: OperationEnv, op: HoldOperation, everyone: boolean): PlayerCommand[] {
-  const { world } = env;
-  const area = areaOf(op);
-  const commands: PlayerCommand[] = [];
-  for (const e of op.members) {
-    const at = nodeOfEntity(world, e);
-    if (!everyone && (isTravelling(world, e) || (at !== null && insideArea(area, at)))) continue;
-    commands.push({ kind: 'attackMoveUnit', entity: e, x: op.post.hx, y: op.post.hy });
-  }
-  return commands;
+/** What a decision finds about a band: why it must turn back, if it must, the men sent after it, and whether
+ *  it is strong enough for the area with its towers' men and the friends standing there. */
+interface BandJudgement {
+  readonly reason: OperationEndReason | null;
+  readonly commands: readonly PlayerCommand[];
+  readonly strongEnough: boolean;
+  /** The points it believes defend the area. */
+  readonly defence: number;
 }
 
 /**
- * Reinforce, then judge: while the defence believed at the area outweighs the band past {@link HOLD_EDGE}
- * it draws spare men from `free`; it turns back when its posture no longer holds, the area is no longer its
- * objective, it lost {@link HOLD_LOSS_PCT} of the men it sent or fell below {@link HOLD_MIN_MEN}, or the
- * defence reaches {@link HOLD_OUTMATCHED} of it.
+ * Reinforce, then judge. The men sent after the band go as a body: {@link REINFORCE_MEN} or as few as tip the
+ * scales while the defence believed at the area outweighs it past its stage's edge, all the spare men past
+ * {@link RELIEF_MEN} while it does not, so nobody idles at home on a map won out there. It turns back when its
+ * posture no longer holds, the area is no longer its objective, or the enemy it faces reaches its stage's
+ * `outmatched` of it: the defence of the area for a band in it, the enemies about it for one that waits short
+ * of it.
  */
-function reinforceOrAbort(
-  env: OperationEnv,
-  op: HoldOperation,
-  free: Entity[],
-): { readonly reason: OperationEndReason | null; readonly commands: PlayerCommand[] } {
-  const tuning = env.orders.hold;
-  if (tuning === null) return { reason: 'postureChanged', commands: [] };
+function reinforceAndJudge(env: OperationEnv, op: HoldOperation, free: Entity[]): BandJudgement {
+  const ends = (reason: OperationEndReason): BandJudgement => ({
+    reason,
+    commands: [],
+    strongEnough: false,
+    defence: 0,
+  });
+  if (env.orders.hold === null) return ends('postureChanged');
   const area = holdAreaOf(env.ctx, env.seat);
   if (area === null || area.point.hx !== op.target.hx || area.point.hy !== op.target.hy)
-    return { reason: 'targetLost', commands: [] };
-  const defence = believedAreaDefence(env.world, env.ctx, env.seat, area);
-  let points = bandPoints(env, op.members);
+    return ends('targetLost');
+  const { edge, outmatched, homeFloor } = stageOf(env);
+  const defence = believedAreaDefence(env.world, env.ctx, env.seat, area, rivalsPaid(env));
+  let points =
+    bandPoints(env, op.members) + fortPoints(env) + friendPointsIn(env.world, env.ctx, env.seat, area);
   const commands: PlayerCommand[] = [];
-  if (!reaches(points, defence, HOLD_EDGE)) {
-    const added = draft(env, spareMen(env, free), points, defence, 0);
-    if (added.length > 0) {
-      const taken = new Set(added);
-      const kept = free.filter((e) => !taken.has(e));
-      free.length = 0;
-      free.push(...kept);
-      op.members = [...op.members, ...added].sort((a, b) => a - b);
-      op.sentMen += added.length;
-      points += bandPoints(env, added);
-      commands.push(...stanceOrders(env.world, added));
-    }
+  const spare = spareMen(env, free, homeFloor);
+  const wanting = !reaches(points, defence, edge);
+  const tips = wanting && reaches(points + bandPoints(env, spare), defence, edge);
+  if (spare.length > 0 && (tips || spare.length >= (wanting ? REINFORCE_MEN : RELIEF_MEN))) {
+    const added = wanting ? draft(env, spare, points, defence, REINFORCE_MEN, edge) : spare;
+    const taken = new Set(added);
+    const kept = free.filter((e) => !taken.has(e));
+    free.length = 0;
+    free.push(...kept);
+    op.members = [...op.members, ...added].sort((a, b) => a - b);
+    op.sentMen += added.length;
+    points += bandPoints(env, added);
   }
-  if (
-    (op.sentMen - op.members.length) * PERCENT >= op.sentMen * HOLD_LOSS_PCT ||
-    op.members.length < HOLD_MIN_MEN
-  )
-    return { reason: 'losses', commands };
-  if (defence > 0 && reaches(defence, points, HOLD_OUTMATCHED)) return { reason: 'outmatched', commands };
-  return { reason: null, commands };
+  const faced = op.state === 'acting' ? defence : enemiesAbout(env, op.post);
+  const beaten = outmatched !== null && faced > 0 && reaches(faced, points, outmatched);
+  return {
+    reason: beaten ? 'outmatched' : null,
+    commands,
+    strongEnough: reaches(points, defence, edge),
+    defence,
+  };
+}
+
+/** The points of the strongest side the seat sees within {@link CAMP_WATCH_POINTS} of a band waiting at
+ *  `post`. */
+function enemiesAbout({ world, ctx, seat }: OperationEnv, post: HalfCellNode): number {
+  return strongestSideSeen(world, ctx, seat, { point: post, range: CAMP_WATCH_POINTS });
 }
 
 function step(env: OperationEnv, op: HoldOperation, free: Entity[]): readonly PlayerCommand[] {
-  const { world, ctx } = env;
+  const { world, ctx, terrain } = env;
   const tick = ctx.tick;
   if (op.members.length === 0) {
     enter(op, 'failed', tick, 'wiped');
@@ -178,21 +317,33 @@ function step(env: OperationEnv, op: HoldOperation, free: Entity[]): readonly Pl
   switch (op.state) {
     case 'forming': {
       if (env.orders.hold === null) return withdraw(env, op, 'postureChanged');
-      if (
-        !gatheredAt(world, op.members, home, HOLD_GATHER_RADIUS_NODES) &&
-        tick - op.since < HOLD_FORM_TIMEOUT_TICKS
-      )
-        return walkTo(world, op.members, home, 'attackMoveUnit', false, HOLD_GATHER_RADIUS_NODES);
-      enter(op, 'moving', tick);
-      return keepInside(env, op, true);
+      const camping = camp(env, op);
+      if (camping !== null) return camping;
+      enter(op, 'acting', tick);
+      return goIn(env, op, op.members);
     }
-    case 'moving':
-    case 'acting': {
-      const judged = reinforceOrAbort(env, op, free);
+    case 'moving': {
+      const judged = reinforceAndJudge(env, op, free);
       if (judged.reason !== null) return [...judged.commands, ...withdraw(env, op, judged.reason)];
-      if (op.state === 'moving' && (arrived(world, op) || tick - op.since >= HOLD_MARCH_TIMEOUT_TICKS))
+      // Too few left to take anything, while the band keeps the next one from forming.
+      if (op.members.length < HOLD_SURE_MEN) return [...judged.commands, ...withdraw(env, op, 'losses')];
+      const peace = tick < seatPeaceEndTick(world, env.seat);
+      const formed = staged(world, op) || tick - op.since >= HOLD_MARCH_TIMEOUT_TICKS;
+      if (!peace && formed && judged.strongEnough) {
+        const post = postOf(terrain, areaOf(op), terrain.componentOf(env.home));
+        if (post === null) return [...judged.commands, ...withdraw(env, op, 'targetLost')];
+        op.post = post;
         enter(op, 'acting', tick);
-      return [...judged.commands, ...keepInside(env, op, false)];
+        return [...judged.commands, ...goIn(env, op, op.members)];
+      }
+      const stage = terrain.nodeAtClamped(op.post.hx, op.post.hy);
+      return [...judged.commands, ...march(env, op, stage)];
+    }
+    case 'acting': {
+      const judged = reinforceAndJudge(env, op, free);
+      if (judged.reason !== null) return [...judged.commands, ...withdraw(env, op, judged.reason)];
+      const camping = judged.defence > 0 && drivenOut(env, op) ? camp(env, op) : null;
+      return [...judged.commands, ...(camping ?? standGround(env, op))];
     }
     case 'withdrawing': {
       if (
@@ -210,49 +361,200 @@ function step(env: OperationEnv, op: HoldOperation, free: Entity[]): readonly Pl
   }
 }
 
-/** Whether half the band or more stands inside the area. */
-function arrived(world: World, op: HoldOperation): boolean {
-  const area = areaOf(op);
-  let inside = 0;
+/** Send the band to wait short of the area, or null when the seat's home lies that near it. */
+function camp(env: OperationEnv, op: HoldOperation): PlayerCommand[] | null {
+  const { world, ctx, terrain, seat, home } = env;
+  const post = postOf(terrain, areaOf(op), terrain.componentOf(home));
+  if (post === null) return null;
+  // The guard of the area counts as a town to keep clear of, so a band may wait there for more men.
+  const clear = [...enemyTownNodes(world, ctx, seat, post), { hx: op.target.hx, hy: op.target.hy }];
+  const goal = terrain.nodeAtClamped(post.hx, post.hy);
+  const stage = gatheringPoint(world, ctx, terrain, home, goal, clear, null);
+  if (stage === null) return null;
+  op.post = stage;
+  enter(op, 'moving', ctx.tick);
+  return march(env, op, terrain.nodeAtClamped(stage.hx, stage.hy));
+}
+
+/** One decision's walk of the whole band to the camp at `stage`. */
+function march(env: OperationEnv, op: HoldOperation, stage: NodeId): PlayerCommand[] {
+  const { town, open } = byTown(env, op, op.members);
+  return [...asGroupOrder(ringOrders(env.world, env.terrain, open, stage)), ...pastTheTown(env, town, stage)];
+}
+
+/** `men` parted into those on their way through a town, their own or an enemy's ({@link HOLD_TOWN_POINTS}),
+ *  and the rest. Costs the men times the enemy houses believed to stand. */
+function byTown(env: OperationEnv, op: HoldOperation, men: readonly Entity[]) {
+  const { world, ctx, seat } = env;
+  const home = homeOf(env);
+  const town: Entity[] = [];
+  const open: Entity[] = [];
+  let houses: readonly HalfCellNode[] | undefined;
+  for (const e of men) {
+    const at = nodeOfEntity(world, e);
+    let near = at !== null && hexDistance(at, op.target) > HOLD_MARCH_POINTS;
+    if (near && at !== null && hexDistance(at, home) > HOLD_TOWN_POINTS) {
+      houses ??= enemyHouseNodes(world, ctx, seat);
+      near = houses.some((house) => hexDistance(house, at) <= HOLD_TOWN_POINTS);
+    }
+    (near ? town : open).push(e);
+  }
+  return { town, open };
+}
+
+/** Walk `men` toward `to` past any fight: a plain walk in the IGNORE stance, left alone once given. */
+function pastTheTown({ world, terrain }: OperationEnv, men: readonly Entity[], to: NodeId): PlayerCommand[] {
+  const { x, y } = terrain.coordsOf(to);
+  return men.flatMap((e): PlayerCommand[] =>
+    orderable(world, e)
+      ? [...stanceOrder(world, e, MILITARY_MODE.IGNORE), { kind: 'moveUnit', entity: e, x, y }]
+      : [],
+  );
+}
+
+/** Whether next to nobody of the band that went in is left there: the men on their way gather again before
+ *  they go in, rather than walk into the enemy one by one. */
+function drivenOut(env: OperationEnv, op: HoldOperation): boolean {
+  if (env.ctx.tick - op.since < HOLD_GO_IN_TICKS) return false;
+  const near = op.range + HOLD_WATCH_MARGIN_POINTS;
+  let there = 0;
+  for (const e of op.members) {
+    const at = nodeOfEntity(env.world, e);
+    if (at !== null && hexDistance(at, op.target) <= near) there++;
+  }
+  return there < HOLD_CORE_MEN && 2 * there < op.members.length;
+}
+
+/** Whether {@link HOLD_QUORUM_PCT} of the band stands at its gathering point. */
+function staged(world: World, op: HoldOperation): boolean {
+  let there = 0;
   for (const e of op.members) {
     const at = nodeOfEntity(world, e);
-    if (at !== null && insideArea(area, at)) inside++;
+    if (at !== null && hexDistance(at, op.post) <= HOLD_STAGED_POINTS) there++;
   }
-  return 2 * inside >= op.members.length;
+  return there * PERCENT >= op.members.length * HOLD_QUORUM_PCT;
+}
+
+/** One group attack-move of `men` onto free standing places in the area, the nearest to its post first; a man
+ *  the area has no free place for walks to the post itself, as one still passing a town does. */
+function goIn(env: OperationEnv, op: HoldOperation, men: readonly Entity[]): PlayerCommand[] {
+  const { world, ctx, terrain } = env;
+  const area = areaOf(op);
+  const post = terrain.nodeAtClamped(op.post.hx, op.post.hy);
+  const { town, open } = byTown(env, op, men);
+  const outside = open.filter((e) => !headsInside(env, area, e));
+  if (outside.length === 0) return pastTheTown(env, town, post);
+  const places = rallyAt(world, ctx, terrain, post, op.members).free.filter((n) =>
+    insideArea(area, nodeOf(terrain, n)),
+  );
+  const orders = outside.map((entity, i): PlayerCommand => {
+    const { x, y } = terrain.coordsOf(places[i] ?? post);
+    return { kind: 'attackMoveUnit', entity, x, y };
+  });
+  return [
+    ...outside.flatMap((e) => stanceOrder(world, e, MILITARY_MODE.ATTACK)),
+    ...asGroupOrder(orders),
+    ...pastTheTown(env, town, post),
+  ];
 }
 
 /**
- * A new hold when the seat's posture allows one and no raid on its settlement is going on, its military
- * deadline and any lobby peace are past, the map rewards it for holding an area it can walk to, and no
- * friend holds that area already: from the spare
- * men ({@link spareMen}), the plan's share and more until the band reaches {@link HOLD_EDGE} of the
- * defence believed there, looked for on every {@link HOLD_LOOK_EVERY_DECISIONS}th decision. None with
- * fewer than {@link HOLD_MIN_MEN} or a band short of the edge.
+ * One decision of a band that keeps its area: a man inside guards the place he stands on, so he fights what
+ * comes and walks back to it, and one outside walks in. A man fighting, on his way in, or gone for a meal or
+ * gear is left to it while {@link HOLD_CORE_MEN} others stand inside. While it sees no enemy near, the band
+ * raises a tower and mans its towers there.
+ */
+function standGround(env: OperationEnv, op: HoldOperation): PlayerCommand[] {
+  const { world, ctx, seat } = env;
+  const area = areaOf(op);
+  const staying: Entity[] = [];
+  const errands: Entity[] = [];
+  const outside: Entity[] = [];
+  const guards: PlayerCommand[] = [];
+  for (const e of op.members) {
+    const at = nodeOfEntity(world, e);
+    if (at === null) continue;
+    const inside = insideArea(area, at);
+    const fights = world.has(e, Engagement);
+    if (!fights && onErrand(world, e)) {
+      errands.push(e);
+      continue;
+    }
+    if (inside) {
+      staying.push(e);
+      if (!fights && !isTravelling(world, e)) guards.push(...stanceOrder(world, e, MILITARY_MODE.DEFEND));
+    } else if (!fights) outside.push(e);
+  }
+  if (staying.length < HOLD_CORE_MEN) outside.push(...errands);
+  const commands = [...guards, ...goIn(env, op, outside)];
+  if (staying.length < HOLD_FORT_MEN || seesEnemyAt(env, area)) return commands;
+  if (moduleBeatDue(ctx.tick, seat, FORT_LOOK_EVERY_DECISIONS)) {
+    const tower = fortTower(env, area, op.post);
+    if (tower !== null) commands.push(tower);
+  }
+  // The core stays on the ground: a tower's men may stand outside the area the script measures.
+  const crew = fortCrew(env, staying.slice(HOLD_CORE_MEN));
+  if (crew.claimed.size === 0) return commands;
+  op.members = op.members.filter((e) => !crew.claimed.has(e));
+  const posted = (c: PlayerCommand): boolean => 'entity' in c && crew.claimed.has(c.entity as Entity);
+  return [...commands.filter((c) => !posted(c)), ...crew.commands];
+}
+
+/** Whether `e` walks to a place in `area` already, on the hold's order or back to the place he guards. */
+function headsInside({ world, terrain }: OperationEnv, area: IntentArea, e: Entity): boolean {
+  const march = world.tryGet(e, PlayerOrder)?.attackMove;
+  if (march !== undefined) return insideArea(area, nodeOf(terrain, march.goal));
+  const stance = world.tryGet(e, Stance);
+  return isTravelling(world, e) && stance?.mode === MILITARY_MODE.DEFEND;
+}
+
+/** Whether the seat sees the middle of `area` now, so nobody it believes there is nobody there. */
+function seesArea({ ctx, seat }: OperationEnv, area: IntentArea): boolean {
+  return playerSeesNode(ctx.fog, seat, area.point.hx, area.point.hy);
+}
+
+/** Whether the seat sees an enemy fighter within {@link HOLD_WATCH_MARGIN_POINTS} of `area`. */
+function seesEnemyAt({ world, ctx, seat }: OperationEnv, area: IntentArea): boolean {
+  const reach = area.range + HOLD_WATCH_MARGIN_POINTS;
+  return visibleEnemyFighters(world, ctx, seat).some((f) => hexDistance(f.at, area.point) <= reach);
+}
+
+/**
+ * A new hold when the seat's posture allows one, its military deadline and any lobby peace are past or
+ * within {@link HOLD_LEAD_TICKS}, and the map rewards it for holding an area it can walk to: from the spare
+ * men ({@link spareMen}), the plan's share and more until the band reaches its stage's edge over the defence
+ * believed there, looked for on every {@link HOLD_LOOK_EVERY_DECISIONS}th decision. A band short of the edge
+ * goes too where its nation camps early, to wait before the area until the men who follow make it up. None
+ * with fewer than {@link HOLD_BODY_MEN}, {@link HOLD_SURE_MEN} that far outweigh the defence, or
+ * {@link HOLD_BLIND_MEN} against an unknown guard. A friend who holds the area is joined there: his reward
+ * wins for both, and so does the seat's own.
  */
 function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const { world, ctx, terrain, seat, home, orders } = env;
   const tuning = orders.hold;
-  if (
-    tuning === null ||
-    orders.posture === 'defend' ||
-    !moduleBeatDue(ctx.tick, seat, HOLD_LOOK_EVERY_DECISIONS)
-  )
+  if (tuning === null || !moduleBeatDue(ctx.tick, seat, HOLD_LOOK_EVERY_DECISIONS)) return null;
+  const ready = Math.max(militaryDeadlineTick(world, ctx, seat), seatPeaceEndTick(world, seat));
+  if (ctx.tick < Math.max(ready - HOLD_LEAD_TICKS, computerProfileOf(world, seat).army.firstWaveFromTick))
     return null;
-  const from = Math.max(
-    militaryDeadlineTick(world, ctx, seat),
-    seatPeaceEndTick(world, seat),
-    computerProfileOf(world, seat).army.firstWaveFromTick,
-  );
-  if (ctx.tick < from) return null;
   const area = holdAreaOf(ctx, seat);
   if (area === null) return null;
-  const spare = spareMen(env, free);
-  if (spare.length < HOLD_MIN_MEN) return null;
+  const { edge, homeFloor, everyone } = stageOf(env);
+  const spare = spareMen(env, free, homeFloor);
+  if (spare.length < HOLD_SURE_MEN) return null;
+  const paid = rivalsPaid(env);
+  const defence = believedAreaDefence(world, ctx, seat, area, paid);
+  const blind = defence === 0 && !seesArea(env, area) && (paid || unseenGuardian(world, ctx, seat, area));
+  const sure = reaches(bandPoints(env, spare), defence, SURE_EDGE);
+  const least = blind ? HOLD_BLIND_MEN : sure ? HOLD_SURE_MEN : HOLD_BODY_MEN;
+  if (spare.length < least) return null;
   const post = postOf(terrain, area, terrain.componentOf(home));
-  if (post === null || friendHoldsArea(world, ctx, seat, area)) return null;
-  const defence = believedAreaDefence(world, ctx, seat, area);
-  const members = draft(env, spare, 0, defence, sharedMen(spare.length, tuning)).sort((a, b) => a - b);
-  if (members.length < HOLD_MIN_MEN || !reaches(bandPoints(env, members), defence, HOLD_EDGE)) return null;
+  if (post === null) return null;
+  const wanted = everyone ? spare.length : Math.max(least, sharedMen(spare.length, tuning));
+  const friends = friendPointsIn(world, ctx, seat, area);
+  const members = draft(env, spare, friends, defence, wanted, edge).sort((a, b) => a - b);
+  const strong = reaches(bandPoints(env, members) + friends, defence, edge);
+  const camps = seatPlaysForGround(world, seat) && seatNationLean(world, ctx, seat).hold.campsEarly;
+  if (!strong && !camps) return null;
   const op: HoldOperation = {
     id,
     kind: 'hold',
@@ -265,13 +567,7 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
     post,
     sentMen: members.length,
   };
-  return {
-    op,
-    commands: [
-      ...stanceOrders(world, members),
-      ...walkTo(world, members, homeOf(env), 'attackMoveUnit', false, HOLD_GATHER_RADIUS_NODES),
-    ],
-  };
+  return { op, commands: [] };
 }
 
 export const holdHandler: OperationHandler<HoldOperation> = {

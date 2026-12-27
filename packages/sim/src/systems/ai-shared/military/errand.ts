@@ -1,4 +1,11 @@
-import { CoinDrillOrder, EquipOrder, TrainingOrder } from '../../../components/index.js';
+import {
+  CoinDrillOrder,
+  Engagement,
+  EquipOrder,
+  Fleeing,
+  Rider,
+  TrainingOrder,
+} from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { anotherSystemOwns } from '../../settlers/action-owner.js';
@@ -14,11 +21,22 @@ export function spokenFor(world: World, e: Entity): boolean {
  *  employment change strips a drill and an equip run and cancels a running action. A walk is no errand:
  *  a boarding order may take a man the muster walks to the door. */
 export function onErrand(world: World, e: Entity): boolean {
-  return (
-    anotherSystemOwns(world, e) ||
-    world.has(e, TrainingOrder) ||
-    world.has(e, CoinDrillOrder) ||
-    world.has(e, EquipOrder) ||
+  return anotherSystemOwns(world, e) || onGearErrand(world, e) || atomicHoldsSettler(world, e);
+}
+
+/** Whether `e` fetches gear or drills, which a walk order would throw away. */
+export function onGearErrand(world: World, e: Entity): boolean {
+  return world.has(e, EquipOrder) || world.has(e, TrainingOrder) || world.has(e, CoinDrillOrder);
+}
+
+/** Whether a band that gathers before it sets out may take `e`: a man merely walking, on an order of the
+ *  seat's own as the muster gives, comes along; one who fights, rides, or runs an errand does not. */
+export function joinsBand(world: World, e: Entity): boolean {
+  return !(
+    world.has(e, Engagement) ||
+    world.has(e, Fleeing) ||
+    world.has(e, Rider) ||
+    onGearErrand(world, e) ||
     atomicHoldsSettler(world, e)
   );
 }

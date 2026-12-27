@@ -276,6 +276,12 @@ export function seatAwaitsScriptedAttack(world: World, player: number): boolean 
   return threatIn !== undefined && threatIn !== null;
 }
 
+/** Whether a computer seat's last posture review found the map rewards it for holding an area away from its
+ *  settlement: its army belongs there. */
+export function seatPlaysForGround(world: World, player: number): boolean {
+  return militaryStrategyOf(world, player)?.evidence.includes('holdAimed') === true;
+}
+
 function militaryStrategyOf(world: World, player: number) {
   const carrier = aiControlEntity(world, player);
   return carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy)?.military;

@@ -195,6 +195,14 @@ export function visibleEnemyFighters(world: World, ctx: SystemContext, seat: num
   return sightingsOf(world, ctx, seat, enemiesOf(world, seat));
 }
 
+/** {@link visibleEnemyFighters} for the players the seat holds as friends. */
+export function visibleFriendFighters(world: World, ctx: SystemContext, seat: number): FighterSighting[] {
+  const friends: number[] = [];
+  for (let owner = 0; owner < MAX_PLAYERS; owner++)
+    if (owner !== seat && diplomacyStance(world, seat, owner) === 'friend') friends.push(owner);
+  return friends.length === 0 ? [] : sightingsOf(world, ctx, seat, friends);
+}
+
 function sightingsOf(
   world: World,
   ctx: SystemContext,

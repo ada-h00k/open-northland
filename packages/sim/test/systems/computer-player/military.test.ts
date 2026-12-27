@@ -280,7 +280,7 @@ const NO_POSTURE_INPUTS = {
   threatInTicks: null,
   underAttack: false,
   raidTargetKnown: false,
-  holdAimed: false,
+  holdAim: null,
 };
 
 /** A map split by a full-height water column at `waterX`: the two banks are separate walkable

@@ -18,12 +18,13 @@ import {
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { DeepReadonly, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
+import { holdAreaOf } from '../../ai-shared/hold-ground.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
 import { answerableRaid } from '../../ai-shared/military/defence/index.js';
 import type { SystemContext } from '../../context.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { seatBarracksOf } from '../base.js';
-import { AI_PROFILES, type Share } from '../difficulty.js';
+import { AI_PROFILES, computerProfileOf, type Share, shareTimes } from '../difficulty.js';
 import { believedEnemyBuildings } from '../knowledge/intel/index.js';
 import { type SeatThreat, seatThreatsOf } from '../knowledge/map-intent/index.js';
 import { campaignObjective } from '../military/campaign.js';
@@ -32,7 +33,7 @@ import {
   ownArmyPoints,
   strongestBelievedEnemy,
 } from '../military/enemy-strength.js';
-import { friendHoldsArea, holdAreaOf, postOf, stayingGuardians } from '../military/operations/hold-area.js';
+import { friendPointsIn, postOf, stayingGuardians } from '../military/operations/hold-area.js';
 import { launchRatioReached, WAVE_GATHER_TICKS } from '../military/plan.js';
 import { seaRouteOf } from '../sea-route.js';
 import { type NationLean, seatNationLean } from './nation-lean.js';
@@ -192,17 +193,22 @@ export interface PostureInputs {
   readonly threatInTicks: number | null;
   readonly underAttack: boolean;
   readonly raidTargetKnown: boolean;
-  /** The map rewards the seat for holding an area it can walk to and no friend holds ({@link holdAimOf}). */
-  readonly holdAimed: boolean;
+  /** How the seat plays for an area the map rewards it for holding ({@link holdAimOf}); null for none. */
+  readonly holdAim: HoldAim | null;
 }
+
+/** Whether the area to hold comes before every rival, however strong, or only while none outmatches the
+ *  seat. The hard computer plays it `aboveAll` (owner ruling: such a map is about taking the middle). */
+export type HoldAim = 'aboveAll' | 'whenSafe';
 
 /**
  * The posture the inputs argue for: defend under a raid, else prepare inside a forecast attack's lead
- * time, else defend against a clearly stronger enemy, else on a map won by holding an area prepare: the
- * army builds up at home for the hold and goes nowhere else (owner ruling: such a map is about taking the
- * area). Else attack once own points reach the plan's edge over the target's owner, or for a defensive
- * seat whose target lies over the sea once its army reaches {@link DEFENSIVE_SEA_ARMY_MEN} at parity (harass
- * for the harasser), else harass a known raid target, else prepare while building up. `held` is the current
+ * time, else with an area to hold `aboveAll` prepare: the army builds up for the hold and goes nowhere else,
+ * whoever is the stronger, since what the hold meets is weighed at the area. Else defend against a clearly
+ * stronger enemy, else with an area to hold `whenSafe` prepare. Else attack once own points reach the plan's
+ * edge over the target's owner, or for a defensive seat whose target lies over the sea once its army reaches
+ * {@link DEFENSIVE_SEA_ARMY_MEN} at parity (harass for the harasser), else harass a known raid target, else
+ * prepare while building up. `held` is the current
  * posture, which widens its own thresholds. Pure; `evidence` lists every rule that fired.
  */
 export function selectPosture(
@@ -225,6 +231,7 @@ export function selectPosture(
       launchRatioReached(strongestPoints, ownPoints, defendRatio),
   );
   const threatened = fire('forecastThreat', threatInTicks !== null && threatInTicks <= PREPARE_LEAD_TICKS);
+  const holdAimed = fire('holdAimed', inputs.holdAim === 'aboveAll');
   fire('noTarget', targetPoints === null);
   const edge = held === 'attack' ? heldAttackEdge(plan) : PLAN_TUNING[plan].launchRatio;
   // A seat with no army attacks nobody, whatever parity an unknown target is taken at.
@@ -248,8 +255,11 @@ export function selectPosture(
   let posture: MilitaryPosture;
   if (underAttack) posture = 'defend';
   else if (threatened) posture = 'prepare';
-  else if (outmatched) posture = 'defend';
-  else if (inputs.holdAimed) {
+  else if (holdAimed) {
+    fired.add('buildingUp');
+    posture = 'prepare';
+  } else if (outmatched) posture = 'defend';
+  else if (inputs.holdAim === 'whenSafe') {
     fired.add('buildingUp');
     posture = 'prepare';
   } else if (harasser) posture = 'harass';
@@ -377,19 +387,22 @@ export function postureInputsOf(world: World, ctx: SystemContext, seat: number):
     threatInTicks: nearestThreatIn(world, ctx, seat),
     underAttack,
     raidTargetKnown: believedEnemyBuildings(world, seat).some((b) => b.seenAt !== NEVER_SEEN),
-    holdAimed: terrain !== undefined && holdAimOf(world, ctx, terrain, seat),
+    holdAim: terrain === undefined ? null : holdAimOf(world, ctx, terrain, seat),
   };
 }
 
-/** Whether `seat` builds up for a hold: the map rewards it for holding an area with a spot on its home's
- *  land, and no friend holds that area already. Costs the friends' people and the enemies' fighters. */
-function holdAimOf(world: World, ctx: SystemContext, terrain: TerrainGraph, seat: number): boolean {
+/** How `seat` builds up for a hold: the map rewards it for holding an area with a spot on its home's land.
+ *  Null where it does not, and for a seat that plays it only `whenSafe` while a friend's fighters stand in
+ *  the area already. */
+function holdAimOf(world: World, ctx: SystemContext, terrain: TerrainGraph, seat: number): HoldAim | null {
   const area = holdAreaOf(ctx, seat);
-  if (area === null) return false;
+  if (area === null) return null;
   const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
-  if (start === undefined) return false;
+  if (start === undefined) return null;
   const land = terrain.componentOf(terrain.nodeAtClamped(start.hx, start.hy));
-  return postOf(terrain, area, land) !== null && !friendHoldsArea(world, ctx, seat, area);
+  if (postOf(terrain, area, land) === null) return null;
+  if (computerProfileOf(world, seat).army.holdsAboveAll) return 'aboveAll';
+  return friendPointsIn(world, ctx, seat, area) > 0 ? null : 'whenSafe';
 }
 
 /** Ticks until the nearest forecast scripted attack on `seat` by an enemy or an unknown owner: 0 inside a
@@ -486,10 +499,6 @@ function lowerLevelOrders(plan: MilitaryPlan, orders: MilitaryOrders): MilitaryO
   return { ...orders, assaultPrice: WHOLE, raidCadence: { ...RARE_RAIDS, seatChancePct }, floorShare };
 }
 
-function shareTimes(a: Share, b: Share): Share {
-  return { num: a.num * b.num, den: a.den * b.den };
-}
-
 /** Whether a seat of `difficulty` playing `archetype` may send flank raids (owner ruling: the hard
  *  computer only, never from an island start). */
 export function sendsFlankRaids(difficulty: ComputerDifficulty, archetype: EconomicArchetype): boolean {
@@ -533,15 +542,15 @@ export function ordersFor(
   };
 }
 
-/** Whether `plan` holds an area in `posture`: never while a clearly stronger enemy or a forecast attack
- *  keeps the army home. A raid on the settlement alone leaves a hold out there (the home defence takes the
- *  men at home); a new one waits it out (`military/operations/hold.ts`). Every plan holds while it builds
+/** Whether `plan` holds an area in `posture`: never while a forecast attack keeps the army home, nor while a
+ *  clearly stronger enemy does unless the area comes above all ({@link HoldAim}). A raid on the settlement
+ *  alone leaves a hold out there: the home defence takes the men at home. Every plan holds while it builds
  *  up, which on a map won by holding is building up for the hold; a defensive plan never while it
  *  harasses. */
 function holdsIn(plan: MilitaryPlan, posture: MilitaryPosture, evidence: readonly MilitaryRule[]): boolean {
   switch (posture) {
     case 'defend':
-      return !evidence.includes('outmatched');
+      return !evidence.includes('outmatched') || evidence.includes('holdAimed');
     case 'prepare':
       return !evidence.includes('forecastThreat');
     case 'harass':

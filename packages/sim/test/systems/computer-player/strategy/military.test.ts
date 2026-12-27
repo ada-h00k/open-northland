@@ -39,7 +39,7 @@ function inputs(own: number, overrides: Partial<PostureInputs> = {}): PostureInp
     threatInTicks: null,
     underAttack: false,
     raidTargetKnown: false,
-    holdAimed: false,
+    holdAim: null,
     ...overrides,
   };
 }
@@ -149,6 +149,24 @@ describe('military posture', () => {
       'defend',
     );
     expect(selectPosture('aggressive', inputs(ENEMY_POINTS / 2), null).posture).toBe('defend');
+  });
+
+  it('plays for an area to hold above a stronger enemy at the hard level only', () => {
+    const outmatched = { strongestPoints: 10 * ENEMY_POINTS };
+    const hard = selectPosture(
+      'balanced',
+      inputs(ENEMY_POINTS, { ...outmatched, holdAim: 'aboveAll' }),
+      null,
+    );
+    expect(hard.posture).toBe('prepare');
+    expect(ordersFor('balanced', hard.posture, hard.evidence).hold).not.toBeNull();
+    const lower = selectPosture(
+      'balanced',
+      inputs(ENEMY_POINTS, { ...outmatched, holdAim: 'whenSafe' }),
+      null,
+    );
+    expect(lower.posture).toBe('defend');
+    expect(ordersFor('balanced', lower.posture, lower.evidence).hold).toBeNull();
   });
 
   it('sends no wave and holds the army home while it defends or prepares', () => {

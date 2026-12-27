@@ -1,6 +1,7 @@
 import { aiControlEntity, ComputerStrategy } from '../../../components/index.js';
 import type { World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
+import { holdAreaOf } from '../../ai-shared/hold-ground.js';
 import { colonyGarrisons, homeBuildings } from '../../ai-shared/home-roster.js';
 import { enemyGroundOf, raidersOffEnemyGround, seatRaiders } from '../../ai-shared/military/defence/index.js';
 import { raidersNearAny } from '../../ai-shared/military/defence/threat.js';
@@ -8,7 +9,6 @@ import { marchingMen } from '../../ai-shared/military/settlement-defence.js';
 import type { SystemContext } from '../../context.js';
 import { computerProfileOf, type Share } from '../difficulty.js';
 import { holdsAttackEdge, ordersFor } from '../strategy/military.js';
-import { holdAreaOf } from './operations/hold-area.js';
 import { armyPointsOf, COUNTED_ONCE, unitPoints } from './points.js';
 
 // Whether a raid on the settlement calls the marching wave home. The posture review puts a seat on the defence

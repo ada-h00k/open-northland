@@ -71,13 +71,20 @@ export function enemyTownNodes(
   player: number,
   objective: HalfCellNode,
 ): HalfCellNode[] {
+  return enemyHouseNodes(world, ctx, player).filter(
+    (node) => hexDistance(node, objective) <= GATHER_TOWN_CLEARANCE_HEX,
+  );
+}
+
+/** The anchors of every enemy building the seat believes stands. Costs the enemies' buildings. */
+export function enemyHouseNodes(world: World, ctx: SystemContext, player: number): HalfCellNode[] {
   const { seen, remembered } = believedBuildings(world, ctx, player);
   const nodes: HalfCellNode[] = remembered.map(({ hx, hy }) => ({ hx, hy }));
   for (const e of seen) {
     const node = anchorNodeOf(world, e);
     if (node !== null) nodes.push(node);
   }
-  return nodes.filter((node) => hexDistance(node, objective) <= GATHER_TOWN_CLEARANCE_HEX);
+  return nodes;
 }
 
 function walkPath(

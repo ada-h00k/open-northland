@@ -70,6 +70,7 @@ export const MILITARY_RULES = [
   'forecastThreat',
   'underAttack',
   'outmatched',
+  'holdAimed',
   'ratioReached',
   'armyOutgrown',
   'noTarget',

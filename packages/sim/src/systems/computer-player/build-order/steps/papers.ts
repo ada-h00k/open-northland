@@ -10,6 +10,7 @@ import { seatPlacementProbe } from '../../../conflict/contested-ground.js';
 import type { SystemContext } from '../../../context.js';
 import { lookPlacementProbe } from '../../../footprint/placement/building.js';
 import { isTowerType, nationTowers } from '../../../readviews/index.js';
+import { papersKeptForHold } from '../../military/operations/hold-fort.js';
 import { seatBillsOf } from '../../seat-bills.js';
 import type { SiteSearch } from '../decision.js';
 import { grassReserved } from '../ground/grass-reserve.js';
@@ -70,7 +71,8 @@ function dearestPlacedBill(
  * `command` spending one of the seat's placing papers, the building then standing finished at once, or
  * `command` itself when no paper fits. A paper naming a tier of the step's chain at or above the chosen one
  * wins, the highest first; else an any-building paper goes on a tier whose merged bill is the dearest any
- * placing step of the seat's order raises (owner ruling: a free plan goes on the most expensive building).
+ * placing step of the seat's order raises (owner ruling: a free plan goes on the most expensive building),
+ * past the ones kept for towers on ground the map is won by holding ({@link papersKeptForHold}).
  * A paper naming a tower of the original pair stands it in the chosen tower's place where the nation raises
  * another ({@link givenTowers}). A tier other than the chosen one is used only where its footprint fits the
  * spot found for the chosen one.
@@ -124,8 +126,9 @@ export function paperedPlacement(
     const paper = named.find((held) => held.param === tier);
     if (paper !== undefined && fits(tier)) return spend(tier, paper);
   }
-  const any = slots.find((s) => s !== null && s.kind === 'placeAny') ?? null;
-  if (any === null) return command;
+  const open = slots.filter((s) => s?.kind === 'placeAny');
+  const any = open[0] ?? null;
+  if (any === null || open.length <= papersKeptForHold(world, ctx, player)) return command;
   const bills = seatBillsOf(world, ctx, player);
   const placingUnits = (typeId: number): number => billUnits(bills.get(typeId) ?? []);
   const dearest = dearestPlacedBill(ctx, order, look.nation, placingUnits);

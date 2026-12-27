@@ -37,6 +37,10 @@ export function shareOf(whole: number, share: Share): number {
   return Math.floor((whole * share.num) / share.den);
 }
 
+export function shareTimes(a: Share, b: Share): Share {
+  return { num: a.num * b.num, den: a.den * b.den };
+}
+
 /** How a seat weighs its assaults, in permille of `assaultCost` (`military/assault-cost.ts`): 1000 is a wave
  *  spent to its last man. */
 export interface AssaultRule {
@@ -132,7 +136,8 @@ export interface ComputerProfile {
    *  No wave marches before `firstWaveFromTick`, nor before the seat's peace ends, and the wave band
    *  grows from the later of the two (`military/plan.ts`). A `disciplined` seat raises a lost
    *  barracks again at once, even under attack (`build-order/turns.ts`), and keeps its men
-   *  without a weapon out of fights (`military/muster.ts`). */
+   *  without a weapon out of fights (`military/muster.ts`). A seat that `holdsAboveAll` plays a map won by
+   *  holding an area for that area before anything else (`strategy/military.ts`). */
   readonly army: {
     readonly cap: number;
     readonly draftToCap: boolean;
@@ -140,6 +145,7 @@ export interface ComputerProfile {
     readonly firstWaveFromTick: number;
     readonly assault: AssaultRule;
     readonly disciplined: boolean;
+    readonly holdsAboveAll: boolean;
   };
 }
 
@@ -204,6 +210,7 @@ const HARD: ComputerProfile = {
     firstWaveFromTick: 0,
     assault: CAREFUL_ASSAULT,
     disciplined: true,
+    holdsAboveAll: true,
   },
 };
 
@@ -260,6 +267,7 @@ const MEDIUM: ComputerProfile = {
     firstWaveFromTick: MEDIUM_FIRST_WAVE_FROM_TICKS,
     assault: CARELESS_ASSAULT,
     disciplined: false,
+    holdsAboveAll: false,
   },
 };
 
@@ -306,6 +314,7 @@ const EASY: ComputerProfile = {
     firstWaveFromTick: EASY_FIRST_WAVE_FROM_TICKS,
     assault: CARELESS_ASSAULT,
     disciplined: false,
+    holdsAboveAll: false,
   },
 };
 

@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import {
   AiControl,
+  addPaper,
   aiControlEntity,
   Building,
   ComputerStrategy,
   computerModuleEnables,
+  createMissionState,
   type MilitaryPlan,
   type MilitaryPosture,
   type MilitaryRule,
   Owner,
+  Position,
   Settler,
   setDiplomacyStance,
+  setPlayerPlacementTribes,
 } from '../../../../../src/components/index.js';
 import { CommandQueue } from '../../../../../src/core/command-queue.js';
+import type { PlayerCommand } from '../../../../../src/core/commands/index.js';
 import { PersonalNames } from '../../../../../src/core/personal-names.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import {
@@ -24,23 +29,28 @@ import {
   Simulation,
   serializeSaveGame,
 } from '../../../../../src/index.js';
+import { hexDistance, positionOfNode } from '../../../../../src/nav/halfcell.js';
 import type { TerrainGraph } from '../../../../../src/nav/terrain/index.js';
 import {
   COMPUTER_DECISION_INTERVAL_TICKS,
   moduleBeatDue,
 } from '../../../../../src/systems/ai-shared/cadence.js';
+import { HOLD_FORT_MARGIN_POINTS } from '../../../../../src/systems/ai-shared/hold-ground.js';
+import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.js';
 import { militaryModule, selectPosture } from '../../../../../src/systems/computer-player/index.js';
 import { ASSUMED_PEACE_TICKS } from '../../../../../src/systems/computer-player/military/deadline.js';
 import {
   HOLD_HOME_FLOOR_MEN,
   HOLD_LOOK_EVERY_DECISIONS,
+  HOLD_MARCH_TIMEOUT_TICKS,
 } from '../../../../../src/systems/computer-player/military/operations/hold.js';
 import { stayingGuardians } from '../../../../../src/systems/computer-player/military/operations/hold-area.js';
+import { papersKeptForHold } from '../../../../../src/systems/computer-player/military/operations/hold-fort.js';
 import type { SystemContext } from '../../../../../src/systems/index.js';
-import { type MissionScript, SUCCESSFUL_IF } from '../../../../../src/systems/missions/index.js';
 import { interactionCell } from '../../../../../src/systems/settlers/targets/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
+import { CENTRE, CHECKS, HOLD_SCRIPT, RANGE, REINFORCEMENT } from '../../../../fixtures/hold-map.js';
 import { grassNodeMap } from '../../../../fixtures/terrain.js';
 import { type OperationView, seatOperationsOf } from './view.js';
 
@@ -50,68 +60,14 @@ const FOE = 3;
 const FRIEND = 4;
 const HQ_TYPE = 1;
 const BARRACKS_TYPE = 12;
+const TOWER_TYPE = 15;
 const SPEARMAN = 32;
 const SEED = 7;
-const DIAMOND = 50;
 
 const BARRACKS = { x: 30, y: 30 };
-const CENTRE = { hx: 90, hy: 50 };
-const RANGE = 8;
-const CORNER = { hx: 10, hy: 80 };
 /** Men at the door: the home floor plus a band's worth. */
-const ARMY = 16;
+const ARMY = 17;
 const DECISION = COMPUTER_DECISION_INTERVAL_TICKS;
-const REWARD_SECONDS = 300;
-
-/** A map that pays the seat one diamond at the corner for every timer check its men stand in the centre,
- *  and wins it at ten: the repeating presence pattern the map intent reads as a hold. */
-const SCRIPT: MissionScript = {
-  missions: [
-    {
-      successfullIf: SUCCESSFUL_IF.all,
-      active: true,
-      visible: false,
-      goals: [{ opcode: 'TimeGone', seconds: REWARD_SECONDS }],
-      results: [
-        { opcode: 'ActivateMission', missionIndex: 1 },
-        { opcode: 'ActivateMission', missionIndex: 2 },
-      ],
-    },
-    {
-      successfullIf: SUCCESSFUL_IF.all,
-      active: false,
-      visible: false,
-      goals: [{ opcode: 'FindPosByPlayersMapMoveable', player: SEAT, point: CENTRE, range: RANGE }],
-      results: [
-        {
-          opcode: 'AddGoodsToMapArea',
-          good: DIAMOND,
-          amount: 1,
-          point: CORNER,
-          range: 5,
-          flag: false,
-          player: SEAT,
-        },
-      ],
-    },
-    {
-      successfullIf: SUCCESSFUL_IF.all,
-      active: false,
-      visible: false,
-      goals: [{ opcode: 'True' }],
-      results: [{ opcode: 'ActivateMission', missionIndex: 0 }],
-    },
-    {
-      successfullIf: SUCCESSFUL_IF.all,
-      active: true,
-      visible: false,
-      goals: [
-        { opcode: 'NumberOfGoodsInArea', player: SEAT, good: DIAMOND, amount: 10, point: CORNER, range: 5 },
-      ],
-      results: [{ opcode: 'MissionWon', player: SEAT }],
-    },
-  ],
-};
 
 function aiSim(): Simulation {
   return new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(128, 96) });
@@ -125,7 +81,7 @@ function ctxOf(sim: Simulation, tick: number): SystemContext {
     tick,
     events: new EventBuffer(),
     commands: new CommandQueue(),
-    missions: SCRIPT,
+    missions: HOLD_SCRIPT,
     ...(sim.terrain !== undefined ? { terrain: sim.terrain } : {}),
   };
 }
@@ -202,7 +158,7 @@ function holdPosture(
     threatInTicks: null,
     underAttack: false,
     raidTargetKnown: false,
-    holdAimed: false,
+    holdAim: 'aboveAll' as const,
   };
   const chosen = selectPosture(plan, inputs, null);
   const military = {
@@ -256,33 +212,71 @@ function onlyHold(sim: Simulation): OperationView {
 
 const AT_CENTRE = { x: CENTRE.hx, y: CENTRE.hy };
 
-describe('hold operations', () => {
-  it('marches its band into the area once it has gathered at the door', () => {
-    const { sim } = holdWorld();
-    decide(sim, LOOK);
-    const commands = decide(sim, LOOK + DECISION);
-    const hold = onlyHold(sim);
-    expect(hold.state).toBe('moving');
-    const post = hold.hold?.post;
-    for (const e of hold.members) {
-      expect(commands).toContainEqual({ kind: 'attackMoveUnit', entity: e, x: post?.hx, y: post?.hy });
-    }
-  });
+/** The seat's hold once it has gathered and its walk to the camp has run out. */
+const AT_CAMP = LOOK + DECISION + HOLD_MARCH_TIMEOUT_TICKS;
 
-  it('draws more men as the enemy it sees at the area grows, and turns back once clearly outmatched', () => {
+/** Decide up to the band's look at the area from its camp, `arrivals` having come there meanwhile. */
+function campedHold(sim: Simulation, arrivals: () => void = () => {}) {
+  decide(sim, LOOK);
+  decide(sim, LOOK + DECISION);
+  arrivals();
+  return decide(sim, AT_CAMP);
+}
+
+/** The rival was paid `diamonds` times, as the seat's reinforcements told it. */
+function rivalPaid(sim: Simulation, diamonds: number): void {
+  const record = { active: false, visible: false, activationClock: 0, goalsHeld: [], randomSeconds: [] };
+  const missions = HOLD_SCRIPT.missions.map((_, i) => ({
+    ...record,
+    evaluated: false,
+    fireCount: i === REINFORCEMENT ? diamonds : 0,
+  }));
+  createMissionState(sim.world, 0, missions, []);
+}
+
+describe('hold operations', () => {
+  it('camps short of the area, then goes in together onto places inside it', () => {
     const { sim } = holdWorld();
     decide(sim, LOOK);
     decide(sim, LOOK + DECISION);
+    const { state, hold, members } = onlyHold(sim);
+    expect(state).toBe('moving');
+    expect(hexDistance(hold?.post ?? CENTRE, CENTRE)).toBeGreaterThan(RANGE);
+    const commands = decide(sim, AT_CAMP);
+    expect(onlyHold(sim).state).toBe('acting');
+    // The men of this world never leave the door, so each is told to walk there past any fight.
+    const walks = commands.flatMap((c) => (c.kind === 'moveUnit' && members.includes(c.entity) ? [c] : []));
+    expect(walks.map((c) => c.entity)).toEqual(members);
+    for (const { x, y } of walks) expect(hexDistance({ hx: x, hy: y }, CENTRE)).toBeLessThanOrEqual(RANGE);
+  });
+
+  it('draws more men as the enemy it sees at the area grows, and stays at its camp while too weak', () => {
+    const { sim } = holdWorld();
+    decide(sim, LOOK);
     const sent = onlyHold(sim).members.length;
-    band(sim, sent, AT_CENTRE, FOE);
-    decide(sim, LOOK + 2 * DECISION);
-    // Matching the enemy is short of the edge: the two spare men left past the floor join.
+    campedHold(sim, () => band(sim, sent, AT_CENTRE, FOE));
     expect(onlyHold(sim).members).toHaveLength(ARMY - HOLD_HOME_FLOOR_MEN);
-    expect(onlyHold(sim).state).toBe('moving');
-    band(sim, sent, { x: AT_CENTRE.x, y: AT_CENTRE.y + 6 }, FOE);
-    decide(sim, LOOK + 3 * DECISION);
+    expect(onlyHold(sim).state).toBe('acting');
+
+    const { sim: weaker } = holdWorld();
+    campedHold(weaker, () => band(weaker, ARMY, AT_CENTRE, FOE));
+    expect(onlyHold(weaker).state).toBe('moving');
+  });
+
+  it('turns back from the area once clearly outmatched there', () => {
+    const { sim } = holdWorld();
+    campedHold(sim);
+    band(sim, 2 * ARMY, AT_CENTRE, FOE);
+    decide(sim, AT_CAMP + DECISION);
     expect(onlyHold(sim).state).toBe('withdrawing');
     expect(onlyHold(sim).reason).toBe('outmatched');
+  });
+
+  it('empties the home against a rival near his win', () => {
+    const { sim } = holdWorld();
+    rivalPaid(sim, CHECKS - 1);
+    decide(sim, LOOK);
+    expect(onlyHold(sim).members).toHaveLength(ARMY);
   });
 
   it('weighs a guardian starting in the area with his whole army, and never as a threat to the home', () => {
@@ -293,17 +287,42 @@ describe('hold operations', () => {
     // His army stands far from the area, out of the watch margin.
     band(sim, ARMY, { x: 110, y: 88 }, FOE);
     expect([...stayingGuardians(sim.world, ctxOf(sim, LOOK), SEAT)]).toEqual([FOE]);
-    decide(sim, LOOK);
-    expect(holds(sim)).toEqual([]);
+    campedHold(sim);
+    expect(onlyHold(sim).state).toBe('moving');
   });
 
-  it('leaves an area a friend already holds to him', () => {
+  it('stands with a friend who holds the area', () => {
     const { sim } = holdWorld();
     setDiplomacyStance(sim.world, SEAT, FRIEND, 'friend');
     setDiplomacyStance(sim.world, FRIEND, SEAT, 'friend');
     band(sim, 1, AT_CENTRE, FRIEND);
     decide(sim, LOOK);
-    expect(holds(sim)).toEqual([]);
+    expect(onlyHold(sim).state).toBe('forming');
+  });
+
+  it('raises a tower on the ground it holds from a paper kept for it, no part of its settlement', () => {
+    const { sim } = holdWorld();
+    setPlayerPlacementTribes(sim.world, sim.content, SEAT, [VIKING]);
+    addPaper(sim.world, SEAT, { kind: 'placeAny', param: 0 });
+    expect(papersKeptForHold(sim.world, ctxOf(sim, LOOK), SEAT)).toBe(2);
+    campedHold(sim);
+    onlyHold(sim).members.forEach((e, i) => {
+      sim.world.add(
+        e,
+        Position,
+        positionOfNode(CENTRE.hx - 4 + 2 * (i % 5), CENTRE.hy + 2 * Math.floor(i / 5)),
+      );
+    });
+    let tower: PlayerCommand | undefined;
+    for (let i = 1; tower === undefined && i <= 6; i++)
+      tower = decide(sim, AT_CAMP + i * DECISION).find((c) => c.kind === 'placeBuilding');
+    if (tower?.kind !== 'placeBuilding') throw new Error('no tower raised');
+    expect(tower.paper).toEqual({ kind: 'placeAny', param: 0 });
+    expect(hexDistance({ hx: tower.x, hy: tower.y }, CENTRE)).toBeLessThanOrEqual(
+      RANGE + HOLD_FORT_MARGIN_POINTS,
+    );
+    const fort = place(sim, TOWER_TYPE, { x: tower.x, y: tower.y }, SEAT);
+    expect(homeBuildings(sim.world, ctxOf(sim, LOOK), SEAT)).not.toContain(fort);
   });
 
   it('keeps a hold under way through a save', () => {

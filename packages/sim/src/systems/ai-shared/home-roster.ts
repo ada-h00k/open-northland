@@ -14,6 +14,7 @@ import type { MapContext, SystemContext } from '../context.js';
 import { isFighter } from '../readviews/index.js';
 import { interactionCell } from '../settlers/targets/index.js';
 import { moverNode } from '../spatial/mover-node.js';
+import { withoutForts } from './hold-ground.js';
 import { ownedBuildings, ownedSettlers } from './seat-roster.js';
 
 type ColonyView = DeepReadonly<ColonyState>;
@@ -256,9 +257,11 @@ function rosterSplitOf(
 const buildingSplit = rosterSplitOf(ownedBuildings, 'homeBuildingSplit');
 const settlerSplit = rosterSplitOf(ownedSettlers, 'homeSettlerSplit');
 
-/** The seat's buildings at home, ascending id: what the computer player runs its settlement by. */
+/** The seat's buildings at home, ascending id: what the computer player runs its settlement by. Its towers on
+ *  ground it wins by holding are none of them ({@link withoutForts}). */
 export function homeBuildings(world: World, ctx: SystemContext, seat: number): readonly Entity[] {
-  return buildingSplit(world, ctx, seat)?.home ?? ownedBuildings(world, seat);
+  const roster = buildingSplit(world, ctx, seat)?.home ?? ownedBuildings(world, seat);
+  return withoutForts(world, ctx, seat, roster);
 }
 
 /** The seat's people at home, ascending id. */
