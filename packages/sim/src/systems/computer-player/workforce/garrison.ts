@@ -623,10 +623,9 @@ function standingOrder(
 }
 
 /**
- * The seat's standing towers that want a crew ({@link towerShares}) and that no archer holds yet, each owed one
- * bowman ahead of the field army. Owner
- * ruling: until the army floor opens the seat defends through its towers, hunters and the defensive mode,
- * so the few men it drafts meanwhile man the walls first.
+ * The seat's standing towers that want a crew ({@link towerShares}) and that no archer holds yet, each owed
+ * one bowman ahead of the field army. Owner ruling: until the army floor opens the seat defends through its
+ * towers, hunters and the defensive mode, so the few men it drafts meanwhile man the walls first.
  */
 function emptyTowers(world: World, ctx: SystemContext, player: number): number {
   const towers = homeBuildings(world, ctx, player).filter(

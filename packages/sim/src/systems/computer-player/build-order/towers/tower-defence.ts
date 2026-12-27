@@ -170,24 +170,20 @@ const HEX_MANHATTAN_SPAN_PCT = 150;
  *  (authored): the enemy may choose either of two about equal roads, on wyspa_egejska round the lake. */
 const FRONT_ENTRY_PCT = 50;
 
-/** The most towers a spot attacked again and again gets past what the ring gives it (authored; owner ruling:
- *  one tower more at a time). */
-const ATTACKED_SPOT_TOWERS = 2;
-
 /**
  * The seat's defence against `wants` ({@link seatDefenceWants}): the front's band wants `front`, every
  * other building `village`. The band holds the places the enemies' roads come in by ({@link waysIn}) within
- * the seat's build reach and the buildings beyond them; while enemies come from several sides an entry wants
- * `village` and only goes first. Against scripted attacks, or with no road by land, it holds the slots of
- * the seat's straight front line ({@link seatFrontLine}) spaced one tower circle apart and the buildings
- * beyond it, and while the seat's defence comes first every building facing its forecast attacks
- * ({@link facingBuildings}). A spot the seat's people keep falling on ({@link attackedSpots}) wants a tower
- * more for every attack after the first, up to {@link ATTACKED_SPOT_TOWERS}. A building with a defence circle
- * of its own is no target. A target at its want gets no tower, so towers never clump. The short targets come
- * the attacked spots first, then the front (owner ruling: the towers where an attack is most obvious matter
- * most), then lowest covered share first, then the nearest to where the enemies come in, then in offer
- * order: the likeliest entry or the slot straight ahead first, the buildings by ascending id or, facing an
- * attack, nearest the base.
+ * the seat's build reach and the buildings beyond them. While enemies come from several sides only the
+ * likeliest place is a target, at `village`; the others draw the village's towers to their side. Against
+ * scripted attacks, or with no road by land, the band holds the slots of the seat's straight front line
+ * ({@link seatFrontLine}) spaced one tower circle apart and the buildings beyond it, and while the seat's
+ * defence comes first every building facing its forecast attacks ({@link facingBuildings}). A spot the
+ * seat's people keep falling on ({@link attackedSpots}) wants a tower more than its ground would. A building
+ * with a defence circle of its own is no target. A target at its want gets no tower, so towers never clump.
+ * The short targets come the attacked spots first, then the front (owner ruling: the towers where an attack
+ * is most obvious matter most), then lowest covered share first, then the nearest to where the enemies come
+ * in, then in offer order: the likeliest entry or the slot straight ahead first, the buildings by ascending
+ * id or, facing an attack, nearest the base.
  * A seat with forecast attacks raises no more towers, sites included, than {@link scheduledTowers} wants
  * by now (owner ruling: the towers finish a bit before each wave): it is then short of nothing.
  */
@@ -367,14 +363,13 @@ function* defenceTargets(
   );
   const beyond = (node: HalfCellNode): boolean =>
     ways === null ? (line?.beyond(node.hx, node.hy) ?? false) : oneFront && ways.beyond(node.hx, node.hy);
-  for (const { node, attacks } of attacked) {
+  for (const { node } of attacked) {
     const atFront = fronts.some((entry) => hexDistance(entry.node, node) <= spacing) || beyond(node);
     const { want, ...rest } = target(node, atFront);
-    const more = Math.min(ATTACKED_SPOT_TOWERS, attacks - 1) * garrison;
-    yield { ...rest, want: want + more, front: true, attacked: true };
+    yield { ...rest, want: want + garrison, front: true, attacked: true };
   }
-  for (const entry of ways?.entries ?? [])
-    if (inReach(entry.node)) yield target(entry.node, fronts.includes(entry));
+  for (const { node } of oneFront ? fronts : (ways?.entries.slice(0, 1) ?? []))
+    if (inReach(node)) yield target(node, oneFront);
   if (line !== null && spacing > 0)
     for (const slot of line.slots(spacing, 1)) if (inReach(slot)) yield target(slot, true);
   const facing = new Set(facingBuildings(world, ctx, player, owned, anchor));
@@ -448,8 +443,9 @@ const CANDIDATE_SPREAD_PCT = 25;
  * The spot of the next tower of `type`, or null when no short target has one: for each short target in
  * plan order, the candidate centres around it (the target and six points halfway to its circle's edge)
  * by the defence they add ({@link defenceGain}), on a tie the nearest to where the enemies come in first, or
- * with no road known the farthest from the base, so the ring stands at the settlement's edge; the first legal node near a centre that still covers the target and
- * stands {@link TOWER_APART_PCT} of a radius from every defence building wins.
+ * with no road known the farthest from the base, so the ring stands at the settlement's edge. The first
+ * legal node near a centre wins that still covers the target and stands {@link TOWER_APART_PCT} of a radius
+ * from every defence building.
  * With `reserveGrass` it looks off the grass around every centre of a target first, and it takes only a
  * spot a fair walk from the base door, as `placementSpot` does.
  */

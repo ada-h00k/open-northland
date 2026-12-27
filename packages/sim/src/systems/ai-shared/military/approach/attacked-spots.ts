@@ -13,8 +13,8 @@ const TICKS_PER_MINUTE = 60 * TICKS_PER_SECOND;
  *  enough that a front that has moved on is forgotten. */
 const MEMORY_TICKS = 30 * TICKS_PER_MINUTE;
 
-/** Deaths this near one another, in hex nodes, fell on one spot (authored): about half a tower's reach. */
-const SPOT_NODES = 14;
+/** Deaths this near one another, in hex nodes, fell on one spot (authored): what one tower reaches. */
+const SPOT_NODES = 20;
 
 /** Deaths on a spot this far apart fell to two attacks (authored): longer than a fight ebbs, shorter than a
  *  seat's armies take to come again. */
