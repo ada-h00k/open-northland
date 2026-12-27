@@ -190,8 +190,10 @@ describe('visible damage ownership', () => {
 
   it('keeps the scarred frames of a turning vehicle instead of baking each again', () => {
     const reads = mockCanvas();
-    const damage = new BuildingDamage();
     const cart = subject();
+    const frame = { x: 0, y: 0, width: W, height: H, offsetX: 0, offsetY: 0 };
+    const still = { source: cart.texture.source, frame, scale: 1 };
+    const damage = new BuildingDamage(undefined, () => ({ wait: still, playing: still }));
     const turned = new Texture({
       source: new TextureSource({ width: W, height: H }),
       frame: new Rectangle(0, 0, W, H),

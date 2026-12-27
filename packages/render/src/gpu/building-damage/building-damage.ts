@@ -1,9 +1,10 @@
 import type { Container, Sprite, Texture } from 'pixi.js';
+import type { AtlasFrame } from '../../data/sprites/index.js';
 import type { WindSway } from '../../data/weather/climate.js';
 import type { ResolvedLayer } from '../sprite-pool/layers/resolved-layer.js';
 import type { DamagedBuilding } from '../sprite-pool/picking/pick.js';
 import { readable2dContext } from '../textures/drawable-resource.js';
-import { drawableFrame, drawableTexture } from '../textures/recoloured-pages.js';
+import { type DrawableFrame, drawableFrame, drawableTexture } from '../textures/recoloured-pages.js';
 import { DamageAtlas, type DamageTile } from './atlas.js';
 import { DamageEffectTextures } from './effect-textures.js';
 import {
@@ -17,6 +18,12 @@ import {
 import { DamagePaintCache } from './paint-cache.js';
 import { type GroundContact, groundContacts } from './rubble.js';
 import { analyseSurface, damageLevel, type Fracture } from './surface.js';
+import {
+  chooseWounds,
+  type VehicleStillLayers,
+  type VehicleWounds,
+  woundsOnFrame,
+} from './vehicle-wounds.js';
 
 export interface DamageSubject {
   readonly container: Container;
@@ -39,6 +46,7 @@ export interface FallenBody {
 }
 
 const NO_GROUND: readonly GroundContact[] = [];
+const RGBA = 4;
 const MAX_DAMAGE_NODES = 128;
 const MAX_PIXEL_BYTES = 32 * 1024 * 1024;
 /** Scarred frames one turning, working vehicle keeps beside the one it shows. */
@@ -51,6 +59,13 @@ const PLAIN_ORIGIN_SIZE = 13;
 const PLAIN_ORIGIN_COLOUR = 0x947953;
 /** A vehicle's one plume, sized so its few puffs still read. Tuned by eye. */
 const VEHICLE_ORIGIN_SIZE = 20;
+/** Where an unread body's or a vehicle's plume leaves it, as shares of its picture. */
+const PLAIN_ORIGIN_X = 0.5;
+const PLAIN_ORIGIN_Y = 0.35;
+/** The sides a frame's pixels are read between, and the scratch canvas that holds the largest. */
+const MIN_READ_PX = 8;
+const MAX_READ_PX = 1000;
+const SCRATCH_PX = 1024;
 
 interface Surface {
   readonly sprite: Sprite;
@@ -60,6 +75,8 @@ interface Surface {
   readonly bytes: number;
   readonly ground: readonly GroundContact[];
   readonly fractures: readonly Fracture[];
+  /** The vehicle's wounds {@link fractures} lays on this frame. */
+  readonly wounds: VehicleWounds | undefined;
   readonly width: number;
   readonly height: number;
   tile: DamageTile | null;
@@ -72,7 +89,8 @@ interface DamageNode {
   /** A vehicle's scarred frames it is not showing, by their source texture, oldest first: it returns
    *  to each as it turns and works, so they are kept instead of baked again. */
   readonly parked: Map<Texture, Surface>;
-  readonly vehicle: boolean;
+  /** A vehicle's wounds by the first frame of the clip that shows them; null where it cannot be read. */
+  readonly wounds: Map<AtlasFrame, VehicleWounds | null>;
   effects: DamageEffects;
   detailed: boolean;
   readonly origins: DamageOrigin[];
@@ -96,7 +114,10 @@ export class BuildingDamage {
   private scanOffset = 0;
   private readonly unreadable = new WeakSet<Texture>();
 
-  constructor(private readonly scaffoldOf?: (ref: number) => readonly ResolvedLayer[]) {}
+  constructor(
+    private readonly scaffoldOf?: (ref: number) => readonly ResolvedLayer[],
+    private readonly stillsOf?: (ref: number) => VehicleStillLayers | undefined,
+  ) {}
 
   /** Freeze the complete visible body stack before the live pool releases it. Revealing/fading layers
    * need their own pixels: the normal texture cache may evict their source during the collapse. */
@@ -180,6 +201,8 @@ export class BuildingDamage {
       if (bakedLevel === 0) continue;
       const subject = subjectOf(ref);
       if (subject?.damageBodies === undefined || subject.damageBodies.length === 0) continue;
+      const stills = vehicle ? this.stillsOf?.(ref) : undefined;
+      if (vehicle && stills === undefined) continue;
       let node = this.nodes.get(ref);
       if (node !== undefined && node.subject !== subject) {
         this.retire(node);
@@ -192,7 +215,7 @@ export class BuildingDamage {
           subject,
           surfaces: new Map(),
           parked: new Map(),
-          vehicle,
+          wounds: new Map(),
           effects: this.createEffects(ref, detailed, vehicle),
           detailed,
           origins: [],
@@ -210,12 +233,20 @@ export class BuildingDamage {
       // A construction rebind can append another body after the effects.
       if (subject.container.children.at(-1) !== node.effects.container)
         subject.container.addChild(node.effects.container);
+      const wounds =
+        stills !== undefined && detailed ? this.woundsOf(node, ref, stills, preparations > 0) : undefined;
+      const misplaced = (surface: Surface) => wounds !== undefined && surface.wounds !== wounds;
       for (const [sprite, surface] of node.surfaces) {
         const rebound = sprite.texture !== surface.original && sprite.texture !== surface.tile?.texture;
         if (rebound && detailed && vehicle && !sprite.destroyed && subject.damageBodies.includes(sprite)) {
           this.park(node, surface);
           node.surfaces.delete(sprite);
-        } else if (sprite.destroyed || !subject.damageBodies.includes(sprite) || rebound) {
+        } else if (
+          sprite.destroyed ||
+          !subject.damageBodies.includes(sprite) ||
+          rebound ||
+          misplaced(surface)
+        ) {
           this.release(surface);
           this.pixelBytes -= surface.bytes;
           node.surfaces.delete(sprite);
@@ -237,16 +268,20 @@ export class BuildingDamage {
           if (parked !== undefined && parked.sprite === sprite) {
             node.parked.delete(sprite.texture);
             this.parkedTotal--;
-            node.surfaces.set(sprite, parked);
-            surface = parked;
+            if (misplaced(parked)) {
+              this.discard(parked);
+            } else {
+              node.surfaces.set(sprite, parked);
+              surface = parked;
+            }
           }
         }
         if (surface === undefined) {
           if (!detailed || subject.bound?.retrying === true || this.unreadable.has(sprite.texture)) continue;
-          if (preparations <= 0) continue;
+          if (preparations <= 0 || (vehicle && wounds === undefined)) continue;
           preparations--;
           firstWorkedBody ??= body;
-          surface = this.read(sprite, ref, true) ?? undefined;
+          surface = this.read(sprite, ref, true, wounds) ?? undefined;
           if (surface === undefined) continue;
           this.pixelBytes += surface.bytes;
           node.surfaces.set(sprite, surface);
@@ -270,7 +305,7 @@ export class BuildingDamage {
       // Advance on service, not visits: otherwise layer and building rotations can lock in step.
       if (firstWorkedBody !== undefined)
         node.bodyOffset = (bodyStart + firstWorkedBody + 1) % subject.damageBodies.length;
-      const ground = this.placeOrigins(node);
+      const ground = this.placeOrigins(node, wounds?.on ?? stills?.playing);
       node.effects.container.visible = ghost !== true;
       if (ghost !== true) node.effects.draw(node.origins, hpFrac, level, tick, wind, zoom, ground);
     }
@@ -282,53 +317,76 @@ export class BuildingDamage {
     this.atlas.flush(smooth);
   }
 
-  private read(sprite: Sprite, seed: number, withScaffold = false): Surface | null {
+  private read(sprite: Sprite, seed: number, withScaffold = false, wounds?: VehicleWounds): Surface | null {
     const original = sprite.texture;
     const { width, height } = original.frame;
-    if (width < 8 || height < 8 || width > 1000 || height > 1000) {
+    if (this.pixelBytes + width * height * RGBA > MAX_PIXEL_BYTES) return null;
+    const pixels = this.pixelsOf(drawableTexture(original), width, height);
+    if (pixels === null) {
       this.unreadable.add(original);
       return null;
     }
-    const drawable = drawableTexture(original);
-    if (drawable === null) {
-      this.unreadable.add(original);
+    const backing =
+      withScaffold && this.pixelBytes + pixels.byteLength * 2 <= MAX_PIXEL_BYTES
+        ? this.readScaffold(sprite, seed, width, height)
+        : undefined;
+    return {
+      sprite,
+      original,
+      pixels,
+      backing,
+      bytes: pixels.byteLength + (backing?.byteLength ?? 0),
+      ground:
+        wounds === undefined
+          ? groundContacts(pixels, width, height, sprite.x, sprite.y, sprite.scale.x)
+          : NO_GROUND,
+      width,
+      height,
+      fractures:
+        wounds === undefined ? analyseSurface(pixels, width, height, seed) : woundsOnFrame(wounds, sprite),
+      wounds,
+      tile: null,
+      level: 0,
+    };
+  }
+
+  /** The pixels of a `width` x `height` frame at `drawable`; null where they cannot be read. */
+  private pixelsOf(drawable: DrawableFrame | null, width: number, height: number): Uint8ClampedArray | null {
+    if (drawable === null || Math.min(width, height) < MIN_READ_PX || Math.max(width, height) > MAX_READ_PX)
       return null;
-    }
-    if (this.pixelBytes + width * height * 4 > MAX_PIXEL_BYTES) return null;
     if (!this.scratchTried) {
       this.scratchTried = true;
-      this.scratch = readable2dContext(1024, 1024);
+      this.scratch = readable2dContext(SCRATCH_PX, SCRATCH_PX);
     }
     const ctx = this.scratch;
-    if (ctx === null) {
-      this.unreadable.add(original);
-      return null;
-    }
+    if (ctx === null) return null;
     try {
       ctx.clearRect(0, 0, width, height);
       ctx.drawImage(drawable.image, drawable.x, drawable.y, width, height, 0, 0, width, height);
-      const pixels = ctx.getImageData(0, 0, width, height).data;
-      const backing =
-        withScaffold && this.pixelBytes + pixels.byteLength * 2 <= MAX_PIXEL_BYTES
-          ? this.readScaffold(sprite, seed, ctx, width, height)
-          : undefined;
-      return {
-        sprite,
-        original,
-        pixels,
-        backing,
-        bytes: pixels.byteLength + (backing?.byteLength ?? 0),
-        ground: groundContacts(pixels, width, height, sprite.x, sprite.y, sprite.scale.x),
-        width,
-        height,
-        fractures: analyseSurface(pixels, width, height, seed),
-        tile: null,
-        level: 0,
-      };
+      return ctx.getImageData(0, 0, width, height).data;
     } catch {
-      this.unreadable.add(original);
       return null;
     }
+  }
+
+  /** The wounds of the clip a vehicle plays, chosen when it first shows the clip at this facing and
+   *  `mayRead` its pictures; undefined until then. */
+  private woundsOf(
+    node: DamageNode,
+    ref: number,
+    stills: VehicleStillLayers,
+    mayRead: boolean,
+  ): VehicleWounds | undefined {
+    const known = node.wounds.get(stills.playing.frame);
+    if (known !== undefined || !mayRead) return known ?? undefined;
+    const read = (layer: ResolvedLayer): Uint8ClampedArray | null =>
+      this.pixelsOf(drawableFrame(layer.source, layer.frame), layer.frame.width, layer.frame.height);
+    const chosen = chooseWounds(stills, read, ref);
+    // Clips of one body share one record, so their scarred frames stay good as one gives way to another.
+    let wounds = chosen;
+    for (const held of node.wounds.values()) if (held !== null && held.on === chosen?.on) wounds = held;
+    node.wounds.set(stills.playing.frame, wounds ?? null);
+    return wounds;
   }
 
   /** The smoke and fire art, shared with the other damage passes. */
@@ -349,36 +407,52 @@ export class BuildingDamage {
   private readScaffold(
     sprite: Sprite,
     ref: number,
-    ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
     width: number,
     height: number,
   ): Uint8ClampedArray | undefined {
     const layers = this.scaffoldOf?.(ref);
-    if (layers === undefined || layers.length === 0 || sprite.scale.x <= 0 || sprite.scale.y <= 0)
+    const ctx = this.scratch;
+    if (ctx === null || layers === undefined || layers.length === 0) return undefined;
+    if (sprite.scale.x <= 0 || sprite.scale.y <= 0) return undefined;
+    try {
+      ctx.clearRect(0, 0, width, height);
+      let drew = false;
+      for (const layer of layers) {
+        const f = layer.frame;
+        const drawable = drawableFrame(layer.source, f);
+        if (drawable === null) continue;
+        ctx.drawImage(
+          drawable.image,
+          drawable.x,
+          drawable.y,
+          f.width,
+          f.height,
+          (f.offsetX * layer.scale - sprite.x) / sprite.scale.x,
+          (f.offsetY * layer.scale - sprite.y) / sprite.scale.y,
+          (f.width * layer.scale) / sprite.scale.x,
+          (f.height * layer.scale) / sprite.scale.y,
+        );
+        drew = true;
+      }
+      return drew ? ctx.getImageData(0, 0, width, height).data : undefined;
+    } catch {
       return undefined;
-    ctx.clearRect(0, 0, width, height);
-    let drew = false;
-    for (const layer of layers) {
-      const f = layer.frame;
-      const drawable = drawableFrame(layer.source, f);
-      if (drawable === null) continue;
-      ctx.drawImage(
-        drawable.image,
-        drawable.x,
-        drawable.y,
-        f.width,
-        f.height,
-        (f.offsetX * layer.scale - sprite.x) / sprite.scale.x,
-        (f.offsetY * layer.scale - sprite.y) / sprite.scale.y,
-        (f.width * layer.scale) / sprite.scale.x,
-        (f.height * layer.scale) / sprite.scale.y,
-      );
-      drew = true;
     }
-    return drew ? ctx.getImageData(0, 0, width, height).data : undefined;
   }
 
-  private placeOrigins(node: DamageNode): readonly GroundContact[] {
+  /** `still` is a vehicle's picture its plume leaves; its frames change size as it works. */
+  private placeOrigins(node: DamageNode, still: ResolvedLayer | undefined): readonly GroundContact[] {
+    // A vehicle has no roof to break through: one plume leaves the middle of its body.
+    if (still !== undefined) {
+      const { frame, scale } = still;
+      this.plainOrigin(
+        node,
+        (frame.offsetX + frame.width * PLAIN_ORIGIN_X) * scale,
+        (frame.offsetY + frame.height * PLAIN_ORIGIN_Y) * scale,
+        node.detailed ? VEHICLE_ORIGIN_SIZE : PLAIN_ORIGIN_SIZE,
+      );
+      return NO_GROUND;
+    }
     // The largest visible body supplies the roof; tiny accessory bobs must not start their own fires.
     let largest: Surface | undefined;
     for (const surface of node.surfaces.values()) {
@@ -392,22 +466,12 @@ export class BuildingDamage {
         node.origins.length = 0;
         return NO_GROUND;
       }
-      const x = sprite.x + sprite.width * 0.5;
-      const y = sprite.y + sprite.height * 0.35;
+      const x = sprite.x + sprite.width * PLAIN_ORIGIN_X;
+      const y = sprite.y + sprite.height * PLAIN_ORIGIN_Y;
       this.plainOrigin(node, x, y, PLAIN_ORIGIN_SIZE);
       return NO_GROUND;
     }
     const { sprite, fractures } = largest;
-    // A vehicle's frame has no roof to break through: one plume leaves the middle of its body.
-    if (node.vehicle) {
-      this.plainOrigin(
-        node,
-        sprite.x + largest.width * sprite.scale.x * 0.5,
-        sprite.y + largest.height * sprite.scale.y * 0.35,
-        VEHICLE_ORIGIN_SIZE,
-      );
-      return NO_GROUND;
-    }
     let count = 0;
     for (const f of fractures) {
       if (!f.roof || f.open || count >= 4) continue;

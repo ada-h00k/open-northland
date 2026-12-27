@@ -65,6 +65,7 @@ import { cullBox, type KindReach, type KindReaches, kindReaches } from './cull-r
 import { damageScaffoldLayers } from './layers/building.js';
 import { resolvesWithoutClock } from './layers/resolve.js';
 import type { ResolvedLayer } from './layers/resolved-layer.js';
+import { vehicleStillLayers } from './layers/vehicle.js';
 import { LitOpenings } from './lit-openings.js';
 import { NightBearers } from './night-bearers.js';
 import { type GhostOccluder, ghostTintOf, OcclusionGhosts, occludes } from './occlusion.js';
@@ -410,10 +411,16 @@ export class SpritePool {
   /** The pooled entity of each of {@link lastItems}, by index: a repeated scene build skips the lookups. */
   private readonly lastPooled: (PooledEntity | undefined)[] = [];
   private readonly damaged: DamagedBuilding[] = [];
-  private readonly buildingDamage = new BuildingDamage((ref) => {
-    const item = this.pool.get(ref)?.bound.item;
-    return item === undefined ? [] : damageScaffoldLayers(this.sheet, item);
-  });
+  private readonly buildingDamage = new BuildingDamage(
+    (ref) => {
+      const item = this.pool.get(ref)?.bound.item;
+      return item === undefined ? [] : damageScaffoldLayers(this.sheet, item);
+    },
+    (ref) => {
+      const item = this.pool.get(ref)?.bound.item;
+      return item === undefined ? undefined : vehicleStillLayers(this.sheet, item);
+    },
+  );
   private readonly damageSubject = (ref: number): PooledEntity | undefined => {
     const pe = this.pool.get(ref);
     return pe?.attached === true ? pe : undefined;

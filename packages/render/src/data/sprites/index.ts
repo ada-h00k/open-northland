@@ -85,6 +85,7 @@ export type {
 export {
   drawnHeading,
   resolveVehicleDraw,
+  resolveVehicleStills,
   resolveVehicleYardSiteDraw,
   VEHICLE_ATTACK_TICKS,
   VEHICLE_SHOT_CLIP_TICK,

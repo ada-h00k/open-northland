@@ -2,10 +2,12 @@ import { clamp01 } from '../../../data/math.js';
 import type { DrawItem } from '../../../data/scene/index.js';
 import {
   resolveVehicleDraw,
+  resolveVehicleStills,
   resolveVehicleYardSiteDraw,
   type VehicleDraw,
 } from '../../../data/sprites/index.js';
 import type { WindSway } from '../../../data/weather/climate.js';
+import type { VehicleStillLayers } from '../../building-damage/vehicle-wounds.js';
 import { sailWind } from '../../sway/cloth-wind.js';
 import { shipSway } from '../../sway/ship.js';
 import type { SpriteSheet } from '../../textures/sprite-sheet.js';
@@ -53,6 +55,19 @@ export function pushVehicleLayers(
     );
   }
   return true;
+}
+
+/** The body layers of `item`'s still pictures, by which its damage is placed; undefined while its atlas is
+ *  not loaded. */
+export function vehicleStillLayers(
+  sheet: SpriteSheet | undefined,
+  item: DrawItem,
+): VehicleStillLayers | undefined {
+  const stills = sheet === undefined ? null : resolveVehicleStills(sheet.bindings.vehicle, item);
+  if (sheet === undefined || stills === null) return undefined;
+  const wait = layeredLayerFor(sheet, 'vehicle', stills.wait);
+  const playing = layeredLayerFor(sheet, 'vehicle', stills.playing);
+  return playing === null ? undefined : { wait: wait ?? playing, playing };
 }
 
 /** Opacity of the whole vehicle a yard shows behind the part already built. Tuned by eye. */

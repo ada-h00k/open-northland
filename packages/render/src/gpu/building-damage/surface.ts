@@ -4,6 +4,9 @@ const HEALTH_ANCHORS = [1, 0.9, 0.75, 0.6, 0.45, 0.3, 0.2] as const;
 
 export const MAX_DAMAGE_LEVEL = 6;
 
+/** Salts between two rows of a wound's grit: more than any wound has columns. */
+const GRIT_ROW = 1024;
+
 /** Continuous artistic damage in `0..MAX_DAMAGE_LEVEL`, independent of repair and combat rules. */
 export function damageLevel(hp: number): number {
   if (!Number.isFinite(hp) || hp >= 1) return 0;
@@ -229,7 +232,8 @@ function scarStage(
         const edgeA = f.contour[Math.floor(a) % f.contour.length] ?? 1;
         const edgeB = f.contour[(Math.floor(a) + 1) % f.contour.length] ?? 1;
         const edge = edgeA + (edgeB - edgeA) * (a % 1);
-        const grit = noise(f.seed, Math.floor(x / 2) + Math.floor(y / 2) * w);
+        // Counted from the wound, not the frame: a vehicle's wound keeps its grain on every frame.
+        const grit = noise(f.seed, Math.floor(px / 2) + Math.floor(py / 2) * GRIT_ROW);
         const d = Math.hypot(dx, dy) / edge + (grit - 0.5) * 0.1;
         if (d > 1.5) continue;
         const soot = clamp01((stage - 2) / 4) * clamp01((1.5 - d) * 0.85);

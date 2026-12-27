@@ -133,6 +133,31 @@ export function resolveVehicleDraw(
   return { bob, layer: look.layer, sway: vehicleAfloat(look, item), indexed: look.indexed === true };
 }
 
+/** The first frame a vehicle waits in at its facing, and the first of the clip it plays now. */
+export interface VehicleStills {
+  readonly wait: VehicleDraw;
+  readonly playing: VehicleDraw;
+}
+
+/** The {@link VehicleStills} of `item`, whatever frame its clip is at; `null` for a type no tribe binds. */
+export function resolveVehicleStills(
+  binding: VehicleBinding | undefined,
+  item: DrawItem,
+): VehicleStills | null {
+  const look = binding === undefined ? undefined : vehicleLookFor(binding, item);
+  if (look === undefined) return null;
+  const still = (bob: number): VehicleDraw => ({
+    bob,
+    layer: look.layer,
+    sway: 'none',
+    indexed: look.indexed === true,
+  });
+  return {
+    wait: still(frameOf(look.idle, item.facing ?? DEFAULT_FACING, 0)),
+    playing: still(vehicleBob(look, item, item.attackClipStart ?? 0, 0)),
+  };
+}
+
 /** The frame `look` draws `item` with at its own facing. */
 function vehicleBob(look: VehicleLook, item: DrawItem, tick: number, gaitClock: number): number {
   const facing = item.facing ?? DEFAULT_FACING;

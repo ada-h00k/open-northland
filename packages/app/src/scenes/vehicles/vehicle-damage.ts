@@ -1,29 +1,49 @@
+import { VIKING } from '@open-northland/content/catalog/buildings';
+import { BYZANTINE } from '@open-northland/content/catalog/civilizations';
 import {
   VEHICLE_CATAPULT,
   VEHICLE_SHIP_BIG,
   VEHICLE_SHIP_SMALL,
 } from '@open-northland/content/catalog/ids/index';
-import { components, type Entity, type Simulation } from '@open-northland/sim';
-import { ENEMY_PLAYER } from '@open-northland/world/game/rules';
-import { ARMED, spawnSandboxSettler, spawnVehicleDirect } from '@open-northland/world/game/sandbox/index';
-import { groundWithWater } from '../setting.js';
+import { JOB_SOLDIER } from '@open-northland/content/catalog/jobs';
+import {
+  cellAnchorNode,
+  components,
+  type Entity,
+  playerCommand,
+  type Simulation,
+  systems,
+} from '@open-northland/sim';
+import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
+import {
+  ARMED,
+  spawnSandboxSettler,
+  spawnSandboxSettlerDirect,
+  spawnVehicleDirect,
+} from '@open-northland/world/game/sandbox/index';
+import { groundWithWater, openingCamera } from '../setting.js';
 import type { SceneDefinition } from '../types.js';
+import { type Cell, ORDER_SEQUENCE } from './fleet.js';
 
 /**
  * How a hurt vehicle looks, and how it dies. On the west shore and in the strait stand catapults and
  * ships at falling health: the hulls scar, smoke, and the ships catch fire near the end and burn down
  * on their own while the catapults only smoke a little. Across the strait enemy archers finish a ship and a catapult that are
  * nearly spent: the ship burns and slides under where it lay, the catapult falls apart in a little
- * dust and leaves its wreck on the ground. The browser view is the check; the look is ours.
+ * dust and leaves its wreck on the ground. South of the strait two hurt catapults, the second a Byzantine
+ * one, drive a round: their scars stay where they are on the body while its wheels and flames move. The
+ * browser view is the check; the look is ours.
  */
 
 const MAP_W = 40;
-const MAP_H = 18;
-/** Cells from here to {@link STRAIT_TO} (exclusive) are the strait; the shores lie either side. */
+const MAP_H = 28;
+/** Cells from here to {@link STRAIT_TO} (exclusive) are the strait; the shores lie either side, and open
+ *  ground south of {@link STRAIT_ROWS}. */
 const STRAIT_FROM = 12;
 const STRAIT_TO = 30;
+const STRAIT_ROWS = 18;
 
-const { Health, Vehicle, WALK_DIRECTION } = components;
+const { Health, Vehicle, WALK_DIRECTION, seatPassenger } = components;
 
 /** Remaining health shares the standing vehicles show, mildest first: the middle one above the ships'
  *  fire share, the last below it. */
@@ -46,6 +66,34 @@ const ARCHERS_AT: readonly (readonly [number, number])[] = [
   [32, 11],
   [32, 13],
 ];
+/** The share the driving catapults keep: scarred deep enough to see and smoking. */
+const DRIVING_HEALTH = 0.25;
+/** The round each driving catapult is sent on, corner by corner, out of the archers' sight. */
+const DRIVES: readonly { readonly tribe: number; readonly round: readonly [Cell, ...Cell[]] }[] = [
+  {
+    tribe: VIKING,
+    round: [
+      { x: 3, y: 20 },
+      { x: 10, y: 20 },
+      { x: 10, y: 26 },
+      { x: 3, y: 26 },
+    ],
+  },
+  {
+    tribe: BYZANTINE,
+    round: [
+      { x: 14, y: 20 },
+      { x: 21, y: 20 },
+      { x: 21, y: 26 },
+      { x: 14, y: 26 },
+    ],
+  },
+];
+/** Time enough for the longest side of the round, and the sides ordered ahead: six rounds. */
+const LEG_TICKS = 260;
+const LEGS = 24;
+/** Between the ships and the driving catapults, so the browser opens on both. */
+const CAMERA_AT = { hx: 42, hy: 28 } as const;
 const RUN_TICKS = 400;
 
 function hurt(sim: Simulation, vehicle: Entity, share: number): void {
@@ -53,7 +101,29 @@ function hurt(sim: Simulation, vehicle: Entity, share: number): void {
   health.hitpoints = Math.max(1, Math.round(health.max * share));
 }
 
+/** A hurt catapult with a man at the reins, ordered round its corners one by one. */
+function driveRound(sim: Simulation, tribe: number, round: readonly [Cell, ...Cell[]], place: number): void {
+  const [start] = round;
+  const catapult = spawnVehicleDirect(sim, VEHICLE_CATAPULT, start.x, start.y, { tribe });
+  hurt(sim, catapult, DRIVING_HEALTH);
+  const driver = spawnSandboxSettlerDirect(sim, JOB_SOLDIER, start.x, start.y, HUMAN_PLAYER);
+  if (!seatPassenger(sim.world, catapult, driver)) throw new Error('vehicle-damage: no seat');
+  systems.boardRider(sim.world, driver, catapult);
+  for (let leg = 0; leg < LEGS; leg++) {
+    const { x, y } = round[(leg + 1) % round.length] ?? start;
+    const { hx, hy } = cellAnchorNode(x, y);
+    sim.enqueueAt(
+      playerCommand(HUMAN_PLAYER, { kind: 'moveVehicle', vehicle: catapult, x: hx, y: hy }),
+      1 + leg * LEG_TICKS,
+      ORDER_SEQUENCE + place,
+    );
+  }
+}
+
 function build(sim: Simulation): void {
+  DRIVES.forEach(({ tribe, round }, place) => {
+    driveRound(sim, tribe, round, place);
+  });
   SHOWN_HEALTH.forEach((share, i) => {
     const row = SHOWN_ROWS[i] ?? 0;
     hurt(sim, spawnVehicleDirect(sim, VEHICLE_CATAPULT, CATAPULT_X, row), share);
@@ -89,18 +159,20 @@ function vehiclesLeft(sim: Simulation, vehicleType: number): number {
 export const vehicleDamageScene: SceneDefinition = {
   id: 'vehicle-damage',
   seed: 23,
-  terrain: groundWithWater(MAP_W, MAP_H, (x) => x >= STRAIT_FROM && x < STRAIT_TO),
+  terrain: groundWithWater(MAP_W, MAP_H, (x, y) => x >= STRAIT_FROM && x < STRAIT_TO && y < STRAIT_ROWS),
   build,
+  missions: openingCamera(CAMERA_AT),
   runTicks: RUN_TICKS,
   initialZoom: 0.8,
+  graphicTribes: [VIKING, BYZANTINE],
   checks: [
     {
       label: 'the archers sank the spent ship and left the three hurt ones afloat',
       predicate: (sim) => vehiclesLeft(sim, VEHICLE_SHIP_SMALL) === SHOWN_HEALTH.length,
     },
     {
-      label: 'the archers wrecked the spent catapult and left the three hurt ones standing',
-      predicate: (sim) => vehiclesLeft(sim, VEHICLE_CATAPULT) === SHOWN_HEALTH.length,
+      label: 'the archers wrecked the spent catapult and left the hurt ones standing',
+      predicate: (sim) => vehiclesLeft(sim, VEHICLE_CATAPULT) === SHOWN_HEALTH.length + DRIVES.length,
     },
     {
       label: 'the big ships still lie hurt in the strait',
