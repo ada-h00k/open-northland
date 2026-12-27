@@ -122,6 +122,9 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   work_mill_00: { operatorSurplus: 2, productGated: true, porterUntil: { kind: 'job', id: 'baker' } },
   // Owner ruling: the vikings live on mead, so the brewery's second brewer is a minimum post.
   work_brewery: { operatorMin: 2, operatorTarget: 2, carrierTarget: 1 },
+  // The top house one nation alone raises, here and below, is run like the one it grows out of, with every one
+  // of its three seats a post.
+  work_brewery_01: { operatorMin: 2, operatorTarget: 3, carrierTarget: 1 },
   // The drying house stands in the brewery's place for the nations without mead, and is crewed alike.
   work_drying_house: { operatorMin: 2, operatorTarget: 2, carrierTarget: 1 },
   // Both breeders keep the cattle (CRAFT_PLANS_BY_BUILDING_ID), or a tunic seat's one cattle and one
@@ -199,6 +202,12 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
     tunicSeat: { operatorMin: 2 },
     restsWithout: 'cloth',
   },
+  work_tailor_02: {
+    operatorTarget: 3,
+    carrierTarget: 1,
+    tunicSeat: { operatorMin: 2 },
+    restsWithout: 'cloth',
+  },
   // A porter fetches the lower smith's iron and wood until chain mail, which opens the upper tier, is
   // earned, so he forges rather than walks: a lone smith forging about a piece every two to three minutes
   // took 20-30 game minutes for its ten forgings (diamentowa_dolina, magiczny_las).
@@ -206,6 +215,7 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // Owner ruling: the upgraded smithy's two smiths split the core arms between them, so the second is a
   // minimum post; another smithy rises only once the standing ones are fully crewed.
   work_smithy_01: { operatorMin: 2, operatorTarget: 2, carrierTarget: 1 },
+  work_smithy_02: { operatorMin: 2, operatorTarget: 3, carrierTarget: 1 },
   // Owner ruling: one upgraded armoury with two armourers and a porter arms the seat for most of the game,
   // so its whole crew are minimum posts.
   work_armory_01: { operatorMin: 2, operatorTarget: 2, carrierMin: 1, carrierTarget: 1 },
@@ -218,6 +228,12 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   work_druid_00: { porterUntil: BIG_HEALING_POTION },
   work_druid_01: {
     operatorTarget: 2,
+    carrierTarget: 1,
+    aloneUntil: BIG_HEALING_POTION,
+    porterUntil: BIG_HEALING_POTION,
+  },
+  work_druid_02: {
+    operatorTarget: 3,
     carrierTarget: 1,
     aloneUntil: BIG_HEALING_POTION,
     porterUntil: BIG_HEALING_POTION,
