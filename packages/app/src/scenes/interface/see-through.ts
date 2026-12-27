@@ -8,7 +8,7 @@ import {
   VEHICLE_HANDCART,
 } from '@open-northland/content/catalog/ids/index';
 import { JOB_CARRIER } from '@open-northland/content/catalog/jobs';
-import { components, constructionBillForType, fx, type Simulation } from '@open-northland/sim';
+import { components, fx, type Simulation, systems } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
   placeBuiltSandboxBuilding,
@@ -39,12 +39,12 @@ const CARRIERS = [
 function build(sim: Simulation): void {
   const opts = { tribe: FRANK };
   const yard = placeSandboxSite(sim, BUILDING_HANDCART_YARD, YARD.x, YARD.y, HUMAN_PLAYER, opts);
-  sim.world.mut(yard, Building).built = YARD_BUILT;
+  const building = sim.world.mut(yard, Building);
+  building.built = YARD_BUILT;
   sim.world.mut(yard, UnderConstruction).labor = YARD_BUILT;
   // Progress holds only over delivered material, so the site's bill lies in its hold.
   const hold = sim.world.mut(yard, Stockpile).amounts;
-  for (const line of constructionBillForType(sim.content.buildings, BUILDING_HANDCART_YARD))
-    hold.set(line.goodType, line.amount);
+  for (const line of systems.houseCostOf(sim.content, building)) hold.set(line.goodType, line.amount);
   placeBuiltSandboxBuilding(sim, BUILDING_JOINERY_03, SHOP.x, SHOP.y, HUMAN_PLAYER, opts);
   placeBuiltSandboxBuilding(sim, BUILDING_WELL, WELL.x, WELL.y, HUMAN_PLAYER, opts);
   placeBuiltSandboxBuilding(sim, BUILDING_HOME_04, HOME.x, HOME.y, HUMAN_PLAYER, opts);

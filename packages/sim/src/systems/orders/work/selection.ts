@@ -221,7 +221,7 @@ export function setPriestTask(
   ctx: SystemContext,
   { entity: e, task, order }: Extract<Command, { kind: 'setPriestTask' }>,
 ): void {
-  if (!isOrderableSettler(world, e) || !isPriestJob(ctx.content, personJobOf(world, ctx.content, e))) return;
+  if (!isPersonOrderable(world, e) || !isPriestJob(ctx.content, personJobOf(world, ctx.content, e))) return;
   const temple = world.tryGet(e, JobAssignment)?.workplace;
   if (temple === undefined || !world.has(temple, TempleRites)) return;
   const held = world.tryGet(e, PriestTasks);

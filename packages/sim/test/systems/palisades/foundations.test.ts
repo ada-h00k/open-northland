@@ -274,7 +274,7 @@ function strikeOnce(sim: Simulation, site: Entity): Entity {
   const claimant = sim.world.create();
   sim.world.add(claimant, SiteAssignment, { site, pinned: false });
   expect(claimSite(sim.world, site, claimant)).toBe(true);
-  expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, claimant)).toBe(true);
+  expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, claimant)).toBeGreaterThan(0);
   return claimant;
 }
 
@@ -286,7 +286,7 @@ function raiseStoneFoundation(sim: Simulation, site: Entity): number {
   expect(claimSite(sim.world, site, claimant)).toBe(true);
   let swings = 0;
   for (; swings < 1000 && sim.world.get(site, UnderConstruction).labor < ONE; swings++) {
-    expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, claimant)).toBe(true);
+    expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, claimant)).toBeGreaterThan(0);
   }
   expect(sim.world.get(site, UnderConstruction).labor).toBe(ONE);
   return swings;

@@ -286,7 +286,7 @@ export async function createUnitChrome(
         snapshot: opts.snapshot,
         productionOf: (snapshot, ent) => modelContext.productionOf?.(snapshot, ent) ?? null,
         confirm,
-        readOnly: () => opts.readOnly?.() === true,
+        readOnly: () => opts.ordersRefusal() !== null || opts.ordersWait?.() === true,
       }),
       cue: callbacks.cue,
       orderCue: callbacks.orderCue,

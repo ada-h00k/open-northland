@@ -152,7 +152,7 @@ function restamp(pass: MissionPass, e: Entity, player: number): void {
   const { world, ctx } = pass;
   const previous = ownerOf(world, e);
   // The hunger since his bars were stored is his old owner's. Missions run before the tick's needs pass.
-  if (world.has(e, Person) && world.has(e, SettlerNeeds)) mutNeeds(world, e, ctx.tick - 1);
+  if (isMissionHuman(world, e) && world.has(e, SettlerNeeds)) mutNeeds(world, e, ctx.tick - 1);
   stampOwner(world, e, player);
   if (ownerOf(world, e) !== player) return;
   // The old player's patrol ends with the leg under way, as the orders it queued lapse.
