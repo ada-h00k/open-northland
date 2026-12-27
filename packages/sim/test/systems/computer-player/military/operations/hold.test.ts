@@ -254,7 +254,7 @@ describe('hold operations', () => {
     const { sim } = holdWorld();
     decide(sim, LOOK);
     const sent = onlyHold(sim).members.length;
-    campedHold(sim, () => band(sim, sent, AT_CENTRE, FOE));
+    campedHold(sim, () => band(sim, sent - 1, AT_CENTRE, FOE));
     expect(onlyHold(sim).members).toHaveLength(ARMY - HOLD_HOME_FLOOR_MEN);
     expect(onlyHold(sim).state).toBe('acting');
 

@@ -72,10 +72,9 @@ const HOLD_BLIND_MEN = 15;
  *  holders worn down in the last fight are worth striking before they are relieved. */
 const HOLD_SURE_MEN = 4;
 const SURE_EDGE: Share = { num: 2, den: 1 };
-/** The fewest men sent after a hold that wants for strength, unless fewer tip the scales, and the fewest
- *  sent to one that does not: a body, never a trickle that dies man by man. */
+/** The fewest men sent after a hold, unless fewer tip the scales: a body, never a trickle that dies man by
+ *  man. */
 const REINFORCE_MEN = 6;
-const RELIEF_MEN = 12;
 /** How long after a hold ends before the next one may form: the men are home by then, and how strong the
  *  next one must be is weighed against the enemy as remembered. */
 const HOLD_RETRY_TICKS = 1 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
@@ -128,32 +127,33 @@ interface HoldStage {
 }
 
 /** Owner ruling: the closer a rival is to winning the harder the seat goes for him, and a near win is the
- *  one thing worth the whole army, home floor included. Even then half the defence it believes there is
- *  asked for, since a handful sent at a fortified band dies on its way in. The last stage that applies
- *  counts. */
+ *  one thing worth the whole army, home floor included. Early a band goes in only where it clearly wins:
+ *  with seven rivals striking at even odds nobody held the area for the five minutes a reward takes. Even
+ *  the last stage asks for three quarters of the defence, since a handful sent at a fortified band dies on
+ *  its way in. The last stage that applies counts. */
 const HOLD_STAGES: readonly [HoldStage, ...HoldStage[]] = [
   {
     fromPct: 0,
-    edge: { num: 5, den: 4 },
+    edge: { num: 3, den: 2 },
     outmatched: { num: 3, den: 2 },
     homeFloor: HOLD_HOME_FLOOR_MEN,
     everyone: false,
   },
   {
     fromPct: 40,
-    edge: { num: 1, den: 1 },
+    edge: { num: 5, den: 4 },
     outmatched: { num: 7, den: 4 },
     homeFloor: HOLD_HOME_FLOOR_MEN,
     everyone: false,
   },
   {
     fromPct: 60,
-    edge: { num: 3, den: 4 },
+    edge: { num: 1, den: 1 },
     outmatched: { num: 5, den: 2 },
     homeFloor: HOLD_HOME_FLOOR_MEN,
     everyone: true,
   },
-  { fromPct: 80, edge: { num: 1, den: 2 }, outmatched: null, homeFloor: 0, everyone: true },
+  { fromPct: 80, edge: { num: 3, den: 4 }, outmatched: null, homeFloor: 0, everyone: true },
 ];
 
 /** Whether a rival has been paid for the area already: whoever the map set to guard it no longer keeps
@@ -254,9 +254,9 @@ interface BandJudgement {
 }
 
 /**
- * Reinforce, then judge. The men sent after the band go as a body: {@link REINFORCE_MEN} or as few as tip the
- * scales while the defence believed at the area outweighs it past its stage's edge, all the spare men past
- * {@link RELIEF_MEN} while it does not, so nobody idles at home on a map won out there. It turns back when its
+ * Reinforce, then judge. The men sent after the band go as a body, {@link REINFORCE_MEN} or as few as tip the
+ * scales: as many as the band wants to outweigh the defence believed at the area by its stage's edge, and all
+ * the spare men once it does, so nobody idles at home on a map won out there. It turns back when its
  * posture no longer holds, the area is no longer its objective, or the enemy it faces reaches its stage's
  * `outmatched` of it: the defence of the area for a band in it, the enemies about it for one that waits short
  * of it.
@@ -280,7 +280,7 @@ function reinforceAndJudge(env: OperationEnv, op: HoldOperation, free: Entity[])
   const spare = spareMen(env, free, homeFloor);
   const wanting = !reaches(points, defence, edge);
   const tips = wanting && reaches(points + bandPoints(env, spare), defence, edge);
-  if (spare.length > 0 && (tips || spare.length >= (wanting ? REINFORCE_MEN : RELIEF_MEN))) {
+  if (spare.length > 0 && (tips || spare.length >= REINFORCE_MEN)) {
     const added = wanting ? draft(env, spare, points, defence, REINFORCE_MEN, edge) : spare;
     const taken = new Set(added);
     const kept = free.filter((e) => !taken.has(e));
