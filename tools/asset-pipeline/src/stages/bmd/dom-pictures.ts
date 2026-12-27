@@ -1,4 +1,4 @@
-import { CIVILIZATION_TRIBES, type ContentSet } from '@open-northland/data';
+import { CIVILIZATION_TRIBES, type ContentSet, defaultLook } from '@open-northland/data';
 import type { BmdPaletteBinding } from '@open-northland/formats/ini';
 import { bobAtlasStem } from '../content-tree.js';
 import { GOODS_ATLAS_STEM, resolveGoodIcons } from '../goods/icons.js';
@@ -15,6 +15,7 @@ type DomPictureContent = Pick<
   | 'landscapeGfx'
   | 'buildings'
   | 'buildingBobs'
+  | 'buildingLooks'
   | 'vehicles'
   | 'vehicleGraphics'
   | 'animals'
@@ -77,10 +78,18 @@ export function domPictureStems(
     if (binding.tribeId !== undefined && livestockTribes.has(binding.tribeId))
       stems.add(stemOf(binding.bmd, binding.paletteName));
 
-  // The emblem is the headquarters in its first skin: the tribe's first palette in file order.
+  // The emblem is the headquarters the tribe's building set raises, in its first skin: the record's first
+  // palette in file order.
   const emblemType = content.buildings.find((row) => row.id === EMBLEM_BUILDING)?.typeId;
   for (const tribe of CIVILIZATION_TRIBES) {
-    const rows = content.buildingBobs.filter((row) => row.typeId === emblemType && row.tribeId === tribe);
+    const set = content.tribes.find((row) => row.typeId === tribe)?.buildingSet;
+    const record = defaultLook(
+      content.buildingLooks.filter((look) => look.set === set && look.typeId === emblemType),
+    )?.record;
+    const rows = content.buildingBobs.filter(
+      (row) =>
+        row.typeId === emblemType && row.tribeId === record?.tribeId && row.editName === record.editName,
+    );
     const firstSkin = rows[0]?.paletteName;
     for (const row of rows) if (row.paletteName === firstSkin) stems.add(stemOf(row.bmd, row.paletteName));
   }

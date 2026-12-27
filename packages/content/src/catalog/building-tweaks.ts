@@ -60,13 +60,14 @@ export function atLevel<T>(values: PerLevel<T> | undefined, level: number): T | 
 
 const FRANK_BATTLEMENTS: FiringPost = { x: -5, y: -212, halfWidth: 50 };
 const EGYPT_PLATFORM: FiringPost = { x: 0, y: -195, halfWidth: 50 };
+const BYZANTINE_BATTLEMENTS: FiringPost = { x: 3, y: -225, halfWidth: 42 };
 
 /**
  * The level each tower record's garrison shoots from in defence mode, keyed by `EditName`, in bob-anchor
  * px (+y down): the middle of the firing level and the radius of the ring the archers stand on.
  * Approximation: placed on each drawn body by eye, the viking gallery and the windows under its stone
- * tower's roof, the frank lookout under the roof and battlements, the byzantine battlements, the saracen
- * windows under the dome and the egypt roof platforms.
+ * tower's roof, the frank and byzantine lookouts under their roofs and battlements, the saracen windows
+ * under the dome and the egypt roof platforms.
  */
 export const TOWER_FIRING_POSTS: ReadonlyMap<string, PerLevel<FiringPost>> = new Map<
   string,
@@ -75,7 +76,8 @@ export const TOWER_FIRING_POSTS: ReadonlyMap<string, PerLevel<FiringPost>> = new
   ['viking tower', [{ x: -4, y: -146, halfWidth: 38 }]],
   ['frank tower', [FRANK_BATTLEMENTS]],
   ['frank tower open_northland', [{ x: -2, y: -184, halfWidth: 40 }, FRANK_BATTLEMENTS]],
-  ['byzantine tower', [{ x: 3, y: -225, halfWidth: 42 }]],
+  ['byzantine tower', [BYZANTINE_BATTLEMENTS]],
+  ['byzantine tower open_northland', [{ x: 5, y: -197, halfWidth: 45 }, BYZANTINE_BATTLEMENTS]],
   ['saracen tower', [{ x: 28, y: -162, halfWidth: 26 }]],
   ['Egypt Tower', [EGYPT_PLATFORM]],
   ['Egypt Tower open_northland', [{ x: 7, y: -203, halfWidth: 50 }, EGYPT_PLATFORM]],
