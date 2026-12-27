@@ -29,7 +29,7 @@ import { seatNation } from '../../herd.js';
 import { forecastAttackOrigin } from '../../military/deadline.js';
 import { militaryOrdersOf } from '../../strategy/military.js';
 import type { SiteSearch } from '../decision.js';
-import { scheduledTowers, seatFrontLine } from '../ground/front.js';
+import { enemiesSurround, scheduledTowers, seatFrontLine } from '../ground/front.js';
 import { grassBound } from '../ground/grass-reserve.js';
 import { seatSpotAcceptor } from '../ground/plots.js';
 import { type BuildReach, buildReach } from '../ground/reach.js';
@@ -37,7 +37,9 @@ import { baseWalkTest } from '../ground/spot-walk.js';
 import type { DefenceWants } from '../order/entries.js';
 import { WANTS_TOWER_BUILDING } from '../order/military-line.js';
 import { seatDefenceFirst, seatTuning } from '../order/seat-order.js';
+import { type AttackedSpot, attackedSpots } from './attacked-spots.js';
 import { raisedTower } from './nation-towers.js';
+import { type WaysIn, waysIn } from './ways-in.js';
 
 // A tower ring scores the seat's defence from the circles the player sees in defence mode: every
 // headquarters, barracks and tower, standing or a site, adds its garrison over the ground its house bow
@@ -144,6 +146,8 @@ export interface DefenceTarget {
   readonly want: number;
   readonly has: number;
   readonly front: boolean;
+  /** Whether the seat's people keep falling here, which puts it ahead of every other target. */
+  readonly attacked: boolean;
 }
 
 /** One tower ring decision's view of the seat's defence. */
@@ -154,20 +158,35 @@ export interface TowerPlan {
   /** The targets under their want, the lowest covered share first ({@link towerPlan}). */
   readonly short: readonly DefenceTarget[];
   readonly reach: BuildReach;
+  /** Where the enemies come in, or null while no road by land is known or the attacks are scripted. */
+  readonly ways: WaysIn | null;
 }
 
 /** How far a hex circle's nodes reach in Manhattan steps, in percent of its radius: a circle of radius
  *  `r` spans `r` rows and, `r` rows out, half as many columns more. */
 const HEX_MANHATTAN_SPAN_PCT = 150;
 
+/** An entry of at least this share of the likeliest one's danger is a front of its own, in percent
+ *  (authored): the enemy may choose either of two about equal roads, on wyspa_egejska round the lake. */
+const FRONT_ENTRY_PCT = 50;
+
+/** The most towers a spot attacked again and again gets past what the ring gives it (authored; owner ruling:
+ *  one tower more at a time). */
+const ATTACKED_SPOT_TOWERS = 2;
+
 /**
  * The seat's defence against `wants` ({@link seatDefenceWants}): the front's band wants `front`, every
- * other building `village`. The band holds the slots of the seat's front line ({@link seatFrontLine})
- * spaced one tower circle apart and within its build reach, the buildings beyond that line, and while the
- * seat's defence comes first every building facing its forecast attacks ({@link facingBuildings}). A
- * building with a defence circle of its own is no target. A target at its want gets no tower, so towers
- * never clump. The short targets come lowest covered share first, then the front, then in offer order:
- * the slots straight ahead first, the buildings by ascending id or, facing an attack, nearest the base.
+ * other building `village`. The band holds the places the enemies' roads come in by ({@link waysIn}) within
+ * the seat's build reach and the buildings beyond them; while enemies come from several sides an entry wants
+ * `village` and only goes first. Against scripted attacks, or with no road by land, it holds the slots of
+ * the seat's straight front line ({@link seatFrontLine}) spaced one tower circle apart and the buildings
+ * beyond it, and while the seat's defence comes first every building facing its forecast attacks
+ * ({@link facingBuildings}). A spot the seat's people keep falling on ({@link attackedSpots}) wants a tower
+ * more for every attack after the first, up to {@link ATTACKED_SPOT_TOWERS}. A building with a defence circle
+ * of its own is no target. A target at its want gets no tower, so towers never clump. The short targets come
+ * the attacked spots first, then lowest covered share first, then the front, then the nearest to where the
+ * enemies come in, then in offer order: the likeliest entry or the slot straight ahead first, the buildings
+ * by ascending id or, facing an attack, nearest the base.
  * A seat with forecast attacks raises no more towers, sites included, than {@link scheduledTowers} wants
  * by now (owner ruling: the towers finish a bit before each wave): it is then short of nothing.
  */
@@ -180,19 +199,24 @@ export function towerPlan(
 ): TowerPlan | null {
   const scan = towerScan(world, ctx, player, owned, coverage);
   if (scan === null) return null;
+  const { circles, reach, ways } = scan;
   const front: HalfCellNode[] = [];
-  const scored: { target: DefenceTarget; order: number }[] = [];
+  const scored: { target: DefenceTarget; exposure: number; order: number }[] = [];
   for (const target of scan.targets) {
-    if (target.front) front.push(target.node);
-    if (target.has < target.want) scored.push({ target, order: scored.length });
+    const { node } = target;
+    if (target.front) front.push(node);
+    if (target.has >= target.want) continue;
+    scored.push({ target, exposure: ways?.exposure(node.hx, node.hy) ?? 0, order: scored.length });
   }
   scored.sort(
     (a, b) =>
+      Number(b.target.attacked) - Number(a.target.attacked) ||
       a.target.has * b.target.want - b.target.has * a.target.want ||
       Number(b.target.front) - Number(a.target.front) ||
+      a.exposure - b.exposure ||
       a.order - b.order,
   );
-  return { circles: scan.circles, front, short: scored.map((s) => s.target), reach: scan.reach };
+  return { circles, front, short: scored.map((s) => s.target), reach, ways };
 }
 
 /** Whether {@link towerPlan} would find no short target, stopping at the first one. */
@@ -218,25 +242,33 @@ function towerScan(
   player: number,
   owned: readonly Entity[],
   coverage: TowerWants,
-): { circles: readonly DefenceCircle[]; reach: BuildReach; targets: Iterable<DefenceTarget> } | null {
+): (Pick<TowerPlan, 'circles' | 'reach' | 'ways'> & { readonly targets: Iterable<DefenceTarget> }) | null {
   const base = seatBaseOf(world, ctx, player);
   const anchor = base === null ? null : anchorNodeOf(world, base);
   if (anchor === null) return null;
-  const { circles, reach } = scanGround(world, ctx, player, owned, anchor);
+  const ground = scanGround(world, ctx, player, owned, anchor, coverage.building);
+  const { circles, reach, ways } = ground;
   const wanted = scheduledTowers(world, ctx, player);
   const capped = wanted !== null && countTowers(world, ctx, owned) >= wanted;
-  const targets = capped ? [] : defenceTargets(world, ctx, player, owned, coverage, anchor, circles, reach);
-  return { circles, reach, targets };
+  const targets = capped ? [] : defenceTargets(world, ctx, player, owned, coverage, anchor, ground);
+  return { circles, reach, ways, targets };
 }
 
-/** One seat's defence circles and build reach, kept while the world and the list they were read from
- *  stand: a decision asks once per tower entry of its order. Derived read-state, never hashed. */
+/** One seat's defence circles, build reach, ways in and attacked spots, kept while the world and the list
+ *  they were read from stand: a decision asks once per tower entry of its order. Derived read-state, never
+ *  hashed. */
 interface ScanGround {
   readonly version: number;
   readonly owned: readonly Entity[];
   readonly content: SystemContext['content'];
+  /** The ring's tower, and the radius and garrison of its circle, 0 with none. */
+  readonly building: string;
+  readonly spacing: number;
+  readonly garrison: number;
   readonly circles: readonly DefenceCircle[];
   readonly reach: BuildReach;
+  readonly ways: WaysIn | null;
+  readonly attacked: readonly AttackedSpot[];
 }
 
 const scanGrounds = new WeakMap<World, Map<number, ScanGround>>();
@@ -247,6 +279,7 @@ function scanGround(
   player: number,
   owned: readonly Entity[],
   anchor: HalfCellNode,
+  building: string,
 ): ScanGround {
   let bySeat = scanGrounds.get(world);
   if (bySeat === undefined) {
@@ -259,18 +292,49 @@ function scanGround(
     held !== undefined &&
     held.version === world.mutationVersion &&
     held.owned === owned &&
-    held.content === ctx.content
+    held.content === ctx.content &&
+    held.building === building
   )
     return held;
+  const tower = buildingTypeByContentId(ctx.content, building);
+  const tribe = playerPlacementTribes(world, player)?.[0];
+  const circle =
+    tower === undefined || tribe === undefined
+      ? null
+      : defenceCircleOf(ctx, placingHouse(ctx.content, tower.typeId, tribe), anchor);
+  const spacing = circle?.radius ?? 0;
+  const reach = buildReach(world, owned, anchor, seatTuning(world, player).reachNodes);
+  const { terrain } = ctx;
+  const roads = terrain !== undefined && spacing > 0 && forecastAttackOrigin(world, ctx, player) === null;
   const ground: ScanGround = {
     version: world.mutationVersion,
     owned,
     content: ctx.content,
+    building,
+    spacing,
+    garrison: circle?.value ?? 0,
     circles: seatDefenceCircles(world, ctx, owned),
-    reach: buildReach(world, owned, anchor, seatTuning(world, player).reachNodes),
+    reach,
+    ways: roads
+      ? waysIn(world, ctx, terrain, player, anchor, townHouses(world, ctx, owned), spacing, reach)
+      : null,
+    attacked:
+      spacing > 0
+        ? attackedSpots(world, ctx, player, (node) => reach.meets(node, Math.floor(spacing / 2)))
+        : [],
   };
   bySeat.set(player, ground);
   return ground;
+}
+
+/** The anchors of the seat's buildings but its towers: what the ring stands around. */
+function townHouses(world: World, ctx: SystemContext, owned: readonly Entity[]): HalfCellNode[] {
+  const nodes: HalfCellNode[] = [];
+  for (const e of owned) {
+    const node = isTower(world, ctx, e) ? null : anchorNodeOf(world, e);
+    if (node !== null) nodes.push(node);
+  }
+  return nodes;
 }
 
 function* defenceTargets(
@@ -280,8 +344,7 @@ function* defenceTargets(
   owned: readonly Entity[],
   coverage: TowerWants,
   anchor: HalfCellNode,
-  circles: readonly DefenceCircle[],
-  reach: BuildReach,
+  { circles, reach, ways, attacked, spacing, garrison }: ScanGround,
 ): Generator<DefenceTarget> {
   const { wants } = coverage;
   const target = (node: HalfCellNode, front: boolean): DefenceTarget => ({
@@ -289,38 +352,45 @@ function* defenceTargets(
     want: front ? wants.front : wants.village,
     has: defenceAt(circles, node.hx, node.hy),
     front,
+    attacked: false,
   });
-  const line = seatFrontLine(world, ctx, player, owned);
-  const tower = buildingTypeByContentId(ctx.content, coverage.building);
-  const tribe = playerPlacementTribes(world, player)?.[0];
-  const spacing =
-    tower === undefined || tribe === undefined
-      ? 0
-      : (defenceCircleOf(ctx, placingHouse(ctx.content, tower.typeId, tribe), anchor)?.radius ?? 0);
   const span = Math.ceil((spacing * HEX_MANHATTAN_SPAN_PCT) / 100);
-  if (line !== null && spacing > 0) {
-    for (const slot of line.slots(spacing, 1)) {
-      // A slot off the map or out of every building's reach is no work the ring could do.
-      if (ctx.terrain?.inBounds(slot.hx, slot.hy) !== true || !reach.meets(slot, span)) continue;
-      yield target(slot, true);
-    }
+  // A slot off the map or out of every building's reach is no work the ring could do.
+  const inReach = (slot: HalfCellNode): boolean =>
+    ctx.terrain?.inBounds(slot.hx, slot.hy) === true && reach.meets(slot, span);
+  const line = ways === null ? seatFrontLine(world, ctx, player, owned) : null;
+  const oneFront = ways !== null && !enemiesSurround(world, player, anchor);
+  const likeliest = ways?.entries[0]?.weight ?? 0;
+  const fronts = (ways?.entries ?? []).filter(
+    ({ weight }) => oneFront && weight * 100 >= likeliest * FRONT_ENTRY_PCT,
+  );
+  const beyond = (node: HalfCellNode): boolean =>
+    ways === null ? (line?.beyond(node.hx, node.hy) ?? false) : oneFront && ways.beyond(node.hx, node.hy);
+  for (const { node, attacks } of attacked) {
+    const atFront = fronts.some((entry) => hexDistance(entry.node, node) <= spacing) || beyond(node);
+    const { want, ...rest } = target(node, atFront);
+    const more = Math.min(ATTACKED_SPOT_TOWERS, attacks - 1) * garrison;
+    yield { ...rest, want: want + more, front: true, attacked: true };
   }
+  for (const entry of ways?.entries ?? [])
+    if (inReach(entry.node)) yield target(entry.node, fronts.includes(entry));
+  if (line !== null && spacing > 0)
+    for (const slot of line.slots(spacing, 1)) if (inReach(slot)) yield target(slot, true);
   const facing = new Set(facingBuildings(world, ctx, player, owned, anchor));
   for (const e of facing.size === 0 ? owned : [...facing, ...owned.filter((o) => !facing.has(o))]) {
     const node = anchorNodeOf(world, e);
     if (node === null || defenceCircleOf(ctx, world.get(e, Building), node) !== null) continue;
-    yield target(node, facing.has(e) || (line?.beyond(node.hx, node.hy) ?? false));
+    yield target(node, facing.has(e) || beyond(node));
   }
 }
 
 function countTowers(world: World, ctx: SystemContext, owned: readonly Entity[]): number {
-  const index = contentIndex(ctx.content);
-  let n = 0;
-  for (const e of owned) {
-    const type = index.buildings.get(world.get(e, Building).buildingType);
-    if (type !== undefined && isTowerType(type)) n++;
-  }
-  return n;
+  return owned.filter((e) => isTower(world, ctx, e)).length;
+}
+
+function isTower(world: World, ctx: SystemContext, e: Entity): boolean {
+  const type = contentIndex(ctx.content).buildings.get(world.get(e, Building).buildingType);
+  return type !== undefined && isTowerType(type);
 }
 
 /**
@@ -376,8 +446,8 @@ const CANDIDATE_SPREAD_PCT = 25;
 /**
  * The spot of the next tower of `type`, or null when no short target has one: for each short target in
  * plan order, the candidate centres around it (the target and six points halfway to its circle's edge)
- * by the defence they add ({@link defenceGain}), the farthest from the base first on a tie, so the ring
- * stands at the settlement's edge; the first legal node near a centre that still covers the target and
+ * by the defence they add ({@link defenceGain}), on a tie the nearest to where the enemies come in first, or
+ * with no road known the farthest from the base, so the ring stands at the settlement's edge; the first legal node near a centre that still covers the target and
  * stands {@link TOWER_APART_PCT} of a radius from every defence building wins.
  * With `reserveGrass` it looks off the grass around every centre of a target first, and it takes only a
  * spot a fair walk from the base door, as `placementSpot` does.
@@ -413,9 +483,9 @@ export function towerSpot(search: SiteSearch, plan: TowerPlan, type: BuildingTyp
         c,
         i,
         gain: defenceGain(plan, c.hx, c.hy, radius, value),
-        out: hexDistance(c, baseNode),
+        behind: plan.ways?.exposure(c.hx, c.hy) ?? -hexDistance(c, baseNode),
       }))
-      .sort((a, b) => b.gain - a.gain || b.out - a.out || a.i - b.i);
+      .sort((a, b) => b.gain - a.gain || a.behind - b.behind || a.i - b.i);
     // A tower guards the land it stands on: one across the water covers nothing of the target's.
     const land = terrain.componentOf(terrain.nodeAtClamped(hx, hy));
     const nearCentre = (c: HalfCellNode, offGrass: boolean): HalfCellNode | null => {
