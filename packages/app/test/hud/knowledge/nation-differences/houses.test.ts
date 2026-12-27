@@ -1,3 +1,4 @@
+import { BuildingFootprint } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   FRANK,
@@ -8,8 +9,12 @@ import {
   VIKING,
 } from '../../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
-import { averageHouse, houseDifferences } from '../../../../src/hud/knowledge/nation-differences/houses.js';
-import { verdictOf } from '../../../../src/hud/knowledge/nation-differences/model.js';
+import {
+  averageHouse,
+  houseDifferences,
+  weightedGround,
+} from '../../../../src/hud/knowledge/nation-differences/houses.js';
+import { type NationDifference, verdictOf } from '../../../../src/hud/knowledge/nation-differences/model.js';
 
 /** The fixture with the Vikings barred from the `refused` houses. */
 function baseWithout(refused: readonly number[] = []) {
@@ -28,6 +33,21 @@ function baseWithout(refused: readonly number[] = []) {
           },
     ),
   });
+}
+
+/** The fixture where each nation's smithy and mill stand on as many map points as told here. */
+function baseOnGround(ground: Readonly<Record<'frank' | 'viking', { smithy: number; mill: number }>>) {
+  const content = nationScopedContent();
+  const looks = content.buildingLooks.flatMap((look) => {
+    const { mill, smithy } = look.set === 'frank' ? ground.frank : ground.viking;
+    const on = (points: number) =>
+      BuildingFootprint.parse({ blocked: Array.from({ length: points }, (_, dx) => ({ dx, dy: 0 })) });
+    return [
+      { ...look, footprint: on(smithy) },
+      { ...look, typeId: HOUSE.mill, footprint: on(mill) },
+    ];
+  });
+  return createKnowledgeBase({ ...content, buildingLooks: looks });
 }
 
 describe('the houses that differ by nation', () => {
@@ -50,5 +70,15 @@ describe('the houses that differ by nation', () => {
     expect(health?.standard.amount).toBe(SMITHY_HITPOINTS);
     expect(health?.values.get(FRANK)?.amount).toBe(FRANK_SMITHY_HITPOINTS);
     expect(averageHouse(baseWithout([HOUSE.smithy]), 'health')).toBeNull();
+  });
+
+  it('weigh by how many of each a town has standing', () => {
+    const base = baseOnGround({ viking: { smithy: 10, mill: 18 }, frank: { smithy: 4, mill: 28 } });
+    const read = (row: NationDifference | null) =>
+      row && [VIKING, FRANK].map((tribe) => row.values.get(tribe)?.amount);
+    expect(read(averageHouse(base, 'ground'))).toEqual([14, 16]);
+    expect(read(weightedGround(base, { work_smithy_00: 3, work_mill_00: 1 }))).toEqual([12, 10]);
+    // A town with none of the houses that differ has no average to tell.
+    expect(weightedGround(base, { work_well_00: 2 })).toBeNull();
   });
 });

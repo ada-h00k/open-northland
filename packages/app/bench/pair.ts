@@ -1,10 +1,10 @@
-import { spawn } from 'node:child_process';
-import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { sessionOfCheckpoint } from './checkpoint-stamp.js';
 import { loadPerCpu } from './environment.js';
 import { intEnv, numberEnv, stringEnv } from './knobs.js';
+import { type BenchRun, launchMapBench, MAP_BENCH_PROGRAM } from './launch.js';
 import {
   formatPairs,
   formatSuite,
@@ -27,7 +27,6 @@ import { benchOutDir } from './store.js';
  * sides as `ON_BENCH_SESSION` so a side built before checkpoints named their session reads it too.
  */
 
-const PROGRAM = 'packages/app/dist-tsc/bench/map-tick.js';
 const DEFAULT_REPEATS = 3;
 /** How long the load gate waits before running anyway; a shared machine may never fall quiet. */
 const DEFAULT_LOAD_WAIT_S = 600;
@@ -41,8 +40,10 @@ type Side = 'a' | 'b';
 function checkout(name: string): string {
   const path = stringEnv(name, '');
   if (path === '') throw new Error(`${name} is not set`);
-  if (!existsSync(join(path, PROGRAM))) {
-    throw new Error(`${path} has no built ${PROGRAM}; run 'npx tsc --build' in that checkout first`);
+  if (!existsSync(join(path, MAP_BENCH_PROGRAM))) {
+    throw new Error(
+      `${path} has no built ${MAP_BENCH_PROGRAM}; run 'npx tsc --build' in that checkout first`,
+    );
   }
   return path;
 }
@@ -100,36 +101,9 @@ async function loadGate(maxLoad: number | null, waitS: number): Promise<number |
   return load;
 }
 
-/** One side's running bench: `done` settles when it exits, `stop` ends it early. */
-interface Run {
-  readonly done: Promise<void>;
-  stop(): void;
-}
-
-function launch(path: string, env: NodeJS.ProcessEnv, report: string, log: string): Run {
-  const fd = openSync(log, 'w');
-  const child = spawn(process.execPath, [PROGRAM], {
-    cwd: path,
-    env: { ...env, ON_BENCH_JSON: report },
-    stdio: ['ignore', fd, fd],
-  });
-  const done = new Promise<void>((resolve, fail) => {
-    child.on('error', fail);
-    child.on('exit', (code, signal) => {
-      closeSync(fd);
-      if (code === 0) resolve();
-      else fail(new Error(`${path} exited with ${signal ?? code}; see ${log}`));
-    });
-  });
-  const stop = (): void => {
-    if (child.exitCode === null && child.signalCode === null) child.kill();
-  };
-  return { done, stop };
-}
-
 /** Both sides of one repeat; when one fails the other is stopped before the failure is reported, so no
  *  orphan keeps loading the machine. */
-async function runSides(runs: readonly Run[]): Promise<void> {
+async function runSides(runs: readonly BenchRun[]): Promise<void> {
   try {
     await Promise.all(runs.map((run) => run.done));
   } catch (err) {
@@ -168,7 +142,7 @@ async function runPair(plan: PairPlan, env: NodeJS.ProcessEnv, dir: string): Pro
     );
     const file = (side: Side, ext: string): string => join(dir, `r${repeat}-${side}${ext}`);
     await runSides(
-      order.map((side) => launch(plan.paths[side], env, file(side, '.json'), file(side, '.log'))),
+      order.map((side) => launchMapBench(plan.paths[side], env, file(side, '.json'), file(side, '.log'))),
     );
     const read = (side: Side) =>
       readReport(JSON.parse(readFileSync(file(side, '.json'), 'utf8')), file(side, '.json'));

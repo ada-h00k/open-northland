@@ -4,13 +4,13 @@ import type { KnowledgeBase, KnowledgeBuilding } from '@open-northland/world-vie
 import { buildingHitpoints } from '../base.js';
 import { stepsText, wholeText } from '../entry-format.js';
 import { nationHas } from '../nations.js';
-import { differencesOf, type NationDifference } from './model.js';
+import { HOUSE_MIX, type HouseMix } from './house-mix.js';
+import { differencesOf, type NationDifference, type NationRule } from './model.js';
 import { houseSubject } from './subjects.js';
 
 /** What each nation's own house of a type sets: the map points it stands on, or its hit points. */
 export type HouseMeasure = 'ground' | 'health';
 
-export const HOUSE_MEASURES: readonly HouseMeasure[] = ['ground', 'health'];
 const BETTER = { ground: 'lower', health: 'higher' } as const;
 
 const WRITE_AVERAGE: Readonly<Record<HouseMeasure, (amount: number) => string>> = {
@@ -44,27 +44,51 @@ export function houseDifferences(base: KnowledgeBase, measure: HouseMeasure): re
   });
 }
 
-/** What a nation's house measures on average over the houses that differ and every nation builds; null when
- *  none does. */
+/** The average of `measure` over the houses that differ and every nation builds, each counted as many `times`
+ *  as its id gets; null when none counts. */
+function averageRow(
+  base: KnowledgeBase,
+  measure: HouseMeasure,
+  text: Pick<NationRule, 'gloss' | 'label' | 'write'>,
+  times: (building: string) => number,
+): NationDifference | null {
+  const shared = houseDifferences(base, measure)
+    .filter((row) => row.values.size === base.tribes.length)
+    .map(({ holder, values }) => ({ values, weight: times(holder?.entry?.id ?? '') }));
+  const houses = shared.reduce((sum, { weight }) => sum + weight, 0);
+  if (houses === 0) return null;
+  const average = (tribe: number): number =>
+    Math.round(
+      shared.reduce((sum, { values, weight }) => sum + weight * (values.get(tribe)?.amount ?? 0), 0) / houses,
+    );
+  const [row] = differencesOf(base, {
+    ...text,
+    group: 'buildings',
+    better: BETTER[measure],
+    relative: 'amount',
+    standard: average(VIKING),
+    read: average,
+  });
+  return row ?? null;
+}
+
+/** What a nation's house measures on average, every house counted once. */
 export function averageHouse(
   base: KnowledgeBase,
   measure: HouseMeasure,
   write: (amount: number) => string = WRITE_AVERAGE[measure],
 ): NationDifference | null {
-  const shared = houseDifferences(base, measure).filter((row) => row.values.size === base.tribes.length);
-  if (shared.length === 0) return null;
   const { averaged, rows } = messages().knowledge.entry.nation;
-  const average = (tribe: number): number =>
-    Math.round(shared.reduce((sum, row) => sum + (row.values.get(tribe)?.amount ?? 0), 0) / shared.length);
-  const [row] = differencesOf(base, {
-    group: 'buildings',
-    label: measure === 'ground' ? rows.averageGround : rows.averageHealth,
-    gloss: averaged,
-    better: BETTER[measure],
-    relative: 'amount',
-    standard: average(VIKING),
-    read: average,
-    write,
-  });
-  return row ?? null;
+  const label = measure === 'ground' ? rows.averageGround : rows.averageHealth;
+  return averageRow(base, measure, { gloss: averaged, label, write }, () => 1);
+}
+
+/** The average ground with each house counted as often as a computer player's town has it standing. */
+export function weightedGround(
+  base: KnowledgeBase,
+  standing: HouseMix['standing'] = HOUSE_MIX.standing,
+): NationDifference | null {
+  const { rows, weighted } = messages().knowledge.entry.nation;
+  const text = { gloss: weighted, label: rows.weightedGround, write: WRITE_AVERAGE.ground };
+  return averageRow(base, 'ground', text, (building) => standing[building] ?? 0);
 }

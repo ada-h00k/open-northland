@@ -276,6 +276,23 @@ machine. Beyond it:
   it refuses different run lengths, and refuses by name a report written under another report
   layout version; re-run the benchmark then.
 
+### House mix
+
+`npm run bench:house-mix` counts how many houses of each type a computer player's town has standing, and
+writes the counts the Knowledge window weighs its average house ground by, in
+`packages/app/src/hud/knowledge/nation-differences/house-mix.ts`. Run it again after a rework of the
+buildings or of the computer player, and commit that file. It needs generated content.
+
+The suite in `packages/app/bench/house-mix/suite.ts` plays its maps in peace to the minute the towns are
+counted at, with the five nations spread over the seats. A match that fails, or a seat without a town by then,
+fails the run and leaves the file as it was. Each match leaves its `bench:map` report and log under
+`bench-out/house-mix/<start time>/`.
+
+| Variable | Effect |
+| --- | --- |
+| `ON_BENCH_PARALLEL` | Matches played at once. Defaults to half the processors, as far as the free memory carries at 1 GiB each. |
+| `ON_BENCH_STATS_MINUTES` | Game minutes the reports also hold, e.g. `30,60`. The written counts do not change. |
+
 ### Multiplayer load lab
 
 `npm run bench:net-lab` plays one relayed session on a real decoded map: headless human clients

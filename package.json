@@ -39,6 +39,7 @@
     "bench:editor": "node scripts/bench/browser/editor.mjs",
     "bench:editor-compare": "node scripts/bench/browser/editor-compare.mjs",
     "bench:net-lab": "node scripts/bench/net-lab.mjs",
+    "bench:house-mix": "node scripts/bench/house-mix.mjs",
     "test:content": "node scripts/test-modes/content.mjs",
     "test:pipeline": "node scripts/test-modes/pipeline.mjs",
     "test:engines": "node scripts/test-modes/engines.mjs",
