@@ -25,7 +25,6 @@ export function creditKill(
 ): void {
   if (killer !== null) spawnCarcasses(world, ctx, killer, target);
   const animalForm = world.has(target, AnimalForm);
-  if (!isWildlife(world, target) || animalForm)
-    world.add(target, FatalBlow, { player: side ?? UNOWNED_KEY });
+  if (!isWildlife(world, target) || animalForm) world.add(target, FatalBlow, { player: side ?? UNOWNED_KEY });
   if (world.has(target, Person) || animalForm) recordHumanKill(world, side);
 }

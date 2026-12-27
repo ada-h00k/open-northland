@@ -180,13 +180,7 @@ export function meetsShield(weapon: Pick<KnowledgeWeapon, 'mainType'>, modifiers
 }
 
 export type BlowStepId =
-  | 'base'
-  | 'defense'
-  | 'direction'
-  | 'experience'
-  | 'guard'
-  | 'strength'
-  | 'targetExperience';
+  'base' | 'defense' | 'direction' | 'experience' | 'guard' | 'strength' | 'targetExperience';
 
 /** One step of a blow: `value` is the damage after it, `applies` says whether the rules run it here. */
 export interface BlowStep {

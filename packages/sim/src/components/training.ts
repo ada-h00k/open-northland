@@ -3,8 +3,7 @@ import type { NodeId } from '../nav/terrain/index.js';
 
 /** A school course: a new trade or good, or a practice session in the trade held. */
 export type TrainingLesson =
-  | { kind: 'job' | 'good'; typeId: number }
-  | { kind: 'practice'; typeId: number; untilPoints: number };
+  { kind: 'job' | 'good'; typeId: number } | { kind: 'practice'; typeId: number; untilPoints: number };
 
 /**
  * A settler's live training order: the barracks drill or, with a `lesson`, the school course it was sent

@@ -57,14 +57,7 @@ export function findArticle(articles: LoadedArticles, id: string): Article | und
 
 /** `state` leads nowhere: it stands for a settler's state, shown by the icon the panel marks it with. */
 export type InlineLinkKind =
-  | 'animal'
-  | 'article'
-  | 'building'
-  | 'good'
-  | 'job'
-  | 'state'
-  | 'tribe'
-  | 'vehicle';
+  'animal' | 'article' | 'building' | 'good' | 'job' | 'state' | 'tribe' | 'vehicle';
 
 export type InlinePart =
   { readonly text: string } | { readonly kind: InlineLinkKind; readonly id: string; readonly label: string };
