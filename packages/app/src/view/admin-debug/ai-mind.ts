@@ -240,16 +240,24 @@ function objectiveLabel(objective: systems.Objective): string {
   return `${area} /${minutes(reward.everyTicks)} x${reward.checks}${reward.unbroken ? ' unbroken' : ''}`;
 }
 
-/** The map's objectives for the seat and the scripted attacks forecast to reach it. */
+/** The chest a boost of the seat's waits on, what the boost is for and how many minutes it lasts. */
+function boostLabel({ watch, use, lastsTicks }: systems.ChestBoost): string {
+  return `chestBoost ${watch.point.hx},${watch.point.hy} ${use} ${minutes(lastsTicks)}`;
+}
+
+/** The map's objectives and chest boosts for the seat, and the scripted attacks forecast to reach it. */
 export function intentTables(mind: SeatMind, msgs: Messages): AdminAiTable[] {
   const intent = mind.intent;
   if (intent === null) return [];
   const copy = msgs.admin.ai;
   const tables: AdminAiTable[] = [];
-  if (intent.objectives.length > 0) {
+  if (intent.objectives.length + intent.boosts.length > 0) {
     tables.push({
       head: [copy.objective, copy.verdict, copy.role, copy.mission],
-      rows: intent.objectives.map((o) => [objectiveLabel(o.objective), o.verdict, o.role, String(o.mission)]),
+      rows: [
+        ...intent.objectives.map((o) => [objectiveLabel(o.objective), o.verdict, o.role, String(o.mission)]),
+        ...intent.boosts.map((b) => [boostLabel(b), NO_VALUE, NO_VALUE, String(b.mission)]),
+      ],
     });
   }
   if (intent.threats.length > 0) {

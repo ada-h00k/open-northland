@@ -2,6 +2,7 @@ import type { ContentSet, MapAiSeat } from '@open-northland/data';
 import type { MapBriefView } from '../../../../components/index.js';
 import type { SystemContext } from '../../../context.js';
 import type { MissionScript } from '../../../missions/script.js';
+import { type ChestBoost, chestBoosts } from './chest-boosts.js';
 import { type ScriptObjective, scriptObjectivesOf } from './objectives.js';
 import { type ProgramTask, programOf } from './program.js';
 import {
@@ -13,6 +14,7 @@ import {
 } from './threats.js';
 import { MissionTiming } from './triggers.js';
 
+export * from './chest-boosts.js';
 export * from './objectives.js';
 export * from './program.js';
 export * from './threats.js';
@@ -29,6 +31,7 @@ interface MapIntent {
   readonly timing: MissionTiming | null;
   readonly mapAi: readonly MapAiSeat[];
   readonly threats: readonly ScriptedThreat[];
+  readonly chestBoosts: readonly ChestBoost[];
   readonly objectives: Map<number, readonly ScriptObjective[]>;
   readonly programs: Map<number, readonly ProgramTask[]>;
   /** {@link seatThreatsOf} per map-brief seat entry, which the brief never rewrites in place. */
@@ -62,6 +65,7 @@ function mapIntentOf(inputs: MapIntentInputs): MapIntent {
     timing,
     mapAi,
     threats: scriptedThreats(inputs.content, script, timing, mapAi),
+    chestBoosts: script === null || timing === null ? [] : chestBoosts(script, timing),
     objectives: new Map(),
     programs: new Map(),
     threatsByStart: new WeakMap(),
@@ -74,6 +78,8 @@ function mapIntentOf(inputs: MapIntentInputs): MapIntent {
 export interface SeatMapIntent {
   readonly seat: number;
   readonly objectives: readonly ScriptObjective[];
+  /** The boosts the seat's people get from a chest the script watches, in mission order. */
+  readonly boosts: readonly ChestBoost[];
   /** Empty without a territory to judge proximity by. */
   readonly threats: readonly SeatThreat[];
   /** The seat's own map-AI tasks, for a seat that runs one beside the computer player. */
@@ -106,9 +112,15 @@ export function seatMapIntentOf(
   return {
     seat,
     objectives,
+    boosts: intent.chestBoosts.filter((boost) => boost.players.includes(seat)),
     threats: territory === null ? [] : threatsToward(intent.threats, seat, territory),
     program,
   };
+}
+
+/** Every boost the map's script ties to a chest, in mission order: a shared list, never to be edited. */
+export function chestBoostsOf(inputs: MapIntentInputs): readonly ChestBoost[] {
+  return mapIntentOf(inputs).chestBoosts;
 }
 
 /** The seat's start as the map brief recorded it, or null before the scan or for a seat it has none of. */

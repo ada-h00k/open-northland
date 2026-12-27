@@ -52,6 +52,7 @@ import {
 } from '../live-resources.js';
 import { coinDrillPorters } from '../military/coin-drill.js';
 import {
+  boostErrandWaiting,
   nextLivestockCatch,
   nextScoutChest,
   nextSignpostTarget,
@@ -628,6 +629,7 @@ function allocateScout(
   const hasScoutWork = (): boolean => {
     scoutWork ??=
       nextLivestockCatch(world, ctx, player) !== null ||
+      boostErrandWaiting(world, ctx, player) !== null ||
       nextScoutChest(world, ctx, player) !== null ||
       (scoutingOpen(world, ctx, player) && nextStaleZoneTarget(world, ctx, player, order) !== null) ||
       nextSignpostTarget(world, ctx, player, order) !== null;

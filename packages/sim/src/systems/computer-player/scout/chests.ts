@@ -24,6 +24,7 @@ import { anyNeedPressing } from '../../settlers/drives/needs.js';
 import { goodsSearchLimitAt } from '../../signposts/reach.js';
 import { playerSawNode } from '../../vision/gates.js';
 import { seatBaseOf } from '../base.js';
+import { isBoostChest } from './boost-chests.js';
 import { type ScoutDanger, scoutDanger } from './danger.js';
 import { scoutLostZones } from './lost-zones.js';
 
@@ -32,6 +33,7 @@ import { scoutLostZones } from './lost-zones.js';
  * the magical ones by a druid when it has one, never a hero. The reach is the goods search from the base
  * door with the signpost groups it catches, the area the seat's gatherers work in, so a chest across water
  * a long walk round lies outside it. With signpost navigation off there is no reach and no chest is opened.
+ * A chest the script watches to boost whole seats is no such errand (`boost-chests.ts`).
  */
 
 /** A chest the seat may open; lists of them run in ascending entity id. */
@@ -60,6 +62,7 @@ function reachableChests(
     if (world.get(chest, Chest).kind !== kind) continue;
     const node = anchorNodeOf(world, chest);
     if (node === null || !terrain.inBounds(node.hx, node.hy)) continue;
+    if (kind === 'wooden' && isBoostChest(world, ctx, node)) continue;
     if (playerSawNode(ctx.fog, player, node.hx, node.hy)) seen.push({ chest, node });
   }
   if (seen.length === 0) return [];
@@ -87,7 +90,7 @@ function reachableChests(
 
 /** The chest `e` is on the way to: walking the order out, the order parked behind an action that cannot
  *  be broken off, or the order waiting in his queue, where a meal break puts it. */
-function chestErrandOf(world: World, e: Entity): Entity | null {
+export function chestErrandOf(world: World, e: Entity): Entity | null {
   const walking = world.tryGet(e, OpenChestOrder);
   if (walking !== undefined) return walking.chest;
   const parked = world.tryGet(e, DeferredOrder)?.command;

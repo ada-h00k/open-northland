@@ -40,6 +40,7 @@ export type { SeatIntelView } from './computer-player/knowledge/intel/index.js';
 // What the map's scripts mean for a seat - objectives and scripted attacks - for a debug view; the
 // static part (`seatMapIntentOf`) reads only the scripts and the brief, so a snapshot view can call it.
 export {
+  type ChestBoost,
   type Objective,
   type SeatMapIntent,
   seatMapIntentOf,

@@ -22,7 +22,7 @@ import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
 import { isAdultSettler } from '../../family/eligibility.js';
-import { interactionNode } from '../../footprint/index.js';
+import { interactionNode, resourceWorkCell } from '../../footprint/index.js';
 import { isHero, isScoutJob } from '../../readviews/index.js';
 import { anyNeedPressing } from '../../settlers/drives/needs.js';
 import { seatBaseOf } from '../base.js';
@@ -31,7 +31,8 @@ import { minutesToTicks } from '../game-phase.js';
 import type { ComputerModule } from '../index.js';
 import { recordScoutTurnBack } from '../knowledge/intel/index.js';
 import { militaryDeadlineTick } from '../military/deadline.js';
-import { druidChestOrder, nextScoutChest } from './chests.js';
+import { type BoostErrand, boostErrandOf } from './boost-chests.js';
+import { chestErrandOf, druidChestOrder, nextScoutChest } from './chests.js';
 import { enemyFighterNear, scoutDanger, seatHasSoldier } from './danger.js';
 import { nextLivestockCatch } from './livestock-catch.js';
 import { nextSignpostTarget } from './signpost-coverage.js';
@@ -95,10 +96,11 @@ export function scoutHeldForBuilders(world: World, ctx: SystemContext, player: n
  *  serves nothing before the seat can fight, peace over or not). Signposts and the round-up run from the
  *  start regardless. */
 export function scoutingOpen(world: World, ctx: SystemContext, player: number): boolean {
-  return (
-    ctx.tick >= militaryDeadlineTick(world, ctx, player) - SCOUTING_DEADLINE_LEAD_TICKS &&
-    seatHasSoldier(world, ctx, player)
-  );
+  return scoutingLeadReached(world, ctx, player) && seatHasSoldier(world, ctx, player);
+}
+
+function scoutingLeadReached(world: World, ctx: SystemContext, player: number): boolean {
+  return ctx.tick >= militaryDeadlineTick(world, ctx, player) - SCOUTING_DEADLINE_LEAD_TICKS;
 }
 
 /** How far (hex nodes) from the base door a scout with nothing left to do still stands at home
@@ -120,7 +122,7 @@ function scoutingLeads(tick: number): boolean {
  * next decision. Scouting stale zones comes last in the opening, where the signposts gate where the
  * gatherers may work, and first in every {@link scoutingLeads} round after it, so the network keeps growing
  * between trips. Before {@link scoutingOpen} and with the fog off (nothing is stale) the order is the
- * three duties alone.
+ * three duties alone. A boost chest whose moment is near comes before all of them ({@link boostOrders}).
  */
 function runScout(
   world: World,
@@ -134,6 +136,9 @@ function runScout(
   if (scout === undefined || scoutHeldForBuilders(world, ctx, player)) return [];
   const at = anchorNodeOf(world, scout);
   const home = scoutHome(world, ctx, player);
+  const boost = boostErrandWaiting(world, ctx, player);
+  if (boost !== null && !scoutKeptBusy(world, ctx, scout))
+    return boostOrders(world, ctx, player, scout, boost);
   if (world.has(scout, PlayerOrder) && !world.has(scout, CurrentAtomic))
     return at === null || home === null ? [] : retreat(world, ctx, player, scout, at, home);
   if (scoutBusy(world, ctx, scout)) return [];
@@ -152,6 +157,35 @@ function runScout(
   const late = scouts && !leads ? nextStaleZoneTarget(world, ctx, player, order, danger) : null;
   if (late !== null) return [{ kind: 'moveUnit', entity: scout, x: late.hx, y: late.hy }];
   return at !== null && home !== null && !nearHome(at, home) ? [walkHome(scout, home)] : [];
+}
+
+/** The boost chest `player`'s scout attends to ({@link boostErrandOf}), none before the seat's scouting lead:
+ *  the seat keeps a scout for it. */
+export function boostErrandWaiting(world: World, ctx: SystemContext, player: number): BoostErrand | null {
+  return scoutingLeadReached(world, ctx, player) ? boostErrandOf(world, ctx, player) : null;
+}
+
+/** What the scout does about a boost chest whose moment is near, before any other duty: open it when the moment
+ *  has come, else wait on the spot he opens it from, called back from a trip and off an opening whose moment
+ *  passed. No order while he is on his way. */
+function boostOrders(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  scout: Entity,
+  boost: BoostErrand,
+): PlayerCommand[] {
+  const opening = chestErrandOf(world, scout) === boost.chest;
+  if (boost.now && !scoutDanger(world, ctx, player).covers(boost.at.hx, boost.at.hy))
+    return opening ? [] : [{ kind: 'openChest', entity: scout, chest: boost.chest }];
+  const terrain = ctx.terrain;
+  const at = anchorNodeOf(world, scout);
+  if (terrain === undefined || at === null) return [];
+  const here = terrain.nodeAtClamped(at.hx, at.hy);
+  const spot = resourceWorkCell(world, ctx, terrain, boost.chest, here);
+  if (!opening && (here === spot || world.tryGet(scout, MoveGoal)?.cell === spot)) return [];
+  const { x, y } = terrain.coordsOf(spot);
+  return [{ kind: 'moveUnit', entity: scout, x, y }];
 }
 
 /** Where the scout falls back to: the base door, else the base anchor; null with no base. */
@@ -210,11 +244,18 @@ function retreat(
  */
 export function scoutBusy(world: World, ctx: SystemContext, scout: Entity): boolean {
   return (
-    world.has(scout, CurrentAtomic) ||
+    scoutKeptBusy(world, ctx, scout) ||
     world.has(scout, ErectSignpostOrder) ||
     world.has(scout, PlayerOrder) ||
     world.has(scout, ClaimAnimalOrder) ||
-    world.has(scout, OpenChestOrder) ||
+    world.has(scout, OpenChestOrder)
+  );
+}
+
+/** The part of {@link scoutBusy} no new order may break into: an action, a meal or a pressing need. */
+function scoutKeptBusy(world: World, ctx: SystemContext, scout: Entity): boolean {
+  return (
+    world.has(scout, CurrentAtomic) ||
     world.has(scout, MealBreak) ||
     world.has(scout, TrainingOrder) ||
     (world.tryGet(scout, OrderQueue)?.orders.length ?? 0) > 0 ||
