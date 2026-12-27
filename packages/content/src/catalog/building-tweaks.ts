@@ -80,7 +80,7 @@ export const TOWER_FIRING_POSTS: ReadonlyMap<string, PerLevel<FiringPost>> = new
   ['byzantine tower open_northland', [{ x: 5, y: -197, halfWidth: 45 }, BYZANTINE_BATTLEMENTS]],
   ['saracen tower', [{ x: 28, y: -162, halfWidth: 26 }]],
   ['Egypt Tower', [EGYPT_PLATFORM]],
-  ['Egypt Tower open_northland', [{ x: 7, y: -203, halfWidth: 50 }, EGYPT_PLATFORM]],
+  ['Egypt Tower open_northland', [{ x: 12, y: -180, halfWidth: 36 }, EGYPT_PLATFORM]],
 ]);
 
 /** The frank stone tower's pennant. */
