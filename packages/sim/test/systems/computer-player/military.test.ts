@@ -443,14 +443,17 @@ describe('military module - the campaign', () => {
     const [fallen] = spawn(sim, tolerated + 1, { x: FOE_HQ.x - 20, y: FOE_HQ.y }, SPEARMAN, FOE);
     if (fallen === undefined) throw new Error('setup: no enemy fighter');
 
-    // Not even a spent gathering window sends the band: it waits at the door with its plan kept.
+    // It gathers no wave it cannot afford, however long the band stands at the door.
     expect(assaulting(sim, run(sim, PATIENT_SEED), foeHq)).toEqual([]);
     expect(assaulting(sim, run(sim, PATIENT_SEED, WAVE_GATHER_TICKS), foeHq)).toEqual([]);
-    expect(sim.world.has(barracks, MusterPlan)).toBe(true);
+    expect(sim.world.has(barracks, MusterPlan)).toBe(false);
 
-    // One enemy fighter fewer and the wave can afford it: the band goes in.
+    // One enemy fighter fewer and the wave can afford it: the band goes in once its own window is up.
     sim.world.destroy(fallen);
-    expect(assaulting(sim, run(sim, PATIENT_SEED, WAVE_GATHER_TICKS), foeHq)).toHaveLength(WAVE_MIN_SOLDIERS);
+    expect(assaulting(sim, run(sim, PATIENT_SEED, WAVE_GATHER_TICKS), foeHq)).toEqual([]);
+    expect(assaulting(sim, run(sim, PATIENT_SEED, 2 * WAVE_GATHER_TICKS), foeHq)).toHaveLength(
+      WAVE_MIN_SOLDIERS,
+    );
   });
 
   it('sends no wave while its posture defends or prepares, whatever the odds', () => {
@@ -584,6 +587,24 @@ describe('military module - the campaign', () => {
     run(sim, EAGER_SEED, WAVE_GATHER_TICKS);
     const wave = sim.world.get(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch);
     expect(wave.men).toHaveLength(2 * WAVE_MIN_SOLDIERS);
+  });
+
+  it('leaves a man to his walk across open land from one of its houses to another', () => {
+    const sim = aiSim();
+    place(sim, BARRACKS_TYPE, BARRACKS);
+    const outpost = { x: BARRACKS.x + 90, y: BARRACKS.y };
+    place(sim, STOCK_TYPE, outpost);
+    const [walker] = spawn(sim, 1, { x: BARRACKS.x + 45, y: BARRACKS.y });
+    if (walker === undefined) throw new Error('setup: no soldier');
+    const recalled = (): boolean => run(sim).some((c) => c.kind === 'moveUnit' && c.entity === walker);
+    const send = (x: number): void => {
+      sim.enqueueSetup({ kind: 'attackMoveUnit', entity: walker, x, y: BARRACKS.y });
+      sim.step();
+    };
+    send(outpost.x - 4);
+    expect(recalled()).toBe(false);
+    send(BARRACKS.x + 47);
+    expect(recalled()).toBe(true);
   });
 
   it('calls a man home off the enemy town on a plain walk, whatever he fights there', () => {
@@ -740,8 +761,9 @@ describe('military module - the campaign', () => {
     const { sim } = cappedSim(WAVE_MIN_SOLDIERS - 1);
     const foeHq = buildingOfType(sim, HQ_TYPE, FOE);
     expect(assaulting(sim, run(sim, PATIENT_SEED, WAVE_GATHER_TICKS), foeHq)).toEqual([]);
+    // All of it goes, the men still walking in after the band at the door.
     expect(assaulting(sim, run(sim, PATIENT_SEED, 2 * WAVE_GATHER_TICKS), foeHq)).toHaveLength(
-      WAVE_MIN_SOLDIERS,
+      ARMY_CAP_SOLDIERS,
     );
   });
 

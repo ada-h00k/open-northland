@@ -305,16 +305,18 @@ function busiestZone(byZone: ReadonlyMap<number, number>): number {
   return best;
 }
 
-/** Ticks over which a remembered peak of fighters halves (authored): two game minutes, about the time
- *  an army seen at the border can march off or be rebuilt. */
-export const FORCE_PEAK_HALF_LIFE_TICKS = 1440;
+/** Ticks over which a remembered peak of fighters halves (authored): ten game minutes. The men the seat kills
+ *  come off it at once ({@link lessFelled}), and an army out of sight grows more often than it goes, so a
+ *  memory that faded within minutes sent waves out at towns whose army was all there, to turn back as it
+ *  came into sight. */
+export const FORCE_PEAK_HALF_LIFE_TICKS = 7200;
 /** Halvings past which any peak a map can field reads 0. */
 const PEAK_FORGOTTEN_HALVINGS = 31;
 
-/** Ticks over which the fighters remembered on one land halve (authored): ten game minutes, so a garrison a
+/** Ticks over which the fighters remembered on one land halve (authored): ten game minutes too, so a garrison a
  *  raid met still weighs on the next raid a pause or two later, while a band that passed through, a wiped
  *  garrison or a fallen army fades within the half hour. */
-export const LAND_FORCES_HALF_LIFE_TICKS = 5 * FORCE_PEAK_HALF_LIFE_TICKS;
+export const LAND_FORCES_HALF_LIFE_TICKS = FORCE_PEAK_HALF_LIFE_TICKS;
 
 /** `peak` aged from `peakAt` to `tick`, halved per `halfLife` ticks. */
 export function decayedPeak(

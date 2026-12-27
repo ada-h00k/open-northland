@@ -21,7 +21,7 @@ import {
 import { playerSeesEntity } from '../../vision/gates.js';
 import type { Share } from '../difficulty.js';
 import { believedBuildings, rememberedBuildings, rememberedFighterPeak } from '../knowledge/intel/index.js';
-import { knownDefendingPoints } from './enemy-strength.js';
+import { knownDefendingPoints, ownArmyPoints } from './enemy-strength.js';
 import { COUNTED_ONCE, meanBodyDamage, postedBowRate, razeRate, unitPoints } from './points.js';
 
 // What storming a town costs a wave. Its soldiers fight by the square law the points are made for
@@ -49,7 +49,7 @@ interface Stronghold {
 
 /** What the seat believes one enemy defends his land with. */
 export interface TownDefence {
-  /** The points of his soldiers outside the towers, 0 for an army the seat knows nothing of. */
+  /** The points of his soldiers outside the towers; an army the seat knows nothing of counts as its own. */
   readonly fieldPoints: number;
   readonly strongholds: readonly Stronghold[];
 }
@@ -144,7 +144,8 @@ export function believedTownDefence(
     const fire = shelterRate(content, house.nation, inside) + house.men * postedBowRate(content);
     return { at: house.at, reach: house.reach, hitpoints: house.hitpoints, fire };
   });
-  const known = knownDefendingPoints(world, ctx, seat, owner, COUNTED_ONCE) ?? 0;
+  const known =
+    knownDefendingPoints(world, ctx, seat, owner, COUNTED_ONCE) ?? ownArmyPoints(world, ctx, seat).points;
   // The remembered posts do not age as the remembered army does, so they come off it as the part of its
   // unaged peak they were.
   const peak = Math.max(known, rememberedFighterPeak(world, seat, owner) ?? 0);

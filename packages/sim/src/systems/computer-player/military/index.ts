@@ -15,7 +15,7 @@ import { militaryOrdersOf } from '../strategy/military.js';
 import { coinDrillOrders, coinPriorityOrders } from './coin-drill.js';
 import { armourWaiters, isFitSoldier } from './fit.js';
 import { marchingWave } from './march/index.js';
-import { armyDoorOf, armyStandOf, runOffensive } from './offensive.js';
+import { armyDoorOf, armyStandOf, recallStands, runOffensive } from './offensive.js';
 import { runOperations } from './operations/index.js';
 import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders } from './outfit.js';
 import { rallyOrders } from './rally-stand.js';
@@ -137,7 +137,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   );
   const assault = env === null ? null : runOperations(env, 'afterCampaign', []);
   // The men the campaign leaves standing at home this decision may go for armour, the rest to drill.
-  const sent = orderedMen([...campaign, ...(assault?.commands ?? [])]);
+  const sent = orderedMen([...campaign.commands, ...(assault?.commands ?? [])]);
   const idle = [...unfit, ...field].filter((e) => !sent.has(e));
   // The men waiting for armour first, so the pieces go to the men held back for them.
   const armour = armourFetchOrders(world, ctx, player, idle);
@@ -150,30 +150,30 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
       : keepsStand
         ? [
             ...strays.flatMap((e) => stanceOrder(world, e, MILITARY_MODE.IGNORE)),
-            ...strayRecallOrders(
-              world,
-              terrain,
-              strays,
+            ...strayRecallOrders(world, terrain, strays, [
               armyStandOf(world, ctx, terrain, player, barracks, home, ground),
-            ),
+            ]),
           ]
-        : strayRecallOrders(world, terrain, strays, home)),
+        : strayRecallOrders(world, terrain, strays, recallStands(world, terrain, player, barracks, home))),
     ...siege.commands,
     ...(raids?.commands ?? []),
-    ...campaign,
+    ...campaign.commands,
     ...(assault?.commands ?? []),
     ...outfitGrantOrders(world, ctx, player),
     ...barracksPriorityOrders(world, ctx, owned),
     ...coinPriorityOrders(world, ctx, player, owned),
     ...rallyOrders(world, ctx, terrain, player, owned, ground),
     ...armour,
-    ...coinDrillOrders(
-      world,
-      ctx,
-      terrain,
-      owned,
-      idle.filter((e) => !dressing.has(e)),
-    ),
+    // An army called in for a wave drills no further: a term keeps its man from forming up.
+    ...(campaign.musters
+      ? []
+      : coinDrillOrders(
+          world,
+          ctx,
+          terrain,
+          owned,
+          idle.filter((e) => !dressing.has(e)),
+        )),
   ];
 }
 
