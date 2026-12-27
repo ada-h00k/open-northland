@@ -14,11 +14,15 @@ export interface IntentArea {
   readonly range: number;
 }
 
-/** How a script pays for holding an area: a presence check on a repeating timer that hands over goods a
- *  deciding deliver objective counts. */
+/** How a script pays for holding an area: goods a deciding deliver objective counts, handed over by a
+ *  presence check on a repeating timer or by a timer the presence itself starts. */
 export interface HoldReward {
-  /** The repeating timer's first tick, its cadence when it re-arms itself from the map start. */
+  /** How often it pays: the repeating timer's first tick, its cadence when it re-arms itself from the map
+   *  start, or the length of the timer the presence starts. */
   readonly everyTicks: number;
+  /** Whether the presence must last from one payment to the next, since leaving the area stops the timer;
+   *  false when only standing there at the check counts. */
+  readonly unbroken: boolean;
   /** How many rewarded checks the deciding objective needs. */
   readonly checks: number;
   /** The deliver objective's mission the rewards feed. */
@@ -153,13 +157,9 @@ export function scriptObjectivesOf(
               supplier,
             )) {
               const objectiveOf =
-                holdOfSupply(
-                  supply,
-                  timing.resultsOf(supplier),
-                  timing.fireOf(supplier),
-                  objective,
-                  next.mission,
-                ) ?? supply;
+                holdOfSupply(supply, timing, supplier, objective, next.mission) ??
+                holdBehindTimer(supply, script, timing, supplier, objective, next.mission) ??
+                supply;
               push({ verdict, role: 'supply', mission: supplier, objective: objectiveOf });
             }
           }
@@ -195,6 +195,31 @@ function missionObjectives(
   return out;
 }
 
+type DeliverGoods = Extract<Objective, { kind: 'deliverGoods' }>;
+type HoldArea = Extract<Objective, { kind: 'holdArea' }>;
+
+/** A named player's people asked to stand in an area. */
+type Presence = Pick<HoldArea, 'player' | 'area' | 'minUnits'>;
+
+/** The presence an objective asks for, null for any other and for one that names no player. */
+function presenceOf(objective: Objective | null): Presence | null {
+  if (objective?.kind !== 'reachArea' && objective?.kind !== 'holdArea') return null;
+  if (objective.player === null) return null;
+  return {
+    player: objective.player,
+    area: objective.area,
+    minUnits: objective.kind === 'holdArea' ? objective.minUnits : 1,
+  };
+}
+
+/** How many payments of `supplier` the deliver objective needs, null when it hands over none of its good. */
+function paymentsNeeded(timing: MissionTiming, supplier: number, deliver: DeliverGoods): number | null {
+  let granted = 0;
+  for (const r of timing.resultsOf(supplier))
+    if (isGoodsGrant(r) && r.good === deliver.good) granted += r.amount;
+  return granted <= 0 ? null : Math.ceil(deliver.amount / granted);
+}
+
 /**
  * A supply goal read as holding an area: a presence goal on an area whose mission fires on a repeating
  * timer and hands over the deliver objective's good each time, so holding the area is what wins it. Null
@@ -202,25 +227,84 @@ function missionObjectives(
  */
 function holdOfSupply(
   supply: Objective,
-  results: readonly MissionResultOp[],
-  fire: Trigger,
-  deliver: Extract<Objective, { kind: 'deliverGoods' }>,
+  timing: MissionTiming,
+  supplier: number,
+  deliver: DeliverGoods,
   feeds: number,
-): Objective | null {
-  if (supply.kind !== 'reachArea' && supply.kind !== 'holdArea') return null;
-  if (supply.player === null) return null;
-  const everyTicks = repeatingTimerTick(fire);
-  if (everyTicks === null) return null;
-  let granted = 0;
-  for (const r of results) if (isGoodsGrant(r) && r.good === deliver.good) granted += r.amount;
-  if (granted <= 0) return null;
-  return {
-    kind: 'holdArea',
-    player: supply.player,
-    area: supply.area,
-    minUnits: supply.kind === 'holdArea' ? supply.minUnits : 1,
-    reward: { everyTicks, checks: Math.ceil(deliver.amount / granted), feeds },
-  };
+): HoldArea | null {
+  const presence = presenceOf(supply);
+  if (presence === null) return null;
+  const everyTicks = repeatingTimerTick(timing.fireOf(supplier));
+  const checks = paymentsNeeded(timing, supplier, deliver);
+  if (everyTicks === null || checks === null) return null;
+  return { kind: 'holdArea', ...presence, reward: { everyTicks, unbroken: false, checks, feeds } };
+}
+
+/**
+ * A supplier that waits out a timer of its own, read as holding the area whose presence mission switches
+ * it on. The presence has to last the whole timer when another mission switches the supplier off in its
+ * absence. Without one it is only asked again each time the timer is switched back on through the presence
+ * mission, so a timer that repeats by itself or runs once asks a visit, not a hold. Null for any other
+ * supply.
+ */
+function holdBehindTimer(
+  supply: Objective,
+  script: MissionScript,
+  timing: MissionTiming,
+  supplier: number,
+  deliver: DeliverGoods,
+  feeds: number,
+): HoldArea | null {
+  if (supply.kind !== 'surviveUntil') return null;
+  const everyTicks = timing.ownWaitTicks(supplier);
+  const checks = paymentsNeeded(timing, supplier, deliver);
+  if (everyTicks === null || everyTicks <= 0 || checks === null) return null;
+  const activators = timing.activatorsOf(supplier);
+  for (const activator of activators) {
+    const presence = presenceAskedBy(script, timing, activator);
+    if (presence === null) continue;
+    const unbroken = stoppedInAbsence(script, timing, supplier, presence);
+    if (!unbroken && (activators.includes(supplier) || !timing.repeats(supplier))) continue;
+    return { kind: 'holdArea', ...presence, reward: { everyTicks, unbroken, checks, feeds } };
+  }
+  return null;
+}
+
+/** The presence `mission` cannot fire without, its first in goal order. */
+function presenceAskedBy(script: MissionScript, timing: MissionTiming, mission: number): Presence | null {
+  const def = script.missions[mission];
+  if (def === undefined) return null;
+  const needsEveryGoal =
+    def.successfullIf === SUCCESSFUL_IF.all ||
+    (def.successfullIf === SUCCESSFUL_IF.any && def.goals.length === 1);
+  if (!needsEveryGoal) return null;
+  for (const goal of def.goals) {
+    const presence = presenceOf(objectiveOfGoal(goal, timing, mission));
+    if (presence !== null) return presence;
+  }
+  return null;
+}
+
+/** Whether some mission switches `supplier` off once `presence` no longer holds. */
+function stoppedInAbsence(
+  script: MissionScript,
+  timing: MissionTiming,
+  supplier: number,
+  presence: Presence,
+): boolean {
+  return script.missions.some(
+    (def, index) =>
+      def.successfullIf === SUCCESSFUL_IF.none &&
+      timing.resultsOf(index).some((r) => r.opcode === 'DeactivateMission' && r.missionIndex === supplier) &&
+      def.goals.some((goal) => {
+        const asked = presenceOf(objectiveOfGoal(goal, timing, index));
+        return asked !== null && asked.player === presence.player && sameArea(asked.area, presence.area);
+      }),
+  );
+}
+
+function sameArea(a: IntentArea, b: IntentArea): boolean {
+  return a.point.hx === b.point.hx && a.point.hy === b.point.hy && a.range === b.range;
 }
 
 /** The tick of the first repeating timer a trigger waits on, null when none repeats. */
@@ -256,11 +340,7 @@ function missionsWhere(
 }
 
 /** Missions whose results hand over the deliver objective's good: into its area when it has one. */
-function suppliersOf(
-  script: MissionScript,
-  timing: MissionTiming,
-  objective: Extract<Objective, { kind: 'deliverGoods' }>,
-): number[] {
+function suppliersOf(script: MissionScript, timing: MissionTiming, objective: DeliverGoods): number[] {
   return missionsWhere(script, timing, (r) => {
     if (!isGoodsGrant(r) || r.good !== objective.good) return false;
     if (r.opcode === 'AddGoodsToMapArea' && objective.area !== null) {

@@ -246,6 +246,20 @@ export class MissionTiming {
     return this.activators[mission] ?? [];
   }
 
+  /** Whether an activation chain leads from `mission` back to itself. */
+  repeats(mission: number): boolean {
+    return this.loops[mission] ?? false;
+  }
+
+  /** The least wait `mission`'s own goals add after it is switched on, null when they ask for more than
+   *  time. */
+  ownWaitTicks(mission: number): number | null {
+    const def = this.script.missions[mission];
+    if (def === undefined) return null;
+    const goals = this.goalsTrigger(def.successfullIf, def.goals, 0);
+    return goals.kind === 'delay' ? goals.fromTicks : null;
+  }
+
   /** When `mission` first fires its results. */
   fireOf(mission: number, depth = 0): Trigger {
     const held = this.fired.get(mission);
@@ -271,7 +285,7 @@ export class MissionTiming {
   private computeFire(mission: number, depth: number): Trigger {
     const def = this.script.missions[mission];
     if (def === undefined) return NEVER;
-    const repeats = this.loops[mission] ?? false;
+    const repeats = this.repeats(mission);
     const activation = def.active ? AT_START : this.activationOf(mission, depth);
     const goals = this.goalsTrigger(def.successfullIf, def.goals, depth);
     if (goals.kind === 'delay') return after(activation, goals, repeats);

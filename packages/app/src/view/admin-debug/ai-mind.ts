@@ -230,13 +230,14 @@ export function intelTables(mind: SeatMind, ownPoints: number | null, msgs: Mess
 }
 
 /** An objective's kind code; a held area adds its centre node and range, and the reward cadence in minutes
- *  with the checks it needs. */
+ *  with the checks it needs and whether the stay must be unbroken. */
 function objectiveLabel(objective: systems.Objective): string {
   if (objective.kind !== 'holdArea') return objective.kind;
   const { point, range } = objective.area;
   const area = `${objective.kind} ${point.hx},${point.hy} r${range}`;
   const reward = objective.reward;
-  return reward === null ? area : `${area} /${minutes(reward.everyTicks)} x${reward.checks}`;
+  if (reward === null) return area;
+  return `${area} /${minutes(reward.everyTicks)} x${reward.checks}${reward.unbroken ? ' unbroken' : ''}`;
 }
 
 /** The map's objectives for the seat and the scripted attacks forecast to reach it. */

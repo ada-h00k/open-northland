@@ -172,4 +172,82 @@ describe('script objectives of a seat', () => {
       ['supply', 'reachArea'],
     ]);
   });
+
+  describe('a timer that a presence in an area switches on', () => {
+    const HILL = { point: { hx: 200, hy: 200 }, range: 21 };
+    const PRESENCE = 0;
+    const DROP = 1;
+    const WIN = 3;
+    const presence: MissionGoalOp = { opcode: 'FindPosByPlayersMapMoveable', player: SEAT, ...HILL };
+    /** The seat stands on the hill, which starts a five-minute timer that drops one of the ten goods. */
+    const hillMissions = (dropRearms: number, absence: Partial<MissionDefinition>) => [
+      mission({
+        active: true,
+        goals: [presence],
+        results: [
+          { opcode: 'ActivateMission', missionIndex: DROP },
+          { opcode: 'ActivateMission', missionIndex: 2 },
+        ],
+      }),
+      mission({
+        goals: [{ opcode: 'TimeGone', seconds: 300 }],
+        results: [
+          {
+            opcode: 'AddGoodsToMapArea',
+            good: DIAMOND,
+            amount: 1,
+            point: POINT,
+            range: RANGE,
+            flag: false,
+            player: SEAT,
+          },
+          { opcode: 'ActivateMission', missionIndex: dropRearms },
+        ],
+      }),
+      mission(absence),
+      mission({
+        active: true,
+        goals: [
+          {
+            opcode: 'NumberOfGoodsInArea',
+            player: SEAT,
+            good: DIAMOND,
+            amount: 10,
+            point: POINT,
+            range: RANGE,
+          },
+        ],
+        results: [{ opcode: 'MissionWon', player: SEAT }],
+      }),
+    ];
+    const supplied = (missions: readonly MissionDefinition[]) =>
+      objectivesOf(missions).find((o) => o.role === 'supply')?.objective;
+    const hold = (unbroken: boolean) => ({
+      kind: 'holdArea',
+      player: SEAT,
+      area: HILL,
+      minUnits: 1,
+      reward: { everyTicks: 300 * TICKS_PER_SECOND, unbroken, checks: 10, feeds: WIN },
+    });
+
+    it('is an area to hold without a break when leaving stops the timer', () => {
+      const leaving = {
+        successfullIf: SUCCESSFUL_IF.none,
+        goals: [presence],
+        results: [
+          { opcode: 'DeactivateMission', missionIndex: DROP },
+          { opcode: 'ActivateMission', missionIndex: PRESENCE },
+        ],
+      } as const;
+      expect(supplied(hillMissions(DROP, leaving))).toEqual(hold(true));
+    });
+
+    it('is an area to stand in at each start when only the presence starts the timer again', () => {
+      expect(supplied(hillMissions(PRESENCE, {}))).toEqual(hold(false));
+    });
+
+    it('stays a wait when the timer goes on by itself after one visit', () => {
+      expect(supplied(hillMissions(DROP, {}))?.kind).toBe('surviveUntil');
+    });
+  });
 });
