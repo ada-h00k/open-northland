@@ -1,19 +1,11 @@
-import {
-  Building,
-  CoinDrillOrder,
-  EquipOrder,
-  Health,
-  Position,
-  seatPeaceEndTick,
-  TrainingOrder,
-  WaveMarch,
-} from '../../../components/index.js';
+import { Building, Health, Position, seatPeaceEndTick, WaveMarch } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { weaponMix } from '../../ai-shared/military/census.js';
-import { spokenFor } from '../../ai-shared/military/errand.js';
-import { seatOutmatched } from '../../ai-shared/military/settlement-defence.js';
+import type { EnemyGround } from '../../ai-shared/military/defence/index.js';
+import { onGearErrand, spokenFor } from '../../ai-shared/military/errand.js';
+import { seatOutmatched, seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import type { SystemContext } from '../../context.js';
 import { rallyNodeOf } from '../../orders/rally-point.js';
 import { houseNationOf } from '../../readviews/index.js';
@@ -89,12 +81,12 @@ export function runOffensive(
   if (barracks === null) return fightAgain(world, ctx, [...army, ...awaitingWeapon]);
   const atHome = army.length > 0 || awaitingWeapon.length > 0;
   if (!atHome && !world.has(barracks, WaveMarch)) return NO_CAMPAIGN;
-  const home = interactionCell(world, ctx, terrain, barracks);
+  const home = armyDoorOf(world, ctx, terrain, player, barracks, ground.enemyGround);
   const { army: armyProfile } = computerProfileOf(world, player);
   const peaceEnd = Math.max(seatPeaceEndTick(world, player), armyProfile.firstWaveFromTick);
   const { assault } = armyProfile;
   const gather = (units: readonly Entity[], rally: Rally): PlayerCommand[] =>
-    gatherAt(world, ctx, terrain, units, rally, armyProfile.disciplined);
+    gatherAt(world, ctx, terrain, units, rally, armyProfile.disciplined, seatPlaysForGround(world, player));
   const orders = militaryOrdersOf(world, player);
   const costLimit = shareOf(assault.costLimit, orders.assaultPrice);
   const launchRatio =
@@ -247,6 +239,38 @@ function armedStandOf(
   return blessed === home ? null : blessed;
 }
 
+/** The door the seat's men gather at and come home to: its barracks', or for a seat that plays for ground its
+ *  base's while an enemy house's bows reach the barracks and not the base. Towns grow until a barracks stands
+ *  beside a rival's, and the men idling at either went at the other one by one and died under its bows. */
+export function armyDoorOf(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  player: number,
+  barracks: Entity,
+  enemyGround: EnemyGround,
+): NodeId {
+  const door = interactionCell(world, ctx, terrain, barracks);
+  if (!seatPlaysForGround(world, player) || !enemyGround.reaches(terrain.xOf(door), terrain.yOf(door)))
+    return door;
+  const base = seatBaseOf(world, ctx, player);
+  const refuge = base === null ? door : interactionCell(world, ctx, terrain, base);
+  return enemyGround.reaches(terrain.xOf(refuge), terrain.yOf(refuge)) ? door : refuge;
+}
+
+/** Where the seat's army gathers at home: its {@link armedStandOf}, else the door `home` of its barracks. */
+export function armyStandOf(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  player: number,
+  barracks: Entity,
+  home: NodeId,
+  ground: StandGround,
+): NodeId {
+  return armedStandOf(world, ctx, terrain, player, barracks, home, ground) ?? home;
+}
+
 /** The men of `awaitingWeapon` called to the barracks door while the armed stand apart from it: those
  *  still to be armed. A man only waiting for armour keeps his place and takes his fetch order from there,
  *  since a call to the door would walk him away from the stand and back. */
@@ -286,11 +310,6 @@ function assaultCosts(
     const force = assaultForceOf(world, ctx, men, catapults);
     return ({ owner, node }) => assaultCost(force, defenceOf(owner), nodeOf(terrain, node), edge);
   };
-}
-
-/** Whether `e` fetches gear or drills, which a walk order would throw away. */
-function onGearErrand(world: World, e: Entity): boolean {
-  return world.has(e, EquipOrder) || world.has(e, TrainingOrder) || world.has(e, CoinDrillOrder);
 }
 
 /** The live men of the seat's wave, in a fight or not; none with no wave out. */

@@ -56,6 +56,7 @@ import {
   threatWatchNodes,
   WAVE_MIN_SOLDIERS,
 } from '../../../src/systems/computer-player/index.js';
+import { noteOffence } from '../../../src/systems/conflict/offenders.js';
 import { standsAtPost } from '../../../src/systems/conflict/tower-post.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { setAiControl } from '../../../src/systems/orders/ai.js';
@@ -231,7 +232,7 @@ function outmatchedSeat(sim: Simulation): void {
 
 function reviewedSeat(
   sim: Simulation,
-  evidence: ('outmatched' | 'forecastThreat')[],
+  evidence: ('outmatched' | 'forecastThreat' | 'holdAimed')[],
   threatInTicks: number | null,
 ): void {
   const carrier = sim.world.create();
@@ -446,6 +447,21 @@ describe('ai defence - the sortie', () => {
     const commands = run(sim);
     const at = terrainOf(sim).coordsOf(entityNode(sim.world, terrainOf(sim), raider));
     expect(attackMoves(commands)).toEqual(band.map((e) => ({ entity: e, x: at.x, y: at.y })));
+  });
+
+  it('answers a raid with a party only once it has struck, where the army belongs in an area to hold', () => {
+    const sim = aiSim();
+    place(sim, BARRACKS_TYPE, BARRACKS);
+    const hq = place(sim, HQ_TYPE, SEAT_HQ);
+    const band = spawn(sim, 5, { x: BARRACKS.x, y: BARRACKS.y + 6 }, SPEARMAN);
+    const raider = standOff(sim, hq, watchOf(sim), SPEARMAN);
+    reviewedSeat(sim, ['holdAimed'], null);
+    const plan = () => planSettlementDefence(sim.world, ctxOf(sim), terrainOf(sim), SEAT, true);
+    expect(attackMoves(plan().commands)).toEqual([]);
+
+    noteOffence(sim.world, ctxOf(sim), raider, SEAT);
+    expect(attackMoves(plan().commands)).toHaveLength(2);
+    expect(plan().available).toHaveLength(band.length - 2);
   });
 
   it('never sends a fighter the map put beyond the player’s control, with or without the module', () => {

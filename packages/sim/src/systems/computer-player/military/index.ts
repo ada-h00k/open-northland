@@ -3,8 +3,11 @@ import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
-import { planSettlementDefence } from '../../ai-shared/military/settlement-defence.js';
+import type { EnemyGround } from '../../ai-shared/military/defence/index.js';
+import { planSettlementDefence, seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
+import { stanceOrder } from '../../ai-shared/military/stance.js';
 import type { SystemContext } from '../../context.js';
+import { MILITARY_MODE } from '../../readviews/index.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { seatBarracksOf, seatBaseOf } from '../base.js';
 import type { ComputerModule } from '../index.js';
@@ -12,7 +15,7 @@ import { militaryOrdersOf } from '../strategy/military.js';
 import { coinDrillOrders, coinPriorityOrders } from './coin-drill.js';
 import { armourWaiters, isFitSoldier } from './fit.js';
 import { marchingWave } from './march/index.js';
-import { runOffensive } from './offensive.js';
+import { armyDoorOf, armyStandOf, runOffensive } from './offensive.js';
 import { runOperations } from './operations/index.js';
 import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders } from './outfit.js';
 import { rallyOrders } from './rally-stand.js';
@@ -79,11 +82,15 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     enemyGround,
   } = planSettlementDefence(world, ctx, terrain, player, true);
   const barracks = seatBarracksOf(world, ctx, player);
-  const home = homeNodeOf(world, ctx, terrain, player, barracks, owned);
+  const home = homeNodeOf(world, ctx, terrain, player, barracks, owned, enemyGround);
+  const keepsStand = seatPlaysForGround(world, player);
   // A seat without a barracks calls nobody home: its last men fight where they are, and on a map that opens
   // with a duel of lone men (oasis_o_plenty) no seat's settlers arrive until they have fought it out.
   const strays =
-    home === null || barracks === null ? [] : straysOf(world, ctx, terrain, player, owned, enemyGround);
+    home === null || barracks === null
+      ? []
+      : straysOf(world, ctx, terrain, player, owned, enemyGround, keepsStand);
+  const ground = standGroundOf(world, ctx, terrain, player, enemyGround);
   const strayed = new Set(strays);
   const available = strays.length === 0 ? unspent : unspent.filter((e) => !strayed.has(e));
   const wave = marchingWave(world, ctx, player);
@@ -110,7 +117,6 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     home === null
       ? null
       : { world, ctx, terrain, seat: player, home, orders: militaryOrdersOf(world, player) };
-  const ground = standGroundOf(world, ctx, terrain, player, enemyGround);
   // A raid takes its band before the muster sorts the rest, so no man is the muster's and a raid's.
   const raids = env === null ? null : runOperations(env, 'beforeCampaign', fit);
   const field = raids === null ? fit : fit.filter((e) => !raids.members.has(e));
@@ -137,7 +143,19 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   return [
     ...riteOrders(world, ctx, player),
     ...stormCallOrders(world, ctx, player, owned),
-    ...(home === null ? [] : strayRecallOrders(world, terrain, strays, home)),
+    ...(home === null || barracks === null || strays.length === 0
+      ? []
+      : keepsStand
+        ? [
+            ...strays.flatMap((e) => stanceOrder(world, e, MILITARY_MODE.IGNORE)),
+            ...strayRecallOrders(
+              world,
+              terrain,
+              strays,
+              armyStandOf(world, ctx, terrain, player, barracks, home, ground),
+            ),
+          ]
+        : strayRecallOrders(world, terrain, strays, home)),
     ...siege.commands,
     ...(raids?.commands ?? []),
     ...campaign,
@@ -157,9 +175,9 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   ];
 }
 
-/** Where the seat's men come home to: the door of its barracks, else of its base, else of whatever of
- *  `owned` still stands, else its start anchor in the map brief, so a band out when the barracks falls still
- *  comes back; null with none of them. */
+/** Where the seat's men come home to: the door its army gathers at ({@link armyDoorOf}), else its base's, else
+ *  that of whatever of `owned` still stands, else its start anchor in the map brief, so a band out when the
+ *  barracks falls still comes back; null with none of them. */
 function homeNodeOf(
   world: World,
   ctx: SystemContext,
@@ -167,8 +185,10 @@ function homeNodeOf(
   seat: number,
   barracks: Entity | null,
   owned: readonly Entity[],
+  enemyGround: EnemyGround,
 ): NodeId | null {
-  const house = barracks ?? seatBaseOf(world, ctx, seat) ?? owned[0];
+  if (barracks !== null) return armyDoorOf(world, ctx, terrain, seat, barracks, enemyGround);
+  const house = seatBaseOf(world, ctx, seat) ?? owned[0];
   if (house !== undefined) return interactionCell(world, ctx, terrain, house);
   const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
   return start === undefined ? null : terrain.nodeAtClamped(start.hx, start.hy);

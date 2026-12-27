@@ -24,6 +24,9 @@ export interface EnemyGround {
   /** Whether `(x, y)` lies in the reach of an enemy house that can take defence mode, and nearer to it than
    *  to any such house of the seat's own or any building of its under attack. */
   holds(x: number, y: number): boolean;
+  /** Whether `(x, y)` lies in the reach of such an enemy house, whatever of the seat's own stands nearer: no
+   *  place for its men to idle, who go at the house and die under its bows. */
+  reaches(x: number, y: number): boolean;
 }
 
 interface Spot {
@@ -35,7 +38,7 @@ interface Stronghold extends Spot {
   readonly reach: number;
 }
 
-export const NO_ENEMY_GROUND: EnemyGround = { holds: () => false };
+export const NO_ENEMY_GROUND: EnemyGround = { holds: () => false, reaches: () => false };
 
 /** The {@link EnemyGround} round `player`, whose standing buildings are `owned`. A computer seat counts only
  *  the enemy houses whose spot it sees ({@link sightOf}). Costs the enemies' buildings, read on the first spot
@@ -60,6 +63,10 @@ export function enemyGroundOf(
   let theirs: Stronghold[] | undefined;
   let ours: Spot[] | undefined;
   return {
+    reaches: (x, y) => {
+      theirs ??= theirStrongholds();
+      return theirs.some((house) => hexDistanceBetween(house.x, house.y, x, y) <= house.reach);
+    },
     holds: (x, y) => {
       theirs ??= theirStrongholds();
       let nearest = Number.POSITIVE_INFINITY;

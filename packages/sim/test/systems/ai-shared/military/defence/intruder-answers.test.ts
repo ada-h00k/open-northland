@@ -1,6 +1,13 @@
 import type { ContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { AttackOrder, Building, Position, Settler } from '../../../../../src/components/index.js';
+import {
+  AttackOrder,
+  aiControlEntity,
+  Building,
+  ComputerStrategy,
+  Position,
+  Settler,
+} from '../../../../../src/components/index.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { positionOfNode, Simulation } from '../../../../../src/index.js';
 import { settlementDefenceSystem } from '../../../../../src/systems/ai-shared/military/settlement-defence.js';
@@ -118,6 +125,36 @@ describe('computer defence - answering unarmed intruders', () => {
         threatWatchNodes(ctxOf(sim), VIKING),
       );
     }
+  });
+
+  it('lets him walk on until he offends where the army belongs in an area to hold', () => {
+    const { sim } = town();
+    seat(sim, true);
+    const carrier = aiControlEntity(sim.world, SEAT);
+    if (carrier === null) throw new Error('setup: no computer seat');
+    sim.world.add(carrier, ComputerStrategy, {
+      economy: { archetype: 'standard', sides: [], evidence: [], decidedAt: 0 },
+      military: {
+        posture: 'prepare',
+        evidence: ['holdAimed'],
+        ownPoints: 0,
+        targetOwner: null,
+        targetPoints: null,
+        strongestPoints: null,
+        threatInTicks: null,
+        plan: 'balanced',
+        decidedAt: 0,
+        challenger: null,
+      },
+    });
+    const soldier = spawn(sim, SPEARMAN, HQ_AT.x + 2, HQ_AT.y + 6, SEAT);
+    const neighbour = thiefIn(sim);
+    decide(sim);
+    expect(onto(sim, neighbour)).toEqual([]);
+
+    noteOffence(sim.world, ctxOf(sim), neighbour, SEAT);
+    decide(sim);
+    expect(onto(sim, neighbour)).toEqual([soldier]);
   });
 
   it('with no soldier, sends the civilians nearest the thief at him, two at most', () => {

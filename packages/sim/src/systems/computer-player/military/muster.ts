@@ -224,6 +224,9 @@ function nextRallyPass(scratch: RallyScratch): number {
  * A `disciplined` seat (`../difficulty.ts`) keeps a man without a weapon out of fights: he is called in on a
  * plain walk in the IGNORE stance, since the recruits on their way to fetch a weapon were most of the dead
  * of the seats fighting in their own town on wyspa_egejska.
+ * An army that `keepsStand` waits in the IGNORE stance and is called in on a plain walk: in any other every
+ * man within reach of a blow on one of theirs ran after the striker into the neighbour's town, died under its
+ * bows and raised the next alarm there. Those who answer a raid are the settlement defence's to send.
  */
 export function gatherAt(
   world: World,
@@ -232,27 +235,28 @@ export function gatherAt(
   units: readonly Entity[],
   rally: Rally,
   disciplined: boolean,
+  keepsStand: boolean,
 ): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
   const reachable = terrain.componentOf(rally.door);
   let placed = 0;
   for (const e of units) {
     if (terrain.componentOf(entityNode(world, terrain, e)) !== reachable) continue;
-    const unarmed = disciplined && fighterWeaponClass(world, ctx, e) === null;
-    const restance = stanceOrder(world, e, unarmed ? MILITARY_MODE.IGNORE : MILITARY_MODE.ATTACK);
+    const quiet = keepsStand || (disciplined && fighterWeaponClass(world, ctx, e) === null);
+    const restance = stanceOrder(world, e, quiet ? MILITARY_MODE.IGNORE : MILITARY_MODE.ATTACK);
     if (formedUpAt(world, terrain, e, rally)) {
       commands.push(...restance);
       continue;
     }
     if (spokenFor(world, e)) {
-      // He is most often on his way to fetch the weapon, across a town that may be under attack.
-      if (unarmed) commands.push(...restance);
+      // He is most often on his way to fetch a weapon, across a town that may be under attack.
+      if (quiet) commands.push(...restance);
       continue;
     }
     const spot = rally.free[placed++];
     if (spot === undefined) continue;
     const { x, y } = terrain.coordsOf(spot);
-    commands.push(...restance, { kind: unarmed ? 'moveUnit' : 'attackMoveUnit', entity: e, x, y });
+    commands.push(...restance, { kind: quiet ? 'moveUnit' : 'attackMoveUnit', entity: e, x, y });
   }
   return commands;
 }

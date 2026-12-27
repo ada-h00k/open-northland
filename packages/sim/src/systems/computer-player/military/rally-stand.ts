@@ -2,6 +2,8 @@ import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance, nodeManhattan } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
+import { holdAreaOf } from '../../ai-shared/hold-ground.js';
+import { seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import { anchorNodeOf, towardNode } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
 import { rallyNodeOf } from '../../orders/rally-point.js';
@@ -21,14 +23,16 @@ const RALLY_MOVE_SLACK_NODES = 16;
 /**
  * Where `player`'s seat keeps its barracks' rally flag (owner ruling: the barracks stands by the base and
  * the army gathers on the side the attacks come from, under the towers). The side is where its forecast
- * attacks set out from, else its nearest believed enemy building when that stands on the barracks' own
- * land: a rival only ships reach names no side, and the army stays by the door its landings sail from.
+ * attacks set out from, else for a seat that plays for an area that area, where its army goes next and comes
+ * home from, else its nearest believed enemy building when that stands on the barracks' own land: a rival
+ * only ships reach names no side, and the army stays by the door its landings sail from.
  * The stand is the one under the manned towers facing the side ({@link towerStandToward}), and the
  * settlement's edge toward it while no tower is manned and the edge is open ground of that land, off the
- * enemy's ground: a rival living next door leaves the army by the door. A seat
- * with a temple keeps the flag inside its reach, on the spot of it nearest that stand (owner ruling: the
- * waiting army stands blessed, its hitpoints past their max), even past its towers' reach. Null with no
- * stand, without a base, and while enemies surround the seat.
+ * enemy's ground: a rival living next door leaves the army by the door. A seat that plays for an area stands
+ * out of every enemy house's bows besides. A seat with a temple keeps the flag inside its reach, on the spot
+ * of it nearest that stand (owner ruling: the waiting army stands blessed, its hitpoints past their max),
+ * even past its towers' reach. Null with no stand, without a base, and while enemies surround a seat with no
+ * area to play for.
  */
 function rallyStandOf(
   world: World,
@@ -41,12 +45,17 @@ function rallyStandOf(
 ): NodeId | null {
   const base = seatBaseOf(world, ctx, player);
   const baseAt = base === null ? null : anchorNodeOf(world, base);
-  if (baseAt === null || enemiesSurround(world, player, baseAt)) return null;
+  if (baseAt === null) return null;
+  const held = seatPlaysForGround(world, player) ? holdAreaOf(ctx, player) : null;
+  if (held === null && enemiesSurround(world, player, baseAt)) return null;
   const side =
-    forecastAttackOrigin(world, ctx, player) ?? landRivalOf(world, ctx, terrain, player, baseAt, door);
+    forecastAttackOrigin(world, ctx, player) ??
+    held?.point ??
+    landRivalOf(world, ctx, terrain, player, baseAt, door);
   if (side === null) return null;
   const stand = frontStandOf(world, ctx, terrain, owned, baseAt, side, door, ground);
-  return stand === null ? null : (templeStationToward(terrain, ground, stand) ?? stand);
+  if (stand === null || (held !== null && underEnemyBows(terrain, ground, stand))) return null;
+  return templeStationToward(terrain, ground, stand) ?? stand;
 }
 
 /** The stand on the side the attacks come from, before a temple draws it in. */
@@ -70,6 +79,10 @@ function frontStandOf(
 
 function onEnemyGround(terrain: TerrainGraph, { enemyGround }: StandGround, node: NodeId): boolean {
   return enemyGround.holds(terrain.xOf(node), terrain.yOf(node));
+}
+
+function underEnemyBows(terrain: TerrainGraph, { enemyGround }: StandGround, node: NodeId): boolean {
+  return enemyGround.reaches(terrain.xOf(node), terrain.yOf(node));
 }
 
 /**

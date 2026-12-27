@@ -53,7 +53,9 @@ export const NO_INTRUDER_ANSWERS: IntruderAnswers = { answers: [], claimed: new 
  * seat's men already on him. With no free soldier who can reach him, a scout is left to the militia
  * ({@link ScoutChase}), and an offender whose zone's danger reaches {@link DEFEND_DANGER_THRESHOLD} meets
  * the people near him instead, unless they already let him go since his last offence. Any other civilian
- * walks on unanswered, so the economy keeps running. An armed intruder is the raid's to answer.
+ * walks on unanswered, so the economy keeps running. An armed intruder is the raid's to answer. With
+ * `offendersOnly` whoever has not offended walks on too: where towns touch, the neighbour's builders and
+ * gatherers are always inside a zone, and the soldiers sent at them ended under his bows.
  */
 export function intruderAnswers(
   world: World,
@@ -62,8 +64,9 @@ export function intruderAnswers(
   player: number,
   threat: SeatThreat,
   free: readonly Entity[],
+  offendersOnly: boolean,
 ): IntruderAnswers {
-  const homes = intruderZones(threat);
+  const homes = intruderZones(threat, offendersOnly);
   if (homes.size === 0) return NO_INTRUDER_ANSWERS;
   const claimed = new Set<Entity>();
   const answers: IntruderAnswer[] = [];
@@ -92,11 +95,14 @@ export function intruderAnswers(
 }
 
 /** Each unarmed intruder with the zone whose anchor stands nearest him, ties to the lower anchor id. */
-function intruderZones(threat: SeatThreat): Map<Entity, { zone: ZoneThreat; intruder: Intruder }> {
+function intruderZones(
+  threat: SeatThreat,
+  offendersOnly: boolean,
+): Map<Entity, { zone: ZoneThreat; intruder: Intruder }> {
   const homes = new Map<Entity, { zone: ZoneThreat; intruder: Intruder; distance: number }>();
   for (const zone of threat.zones) {
     for (const intruder of zone.intruders) {
-      if (intruder.armed) continue;
+      if (intruder.armed || (offendersOnly && !intruder.offender)) continue;
       const distance = hexDistanceBetween(intruder.x, intruder.y, zone.x, zone.y);
       const held = homes.get(intruder.entity);
       // Zones arrive ascending anchor id, so the strict `<` keeps the lower one on a tie.

@@ -1,4 +1,4 @@
-import { BUILDING_KIND } from '@open-northland/data';
+import { BUILDING_KIND, hexDistanceBetween } from '@open-northland/data';
 import {
   AiControl,
   aiControlEntity,
@@ -135,6 +135,7 @@ function deriveSettlementDefence(
   const marching = marchingMen(world, player, autonomous);
   const home = without(army.ready, marching);
   const raiders = seatRaiders(world, ctx, terrain, player);
+  const holdsGround = autonomous && seatPlaysForGround(world, player);
   const posts = towerPostOrders(
     world,
     ctx,
@@ -142,7 +143,7 @@ function deriveSettlementDefence(
     owned,
     home,
     autonomous ? 'computer-player' : 'map-ai',
-    plannedTowerCrew(world, ctx, player),
+    plannedTowerCrew(world, ctx, player) ?? (holdsGround ? GROUND_SEAT_TOWER_ARCHERS : null),
     () => raiders,
   );
   const free = without(home, posts.claimed);
@@ -151,25 +152,18 @@ function deriveSettlementDefence(
   const peace = peaceGroundFor(world, player);
   const raidable = peace === null ? raiders : raiders.filter((raider) => !peace.bars(raider.x, raider.y));
   const enemyGround = autonomous ? enemyGroundOf(world, ctx, terrain, player, owned) : NO_ENEMY_GROUND;
-  const answerable = raidersOffEnemyGround(enemyGround, raidable);
+  const offenders = autonomous ? liveOffenders(world, player, ctx.tick) : [];
+  const offGround = raidersOffEnemyGround(enemyGround, raidable);
+  const answerable = holdsGround ? strikingBands(offGround, offenders) : offGround;
   const guarded = autonomous ? computerGuard(world, ctx, terrain, player, owned, answerable) : owned;
   const raid = raidOnTheSettlement(world, ctx, terrain, guarded, answerable);
   const threat = autonomous
-    ? assessSeatThreat(
-        world,
-        ctx,
-        terrain,
-        player,
-        owned,
-        raiders,
-        liveOffenders(world, player, ctx.tick),
-        enemyGround,
-      )
+    ? assessSeatThreat(world, ctx, terrain, player, owned, raiders, offenders, enemyGround)
     : NO_THREAT;
   // A raid sends the whole free band, intruders among the raiders' targets.
   const answered =
     raid === null && threat.zones.length > 0
-      ? intruderAnswers(world, ctx, terrain, player, threat, free)
+      ? intruderAnswers(world, ctx, terrain, player, threat, free, holdsGround)
       : NO_INTRUDER_ANSWERS;
   // Approximation: a map-controlled camp answers with nearby free soldiers, using the same reach
   // as its extra tower guards. A distant camp must not empty merely because both share a player.
@@ -189,7 +183,9 @@ function deriveSettlementDefence(
             ) !== null,
         );
   const responders = autonomous
-    ? free
+    ? holdsGround && raid !== null
+      ? answeringParty(world, terrain, free, raid, answerable)
+      : free
     : free.filter((soldier) =>
         threatened.some(
           (building) =>
@@ -236,7 +232,8 @@ function deriveSettlementDefence(
   }
   return {
     army,
-    available: raid === null ? without(free, answered.claimed) : [],
+    available:
+      raid === null ? without(free, answered.claimed) : holdsGround ? without(free, new Set(responders)) : [],
     raid,
     mapSorties,
     intruders: answered,
@@ -277,9 +274,51 @@ export function seatAwaitsScriptedAttack(world: World, player: number): boolean 
 }
 
 /** Whether a computer seat's last posture review found the map rewards it for holding an area away from its
- *  settlement: its army belongs there. */
+ *  settlement: its army belongs there, and a raid at home is answered by a party, never by all of it. */
 export function seatPlaysForGround(world: World, player: number): boolean {
   return militaryStrategyOf(world, player)?.evidence.includes('holdAimed') === true;
+}
+
+/** The archers such a seat keeps on each tower at home (authored): the rest man the towers it raises on the
+ *  ground it holds. */
+const GROUND_SEAT_TOWER_ARCHERS = 1;
+
+/** How near the raider a party goes out at the others stand who count as his band, in map points, and how
+ *  many men answer each man of it (authored): enough to win at once, so neighbours whose towns touch do not
+ *  bleed each other's armies at the fence. */
+const RAID_BAND_POINTS = 20;
+const ANSWERS_PER_RAIDER = 2;
+
+/** Of `raiders`, the ones who struck the seat's people or houses lately and those standing with them. A seat
+ *  whose army belongs elsewhere goes out at nobody else: where two towns touch, each one's sortie against
+ *  the men standing in the other's was what drew the next. */
+function strikingBands(
+  raiders: readonly Raider[],
+  offenders: ReturnType<typeof liveOffenders>,
+): readonly Raider[] {
+  if (raiders.length === 0 || offenders.length === 0) return [];
+  const struck = new Set(offenders.map((o) => o.entity));
+  const strikers = raiders.filter((r) => struck.has(r.entity));
+  return raiders.filter((r) =>
+    strikers.some((s) => hexDistanceBetween(r.x, r.y, s.x, s.y) <= RAID_BAND_POINTS),
+  );
+}
+
+/** The men of `free` nearest `raid`, {@link ANSWERS_PER_RAIDER} for each raider about him. */
+function answeringParty(
+  world: World,
+  terrain: TerrainGraph,
+  free: readonly Entity[],
+  raid: Raider,
+  raiders: readonly Raider[],
+): readonly Entity[] {
+  const band = raiders.filter((r) => hexDistanceBetween(r.x, r.y, raid.x, raid.y) <= RAID_BAND_POINTS).length;
+  const at = terrain.nodeAtClamped(raid.x, raid.y);
+  return free
+    .map((e) => ({ e, distance: hexNodeDistance(terrain, entityNode(world, terrain, e), at) }))
+    .sort((a, b) => a.distance - b.distance || a.e - b.e)
+    .slice(0, band * ANSWERS_PER_RAIDER)
+    .map(({ e }) => e);
 }
 
 function militaryStrategyOf(world: World, player: number) {
