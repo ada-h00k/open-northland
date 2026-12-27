@@ -11,6 +11,7 @@ import {
   Engagement,
   EquipOrder,
   endPeace,
+  markPlayerDead,
   type MilitaryPlan,
   type MilitaryPosture,
   MusterPlan,
@@ -20,6 +21,7 @@ import {
   Stance,
   setDiplomacyStance,
   setHouseBehaviour,
+  setMatchParticipants,
   stampMissionBehaviour,
   WaveMarch,
 } from '../../../src/components/index.js';
@@ -855,6 +857,16 @@ describe('military module - the objective', () => {
     // the CombatSystem engages on, so a wave never marches on an order the fight would refuse.
     setDiplomacyStance(sim.world, SEAT, FOE, 'enemy');
     expect(targetOf(sim)).toBe(buildingOfType(sim, HQ_TYPE, FOE));
+  });
+
+  it('leaves alone the houses a beaten player left standing', () => {
+    const sim = aiSim();
+    place(sim, BARRACKS_TYPE, BARRACKS);
+    place(sim, HQ_TYPE, FOE_HQ, FOE);
+    setMatchParticipants(sim.world, [SEAT, FOE]);
+    expect(targetOf(sim)).toBe(buildingOfType(sim, HQ_TYPE, FOE));
+    markPlayerDead(sim.world, FOE);
+    expect(targetOf(sim)).toBeNull();
   });
 
   it('marches on the enemy seat over a closer tower and an even closer barn', () => {

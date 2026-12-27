@@ -1,4 +1,5 @@
 import { diplomacyStance, type IntelBuilding, MAX_PLAYERS, Position } from '../../../../components/index.js';
+import { isPlayerDead } from '../../../../components/match.js';
 import type { DeepReadonly, Entity, World } from '../../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../../nav/halfcell.js';
 import { everyBuildingOf } from '../../../ai-shared/home-roster.js';
@@ -19,9 +20,10 @@ const NOTHING_REMEMBERED: readonly DeepReadonly<IntelBuilding>[] = [];
 const NO_BUILDINGS: readonly Entity[] = [];
 
 /**
- * The buildings `seat` believes stand, of `owner`, or of every owner it holds an `enemy` stance toward now
- * when null. A remembered building leaves the belief only when the seat sees its spot again (then it is
- * read live, or forgotten if gone). The live state of a seen building is the caller's to read.
+ * The buildings `seat` believes stand, of `owner`, or of every living owner it holds an `enemy` stance toward
+ * now when null: what a beaten player leaves standing is no enemy's any more. A remembered building leaves the
+ * belief only when the seat sees its spot again (then it is read live, or forgotten if gone). The live state of
+ * a seen building is the caller's to read.
  */
 export function believedBuildings(
   world: World,
@@ -47,10 +49,10 @@ export function believedBuildings(
 }
 
 function isEnemy(world: World, seat: number, other: number): boolean {
-  return other !== seat && diplomacyStance(world, seat, other) === 'enemy';
+  return other !== seat && diplomacyStance(world, seat, other) === 'enemy' && !isPlayerDead(world, other);
 }
 
-/** The buildings of every owner `seat` holds an `enemy` stance toward, ascending id. */
+/** The buildings of every living owner `seat` holds an `enemy` stance toward, ascending id. */
 function enemyBuildings(world: World, seat: number): readonly Entity[] {
   let only: readonly Entity[] | null = null;
   let merged: Entity[] | null = null;
