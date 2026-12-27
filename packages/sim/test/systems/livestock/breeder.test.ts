@@ -10,11 +10,14 @@ import {
   Owner,
   Position,
   Production,
+  ProductionBonus,
   ProductionCounters,
+  playerExperience,
   productionCountOf,
   Settler,
   Stockpile,
   setSignpostNavigation,
+  workGoodKey,
   writeProductionCount,
   YoungAnimal,
 } from '../../../src/components/index.js';
@@ -538,6 +541,45 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     const CUTS_BELOW_CAPACITY = 2;
     const masterCutTenths = OUTPUT_TENTHS_PER_UNIT + MASTERY_BONUS_TENTHS;
     expect(stock.get(MEAT)).toBe((CUTS_BELOW_CAPACITY * masterCutTenths) / OUTPUT_TENTHS_PER_UNIT);
+  });
+
+  it('scales the ware and the skill in it by the nation, and keeps the tenths for the next slaughter', () => {
+    const YIELD_PCT = 60;
+    const NOVICE_TENTHS = 6;
+    const MASTER_SKILL_TENTHS = 9;
+    /** An experience worth 3 tenths a ware: 60% of 13 tenths is 7.8, rounded down to 7. */
+    const BEGINNER_XP = EXPERIENCE_MASTERY_XP / 50;
+    const BEGINNER_SKILL_TENTHS = 1;
+    const sim = livestockSim({ slaughterYieldPct: YIELD_PCT });
+    const { farm, breeder } = farmWithBreeder(sim);
+    const slaughterOne = (): void => {
+      const doomed = cowAt(sim, FARM_AT.hx, FARM_AT.hy, { owner: P0, farm });
+      sim.world.mut(doomed, FarmAnimal).summoner = breeder;
+      plan(sim);
+      for (let i = 0; i < 20; i++) sim.step();
+      expect(sim.world.isAlive(doomed)).toBe(false);
+    };
+    const wool = () => ({
+      shelved: sim.world.get(farm, Stockpile).amounts.get(WOOL) ?? 0,
+      tenths: sim.world.tryGet(farm, ProductionBonus)?.remainders.get(WOOL) ?? 0,
+    });
+
+    setTrackXp(sim.world, breeder, BREEDER_TRACK, 0);
+    slaughterOne();
+    expect(wool()).toEqual({ shelved: 0, tenths: NOVICE_TENTHS });
+
+    setTrackXp(sim.world, breeder, BREEDER_TRACK, EXPERIENCE_MASTERY_XP);
+    slaughterOne();
+    expect(wool()).toEqual({ shelved: 2, tenths: 1 });
+
+    setTrackXp(sim.world, breeder, BREEDER_TRACK, BEGINNER_XP);
+    slaughterOne();
+    expect(wool()).toEqual({ shelved: 2, tenths: 1 + NOVICE_TENTHS + BEGINNER_SKILL_TENTHS });
+    // The statistics count what was made, by what made it.
+    const { unitsBase, unitsSkill } = playerExperience(sim.world, P0).flows;
+    const key = workGoodKey(BREEDER_TRACK, WOOL);
+    expect(unitsBase.get(key)).toBe(3 * NOVICE_TENTHS);
+    expect(unitsSkill.get(key)).toBe(MASTER_SKILL_TENTHS + BEGINNER_SKILL_TENTHS);
   });
 
   it('carries a full ware out before it slaughters again', () => {

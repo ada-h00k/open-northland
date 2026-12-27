@@ -9,6 +9,7 @@ import {
   huntCadaverPctOf,
   jobSightNodesOf,
   productionBonusTenthsOf,
+  slaughterYieldPctOf,
   soldierDrillLimitOf,
   soldierWalkDrainPctOf,
   workPacePctOf,
@@ -50,6 +51,7 @@ function nationContent(): ContentSet {
           experienceMaxPct: { [POTTER]: 125 },
           fightExperiencePct: 50,
           huntCadaverPct: 150,
+          slaughterYieldPct: 60,
           childFoodExtra: 1,
           soldierDrillLimit: 100,
           jobSightNodes: { [SCOUT]: 36 },
@@ -79,6 +81,7 @@ describe('nation trait accessors', () => {
     expect(experienceMaxPctOf(content, VIKING, POTTER)).toBe(100);
     expect(fightExperiencePctOf(content, VIKING)).toBe(100);
     expect(huntCadaverPctOf(content, VIKING)).toBe(100);
+    expect(slaughterYieldPctOf(content, VIKING)).toBe(100);
     expect(childFoodExtraOf(content, VIKING)).toBe(0);
     expect(soldierDrillLimitOf(content, VIKING)).toBeUndefined();
     expect(jobSightNodesOf(content, VIKING, SCOUT)).toBeUndefined();

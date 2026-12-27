@@ -107,6 +107,7 @@ export function nationContent(): ContentSet {
           carryFreeGoods: {},
           experienceMaxPct: { [JOB_SMITH]: 125 },
           huntCadaverPct: 150,
+          slaughterYieldPct: 60,
           childFoodExtra: 1,
           jobSightNodes: {},
           houseAnyGround: [],

@@ -303,6 +303,7 @@ original has none of them; without a key the nation plays the standard rule.
 | `experienceMaxPct <job> <percent>` | the experience percent the job reads at mastery, 100 or more, in place of 100; the points above 100 come evenly with the work, and the requirement rows stay as they are |
 | `fightExperiencePct <percent>` | the personal fight experience a blow, a shot or a blow taken gives; the coin drill keeps its points |
 | `huntCadaverPct <percent>` | the size of a cadaver its hunter kills, rounded down |
+| `slaughterYieldPct <percent>` | what a slaughter by its breeder gives, his experience and other bonuses included; each ware is rounded down to a tenth of a piece, and the tenths are banked |
 | `childFoodExtra <units>` | food a child costs on top of the common cost, at most 5 in all |
 | `soldierDrillLimit <points>` | the personal fight points below which a soldier may still coin-drill |
 | `jobSightNodes <job> <nodes>` | the sight radius in half-cell nodes of a grown settler of the job |
@@ -320,9 +321,9 @@ the temple needs an input shelf for their good after its oil. The pack gives:
 - the Vikings (1) `workPacePct 22 125` (fisher), `workPacePct 8 125 5` (collector on wood),
   `carryFreeGoods 22 16` (the catch), `carryFreeGoods 8 5`, `productionBonusTenths 43 5` (mead) and
   `fightExperiencePct 200`;
-- the Franks (2) `huntCadaverPct 150`, `productionBonusTenths <good> 5` for the short and long sword, the
-  iron spear and the chain and plate armour (41, 42, 40, 35, 36), `experienceMaxPct <job> 125` for every
-  workshop trade and `childFoodExtra 1`;
+- the Franks (2) `huntCadaverPct 150`, `slaughterYieldPct 60`, `productionBonusTenths <good> 5` for the
+  short and long sword, the iron spear and the chain and plate armour (41, 42, 40, 35, 36),
+  `experienceMaxPct <job> 125` for every workshop trade but the breeder's and `childFoodExtra 1`;
 - the Byzantines (3) `productionBonusTenths 8 5` (coins), `productionBonusTenths 32 5` (iron tools),
   `childFoodExtra 1`, `soldierDrillLimit 100`, `fightExperiencePct 50`, `templeGrace 8 25 2500`,
   `divineCareRite 120 10 80` and `goldenAgeRite 240 5 50`;

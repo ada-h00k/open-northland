@@ -296,6 +296,7 @@ function extractNationTraits(sec: RuleSection, src: SourceRef): NationTraits | u
     experienceMaxPct: nationTable(sec, 'experienceMaxPct', src),
     fightExperiencePct: singleInt(sec, 'fightExperiencePct', src),
     huntCadaverPct: singleInt(sec, 'huntCadaverPct', src),
+    slaughterYieldPct: singleInt(sec, 'slaughterYieldPct', src),
     childFoodExtra: singleInt(sec, 'childFoodExtra', src),
     soldierDrillLimit: singleInt(sec, 'soldierDrillLimit', src),
     jobSightNodes: nationTable(sec, 'jobSightNodes', src),

@@ -110,9 +110,10 @@ export const VehicleYardRefusals = defineComponent<{
 
 /**
  * A workplace's banked bonus output - the tenths past a whole unit of "an experienced baker bakes 2.5
- * bread per cycle". A remainder moves into the {@link Stockpile} as a whole unit the moment it reaches ten
- * tenths, so only whole units are ever visible to withdrawal (original behavior: the house keeps the
- * tenths). The component exists only while some remainder is non-zero.
+ * bread per cycle", and of a slaughter whose nation gets less than a whole ware out of it. A remainder
+ * moves into the {@link Stockpile} as a whole unit the moment it reaches ten tenths, so only whole units
+ * are ever visible to withdrawal (original behavior: the house keeps the tenths). The component exists only
+ * while some remainder is non-zero.
  */
 export const ProductionBonus = defineComponent<{
   /** goodType → the banked bonus output in tenths of a unit, below one whole unit. */

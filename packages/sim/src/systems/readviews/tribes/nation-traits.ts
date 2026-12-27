@@ -104,6 +104,11 @@ export function huntCadaverPctOf(content: ContentSet, tribe: number): number {
   return nationLookupOf(content, tribe)?.traits.huntCadaverPct ?? FULL_PCT;
 }
 
+/** What a slaughter by the tribe's breeder yields, in percent of the usual; 100 without the trait. */
+export function slaughterYieldPctOf(content: ContentSet, tribe: number): number {
+  return nationLookupOf(content, tribe)?.traits.slaughterYieldPct ?? FULL_PCT;
+}
+
 /** Food units a child costs on top of the match rule; 0 without the trait. */
 export function childFoodExtraOf(content: ContentSet, tribe: number): number {
   return nationLookupOf(content, tribe)?.traits.childFoodExtra ?? 0;

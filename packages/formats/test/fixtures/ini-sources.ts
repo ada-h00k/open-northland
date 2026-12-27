@@ -108,6 +108,7 @@ carryFreeGoods 8 7 6
 experienceMaxPct 11 125
 fightExperiencePct 50
 huntCadaverPct 150
+slaughterYieldPct 60
 childFoodExtra 1
 soldierDrillLimit 100
 jobSightNodes 27 36

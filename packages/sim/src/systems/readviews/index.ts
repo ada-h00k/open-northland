@@ -182,6 +182,7 @@ export {
   nationKeepsSpecies,
   playableTribes,
   productionBonusTenthsOf,
+  slaughterYieldPctOf,
   slayAtomicOfSpecies,
   soldierDrillLimitOf,
   soldierTraitsOf,

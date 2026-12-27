@@ -14,7 +14,7 @@ import type { SystemContext } from '../../context.js';
 import { isCraftingOperator, toolProductionBonusPct, wearWornTool } from '../../equipment/index.js';
 import { goldenAgeTenths } from '../../lifecycle/temple/rites.js';
 import { jobExperienceSteps } from '../../progression/index.js';
-import { livestockTribeOfGood, productionBonusTenthsOf } from '../../readviews/index.js';
+import { livestockTribeOfGood, productionBonusTenthsOf, slaughterYieldPctOf } from '../../readviews/index.js';
 import { recordWorkUnits, type WorkBonus } from '../../statistics/experience.js';
 import type { WorkplaceOperators } from '../../stores/index.js';
 import { cycleOutputs } from './cycles.js';
@@ -90,9 +90,12 @@ function bankWorkBonus(
   if (track !== null) {
     recordWorkUnits(world, worker, track, outputGood, work.made * OUTPUT_TENTHS_PER_UNIT, bonuses, bonus);
   }
-  const tenths =
-    bonus.skill + bonus.nationSkill + bonus.practice + bonus.tool + bonus.nation + bonus.goldenAge;
-  if (tenths > 0) creditBonus(world, ctx, building, outputGood, tenths * bonuses);
+  const tenths = totalTenths(bonus);
+  if (tenths > 0) creditTenths(world, ctx, building, outputGood, tenths * bonuses);
+}
+
+function totalTenths(bonus: WorkBonus): number {
+  return bonus.skill + bonus.nationSkill + bonus.practice + bonus.tool + bonus.nation + bonus.goldenAge;
 }
 
 /**
@@ -129,21 +132,35 @@ export function accrueBonusOutput(
 }
 
 /**
- * Bank the worker's share of a ware banked outside a production cycle: the frames of the slaughter clip,
- * which put their goods straight on the shelf. The original pays these the same job efficiency a produced
- * good earns, with the tenths past a whole unit kept as the workplace's remainder. Only the deposit is
- * paid: the calf a breeding yields is one animal at any skill.
+ * Put one ware of a slaughter in `farm`, a frame of the slaughter clip rather than a production cycle. The
+ * original pays it the same job efficiency a produced good earns, with the tenths past a whole unit kept as
+ * the workplace's remainder. Only the ware is paid: the calf a breeding yields is one animal at any skill.
+ * Our rule: a nation's `slaughterYieldPct` scales the ware and its bonus together, so a nation of poor
+ * herders shelves whole units more seldom.
  */
-export function accrueDepositBonus(
+export function shelveSlaughterWare(
   world: World,
   ctx: SystemContext,
-  building: Entity,
-  operator: Entity,
+  farm: Entity,
+  breeder: Entity,
   goodType: number,
 ): void {
-  const earned = workBonusOf(world, ctx, operator, goodType);
-  const work = { outputGood: goodType, made: 1, bonuses: 1 };
-  bankWorkBonus(world, ctx, building, operator, work, earned);
+  const { track, bonus } = workBonusOf(world, ctx, breeder, goodType);
+  const yieldPct = slaughterYieldPctOf(ctx.content, world.get(breeder, Settler).tribe);
+  const yielded = (tenths: number): number => Math.trunc((tenths * yieldPct) / PERCENT);
+  const tenths = yielded(OUTPUT_TENTHS_PER_UNIT + totalTenths(bonus));
+  if (track !== null) {
+    const earned: WorkBonus = {
+      skill: yielded(bonus.skill),
+      nationSkill: yielded(bonus.nationSkill),
+      practice: yielded(bonus.practice),
+      tool: yielded(bonus.tool),
+      nation: yielded(bonus.nation),
+      goldenAge: yielded(bonus.goldenAge),
+    };
+    recordWorkUnits(world, breeder, track, goodType, tenths - totalTenths(earned), 1, earned);
+  }
+  creditTenths(world, ctx, farm, goodType, tenths);
 }
 
 /** Put `units` of `goodType` in the workplace's sandstorm charge or on its shelf; returns those kept. */
@@ -162,12 +179,12 @@ function creditUnits(
 }
 
 /**
- * Add `tenths` of bonus output of `goodType` to the workplace's remainder and shelve every whole unit it
- * makes, past the stock capacity if need be: the cycles that earned it were admitted under the capacity,
- * so the overflow is at most their bonus. Original behavior: the produced amount lands in the house's
- * stock whole, with no capacity check.
+ * Add `tenths` of output of `goodType` to the workplace's remainder and shelve every whole unit it makes,
+ * past the stock capacity if need be: the work that earned them was admitted under the capacity, so the
+ * overflow is at most its bonus. Original behavior: the produced amount lands in the house's stock whole,
+ * with no capacity check.
  */
-function creditBonus(
+function creditTenths(
   world: World,
   ctx: SystemContext,
   building: Entity,

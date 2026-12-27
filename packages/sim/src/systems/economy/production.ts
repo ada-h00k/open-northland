@@ -40,10 +40,10 @@ import { type CycleChoice, lastStartOf, nextCycleFor, startCycleChoice } from '.
 import { cycleStartable, tribesTabled } from './production/start-gate.js';
 
 export {
-  accrueDepositBonus,
   experienceBonusTenths,
   MASTERY_BONUS_TENTHS,
   OUTPUT_TENTHS_PER_UNIT,
+  shelveSlaughterWare,
   toolBonusTenths,
 } from './production/bonus-output.js';
 export {

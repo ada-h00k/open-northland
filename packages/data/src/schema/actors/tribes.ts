@@ -163,6 +163,9 @@ export const NationTraits = z.strictObject({
   fightExperiencePct: z.number().int().positive().optional(),
   /** `huntCadaverPct`: the cadaver size of an animal its hunter kills, in percent, rounded down. */
   huntCadaverPct: z.number().int().positive().optional(),
+  /** `slaughterYieldPct`: the wares its breeder gets from a slaughter, his bonuses included, in percent, each
+   *  rounded down to a tenth of a unit. */
+  slaughterYieldPct: z.number().int().positive().optional(),
   /** `childFoodExtra`: food units a child costs on top of the match rule. */
   childFoodExtra: z.number().int().nonnegative().optional(),
   /** `soldierDrillLimit`: personal fight points below which a soldier may still coin-drill. */

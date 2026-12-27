@@ -603,6 +603,11 @@ export const WORLD: ArticleGroup = {
         {
           p: 'Saraceni mają najlepszą Fermę. Limit wszystkich zwierząt to na niej {{livestock.mixedHerd}}, a jednego gatunku {{livestock.farmHerd}}. Jedno karmienie u ich [[job:breeder|Hodowcy]] może dać młode kilku gatunkom, które mają parę: oprócz karmionego drugi ma na to {{livestock.alongSecond}}% szans, trzeci {{livestock.alongThird}}%, a czwarty {{livestock.alongFourth}}%. Trzeci gatunek zwiększa więc wydajność mniej niż drugi, a czwarty jeszcze mniej. [[good:goats|Kozy]] i [[good:camels|Wielbłądy]] przejmuje tylko ich [[job:scout|Zwiadowca]]. Saraceński Hodowca najpierw robi ubój nadwyżki we wszystkich stadach, zaczynając od największego, a potem karmi. Nowy saraceński Hodowca zaczyna od wszystkich gatunków, a gatunek wyłączony w jego produkcji się nie rozmnaża.',
         },
+        { h: 'Frankowie', when: 'nation.frank.slaughterLossPct' },
+        {
+          p: 'Ubój daje Frankom o {{nation.frank.slaughterLossPct}}% mniej [[good:wool|Wełny]], [[good:leather|Skór]] i [[good:meat|Mięsa]]. Więcej mięsa i skór da im [[building:work_hunter_hut|Chata myśliwego]].',
+          when: 'nation.frank.slaughterLossPct',
+        },
         {
           h: 'Stan Fermy',
         },

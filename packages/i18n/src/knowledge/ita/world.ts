@@ -634,6 +634,11 @@ export const WORLD: ArticleGroup = {
         {
           p: "I Saraceni hanno il miglior allevamento. Contiene {{livestock.mixedHerd}} animali in tutto e al massimo {{livestock.farmHerd}} di una specie. Un solo foraggiamento del loro [[job:breeder|Allevatore]] può dare un piccolo a più specie che hanno una coppia: oltre a quella nutrita, la seconda ha una probabilità del {{livestock.alongSecond}}%, la terza del {{livestock.alongThird}}% e la quarta del {{livestock.alongFourth}}%. La terza specie aumenta quindi la resa meno della seconda, e la quarta ancora meno. Solo il loro [[job:scout|Esploratore]] reclama [[good:goats|capre]] e [[good:camels|cammelli]]. Un allevatore saraceno macella prima l'eccedenza di tutte le mandrie, cominciando dalla più grande, e poi foraggia. Un nuovo allevatore saraceno parte da tutte le specie, e una specie spenta nella sua produzione non si riproduce.",
         },
+        { h: 'Franchi', when: 'nation.frank.slaughterLossPct' },
+        {
+          p: 'La macellazione dà ai Franchi il {{nation.frank.slaughterLossPct}}% in meno di [[good:wool|Lana]], [[good:leather|Cuoio]] e [[good:meat|Carne]]. Dalla [[building:work_hunter_hut|Capanna del cacciatore]] ottengono più carne e cuoio.',
+          when: 'nation.frank.slaughterLossPct',
+        },
         {
           h: "Stato dell'allevamento",
         },

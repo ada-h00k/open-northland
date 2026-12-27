@@ -18,6 +18,7 @@ import { combatContent } from '../../fixtures/content/combat.js';
 import { economyContent } from '../../fixtures/content/economy.js';
 import { TEST_MANIFEST } from '../../fixtures/content/index.js';
 import { withLooks } from '../../fixtures/content/looks.js';
+import { withNationTraits } from '../../fixtures/content/nation.js';
 import { societyContent } from '../../fixtures/content/societies.js';
 import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
@@ -91,12 +92,17 @@ export const FULL_MIXED_HERD: MixedHerd = { alongPct: [100], limit: 2 * HERD_CAP
 export interface LivestockContentOptions {
   /** Its `mixedHerd*` lines. */
   readonly mixedHerd?: MixedHerd;
+  /** Its `slaughterYieldPct` line. */
+  readonly slaughterYieldPct?: number;
   /** Species goods its `allowgood` table leaves out, so it may neither claim nor breed them. */
   readonly withheld?: readonly number[];
 }
 
 export function livestockContent(opts: LivestockContentOptions = {}): ContentSet {
-  const content = livestockSet(opts.mixedHerd);
+  const { slaughterYieldPct } = opts;
+  const plain = livestockSet(opts.mixedHerd);
+  const content =
+    slaughterYieldPct === undefined ? plain : withNationTraits(plain, VIKING_TRIBE, { slaughterYieldPct });
   if (opts.withheld === undefined) return content;
   const withheld = opts.withheld;
   // An allow table covers every kind at once, so the tribe keeps every job and house the fixture has.

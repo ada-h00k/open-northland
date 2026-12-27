@@ -173,6 +173,15 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
       write: modifierText,
       note: () => copy().notes.huntYield,
     }),
+  slaughterYieldPct: (base) =>
+    differencesOf(base, {
+      group: 'economy',
+      label: copy().rows.slaughterYield,
+      holder: jobSubject(base, JOB_BREEDER),
+      standard: PERCENT,
+      read: (tribe) => systems.slaughterYieldPctOf(base.content, tribe),
+      write: modifierText,
+    }),
   jobSightNodes: (base) =>
     acrossNations(base, (traits) => typesIn(traits.jobSightNodes)).flatMap((job) =>
       differencesOf(base, {

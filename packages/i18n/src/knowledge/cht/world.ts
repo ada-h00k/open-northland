@@ -558,6 +558,11 @@ export const WORLD: ArticleGroup = {
         {
           p: '撒拉遜人的畜牧場最好。它總共容納{{livestock.mixedHerd}}頭，同一種最多{{livestock.farmHerd}}頭。他們的[[job:breeder|畜牧師]]餵一次，湊成一對的幾種牲畜都可能生幼崽：除了被餵的那種，第二種的機率是{{livestock.alongSecond}}%，第三種{{livestock.alongThird}}%，第四種{{livestock.alongFourth}}%。所以第三種增加的產出比第二種少，第四種更少。只有他們的[[job:scout|偵察兵]]能收服[[good:goats|山羊]]和[[good:camels|駱駝]]。撒拉遜畜牧師先宰掉各群多出的牲畜，從最大的一群開始，然後再餵養。新的撒拉遜畜牧師一開始養全部牲畜，在他的生產中關掉的牲畜不繁殖。',
         },
+        { h: '法蘭克人', when: 'nation.frank.slaughterLossPct' },
+        {
+          p: '法蘭克人宰殺牲畜得到的[[good:wool|羊毛]]、[[good:leather|皮革]]和[[good:meat|肉]]少{{nation.frank.slaughterLossPct}}%。[[building:work_hunter_hut|獵人小屋]]能給他們更多的肉和皮革。',
+          when: 'nation.frank.slaughterLossPct',
+        },
         {
           h: '畜牧場狀態',
         },

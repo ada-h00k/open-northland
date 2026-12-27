@@ -441,6 +441,7 @@ export {
   huntCadaverPctOf,
   jobSightNodesOf,
   productionBonusTenthsOf,
+  slaughterYieldPctOf,
   soldierDrillLimitOf,
   soldierWalkDrainPctOf,
   workPacePctOf,

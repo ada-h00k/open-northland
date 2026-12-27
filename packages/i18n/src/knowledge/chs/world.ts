@@ -558,6 +558,11 @@ export const WORLD: ArticleGroup = {
         {
           p: '撒拉逊人的畜牧场最好。它总共容纳{{livestock.mixedHerd}}头，同一种最多{{livestock.farmHerd}}头。他们的[[job:breeder|畜牧师]]喂一次，凑成一对的几种牲畜都可能生幼崽：除了被喂的那种，第二种的几率是{{livestock.alongSecond}}%，第三种{{livestock.alongThird}}%，第四种{{livestock.alongFourth}}%。所以第三种增加的产出比第二种少，第四种更少。只有他们的[[job:scout|侦察兵]]能收服[[good:goats|山羊]]和[[good:camels|骆驼]]。撒拉逊畜牧师先宰掉各群多出的牲畜，从最大的一群开始，然后再喂养。新的撒拉逊畜牧师一开始养全部牲畜，在他的生产中关掉的牲畜不繁殖。',
         },
+        { h: '法兰克人', when: 'nation.frank.slaughterLossPct' },
+        {
+          p: '法兰克人宰杀牲畜得到的[[good:wool|羊毛]]、[[good:leather|皮革]]和[[good:meat|肉]]少{{nation.frank.slaughterLossPct}}%。[[building:work_hunter_hut|猎人小屋]]能给他们更多的肉和皮革。',
+          when: 'nation.frank.slaughterLossPct',
+        },
         {
           h: '畜牧场状态',
         },

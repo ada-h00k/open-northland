@@ -133,6 +133,10 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
     const pct = bonus(systems.huntCadaverPctOf(base.content, FRANK), PERCENT);
     return pct === undefined ? undefined : pct - PERCENT;
   }),
+  'nation.frank.slaughterLossPct': whole((base) => {
+    const pct = bonus(systems.slaughterYieldPctOf(base.content, FRANK), PERCENT);
+    return pct === undefined ? undefined : PERCENT - pct;
+  }),
   'nation.frank.workshopMaxPct': whole((base) =>
     bonus(systems.experienceMaxPctOf(base.content, FRANK, JOB_SMITH), PERCENT),
   ),

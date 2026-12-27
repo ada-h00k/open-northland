@@ -1,14 +1,8 @@
-import {
-  ownerOf,
-  recordBuildingOutput,
-  recordGoods,
-  Stockpile,
-  setStockAmount,
-} from '../../../../components/index.js';
+import { Stockpile } from '../../../../components/index.js';
 import type { AtomicEffect } from '../../../../core/atomic-effect.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
-import { accrueDepositBonus } from '../../../economy/production.js';
+import { shelveSlaughterWare } from '../../../economy/production.js';
 import { stockDepositsAt } from '../../../livestock/index.js';
 import { trySettlerIdentity } from '../../../readviews/index.js';
 import { stockCapacity } from '../../../stores/index.js';
@@ -19,9 +13,7 @@ import { stockCapacity } from '../../../stores/index.js';
  * discovered, so a settlement with no hunter still gets leather off its own cattle.
  *
  * A unit past the shelf's capacity is lost (approximation): the breeder's cycle carries a full ware out
- * before it slaughters, so a full shelf here means something else filled it mid-clip. Each unit that does
- * land earns the slaughterer's experience share on top, as the original scales the deposit by his job
- * efficiency.
+ * before it slaughters, so a full shelf here means something else filled it mid-clip.
  */
 export function applyAtomicStockEvents(
   world: World,
@@ -36,13 +28,8 @@ export function applyAtomicStockEvents(
   const settler = trySettlerIdentity(world, ctx.content, e);
   if (settler === undefined) return;
   for (const good of stockDepositsAt(ctx, settler, atomic.atomicId, clipTick)) {
-    const stock = world.get(farm, Stockpile).amounts;
-    const have = stock.get(good) ?? 0;
+    const have = world.get(farm, Stockpile).amounts.get(good) ?? 0;
     if (have >= stockCapacity(world, ctx, farm, good)) continue;
-    setStockAmount(world, farm, good, have + 1);
-    recordGoods(world, ownerOf(world, farm), 'goodsProduced', good, 1);
-    recordBuildingOutput(world, farm, ctx.tick, good, 1);
-    ctx.events.emit({ kind: 'goodProduced', building: farm, goodType: good, amount: 1 });
-    accrueDepositBonus(world, ctx, farm, e, good);
+    shelveSlaughterWare(world, ctx, farm, e, good);
   }
 }

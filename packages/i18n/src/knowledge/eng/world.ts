@@ -606,6 +606,11 @@ export const WORLD: ArticleGroup = {
         {
           p: 'The Saracens have the best farm. It holds {{livestock.mixedHerd}} animals in total and up to {{livestock.farmHerd}} of one species. One feeding by their [[job:breeder|Stock Farmer]] can give young to several species that have a pair: besides the one fed, the second has a {{livestock.alongSecond}}% chance, the third {{livestock.alongThird}}% and the fourth {{livestock.alongFourth}}%. So a third species adds less output than the second, and a fourth less still. Only their [[job:scout|Scout]] claims [[good:goats|Goats]] and [[good:camels|Camels]]. A Saracen Stock Farmer first slaughters the surplus in every herd, largest first, and then feeds. A new Saracen Stock Farmer starts on every species, and a species switched off in his production does not breed.',
         },
+        { h: 'Franks', when: 'nation.frank.slaughterLossPct' },
+        {
+          p: "A slaughter gives the Franks {{nation.frank.slaughterLossPct}}% less [[good:wool|Wool]], [[good:leather|Leather]] and [[good:meat|Meat]]. For meat and leather, the [[building:work_hunter_hut|Hunter's Hut]] gives them more.",
+          when: 'nation.frank.slaughterLossPct',
+        },
         {
           h: 'Cattle Farm status',
         },

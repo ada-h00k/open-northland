@@ -626,6 +626,11 @@ export const WORLD: ArticleGroup = {
         {
           p: 'Die Sarazenen haben die beste Viehzüchterei. Sie fasst insgesamt {{livestock.mixedHerd}} Tiere und höchstens {{livestock.farmHerd}} einer Art. Eine Fütterung durch ihren [[job:breeder|Viehzüchter]] kann mehreren Arten mit einem Paar ein Jungtier bringen: Neben der gefütterten hat die zweite eine Chance von {{livestock.alongSecond}} %, die dritte von {{livestock.alongThird}} % und die vierte von {{livestock.alongFourth}} %. Die dritte Art steigert den Ertrag also weniger als die zweite, die vierte noch weniger. [[good:goats|Ziegen]] und [[good:camels|Kamele]] übernimmt nur ihr [[job:scout|Kundschafter]]. Ein sarazenischer Viehzüchter schlachtet zuerst den Überschuss aller Herden, die größte zuerst, und füttert dann. Ein neuer sarazenischer Viehzüchter beginnt mit allen Arten, und eine in seiner Produktion abgeschaltete Art vermehrt sich nicht.',
         },
+        { h: 'Franken', when: 'nation.frank.slaughterLossPct' },
+        {
+          p: 'Beim Schlachten gewinnen die Franken {{nation.frank.slaughterLossPct}}% weniger [[good:wool|Wolle]], [[good:leather|Leder]] und [[good:meat|Fleisch]]. Mehr Fleisch und Leder bringt ihnen die [[building:work_hunter_hut|Jagdhütte]].',
+          when: 'nation.frank.slaughterLossPct',
+        },
         {
           h: 'Status der Viehzüchterei',
         },

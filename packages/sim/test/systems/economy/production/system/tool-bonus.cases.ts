@@ -10,8 +10,8 @@ import type { Entity } from '../../../../../src/ecs/world.js';
 import { fx, Simulation } from '../../../../../src/index.js';
 import {
   accrueBonusOutput,
-  accrueDepositBonus,
   OUTPUT_TENTHS_PER_UNIT,
+  shelveSlaughterWare,
 } from '../../../../../src/systems/economy/production/bonus-output.js';
 import { wearStepOf } from '../../../../../src/systems/equipment/index.js';
 import {
@@ -126,17 +126,16 @@ describe('productionSystem credits a worn tool additively and wears it per cycle
     expect(sim.world.has(mill, ProductionBonus)).toBe(false);
   });
 
-  it('a slaughter deposit banks the same tenths as a cycle, without wearing the tool', () => {
+  it('a ware of a slaughter earns the same tenths as a cycle, without wearing the tool', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const { mill, worker } = sawmill(sim, []);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
     const ctx = ctxOf(sim);
     setTrackXp(sim.world, worker, CARPENTER_GENERAL_TRACK, TRAINED_XP);
     wearTool(sim, worker, TOOL_IRON);
-    accrueDepositBonus(sim.world, ctx, mill, worker, PLANK);
-    // The curve's tenths plus the iron tool's pass a whole plank: it is shelved, the rest banked.
-    const credit = TRAINED_TENTHS + IRON_TENTHS;
-    expect(credit).toBeGreaterThanOrEqual(OUTPUT_TENTHS_PER_UNIT);
+    shelveSlaughterWare(sim.world, ctx, mill, worker, PLANK);
+    // The ware itself, then the curve's tenths and the iron tool's: whole planks are shelved, the rest banked.
+    const credit = OUTPUT_TENTHS_PER_UNIT + TRAINED_TENTHS + IRON_TENTHS;
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(
       Math.trunc(credit / OUTPUT_TENTHS_PER_UNIT),
     );
