@@ -151,6 +151,7 @@ function deriveSettlementDefence(
     autonomous ? 'computer-player' : 'map-ai',
     plannedTowerCrew(world, ctx, player) ?? (holdsGround ? GROUND_SEAT_TOWER_ARCHERS : null),
     () => raiders,
+    player,
   );
   const free = without(home, posts.claimed);
   // A raider on a peace partner's ground draws no sortie: the peace refuses the walk, so he would hold the

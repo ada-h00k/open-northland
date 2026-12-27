@@ -19,6 +19,7 @@ export {
   TOWER_GARRISON_ARCHERS,
   type TowerCrewRule,
   towerPostOrders,
+  towerShares,
 } from './posts.js';
 export { sortieOrders } from './sortie.js';
 export {

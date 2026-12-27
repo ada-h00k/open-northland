@@ -12,6 +12,7 @@ import type { Entity, World } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { hexDistance } from '../../../../nav/halfcell.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
+import { type AttackedSpot, attackedSpots } from '../../../ai-shared/military/approach/attacked-spots.js';
 import { anchorNodeOf, firstRingNode } from '../../../ai-shared/node-geometry.js';
 import { shelterFireRadius } from '../../../conflict/shelter-fire.js';
 import type { SystemContext } from '../../../context.js';
@@ -37,7 +38,6 @@ import { baseWalkTest } from '../ground/spot-walk.js';
 import type { DefenceWants } from '../order/entries.js';
 import { WANTS_TOWER_BUILDING } from '../order/military-line.js';
 import { seatDefenceFirst, seatTuning } from '../order/seat-order.js';
-import { type AttackedSpot, attackedSpots } from './attacked-spots.js';
 import { raisedTower } from './nation-towers.js';
 import { type WaysIn, waysIn } from './ways-in.js';
 
@@ -155,7 +155,7 @@ export interface TowerPlan {
   readonly circles: readonly DefenceCircle[];
   /** Every node of the front's band, at its want or not. */
   readonly front: readonly HalfCellNode[];
-  /** The targets under their want, the lowest covered share first ({@link towerPlan}). */
+  /** The targets under their want, the ones an attack is likeliest at first ({@link towerPlan}). */
   readonly short: readonly DefenceTarget[];
   readonly reach: BuildReach;
   /** Where the enemies come in, or null while no road by land is known or the attacks are scripted. */
@@ -184,9 +184,10 @@ const ATTACKED_SPOT_TOWERS = 2;
  * ({@link facingBuildings}). A spot the seat's people keep falling on ({@link attackedSpots}) wants a tower
  * more for every attack after the first, up to {@link ATTACKED_SPOT_TOWERS}. A building with a defence circle
  * of its own is no target. A target at its want gets no tower, so towers never clump. The short targets come
- * the attacked spots first, then lowest covered share first, then the front, then the nearest to where the
- * enemies come in, then in offer order: the likeliest entry or the slot straight ahead first, the buildings
- * by ascending id or, facing an attack, nearest the base.
+ * the attacked spots first, then the front (owner ruling: the towers where an attack is most obvious matter
+ * most), then lowest covered share first, then the nearest to where the enemies come in, then in offer
+ * order: the likeliest entry or the slot straight ahead first, the buildings by ascending id or, facing an
+ * attack, nearest the base.
  * A seat with forecast attacks raises no more towers, sites included, than {@link scheduledTowers} wants
  * by now (owner ruling: the towers finish a bit before each wave): it is then short of nothing.
  */
@@ -211,8 +212,8 @@ export function towerPlan(
   scored.sort(
     (a, b) =>
       Number(b.target.attacked) - Number(a.target.attacked) ||
-      a.target.has * b.target.want - b.target.has * a.target.want ||
       Number(b.target.front) - Number(a.target.front) ||
+      a.target.has * b.target.want - b.target.has * a.target.want ||
       a.exposure - b.exposure ||
       a.order - b.order,
   );

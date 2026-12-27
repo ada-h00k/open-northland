@@ -1,0 +1,83 @@
+import { diplomacyStance, mapBriefOf, matchOutcome } from '../../../../components/index.js';
+import { contentIndex } from '../../../../core/content-index.js';
+import type { World } from '../../../../ecs/world.js';
+import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
+import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
+import type { SystemContext } from '../../../context.js';
+import { HEADQUARTERS_BUILDING_ID } from '../../../readviews/index.js';
+import { type MarchField, marchOverStartGround, NODE_UNITS, UNREACHED } from './start-ground.js';
+
+/** How much longer than the shortest road a way may be and still be one an army would take, in march units
+ *  (authored): on magiczny_las it holds an army to the one or two gaps of the wood it would really use, while
+ *  in the open it spans about a hundred nodes at the town's edge. */
+export const DETOUR = 24 * NODE_UNITS;
+
+/** How near its start's spot a base still counts as standing there, in hex nodes (authored): the size of a
+ *  headquarters, so a seat and its enemies measure from one spot and share one flood. */
+const AT_START_NODES = 12;
+
+/** The road from one enemy to the seat's base over the ground as the map was laid. */
+export interface EnemyRoad {
+  /** The shortest march from the one to the other. */
+  readonly length: number;
+  readonly fromBase: MarchField;
+  readonly fromEnemy: MarchField;
+}
+
+/**
+ * Where the armies that may walk in on the seat set out from: the start of every living enemy with a
+ * headquarters, or while none has one, of every living enemy, so a map's own guardians count only for want
+ * of a rival. The seat knows every start and the static map, so nothing here reads the fog.
+ */
+function enemySpots(world: World, ctx: SystemContext, player: number): HalfCellNode[] {
+  const index = contentIndex(ctx.content);
+  const enemies = (mapBriefOf(world)?.seats ?? []).filter(
+    (seat) =>
+      seat.player !== player &&
+      diplomacyStance(world, player, seat.player) === 'enemy' &&
+      matchOutcome(world, seat.player) !== 'defeat',
+  );
+  const settled = enemies.filter((seat) =>
+    seat.buildings.some((b) => index.buildings.get(b.buildingType)?.id === HEADQUARTERS_BUILDING_ID),
+  );
+  return (settled.length > 0 ? settled : enemies).map(({ hx, hy }) => ({ hx, hy }));
+}
+
+/** The roads by land from `player`'s living enemies to its `base`, the shortest first; with an enemy at all,
+ *  one more from each of `gathering`, where their armies stand. The floods behind them are kept for the
+ *  match ({@link marchOverStartGround}). */
+export function enemyRoads(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  player: number,
+  base: HalfCellNode,
+  gathering: readonly HalfCellNode[] = [],
+): EnemyRoad[] {
+  const spots = enemySpots(world, ctx, player);
+  if (spots.length === 0) return [];
+  const start = mapBriefOf(world)?.seats.find((seat) => seat.player === player);
+  const home = start !== undefined && hexDistance(start, base) <= AT_START_NODES ? start : base;
+  const fromBase = marchOverStartGround(terrain, home);
+  if (fromBase === null) return [];
+  const roads: EnemyRoad[] = [];
+  for (const spot of [...spots, ...gathering]) {
+    const fromEnemy = marchOverStartGround(terrain, spot);
+    const length = fromEnemy === null ? UNREACHED : fromBase.lengthAt(fromEnemy.seed);
+    if (fromEnemy !== null && length !== UNREACHED) roads.push({ length, fromBase, fromEnemy });
+  }
+  return roads.sort((a, b) => a.length - b.length);
+}
+
+/** How much longer than the shortest road the way over `node` is, or null where no march passes it. */
+export function detourOver({ length, fromBase, fromEnemy }: EnemyRoad, node: NodeId): number | null {
+  const out = fromBase.lengthAt(node);
+  const on = fromEnemy.lengthAt(node);
+  return out === UNREACHED || on === UNREACHED ? null : Math.max(0, out + on - length);
+}
+
+/** How much of an enemy's danger comes over a place `detour` off the shortest of the {@link EnemyRoad}s
+ *  `road`, in percent of the `nearest` enemy's straight in: less the longer the road and the way round. */
+export function dangerPct(road: EnemyRoad, detour: number, nearest: number): number {
+  return Math.floor((100 * nearest * Math.max(0, DETOUR - detour)) / (road.length * DETOUR));
+}

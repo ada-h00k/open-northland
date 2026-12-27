@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { appendDeathRecord, type DeathCause } from '../../../../../src/components/index.js';
 import type { Simulation } from '../../../../../src/index.js';
 import type { HalfCellNode } from '../../../../../src/nav/halfcell.js';
-import { attackedSpots } from '../../../../../src/systems/computer-player/build-order/towers/attacked-spots.js';
+import { attackedSpots } from '../../../../../src/systems/ai-shared/military/approach/attacked-spots.js';
 import { minutesToTicks } from '../../../../../src/systems/computer-player/game-phase.js';
-import { aiSim, CIVILIST, ctxOf, SEAT, VIKING } from '../../support.js';
+import { aiSim, CIVILIST, ctxOf, SEAT, VIKING } from '../../../computer-player/support.js';
 
 const RIVAL = SEAT + 1;
 const FIELD: HalfCellNode = { hx: 20, hy: 20 };

@@ -1,24 +1,28 @@
 import { hexDistanceBetween } from '@open-northland/data';
-import { diplomacyStance, mapBriefOf, matchOutcome } from '../../../../components/index.js';
-import { contentIndex } from '../../../../core/content-index.js';
 import type { World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { holdAreaOf } from '../../../ai-shared/hold-ground.js';
+import {
+  DETOUR,
+  dangerPct,
+  detourOver,
+  type EnemyRoad,
+  enemyRoads,
+} from '../../../ai-shared/military/approach/enemy-roads.js';
+import {
+  type MarchField,
+  NODE_UNITS,
+  stepOnto,
+  UNREACHED,
+} from '../../../ai-shared/military/approach/start-ground.js';
 import type { SystemContext } from '../../../context.js';
-import { HEADQUARTERS_BUILDING_ID } from '../../../readviews/index.js';
 import type { BuildReach } from '../ground/reach.js';
-import { type MarchField, marchOverStartGround, NODE_UNITS, stepOnto, UNREACHED } from './start-ground.js';
 
 // Where an enemy army walks in on the seat's town, read off the ground as the map was laid. Every length of
 // march from the base is a ring round it; the part of a ring an army crosses without much of a detour is a
 // way in, wide in the open and narrow at a pass, a ford or a gap between two woods. The towers stand on the
 // ring that the fewest of them close. Lengths are in nodes of open grass, `NODE_UNITS` each.
-
-/** How much longer than the shortest road a way in may be and still count (authored): on magiczny_las it
- *  holds an army to the one or two gaps of the wood it would really take, while in the open it spans about a
- *  hundred nodes at the town's edge. */
-const DETOUR = 24 * NODE_UNITS;
 
 /** The rings looked at, by their march from the base: from the front's least depth, which keeps the towers
  *  off the town's heart, out to past what the build reach of a grown town touches, every other node
@@ -49,10 +53,6 @@ const SHORTEST_STEP = 3;
  *  stand forward but never in the rival's reach), as the straight front line's own cap. */
 const RING_MAX_SHARE_PCT = 50;
 
-/** How near its start's spot a base still counts as standing there, in hex nodes (authored): the size of a
- *  headquarters, so a seat and its enemies measure from one spot and share one flood. */
-const AT_START_NODES = 12;
-
 /** The least danger an entry counts at, in percent of the likeliest one's (authored): a way round by a far
  *  enemy asks for no tower of its own. */
 const LEAST_ENTRY_PCT = 25;
@@ -75,15 +75,6 @@ interface Ring {
   readonly width: number;
   /** The tower spots that close it, least detour first. */
   readonly spots: readonly Spot[];
-}
-
-/** The road of one enemy to one base over the start's ground. */
-interface Road {
-  readonly length: number;
-  readonly fromBase: MarchField;
-  readonly fromEnemy: MarchField;
-  /** Nearest first. */
-  readonly rings: readonly Ring[];
 }
 
 /** A place an army comes through, and how much of the seat's danger does, as a sum over its enemies of 100
@@ -198,97 +189,65 @@ function nodesAround(terrain: TerrainGraph, field: MarchField): readonly NodeId[
   return nodes;
 }
 
-/** The road from `enemy` to `base` for towers that cover `cover` nodes, or null when no walk joins the two. */
-function roadBetween(
-  terrain: TerrainGraph,
-  base: HalfCellNode,
-  enemy: HalfCellNode,
-  cover: number,
-): Road | null {
-  const fromBase = marchOverStartGround(terrain, base);
-  const fromEnemy = marchOverStartGround(terrain, enemy);
-  if (fromBase === null || fromEnemy === null) return null;
-  const length = fromBase.lengthAt(fromEnemy.seed);
-  if (length === UNREACHED) return null;
-  const detourOf = (node: NodeId): number =>
-    Math.max(0, fromBase.lengthAt(node) + fromEnemy.lengthAt(node) - length);
+/** The rings of `road` out to half its way, nearest first, for towers that cover `cover` nodes. */
+function ringsOn(terrain: TerrainGraph, road: EnemyRoad, cover: number): readonly Ring[] {
+  const { length, fromBase } = road;
+  const detourAt = (at: HalfCellNode): number => detourOver(road, terrain.nodeAt(at.hx, at.hy)) ?? DETOUR;
   const farthest = Math.min(FARTHEST_RING, Math.floor((length * RING_MAX_SHARE_PCT) / 100));
   const byRing: NodeId[][] = [];
   for (let out = NEAREST_RING; out <= farthest; out += RING_SPACING) byRing.push([]);
   for (const node of nodesAround(terrain, fromBase)) {
-    if (detourOf(node) > DETOUR) continue;
+    if (!onWay(road, node)) continue;
     // The step onto the node crosses every ring between the two lengths.
     const past = fromBase.lengthAt(node) - NEAREST_RING;
     const before = past - stepOnto(terrain, node);
     for (let ring = Math.max(0, Math.floor(before / RING_SPACING) + 1); ring * RING_SPACING <= past; ring++)
       byRing[ring]?.push(node);
   }
-  const rings = byRing.map((ids, ring): Ring => {
+  return byRing.map((ids, ring): Ring => {
     const spots = stretches(ids.map((id) => nodeAt(terrain, id))).flatMap((nodes): Spot[] => {
-      const detours = nodes.map((at) => detourOf(terrain.nodeAt(at.hx, at.hy)));
+      const detours = nodes.map(detourAt);
       const least = Math.min(...detours);
       const straight = nodes.filter((_, i) => detours[i] === least);
       return closing(nodes, straight, cover).map((node, i) => ({
         node,
-        detour: i === 0 ? least : detourOf(terrain.nodeAt(node.hx, node.hy)),
+        detour: i === 0 ? least : detourAt(node),
       }));
     });
     spots.sort((a, b) => a.detour - b.detour);
     return { out: NEAREST_RING + ring * RING_SPACING, width: ids.length, spots };
   });
-  return { length, fromBase, fromEnemy, rings };
 }
 
-/** The roads worked out so far, by base, enemy spot and cover: a pure function of the terrain. */
-const roadsByTerrain = new WeakMap<TerrainGraph, Map<string, Road | null>>();
+/** The rings worked out so far, by the road's two ends and the cover: a pure function of the terrain. */
+const ringsByTerrain = new WeakMap<TerrainGraph, Map<string, readonly Ring[]>>();
 
-function roadOf(terrain: TerrainGraph, base: HalfCellNode, enemy: HalfCellNode, cover: number): Road | null {
-  let roads = roadsByTerrain.get(terrain);
-  if (roads === undefined) {
-    roads = new Map();
-    roadsByTerrain.set(terrain, roads);
+function ringsOf(terrain: TerrainGraph, road: EnemyRoad, cover: number): readonly Ring[] {
+  let held = ringsByTerrain.get(terrain);
+  if (held === undefined) {
+    held = new Map();
+    ringsByTerrain.set(terrain, held);
   }
-  const key = `${base.hx},${base.hy}:${enemy.hx},${enemy.hy}:${cover}`;
-  let road = roads.get(key);
-  if (road === undefined) {
-    road = roadBetween(terrain, base, enemy, cover);
-    roads.set(key, road);
+  const key = `${road.fromBase.seed}:${road.fromEnemy.seed}:${cover}`;
+  let rings = held.get(key);
+  if (rings === undefined) {
+    rings = ringsOn(terrain, road, cover);
+    held.set(key, rings);
   }
-  return road;
-}
-
-/**
- * Where the armies that may walk in on the seat set out from: the start of every living enemy with a
- * headquarters, or while none has one, of every living enemy, so a map's own guardians count only for want
- * of a rival. An area the map rewards for holding is one more, since the enemies' armies stand there.
- */
-function enemySpots(world: World, ctx: SystemContext, player: number): HalfCellNode[] {
-  const index = contentIndex(ctx.content);
-  const enemies = (mapBriefOf(world)?.seats ?? []).filter(
-    (seat) =>
-      seat.player !== player &&
-      diplomacyStance(world, player, seat.player) === 'enemy' &&
-      matchOutcome(world, seat.player) !== 'defeat',
-  );
-  const settled = enemies.filter((seat) =>
-    seat.buildings.some((b) => index.buildings.get(b.buildingType)?.id === HEADQUARTERS_BUILDING_ID),
-  );
-  const spots: HalfCellNode[] = (settled.length > 0 ? settled : enemies).map(({ hx, hy }) => ({ hx, hy }));
-  const held = spots.length === 0 ? null : holdAreaOf(world, ctx, player);
-  return held === null ? spots : [...spots, held.point];
+  return rings;
 }
 
 /** Whether an army on `road` may cross `node`. */
-function onWay({ length, fromBase, fromEnemy }: Road, node: NodeId): boolean {
-  const out = fromBase.lengthAt(node);
-  return out !== UNREACHED && out + fromEnemy.lengthAt(node) <= length + DETOUR;
+function onWay(road: EnemyRoad, node: NodeId): boolean {
+  const detour = detourOver(road, node);
+  return detour !== null && detour <= DETOUR;
 }
 
 /** Where the towers for `road` stand: the ring the fewest towers of `cover` close, the narrower then, near
  *  {@link TOWN_ADVANCE} past the town's edge on that road and within the seat's build reach. */
 function ringOf(
   terrain: TerrainGraph,
-  road: Road,
+  road: EnemyRoad,
   houses: readonly HalfCellNode[],
   cover: number,
   reach: BuildReach,
@@ -296,16 +255,16 @@ function ringOf(
   const depths: number[] = [];
   for (const house of houses) {
     const node = terrain.nodeAtClamped(house.hx, house.hy);
-    const out = road.fromBase.lengthAt(node);
-    if (onWay(road, node)) depths.push(out);
+    if (onWay(road, node)) depths.push(road.fromBase.lengthAt(node));
   }
   depths.sort((a, b) => a - b);
   const edge = depths[Math.floor(((depths.length - 1) * TOWN_EDGE_SHARE_PCT) / 100)] ?? 0;
   const usual = Math.max(NEAREST_RING, edge + TOWN_ADVANCE);
+  const rings = ringsOf(terrain, road, cover);
   let best: Ring | null = null;
   let bestTowers = 0;
   let bestCost = 0;
-  for (const ring of road.rings) {
+  for (const ring of rings) {
     if (ring.out < usual - NARROWS_NEARER || ring.out > usual + NARROWS_FARTHER) continue;
     const first = ring.spots[0]?.node;
     if (first === undefined || !reach.meets(first, Math.floor(cover / 2))) continue;
@@ -317,7 +276,7 @@ function ringOf(
     bestCost = cost;
   }
   // A town grown past half the road, or every ring out of reach: the farthest one it may hold.
-  return best ?? road.rings.filter((ring) => ring.spots.length > 0).at(-1) ?? null;
+  return best ?? rings.filter((ring) => ring.spots.length > 0).at(-1) ?? null;
 }
 
 /**
@@ -337,22 +296,19 @@ export function waysIn(
   cover: number,
   reach: BuildReach,
 ): WaysIn | null {
-  const start = mapBriefOf(world)?.seats.find((seat) => seat.player === player);
-  const home = start !== undefined && hexDistance(start, base) <= AT_START_NODES ? start : base;
-  const roads = enemySpots(world, ctx, player)
-    .flatMap((spot) => roadOf(terrain, home, spot, cover) ?? [])
-    .sort((a, b) => a.length - b.length);
+  // An area the map rewards for holding is where the enemies' armies stand.
+  const held = holdAreaOf(world, ctx, player);
+  const roads = enemyRoads(world, ctx, terrain, player, base, held === null ? [] : [held.point]);
   const nearest = roads[0]?.length;
   if (nearest === undefined) return null;
   const entries: { node: HalfCellNode; weight: number }[] = [];
-  const held: { road: Road; ring: Ring }[] = [];
+  const fronts: { road: EnemyRoad; ring: Ring }[] = [];
   for (const road of roads) {
     const ring = ringOf(terrain, road, houses, cover, reach);
     if (ring === null) continue;
-    held.push({ road, ring });
+    fronts.push({ road, ring });
     for (const { node, detour } of ring.spots) {
-      const straightness = Math.max(0, DETOUR - detour);
-      const weight = Math.floor((100 * nearest * straightness) / (road.length * DETOUR));
+      const weight = dangerPct(road, detour, nearest);
       const near = entries.find((entry) => hexDistance(entry.node, node) <= cover);
       if (near === undefined) entries.push({ node, weight });
       else near.weight += weight;
@@ -365,7 +321,7 @@ export function waysIn(
     entries: kept,
     beyond(hx, hy) {
       const node = terrain.nodeAtClamped(hx, hy);
-      return held.some(({ road, ring }) => onWay(road, node) && road.fromBase.lengthAt(node) > ring.out);
+      return fronts.some(({ road, ring }) => onWay(road, node) && road.fromBase.lengthAt(node) > ring.out);
     },
     exposure(hx, hy) {
       let least = Number.POSITIVE_INFINITY;

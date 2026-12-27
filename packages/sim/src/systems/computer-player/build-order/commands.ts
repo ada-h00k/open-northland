@@ -99,8 +99,8 @@ export function coverageCommand(decision: BuildDecision, entry: CoverageEntry): 
 }
 
 /** A short tower ring's next command (`./towers/tower-defence.ts`): the upgrade of a standing `lower` tower
- *  that lifts its defence, while the seat may start one, else a new tower of `type` where it lifts the
- *  lowest covered target most. A ring that lifts no tower names no `lower`. */
+ *  that lifts its defence, while the seat may start one, else a new tower of `type` where the plan's
+ *  first short target gains most. A ring that lifts no tower names no `lower`. */
 function towerCommand(
   decision: BuildDecision,
   coverage: TowerCoverage,

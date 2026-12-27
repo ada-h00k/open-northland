@@ -22,7 +22,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
 import { fighterWeaponClass } from '../../ai-shared/military/census.js';
-import { garrisonSlots } from '../../ai-shared/military/defence/posts.js';
+import { garrisonSlots, towerShares } from '../../ai-shared/military/defence/posts.js';
 import { seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
@@ -623,7 +623,8 @@ function standingOrder(
 }
 
 /**
- * The seat's standing towers no archer holds yet, each owed one bowman ahead of the field army. Owner
+ * The seat's standing towers that want a crew ({@link towerShares}) and that no archer holds yet, each owed one
+ * bowman ahead of the field army. Owner
  * ruling: until the army floor opens the seat defends through its towers, hunters and the defensive mode,
  * so the few men it drafts meanwhile man the walls first.
  */
@@ -639,7 +640,10 @@ function emptyTowers(world: World, ctx: SystemContext, player: number): number {
     const post = towerPostFor(world, ctx, e);
     if (post !== null) held.add(post);
   }
-  return towers.filter((t) => !held.has(t)).length;
+  // A seat whose army is away at the ground it holds keeps an even crew at home.
+  const even = ctx.terrain === undefined || seatPlaysForGround(world, player);
+  const shares = even ? null : towerShares(world, ctx, ctx.terrain, player, towers);
+  return towers.filter((t) => !held.has(t) && shares?.get(t) !== 0).length;
 }
 
 /** Add `count` men to `wants`, each to the class of `classes` furthest below its part of the field (`parts`)

@@ -1,22 +1,24 @@
 import { deathRecords, diplomacyStance } from '../../../../components/index.js';
+import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { SystemContext } from '../../../context.js';
-import { minutesToTicks } from '../../game-phase.js';
 
 // Where the seat keeps being attacked, read off its own dead (owner ruling: a place attacked again and again
 // gets more towers). The log is the seat's own, so nothing here looks through the fog.
 
+const TICKS_PER_MINUTE = 60 * TICKS_PER_SECOND;
+
 /** How long a death marks its spot (authored): long enough to see two waves or a string of raids, short
  *  enough that a front that has moved on is forgotten. */
-const MEMORY_TICKS = minutesToTicks(30);
+const MEMORY_TICKS = 30 * TICKS_PER_MINUTE;
 
 /** Deaths this near one another, in hex nodes, fell on one spot (authored): about half a tower's reach. */
 const SPOT_NODES = 14;
 
 /** Deaths on a spot this far apart fell to two attacks (authored): longer than a fight ebbs, shorter than a
  *  seat's armies take to come again. */
-const LULL_TICKS = minutesToTicks(4);
+const LULL_TICKS = 4 * TICKS_PER_MINUTE;
 
 /** From how many attacks within {@link MEMORY_TICKS} a spot is attacked again and again (authored). */
 const REPEATED_ATTACKS = 2;
