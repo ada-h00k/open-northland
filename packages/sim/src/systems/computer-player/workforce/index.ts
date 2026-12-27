@@ -92,6 +92,7 @@ import {
   focusYieldPosts,
 } from './focus-crew.js';
 import { FOOD_FIRST_HUNTERS, foodHunters } from './food.js';
+import { allocateFortBuilders } from './fort-builders.js';
 import {
   calledGatherers,
   claimArmyCore,
@@ -259,6 +260,7 @@ function runWorkforce(
     breadChainOpen: breadChainUnfinished(world, ctx, owned),
     drillPorters: coinDrillPorters(world, ctx, player),
   };
+  const fortBuilders = allocateFortBuilders(world, ctx, player, force, builderJob);
   const given = staffGivenCraftsmen(world, ctx, seat, force, tally);
   const ground = collectorGround(world, ctx, player, seat.owned, baseNode);
   const fishing = fishingPlan(
@@ -396,6 +398,7 @@ function runWorkforce(
     ...practiceSwitch(world, ctx, player),
     ...settlementGrantOrders(world, ctx, player),
     ...wild.commands,
+    ...fortBuilders,
     ...given,
     ...posted.filter(undrafted),
     ...scouting,
