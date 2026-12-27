@@ -24,7 +24,8 @@ export const NightOpening = z
     strength: z.number().positive().lt(1).optional(),
     /** What a glow shines in. */
     colour: LightColour.optional(),
-    /** What it changes between in place of its lamplight, by day too, while someone crafts in the building. */
+    /** What it flashes in while someone crafts in the building, by day too: once through them, in order, a
+     *  batch. All of a body's openings flash together. */
     workColours: z.array(LightColour).min(1).optional(),
     /** Its corners in order, `x, y` after `x, y`: whole px from the body bob's draw anchor, +y down. */
     outline: z

@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
-import { flameSeed, lightFlicker, litUp, WORK_FLICKER } from '../../data/lighting/light-sites.js';
+import { litUp } from '../../data/lighting/light-sites.js';
 import type { BodyLights } from '../../data/lighting/night-openings.js';
-import { NO_WORK, type WorkLight, workColour } from '../../data/lighting/work-light.js';
+import { flashColour, NO_WORK, type WorkLight } from '../../data/lighting/work-light.js';
 import { SelectionSprite } from '../selection/sprite-effect.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { steppedShare } from './night-mask.js';
@@ -45,10 +45,9 @@ export class OpeningSprites {
     });
     works.forEach(({ colours }, i) => {
       const at = groups.length + i;
-      const flicker = work.share === 0 ? 0 : lightFlicker(WORK_FLICKER, flameSeed(seed, i), work.seconds);
-      this.show(at, work.share * fade * flicker);
+      this.show(at, work.share * fade);
       const sprite = this.sprites[at];
-      if (sprite !== undefined && work.share > 0) sprite.tint = workColour(colours, seed, i, work.seconds);
+      if (sprite !== undefined && work.share > 0) sprite.tint = flashColour(colours, work.flash);
     });
   }
 

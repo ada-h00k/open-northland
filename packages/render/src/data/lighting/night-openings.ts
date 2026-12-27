@@ -40,8 +40,7 @@ export interface BodySource {
   readonly yields: boolean;
 }
 
-/** An opening that shines in colours of its own while someone crafts in the building: a picture by itself,
- *  so each changes out of step with the others. */
+/** An opening that flashes in colours of its own while someone crafts in the building. */
 export interface WorkOpening {
   readonly group: OpeningGroup;
   readonly source: BodySource;

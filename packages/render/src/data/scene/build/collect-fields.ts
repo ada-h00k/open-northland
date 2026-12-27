@@ -46,6 +46,7 @@ import {
   readUpgradePct,
   readUpgradeTypeId,
   readVisualScale,
+  readWorkedBatch,
 } from '../snapshot-readers/index.js';
 import type { DrawList } from './draw-list.js';
 import { anchorTileBox } from './entity-source.js';
@@ -140,6 +141,8 @@ export function assignBuildingFields(
   const upgradeTypeId = readUpgradeTypeId(components);
   if (upgradeTypeId !== undefined) item.upgradeTypeId = upgradeTypeId;
   if (readProducing(components)) item.working = true;
+  const batch = readWorkedBatch(components);
+  if (batch !== undefined) item.batch = batch;
 }
 
 /** A bush's `level` is 2 when fruited and 1 when bare; `gfxIndex` picks its species record. */

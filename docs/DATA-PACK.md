@@ -601,7 +601,7 @@ shares the row. A body without a row, or with an empty list, shows no lit openin
 | `panes` | on every window and on nothing else: whether the glass is the `dark` or the `light` part of the pixels inside the outline; the other part is bars |
 | `strength` | optional; its share of a full light, above 0 and below 1, for a gap or a loft dimmer than the rooms |
 | `colour` | on every glow and on nothing else: what it shines in, `#rrggbb` lower case |
-| `workColours` | optional, never on a glow: one or more colours, `#rrggbb` lower case, the opening flickers and changes between in place of its lamplight while someone crafts in the building; the openings of a body run out of step in their listed order. A map object never works, so it keeps to its lamplight |
+| `workColours` | optional, never on a glow: one or more colours, `#rrggbb` lower case, the opening flashes in while someone crafts in the building, in place of its lamplight: each batch goes through them once, in order, and one too short for them all leaves out the last ones. The openings of a body flash together, so give them the same colours. A map object never works, so it keeps to its lamplight |
 | `outline` | three corners or more in order, `x, y` after `x, y`, in whole pixels from the bob's draw anchor, y down |
 
 ## Building sets

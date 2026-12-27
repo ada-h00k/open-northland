@@ -7,7 +7,6 @@ import { poisonedTint } from '../../data/effects/poison.js';
 import { packedRage } from '../../data/effects/rage.js';
 import type { GhostSource } from '../../data/fog/index.js';
 import { BEARER_GLOW, HOUSE_GLOW, type LightSiteList, lightOn } from '../../data/lighting/light-sites.js';
-import type { WorkOpening } from '../../data/lighting/night-openings.js';
 import { type WorkHouse, WorkLights } from '../../data/lighting/work-light.js';
 import { clamp01 } from '../../data/math.js';
 import {
@@ -114,7 +113,6 @@ const LAMPS_OUT_DAMAGE_LEVEL = 3;
 
 const NO_REFS: ReadonlySet<number> = new Set();
 const NO_CHIMNEY_HOUSES: readonly ChimneyHouse[] = [];
-const NO_WORKS: readonly WorkOpening[] = [];
 const NO_TENDED_HEARTHS: ReadonlyMap<number, number> = new Map();
 
 /** A finished building drawn on the map as it stands now: not a site, an upgrade or a fog ghost. */
@@ -540,13 +538,10 @@ export class SpritePool {
       frame.camera.scale ?? 1,
     );
     const chimneyHouses = frame.detail?.chimneySmoke === false ? NO_CHIMNEY_HOUSES : this.chimneyHouses;
-    // The index costs its upkeep from its first read on, so a view without either kind of house never asks.
-    const tended =
-      chimneyHouses.length > 0 || this.workHouses.length > 0
-        ? tendedHearthsOf(frame.snapshot)
-        : NO_TENDED_HEARTHS;
+    // The index costs its upkeep from its first read on, so a view without a chimney never asks.
+    const tended = chimneyHouses.length > 0 ? tendedHearthsOf(frame.snapshot) : NO_TENDED_HEARTHS;
     this.chimneySmoke.draw(chimneyHouses, this.damageSubject, tended, frame.tick + frame.alpha, frame.wind);
-    this.workLights.advance(this.workHouses, tended, frame.tick + frame.alpha);
+    this.workLights.advance(this.workHouses, frame.tick + frame.alpha);
     this.sinkings.draw({
       camera: frame.camera,
       screenW: frame.screenW,
@@ -1229,8 +1224,8 @@ export class SpritePool {
           const body = resolveBuildingDraw(houses, item);
           const points = chimneys?.(body.layer, body.bob);
           if (points !== undefined) this.chimneyHouses.push({ ref: item.ref, points });
-          const works = nightLights?.(body.layer, body.bob)?.works ?? NO_WORKS;
-          if (works.length > 0) this.workHouses.push({ ref: item.ref, working: item.working === true });
+          const colours = nightLights?.(body.layer, body.bob)?.works[0]?.colours.length;
+          if (colours !== undefined) this.workHouses.push({ ref: item.ref, colours, batch: item.batch });
         }
       } else if (kind === 'vehicle' && vehicles !== undefined && item.portraitOnly !== true) {
         const look = vehicleLookFor(vehicles, item);

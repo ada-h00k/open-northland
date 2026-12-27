@@ -27,6 +27,7 @@ export {
   readRoadSiteClaimed,
   readUpgradePct,
   readUpgradeTypeId,
+  readWorkedBatch,
 } from './static-readers.js';
 export {
   type AtomicLookOf,

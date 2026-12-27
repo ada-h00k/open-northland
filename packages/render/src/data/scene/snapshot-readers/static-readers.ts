@@ -1,3 +1,4 @@
+import type { WorkedBatch } from '../../lighting/work-light.js';
 import { clamp } from '../../math.js';
 import { ONE } from '../../projection/index.js';
 import { readNumField } from '../../snapshot/index.js';
@@ -126,10 +127,28 @@ export function readHpFraction(components: Readonly<Record<string, unknown>>): n
 
 /**
  * Whether a building is mid production cycle. The `Production` component exists exactly while a cycle
- * runs, so its presence is the whole signal - its `elapsed`/`duration` counters stay sim-internal.
+ * runs, so its presence is the whole signal; {@link readWorkedBatch} reads how far one is.
  */
 export function readProducing(components: Readonly<Record<string, unknown>>): boolean {
   return 'Production' in components;
+}
+
+/** The batch someone works in a building this tick, `undefined` while none is: with several, the one of the
+ *  operator with the lowest id, so a viewer follows the same craftsman from batch to batch. */
+export function readWorkedBatch(components: Readonly<Record<string, unknown>>): WorkedBatch | undefined {
+  const cycles = (components.Production as { cycles?: unknown } | undefined)?.cycles;
+  if (!Array.isArray(cycles)) return undefined;
+  let first = Infinity;
+  let batch: WorkedBatch | undefined;
+  for (const { startedAt, duration, operator } of cycles as readonly Record<string, unknown>[]) {
+    // Only a batch being worked holds `startedAt`: its clock stops while the operator is away.
+    if (typeof startedAt !== 'number' || typeof duration !== 'number') continue;
+    const by = typeof operator === 'number' ? operator : Number.MAX_SAFE_INTEGER;
+    if (by >= first) continue;
+    first = by;
+    batch = { from: startedAt, ticks: duration };
+  }
+  return batch;
 }
 
 function readResourceGood(components: Readonly<Record<string, unknown>>): number | undefined {

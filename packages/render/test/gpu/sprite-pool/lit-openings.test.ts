@@ -109,7 +109,7 @@ describe('LitOpenings', () => {
     const lit = new LitOpenings(asPages);
     const pe = house();
     const shown = (level: number, share: number) => {
-      draw(lit, () => lit.show(pe, works, HOUSE, level, WHOLE, { share, seconds: 0 }));
+      draw(lit, () => lit.show(pe, works, HOUSE, level, WHOLE, { share, flash: 0 }));
       return (pe.container.children[2] as Container).children.map(({ alpha }) => alpha);
     };
     expect(shown(FULL_NIGHT, 0)).toEqual([1, 0]);

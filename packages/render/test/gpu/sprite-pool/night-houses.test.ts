@@ -3,7 +3,7 @@ import { Container, TextureSource } from 'pixi.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LightSiteList } from '../../../src/data/lighting/light-sites.js';
 import { bodyLights } from '../../../src/data/lighting/night-openings.js';
-import { WORK_LIGHT_OUT_TICKS, WORK_LIGHT_UP_TICKS } from '../../../src/data/lighting/work-light.js';
+import { FLASH_BURST_TICKS, FLASH_CUT_TICKS } from '../../../src/data/lighting/work-light.js';
 import type { ElevationField } from '../../../src/data/terrain/index.js';
 import { type PoolFrame, SpritePool } from '../../../src/gpu/sprite-pool/index.js';
 import type { SpriteSheet } from '../../../src/gpu/textures/sprite-sheet.js';
@@ -24,6 +24,7 @@ const DOORWAY: NightOpening = { kind: 'door', outline: [0, -20, 8, -20, 8, -4, 0
 const DOOR = bodyLights([DOORWAY]);
 const WORK_DOOR = bodyLights([{ ...DOORWAY, workColours: ['#40a0ff'] }]);
 const WORKER = 2;
+const BATCH_TICKS = 400;
 
 function sheet(lights = DOOR): SpriteSheet {
   const atlas = {
@@ -107,11 +108,11 @@ describe('SpritePool - a house at night', () => {
   it('shines in its work colour by day while someone crafts inside, and casts it on nothing', () => {
     const layer = new Container();
     const pool = new SpritePool(layer, new TextureCache(), sheet(WORK_DOOR));
-    const craft = { effect: { kind: 'produce' }, targetEntity: 1, duration: 100 };
+    /** A begun batch, whose clock runs only while its operator works it. */
     const nodeAt = (tick: number, crafting: boolean) => {
-      const house = { Building: {}, ...(crafting ? { Production: {} } : {}) };
-      const worker = { Settler: {}, Resting: { at: 1 }, ...(crafting ? { CurrentAtomic: craft } : {}) };
-      pool.reconcile(frameOf(snapshotOf([entity(1, 0, 0, house), entity(WORKER, 0, 0, worker)]), tick));
+      const batch = { operator: WORKER, duration: BATCH_TICKS, ...(crafting ? { startedAt: 0 } : {}) };
+      const house = { Building: {}, Production: { cycles: [batch] } };
+      pool.reconcile(frameOf(snapshotOf([entity(1, 0, 0, house)]), tick));
       const out = new LightSiteList();
       pool.lightNight(0, out);
       expect(out.sites).toHaveLength(0);
@@ -119,10 +120,9 @@ describe('SpritePool - a house at night', () => {
       return body.find((node) => node.constructor === Container);
     };
     expect(nodeAt(0, false)).toBeUndefined();
-    expect(nodeAt(1, true)).toBeDefined();
-    const [lamp, work] = nodeAt(1 + WORK_LIGHT_UP_TICKS, true)?.children ?? [];
+    const [lamp, work] = nodeAt(FLASH_BURST_TICKS, true)?.children ?? [];
     expect([lamp?.alpha, work?.tint]).toEqual([0, 0x40a0ff]);
     expect(work?.alpha).toBeGreaterThan(0.5);
-    expect(nodeAt(1 + WORK_LIGHT_UP_TICKS + WORK_LIGHT_OUT_TICKS, false)).toBeUndefined();
+    expect(nodeAt(FLASH_BURST_TICKS + FLASH_CUT_TICKS, false)).toBeUndefined();
   });
 });
