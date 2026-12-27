@@ -92,11 +92,19 @@ export interface ScopedEntry {
   readonly nations: readonly KnowledgeTribe[];
 }
 
+/** The goods only a house's own work counts in, which nobody makes to have: the charge of a pyramid and the
+ *  animal a hunters' hut dresses. */
+const workingGoods = (base: KnowledgeBase): ReadonlySet<number | undefined> =>
+  new Set(base.content.buildings.flatMap(({ sandstorm, game }) => [sandstorm?.chargeGood, game?.good]));
+
 /** Every good, vehicle, house and trade kept to some nations; a vehicle's good and yard are the vehicle. */
 function scopedEntries(base: KnowledgeBase): readonly ScopedEntry[] {
   const vehicles = new Set(base.vehicles.map((vehicle) => vehicle.id));
+  const working = workingGoods(base);
   const refs: readonly EntryRef[] = [
-    ...base.goods.flatMap(({ id }) => (vehicles.has(id) ? [] : [{ kind: 'good', id } as const])),
+    ...base.goods.flatMap(({ id, typeId }) =>
+      vehicles.has(id) || working.has(typeId) ? [] : [{ kind: 'good', id } as const],
+    ),
     ...base.vehicles.map(({ id }) => ({ kind: 'vehicle', id }) as const),
     ...base.buildings.flatMap(({ id }) => (vehicles.has(id) ? [] : [{ kind: 'building', id } as const])),
     ...base.jobs.map(({ id }) => ({ kind: 'job', id }) as const),
@@ -130,7 +138,6 @@ const GOODS_IN_ORDER: readonly string[] = [
   'poison',
   'greek_fire',
   'balm_heal',
-  'wrath_of_set',
 ];
 
 const goodRank = ({ ref }: ScopedEntry): number => {

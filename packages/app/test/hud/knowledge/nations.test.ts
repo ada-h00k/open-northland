@@ -1,14 +1,43 @@
 import { BYZANTINE } from '@open-northland/content/catalog/civilizations';
+import { type BuildingType, HouseGame, SandstormPower } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   FRANK,
+  GOOD,
   HOUSE,
   knowledgeContent,
   nationScopedContent,
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
-import { entryNations, nationHas, nationHoldings, scopedWorks } from '../../../src/hud/knowledge/nations.js';
+import {
+  entryNations,
+  nationGoods,
+  nationHas,
+  nationHoldings,
+  scopedWorks,
+} from '../../../src/hud/knowledge/nations.js';
+
+const STORM = SandstormPower.parse({
+  chargeGood: GOOD.bread,
+  chargeFull: 1,
+  radius: 1,
+  coreRadius: 1,
+  callRadius: 1,
+  gatherSeconds: 1,
+  seconds: 1,
+  walkPacePct: 50,
+  attackPacePct: 50,
+  shotLossPct: 50,
+});
+const GAME = HouseGame.parse({
+  good: GOOD.bread,
+  signsPerAnimal: 1,
+  skillPct: 0,
+  signs: [{ landscapeType: 1, atomic: 1, times: 1 }],
+  tribes: [1],
+  hunterSharePct: [100],
+});
 
 describe('nation-only entries', () => {
   it('keeps a refused good, and a vehicle by its good or its yard, to the nations that admit it', () => {
@@ -54,6 +83,19 @@ describe('nation-only entries', () => {
       'job:smith',
       'vehicle:handcart',
     ]);
+  });
+
+  it('names no good that only counts in the work of one house', () => {
+    const content = nationScopedContent();
+    const goodsWith = (work: Partial<BuildingType>) => {
+      const buildings = content.buildings.map((house) =>
+        house.typeId === HOUSE.smithy ? { ...house, ...work } : house,
+      );
+      return nationGoods(createKnowledgeBase({ ...content, buildings })).map(({ ref }) => ref.id);
+    };
+    expect(goodsWith({})).toEqual(['bread']);
+    expect(goodsWith({ sandstorm: STORM })).toEqual([]);
+    expect(goodsWith({ game: GAME })).toEqual([]);
   });
 
   it('scopes nothing no nation admits', () => {
