@@ -23,6 +23,7 @@ import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
 import { fighterWeaponClass } from '../../ai-shared/military/census.js';
 import { garrisonSlots } from '../../ai-shared/military/defence/posts.js';
+import { seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
 import { isBareSoldier } from '../../assistant/index.js';
@@ -70,6 +71,12 @@ const GARRISON_INTENTS: readonly AssistantRecruitIntent[] = ['trainSoldiers', ..
 /** The army floor's smallest size (authored): twice the smallest wave the campaign sends, so one band
  *  can march while another still holds the door. */
 export const ARMY_FLOOR_MIN = 2 * WAVE_MIN_SOLDIERS;
+
+/** The most men a seat that plays for ground, with no weapon to give and no shop to make one, keeps under
+ *  arms bare-handed (authored): one floor's worth guards the doors, and every man past it is a worker the
+ *  seat never gets back. The guard of the ground sets such a seat's floor high, and seats without a smithy
+ *  turned 40 men into idle fists against it. */
+const BARE_ARMY_MAX = ARMY_FLOOR_MIN;
 
 /** The settlers at home per soldier of the {@link claimArmyCore}, up to {@link ARMY_FLOOR_MIN} soldiers
  *  (authored): seats of up to 150 settlers were seen without one soldier half an hour past the peace, tens of
@@ -355,7 +362,10 @@ function claimSoldiers(
   const classes = arms.classesFor(barracks, next);
   if (classes.length === 0) return NO_CLAIM;
   const armed = classes.some(isWeaponIntent);
-  const claim = armed ? Math.min(wanted, armsToSpare(arms, next, classes) - claimed) : wanted;
+  const claim = Math.min(
+    wanted,
+    (armed ? armsToSpare(arms, next, classes) : bareRoom(world, arms, player)) - claimed,
+  );
   if (claim <= 0) return NO_CLAIM;
   const men: Entity[] = [];
   while (men.length < claim) {
@@ -470,6 +480,14 @@ function armsToSpare(arms: GarrisonArms, next: Entity, classes: readonly Assista
   return Math.max(0, units - arms.bare().length);
 }
 
+/** How many more men a seat that arms nobody may drill: on a map won by holding ground {@link BARE_ARMY_MAX}
+ *  less its bare soldiers and the recruits still in drill, elsewhere as many as it can spare. */
+function bareRoom(world: World, arms: GarrisonArms, player: number): number {
+  if (!seatPlaysForGround(world, player)) return Number.POSITIVE_INFINITY;
+  const drilling = bookedByIntent(world, arms.bookings()).get('trainSoldiers') ?? 0;
+  return Math.max(0, BARE_ARMY_MAX - arms.bare().length - drilling);
+}
+
 /** The seat's barracks when it may drill at all: the military module runs, the content has a soldier
  *  trade, and a barracks stands, since the drill is the seat's only route to a soldier. */
 function drillFloorOf(world: World, ctx: SystemContext, player: number): Entity | null {
@@ -516,7 +534,8 @@ function armyOnHand(world: World, ctx: SystemContext, player: number, bookings: 
  * (`counter - bookings`) sums to exactly that number. Each man goes to the armable class furthest below
  * its nation's part of the field ({@link fieldedByIntent}, `strategy/nation-lean.ts`), the earlier class on
  * a tie, and no class takes more men than its {@link weaponRoom}. A seat that can arm none of them leaves its
- * bare soldiers as they stand and drafts by {@link draftingClasses}' fallback: `trainSoldiers`, or nobody.
+ * bare soldiers as they stand and drafts by {@link draftingClasses}' fallback: `trainSoldiers`, up to
+ * {@link bareRoom} of them, or nobody.
  */
 function standingOrder(
   world: World,
@@ -566,7 +585,11 @@ function standingOrder(
     wants.set('trainBow', (wants.get('trainBow') ?? 0) + towerBows);
     room.set('trainBow', (room.get('trainBow') ?? 0) - towerBows);
   }
-  shareOut(allowance - Math.max(0, towerBows), classes, parts, fielded, wants, room);
+  const armless = classes.every((intent) => !isWeaponIntent(intent));
+  const drafted = armless
+    ? Math.min(allowance, bareRoom(world, arms, player))
+    : allowance - Math.max(0, towerBows);
+  shareOut(drafted, classes, parts, fielded, wants, room);
   return wants;
 }
 

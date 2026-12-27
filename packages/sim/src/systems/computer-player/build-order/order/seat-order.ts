@@ -324,8 +324,10 @@ export const DEFENCE_LINES: readonly BuildLineId[] = ['military', 'weapons', 'ar
  *  within the barracks' lead ({@link BARRACKS_LEAD_TICKS}), the one clock its military buildings keep, or
  *  defends against a stronger enemy once `deadlineNear` (the clock within that lead of its military
  *  deadline). Owner ruling, food before arms: a stronger enemy the peace still holds off leaves the economy
- *  first. A seat that prepares only because it is still building up keeps its economy first. */
+ *  first. A seat that prepares only because it is still building up keeps its economy first, but on a map
+ *  won by holding an area: there its army must stand ready when the deadline passes. */
 export function defenceFirst(military: DeepReadonly<MilitaryStrategyState>, deadlineNear: boolean): boolean {
+  if (deadlineNear && military.evidence.includes('holdAimed')) return true;
   if (military.posture === 'defend' && (deadlineNear || military.evidence.includes('underAttack')))
     return true;
   if (military.posture === 'prepare' && military.evidence.includes('forecastThreat')) return true;

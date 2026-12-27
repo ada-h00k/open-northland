@@ -6,6 +6,7 @@ import { SpareForce } from '../../../../src/systems/ai-shared/workforce/pool.js'
 import { AI_PROFILES } from '../../../../src/systems/computer-player/difficulty.js';
 import {
   ARMY_FLOOR_LEAD_TICKS,
+  ARMY_FLOOR_MIN,
   claimArmyFloor,
   garrisonArms,
 } from '../../../../src/systems/computer-player/workforce/garrison.js';
@@ -36,6 +37,19 @@ const IDLE_MEN = 5;
 /** A barracks clear of the headquarters. */
 const BARRACKS_AT = { x: HQ_X + 10, y: HQ_Y };
 
+/** Puts the seat's last posture review at defending on `evidence`. */
+function standDefending(sim: Simulation, evidence: MilitaryRule[]): void {
+  const carrier = aiControlEntity(sim.world, SEAT);
+  const military = carrier === null ? undefined : sim.world.tryGet(carrier, ComputerStrategy)?.military;
+  if (carrier === null || military === undefined) throw new Error('setup: no strategy');
+  sim.world.mut(carrier, ComputerStrategy).military = {
+    ...military,
+    challenger: null,
+    posture: 'defend',
+    evidence,
+  };
+}
+
 describe('the army floor before its lead', () => {
   /** A seat with a barracks, a sword in store and idle men, its deadline twice the floor's lead away. */
   function earlySeat(): { sim: Simulation; ctx: SystemContext } {
@@ -62,18 +76,6 @@ describe('the army floor before its lead', () => {
     return { sim, ctx: { ...ctxOf(sim, sim.tick), content } };
   }
 
-  function standDefending(sim: Simulation, evidence: MilitaryRule[]): void {
-    const carrier = aiControlEntity(sim.world, SEAT);
-    const military = carrier === null ? undefined : sim.world.tryGet(carrier, ComputerStrategy)?.military;
-    if (carrier === null || military === undefined) throw new Error('setup: no strategy');
-    sim.world.mut(carrier, ComputerStrategy).military = {
-      ...military,
-      challenger: null,
-      posture: 'defend',
-      evidence,
-    };
-  }
-
   function claimed(sim: Simulation, ctx: SystemContext): number {
     const men = ownedSettlers(sim.world, SEAT);
     const arms = garrisonArms(sim.world, ctx, SEAT, AI_PROFILES.hard);
@@ -86,6 +88,32 @@ describe('the army floor before its lead', () => {
     expect(claimed(sim, ctx)).toBe(0);
     standDefending(sim, ['underAttack']);
     expect(claimed(sim, ctx)).toBeGreaterThan(0);
+  });
+});
+
+describe('the draft of a seat with no weapon and no shop to make one', () => {
+  it('drills no more bare-handed men than the smallest army floor where the map is won by holding ground', () => {
+    const content = armedContent();
+    const sim = new Simulation({ seed: 1, content, map: grassNodeMap(128, 32) });
+    for (const [type, at] of [
+      [HQ_TYPE, { x: HQ_X, y: HQ_Y }],
+      [BARRACKS_TYPE, BARRACKS_AT],
+    ] as const) {
+      sim.enqueueSetup({
+        kind: 'placeBuilding',
+        ...placing(sim.content, type, VIKING),
+        ...at,
+        owner: SEAT,
+      });
+    }
+    spawnMen(sim, 4 * ARMY_FLOOR_MIN, CIVILIST);
+    makeAiSeat(sim, SEAT);
+    sim.step();
+    standDefending(sim, ['holdAimed']);
+    const drills = collectModule
+      .run(sim.world, { ...ctxOf(sim, sim.tick), content }, SEAT)
+      .flatMap((c) => (c.kind === 'setAssistantCounter' && c.counter === 'trainSoldiers' ? [c.value] : []));
+    expect(drills).toEqual([ARMY_FLOOR_MIN]);
   });
 });
 
