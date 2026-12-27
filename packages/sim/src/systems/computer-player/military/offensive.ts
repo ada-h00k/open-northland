@@ -138,7 +138,7 @@ export function runOffensive(
     limit: number,
     edge: Share,
   ): CampaignObjective | null => {
-    const cost = costFor(men, catapults, edge);
+    const cost = costFor(men, catapults, edge, true);
     return campaign.objective((o) => cost(o) < limit);
   };
   const marchers = liveMarchers(world, barracks);
@@ -313,7 +313,8 @@ function flagStandOf(world: World, terrain: TerrainGraph, barracks: Entity): Nod
 
 /** What each objective would cost a body of men ({@link assaultCost}), the seat's picture of each enemy's
  *  defence built once per decision, when first asked for, his field army alone unless it `countsHouses`.
- *  `catapults` go with the men, and `edge` scales his field army ({@link assaultCost}). */
+ *  `catapults` go with the men, and `edge` scales his field army ({@link assaultCost}), the one expected of him
+ *  while they are only `settingOut` ({@link TownDefence.expectedPoints}). */
 function assaultCosts(
   world: World,
   ctx: SystemContext,
@@ -325,21 +326,26 @@ function assaultCosts(
   men: readonly Entity[],
   catapults: readonly Entity[],
   edge: Share,
+  settingOut?: boolean,
 ) => (objective: CampaignObjective) => number {
   const nation = houseNationOf(ctx.content, world.get(barracks, Building));
   const defences = new Map<number, TownDefence>();
   const defenceOf = (owner: number): TownDefence => {
     let defence = defences.get(owner);
     if (defence === undefined) {
-      const believed = believedTownDefence(world, ctx, player, owner, nation);
+      const believed = believedTownDefence(world, ctx, player, owner, nation, countsHouses);
       defence = countsHouses ? believed : { ...believed, strongholds: [] };
       defences.set(owner, defence);
     }
     return defence;
   };
-  return (men, catapults, edge) => {
+  return (men, catapults, edge, settingOut = false) => {
     const force = assaultForceOf(world, ctx, men, catapults);
-    return ({ owner, node }) => assaultCost(force, defenceOf(owner), nodeOf(terrain, node), edge);
+    return ({ owner, node }) => {
+      const { fieldPoints, expectedPoints, strongholds } = defenceOf(owner);
+      const field = settingOut ? expectedPoints : fieldPoints;
+      return assaultCost(force, field, strongholds, nodeOf(terrain, node), edge);
+    };
   };
 }
 

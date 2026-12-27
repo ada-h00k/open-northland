@@ -6,6 +6,11 @@ import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
 import { seatRaiders } from '../../../src/systems/ai-shared/military/defence/index.js';
 import { ownedBuildings } from '../../../src/systems/ai-shared/seat-roster.js';
 import { campaignObjective, waveBandAt } from '../../../src/systems/computer-player/index.js';
+import { FORCE_PEAK_HALF_LIFE_TICKS } from '../../../src/systems/computer-player/knowledge/intel/update.js';
+import {
+  believedTownDefence,
+  type TownDefence,
+} from '../../../src/systems/computer-player/military/assault-cost.js';
 import {
   believedDefendingPoints,
   strongestBelievedEnemy,
@@ -25,6 +30,7 @@ import {
   makeAiSeat,
   placeHq,
   SEAT,
+  SPEARMAN,
   STOCK_TYPE,
   TOWER_TYPE,
   UNARMED,
@@ -44,6 +50,8 @@ const ARMY_SIGHT_RADIUS = 8;
 /** More than the opening wave band, so a counted army never reads as the unknown default. */
 const FIGHTERS = 9;
 const RALLY = { x: 30, y: 30 };
+const OWN_AT = { x: 6, y: 34 };
+const CIVILIAN = 6;
 
 /** A computer seat (or, with `computerEnabled` false, a map-AI seat) and another seat holding one start
  *  building of `startType`, scanned before anything else is placed. */
@@ -83,6 +91,14 @@ function spawnFighters(sim: Simulation): void {
       tribe: VIKING,
       owner: OTHER,
     });
+  }
+  sim.step();
+}
+
+function spawnOwn(sim: Simulation, jobType: number, count: number): void {
+  for (let i = 0; i < count; i++) {
+    const at = { x: OWN_AT.x + 2 * (i % 10), y: OWN_AT.y + 2 * Math.floor(i / 10) };
+    sim.enqueueSetup({ kind: 'spawnSettler', jobType, ...at, tribe: VIKING, owner: SEAT });
   }
   sim.step();
 }
@@ -163,6 +179,28 @@ describe('computer seat reads under fog of war', () => {
     const points = armyPoints(sim, ctx);
     expect(believedDefendingPoints(sim.world, ctx, SEAT, OTHER, own)).toBe(points);
     expect(strongestBelievedEnemy(sim.world, ctx, SEAT)).toEqual({ men: FIGHTERS, points });
+  });
+});
+
+describe('the army a town is expected to have', () => {
+  /** What a seat of `civilians` and one soldier reckons with in a town of {@link FIGHTERS}, looking at `sight`. */
+  function defence(civilians: number, expects: boolean, sight?: { x: number; y: number }): TownDefence {
+    const sim = fogSim(STOCK_TYPE);
+    spawnOwn(sim, SPEARMAN, 1);
+    spawnOwn(sim, CIVILIAN, civilians);
+    spawnFighters(sim);
+    const fog = fogOfWar(sim);
+    if (sight !== undefined) lookAt(fog, sight);
+    // Late enough for whatever the setup's steps saw to be stale.
+    const later = { ...fogCtx(sim, fog), tick: 2 * FORCE_PEAK_HALF_LIFE_TICKS };
+    return believedTownDefence(sim.world, later, SEAT, OTHER, VIKING, expects);
+  }
+
+  it('is as large as a town like the seat’s own has until the seat looks at it, on the hard level alone', () => {
+    const { expectedPoints } = defence(100, true);
+    expect(expectedPoints).toBeGreaterThan(defence(50, true).expectedPoints);
+    expect(defence(100, false).expectedPoints).toBe(0);
+    expect(defence(100, true, OTHER_START).expectedPoints).toBe(0);
   });
 });
 
