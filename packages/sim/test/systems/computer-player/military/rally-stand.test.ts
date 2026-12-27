@@ -14,7 +14,7 @@ import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
-import { BARRACKS_TYPE, HOME_TYPE, HQ_TYPE, SEAT, VIKING } from '../support.js';
+import { BARRACKS_TYPE, HOME_TYPE, HQ_TYPE, SEAT, SPEARMAN, VIKING } from '../support.js';
 
 /** Where a computer seat keeps its barracks' rally flag while no tower of its own is manned. */
 
@@ -122,5 +122,23 @@ describe('rallyOrders', () => {
       sim.step();
       expect(orderedRally(sim, ctx)).toEqual([{ kind: 'clearRallyPoint', building: barracks }]);
     }
+  });
+
+  it('takes the flag away while more of the enemy than of its own men stand there', () => {
+    const { sim, ctx, barracks } = setup();
+    const plant = orderedRally(sim, ctx)[0];
+    if (plant?.kind !== 'setRallyPoint') throw new Error('expected a rally order');
+    sim.enqueueSetup(plant);
+    const band = (owner: number, count: number, y: number): void => {
+      for (let i = 0; i < count; i++) {
+        const at = { x: plant.x + 2 * i, y };
+        sim.enqueueSetup({ kind: 'spawnSettler', jobType: SPEARMAN, ...at, tribe: VIKING, owner });
+      }
+      sim.step();
+    };
+    band(RIVAL, 5, plant.y - 6);
+    expect(orderedRally(sim, ctx)).toEqual([{ kind: 'clearRallyPoint', building: barracks }]);
+    band(SEAT, 6, plant.y + 6);
+    expect(orderedRally(sim, ctx)).toEqual([]);
   });
 });

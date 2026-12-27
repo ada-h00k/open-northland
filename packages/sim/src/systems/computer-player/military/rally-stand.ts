@@ -3,15 +3,18 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance, nodeManhattan } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { holdAreaOf } from '../../ai-shared/hold-ground.js';
+import { seatRaiders } from '../../ai-shared/military/defence/index.js';
 import { seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import { anchorNodeOf, towardNode } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
+import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { rallyNodeOf } from '../../orders/rally-point.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { seatBarracksOf, seatBaseOf } from '../base.js';
 import { enemiesSurround } from '../build-order/ground/front.js';
 import { nearestEnemyBuilding } from '../sea-route.js';
 import { forecastAttackOrigin } from './deadline.js';
+import { isLiveFighter, unitPoints } from './points.js';
 import { type StandGround, templeStationToward } from './temple-station.js';
 import { towerStandToward } from './tower-stand.js';
 
@@ -31,8 +34,8 @@ const RALLY_MOVE_SLACK_NODES = 16;
  * enemy's ground: a rival living next door leaves the army by the door. A seat that plays for an area stands
  * out of every enemy house's bows besides. A seat with a temple keeps the flag inside its reach, on the spot
  * of it nearest that stand (owner ruling: the waiting army stands blessed, its hitpoints past their max),
- * even past its towers' reach. Null with no stand, without a base, and while enemies surround a seat with no
- * area to play for.
+ * even past its towers' reach. Null with no stand, without a base, while enemies surround a seat with no area
+ * to play for, and while the stand is {@link overrun}.
  */
 function rallyStandOf(
   world: World,
@@ -55,7 +58,39 @@ function rallyStandOf(
   if (side === null) return null;
   const stand = frontStandOf(world, ctx, terrain, owned, baseAt, side, door, ground);
   if (stand === null || (held !== null && underEnemyBows(terrain, ground, stand))) return null;
-  return templeStationToward(terrain, ground, stand) ?? stand;
+  const at = templeStationToward(terrain, ground, stand) ?? stand;
+  return overrun(world, ctx, terrain, player, at) ? null : at;
+}
+
+/** How near a stand, in hex nodes, a fighter counts as standing at it (authored): two bow reaches. */
+const OVERRUN_NODES = 40;
+/** The fewest enemies that overrun a stand (authored): a raid's band; fewer are the home defence's to chase. */
+const OVERRUN_RAIDERS = 4;
+
+/**
+ * Whether the enemies the seat sees at `stand` outweigh its own men there. The barracks sends each man it arms to
+ * the flag by himself, so a flag left among them feeds them the army one at a time; gathered at the door it
+ * meets them whole. Costs the enemies the seat sees and, with enough of them there, its own fighters.
+ */
+function overrun(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  player: number,
+  stand: NodeId,
+): boolean {
+  const at = { hx: terrain.xOf(stand), hy: terrain.yOf(stand) };
+  const raiders = seatRaiders(world, ctx, terrain, player).filter(
+    (r) => hexDistance({ hx: r.x, hy: r.y }, at) <= OVERRUN_NODES,
+  );
+  if (raiders.length < OVERRUN_RAIDERS) return false;
+  let balance = 0;
+  for (const { entity } of raiders) balance += unitPoints(world, ctx, entity);
+  for (const e of ownedFightersOf(world, ctx.content, player)) {
+    const node = isLiveFighter(world, e) ? anchorNodeOf(world, e) : null;
+    if (node !== null && hexDistance(node, at) <= OVERRUN_NODES) balance -= unitPoints(world, ctx, e);
+  }
+  return balance > 0;
 }
 
 /** The stand on the side the attacks come from, before a temple draws it in. */
