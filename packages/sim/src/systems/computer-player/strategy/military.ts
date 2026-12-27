@@ -20,22 +20,21 @@ import type { DeepReadonly, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { holdAreaOf } from '../../ai-shared/hold-ground.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
+import { TOWER_POST_STRENGTH } from '../../ai-shared/military/census.js';
 import { answerableRaid } from '../../ai-shared/military/defence/index.js';
 import type { SystemContext } from '../../context.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { seatBarracksOf } from '../base.js';
-import { AI_PROFILES, type Share, shareTimes } from '../difficulty.js';
+import { AI_PROFILES, computerProfileOf, type Share, shareTimes } from '../difficulty.js';
 import { holdsAboveAll } from '../ground-play.js';
 import { believedEnemyBuildings } from '../knowledge/intel/index.js';
 import { type SeatThreat, seatThreatsOf } from '../knowledge/map-intent/index.js';
 import { campaignObjective } from '../military/campaign.js';
-import {
-  believedDefendingPoints,
-  ownArmyPoints,
-  strongestBelievedEnemy,
-} from '../military/enemy-strength.js';
+import { knownDefendingPoints, ownArmyPoints, strongestBelievedEnemy } from '../military/enemy-strength.js';
+import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
 import { friendHoldsArea, postOf, stayingGuardians } from '../military/operations/hold-area.js';
-import { launchRatioReached, WAVE_GATHER_TICKS } from '../military/plan.js';
+import { ARMY_CAP_SOLDIERS, launchRatioReached, WAVE_GATHER_TICKS } from '../military/plan.js';
+import { COUNTED_ONCE } from '../military/points.js';
 import { seaRouteOf } from '../sea-route.js';
 import { type NationLean, seatNationLean } from './nation-lean.js';
 
@@ -61,6 +60,17 @@ const RARE_RAIDS: RaidCadence = {
   delayMaxTicks: minutes(60),
 };
 
+/**
+ * The soldiers a seat keeps per hundred of its civilians as its peace ends, and how many more every ten minutes
+ * past it (`workforce/garrison.ts`). Authored on what was measured: at the end of an hour's peace a seat of 75
+ * grown men had 13 under arms, half an hour on 57 of 100, and through that half hour half as many weapons again
+ * lay in store.
+ */
+export interface CallUp {
+  readonly atPeaceEndPct: number;
+  readonly perTenMinutesPct: number;
+}
+
 /** What a plan changes about the army, owner ruling for the direction, authored for the figures. */
 export interface PlanTuning {
   /** The seat turns to the attack once own points reach this share of the target owner's believed points; the
@@ -69,8 +79,12 @@ export interface PlanTuning {
   /** Multiplies the dearest assault a hard seat's wave sets out on (`AssaultRule.costLimit`); the lower
    *  levels' stands. */
   readonly assaultPrice: Share;
+  /** The fewest men a hard seat's wave sets out with; the lower levels' go from {@link WAVE_MIN_SOLDIERS}. */
+  readonly waveMen: number;
   /** Multiplies the difficulty's army floor share. */
   readonly floorShare: Share;
+  /** The army a hard seat calls up as its peace runs out, while it has arms for it. */
+  readonly callUp: CallUp;
   /** Of the difficulty's army cap, the part a seat that drafts to its cap drafts to. */
   readonly draftCapShare: Share;
   /** What the tower ring's defence wants divide by, in percent: below 100 rings more towers
@@ -84,7 +98,8 @@ export interface PlanTuning {
 const WHOLE: Share = { num: 1, den: 1 };
 
 /** Owner ruling: an aggressive seat attacks more often, from a smaller edge, with more army and fewer
- *  towers; a defensive one attacks only from a clear edge and rings more towers. Balanced keeps the
+ *  towers; a defensive one attacks only from a clear edge, late and heavy with no early drips, and rings more
+ *  towers. Balanced keeps the
  *  parity launch the computer player had before plans. More army means the whole draft cap: a floor half as
  *  high again drafted men who stood idle and unarmoured, and lost against the same plan without it. */
 const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
@@ -92,7 +107,9 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     launchRatio: { num: 4, den: 5 },
     // Measured: more waves a match, the first of them earlier, at an even score.
     assaultPrice: { num: 2, den: 1 },
+    waveMen: 18,
     floorShare: WHOLE,
+    callUp: { atPeaceEndPct: 25, perTenMinutesPct: 8 },
     draftCapShare: WHOLE,
     towerWantDivisorPct: 120,
     raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(6), delayMaxTicks: minutes(12) },
@@ -100,7 +117,9 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
   defensive: {
     launchRatio: { num: 3, den: 2 },
     assaultPrice: WHOLE,
+    waveMen: 40,
     floorShare: WHOLE,
+    callUp: { atPeaceEndPct: 17, perTenMinutesPct: 8 },
     draftCapShare: { num: 4, den: 5 },
     towerWantDivisorPct: 80,
     raidCadence: { seatChancePct: 75, delayMinTicks: minutes(10), delayMaxTicks: minutes(20) },
@@ -108,7 +127,9 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
   harasser: {
     launchRatio: WHOLE,
     assaultPrice: WHOLE,
+    waveMen: 18,
     floorShare: WHOLE,
+    callUp: { atPeaceEndPct: 20, perTenMinutesPct: 8 },
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
     raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(2), delayMaxTicks: minutes(5) },
@@ -116,7 +137,9 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
   balanced: {
     launchRatio: WHOLE,
     assaultPrice: WHOLE,
+    waveMen: 24,
     floorShare: WHOLE,
+    callUp: { atPeaceEndPct: 20, perTenMinutesPct: 8 },
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
     raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(8), delayMaxTicks: minutes(16) },
@@ -208,10 +231,10 @@ export type HoldAim = 'aboveAll' | 'whenSafe';
  * time, else with an area to hold `aboveAll` prepare: the army builds up for the hold and goes nowhere else,
  * whoever is the stronger, since what the hold meets is weighed at the area. Else defend against a clearly
  * stronger enemy, else with an area to hold `whenSafe` prepare. Else attack once own points reach the plan's
- * edge over the target's owner, or for a defensive seat whose target lies over the sea once its army reaches
- * {@link DEFENSIVE_SEA_ARMY_MEN} at parity (harass for the harasser), else harass a known raid target, else
- * prepare while building up. `held` is the current
- * posture, which widens its own thresholds. Pure; `evidence` lists every rule that fired.
+ * edge over the target's owner, or parity with an army of {@link ARMY_CAP_SOLDIERS}
+ * ({@link DEFENSIVE_SEA_ARMY_MEN} for a defensive seat whose target lies over the sea) (harass for the
+ * harasser), else harass a known raid target, else prepare while building up. `held` is the current posture,
+ * which widens its own thresholds. Pure; `evidence` lists every rule that fired.
  */
 export function selectPosture(
   plan: MilitaryPlan,
@@ -243,12 +266,11 @@ export function selectPosture(
   );
   // An attack it holds keeps the same band below the sea army and parity as the launch edge.
   const hold = held === 'attack' ? ATTACK_HOLD_SHARE : WHOLE;
+  const bigArmy = plan === 'defensive' && inputs.targetOverSea ? DEFENSIVE_SEA_ARMY_MEN : ARMY_CAP_SOLDIERS;
   const outgrown = fire(
     'armyOutgrown',
     !ratio &&
-      plan === 'defensive' &&
-      inputs.targetOverSea &&
-      inputs.ownMen * hold.den >= DEFENSIVE_SEA_ARMY_MEN * hold.num &&
+      inputs.ownMen * hold.den >= bigArmy * hold.num &&
       targetPoints !== null &&
       launchRatioReached(ownPoints, targetPoints, hold),
   );
@@ -363,6 +385,7 @@ function seaTargetOwner(world: World, ctx: SystemContext, seat: number): number 
 export function postureInputsOf(world: World, ctx: SystemContext, seat: number): PostureInputs {
   const army = ownArmyPoints(world, ctx, seat);
   const own = army.points;
+  const armyProfile = computerProfileOf(world, seat).army;
   const terrain = ctx.terrain;
   let targetOwner: number | null = null;
   let targetOverSea = false;
@@ -384,7 +407,17 @@ export function postureInputsOf(world: World, ctx: SystemContext, seat: number):
     ownMen: army.men,
     targetOwner,
     targetOverSea,
-    targetPoints: targetOwner === null ? null : believedDefendingPoints(world, ctx, seat, targetOwner, own),
+    // A seat whose assaults count the houses weighs the enemy's tower posts there, not twice.
+    targetPoints:
+      targetOwner === null
+        ? null
+        : (knownDefendingPoints(
+            world,
+            ctx,
+            seat,
+            targetOwner,
+            armyProfile.assault.countsHouses ? COUNTED_ONCE : TOWER_POST_STRENGTH,
+          ) ?? own),
     strongestPoints: strongestBelievedEnemy(world, ctx, seat, stayingGuardians(world, ctx, seat)).points,
     threatInTicks: nearestThreatIn(world, ctx, seat),
     underAttack,
@@ -442,6 +475,8 @@ export interface MilitaryOrders {
   readonly launchRatio: Share | null;
   /** Multiplies the difficulty's dearest assault. */
   readonly assaultPrice: Share;
+  /** The fewest men a wave sets out with. */
+  readonly waveMen: number;
   /** The army stays at home: no wave out, a marching one called back. */
   readonly holdHome: boolean;
   /** Raids on enemy workers may run (`military/operations/raid.ts`). */
@@ -454,6 +489,8 @@ export interface MilitaryOrders {
   readonly hold: HoldTuning | null;
   /** Multiplies the difficulty's army floor share. */
   readonly floorShare: Share;
+  /** The army the seat calls up as its peace runs out; null calls nobody. */
+  readonly callUp: CallUp | null;
   /** Of the difficulty's army cap, the part a seat that drafts to its cap drafts to. */
   readonly draftCapShare: Share;
   /** For the build order's tower lanes: what their defence wants divide by, in percent (`PlanTuning`). */
@@ -469,12 +506,14 @@ const UNDECIDED: MilitaryOrders = {
   posture: null,
   launchRatio: WHOLE,
   assaultPrice: WHOLE,
+  waveMen: WAVE_MIN_SOLDIERS,
   holdHome: false,
   raidsAllowed: false,
   raidsRecalled: true,
   raidCadence: RARE_RAIDS,
   hold: null,
   floorShare: WHOLE,
+  callUp: null,
   draftCapShare: WHOLE,
   towerWantDivisorPct: PLAN_TUNING.balanced.towerWantDivisorPct,
   callsGatherers: false,
@@ -498,7 +537,15 @@ function lowerLevelOrders(plan: MilitaryPlan, orders: MilitaryOrders): MilitaryO
   const seatChancePct = plan === 'harasser' ? CERTAIN_PCT : RARE_RAIDS.seatChancePct;
   const floorShare =
     plan === 'aggressive' ? shareTimes(orders.floorShare, LOWER_LEVEL_AGGRESSIVE_FLOOR) : orders.floorShare;
-  return { ...orders, assaultPrice: WHOLE, raidCadence: { ...RARE_RAIDS, seatChancePct }, floorShare };
+  const raidCadence = { ...RARE_RAIDS, seatChancePct };
+  return {
+    ...orders,
+    assaultPrice: WHOLE,
+    waveMen: WAVE_MIN_SOLDIERS,
+    raidCadence,
+    floorShare,
+    callUp: null,
+  };
 }
 
 /** Whether a seat of `difficulty` playing `archetype` may send flank raids (owner ruling: the hard
@@ -532,12 +579,14 @@ export function ordersFor(
     // A defensive army too big to keep home lands from parity (DEFENSIVE_SEA_ARMY_MEN).
     launchRatio: holdHome ? null : evidence.includes('armyOutgrown') ? WHOLE : tuning.launchRatio,
     assaultPrice: tuning.assaultPrice,
+    waveMen: tuning.waveMen,
     holdHome,
     raidsAllowed,
     raidCadence: tuning.raidCadence,
     raidsRecalled: !raidsAllowed && !(flankSeat && !evidence.includes('outmatched')),
     hold: holdsIn(plan, posture, evidence) ? HOLD_TUNING[plan] : null,
     floorShare: holdHome ? shareTimes(tuning.floorShare, HOLD_FLOOR_SHARE) : tuning.floorShare,
+    callUp: tuning.callUp,
     draftCapShare: tuning.draftCapShare,
     towerWantDivisorPct: tuning.towerWantDivisorPct,
     callsGatherers: posture === 'prepare' && evidence.includes('forecastThreat'),

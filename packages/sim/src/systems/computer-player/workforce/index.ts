@@ -359,10 +359,12 @@ function runWorkforce(
           !isHome(world, ctx, focus) && fishFeedsWomen(world, ctx, player),
         );
   const arms = garrisonArms(world, ctx, player, profile);
+  const gatherers = calledGatherers(world, ctx, player, collectorsByGood, supply, apprentices);
   // The first soldiers come out of the reserve past its core even while open sites call for more hands.
   const armyCore = claimArmyCore(world, ctx, player, force, arms, profile, civilians, {
     men: upperReserve(reserve.reserved, reserveCap, 0),
     builderJob,
+    gatherers,
   });
   // The standing buildings' target crews and the gatherers the reached entries count come before the rest of
   // the army floor (authored): both are bounded by what stands, so a seat staffs every building it raised
@@ -384,7 +386,7 @@ function runWorkforce(
     {
       men: upperReserve(reserve.reserved, reserveCap, builderFloor).filter((e) => !armyCore.men.includes(e)),
       builderJob,
-      gatherers: calledGatherers(world, ctx, player, collectorsByGood, supply, apprentices),
+      gatherers: gatherers.filter((e) => !armyCore.men.includes(e)),
     },
     armyCore,
   );

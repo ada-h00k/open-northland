@@ -39,8 +39,9 @@ import { networkLimitAt } from '../../signposts/index.js';
 import { assistantCounterCommand } from '../assistant-counters.js';
 import { seatBarracksOf } from '../base.js';
 import { type ComputerProfile, type Share, shareOf } from '../difficulty.js';
+import { minutesToTicks } from '../game-phase.js';
 import { homeStockOf } from '../home-stock.js';
-import { BARRACKS_STANDS_BEFORE_TICKS, beforeDeadlineLead } from '../military/deadline.js';
+import { BARRACKS_STANDS_BEFORE_TICKS, beforeDeadlineLead, peaceDeadlineTick } from '../military/deadline.js';
 import { ownArmyPoints, strongestBelievedEnemy } from '../military/enemy-strength.js';
 import { isFitSoldier, NO_ARMOUR_WAIT } from '../military/fit.js';
 import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
@@ -86,6 +87,31 @@ const CIVILIANS_PER_CORE_SOLDIER = 10;
 /** How long before the seat's military deadline the army floor starts drafting: from when its barracks
  *  stands (owner ruling: the army ready by the deadline). */
 export const ARMY_FLOOR_LEAD_TICKS = BARRACKS_STANDS_BEFORE_TICKS;
+
+/** How long before the end of its peace a seat calls up its opening army (authored): time to drill, arm and form
+ *  up, while the hour before goes into the economy. A scripted attack forecast sooner is the towers' and the
+ *  army floor's to meet. */
+const CALL_UP_LEAD_TICKS = minutesToTicks(6);
+
+/** The most soldiers a seat calls up per hundred civilians (authored). */
+const MOST_CALLED_PCT = 60;
+const PERCENT = 100;
+
+/** The soldiers a seat of `civilians` calls up from {@link CALL_UP_LEAD_TICKS} before the end of its peace on,
+ *  by its military plan (`callUp`); 0 before that, and while no shop of its makes weapons: such a seat would
+ *  drill its people to fight with their fists. */
+function calledArmy(world: World, ctx: SystemContext, player: number, civilians: number): number {
+  const { callUp } = militaryOrdersOf(world, player);
+  if (callUp === null || !callsUp(world, ctx, player) || !weaponShopStands(world, ctx, player)) return 0;
+  const past = Math.max(0, ctx.tick - peaceDeadlineTick(world, player));
+  const grown = Math.floor((callUp.perTenMinutesPct * past) / minutesToTicks(10));
+  return Math.floor((civilians * Math.min(MOST_CALLED_PCT, callUp.atPeaceEndPct + grown)) / PERCENT);
+}
+
+function callsUp(world: World, ctx: SystemContext, player: number): boolean {
+  if (militaryOrdersOf(world, player).callUp === null) return false;
+  return ctx.tick >= peaceDeadlineTick(world, player) - CALL_UP_LEAD_TICKS;
+}
 
 /** Whether the army floor still waits: the clock lies more than {@link ARMY_FLOOR_LEAD_TICKS} before the
  *  seat's military deadline, which counts a forecast scripted attack, and no raid is on the settlement. A
@@ -310,9 +336,9 @@ export function claimArmyFloor(
 
 /**
  * The first soldiers of the army floor, one per {@link CIVILIANS_PER_CORE_SOLDIER} of the seat's `civilians`
- * up to {@link ARMY_FLOOR_MIN}. Called ahead of the target-tier posts, which take every man of a seat that
- * grows slowly, so the army is there when the peace ends (owner ruling: ready by the deadline). It opens
- * with the floor and claims under the same limits.
+ * up to {@link ARMY_FLOOR_MIN}, and the {@link calledArmy} once its peace runs out. Called ahead of the
+ * target-tier posts, which take every man of a seat that grows slowly, so the army is there when the peace
+ * ends (owner ruling: ready by the deadline). It opens with the floor and claims under the same limits.
  */
 export function claimArmyCore(
   world: World,
@@ -324,7 +350,10 @@ export function claimArmyCore(
   civilians: number,
   reserve: ReclaimableReserve,
 ): ArmyFloorClaim {
-  const size = Math.min(ARMY_FLOOR_MIN, Math.trunc(civilians / CIVILIANS_PER_CORE_SOLDIER));
+  const size = Math.max(
+    Math.min(ARMY_FLOOR_MIN, Math.trunc(civilians / CIVILIANS_PER_CORE_SOLDIER)),
+    calledArmy(world, ctx, player, civilians),
+  );
   return claimSoldiers(world, ctx, player, force, arms, profile, () => size, reserve, 0);
 }
 
@@ -385,8 +414,8 @@ function claimSoldiers(
 
 /**
  * The gatherers the army floor may call to arms while the seat prepares against a forecast attack within
- * its lead (`callsGatherers`, {@link militaryOrdersOf}): holders of a good whose stock lies at or above its
- * comfort line ({@link SeatSupply.lines}), the least practised first, never an apprentice, never a
+ * its lead (`callsGatherers`, {@link militaryOrdersOf}), or once it calls up its {@link calledArmy}: holders
+ * of a good whose stock lies at or above its comfort line ({@link SeatSupply.lines}), the least practised first, never an apprentice, never a
  * building good's last gatherer ({@link COLLECTED_GOOD_IDS}) and never a holder of a good the seat feeds
  * ahead ({@link fedAhead}): an iron-arms seat's iron stock is mostly its smithies' shelves. Owner ruling:
  * a seat whose every man holds a post still raises an army before a forecast attack. A soldier never turns
@@ -401,7 +430,7 @@ export function calledGatherers(
   supply: SeatSupply,
   apprentices: ReadonlySet<Entity>,
 ): readonly Entity[] {
-  if (!militaryOrdersOf(world, player).callsGatherers) return [];
+  if (!militaryOrdersOf(world, player).callsGatherers && !callsUp(world, ctx, player)) return [];
   const called: Entity[] = [];
   const index = contentIndex(ctx.content);
   for (const [goodType, holders] of [...collectorsByGood].sort(([a], [b]) => a - b)) {

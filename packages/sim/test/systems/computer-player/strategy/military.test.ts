@@ -18,6 +18,7 @@ import {
   PREPARE_LEAD_TICKS,
   selectPosture,
 } from '../../../../src/systems/computer-player/index.js';
+import { ARMY_CAP_SOLDIERS } from '../../../../src/systems/computer-player/military/plan.js';
 import { militaryOrdersOf } from '../../../../src/systems/computer-player/strategy/military.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
@@ -117,6 +118,13 @@ describe('plans by level', () => {
     expect(price('medium', 'aggressive')).toBe(price('medium', 'balanced'));
   });
 
+  it('sends a hard aggressive seat out early and a defensive one late and heavy, and the lower levels alike', () => {
+    const men = (difficulty: ComputerDifficulty, plan: MilitaryPlan) => orders(difficulty, plan).waveMen;
+    expect(men('hard', 'aggressive')).toBeLessThan(men('hard', 'balanced'));
+    expect(men('hard', 'balanced')).toBeLessThan(men('hard', 'defensive'));
+    expect(men('medium', 'aggressive')).toBe(men('medium', 'defensive'));
+  });
+
   it('drafts no larger army floor for a hard aggressive seat, as the lower levels do', () => {
     expect(floor('hard', 'aggressive')).toBe(floor('hard', 'balanced'));
     expect(floor('medium', 'aggressive')).toBeGreaterThan(floor('medium', 'balanced'));
@@ -167,6 +175,14 @@ describe('military posture', () => {
     );
     expect(lower.posture).toBe('defend');
     expect(ordersFor('balanced', lower.posture, lower.evidence).hold).toBeNull();
+  });
+
+  it('attacks from parity once the army is too big to keep at home, whatever edge its plan wants', () => {
+    const even = (ownMen: number) => selectPosture('defensive', inputs(ENEMY_POINTS, { ownMen }), null);
+    expect(even(ARMY_CAP_SOLDIERS - 1).posture).toBe('prepare');
+    const grown = even(ARMY_CAP_SOLDIERS);
+    expect(grown.posture).toBe('attack');
+    expect(ordersFor('defensive', grown.posture, grown.evidence).launchRatio).toEqual({ num: 1, den: 1 });
   });
 
   it('sends no wave and holds the army home while it defends or prepares', () => {

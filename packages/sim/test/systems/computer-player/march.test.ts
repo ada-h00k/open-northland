@@ -37,6 +37,7 @@ import {
   SIEGE_MARCH_MIN_CATAPULTS,
   SIEGE_TIMEOUT_TICKS,
 } from '../../../src/systems/computer-player/index.js';
+import { ordersFor } from '../../../src/systems/computer-player/strategy/military.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { interactionCell } from '../../../src/systems/settlers/targets/index.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
@@ -474,7 +475,8 @@ describe('military module - a marching wave through a save', () => {
 
   it('restores a wave on its way to the gathering point', () => {
     const sim = marchSim();
-    pack(sim, BAND, SPEARMAN);
+    // Enough for a wave of any plan the seat draws.
+    pack(sim, ordersFor('defensive', 'attack').waveMen, SPEARMAN);
     sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: true });
     sim.step();
     const barracks = barracksOf(sim);

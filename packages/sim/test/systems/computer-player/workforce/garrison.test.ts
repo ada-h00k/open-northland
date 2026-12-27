@@ -1,3 +1,4 @@
+import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { aiControlEntity, ComputerStrategy, type MilitaryRule } from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
@@ -5,8 +6,13 @@ import { ownedSettlers } from '../../../../src/systems/ai-shared/seat-roster.js'
 import { SpareForce } from '../../../../src/systems/ai-shared/workforce/pool.js';
 import { AI_PROFILES } from '../../../../src/systems/computer-player/difficulty.js';
 import {
+  type MilitaryOrders,
+  militaryOrdersOf,
+} from '../../../../src/systems/computer-player/strategy/military.js';
+import {
   ARMY_FLOOR_LEAD_TICKS,
   ARMY_FLOOR_MIN,
+  claimArmyCore,
   claimArmyFloor,
   garrisonArms,
 } from '../../../../src/systems/computer-player/workforce/garrison.js';
@@ -24,12 +30,14 @@ import {
   HQ_TYPE,
   HQ_X,
   HQ_Y,
+  JOINERY_TYPE,
   makeAiSeat,
   SEAT,
   SWORD,
   spawnMen,
   TOWER_TYPE,
   VIKING,
+  WOOD,
 } from '../support.js';
 
 /** Idle men enough for the floor's smallest claim. */
@@ -114,6 +122,49 @@ describe('the draft of a seat with no weapon and no shop to make one', () => {
       .run(sim.world, { ...ctxOf(sim, sim.tick), content }, SEAT)
       .flatMap((c) => (c.kind === 'setAssistantCounter' && c.counter === 'trainSoldiers' ? [c.value] : []));
     expect(drills).toEqual([ARMY_FLOOR_MIN]);
+  });
+});
+
+describe('the call-up as the peace ends', () => {
+  const MEN = 60;
+  const PEACE_UNTIL = 2 * ARMY_FLOOR_LEAD_TICKS;
+
+  /** The men a hard seat with a sword for each of them claims at `tick`; with `shop`, its joinery makes bows. */
+  function called(shop: boolean, tick: number): { men: number; orders: MilitaryOrders } {
+    const base = armedContent();
+    const recipe = {
+      inputs: [{ goodType: WOOD, amount: 1 }],
+      outputs: [{ goodType: shop ? BOW : WOOD, amount: 1 }],
+      ticks: 180,
+    };
+    const content = parseContentSet({
+      ...base,
+      buildings: base.buildings.map((b) => (b.typeId === JOINERY_TYPE ? { ...b, recipes: [recipe] } : b)),
+    });
+    const sim = aiSim(1, content);
+    const at = (type: number, x: number) => ({ ...placing(content, type, VIKING), x, y: HQ_Y, owner: SEAT });
+    const initialGoods = [{ good: SWORD, amount: MEN }];
+    sim.enqueueSetup({ kind: 'placeBuilding', ...at(HQ_TYPE, HQ_X), initialGoods });
+    sim.enqueueSetup({ kind: 'placeBuilding', ...at(BARRACKS_TYPE, BARRACKS_AT.x) });
+    sim.enqueueSetup({ kind: 'placeBuilding', ...at(JOINERY_TYPE, BARRACKS_AT.x + 10) });
+    sim.enqueueSetup({ kind: 'setPeaceTime', untilTick: PEACE_UNTIL, players: [SEAT] });
+    spawnMen(sim, MEN, CIVILIST);
+    makeAiSeat(sim, SEAT);
+    sim.step();
+    const ctx = { ...ctxOf(sim, tick), content };
+    const reserve = { men: [], builderJob: null };
+    const force = new SpareForce(ownedSettlers(sim.world, SEAT));
+    const arms = garrisonArms(sim.world, ctx, SEAT, AI_PROFILES.hard);
+    const { men } = claimArmyCore(sim.world, ctx, SEAT, force, arms, AI_PROFILES.hard, MEN, reserve);
+    return { men: men.length, orders: militaryOrdersOf(sim.world, SEAT) };
+  }
+
+  it('takes the share of its people its plan names, and only a few of a seat that makes no weapons', () => {
+    const { men, orders } = called(true, PEACE_UNTIL);
+    expect(men).toBe(Math.floor((MEN * (orders.callUp?.atPeaceEndPct ?? 0)) / 100));
+    const few = called(true, PEACE_UNTIL - ARMY_FLOOR_LEAD_TICKS).men;
+    expect(few).toBeLessThan(men);
+    expect(called(false, PEACE_UNTIL).men).toBe(few);
   });
 });
 

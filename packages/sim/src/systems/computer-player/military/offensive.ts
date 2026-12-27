@@ -27,15 +27,7 @@ import {
   type WaveAim,
   type WaveDecision,
 } from './march/index.js';
-import {
-  fightAgain,
-  gatherAt,
-  meleeCoreFor,
-  musterAround,
-  type Rally,
-  rallyAt,
-  WAVE_MIN_SOLDIERS,
-} from './muster.js';
+import { fightAgain, gatherAt, meleeCoreFor, musterAround, type Rally, rallyAt } from './muster.js';
 import { abandonWave, decideWave, type WaveCall } from './plan.js';
 import { raidedWaveRatio } from './raid-hold.js';
 import { strayRecallOrders } from './strays.js';
@@ -195,7 +187,7 @@ export function runOffensive(
   const limit = ownMen >= armyProfile.cap ? Math.max(costLimit, assault.fullArmyCostLimit) : costLimit;
   // One wave at a time: the next gathers at the door while the last one marches.
   const chosen =
-    marchOn.active || callable.length < WAVE_MIN_SOLDIERS
+    marchOn.active || callable.length < orders.waveMen
       ? null
       : affordable(callable, siegeTrainAt(world, ctx, player, nodeOf(terrain, home)), limit, launchRatio);
   const call: WaveCall = marchOn.active

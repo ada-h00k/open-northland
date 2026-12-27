@@ -11,10 +11,10 @@ import {
   Engagement,
   EquipOrder,
   endPeace,
-  markPlayerDead,
   type MilitaryPlan,
   type MilitaryPosture,
   MusterPlan,
+  markPlayerDead,
   Owner,
   PlayerOrder,
   Settler,
@@ -57,6 +57,7 @@ import {
   WAVE_MIN_SOLDIERS,
 } from '../../../src/systems/computer-player/index.js';
 import { campaignOf } from '../../../src/systems/computer-player/military/campaign.js';
+import { ordersFor } from '../../../src/systems/computer-player/strategy/military.js';
 import { dynamicBlockOverlay } from '../../../src/systems/footprint/index.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
@@ -495,14 +496,17 @@ describe('military module - the campaign', () => {
     expect(setOut('medium')).toBe(WAVE_MIN_SOLDIERS);
   });
 
-  /** A wave of {@link CERTAIN_WAVE} out on the enemy seat, `raiders` then standing at the seat's barracks and
+  /** The fewest men a hard seat of the balanced plan sends out. */
+  const BALANCED_WAVE = ordersFor('balanced', 'attack').waveMen;
+
+  /** A wave of {@link BALANCED_WAVE} out on the enemy seat, `raiders` then standing at the seat's barracks and
    *  its posture review answering them, its points at `edgePct` percent of its target's. */
   function raidedWave(
     raiders: number,
     homeMen: number,
     { difficulty = 'hard', edgePct = 100 }: { difficulty?: 'hard' | 'medium'; edgePct?: number } = {},
   ): boolean {
-    const sim = bandSim(CERTAIN_WAVE);
+    const sim = bandSim(BALANCED_WAVE);
     holdPosture(sim, 'balanced', 'attack');
     const carrier = setDifficulty(sim, difficulty);
     const tick = AI_PROFILES[difficulty].army.firstWaveFromTick;
@@ -524,6 +528,18 @@ describe('military module - the campaign', () => {
   it('calls a wave home for a raid the men at home do not outweigh, and for no lighter one', () => {
     expect(raidedWave(2, 4)).toBe(true);
     expect(raidedWave(4, 2)).toBe(false);
+  });
+
+  it('waits for the men its plan sends out at the least', () => {
+    const setsOut = (men: number): boolean => {
+      const sim = bandSim(men);
+      holdPosture(sim, 'balanced', 'attack');
+      run(sim);
+      run(sim, EAGER_SEED, WAVE_GATHER_TICKS);
+      return sim.world.has(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch);
+    };
+    expect(setsOut(BALANCED_WAVE - 1)).toBe(false);
+    expect(setsOut(BALANCED_WAVE)).toBe(true);
   });
 
   it('leaves it out under a light raid only while the seat keeps the edge that holds an attack', () => {
@@ -917,8 +933,8 @@ describe('military module - the live seat', () => {
   const MARCH_TICKS = 4000;
   /** Long enough for several decisions: an enabled seat calls its band in on its first one. */
   const OFF_WATCH_TICKS = 400;
-  /** A band cheap enough to run the whole schedule twice for the replay case. */
-  const WAR_BAND = 12;
+  /** A band big enough for a wave of any plan the seat draws. */
+  const WAR_BAND = ordersFor('defensive', 'attack').waveMen;
 
   /** An AI-driven seat with a barracks and a wave, and an enemy seat within marching reach. */
   function warSim(modules?: Partial<ComputerModuleEnables>): Simulation {

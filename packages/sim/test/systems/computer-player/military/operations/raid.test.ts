@@ -43,6 +43,7 @@ import { planSettlementDefence } from '../../../../../src/systems/ai-shared/mili
 import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
 import {
   militaryModule,
+  ordersFor,
   RAID_BAND_MEN,
   RAID_LOOK_EVERY_DECISIONS,
   selectPosture,
@@ -261,7 +262,8 @@ function onlyRaid(sim: Simulation): OperationView {
 
 describe('raid operations', () => {
   it('never shares a man with the wave the muster launches, nor with the home defence', () => {
-    const { sim, barracks } = raidWorld([EXPOSED], ARMY, SPEARMAN);
+    const wavers = ordersFor('harasser', 'harass').waveMen;
+    const { sim, barracks } = raidWorld([EXPOSED], RAID_BAND_MEN + wavers, SPEARMAN);
     decide(sim, LOOK);
     const raid = onlyRaid(sim);
     expect(raid.members).toHaveLength(RAID_BAND_MEN);
