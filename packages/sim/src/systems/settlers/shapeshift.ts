@@ -1,5 +1,7 @@
 import {
+  AccostRest,
   Age,
+  Agility,
   AnimalForm,
   AnimalRunning,
   Armor,
@@ -9,6 +11,7 @@ import {
   AttackOrder,
   addPerson,
   addWildlife,
+  BlessingOil,
   Building,
   BuildMode,
   Carrying,
@@ -19,7 +22,9 @@ import {
   ClaimAnimalOrder,
   CoinDrillOrder,
   CurrentAtomic,
+  CustomerWait,
   DeferredOrder,
+  DivineCare,
   Engagement,
   Equipment,
   type EquipmentData,
@@ -34,6 +39,8 @@ import {
   Frightened,
   Frost,
   FrostBlows,
+  GameBar,
+  GameTrail,
   Garrison,
   GraduateWait,
   HarvestFocus,
@@ -50,6 +57,7 @@ import {
   Marriage,
   MealBreak,
   MealBreakRetry,
+  Mending,
   Monster,
   MoveGoal,
   MoveSpeed,
@@ -70,13 +78,16 @@ import {
   Person,
   PickupClaim,
   PlayerOrder,
+  Poison,
   Position,
+  Rage,
   Residence,
   Resting,
   Rider,
   RouteMarch,
   RouteWalked,
   removeCurrentAtomic,
+  SandBlown,
   ScriptedLook,
   ScriptedName,
   Settler,
@@ -92,11 +103,15 @@ import {
   type StashedPersonState,
   Stranded,
   SupplyRun,
+  ThrowCooldown,
   TrainingOrder,
+  Unloaded,
   UnreachableGoals,
   UnreachableTargets,
   VisualScale,
   WalkFacing,
+  WalkRoot,
+  WalkToll,
   Wedding,
   WorkFlag,
   YardDeliveryRoute,
@@ -104,20 +119,24 @@ import {
 import { contentIndex } from '../../core/content-index.js';
 import type { Component, DeepReadonly, Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
-import { needLevel } from '../lifecycle/needs/levels.js';
+import { mutNeeds, needLevel } from '../lifecycle/needs/levels.js';
 import { unitHitpoints } from '../lifecycle/unit-health.js';
 import { ruledUnitPool } from '../match/strength-rules.js';
 import { animalHitpoints, isAnimalTribe, locomotionOf, MILITARY_MODE } from '../readviews/index.js';
 import { entityNode } from '../spatial/nodes.js';
 
 /** Components that belong to the person or to the current order, and are dropped on the way into an
- *  animal body. Durable bindings (job, home, marriage, flag, training, equip errand) stay. */
+ *  animal body, as is whatever works on the person's body for a while (a poison, a draught, a hold).
+ *  Durable bindings (job, home, marriage, flag, training, equip errand) stay. */
 const DROPPED_IN_FORM: readonly Component<unknown>[] = [
+  AccostRest,
+  Agility,
   Armor,
   AssistantChildOrder,
   AssistantRecruit,
   AttackOrder,
   AtomicClock,
+  BlessingOil,
   BuildMode,
   Carrying,
   Chat,
@@ -127,7 +146,9 @@ const DROPPED_IN_FORM: readonly Component<unknown>[] = [
   ClaimAnimalOrder,
   CoinDrillOrder,
   CurrentAtomic,
+  CustomerWait,
   DeferredOrder,
+  DivineCare,
   Engagement,
   ErectSignpostOrder,
   Evicted,
@@ -136,6 +157,8 @@ const DROPPED_IN_FORM: readonly Component<unknown>[] = [
   Fleeing,
   ForageClaim,
   Frightened,
+  GameBar,
+  GameTrail,
   GraduateWait,
   HarvestFocus,
   HuntFocus,
@@ -147,6 +170,7 @@ const DROPPED_IN_FORM: readonly Component<unknown>[] = [
   MakingLove,
   MealBreak,
   MealBreakRetry,
+  Mending,
   MoveGoal,
   MoveSpeed,
   NeedOrder,
@@ -158,17 +182,24 @@ const DROPPED_IN_FORM: readonly Component<unknown>[] = [
   PathRoute,
   PickupClaim,
   PlayerOrder,
+  Poison,
+  Rage,
   Resting,
   RouteMarch,
   RouteWalked,
+  SandBlown,
   Sheltering,
   SiteAssignment,
   StandIn,
   Stranded,
   SupplyRun,
+  ThrowCooldown,
+  Unloaded,
   UnreachableGoals,
   UnreachableTargets,
   WalkFacing,
+  WalkRoot,
+  WalkToll,
   YardDeliveryRoute,
 ];
 
@@ -230,12 +261,19 @@ function cloneNeeds(needs: DeepReadonly<SettlerNeedsState>): SettlerNeedsState {
     asOf: needs.asOf,
     drain: needs.drain,
     ...(needs.drainPct === undefined ? {} : { drainPct: needs.drainPct }),
+    ...(needs.reliefPct === undefined ? {} : { reliefPct: needs.reliefPct }),
+    ...(needs.reliefUntil === undefined ? {} : { reliefUntil: needs.reliefUntil }),
+    ...(needs.reliefGood === undefined ? {} : { reliefGood: needs.reliefGood }),
+    ...(needs.companyHeldThrough === undefined ? {} : { companyHeldThrough: needs.companyHeldThrough }),
   };
 }
 
 function cloneProgress(progress: DeepReadonly<SettlerProgressState>): SettlerProgressState {
   return {
     experience: new Map(progress.experience),
+    ...(progress.skill === undefined ? {} : { skill: new Map(progress.skill) }),
+    ...(progress.practice === undefined ? {} : { practice: new Map(progress.practice) }),
+    ...(progress.practiceReadyAt === undefined ? {} : { practiceReadyAt: progress.practiceReadyAt }),
     ...(progress.learned === undefined
       ? {}
       : {
@@ -350,7 +388,9 @@ export function turnPersonIntoAnimal(
   if (monster && monsterRow === undefined) return false;
   const owner = ownerOf(world, e);
   const anchor = ctx.terrain === undefined ? null : entityNode(world, ctx.terrain, e);
-  const stash = freezeStash(stashPerson(world, e), Math.max(world.get(e, SettlerNeeds).asOf, ctx.tick - 1));
+  const through = Math.max(world.get(e, SettlerNeeds).asOf, ctx.tick - 1);
+  mutNeeds(world, e, through); // the steps he owes and the hunger to count are settled as a person
+  const stash = freezeStash(stashPerson(world, e), through);
   // A wedding cannot wait on an animal: its partner's marker is cleared with it.
   const wedding = world.tryGet(e, Wedding);
   if (wedding !== undefined && world.isAlive(wedding.partner)) world.remove(wedding.partner, Wedding);
@@ -413,6 +453,9 @@ export function turnAnimalIntoPerson(world: World, ctx: SystemContext, e: Entity
 
   const needs = cloneNeeds(stash.needs);
   needs.asOf = ctx.tick - 1;
+  const paused = needs.asOf - stash.needs.asOf; // a draught at work on the bars waited with them
+  if (needs.reliefUntil !== undefined) needs.reliefUntil += paused;
+  if (needs.companyHeldThrough !== undefined) needs.companyHeldThrough += paused;
   needs.drain = stash.needsDrain ?? stash.needs.drain;
   const drainPct = stash.needsDrain === undefined ? stash.needs.drainPct : stash.needsDrainPct;
   if (drainPct === undefined) delete needs.drainPct;

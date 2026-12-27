@@ -20,6 +20,7 @@ import {
   Stance,
   StashedPerson,
   Stockpile,
+  WalkRoot,
 } from '../../../../src/components/index.js';
 import { isAnimalForm } from '../../../../src/components/shapeshift.js';
 import type { Entity } from '../../../../src/ecs/world.js';
@@ -32,6 +33,7 @@ import {
 } from '../../../../src/index.js';
 import { nodeOfPosition } from '../../../../src/nav/halfcell.js';
 import { needLevels, turnAnimalIntoPerson, turnPersonIntoAnimal } from '../../../../src/systems/index.js';
+import { startDrainRelief } from '../../../../src/systems/lifecycle/needs/levels.js';
 import type { MissionPass } from '../../../../src/systems/missions/pass.js';
 import { handAnimalsToPlayer } from '../../../../src/systems/missions/results/ownership.js';
 import {
@@ -224,6 +226,34 @@ describe('turning people into animals by script', () => {
     expect(anchor).toBe(entityNode(sim.world, terrain, adult));
     expect(anchor).toBe(terrain.nodeAt(moved.hx, moved.hy));
     expect(anchor).not.toBe(terrain.nodeAt(start.hx, start.hy));
+  });
+
+  it('holds a draught on the bars, the skill and the practice for the return, and drops a root', () => {
+    const sim = scriptedSim([], testContent());
+    spawn(sim, { player: OWNER, job: SOLDIER, missionId: ACTOR, at: { hx: 20, hy: 20 } });
+    sim.run(1);
+    const [adult] = sim.world.query(Settler);
+    if (adult === undefined) throw new Error('unplaced');
+    const relief = { pct: 40, ticks: 300 };
+    startDrainRelief(sim.world, adult, sim.tick - 1, relief);
+    const progress = sim.world.mut(adult, SettlerProgress);
+    progress.skill = new Map([[EXPERIENCE, 7]]);
+    progress.practice = new Map([[WOODCUTTER, 2]]);
+    progress.practiceReadyAt = 900;
+    sim.world.add(adult, WalkRoot, { until: 10_000 });
+
+    expect(turnPersonIntoAnimal(sim.world, ctxOf(sim), adult, WOLF)).toBe(true);
+    expect(sim.world.has(adult, WalkRoot)).toBe(false);
+    sim.run(500);
+    expect(turnAnimalIntoPerson(sim.world, ctxOf(sim), adult)).toBe(true);
+
+    const needs = sim.world.get(adult, SettlerNeeds);
+    expect(needs.reliefPct).toBe(relief.pct);
+    expect(needs.reliefUntil).toBe(needs.asOf + relief.ticks);
+    const restored = sim.world.get(adult, SettlerProgress);
+    expect(restored.skill?.get(EXPERIENCE)).toBe(7);
+    expect(restored.practice?.get(WOODCUTTER)).toBe(2);
+    expect(restored.practiceReadyAt).toBe(900);
   });
 
   it('refuses a species without an adult hit point pool, such as a decorative butterfly', () => {
