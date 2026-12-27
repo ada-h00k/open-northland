@@ -60,6 +60,8 @@ export interface AssaultRule {
   /** Whether a few raiders are met by a few men (`ai-shared/military/settlement-defence.ts`), and a wave out
    *  marches on, or one gathers on, under a raid the men at home outweigh (`military/raid-hold.ts`). */
   readonly leavesLightRaids: boolean;
+  /** Whether the army at home follows a wave storming a town it could take by itself (`military/offensive.ts`). */
+  readonly reinforces: boolean;
 }
 
 /** The hard seat's rule (authored). It sets out expecting to keep three men in four, and with most of its
@@ -74,6 +76,7 @@ const CAREFUL_ASSAULT: AssaultRule = {
   musterShare: { num: 3, den: 5 },
   closedUp: true,
   leavesLightRaids: true,
+  reinforces: true,
 };
 
 /** The lower levels' rule (authored): whatever band stands at the door sets out against an army up to about
@@ -86,6 +89,7 @@ const CARELESS_ASSAULT: AssaultRule = {
   musterShare: { num: 0, den: 1 },
   closedUp: false,
   leavesLightRaids: false,
+  reinforces: false,
 };
 
 /**

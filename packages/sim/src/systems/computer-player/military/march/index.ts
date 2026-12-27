@@ -142,6 +142,19 @@ export function launchWave(
   });
 }
 
+/** Add `men` to the wave storming `objective` and send them there as one group. */
+export function reinforceWave(
+  world: World,
+  terrain: TerrainGraph,
+  barracks: Entity,
+  objective: NodeId,
+  men: readonly Entity[],
+): PlayerCommand[] {
+  const march = world.mut(barracks, WaveMarch);
+  march.men = [...new Set([...march.men, ...men])].sort((a, b) => a - b);
+  return asGroupOrder(ringOrders(world, terrain, men, objective));
+}
+
 /**
  * One decision for the marching wave: while it gathers, the men not yet there walk to the gathering point
  * on an attack-move, so they fight what they meet; once {@link GATHER_QUORUM_PERCENT} of its men stand

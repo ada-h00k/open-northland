@@ -15,7 +15,7 @@ import { seatBarracksOf, seatBaseOf } from '../base.js';
 import { computerProfileOf, type Share, shareOf } from '../difficulty.js';
 import { militaryOrdersOf } from '../strategy/military.js';
 import { assaultCost, assaultForceOf, believedTownDefence, type TownDefence } from './assault-cost.js';
-import { type CampaignObjective, campaignOf } from './campaign.js';
+import { type Campaign, type CampaignObjective, campaignOf } from './campaign.js';
 import { ownArmyPoints } from './enemy-strength.js';
 import { nodeOf } from './march/geometry.js';
 import {
@@ -23,12 +23,13 @@ import {
   endMarch,
   launchWave,
   NO_WAVE,
+  reinforceWave,
   siegeTrainAt,
   type WaveAim,
   type WaveDecision,
 } from './march/index.js';
 import { fightAgain, gatherAt, meleeCoreFor, musterAround, type Rally, rallyAt } from './muster.js';
-import { abandonWave, decideWave, type WaveCall } from './plan.js';
+import { abandonWave, decideWave } from './plan.js';
 import { raidedWaveRatio } from './raid-hold.js';
 import { strayRecallOrders } from './strays.js';
 import { type StandGround, templeStationToward } from './temple-station.js';
@@ -127,9 +128,10 @@ export function runOffensive(
     catapults: readonly Entity[],
     limit: number,
     edge: Share,
+    only?: Entity,
   ): CampaignObjective | null => {
     const cost = costFor(men, catapults, edge, true);
-    return campaign.objective((o) => cost(o) < limit);
+    return campaign.objective((o) => (only === undefined || o.entity === only) && cost(o) < limit);
   };
   const marchers = liveMarchers(world, barracks);
   let marchOn: WaveDecision = NO_WAVE;
@@ -183,27 +185,33 @@ export function runOffensive(
   const ownMen = ownArmyPoints(world, ctx, player, armourWaiting).men;
   // An army at its cap grows no further by waiting, so it goes in at a higher price.
   const limit = ownMen >= armyProfile.cap ? Math.max(costLimit, assault.fullArmyCostLimit) : costLimit;
-  // One wave at a time: the next gathers at the door while the last one marches.
+  const train = siegeTrainAt(world, ctx, player, nodeOf(terrain, home));
+  // One wave at a time. While it stands before its objective, an army that could take that by itself is
+  // called in and sent after it, so a hundred men never wait for forty to finish.
+  const reinforced =
+    marchOn.active && assault.reinforces ? stormedObjective(world, barracks, campaign) : null;
   const chosen =
-    marchOn.active || callable.length < orders.waveMen
+    callable.length < orders.waveMen || (marchOn.active && reinforced === null)
       ? null
-      : affordable(callable, siegeTrainAt(world, ctx, player, nodeOf(terrain, home)), limit, launchRatio);
-  const call: WaveCall = marchOn.active
-    ? 'wait'
-    : decideWave(world, ctx, barracks, {
-        army: callableMix,
-        // The men a last fight left forward go out with the next wave, never on their own.
-        formed: formed.length + forward.length,
-        walkingIn: homing.filter(onDoorSide).length,
-        meleeCore: meleeCoreFor(callableMix),
-        peaceEnd,
-        affords: chosen !== null,
-        ownMen,
-        armyCap: armyProfile.cap,
-        musterShare: assault.musterShare,
-      });
+      : affordable(callable, train, limit, launchRatio, reinforced ?? undefined);
+  const call = decideWave(world, ctx, barracks, {
+    army: callableMix,
+    // The men a last fight left forward go out with the next wave, never on their own.
+    formed: formed.length + forward.length,
+    walkingIn: homing.filter(onDoorSide).length,
+    meleeCore: meleeCoreFor(callableMix),
+    peaceEnd,
+    affords: chosen !== null,
+    ownMen,
+    armyCap: armyProfile.cap,
+    musterShare: assault.musterShare,
+  });
   const charges = call === 'march' && chosen !== null;
-  const launch = charges ? launchedWaveOrders(world, ctx, terrain, aimAt(chosen), home, callable) : [];
+  const launch = !charges
+    ? []
+    : reinforced === null
+      ? launchedWaveOrders(world, ctx, terrain, aimAt(chosen), home, callable)
+      : reinforceWave(world, terrain, barracks, chosen.node, callable);
 
   const waiting: Entity[] = charges ? free.filter((e) => !onDoorSide(e)) : [...free];
   if (station === null) waiting.push(...awaitingWeapon);
@@ -216,6 +224,13 @@ export function runOffensive(
     ],
     musters: call === 'gather',
   };
+}
+
+/** The building the seat's wave storms, null while it still gathers short of it. */
+function stormedObjective(world: World, barracks: Entity, campaign: Campaign): Entity | null {
+  const march = world.tryGet(barracks, WaveMarch);
+  if (march === undefined || march.gatherAt !== null) return null;
+  return campaign.objective((o) => o.entity === march.target)?.entity ?? null;
 }
 
 /** Where a man called home goes: the barracks door `home`, or its rally flag when that is nearer to him. An

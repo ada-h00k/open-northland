@@ -531,6 +531,23 @@ describe('military module - the campaign', () => {
     expect(raidedWave(BALANCED_WAVE / 2, 2)).toBe(false);
   });
 
+  it('sends an army that could take the town alone after the wave storming it, not after one still gathering', () => {
+    const sim = bandSim(BALANCED_WAVE);
+    holdPosture(sim, 'balanced', 'attack');
+    const barracks = buildingOfType(sim, BARRACKS_TYPE, SEAT);
+    run(sim);
+    const followers = pack(sim, BALANCED_WAVE, rallyOf(sim));
+    const joinedAfterWindow = (from: number): boolean => {
+      run(sim, EAGER_SEED, from);
+      run(sim, EAGER_SEED, from + WAVE_GATHER_TICKS);
+      const { men } = sim.world.get(barracks, WaveMarch);
+      return followers.every((e) => men.includes(e));
+    };
+    expect(joinedAfterWindow(0)).toBe(false);
+    sim.world.mut(barracks, WaveMarch).gatherAt = null;
+    expect(joinedAfterWindow(WAVE_GATHER_TICKS)).toBe(true);
+  });
+
   it('waits for the men its plan sends out at the least', () => {
     const setsOut = (men: number): boolean => {
       const sim = bandSim(men);
