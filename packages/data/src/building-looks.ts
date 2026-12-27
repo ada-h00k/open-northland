@@ -90,8 +90,8 @@ export interface BuildingLookResolver {
 
 const FIRST_STAGE = 0;
 
-/** A pair's default look, in pack order: the one a nation builds and a map-only look's hit points come
- *  from. The pipeline guarantees that a pair's unnamed look is this one. */
+/** A pair's default look, in pack order: the one a nation builds. The pipeline guarantees that a pair's
+ *  unnamed look is this one. */
 export function defaultLook<L extends { readonly mapOnly?: boolean | undefined }>(
   pair: readonly L[],
 ): L | undefined {

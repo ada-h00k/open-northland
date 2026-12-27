@@ -21,7 +21,7 @@ import {
   Upgrading,
 } from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
-import { type LookEntry, lookById, nationStartsLook, upgradedLook } from '../../core/content-index/looks.js';
+import { type LookEntry, lookById, nationStartsLook } from '../../core/content-index/looks.js';
 import { contentIndex, levelOfStage } from '../../core/content-index.js';
 import { fx, ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -46,7 +46,7 @@ import { houseLookOf } from '../readviews/index.js';
 import { cancelRoadSitesUnder } from '../roads/sites.js';
 import { wakeCrewInside } from '../settlers/planner/idle-replan.js';
 import { displaceSignpostsFromFootprint } from '../signposts/index.js';
-import { billTablesOf, stockCapacity } from '../stores/index.js';
+import { stockCapacity, upgradeBillOf } from '../stores/index.js';
 import { createVehicle } from '../vehicles/create.js';
 import { evictVehiclesFromFootprint } from '../vehicles/evict.js';
 
@@ -329,16 +329,12 @@ export function upgradeBuilding(
   if (world.has(command.building, UnderConstruction) || world.has(command.building, UpgradeLocked)) return;
   const index = contentIndex(ctx.content);
   const target = command.target ?? index.buildings.get(building.buildingType)?.upgradeTarget;
-  // Undefined for a top level, a target off the chain or below it, or malformed content.
-  const bill =
-    target === undefined
-      ? undefined
-      : billTablesOf(world, ctx.content).upgradeBillByTarget.get(building.buildingType)?.get(target);
+  // Undefined for a top level, a target off the chain or below it, or one the house's line has no look of.
+  const bill = target === undefined ? undefined : upgradeBillOf(world, ctx, command.building, target);
   if (target === undefined || bill === undefined) return;
   const owner = ownerOf(world, command.building);
   const look = houseLookOf(ctx.content, building);
-  // Content validation gives every tier a look in the house's set; a tier without one is never started.
-  if (look === undefined || upgradedLook(index.looks, look, target) === undefined) return;
+  if (look === undefined) return;
   for (let tier = index.buildings.get(building.buildingType)?.upgradeTarget; tier !== undefined; ) {
     if (!houseBuildEnabled(world, ctx, owner, look.nation, tier)) return;
     tier = tier === target ? undefined : index.buildings.get(tier)?.upgradeTarget;

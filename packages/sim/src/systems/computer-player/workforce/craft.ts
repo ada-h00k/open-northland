@@ -23,7 +23,7 @@ import { mixedHerdOf } from '../../livestock/index.js';
 import { settlerMeetsNeed, typeAllowed } from '../../progression/index.js';
 import { needSubjectOf } from '../../progression/need-subject.js';
 import { productionBonusTenthsOf, soldierDrillLimitOf } from '../../readviews/index.js';
-import { billTablesOf } from '../../stores/index.js';
+import { houseBillOf } from '../../stores/index.js';
 import { militaryWaits, seatArchetype } from '../build-order/order/seat-order.js';
 import type { ComputerProfile } from '../difficulty.js';
 import { type GamePhase, gamePhase } from '../game-phase.js';
@@ -751,13 +751,12 @@ function fuelUnits(
 ): number {
   const type = contentIndex(ctx.content).buildingTypeBySlug.get(buildingId);
   if (type === undefined) return 0;
-  const bill = billTablesOf(world, ctx.content).constructionBillByBuilding.get(type);
   let units = 0;
   for (const e of homeBuildings(world, ctx, player)) {
     if (world.get(e, Building).buildingType !== type) continue;
     units += isBuilt(world, e)
       ? (contentIndex(ctx.content).stockSlotCapacityByBuilding.get(type)?.get(good) ?? 0)
-      : (bill?.find((line) => line.goodType === good)?.amount ?? 0);
+      : (houseBillOf(world, ctx, e).find((line) => line.goodType === good)?.amount ?? 0);
   }
   return units;
 }

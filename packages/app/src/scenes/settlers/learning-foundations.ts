@@ -40,8 +40,7 @@ const { Building, Settler, SettlerProgress } = components;
 function constructionGoods(sim: Simulation, houses: readonly Entity[]): { good: number; amount: number }[] {
   const goods = new Set<number>();
   for (const house of houses) {
-    const type = sim.world.get(house, Building).buildingType;
-    for (const row of sim.content.buildings.find((b) => b.typeId === type)?.construction ?? [])
+    for (const row of systems.houseCostOf(sim.content, sim.world.get(house, Building)))
       goods.add(row.goodType);
   }
   return [...goods].sort((a, b) => a - b).map((good) => ({ good, amount: DEPOT_STOCK }));

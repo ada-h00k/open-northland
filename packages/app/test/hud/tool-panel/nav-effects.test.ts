@@ -69,7 +69,9 @@ function mountSurfaces() {
       menu = stubConstructionWindow(seam);
       return menu;
     },
-    buildings: [{ typeId: BUILDING_JOINERY, label: 'Joinery', kind: 'workplace', cost: [], trades: [] }],
+    buildings: [
+      { typeId: BUILDING_JOINERY, label: 'Joinery', kind: 'workplace', cost: () => [], trades: [] },
+    ],
     assistantWindow: stubAssistantWindow,
     statisticsWindow: stubStatisticsWindow,
     heldPaper: createHeldPaperController(ctx, strip),

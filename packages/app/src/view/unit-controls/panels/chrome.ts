@@ -212,9 +212,12 @@ export async function createUnitChrome(
     icons,
     uiString: opts.domHud.uiString,
   });
+  const houseCost: UnitPanelModelContext['houseCost'] = (house, upgradeTarget) =>
+    systems.houseCostOf(opts.content, house, upgradeTarget);
   const hoverContext: BuildingHoverContext = {
     buildings: opts.content.buildings,
     goods: opts.content.goods,
+    houseCost,
     viewer: opts.viewer,
     seatNameOf: opts.seatNameOf,
     diplomacyStance: opts.diplomacyStance,
@@ -506,6 +509,7 @@ export async function createUnitChrome(
       opts.technologyStatus('good', good, tribe, player)?.allowed === true,
     buildings: opts.content.buildings,
     houseNation: (house) => systems.houseNationOf(opts.content, house),
+    houseCost,
     goods: opts.content.goods,
     jobs: opts.content.jobs,
     people: opts.content,

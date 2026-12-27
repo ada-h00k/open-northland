@@ -1,9 +1,11 @@
 import type { BuildingType } from '@open-northland/data';
+import { Building } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import { buildingTypeByContentId } from '../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../context.js';
 import { buildingEnabled } from '../../progression/index.js';
+import { houseLookOf } from '../../readviews/index.js';
 import type { BuildDecision } from './decision.js';
 import { towerUpgradeWaits } from './ground/front.js';
 import { placementPassesOver, placementSpot, siteCommand } from './ground/placement.js';
@@ -118,7 +120,17 @@ function towerCommand(
     !towerUpgradeWaits(world, ctx, player, upper.id)
   ) {
     const candidate = towerToUpgrade(world, ctx, owned, plan, upper);
-    const tiers = candidate === null ? [] : sourcedTiers(world, ctx, player, [upper.typeId], decision.made);
+    const tiers =
+      candidate === null
+        ? []
+        : sourcedTiers(
+            world,
+            ctx,
+            player,
+            houseLookOf(ctx.content, world.get(candidate, Building)),
+            [upper.typeId],
+            decision.made,
+          );
     const reach =
       candidate === null ? undefined : suppliedUpgrade(world, ctx, player, owned, candidate, tiers);
     if (candidate !== null && reach !== undefined)

@@ -5,6 +5,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { buildingTypeByContentId } from '../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../context.js';
+import { houseLookOf } from '../../readviews/index.js';
 import { technologyReach } from '../technology/reach.js';
 import { technologyTable } from '../technology/requirements.js';
 import { ACTS, PASSED_OVER, passesOver, searchVerdict, type Verdict } from './commands.js';
@@ -297,7 +298,8 @@ export class LineWalk {
     // back to the highest tier it can, down to the next one.
     const lineStatus = statuses.get(line.id) ?? [];
     const wanted = upgradeReach(world, ctx, player, line.steps, lineStatus, step, candidate);
-    const tiers = sourcedTiers(world, ctx, player, wanted, made);
+    const from = houseLookOf(ctx.content, world.get(candidate, Building));
+    const tiers = sourcedTiers(world, ctx, player, from, wanted, made);
     const reach = suppliedUpgrade(world, ctx, player, owned, candidate, tiers, firstRankStep(entry));
     return reach === undefined ? null : { kind: 'upgradeBuilding', building: candidate, target: reach };
   }

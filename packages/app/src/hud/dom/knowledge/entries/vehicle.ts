@@ -1,7 +1,7 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeVehicle, KnowledgeVehicleClass } from '@open-northland/world-view/knowledge/model';
-import { SECONDS_PER_TICK } from '../../../knowledge/base.js';
+import { buildingCost, SECONDS_PER_TICK } from '../../../knowledge/base.js';
 import { COMBAT_TARGETS, landed, stepSeconds } from '../../../knowledge/combat.js';
 import {
   VEHICLE_BLOCKS,
@@ -82,7 +82,7 @@ function buildBlock(context: KnowledgeContext, vehicle: KnowledgeVehicle): Entry
   return {
     node: section(
       text.build,
-      links(goodLinks(context, yard.cost)),
+      links(goodLinks(context, buildingCost(yard, context.tribe()))),
       good === undefined ? null : makingFacts(context, good),
     ),
   };

@@ -13,8 +13,8 @@ import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import { isAdultSettler } from '../../../family/eligibility.js';
 import { homeFamilyCapacity } from '../../../family/home-quality.js';
 import { familyCountOf } from '../../../family/households.js';
-import { billTablesOf } from '../../../stores/index.js';
 import { ROOM_HOME_BUILDING } from '../../build-order/ground/room.js';
+import { seatBillsOf } from '../../seat-bills.js';
 import { topEnabledTier } from '../../top-tier.js';
 import type { ColonyEnv, ColonyView } from '../env.js';
 import { colonists } from '../roster.js';
@@ -100,11 +100,11 @@ function placedId(env: ColonyEnv, step: ChainStep): string {
 /** The units of each good `plan`'s bills take. */
 export function billsOf(env: ColonyEnv, plan: readonly string[]): Map<number, number> {
   const index = contentIndex(env.ctx.content);
-  const charged = billTablesOf(env.world, env.ctx.content);
+  const charged = seatBillsOf(env.world, env.ctx, env.seat);
   const bills = new Map<number, number>();
   for (const building of plan) {
     const type = index.buildingTypeBySlug.get(building);
-    for (const line of type === undefined ? [] : (charged.constructionBillByBuilding.get(type) ?? []))
+    for (const line of type === undefined ? [] : (charged.get(type) ?? []))
       bills.set(line.goodType, (bills.get(line.goodType) ?? 0) + line.amount);
   }
   return bills;

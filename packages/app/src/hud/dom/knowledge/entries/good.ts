@@ -223,7 +223,7 @@ function usesBlock(context: KnowledgeContext, good: KnowledgeGood): EntryBlock |
       }),
     ),
   );
-  const costs = buildingsCosting(base, good.typeId).filter((house) =>
+  const costs = buildingsCosting(base, good.typeId, tribe).filter((house) =>
     nationHas(base, { kind: 'building', id: house.id }, tribe),
   );
   const parts: Child[] = [];
@@ -307,7 +307,10 @@ function bootEffects(): readonly string[] {
 }
 
 function costBlock(context: KnowledgeContext, good: KnowledgeGood): EntryBlock {
-  const raw = [...rawCost(context.base, good.typeId)].map(([goodType, amount]) => ({ goodType, amount }));
+  const raw = [...rawCost(context.base, good.typeId, context.tribe())].map(([goodType, amount]) => ({
+    goodType,
+    amount,
+  }));
   return { node: section(copy().good.rawCost, links(goodLinks(context, raw))), side: true };
 }
 
@@ -347,6 +350,6 @@ export function renderGood(context: KnowledgeContext, good: KnowledgeGood): HTML
     }
   };
   const kicker = good.equip === null ? text.kicker.good : text.kicker.equipment;
-  const blocks = goodBlocks(good, { cost: rawCostAddsSteps(context.base, good) });
+  const blocks = goodBlocks(good, { cost: rawCostAddsSteps(context.base, good, context.tribe()) });
   return entryPage(goodHead(context, good, kicker), blocks.map(render));
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { TypeId } from '../record.js';
 import { BuildingFootprint } from './building-footprint.js';
+import { GoodQuantity } from './goods.js';
 
 /** A set or variant id the pack's `rules/buildings/building-sets.json` assigns; public map API, never renamed. */
 export const BuildingLookId = z.string().regex(/^[a-z][a-z0-9_]*$/);
@@ -15,7 +16,7 @@ export type BuildingSet = z.infer<typeof BuildingSet>;
 
 /**
  * One `(set, typeId, variant)` look: the house record that draws the type, the record levels it draws
- * the type at, and the ground and life the type stands on as this look. A pair holds at most one look
+ * the type at, and the ground, life and cost the type has as this look. A pair holds at most one look
  * without a `variant`.
  */
 export const BuildingLook = z.strictObject({
@@ -31,7 +32,10 @@ export const BuildingLook = z.strictObject({
    *  looks of every type of the type's upgrade chain in the set; absent for a type no record gives a
    *  footprint. */
   footprint: BuildingFootprint.optional(),
-  /** The record's max hitpoints at the first stage; a map-only look takes its pair's default look's. */
+  /** The record's max hitpoints at the first stage. */
   hitpoints: z.number().int().positive().optional(),
+  /** What raising this tier costs as this look, on top of the tiers below it, where that differs from
+   *  the type's `construction`; absent for a look that costs what its type does. */
+  construction: z.array(GoodQuantity).optional(),
 });
 export type BuildingLook = z.infer<typeof BuildingLook>;

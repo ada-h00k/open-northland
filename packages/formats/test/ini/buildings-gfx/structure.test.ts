@@ -104,11 +104,81 @@ LogicConstructionGoods 1 3
     expect(costs.get(21)).toEqual([{ goodType: 3, amount: 1 }]);
   });
 
+  it("keeps a tribe's first record the reference, whatever level a later record draws the type at", () => {
+    const costs = extractConstructionCosts(
+      parseIniSections(`[GfxHouse]
+EditName "viking home"
+LogicTribeType 1
+LogicType 0 2
+LogicType 1 3
+LogicConstructionGoods 0 5
+LogicConstructionGoods 1 24 24
+[GfxHouse]
+EditName "new home"
+LogicTribeType 1
+LogicType 0 3
+LogicConstructionGoods 0 9 9 9
+`),
+    );
+    expect(costs.get(3)).toEqual([{ goodType: 24, amount: 2 }]);
+  });
+
   it('splits a lumped [GfxHouse] bracket so each sub-house cost joins its own typeId', () => {
     const costs = extractConstructionCosts(parseIniSections(GFXHOUSE_LUMPED_INI));
     // The tower's cost must not land on the farm's typeId (the pre-split last-wins mis-join).
     expect(costs.get(50)).toEqual([{ goodType: 3, amount: 2 }]);
     expect(costs.get(51)).toEqual([{ goodType: 5, amount: 1 }]);
+  });
+});
+
+describe('extractHouseRecordLevels cost', () => {
+  it("keeps each record's own cost at each level, the first line of a level winning", () => {
+    const records = extractHouseRecordLevels(
+      parseIniSections(`[GfxHouse]
+EditName "viking home"
+LogicTribeType 1
+LogicType 0 2
+LogicType 1 3
+LogicConstructionGoods 0 5 5 2
+LogicConstructionGoods 1 24 24
+LogicConstructionGoods 1 9
+[GfxHouse]
+EditName "saracen home"
+LogicTribeType 4
+LogicType 0 3
+LogicConstructionGoods 0 5 5 2 24 24
+`),
+    );
+    expect(records.map((r) => [r.editName, r.typeId, [...r.construction]])).toEqual([
+      [
+        'viking home',
+        2,
+        [
+          [
+            0,
+            [
+              { goodType: 5, amount: 2 },
+              { goodType: 2, amount: 1 },
+            ],
+          ],
+        ],
+      ],
+      ['viking home', 3, [[1, [{ goodType: 24, amount: 2 }]]]],
+      [
+        'saracen home',
+        3,
+        [
+          [
+            0,
+            [
+              { goodType: 5, amount: 2 },
+              { goodType: 2, amount: 1 },
+              { goodType: 24, amount: 2 },
+            ],
+          ],
+        ],
+      ],
+    ]);
   });
 });
 

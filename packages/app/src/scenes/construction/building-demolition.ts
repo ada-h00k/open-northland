@@ -1,10 +1,10 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import {
   components,
-  constructionBillForType,
   type Entity,
   fx,
   type Simulation,
+  systems,
   type WorldSnapshot,
 } from '@open-northland/sim';
 import { placeBuiltSandboxBuilding, placeSandboxSite } from '@open-northland/world/game/sandbox/index';
@@ -29,8 +29,7 @@ function build(sim: Simulation): void {
   building.built = fx.fromFloat(0.55);
   sim.world.mut(site, components.UnderConstruction).labor = building.built;
   const stock = sim.world.mut(site, components.Stockpile).amounts;
-  for (const line of constructionBillForType(sim.content.buildings, building.buildingType))
-    stock.set(line.goodType, line.amount);
+  for (const line of systems.houseCostOf(sim.content, building)) stock.set(line.goodType, line.amount);
 }
 
 export function demolitionOrders(snapshot: WorldSnapshot): StageOrder[] {

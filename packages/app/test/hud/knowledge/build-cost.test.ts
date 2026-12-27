@@ -8,7 +8,7 @@ import {
   knowledgeContent,
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
-import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
+import { buildingCost, createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import { materialBuildings, totalCost } from '../../../src/hud/knowledge/build-cost.js';
 
 const FLOUR = { goodType: GOOD.flour, amount: 1 };
@@ -63,15 +63,30 @@ function house(base: KnowledgeBase, typeId: number) {
 const ids = (rows: readonly { readonly id: string }[]) => rows.map((row) => row.id);
 
 describe('total cost', () => {
+  it('is that of the house the nation builds, beside what the type costs another', () => {
+    const OWN_WOOD = 8;
+    const content = knowledgeContent();
+    const base = createKnowledgeBase({
+      ...content,
+      buildingLooks: content.buildingLooks.map((look) =>
+        look.set === 'viking' ? { ...look, construction: [{ goodType: GOOD.wood, amount: OWN_WOOD }] } : look,
+      ),
+    });
+    const smithy = house(base, HOUSE.smithy);
+    const own = [{ goodType: GOOD.wood, amount: OWN_WOOD }];
+    expect([buildingCost(smithy, VIKING), totalCost(base, smithy, VIKING)]).toEqual([own, own]);
+    expect(buildingCost(smithy, FRANK)).toEqual(smithy.cost);
+  });
+
   it('sums the line up to the level, merged per good', () => {
     const base = linkedBase([]);
-    expect(totalCost(base, house(base, HOUSE.smithy))).toEqual([
+    expect(totalCost(base, house(base, HOUSE.smithy), VIKING)).toEqual([
+      { goodType: GOOD.water, amount: 1 },
       { goodType: GOOD.wood, amount: 5 },
       { goodType: GOOD.flour, amount: 1 },
       { goodType: GOOD.bread, amount: 1 },
-      { goodType: GOOD.water, amount: 1 },
     ]);
-    expect(totalCost(base, house(base, HOUSE.druid))).toEqual(house(base, HOUSE.druid).cost);
+    expect(totalCost(base, house(base, HOUSE.druid), VIKING)).toEqual(house(base, HOUSE.druid).cost);
   });
 });
 

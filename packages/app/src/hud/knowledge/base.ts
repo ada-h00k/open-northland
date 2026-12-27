@@ -64,16 +64,37 @@ export function buildingHitpoints(building: KnowledgeBuilding, tribe: number): n
   return building.houses.get(tribe)?.hitpoints ?? null;
 }
 
+/** What one level of a building costs `tribe`, as the look it builds; what the type's looks share for a
+ *  tribe that builds none. */
+export function buildingCost(building: KnowledgeBuilding, tribe: number): readonly GoodQuantity[] {
+  return building.houses.get(tribe)?.cost ?? building.cost;
+}
+
+/** The goods one level of a building takes from any nation, once each. */
+export function buildingCostGoods(building: KnowledgeBuilding): ReadonlySet<number> {
+  const costs = [building.cost, ...[...building.houses.values()].map((house) => house.cost)];
+  return new Set(costs.flat().map((line) => line.goodType));
+}
+
 /** The look each nation builds each building type as, by type, then nation. */
-function nationHouses(content: ContentSet): ReadonlyMap<number, ReadonlyMap<number, KnowledgeHouse>> {
+function nationHouses({
+  content,
+  shownQuantities,
+}: Pick<Joins, 'content' | 'shownQuantities'>): ReadonlyMap<number, ReadonlyMap<number, KnowledgeHouse>> {
   const out = new Map<number, Map<number, KnowledgeHouse>>();
   for (const tribe of content.tribes) {
     if (tribe.buildingSet === undefined) continue;
     for (const building of content.buildings) {
-      const look = content.buildingLooks[systems.placingHouse(content, building.typeId, tribe.typeId).look];
+      const house = systems.placingHouse(content, building.typeId, tribe.typeId);
+      const look = content.buildingLooks[house.look];
       if (look === undefined) continue;
       const houses = out.get(building.typeId) ?? new Map<number, KnowledgeHouse>();
-      houses.set(tribe.typeId, { footprint: look.footprint, hitpoints: look.hitpoints ?? null });
+      houses.set(tribe.typeId, {
+        footprint: look.footprint,
+        hitpoints: look.hitpoints ?? null,
+        cost: shownQuantities(look.construction ?? building.construction),
+        totalCost: shownQuantities(systems.houseCostOf(content, house)),
+      });
       out.set(building.typeId, houses);
     }
   }
@@ -259,7 +280,7 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
           goods: row.goods.map((id) => ({ id: shownType(id), name: goodNameOf(id) })),
         };
   };
-  const houses = nationHouses(content);
+  const houses = nationHouses({ content, shownQuantities });
   const canFall = new Set(
     content.buildingLooks.filter((l) => l.hitpoints !== undefined).map((l) => l.typeId),
   );

@@ -24,7 +24,12 @@ export function createHoverModels(
   'buildingModel' | 'settlerModel' | 'vehicleModel' | 'palisadeModel' | 'wallHovers' | 'selectable'
 > {
   const settler: SettlerHoverContext = { ...panel, ...owners };
-  const building: BuildingHoverContext = { buildings: content.buildings, goods: content.goods, ...owners };
+  const building: BuildingHoverContext = {
+    buildings: content.buildings,
+    goods: content.goods,
+    houseCost: panel.houseCost,
+    ...owners,
+  };
   return {
     buildingModel: (snapshot, entityId) => buildingHoverModel(snapshot, entityId, building),
     settlerModel: (snapshot, entityId) => settlerHoverModel(snapshot, entityId, settler),

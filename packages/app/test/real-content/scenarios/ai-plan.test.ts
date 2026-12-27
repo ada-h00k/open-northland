@@ -1,4 +1,5 @@
-import { constructionBillForType, systems } from '@open-northland/sim';
+import { systems } from '@open-northland/sim';
+import { PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import { describe, expect, it } from 'vitest';
 import { hasRealIr, loadContentUnderTest } from '../helpers.js';
 
@@ -93,7 +94,8 @@ describe.runIf(hasRealIr())('AI opening plan against real content', () => {
       if (entry.kind === 'collector') continue;
       const building = buildingById.get(entry.building);
       if (building === undefined) continue; // absent from this content set - the sim skips the entry
-      const missing = constructionBillForType(content.buildings, building.typeId)
+      const missing = systems
+        .houseCostOf(content, systems.placingHouse(content, building.typeId, PRIMARY_TRIBE))
         .filter((line) => !available.has(line.goodType))
         .map((line) => goodName.get(line.goodType) ?? line.goodType);
       expect(missing, `${entry.kind} ${entry.building} needs`).toEqual([]);

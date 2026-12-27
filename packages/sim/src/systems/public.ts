@@ -380,6 +380,7 @@ export {
 // How the app names a building's house: the same accessors the sim's rules read it through.
 export {
   type HouseKey,
+  houseCostOf,
   houseNationOf,
   houseUpgradedLook,
   placingHouse,

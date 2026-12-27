@@ -1,4 +1,4 @@
-import type { ContentSet } from '@open-northland/data';
+import type { ContentSet, GoodQuantity } from '@open-northland/data';
 import {
   buildLook,
   type LookEntry,
@@ -67,6 +67,21 @@ export function houseUpgradedLook(
 /** The house's max hit points, or undefined for a look that carries none. */
 export function houseHitpointsOf(content: ContentSet, house: HouseKey): number | undefined {
   return houseLookOf(content, house)?.hitpoints;
+}
+
+/** What raising the house costs before the match's building cost factor: from scratch, or upgrading it
+ *  straight to `upgradeTarget`; empty for a house without that tier above it. */
+export function houseCostOf(
+  content: ContentSet,
+  house: HouseKey,
+  upgradeTarget?: number,
+): readonly GoodQuantity[] {
+  const bills = contentIndex(content).lookBills;
+  const bill =
+    upgradeTarget === undefined
+      ? bills.construction[house.look]
+      : bills.upgrades[house.look]?.get(upgradeTarget);
+  return bill ?? [];
 }
 
 /** The looks a seat building with `nation` may start `typeId` as, the build menu's offer for the

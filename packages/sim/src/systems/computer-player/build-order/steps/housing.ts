@@ -19,10 +19,11 @@ import { childFoodCost } from '../../../family/children/food-cost.js';
 import { isAdultSettler } from '../../../family/eligibility.js';
 import { homeFamilyCapacity } from '../../../family/home-quality.js';
 import { buildingEnabled, houseBuildEnabled } from '../../../progression/index.js';
-import { houseNationOf } from '../../../readviews/index.js';
-import { billTablesOf } from '../../../stores/index.js';
+import { houseLookOf, houseNationOf } from '../../../readviews/index.js';
+import { upgradeBillOf } from '../../../stores/index.js';
 import { femaleDemand } from '../../female-stock.js';
 import { homeStockOf } from '../../home-stock.js';
+import { seatBillsOf } from '../../seat-bills.js';
 import { seatFishes } from '../../workforce/fisher.js';
 import { foodSourcesAtWork, foodWorkshopBuilt, storedFoodUnits } from '../../workforce/food.js';
 import { seatHuntsGame } from '../../workforce/hunter.js';
@@ -504,8 +505,9 @@ function bestUpgrade(
   }
   const upgradeOpen = upgradeLeavesRoom(world, ctx, player, homes);
   let upgrade: UpgradeOption | null = null;
-  // Homes of one type offer the same tiers, so only the lowest-id built one of each is asked; its own pile
-  // alone weighs in the supply check (`suppliedUpgrade`), which another home's may judge differently.
+  // Homes of one look offer the same tiers at the same cost, so only the lowest-id built one of each is
+  // asked; its own pile alone weighs in the supply check (`suppliedUpgrade`), which another home's may judge
+  // differently.
   const asked = new Set<number>();
   for (const home of homes) {
     const building = world.get(home, Building);
@@ -513,10 +515,10 @@ function bestUpgrade(
       !isBuilt(world, home) ||
       world.has(home, UnderConstruction) ||
       world.has(home, UpgradeLocked) ||
-      asked.has(building.buildingType)
+      asked.has(building.look)
     )
       continue;
-    asked.add(building.buildingType);
+    asked.add(building.look);
     const from = index.buildings.get(building.buildingType);
     if (from === undefined || !upgradeOpen(from.homeSize)) continue;
     const seen = new Set<number>();
@@ -528,14 +530,15 @@ function bestUpgrade(
         !houseBuildEnabled(world, ctx, player, houseNationOf(ctx.content, building), tier)
       )
         break;
-      if (sourcedTiers(world, ctx, player, [tier], made).length === 0) break;
+      const look = houseLookOf(ctx.content, building);
+      if (sourcedTiers(world, ctx, player, look, [tier], made).length === 0) break;
       if (pastCeiling(ceiling, tier)) break;
       const lags = ceiling === null ? from.homeSize < highest : tier === ceiling.cap;
       if (!short && !lags) {
         tier = to.upgradeTarget;
         continue;
       }
-      const bill = billTablesOf(world, ctx.content).upgradeBillByTarget.get(from.typeId)?.get(tier);
+      const bill = upgradeBillOf(world, ctx, home, tier);
       const option = {
         pick: { kind: 'upgrade', building: home, target: tier } as const,
         cost: bill === undefined ? 0 : billUnits(bill),
@@ -574,7 +577,7 @@ function cheapestNewHome(
     if (pastCeiling(ceiling, type.typeId)) continue;
     const option = {
       pick: type,
-      cost: billUnits(billTablesOf(world, ctx.content).constructionBillByBuilding.get(type.typeId) ?? []),
+      cost: billUnits(seatBillsOf(world, ctx, player).get(type.typeId) ?? []),
       slots: type.homeSize,
     };
     const step: PlaceEntry = { kind: 'place', building: type.id, count: 1 };

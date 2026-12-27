@@ -205,8 +205,7 @@ export const BuildingType = z.strictObject({
    * `LogicConstructionGoods` line (`DataCnmd/budynki12/houses/houses.ini`, keyed by the same `LogicType`
    * id), the lowest tribe's record. Empty for the pre-placed headquarters and for any type the graphics
    * table omits. Each level of a home's chain is a distinct `typeId` carrying its own cost, not a
-   * cumulative total. Approximation: saracen and egyptian homes declare each level as a standalone build
-   * with the cumulative cost, which the shared upgrade chain cannot charge.
+   * cumulative total. A building look whose record costs otherwise states its own (`BuildingLook`).
    */
   construction: z.array(GoodQuantity).default([]),
   /**

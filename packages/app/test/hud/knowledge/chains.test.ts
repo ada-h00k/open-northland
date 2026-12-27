@@ -1,7 +1,7 @@
 import { ContentSet } from '@open-northland/data';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { describe, expect, it } from 'vitest';
-import { GOOD, knowledgeContent } from '../../../../content/test/support/knowledge-content.js';
+import { GOOD, knowledgeContent, VIKING } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import {
   billOf,
@@ -73,24 +73,26 @@ describe('goods chains', () => {
 
   it('multiplies amounts down to the raw goods, a vehicle through its yard', () => {
     const knowledge = base();
-    expect(rawCost(knowledge, GOOD.bread)).toEqual(new Map([[GOOD.wheat, 6]]));
-    expect(rawCost(knowledge, GOOD.handcart)).toEqual(new Map([[GOOD.wood, 7]]));
-    expect(rawCost(knowledge, GOOD.wood)).toEqual(new Map([[GOOD.wood, 1]]));
+    expect(rawCost(knowledge, GOOD.bread, VIKING)).toEqual(new Map([[GOOD.wheat, 6]]));
+    expect(rawCost(knowledge, GOOD.handcart, VIKING)).toEqual(new Map([[GOOD.wood, 7]]));
+    expect(rawCost(knowledge, GOOD.wood, VIKING)).toEqual(new Map([[GOOD.wood, 1]]));
   });
 
   it('bills a card from its recipe, a meal as itself, or lists alternatives where only edges feed it', () => {
     const knowledge = base();
-    expect(billOf(knowledge, good(knowledge, 'bread'))).toEqual([
+    expect(billOf(knowledge, good(knowledge, 'bread'), VIKING)).toEqual([
       { good: good(knowledge, 'flour'), amount: 3, alternative: false },
     ]);
-    expect(billOf(knowledge, good(knowledge, 'amulet_food')).map((i) => i.good.id)).toEqual([
+    expect(billOf(knowledge, good(knowledge, 'amulet_food'), VIKING).map((i) => i.good.id)).toEqual([
       'food_simple',
       'iron',
     ]);
-    expect(billOf(knowledge, good(knowledge, 'meat')).map((i) => [i.good.id, i.alternative])).toEqual([
-      ['prey', false],
-      ['sheep', true],
-      ['cattle', true],
-    ]);
+    expect(billOf(knowledge, good(knowledge, 'meat'), VIKING).map((i) => [i.good.id, i.alternative])).toEqual(
+      [
+        ['prey', false],
+        ['sheep', true],
+        ['cattle', true],
+      ],
+    );
   });
 });

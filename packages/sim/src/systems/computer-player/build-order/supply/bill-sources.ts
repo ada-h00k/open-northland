@@ -4,12 +4,14 @@ import {
   type GoodsLine,
   UnderConstruction,
 } from '../../../../components/index.js';
+import { type LookEntry, upgradedLook } from '../../../../core/content-index/looks.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../../context.js';
-import { billTablesOf, scaledBill } from '../../../stores/index.js';
+import { scaledBill } from '../../../stores/index.js';
 import { homeStockOf } from '../../home-stock.js';
+import { seatBillsOf } from '../../seat-bills.js';
 import type { BuildOrderEntry } from '../order/entries.js';
 import { ownProductsLacking } from './upgrade-supply.js';
 
@@ -30,32 +32,29 @@ export function billSourced(
   if (entry.kind === 'collector') return true;
   const type = buildingTypeByContentId(ctx.content, entry.building);
   if (type === undefined) return true;
-  const bill = billTablesOf(world, ctx.content).constructionBillByBuilding.get(type.typeId) ?? [];
+  const bill = seatBillsOf(world, ctx, player).get(type.typeId) ?? [];
   return linesSourced(world, ctx, player, bill, made);
 }
 
-/** The leading run of upgrade `tiers` whose own bills have a source, as {@link billSourced} judges it, so
- *  one site never jumps a building to a tier whose bill nothing can fill. */
+/** The leading run of upgrade `tiers` above the house `from` whose own costs as its line raises it have a
+ *  source, as {@link billSourced} judges it, so one site never jumps a building to a tier whose bill
+ *  nothing can fill. */
 export function sourcedTiers(
   world: World,
   ctx: SystemContext,
   player: number,
+  from: LookEntry | undefined,
   tiers: readonly number[],
   made: () => ReadonlySet<number>,
 ): readonly number[] {
-  const index = contentIndex(ctx.content);
+  const { looks } = contentIndex(ctx.content);
   const factor = buildingCostFactor(world);
-  const sourced = tiers.findIndex(
-    (tier) =>
-      !linesSourced(
-        world,
-        ctx,
-        player,
-        scaledBill(index.buildings.get(tier)?.construction ?? [], factor),
-        made,
-      ),
+  const costOf = (tier: number): readonly GoodsLine[] =>
+    (from === undefined ? undefined : upgradedLook(looks, from, tier))?.construction ?? [];
+  const unsourced = tiers.findIndex(
+    (tier) => !linesSourced(world, ctx, player, scaledBill(costOf(tier), factor), made),
   );
-  return sourced < 0 ? tiers : tiers.slice(0, sourced);
+  return unsourced < 0 ? tiers : tiers.slice(0, unsourced);
 }
 
 function linesSourced(

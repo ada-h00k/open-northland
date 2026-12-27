@@ -1,12 +1,13 @@
 import type { ContentSet } from '@open-northland/data';
 import { Building, Stockpile } from '../../../components/index.js';
+import type { BillsByType } from '../../../core/content-index/construction.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
 import { ownedRoadSites } from '../../roads/site-index.js';
 import { roadConstructionBill } from '../../roads/sites.js';
-import { type BillTables, billTablesOf, type SeatStock, wantedInputsOf } from '../../stores/index.js';
+import { type SeatStock, wantedInputsOf } from '../../stores/index.js';
 import {
   BUILD_ORDER_LOOKAHEAD_ENTRIES,
   type BuildOrder,
@@ -17,6 +18,7 @@ import { homeTiersOf } from '../build-order/steps/housing.js';
 import { sitesShortfalls } from '../build-order/supply/upgrade-supply.js';
 import { type GamePhase, gamePhase, HOARD_UNITS_BY_PHASE } from '../game-phase.js';
 import { homeStockOf } from '../home-stock.js';
+import { seatBillsOf } from '../seat-bills.js';
 import { COLLECTED_GOOD_IDS } from './collectors/index.js';
 import { plannedOperators } from './staffing-rows.js';
 
@@ -47,9 +49,9 @@ const STOCKED_PRODUCT_GOOD_IDS: readonly string[] = ['wheat', 'flour', 'herb'];
 /** The unit of a good no bill takes and no workshop shelves. */
 const FALLBACK_SUPPLY_UNIT = 1;
 
-/** Per bill tables, per build order, per game phase: the lines of every managed good, by good type. */
+/** Per nation's bills, per build order, per game phase: the lines of every managed good, by good type. */
 const linesCache = new WeakMap<
-  BillTables,
+  BillsByType,
   WeakMap<BuildOrder, Map<GamePhase, ReadonlyMap<number, SupplyLines>>>
 >();
 
@@ -60,13 +62,13 @@ const linesCache = new WeakMap<
  * covers {@link MAX_ACTIVE_CONSTRUCTION_SITES} sites of the unit, comfort adds the larger of the unit and a
  * consuming workshop's input shelf, and glut adds {@link HOARD_UNITS_BY_PHASE} units per
  * {@link BUILD_ORDER_LOOKAHEAD_ENTRIES} entry on top, a stocked product the opening's in every phase.
- * `bills` are the bills the match charges, the content's own unless a cost factor scales them.
+ * `bills` are the ones the match charges the seat's nation, by default what every nation's looks share.
  */
 export function supplyLines(
   content: ContentSet,
   order: BuildOrder,
   phase: GamePhase,
-  bills: BillTables = contentIndex(content),
+  bills: BillsByType = contentIndex(content).sharedBills,
 ): ReadonlyMap<number, SupplyLines> {
   let byOrder = linesCache.get(bills);
   if (byOrder === undefined) {
@@ -88,7 +90,7 @@ export function supplyLines(
 
 function deriveLines(
   content: ContentSet,
-  bills: BillTables,
+  bills: BillsByType,
   order: BuildOrder,
   phase: GamePhase,
 ): ReadonlyMap<number, SupplyLines> {
@@ -107,7 +109,7 @@ function deriveLines(
   const billUnit = new Map<number, number>();
   const shelf = new Map<number, number>();
   for (const typeId of named) {
-    for (const line of bills.constructionBillByBuilding.get(typeId) ?? []) {
+    for (const line of bills.get(typeId) ?? []) {
       raiseTo(billUnit, line.goodType, line.amount);
       managed.add(line.goodType);
     }
@@ -194,7 +196,7 @@ export class SeatSupply {
     owned: readonly Entity[],
     order: BuildOrder,
   ): SeatSupply {
-    const lines = supplyLines(ctx.content, order, gamePhase(ctx.tick), billTablesOf(world, ctx.content));
+    const lines = supplyLines(ctx.content, order, gamePhase(ctx.tick), seatBillsOf(world, ctx, player));
     const owed = sitesShortfalls(world, ctx, owned);
     addRoadSiteShortfall(world, ctx, player, owed);
     const stock = homeStockOf(world, ctx, player);

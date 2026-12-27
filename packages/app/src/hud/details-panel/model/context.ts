@@ -1,6 +1,6 @@
 import { canonicalJobType } from '@open-northland/content/catalog/ids/index';
 import { professionDefForJob } from '@open-northland/content/catalog/professions';
-import type { ContentSet, PlayedJobRows } from '@open-northland/data';
+import type { ContentSet, GoodQuantity, PlayedJobRows } from '@open-northland/data';
 import { formatMessage, goodName, messages, tribeName } from '@open-northland/i18n';
 import type { SignpostReachView } from '@open-northland/sim';
 import {
@@ -55,6 +55,8 @@ export interface UnitPanelModelContext {
   readonly buildings: readonly BuildingDef[];
   /** The nation whose rules a house follows; undefined for a house of a set every nation shares. */
   readonly houseNation: (house: systems.HouseKey) => number | undefined;
+  /** What raising a house costs before the match's cost factor: from scratch, or to an upgrade target. */
+  readonly houseCost: (house: systems.HouseKey, upgradeTarget?: number) => readonly GoodQuantity[];
   readonly goods: readonly GoodDef[];
   /** The content jobs, so the panel can name a bound settler's job even when it is not in the profession
    *  catalog. */
@@ -174,7 +176,7 @@ export { PRODUCTION_COUNT_MAX, PRODUCTION_UNLIMITED };
  *  only those rows, such as the hover card, need nothing else. */
 export type BuildingStockContext = Pick<
   UnitPanelModelContext,
-  'buildings' | 'goods' | 'livestockTribeOfGood' | 'weapons'
+  'buildings' | 'goods' | 'houseCost' | 'livestockTribeOfGood' | 'weapons'
 >;
 
 export interface Comp {

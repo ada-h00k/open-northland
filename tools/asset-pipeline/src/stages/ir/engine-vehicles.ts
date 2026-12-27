@@ -203,6 +203,9 @@ function withEngineVehicle(tables: EngineVehicleLanes, added: EngineVehicle): En
           ...record,
           typeId: houseType,
           editName: twinEditName(record.editName, added.id),
+          construction: new Map(
+            [...record.construction].map(([level, cost]) => [level, [...cost, ...like.extraCost]]),
+          ),
         })),
     ],
     twinLooks: [...tables.twinLooks, { house: added.id, like: like.house.id, nations: added.tribes }],

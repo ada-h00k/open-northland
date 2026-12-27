@@ -1,5 +1,8 @@
+import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { upgradeBills } from '../../../src/core/content-index/construction.js';
+import { contentIndex } from '../../../src/core/content-index.js';
+import { typeHouse } from '../../fixtures/buildings.js';
+import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
 
 const STONE = 1;
@@ -9,22 +12,25 @@ const HOME_L1 = 901;
 const HOME_L2 = 902;
 const HOME_L3 = 903;
 
-function chain() {
-  const first = testContent().buildings[0];
+/** The upgrade bills of a home at each tier of a four-tier chain. */
+function upgradesOf(typeId: number) {
+  const base = testContent();
+  const first = base.buildings[0];
   if (first === undefined) throw new Error('fixture must contain a building');
-  const { upgradeTarget: _, ...base } = first;
+  const { upgradeTarget: _, ...row } = first;
   const tier = (
     typeId: number,
     construction: { goodType: number; amount: number }[],
     upgradeTarget?: number,
   ) => ({
-    ...base,
+    ...row,
     typeId,
     id: `home_${typeId}`,
     construction,
     ...(upgradeTarget === undefined ? {} : { upgradeTarget }),
   });
-  return [
+  const buildings = [
+    ...base.buildings,
     tier(HOME_L0, [{ goodType: WOOD, amount: 1 }], HOME_L1),
     tier(HOME_L1, [{ goodType: WOOD, amount: 2 }], HOME_L2),
     tier(
@@ -37,11 +43,13 @@ function chain() {
     ),
     tier(HOME_L3, [{ goodType: STONE, amount: 5 }]),
   ];
+  const content = parseContentSet(withLooks({ ...base, buildings }));
+  return contentIndex(content).lookBills.upgrades[typeHouse(content, typeId).look];
 }
 
-describe('upgradeBills', () => {
+describe('upgrade bills', () => {
   it('sums each good over every raised tier, leaving out the tier the building stands at', () => {
-    const fromL0 = upgradeBills(chain()).get(HOME_L0);
+    const fromL0 = upgradesOf(HOME_L0);
     expect(fromL0?.get(HOME_L1)).toEqual([{ goodType: WOOD, amount: 2 }]);
     expect(fromL0?.get(HOME_L2)).toEqual([
       { goodType: STONE, amount: 3 },
@@ -51,6 +59,6 @@ describe('upgradeBills', () => {
       { goodType: STONE, amount: 8 },
       { goodType: WOOD, amount: 6 },
     ]);
-    expect(upgradeBills(chain()).get(HOME_L3)).toBeUndefined();
+    expect(upgradesOf(HOME_L3)?.size).toBe(0);
   });
 });

@@ -18,15 +18,9 @@ import {
   type PaletteAlias,
   type RuleSection,
 } from '@open-northland/formats/ini';
-import {
-  BASE_BUILDING_GRAPHICS_FILE,
-  BUILDING_GRAPHICS_FILE,
-  HUMAN_GRAPHICS_FILE,
-  VEHICLE_GRAPHICS_FILE,
-} from '../../data-layout.js';
+import { BUILDING_GRAPHICS_FILE, HUMAN_GRAPHICS_FILE, VEHICLE_GRAPHICS_FILE } from '../../data-layout.js';
 import { reportMissing } from '../../report.js';
 import { readCifSourceLines, readSourceFile, resolveSourceFile, type SourceRoots } from '../../roots.js';
-import { loadBaseOnlyHouseRecords } from '../base-houses.js';
 
 /**
  * One graphics-binding resolution: every `(bmd, palette)` binding, the palette `editname` index, the
@@ -182,15 +176,6 @@ const GRAPHICS_BINDING_SOURCES: readonly GraphicsBindingSource[] = [
     dedupe: true,
     buildTime: true,
     drawnBobs: extractHouseDrawnBobs,
-  },
-  /** The base houses whose names the readable table above does not define. */
-  {
-    path: BASE_BUILDING_GRAPHICS_FILE,
-    load: async (roots) =>
-      loadBaseOnlyHouseRecords(roots, (await readSections(roots, BUILDING_GRAPHICS_FILE)) ?? []),
-    read: extractBuildingGraphics,
-    dedupe: true,
-    buildTime: true,
   },
 ];
 

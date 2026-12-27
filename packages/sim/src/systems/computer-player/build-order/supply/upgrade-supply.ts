@@ -9,7 +9,7 @@ import {
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
-import { billTablesOf, constructionBillOf } from '../../../stores/index.js';
+import { constructionBillOf, upgradeBillOf } from '../../../stores/index.js';
 import { homeStockOf } from '../../home-stock.js';
 
 /**
@@ -35,8 +35,7 @@ export function suppliedUpgrade(
   aheadOfSites = false,
 ): number | undefined {
   const index = contentIndex(ctx.content);
-  const typeId = world.get(candidate, Building).buildingType;
-  const type = index.buildings.get(typeId);
+  const type = index.buildings.get(world.get(candidate, Building).buildingType);
   if (type === undefined) return undefined;
   for (const recipe of type.recipes) {
     for (const output of recipe.outputs) {
@@ -62,10 +61,7 @@ export function suppliedUpgrade(
     });
   for (let i = tiers.length - 1; i >= 0; i--) {
     const tier = tiers[i];
-    const bill =
-      tier === undefined
-        ? undefined
-        : billTablesOf(world, ctx.content).upgradeBillByTarget.get(typeId)?.get(tier);
+    const bill = tier === undefined ? undefined : upgradeBillOf(world, ctx, candidate, tier);
     if (bill !== undefined && backed(bill)) return tier;
   }
   return undefined;

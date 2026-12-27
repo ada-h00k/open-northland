@@ -82,8 +82,8 @@ function stubContext(): { ctx: PanelContext; cues: UiCue[] } {
 }
 
 const BUILDINGS: readonly MenuBuildingEntry[] = [
-  { typeId: STOCK, label: 'Stock', kind: 'storage', cost: [], trades: [] },
-  { typeId: JOINERY, label: 'Joinery', kind: 'workplace', cost: [], trades: [] },
+  { typeId: STOCK, label: 'Stock', kind: 'storage', cost: () => [], trades: [] },
+  { typeId: JOINERY, label: 'Joinery', kind: 'workplace', cost: () => [], trades: [] },
 ];
 
 describe('tool windows registry', () => {

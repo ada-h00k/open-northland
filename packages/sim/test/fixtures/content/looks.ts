@@ -1,4 +1,4 @@
-import { BUILDING_KIND } from '@open-northland/data';
+import { BUILDING_KIND, type GoodQuantity } from '@open-northland/data';
 
 /** The bob fields of a synthetic record: no atlas draws it. */
 const SYNTHETIC_BODY = { bmd: 'synthetic', paletteName: 'synthetic', bobId: 0 } as const;
@@ -15,6 +15,8 @@ export interface SourceLook {
   readonly variant?: string | undefined;
   readonly footprint?: unknown;
   readonly hitpoints?: number | undefined;
+  /** Its own tier's cost, where the look states one beside its type's. */
+  readonly construction?: readonly GoodQuantity[] | undefined;
   readonly mapOnly?: true | undefined;
 }
 
@@ -66,6 +68,7 @@ interface EarlierLook {
   readonly mapOnly?: true | undefined;
   readonly footprint?: unknown;
   readonly hitpoints?: number | undefined;
+  readonly construction?: readonly GoodQuantity[] | undefined;
 }
 
 interface LookRow {
@@ -77,6 +80,7 @@ interface LookRow {
   readonly mapOnly?: true;
   readonly footprint?: unknown;
   readonly hitpoints?: number;
+  readonly construction?: readonly GoodQuantity[];
 }
 
 type LookLane = 'buildingSets' | 'buildingLooks' | 'buildingBobs' | 'tribes';
@@ -132,7 +136,7 @@ export function withLooks<T extends LookSource>(raw: T): Derived<T> {
     const own = stated.find((look) => look.variant === undefined);
     const look = (
       variant: string | undefined,
-      values: Pick<SourceLook, 'footprint' | 'hitpoints'> | undefined,
+      values: Pick<SourceLook, 'footprint' | 'hitpoints' | 'construction'> | undefined,
     ) => {
       const footprint = values?.footprint ?? building.footprint;
       const hitpoints = values?.hitpoints ?? building.hitpoints;
@@ -147,6 +151,7 @@ export function withLooks<T extends LookSource>(raw: T): Derived<T> {
         stageLevels: stageLevelsOf(building.typeId),
         ...(footprint === undefined ? {} : { footprint }),
         ...(hitpoints === undefined ? {} : { hitpoints }),
+        ...(values?.construction === undefined ? {} : { construction: values.construction }),
       };
     };
     looks.push(look(undefined, own));
@@ -214,7 +219,8 @@ function earlierSource(raw: LookSource): (building: SourceBuilding) => SourceBui
       if (
         look.variant === undefined &&
         same(look.footprint, base?.footprint) &&
-        look.hitpoints === base?.hitpoints
+        look.hitpoints === base?.hitpoints &&
+        look.construction === undefined
       )
         continue;
       stated.push({
@@ -222,6 +228,7 @@ function earlierSource(raw: LookSource): (building: SourceBuilding) => SourceBui
         ...(look.variant === undefined ? {} : { variant: look.variant }),
         ...(look.footprint === undefined ? {} : { footprint: look.footprint }),
         ...(look.hitpoints === undefined ? {} : { hitpoints: look.hitpoints }),
+        ...(look.construction === undefined ? {} : { construction: look.construction }),
         ...(look.mapOnly === true ? { mapOnly: true as const } : {}),
       });
     }

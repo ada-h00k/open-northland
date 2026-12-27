@@ -58,7 +58,7 @@ export function buildingHoverModel(
         ? []
         : sortByLabel(
             site
-              ? billRows(ctx, def, ent, customRulesIn(snapshot).buildingCostFactor)
+              ? billRows(ctx, ent, customRulesIn(snapshot).buildingCostFactor)
               : held(ctx, def, ent, shelfFactorOf(def, snapshot, ent)),
           ),
   };
@@ -71,13 +71,8 @@ function hoverState(ent: SnapshotEntity): BuildingHoverModel['state'] {
 }
 
 /** A site lists its bill, delivered against needed, since its hold carries materials rather than wares. */
-function billRows(
-  ctx: BuildingStockContext,
-  def: BuildingDef | undefined,
-  ent: SnapshotEntity,
-  costFactor: number,
-): HoverCardRow[] {
-  return constructionBillRows(ctx, def, ent, costFactor).map((row) => ({
+function billRows(ctx: BuildingStockContext, ent: SnapshotEntity, costFactor: number): HoverCardRow[] {
+  return constructionBillRows(ctx, ent, costFactor).map((row) => ({
     label: row.label,
     amount: row.delivered,
     needed: row.needed,

@@ -33,8 +33,10 @@ export function goodsGroups(content: ContentSet): GoodsGroups {
   }
   const buildingUses = new Map<number, number>();
   for (const building of content.buildings) {
-    for (const cost of building.construction) {
-      buildingUses.set(cost.goodType, (buildingUses.get(cost.goodType) ?? 0) + 1);
+    const looks = content.buildingLooks.filter((look) => look.typeId === building.typeId);
+    const costs = [building.construction, ...looks.map((look) => look.construction ?? [])];
+    for (const goodType of new Set(costs.flat().map((cost) => cost.goodType))) {
+      buildingUses.set(goodType, (buildingUses.get(goodType) ?? 0) + 1);
     }
   }
   const edible = new Set(

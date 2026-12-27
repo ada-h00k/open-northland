@@ -17,12 +17,11 @@ import {
   type VehicleType,
   type WeaponType,
 } from '@open-northland/data';
-import type { GoodsLine } from '../components/economy/infrastructure.js';
 import { atomicBindingTables, harvestCapableJobs } from './content-index/atomics.js';
 import { byKey, byOptionalKey, byPairKey, lastByPairKey, valueByKey } from './content-index/by-key.js';
 import { cadaverGoodCycle } from './content-index/cadaver.js';
 import { civilianJobTypes, militaryGoodTypes } from './content-index/combat.js';
-import { constructionBills, upgradeBills } from './content-index/construction.js';
+import { type BillsByType, type LookBills, lookBills, sharedBills } from './content-index/construction.js';
 import { fighterJobs, jobRoleSets } from './content-index/jobs.js';
 import { type LandscapeGrowth, landscapeGrowthByGfx } from './content-index/landscape-growth.js';
 import { livestockTables } from './content-index/livestock.js';
@@ -42,7 +41,6 @@ import {
 import { type EnablingJobTables, enablingJobTables } from './content-index/progression.js';
 import { maxWorkCellOffset } from './content-index/terrain.js';
 
-export { constructionBillForType, upgradeBillForType } from './content-index/construction.js';
 export type { WorkerPost } from './content-index/production.js';
 
 /** Whether `jobType` may run the atomic, its `baseJob` chain and `forbiddenAtomics` resolved. */
@@ -185,16 +183,10 @@ export interface ContentIndex {
   readonly vehicleTypeBySlug: ReadonlyMap<string, number>;
   /** Landscape `typeId` by slug, first declaration wins. */
   readonly landscapeTypeBySlug: ReadonlyMap<string, number>;
-  /**
-   * Per building type: the from-scratch construction bill a newly-placed site must be delivered. A
-   * leveled type sums every tier's own `construction` up to and including it, so placing tier N costs
-   * tier 1 plus N-1 upgrades; an upgrading site instead pays {@link upgradeBillByTarget}. The per-tier
-   * costs and `upgradeTarget` chain are extracted; the merge is authored, because the original only ever
-   * places a chain's base tier.
-   */
-  readonly constructionBillByBuilding: ReadonlyMap<number, readonly GoodsLine[]>;
-  /** Per chained type, per tier above it: the bill of upgrading straight to that tier. */
-  readonly upgradeBillByTarget: ReadonlyMap<number, ReadonlyMap<number, readonly GoodsLine[]>>;
+  /** What a house costs by the look it stands as. */
+  readonly lookBills: LookBills;
+  /** What a building type costs where its looks state no cost of their own. */
+  readonly sharedBills: BillsByType;
   /** The building looks by set and type, and the set each tribe builds from. */
   readonly looks: LookTables;
   /**
@@ -234,6 +226,7 @@ function buildIndex(content: ContentSet): ContentIndex {
   const tribes = byKey(content.tribes, (t) => t.typeId);
   const livestock = livestockTables(content);
   const atomicBindings = atomicBindingTables(content);
+  const looks = lookTables(content);
   return {
     buildings: byKey(content.buildings, (b) => b.typeId),
     goods: byKey(content.goods, (g) => g.typeId),
@@ -270,9 +263,9 @@ function buildIndex(content: ContentSet): ContentIndex {
     landscapeGfxByIndex: new Map(content.landscapeGfx.map((g) => [g.index, g])), // last-wins
     landscapeGrowthByGfx: landscapeGrowthByGfx(content),
     atomicsByJob: resolveJobAtomics(content.jobs),
-    constructionBillByBuilding: constructionBills(content),
-    upgradeBillByTarget: upgradeBills(content.buildings),
-    looks: lookTables(content),
+    lookBills: lookBills(content, looks),
+    sharedBills: sharedBills(content.buildings),
+    looks,
     harvestJobs: harvestCapableJobs(content),
     harvestAtomicByGood: harvestAtomicsByGood(content),
     soldierProfession: fighters.soldierProfession,

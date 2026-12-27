@@ -8,8 +8,8 @@ import {
 } from '@open-northland/content/catalog/ids/index';
 import { JOB_BUILDER } from '@open-northland/content/catalog/jobs';
 import type { Simulation } from '@open-northland/sim';
-import { components, ONE, upgradeBillForType } from '@open-northland/sim';
-import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
+import { components, ONE, systems } from '@open-northland/sim';
+import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import {
   buildingDef,
   placeBuiltSandboxBuilding,
@@ -84,7 +84,8 @@ export const upgradeLevelsScene: SceneDefinition = {
     {
       label: 'the HQ paid every raised tier once - the merged bill of levels 2 to 5',
       predicate: (sim) => {
-        const bill = upgradeBillForType(sim.content.buildings, BUILDING_HOME_00, BUILDING_HOME_04);
+        const home = systems.placingHouse(sim.content, BUILDING_HOME_00, PRIMARY_TRIBE);
+        const bill = systems.houseCostOf(sim.content, home, BUILDING_HOME_04);
         const drawn = hqDrawnGoods(sim);
         if (bill.length === 0 || drawn.size !== bill.length) return false;
         return bill.every((line) => drawn.get(line.goodType) === line.amount);

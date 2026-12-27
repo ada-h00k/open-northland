@@ -642,8 +642,9 @@ function checkPersonalNames(set: ContentSet, { tribeIds }: IdSets): string[] {
   return errors;
 }
 
-/** A look names a known set and type, and a house record that draws the type at each of its stages. */
-function checkBuildingLooks(set: ContentSet, { buildingIds, tribeIds }: IdSets): string[] {
+/** A look names a known set, type and construction goods, and a house record that draws the type at each
+ *  of its stages. */
+function checkBuildingLooks(set: ContentSet, { goodIds, buildingIds, tribeIds }: IdSets): string[] {
   const errors: string[] = [];
   const setIds = new Set(set.buildingSets.map((s) => s.id));
   for (const s of set.buildingSets) {
@@ -659,6 +660,9 @@ function checkBuildingLooks(set: ContentSet, { buildingIds, tribeIds }: IdSets):
     const name = `building look ${look.set}/${look.typeId}${look.variant === undefined ? '' : `#${look.variant}`}`;
     if (!setIds.has(look.set)) errors.push(`${name} names unknown set`);
     if (!buildingIds.has(look.typeId)) errors.push(`${name} names unknown buildingType`);
+    for (const c of look.construction ?? []) {
+      if (!goodIds.has(c.goodType)) errors.push(`${name} construction needs unknown goodType ${c.goodType}`);
+    }
     const { tribeId, editName } = look.record;
     for (const level of look.stageLevels) {
       if (!drawn.has(drawKey(tribeId, editName, level, look.typeId)))

@@ -1,37 +1,44 @@
 /**
  * `[GfxHouse]` structural values, read from the mod's readable `DataCnmd/budynki12/houses/houses.ini`. The
- * source is multi-valued per tribe and per size level: footprints and hitpoints stay per house record and
- * level, the cost and upgrade chain collapse to one value per typeId.
+ * source is multi-valued per tribe and per size level: footprints, hitpoints and costs stay per house
+ * record and level; the upgrade chain and a type's shared cost collapse to one value per typeId.
  */
-import type { BuildingFootprint, FootprintCell } from '@open-northland/data';
+import type { BuildingFootprint, FootprintCell, GoodQuantity } from '@open-northland/data';
 import type { RuleSection } from '../grammar.js';
 import { tallyIds } from '../ir-fields.js';
 import { findProps, getStr } from '../props.js';
-import { gfxHouseLogicRecords } from './shared.js';
+import { type GfxHouseLogicRecord, gfxHouseLogicRecords } from './shared.js';
 
 /**
  * The one value each contested building `typeId` collapses to: the lowest `LogicTribeType` (the
- * reference-tribe convention) and, within a tribe, the lowest `sizeIdx` (the base build stage), so the
- * result is independent of file order. `read` runs only for a candidate that outranks the standing
- * winner, and a rejected candidate leaves that winner in place.
+ * reference-tribe convention), within a tribe its first record in the file, so a house added after the
+ * original never becomes the reference, and within a record the lowest `sizeIdx` (the base build stage).
+ * Candidates come in file order. `read` runs only for a candidate that outranks the standing winner, and a
+ * rejected candidate leaves that winner in place.
  */
 class GfxHouseWinners<T> {
   private readonly byTypeId = new Map<
     number,
-    { readonly tribeType: number; readonly sizeIdx: number; readonly value: T }
+    { readonly rec: RuleSection; readonly tribeType: number; readonly sizeIdx: number; readonly value: T }
   >();
 
-  offer(typeId: number, tribeType: number, sizeIdx: number, read: () => T | undefined): void {
+  offer(
+    typeId: number,
+    { rec, tribeType }: Pick<GfxHouseLogicRecord, 'rec' | 'tribeType'>,
+    sizeIdx: number,
+    read: () => T | undefined,
+  ): void {
     const standing = this.byTypeId.get(typeId);
     if (
       standing !== undefined &&
-      (standing.tribeType < tribeType || (standing.tribeType === tribeType && standing.sizeIdx <= sizeIdx))
+      (standing.tribeType < tribeType ||
+        (standing.tribeType === tribeType && (standing.rec !== rec || standing.sizeIdx <= sizeIdx)))
     ) {
       return;
     }
     const value = read();
     if (value === undefined) return;
-    this.byTypeId.set(typeId, { tribeType, sizeIdx, value });
+    this.byTypeId.set(typeId, { rec, tribeType, sizeIdx, value });
   }
 
   collapse(): Map<number, T> {
@@ -49,39 +56,38 @@ function collectGfxHouseWinner<T>(
   winners: GfxHouseWinners<T>,
   readValue: (values: readonly string[]) => T | undefined,
 ): Map<number, T> {
-  for (const { rec, tribeType, typeByLevel } of gfxHouseLogicRecords(sections)) {
-    for (const p of findProps(rec, key)) {
+  for (const record of gfxHouseLogicRecords(sections)) {
+    for (const p of findProps(record.rec, key)) {
       const sizeIdx = Number.parseInt(p.values[0] ?? '', 10);
       if (Number.isNaN(sizeIdx)) continue;
-      const typeId = typeByLevel.get(sizeIdx);
+      const typeId = record.typeByLevel.get(sizeIdx);
       if (typeId === undefined) continue;
-      winners.offer(typeId, tribeType, sizeIdx, () => readValue(p.values));
+      winners.offer(typeId, record, sizeIdx, () => readValue(p.values));
     }
   }
   return winners.collapse();
 }
 
-/**
- * Extracts each building's build-material cost, `LogicConstructionGoods <sizeIdx> <good> <good> …`: a
- * flat id list where a repeat encodes quantity (`3 3 26` = 2× stone + pillar), like
- * `goodtypes.productionInputGoods`.
- *
- * The cost is genuinely keyed by `(tribe, typeId)` - viking/frank/byzantine model a home as an upgrade
- * chain, egypt/saracen model the same typeId as a standalone full build - so collapsing to one record
- * per typeId is an approximation.
- */
-export function extractConstructionCosts(
-  sections: readonly RuleSection[],
-): Map<number, { goodType: number; amount: number }[]> {
-  // Never rejects a line: an empty goods list is a valid zero cost.
-  const winners = new GfxHouseWinners<{ goodType: number; amount: number }[]>();
-  return collectGfxHouseWinner(sections, 'LogicConstructionGoods', winners, (values) => {
-    const ids = values
-      .slice(1)
-      .map((v) => Number.parseInt(v, 10))
-      .filter((n) => !Number.isNaN(n));
-    return tallyIds(ids);
-  });
+/** The build-material cost of a `LogicConstructionGoods <sizeIdx> <good> <good> …` line: a flat id list
+ *  where a repeat encodes quantity (`3 3 26` = 2× stone + pillar), like `goodtypes.productionInputGoods`.
+ *  No line is rejected: an empty goods list is a valid zero cost. */
+function constructionGoods(values: readonly string[]): GoodQuantity[] {
+  const ids = values
+    .slice(1)
+    .map((v) => Number.parseInt(v, 10))
+    .filter((n) => !Number.isNaN(n));
+  return tallyIds(ids);
+}
+
+/** Extracts the build-material cost each building type shares, the one a house record without a line of
+ *  its own takes; a record's own cost stays with {@link extractHouseRecordLevels}. */
+export function extractConstructionCosts(sections: readonly RuleSection[]): Map<number, GoodQuantity[]> {
+  return collectGfxHouseWinner(
+    sections,
+    'LogicConstructionGoods',
+    new GfxHouseWinners<GoodQuantity[]>(),
+    constructionGoods,
+  );
 }
 
 /**
@@ -90,11 +96,11 @@ export function extractConstructionCosts(
  */
 export function extractUpgradeTargets(sections: readonly RuleSection[]): Map<number, number> {
   const winners = new GfxHouseWinners<number>();
-  for (const { tribeType, typeByLevel } of gfxHouseLogicRecords(sections)) {
-    for (const [sizeIdx, typeId] of typeByLevel) {
-      const target = typeByLevel.get(sizeIdx + 1);
+  for (const record of gfxHouseLogicRecords(sections)) {
+    for (const [sizeIdx, typeId] of record.typeByLevel) {
+      const target = record.typeByLevel.get(sizeIdx + 1);
       if (target === undefined || target === typeId) continue; // top level, or a degenerate self-link
-      winners.offer(typeId, tribeType, sizeIdx, () => target);
+      winners.offer(typeId, record, sizeIdx, () => target);
     }
   }
   return winners.collapse();
@@ -186,20 +192,22 @@ function hitpointsLine(values: readonly string[]): { sizeIdx: number; hitpoints:
   return { sizeIdx, hitpoints };
 }
 
-/** One named house record's own footprint and max hitpoints for one building type, by size level. */
+/** One named house record's own footprint, max hitpoints and build-material cost for one building type, by
+ *  size level. */
 export interface HouseRecordLevels {
   readonly tribe: number;
   readonly editName: string;
   readonly typeId: number;
   readonly footprints: ReadonlyMap<number, BuildingFootprint>;
   readonly hitpoints: ReadonlyMap<number, number>;
+  readonly construction: ReadonlyMap<number, readonly GoodQuantity[]>;
 }
 
 /**
- * Extracts every named house record's own footprint and hitpoints per building type and size level, one
- * entry per `(tribe, EditName, typeId)`. The first record of a repeated name and the first valid
- * `logichitpoints` line of a level win, as the per-tribe tables rank them. The family body and reserved
- * zone are the record's own, not widened over an upgrade chain.
+ * Extracts every named house record's own footprint, hitpoints and cost per building type and size level,
+ * one entry per `(tribe, EditName, typeId)`. The first record of a repeated name and a level's first valid
+ * `logichitpoints` and first `LogicConstructionGoods` line win, as the per-tribe tables rank them. The
+ * family body and reserved zone are the record's own, not widened over an upgrade chain.
  */
 export function extractHouseRecordLevels(sections: readonly RuleSection[]): HouseRecordLevels[] {
   const out = new Map<
@@ -210,13 +218,21 @@ export function extractHouseRecordLevels(sections: readonly RuleSection[]): Hous
       typeId: number;
       footprints: Map<number, BuildingFootprint>;
       hitpoints: Map<number, number>;
+      construction: Map<number, GoodQuantity[]>;
     }
   >();
   const entry = (tribe: number, editName: string, typeId: number) => {
     const key = `${tribe}\u0000${editName}\u0000${typeId}`;
     let found = out.get(key);
     if (found === undefined) {
-      found = { tribe, editName, typeId, footprints: new Map(), hitpoints: new Map() };
+      found = {
+        tribe,
+        editName,
+        typeId,
+        footprints: new Map(),
+        hitpoints: new Map(),
+        construction: new Map(),
+      };
       out.set(key, found);
     }
     return found;
@@ -234,6 +250,13 @@ export function extractHouseRecordLevels(sections: readonly RuleSection[]): Hous
       if (line === undefined || typeId === undefined) continue;
       const { hitpoints } = entry(tribeType, editName, typeId);
       if (!hitpoints.has(line.sizeIdx)) hitpoints.set(line.sizeIdx, line.hitpoints);
+    }
+    for (const p of findProps(rec, 'LogicConstructionGoods')) {
+      const sizeIdx = Number.parseInt(p.values[0] ?? '', 10);
+      const typeId = typeByLevel.get(sizeIdx);
+      if (typeId === undefined) continue;
+      const { construction } = entry(tribeType, editName, typeId);
+      if (!construction.has(sizeIdx)) construction.set(sizeIdx, constructionGoods(p.values));
     }
   }
   return [...out.values()];

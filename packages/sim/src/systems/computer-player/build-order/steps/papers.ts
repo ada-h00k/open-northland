@@ -9,7 +9,7 @@ import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { seatPlacementProbe } from '../../../conflict/contested-ground.js';
 import type { SystemContext } from '../../../context.js';
 import { lookPlacementProbe } from '../../../footprint/placement/building.js';
-import { billTablesOf } from '../../../stores/index.js';
+import { seatBillsOf } from '../../seat-bills.js';
 import type { SiteSearch } from '../decision.js';
 import { grassReserved } from '../ground/grass-reserve.js';
 import { type PlaceCommand, placementSpot, siteCommand } from '../ground/placement.js';
@@ -41,19 +41,18 @@ export function stepTiers(ctx: SystemContext, entry: SiteEntry): ReadonlySet<num
     : tiersAtOrAbove(contentIndex(ctx.content), base);
 }
 
-/** The units a new building of `typeId` costs, its whole tier chain included. */
-function placingUnits(world: World, ctx: SystemContext, typeId: number): number {
-  return billUnits(billTablesOf(world, ctx.content).constructionBillByBuilding.get(typeId) ?? []);
-}
-
-/** The dearest merged bill, in units, of any tier a placing step of `order` counts: the building an
- *  any-building paper is kept for. */
-function dearestPlacedBill(world: World, ctx: SystemContext, order: BuildOrder): number {
+/** The dearest merged bill, in units as `placingUnits` counts a new building's, of any tier a placing step
+ *  of `order` counts: the building an any-building paper is kept for. */
+function dearestPlacedBill(
+  ctx: SystemContext,
+  order: BuildOrder,
+  placingUnits: (typeId: number) => number,
+): number {
   let dearest = 0;
   for (const line of order.lines) {
     for (const entry of line.steps) {
       if (entry.kind === 'upgrade' || entry.kind === 'collector') continue;
-      for (const tier of stepTiers(ctx, entry)) dearest = Math.max(dearest, placingUnits(world, ctx, tier));
+      for (const tier of stepTiers(ctx, entry)) dearest = Math.max(dearest, placingUnits(tier));
     }
   }
   return dearest;
@@ -112,9 +111,11 @@ export function paperedPlacement(
   }
   const any = slots.find((s) => s !== null && s.kind === 'placeAny') ?? null;
   if (any === null) return command;
-  const dearest = dearestPlacedBill(world, ctx, order);
+  const bills = seatBillsOf(world, ctx, player);
+  const placingUnits = (typeId: number): number => billUnits(bills.get(typeId) ?? []);
+  const dearest = dearestPlacedBill(ctx, order, placingUnits);
   for (const tier of tiers) {
-    if (placingUnits(world, ctx, tier) >= dearest && fits(tier)) return spend(tier, any);
+    if (placingUnits(tier) >= dearest && fits(tier)) return spend(tier, any);
   }
   return command;
 }

@@ -24,6 +24,7 @@ import {
   type ConstructionPage,
   type ConstructionTool,
   type ConstructionWindowState,
+  type CostLine,
   INITIAL_CONSTRUCTION_STATE,
   type MenuBuildingEntry,
   nationChoice,
@@ -142,6 +143,8 @@ export interface ConstructionWindow extends ToolWindow {
 interface Card {
   readonly row: CatalogueRow;
   readonly tribe: number;
+  /** What the house costs as `tribe` builds it. */
+  readonly cost: readonly CostLine[];
   readonly element: HTMLElement;
   readonly pick: HTMLButtonElement;
   /** Why no more may stand, in the card once the seat holds as many as it may. */
@@ -473,12 +476,13 @@ export function createConstructionWindow(deps: ConstructionWindowDeps): Construc
   let listedCards: Card[] = [];
   const buildCard = (row: CatalogueRow, tribe: number): Card => {
     const { entry } = row;
+    const cost = entry.cost(tribe);
     const element = document.createElement('article');
     element.className = 'on-bcard';
     element.dataset.category = row.category;
     element.innerHTML = buildingCardMarkup({
       title: entry.label,
-      cost: entry.cost.map((line) => line.amount),
+      cost: cost.map((line) => line.amount),
       thumb: PICTURE_SLOT,
       helpLabel: formatMessage(copy.help, { name: entry.label }),
     });
@@ -494,7 +498,7 @@ export function createConstructionWindow(deps: ConstructionWindowDeps): Construc
     limit.className = 'on-bcard__effect';
     limit.textContent = copy.atLimit;
     const slots = [...element.querySelectorAll('.on-cost__slot')].flatMap((slot, index) => {
-      const line = entry.cost[index];
+      const line = cost[index];
       if (!(slot instanceof HTMLElement) || line === undefined) return [];
       const frame = slot.querySelector('.on-good__frame');
       const goodId = deps.goodIdOf(line.goodType);
@@ -518,7 +522,7 @@ export function createConstructionWindow(deps: ConstructionWindowDeps): Construc
       deps.onHelp(entry.typeId);
     });
     const unmark = deps.highlights.mark({ kind: 'building', houseType: entry.typeId }, element);
-    return { row, tribe, element, pick, limit, slots, unmark };
+    return { row, tribe, cost, element, pick, limit, slots, unmark };
   };
 
   const setPicked = (typeId: number | null): void => {
@@ -776,7 +780,7 @@ export function createConstructionWindow(deps: ConstructionWindowDeps): Construc
     const stock = new Map(model.stocks.map((line) => [line.goodType, line.amount]));
     const stockOf = (goodType: number): number => stock.get(goodType) ?? 0;
     for (const card of listedCards) {
-      const slots = costSlots(card.row.entry.cost, stockOf);
+      const slots = costSlots(card.cost, stockOf);
       for (const [index, slot] of card.slots.entries()) {
         const line = slots[index];
         if (line === undefined) continue;

@@ -6,14 +6,7 @@ import {
   BUILDING_HOME_00,
   BUILDING_WELL,
 } from '@open-northland/content/catalog/ids/index';
-import {
-  components,
-  constructionBillForType,
-  type Fixed,
-  fx,
-  ONE,
-  type Simulation,
-} from '@open-northland/sim';
+import { components, type Fixed, fx, ONE, type Simulation, systems } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { placeBuiltSandboxBuilding, placeSandboxSite } from '@open-northland/world/game/sandbox/index';
 import type { SceneDefinition } from '../types.js';
@@ -58,8 +51,7 @@ function build(sim: Simulation): void {
       const health = sim.world.mut(site, Health);
       health.hitpoints = Math.trunc((building.built * health.max) / ONE);
       const stock = sim.world.mut(site, Stockpile).amounts;
-      for (const line of constructionBillForType(sim.content.buildings, building.buildingType))
-        stock.set(line.goodType, line.amount);
+      for (const line of systems.houseCostOf(sim.content, building)) stock.set(line.goodType, line.amount);
     });
     placeBuiltSandboxBuilding(sim, type, MARGIN + HELD_PCT.length * COLUMN_STEP, y, HUMAN_PLAYER, { tribe });
   });

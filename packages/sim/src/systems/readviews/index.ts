@@ -81,6 +81,7 @@ export {
 } from './food.js';
 export {
   type HouseKey,
+  houseCostOf,
   houseHitpointsOf,
   houseLookOf,
   houseNationOf,

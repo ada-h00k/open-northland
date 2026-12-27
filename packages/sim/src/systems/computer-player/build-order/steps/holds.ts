@@ -20,7 +20,7 @@ import { everyBuildingOf, homeBuildings, homeSettlers } from '../../../ai-shared
 import type { SystemContext } from '../../../context.js';
 import { buildingEnabled, goodEnabled } from '../../../progression/index.js';
 import { FetchableStock } from '../../../settlers/targets/index.js';
-import { billTablesOf } from '../../../stores/index.js';
+import { nationBillsOf } from '../../../stores/index.js';
 import { homeStockOf } from '../../home-stock.js';
 import { technologyReach } from '../../technology/reach.js';
 import { crewAt, fullCrew, plannedOperators } from '../../workforce/staffing-rows.js';
@@ -171,7 +171,7 @@ function goodWanted(
 ): boolean {
   const tribe = playerPlacementTribes(world, player)?.[0];
   if (tribe === undefined) return false;
-  const bills = billTablesOf(world, ctx.content);
+  const bills = nationBillsOf(world, ctx.content, tribe);
   for (const line of order.lines) {
     const lineStatus = statuses.get(line.id);
     const step = line.steps.findIndex((entry, at) => !isLaneEntry(entry) && lineStatus?.[at] === 'unmet');
@@ -180,7 +180,7 @@ function goodWanted(
     if ('holdUntil' in entry && entry.holdUntil !== undefined) continue;
     const type = buildingTypeByContentId(ctx.content, entry.building);
     if (type === undefined || !buildingEnabled(world, ctx, player, tribe, type.typeId)) continue;
-    const bill = bills.constructionBillByBuilding.get(type.typeId) ?? [];
+    const bill = bills.get(type.typeId) ?? [];
     if (bill.some((line) => line.goodType === goodType)) return true;
   }
   return false;

@@ -1,15 +1,9 @@
 import { buildHud } from '@open-northland/render';
 import { empireInventoryContains } from '@open-northland/render/data';
-import {
-  constructionBillForType,
-  type Fixed,
-  fx,
-  systems,
-  upgradeBillForType,
-  type WorldSnapshot,
-} from '@open-northland/sim';
+import { type Fixed, fx, systems, type WorldSnapshot } from '@open-northland/sim';
 import {
   customRulesIn,
+  houseOf,
   isSettler,
   liveAmounts,
   num,
@@ -183,27 +177,23 @@ export function upgradeTargetOf(ent: SnapshotEntity): number | undefined {
 }
 
 /**
- * One row per line of the bill a site is being raised against - the type's from-scratch cumulative
+ * One row per line of the bill a site is being raised against - the house's from-scratch cumulative
  * bill, or for an upgrading building the raised tiers' level-difference cost - each with how much the
  * building's hold already has. A finished building has no site, so the caller decides whether its bill
  * means anything; this is the reading, not that test.
  */
 export function constructionBillRows(
   ctx: BuildingStockContext,
-  def: BuildingDef | undefined,
   ent: SnapshotEntity,
   costFactor: number,
 ): ConstructionBillRow[] {
   const live = liveAmounts(ent.components.Stockpile);
   const target = upgradeTargetOf(ent);
+  const house = houseOf(ent);
   const bill =
-    def === undefined
+    house === undefined || (ent.components.Upgrading !== undefined && target === undefined)
       ? []
-      : ent.components.Upgrading !== undefined
-        ? target === undefined
-          ? []
-          : upgradeBillForType(ctx.buildings, def.typeId, target)
-        : constructionBillForType(ctx.buildings, def.typeId);
+      : ctx.houseCost(house, target);
   return systems.scaledBill(bill, costFactor).map((line) => {
     const goodId = goodDef(ctx, line.goodType)?.id;
     return {
@@ -221,7 +211,6 @@ export function constructionBillRows(
 export function constructionModel(
   ctx: UnitPanelModelContext,
   snapshot: WorldSnapshot,
-  def: BuildingDef | undefined,
   ent: SnapshotEntity,
 ): ConstructionModel | null {
   if (ent.components.UnderConstruction === undefined) return null;
@@ -236,7 +225,7 @@ export function constructionModel(
       : new Map(buildHud(snapshot, owner, reach).stocks.map((stock) => [stock.goodType, stock.amount]));
   const siteCounted = counted(ent.id);
   const onSite = liveAmounts(ent.components.Stockpile);
-  const rows = constructionBillRows(ctx, def, ent, customRulesIn(snapshot).buildingCostFactor).map((row) => {
+  const rows = constructionBillRows(ctx, ent, customRulesIn(snapshot).buildingCostFactor).map((row) => {
     const carried = activity.inbound.get(row.goodType) ?? 0;
     const inbound = Math.min(carried, Math.max(0, row.needed - row.delivered));
     // Subtract only physical stock included in the empire total; a site or courier can stand outside it.
@@ -358,11 +347,13 @@ function constructionStatus(
 /** An Upgrade order's pre-commit cost rows: the same level-difference bill the running upgrade shows. */
 export function upgradeCostRows(
   ctx: UnitPanelModelContext,
-  from: number,
+  ent: SnapshotEntity,
   target: number,
   costFactor: number,
 ): UpgradeCostRow[] {
-  return systems.scaledBill(upgradeBillForType(ctx.buildings, from, target), costFactor).map((line) => ({
+  const house = houseOf(ent);
+  const bill = house === undefined ? [] : ctx.houseCost(house, target);
+  return systems.scaledBill(bill, costFactor).map((line) => ({
     goodType: line.goodType,
     label: goodLabel(ctx, line.goodType),
     amount: line.amount,

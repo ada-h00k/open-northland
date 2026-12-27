@@ -2,8 +2,8 @@ import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { BUILDING_HEADQUARTERS, BUILDING_HOME_00 } from '@open-northland/content/catalog/ids/index';
 import { JOB_BUILDER, JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
 import type { Entity, Simulation } from '@open-northland/sim';
-import { components, ONE } from '@open-northland/sim';
-import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
+import { components, ONE, systems } from '@open-northland/sim';
+import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import {
   buildingDef,
   placeBuiltSandboxBuilding,
@@ -87,7 +87,8 @@ export const upgradeScene: SceneDefinition = {
     {
       label: 'the HQ paid exactly the level DIFFERENCE - the next tier own bill, no cumulative surcharge',
       predicate: (sim) => {
-        const bill = buildingDef(sim, NEXT_TIER)?.construction ?? [];
+        const home = systems.placingHouse(sim.content, BUILDING_HOME_00, PRIMARY_TRIBE);
+        const bill = systems.houseCostOf(sim.content, home, NEXT_TIER);
         const drawn = hqDrawnGoods(sim);
         if (bill.length === 0 || drawn.size !== bill.length) return false;
         return bill.every((line) => drawn.get(line.goodType) === line.amount);

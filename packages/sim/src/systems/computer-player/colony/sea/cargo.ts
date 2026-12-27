@@ -10,9 +10,9 @@ import type { Entity, World } from '../../../../ecs/world.js';
 import { homeBuildings } from '../../../ai-shared/home-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { edibleClassOf } from '../../../readviews/food.js';
-import { billTablesOf } from '../../../stores/index.js';
 import { mayFetchGoodFrom } from '../../../stores/workplace.js';
 import { homeStockOf } from '../../home-stock.js';
+import { seatBillsOf } from '../../seat-bills.js';
 import { FOOD_COMFORT_UNITS_PER_SETTLER } from '../../workforce/food.js';
 import { foodGood } from '../home-supply.js';
 import { colonyStoreType } from '../store-type.js';
@@ -33,10 +33,7 @@ export function storeBill(world: World, ctx: SystemContext, seat: number): Cargo
 
 function storeBillByGood(world: World, ctx: SystemContext, seat: number): Map<number, number> {
   const store = colonyStoreType(world, ctx, seat);
-  const bill =
-    store === undefined
-      ? []
-      : (billTablesOf(world, ctx.content).constructionBillByBuilding.get(store.typeId) ?? []);
+  const bill = store === undefined ? [] : (seatBillsOf(world, ctx, seat).get(store.typeId) ?? []);
   const lines = new Map<number, number>();
   for (const line of bill) lines.set(line.goodType, (lines.get(line.goodType) ?? 0) + line.amount);
   return lines;
@@ -113,10 +110,7 @@ export function holdDone(world: World, ship: Entity): boolean {
 /** Whether `ship` holds what the colony's first store costs: without that a colony cannot start. */
 export function holdsStoreBill(world: World, ctx: SystemContext, seat: number, ship: Entity): boolean {
   const store = colonyStoreType(world, ctx, seat);
-  const bill =
-    store === undefined
-      ? undefined
-      : billTablesOf(world, ctx.content).constructionBillByBuilding.get(store.typeId);
+  const bill = store === undefined ? undefined : seatBillsOf(world, ctx, seat).get(store.typeId);
   const stock = world.tryGet(ship, VehicleStock);
   if (bill === undefined || stock === undefined) return false;
   return bill.every((line) => (stock.lines.get(line.goodType)?.current ?? 0) >= line.amount);

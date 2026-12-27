@@ -41,7 +41,6 @@ export {
   extractHouseDrawnBobs,
   extractHouseRecordLevels,
   extractUpgradeTargets,
-  gfxHouseRecords,
   type HouseRecordLevels,
   upgradeChains,
   widenFootprint,

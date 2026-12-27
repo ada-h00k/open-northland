@@ -8,8 +8,6 @@ import { paletteSlug } from './convert.js';
 const EMBLEM_BUILDING = 'headquarters';
 /** The swarm fish sheet: the fish good's icon draws it, since the fish has no pile of its own. */
 const SWARM_FISH_STEM = 'ls_fishes.fishes';
-/** The `source.layer` of a row the base game's tables wrote. */
-const BASE_LAYER = 'base';
 
 type DomPictureContent = Pick<
   ContentSet,
@@ -79,15 +77,12 @@ export function domPictureStems(
     if (binding.tribeId !== undefined && livestockTribes.has(binding.tribeId))
       stems.add(stemOf(binding.bmd, binding.paletteName));
 
-  // The emblem is the headquarters in its first skin: the tribe's first palette in file order, where a
-  // mod-layer row replaces the base layer's rows.
+  // The emblem is the headquarters in its first skin: the tribe's first palette in file order.
   const emblemType = content.buildings.find((row) => row.id === EMBLEM_BUILDING)?.typeId;
   for (const tribe of CIVILIZATION_TRIBES) {
     const rows = content.buildingBobs.filter((row) => row.typeId === emblemType && row.tribeId === tribe);
-    const modRows = rows.filter((row) => row.source?.layer !== BASE_LAYER);
-    const ruling = modRows.length > 0 ? modRows : rows;
-    const firstSkin = ruling[0]?.paletteName;
-    for (const row of ruling) if (row.paletteName === firstSkin) stems.add(stemOf(row.bmd, row.paletteName));
+    const firstSkin = rows[0]?.paletteName;
+    for (const row of rows) if (row.paletteName === firstSkin) stems.add(stemOf(row.bmd, row.paletteName));
   }
   return stems;
 }

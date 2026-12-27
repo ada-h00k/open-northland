@@ -7,9 +7,13 @@ import {
   GOOD_TILE,
   GOOD_WOOD,
 } from '@open-northland/content/catalog/ids/index';
-import { components, constructionBillForType, type Entity } from '@open-northland/sim';
-import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
-import { placeBuiltSandboxBuilding, placeSandboxSite } from '@open-northland/world/game/sandbox/index';
+import { components, type Entity, type Simulation, systems } from '@open-northland/sim';
+import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
+import {
+  placeBuiltSandboxBuilding,
+  placeSandboxSite,
+  sandboxContent,
+} from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
 import { buildUnitPanelModel } from '../../../../src/hud/details-panel/index.js';
 import { createSceneSim } from '../../../../src/scenes/index.js';
@@ -83,10 +87,37 @@ describe('the construction rows of a site panel', () => {
     sim.step();
     const model = buildUnitPanelModel(sim.snapshot(), new Set([site]), ctxOf(sim));
     if (model.kind !== 'building') throw new Error('expected a building model');
-    const bill = constructionBillForType(sim.content.buildings, BUILDING_FARM);
+    const bill = systems.houseCostOf(sim.content, sim.world.get(site as Entity, components.Building));
     expect(bill.length).toBeGreaterThan(0);
     expect(model.construction?.rows.map((row) => [row.goodType, row.needed])).toEqual(
       bill.map((line) => [line.goodType, line.amount * COST_FACTOR]),
     );
+  });
+
+  it('ask for the bill of the house the site stands as, not what its type costs', () => {
+    const OWN_BRICKS = 7;
+    const content = sandboxContent();
+    const own = systems.placingHouse(content, BUILDING_FARM, PRIMARY_TRIBE).look;
+    const priced = {
+      ...content,
+      buildingLooks: content.buildingLooks.map((row, look) =>
+        look === own ? { ...row, construction: [{ goodType: GOOD_BRICK, amount: OWN_BRICKS }] } : row,
+      ),
+    };
+    let site = -1;
+    const scene = {
+      seed: 1,
+      terrain: grassTerrain(24, 16),
+      build: (s: Simulation) => {
+        site = placeSandboxSite(s, BUILDING_FARM, 12, 6, HUMAN_PLAYER);
+      },
+    };
+    const sim = createSceneSim(scene, { content: priced });
+    sim.step();
+    const model = buildUnitPanelModel(sim.snapshot(), new Set([site]), ctxOf(sim));
+    if (model.kind !== 'building') throw new Error('expected a building model');
+    expect(model.construction?.rows.map((row) => [row.goodType, row.needed])).toEqual([
+      [GOOD_BRICK, OWN_BRICKS],
+    ]);
   });
 });

@@ -42,6 +42,7 @@ const index = economyIndex(
       building({ typeId: WOODCUTTER_HUT, workers: [{ jobType: WOODCUTTER, count: 1 }] }),
       building({ typeId: 24, kind: 'storage', workers: [{ jobType: COLLECTOR, count: 3 }] }),
     ],
+    buildingLooks: [],
   },
   (jobType) => (jobType === WOODCUTTER || jobType === COLLECTOR ? [WOOD] : []),
   { formOf: (goodType) => (goodType === BREAD ? FOOD : goodType), eaten: (goodType) => goodType === FOOD },

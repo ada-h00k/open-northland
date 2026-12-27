@@ -60,13 +60,13 @@ function orderedSites(
   def: BuildHouse,
 ): PlayerCommand[] {
   const index = contentIndex(ctx.content);
-  const type = index.buildings.get(def.houseType);
   // The computer player's own nation for its builds: the first it declares.
   const tribe = playerPlacementTribes(world, seat)?.[0];
-  if (type === undefined || tribe === undefined || type.construction.length === 0) return [];
+  if (tribe === undefined) return [];
   const house = placingHouse(ctx.content, def.houseType, tribe);
   const look = houseLookOf(ctx.content, house);
-  if (look === undefined || !houseBuildEnabled(world, ctx, seat, look.nation, def.houseType)) return [];
+  if (look === undefined || look.construction.length === 0) return [];
+  if (!houseBuildEnabled(world, ctx, seat, look.nation, def.houseType)) return [];
   const centre = { hx: def.x, hy: def.y };
   const line = lineOf(index, def.houseType);
   const area: BuildArea = { line, hx: def.x, hy: def.y, range: def.range };

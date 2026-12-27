@@ -180,8 +180,8 @@ export function goodBlocks(good: KnowledgeGood, shows: { readonly cost: boolean 
 }
 
 /** Whether the raw cost tells more than the first recipe: with one step it would repeat the bill. */
-export function rawCostAddsSteps(base: KnowledgeBase, good: KnowledgeGood): boolean {
-  const raw = rawCost(base, good.typeId);
+export function rawCostAddsSteps(base: KnowledgeBase, good: KnowledgeGood, tribe: number): boolean {
+  const raw = rawCost(base, good.typeId, tribe);
   if (raw.has(good.typeId)) return false;
   const bill = commonRecipe(recipesOf(base, good.typeId))?.inputs;
   if (bill === undefined || good.vehicleHouse !== null) return raw.size > 0;

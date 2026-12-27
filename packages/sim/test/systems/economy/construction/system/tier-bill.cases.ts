@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Building, Stockpile, UnderConstruction } from '../../../../../src/components/index.js';
-import { contentIndex } from '../../../../../src/core/content-index.js';
 import { ONE, Simulation } from '../../../../../src/index.js';
 import {
+  constructionBillOf,
   constructionSystem,
   constructionTotalUnits,
   stockCapacity,
@@ -33,10 +33,13 @@ import {
 describe('constructionSystem - cumulative tier bill (a from-scratch home site pays every stage)', () => {
   it('merges the whole chain into the bill: tier N site sums stages 1..N per good, sorted', () => {
     const sim = new Simulation({ seed: 1, content: levelChainContent() });
-    const bills = contentIndex(sim.content).constructionBillByBuilding;
-    expect(bills.get(HOME_L0)).toEqual([{ goodType: STONE, amount: 1 }]);
-    expect(bills.get(HOME_L1)).toEqual([{ goodType: STONE, amount: 3 }]); // 1 + 2, merged
-    expect(bills.get(HOME_L2)).toEqual([
+    const billAt = (typeId: number) => {
+      const site = placeSite(sim, typeId, {});
+      return constructionBillOf(sim.world, ctxOf(sim), site);
+    };
+    expect(billAt(HOME_L0)).toEqual([{ goodType: STONE, amount: 1 }]);
+    expect(billAt(HOME_L1)).toEqual([{ goodType: STONE, amount: 3 }]); // 1 + 2, merged
+    expect(billAt(HOME_L2)).toEqual([
       { goodType: STONE, amount: 3 },
       { goodType: WOOD, amount: 1 },
     ]);

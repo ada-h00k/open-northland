@@ -36,6 +36,7 @@ import {
 } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { STAR_FULL, STAR_TIER_STEP } from '../../../view/projections/experience-stars.js';
+import { buildingCost } from '../base.js';
 import {
   buildingOf,
   clipOf,
@@ -282,8 +283,10 @@ function bareSwingGainPct(base: KnowledgeBase): FactValue {
 
 /** The points a first home's bill comes to. */
 const homeBillPoints: FactReader = (base) => {
-  const cost = buildingOf(base, 'home_level_00')?.cost;
-  return cost?.reduce((units, row) => units + row.amount, 0);
+  const home = buildingOf(base, 'home_level_00');
+  return home === undefined
+    ? undefined
+    : buildingCost(home, VIKING).reduce((units, row) => units + row.amount, 0);
 };
 
 const homeSwings = (base: KnowledgeBase, pct: number, tool: string | null): FactValue => {

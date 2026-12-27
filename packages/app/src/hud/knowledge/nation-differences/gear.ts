@@ -6,6 +6,7 @@ import type {
   KnowledgeVehicle,
   KnowledgeWeapon,
 } from '@open-northland/world-view/knowledge/model';
+import { buildingCost, buildingCostGoods } from '../base.js';
 import { weaponLabel } from '../calculator.js';
 import {
   type CombatTarget,
@@ -220,7 +221,7 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
   const stat = (
     label: string,
     standard: number,
-    read: (engine: KnowledgeVehicle) => number,
+    read: (engine: KnowledgeVehicle, tribe: number) => number,
     write: (amount: number) => string,
     more: Pick<NationRule, 'better' | 'relative'> = {},
   ): readonly NationDifference[] =>
@@ -233,16 +234,24 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
       standard,
       read: (tribe) => {
         const engine = engineOf(tribe);
-        return engine === undefined ? undefined : read(engine);
+        return engine === undefined ? undefined : read(engine, tribe);
       },
       write,
     });
-  /** What the engine's yard takes to build it. */
-  const billOf = (engine: KnowledgeVehicle): readonly GoodQuantity[] =>
-    base.buildingById.get(engine.id)?.cost ?? [];
-  const costOf = (engine: KnowledgeVehicle, good: number): number =>
-    billOf(engine).find((row) => row.goodType === good)?.amount ?? 0;
-  const goods = [...new Set(engines.flatMap(billOf).map((row) => row.goodType))];
+  const yardOf = (engine: KnowledgeVehicle) => base.buildingById.get(engine.id);
+  const amountOf = (cost: readonly GoodQuantity[] | undefined, good: number): number =>
+    cost?.find((row) => row.goodType === good)?.amount ?? 0;
+  /** What `tribe`'s yard takes of `good` to build the engine. */
+  const costOf = (engine: KnowledgeVehicle, tribe: number, good: number): number => {
+    const yard = yardOf(engine);
+    return amountOf(yard && buildingCost(yard, tribe), good);
+  };
+  const goods = new Set(
+    engines.flatMap((engine) => {
+      const yard = yardOf(engine);
+      return yard === undefined ? [] : [...buildingCostGoods(yard)];
+    }),
+  );
   const burns = (engine: KnowledgeVehicle): number =>
     base.content.vehicles.find(({ id }) => id === engine.id)?.burningShots === true ? 1 : 0;
   const text = copy();
@@ -258,11 +267,11 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
     }),
     ...stat(text.rows.shotDamage, PERCENT, (engine) => engine.shotDamagePct ?? PERCENT, modifierText),
     ...stat(text.rows.burningShots, 0, burns, (amount) => (amount > 0 ? text.values.yes : '')),
-    ...goods.flatMap((good) =>
+    ...[...goods].flatMap((good) =>
       stat(
         formatMessage(text.rows.buildCost, { good: goodSubject(base, good).text }),
-        costOf(common, good),
-        (engine) => costOf(engine, good),
+        amountOf(yardOf(common)?.cost, good),
+        (engine, tribe) => costOf(engine, tribe, good),
         (amount) => (amount > 0 ? amountText(amount) : ''),
         { better: 'lower' },
       ),

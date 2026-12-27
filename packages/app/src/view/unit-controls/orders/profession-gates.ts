@@ -88,6 +88,7 @@ export function professionGates(deps: ProfessionGateDeps): ProfessionGates {
     identityOf: (components) => settlerIdentityOf(deps.content, components),
     postJob: (post) => postPlayedJob(deps.content, post),
     houseNation: (house) => systems.houseNationOf(deps.content, house),
+    houseCost: (house, upgradeTarget) => systems.houseCostOf(deps.content, house, upgradeTarget),
     goodAllowed: (good, tribe, player) =>
       deps.technologyStatus?.('good', good, tribe, player)?.allowed ?? true,
   };

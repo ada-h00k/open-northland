@@ -530,7 +530,7 @@ function upgradeLevels(
       typeId,
       level: own + i + 1,
       control: refusal,
-      cost: upgradeCostRows(ctx, def.typeId, typeId, costFactor),
+      cost: upgradeCostRows(ctx, ent, typeId, costFactor),
     };
   });
 }
@@ -648,7 +648,7 @@ function buildingFacts(
     foreign,
     builtPct: pct(num(b.built)),
     site: ent.components.UnderConstruction !== undefined,
-    construction: constructionModel(ctx, snapshot, def, ent),
+    construction: constructionModel(ctx, snapshot, ent),
     staff: foreign ? null : buildingStaff(ctx, snapshot, def, ent),
   };
 }

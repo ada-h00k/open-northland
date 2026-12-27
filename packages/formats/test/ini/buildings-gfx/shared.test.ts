@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { gfxHouseRecords, parseIniSections } from '../../../src/ini.js';
+import { gfxHouseRecords } from '../../../src/ini/buildings-gfx/shared.js';
+import { parseIniSections } from '../../../src/ini.js';
 
 function linesOf(ini: string): string[] {
   const [record] = [...gfxHouseRecords(parseIniSections(ini))];

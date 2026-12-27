@@ -1,10 +1,18 @@
 import type { GoodQuantity } from '@open-northland/data';
 import type { KnowledgeBase, KnowledgeBuilding } from '@open-northland/world-view/knowledge/model';
+import { buildingCost } from './base.js';
 import { producersOf, recipesOf } from './chains.js';
 import { levelChain } from './entry-blocks.js';
 
-/** What the whole line costs from its first level through `building`, merged per good in first-seen order. */
-export function totalCost(base: KnowledgeBase, building: KnowledgeBuilding): readonly GoodQuantity[] {
+/** What the whole line costs `tribe` from its first level through `building`: what the sim charges for the
+ *  house the tribe builds, else the levels' shared costs merged per good in first-seen order. */
+export function totalCost(
+  base: KnowledgeBase,
+  building: KnowledgeBuilding,
+  tribe: number,
+): readonly GoodQuantity[] {
+  const house = building.houses.get(tribe);
+  if (house !== undefined) return house.totalCost;
   const line = levelChain(base, building);
   const through = line.slice(0, line.findIndex((level) => level.typeId === building.typeId) + 1);
   const amounts = new Map<number, number>();
@@ -50,7 +58,7 @@ export function materialBuildings(
   // The building's own line is already named by its upgrade.
   const ownLine = new Set(levelChain(base, building).map((level) => level.typeId));
   const byLine = new Map<number, LineLevel>();
-  for (const { goodType } of building.cost) {
+  for (const { goodType } of buildingCost(building, tribe)) {
     const lowestByLine = new Map<number, LineLevel>();
     for (const house of makersOf(base, goodType)) {
       if (ownLine.has(house.typeId) || !permitted(house)) continue;

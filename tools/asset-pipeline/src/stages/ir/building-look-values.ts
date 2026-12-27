@@ -3,6 +3,7 @@ import {
   type BuildingLook,
   type BuildingType,
   defaultLook,
+  type GoodQuantity,
   variantLook,
 } from '@open-northland/data';
 import { type HouseRecordLevels, upgradeChains, widenFootprint } from '@open-northland/formats/ini';
@@ -13,20 +14,19 @@ function key(...parts: readonly (string | number)[]): string {
   return parts.join(KEY_SEPARATOR);
 }
 
-/** The rows a look's footprint and hit points derive from. */
+/** The rows a look's footprint, hit points and cost derive from. */
 export interface LookValueSources {
-  readonly buildings: readonly Pick<BuildingType, 'typeId' | 'upgradeTarget'>[];
-  /** Every named house record's own values, rule records before base-only ones; the first entry of a
-   *  `(tribe, EditName, typeId)` wins. */
+  readonly buildings: readonly Pick<BuildingType, 'typeId' | 'upgradeTarget' | 'construction'>[];
+  /** Every named house record; the first entry of a `(tribe, EditName, typeId)` wins. */
   readonly houseRecords: readonly HouseRecordLevels[];
 }
 
 /**
- * Each look with the ground and life its type stands on as this look. The footprint is the record's own
+ * Each look with the ground, life and cost its type has as this look. The footprint is the record's own
  * at the look's first stage, its family body and reserved zone widened by the default looks of every type
- * of the type's upgrade chain in the same set, its own type's included. The hit points are the record's own at the first
- * stage; a map-only look takes its pair's default look's, since the base table that alone defines most
- * map-only records gives them the original game's lower scale.
+ * of the type's upgrade chain in the same set, its own type's included. The hit points and the cost of
+ * raising the type's own tier are the record's own at the first stage, so a new house beside an old one
+ * changes neither of the old one's. The cost is stated only where it differs from the type's.
  */
 export function withLookValues(looks: readonly BuildingLook[], sources: LookValueSources): BuildingLook[] {
   const records = new Map<string, HouseRecordLevels>();
@@ -38,36 +38,53 @@ export function withLookValues(looks: readonly BuildingLook[], sources: LookValu
     const record = records.get(key(look.record.tribeId, look.record.editName, look.typeId));
     const [level] = look.stageLevels;
     if (record === undefined || level === undefined) return {};
-    return { footprint: record.footprints.get(level), hitpoints: record.hitpoints.get(level) };
+    return {
+      footprint: record.footprints.get(level),
+      hitpoints: record.hitpoints.get(level),
+      construction: record.construction.get(level),
+    };
   };
   const pairs = new Map<string, BuildingLook[]>();
   for (const look of looks) {
     const pair = key(look.set, look.typeId);
     pairs.set(pair, [...(pairs.get(pair) ?? []), look]);
   }
-  const defaultOf = (set: string, typeId: number) => defaultLook(pairs.get(key(set, typeId)) ?? []);
+  const pairOf = (set: string, typeId: number) => pairs.get(key(set, typeId)) ?? [];
+  const defaultOf = (set: string, typeId: number) => defaultLook(pairOf(set, typeId));
   const chainOf = upgradeChains(
     new Map(
       sources.buildings.flatMap((b) => (b.upgradeTarget === undefined ? [] : [[b.typeId, b.upgradeTarget]])),
     ),
   );
+  const typeCosts = new Map(sources.buildings.map((b) => [b.typeId, b.construction]));
 
   return looks.map((look) => {
-    const { footprint } = own(look);
+    const { footprint, hitpoints, construction } = own(look);
+    const priced = construction !== undefined && !sameGoods(construction, typeCosts.get(look.typeId) ?? []);
     const others = (chainOf.get(look.typeId) ?? []).flatMap((member): BuildingFootprint[] => {
       const memberDefault = defaultOf(look.set, member);
       if (memberDefault === undefined || memberDefault === look) return [];
       const memberFootprint = own(memberDefault).footprint;
       return memberFootprint === undefined ? [] : [memberFootprint];
     });
-    const pairDefault = look.mapOnly === true ? defaultOf(look.set, look.typeId) : look;
-    const hitpoints = pairDefault === undefined ? undefined : own(pairDefault).hitpoints;
     return {
       ...look,
       ...(footprint === undefined ? {} : { footprint: widenFootprint(footprint, others) }),
       ...(hitpoints === undefined ? {} : { hitpoints }),
+      ...(priced ? { construction: [...construction] } : {}),
     };
   });
+}
+
+function tally(lines: readonly GoodQuantity[]): Map<number, number> {
+  const amounts = new Map<number, number>();
+  for (const { goodType, amount } of lines) amounts.set(goodType, (amounts.get(goodType) ?? 0) + amount);
+  return amounts;
+}
+
+function sameGoods(a: readonly GoodQuantity[], b: readonly GoodQuantity[]): boolean {
+  const [left, right] = [tally(a), tally(b)];
+  return left.size === right.size && [...left].every(([good, amount]) => right.get(good) === amount);
 }
 
 /** Every look of a type stands on a footprint and has hit points, or no look of the type has either: a

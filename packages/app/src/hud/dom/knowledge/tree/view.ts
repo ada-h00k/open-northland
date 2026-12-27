@@ -106,7 +106,7 @@ function crowded(inputs: readonly { readonly amount: number }[]): boolean {
 
 function goodCard(context: KnowledgeContext, good: KnowledgeGood): Card {
   const copy = messages().knowledge.tree;
-  const inputs = billOf(context.base, good);
+  const inputs = billOf(context.base, good, context.tribe());
   const source = sourceNameOf(context.base, good);
   const recipe = inputs
     .map((i) => (i.amount > 1 ? `${amountText(i.amount)} ${i.good.name}` : i.good.name))

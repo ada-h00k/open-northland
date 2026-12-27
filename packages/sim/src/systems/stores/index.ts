@@ -15,16 +15,17 @@ export {
 } from './capacity.js';
 export {
   addUndeliveredConstructionGoods,
-  type BillTables,
-  billTablesOf,
   constructionBillCovered,
   constructionBillOf,
   constructionMaterialsPresent,
   constructionTotalUnits,
   deliveredConstructionFraction,
+  houseBillOf,
+  nationBillsOf,
   neededConstructionGoods,
   razeSalvageOf,
   scaledBill,
+  upgradeBillOf,
 } from './construction.js';
 export { accessibleStockAmounts, setAccessibleStockAmount } from './inventory.js';
 export { DEAL_UNITS, dealtGoods, marketOf, marketRecipeOf } from './market-recipe.js';

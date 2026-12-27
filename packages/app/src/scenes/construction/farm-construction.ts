@@ -4,7 +4,6 @@ import { JOB_BUILDER } from '@open-northland/content/catalog/jobs';
 import { cellAnchorNode, components, ONE, systems } from '@open-northland/sim';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import {
-  buildingDef,
   placeSandboxBuilding,
   placeSandboxSite,
   spawnSandboxSettler,
@@ -21,7 +20,10 @@ export const farmConstructionScene: SceneDefinition = {
   runTicks: 8_000,
   build(sim) {
     const depot = cellAnchorNode(15, 16);
-    const bill = buildingDef(sim, BUILDING_FARM)?.construction ?? [];
+    const bill = systems.houseCostOf(
+      sim.content,
+      systems.placingHouse(sim.content, BUILDING_FARM, PRIMARY_TRIBE),
+    );
     sim.enqueueSetup({
       kind: 'placeBuilding',
       ...systems.placingHouse(sim.content, BUILDING_WAREHOUSE_00, PRIMARY_TRIBE),

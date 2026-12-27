@@ -72,7 +72,7 @@ it('lists a house a script allowed while the world is paused, once the answer la
     typeId: FARM,
     label: 'Farm',
     kind: 'work',
-    cost: [],
+    cost: () => [],
     trades: [],
     availability: () => availability,
   };
@@ -111,7 +111,7 @@ it('says on a card that its house has reached the limit, and on no other locked 
     typeId,
     label: `#${typeId}`,
     kind: 'work',
-    cost: [],
+    cost: () => [],
     trades: [],
     availability: () => availability,
   });
@@ -196,7 +196,7 @@ it('lists no card of a type the shown nation builds no look of, and picks the de
     typeId,
     label: `#${typeId}`,
     kind: 'work',
-    cost: [],
+    cost: () => [],
     trades: [],
   });
   const picked: number[] = [];

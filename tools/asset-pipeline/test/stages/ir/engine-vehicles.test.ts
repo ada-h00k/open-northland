@@ -122,6 +122,7 @@ const TABLES: EngineVehicleTables = {
     typeId: CATAPULT_YARD,
     footprints: new Map(),
     hitpoints: new Map(),
+    construction: new Map([[0, [{ goodType: WOOD, amount: YARD_WOOD }]]]),
   })),
   buildingBobs: [VIKING, BYZANTINE].map(yardBob),
   constructionLayers: [],
@@ -196,6 +197,11 @@ describe('an engine vehicle', () => {
     expect(
       out.houseRecords.filter((r) => r.typeId === yard?.typeId).map((r) => [r.tribe, r.editName]),
     ).toEqual([[BYZANTINE, copyName]]);
+    // The copied record costs the extra goods too, so the look it draws charges what the yard does.
+    expect(out.houseRecords.find((r) => r.typeId === yard?.typeId)?.construction.get(0)).toEqual([
+      { goodType: WOOD, amount: YARD_WOOD },
+      { goodType: GREEK_FIRE, amount: GREEK_FIRE_COST },
+    ]);
     expect(out.buildingBobs.filter((r) => r.typeId === yard?.typeId).map((r) => r.editName)).toEqual([
       copyName,
     ]);

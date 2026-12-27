@@ -10,7 +10,6 @@ import {
   cellAnchorNode,
   cellOfNode,
   components,
-  constructionBillForType,
   type Entity,
   fx,
   nodeOfPosition,
@@ -58,8 +57,7 @@ function build(sim: Simulation): void {
     health.hitpoints = health.max;
     // Progress holds only over delivered material, so the site's bill lies in its hold.
     const hold = sim.world.mut(yard, Stockpile).amounts;
-    for (const line of constructionBillForType(sim.content.buildings, BUILDING_CATAPULT_YARD))
-      hold.set(line.goodType, line.amount);
+    for (const line of systems.houseCostOf(sim.content, building)) hold.set(line.goodType, line.amount);
     for (const drive of DRIVES) {
       const vehicle = spawnVehicleDirect(sim, drive.type, drive.fromX, y, {
         tribe,

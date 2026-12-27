@@ -15,7 +15,7 @@ const entry = (
   typeId,
   label: `#${typeId}`,
   kind,
-  cost: [
+  cost: () => [
     { goodType: WOOD, amount: 2 },
     { goodType: STONE, amount: 1 },
   ],

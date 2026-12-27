@@ -46,18 +46,10 @@ import {
 } from '@open-northland/content/catalog/jobs';
 import { DEFENCE_TRACK, NationTraits } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
-import {
-  components,
-  fx,
-  ONE,
-  systems,
-  TICKS_PER_MINUTE,
-  upgradeBillForType,
-  type WorldSnapshot,
-} from '@open-northland/sim';
+import { components, fx, ONE, systems, TICKS_PER_MINUTE, type WorldSnapshot } from '@open-northland/sim';
 import { jobDisplayName } from '@open-northland/world/game/names';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
-import { num } from '@open-northland/world/game/snapshot/index';
+import { houseOf, num } from '@open-northland/world/game/snapshot/index';
 import { describe, expect, it } from 'vitest';
 import {
   buildUnitPanelModel,
@@ -576,11 +568,10 @@ describe('selection details panel model', () => {
   });
 
   it('offers Upgrade on a built chained home and Cancel in its place on a running upgrade site', () => {
-    const built = buildUnitPanelModel(
-      snapshotOf([buildingEntity(1, BUILDING_HOME_00)], 1),
-      new Set([1]),
-      sandboxCtx(),
-    );
+    const home = buildingEntity(1, BUILDING_HOME_00);
+    const house = houseOf(home);
+    if (house === undefined) throw new Error('expected a home of the sandbox content');
+    const built = buildUnitPanelModel(snapshotOf([home], 1), new Set([1]), sandboxCtx());
     if (built.kind !== 'building') throw new Error('expected a building panel');
     expect(built.orders?.upgrade?.control).toBe(true);
     expect(built.orders?.cancelUpgrade).toBe(false);
@@ -598,9 +589,9 @@ describe('selection details panel model', () => {
       [BUILDING_HOME_04, 5],
     ]);
     expect(further[0]?.cost).toEqual(
-      upgradeBillForType(sandboxCtx().buildings, BUILDING_HOME_00, BUILDING_HOME_02).map((line) =>
-        expect.objectContaining(line),
-      ),
+      sandboxCtx()
+        .houseCost(house, BUILDING_HOME_02)
+        .map((line) => expect.objectContaining(line)),
     );
 
     const upgrading = buildUnitPanelModel(

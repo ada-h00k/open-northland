@@ -1,4 +1,4 @@
-import type { BuildingFootprint, FootprintCell, TribeRecord } from '@open-northland/data';
+import type { BuildingFootprint, FootprintCell, GoodQuantity, TribeRecord } from '@open-northland/data';
 import type { HouseRecordLevels } from '@open-northland/formats/ini';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BUILDING_SETS_FILE } from '../../../src/data-layout.js';
@@ -58,7 +58,12 @@ const TOWER_GROUND = ground(cell(6, 6));
 function record(
   editName: string,
   typeId: number,
-  levels: readonly (readonly [level: number, footprint: BuildingFootprint, hitpoints: number])[],
+  levels: readonly (readonly [
+    level: number,
+    footprint: BuildingFootprint,
+    hitpoints: number,
+    construction?: readonly GoodQuantity[],
+  ])[],
 ): HouseRecordLevels {
   return {
     tribe: VIKING,
@@ -66,6 +71,7 @@ function record(
     typeId,
     footprints: new Map(levels.map(([level, footprint]) => [level, footprint])),
     hitpoints: new Map(levels.map(([level, , hitpoints]) => [level, hitpoints])),
+    construction: new Map(levels.flatMap(([level, , , cost]) => (cost === undefined ? [] : [[level, cost]]))),
   };
 }
 
@@ -77,6 +83,7 @@ function house(typeId: number, id: string, upgradeTarget?: number): BuildingSetS
     workers: [],
     recipes: [],
     stock: [],
+    construction: [],
     shelterCapacity: 0,
     canEnableDefenceMode: false,
     ...(upgradeTarget === undefined ? {} : { upgradeTarget }),
@@ -216,8 +223,7 @@ describe('building sets', () => {
     expect([home0?.hitpoints, home1?.hitpoints]).toEqual([HOME_0_HP, HOME_1_HP]);
     expect([stone?.footprint, stone?.hitpoints]).toEqual([TEMPLE_GROUND, TEMPLE_HP]);
     expect([wall?.footprint, wall?.hitpoints]).toEqual([WALL_GROUND, WALL_HP]);
-    // A map-only look keeps its own ground but takes its pair default's hit points.
-    expect([hall?.footprint, hall?.hitpoints]).toEqual([HALL_GROUND, TEMPLE_HP]);
+    expect([hall?.footprint, hall?.hitpoints]).toEqual([HALL_GROUND, HALL_HP]);
   });
 
   it("widens another look of a chained pair over its own pair's default look too", () => {
@@ -241,7 +247,7 @@ describe('building sets', () => {
 
     const towerBody = [cell(0, 0), cell(0, 1), cell(6, 6)];
     expect(tower?.footprint).toEqual({ ...TOWER_GROUND, familyBody: towerBody, reserved: towerBody });
-    expect(tower?.hitpoints).toBe(HOME_0_HP);
+    expect(tower?.hitpoints).toBe(HALL_HP);
   });
 
   it("draws an added house with its nation's looks of the house it stands in for", () => {
@@ -279,10 +285,76 @@ describe('building sets', () => {
           set: 'viking',
           variant: 'hall',
           record: { tribeId: VIKING, editName: hall },
-          hitpoints: TEMPLE_HP,
+          hitpoints: HALL_HP,
         },
       ],
     );
+  });
+
+  describe('the cost and hit points of a look', () => {
+    const WOOD = 5;
+    const STONE = 3;
+    const cost = (wood: number, stone = 0): GoodQuantity[] => [
+      { goodType: WOOD, amount: wood },
+      ...(stone === 0 ? [] : [{ goodType: STONE, amount: stone }]),
+    ];
+    const HOME_0_COST = cost(2);
+    const HOME_1_COST = cost(1, 3);
+    const NEW_HP = 45_000;
+    const priced = (records: readonly HouseRecordLevels[]): BuildingSetSources => ({
+      ...SOURCES,
+      buildings: SOURCES.buildings.map((b) =>
+        b.typeId === HOME_0
+          ? { ...b, construction: HOME_0_COST }
+          : b.typeId === HOME_1
+            ? { ...b, construction: HOME_1_COST }
+            : b,
+      ),
+      buildingBobs: [
+        ...SOURCES.buildingBobs,
+        ...records.flatMap(({ editName, typeId, footprints }) =>
+          [...footprints.keys()].map((level) => ({ tribeId: VIKING, editName, level, typeId })),
+        ),
+      ],
+      houseRecords: [...records, ...SOURCES.houseRecords],
+    });
+    const lookNamed = (document: Doc, sources: BuildingSetSources, house: string, typeId: number) =>
+      parseBuildingSets(document, sources).buildingLooks.find(
+        (look) => look.record.editName === house && look.typeId === typeId,
+      );
+
+    it("are the record's own, stated only where they differ from what the type costs", () => {
+      const sources = priced([
+        record('new home', HOME_0, [[FIRST_LEVEL, HOME_0_GROUND, NEW_HP, cost(4)]]),
+        record('new home', HOME_1, [[SECOND_LEVEL, HOME_1_GROUND, NEW_HP, [...HOME_1_COST].reverse()]]),
+      ]);
+      const document = doc();
+      vikingLooks(document).push(
+        viking('new home', 'home_level_00', { variant: 'new' }),
+        viking('new home', 'home_level_01', { variant: 'new' }),
+      );
+      const fresh = lookNamed(document, sources, 'new home', HOME_0);
+      expect([fresh?.construction, fresh?.hitpoints]).toEqual([cost(4), NEW_HP]);
+      expect(lookNamed(document, sources, 'new home', HOME_1)).not.toHaveProperty('construction');
+      expect(lookNamed(document, sources, 'viking home', HOME_0)).not.toHaveProperty('construction');
+    });
+
+    it('leave an old house its own once a new one takes its place and it stands only on maps', () => {
+      const document = doc();
+      const looks = vikingLooks(document);
+      const at = looks.findIndex((look) => look.houseType === 'work_temple');
+      looks.splice(at, 0, viking('new temple', 'work_temple', { variant: 'new' }));
+      const stone = looks[at + 1];
+      if (stone === undefined) throw new Error('fixture has a stone temple');
+      stone.mapOnly = true;
+      const sources = priced([record('new temple', TEMPLE, [[FIRST_LEVEL, TEMPLE_GROUND, NEW_HP, cost(9)]])]);
+      const valuesOf = (house: string) => {
+        const look = lookNamed(document, sources, house, TEMPLE);
+        return [look?.hitpoints, look?.construction];
+      };
+      expect(valuesOf('new temple')).toEqual([NEW_HP, cost(9)]);
+      expect(valuesOf('viking temple')).toEqual([TEMPLE_HP, undefined]);
+    });
   });
 
   it('refuses a variant line whose next body leaves the family body of the look it upgrades from', () => {

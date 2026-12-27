@@ -1,5 +1,6 @@
 import { BUILDING_KIND, type GoodType, type Recipe } from '@open-northland/data';
 import { Building, playerPlacementTribes } from '../../../components/index.js';
+import type { BillsByType } from '../../../core/content-index/construction.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { World } from '../../../ecs/world.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
@@ -10,7 +11,7 @@ import { heldGatherGood } from '../../economy/gather-goods.js';
 import { liveWorkFlag } from '../../economy/work-flag.js';
 import { goodEnabled, typeAllowed } from '../../progression/index.js';
 import { ownVehicleGood } from '../../readviews/index.js';
-import { type BillTables, billTablesOf } from '../../stores/index.js';
+import { nationBillsOf } from '../../stores/index.js';
 import { type ShipsWanted, seatFleet } from './craft-fleet.js';
 import { craftedGoods, inputsSpare } from './craft-goods.js';
 import {
@@ -33,8 +34,8 @@ export interface SeatReads {
   readonly earned: (id: string) => boolean;
   /** Whether the seat's nation may have the good at all ({@link typeAllowed}). */
   readonly allowed: (good: number) => boolean;
-  /** The construction bills the match charges. */
-  readonly bills: BillTables;
+  /** What each building type costs the seat's nation. */
+  readonly bills: BillsByType;
   /** Whether a fleet seat of the seat's plans names the vehicle good with this stable content id. */
   readonly buildsFleet: (id: string) => boolean;
   /** Whether the seat gathers the good with this stable content id ({@link seatGathers}). */
@@ -86,7 +87,7 @@ export function seatReads(
       return good !== undefined && (tribe === undefined || goodEnabled(world, ctx, player, tribe, good));
     }),
     allowed: (good) => tribe === undefined || typeAllowed(world, ctx, player, tribe, 'good', good),
-    bills: billTablesOf(world, ctx.content),
+    bills: nationBillsOf(world, ctx.content, tribe),
     buildsFleet: (id) => {
       fleetIds ??= new Set(plans.flatMap((plan) => [...plannedFleets(plan)]));
       return fleetIds.has(id);
@@ -208,7 +209,7 @@ function seatVehicleGood(choice: SeatReads, id: string): GoodType | undefined {
 export function yardBillUnits(reads: SeatReads, id: string, good: number): number {
   if (!reads.buildsFleet(id)) return 0;
   const house = seatVehicleGood(reads, id)?.vehicleHouse;
-  const bill = house === undefined ? undefined : reads.bills.constructionBillByBuilding.get(house);
+  const bill = house === undefined ? undefined : reads.bills.get(house);
   return bill?.find((line) => line.goodType === good)?.amount ?? 0;
 }
 
@@ -218,7 +219,7 @@ function yardBillSupplied(choice: SeatChoice, good: GoodType): boolean {
   const house = good.vehicleHouse;
   if (house === undefined) return true;
   const crafted = craftedGoods(choice.ctx.content);
-  return (choice.bills.constructionBillByBuilding.get(house) ?? []).every(
+  return (choice.bills.get(house) ?? []).every(
     (line) =>
       choice.supply.units(line.goodType) >= line.amount ||
       !crafted.has(line.goodType) ||

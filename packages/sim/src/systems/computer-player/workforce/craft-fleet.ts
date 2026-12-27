@@ -6,13 +6,13 @@ import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { vehicleHouseOfGood } from '../../readviews/index.js';
-import { billTablesOf } from '../../stores/index.js';
 import { vehicleIndex } from '../../vehicles/registry.js';
 import { colonyFleetShips, colonySmallShips, colonyTradeShips } from '../colony/sea/fleet.js';
 import { TRADE_SHIP_ID } from '../colony/sea/trade-ship.js';
 import { type ComputerProfile, shareOf } from '../difficulty.js';
 import { type JoineryRole, ROLE_JOINERY_ID, smallestShipHouse } from '../joinery-role.js';
 import { strandedShip } from '../sea-route.js';
+import { seatBillsOf } from '../seat-bills.js';
 import { militaryOrdersOf } from '../strategy/military.js';
 import { COLLECTED_GOOD_IDS } from './collectors/wanted-goods.js';
 import { standsFree } from './hauling-carts.js';
@@ -203,8 +203,9 @@ export function fleetReserve(
   if (missing === 0 && trade === 0) return NO_RESERVE;
   const collected = new Set(COLLECTED_GOOD_IDS.flatMap((id) => index.goodTypeBySlug.get(id) ?? []));
   const reserve = new Map<number, number>();
+  const bills = seatBillsOf(world, ctx, player);
   const hold = (ship: number | undefined, ships: number): void => {
-    for (const line of billTablesOf(world, ctx.content).constructionBillByBuilding.get(ship ?? -1) ?? [])
+    for (const line of (ship === undefined ? undefined : bills.get(ship)) ?? [])
       if (!collected.has(line.goodType))
         reserve.set(line.goodType, (reserve.get(line.goodType) ?? 0) + ships * line.amount);
   };

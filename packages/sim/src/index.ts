@@ -98,10 +98,8 @@ export { parseCommandEnvelope, parseCommandLog } from './core/commands/parse.js'
 export { cadaverGoodCycle } from './core/content-index/cadaver.js';
 export {
   buildingLevelForType,
-  constructionBillForType,
   jobAllowsAtomic,
   stockSlotsForType,
-  upgradeBillForType,
 } from './core/content-index.js';
 export {
   EventBuffer,

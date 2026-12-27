@@ -52,7 +52,7 @@ export interface FoodForms {
 /** The links of every good of `content`. `gathers` names the goods a job brings in off the map
  *  (`systems.jobGatherGoods`). A dish's maker also makes the food it becomes, as the ledger counts it. */
 export function economyIndex(
-  content: Pick<ContentSet, 'buildings'>,
+  content: Pick<ContentSet, 'buildings' | 'buildingLooks'>,
   gathers: (jobType: number) => readonly number[],
   food: FoodForms,
 ): EconomyIndex {
@@ -91,6 +91,8 @@ export function economyIndex(
     }
     for (const cost of building.construction) builds.add(cost.goodType);
   }
+  for (const look of content.buildingLooks)
+    for (const cost of look.construction ?? []) builds.add(cost.goodType);
   const cache = new Map<number, GoodLinks>();
   return {
     linksOf(goodType) {

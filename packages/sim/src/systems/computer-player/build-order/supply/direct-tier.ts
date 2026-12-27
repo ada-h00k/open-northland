@@ -1,13 +1,14 @@
 import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
 import { UnderConstruction } from '../../../../components/index.js';
+import { buildLook } from '../../../../core/content-index/looks.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { buildingTypeByContentId, countedTiers } from '../../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../../context.js';
-import { billTablesOf } from '../../../stores/index.js';
 import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
 import { homeStockOf } from '../../home-stock.js';
 import { militaryDeadlineTick } from '../../military/deadline.js';
+import { seatBillsOf } from '../../seat-bills.js';
 import { enabledTiersAbove } from '../../top-tier.js';
 import type { BuildDecision } from '../decision.js';
 import type { BuildOrderEntry } from '../order/entries.js';
@@ -40,7 +41,8 @@ export function directTier(decision: BuildDecision, entry: PlacingEntry): Buildi
   const tiers = enabledTiersAbove(world, ctx, player, tribe, base, allowed).map((t) => t.typeId);
   if (tiers.length === 0) return base;
   if (entry.kind === 'towerCoverage' && attacksComeEarly(world, ctx, player)) return base;
-  const sourced = sourcedTiers(world, ctx, player, tiers, made);
+  const from = buildLook(index.looks, tribe, base.typeId);
+  const sourced = sourcedTiers(world, ctx, player, from, tiers, made);
   for (let i = sourced.length - 1; i >= 0; i--) {
     const tier = sourced[i];
     const type = tier === undefined ? undefined : index.buildings.get(tier);
@@ -72,7 +74,7 @@ function stockBacks(
   type: BuildingType,
 ): boolean {
   const index = contentIndex(ctx.content);
-  const bill = billTablesOf(world, ctx.content).constructionBillByBuilding.get(type.typeId) ?? [];
+  const bill = seatBillsOf(world, ctx, player).get(type.typeId) ?? [];
   let working: ReadonlySet<number> | undefined;
   let claimed: Map<number, number> | undefined;
   const stock = homeStockOf(world, ctx, player);

@@ -32,7 +32,7 @@ import {
 import { fishSwarmsNearNode } from '../../../spatial/fish.js';
 import { assignedWorkers } from '../../../stores/assigned-workers.js';
 import { stockCapacity } from '../../../stores/capacity.js';
-import { billTablesOf, wantedInputsOf } from '../../../stores/index.js';
+import { houseBillOf, wantedInputsOf } from '../../../stores/index.js';
 import { isCarrierJob } from '../../../stores/workplace.js';
 import { sitesShortfalls } from '../../build-order/supply/upgrade-supply.js';
 import { genericCollectorJob } from '../../workforce/collectors/wanted-goods.js';
@@ -289,12 +289,10 @@ function digGoods(env: ColonyEnv, read: FoundingRead): Set<DugGood> {
   const { world, ctx } = env;
   const called = billsOf(env, read.plan);
   for (const e of read.buildings) {
-    const typeId = world.get(e, Building).buildingType;
     for (const input of wantedInputsOf(world, ctx, e)) called.set(input.goodType, input.amount);
     // A site still waits for its bill: a smithy's iron is dug while it stands unfinished.
     if (!world.has(e, UnderConstruction)) continue;
-    for (const line of billTablesOf(world, ctx.content).constructionBillByBuilding.get(typeId) ?? [])
-      called.set(line.goodType, line.amount);
+    for (const line of houseBillOf(world, ctx, e)) called.set(line.goodType, line.amount);
   }
   const industries = colonyIndustries(env, env.colony, read.buildings);
   const earning: readonly string[] =

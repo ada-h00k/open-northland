@@ -16,7 +16,6 @@ import {
 } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import {
-  buildingDef,
   placeBuiltSandboxBuilding,
   placeSandboxSite,
   spawnAnimalHerdDirect,
@@ -77,7 +76,10 @@ const { AttackOrder, Building, Fleeing, Health, Militia, Owner, Projectile, Sett
 
 function build(sim: Simulation): void {
   // The viewer's settlement: a farm site and its crew, the goods beside them.
-  const bill = buildingDef(sim, BUILDING_FARM)?.construction ?? [];
+  const bill = systems.houseCostOf(
+    sim.content,
+    systems.placingHouse(sim.content, BUILDING_FARM, PRIMARY_TRIBE),
+  );
   const depot = cellAnchorNode(WAREHOUSE.x, WAREHOUSE.y);
   sim.enqueueSetup({
     kind: 'placeBuilding',

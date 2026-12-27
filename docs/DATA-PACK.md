@@ -622,7 +622,7 @@ removes one. The pipeline stops on a pack without the file or with one that brea
 | `sets[].id`, `variant` | `^[a-z][a-z0-9_]*$`; set ids unique |
 | `sets[].nation` | a tribe as `rules/tribes/tribetypes.ini` names it (the IR `tribes[].id`); absent for a set every nation shares |
 | `looks[].houseType` | an IR building id |
-| `looks[].record` | a house record of that tribe, as the pipeline reads the house tables, that draws the type at one level or more |
+| `looks[].record` | a house record of that tribe, as the pipeline reads `rules/buildings/houses.ini`, that draws the type at one level or more |
 | `(set, houseType, variant)` | unique; at most one look of a pair without `variant` |
 | record and type | named by at most one look |
 | `mapOnly` | the look is placed by maps and scripts, never offered in a build menu |
@@ -640,9 +640,19 @@ nation builds. A nation builds a type from its own set, else from the first set 
 upgrade keeps the house's variant where the next tier has it, else takes that tier's default look. A
 record no look names cannot be placed by a map.
 
-A look stands on its record's ground and hit points; its reserved zone also covers the default looks up
-its upgrade chain, so a house keeps clear the ground it grows into. A `mapOnly` look takes its pair's
-default hit points, since those records come from the base table, on the original's lower scale.
+A look stands on its record's ground; its reserved zone also covers the default looks up its upgrade
+chain, so a house keeps clear the ground it grows into.
+
+A look has its record's own hit points (`logichitpoints <level> <points>`) and cost
+(`LogicConstructionGoods <level> <good> <good> …`, a good repeated for each unit), both at its first
+stage. So a new house beside an old one is priced by editing its own record in
+`rules/buildings/houses.ini`, and the old one keeps its numbers, also as a `mapOnly` look:
+
+- The cost of a level is what raising that level takes on top of the ones below it, also in a record that
+  draws one upper level alone.
+- A house built from scratch at an upper level also costs the levels below it that the nation builds: a
+  dearer new first level makes the levels above it dearer from scratch, not their upgrade.
+- A record without a cost line costs what the type's first record of the lowest tribe does.
 
 ## Publication identity
 

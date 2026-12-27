@@ -239,13 +239,11 @@ function placeableTier(
   let at: number | undefined = house.look.typeId;
   // Bounded by the line's own length, so a looping chain cannot hang it.
   for (let tiers = buildingLevelOf(index, house.look.typeId); at !== undefined && tiers >= 0; tiers--) {
-    const type = index.buildings.get(at);
     const tier = lookOfType(index.looks, house.look, at);
     const site = tier === undefined ? undefined : pairDefaultLook(index.looks, tier);
     if (
-      type !== undefined &&
-      type.construction.length > 0 &&
       site !== undefined &&
+      site.construction.length > 0 &&
       houseBuildEnabled(world, ctx, seat, site.nation, at)
     ) {
       return site;

@@ -34,9 +34,7 @@ import {
   type RuleSection,
   type SourceRef,
 } from '@open-northland/formats/ini';
-import { BASE_BUILDING_GRAPHICS_FILE, BUILDING_GRAPHICS_FILE } from '../../data-layout.js';
 import { readSourceFile, type SourceRoots } from '../../roots.js';
-import { loadBaseOnlyHouseRecords } from '../base-houses.js';
 import { withBigShipCartSlot } from './big-ship-cart-slot.js';
 import type { BuildingGraphicsOverlays } from './building-overlays.js';
 import { withShipHitpoints } from './ship-hitpoints.js';
@@ -45,11 +43,6 @@ import type { IniSource } from './sources.js';
 /** Folds one source's overlay rows into the accumulated map: a later source wins per typeId. */
 function foldOverlay<V>(into: Map<number, V>, rows: ReadonlyMap<number, V>): void {
   for (const [typeId, value] of rows) into.set(typeId, value);
-}
-
-/** Adds a fallback layer's overlay rows for the typeIds no earlier source described. */
-function fillOverlay<V>(into: Map<number, V>, rows: ReadonlyMap<number, V>): void {
-  for (const [typeId, value] of rows) if (!into.has(typeId)) into.set(typeId, value);
 }
 
 /**
@@ -84,7 +77,6 @@ export async function extractIniTables(roots: SourceRoots, sources: readonly Ini
   const buildingSoldierFlagPoints: ReturnType<typeof extractBuildingSoldierFlagPoints> = [];
   const buildingHolyFirePoints: ReturnType<typeof extractBuildingHolyFirePoints> = [];
   const buildingChimneyPoints: ReturnType<typeof extractBuildingChimneyPoints> = [];
-  /** Rule records first, then the base-only ones. */
   const houseRecords: HouseRecordLevels[] = [];
   const buildingGraphicsOverlays = {
     constructionCosts: new Map<number, GoodQuantity[]>(),
@@ -102,11 +94,9 @@ export async function extractIniTables(roots: SourceRoots, sources: readonly Ini
     buildingChimneyPoints.push(...extractBuildingChimneyPoints(sections, src));
   };
 
-  let ruleHouses: RuleSection[] = [];
   for (const { path, file, layer } of sources) {
     const sections = iniBytesToSections(await readSourceFile(roots, path));
     const src: SourceRef = { file, layer };
-    if (file === BUILDING_GRAPHICS_FILE) ruleHouses = sections;
     goods.push(...extractGoods(sections, src));
     jobs.push(...extractJobs(sections, src));
     jobExperience.push(...extractJobExperience(sections, src));
@@ -129,14 +119,6 @@ export async function extractIniTables(roots: SourceRoots, sources: readonly Ini
     foldOverlay(buildingGraphicsOverlays.upgradeTargets, extractUpgradeTargets(sections));
     houseRecords.push(...extractHouseRecordLevels(sections));
   }
-
-  // Houses only the base table defines join after every rule source, stamped `base`. Each keeps the base
-  // `LogicType`, which a rule record may define as another house: there its rows serve only the by-name join.
-  const baseHouses = await loadBaseOnlyHouseRecords(roots, ruleHouses);
-  pushHouseVisuals(baseHouses, { file: BASE_BUILDING_GRAPHICS_FILE, layer: 'base' });
-  fillOverlay(buildingGraphicsOverlays.constructionCosts, extractConstructionCosts(baseHouses));
-  fillOverlay(buildingGraphicsOverlays.upgradeTargets, extractUpgradeTargets(baseHouses));
-  houseRecords.push(...extractHouseRecordLevels(baseHouses));
 
   return {
     goods,

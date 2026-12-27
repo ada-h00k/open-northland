@@ -1,5 +1,5 @@
-import { type BuildingType, parseContentSet } from '@open-northland/data';
-import { components, constructionBillForType } from '@open-northland/sim';
+import { type BuildingType, type ContentSet, parseContentSet } from '@open-northland/data';
+import { components, systems } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import { withLooks } from '../../../sim/test/fixtures/content/looks.js';
 import { testContent } from '../../../sim/test/fixtures/content.js';
@@ -11,6 +11,8 @@ import { houseLooksFromContent, menuEntriesFromContent } from '../../src/view/ga
 const STANDARD_COST = components.STANDARD_RULE_FACTOR;
 /** A building cost factor a host may pick. */
 const TRIPLE_COST = 3;
+const VIKING = 1;
+const FRANK = 2;
 
 describe('construction catalogue entries from content', () => {
   const content = createSceneSim(sandboxScene).content;
@@ -29,11 +31,10 @@ describe('construction catalogue entries from content', () => {
       { ...sample, typeId: WONDER, id: 'test_wonder', kind: 'wonder' },
       { ...sample, typeId: VEHICLE, id: 'test_vehicle', kind: 'vehicle' },
     ];
-    const entries = menuEntriesFromContent({ buildings }, STANDARD_COST, 'pol');
+    const entries = menuEntriesFromContent({ ...content, buildings }, STANDARD_COST, 'pol');
     const listed = new Set(entries.map((entry) => entry.typeId));
     for (const building of buildings) {
-      const bill = constructionBillForType(buildings, building.typeId);
-      const expected = CATALOGUE_KINDS.has(building.kind) && bill.length > 0;
+      const expected = CATALOGUE_KINDS.has(building.kind) && building.construction.length > 0;
       expect(listed.has(building.typeId), `${building.id} (${building.kind})`).toBe(expected);
     }
     expect(listed.has(FREE_STORAGE)).toBe(false);
@@ -43,14 +44,17 @@ describe('construction catalogue entries from content', () => {
   });
 
   it('charges the from-scratch bill the sim charges, a leveled tier summing its chain, times the cost factor', () => {
+    const billOf = (typeId: number) =>
+      systems.houseCostOf(content, systems.placingHouse(content, typeId, VIKING));
     const entries = menuEntriesFromContent(content, STANDARD_COST, 'pol');
     for (const entry of entries) {
-      expect(entry.cost).toEqual(constructionBillForType(content.buildings, entry.typeId));
-      expect(entry.cost.length).toBeGreaterThan(0);
+      expect(entry.cost(VIKING)).toEqual(billOf(entry.typeId));
+      expect(entry.cost(VIKING).length).toBeGreaterThan(0);
     }
     for (const entry of menuEntriesFromContent(content, TRIPLE_COST, 'pol')) {
-      const standard = constructionBillForType(content.buildings, entry.typeId);
-      expect(entry.cost).toEqual(standard.map((line) => ({ ...line, amount: line.amount * TRIPLE_COST })));
+      expect(entry.cost(VIKING)).toEqual(
+        billOf(entry.typeId).map((line) => ({ ...line, amount: line.amount * TRIPLE_COST })),
+      );
     }
     const base = content.buildings.find((b) => b.upgradeTarget !== undefined);
     const tier = entries.find((entry) => entry.typeId === base?.upgradeTarget);
@@ -59,12 +63,27 @@ describe('construction catalogue entries from content', () => {
     if (tier === undefined || own === undefined || base === undefined) return;
     const sum = (lines: readonly { readonly amount: number }[]): number =>
       lines.reduce((total, line) => total + line.amount, 0);
-    expect(sum(tier.cost)).toBe(sum(own.construction) + sum(base.construction));
+    expect(sum(tier.cost(VIKING))).toBe(sum(own.construction) + sum(base.construction));
+  });
+
+  it('charges each nation for the house it builds', () => {
+    const FARM = 12;
+    const DEAR = [{ goodType: 3, amount: 9 }];
+    const dear = systems.placingHouse(content, FARM, FRANK).look;
+    const priced = {
+      ...content,
+      buildingLooks: content.buildingLooks.map((row, look) =>
+        look === dear ? { ...row, construction: DEAR } : row,
+      ),
+    };
+    const farmOf = (set: ContentSet) =>
+      menuEntriesFromContent(set, STANDARD_COST, 'pol').find((entry) => entry.typeId === FARM);
+    expect(farmOf(priced)?.cost(FRANK)).toEqual(DEAR);
+    expect(farmOf(priced)?.cost(VIKING)).toEqual(farmOf(content)?.cost(VIKING));
   });
 });
 
 describe('the looks a seat places', () => {
-  const VIKING = 1;
   const HEADQUARTERS = 1;
   const SAWMILL = 2;
   const SMITHY = 4;

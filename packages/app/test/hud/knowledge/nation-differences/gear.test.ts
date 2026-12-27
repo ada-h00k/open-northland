@@ -169,6 +169,38 @@ describe('the gear of the nations', () => {
     ]);
   });
 
+  it("prices a nation's own catapult by the yard that nation builds", () => {
+    const YARD_IRON = 7;
+    const content = vehicles();
+    const priced: ContentSet = {
+      ...content,
+      buildingSets: [...content.buildingSets, { id: 'byzantine', nation: BYZANTINE }],
+      buildingLooks: [
+        ...content.buildingLooks,
+        {
+          set: 'byzantine',
+          typeId: ENGINE.own,
+          record: { tribeId: BYZANTINE, editName: 'byzantine catapult' },
+          stageLevels: [0],
+          construction: [{ goodType: GOOD.iron, amount: YARD_IRON }],
+        },
+      ],
+      tribes: content.tribes.map((tribe) =>
+        tribe.typeId === BYZANTINE ? { ...tribe, buildingSet: 'byzantine' } : tribe,
+      ),
+    };
+    const ironOf = (set: ContentSet) => {
+      const base = createKnowledgeBase(set);
+      const iron = base.goodByType.get(GOOD.iron)?.name ?? '';
+      const row = gearDifferences(base).find(
+        ({ group, label }) => group === 'vehicles' && label.includes(iron),
+      );
+      return row?.values.get(BYZANTINE)?.amount;
+    };
+    expect(ironOf(content)).toBe(2);
+    expect(ironOf(priced)).toBe(YARD_IRON);
+  });
+
   it('lists the catapult a nation builds in its weapon table, at the damage of its own shot', () => {
     const base = createKnowledgeBase(vehicles());
     const shotOf = (tribe: number) =>

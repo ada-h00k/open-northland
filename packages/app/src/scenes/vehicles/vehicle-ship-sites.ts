@@ -6,7 +6,7 @@ import {
   VEHICLE_SHIP_SMALL,
 } from '@open-northland/content/catalog/ids/index';
 import type { Simulation } from '@open-northland/sim';
-import { components, fx } from '@open-northland/sim';
+import { components, fx, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { placeSandboxSite, spawnVehicleDirect } from '@open-northland/world/game/sandbox/index';
 import { groundWithWater } from '../setting.js';
@@ -54,10 +54,11 @@ function placeYardSite(
 ) {
   const site = placeSandboxSite(sim, yard, x, y, owner, { tribe });
   const built = fx.div(fx.fromInt(tenths), fx.fromInt(TENTHS));
-  sim.world.mut(site, Building).built = built;
+  const building = sim.world.mut(site, Building);
+  building.built = built;
   sim.world.mut(site, UnderConstruction).labor = built;
   const delivered = sim.world.mut(site, Stockpile).amounts;
-  for (const { goodType, amount } of sim.content.buildings.find((b) => b.typeId === yard)?.construction ?? [])
+  for (const { goodType, amount } of systems.houseCostOf(sim.content, building))
     delivered.set(goodType, amount);
 }
 

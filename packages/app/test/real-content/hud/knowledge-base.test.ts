@@ -1,3 +1,4 @@
+import { PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import { describe, expect, it } from 'vitest';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import { edges, rawCost } from '../../../src/hud/knowledge/chains.js';
@@ -70,7 +71,8 @@ describe.runIf(hasRealIr())('the knowledge base over the decoded content', () =>
     const { merge } = await loadContentUnderTest();
     const base = createKnowledgeBase(merge.content);
     for (const good of base.goods) {
-      for (const type of rawCost(base, good.typeId).keys()) expect(base.goodByType.has(type)).toBe(true);
+      for (const type of rawCost(base, good.typeId, PRIMARY_TRIBE).keys())
+        expect(base.goodByType.has(type)).toBe(true);
     }
   });
 

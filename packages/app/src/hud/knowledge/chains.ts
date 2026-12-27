@@ -8,6 +8,7 @@ import type {
   KnowledgeRecipe,
   KnowledgeWorkerName,
 } from '@open-northland/world-view/knowledge/model';
+import { buildingCost, buildingCostGoods } from './base.js';
 
 export interface RecipeSource {
   readonly building: KnowledgeBuilding;
@@ -77,9 +78,9 @@ export function commonRecipe(sources: readonly RecipeSource[]): KnowledgeRecipe 
   return sources.find(({ building }) => building.row.game === undefined)?.recipe;
 }
 
-/** The bill of a yard-built vehicle good: its yard's construction cost. */
-function vehicleBill(base: KnowledgeBase, good: KnowledgeGood): readonly GoodQuantity[] | undefined {
-  return good.vehicleHouse === null ? undefined : base.buildingByType.get(good.vehicleHouse)?.cost;
+/** The yard a vehicle good is built on. */
+function yardOf(base: KnowledgeBase, good: KnowledgeGood): KnowledgeBuilding | undefined {
+  return good.vehicleHouse === null ? undefined : base.buildingByType.get(good.vehicleHouse);
 }
 
 function collectEdges(
@@ -111,7 +112,9 @@ function collectEdges(
     for (const input of good.slaughterInputs) add(input.goodType, good.typeId, 'slaughter');
   }
   for (const good of base.goods) {
-    for (const cost of vehicleBill(base, good) ?? []) add(cost.goodType, good.typeId, 'recipe');
+    const yard = yardOf(base, good);
+    if (yard === undefined) continue;
+    for (const input of buildingCostGoods(yard)) add(input, good.typeId, 'recipe');
   }
   const typeOf = (id: string): number | undefined => base.goodById.get(id)?.typeId;
   const prey = typeOf(PREY);
@@ -213,8 +216,13 @@ export function tradesMaking(base: KnowledgeBase, goodType: number): readonly Kn
   return [...new Map([...housed, ...named].map((trade) => [trade.jobType, trade])).values()];
 }
 
-export function buildingsCosting(base: KnowledgeBase, goodType: number): readonly KnowledgeBuilding[] {
-  return base.buildings.filter((b) => b.cost.some((c) => c.goodType === goodType));
+/** The buildings whose own level takes a good as `tribe` builds them. */
+export function buildingsCosting(
+  base: KnowledgeBase,
+  goodType: number,
+  tribe: number,
+): readonly KnowledgeBuilding[] {
+  return base.buildings.filter((b) => buildingCost(b, tribe).some((c) => c.goodType === goodType));
 }
 
 /** The graph's edges, unique per pair: a recipe, a slaughter or a hunt. */
@@ -252,25 +260,26 @@ export function downstreamOf(base: KnowledgeBase, goodType: number): ReadonlySet
   return walk(goodType, (type) => outputsOf(base, type).map((e) => e.to));
 }
 
-/** What one unit is made of: a yard's cost for a vehicle, else its first recipe's `side` of inputs. */
+/** What one unit is made of: a yard's cost for a vehicle, as `tribe` builds the yard, else its first recipe's
+ *  `side` of inputs. */
 function directBill(
   base: KnowledgeBase,
   goodType: number,
+  tribe: number,
   side: 'inputs' | 'namedInputs' = 'inputs',
 ): readonly GoodQuantity[] {
   const good = base.goodByType.get(goodType);
-  const bill =
-    good === undefined || good.vehicleHouse === null
-      ? commonRecipe(recipesOf(base, goodType))?.[side]
-      : vehicleBill(base, good);
-  return bill ?? [];
+  if (good === undefined || good.vehicleHouse === null)
+    return commonRecipe(recipesOf(base, goodType))?.[side] ?? [];
+  const yard = yardOf(base, good);
+  return yard === undefined ? [] : buildingCost(yard, tribe);
 }
 
-/** Raw materials one unit costs through each good's first recipe, stopping where no recipe exists. */
-export function rawCost(base: KnowledgeBase, goodType: number): ReadonlyMap<number, number> {
+/** Raw materials one unit costs `tribe` through each good's first recipe, stopping where no recipe exists. */
+export function rawCost(base: KnowledgeBase, goodType: number, tribe: number): ReadonlyMap<number, number> {
   const into = new Map<number, number>();
   const add = (type: number, times: number): void => {
-    const bill = directBill(base, type);
+    const bill = directBill(base, type, tribe);
     if (bill.length === 0) into.set(type, (into.get(type) ?? 0) + times);
     for (const input of bill) add(input.goodType, times * input.amount);
   };
@@ -278,14 +287,14 @@ export function rawCost(base: KnowledgeBase, goodType: number): ReadonlyMap<numb
   return into;
 }
 
-/** The inputs a tree card lists: the bill, a meal under its own name, or for a good with none the
+/** The inputs a tree card lists for `tribe`: the bill, a meal under its own name, or for a good with none the
  *  alternatives feeding it. */
-export function billOf(base: KnowledgeBase, good: KnowledgeGood): readonly BillInput[] {
+export function billOf(base: KnowledgeBase, good: KnowledgeGood, tribe: number): readonly BillInput[] {
   const shown = (goodType: number, amount: number, alternative: boolean): BillInput[] => {
     const input = base.mealByType.get(goodType) ?? base.goodByType.get(goodType);
     return input === undefined ? [] : [{ good: input, amount, alternative }];
   };
-  const bill = directBill(base, good.typeId, 'namedInputs');
+  const bill = directBill(base, good.typeId, tribe, 'namedInputs');
   if (bill.length > 0) return bill.flatMap((i) => shown(i.goodType, i.amount, false));
   return inputsOf(base, good.typeId).flatMap((edge, index) => shown(edge.from, 1, index > 0));
 }

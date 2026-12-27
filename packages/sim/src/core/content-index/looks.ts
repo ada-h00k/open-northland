@@ -1,4 +1,11 @@
-import { type BuildingFootprint, type ContentSet, defaultLook, variantLook } from '@open-northland/data';
+import {
+  type BuildingFootprint,
+  type ContentSet,
+  defaultLook,
+  type GoodQuantity,
+  variantLook,
+} from '@open-northland/data';
+import { byKey } from './by-key.js';
 
 /** A row of `content.buildingLooks`, with the nation of its set. */
 export interface LookEntry {
@@ -11,12 +18,16 @@ export interface LookEntry {
   readonly nation: number | undefined;
   /** The look's variant id within its pair; undefined for the pair's unnamed look. */
   readonly variant: string | undefined;
+  /** The house record that draws the look. */
+  readonly record: { readonly tribeId: number; readonly editName: string };
   /** Placed by maps and scripts only; a pair's default look is its first one without this. */
   readonly mapOnly: boolean;
   /** How many stages the look draws its type at; a stage raises the type's rung by its index. */
   readonly stages: number;
   readonly footprint: BuildingFootprint | undefined;
   readonly hitpoints: number | undefined;
+  /** What raising the look's own tier costs: its own cost, else its type's. */
+  readonly construction: readonly GoodQuantity[];
 }
 
 export interface LookTables {
@@ -37,6 +48,7 @@ export interface LookTables {
 
 export function lookTables(content: ContentSet): LookTables {
   const nationOf = new Map(content.buildingSets.map((set) => [set.id, set.nation]));
+  const types = byKey(content.buildings, (b) => b.typeId);
   const byId: LookEntry[] = [];
   const pairs = new Map<string, Map<number, LookEntry[]>>();
   const typesWithHitpoints = new Set<number>();
@@ -47,10 +59,12 @@ export function lookTables(content: ContentSet): LookTables {
       set: row.set,
       nation: nationOf.get(row.set),
       variant: row.variant,
+      record: row.record,
       mapOnly: row.mapOnly === true,
       stages: row.stageLevels.length,
       footprint: row.footprint,
       hitpoints: row.hitpoints,
+      construction: row.construction ?? types.get(row.typeId)?.construction ?? [],
     };
     byId.push(look);
     if (row.hitpoints !== undefined) typesWithHitpoints.add(row.typeId);
@@ -95,6 +109,32 @@ function upgradeLine(
     at = next;
   }
   return line ?? NO_UPGRADES;
+}
+
+/** The looks a house of `look` rises through, one per type of `lowerTypes`, the tiers below its type in the
+ *  upgrade chain, nearest first: at each tier the look its own house record draws, else the one of its
+ *  variant, else the pair's {@link defaultLook}. A house a nation builds never rises through a map-only
+ *  look. A map-only one whose line a tier lacks has none there and costs what the type's looks share, so a
+ *  new default house never changes the price of the old one. */
+export function looksBelow(
+  tables: LookTables,
+  look: LookEntry,
+  lowerTypes: readonly number[],
+): readonly (LookEntry | undefined)[] {
+  let at = look;
+  return lowerTypes.map((typeId) => {
+    const all = tables.pairs.get(look.set)?.get(typeId) ?? NO_LOOKS;
+    const pair = look.mapOnly ? all : all.filter((other) => !other.mapOnly);
+    const { record, variant } = at;
+    const below =
+      pair.find(
+        (other) => other.record.tribeId === record.tribeId && other.record.editName === record.editName,
+      ) ??
+      (variant === undefined ? undefined : pair.find((other) => other.variant === variant)) ??
+      (look.mapOnly ? undefined : defaultLook(pair));
+    at = below ?? at;
+    return below;
+  });
 }
 
 /** The look of row `id`; undefined for an id the content has no row for. */

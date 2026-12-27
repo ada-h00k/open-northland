@@ -3,7 +3,7 @@ import type { ContentSet, WallJoint } from '@open-northland/data';
 import { bcp47Tag, compareLabels, currentLocale, type Locale } from '@open-northland/i18n';
 import type { SessionClock } from '@open-northland/lockstep';
 import type { Camera, ElevationField } from '@open-northland/render';
-import { constructionBillForType, systems } from '@open-northland/sim';
+import { systems } from '@open-northland/sim';
 import type { SessionHost } from '@open-northland/world/session/index';
 import { screenScale } from '@open-northland/world-view/camera/index';
 import { clientToTile, type Tile } from '@open-northland/world-view/picking';
@@ -64,20 +64,24 @@ export function applyGameSpeed(
  * catalog and localized to `lang`; the English catalog label is the fallback when a language has no
  * authored name. As the original's selection window, it skips the vehicles and the wonders, and a
  * type that costs nothing: the headquarters stands from the map and the wall segment comes from the
- * wall tool, never from the catalogue. Each entry carries the from-scratch bill the sim charges, times
- * the match's building cost factor.
+ * wall tool, never from the catalogue. Each entry carries the from-scratch bill the sim charges a nation
+ * for it, times the match's building cost factor.
  * The entries are in `lang`'s alphabetical order, not the content's.
  */
 export function menuEntriesFromContent(
-  content: Pick<ContentSet, 'buildings'>,
+  content: ContentSet,
   costFactor: number,
   lang: Locale = currentLocale(),
 ): MenuBuildingEntry[] {
   const compare = compareLabels(bcp47Tag(lang));
   return content.buildings
     .flatMap((b) => {
-      const cost = systems.scaledBill(constructionBillForType(content.buildings, b.typeId), costFactor);
-      if (!CATALOGUE_KINDS.has(b.kind) || cost.length === 0) return [];
+      if (!CATALOGUE_KINDS.has(b.kind) || b.construction.length === 0) return [];
+      const cost = (tribe: number) =>
+        systems.scaledBill(
+          systems.houseCostOf(content, systems.placingHouse(content, b.typeId, tribe)),
+          costFactor,
+        );
       const trades = b.workers.map((slot) => slot.jobType);
       return [{ typeId: b.typeId, label: buildingLabel(b, lang), kind: b.kind, cost, trades }];
     })

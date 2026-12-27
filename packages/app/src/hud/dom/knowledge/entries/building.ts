@@ -5,7 +5,7 @@ import { systems } from '@open-northland/sim';
 import { button } from '@open-northland/ui/parts/dom';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeBuilding } from '@open-northland/world-view/knowledge/model';
-import { buildingHitpoints, nationMakes } from '../../../knowledge/base.js';
+import { buildingCost, buildingHitpoints, nationMakes } from '../../../knowledge/base.js';
 import { materialBuildings, totalCost } from '../../../knowledge/build-cost.js';
 import {
   type BuildingBlock,
@@ -163,7 +163,8 @@ function workersBlock(context: KnowledgeContext, building: KnowledgeBuilding): E
 function buildBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock {
   const text = copy().building;
   const previous = previousLevel(context.base, building);
-  const cost = goodLinks(context, building.cost);
+  const tribe = context.tribe();
+  const cost = goodLinks(context, buildingCost(building, tribe));
   if (previous === undefined) {
     return {
       node: section(text.build, cost.length === 0 ? paragraph(text.noBuild) : links(cost)),
@@ -178,7 +179,7 @@ function buildBlock(context: KnowledgeContext, building: KnowledgeBuilding): Ent
         'div',
         'kn-tech',
         node('span', 'kn-tech__label', text.totalCost),
-        links(goodLinks(context, totalCost(context.base, building))),
+        links(goodLinks(context, totalCost(context.base, building, tribe))),
       ),
     ),
     side: true,

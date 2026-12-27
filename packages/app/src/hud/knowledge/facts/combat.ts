@@ -23,7 +23,7 @@ import {
   coinDrillServedTicksOf,
 } from '@open-northland/world/game/coin-drill';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
-import { buildingHitpoints } from '../base.js';
+import { buildingCost, buildingHitpoints } from '../base.js';
 import {
   CAP_POINTS,
   COMBAT_TARGETS,
@@ -525,8 +525,9 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'vs.catapult.arrowHits': killedBy((base) => hitOf(base, VIKING, 'house_bow', 'vehicle'), catapultHp),
   'catapultByzantine.greekFire': whole((base) => {
     const fire = goodTypeOf(base, 'greek_fire');
-    const yard = base.content.buildings.find((row) => row.id === BYZANTINE_CATAPULT);
-    return yard?.construction.find((line) => line.goodType === fire)?.amount;
+    const yard = buildingOf(base, BYZANTINE_CATAPULT);
+    if (yard === undefined) return undefined;
+    return buildingCost(yard, BYZANTINE).find((line) => line.goodType === fire)?.amount;
   }),
   // How much faster it crosses a road point than at the original's pace, after the period rounds.
   'catapultByzantine.fasterPct': whole((base) => {

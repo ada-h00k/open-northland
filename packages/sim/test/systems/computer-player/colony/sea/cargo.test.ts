@@ -20,7 +20,7 @@ describe('a colony manifest', () => {
     for (const command of wantManifest(ship, manifest)) sim.enqueueSetup(command);
     sim.step();
     const wanted = sim.world.get(ship, VehicleStock).lines;
-    for (const line of contentIndex(ctx.content).constructionBillByBuilding.get(STOCK_TOP_TYPE) ?? [])
+    for (const line of contentIndex(ctx.content).sharedBills.get(STOCK_TOP_TYPE) ?? [])
       expect(wanted.get(line.goodType)?.wanted ?? 0).toBeGreaterThanOrEqual(line.amount);
     expect(wanted.get(FOOD)?.wanted).toBe(FOOD_PER_COLONIST * PARTY);
   });

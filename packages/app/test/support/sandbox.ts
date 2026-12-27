@@ -16,6 +16,7 @@ export function ctxOf(sim: Simulation): UnitPanelModelContext {
     viewer: fixedViewerSeat(HUMAN_PLAYER),
     buildings: sim.content.buildings,
     houseNation: (house) => systems.houseNationOf(sim.content, house),
+    houseCost: (house, upgradeTarget) => systems.houseCostOf(sim.content, house, upgradeTarget),
     goods: sim.content.goods,
     jobs: sim.content.jobs,
     jobExperience: sim.content.jobExperience,

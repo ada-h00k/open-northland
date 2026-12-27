@@ -4,13 +4,13 @@ import { JOB_SCOUT } from '@open-northland/content/catalog/jobs';
 import {
   cellAnchorNode,
   components,
-  constructionBillForType,
   type Entity,
   FOG_STATE,
   fx,
   ONE,
   playerCommand,
   type Simulation,
+  systems,
 } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { placeSandboxSite, spawnSettlerDirect } from '@open-northland/world/game/sandbox/index';
@@ -48,8 +48,7 @@ function build(sim: Simulation): void {
     const health = sim.world.mut(e, Health);
     health.hitpoints = Math.trunc((site.built * health.max) / ONE);
     const stock = sim.world.mut(e, Stockpile).amounts;
-    for (const line of constructionBillForType(sim.content.buildings, building.buildingType))
-      stock.set(line.goodType, line.amount);
+    for (const line of systems.houseCostOf(sim.content, building)) stock.set(line.goodType, line.amount);
   }
   const scout = spawnSettlerDirect(sim, JOB_SCOUT, SCOUT_START.x, SCOUT_START.y);
   const goal = cellAnchorNode(SCOUT_GOAL.x, SCOUT_GOAL.y);

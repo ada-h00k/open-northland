@@ -11,35 +11,67 @@ import {
   UnderConstruction,
   Upgrading,
 } from '../../components/index.js';
-import { type ContentIndex, contentIndex } from '../../core/content-index.js';
+import { type BillsByType, type LookBills, nationBills } from '../../core/content-index/construction.js';
+import { contentIndex } from '../../core/content-index.js';
 import { type Fixed, fx, ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import type { SupplyTally } from './supply-tally.js';
 
 /**
- * The material cost of raising a building: a plain site carries its type's from-scratch bill, merged over
+ * The material cost of raising a building: a plain site carries its house's from-scratch bill, merged over
  * every chain stage for a leveled type, while an {@link Upgrading} building costs the raised tiers' own
  * `construction`, the level difference the source encodes per tier.
  */
 export function constructionBillOf(world: World, ctx: ContentContext, site: Entity): readonly GoodsLine[] {
   const solo = world.tryGet(site, Palisade) ?? world.tryGet(site, RoadSite);
   if (solo !== undefined) return solo.construction;
-  const b = world.tryGet(site, Building);
-  if (b === undefined) return EMPTY_CONSTRUCTION;
-  const bills = billTablesOf(world, ctx.content);
   const upgrading = world.tryGet(site, Upgrading);
-  if (upgrading !== undefined) {
-    return bills.upgradeBillByTarget.get(b.buildingType)?.get(upgrading.target) ?? EMPTY_CONSTRUCTION;
-  }
-  return bills.constructionBillByBuilding.get(b.buildingType) ?? EMPTY_CONSTRUCTION;
+  if (upgrading !== undefined) return upgradeBillOf(world, ctx, site, upgrading.target) ?? EMPTY_CONSTRUCTION;
+  return houseBillOf(world, ctx, site);
 }
 
-/** The building bills a world charges, by the content index's keys. */
-export type BillTables = Pick<ContentIndex, 'constructionBillByBuilding' | 'upgradeBillByTarget'>;
+/** The from-scratch bill of the house `building` stands as, whatever is being done to it. */
+export function houseBillOf(world: World, ctx: ContentContext, building: Entity): readonly GoodsLine[] {
+  const b = world.tryGet(building, Building);
+  return b === undefined
+    ? EMPTY_CONSTRUCTION
+    : (chargedBillsOf(world, ctx.content).looks.construction[b.look] ?? EMPTY_CONSTRUCTION);
+}
 
-/** The scaled tables of each content set, per building cost factor. */
-const scaledBillTables = new WeakMap<ContentSet, Map<number, BillTables>>();
+/** The bill of upgrading `building` straight to `target`; undefined where its house has no such tier above. */
+export function upgradeBillOf(
+  world: World,
+  ctx: ContentContext,
+  building: Entity,
+  target: number,
+): readonly GoodsLine[] | undefined {
+  const b = world.tryGet(building, Building);
+  return b === undefined ? undefined : chargedBillsOf(world, ctx.content).looks.upgrades[b.look]?.get(target);
+}
+
+/** The from-scratch bill of each building type as `nation` builds it, what a plan for a house not yet
+ *  placed counts with; what the type's looks share without a nation. */
+export function nationBillsOf(world: World, content: ContentSet, nation: number | undefined): BillsByType {
+  const charged = chargedBillsOf(world, content);
+  if (nation === undefined) return charged.shared;
+  let bills = charged.byNation.get(nation);
+  if (bills === undefined) {
+    bills = nationBills(contentIndex(content).looks, charged.looks, charged.shared, nation);
+    charged.byNation.set(nation, bills);
+  }
+  return bills;
+}
+
+/** The building bills a world charges, `byNation` filled as nations are asked for. */
+interface ChargedBills {
+  readonly looks: LookBills;
+  readonly shared: BillsByType;
+  readonly byNation: Map<number, BillsByType>;
+}
+
+/** The charged bills of each content set, per building cost factor. */
+const chargedBills = new WeakMap<ContentSet, Map<number, ChargedBills>>();
 
 /**
  * Every building and upgrade bill as `world` charges it: the content's, each line multiplied by the match's
@@ -47,30 +79,28 @@ const scaledBillTables = new WeakMap<ContentSet, Map<number, BillTables>>();
  * stores and the computer player plan by the same bill. The factor is a project rule a host picks, not
  * the original's.
  */
-export function billTablesOf(world: World, content: ContentSet): BillTables {
-  const index = contentIndex(content);
+function chargedBillsOf(world: World, content: ContentSet): ChargedBills {
   const factor = buildingCostFactor(world);
-  if (factor === STANDARD_RULE_FACTOR) return index;
-  let byFactor = scaledBillTables.get(content);
+  let byFactor = chargedBills.get(content);
   if (byFactor === undefined) {
     byFactor = new Map();
-    scaledBillTables.set(content, byFactor);
+    chargedBills.set(content, byFactor);
   }
-  let tables = byFactor.get(factor);
-  if (tables === undefined) {
-    const upgrades = new Map<number, ReadonlyMap<number, readonly GoodsLine[]>>();
-    for (const [from, byTarget] of index.upgradeBillByTarget) {
-      upgrades.set(from, new Map([...byTarget].map(([target, bill]) => [target, scaledBill(bill, factor)])));
-    }
-    tables = {
-      constructionBillByBuilding: new Map(
-        [...index.constructionBillByBuilding].map(([type, bill]) => [type, scaledBill(bill, factor)]),
-      ),
-      upgradeBillByTarget: upgrades,
+  let charged = byFactor.get(factor);
+  if (charged === undefined) {
+    const { lookBills: looks, sharedBills: shared } = contentIndex(content);
+    const scale = (bill: readonly GoodsLine[]): readonly GoodsLine[] =>
+      factor === STANDARD_RULE_FACTOR ? bill : scaledBill(bill, factor);
+    const scaleEach = (bills: BillsByType): BillsByType =>
+      new Map([...bills].map(([type, bill]) => [type, scale(bill)]));
+    charged = {
+      looks: { construction: looks.construction.map(scale), upgrades: looks.upgrades.map(scaleEach) },
+      shared: scaleEach(shared),
+      byNation: new Map(),
     };
-    byFactor.set(factor, tables);
+    byFactor.set(factor, charged);
   }
-  return tables;
+  return charged;
 }
 
 /** A fresh copy of `bill` with each line multiplied by `factor`, for a component that holds its own bill
@@ -91,12 +121,8 @@ const RAZE_SALVAGE_DIVISOR = 2;
  * Source basis: remembered behavior of the original, not confirmed against the running original.
  */
 export function razeSalvageOf(world: World, ctx: ContentContext, building: Entity): readonly GoodsLine[] {
-  const b = world.tryGet(building, Building);
-  if (b === undefined) return EMPTY_CONSTRUCTION;
   if (world.has(building, UnderConstruction) && !world.has(building, Upgrading)) return EMPTY_CONSTRUCTION;
-  const bill =
-    billTablesOf(world, ctx.content).constructionBillByBuilding.get(b.buildingType) ?? EMPTY_CONSTRUCTION;
-  return bill.map((line) => ({
+  return houseBillOf(world, ctx, building).map((line) => ({
     goodType: line.goodType,
     amount: Math.ceil(line.amount / RAZE_SALVAGE_DIVISOR),
   }));
