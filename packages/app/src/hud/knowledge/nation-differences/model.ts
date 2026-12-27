@@ -40,7 +40,7 @@ export interface NationDifference {
   readonly values: ReadonlyMap<number, DifferenceValue>;
   /** By tribe type, the sentence that nation's own page adds under the row. */
   readonly notes: ReadonlyMap<number, string>;
-  /** What the label leaves unsaid in every table: what is measured, or what stands for the standard. */
+  /** What the label leaves unsaid in every table: what stands for the standard. */
   readonly gloss: string | null;
   /** The same rule on other targets, labelled by target alone; a nation's page folds them away. */
   readonly folded: readonly NationDifference[];

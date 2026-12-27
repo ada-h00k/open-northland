@@ -49,7 +49,7 @@ export function houseDifferences(base: KnowledgeBase, measure: HouseMeasure): re
 function averageRow(
   base: KnowledgeBase,
   measure: HouseMeasure,
-  text: Pick<NationRule, 'gloss' | 'label' | 'write'>,
+  text: Pick<NationRule, 'label' | 'write'>,
   times: (building: string) => number,
 ): NationDifference | null {
   const shared = houseDifferences(base, measure)
@@ -78,9 +78,9 @@ export function averageHouse(
   measure: HouseMeasure,
   write: (amount: number) => string = WRITE_AVERAGE[measure],
 ): NationDifference | null {
-  const { averaged, rows } = messages().knowledge.entry.nation;
+  const { rows } = messages().knowledge.entry.nation;
   const label = measure === 'ground' ? rows.averageGround : rows.averageHealth;
-  return averageRow(base, measure, { gloss: averaged, label, write }, () => 1);
+  return averageRow(base, measure, { label, write }, () => 1);
 }
 
 /** The average ground with each house counted as often as a computer player's town has it standing. */
@@ -88,7 +88,7 @@ export function weightedGround(
   base: KnowledgeBase,
   standing: HouseMix['standing'] = HOUSE_MIX.standing,
 ): NationDifference | null {
-  const { rows, weighted } = messages().knowledge.entry.nation;
-  const text = { gloss: weighted, label: rows.weightedGround, write: WRITE_AVERAGE.ground };
+  const label = messages().knowledge.entry.nation.rows.weightedGround;
+  const text = { label, write: WRITE_AVERAGE.ground };
   return averageRow(base, 'ground', text, (building) => standing[building] ?? 0);
 }

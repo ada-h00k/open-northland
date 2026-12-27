@@ -162,16 +162,8 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
         write: numberText,
       }),
     ),
-  buildCarryUnits: (base) =>
-    differencesOf(base, {
-      group: 'economy',
-      label: copy().rows.carryUnits,
-      subjects: [plainSubject(copy().aspects.buildMaterial)],
-      relative: 'amount',
-      standard: components.CARRY_CAPACITY,
-      read: (tribe) => nationOf(base, tribe)?.buildCarryUnits ?? components.CARRY_CAPACITY,
-      write: numberText,
-    }),
+  // Left to the nation's story and the building articles: the row above tells the same number of the carrier.
+  buildCarryUnits: () => [],
   huntCadaverPct: (base) =>
     differencesOf(base, {
       group: 'economy',
@@ -223,7 +215,6 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
     differencesOf(base, {
       group: 'soldiers',
       label: copy().rows.marchFatigue,
-      gloss: copy().fatigue,
       better: 'lower',
       standard: PERCENT,
       read: (tribe) => systems.soldierWalkDrainPctOf(base.content, tribe),
@@ -386,7 +377,6 @@ const CLIP_ROWS: readonly RuleRows[] = [
     differencesOf(base, {
       group: 'soldiers',
       label: copy().rows.fightFatigue,
-      gloss: copy().fatigue,
       better: 'lower',
       read: (tribe) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe),
       write: (pct) =>

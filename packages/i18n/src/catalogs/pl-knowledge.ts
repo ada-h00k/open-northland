@@ -440,9 +440,6 @@ export const plKnowledge = {
       rule: 'Co',
       others: 'Inne narody',
       basis: 'Zamiast: {name}',
-      fatigue: 'Utrata Energii i Wytrzymałości',
-      averaged: 'Tylko budynki, którymi różnią się narody.',
-      weighted: 'Te same budynki, każdy liczony tyle razy, ile stawia go komputer.',
       better: 'zaleta',
       worse: 'wada',
       own: 'Unikalne',
@@ -523,7 +520,6 @@ export const plKnowledge = {
         workshops: 'Warsztaty',
         fight: 'Walka',
         drill: 'Musztra za Monetę',
-        buildMaterial: 'każdy z materiałem na budowę',
       },
       values: {
         yes: 'tak',

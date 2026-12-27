@@ -467,9 +467,6 @@ export const itKnowledge = {
       rule: 'Cosa',
       others: 'Altri popoli',
       basis: 'Al posto di: {name}',
-      fatigue: 'Perdita di Energia e Resistenza',
-      averaged: 'Solo gli edifici che cambiano da popolo a popolo.',
-      weighted: 'Gli stessi edifici, ognuno contato tante volte quante lo costruisce il computer.',
       better: 'vantaggio',
       worse: 'svantaggio',
       own: 'Unici',
@@ -550,7 +547,6 @@ export const itKnowledge = {
         workshops: 'Botteghe',
         fight: 'Combattimento',
         drill: 'Esercitazione per Moneta',
-        buildMaterial: 'chiunque porti materiale da costruzione',
       },
       values: {
         yes: 'sì',

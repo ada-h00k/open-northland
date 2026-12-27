@@ -468,9 +468,6 @@ export const deKnowledge = {
       rule: 'Was',
       others: 'Andere Völker',
       basis: 'Anstelle von: {name}',
-      fatigue: 'Verlust von Energie und Kondition',
-      averaged: 'Nur Gebäude, die sich je nach Volk unterscheiden.',
-      weighted: 'Dieselben Gebäude, jedes so oft gezählt, wie der Computer es baut.',
       better: 'Vorteil',
       worse: 'Nachteil',
       own: 'Einzigartig',
@@ -551,7 +548,6 @@ export const deKnowledge = {
         workshops: 'Werkstätten',
         fight: 'Kampf',
         drill: 'Exerzieren pro Münze',
-        buildMaterial: 'jeder mit Baumaterial',
       },
       values: {
         yes: 'ja',

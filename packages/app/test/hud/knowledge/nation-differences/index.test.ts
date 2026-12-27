@@ -90,7 +90,7 @@ describe('the nations of the content', () => {
         'workPace: collector stone iron gold 100 > 150 better and more',
         'workPace: 7 100 > 125 better',
         'production: crockery 100 > 150 better',
-        'carryUnits: carrier buildMaterial 1 > 2 better',
+        'carryUnits: carrier 1 > 2 better',
       ],
     });
   });

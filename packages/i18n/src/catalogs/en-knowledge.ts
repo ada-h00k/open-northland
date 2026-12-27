@@ -440,9 +440,6 @@ export const enKnowledge = {
       rule: 'What',
       others: 'Other nations',
       basis: 'In place of: {name}',
-      fatigue: 'Energy and Stamina loss',
-      averaged: 'Only buildings that differ between nations.',
-      weighted: 'The same buildings, each counted as many times as the computer builds it.',
       better: 'advantage',
       worse: 'drawback',
       own: 'Unique',
@@ -523,7 +520,6 @@ export const enKnowledge = {
         workshops: 'Workshops',
         fight: 'Combat',
         drill: 'Drill per Coin',
-        buildMaterial: 'anyone with building material',
       },
       values: {
         yes: 'yes',

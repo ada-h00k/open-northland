@@ -432,9 +432,6 @@ export const chtKnowledge = {
       rule: '項目',
       others: '其他民族',
       basis: '取代：{name}',
-      fatigue: '體力和耐力損失',
-      averaged: '只計算各民族不同的建築。',
-      weighted: '同樣的建築，每種按電腦玩家建造的數量計算。',
       better: '優勢',
       worse: '劣勢',
       own: '獨有',
@@ -515,7 +512,6 @@ export const chtKnowledge = {
         workshops: '工坊',
         fight: '戰鬥',
         drill: '每枚金幣的操練',
-        buildMaterial: '搬運建材的任何人',
       },
       values: {
         yes: '是',

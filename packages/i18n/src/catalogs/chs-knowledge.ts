@@ -432,9 +432,6 @@ export const chsKnowledge = {
       rule: '项目',
       others: '其他民族',
       basis: '取代：{name}',
-      fatigue: '体力和耐力损失',
-      averaged: '只计算各民族不同的建筑。',
-      weighted: '同样的建筑，每种按电脑玩家建造的数量计算。',
       better: '优势',
       worse: '劣势',
       own: '独有',
@@ -515,7 +512,6 @@ export const chsKnowledge = {
         workshops: '工坊',
         fight: '战斗',
         drill: '每枚金币的操练',
-        buildMaterial: '搬运建材的任何人',
       },
       values: {
         yes: '是',
