@@ -42,6 +42,7 @@ function inputs(own: number, overrides: Partial<PostureInputs> = {}): PostureInp
     underAttack: false,
     raidTargetKnown: false,
     holdAim: null,
+    bides: false,
     ...overrides,
   };
 }
@@ -62,6 +63,17 @@ describe('military plan', () => {
     for (let i = 0; i < 2 * POSTURE_REVIEW_EVERY_DECISIONS * COMPUTER_DECISION_INTERVAL_TICKS; i++)
       sim.step();
     expect(sim.world.tryGet(carrier, ComputerStrategy)?.military.plan).toBe(other);
+  });
+
+  it('keeps the army of a nation of the late game at home while it bides, but for an attack on its town', () => {
+    const strong = 3 * ENEMY_POINTS;
+    for (const plan of MILITARY_PLANS) {
+      expect(selectPosture(plan, inputs(strong, { bides: true }), null).posture).toBe('prepare');
+    }
+    expect(selectPosture('balanced', inputs(strong, { bides: true, underAttack: true }), null).posture).toBe(
+      'defend',
+    );
+    expect(selectPosture('balanced', inputs(strong), null).posture).toBe('attack');
   });
 
   it('leans on the nation yet bars no plan: Vikings attack more often than they sit back', () => {

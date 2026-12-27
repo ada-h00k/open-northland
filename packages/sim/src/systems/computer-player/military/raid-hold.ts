@@ -8,7 +8,7 @@ import { raidersNearAny } from '../../ai-shared/military/defence/threat.js';
 import { marchingMen } from '../../ai-shared/military/settlement-defence.js';
 import type { SystemContext } from '../../context.js';
 import { computerProfileOf, type Share } from '../difficulty.js';
-import { holdsAttackEdge, ordersFor } from '../strategy/military.js';
+import { holdsAttackEdge, ordersFor, seatBides } from '../strategy/military.js';
 import { armyPointsOf, COUNTED_ONCE, unitPoints } from './points.js';
 
 // Whether a raid on the settlement keeps the army from its wave. The posture review puts a seat on the defence
@@ -23,7 +23,8 @@ const LIGHT_RAID_DIVISOR = 4;
  * The launch edge under which the seat's wave goes on, or its army goes on gathering for one, although a raid
  * put the seat on the defence: while the men not marching, tower garrisons included, outweigh the raiders
  * about the town, or the raiders are few beside the whole army ({@link LIGHT_RAID_DIVISOR}). Null when the
- * raid is heavier, and when a stronger enemy, a forecast attack or an area to hold keeps the army home anyway.
+ * raid is heavier, and when a stronger enemy, a forecast attack, an area to hold or its nation's wait past the
+ * peace keeps the army home anyway.
  */
 export function raidedWaveRatio(
   world: World,
@@ -38,7 +39,7 @@ export function raidedWaveRatio(
   const { plan, evidence } = military;
   if (!evidence.includes('underAttack') || !holdsAttackEdge(military)) return null;
   if (evidence.includes('outmatched') || evidence.includes('forecastThreat')) return null;
-  if (holdAreaOf(world, ctx, player) !== null) return null;
+  if (holdAreaOf(world, ctx, player) !== null || seatBides(world, ctx, player)) return null;
   if (!raidIsLight(world, ctx, terrain, player)) return null;
   return ordersFor(plan, 'attack').launchRatio;
 }

@@ -14,6 +14,7 @@ import {
   type MilitaryStrategyState,
   mapBriefOf,
   NEVER_SEEN,
+  seatPeaceEndTick,
 } from '../../../components/index.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { DeepReadonly, World } from '../../../ecs/world.js';
@@ -222,6 +223,8 @@ export interface PostureInputs {
   readonly raidTargetKnown: boolean;
   /** How the seat plays for an area the map rewards it for holding ({@link holdAimOf}); null for none. */
   readonly holdAim: HoldAim | null;
+  /** The seat's nation still builds its army up at home ({@link NationLean.bidesTicks}). */
+  readonly bides: boolean;
 }
 
 /** Whether the area to hold comes before every rival, however strong, or only while none outmatches the
@@ -232,11 +235,11 @@ export type HoldAim = 'aboveAll' | 'whenSafe';
  * The posture the inputs argue for: defend under a raid, else prepare inside a forecast attack's lead
  * time, else with an area to hold `aboveAll` prepare: the army builds up for the hold and goes nowhere else,
  * whoever is the stronger, since what the hold meets is weighed at the area. Else defend against a clearly
- * stronger enemy, else with an area to hold `whenSafe` prepare. Else attack once own points reach the plan's
- * edge over the target's owner, or parity with an army of `fullArmy` men
- * ({@link DEFENSIVE_SEA_ARMY_MEN} for a defensive seat whose target lies over the sea) (harass for the
- * harasser), else harass a known raid target, else prepare while building up. `held` is the current posture,
- * which widens its own thresholds. Pure; `evidence` lists every rule that fired.
+ * stronger enemy, else with an area to hold `whenSafe` prepare, as while a nation of the late game bides its
+ * time. Else attack once own points reach the plan's edge over the target's owner, or parity with an army of
+ * `fullArmy` men ({@link DEFENSIVE_SEA_ARMY_MEN} for a defensive seat whose target lies over the sea) (harass
+ * for the harasser), else harass a known raid target, else prepare while building up. `held` is the current
+ * posture, which widens its own thresholds. Pure; `evidence` lists every rule that fired.
  */
 export function selectPosture(
   plan: MilitaryPlan,
@@ -286,7 +289,7 @@ export function selectPosture(
     fired.add('buildingUp');
     posture = 'prepare';
   } else if (outmatched) posture = 'defend';
-  else if (inputs.holdAim === 'whenSafe') {
+  else if (inputs.holdAim === 'whenSafe' || inputs.bides) {
     fired.add('buildingUp');
     posture = 'prepare';
   } else if (harasser) posture = 'harass';
@@ -305,6 +308,11 @@ export function selectPosture(
     strongestPoints,
     threatInTicks,
   };
+}
+
+/** Whether the seat's nation still builds its army up at home past the peace ({@link NationLean.bidesTicks}). */
+export function seatBides(world: World, ctx: SystemContext, seat: number): boolean {
+  return ctx.tick < seatPeaceEndTick(world, seat) + seatNationLean(world, ctx, seat).bidesTicks;
 }
 
 /** The edge over its target a seat of `plan` keeps an attack under way at. */
@@ -427,6 +435,7 @@ export function postureInputsOf(world: World, ctx: SystemContext, seat: number):
     underAttack,
     raidTargetKnown: believedEnemyBuildings(world, seat).some((b) => b.seenAt !== NEVER_SEEN),
     holdAim: terrain === undefined ? null : holdAimOf(world, ctx, terrain, seat),
+    bides: seatBides(world, ctx, seat),
   };
 }
 

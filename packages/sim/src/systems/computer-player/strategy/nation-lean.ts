@@ -3,6 +3,7 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import type { Share } from '../difficulty.js';
+import { minutesToTicks } from '../game-phase.js';
 import { seatNation } from '../herd.js';
 
 /** The armed classes of a field army, named as the recruit intents that fill them. */
@@ -26,6 +27,8 @@ export interface NationLean {
   /** Of the wait between raids its plan draws, the percent a hard seat of the nation waits. */
   readonly raidWaitPct: number;
   readonly hold: HoldLean;
+  /** How long past the end of its peace its army builds up at home before it marches out (`military.ts`). */
+  readonly bidesTicks: number;
 }
 
 /** The tempo a nation keeps on a map won by standing in an area (owner ruling: Byzantines and Franks take it
@@ -43,6 +46,10 @@ export interface HoldLean {
 
 const WHOLE: Share = { num: 1, den: 1 };
 
+/** How long a nation of the late game bides its time. Owner ruling: it would rather wait than attack early.
+ *  Authored: in this while its army about doubles, so its first attack comes heavy. */
+const LATE_GAME_BIDES_TICKS = minutesToTicks(25);
+
 /** A seat whose nation has no lean of its own: a balanced mix. */
 const COMMON: NationLean = {
   plans: { aggressive: 1, defensive: 1, harasser: 1, balanced: 1 },
@@ -51,6 +58,7 @@ const COMMON: NationLean = {
   shortSwordPct: 33,
   raidWaitPct: 100,
   hold: { campsEarly: true, strikeEdge: WHOLE, sits: WHOLE },
+  bidesTicks: 0,
 };
 
 /**
@@ -63,7 +71,8 @@ const COMMON: NationLean = {
  * Franks and Byzantines seldom. The figures are authored.
  */
 const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
-  // The berserker's brew and the throwing axe both serve men in close combat.
+  // The default nation, resting on its fighters: the berserker's brew and the throwing axe both serve men in
+  // close combat.
   viking: {
     plans: { aggressive: 5, defensive: 1, harasser: 3, balanced: 1 },
     field: { trainSword: 5, trainBow: 3, trainSpear: 2 },
@@ -71,8 +80,10 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     shortSwordPct: 50,
     raidWaitPct: 100,
     hold: { campsEarly: true, strikeEdge: { num: 9, den: 10 }, sits: WHOLE },
+    bidesTicks: 0,
   },
-  // Smiths who forge more iron arms a batch, for men tougher in every armour.
+  // Smiths who forge more iron arms a batch, for men tougher in every armour. It waits for the late
+  // game.
   frank: {
     plans: { aggressive: 1, defensive: 5, harasser: 1, balanced: 3 },
     field: { trainSword: 4, trainBow: 3, trainSpear: 3 },
@@ -80,8 +91,9 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     shortSwordPct: 25,
     raidWaitPct: 200,
     hold: { campsEarly: false, strikeEdge: WHOLE, sits: { num: 4, den: 3 } },
+    bidesTicks: LATE_GAME_BIDES_TICKS,
   },
-  // The better long sword, and archers for the Greek fire beside the catapults.
+  // The better long sword, and archers for the Greek fire beside the catapults. It waits for the late game.
   byzantine: {
     plans: { aggressive: 1, defensive: 6, harasser: 1, balanced: 2 },
     field: { trainSword: 4, trainBow: 4, trainSpear: 2 },
@@ -89,8 +101,9 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     shortSwordPct: 25,
     raidWaitPct: 200,
     hold: { campsEarly: false, strikeEdge: WHOLE, sits: { num: 4, den: 3 } },
+    bidesTicks: LATE_GAME_BIDES_TICKS,
   },
-  // The stronger short bow, and javelins for swordsmen and spearmen alike.
+  // The stronger short bow, and javelins, which its swordsmen and spearmen throw alike.
   saracen: {
     plans: { aggressive: 3, defensive: 1, harasser: 5, balanced: 1 },
     field: { trainSword: 2, trainBow: 5, trainSpear: 3 },
@@ -98,8 +111,9 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     shortSwordPct: 33,
     raidWaitPct: 45,
     hold: { campsEarly: true, strikeEdge: { num: 3, den: 4 }, sits: WHOLE },
+    bidesTicks: 0,
   },
-  // The quicker spear.
+  // The quicker spear, and otherwise a balanced hand: its druids' brews and its storm set it apart.
   egypt: {
     plans: { aggressive: 2, defensive: 3, harasser: 1, balanced: 4 },
     field: { trainSword: 2, trainBow: 3, trainSpear: 5 },
@@ -107,6 +121,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     shortSwordPct: 33,
     raidWaitPct: 140,
     hold: { campsEarly: true, strikeEdge: WHOLE, sits: WHOLE },
+    bidesTicks: 0,
   },
 };
 

@@ -163,6 +163,7 @@ function holdPosture(
     underAttack: false,
     raidTargetKnown: false,
     holdAim: difficulty === 'hard' ? ('aboveAll' as const) : ('whenSafe' as const),
+    bides: false,
   };
   const chosen = selectPosture(plan, inputs, null);
   const military = {

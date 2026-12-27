@@ -75,6 +75,8 @@ import { grassNodeMap } from '../../fixtures/terrain.js';
  */
 
 const VIKING = 1;
+/** A nation that waits for the late game. */
+const FRANK = 2;
 const SEAT = 2;
 const FOE = 3;
 const GRASS = 0;
@@ -285,6 +287,7 @@ const NO_POSTURE_INPUTS = {
   underAttack: false,
   raidTargetKnown: false,
   holdAim: null,
+  bides: false,
 };
 
 /** A map split by a full-height water column at `waterX`: the two banks are separate walkable
@@ -505,9 +508,17 @@ describe('military module - the campaign', () => {
   function raidedWave(
     raiders: number,
     homeMen: number,
-    { difficulty = 'hard', edgePct = 100 }: { difficulty?: 'hard' | 'medium'; edgePct?: number } = {},
+    {
+      difficulty = 'hard',
+      edgePct = 100,
+      nation = VIKING,
+    }: { difficulty?: 'hard' | 'medium'; edgePct?: number; nation?: number } = {},
   ): boolean {
-    const sim = bandSim(BALANCED_WAVE);
+    const base = aiContent();
+    const tribes = [...base.tribes, { typeId: FRANK, id: 'frank', kind: 'civilization' }];
+    const sim = bandSim(BALANCED_WAVE, SPEARMAN, parseContentSet({ ...base, tribes }));
+    sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [nation] });
+    sim.step();
     holdPosture(sim, 'balanced', 'attack');
     const carrier = setDifficulty(sim, difficulty);
     const tick = AI_PROFILES[difficulty].army.firstWaveFromTick;
@@ -530,6 +541,10 @@ describe('military module - the campaign', () => {
     expect(raidedWave(2, 4)).toBe(true);
     expect(raidedWave(4, 2)).toBe(true);
     expect(raidedWave(BALANCED_WAVE / 2, 2)).toBe(false);
+  });
+
+  it('keeps the army of a nation that bides its time at home under a light raid too', () => {
+    expect(raidedWave(2, 4, { nation: FRANK })).toBe(false);
   });
 
   it('sends an army that could take the town alone after the wave storming it, not after one still gathering', () => {
