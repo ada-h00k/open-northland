@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 
 import { messages } from '@open-northland/i18n';
+import { components } from '@open-northland/sim';
 import { isDisabled, TIP_ATTRIBUTE } from '@open-northland/ui/parts/dom';
 import { isVehicle } from '@open-northland/world/game/snapshot/index';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   buildUnitPanelModel,
   type PalisadePanelModel,
+  PRODUCTION_UNLIMITED,
   type SignpostPanelModel,
   type UnitPanelModel,
 } from '../../../../src/hud/details-panel/model/index.js';
@@ -178,6 +180,12 @@ function building(finished: boolean): UnitPanelModel {
   };
 }
 
+const TASK_ROW = { label: '', tooltip: '', locked: null, count: PRODUCTION_UNLIMITED };
+const priest = (): UnitPanelModel => ({
+  ...warmModel(GOODS),
+  production: { kind: 'priest', rows: components.PRIEST_TASKS.map((task) => ({ ...TASK_ROW, task })) },
+});
+
 const gate: PalisadePanelModel = {
   kind: 'palisade',
   entityId: 1,
@@ -202,6 +210,7 @@ const signpost: SignpostPanelModel = {
 
 it.each<[string, () => UnitPanelModel]>([
   ['settler', () => warmModel(GOODS)],
+  ['priest', priest],
   ['vehicle', () => warmVehicleModel(GOODS)],
   ['finished building', () => building(true)],
   ['building site', () => building(false)],

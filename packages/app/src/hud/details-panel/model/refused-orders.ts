@@ -29,7 +29,7 @@ export function refuseOrders(model: UnitPanelModel, reason: string): UnitPanelMo
         trade: model.trade === null ? null : route(model.trade),
       };
     case 'building': {
-      const { orders, homeQuality, storageMinimum, storePriority } = model;
+      const { orders, homeQuality, storageMinimum, storePriority, market } = model;
       const upgrade = orders?.upgrade ?? null;
       return {
         ...model,
@@ -38,6 +38,7 @@ export function refuseOrders(model: UnitPanelModel, reason: string): UnitPanelMo
         homeQuality: homeQuality === null ? null : policy(homeQuality),
         storageMinimum: storageMinimum === null ? null : policy(storageMinimum),
         storePriority: storePriority === null ? null : policy(storePriority),
+        market: market === null ? null : policy(market),
       };
     }
     case 'vehicle': {
