@@ -1,3 +1,4 @@
+import { deathRecords } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance, nodeManhattan } from '../../../nav/halfcell.js';
@@ -12,6 +13,7 @@ import { rallyNodeOf } from '../../orders/rally-point.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { seatBarracksOf, seatBaseOf } from '../base.js';
 import { enemiesSurround } from '../build-order/ground/front.js';
+import { minutesToTicks } from '../game-phase.js';
 import { nearestEnemyBuilding } from '../sea-route.js';
 import { forecastAttackOrigin } from './deadline.js';
 import { isLiveFighter, unitPoints } from './points.js';
@@ -67,10 +69,17 @@ const OVERRUN_NODES = 40;
 /** The fewest enemies that overrun a stand (authored): a raid's band; fewer are the home defence's to chase. */
 const OVERRUN_RAIDERS = 4;
 
+/** How many soldiers the seat may lose at a stand within how long before it gives the stand up (authored): past
+ *  a chance kill, and long enough for the enemy who stands near it to be answered or to move on. */
+const FALLEN_AT_STAND = 5;
+const FALLEN_MEMORY_TICKS = minutesToTicks(6);
+
 /**
- * Whether the enemies the seat sees at `stand` outweigh its own men there. The barracks sends each man it arms to
- * the flag by himself, so a flag left among them feeds them the army one at a time; gathered at the door it
- * meets them whole. Costs the enemies the seat sees and, with enough of them there, its own fighters.
+ * Whether the enemies the seat sees at `stand` outweigh its own men there, or its soldiers have been falling
+ * there of late: two towns grown together may gather their armies within sight of each other. The barracks sends
+ * each man it arms to the flag by himself, so a flag left there feeds the enemy the army one at a time; gathered
+ * at the door it meets him whole. Costs the seat's death records, the enemies it sees and, with enough of them
+ * there, its own fighters.
  */
 function overrun(
   world: World,
@@ -80,6 +89,14 @@ function overrun(
   stand: NodeId,
 ): boolean {
   const at = { hx: terrain.xOf(stand), hy: terrain.yOf(stand) };
+  const fallen = deathRecords(world, player).filter(
+    (d) =>
+      d.kind === 'soldier' &&
+      d.at !== undefined &&
+      ctx.tick - d.tick < FALLEN_MEMORY_TICKS &&
+      hexDistance(d.at, at) <= OVERRUN_NODES,
+  ).length;
+  if (fallen >= FALLEN_AT_STAND) return true;
   const raiders = seatRaiders(world, ctx, terrain, player).filter(
     (r) => hexDistance({ hx: r.x, hy: r.y }, at) <= OVERRUN_NODES,
   );

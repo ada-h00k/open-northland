@@ -1,12 +1,13 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Building, RallyPoint } from '../../../../src/components/index.js';
+import { appendDeathRecord, Building, RallyPoint } from '../../../../src/components/index.js';
 import { CommandQueue } from '../../../../src/core/command-queue.js';
 import { PersonalNames } from '../../../../src/core/personal-names.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { EventBuffer, Rng, Simulation } from '../../../../src/index.js';
 import { homeBuildings } from '../../../../src/systems/ai-shared/home-roster.js';
 import { enemyGroundOf } from '../../../../src/systems/ai-shared/military/defence/index.js';
+import { minutesToTicks } from '../../../../src/systems/computer-player/game-phase.js';
 import { rallyOrders } from '../../../../src/systems/computer-player/military/rally-stand.js';
 import { standGroundOf } from '../../../../src/systems/computer-player/military/temple-station.js';
 import type { SystemContext } from '../../../../src/systems/context.js';
@@ -140,5 +141,19 @@ describe('rallyOrders', () => {
     expect(orderedRally(sim, ctx)).toEqual([{ kind: 'clearRallyPoint', building: barracks }]);
     band(SEAT, 6, plant.y + 6);
     expect(orderedRally(sim, ctx)).toEqual([]);
+  });
+
+  it('keeps the flag away from where its soldiers fell of late', () => {
+    const { sim, ctx } = setup();
+    const plant = orderedRally(sim, ctx)[0];
+    if (plant?.kind !== 'setRallyPoint') throw new Error('expected a rally order');
+    const FALLEN = 5;
+    for (let i = 0; i < FALLEN; i++) {
+      const at = { hx: plant.x, hy: plant.y + i };
+      const man = { tick: ctx.tick, settler: sim.world.create(), tribe: VIKING, jobType: SPEARMAN, at };
+      appendDeathRecord(sim.world, SEAT, { ...man, kind: 'soldier', cause: 'combat' });
+    }
+    expect(orderedRally(sim, ctx)).toEqual([]);
+    expect(orderedRally(sim, { ...ctx, tick: ctx.tick + minutesToTicks(10) })).toEqual([plant]);
   });
 });
