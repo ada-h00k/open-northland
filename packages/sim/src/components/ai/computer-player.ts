@@ -19,7 +19,8 @@ export type BuildLineId =
   | 'healing'
   | 'coins'
   | 'pyramid'
-  | 'market';
+  | 'market'
+  | 'hunting';
 
 /** A step's stable identity in saved and per-decision state: its line and its index in that line. */
 export type StepKey = `${BuildLineId}:${number}`;

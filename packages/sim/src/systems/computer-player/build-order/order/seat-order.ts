@@ -535,13 +535,15 @@ function raised(
   return result.every((id, i) => id === priority[i]) ? priority : result;
 }
 
-/** `priority` with `line` moved right ahead of `of`, left alone where it already comes earlier. */
+/** `priority` with `line` moved, or a nation's own line put, right ahead of `of`, left alone where it already
+ *  comes earlier. */
 function raisedAhead(
   priority: readonly BuildLineId[],
   line: BuildLineId,
   of: BuildLineId,
 ): readonly BuildLineId[] {
-  if (priority.indexOf(line) < priority.indexOf(of)) return priority;
+  const at = priority.indexOf(line);
+  if (at >= 0 && at < priority.indexOf(of)) return priority;
   return priority.filter((id) => id !== line).flatMap((id) => (id === of ? [line, id] : [id]));
 }
 

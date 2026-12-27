@@ -22,7 +22,7 @@ import {
   THIRD_BREWERY,
   UPPER_MASON_HUT,
 } from './default-order.js';
-import type { BuildLine, BuildLineId, BuildOrderEntry, StepHold } from './entries.js';
+import type { BuildLine, BuildLineId, BuildOrderEntry, PlaceEntry, StepHold } from './entries.js';
 import { CATAPULT_JOINERY } from './military-line.js';
 
 /** What a nation changes about its seat's build order, over the archetype's tuning and under its sides: a
@@ -178,15 +178,33 @@ export const BAZAAR: BuildOrderEntry = {
 };
 
 /** The hunters' hut: game, and so meat and leather, without a herd or its wheat. It stands on the outskirts,
- *  where its hunters find the wild ground they need. One keeps a seat in both; a second cost its people more
- *  than it brought. */
-const HUNTERS_ON_THE_OUTSKIRTS: BuildOrderEntry = {
+ *  where its hunters find the wild ground they need, and goes up the moment it unlocks, its bill no more than a
+ *  home's. */
+const HUNTERS_ON_THE_OUTSKIRTS: PlaceEntry = {
   kind: 'place',
   building: HUNTER_HUT,
   count: 1,
   outskirts: true,
   aheadOfCrews: true,
   lockPasses: true,
+  atUnlock: true,
+};
+
+/** The settlers from which a Frankish seat raises its second and its third hut (authored): all huts share the
+ *  game, so the second pair of hunters adds two thirds of the first and the third pair two fifths. Measured on
+ *  two maps, a second hut from 30 settlers cost a twentieth of the births by game minute 60. */
+const SECOND_HUT_FROM_SETTLERS = 60;
+const THIRD_HUT_FROM_SETTLERS = 110;
+
+function laterHut(count: number, fromSettlers: number): PlaceEntry {
+  const { atUnlock: _first, ...hut } = HUNTERS_ON_THE_OUTSKIRTS;
+  return { ...hut, count, holdUntil: { kind: 'settlers', count: fromSettlers } };
+}
+
+/** The further huts, in a line of their own, so none holds the tailors behind the first. */
+const HUNTING_LINE: BuildLine = {
+  id: 'hunting',
+  steps: [laterHut(2, SECOND_HUT_FROM_SETTLERS), laterHut(3, THIRD_HUT_FROM_SETTLERS)],
 };
 
 const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
@@ -201,7 +219,11 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
   // The smiths' nation, brewing mead and beer. Owner ruling: it lives off its hunters' hut, with one animal
   // farm, for sheep, where it lacks the iron to dress its army in (`../../herd.ts`).
   frank: {
-    raises: [{ line: 'weapons', aheadOf: 'clothing', onSide: 'ironArms' }],
+    lines: [HUNTING_LINE],
+    raises: [
+      { line: 'hunting', aheadOf: 'brewery' },
+      { line: 'weapons', aheadOf: 'clothing', onSide: 'ironArms' },
+    ],
     swaps: new Map<BuildOrderEntry, readonly BuildOrderEntry[]>([
       [ANIMAL_FARM, [HUNTERS_ON_THE_OUTSKIRTS, ANIMAL_FARM]],
       [SECOND_ANIMAL_FARM, []],

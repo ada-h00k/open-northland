@@ -206,13 +206,13 @@ describe('the seat nation shapes the build order', () => {
   });
 
   it.each(['ironArms', 'naturalArms'] as const)(
-    'lives a Frankish seat off one hunters’ hut and one animal farm at most, %s',
+    'lives a Frankish seat off its hunters’ huts and one animal farm at most, %s',
     (side) => {
       const counts = (nation: string, building: string) =>
         orderSteps(ordered(nation, [side])).flatMap((e) =>
           e.kind === 'place' && e.building === building ? [e.count] : [],
         );
-      expect(counts('frank', 'work_hunter_hut')).toEqual([1]);
+      expect(counts('frank', 'work_hunter_hut')).toEqual([1, 2, 3]);
       expect(counts('frank', 'work_animal_farm')).toEqual([1]);
       expect(counts('viking', 'work_hunter_hut')).toEqual([]);
       expect(counts('viking', 'work_animal_farm').length).toBe(side === 'ironArms' ? 1 : 2);
