@@ -5,22 +5,27 @@ import {
   Building,
   ComputerStrategy,
   computerModuleRuns,
+  Engagement,
   isPlayerDead,
   MapAiDefence,
   type MapAiDefenceState,
   Owner,
   operationMembersOf,
+  Position,
   WaveMarch,
 } from '../../../components/index.js';
 import { aiCommand, type PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
+import { computerProfileOf } from '../../computer-player/difficulty.js';
+import { unitPoints } from '../../computer-player/military/points.js';
 import { leashedAttack, strikeParty } from '../../conflict/leash.js';
 import { forgetOffenders, liveOffenders } from '../../conflict/offenders.js';
 import { strikeBackLeash } from '../../conflict/strike-back.js';
 import type { System, SystemContext } from '../../context.js';
 import { peaceGroundFor } from '../../match/peace.js';
+import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { hexNodeDistance } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 import { militaryDecisionDue } from '../cadence.js';
@@ -89,7 +94,8 @@ interface PlanMemo {
 const lastPlans = new WeakMap<World, PlanMemo>();
 
 /** One allocation for both callers: map tasks and marching campaigns keep their soldiers; towers
- * take their posts, a nearby raid takes the remaining home force, and autonomous planning gets the rest. */
+ * take their posts, a nearby raid takes the men it needs of the remaining home force ({@link raidAnswer}), and
+ * autonomous planning gets the rest. */
 export function planSettlementDefence(
   world: World,
   ctx: SystemContext,
@@ -183,9 +189,11 @@ function deriveSettlementDefence(
             ) !== null,
         );
   const responders = autonomous
-    ? holdsGround && raid !== null
-      ? answeringParty(world, terrain, free, raid, answerable)
-      : free
+    ? raid === null
+      ? []
+      : holdsGround
+        ? answeringParty(world, terrain, free, raid, answerable)
+        : raidAnswer(world, ctx, terrain, player, free, raid, raidable)
     : free.filter((soldier) =>
         threatened.some(
           (building) =>
@@ -233,7 +241,7 @@ function deriveSettlementDefence(
   return {
     army,
     available:
-      raid === null ? without(free, answered.claimed) : holdsGround ? without(free, new Set(responders)) : [],
+      raid === null ? without(free, answered.claimed) : autonomous ? without(free, new Set(responders)) : [],
     raid,
     mapSorties,
     intruders: answered,
@@ -253,6 +261,92 @@ function deriveSettlementDefence(
       ...sortie,
     ],
   };
+}
+
+/** How many men a hard computer seat sends out per raider of a band about its settlement, and at the fewest at a
+ *  band of up to {@link LIGHT_RAID_MEN} (owner ruling: a small raid is met by a few men, the rest go on with what
+ *  they do) and at a larger one (authored): that may be the head of a wave, so what goes out can meet all of
+ *  an early one. */
+const ANSWER_MEN_PER_RAIDER = 3;
+const LIGHT_RAID_MEN = 5;
+const LIGHT_ANSWER_MIN_MEN = 6;
+const ANSWER_MIN_MEN = 30;
+/** How near the raid, in map points, a fighter counts as part of its fight (authored: past a long bow's
+ *  reach). */
+const ANSWER_FIGHT_RADIUS_NODES = 30;
+/** How far one behind the other the men who strike a raid may come, in map points (authored): men who reached
+ *  a band of their own strength by ones and twos, from all over the town, fell three to its one (observed). */
+const ANSWER_DEPTH_NODES = 30;
+
+/**
+ * The men of `free` a computer seat sends at `raid`, the one of the `raiders` nearest its settlement: every
+ * free man of a level that leaves no light raid. Else the nearest to it, as many as
+ * {@link ANSWER_MEN_PER_RAIDER} asks for less those fighting there already, and nobody until enough of them
+ * stand close together to match the band he is of: those left are the campaign's, whose muster draws them
+ * together. Ascending id. Costs the seat's fighters.
+ */
+function raidAnswer(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  player: number,
+  free: readonly Entity[],
+  raid: Raider,
+  raiders: readonly Raider[],
+): readonly Entity[] {
+  if (!computerProfileOf(world, player).army.assault.leavesLightRaids) return free;
+  const band = raiders.filter(
+    ({ x, y }) => hexDistanceBetween(x, y, raid.x, raid.y) <= ANSWER_FIGHT_RADIUS_NODES,
+  );
+  let toMatch = 0;
+  for (const { entity } of band) toMatch += unitPoints(world, ctx, entity);
+  const atLeast = band.length <= LIGHT_RAID_MEN ? LIGHT_ANSWER_MIN_MEN : ANSWER_MIN_MEN;
+  let wanted = Math.min(free.length, Math.max(band.length * ANSWER_MEN_PER_RAIDER, atLeast));
+  let fewest = Math.ceil(wanted / 2);
+  const distance = (e: Entity): number => {
+    const at = entityNode(world, terrain, e);
+    return hexDistanceBetween(terrain.xOf(at), terrain.yOf(at), raid.x, raid.y);
+  };
+  for (const e of ownedFightersOf(world, ctx.content, player)) {
+    if (!world.has(e, Engagement) || !world.has(e, Position)) continue;
+    if (distance(e) > ANSWER_FIGHT_RADIUS_NODES) continue;
+    wanted--;
+    fewest--;
+    toMatch -= unitPoints(world, ctx, e);
+  }
+  if (wanted <= 0) return [];
+  const nearest = free
+    .map((e) => ({ e, distance: distance(e), points: unitPoints(world, ctx, e) }))
+    .sort((a, b) => a.distance - b.distance || a.e - b.e);
+  const together = closedUp(nearest, fewest, toMatch);
+  if (together === 0) return [];
+  return nearest
+    .slice(0, Math.max(together, wanted))
+    .map(({ e }) => e)
+    .sort((a, b) => a - b);
+}
+
+/** How many of `nearest`, by distance, go before `fewest` of them worth `points` come within
+ *  {@link ANSWER_DEPTH_NODES} of each other's distance; 0 when no such body of them stands. */
+function closedUp(
+  nearest: readonly { readonly distance: number; readonly points: number }[],
+  fewest: number,
+  points: number,
+): number {
+  let from = 0;
+  let sum = 0;
+  for (let i = 0; i < nearest.length; i++) {
+    const last = nearest[i];
+    if (last === undefined) break;
+    sum += last.points;
+    for (let front = nearest[from]; front !== undefined; front = nearest[from]) {
+      if (last.distance - front.distance <= ANSWER_DEPTH_NODES) break;
+      sum -= front.points;
+      from++;
+    }
+    if (sum >= points && i - from + 1 >= fewest) return i + 1;
+  }
+  return 0;
 }
 
 /** The fewest enemy fighters seen about a settlement that make a big attack (authored): a computer raid

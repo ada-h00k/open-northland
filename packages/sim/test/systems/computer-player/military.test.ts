@@ -525,9 +525,10 @@ describe('military module - the campaign', () => {
     return sim.world.has(barracks, WaveMarch);
   }
 
-  it('calls a wave home for a raid the men at home do not outweigh, and for no lighter one', () => {
+  it('calls a wave home for a raid neither the men at home nor the size of its army make light of', () => {
     expect(raidedWave(2, 4)).toBe(true);
-    expect(raidedWave(4, 2)).toBe(false);
+    expect(raidedWave(4, 2)).toBe(true);
+    expect(raidedWave(BALANCED_WAVE / 2, 2)).toBe(false);
   });
 
   it('waits for the men its plan sends out at the least', () => {

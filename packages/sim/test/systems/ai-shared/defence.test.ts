@@ -464,6 +464,47 @@ describe('ai defence - the sortie', () => {
     expect(plan().available).toHaveLength(band.length - 2);
   });
 
+  it('answers a few raiders of a hard seat with a few men, a larger band with as many as meet an early wave, and any of a medium one with every free man', () => {
+    const ARMY = 40;
+    const FEW = 6;
+    const MANY = 30;
+    const sim = aiSim();
+    place(sim, BARRACKS_TYPE, BARRACKS);
+    const hq = place(sim, HQ_TYPE, SEAT_HQ);
+    spawn(sim, ARMY, { x: BARRACKS.x, y: BARRACKS.y + 6 }, SPEARMAN);
+    outmatchedSeat(sim);
+    const at = nodeOf(sim, standOff(sim, hq, watchOf(sim), SPEARMAN));
+    const plan = () => planSettlementDefence(sim.world, ctxOf(sim), terrainOf(sim), SEAT, true);
+
+    expect(attackMoves(plan().commands)).toHaveLength(FEW);
+    expect(plan().available).toHaveLength(ARMY - FEW);
+    spawn(sim, 5, { x: at.x, y: at.y + 2 }, SPEARMAN, FOE);
+    expect(attackMoves(plan().commands)).toHaveLength(MANY);
+    expect(plan().available).toHaveLength(ARMY - MANY);
+
+    const [carrier] = sim.world.query(AiControl);
+    if (carrier === undefined) throw new Error('setup: no seat');
+    sim.world.mut(carrier, AiControl).difficulty = 'medium';
+    const medium = plan();
+    expect(attackMoves(medium.commands)).toHaveLength(ARMY);
+    expect(medium.available).toEqual([]);
+  });
+
+  it('sends no man of a hard seat at a band stronger than those who stand together, until they do', () => {
+    const sim = aiSim();
+    place(sim, BARRACKS_TYPE, BARRACKS);
+    const hq = place(sim, HQ_TYPE, SEAT_HQ);
+    outmatchedSeat(sim);
+    const at = nodeOf(sim, standOff(sim, hq, watchOf(sim), SPEARMAN));
+    spawn(sim, 7, { x: at.x, y: at.y + 2 }, SPEARMAN, FOE);
+    const answer = () =>
+      attackMoves(planSettlementDefence(sim.world, ctxOf(sim), terrainOf(sim), SEAT, true).commands).length;
+    spawn(sim, 6, { x: BARRACKS.x, y: BARRACKS.y + 6 }, SPEARMAN);
+    expect(answer()).toBe(0);
+    spawn(sim, 6, { x: BARRACKS.x, y: BARRACKS.y + 10 }, SPEARMAN);
+    expect(answer()).toBe(12);
+  });
+
   it('never sends a fighter the map put beyond the player’s control, with or without the module', () => {
     const sim = aiSim();
     place(sim, BARRACKS_TYPE, BARRACKS);

@@ -1,5 +1,5 @@
 import { aiControlEntity, ComputerStrategy } from '../../../components/index.js';
-import type { World } from '../../../ecs/world.js';
+import type { Entity, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { holdAreaOf } from '../../ai-shared/hold-ground.js';
 import { colonyGarrisons, homeBuildings } from '../../ai-shared/home-roster.js';
@@ -11,12 +11,18 @@ import { computerProfileOf, type Share } from '../difficulty.js';
 import { holdsAttackEdge, ordersFor } from '../strategy/military.js';
 import { armyPointsOf, COUNTED_ONCE, unitPoints } from './points.js';
 
-// Whether a raid on the settlement calls the marching wave home. The posture review puts a seat on the defence
-// for any raid (`strategy/military.ts`); a wave of 120 men was seen turning back for three raiders.
+// Whether a raid on the settlement keeps the army from its wave. The posture review puts a seat on the defence
+// for any raid (`strategy/military.ts`); a wave of 120 men was seen turning back for three raiders, and an army
+// of 90 never gathering for one under raids of two and three.
+
+/** A raid of up to one part in this many of the seat's own points is no reason to call a wave home
+ *  (authored): the wave takes his town while he burns a few houses under the towers and the shelters' bows. */
+const LIGHT_RAID_DIVISOR = 4;
 
 /**
- * The launch edge under which the seat's marching wave goes on although a raid put the seat on the defence:
- * while the men not marching, tower garrisons included, outweigh the raiders about the town. Null when the
+ * The launch edge under which the seat's wave goes on, or its army goes on gathering for one, although a raid
+ * put the seat on the defence: while the men not marching, tower garrisons included, outweigh the raiders
+ * about the town, or the raiders are few beside the whole army ({@link LIGHT_RAID_DIVISOR}). Null when the
  * raid is heavier, and when a stronger enemy, a forecast attack or an area to hold keeps the army home anyway.
  */
 export function raidedWaveRatio(
@@ -33,13 +39,13 @@ export function raidedWaveRatio(
   if (!evidence.includes('underAttack') || !holdsAttackEdge(military)) return null;
   if (evidence.includes('outmatched') || evidence.includes('forecastThreat')) return null;
   if (holdAreaOf(world, ctx, player) !== null) return null;
-  if (!homeOutweighsRaid(world, ctx, terrain, player)) return null;
+  if (!raidIsLight(world, ctx, terrain, player)) return null;
   return ordersFor(plan, 'attack').launchRatio;
 }
 
-/** Whether the seat's men not marching, tower garrisons included and those of its colonies not, outweigh the
- *  raiders about its town. */
-function homeOutweighsRaid(world: World, ctx: SystemContext, terrain: TerrainGraph, player: number): boolean {
+/** Whether the raiders about the seat's town are few beside its army, or outweighed by its men not marching,
+ *  tower garrisons included and those of its colonies not. */
+function raidIsLight(world: World, ctx: SystemContext, terrain: TerrainGraph, player: number): boolean {
   const owned = homeBuildings(world, ctx, player);
   const raiders = raidersOffEnemyGround(
     enemyGroundOf(world, ctx, terrain, player, owned),
@@ -49,14 +55,16 @@ function homeOutweighsRaid(world: World, ctx: SystemContext, terrain: TerrainGra
   for (const { entity } of raidersNearAny(world, ctx, terrain, owned, raiders)) {
     raid += unitPoints(world, ctx, entity);
   }
-  const away = new Set([...marchingMen(world, player, true), ...colonyGarrisons(world, player)]);
-  const home = armyPointsOf(
-    world,
-    ctx,
-    player,
-    COUNTED_ONCE,
-    () => false,
-    (e) => !away.has(e),
-  );
-  return home.points > raid;
+  const colonies = new Set(colonyGarrisons(world, player));
+  const pointsBut = (away: ReadonlySet<Entity>): number =>
+    armyPointsOf(
+      world,
+      ctx,
+      player,
+      COUNTED_ONCE,
+      () => false,
+      (e) => !away.has(e),
+    ).points;
+  if (raid * LIGHT_RAID_DIVISOR <= pointsBut(colonies)) return true;
+  return pointsBut(new Set([...marchingMen(world, player, true), ...colonies])) > raid;
 }

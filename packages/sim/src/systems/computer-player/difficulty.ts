@@ -57,7 +57,8 @@ export interface AssaultRule {
   /** Whether a wave goes in as one body: not before half of it has gathered, unless the march's time runs
    *  out, and its archers behind the front rank (`military/march/index.ts`). */
   readonly closedUp: boolean;
-  /** Whether a wave out marches on under a raid the men at home outweigh (`military/raid-hold.ts`). */
+  /** Whether a few raiders are met by a few men (`ai-shared/military/settlement-defence.ts`), and a wave out
+   *  marches on, or one gathers on, under a raid the men at home outweigh (`military/raid-hold.ts`). */
   readonly leavesLightRaids: boolean;
 }
 

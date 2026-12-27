@@ -95,9 +95,7 @@ export function runOffensive(
     gatherAt(world, ctx, terrain, units, rally, armyProfile.disciplined, seatPlaysForGround(world, player));
   const orders = militaryOrdersOf(world, player);
   const costLimit = shareOf(assault.costLimit, orders.assaultPrice);
-  const launchRatio =
-    orders.launchRatio ??
-    (world.has(barracks, WaveMarch) ? raidedWaveRatio(world, ctx, terrain, player) : null);
+  const launchRatio = orders.launchRatio ?? raidedWaveRatio(world, ctx, terrain, player);
   const campaign = campaignOf(world, ctx, terrain, player, home);
   const goal = ctx.tick < peaceEnd || launchRatio === null ? null : campaign.objective();
   if (goal === null || launchRatio === null) {
