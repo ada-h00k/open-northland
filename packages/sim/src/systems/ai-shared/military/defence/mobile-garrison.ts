@@ -21,7 +21,7 @@ import { entityNode } from '../../../spatial/nodes.js';
 import { anchorNodeOf } from '../../node-geometry.js';
 import { isBuilt } from '../../seat-roster.js';
 import { type EnemyBody, enemyBodies, nodesBefore } from '../approach/enemy-bodies.js';
-import { onErrand } from '../errand.js';
+import { joinsBand, onErrand } from '../errand.js';
 import { garrisonSlots, type PostOrders, postedMen, postOfMan } from './posts.js';
 import type { Raider } from './threat.js';
 import { COVERED_NODES, towersOnTheWay } from './tower-watch.js';
@@ -87,7 +87,8 @@ export function keepsMobileGarrison(world: World, player: number): boolean {
  * The posts of `player`'s towers among `owned` as the attack in sight asks for. The archers of `ready` go to
  * the towers each body of the `raiders` meets on its road to the base, the first met first, as many as those
  * hold, or against a mere raid a man for every {@link RAIDERS_PER_ARCHER}, as long as they get inside ahead of
- * the enemy; with none left, the men of towers no body meets move there on the same terms. Once no enemy is
+ * the enemy; against more than a raid those on their way somewhere by the seat's own order are called in too, and
+ * the archers `inAction` in the field, who on those terms have no enemy at arm's length. With none left, the men of towers no body meets move there. Once no enemy is
  * about, all but a watch come out.
  */
 export function mobileGarrisonOrders(
@@ -97,6 +98,7 @@ export function mobileGarrisonOrders(
   player: number,
   owned: readonly Entity[],
   ready: readonly Entity[],
+  inAction: readonly Entity[],
   raiders: readonly Raider[],
 ): PostOrders {
   const commands: PlayerCommand[] = [];
@@ -111,10 +113,10 @@ export function mobileGarrisonOrders(
   const free = ready.filter((e) => !onErrand(world, e));
   const spare = alarmed ? posts.filter((post) => !inFight.has(post)) : [];
 
-  /** Bring the crew of `post` up to `men`, from the free archers first. */
-  const fill = (post: Post, men: number): void => {
+  /** Bring the crew of `post` up to `men`, from the archers of `band` first. */
+  const fill = (post: Post, men: number, band: readonly Entity[] = free): void => {
     while (post.crew.length < Math.min(men, post.room)) {
-      const unclaimed = free.filter((e) => !claimed.has(e));
+      const unclaimed = band.filter((e) => !claimed.has(e));
       let man = nearestArcher(world, ctx, terrain, post, unclaimed, (e) => entityNode(world, terrain, e));
       if (man === null) {
         const doors = new Map(
@@ -151,11 +153,12 @@ export function mobileGarrisonOrders(
   // A watchman already up stays on one tower more, so an archer more or less sends nobody in and out.
   const watched = new Set(ranked.slice(0, watchmen + 1));
 
+  const everyArcher = [...ready.filter((e) => joinsBand(world, e)), ...inAction].sort((a, b) => a - b);
   const wanted = new Map<EnemyBody, number>();
   for (const { post, body, ahead } of meetings) {
     if (ahead > CREW_GOES_IN_NODES) continue;
     const men = wanted.get(body) ?? crewAgainst(body);
-    fill(post, men);
+    fill(post, men, isRaid(body) ? free : everyArcher);
     wanted.set(body, men - post.crew.length);
   }
   if (forecast) for (const post of ranked) fill(post, post.room);
@@ -171,9 +174,13 @@ export function mobileGarrisonOrders(
   return { commands, claimed };
 }
 
+function isRaid({ men }: EnemyBody): boolean {
+  return men.length <= RAID_MEN;
+}
+
 /** The archers sent against `body`: every one the towers on its road hold, but for a mere raid. */
-function crewAgainst({ men }: EnemyBody): number {
-  return men.length > RAID_MEN ? Number.POSITIVE_INFINITY : Math.ceil(men.length / RAIDERS_PER_ARCHER);
+function crewAgainst(body: EnemyBody): number {
+  return isRaid(body) ? Math.ceil(body.men.length / RAIDERS_PER_ARCHER) : Number.POSITIVE_INFINITY;
 }
 
 /** The standing towers of `owned` with a fighter's post. */
@@ -207,15 +214,19 @@ function towerPosts(
   return posts;
 }
 
-/** A tower a body of the enemy meets on its road, and how many hex nodes it walks before. */
+/** A tower a body of the enemy meets, how many hex nodes it walks before, and whether it lies on its road. */
 interface Meeting {
   readonly body: EnemyBody;
   readonly post: Post;
   readonly ahead: number;
+  readonly onRoad: boolean;
 }
 
-/** Every meeting of `bodies` and `posts` within {@link CREW_STAYS_NODES}, the soonest first: a tower a man of the
- *  body stands by ({@link BESIDE_NODES}) is met already. */
+/**
+ * Every meeting of `bodies` and `posts` within {@link CREW_STAYS_NODES}: first the towers on a body's road to the
+ * base, the soonest first, one a man of it stands by ({@link BESIDE_NODES}) being met already, then the others
+ * as near to an army, since it may turn on any house of the town (observed: it goes for the nearest).
+ */
 function meetingsOf(posts: readonly Post[], bodies: readonly EnemyBody[]): Meeting[] {
   const meetings: Meeting[] = [];
   for (const body of bodies) {
@@ -223,11 +234,16 @@ function meetingsOf(posts: readonly Post[], bodies: readonly EnemyBody[]): Meeti
       const beside = body.men.some(
         ({ x, y }) => hexDistanceBetween(x, y, post.at.hx, post.at.hy) <= BESIDE_NODES,
       );
-      const ahead = beside ? 0 : nodesBefore(body.road, post.at, COVERED_NODES);
-      if (ahead !== null && ahead <= CREW_STAYS_NODES) meetings.push({ body, post, ahead });
+      const byRoad = beside ? 0 : nodesBefore(body.road, post.at, COVERED_NODES);
+      const onRoad = byRoad !== null && byRoad <= CREW_STAYS_NODES;
+      if (!onRoad && isRaid(body)) continue;
+      const ahead = onRoad ? byRoad : body.awayFrom(post.at) - COVERED_NODES;
+      if (ahead <= CREW_STAYS_NODES) meetings.push({ body, post, ahead, onRoad });
     }
   }
-  return meetings.sort((a, b) => a.ahead - b.ahead || a.post.tower - b.post.tower);
+  return meetings.sort(
+    (a, b) => Number(b.onRoad) - Number(a.onRoad) || a.ahead - b.ahead || a.post.tower - b.post.tower,
+  );
 }
 
 /** The man of `men`, each standing at `from`, nearest the door of `post` whose kind it has a place for and who

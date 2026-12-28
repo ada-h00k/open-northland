@@ -60,6 +60,21 @@ export function takeCensus(world: World, ctx: SystemContext, player: number): Ar
   return { ready, awaitingWeapon };
 }
 
+/** The seat's archers on foot whom {@link takeCensus} leaves out for being at an enemy or on their way to one: the
+ *  men a tower may still call in out of a fight (`defence/mobile-garrison.ts`). */
+export function archersInAction(world: World, ctx: SystemContext, player: number): Entity[] {
+  return homeSettlers(world, ctx, player).filter(
+    (e) =>
+      (world.has(e, AttackOrder) || world.has(e, Engagement)) &&
+      isFighter(world, ctx.content, e) &&
+      world.has(e, Position) &&
+      !world.has(e, Rider) &&
+      towerPostFor(world, ctx, e) === null &&
+      !hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.NOT_CONTROLLABLE) &&
+      isRangedFighter(world, ctx, e),
+  );
+}
+
 /** What one fighter holding a tower post is worth to the army that must march into his reach (authored):
  *  his post's boosted range and the wall around him let him kill several men before he falls. */
 export const TOWER_POST_STRENGTH = 3;

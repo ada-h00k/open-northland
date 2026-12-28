@@ -31,7 +31,7 @@ import { entityNode } from '../../spatial/nodes.js';
 import { militaryDecisionDue } from '../cadence.js';
 import { homeBuildings } from '../home-roster.js';
 import { isBuilt } from '../seat-roster.js';
-import { type ArmyCensus, takeCensus } from './census.js';
+import { type ArmyCensus, archersInAction, takeCensus } from './census.js';
 import { assessSeatThreat, NO_THREAT } from './defence/danger.js';
 import {
   alarmOrders,
@@ -155,6 +155,9 @@ function deriveSettlementDefence(
           player,
           owned,
           home,
+          raiders.length === 0
+            ? []
+            : without(without(archersInAction(world, ctx, player), claimed), marching),
           raidersOffEnemyGround(enemyGround, raiders),
         )
       : towerPostOrders(

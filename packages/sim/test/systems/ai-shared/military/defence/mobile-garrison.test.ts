@@ -36,6 +36,9 @@ const PAST_THE_TOWER = { x: 78, y: 70 };
 const BY_THE_BASE = { x: HOME.x - 14, y: HOME.y + 14 };
 /** Nearer the front tower's door than {@link PAST_THE_TOWER} and in sight of it. */
 const BY_THE_TOWER = { x: 92, y: 50 };
+/** South of the base, on a road that keeps clear of both towers, the back one nearer. */
+const FROM_THE_SOUTH = { x: 48, y: 78 };
+const SOUTH_OF_THE_BASE = { x: 52, y: 60 };
 /** Under the front tower's walls, nearer its door than the archers by the headquarters. */
 const AT_THE_TOWER = { x: 110, y: 46 };
 
@@ -72,13 +75,13 @@ function town(
   band(enemies, at.x, at.y, RIVAL);
   sim.step();
   const men = [...sim.world.query(Settler)].filter((e) => sim.world.get(e, Owner).player === SEAT);
-  const orders = (ready: readonly Entity[] = men) => {
+  const orders = (ready: readonly Entity[] = men, inAction: readonly Entity[] = []) => {
     const ctx = ctxOf(sim);
     const { terrain, world } = sim;
     if (terrain === undefined) throw new Error('setup: no terrain');
     const owned = homeBuildings(world, ctx, SEAT);
     const raiders = seatRaiders(world, ctx, terrain, SEAT);
-    const { commands } = mobileGarrisonOrders(world, ctx, terrain, SEAT, owned, ready, raiders);
+    const { commands } = mobileGarrisonOrders(world, ctx, terrain, SEAT, owned, ready, inAction, raiders);
     return {
       posted: commands.flatMap((c) => (c.kind === 'assignWorker' ? [c.building] : [])),
       out: commands.flatMap((c) => (c.kind === 'unassignWorker' ? [c.entity] : [])),
@@ -106,6 +109,13 @@ describe('mobileGarrisonOrders', () => {
     expect(orders().posted).toEqual([front, front]);
   });
 
+  it('calls the archers in from the field against an army, not against a raid', () => {
+    const army = town(3, 6);
+    expect(army.orders([], army.men).posted).toEqual([army.front, army.front, army.front]);
+    const raid = town(3, 4);
+    expect(raid.orders([], raid.men).posted).toEqual([]);
+  });
+
   it('sends nobody who would meet the enemy at the door', () => {
     expect(town(6, 6, AT_THE_TOWER).orders().posted).toEqual([]);
   });
@@ -113,6 +123,24 @@ describe('mobileGarrisonOrders', () => {
   it('mans the tower an army stands beside, though its road to the base passes that tower by', () => {
     const { front, orders } = town(4, 6, PAST_THE_TOWER, 'hard', BY_THE_TOWER);
     expect(orders().posted).toEqual([front, front, front, front]);
+  });
+
+  it('mans the towers an army passes by on its road but may turn on, the nearest to it first', () => {
+    const { back, front, men, orders, slots } = town(
+      slotsOfFront() + 2,
+      6,
+      FROM_THE_SOUTH,
+      'hard',
+      SOUTH_OF_THE_BASE,
+    );
+    expect(orders([], men).posted).toEqual([...Array(slots).fill(back), front, front]);
+  });
+
+  it('turns round the archers who walk by an order of the seat', () => {
+    const { sim, front, men, orders } = town(3, 6);
+    for (const entity of men) sim.enqueueSetup({ kind: 'moveUnit', entity, x: HOME.x - 20, y: HOME.y });
+    sim.step();
+    expect(orders().posted).toEqual([front, front, front]);
   });
 
   it('calls the crews out once no enemy is about, but for the watch', () => {

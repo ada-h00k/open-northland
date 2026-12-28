@@ -5,7 +5,7 @@ import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { type Body, bodiesOf } from '../bodies.js';
 import type { Raider } from '../defence/threat.js';
-import { type MarchField, marchOverStartGround, UNREACHED } from './start-ground.js';
+import { type MarchField, marchOverStartGround, NODE_UNITS, UNREACHED } from './start-ground.js';
 
 // The enemy soldiers a seat sees near its town, as the bodies they walk in and the way each would take to its
 // base. A seat reads no order of another's men: where a body stands is all it goes by.
@@ -18,6 +18,9 @@ export interface EnemyBody extends Body<Raider> {
   /** The way its foremost man would take to the seat's base over the ground as the map was laid, a node a
    *  step, from where he stands and {@link ROAD_NODES} on. */
   readonly road: readonly HalfCellNode[];
+  /** The fewest hex nodes one of its men has to walk to `at`, at the least: as far as he stands from it, or as
+   *  much as their marches to the base differ, where a cliff or water lies between. */
+  awayFrom(at: HalfCellNode): number;
 }
 
 /**
@@ -38,7 +41,25 @@ export function enemyBodies(
     men,
     centre,
     road: roadOf(terrain, fromBase, men),
+    awayFrom: (at) => leastWalk(terrain, fromBase, men, at),
   }));
+}
+
+function leastWalk(
+  terrain: TerrainGraph,
+  fromBase: MarchField,
+  men: readonly Raider[],
+  at: HalfCellNode,
+): number {
+  const there = fromBase.lengthAt(terrain.nodeAtClamped(at.hx, at.hy));
+  let least = Number.POSITIVE_INFINITY;
+  for (const { x, y } of men) {
+    const here = fromBase.lengthAt(terrain.nodeAt(x, y));
+    const apart =
+      here === UNREACHED || there === UNREACHED ? 0 : Math.floor(Math.abs(here - there) / NODE_UNITS);
+    least = Math.min(least, Math.max(apart, hexDistanceBetween(x, y, at.hx, at.hy)));
+  }
+  return least;
 }
 
 /** The road from the man of `men` nearest the base by march, downhill over `fromBase`; his own node alone
