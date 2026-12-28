@@ -191,8 +191,8 @@ const FRONT_ENTRY_PCT = 50;
  * id or, facing an attack, nearest the base. A seat that does not `guardsRoads` knows no attacked spot and
  * takes the lowest covered share before the front.
  * A seat with forecast attacks raises no more towers, sites included, than {@link scheduledTowers} wants
- * by now (owner ruling: the towers finish a bit before each wave), and any other hard seat no more than its plan
- * and the attack it has to expect ask for ({@link towerWish}): it is then short of nothing.
+ * by now (owner ruling: the towers finish a bit before each wave), and any other hard seat no more than its
+ * plan and the attack it has to expect ask for ({@link towerWish}): it is then short of nothing.
  */
 export function towerPlan(
   world: World,

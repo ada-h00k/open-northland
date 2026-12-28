@@ -56,9 +56,10 @@ const ATTACKERS_PER_TOWER = 17;
  *  attacked at (authored): past this many the archers and the stone do more elsewhere. */
 const MOST_TOWERS = 10;
 
-/** How many towers the seat raises past those its archers man at {@link TOWER_GARRISON_ARCHERS} each (authored): an
- *  empty tower falls to a pair of men (measured), so its loads are better spent on the next archers. */
-const TOWERS_AHEAD_OF_CREWS = 1;
+/** How many towers the seat raises past those its archers man at {@link TOWER_GARRISON_ARCHERS} each
+ *  (authored): an empty tower falls to a pair of men (measured), but archers are armed in less time than a
+ *  tower takes. */
+const TOWERS_AHEAD_OF_CREWS = 2;
 
 /** How many of the seat's people have to fall about its home, and within how long, for it to count as hurt
  *  there (authored): more than a stray gatherer, by an attack its rivals may well repeat. */
@@ -70,8 +71,9 @@ const HURT_MEMORY_TICKS = minutesToTicks(60);
  * enemies come in by ({@link import('./ways-in.js').waysIn}); null for no limit, on the levels below hard and
  * before its plan is drawn. By the time a tower opened now stands, on each way as many as make up for the men
  * by whom the expected attack outnumbers the seat's own at home ({@link HomeDefence}), a less likely way
- * counting less, at least one on the likeliest, and no more than its archers can man. A seat whose plan lives by attacking wants none until it
- * was hurt at home (`near`) or a clearly stronger enemy keeps it there, and then defends as one that marches too.
+ * counting less, at least one on the likeliest, and no more than its archers can man. A seat whose plan lives by
+ * attacking wants none until it was hurt at home (`near`) or a clearly stronger enemy keeps it there, and then
+ * defends as one that marches too.
  */
 export function towerWish(
   world: World,
@@ -80,7 +82,7 @@ export function towerWish(
   entries: readonly Entry[],
   near: (node: HalfCellNode) => boolean,
 ): number | null {
-  if (computerProfileOf(world, player).difficulty !== 'hard') return null;
+  if (!computerProfileOf(world, player).guardsRoads) return null;
   const carrier = aiControlEntity(world, player);
   const military = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy)?.military;
   if (military === undefined) return null;

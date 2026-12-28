@@ -192,7 +192,8 @@ export function fishFeedsWomen(world: World, ctx: SystemContext, player: number)
  * entity id among several of one kind. The kinds past the mill count only once the seat owns a mill, site
  * or standing. Null once each counted kind stands or while none has a site open; an upgrade site never
  * counts. Past the chain the {@link FOCUS_AFTER_CHAIN} kinds take their turn, the towers a hard
- * seat needs soon ({@link towerFocusSite}) behind the barracks. While no home of the seat stands, its first home site comes ahead of them all ({@link firstHomeSite}).
+ * seat needs soon ({@link towerFocusSite}) behind the barracks. While no home of the seat stands, its
+ * first home site comes ahead of them all ({@link firstHomeSite}).
  */
 export function focusChainSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
   const home = firstHomeSite(world, ctx, owned);

@@ -51,7 +51,7 @@ const DEFENCE_TOWER_RING_SITES = 3;
 /** How many tower sites a ring lane of `player`'s keeps open at once: a hard seat's one at a time until its
  *  peace ends (owner ruling: the economy first under peace, and not every tower at once). */
 export function towerRingSites(world: World, ctx: SystemContext, player: number): number {
-  if (computerProfileOf(world, player).difficulty === 'hard')
+  if (computerProfileOf(world, player).guardsRoads)
     return ctx.tick < peaceDeadlineTick(world, player) ? 1 : TOWER_RING_SITES;
   return seatDefenceFirst(world, ctx, player) ? DEFENCE_TOWER_RING_SITES : TOWER_RING_SITES;
 }

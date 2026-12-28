@@ -184,7 +184,8 @@ export class LineWalk {
         continue;
       }
       // An upgrade with nothing left below its tier is passed over, so a seat of fewer towers than the
-      // army line upgrades still reaches the catapult joinery behind them; so is a tower's that does not pay yet.
+      // army line upgrades still reaches the catapult joinery behind them; so is a tower's that does not
+      // pay yet.
       if (entry.kind === 'upgrade' && (this.upgradesNothing(entry) || this.towerWaits(entry))) continue;
       if (!this.sourced(entry)) return null;
       const verdict = this.verdictOf(line, step);

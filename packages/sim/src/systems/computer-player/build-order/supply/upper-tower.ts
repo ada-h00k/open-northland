@@ -2,8 +2,11 @@ import type { BuildingType } from '@open-northland/data';
 import { Building, type GoodsLine } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
+import { isRangedFighter } from '../../../ai-shared/military/census.js';
+import { builtTowers, garrisonSlots } from '../../../ai-shared/military/defence/posts.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
+import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
 import { computerProfileOf } from '../../difficulty.js';
 import { homeStockOf } from '../../home-stock.js';
 import { seatBillsOf } from '../../seat-bills.js';
@@ -27,8 +30,7 @@ export function upperTowerPays(
   owned: readonly Entity[],
   lower: BuildingType,
 ): boolean {
-  if (computerProfileOf(world, player).difficulty !== 'hard' || lower.upgradeTarget === undefined)
-    return true;
+  if (!computerProfileOf(world, player).guardsRoads || lower.upgradeTarget === undefined) return true;
   if (standingTowers(world, ctx, owned) < LOWER_TOWERS_FIRST) return false;
   return storeHolds(
     world,
@@ -40,9 +42,9 @@ export function upperTowerPays(
 }
 
 /**
- * Whether a standing tower of `player`'s may rise from `lower` to the tier above it: always below hard. A hard
- * seat's does once as many towers stand as it wants (`wish`), a rising tower shooting no one, and its store
- * holds what the upper tier adds to the bill, so it is shut for no longer than the work takes.
+ * Whether a standing tower of `player`'s may rise from `lower` to the tier above it: always below hard. A rising
+ * tower shoots no one, so a hard seat's does once as many towers stand as it wants (`wish`), its archers are more
+ * than their posts, and its store holds what the upper tier adds to the bill.
  */
 export function towerUpgradePays(
   world: World,
@@ -52,9 +54,9 @@ export function towerUpgradePays(
   lower: BuildingType,
   wish: number | null,
 ): boolean {
-  if (computerProfileOf(world, player).difficulty !== 'hard' || lower.upgradeTarget === undefined)
-    return true;
+  if (!computerProfileOf(world, player).guardsRoads || lower.upgradeTarget === undefined) return true;
   if (wish !== null && standingTowers(world, ctx, owned) < wish) return false;
+  if (archersOf(world, ctx, player) <= postsOf(world, ctx, owned)) return false;
   const bills = seatBillsOf(world, ctx, player);
   const paid = new Map(bills.get(lower.typeId)?.map(({ goodType, amount }) => [goodType, amount]));
   const added = (bills.get(lower.upgradeTarget) ?? []).map(({ goodType, amount }) => ({
@@ -83,6 +85,18 @@ function storeHolds(
   return bill.every(({ goodType, amount }) =>
     stock.exceeds(goodType, (claimed.get(goodType) ?? 0) + amount - 1),
   );
+}
+
+function archersOf(world: World, ctx: SystemContext, player: number): number {
+  return ownedFightersOf(world, ctx.content, player).filter((e) => isRangedFighter(world, ctx, e)).length;
+}
+
+/** How many archers the finished towers of `owned` hold. */
+function postsOf(world: World, ctx: SystemContext, owned: readonly Entity[]): number {
+  let posts = 0;
+  for (const tower of builtTowers(world, ctx, owned))
+    for (const count of garrisonSlots(world, ctx, tower).values()) posts += count;
+  return posts;
 }
 
 /** How many of `owned` are finished towers. */

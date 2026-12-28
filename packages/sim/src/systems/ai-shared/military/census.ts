@@ -60,8 +60,8 @@ export function takeCensus(world: World, ctx: SystemContext, player: number): Ar
   return { ready, awaitingWeapon };
 }
 
-/** The seat's archers on foot whom {@link takeCensus} leaves out for being at an enemy or on their way to one: the
- *  men a tower may still call in out of a fight (`defence/mobile-garrison.ts`). */
+/** The seat's archers on foot whom {@link takeCensus} leaves out for being at an enemy or on their way to one:
+ *  the men a tower may still call in out of a fight (`defence/mobile-garrison.ts`). */
 export function archersInAction(world: World, ctx: SystemContext, player: number): Entity[] {
   return homeSettlers(world, ctx, player).filter(
     (e) =>

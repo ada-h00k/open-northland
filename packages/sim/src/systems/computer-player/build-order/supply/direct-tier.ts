@@ -31,7 +31,8 @@ const EARLY_ATTACKS_BEFORE_TICKS = MID_GAME_FROM_TICKS;
  * the seat has enabled up the chain without a gap, whose own bill has a source ({@link sourcedTiers}), and
  * whose merged bill the store backs as an upgrade's ({@link stockBacks}); else the step's own tier. A tower
  * ring keeps the lower tier while the seat's attacks come early ({@link attacksComeEarly}) or an upper
- * one does not pay yet ({@link upperTowerPays}), and a home its step's: the housing lane paces the home tiers by the seat's food (`../steps/housing.ts`).
+ * one does not pay yet ({@link upperTowerPays}), and a home its step's: the housing lane paces the home
+ * tiers by the seat's food (`../steps/housing.ts`).
  */
 export function directTier(decision: BuildDecision, entry: PlacingEntry): BuildingType | undefined {
   const { world, ctx, player, owned, tribe, made } = decision;

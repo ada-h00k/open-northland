@@ -57,8 +57,8 @@ describe('towerWish', () => {
     expect(wish(waiting, WELL_INTO_THE_WAR)).toBeGreaterThan(wish(seat('balanced'), WELL_INTO_THE_WAR) ?? 0);
   });
 
-  it('wants no more than one tower past those its archers man', () => {
-    expect(wish(seat('defensive', [], 0), WELL_INTO_THE_WAR, TWO_WAYS)).toBe(1);
-    expect(wish(seat('defensive', [], 3), WELL_INTO_THE_WAR, TWO_WAYS)).toBe(2);
+  it('wants no more than two towers past those its archers man', () => {
+    expect(wish(seat('defensive', [], 0), WELL_INTO_THE_WAR, TWO_WAYS)).toBe(2);
+    expect(wish(seat('defensive', [], 3), WELL_INTO_THE_WAR, TWO_WAYS)).toBe(3);
   });
 });

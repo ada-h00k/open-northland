@@ -14,20 +14,24 @@ import { towersWanted } from './tower-defence.js';
  *  that ten loads finish in five minutes stood unbuilt for half an hour with its stone in store (measured). */
 const FOCUS_TOWERS_UNDER_PEACE = 1;
 
-/** The tower site of a hard seat's among `owned` that all its builders go to, or null: its first open one while
- *  fewer stand than it needs soon. */
+/** The tower site of a hard seat's among `owned` that all its builders go to, or null: a tower shut while it rises
+ *  to its next tier, else the first open site while fewer stand than the seat needs soon. */
 export function towerFocusSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
   const index = contentIndex(ctx.content);
   let site: Entity | null = null;
+  let shut: Entity | null = null;
   let standing = 0;
   for (const e of owned) {
     const id = index.buildings.get(world.get(e, Building).buildingType)?.id;
     if (id === undefined || !TOWER_CONTENT_IDS.includes(id)) continue;
+    if (world.has(e, Upgrading)) shut ??= e;
     if (isBuilt(world, e) || world.has(e, Upgrading)) standing++;
     else if (site === null && isServedConstructionSite(world, ctx.content, e)) site = e;
   }
-  const player = site === null ? undefined : ownerOf(world, site);
-  if (player === undefined || computerProfileOf(world, player).difficulty !== 'hard') return null;
+  const first = shut ?? site;
+  const player = first === null ? undefined : ownerOf(world, first);
+  if (player === undefined || !computerProfileOf(world, player).guardsRoads) return null;
+  if (shut !== null) return shut;
   if (standing < FOCUS_TOWERS_UNDER_PEACE) return site;
   if (ctx.tick < peaceDeadlineTick(world, player)) return null;
   return standing < (towersWanted(world, ctx, player, owned) ?? 0) ? site : null;
