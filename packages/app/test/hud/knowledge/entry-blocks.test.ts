@@ -23,20 +23,38 @@ describe('job families', () => {
 describe('the discoveries a locked building waits for', () => {
   const named = (id: number) => ({ id, name: `row ${id}` });
   const opener = { house: 7, tribes: [named(FRANK)] };
-  const tech = { jobs: [named(1), named(2)], goods: [named(3), named(4)], houses: [opener] };
+  const practice = { route: 'need', amount: 5, experience: [], fromJobs: [] } as const;
+  const tech = {
+    jobs: [named(1), named(2)],
+    goods: [named(3), named(4)],
+    works: [practice],
+    houses: [opener],
+  };
   const locked = { kind: 'locked', missing: ['row 4 (row 1, 3/10)'], jobs: [2], goods: [4] } as const;
 
   it('keeps the missing rows, a good worded with its progress too, and the building open to the seat', () => {
-    expect(missingTech(base(), tech, { ...locked, houses: [named(7)] })).toEqual({
+    expect(missingTech(base(), tech, { ...locked, houses: [named(7)], lacksWorks: false })).toEqual({
       jobs: [named(2)],
       goods: [named(4)],
+      works: [],
       houses: [opener],
     });
-    expect(missingTech(base(), tech, { ...locked, houses: [] }).houses).toEqual([]);
+    expect(missingTech(base(), tech, { ...locked, houses: [], lacksWorks: false }).houses).toEqual([]);
+  });
+
+  it('keeps the works while nobody has done them', () => {
+    const waits = { ...locked, houses: [] };
+    expect(missingTech(base(), tech, { ...waits, lacksWorks: true }).works).toEqual([practice]);
+    expect(missingTech(base(), tech, { ...waits, lacksWorks: false }).works).toEqual([]);
   });
 
   it('lists nothing for a building the seat may raise', () => {
-    expect(missingTech(base(), tech, { kind: 'available' })).toEqual({ jobs: [], goods: [], houses: [] });
+    expect(missingTech(base(), tech, { kind: 'available' })).toEqual({
+      jobs: [],
+      goods: [],
+      works: [],
+      houses: [],
+    });
   });
 });
 

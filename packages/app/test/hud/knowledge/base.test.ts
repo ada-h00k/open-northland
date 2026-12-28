@@ -44,6 +44,20 @@ describe('the nations that make a good', () => {
   });
 });
 
+it("reads the needs of another nation's own house, the works among them, from that nation", () => {
+  const content = knowledgeContent();
+  const works = [{ amount: 40, experienceTypes: [6] }];
+  const technology = { houses: [{ house: HOUSE.bakery, jobs: [SMITH_JOB], goods: [], works }] };
+  const knowledge = createKnowledgeBase({
+    ...content,
+    tribes: content.tribes.map((tribe) => (tribe.typeId === FRANK ? { ...tribe, technology } : tribe)),
+  });
+  const bakery = knowledge.buildingByType.get(HOUSE.bakery)?.tech;
+  expect(bakery?.jobs.map((job) => job.id)).toEqual([SMITH_JOB]);
+  expect(bakery?.works).toMatchObject([{ route: 'need', amount: 40, fromJobs: [COLLECTOR_JOB] }]);
+  expect(knowledge.buildingByType.get(HOUSE.druid)?.tech?.works).toEqual([]);
+});
+
 describe('the knowledge base goods', () => {
   it('answers a meal type with its dish in the goods graph, and names it as itself where a recipe takes it', () => {
     const knowledge = base();

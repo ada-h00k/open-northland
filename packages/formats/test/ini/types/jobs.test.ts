@@ -377,8 +377,8 @@ it('reads the houses that open another beside its own requirements, whichever ro
     extractTribes(parseIniSections(`[tribetype]\ntype 3\n${rows}`), { file: 'synthetic.ini' })[0]?.technology
       ?.houses;
   expect(read('houseEnablesHouse 9 8\ntoBuildHouseNeedJob 8 4\ntoBuildHouseNeedJob 9 5\n')).toEqual([
-    { house: 8, jobs: [4], goods: [], openedBy: [9] },
-    { house: 9, jobs: [5], goods: [] },
+    { house: 8, jobs: [4], goods: [], works: [], openedBy: [9] },
+    { house: 9, jobs: [5], goods: [], works: [] },
   ]);
   expect(() => read('houseEnablesHouse 9 8\n')).toThrow(/opens a house nothing closes/);
   expect(() => read('toBuildHouseNeedJob 8 4\nhouseEnablesHouse 9\n')).toThrow(/two whole numbers/);

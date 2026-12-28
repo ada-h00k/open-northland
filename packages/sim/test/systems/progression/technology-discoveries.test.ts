@@ -321,6 +321,13 @@ describe('player technology discoveries', () => {
     expect(buildingEnabled(banned.sim.world, banned.ctx, PLAYER, TRIBE, SMITHY)).toBe(true);
   });
 
+  it('opens a house that waits for works with the discovery of the one that opens it', () => {
+    const works = [{ amount: 9, experienceTypes: [WOOD_TRACK] }];
+    const { sim, ctx } = setup({ jobs: [], goods: [], works }, { house: SAWMILL, jobs: [WOODCUTTER] });
+    technologySystem(sim.world, ctx);
+    expect(technologyDiscovered(sim.world, PLAYER, TRIBE, 'house', SMITHY)).toBe(true);
+  });
+
   it('attributes every discovery notification to the worker who earned it', () => {
     const { sim, worker } = setup();
     const ctx = { ...ctxOf(sim), tick: 2 };

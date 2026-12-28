@@ -263,9 +263,17 @@ function buildGoods(joins: Joins): KnowledgeGood[] {
     });
 }
 
+type HouseTechnology = NonNullable<TribeType['technology']>['houses'][number];
+
 function buildBuildings(joins: Joins): KnowledgeBuilding[] {
-  const { content, help, reference, shownType, shownQuantities, goodNameOf, jobNameByType } = joins;
-  const techRows = new Map((reference?.technology?.houses ?? []).map((row) => [row.house, row]));
+  const { content, help, shownType, shownQuantities, goodNameOf, jobNameByType } = joins;
+  // The first playable people with a row for a house, so another nation's own house shows its needs too.
+  const techRows = new Map<number, HouseTechnology>();
+  for (const tribe of systems.playableTribes(content)) {
+    for (const row of tribe.technology?.houses ?? []) {
+      if (!techRows.has(row.house)) techRows.set(row.house, row);
+    }
+  }
   const openers = houseOpeners(content);
   const knowledgeRecipe = (r: Recipe): KnowledgeRecipe => ({
     inputs: shownQuantities(r.inputs),
