@@ -2643,7 +2643,8 @@ export const deGame = {
       gainHouse: 'Dazu der Zuschlag des Gebäudes: +{gain}',
       gainGoldenAge: 'Dazu das Goldene Zeitalter: +{gain}',
       made: 'insgesamt {units} Stück',
-      madeTip: 'Gesamte Produktion im gewählten Zeitraum, mit den Boni aus Erfahrung, Werkzeug und Nation.',
+      madeTip:
+        'Gesamte Produktion im gewählten Zeitraum, mit den Boni aus Erfahrung, Werkzeug, Nation, Gebäuden und Goldenem Zeitalter.',
       faster: 'Tempo +{percent}%',
       fasterTip:
         'Tempo der Schläge und des Fischfangs gegenüber einem Neuling mit demselben Werkzeug. Ohne Gehzeit.',

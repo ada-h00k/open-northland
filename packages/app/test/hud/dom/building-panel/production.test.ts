@@ -50,3 +50,15 @@ it('names what the shelf lacks for a cycle in the tooltip of the product and of 
   ]);
   expect(show(3)).toEqual(['Balsam\nWymaga: Woda ×3, Zioło ×1', 'Woda: jest 3, na cykl 3']);
 });
+
+it("tells the house's own bonus under the products, and nothing for a house with none", () => {
+  const section = createProductionSection({ icons: () => {} });
+  const told = (bonus: { bonus?: string }): string[] => {
+    section.update({ ...warmBuildingModel([]), production: { kind: 'recipe', rows: [], ...bonus } });
+    return [...section.element.querySelectorAll('p')]
+      .filter((line) => !line.hidden)
+      .map((p) => p.textContent);
+  };
+  expect(told({ bonus: 'Premia budynku' })).toContain('Premia budynku');
+  expect(told({})).not.toContain('Premia budynku');
+});

@@ -2538,7 +2538,7 @@ export const itGame = {
       gainGoldenAge: 'In più l’Età dell’Oro: +{gain}',
       made: '{units} unità in tutto',
       madeTip:
-        "Tutta la produzione nel periodo scelto, compresi i bonus dall'esperienza, dagli attrezzi e della nazione.",
+        "Tutta la produzione nel periodo scelto, compresi i bonus dell'esperienza, degli attrezzi, della nazione, degli edifici e dell'Età dell'Oro.",
       faster: 'ritmo +{percent}%',
       fasterTip:
         'Ritmo dei colpi e della pesca rispetto a un novizio con lo stesso attrezzo. Cammino escluso.',

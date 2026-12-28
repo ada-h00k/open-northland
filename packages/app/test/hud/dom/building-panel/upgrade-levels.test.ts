@@ -43,3 +43,9 @@ it('raises the building straight to the pressed level, and a refused level sends
   chips()[2]?.click();
   expect(upgrade.mock.calls).toEqual([[BUILDING, 4]]);
 });
+
+it("tells a level's own bonus under its bill", () => {
+  const cost = [{ goodType: 1, label: 'Dachówka', amount: 2 }];
+  const { chips } = setup(modelWith(tier(3, 2), [{ ...tier(4, 3), cost, bonus: 'Premia budynku' }]));
+  expect(chips()[1]?.dataset.tip).toBe('Rozbuduj do poziomu 3 · 2 Dachówka\nPremia budynku');
+});

@@ -2486,7 +2486,8 @@ export const plGame = {
       gainHouse: 'Oprócz tego premia budynku: +{gain}',
       gainGoldenAge: 'Oprócz tego Złoty Wiek: +{gain}',
       made: 'razem {units} szt.',
-      madeTip: 'Cała produkcja w wybranym okresie, z premiami z doświadczenia, narzędzi i nacji.',
+      madeTip:
+        'Cała produkcja w wybranym okresie, z premiami z doświadczenia, narzędzi, nacji, budynków i Złotego Wieku.',
       faster: 'tempo +{percent}%',
       fasterTip: 'Tempo uderzeń i połowu względem nowicjusza z tym samym narzędziem. Bez czasu chodzenia.',
       fasterToo: 'Tempo pracy narzędziem: +{percent}%',
