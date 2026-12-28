@@ -16,6 +16,7 @@ import {
   Settler,
   setDiplomacyStance,
   setPlayerPlacementTribes,
+  setSettlerJob,
 } from '../../../../../src/components/index.js';
 import { CommandQueue } from '../../../../../src/core/command-queue.js';
 import type { PlayerCommand } from '../../../../../src/core/commands/index.js';
@@ -38,6 +39,7 @@ import {
 } from '../../../../../src/systems/ai-shared/cadence.js';
 import { HOLD_FORT_MARGIN_POINTS, holdAreaOf } from '../../../../../src/systems/ai-shared/hold-ground.js';
 import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.js';
+import { garrisonSlots } from '../../../../../src/systems/ai-shared/military/defence/posts.js';
 import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
 import { militaryModule, selectPosture } from '../../../../../src/systems/computer-player/index.js';
 import { ASSUMED_PEACE_TICKS } from '../../../../../src/systems/computer-player/military/deadline.js';
@@ -64,6 +66,7 @@ const HQ_TYPE = 1;
 const BARRACKS_TYPE = 12;
 const TOWER_TYPE = 15;
 const SPEARMAN = 32;
+const BOWMAN = 40;
 const SEED = 7;
 
 const BARRACKS = { x: 30, y: 30 };
@@ -328,6 +331,13 @@ describe('hold operations', () => {
     );
     const fort = place(sim, TOWER_TYPE, { x: tower.x, y: tower.y }, SEAT);
     expect(homeBuildings(sim.world, ctxOf(sim, LOOK), SEAT)).not.toContain(fort);
+
+    // The hold's own archers man it to its last post, whatever crews the towers at home are given.
+    const slots = [...garrisonSlots(sim.world, ctxOf(sim, LOOK), fort).values()].reduce((a, b) => a + b, 0);
+    expect(slots).toBeGreaterThan(1);
+    for (const e of onlyHold(sim).members.slice(-slots)) setSettlerJob(sim.world, e, BOWMAN);
+    const posted = decide(sim, AT_CAMP + 7 * DECISION).filter((c) => c.kind === 'assignWorker');
+    expect(posted.map((c) => c.building)).toEqual(Array.from({ length: slots }, () => fort));
   });
 
   it('below hard walks straight in from the door and leaves an area only others are paid for alone', () => {
