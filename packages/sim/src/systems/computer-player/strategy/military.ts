@@ -53,8 +53,8 @@ export interface RaidCadence {
 const CERTAIN_PCT = 100;
 const minutes = (count: number): number => count * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
 
-/** Owner ruling: raids are a rare distraction, one or two a game, and some seats never raid. The even
- *  chance is authored. */
+/** Owner ruling for the levels below hard: raids are a rare distraction, one or two a game, and some seats
+ *  never raid. The even chance is authored. */
 const RARE_RAIDS: RaidCadence = {
   seatChancePct: 50,
   delayMinTicks: minutes(20),
@@ -76,7 +76,8 @@ export interface PlanTuning {
   /** What the tower ring's defence wants divide by, in percent: below 100 rings more towers
    *  (`build-order/towers/tower-defence.ts`). */
   readonly towerWantDivisorPct: number;
-  /** How often a hard seat raids; the lower levels keep to {@link RARE_RAIDS}. */
+  /** How often a hard seat raids, before its nation's lean ({@link NationLean.raidWaitPct}); the lower levels
+   *  keep to {@link RARE_RAIDS}. */
   readonly raidCadence: RaidCadence;
 }
 
@@ -94,7 +95,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     floorShare: WHOLE,
     draftCapShare: WHOLE,
     towerWantDivisorPct: 120,
-    raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(12), delayMaxTicks: minutes(30) },
+    raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(6), delayMaxTicks: minutes(12) },
   },
   defensive: {
     launchRatio: { num: 3, den: 2 },
@@ -102,7 +103,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     floorShare: WHOLE,
     draftCapShare: { num: 4, den: 5 },
     towerWantDivisorPct: 80,
-    raidCadence: RARE_RAIDS,
+    raidCadence: { seatChancePct: 75, delayMinTicks: minutes(10), delayMaxTicks: minutes(20) },
   },
   harasser: {
     launchRatio: WHOLE,
@@ -110,7 +111,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     floorShare: WHOLE,
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
-    raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(4), delayMaxTicks: minutes(10) },
+    raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(2), delayMaxTicks: minutes(5) },
   },
   balanced: {
     launchRatio: WHOLE,
@@ -118,7 +119,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     floorShare: WHOLE,
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
-    raidCadence: RARE_RAIDS,
+    raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(8), delayMaxTicks: minutes(16) },
   },
 };
 

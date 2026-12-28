@@ -1,12 +1,17 @@
 import {
   AttackOrder,
+  aiControlEntity,
+  ComputerOperations,
+  ComputerStrategy,
   DefenceMode,
   diplomacyStance,
+  Engagement,
   type OperationEndReason,
   Owner,
   type RaidOperation,
   Stance,
   seatPeaceEndTick,
+  WaveMarch,
 } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import { TICKS_PER_SECOND } from '../../../../core/loop.js';
@@ -20,8 +25,10 @@ import type { SystemContext } from '../../../context.js';
 import { isTravelling } from '../../../movement/nav-state.js';
 import { MILITARY_MODE } from '../../../readviews/index.js';
 import { playerSeesNode } from '../../../vision/gates.js';
+import { seatBarracksOf } from '../../base.js';
 import { computerProfileOf } from '../../difficulty.js';
 import type { RaidCadence } from '../../strategy/military.js';
+import { seatNationLean } from '../../strategy/nation-lean.js';
 import { WAVE_MIN_SOLDIERS } from '../muster.js';
 import { unitPoints } from '../points.js';
 import { gatheredAt, homeOf, isAlive, readyAtHome, walkTo } from './band.js';
@@ -93,6 +100,10 @@ const RAID_HEEL_RADIUS_NODES = 22;
 const RAID_ELSEWHERE_NODES = 60;
 /** How near home a raid that comes back lets its men go. */
 const RAID_HOME_RADIUS_NODES = 30;
+/** How long a raid that is due waits for the seat's wave to march, so the enemy has to look two ways, and
+ *  the fewest men of a marching wave that may spare a band. */
+const RAID_WAVE_PATIENCE_TICKS = 150 * TICKS_PER_SECOND;
+const RAID_WAVE_MIN_MEN = 20;
 /** Every how many of the seat's decisions it looks for a raid to open: a raid is never urgent, and the
  *  target scan reads the enemies' people. */
 export const RAID_LOOK_EVERY_DECISIONS = 3;
@@ -247,7 +258,7 @@ function seek(
   beyondNodes: number,
 ): PlayerCommand[] | null {
   const { world, ctx, terrain, seat } = env;
-  const hunt = { ...huntOf(raidRoll(ctx, seat)), beyondNodes };
+  const hunt = { ...huntOf(env, waveOut(env) !== null), beyondNodes };
   const pick = pickRaidTarget(world, ctx, terrain, seat, band, sight, hunt);
   if (pick === null) return null;
   if (op.state !== 'acting') enter(op, 'acting', ctx.tick);
@@ -358,26 +369,29 @@ function homeStance(world: World, members: readonly Entity[]): PlayerCommand[] {
 
 /**
  * A new raid when the seat's orders allow raids (its harassing posture, or a hard seat's flank raids) and
- * its peace is over: from the free, whole men on the door's land and on no errand, leaving
- * {@link RAID_HOME_FLOOR_MEN} of them, up to {@link RAID_BAND_MEN} of the quickest ({@link chooseRaiders}),
- * at the best target with a clear way to it ({@link pickRaidTarget}), looked for on every
- * {@link RAID_LOOK_EVERY_DECISIONS}th decision. It gathers where its middle man stands. None with fewer than
- * {@link RAID_MIN_MEN} to spare, nothing worth striking or no way to it.
+ * its peace is over: up to {@link RAID_BAND_MEN} men ({@link bandOf}), at the best target with a clear way to
+ * it ({@link pickRaidTarget}), looked for on every {@link RAID_LOOK_EVERY_DECISIONS}th decision. A hard
+ * seat's sets out with its wave when one marches soon enough. It gathers where its middle man stands. None
+ * with fewer than {@link RAID_MIN_MEN} to spare, nothing worth striking or no way to it.
  */
 function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const { world, ctx, terrain, seat, orders } = env;
   if (!orders.raidsAllowed || ctx.tick < raidsFromTick(world, seat)) return null;
-  const ready = readyAtHome(env, free);
-  const size = Math.min(RAID_BAND_MEN, ready.length - RAID_HOME_FLOOR_MEN);
-  if (size < RAID_MIN_MEN || !moduleBeatDue(ctx.tick, seat, RAID_LOOK_EVERY_DECISIONS)) return null;
-  const whole = ready.filter((e) => fitToRaid(world, e));
-  const members = chooseRaiders(world, ctx, whole, size, homeOf(env));
+  if (!moduleBeatDue(ctx.tick, seat, RAID_LOOK_EVERY_DECISIONS)) return null;
+  const roves = computerProfileOf(world, seat).flankRaids;
+  const march = roves ? waveOut(env) : null;
+  if (roves && march === null && ctx.tick - raidReadyAt(world, seat) < RAID_WAVE_PATIENCE_TICKS) return null;
+  const members = bandOf(env, free, march?.men ?? []);
   const at = leadNode(world, members);
   if (members.length < RAID_MIN_MEN || at === null) return null;
   const band: RaidBand = { at, points: bandPoints(env, members) };
   const sight = raidSight(world, ctx, seat);
-  const pick = pickRaidTarget(world, ctx, terrain, seat, band, sight, huntOf(raidRoll(ctx, seat)));
+  const pick = pickRaidTarget(world, ctx, terrain, seat, band, sight, huntOf(env, march !== null));
   if (pick === null) return null;
+  if (march !== null) {
+    const taken = new Set(members);
+    world.mut(march.barracks, WaveMarch).men = march.men.filter((e) => !taken.has(e));
+  }
   const op: RaidOperation = {
     id,
     kind: 'raid',
@@ -403,9 +417,42 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
 
 const FLANK_SIDES: readonly FlankSide[] = ['left', 'right'];
 
-/** What a raid looks for: by a side drawn anew each time. */
-function huntOf(roll: Rng): RaidHunt {
-  return { side: FLANK_SIDES[roll.int(FLANK_SIDES.length)] ?? null, beyondNodes: 0, pinned: null };
+/** What a raid looks for: by a side drawn anew each time, and `alongWave` the enemy the wave is out
+ *  against. */
+function huntOf({ world, ctx, seat }: OperationEnv, alongWave: boolean): RaidHunt {
+  const carrier = alongWave ? aiControlEntity(world, seat) : null;
+  const pinned = carrier === null ? null : world.tryGet(carrier, ComputerStrategy)?.military.targetOwner;
+  const roll = raidRoll(ctx, seat);
+  return { side: FLANK_SIDES[roll.int(FLANK_SIDES.length)] ?? null, beyondNodes: 0, pinned: pinned ?? null };
+}
+
+/** The seat's marching wave, its men and the barracks it is held by, or null while none is out. */
+function waveOut({ world, ctx, seat }: OperationEnv): { barracks: Entity; men: readonly Entity[] } | null {
+  const barracks = seatBarracksOf(world, ctx, seat);
+  const men = barracks === null ? undefined : world.tryGet(barracks, WaveMarch)?.men;
+  return barracks === null || men === undefined ? null : { barracks, men };
+}
+
+/** The tick the seat's raid timer ran out at. */
+function raidReadyAt(world: World, seat: number): number {
+  const carrier = aiControlEntity(world, seat);
+  return carrier === null ? 0 : (world.tryGet(carrier, ComputerOperations)?.readyAt.raid ?? 0);
+}
+
+/** The men of a new raid: from the free ones at home past the floor that stays, else from a wave still big
+ *  without them, not yet in a fight. */
+function bandOf(env: OperationEnv, free: readonly Entity[], marching: readonly Entity[]): Entity[] {
+  const { world, ctx } = env;
+  const ready = readyAtHome(env, free);
+  const whole = ready.filter((e) => fitToRaid(world, e));
+  const spare = Math.min(RAID_BAND_MEN, ready.length - RAID_HOME_FLOOR_MEN);
+  if (spare >= RAID_MIN_MEN) return chooseRaiders(world, ctx, whole, spare, homeOf(env));
+  if (marching.length < RAID_WAVE_MIN_MEN) return [];
+  const idle = marching.filter(
+    (e) =>
+      isAlive(world, e) && !world.has(e, Engagement) && !world.has(e, AttackOrder) && fitToRaid(world, e),
+  );
+  return chooseRaiders(world, ctx, idle, RAID_BAND_MEN, leadNode(world, idle) ?? homeOf(env));
 }
 
 /** The first tick `seat` may raid: its peace end, or its difficulty's first wave if later. */
@@ -427,18 +474,26 @@ function drawRaidDelay(roll: Rng, { delayMinTicks, delayMaxTicks }: RaidCadence)
   return delayMinTicks + roll.int(delayMaxTicks - delayMinTicks + 1);
 }
 
+/** The seat's wait for its next raid: its plan's draw, on hard at its nation's share. */
+function drawRaidWait({ world, ctx, seat, orders }: OperationEnv, roll: Rng): number {
+  const wait = drawRaidDelay(roll, orders.raidCadence);
+  if (!computerProfileOf(world, seat).flankRaids) return wait;
+  return Math.floor((wait * seatNationLean(world, ctx, seat).raidWaitPct) / PERCENT);
+}
+
 /** On the seat's first decision past {@link raidsFromTick} with its plan drawn: whether it raids in this
  *  match, at its cadence's chance, and when first. */
-function firstRaidAt({ world, ctx, seat, orders }: OperationEnv): number | null {
+function firstRaidAt(env: OperationEnv): number | null {
+  const { world, ctx, seat, orders } = env;
   if (orders.plan === null || ctx.tick < raidsFromTick(world, seat)) return null;
   const roll = raidRoll(ctx, seat);
   if (roll.int(PERCENT) >= orders.raidCadence.seatChancePct) return NEVER_READY;
-  return ctx.tick + drawRaidDelay(roll, orders.raidCadence);
+  return ctx.tick + drawRaidWait(env, roll);
 }
 
 export const raidHandler: OperationHandler<RaidOperation> = {
   phase: 'beforeCampaign',
-  cooldownTicks: ({ ctx, seat, orders }) => drawRaidDelay(raidRoll(ctx, seat), orders.raidCadence),
+  cooldownTicks: (env) => drawRaidWait(env, raidRoll(env.ctx, env.seat)),
   firstReadyAt: firstRaidAt,
   step,
   // A raider a map task takes still in the raid's stance would hold it passive at the task.

@@ -23,6 +23,8 @@ export interface NationLean {
   readonly shortBowPct: number;
   /** Of the swords made for the army once the long one is earned, the percent that are short. */
   readonly shortSwordPct: number;
+  /** Of the wait between raids its plan draws, the percent a hard seat of the nation waits. */
+  readonly raidWaitPct: number;
   readonly hold: HoldLean;
 }
 
@@ -47,6 +49,7 @@ const COMMON: NationLean = {
   field: { trainSword: 3, trainBow: 4, trainSpear: 3 },
   shortBowPct: 50,
   shortSwordPct: 33,
+  raidWaitPct: 100,
   hold: { campsEarly: true, strikeEdge: WHOLE, sits: WHOLE },
 };
 
@@ -55,7 +58,9 @@ const COMMON: NationLean = {
  * long one, half and half, the Saracens' stronger one more often; the shielded short sword is worth making
  * for the army, the Vikings' most. Owner ruling for the plans: Vikings and Saracens play the
  * more aggressive game and harass, Byzantines and Franks the more defensive one, about four matches in five;
- * no nation is barred from any plan, so a match still surprises. The figures are authored.
+ * no nation is barred from any plan, so a match still surprises. Owner ruling for the raids: the Saracens,
+ * whom a long walk costs little, raid most, the Vikings at their plan's own pace, the Egyptians less, the
+ * Franks and Byzantines seldom. The figures are authored.
  */
 const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
   // The berserker's brew and the throwing axe both serve men in close combat.
@@ -64,6 +69,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     field: { trainSword: 5, trainBow: 3, trainSpear: 2 },
     shortBowPct: 50,
     shortSwordPct: 50,
+    raidWaitPct: 100,
     hold: { campsEarly: true, strikeEdge: { num: 9, den: 10 }, sits: WHOLE },
   },
   // Smiths who forge more iron arms a batch, for men tougher in every armour.
@@ -72,6 +78,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     field: { trainSword: 4, trainBow: 3, trainSpear: 3 },
     shortBowPct: 50,
     shortSwordPct: 25,
+    raidWaitPct: 200,
     hold: { campsEarly: false, strikeEdge: WHOLE, sits: { num: 4, den: 3 } },
   },
   // The better long sword, and archers for the Greek fire beside the catapults.
@@ -80,6 +87,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     field: { trainSword: 4, trainBow: 4, trainSpear: 2 },
     shortBowPct: 50,
     shortSwordPct: 25,
+    raidWaitPct: 200,
     hold: { campsEarly: false, strikeEdge: WHOLE, sits: { num: 4, den: 3 } },
   },
   // The stronger short bow, and javelins for swordsmen and spearmen alike.
@@ -88,6 +96,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     field: { trainSword: 2, trainBow: 5, trainSpear: 3 },
     shortBowPct: 67,
     shortSwordPct: 33,
+    raidWaitPct: 45,
     hold: { campsEarly: true, strikeEdge: { num: 3, den: 4 }, sits: WHOLE },
   },
   // The quicker spear.
@@ -96,6 +105,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     field: { trainSword: 2, trainBow: 3, trainSpear: 5 },
     shortBowPct: 50,
     shortSwordPct: 33,
+    raidWaitPct: 140,
     hold: { campsEarly: true, strikeEdge: WHOLE, sits: WHOLE },
   },
 };

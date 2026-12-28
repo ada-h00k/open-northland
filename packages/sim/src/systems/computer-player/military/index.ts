@@ -120,6 +120,8 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   // A raid takes its band before the muster sorts the rest, so no man is the muster's and a raid's.
   const raids = env === null ? null : runOperations(env, 'beforeCampaign', fit);
   const field = raids === null ? fit : fit.filter((e) => !raids.members.has(e));
+  // Read again: a raid may have taken its band from the wave.
+  const marching = marchingWave(world, ctx, player)?.men ?? NONE_MARCHING;
   const campaign = runOffensive(
     world,
     ctx,
@@ -128,7 +130,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     {
       army: field,
       awaitingWeapon: [...army.awaitingWeapon, ...unfit],
-      wave: wave === null ? [] : army.ready.filter((e) => wave.men.has(e)),
+      wave: army.ready.filter((e) => marching.has(e)),
     },
     waiting,
     ground,

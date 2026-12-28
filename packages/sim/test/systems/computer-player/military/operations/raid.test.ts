@@ -194,13 +194,16 @@ function holdPosture(
   sim.world.add(carrier, ComputerStrategy, { economy, military });
 }
 
+/** A raid timer run out so long ago that the raid waits for no wave to go out with. */
+const LONG_DUE = -100_000;
+
 /** The seat's raid cadence drawn and already due, so a case opens its raid on its first look. */
 function raidDue(sim: Simulation): void {
   const carrier = aiControlEntity(sim.world, SEAT);
   if (carrier === null) throw new Error('setup: the seat has no computer carrier');
   const readyAt = {} as Record<OperationKind, number>;
   for (const kind of OPERATION_KINDS) readyAt[kind] = 0;
-  readyAt.raid = 1;
+  readyAt.raid = LONG_DUE;
   sim.world.add(carrier, ComputerOperations, { nextId: 1, operations: [], readyAt });
 }
 
