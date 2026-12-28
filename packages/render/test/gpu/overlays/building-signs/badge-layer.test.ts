@@ -46,6 +46,9 @@ function layerIn(colourOf?: (player: number) => number): { layer: BadgeLayer; ro
  *  The residence banners loop {@link BANNER_WAVE} frames a column apart, like the real 8-frame records. */
 const BANNER_WAVE = 2;
 const BANNER_FRAME_DY = 34;
+/** Where the two workers' signs lie on the sheet. */
+const CRAFTSMAN_X = 0;
+const GATHERER_X = 156;
 function sheet(garrison?: readonly (readonly AtlasFrame[])[]): BuildingSignSheet {
   const frame = (x: number, y = 0): AtlasFrame => ({
     x,
@@ -59,8 +62,8 @@ function sheet(garrison?: readonly (readonly AtlasFrame[])[]): BuildingSignSheet
   return {
     source: new TextureSource({ width: 512, height: 64 }),
     loopByKind: {
-      craftsman: [frame(0)],
-      gatherer: [frame(156)],
+      craftsman: [frame(CRAFTSMAN_X)],
+      gatherer: [frame(GATHERER_X)],
       carrier: [frame(26)],
       single: banner(52),
       couple: banner(78),
@@ -261,11 +264,15 @@ describe('BadgeLayer (decoded sign art)', () => {
     const ys = stack.children.map((c) => c.position.y);
     for (let i = 1; i < ys.length; i++) expect((ys[i - 1] ?? 0) - (ys[i] ?? 0)).toBe(20);
     expect((stack.children[0] as Sprite).texture.frame.height).toBe(33);
-    // Cropped heights follow the fixture's offsetY -26: banner cut -5 → 22, disc cut -2 → 25, pennant
-    // cut -3 → 24.
+    // Cropped heights follow the fixture's offsetY -26: banner cut -5 → 22, disc and shield cut
+    // -2 → 25, pennant cut -3 → 24.
     expect((stack.children[1] as Sprite).texture.frame.height).toBe(22);
     expect((stack.children[2] as Sprite).texture.frame.height).toBe(25);
+    expect((stack.children[4] as Sprite).texture.frame.height).toBe(25);
     expect((stack.children[5] as Sprite).texture.frame.height).toBe(24);
+    // The gatherer's row draws his own sign, not the craftsman's.
+    expect((stack.children[3] as Sprite).texture.frame.x).toBe(CRAFTSMAN_X);
+    expect((stack.children[4] as Sprite).texture.frame.x).toBe(GATHERER_X);
     const anchor = tileToScreen(3, 5);
     expect(stack.position.y).toBe(anchor.y);
   });

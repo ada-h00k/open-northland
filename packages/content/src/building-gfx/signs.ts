@@ -19,7 +19,8 @@ import type { ContentIr, LandscapeGfxRow } from '../ir/rows.js';
  * player (`playerNN ...`); the banner→family-state and carrier→pennant assignments are observed
  * original behavior pending an in-game recheck. Signs 01-04 all bind the same disc bob, the original's one
  * sign for every worker but the carrier; the gatherer's `sign 06` is our pack's (owner ruling). Each
- * residence banner flies its authored 8-frame wave loop like the garrison flag. Named approximation: the records' `ls_temp_s` shadow twin is not loaded.
+ * residence banner flies its authored 8-frame wave loop like the garrison flag. Named approximation: the
+ * records' `ls_temp_s` shadow twin is not loaded.
  */
 
 /** The `[GfxLandscape]` record name suffix each sign kind resolves (prefixed `playerNN `). */

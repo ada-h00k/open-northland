@@ -55,7 +55,7 @@ const roleOf: StaffRoleOf = (member) => {
 };
 
 describe('computeDoorBadges', () => {
-  it('emits one row per bound worker - discs first, carrier pennants on top - with settler ids', () => {
+  it('emits one row per bound worker - craftsmen first, carriers on top - with settler ids', () => {
     const types = new Map<number, BuildingDoorInfo>([[7, { footprint: { door: { dx: 0, dy: 2 } } }]]);
     const snap = snapshotOf([
       building(1, 7, 4, 4),
