@@ -378,7 +378,6 @@ export const enKnowledge = {
           lead: 'The Vikings are warriors and seafarers who sailed far overseas for plunder. Most of their bonuses go to fighting and sailing, so play them aggressively from the start.',
           lines: [
             'They lived by the sea and built in wood. Their Fisherman and wood Extractor work faster than in other nations and do not slow down when carrying goods.',
-            'A Viking Brewer makes more Mead from the same amount of materials, and Mead makes Energy and Stamina fall more slowly.',
             'They gathered experience on their raids, so they gain it in combat much faster than others. Blows and shots cost them no Energy or Stamina, which lets them fight longer.',
             'They strike faster than others with the Shortsword, so build your early army around swordsmen. Against an enemy in Chain Mail or Plate Armour that sword is too weak. Men and women also deal more damage with their fists.',
             "Before a clash they can hurl a Throwing axe, which stuns the man it hits for a few seconds. After Berserker's Brew a hand-to-hand fighter goes into a rage: he strikes and walks faster, and enemies wound him less. Afterwards he is weakened for a moment.",
@@ -400,7 +399,7 @@ export const enKnowledge = {
         byzantine: {
           lead: 'Byzantium was one of the richest states of the Middle Ages and kept a professional army paid in gold. The Byzantines are slow to get going, so defend and develop at first, and attack only with a trained army.',
           lines: [
-            'The Byzantine gold coin circulated in Europe and the Middle East for centuries. Only the Byzantines have the [[building:work_coin_mint_01|Coin Mint 2]], where the same amount of materials makes more Coins. They also make more Iron Tools, and you can equip your workers with them sooner.',
+            'The Byzantine gold coin circulated in Europe and the Middle East for centuries. Only the Byzantines have the [[building:work_coin_mint_01|Coin Mint 2]], where the same amount of materials makes more Coins.',
             'Drill at the Barracks gives their soldiers more experience than others get, and only they can reach full experience that way. In combat they learn more slowly, so spend your Coins on drill before you attack.',
             'Only a Byzantine worker can hone his craft at the School. He gains most of his experience there and the rest at work.',
             'Priests in a Byzantine Temple offer up Coins for [[article:rites|rites]]. Divine Care lets every soldier survive one deadly blow, and the Golden Age raises the output of all workshops.',
@@ -428,7 +427,6 @@ export const enKnowledge = {
           lines: [
             'Pyramids and temples took enormous amounts of stone, so the Egyptian Extractor digs stone faster, and iron and gold too. He does not slow down when carrying them either.',
             'The Builder works faster than in other nations, and Carriers and everyone bringing building material take more goods at once. New buildings go up quickly, and the settlement is easier to rebuild after an attack.',
-            'An Egyptian Potter makes more Crockery from the same amount of materials.',
             "Only the Egyptians have the [[building:work_druid_02|Alchemist's Hut 3]], where the same amount of materials makes more Potions, Poison, Balm and Oil.",
             'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
             'Ordinary houses in Egypt were built of dried brick, not stone, so Egyptian buildings are easy to tear down. Leave part of the army to defend the settlement.',
@@ -478,7 +476,6 @@ export const enKnowledge = {
       },
       rows: {
         workPace: 'Work pace',
-        production: 'Production bonus',
         loadPenalty: 'Movement penalty with a load',
         huntYield: 'Hunting yield',
         slaughterYield: 'Slaughter yield',
@@ -541,7 +538,6 @@ export const enKnowledge = {
       },
       notes: {
         freeLoad: 'A load in the hands normally adds {value} to every step.',
-        production: 'Counted from the base output, without the experience and tool bonuses.',
         workshops:
           'They learn faster: they have this much after the work that gives others 100%. Trades and goods unlock at the usual pace.',
         huntYield: 'Rounded down.',

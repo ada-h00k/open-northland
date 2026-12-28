@@ -2513,7 +2513,6 @@ export const enGame = {
       gainNationSkill: 'Of it the nation bonus: +{gain}',
       gainPractice: 'Of it the School: +{gain}',
       gainTools: 'Besides it the tools: +{gain}',
-      gainNation: 'Besides it the fixed nation extra: +{gain}',
       gainHouse: 'Besides it the building bonus: +{gain}',
       gainGoldenAge: 'Besides it the Golden Age: +{gain}',
       made: '{units} units in all',

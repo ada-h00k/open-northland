@@ -16,7 +16,7 @@ import type { SystemContext } from '../../context.js';
 import { isCraftingOperator, toolProductionBonusPct, wearWornTool } from '../../equipment/index.js';
 import { goldenAgeTenths } from '../../lifecycle/temple/rites.js';
 import { jobExperienceSteps } from '../../progression/index.js';
-import { livestockTribeOfGood, productionBonusTenthsOf, slaughterYieldPctOf } from '../../readviews/index.js';
+import { livestockTribeOfGood, slaughterYieldPctOf } from '../../readviews/index.js';
 import { recordWorkUnits, type WorkBonus } from '../../statistics/experience.js';
 import type { WorkplaceOperators } from '../../stores/index.js';
 import { cycleOutputs } from './cycles.js';
@@ -27,8 +27,8 @@ import { addStormCharge, chargedBy } from './storm-charge.js';
  * experience percent buys {@link MASTERY_BONUS_TENTHS} at 100, its worn tool adds its own tenths, and the
  * two are summed, never multiplied. The workplace banks the tenths per good and shelves each whole unit
  * they add up to. The sum is original behavior; the tool's credit is its good's `productionBonusPct`.
- * Our rule: the operator's nation adds its `productionBonusTenths` for the good on top, unscaled, and so
- * do the house's own `productionBonus` and a golden age its temple called.
+ * Our rule: the house adds its own `productionBonus` on top, unscaled, and so does a golden age the owner's
+ * temple called.
  */
 
 /** Tenths of a unit in one whole unit, the granularity the bonus is banked in. */
@@ -49,7 +49,7 @@ export function toolBonusTenths(toolPct: number): number {
   return Math.trunc((toolPct * OUTPUT_TENTHS_PER_UNIT) / PERCENT);
 }
 
-/** What a worker's skill, tool, nation, house and golden age add to one unit of his work, and the experience
+/** What a worker's skill, tool, house and golden age add to one unit of his work, and the experience
  *  track the work reads, null for one that reads none. */
 interface EarnedBonus {
   readonly track: HumanJobExperienceType | null;
@@ -81,7 +81,6 @@ function workBonusOf(
     nationSkill: withNation - skill,
     practice: experienceBonusTenths(steps?.withPractice ?? 0) - withNation,
     tool: toolBonusTenths(toolProductionBonusPct(world, ctx, worker)),
-    nation: productionBonusTenthsOf(ctx.content, world.get(worker, Settler).tribe, goodType),
     house: houseBonusTenths(world, ctx, building, goodType),
     goldenAge: goldenAgeTenths(world, ctx, ownerOf(world, worker), goodType),
   };
@@ -113,15 +112,7 @@ function bankWorkBonus(
 }
 
 function totalTenths(bonus: WorkBonus): number {
-  return (
-    bonus.skill +
-    bonus.nationSkill +
-    bonus.practice +
-    bonus.tool +
-    bonus.nation +
-    bonus.house +
-    bonus.goldenAge
-  );
+  return bonus.skill + bonus.nationSkill + bonus.practice + bonus.tool + bonus.house + bonus.goldenAge;
 }
 
 /**
@@ -181,7 +172,6 @@ export function shelveSlaughterWare(
       nationSkill: yielded(bonus.nationSkill),
       practice: yielded(bonus.practice),
       tool: yielded(bonus.tool),
-      nation: yielded(bonus.nation),
       house: yielded(bonus.house),
       goldenAge: yielded(bonus.goldenAge),
     };

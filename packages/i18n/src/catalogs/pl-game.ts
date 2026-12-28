@@ -2483,7 +2483,6 @@ export const plGame = {
       gainNationSkill: 'W tym premia nacji: +{gain}',
       gainPractice: 'W tym Szkoła: +{gain}',
       gainTools: 'Oprócz tego narzędzia: +{gain}',
-      gainNation: 'Oprócz tego stały dodatek nacji: +{gain}',
       gainHouse: 'Oprócz tego premia budynku: +{gain}',
       gainGoldenAge: 'Oprócz tego Złoty Wiek: +{gain}',
       made: 'razem {units} szt.',

@@ -2640,7 +2640,6 @@ export const deGame = {
       gainNationSkill: 'Davon Volksbonus: +{gain}',
       gainPractice: 'Davon Schule: +{gain}',
       gainTools: 'Dazu die Werkzeuge: +{gain}',
-      gainNation: 'Dazu der feste Zuschlag der Nation: +{gain}',
       gainHouse: 'Dazu der Zuschlag des Gebäudes: +{gain}',
       gainGoldenAge: 'Dazu das Goldene Zeitalter: +{gain}',
       made: 'insgesamt {units} Stück',

@@ -7,7 +7,6 @@ const FULL_PCT = 100;
 /** A tribe's {@link NationTraits} indexed for the per-settler questions. */
 interface NationLookup {
   readonly traits: NationTraits;
-  readonly productionBonusTenths: ReadonlyMap<number, number>;
   /** Per job: its job-wide pace and its per-good paces. */
   readonly workPace: ReadonlyMap<
     number,
@@ -38,7 +37,6 @@ function lookupOf(traits: NationTraits): NationLookup {
   }
   return {
     traits,
-    productionBonusTenths: tableOf(traits.productionBonusTenths),
     workPace,
     carryFree: new Map(
       Object.entries(traits.carryFreeGoods).map(([job, goods]) => [Number(job), new Set(goods)]),
@@ -60,11 +58,6 @@ function nationLookupOf(content: ContentSet, tribe: number): NationLookup | unde
     lookups.set(content, byTribe);
   }
   return byTribe.get(tribe);
-}
-
-/** Extra output tenths per completed workshop cycle of `good`; 0 without the trait. */
-export function productionBonusTenthsOf(content: ContentSet, tribe: number, good: number): number {
-  return nationLookupOf(content, tribe)?.productionBonusTenths.get(good) ?? 0;
 }
 
 /** The pace in percent of `job`'s work on `good`, a line naming the good before a job-wide one; a work on

@@ -56,14 +56,12 @@ describe('the nations of the content', () => {
       viking: [
         'workPace: 22 100 > 125 better',
         'workPace: collector wood 100 > 125 better and more',
-        'production: mead 100 > 150 better',
         'experience: fight 100 > 200 better',
       ],
       frank: [
         'damageTaken: 100 > 92 better',
         'arrowBlock: 0 > 10 better',
         'marchPace: 100 > 86 worse',
-        'production: armor_plate sword_short 100 > 150 better',
         'fullExperience: workshops smith 100 > 125 better',
         'huntYield: 100 > 150 better',
         'slaughterYield: 16 100 > 60 worse',
@@ -71,7 +69,6 @@ describe('the nations of the content', () => {
         'fightFatigue: 0 > 5.4 worse',
       ],
       byzantine: [
-        'production: coin 100 > 150 better',
         'experience: fight 100 > 50 worse',
         `drillLimit: ${COIN_DRILL_LIMIT} > 100 better`,
         `practice: 38 0 > ${PRACTICE_CAP_PCT} better`,
@@ -88,7 +85,6 @@ describe('the nations of the content', () => {
       egypt: [
         'workPace: collector stone iron gold 100 > 150 better and more',
         'workPace: 7 100 > 125 better',
-        'production: crockery 100 > 150 better',
       ],
     });
   });

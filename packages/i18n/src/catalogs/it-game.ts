@@ -2534,7 +2534,6 @@ export const itGame = {
       gainNationSkill: 'Di cui bonus nazione: +{gain}',
       gainPractice: 'Di cui Scuola: +{gain}',
       gainTools: 'In più gli attrezzi: +{gain}',
-      gainNation: 'In più il supplemento fisso della nazione: +{gain}',
       gainHouse: 'In più il supplemento dell’edificio: +{gain}',
       gainGoldenAge: 'In più l’Età dell’Oro: +{gain}',
       made: '{units} unità in tutto',

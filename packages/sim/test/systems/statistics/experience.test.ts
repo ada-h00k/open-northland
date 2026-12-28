@@ -43,8 +43,6 @@ const PLAYER = 1;
 const TRIBE = 1;
 const COMMON_MAX_PCT = 100;
 const RAISED_MAX_PCT = 125;
-/** The flat tenths that tribe adds to a plank. */
-const NATION_TENTHS = 5;
 /** The flat tenths the sawmill itself adds to a cycle. */
 const HOUSE_TENTHS = 3;
 /** An experience raise this suite appends: works count double. */
@@ -70,7 +68,6 @@ function content(): ContentSet {
   );
   return withNationTraits({ ...base, goods: [...base.goods, parchment], buildings }, TRIBE, {
     experienceMaxPct: { [CARPENTER]: RAISED_MAX_PCT },
-    productionBonusTenths: { [PLANK]: NATION_TENTHS },
   });
 }
 
@@ -154,21 +151,17 @@ describe('experience statistics', () => {
 
     const tenthsUpTo = (maxPct: number) => experienceBonusTenths(experiencePercent(xp, maxPct));
     const key = workGoodKey(track.typeId, PLANK);
-    const { unitsBase, unitsSkill, unitsNationSkill, unitsPractice, unitsTool, unitsNation, unitsHouse } =
-      flows(sim);
+    const { unitsBase, unitsSkill, unitsNationSkill, unitsPractice, unitsTool, unitsHouse } = flows(sim);
     expect(unitsBase.get(key)).toBe(OUTPUT_TENTHS_PER_UNIT);
     expect(unitsSkill.get(key)).toBe(tenthsUpTo(COMMON_MAX_PCT));
     expect(unitsNationSkill.get(key)).toBe(tenthsUpTo(RAISED_MAX_PCT) - tenthsUpTo(COMMON_MAX_PCT));
     expect(unitsPractice.size).toBe(0);
     expect(unitsTool.get(key)).toBe(TOOL_TENTHS);
-    expect(unitsNation.get(key)).toBe(NATION_TENTHS);
     expect(unitsHouse.get(key)).toBe(HOUSE_TENTHS);
     const banked =
       OUTPUT_TENTHS_PER_UNIT * (sim.world.get(mill, Stockpile).amounts.get(PLANK) ?? 0) +
       (sim.world.tryGet(mill, ProductionBonus)?.remainders.get(PLANK) ?? 0);
-    const parts = [unitsSkill, unitsNationSkill, unitsTool, unitsNation, unitsHouse].map(
-      (flow) => flow.get(key) ?? 0,
-    );
+    const parts = [unitsSkill, unitsNationSkill, unitsTool, unitsHouse].map((flow) => flow.get(key) ?? 0);
     expect(parts.reduce((sum, tenths) => sum + tenths, 0)).toBe(banked);
   });
 

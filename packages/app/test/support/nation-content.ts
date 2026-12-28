@@ -87,7 +87,6 @@ export function nationContent(): ContentSet {
           binding(JOB_SOLDIER, systems.COIN_DRILL_ATOMIC_ID, 'viking_soldier_train'),
         ],
         nation: {
-          productionBonusTenths: { [GOOD.mead]: 5 },
           workPacePct: [
             { jobType: JOB_FISHER, pct: 125, goodTypes: [] },
             { jobType: JOB_COLLECTOR, pct: 125, goodTypes: [GOOD.wood] },
@@ -106,7 +105,6 @@ export function nationContent(): ContentSet {
           binding(JOB_CIVILIST, MAKE_LOVE_ATOMIC, 'frank_civilist_make_love'),
         ],
         nation: {
-          productionBonusTenths: { [GOOD.sword_short]: 5, [GOOD.armor_plate]: 5 },
           workPacePct: [],
           carryFreeGoods: {},
           experienceMaxPct: { [JOB_SMITH]: 125 },
@@ -135,7 +133,6 @@ export function nationContent(): ContentSet {
         },
         atomicBindings: [binding(JOB_SOLDIER, systems.COIN_DRILL_ATOMIC_ID, 'byzantine_soldier_train')],
         nation: {
-          productionBonusTenths: { [GOOD.coin]: 5 },
           workPacePct: [],
           carryFreeGoods: {},
           experienceMaxPct: {},
@@ -152,7 +149,6 @@ export function nationContent(): ContentSet {
         mixedHerd: { alongPct: [100, 40, 15], limit: 22 },
         soldier: { damageTakenPct: {}, equipmentWeightPct: 50 },
         nation: {
-          productionBonusTenths: {},
           workPacePct: [],
           carryFreeGoods: {},
           experienceMaxPct: {},
@@ -166,7 +162,6 @@ export function nationContent(): ContentSet {
         typeId: EGYPTIAN,
         id: 'egypt',
         nation: {
-          productionBonusTenths: { [GOOD.crockery]: 5 },
           workPacePct: [
             { jobType: JOB_BUILDER, pct: 125, goodTypes: [] },
             { jobType: JOB_COLLECTOR, pct: 150, goodTypes: [GOOD.stone, GOOD.iron, GOOD.gold] },

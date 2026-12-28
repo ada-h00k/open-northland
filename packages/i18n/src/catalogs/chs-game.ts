@@ -2397,7 +2397,6 @@ export const chsGame = {
       gainNationSkill: '其中民族加成：+{gain}',
       gainPractice: '其中学校：+{gain}',
       gainTools: '另有工具加成：+{gain}',
-      gainNation: '另有民族固定加成：+{gain}',
       gainHouse: '另有建筑加成：+{gain}',
       gainGoldenAge: '另有黄金时代加成：+{gain}',
       made: '共{units}件',

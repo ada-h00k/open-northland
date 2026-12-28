@@ -180,7 +180,6 @@ export {
   mayHunt,
   nationKeepsSpecies,
   playableTribes,
-  productionBonusTenthsOf,
   slaughterYieldPctOf,
   slayAtomicOfSpecies,
   soldierDrillLimitOf,

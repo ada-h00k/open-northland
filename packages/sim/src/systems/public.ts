@@ -457,7 +457,6 @@ export {
   houseOnAnyGround,
   huntCadaverPctOf,
   jobSightNodesOf,
-  productionBonusTenthsOf,
   slaughterYieldPctOf,
   soldierDrillLimitOf,
   soldierWalkDrainPctOf,

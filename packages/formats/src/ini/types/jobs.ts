@@ -288,7 +288,6 @@ function houseList(sec: RuleSection, key: string, src: SourceRef): number[] {
 /** A record's nation traits; undefined for a record without one. */
 function extractNationTraits(sec: RuleSection, src: SourceRef): NationTraits | undefined {
   const traits = {
-    productionBonusTenths: nationTable(sec, 'productionBonusTenths', src),
     workPacePct: extractWorkPace(sec, src),
     carryFreeGoods: extractCarryFreeGoods(sec, src),
     experienceMaxPct: nationTable(sec, 'experienceMaxPct', src),

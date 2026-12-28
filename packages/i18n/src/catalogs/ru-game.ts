@@ -2616,7 +2616,6 @@ export const ruGame = {
       gainNationSkill: 'Из них бонус народа: +{gain}',
       gainPractice: 'Из них Школа: +{gain}',
       gainTools: 'Кроме того, инструменты: +{gain}',
-      gainNation: 'Кроме того, постоянная прибавка нации: +{gain}',
       gainHouse: 'Кроме того, прибавка здания: +{gain}',
       gainGoldenAge: 'Кроме того, Золотой век: +{gain}',
       made: 'всего {units} ед.',

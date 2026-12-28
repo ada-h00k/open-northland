@@ -4,7 +4,7 @@ import { type NationTraits, PRAYER_SITE, type SoldierTraits, type TribeType } fr
 import { formatMessage, messages } from '@open-northland/i18n';
 import { components, systems } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
-import { PCT_PER_TENTH, riteWords } from '../../rite-words.js';
+import { riteWords } from '../../rite-words.js';
 import { CAP_POINTS, COMBAT_TARGETS, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
 import { numberText, preciseSecondsText, stepsText, ticksText } from '../entry-format.js';
 import { workDrainPerMinutePct } from '../facts/life.js';
@@ -101,18 +101,6 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
       );
     });
   },
-  productionBonusTenths: (base) =>
-    acrossNations(base, (traits) => typesIn(traits.productionBonusTenths)).flatMap((good) =>
-      differencesOf(base, {
-        group: 'economy',
-        label: copy().rows.production,
-        subjects: [goodSubject(base, good)],
-        standard: PERCENT,
-        read: (tribe) => PERCENT + systems.productionBonusTenthsOf(base.content, tribe, good) * PCT_PER_TENTH,
-        write: modifierText,
-        note: () => copy().notes.production,
-      }),
-    ),
   experienceMaxPct: (base) =>
     acrossNations(base, (traits) => typesIn(traits.experienceMaxPct)).flatMap((job) =>
       differencesOf(base, {

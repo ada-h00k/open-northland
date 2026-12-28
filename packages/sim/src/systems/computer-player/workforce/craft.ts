@@ -22,7 +22,7 @@ import type { SystemContext } from '../../context.js';
 import { mixedHerdOf } from '../../livestock/index.js';
 import { settlerMeetsNeed, typeAllowed } from '../../progression/index.js';
 import { needSubjectOf } from '../../progression/need-subject.js';
-import { productionBonusTenthsOf, soldierDrillLimitOf } from '../../readviews/index.js';
+import { soldierDrillLimitOf } from '../../readviews/index.js';
 import { houseBillOf } from '../../stores/index.js';
 import { militaryWaits, seatArchetype } from '../build-order/order/seat-order.js';
 import type { ComputerProfile } from '../difficulty.js';
@@ -141,16 +141,11 @@ function nationCraftTraits(
   const nation = seatNation(world, player);
   if (nation === undefined) return [];
   const { content } = ctx;
-  const coin = goodTypeByContentId(content, 'coin')?.typeId;
   const beer = goodTypeByContentId(content, 'beer')?.typeId;
   const crossbow = goodTypeByContentId(content, 'crossbow')?.typeId;
   const traits: NationCraftTrait[] = [];
   if (mixedHerdOf(ctx, nation) !== undefined) traits.push('mixedHerd');
-  if (
-    soldierDrillLimitOf(content, nation) !== undefined ||
-    (coin !== undefined && productionBonusTenthsOf(content, nation, coin) > 0)
-  )
-    traits.push('coins');
+  if (soldierDrillLimitOf(content, nation) !== undefined) traits.push('coins');
   if (beer !== undefined && typeAllowed(world, ctx, player, nation, 'good', beer)) traits.push('beer');
   if (crossbow !== undefined && typeAllowed(world, ctx, player, nation, 'good', crossbow))
     traits.push('crossbow');

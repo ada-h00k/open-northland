@@ -406,7 +406,6 @@ export const deKnowledge = {
           lead: 'Die Wikinger sind Krieger und Seefahrer, die weit übers Meer auf Beutezug fuhren. Die meisten Boni haben sie im Kampf und auf See, spiele sie also von Anfang an angriffslustig.',
           lines: [
             'Sie lebten am Meer und bauten mit Holz. Ihr Fischer und ihr Abbauer für Holz arbeiten schneller als bei anderen Völkern und werden nicht langsamer, wenn sie Waren tragen.',
-            'Ein wikingischer Braumeister macht aus derselben Menge Rohstoffe mehr Met. Nach einem Schluck Met sinken Energie und Kondition langsamer.',
             'Erfahrung sammelten sie auf ihren Fahrten, darum wächst ihre Erfahrung im Kampf viel schneller als bei anderen. Hiebe und Schüsse kosten sie weder Energie noch Kondition, so können sie länger kämpfen.',
             'Mit dem Kurzschwert schlagen sie schneller zu als andere, stütze dein Heer am Anfang also auf Schwertkämpfer. Gegen Feinde in Kettenhemd oder Plattenrüstung ist dieses Schwert zu schwach. Männer und Frauen richten auch mit den Fäusten mehr Schaden an.',
             'Vor dem Zusammenstoß können sie ein Wurfbeil werfen, das den Getroffenen einige Sekunden betäubt. Nach dem Berserkertrank gerät ein Nahkämpfer in Raserei: Er schlägt und geht schneller, und Feinde verwunden ihn weniger. Danach ist er kurz geschwächt.',
@@ -428,7 +427,7 @@ export const deKnowledge = {
         byzantine: {
           lead: 'Byzanz war einer der reichsten Staaten des Mittelalters und unterhielt ein Berufsheer, das in Gold bezahlt wurde. Die Byzantiner kommen langsam in Gang: Verteidige und entwickle dich zuerst, und greife erst mit einem ausgebildeten Heer an.',
           lines: [
-            'Die byzantinische Goldmünze lief jahrhundertelang in Europa und im Nahen Osten um. Nur die Byzantiner haben die [[building:work_coin_mint_01|Münzpräge 2]], in der aus derselben Menge Rohstoffe mehr Münzen entstehen. Sie machen auch mehr Eisenwerkzeug, und du kannst deine Arbeiter früher damit ausrüsten.',
+            'Die byzantinische Goldmünze lief jahrhundertelang in Europa und im Nahen Osten um. Nur die Byzantiner haben die [[building:work_coin_mint_01|Münzpräge 2]], in der aus derselben Menge Rohstoffe mehr Münzen entstehen.',
             'Das Exerzieren in der Kaserne gibt ihren Soldaten mehr Erfahrung als anderen, und nur sie erreichen so die volle. Im Kampf lernen sie dafür langsamer, gib deine Münzen also fürs Exerzieren aus, bevor du angreifst.',
             'Nur bei den Byzantinern kann ein Arbeiter sein Handwerk in der Schule verfeinern. Den größten Teil der Erfahrung bekommt er dort, den Rest bei der Arbeit.',
             'Priester in einem byzantinischen Tempel opfern Münzen für [[article:rites|Riten]]. Die Göttliche Obhut lässt jeden Soldaten einen tödlichen Hieb überleben, und das Goldene Zeitalter steigert die Produktion aller Werkstätten.',
@@ -456,7 +455,6 @@ export const deKnowledge = {
           lines: [
             'Pyramiden und Tempel verschlangen riesige Mengen Stein, darum baut der ägyptische Abbauer Stein schneller ab, ebenso Eisen und Gold. Er wird auch nicht langsamer, wenn er sie trägt.',
             'Der Bauarbeiter arbeitet schneller als bei anderen Völkern, und Träger und alle, die Baumaterial bringen, nehmen mehr Waren auf einmal. Neue Gebäude stehen schnell, und nach einem Angriff ist die Siedlung leichter wieder aufgebaut.',
-            'Ein ägyptischer Töpfer macht aus derselben Menge Rohstoffe mehr Geschirr.',
             'Nur die Ägypter haben die [[building:work_druid_02|Alchemistenhütte 3]], in der aus derselben Menge Rohstoffe mehr Tränke, Gift, Balsam und Öl entstehen.',
             'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
             'Gewöhnliche Häuser baute man in Ägypten aus getrockneten Ziegeln, nicht aus Stein, darum sind ägyptische Gebäude leicht zu zerstören. Lass einen Teil des Heeres zur Verteidigung der Siedlung zurück.',
@@ -506,7 +504,6 @@ export const deKnowledge = {
       },
       rows: {
         workPace: 'Arbeitstempo',
-        production: 'Produktionsbonus',
         loadPenalty: 'Bewegungsabzug mit Last',
         huntYield: 'Jagdbeute',
         slaughterYield: 'Schlachtertrag',
@@ -569,7 +566,6 @@ export const deKnowledge = {
       },
       notes: {
         freeLoad: 'Eine Last in den Händen macht sonst jeden Schritt um {value} länger.',
-        production: 'Vom Grundertrag gerechnet, ohne Boni aus Erfahrung und Werkzeug.',
         workshops:
           'Sie lernen schneller: So viel haben sie nach der Arbeit, die anderen 100% bringt. Berufe und Waren werden im üblichen Tempo freigeschaltet.',
         huntYield: 'Abgerundet.',

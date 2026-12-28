@@ -81,10 +81,7 @@ export function experienceTotals(stats: ExperienceStats): ExperienceTotals {
   return {
     earned: splitOf(EARNED_SOURCES, (source) => flowGrown(stats, EARNED_FLOWS[source])),
     made:
-      (flowGrown(stats, 'unitsBase') +
-        flowGrown(stats, 'unitsNation') +
-        flowGrown(stats, 'unitsHouse') +
-        flowGrown(stats, 'unitsGoldenAge')) /
+      (flowGrown(stats, 'unitsBase') + flowGrown(stats, 'unitsHouse') + flowGrown(stats, 'unitsGoldenAge')) /
         UNIT_TENTHS +
       splitTotal(units) +
       toolUnits,
@@ -117,10 +114,9 @@ export interface GoodGain {
   /** Of {@link gain}, what the nation learns past the others and the practice. */
   readonly nationSkill: number;
   readonly practice: number;
-  /** Of {@link made}, what came beside {@link gain}: the workers' tools, their nation's flat tenths, those of
-   *  the houses they worked in, and a golden age. */
+  /** Of {@link made}, what came beside {@link gain}: the workers' tools, the houses they worked in, and a
+   *  golden age. */
   readonly tools: number;
-  readonly nation: number;
   readonly house: number;
   readonly goldenAge: number;
 }
@@ -205,10 +201,9 @@ function goodsOf(stats: ExperienceStats, track: number): GoodGain[] {
     if (base > 0) {
       const gain = at('unitsSkill', key) + nationSkill + practice;
       const tools = at('unitsTool', key);
-      const nation = at('unitsNation', key);
       const house = at('unitsHouse', key);
       const goldenAge = at('unitsGoldenAge', key);
-      const made = base + gain + tools + nation + house + goldenAge;
+      const made = base + gain + tools + house + goldenAge;
       goods.push({
         goodType: work.goodType,
         made,
@@ -216,7 +211,6 @@ function goodsOf(stats: ExperienceStats, track: number): GoodGain[] {
         nationSkill,
         practice,
         tools,
-        nation,
         house,
         goldenAge,
       });

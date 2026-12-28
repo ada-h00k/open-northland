@@ -405,7 +405,6 @@ export const itKnowledge = {
           lead: 'I Vichinghi sono guerrieri e navigatori che andavano a far bottino lontano, oltre il mare. Hanno la maggior parte dei bonus nel combattimento e nella navigazione, perciò giocali in modo aggressivo fin dall’inizio.',
           lines: [
             'Vivevano sul mare e costruivano in legno. Il loro Pescatore e il loro Estrattore di legno lavorano più in fretta che presso gli altri popoli e non rallentano quando portano merci.',
-            'Un Birraio vichingo ricava più Idromele dalla stessa quantità di materiali, e con l’Idromele Energia e Resistenza calano più lentamente.',
             'Facevano esperienza nelle spedizioni, perciò in combattimento la guadagnano molto più in fretta degli altri. Colpi e tiri non costano loro né Energia né Resistenza, così possono combattere più a lungo.',
             'Con la Spada corta colpiscono più in fretta degli altri, perciò all’inizio basa l’esercito sugli spadaccini. Contro un nemico in Cotta di maglia o Armatura di piastre questa spada è troppo debole. Uomini e donne infliggono anche più danni con i pugni.',
             'Prima dello scontro possono scagliare un’Ascia da lancio, che stordisce per qualche secondo chi viene colpito. Dopo l’Infuso del berserker chi combatte corpo a corpo entra in furia: colpisce e cammina più in fretta e i nemici lo feriscono di meno. Poi resta indebolito per un momento.',
@@ -427,7 +426,7 @@ export const itKnowledge = {
         byzantine: {
           lead: 'Bisanzio era uno degli stati più ricchi del Medioevo e manteneva un esercito di professionisti pagato in oro. I Bizantini partono lentamente, perciò all’inizio difenditi e cresci, e attacca solo con un esercito addestrato.',
           lines: [
-            'La moneta d’oro bizantina circolò per secoli in Europa e in Medio Oriente. Solo i Bizantini hanno la [[building:work_coin_mint_01|Zecca 2]], dove dalla stessa quantità di materiali si ricavano più Monete. Producono anche più Attrezzi di ferro, e puoi darli prima ai lavoratori.',
+            'La moneta d’oro bizantina circolò per secoli in Europa e in Medio Oriente. Solo i Bizantini hanno la [[building:work_coin_mint_01|Zecca 2]], dove dalla stessa quantità di materiali si ricavano più Monete.',
             'L’esercitazione nella Caserma dà ai loro soldati più esperienza che agli altri, e solo loro possono raggiungere così quella piena. In combattimento imparano invece più lentamente, perciò spendi le Monete nell’esercitazione prima di attaccare.',
             'Solo tra i Bizantini un lavoratore può affinare il suo mestiere nella Scuola. La maggior parte dell’esperienza la ottiene lì, il resto lavorando.',
             'I sacerdoti di un tempio bizantino offrono monete per i [[article:rites|riti]]. La Cura Divina fa sopravvivere ogni soldato a un colpo mortale, e l’Età dell’Oro aumenta la produzione di tutte le botteghe.',
@@ -455,7 +454,6 @@ export const itKnowledge = {
           lines: [
             'Piramidi e templi richiedevano enormi quantità di pietra, perciò l’Estrattore egizio cava più in fretta la pietra, e anche ferro e oro. E non rallenta quando li trasporta.',
             'Il Costruttore lavora più in fretta che presso gli altri popoli, e i Trasportatori e chiunque porti materiale da costruzione prendono più merci alla volta. I nuovi edifici sorgono in fretta, e dopo un attacco è più facile ricostruire l’insediamento.',
-            'Un Vasaio egizio ricava più Vasellame dalla stessa quantità di materiali.',
             "Solo gli Egizi hanno la [[building:work_druid_02|Capanna dell'alchimista 3]], dove dalla stessa quantità di materiali si ricavano più Pozioni, Veleno, Balsamo e Olio.",
             'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
             'Le case comuni in Egitto erano di mattoni essiccati, non di pietra, perciò gli edifici egizi sono facili da abbattere. Lascia una parte dell’esercito a difendere l’insediamento.',
@@ -505,7 +503,6 @@ export const itKnowledge = {
       },
       rows: {
         workPace: 'Ritmo di lavoro',
-        production: 'Bonus di produzione',
         loadPenalty: 'Penalità di movimento con un carico',
         huntYield: 'Resa della caccia',
         slaughterYield: 'Resa della macellazione',
@@ -568,7 +565,6 @@ export const itKnowledge = {
       },
       notes: {
         freeLoad: 'Di norma un carico in mano aggiunge {value} a ogni passo.',
-        production: 'Calcolato sulla resa di base, senza i bonus di esperienza e attrezzi.',
         workshops:
           'Imparano più in fretta: arrivano a tanto con il lavoro che agli altri dà il 100%. Professioni e merci si sbloccano al ritmo normale.',
         huntYield: 'Arrotondato per difetto.',

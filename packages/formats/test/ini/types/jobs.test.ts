@@ -313,7 +313,6 @@ describe('extractTribes', () => {
     const tribes = extractTribes(parseIniSections(NATION_TRIBETYPES_INI), { file: 'synthetic.ini' });
     expect(tribes.map((t) => t.nation)).toEqual([
       {
-        productionBonusTenths: { '28': 5, '43': 5 },
         workPacePct: [
           { jobType: 7, pct: 125, goodTypes: [] },
           { jobType: 8, pct: 125, goodTypes: [3, 6, 7] },
@@ -335,7 +334,7 @@ describe('extractTribes', () => {
   it('throws on a nation trait line without its whole numbers or a key given twice', () => {
     const read = (body: string) => () =>
       extractTribes(parseIniSections(`[tribetype]\ntype 2\n${body}`), { file: 'f.ini' });
-    expect(read('productionBonusTenths 43\n')).toThrow(/`productionBonusTenths 43` lacks its whole numbers/);
+    expect(read('experienceMaxPct 11\n')).toThrow(/`experienceMaxPct 11` lacks its whole numbers/);
     expect(read('jobSightNodes 27 36 1\n')).toThrow(/lacks its whole numbers/);
     expect(read('workPacePct 22\n')).toThrow(/lacks its whole numbers/);
     expect(read('carryFreeGoods 8\n')).toThrow(/lacks its whole numbers/);

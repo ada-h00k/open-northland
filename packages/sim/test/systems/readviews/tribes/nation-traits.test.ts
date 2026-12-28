@@ -7,7 +7,6 @@ import {
   houseOnAnyGround,
   huntCadaverPctOf,
   jobSightNodesOf,
-  productionBonusTenthsOf,
   slaughterYieldPctOf,
   soldierDrillLimitOf,
   soldierWalkDrainPctOf,
@@ -40,7 +39,6 @@ function nationContent(): ContentSet {
         id: 'egypt',
         kind: 'civilization',
         nation: {
-          productionBonusTenths: { [CROCKERY]: 5 },
           workPacePct: [
             { jobType: BUILDER, pct: 125 },
             { jobType: COLLECTOR, pct: 150 },
@@ -73,7 +71,6 @@ describe('nation trait accessors', () => {
   });
 
   it('give the neutral value for a tribe without traits', () => {
-    expect(productionBonusTenthsOf(content, VIKING, CROCKERY)).toBe(0);
     expect(workPacePctOf(content, VIKING, COLLECTOR, STONE)).toBe(100);
     expect(carriesFree(content, VIKING, COLLECTOR, STONE)).toBe(false);
     expect(experienceMaxPctOf(content, VIKING, POTTER)).toBe(100);

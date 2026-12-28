@@ -99,8 +99,6 @@ needforjob notanint 8 3
 // goods-only `workPacePct`, a `carryFreeGoods` job named twice). The second record carries none.
 export const NATION_TRIBETYPES_INI = `[tribetype]
 type 7
-productionBonusTenths 28 5
-productionBonusTenths 43 5
 workPacePct 7 125
 workPacePct 8 125 3 6 7
 carryFreeGoods 8 3 6

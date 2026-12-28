@@ -427,8 +427,8 @@ const MINT: StockCraftPlan = {
   overflow: [STRENGTH_SEAT, DEFENCE_SEAT, PRECISION_SEAT, COIN_SEAT, SPEED_SEAT, WANDERER_SEAT],
 };
 
-/** A mint of a nation that strikes more coins a batch or drills its soldiers further on them: every second
- *  coiner strikes coins (authored). */
+/** A mint of a nation that drills its soldiers further on coins: every second coiner strikes them
+ *  (authored). */
 const COIN_MINT: StockCraftPlan = {
   wants: [],
   overflow: [STRENGTH_SEAT, DEFENCE_SEAT, PRECISION_SEAT, SPEED_SEAT, WANDERER_SEAT].flatMap((amulet) => [
@@ -732,7 +732,7 @@ export const TUNIC_HERD_CRAFT_PLANS: Readonly<Record<HerdKept, Readonly<Record<s
 export type NationCraftTrait =
   /** Its breeders breed several species in one feeding (`mixedHerd`). */
   | 'mixedHerd'
-  /** It strikes more coins a batch, or drills its soldiers further on them. */
+  /** It drills its soldiers further on coins. */
   | 'coins'
   /** It may brew beer. */
   | 'beer'

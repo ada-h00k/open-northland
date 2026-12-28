@@ -378,7 +378,6 @@ export const plKnowledge = {
           lead: 'Wikingowie to wojownicy i żeglarze, którzy pływali po łupy daleko za morze. Najwięcej premii mają do walki i żeglugi, dlatego graj nimi agresywnie od początku.',
           lines: [
             'Mieszkali nad morzem i budowali z drewna. Ich Rybak i Zbieracz drewna pracują szybciej niż u innych narodów i nie zwalniają, gdy niosą towar.',
-            'Wikiński Piwowar z tej samej ilości surowców robi więcej Miodu Pitnego, po którym Energia i Wytrzymałość spadają wolniej.',
             'Doświadczenie zbierali na wyprawach, dlatego w walce zyskują je znacznie szybciej niż inni. Ciosy i strzały nie zabierają im Energii ani Wytrzymałości, więc mogą walczyć dłużej.',
             'Krótkim Mieczem uderzają szybciej niż inni, więc na początku oprzyj armię na miecznikach. Na wroga w Kolczudze albo Zbroi Płytowej ten miecz jest już za słaby. Mężczyźni i kobiety zadają też większe obrażenia pięściami.',
             'Przed starciem mogą rzucić Toporkiem, który na kilka sekund ogłusza trafionego. Po Wywarze Berserkera walczący wręcz wpada w szał: szybciej bije i chodzi, a wrogowie ranią go słabiej. Potem przez chwilę jest osłabiony.',
@@ -400,7 +399,7 @@ export const plKnowledge = {
         byzantine: {
           lead: 'Bizancjum było jednym z najbogatszych państw średniowiecza i utrzymywało zawodową armię opłacaną złotem. Bizantyjczycy rozkręcają się powoli, więc na początku broń się i rozwijaj, a atakuj dopiero z wyszkolonym wojskiem.',
           lines: [
-            'Bizantyjska złota moneta przez wieki krążyła po Europie i Bliskim Wschodzie. Tylko Bizantyjczycy mają [[building:work_coin_mint_01|Mennicę 2]], w której z tej samej ilości surowców powstaje więcej Monet. Robią też więcej Żelaznych Narzędzi i szybciej wyposażysz w nie pracowników.',
+            'Bizantyjska złota moneta przez wieki krążyła po Europie i Bliskim Wschodzie. Tylko Bizantyjczycy mają [[building:work_coin_mint_01|Mennicę 2]], w której z tej samej ilości surowców powstaje więcej Monet.',
             'Musztra w Koszarach daje ich żołnierzom więcej doświadczenia niż innym i tylko oni mogą w ten sposób zdobyć pełne. W walce uczą się za to wolniej, więc wydaj Monety na musztrę, zanim ruszysz do ataku.',
             'Tylko u Bizantyjczyków pracownik może doskonalić swój fach w Szkole. Większość doświadczenia zdobędzie tam, a resztę w pracy.',
             'Kapłani w bizantyjskiej Świątyni składają Monety w ofierze i zbierają łaskę na [[article:rites|błogosławieństwa]]. Boska Opieka pozwala każdemu żołnierzowi raz przeżyć śmiertelny cios, a Złoty Wiek zwiększa produkcję wszystkich warsztatów.',
@@ -428,7 +427,6 @@ export const plKnowledge = {
           lines: [
             'Piramidy i świątynie wymagały ogromnych ilości kamienia, dlatego egipski Zbieracz szybciej wydobywa kamień, a także żelazo i złoto. Nie zwalnia też, gdy je niesie.',
             'Budowniczy pracuje szybciej niż u innych narodów, a Tragarze i wszyscy, którzy noszą materiał na budowę, biorą naraz więcej towaru. Nowe budynki powstają szybko, a po ataku łatwiej odbudować osadę.',
-            'Egipski Garncarz z tej samej ilości surowców robi więcej Naczyń.',
             'Tylko Egipcjanie mają [[building:work_druid_02|Chatkę alchemika 3]], w której z tej samej ilości surowców powstaje więcej Mikstur, Trucizny, Balsamu i Oliwy.',
             'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
             'Zwykłe domy w Egipcie stawiano z suszonej cegły, a nie z kamienia, dlatego egipskie budynki łatwo zburzyć. Zostaw część wojska do obrony osady.',
@@ -478,7 +476,6 @@ export const plKnowledge = {
       },
       rows: {
         workPace: 'Tempo pracy',
-        production: 'Bonus do produkcji',
         loadPenalty: 'Kara do ruchu z ładunkiem',
         huntYield: 'Łup z polowania',
         slaughterYield: 'Uzysk z uboju',
@@ -541,7 +538,6 @@ export const plKnowledge = {
       },
       notes: {
         freeLoad: 'Zwykle ładunek w rękach dodaje {value} do każdego kroku.',
-        production: 'Liczony od podstawy, bez premii za doświadczenie i narzędzia.',
         workshops:
           'Uczą się szybciej: mają tyle po pracy, która innym daje 100%. Zawody i towary odblokowują się w zwykłym tempie.',
         huntYield: 'Zaokrąglane w dół.',
