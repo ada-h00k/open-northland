@@ -17,6 +17,7 @@ import { peaceDeadlineTick, TOWER_LEAD_TICKS } from '../../military/deadline.js'
 import { strongestBelievedEnemy } from '../../military/enemy-strength.js';
 import { stayingGuardians } from '../../military/operations/hold-area.js';
 import { waveBandAt } from '../../military/plan.js';
+import { militaryWaits } from '../order/seat-order.js';
 import type { Entry } from './ways-in.js';
 
 // How many towers a hard computer seat wants (owner ruling: a seat that means to attack hard may play without
@@ -42,6 +43,11 @@ const HOME_DEFENCE: Readonly<Record<MilitaryPlan, HomeDefence | null>> = {
   aggressive: null,
   harasser: null,
 };
+
+/** How long before its military deadline a hard seat wants its first tower (authored): a lower one with every
+ *  builder on it stands in five to ten game minutes, so about as the peace ends and not much sooner (owner
+ *  ruling), the stone going to the economy until then. */
+const FIRST_TOWER_LEAD_TICKS = minutesToTicks(14);
 
 /** The attackers a full tower makes up for: what one cost the band that felled it (measured). */
 const ATTACKERS_PER_TOWER = 17;
@@ -78,6 +84,7 @@ export function towerWish(
   const carrier = aiControlEntity(world, player);
   const military = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy)?.military;
   if (military === undefined) return null;
+  if (militaryWaits(world, ctx, player, FIRST_TOWER_LEAD_TICKS)) return 0;
   const defence =
     HOME_DEFENCE[military.plan] ??
     (military.evidence.includes('outmatched') || hurtAtHome(world, ctx, player, near) ? MARCHES_TOO : null);
