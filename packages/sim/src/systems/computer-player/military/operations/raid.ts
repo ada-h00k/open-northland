@@ -29,7 +29,6 @@ import { seatBarracksOf } from '../../base.js';
 import { computerProfileOf } from '../../difficulty.js';
 import type { RaidCadence } from '../../strategy/military.js';
 import { seatNationLean } from '../../strategy/nation-lean.js';
-import { WAVE_MIN_SOLDIERS } from '../muster.js';
 import { unitPoints } from '../points.js';
 import { gatheredAt, homeOf, isAlive, readyAtHome, walkTo } from './band.js';
 import { enter, NEVER_READY, type OperationEnv, type OperationHandler } from './lifecycle.js';
@@ -48,6 +47,7 @@ import {
   type RaidSight,
   raidCovers,
   raidSight,
+  underFire,
 } from './raid-target.js';
 
 // A raid (owner ruling): a small band of quick men swings out to the side of an enemy base clear of its
@@ -69,8 +69,8 @@ const SECONDS_PER_MINUTE = 60;
 export const RAID_BAND_MEN = 4;
 const RAID_MIN_MEN = 3;
 const RAID_STAY_MEN = 2;
-/** The free men a raid always leaves at the barracks door: the smallest wave. */
-const RAID_HOME_FLOOR_MEN = WAVE_MIN_SOLDIERS;
+/** The part of the free men at home a raid may take: the main attack is not to wait for its men. */
+const RAID_ARMY_SHARE = { num: 1, den: 3 } as const;
 /** How near its first meeting place the whole band stands before it sets out. */
 const RAID_GATHER_RADIUS_NODES = 10;
 /** How near a waypoint counts as there, read ahead of the band's stop so it walks on without one, and the
@@ -80,24 +80,28 @@ const RAID_PASS_SHARE = { num: 2, den: 3 } as const;
 /** The most a raid waits for its band, walks one leg out, stays on the enemy's ground, or walks home. */
 const RAID_FORM_TIMEOUT_TICKS = 30 * TICKS_PER_SECOND;
 const RAID_LEG_TIMEOUT_TICKS = 45 * TICKS_PER_SECOND;
-const RAID_OUT_TIMEOUT_TICKS = 6 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+const RAID_OUT_TIMEOUT_TICKS = 4 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
 const RAID_WITHDRAW_TIMEOUT_TICKS = 4 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
-/** How far around itself, in map points, a raid looks for someone to strike, and how far off its victim may
- *  run before it lets him go. */
+/** How far around itself, in map points, a raid looks for someone to strike, how near one on his feet has to
+ *  be to be caught (he walks as fast as the band), and how near one it struck at is finished off before it
+ *  runs. */
 const RAID_STRIKE_RADIUS_HEX = 30;
-const RAID_CHASE_RADIUS_HEX = 40;
-/** The kills a raid goes home on, one that stays out for more than one sting and one that does not. */
-const RAID_ROVING_KILLS = 6;
+const RAID_CATCH_RADIUS_HEX = 16;
+const RAID_FINISH_RADIUS_HEX = 12;
+/** The kills a raid goes home on (owner ruling: a raid teases, kills a man or two and runs). */
 const RAID_KILLS_ENOUGH = 3;
 /** How far off, in half-cell nodes, a raid sees the enemy's answer coming, and the share of the band's own
  *  points it runs from: past a long bow's reach, so it is gone before he shoots. */
 const RAID_ANSWER_RADIUS_NODES = 44;
 const RAID_ANSWER_SHARE = { num: 1, den: 2 } as const;
 /** How near an answer that strong is on the band's heels: it would follow from sting to sting, so the band
- *  goes home. */
+ *  runs for home, until none is within the wider radius. */
 const RAID_HEEL_RADIUS_NODES = 22;
+const RAID_SHAKEN_RADIUS_NODES = 70;
 /** How far from the spot it is driven off a raid looks for its next victim: another side of the town. */
 const RAID_ELSEWHERE_NODES = 60;
+/** The farthest a raid already out goes on to its next victim, a minute's walk: past that it goes home. */
+const RAID_NEXT_NODES = 150;
 /** How near home a raid that comes back lets its men go. */
 const RAID_HOME_RADIUS_NODES = 30;
 /** How long a raid that is due waits for the seat's wave to march, so the enemy has to look two ways, and
@@ -178,14 +182,10 @@ function bandPoints({ world, ctx }: OperationEnv, members: readonly Entity[]): n
 
 /** Why the band goes home whatever it finds, or null: its seat calls its raids home, a man of it fell, it
  *  struck enough down, or it has been out long enough. */
-function recallReason(
-  { ctx, orders }: OperationEnv,
-  op: RaidOperation,
-  roves: boolean,
-): OperationEndReason | null {
+function recallReason({ ctx, orders }: OperationEnv, op: RaidOperation): OperationEndReason | null {
   if (orders.raidsRecalled) return 'postureChanged';
   if (op.members.length < op.startMen) return 'losses';
-  if (op.killed >= (roves ? RAID_ROVING_KILLS : RAID_KILLS_ENOUGH)) return 'enoughStruck';
+  if (op.killed >= RAID_KILLS_ENOUGH) return 'enoughStruck';
   if (op.state === 'acting' && ctx.tick - op.since >= RAID_OUT_TIMEOUT_TICKS) return 'timedOut';
   return null;
 }
@@ -217,20 +217,27 @@ function alarmedHouseNear({ world, ctx, seat }: OperationEnv, centre: HalfCellNo
   return false;
 }
 
-/** Whom the whole band falls on now: the victim it is after while he lives in the open on
- *  {@link fairGround} within {@link RAID_CHASE_RADIUS_HEX}, else the nearest such person about it, one it
- *  has not struck at before first, and of those one who stands at his work. */
-function victimOf(env: OperationEnv, op: RaidOperation, sight: RaidSight, band: RaidBand): Prey | null {
-  const near = preyNear(env.world, env.ctx, env.terrain, env.seat, band.at, RAID_CHASE_RADIUS_HEX, sight);
-  const fair = near.filter((prey) => fairGround(sight, prey.at, band.points));
+/** The victim the band is after, while he lives in the open within {@link RAID_FINISH_RADIUS_HEX} of it and
+ *  runs under no bow, or null. */
+function heldVictim(env: OperationEnv, op: RaidOperation, sight: RaidSight, band: RaidBand): Prey | null {
   const { entity } = op.target;
-  if (entity !== null && op.struck.includes(entity)) {
-    const held = fair.find((prey) => prey.entity === entity);
-    if (held !== undefined) return held;
-  }
-  const close = fair.filter((prey) => hexDistance(prey.at, band.at) <= RAID_STRIKE_RADIUS_HEX);
-  const fresh = close.filter((prey) => !op.struck.includes(prey.entity));
-  return fresh.find((prey) => !isTravelling(env.world, prey.entity)) ?? fresh[0] ?? close[0] ?? null;
+  if (entity === null || !op.struck.includes(entity) || !isAlive(env.world, entity)) return null;
+  const near = preyNear(env.world, env.ctx, env.terrain, env.seat, band.at, RAID_FINISH_RADIUS_HEX, sight);
+  return near.find((prey) => prey.entity === entity && !underFire(sight.shooters, prey.at)) ?? null;
+}
+
+/** Whom the whole band falls on next: the nearest person about it on {@link fairGround} who stands at his work
+ *  or is near enough to be caught, one it has not struck at before first. */
+function victimOf(env: OperationEnv, op: RaidOperation, sight: RaidSight, band: RaidBand): Prey | null {
+  const near = preyNear(env.world, env.ctx, env.terrain, env.seat, band.at, RAID_STRIKE_RADIUS_HEX, sight);
+  const stands = (prey: Prey) => !isTravelling(env.world, prey.entity);
+  const fair = near.filter(
+    (prey) =>
+      (stands(prey) || hexDistance(prey.at, band.at) <= RAID_CATCH_RADIUS_HEX) &&
+      fairGround(sight, prey.at, band.points),
+  );
+  const fresh = fair.filter((prey) => !op.struck.includes(prey.entity));
+  return fresh.find(stands) ?? fresh[0] ?? fair[0] ?? null;
 }
 
 /** The strike: every man of the band on `victim`, nobody and nothing else. */
@@ -248,8 +255,8 @@ function strike(env: OperationEnv, op: RaidOperation, victim: Prey): PlayerComma
   );
 }
 
-/** The next sting: a new target at least `beyondNodes` off and the way to it, or null with none. From the
- *  first on, the raid counts as out on the enemy's ground. */
+/** The next sting: a new target from `beyondNodes` to {@link RAID_NEXT_NODES} off and the way to it, or null
+ *  with none. From the first on, the raid counts as out on the enemy's ground. */
 function seek(
   env: OperationEnv,
   op: RaidOperation,
@@ -258,7 +265,7 @@ function seek(
   beyondNodes: number,
 ): PlayerCommand[] | null {
   const { world, ctx, terrain, seat } = env;
-  const hunt = { ...huntOf(env, waveOut(env) !== null), beyondNodes };
+  const hunt = { ...huntOf(env, waveOut(env) !== null), beyondNodes, withinNodes: RAID_NEXT_NODES };
   const pick = pickRaidTarget(world, ctx, terrain, seat, band, sight, hunt);
   if (pick === null) return null;
   if (op.state !== 'acting') enter(op, 'acting', ctx.tick);
@@ -268,30 +275,71 @@ function seek(
   return walkBand(env, op.members, legEnd(env, op), true);
 }
 
+/** Run from an answer too close to slip past, on the way home: the raid stays out, and strikes elsewhere once
+ *  it has shaken the enemy off ({@link seek}). A place without an owner is what it runs to. */
+function run(env: OperationEnv, op: RaidOperation): PlayerCommand[] {
+  if (op.state !== 'acting') enter(op, 'acting', env.ctx.tick);
+  const lead = leadNode(env.world, op.members);
+  op.target = { ...homeOf(env), entity: null, owner: null };
+  op.waypoints = lead === null ? [] : wayHome(env, lead, op.members);
+  op.leg = 0;
+  return walkBand(env, op.members, legEnd(env, op), true);
+}
+
 /** One decision of a band on its way out or on the enemy's ground. */
 function roam(env: OperationEnv, op: RaidOperation): PlayerCommand[] {
   const { world, ctx, seat } = env;
   const roves = computerProfileOf(world, seat).flankRaids;
-  const recall = recallReason(env, op, roves);
+  const recall = recallReason(env, op);
   if (recall !== null) return withdraw(env, op, recall);
   const homeward = sendHurtHome(env, op);
   const at = leadNode(world, op.members);
   if (at === null) return homeward;
   const sight = raidSight(world, ctx, seat);
   const band: RaidBand = { at, points: bandPoints(env, op.members) };
+  return [...homeward, ...nextMove(env, op, band, sight, roves)];
+}
+
+function nextMove(
+  env: OperationEnv,
+  op: RaidOperation,
+  band: RaidBand,
+  sight: RaidSight,
+  roves: boolean,
+): PlayerCommand[] {
+  const running = op.target.owner === null;
   const answer = answerTo(env, sight, band);
+  const close = outweighed(sight, band, RAID_HEEL_RADIUS_NODES);
+  // One already struck at is finished off first, unless the answer is upon the band.
+  const held = close ? null : heldVictim(env, op, sight, band);
+  if (held !== null) return strike(env, op, held);
   if (answer !== null) {
-    if (outweighed(sight, band, RAID_HEEL_RADIUS_NODES)) return [...homeward, ...withdraw(env, op, answer)];
-    if (op.leg < op.waypoints.length && wayClear(op, sight, band)) return [...homeward, ...walkOn(env, op)];
-    const elsewhere = roves ? seek(env, op, band, sight, RAID_ELSEWHERE_NODES) : null;
-    return [...homeward, ...(elsewhere ?? withdraw(env, op, answer))];
+    if (!roves) return withdraw(env, op, answer);
+    const underWay = running || (!close && op.leg < op.waypoints.length);
+    if (underWay && wayClear(op, sight, band)) return walkOn(env, op);
+    return (close ? null : seek(env, op, band, sight, RAID_ELSEWHERE_NODES)) ?? run(env, op);
   }
   const victim = victimOf(env, op, sight, band);
-  if (victim !== null) return [...homeward, ...strike(env, op, victim)];
-  if (op.leg < op.waypoints.length || !arrived(world, op.members, targetNode(op)))
-    return [...homeward, ...walkOn(env, op)];
+  if (victim !== null) return strike(env, op, victim);
+  if (running) {
+    if (nodeManhattan(band.at, homeOf(env)) <= RAID_HOME_RADIUS_NODES) return withdraw(env, op, 'outmatched');
+    const shaken = !outweighed(sight, band, RAID_SHAKEN_RADIUS_NODES);
+    return (shaken ? seek(env, op, band, sight, 0) : null) ?? walkOn(env, op);
+  }
+  followTarget(env, op);
+  if (op.leg < op.waypoints.length || !arrived(env.world, op.members, targetNode(op))) return walkOn(env, op);
   const next = roves ? seek(env, op, band, sight, 0) : null;
-  return [...homeward, ...(next ?? withdraw(env, op, op.killed > 0 ? 'enoughStruck' : 'nothingToStrike'))];
+  return next ?? withdraw(env, op, op.killed > 0 ? 'enoughStruck' : 'nothingToStrike');
+}
+
+/** The person a raid is on its way to moves on: the last leg leads to where the seat sees him now. */
+function followTarget({ world, ctx, seat }: OperationEnv, op: RaidOperation): void {
+  const { entity } = op.target;
+  if (entity === null || !isAlive(world, entity)) return;
+  const at = nodeOfEntity(world, entity);
+  if (at === null || !playerSeesNode(ctx.fog, seat, at.hx, at.hy)) return;
+  op.target.hx = at.hx;
+  op.target.hy = at.hy;
 }
 
 /** Whether what is left of the band's way, its target included, keeps clear of every bow and strong body of
@@ -423,7 +471,12 @@ function huntOf({ world, ctx, seat }: OperationEnv, alongWave: boolean): RaidHun
   const carrier = alongWave ? aiControlEntity(world, seat) : null;
   const pinned = carrier === null ? null : world.tryGet(carrier, ComputerStrategy)?.military.targetOwner;
   const roll = raidRoll(ctx, seat);
-  return { side: FLANK_SIDES[roll.int(FLANK_SIDES.length)] ?? null, beyondNodes: 0, pinned: pinned ?? null };
+  return {
+    side: FLANK_SIDES[roll.int(FLANK_SIDES.length)] ?? null,
+    beyondNodes: 0,
+    withinNodes: null,
+    pinned: pinned ?? null,
+  };
 }
 
 /** The seat's marching wave, its men and the barracks it is held by, or null while none is out. */
@@ -439,13 +492,14 @@ function raidReadyAt(world: World, seat: number): number {
   return carrier === null ? 0 : (world.tryGet(carrier, ComputerOperations)?.readyAt.raid ?? 0);
 }
 
-/** The men of a new raid: from the free ones at home past the floor that stays, else from a wave still big
- *  without them, not yet in a fight. */
+/** The men of a new raid: from the free ones at home, no more than {@link RAID_ARMY_SHARE} of them, else
+ *  from a wave still big without them, not yet in a fight. */
 function bandOf(env: OperationEnv, free: readonly Entity[], marching: readonly Entity[]): Entity[] {
   const { world, ctx } = env;
   const ready = readyAtHome(env, free);
   const whole = ready.filter((e) => fitToRaid(world, e));
-  const spare = Math.min(RAID_BAND_MEN, ready.length - RAID_HOME_FLOOR_MEN);
+  const share = Math.floor((ready.length * RAID_ARMY_SHARE.num) / RAID_ARMY_SHARE.den);
+  const spare = Math.min(RAID_BAND_MEN, share);
   if (spare >= RAID_MIN_MEN) return chooseRaiders(world, ctx, whole, spare, homeOf(env));
   if (marching.length < RAID_WAVE_MIN_MEN) return [];
   const idle = marching.filter(

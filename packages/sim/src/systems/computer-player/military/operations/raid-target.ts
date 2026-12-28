@@ -27,6 +27,7 @@ import type { SystemContext } from '../../../context.js';
 import { jobGatherGoods } from '../../../economy/gather-goods.js';
 import { isAdultSettler } from '../../../family/eligibility.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
+import { isTravelling } from '../../../movement/nav-state.js';
 import { peopleNear } from '../../../movement/settler-nodes.js';
 import { combatClassOfType } from '../../../readviews/buildings.js';
 import {
@@ -56,6 +57,9 @@ const RAID_PREY_VALUE = 100;
  *  missed one finds the next. */
 const RAID_CROWD_BONUS = 12;
 const RAID_CROWD_MAX = 3;
+/** What one who stands at his work is worth more than a walker (authored): he is still there when the band
+ *  comes. */
+const RAID_STILL_BONUS = 20;
 /** The side of the square people count as working together in, in half-cell nodes (authored). */
 const RAID_CROWD_NODES = 32;
 /** More squares of {@link RAID_CROWD_NODES} than any map has across, for {@link crowdKey}. */
@@ -69,6 +73,11 @@ const RAID_ECONOMY_BUILDING_VALUE = 60;
 const RAID_FALLEN_TICKS = 10 * 60 * TICKS_PER_SECOND;
 const RAID_FALLEN_RADIUS_NODES = 40;
 const RAID_FALLEN_COST = 60;
+/** How near a house that shoots a target lies at the heart of a base, in map points, and what that costs
+ *  (measured: raids that near killed a third as often): its people are indoors and its army out before the
+ *  band strikes. */
+const RAID_HEART_REACH_HEX = 48;
+const RAID_HEART_COST = 50;
 /** The share of the band's points the fighters about a victim may come to (authored): a band strikes only
  *  what it outweighs clearly. */
 const RAID_FAIR_SHARE = { num: 1, den: 2 } as const;
@@ -94,6 +103,7 @@ export const RAID_DEFENCE_RADIUS_NODES = 20;
 /** Half-cell nodes of trip that cost one point of a target's score (authored): nobody is worth a walk of
  *  more than about 400 nodes, some three minutes. */
 const RAID_NODES_PER_POINT = 3;
+
 /** A believed enemy tower and the points its posts were last seen holding. */
 interface TowerBelief {
   readonly at: HalfCellNode;
@@ -159,8 +169,12 @@ function shoots(ctx: SystemContext, buildingType: number): boolean {
 }
 
 /** Whether `at` lies in the reach of one of `shooters`. */
-export function underFire(shooters: readonly HalfCellNode[], at: HalfCellNode): boolean {
-  return shooters.some((shooter) => hexDistance(shooter, at) <= RAID_FIRE_REACH_HEX);
+export function underFire(
+  shooters: readonly HalfCellNode[],
+  at: HalfCellNode,
+  reach = RAID_FIRE_REACH_HEX,
+): boolean {
+  return shooters.some((shooter) => hexDistance(shooter, at) <= reach);
 }
 
 /** The points `seat` last saw posted on each building it remembers. */
@@ -421,6 +435,8 @@ export interface RaidHunt {
   readonly side: FlankSide | null;
   /** The least distance from the band a new target lies at: a band the enemy came out at strikes elsewhere. */
   readonly beyondNodes: number;
+  /** The farthest one lies, for a band already out; null for none. */
+  readonly withinNodes: number | null;
   /** The enemy the seat's wave is out against, struck from another side at the same time; else null. */
   readonly pinned: number | null;
 }
@@ -429,9 +445,9 @@ export interface RaidHunt {
  * The best target for the `seat`'s band and the way to it: of an enemy player seat (no map-scripted one), a
  * person it sees out in the open or an enemy economy building it believes stands, on the band's land, on
  * {@link fairGround}, with a way clear of every {@link raidCovers}. Scored by value, more where more people
- * work, less by trip length and near the seat's men fallen of late; the highest positive score, ties to the
- * lower entity id. Costs the enemies' people, fighters and believed buildings, and at most
- * {@link RAID_ROUTE_TRIES} route searches.
+ * work, less by trip length, at the heart of a base and near the seat's men fallen of late; the highest
+ * positive score, ties to the lower entity id. Costs the enemies' people, fighters and believed buildings, and
+ * at most {@link RAID_ROUTE_TRIES} route searches.
  */
 export function pickRaidTarget(
   world: World,
@@ -454,7 +470,9 @@ export function pickRaidTarget(
     for (const { at } of prey) crowds.set(crowdKey(at), (crowds.get(crowdKey(at)) ?? 0) + 1);
     for (const { entity, at } of prey) {
       const others = Math.min((crowds.get(crowdKey(at)) ?? 1) - 1, RAID_CROWD_MAX);
-      candidates.push({ entity, owner, at, value: RAID_PREY_VALUE + others * RAID_CROWD_BONUS + pinned });
+      const still = isTravelling(world, entity) ? 0 : RAID_STILL_BONUS;
+      const value = RAID_PREY_VALUE + others * RAID_CROWD_BONUS + still + pinned;
+      candidates.push({ entity, owner, at, value });
     }
     const believed = believedBuildings(world, ctx, seat, owner);
     for (const entity of believed.seen) {
@@ -476,9 +494,12 @@ export function pickRaidTarget(
   const ranked = candidates
     .flatMap(({ entity, owner, at, value }) => {
       const trip = nodeManhattan(band.at, at);
-      if (trip < hunt.beyondNodes) return [];
+      if (trip < hunt.beyondNodes || (hunt.withinNodes !== null && trip > hunt.withinNodes)) return [];
       const grave = fallen.some((f) => nodeManhattan(f, at) <= RAID_FALLEN_RADIUS_NODES);
-      const score = value - Math.floor(trip / RAID_NODES_PER_POINT) - (grave ? RAID_FALLEN_COST : 0);
+      const risk =
+        (grave ? RAID_FALLEN_COST : 0) +
+        (underFire(sight.shooters, at, RAID_HEART_REACH_HEX) ? RAID_HEART_COST : 0);
+      const score = value - Math.floor(trip / RAID_NODES_PER_POINT) - risk;
       return score > 0 ? [{ entity, owner, at, score }] : [];
     })
     .sort((a, b) => b.score - a.score || a.entity - b.entity);

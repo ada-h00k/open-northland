@@ -307,24 +307,26 @@ describe('raid operations', () => {
     );
   }
 
-  it('falls on one worker it meets with every man, then on the next, whatever their trade', () => {
+  it('falls on one worker after another with every man, whatever their trade, and goes home after three', () => {
     const { sim, door } = onItsWay();
-    const [near, far] = spawnAt(
+    const met = spawnAt(
       sim,
-      [
-        { x: door.x + 12, y: door.y },
-        { x: door.x + 20, y: door.y },
-      ],
+      [12, 20, 28].map((off) => ({ x: door.x + off, y: door.y })),
       BUILDER,
       FOE,
     );
-    if (near === undefined || far === undefined) throw new Error('setup: nobody to meet');
-    const commands = decide(sim, LOOK + 2 * DECISION);
-    expect(onlyRaid(sim).state).toBe('acting');
-    expect(orderedAt(commands)).toEqual(new Set([near]));
-    expect(commands.filter((c) => c.kind === 'attackUnit')).toHaveLength(RAID_BAND_MEN);
-    sim.world.mut(near, Health).hitpoints = 0;
-    expect(orderedAt(decide(sim, LOOK + 3 * DECISION))).toEqual(new Set([far]));
+    let tick = LOOK + 2 * DECISION;
+    for (const victim of met) {
+      const commands = decide(sim, tick);
+      expect(onlyRaid(sim).state).toBe('acting');
+      expect(orderedAt(commands)).toEqual(new Set([victim]));
+      expect(commands.filter((c) => c.kind === 'attackUnit')).toHaveLength(RAID_BAND_MEN);
+      sim.world.mut(victim, Health).hitpoints = 0;
+      tick += DECISION;
+    }
+    expect(met).toHaveLength(3);
+    decide(sim, tick);
+    expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'enoughStruck' });
   });
 
   it('strikes a lone soldier, and leaves alone one among friends who outweigh half the band', () => {
@@ -336,15 +338,15 @@ describe('raid operations', () => {
     expect(orderedAt(decide(sim, LOOK + 3 * DECISION))).toEqual(new Set());
   });
 
-  it('strikes elsewhere once an answer comes, and goes home with one on its heels', () => {
-    const { sim, door } = onItsWay();
-    band(sim, RAID_BAND_MEN, { x: door.x + 32, y: door.y }, SPEARMAN, FOE);
-    // The rest of its way leads past them, so it takes up another one.
+  it('runs from an answer, and strikes again once it has shaken it off', () => {
+    const { sim, door, prey } = onItsWay();
+    const answer = band(sim, RAID_BAND_MEN, door, SPEARMAN, FOE);
     decide(sim, LOOK + 2 * DECISION);
-    expect(onlyRaid(sim).state).not.toBe('withdrawing');
-    band(sim, RAID_BAND_MEN, door, SPEARMAN, FOE);
+    expect(onlyRaid(sim)).toMatchObject({ state: 'acting', target: { entity: null, owner: null } });
+    for (const e of answer) sim.world.mut(e, Health).hitpoints = 0;
+    for (const e of onlyRaid(sim).members) teleport(sim, e, { hx: door.x + 40, hy: door.y });
     decide(sim, LOOK + 3 * DECISION);
-    expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'outmatched' });
+    expect(onlyRaid(sim).target.entity).toBe(prey[0]);
   });
 
   it('sends a man hurt badly home alone, and goes home itself once one falls', () => {
@@ -388,8 +390,8 @@ describe('raid operations', () => {
     for (const c of walks) expect(c.kind).toBe('moveUnit');
   });
 
-  it('turns back once an alarmed building has the band in its shooting reach', () => {
-    const { sim } = onItsWay();
+  it('runs from an alarmed building with the band in its shooting reach', () => {
+    const { sim, prey } = onItsWay();
     const raid = onlyRaid(sim);
     const move = (at: HalfCellNode) => {
       for (const e of raid.members) teleport(sim, e, at);
@@ -399,10 +401,11 @@ describe('raid operations', () => {
       decide(sim, LOOK + 2 * DECISION);
     }
     move(raid.target);
+    for (const e of prey) sim.world.mut(e, Health).hitpoints = 0;
     const house = place(sim, HOME_TYPE, { x: EXPOSED.x + 24, y: EXPOSED.y }, FOE);
     sim.world.add(house, DefenceMode, {});
     decide(sim, LOOK + 3 * DECISION);
-    expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'defenceMode' });
+    expect(onlyRaid(sim)).toMatchObject({ state: 'acting', target: { entity: null, owner: null } });
   });
 
   it('hands its men back in the attacking stance once home', () => {

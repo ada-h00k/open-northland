@@ -4,11 +4,11 @@ import { aiControlEntity } from './control.js';
 
 /** What an operation is for. `assault` is the seat's marching wave (its mechanics live on the barracks'
  *  `WaveMarch`); `hold` is a band that takes and keeps an area the map rewards holding; `raid` is a small
- *  band sent at the enemy's gatherers; `rescue` is a band the seat's ships carry to one of its colonies to
- *  fight an enemy band there; `landing` is a wave carried over the sea by the seat's ships at a rival's
- *  land; `seaScout` is one ship with one soldier aboard sailing round the rival's island for sight. A new
- *  kind is one more entry and one more handler (`systems/computer-player/military/operations`); kinds open
- *  in this order. */
+ *  band sent at the enemy's workers and lone soldiers; `rescue` is a band the seat's ships carry to one of
+ *  its colonies to fight an enemy band there; `landing` is a wave carried over the sea by the seat's ships
+ *  at a rival's land; `seaScout` is one ship with one soldier aboard sailing round the rival's island for
+ *  sight. A new kind is one more entry and one more handler
+ *  (`systems/computer-player/military/operations`); kinds open in this order. */
 export const OPERATION_KINDS = ['assault', 'hold', 'raid', 'rescue', 'landing', 'seaScout'] as const;
 export type OperationKind = (typeof OPERATION_KINDS)[number];
 
@@ -63,11 +63,11 @@ export interface AssaultOperation extends OperationBase {
 
 export interface RaidOperation extends OperationBase {
   kind: 'raid';
-  /** The flank waypoints the band walks before it strikes, and the index of the one it walks to; on the
-   *  way home, how many of them it has yet to walk back through. */
+  /** The waypoints of the way the band is on, to its target or home, and the index of the one it walks to;
+   *  past the last it walks to the end itself. */
   waypoints: HalfCellNode[];
   leg: number;
-  /** The head count it set out with, for its losses. */
+  /** The head count it set out with less the hurt it sent home, for its losses. */
   startMen: number;
   /** The enemy people it was ordered to strike, ascending id. */
   struck: Entity[];
