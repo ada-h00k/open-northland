@@ -148,8 +148,8 @@ describe('a computer seat of a nation with one tower', () => {
     }
   });
 
-  it('lifts an original tower its map gave it, and learns nothing for the tier without one', () => {
-    const sim = openSeat(singleTowerContent());
+  it('lifts an original tower its map gave it once its archers need the posts, and learns nothing for the tier without one', () => {
+    const sim = openSeat(singleTowerContent(armedContent()));
     discoverTechnology(sim.world, SEAT, VIKING, 'job', UPPER_TOWER_JOB);
     expect(stepStatus(sim, LIFT, contextOf(sim))).toBe('skip');
     sim.enqueueSetup({
@@ -164,6 +164,8 @@ describe('a computer seat of a nation with one tower', () => {
     setStockAmount(sim.world, entityOfBuilding(sim, HQ_TYPE), WOOD, LIFT_WOOD);
     const tower = entityOfBuilding(sim, LOWER_TOWER_TYPE);
     expect(stepStatus(sim, LIFT, contextOf(sim))).toBe('unmet');
+    spawnMen(sim, SINGLE_TOWER_ARCHERS + 1, BOWMAN);
+    sim.step();
     expect(decide(sim)).toContainEqual({
       kind: 'upgradeBuilding',
       building: tower,

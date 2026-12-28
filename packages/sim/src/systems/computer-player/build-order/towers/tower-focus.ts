@@ -3,10 +3,10 @@ import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
+import { isTowerType } from '../../../readviews/index.js';
 import { isServedConstructionSite } from '../../../settlers/targets/index.js';
 import { computerProfileOf } from '../../difficulty.js';
 import { peaceDeadlineTick } from '../../military/deadline.js';
-import { TOWER_CONTENT_IDS } from '../ground/front.js';
 import { towersWanted } from './tower-defence.js';
 
 /** How many towers have every builder on them under peace (owner ruling: the economy first, the first tower about
@@ -22,8 +22,8 @@ export function towerFocusSite(world: World, ctx: SystemContext, owned: readonly
   let shut: Entity | null = null;
   let standing = 0;
   for (const e of owned) {
-    const id = index.buildings.get(world.get(e, Building).buildingType)?.id;
-    if (id === undefined || !TOWER_CONTENT_IDS.includes(id)) continue;
+    const type = index.buildings.get(world.get(e, Building).buildingType);
+    if (type === undefined || !isTowerType(type)) continue;
     if (world.has(e, Upgrading)) shut ??= e;
     if (isBuilt(world, e) || world.has(e, Upgrading)) standing++;
     else if (site === null && isServedConstructionSite(world, ctx.content, e)) site = e;

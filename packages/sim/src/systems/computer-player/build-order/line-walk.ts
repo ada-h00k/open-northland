@@ -4,12 +4,12 @@ import type { Entity, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { buildingTypeByContentId } from '../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../context.js';
-import { houseLookOf } from '../../readviews/index.js';
+import { houseLookOf, isTowerType } from '../../readviews/index.js';
 import { technologyReach } from '../technology/reach.js';
 import { technologyTable } from '../technology/requirements.js';
 import { ACTS, PASSED_OVER, passesOver, searchVerdict, type Verdict } from './commands.js';
 import type { BuildDecision } from './decision.js';
-import { TOWER_CONTENT_IDS, towerUpgradeWaits } from './ground/front.js';
+import { towerUpgradeWaits } from './ground/front.js';
 import { placementSpot, siteCommand } from './ground/placement.js';
 import { laneTiers, type OpenLane } from './lanes.js';
 import {
@@ -317,7 +317,7 @@ export class LineWalk {
   private towerWaits(entry: Extract<BuildOrderEntry, { kind: 'upgrade' }>): boolean {
     const { world, ctx, player, owned } = this.at;
     const target = buildingTypeByContentId(ctx.content, entry.building);
-    if (target === undefined || !TOWER_CONTENT_IDS.includes(target.id)) return false;
+    if (target === undefined || !isTowerType(target)) return false;
     const lower = ctx.content.buildings.find((type) => type.upgradeTarget === target.typeId);
     const wish = towersWanted(world, ctx, player, owned);
     return lower !== undefined && !towerUpgradePays(world, ctx, player, owned, lower, wish);

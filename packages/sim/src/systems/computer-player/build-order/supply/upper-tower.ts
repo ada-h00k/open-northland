@@ -7,10 +7,10 @@ import { builtTowers, garrisonSlots } from '../../../ai-shared/military/defence/
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
+import { isTowerType } from '../../../readviews/index.js';
 import { computerProfileOf } from '../../difficulty.js';
 import { homeStockOf } from '../../home-stock.js';
 import { seatBillsOf } from '../../seat-bills.js';
-import { TOWER_CONTENT_IDS } from '../ground/front.js';
 import { sitesClaims } from './upgrade-supply.js';
 
 // When a hard seat raises its towers at the upper tier (owner ruling: the lower tower goes up where the upper
@@ -104,8 +104,8 @@ export function standingTowers(world: World, ctx: SystemContext, owned: readonly
   const index = contentIndex(ctx.content);
   let standing = 0;
   for (const e of owned) {
-    const id = index.buildings.get(world.get(e, Building).buildingType)?.id;
-    if (id !== undefined && TOWER_CONTENT_IDS.includes(id) && isBuilt(world, e)) standing++;
+    const type = index.buildings.get(world.get(e, Building).buildingType);
+    if (type !== undefined && isTowerType(type) && isBuilt(world, e)) standing++;
   }
   return standing;
 }

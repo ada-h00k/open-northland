@@ -9,7 +9,6 @@ import {
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
-import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import {
   HOLD_FORT_MARGIN_POINTS,
   holdAreaOf,
@@ -26,9 +25,8 @@ import { isManningPost } from '../../../conflict/tower-post.js';
 import type { SystemContext } from '../../../context.js';
 import { placementProbe } from '../../../footprint/index.js';
 import { buildingEnabled } from '../../../progression/availability.js';
-import { placingHouse } from '../../../readviews/index.js';
+import { nationTowers, placingHouse } from '../../../readviews/index.js';
 import { assignedWorkers } from '../../../stores/assigned-workers.js';
-import { TOWER_CONTENT_IDS } from '../../build-order/ground/front.js';
 import { siteCommand } from '../../build-order/ground/placement.js';
 import { homeStockOf } from '../../home-stock.js';
 import type { IntentArea } from '../../knowledge/map-intent/index.js';
@@ -91,7 +89,10 @@ export function fortTower(env: OperationEnv, area: IntentArea, post: HalfCellNod
   const paper = anyPaper(world, seat);
   const tribe = playerPlacementTribes(world, seat)?.[0];
   if (tribe === undefined) return null;
-  const type = fortType(ctx, (tier) => paper !== null || buildingEnabled(world, ctx, seat, tribe, tier));
+  // The highest tower of the nation's the seat may raise: a paper raises any, as cheaply as the lowest.
+  const type = [...nationTowers(ctx.content, tribe)]
+    .reverse()
+    .find(({ typeId }) => paper !== null || buildingEnabled(world, ctx, seat, tribe, typeId));
   if (type === undefined) return null;
   const standing = holdForts(world, ctx, seat);
   if (standing.length >= HOLD_FORT_TOWERS) return null;
@@ -137,13 +138,4 @@ export function fortCrew(
 
 function anyPaper(world: World, seat: number): Paper | null {
   return playerPaperSlots(world, seat).find((slot) => slot?.kind === 'placeAny') ?? null;
-}
-
-/** The highest tower tier of the content the seat `may` raise: a paper raises any, as cheaply as the lowest. */
-function fortType(ctx: SystemContext, may: (tier: number) => boolean): BuildingType | undefined {
-  for (let i = TOWER_CONTENT_IDS.length - 1; i >= 0; i--) {
-    const type = buildingTypeByContentId(ctx.content, TOWER_CONTENT_IDS[i] as string);
-    if (type !== undefined && may(type.typeId)) return type;
-  }
-  return undefined;
 }
