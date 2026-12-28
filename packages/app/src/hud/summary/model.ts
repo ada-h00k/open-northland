@@ -23,8 +23,8 @@ export interface SummaryCategorySpec {
   readonly id: SummaryCategoryId;
   /** The good whose icon stands for the category on the bar. */
   readonly icon: string;
-  /** The goods the breakdown lists, in reading order, one array per column. A listed good with
-   *  nothing on hand still shows, as a zero. */
+  /** The goods the breakdown lists, in reading order, one array per column. With none on hand, a good
+   *  the seat's nation makes still shows, as a zero, and any other is left out. */
   readonly columns: readonly (readonly string[])[];
 }
 
@@ -34,7 +34,8 @@ export interface SummaryCategorySpec {
  * A stocked good outside every list joins "other", so nothing on hand goes unreported. Food lists the
  * two edibles the larders slot (`food_simple`, `food_extra`) rather than the dishes: a dish still in
  * its bakery or farm is counted as the edible it leaves as (`EDIBLE_FORM_BY_DISH`), so bread never
- * shows beside the loaf it becomes, and candy never doubles the cake it shares a name with.
+ * shows beside the loaf it becomes, and candy never doubles the cake it shares a name with. A good no
+ * nation makes is not listed: a zero of it says nothing.
  */
 export const SUMMARY_CATEGORIES: readonly SummaryCategorySpec[] = [
   {
@@ -71,36 +72,23 @@ export const SUMMARY_CATEGORIES: readonly SummaryCategorySpec[] = [
   {
     id: 'equipment',
     icon: 'shoes',
-    columns: [['shoes', 'tool_wooden', 'tool_iron', 'crockery', 'furniture']],
+    columns: [['shoes', 'tool_wooden', 'tool_iron', 'parchment', 'crockery', 'furniture']],
   },
   {
     id: 'other',
     icon: 'amulet_strength',
     columns: [
-      [
-        'herb',
-        'potion_food_small',
-        'potion_food_big',
-        'potion_stamina_small',
-        'potion_stamina_big',
-        'potion_heal_small',
-        'potion_heal_big',
-      ],
-      [
-        'coin',
-        'amulet_food',
-        'amulet_stamina',
-        'amulet_strength',
-        'amulet_defense',
-        'amulet_crithit',
-        'amulet_speed',
-      ],
+      ['herb', 'potion_heal_big', 'balm_heal', 'potion_agility', 'potion_berserker', 'poison', 'greek_fire'],
+      ['coin', 'amulet_strength', 'amulet_defense', 'amulet_crithit', 'amulet_speed', 'amulet_wanderer'],
     ],
   },
 ];
 
-/** The category an unlisted good falls into. */
+/** The category an unlisted good falls into, but for those of {@link UNLISTED_HOME}. */
 const UNLISTED_CATEGORY: SummaryCategoryId = 'other';
+/** Unlisted goods with a category of their own. A hunter hut's game is cut up where it lies, so only
+ *  the pieces waiting there are worth a row. */
+const UNLISTED_HOME: Readonly<Record<string, SummaryCategoryId>> = { game: 'food' };
 /** Working stock and live herds are shown by their buildings, not as goods on the bar. */
 export const HIDDEN_GOODS: ReadonlySet<string> = new Set(['water', 'sheep', 'cattle', 'goats', 'camels']);
 const LISTED_GOODS: ReadonlySet<string> = new Set(SUMMARY_CATEGORIES.flatMap((c) => c.columns.flat()));
@@ -176,12 +164,14 @@ export interface SummaryCategory {
 /**
  * The seat's stock by category, in the fixed row order. `goodIdOf` names a stock entry's good; an
  * entry it cannot name is not a good the catalog knows and is left out, as is a {@link HIDDEN_GOODS}
- * entry, and a dish is tallied under the edible it becomes. Unlisted goods with stock are appended to
- * the shorter column of {@link UNLISTED_CATEGORY} (the first on a tie), in the model's ascending-id order.
+ * entry, and a dish is tallied under the edible it becomes. A listed good with nothing on hand shows
+ * only where the seat's nation makes it (`madeHere`). Unlisted goods with stock are appended to the
+ * shorter column of their category (the first on a tie), in the model's ascending-id order.
  */
 export function summaryStocks(
   model: HudModel,
   goodIdOf: (goodType: number) => string | undefined,
+  madeHere: (goodId: string) => boolean,
 ): readonly SummaryCategory[] {
   const amounts = new Map<string, number>();
   for (const { goodType, amount } of model.stocks) {
@@ -196,11 +186,14 @@ export function summaryStocks(
 
   return SUMMARY_CATEGORIES.map((category) => {
     const columns = category.columns.map((column) =>
-      column.map((goodId) => ({ goodId, amount: amounts.get(goodId) ?? 0 })),
+      column
+        .map((goodId) => ({ goodId, amount: amounts.get(goodId) ?? 0 }))
+        .filter(({ goodId, amount }) => amount > 0 || madeHere(goodId)),
     );
-    if (category.id === UNLISTED_CATEGORY && unlisted.length > 0) {
+    const own = unlisted.filter(({ goodId }) => (UNLISTED_HOME[goodId] ?? UNLISTED_CATEGORY) === category.id);
+    if (own.length > 0) {
       const shortest = columns.reduce((best, column) => (column.length < best.length ? column : best));
-      shortest.push(...unlisted);
+      shortest.push(...own);
     }
     const total = columns.flat().reduce((sum, row) => sum + row.amount, 0);
     return { id: category.id, total, columns };

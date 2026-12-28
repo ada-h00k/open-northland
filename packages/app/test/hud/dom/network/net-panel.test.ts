@@ -431,7 +431,12 @@ describe('the speed bar', () => {
     const plane = mountPlane();
     const pressed: string[] = [];
     const bar = createHudSystemBar(plane, {
-      summary: { paintGood: () => {}, goodIdOf: () => undefined, goodLabel: (id) => id },
+      summary: {
+        paintGood: () => {},
+        goodIdOf: () => undefined,
+        goodLabel: (id) => id,
+        madeHere: () => true,
+      },
       onPauseToggle: () => pressed.push('pause'),
       onSpeed: (running) => pressed.push(running),
       onMenu: () => undefined,
@@ -465,7 +470,12 @@ describe('the speed bar', () => {
       },
     });
     const bar = createHudSystemBar(plane, {
-      summary: { paintGood: () => {}, goodIdOf: () => undefined, goodLabel: (id) => id },
+      summary: {
+        paintGood: () => {},
+        goodIdOf: () => undefined,
+        goodLabel: (id) => id,
+        madeHere: () => true,
+      },
       onPauseToggle: () => speed.togglePause(),
       onSpeed: (running) => speed.setRunning(running),
       onMenu: () => undefined,

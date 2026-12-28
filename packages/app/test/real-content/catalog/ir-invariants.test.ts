@@ -86,6 +86,20 @@ describe.runIf(hasRealIr())('real IR invariants', () => {
     for (const id of listed) expect(ids, `summary good '${id}' missing`).toContain(id);
   });
 
+  it('every good a nation makes and a warehouse keeps has its row on the summary bar', async () => {
+    // An unlisted good shows only while some is on hand, so its own nation would not see it at zero.
+    const { real } = await loadContentUnderTest();
+    const kept = new Set(
+      real.buildings.filter((b) => b.kind === 'storage').flatMap((b) => b.stock.map((slot) => slot.goodType)),
+    );
+    const made = new Set(
+      real.tribes.flatMap((t) => t.jobEnables.flatMap((e) => (e.kind === 'good' ? [e.targetId] : []))),
+    );
+    const known = new Set([...SUMMARY_CATEGORIES.flatMap((c) => c.columns.flat()), ...HIDDEN_GOODS]);
+    const missing = real.goods.filter((g) => made.has(g.typeId) && kept.has(g.typeId) && !known.has(g.id));
+    expect(missing.map((g) => g.id)).toEqual([]);
+  });
+
   it('every vehicle yard pairs with one vehicle good, which some workshop lists as a product', async () => {
     // Vehicles are yard-built: each `vehicle`-kind house spawns a type the vehicle table carries and is
     // opened by exactly one good, and a joinery lists that good among its products (`logicproduction`)

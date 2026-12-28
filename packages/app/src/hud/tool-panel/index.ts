@@ -175,6 +175,8 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly bindings: KeyBindings;
   /** The nations the seat may build houses of, its own first; the construction window reads it a tick. */
   readonly buildTribes: () => readonly number[];
+  /** Whether one of those nations makes the good; the summary bar reads it a tick. */
+  readonly makesGood: (goodType: number) => boolean;
   /** The looks the construction window offers and the admin tool stands. */
   readonly houseLooks: HouseLookSource;
   /** Bumped when an answer the construction window reads changes: availability, nations or papers. */
@@ -913,6 +915,10 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
         goodLabel: (goodId) => {
           const typeId = goodTypeById.get(goodId);
           return (typeId === undefined ? undefined : opts.goodLabel(typeId)) ?? goodId;
+        },
+        madeHere: (goodId) => {
+          const typeId = goodTypeById.get(goodId);
+          return typeId !== undefined && opts.makesGood(typeId);
         },
       },
       onPauseToggle: () => ctx.cue(speed.togglePause() ? 'confirm' : 'fail'),

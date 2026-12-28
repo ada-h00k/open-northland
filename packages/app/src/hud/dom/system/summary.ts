@@ -19,6 +19,9 @@ export interface HudSummaryDeps {
   readonly goodIdOf: (goodType: number) => string | undefined;
   /** A good's localized name by string id. */
   readonly goodLabel: (goodId: string) => string;
+  /** Whether the shown seat's nation makes the good; one that does not sees its row only while the
+   *  stock holds some. */
+  readonly madeHere: (goodId: string) => boolean;
 }
 
 /** The counters left of the clock: the men and women, then the five stock categories, each with a
@@ -228,7 +231,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
       setRow(girlsRow, population.girls);
       setRow(boysRow, population.boys);
       setRow(totalRow, population.total);
-      const stocks = summaryStocks(model, deps.goodIdOf);
+      const stocks = summaryStocks(model, deps.goodIdOf, deps.madeHere);
       categories.forEach((category, i) => {
         const stock = stocks[i];
         if (stock === undefined) return;

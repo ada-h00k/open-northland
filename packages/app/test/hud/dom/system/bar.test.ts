@@ -9,7 +9,12 @@ afterEach(() => {
 });
 
 const barDeps = () => ({
-  summary: { paintGood: () => {}, goodIdOf: () => undefined, goodLabel: (goodId: string) => goodId },
+  summary: {
+    paintGood: () => {},
+    goodIdOf: () => undefined,
+    goodLabel: (goodId: string) => goodId,
+    madeHere: () => true,
+  },
   onPauseToggle: () => {},
   onSpeed: () => {},
   onMenu: () => {},

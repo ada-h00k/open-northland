@@ -40,9 +40,19 @@ const TYPE_BY_ID = new Map<string, number>([
   ['goats', 59],
   ['chest', 64],
   ['water', 101],
+  ['parchment', 77],
+  ['beer', 74],
+  ['spice', 78],
+  ['game', 84],
 ]);
 const ID_BY_TYPE = new Map([...TYPE_BY_ID].map(([id, type]) => [type, id] as const));
 const goodIdOf = (goodType: number): string | undefined => ID_BY_TYPE.get(goodType);
+/** A nation making every good but `foreign`. */
+const makesAllBut =
+  (...foreign: readonly string[]) =>
+  (goodId: string): boolean =>
+    !foreign.includes(goodId);
+const makesAll = makesAllBut();
 const typeOf = (goodId: string): number => {
   const type = TYPE_BY_ID.get(goodId);
   if (type === undefined) throw new Error(`no type for ${goodId}`);
@@ -108,11 +118,12 @@ describe('summaryStocks', () => {
         ],
       ),
       goodIdOf,
+      makesAll,
     );
     const other = out[4];
     expect(other?.total).toBe(4);
-    // Both columns list seven goods, so the tie sends the extra to the first one.
-    expect(other?.columns[0]?.at(-1)).toEqual({ goodId: 'chest', amount: 1 });
+    // The amulets' column is the shorter one, so the extra goes there.
+    expect(other?.columns[1]?.at(-1)).toEqual({ goodId: 'chest', amount: 1 });
     expect(
       out.flatMap((c) => c.columns.flat()).some((row) => row.goodId === 'chest' && row.amount === 0),
     ).toBe(false);
@@ -132,6 +143,7 @@ describe('summaryStocks', () => {
         ],
       ),
       goodIdOf,
+      makesAll,
     );
     const food = out[0];
     expect(food?.total).toBe(30);
@@ -146,6 +158,34 @@ describe('summaryStocks', () => {
       ['spice', 0],
     ]);
     expect(out[4]?.total).toBe(0);
+  });
+});
+
+describe('summaryStocks by nation', () => {
+  const foodRows = (stocks: readonly StockCount[]) =>
+    summaryStocks(model([], stocks), goodIdOf, makesAllBut('beer', 'spice'))[0]?.columns[0]?.map((row) => [
+      row.goodId,
+      row.amount,
+    ]);
+
+  it('leaves out a good the nation does not make until the stock holds some, in its own place', () => {
+    expect(foodRows([])?.map(([goodId]) => goodId)).toEqual([
+      'wheat',
+      'flour',
+      'food_simple',
+      'food_extra',
+      'honey',
+      'mead',
+    ]);
+    expect(foodRows([{ goodType: typeOf('beer'), amount: 2 }])?.slice(-2)).toEqual([
+      ['mead', 0],
+      ['beer', 2],
+    ]);
+  });
+
+  it('counts the game waiting in a hunter hut under food, and lists none without any', () => {
+    expect(foodRows([{ goodType: typeOf('game'), amount: 3 }])?.at(-1)).toEqual(['game', 3]);
+    expect(foodRows([])?.some(([goodId]) => goodId === 'game')).toBe(false);
   });
 });
 
