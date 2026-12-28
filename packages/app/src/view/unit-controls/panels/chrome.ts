@@ -88,6 +88,7 @@ const UNANSWERED_STATUS: UnlockStatus = {
   enablingJobs: [],
   requiredJobs: [],
   requiredGoods: [],
+  requiredWorks: [],
 };
 
 type GateMode = Extract<PlayerCommand, { kind: 'setPalisadeGateMode' }>['mode'];

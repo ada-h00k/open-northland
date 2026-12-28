@@ -358,7 +358,18 @@ toBuildHouseNeedGood 8 9 6
 `),
     { file: 'synthetic.ini' },
   );
-  expect(tribe?.technology?.houses).toEqual([{ house: 8, jobs: [4, 7], goods: [2, 9, 6] }]);
+  expect(tribe?.technology?.houses).toEqual([{ house: 8, jobs: [4, 7], goods: [2, 9, 6], works: [] }]);
+});
+
+it('reads the works a house waits for, and refuses a line without its numbers', () => {
+  const read = (lines: string) =>
+    extractTribes(parseIniSections(`[tribetype]\ntype 3\n${lines}`), { file: 'synthetic.ini' })[0]?.technology
+      ?.houses;
+  expect(read('toBuildHouseNeedJob 8 4\ntoBuildHouseNeedWorks 8 40 23\n')).toEqual([
+    { house: 8, jobs: [4], goods: [], works: [{ amount: 40, experienceTypes: [23] }] },
+  ]);
+  expect(() => read('toBuildHouseNeedWorks 8 40\n')).toThrow(/lacks its whole numbers/);
+  expect(() => read('toBuildHouseNeedWorks 8 many 23\n')).toThrow(/lacks its whole numbers/);
 });
 
 it('reads the houses that open another beside its own requirements, whichever row comes first', () => {

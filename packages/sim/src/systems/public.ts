@@ -278,14 +278,11 @@ export {
   defencePoints,
   experiencePercent,
   experiencePercentWithPractice,
-  experienceRepeats,
   FIGHT_EXPERIENCE_DEALT_PCT_AT_FULL,
   FIGHT_EXPERIENCE_TAKEN_PCT_AT_FULL,
   FIRST_WORK_WEIGHT,
   LAST_WORK_WEIGHT,
   personalFightPoints,
-  rawXpForRepeats,
-  requirementRepeats,
   shelterAimPoints,
   withDealtBonuses,
   withFightExperience,
@@ -348,8 +345,13 @@ export {
   tribePractisesAt,
 } from './progression/practice.js';
 export { underExperienceLimit } from './progression/raise-limit.js';
+export {
+  experienceRepeats,
+  neededRepeats,
+  rawXpForRepeats,
+  requirementRepeats,
+} from './progression/repeats.js';
 export { foreignPeopleNation } from './progression/tribe-unlocks.js';
-export { neededRepeats } from './progression/unlocks.js';
 export {
   SCOUT_SIGHT_AT_FULL_NODES,
   scoutSightBonusAt,

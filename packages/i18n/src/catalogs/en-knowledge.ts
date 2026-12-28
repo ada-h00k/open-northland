@@ -276,6 +276,7 @@ export const enKnowledge = {
       discover: 'Required discoveries',
       discoverJobs: 'Professions',
       discoverGoods: 'Goods',
+      discoverWorks: 'Practice',
       discoverHouses: 'Or the building',
       discoverAll: 'All requirements ({count})',
       ownGoodNote: '(experience, not stock)',

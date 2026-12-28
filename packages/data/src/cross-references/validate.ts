@@ -249,6 +249,7 @@ function checkTribes(set: ContentSet, ids: IdSets): string[] {
     types.add(weapon.typeId);
   }
   const animalTribes = new Set(set.animals.map((animal) => animal.tribeType));
+  const experienceIds = new Set(set.jobExperience.map((track) => track.typeId));
   for (const t of set.tribes) {
     // Wildlife is the tribe an `[animaltype]` record names, and no other kind holds one.
     if ((t.kind === 'animal') !== animalTribes.has(t.typeId))
@@ -318,6 +319,11 @@ function checkTribes(set: ContentSet, ids: IdSets): string[] {
         else if (openerRow.openedBy !== undefined)
           errors.push(`tribe "${t.id}" house ${row.house} is opened by ${opener}, itself opened by a house`);
       }
+      for (const track of row.works.flatMap((works) => works.experienceTypes))
+        if (!experienceIds.has(track))
+          errors.push(
+            `tribe "${t.id}" house ${row.house} requires works on unknown experience track ${track}`,
+          );
     }
     for (const r of t.jobRequirements) {
       const target = JOB_REQUIREMENT_TARGET[r.target];

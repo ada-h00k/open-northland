@@ -71,6 +71,8 @@ export interface KnowledgeNamedId {
 export interface KnowledgeTech {
   readonly jobs: readonly KnowledgeNamedId[];
   readonly goods: readonly KnowledgeNamedId[];
+  /** Works one person must have done. */
+  readonly works: readonly KnowledgeRequirement[];
   /** The buildings whose discovery opens this one too, whatever of the above is missing. */
   readonly houses: readonly KnowledgeHouseOpener[];
 }
@@ -291,6 +293,8 @@ export type KnowledgeStatus =
       readonly goods: readonly number[];
       /** The buildings this seat may have whose discovery opens it instead. */
       readonly houses: readonly KnowledgeNamedId[];
+      /** Nobody has done the works a house asks for. */
+      readonly lacksWorks: boolean;
     }
   | { readonly kind: 'mapForbidden' };
 

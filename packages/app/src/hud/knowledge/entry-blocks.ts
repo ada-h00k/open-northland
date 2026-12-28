@@ -313,18 +313,20 @@ export function missingTech(
   tech: KnowledgeTech,
   status: KnowledgeStatus,
 ): KnowledgeTech {
-  if (status.kind !== 'locked') return { jobs: [], goods: [], houses: [] };
+  if (status.kind !== 'locked') return { jobs: [], goods: [], works: [], houses: [] };
   // A discovery list names a meal by its dish.
   const goods = new Set(status.goods.map((id) => base.goodByType.get(id)?.typeId ?? id));
   return {
     jobs: tech.jobs.filter(({ id }) => status.jobs.includes(id)),
     goods: tech.goods.filter(({ id }) => goods.has(id)),
+    works: status.lacksWorks ? tech.works : [],
     houses: tech.houses.filter(({ house }) => status.houses.some(({ id }) => id === house)),
   };
 }
 
 /** The discoveries `tech` asks for: a house that opens the building instead is none. */
-export const techSize = (tech: KnowledgeTech): number => tech.jobs.length + tech.goods.length;
+export const techSize = (tech: KnowledgeTech): number =>
+  tech.jobs.length + tech.goods.length + tech.works.length;
 
 export type JobFamily = 'hero' | 'soldier' | 'trade';
 

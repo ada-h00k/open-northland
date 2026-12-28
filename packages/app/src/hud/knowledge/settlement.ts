@@ -53,6 +53,7 @@ export function knowledgeStatusOf(
       const name = technologyName(content, 'house', id);
       return name === undefined ? [] : [{ id, name }];
     }),
+    lacksWorks: status.requiredWorks.length > 0,
   };
 }
 

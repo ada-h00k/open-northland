@@ -1,4 +1,4 @@
-import type { ContentSet, JobRequirementTarget, TribeType } from '@open-northland/data';
+import type { ContentSet, HouseWorks, JobRequirementTarget, TribeType } from '@open-northland/data';
 import { contentIndex } from '../../../core/content-index.js';
 import { isFighterJob, isSchoolType } from '../../readviews/index.js';
 
@@ -22,7 +22,7 @@ export interface CreditedTrack {
   readonly work: CreditingWork;
 }
 
-/** One `needfor*` row: `amount` repeats summed over `tracks`, all on one man. */
+/** One `needfor*` row or a house's works: `amount` repeats summed over `tracks`, all on one man. */
 export interface NeedRow {
   readonly amount: number;
   readonly tracks: readonly CreditedTrack[];
@@ -48,11 +48,12 @@ export interface DiscoveryGate {
   readonly school: SchoolCourse | null;
 }
 
-/** The jobs and goods a house's technology row asks for, each with its gate. */
+/** The jobs and goods a house's technology row asks for, each with its gate, and the works. */
 export interface BuildingRequirement {
   readonly house: number;
   readonly jobs: readonly DiscoveryGate[];
   readonly goods: readonly DiscoveryGate[];
+  readonly works: readonly NeedRow[];
   /** The houses whose discovery opens this one too, whatever its gates. */
   readonly openedBy: readonly number[];
 }
@@ -102,6 +103,7 @@ function buildTable(content: ContentSet, tribe: TribeType): TechnologyTable {
       house: row.house,
       jobs: row.jobs.map((id) => gateOf('job', id)),
       goods: row.goods.map((id) => gateOf('good', id)),
+      works: row.works.map((works) => needRow(content, works)),
       openedBy: row.openedBy ?? [],
     });
   }
@@ -127,8 +129,7 @@ function discoveryGate(
   for (const row of tribe.jobRequirements) {
     if (fighter || row.target !== kind || row.targetId !== typeId) continue;
     if (row.requirement === 'train') taught = true;
-    else if (row.amount > 0 && row.experienceTypes.length > 0)
-      needs.push({ amount: row.amount, tracks: row.experienceTypes.map((id) => creditedTrack(content, id)) });
+    else if (row.amount > 0 && row.experienceTypes.length > 0) needs.push(needRow(content, row));
   }
   return {
     kind,
@@ -137,6 +138,10 @@ function discoveryGate(
     needs,
     school: taught ? { schools: schoolTypes(content) } : null,
   };
+}
+
+function needRow(content: ContentSet, row: Pick<HouseWorks, 'amount' | 'experienceTypes'>): NeedRow {
+  return { amount: row.amount, tracks: row.experienceTypes.map((id) => creditedTrack(content, id)) };
 }
 
 function creditedTrack(content: ContentSet, trackId: number): CreditedTrack {

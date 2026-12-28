@@ -53,6 +53,14 @@ export const JobRequirement = z.strictObject({
 });
 export type JobRequirement = z.infer<typeof JobRequirement>;
 
+/** Works a house waits for (`toBuildHouseNeedWorks <house> <amount> <expType>...`): `amount` repeats summed over
+ *  `experienceTypes`, all done by one person. Our rule. */
+export const HouseWorks = z.strictObject({
+  amount: z.number().int().positive(),
+  experienceTypes: z.array(TypeId).min(1),
+});
+export type HouseWorks = z.infer<typeof HouseWorks>;
+
 /** A monster's fight rules, the same for every form of its tribe. Unset fields keep the common person's
  *  hitpoints, DEFEND start and bare hide. */
 export const MonsterRules = z.strictObject({
@@ -219,6 +227,7 @@ export const TribeRecord = z.strictObject({
           house: TypeId,
           jobs: z.array(TypeId),
           goods: z.array(TypeId),
+          works: z.array(HouseWorks).default([]),
           /** `houseEnablesHouse <opener> <house>`: the houses whose own discovery opens this one too, whatever
            *  of `jobs` and `goods` is still missing. Our rule. */
           openedBy: z.array(TypeId).min(1).optional(),

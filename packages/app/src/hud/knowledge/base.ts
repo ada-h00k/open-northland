@@ -14,6 +14,7 @@ import {
   type BuildingType,
   type ContentSet,
   type GoodQuantity,
+  type HouseWorks,
   type JobType,
   jobsTakingPosts,
   type ObjectHelp,
@@ -273,6 +274,7 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
     madeGood: r.outputs[0]?.goodType ?? null,
     fallbackTicks: r.ticks,
   });
+  const requirementOf = requirementNamer(content);
   const techOf = (house: number): KnowledgeTech | null => {
     const row = techRows.get(house);
     return row === undefined
@@ -281,6 +283,7 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
           jobs: row.jobs.map((id) => ({ id, name: jobNameByType(id) })),
           goods: row.goods.map((id) => ({ id: shownType(id), name: goodNameOf(id) })),
           houses: openers.get(house) ?? [],
+          works: row.works.map((works) => requirementOf('need', works)),
         };
   };
   const houses = nationHouses({ content, shownQuantities });
@@ -403,10 +406,21 @@ function peopleRows<Row>(
   );
 }
 
-function buildRequirements(joins: Joins): Requirements {
-  const { content } = joins;
+/** A threshold as Knowledge names it: its tracks and the jobs whose practice counts toward it. */
+function requirementNamer(content: ContentSet) {
   const experienceName = experienceNamer(content);
   const trackJob = new Map(content.jobExperience.map((track) => [track.typeId, track.jobType]));
+  return (route: KnowledgeRequirement['route'], row: HouseWorks): KnowledgeRequirement => ({
+    route,
+    amount: row.amount,
+    experience: row.experienceTypes.flatMap((id) => experienceName(id) ?? []),
+    fromJobs: [...new Set(row.experienceTypes.flatMap((id) => trackJob.get(id) ?? []))],
+  });
+}
+
+function buildRequirements(joins: Joins): Requirements {
+  const { content } = joins;
+  const requirementOf = requirementNamer(content);
   const rows: Requirements = { job: new Map(), good: new Map() };
   const tribeRows = peopleRows(
     joins,
@@ -419,12 +433,7 @@ function buildRequirements(joins: Joins): Requirements {
     const table = rows[r.target];
     const held = table.get(r.targetId) ?? [];
     table.set(r.targetId, held);
-    held.push({
-      route: r.requirement,
-      amount: r.amount,
-      experience: r.experienceTypes.flatMap((id) => experienceName(id) ?? []),
-      fromJobs: [...new Set(r.experienceTypes.flatMap((id) => trackJob.get(id) ?? []))],
-    });
+    held.push(requirementOf(r.requirement, r));
   }
   return rows;
 }

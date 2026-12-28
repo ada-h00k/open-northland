@@ -904,6 +904,13 @@ it.each([
   { house: 1, jobs: [UNKNOWN], goods: [], error: /requires unknown jobType 99/ },
   { house: 1, jobs: [], goods: [], openedBy: [UNKNOWN], error: /is opened by 99, which has no requirement/ },
   { house: 1, jobs: [], goods: [], openedBy: [1], error: /is opened by 1, itself opened by a house/ },
+  {
+    house: 1,
+    jobs: [],
+    goods: [],
+    works: [{ amount: 1, experienceTypes: [UNKNOWN] }],
+    error: /works on unknown experience track 99/,
+  },
 ])('rejects dangling technology prerequisites: $error', ({ error, ...requirement }) => {
   expect(() =>
     parseWith({

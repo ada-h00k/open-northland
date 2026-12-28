@@ -19,7 +19,7 @@ import {
   schoolCourses,
   techSize,
 } from '../../../knowledge/entry-blocks.js';
-import { stepsText, wholeText } from '../../../knowledge/entry-format.js';
+import { practiceText, stepsText, wholeText } from '../../../knowledge/entry-format.js';
 import { houseMechanic } from '../../../knowledge/nation-mechanics.js';
 import { nationHasGood } from '../../../knowledge/nations.js';
 import { recipeTable } from './good.js';
@@ -231,6 +231,18 @@ function techRows(
     rows.goods.length === 0
       ? null
       : node('div', 'kn-tech', node('span', 'kn-tech__label', text.discoverGoods), links(goods)),
+    ...rows.works.map((row) =>
+      node(
+        'div',
+        'kn-tech',
+        node('span', 'kn-tech__label', text.discoverWorks),
+        node(
+          'span',
+          '',
+          practiceText(row, (job) => context.base.jobByType.get(job)?.name ?? null),
+        ),
+      ),
+    ),
     houses.length === 0
       ? null
       : node('div', 'kn-tech', node('span', 'kn-tech__label', text.discoverHouses), links(houses)),

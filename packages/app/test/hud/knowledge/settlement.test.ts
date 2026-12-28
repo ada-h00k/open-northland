@@ -11,6 +11,7 @@ const OPEN: UnlockStatus = {
   enablingJobs: [],
   requiredJobs: [],
   requiredGoods: [],
+  requiredWorks: [],
 };
 const BANNED: UnlockStatus = { ...OPEN, allowed: false, enabled: false };
 const LOCKED: UnlockStatus = {
@@ -32,10 +33,20 @@ describe('the settlement Knowledge reads', () => {
       jobs: [],
       goods: [GOOD.iron],
       houses: [],
+      lacksWorks: false,
     });
     expect(knowledgeStatusOf(content, { ...LOCKED, openedBy: [HOUSE.druid] })).toMatchObject({
       houses: [{ id: HOUSE.druid }],
     });
+  });
+
+  it('says when a house waits for the works of one person', () => {
+    const works: UnlockStatus = {
+      ...OPEN,
+      enabled: false,
+      requiredWorks: [{ jobs: [], current: 1, required: 2 }],
+    };
+    expect(knowledgeStatusOf(content, works)).toMatchObject({ kind: 'locked', lacksWorks: true });
   });
 
   it('never calls a tier a standing house may still rise to forbidden by the map', () => {

@@ -6,5 +6,6 @@ export * from './need-subject.js';
 export * from './pair-lift.js';
 export * from './practice.js';
 export * from './raise-limit.js';
+export * from './repeats.js';
 export * from './unlocks.js';
 export * from './walk-learning.js';

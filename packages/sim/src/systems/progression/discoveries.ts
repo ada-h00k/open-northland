@@ -1,7 +1,10 @@
 import { type ContentSet, houseDiscoveryGoods, type TribeType } from '@open-northland/data';
 import {
   AiControl,
+  CustomRules,
   discoverTechnology,
+  learningSlowdownFactor,
+  MAX_PLAYERS,
   MapPermissions,
   Owner,
   ownerOf,
@@ -23,8 +26,10 @@ import type { Component, Entity, World } from '../../ecs/world.js';
 import type { ContentContext, System } from '../context.js';
 import { declaresNoTrades } from '../readviews/index.js';
 import { personJobOf } from '../readviews/people/stage.js';
+import { worksDone, worksHolder } from './house-works.js';
 import {
   goodEnabled,
+  houseRaiseAllowed,
   jobAwaitsDiscovery,
   jobEnabled,
   openedByHouse,
@@ -98,10 +103,12 @@ function sameInput(a: DiscoveryInput | undefined, b: DiscoveryInput): boolean {
   );
 }
 
-/** The stores whose any change re-reads every settler: the gates a discovery reads, and the seats'
- *  unlocked tribes, since a settler of a tribe its seat has not unlocked is not walked at all. */
+/** The stores whose any change re-reads every settler: the gates a discovery reads, the learning slowdown
+ *  among them, and the seats' unlocked tribes, since a settler of a tribe its seat has not unlocked is not
+ *  walked at all. */
 const PERMISSION_INPUTS: readonly Component<unknown>[] = [
   AiControl,
+  CustomRules,
   ScriptUnlocks,
   MapPermissions,
   PlayerPlacementRules,
@@ -291,6 +298,36 @@ function allGoodsEnabled(
   return true;
 }
 
+type HouseRow = NonNullable<TribeType['technology']>['houses'][number];
+
+const workedHouses = new WeakMap<TribeType, readonly HouseRow[]>();
+
+/** The houses of `tribe` that wait for someone's works. */
+function workedHousesOf(tribe: TribeType): readonly HouseRow[] {
+  let rows = workedHouses.get(tribe);
+  if (rows === undefined) {
+    rows = tribe.technology?.houses.filter((row) => row.works.length > 0) ?? [];
+    workedHouses.set(tribe, rows);
+  }
+  return rows;
+}
+
+/** Whether nothing but its works keeps `row`'s house from `owner`. */
+function waitsForWorksAlone(
+  world: World,
+  ctx: ContentContext,
+  owner: number,
+  tribe: number,
+  row: HouseRow,
+): boolean {
+  return (
+    !technologyDiscovered(world, owner, tribe, 'house', row.house) &&
+    houseRaiseAllowed(world, ctx, owner, tribe, row.house) &&
+    allJobsEnabled(world, ctx, owner, tribe, row.jobs) &&
+    allGoodsEnabled(world, ctx, owner, tribe, row.goods)
+  );
+}
+
 /** Discoveries belong to the player and survive losing or retraining the worker who earned them. */
 export const technologySystem: System = (world, ctx) => {
   if (!professionProgressionEnabled(world)) return;
@@ -315,6 +352,7 @@ export const technologySystem: System = (world, ctx) => {
   if (memo.settledContent !== ctx.content || memo.settledGeneration !== technologyUnlockGeneration(world)) {
     settledHouses.clear();
   }
+  const slowdown = learningSlowdownFactor(world);
   let discoveries = 0;
   const discover = (
     entity: Entity | undefined,
@@ -338,6 +376,11 @@ export const technologySystem: System = (world, ctx) => {
       });
     return true;
   };
+  const openHouse = (entity: Entity, owner: number | undefined, tribe: number, house: number): boolean => {
+    const opened = discover(entity, owner, tribe, 'house', house);
+    for (const good of discoveryGoodsOf(ctx.content, house)) discover(entity, owner, tribe, 'good', good);
+    return opened;
+  };
   const advanceHouses = (entity: Entity, owner: number | undefined, tribeId: number): void => {
     const tribe = contentIndex(ctx.content).tribes.get(tribeId);
     if (tribe?.technology === undefined) return;
@@ -351,13 +394,12 @@ export const technologySystem: System = (world, ctx) => {
         if (!typeAllowed(world, ctx, owner, tribeId, 'house', row.house)) continue;
         if (
           !openedByHouse(world, ctx, owner, tribeId, row) &&
-          (!allJobsEnabled(world, ctx, owner, tribeId, row.jobs) ||
+          (row.works.length > 0 || // {@link openWorkedHouses}
+            !allJobsEnabled(world, ctx, owner, tribeId, row.jobs) ||
             !allGoodsEnabled(world, ctx, owner, tribeId, row.goods))
         )
           continue;
-        advanced = discover(entity, owner, tribeId, 'house', row.house) || advanced;
-        for (const good of discoveryGoodsOf(ctx.content, row.house))
-          discover(entity, owner, tribeId, 'good', good);
+        advanced = openHouse(entity, owner, tribeId, row.house) || advanced;
       }
     } while (advanced);
     if (discoveries !== before) return;
@@ -368,6 +410,27 @@ export const technologySystem: System = (world, ctx) => {
     }
     settled.add(tribeId);
   };
+  // The works may be anybody's, so these houses open past the walk, in tribe and seat order: whom a pass
+  // happens to walk, which a restored save does not share, then decides neither the tick nor the order.
+  const openWorkedHouses = (): void => {
+    let advanced: boolean;
+    do {
+      advanced = false;
+      for (const tribe of ctx.content.tribes) {
+        for (const row of workedHousesOf(tribe)) {
+          for (let owner = 0; owner < MAX_PLAYERS; owner++) {
+            if (!tribeUnlockedFor(world, owner, tribe.typeId)) continue;
+            if (!waitsForWorksAlone(world, ctx, owner, tribe.typeId, row)) continue;
+            const holder = worksHolder(world, ctx, owner, tribe.typeId, row.works);
+            if (holder === undefined) continue;
+            advanced = openHouse(holder, owner, tribe.typeId, row.house) || advanced;
+            advanceHouses(holder, owner, tribe.typeId);
+          }
+        }
+      }
+    } while (advanced);
+  };
+  let worksMayOpen = false;
   // Indexed, as the edge loops below: `for...of` allocates an iterator result per element on this path.
   for (let c = 0; c < candidates.length; c++) {
     const entity = candidates[c] as Entity;
@@ -407,8 +470,21 @@ export const technologySystem: System = (world, ctx) => {
         }
       }
     }
+    if (!worksMayOpen && owner !== undefined) {
+      worksMayOpen = workedHousesOf(tribe).some(
+        (row) =>
+          row.works.some((works) => worksDone(ctx, progress.experience, works, slowdown)) &&
+          waitsForWorksAlone(world, ctx, owner, s.tribe, row),
+      );
+    }
     advanceHouses(entity, owner, s.tribe);
   }
+  if (
+    worksMayOpen ||
+    memo.settledContent !== ctx.content ||
+    memo.settledGeneration !== technologyUnlockGeneration(world)
+  )
+    openWorkedHouses();
   memo.settledContent = ctx.content;
   memo.settledGeneration = technologyUnlockGeneration(world);
 };

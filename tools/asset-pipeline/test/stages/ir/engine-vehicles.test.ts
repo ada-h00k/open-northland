@@ -172,7 +172,7 @@ describe('an engine vehicle', () => {
       good: [WOOD, good?.typeId],
     });
     expect(byzantine?.technology?.houses).toEqual([
-      { house: yard?.typeId, jobs: [CARPENTER], goods: [WOOD, good?.typeId] },
+      { house: yard?.typeId, jobs: [CARPENTER], goods: [WOOD, good?.typeId], works: [] },
     ]);
     expect(byzantine?.jobEnables).toEqual(
       expect.arrayContaining([

@@ -11,7 +11,14 @@ const content = sandboxContent();
 const TRIBE = 1;
 /** More than one settler, so the picks go out as one group action. */
 const GROUP_SIZE = 3;
-const OPEN = { allowed: true, enabled: true, enablingJobs: [], requiredJobs: [], requiredGoods: [] };
+const OPEN = {
+  allowed: true,
+  enabled: true,
+  enablingJobs: [],
+  requiredJobs: [],
+  requiredGoods: [],
+  requiredWorks: [],
+};
 
 function collector(id: number): Ent {
   return {

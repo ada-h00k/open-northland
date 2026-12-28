@@ -197,6 +197,7 @@ export const deGame = {
     technologyRequires: 'Benötigte Entdeckungen:',
     technologyExperience: 'Erfordert Erfahrung oder Ausbildung',
     technologyGoodProgress: '{good} ({jobs}, Erfahrung {current}/{required})',
+    technologyWorksProgress: '{jobs} (Erfahrung {current}/{required})',
     technologyOrHouse: '{missing} oder das Gebäude: {houses}',
     signpost: 'Wegweiser',
     demolishSignpost: 'Diesen Wegweiser abreißen',

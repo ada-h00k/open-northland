@@ -197,6 +197,7 @@ export const ruGame = {
     technologyRequires: 'Необходимые открытия:',
     technologyExperience: 'Требуется опыт или обучение',
     technologyGoodProgress: '{good} ({jobs}, опыт {current}/{required})',
+    technologyWorksProgress: '{jobs} (опыт {current}/{required})',
     technologyOrHouse: '{missing} или здание: {houses}',
     signpost: 'Знак',
     demolishSignpost: 'Снести этот знак',

@@ -16,6 +16,7 @@ import { seatHuntsGame } from '../workforce/hunter.js';
 import {
   type CreditedTrack,
   type DiscoveryGate,
+  type NeedRow,
   type TechnologyTable,
   technologyTable,
 } from './requirements.js';
@@ -68,7 +69,11 @@ class TechnologyReach {
   private gatesReached(house: number): boolean {
     const row = this.table.houses.get(house);
     if (row === undefined || row.openedBy.some((opener) => this.house(opener))) return true;
-    return row.jobs.every((gate) => this.gate(gate)) && row.goods.every((gate) => this.gate(gate));
+    return (
+      row.jobs.every((gate) => this.gate(gate)) &&
+      row.goods.every((gate) => this.gate(gate)) &&
+      this.needsCredited(row.works)
+    );
   }
 
   target(kind: JobRequirementTarget, typeId: number): boolean {
@@ -84,8 +89,12 @@ class TechnologyReach {
       const enabled = gate.kind === 'job' ? jobEnabled : goodEnabled;
       if (enabled(world, ctx, player, tribe, gate.typeId)) return true;
       if (!gate.enablingJobs.some((job) => this.target('job', job))) return false;
-      return gate.needs.every((row) => row.tracks.some((track) => this.credited(track)));
+      return this.needsCredited(gate.needs);
     });
+  }
+
+  private needsCredited(needs: readonly NeedRow[]): boolean {
+    return needs.every((row) => row.tracks.some((track) => this.credited(track)));
   }
 
   private credited(track: CreditedTrack): boolean {

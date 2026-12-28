@@ -41,23 +41,30 @@ export function technologyMissing(
   status: UnlockStatus,
   progressOf?: DiscoveryProgressRead,
 ): readonly string[] {
-  const jobs = (
-    status.requiredJobs.length > 0 || status.requiredGoods.length > 0
-      ? status.requiredJobs
-      : status.enablingJobs
-  ).flatMap((id) => technologyName(content, 'job', id) ?? []);
+  const { requiredJobs, requiredGoods, requiredWorks } = status;
+  const waitsOnHouseRow = requiredJobs.length > 0 || requiredGoods.length > 0 || requiredWorks.length > 0;
+  const jobNames = (ids: readonly number[]): string[] =>
+    ids.flatMap((id) => technologyName(content, 'job', id) ?? []);
+  const jobs = jobNames(waitsOnHouseRow ? requiredJobs : status.enablingJobs);
   // A missing good names the trades whose work discovers it, even one missing itself, so the entry never
   // reads as a ware to deliver; a threshold adds how far their best-trained person has come.
-  const goods = status.requiredGoods.flatMap(({ good, jobs: producers }) => {
+  const goods = requiredGoods.flatMap(({ good, jobs: producers }) => {
     const label = technologyName(content, 'good', good);
     if (label === undefined) return [];
-    const byJobs = producers.flatMap((id) => technologyName(content, 'job', id) ?? []).join(', ');
+    const byJobs = jobNames(producers).join(', ');
     const progress = progressOf?.(good, producers) ?? null;
     if (progress !== null && byJobs !== '')
       return formatMessage(messages().hud.technologyGoodProgress, { good: label, jobs: byJobs, ...progress });
     return byJobs === '' ? label : `${label} (${byJobs})`;
   });
-  return [...jobs, ...goods];
+  const works = requiredWorks.map(({ jobs: trades, current, required }) =>
+    formatMessage(messages().hud.technologyWorksProgress, {
+      jobs: jobNames(trades).join(', '),
+      current,
+      required,
+    }),
+  );
+  return [...jobs, ...goods, ...works];
 }
 
 /**

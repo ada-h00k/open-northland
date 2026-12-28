@@ -5,7 +5,7 @@ import type { World } from '../../ecs/world.js';
 import type { ContentContext } from '../context.js';
 import { isFighterJob, isHeroJob, isSoldierJob, soldierProfession } from '../readviews/index.js';
 import { jobEnabled, typeAllowed } from './availability.js';
-import { requirementRepeats } from './bonus.js';
+import { worksDone } from './house-works.js';
 import type { NeedSubject } from './need-subject.js';
 
 export * from './availability.js';
@@ -28,15 +28,7 @@ export function experienceRequirementMet(
 ): boolean {
   if (requirement.requirement !== 'need') return true;
   if (requirement.experienceTypes.length === 0) return true;
-  const repeats = requirementRepeats(ctx.content.jobExperience, experience, requirement.experienceTypes);
-  return repeats >= neededRepeats(requirement, slowdown);
-}
-
-/** The repeats a `needfor*` row asks for under the match's learning slowdown: its amount times the
- *  slowdown. Every reader of a threshold, the sim's gate, the computer player and the HUD, goes through
- *  here. The slowdown is a project rule a host picks, not the original's. */
-export function neededRepeats(requirement: { readonly amount: number }, slowdown: number): number {
-  return requirement.amount * slowdown;
+  return worksDone(ctx, experience, requirement, slowdown);
 }
 
 /**

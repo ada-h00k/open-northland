@@ -1,5 +1,6 @@
 import {
   GOOD_SLOTS_PER_TRACK,
+  type HouseWorks,
   HumanJobExperienceType,
   type JobEnables,
   type JobEnablesKind,
@@ -398,17 +399,36 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
  *  `toBuildHouseNeed*` rows. */
 const HOUSE_OPENS_HOUSE_KEY = 'houseEnablesHouse';
 
+/** Our key: `toBuildHouseNeedWorks <house> <amount> <expType>...` opens a house once one person has done that many
+ *  works on the named tracks. */
+const HOUSE_WORKS_KEY = 'toBuildHouseNeedWorks';
+
 function extractTechnology(sec: RuleSection, src: SourceRef) {
-  const houses = new Map<number, { house: number; jobs: number[]; goods: number[]; openedBy?: number[] }>();
+  const houses = new Map<
+    number,
+    { house: number; jobs: number[]; goods: number[]; works: HouseWorks[]; openedBy?: number[] }
+  >();
+  const rowOf = (house: number) => {
+    let row = houses.get(house);
+    if (row === undefined) {
+      row = { house, jobs: [], goods: [], works: [] };
+      houses.set(house, row);
+    }
+    return row;
+  };
   for (const p of sec.props) {
+    if (p.key === HOUSE_WORKS_KEY) {
+      const line = p.values.join(' ');
+      if (!/^\d+ \d+( \d+)+$/.test(line))
+        throw new Error(`ini: \`${HOUSE_WORKS_KEY} ${line}\` lacks its whole numbers in ${src.file}`);
+      const [house = 0, amount = 0, ...experienceTypes] = p.values.map(Number);
+      rowOf(house).works.push({ amount, experienceTypes });
+      continue;
+    }
     if (p.key !== 'toBuildHouseNeedJob' && p.key !== 'toBuildHouseNeedGood') continue;
     const [house, ...ids] = p.values.map(Number);
     if (house === undefined || !Number.isInteger(house) || !ids.every(Number.isInteger)) continue;
-    let row = houses.get(house);
-    if (row === undefined) {
-      row = { house, jobs: [], goods: [] };
-      houses.set(house, row);
-    }
+    const row = rowOf(house);
     const targets = p.key === 'toBuildHouseNeedJob' ? row.jobs : row.goods;
     for (const id of ids) if (!targets.includes(id)) targets.push(id);
   }

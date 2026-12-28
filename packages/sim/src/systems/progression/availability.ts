@@ -1,4 +1,4 @@
-import type { ContentSet, JobEnablesKind, Recipe, TribeType } from '@open-northland/data';
+import type { ContentSet, HouseWorks, JobEnablesKind, Recipe, TribeType } from '@open-northland/data';
 import {
   AiControl,
   Building,
@@ -28,6 +28,7 @@ import { houseNationOf } from '../readviews/house.js';
 import { keepsHouseType, towerInPlaceOf } from '../readviews/nation-towers.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { aliveTribeJobs } from './alive-jobs.js';
+import { type HouseWorksProgress, seatWorksProgress } from './house-works.js';
 
 export function buildingEnabled(
   world: World,
@@ -387,10 +388,12 @@ function tribeUnlockVerdict(
   if (definition?.technology !== undefined && kind !== 'vehicle') {
     if (kind === 'house') {
       const requirement = definition.technology.houses.find((r) => r.house === targetId);
+      // Works belong to a person, so only their recorded discovery opens a house that waits for some.
       return (
         requirement === undefined ||
         openedByHouse(world, ctx, owner, tribe, requirement) ||
-        (requirement.jobs.every((id) => jobEnabled(world, ctx, owner, tribe, id)) &&
+        (requirement.works.length === 0 &&
+          requirement.jobs.every((id) => jobEnabled(world, ctx, owner, tribe, id)) &&
           requirement.goods.every((id) => goodEnabled(world, ctx, owner, tribe, id)))
       );
     }
@@ -515,6 +518,8 @@ export interface UnlockStatus {
   requiredJobs: number[];
   /** Each good the house still waits on, with the jobs whose work discovers it. */
   requiredGoods: { good: number; jobs: number[] }[];
+  /** The works the house still waits on: the trades they are done in and how far the seat's best person is. */
+  requiredWorks: (HouseWorksProgress & { jobs: number[] })[];
   /** The houses the seat may have whose discovery opens this one too, whatever it still waits on. */
   openedBy?: number[];
 }
@@ -554,6 +559,9 @@ export function unlockStatus(
       house?.goods
         .filter((id) => !goodEnabled(world, ctx, owner, tribe, id))
         .map((good) => ({ good, jobs: [...(enablers?.get('good')?.get(good) ?? [])] })) ?? [],
+    requiredWorks: enabled
+      ? []
+      : (house?.works ?? []).flatMap((works) => worksLeft(world, ctx, owner, tribe, works)),
     allowed,
     enabled,
     ...(openers.length > 0 ? { openedBy: openers } : {}),
@@ -561,4 +569,19 @@ export function unlockStatus(
     ...(upgradeOnly ? { upgradeOnly } : {}),
     enablingJobs: [...(enablers?.get(kind)?.get(typeId) ?? [])],
   };
+}
+
+/** `works` as {@link UnlockStatus.requiredWorks} lists them, empty once one person has done them all. */
+function worksLeft(
+  world: World,
+  ctx: ContentContext,
+  owner: number | undefined,
+  tribe: number,
+  works: HouseWorks,
+): UnlockStatus['requiredWorks'] {
+  const { current, required } = seatWorksProgress(world, ctx, owner, tribe, works);
+  if (current >= required) return [];
+  const tracks = contentIndex(ctx.content).jobExperience;
+  const jobs = works.experienceTypes.flatMap((track) => tracks.get(track)?.jobType ?? []);
+  return [{ jobs: [...new Set(jobs)], current, required }];
 }

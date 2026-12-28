@@ -34,7 +34,14 @@ const extracted = {
   ],
   goods: [...content.goods, { ...anyGood, typeId: FISH, id: 'fish', name: 'fish' }],
 };
-const open = { allowed: true, enabled: true, enablingJobs: [], requiredJobs: [], requiredGoods: [] };
+const open = {
+  allowed: true,
+  enabled: true,
+  enablingJobs: [],
+  requiredJobs: [],
+  requiredGoods: [],
+  requiredWorks: [],
+};
 
 describe('technologyReason', () => {
   it('names a forbidden type, nothing for an open one', () => {
@@ -87,6 +94,23 @@ describe('technologyReason', () => {
       `${messages().hud.technologyRequires} ${formatMessage(messages().hud.technologyOrHouse, { missing: farmer, houses })}`,
     );
   });
+});
+
+it('names the trade whose works a house waits for, and how far its best person is', () => {
+  const farmer = technologyLabel(content, 'job', JOB_FARMER);
+  const entry = formatMessage(messages().hud.technologyWorksProgress, {
+    jobs: farmer,
+    current: 12,
+    required: 40,
+  });
+  expect(
+    technologyReason(content, {
+      ...open,
+      enabled: false,
+      enablingJobs: [JOB_COLLECTOR],
+      requiredWorks: [{ jobs: [JOB_FARMER], current: 12, required: 40 }],
+    }),
+  ).toBe(`${messages().hud.technologyRequires} ${entry}`);
 });
 
 describe('discovery progress', () => {

@@ -5,10 +5,14 @@ import {
   Owner,
   Settler,
   SettlerProgress,
+  setCustomRules,
   setMapPermission,
   setSettlerJob,
+  TechnologyDiscoveries,
   technologyDiscovered,
 } from '../../../src/components/index.js';
+import { EventBuffer } from '../../../src/core/events.js';
+import type { Entity, World } from '../../../src/ecs/world.js';
 import { exportSaveGame, restoreSimulation, Simulation } from '../../../src/index.js';
 import { technologySystem } from '../../../src/systems/progression/discoveries.js';
 import {
@@ -34,6 +38,8 @@ const RIVAL = 1;
 const TRIBE = 1;
 const WOODCUTTER = 1;
 const CARPENTER = 2;
+/** A trade no edge of the tribe starts from. */
+const FARMER = 18;
 const PLANK = 2;
 const SMITHY = 4;
 const SAWMILL = 1;
@@ -46,7 +52,11 @@ const BABY_MALE = 90;
 const HERO = 45;
 
 function setup(
-  houseRequirements: { readonly jobs: readonly number[]; readonly goods: readonly number[] } = {
+  houseRequirements: {
+    readonly jobs: readonly number[];
+    readonly goods: readonly number[];
+    readonly works?: readonly { readonly amount: number; readonly experienceTypes: readonly number[] }[];
+  } = {
     jobs: [WOODCUTTER, CARPENTER],
     goods: [PLANK],
   },
@@ -110,6 +120,110 @@ describe('player technology discoveries', () => {
     technologySystem(sim.world, ctx);
     expect(jobEnabled(sim.world, ctx, PLAYER, TRIBE, CARPENTER)).toBe(true);
     expect(buildingEnabled(sim.world, ctx, PLAYER, TRIBE, SMITHY)).toBe(true);
+  });
+
+  describe('of a house that waits for works', () => {
+    const WORKS = 5;
+    const SLOW_LEARNING = 3;
+    /** Past the setup tick, whose discoveries are no news. */
+    const LATE_TICK = 10;
+    type ContextOf = ReturnType<typeof setup>['ctx'];
+    const works = [{ amount: WORKS, experienceTypes: [WOOD_TRACK] }];
+    /** Give `worker` `repeats` works on the wood track and let the seat discover. */
+    const practise = ({ sim, ctx }: ReturnType<typeof setup>, worker: Entity, repeats: number): void => {
+      const track = sim.content.jobExperience.find((candidate) => candidate.typeId === WOOD_TRACK);
+      sim.world.mut(worker, SettlerProgress).experience.set(WOOD_TRACK, rawXpForRepeats(track, repeats));
+      noteSettlerProgress(sim.world, worker);
+      technologySystem(sim.world, ctx);
+    };
+
+    it('opens it once one person has done them all, and says how far the best one is', () => {
+      const seat = setup({ jobs: [], goods: [], works });
+      const { sim, worker, ctx } = seat;
+      const second = settlerAt(sim, { tribe: TRIBE, jobType: WOODCUTTER });
+      sim.world.add(second, Owner, { player: PLAYER });
+      const status = () => unlockStatus(sim.world, ctx, PLAYER, TRIBE, 'house', SMITHY);
+
+      practise(seat, worker, WORKS - 1);
+      practise(seat, second, WORKS - 2);
+      expect(status()).toMatchObject({
+        enabled: false,
+        requiredWorks: [{ jobs: [WOODCUTTER], current: WORKS - 1, required: WORKS }],
+      });
+
+      practise(seat, worker, WORKS);
+      expect(status()).toMatchObject({ enabled: true, requiredWorks: [] });
+      expect(buildingEnabled(sim.world, ctx, RIVAL, TRIBE, SMITHY)).toBe(false);
+    });
+
+    it('opens it for the works of a man of any trade, done before another discovered the rest', () => {
+      const seat = setup({ jobs: [CARPENTER], goods: [], works });
+      const { sim, worker, ctx } = seat;
+      setSettlerJob(sim.world, worker, FARMER);
+      practise(seat, worker, WORKS);
+      expect(buildingEnabled(sim.world, ctx, PLAYER, TRIBE, SMITHY)).toBe(false);
+
+      const discoverer = settlerAt(sim, { tribe: TRIBE, jobType: WOODCUTTER });
+      sim.world.add(discoverer, Owner, { player: PLAYER });
+      practise(seat, discoverer, WORKS - 1);
+      expect(jobEnabled(sim.world, ctx, PLAYER, TRIBE, CARPENTER)).toBe(true);
+      expect(buildingEnabled(sim.world, ctx, PLAYER, TRIBE, SMITHY)).toBe(true);
+    });
+
+    it('names the one who did the works, not whom the pass walked when the rest was discovered', () => {
+      const seat = setup({ jobs: [CARPENTER], goods: [], works });
+      const { sim, worker: discoverer, ctx } = seat;
+      const master = settlerAt(sim, { tribe: TRIBE, jobType: FARMER });
+      sim.world.add(master, Owner, { player: PLAYER });
+      practise(seat, master, WORKS);
+      const track = sim.content.jobExperience.find((candidate) => candidate.typeId === WOOD_TRACK);
+      sim.world
+        .mut(discoverer, SettlerProgress)
+        .experience.set(WOOD_TRACK, rawXpForRepeats(track, WORKS - 1));
+      noteSettlerProgress(sim.world, discoverer);
+      const events = new EventBuffer();
+      technologySystem(sim.world, { ...ctx, tick: LATE_TICK, events });
+      expect(events.current()).toContainEqual(
+        expect.objectContaining({ kind: 'technologyDiscovered', technology: 'house', entity: master }),
+      );
+    });
+
+    it('discovers the same in the same order in a restored save, when a master changes hands', () => {
+      const seat = setup({ jobs: [], goods: [], works });
+      const { sim } = seat;
+      const master = settlerAt(sim, { tribe: TRIBE, jobType: WOODCUTTER });
+      const track = sim.content.jobExperience.find((candidate) => candidate.typeId === WOOD_TRACK);
+      sim.world.mut(master, SettlerProgress).experience.set(WOOD_TRACK, rawXpForRepeats(track, WORKS));
+      noteSettlerProgress(sim.world, master);
+      sim.world.add(master, Owner, { player: RIVAL });
+      technologySystem(sim.world, seat.ctx);
+
+      const restored = restoreSimulation(exportSaveGame(sim), { content: sim.content });
+      const handOver = (world: World, ctx: ContextOf): string => {
+        world.remove(master, Owner);
+        world.add(master, Owner, { player: PLAYER });
+        technologySystem(world, ctx);
+        const [held] = world.query(TechnologyDiscoveries);
+        return JSON.stringify(held === undefined ? [] : world.get(held, TechnologyDiscoveries).rows);
+      };
+      const live = handOver(sim.world, seat.ctx);
+      expect(buildingEnabled(sim.world, seat.ctx, PLAYER, TRIBE, SMITHY)).toBe(true);
+      expect(handOver(restored.world, ctxOf(restored))).toBe(live);
+    });
+
+    it('asks for as many more works as the match slows learning, and reads a change of it at once', () => {
+      const seat = setup({ jobs: [], goods: [], works });
+      const { sim, worker, ctx } = seat;
+      setCustomRules(sim.world, { learningSlowdownFactor: SLOW_LEARNING });
+      practise(seat, worker, WORKS);
+      expect(unlockStatus(sim.world, ctx, PLAYER, TRIBE, 'house', SMITHY)).toMatchObject({
+        enabled: false,
+        requiredWorks: [{ current: WORKS, required: WORKS * SLOW_LEARNING }],
+      });
+      setCustomRules(sim.world, { learningSlowdownFactor: 1 });
+      technologySystem(sim.world, ctx);
+      expect(buildingEnabled(sim.world, ctx, PLAYER, TRIBE, SMITHY)).toBe(true);
+    });
   });
 
   it("opens a trade at setup from a map's starting experience on the worker its edge reads", () => {

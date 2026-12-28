@@ -18,6 +18,9 @@ profession-general and product-specific experience tracks. `DataCnmd/types/house
   between a workshop and the first product its future worker can make.
 - A building requires every listed profession and product discovery. These are capabilities, not
   quantities in storage. Construction materials remain a separate requirement.
+- `toBuildHouseNeedWorks <house> <amount> <expType>...` is our key: the building also waits until one person of
+  the player has done that many works on the named tracks, whatever trade they hold by then. The match's
+  learning slowdown multiplies the amount as it does a `needfor*` row's.
 - Our rule: `houseEnablesHouse <opener> <house>` opens a building with the discovery of another one as
   well, whatever of its own list is missing. The drying house opens the hive this way for the nations that
   dry spices, whose dryer comes from the herbalist and not from the baker.
