@@ -291,7 +291,13 @@ export const MILITARY: ArticleGroup = {
           ],
         },
       ],
-      see: ['article:exp-combat', 'article:defence', 'building:tower_00', 'building:tower_01'],
+      see: [
+        'article:exp-combat',
+        'article:defence',
+        'building:tower_00',
+        'building:tower_01',
+        'building:tower',
+      ],
     },
     {
       id: 'stances',
@@ -491,6 +497,7 @@ export const MILITARY: ArticleGroup = {
             rows: [
               ['[[building:headquarters|大本营]]', '{{shelter.hq}}', '{{shelter.hqShots}}'],
               ['[[building:tower_01|二级箭塔]]', '{{shelter.tower2}}', '{{shelter.tower2Shots}}'],
+              ['[[building:tower|箭塔]]（撒拉逊人）', '{{shelter.tower}}', '{{shelter.towerShots}}'],
               ['[[building:tower_00|一级箭塔]]', '{{shelter.tower1}}', '{{shelter.tower1Shots}}'],
               ['[[building:barracks|兵营]]', '{{shelter.barracks}}', '{{shelter.barracksShots}}'],
             ],
@@ -538,6 +545,7 @@ export const MILITARY: ArticleGroup = {
             rows: [
               ['[[building:tower_00|一级箭塔]]', '{{tower1.mead}}', '{{tower1.food}}', '{{tower1.weapon}}'],
               ['[[building:tower_01|二级箭塔]]', '{{tower2.mead}}', '{{tower2.food}}', '{{tower2.weapon}}'],
+              ['[[building:tower|箭塔]]（撒拉逊人）', '{{tower.mead}}', '{{tower.food}}', '{{tower.weapon}}'],
             ],
             num: [1, 2, 3],
             foot: '岗位和搬运工名额见箭塔卡片。箭塔存放的[[good:spice|香料]]与蜂蜜酒一样多。',
@@ -561,6 +569,7 @@ export const MILITARY: ArticleGroup = {
         'article:stances',
         'building:tower_00',
         'building:tower_01',
+        'building:tower',
         'building:headquarters',
         'building:barracks',
         'article:equip',
@@ -798,6 +807,12 @@ export const MILITARY: ArticleGroup = {
                 '{{hp.tower2}}',
                 '{{stone.tower2}}',
                 '{{stone.tower2Seconds}}',
+              ],
+              [
+                '[[building:tower|箭塔]]（撒拉逊人）',
+                '{{hp.tower}}',
+                '{{stone.tower}}',
+                '{{stone.towerSeconds}}',
               ],
               [
                 '[[building:headquarters|大本营]]，维京人',

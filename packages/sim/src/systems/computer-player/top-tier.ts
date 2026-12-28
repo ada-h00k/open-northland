@@ -4,12 +4,13 @@ import type { PlayerCommand } from '../../core/commands/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
-import { houseBuildEnabled } from '../progression/index.js';
+import { houseBuildEnabled, houseRaiseEnabled } from '../progression/index.js';
 import { houseNationOf } from '../readviews/index.js';
 import { upgradeBillOf } from '../stores/index.js';
 
 /** The tiers above `type` on its upgrade chain that `seat` has enabled without a gap, lowest first, kept to
- *  `allowed` when given: each is a target `upgradeBuilding` accepts and a type `placeBuilding` places. */
+ *  `allowed` when given: each is a target `upgradeBuilding` accepts and, unless `enabled` asks for the tiers
+ *  a standing house rises to, a type `placeBuilding` places. */
 export function enabledTiersAbove(
   world: World,
   ctx: SystemContext,
@@ -17,13 +18,14 @@ export function enabledTiersAbove(
   nation: number | undefined,
   type: BuildingType,
   allowed?: ReadonlySet<number>,
+  enabled: typeof houseBuildEnabled = houseBuildEnabled,
 ): BuildingType[] {
   const index = contentIndex(ctx.content);
   const tiers: BuildingType[] = [];
   for (let tier = type.upgradeTarget; tier !== undefined; ) {
     const next = index.buildings.get(tier);
     if (next === undefined || tiers.includes(next) || (allowed !== undefined && !allowed.has(tier))) break;
-    if (!houseBuildEnabled(world, ctx, seat, nation, tier)) break;
+    if (!enabled(world, ctx, seat, nation, tier)) break;
     tiers.push(next);
     tier = next.upgradeTarget;
   }
@@ -53,9 +55,9 @@ export function liftTarget(
   if (world.has(building, UnderConstruction) || world.has(building, UpgradeLocked)) return undefined;
   const house = world.get(building, Building);
   const type = contentIndex(ctx.content).buildings.get(house.buildingType);
-  return type === undefined
-    ? undefined
-    : enabledTiersAbove(world, ctx, seat, houseNationOf(ctx.content, house), type).at(-1);
+  if (type === undefined) return undefined;
+  const nation = houseNationOf(ctx.content, house);
+  return enabledTiersAbove(world, ctx, seat, nation, type, undefined, houseRaiseEnabled).at(-1);
 }
 
 /** Whether `building`'s own pile holds the whole bill of upgrading it to `target`: the upgrade seeds its

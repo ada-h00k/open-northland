@@ -7,6 +7,7 @@ import type { MissionGoalOp } from '../../../../src/systems/missions/index.js';
 import { boardRider, createVehicle } from '../../../../src/systems/vehicles/index.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { ctxOf } from '../../../fixtures/context.js';
+import { LOWER_TOWER_TYPE, SINGLE_TOWER_TYPE, singleTowerContent } from '../../../fixtures/single-tower.js';
 import {
   firingSim,
   goalMission,
@@ -384,6 +385,12 @@ describe('NumberOfHousesInArea', () => {
   it('counts a finished house of the type', () => {
     const sim = goalSim(goal, houseContent());
     houseAt(sim, HUT_LARGE, POINT);
+    expect(judged(sim)).toBe(true);
+  });
+
+  it('counts the tower a nation raises where the goal names one it only keeps', () => {
+    const sim = goalSim({ ...goal, houseType: LOWER_TOWER_TYPE }, singleTowerContent());
+    houseAt(sim, SINGLE_TOWER_TYPE, POINT);
     expect(judged(sim)).toBe(true);
   });
 

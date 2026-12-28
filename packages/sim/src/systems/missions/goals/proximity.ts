@@ -15,7 +15,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
 import { ownedBuildings } from '../../ai-shared/seat-roster.js';
 import type { ContentContext } from '../../context.js';
-import { isHero, isSoldier } from '../../readviews/index.js';
+import { houseTypeTest, isHero, isSoldier } from '../../readviews/index.js';
 import { vehicleIndex } from '../../vehicles/registry.js';
 import { missionGroupsNear, nearAny } from '../nearby.js';
 import type { MissionPass } from '../pass.js';
@@ -200,26 +200,29 @@ export function countCiviliansInArea(
 
 /** The player has at least `amount` finished houses of the type within `range` of the point. */
 export function housesInArea(
-  world: World,
+  { world, ctx }: MissionPass,
   op: Extract<MissionGoalOp, { opcode: 'NumberOfHousesInArea' }>,
 ): boolean {
   if (op.amount <= 0) return true; // as the original's `count >= amount` does over an empty area
-  return countHousesInArea(world, op.player, op.houseType, op.point, op.range, op.amount) >= op.amount;
+  return countHousesInArea(world, ctx, op.player, op.houseType, op.point, op.range, op.amount) >= op.amount;
 }
 
-/** The player's finished houses of the type within `range` of the point, counted up to `limit`. */
+/** The player's finished houses of the type ({@link houseTypeTest}) within `range` of the point, counted up
+ *  to `limit`. */
 export function countHousesInArea(
   world: World,
+  ctx: ContentContext,
   player: number,
   houseType: number,
   point: HalfCellNode,
   range: number,
   limit = Number.POSITIVE_INFINITY,
 ): number {
+  const isOfType = houseTypeTest(ctx.content, houseType);
   let count = 0;
   for (const e of ownedBuildings(world, player)) {
     const building = world.get(e, Building);
-    if (building.buildingType !== houseType || building.built !== ONE) continue;
+    if (building.built !== ONE || !isOfType(building)) continue;
     if (!withinRange(world, e, point, range)) continue;
     if (++count >= limit) break;
   }

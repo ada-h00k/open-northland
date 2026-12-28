@@ -184,6 +184,11 @@ The pack's goods differ from the original's too:
   listed, banked as experience tenths are and never scaled by experience or tool. Four carry
   `logicproductionbonustenths 5`; the mint's `logicproductionbonustenths 5 8` raises the coins alone, not the
   amulets. The pictures and numbers are this project's own.
+- The Saracens build one tower without levels, house type 68 `tower`, with four carriers and seven archers,
+  between the five and eight of towers 1 and 2 (types 40 and 41). The original Saracen tower stays for
+  the maps that place it: the Saracen `[tribetype]` has no `allowhouse` line for types 40 and 41 but keeps
+  their technology rows, by which a standing one still rises and the new tower answers for them in map rules
+  ([progression](formats/PROGRESSION.md#rules-and-data)). The numbers are this project's own.
 - A `[logichousetype]` record may carry two more keys of ours. `logicmaxperplayer <n>` is the most houses of the
   type a seat owns at once, sites included. `logicsandstorm <charge good> <full charge> <radius> <core
   radius> <call radius> <gather seconds> <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin

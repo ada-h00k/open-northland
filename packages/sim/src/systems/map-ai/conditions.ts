@@ -29,7 +29,7 @@ import { goodsGlobalHolds } from '../missions/goals/goods.js';
 import { populationHolds } from '../missions/goals/population.js';
 import { playerMoveables, unitsNearBuildings } from '../missions/goals/proximity.js';
 import { defenceDiedHolds } from '../missions/goals/standing.js';
-import { isFighter } from '../readviews/index.js';
+import { houseTypeTest, isFighter } from '../readviews/index.js';
 
 // The condition slots of one seat's program, as the original's scripted AI handler reads them
 // (`docs/formats/MISSIONS.md`, AI data).
@@ -179,7 +179,7 @@ function judge(
     case 'onCreatureInRange':
       return creatureInRange(world, ctx, seat, def);
     case 'onHouseInRange':
-      return houseInRange(world, seat, def);
+      return houseInRange(world, ctx, seat, def);
     case 'onPlayerSeen':
       // The recorded contact alone: no seat meets itself and nobody meets anyone with fog off, where
       // the rule check holds at once.
@@ -275,14 +275,16 @@ function creatureInRange(
  *  when one is named, finished when asked, and of an enemy when asked. */
 function houseInRange(
   world: World,
+  ctx: SystemContext,
   seat: number,
   def: Extract<MapAiCondition, { kind: 'onHouseInRange' }>,
 ): boolean {
+  const isOfType = def.houseType === 0 ? undefined : houseTypeTest(ctx.content, def.houseType);
   for (const e of world.query(Building, Owner, Position)) {
     const owner = world.get(e, Owner).player;
     if (def.player === ANY_PLAYER ? owner === seat : owner !== def.player) continue;
     if (def.finishedOnly && !isBuilt(world, e)) continue;
-    if (def.houseType !== 0 && world.get(e, Building).buildingType !== def.houseType) continue;
+    if (isOfType !== undefined && !isOfType(world.get(e, Building))) continue;
     if (def.enemiesOnly && diplomacyStance(world, seat, owner) !== 'enemy') continue;
     if (inRange(world, e, def.x, def.y, def.range)) return true;
   }

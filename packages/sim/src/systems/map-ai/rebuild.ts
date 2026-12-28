@@ -22,7 +22,7 @@ import {
 import { anchorNodeOf, bestRingNode } from '../ai-shared/node-geometry.js';
 import { isBuilt, ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
-import { houseBuildEnabled } from '../progression/availability.js';
+import { houseRaiseEnabled } from '../progression/availability.js';
 import { isFighter } from '../readviews/index.js';
 import { entityNode } from '../spatial/nodes.js';
 
@@ -244,7 +244,7 @@ function placeableTier(
     if (
       site !== undefined &&
       site.construction.length > 0 &&
-      houseBuildEnabled(world, ctx, seat, site.nation, at)
+      houseRaiseEnabled(world, ctx, seat, site.nation, at)
     ) {
       return site;
     }

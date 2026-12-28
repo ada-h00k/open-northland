@@ -13,7 +13,7 @@ import { withLooks } from './content/looks.js';
  * over the collector XP tracks - backs the gated collector entry and its experience rule. The
  * brewery/joinery/barracks/storage/tower rows back the order's tail: the joinery's two recipes
  * drive the craft restriction, the storages the carrier staffing and the store coverage, and the
- * tower pair the coverage entry (the kind-'tower' wall row proves the id allowlist). Numeric ids
+ * tower pair the coverage entry (the kind-'tower' wall row, without workers, counts as none). Numeric ids
  * follow the original's job/good bands where they exist (woman 5, civilian 6, builder 7, collector
  * 8, farmer 18, miller 19, baker 20, brewer 21, carrier 24, scout 27, and the fighter band's
  * soldier_bow_short 40); the joiner takes a free slot, 16. A case that needs ships or engines passes
@@ -326,7 +326,7 @@ export function aiContent(vehicles: readonly unknown[] = []): ContentSet {
           stock: [{ goodType: 3, capacity: 120, input: false }],
         },
         // The level-2 tower (its fighter-band slots are the seat's garrison posts) and the defence WALL,
-        // which shares kind 'tower' but must never count as a covering tower (the id allowlist).
+        // which shares kind 'tower' but, without workers, must never count as a covering tower.
         {
           typeId: 15,
           id: 'tower_01',

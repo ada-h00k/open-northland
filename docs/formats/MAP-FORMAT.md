@@ -1318,6 +1318,14 @@ MISSIONS.md's goal and result tables give.
     the first pass at or after its end, and never holds in a match without one. A match has one peace, so
     the answer is the same in every seat's run of a rule, a seat the peace does not bind included. It
     reads no stance, and a stance a rule or a player changes does not end the peace.
+50. **An original tower** a nation only keeps because it raises one of its own in that one's place
+    ([progression](PROGRESSION.md#rules-and-data); the Saracens in the standard content). Where a line counts
+    or looks for buildings of such a `houseType` (`buildingCount`, `buildingCountInArea`,
+    `buildingOnLand`, the counting info lines, a plan's `buildingInArea` and `build`), the
+    nation's own tower counts beside the original ones that stand, for any level the line names. A ban of
+    the lowest original tower, `allowHouseType` and `discoverHouseType` for it speak for the nation's own as
+    well, unless a line names that one. `highlightBuilding` marks the one the seat is offered. A line that
+    places a building places the one it names.
 
 ### Computer seats
 

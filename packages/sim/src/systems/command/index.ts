@@ -272,7 +272,7 @@ function applyCommand(
       return;
     }
     case 'placeBuilding':
-      placeBuilding(world, ctx, command, seatIssued);
+      placeBuilding(world, ctx, command, seatIssued, origin?.source === 'map-ai');
       return;
     case 'spawnSettler':
       spawnSettler(world, ctx, command);

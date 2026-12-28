@@ -10,8 +10,8 @@ import { enemyFire } from '../ai-shared/military/defence/threat.js';
 import { anchorNodeOf, firstRingNode } from '../ai-shared/node-geometry.js';
 import { ownedBuildings } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
-import { houseBuildEnabled } from '../progression/availability.js';
-import { houseLookOf, placingHouse } from '../readviews/index.js';
+import { houseRaiseEnabled } from '../progression/availability.js';
+import { houseLookOf, houseTypeTest, placingHouse } from '../readviews/index.js';
 import { type BuildArea, insideBuildArea, lineOf } from './rebuild.js';
 
 type BuildHouse = Extract<MapAiTask, { kind: 'buildHouse' }>;
@@ -66,14 +66,16 @@ function orderedSites(
   const house = placingHouse(ctx.content, def.houseType, tribe);
   const look = houseLookOf(ctx.content, house);
   if (look === undefined || look.construction.length === 0) return [];
-  if (!houseBuildEnabled(world, ctx, seat, look.nation, def.houseType)) return [];
+  if (!houseRaiseEnabled(world, ctx, seat, look.nation, def.houseType)) return [];
   const centre = { hx: def.x, hy: def.y };
   const line = lineOf(index, def.houseType);
   const area: BuildArea = { line, hx: def.x, hy: def.y, range: def.range };
   const inside = (at: HalfCellNode): boolean => insideBuildArea(area, at);
+  const isOfType = houseTypeTest(ctx.content, def.houseType);
   let standing = 0;
   for (const e of ownedBuildings(world, seat)) {
-    if (lineOf(index, world.get(e, Building).buildingType) !== line) continue;
+    const building = world.get(e, Building);
+    if (lineOf(index, building.buildingType) !== line && !isOfType(building)) continue;
     const at = anchorNodeOf(world, e);
     if (at !== null && inside(at)) standing++;
   }

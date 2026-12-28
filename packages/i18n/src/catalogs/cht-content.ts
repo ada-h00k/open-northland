@@ -95,6 +95,7 @@ export const chtContent = {
     barracks: '兵營',
     tower_00: '一級箭塔',
     tower_01: '二級箭塔',
+    tower: '箭塔',
     // The hidden yard houses a workshop raises beside itself; a site is named after the vehicle it becomes.
     handcart: '手推車',
     oxcart: '牛車',
@@ -114,6 +115,8 @@ export const chtContent = {
     defence_wall: '防禦牆',
   },
   houseHelp: {
+    tower:
+      '撒拉遜人獨有的箭塔，沒有等級。它能容納的弓手比其他民族的一級箭塔多，比二級箭塔少。使用任意弓或弩的弓手會從塔上射擊靠近的敵人。',
     work_drying_house:
       '撒拉遜人和埃及人用它代替釀酒坊。晾曬工在這裡用蜂蜜和草藥製作香料，有了香料，每頓飯都能恢復更多體力和耐力。',
     work_bazaar: '撒拉遜人獨有的建築。商人在這裡賣掉你多餘的貨物，再買進你缺少的。',

@@ -1,16 +1,18 @@
 import { Building, Stockpile } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
-import { buildingTypeByContentId, goodTypeByContentId } from '../../../ai-shared/content-lookup.js';
+import { goodTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
+import { isTowerType } from '../../../readviews/buildings.js';
 import { wantedInputsOf } from '../../../stores/index.js';
+import { seatNation } from '../../herd.js';
 import { homeStockOf } from '../../home-stock.js';
 import { seatBillsOf } from '../../seat-bills.js';
-import { TOWER_CONTENT_IDS } from '../ground/front.js';
 import { roomFilled } from '../ground/room.js';
 import { FILLED_TOWER_BUILDING } from '../order/military-line.js';
 import { sitesClaims } from '../supply/upgrade-supply.js';
+import { raisedTower } from './nation-towers.js';
 
 /** The goods a filled-ring tower may only take from the home's spare (owner ruling: the stone and wood the
  *  ship yard and the sites wait on go to them first). */
@@ -36,11 +38,11 @@ export function filledTowersWait(
   const index = contentIndex(ctx.content);
   let towers = 0;
   for (const e of owned) {
-    const id = index.buildings.get(world.get(e, Building).buildingType)?.id;
-    if (id !== undefined && TOWER_CONTENT_IDS.includes(id)) towers++;
+    const type = index.buildings.get(world.get(e, Building).buildingType);
+    if (type !== undefined && isTowerType(type)) towers++;
   }
   if (towers >= FILLED_TOWERS_CAP) return true;
-  const tower = buildingTypeByContentId(ctx.content, FILLED_TOWER_BUILDING);
+  const tower = raisedTower(ctx.content, seatNation(world, player), FILLED_TOWER_BUILDING);
   if (tower === undefined) return true;
   const spareOnly = new Set<number>();
   for (const id of SPARE_ONLY_GOOD_IDS) {

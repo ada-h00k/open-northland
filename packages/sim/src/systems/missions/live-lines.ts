@@ -115,7 +115,7 @@ function liveNumber(pass: MissionPass, source: NumberSourceOp): number {
     case 'goods':
       return countGoodsInArea(world, ctx, player, source.good, point, range);
     case 'buildings':
-      return countHousesInArea(world, player, source.houseType, point, range);
+      return countHousesInArea(world, ctx, player, source.houseType, point, range);
     case 'vehicles':
       return countVehiclesInArea(world, player, source.vehicleType, point, range);
     case 'animals':

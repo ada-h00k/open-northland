@@ -6,7 +6,12 @@ import {
   NAMED_SEAT_PLAYER,
   UNTAGGED_GROUP_NUMBER,
 } from '@open-northland/data';
-import { deliverMissionBriefing, isValidPlayer, nameHuman } from '../../../components/index.js';
+import {
+  deliverMissionBriefing,
+  isValidPlayer,
+  nameHuman,
+  playerPlacementTribes,
+} from '../../../components/index.js';
 import {
   type HighlightTarget,
   holdCamera,
@@ -16,6 +21,8 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { AreaMarkerStyle, ScriptSound, SimEvent } from '../../../core/events.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import { type HalfCellNode, hexagonRing, hexagonRingOnLattice } from '../../../nav/halfcell.js';
+import { typeAllowed } from '../../progression/availability.js';
+import { towerInsteadOf } from '../../readviews/index.js';
 import type { MissionPass } from '../pass.js';
 import type { MissionResultOp } from '../script.js';
 import { missionHumans } from '../targets.js';
@@ -304,6 +311,18 @@ export function highlightScripted(
   emitPersistent(pass, { kind: 'missionHighlight', seat, target, text: op.stringId ?? null });
 }
 
+/** The type of the entry `player`'s construction window has for `houseType`: the tower a nation of his raises
+ *  where it only keeps that one, unless the map opens the named type itself. */
+function offeredHouse({ world, ctx }: MissionPass, player: number, houseType: number): number {
+  const nations = playerPlacementTribes(world, player) ?? [];
+  if (nations.some((nation) => typeAllowed(world, ctx, player, nation, 'house', houseType))) return houseType;
+  for (const nation of nations) {
+    const instead = towerInsteadOf(ctx.content, nation, houseType);
+    if (instead !== undefined) return instead;
+  }
+  return houseType;
+}
+
 function highlightTarget(
   pass: MissionPass,
   op: Extract<MissionResultOp, { opcode: 'HighlightControl' | 'HighlightBuilding' | 'HighlightHumans' }>,
@@ -313,7 +332,7 @@ function highlightTarget(
       return { kind: 'control', control: op.control };
     case 'HighlightBuilding':
       return contentIndex(pass.ctx.content).buildings.has(op.houseType)
-        ? { kind: 'building', houseType: op.houseType }
+        ? { kind: 'building', houseType: offeredHouse(pass, op.player, op.houseType) }
         : null;
     case 'HighlightHumans': {
       const entities = missionHumans(pass.world, op.humanId).slice(0, MAX_HIGHLIGHTED_PEOPLE);

@@ -95,6 +95,7 @@ export const plContent = {
     barracks: 'Koszary',
     tower_00: 'Wieża obronna (poziom 1)',
     tower_01: 'Wieża obronna (poziom 2)',
+    tower: 'Wieża',
     handcart: 'Wózek Ręczny',
     oxcart: 'Zaprzęg',
     caravan: 'Karawana',
@@ -113,6 +114,8 @@ export const plContent = {
     defence_wall: 'Mur obronny',
   },
   houseHelp: {
+    tower:
+      'Wieża obronna, którą mają tylko Saraceni, bez poziomów. Mieści więcej łuczników niż pierwsza wieża innych nacji, a mniej niż druga. Łucznicy z dowolnym łukiem lub kuszą strzelają z niej do nadciągających wrogów.',
     work_drying_house:
       'Zastępuje Saracenom i Egipcjanom Browar. Suszarz robi w niej z miodu i ziół Przyprawy, z którymi każdy posiłek daje więcej Energii i Wytrzymałości.',
     work_bazaar:

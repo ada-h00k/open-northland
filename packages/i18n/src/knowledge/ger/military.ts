@@ -294,7 +294,13 @@ export const MILITARY: ArticleGroup = {
           ],
         },
       ],
-      see: ['article:exp-combat', 'article:defence', 'building:tower_00', 'building:tower_01'],
+      see: [
+        'article:exp-combat',
+        'article:defence',
+        'building:tower_00',
+        'building:tower_01',
+        'building:tower',
+      ],
     },
     {
       id: 'stances',
@@ -506,6 +512,7 @@ export const MILITARY: ArticleGroup = {
             rows: [
               ['[[building:headquarters|Hauptquartier]]', '{{shelter.hq}}', '{{shelter.hqShots}}'],
               ['[[building:tower_01|Wachturm 2]]', '{{shelter.tower2}}', '{{shelter.tower2Shots}}'],
+              ['[[building:tower|Turm]] (Sarazenen)', '{{shelter.tower}}', '{{shelter.towerShots}}'],
               ['[[building:tower_00|Wachturm 1]]', '{{shelter.tower1}}', '{{shelter.tower1Shots}}'],
               ['[[building:barracks|Kaserne]]', '{{shelter.barracks}}', '{{shelter.barracksShots}}'],
             ],
@@ -553,6 +560,7 @@ export const MILITARY: ArticleGroup = {
             rows: [
               ['[[building:tower_00|Wachturm 1]]', '{{tower1.mead}}', '{{tower1.food}}', '{{tower1.weapon}}'],
               ['[[building:tower_01|Wachturm 2]]', '{{tower2.mead}}', '{{tower2.food}}', '{{tower2.weapon}}'],
+              ['[[building:tower|Turm]] (Sarazenen)', '{{tower.mead}}', '{{tower.food}}', '{{tower.weapon}}'],
             ],
             num: [1, 2, 3],
             foot: 'Posten und Trägerplätze zeigt die Karte des Turms. Ein Turm fasst so viele [[good:spice|Gewürze]] wie Met.',
@@ -576,6 +584,7 @@ export const MILITARY: ArticleGroup = {
         'article:stances',
         'building:tower_00',
         'building:tower_01',
+        'building:tower',
         'building:headquarters',
         'building:barracks',
         'article:equip',
@@ -823,6 +832,12 @@ export const MILITARY: ArticleGroup = {
                 '{{hp.tower2}}',
                 '{{stone.tower2}}',
                 '{{stone.tower2Seconds}}',
+              ],
+              [
+                '[[building:tower|Turm]] (Sarazenen)',
+                '{{hp.tower}}',
+                '{{stone.tower}}',
+                '{{stone.towerSeconds}}',
               ],
               [
                 '[[building:headquarters|Hauptquartier]], Wikinger',

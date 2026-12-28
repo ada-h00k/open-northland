@@ -20,11 +20,12 @@ import {
   tribeUnlockedFor,
   type UnlockKind,
 } from '../../components/index.js';
-import { contentIndex } from '../../core/content-index.js';
+import { buildingLevelOf, contentIndex } from '../../core/content-index.js';
 import type { Component, Entity, World } from '../../ecs/world.js';
 import { ownedBuildings } from '../ai-shared/seat-roster.js';
 import type { ContentContext } from '../context.js';
 import { houseNationOf } from '../readviews/house.js';
+import { keepsHouseType, towerInPlaceOf } from '../readviews/nation-towers.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { aliveTribeJobs } from './alive-jobs.js';
 
@@ -36,9 +37,23 @@ export function buildingEnabled(
   buildingType: number,
 ): boolean {
   if (!typeAllowed(world, ctx, owner, tribe, 'house', buildingType)) return false;
+  return houseDiscovered(world, ctx, owner, tribe, buildingType);
+}
+
+/** The part of {@link buildingEnabled} past the permission: a script line for the type, or for the original
+ *  tower it stands in place of ({@link towerInPlaceOf}), or the technology opens it. */
+function houseDiscovered(
+  world: World,
+  ctx: ContentContext,
+  owner: number | undefined,
+  tribe: number,
+  buildingType: number,
+): boolean {
   if (!professionProgressionEnabled(world)) return true;
+  const original = towerInPlaceOf(ctx.content, tribe, buildingType);
   return (
     scriptEnables(world, owner, tribe, 'house', buildingType) ||
+    (original !== undefined && scriptEnables(world, owner, tribe, 'house', original)) ||
     tribeUnlockEnabled(world, ctx, tribe, 'house', buildingType, owner)
   );
 }
@@ -80,6 +95,55 @@ export function houseBuildEnabled(
     if (buildingEnabled(world, ctx, owner, each, buildingType)) return true;
   }
   return false;
+}
+
+/** Whether `nation` only keeps the houses of `buildingType` it is given ({@link keepsHouseType}) and the map
+ *  says nothing of the type. It starts none, but one that stands still rises to it, and the map's computer
+ *  puts a lost one up again. */
+function keepsHouse(
+  world: World,
+  ctx: ContentContext,
+  owner: number | undefined,
+  nation: number,
+  buildingType: number,
+): boolean {
+  return (
+    keepsHouseType(ctx.content, nation, buildingType) &&
+    mapPermission(world, owner, nation, 'house', buildingType) === undefined
+  );
+}
+
+/** Whether a standing house of `nation` may ever rise to `buildingType`: {@link typeAllowed}, or a type the
+ *  nation only keeps ({@link keepsHouse}). */
+export function houseRaiseAllowed(
+  world: World,
+  ctx: ContentContext,
+  owner: number | undefined,
+  nation: number,
+  buildingType: number,
+): boolean {
+  return (
+    typeAllowed(world, ctx, owner, nation, 'house', buildingType) ||
+    keepsHouse(world, ctx, owner, nation, buildingType)
+  );
+}
+
+/** {@link houseBuildEnabled} for a house that already had its place: the tier a standing one rises to, or a
+ *  map's own put up again. A type `nation` only keeps ({@link keepsHouse}) passes here too. */
+export function houseRaiseEnabled(
+  world: World,
+  ctx: ContentContext,
+  owner: number | undefined,
+  nation: number | undefined,
+  buildingType: number,
+): boolean {
+  if (houseBuildEnabled(world, ctx, owner, nation, buildingType)) return true;
+  return (
+    nation !== undefined &&
+    keepsHouse(world, ctx, owner, nation, buildingType) &&
+    !seatAtHouseLimit(world, ctx, owner, buildingType) &&
+    houseDiscovered(world, ctx, owner, nation, buildingType)
+  );
 }
 
 export function goodEnabled(
@@ -382,7 +446,8 @@ export function jobAwaitsDiscovery(ctx: ContentContext, tribe: number, jobType: 
 
 /** A script's `Allow*` overrides authored bans; otherwise the map's permission table, then the tribe's
  *  initial allow table, is authoritative. `Enable*` never lifts a ban (reading: the original
- *  requires the allowed flag beside the enabled one). */
+ *  requires the allowed flag beside the enabled one). A tower a nation raises in an original one's place
+ *  follows the lines for that one where the map names none for it ({@link towerInPlaceOf}, our rule). */
 export function typeAllowed(
   world: World,
   ctx: ContentContext,
@@ -407,6 +472,19 @@ export function typeAllowed(
   return verdict;
 }
 
+/** What the map says of the type for the seat, a script's line over the map's own; undefined for nothing. */
+function mapLine(
+  world: World,
+  owner: number | undefined,
+  tribe: number,
+  kind: UnlockKind,
+  typeId: number,
+): boolean | undefined {
+  return scriptAllows(world, owner, tribe, kind, typeId)
+    ? true
+    : mapPermission(world, owner, tribe, kind, typeId);
+}
+
 function typeVerdict(
   world: World,
   ctx: ContentContext,
@@ -415,9 +493,10 @@ function typeVerdict(
   kind: UnlockKind,
   typeId: number,
 ): boolean {
-  if (scriptAllows(world, owner, tribe, kind, typeId)) return true;
+  const original = kind === 'house' ? towerInPlaceOf(ctx.content, tribe, typeId) : undefined;
   return (
-    mapPermission(world, owner, tribe, kind, typeId) ??
+    mapLine(world, owner, tribe, kind, typeId) ??
+    (original === undefined ? undefined : mapLine(world, owner, tribe, kind, original)) ??
     contentIndex(ctx.content).tribes.get(tribe)?.permissions?.[kind].includes(typeId) ??
     true
   );
@@ -429,6 +508,9 @@ export interface UnlockStatus {
   enabled: boolean;
   /** A house the seat already owns the most of ({@link seatAtHouseLimit}), enabled or not. */
   atLimit?: true;
+  /** An upgrade tier `allowed` refuses that a standing house still rises to ({@link keepsHouse}); `enabled`
+   *  then says whether it may by now. */
+  upgradeOnly?: true;
   enablingJobs: number[];
   requiredJobs: number[];
   /** Each good the house still waits on, with the jobs whose work discovers it. */
@@ -446,8 +528,14 @@ export function unlockStatus(
   typeId: number,
 ): UnlockStatus {
   const allowed = typeAllowed(world, ctx, owner, tribe, kind, typeId);
-  const enabled =
-    kind === 'house'
+  const upgradeOnly =
+    kind === 'house' &&
+    !allowed &&
+    buildingLevelOf(contentIndex(ctx.content), typeId) > 0 &&
+    keepsHouse(world, ctx, owner, tribe, typeId);
+  const enabled = upgradeOnly
+    ? houseDiscovered(world, ctx, owner, tribe, typeId)
+    : kind === 'house'
       ? buildingEnabled(world, ctx, owner, tribe, typeId)
       : kind === 'good'
         ? goodEnabled(world, ctx, owner, tribe, typeId)
@@ -470,6 +558,7 @@ export function unlockStatus(
     enabled,
     ...(openers.length > 0 ? { openedBy: openers } : {}),
     ...(kind === 'house' && seatAtHouseLimit(world, ctx, owner, typeId) ? { atLimit: true as const } : {}),
+    ...(upgradeOnly ? { upgradeOnly } : {}),
     enablingJobs: [...(enablers?.get(kind)?.get(typeId) ?? [])],
   };
 }

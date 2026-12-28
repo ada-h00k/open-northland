@@ -1,6 +1,6 @@
 import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
 import { type Paper, playerPaperSlots, playerPlacementTribes } from '../../../../components/index.js';
-import { type LookEntry, lookById, upgradedLook } from '../../../../core/content-index/looks.js';
+import { buildLook, type LookEntry, lookById, upgradedLook } from '../../../../core/content-index/looks.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { TerrainGraph } from '../../../../nav/terrain/index.js';
@@ -9,6 +9,7 @@ import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { seatPlacementProbe } from '../../../conflict/contested-ground.js';
 import type { SystemContext } from '../../../context.js';
 import { lookPlacementProbe } from '../../../footprint/placement/building.js';
+import { isTowerType, nationTowers } from '../../../readviews/index.js';
 import { seatBillsOf } from '../../seat-bills.js';
 import type { SiteSearch } from '../decision.js';
 import { grassReserved } from '../ground/grass-reserve.js';
@@ -63,7 +64,8 @@ function dearestPlacedBill(
  * `command` itself when no paper fits. A paper naming a tier of the step's chain at or above the chosen one
  * wins, the highest first; else an any-building paper goes on a tier whose merged bill is the dearest any
  * placing step of the seat's order raises (owner ruling: a free plan goes on the most expensive building).
- * A tier other than the chosen one is used only where its footprint fits the spot found for the chosen one.
+ * A paper naming a tower the nation has none of its own of stands it in the chosen tower's place. A tier other
+ * than the chosen one is used only where its footprint fits the spot found for the chosen one.
  */
 export function paperedPlacement(
   world: World,
@@ -83,8 +85,13 @@ export function paperedPlacement(
   const tiers = [...tiersAtOrAbove(index, chosen)]
     .filter((tier) => tier === chosen.typeId || counted.has(tier))
     .reverse();
-  // A higher tier stands as the look the chosen house takes once raised to it.
-  const lookAt = (tier: number): LookEntry | undefined => upgradedLook(index.looks, look, tier);
+  const named = slots.filter(namesHouse);
+  const given = givenTowers(ctx, named, chosen, look.nation);
+  // A higher tier stands as the look the chosen house takes once raised to it, a given tower as its nation's.
+  const lookAt = (tier: number): LookEntry | undefined =>
+    given.includes(tier) && look.nation !== undefined
+      ? buildLook(index.looks, look.nation, tier)
+      : upgradedLook(index.looks, look, tier);
   const fits = (tier: number): boolean => {
     if (tier === chosen.typeId) return true;
     const raised = lookAt(tier);
@@ -105,9 +112,9 @@ export function paperedPlacement(
     paper,
   });
 
-  for (const tier of tiers) {
-    const named = slots.filter(namesHouse).find((paper) => paper.param === tier);
-    if (named !== undefined && fits(tier)) return spend(tier, named);
+  for (const tier of [...tiers, ...given]) {
+    const paper = named.find((held) => held.param === tier);
+    if (paper !== undefined && fits(tier)) return spend(tier, paper);
   }
   const any = slots.find((s) => s !== null && s.kind === 'placeAny') ?? null;
   if (any === null) return command;
@@ -118,6 +125,24 @@ export function paperedPlacement(
     if (placingUnits(tier) >= dearest && fits(tier)) return spend(tier, any);
   }
   return command;
+}
+
+/** The towers `named` papers stand that `nation` raises none of itself, the highest first, for a `chosen`
+ *  tower: maps hand out papers for the original towers, also to a nation whose own tower is another. */
+function givenTowers(
+  ctx: SystemContext,
+  named: readonly Paper[],
+  chosen: BuildingType,
+  nation: number | undefined,
+): number[] {
+  if (nation === undefined || !isTowerType(chosen)) return [];
+  const own = nationTowers(ctx.content, nation);
+  const buildings = contentIndex(ctx.content).buildings;
+  const given = named.filter(({ param }) => {
+    const type = buildings.get(param);
+    return type !== undefined && isTowerType(type) && !own.includes(type);
+  });
+  return [...new Set(given.map(({ param }) => param))].sort((a, b) => b - a);
 }
 
 function namesHouse(slot: Paper | null): slot is Paper {

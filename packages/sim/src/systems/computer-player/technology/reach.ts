@@ -3,7 +3,13 @@ import { playerPlacementTribes, professionProgressionEnabled } from '../../../co
 import type { World } from '../../../ecs/world.js';
 import { buildingTypeByContentId } from '../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../context.js';
-import { buildingEnabled, goodEnabled, jobEnabled, typeAllowed } from '../../progression/index.js';
+import {
+  buildingEnabled,
+  goodEnabled,
+  houseRaiseAllowed,
+  jobEnabled,
+  typeAllowed,
+} from '../../progression/index.js';
 import { HUNTER_HUT } from '../herd.js';
 import { anyLiveResource, knownResourceTest } from '../live-resources.js';
 import { seatHuntsGame } from '../workforce/hunter.js';
@@ -38,10 +44,31 @@ class TechnologyReach {
     return this.memo(`house:${typeId}`, () => {
       if (!typeAllowed(this.world, this.ctx, this.player, this.tribe, 'house', typeId)) return false;
       if (buildingEnabled(this.world, this.ctx, this.player, this.tribe, typeId)) return true;
-      const row = this.table.houses.get(typeId);
-      if (row === undefined || row.openedBy.some((opener) => this.house(opener))) return true;
-      return row.jobs.every((gate) => this.gate(gate)) && row.goods.every((gate) => this.gate(gate));
+      return this.gatesReached(typeId);
     });
+  }
+
+  /** {@link house} for the tier `typeId` a standing house rises to, which the nation may only keep. */
+  tier(typeId: number): boolean {
+    return (
+      this.house(typeId) ||
+      (this.keeps(typeId) && this.memo(`tier:${typeId}`, () => this.gatesReached(typeId)))
+    );
+  }
+
+  /** Whether the nation starts no house of `typeId`, though one of its own may rise to it. */
+  keeps(typeId: number): boolean {
+    const { world, ctx, player, tribe } = this;
+    return (
+      !typeAllowed(world, ctx, player, tribe, 'house', typeId) &&
+      houseRaiseAllowed(world, ctx, player, tribe, typeId)
+    );
+  }
+
+  private gatesReached(house: number): boolean {
+    const row = this.table.houses.get(house);
+    if (row === undefined || row.openedBy.some((opener) => this.house(opener))) return true;
+    return row.jobs.every((gate) => this.gate(gate)) && row.goods.every((gate) => this.gate(gate));
   }
 
   target(kind: JobRequirementTarget, typeId: number): boolean {

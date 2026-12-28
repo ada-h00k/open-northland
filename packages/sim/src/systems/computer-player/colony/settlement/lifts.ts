@@ -6,6 +6,7 @@ import type { Entity } from '../../../../ecs/world.js';
 import { tiersAtOrAbove } from '../../../ai-shared/content-lookup.js';
 import { homeBuildings } from '../../../ai-shared/home-roster.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
+import { isTowerType } from '../../../readviews/buildings.js';
 import { upgradeBillOf } from '../../../stores/index.js';
 import { sitesShortfalls } from '../../build-order/supply/upgrade-supply.js';
 import { homeStockOf } from '../../home-stock.js';
@@ -17,7 +18,6 @@ import { stepTop } from './industry-read.js';
 import { COLONY_OPEN_SITES, openSites, siteFree } from './plan.js';
 import type { FoundingRead } from './posts.js';
 import { storesHeld } from './provision.js';
-import { isColonyTower } from './towers.js';
 
 /** One building the colony may lift, and to what. */
 interface Lift {
@@ -64,7 +64,7 @@ export function liftColony(env: ColonyEnv, colony: ColonyView, read: FoundingRea
       continue;
     }
     const home = type.kind === BUILDING_KIND.home;
-    if (!home && !isColonyTower(type.id)) continue;
+    if (!home && !isTowerType(type)) continue;
     const target = liftTarget(world, ctx, seat, building);
     if (target !== undefined) (home ? homes : towers).push({ building, target });
   }

@@ -7,6 +7,7 @@ import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import { isAllocatableMan } from '../../../ai-shared/workforce/pool.js';
 import { liveWorkFlag } from '../../../economy/work-flag.js';
+import { isTowerType } from '../../../readviews/buildings.js';
 import { nationBillsOf } from '../../../stores/index.js';
 import { siteCommand } from '../../build-order/ground/placement.js';
 import {
@@ -33,7 +34,7 @@ import { type FoundingRead, fillPosts } from './posts.js';
 import { storesHeld } from './provision.js';
 import { colonyLessons } from './school.js';
 import { raiseSignposts } from './scout.js';
-import { isColonyTower, towerAnchor } from './towers.js';
+import { towerAnchor } from './towers.js';
 
 /** How far from the first store a deposit gets a second one, in Manhattan nodes (authored: a hold's hands'
  *  reach, past which the carriers' trips outweigh a store's bill). */
@@ -86,9 +87,7 @@ function nextBuild(env: ColonyEnv, colony: ColonyView, read: FoundingRead): Play
     // was brought, while the plan's bills still have the trader bring the rest.
     if (chainStepOf(building) !== undefined && !billHeld(type.typeId)) continue;
     const ground = stepGround(building);
-    const anchor = isColonyTower(building)
-      ? towerAnchor(env, colony, read.origin, read.buildings)
-      : read.origin;
+    const anchor = isTowerType(type) ? towerAnchor(env, colony, read.origin, read.buildings) : read.origin;
     const spot =
       isOverflowBuilding(building) || farStep(building)
         ? workshopSpot(env, colony.land, type, tribe, read.origin)

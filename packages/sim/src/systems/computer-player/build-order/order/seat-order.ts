@@ -1,3 +1,4 @@
+import type { BuildingType, ContentSet } from '@open-northland/data';
 import {
   aiControlEntity,
   ComputerStrategy,
@@ -9,12 +10,14 @@ import type { DeepReadonly, World } from '../../../../ecs/world.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../../context.js';
 import { typeAllowed } from '../../../progression/availability.js';
+import { nationTowers } from '../../../readviews/index.js';
 import { type ComputerProfile, profileBuildOrder } from '../../difficulty.js';
 import { type GamePhase, gamePhase, minutesToTicks } from '../../game-phase.js';
 import { seatNation } from '../../herd.js';
 import { BARRACKS_LEAD_TICKS, beforeDeadlineLead } from '../../military/deadline.js';
 import { seatHasSide } from '../../seat-side.js';
 import { seatRaisesStormHouse } from '../../storm-house.js';
+import { raisedTower } from '../towers/nation-towers.js';
 import {
   DEFAULT_BUILD_ORDER,
   EARLY_SECOND_TAILOR,
@@ -591,7 +594,11 @@ export function seatBuildOrder(
 ): BuildOrder {
   const carrier = aiControlEntity(world, player);
   const strategy = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy);
-  const nationOrder = driesSpices(world, ctx, player) ? spiceOrder(order) : order;
+  const nationOrder = nationTowerOrder(
+    ctx.content,
+    seatNation(world, player),
+    driesSpices(world, ctx, player) ? spiceOrder(order) : order,
+  );
   const shaped =
     strategy === undefined
       ? nationOrder
@@ -635,6 +642,37 @@ function spiceOrder(order: BuildOrder): BuildOrder {
 }
 
 const spiceOrders = new WeakMap<BuildOrder, BuildOrder>();
+
+/** `order` with its rings on the towers `nation` raises ({@link raisedTower}): the order itself for a nation
+ *  that raises every tower they name, else one copy per order and nation. */
+function nationTowerOrder(content: ContentSet, nation: number | undefined, order: BuildOrder): BuildOrder {
+  if (nation === undefined) return order;
+  const towers = nationTowers(content, nation);
+  let byOrder = towerOrders.get(towers);
+  if (byOrder === undefined) {
+    byOrder = new WeakMap();
+    towerOrders.set(towers, byOrder);
+  }
+  let swapped = byOrder.get(order);
+  if (swapped === undefined) {
+    const lines = order.lines.map((line): BuildLine => {
+      const steps = line.steps.map((entry) => onNationTowers(content, nation, entry));
+      return steps.every((entry, i) => entry === line.steps[i]) ? line : { ...line, steps };
+    });
+    swapped = lines.every((line, i) => line === order.lines[i]) ? order : { ...order, lines };
+    byOrder.set(order, swapped);
+  }
+  return swapped;
+}
+
+/** By the shared list of a nation's towers, which content and nation decide. */
+const towerOrders = new WeakMap<readonly BuildingType[], WeakMap<BuildOrder, BuildOrder>>();
+
+function onNationTowers(content: ContentSet, nation: number, entry: BuildOrderEntry): BuildOrderEntry {
+  if (entry.kind !== 'towerCoverage') return entry;
+  const raised = raisedTower(content, nation, entry.building);
+  return raised === undefined || raised.id === entry.building ? entry : { ...entry, building: raised.id };
+}
 
 /** The step of the seat's pace at `tick`: its difficulty's, plus its archetype's extra sites. */
 export function seatSitePace(world: World, player: number, profile: ComputerProfile, tick: number): SitePace {

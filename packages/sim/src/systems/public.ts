@@ -27,7 +27,6 @@ export {
   BASE_REPLACEMENT_ENTRY,
   DEFAULT_BUILD_ORDER,
   MAX_ACTIVE_CONSTRUCTION_SITES,
-  TOWER_CONTENT_IDS,
 } from './computer-player/build-order/index.js';
 // The difficulty profiles, whose craft plans and trimmed build orders the real-content suite resolves too.
 export { AI_PROFILES, profileBuildOrder } from './computer-player/difficulty.js';
@@ -427,6 +426,7 @@ export {
 } from './readviews/jobs.js';
 // The landscape a dead animal leaves, so a scene's terrain types the same record the sim lays.
 export { firstLandscapeGfxOf, MEAT_LANDSCAPE_SLUG } from './readviews/landscape.js';
+export { nationTowers } from './readviews/nation-towers.js';
 // The identity a settler's content lookups key by, for a reader that holds a snapshot or names a job.
 export { playedJobOf, settlerIdentity } from './readviews/people/identity.js';
 export { playedIdentity } from './readviews/people/played-identity.js';

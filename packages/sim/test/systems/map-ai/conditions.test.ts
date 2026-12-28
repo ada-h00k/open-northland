@@ -28,6 +28,7 @@ import { ANY_PLAYER, CONDITION_ALWAYS, CONDITION_NEVER } from '../../../src/syst
 import { aiContent } from '../../fixtures/ai-content.js';
 import { placing } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
+import { SINGLE_TOWER_TYPE, singleTowerContent, UPPER_TOWER_TYPE } from '../../fixtures/single-tower.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
 /** Every condition kind of a seat's program, judged the way the original judges it. */
@@ -339,6 +340,24 @@ describe('ai program conditions - the world-reading kinds', () => {
     ]);
     place(sim, { x: POINT.x - 6, y: POINT.y }, FOE, HOME_TYPE, true);
     expect([0, 2, 3, 4].map((s) => active(judge(sim, defs), s))).toEqual([true, true, false, false]);
+  });
+
+  it('OnHouseInRange sees the tower a nation raises where it names one the nation only keeps', () => {
+    const sim = aiSim(singleTowerContent());
+    const upper: MapAiCondition = {
+      kind: 'onHouseInRange',
+      slot: 0,
+      sticky: false,
+      ...POINT,
+      range: 12,
+      player: FOE,
+      enemiesOnly: false,
+      houseType: UPPER_TOWER_TYPE,
+      finishedOnly: false,
+    };
+    expect(active(judge(sim, [upper]), 0)).toBe(false);
+    place(sim, POINT, FOE, SINGLE_TOWER_TYPE);
+    expect(active(judge(sim, [upper]), 0)).toBe(true);
   });
 });
 

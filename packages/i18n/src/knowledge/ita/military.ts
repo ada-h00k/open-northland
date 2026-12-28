@@ -300,7 +300,13 @@ export const MILITARY: ArticleGroup = {
           ],
         },
       ],
-      see: ['article:exp-combat', 'article:defence', 'building:tower_00', 'building:tower_01'],
+      see: [
+        'article:exp-combat',
+        'article:defence',
+        'building:tower_00',
+        'building:tower_01',
+        'building:tower',
+      ],
     },
     {
       id: 'stances',
@@ -508,6 +514,7 @@ export const MILITARY: ArticleGroup = {
             rows: [
               ['[[building:headquarters|Quartier generale]]', '{{shelter.hq}}', '{{shelter.hqShots}}'],
               ['[[building:tower_01|Torre di difesa 2]]', '{{shelter.tower2}}', '{{shelter.tower2Shots}}'],
+              ['[[building:tower|Torre]] (Saraceni)', '{{shelter.tower}}', '{{shelter.towerShots}}'],
               ['[[building:tower_00|Torre di difesa 1]]', '{{shelter.tower1}}', '{{shelter.tower1Shots}}'],
               ['[[building:barracks|Caserma]]', '{{shelter.barracks}}', '{{shelter.barracksShots}}'],
             ],
@@ -565,6 +572,7 @@ export const MILITARY: ArticleGroup = {
                 '{{tower2.food}}',
                 '{{tower2.weapon}}',
               ],
+              ['[[building:tower|Torre]] (Saraceni)', '{{tower.mead}}', '{{tower.food}}', '{{tower.weapon}}'],
             ],
             num: [1, 2, 3],
             foot: 'Le postazioni e i posti per i trasportatori sono sulla scheda della torre. Una torre contiene tante [[good:spice|Spezie]] quanto Idromele.',
@@ -588,6 +596,7 @@ export const MILITARY: ArticleGroup = {
         'article:stances',
         'building:tower_00',
         'building:tower_01',
+        'building:tower',
         'building:headquarters',
         'building:barracks',
         'article:equip',
@@ -840,6 +849,12 @@ export const MILITARY: ArticleGroup = {
                 '{{hp.tower2}}',
                 '{{stone.tower2}}',
                 '{{stone.tower2Seconds}}',
+              ],
+              [
+                '[[building:tower|Torre]] (Saraceni)',
+                '{{hp.tower}}',
+                '{{stone.tower}}',
+                '{{stone.towerSeconds}}',
               ],
               [
                 '[[building:headquarters|Quartier generale]], vichingo',

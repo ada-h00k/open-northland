@@ -9,6 +9,7 @@ import { placing } from '../../../../fixtures/buildings.js';
 import { withLooks } from '../../../../fixtures/content/looks.js';
 import {
   aiSim,
+  BOWMAN,
   ctxOf,
   entityOfBuilding,
   HQ_TYPE,
@@ -39,6 +40,7 @@ const content = parseContentSet(
         typeId: LOWER_TOWER_TYPE,
         id: 'tower_00',
         kind: 'tower',
+        workers: [{ jobType: BOWMAN, count: 5 }],
         construction: [
           { goodType: STONE, amount: TOWER_STONE },
           { goodType: WOOD, amount: TOWER_WOOD },

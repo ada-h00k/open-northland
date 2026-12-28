@@ -445,6 +445,7 @@ export const itKnowledge = {
             'Armi e armature li rallentano meno degli altri. In marcia perdono Energia e Resistenza più lentamente, perciò sono pronti a combattere anche dopo una lunga marcia.',
             'Con la Spada corta e l’Arco corto infliggono più danni degli altri. Con la Spada corta combattono però senza scudo, perciò non mandare gli spadaccini dritti contro gli arcieri nemici. Prima dello scontro possono lanciare un Giavellotto, che ferisce gravemente ma basta solo per pochi lanci.',
             'Gli edifici sono piccoli e l’insediamento trova posto facilmente, ma sono altrettanto facili da abbattere. Attacca per primo e combatti sul terreno dell’avversario.',
+            'Al posto di una torre di difesa a due livelli costruiscono una sola [[building:tower|Torre]]. Contiene più arcieri del primo livello degli altri e meno del secondo, e non va migliorata.',
             'I Saraceni commerciavano in spezie, perciò al posto dell’Idromele della Distilleria hanno le Spezie dell’Essiccatoio. A ogni pasto danno a un colono Energia e Resistenza in più.',
             'I loro mercanti gestiscono un [[article:bazaar|Bazar]], dove trasformi le merci in eccesso in quelle che ti mancano, e intanto tengono compagnia ai vicini.',
           ],

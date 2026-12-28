@@ -418,6 +418,7 @@ export const plKnowledge = {
             'Broń i pancerz spowalniają ich słabiej niż innych. W marszu wolniej tracą Energię i Wytrzymałość, dlatego nawet po długiej drodze są gotowi do walki.',
             'Krótkim Mieczem i Krótkim Łukiem zadają większe obrażenia niż inni. Krótkim Mieczem walczą jednak bez tarczy, więc nie wysyłaj mieczników prosto na wrogich łuczników. Przed starciem mogą rzucić Oszczepem, który rani bardzo mocno, ale starcza tylko na kilka rzutów.',
             'Budynki są małe i łatwo zmieścić osadę, ale równie łatwo je zburzyć. Atakuj pierwszy i walcz na terenie przeciwnika.',
+            'Zamiast wieży obronnej z dwoma poziomami stawiają jedną [[building:tower|Wieżę]]. Mieści więcej łuczników niż pierwszy poziom u innych, a mniej niż drugi, i nie trzeba jej rozbudowywać.',
             'Saraceni handlowali przyprawami, dlatego zamiast Miodu Pitnego z Browaru mają Przyprawy z Suszarni. Z każdym posiłkiem dodają one osadnikowi Energii i Wytrzymałości.',
             'Ich Kupcy prowadzą [[article:bazaar|Bazar]], w którym zamienisz nadmiar towarów na te, których brakuje, a przy okazji poprawią sąsiadom Towarzystwo.',
           ],

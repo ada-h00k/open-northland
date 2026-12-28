@@ -3,7 +3,7 @@ import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { buildingEnabled } from '../../../progression/index.js';
-import { TOWER_CONTENT_IDS } from '../../build-order/ground/front.js';
+import { isTowerType, nationTowers } from '../../../readviews/index.js';
 import type { ColonyEnv, ColonyView } from '../env.js';
 import { COLONY_TOWERS_LEAST, recentThreat } from './garrison.js';
 
@@ -20,31 +20,23 @@ function colonyTowerCount(garrisoned: boolean, raiders: number): number {
   return Math.min(TOWERS_MOST, COLONY_TOWERS_LEAST + Math.floor(raiders / RAIDERS_PER_TOWER));
 }
 
-/** The lowest tower tier the seat's tribe has unlocked, by id, or null. */
+/** The lowest tower the seat's tribe raises and has unlocked, by id, or null. */
 function towerId(env: ColonyEnv): string | null {
   const { world, ctx, seat } = env;
   const tribe = playerPlacementTribes(world, seat)?.[0];
-  const index = contentIndex(ctx.content);
   if (tribe === undefined) return null;
-  return (
-    TOWER_CONTENT_IDS.find((id) => {
-      const typeId = index.buildingTypeBySlug.get(id);
-      return typeId !== undefined && buildingEnabled(world, ctx, seat, tribe, typeId);
-    }) ?? null
+  const tower = nationTowers(ctx.content, tribe).find((type) =>
+    buildingEnabled(world, ctx, seat, tribe, type.typeId),
   );
-}
-
-/** Whether `building` is a colony tower. */
-export function isColonyTower(building: string): boolean {
-  return TOWER_CONTENT_IDS.includes(building);
+  return tower?.id ?? null;
 }
 
 /** How many of `buildings` are towers, sites included. */
 function towersOf(env: ColonyEnv, buildings: readonly Entity[]): number {
   const index = contentIndex(env.ctx.content);
   return buildings.filter((e) => {
-    const id = index.buildings.get(env.world.get(e, Building).buildingType)?.id;
-    return id !== undefined && isColonyTower(id);
+    const type = index.buildings.get(env.world.get(e, Building).buildingType);
+    return type !== undefined && isTowerType(type);
   }).length;
 }
 

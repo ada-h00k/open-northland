@@ -28,6 +28,7 @@ export {
   isSchoolType,
   isTempleFuel,
   isTempleSupply,
+  isTowerType,
   isWallBuilding,
   prayerSiteOf,
   ranksWithTowers,
@@ -117,6 +118,13 @@ export {
   firstLandscapeGfxOf,
   MEAT_LANDSCAPE_SLUG,
 } from './landscape.js';
+export {
+  houseTypeTest,
+  keepsHouseType,
+  nationTowers,
+  towerInPlaceOf,
+  towerInsteadOf,
+} from './nation-towers.js';
 export { heldWeaponGood } from './people/facts.js';
 export {
   playedClass,

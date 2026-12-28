@@ -38,6 +38,12 @@ describe('the settlement Knowledge reads', () => {
     });
   });
 
+  it('never calls a tier a standing house may still rise to forbidden by the map', () => {
+    const kept: UnlockStatus = { ...OPEN, allowed: false, upgradeOnly: true };
+    expect(knowledgeStatusOf(content, kept).kind).toBe('available');
+    expect(knowledgeStatusOf(content, { ...LOCKED, allowed: false, upgradeOnly: true }).kind).toBe('locked');
+  });
+
   it('reads each status for its seat and tribe, once per refresh, and never asks in between', async () => {
     const unlockStatus = vi.fn(
       (kind: UnlockKind, typeId: number): Promise<UnlockStatus> =>

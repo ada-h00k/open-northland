@@ -37,6 +37,7 @@ import {
 import { TOWER_LEAD_TICKS } from '../../../../../src/systems/computer-player/military/deadline.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing, typedPlacement } from '../../../../fixtures/buildings.js';
+import { singleTowerContent, towerContent } from '../../../../fixtures/single-tower.js';
 import {
   aiSim,
   BAKERY_TYPE,
@@ -351,6 +352,28 @@ describe('the seat strategy shapes the build order', () => {
     expect(steps?.[at('work_tailor_00')]?.holdUntil).toBeDefined();
     expect(at('work_well_00')).toBeGreaterThan(at('work_animal_farm'));
     expect(at('work_well_00')).toBeLessThan(at('work_tailor_00'));
+  });
+
+  it('puts the rings of a nation with a single tower on that one and changes no other step or order', () => {
+    const orderOn = (content: ContentSet): BuildOrder => {
+      const sim = aiSim(1, content);
+      sim.step();
+      const ctx = { ...ctxOf(sim), content };
+      const run = () =>
+        seatBuildOrder(sim.world, ctx, SEAT, DEFAULT_BUILD_ORDER, computerProfileOf(sim.world, SEAT));
+      // The same object every decision, so the caches keyed on it hold.
+      expect(run()).toBe(run());
+      return run();
+    };
+    const original = orderOn(towerContent());
+    expect(original).toBe(orderOn(aiContent()));
+    const rings = orderSteps(original).filter((entry) => entry.kind === 'towerCoverage');
+    expect(rings.length).toBeGreaterThan(0);
+    expect(orderSteps(orderOn(singleTowerContent()))).toEqual(
+      orderSteps(original).map((entry) =>
+        entry.kind === 'towerCoverage' ? { ...entry, building: 'tower' } : entry,
+      ),
+    );
   });
 
   it('dries spices in the brewery line of a nation with a drying house and no brewery', () => {

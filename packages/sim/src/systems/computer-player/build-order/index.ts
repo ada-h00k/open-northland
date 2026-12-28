@@ -15,7 +15,6 @@ import { runBuildOrder } from './run.js';
 import { housingCap } from './site-budget.js';
 import { seatSiege } from './towers/siege.js';
 
-export { TOWER_CONTENT_IDS } from './ground/front.js';
 export * from './order/default-order.js';
 export type { EntryStatus, LineStatuses } from './order/entries.js';
 export * from './order/entries.js';

@@ -21,7 +21,7 @@ import { ONE } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { ownedBuildings } from '../../ai-shared/seat-roster.js';
 import { isMinor } from '../../family/households.js';
-import { isSoldier, playedClass, stageOf } from '../../readviews/index.js';
+import { houseTypeTest, isSoldier, playedClass, stageOf } from '../../readviews/index.js';
 import type { MissionPass } from '../pass.js';
 import type { MissionGoalOp } from '../script.js';
 import { peopleOnSeat, someMissionMember } from '../targets.js';
@@ -77,17 +77,18 @@ export function buildHumansHolds(
   return countReaches(matches.length, op.amount);
 }
 
-/** Holds once the player owns `amount` finished houses of the type, tagging them like
- *  {@link buildHumansHolds}. */
+/** Holds once the player owns `amount` finished houses of the type ({@link houseTypeTest}), tagging them
+ *  like {@link buildHumansHolds}. */
 export function buildHousesHolds(
   pass: MissionPass,
   op: Extract<MissionGoalOp, { opcode: 'BuildHouses' }>,
 ): boolean {
-  const { world } = pass;
+  const { world, ctx } = pass;
+  const isOfType = houseTypeTest(ctx.content, op.houseType);
   const matches: Entity[] = [];
   for (const e of ownedBuildings(world, op.player)) {
     const building = world.get(e, Building);
-    if (building.buildingType === op.houseType && building.built === ONE) matches.push(e);
+    if (building.built === ONE && isOfType(building)) matches.push(e);
   }
   if (op.objectId !== KEEP_GROUP_NUMBER) tagMatches(world, matches, op.objectId);
   return countReaches(matches.length, op.amount);

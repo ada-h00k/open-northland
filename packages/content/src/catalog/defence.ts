@@ -1,7 +1,8 @@
 /**
  * How many civilians a garrison building shelters while its alarm is up. Which types may raise the mode is
  * the extracted `logicCanEnableDefenceMode` flag; no readable record carries the size. Original behavior:
- * the headquarters takes 30, the large tower 20 and every other defence house 10.
+ * the headquarters takes 30, the large tower 20 and every other defence house 10. The single tower of a
+ * nation without levels, a type of the data pack's own, stands halfway between the two towers.
  *
  * A shelter seat is separate from a tower's employed `logicworker` post, so a full garrison of archers
  * takes nothing from the room the townspeople run into. Keyed by `ir.json` id-slug, so one table serves
@@ -10,6 +11,7 @@
 const SHELTER_CAPACITY_BY_ID: Readonly<Record<string, number>> = {
   headquarters: 30,
   tower_01: 20,
+  tower: 15,
 };
 
 /** The garrison of every other flagged type: the small tower, the barracks, a mod's own defence house. */

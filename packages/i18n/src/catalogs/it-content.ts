@@ -95,6 +95,7 @@ export const itContent = {
     barracks: 'Caserma',
     tower_00: 'Torre di difesa 1',
     tower_01: 'Torre di difesa 2',
+    tower: 'Torre',
     // The hidden yard houses a workshop raises beside itself; a site is named after the vehicle it becomes.
     handcart: 'Carretto a mano',
     oxcart: 'Carro di buoi',
@@ -114,6 +115,8 @@ export const itContent = {
     defence_wall: 'Muro difensivo',
   },
   houseHelp: {
+    tower:
+      'Una torre di difesa che hanno solo i Saraceni, senza livelli. Contiene più arcieri della prima torre degli altri popoli e meno della seconda. Gli arcieri con qualsiasi arco o balestra tirano da lì sui nemici in avvicinamento.',
     work_drying_house:
       'Saraceni ed Egizi lo hanno al posto della Distilleria. L’essiccatore vi ricava da miele ed erbe le Spezie, con cui ogni pasto dà più energia e resistenza.',
     work_bazaar:

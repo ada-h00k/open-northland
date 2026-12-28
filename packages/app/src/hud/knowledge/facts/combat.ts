@@ -188,6 +188,9 @@ function strayReach(range: number, skill: number): number {
   return hexDistanceBetween(0, 0, side, side);
 }
 
+/** The tower without levels, which only the Saracens build. */
+const SINGLE_TOWER = 'tower';
+
 /** The viking towers, whose posts shoot farthest from where their men stand. */
 const VIKING_TOWERS = ['tower_00', 'tower_01'] as const;
 
@@ -463,11 +466,13 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'shelter.hq': whole((base) => buildingOf(base, 'headquarters')?.shelterCapacity),
   'shelter.tower2': whole((base) => buildingOf(base, 'tower_01')?.shelterCapacity),
   'shelter.tower1': whole((base) => buildingOf(base, 'tower_00')?.shelterCapacity),
+  'shelter.tower': whole((base) => buildingOf(base, SINGLE_TOWER)?.shelterCapacity),
   'shelter.barracks': whole((base) => buildingOf(base, 'barracks')?.shelterCapacity),
   'shelter.shotsPerSeat': oneDecimal(shotsPerSeat),
   'shelter.hqShots': whole((base) => shelterShots(base, 'headquarters')),
   'shelter.tower2Shots': whole((base) => shelterShots(base, 'tower_01')),
   'shelter.tower1Shots': whole((base) => shelterShots(base, 'tower_00')),
+  'shelter.towerShots': whole((base) => shelterShots(base, SINGLE_TOWER)),
   'shelter.barracksShots': whole((base) => shelterShots(base, 'barracks')),
   'defence.capPoints': whole(systems.DEFENCE_EXPERIENCE_FULL),
   'defence.capPct': whole(systems.trueShotPct(systems.DEFENCE_EXPERIENCE_FULL)),
@@ -480,6 +485,9 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'tower2.mead': whole((base) => stockOf(base, 'tower_01', 'mead')),
   'tower2.food': whole((base) => stockOf(base, 'tower_01', 'food_simple')),
   'tower2.weapon': whole((base) => stockOf(base, 'tower_01', 'bow_short')),
+  'tower.mead': whole((base) => stockOf(base, SINGLE_TOWER, 'mead')),
+  'tower.food': whole((base) => stockOf(base, SINGLE_TOWER, 'food_simple')),
+  'tower.weapon': whole((base) => stockOf(base, SINGLE_TOWER, 'bow_short')),
   'dragon.hitpoints': whole((base) => base.content.species.find((row) => row.id === 'dragon')?.hitpoints),
   'catapult.crew': whole((base) => {
     const passengers = catapultRow(base)?.passengerSlots;
@@ -503,14 +511,17 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'stone.vehicleKills': killedBy(catapultStone('vehicle'), catapultHp),
   'stone.tower1': killedBy(catapultStone('building'), (base) => buildingHp(base, 'tower_00')),
   'stone.tower2': killedBy(catapultStone('building'), (base) => buildingHp(base, 'tower_01')),
+  'stone.tower': killedBy(catapultStone('building'), (base) => buildingHp(base, SINGLE_TOWER, SARACEN)),
   'stone.hq': killedBy(catapultStone('building'), (base) => buildingHp(base, 'headquarters')),
   'stone.frankHq': killedBy(catapultStone('building'), (base) => buildingHp(base, 'headquarters', FRANK)),
   'stone.tower1Seconds': duration((base) => stoneSeconds(base, buildingHp(base, 'tower_00'))),
   'stone.tower2Seconds': duration((base) => stoneSeconds(base, buildingHp(base, 'tower_01'))),
+  'stone.towerSeconds': duration((base) => stoneSeconds(base, buildingHp(base, SINGLE_TOWER, SARACEN))),
   'stone.hqSeconds': duration((base) => stoneSeconds(base, buildingHp(base, 'headquarters'))),
   'stone.frankHqSeconds': duration((base) => stoneSeconds(base, buildingHp(base, 'headquarters', FRANK))),
   'hp.tower1': whole((base) => buildingHp(base, 'tower_00')),
   'hp.tower2': whole((base) => buildingHp(base, 'tower_01')),
+  'hp.tower': whole((base) => buildingHp(base, SINGLE_TOWER, SARACEN)),
   'hp.hq': whole((base) => buildingHp(base, 'headquarters')),
   'hp.frankHq': whole((base) => buildingHp(base, 'headquarters', FRANK)),
   ...Object.fromEntries(

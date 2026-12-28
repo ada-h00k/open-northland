@@ -1,11 +1,10 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
 import type { Simulation } from '@open-northland/sim';
-import { cellAnchorNode, components, positionOfNode } from '@open-northland/sim';
+import { cellAnchorNode, components, positionOfNode, systems } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { placeBuiltSandboxBuilding, spawnSandboxSettler } from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
-import { retribeHouse } from '../../../../sim/test/fixtures/buildings.js';
 import { createSceneSim } from '../../../src/scenes/index.js';
 import type { SceneDefinition } from '../../../src/scenes/types.js';
 import { hasRealIr, loadContentUnderTest } from '../helpers.js';
@@ -27,7 +26,7 @@ const CIVILIANS = 4;
 const CIVILIAN_ROW = 30;
 const SHELTER_TICKS = 400;
 
-const { Building, Position, Resting, Sheltering } = components;
+const { Position, Resting, Sheltering } = components;
 
 function shelteredIn(sim: Simulation): number {
   let inside = 0;
@@ -37,17 +36,16 @@ function shelteredIn(sim: Simulation): number {
   return inside;
 }
 
-function alarmScene(buildingId: string, tribe: number, rowShift: number): SceneDefinition {
+function alarmScene(buildingType: number, tribe: number, rowShift: number): SceneDefinition {
   return {
-    id: `defence-${buildingId}-${tribe}-${rowShift}`,
+    id: `defence-${buildingType}-${tribe}-${rowShift}`,
     seed: 1,
     terrain: grassTerrain(MAP_W, MAP_H),
     runTicks: SHELTER_TICKS,
     checks: [],
     build: (sim) => {
       const { x, y } = BUILDING_CELL;
-      const building = placeBuiltSandboxBuilding(sim, buildingId, x, y, HUMAN_PLAYER);
-      retribeHouse(sim.content, sim.world.mut(building, Building), tribe);
+      const building = placeBuiltSandboxBuilding(sim, buildingType, x, y, HUMAN_PLAYER, { tribe });
       const anchor = cellAnchorNode(x, y);
       sim.world.add(building, Position, positionOfNode(anchor.hx, anchor.hy + rowShift));
       for (let i = 0; i < CIVILIANS; i++) {
@@ -85,9 +83,14 @@ describe.runIf(hasRealIr())('defence buildings on real content', () => {
     }
     const refused: string[] = [];
     for (const type of merge.content.buildings.filter((b) => b.shelterCapacity > 0)) {
-      for (const tribe of houseBowTribes) {
+      const nations = [...houseBowTribes].filter((tribe) => {
+        const { look } = systems.standingHouse(merge.content, type.typeId, tribe);
+        return merge.content.buildingLooks[look] !== undefined;
+      });
+      expect(nations, `nobody raises ${type.id}`).not.toEqual([]);
+      for (const tribe of nations) {
         for (const rowShift of ANCHOR_ROW_SHIFTS) {
-          const scene = alarmScene(type.id, tribe, rowShift);
+          const scene = alarmScene(type.typeId, tribe, rowShift);
           const sim = createSceneSim(scene, { content: merge.content });
           sim.run(scene.runTicks);
           if (shelteredIn(sim) === 0) refused.push(`${type.id} tribe ${tribe} row parity ${rowShift}`);

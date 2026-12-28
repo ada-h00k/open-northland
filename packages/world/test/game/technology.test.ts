@@ -42,6 +42,15 @@ describe('technologyReason', () => {
     expect(technologyReason(content, open)).toBeNull();
   });
 
+  it('names what an upgrade waits on to a house its nation only keeps, never that it is forbidden', () => {
+    const kept = { ...open, allowed: false, upgradeOnly: true as const };
+    expect(technologyReason(content, kept)).toBeNull();
+    const farmer = technologyLabel(content, 'job', JOB_FARMER);
+    expect(technologyReason(content, { ...kept, enabled: false, requiredJobs: [JOB_FARMER] })).toBe(
+      `${messages().hud.technologyRequires} ${farmer}`,
+    );
+  });
+
   it('names the trade whose work discovers a missing good, even when that trade is missing too', () => {
     const wheat = technologyLabel(content, 'good', GOOD_WHEAT);
     const farmer = technologyLabel(content, 'job', JOB_FARMER);

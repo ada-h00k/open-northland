@@ -15,12 +15,14 @@ export interface DiscoveryProgress {
  *  experience threshold gates. */
 export type DiscoveryProgressRead = (good: number, jobs: readonly number[]) => DiscoveryProgress | null;
 
+/** Why a trade, a good or an upgrade still waits, or null when nothing holds it. A house only upgrades reach
+ *  waits on its technology like any other. */
 export function technologyReason(
   content: ContentSet,
   status: UnlockStatus,
   progressOf?: DiscoveryProgressRead,
 ): string | null {
-  if (!status.allowed) return messages().hud.technologyForbidden;
+  if (!status.allowed && status.upgradeOnly !== true) return messages().hud.technologyForbidden;
   if (status.enabled) return null;
   const missing = technologyMissing(content, status, progressOf).join(', ');
   const houses = (status.openedBy ?? []).flatMap((id) => technologyName(content, 'house', id) ?? []);

@@ -294,7 +294,13 @@ export const MILITARY: ArticleGroup = {
           ],
         },
       ],
-      see: ['article:exp-combat', 'article:defence', 'building:tower_00', 'building:tower_01'],
+      see: [
+        'article:exp-combat',
+        'article:defence',
+        'building:tower_00',
+        'building:tower_01',
+        'building:tower',
+      ],
     },
     {
       id: 'stances',
@@ -498,6 +504,7 @@ export const MILITARY: ArticleGroup = {
             rows: [
               ['[[building:headquarters|Headquarters]]', '{{shelter.hq}}', '{{shelter.hqShots}}'],
               ['[[building:tower_01|Defence Tower 2]]', '{{shelter.tower2}}', '{{shelter.tower2Shots}}'],
+              ['[[building:tower|Tower]] (Saracens)', '{{shelter.tower}}', '{{shelter.towerShots}}'],
               ['[[building:tower_00|Defence Tower 1]]', '{{shelter.tower1}}', '{{shelter.tower1Shots}}'],
               ['[[building:barracks|Barracks]]', '{{shelter.barracks}}', '{{shelter.barracksShots}}'],
             ],
@@ -555,6 +562,7 @@ export const MILITARY: ArticleGroup = {
                 '{{tower2.food}}',
                 '{{tower2.weapon}}',
               ],
+              ['[[building:tower|Tower]] (Saracens)', '{{tower.mead}}', '{{tower.food}}', '{{tower.weapon}}'],
             ],
             num: [1, 2, 3],
             foot: "Posts and Carrier places are on the tower's card. A tower holds as many [[good:spice|Spices]] as Mead.",
@@ -578,6 +586,7 @@ export const MILITARY: ArticleGroup = {
         'article:stances',
         'building:tower_00',
         'building:tower_01',
+        'building:tower',
         'building:headquarters',
         'building:barracks',
         'article:equip',
@@ -825,6 +834,12 @@ export const MILITARY: ArticleGroup = {
                 '{{hp.tower2}}',
                 '{{stone.tower2}}',
                 '{{stone.tower2Seconds}}',
+              ],
+              [
+                '[[building:tower|Tower]] (Saracens)',
+                '{{hp.tower}}',
+                '{{stone.tower}}',
+                '{{stone.towerSeconds}}',
               ],
               [
                 '[[building:headquarters|Headquarters]], Viking',

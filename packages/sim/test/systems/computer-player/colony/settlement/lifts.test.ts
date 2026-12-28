@@ -11,6 +11,7 @@ import {
   colonyWorld,
   looseColonyEnv,
 } from '../../../../fixtures/colony-islands.js';
+import { LOWER_TOWER_TYPE, singleTowerContent, UPPER_TOWER_TYPE } from '../../../../fixtures/single-tower.js';
 import {
   BAKERY_TOP_TYPE,
   BAKERY_TYPE,
@@ -24,6 +25,7 @@ import {
 /** A store and a bakery on the east island, clear of its deposits and of each other. */
 const COLONY_STORE = { x: 160, y: 64 };
 const COLONY_BAKERY = { x: 160, y: 84 };
+const COLONY_TOWER = { x: 180, y: 64 };
 const ORIGIN = { hx: COLONY_STORE.x, hy: COLONY_STORE.y };
 /** The fixture's upper bakery's bill: two wood. */
 const LIFT_WOOD = 2;
@@ -138,6 +140,17 @@ describe('a colony lift', () => {
   it('waits for the bill in the colony’s stores', () => {
     const { sim, store, bakery } = colonyWithBakery(LIFT_WOOD - 1);
     expect(lift(sim, [store, bakery])).toEqual([]);
+  });
+});
+
+describe("a colony's original tower", () => {
+  it('goes up to the tier its nation only keeps', () => {
+    const { sim, store } = colonyWithBakery(LIFT_WOOD, singleTowerContent(colonyContent()));
+    sim.enqueueSetup({ kind: 'setProfessionProgression', enabled: false });
+    const tower = placed(sim, LOWER_TOWER_TYPE, COLONY_TOWER);
+    expect(lift(sim, [store, tower])).toEqual([
+      { kind: 'upgradeBuilding', building: tower, target: UPPER_TOWER_TYPE },
+    ]);
   });
 });
 

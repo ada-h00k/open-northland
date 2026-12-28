@@ -176,7 +176,16 @@ function upgradeStatus(read: StatusRead, entry: Extract<BuildOrderEntry, { kind:
   const done = countedTiers(ctx.content, target, entry.belowTier);
   const have = tiersHeld(read, index, done, entry.role) + handedOverCount(index, world, player, done, memo);
   if (have >= entry.count) return 'satisfied';
-  return conditionMet(read, entry) ? unmetHouse(read, target) : 'skip';
+  if (!conditionMet(read, entry)) return 'skip';
+  const reach = technologyReach(world, ctx, player, memo);
+  if (reach === null) return 'unmet';
+  // Nobody learns the trades of a tier the nation only keeps while no house of the seat can rise to it.
+  if (
+    reach.keeps(target.typeId) &&
+    nothingToUpgrade(world, index, read.owned, target, upgradeFilter(world, ctx, player, entry, memo))
+  )
+    return 'skip';
+  return reach.tier(target.typeId) ? 'unmet' : 'skip';
 }
 
 function collectorStatus(
@@ -245,7 +254,7 @@ function conditionMet(
   return !memoHerdless(world, ctx, player, memo);
 }
 
-/** The status of a short step raising `type`: skipped when the seat can never discover it. */
+/** The status of a short step raising a new `type`: skipped when the seat can never discover it. */
 function unmetHouse({ world, ctx, player, memo }: StatusRead, type: BuildingType): EntryStatus {
   return technologyReach(world, ctx, player, memo)?.house(type.typeId) === false ? 'skip' : 'unmet';
 }

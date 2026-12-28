@@ -95,6 +95,7 @@ export const deContent = {
     barracks: 'Kaserne',
     tower_00: 'Wachturm (Stufe 1)',
     tower_01: 'Wachturm (Stufe 2)',
+    tower: 'Turm',
     handcart: 'Handkarren',
     oxcart: 'Ochsenkarren',
     caravan: 'Karawane',
@@ -113,6 +114,8 @@ export const deContent = {
     defence_wall: 'Mauer',
   },
   houseHelp: {
+    tower:
+      'Ein Wachturm, den nur die Sarazenen haben, ohne Ausbaustufen. Er fasst mehr Schützen als der erste Wachturm anderer Völker und weniger als der zweite. Schützen mit beliebigem Bogen oder Armbrust schießen von ihm auf nahende Feinde.',
     work_drying_house:
       'Sarazenen und Ägypter haben es anstelle der Brauerei. Der Dörrer macht dort aus Honig und Kräutern Gewürze, und mit ihnen gibt jede Mahlzeit mehr Energie und Kondition.',
     work_bazaar:

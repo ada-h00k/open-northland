@@ -56,7 +56,7 @@ export function infoLines(world: World, ctx: ContentContext, player: number | nu
         count = countPlayersGoodsInArea(world, ctx, seats, line.target, point, range);
         break;
       case 'houses':
-        count = sumOver(seats, (seat) => countHousesInArea(world, seat, line.target, point, range));
+        count = sumOver(seats, (seat) => countHousesInArea(world, ctx, seat, line.target, point, range));
         break;
       case 'humans':
         count = sumOver(seats, (seat) => countHumansInArea(world, seat, point, range));

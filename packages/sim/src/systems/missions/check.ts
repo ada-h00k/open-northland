@@ -265,7 +265,7 @@ function goalHolds(
     case 'ChestNearPos':
       return chestNearPoint(pass, op);
     case 'NumberOfHousesInArea':
-      return housesInArea(pass.world, op);
+      return housesInArea(pass, op);
     case 'NumberOfAnimalsInArea':
       return animalsInArea(pass.world, op);
     case 'GoodsInHouses':

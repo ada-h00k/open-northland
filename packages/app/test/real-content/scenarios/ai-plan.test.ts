@@ -15,8 +15,8 @@ const {
   SOLDIER_OUTFIT_GOOD_IDS,
   STAFFING_BY_BUILDING_ID,
   SUPPLY_CARRIER_GOODS_BY_BUILDING_ID,
-  TOWER_CONTENT_IDS,
   hunterJobType,
+  nationTowers,
   profileBuildOrder,
   supplyLines,
 } = systems;
@@ -229,12 +229,9 @@ describe.runIf(hasRealIr())('AI opening plan against real content', () => {
         ).toBe(true);
       }
     }
-    // The tower allowlist: a stale id here would leave built towers uncounted as coverage centres,
-    // so the coverage entry would re-arm and place towers forever.
-    for (const towerId of TOWER_CONTENT_IDS) {
-      const building = buildingById.get(towerId);
-      expect(building, `tower id ${towerId}`).toBeDefined();
-      expect(building?.kind, `tower kind of ${towerId}`).toBe('tower');
+    // A nation with no tower of its own would leave its defence ring unbuilt.
+    for (const { typeId, id } of systems.playableTribes(content)) {
+      expect(nationTowers(content, typeId), `towers of ${id}`).not.toEqual([]);
     }
     type Plan = (typeof CRAFT_PLANS_BY_BUILDING_ID)[string];
     type Seat = Extract<Plan, { seats: unknown }>['seats'][number];

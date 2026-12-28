@@ -95,6 +95,7 @@ export const enContent = {
     barracks: 'Barracks',
     tower_00: 'Defence Tower 1',
     tower_01: 'Defence Tower 2',
+    tower: 'Tower',
     // The hidden yard houses a workshop raises beside itself; a site is named after the vehicle it becomes.
     handcart: 'Handcart',
     oxcart: 'Ox Cart',
@@ -115,6 +116,8 @@ export const enContent = {
   },
   /** The Knowledge description of each building the pack's help text does not cover, by building slug. */
   houseHelp: {
+    tower:
+      'A defence tower only the Saracens have, without levels. It holds more archers than the first Defence Tower of other nations and fewer than the second. Archers with any bow or crossbow shoot from it at approaching enemies.',
     work_drying_house:
       'The Saracens and the Egyptians have it in place of a Brewery. The Dryer makes Spices from honey and herbs there, and with them every meal gives more Energy and Stamina.',
     work_bazaar:

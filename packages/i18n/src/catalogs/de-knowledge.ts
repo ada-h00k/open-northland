@@ -446,6 +446,7 @@ export const deKnowledge = {
             'Waffen und Rüstung bremsen sie weniger als andere. Auf dem Marsch verlieren sie Energie und Kondition langsamer und sind darum auch nach einem langen Weg kampfbereit.',
             'Mit Kurzschwert und Kurzbogen richten sie mehr Schaden an als andere. Mit dem Kurzschwert kämpfen sie aber ohne Schild, schicke Schwertkämpfer also nicht geradewegs auf feindliche Bogenschützen. Vor dem Zusammenstoß können sie einen Wurfspeer werfen, der sehr schwer verwundet, aber nur für wenige Würfe reicht.',
             'Die Gebäude sind klein, und die Siedlung findet leicht Platz, sie sind aber genauso leicht zu zerstören. Greife zuerst an und kämpfe auf dem Gebiet des Gegners.',
+            'Statt eines Wachturms mit zwei Stufen bauen sie einen einzigen [[building:tower|Turm]]. Er fasst mehr Schützen als die erste Stufe bei anderen und weniger als die zweite und braucht keinen Ausbau.',
             'Die Sarazenen handelten mit Gewürzen, darum haben sie statt Met aus der Brauerei Gewürze aus dem Dörrhaus. Mit jeder Mahlzeit geben sie einem Siedler zusätzlich Energie und Kondition.',
             'Ihre Händler führen einen [[article:bazaar|Basar]], in dem du überschüssige Waren gegen fehlende tauschst, und leisten nebenbei den Nachbarn Gesellschaft.',
           ],

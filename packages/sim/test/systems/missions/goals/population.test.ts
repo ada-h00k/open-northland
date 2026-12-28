@@ -4,7 +4,15 @@ import { Equipment } from '../../../../src/components/index.js';
 import type { Simulation } from '../../../../src/index.js';
 import { missionObjects } from '../../../../src/systems/missions/index.js';
 import { WEAPON_MAIN_TYPE } from '../../../../src/systems/readviews/index.js';
+import { placing } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
+import {
+  LOWER_TOWER_TYPE,
+  SINGLE_TOWER_TYPE,
+  singleTowerContent,
+  towerContent,
+  UPPER_TOWER_TYPE,
+} from '../../../fixtures/single-tower.js';
 import { goalSim, holds, PASS_TICKS, POINT, SOLDIER, VIKING } from '../support.js';
 
 /** The counting goals' person match: the soldier's trade with a weapon names the soldiers played as its
@@ -243,5 +251,47 @@ describe('a count of the hero profession', () => {
     spawnHero(sim, UNARMED_HERO);
     sim.run(PASS_TICKS);
     expect(holds(sim)).toBe(true);
+  });
+});
+
+describe('BuildHouses for a tower the nation only keeps', () => {
+  const APART_NODES = 8;
+
+  /** A goal of two `houseType` judged over `standing`, houses of the player in a row. */
+  function judged(
+    houseType: number,
+    standing: readonly number[],
+    content = singleTowerContent(),
+  ): Simulation {
+    const sim = goalSim(
+      { opcode: 'BuildHouses', player: PLAYER, houseType, amount: 2, objectId: COUNTED },
+      content,
+    );
+    standing.forEach((buildingType, i) => {
+      sim.enqueueSetup({
+        kind: 'placeBuilding',
+        ...placing(sim.content, buildingType, VIKING),
+        x: POINT.hx + i * APART_NODES,
+        y: POINT.hy,
+        owner: PLAYER,
+        force: true,
+      });
+    });
+    sim.run(PASS_TICKS);
+    return sim;
+  }
+
+  it('counts and tags the tower it raises instead, for either original, beside a standing original', () => {
+    const lower = judged(LOWER_TOWER_TYPE, [SINGLE_TOWER_TYPE, LOWER_TOWER_TYPE]);
+    expect(holds(lower)).toBe(true);
+    expect(missionObjects(lower.world, COUNTED)).toHaveLength(2);
+    expect(holds(judged(UPPER_TOWER_TYPE, [SINGLE_TOWER_TYPE, SINGLE_TOWER_TYPE]))).toBe(true);
+  });
+
+  it('counts exactly the named type everywhere else', () => {
+    expect(holds(judged(LOWER_TOWER_TYPE, [LOWER_TOWER_TYPE, UPPER_TOWER_TYPE]))).toBe(false);
+    expect(holds(judged(SINGLE_TOWER_TYPE, [SINGLE_TOWER_TYPE, LOWER_TOWER_TYPE]))).toBe(false);
+    const raisesAll = judged(LOWER_TOWER_TYPE, [SINGLE_TOWER_TYPE, SINGLE_TOWER_TYPE], towerContent());
+    expect(holds(raisesAll)).toBe(false);
   });
 });

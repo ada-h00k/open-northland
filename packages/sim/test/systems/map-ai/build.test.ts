@@ -19,6 +19,7 @@ import {
   seatRow,
   spawnMen,
 } from '../../fixtures/map-ai-seat.js';
+import { LOWER_TOWER_TYPE, SINGLE_TOWER_TYPE, singleTowerContent } from '../../fixtures/single-tower.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
 const MAP = 128;
@@ -42,11 +43,11 @@ const AFTER_TICKS = 20 * AI_HANDLER_ROUND_TICKS;
 /** Ample time for the plan to order a site and its builders to raise it. */
 const BUILD_LIMIT_TICKS = 12000;
 
-const buildHomes = (count: number, range = AREA.range): MapAiTask => ({
+const buildHomes = (count: number, range = AREA.range, houseType = HOME_TYPE): MapAiTask => ({
   kind: 'buildHouse',
   priority: 1,
   condition: CONDITION_ALWAYS,
-  houseType: HOME_TYPE,
+  houseType,
   x: AREA.x,
   y: AREA.y,
   range,
@@ -85,6 +86,33 @@ describe('ai program - buildHouse', () => {
     expect(runUntil(sim, () => homesInArea(sim).length > 0)).toBe(true);
     expect(homesInArea(sim)).toHaveLength(1);
     expect(sim.checkInvariants()).toEqual([]);
+  });
+
+  it('raises and rebuilds a house its nation only keeps, as the map drew it', () => {
+    const task = buildHomes(1, AREA.range, LOWER_TOWER_TYPE);
+    const sim = planSim(grassNodeMap(MAP, MAP), seatRow([task]), singleTowerContent(), PLAN_ONLY);
+    placeBuilt(sim, HQ_TYPE, HQ, SEAT);
+    spawnMen(sim, 4, { x: HQ.x, y: HQ.y + 10 }, SEAT, CIVILIST);
+    const towers = () =>
+      ownedBuildings(sim.world, SEAT).filter(
+        (e) => sim.world.get(e, Building).buildingType === LOWER_TOWER_TYPE,
+      );
+    expect(runUntil(sim, () => towers().some((e) => isBuilt(sim.world, e)))).toBe(true);
+    const [tower] = towers();
+    if (tower === undefined) throw new Error('no tower stands in the area');
+    razeBuilding(sim.world, ctxOf(sim), tower);
+    expect(towers()).toEqual([]);
+    expect(runUntil(sim, () => towers().length > 0)).toBe(true);
+  });
+
+  it('orders no original tower beside the one its nation raises instead', () => {
+    const task = buildHomes(1, AREA.range, LOWER_TOWER_TYPE);
+    const sim = planSim(grassNodeMap(MAP, MAP), seatRow([task]), singleTowerContent(), PLAN_ONLY);
+    placeBuilt(sim, HQ_TYPE, HQ, SEAT);
+    placeBuilt(sim, SINGLE_TOWER_TYPE, { x: AREA.x, y: AREA.y }, SEAT);
+    spawnMen(sim, 4, { x: HQ.x, y: HQ.y + 10 }, SEAT, CIVILIST);
+    sim.run(AFTER_TICKS);
+    expect(ownedBuildings(sim.world, SEAT)).toHaveLength(2);
   });
 
   it('keeps a remembered building of its line inside its area alone, never raised twice', () => {

@@ -42,7 +42,7 @@ import { doorNodeOf } from '../footprint/geometry.js';
 import { lookPlacementProbe } from '../footprint/placement/building.js';
 import { ruledBuildingPool } from '../match/strength-rules.js';
 import { evictSettlersFromFootprint } from '../movement/evict.js';
-import { houseBuildEnabled, seatAtHouseLimit } from '../progression/index.js';
+import { houseBuildEnabled, houseRaiseEnabled, seatAtHouseLimit } from '../progression/index.js';
 import { houseLookOf } from '../readviews/index.js';
 import { cancelRoadSitesUnder } from '../roads/sites.js';
 import { wakeCrewInside } from '../settlers/planner/idle-replan.js';
@@ -61,12 +61,14 @@ function paperCoversPlacement(paper: Paper, buildingType: number, type: Building
 
 /** Puts the command's building down once its gates pass. A `seatIssued` order is held to the seat's site
  *  reach and to the looks a build menu offers, which map setup, the admin tools and a mission's forced
- *  house skip. */
+ *  house skip. An order `byMapAi` keeps the town its map drew, so it may put up a house the nation only
+ *  keeps ({@link houseRaiseEnabled}). */
 export function placeBuilding(
   world: World,
   ctx: SystemContext,
   command: Extract<Command, { kind: 'placeBuilding' }>,
   seatIssued: boolean,
+  byMapAi = false,
 ): void {
   const look = lookById(contentIndex(ctx.content).looks, command.look);
   if (look === undefined) return;
@@ -83,11 +85,12 @@ export function placeBuilding(
   if (seatIssued && seatAtHouseLimit(world, ctx, command.owner, look.typeId)) return;
 
   if (command.force !== true) {
+    const enabled = byMapAi ? houseRaiseEnabled : houseBuildEnabled;
     // A placing paper authorizes the chosen house whether it names one type or lets the player choose any.
     if (
       paper === undefined &&
       command.ignoreTechnology !== true &&
-      !houseBuildEnabled(world, ctx, command.owner, look.nation, look.typeId)
+      !enabled(world, ctx, command.owner, look.nation, look.typeId)
     ) {
       return;
     }
@@ -337,7 +340,7 @@ export function upgradeBuilding(
   const look = houseLookOf(ctx.content, building);
   if (look === undefined) return;
   for (let tier = index.buildings.get(building.buildingType)?.upgradeTarget; tier !== undefined; ) {
-    if (!houseBuildEnabled(world, ctx, owner, look.nation, tier)) return;
+    if (!houseRaiseEnabled(world, ctx, owner, look.nation, tier)) return;
     tier = tier === target ? undefined : index.buildings.get(tier)?.upgradeTarget;
   }
 

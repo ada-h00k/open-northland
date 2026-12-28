@@ -79,6 +79,7 @@ export const TOWER_FIRING_POSTS: ReadonlyMap<string, PerLevel<FiringPost>> = new
   ['byzantine tower', [BYZANTINE_BATTLEMENTS]],
   ['byzantine tower open_northland', [{ x: 5, y: -197, halfWidth: 45 }, BYZANTINE_BATTLEMENTS]],
   ['saracen tower', [{ x: 28, y: -162, halfWidth: 26 }]],
+  ['saracen tower open_northland', [{ x: -7, y: -133, halfWidth: 27 }]],
   ['Egypt Tower', [EGYPT_PLATFORM]],
   ['Egypt Tower open_northland', [{ x: 12, y: -180, halfWidth: 36 }, EGYPT_PLATFORM]],
 ]);
@@ -102,6 +103,7 @@ export const GARRISON_FINIALS: ReadonlyMap<string, PerLevel<ErasedRegion | undef
   ['frank tower', [FRANK_PENNANT]],
   ['frank tower open_northland', [undefined, FRANK_PENNANT]],
   ['saracen tower', [[{ minX: 14, minY: -289, maxX: 41, maxY: -266 }]]],
+  ['saracen tower open_northland', [[{ minX: -23, minY: -266, maxX: 6, maxY: -242 }]]],
 ]);
 
 /**

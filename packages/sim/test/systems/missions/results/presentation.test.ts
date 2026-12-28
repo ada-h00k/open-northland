@@ -1,4 +1,5 @@
 import {
+  type ContentSet,
   FULL_DARKNESS_PCT,
   MISSION_INFO_LINES,
   NAMED_SEAT_PLAYER,
@@ -24,6 +25,12 @@ import { SUCCESSFUL_IF } from '../../../../src/systems/missions/index.js';
 import { missionObjects } from '../../../../src/systems/missions/object-index.js';
 import { MAX_HIGHLIGHTED_PEOPLE } from '../../../../src/systems/missions/results/presentation.js';
 import {
+  LOWER_TOWER_TYPE,
+  SINGLE_TOWER_TYPE,
+  singleTowerContent,
+  towerContent,
+} from '../../../fixtures/single-tower.js';
+import {
   firingSim,
   HEADQUARTERS,
   LOAD_PASS,
@@ -34,6 +41,7 @@ import {
   SOLDIER,
   spawn,
   stamped,
+  VIKING,
   WOODCUTTER,
 } from '../support.js';
 
@@ -316,6 +324,18 @@ describe('the highlights', () => {
     sim.run((CLEAR_ALL_SECONDS - CLEAR_SECONDS) * TICKS_PER_SECOND + PASS_TICKS);
     // A clear for every seat takes every seat's away.
     expect(sim.missionPresentation().highlights).toEqual([]);
+  });
+
+  it('point at the tower the seat is offered where the line names one its nation only keeps', () => {
+    const line = { opcode: 'HighlightBuilding', player: OWNER, houseType: LOWER_TOWER_TYPE } as const;
+    const pointedOf = (content: ContentSet) => {
+      const sim = firingSim([line], content);
+      sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: OWNER, tribes: [VIKING] });
+      sim.run(LOAD_PASS);
+      return sim.missionPresentation().highlights.map(({ target }) => target);
+    };
+    expect(pointedOf(singleTowerContent())).toEqual([{ kind: 'building', houseType: SINGLE_TOWER_TYPE }]);
+    expect(pointedOf(towerContent())).toEqual([{ kind: 'building', houseType: LOWER_TOWER_TYPE }]);
   });
 
   it('point at no more of a group than the cap, and not at one who joins it later', () => {

@@ -37,6 +37,11 @@ export function combatClassOfType(type: Pick<BuildingType, 'id' | 'kind' | 'work
   return 'other';
 }
 
+/** Whether `type` is a manned defence tower: the wall shares the towers' kind and is none. */
+export function isTowerType(type: Pick<BuildingType, 'id' | 'kind' | 'workers'>): boolean {
+  return combatClassOfType(type) === 'tower';
+}
+
 /** A standing building of the {@link BuildingCombatClass} `'wall'`. */
 export function isWallBuilding(world: World, ctx: SystemContext, e: Entity): boolean {
   const b = world.tryGet(e, Building);
@@ -48,7 +53,7 @@ export function isWallBuilding(world: World, ctx: SystemContext, e: Entity): boo
  *  beside the towers and the headquarters, the list a fighter's first scan takes houses from. */
 export function ranksWithTowers(ctx: SystemContext, buildingType: number): boolean {
   const type = contentIndex(ctx.content).buildings.get(buildingType);
-  return type !== undefined && (combatClassOfType(type) === 'tower' || isBarracksType(type));
+  return type !== undefined && (isTowerType(type) || isBarracksType(type));
 }
 
 /** A building a fighter takes only when no other building is in sight: an `'other'` one that is not the

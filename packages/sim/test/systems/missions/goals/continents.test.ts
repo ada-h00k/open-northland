@@ -6,6 +6,7 @@ import { boardRider, createVehicle } from '../../../../src/systems/vehicles/inde
 import { placing } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
+import { LOWER_TOWER_TYPE, SINGLE_TOWER_TYPE, singleTowerContent } from '../../../fixtures/single-tower.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
 import {
   goalMission,
@@ -91,6 +92,21 @@ describe('campaign continent goals', () => {
       expect(holds(sim)).toBe(expected);
     },
   );
+
+  it('takes the tower a nation raises for one it only keeps', () => {
+    const goal: MissionGoalOp = { ...HOUSE_GOAL, houseType: LOWER_TOWER_TYPE };
+    const sim = missionSim([goalMission(goal)], singleTowerContent(), authoredMap());
+    sim.enqueueSetup({
+      kind: 'placeBuilding',
+      ...placing(sim.content, SINGLE_TOWER_TYPE, VIKING),
+      x: POINT.hx,
+      y: POINT.hy,
+      owner: OWNER,
+      force: true,
+    });
+    sim.run(LOAD_PASS);
+    expect(holds(sim)).toBe(true);
+  });
 
   it('keeps a missing terrain answer unknown under a negated rule', () => {
     const mission = { ...goalMission(HUMAN_GOAL), successfullIf: 3 };

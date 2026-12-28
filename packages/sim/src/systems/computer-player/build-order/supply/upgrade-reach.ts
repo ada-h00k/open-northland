@@ -3,7 +3,7 @@ import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { buildingTypeByContentId, countedTiers } from '../../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../../context.js';
-import { houseBuildEnabled } from '../../../progression/index.js';
+import { houseRaiseEnabled } from '../../../progression/index.js';
 import { houseNationOf } from '../../../readviews/index.js';
 import type { EntryStatus } from '../order/entries.js';
 import { type BuildOrderEntry, isLaneEntry } from '../order/entries.js';
@@ -33,7 +33,7 @@ export function upgradeReach(
   for (let tier = index.buildings.get(building.buildingType)?.upgradeTarget; tier !== undefined; ) {
     if (
       tiers.includes(tier) ||
-      !houseBuildEnabled(world, ctx, player, houseNationOf(ctx.content, building), tier)
+      !houseRaiseEnabled(world, ctx, player, houseNationOf(ctx.content, building), tier)
     )
       break;
     tiers.push(tier);

@@ -1,4 +1,4 @@
-import { type BuildingType, hexDistanceBetween } from '@open-northland/data';
+import { type BuildingType, type ContentSet, hexDistanceBetween } from '@open-northland/data';
 import {
   Building,
   playerPlacementTribes,
@@ -16,18 +16,27 @@ import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { anchorNodeOf, firstRingNode } from '../../../ai-shared/node-geometry.js';
 import { shelterFireRadius } from '../../../conflict/shelter-fire.js';
 import type { SystemContext } from '../../../context.js';
-import { type HouseKey, houseLookOf, placingHouse, shelterCapacityOf } from '../../../readviews/index.js';
+import {
+  type HouseKey,
+  houseLookOf,
+  isTowerType,
+  nationTowers,
+  placingHouse,
+  shelterCapacityOf,
+} from '../../../readviews/index.js';
 import { seatBaseOf } from '../../base.js';
 import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
+import { seatNation } from '../../herd.js';
 import { forecastAttackOrigin } from '../../military/deadline.js';
 import { militaryOrdersOf } from '../../strategy/military.js';
 import type { SiteSearch } from '../decision.js';
-import { scheduledTowers, seatFrontLine, TOWER_CONTENT_IDS } from '../ground/front.js';
+import { scheduledTowers, seatFrontLine } from '../ground/front.js';
 import { grassBound } from '../ground/grass-reserve.js';
 import { seatSpotAcceptor } from '../ground/plots.js';
 import { type BuildReach, buildReach } from '../ground/reach.js';
 import { baseWalkTest } from '../ground/spot-walk.js';
 import type { DefenceWants } from '../order/entries.js';
+import { WANTS_TOWER_BUILDING } from '../order/military-line.js';
 import { seatDefenceFirst, seatTuning } from '../order/seat-order.js';
 
 // A tower ring scores the seat's defence from the circles the player sees in defence mode: every
@@ -97,8 +106,9 @@ export function defenceAt(circles: readonly DefenceCircle[], hx: number, hy: num
   return sum;
 }
 
-/** `wants` as `player`'s seat holds them: divided by its military orders' `towerWantDivisorPct` and
- *  raised by {@link DEFENCE_FIRST_WANT_PCT} while its defence comes first, rounded up. */
+/** `wants` as `player`'s seat holds them: measured by its nation's best tower ({@link bestTowerShare}),
+ *  divided by its military orders' `towerWantDivisorPct` and raised by {@link DEFENCE_FIRST_WANT_PCT} while
+ *  its defence comes first, rounded up. */
 export function seatDefenceWants(
   world: World,
   ctx: SystemContext,
@@ -107,8 +117,23 @@ export function seatDefenceWants(
 ): DefenceWants {
   const divisor = militaryOrdersOf(world, player).towerWantDivisorPct;
   const first = seatDefenceFirst(world, ctx, player) ? DEFENCE_FIRST_WANT_PCT : 100;
-  const scale = (want: number): number => Math.ceil((want * first) / divisor);
+  const { best, written } = bestTowerShare(ctx.content, seatNation(world, player));
+  const scale = (want: number): number => Math.ceil((want * first * best) / (divisor * written));
   return { village: scale(wants.village), front: scale(wants.front) };
+}
+
+/** The garrison of the best tower `nation` raises and that of the tower the wants are written for
+ *  ({@link WANTS_TOWER_BUILDING}): a building one upper tower satisfies is satisfied by one tower of a nation
+ *  that raises another. Even for a nation without a sheltering tower and for content without that tower. */
+function bestTowerShare(
+  content: ContentSet,
+  nation: number | undefined,
+): { readonly best: number; readonly written: number } {
+  const upper = buildingTypeByContentId(content, WANTS_TOWER_BUILDING);
+  const written = upper === undefined ? 0 : shelterCapacityOf(content, upper.typeId);
+  const towers = nation === undefined ? [] : nationTowers(content, nation);
+  const best = towers.reduce((most, { typeId }) => Math.max(most, shelterCapacityOf(content, typeId)), 0);
+  return written === 0 || best === 0 ? { best: 1, written: 1 } : { best, written };
 }
 
 /** A node a tower ring defends: what it wants there and what it has. */
@@ -291,7 +316,7 @@ function countTowers(world: World, ctx: SystemContext, owned: readonly Entity[])
   let n = 0;
   for (const e of owned) {
     const type = index.buildings.get(world.get(e, Building).buildingType);
-    if (type !== undefined && TOWER_CONTENT_IDS.includes(type.id)) n++;
+    if (type !== undefined && isTowerType(type)) n++;
   }
   return n;
 }
@@ -439,7 +464,7 @@ export function towerToUpgrade(
     )
       continue;
     const type = index.buildings.get(building.buildingType);
-    if (type?.upgradeTarget !== upper.typeId || !TOWER_CONTENT_IDS.includes(type.id)) continue;
+    if (type?.upgradeTarget !== upper.typeId || !isTowerType(type)) continue;
     const node = anchorNodeOf(world, e);
     if (node === null) continue;
     const look = houseLookOf(ctx.content, building);

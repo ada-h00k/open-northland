@@ -42,7 +42,7 @@ export function knowledgeStatusOf(
   status: UnlockStatus,
   progressOf?: DiscoveryProgressRead,
 ): KnowledgeStatus {
-  if (!status.allowed) return { kind: 'mapForbidden' };
+  if (!status.allowed && status.upgradeOnly !== true) return { kind: 'mapForbidden' };
   if (status.enabled) return AVAILABLE;
   return {
     kind: 'locked',

@@ -2,6 +2,10 @@ import { LATE_GAME_FROM_TICKS, LATE_LATE_GAME_SETTLERS, MID_GAME_FROM_TICKS } fr
 import { BARRACKS_LEAD_TICKS, UPPER_TOWER_LEAD_TICKS } from '../../military/deadline.js';
 import type { BuildLine, BuildOrderEntry, DefenceWants, StepHold } from './entries.js';
 
+/** The tower whose garrison every ring's wants are written in (20 in content); a nation whose best tower
+ *  shelters fewer or more people wants that share of them (`../towers/tower-defence.ts`). */
+export const WANTS_TOWER_BUILDING = 'tower_01';
+
 /** The settled ring's wants once the seat's economy is safe (owner ruling: later in the game towers cover
  *  the whole settlement): every building under an upper tower's garrison (20 in content), the front under
  *  two upper towers or the headquarters and a lower one, double the opening ring's

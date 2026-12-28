@@ -4,8 +4,10 @@ import { intSqrt } from '../../../../core/fixed.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { HALF_ROW_PX, NODE_STEP_PX } from '../../../../nav/node-circle.js';
+import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
+import { isTowerType } from '../../../readviews/buildings.js';
 import { seatBaseOf } from '../../base.js';
 import { minutesToTicks } from '../../game-phase.js';
 import {
@@ -15,9 +17,6 @@ import {
   TOWER_LEAD_TICKS,
 } from '../../military/deadline.js';
 import { nearestEnemyBuilding } from '../../sea-route.js';
-
-/** Covering towers are an id allowlist, not `kind === 'tower'`: the defence wall shares the kind. */
-export const TOWER_CONTENT_IDS: readonly string[] = ['tower_00', 'tower_01'];
 
 /** How far ahead of the seat's base its tower line stands toward the attacks, in world-metric nodes
  *  (owner ruling: the line stands well forward, so the seat claims room toward the rival and its town
@@ -80,7 +79,8 @@ const TOWER_UPGRADE_QUIET_TICKS = minutesToTicks(15);
 /** Whether `player`'s seat holds its upgrade to the tower tier `target` (content id): a forecast scripted
  *  attack lands within {@link TOWER_UPGRADE_QUIET_TICKS} (owner ruling: towers first, upgraded later). */
 export function towerUpgradeWaits(world: World, ctx: SystemContext, player: number, target: string): boolean {
-  if (!TOWER_CONTENT_IDS.includes(target)) return false;
+  const type = buildingTypeByContentId(ctx.content, target);
+  if (type === undefined || !isTowerType(type)) return false;
   return forecastAttackTicks(world, ctx, player).some(
     (at) => at >= ctx.tick && at - ctx.tick <= TOWER_UPGRADE_QUIET_TICKS,
   );
@@ -201,7 +201,7 @@ function startBuildingNodes(world: World, ctx: SystemContext, player: number): H
   const nodes: HalfCellNode[] = [];
   for (const b of start?.buildings ?? []) {
     const type = index.buildings.get(b.buildingType);
-    if (type !== undefined && !TOWER_CONTENT_IDS.includes(type.id)) nodes.push({ hx: b.hx, hy: b.hy });
+    if (type !== undefined && !isTowerType(type)) nodes.push({ hx: b.hx, hy: b.hy });
   }
   return nodes;
 }
@@ -244,7 +244,7 @@ function frontLine(
   for (let i = 0; i < owned.length; i++) {
     const e = owned[i] as Entity;
     const type = index.buildings.get(world.get(e, Building).buildingType);
-    if (type !== undefined && TOWER_CONTENT_IDS.includes(type.id)) continue;
+    if (type !== undefined && isTowerType(type)) continue;
     const node = anchorNodeOf(world, e);
     if (node === null) continue;
     if (depthFrom === undefined) farthest = Math.max(farthest, ahead(node.hx, node.hy));
