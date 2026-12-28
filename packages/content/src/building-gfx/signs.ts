@@ -17,14 +17,15 @@ import type { ContentIr, LandscapeGfxRow } from '../ir/rows.js';
  *
  * Source basis: the record names are the ones the original references and `landscapes.cif` binds per
  * player (`playerNN ...`); the banner→family-state and carrier→pennant assignments are observed
- * original behavior pending an in-game recheck (signs 01-04 all bind the same disc bob, so the disc
- * for workers is the only readable choice). Each residence banner flies its authored 8-frame wave loop
- * like the garrison flag. Named approximation: the records' `ls_temp_s` shadow twin is not loaded.
+ * original behavior pending an in-game recheck. Signs 01-04 all bind the same disc bob, the original's one
+ * sign for every worker but the carrier; the gatherer's `sign 06` is our pack's (owner ruling). Each
+ * residence banner flies its authored 8-frame wave loop like the garrison flag. Named approximation: the records' `ls_temp_s` shadow twin is not loaded.
  */
 
 /** The `[GfxLandscape]` record name suffix each sign kind resolves (prefixed `playerNN `). */
 const KIND_RECORD: Readonly<Record<BuildingSignKind, string>> = {
-  worker: 'sign 01',
+  craftsman: 'sign 01',
+  gatherer: 'sign 06',
   carrier: 'sign 05',
   couple: 'residence sign 01',
   single: 'residence sign 02',
@@ -80,7 +81,7 @@ export function resolveBuildingSignRefs(
   return slots.map((ref, slot) => ref ?? { ...template, stem: playerSignAtlasStem(slot) });
 }
 
-/** One slot's six-record resolution: every kind present, one shared stem, or `undefined`. */
+/** One slot's sign resolution: every kind present, one shared stem, or `undefined`. */
 function resolveSlot(
   byName: ReadonlyMap<string, LandscapeGfxRow>,
   prefix: string,
@@ -89,14 +90,16 @@ function resolveSlot(
     const rec = byName.get(prefix + KIND_RECORD[kind]);
     return rec === undefined ? undefined : signRecordRef(rec);
   };
-  const worker = kindRef('worker');
+  const craftsman = kindRef('craftsman');
+  const gatherer = kindRef('gatherer');
   const carrier = kindRef('carrier');
   const single = kindRef('single');
   const couple = kindRef('couple');
   const family = kindRef('family');
   const construction = kindRef('construction');
   if (
-    worker === undefined ||
+    craftsman === undefined ||
+    gatherer === undefined ||
     carrier === undefined ||
     single === undefined ||
     couple === undefined ||
@@ -105,13 +108,14 @@ function resolveSlot(
   ) {
     return undefined;
   }
-  const refs = [worker, carrier, single, couple, family, construction];
-  if (refs.some((r) => r.stem !== worker.stem)) return undefined; // one sheet per player - a split basis is malformed
-  const garrisonBobs = resolveGarrisonBobs(byName, prefix, worker.stem);
+  const refs = [craftsman, gatherer, carrier, single, couple, family, construction];
+  if (refs.some((r) => r.stem !== craftsman.stem)) return undefined; // one sheet per player - a split basis is malformed
+  const garrisonBobs = resolveGarrisonBobs(byName, prefix, craftsman.stem);
   return {
-    stem: worker.stem,
+    stem: craftsman.stem,
     bobsByKind: {
-      worker: worker.bobs,
+      craftsman: craftsman.bobs,
+      gatherer: gatherer.bobs,
       carrier: carrier.bobs,
       single: single.bobs,
       couple: couple.bobs,
@@ -188,14 +192,16 @@ async function loadSheet(ref: BuildingSignPlayerRef | undefined): Promise<Buildi
     const [first, ...rest] = atlasFrames(ref.bobsByKind[kind], frameOf) ?? [];
     return first === undefined ? undefined : [first, ...rest];
   };
-  const worker = loop('worker');
+  const craftsman = loop('craftsman');
+  const gatherer = loop('gatherer');
   const carrier = loop('carrier');
   const single = loop('single');
   const couple = loop('couple');
   const family = loop('family');
   const construction = loop('construction');
   if (
-    worker === undefined ||
+    craftsman === undefined ||
+    gatherer === undefined ||
     carrier === undefined ||
     single === undefined ||
     couple === undefined ||
@@ -207,7 +213,7 @@ async function loadSheet(ref: BuildingSignPlayerRef | undefined): Promise<Buildi
   const garrison = garrisonFrames(ref.garrisonBobs, frameOf);
   return {
     source: layer.source,
-    loopByKind: { worker, carrier, single, couple, family, construction },
+    loopByKind: { craftsman, gatherer, carrier, single, couple, family, construction },
     ...(garrison !== undefined ? { garrison } : {}),
   };
 }

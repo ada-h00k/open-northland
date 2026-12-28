@@ -59,7 +59,8 @@ function sheet(garrison?: readonly (readonly AtlasFrame[])[]): BuildingSignSheet
   return {
     source: new TextureSource({ width: 512, height: 64 }),
     loopByKind: {
-      worker: [frame(0)],
+      craftsman: [frame(0)],
+      gatherer: [frame(156)],
       carrier: [frame(26)],
       single: banner(52),
       couple: banner(78),

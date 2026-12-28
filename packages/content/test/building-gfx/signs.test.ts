@@ -4,14 +4,14 @@ import { PLAYER_COLOR_COUNT } from '../../src/catalog/roster.js';
 import type { ContentIr, LandscapeGfxRow } from '../../src/ir/rows.js';
 
 /**
- * resolveBuildingSignRefs - the pure IR→sign-refs join: each player slot resolves its six `ls_temp`
- * sign records (worker disc, carrier pennant, three residence banners, construction stand) into one
- * served-stem + wave-loop-per-kind ref, or `undefined` when any record is missing (the renderer then falls
+ * resolveBuildingSignRefs - the pure IR→sign-refs join: each player slot resolves its seven `ls_temp`
+ * sign records (craftsman's disc, gatherer's shield, carrier pennant, three residence banners,
+ * construction stand) into one served-stem + wave-loop-per-kind ref, or `undefined` when any record is missing (the renderer then falls
  * back to slot 0's sheet or the placeholder squares). The garrison flag's ten-record star ladder rides
  * along optionally: it degrades on its own without taking the slot's door badges with it.
  */
 
-/** One synthetic `playerNN` sign record; the bob ids mirror the real sheet's (33/34/13/23/31/35). */
+/** One synthetic `playerNN` sign record; the bob ids mirror the real sheet's (33/127/34/13/23/31/35). */
 function rec(index: number, editName: string, palette: string, bobs: readonly number[]): LandscapeGfxRow {
   return {
     index,
@@ -23,7 +23,7 @@ function rec(index: number, editName: string, palette: string, bobs: readonly nu
   };
 }
 
-/** The full six-record set of one player slot (1-based `NN`), as `landscapes.cif` authors it. */
+/** The full sign set of one player slot (1-based `NN`), as the pack's `landscapes.cif` authors it. */
 function playerRecords(nn: number, base: number): LandscapeGfxRow[] {
   const p = `player${String(nn).padStart(2, '0')}`;
   const pal = `human_${p}`;
@@ -34,6 +34,7 @@ function playerRecords(nn: number, base: number): LandscapeGfxRow[] {
     rec(base + 3, `${p} residence sign 02`, pal, [23, 22, 21]),
     rec(base + 4, `${p} residence sign 03`, pal, [31, 30, 29]),
     rec(base + 5, `${p} construction sign`, pal, [35]),
+    rec(base + 6, `${p} sign 06`, pal, [127]),
   ];
 }
 
@@ -64,7 +65,8 @@ describe('resolveBuildingSignRefs', () => {
     expect(refs[0]).toEqual({
       stem: 'ls_temp.human_player01',
       bobsByKind: {
-        worker: [33],
+        craftsman: [33],
+        gatherer: [127],
         carrier: [34],
         couple: [13, 12, 11],
         single: [23, 22, 21],
@@ -87,9 +89,9 @@ describe('resolveBuildingSignRefs', () => {
     const ladder = soldierRecords(1, 10);
     const short = [...playerRecords(1, 0), ...ladder.filter((r) => r.editName !== 'player01 soldier 03')];
     // A gap would fly the wrong count (four men under three stars), so the flag degrades whole - but the
-    // six door-badge kinds are untouched, which is why it is resolved apart from them.
+    // door-badge kinds are untouched, which is why it is resolved apart from them.
     expect(resolveBuildingSignRefs(irOf(short))[0]?.garrisonBobs).toBeUndefined();
-    expect(resolveBuildingSignRefs(irOf(short))[0]?.bobsByKind.worker).toEqual([33]);
+    expect(resolveBuildingSignRefs(irOf(short))[0]?.bobsByKind.craftsman).toEqual([33]);
 
     const foreign = ladder.map((r) =>
       r.editName === 'player01 soldier 03' ? { ...r, paletteName: 'human_player07' } : r,

@@ -21,14 +21,9 @@ export interface DoorBadgeRow {
   readonly settler?: number;
 }
 
-/** Which `ls_temp` sign a marker draws: a residence banner, the worker disc (crossed hammer+axe), the
- *  carrier pennant, or the construction-site stand. */
-export type BuildingSignKind = HouseholdKind | 'worker' | 'carrier' | 'construction';
-
-/** The `ls_temp` sign a badge row draws - the original's one workplace disc covers every non-carrier trade. */
-export function signKindOf(role: DoorBadgeRole): BuildingSignKind {
-  return role === 'craftsman' || role === 'gatherer' ? 'worker' : role;
-}
+/** Which `ls_temp` sign a marker draws: a residence banner, the craftsman's disc (crossed hammer+axe), the
+ *  gatherer's pointed shield with the same tools, the carrier pennant, or the construction-site stand. */
+export type BuildingSignKind = DoorBadgeRole | 'construction';
 
 /** One player's recoloured sign art: that player's `ls_temp` atlas page + the wave loop each sign kind
  *  draws (the residence banners author eight frames, the other signs one). Frames are per-sheet objects
@@ -71,10 +66,12 @@ export const SIGN_STEP = 20;
  * Every `ls_temp` sign frame carries a rock clump at its planted base; a chained row (above the first)
  * draws a base-cropped variant so the clump doesn't sit on the emblem below. The cut is the lowest kept
  * pixel row in anchor space (+y down), measured per kind from the frames: the banner cloth ends at -5,
- * the disc rim at -2, the pennant tail at -3. The construction stand never chains, so it keeps its base.
+ * the disc rim and the shield's point at -2, the pennant tail at -3. The construction stand never chains,
+ * so it keeps its base.
  */
 const CHAIN_BASE_CUT: Readonly<Partial<Record<BuildingSignKind, number>>> = {
-  worker: -2,
+  craftsman: -2,
+  gatherer: -2,
   carrier: -3,
   single: -5,
   couple: -5,
@@ -101,7 +98,7 @@ export function chainedFrame(kind: BuildingSignKind, frame: AtlasFrame): AtlasFr
   return cropped;
 }
 
-/** World-px half-width of a stack's click box. The widest badge frame is the worker disc, 25 px at
+/** World-px half-width of a stack's click box. The widest badge frame is the craftsman's disc, 25 px at
  *  `offsetX` -13, so it reaches 13 px left and 12 px right of the anchor; the box is symmetric at 14, a
  *  pixel of slack past that reach. */
 export const SIGN_HALF_WIDTH = 14;
@@ -122,7 +119,7 @@ export const CONSTRUCTION_SIGN_DX = -2 * SIGN_HALF_WIDTH;
 export const GARRISON_MAST_FALLBACK_DX = 2 * SIGN_HALF_WIDTH;
 
 /** World-px the planted base sign's rock clump extends below the stack anchor. Its lowest opaque row is
- *  +7 in the `ls_temp` banner frames and +6 in the worker disc, plus a pixel of slack past the deeper. */
+ *  +7 in the `ls_temp` banner frames and +6 in the workers' signs, plus a pixel of slack past the deeper. */
 export const SIGN_BASE_BELOW = 8;
 /** Anchor-space split between a row's emblem band and the band above it - just under the banner cloth
  *  (-5) and the disc rim (-2), so each 20 px band covers one emblem (an approximation for clicking). */

@@ -122,6 +122,8 @@ The pack's goods differ from the original's too:
 - `landscapes.cif` has `playerNN soldier 06` to `10` beside the original's `01` to `05`, the flag of a tower that
   many archers hold: a big star counts five men, a small one each man more. Their waves are bobs 87 to 126 of
   `ls_temp.bmd`.
+- `landscapes.cif` has `playerNN sign 06` beside the original's `sign 01` to `05`, the sign of a gatherer posted to a
+  house: a pointed shield with the tools of the craftsman's round one, bob 127 of `ls_temp.bmd`.
 - Every druid hut makes holy oil, the big healing potion and the agility potion. The rest has rows in
   one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
   mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine

@@ -71,7 +71,7 @@ describe('computeDoorBadges', () => {
     const badge = badges[0];
     expect(badge?.id).toBe(1);
     expect(badge?.player).toBeUndefined(); // the fixture building is unowned - the layer draws slot 0
-    // Bottom-to-top: craftsmen, gatherers (both the worker disc), then the carrier always on top.
+    // Bottom-to-top: craftsmen, gatherers, then the carrier always on top.
     expect(badge?.rows).toEqual([
       { role: 'craftsman', settler: 2 },
       { role: 'craftsman', settler: 3 },

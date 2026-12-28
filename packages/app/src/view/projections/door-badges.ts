@@ -172,7 +172,7 @@ function doorBadgeOf(
   const info = buildingInfoOf(buildingTypeOf(e), houseOf(e), buildingLevelOf(e));
   const player = ownerPlayerOf(e);
 
-  // Bottom to top: family banners, then worker discs, then the carrier pennants.
+  // Bottom to top: family banners, then the craftsmen's and gatherers' signs, then the carrier pennants.
   const rows: DoorBadgeRow[] = [];
   for (const family of families ?? []) {
     const settler = selectableResident(snapshot, family);

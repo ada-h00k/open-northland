@@ -11,7 +11,6 @@ import {
   SIGN_BASE_BELOW,
   SIGN_HALF_WIDTH,
   SIGN_STEP,
-  signKindOf,
 } from './sign-gfx.js';
 
 /**
@@ -63,7 +62,7 @@ export function makeSignStack(
   }[] = [];
   let drawn = 0;
   for (const row of rows) {
-    const kind = signKindOf(row.role);
+    const kind = row.role;
     const [base, ...baseRest] = sheet.loopByKind[kind];
     const chained = (frame: AtlasFrame): AtlasFrame => (drawn === 0 ? frame : chainedFrame(kind, frame));
     const first = chained(base);
