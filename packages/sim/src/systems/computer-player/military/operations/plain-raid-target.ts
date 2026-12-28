@@ -8,7 +8,7 @@ import { playerSeesNode } from '../../../vision/gates.js';
 import {
   BASE_BERTH_COST,
   BASE_BERTH_NODES,
-  COVERED,
+  CLEAR,
   cheapestSquares,
   coveredSquares,
   landSquares,
@@ -124,7 +124,7 @@ export function flankRoute(
     land,
     shooters.map((at) => ({ at, reach: RAID_FIRE_REACH_HEX })),
   );
-  const nodes = land.nodes.map((node, square) => (under[square] === COVERED ? undefined : node));
+  const nodes = land.nodes.map((node, square) => (under[square] === CLEAR ? node : undefined));
   // The home and the target are open whatever covers them.
   nodes[start] = from;
   nodes[goal] = to;

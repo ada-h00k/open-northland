@@ -17,6 +17,8 @@ const DIAGONAL_STEP = 3;
 /** How many times a step costs in an enemy's reach: the band leaves it the shortest way and goes a long way
  *  round rather than through it. */
 const COVERED_COST = 10;
+/** The same within half that reach: a band the enemy is upon runs from him, not past him. */
+const CLOSE_COST = 40;
 /** The most squares of a way that start it off in an enemy's reach: the way out of one, not through it. */
 const WAY_OUT_SQUARES = 4;
 /** How many times a step costs between two squares joined by a walk round something in the way, and how far
@@ -76,13 +78,17 @@ export function raidRoute(
     const at = land.nodes[square];
     if (at === undefined) return 1;
     let weight = 1;
-    if (under[square] === COVERED && square !== goal) weight *= COVERED_COST;
+    const cover = under[square] ?? CLEAR;
+    if (cover !== CLEAR && square !== goal) weight *= cover === CLOSE ? CLOSE_COST : COVERED_COST;
     if (base !== null && nodeManhattan(at, base) <= BASE_BERTH_NODES) weight *= BASE_BERTH_COST;
     if (side !== null && !onSide(from, to, side, at)) weight *= ROAD_COST;
     return weight;
   };
+  // At the ends it walks from where the band stands and to its target, not between the squares' nodes.
   const path = cheapestSquares(land, start, goal, weightAt, (square, next, way) =>
-    walkBetween(terrain, land, square, next, way),
+    square === start || next === goal
+      ? walkOf(terrain, square === start ? from : land.nodes[square], next === goal ? to : land.nodes[next])
+      : walkBetween(terrain, land, square, next, way),
   );
   if (path === null) return null;
   let left = false;
@@ -91,7 +97,7 @@ export function raidRoute(
   const waypoints: HalfCellNode[] = [];
   for (let i = 1; i < path.length - 1; i++) {
     const square = path[i] as number;
-    if (under[square] !== COVERED) left = true;
+    if (under[square] === CLEAR) left = true;
     else if (left || ++within > WAY_OUT_SQUARES) underFire = true;
     if (i % WAYPOINT_EVERY_SQUARES !== 0 || path.length - 1 - i < WAYPOINT_EVERY_SQUARES / 2) continue;
     const at = land.nodes[square];
@@ -101,7 +107,7 @@ export function raidRoute(
 }
 
 /** Whether `at` lies on `side` of the straight road from `from` to `to`, clear of the road itself. */
-function onSide(from: HalfCellNode, to: HalfCellNode, side: FlankSide, at: HalfCellNode): boolean {
+export function onSide(from: HalfCellNode, to: HalfCellNode, side: FlankSide, at: HalfCellNode): boolean {
   const dx = to.hx - from.hx;
   const dy = to.hy - from.hy;
   const off = dx * (at.hy - from.hy) - dy * (at.hx - from.hx);
@@ -176,9 +182,11 @@ export function squareOf({ box, columns, rows }: LandSquares, at: HalfCellNode):
   );
 }
 
-export const COVERED = 1;
+export const CLEAR = 0;
+const COVERED = 1;
+const CLOSE = 2;
 
-/** The squares of `land` whose node lies in the reach of one of `covers`. */
+/** How the squares of `land` lie to `covers`: {@link CLEAR} of all, in the reach of one, or within half of it. */
 export function coveredSquares(land: LandSquares, covers: readonly Cover[]): Uint8Array {
   const { box, columns, rows, nodes } = land;
   const under = new Uint8Array(columns * rows);
@@ -191,7 +199,9 @@ export function coveredSquares(land: LandSquares, covers: readonly Cover[]): Uin
       for (let x = Math.max(column - span, 0); x <= Math.min(column + span, columns - 1); x++) {
         const square = y * columns + x;
         const at = nodes[square];
-        if (at !== undefined && hexDistance(at, cover.at) <= cover.reach) under[square] = COVERED;
+        if (at === undefined || hexDistance(at, cover.at) > cover.reach) continue;
+        if (hexDistance(at, cover.at) <= cover.reach / 2) under[square] = CLOSE;
+        else if (under[square] === CLEAR) under[square] = COVERED;
       }
     }
   }
@@ -221,15 +231,15 @@ function walkBetween(
   const slot = square * NEIGHBOURS.length + way;
   const known = land.walks[slot] ?? UNREAD;
   if (known !== UNREAD) return known;
-  const a = land.nodes[square];
-  const b = land.nodes[next];
-  let walk = APART;
-  if (a !== undefined && b !== undefined) {
-    if (walksStraight(terrain, a, b)) walk = STRAIGHT;
-    else if (walksRound(terrain, a, b)) walk = ROUND;
-  }
+  const walk = walkOf(terrain, land.nodes[square], land.nodes[next]);
   land.walks[slot] = walk;
   return walk;
+}
+
+function walkOf(terrain: TerrainGraph, a: HalfCellNode | undefined, b: HalfCellNode | undefined): number {
+  if (a === undefined || b === undefined) return APART;
+  if (walksStraight(terrain, a, b)) return STRAIGHT;
+  return walksRound(terrain, a, b) ? ROUND : APART;
 }
 
 function walksStraight(terrain: TerrainGraph, a: HalfCellNode, b: HalfCellNode): boolean {
@@ -304,8 +314,7 @@ export function cheapestSquares(
         if (nodes[next] === undefined && next !== goal) continue;
         const known = cost[next] ?? -1;
         if (known !== -1 && known <= at + step) continue;
-        // The squares at the ends hold whatever node the band and its target stand on.
-        const joined = square === start || next === goal ? STRAIGHT : walk(square, next, way);
+        const joined = walk(square, next, way);
         if (joined === APART) continue;
         const total = at + step * weight(next) * (joined === ROUND ? ROUND_COST : 1);
         if (known !== -1 && known <= total) continue;
