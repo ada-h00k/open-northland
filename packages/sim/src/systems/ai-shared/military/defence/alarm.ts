@@ -18,10 +18,23 @@ import {
 } from './threat.js';
 import { gaugeDistanceWithin, wallGaugeOf } from './walls.js';
 
+/** The most enemy fighters about a settlement that make a light raid (authored): a raid band and one more. */
+export const LIGHT_RAID_MEN = 5;
+
+/** How many fewer it takes to count as light again while a house rings (authored): one raider down or out of
+ *  sight does not open the doors under the others. */
+const LIGHT_RAID_MEN_MARGIN = 1;
+
+/** How much deeper than the alarm's own band a light raid stands before a seat that keeps `working` under it
+ *  rings, in map points (authored): within the bow the people indoors shoot with, so a few men who only show
+ *  themselves at its edge empty no workshop. */
+const LIGHT_RAID_DEPTH_NODES = 3;
+
 /** Ring and unring the seat's shelters: defence mode goes up on every standing shelter a raider has closed
  *  inside its {@link watchBandOf} ({@link closedOn}), an armed ship inside its plain watch or a crewed
  *  catapult inside its {@link siegeBandOf}, each measured from the shelter's walls, and comes down once the
- *  last one is out. */
+ *  last one is out. A seat that keeps `working` rings for a raid of {@link LIGHT_RAID_MEN} at most only
+ *  once it stands {@link LIGHT_RAID_DEPTH_NODES} inside that band; its soldiers go out from the whole one. */
 export function alarmOrders(
   world: World,
   ctx: SystemContext,
@@ -30,6 +43,7 @@ export function alarmOrders(
   raiders: readonly Raider[],
   vehicles: VehicleThreats,
   enemyGround: EnemyGround,
+  working: boolean,
 ): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
   const near = raidersNearAny(world, ctx, terrain, owned, raiders);
@@ -38,9 +52,11 @@ export function alarmOrders(
     const building = world.get(e, Building);
     if (shelterCapacityOf(ctx.content, building.buildingType) === 0) continue;
     const up = world.has(e, DefenceMode);
+    const light = near.length <= LIGHT_RAID_MEN - (up ? LIGHT_RAID_MEN_MARGIN : 0);
+    const depth = working && light ? LIGHT_RAID_DEPTH_NODES : 0;
     const threatened =
       isBuilt(world, e) &&
-      ((near.length > 0 && closedOn(world, ctx, terrain, e, near, enemyGround)) ||
+      ((near.length > 0 && closedOn(world, ctx, terrain, e, near, enemyGround, depth)) ||
         shipOff(world, ctx, terrain, e, vehicles.ships) ||
         siegeOff(world, ctx, terrain, e, vehicles.siege));
     if (threatened === up) continue;
@@ -49,9 +65,9 @@ export function alarmOrders(
   return commands;
 }
 
-/** Whether a raider stands inside `shelter`'s band ({@link watchBandOf} - the hysteresis lives there), or,
- *  for one on `enemyGround`, whom nobody goes out at, inside its plain watch: past it nothing indoors
- *  shoots him, so a man idling in his own town would hold this one in cover. */
+/** Whether a raider stands `depth` inside `shelter`'s band ({@link watchBandOf} - the hysteresis lives
+ *  there), or, for one on `enemyGround`, whom nobody goes out at, inside its plain watch: past it nothing
+ *  indoors shoots him, so a man idling in his own town would hold this one in cover. */
 function closedOn(
   world: World,
   ctx: SystemContext,
@@ -59,9 +75,10 @@ function closedOn(
   shelter: Entity,
   raiders: readonly Raider[],
   enemyGround: EnemyGround,
+  depth: number,
 ): boolean {
-  const band = watchBandOf(world, ctx, shelter);
-  const watch = threatWatchNodes(ctx, houseNationOf(ctx.content, world.get(shelter, Building)));
+  const band = watchBandOf(world, ctx, shelter) - depth;
+  const watch = threatWatchNodes(ctx, houseNationOf(ctx.content, world.get(shelter, Building))) - depth;
   const gauge = wallGaugeOf(world, ctx, terrain, shelter);
   // Reachability is not asked: a bow across a river still puts arrows in the street.
   return raiders.some((raider) => {

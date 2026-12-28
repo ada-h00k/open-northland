@@ -345,6 +345,27 @@ describe('ai defence - the alarm', () => {
     expect(alarms(run(sim))).toEqual([{ building: hq, enabled: false }]);
   });
 
+  it('keeps a hard seat at work under a light raid at the edge of its bows, and rings for a deeper or a larger one', () => {
+    const LIGHT_RAID = 5;
+    const DEEP = 3;
+    const rings = (men: number, deeper: number, up = false) => {
+      const sim = aiSim();
+      const hq = place(sim, HQ_TYPE, SEAT_HQ);
+      outmatchedSeat(sim);
+      if (up) sim.world.add(hq, DefenceMode, {});
+      const at = nodeOf(sim, standOff(sim, hq, watchOf(sim) - deeper, SPEARMAN));
+      for (let i = 1; i < men; i++) spawn(sim, 1, { x: at.x, y: at.y + 2 * i }, SPEARMAN, FOE);
+      const [turned] = alarms(run(sim));
+      return turned?.enabled ?? up;
+    };
+    expect(rings(LIGHT_RAID, 0)).toBe(false);
+    expect(rings(LIGHT_RAID, DEEP)).toBe(true);
+    expect(rings(LIGHT_RAID + 1, 0)).toBe(true);
+    // Once up it stands while one of the six falls, and comes down with the next.
+    expect(rings(LIGHT_RAID, 0, true)).toBe(true);
+    expect(rings(LIGHT_RAID - 1, 0, true)).toBe(false);
+  });
+
   it('ignores an enemy archer holding his own tower', () => {
     const sim = aiSim();
     const hq = place(sim, HQ_TYPE, SEAT_HQ);

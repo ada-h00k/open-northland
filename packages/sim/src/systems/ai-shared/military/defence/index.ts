@@ -1,7 +1,7 @@
 // The seat defending itself. The autonomous HAI exposes only `HAI_Disable*`, so the shape and the radii
 // here are approximations.
 
-export { alarmOrders } from './alarm.js';
+export { alarmOrders, LIGHT_RAID_MEN } from './alarm.js';
 export { unitDanger } from './danger.js';
 export {
   answerableRaid,

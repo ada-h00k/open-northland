@@ -39,6 +39,7 @@ import {
   enemyGroundOf,
   enlistOrders,
   keepsMobileGarrison,
+  LIGHT_RAID_MEN,
   MAP_AI_DEFENCE_REACH_POINTS,
   mannedTowers,
   mobileGarrisonOrders,
@@ -273,6 +274,7 @@ function deriveSettlementDefence(
         raiders,
         seatVehicleThreats(world, ctx, terrain, player),
         enemyGround,
+        autonomous && worksUnderLightRaid(world, player),
       ),
       ...posts.commands,
       ...sortie,
@@ -285,7 +287,6 @@ function deriveSettlementDefence(
  *  they do) and at a larger one (authored): that may be the head of a wave, so what goes out can meet all of
  *  an early one. */
 const ANSWER_MEN_PER_RAIDER = 3;
-const LIGHT_RAID_MEN = 5;
 const LIGHT_ANSWER_MIN_MEN = 6;
 const ANSWER_MIN_MEN = 30;
 /** How near the raid, in map points, a fighter counts as part of its fight (authored: past a long bow's
@@ -364,6 +365,13 @@ function closedUp(
     if (sum >= points && i - from + 1 >= fewest) return i + 1;
   }
   return 0;
+}
+
+/** Whether the people of a computer seat stay at work while a light raid only shows itself ({@link alarmOrders}). */
+function worksUnderLightRaid(world: World, player: number): boolean {
+  return (
+    aiControlEntity(world, player) !== null && computerProfileOf(world, player).army.assault.leavesLightRaids
+  );
 }
 
 /** The fewest enemy fighters seen about a settlement that make a big attack (authored): a computer raid
