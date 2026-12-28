@@ -73,6 +73,7 @@ import {
   clearingAim,
   clearingCollectors,
   collectorAnchors,
+  emptiestFirst,
   farGroundExtras,
   GENERIC_COLLECTOR_TARGET,
   rowPosts,
@@ -80,6 +81,7 @@ import {
   topUpCollectors,
   type WantedGood,
   wantedCollectorGoods,
+  yieldedPosts,
 } from './collectors/index.js';
 import { tuneCraftCounters } from './craft.js';
 import { demobilizeEarlySoldiers } from './demobilize.js';
@@ -183,7 +185,8 @@ function runWorkforce(
   const civilians = civilianCount(world, ctx, player);
   const clearing = clearingCollectors(world, player, civilians);
   // The open sites' builders come before every gatherer post past a good's row: while the seat has fewer,
-  // the extra posts and the far-ground posts go back to the sites, and no shortage post takes a builder.
+  // the extra posts and the far-ground posts go back to the sites, as many as it lacks builders on a
+  // profile of steady posts and all of them on another, and no shortage post takes a builder.
   // While a placement is stalled the reserve shrinks to the open sites' pairs, so the clearing posts get
   // the men the missing sites would have had.
   const reserveLimit = builderCap(profile, civilians, ctx.tick);
@@ -205,21 +208,31 @@ function runWorkforce(
     wantedCollectorGoods(world, ctx, player, order, statuses, supply),
     focusShort,
   );
-  const rowWanted = shortOfBuilders ? rowPosts(allWanted) : allWanted;
+  const yieldsOne = shortOfBuilders && profile.steadyPosts;
+  const givesAll = shortOfBuilders && !profile.steadyPosts;
   const baseNode = anchorNodeOf(world, base);
   const farGround =
-    baseNode === null || shortOfBuilders
+    baseNode === null || givesAll
       ? 0
       : farGroundExtras(world, ctx, owned, baseNode, seatTuning(world, player).clearGroundPct);
   // A seat short of its core builders keeps no optional post: its standing generic posts, its free scout
   // and the gatherers of every good the sites do not build with go back to the pool the core claims from.
   const coreFloor = coreBuilderFloor(builderFloor);
   const shortHanded = builders < coreFloor;
-  const genericTarget = (shortHanded ? 0 : GENERIC_COLLECTOR_TARGET) + clearingPosts + farGround;
+  const genericBase = (shortHanded ? 0 : GENERIC_COLLECTOR_TARGET) + clearingPosts;
+  let genericTarget = genericBase + farGround;
   const classify = (posts: readonly WantedGood[]) =>
     classifyWorkforce(world, ctx, player, shortHanded ? posts.filter(buildsSites) : posts, genericTarget);
-  let wanted = rowWanted;
+  let wanted = givesAll ? rowPosts(allWanted) : allWanted;
   let classified = classify(wanted);
+  if (yieldsOne) {
+    // The far-ground gatherers go back ahead of the ones held to a good.
+    const lacking = builderFloor - builders;
+    const extras = Math.max(0, classified.genericCollectors.length - genericBase);
+    genericTarget = genericBase + Math.max(0, extras - lacking);
+    wanted = yieldedPosts(allWanted, classified.collectorsByGood, apprentices, Math.max(0, lacking - extras));
+    classified = classify(wanted);
+  }
   // While the focus site rises, gatherers of the goods it does not wait on yield the men its
   // FOCUS_BUILDERS lack beyond the pool.
   const focusFloor = focus === null ? 0 : Math.min(FOCUS_BUILDERS, builderLimit);
@@ -235,6 +248,7 @@ function runWorkforce(
     classified = classify(wanted);
   }
   const { collectorsByGood, genericCollectors, fishers, roadsters } = classified;
+  if (profile.steadyPosts) wanted = emptiestFirst(wanted, collectorsByGood);
   const freedScouts = shortHanded ? classified.scouts.filter((e) => scoutFree(world, e)) : [];
   const scouts =
     freedScouts.length === 0 ? classified.scouts : classified.scouts.filter((e) => !freedScouts.includes(e));

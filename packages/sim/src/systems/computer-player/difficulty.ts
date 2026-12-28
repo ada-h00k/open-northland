@@ -137,6 +137,9 @@ export interface ComputerProfile {
    *  hungry seat's second bakery one ahead of its other copies; and whether a hunters' hut goes up the moment
    *  it unlocks and more follow as the seat grows. */
   readonly eagerShops: boolean;
+  /** Whether a seat short of builders gives up only as many of its gatherers past the first posts as it lacks
+   *  builders, rather than all of them (`workforce/index.ts`). */
+  readonly steadyPosts: boolean;
   /** The catapult fleet the joinery builds up to, and falls back to before it builds again; a cap of zero
    *  drops the catapult joinery from the build order. */
   readonly catapults: { readonly cap: number; readonly resume: number };
@@ -228,6 +231,7 @@ const HARD: ComputerProfile = {
   denseTowerRing: true,
   guardsRoads: true,
   eagerShops: true,
+  steadyPosts: true,
   catapults: { cap: AI_CATAPULT_CAP, resume: AI_CATAPULT_RESUME },
   craftPlans: CRAFT_PLANS_BY_BUILDING_ID,
   joineryRolePlans: CRAFT_PLANS_BY_JOINERY_ROLE,
@@ -286,6 +290,7 @@ const MEDIUM: ComputerProfile = {
   denseTowerRing: true,
   guardsRoads: false,
   eagerShops: false,
+  steadyPosts: false,
   catapults: { cap: MEDIUM_CATAPULT_CAP, resume: MEDIUM_CATAPULT_RESUME },
   craftPlans: CRAFT_PLANS_BY_BUILDING_ID,
   joineryRolePlans: joineryRolePlans(MEDIUM_CATAPULT_CAP, MEDIUM_CATAPULT_RESUME),
@@ -334,6 +339,7 @@ const EASY: ComputerProfile = {
   denseTowerRing: false,
   guardsRoads: false,
   eagerShops: false,
+  steadyPosts: false,
   catapults: { cap: 0, resume: 0 },
   craftPlans: { ...CRAFT_PLANS_BY_BUILDING_ID, ...EASY_CRAFT_PLANS },
   joineryRolePlans: joineryRolePlans(0, 0),

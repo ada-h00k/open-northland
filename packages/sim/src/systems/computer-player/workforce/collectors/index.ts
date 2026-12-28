@@ -14,10 +14,12 @@ export {
   COLLECTOR_TARGET_BY_GOOD_ID,
   clearingCollectors,
   DEFAULT_COLLECTOR_TARGET,
+  emptiestFirst,
   farGroundExtras,
   fedAhead,
   GENERIC_COLLECTOR_TARGET,
   rowPosts,
   type WantedGood,
   wantedCollectorGoods,
+  yieldedPosts,
 } from './wanted-goods.js';

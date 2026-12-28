@@ -328,6 +328,59 @@ export function rowPosts(wanted: readonly WantedGood[]): WantedGood[] {
   return wanted.map((w) => ({ ...w, target: Math.min(w.target, w.row), min: Math.min(w.min, w.row) }));
 }
 
+/**
+ * What a seat lacking `count` builders keeps of `wanted`: no post past those held or the good's
+ * {@link WantedGood.row}, and `count` of the held ones past their rows given back, one at a time off the good
+ * furthest over its row, ties to the later good, never an apprentice's. Giving every post past the rows back
+ * for one missing builder and hiring them again as soon as he stood kept the wood and ore posts a fifth
+ * filled on plytkie_brody and bogata_kotlina, each man two minutes at his flag.
+ */
+export function yieldedPosts(
+  wanted: readonly WantedGood[],
+  holders: ReadonlyMap<number, readonly Entity[]>,
+  apprentices: ReadonlySet<Entity>,
+  count: number,
+): WantedGood[] {
+  const posts = wanted.map((w) =>
+    Math.max(Math.min(w.target, w.row), Math.min(w.target, holders.get(w.good.typeId)?.length ?? 0)),
+  );
+  for (let given = 0; given < count; given++) {
+    let best = -1;
+    let bestOver = 0;
+    for (let i = 0; i < wanted.length; i++) {
+      const w = wanted[i] as WantedGood;
+      const left = posts[i] as number;
+      const over = left - w.row;
+      const greenest = holders.get(w.good.typeId)?.[left - 1];
+      if (over <= 0 || over < bestOver || greenest === undefined || apprentices.has(greenest)) continue;
+      best = i;
+      bestOver = over;
+    }
+    if (best < 0) break;
+    posts[best] = (posts[best] as number) - 1;
+  }
+  return wanted.map((w, i) => {
+    const target = posts[i] as number;
+    return { ...w, target, min: Math.min(w.min, target) };
+  });
+}
+
+/**
+ * `wanted` with the good holding the smallest part of its {@link WantedGood.min} posts first, in its own order
+ * on a tie. A seat has a man or two a decision for its gatherers, and in plan order the stone its roads ask for
+ * took every one while two of ten wood posts were held, each of its smiths and armourers waiting on wood
+ * (plytkie_brody, bogata_kotlina).
+ */
+export function emptiestFirst(
+  wanted: readonly WantedGood[],
+  holders: ReadonlyMap<number, readonly Entity[]>,
+): WantedGood[] {
+  const filled = (w: WantedGood) =>
+    w.min === 0 ? { held: 1, of: 1 } : { held: holders.get(w.good.typeId)?.length ?? 0, of: w.min };
+  // held / min compared by cross-multiplication, so the order stays in integers.
+  return [...wanted].sort((a, b) => filled(a).held * filled(b).of - filled(b).held * filled(a).of);
+}
+
 /** The lowest gatherer trade whose grants include this harvest atomic, or null. */
 function harvestJobFor(ctx: SystemContext, harvestAtomic: number): number | null {
   const index = contentIndex(ctx.content);
