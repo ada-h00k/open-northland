@@ -24,12 +24,17 @@ export interface EnemyRoad {
   readonly fromEnemy: MarchField;
 }
 
+/** The start of a seat whose armies may walk in on another. */
+export interface RivalStart extends HalfCellNode {
+  readonly player: number;
+}
+
 /**
  * Where the armies that may walk in on the seat set out from: the start of every living enemy with a
  * headquarters, or while none has one, of every living enemy, so a map's own guardians count only for want
  * of a rival. The seat knows every start and the static map, so nothing here reads the fog.
  */
-function enemySpots(world: World, ctx: SystemContext, player: number): HalfCellNode[] {
+export function rivalStarts(world: World, ctx: SystemContext, player: number): RivalStart[] {
   const index = contentIndex(ctx.content);
   const enemies = (mapBriefOf(world)?.seats ?? []).filter(
     (seat) =>
@@ -40,7 +45,7 @@ function enemySpots(world: World, ctx: SystemContext, player: number): HalfCellN
   const settled = enemies.filter((seat) =>
     seat.buildings.some((b) => index.buildings.get(b.buildingType)?.id === HEADQUARTERS_BUILDING_ID),
   );
-  return (settled.length > 0 ? settled : enemies).map(({ hx, hy }) => ({ hx, hy }));
+  return (settled.length > 0 ? settled : enemies).map(({ player, hx, hy }) => ({ player, hx, hy }));
 }
 
 /** The roads by land from `player`'s living enemies to its `base`, the shortest first; with an enemy at all,
@@ -54,7 +59,7 @@ export function enemyRoads(
   base: HalfCellNode,
   gathering: readonly HalfCellNode[] = [],
 ): EnemyRoad[] {
-  const spots = enemySpots(world, ctx, player);
+  const spots: HalfCellNode[] = rivalStarts(world, ctx, player);
   if (spots.length === 0) return [];
   const start = mapBriefOf(world)?.seats.find((seat) => seat.player === player);
   const home = start !== undefined && hexDistance(start, base) <= AT_START_NODES ? start : base;

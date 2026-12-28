@@ -17,6 +17,7 @@ import { militaryOrdersOf } from '../strategy/military.js';
 import { assaultCost, assaultForceOf, believedTownDefence, type TownDefence } from './assault-cost.js';
 import { type Campaign, type CampaignObjective, campaignOf } from './campaign.js';
 import { ownArmyPoints } from './enemy-strength.js';
+import { homeGuardOf } from './home-guard.js';
 import { nodeOf } from './march/geometry.js';
 import {
   advanceWave,
@@ -72,7 +73,8 @@ function noMuster(commands: readonly PlayerCommand[]): CampaignDecision {
  * army at home (`assault-cost.ts`) the army is called in, and once enough of it stands at the door, or
  * nearer the objective where a last fight left them, all of it sets out as a wave; a level that calls no army in
  * weighs and sends the men who stand there ({@link decideDoorWave}). A wave whose target grew too dear takes
- * one it can still afford, or comes home. The army's stands are picked on `ground`.
+ * one it can still afford, or comes home. A few archers stay by the towers whoever marches
+ * ({@link homeGuardOf}). The army's stands are picked on `ground`.
  */
 export function runOffensive(
   world: World,
@@ -157,7 +159,9 @@ export function runOffensive(
   }
   if (!atHome && (marchOn.active || wave.length === 0)) return noMuster(marchOn.commands);
   // A wave spent this decision hands its men back to the muster.
-  const muster = marchOn.active ? army : [...army, ...wave].sort((a, b) => a - b);
+  const gathering = marchOn.active ? army : [...army, ...wave].sort((a, b) => a - b);
+  const guard = homeGuardOf(world, ctx, terrain, player, goal.owner, gathering);
+  const muster = guard.men.size === 0 ? gathering : gathering.filter((e) => !guard.men.has(e));
   // The armed men wait, and a wave forms, under the tower line while a scripted attack is awaited and no
   // wave is out, else at the barracks' rally flag, else inside a temple's reach; the men awaiting a weapon
   // stay by the barracks that arms them.
@@ -238,6 +242,9 @@ export function runOffensive(
       ...launch,
       ...gather(waiting, rally),
       ...(station === null ? [] : gather(unarmed, doorRally)),
+      ...(guard.stand === null
+        ? []
+        : gather([...guard.men], rallyAt(world, ctx, terrain, guard.stand, [...guard.men]))),
     ],
     musters: call === 'gather',
   };

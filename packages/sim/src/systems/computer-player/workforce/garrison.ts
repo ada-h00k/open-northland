@@ -626,8 +626,9 @@ function standingOrder(
 
 /**
  * The seat's standing towers no archer holds yet, a mobile garrison's only where an enemy is likely to come by
- * ({@link towersOnTheWay}), each owed one bowman ahead of the field army. Owner ruling: until the army floor opens the seat defends through its
- * towers, hunters and the defensive mode, so the few men it drafts meanwhile man the walls first.
+ * ({@link towersOnTheWay}), each owed one bowman ahead of the field army. Owner ruling: until the army floor
+ * opens the seat defends through its towers, hunters and the defensive mode, so the few men it drafts
+ * meanwhile man the walls first.
  */
 function emptyTowers(world: World, ctx: SystemContext, player: number): number {
   const towers = homeBuildings(world, ctx, player).filter(
