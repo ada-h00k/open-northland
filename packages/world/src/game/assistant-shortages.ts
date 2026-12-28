@@ -20,10 +20,10 @@ import {
 } from './snapshot/index.js';
 
 /** How many of a seat's men a give switch would still dress: those in the switch's pool (the working
- *  trades for a tool, the learning trades for an experience raise, the soldiers for a soldier's good or a
- *  battle draught, every grown man otherwise) with room for its good and none of its goods, nor a good
- *  formed from them, carried, in all and by group; a battle draught leaves out the soldiers whose weapon
- *  it does nothing for or its line turns off. Approximation of the assistant's pass, which also leaves a
+ *  trades for a tool, the learning trades for an experience raise, the soldiers for a soldier's good, a
+ *  battle draught or a thrown good, every grown man otherwise) with room for its good and none of its goods, nor a good
+ *  formed from them, carried, in all and by group; a good with a weapon line leaves out the soldiers whose
+ *  weapon it does nothing for or its line turns off. Approximation of the assistant's pass, which also leaves a
  *  posted guard (for all but mead), a man on an errand and a rider where they are: a count that stays above
  *  zero may hold such men. */
 export interface AssistantShortage {
@@ -250,6 +250,9 @@ interface SwitchPool {
   /** A good that raises job experience: only the learning trades take it. */
   readonly raisesExperience: boolean;
 }
+/** The weapons a switch's line turns off; undefined for a switch without a line of its own. */
+type OffWeapons = (id: GiveSwitchId) => readonly number[] | undefined;
+
 const poolMemo = new WeakMap<ContentSet, ContentPools>();
 
 function poolsOf(content: ContentSet): ContentPools {
@@ -325,7 +328,7 @@ export function assistantShortagesOf(
   snapshot: WorldSnapshot,
   content: ContentSet,
   seat: number | null,
-  offWeapons?: (id: GiveSwitchId) => readonly number[],
+  offWeapons?: OffWeapons,
 ): AssistantShortages {
   const held = seat === null ? undefined : gearTalliesOf(snapshot).get(seat);
   if (held === undefined) return NO_SHORTAGES;
@@ -363,17 +366,22 @@ export function assistantShortagesOf(
 /** One settler's gear against the give switches. */
 export interface GiveSwitchGear {
   /** The switches whose good he goes without though it would do something for him: he is in the switch's
-   *  pool by its default weapon line and has room for the good, the rule {@link assistantShortagesOf} counts
-   *  by. */
+   *  pool and has room for the good, the rule {@link assistantShortagesOf} counts by. */
   readonly lacks: readonly GiveSwitchId[];
   /** The switches one of whose own goods he carries: provisions are no food or mead here, though they stand in
    *  for both and leave him lacking neither. */
   readonly holds: readonly GiveSwitchId[];
 }
 
-/** {@link GiveSwitchGear} of the settler `e`, who plays `job`; nobody lacks what he is not dressed in: a
+/** {@link GiveSwitchGear} of the settler `e`, who plays `job`, by the lines `offWeapons` tells as
+ *  {@link assistantShortagesOf} reads them; nobody lacks what he is not dressed in: a
  *  woman, a child, a hero and a man without a job lack nothing. */
-export function giveSwitchGearOf(content: ContentSet, e: EntitySnapshot, job: number | null): GiveSwitchGear {
+export function giveSwitchGearOf(
+  content: ContentSet,
+  e: EntitySnapshot,
+  job: number | null,
+  offWeapons?: OffWeapons,
+): GiveSwitchGear {
   const pools = poolsOf(content);
   const eq = e.components.Equipment as
     | { boots?: unknown; tool?: unknown; weapon?: unknown; misc?: unknown }
@@ -393,7 +401,7 @@ export function giveSwitchGearOf(content: ContentSet, e: EntitySnapshot, job: nu
       job !== null &&
       open[pool.slot] &&
       !carriesOf(pool.goods) &&
-      (weapon === undefined || !pool.offByDefault.includes(weapon)) &&
+      (weapon === undefined || !(offWeapons?.(id) ?? pool.offByDefault).includes(weapon)) &&
       takerGroupOf(pools, pool, job, weapon) !== null
     )
       lacks.push(id);

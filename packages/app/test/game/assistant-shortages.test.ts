@@ -170,6 +170,9 @@ describe('assistantShortagesOf', () => {
     });
     const served = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, () => [GOOD_SWORD_SHORT]);
     expect(served.giveJavelins.byGroup.soldiers).toBe(1); // the bowman, and no bare-handed soldier
+    const bowman = man(1, JOB_SOLDIER, { weapon: held(GOOD_BOW_LONG) });
+    expect(giveSwitchGearOf(content, bowman, JOB_SOLDIER).lacks).not.toContain('giveJavelins');
+    expect(giveSwitchGearOf(content, bowman, JOB_SOLDIER, () => []).lacks).toContain('giveJavelins');
   });
 
   it('pools a tool switch over the working trades alone, all of them workers', () => {

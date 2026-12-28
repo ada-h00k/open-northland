@@ -494,7 +494,7 @@ export const ruKnowledge = {
         weightedGround: 'Средний размер с учётом числа',
         averageHealth: 'Среднее здоровье',
         weightedHealth: 'Среднее здоровье с учётом числа',
-        defenceHealth: 'Здоровье оборонительных зданий',
+        defenceHealth: 'Среднее здоровье оборонительных зданий',
         marchFatigue: 'Усталость от марша',
         fightFatigue: 'Усталость от боя',
         damageTaken: 'Получаемый урон',

@@ -8,6 +8,7 @@ import {
 import type { ContentSet } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
 import { entityById, systems, type WorldSnapshot } from '@open-northland/sim';
+import { type GiveSwitchId, WEAPON_LINE_SWITCH_IDS } from '@open-northland/world/game/assistant-grant-ids';
 import { type GiveSwitchGear, giveSwitchGearOf } from '@open-northland/world/game/assistant-shortages';
 import { settlerName } from '@open-northland/world/game/character-names/index';
 import { buildingTitle, jobDisplayName } from '@open-northland/world/game/names';
@@ -46,6 +47,8 @@ export interface ResidentsProjectionContext {
   readonly mapText?: ((stringId: number) => string | undefined) | undefined;
   /** What a worker is set to make (`createProductSelectionCache`); absent lists no products. */
   readonly products?: ((snapshot: WorldSnapshot, ent: SnapshotEntity) => ProductSelection | null) | undefined;
+  /** The weapons the seat's line of a give switch turns off; absent reads every line as its default. */
+  readonly offWeapons?: ((id: GiveSwitchId) => readonly number[]) | undefined;
 }
 
 interface WornSlots {
@@ -232,6 +235,8 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
     const good = ctx.content.goods.find((each) => each.id === id);
     if (good !== undefined) ungiven.set(good.typeId, id);
   }
+  const { offWeapons } = ctx;
+  const off = new Map(offWeapons && WEAPON_LINE_SWITCH_IDS.map((id) => [id, offWeapons(id)]));
   const rows: ResidentRow[] = [];
   for (const ent of settlersOwnedBy(snapshot, ctx.localPlayer)) {
     if (isWildlife(ent)) continue;
@@ -241,7 +246,7 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
     const workplaceEnt = workplace === undefined ? undefined : entityById(snapshot, workplace);
     const vehicleEnt = riddenVehicleOf(snapshot, ent);
     const worn = wornSlots(ent);
-    const gear = giveSwitchGearOf(ctx.content, ent, jobType);
+    const gear = giveSwitchGearOf(ctx.content, ent, jobType, (id) => off.get(id));
     const ageYears = childAgeYearsOf(snapshot, ent);
     rows.push({
       id: ent.id,

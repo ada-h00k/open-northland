@@ -62,26 +62,41 @@ export function assistantWeaponSeam(
   };
 }
 
-/** The weapon line of a battle draught's or thrown good's give switch, by the switch's first good the content has. */
+type DraughtOrdersHost = Pick<SessionHost, 'assistantDraughtOrders'>;
+type GoodsById = { readonly goods: ReadonlyArray<{ readonly typeId: number; readonly id: string }> };
+
+const switchGoodOf = (content: GoodsById, id: GiveSwitchId): number | undefined =>
+  content.goods.find((good) => GIVE_SWITCH_GOODS[id].includes(good.id))?.typeId;
+
+/** `seat`'s weapon line of a battle draught's or thrown good's give switch, by the switch's first good the
+ *  content has; empty for any other switch. */
+export function switchWeaponLine(
+  host: DraughtOrdersHost,
+  content: GoodsById,
+  seat: number,
+  id: GiveSwitchId,
+): AssistantArmorOrder {
+  const goodType = switchGoodOf(content, id);
+  if (goodType === undefined) return NO_LINE;
+  return host.assistantDraughtOrders(seat).find((line) => line.goodType === goodType) ?? NO_LINE;
+}
+
+/** The {@link switchWeaponLine} of the seat `player` names, and the command that sets it. */
 export function assistantDraughtSeam(
-  host: Pick<SessionHost, 'assistantDraughtOrders'>,
-  content: { readonly goods: ReadonlyArray<{ readonly typeId: number; readonly id: string }> },
+  host: DraughtOrdersHost,
+  content: GoodsById,
   player: () => number | null,
   enqueue: (command: PlayerCommand) => void,
   writable: () => boolean = () => true,
 ): AssistantDraughtSeam {
-  const goodOf = (id: GiveSwitchId): number | undefined =>
-    content.goods.find((good) => GIVE_SWITCH_GOODS[id].includes(good.id))?.typeId;
   return {
     read: (id) => {
       const seat = player();
-      const goodType = goodOf(id);
-      if (seat === null || goodType === undefined) return NO_LINE;
-      return host.assistantDraughtOrders(seat).find((line) => line.goodType === goodType) ?? NO_LINE;
+      return seat === null ? NO_LINE : switchWeaponLine(host, content, seat, id);
     },
     set: (id, choice) => {
       const seat = player();
-      const goodType = goodOf(id);
+      const goodType = switchGoodOf(content, id);
       if (!writable() || seat === null || goodType === undefined) return false;
       enqueue({
         kind: 'setAssistantDraughtOrder',

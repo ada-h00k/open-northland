@@ -494,7 +494,7 @@ export const enKnowledge = {
         weightedGround: 'Weighted average size',
         averageHealth: 'Average health',
         weightedHealth: 'Weighted average health',
-        defenceHealth: 'Health of defence buildings',
+        defenceHealth: 'Average health of defence buildings',
         marchFatigue: 'March fatigue',
         fightFatigue: 'Combat fatigue',
         damageTaken: 'Damage taken',

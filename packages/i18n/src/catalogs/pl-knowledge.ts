@@ -494,7 +494,7 @@ export const plKnowledge = {
         weightedGround: 'Średni rozmiar ważony',
         averageHealth: 'Średnie zdrowie',
         weightedHealth: 'Średnie zdrowie ważone',
-        defenceHealth: 'Zdrowie budynków obronnych',
+        defenceHealth: 'Średnie zdrowie budynków obronnych',
         marchFatigue: 'Zmęczenie marszem',
         fightFatigue: 'Zmęczenie walką',
         damageTaken: 'Otrzymywane obrażenia',

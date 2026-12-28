@@ -752,7 +752,7 @@ export const SETTLERS: ArticleGroup = {
             'Przy włączonej Żywności żołnierz bez niej bierze z magazynu [[good:food_simple|żywność]], zanim pójdzie po Miód Pitny albo Przyprawy, więc oba od razu stają się w jego ekwipunku [[good:provisions|Prowiantem]]. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, ani Przypraw, a z Odżywczą Miksturą nie dostaje żywności.',
             'Wypełnia puste miejsca, a Żelazne Narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
             'Osadnik ma {{amulet.slots}} miejsca na napoje i amulety: [[article:draughts|Napoje i amulety]].',
-            '[[good:potion_berserker|Wywar Berserkera]], [[good:potion_agility|Miksturę Zwinności]], [[good:greek_fire|Ogień Grecki]] i [[good:poison|Truciznę]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
+            '[[good:potion_berserker|Wywar Berserkera]], [[good:potion_agility|Miksturę Zwinności]], [[good:greek_fire|Ogień Grecki]], [[good:poison|Truciznę]], [[good:javelin|Oszczepy]] i [[good:throwing_axe|Toporki]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
             'Broń, której twoja nacja nie wytwarza, na przykład zdobyczna [[good:crossbow|Kusza]], pojawia się w kolejkach broni dopiero, gdy ją masz, i staje na końcu.',
           ],
         },

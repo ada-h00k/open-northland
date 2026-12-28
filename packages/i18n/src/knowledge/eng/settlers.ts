@@ -762,7 +762,7 @@ export const SETTLERS: ArticleGroup = {
             "With Food on, a soldier without it takes [[good:food_simple|Food]] from a store before he fetches Mead or Spices, so the two turn at once into [[good:provisions|Provisions]] in his bag. A soldier with Provisions or a Wanderer's Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food.",
             'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',
             'A settler has {{amulet.slots}} slots for potions and amulets: [[article:draughts|Potions and Amulets]].',
-            "The Assistant hands [[good:potion_berserker|Berserker's Brew]], the [[good:potion_agility|Agility Potion]], [[good:greek_fire|Greek Fire]] and [[good:poison|Poison]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
+            "The Assistant hands [[good:potion_berserker|Berserker's Brew]], the [[good:potion_agility|Agility Potion]], [[good:greek_fire|Greek Fire]], [[good:poison|Poison]], [[good:javelin|Javelins]] and [[good:throwing_axe|Throwing axes]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
             'A weapon your nation does not make, such as a looted [[good:crossbow|Crossbow]], shows in the weapon lines only once you have one, and stands last.',
           ],
         },

@@ -675,7 +675,7 @@ export const SETTLERS: ArticleGroup = {
             '開啟「食物」後，沒有食物的士兵會先從倉庫領取[[good:food_simple|食物]]，再去領蜂蜜酒或香料，兩者在他的行囊裡立刻合成[[good:provisions|乾糧]]。帶著乾糧或旅者護符的士兵不會再領食物、蜂蜜酒或香料；帶著營養藥水的士兵不會再領食物。',
             '它會補空位，鐵質工具先於木質工具。開了「替換木質工具」後，它還會讓拿著木質工具的在職者去換鐵質工具：[[article:tools|工具]]。其他東西它不會換成更好的。',
             '每個居民有{{amulet.slots}}個飲品和護符欄位：[[article:draughts|飲品與護符]]。',
-            '[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_agility|敏捷藥水]]、[[good:greek_fire|希臘火]]和[[good:poison|毒藥]]只發給士兵，依開關下方設定的武器順序：庫存不足時，武器排在前面的先領，持有劃掉武器的士兵不會領到。',
+            '[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_agility|敏捷藥水]]、[[good:greek_fire|希臘火]]、[[good:poison|毒藥]]、[[good:javelin|標槍]]和[[good:throwing_axe|飛斧]]只發給士兵，依開關下方設定的武器順序：庫存不足時，武器排在前面的先領，持有劃掉武器的士兵不會領到。',
             '你的民族不製造的武器，例如繳獲的[[good:crossbow|弩]]，只有在你擁有時才會出現在武器順序中，並排在最後。',
           ],
         },

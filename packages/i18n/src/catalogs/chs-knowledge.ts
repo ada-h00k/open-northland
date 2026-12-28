@@ -486,7 +486,7 @@ export const chsKnowledge = {
         weightedGround: '加权平均大小',
         averageHealth: '平均生命值',
         weightedHealth: '加权平均生命值',
-        defenceHealth: '防御建筑生命值',
+        defenceHealth: '防御建筑平均生命值',
         marchFatigue: '行军疲劳',
         fightFatigue: '战斗疲劳',
         damageTaken: '受到的伤害',

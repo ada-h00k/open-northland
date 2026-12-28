@@ -17,10 +17,10 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { fx, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
 import type { TerrainGraph } from '../../../src/nav/terrain/index.js';
 import {
+  mayTakeThrow,
   pullsUpToThrow,
   readyThrow,
   spendThrow,
-  takesGrantedThrow,
 } from '../../../src/systems/conflict/thrown.js';
 import { hexNodeDistance } from '../../../src/systems/spatial/metric.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
@@ -259,10 +259,10 @@ function stepUntilLoosed(sim: Simulation, count: number, max: number): number {
 }
 
 describe('a thrown good', () => {
-  it('is handed by the assistant to a swordsman, never to a bowman, a bare-handed soldier or a worker', () => {
+  it('goes from the assistant to a soldier armed by his kind with a sword, not with a bow, to no bare-handed one and no worker', () => {
     const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(16, 1) });
     const takes = (jobType: number) =>
-      takesGrantedThrow(sim.world, ctxOf(sim), fighterAt(sim, 0, VIKING, jobType));
+      mayTakeThrow(sim.world, ctxOf(sim), fighterAt(sim, 0, VIKING, jobType));
 
     expect(takes(SWORDSMAN)).toBe(true);
     expect(takes(BOWMAN)).toBe(false);

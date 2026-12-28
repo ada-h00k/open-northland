@@ -486,7 +486,7 @@ export const chtKnowledge = {
         weightedGround: '加權平均大小',
         averageHealth: '平均生命值',
         weightedHealth: '加權平均生命值',
-        defenceHealth: '防禦建築生命值',
+        defenceHealth: '防禦建築平均生命值',
         marchFatigue: '行軍疲勞',
         fightFatigue: '戰鬥疲勞',
         damageTaken: '受到的傷害',

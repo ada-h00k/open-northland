@@ -754,7 +754,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
     const NO_SEATS: readonly number[] = [];
     const residents = createSeatResidents({
       viewer,
-      content: host.content,
+      host,
       mapText,
       technologyVersion: answers.versions.technology,
     });
