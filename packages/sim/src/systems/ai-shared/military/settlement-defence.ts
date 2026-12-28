@@ -29,12 +29,14 @@ import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { hexNodeDistance } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 import { militaryDecisionDue } from '../cadence.js';
-import { homeBuildings } from '../home-roster.js';
+import { colonyGarrisons, homeBuildings } from '../home-roster.js';
 import { isBuilt } from '../seat-roster.js';
 import { type ArmyCensus, archersInAction, takeCensus } from './census.js';
 import { assessSeatThreat, NO_THREAT } from './defence/danger.js';
 import {
   alarmOrders,
+  armiesComing,
+  type EnemyArmy,
   type EnemyGround,
   enemyGroundOf,
   enlistOrders,
@@ -44,6 +46,7 @@ import {
   mannedTowers,
   mobileGarrisonOrders,
   NO_ENEMY_GROUND,
+  outmatches,
   raidersOffEnemyGround,
   raidOnTheSettlement,
   seatRaiders,
@@ -79,6 +82,13 @@ export interface SettlementDefence {
   readonly intruders: IntruderAnswers;
   /** Where the seat's home army does not go; none for a seat the map AI defends. */
   readonly enemyGround: EnemyGround;
+  /** The armies that come at the town of a `disciplined` seat (`computer-player/difficulty.ts`) and outmatch it
+   *  ({@link outmatches}), the largest first. While there is one, its men get no sortie here: the military module
+   *  calls them in under the towers (`computer-player/military/tactics/home-battle.ts`). */
+  readonly armies: readonly EnemyArmy[];
+  /** The archers this decision sends to a tower. Their posts apply only next tick, so a planner that orders men by
+   *  what the world shows has to leave them out by name. */
+  readonly toTowers: ReadonlySet<Entity>;
 }
 
 /** The last plan per world, with everything it was derived from. The defence system and the computer
@@ -135,6 +145,9 @@ function deriveSettlementDefence(
   autonomous: boolean,
 ): SettlementDefence {
   const owned = homeBuildings(world, ctx, player);
+  /** Null for a seat no computer player defends. */
+  const rules =
+    autonomous && aiControlEntity(world, player) !== null ? computerProfileOf(world, player).army : null;
   const claimed = mapAiSoldierClaims(world, player);
   const census = takeCensus(world, ctx, player);
   const army = {
@@ -181,12 +194,20 @@ function deriveSettlementDefence(
   const answerable = holdsGround ? strikingBands(offGround, offenders) : offGround;
   const guarded = autonomous ? computerGuard(world, ctx, terrain, player, owned, answerable) : owned;
   const raid = raidOnTheSettlement(world, ctx, terrain, guarded, answerable);
+  const coming = rules?.disciplined === true ? armiesComing(world, ctx, terrain, owned, offGround) : [];
+  // A seat whose army belongs at the ground it holds answers with its party, whatever comes.
+  const armies =
+    !holdsGround &&
+    coming.length > 0 &&
+    outmatches(world, ctx, coming, homeFighters(world, ctx, player, marching))
+      ? coming
+      : [];
   const threat = autonomous
     ? assessSeatThreat(world, ctx, terrain, player, owned, raiders, offenders, enemyGround)
     : NO_THREAT;
-  // A raid sends the whole free band, intruders among the raiders' targets.
+  // A raid sends the whole free band, intruders among the raiders' targets, and an army calls it in.
   const answered =
-    raid === null && threat.zones.length > 0
+    raid === null && armies.length === 0 && threat.zones.length > 0
       ? intruderAnswers(world, ctx, terrain, player, threat, free, holdsGround)
       : NO_INTRUDER_ANSWERS;
   // Approximation: a map-controlled camp answers with nearby free soldiers, using the same reach
@@ -207,7 +228,7 @@ function deriveSettlementDefence(
             ) !== null,
         );
   const responders = autonomous
-    ? raid === null
+    ? raid === null || armies.length > 0
       ? []
       : holdsGround
         ? answeringParty(world, terrain, free, raid, answerable)
@@ -264,6 +285,8 @@ function deriveSettlementDefence(
     mapSorties,
     intruders: answered,
     enemyGround,
+    armies,
+    toTowers: posts.claimed,
     commands: [
       ...enlistOrders(world, ctx, player),
       ...alarmOrders(
@@ -274,7 +297,8 @@ function deriveSettlementDefence(
         raiders,
         seatVehicleThreats(world, ctx, terrain, player),
         enemyGround,
-        autonomous && worksUnderLightRaid(world, player),
+        // The first men of an army are no light raid, however few have come close.
+        rules?.assault.leavesLightRaids === true && coming.length === 0,
       ),
       ...posts.commands,
       ...sortie,
@@ -367,11 +391,15 @@ function closedUp(
   return 0;
 }
 
-/** Whether the people of a computer seat stay at work while a light raid only shows itself ({@link alarmOrders}). */
-function worksUnderLightRaid(world: World, player: number): boolean {
-  return (
-    aiControlEntity(world, player) !== null && computerProfileOf(world, player).army.assault.leavesLightRaids
-  );
+/** The seat's fighters at home: neither `marching` ({@link marchingMen}) nor a colony's garrison. */
+function homeFighters(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  marching: ReadonlySet<Entity>,
+): readonly Entity[] {
+  const away = new Set([...marching, ...colonyGarrisons(world, player)]);
+  return ownedFightersOf(world, ctx.content, player).filter((e) => !away.has(e) && world.has(e, Position));
 }
 
 /** The fewest enemy fighters seen about a settlement that make a big attack (authored): a computer raid

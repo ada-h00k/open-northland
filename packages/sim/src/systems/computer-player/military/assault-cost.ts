@@ -232,7 +232,7 @@ function shelters(world: World, ctx: SystemContext, e: Entity): boolean {
 }
 
 /** The damage a minute `people` sheltering in a house of `nation` make it shoot. */
-function shelterRate(content: ContentSet, nation: number | undefined, people: number): number {
+export function shelterRate(content: ContentSet, nation: number | undefined, people: number): number {
   const bow = houseBow(content, nation);
   if (bow === undefined) return 0;
   return Math.floor((people * meanBodyDamage(bow) * TICKS_PER_MINUTE) / SHELTER_SHOT_PERIOD_TICKS);

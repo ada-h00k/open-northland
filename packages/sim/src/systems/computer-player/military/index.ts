@@ -24,6 +24,7 @@ import { riteOrders } from './rites.js';
 import { siegeCrewOrders } from './siege-crew.js';
 import { stormCallOrders } from './storm-call.js';
 import { strayRecallOrders, straysOf } from './strays.js';
+import { fallBack } from './tactics/index.js';
 import { standGroundOf } from './temple-station.js';
 
 export { takeCensus } from '../../ai-shared/military/census.js';
@@ -81,19 +82,22 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     available: unspent,
     raid,
     enemyGround,
+    armies,
+    toTowers,
   } = planSettlementDefence(world, ctx, terrain, player, true);
   const barracks = seatBarracksOf(world, ctx, player);
   const home = homeNodeOf(world, ctx, terrain, player, barracks, owned, enemyGround);
   const keepsStand = seatPlaysForGround(world, player);
+  const ground = standGroundOf(world, ctx, terrain, player, enemyGround);
+  const battle = fallBack(world, ctx, terrain, player, owned, armies, home, ground, toTowers);
   // A seat without a barracks calls nobody home: its last men fight where they are, and on a map that opens
   // with a duel of lone men (oasis_o_plenty) no seat's settlers arrive until they have fought it out.
   const strays =
-    home === null || barracks === null
+    home === null || barracks === null || battle !== null
       ? []
-      : straysOf(world, ctx, terrain, player, owned, enemyGround, keepsStand);
-  const ground = standGroundOf(world, ctx, terrain, player, enemyGround);
-  const strayed = new Set(strays);
-  const available = strays.length === 0 ? unspent : unspent.filter((e) => !strayed.has(e));
+      : straysOf(world, ctx, terrain, player, owned, enemyGround, keepsStand).filter((e) => !toTowers.has(e));
+  const taken = new Set([...strays, ...(battle?.men ?? [])]);
+  const available = taken.size === 0 ? unspent : unspent.filter((e) => !taken.has(e));
   const wave = marchingWave(world, ctx, player);
   const siege = siegeCrewOrders(
     world,
@@ -157,6 +161,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
           ]
         : strayRecallOrders(world, terrain, strays, recallStands(world, terrain, player, barracks, home))),
     ...siege.commands,
+    ...(battle?.commands ?? []),
     ...(raids?.commands ?? []),
     ...campaign.commands,
     ...(assault?.commands ?? []),

@@ -95,7 +95,7 @@ function peacefulWalkGoal(world: World, terrain: TerrainGraph, e: Entity): { x: 
 
 /** The ground the home army answers for: the watch band of every building in `owned`, with the margin a
  *  chase runs past it. */
-function homeGroundOf(
+export function homeGroundOf(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,

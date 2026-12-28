@@ -123,7 +123,7 @@ interface DamageTaken {
 
 interface PointsTable {
   readonly reference: readonly WeaponType[];
-  /** The best soldier's weapon by {@link meanRate}, of the hand weapons and of the bows. */
+  /** The best soldier's weapon by {@link bodyRate}, of the hand weapons and of the bows. */
   readonly handTop: number;
   readonly bowTop: number;
   readonly attack: Map<WeaponType, number>;
@@ -175,8 +175,9 @@ export function postedBowRate(content: ContentSet): number {
   return Math.floor((tableOf(content).bowTop * TOWER_SHOT_PACE_PCT) / PERCENT);
 }
 
-/** `weapon`'s {@link damageRate} averaged over {@link REFERENCE_ARMOUR_MATERIALS}. */
-function meanRate(content: ContentSet, weapon: WeaponType): number {
+/** The damage a minute `weapon` lands on a man, its {@link damageRate} averaged over
+ *  {@link REFERENCE_ARMOUR_MATERIALS}. */
+export function bodyRate(content: ContentSet, weapon: WeaponType): number {
   let sum = 0;
   for (const material of REFERENCE_ARMOUR_MATERIALS) sum += damageRate(content, weapon, material);
   return Math.floor(sum / REFERENCE_ARMOUR_MATERIALS.length);
@@ -189,7 +190,7 @@ function tableOf(content: ContentSet): PointsTable {
     let handTop = 0;
     let bowTop = 0;
     for (const weapon of soldiers) {
-      const rate = meanRate(content, weapon);
+      const rate = bodyRate(content, weapon);
       if (isBow(weapon)) bowTop = Math.max(bowTop, rate);
       else handTop = Math.max(handTop, rate);
     }
@@ -205,13 +206,13 @@ function tableOf(content: ContentSet): PointsTable {
   return table;
 }
 
-/** `weapon`'s attack: its {@link meanRate}, a bow's raised for its reach by as much as brings the best bow
+/** `weapon`'s attack: its {@link bodyRate}, a bow's raised for its reach by as much as brings the best bow
  *  level with the best hand weapon. Memoized per content. */
 function weaponAttackScore(content: ContentSet, weapon: WeaponType): number {
   const table = tableOf(content);
   const held = table.attack.get(weapon);
   if (held !== undefined) return held;
-  const rate = meanRate(content, weapon);
+  const rate = bodyRate(content, weapon);
   const raised = isBow(weapon) && table.bowTop > 0 && table.handTop > 0;
   const score = raised ? Math.floor((rate * table.handTop) / table.bowTop) : rate;
   table.attack.set(weapon, score);

@@ -152,7 +152,8 @@ export interface ComputerProfile {
    *  No wave marches before `firstWaveFromTick`, nor before the seat's peace ends, and the wave band
    *  grows from the later of the two (`military/plan.ts`). A `disciplined` seat raises a lost
    *  barracks again at once, even under attack (`build-order/turns.ts`), keeps its men
-   *  without a weapon out of fights (`military/muster.ts`), leaves alone a man on his way to a far stand
+   *  without a weapon out of fights (`military/muster.ts`), calls its men in under the towers before an army they
+   *  cannot beat (`military/tactics/home-battle.ts`), leaves alone a man on his way to a far stand
    *  (`military/strays.ts`), gives up a stand the enemy has overrun (`military/rally-stand.ts`), sends its
    *  posted archers for what sets their shots alight (`military/outfit.ts`), sits out its nation's wait past the
    *  peace and goes to war at parity once its army is at its cap, whatever edge its plan wants
