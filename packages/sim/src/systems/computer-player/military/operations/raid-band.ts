@@ -127,15 +127,16 @@ export function bandPoints({ world, ctx }: OperationEnv, members: readonly Entit
   return points;
 }
 
-/** The band's men who are neither near `at` nor already walking there walk on, a plain walk that stops for
- *  no fight; all of them when `everyone`. */
+/** The band's men who are neither within `radius` of `at` nor already walking there walk on, a plain walk that
+ *  stops for no fight; all of them when `everyone`. */
 export function walkBand(
   { world }: OperationEnv,
   members: readonly Entity[],
   at: HalfCellNode,
   everyone: boolean,
+  radius = RAID_GATHER_RADIUS_NODES,
 ): PlayerCommand[] {
-  return walkTo(world, members, at, 'moveUnit', everyone, RAID_GATHER_RADIUS_NODES);
+  return walkTo(world, members, at, 'moveUnit', everyone, radius);
 }
 
 /** The stance orders that hand the band's men back to the seat in {@link RAID_HOME_STANCE}: a man the

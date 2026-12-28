@@ -64,7 +64,8 @@ export interface AssaultOperation extends OperationBase {
 export interface RaidOperation extends OperationBase {
   kind: 'raid';
   /** The waypoints of the way the band is on, to its target or home, and the index of the one it walks to;
-   *  past the last it walks to the end itself. */
+   *  past the last it walks to the end itself, and counts on while it shows itself there. A band that runs
+   *  keeps the spot it was driven off as the first of them. */
   waypoints: HalfCellNode[];
   leg: number;
   /** The head count it set out with less the hurt it sent home, for its losses. */

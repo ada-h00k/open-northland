@@ -1,10 +1,20 @@
-import { isScriptedEconomySeat, type OperationTarget } from '../../../../components/index.js';
+import {
+  Building,
+  DefenceMode,
+  diplomacyStance,
+  isScriptedEconomySeat,
+  type OperationTarget,
+  Owner,
+} from '../../../../components/index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
-import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
+import { type HalfCellNode, hexDistance, nodeManhattan } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { everySettlerOf } from '../../../ai-shared/home-roster.js';
+import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
+import { buildingCombatClass, shelterCapacityOf } from '../../../readviews/index.js';
 import { playerSeesNode } from '../../../vision/gates.js';
+import { believedBuildings } from '../../knowledge/intel/index.js';
 import {
   BASE_BERTH_COST,
   BASE_BERTH_NODES,
@@ -23,8 +33,6 @@ import {
   isOpenWorker,
   nodeOfEntity,
   RAID_ECONOMY_BUILDING_VALUE,
-  RAID_FIRE_REACH_HEX,
-  underFire,
   visibleEnemyFighters,
 } from './raid-target.js';
 
@@ -35,11 +43,59 @@ import {
 const PLAIN_WORKER_VALUE = 100;
 /** Half-cell nodes of trip that cost one point of a target's score. */
 const PLAIN_NODES_PER_POINT = 4;
+/** How far a believed enemy house that can take defence mode, a tower included, shoots over a raid, in map
+ *  points from its anchor (authored): the house bow's 29, the walls and a step to spare. */
+export const RAID_FIRE_REACH_HEX = 33;
 
 /** One of the enemy's people at work, seen now. */
 interface OpenWorker {
   readonly entity: Entity;
   readonly at: HalfCellNode;
+}
+
+/** The spots of every enemy house the seat believes shoots at a band near it: a tower's archers, and the
+ *  people any house with a defence mode takes in. Costs the enemies' believed buildings. */
+export function believedShooters(world: World, ctx: SystemContext, seat: number): HalfCellNode[] {
+  const spots: HalfCellNode[] = [];
+  for (const owner of enemiesOf(world, seat)) {
+    const { seen, remembered } = believedBuildings(world, ctx, seat, owner);
+    for (const e of seen) {
+      if (!shoots(ctx, world.get(e, Building).buildingType)) continue;
+      const at = anchorNodeOf(world, e);
+      if (at !== null) spots.push(at);
+    }
+    for (const b of remembered) if (shoots(ctx, b.buildingType)) spots.push({ hx: b.hx, hy: b.hy });
+  }
+  return spots;
+}
+
+function shoots(ctx: SystemContext, buildingType: number): boolean {
+  return (
+    buildingCombatClass(ctx, buildingType) === 'tower' || shelterCapacityOf(ctx.content, buildingType) > 0
+  );
+}
+
+/** Whether `at` lies in the reach of one of `shooters`. */
+export function underFire(shooters: readonly HalfCellNode[], at: HalfCellNode): boolean {
+  return shooters.some((shooter) => hexDistance(shooter, at) <= RAID_FIRE_REACH_HEX);
+}
+
+/** Whether `seat` sees an enemy building in defence mode with `centre` in its reach. Costs the buildings in
+ *  defence mode. */
+export function alarmedHouseNear(
+  world: World,
+  ctx: SystemContext,
+  seat: number,
+  centre: HalfCellNode,
+): boolean {
+  for (const e of world.query(DefenceMode, Owner)) {
+    const other = world.get(e, Owner).player;
+    if (other === seat || diplomacyStance(world, seat, other) !== 'enemy') continue;
+    const node = anchorNodeOf(world, e);
+    if (node === null || hexDistance(node, centre) > RAID_FIRE_REACH_HEX) continue;
+    if (playerSeesNode(ctx.fog, seat, node.hx, node.hy)) return true;
+  }
+  return false;
 }
 
 /** `owner`'s people at work whom `seat` sees out in the open, clear of `shooters`, ascending id. Costs the

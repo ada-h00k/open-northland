@@ -33,12 +33,21 @@ import {
   Simulation,
   serializeSaveGame,
 } from '../../../../../src/index.js';
-import { type HalfCellNode, hexDistance, positionOfNode } from '../../../../../src/nav/halfcell.js';
+import {
+  type HalfCellNode,
+  hexDistance,
+  nodeOfPosition,
+  positionOfNode,
+} from '../../../../../src/nav/halfcell.js';
 import type { TerrainGraph } from '../../../../../src/nav/terrain/index.js';
 import {
   COMPUTER_DECISION_INTERVAL_TICKS,
   moduleBeatDue,
 } from '../../../../../src/systems/ai-shared/cadence.js';
+import {
+  ALARM_MARGIN_NODES,
+  threatWatchNodes,
+} from '../../../../../src/systems/ai-shared/military/defence/threat.js';
 import { planSettlementDefence } from '../../../../../src/systems/ai-shared/military/settlement-defence.js';
 import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
 import {
@@ -48,22 +57,27 @@ import {
   RAID_LOOK_EVERY_DECISIONS,
   selectPosture,
 } from '../../../../../src/systems/computer-player/index.js';
+import { RAID_FIRE_REACH_HEX } from '../../../../../src/systems/computer-player/military/operations/plain-raid-target.js';
 import {
   RAID_HOME_STANCE,
   RAID_STANCE,
 } from '../../../../../src/systems/computer-player/military/operations/raid-band.js';
 import {
+  alarmHousesOf,
+  showSpots,
+} from '../../../../../src/systems/computer-player/military/operations/raid-houses.js';
+import {
   type FlankSide,
   raidRoute,
 } from '../../../../../src/systems/computer-player/military/operations/raid-route.js';
-import { RAID_FIRE_REACH_HEX } from '../../../../../src/systems/computer-player/military/operations/raid-target.js';
 import type { SystemContext } from '../../../../../src/systems/index.js';
 import { interactionCell } from '../../../../../src/systems/settlers/targets/index.js';
 import { cellOfNode } from '../../../../../src/systems/vision/gates.js';
 import type { FogState } from '../../../../../src/systems/vision/state.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
-import { grassNodeMap } from '../../../../fixtures/terrain.js';
+import { grassNodeMap, waterColumnMap } from '../../../../fixtures/terrain.js';
+import { distanceFromWalls } from '../../../../fixtures/walls.js';
 import { type OperationView, seatOperationsOf } from './view.js';
 
 const VIKING = 1;
@@ -89,6 +103,8 @@ const FOE_TOWER = { x: 70, y: 60 };
 const GUARDED = { x: 68, y: 58 };
 /** A gatherer nearer the seat than the enemy headquarters, in its bows' reach. */
 const UNDER_HQ = { x: 92, y: 62 };
+/** A gatherer in the open, out of reach of whoever shows himself to the headquarters from the west. */
+const FAR_OUT = { x: 126, y: 2 };
 /** Half-cell nodes a way over open ground strays off its line, the search's square and a step more. */
 const ROUTE_SLACK_NODES = 12;
 /** How many men the seat musters: a raid's band plus a wave's worth at home. */
@@ -218,24 +234,24 @@ function teleport(sim: Simulation, e: Entity, at: HalfCellNode): void {
   live.y = p.y;
 }
 
-/** A harassing seat with its barracks and men at the door, an enemy headquarters, and the enemy's
- *  gatherers at `gatherers`; its raid due at once unless `drawn` is false. */
+/** A harassing seat with its barracks and men at the door, its raid due at once, and the enemy's `gatherers`
+ *  about his headquarters, or without one. */
 function raidWorld(
   gatherers: readonly { x: number; y: number }[],
   army = ARMY,
   jobType = BOWMAN,
-  drawn = true,
+  headquarters = true,
 ) {
   const sim = aiSim();
   holdPosture(sim, 'harasser', 'harass');
-  if (drawn) raidDue(sim);
+  raidDue(sim);
   const barracks = place(sim, BARRACKS_TYPE, BARRACKS, SEAT);
   const terrain = terrainOf(sim);
   const door = terrain.coordsOf(interactionCell(sim.world, ctxOf(sim, 0), terrain, barracks));
   const men = band(sim, army, door, jobType);
-  place(sim, HQ_TYPE, FOE_HQ, FOE);
+  const foeHq = headquarters ? place(sim, HQ_TYPE, FOE_HQ, FOE) : null;
   const prey = gatherers.flatMap((at) => spawnAt(sim, [at], COLLECTOR, FOE));
-  return { sim, barracks, door, men, prey };
+  return { sim, barracks, door, men, prey, foeHq };
 }
 
 /** The first of the seat's decisions from `from` on which it looks for a raid. */
@@ -282,20 +298,96 @@ describe('raid operations', () => {
   });
 
   it('strikes an exposed gatherer over a nearer one under a tower', () => {
-    const { sim, prey } = raidWorld([EXPOSED, GUARDED]);
+    const { sim, prey } = raidWorld([EXPOSED, GUARDED], ARMY, BOWMAN, false);
     place(sim, TOWER_TYPE, FOE_TOWER, FOE);
     decide(sim, LOOK);
     expect(onlyRaid(sim).target.entity).toBe(prey[0]);
   });
 
-  it('leaves alone a gatherer in the reach of any house that can take defence mode', () => {
-    const { sim, prey } = raidWorld([EXPOSED, UNDER_HQ]);
+  it('shows itself a step out of the bows of a town whose people work under them, until the answer comes', () => {
+    const { sim, foeHq } = raidWorld([UNDER_HQ], ARMY, SPEARMAN);
+    if (foeHq === null) throw new Error('setup: no enemy headquarters');
     decide(sim, LOOK);
-    expect(onlyRaid(sim).target.entity).toBe(prey[0]);
-    const covered = raidWorld([UNDER_HQ]);
-    decide(covered.sim, LOOK);
-    expect(raids(covered.sim)).toEqual([]);
+    const { members, target } = onlyRaid(sim);
+    expect(target.entity).toBe(foeHq);
+    const off = distanceFromWalls(sim, foeHq, target.hx, target.hy);
+    const bow = threatWatchNodes(ctxOf(sim, 0), VIKING);
+    expect(off).toBeGreaterThan(bow);
+    // The band stands a node or two about its spot, the nearest where the house rings.
+    expect(off).toBeLessThanOrEqual(bow + ALARM_MARGIN_NODES + 1);
+
+    decide(sim, LOOK + DECISION);
+    let tick = LOOK + 2 * DECISION;
+    for (const at of [...(onlyRaid(sim).raid?.waypoints.slice(1) ?? []), target]) {
+      for (const e of members) teleport(sim, e, at);
+      decide(sim, tick);
+      tick += DECISION;
+    }
+    decide(sim, tick);
+    tick += DECISION;
+    for (let k = 0; k < 3; k++, tick += DECISION)
+      expect(decide(sim, tick).filter((c) => 'entity' in c && members.includes(c.entity))).toEqual([]);
+    expect(onlyRaid(sim)).toMatchObject({ state: 'acting', target });
+
+    band(sim, RAID_BAND_MEN, { x: target.hx, y: target.hy + 6 }, SPEARMAN, FOE);
+    decide(sim, tick);
+    expect(onlyRaid(sim)).toMatchObject({ state: 'acting', target: { entity: null, owner: null } });
   });
+
+  it('stands at every spot it may show itself at where the house rings and no bow reaches', () => {
+    const sim = aiSim();
+    const foeHq = place(sim, HQ_TYPE, FOE_HQ, FOE);
+    const terrain = terrainOf(sim);
+    const land = terrain.componentOf(terrain.nodeAt(FOE_HQ.x - 40, FOE_HQ.y));
+    const spots = showSpots(terrain, alarmHousesOf(sim.world, ctxOf(sim, 0), SEAT, FOE), FOE, land);
+    expect(spots.length).toBeGreaterThan(4);
+    const bow = threatWatchNodes(ctxOf(sim, 0), VIKING);
+    for (const { at } of spots) {
+      const members = band(
+        sim,
+        RAID_BAND_MEN,
+        { x: at.hx, y: at.hy + (at.hy < FOE_HQ.y ? -8 : 0) },
+        SPEARMAN,
+        SEAT,
+      );
+      for (const e of members) {
+        sim.world.mut(e, Stance).mode = RAID_STANCE;
+        sim.enqueueSetup({ kind: 'moveUnit', entity: e, x: at.hx, y: at.hy });
+      }
+      for (let t = 0; t < 2 * DECISION; t++) sim.step();
+      const off = members.map((e) => {
+        const p = sim.world.get(e, Position);
+        const node = nodeOfPosition(p.x, p.y);
+        return distanceFromWalls(sim, foeHq, node.hx, node.hy);
+      });
+      expect(Math.min(...off), JSON.stringify(at)).toBe(bow + ALARM_MARGIN_NODES);
+    }
+  });
+
+  it('strikes at the town where it can after a minute of showing itself for nothing', () => {
+    const { sim, prey, foeHq } = raidWorld([UNDER_HQ, FAR_OUT], ARMY, SPEARMAN);
+    decide(sim, LOOK);
+    const { members, target } = onlyRaid(sim);
+    expect(target.entity).toBe(foeHq);
+    let tick = walkOut(sim);
+    for (let k = 0; k < 20 && onlyRaid(sim).target.entity === target.entity; k++, tick += DECISION)
+      decide(sim, tick);
+    expect(tick - LOOK).toBeGreaterThan(12 * DECISION);
+    expect(onlyRaid(sim)).toMatchObject({ state: 'acting', members, target: { entity: prey[1] } });
+  });
+
+  /** Set the raid's men down along its way and at its target, and the tick after. */
+  function walkOut(sim: Simulation): number {
+    const { members, target, raid } = onlyRaid(sim);
+    decide(sim, LOOK + DECISION);
+    let tick = LOOK + 2 * DECISION;
+    for (const at of [...(raid?.waypoints.slice(1) ?? []), target]) {
+      for (const e of members) teleport(sim, e, at);
+      decide(sim, tick);
+      tick += DECISION;
+    }
+    return tick;
+  }
 
   /** A raid of `jobType` men on its way, and the node its middle stands on. */
   function onItsWay(gatherers = [EXPOSED], jobType = SPEARMAN) {
@@ -305,6 +397,19 @@ describe('raid operations', () => {
     expect(onlyRaid(world.sim).state).toBe('moving');
     return world;
   }
+
+  it('goes on after the person it is out for when he has walked on', () => {
+    const { sim, prey } = onItsWay();
+    const { members, target } = onlyRaid(sim);
+    const [e] = prey;
+    if (e === undefined) throw new Error('setup: no gatherer');
+    walkOut(sim);
+    for (const m of members) teleport(sim, m, target);
+    const on = { hx: EXPOSED.x + 34, hy: EXPOSED.y };
+    teleport(sim, e, on);
+    decide(sim, LOOK + 20 * DECISION);
+    expect(onlyRaid(sim)).toMatchObject({ state: 'acting', target: { ...on, entity: e } });
+  });
 
   function orderedAt(commands: readonly { kind: string }[]): Set<Entity> {
     return new Set(
@@ -407,10 +512,12 @@ describe('raid operations', () => {
     }
     move(raid.target);
     for (const e of prey) sim.world.mut(e, Health).hitpoints = 0;
-    const house = place(sim, HOME_TYPE, { x: EXPOSED.x + 24, y: EXPOSED.y }, FOE);
+    const at = { hx: EXPOSED.x + 24, hy: EXPOSED.y };
+    const house = place(sim, HOME_TYPE, { x: at.hx, y: at.hy }, FOE);
     sim.world.add(house, DefenceMode, {});
     decide(sim, LOOK + 3 * DECISION);
-    expect(onlyRaid(sim)).toMatchObject({ state: 'acting', target: { entity: null, owner: null } });
+    expect(onlyRaid(sim).state).toBe('acting');
+    expect(hexDistance(onlyRaid(sim).target, at)).toBeGreaterThan(RAID_FIRE_REACH_HEX);
   });
 
   it('hands its men back in the attacking stance once home', () => {
@@ -510,6 +617,56 @@ describe('raid operations', () => {
         expect(raids(sim), nation).toHaveLength(nation === 'saracen' ? 1 : 0);
       }
     });
+
+    it('runs onto the wave it goes out beside where that is the stronger, and home once it is gone', () => {
+      const { sim, barracks, door, men, foeHq } = onItsWay();
+      if (foeHq === null) throw new Error('setup: no enemy headquarters');
+      const { members } = onlyRaid(sim);
+      const wave = men.filter((e) => !members.includes(e));
+      const forward = { hx: EXPOSED.x - 30, hy: EXPOSED.y };
+      sim.world.add(barracks, WaveMarch, {
+        target: foeHq,
+        gatherAt: null,
+        since: LOOK,
+        firstArrival: null,
+        men: wave,
+        catapults: [],
+      });
+      for (const e of wave) teleport(sim, e, forward);
+      for (const e of members) teleport(sim, e, { hx: EXPOSED.x, hy: EXPOSED.y });
+      band(sim, RAID_BAND_MEN, { x: EXPOSED.x + 10, y: EXPOSED.y }, SPEARMAN, FOE);
+      decide(sim, LOOK + 2 * DECISION);
+      expect(onlyRaid(sim).target).toEqual({ ...forward, entity: null, owner: null });
+
+      let tick = LOOK + 3 * DECISION;
+      for (const at of [...(onlyRaid(sim).raid?.waypoints.slice(1) ?? []), forward]) {
+        for (const e of members) teleport(sim, e, at);
+        decide(sim, tick);
+        tick += DECISION;
+      }
+      expect(onlyRaid(sim).target).toEqual({ ...forward, entity: null, owner: null });
+      sim.world.remove(barracks, WaveMarch);
+      decide(sim, tick);
+      expect(onlyRaid(sim).target).toEqual({ hx: door.x, hy: door.y, entity: null, owner: null });
+    });
+
+    it('runs home rather than onto a wave that only a way under bows leads to', () => {
+      const { sim, barracks, door, men } = raidWorld([EXPOSED], ARMY, SPEARMAN, false);
+      decide(sim, LOOK);
+      decide(sim, LOOK + DECISION);
+      const { members } = onlyRaid(sim);
+      const towers = [14, 56, 98].map((x) => place(sim, TOWER_TYPE, { x, y: 56 }, FOE));
+      const [target] = towers;
+      if (target === undefined) throw new Error('setup: no tower');
+      const wave = men.filter((e) => !members.includes(e));
+      const march = { gatherAt: null, since: LOOK, firstArrival: null, men: wave, catapults: [] };
+      sim.world.add(barracks, WaveMarch, { target, ...march });
+      for (const e of wave) teleport(sim, e, { hx: 98, hy: 95 });
+      for (const e of members) teleport(sim, e, { hx: 104, hy: 10 });
+      band(sim, RAID_BAND_MEN, { x: 112, y: 10 }, SPEARMAN, FOE);
+      decide(sim, LOOK + 2 * DECISION);
+      expect(onlyRaid(sim).target).toEqual({ hx: door.x, hy: door.y, entity: null, owner: null });
+    });
   });
 
   describe('the way to the target', () => {
@@ -541,6 +698,14 @@ describe('raid operations', () => {
       };
       expect(middle('right')).toBeGreaterThan(HOME.hy + ROUTE_SLACK_NODES);
       expect(middle('left')).toBeLessThan(HOME.hy - ROUTE_SLACK_NODES);
+    });
+
+    it('walks round water it stands on the edge of', () => {
+      const terrain = terrainOf(
+        new Simulation({ seed: 1, content: aiContent(), map: waterColumnMap(64, 48, 24, 6) }),
+      );
+      const way = raidRoute(terrain, { hx: 47, hy: 20 }, { hx: 100, hy: 20 }, []);
+      expect(Math.max(...(way?.waypoints ?? []).map((at) => at.hy))).toBeGreaterThan(60);
     });
 
     it('says so when every way leads through a reach', () => {

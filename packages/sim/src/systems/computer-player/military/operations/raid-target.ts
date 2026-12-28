@@ -1,7 +1,6 @@
 import { type ContentSet, hexDistanceBetween } from '@open-northland/data';
 import {
   Building,
-  DefenceMode,
   deathRecords,
   diplomacyStance,
   Garrison,
@@ -31,13 +30,7 @@ import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
 import { isTravelling } from '../../../movement/nav-state.js';
 import { peopleNear } from '../../../movement/settler-nodes.js';
 import { combatClassOfType } from '../../../readviews/buildings.js';
-import {
-  buildingCombatClass,
-  isFighterJob,
-  isScoutJob,
-  personJobOf,
-  shelterCapacityOf,
-} from '../../../readviews/index.js';
+import { buildingCombatClass, isFighterJob, isScoutJob, personJobOf } from '../../../readviews/index.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import {
   type BelievedBuildings,
@@ -45,7 +38,8 @@ import {
   rememberedBuildings,
 } from '../../knowledge/intel/index.js';
 import { isLiveFighter, unitPoints } from '../points.js';
-import { type Cover, type FlankSide, raidRoute } from './raid-route.js';
+import { type AlarmHouse, alarmHousesOf, showSpots, underFire } from './raid-houses.js';
+import { type Cover, type FlankSide, onSide, raidRoute } from './raid-route.js';
 
 // Where a raid strikes and how it gets there: what the seat sees or remembers of the enemy's economy,
 // scored against what it believes defends it. Every figure is authored; the source basis is the owner's
@@ -74,6 +68,12 @@ export const RAID_ECONOMY_BUILDING_VALUE = 60;
 const RAID_FALLEN_TICKS = 10 * 60 * TICKS_PER_SECOND;
 const RAID_FALLEN_RADIUS_NODES = 40;
 const RAID_FALLEN_COST = 60;
+/** What each person an alarm takes indoors is worth, for a raid that shows itself at the edge of a town
+ *  (authored): a headquarters' thirty somewhat more than one person caught in the open. */
+const RAID_PLACE_VALUE = 5;
+/** What a spot on the side of the town the raid was drawn is worth more to show itself at (authored): the
+ *  next raid comes from elsewhere. */
+const RAID_SHOW_SIDE_BONUS = 40;
 /** How near a house that shoots a target lies at the heart of a base, in map points, and what that costs
  *  (measured: raids that near killed a third as often): its people are indoors and its army out before the
  *  band strikes. */
@@ -92,12 +92,9 @@ const RAID_ROUTE_TRIES = 3;
 /** What a tower counts as on top of its believed garrison against a landing (authored): more than any raid
  *  target is worth, so a coast in a tower's reach is the last choice. */
 export const RAID_TOWER_DEFENCE = 1000;
-/** How far a tower reaches over a landing or the sea scout, in half-cell nodes (authored): a catapult's longest
- *  reach and a few ranks behind it. A raid ashore keeps {@link RAID_FIRE_REACH_HEX} instead. */
+/** How far a tower reaches over a landing or the sea scout, in half-cell nodes (authored): a catapult's
+ *  longest reach and a few ranks behind it. A raid ashore reckons with each house's own bow instead. */
 export const RAID_TOWER_CLEARANCE_NODES = 30;
-/** How far a believed enemy house that can take defence mode, a tower included, shoots over a raid, in map
- *  points from its anchor (authored): the house bow's 29, the walls and a step to spare. */
-export const RAID_FIRE_REACH_HEX = 33;
 /** How near a target or the band an enemy fighter counts as defending it, in half-cell nodes (authored:
  *  about a soldier's sight). */
 export const RAID_DEFENCE_RADIUS_NODES = 20;
@@ -145,37 +142,6 @@ export function believedEnemyTowers(world: World, ctx: SystemContext, seat: numb
   for (const owner of enemiesOf(world, seat))
     towers.push(...towersOf(world, ctx, believedBuildings(world, ctx, seat, owner), posted));
   return towers;
-}
-
-/** The spots of every enemy house the seat believes shoots at a band near it: a tower's archers, and the
- *  people any house with a defence mode takes in. Costs the enemies' believed buildings. */
-export function believedShooters(world: World, ctx: SystemContext, seat: number): HalfCellNode[] {
-  const spots: HalfCellNode[] = [];
-  for (const owner of enemiesOf(world, seat)) {
-    const { seen, remembered } = believedBuildings(world, ctx, seat, owner);
-    for (const e of seen) {
-      if (!shoots(ctx, world.get(e, Building).buildingType)) continue;
-      const at = anchorNodeOf(world, e);
-      if (at !== null) spots.push(at);
-    }
-    for (const b of remembered) if (shoots(ctx, b.buildingType)) spots.push({ hx: b.hx, hy: b.hy });
-  }
-  return spots;
-}
-
-function shoots(ctx: SystemContext, buildingType: number): boolean {
-  return (
-    buildingCombatClass(ctx, buildingType) === 'tower' || shelterCapacityOf(ctx.content, buildingType) > 0
-  );
-}
-
-/** Whether `at` lies in the reach of one of `shooters`. */
-export function underFire(
-  shooters: readonly HalfCellNode[],
-  at: HalfCellNode,
-  reach = RAID_FIRE_REACH_HEX,
-): boolean {
-  return shooters.some((shooter) => hexDistance(shooter, at) <= reach);
 }
 
 /** The points `seat` last saw posted on each building it remembers. */
@@ -334,14 +300,15 @@ export interface Prey {
 
 /** What a raiding seat sees of its enemies this decision. */
 export interface RaidSight {
-  /** The spots of the houses that shoot ({@link believedShooters}). */
-  readonly shooters: readonly HalfCellNode[];
+  /** The houses that shoot at a band near them: a tower's archers, and the people any house with a defence
+   *  mode takes in. */
+  readonly shooters: readonly AlarmHouse[];
   readonly fighters: readonly FighterSighting[];
 }
 
 export function raidSight(world: World, ctx: SystemContext, seat: number): RaidSight {
   return {
-    shooters: believedShooters(world, ctx, seat),
+    shooters: enemiesOf(world, seat).flatMap((owner) => alarmHousesOf(world, ctx, seat, owner)),
     fighters: visibleEnemyFighters(world, ctx, seat),
   };
 }
@@ -395,8 +362,17 @@ export function preyNear(
 
 /** Whether a band of `points` may strike at `at`: out of every bow's reach, and the fighters about it,
  *  counting one struck at himself, come to no more than {@link RAID_FAIR_SHARE} of the band. */
-export function fairGround({ shooters, fighters }: RaidSight, at: HalfCellNode, points: number): boolean {
-  if (underFire(shooters, at)) return false;
+export function fairGround(sight: RaidSight, at: HalfCellNode, points: number): boolean {
+  return !underFire(sight.shooters, at) && weaklyGuarded(sight, at, points);
+}
+
+/** Whether `at` lies at the heart of a base. */
+function atHeart({ shooters }: RaidSight, at: HalfCellNode): boolean {
+  return shooters.some((house) => hexDistance(house.at, at) <= RAID_HEART_REACH_HEX);
+}
+
+/** Whether the fighters a band of `points` sees about `at` come to at most {@link RAID_FAIR_SHARE} of it. */
+function weaklyGuarded({ fighters }: RaidSight, at: HalfCellNode, points: number): boolean {
   const guards = fighterPointsNear(fighters, at, RAID_GUARD_RADIUS_NODES);
   return guards * RAID_FAIR_SHARE.den <= points * RAID_FAIR_SHARE.num;
 }
@@ -404,7 +380,7 @@ export function fairGround({ shooters, fighters }: RaidSight, at: HalfCellNode, 
 /** The ground a band of `points` keeps its way clear of: the reach of every bow, and the berth of every
  *  fighter who does not stand alone or with men the band outweighs. */
 export function raidCovers({ shooters, fighters }: RaidSight, points: number): Cover[] {
-  const covers: Cover[] = shooters.map((at) => ({ at, reach: RAID_FIRE_REACH_HEX }));
+  const covers: Cover[] = shooters.map((house) => ({ at: house.at, reach: house.fire + house.span, house }));
   const gathered = new Map<number, number>();
   for (const f of fighters) {
     const key = crowdKey(f.at);
@@ -434,10 +410,13 @@ export interface RaidBand {
 export interface RaidHunt {
   /** The side of the straight road the band goes by, null for none. */
   readonly side: FlankSide | null;
-  /** The least distance from the band a new target lies at: a band the enemy came out at strikes elsewhere. */
-  readonly beyondNodes: number;
   /** The farthest one lies, for a band already out; null for none. */
   readonly withinNodes: number | null;
+  /** The spot the band could not get to, stood at for nothing or was driven off, left out with what lies about
+   *  it; null for none. */
+  readonly shunned: HalfCellNode | null;
+  /** Whether it may also show itself at the edge of a town ({@link showSpots}). */
+  readonly shows: boolean;
   /** The enemy the seat's wave is out against, struck from another side at the same time; else null. */
   readonly pinned: number | null;
 }
@@ -445,10 +424,11 @@ export interface RaidHunt {
 /**
  * The best target for the `seat`'s band and the way to it: of an enemy player seat (no map-scripted one), a
  * person it sees out in the open or an enemy economy building it believes stands, on the band's land, on
- * {@link fairGround}, with a way clear of every {@link raidCovers}. Scored by value, more where more people
- * work, less by trip length, at the heart of a base and near the seat's men fallen of late; the highest
- * positive score, ties to the lower entity id. Costs the enemies' people, fighters and believed buildings, and
- * at most {@link RAID_ROUTE_TRIES} route searches.
+ * {@link fairGround}, or a spot to show itself at ({@link showSpots}), with a way clear of every
+ * {@link raidCovers}. Scored by value, more where more people work, less by trip length, at the heart of a
+ * base and near the seat's men fallen of late; the highest positive score, ties to the lower entity id.
+ * Costs the enemies' people, fighters and believed buildings, the show spots of their alarm houses, and at
+ * most {@link RAID_ROUTE_TRIES} route searches.
  */
 export function pickRaidTarget(
   world: World,
@@ -461,7 +441,7 @@ export function pickRaidTarget(
 ): RaidPick | null {
   const land = terrain.componentOf(terrain.nodeAtClamped(band.at.hx, band.at.hy));
   if (land === NO_COMPONENT) return null;
-  const candidates: { entity: Entity; owner: number; at: HalfCellNode; value: number }[] = [];
+  const candidates: { entity: Entity; owner: number; at: HalfCellNode; value: number; show: boolean }[] = [];
   for (const owner of enemiesOf(world, seat)) {
     // Owner ruling: a raid hurts a player's production, never a map-scripted seat's camps.
     if (isScriptedEconomySeat(world, owner)) continue;
@@ -473,31 +453,41 @@ export function pickRaidTarget(
       const others = Math.min((crowds.get(crowdKey(at)) ?? 1) - 1, RAID_CROWD_MAX);
       const still = isTravelling(world, entity) ? 0 : RAID_STILL_BONUS;
       const value = RAID_PREY_VALUE + others * RAID_CROWD_BONUS + still + pinned;
-      candidates.push({ entity, owner, at, value });
+      candidates.push({ entity, owner, at, value, show: false });
     }
     for (const { entity, at } of economyBuildingsOf(world, ctx, seat, owner))
-      candidates.push({ entity, owner, at, value: RAID_ECONOMY_BUILDING_VALUE + pinned });
+      candidates.push({ entity, owner, at, value: RAID_ECONOMY_BUILDING_VALUE + pinned, show: false });
+    if (!hunt.shows) continue;
+    for (const { at, house, places } of showSpots(terrain, sight.shooters, owner, land)) {
+      const about = prey.filter((p) => hexDistance(p.at, at) <= RAID_CROWD_NODES).length;
+      const drawn = hunt.side !== null && onSide(band.at, baseOf(world, owner) ?? at, hunt.side, at);
+      const value =
+        places * RAID_PLACE_VALUE +
+        Math.min(about, RAID_CROWD_MAX) * RAID_CROWD_BONUS +
+        (drawn ? RAID_SHOW_SIDE_BONUS : 0) +
+        pinned;
+      candidates.push({ entity: house, owner, at, value, show: true });
+    }
   }
   const fallen = fallenOfLate(world, ctx, seat);
   const ranked = candidates
-    .flatMap(({ entity, owner, at, value }) => {
+    .flatMap(({ entity, owner, at, value, show }) => {
       const trip = nodeManhattan(band.at, at);
-      if (trip < hunt.beyondNodes || (hunt.withinNodes !== null && trip > hunt.withinNodes)) return [];
+      if (hunt.withinNodes !== null && trip > hunt.withinNodes) return [];
+      if (hunt.shunned !== null && nodeManhattan(hunt.shunned, at) <= RAID_CROWD_NODES) return [];
       const grave = fallen.some((f) => nodeManhattan(f, at) <= RAID_FALLEN_RADIUS_NODES);
-      const risk =
-        (grave ? RAID_FALLEN_COST : 0) +
-        (underFire(sight.shooters, at, RAID_HEART_REACH_HEX) ? RAID_HEART_COST : 0);
+      const risk = (grave ? RAID_FALLEN_COST : 0) + (!show && atHeart(sight, at) ? RAID_HEART_COST : 0);
       const score = value - Math.floor(trip / RAID_NODES_PER_POINT) - risk;
-      return score > 0 ? [{ entity, owner, at, score }] : [];
+      return score > 0 ? [{ entity, owner, at, score, show }] : [];
     })
     .sort((a, b) => b.score - a.score || a.entity - b.entity);
   const covers = raidCovers(sight, band.points);
   const closed: HalfCellNode[] = [];
-  for (const { entity, owner, at, score } of ranked) {
+  for (const { entity, owner, at, score, show } of ranked) {
     if (closed.length >= RAID_ROUTE_TRIES) return null;
     if (terrain.componentOf(terrain.nodeAtClamped(at.hx, at.hy)) !== land) continue;
     if (closed.some((c) => nodeManhattan(c, at) <= RAID_CROWD_NODES)) continue;
-    if (!fairGround(sight, at, band.points)) continue;
+    if (!(show ? weaklyGuarded(sight, at, band.points) : fairGround(sight, at, band.points))) continue;
     const way = raidRoute(terrain, band.at, at, covers, baseOf(world, owner), hunt.side);
     if (way !== null && !way.underFire)
       return { target: { hx: at.hx, hy: at.hy, entity, owner }, score, waypoints: way.waypoints };
@@ -566,24 +556,6 @@ export function baseOf(world: World, owner: number | null): HalfCellNode | null 
   if (owner === null) return null;
   const start = mapBriefOf(world)?.seats.find((s) => s.player === owner);
   return start === undefined ? null : { hx: start.hx, hy: start.hy };
-}
-
-/** Whether `seat` sees an enemy building in defence mode with `centre` in its reach. Costs the buildings in
- *  defence mode. */
-export function alarmedHouseNear(
-  world: World,
-  ctx: SystemContext,
-  seat: number,
-  centre: HalfCellNode,
-): boolean {
-  for (const e of world.query(DefenceMode, Owner)) {
-    const other = world.get(e, Owner).player;
-    if (other === seat || diplomacyStance(world, seat, other) !== 'enemy') continue;
-    const node = anchorNodeOf(world, e);
-    if (node === null || hexDistance(node, centre) > RAID_FIRE_REACH_HEX) continue;
-    if (playerSeesNode(ctx.fog, seat, node.hx, node.hy)) return true;
-  }
-  return false;
 }
 
 export function nodeOfEntity(world: World, e: Entity): HalfCellNode | null {

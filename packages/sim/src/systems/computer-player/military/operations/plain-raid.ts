@@ -14,7 +14,14 @@ import { stanceOrder } from '../../../ai-shared/military/stance.js';
 import { WAVE_MIN_SOLDIERS } from '../muster.js';
 import { bandCentre, gatheredAt, homeOf, isAlive, readyAtHome } from './band.js';
 import { enter, type OperationEnv } from './lifecycle.js';
-import { exposedWorkers, flankRoute, pickPlainTarget } from './plain-raid-target.js';
+import {
+  alarmedHouseNear,
+  believedShooters,
+  exposedWorkers,
+  flankRoute,
+  pickPlainTarget,
+  underFire,
+} from './plain-raid-target.js';
 import {
   bandPoints,
   homeStance,
@@ -28,14 +35,7 @@ import {
   raidsFromTick,
   walkBand,
 } from './raid-band.js';
-import {
-  alarmedHouseNear,
-  believedShooters,
-  fighterPointsNear,
-  nodeOfEntity,
-  underFire,
-  visibleEnemyFighters,
-} from './raid-target.js';
+import { fighterPointsNear, nodeOfEntity, visibleEnemyFighters } from './raid-target.js';
 
 // The raid of the levels below hard: a small band, archers first, swings out to the flank of the enemy base
 // clear of its bows, each man strikes another of the people it finds at work there, and it comes home by the

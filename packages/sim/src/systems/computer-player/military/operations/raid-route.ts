@@ -1,6 +1,7 @@
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { hexDistance, nodeManhattan } from '../../../../nav/halfcell.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../nav/terrain/index.js';
+import { type AlarmHouse, inFire } from './raid-houses.js';
 
 // The way a raid walks: a cheapest route over coarse squares of its land, off the straight road on one side,
 // round the enemy's bows and the fighters it sees. Every figure is authored.
@@ -9,8 +10,8 @@ import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../nav/te
  *  find the gaps between towers, coarse enough to search a whole map per raid. */
 const ROUTE_CELL_NODES = 8;
 /** Every how many squares of the route the band gets a waypoint: near enough together that the pathfinder's
- *  own way between two never strays far off the searched one. */
-const WAYPOINT_EVERY_SQUARES = 5;
+ *  own way between two never strays far off the searched one, round a rock and back under a bow. */
+const WAYPOINT_EVERY_SQUARES = 2;
 /** Step costs: a straight and a diagonal step between squares, near 1 : sqrt 2. */
 const STRAIGHT_STEP = 2;
 const DIAGONAL_STEP = 3;
@@ -34,14 +35,19 @@ export const BASE_BERTH_COST = 3;
 const ROAD_COST = 3;
 const ROAD_HALF_WIDTH_NODES = 24;
 
-/** Ground an enemy strikes, `reach` map points round a spot. */
+/** Ground an enemy strikes, `reach` map points round a spot, or of it what lies in the reach of a `house`. */
 export interface Cover {
   readonly at: HalfCellNode;
   readonly reach: number;
+  readonly house?: AlarmHouse;
 }
 
 export function covered(covers: readonly Cover[], at: HalfCellNode): boolean {
-  return covers.some((cover) => hexDistance(cover.at, at) <= cover.reach);
+  return covers.some((cover) => coveredBy(cover, at));
+}
+
+function coveredBy({ at: centre, reach, house }: Cover, at: HalfCellNode): boolean {
+  return hexDistance(centre, at) <= reach && (house === undefined || inFire(house, at));
 }
 
 /** Which side of the straight road a raid keeps to, looking down it. */
@@ -199,7 +205,7 @@ export function coveredSquares(land: LandSquares, covers: readonly Cover[]): Uin
       for (let x = Math.max(column - span, 0); x <= Math.min(column + span, columns - 1); x++) {
         const square = y * columns + x;
         const at = nodes[square];
-        if (at === undefined || hexDistance(at, cover.at) > cover.reach) continue;
+        if (at === undefined || !coveredBy(cover, at)) continue;
         if (hexDistance(at, cover.at) <= cover.reach / 2) under[square] = CLOSE;
         else if (under[square] === CLEAR) under[square] = COVERED;
       }
