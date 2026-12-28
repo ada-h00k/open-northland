@@ -153,6 +153,7 @@ export const deGame = {
       collector_iron: 'Abbau - Eisen',
       collector_gold: 'Abbau - Gold',
       collector_mushroom: 'Abbau - Pilze',
+      dryer_general: 'Dörren',
     },
     assignWorkplace: 'Arbeitsplatz zuweisen',
     assignWorkplaceHint: 'Ein Gebäude zuweisen · Esc bricht ab',

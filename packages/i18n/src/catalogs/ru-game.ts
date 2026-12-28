@@ -153,6 +153,7 @@ export const ruGame = {
       collector_iron: 'Добыча - Железо',
       collector_gold: 'Добыча - Золото',
       collector_mushroom: 'Добыча - Грибы',
+      dryer_general: 'Сушка',
     },
     assignWorkplace: 'Назначить место работы',
     assignWorkplaceHint: 'Назначить здание · Esc отменяет',

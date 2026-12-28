@@ -134,6 +134,7 @@ export const enGame = {
       collector_iron: 'Extraction - Iron',
       collector_gold: 'Extraction - Gold',
       collector_mushroom: 'Extraction - Mushrooms',
+      dryer_general: 'Drying',
     },
     assignWorkplace: 'Assign a workplace',
     assignWorkplaceHint: 'Assign a building · Esc cancels',

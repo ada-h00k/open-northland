@@ -131,6 +131,7 @@ export const itGame = {
       collector_iron: 'Estrazione - Ferro',
       collector_gold: 'Estrazione - Oro',
       collector_mushroom: 'Raccolta - Funghi',
+      dryer_general: 'Essiccazione',
     },
     assignWorkplace: 'Assegna un luogo di lavoro',
     assignWorkplaceHint: 'Assegna un edificio · Esc annulla',

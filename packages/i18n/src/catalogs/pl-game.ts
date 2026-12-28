@@ -130,6 +130,7 @@ export const plGame = {
       collector_iron: 'Wydobywanie - Żelazo',
       collector_gold: 'Wydobywanie - Złoto',
       collector_mushroom: 'Zbieranie - Grzyby',
+      dryer_general: 'Suszarnictwo',
     },
     assignWorkplace: 'Przydziel miejsce pracy',
     assignWorkplaceHint: 'Przydziel budynek · Esc anuluje',
