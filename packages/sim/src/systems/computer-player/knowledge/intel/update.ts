@@ -32,6 +32,8 @@ import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
 import { isScoutJob } from '../../../readviews/index.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import type { FogState } from '../../../vision/state.js';
+import { computerProfileOf } from '../../difficulty.js';
+import { minutesToTicks } from '../../game-phase.js';
 import { everyFighterPoints, isLiveFighter, unitPoints } from '../../military/points.js';
 
 /** Ticks after a seat's decision slot its intel is updated (authored): off the seat's own workforce and
@@ -241,8 +243,8 @@ function observeForces(
   record.lastZone = busiestZone(byZone);
 }
 
-/** The army remembered in `forces` as the seat believes it stands at `tick`: each peak aged
- *  ({@link decayedPeak}), less its men the seat has killed since. */
+/** The army remembered in `forces` as the seat believes it stands at `tick`: each peak aged by its level's
+ *  `memoryTicks` ({@link decayedPeak}), less its men the seat has killed since. */
 export function standingForces(
   world: World,
   seat: number,
@@ -250,9 +252,12 @@ export function standingForces(
   tick: number,
 ): { readonly men: number; readonly points: number } {
   const { player, peak, peakAt, peakPoints, peakPointsAt } = forces;
+  const { memoryTicks } = computerProfileOf(world, seat).army;
+  const men = decayedPeak(peak, peakAt, tick, memoryTicks);
+  const points = decayedPeak(peakPoints, peakPointsAt, tick, memoryTicks);
   return {
-    men: lessFelled(world, seat, player, decayedPeak(peak, peakAt, tick), peak, peakAt),
-    points: lessFelled(world, seat, player, decayedPeak(peakPoints, peakPointsAt, tick), peak, peakPointsAt),
+    men: lessFelled(world, seat, player, men, peak, peakAt),
+    points: lessFelled(world, seat, player, points, peak, peakPointsAt),
   };
 }
 
@@ -305,26 +310,16 @@ function busiestZone(byZone: ReadonlyMap<number, number>): number {
   return best;
 }
 
-/** Ticks over which a remembered peak of fighters halves (authored): ten game minutes. The men the seat kills
- *  come off it at once ({@link lessFelled}), and an army out of sight grows more often than it goes, so a
- *  memory that faded within minutes sent waves out at towns whose army was all there, to turn back as it
- *  came into sight. */
-export const FORCE_PEAK_HALF_LIFE_TICKS = 7200;
 /** Halvings past which any peak a map can field reads 0. */
 const PEAK_FORGOTTEN_HALVINGS = 31;
 
-/** Ticks over which the fighters remembered on one land halve (authored): ten game minutes too, so a garrison a
+/** Ticks over which the fighters remembered on one land halve (authored): ten game minutes, so a garrison a
  *  raid met still weighs on the next raid a pause or two later, while a band that passed through, a wiped
  *  garrison or a fallen army fades within the half hour. */
-export const LAND_FORCES_HALF_LIFE_TICKS = FORCE_PEAK_HALF_LIFE_TICKS;
+export const LAND_FORCES_HALF_LIFE_TICKS = minutesToTicks(10);
 
 /** `peak` aged from `peakAt` to `tick`, halved per `halfLife` ticks. */
-export function decayedPeak(
-  peak: number,
-  peakAt: number,
-  tick: number,
-  halfLife: number = FORCE_PEAK_HALF_LIFE_TICKS,
-): number {
+export function decayedPeak(peak: number, peakAt: number, tick: number, halfLife: number): number {
   const halvings = Math.floor((tick - peakAt) / halfLife);
   return halvings >= PEAK_FORGOTTEN_HALVINGS ? 0 : peak >> halvings;
 }

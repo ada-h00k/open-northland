@@ -20,10 +20,10 @@ import {
 } from '../../../../../src/index.js';
 import { anchorNodeOf } from '../../../../../src/systems/ai-shared/node-geometry.js';
 import { ownedBuildings, ownedSettlers } from '../../../../../src/systems/ai-shared/seat-roster.js';
+import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
 import {
   believedEnemyBuildings,
   believedFighterStrength,
-  FORCE_PEAK_HALF_LIFE_TICKS,
   intelDue,
   peakFighterPoints,
   SCOUT_LOSS_MEMORY_TICKS,
@@ -223,11 +223,11 @@ describe('computer seat intel', () => {
     for (const e of ownedFightersOf(sim.world, sim.content, OTHER).slice(1)) sim.world.destroy(e);
     observeAt(sim, intelTick(first + 1));
     expect(believedFighterStrength(sim.world, SEAT, OTHER, first)).toBe(FIGHTERS);
-    expect(believedFighterStrength(sim.world, SEAT, OTHER, first + FORCE_PEAK_HALF_LIFE_TICKS)).toBe(
+    expect(believedFighterStrength(sim.world, SEAT, OTHER, first + AI_PROFILES.hard.army.memoryTicks)).toBe(
       FIGHTERS >> 1,
     );
     expect(
-      believedFighterStrength(sim.world, SEAT, OTHER, first + 2 * FORCE_PEAK_HALF_LIFE_TICKS),
+      believedFighterStrength(sim.world, SEAT, OTHER, first + 2 * AI_PROFILES.hard.army.memoryTicks),
     ).toBeNull();
   });
 

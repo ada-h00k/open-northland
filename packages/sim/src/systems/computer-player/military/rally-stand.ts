@@ -13,6 +13,7 @@ import { rallyNodeOf } from '../../orders/rally-point.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { seatBarracksOf, seatBaseOf } from '../base.js';
 import { enemiesSurround } from '../build-order/ground/front.js';
+import { computerProfileOf } from '../difficulty.js';
 import { minutesToTicks } from '../game-phase.js';
 import { nearestEnemyBuilding } from '../sea-route.js';
 import { forecastAttackOrigin } from './deadline.js';
@@ -37,7 +38,8 @@ const RALLY_MOVE_SLACK_NODES = 16;
  * out of every enemy house's bows besides. A seat with a temple keeps the flag inside its reach, on the spot
  * of it nearest that stand (owner ruling: the waiting army stands blessed, its hitpoints past their max),
  * even past its towers' reach. Null with no stand, without a base, while enemies surround a seat with no area
- * to play for, and while the stand is {@link overrun}.
+ * to play for, and for a `disciplined` seat (`../difficulty.ts`) while the stand is
+ * {@link overrun}.
  */
 function rallyStandOf(
   world: World,
@@ -61,7 +63,8 @@ function rallyStandOf(
   const stand = frontStandOf(world, ctx, terrain, owned, baseAt, side, door, ground);
   if (stand === null || (held !== null && underEnemyBows(terrain, ground, stand))) return null;
   const at = templeStationToward(terrain, ground, stand) ?? stand;
-  return overrun(world, ctx, terrain, player, at) ? null : at;
+  const given = computerProfileOf(world, player).army.disciplined && overrun(world, ctx, terrain, player, at);
+  return given ? null : at;
 }
 
 /** How near a stand, in hex nodes, a fighter counts as standing at it (authored): two bow reaches. */

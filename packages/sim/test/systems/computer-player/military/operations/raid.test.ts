@@ -176,6 +176,7 @@ function holdPosture(
   const inputs = {
     ownPoints: 0,
     ownMen: 0,
+    fullArmy: null,
     targetOwner: null,
     targetOverSea: false,
     targetPoints: null,

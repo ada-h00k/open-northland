@@ -49,21 +49,21 @@ export function waveBandAt(sincePeace: number): WaveBand {
 
 /** What the launch of a wave is judged by. */
 export interface WaveReview {
-  /** The whole army at home that could walk to the objective, a man off on an errand included: he follows. */
+  /** The men it would be: the whole army at home that could walk to the objective, a man off on an errand
+   *  included since he follows, or for {@link decideDoorWave} only the `formed`. */
   readonly army: WeaponMix;
-  /** Its men formed up at the door and those a last fight left forward. */
+  /** The men formed up at the door and those a last fight left forward. */
   readonly formed: number;
-  /** Its free men still walking in, who form up over the next decisions. */
+  /** The free men still walking in, who form up over the next decisions. */
   readonly walkingIn: number;
   /** The front rank a wave wants ({@link waveWorthy}). */
   readonly meleeCore: number;
   readonly peaceEnd: number;
-  /** Whether that army can afford some objective (`offensive.ts`). */
+  /** Whether those men can afford some objective (`offensive.ts`). */
   readonly affords: boolean;
   /** The seat's whole army in men, which the army cap counts. */
   readonly ownMen: number;
   readonly armyCap: number;
-  readonly musterShare: Share;
 }
 
 /** Whether `own` points reach `ratio` of `opposing`: the launch edge the seat's plan sets
@@ -91,7 +91,8 @@ export function decideWave(
   world: World,
   ctx: SystemContext,
   barracks: Entity,
-  { army, formed, walkingIn, meleeCore, peaceEnd, affords, ownMen, armyCap, musterShare }: WaveReview,
+  { army, formed, walkingIn, meleeCore, peaceEnd, affords, ownMen, armyCap }: WaveReview,
+  musterShare: Share,
 ): WaveCall {
   // An army out at a raider comes back to the plan it left.
   if (!waveWorthy(army, meleeCore)) return 'wait';
@@ -110,6 +111,50 @@ export function decideWave(
     (formed < plan.waveSize || formed * musterShare.den < army.total * musterShare.num)
   ) {
     return 'gather';
+  }
+  abandonWave(world, barracks);
+  return 'march';
+}
+
+/** The seat's free men a door sending off its own band reckons with. */
+export interface DoorCount {
+  /** All of them, so a man off on an errand thins the band without retiring its plan; only a loss does. */
+  readonly mustered: number;
+  /** The most the door can ever gather: a man across water or out on an errand never forms up. */
+  readonly gatherable: number;
+}
+
+/**
+ * Whether the band formed up at the door marches this decision, for a level that calls no army in
+ * (`AssaultRule.musterShare`): at the size its wave was drawn to, or once it has been gathering for
+ * {@link WAVE_GATHER_TICKS} with the wave band's floor at the door, or every man who could form up there. Nothing
+ * marches while the band can afford no objective: it keeps gathering and the plan is kept. An army at the seat's
+ * `armyCap` goes once its men walking in have arrived or the window has run out.
+ */
+export function decideDoorWave(
+  world: World,
+  ctx: SystemContext,
+  barracks: Entity,
+  { army, formed, walkingIn, meleeCore, peaceEnd, affords, ownMen, armyCap }: WaveReview,
+  door: DoorCount,
+): WaveCall {
+  if (door.mustered < WAVE_MIN_SOLDIERS) {
+    abandonWave(world, barracks);
+    return 'wait';
+  }
+  if (!waveWorthy(army, meleeCore)) return 'wait';
+  const plan = wavePlan(world, ctx, barracks, peaceEnd);
+  if (ownMen >= armyCap) {
+    const cappedAt = plan.cappedAt ?? ctx.tick;
+    if (plan.cappedAt === null) world.mut(barracks, MusterPlan).cappedAt = cappedAt;
+    if (!affords || (walkingIn > 0 && ctx.tick - cappedAt < WAVE_GATHER_TICKS)) return 'wait';
+  } else {
+    if (!affords) return 'wait';
+    const windowOpen = ctx.tick - plan.drawnAt < WAVE_GATHER_TICKS;
+    const least = windowOpen
+      ? plan.waveSize
+      : Math.min(plan.waveSize, waveBandAt(ctx.tick - peaceEnd).min, door.gatherable);
+    if (formed < least) return 'wait';
   }
   abandonWave(world, barracks);
   return 'march';

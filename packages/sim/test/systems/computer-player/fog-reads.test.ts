@@ -5,8 +5,8 @@ import { Simulation } from '../../../src/index.js';
 import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
 import { seatRaiders } from '../../../src/systems/ai-shared/military/defence/index.js';
 import { ownedBuildings } from '../../../src/systems/ai-shared/seat-roster.js';
+import { AI_PROFILES } from '../../../src/systems/computer-player/difficulty.js';
 import { campaignObjective, waveBandAt } from '../../../src/systems/computer-player/index.js';
-import { FORCE_PEAK_HALF_LIFE_TICKS } from '../../../src/systems/computer-player/knowledge/intel/update.js';
 import {
   believedTownDefence,
   type TownDefence,
@@ -192,7 +192,7 @@ describe('the army a town is expected to have', () => {
     const fog = fogOfWar(sim);
     if (sight !== undefined) lookAt(fog, sight);
     // Late enough for whatever the setup's steps saw to be stale.
-    const later = { ...fogCtx(sim, fog), tick: 2 * FORCE_PEAK_HALF_LIFE_TICKS };
+    const later = { ...fogCtx(sim, fog), tick: 2 * AI_PROFILES.hard.army.memoryTicks };
     return believedTownDefence(sim.world, later, SEAT, OTHER, VIKING, expects);
   }
 

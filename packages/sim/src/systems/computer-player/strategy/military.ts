@@ -33,7 +33,7 @@ import { campaignObjective } from '../military/campaign.js';
 import { knownDefendingPoints, ownArmyPoints, strongestBelievedEnemy } from '../military/enemy-strength.js';
 import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
 import { friendHoldsArea, postOf, stayingGuardians } from '../military/operations/hold-area.js';
-import { ARMY_CAP_SOLDIERS, launchRatioReached, WAVE_GATHER_TICKS } from '../military/plan.js';
+import { launchRatioReached, WAVE_GATHER_TICKS } from '../military/plan.js';
 import { COUNTED_ONCE } from '../military/points.js';
 import { seaRouteOf } from '../sea-route.js';
 import { type NationLean, seatNationLean } from './nation-lean.js';
@@ -210,6 +210,8 @@ export interface PostureInputs {
   readonly ownPoints: number;
   /** The seat's fit soldiers, tower garrisons counted once. */
   readonly ownMen: number;
+  /** The army too big to keep at home: the cap of a `disciplined` seat (`../difficulty.ts`), null for another. */
+  readonly fullArmy: number | null;
   readonly targetOwner: number | null;
   readonly targetPoints: number | null;
   /** Only a ship reaches the target's owner: his headquarters is the one the sea route sails for. */
@@ -231,7 +233,7 @@ export type HoldAim = 'aboveAll' | 'whenSafe';
  * time, else with an area to hold `aboveAll` prepare: the army builds up for the hold and goes nowhere else,
  * whoever is the stronger, since what the hold meets is weighed at the area. Else defend against a clearly
  * stronger enemy, else with an area to hold `whenSafe` prepare. Else attack once own points reach the plan's
- * edge over the target's owner, or parity with an army of {@link ARMY_CAP_SOLDIERS}
+ * edge over the target's owner, or parity with an army of `fullArmy` men
  * ({@link DEFENSIVE_SEA_ARMY_MEN} for a defensive seat whose target lies over the sea) (harass for the
  * harasser), else harass a known raid target, else prepare while building up. `held` is the current posture,
  * which widens its own thresholds. Pure; `evidence` lists every rule that fired.
@@ -266,10 +268,11 @@ export function selectPosture(
   );
   // An attack it holds keeps the same band below the sea army and parity as the launch edge.
   const hold = held === 'attack' ? ATTACK_HOLD_SHARE : WHOLE;
-  const bigArmy = plan === 'defensive' && inputs.targetOverSea ? DEFENSIVE_SEA_ARMY_MEN : ARMY_CAP_SOLDIERS;
+  const bigArmy = plan === 'defensive' && inputs.targetOverSea ? DEFENSIVE_SEA_ARMY_MEN : inputs.fullArmy;
   const outgrown = fire(
     'armyOutgrown',
     !ratio &&
+      bigArmy !== null &&
       inputs.ownMen * hold.den >= bigArmy * hold.num &&
       targetPoints !== null &&
       launchRatioReached(ownPoints, targetPoints, hold),
@@ -405,6 +408,7 @@ export function postureInputsOf(world: World, ctx: SystemContext, seat: number):
   return {
     ownPoints: own,
     ownMen: army.men,
+    fullArmy: armyProfile.disciplined ? armyProfile.cap : null,
     targetOwner,
     targetOverSea,
     // A seat whose assaults count the houses weighs the enemy's tower posts there, not twice.

@@ -30,7 +30,6 @@ import { playerSeesEntity } from '../../vision/gates.js';
 import type { Share } from '../difficulty.js';
 import { minutesToTicks } from '../game-phase.js';
 import { believedBuildings, rememberedBuildings, rememberedFighterPeak } from '../knowledge/intel/index.js';
-import { FORCE_PEAK_HALF_LIFE_TICKS } from '../knowledge/intel/update.js';
 import { peaceDeadlineTick } from './deadline.js';
 import { knownDefendingPoints, ownArmyPoints } from './enemy-strength.js';
 import { COUNTED_ONCE, meanBodyDamage, postedBowRate, razeRate, unitPoints } from './points.js';
@@ -176,9 +175,9 @@ export function believedTownDefence(
   return { fieldPoints, expectedPoints: Math.max(fieldPoints, expected), strongholds };
 }
 
-/** How long a house of his the seat has seen vouches for the men about it (authored): as long as a remembered
- *  army takes to halve. The army expected of him is thinned by the part of his town seen within it. */
-const TOWN_SEEN_TICKS = FORCE_PEAK_HALF_LIFE_TICKS;
+/** How long a house of his the seat has seen vouches for the men about it (authored): as long as an army a
+ *  hard seat remembers takes to halve. The army expected of him is thinned by the part of his town seen within it. */
+const TOWN_SEEN_TICKS = minutesToTicks(10);
 
 /** The soldiers a seat has per hundred civilians as the peace ends (measured on hard seats that call their
  *  opening army up), and how many more every ten minutes on (measured over their second hour), up to a most

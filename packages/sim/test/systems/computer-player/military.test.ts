@@ -276,6 +276,7 @@ function holdPosture(sim: Simulation, plan: MilitaryPlan, posture: MilitaryPostu
 const NO_POSTURE_INPUTS = {
   ownPoints: 0,
   ownMen: 0,
+  fullArmy: null,
   targetOwner: null,
   targetOverSea: false,
   targetPoints: null,
@@ -558,6 +559,21 @@ describe('military module - the campaign', () => {
     };
     expect(setsOut(BALANCED_WAVE - 1)).toBe(false);
     expect(setsOut(BALANCED_WAVE)).toBe(true);
+  });
+
+  it('sends the whole army of a hard seat, and of a medium one the band that stands at the door', () => {
+    const waveOf = (difficulty: 'hard' | 'medium'): number => {
+      const sim = bandSim(BALANCED_WAVE);
+      holdPosture(sim, 'balanced', 'attack');
+      setDifficulty(sim, difficulty);
+      spawn(sim, BALANCED_WAVE, SCATTERED);
+      const tick = AI_PROFILES[difficulty].army.firstWaveFromTick;
+      run(sim, EAGER_SEED, tick);
+      run(sim, EAGER_SEED, tick + WAVE_GATHER_TICKS);
+      return sim.world.get(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch).men.length;
+    };
+    expect(waveOf('hard')).toBe(2 * BALANCED_WAVE);
+    expect(waveOf('medium')).toBe(BALANCED_WAVE);
   });
 
   it('leaves it out under a light raid only while the seat keeps the edge that holds an attack', () => {

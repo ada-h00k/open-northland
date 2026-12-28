@@ -52,8 +52,9 @@ export interface AssaultRule {
   readonly fullArmyCostLimit: number;
   /** From this cost on a wave out turns back. */
   readonly retreatCost: number;
-  /** The part of the men at home a wave waits for at the door: the rest are out for gear and come after it. */
-  readonly musterShare: Share;
+  /** The part of the army at home that stands at the door before all of it sets out as one wave, the men out
+   *  for gear after it; null where whatever band stands at the door goes by itself (`military/plan.ts`). */
+  readonly musterShare: Share | null;
   /** Whether a wave goes in as one body: not before half of it has gathered, unless the march's time runs
    *  out, and its archers behind the front rank (`military/march/index.ts`). */
   readonly closedUp: boolean;
@@ -86,7 +87,7 @@ const CARELESS_ASSAULT: AssaultRule = {
   costLimit: 8000,
   fullArmyCostLimit: 8000,
   retreatCost: Number.POSITIVE_INFINITY,
-  musterShare: { num: 0, den: 1 },
+  musterShare: null,
   closedUp: false,
   leavesLightRaids: false,
   reinforces: false,
@@ -141,8 +142,12 @@ export interface ComputerProfile {
    *  seat drafts. `floorShare` is the part of the strongest enemy's army the seat keeps as its floor.
    *  No wave marches before `firstWaveFromTick`, nor before the seat's peace ends, and the wave band
    *  grows from the later of the two (`military/plan.ts`). A `disciplined` seat raises a lost
-   *  barracks again at once, even under attack (`build-order/turns.ts`), and keeps its men
-   *  without a weapon out of fights (`military/muster.ts`). */
+   *  barracks again at once, even under attack (`build-order/turns.ts`), keeps its men
+   *  without a weapon out of fights (`military/muster.ts`), leaves alone a man on his way to a far stand
+   *  (`military/strays.ts`), gives up a stand the enemy has overrun (`military/rally-stand.ts`) and goes to war
+   *  at parity once its army is at its cap, whatever edge its plan wants (`strategy/military.ts`). Over
+   *  `memoryTicks` the enemy army it saw last and sees no more halves in its reckoning
+   *  (`knowledge/intel/update.ts`). */
   readonly army: {
     readonly cap: number;
     readonly draftToCap: boolean;
@@ -150,6 +155,7 @@ export interface ComputerProfile {
     readonly firstWaveFromTick: number;
     readonly assault: AssaultRule;
     readonly disciplined: boolean;
+    readonly memoryTicks: number;
   };
 }
 
@@ -181,6 +187,13 @@ const MEDIUM_BUILDERS_PER_CIVILIAN: Share = { num: 1, den: 32 };
  *  wyspa_egejska: four fed the seat a quarter more by game minute 70 than two, and it counted a tenth more people. */
 const HARD_FISHER_CAP = 4;
 const LOWER_FISHER_CAP = 2;
+
+/** How long a hard seat's memory of an army takes to halve (authored): the men the seat kills come off it at
+ *  once, and an army out of sight grows more often than it goes, so a memory that faded within minutes sent
+ *  waves out at towns whose army was all there, to turn back as it came into sight. The lower levels' is
+ *  about the time an army seen at the border can march off or be rebuilt. */
+const HARD_FORCE_MEMORY_TICKS = minutesToTicks(10);
+const LOWER_FORCE_MEMORY_TICKS = minutesToTicks(2);
 
 const WHOLE: Share = { num: 1, den: 1 };
 const HALF: Share = { num: 1, den: 2 };
@@ -214,6 +227,7 @@ const HARD: ComputerProfile = {
     firstWaveFromTick: 0,
     assault: CAREFUL_ASSAULT,
     disciplined: true,
+    memoryTicks: HARD_FORCE_MEMORY_TICKS,
   },
 };
 
@@ -270,6 +284,7 @@ const MEDIUM: ComputerProfile = {
     firstWaveFromTick: MEDIUM_FIRST_WAVE_FROM_TICKS,
     assault: CARELESS_ASSAULT,
     disciplined: false,
+    memoryTicks: LOWER_FORCE_MEMORY_TICKS,
   },
 };
 
@@ -316,6 +331,7 @@ const EASY: ComputerProfile = {
     firstWaveFromTick: EASY_FIRST_WAVE_FROM_TICKS,
     assault: CARELESS_ASSAULT,
     disciplined: false,
+    memoryTicks: LOWER_FORCE_MEMORY_TICKS,
   },
 };
 

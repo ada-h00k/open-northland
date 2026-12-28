@@ -33,6 +33,7 @@ function inputs(own: number, overrides: Partial<PostureInputs> = {}): PostureInp
   return {
     ownPoints: own,
     ownMen: 0,
+    fullArmy: null,
     targetOwner: TARGET,
     targetOverSea: false,
     targetPoints: ENEMY_POINTS,
@@ -178,7 +179,8 @@ describe('military posture', () => {
   });
 
   it('attacks from parity once the army is too big to keep at home, whatever edge its plan wants', () => {
-    const even = (ownMen: number) => selectPosture('defensive', inputs(ENEMY_POINTS, { ownMen }), null);
+    const even = (ownMen: number) =>
+      selectPosture('defensive', inputs(ENEMY_POINTS, { ownMen, fullArmy: ARMY_CAP_SOLDIERS }), null);
     expect(even(ARMY_CAP_SOLDIERS - 1).posture).toBe('prepare');
     const grown = even(ARMY_CAP_SOLDIERS);
     expect(grown.posture).toBe('attack');
