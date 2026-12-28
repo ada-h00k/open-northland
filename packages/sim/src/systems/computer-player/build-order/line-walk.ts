@@ -33,9 +33,11 @@ import { paperedPlacement, stepTiers } from './steps/papers.js';
 import type { StalledSearches } from './steps/stalled-searches.js';
 import { nothingToUpgrade, upgradeCandidate, upgradeFilter } from './steps/status.js';
 import { billSourced, sourcedTiers } from './supply/bill-sources.js';
-import { directTier, waitsForUpperTower } from './supply/direct-tier.js';
+import { directTier } from './supply/direct-tier.js';
 import { upgradeReach } from './supply/upgrade-reach.js';
 import { suppliedUpgrade } from './supply/upgrade-supply.js';
+import { towerUpgradePays } from './supply/upper-tower.js';
+import { towersWanted } from './towers/tower-defence.js';
 import {
   atUnlockStep,
   deadlineStep,
@@ -182,7 +184,7 @@ export class LineWalk {
         continue;
       }
       // An upgrade with nothing left below its tier is passed over, so a seat of fewer towers than the
-      // army line upgrades still reaches the catapult joinery behind them; so is a tower's with no bill in store.
+      // army line upgrades still reaches the catapult joinery behind them; so is a tower's that does not pay yet.
       if (entry.kind === 'upgrade' && (this.upgradesNothing(entry) || this.towerWaits(entry))) continue;
       if (!this.sourced(entry)) return null;
       const verdict = this.verdictOf(line, step);
@@ -310,13 +312,14 @@ export class LineWalk {
     return target !== undefined && nothingToUpgrade(world, ctx, owned, target, accept);
   }
 
-  /** Whether `entry` lifts a tower whose new tier's bill the store does not hold ({@link waitsForUpperTower}). */
+  /** Whether `entry` lifts a tower, which does not pay yet ({@link towerUpgradePays}). */
   private towerWaits(entry: Extract<BuildOrderEntry, { kind: 'upgrade' }>): boolean {
     const { world, ctx, player, owned } = this.at;
     const target = buildingTypeByContentId(ctx.content, entry.building);
     if (target === undefined || !TOWER_CONTENT_IDS.includes(target.id)) return false;
     const lower = ctx.content.buildings.find((type) => type.upgradeTarget === target.typeId);
-    return lower !== undefined && waitsForUpperTower(world, ctx, player, owned, lower);
+    const wish = towersWanted(world, ctx, player, owned);
+    return lower !== undefined && !towerUpgradePays(world, ctx, player, owned, lower, wish);
   }
 
   private coverageRising(entry: OpenLane['entry']): boolean {

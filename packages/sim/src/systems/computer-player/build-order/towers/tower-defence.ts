@@ -162,6 +162,8 @@ export interface TowerPlan {
   readonly reach: BuildReach;
   /** Where the enemies come in, or null while no road by land is known or the attacks are scripted. */
   readonly ways: WaysIn | null;
+  /** How many towers the seat wants, or null for no limit. */
+  readonly wish: number | null;
 }
 
 /** How far a hex circle's nodes reach in Manhattan steps, in percent of its radius: a circle of radius
@@ -201,7 +203,7 @@ export function towerPlan(
 ): TowerPlan | null {
   const scan = towerScan(world, ctx, player, owned, coverage);
   if (scan === null) return null;
-  const { circles, reach, ways } = scan;
+  const { circles, reach, ways, wish } = scan;
   const { guardsRoads } = computerProfileOf(world, player);
   const front: HalfCellNode[] = [];
   const scored: { target: DefenceTarget; exposure: number; order: number }[] = [];
@@ -220,7 +222,7 @@ export function towerPlan(
       a.exposure - b.exposure ||
       a.order - b.order,
   );
-  return { circles, front, short: scored.map((s) => s.target), reach, ways };
+  return { circles, front, short: scored.map((s) => s.target), reach, ways, wish };
 }
 
 /** Whether {@link towerPlan} would find no short target, stopping at the first one. */
@@ -237,6 +239,20 @@ export function towerRingStands(
   return true;
 }
 
+/** How many towers `player`'s seat wants, sites included, or null for no limit. */
+export function towersWanted(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  owned: readonly Entity[],
+): number | null {
+  const coverage = { wants: OPENING_DEFENCE, building: RING_TOWER_ID };
+  return towerScan(world, ctx, player, owned, coverage)?.wish ?? null;
+}
+
+/** The tower the seat's rings raise (`../order/military-line.ts`). */
+const RING_TOWER_ID = 'tower_00';
+
 type TowerWants = { readonly wants: DefenceWants; readonly building: string };
 
 /** {@link towerPlan}'s inputs, its targets offered lazily in offer order, at their want or not. */
@@ -246,16 +262,18 @@ function towerScan(
   player: number,
   owned: readonly Entity[],
   coverage: TowerWants,
-): (Pick<TowerPlan, 'circles' | 'reach' | 'ways'> & { readonly targets: Iterable<DefenceTarget> }) | null {
+):
+  | (Pick<TowerPlan, 'circles' | 'reach' | 'ways' | 'wish'> & { readonly targets: Iterable<DefenceTarget> })
+  | null {
   const base = seatBaseOf(world, ctx, player);
   const anchor = base === null ? null : anchorNodeOf(world, base);
   if (anchor === null) return null;
   const ground = scanGround(world, ctx, player, owned, anchor, coverage.building);
   const { circles, reach, ways } = ground;
-  const wanted = scheduledTowers(world, ctx, player) ?? ground.wish;
-  const capped = wanted !== null && countTowers(world, ctx, owned) >= wanted;
+  const wish = scheduledTowers(world, ctx, player) ?? ground.wish;
+  const capped = wish !== null && countTowers(world, ctx, owned) >= wish;
   const targets = capped ? [] : defenceTargets(world, ctx, player, owned, coverage, anchor, ground);
-  return { circles, reach, ways, targets };
+  return { circles, reach, ways, wish, targets };
 }
 
 /** One seat's defence circles, build reach, ways in and attacked spots, kept while the world and the list

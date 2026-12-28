@@ -12,8 +12,9 @@ import { placementPassesOver, placementSpot, siteCommand } from './ground/placem
 import type { BuildOrderEntry, CoverageEntry, HousingEntry } from './order/entries.js';
 import { housingPick } from './steps/housing.js';
 import { sourcedTiers } from './supply/bill-sources.js';
-import { directTier, waitsForUpperTower } from './supply/direct-tier.js';
+import { directTier } from './supply/direct-tier.js';
 import { suppliedUpgrade } from './supply/upgrade-supply.js';
+import { towerUpgradePays } from './supply/upper-tower.js';
 import {
   coverageOf,
   coverageSpotSearch,
@@ -119,7 +120,7 @@ function towerCommand(
     buildingEnabled(world, ctx, player, tribe, upper.typeId) &&
     !towerUpgradeWaits(world, ctx, player, upper.id) &&
     lower !== undefined &&
-    !waitsForUpperTower(world, ctx, player, owned, lower)
+    towerUpgradePays(world, ctx, player, owned, lower, plan.wish)
   ) {
     const candidate = towerToUpgrade(world, ctx, owned, plan, upper);
     const tiers =

@@ -1,5 +1,5 @@
 import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
-import { Building, Stockpile, Upgrading } from '../../../../components/index.js';
+import { Building, ownerOf, Stockpile, Upgrading } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import {
@@ -13,10 +13,12 @@ import type { SystemContext } from '../../../context.js';
 import { isHome } from '../../../family/households.js';
 import { isServedConstructionSite } from '../../../settlers/targets/index.js';
 import { constructionBillOf } from '../../../stores/index.js';
+import { computerProfileOf } from '../../difficulty.js';
 import { femaleDemand } from '../../female-stock.js';
 import { homeStockOf } from '../../home-stock.js';
 import { flagFishers } from '../../workforce/fisher.js';
 import { FOOD_SHORT_UNITS_PER_SETTLER, inFoodChain, storedFoodUnits } from '../../workforce/food.js';
+import { TOWER_CONTENT_IDS } from '../ground/front.js';
 import type { BuildOrderEntry } from '../order/entries.js';
 import { HOUSING_WOMEN_PER_FOOD_SOURCE, housingStage } from './housing.js';
 
@@ -117,6 +119,28 @@ const FOCUS_AFTER_CHAIN: readonly string[] = [
   'work_pyramid',
 ];
 
+/** The kind of {@link FOCUS_AFTER_CHAIN} behind which a hard seat's first tower takes its turn. */
+const FIRST_TOWER_AFTER = 'barracks';
+
+/**
+ * A hard seat's first tower site while none of its towers stands (owner ruling: the first tower about the end of
+ * the peace). It is a lower one (`../supply/upper-tower.ts`), as many loads as the barracks. Authored: left to
+ * compete with a dozen sites for stone and builders, the towers opened by minute 42 stood at minutes 57 to 82;
+ * the builders on two upper towers instead cost a tenth of the people at minute 60.
+ */
+function firstTowerSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
+  const index = contentIndex(ctx.content);
+  let site: Entity | null = null;
+  for (const e of owned) {
+    const id = index.buildings.get(world.get(e, Building).buildingType)?.id;
+    if (id === undefined || !TOWER_CONTENT_IDS.includes(id)) continue;
+    if (isBuilt(world, e) || world.has(e, Upgrading)) return null;
+    if (site === null && isServedConstructionSite(world, ctx.content, e)) site = e;
+  }
+  const owner = site === null ? undefined : ownerOf(world, site);
+  return owner !== undefined && computerProfileOf(world, owner).difficulty === 'hard' ? site : null;
+}
+
 /** The kinds of {@link FOCUS_AFTER_CHAIN} that make the seat's first drinks. They come ahead of the other sites
  *  only for the last {@link LAST_GOODS_UNITS} of their bill: on magiczny_las a brewery stood 12 game minutes one
  *  brick short while the bricks went to towers and homes, and coming first from their first unit on they held
@@ -187,8 +211,8 @@ export function fishFeedsWomen(world: World, ctx: SystemContext, player: number)
  * the first {@link FOCUS_CHAIN} kind the seat has none standing of at that tier or above, the lowest
  * entity id among several of one kind. The kinds past the mill count only once the seat owns a mill, site
  * or standing. Null once each counted kind stands or while none has a site open; an upgrade site never
- * counts. Past the chain the {@link FOCUS_AFTER_CHAIN} kinds take their turn. While no home of the
- * seat stands, its first home site comes ahead of them all ({@link firstHomeSite}).
+ * counts. Past the chain the {@link FOCUS_AFTER_CHAIN} kinds take their turn, a hard seat's first tower
+ * ({@link firstTowerSite}) behind the barracks. While no home of the seat stands, its first home site comes ahead of them all ({@link firstHomeSite}).
  */
 export function focusChainSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
   const home = firstHomeSite(world, ctx, owned);
@@ -201,6 +225,10 @@ export function focusChainSite(world: World, ctx: SystemContext, owned: readonly
   }
   for (const id of FOCUS_AFTER_CHAIN) {
     const kind = siteOfKind(world, ctx, owned, id);
+    if (id === FIRST_TOWER_AFTER && kind?.stands === true) {
+      const tower = firstTowerSite(world, ctx, owned);
+      if (tower !== null) return tower;
+    }
     if (kind === null || kind.stands || kind.site === null) continue;
     if (FIRST_DRINK_KINDS.has(id) && unitsMissing(world, ctx, kind.site) > LAST_GOODS_UNITS) continue;
     return kind.site;
