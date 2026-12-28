@@ -36,12 +36,25 @@ export function raidedWaveRatio(
   const carrier = aiControlEntity(world, player);
   const military = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy)?.military;
   if (military === undefined) return null;
-  const { plan, evidence } = military;
-  if (!evidence.includes('underAttack') || !holdsAttackEdge(military)) return null;
-  if (evidence.includes('outmatched') || evidence.includes('forecastThreat')) return null;
+  if (!holdsAttackEdge(military)) return null;
   if (holdAreaOf(world, ctx, player) !== null || seatBides(world, ctx, player)) return null;
-  if (!raidIsLight(world, ctx, terrain, player)) return null;
-  return ordersFor(plan, 'attack').launchRatio;
+  if (!lightlyRaided(world, ctx, terrain, player)) return null;
+  return ordersFor(military.plan, 'attack').launchRatio;
+}
+
+/** Whether nothing but a light raid ({@link raidIsLight}) keeps the seat on the defence: no stronger enemy and
+ *  no forecast attack. */
+export function lightlyRaided(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  player: number,
+): boolean {
+  const carrier = aiControlEntity(world, player);
+  const evidence = carrier === null ? [] : (world.tryGet(carrier, ComputerStrategy)?.military.evidence ?? []);
+  if (!evidence.includes('underAttack')) return false;
+  if (evidence.includes('outmatched') || evidence.includes('forecastThreat')) return false;
+  return raidIsLight(world, ctx, terrain, player);
 }
 
 /** Whether the raiders about the seat's town are few beside its army, or outweighed by its men not marching,

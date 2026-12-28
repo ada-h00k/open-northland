@@ -26,6 +26,8 @@ export interface NationLean {
   readonly shortSwordPct: number;
   /** Of the wait between raids its plan draws, the percent a hard seat of the nation waits. */
   readonly raidWaitPct: number;
+  /** Whether a hard seat of the nation sends a raid out although it is lightly raided itself. */
+  readonly raidsWhileRaided: boolean;
   readonly hold: HoldLean;
   /** How long past the end of its peace its army builds up at home before it marches out (`military.ts`). */
   readonly bidesTicks: number;
@@ -57,6 +59,7 @@ const COMMON: NationLean = {
   shortBowPct: 50,
   shortSwordPct: 33,
   raidWaitPct: 100,
+  raidsWhileRaided: false,
   hold: { campsEarly: true, strikeEdge: WHOLE, sits: WHOLE },
   bidesTicks: 0,
 };
@@ -67,8 +70,8 @@ const COMMON: NationLean = {
  * for the army, the Vikings' most. Owner ruling for the plans: Vikings and Saracens play the
  * more aggressive game and harass, Byzantines and Franks the more defensive one, about four matches in five;
  * no nation is barred from any plan, so a match still surprises. Owner ruling for the raids: the Saracens,
- * whom a long walk costs little, raid most, the Vikings at their plan's own pace, the Egyptians less, the
- * Franks and Byzantines seldom. The figures are authored.
+ * whom a long walk costs little, raid most, even while raided themselves, the Vikings at their plan's own
+ * pace, the Egyptians less, the Franks and Byzantines seldom. The figures are authored.
  */
 const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
   // The default nation, resting on its fighters: the berserker's brew and the throwing axe both serve men in
@@ -79,6 +82,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     shortBowPct: 50,
     shortSwordPct: 50,
     raidWaitPct: 100,
+    raidsWhileRaided: false,
     hold: { campsEarly: true, strikeEdge: { num: 9, den: 10 }, sits: WHOLE },
     bidesTicks: 0,
   },
@@ -90,6 +94,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     shortBowPct: 50,
     shortSwordPct: 25,
     raidWaitPct: 200,
+    raidsWhileRaided: false,
     hold: { campsEarly: false, strikeEdge: WHOLE, sits: { num: 4, den: 3 } },
     bidesTicks: LATE_GAME_BIDES_TICKS,
   },
@@ -100,6 +105,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     shortBowPct: 50,
     shortSwordPct: 25,
     raidWaitPct: 200,
+    raidsWhileRaided: false,
     hold: { campsEarly: false, strikeEdge: WHOLE, sits: { num: 4, den: 3 } },
     bidesTicks: LATE_GAME_BIDES_TICKS,
   },
@@ -110,6 +116,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     shortBowPct: 67,
     shortSwordPct: 33,
     raidWaitPct: 45,
+    raidsWhileRaided: true,
     hold: { campsEarly: true, strikeEdge: { num: 3, den: 4 }, sits: WHOLE },
     bidesTicks: 0,
   },
@@ -120,6 +127,7 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
     shortBowPct: 50,
     shortSwordPct: 33,
     raidWaitPct: 140,
+    raidsWhileRaided: false,
     hold: { campsEarly: true, strikeEdge: WHOLE, sits: WHOLE },
     bidesTicks: 0,
   },

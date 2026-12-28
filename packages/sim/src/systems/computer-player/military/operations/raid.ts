@@ -23,6 +23,7 @@ import { seatBarracksOf } from '../../base.js';
 import { computerProfileOf } from '../../difficulty.js';
 import type { RaidCadence } from '../../strategy/military.js';
 import { seatNationLean } from '../../strategy/nation-lean.js';
+import { lightlyRaided } from '../raid-hold.js';
 import { gatheredAt, homeOf, isAlive, readyAtHome } from './band.js';
 import { enter, NEVER_READY, type OperationEnv, type OperationHandler } from './lifecycle.js';
 import { openPlainRaid, stepPlainRaid } from './plain-raid.js';
@@ -335,7 +336,7 @@ function step(env: OperationEnv, op: RaidOperation): readonly PlayerCommand[] {
   }
   switch (op.state) {
     case 'forming': {
-      if (!env.orders.raidsAllowed) {
+      if (!mayRaid(env)) {
         enter(op, 'done', tick, 'postureChanged');
         return homeStance(world, op.members);
       }
@@ -372,8 +373,8 @@ function step(env: OperationEnv, op: RaidOperation): readonly PlayerCommand[] {
  * with fewer than {@link RAID_MIN_MEN} to spare, nothing worth striking or no way to it.
  */
 function open(env: OperationEnv, free: readonly Entity[], id: number) {
-  const { world, ctx, terrain, seat, orders } = env;
-  if (!orders.raidsAllowed || ctx.tick < raidsFromTick(world, seat)) return null;
+  const { world, ctx, terrain, seat } = env;
+  if (ctx.tick < raidsFromTick(world, seat) || !mayRaid(env)) return null;
   if (!moduleBeatDue(ctx.tick, seat, RAID_LOOK_EVERY_DECISIONS)) return null;
   const march = waveOut(env);
   if (march === null && ctx.tick - raidReadyAt(world, seat) < RAID_WAVE_PATIENCE_TICKS) return null;
@@ -409,6 +410,14 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
       ...walkBand(env, members, at, false),
     ],
   };
+}
+
+/** Whether the seat may send a raid out: its orders allow one, or its nation raids on while lightly raided
+ *  itself (owner ruling). */
+function mayRaid({ world, ctx, terrain, seat, orders }: OperationEnv): boolean {
+  if (orders.raidsAllowed) return true;
+  if (orders.raidsRecalled || !seatNationLean(world, ctx, seat).raidsWhileRaided) return false;
+  return lightlyRaided(world, ctx, terrain, seat);
 }
 
 const FLANK_SIDES: readonly FlankSide[] = ['left', 'right'];

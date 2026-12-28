@@ -494,6 +494,22 @@ describe('raid operations', () => {
         expect(raids(sim), JSON.stringify(seat)).toEqual([]);
       }
     });
+
+    it('goes out from a Saracen seat under a light raid of its own, and from no other nation', () => {
+      for (const nation of ['saracen', 'viking']) {
+        const { sim, door } = raidWorld([EXPOSED]);
+        sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [VIKING] });
+        band(sim, 1, { x: door.x, y: door.y + 28 }, BOWMAN, FOE);
+        holdPosture(sim, 'balanced', 'defend');
+        const carrier = aiControlEntity(sim.world, SEAT);
+        if (carrier === null) throw new Error('setup: the seat has no computer carrier');
+        sim.world.mut(carrier, ComputerStrategy).military.evidence = ['underAttack'];
+        const ctx = ctxOf(sim, LOOK);
+        const tribes = ctx.content.tribes.map((t) => (t.typeId === VIKING ? { ...t, id: nation } : t));
+        militaryModule.run(sim.world, { ...ctx, content: { ...ctx.content, tribes } }, SEAT);
+        expect(raids(sim), nation).toHaveLength(nation === 'saracen' ? 1 : 0);
+      }
+    });
   });
 
   describe('the way to the target', () => {
