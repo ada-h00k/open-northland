@@ -109,7 +109,7 @@ export const plContent = {
   },
   houseHelp: {
     work_drying_house:
-      'Zastępuje Saracenom i Egipcjanom Browar. Suszarz robi w niej z ziół Przyprawy, z którymi każdy posiłek daje więcej Energii i Wytrzymałości.',
+      'Zastępuje Saracenom i Egipcjanom Browar. Suszarz robi w niej z miodu i ziół Przyprawy, z którymi każdy posiłek daje więcej Energii i Wytrzymałości.',
     work_bazaar:
       'Unikalny budynek Saracenów. Kupcy sprzedają w nim towary, których masz za dużo, i kupują za to te, których brakuje.',
     work_hunter_hut:
@@ -150,7 +150,7 @@ export const plContent = {
     potion_agility:
       'Miksturę Zwinności warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk w chwili, gdy zrani go strzała. Przez pewien czas większość strzał wbija się wtedy w ziemię u jego stóp, zamiast go ranić, a przez krótką chwilę szybciej chodzi. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle. Łucznicy i kusznicy jej nie piją.',
     spice:
-      'Przyprawy suszy z ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
+      'Przyprawy robi z miodu i ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
     wrath_of_set:
       'Gniew Seta wzbudza tylko egipski kapłan w Piramidzie Seta, spalając oliwę. Nigdy nie leży w magazynie: ładuje piramidę, a pełny ładunek przywołuje jedną burzę piaskową.',
     game: 'Zwierzynę przynosi w całości tylko myśliwy pracujący w Chacie myśliwego Franków. Na miejscu sam oprawia ją na mięso i skórę. Nie trafia do magazynów.',

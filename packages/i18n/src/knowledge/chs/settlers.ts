@@ -749,7 +749,7 @@ export const SETTLERS: ArticleGroup = {
           p: '[[good:beer|啤酒]]只有法兰克人能酿，在[[building:work_brewery|酿酒坊]]用1份[[good:wheat|小麦]]和1份[[good:water|水]]酿成。携带方式和蜂蜜酒一样。喝一口不恢复任何需求：时间一过，社交又开始下降，居民再喝下一口。士兵不喝啤酒，也不去取，因为他们的社交不会下降。其他民族只有在库存中至少有一杯啤酒时，助手里才会出现啤酒开关。',
         },
         {
-          p: '撒拉逊人和埃及人不酿蜂蜜酒。他们的[[job:dryer|晾晒工]]在[[building:work_drying_house|晾晒房]]里用{{spice.herb}}份[[good:herb|草药]]晾出[[good:spice|香料]]。香料像蜂蜜酒一样随身携带。一份有{{spice.uses}}撮：每吃一顿饭，无论在家还是在外，包括吃灌木果子，只要体力条还放得下，都会用掉一撮，并额外获得体力+{{spice.energyPct}}%、耐力+{{spice.staminaPct}}%。任何民族得到香料都能携带。',
+          p: '撒拉逊人和埃及人不酿蜂蜜酒。他们的[[job:dryer|晾晒工]]在[[building:work_drying_house|晾晒房]]里用{{spice.honey}}份[[good:honey|蜂蜜]]和{{spice.herb}}份[[good:herb|草药]]做出[[good:spice|香料]]。香料像蜂蜜酒一样随身携带。一份有{{spice.uses}}撮：每吃一顿饭，无论在家还是在外，包括吃灌木果子，只要体力条还放得下，都会用掉一撮，并额外获得体力+{{spice.energyPct}}%、耐力+{{spice.staminaPct}}%。任何民族得到香料都能携带。',
         },
         {
           h: '士兵的口粮',

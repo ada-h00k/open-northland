@@ -110,7 +110,7 @@ export const itContent = {
   },
   houseHelp: {
     work_drying_house:
-      'Saraceni ed Egizi lo hanno al posto della Distilleria. L’essiccatore vi ricava dalle erbe le Spezie, con cui ogni pasto dà più energia e resistenza.',
+      'Saraceni ed Egizi lo hanno al posto della Distilleria. L’essiccatore vi ricava da miele ed erbe le Spezie, con cui ogni pasto dà più energia e resistenza.',
     work_bazaar:
       'Un edificio che hanno solo i Saraceni. I suoi mercanti vendono le merci che hai in eccesso e comprano quelle che ti mancano.',
     work_hunter_hut:
@@ -151,7 +151,7 @@ export const itContent = {
     potion_agility:
       "La pozione dell'agilità è preparata dal druido nella grande capanna dell'alchimista. Chi la porta ne beve un sorso da solo nel momento in cui una freccia lo ferisce. Per un po' la maggior parte delle frecce si pianta nel terreno ai suoi piedi invece di ferirlo, e per un breve momento cammina più veloce. I colpi nel corpo a corpo e le pietre delle catapulte colpiscono come sempre. Arcieri e balestrieri non la bevono mai.",
     spice:
-      "Solo l'essiccatore saraceno ed egizio prepara le spezie, dalle erbe nell'essiccatoio. Chi le porta con sé ne usa un pizzico a ogni pasto, anche di bacche dal cespuglio, e il pasto gli dà più energia e resistenza, a casa e fuori. Il pizzico aspetta finché la sua energia è troppo piena per prenderlo. Un soldato unisce le spezie al cibo in provviste, come fa con l'idromele.",
+      "Solo l'essiccatore saraceno ed egizio prepara le spezie, con miele ed erbe nell'essiccatoio. Chi le porta con sé ne usa un pizzico a ogni pasto, anche di bacche dal cespuglio, e il pasto gli dà più energia e resistenza, a casa e fuori. Il pizzico aspetta finché la sua energia è troppo piena per prenderlo. Un soldato unisce le spezie al cibo in provviste, come fa con l'idromele.",
     wrath_of_set:
       "L'Ira di Seth la risveglia solo il sacerdote egizio, nella Piramide di Seth, bruciando olio. Non sta mai in un magazzino: carica la piramide, e una carica piena evoca una tempesta di sabbia.",
     game: 'Solo un cacciatore che lavora nella Capanna del cacciatore dei Franchi porta a casa la selvaggina intera. Lì la macella lui stesso in carne e cuoio. Nessun magazzino la accetta.',

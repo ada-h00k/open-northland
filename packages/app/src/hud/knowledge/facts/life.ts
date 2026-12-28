@@ -272,6 +272,7 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'spice.uses': whole((base) => equipOf(base, 'spice')?.uses),
   'spice.energyPct': whole((base) => equipOf(base, 'spice')?.mealBonusPct?.hunger),
   'spice.staminaPct': whole((base) => equipOf(base, 'spice')?.mealBonusPct?.fatigue),
+  'spice.honey': whole((base) => recipeAmountOf(base, 'spice', 'honey')),
   'spice.herb': whole((base) => recipeAmountOf(base, 'spice', 'herb')),
   'amulet.needPct': whole((base) => equipOf(base, 'amulet_food')?.restorePct?.hunger),
   'amulet.strengthFactor': oneDecimal(STRENGTH_PCT / PERCENT),

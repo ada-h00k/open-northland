@@ -17,7 +17,6 @@ import { seatHasSide } from '../../seat-side.js';
 import { seatRaisesStormHouse } from '../../storm-house.js';
 import {
   DEFAULT_BUILD_ORDER,
-  DRUID_HERB_HUT,
   EARLY_SECOND_TAILOR,
   LATE_SMITHIES,
   LATER_MINTS,
@@ -27,7 +26,6 @@ import {
   SECOND_ANIMAL_FARM_WELL,
   SECOND_TOP_POTTERY,
   SECOND_UPPER_TAILOR,
-  SPICE_DRUID_HERB_HUT,
   SPICE_LINE_STEPS,
 } from './default-order.js';
 import {
@@ -623,20 +621,12 @@ export function driesSpices(world: World, ctx: SystemContext, player: number): b
   return allows('work_drying_house') && !allows('work_brewery');
 }
 
-/** `order` with {@link SPICE_LINE_STEPS} in its brewery line and the druids' herb hut counted over the
- *  drying house's, one copy per order. */
+/** `order` with {@link SPICE_LINE_STEPS} in its brewery line, one copy per order. */
 function spiceOrder(order: BuildOrder): BuildOrder {
   let swapped = spiceOrders.get(order);
   if (swapped === undefined) {
     const lines = order.lines.map((line) =>
-      line.id === DRINK_LINE
-        ? { ...line, steps: SPICE_LINE_STEPS }
-        : line.steps.includes(DRUID_HERB_HUT)
-          ? {
-              ...line,
-              steps: line.steps.map((entry) => (entry === DRUID_HERB_HUT ? SPICE_DRUID_HERB_HUT : entry)),
-            }
-          : line,
+      line.id === DRINK_LINE ? { ...line, steps: SPICE_LINE_STEPS } : line,
     );
     swapped = { ...order, lines };
     spiceOrders.set(order, swapped);

@@ -6,9 +6,9 @@ import { MILITARY_LINE } from './military-line.js';
  *  serve it, in world-metric nodes (authored); a farther one gets another well beside the workshop. */
 export const WELL_REACH_NODES = 12;
 
-/** How near a brewery its hive must stand to count as its honey source, in world-metric nodes (authored):
- *  wider than the well's reach, since the well entry serving the same brewery comes first in the list and
- *  takes the nearest room, and the brewer's carrier walks the little further for honey. */
+/** How near a brewery or a drying house its hive must stand to count as its honey source, in world-metric nodes
+ *  (authored): wider than the well's reach, since the well entry serving the same brewery comes first in the
+ *  list and takes the nearest room, and the carrier walks the little further for honey. */
 const HIVE_REACH_NODES = 18;
 
 /** How far a store's coverage reaches, in world-metric nodes (authored): well over a tower's, since a
@@ -99,8 +99,19 @@ const SECOND_ARMORY_FROM_SETTLERS = LATE_LATE_GAME_SETTLERS;
  *  seen to leave the brewery alone short of them. */
 const DRUID_HERB_HUTS = 1;
 
-/** Herb huts, `count` in all, beside the breweries: a hut's herbs are about what one brewery brews
- *  (measured), so unlike the hive and the well a brewery never shares one. Placed whatever the crews of those
+/** The `count`th hive, beside `building`, unless one stands in its reach. */
+function hiveBeside(building: string, count: number): PlaceEntry {
+  return {
+    kind: 'place',
+    building: 'work_hive_00',
+    count,
+    near: [{ kind: 'building', id: building }],
+    unlessWithin: { building, radius: HIVE_REACH_NODES },
+  };
+}
+
+/** Herb huts, `count` in all, beside the breweries: a hut's herbs are about what one brewery or drying house
+ *  uses (measured), so unlike the hive and the well neither shares one. Placed whatever the crews of those
  *  standing, whose herbalists beyond the first work only while herbs run short
  *  (`../../workforce/staffing-rows.ts`). */
 function herbHuts(count: number): PlaceEntry {
@@ -136,24 +147,14 @@ function withSupplies(brewery: PlaceEntry, wellCap: number): BuildOrderEntry[] {
   return [
     brewery,
     { ...herbHuts(count + DRUID_HERB_HUTS), serves: { building: 'work_brewery', count } },
-    {
-      kind: 'place',
-      building: 'work_hive_00',
-      count,
-      near: [{ kind: 'building', id: 'work_brewery' }],
-      unlessWithin: { building: 'work_brewery', radius: HIVE_REACH_NODES },
-    },
+    hiveBeside('work_brewery', count),
     wellBeside('work_brewery', wellCap),
   ];
 }
 
-/** Herb huts per drying house: a drying house takes two herbs a unit of spices, so it wants about twice
- *  the herbs a brewery does (a hut's three herbalists grow about one brewery's worth). */
-const HERB_HUTS_PER_DRYING_HOUSE = 2;
-
 /** The `count`th drying house beside the others once the seat counts `fromSettlers` settlers, then its herb
- *  huts beside the druids' own. */
-function dryingHouseWithHuts(count: number, fromSettlers: number): BuildOrderEntry[] {
+ *  hut beside the druids' own, and a hive beside it unless one stands in reach. */
+function dryingHouseWithSupplies(count: number, fromSettlers: number): BuildOrderEntry[] {
   return [
     {
       kind: 'place',
@@ -163,10 +164,11 @@ function dryingHouseWithHuts(count: number, fromSettlers: number): BuildOrderEnt
       holdUntil: { kind: 'settlers', count: fromSettlers },
     },
     {
-      ...herbHuts(count * HERB_HUTS_PER_DRYING_HOUSE + DRUID_HERB_HUTS),
+      ...herbHuts(count + DRUID_HERB_HUTS),
       near: [{ kind: 'building', id: 'work_drying_house' }],
       serves: { building: 'work_drying_house', count },
     },
+    hiveBeside('work_drying_house', count),
   ];
 }
 
@@ -293,16 +295,10 @@ export const FOURTH_DRUID_HUTS: BuildOrderEntry = { ...druidHuts(4), holdUntil: 
 
 /** The herb hut growing for the druids, beside their hut: it goes up with it, since herbs take long to grow
  *  and the first draughts are brewed as soon as the druid has learned them. */
-export const DRUID_HERB_HUT: BuildOrderEntry = {
+const DRUID_HERB_HUT: BuildOrderEntry = {
   ...herbHuts(1 + DRUID_HERB_HUTS),
   near: [{ kind: 'building', id: 'work_druid_00' }],
   needsResources: ['mushroom'],
-};
-
-/** The same on a seat drying spices, over its drying house's own huts. */
-export const SPICE_DRUID_HERB_HUT: BuildOrderEntry = {
-  ...DRUID_HERB_HUT,
-  count: HERB_HUTS_PER_DRYING_HOUSE + DRUID_HERB_HUTS,
 };
 
 /** Owner ruling: by the rally flag, so its priests bless the army waiting there; beside the barracks while the
@@ -532,10 +528,10 @@ export const HANDCART_JOINERY: BuildOrderEntry = {
   belowTier: 'work_joinery_03',
 };
 
-/** The brewery line of a nation that makes no mead (owner ruling): it dries spices from herbs in its
- *  place, one drying house for as many settlers as a brewery serves, each with herb huts of its own. The
- *  drying house opens with the dryer's trade, which a herbalist earns, and the herbalist's with a mushroom
- *  gatherer's. */
+/** The brewery line of a nation that makes no mead (owner ruling): it makes spices of honey and herbs
+ *  in its place, one drying house for as many settlers as a brewery serves, each with a herb hut of its own and
+ *  a hive in reach. The drying house opens with the dryer's trade, which a herbalist earns, and the
+ *  herbalist's with a mushroom gatherer's. */
 export const SPICE_LINE_STEPS: readonly BuildOrderEntry[] = [
   {
     kind: 'collector',
@@ -547,7 +543,7 @@ export const SPICE_LINE_STEPS: readonly BuildOrderEntry[] = [
   {
     ...herbHuts(1),
     near: [{ kind: 'building', id: 'work_well_00' }],
-    room: ['work_drying_house', 'work_herb_hut'],
+    room: ['work_drying_house', 'work_hive_00'],
     firstRank: true,
   },
   {
@@ -557,9 +553,15 @@ export const SPICE_LINE_STEPS: readonly BuildOrderEntry[] = [
     near: [{ kind: 'building', id: 'work_herb_hut' }],
     firstRank: true,
   },
-  { ...herbHuts(HERB_HUTS_PER_DRYING_HOUSE), near: [{ kind: 'building', id: 'work_drying_house' }] },
-  ...dryingHouseWithHuts(2, SECOND_BREWERY_FROM_SETTLERS),
-  ...dryingHouseWithHuts(3, THIRD_BREWERY_FROM_SETTLERS),
+  {
+    kind: 'place',
+    building: 'work_hive_00',
+    count: 1,
+    near: [{ kind: 'building', id: 'work_drying_house' }],
+    firstRank: true,
+  },
+  ...dryingHouseWithSupplies(2, SECOND_BREWERY_FROM_SETTLERS),
+  ...dryingHouseWithSupplies(3, THIRD_BREWERY_FROM_SETTLERS),
 ];
 
 /**

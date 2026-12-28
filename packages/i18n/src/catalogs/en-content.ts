@@ -111,7 +111,7 @@ export const enContent = {
   /** The Knowledge description of each building the pack's help text does not cover, by building slug. */
   houseHelp: {
     work_drying_house:
-      'The Saracens and the Egyptians have it in place of a Brewery. The Dryer makes Spices from herbs there, and with them every meal gives more Energy and Stamina.',
+      'The Saracens and the Egyptians have it in place of a Brewery. The Dryer makes Spices from honey and herbs there, and with them every meal gives more Energy and Stamina.',
     work_bazaar:
       'A building only the Saracens have. Its Merchants sell the goods you have too much of and buy the ones you lack.',
     work_hunter_hut:
@@ -153,7 +153,7 @@ export const enContent = {
     potion_agility:
       "The agility potion is brewed by the druid in the large alchemist's hut. Whoever carries it drinks a sip by himself the moment an arrow wounds him. For a while most arrows then stick in the ground at his feet instead of wounding him, and for a short moment he walks faster. Blows in a hand-to-hand fight and catapult stones land as usual. Archers and crossbowmen never drink it.",
     spice:
-      'Only the Saracen and Egyptian dryer makes spices, from herbs in the drying house. A settler who carries them uses a pinch with every meal, berries from a bush included, and the meal gives him more energy and stamina, at home and away. A pinch waits while his energy is too full to take it. A soldier packs spices with food into provisions, as he does mead.',
+      'Only the Saracen and Egyptian dryer makes spices, from honey and herbs in the drying house. A settler who carries them uses a pinch with every meal, berries from a bush included, and the meal gives him more energy and stamina, at home and away. A pinch waits while his energy is too full to take it. A soldier packs spices with food into provisions, as he does mead.',
     wrath_of_set:
       'The Wrath of Set is stirred up only by the Egyptian priest, in the Pyramid of Set, who burns oil for it. It never lies in a store: it charges the pyramid, and a full charge calls one sandstorm.',
     game: "Only a hunter who works at the Franks' Hunter's Hut brings his game home whole. There he dresses it himself into meat and leather. No store takes it.",

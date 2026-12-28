@@ -109,7 +109,7 @@ export const deContent = {
   },
   houseHelp: {
     work_drying_house:
-      'Sarazenen und Ägypter haben es anstelle der Brauerei. Der Dörrer macht dort aus Kräutern Gewürze, und mit ihnen gibt jede Mahlzeit mehr Energie und Kondition.',
+      'Sarazenen und Ägypter haben es anstelle der Brauerei. Der Dörrer macht dort aus Honig und Kräutern Gewürze, und mit ihnen gibt jede Mahlzeit mehr Energie und Kondition.',
     work_bazaar:
       'Ein Gebäude, das nur die Sarazenen haben. Seine Händler verkaufen Waren, von denen du zu viel hast, und kaufen dafür die, die dir fehlen.',
     work_hunter_hut:
@@ -150,7 +150,7 @@ export const deContent = {
     potion_agility:
       'Den Trank der Gewandtheit braut der Druide in der großen Alchemistenhütte. Wer ihn trägt, trinkt von selbst einen Schluck, sobald ihn ein Pfeil verwundet. Eine Zeit lang bleiben dann die meisten Pfeile zu seinen Füßen im Boden stecken, statt ihn zu verwunden, und für einen kurzen Moment geht er schneller. Hiebe im Nahkampf und Katapultsteine treffen wie gewohnt. Bogen- und Armbrustschützen trinken ihn nie.',
     spice:
-      'Nur der sarazenische und der ägyptische Dörrer stellt Gewürze her, aus Kräutern im Dörrhaus. Wer sie bei sich trägt, verbraucht bei jeder Mahlzeit eine Prise, auch bei Beeren vom Strauch, und die Mahlzeit gibt ihm mehr Energie und Kondition, daheim wie unterwegs. Eine Prise wartet, solange seine Energie zu voll ist, um sie aufzunehmen. Ein Soldat packt Gewürze mit Nahrung zu Proviant, wie Met.',
+      'Nur der sarazenische und der ägyptische Dörrer stellt Gewürze her, aus Honig und Kräutern im Dörrhaus. Wer sie bei sich trägt, verbraucht bei jeder Mahlzeit eine Prise, auch bei Beeren vom Strauch, und die Mahlzeit gibt ihm mehr Energie und Kondition, daheim wie unterwegs. Eine Prise wartet, solange seine Energie zu voll ist, um sie aufzunehmen. Ein Soldat packt Gewürze mit Nahrung zu Proviant, wie Met.',
     wrath_of_set:
       'Den Zorn des Seth weckt nur der ägyptische Priester in der Pyramide des Seth, wofür er Öl verbrennt. Er liegt nie im Lager: Er lädt die Pyramide auf, und eine volle Ladung beschwört einen Sandsturm.',
     game: 'Nur ein Jäger, der in der Jagdhütte der Franken arbeitet, bringt sein Wild im Ganzen heim. Dort zerlegt er es selbst in Fleisch und Leder. Kein Lager nimmt es an.',

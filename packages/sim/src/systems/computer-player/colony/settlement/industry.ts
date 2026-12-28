@@ -109,12 +109,13 @@ const CHAINS: Readonly<Record<Exclude<Industry, 'temple'>, readonly ChainStep[]>
   carpentry: [{ building: JOINERY, ground: 'any', after: [], tier: JOINERY_TOP, far: true }],
 };
 
-/** Owner ruling: a nation that makes no mead dries spices from herbs in the brewery's place, so its brewing
- *  industry is the herb hut and the drying house, judged by spice. The herb hut's crew earns the dryer's
- *  trade; herbs take no water, so no well goes with them. */
+/** Owner ruling: a nation that makes no mead makes spices of honey and herbs in the brewery's place, so its
+ *  brewing industry is the herb hut, the hive and the drying house, judged by spice. The herb hut's crew earns
+ *  the dryer's trade; neither input takes water, so no well goes with them. */
 const SPICE_CHAIN: readonly ChainStep[] = [
   { building: HERB_HUT, ground: 'grass', after: [], earnedBy: { gathering: 'mushroom' } },
-  { building: DRYING_HOUSE, ground: 'any', after: [HERB_HUT], far: true, earnedBy: 'crewBefore' },
+  { building: HIVE, ground: 'grass', after: [HERB_HUT] },
+  { building: DRYING_HOUSE, ground: 'any', after: [HERB_HUT, HIVE], far: true, earnedBy: 'crewBefore' },
 ];
 const SPICE_GOODS: readonly string[] = ['spice'];
 

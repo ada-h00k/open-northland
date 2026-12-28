@@ -85,13 +85,17 @@ describe('a colony industry', () => {
     ]);
   });
 
-  it('dries spices from herbs where the nation raises no brewery, judged by spice', () => {
+  it('makes spices of honey and herbs where the nation raises no brewery, judged by spice', () => {
     const site = { ...BARE, grass: true };
     const noBrewery = (step: ChainStep): boolean => step.building !== 'work_brewery';
     const brewing = chooseIndustries(site, seatRead({ driesSpices: true, open: noBrewery })).find(
       (c) => c.industry === 'brewing',
     );
-    expect(brewing?.steps.map((s) => s.building)).toEqual(['work_herb_hut', 'work_drying_house']);
+    expect(brewing?.steps.map((s) => s.building)).toEqual([
+      'work_herb_hut',
+      'work_hive_00',
+      'work_drying_house',
+    ]);
     const plentyOfSpice = (good: string): Worth => (good === 'spice' ? 'plenty' : 'lacking');
     expect(
       industries(chooseIndustries(site, seatRead({ driesSpices: true, worth: plentyOfSpice }))),
