@@ -7,14 +7,18 @@ import {
   type ResolvedLayer,
   type SpriteSheet,
 } from '@open-northland/render';
-import type { WorldSnapshot } from '@open-northland/sim';
+import { TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
+
+/** How long a loaded settler stands before his figure sets the load down. A guess: past the short waits of a
+ *  walk, so a load does not blink. */
+const SET_DOWN_TICKS = TICKS_PER_SECOND;
 
 const NO_ITEMS: ReadonlyMap<number, DrawItem> = new Map();
 
 /**
  * The map's own presentation of a few chosen settlers and vehicles, for figures drawn outside the map:
  * their draw items, built once per snapshot and subject list, and a presentation track each, so motion,
- * atomics and gait play as they do in the world. A settler indoors or aboard a vehicle stands idle.
+ * atomics and gait play as they do in the world. A settler indoors or aboard a vehicle plays his idle clips.
  */
 export class FigureScene {
   private readonly tracks = new Map<number, PresentationTrack>();
@@ -50,10 +54,22 @@ export class FigureScene {
         keepAboardRiders: true,
         onlyRefs: new Set(subjects),
       });
-      for (const it of scene) if (it.kind === 'settler' || it.kind === 'vehicle') items.set(it.ref, it);
+      for (const it of scene) {
+        if (it.kind === 'settler') items.set(it.ref, this.atEase(it));
+        else if (it.kind === 'vehicle') items.set(it.ref, it);
+      }
     }
     this.sceneFor = { snapshot, subjects, refs, items };
     return items;
+  }
+
+  /** `item` as a figure shows it: alive where the scene holds a settler indoors or aboard still, and without
+   *  the load of one at rest, since the art has no standing pose with a load and stops him mid-stride. */
+  private atEase(item: DrawItem): DrawItem {
+    const stillTicks = this.tracks.get(item.ref)?.motion.stillTicks ?? 0;
+    const setsDown = item.carrying === true && item.state !== 'acting' && stillTicks >= SET_DOWN_TICKS;
+    if (item.frozen !== true && !setsDown) return item;
+    return { ...item, frozen: false, carrying: item.carrying === true && !setsDown };
   }
 
   /** `item`'s layers this frame; `alpha` is the frame's inter-tick fraction, as the map draws with. */
