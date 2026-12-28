@@ -62,7 +62,7 @@ const PERCENT = 100;
 
 /** How many of `player`'s papers for any building wait for towers on the ground it wins by holding. */
 export function papersKeptForHold(world: World, ctx: SystemContext, player: number): number {
-  if (!seatPlaysForGround(world, player) || holdAreaOf(ctx, player) === null) return 0;
+  if (!seatPlaysForGround(world, player) || holdAreaOf(world, ctx, player) === null) return 0;
   return Math.max(0, Math.min(HOLD_FORT_PAPERS, HOLD_FORT_TOWERS - holdForts(world, ctx, player).length));
 }
 

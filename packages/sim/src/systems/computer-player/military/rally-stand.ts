@@ -46,7 +46,7 @@ function rallyStandOf(
   const base = seatBaseOf(world, ctx, player);
   const baseAt = base === null ? null : anchorNodeOf(world, base);
   if (baseAt === null) return null;
-  const held = seatPlaysForGround(world, player) ? holdAreaOf(ctx, player) : null;
+  const held = seatPlaysForGround(world, player) ? holdAreaOf(world, ctx, player) : null;
   if (held === null && enemiesSurround(world, player, baseAt)) return null;
   const side =
     forecastAttackOrigin(world, ctx, player) ??

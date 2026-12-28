@@ -88,8 +88,9 @@ const CARELESS_ASSAULT: AssaultRule = {
 };
 
 /**
- * Everything a difficulty changes about one computer seat (authored). The modules are the same at every
- * level: `hard` is the full strategy, the lower levels build slower, breed slower and stop earlier.
+ * Everything a difficulty changes about one computer seat (authored), save how it plays a map won by holding
+ * an area (`ground-play.ts`). The modules are the same at every level: `hard` is the full strategy, the lower
+ * levels build slower, breed slower and stop earlier.
  */
 export interface ComputerProfile {
   readonly difficulty: ComputerDifficulty;
@@ -136,8 +137,7 @@ export interface ComputerProfile {
    *  No wave marches before `firstWaveFromTick`, nor before the seat's peace ends, and the wave band
    *  grows from the later of the two (`military/plan.ts`). A `disciplined` seat raises a lost
    *  barracks again at once, even under attack (`build-order/turns.ts`), and keeps its men
-   *  without a weapon out of fights (`military/muster.ts`). A seat that `holdsAboveAll` plays a map won by
-   *  holding an area for that area before anything else (`strategy/military.ts`). */
+   *  without a weapon out of fights (`military/muster.ts`). */
   readonly army: {
     readonly cap: number;
     readonly draftToCap: boolean;
@@ -145,7 +145,6 @@ export interface ComputerProfile {
     readonly firstWaveFromTick: number;
     readonly assault: AssaultRule;
     readonly disciplined: boolean;
-    readonly holdsAboveAll: boolean;
   };
 }
 
@@ -210,7 +209,6 @@ const HARD: ComputerProfile = {
     firstWaveFromTick: 0,
     assault: CAREFUL_ASSAULT,
     disciplined: true,
-    holdsAboveAll: true,
   },
 };
 
@@ -267,7 +265,6 @@ const MEDIUM: ComputerProfile = {
     firstWaveFromTick: MEDIUM_FIRST_WAVE_FROM_TICKS,
     assault: CARELESS_ASSAULT,
     disciplined: false,
-    holdsAboveAll: false,
   },
 };
 
@@ -314,7 +311,6 @@ const EASY: ComputerProfile = {
     firstWaveFromTick: EASY_FIRST_WAVE_FROM_TICKS,
     assault: CARELESS_ASSAULT,
     disciplined: false,
-    holdsAboveAll: false,
   },
 };
 

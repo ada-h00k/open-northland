@@ -4,6 +4,7 @@ import {
   addPaper,
   aiControlEntity,
   Building,
+  type ComputerDifficulty,
   ComputerStrategy,
   computerModuleEnables,
   createMissionState,
@@ -35,16 +36,17 @@ import {
   COMPUTER_DECISION_INTERVAL_TICKS,
   moduleBeatDue,
 } from '../../../../../src/systems/ai-shared/cadence.js';
-import { HOLD_FORT_MARGIN_POINTS } from '../../../../../src/systems/ai-shared/hold-ground.js';
+import { HOLD_FORT_MARGIN_POINTS, holdAreaOf } from '../../../../../src/systems/ai-shared/hold-ground.js';
 import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.js';
+import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
 import { militaryModule, selectPosture } from '../../../../../src/systems/computer-player/index.js';
 import { ASSUMED_PEACE_TICKS } from '../../../../../src/systems/computer-player/military/deadline.js';
+import { stayingGuardians } from '../../../../../src/systems/computer-player/military/operations/hold-area.js';
 import {
   HOLD_HOME_FLOOR_MEN,
   HOLD_LOOK_EVERY_DECISIONS,
   HOLD_MARCH_TIMEOUT_TICKS,
-} from '../../../../../src/systems/computer-player/military/operations/hold.js';
-import { stayingGuardians } from '../../../../../src/systems/computer-player/military/operations/hold-area.js';
+} from '../../../../../src/systems/computer-player/military/operations/hold-band.js';
 import { papersKeptForHold } from '../../../../../src/systems/computer-player/military/operations/hold-fort.js';
 import type { SystemContext } from '../../../../../src/systems/index.js';
 import { interactionCell } from '../../../../../src/systems/settlers/targets/index.js';
@@ -120,14 +122,14 @@ function band(sim: Simulation, count: number, at: { x: number; y: number }, owne
 }
 
 /** Gives `player` machine identity with only its map AI on: no computer controller runs it. */
-function mapAiSeat(sim: Simulation, player: number): void {
+function mapAiSeat(sim: Simulation, player: number, difficulty: ComputerDifficulty = 'hard'): void {
   const carrier = sim.world.create();
   sim.world.add(carrier, AiControl, {
     player,
     computerEnabled: false,
     modules: computerModuleEnables(),
     mapAiEnabled: true,
-    difficulty: 'hard',
+    difficulty,
   });
 }
 
@@ -136,6 +138,7 @@ function holdPosture(
   plan: MilitaryPlan,
   posture: MilitaryPosture,
   evidence?: MilitaryRule[],
+  difficulty: ComputerDifficulty = 'hard',
 ): void {
   let carrier = aiControlEntity(sim.world, SEAT);
   if (carrier === null) {
@@ -145,7 +148,7 @@ function holdPosture(
       computerEnabled: true,
       modules: computerModuleEnables(),
       mapAiEnabled: true,
-      difficulty: 'hard',
+      difficulty,
     });
   }
   const inputs = {
@@ -158,7 +161,7 @@ function holdPosture(
     threatInTicks: null,
     underAttack: false,
     raidTargetKnown: false,
-    holdAim: 'aboveAll' as const,
+    holdAim: difficulty === 'hard' ? ('aboveAll' as const) : ('whenSafe' as const),
   };
   const chosen = selectPosture(plan, inputs, null);
   const military = {
@@ -176,10 +179,10 @@ function holdPosture(
 
 /** A balanced seat building up (no wave marches) with its barracks and men at the door; `before` sets up
  *  what stands ahead of the seat's first decision, so its map brief records it. */
-function holdWorld(before: (sim: Simulation) => void = () => {}) {
+function holdWorld(before: (sim: Simulation) => void = () => {}, difficulty: ComputerDifficulty = 'hard') {
   const sim = aiSim();
   before(sim);
-  holdPosture(sim, 'balanced', 'prepare');
+  holdPosture(sim, 'balanced', 'prepare', undefined, difficulty);
   const barracks = place(sim, BARRACKS_TYPE, BARRACKS, SEAT);
   const terrain = terrainOf(sim);
   const door = terrain.coordsOf(interactionCell(sim.world, ctxOf(sim, 0), terrain, barracks));
@@ -323,6 +326,22 @@ describe('hold operations', () => {
     );
     const fort = place(sim, TOWER_TYPE, { x: tower.x, y: tower.y }, SEAT);
     expect(homeBuildings(sim.world, ctxOf(sim, LOOK), SEAT)).not.toContain(fort);
+  });
+
+  it('below hard walks straight in from the door and leaves an area only others are paid for alone', () => {
+    const { sim } = holdWorld(undefined, 'medium');
+    const look = lookFrom(AI_PROFILES.medium.army.firstWaveFromTick);
+    decide(sim, look);
+    const commands = decide(sim, look + DECISION);
+    const { state, hold, members } = onlyHold(sim);
+    expect(state).toBe('moving');
+    expect(hold?.post).toEqual(CENTRE);
+    for (const entity of members)
+      expect(commands).toContainEqual({ kind: 'attackMoveUnit', entity, x: CENTRE.hx, y: CENTRE.hy });
+
+    expect(holdAreaOf(sim.world, ctxOf(sim, look), FRIEND)).not.toBeNull();
+    mapAiSeat(sim, FRIEND, 'medium');
+    expect(holdAreaOf(sim.world, ctxOf(sim, look), FRIEND)).toBeNull();
   });
 
   it('keeps a hold under way through a save', () => {

@@ -62,7 +62,7 @@ function reachableChests(
     if (world.get(chest, Chest).kind !== kind) continue;
     const node = anchorNodeOf(world, chest);
     if (node === null || !terrain.inBounds(node.hx, node.hy)) continue;
-    if (kind === 'wooden' && isBoostChest(world, ctx, node)) continue;
+    if (kind === 'wooden' && isBoostChest(world, ctx, player, node)) continue;
     if (playerSawNode(ctx.fog, player, node.hx, node.hy)) seen.push({ chest, node });
   }
   if (seen.length === 0) return [];

@@ -32,7 +32,7 @@ export function raidedWaveRatio(
   const { plan, evidence } = military;
   if (!evidence.includes('underAttack') || !holdsAttackEdge(military)) return null;
   if (evidence.includes('outmatched') || evidence.includes('forecastThreat')) return null;
-  if (holdAreaOf(ctx, player) !== null) return null;
+  if (holdAreaOf(world, ctx, player) !== null) return null;
   if (!homeOutweighsRaid(world, ctx, terrain, player)) return null;
   return ordersFor(plan, 'attack').launchRatio;
 }

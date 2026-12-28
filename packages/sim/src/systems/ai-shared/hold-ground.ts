@@ -1,7 +1,12 @@
 import { computerControllerRuns, MAX_PLAYERS, mapBriefOf } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../nav/halfcell.js';
-import { type IntentArea, seatMapIntentOf } from '../computer-player/knowledge/map-intent/index.js';
+import { holdsAboveAll } from '../computer-player/ground-play.js';
+import {
+  type IntentArea,
+  type Objective,
+  seatMapIntentOf,
+} from '../computer-player/knowledge/map-intent/index.js';
 import type { SystemContext } from '../context.js';
 import { anchorNodeOf } from './node-geometry.js';
 import { ownedBuildings } from './seat-roster.js';
@@ -15,23 +20,27 @@ import { ownedBuildings } from './seat-roster.js';
  *  against a range of 13, and its bows still cover the whole area from ten points more. */
 export const HOLD_FORT_MARGIN_POINTS = 10;
 
+type HoldObjective = Extract<Objective, { kind: 'holdArea' }>;
+
 /** The area `seat` plays for: its first win objective, in mission order, that asks its own men to stand in
  *  an area, else the first of another seat's, which it must not leave to him; null on a map that asks
- *  nobody. A computer seat knows the whole script (owner ruling). */
-export function holdAreaOf(ctx: SystemContext, seat: number): IntentArea | null {
+ *  nobody. A computer seat knows the whole script (owner ruling). A seat below hard, which does not play
+ *  such an area above all, leaves another's to him and misses an area whose stay must be unbroken. */
+export function holdAreaOf(world: World, ctx: SystemContext, seat: number): IntentArea | null {
   const own = wonByHolding(ctx, seat);
-  if (own !== null) return own;
+  if (!holdsAboveAll(world, seat)) return own?.reward?.unbroken === true ? null : (own?.area ?? null);
+  if (own !== null) return own.area;
   for (let other = 0; other < MAX_PLAYERS; other++) {
-    const area = other === seat ? null : wonByHolding(ctx, other);
-    if (area !== null) return area;
+    const held = other === seat ? null : wonByHolding(ctx, other);
+    if (held !== null) return held.area;
   }
   return null;
 }
 
-function wonByHolding(ctx: SystemContext, seat: number): IntentArea | null {
+/** What `seat` itself wins by holding, null for a seat the map asks no such thing. */
+export function wonByHolding(ctx: SystemContext, seat: number): HoldObjective | null {
   for (const { verdict, objective } of seatMapIntentOf(ctx, seat, null).objectives) {
-    if (verdict === 'win' && objective.kind === 'holdArea' && objective.player === seat)
-      return objective.area;
+    if (verdict === 'win' && objective.kind === 'holdArea' && objective.player === seat) return objective;
   }
   return null;
 }
@@ -79,11 +88,11 @@ function splitOf(world: World, ctx: SystemContext, seat: number, roster: readonl
   return split;
 }
 
-/** The area whose ground a computer seat raises forts on; null for a seat no computer player runs and one
- *  that starts there, whose buildings on it are its settlement. */
+/** The area whose ground a computer seat raises forts on; null for a seat no computer player runs, one below
+ *  hard, which raises none, and one that starts there, whose buildings on it are its settlement. */
 function fortAreaOf(world: World, ctx: SystemContext, seat: number): IntentArea | null {
-  if (!computerControllerRuns(world, seat)) return null;
-  const area = holdAreaOf(ctx, seat);
+  if (!computerControllerRuns(world, seat) || !holdsAboveAll(world, seat)) return null;
+  const area = holdAreaOf(world, ctx, seat);
   const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
   return area === null || (start !== undefined && onFortGround(area, start)) ? null : area;
 }

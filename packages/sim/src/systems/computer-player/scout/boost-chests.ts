@@ -16,16 +16,13 @@ import {
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
+import { wonByHolding } from '../../ai-shared/hold-ground.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { anyNeedPressing } from '../../settlers/drives/needs.js';
-import {
-  type ChestBoost,
-  chestBoostsOf,
-  type Objective,
-  seatMapIntentOf,
-} from '../knowledge/map-intent/index.js';
+import { holdsAboveAll } from '../ground-play.js';
+import { type ChestBoost, chestBoostsOf } from '../knowledge/map-intent/index.js';
 import { militaryDeadlineTick } from '../military/deadline.js';
 
 // The chests a map's script watches to boost whole seats once, for a few minutes (owner ruling: used at the
@@ -77,10 +74,11 @@ function boostsOf(world: World, ctx: SystemContext): readonly ChestBoost[] {
   return boosts.length > 0 && missionStateExists(world) ? boosts : [];
 }
 
-/** Whether the script watches the wooden chest at `at` to boost some seats, so no scout opens it in passing.
- *  A magical one the druid opens as he finds it (approximation: no map ties a boost to one). */
-export function isBoostChest(world: World, ctx: SystemContext, at: HalfCellNode): boolean {
-  return boostsOf(world, ctx).some((boost) => watches(boost, at));
+/** Whether the script watches the wooden chest at `at` to boost some seats, so `player`'s scout does not open
+ *  it in passing, as one below hard does. A magical one the druid opens as he finds it (approximation: no map
+ *  ties a boost to one). */
+export function isBoostChest(world: World, ctx: SystemContext, player: number, at: HalfCellNode): boolean {
+  return holdsAboveAll(world, player) && boostsOf(world, ctx).some((boost) => watches(boost, at));
 }
 
 /** The one seat that opens `boost`'s chest: of the seats it helps whose computer player sends a scout, the one
@@ -89,7 +87,8 @@ function openerOf(world: World, boost: ChestBoost): number | null {
   let best: number | null = null;
   let bestDistance = Number.POSITIVE_INFINITY;
   for (const seat of boost.players) {
-    if (isPlayerDead(world, seat) || !computerModuleRuns(world, seat, 'guideBuild')) continue;
+    if (isPlayerDead(world, seat) || !holdsAboveAll(world, seat)) continue;
+    if (!computerModuleRuns(world, seat, 'guideBuild')) continue;
     const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
     if (start === undefined) continue;
     const distance = hexDistance(start, boost.watch.point);
@@ -106,19 +105,11 @@ function operationsOf(world: World, seat: number): readonly DeepReadonly<Operati
   return state?.operations.filter((op) => isOperationOpen(op) && op.state !== 'withdrawing') ?? [];
 }
 
-/** What `seat` wins by holding, null for a seat the map pays none for it. */
-function holdWonBy(ctx: SystemContext, seat: number): Extract<Objective, { kind: 'holdArea' }> | null {
-  for (const { verdict, objective } of seatMapIntentOf(ctx, seat, null).objectives) {
-    if (verdict === 'win' && objective.kind === 'holdArea' && objective.player === seat) return objective;
-  }
-  return null;
-}
-
 /** The least time a win by holding takes, in ticks, for the first seat of the map that can win so; zero on a
  *  map that pays nobody again and again. */
 function raceTicksOf(world: World, ctx: SystemContext): number {
   for (const { player } of mapBriefOf(world)?.seats ?? []) {
-    const reward = holdWonBy(ctx, player)?.reward;
+    const reward = wonByHolding(ctx, player)?.reward;
     if (reward) return reward.checks * reward.everyTicks;
   }
   return 0;
@@ -171,7 +162,7 @@ function momentOf(world: World, ctx: SystemContext, boost: ChestBoost): 'far' | 
   let soon = false;
   const raceTicks = raceTicksOf(world, ctx);
   for (const seat of boost.players) {
-    const hold = holdWonBy(ctx, seat);
+    const hold = wonByHolding(ctx, seat);
     const late = ctx.tick >= militaryDeadlineTick(world, ctx, seat) + raceTicks;
     if (boost.use === 'march' || hold === null)
       soon ||= ownedFightersOf(world, ctx.content, seat).length >= BOOST_READY_FIGHTERS;

@@ -24,7 +24,8 @@ import { answerableRaid } from '../../ai-shared/military/defence/index.js';
 import type { SystemContext } from '../../context.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { seatBarracksOf } from '../base.js';
-import { AI_PROFILES, computerProfileOf, type Share, shareTimes } from '../difficulty.js';
+import { AI_PROFILES, type Share, shareTimes } from '../difficulty.js';
+import { holdsAboveAll } from '../ground-play.js';
 import { believedEnemyBuildings } from '../knowledge/intel/index.js';
 import { type SeatThreat, seatThreatsOf } from '../knowledge/map-intent/index.js';
 import { campaignObjective } from '../military/campaign.js';
@@ -33,7 +34,7 @@ import {
   ownArmyPoints,
   strongestBelievedEnemy,
 } from '../military/enemy-strength.js';
-import { friendPointsIn, postOf, stayingGuardians } from '../military/operations/hold-area.js';
+import { friendHoldsArea, postOf, stayingGuardians } from '../military/operations/hold-area.js';
 import { launchRatioReached, WAVE_GATHER_TICKS } from '../military/plan.js';
 import { seaRouteOf } from '../sea-route.js';
 import { type NationLean, seatNationLean } from './nation-lean.js';
@@ -392,17 +393,17 @@ export function postureInputsOf(world: World, ctx: SystemContext, seat: number):
 }
 
 /** How `seat` builds up for a hold: the map rewards it for holding an area with a spot on its home's land.
- *  Null where it does not, and for a seat that plays it only `whenSafe` while a friend's fighters stand in
- *  the area already. */
+ *  Null where it does not, and for a seat that plays it only `whenSafe` while a friend holds the area
+ *  already. */
 function holdAimOf(world: World, ctx: SystemContext, terrain: TerrainGraph, seat: number): HoldAim | null {
-  const area = holdAreaOf(ctx, seat);
+  const area = holdAreaOf(world, ctx, seat);
   if (area === null) return null;
   const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
   if (start === undefined) return null;
   const land = terrain.componentOf(terrain.nodeAtClamped(start.hx, start.hy));
   if (postOf(terrain, area, land) === null) return null;
-  if (computerProfileOf(world, seat).army.holdsAboveAll) return 'aboveAll';
-  return friendPointsIn(world, ctx, seat, area) > 0 ? null : 'whenSafe';
+  if (holdsAboveAll(world, seat)) return 'aboveAll';
+  return friendHoldsArea(world, ctx, seat, area) ? null : 'whenSafe';
 }
 
 /** Ticks until the nearest forecast scripted attack on `seat` by an enemy or an unknown owner: 0 inside a
