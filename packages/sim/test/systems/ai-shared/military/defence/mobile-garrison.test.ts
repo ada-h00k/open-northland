@@ -126,6 +126,41 @@ describe('mobileGarrisonOrders', () => {
     expect(postedAgainst(BY_THE_TOWER)).toEqual([]);
   });
 
+  it('gives the first tower a crew before the next, the watchman there among it', () => {
+    const { sim, back, front, men, orders } = town(4, 0, COMING_IN, 'hard', PAST_THE_TOWER);
+    const watchman = men[0];
+    if (watchman === undefined) throw new Error('setup: no archer');
+    const second = { x: FRONT.x - 14, y: FRONT.y };
+    sim.enqueueSetup({
+      kind: 'placeBuilding',
+      ...placing(sim.content, TOWER_TYPE, VIKING),
+      ...second,
+      owner: SEAT,
+    });
+    sim.step();
+    const next = [...sim.world.query(Building)].find((e) => e > front && ![back, front].includes(e));
+    if (next === undefined) throw new Error('setup: no second tower');
+    sim.world.add(watchman, JobAssignment, { workplace: next });
+    for (let i = 0; i < 6; i++)
+      sim.enqueueSetup({
+        kind: 'spawnSettler',
+        jobType: BOWMAN,
+        x: COMING_IN.x + 2 * i,
+        y: COMING_IN.y,
+        tribe: VIKING,
+        owner: RIVAL,
+      });
+    sim.step();
+    const { posted, out } = orders(men.slice(1));
+    expect(posted).toEqual(Array(4).fill(front));
+    expect(out).toEqual([watchman]);
+    // With a man in each and none free they join in the first.
+    const first = men[1];
+    if (first === undefined) throw new Error('setup: one archer');
+    sim.world.add(first, JobAssignment, { workplace: front });
+    expect(orders([])).toEqual({ posted: [front], out: [watchman] });
+  });
+
   it('answers a raid with a few men', () => {
     const { front, orders } = town(6, 4);
     expect(orders().posted).toEqual([front, front]);
