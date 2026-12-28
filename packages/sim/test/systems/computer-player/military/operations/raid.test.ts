@@ -51,9 +51,10 @@ import {
   RAID_STANCE,
 } from '../../../../../src/systems/computer-player/military/operations/raid.js';
 import {
-  flankRoute,
-  RAID_FIRE_REACH_HEX,
-} from '../../../../../src/systems/computer-player/military/operations/raid-target.js';
+  type FlankSide,
+  raidRoute,
+} from '../../../../../src/systems/computer-player/military/operations/raid-route.js';
+import { RAID_FIRE_REACH_HEX } from '../../../../../src/systems/computer-player/military/operations/raid-target.js';
 import type { SystemContext } from '../../../../../src/systems/index.js';
 import { interactionCell } from '../../../../../src/systems/settlers/targets/index.js';
 import { cellOfNode } from '../../../../../src/systems/vision/gates.js';
@@ -86,6 +87,8 @@ const FOE_TOWER = { x: 70, y: 60 };
 const GUARDED = { x: 68, y: 58 };
 /** A gatherer nearer the seat than the enemy headquarters, in its bows' reach. */
 const UNDER_HQ = { x: 92, y: 62 };
+/** Half-cell nodes a way over open ground strays off its line, the search's square and a step more. */
+const ROUTE_SLACK_NODES = 12;
 /** How many men the seat musters: a raid's band plus a wave's worth at home. */
 const ARMY = 16;
 /** Decision ticks a case steps through, one decision apart. */
@@ -286,69 +289,86 @@ describe('raid operations', () => {
     expect(raids(covered.sim)).toEqual([]);
   });
 
-  it('strikes the worker it meets on the way, whatever his trade, and goes home once it struck enough', () => {
-    const { sim, door } = raidWorld([EXPOSED], ARMY, SPEARMAN);
-    decide(sim, LOOK);
-    decide(sim, LOOK + DECISION);
-    expect(onlyRaid(sim).state).toBe('moving');
-    const met = [0, 2, 4].map((dx) => ({ x: door.x + 12 + dx, y: door.y }));
-    const builders = spawnAt(sim, met, BUILDER, FOE);
+  /** A raid of `jobType` men on its way, and the node its middle stands on. */
+  function onItsWay(gatherers = [EXPOSED], jobType = SPEARMAN) {
+    const world = raidWorld(gatherers, ARMY, jobType);
+    decide(world.sim, LOOK);
+    decide(world.sim, LOOK + DECISION);
+    expect(onlyRaid(world.sim).state).toBe('moving');
+    return world;
+  }
+
+  function orderedAt(commands: readonly { kind: string }[]): Set<Entity> {
+    return new Set(
+      commands.flatMap((c) => (c.kind === 'attackUnit' ? [(c as { target: Entity } & typeof c).target] : [])),
+    );
+  }
+
+  it('falls on one worker it meets with every man, then on the next, whatever their trade', () => {
+    const { sim, door } = onItsWay();
+    const [near, far] = spawnAt(
+      sim,
+      [
+        { x: door.x + 12, y: door.y },
+        { x: door.x + 20, y: door.y },
+      ],
+      BUILDER,
+      FOE,
+    );
+    if (near === undefined || far === undefined) throw new Error('setup: nobody to meet');
     const commands = decide(sim, LOOK + 2 * DECISION);
     expect(onlyRaid(sim).state).toBe('acting');
-    const struck = commands.flatMap((c) => (c.kind === 'attackUnit' ? [c.target] : []));
-    expect(new Set(struck)).toEqual(new Set(builders));
-
-    for (const e of builders) sim.world.mut(e, Health).hitpoints = 0;
-    decide(sim, LOOK + 3 * DECISION);
-    expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'enoughStruck' });
+    expect(orderedAt(commands)).toEqual(new Set([near]));
+    expect(commands.filter((c) => c.kind === 'attackUnit')).toHaveLength(RAID_BAND_MEN);
+    sim.world.mut(near, Health).hitpoints = 0;
+    expect(orderedAt(decide(sim, LOOK + 3 * DECISION))).toEqual(new Set([far]));
   });
 
-  it('takes up its way round the towers again after a worker it met on it', () => {
-    const { sim, door } = raidWorld([EXPOSED], ARMY, SPEARMAN);
-    // On the straight way to the gatherer.
-    place(sim, TOWER_TYPE, { x: 56, y: 32 }, FOE);
-    decide(sim, LOOK);
-    decide(sim, LOOK + DECISION);
-    const [corner] = onlyRaid(sim).raid?.waypoints ?? [];
-    if (corner === undefined) throw new Error('setup: the way leads straight in');
-    const [met] = spawnAt(sim, [{ x: door.x - 12, y: door.y }], BUILDER, FOE);
-    if (met === undefined) throw new Error('setup: nobody to meet');
+  it('strikes a lone soldier, and leaves alone one among friends who outweigh half the band', () => {
+    const { sim, door } = onItsWay();
+    const [lone] = band(sim, 1, { x: door.x + 14, y: door.y }, SPEARMAN, FOE);
+    if (lone === undefined) throw new Error('setup: nobody to meet');
+    expect(orderedAt(decide(sim, LOOK + 2 * DECISION))).toEqual(new Set([lone]));
+    band(sim, RAID_BAND_MEN - 1, { x: door.x + 14, y: door.y + 4 }, SPEARMAN, FOE);
+    expect(orderedAt(decide(sim, LOOK + 3 * DECISION))).toEqual(new Set());
+  });
+
+  it('strikes elsewhere once an answer comes, and goes home with one on its heels', () => {
+    const { sim, door } = onItsWay();
+    band(sim, RAID_BAND_MEN, { x: door.x + 32, y: door.y }, SPEARMAN, FOE);
+    // The rest of its way leads past them, so it takes up another one.
     decide(sim, LOOK + 2 * DECISION);
-    expect(onlyRaid(sim).state).toBe('acting');
-    sim.world.mut(met, Health).hitpoints = 0;
-    const commands = decide(sim, LOOK + 3 * DECISION);
-    const raid = onlyRaid(sim);
-    expect(raid.state).toBe('moving');
-    for (const e of raid.members)
-      expect(commands).toContainEqual({ kind: 'moveUnit', entity: e, x: corner.hx, y: corner.hy });
-  });
-
-  it('turns back once the enemy fighters it sees near it outweigh it', () => {
-    const { sim, door } = raidWorld([EXPOSED], ARMY, SPEARMAN);
-    decide(sim, LOOK);
-    decide(sim, LOOK + DECISION);
-    expect(onlyRaid(sim).state).toBe('moving');
+    expect(onlyRaid(sim).state).not.toBe('withdrawing');
     band(sim, RAID_BAND_MEN, door, SPEARMAN, FOE);
-    decide(sim, LOOK + 2 * DECISION);
-    expect(onlyRaid(sim).state, 'an equal band does not turn it').toBe('moving');
-    band(sim, 1, door, SPEARMAN, FOE);
     decide(sim, LOOK + 3 * DECISION);
-    const raid = onlyRaid(sim);
-    expect(raid.state).toBe('withdrawing');
-    expect(raid.reason).toBe('outmatched');
+    expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'outmatched' });
   });
 
-  it('sends its men at the gatherer as assaults once it stands on the target', () => {
-    const { sim, prey } = raidWorld([EXPOSED], ARMY, SPEARMAN);
-    decide(sim, LOOK);
-    decide(sim, LOOK + DECISION);
-    const out = onlyRaid(sim);
-    expect(out.state).toBe('moving');
-    for (const e of out.members) teleport(sim, e, { hx: EXPOSED.x, hy: EXPOSED.y });
+  it('sends a man hurt badly home alone, and goes home itself once one falls', () => {
+    const { sim } = onItsWay();
+    const [hurt, fallen] = onlyRaid(sim).members;
+    if (hurt === undefined || fallen === undefined) throw new Error('setup: no band');
+    const health = sim.world.mut(hurt, Health);
+    health.hitpoints = Math.floor(health.max / 4);
     const commands = decide(sim, LOOK + 2 * DECISION);
-    expect(onlyRaid(sim).state).toBe('acting');
-    for (const e of out.members)
-      expect(commands).toContainEqual({ kind: 'attackUnit', entity: e, target: prey[0], assault: true });
+    expect(onlyRaid(sim).members).not.toContain(hurt);
+    expect(onlyRaid(sim).state).toBe('moving');
+    expect(commands).toContainEqual({ kind: 'setStance', entity: hurt, mode: RAID_HOME_STANCE });
+    sim.world.mut(fallen, Health).hitpoints = 0;
+    decide(sim, LOOK + 3 * DECISION);
+    expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'losses' });
+  });
+
+  it('takes no more than two bowmen while it has others, and only bowmen when it has nobody else', () => {
+    const { sim, men, door } = raidWorld([EXPOSED], ARMY - RAID_BAND_MEN, SPEARMAN);
+    const bows = band(sim, RAID_BAND_MEN, { x: door.x, y: door.y + 8 }, BOWMAN);
+    decide(sim, LOOK);
+    const mixed = onlyRaid(sim).members;
+    expect(mixed.filter((e) => bows.includes(e))).toHaveLength(2);
+    expect(mixed.filter((e) => men.includes(e))).toHaveLength(RAID_BAND_MEN - 2);
+    const archers = raidWorld([EXPOSED]);
+    decide(archers.sim, LOOK);
+    expect(onlyRaid(archers.sim).members).toHaveLength(RAID_BAND_MEN);
   });
 
   it('walks out in a stance that seeks no fight and never attack-moves', () => {
@@ -366,29 +386,34 @@ describe('raid operations', () => {
   });
 
   it('turns back once an alarmed building has the band in its shooting reach', () => {
-    const { sim, door } = raidWorld([EXPOSED], ARMY, SPEARMAN);
-    decide(sim, LOOK);
-    decide(sim, LOOK + DECISION);
-    const house = place(sim, HOME_TYPE, { x: door.x + 24, y: door.y }, FOE);
-    decide(sim, LOOK + 2 * DECISION);
-    expect(onlyRaid(sim).state, 'a house at peace turns no band').toBe('moving');
+    const { sim } = onItsWay();
+    const raid = onlyRaid(sim);
+    const move = (at: HalfCellNode) => {
+      for (const e of raid.members) teleport(sim, e, at);
+    };
+    for (const at of raid.raid?.waypoints.slice(1) ?? []) {
+      move(at);
+      decide(sim, LOOK + 2 * DECISION);
+    }
+    move(raid.target);
+    const house = place(sim, HOME_TYPE, { x: EXPOSED.x + 24, y: EXPOSED.y }, FOE);
     sim.world.add(house, DefenceMode, {});
     decide(sim, LOOK + 3 * DECISION);
-    expect(onlyRaid(sim).reason).toBe('defenceMode');
+    expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'defenceMode' });
   });
 
   it('hands its men back in the attacking stance once home', () => {
-    const { sim } = raidWorld([EXPOSED], ARMY, SPEARMAN);
-    band(sim, 2 * ARMY, FOE_HQ, SPEARMAN, FOE);
-    decide(sim, LOOK);
+    const { sim } = onItsWay();
     const raiders = onlyRaid(sim).members;
     for (const e of raiders) sim.world.mut(e, Stance).mode = RAID_STANCE;
-    holdPosture(sim, 'harasser', 'defend');
-    decide(sim, LOOK + DECISION);
-    expect(onlyRaid(sim).reason).toBe('postureChanged');
-    const commands = decide(sim, LOOK + 2 * DECISION);
+    const [fallen] = raiders;
+    if (fallen === undefined) throw new Error('setup: no band');
+    sim.world.mut(fallen, Health).hitpoints = 0;
+    decide(sim, LOOK + 2 * DECISION);
+    expect(onlyRaid(sim).state).toBe('withdrawing');
+    const commands = decide(sim, LOOK + 3 * DECISION);
     expect(onlyRaid(sim).state).toBe('done');
-    for (const e of raiders)
+    for (const e of raiders.slice(1))
       expect(commands).toContainEqual({ kind: 'setStance', entity: e, mode: RAID_HOME_STANCE });
   });
 
@@ -441,31 +466,41 @@ describe('raid operations', () => {
 
   describe('the way to the target', () => {
     const HOME = { hx: 10, hy: 48 };
-    const POCKET = { hx: 64, hy: 48 };
-    const target = { ...POCKET, entity: null, owner: null };
-    const clearOf = (towers: readonly HalfCellNode[], at: HalfCellNode) =>
-      towers.every((t) => hexDistance(t, at) > RAID_FIRE_REACH_HEX);
+    const TARGET = { hx: 118, hy: 48 };
+    const TOWER = { hx: 64, hy: 48 };
+    const COVER = [{ at: TOWER, reach: RAID_FIRE_REACH_HEX }];
+
+    function wayOf(cover: typeof COVER, side: FlankSide | null = null) {
+      const way = raidRoute(terrainOf(aiSim()), HOME, TARGET, cover, null, side);
+      if (way === null) throw new Error('setup: no way over open ground');
+      return way;
+    }
 
     it('goes straight in with nothing in the way, and round a tower that stands in it', () => {
-      const sim = aiSim();
-      const terrain = terrainOf(sim);
-      const home = terrain.nodeAtClamped(HOME.hx, HOME.hy);
-      expect(flankRoute(sim.world, terrain, home, target, [])).toEqual([]);
-      const towers = [{ hx: 37, hy: 48 }];
-      const route = flankRoute(sim.world, terrain, home, target, towers);
-      expect(route?.length).toBeGreaterThan(0);
-      for (const at of route ?? []) expect(clearOf(towers, at), JSON.stringify(at)).toBe(true);
+      const straight = wayOf([]);
+      expect(straight.waypoints.length).toBeGreaterThan(0);
+      for (const at of straight.waypoints) expect(Math.abs(at.hy - HOME.hy)).toBeLessThan(ROUTE_SLACK_NODES);
+      const round = wayOf(COVER);
+      expect(round.underFire).toBe(false);
+      for (const at of round.waypoints)
+        expect(hexDistance(at, TOWER), JSON.stringify(at)).toBeGreaterThan(RAID_FIRE_REACH_HEX);
     });
 
-    it('gives every raid waypoints of its own, so two raids on one way can both be saved', () => {
-      const sim = aiSim();
-      const terrain = terrainOf(sim);
-      const home = terrain.nodeAtClamped(HOME.hx, HOME.hy);
-      const towers = [{ hx: 37, hy: 48 }];
-      const first = flankRoute(sim.world, terrain, home, target, towers) ?? [];
-      const second = flankRoute(sim.world, terrain, home, target, towers) ?? [];
-      expect(second).toEqual(first);
-      expect(second.some((at) => first.includes(at))).toBe(false);
+    it('swings out to the side it is given, clear of the straight road', () => {
+      const middle = (side: FlankSide) => {
+        const { waypoints } = wayOf([], side);
+        return waypoints[Math.floor(waypoints.length / 2)]?.hy ?? HOME.hy;
+      };
+      expect(middle('right')).toBeGreaterThan(HOME.hy + ROUTE_SLACK_NODES);
+      expect(middle('left')).toBeLessThan(HOME.hy - ROUTE_SLACK_NODES);
+    });
+
+    it('says so when every way leads through a reach', () => {
+      const wall = Array.from({ length: 4 }, (_, i) => ({
+        at: { hx: 64, hy: i * RAID_FIRE_REACH_HEX },
+        reach: RAID_FIRE_REACH_HEX,
+      }));
+      expect(raidRoute(terrainOf(aiSim()), HOME, TARGET, wall)?.underFire).toBe(true);
     });
   });
 });

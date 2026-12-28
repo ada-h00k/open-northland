@@ -1,6 +1,7 @@
 import { type ContentSet, hexDistanceBetween } from '@open-northland/data';
 import {
   Building,
+  deathRecords,
   diplomacyStance,
   Garrison,
   Health,
@@ -15,9 +16,10 @@ import {
   Resting,
 } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
+import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance, nodeManhattan, nodeOfPosition } from '../../../../nav/halfcell.js';
-import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
+import { NO_COMPONENT, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import { everySettlerOf } from '../../../ai-shared/home-roster.js';
 import { TOWER_POST_STRENGTH } from '../../../ai-shared/military/census.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
@@ -25,6 +27,7 @@ import type { SystemContext } from '../../../context.js';
 import { jobGatherGoods } from '../../../economy/gather-goods.js';
 import { isAdultSettler } from '../../../family/eligibility.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
+import { peopleNear } from '../../../movement/settler-nodes.js';
 import { combatClassOfType } from '../../../readviews/buildings.js';
 import {
   buildingCombatClass,
@@ -40,16 +43,42 @@ import {
   rememberedBuildings,
 } from '../../knowledge/intel/index.js';
 import { isLiveFighter, unitPoints } from '../points.js';
+import { type Cover, type FlankSide, raidRoute } from './raid-route.js';
 
 // Where a raid strikes and how it gets there: what the seat sees or remembers of the enemy's economy,
 // scored against what it believes defends it. Every figure is authored; the source basis is the owner's
 // ruling that a raid hits people at work at the edge of a base, from the side, away from bows and armies.
 
-/** What a worker the seat sees is worth to a raid, in fighter points (authored): about one short
- *  swordsman, so a lone guard outweighs it. */
-const RAID_WORKER_VALUE = 100;
-/** What a believed economy building is worth, its people unseen (authored): below a seen worker. */
+/** What one of the enemy's people out in the open is worth to a raid (authored): a trip of
+ *  {@link RAID_NODES_PER_POINT} times as many nodes. */
+const RAID_PREY_VALUE = 100;
+/** What each other person about him adds, and how many count (authored): where several work, a band that
+ *  missed one finds the next. */
+const RAID_CROWD_BONUS = 12;
+const RAID_CROWD_MAX = 3;
+/** The side of the square people count as working together in, in half-cell nodes (authored). */
+const RAID_CROWD_NODES = 32;
+/** More squares of {@link RAID_CROWD_NODES} than any map has across, for {@link crowdKey}. */
+const CROWD_KEY_COLUMNS = 1024;
+/** What the enemy the seat's wave marches on is worth more (authored): he has to look two ways. */
+const RAID_PINNED_BONUS = 40;
+/** What a believed economy building is worth, its people unseen (authored): below a seen person. */
 const RAID_ECONOMY_BUILDING_VALUE = 60;
+/** How long and how near a soldier's fall makes ground dearer, and by how much (authored): the last band's
+ *  grave is the last place to look. */
+const RAID_FALLEN_TICKS = 10 * 60 * TICKS_PER_SECOND;
+const RAID_FALLEN_RADIUS_NODES = 40;
+const RAID_FALLEN_COST = 60;
+/** The share of the band's points the fighters about a victim may come to (authored): a band strikes only
+ *  what it outweighs clearly. */
+const RAID_FAIR_SHARE = { num: 1, den: 2 } as const;
+/** How near a victim a fighter guards him, in half-cell nodes (authored: past a soldier's sight). */
+const RAID_GUARD_RADIUS_NODES = 28;
+/** How wide a berth a raid's way gives the fighters it sees, in map points (authored: a soldier's sight and
+ *  a few seconds' walk). */
+const RAID_FIGHTER_BERTH_HEX = 26;
+/** The most targets a pick searches a way to (authored). */
+const RAID_ROUTE_TRIES = 3;
 /** What a tower counts as on top of its believed garrison against a landing (authored): more than any raid
  *  target is worth, so a coast in a tower's reach is the last choice. */
 export const RAID_TOWER_DEFENCE = 1000;
@@ -62,29 +91,18 @@ export const RAID_FIRE_REACH_HEX = 33;
 /** How near a target or the band an enemy fighter counts as defending it, in half-cell nodes (authored:
  *  about a soldier's sight). */
 export const RAID_DEFENCE_RADIUS_NODES = 20;
-/** Half-cell nodes of trip that cost one point of a target's score (authored): a 200-node trip costs half
- *  a worker. */
-const RAID_NODES_PER_POINT = 4;
-/** The side of one square of the raid route search, in half-cell nodes (authored): a quarter of a tower's
- *  reach, fine enough to find the gaps between towers, coarse enough to search a whole map per raid. */
-const RAID_ROUTE_CELL_NODES = 8;
-/** How near the target owner's start the route search makes every step dearer, in half-cell nodes
- *  (authored): the core of a base, so a band without towers in its way still comes in from the side. */
-const RAID_BASE_BERTH_NODES = 40;
-/** How many times a step inside {@link RAID_BASE_BERTH_NODES} costs (authored). */
-const RAID_BASE_BERTH_COST = 3;
-/** Route search step costs: a straight and a diagonal step between squares, near 1 : sqrt 2. */
-const STRAIGHT_STEP = 2;
-const DIAGONAL_STEP = 3;
-
+/** Half-cell nodes of trip that cost one point of a target's score (authored): nobody is worth a walk of
+ *  more than about 400 nodes, some three minutes. */
+const RAID_NODES_PER_POINT = 3;
 /** A believed enemy tower and the points its posts were last seen holding. */
 interface TowerBelief {
   readonly at: HalfCellNode;
   readonly postedPoints: number;
 }
 
-/** A visible enemy fighter's owner, spot and points. */
-interface FighterSighting {
+/** A visible enemy fighter, his owner, spot and points. */
+export interface FighterSighting {
+  readonly entity: Entity;
   readonly owner: number;
   readonly at: HalfCellNode;
   readonly points: number;
@@ -99,8 +117,8 @@ export interface EnemyDefence {
 export interface RaidPick {
   readonly target: OperationTarget;
   readonly score: number;
-  /** The spots of the houses the target was scored against ({@link believedShooters}). */
-  readonly shooters: readonly HalfCellNode[];
+  /** The way there ({@link raidRoute}). */
+  readonly waypoints: HalfCellNode[];
 }
 
 /** The enemy towers `seat` believes stand, of `owner`, with the posts it last saw on them: a seen one with
@@ -211,7 +229,7 @@ function sightingsOf(
 ): FighterSighting[] {
   const seen: FighterSighting[] = [];
   eachSeenFighter(world, ctx, seat, owners, (e, owner, at) => {
-    seen.push({ owner, at, points: unitPoints(world, ctx, e) });
+    seen.push({ entity: e, owner, at, points: unitPoints(world, ctx, e) });
     return false;
   });
   return seen;
@@ -292,38 +310,157 @@ export function towerInReach(towers: readonly TowerBelief[], at: HalfCellNode): 
   return towers.some((tower) => nodeManhattan(tower.at, at) <= RAID_TOWER_CLEARANCE_NODES);
 }
 
+/** One of the enemy's people a raid may strike, seen now. */
+export interface Prey {
+  readonly entity: Entity;
+  readonly owner: number;
+  readonly at: HalfCellNode;
+}
+
+/** What a raiding seat sees of its enemies this decision. */
+export interface RaidSight {
+  /** The spots of the houses that shoot ({@link believedShooters}). */
+  readonly shooters: readonly HalfCellNode[];
+  readonly fighters: readonly FighterSighting[];
+}
+
+export function raidSight(world: World, ctx: SystemContext, seat: number): RaidSight {
+  return {
+    shooters: believedShooters(world, ctx, seat),
+    fighters: visibleEnemyFighters(world, ctx, seat),
+  };
+}
+
+/** The people of `owner` whom `seat` sees out in the open: those at work and the fighters loose on the map,
+ *  whatever guards them. Costs the owner's people. */
+export function preyOfOwner(
+  world: World,
+  ctx: SystemContext,
+  seat: number,
+  owner: number,
+  { fighters }: RaidSight,
+): Prey[] {
+  const prey: Prey[] = [];
+  for (const entity of everySettlerOf(world, owner)) {
+    if (!isOpenWorker(world, ctx, entity)) continue;
+    const at = nodeOfEntity(world, entity);
+    if (at !== null && playerSeesNode(ctx.fog, seat, at.hx, at.hy)) prey.push({ entity, owner, at });
+  }
+  for (const f of fighters) if (f.owner === owner) prey.push({ entity: f.entity, owner, at: f.at });
+  return prey;
+}
+
+/** The prey of every enemy of `seat` within `nodes` map points of `at`, the map-scripted seats' people left
+ *  out, nearest first, ties to the lower id. Costs the ground searched, once per enemy. */
+export function preyNear(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  seat: number,
+  at: HalfCellNode,
+  nodes: number,
+  { fighters }: RaidSight,
+): Prey[] {
+  const centre = terrain.nodeAtClamped(at.hx, at.hy);
+  const prey: Prey[] = [];
+  for (const owner of enemiesOf(world, seat)) {
+    if (isScriptedEconomySeat(world, owner)) continue;
+    for (const entity of peopleNear(world, terrain, owner, centre, nodes)) {
+      if (!isOpenWorker(world, ctx, entity)) continue;
+      const node = nodeOfEntity(world, entity);
+      if (node !== null && playerSeesNode(ctx.fog, seat, node.hx, node.hy))
+        prey.push({ entity, owner, at: node });
+    }
+    for (const f of fighters)
+      if (f.owner === owner && hexDistance(f.at, at) <= nodes)
+        prey.push({ entity: f.entity, owner, at: f.at });
+  }
+  return prey.sort((a, b) => hexDistance(a.at, at) - hexDistance(b.at, at) || a.entity - b.entity);
+}
+
+/** Whether a band of `points` may strike at `at`: out of every bow's reach, and the fighters about it,
+ *  counting one struck at himself, come to no more than {@link RAID_FAIR_SHARE} of the band. */
+export function fairGround({ shooters, fighters }: RaidSight, at: HalfCellNode, points: number): boolean {
+  if (underFire(shooters, at)) return false;
+  const guards = fighterPointsNear(fighters, at, RAID_GUARD_RADIUS_NODES);
+  return guards * RAID_FAIR_SHARE.den <= points * RAID_FAIR_SHARE.num;
+}
+
+/** The ground a band of `points` keeps its way clear of: the reach of every bow, and the berth of every
+ *  fighter who does not stand alone or with men the band outweighs. */
+export function raidCovers({ shooters, fighters }: RaidSight, points: number): Cover[] {
+  const covers: Cover[] = shooters.map((at) => ({ at, reach: RAID_FIRE_REACH_HEX }));
+  const gathered = new Map<number, number>();
+  for (const f of fighters) {
+    const key = crowdKey(f.at);
+    gathered.set(key, (gathered.get(key) ?? 0) + f.points);
+  }
+  for (const f of fighters) {
+    const together = gathered.get(crowdKey(f.at)) ?? 0;
+    if (together * RAID_FAIR_SHARE.den > points * RAID_FAIR_SHARE.num)
+      covers.push({ at: f.at, reach: RAID_FIGHTER_BERTH_HEX });
+  }
+  return covers;
+}
+
+/** The square of {@link RAID_CROWD_NODES} `at` lies in, as one number. */
+function crowdKey(at: HalfCellNode): number {
+  return Math.floor(at.hy / RAID_CROWD_NODES) * CROWD_KEY_COLUMNS + Math.floor(at.hx / RAID_CROWD_NODES);
+}
+
+/** The band a target is picked for. */
+export interface RaidBand {
+  /** Where its middle man stands. */
+  readonly at: HalfCellNode;
+  readonly points: number;
+}
+
+/** What a pick keeps to. */
+export interface RaidHunt {
+  /** The side of the straight road the band goes by, null for none. */
+  readonly side: FlankSide | null;
+  /** The least distance from the band a new target lies at: a band the enemy came out at strikes elsewhere. */
+  readonly beyondNodes: number;
+  /** The enemy the seat's wave is out against, struck from another side at the same time; else null. */
+  readonly pinned: number | null;
+}
+
 /**
- * The best raid target for `seat` from `home`: of an enemy player seat (no map-scripted one), a worker it
- * sees out in the open or an enemy economy building it believes stands (`knowledge/intel`), on `home`'s land
- * and out of every believed shooter's reach, scored value minus the enemy fighters it sees near and minus
- * trip length; the highest positive score, ties to the lower entity id. Null when nothing scores above zero.
- * Costs the enemies' people, fighters and believed buildings.
+ * The best target for the `seat`'s band and the way to it: of an enemy player seat (no map-scripted one), a
+ * person it sees out in the open or an enemy economy building it believes stands, on the band's land, on
+ * {@link fairGround}, with a way clear of every {@link raidCovers}. Scored by value, more where more people
+ * work, less by trip length and near the seat's men fallen of late; the highest positive score, ties to the
+ * lower entity id. Costs the enemies' people, fighters and believed buildings, and at most
+ * {@link RAID_ROUTE_TRIES} route searches.
  */
 export function pickRaidTarget(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
   seat: number,
-  home: NodeId,
+  band: RaidBand,
+  sight: RaidSight,
+  hunt: RaidHunt,
 ): RaidPick | null {
-  const from = nodeOfId(terrain, home);
-  const land = terrain.componentOf(home);
-  // Every enemy's bows and fighters guard every target: a raid opened under a second enemy's tower turns
-  // back on its first step.
-  const shooters = believedShooters(world, ctx, seat);
+  const land = terrain.componentOf(terrain.nodeAtClamped(band.at.hx, band.at.hy));
+  if (land === NO_COMPONENT) return null;
   const candidates: { entity: Entity; owner: number; at: HalfCellNode; value: number }[] = [];
   for (const owner of enemiesOf(world, seat)) {
     // Owner ruling: a raid hurts a player's production, never a map-scripted seat's camps.
     if (isScriptedEconomySeat(world, owner)) continue;
-    for (const entity of exposedWorkers(world, ctx, seat, owner, shooters)) {
-      const at = nodeOfEntity(world, entity);
-      if (at !== null) candidates.push({ entity, owner, at, value: RAID_WORKER_VALUE });
+    const pinned = owner === hunt.pinned ? RAID_PINNED_BONUS : 0;
+    const crowds = new Map<number, number>();
+    const prey = preyOfOwner(world, ctx, seat, owner, sight);
+    for (const { at } of prey) crowds.set(crowdKey(at), (crowds.get(crowdKey(at)) ?? 0) + 1);
+    for (const { entity, at } of prey) {
+      const others = Math.min((crowds.get(crowdKey(at)) ?? 1) - 1, RAID_CROWD_MAX);
+      candidates.push({ entity, owner, at, value: RAID_PREY_VALUE + others * RAID_CROWD_BONUS + pinned });
     }
     const believed = believedBuildings(world, ctx, seat, owner);
     for (const entity of believed.seen) {
       if (!isEconomyBuilding(ctx, world.get(entity, Building).buildingType)) continue;
       const at = anchorNodeOf(world, entity);
-      if (at !== null) candidates.push({ entity, owner, at, value: RAID_ECONOMY_BUILDING_VALUE });
+      if (at !== null) candidates.push({ entity, owner, at, value: RAID_ECONOMY_BUILDING_VALUE + pinned });
     }
     for (const b of believed.remembered) {
       if (isEconomyBuilding(ctx, b.buildingType))
@@ -331,40 +468,43 @@ export function pickRaidTarget(
           entity: b.entity,
           owner,
           at: { hx: b.hx, hy: b.hy },
-          value: RAID_ECONOMY_BUILDING_VALUE,
+          value: RAID_ECONOMY_BUILDING_VALUE + pinned,
         });
     }
   }
-  const fighters = visibleEnemyFighters(world, ctx, seat);
-  let best: RaidPick | null = null;
-  for (const { entity, owner, at, value } of candidates) {
-    if (terrain.componentOf(terrain.nodeAtClamped(at.hx, at.hy)) !== land || underFire(shooters, at))
-      continue;
-    const score =
-      value - fighterPointsNear(fighters, at) - Math.floor(nodeManhattan(from, at) / RAID_NODES_PER_POINT);
-    if (score <= 0) continue;
-    if (best === null || score > best.score || (score === best.score && entity < (best.target.entity ?? 0)))
-      best = { target: { hx: at.hx, hy: at.hy, entity, owner }, score, shooters };
+  const fallen = fallenOfLate(world, ctx, seat);
+  const ranked = candidates
+    .flatMap(({ entity, owner, at, value }) => {
+      const trip = nodeManhattan(band.at, at);
+      if (trip < hunt.beyondNodes) return [];
+      const grave = fallen.some((f) => nodeManhattan(f, at) <= RAID_FALLEN_RADIUS_NODES);
+      const score = value - Math.floor(trip / RAID_NODES_PER_POINT) - (grave ? RAID_FALLEN_COST : 0);
+      return score > 0 ? [{ entity, owner, at, score }] : [];
+    })
+    .sort((a, b) => b.score - a.score || a.entity - b.entity);
+  const covers = raidCovers(sight, band.points);
+  const closed: HalfCellNode[] = [];
+  for (const { entity, owner, at, score } of ranked) {
+    if (closed.length >= RAID_ROUTE_TRIES) return null;
+    if (terrain.componentOf(terrain.nodeAtClamped(at.hx, at.hy)) !== land) continue;
+    if (closed.some((c) => nodeManhattan(c, at) <= RAID_CROWD_NODES)) continue;
+    if (!fairGround(sight, at, band.points)) continue;
+    const way = raidRoute(terrain, band.at, at, covers, baseOf(world, owner), hunt.side);
+    if (way !== null && !way.underFire)
+      return { target: { hx: at.hx, hy: at.hy, entity, owner }, score, waypoints: way.waypoints };
+    closed.push(at);
   }
-  return best;
+  return null;
 }
 
-/** `owner`'s people at work whom `seat` sees out in the open, clear of `shooters`, ascending id. Costs the
- *  owner's people. */
-export function exposedWorkers(
-  world: World,
-  ctx: SystemContext,
-  seat: number,
-  owner: number,
-  shooters: readonly HalfCellNode[],
-): Entity[] {
-  const seen: Entity[] = [];
-  for (const e of everySettlerOf(world, owner)) {
-    if (!isOpenWorker(world, ctx, e)) continue;
-    const at = nodeOfEntity(world, e);
-    if (at !== null && playerSeesNode(ctx.fog, seat, at.hx, at.hy) && !underFire(shooters, at)) seen.push(e);
+/** Where the seat's soldiers fell in a fight within {@link RAID_FALLEN_TICKS}. */
+function fallenOfLate(world: World, ctx: SystemContext, seat: number): HalfCellNode[] {
+  const spots: HalfCellNode[] = [];
+  for (const { tick, kind, cause, at } of deathRecords(world, seat)) {
+    if (at !== undefined && kind === 'soldier' && cause === 'combat' && ctx.tick - tick <= RAID_FALLEN_TICKS)
+      spots.push({ hx: at.hx, hy: at.hy });
   }
-  return seen;
+  return spots;
 }
 
 /** A live grown-up with a trade, outside every house: a gatherer, a carrier, a builder, but no fighter, no
@@ -394,311 +534,6 @@ function isEconomyBuilding(ctx: SystemContext, buildingType: number): boolean {
   return types.has(buildingType);
 }
 
-/**
- * The waypoints a band from `home` walks before it strikes `target`, clear of the reach of `shooters`: a
- * cheapest route over squares of {@link RAID_ROUTE_CELL_NODES} on `home`'s land, a square closed when no
- * node of it is walkable or its node lies in a shooter's reach, steps dearer within
- * {@link RAID_BASE_BERTH_NODES} of the target owner's start so the band comes in from the side; then pulled
- * tight to the squares where it must turn. Empty when the way is straight; null when every way crosses a
- * shooter's reach. At most one search per call, none when the squares reachable from `home` under the same
- * belief ({@link reachableFrom}) exclude the target. Approximation: the walk between waypoints is the
- * pathfinder's own and may cut a corner of a reach the waypoints keep clear of.
- */
-export function flankRoute(
-  world: World,
-  terrain: TerrainGraph,
-  home: NodeId,
-  target: OperationTarget,
-  shooters: readonly HalfCellNode[],
-): HalfCellNode[] | null {
-  const squares = landSquares(terrain, terrain.componentOf(home));
-  const from = nodeOfId(terrain, home);
-  const to = { hx: target.hx, hy: target.hy };
-  const start = squareOf(squares, from);
-  const goal = squareOf(squares, to);
-  const key = shootersKey(shooters);
-  const known = reachableFrom(terrain).get(home);
-  if (known !== undefined && known.shootersKey === key && !reachesSquare(squares, known.reached, goal))
-    return null;
-  const grid = routeGrid(squares, shooters);
-  grid.open(start, from);
-  if (known === undefined || known.shootersKey !== key) {
-    const reached = floodSquares(grid, start);
-    reachableFrom(terrain).set(home, { shootersKey: key, reached });
-    if (!reachesSquare(squares, reached, goal)) return null;
-  }
-  grid.open(goal, to);
-  const base = baseOf(world, target.owner);
-  const path = cheapestSquares(grid, start, goal, (square) => {
-    const at = grid.nodes[square];
-    return base !== null && at !== undefined && nodeManhattan(at, base) <= RAID_BASE_BERTH_NODES
-      ? RAID_BASE_BERTH_COST
-      : 1;
-  });
-  if (path === null) return null;
-  const waypoints: HalfCellNode[] = [];
-  let anchor = 0;
-  while (anchor < path.length - 1) {
-    let reach = anchor + 1;
-    for (let next = path.length - 1; next > reach; next--) {
-      if (grid.clearLine(path[anchor] ?? start, path[next] ?? goal)) {
-        reach = next;
-        break;
-      }
-    }
-    if (reach < path.length - 1) {
-      const at = grid.nodes[path[reach] ?? goal];
-      // A copy: the squares are cached per terrain, and a raid keeps its waypoints in saved state.
-      if (at !== undefined) waypoints.push({ hx: at.hx, hy: at.hy });
-    }
-    anchor = reach;
-  }
-  return waypoints;
-}
-
-/** One land's route squares before any tower closes one: each square's first walkable probe node on the
- *  land, row-major, undefined where it has none. Walkability never changes, so one per terrain and land. */
-interface LandSquares {
-  readonly box: {
-    readonly minX: number;
-    readonly minY: number;
-    readonly maxX: number;
-    readonly maxY: number;
-  };
-  readonly columns: number;
-  readonly rows: number;
-  readonly nodes: readonly (HalfCellNode | undefined)[];
-}
-
-const landSquaresByTerrain = new WeakMap<TerrainGraph, Map<number, LandSquares>>();
-
-function landSquares(terrain: TerrainGraph, land: number): LandSquares {
-  let byLand = landSquaresByTerrain.get(terrain);
-  if (byLand === undefined) {
-    byLand = new Map();
-    landSquaresByTerrain.set(terrain, byLand);
-  }
-  const held = byLand.get(land);
-  if (held !== undefined) return held;
-  const box = terrain.componentBounds(land);
-  const side = RAID_ROUTE_CELL_NODES;
-  const columns = Math.floor((box.maxX - box.minX) / side) + 1;
-  const rows = Math.floor((box.maxY - box.minY) / side) + 1;
-  const nodes: (HalfCellNode | undefined)[] = new Array(columns * rows);
-  const half = side >> 1;
-  const quarter = side >> 2;
-  const probes = [
-    [half, half],
-    [quarter, quarter],
-    [side - quarter, quarter],
-    [quarter, side - quarter],
-    [side - quarter, side - quarter],
-  ] as const;
-  for (let row = 0; row < rows; row++) {
-    for (let column = 0; column < columns; column++) {
-      for (const [dx, dy] of probes) {
-        const node = terrain.nodeAtClamped(box.minX + column * side + dx, box.minY + row * side + dy);
-        if (!terrain.isWalkable(node) || terrain.componentOf(node) !== land) continue;
-        nodes[row * columns + column] = nodeOfId(terrain, node);
-        break;
-      }
-    }
-  }
-  const squares = { box, columns, rows, nodes };
-  byLand.set(land, squares);
-  return squares;
-}
-
-function squareOf({ box, columns, rows }: LandSquares, at: HalfCellNode): number {
-  const side = RAID_ROUTE_CELL_NODES;
-  const clamp = (value: number, last: number) => Math.min(Math.max(value, 0), last);
-  return (
-    clamp(Math.floor((at.hy - box.minY) / side), rows - 1) * columns +
-    clamp(Math.floor((at.hx - box.minX) / side), columns - 1)
-  );
-}
-
-/** The squares reachable from one home under the belief `shootersKey` names ({@link shootersKey}). */
-interface ReachableSquares {
-  readonly shootersKey: string;
-  readonly reached: Uint8Array;
-}
-
-const reachableByTerrain = new WeakMap<TerrainGraph, Map<NodeId, ReachableSquares>>();
-
-/** Per home node, the squares last found reachable from it. A pure function of the terrain, the home and
- *  the believed shooters, so holding it skips a search without changing any result. */
-function reachableFrom(terrain: TerrainGraph): Map<NodeId, ReachableSquares> {
-  let byHome = reachableByTerrain.get(terrain);
-  if (byHome === undefined) {
-    byHome = new Map();
-    reachableByTerrain.set(terrain, byHome);
-  }
-  return byHome;
-}
-
-function shootersKey(shooters: readonly HalfCellNode[]): string {
-  return shooters.map((at) => `${at.hx},${at.hy}`).join(';');
-}
-
-/** Whether a route reaches `square`, open whatever covers it ({@link RouteGrid.open}): it is reached, or
- *  a square beside it is. */
-function reachesSquare(squares: LandSquares, reached: Uint8Array, square: number): boolean {
-  if (reached[square] === REACHED) return true;
-  const x = square % squares.columns;
-  const y = Math.floor(square / squares.columns);
-  for (const [dx, dy] of NEIGHBOURS) {
-    const nx = x + dx;
-    const ny = y + dy;
-    if (nx < 0 || ny < 0 || nx >= squares.columns || ny >= squares.rows) continue;
-    if (reached[ny * squares.columns + nx] === REACHED) return true;
-  }
-  return false;
-}
-
-const REACHED = 1;
-
-/** The open squares joined to `start` by the route search's steps. */
-function floodSquares(grid: RouteGrid, start: number): Uint8Array {
-  const { columns, rows, nodes } = grid;
-  const reached = new Uint8Array(columns * rows);
-  reached[start] = REACHED;
-  const queue = [start];
-  for (let head = 0; head < queue.length; head++) {
-    const square = queue[head] ?? start;
-    const x = square % columns;
-    const y = Math.floor(square / columns);
-    for (const [dx, dy] of NEIGHBOURS) {
-      const nx = x + dx;
-      const ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= columns || ny >= rows) continue;
-      const next = ny * columns + nx;
-      if (nodes[next] === undefined || reached[next] === REACHED) continue;
-      reached[next] = REACHED;
-      queue.push(next);
-    }
-  }
-  return reached;
-}
-
-/** The route search's squares over one land: each open square's node, row-major, undefined when closed. */
-interface RouteGrid {
-  readonly columns: number;
-  readonly rows: number;
-  readonly nodes: (HalfCellNode | undefined)[];
-  /** Opens `square` at `at`: the home and the target are open whatever covers them. */
-  open(square: number, at: HalfCellNode): void;
-  /** Whether every square on the straight line between `a` and `b` is open. */
-  clearLine(a: number, b: number): boolean;
-}
-
-/** `squares` with every square whose node lies in a shooter's reach closed; costs the squares and, per
- *  shooter, the squares round its reach. */
-function routeGrid(squares: LandSquares, shooters: readonly HalfCellNode[]): RouteGrid {
-  const { box, columns, rows } = squares;
-  const side = RAID_ROUTE_CELL_NODES;
-  const nodes = squares.nodes.slice();
-  // A hex circle spans as many rows up and down as nodes across.
-  const span = Math.ceil(RAID_FIRE_REACH_HEX / side) + 1;
-  for (const shooter of shooters) {
-    const column = Math.floor((shooter.hx - box.minX) / side);
-    const row = Math.floor((shooter.hy - box.minY) / side);
-    for (let y = Math.max(row - span, 0); y <= Math.min(row + span, rows - 1); y++) {
-      for (let x = Math.max(column - span, 0); x <= Math.min(column + span, columns - 1); x++) {
-        const at = nodes[y * columns + x];
-        if (at !== undefined && hexDistance(at, shooter) <= RAID_FIRE_REACH_HEX)
-          nodes[y * columns + x] = undefined;
-      }
-    }
-  }
-  return {
-    columns,
-    rows,
-    nodes,
-    open: (square, at) => {
-      nodes[square] = at;
-    },
-    clearLine: (a, b) => {
-      const ax = a % columns;
-      const ay = Math.floor(a / columns);
-      const dx = (b % columns) - ax;
-      const dy = Math.floor(b / columns) - ay;
-      const steps = Math.max(Math.abs(dx), Math.abs(dy));
-      for (let k = 1; k < steps; k++) {
-        const x = ax + Math.floor((2 * dx * k + steps) / (2 * steps));
-        const y = ay + Math.floor((2 * dy * k + steps) / (2 * steps));
-        if (nodes[y * columns + x] === undefined) return false;
-      }
-      return true;
-    },
-  };
-}
-
-const NEIGHBOURS = [
-  [1, 0, STRAIGHT_STEP],
-  [-1, 0, STRAIGHT_STEP],
-  [0, 1, STRAIGHT_STEP],
-  [0, -1, STRAIGHT_STEP],
-  [1, 1, DIAGONAL_STEP],
-  [-1, 1, DIAGONAL_STEP],
-  [1, -1, DIAGONAL_STEP],
-  [-1, -1, DIAGONAL_STEP],
-] as const;
-
-/** The cheapest chain of open squares from `start` to `goal`, both included, stepping onto a square at its
- *  step cost times `weight(square)`; null when none joins them. Buckets by cost, each in push order, so
- *  the result never depends on more than the grid. */
-function cheapestSquares(
-  grid: RouteGrid,
-  start: number,
-  goal: number,
-  weight: (square: number) => number,
-): number[] | null {
-  const { columns, rows, nodes } = grid;
-  const cost = new Int32Array(columns * rows).fill(-1);
-  const cameFrom = new Int32Array(columns * rows).fill(-1);
-  const buckets: number[][] = [[start]];
-  cost[start] = 0;
-  for (let at = 0; at < buckets.length; at++) {
-    for (const square of buckets[at] ?? []) {
-      if (cost[square] !== at) continue;
-      if (square === goal) {
-        const path = [goal];
-        for (let back = cameFrom[goal] ?? -1; back !== -1; back = cameFrom[back] ?? -1) path.push(back);
-        return path.reverse();
-      }
-      const x = square % columns;
-      const y = Math.floor(square / columns);
-      for (const [dx, dy, step] of NEIGHBOURS) {
-        const nx = x + dx;
-        const ny = y + dy;
-        if (nx < 0 || ny < 0 || nx >= columns || ny >= rows) continue;
-        const next = ny * columns + nx;
-        if (nodes[next] === undefined) continue;
-        const total = at + step * weight(next);
-        const known = cost[next] ?? -1;
-        if (known !== -1 && known <= total) continue;
-        cost[next] = total;
-        cameFrom[next] = square;
-        const bucket = buckets[total];
-        if (bucket === undefined) buckets[total] = [next];
-        else bucket.push(next);
-      }
-    }
-  }
-  return null;
-}
-
-/** Whether the rest of a raid's way, its waypoints from `leg` on and its target, lies in a shooter's reach. */
-export function routeUnderFire(
-  shooters: readonly HalfCellNode[],
-  waypoints: readonly HalfCellNode[],
-  leg: number,
-  target: HalfCellNode,
-): boolean {
-  return underFire(shooters, target) || waypoints.slice(leg).some((at) => underFire(shooters, at));
-}
-
 function baseOf(world: World, owner: number | null): HalfCellNode | null {
   if (owner === null) return null;
   const start = mapBriefOf(world)?.seats.find((s) => s.player === owner);
@@ -708,9 +543,4 @@ function baseOf(world: World, owner: number | null): HalfCellNode | null {
 export function nodeOfEntity(world: World, e: Entity): HalfCellNode | null {
   const pos = world.tryGet(e, Position);
   return pos === undefined ? null : nodeOfPosition(pos.x, pos.y);
-}
-
-function nodeOfId(terrain: TerrainGraph, node: NodeId): HalfCellNode {
-  const { x, y } = terrain.coordsOf(node);
-  return { hx: x, hy: y };
 }

@@ -445,8 +445,8 @@ export interface MilitaryOrders {
   readonly holdHome: boolean;
   /** Raids on enemy workers may run (`military/operations/raid.ts`). */
   readonly raidsAllowed: boolean;
-  /** A raid out comes home. A flank raid already out strikes on through a forecast attack and comes home
-   *  only once its seat defends. */
+  /** A raid out comes home. A flank raid already out strikes on through a forecast attack and through a raid
+   *  on its own settlement, and comes home only once a stronger enemy threatens it. */
   readonly raidsRecalled: boolean;
   readonly raidCadence: RaidCadence;
   /** Null: no hold may run. Else a hold on an area the map rewards holding may, with these figures. */
@@ -534,7 +534,7 @@ export function ordersFor(
     holdHome,
     raidsAllowed,
     raidCadence: tuning.raidCadence,
-    raidsRecalled: !raidsAllowed && !(flankSeat && posture !== 'defend'),
+    raidsRecalled: !raidsAllowed && !(flankSeat && !evidence.includes('outmatched')),
     hold: holdsIn(plan, posture, evidence) ? HOLD_TUNING[plan] : null,
     floorShare: holdHome ? shareTimes(tuning.floorShare, HOLD_FLOOR_SHARE) : tuning.floorShare,
     draftCapShare: tuning.draftCapShare,

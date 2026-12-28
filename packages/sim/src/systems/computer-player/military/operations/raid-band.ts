@@ -1,0 +1,94 @@
+import { Equipment, Health } from '../../../../components/index.js';
+import { contentIndex } from '../../../../core/content-index.js';
+import { ONE } from '../../../../core/fixed.js';
+import type { Entity, World } from '../../../../ecs/world.js';
+import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
+import { DEFAULT_NODE_ROUGHNESS } from '../../../../nav/terrain/index.js';
+import { isRangedFighter } from '../../../ai-shared/military/census.js';
+import type { SystemContext } from '../../../context.js';
+import { walkStepModifiersOf, walkStepTicks } from '../../../movement/walk-cost.js';
+import { bandCentre } from './band.js';
+import { nodeOfEntity } from './raid-target.js';
+
+// Who goes raiding, and who is sent home from it. Every figure is authored.
+
+/** The most bowmen in a band: they strike from afar and cover the way out, but against a civilian a bow
+ *  deals a fifth of what a blade does, and a band of bows alone lets him run home. */
+const RAID_SHOOTERS = 2;
+/** The step ticks a good to throw is worth in a raider: of two as quick, the one who strikes first. */
+const THROWN_WORTH_TICKS = 1;
+/** Below this share of his hitpoints, in percent, a man is not taken along. */
+const RAIDER_FIT_PCT = 70;
+/** Below this share of his hitpoints, in percent, a man out on a raid is sent home. */
+const RAIDER_HURT_PCT = 40;
+const PERCENT = 100;
+
+/** The `size` best raiders of `men`: the quickest on their feet, so heavy armour and arms last, at most
+ *  {@link RAID_SHOOTERS} of them bowmen while there are others, then the nearest `near`, then by id.
+ *  Ascending id. */
+export function chooseRaiders(
+  world: World,
+  ctx: SystemContext,
+  men: readonly Entity[],
+  size: number,
+  near: HalfCellNode,
+): Entity[] {
+  const ranked = men
+    .map((e) => ({
+      e,
+      slowness: raiderSlowness(world, ctx, e),
+      distance: nodeManhattan(nodeOfEntity(world, e) ?? near, near),
+    }))
+    .sort((a, b) => a.slowness - b.slowness || a.distance - b.distance || a.e - b.e)
+    .map(({ e }) => e);
+  const shooters = ranked.filter((e) => isRangedFighter(world, ctx, e));
+  const strikers = ranked.filter((e) => !shooters.includes(e));
+  const bows = Math.max(Math.min(shooters.length, RAID_SHOOTERS, size), size - strikers.length);
+  return [...shooters.slice(0, bows), ...strikers.slice(0, size - bows)].sort((a, b) => a - b);
+}
+
+/** Whether `e` is whole enough to be taken on a raid. */
+export function fitToRaid(world: World, e: Entity): boolean {
+  return healthPct(world, e) >= RAIDER_FIT_PCT;
+}
+
+/** Whether `e`, out on a raid, is hurt too badly to stay out. */
+export function hurtOnRaid(world: World, e: Entity): boolean {
+  return healthPct(world, e) < RAIDER_HURT_PCT;
+}
+
+function healthPct(world: World, e: Entity): number {
+  const health = world.tryGet(e, Health);
+  return health === undefined || health.max <= 0 ? 0 : Math.floor((health.hitpoints * PERCENT) / health.max);
+}
+
+/** His step over plain ground in ticks, less what a good to throw is worth. */
+function raiderSlowness(world: World, ctx: SystemContext, e: Entity): number {
+  const step = walkStepTicks(DEFAULT_NODE_ROUGHNESS, walkStepModifiersOf(world, e, ctx.content));
+  return step - (carriesThrown(world, ctx, e) ? THROWN_WORTH_TICKS : 0);
+}
+
+function carriesThrown(world: World, ctx: SystemContext, e: Entity): boolean {
+  const goods = contentIndex(ctx.content).goods;
+  return (world.tryGet(e, Equipment)?.misc ?? []).some(
+    (slot) =>
+      slot !== null && slot.degreeOfUse < ONE && goods.get(slot.goodType)?.equip?.thrown !== undefined,
+  );
+}
+
+/** Where the band's middle man stands: ground he can walk from, which the mean of the band may not be. */
+export function leadNode(world: World, members: readonly Entity[]): HalfCellNode | null {
+  const centre = bandCentre(world, members);
+  if (centre === null) return null;
+  let lead: HalfCellNode | null = null;
+  let nearest = Number.POSITIVE_INFINITY;
+  for (const e of members) {
+    const at = nodeOfEntity(world, e);
+    if (at === null) continue;
+    const distance = nodeManhattan(at, centre);
+    if (distance >= nearest) continue;
+    lead = at;
+    nearest = distance;
+  }
+  return lead;
+}
