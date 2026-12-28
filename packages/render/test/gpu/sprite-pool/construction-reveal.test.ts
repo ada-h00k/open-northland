@@ -141,6 +141,13 @@ describe('SpritePool - a paused site keeps easing', () => {
   });
 });
 
+function visibleAlphas(layer: Container): number[] {
+  const container = layer.children[0] as Container | undefined;
+  return ((container?.children ?? []) as { visible: boolean; alpha: number }[])
+    .filter((s) => s.visible && s.alpha > 0)
+    .map((s) => s.alpha);
+}
+
 describe('SpritePool - an upgrade site reveals the next tier from its upgradePct, not full-frame', () => {
   it('hides the next-tier overlay at 0% (the fake source is not bakeable, so the crop fallback decides)', () => {
     const layer = new Container();
@@ -153,6 +160,18 @@ describe('SpritePool - an upgrade site reveals the next tier from its upgradePct
 
     for (let f = 0; f < 60; f++) pool.reconcile(poolFrame(snapshotOf([upgradeSite(90)])));
     expect(visibleStages(layer)).toBe(2); // old body plus the risen next-tier overlay
+  });
+
+  it('fades the old body at the end, so what the next tier does not cover never snaps away', () => {
+    const layer = new Container();
+    const pool = new SpritePool(layer, new TextureCache(), sheet, undefined, undefined, undefined);
+    for (let f = 0; f < 60; f++) pool.reconcile(poolFrame(snapshotOf([upgradeSite(80)])));
+    expect(visibleAlphas(layer)).toEqual([1, 1]);
+
+    for (let f = 0; f < 120; f++) pool.reconcile(poolFrame(snapshotOf([upgradeSite(99)])));
+    const [oldBody, nextBody] = visibleAlphas(layer);
+    expect(oldBody).toBeLessThan(0.5);
+    expect(nextBody).toBe(1);
   });
 
   it("raises the target's scaffold over the old body, under the next-tier overlay", () => {
@@ -239,13 +258,6 @@ describe('SpritePool - a look without upgrade rows rebuilds its next tier over t
       Upgrading: { target: NEXT_TIER },
     });
   }
-  function visibleAlphas(layer: Container): number[] {
-    const container = layer.children[0] as Container | undefined;
-    return ((container?.children ?? []) as { visible: boolean; alpha: number }[])
-      .filter((s) => s.visible && s.alpha > 0)
-      .map((s) => s.alpha);
-  }
-
   it('draws the scaffold and then the next-tier body over the old body, fading the old body at the end', () => {
     const layer = new Container();
     const pool = new SpritePool(layer, new TextureCache(), rebuildSheet, undefined, undefined, undefined);

@@ -125,6 +125,16 @@ export const itContent = {
       'Un edificio che hanno solo i Franchi. Erano ottimi cacciatori, e la capanna dà loro selvaggina senza fine per carne e cuoio, quindi possono giocare senza Allevamento.',
     work_pyramid:
       "La Piramide di Seth è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. I suoi sacerdoti bruciano olio, offrono monete e caricano l'Ira di Seth. Una carica piena evoca una tempesta di sabbia che in una vasta area rallenta il passo e gli attacchi dei combattenti, gli Egizi meno degli altri. Colpisce solo dove c'è un nostro combattente nei paraggi e vaga attorno a quel punto.",
+    work_tailor_02:
+      'Ce l’hanno solo i Saraceni. Dalla stessa quantità di materiali vi si ricavano più Scarpe, armature leggere e Pergamene.',
+    work_druid_02:
+      'Ce l’hanno solo gli Egizi. Dalla stessa quantità di materiali vi si ricavano più Pozioni, Veleno, Balsamo e Olio.',
+    work_smithy_02:
+      'Ce l’hanno solo i Franchi. Dalla stessa quantità di materiali vi si ricavano più armi e armature.',
+    work_brewery_01:
+      'Ce l’hanno solo i Franchi. Dalla stessa quantità di materiali vi si ricava più Birra che altrove.',
+    work_coin_mint_01:
+      'Ce l’hanno solo i Bizantini. Dalla stessa quantità di materiali vi si ricavano più Monete.',
   },
   goodHelp: {
     provisions:

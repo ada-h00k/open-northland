@@ -33,13 +33,13 @@ const landscapeLayers = new WeakMap<BuildingLandscapeOverlayRef, Map<number, Res
 const overlayRecords = new WeakMap<ResolvedLayer, ResolvedLayer>();
 /** An open door's twin of its memoized record. */
 const doorRecords = new WeakMap<ResolvedLayer, ResolvedLayer>();
-/** An old body part's fading twin, for an upgrade site whose next-tier body is a construction stage. */
+/** An old body part's fading twin, for an upgrade site. */
 const fadingRecords = new WeakMap<ResolvedLayer, ResolvedLayer>();
 /** A finished body's {@link ResolvedLayer.outlineOnly} twin. */
 const outlineRecords = new WeakMap<ResolvedLayer, ResolvedLayer>();
 
 /**
- * Where such an upgrade's old body starts fading, so the parts of it the next tier does not cover are
+ * Where an upgrade's old body starts fading, so the parts of it the next tier does not cover are
  * gone by completion instead of snapping away. A named approximation, picked by eye.
  */
 const OLD_BODY_FADE_FROM_PCT = 85;
@@ -98,7 +98,7 @@ export function pushBuildingLayers(
   // An unloaded family falls through to the default building layer - deliberately unlike the
   // construction path, which drops the stage instead.
   if (!hasLoadedFamily(sheet, draw)) return draw.bob;
-  const fade = risesConstructionBody(sheet, item) ? fadingLayerFor : undefined;
+  const fade = raisesNextBody(sheet, item) ? fadingLayerFor : undefined;
   // A broken body never draws floating extras.
   if (!pushGroundedBody(out, sheet, 'building', draw, fade)) return false;
   pushBuildingExtras(out, sheet, item, tick);
@@ -157,11 +157,10 @@ export function pushBuildingExtras(out: LayerBuffer, sheet: SpriteSheet, item: D
   }
 }
 
-/** Whether an upgrading building's next-tier body comes from its target's construction stack rather than
- *  its upgrade rows; that body does not cover the old one exactly, so the old body fades out. */
-function risesConstructionBody(sheet: SpriteSheet, item: DrawItem): boolean {
+/** Whether a next-tier body rises over an upgrading building's old one, which it may not cover exactly. */
+function raisesNextBody(sheet: SpriteSheet, item: DrawItem): boolean {
   return (
-    !raisesUpgradeRows(sheet.bindings.building, item) &&
+    raisesUpgradeRows(sheet.bindings.building, item) ||
     resolveUpgradeConstructionDraws(sheet.bindings.building, item) !== null
   );
 }

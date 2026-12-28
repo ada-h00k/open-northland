@@ -124,6 +124,15 @@ export const plContent = {
       'Unikalny budynek Franków, którzy byli świetnymi myśliwymi. Zapewnia im nieskończoną ilość zwierzyny, a z niej mięso i skórę, więc mogą grać bez Fermy bydła.',
     work_pyramid:
       'Piramida Seta to ostatni budynek Egipcjan i każdy gracz może mieć tylko jedną. Kapłani spalają w niej oliwę, składają w ofierze monety i ładują Gniew Seta. Pełny ładunek przywołuje burzę piaskową, która na dużym obszarze spowalnia chód i ataki wojowników, Egipcjan mniej niż innych. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik, i krąży wokół tego miejsca.',
+    work_tailor_02:
+      'Mają go tylko Saraceni. Z tej samej ilości surowców powstaje w nim więcej Butów, lekkich pancerzy i Pergaminu.',
+    work_druid_02:
+      'Mają ją tylko Egipcjanie. Z tej samej ilości surowców powstaje w niej więcej Mikstur, Trucizny, Balsamu i Oliwy.',
+    work_smithy_02:
+      'Mają ją tylko Frankowie. Z tej samej ilości surowców powstaje w niej więcej broni i pancerzy.',
+    work_brewery_01: 'Mają go tylko Frankowie. Z tej samej ilości surowców powstaje w nim najwięcej Piwa.',
+    work_coin_mint_01:
+      'Mają ją tylko Bizantyjczycy. Z tej samej ilości surowców powstaje w niej więcej Monet.',
   },
   goodHelp: {
     provisions:

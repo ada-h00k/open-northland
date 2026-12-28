@@ -124,6 +124,16 @@ export const deContent = {
       'Ein Gebäude, das nur die Franken haben. Sie waren hervorragende Jäger, und es liefert ihnen endlos Wild für Fleisch und Leder, sie kommen also ohne Viehzüchterei aus.',
     work_pyramid:
       'Die Pyramide des Seth ist das letzte Gebäude der Ägypter, und jeder Spieler darf nur eine haben. Ihre Priester verbrennen Öl, opfern Münzen und laden den Zorn des Seth auf. Eine volle Ladung beschwört einen Sandsturm, der in einem großen Gebiet Gang und Angriffe der Kämpfer verlangsamt, Ägypter weniger als andere. Er trifft nur dort, wo einer unserer Kämpfer in der Nähe steht, und zieht um diese Stelle umher.',
+    work_tailor_02:
+      'Nur die Sarazenen haben sie. Aus derselben Menge Rohstoffe entstehen hier mehr Schuhe, leichte Rüstungen und Pergament.',
+    work_druid_02:
+      'Nur die Ägypter haben sie. Aus derselben Menge Rohstoffe entstehen hier mehr Tränke, Gift, Balsam und Öl.',
+    work_smithy_02:
+      'Nur die Franken haben sie. Aus derselben Menge Rohstoffe entstehen hier mehr Waffen und Rüstungen.',
+    work_brewery_01:
+      'Nur die Franken haben sie. Aus derselben Menge Rohstoffe entsteht hier am meisten Bier.',
+    work_coin_mint_01:
+      'Nur die Byzantiner haben sie. Aus derselben Menge Rohstoffe entstehen hier mehr Münzen.',
   },
   goodHelp: {
     provisions:
