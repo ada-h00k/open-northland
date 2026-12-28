@@ -84,13 +84,17 @@ export const SUMMARY_CATEGORIES: readonly SummaryCategorySpec[] = [
   },
 ];
 
-/** The category an unlisted good falls into, but for those of {@link UNLISTED_HOME}. */
+/** The category an unlisted good falls into. */
 const UNLISTED_CATEGORY: SummaryCategoryId = 'other';
-/** Unlisted goods with a category of their own. A hunter hut's game is cut up where it lies, so only
- *  the pieces waiting there are worth a row. */
-const UNLISTED_HOME: Readonly<Record<string, SummaryCategoryId>> = { game: 'food' };
 /** Working stock and live herds are shown by their buildings, not as goods on the bar. */
-export const HIDDEN_GOODS: ReadonlySet<string> = new Set(['water', 'sheep', 'cattle', 'goats', 'camels']);
+export const HIDDEN_GOODS: ReadonlySet<string> = new Set([
+  'water',
+  'game',
+  'sheep',
+  'cattle',
+  'goats',
+  'camels',
+]);
 const LISTED_GOODS: ReadonlySet<string> = new Set(SUMMARY_CATEGORIES.flatMap((c) => c.columns.flat()));
 
 export interface SummaryPopulation {
@@ -166,7 +170,7 @@ export interface SummaryCategory {
  * entry it cannot name is not a good the catalog knows and is left out, as is a {@link HIDDEN_GOODS}
  * entry, and a dish is tallied under the edible it becomes. A listed good with nothing on hand shows
  * only where the seat's nation makes it (`madeHere`). Unlisted goods with stock are appended to the
- * shorter column of their category (the first on a tie), in the model's ascending-id order.
+ * shorter column of {@link UNLISTED_CATEGORY} (the first on a tie), in the model's ascending-id order.
  */
 export function summaryStocks(
   model: HudModel,
@@ -190,10 +194,9 @@ export function summaryStocks(
         .map((goodId) => ({ goodId, amount: amounts.get(goodId) ?? 0 }))
         .filter(({ goodId, amount }) => amount > 0 || madeHere(goodId)),
     );
-    const own = unlisted.filter(({ goodId }) => (UNLISTED_HOME[goodId] ?? UNLISTED_CATEGORY) === category.id);
-    if (own.length > 0) {
+    if (category.id === UNLISTED_CATEGORY && unlisted.length > 0) {
       const shortest = columns.reduce((best, column) => (column.length < best.length ? column : best));
-      shortest.push(...own);
+      shortest.push(...unlisted);
     }
     const total = columns.flat().reduce((sum, row) => sum + row.amount, 0);
     return { id: category.id, total, columns };

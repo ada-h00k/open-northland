@@ -104,7 +104,7 @@ describe('summaryPopulation', () => {
 });
 
 describe('summaryStocks', () => {
-  it('appends an unlisted stocked good to "other", excluding live herds', () => {
+  it('appends an unlisted stocked good to "other", excluding live herds and game', () => {
     const out = summaryStocks(
       model(
         [],
@@ -112,6 +112,7 @@ describe('summaryStocks', () => {
           { goodType: typeOf('sheep'), amount: 6 },
           { goodType: typeOf('cattle'), amount: 4 },
           { goodType: typeOf('goats'), amount: 2 },
+          { goodType: typeOf('game'), amount: 3 },
           { goodType: typeOf('chest'), amount: 1 },
           { goodType: typeOf('coin'), amount: 3 },
           { goodType: 999, amount: 5 }, // no catalog id: not a good
@@ -181,11 +182,6 @@ describe('summaryStocks by nation', () => {
       ['mead', 0],
       ['beer', 2],
     ]);
-  });
-
-  it('counts the game waiting in a hunter hut under food, and lists none without any', () => {
-    expect(foodRows([{ goodType: typeOf('game'), amount: 3 }])?.at(-1)).toEqual(['game', 3]);
-    expect(foodRows([])?.some(([goodId]) => goodId === 'game')).toBe(false);
   });
 });
 
