@@ -127,8 +127,9 @@ export interface ComputerProfile {
   /** Whether the late game's dense tower ring runs as a lane. */
   readonly denseTowerRing: boolean;
   /** Whether the towers rise where the enemies' roads come in and at the spots attacked again and again
-   *  (`build-order/towers/tower-defence.ts`), and the archers fill the first of them to its last post
-   *  (`ai-shared/military/defence/crew-shares.ts`). Else they ring the town toward the enemy, evenly manned. */
+   *  (`build-order/towers/tower-defence.ts`), and the archers go into those an attack will meet and out
+   *  again (`ai-shared/military/defence/mobile-garrison.ts`). Else they ring the town toward the enemy,
+   *  evenly manned for good. */
   readonly guardsRoads: boolean;
   /** Whether the first tailor takes a site while the animal farm still rises, rather than after it, and a
    *  hungry seat's second bakery one ahead of its other copies; and whether a hunters' hut goes up the moment

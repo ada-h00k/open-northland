@@ -22,7 +22,9 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
 import { fighterWeaponClass } from '../../ai-shared/military/census.js';
-import { garrisonSlots, towerShares } from '../../ai-shared/military/defence/posts.js';
+import { keepsMobileGarrison } from '../../ai-shared/military/defence/mobile-garrison.js';
+import { garrisonSlots } from '../../ai-shared/military/defence/posts.js';
+import { towersOnTheWay } from '../../ai-shared/military/defence/tower-watch.js';
 import { seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
@@ -623,8 +625,8 @@ function standingOrder(
 }
 
 /**
- * The seat's standing towers that want a crew ({@link towerShares}) and that no archer holds yet, each owed
- * one bowman ahead of the field army. Owner ruling: until the army floor opens the seat defends through its
+ * The seat's standing towers no archer holds yet, a mobile garrison's only where an enemy is likely to come by
+ * ({@link towersOnTheWay}), each owed one bowman ahead of the field army. Owner ruling: until the army floor opens the seat defends through its
  * towers, hunters and the defensive mode, so the few men it drafts meanwhile man the walls first.
  */
 function emptyTowers(world: World, ctx: SystemContext, player: number): number {
@@ -639,10 +641,11 @@ function emptyTowers(world: World, ctx: SystemContext, player: number): number {
     const post = towerPostFor(world, ctx, e);
     if (post !== null) held.add(post);
   }
-  // A seat whose army is away at the ground it holds keeps an even crew at home.
-  const even = ctx.terrain === undefined || seatPlaysForGround(world, player);
-  const shares = even ? null : towerShares(world, ctx, ctx.terrain, player, towers);
-  return towers.filter((t) => !held.has(t) && shares?.get(t) !== 0).length;
+  const owed =
+    ctx.terrain !== undefined && keepsMobileGarrison(world, player)
+      ? towersOnTheWay(world, ctx, ctx.terrain, player, towers)
+      : towers;
+  return owed.filter((t) => !held.has(t)).length;
 }
 
 /** Add `count` men to `wants`, each to the class of `classes` furthest below its part of the field (`parts`)
@@ -679,14 +682,16 @@ function shareOut(
   }
 }
 
-/** The seat's fighters outside the towers, less the booked men still waiting for a weapon. */
+/** The seat's fighters, less the booked men still waiting for a weapon and the archers who stand on its towers
+ *  for good, as every garrison but a mobile one does. */
 function fieldFighters(world: World, ctx: SystemContext, player: number): readonly Entity[] {
   const field: Entity[] = [];
   const settlers = homeSettlers(world, ctx, player);
+  const postsForGood = !keepsMobileGarrison(world, player);
   for (let j = 0; j < settlers.length; j++) {
     const e = settlers[j] as Entity;
     if (!isFighter(world, ctx.content, e)) continue;
-    if (towerPostFor(world, ctx, e) !== null) continue;
+    if (postsForGood && towerPostFor(world, ctx, e) !== null) continue;
     if (world.tryGet(e, AssistantRecruit)?.armed === false) continue;
     field.push(e);
   }
@@ -695,8 +700,7 @@ function fieldFighters(world: World, ctx: SystemContext, player: number): readon
 
 /**
  * The seat's `field` army ({@link fieldFighters}) per armed class, by the class of the weapon each man fights
- * with, plus each class's unpaid bookings. A fighter of another class or none counts for no class. The
- * archers posted to towers leave the field for good and are not counted.
+ * with, plus each class's unpaid bookings. A fighter of another class or none counts for no class.
  */
 function fieldedByIntent(
   world: World,

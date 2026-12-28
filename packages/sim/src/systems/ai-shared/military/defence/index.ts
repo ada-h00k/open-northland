@@ -12,6 +12,7 @@ export {
 } from './enemy-ground.js';
 export { enlistOrders } from './enlist.js';
 export { SCOUT_CHASE_HOLD_TICKS, SCOUT_CHASERS_PER_SCOUT } from './militia.js';
+export { keepsMobileGarrison, mobileGarrisonOrders } from './mobile-garrison.js';
 export {
   MAP_AI_DEFENCE_REACH_POINTS,
   MAP_AI_PEACE_ARCHERS_PER_POST,
@@ -19,7 +20,6 @@ export {
   TOWER_GARRISON_ARCHERS,
   type TowerCrewRule,
   towerPostOrders,
-  towerShares,
 } from './posts.js';
 export { sortieOrders } from './sortie.js';
 export {

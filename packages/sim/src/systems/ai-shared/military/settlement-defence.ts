@@ -38,8 +38,10 @@ import {
   type EnemyGround,
   enemyGroundOf,
   enlistOrders,
+  keepsMobileGarrison,
   MAP_AI_DEFENCE_REACH_POINTS,
   mannedTowers,
+  mobileGarrisonOrders,
   NO_ENEMY_GROUND,
   raidersOffEnemyGround,
   raidOnTheSettlement,
@@ -142,23 +144,34 @@ function deriveSettlementDefence(
   const home = without(army.ready, marching);
   const raiders = seatRaiders(world, ctx, terrain, player);
   const holdsGround = autonomous && seatPlaysForGround(world, player);
-  const posts = towerPostOrders(
-    world,
-    ctx,
-    terrain,
-    owned,
-    home,
-    autonomous ? 'computer-player' : 'map-ai',
-    plannedTowerCrew(world, ctx, player) ?? (holdsGround ? GROUND_SEAT_TOWER_ARCHERS : null),
-    () => raiders,
-    player,
-  );
+  const enemyGround = autonomous ? enemyGroundOf(world, ctx, terrain, player, owned) : NO_ENEMY_GROUND;
+  const planned = plannedTowerCrew(world, ctx, player);
+  const posts =
+    autonomous && planned === null && keepsMobileGarrison(world, player)
+      ? mobileGarrisonOrders(
+          world,
+          ctx,
+          terrain,
+          player,
+          owned,
+          home,
+          raidersOffEnemyGround(enemyGround, raiders),
+        )
+      : towerPostOrders(
+          world,
+          ctx,
+          terrain,
+          owned,
+          home,
+          autonomous ? 'computer-player' : 'map-ai',
+          planned,
+          () => raiders,
+        );
   const free = without(home, posts.claimed);
   // A raider on a peace partner's ground draws no sortie: the peace refuses the walk, so he would hold the
   // whole home band in refused orders for as long as he stands there.
   const peace = peaceGroundFor(world, player);
   const raidable = peace === null ? raiders : raiders.filter((raider) => !peace.bars(raider.x, raider.y));
-  const enemyGround = autonomous ? enemyGroundOf(world, ctx, terrain, player, owned) : NO_ENEMY_GROUND;
   const offenders = autonomous ? liveOffenders(world, player, ctx.tick) : [];
   const offGround = raidersOffEnemyGround(enemyGround, raidable);
   const answerable = holdsGround ? strikingBands(offGround, offenders) : offGround;
@@ -373,10 +386,6 @@ export function seatAwaitsScriptedAttack(world: World, player: number): boolean 
 export function seatPlaysForGround(world: World, player: number): boolean {
   return militaryStrategyOf(world, player)?.evidence.includes('holdAimed') === true;
 }
-
-/** The archers such a seat keeps on each tower at home (authored): the rest man the towers it raises on the
- *  ground it holds. */
-const GROUND_SEAT_TOWER_ARCHERS = 1;
 
 /** How near the raider a party goes out at the others stand who count as his band, in map points, and how
  *  many men answer each man of it (authored): enough to win at once, so neighbours whose towns touch do not

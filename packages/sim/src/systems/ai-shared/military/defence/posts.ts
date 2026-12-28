@@ -1,4 +1,4 @@
-import { Building, Engagement, Settler } from '../../../../components/index.js';
+import { Building, Settler } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import type { WorkerPost } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
@@ -12,7 +12,6 @@ import { assignedWorkers } from '../../../stores/assigned-workers.js';
 import { takesPost, workerPostsOf } from '../../../stores/index.js';
 import { isBuilt } from '../../seat-roster.js';
 import { spokenFor } from '../errand.js';
-import { crewShares } from './crew-shares.js';
 import {
   nearestRaiderWithin,
   type Raider,
@@ -21,9 +20,9 @@ import {
 } from './threat.js';
 
 /**
- * How many archers the strategic seat walls into each tower it raises, where {@link crewShares} names no
- * crews. A posted man leaves the field army for good ({@link import('../census.js').takeCensus} drops him),
- * so a seat with five soldiers and a standing tower holds its wave back rather than leave the wall silent.
+ * How many archers the strategic seat walls into each tower it raises. A posted man leaves the field army
+ * for good ({@link import('../census.js').takeCensus} drops him), so a seat with five soldiers and a
+ * standing tower holds its wave back rather than leave the wall silent.
  */
 export const TOWER_GARRISON_ARCHERS = 3;
 
@@ -62,10 +61,6 @@ export interface PostOrders {
  * for the strategic garrison and for the scripted quiet crew: the towers want it in peace too, take it
  * from any reachable archer and keep it once calm.
  *
- * With the `player` of a strategic seat that {@link crewShares} ranks towers for, the most threatened tower is
- * filled before the next gets a man, and one that still lacks men once the free archers are spent takes them
- * from the towers past their share.
- *
  * A fighting slot is manned, not trained into (`economy/jobs/openings.ts`), so a seat whose archers are all
  * of the wrong class leaves the wall empty rather than reach into the drafting rung.
  *
@@ -85,24 +80,12 @@ export function towerPostOrders(
   rule: TowerCrewRule,
   planned: PlannedCrew | null,
   raiders: () => readonly Raider[],
-  player: number | null = null,
 ): PostOrders {
   const commands: PlayerCommand[] = [];
   const claimed = new Set<Entity>();
-  const walls = standingWalls(world, ctx, terrain, owned, rule, planned, raiders);
-  const shares =
-    rule === 'computer-player' && planned === null && player !== null
-      ? towerShares(
-          world,
-          ctx,
-          terrain,
-          player,
-          walls.map((wall) => wall.tower),
-        )
-      : null;
-  if (shares !== null) return rankedPosts(world, ctx, terrain, walls, shares, ready);
   // Nobody to post, and the strategic rule sends nobody out.
   if (rule === 'computer-player' && ready.length === 0) return { commands, claimed };
+  const walls = standingWalls(world, ctx, terrain, owned, rule, planned, raiders);
   if (rule === 'map-ai') commands.push(...releaseOrders(walls));
   let open = walls.filter(wantsMore);
   while (open.length > 0 && claimed.size < ready.length) {
@@ -121,67 +104,6 @@ export function towerPostOrders(
       if (wantsMore(wall)) next.push(wall);
     }
     open = next;
-  }
-  return { commands, claimed };
-}
-
-/** The men the strategic seat's posts want on each standing tower of `towers` ({@link crewShares}), or null
- *  for the even crew. */
-export function towerShares(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  player: number,
-  towers: readonly Entity[],
-): ReadonlyMap<Entity, number> | null {
-  const posts = towers.map((tower) => ({
-    tower,
-    posts: [...garrisonSlots(world, ctx, tower).values()].reduce((sum, count) => sum + count, 0),
-  }));
-  return crewShares(world, ctx, terrain, player, posts);
-}
-
-/** The postings that fill `walls` to their `shares` one after another in the shares' order, from the free
- *  archers of `ready` first and then from the crews past their own share, the least threatened tower's
- *  first, but for a man in a fight. */
-function rankedPosts(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  walls: readonly Wall[],
-  shares: ReadonlyMap<Entity, number>,
-  ready: readonly Entity[],
-): PostOrders {
-  const commands: PlayerCommand[] = [];
-  const claimed = new Set<Entity>();
-  const byTower = new Map(walls.map((wall) => [wall.tower, wall]));
-  const ranked = [...shares].flatMap(([tower, total]) => {
-    const wall = byTower.get(tower);
-    return wall === undefined ? [] : [{ ...wall, total }];
-  });
-  const post = (wall: Wall, pick: Posting): void => {
-    claimed.add(pick.archer);
-    wall.crew.set(pick.post, (wall.crew.get(pick.post) ?? 0) + 1);
-    const { archer: entity, jobType } = pick;
-    commands.push({ kind: 'assignWorker', entity, building: wall.tower, jobPriority: [jobType] });
-  };
-  for (const wall of ranked) {
-    while (wantsMore(wall)) {
-      const pick = nearestFreeArcher(world, ctx, terrain, ready, claimed, wall);
-      if (pick === null) break;
-      post(wall, pick);
-    }
-  }
-  const spare = [...ranked]
-    .reverse()
-    .flatMap(({ posted, total }) => [...posted.values()].flat().slice(total))
-    .filter((man) => !world.has(man, Engagement));
-  for (const wall of ranked) {
-    while (wantsMore(wall) && spare.length > 0) {
-      const man = spare.shift();
-      const pick = man === undefined ? null : nearestFreeArcher(world, ctx, terrain, [man], claimed, wall);
-      if (pick !== null) post(wall, pick);
-    }
   }
   return { commands, claimed };
 }
@@ -224,7 +146,7 @@ function postIndexOf(
 }
 
 /** {@link postIndexOf} of the post settler `e` takes at `building` as he stands. */
-function postOfMan(world: World, ctx: SystemContext, building: Entity, e: Entity): number | undefined {
+export function postOfMan(world: World, ctx: SystemContext, building: Entity, e: Entity): number | undefined {
   const jobType = world.tryGet(e, Settler)?.jobType ?? null;
   return postIndexOf(world, ctx, building, jobType, playedClass(world, ctx.content, e));
 }
@@ -349,7 +271,7 @@ function plannedSlots(slots: ReadonlyMap<number, number>, planned: PlannedCrew):
 }
 
 /** The men employed at `tower`, by the post each holds. */
-function postedMen(world: World, ctx: SystemContext, tower: Entity): Map<number, Entity[]> {
+export function postedMen(world: World, ctx: SystemContext, tower: Entity): Map<number, Entity[]> {
   const posted = new Map<number, Entity[]>();
   const workers = assignedWorkers(world, tower);
   for (let i = 0; i < workers.length; i++) {
@@ -390,13 +312,6 @@ function releaseOrders(walls: readonly Wall[]): PlayerCommand[] {
   return commands;
 }
 
-/** An archer for a wall: the place of the post he takes there, and his trade. */
-interface Posting {
-  readonly archer: Entity;
-  readonly post: number;
-  readonly jobType: number;
-}
-
 /**
  * The free archer closest to the `wall`'s door it still wants, or null. The gates mirror `assignWorker`'s
  * own, so a refused command is never issued. `ready` arrives ascending-id, so the strict `<` keeps the
@@ -409,9 +324,9 @@ function nearestFreeArcher(
   ready: readonly Entity[],
   claimed: ReadonlySet<Entity>,
   wall: Wall,
-): Posting | null {
+): { archer: Entity; post: number; jobType: number } | null {
   const reachable = terrain.componentOf(wall.door);
-  let best: Posting | null = null;
+  let best: { archer: Entity; post: number; jobType: number } | null = null;
   let bestDistance = Number.POSITIVE_INFINITY;
   for (const e of ready) {
     if (claimed.has(e)) continue;
