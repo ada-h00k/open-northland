@@ -428,7 +428,7 @@ export const deKnowledge = {
         byzantine: {
           lead: 'Byzanz war einer der reichsten Staaten des Mittelalters und unterhielt ein Berufsheer, das in Gold bezahlt wurde. Die Byzantiner kommen langsam in Gang: Verteidige und entwickle dich zuerst, und greife erst mit einem ausgebildeten Heer an.',
           lines: [
-            'Die byzantinische Goldmünze lief jahrhundertelang in Europa und im Nahen Osten um. Nur die Byzantiner haben die [[building:work_coin_mint_01|Münzpräge 2]], in der aus derselben Menge Rohstoffe mehr Münzen und Amulette entstehen. Sie machen auch mehr Eisenwerkzeug, und du kannst deine Arbeiter früher damit ausrüsten.',
+            'Die byzantinische Goldmünze lief jahrhundertelang in Europa und im Nahen Osten um. Nur die Byzantiner haben die [[building:work_coin_mint_01|Münzpräge 2]], in der aus derselben Menge Rohstoffe mehr Münzen entstehen. Sie machen auch mehr Eisenwerkzeug, und du kannst deine Arbeiter früher damit ausrüsten.',
             'Das Exerzieren in der Kaserne gibt ihren Soldaten mehr Erfahrung als anderen, und nur sie erreichen so die volle. Im Kampf lernen sie dafür langsamer, gib deine Münzen also fürs Exerzieren aus, bevor du angreifst.',
             'Nur bei den Byzantinern kann ein Arbeiter sein Handwerk in der Schule verfeinern. Den größten Teil der Erfahrung bekommt er dort, den Rest bei der Arbeit.',
             'Priester in einem byzantinischen Tempel opfern Münzen für [[article:rites|Riten]]. Die Göttliche Obhut lässt jeden Soldaten einen tödlichen Hieb überleben, und das Goldene Zeitalter steigert die Produktion aller Werkstätten.',

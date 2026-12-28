@@ -1368,6 +1368,7 @@ export const enGame = {
       productionIdle: 'Nothing is being made now',
       herdTotal: 'All animals: {held}/{limit}',
       houseBonus: 'Building bonus: +{units} pieces from every cycle',
+      houseBonusGoods: 'Building bonus: +{units} pieces from every cycle ({goods})',
       rites: {
         title: 'Rites',
         names: { divineCare: 'Divine Care', goldenAge: 'Golden Age' },

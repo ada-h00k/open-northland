@@ -573,13 +573,13 @@ describe('selection details panel model', () => {
 
   it("tells a house's own bonus on the Upgrade that reaches it and then under Production", () => {
     const base = sandboxCtx();
-    const ctx: UnitPanelModelContext = {
-      ...base,
-      buildings: base.buildings.map((type) =>
-        type.typeId === BUILDING_JOINERY_01 ? { ...type, productionBonusTenths: 5 } : type,
-      ),
-    };
-    const panel = (type: number) => {
+    const panel = (type: number, goodTypes: number[] = []) => {
+      const ctx: UnitPanelModelContext = {
+        ...base,
+        buildings: base.buildings.map((def) =>
+          def.typeId === BUILDING_JOINERY_01 ? { ...def, productionBonus: { tenths: 5, goodTypes } } : def,
+        ),
+      };
       const model = buildUnitPanelModel(snapshotOf([buildingEntity(1, type)], 1), new Set([1]), ctx);
       if (model.kind !== 'building') throw new Error('expected a building panel');
       return model;
@@ -588,6 +588,9 @@ describe('selection details panel model', () => {
     expect(panel(BUILDING_JOINERY).orders?.upgrade?.bonus).toBe(told);
     expect(panel(BUILDING_JOINERY).production).not.toHaveProperty('bonus');
     expect(panel(BUILDING_JOINERY_01).production).toMatchObject({ kind: 'recipe', bonus: told });
+    expect(panel(BUILDING_JOINERY_01, [GOOD_PLANK]).production).toMatchObject({
+      bonus: `${told} (${messages().goods.plank})`,
+    });
   });
 
   it('refuses Upgrade, every tier with it, on a home its map holds to its tier', () => {

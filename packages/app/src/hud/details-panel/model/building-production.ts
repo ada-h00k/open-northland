@@ -235,7 +235,7 @@ export function productionModel(
       ...(goodId !== undefined ? { goodId } : {}),
     };
   });
-  const bonus = houseBonusText(def);
+  const bonus = houseBonusText(def, (good) => goodLabel(ctx, good));
   return bonus === '' ? { kind: 'recipe', rows } : { kind: 'recipe', rows, bonus };
 }
 

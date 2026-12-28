@@ -374,6 +374,15 @@ describe('validateCrossReferences', () => {
       error: /building "well" refills its own stock and also carries a recipe/,
     },
     {
+      name: 'a production bonus on a good the house does not make',
+      overrides: {
+        buildings: [
+          { typeId: 1, id: 'mint', kind: 'workplace', productionBonus: { tenths: 5, goodTypes: [1] } },
+        ],
+      },
+      error: /building "mint" gives its production bonus to goodType 1, which it does not make/,
+    },
+    {
       name: 'a sandstorm charged with a good the house does not make',
       overrides: {
         buildings: [

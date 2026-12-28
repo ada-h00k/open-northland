@@ -400,7 +400,7 @@ export const enKnowledge = {
         byzantine: {
           lead: 'Byzantium was one of the richest states of the Middle Ages and kept a professional army paid in gold. The Byzantines are slow to get going, so defend and develop at first, and attack only with a trained army.',
           lines: [
-            'The Byzantine gold coin circulated in Europe and the Middle East for centuries. Only the Byzantines have the [[building:work_coin_mint_01|Coin Mint 2]], where the same amount of materials makes more Coins and Amulets. They also make more Iron Tools, and you can equip your workers with them sooner.',
+            'The Byzantine gold coin circulated in Europe and the Middle East for centuries. Only the Byzantines have the [[building:work_coin_mint_01|Coin Mint 2]], where the same amount of materials makes more Coins. They also make more Iron Tools, and you can equip your workers with them sooner.',
             'Drill at the Barracks gives their soldiers more experience than others get, and only they can reach full experience that way. In combat they learn more slowly, so spend your Coins on drill before you attack.',
             'Only a Byzantine worker can hone his craft at the School. He gains most of his experience there and the rest at work.',
             'Priests in a Byzantine Temple offer up Coins for [[article:rites|rites]]. Divine Care lets every soldier survive one deadly blow, and the Golden Age raises the output of all workshops.',

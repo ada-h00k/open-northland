@@ -69,7 +69,7 @@ function outputBlock(context: KnowledgeContext, building: KnowledgeBuilding): En
       (recipe.madeGood === null || nationMakes(base, context.tribe(), recipe.madeGood)),
   );
   if (made.length === 0) return null;
-  const bonus = houseBonusText(building.row);
+  const bonus = houseBonusText(building.row, (type) => base.goodByType.get(type)?.name ?? `#${type}`);
   return {
     node: section(
       copy().building.output,

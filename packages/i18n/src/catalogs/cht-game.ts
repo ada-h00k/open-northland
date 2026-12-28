@@ -1302,6 +1302,7 @@ export const chtGame = {
       productionIdle: '目前沒有生產任何東西',
       herdTotal: '牲畜總數：{held}/{limit}',
       houseBonus: '建築加成：每批多出{units}份',
+      houseBonusGoods: '建築加成：每批多出{units}份（{goods}）',
       rites: {
         title: '儀式',
         names: { divineCare: '神佑', goldenAge: '黃金時代' },

@@ -28,7 +28,7 @@ import { addStormCharge, chargedBy } from './storm-charge.js';
  * two are summed, never multiplied. The workplace banks the tenths per good and shelves each whole unit
  * they add up to. The sum is original behavior; the tool's credit is its good's `productionBonusPct`.
  * Our rule: the operator's nation adds its `productionBonusTenths` for the good on top, unscaled, and so
- * do the house's own `productionBonusTenths` and a golden age its temple called.
+ * do the house's own `productionBonus` and a golden age its temple called.
  */
 
 /** Tenths of a unit in one whole unit, the granularity the bonus is banked in. */
@@ -56,10 +56,12 @@ interface EarnedBonus {
   readonly bonus: WorkBonus;
 }
 
-/** The flat tenths `building` itself adds to each finished work in it. */
-function houseBonusTenths(world: World, ctx: SystemContext, building: Entity): number {
+/** The flat tenths `building` itself adds to each finished work on `goodType` in it. */
+function houseBonusTenths(world: World, ctx: SystemContext, building: Entity, goodType: number): number {
   const type = contentIndex(ctx.content).buildings.get(world.get(building, Building).buildingType);
-  return type?.productionBonusTenths ?? 0;
+  const bonus = type?.productionBonus;
+  if (bonus === undefined) return 0;
+  return bonus.goodTypes.length === 0 || bonus.goodTypes.includes(goodType) ? bonus.tenths : 0;
 }
 
 /** The bonus of `worker` in a work on `goodType` in `building`, by the steps his experience percent builds
@@ -80,7 +82,7 @@ function workBonusOf(
     practice: experienceBonusTenths(steps?.withPractice ?? 0) - withNation,
     tool: toolBonusTenths(toolProductionBonusPct(world, ctx, worker)),
     nation: productionBonusTenthsOf(ctx.content, world.get(worker, Settler).tribe, goodType),
-    house: houseBonusTenths(world, ctx, building),
+    house: houseBonusTenths(world, ctx, building, goodType),
     goldenAge: goldenAgeTenths(world, ctx, ownerOf(world, worker), goodType),
   };
   return { track: steps?.track ?? null, bonus };

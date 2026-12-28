@@ -179,9 +179,11 @@ The pack's goods differ from the original's too:
   82`). A charge asks nothing more of its makers, so any priest works there and the school has no course in it.
 - Five workshop levels belong to one nation each: the Saracen tailor's third (house type 63), the Egyptian
   druid's hut's third (64), the Frankish smithy's third (65) and brewery's second (66), and the Byzantine
-  mint's second (67). Each has three craftsmen and `logicproductionbonustenths 5`: half a piece more from
-  every finished cycle of any good made in it, banked as experience tenths are and never scaled by experience
-  or tool. The pictures and numbers are this project's own.
+  mint's second (67). Each has three craftsmen and a `logicproductionbonustenths <tenths> [<good> ...]`, tenths
+  of a piece more from every finished cycle of the listed goods, or of any good made in it when none is
+  listed, banked as experience tenths are and never scaled by experience or tool. Four carry
+  `logicproductionbonustenths 5`; the mint's `logicproductionbonustenths 5 8` raises the coins alone, not the
+  amulets. The pictures and numbers are this project's own.
 - A `[logichousetype]` record may carry two more keys of ours. `logicmaxperplayer <n>` is the most houses of the
   type a seat owns at once, sites included. `logicsandstorm <charge good> <full charge> <radius> <core
   radius> <call radius> <gather seconds> <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin

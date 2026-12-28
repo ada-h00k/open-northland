@@ -1347,6 +1347,7 @@ export const plGame = {
       productionIdle: 'Nic teraz nie powstaje',
       herdTotal: 'Wszystkie zwierzęta: {held}/{limit}',
       houseBonus: 'Premia budynku: +{units} szt. z każdego cyklu',
+      houseBonusGoods: 'Premia budynku: +{units} szt. z każdego cyklu ({goods})',
       rites: {
         title: 'Obrzędy',
         names: { divineCare: 'Boska Opieka', goldenAge: 'Złoty Wiek' },

@@ -400,7 +400,7 @@ export const plKnowledge = {
         byzantine: {
           lead: 'Bizancjum było jednym z najbogatszych państw średniowiecza i utrzymywało zawodową armię opłacaną złotem. Bizantyjczycy rozkręcają się powoli, więc na początku broń się i rozwijaj, a atakuj dopiero z wyszkolonym wojskiem.',
           lines: [
-            'Bizantyjska złota moneta przez wieki krążyła po Europie i Bliskim Wschodzie. Tylko Bizantyjczycy mają [[building:work_coin_mint_01|Mennicę 2]], w której z tej samej ilości surowców powstaje więcej Monet i Amuletów. Robią też więcej Żelaznych Narzędzi i szybciej wyposażysz w nie pracowników.',
+            'Bizantyjska złota moneta przez wieki krążyła po Europie i Bliskim Wschodzie. Tylko Bizantyjczycy mają [[building:work_coin_mint_01|Mennicę 2]], w której z tej samej ilości surowców powstaje więcej Monet. Robią też więcej Żelaznych Narzędzi i szybciej wyposażysz w nie pracowników.',
             'Musztra w Koszarach daje ich żołnierzom więcej doświadczenia niż innym i tylko oni mogą w ten sposób zdobyć pełne. W walce uczą się za to wolniej, więc wydaj Monety na musztrę, zanim ruszysz do ataku.',
             'Tylko u Bizantyjczyków pracownik może doskonalić swój fach w Szkole. Większość doświadczenia zdobędzie tam, a resztę w pracy.',
             'Kapłani w bizantyjskiej Świątyni składają Monety w ofierze i zbierają łaskę na [[article:rites|błogosławieństwa]]. Boska Opieka pozwala każdemu żołnierzowi raz przeżyć śmiertelny cios, a Złoty Wiek zwiększa produkcję wszystkich warsztatów.',

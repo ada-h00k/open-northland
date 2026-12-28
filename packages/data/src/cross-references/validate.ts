@@ -140,6 +140,12 @@ function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds, tribeIds
           errors.push(`building "${b.id}" nation recipe references unknown goodType ${io.goodType}`);
       }
     }
+    for (const good of b.productionBonus?.goodTypes ?? []) {
+      if (!b.recipes.some((r) => r.outputs.some((out) => out.goodType === good)))
+        errors.push(
+          `building "${b.id}" gives its production bonus to goodType ${good}, which it does not make`,
+        );
+    }
     const charge = b.sandstorm?.chargeGood;
     if (charge !== undefined && !b.recipes.some((r) => r.outputs.some((out) => out.goodType === charge)))
       errors.push(`building "${b.id}" charges its sandstorm with goodType ${charge}, which it does not make`);

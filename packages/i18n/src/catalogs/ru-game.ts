@@ -1435,6 +1435,7 @@ export const ruGame = {
       productionIdle: 'Сейчас ничего не производится',
       herdTotal: 'Все животные: {held}/{limit}',
       houseBonus: 'Прибавка здания: +{units} шт. с каждого цикла',
+      houseBonusGoods: 'Прибавка здания: +{units} шт. с каждого цикла ({goods})',
       rites: {
         title: 'Обряды',
         names: { divineCare: 'Божья защита', goldenAge: 'Золотой век' },

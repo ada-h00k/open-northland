@@ -199,6 +199,7 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
     const market = marketOf(sec, src);
     const made = goodQuantities(sec, 'logicrecipeoutput');
     const game = houseGame(sec, src);
+    const [bonusTenths, ...bonusGoods] = getIntValues(sec, 'logicproductionbonustenths');
     buildings.push(
       BuildingType.parse({
         typeId,
@@ -212,7 +213,9 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
         refillsOwnStock: SELF_FILLING_LOGIC_TYPES.has(typeId),
         prayerSite: PRAYER_SITE_BY_LOGIC_TYPE[typeId],
         maxPerPlayer: getInt(sec, 'logicmaxperplayer'),
-        productionBonusTenths: getInt(sec, 'logicproductionbonustenths'),
+        ...(bonusTenths !== undefined
+          ? { productionBonus: { tenths: bonusTenths, goodTypes: bonusGoods } }
+          : {}),
         ...(sandstorm !== undefined ? { sandstorm } : {}),
         ...(market !== undefined ? { market } : {}),
         canEnableDefenceMode: getInt(sec, 'logicCanEnableDefenceMode') === 1,

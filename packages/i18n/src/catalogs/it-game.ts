@@ -1383,6 +1383,7 @@ export const itGame = {
       productionIdle: 'Ora non si produce nulla',
       herdTotal: 'Tutti gli animali: {held}/{limit}',
       houseBonus: 'Supplemento dell’edificio: +{units} pezzi da ogni ciclo',
+      houseBonusGoods: 'Supplemento dell’edificio: +{units} pezzi da ogni ciclo ({goods})',
       rites: {
         title: 'Riti',
         names: { divineCare: 'Cura Divina', goldenAge: 'Età dell’Oro' },

@@ -427,7 +427,7 @@ export const itKnowledge = {
         byzantine: {
           lead: 'Bisanzio era uno degli stati più ricchi del Medioevo e manteneva un esercito di professionisti pagato in oro. I Bizantini partono lentamente, perciò all’inizio difenditi e cresci, e attacca solo con un esercito addestrato.',
           lines: [
-            'La moneta d’oro bizantina circolò per secoli in Europa e in Medio Oriente. Solo i Bizantini hanno la [[building:work_coin_mint_01|Zecca 2]], dove dalla stessa quantità di materiali si ricavano più Monete e Amuleti. Producono anche più Attrezzi di ferro, e puoi darli prima ai lavoratori.',
+            'La moneta d’oro bizantina circolò per secoli in Europa e in Medio Oriente. Solo i Bizantini hanno la [[building:work_coin_mint_01|Zecca 2]], dove dalla stessa quantità di materiali si ricavano più Monete. Producono anche più Attrezzi di ferro, e puoi darli prima ai lavoratori.',
             'L’esercitazione nella Caserma dà ai loro soldati più esperienza che agli altri, e solo loro possono raggiungere così quella piena. In combattimento imparano invece più lentamente, perciò spendi le Monete nell’esercitazione prima di attaccare.',
             'Solo tra i Bizantini un lavoratore può affinare il suo mestiere nella Scuola. La maggior parte dell’esperienza la ottiene lì, il resto lavorando.',
             'I sacerdoti di un tempio bizantino offrono monete per i [[article:rites|riti]]. La Cura Divina fa sopravvivere ogni soldato a un colpo mortale, e l’Età dell’Oro aumenta la produzione di tutte le botteghe.',

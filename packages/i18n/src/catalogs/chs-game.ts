@@ -1301,6 +1301,7 @@ export const chsGame = {
       productionIdle: '当前没有生产任何物资',
       herdTotal: '牲畜总数：{held}/{limit}',
       houseBonus: '建筑加成：每批多出{units}份',
+      houseBonusGoods: '建筑加成：每批多出{units}份（{goods}）',
       rites: {
         title: '仪式',
         names: { divineCare: '神佑', goldenAge: '黄金时代' },

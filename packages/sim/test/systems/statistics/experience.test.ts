@@ -66,7 +66,7 @@ function content(): ContentSet {
     equip: { category: 'misc' as const, wears: true, uses: RAISE_USES, experienceGainPct: RAISE_PCT },
   };
   const buildings = base.buildings.map((type) =>
-    type.typeId === SAWMILL ? { ...type, productionBonusTenths: HOUSE_TENTHS } : type,
+    type.typeId === SAWMILL ? { ...type, productionBonus: { tenths: HOUSE_TENTHS, goodTypes: [] } } : type,
   );
   return withNationTraits({ ...base, goods: [...base.goods, parchment], buildings }, TRIBE, {
     experienceMaxPct: { [CARPENTER]: RAISED_MAX_PCT },

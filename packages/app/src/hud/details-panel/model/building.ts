@@ -538,7 +538,7 @@ function upgradeLevels(
       level: own + i + 1,
       control: refusal,
       cost: upgradeCostRows(ctx, ent, typeId, costFactor),
-      bonus: houseBonusText(buildingDef(ctx, typeId)),
+      bonus: houseBonusText(buildingDef(ctx, typeId), (good) => goodLabel(ctx, good)),
     };
   });
 }

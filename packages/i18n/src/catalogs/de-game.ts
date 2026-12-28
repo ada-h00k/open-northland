@@ -1453,6 +1453,7 @@ export const deGame = {
       productionIdle: 'Zurzeit wird nichts hergestellt',
       herdTotal: 'Alle Tiere: {held}/{limit}',
       houseBonus: 'Zuschlag des Gebäudes: +{units} Stück aus jeder Charge',
+      houseBonusGoods: 'Zuschlag des Gebäudes: +{units} Stück aus jeder Charge ({goods})',
       rites: {
         title: 'Riten',
         names: { divineCare: 'Göttliche Obhut', goldenAge: 'Goldenes Zeitalter' },
