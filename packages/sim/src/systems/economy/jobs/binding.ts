@@ -113,7 +113,7 @@ const FRESH_HIRE_PRODUCT_BY_BUILDING_ID: Readonly<Record<string, string>> = {
  * picks it; an upgrade stops the products it adds the same way. Authored: the `preferred` goods the
  * workplace makes, when there are any, take the first product's place, and otherwise the workplace's
  * {@link FRESH_HIRE_PRODUCT_BY_BUILDING_ID} row does. Owner ruling: a breeder whose nation keeps a mixed
- * herd ({@link mixedHerdOf}) starts on every species instead, all unlimited.
+ * herd ({@link mixedHerdOf}) starts on every species instead, all unlimited, whatever species he was taught.
  */
 function startOnProducts(
   world: World,
@@ -126,8 +126,8 @@ function startOnProducts(
   if (jobType === null) return;
   const products = operatorProducts(world, ctx, workplace, jobType);
   if (products === undefined || products.size < 2) return;
+  if (startsOnEverySpecies(world, ctx, e, workplace)) return;
   const chosen = preferred.filter((good) => products.has(good));
-  if (chosen.length === 0 && startsOnEverySpecies(world, ctx, e, workplace)) return;
   const opening = defaultProduct(world, ctx, workplace, products);
   if (chosen.length === 0 && opening !== undefined) chosen.push(opening);
   if (chosen.length > 0) writeProductionGoods(world, e, products.keys(), new Set(chosen));

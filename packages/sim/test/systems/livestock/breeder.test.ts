@@ -9,6 +9,7 @@ import {
   MoveGoal,
   Owner,
   Position,
+  PRODUCTION_UNLIMITED,
   Production,
   ProductionBonus,
   ProductionCounters,
@@ -383,6 +384,20 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     });
     // The list's chance decides the other species' calf, never the fed one's.
     expect(oneFeeding({ mixedHerd: { ...FULL_MIXED_HERD, alongPct: [0] } }).calves).toHaveLength(1);
+  });
+
+  it('starts a breeder taught one species on every species of a mixed herd, and on his own alone elsewhere', () => {
+    const cattleCount = (opts: Parameters<typeof livestockSim>[0]) => {
+      const sim = livestockSim(opts);
+      const farm = farmAt(sim, FARM_AT.hx, FARM_AT.hy, { owner: P0 });
+      const breeder = breederAt(sim, FARM_AT.hx, FARM_AT.hy);
+      bindEmployment(sim.world, ctxOf(sim), breeder, farm, { preferred: [DEER_GOOD] });
+      const counters = sim.world.tryGet(breeder, ProductionCounters);
+      expect(productionCountOf(counters, DEER_GOOD)).toBe(PRODUCTION_UNLIMITED);
+      return productionCountOf(counters, COW_GOOD);
+    };
+    expect(cattleCount({ mixedHerd: FULL_MIXED_HERD })).toBe(PRODUCTION_UNLIMITED);
+    expect(cattleCount({})).toBe(0);
   });
 
   it('gives each further species its own chance, the turn of the feeding deciding which comes second', () => {
