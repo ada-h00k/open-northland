@@ -74,7 +74,7 @@ export const WEAPON_LINE_SWITCH_IDS: readonly GiveSwitchId[] = [
 ];
 
 /** The give switches that choose their audience as well: any set of the three groups, none being off.
- *  Gear has no audience, since tools and the parchment already go only to the trades they help, and nor has
+ *  Gear has no audience, since a tool already goes only to the trades it helps, and nor has
  *  food, which only a soldier carries, or a battle draught, which only a soldier takes. */
 export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveMead',
@@ -82,6 +82,7 @@ export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveSpice',
   'giveHealingPotions',
   'giveHealingBalm',
+  'giveParchment',
   'giveStrengthAmulet',
   'giveDefenseAmulet',
   'giveCriticalHitAmulet',

@@ -1204,7 +1204,7 @@ export const chtGame = {
       doses: '帶毒攻擊次數：{count}',
       shots: '{count} 箭',
       mend: '{seconds}秒內恢復{pct}%生命值',
-      workExperience: '職業經驗×{times}',
+      experienceGain: '工作和戰鬥經驗×{times}',
       applications: '可用{count}次',
       lasting: '永不耗損',
       portions: '{count} 份',
@@ -1704,7 +1704,7 @@ export const chtGame = {
       workTip: '協助分配工作。',
       supplies: '補給',
       suppliesTip:
-        '食物、蜂蜜酒與藥水。每人每種各一份；已有小瓶藥水的人不會再去拿大瓶。食物只發給士兵，它與蜂蜜酒會在士兵的行囊裡合成乾糧。',
+        '食物、蜂蜜酒、藥水與羊皮紙。每人每種各一份；已有小瓶藥水的人不會再去拿大瓶。食物只發給士兵，它與蜂蜜酒會在士兵的行囊裡合成乾糧。',
       charms: '護符',
       charmsTip: '每人每種各一個。護符永遠不會用完。',
       shortage: {
@@ -1845,7 +1845,7 @@ export const chtGame = {
         },
         giveParchment: {
           label: '羊皮紙',
-          tip: '會累積經驗的職業的工人從倉庫領取羊皮紙。它增加工作所得的經驗，直到用完。士兵、搬運工、商人、祭司和偵察兵不會領取。',
+          tip: '沒有羊皮紙的男性從倉庫領取一張。它增加工作和戰鬥所得的經驗，直到用完。它不會加快金幣操練。搬運工、商人、祭司和偵察兵不會領取。',
         },
         upgradeTools: {
           label: '替換木質工具',

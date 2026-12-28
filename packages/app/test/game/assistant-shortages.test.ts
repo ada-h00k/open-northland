@@ -19,8 +19,12 @@ import {
   JOB_SOLDIER,
   JOB_TRADER,
 } from '@open-northland/content/catalog/jobs';
-import type { EntitySnapshot } from '@open-northland/sim';
-import { GIVE_SWITCH_IDS, type GiveSwitchId } from '@open-northland/world/game/assistant-grant-ids';
+import { type EntitySnapshot, systems } from '@open-northland/sim';
+import {
+  AUDIENCE_SWITCH_IDS,
+  GIVE_SWITCH_IDS,
+  type GiveSwitchId,
+} from '@open-northland/world/game/assistant-grant-ids';
 import {
   assistantShortagesOf,
   giveSwitchGearOf,
@@ -62,6 +66,11 @@ function man(
 }
 
 const content = createSceneSim(sandboxScene).content;
+const FULL_FIGHT = {
+  SettlerProgress: {
+    experience: [[systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.FIGHT_EXPERIENCE_FULL_UNITS]],
+  },
+};
 
 describe('assistantShortagesOf', () => {
   it('counts the grown men of the seat without the switch goods, by group', () => {
@@ -191,7 +200,7 @@ describe('assistantShortagesOf', () => {
     expect(shortages.giveBoots.lacking).toBe(5);
   });
 
-  it('pools the parchment over the trades that learn at work, all of them workers', () => {
+  it('pools the parchment over soldiers, civilians and the trades that learn at work', () => {
     const snapshot = snapshotOf([
       man(1, JOB_HUNTER),
       man(2, JOB_HUNTER, { misc: [held(GOOD_PARCHMENT), null, null, null] }),
@@ -201,12 +210,28 @@ describe('assistantShortagesOf', () => {
       man(6, JOB_SOLDIER),
       man(7, JOB_SCOUT),
       man(8, JOB_CIVILIST),
+      man(9, JOB_SOLDIER, {}, FULL_FIGHT), // has learned all a fight teaches
+      man(10, JOB_COLLECTOR, {}, FULL_FIGHT), // still learns at work
     ]);
     const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER);
     expect(shortages.giveParchment).toEqual({
-      lacking: 2,
-      byGroup: { civilians: 0, workers: 2, soldiers: 0 },
+      lacking: 5,
+      byGroup: { civilians: 1, workers: 3, soldiers: 1 },
     });
+    expect(shortages.giveMead.byGroup.soldiers).toBe(2);
+    const veteran = man(9, JOB_SOLDIER, {}, FULL_FIGHT);
+    expect(giveSwitchGearOf(content, veteran, JOB_SOLDIER).lacks).not.toContain('giveParchment');
+  });
+
+  it('gives every carried good that more than one group takes its group switches', () => {
+    const men = snapshotOf([man(1, JOB_COLLECTOR), man(2, JOB_SOLDIER), man(3, JOB_CIVILIST)]);
+    const shortages = assistantShortagesOf(men, content, HUMAN_PLAYER);
+    const shared = GIVE_SWITCH_IDS.filter(
+      (id) =>
+        id !== 'giveBoots' && Object.values(shortages[id].byGroup).filter((count) => count > 0).length > 1,
+    );
+    expect([...shared].sort()).toEqual([...AUDIENCE_SWITCH_IDS].sort());
+    expect(shared).toContain('giveParchment');
   });
 
   it('counts nobody whose slot is taken: full misc rows, boots of another kind', () => {

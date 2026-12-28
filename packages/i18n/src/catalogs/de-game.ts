@@ -1352,7 +1352,7 @@ export const deGame = {
       doses: 'Vergiftete Hiebe: {count}',
       shots: 'Schüsse: {count}',
       mend: 'Heilt {pct}% Gesundheit über {seconds} s',
-      workExperience: 'Berufserfahrung ×{times}',
+      experienceGain: 'Arbeits- und Kampferfahrung ×{times}',
       applications: 'Anwendungen: {count}',
       lasting: 'Nutzt sich nie ab',
       portions: 'Portionen: {count}',
@@ -1910,7 +1910,7 @@ export const deGame = {
       workTip: 'Hilfe beim Verteilen der Arbeit.',
       supplies: 'Vorräte',
       suppliesTip:
-        'Nahrung, Met und Tränke. Eines jeder Art pro Mann; wer einen kleinen Trank hat, holt keinen großen. Nahrung bekommen nur Soldaten, und zusammen mit Met wird sie in ihrem Gepäck zu Proviant.',
+        'Nahrung, Met, Tränke und Pergament. Eines jeder Art pro Mann; wer einen kleinen Trank hat, holt keinen großen. Nahrung bekommen nur Soldaten, und zusammen mit Met wird sie in ihrem Gepäck zu Proviant.',
       charms: 'Amulette',
       charmsTip: 'Eines jeder Art pro Mann. Ein Amulett nutzt sich nie ab.',
       shortage: {
@@ -2065,7 +2065,7 @@ export const deGame = {
         },
         giveParchment: {
           label: 'Pergament',
-          tip: 'Arbeiter, deren Beruf Erfahrung sammelt, holen ein Pergament aus dem Lager. Es steigert die Erfahrung ihrer Arbeit, bis es verbraucht ist. Soldaten, Träger, Händler, Priester und Kundschafter bekommen keins.',
+          tip: 'Männer ohne Pergament holen eines aus dem Lager. Es steigert die Erfahrung aus Arbeit und Kampf, bis es verbraucht ist. Den Münzdrill beschleunigt es nicht. Träger, Händler, Priester und Kundschafter bekommen keins.',
         },
         upgradeTools: {
           label: 'Holzwerkzeug ersetzen',

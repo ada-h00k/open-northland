@@ -194,7 +194,7 @@ export const plKnowledge = {
       holdsNeeds: 'Energia i Wytrzymałość nie spadają',
       soldierOnly: 'Nosi go tylko żołnierz',
       mend: '+{pct}% zdrowia w ciągu {seconds} s',
-      workExperience: 'Doświadczenie zawodowe ×{factor}',
+      experienceGain: 'Doświadczenie z pracy i walki ×{factor}',
       dealt: 'Obrażenia ×{factor}',
       taken: 'Otrzymane obrażenia ×{factor}',
       critical: '{chance}% szans na cios ×{factor}',

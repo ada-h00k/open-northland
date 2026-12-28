@@ -174,7 +174,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
     ...(equip.mend === undefined
       ? []
       : [formatMessage(text.mend, { pct: equip.mend.healthMaxPct, seconds: equip.mend.seconds })]),
-    ...factor(text.workExperience, equip.workExperiencePct),
+    ...factor(text.experienceGain, equip.experienceGainPct),
     ...factor(text.dealt, equip.damageDealtPct),
     ...factor(text.taken, equip.damageTakenPct),
     ...(criticalHit === undefined
@@ -229,7 +229,7 @@ export function equipDurability(equip: EquipClass): string | null {
   if (equip.burningShots === true) return countText(text.usesShot, equip.uses);
   if (equip.mealBonusPct !== undefined) return countText(text.usesPinch, equip.uses);
   // Its uses are the raw experience it adds; the experience article counts them in works.
-  if (equip.workExperiencePct !== undefined) return text.usesExperience;
+  if (equip.experienceGainPct !== undefined) return text.usesExperience;
   if (equip.mend !== undefined) return countText(text.usesBalm, equip.uses);
   return countText(eatenInPortions(equip) ? text.usesPortion : text.usesSip, equip.uses);
 }

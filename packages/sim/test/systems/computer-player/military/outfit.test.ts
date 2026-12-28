@@ -20,7 +20,10 @@ import {
   barracksPriorityOrders,
   outfitGrantOrders,
 } from '../../../../src/systems/computer-player/military/outfit.js';
-import { settlementGrantGoods } from '../../../../src/systems/computer-player/workforce/grants.js';
+import {
+  settlementGrantGoods,
+  settlementGrantOrders,
+} from '../../../../src/systems/computer-player/workforce/grants.js';
 import { armorGoodsByProtection, WEAPON_MAIN_TYPE } from '../../../../src/systems/readviews/index.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
@@ -303,10 +306,17 @@ describe('outfitGrantOrders - every shipped good for a soldier', () => {
     );
     expect([...granted].sort()).toEqual([...wanted].sort());
     expect(soldiersOnly).toEqual(granted);
-    expect([...everyone].map((good) => ids.get(good))).toContain('parchment');
 
-    for (const c of orders) sim.enqueueSetup(c);
+    // The settlement's own goods go to every man, the parchments to the workers alone.
+    const settlement = settlementGrantOrders(sim.world, ctxOf(sim), SEAT);
+    const limited = settlement.flatMap((c) =>
+      c.kind === 'setAssistantGrantAudience' ? [[ids.get(c.goodType), ...c.groups]] : [],
+    );
+    expect(limited).toEqual([['parchment', 'workers']]);
+
+    for (const c of [...orders, ...settlement]) sim.enqueueSetup(c);
     sim.step();
     expect(outfitGrantOrders(sim.world, ctxOf(sim), SEAT)).toEqual([]);
+    expect(settlementGrantOrders(sim.world, ctxOf(sim), SEAT)).toEqual([]);
   });
 });

@@ -91,9 +91,9 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            "Con una [[good:parchment|Pergamena]] nella borsa ogni lavoro del mestiere di chi la porta conta ×{{parchment.factor}}. L'esperienza di combattimento, l'addestramento a monete e la [[building:school|Scuola]] restano come sono. Sui veicoli aumenta solo l'efficienza, i requisiti contano come al solito.",
-            "Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere: {{parchment.wood}} alberi, {{parchment.craft}} pezzi di argilla o pietra, {{parchment.workshop}} cicli di bottega o {{parchment.build}} colpi di martello. Una seconda Pergamena nella stessa borsa aspetta che la prima si consumi.",
-            "Il [[job:sewer|Sarto]] la fa con {{parchment.leather}} [[good:leather|Cuoio]] già nella [[building:work_tailor_00|Bottega del sarto 1]], senza esperienza, proprio come le [[good:shoes|Scarpe]]. Ogni nazione la fa. Il comando Pergamena dell'Assistente la dà ai lavoratori il cui mestiere accumula esperienza, mai a soldati, [[job:carrier|Trasportatori]], [[job:trader|Mercanti]], [[job:priest|Sacerdoti]] o [[job:scout|Esploratori]].",
+            "Con una [[good:parchment|Pergamena]] nella borsa ogni lavoro del mestiere di chi la porta e ogni combattimento contano ×{{parchment.factor}}. L'addestramento a monete e la [[building:school|Scuola]] restano come sono. Sui veicoli aumenta solo l'efficienza, i requisiti contano come al solito.",
+            "Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere: {{parchment.wood}} alberi, {{parchment.craft}} pezzi di argilla o pietra, {{parchment.workshop}} cicli di bottega o {{parchment.build}} colpi di martello. In combattimento aggiunge circa {{parchment.fight}} punti. Una seconda Pergamena nella stessa borsa aspetta che la prima si consumi.",
+            "Il [[job:sewer|Sarto]] la fa con {{parchment.leather}} [[good:leather|Cuoio]] già nella [[building:work_tailor_00|Bottega del sarto 1]], senza esperienza, proprio come le [[good:shoes|Scarpe]]. Ogni nazione la fa. Il comando Pergamena dell'Assistente la dà a civili, soldati e lavoratori il cui mestiere accumula esperienza, mai a [[job:carrier|Trasportatori]], [[job:trader|Mercanti]], [[job:priest|Sacerdoti]] o [[job:scout|Esploratori]].",
           ],
         },
         {
@@ -167,6 +167,9 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           p: 'Più punti si hanno, più lentamente la battaglia ne aggiunge: a {{combat.fightGainSamplePoints}} punti colpi e tiri, inferti e subiti, danno il {{combat.fightGainSamplePct}}% dei loro punti, e poco prima del contatore pieno il {{combat.fightGainAtFullPct}}%. L’esercitazione dà sempre tutti i suoi {{coinDrill.points}} punti.',
+        },
+        {
+          p: "Con una [[good:parchment|Pergamena]] nella borsa il combattimento dà ×{{parchment.factor}} punti finché non si consuma: ne aggiunge circa {{parchment.fight}}. L'addestramento a monete resta com'è.",
         },
         {
           p: 'I [[tribe:1|Vichinghi]] guadagnano punti di combattimento ×{{nation.viking.fightXpFactor}}.',

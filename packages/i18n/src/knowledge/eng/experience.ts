@@ -91,9 +91,9 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            "A [[good:parchment|Parchment]] in the bag makes every work of its bearer's trade count ×{{parchment.factor}}. Combat experience, the coin drill and the [[building:school|School]] stay as they are. On vehicles it raises only the efficiency, and requirements count as usual.",
-            'It wears by the experience it adds, so it lasts as long in every trade: {{parchment.wood}} trees, {{parchment.craft}} pieces of clay or quarrystone, {{parchment.workshop}} workshop cycles or {{parchment.build}} hammer strokes. A second Parchment in the same bag waits until the first is used up.',
-            "The [[job:sewer|Tailor]] makes it from {{parchment.leather}} [[good:leather|Leather]] in the [[building:work_tailor_00|Tailor's Workshop 1]] already, without any experience, just like [[good:shoes|Shoes]]. Every nation makes it. The Parchment switch of the Assistant hands it to workers whose trade gains experience, never to soldiers, [[job:carrier|Carriers]], [[job:trader|Merchants]], [[job:priest|Priests]] or [[job:scout|Scouts]].",
+            "A [[good:parchment|Parchment]] in the bag makes every work of its bearer's trade and every fight count ×{{parchment.factor}}. The coin drill and the [[building:school|School]] stay as they are. On vehicles it raises only the efficiency, and requirements count as usual.",
+            'It wears by the experience it adds, so it lasts as long in every trade: {{parchment.wood}} trees, {{parchment.craft}} pieces of clay or quarrystone, {{parchment.workshop}} workshop cycles or {{parchment.build}} hammer strokes. In fights it adds about {{parchment.fight}} points. A second Parchment in the same bag waits until the first is used up.',
+            "The [[job:sewer|Tailor]] makes it from {{parchment.leather}} [[good:leather|Leather]] in the [[building:work_tailor_00|Tailor's Workshop 1]] already, without any experience, just like [[good:shoes|Shoes]]. Every nation makes it. The Parchment switch of the Assistant hands it to civilians, soldiers and workers whose trade gains experience, never to [[job:carrier|Carriers]], [[job:trader|Merchants]], [[job:priest|Priests]] or [[job:scout|Scouts]].",
           ],
         },
         {
@@ -167,6 +167,9 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           p: 'The more points, the slower battle adds them: at {{combat.fightGainSamplePoints}} points blows and shots, dealt and taken, give {{combat.fightGainSamplePct}}% of their points, and just short of a full counter {{combat.fightGainAtFullPct}}%. The coin drill always gives its full {{coinDrill.points}} points.',
+        },
+        {
+          p: 'With a [[good:parchment|Parchment]] in the bag fighting gives ×{{parchment.factor}} points until the Parchment is used up: it adds about {{parchment.fight}}. The coin drill stays as it is.',
         },
         {
           p: '[[tribe:1|Vikings]] gain combat points ×{{nation.viking.fightXpFactor}}.',

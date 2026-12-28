@@ -7,15 +7,15 @@ import { applyEquipWear } from './wear.js';
 
 const PERCENT = 100;
 
-/** The live misc good that raises a bearer's job experience: its slot, its percent and its rated uses, each
- *  one raw experience point it adds. */
+/** The live misc good that raises a bearer's experience: its slot, its percent and its rated uses, each one
+ *  raw point of job experience it adds. */
 export interface ExperienceRaise {
   readonly slot: number;
   readonly pct: number;
   readonly uses: number;
 }
 
-/** The first live misc slot of `e` whose good raises job experience (`workExperiencePct`), so a second
+/** The first live misc slot of `e` whose good raises experience (`experienceGainPct`), so a second
  *  copy adds nothing; undefined when none is carried. */
 export function carriedExperienceRaise(
   world: World,
@@ -28,14 +28,14 @@ export function carriedExperienceRaise(
     const held = misc[slot];
     if (held == null || held.degreeOfUse >= ONE) continue;
     const equip = contentIndex(content).goods.get(held.goodType)?.equip;
-    const pct = equip?.workExperiencePct;
+    const pct = equip?.experienceGainPct;
     if (pct === undefined || equip?.uses === undefined) continue;
     return { slot, pct, uses: equip.uses };
   }
   return undefined;
 }
 
-/** A work's raw experience `amount` at `pct` percent, truncating. */
+/** A gain's raw experience `amount` at `pct` percent, truncating. */
 export function raisedExperience(amount: number, pct: number): number {
   return Math.trunc((amount * pct) / PERCENT);
 }
@@ -51,8 +51,8 @@ export function worksPerExperienceRaise(added: number, uses: number): number {
   return Math.ceil(ONE / raiseWear(added, uses));
 }
 
-/** Wear the raising good of `raise` by the `added` raw experience points it gave; it breaks once it has
- *  added its rated uses. */
+/** Wear the raising good of `raise` by the `added` raw points of job experience it gave, or what a fight gain
+ *  counts as; it breaks once it has added its rated uses. */
 export function spendExperienceRaise(world: World, e: Entity, raise: ExperienceRaise, added: number): void {
   if (added <= 0) return;
   applyEquipWear(world, e, 'misc', raise.slot, raiseWear(added, raise.uses));

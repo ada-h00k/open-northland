@@ -40,6 +40,9 @@ const CARRIERS: ReadonlySet<ResidentKind> = new Set([...MEN, 'hero']);
 /** The men whose company bar falls: a fighter's does not. */
 const SOCIABLE: ReadonlySet<ResidentKind> = new Set(['worker', 'civilian']);
 
+/** The {@link SeatPerson.fightPct} of full fight experience. */
+const FULL_FIGHT_PCT = 100;
+
 /** Whether an item does something for a person. */
 type Helps = (person: SeatPerson) => boolean;
 
@@ -101,9 +104,12 @@ function carriedHelp(content: ContentSet): CarriedHelp {
     burningShots: (person) => fighter(person) && armedWith(person, shooting),
     // A hero may throw one too, but the assistant hands heroes nothing, so none counts as missing it.
     thrown: (person) => person.kind === 'soldier' && armedWith(person, throwing),
-    workExperiencePct: (person) =>
-      person.kind === 'worker' &&
+    // As with a throw, no hero counts as missing one; nor does a soldier with full fight experience.
+    experienceGainPct: (person) =>
+      person.kind !== 'hero' &&
+      man(person) &&
       person.jobType !== null &&
+      person.fightPct !== FULL_FIGHT_PCT &&
       systems.experienceRaiseHelpsJob(content, person.jobType),
   };
   const effects = Object.entries(byEffect) as [CarriedEffect, Helps][];

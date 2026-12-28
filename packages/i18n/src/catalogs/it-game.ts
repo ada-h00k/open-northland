@@ -1284,7 +1284,7 @@ export const itGame = {
       doses: 'Colpi avvelenati: {count}',
       shots: '{count} tiri',
       mend: 'Cura il {pct}% di salute in {seconds} s',
-      workExperience: 'Esperienza di mestiere ×{times}',
+      experienceGain: 'Esperienza di lavoro e combattimento ×{times}',
       applications: 'Usi: {count}',
       lasting: 'Non si consuma mai',
       portions: '{count} porzioni',
@@ -1807,7 +1807,7 @@ export const itGame = {
       workTip: 'Aiuto nella distribuzione del lavoro.',
       supplies: 'Scorte',
       suppliesTip:
-        "Cibo, idromele e pozioni. Uno di ogni tipo per uomo; chi ha una pozione piccola non viene mandato a prendere quella grande. Il cibo va solo ai soldati e, insieme all'idromele, nella loro bisaccia diventa provviste.",
+        "Cibo, idromele, pozioni e pergamene. Uno di ogni tipo per uomo; chi ha una pozione piccola non viene mandato a prendere quella grande. Il cibo va solo ai soldati e, insieme all'idromele, nella loro bisaccia diventa provviste.",
       charms: 'Amuleti',
       charmsTip: 'Uno di ogni tipo per uomo. Un amuleto non si consuma mai.',
       shortage: {
@@ -1959,7 +1959,7 @@ export const itGame = {
         },
         giveParchment: {
           label: 'Pergamena',
-          tip: "I lavoratori il cui mestiere accumula esperienza prendono una Pergamena dal magazzino. Aumenta l'esperienza del loro lavoro finché non si consuma. Soldati, trasportatori, mercanti, sacerdoti ed esploratori non la ricevono.",
+          tip: "Gli uomini senza Pergamena ne prendono una dal magazzino. Aumenta l'esperienza del lavoro e del combattimento finché non si consuma. Non accelera l'addestramento a monete. Trasportatori, mercanti, sacerdoti ed esploratori non la ricevono.",
         },
         upgradeTools: {
           label: 'Sostituisci quelli di legno',

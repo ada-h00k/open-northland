@@ -43,7 +43,7 @@ function bagContent(): ContentSet {
       ...base.goods,
       bagged(HEALING, { restorePct: { healthMax: 50 } }),
       bagged(BURNING, { burningShots: true }),
-      bagged(LESSON, { workExperiencePct: 150 }),
+      bagged(LESSON, { experienceGainPct: 150 }),
       bagged(COMPANY, { companyHoldSeconds: 600, stopsToDrink: true }),
       bagged(OTHER, { damageDealtPct: 10 }),
       bagged(BITE, { soldierOnly: true, restorePct: { hunger: 40 } }),

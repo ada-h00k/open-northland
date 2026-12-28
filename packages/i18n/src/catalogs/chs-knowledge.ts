@@ -193,7 +193,7 @@ export const chsKnowledge = {
       holdsNeeds: '体力和耐力不再下降',
       soldierOnly: '只有士兵可以携带',
       mend: '{seconds}秒内+{pct}%生命值',
-      workExperience: '职业经验×{factor}',
+      experienceGain: '工作和战斗经验×{factor}',
       dealt: '伤害×{factor}',
       taken: '受到伤害×{factor}',
       critical: '{chance}%几率造成×{factor}伤害',

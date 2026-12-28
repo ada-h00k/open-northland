@@ -517,7 +517,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             '建築射出的每一箭都由躲在裡面的某個人射出。沒有經驗時，他的箭有{{aim.basePct}}%正中目標。每一點防守經驗增加1%，滿{{defence.capPoints}}點時為{{defence.capPct}}%。',
             '對靠近建築中心的敵人，每一箭都會射中。離得更遠就要看命中率，大型建築的外牆邊也是如此。',
-            '射傷目標的一箭給射手{{defence.arrowPoints}}點，射中建築、[[article:walls|木柵欄]]或[[article:vehicles|載具]]的給其中的{{combat.fightStructurePct}}%。點數越多，增長越慢。',
+            '射傷目標的一箭給射手{{defence.arrowPoints}}點，射中建築、[[article:walls|木柵欄]]或[[article:vehicles|載具]]的給其中的{{combat.fightStructurePct}}%。點數越多，增長越慢。包裡有[[good:parchment|羊皮紙]]時，射手得×{{parchment.factor}}點。',
             '[[article:exp-combat|戰鬥經驗]]更高的人，例如[[job:hunter|獵人]]或退役士兵，用戰鬥經驗瞄準。',
             '防守經驗顯示在居民視窗的「防守」一行，不會變成戰鬥經驗。',
             '疲勞不影響躲藏者的命中率。',
@@ -829,7 +829,7 @@ export const MILITARY: ArticleGroup = {
           h: '命中率',
         },
         {
-          p: '命中率增長與弓手相同：[[article:aim|命中與射擊]]。在{{catapult.max}}格處，未命中的石彈偏離目標：0次命中時最多{{stone.spread.0}}格，25次{{stone.spread.25}}格，50次{{stone.spread.50}}格。石彈不會落到射程之外：本會飛出射程的石彈改為落在目標前方。命中{{aim.noSpreadPoints}}次起落在目標上。命中次數歸指揮官：每發造成損傷的石彈都算，打建築也算，但即使打中多個目標也只算一次。',
+          p: '命中率增長與弓手相同：[[article:aim|命中與射擊]]。在{{catapult.max}}格處，未命中的石彈偏離目標：0次命中時最多{{stone.spread.0}}格，25次{{stone.spread.25}}格，50次{{stone.spread.50}}格。石彈不會落到射程之外：本會飛出射程的石彈改為落在目標前方。命中{{aim.noSpreadPoints}}次起落在目標上。命中次數歸指揮官：每發造成損傷的石彈都算，打建築也算，但即使打中多個目標也只算一次。指揮官包裡有[[good:parchment|羊皮紙]]時，每發按×{{parchment.factor}}計算。',
         },
         {
           h: '投石機的姿態',

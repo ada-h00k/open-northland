@@ -65,7 +65,7 @@ export function weaponEffectClauses(weapon: {
 /** The rated uses the HUD counts for a good; an experience raise's are raw experience points, which its
  *  condition shows instead. */
 export function countedUsesOf(equip: EquipClass | undefined): number | undefined {
-  return equip?.workExperiencePct === undefined ? equip?.uses : undefined;
+  return equip?.experienceGainPct === undefined ? equip?.uses : undefined;
 }
 
 /** Whether a carried good is eaten on a stop, so its uses are portions rather than sips. */
@@ -155,8 +155,8 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   if (mend !== undefined) {
     parts.push(formatMessage(copy.mend, { pct: mend.healthMaxPct, seconds: mend.seconds }));
   }
-  if (equip.workExperiencePct !== undefined) {
-    parts.push(formatMessage(copy.workExperience, { times: equip.workExperiencePct / WHOLE_PCT }));
+  if (equip.experienceGainPct !== undefined) {
+    parts.push(formatMessage(copy.experienceGain, { times: equip.experienceGainPct / WHOLE_PCT }));
   }
   if (parts.length === 0) return '';
   const uses = countedUsesOf(equip);

@@ -1203,7 +1203,7 @@ export const chsGame = {
       doses: '带毒攻击次数：{count}',
       shots: '{count} 箭',
       mend: '{seconds}秒内恢复{pct}%生命值',
-      workExperience: '职业经验×{times}',
+      experienceGain: '工作和战斗经验×{times}',
       applications: '可用{count}次',
       lasting: '永不损耗',
       portions: '{count} 份',
@@ -1703,7 +1703,7 @@ export const chsGame = {
       workTip: '协助分配工作。',
       supplies: '补给',
       suppliesTip:
-        '食物、蜂蜜酒和药水。每人每种一份；已有小瓶药水的人不会被派去领大瓶。食物只发给士兵，它和蜂蜜酒会在士兵的行囊里合成干粮。',
+        '食物、蜂蜜酒、药水和羊皮纸。每人每种一份；已有小瓶药水的人不会被派去领大瓶。食物只发给士兵，它和蜂蜜酒会在士兵的行囊里合成干粮。',
       charms: '护符',
       charmsTip: '每人每种一个。护符永不消耗。',
       shortage: {
@@ -1844,7 +1844,7 @@ export const chsGame = {
         },
         giveParchment: {
           label: '羊皮纸',
-          tip: '会积累经验的职业的工人从仓库领取羊皮纸。它增加工作所得的经验，直到用完。士兵、搬运工、商人、祭司和侦察兵不会领取。',
+          tip: '没有羊皮纸的男人从仓库领取一张。它增加工作和战斗所得的经验，直到用完。它不会加快金币操练。搬运工、商人、祭司和侦察兵不会领取。',
         },
         upgradeTools: {
           label: '替换木质工具',

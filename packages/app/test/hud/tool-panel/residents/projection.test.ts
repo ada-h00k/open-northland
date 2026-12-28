@@ -187,7 +187,7 @@ describe('residents projection', () => {
     expect(rows.get(3)?.lacks).toEqual(['home']); // a woman wears nothing, so she lacks no worn good
     expect(rows.get(4)?.lacks).toEqual([]); // a child is housed and dressed through its parents
     expect(rows.get(5)?.lacks).toEqual(['home', 'partner', 'children']);
-    expect(rows.get(6)?.lacks).toEqual(['shoes', 'weapon']);
+    expect(rows.get(6)?.lacks).toEqual(['shoes', 'parchment', 'weapon']);
     expect(rows.get(7)?.lacks).toEqual([]); // a hero keeps the fixed gear of its class
     expect(rows.get(8)?.lacks).not.toContain('tool');
     expect(rows.get(10)?.lacks).toContain('tool');
@@ -198,7 +198,7 @@ describe('residents projection', () => {
     expect(rows.get(9)?.missing).toEqual([]); // the assistant plans no jobless settler
   });
 
-  it('asks a parchment only of the trades that learn at work', () => {
+  it('asks a parchment of soldiers, civilians and the trades that learn at work', () => {
     const packed = {
       Equipment: { ...NO_GEAR, misc: [held(GOOD_PARCHMENT), held(GOOD_AMULET_FROST), null, null] },
     };
@@ -211,7 +211,7 @@ describe('residents projection', () => {
       person(6, JOB_HERO),
     ]);
     expect([...rows.values()].filter((row) => row.lacks.includes('parchment')).map((row) => row.id)).toEqual([
-      1,
+      1, 4, 5,
     ]);
     expect(rows.get(2)?.carries).toEqual(['giveParchment', 'amulet_frost']);
   });

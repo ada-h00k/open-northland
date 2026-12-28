@@ -86,9 +86,9 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers ×{{parchment.factor}}. Kampferfahrung, Münzdrill und [[building:school|Schule]] bleiben, wie sie sind. Beim Fahrzeugbau hebt es nur die Leistung, die Voraussetzungen zählen wie sonst.',
-            'Es nutzt sich mit der Erfahrung ab, die es hinzufügt, und reicht so in jedem Beruf gleich lange: {{parchment.wood}} Bäume, {{parchment.craft}} Stück Lehm oder Bruchstein, {{parchment.workshop}} Werkstattzyklen oder {{parchment.build}} Hammerschläge. Ein zweites Pergament in derselben Tasche wartet, bis das erste verbraucht ist.',
-            'Der [[job:sewer|Näher]] fertigt es aus {{parchment.leather}} [[good:leather|Leder]] schon in der [[building:work_tailor_00|Näherei (Stufe 1)]], ohne Erfahrung, genau wie [[good:shoes|Schuhe]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Arbeitern, deren Beruf Erfahrung sammelt, nie Soldaten, [[job:carrier|Trägern]], [[job:trader|Händlern]], [[job:priest|Priestern]] oder [[job:scout|Kundschaftern]].',
+            'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers und jeder Kampf ×{{parchment.factor}}. Münzdrill und [[building:school|Schule]] bleiben, wie sie sind. Beim Fahrzeugbau hebt es nur die Leistung, die Voraussetzungen zählen wie sonst.',
+            'Es nutzt sich mit der Erfahrung ab, die es hinzufügt, und reicht so in jedem Beruf gleich lange: {{parchment.wood}} Bäume, {{parchment.craft}} Stück Lehm oder Bruchstein, {{parchment.workshop}} Werkstattzyklen oder {{parchment.build}} Hammerschläge. Im Kampf fügt es etwa {{parchment.fight}} Punkte hinzu. Ein zweites Pergament in derselben Tasche wartet, bis das erste verbraucht ist.',
+            'Der [[job:sewer|Näher]] fertigt es aus {{parchment.leather}} [[good:leather|Leder]] schon in der [[building:work_tailor_00|Näherei (Stufe 1)]], ohne Erfahrung, genau wie [[good:shoes|Schuhe]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Zivilisten, Soldaten und Arbeitern, deren Beruf Erfahrung sammelt, nie [[job:carrier|Trägern]], [[job:trader|Händlern]], [[job:priest|Priestern]] oder [[job:scout|Kundschaftern]].',
           ],
         },
         {
@@ -167,6 +167,9 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           p: 'Je mehr Punkte, desto langsamer kommen im Kampf neue hinzu: bei {{combat.fightGainSamplePoints}} Punkten bringen ausgeteilte und erlittene Schläge und Schüsse {{combat.fightGainSamplePct}}% ihrer Punkte, kurz vor dem vollen Zähler {{combat.fightGainAtFullPct}}%. Das Exerzieren bringt immer die vollen {{coinDrill.points}} Punkte.',
+        },
+        {
+          p: 'Mit einem [[good:parchment|Pergament]] in der Tasche bringt der Kampf ×{{parchment.factor}} Punkte, bis es verbraucht ist: Es fügt etwa {{parchment.fight}} hinzu. Am Münzdrill ändert es nichts.',
         },
         {
           p: '[[tribe:1|Wikinger]] sammeln im Kampf ×{{nation.viking.fightXpFactor}} Punkte.',

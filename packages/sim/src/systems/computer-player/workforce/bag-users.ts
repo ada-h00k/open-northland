@@ -11,7 +11,7 @@ import { formingPlaceIn } from '../../equipment/forming.js';
 import { isMeleeFighter } from '../../equipment/melee-fighter.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { heldJobOf, isFighterJob, isSoldier, mayChangeEquipment } from '../../readviews/index.js';
-import { drinkEquivalents, experienceRaiseHelpsJob } from '../../settlers/planner/assistant-grants.js';
+import { drinkEquivalents, learnsAtWork } from '../../settlers/planner/assistant-grants.js';
 
 /** How the seat's men stand to a good they carry in the bag. */
 export interface BagUse {
@@ -27,8 +27,8 @@ const NO_USE: BagUse = { users: 0, carrying: 0 };
 type Serves = (world: World, ctx: SystemContext, e: Entity) => boolean;
 
 /**
- * The {@link BagUse} of `good` over `player`'s people, by the takers the assistant hands it to: a battle good
- * by its soldiers, a raise of job experience by the trades it helps, a company drink by the men who are no
+ * The {@link BagUse} of `good` over `player`'s people, by the takers the seat hands it to: a battle good by
+ * its soldiers, an experience raise by the trades that learn at work, a company drink by the men who are no
  * fighters, anything else by every man. Costs the seat's fighters for a battle good, its people at home for
  * another; read each good once per decision.
  */
@@ -74,10 +74,11 @@ function ofSoldiers(serves: Serves): Serves {
 }
 
 function civilTest(content: ContentSet, equip: EquipClass): Serves {
-  if (equip.workExperiencePct !== undefined)
+  // The seat hands it to its workers alone (`grants.ts`).
+  if (equip.experienceGainPct !== undefined)
     return (world, _ctx, e) => {
       const job = heldJobOf(world, content, e);
-      return job !== null && experienceRaiseHelpsJob(content, job);
+      return job !== null && learnsAtWork(content, job);
     };
   if (equip.companyHoldSeconds !== undefined)
     return (world, _ctx, e) => !isFighterJob(content, heldJobOf(world, content, e));

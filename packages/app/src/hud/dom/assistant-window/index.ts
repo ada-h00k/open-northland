@@ -175,18 +175,17 @@ const NOTE_GLYPH: Readonly<Record<StatusNoteKey, string>> = {
   needsSoldierOrMan: GLYPH.addPerson,
   needsRecruitWeapon: GLYPH.blade,
 };
-/** Iron tools before wooden ones, as the assistant hands them out, then the parchment and the thrown goods. */
+/** Iron tools before wooden ones, as the assistant hands them out, then the thrown goods. */
 const GEAR_ORDER: readonly GiveSwitchId[] = [
   'giveBoots',
   'giveIronTools',
   'giveWoodenTools',
-  'giveParchment',
   'giveJavelins',
   'giveThrowingAxes',
 ];
 /** The supplies: a soldier's food and the mead that makes it provisions, as the assistant hands them out,
- *  then beer, the healing potions and the balm, and last the fighters' draughts, the archers' fire and the
- *  poison. */
+ *  then beer, the healing potions, the balm and the parchment, and last the fighters' draughts, the archers'
+ *  fire and the poison. */
 const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveFood',
   'giveMead',
@@ -194,6 +193,7 @@ const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveSpice',
   'giveHealingPotions',
   'giveHealingBalm',
+  'giveParchment',
   'giveBerserkerBrew',
   'giveAgility',
   'giveGreekFire',
@@ -562,9 +562,9 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     return `${formatMessage(copy.shortage.lacking, { count: lacking })}${split}. ${covered}`;
   };
   /** A give row: the first good's icon with the stock of every good the switch grants and the men its
-   *  current choice would still dress (nobody while it is off, its chosen groups alone for a drink and an
-   *  amulet), and either an on/off switch or, for a drink and an amulet, one switch per group. The row
-   *  of a battle draught and of a thrown good carries its weapon line. */
+   *  current choice would still dress (nobody while it is off, its chosen groups alone for a good of
+   *  {@link AUDIENCE_SWITCH_IDS}), and either an on/off switch or, for such a good, one switch per group.
+   *  The row of a battle draught and of a thrown good carries its weapon line. */
   const giveRow = (id: GiveSwitchId): HTMLElement => {
     const { art, count, lack } = goodArt(GIVE_SWITCH_GOODS[id][0], ROW_ICON_PX);
     const audience = AUDIENCE_SWITCH_IDS.includes(id);

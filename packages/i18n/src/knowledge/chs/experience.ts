@@ -76,9 +76,9 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            '包里有[[good:parchment|羊皮纸]]时，携带者本职业的每项工作按×{{parchment.factor}}计算。战斗经验、金币训练和[[building:school|学校]]不受影响。造载具时只提高效率，解锁条件照常计算。',
-            '它随所加经验消耗，因此在各职业中持续得一样久：{{parchment.wood}}棵树、{{parchment.craft}}份黏土或石料、{{parchment.workshop}}个作坊周期或{{parchment.build}}次锤击。同一个包里的第二张羊皮纸要等第一张用完。',
-            '[[job:sewer|裁缝]]在[[building:work_tailor_00|一级裁缝铺]]即可用{{parchment.leather}}份[[good:leather|皮革]]制作，无需经验，与[[good:shoes|鞋子]]相同。每个民族都能制作。助手的羊皮纸开关只把它发给会积累经验的职业的工人，从不发给士兵、[[job:carrier|搬运工]]、[[job:trader|商人]]、[[job:priest|祭司]]或[[job:scout|侦察兵]]。',
+            '包里有[[good:parchment|羊皮纸]]时，携带者本职业的每项工作和每场战斗按×{{parchment.factor}}计算。金币操练和[[building:school|学校]]不受影响。造载具时只提高效率，解锁条件照常计算。',
+            '它随所加经验消耗，因此在各职业中持续得一样久：{{parchment.wood}}棵树、{{parchment.craft}}份黏土或石料、{{parchment.workshop}}个作坊周期或{{parchment.build}}次锤击。在战斗中它约增加{{parchment.fight}}点。同一个包里的第二张羊皮纸要等第一张用完。',
+            '[[job:sewer|裁缝]]在[[building:work_tailor_00|一级裁缝铺]]即可用{{parchment.leather}}份[[good:leather|皮革]]制作，无需经验，与[[good:shoes|鞋子]]相同。每个民族都能制作。助手的羊皮纸开关把它发给平民、士兵和会积累经验的职业的工人，从不发给[[job:carrier|搬运工]]、[[job:trader|商人]]、[[job:priest|祭司]]或[[job:scout|侦察兵]]。',
           ],
         },
         {
@@ -152,6 +152,9 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           p: '点数越多，战斗中涨得越慢：到 {{combat.fightGainSamplePoints}} 点时，出手和挨打的每一击、每一箭只给原来 {{combat.fightGainSamplePct}}% 的点数，快满时只给 {{combat.fightGainAtFullPct}}%。金币操练始终给足 {{coinDrill.points}} 点。',
+        },
+        {
+          p: '包里有[[good:parchment|羊皮纸]]时，战斗所得点数为×{{parchment.factor}}，直到羊皮纸用完：它约增加{{parchment.fight}}点。金币操练不受影响。',
         },
         {
           p: '[[tribe:1|维京人]]在战斗中获得 ×{{nation.viking.fightXpFactor}} 的点数。',

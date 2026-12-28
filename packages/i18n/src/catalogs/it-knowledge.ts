@@ -212,7 +212,7 @@ export const itKnowledge = {
       holdsNeeds: 'energia e resistenza non calano',
       soldierOnly: 'lo porta solo un soldato',
       mend: '+{pct}% di salute in {seconds} s',
-      workExperience: 'Esperienza di mestiere ×{factor}',
+      experienceGain: 'Esperienza di lavoro e combattimento ×{factor}',
       dealt: 'Danno ×{factor}',
       taken: 'Danno subito ×{factor}',
       critical: '{chance}% di probabilità di un colpo ×{factor}',

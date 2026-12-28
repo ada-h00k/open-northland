@@ -653,11 +653,6 @@ export const SETTLERS: ArticleGroup = {
                 'pracujący z Drewnianym Narzędziem, gdy Żelazne Narzędzia są włączone',
               ],
               [
-                '[[good:parchment|Pergamin]]',
-                'wyłączony',
-                'Pracownicy, których zawód zdobywa doświadczenie (bez Tragarzy i Kupców)',
-              ],
-              [
                 '[[good:javelin|Oszczep]]',
                 'wyłączony',
                 'Żołnierze z mieczem lub włócznią, Łucznicy i Kusznicy po włączeniu ich broni',
@@ -672,6 +667,11 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:spice|Przyprawy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['Mikstury Lecznicze', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:balm_heal|Balsam Leczniczy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
+              [
+                '[[good:parchment|Pergamin]]',
+                'wyłączony',
+                'Cywile, Pracownicy (bez Tragarzy, Kupców, Kapłanów i Zwiadowców), Żołnierze',
+              ],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               ['[[good:potion_agility|Mikstura Zwinności]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               ['[[good:greek_fire|Ogień Grecki]]', 'wyłączony', 'Łucznicy i Kusznicy'],
@@ -695,7 +695,7 @@ export const SETTLERS: ArticleGroup = {
               ['Zbieracze automatycznie przenoszą flagę', 'wyłączony', '[[job:collector|Zbieracz]] z flagą'],
               ['Zakładaj rodziny', 'wyłączony', 'bezdomna kobieta, kobieta z domem, wyprowadzona rodzina'],
             ],
-            foot: 'Przy Miodzie Pitnym, miksturach, Balsamie Leczniczym i amuletach przyciski "Cywile" (bez zawodu), "Pracownicy" i "Żołnierze" wybierają odbiorców; gdy wszystkie są wyłączone, wyłączony jest cały przełącznik. Wyłączenie nie odbiera tego, co już wydano. Gdy towar wyłączonego przełącznika leży w magazynie i komuś go brakuje, przypomni o nim powiadomienie, a o fladze wtedy, gdy Zbieraczowi skończy się przy niej surowiec. Wiersz towaru, którego twój naród nie wytwarza, jak Wywar Berserkera poza Wikingami, widać tylko wtedy, gdy masz go w magazynie.',
+            foot: 'Przy Miodzie Pitnym, miksturach, Balsamie Leczniczym, Pergaminie i amuletach przyciski "Cywile" (bez zawodu), "Pracownicy" i "Żołnierze" wybierają odbiorców; gdy wszystkie są wyłączone, wyłączony jest cały przełącznik. Wyłączenie nie odbiera tego, co już wydano. Gdy towar wyłączonego przełącznika leży w magazynie i komuś go brakuje, przypomni o nim powiadomienie, a o fladze wtedy, gdy Zbieraczowi skończy się przy niej surowiec. Wiersz towaru, którego twój naród nie wytwarza, jak Wywar Berserkera poza Wikingami, widać tylko wtedy, gdy masz go w magazynie.',
           },
         },
         {

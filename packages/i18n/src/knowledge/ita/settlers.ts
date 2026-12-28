@@ -666,11 +666,6 @@ export const SETTLERS: ArticleGroup = {
                 'un lavoratore con un attrezzo di legno, se «Attrezzi di ferro» è acceso',
               ],
               [
-                '[[good:parchment|Pergamena]]',
-                'spento',
-                'lavoratori il cui mestiere accumula esperienza (non trasportatori e mercanti)',
-              ],
-              [
                 '[[good:javelin|Giavellotto]]',
                 'spento',
                 'Soldati con spada o lancia, arcieri e balestrieri se la loro arma è attivata',
@@ -686,6 +681,11 @@ export const SETTLERS: ArticleGroup = {
               ['Pozioni di guarigione', 'spento', 'civili, lavoratori, soldati'],
               ['[[good:beer|Birra]]', 'spento', 'civili, lavoratori (mai i soldati)'],
               ['[[good:balm_heal|Balsamo curativo]]', 'spento', 'civili, lavoratori, soldati'],
+              [
+                '[[good:parchment|Pergamena]]',
+                'spento',
+                'civili, lavoratori (non trasportatori, mercanti, sacerdoti ed esploratori), soldati',
+              ],
               [
                 '[[good:potion_berserker|Infuso del berserker]]',
                 'spento',
@@ -720,7 +720,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['Fonda famiglie', 'spento', 'donna senza casa, donna con una casa, famiglia trasferita'],
             ],
-            foot: "Per idromele, pozioni, balsamo curativo e amuleti, i pulsanti «Civili» (senza mestiere), «Lavoratori» e «Soldati» scelgono chi li riceve; con tutti e tre spenti, l'interruttore è spento. Spegnerne uno non ritira nulla. Un avviso ti ricorda un interruttore spento quando il suo bene è in magazzino e a qualcuno manca, e quello della bandierina quando un estrattore esaurisce le risorse vicino alla sua bandierina. La riga di un bene che il tuo popolo non produce, come l'Infuso del berserker fuori dai Vichinghi, compare solo finché ne hai in magazzino.",
+            foot: "Per idromele, pozioni, balsamo curativo, pergamena e amuleti, i pulsanti «Civili» (senza mestiere), «Lavoratori» e «Soldati» scelgono chi li riceve; con tutti e tre spenti, l'interruttore è spento. Spegnerne uno non ritira nulla. Un avviso ti ricorda un interruttore spento quando il suo bene è in magazzino e a qualcuno manca, e quello della bandierina quando un estrattore esaurisce le risorse vicino alla sua bandierina. La riga di un bene che il tuo popolo non produce, come l'Infuso del berserker fuori dai Vichinghi, compare solo finché ne hai in magazzino.",
           },
         },
         {

@@ -464,19 +464,50 @@ function nationFightUnits(units: number, pct: number): number {
   return Math.floor((2 * units * pct + PERCENT) / (2 * PERCENT));
 }
 
-/** Accrue this blow's `units` on settler `e`'s personal counter: scaled by his nation's
- *  `fightExperiencePct` ({@link nationFightUnits}), then slowed by what the counter already holds. */
+/** Accrue this blow's `units` on settler `e`'s personal counter, scaled by his nation's
+ *  `fightExperiencePct` ({@link nationFightUnits}). */
 function accruePersonalFight(world: World, ctx: SystemContext, e: Entity, units: number): void {
   const tribe = world.get(e, Settler).tribe;
   const gain = nationFightUnits(units, fightExperiencePctOf(ctx.content, tribe));
-  const held = world.tryGet(e, SettlerProgress)?.experience.get(FIGHT_EXPERIENCE_TYPE.PERSONAL) ?? 0;
-  accrueExperience(
-    world,
-    e,
-    FIGHT_EXPERIENCE_TYPE.PERSONAL,
-    slowedFightUnits(gain, held),
-    FIGHT_EXPERIENCE_FULL_UNITS,
-  );
+  accrueFight(world, ctx, e, FIGHT_EXPERIENCE_TYPE.PERSONAL, gain, FIGHT_EXPERIENCE_FULL_UNITS);
+}
+
+/** The rated uses of a carried raise (the parchment's {@link carriedExperienceRaise}) that each stored fight
+ *  unit it adds spends, 336 a point: full fight experience takes about what mastering a trade does, so the
+ *  good adds the same share of either. Our rule. */
+export const RAISE_USES_PER_FIGHT_UNIT = 7;
+/** The same for a raw point of the catapult bucket, whose aim is full at about as many points as the
+ *  personal counter. */
+const RAISE_USES_PER_CATAPULT_POINT = RAISE_USES_PER_FIGHT_UNIT * FIGHT_EXPERIENCE_UNITS_PER_POINT;
+
+/** Accrue `earned` on the fight `counter` of `e` under `limit`, at the percent a carried raise gives; the raise
+ *  spends `usesEach` for every unit it added. */
+function accrueRaised(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  counter: number,
+  earned: number,
+  limit: number,
+  usesEach: number,
+): void {
+  const raise = carriedExperienceRaise(world, ctx.content, e);
+  const gained = accrueExperience(world, e, counter, raisedExperience(earned, raise?.pct ?? PERCENT), limit);
+  if (raise !== undefined) spendExperienceRaise(world, e, raise, (gained - earned) * usesEach);
+}
+
+/** Accrue a fight gain of `units` on `counter` of `e` under `limit`: slowed by what the counter holds, then
+ *  raised by what he carries. */
+function accrueFight(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  counter: number,
+  units: number,
+  limit: number,
+): void {
+  const held = world.tryGet(e, SettlerProgress)?.experience.get(counter) ?? 0;
+  accrueRaised(world, ctx, e, counter, slowedFightUnits(units, held), limit, RAISE_USES_PER_FIGHT_UNIT);
 }
 
 /**
@@ -500,7 +531,7 @@ function earnsFightExperience(world: World, ctx: SystemContext, e: Entity): bool
  * per hit under {@link CATAPULT_EXPERIENCE_MAX}; the personal counter gains the blow time of `clipTicks`,
  * the attacker's own attack clip, at the `delivery`'s rate and the `target`'s share
  * ({@link strikerFightUnits}), cut to this blow's `share` of the clip and slowed by what it holds
- * ({@link slowedFightUnits}), under {@link FIGHT_EXPERIENCE_FULL_UNITS}.
+ * ({@link slowedFightUnits}), under {@link FIGHT_EXPERIENCE_FULL_UNITS}. A carried raise adds to either.
  */
 export function grantFightExperience(
   world: World,
@@ -516,7 +547,15 @@ export function grantFightExperience(
   if (!earnsFightExperience(world, ctx, attacker)) return;
   const bucket = fightExperienceTypeFor(weaponMainType);
   if (bucket === FIGHT_EXPERIENCE_TYPE.CATAPULT) {
-    accrueExperience(world, attacker, bucket, CATAPULT_EXPERIENCE_PER_HIT, CATAPULT_EXPERIENCE_MAX);
+    accrueRaised(
+      world,
+      ctx,
+      attacker,
+      bucket,
+      CATAPULT_EXPERIENCE_PER_HIT,
+      CATAPULT_EXPERIENCE_MAX,
+      RAISE_USES_PER_CATAPULT_POINT,
+    );
   } else if (bucket === FIGHT_EXPERIENCE_TYPE.PERSONAL) {
     const rate = delivery === 'melee' ? MELEE_BLOW_POINTS_RATE : SHOT_POINTS_RATE;
     accruePersonalFight(
@@ -567,19 +606,13 @@ export function grantDefenceExperience(
   target: FightBlowTarget,
 ): void {
   if (!earnsFightExperience(world, ctx, defender)) return;
-  const held = world.tryGet(defender, SettlerProgress)?.experience.get(DEFENCE_TRACK) ?? 0;
   const bonusPct = Math.max(PERCENT, fightExperiencePctOf(ctx.content, world.get(defender, Settler).tribe));
   const gain = nationFightUnits(strikerFightUnits(DEFENCE_SHOT_POINTS_RATE, clipTicks, target), bonusPct);
-  accrueExperience(
-    world,
-    defender,
-    DEFENCE_TRACK,
-    slowedFightUnits(gain, held),
-    DEFENCE_EXPERIENCE_FULL_UNITS,
-  );
+  accrueFight(world, ctx, defender, DEFENCE_TRACK, gain, DEFENCE_EXPERIENCE_FULL_UNITS);
 }
 
 /** Add a coin drill's `points` to `settler`'s personal fight counter, capped at {@link FIGHT_EXPERIENCE_FULL}.
+ *  A carried raise adds nothing to them. Owner's ruling.
  *  A script that bars him from getting better (`MISSIONS.md`, behaviour bit 11) bars this too. */
 export function grantDrillPoints(world: World, settler: Entity, points: number): void {
   accrueExperience(

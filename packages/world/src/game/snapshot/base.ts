@@ -285,6 +285,13 @@ export function settlerExperienceOf(components: Readonly<Record<string, unknown>
   return progressPairs(components, 'experience');
 }
 
+/** What a settler holds on `track` alone, as {@link settlerExperienceOf} reads it. */
+export function settlerExperienceOn(components: Readonly<Record<string, unknown>>, track: number): number {
+  const pairs = (components.SettlerProgress as Record<string, unknown> | undefined)?.experience;
+  const pair = Array.isArray(pairs) ? pairs.find((entry) => entry?.[0] === track) : undefined;
+  return num(pair?.[1]) ?? 0;
+}
+
 /** `SettlerProgress.skill`, the work skill the efficiency curve reads, as {@link settlerExperienceOf}
  *  reads the experience. */
 export function settlerSkillOf(components: Readonly<Record<string, unknown>>): Map<number, number> {

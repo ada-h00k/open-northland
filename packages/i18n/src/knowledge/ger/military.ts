@@ -532,7 +532,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Jeden Pfeil aus einem Gebäude schießt eine der Personen, die sich drinnen verstecken. Ohne Erfahrung fliegen {{aim.basePct}}% ihrer Pfeile genau ins Ziel. Jeder Punkt Verteidigungserfahrung bringt 1% mehr, bei vollen {{defence.capPoints}} Punkten sind es {{defence.capPct}}%.',
             'Einen Feind nahe der Gebäudemitte trifft jeder Pfeil. Weiter weg zählt die Treffsicherheit, auch an den äußeren Mauern eines großen Gebäudes.',
-            'Ein Pfeil, der jemanden verwundet, bringt dem Schützen {{defence.arrowPoints}} Punkte, ein Treffer auf ein Gebäude, eine [[article:walls|Palisade]] oder ein [[article:vehicles|Fahrzeug]] {{combat.fightStructurePct}}% davon. Je mehr Punkte, desto langsamer kommen neue dazu.',
+            'Ein Pfeil, der jemanden verwundet, bringt dem Schützen {{defence.arrowPoints}} Punkte, ein Treffer auf ein Gebäude, eine [[article:walls|Palisade]] oder ein [[article:vehicles|Fahrzeug]] {{combat.fightStructurePct}}% davon. Je mehr Punkte, desto langsamer kommen neue dazu. Mit einem [[good:parchment|Pergament]] in der Tasche bekommt der Schütze ×{{parchment.factor}}.',
             'Wer mehr [[article:exp-combat|Kampferfahrung]] hat, etwa ein [[job:hunter|Jäger]] oder ein ehemaliger Soldat, zielt mit dieser.',
             'Die Verteidigungserfahrung zeigt das Siedlerfenster in der Zeile "Verteidigung". Sie wird nicht zu Kampferfahrung.',
             'Müdigkeit verschlechtert die Treffsicherheit der Versteckten nicht.',
@@ -854,7 +854,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Genauigkeit',
         },
         {
-          p: 'Die Genauigkeit steigt wie beim Bogenschützen: [[article:aim|Treffen und Schießen]]. Auf {{catapult.max}} Hexfeldern landet ein ungenauer Stein bei 0 Treffern bis {{stone.spread.0}} Hexfelder neben dem Ziel, bei 25 bis {{stone.spread.25}}, bei 50 bis {{stone.spread.50}}. Er landet nie außer Reichweite: Ein Stein, der über die Reichweite hinausfliegen würde, fällt stattdessen vor das Ziel. Ab {{aim.noSpreadPoints}} Treffern landet er im Ziel. Die Treffer sammelt der Kommandant: Es zählt jeder Stein, der etwas beschädigt hat, auch ein Gebäude, aber nur einmal, auch wenn er mehrere Ziele trifft.',
+          p: 'Die Genauigkeit steigt wie beim Bogenschützen: [[article:aim|Treffen und Schießen]]. Auf {{catapult.max}} Hexfeldern landet ein ungenauer Stein bei 0 Treffern bis {{stone.spread.0}} Hexfelder neben dem Ziel, bei 25 bis {{stone.spread.25}}, bei 50 bis {{stone.spread.50}}. Er landet nie außer Reichweite: Ein Stein, der über die Reichweite hinausfliegen würde, fällt stattdessen vor das Ziel. Ab {{aim.noSpreadPoints}} Treffern landet er im Ziel. Die Treffer sammelt der Kommandant: Es zählt jeder Stein, der etwas beschädigt hat, auch ein Gebäude, aber nur einmal, auch wenn er mehrere Ziele trifft. Mit einem [[good:parchment|Pergament]] in der Tasche des Kommandanten zählt jeder ×{{parchment.factor}}.',
         },
         {
           h: 'Katapultmodi',

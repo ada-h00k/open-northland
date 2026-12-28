@@ -212,7 +212,7 @@ export const deKnowledge = {
       holdsNeeds: 'Energie und Kondition sinken nicht',
       soldierOnly: 'Nur ein Soldat trägt ihn',
       mend: '+{pct}% Gesundheit über {seconds} s',
-      workExperience: 'Berufserfahrung ×{factor}',
+      experienceGain: 'Arbeits- und Kampferfahrung ×{factor}',
       dealt: 'Schaden ×{factor}',
       taken: 'Erlittener Schaden ×{factor}',
       critical: '{chance}% Chance auf ×{factor}',

@@ -15,17 +15,18 @@ import {
   isSettler,
   num,
   ownerPlayerOf,
+  settlerExperienceOn,
   settlerJobType,
   speciesOfComponents,
 } from './snapshot/index.js';
 
-/** How many of a seat's men a give switch would still dress: those in the switch's pool (the working
- *  trades for a tool, the learning trades for an experience raise, the soldiers for a soldier's good, a
- *  battle draught or a thrown good, every grown man otherwise) with room for its good and none of its goods, nor a good
- *  formed from them, carried, in all and by group; a good with a weapon line leaves out the soldiers whose
- *  weapon it does nothing for or its line turns off. Approximation of the assistant's pass, which also leaves a
- *  posted guard (for all but mead), a man on an errand and a rider where they are: a count that stays above
- *  zero may hold such men. */
+/** How many of a seat's men a give switch would still dress: those in the switch's pool with room for its
+ *  good and none of its goods, nor a good formed from them, carried, in all and by group. The pool is the
+ *  working trades for a tool; all but the trades that learn nothing and the soldiers who have learned all for
+ *  an experience raise; the soldiers for a soldier's good, a battle draught or a thrown good; every grown man
+ *  otherwise. A good with a weapon line leaves out the soldiers whose weapon it does nothing for or its line
+ *  turns off. Approximation of the assistant's pass, which also leaves a posted guard (for all but mead), a
+ *  man on an errand and a rider where they are: a count that stays above zero may hold such men. */
 export interface AssistantShortage {
   readonly lacking: number;
   readonly byGroup: Readonly<Record<AssistantGrantGroup, number>>;
@@ -79,9 +80,14 @@ function roomOf(e: EntitySnapshot): { open: Record<FilledSlot, boolean>; heldOpe
 /** The span of the job part of a {@link tallyKey}; content job ids sit far below it. */
 const JOB_KEY_SPAN = 2 ** 10;
 
-/** The key a man of `job` counts under: the job, and above it the weapon good he holds, if any. */
-function tallyKey(job: number, weapon: number | undefined): number {
-  return weapon === undefined ? job : job + (weapon + 1) * JOB_KEY_SPAN;
+/** Added to the {@link tallyKey} of a man with full fight experience, whom an experience raise teaches no
+ *  more in a fight; far above any weapon part. */
+const VETERAN_KEY = 2 ** 40;
+
+/** The key a man of `job` counts under: the job, above it the weapon good he holds, if any, and above both
+ *  {@link VETERAN_KEY}. */
+function tallyKey(job: number, weapon: number | undefined, veteran: boolean): number {
+  return job + (weapon === undefined ? 0 : (weapon + 1) * JOB_KEY_SPAN) + (veteran ? VETERAN_KEY : 0);
 }
 
 /** The job of a {@link tallyKey}; a monster's {@link speciesKey} is its own. */
@@ -91,7 +97,13 @@ function jobOfKey(key: number): number {
 
 /** The weapon good of a {@link tallyKey}, or undefined for a man who holds none. */
 function weaponOfKey(key: number): number | undefined {
-  return key < JOB_KEY_SPAN ? undefined : Math.floor(key / JOB_KEY_SPAN) - 1;
+  const held = key < 0 ? 0 : Math.floor((key % VETERAN_KEY) / JOB_KEY_SPAN);
+  return held === 0 ? undefined : held - 1;
+}
+
+function isVeteran(e: EntitySnapshot): boolean {
+  const held = settlerExperienceOn(e.components, systems.FIGHT_EXPERIENCE_TYPE.PERSONAL);
+  return held >= systems.FIGHT_EXPERIENCE_FULL_UNITS;
 }
 
 /** The key a monster counts under in a {@link SeatTally} in place of a job, as it holds none: its species,
@@ -110,7 +122,11 @@ function dressedMan(e: EntitySnapshot): { owner: number; job: number } | undefin
   const trade = species === undefined ? settlerJobType(e) : undefined;
   const weapon = slotGood((e.components.Equipment as { weapon?: unknown } | undefined)?.weapon);
   const job =
-    species === undefined ? (trade === undefined ? undefined : tallyKey(trade, weapon)) : speciesKey(species);
+    species === undefined
+      ? trade === undefined
+        ? undefined
+        : tallyKey(trade, weapon, isVeteran(e))
+      : speciesKey(species);
   return owner === undefined || job === undefined ? undefined : { owner, job };
 }
 
@@ -176,7 +192,10 @@ function tally(state: GearTallies, e: EntitySnapshot, by: number): void {
  *  knows no content. */
 const GEAR_TALLIES: SnapshotIndexSpec<GearTallies> = {
   name: 'assistant gear tallies',
-  reads: { values: ['Equipment', 'Settler', 'Owner', 'Monster'], presence: ['Female', 'Age'] },
+  reads: {
+    values: ['Equipment', 'Settler', 'SettlerProgress', 'Owner', 'Monster'],
+    presence: ['Female', 'Age'],
+  },
   empty: () => new Map(),
   add: (state, e) => tally(state, e, 1),
   remove: (state, e) => tally(state, e, -1),
@@ -225,7 +244,7 @@ interface ContentPools {
   readonly groupOf: ReadonlyMap<number, AssistantGrantGroup>;
   /** The trades a tool helps, every one a worker. */
   readonly trades: ReadonlySet<number>;
-  /** The trades an experience raise helps ({@link systems.experienceRaiseHelpsJob}), every one a worker. */
+  /** The jobs an experience raise helps ({@link systems.experienceRaiseHelpsJob}). */
   readonly learners: ReadonlySet<number>;
   /** Each give switch's goods the content has, with the goods formed from them (provisions stand in for
    *  food and mead), and the slot they fill. */
@@ -247,7 +266,7 @@ interface SwitchPool {
   readonly unarmed: boolean;
   /** A company draught: the assistant sends no soldier for it. */
   readonly forCompany: boolean;
-  /** A good that raises job experience: only the learning trades take it. */
+  /** A good that raises experience: of the workers only the learning trades take it. */
   readonly raisesExperience: boolean;
 }
 /** The weapons a switch's line turns off; undefined for a switch without a line of its own. */
@@ -289,7 +308,7 @@ function poolsOf(content: ContentSet): ContentPools {
         offByDefault: line.off,
         unarmed: !thrown && equip?.burningShots !== true,
         forCompany: equip?.companyHoldSeconds !== undefined,
-        raisesExperience: equip?.workExperiencePct !== undefined,
+        raisesExperience: equip?.experienceGainPct !== undefined,
       });
     }
     pools = {
@@ -303,18 +322,20 @@ function poolsOf(content: ContentSet): ContentPools {
   return pools;
 }
 
-/** The group a man of `job` holding the weapon good `weapon` takes the switch's good as, or null for one it
- *  does nothing for. */
+/** The group a man of `job` holding the weapon good `weapon`, a `veteran` with full fight experience or not,
+ *  takes the switch's good as, or null for one it does nothing for. */
 function takerGroupOf(
   pools: ContentPools,
   pool: SwitchPool,
   job: number,
   weapon: number | undefined,
+  veteran: boolean,
 ): AssistantGrantGroup | null {
   const group = pools.groupOf.get(job);
   if (group === undefined) return null;
   if (pool.slot === 'tool') return pools.trades.has(job) ? group : null;
-  if (pool.raisesExperience) return pools.learners.has(job) ? group : null;
+  if (pool.raisesExperience)
+    return pools.learners.has(job) && !(veteran && group === 'soldiers') ? group : null;
   if (group === 'soldiers' ? pool.forCompany : pool.soldierOnly) return null;
   if (pool.weapons !== null && !(weapon === undefined ? pool.unarmed : pool.weapons.has(weapon))) return null;
   return group;
@@ -346,7 +367,7 @@ export function assistantShortagesOf(
     const count = (key: number, men: number): void => {
       const weapon = weaponOfKey(key);
       if (weapon !== undefined && off.includes(weapon)) return;
-      const group = takerGroupOf(pools, pool, jobOfKey(key), weapon);
+      const group = takerGroupOf(pools, pool, jobOfKey(key), weapon, key >= VETERAN_KEY);
       if (group !== null) byGroup[group] += men;
     };
     for (const [key, room] of tallies.open) count(key, room[pool.slot]);
@@ -402,7 +423,7 @@ export function giveSwitchGearOf(
       open[pool.slot] &&
       !carriesOf(pool.goods) &&
       (weapon === undefined || !(offWeapons?.(id) ?? pool.offByDefault).includes(weapon)) &&
-      takerGroupOf(pools, pool, job, weapon) !== null
+      takerGroupOf(pools, pool, job, weapon, isVeteran(e)) !== null
     )
       lacks.push(id);
   }

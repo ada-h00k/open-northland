@@ -534,7 +534,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             "Ogni freccia di un edificio è tirata da una delle persone nascoste dentro. Senza esperienza il {{aim.basePct}}% delle sue frecce va dritto a segno. Ogni punto di esperienza di difesa aggiunge l'1%, fino al {{defence.capPct}}% con tutti i {{defence.capPoints}} punti.",
             "Contro un nemico vicino al centro dell'edificio va a segno ogni freccia. Più lontano conta la precisione, anche presso le mura esterne di un edificio grande.",
-            'Una freccia che ferisce qualcuno dà a chi la tira {{defence.arrowPoints}} punti, una che colpisce un edificio, una [[article:walls|palizzata]] o un [[article:vehicles|veicolo]] il {{combat.fightStructurePct}}% di questo. Più punti ha, più lentamente ne arrivano.',
+            'Una freccia che ferisce qualcuno dà a chi la tira {{defence.arrowPoints}} punti, una che colpisce un edificio, una [[article:walls|palizzata]] o un [[article:vehicles|veicolo]] il {{combat.fightStructurePct}}% di questo. Più punti ha, più lentamente ne arrivano. Con una [[good:parchment|Pergamena]] nella borsa chi tira riceve ×{{parchment.factor}}.',
             'Chi ha più [[article:exp-combat|esperienza di combattimento]], per esempio un [[job:hunter|cacciatore]] o un ex soldato, mira con quella.',
             'La finestra del colono mostra l\'esperienza di difesa nella riga "Difesa". Non diventa esperienza di combattimento.',
             'La stanchezza non peggiora la mira di chi è nascosto.',
@@ -871,7 +871,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Precisione',
         },
         {
-          p: 'La precisione cresce come per un arciere: [[article:aim|Colpire e tirare]]. A {{catapult.max}} esagoni una pietra imprecisa cade fino a {{stone.spread.0}} esagoni dal bersaglio con 0 colpi a segno, {{stone.spread.25}} con 25, {{stone.spread.50}} con 50. Non cade mai fuori gittata: una pietra che la supererebbe cade invece prima del bersaglio. Da {{aim.noSpreadPoints}} colpi cade sul bersaglio. I colpi a segno li accumula il comandante: conta ogni pietra che ha danneggiato qualcosa, anche un edificio, ma una volta sola, anche se ha colpito più bersagli.',
+          p: 'La precisione cresce come per un arciere: [[article:aim|Colpire e tirare]]. A {{catapult.max}} esagoni una pietra imprecisa cade fino a {{stone.spread.0}} esagoni dal bersaglio con 0 colpi a segno, {{stone.spread.25}} con 25, {{stone.spread.50}} con 50. Non cade mai fuori gittata: una pietra che la supererebbe cade invece prima del bersaglio. Da {{aim.noSpreadPoints}} colpi cade sul bersaglio. I colpi a segno li accumula il comandante: conta ogni pietra che ha danneggiato qualcosa, anche un edificio, ma una volta sola, anche se ha colpito più bersagli. Con una [[good:parchment|Pergamena]] nella borsa del comandante ognuna conta ×{{parchment.factor}}.',
         },
         {
           h: 'Atteggiamenti della catapulta',

@@ -520,7 +520,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Każda strzała z budynku ma swojego strzelca wśród schowanych. Bez doświadczenia {{aim.basePct}}% jego strzał leci prosto w cel. Każdy punkt doświadczenia obronnego dodaje 1%, a przy pełnych {{defence.capPoints}} pkt jest to {{defence.capPct}}%.',
             'Każda strzała trafia wroga blisko środka budynku. Dalej liczy się celność, także przy skrajnych murach dużego budynku.',
-            'Strzała, która kogoś zrani, daje strzelcowi {{defence.arrowPoints}} pkt, a w budynek, [[article:walls|palisadę]] albo [[article:vehicles|pojazd]] {{combat.fightStructurePct}}% tego. Im więcej punktów, tym wolniej przybywają.',
+            'Strzała, która kogoś zrani, daje strzelcowi {{defence.arrowPoints}} pkt, a w budynek, [[article:walls|palisadę]] albo [[article:vehicles|pojazd]] {{combat.fightStructurePct}}% tego. Im więcej punktów, tym wolniej przybywają. Z [[good:parchment|Pergaminem]] w torbie strzelec zdobywa ×{{parchment.factor}}.',
             'Kto ma więcej [[article:exp-combat|doświadczenia w walce]], na przykład [[job:hunter|Myśliwy]] albo były żołnierz, celuje nim.',
             'Doświadczenie obronne pokazuje okno osadnika w wierszu "Obrona". Nie zamienia się w doświadczenie w walce.',
             'Zmęczenie nie psuje celności schowanych.',
@@ -852,7 +852,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Celność',
         },
         {
-          p: 'Celność rośnie jak u łucznika: [[article:aim|Trafienie i strzelanie]]. Na {{catapult.max}} hexach niecelny kamień spada do {{stone.spread.0}} hexów od celu przy 0 trafień, {{stone.spread.25}} przy 25, {{stone.spread.50}} przy 50. Nigdy nie spada poza zasięgiem: kamień, który by go przekroczył, spada przed celem. Od {{aim.noSpreadPoints}} trafień spada w cel. Trafienia zbiera dowódca: liczy się każdy kamień, który coś uszkodził, także budynek, ale tylko raz, nawet gdy trafił kilka celów.',
+          p: 'Celność rośnie jak u łucznika: [[article:aim|Trafienie i strzelanie]]. Na {{catapult.max}} hexach niecelny kamień spada do {{stone.spread.0}} hexów od celu przy 0 trafień, {{stone.spread.25}} przy 25, {{stone.spread.50}} przy 50. Nigdy nie spada poza zasięgiem: kamień, który by go przekroczył, spada przed celem. Od {{aim.noSpreadPoints}} trafień spada w cel. Trafienia zbiera dowódca: liczy się każdy kamień, który coś uszkodził, także budynek, ale tylko raz, nawet gdy trafił kilka celów. Z [[good:parchment|Pergaminem]] w torbie dowódcy każdy liczy się ×{{parchment.factor}}.',
         },
         {
           h: 'Postawy Katapulty',

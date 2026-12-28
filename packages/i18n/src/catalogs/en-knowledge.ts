@@ -194,7 +194,7 @@ export const enKnowledge = {
       holdsNeeds: 'Energy and Stamina do not drop',
       soldierOnly: 'Only a soldier carries it',
       mend: '+{pct}% health over {seconds} s',
-      workExperience: 'Job experience ×{factor}',
+      experienceGain: 'Work and combat experience ×{factor}',
       dealt: 'Damage ×{factor}',
       taken: 'Damage taken ×{factor}',
       critical: '{chance}% chance of a ×{factor} blow',

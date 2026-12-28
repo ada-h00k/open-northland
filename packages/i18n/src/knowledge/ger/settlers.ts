@@ -669,11 +669,6 @@ export const SETTLERS: ArticleGroup = {
                 'Berufstätige mit Holzwerkzeug, solange Eisenwerkzeug an ist',
               ],
               [
-                '[[good:parchment|Pergament]]',
-                'aus',
-                'Arbeiter, deren Beruf Erfahrung sammelt (ohne Träger und Händler)',
-              ],
-              [
                 '[[good:javelin|Wurfspeer]]',
                 'aus',
                 'Soldaten mit Schwert oder Speer, Bogen- und Armbrustschützen, sobald ihre Waffe eingeschaltet ist',
@@ -688,6 +683,11 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:spice|Gewürze]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['[[good:balm_heal|Heilbalsam]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
+              [
+                '[[good:parchment|Pergament]]',
+                'aus',
+                'Zivilisten, Arbeiter (ohne Träger, Händler, Priester und Kundschafter), Soldaten',
+              ],
               ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
               ['[[good:potion_agility|Trank der Gewandtheit]]', 'aus', 'Soldaten im Nahkampf'],
               ['[[good:greek_fire|Griechisches Feuer]]', 'aus', 'Bogen- und Armbrustschützen'],
@@ -711,7 +711,7 @@ export const SETTLERS: ArticleGroup = {
               ['Abbauer versetzen ihre Fahne automatisch', 'aus', '[[job:collector|Abbauer]] mit Fahne'],
               ['Familien gründen', 'aus', 'obdachlose Frau, Frau mit Wohnhaus, ausgezogene Familie'],
             ],
-            foot: 'Bei Met, Tränken, Heilbalsam und Amuletten wählen die Knöpfe „Zivilisten“ (ohne Beruf), „Arbeiter“ und „Soldaten“ die Empfänger; sind alle drei aus, ist der Schalter aus. Abschalten nimmt nichts weg, was schon ausgegeben ist. Liegt die Ware eines abgeschalteten Schalters im Lager und fehlt sie jemandem, erinnert dich eine Meldung daran, an den Fahnenschalter dann, wenn ein Abbauer an seiner Fahne nichts mehr findet. Die Zeile einer Ware, die dein Volk nicht herstellt, etwa der Berserkertrank außerhalb der Wikinger, erscheint nur, solange deine Lager welche haben.',
+            foot: 'Bei Met, Tränken, Heilbalsam, Pergament und Amuletten wählen die Knöpfe „Zivilisten“ (ohne Beruf), „Arbeiter“ und „Soldaten“ die Empfänger; sind alle drei aus, ist der Schalter aus. Abschalten nimmt nichts weg, was schon ausgegeben ist. Liegt die Ware eines abgeschalteten Schalters im Lager und fehlt sie jemandem, erinnert dich eine Meldung daran, an den Fahnenschalter dann, wenn ein Abbauer an seiner Fahne nichts mehr findet. Die Zeile einer Ware, die dein Volk nicht herstellt, etwa der Berserkertrank außerhalb der Wikinger, erscheint nur, solange deine Lager welche haben.',
           },
         },
         {

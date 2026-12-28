@@ -53,7 +53,7 @@ function content(): ContentSet {
     ...sample,
     typeId: PARCHMENT,
     id: 'parchment',
-    equip: { category: 'misc' as const, wears: true, uses: RAISE_USES, workExperiencePct: RAISE_PCT },
+    equip: { category: 'misc' as const, wears: true, uses: RAISE_USES, experienceGainPct: RAISE_PCT },
   };
   return withNationTraits({ ...base, goods: [...base.goods, parchment] }, TRIBE, {
     experienceMaxPct: { [CARPENTER]: RAISED_MAX_PCT },

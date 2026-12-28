@@ -37,6 +37,8 @@ import { formingPlaceIn, isWornAtMost } from '../../equipment/index.js';
 import { isMeleeFighter } from '../../equipment/melee-fighter.js';
 import { hasWeaponLine } from '../../equipment/weapon-line.js';
 import { isTravelling } from '../../movement/nav-state.js';
+import { settlerFightUnits } from '../../progression/bonus.js';
+import { FIGHT_EXPERIENCE_FULL_UNITS } from '../../progression/experience.js';
 import {
   heldJobOf,
   isCarrierJobRow,
@@ -107,13 +109,21 @@ export function toolHelpsJob(content: ContentSet, jobType: number): boolean {
 }
 
 /**
- * Whether the assistant hands `jobType` a good that raises job experience (the parchment). Authored: a
- * trade whose work trains a skill that speeds it, so the scarce good goes where it helps. Of the trades no
- * tool helps, a fighter learns in fights, which it leaves alone, a priest's skill changes no blessing, and a
- * scout or a man without a trade learns nothing at work; a carrier's or merchant's skill speeds no work, and
- * a job without a general track trains none. The player may still hand one to anyone.
+ * Whether the assistant hands `jobType` a good that raises experience (the parchment). Authored: a fighter,
+ * who learns in fights, a man without a trade, who takes it into his first one, and a worker who
+ * {@link learnsAtWork}; what the other workers learn helps them little. A fighter who has learned all stops
+ * taking it ({@link learnedAllFights}). The player may still hand one to anyone.
  */
 export function experienceRaiseHelpsJob(content: ContentSet, jobType: number): boolean {
+  return isFighterJob(content, jobType) || jobType === CIVILIST_JOB || learnsAtWork(content, jobType);
+}
+
+/**
+ * Whether the work of `jobType` trains a skill that speeds it. Authored: a priest's skill changes no blessing,
+ * a scout learns nothing at work, a carrier's or merchant's skill speeds no work, and a job without a general
+ * track trains none.
+ */
+export function learnsAtWork(content: ContentSet, jobType: number): boolean {
   if (!toolHelpsJob(content, jobType) || isTraderJob(content, jobType)) return false;
   const job = contentIndex(content).jobs.get(jobType);
   return job !== undefined && !isCarrierJobRow(job) && trainedJobsOf(content).has(jobType);
@@ -169,7 +179,7 @@ interface GrantSpec {
   readonly thrown: boolean;
   /** A company draught: no fighter is sent for it, as a fighter's company bar does not fall. */
   readonly forCompany: boolean;
-  /** A good that raises job experience, which only {@link experienceRaiseHelpsJob} trades are handed. */
+  /** A good that raises experience, which only {@link experienceRaiseHelpsJob} jobs are handed. */
   readonly raisesExperience: boolean;
 }
 
@@ -230,8 +240,8 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     if (owner === undefined) continue;
     const granted = grants.get(owner);
     if (granted === undefined) continue;
-    const wanted = reads.coverable(owner, granted);
-    if (wanted.length === 0) continue;
+    const covered = reads.coverable(owner, granted);
+    if (covered.length === 0) continue;
     if (world.has(e, EquipOrder) || anotherSystemOwns(world, e)) continue;
     // A booked recruit still owed his weapon waits for the arming pass: a grant errand first would hold
     // the equip order his weapon fetch needs, and he would fight bare-handed while out for mead.
@@ -257,6 +267,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     const fighter = isFighterJob(ctx.content, jobType);
     const kept = reads.keptFrom(owner, assistantGrantGroupOf(ctx.content, jobType));
 
+    const wanted = fighter ? reads.fightersOrder(owner, covered) : covered;
     const heldAtStart = reads.underwayAtStart?.get(owner);
     const eq = world.tryGet(e, Equipment);
     const upgrade = reads.upgrades(owner) && upgradeDue(ctx.content, e, ctx.tick, eq);
@@ -267,6 +278,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
       if (posted && !spec.leavesPost) continue;
       if (spec.lined && !bearsLined(world, ctx, spec, e)) continue;
       if (fighter && spec.forCompany) continue;
+      if (fighter && spec.raisesExperience && learnedAllFights(world, e)) continue;
       const slot = grantSlotFor(ctx.content, spec, eq, taker, kept, upgrade);
       if (slot === null) continue;
       const goodType = spec.goodType;
@@ -338,6 +350,7 @@ class GrantPassReads {
    *  read again while it stamps them: the errands stamped here are counted apart. */
   underwayAtStart: ReadonlyMap<number, ReadonlyMap<number, number>> | undefined;
   private readonly coverableByPlayer = new Map<number, readonly GrantSpec[]>();
+  private readonly fightersByPlayer = new Map<number, readonly GrantSpec[]>();
   private readonly withheld = new Map<number, Readonly<Record<AssistantGrantGroup, readonly number[]>>>();
   private readonly upgradesByPlayer = new Map<number, boolean>();
   private readonly lendsByPlayer = new Map<number, Map<number, StoreLends>>();
@@ -365,6 +378,16 @@ class GrantPassReads {
       }
       specs = covered;
       this.coverableByPlayer.set(player, specs);
+    }
+    return specs;
+  }
+
+  /** The player's `covered` grants in {@link raiseLast} order. */
+  fightersOrder(player: number, covered: readonly GrantSpec[]): readonly GrantSpec[] {
+    let specs = this.fightersByPlayer.get(player);
+    if (specs === undefined) {
+      specs = raiseLast(covered);
+      this.fightersByPlayer.set(player, specs);
     }
     return specs;
   }
@@ -487,7 +510,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
         lined: hasWeaponLine(equip),
         thrown: equip.thrown !== undefined,
         forCompany: equip.companyHoldSeconds !== undefined,
-        raisesExperience: equip.workExperiencePct !== undefined,
+        raisesExperience: equip.experienceGainPct !== undefined,
         uses: equip.uses ?? 0,
       });
     }
@@ -507,6 +530,19 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
  *  provisions with arrives, so the two form before he drinks a sip. */
 function soldierFirst(a: GrantSpec, b: GrantSpec): number {
   return (b.soldierOnly ? 1 : 0) - (a.soldierOnly ? 1 : 0);
+}
+
+/** `specs` as a fighter takes them, an experience raise last: his few bag places go first to what helps him
+ *  live through a fight. Authored. */
+function raiseLast(specs: readonly GrantSpec[]): readonly GrantSpec[] {
+  const raises = specs.filter((spec) => spec.raisesExperience);
+  return raises.length === 0 ? specs : [...specs.filter((spec) => !spec.raisesExperience), ...raises];
+}
+
+/** Whether fighter `e` holds full fight experience, so a raise would lie unspent in his bag for good. A
+ *  catapult commander's own aim is not asked. */
+function learnedAllFights(world: World, e: Entity): boolean {
+  return settlerFightUnits(world, e) >= FIGHT_EXPERIENCE_FULL_UNITS;
 }
 
 /** The grant specs of the AssistantGrants generations they were read at, per world. */
@@ -617,7 +653,7 @@ interface GrantTaker {
   /** His trade works with no tool ({@link toolHelpsJob} false). */
   readonly toolless: boolean;
   readonly soldier: boolean;
-  /** His trade grows with a raise of job experience ({@link experienceRaiseHelpsJob}). */
+  /** A raise of experience helps his job ({@link experienceRaiseHelpsJob}). */
   readonly learner: boolean;
 }
 
@@ -686,8 +722,10 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
   const jobType = heldJobOf(world, ctx.content, e);
   if (owner === undefined || jobType === null || !mayChangeEquipment(world, e)) return [];
   if (towerPostFor(world, ctx, e) !== null) return [];
-  const wanted = collectGrantSpecs(world, ctx).get(owner);
-  if (wanted === undefined) return [];
+  const granted = collectGrantSpecs(world, ctx).get(owner);
+  if (granted === undefined) return [];
+  const fighter = isFighterJob(ctx.content, jobType);
+  const wanted = fighter ? raiseLast(granted) : granted;
   const taker = grantTakerOf(ctx.content, jobType);
   const kept = assistantWithheldGoods(world, owner, assistantGrantGroupOf(ctx.content, jobType));
   const upgrade = assistantUpgradesTools(world, owner);
@@ -699,6 +737,7 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
   for (let i = 0; i < wanted.length; i++) {
     const spec = wanted[i] as GrantSpec;
     if (spec.lined && !bearsLined(world, ctx, spec, e)) continue;
+    if (fighter && spec.raisesExperience && learnedAllFights(world, e)) continue;
     const slot = grantSlotFor(ctx.content, spec, eq, taker, kept, upgrade);
     const held = underway?.get(spec.goodType) ?? 0;
     if (slot === null || !stockExceeds(stock, owner, spec, held)) continue;

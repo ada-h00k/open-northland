@@ -115,7 +115,7 @@ function tradesWithPosts(content: ContentSet): ReadonlySet<number> {
  * lacks ask only a man whose equipment may change (the sim's `mayChangeEquipment`), so a woman and a
  * hero lack no shoes, tool, weapon or parchment. Two are this project's own: no post is a worker whose
  * trade a workplace employs, standing at none and tied to no work flag, a trader aside, who plies his
- * routes without one; no parchment is a worker the assistant's parchment grant would reach.
+ * routes without one; no parchment is a man a parchment would help, whichever groups the assistant hands it to.
  * Approximation: the sim tracks a couple's one growing child, so "no children" means none growing now,
  * not a family history.
  */

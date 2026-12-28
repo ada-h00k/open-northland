@@ -16,6 +16,7 @@ import {
   Owner,
   PickupClaim,
   Position,
+  SettlerProgress,
   Stance,
   Stockpile,
   setNeedsEnabled,
@@ -27,6 +28,10 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { type Fixed, fx, nodeHxOfPosition, nodeHyOfPosition, Simulation } from '../../../src/index.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { experiencePaysIn } from '../../../src/systems/index.js';
+import {
+  FIGHT_EXPERIENCE_FULL_UNITS,
+  FIGHT_EXPERIENCE_TYPE,
+} from '../../../src/systems/progression/experience.js';
 import { defaultStance } from '../../../src/systems/readviews/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
@@ -262,7 +267,7 @@ function parchmentContent(): ContentSet {
     typeId: PARCHMENT,
     id: 'parchment',
     atomics: {},
-    equip: { category: 'misc' as const, wears: true, uses: 100, workExperiencePct: 200 },
+    equip: { category: 'misc' as const, wears: true, uses: 100, experienceGainPct: 200 },
   };
   return { ...base, goods: [...base.goods, parchment] };
 }
@@ -739,7 +744,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(sim.world.get(live, Equipment).boots?.goodType).toBe(SHOES);
   });
 
-  it('hands a parchment to a trade that learns at work, never to a fighter, a carrier or a civilian', () => {
+  it('hands a parchment to fighters, civilians and the trades that learn at work, not to a carrier', () => {
     const sim = new Simulation({ seed: 1, content: parchmentContent(), map: grassMap(16, 6) });
     setNeedsEnabled(sim.world, false);
     const fighter = ownedSettler(sim, 2, 2);
@@ -761,8 +766,31 @@ describe('assistant auto-equip - dispatch and reservation', () => {
         .get(e, Equipment)
         .misc.flatMap((s) => (s === null ? [] : [s.goodType]))
         .sort((a, b) => a - b);
-    for (const e of [fighter, carrier, civilian]) expect(carried(e)).toEqual([MEAD]);
-    expect(carried(woodcutter)).toEqual([MEAD, PARCHMENT]);
+    for (const e of [fighter, civilian, woodcutter]) expect(carried(e)).toEqual([MEAD, PARCHMENT]);
+    expect(carried(carrier)).toEqual([MEAD]);
+  });
+
+  it('hands a fighter his parchment after the rest, and none to one with full fight experience', () => {
+    const sim = new Simulation({ seed: 1, content: parchmentContent(), map: grassMap(16, 6) });
+    setNeedsEnabled(sim.world, false);
+    const veteran = ownedSettler(sim, 2, 2);
+    enlist(sim, veteran);
+    sim.world
+      .mut(veteran, SettlerProgress)
+      .experience.set(FIGHT_EXPERIENCE_TYPE.PERSONAL, FIGHT_EXPERIENCE_FULL_UNITS);
+    const recruit = ownedSettler(sim, 2, 4);
+    enlist(sim, recruit);
+    pileAt(sim, 12, 2, PARCHMENT, 5);
+    pileAt(sim, 12, 4, MEAD, 5);
+    grant(sim, PARCHMENT);
+    grant(sim, MEAD);
+
+    sim.run(6 * ERRAND_TICKS);
+
+    const carried = (e: Entity): number[] =>
+      sim.world.get(e, Equipment).misc.flatMap((s) => (s === null ? [] : [s.goodType]));
+    expect(carried(veteran)).toEqual([MEAD]);
+    expect(carried(recruit)).toEqual([MEAD, PARCHMENT]);
   });
 
   it('hands neither a tool nor a parchment to a priest, whose blessing neither speeds', () => {

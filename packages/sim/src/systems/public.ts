@@ -312,10 +312,12 @@ export {
   FIGHT_EXPERIENCE_FULL,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
+  FIGHT_EXPERIENCE_UNITS_PER_POINT,
   FIGHT_GAIN_PCT_AT_FULL,
   fightUnitsOfPoints,
   MAX_EXPERIENCE_REPEATS,
   MELEE_BLOW_POINTS_RATE,
+  RAISE_USES_PER_FIGHT_UNIT,
   SHOT_POINTS_RATE,
   STANDARD_WORK_TICKS,
   STRUCTURE_BLOW_SHARE,
@@ -494,8 +496,9 @@ export { PAIR_TOP_UP_REACH } from './settlers/drives/economy/pair-top-up.js';
 export { REPAIR_CALM_TICKS } from './settlers/drives/economy/repair.js';
 export { VEHICLE_CARGO_SEARCH_RADIUS } from './settlers/drives/economy/vehicle-cargo.js';
 export { BARRACKS_DRILL_TICKS } from './settlers/drives/training.js';
-// Whom the assistant hands a tool (the trades that work with one) and a parchment (the trades that learn
-// at work), the group a man takes drinks and amulets as, and the goods that meet a drink's want.
+// Whom the assistant hands a tool (the trades that work with one) and a parchment (fighters, civilians
+// and the trades that learn at work), the group a man takes drinks and amulets as, and the goods that meet a
+// drink's want.
 export {
   assistantGrantGroupOf,
   drinkEquivalents,

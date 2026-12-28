@@ -81,9 +81,9 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Z [[good:parchment|Pergaminem]] w torbie każda praca zawodu jego właściciela liczy się ×{{parchment.factor}}. Doświadczenie bojowe, trening za monety i [[building:school|Szkoła]] zostają bez zmian. Przy budowie pojazdów podnosi tylko wydajność, a wymogi liczą się zwykle.',
-            'Zużywa się z doświadczeniem, które dodaje, więc w każdym zawodzie starcza na tyle samo: {{parchment.wood}} drzew, {{parchment.craft}} sztuk gliny lub kamienia, {{parchment.workshop}} cykli warsztatu albo {{parchment.build}} uderzeń młotkiem. Drugi Pergamin w tej samej torbie czeka, aż pierwszy się zużyje.',
-            '[[job:sewer|Krawiec]] robi go z {{parchment.leather}} [[good:leather|Skóry]] już w [[building:work_tailor_00|Zakładzie krawieckim (poziom 1)]], bez doświadczenia, tak jak [[good:shoes|Buty]]. Robi go każda nacja. Przełącznik Pergamin w Asystencie daje go pracownikom, których zawód zdobywa doświadczenie, nigdy żołnierzom, [[job:carrier|Tragarzom]], [[job:trader|Kupcom]], [[job:priest|Kapłanom]] ani [[job:scout|Zwiadowcom]].',
+            'Z [[good:parchment|Pergaminem]] w torbie każda praca zawodu jego właściciela i każda walka liczy się ×{{parchment.factor}}. Musztra za monety i [[building:school|Szkoła]] zostają bez zmian. Przy budowie pojazdów podnosi tylko wydajność, a wymogi liczą się zwykle.',
+            'Zużywa się z doświadczeniem, które dodaje, więc w każdym zawodzie starcza na tyle samo: {{parchment.wood}} drzew, {{parchment.craft}} sztuk gliny lub kamienia, {{parchment.workshop}} cykli warsztatu albo {{parchment.build}} uderzeń młotkiem. W walce dodaje około {{parchment.fight}} pkt. Drugi Pergamin w tej samej torbie czeka, aż pierwszy się zużyje.',
+            '[[job:sewer|Krawiec]] robi go z {{parchment.leather}} [[good:leather|Skóry]] już w [[building:work_tailor_00|Zakładzie krawieckim (poziom 1)]], bez doświadczenia, tak jak [[good:shoes|Buty]]. Robi go każda nacja. Przełącznik Pergamin w Asystencie daje go cywilom, żołnierzom i pracownikom, których zawód zdobywa doświadczenie, nigdy [[job:carrier|Tragarzom]], [[job:trader|Kupcom]], [[job:priest|Kapłanom]] ani [[job:scout|Zwiadowcom]].',
           ],
         },
         {
@@ -157,6 +157,9 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           p: 'Im więcej punktów, tym wolniej przybywają w walce: przy {{combat.fightGainSamplePoints}} pkt ciosy i strzały, zadane i przyjęte, dają {{combat.fightGainSamplePct}}% swoich punktów, a tuż przed pełnym licznikiem {{combat.fightGainAtFullPct}}%. Musztra zawsze daje pełne {{coinDrill.points}} pkt.',
+        },
+        {
+          p: 'Z [[good:parchment|Pergaminem]] w torbie walka daje ×{{parchment.factor}} punktów, aż Pergamin się zużyje: dodaje ich około {{parchment.fight}}. Musztry nie zmienia.',
         },
         {
           p: '[[tribe:1|Wikingowie]] zdobywają w walce ×{{nation.viking.fightXpFactor}} punktów.',

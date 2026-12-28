@@ -1,5 +1,6 @@
 import {
   ASSISTANT_GRANT_GROUPS,
+  type AssistantGrantGroup,
   assistantGrantedGoods,
   assistantWithheldGoods,
 } from '../../../components/index.js';
@@ -13,8 +14,7 @@ import type { SystemContext } from '../../context.js';
  *  (`../military/outfit.ts`), to the fighters, and boots and tools speed every trade up; mead goes to every
  *  group of men, civilians included. The assistant gives a tool only to a trade that works with one, and
  *  beer, which only a nation that brews it ever stocks, to no fighter. Spices, which only the Saracens and
- *  Egyptians make, go as mead does, and the assistant gives a parchment only to a trade whose work teaches
- *  it. */
+ *  Egyptians make, go as mead does. */
 export const SETTLEMENT_GRANT_GOOD_IDS: readonly string[] = [
   'mead',
   'beer',
@@ -25,33 +25,44 @@ export const SETTLEMENT_GRANT_GOOD_IDS: readonly string[] = [
   'tool_wooden',
 ];
 
-/** The good types of {@link SETTLEMENT_GRANT_GOOD_IDS} that are wearables in this content set. */
-export function settlementGrantGoods(ctx: SystemContext): number[] {
-  const goods: number[] = [];
-  for (const id of SETTLEMENT_GRANT_GOOD_IDS) {
-    const good = goodTypeByContentId(ctx.content, id);
-    if (good?.equip !== undefined) goods.push(good.typeId);
-  }
-  return goods;
+/** The settlement goods kept to the workers: the seat makes parchments ahead of its learning trades alone
+ *  (`craft-plans.ts`), so one a soldier or a civilian took would be missing at work. Authored. */
+const WORKERS_ONLY_GOOD_IDS: ReadonlySet<string> = new Set(['parchment']);
+const WORKERS_ALONE: readonly AssistantGrantGroup[] = ['workers'];
+
+interface SettlementGrant {
+  readonly goodType: number;
+  readonly groups: readonly AssistantGrantGroup[];
 }
 
-/** The commands granting the settlement goods to every group of men until they are: the same hand-out a
- *  player switches on, whose pass then sends a settler with a free slot to the store for one. A group the
- *  seat's assistant withholds one from, as a hand that played the seat before may have left it, is opened
- *  again before the grant. */
+/** The {@link SETTLEMENT_GRANT_GOOD_IDS} that are wearables in this content set, with who takes each. */
+function settlementGrants(ctx: SystemContext): SettlementGrant[] {
+  return SETTLEMENT_GRANT_GOOD_IDS.flatMap((id) => {
+    const good = goodTypeByContentId(ctx.content, id);
+    if (good?.equip === undefined) return [];
+    const groups = WORKERS_ONLY_GOOD_IDS.has(id) ? WORKERS_ALONE : ASSISTANT_GRANT_GROUPS;
+    return [{ goodType: good.typeId, groups }];
+  });
+}
+
+/** The good types of the {@link settlementGrants}. */
+export function settlementGrantGoods(ctx: SystemContext): number[] {
+  return settlementGrants(ctx).map(({ goodType }) => goodType);
+}
+
+/** The commands granting the settlement goods to their groups of men until they are: the same hand-out a
+ *  player switches on, whose pass then sends a settler with a free slot to the store for one. Groups set
+ *  otherwise, as a hand that played the seat before may have left them, are set right before the grant. */
 export function settlementGrantOrders(world: World, ctx: SystemContext, player: number): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
   const granted = assistantGrantedGoods(world, player);
-  const withheld = ASSISTANT_GRANT_GROUPS.map((group) => assistantWithheldGoods(world, player, group));
-  for (const goodType of settlementGrantGoods(ctx)) {
-    if (withheld.some((goods) => goods.includes(goodType))) {
-      commands.push({
-        kind: 'setAssistantGrantAudience',
-        player,
-        goodType,
-        groups: [...ASSISTANT_GRANT_GROUPS],
-      });
-    }
+  const served = (goodType: number): readonly AssistantGrantGroup[] =>
+    ASSISTANT_GRANT_GROUPS.filter(
+      (group) => !assistantWithheldGoods(world, player, group).includes(goodType),
+    );
+  for (const { goodType, groups } of settlementGrants(ctx)) {
+    if (served(goodType).join() !== groups.join())
+      commands.push({ kind: 'setAssistantGrantAudience', player, goodType, groups: [...groups] });
     if (!granted.includes(goodType))
       commands.push({ kind: 'setAssistantGrant', player, goodType, enabled: true });
   }

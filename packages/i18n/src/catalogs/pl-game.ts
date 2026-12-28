@@ -1248,7 +1248,7 @@ export const plGame = {
       doses: 'Zatrutych ciosów: {count}',
       shots: 'Strzał: {count}',
       mend: 'Leczy {pct}% zdrowia w ciągu {seconds} s',
-      workExperience: 'Doświadczenie zawodowe ×{times}',
+      experienceGain: 'Doświadczenie z pracy i walki ×{times}',
       applications: 'Użyć: {count}',
       lasting: 'Nie zużywa się',
       portions: 'Porcji: {count}',
@@ -1764,7 +1764,7 @@ export const plGame = {
       workTip: 'Pomoc w rozdzielaniu pracy.',
       supplies: 'Zapasy',
       suppliesTip:
-        'Żywność, miód pitny i mikstury. Po jednej sztuce każdego rodzaju na osobę; kto ma małą miksturę, nie idzie po dużą. Żywność dostają tylko żołnierze, a razem z miodem pitnym staje się w ich ekwipunku prowiantem.',
+        'Żywność, miód pitny, mikstury i pergamin. Po jednej sztuce każdego rodzaju na osobę; kto ma małą miksturę, nie idzie po dużą. Żywność dostają tylko żołnierze, a razem z miodem pitnym staje się w ich ekwipunku prowiantem.',
       charms: 'Amulety',
       charmsTip: 'Po jednym każdego rodzaju na osobę. Amulet się nie zużywa.',
       shortage: {
@@ -1913,7 +1913,7 @@ export const plGame = {
         },
         giveParchment: {
           label: 'Pergamin',
-          tip: 'Pracownicy, których zawód zdobywa doświadczenie, biorą z magazynu Pergamin. Zwiększa on doświadczenie z ich pracy, aż się zużyje. Nie dostają go żołnierze, tragarze, kupcy, kapłani ani zwiadowcy.',
+          tip: 'Mężczyźni bez Pergaminu biorą go z magazynu. Zwiększa doświadczenie z pracy i z walki, aż się zużyje. Musztry nie przyspiesza. Nie dostają go tragarze, kupcy, kapłani ani zwiadowcy.',
         },
         upgradeTools: {
           label: 'Wymieniaj drewniane',

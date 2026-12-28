@@ -167,10 +167,18 @@ const PARCHMENT = 'parchment';
 const parchmentWorks = (base: KnowledgeBase, id: string): FactValue => {
   const equip = equipOf(base, PARCHMENT);
   const factor = trackOf(base, id)?.experienceFactor;
-  const pct = equip?.workExperiencePct;
+  const pct = equip?.experienceGainPct;
   if (equip?.uses === undefined || pct === undefined || factor === undefined) return undefined;
   const added = systems.raisedExperience(factor, pct) - factor;
   return added <= 0 ? undefined : systems.worksPerExperienceRaise(added, equip.uses);
+};
+
+/** The fight points a carried parchment adds before it is used up. */
+const parchmentFightPoints = (base: KnowledgeBase): FactValue => {
+  const uses = equipOf(base, PARCHMENT)?.uses;
+  return uses === undefined
+    ? undefined
+    : uses / (systems.RAISE_USES_PER_FIGHT_UNIT * systems.FIGHT_EXPERIENCE_UNITS_PER_POINT);
 };
 
 const TOOLS = [
@@ -540,13 +548,14 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'exp.carrierTrader': whole((base) => jobNeed(base, 'trader')),
   'exp.furnitureNeed': whole((base) => goodNeed(base, 'furniture')),
   'parchment.factor': oneDecimal((base) => {
-    const pct = equipOf(base, PARCHMENT)?.workExperiencePct;
+    const pct = equipOf(base, PARCHMENT)?.experienceGainPct;
     return pct === undefined ? undefined : pct / PERCENT;
   }),
   'parchment.wood': whole((base) => parchmentWorks(base, 'collector_wood')),
   'parchment.craft': whole((base) => parchmentWorks(base, 'collector_stone')),
   'parchment.workshop': whole((base) => parchmentWorks(base, 'smith_general')),
   'parchment.build': whole((base) => parchmentWorks(base, 'builder_general')),
+  'parchment.fight': whole(parchmentFightPoints),
   'parchment.leather': whole((base) => recipeAmountOf(base, PARCHMENT, 'leather')),
   'school.seats': whole((base) => buildingOf(base, 'school')?.schoolSize),
   'practice.session': whole(systems.PRACTICE_SESSION_PCT),

@@ -13,6 +13,7 @@ import {
   runComputerModules,
 } from '../../../src/systems/computer-player/index.js';
 import { outfitGrantOrders } from '../../../src/systems/computer-player/military/outfit.js';
+import { settlementGrantGoods } from '../../../src/systems/computer-player/workforce/grants.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
@@ -191,6 +192,21 @@ describe('setAiControl - the AI seat flag', () => {
       workers: [STAMINA_POTION],
       soldiers: [],
     });
+  });
+
+  it('hands the settlement goods on without the groups it kept them to', () => {
+    const sim = fresh();
+    sim.enqueueSetup({ kind: 'setAiControl', player: AI_SEAT, enabled: true });
+    sim.step();
+    const [goodType] = settlementGrantGoods(ctxOf(sim));
+    if (goodType === undefined) throw new Error('the fixture has no settlement good');
+    const groups = ['workers'] as const;
+    sim.enqueueSetup({ kind: 'setAssistantGrantAudience', player: AI_SEAT, goodType, groups });
+    sim.step();
+    expect(sim.assistantWithheldGrants(AI_SEAT).soldiers).toEqual([goodType]);
+    sim.enqueueSetup({ kind: 'setAiControl', player: AI_SEAT, enabled: false });
+    sim.step();
+    expect(sim.assistantWithheldGrants(AI_SEAT)).toEqual(NONE_WITHHELD);
   });
 
   it("leaves a never-AI seat's counters alone on a redundant disable", () => {

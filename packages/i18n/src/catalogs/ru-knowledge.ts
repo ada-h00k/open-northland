@@ -194,7 +194,7 @@ export const ruKnowledge = {
       holdsNeeds: 'Энергия и Стамина не убывают',
       soldierOnly: 'Носит только солдат',
       mend: '+{pct}% здоровья за {seconds} с',
-      workExperience: 'Опыт ремесла ×{factor}',
+      experienceGain: 'Опыт работы и боя ×{factor}',
       dealt: 'Урон ×{factor}',
       taken: 'Получаемый урон ×{factor}',
       critical: 'Шанс {chance}% на удар ×{factor}',

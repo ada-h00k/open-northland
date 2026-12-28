@@ -1269,7 +1269,7 @@ export const enGame = {
       doses: 'Poisoned blows: {count}',
       shots: '{count} shots',
       mend: 'Heals {pct}% health over {seconds} s',
-      workExperience: 'Job experience ×{times}',
+      experienceGain: 'Work and combat experience ×{times}',
       applications: '{count} uses',
       lasting: 'Never wears out',
       portions: '{count} portions',
@@ -1787,7 +1787,7 @@ export const enGame = {
       workTip: 'Help with sharing out the work.',
       supplies: 'Supplies',
       suppliesTip:
-        'Food, mead and potions. One of each kind per man; a man with a small potion is not sent for the big one. Only soldiers get food, and together with mead it becomes provisions in their bag.',
+        'Food, mead, potions and parchments. One of each kind per man; a man with a small potion is not sent for the big one. Only soldiers get food, and together with mead it becomes provisions in their bag.',
       charms: 'Amulets',
       charmsTip: 'One of each kind per man. An amulet is never used up.',
       shortage: {
@@ -1930,7 +1930,7 @@ export const enGame = {
         },
         giveParchment: {
           label: 'Parchment',
-          tip: 'Workers whose trade gains experience fetch a Parchment from the store. It raises the experience their work earns until it wears out. Soldiers, Carriers, Merchants, Priests and Scouts take none.',
+          tip: 'Men without a Parchment fetch one from the store. It raises the experience from work and from fighting until it wears out. It does not speed up the coin drill. Carriers, Merchants, Priests and Scouts take none.',
         },
         upgradeTools: {
           label: 'Replace wooden ones',

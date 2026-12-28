@@ -524,7 +524,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Each arrow from a building is shot by one of the people hiding inside. With no experience {{aim.basePct}}% of their arrows fly true. Each point of defence experience adds 1%, up to {{defence.capPct}}% at the full {{defence.capPoints}} points.',
             'Every arrow hits an enemy near the middle of the building. Farther out accuracy counts, even at the outer walls of a large building.',
-            'An arrow that wounds someone gives its shooter {{defence.arrowPoints}} points, one that hits a building, a [[article:walls|stockade]] or a [[article:vehicles|vehicle]] {{combat.fightStructurePct}}% of that. The more points, the slower they come.',
+            'An arrow that wounds someone gives its shooter {{defence.arrowPoints}} points, one that hits a building, a [[article:walls|stockade]] or a [[article:vehicles|vehicle]] {{combat.fightStructurePct}}% of that. The more points, the slower they come. With a [[good:parchment|Parchment]] in his bag the shooter gets ×{{parchment.factor}}.',
             'Someone with more [[article:exp-combat|combat experience]], such as a [[job:hunter|Hunter]] or a former soldier, aims by that instead.',
             'The settler window shows defence experience in the "Defence" row. It does not turn into combat experience.',
             'Tiredness does not spoil the aim of people hiding inside.',
@@ -856,7 +856,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Accuracy',
         },
         {
-          p: 'Accuracy grows as with an archer: [[article:aim|Hitting and Shooting]]. At {{catapult.max}} hexes an inaccurate stone lands up to {{stone.spread.0}} hexes from the target at 0 hits, {{stone.spread.25}} at 25, {{stone.spread.50}} at 50. It never lands out of range: a stone that would fly past the far reach falls short of the target instead. From {{aim.noSpreadPoints}} hits it lands on target. The commander collects the hits: every stone that damaged something counts, a building included, but only once, even if it hit several targets.',
+          p: "Accuracy grows as with an archer: [[article:aim|Hitting and Shooting]]. At {{catapult.max}} hexes an inaccurate stone lands up to {{stone.spread.0}} hexes from the target at 0 hits, {{stone.spread.25}} at 25, {{stone.spread.50}} at 50. It never lands out of range: a stone that would fly past the far reach falls short of the target instead. From {{aim.noSpreadPoints}} hits it lands on target. The commander collects the hits: every stone that damaged something counts, a building included, but only once, even if it hit several targets. With a [[good:parchment|Parchment]] in the commander's bag each one counts ×{{parchment.factor}}.",
         },
         {
           h: 'Catapult stances',

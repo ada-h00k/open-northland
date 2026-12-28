@@ -660,11 +660,6 @@ export const SETTLERS: ArticleGroup = {
                 'a worker with a Wooden Tool, while Iron tools is on',
               ],
               [
-                '[[good:parchment|Parchment]]',
-                'off',
-                'Workers whose trade gains experience (not Carriers or Merchants)',
-              ],
-              [
                 '[[good:javelin|Javelin]]',
                 'off',
                 'Soldiers with a sword or a spear, bowmen and crossbowmen once their weapon is turned on',
@@ -679,6 +674,11 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:spice|Spices]]', 'off', 'Civilians, Workers, Soldiers'],
               ['Healing potions', 'off', 'Civilians, Workers, Soldiers'],
               ['[[good:balm_heal|Healing Balm]]', 'off', 'Civilians, Workers, Soldiers'],
+              [
+                '[[good:parchment|Parchment]]',
+                'off',
+                'Civilians, Workers (not Carriers, Merchants, Priests or Scouts), Soldiers',
+              ],
               ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
               ['[[good:potion_agility|Agility Potion]]', 'off', 'Soldiers who fight hand to hand'],
               ['[[good:greek_fire|Greek Fire]]', 'off', 'Archers and Crossbowmen'],
@@ -702,7 +702,7 @@ export const SETTLERS: ArticleGroup = {
               ['Extractors move their flag automatically', 'off', '[[job:collector|Extractor]] with a flag'],
               ['Found families', 'off', 'homeless Woman, Woman with a dwelling, family that moved out'],
             ],
-            foot: 'For Mead, potions, Healing Balm and amulets, the "Civilians" (no trade), "Workers" and "Soldiers" buttons choose who receives them; with all three off, the switch is off. Switching one off takes nothing back. A notice reminds you of a switch that is off once its good lies in store and someone lacks it, and of the flag switch once an Extractor runs out by his flag. A row for a good your nation does not make, such as Berserker\'s Brew outside the Vikings, shows only while your stores hold some.',
+            foot: 'For Mead, potions, Healing Balm, Parchment and amulets, the "Civilians" (no trade), "Workers" and "Soldiers" buttons choose who receives them; with all three off, the switch is off. Switching one off takes nothing back. A notice reminds you of a switch that is off once its good lies in store and someone lacks it, and of the flag switch once an Extractor runs out by his flag. A row for a good your nation does not make, such as Berserker\'s Brew outside the Vikings, shows only while your stores hold some.',
           },
         },
         {

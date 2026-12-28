@@ -131,7 +131,7 @@ function applyAiControl(
     setAssistantSwitch(world, AssistantPostsGraduates, command.player, false);
     setAssistantSwitch(world, AssistantFoundsFamilies, command.player, false);
     setAssistantSwitch(world, AssistantPractisesTrades, command.player, false);
-    revokeAssistantGrants(world, command.player, settlementGrantGoods(ctx));
+    withdrawSettlementGrants(world, ctx, command.player);
     standDownAlarms(world, command.player);
     // Whoever takes the seat over inherits the colonies' routes as they stand.
     return [];
@@ -195,7 +195,7 @@ function applyAiControl(
     setAssistantSwitch(world, AssistantUpgradesTools, command.player, false);
     setAssistantSwitch(world, AssistantPostsGraduates, command.player, false);
     setAssistantSwitch(world, AssistantPractisesTrades, command.player, false);
-    revokeAssistantGrants(world, command.player, settlementGrantGoods(ctx));
+    withdrawSettlementGrants(world, ctx, command.player);
   }
   if (foundsFamilies(previous) && !foundsFamilies(next)) {
     setAssistantSwitch(world, AssistantFoundsFamilies, command.player, false);
@@ -219,6 +219,13 @@ function withdrawMilitaryPublications(world: World, ctx: SystemContext, player: 
   const outfit = soldierOutfitGoods(ctx);
   revokeAssistantGrants(world, player, outfit);
   liftAssistantGrantLimits(world, player, outfit);
+}
+
+/** Lift the goods a seat with its economy running handed its people, with who took them. */
+function withdrawSettlementGrants(world: World, ctx: SystemContext, player: number): void {
+  const goods = settlementGrantGoods(ctx);
+  revokeAssistantGrants(world, player, goods);
+  liftAssistantGrantLimits(world, player, goods);
 }
 
 /** Lower every alarm the seat is standing on, a hand-raised one included: the seat that would have called

@@ -66,7 +66,7 @@ describe('a carried parchment raises job experience', () => {
       ...sample,
       typeId: PARCHMENT,
       id: 'parchment',
-      equip: { category: 'misc' as const, wears: true, uses: RAISE.uses, workExperiencePct: RAISE.pct },
+      equip: { category: 'misc' as const, wears: true, uses: RAISE.uses, experienceGainPct: RAISE.pct },
     };
     return new Simulation({ seed: 1, content: { ...base, goods: [...base.goods, parchment] } });
   }

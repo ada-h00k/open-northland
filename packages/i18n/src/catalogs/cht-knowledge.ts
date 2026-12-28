@@ -193,7 +193,7 @@ export const chtKnowledge = {
       holdsNeeds: '體力和耐力不再下降',
       soldierOnly: '只有士兵可以攜帶',
       mend: '{seconds}秒內+{pct}%生命值',
-      workExperience: '職業經驗×{factor}',
+      experienceGain: '工作和戰鬥經驗×{factor}',
       dealt: '傷害×{factor}',
       taken: '受到傷害×{factor}',
       critical: '{chance}%機率造成×{factor}傷害',
