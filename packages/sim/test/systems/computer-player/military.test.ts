@@ -576,6 +576,22 @@ describe('military module - the campaign', () => {
     expect(setsOut(BALANCED_WAVE)).toBe(true);
   });
 
+  it('leaves archers by the tower, but for a wave that cannot set out without them', () => {
+    const ARCHERS = 6;
+    const waveOf = (men: number): number => {
+      const sim = bandSim(men - ARCHERS);
+      pack(sim, ARCHERS, rallyOf(sim), BOWMAN);
+      place(sim, TOWER_TYPE, { x: BARRACKS.x + 14, y: BARRACKS.y });
+      holdPosture(sim, 'balanced', 'attack');
+      run(sim);
+      run(sim, EAGER_SEED, WAVE_GATHER_TICKS);
+      return sim.world.tryGet(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch)?.men.length ?? 0;
+    };
+    // One more holds the tower.
+    expect(waveOf(BALANCED_WAVE + 1)).toBe(BALANCED_WAVE);
+    expect(waveOf(BALANCED_WAVE + 2)).toBe(BALANCED_WAVE);
+  });
+
   it('sends the whole army of a hard seat, and of a medium one the band that stands at the door', () => {
     const waveOf = (difficulty: 'hard' | 'medium'): number => {
       const sim = bandSim(BALANCED_WAVE);

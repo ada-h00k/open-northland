@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  aiControlEntity,
   type ComputerDifficulty,
+  ComputerStrategy,
   JobAssignment,
   Owner,
   Position,
@@ -10,13 +12,23 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
 import { nodeOfPosition } from '../../../../src/nav/halfcell.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../src/systems/ai-shared/cadence.js';
+import { NO_ENEMY_GROUND } from '../../../../src/systems/ai-shared/military/defence/index.js';
 import { minutesToTicks } from '../../../../src/systems/computer-player/game-phase.js';
 import { ASSUMED_PEACE_TICKS } from '../../../../src/systems/computer-player/military/deadline.js';
 import { homeGuardOf } from '../../../../src/systems/computer-player/military/home-guard.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
-import { ctxOf, entityOfBuilding, HQ_TYPE, makeAiSeat, SEAT, TOWER_TYPE, VIKING } from '../support.js';
+import {
+  ctxOf,
+  entityOfBuilding,
+  HQ_TYPE,
+  makeAiSeat,
+  SEAT,
+  seatEconomy,
+  TOWER_TYPE,
+  VIKING,
+} from '../support.js';
 
 const TARGET = SEAT + 1;
 const OTHER_ENEMY = SEAT + 2;
@@ -28,6 +40,8 @@ const HOMES: readonly (readonly [number, { readonly x: number; readonly y: numbe
   [OTHER_ENEMY, { x: 220, y: 60 }],
 ];
 const ARCHERS = 16;
+/** The fixture tower's archer posts. */
+const TOWER_POSTS = 4;
 /** Well into the war, when a rival nothing is known of sends some thirty men. */
 const WAR = ASSUMED_PEACE_TICKS + minutesToTicks(60);
 
@@ -52,10 +66,10 @@ function seat({ enemies = 1, tower = true, difficulty = 'hard' as ComputerDiffic
     });
   sim.step();
   const men = [...sim.world.query(Settler)].filter((e) => sim.world.get(e, Owner).player === SEAT);
-  const guard = (): readonly Entity[] => {
+  const guard = (target: number | null = TARGET, ground = NO_ENEMY_GROUND): readonly Entity[] => {
     if (sim.terrain === undefined) throw new Error('setup: no terrain');
     const free = men.filter((e) => !sim.world.has(e, JobAssignment));
-    return [...homeGuardOf(sim.world, ctxOf(sim, WAR), sim.terrain, SEAT, TARGET, free).men];
+    return [...homeGuardOf(sim.world, ctxOf(sim, WAR), sim.terrain, SEAT, target, free, ground).men];
   };
   return { sim, men, guard };
 }
@@ -90,5 +104,26 @@ describe('homeGuardOf', () => {
   it('keeps nobody back without a tower or below hard', () => {
     expect(seat({ tower: false }).guard()).toEqual([]);
     expect(seat({ difficulty: 'medium' }).guard()).toEqual([]);
+  });
+
+  it('keeps as many as the tower holds while no wave goes out, but for a seat that plays for ground', () => {
+    const { sim, men, guard } = seat();
+    expect(guard(null)).toHaveLength(TOWER_POSTS);
+    for (const e of men.slice(0, 1))
+      sim.world.add(e, JobAssignment, { workplace: entityOfBuilding(sim, TOWER_TYPE) });
+    expect(guard(null)).toHaveLength(TOWER_POSTS - 1);
+    seatEconomy(sim, 'standard');
+    const carrier = aiControlEntity(sim.world, SEAT);
+    if (carrier === null) throw new Error('setup: no computer carrier');
+    const strategy = sim.world.mut(carrier, ComputerStrategy);
+    strategy.military = { ...strategy.military, challenger: null, evidence: ['holdAimed'] };
+    expect(guard(null)).toEqual([]);
+  });
+
+  it('keeps nobody by a tower the enemy bows reach', () => {
+    const { guard } = seat();
+    const nearTheTower = (x: number): boolean => Math.abs(x - TOWER.x) < 20;
+    expect(guard(null, { holds: () => false, reaches: nearTheTower })).toEqual([]);
+    expect(guard(null, { holds: () => false, reaches: (x) => !nearTheTower(x) })).toHaveLength(TOWER_POSTS);
   });
 });

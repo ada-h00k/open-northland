@@ -8,7 +8,7 @@ import { stanceOrder } from '../../ai-shared/military/stance.js';
 import type { ContentContext, SystemContext } from '../../context.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
 import { isTravelling } from '../../movement/nav-state.js';
-import { MILITARY_MODE } from '../../readviews/index.js';
+import { MILITARY_MODE, type MilitaryMode } from '../../readviews/index.js';
 import { manhattan } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 
@@ -224,9 +224,9 @@ function nextRallyPass(scratch: RallyScratch): number {
  * A `disciplined` seat (`../difficulty.ts`) keeps a man without a weapon out of fights: he is called in on a
  * plain walk in the IGNORE stance, since the recruits on their way to fetch a weapon were most of the dead
  * of the seats fighting in their own town on wyspa_egejska.
- * An army that `keepsStand` waits in the IGNORE stance and is called in on a plain walk: in any other every
- * man within reach of a blow on one of theirs ran after the striker into the neighbour's town, died under its
- * bows and raised the next alarm there. Those who answer a raid are the settlement defence's to send.
+ * Those at the rally wait in the stance `waitsIn`. In IGNORE they are called in on a plain walk too: in ATTACK
+ * every man within reach of a blow on one of theirs ran after the striker into the neighbour's town, died under
+ * its bows and raised the next alarm there. Those who answer a raid are the settlement defence's to send.
  */
 export function gatherAt(
   world: World,
@@ -235,17 +235,18 @@ export function gatherAt(
   units: readonly Entity[],
   rally: Rally,
   disciplined: boolean,
-  keepsStand: boolean,
+  waitsIn: MilitaryMode,
 ): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
   const reachable = terrain.componentOf(rally.door);
   let placed = 0;
   for (const e of units) {
     if (terrain.componentOf(entityNode(world, terrain, e)) !== reachable) continue;
-    const quiet = keepsStand || (disciplined && fighterWeaponClass(world, ctx, e) === null);
+    const quiet =
+      waitsIn === MILITARY_MODE.IGNORE || (disciplined && fighterWeaponClass(world, ctx, e) === null);
     const restance = stanceOrder(world, e, quiet ? MILITARY_MODE.IGNORE : MILITARY_MODE.ATTACK);
     if (formedUpAt(world, terrain, e, rally)) {
-      commands.push(...restance);
+      commands.push(...(quiet ? restance : stanceOrder(world, e, waitsIn)));
       continue;
     }
     if (spokenFor(world, e)) {
