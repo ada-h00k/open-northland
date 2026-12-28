@@ -177,7 +177,12 @@ The pack's goods differ from the original's too:
   `wrath_of_set` (good 82) by action 99, a clip of 1500 ticks. That good never lies on a shelf: it charges the house. The
   house waits for the good's discovery, by a druid with 40 works (`needforgood 82 40 57`, `jobEnablesGood 30
   82`). A charge asks nothing more of its makers, so any priest works there and the school has no course in it.
-- A `[logichousetype]` record may carry two keys of ours. `logicmaxperplayer <n>` is the most houses of the
+- Five workshop levels belong to one nation each: the Saracen tailor's third (house type 63), the Egyptian
+  druid's hut's third (64), the Frankish smithy's third (65) and brewery's second (66), and the Byzantine
+  mint's second (67). Each has three craftsmen and `logicproductionbonustenths 5`: half a piece more from
+  every finished cycle of any good made in it, banked as experience tenths are and never scaled by experience
+  or tool. The pictures and numbers are this project's own.
+- A `[logichousetype]` record may carry two more keys of ours. `logicmaxperplayer <n>` is the most houses of the
   type a seat owns at once, sites included. `logicsandstorm <charge good> <full charge> <radius> <core
   radius> <call radius> <gather seconds> <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin
   attack pct> <wander radius> <wander pace>` lets the seat call a sandstorm once the house
@@ -333,10 +338,9 @@ the temple needs an input shelf for their good after its oil. The pack gives:
 - the Vikings (1) `workPacePct 22 125` (fisher), `workPacePct 8 125 5` (collector on wood),
   `carryFreeGoods 22 16` (the catch), `carryFreeGoods 8 5`, `productionBonusTenths 43 5` (mead) and
   `fightExperiencePct 200`;
-- the Franks (2) `huntCadaverPct 150`, `slaughterYieldPct 60`, `productionBonusTenths <good> 5` for the
-  short and long sword, the iron spear and the chain and plate armour (41, 42, 40, 35, 36),
+- the Franks (2) `huntCadaverPct 150`, `slaughterYieldPct 60`,
   and `experienceMaxPct <job> 125` for every workshop trade but the breeder's;
-- the Byzantines (3) `productionBonusTenths 8 5` (coins), `productionBonusTenths 32 5` (iron tools),
+- the Byzantines (3) `productionBonusTenths 32 5` (iron tools),
   `soldierDrillLimit 100`, `fightExperiencePct 50`, `templeGrace 8 25 2500`,
   `divineCareRite 120 10 80` and `goldenAgeRite 240 5 50`;
 - the Saracens (4) `jobSightNodes 27 31` (scout), `soldierWalkDrainPct 50` and `houseAnyGround 10` (well);

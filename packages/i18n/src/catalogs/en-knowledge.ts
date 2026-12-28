@@ -389,18 +389,18 @@ export const enKnowledge = {
           lead: 'The Franks are a cradle of civilisation: hard-working, stubborn and well organised. Their craftsmen grow more skilled than any others, and their army marches slowly but can take a lot.',
           lines: [
             'In the workshops they learn faster and can learn more than others. Every work adds to their lead, so it is the experienced craftsman who makes the most goods.',
-            'Frankish swords were prized all over Europe. The Franks make more weapons and armour from the same amount of materials: Shortswords, Longswords, Iron Spears, Chain Mail and Plate Armour.',
+            'Frankish swords were prized all over Europe. Only the Franks have the [[building:work_smithy_02|Smithy 3]], where the same amount of materials makes more weapons and armour.',
             'Only they make the Crossbow: it shoots seldom but hits much harder than the Longbow.',
             'A Frankish soldier takes less damage and blocks some arrows even without a shield, which makes him good in the front line. He marches slower than others, though: he will not catch a fleeing enemy and may not get back in time to defend the settlement.',
             "A couple takes longer to make a child, and the settlement grows more slowly. The Hunters help, as they bring back more from a hunt. Only the Franks build the [[article:hunter-hut|Hunter's Hut]], whose hunters always track down more game, so they can do without a Cattle Farm. They are poor herders: a slaughter gives them less wool, leather and meat.",
             'Frankish buildings are on average the smallest of all, and only the Byzantines have tougher ones. They are easy to fit on a cramped map and hard to tear down.',
-            'Only the Franks brew Beer. Whoever drinks it does not lose Social Motivation for a good while, so he leaves work less often to talk to someone.',
+            'Only the Franks brew Beer. Whoever drinks it does not lose Social Motivation for a good while, so he leaves work less often to talk to someone. The [[building:work_brewery_01|Brewery 2]] makes the most Beer from the same materials.',
           ],
         },
         byzantine: {
           lead: 'Byzantium was one of the richest states of the Middle Ages and kept a professional army paid in gold. The Byzantines are slow to get going, so defend and develop at first, and attack only with a trained army.',
           lines: [
-            'The Byzantine gold coin circulated in Europe and the Middle East for centuries, so the Byzantines mint more Coins from the same amount of materials. They also make more Iron Tools, and you can equip your workers with them sooner.',
+            'The Byzantine gold coin circulated in Europe and the Middle East for centuries. Only the Byzantines have the [[building:work_coin_mint_01|Coin Mint 2]], where the same amount of materials makes more Coins and Amulets. They also make more Iron Tools, and you can equip your workers with them sooner.',
             'Drill at the Barracks gives their soldiers more experience than others get, and only they can reach full experience that way. In combat they learn more slowly, so spend your Coins on drill before you attack.',
             'Only a Byzantine worker can hone his craft at the School. He gains most of his experience there and the rest at work.',
             'Priests in a Byzantine Temple offer up Coins for [[article:rites|rites]]. Divine Care lets every soldier survive one deadly blow, and the Golden Age raises the output of all workshops.',
@@ -413,6 +413,7 @@ export const enKnowledge = {
           lead: 'The Saracens are a nomadic people who live by animal breeding and trade. Their army tires little on the march and can attack far from the settlement, but their buildings are easy to tear down.',
           lines: [
             'Nomads lived off their herds. With a Saracen Stock Farmer, one feeding can make several species breed, while in other nations only one does. Only the Saracens also breed goats and camels, which give meat and leather, and a camel also carries the goods of a Caravan.',
+            "Only the Saracens have the [[building:work_tailor_02|Tailor's Workshop 3]], where the same amount of materials makes more Shoes, light armour and Parchment.",
             'Their Scout sees farther than in other nations, so you uncover the map faster and notice the enemy earlier.',
             'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
             'Weapons and armour slow them down less than others. On the march they lose Energy and Stamina more slowly, so they are ready to fight even after a long march.',
@@ -428,6 +429,7 @@ export const enKnowledge = {
             'Pyramids and temples took enormous amounts of stone, so the Egyptian Extractor digs stone faster, and iron and gold too. He does not slow down when carrying them either.',
             'The Builder works faster than in other nations, and Carriers and everyone bringing building material take more goods at once. New buildings go up quickly, and the settlement is easier to rebuild after an attack.',
             'An Egyptian Potter makes more Crockery from the same amount of materials.',
+            "Only the Egyptians have the [[building:work_druid_02|Alchemist's Hut 3]], where the same amount of materials makes more Potions, Poison, Balm and Oil.",
             'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
             'Ordinary houses in Egypt were built of dried brick, not stone, so Egyptian buildings are easy to tear down. Leave part of the army to defend the settlement.',
             'Egyptian infantry fought mainly with spears, so the Egyptians attack faster than others with the Wooden Spear and the Iron Spear. They can coat their weapons with Poison, and an enemy who is hit goes on losing health for a few seconds. Give the wounded Healing Balm, which gradually restores a large part of their health.',

@@ -416,18 +416,18 @@ export const itKnowledge = {
           lead: 'I Franchi sono una culla della civiltà: laboriosi, tenaci e ben organizzati. I loro artigiani arrivano a un’abilità maggiore degli altri, e l’esercito marcia lento ma resiste a molto.',
           lines: [
             'Nelle botteghe imparano più in fretta e possono imparare più degli altri. Il vantaggio cresce con ogni lavoro, quindi è l’artigiano esperto a produrre più merci.',
-            'Le spade franche erano apprezzate in tutta Europa. Dalla stessa quantità di materiali i Franchi ricavano più armi e armature: Spade corte e lunghe, Lance di ferro, Cotte di maglia e Armature di piastre.',
+            'Le spade franche erano apprezzate in tutta Europa. Solo i Franchi hanno la [[building:work_smithy_02|Fucina 3]], dove dalla stessa quantità di materiali si ricavano più armi e armature.',
             'Solo loro producono la Balestra: tira di rado ma colpisce molto più forte dell’Arco lungo.',
             'Un soldato franco subisce meno danni e blocca alcune frecce anche senza scudo, perciò rende bene in prima linea. Marcia però più lento degli altri: non raggiunge un nemico in fuga e può non tornare in tempo a difendere l’insediamento.',
             'Una coppia impiega più tempo per un figlio e l’insediamento cresce più lentamente. Aiutano i Cacciatori, che dalla caccia riportano di più. Solo loro costruiscono la [[article:hunter-hut|Capanna del cacciatore]], i cui cacciatori trovano sempre altra selvaggina: possono fare a meno dell’Allevamento. Come allevatori valgono poco: dalla macellazione ricavano meno lana, cuoio e carne.',
             'Gli edifici dei Franchi sono in media i più piccoli di tutti, e solo i Bizantini ne hanno di più resistenti. Trovano posto facilmente su una mappa stretta e sono difficili da abbattere.',
-            'Solo i Franchi producono la Birra. A chi la beve la Socialità non cala per un bel po’, perciò lascia meno spesso il lavoro per parlare con qualcuno.',
+            'Solo i Franchi producono la Birra. A chi la beve la Socialità non cala per un bel po’, perciò lascia meno spesso il lavoro per parlare con qualcuno. Dagli stessi materiali la [[building:work_brewery_01|Distilleria 2]] ricava più Birra di tutte.',
           ],
         },
         byzantine: {
           lead: 'Bisanzio era uno degli stati più ricchi del Medioevo e manteneva un esercito di professionisti pagato in oro. I Bizantini partono lentamente, perciò all’inizio difenditi e cresci, e attacca solo con un esercito addestrato.',
           lines: [
-            'La moneta d’oro bizantina circolò per secoli in Europa e in Medio Oriente, perciò dalla stessa quantità di materiali i Bizantini coniano più Monete. Producono anche più Attrezzi di ferro, e puoi darli prima ai lavoratori.',
+            'La moneta d’oro bizantina circolò per secoli in Europa e in Medio Oriente. Solo i Bizantini hanno la [[building:work_coin_mint_01|Zecca 2]], dove dalla stessa quantità di materiali si ricavano più Monete e Amuleti. Producono anche più Attrezzi di ferro, e puoi darli prima ai lavoratori.',
             'L’esercitazione nella Caserma dà ai loro soldati più esperienza che agli altri, e solo loro possono raggiungere così quella piena. In combattimento imparano invece più lentamente, perciò spendi le Monete nell’esercitazione prima di attaccare.',
             'Solo tra i Bizantini un lavoratore può affinare il suo mestiere nella Scuola. La maggior parte dell’esperienza la ottiene lì, il resto lavorando.',
             'I sacerdoti di un tempio bizantino offrono monete per i [[article:rites|riti]]. La Cura Divina fa sopravvivere ogni soldato a un colpo mortale, e l’Età dell’Oro aumenta la produzione di tutte le botteghe.',
@@ -440,6 +440,7 @@ export const itKnowledge = {
           lead: 'I Saraceni sono un popolo nomade che vive di allevamento e di commercio. Il loro esercito si stanca poco in marcia e può attaccare lontano dall’insediamento, ma gli edifici sono facili da abbattere.',
           lines: [
             'I nomadi vivevano delle loro greggi. Con un Allevatore saraceno, dopo un solo pasto possono riprodursi più specie, mentre presso gli altri popoli solo una. Solo i Saraceni allevano anche capre e cammelli, che danno carne e cuoio, e il cammello porta anche le merci della carovana.',
+            'Solo i Saraceni hanno la [[building:work_tailor_02|Bottega del sarto 3]], dove dalla stessa quantità di materiali si ricavano più Scarpe, armature leggere e Pergamene.',
             'L’Esploratore vede più lontano che presso gli altri popoli, così scopri prima la mappa e noti prima l’avversario.',
             'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
             'Armi e armature li rallentano meno degli altri. In marcia perdono Energia e Resistenza più lentamente, perciò sono pronti a combattere anche dopo una lunga marcia.',
@@ -455,6 +456,7 @@ export const itKnowledge = {
             'Piramidi e templi richiedevano enormi quantità di pietra, perciò l’Estrattore egizio cava più in fretta la pietra, e anche ferro e oro. E non rallenta quando li trasporta.',
             'Il Costruttore lavora più in fretta che presso gli altri popoli, e i Trasportatori e chiunque porti materiale da costruzione prendono più merci alla volta. I nuovi edifici sorgono in fretta, e dopo un attacco è più facile ricostruire l’insediamento.',
             'Un Vasaio egizio ricava più Vasellame dalla stessa quantità di materiali.',
+            "Solo gli Egizi hanno la [[building:work_druid_02|Capanna dell'alchimista 3]], dove dalla stessa quantità di materiali si ricavano più Pozioni, Veleno, Balsamo e Olio.",
             'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
             'Le case comuni in Egitto erano di mattoni essiccati, non di pietra, perciò gli edifici egizi sono facili da abbattere. Lascia una parte dell’esercito a difendere l’insediamento.',
             'La fanteria egizia combatteva soprattutto con le lance, perciò con la Lancia di legno e la Lancia di ferro gli Egizi attaccano più in fretta degli altri. Possono avvelenare le armi con il Veleno, e il nemico colpito continua a perdere salute per qualche secondo. Dai ai feriti il Balsamo curativo, che ridà a poco a poco gran parte della salute.',

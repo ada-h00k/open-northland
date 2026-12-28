@@ -417,18 +417,18 @@ export const deKnowledge = {
           lead: 'Die Franken sind eine Wiege der Zivilisation: fleißig, zäh und gut organisiert. Ihre Handwerker bringen es zu größerem Können als andere, und ihr Heer marschiert langsam, hält aber viel aus.',
           lines: [
             'In den Werkstätten lernen sie schneller und können mehr lernen als andere. Der Vorsprung wächst mit jeder Arbeit, die meisten Waren macht also der erfahrene Handwerker.',
-            'Fränkische Schwerter waren in ganz Europa begehrt. Die Franken machen aus derselben Menge Rohstoffe mehr Waffen und Rüstungen: Kurz- und Langschwerter, Eisenspeere, Kettenhemden und Plattenrüstungen.',
+            'Fränkische Schwerter waren in ganz Europa begehrt. Nur die Franken haben die [[building:work_smithy_02|Schmiede 3]], in der aus derselben Menge Rohstoffe mehr Waffen und Rüstungen entstehen.',
             'Nur sie stellen die Armbrust her: Sie schießt selten, trifft aber viel härter als der Langbogen.',
             'Ein fränkischer Soldat erleidet weniger Schaden und wehrt manche Pfeile sogar ohne Schild ab, darum taugt er für die erste Reihe. Dafür marschiert er langsamer als andere: Einen fliehenden Feind holt er nicht ein, und zur Verteidigung der Siedlung kommt er womöglich zu spät.',
             'Ein Paar braucht länger für ein Kind, und die Siedlung wächst langsamer. Die Jäger helfen, denn sie bringen von der Jagd mehr Beute mit. Nur die Franken bauen die [[article:hunter-hut|Jagdhütte]], deren Jäger immer neues Wild aufspüren, eine Viehzüchterei brauchen sie dann nicht. Viehzucht liegt ihnen nicht: Beim Schlachten gewinnen sie weniger Wolle, Leder und Fleisch.',
             'Fränkische Gebäude sind im Schnitt die kleinsten von allen, und nur die Byzantiner haben robustere. Auf einer engen Karte finden sie leicht Platz, und sie sind schwer zu zerstören.',
-            'Nur die Franken brauen Bier. Wer es trinkt, verliert lange keine Soziale Motivation und verlässt seltener die Arbeit, um mit jemandem zu reden.',
+            'Nur die Franken brauen Bier. Wer es trinkt, verliert lange keine Soziale Motivation und verlässt seltener die Arbeit, um mit jemandem zu reden. Am meisten Bier aus denselben Rohstoffen entsteht in der [[building:work_brewery_01|Brauerei 2]].',
           ],
         },
         byzantine: {
           lead: 'Byzanz war einer der reichsten Staaten des Mittelalters und unterhielt ein Berufsheer, das in Gold bezahlt wurde. Die Byzantiner kommen langsam in Gang: Verteidige und entwickle dich zuerst, und greife erst mit einem ausgebildeten Heer an.',
           lines: [
-            'Die byzantinische Goldmünze lief jahrhundertelang in Europa und im Nahen Osten um, darum prägen die Byzantiner aus derselben Menge Rohstoffe mehr Münzen. Sie machen auch mehr Eisenwerkzeug, und du kannst deine Arbeiter früher damit ausrüsten.',
+            'Die byzantinische Goldmünze lief jahrhundertelang in Europa und im Nahen Osten um. Nur die Byzantiner haben die [[building:work_coin_mint_01|Münzpräge 2]], in der aus derselben Menge Rohstoffe mehr Münzen und Amulette entstehen. Sie machen auch mehr Eisenwerkzeug, und du kannst deine Arbeiter früher damit ausrüsten.',
             'Das Exerzieren in der Kaserne gibt ihren Soldaten mehr Erfahrung als anderen, und nur sie erreichen so die volle. Im Kampf lernen sie dafür langsamer, gib deine Münzen also fürs Exerzieren aus, bevor du angreifst.',
             'Nur bei den Byzantinern kann ein Arbeiter sein Handwerk in der Schule verfeinern. Den größten Teil der Erfahrung bekommt er dort, den Rest bei der Arbeit.',
             'Priester in einem byzantinischen Tempel opfern Münzen für [[article:rites|Riten]]. Die Göttliche Obhut lässt jeden Soldaten einen tödlichen Hieb überleben, und das Goldene Zeitalter steigert die Produktion aller Werkstätten.',
@@ -441,6 +441,7 @@ export const deKnowledge = {
           lead: 'Die Sarazenen sind ein Nomadenvolk, das von Viehzucht und Handel lebt. Ihr Heer ermüdet auf dem Marsch wenig und kann weit von der Siedlung angreifen, ihre Gebäude sind aber leicht zu zerstören.',
           lines: [
             'Nomaden lebten von ihren Herden. Beim sarazenischen Viehzüchter können sich nach einer Fütterung mehrere Arten vermehren, bei anderen Völkern nur eine. Nur die Sarazenen züchten auch Ziegen und Kamele, die Fleisch und Leder geben, und ein Kamel trägt auch die Waren der Karawane.',
+            'Nur die Sarazenen haben die [[building:work_tailor_02|Näherei 3]], in der aus derselben Menge Rohstoffe mehr Schuhe, leichte Rüstungen und Pergament entstehen.',
             'Ihr Kundschafter sieht weiter als bei anderen Völkern, so deckst du die Karte schneller auf und bemerkst den Gegner früher.',
             'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
             'Waffen und Rüstung bremsen sie weniger als andere. Auf dem Marsch verlieren sie Energie und Kondition langsamer und sind darum auch nach einem langen Weg kampfbereit.',
@@ -456,6 +457,7 @@ export const deKnowledge = {
             'Pyramiden und Tempel verschlangen riesige Mengen Stein, darum baut der ägyptische Abbauer Stein schneller ab, ebenso Eisen und Gold. Er wird auch nicht langsamer, wenn er sie trägt.',
             'Der Bauarbeiter arbeitet schneller als bei anderen Völkern, und Träger und alle, die Baumaterial bringen, nehmen mehr Waren auf einmal. Neue Gebäude stehen schnell, und nach einem Angriff ist die Siedlung leichter wieder aufgebaut.',
             'Ein ägyptischer Töpfer macht aus derselben Menge Rohstoffe mehr Geschirr.',
+            'Nur die Ägypter haben die [[building:work_druid_02|Alchemistenhütte 3]], in der aus derselben Menge Rohstoffe mehr Tränke, Gift, Balsam und Öl entstehen.',
             'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
             'Gewöhnliche Häuser baute man in Ägypten aus getrockneten Ziegeln, nicht aus Stein, darum sind ägyptische Gebäude leicht zu zerstören. Lass einen Teil des Heeres zur Verteidigung der Siedlung zurück.',
             'Die ägyptische Infanterie kämpfte vor allem mit Speeren, darum greifen die Ägypter mit Holzspeer und Eisenspeer schneller an als andere. Ihre Waffen können sie mit Gift bestreichen, und ein getroffener Feind verliert noch einige Sekunden lang Gesundheit. Gib Verwundeten Heilbalsam, der nach und nach einen großen Teil der Gesundheit zurückgibt.',

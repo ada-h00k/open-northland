@@ -389,18 +389,18 @@ export const plKnowledge = {
           lead: 'Frankowie to kolebka cywilizacji: są pracowici, nieustępliwi i dobrze zorganizowani. Ich rzemieślnicy dochodzą do większej wprawy niż inni, a wojsko maszeruje wolno, ale dużo wytrzymuje.',
           lines: [
             'W warsztatach Frankowie uczą się szybciej i mogą nauczyć się więcej niż inni. Każda praca powiększa ich przewagę, więc najwięcej towaru robi doświadczony rzemieślnik.',
-            'Frankijskie miecze ceniono w całej Europie. Frankowie z tej samej ilości surowców robią więcej broni i pancerzy: Krótkich i Długich Mieczy, Żelaznych Włóczni, Kolczug i Zbroi Płytowych.',
+            'Frankijskie miecze ceniono w całej Europie. Tylko Frankowie mają [[building:work_smithy_02|Kuźnię 3]], w której z tej samej ilości surowców powstaje więcej broni i pancerzy.',
             'Tylko oni wytwarzają Kuszę: strzela rzadko, ale bije dużo mocniej niż Długi Łuk.',
             'Ich żołnierz otrzymuje mniejsze obrażenia, a część strzał blokuje nawet bez tarczy, dlatego sprawdza się w pierwszej linii. Maszeruje za to wolniej od innych: nie dogoni uciekającego wroga i może nie zdążyć wrócić do obrony osady.',
             'O dziecko starają się dłużej i osada rośnie wolniej. Pomagają Myśliwi, którzy przynoszą z polowania większy łup. Tylko oni stawiają [[article:hunter-hut|Chatę myśliwego]], której myśliwi zawsze wytropią zwierzynę, więc mogą obyć się bez Fermy bydła. Hodowla idzie im słabo: z uboju mają mniej wełny, skór i mięsa.',
             'Budynki Franków są średnio najmniejsze ze wszystkich, a wytrzymalsze mają tylko Bizantyjczycy. Łatwo zmieścić je na ciasnej mapie i trudno zburzyć.',
-            'Tylko Frankowie warzą Piwo. Kto je wypije, temu Towarzystwo przez dłuższy czas nie spada, więc rzadziej odchodzi od pracy, żeby z kimś porozmawiać.',
+            'Tylko Frankowie warzą Piwo. Kto je wypije, temu Towarzystwo przez dłuższy czas nie spada, więc rzadziej odchodzi od pracy, żeby z kimś porozmawiać. Najwięcej Piwa z tych samych surowców powstaje w [[building:work_brewery_01|Browarze 2]].',
           ],
         },
         byzantine: {
           lead: 'Bizancjum było jednym z najbogatszych państw średniowiecza i utrzymywało zawodową armię opłacaną złotem. Bizantyjczycy rozkręcają się powoli, więc na początku broń się i rozwijaj, a atakuj dopiero z wyszkolonym wojskiem.',
           lines: [
-            'Bizantyjska złota moneta przez wieki krążyła po Europie i Bliskim Wschodzie, dlatego Bizantyjczycy z tej samej ilości surowców biją więcej Monet. Robią też więcej Żelaznych Narzędzi i szybciej wyposażysz w nie pracowników.',
+            'Bizantyjska złota moneta przez wieki krążyła po Europie i Bliskim Wschodzie. Tylko Bizantyjczycy mają [[building:work_coin_mint_01|Mennicę 2]], w której z tej samej ilości surowców powstaje więcej Monet i Amuletów. Robią też więcej Żelaznych Narzędzi i szybciej wyposażysz w nie pracowników.',
             'Musztra w Koszarach daje ich żołnierzom więcej doświadczenia niż innym i tylko oni mogą w ten sposób zdobyć pełne. W walce uczą się za to wolniej, więc wydaj Monety na musztrę, zanim ruszysz do ataku.',
             'Tylko u Bizantyjczyków pracownik może doskonalić swój fach w Szkole. Większość doświadczenia zdobędzie tam, a resztę w pracy.',
             'Kapłani w bizantyjskiej Świątyni składają Monety w ofierze i zbierają łaskę na [[article:rites|błogosławieństwa]]. Boska Opieka pozwala każdemu żołnierzowi raz przeżyć śmiertelny cios, a Złoty Wiek zwiększa produkcję wszystkich warsztatów.',
@@ -413,6 +413,7 @@ export const plKnowledge = {
           lead: 'Saraceni to koczowniczy lud, który żyje z hodowli zwierząt i handlu. Ich wojsko mało męczy się w marszu i może atakować daleko od osady, za to budynki łatwo zburzyć.',
           lines: [
             'Koczownicy utrzymywali się ze stad. U saraceńskiego Hodowcy Bydła po jednym karmieniu może rozmnożyć się kilka gatunków, a u innych narodów tylko jeden. Tylko Saraceni hodują też kozy i wielbłądy, które dają mięso i skóry, a wielbłąd nosi też towary Karawany.',
+            'Tylko Saraceni mają [[building:work_tailor_02|Zakład krawiecki 3]], w którym z tej samej ilości surowców powstaje więcej Butów, lekkich pancerzy i Pergaminu.',
             'Zwiadowca widzi u nich dalej, więc szybciej odkryjesz mapę i wcześniej zauważysz przeciwnika.',
             'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
             'Broń i pancerz spowalniają ich słabiej niż innych. W marszu wolniej tracą Energię i Wytrzymałość, dlatego nawet po długiej drodze są gotowi do walki.',
@@ -428,6 +429,7 @@ export const plKnowledge = {
             'Piramidy i świątynie wymagały ogromnych ilości kamienia, dlatego egipski Zbieracz szybciej wydobywa kamień, a także żelazo i złoto. Nie zwalnia też, gdy je niesie.',
             'Budowniczy pracuje szybciej niż u innych narodów, a Tragarze i wszyscy, którzy noszą materiał na budowę, biorą naraz więcej towaru. Nowe budynki powstają szybko, a po ataku łatwiej odbudować osadę.',
             'Egipski Garncarz z tej samej ilości surowców robi więcej Naczyń.',
+            'Tylko Egipcjanie mają [[building:work_druid_02|Chatkę alchemika 3]], w której z tej samej ilości surowców powstaje więcej Mikstur, Trucizny, Balsamu i Oliwy.',
             'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
             'Zwykłe domy w Egipcie stawiano z suszonej cegły, a nie z kamienia, dlatego egipskie budynki łatwo zburzyć. Zostaw część wojska do obrony osady.',
             'Egipska piechota walczyła głównie włóczniami, dlatego Drewnianą i Żelazną Włócznią Egipcjanie atakują szybciej niż inni. Broń mogą zatruć Trucizną, po której trafiony wróg jeszcze przez kilka sekund traci zdrowie. Rannym daj Balsam Leczniczy, który stopniowo przywraca dużą część zdrowia.',
