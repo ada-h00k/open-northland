@@ -1,0 +1,76 @@
+import type { ContentSet, EquipClass } from '@open-northland/data';
+import { contentIndex } from '../../core/content-index.js';
+import { isRangedWeapon, WEAPON_MAIN_TYPE, weaponGoodsByStrength } from '../readviews/index.js';
+import { isBattleDraught, isMeleeDraught } from './battle-draught.js';
+
+/** Whether the assistant hands `equip` out by a weapon line, in the turn of the weapon its bearer holds: a
+ *  battle draught or a thrown good. */
+export function hasWeaponLine(equip: EquipClass | undefined): boolean {
+  return isBattleDraught(equip) || equip?.thrown !== undefined;
+}
+
+const linedGoods = new WeakMap<ContentSet, readonly number[]>();
+
+/** The content's goods with a weapon line ({@link hasWeaponLine}), ascending good type. The list is shared:
+ *  read it, never edit it. */
+export function weaponLineGoods(content: ContentSet): readonly number[] {
+  let goods = linedGoods.get(content);
+  if (goods === undefined) {
+    goods = content.goods
+      .filter((good) => hasWeaponLine(good.equip))
+      .map((good) => good.typeId)
+      .sort((a, b) => a - b);
+    linedGoods.set(content, goods);
+  }
+  return goods;
+}
+
+/** A good's weapon line before its player changes it. */
+export interface DefaultWeaponLine {
+  readonly order: readonly number[];
+  /** The goods of `order` whose bearers take none, ascending good type. */
+  readonly off: readonly number[];
+}
+
+/** The weapon classes in the order a default line lists them. Authored. */
+const LINE_CLASSES = [WEAPON_MAIN_TYPE.SWORD, WEAPON_MAIN_TYPE.SPEAR, WEAPON_MAIN_TYPE.BOW] as const;
+
+const lines = new WeakMap<ContentSet, Map<number, DefaultWeaponLine>>();
+const NO_LINE: DefaultWeaponLine = { order: [], off: [] };
+
+/**
+ * The default weapon line of `goodType`: every weapon good whose bearer may take it, class by class and the
+ * strongest first; empty for a good without a line. A hand-to-hand draught ({@link isMeleeDraught}) leaves out
+ * the weapons that shoot and burning shots keep only them, as each does nothing for the others; a poison
+ * serves them all. A thrown good lists them all with those that shoot off, so a bowman takes one only once his
+ * player says so. Owner's ruling. The line is shared: read it, never edit it.
+ */
+export function defaultWeaponLine(content: ContentSet, goodType: number): DefaultWeaponLine {
+  let byGood = lines.get(content);
+  if (byGood === undefined) {
+    byGood = new Map();
+    lines.set(content, byGood);
+  }
+  let line = byGood.get(goodType);
+  if (line === undefined) {
+    line = buildLine(content, contentIndex(content).goods.get(goodType)?.equip);
+    byGood.set(goodType, line);
+  }
+  return line;
+}
+
+function buildLine(content: ContentSet, equip: EquipClass | undefined): DefaultWeaponLine {
+  if (!hasWeaponLine(equip)) return NO_LINE;
+  const shoots = new Set<number>();
+  for (const weapon of content.weapons) {
+    if (weapon.goodType !== undefined && isRangedWeapon(weapon)) shoots.add(weapon.goodType);
+  }
+  const melee = isMeleeDraught(equip);
+  const ranged = equip?.burningShots === true;
+  const order = LINE_CLASSES.flatMap((mainType) => weaponGoodsByStrength(content, mainType)).filter((good) =>
+    shoots.has(good) ? !melee : !ranged,
+  );
+  const off =
+    equip?.thrown === undefined ? [] : order.filter((good) => shoots.has(good)).sort((a, b) => a - b);
+  return { order, off };
+}

@@ -657,8 +657,16 @@ export const SETTLERS: ArticleGroup = {
                 'wyłączony',
                 'Pracownicy, których zawód zdobywa doświadczenie (bez Tragarzy i Kupców)',
               ],
-              ['[[good:javelin|Oszczep]]', 'wyłączony', 'Żołnierze z mieczem lub włócznią'],
-              ['[[good:throwing_axe|Toporek]]', 'wyłączony', 'Żołnierze z mieczem lub włócznią'],
+              [
+                '[[good:javelin|Oszczep]]',
+                'wyłączony',
+                'Żołnierze z mieczem lub włócznią, Łucznicy i Kusznicy po włączeniu ich broni',
+              ],
+              [
+                '[[good:throwing_axe|Toporek]]',
+                'wyłączony',
+                'Żołnierze z mieczem lub włócznią, Łucznicy i Kusznicy po włączeniu ich broni',
+              ],
               ['[[good:food_simple|Żywność]]', 'wyłączony', 'Żołnierze'],
               ['[[good:mead|Miód Pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
               ['[[good:spice|Przyprawy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],

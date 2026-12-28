@@ -1935,8 +1935,8 @@ export const deGame = {
       },
       draughtLine: {
         label: 'Waffe',
-        tip: 'Soldaten holen ihn in der Reihenfolge ihrer Waffen, von links nach rechts: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst. Wer eine durchgestrichene Waffe trägt, nimmt ihn nie.',
-        chipOff: '{name} (Soldaten damit nehmen keinen)',
+        tip: 'Soldaten holen die Ware in der Reihenfolge ihrer Waffen, von links nach rechts: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst. Wer eine durchgestrichene Waffe trägt, nimmt nie davon.',
+        chipOff: '{name} (Soldaten damit nehmen nichts davon)',
       },
       gearChip: {
         chip: '{name} (Wahl {rank})',
@@ -2049,11 +2049,11 @@ export const deGame = {
         },
         giveJavelins: {
           label: 'Wurfspeere',
-          tip: 'Soldaten mit Schwert oder Speer holen einen Wurfspeer aus dem Lager und werfen ihn vor dem Nahkampf. Bogenschützen nehmen keinen.',
+          tip: 'Soldaten mit Schwert oder Speer holen einen Wurfspeer aus dem Lager und werfen ihn vor dem Nahkampf. Bogenschützen nehmen erst einen, wenn du ihre Waffe in der Liste einschaltest.',
         },
         giveThrowingAxes: {
           label: 'Wurfbeile',
-          tip: 'Soldaten mit Schwert oder Speer holen ein Wurfbeil aus dem Lager und werfen es vor dem Nahkampf. Ein Treffer betäubt und hält fest. Bogenschützen nehmen keines.',
+          tip: 'Soldaten mit Schwert oder Speer holen ein Wurfbeil aus dem Lager und werfen es vor dem Nahkampf. Ein Treffer betäubt und hält fest. Bogenschützen nehmen erst eines, wenn du ihre Waffe in der Liste einschaltest.',
         },
         givePoison: {
           label: 'Gift',

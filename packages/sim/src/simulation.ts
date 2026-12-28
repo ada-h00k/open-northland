@@ -123,8 +123,8 @@ import {
 } from './systems/computer-player/technology/apprentices.js';
 import { BattleFront, holdsGround } from './systems/conflict/battle-alert.js';
 import type { MapContext, System, SystemContext } from './systems/context.js';
-import { battleDraughtGoods, draughtWeaponGoods } from './systems/equipment/battle-draught.js';
 import { nationLine } from './systems/equipment/nation-line.js';
+import { defaultWeaponLine, weaponLineGoods } from './systems/equipment/weapon-line.js';
 import type { PlacementProbe } from './systems/footprint/index.js';
 import {
   type ConstructionPlot,
@@ -779,18 +779,16 @@ export class Simulation {
     return [...nationLine(this.world, this.content, player, byStrength)];
   }
 
-  /** The weapon line of each battle draught of the content for `player`, as detached copies: the default
-   *  line, nothing off, while the seat has not set one. */
+  /** The weapon line of each battle draught and thrown good of the content for `player`, as detached copies:
+   *  the default line while the seat has not set one. */
   assistantDraughtOrders(player: number): readonly AssistantDraughtOrder[] {
-    return battleDraughtGoods(this.content).map((goodType) => {
+    return weaponLineGoods(this.content).map((goodType) => {
       const line = assistantDraughtOrder(this.world, player, goodType);
+      const byDefault = defaultWeaponLine(this.content, goodType);
       return {
         goodType,
-        order: [
-          ...(line?.order ??
-            nationLine(this.world, this.content, player, draughtWeaponGoods(this.content, goodType))),
-        ],
-        off: [...(line?.off ?? [])],
+        order: [...(line?.order ?? nationLine(this.world, this.content, player, byDefault.order))],
+        off: [...(line?.off ?? byDefault.off)],
       };
     });
   }

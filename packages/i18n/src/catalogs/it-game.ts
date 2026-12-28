@@ -1832,7 +1832,7 @@ export const itGame = {
       },
       draughtLine: {
         label: 'Arma',
-        tip: "I soldati la prelevano nell'ordine delle loro armi, da sinistra a destra: quando le scorte sono poche, vanno prima quelli con un'arma che viene prima. Chi porta un'arma barrata non la prende mai.",
+        tip: "I soldati prelevano questa merce nell'ordine delle loro armi, da sinistra a destra: quando le scorte sono poche, vanno prima quelli con un'arma che viene prima. Chi porta un'arma barrata non la prende mai.",
         chipOff: '{name} (i soldati che la portano non ne prendono)',
       },
       gearChip: {
@@ -1943,11 +1943,11 @@ export const itGame = {
         },
         giveJavelins: {
           label: 'Giavellotti',
-          tip: 'I soldati con spada o lancia prendono un Giavellotto dal magazzino e lo lanciano prima del corpo a corpo. Gli arcieri non ne prendono.',
+          tip: 'I soldati con spada o lancia prendono un Giavellotto dal magazzino e lo lanciano prima del corpo a corpo. Gli arcieri ne prendono uno solo se attivi la loro arma nella lista.',
         },
         giveThrowingAxes: {
           label: 'Asce da lancio',
-          tip: "I soldati con spada o lancia prendono un'Ascia da lancio dal magazzino e la lanciano prima del corpo a corpo. Chi viene colpito resta stordito e inchiodato sul posto. Gli arcieri non ne prendono.",
+          tip: "I soldati con spada o lancia prendono un'Ascia da lancio dal magazzino e la lanciano prima del corpo a corpo. Chi viene colpito resta stordito e inchiodato sul posto. Gli arcieri ne prendono una solo se attivi la loro arma nella lista.",
         },
         givePoison: {
           label: 'Veleno',

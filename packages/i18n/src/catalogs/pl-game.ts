@@ -1789,7 +1789,7 @@ export const plGame = {
       },
       draughtLine: {
         label: 'Broń',
-        tip: 'Żołnierze idą po nią w kolejności swoich broni, od lewej do prawej: gdy brakuje sztuk, pierwsi dostają ci z wcześniejszą bronią. Z przekreśloną bronią nie biorą jej nigdy.',
+        tip: 'Żołnierze idą po ten towar w kolejności swoich broni, od lewej do prawej: gdy brakuje sztuk, pierwsi dostają ci z wcześniejszą bronią. Z przekreśloną bronią nie biorą go nigdy.',
         chipOff: '{name} (żołnierze z nią nie biorą)',
       },
       gearChip: {
@@ -1897,11 +1897,11 @@ export const plGame = {
         },
         giveJavelins: {
           label: 'Oszczepy',
-          tip: 'Żołnierze z mieczem lub włócznią biorą Oszczep z magazynu i rzucają nim, zanim ruszą do walki wręcz. Łucznicy ich nie biorą.',
+          tip: 'Żołnierze z mieczem lub włócznią biorą Oszczep z magazynu i rzucają nim, zanim ruszą do walki wręcz. Łucznicy biorą go dopiero, gdy włączysz ich broń na liście.',
         },
         giveThrowingAxes: {
           label: 'Toporki',
-          tip: 'Żołnierze z mieczem lub włócznią biorą Toporek z magazynu i rzucają nim, zanim ruszą do walki wręcz. Trafiony stoi ogłuszony i przykuty do miejsca. Łucznicy ich nie biorą.',
+          tip: 'Żołnierze z mieczem lub włócznią biorą Toporek z magazynu i rzucają nim, zanim ruszą do walki wręcz. Trafiony stoi ogłuszony i przykuty do miejsca. Łucznicy biorą go dopiero, gdy włączysz ich broń na liście.',
         },
         givePoison: {
           label: 'Trucizna',

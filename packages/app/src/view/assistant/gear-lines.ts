@@ -62,7 +62,7 @@ export function assistantWeaponSeam(
   };
 }
 
-/** The weapon line of a battle draught's give switch, by the switch's first good the content has. */
+/** The weapon line of a battle draught's or thrown good's give switch, by the switch's first good the content has. */
 export function assistantDraughtSeam(
   host: Pick<SessionHost, 'assistantDraughtOrders'>,
   content: { readonly goods: ReadonlyArray<{ readonly typeId: number; readonly id: string }> },

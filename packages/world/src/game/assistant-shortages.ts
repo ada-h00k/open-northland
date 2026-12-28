@@ -239,9 +239,10 @@ interface SwitchPool {
   readonly slot: FilledSlot;
   /** A good only a soldier carries, throws or, for a battle draught, drinks, so the other groups lack none. */
   readonly soldierOnly: boolean;
-  /** For a thrown good and a battle draught, the weapon goods whose soldier it does something for; null for
-   *  any other good. */
+  /** For a battle draught and a thrown good, the weapon goods of its line; null for any other good. */
   readonly weapons: ReadonlySet<number> | null;
+  /** The goods of `weapons` the default line turns off. */
+  readonly offByDefault: readonly number[];
   /** Whether a soldier who holds no weapon takes it: not a throw or burning shots, which need one. */
   readonly unarmed: boolean;
   /** A company draught: the assistant sends no soldier for it. */
@@ -259,7 +260,6 @@ function poolsOf(content: ContentSet): ContentPools {
       new Set(men.filter((job) => test(content, job)));
     const bySlug = new Map(content.goods.map((good) => [good.id, good]));
     const switches = new Map<GiveSwitchId, SwitchPool>();
-    const throwerWeapons = systems.throwerWeaponGoods(content);
     for (const id of GIVE_SWITCH_IDS) {
       const goods = GIVE_SWITCH_GOODS[id].flatMap((slug) => {
         const good = bySlug.get(slug);
@@ -267,11 +267,13 @@ function poolsOf(content: ContentSet): ContentPools {
       });
       // A switch whose goods the content lacks, or that wear no slot the assistant fills, dresses nobody.
       const [first] = goods;
-      const equip = first?.equip;
+      if (first === undefined) continue;
+      const { equip } = first;
       const category = equip?.category;
       if (category !== 'boots' && category !== 'tool' && category !== 'misc') continue;
       const thrown = equip?.thrown !== undefined;
-      const draught = systems.isBattleDraught(equip);
+      const lined = systems.hasWeaponLine(equip);
+      const line = systems.defaultWeaponLine(content, first.typeId);
       const formed = content.goods.filter((good) =>
         good.equip?.formedFrom?.some((pair) => pair.some((part) => GIVE_SWITCH_GOODS[id].includes(part))),
       );
@@ -279,12 +281,9 @@ function poolsOf(content: ContentSet): ContentPools {
         given: goods.map((good) => good.typeId),
         goods: [...goods, ...formed].map((good) => good.typeId),
         slot: category,
-        soldierOnly: equip?.soldierOnly === true || thrown || draught,
-        weapons: thrown
-          ? throwerWeapons
-          : draught && first !== undefined
-            ? new Set(systems.draughtWeaponGoods(content, first.typeId))
-            : null,
+        soldierOnly: equip?.soldierOnly === true || lined,
+        weapons: lined ? new Set(line.order) : null,
+        offByDefault: line.off,
         unarmed: !thrown && equip?.burningShots !== true,
         forCompany: equip?.companyHoldSeconds !== undefined,
         raisesExperience: equip?.workExperiencePct !== undefined,
@@ -318,16 +317,15 @@ function takerGroupOf(
   return group;
 }
 
-const NO_WEAPONS: readonly number[] = [];
-
 /** What each give switch of `seat` would still dress, off the gear tallies; nothing for no seat. A
  *  boots or tool switch dresses the men with that slot empty; a misc switch the men with a free misc
- *  place who carry none of its goods, less those holding a weapon `offWeapons` names for the switch. */
+ *  place who carry none of its goods, less those holding a weapon `offWeapons` names for the switch, by
+ *  default the ones its default line turns off. */
 export function assistantShortagesOf(
   snapshot: WorldSnapshot,
   content: ContentSet,
   seat: number | null,
-  offWeapons: (id: GiveSwitchId) => readonly number[] = () => NO_WEAPONS,
+  offWeapons?: (id: GiveSwitchId) => readonly number[],
 ): AssistantShortages {
   const held = seat === null ? undefined : gearTalliesOf(snapshot).get(seat);
   if (held === undefined) return NO_SHORTAGES;
@@ -340,7 +338,7 @@ export function assistantShortagesOf(
       shortages[id] = NO_SHORTAGE;
       continue;
     }
-    const off = offWeapons(id);
+    const off = offWeapons?.(id) ?? pool.offByDefault;
     const byGroup = { civilians: 0, workers: 0, soldiers: 0 };
     const count = (key: number, men: number): void => {
       const weapon = weaponOfKey(key);
@@ -365,7 +363,8 @@ export function assistantShortagesOf(
 /** One settler's gear against the give switches. */
 export interface GiveSwitchGear {
   /** The switches whose good he goes without though it would do something for him: he is in the switch's
-   *  pool and has room for the good, the rule {@link assistantShortagesOf} counts by. */
+   *  pool by its default weapon line and has room for the good, the rule {@link assistantShortagesOf} counts
+   *  by. */
   readonly lacks: readonly GiveSwitchId[];
   /** The switches one of whose own goods he carries: provisions are no food or mead here, though they stand in
    *  for both and leave him lacking neither. */
@@ -394,6 +393,7 @@ export function giveSwitchGearOf(content: ContentSet, e: EntitySnapshot, job: nu
       job !== null &&
       open[pool.slot] &&
       !carriesOf(pool.goods) &&
+      (weapon === undefined || !pool.offByDefault.includes(weapon)) &&
       takerGroupOf(pools, pool, job, weapon) !== null
     )
       lacks.push(id);

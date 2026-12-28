@@ -2,12 +2,12 @@ import { assistantDraughtOrder } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
-import { draughtWeaponGoods } from '../../equipment/battle-draught.js';
 import { nationLine } from '../../equipment/nation-line.js';
+import { defaultWeaponLine } from '../../equipment/weapon-line.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { heldWeaponGood } from '../../readviews/index.js';
 
-/** One draught's weapon line as a turn reads it: each listed weapon's place, and the weapons left out. */
+/** One good's weapon line as a turn reads it: each listed weapon's place, and the weapons left out. */
 interface TurnLine {
   readonly places: ReadonlyMap<number, number>;
   readonly off: readonly number[];
@@ -16,10 +16,10 @@ interface TurnLine {
 }
 
 /**
- * Whose turn it is for a battle draught the assistant hands out, by the weapon line of its player: a
- * fighter takes a unit from a store only once the stock also covers every fighter of an earlier place
- * who still awaits one and could fetch it there. Valid for one tick. The count walks the player's
- * fighters, once per draught and store, and only when a fighter of a later place has found that store.
+ * Whose turn it is for a battle draught or a thrown good the assistant hands out, by the weapon line of its
+ * player: a fighter takes a unit from a store only once the stock also covers every fighter of an earlier
+ * place who still awaits one and could fetch it there. Valid for one tick. The count walks the player's
+ * fighters, once per good and store, and only when a fighter of a later place has found that store.
  */
 export class DraughtTurns<Spec extends { readonly goodType: number }> {
   private readonly lines = new Map<number, Map<number, TurnLine>>();
@@ -91,11 +91,11 @@ export class DraughtTurns<Spec extends { readonly goodType: number }> {
     if (line === undefined) {
       const own = assistantDraughtOrder(this.world, player, goodType);
       const { content } = this.ctx;
-      const order =
-        own?.order ?? nationLine(this.world, content, player, draughtWeaponGoods(content, goodType));
+      const byDefault = defaultWeaponLine(content, goodType);
+      const order = own?.order ?? nationLine(this.world, content, player, byDefault.order);
       line = {
         places: new Map(order.map((good, place) => [good, place])),
-        off: own?.off ?? [],
+        off: own?.off ?? byDefault.off,
         unlisted: order.length,
       };
       byGood.set(goodType, line);

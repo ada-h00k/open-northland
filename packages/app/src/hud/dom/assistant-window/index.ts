@@ -13,10 +13,10 @@ import { centralWindowPlacer, createHudWindow } from '@open-northland/ui/window'
 import {
   type AssistantGrantId,
   AUDIENCE_SWITCH_IDS,
-  DRAUGHT_LINE_SWITCH_IDS,
   GIVE_SWITCH_GOODS,
   type GiveSwitchId,
   giveSwitchStock,
+  WEAPON_LINE_SWITCH_IDS,
 } from '@open-northland/world/game/assistant-grant-ids';
 import {
   type AssistantShortage,
@@ -98,8 +98,8 @@ export interface AssistantGearSeam {
   set(intent: ClassIntent, choice: GearLine): boolean;
 }
 
-/** The weapon line of each battle draught's give switch for the watched seat, and the command that sets
- *  it; an empty line for any other switch. */
+/** The weapon line of each battle draught's and thrown good's give switch for the watched seat, and the
+ *  command that sets it; an empty line for any other switch. */
 export interface AssistantDraughtSeam {
   read(id: GiveSwitchId): GearLine;
   /** False when the write was rejected, which the window must not echo. */
@@ -563,8 +563,8 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
   };
   /** A give row: the first good's icon with the stock of every good the switch grants and the men its
    *  current choice would still dress (nobody while it is off, its chosen groups alone for a drink and an
-   *  amulet), and either an on/off switch or, for a drink and an amulet, one switch per group. A battle
-   *  draught's row carries its weapon line. */
+   *  amulet), and either an on/off switch or, for a drink and an amulet, one switch per group. The row
+   *  of a battle draught and of a thrown good carries its weapon line. */
   const giveRow = (id: GiveSwitchId): HTMLElement => {
     const { art, count, lack } = goodArt(GIVE_SWITCH_GOODS[id][0], ROW_ICON_PX);
     const audience = AUDIENCE_SWITCH_IDS.includes(id);
@@ -583,7 +583,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
       setHidden(lack, lacking === 0);
       setHidden(gear.row, !giveRowShown(deps.madeBySeat(id), amount));
     });
-    if (DRAUGHT_LINE_SWITCH_IDS.includes(id)) {
+    if (WEAPON_LINE_SWITCH_IDS.includes(id)) {
       const strip = createGearStrip({
         label: copy.draughtLine.label,
         tip: copy.draughtLine.tip,

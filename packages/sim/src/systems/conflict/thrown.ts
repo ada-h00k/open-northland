@@ -15,7 +15,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { applyEquipWear, wearStepOf } from '../equipment/index.js';
-import { heldJobOf, isFighter, isSoldierJob, WEAPON_MAIN_TYPE } from '../readviews/index.js';
+import { heldJobOf, heldWeaponGood, isFighter, isSoldierJob, WEAPON_MAIN_TYPE } from '../readviews/index.js';
 import { hexNodeDistance } from '../spatial/metric.js';
 import { entityNode } from '../spatial/nodes.js';
 import { type WeaponBand, withinBand } from './weapon-band.js';
@@ -127,18 +127,27 @@ export function spendThrow(world: World, ctx: SystemContext, e: Entity, goodType
   return true;
 }
 
-/** The weapon classes whose soldier the assistant hands a thrown good. Owner's ruling: a bowman already
- *  fights from further than a throw reaches. */
+/** The weapon classes whose soldier the assistant hands a thrown good before the player changes its weapon
+ *  line. Owner's ruling: a bowman already fights from further than a throw reaches. */
 const THROWER_WEAPON_CLASSES: ReadonlySet<number> = new Set([WEAPON_MAIN_TYPE.SPEAR, WEAPON_MAIN_TYPE.SWORD]);
 
-/** Whether the assistant hands settler `e` a thrown good: a soldier who fights with a spear or a sword. */
+/** Whether the assistant may hand settler `e` a thrown good, leaving it to the good's weapon line whether the
+ *  weapon he holds is served: any soldier with a weapon in hand, and of those armed by their kind alone, whom
+ *  no line lists, the {@link takesGrantedThrow} ones. */
+export function mayTakeThrow(world: World, ctx: Pick<SystemContext, 'content'>, e: Entity): boolean {
+  if (heldWeaponGood(world, ctx.content, e) === undefined) return takesGrantedThrow(world, ctx, e);
+  return isSoldierJob(ctx.content, heldJobOf(world, ctx.content, e));
+}
+
+/** Whether the assistant hands settler `e` a thrown good by the default weapon line: a soldier who fights with
+ *  a spear or a sword. */
 export function takesGrantedThrow(world: World, ctx: Pick<SystemContext, 'content'>, e: Entity): boolean {
   if (!isSoldierJob(ctx.content, heldJobOf(world, ctx.content, e))) return false;
   const weaponClass = armedWith(world, ctx, e)?.weapon.mainType;
   return weaponClass !== undefined && THROWER_WEAPON_CLASSES.has(weaponClass);
 }
 
-/** The weapon goods whose soldier the assistant hands a thrown good ({@link takesGrantedThrow}). */
+/** The weapon goods whose soldier a thrown good's default line serves ({@link takesGrantedThrow}). */
 export function throwerWeaponGoods(content: ContentSet): ReadonlySet<number> {
   const goods = new Set<number>();
   for (const w of content.weapons) {

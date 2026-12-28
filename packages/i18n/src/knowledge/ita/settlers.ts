@@ -670,8 +670,16 @@ export const SETTLERS: ArticleGroup = {
                 'spento',
                 'lavoratori il cui mestiere accumula esperienza (non trasportatori e mercanti)',
               ],
-              ['[[good:javelin|Giavellotto]]', 'spento', 'Soldati con spada o lancia'],
-              ['[[good:throwing_axe|Ascia da lancio]]', 'spento', 'Soldati con spada o lancia'],
+              [
+                '[[good:javelin|Giavellotto]]',
+                'spento',
+                'Soldati con spada o lancia, arcieri e balestrieri se la loro arma è attivata',
+              ],
+              [
+                '[[good:throwing_axe|Ascia da lancio]]',
+                'spento',
+                'Soldati con spada o lancia, arcieri e balestrieri se la loro arma è attivata',
+              ],
               ['[[good:food_simple|Cibo]]', 'spento', 'Soldati'],
               ['[[good:mead|Idromele]]', 'spento', 'civili, lavoratori, soldati'],
               ['[[good:spice|Spezie]]', 'spento', 'civili, lavoratori, soldati'],

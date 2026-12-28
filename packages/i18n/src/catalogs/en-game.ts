@@ -1914,11 +1914,11 @@ export const enGame = {
         },
         giveJavelins: {
           label: 'Javelins',
-          tip: 'Soldiers with a sword or a spear fetch a Javelin from the stores and throw it before closing in. Bowmen take none.',
+          tip: 'Soldiers with a sword or a spear fetch a Javelin from the stores and throw it before closing in. Bowmen take one only once you turn their weapon on in the line.',
         },
         giveThrowingAxes: {
           label: 'Throwing axes',
-          tip: 'Soldiers with a sword or a spear fetch a Throwing axe from the stores and throw it before closing in. A hit stuns and roots the target. Bowmen take none.',
+          tip: 'Soldiers with a sword or a spear fetch a Throwing axe from the stores and throw it before closing in. A hit stuns and roots the target. Bowmen take one only once you turn their weapon on in the line.',
         },
         givePoison: {
           label: 'Poison',

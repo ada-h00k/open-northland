@@ -96,16 +96,16 @@ type AssistantWeaponOrderCommand = {
 
 type AssistantDraughtOrderCommand = {
   /**
-   * Set the weapon line of one battle draught in `player`'s assistant hand-out, held on the per-player
-   * `AssistantDraughtOrders` carrier: a fighter holding an earlier weapon of `order` is served before one
-   * holding a later, and one holding an `off` weapon never takes the draught.
+   * Set the weapon line of one battle draught or thrown good in `player`'s assistant hand-out, held on the
+   * per-player `AssistantDraughtOrders` carrier: a fighter holding an earlier weapon of `order` is served
+   * before one holding a later, and one holding an `off` weapon never takes the good.
    */
   readonly kind: 'setAssistantDraughtOrder';
   /** The player slot (`[0, MAX_PLAYERS)`); an out-of-range slot skips the command. */
   readonly player: number;
-  /** The content good type id; a good that is no battle draught is skipped. */
+  /** The content good type id; a good of neither kind is skipped. */
   readonly goodType: number;
-  /** Every weapon good the draught serves, once each; any other list skips the command. */
+  /** Every weapon good of the good's default line, once each; any other list skips the command. */
   readonly order: readonly number[];
   /** Goods of `order`; any other good skips the command. */
   readonly off: readonly number[];

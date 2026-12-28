@@ -1349,7 +1349,7 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
     case 89:
       // A battle draught's weapon line: the valid lists with a weapon on or off (the AssistantDraughtOrders
       // carrier created, replaced and destroyed at default), the lists that are not every weapon once, and
-      // a good that is no battle draught (skipped).
+      // a good without a line (skipped).
       return {
         kind: 'setAssistantDraughtOrder',
         player: pick(rng, OWNERS),

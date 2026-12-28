@@ -1,6 +1,6 @@
 import { parseContentSet } from '@open-northland/data';
 import { expect, it } from 'vitest';
-import { draughtWeaponGoods } from '../../../src/systems/equipment/battle-draught.js';
+import { defaultWeaponLine } from '../../../src/systems/equipment/weapon-line.js';
 import { WEAPON_MAIN_TYPE } from '../../../src/systems/readviews/index.js';
 import { AXE_SOLDIER, armedContent } from '../../fixtures/content/armed.js';
 import { withLooks } from '../../fixtures/content/looks.js';
@@ -12,11 +12,12 @@ const BOW = 71;
 const SWORD_WEAPON = 70;
 const BOW_WEAPON = 71;
 const ARROW = 1;
-/** A rage draught, an agility draught, a burning-shots good and a poison this suite appends. */
+/** A rage draught, an agility draught, a burning-shots good, a poison and a thrown good this suite appends. */
 const RAGE = 72;
 const AGILITY = 73;
 const FIRE = 74;
 const POISON = 75;
+const JAVELIN = 76;
 const DAMAGE = 40;
 const USES = 2;
 
@@ -60,6 +61,17 @@ function lineContent() {
         misc(AGILITY, { agility: { seconds: 10, dodgeChancePct: 50, hasteSeconds: 5, walkPacePct: 130 } }),
         misc(FIRE, { burningShots: true }),
         misc(POISON, { poisonOnHit: { damagePct: 50, seconds: 5 } }),
+        misc(JAVELIN, {
+          thrown: {
+            minRange: 3,
+            maxRange: 7,
+            cooldownSeconds: 10,
+            munitionType: ARROW,
+            clip: 'spear',
+            speed: 8,
+            damage: { '0': DAMAGE },
+          },
+        }),
       ],
       weapons: [
         ...base.weapons,
@@ -72,8 +84,14 @@ function lineContent() {
 
 it('lists the weapons a battle draught works for: a rage and an agility the melee ones, burning shots those that shoot, a poison all', () => {
   const content = lineContent();
-  expect(draughtWeaponGoods(content, RAGE)).toEqual([SWORD]);
-  expect(draughtWeaponGoods(content, AGILITY)).toEqual([SWORD]);
-  expect(draughtWeaponGoods(content, FIRE)).toEqual([BOW]);
-  expect(draughtWeaponGoods(content, POISON)).toEqual([SWORD, BOW]);
+  expect(defaultWeaponLine(content, RAGE)).toEqual({ order: [SWORD], off: [] });
+  expect(defaultWeaponLine(content, AGILITY)).toEqual({ order: [SWORD], off: [] });
+  expect(defaultWeaponLine(content, FIRE)).toEqual({ order: [BOW], off: [] });
+  expect(defaultWeaponLine(content, POISON)).toEqual({ order: [SWORD, BOW], off: [] });
+});
+
+it('lists every weapon for a thrown good, those that shoot off, and none for a good without a line', () => {
+  const content = lineContent();
+  expect(defaultWeaponLine(content, JAVELIN)).toEqual({ order: [SWORD, BOW], off: [BOW] });
+  expect(defaultWeaponLine(content, SWORD)).toEqual({ order: [], off: [] });
 });

@@ -151,7 +151,7 @@ describe('assistantShortagesOf', () => {
     expect(heldWeaponsOf(snapshot, null).size).toBe(0);
   });
 
-  it('counts for each thrown good only the soldiers who fight with a sword or a spear', () => {
+  it('counts for a thrown good the soldiers whose weapon its line serves, the bowmen only once it names them', () => {
     const snapshot = snapshotOf([
       man(1, JOB_SOLDIER, { weapon: held(GOOD_BOW_LONG) }),
       man(2, JOB_SOLDIER, { weapon: held(GOOD_SWORD_SHORT) }),
@@ -168,6 +168,8 @@ describe('assistantShortagesOf', () => {
       lacking: 2,
       byGroup: { civilians: 0, workers: 0, soldiers: 2 },
     });
+    const served = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, () => [GOOD_SWORD_SHORT]);
+    expect(served.giveJavelins.byGroup.soldiers).toBe(1); // the bowman, and no bare-handed soldier
   });
 
   it('pools a tool switch over the working trades alone, all of them workers', () => {

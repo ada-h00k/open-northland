@@ -673,8 +673,16 @@ export const SETTLERS: ArticleGroup = {
                 'aus',
                 'Arbeiter, deren Beruf Erfahrung sammelt (ohne Träger und Händler)',
               ],
-              ['[[good:javelin|Wurfspeer]]', 'aus', 'Soldaten mit Schwert oder Speer'],
-              ['[[good:throwing_axe|Wurfbeil]]', 'aus', 'Soldaten mit Schwert oder Speer'],
+              [
+                '[[good:javelin|Wurfspeer]]',
+                'aus',
+                'Soldaten mit Schwert oder Speer, Bogen- und Armbrustschützen, sobald ihre Waffe eingeschaltet ist',
+              ],
+              [
+                '[[good:throwing_axe|Wurfbeil]]',
+                'aus',
+                'Soldaten mit Schwert oder Speer, Bogen- und Armbrustschützen, sobald ihre Waffe eingeschaltet ist',
+              ],
               ['[[good:food_simple|Nahrung]]', 'aus', 'Soldaten'],
               ['[[good:mead|Met]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
               ['[[good:spice|Gewürze]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],

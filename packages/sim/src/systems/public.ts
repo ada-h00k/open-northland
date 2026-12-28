@@ -156,7 +156,6 @@ export { insideBuildingReservedZone } from './economy/reserved-decor.js';
 export { startTreeGrowth, TREE_GROWTH_PERIOD_TICKS } from './economy/tree-growth.js';
 // The harvest gate a spawn's `gatherGood` passes.
 export { jobCanHarvestGood, jobUsesWorkFlag } from './economy/work-flag.js';
-export { draughtWeaponGoods, isBattleDraught } from './equipment/battle-draught.js';
 export {
   HEALING_DRAUGHT_BELOW_PCT,
   HEALING_DRAUGHT_MENDING_BELOW_PCT,
@@ -166,6 +165,7 @@ export { BARE_HANDS_WORK_FACTOR_PCT, scaledTakenDamage } from './equipment/effec
 // How many works of a track a carried parchment lasts, for the Knowledge.
 export { raisedExperience, worksPerExperienceRaise } from './equipment/experience-raise.js';
 export { formsInBag } from './equipment/forming.js';
+export { defaultWeaponLine, hasWeaponLine } from './equipment/weapon-line.js';
 export { CARRYING_WEAR_FACTOR, usesLeftOf } from './equipment/wear.js';
 export { isOnMission } from './family/eligibility.js';
 export { houseFootprintOf } from './footprint/geometry.js';

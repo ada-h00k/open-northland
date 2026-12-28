@@ -212,16 +212,16 @@ export function assistantWeaponOrder(
   return carrier === null ? undefined : world.get(carrier, AssistantWeaponOrders)[intent];
 }
 
-/** One battle draught's weapon line: the weapon goods in the order their bearers are served, and the goods
- *  whose bearers never take it. */
+/** The weapon line of one battle draught or thrown good: the weapon goods in the order their bearers are
+ *  served, and the goods whose bearers never take it. */
 export interface AssistantDraughtOrder extends AssistantArmorOrder {
   goodType: number;
 }
 
 /**
- * The per-player weapon lines of the battle draughts the assistant hands its fighters. A draught without
- * an entry serves the default line, the strongest weapon first with nothing off; the carrier lives while
- * any draught has one.
+ * The per-player weapon lines of the battle draughts and thrown goods the assistant hands its fighters. A
+ * good without an entry serves its default line, the strongest weapon first; the carrier lives while any
+ * good has one.
  */
 export const AssistantDraughtOrders = defineComponent<{
   /** The player slot the lines belong to (`[0, MAX_PLAYERS)`). */
@@ -230,7 +230,7 @@ export const AssistantDraughtOrders = defineComponent<{
   lines: readonly AssistantDraughtOrder[];
 }>('AssistantDraughtOrders', 'players');
 
-/** `player`'s {@link AssistantDraughtOrders} carrier, or null while every draught keeps the default. */
+/** `player`'s {@link AssistantDraughtOrders} carrier, or null while every good keeps the default. */
 export function assistantDraughtOrdersEntity(world: World, player: number): Entity | null {
   let best: Entity | null = null;
   for (const e of world.query(AssistantDraughtOrders)) {
@@ -240,7 +240,7 @@ export function assistantDraughtOrdersEntity(world: World, player: number): Enti
   return best;
 }
 
-/** `player`'s own weapon line for the draught `goodType`, or undefined while it keeps the default. */
+/** `player`'s own weapon line for `goodType`, or undefined while it keeps the default. */
 export function assistantDraughtOrder(
   world: World,
   player: number,
