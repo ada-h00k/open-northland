@@ -21,9 +21,9 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
-import { fighterWeaponClass } from '../../ai-shared/military/census.js';
+import { fighterWeaponClass, isRangedFighter } from '../../ai-shared/military/census.js';
 import { keepsMobileGarrison } from '../../ai-shared/military/defence/mobile-garrison.js';
-import { garrisonSlots } from '../../ai-shared/military/defence/posts.js';
+import { builtTowers, TOWER_GARRISON_ARCHERS } from '../../ai-shared/military/defence/posts.js';
 import { towersOnTheWay } from '../../ai-shared/military/defence/tower-watch.js';
 import { seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
@@ -603,8 +603,8 @@ function standingOrder(
   const parts = seatNationLean(world, ctx, player).field;
   const room = new Map(arms.roomFor(judged));
   shareOut(bare.length, classes.filter(isWeaponIntent), parts, fielded, wants, room);
-  // The empty towers take their first archer ahead of the field share. Those archers are posted before
-  // any band marches, so the field split below still counts only the men who stay in it.
+  // The empty towers take their first archer ahead of the field share. The field split below counts none of
+  // the archers its towers need ({@link fieldFighters}).
   const towerBows = classes.includes('trainBow')
     ? Math.min(
         allowance,
@@ -625,28 +625,31 @@ function standingOrder(
 }
 
 /**
- * The seat's standing towers no archer holds yet, a mobile garrison's only where an enemy is likely to come by
- * ({@link towersOnTheWay}), each owed one bowman ahead of the field army. Owner ruling: until the army floor
- * opens the seat defends through its towers, hunters and the defensive mode, so the few men it drafts
- * meanwhile man the walls first.
+ * The seat's standing towers no archer holds yet, each owed one bowman ahead of the field army; with a mobile
+ * garrison, whose archers come and go, as many as its archers are too few to hold where an enemy is likely to
+ * come by ({@link towersOnTheWay}). Owner ruling: until the army floor opens the seat defends through its towers,
+ * hunters and the defensive mode, so the few men it drafts meanwhile man the walls first.
  */
 function emptyTowers(world: World, ctx: SystemContext, player: number): number {
-  const towers = homeBuildings(world, ctx, player).filter(
-    (b) => isBuilt(world, b) && garrisonSlots(world, ctx, b).size > 0,
-  );
+  const towers = builtTowers(world, ctx, homeBuildings(world, ctx, player));
   if (towers.length === 0) return 0;
-  const held = new Set<Entity>();
   const settlers = homeSettlers(world, ctx, player);
+  if (ctx.terrain !== undefined && keepsMobileGarrison(world, player)) {
+    const met = towersOnTheWay(world, ctx, ctx.terrain, player, towers).length;
+    let archers = 0;
+    for (let i = 0; i < settlers.length && archers < met; i++) {
+      const e = settlers[i] as Entity;
+      if (isFighter(world, ctx.content, e) && isRangedFighter(world, ctx, e)) archers++;
+    }
+    return met - archers;
+  }
+  const held = new Set<Entity>();
   for (let i = 0; i < settlers.length; i++) {
     const e = settlers[i] as Entity;
     const post = towerPostFor(world, ctx, e);
     if (post !== null) held.add(post);
   }
-  const owed =
-    ctx.terrain !== undefined && keepsMobileGarrison(world, player)
-      ? towersOnTheWay(world, ctx, ctx.terrain, player, towers)
-      : towers;
-  return owed.filter((t) => !held.has(t)).length;
+  return towers.filter((t) => !held.has(t)).length;
 }
 
 /** Add `count` men to `wants`, each to the class of `classes` furthest below its part of the field (`parts`)
@@ -683,17 +686,27 @@ function shareOut(
   }
 }
 
-/** The seat's fighters, less the booked men still waiting for a weapon and the archers who stand on its towers
- *  for good, as every garrison but a mobile one does. */
+/**
+ * The seat's fighters, less the booked men still waiting for a weapon and the archers its towers need, whom the
+ * field's mix of weapons is not to miss: those who stand on them, and with a mobile garrison, whose archers come
+ * and go, {@link TOWER_GARRISON_ARCHERS} a standing tower wherever they are.
+ */
 function fieldFighters(world: World, ctx: SystemContext, player: number): readonly Entity[] {
   const field: Entity[] = [];
   const settlers = homeSettlers(world, ctx, player);
-  const postsForGood = !keepsMobileGarrison(world, player);
+  const mobile = keepsMobileGarrison(world, player);
+  let forTowers = mobile
+    ? builtTowers(world, ctx, homeBuildings(world, ctx, player)).length * TOWER_GARRISON_ARCHERS
+    : 0;
   for (let j = 0; j < settlers.length; j++) {
     const e = settlers[j] as Entity;
     if (!isFighter(world, ctx.content, e)) continue;
-    if (postsForGood && towerPostFor(world, ctx, e) !== null) continue;
+    if (!mobile && towerPostFor(world, ctx, e) !== null) continue;
     if (world.tryGet(e, AssistantRecruit)?.armed === false) continue;
+    if (forTowers > 0 && isRangedFighter(world, ctx, e)) {
+      forTowers--;
+      continue;
+    }
     field.push(e);
   }
   return field;

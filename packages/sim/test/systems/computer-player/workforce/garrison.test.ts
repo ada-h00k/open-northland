@@ -2,6 +2,7 @@ import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { aiControlEntity, ComputerStrategy, type MilitaryRule } from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
+import { TOWER_GARRISON_ARCHERS } from '../../../../src/systems/ai-shared/military/defence/index.js';
 import { ownedSettlers } from '../../../../src/systems/ai-shared/seat-roster.js';
 import { SpareForce } from '../../../../src/systems/ai-shared/workforce/pool.js';
 import { AI_PROFILES } from '../../../../src/systems/computer-player/difficulty.js';
@@ -169,6 +170,7 @@ describe('the call-up as the peace ends', () => {
 });
 
 describe('the draft and the empty towers', () => {
+  const BOWMAN = 40;
   /** Men enough that the ladder leaves a draft past the towers' archers. */
   const SPARE = 40;
   const TOWERS = 2;
@@ -180,6 +182,7 @@ describe('the draft and the empty towers', () => {
     arms = { swords: SPARE, bows: SPARE },
     nation?: number,
     content = armedContent(),
+    archers = 0,
   ): { trainSword: number; trainBow: number } {
     const sim = new Simulation({ seed: 1, content, map: grassNodeMap(128, 32) });
     sim.enqueueSetup({
@@ -212,6 +215,7 @@ describe('the draft and the empty towers', () => {
       sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [nation] });
     }
     spawnMen(sim, SPARE, CIVILIST);
+    spawnMen(sim, archers, BOWMAN);
     makeAiSeat(sim, SEAT);
     sim.step();
     const out = { trainSword: 0, trainBow: 0 };
@@ -236,6 +240,16 @@ describe('the draft and the empty towers', () => {
     const fieldBows = (drafted - TOWERS) * bowShare(open);
     // Both splits round to a man.
     expect(Math.abs(manned.trainBow - TOWERS - fieldBows)).toBeLessThan(2);
+  });
+
+  it('leaves the archers its towers need out of the split, on foot or not', () => {
+    const open = wants(0);
+    const crews = TOWERS * TOWER_GARRISON_ARCHERS;
+    const crewed = wants(TOWERS, undefined, undefined, undefined, crews);
+    const drafted = crewed.trainSword + crewed.trainBow;
+    expect(drafted).toBeGreaterThan(crews);
+    // Both splits round to a man.
+    expect(Math.abs(crewed.trainBow - drafted * bowShare(open))).toBeLessThan(2);
   });
 
   it("drafts toward its nation's field army, a Viking one of more swordsmen", () => {
