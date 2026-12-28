@@ -41,8 +41,8 @@ const FARM_MEAT_CAP = 30;
 /** Stuffed past the 10-unit slot caps so breeding never waits on a supply chain. */
 const STARTER_WATER = 40;
 const STARTER_WHEAT = 80;
-/** Three slaughters' leather, two hides a cow; a breeder carrying the meat out banks two slaughters'. */
-const LEATHER_BANKED = 6;
+/** Three slaughters' leather, a hide a cow; a breeder carrying the meat out banks two slaughters'. */
+const LEATHER_BANKED = 3;
 const RUN_TICKS = 1500;
 
 const { Residence, setStockAmount, Stockpile, FarmAnimal } = components;

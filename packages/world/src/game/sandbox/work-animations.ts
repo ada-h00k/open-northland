@@ -98,7 +98,8 @@ export const BREEDER_SLAY_ANIMATION_BY_SPECIES: Readonly<Record<string, string>>
   sheep: 'viking_breeder_slay_sheep',
   cattle: 'viking_breeder_slay_cattle',
 };
-/** `event <at> 27 <good>` frames: the sheep yields 1 wool + 2 meat, the cow 2 leather + 2 meat. */
+/** `event <at> 27 <good>` frames: the sheep yields 1 wool + 2 meat, the cow 1 leather + 2 meat. Our rule: the
+ *  original's cow yields 2 leather. */
 export const SLAY_DEPOSIT_FRAMES_BY_SPECIES: Readonly<
   Record<string, readonly (readonly [number, string])[]>
 > = {
@@ -109,7 +110,6 @@ export const SLAY_DEPOSIT_FRAMES_BY_SPECIES: Readonly<
   ],
   cattle: [
     [30, 'leather'],
-    [31, 'leather'],
     [40, 'meat'],
     [50, 'meat'],
   ],
