@@ -102,3 +102,14 @@ describe('building panel Prioritize order', () => {
     expect(setConstructionPriority).toHaveBeenCalledTimes(1);
   });
 });
+
+it("tells the next tier's own bonus under its bill on the Upgrade tile", () => {
+  const warm = warmBuildingModel([]);
+  if (warm.orders?.upgrade == null) throw new Error('warm model has no upgrade');
+  const cost = [{ goodType: 1, label: 'Dachówka', amount: 2 }];
+  const upgrade = { ...warm.orders.upgrade, control: true as const, cost, bonus: 'Premia budynku' };
+  const view = orderViews({ ...warm, construction: null, orders: { ...warm.orders, upgrade } }).find(
+    ({ order }) => order === 'upgrade',
+  );
+  expect(view?.tooltip).toMatch(/2 Dachówka\nPremia budynku$/);
+});

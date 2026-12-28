@@ -4,6 +4,7 @@ import {
   BuildingType,
   type GoodQuantity,
   HouseGame,
+  HouseProductionBonus,
   type Market,
   PRAYER_SITE,
   type PrayerSite,
@@ -81,6 +82,19 @@ function sandstormOf(sec: RuleSection, src: SourceRef): SandstormPower | undefin
     wanderPace,
   });
   if (!parsed.success || rest.length > 0) throw new Error(`ini: bad \`logicsandstorm\` line in ${src.file}`);
+  return parsed.data;
+}
+
+/** `logicproductionbonustenths <tenths> [<good> ...]`, one line a house, whole or an error: a good read past
+ *  would leave the bonus on every ware. */
+function productionBonusOf(sec: RuleSection, src: SourceRef): HouseProductionBonus | undefined {
+  const [line, ...repeated] = findProps(sec, 'logicproductionbonustenths');
+  if (line === undefined) return undefined;
+  const numbers = line.values.map((value) => (/^\d+$/.test(value) ? Number.parseInt(value, 10) : Number.NaN));
+  const [tenths, ...goodTypes] = numbers;
+  const parsed = HouseProductionBonus.safeParse({ tenths, goodTypes });
+  if (!parsed.success || repeated.length > 0 || new Set(goodTypes).size < goodTypes.length)
+    throw new Error(`ini: bad \`logicproductionbonustenths\` line in ${src.file}`);
   return parsed.data;
 }
 
@@ -199,7 +213,7 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
     const market = marketOf(sec, src);
     const made = goodQuantities(sec, 'logicrecipeoutput');
     const game = houseGame(sec, src);
-    const [bonusTenths, ...bonusGoods] = getIntValues(sec, 'logicproductionbonustenths');
+    const productionBonus = productionBonusOf(sec, src);
     buildings.push(
       BuildingType.parse({
         typeId,
@@ -213,9 +227,7 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
         refillsOwnStock: SELF_FILLING_LOGIC_TYPES.has(typeId),
         prayerSite: PRAYER_SITE_BY_LOGIC_TYPE[typeId],
         maxPerPlayer: getInt(sec, 'logicmaxperplayer'),
-        ...(bonusTenths !== undefined
-          ? { productionBonus: { tenths: bonusTenths, goodTypes: bonusGoods } }
-          : {}),
+        ...(productionBonus !== undefined ? { productionBonus } : {}),
         ...(sandstorm !== undefined ? { sandstorm } : {}),
         ...(market !== undefined ? { market } : {}),
         canEnableDefenceMode: getInt(sec, 'logicCanEnableDefenceMode') === 1,

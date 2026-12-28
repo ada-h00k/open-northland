@@ -195,6 +195,16 @@ describe('extractBuildings', () => {
     expect(mint?.productionBonus).toEqual({ tenths: 5, goodTypes: [8] });
   });
 
+  it.each(['5 coin', 'x 8', '', '0', '5 8 8', '5 8\nlogicproductionbonustenths 5 52'])(
+    'refuses a house bonus line "%s"',
+    (line) => {
+      const house = `[logichousetype]\ndebugname "work coin mint 01"\nlogictype 67\nlogicproductionbonustenths ${line}\n`;
+      expect(() => extractBuildings(parseIniSections(house), { file: 'houses.ini', layer: 'mod' })).toThrow(
+        /logicproductionbonustenths/,
+      );
+    },
+  );
+
   it('reads the written-out recipe and the drawn game of a hunters` house', () => {
     const [hut] = extractBuildings(
       parseIniSections(
