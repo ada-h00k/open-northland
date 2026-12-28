@@ -20,7 +20,9 @@ function wanted(goodType: number, target: number, min: number, row: number): Wan
 /** `count` holders of each good, best first. */
 function holders(...counts: readonly (readonly [number, number])[]): Map<number, Entity[]> {
   let next = 1;
-  return new Map(counts.map(([good, count]) => [good, Array.from({ length: count }, () => next++ as Entity)]));
+  return new Map(
+    counts.map(([good, count]) => [good, Array.from({ length: count }, () => next++ as Entity)]),
+  );
 }
 
 const targets = (goods: readonly WantedGood[]) => goods.map((w) => w.target);

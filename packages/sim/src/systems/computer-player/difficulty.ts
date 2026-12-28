@@ -137,8 +137,9 @@ export interface ComputerProfile {
    *  hungry seat's second bakery one ahead of its other copies; and whether a hunters' hut goes up the moment
    *  it unlocks and more follow as the seat grows. */
   readonly eagerShops: boolean;
-  /** Whether a seat short of builders gives up only as many of its gatherers past the first posts as it lacks
-   *  builders, rather than all of them (`workforce/index.ts`). */
+  /** Whether men keep to their posts: a seat short of builders gives up only as many of its gatherers past the first
+   *  posts as it lacks builders, rather than all of them (`workforce/index.ts`), and past the peace the draft leaves
+   *  its gatherers and the builders of its open sites at work (`callsWorkers`, `workforce/garrison.ts`). */
   readonly steadyPosts: boolean;
   /** The catapult fleet the joinery builds up to, and falls back to before it builds again; a cap of zero
    *  drops the catapult joinery from the build order. */

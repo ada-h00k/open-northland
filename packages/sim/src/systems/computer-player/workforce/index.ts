@@ -98,6 +98,7 @@ import { FOOD_FIRST_HUNTERS, foodHunters } from './food.js';
 import { allocateFortBuilders } from './fort-builders.js';
 import {
   calledGatherers,
+  callsWorkers,
   claimArmyCore,
   claimArmyFloor,
   garrisonArms,
@@ -374,10 +375,13 @@ function runWorkforce(
           !isHome(world, ctx, focus) && fishFeedsWomen(world, ctx, player),
         );
   const arms = garrisonArms(world, ctx, player, profile);
-  const gatherers = calledGatherers(world, ctx, player, collectorsByGood, supply, apprentices);
-  // The first soldiers come out of the reserve past its core even while open sites call for more hands.
+  const callsHands = callsWorkers(world, ctx, player, profile);
+  const gatherers = callsHands
+    ? calledGatherers(world, ctx, player, collectorsByGood, supply, apprentices)
+    : [];
+  // While it calls workers the first soldiers come out of the reserve past its core, whatever the open sites need.
   const armyCore = claimArmyCore(world, ctx, player, force, arms, profile, civilians, {
-    men: upperReserve(reserve.reserved, reserveCap, 0),
+    men: upperReserve(reserve.reserved, reserveCap, callsHands ? 0 : builderFloor),
     builderJob,
     gatherers: militaryOrdersOf(world, player).callUp === null ? [] : gatherers,
   });

@@ -13,6 +13,7 @@ import {
 import {
   ARMY_FLOOR_LEAD_TICKS,
   ARMY_FLOOR_MIN,
+  callsWorkers,
   claimArmyCore,
   claimArmyFloor,
   garrisonArms,
@@ -33,6 +34,7 @@ import {
   HQ_Y,
   JOINERY_TYPE,
   makeAiSeat,
+  placeHq,
   SEAT,
   SWORD,
   spawnMen,
@@ -124,6 +126,23 @@ describe('the draft of a seat with no weapon and no shop to make one', () => {
       .flatMap((c) => (c.kind === 'setAssistantCounter' && c.counter === 'trainSoldiers' ? [c.value] : []));
     expect(drills).toEqual([ARMY_FLOOR_MIN]);
   });
+});
+
+it('takes men off their posts until the peace ends, then only against a raid; a lower level always', () => {
+  const PEACE_UNTIL = 100;
+  const sim = aiSim();
+  placeHq(sim);
+  sim.enqueueSetup({ kind: 'setPeaceTime', untilTick: PEACE_UNTIL, players: [SEAT] });
+  makeAiSeat(sim, SEAT);
+  sim.step();
+  const calls = (tick: number, profile = AI_PROFILES.hard) =>
+    callsWorkers(sim.world, ctxOf(sim, tick), SEAT, profile);
+  standDefending(sim, ['outmatched']);
+  expect(calls(PEACE_UNTIL - 1)).toBe(true);
+  expect(calls(PEACE_UNTIL)).toBe(false);
+  expect(calls(PEACE_UNTIL, AI_PROFILES.medium)).toBe(true);
+  standDefending(sim, ['underAttack']);
+  expect(calls(PEACE_UNTIL)).toBe(true);
 });
 
 describe('the call-up as the peace ends', () => {

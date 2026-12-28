@@ -115,6 +115,22 @@ function callsUp(world: World, ctx: SystemContext, player: number): boolean {
   return ctx.tick >= peaceDeadlineTick(world, player) - CALL_UP_LEAD_TICKS;
 }
 
+/**
+ * Whether the draft may take gatherers and the builders of open sites. On a profile of steady posts it does until the
+ * peace ends, and past it only while the settlement is raided or an attack is forecast: called for the whole war, they
+ * cost the seat a twentieth of its wood and iron and a tenth of its weapons by game minute 90, and it had as many
+ * soldiers without them.
+ */
+export function callsWorkers(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  profile: ComputerProfile,
+): boolean {
+  if (!profile.steadyPosts || ctx.tick < peaceDeadlineTick(world, player)) return true;
+  return underAttack(world, player) || militaryOrdersOf(world, player).callsGatherers;
+}
+
 /** Whether the army floor still waits: the clock lies more than {@link ARMY_FLOOR_LEAD_TICKS} before the
  *  seat's military deadline, which counts a forecast scripted attack, and no raid is on the settlement. A
  *  defence put first by a forecast attack or a stronger enemy alone does not open the floor earlier (owner
