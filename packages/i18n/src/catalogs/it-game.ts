@@ -1382,6 +1382,7 @@ export const itGame = {
       productionFold: 'meno',
       productionIdle: 'Ora non si produce nulla',
       herdTotal: 'Tutti gli animali: {held}/{limit}',
+      houseBonus: 'Supplemento dell’edificio: +{units} pezzi da ogni ciclo',
       rites: {
         title: 'Riti',
         names: { divineCare: 'Cura Divina', goldenAge: 'Età dell’Oro' },
@@ -2533,6 +2534,7 @@ export const itGame = {
       gainPractice: 'Di cui Scuola: +{gain}',
       gainTools: 'In più gli attrezzi: +{gain}',
       gainNation: 'In più il supplemento fisso della nazione: +{gain}',
+      gainHouse: 'In più il supplemento dell’edificio: +{gain}',
       gainGoldenAge: 'In più l’Età dell’Oro: +{gain}',
       made: '{units} unità in tutto',
       madeTip:

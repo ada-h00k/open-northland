@@ -11,6 +11,7 @@ const tier = (typeId: number, level: number, control: true | string = true): Upg
   level,
   control,
   cost: [],
+  bonus: '',
 });
 
 function modelWith(next: UpgradeLevelModel, further: readonly UpgradeLevelModel[]): BuildingPanelModel {

@@ -15,6 +15,7 @@ import {
 import { meterFill, meterTone } from '@open-northland/ui/parts/meter-row';
 import type { BuildingOrdersModel, BuildingPanelModel } from '../../details-panel/model/index.js';
 import type { BuildingPanelDeps } from './actions.js';
+import { withEffect } from './good-line.js';
 import { createUpgradeLevels } from './upgrade-levels.js';
 
 export type BuildingOrder =
@@ -141,7 +142,7 @@ function tierView(orders: BuildingOrdersModel): BuildingOrderView | null {
         ? upgrade.control
         : cost === ''
           ? copy.orders.upgrade
-          : formatMessage(copy.upgradeCost, { cost }),
+          : withEffect(formatMessage(copy.upgradeCost, { cost }), upgrade.bonus),
     enabled: upgrade.control === true,
     danger: false,
   };

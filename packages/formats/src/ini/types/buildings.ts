@@ -212,6 +212,7 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
         refillsOwnStock: SELF_FILLING_LOGIC_TYPES.has(typeId),
         prayerSite: PRAYER_SITE_BY_LOGIC_TYPE[typeId],
         maxPerPlayer: getInt(sec, 'logicmaxperplayer'),
+        productionBonusTenths: getInt(sec, 'logicproductionbonustenths'),
         ...(sandstorm !== undefined ? { sandstorm } : {}),
         ...(market !== undefined ? { market } : {}),
         canEnableDefenceMode: getInt(sec, 'logicCanEnableDefenceMode') === 1,

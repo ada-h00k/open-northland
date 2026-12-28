@@ -181,6 +181,18 @@ describe('extractBuildings', () => {
     expect(() => house('logicmarket 600 150 40 250 480 10\nlogicmarketgood 5 20 60 2')).toThrow(/0 or 1/);
   });
 
+  it('reads the bonus a workshop adds to each cycle of its own', () => {
+    const [plain, raised] = extractBuildings(
+      parseIniSections(
+        '[logichousetype]\ndebugname "work smithy 01"\nlogictype 32\n' +
+          '[logichousetype]\ndebugname "work smithy 02"\nlogictype 65\nlogicproductionbonustenths 5\n',
+      ),
+      { file: 'houses.ini', layer: 'mod' },
+    );
+    expect(plain?.productionBonusTenths).toBeUndefined();
+    expect(raised?.productionBonusTenths).toBe(5);
+  });
+
   it('reads the written-out recipe and the drawn game of a hunters` house', () => {
     const [hut] = extractBuildings(
       parseIniSections(

@@ -22,6 +22,7 @@ import {
   workAreaOf,
   workedTicks,
 } from '@open-northland/world/game/snapshot/index';
+import { houseBonusText } from '../../house-bonus-words.js';
 import { shareToPct } from './bars.js';
 import {
   type BuildingDef,
@@ -72,6 +73,8 @@ export type ProductionModel =
       readonly rows: readonly ProductionRow[];
       /** A farm of several species: the animals it holds over all of them against the room they share. */
       readonly herd?: { readonly held: number; readonly limit: number };
+      /** What the house's own bonus adds to each cycle, in words; absent for a house with none. */
+      readonly bonus?: string;
     }
   | {
       readonly kind: 'fields';
@@ -232,7 +235,8 @@ export function productionModel(
       ...(goodId !== undefined ? { goodId } : {}),
     };
   });
-  return { kind: 'recipe', rows };
+  const bonus = houseBonusText(def);
+  return bonus === '' ? { kind: 'recipe', rows } : { kind: 'recipe', rows, bonus };
 }
 
 /** The share of a production batch done at `tick`, over every play the work slowdown gives it; undefined

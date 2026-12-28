@@ -1452,6 +1452,7 @@ export const deGame = {
       productionFold: 'weniger',
       productionIdle: 'Zurzeit wird nichts hergestellt',
       herdTotal: 'Alle Tiere: {held}/{limit}',
+      houseBonus: 'Zuschlag des Gebäudes: +{units} Stück aus jeder Charge',
       rites: {
         title: 'Riten',
         names: { divineCare: 'Göttliche Obhut', goldenAge: 'Goldenes Zeitalter' },
@@ -2639,6 +2640,7 @@ export const deGame = {
       gainPractice: 'Davon Schule: +{gain}',
       gainTools: 'Dazu die Werkzeuge: +{gain}',
       gainNation: 'Dazu der feste Zuschlag der Nation: +{gain}',
+      gainHouse: 'Dazu der Zuschlag des Gebäudes: +{gain}',
       gainGoldenAge: 'Dazu das Goldene Zeitalter: +{gain}',
       made: 'insgesamt {units} Stück',
       madeTip: 'Gesamte Produktion im gewählten Zeitraum, mit den Boni aus Erfahrung, Werkzeug und Nation.',

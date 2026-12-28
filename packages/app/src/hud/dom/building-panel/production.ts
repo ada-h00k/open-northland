@@ -12,8 +12,9 @@ export const PRODUCTION_FOLD_FROM = 4;
 
 /** Production: one line per product (or bred species) with its ingredients as "have/need" beside the
  *  name and the running cycle's progress on its rule, or a farm's one line of fields with the ripe share
- *  on the rule. A farm of several species also says how many animals share its room. A long list shows only
- *  the batches in flight until unfolded, so Storage stays in view; the choice holds for the next house.
+ *  on the rule. A farm of several species also says how many animals share its room, and a house with a
+ *  bonus of its own what it adds to a cycle. A long list shows only the batches in flight until unfolded, so
+ *  Storage stays in view; the choice holds for the next house.
  *  What each worker makes is set in the worker's own panel. */
 export interface ProductionSection {
   readonly element: HTMLElement;
@@ -26,8 +27,9 @@ export function createProductionSection(deps: Pick<BuildingPanelDeps, 'icons'>):
   const list = element('ul', 'on-manifest');
   const idle = element('p', 'on-building-empty on-ledger--muted');
   const herd = element('p', 'on-building-empty on-ledger--muted');
+  const bonus = element('p', 'on-building-empty on-ledger--muted');
   const root = element('div', '');
-  root.append(title.element, list, idle, herd);
+  root.append(title.element, list, idle, herd, bonus);
   const lines = new Map<string, GoodLine>();
   const make = (): GoodLine => createGoodLine(deps.icons);
   let open = false;
@@ -57,6 +59,9 @@ export function createProductionSection(deps: Pick<BuildingPanelDeps, 'icons'>):
     const shared = production.kind === 'recipe' ? production.herd : undefined;
     setHidden(herd, shared === undefined);
     write(herd, shared === undefined ? '' : formatMessage(copy.herdTotal, shared));
+    const added = production.kind === 'recipe' ? (production.bonus ?? '') : '';
+    setHidden(bonus, added === '');
+    write(bonus, added);
     if (production.kind === 'fields') {
       paintToggle(0);
       setHidden(idle, true);

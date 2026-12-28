@@ -1346,6 +1346,7 @@ export const plGame = {
       productionFold: 'zwiń',
       productionIdle: 'Nic teraz nie powstaje',
       herdTotal: 'Wszystkie zwierzęta: {held}/{limit}',
+      houseBonus: 'Premia budynku: +{units} szt. z każdego cyklu',
       rites: {
         title: 'Obrzędy',
         names: { divineCare: 'Boska Opieka', goldenAge: 'Złoty Wiek' },
@@ -2482,6 +2483,7 @@ export const plGame = {
       gainPractice: 'W tym Szkoła: +{gain}',
       gainTools: 'Oprócz tego narzędzia: +{gain}',
       gainNation: 'Oprócz tego stały dodatek nacji: +{gain}',
+      gainHouse: 'Oprócz tego premia budynku: +{gain}',
       gainGoldenAge: 'Oprócz tego Złoty Wiek: +{gain}',
       made: 'razem {units} szt.',
       madeTip: 'Cała produkcja w wybranym okresie, z premiami z doświadczenia, narzędzi i nacji.',

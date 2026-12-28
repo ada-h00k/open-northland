@@ -11,6 +11,7 @@ import {
 } from '@open-northland/ui/parts/dom';
 import type { BuildingPanelModel, UpgradeLevelModel } from '../../details-panel/model/index.js';
 import type { BuildingPanelActions } from './actions.js';
+import { withEffect } from './good-line.js';
 
 /** The Upgrade tile in its grid place, and the level rail hung over it. */
 export interface UpgradeLevels {
@@ -81,7 +82,7 @@ export function createUpgradeLevels(
             ? level.control
             : cost === ''
               ? formatMessage(copy.upgradeTo, { level: level.level })
-              : formatMessage(copy.upgradeToCost, { level: level.level, cost }),
+              : withEffect(formatMessage(copy.upgradeToCost, { level: level.level, cost }), level.bonus),
         );
         setDisabled(chip, level.control !== true);
       });

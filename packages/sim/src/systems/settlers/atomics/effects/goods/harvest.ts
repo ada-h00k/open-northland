@@ -360,6 +360,7 @@ function extraYields(
     practice: within(steps.withNation, steps.withPractice),
     tool: within(steps.withPractice, pct),
     nation: 0,
+    house: 0,
     goldenAge: 0,
   });
   return yields;

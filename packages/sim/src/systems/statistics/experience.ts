@@ -44,6 +44,8 @@ export interface WorkBonus {
   readonly tool: number;
   /** The nation's flat tenths for the good, whatever the worker's skill. */
   readonly nation: number;
+  /** The flat tenths of the house he works in. */
+  readonly house: number;
   /** What a golden age gives every workshop of its player. */
   readonly goldenAge: number;
 }
@@ -65,6 +67,7 @@ export function recordWorkUnits(
     unitsPractice: bonuses * bonus.practice,
     unitsTool: bonuses * bonus.tool,
     unitsNation: bonuses * bonus.nation,
+    unitsHouse: bonuses * bonus.house,
     unitsGoldenAge: bonuses * bonus.goldenAge,
   });
 }

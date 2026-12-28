@@ -259,6 +259,9 @@ export const BuildingType = z.strictObject({
   /** `logicmaxperplayer <n>`: the most houses of the type a seat owns at once, its sites included. Our rule;
    *  absent, any number. */
   maxPerPlayer: z.number().int().positive().optional(),
+  /** `logicproductionbonustenths <tenths>`: extra output tenths per completed workshop cycle of any good the
+   *  house makes, never scaled by experience or tool. Our rule; absent, none. */
+  productionBonusTenths: z.number().int().positive().optional(),
   /** `logicsandstorm <charge good> <full charge> <radius> <core radius> <call radius> <gather seconds>
    *  <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin attack pct> <wander radius>
    *  <wander pace>`. */
