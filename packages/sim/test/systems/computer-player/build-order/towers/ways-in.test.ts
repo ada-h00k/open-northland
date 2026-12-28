@@ -1,10 +1,12 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
+import type { ComputerDifficulty } from '../../../../../src/components/index.js';
 import { Simulation, type TerrainMap } from '../../../../../src/index.js';
 import { anchorNodeOf } from '../../../../../src/systems/ai-shared/node-geometry.js';
 import { ownedBuildings } from '../../../../../src/systems/ai-shared/seat-roster.js';
 import { seatBaseOf } from '../../../../../src/systems/computer-player/base.js';
 import { buildReach } from '../../../../../src/systems/computer-player/build-order/ground/reach.js';
+import { towerPlan } from '../../../../../src/systems/computer-player/build-order/towers/tower-defence.js';
 import {
   type WaysIn,
   waysIn,
@@ -36,8 +38,8 @@ function walled(column: number, gaps: readonly (readonly [number, number])[]): T
   return { ...map, typeIds };
 }
 
-/** The ways in on the seat at {@link HOME}, one enemy headquarters per point of `enemies`. */
-function ways(map: TerrainMap, enemies: readonly Point[]): WaysIn | null {
+/** The seat at {@link HOME}, one enemy headquarters per point of `enemies`. */
+function settled(map: TerrainMap, enemies: readonly Point[], difficulty: ComputerDifficulty): Simulation {
   const sim = new Simulation({ seed: 1, content: aiContent(), map });
   [HOME, ...enemies].forEach((at, i) => {
     sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT + i, tribes: [VIKING] });
@@ -48,8 +50,14 @@ function ways(map: TerrainMap, enemies: readonly Point[]): WaysIn | null {
       owner: SEAT + i,
     });
   });
-  makeAiSeat(sim, SEAT);
+  makeAiSeat(sim, SEAT, undefined, difficulty);
   sim.step();
+  return sim;
+}
+
+/** The ways in on the seat at {@link HOME}, one enemy headquarters per point of `enemies`. */
+function ways(map: TerrainMap, enemies: readonly Point[]): WaysIn | null {
+  const sim = settled(map, enemies, 'hard');
   const base = seatBaseOf(sim.world, ctxOf(sim), SEAT);
   const node = base === null ? null : anchorNodeOf(sim.world, base);
   if (node === null || sim.terrain === undefined) throw new Error('setup: the seat has no base');
@@ -86,6 +94,17 @@ describe('ways in', () => {
     const FAR_SOUTH: readonly [number, number] = [185, 199];
     const straight = ways(walled(80, [NORTH, FAR_SOUTH]), [{ x: 130, y: 100 }]);
     expect(straight?.entries.every((entry) => entry.node.hy < HOME.y)).toBe(true);
+  });
+
+  it('sets the towers of a hard seat, and leaves those of a medium one on the straight line', () => {
+    const planned = (difficulty: ComputerDifficulty) => {
+      const sim = settled(walled(80, [[60, 74]]), [{ x: 170, y: 100 }], difficulty);
+      const coverage = { building: 'tower_01', wants: { village: 1, front: 1 } };
+      return towerPlan(sim.world, ctxOf(sim), SEAT, ownedBuildings(sim.world, SEAT), coverage);
+    };
+    expect(planned('hard')?.ways?.entries.length).toBeGreaterThan(0);
+    expect(planned('medium')?.front.length).toBeGreaterThan(0);
+    expect(planned('medium')?.ways).toBeNull();
   });
 
   it('knows no way in while water parts the seat from its enemy', () => {

@@ -25,6 +25,7 @@ import {
   shelterCapacityOf,
 } from '../../../readviews/index.js';
 import { seatBaseOf } from '../../base.js';
+import { computerProfileOf } from '../../difficulty.js';
 import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
 import { seatNation } from '../../herd.js';
 import { forecastAttackOrigin } from '../../military/deadline.js';
@@ -175,7 +176,8 @@ const FRONT_ENTRY_PCT = 50;
  * other building `village`. The band holds the places the enemies' roads come in by ({@link waysIn}) within
  * the seat's build reach and the buildings beyond them. While enemies come from several sides only the
  * likeliest place is a target, at `village`; the others draw the village's towers to their side. Against
- * scripted attacks, or with no road by land, the band holds the slots of the seat's straight front line
+ * scripted attacks, with no road by land, or for a seat that does not `guardsRoads` (`../../difficulty.ts`),
+ * the band holds the slots of the seat's straight front line
  * ({@link seatFrontLine}) spaced one tower circle apart and the buildings beyond it, and while the seat's
  * defence comes first every building facing its forecast attacks ({@link facingBuildings}). A spot the
  * seat's people keep falling on ({@link attackedSpots}) wants a tower more than its ground would. A building
@@ -183,7 +185,8 @@ const FRONT_ENTRY_PCT = 50;
  * The short targets come the attacked spots first, then the front (owner ruling: the towers where an attack
  * is most obvious matter most), then lowest covered share first, then the nearest to where the enemies come
  * in, then in offer order: the likeliest entry or the slot straight ahead first, the buildings by ascending
- * id or, facing an attack, nearest the base.
+ * id or, facing an attack, nearest the base. A seat that does not `guardsRoads` knows no attacked spot and
+ * takes the lowest covered share before the front.
  * A seat with forecast attacks raises no more towers, sites included, than {@link scheduledTowers} wants
  * by now (owner ruling: the towers finish a bit before each wave): it is then short of nothing.
  */
@@ -197,6 +200,7 @@ export function towerPlan(
   const scan = towerScan(world, ctx, player, owned, coverage);
   if (scan === null) return null;
   const { circles, reach, ways } = scan;
+  const { guardsRoads } = computerProfileOf(world, player);
   const front: HalfCellNode[] = [];
   const scored: { target: DefenceTarget; exposure: number; order: number }[] = [];
   for (const target of scan.targets) {
@@ -208,8 +212,9 @@ export function towerPlan(
   scored.sort(
     (a, b) =>
       Number(b.target.attacked) - Number(a.target.attacked) ||
-      Number(b.target.front) - Number(a.target.front) ||
+      (guardsRoads ? Number(b.target.front) - Number(a.target.front) : 0) ||
       a.target.has * b.target.want - b.target.has * a.target.want ||
+      Number(b.target.front) - Number(a.target.front) ||
       a.exposure - b.exposure ||
       a.order - b.order,
   );
@@ -302,7 +307,8 @@ function scanGround(
   const spacing = circle?.radius ?? 0;
   const reach = buildReach(world, owned, anchor, seatTuning(world, player).reachNodes);
   const { terrain } = ctx;
-  const roads = terrain !== undefined && spacing > 0 && forecastAttackOrigin(world, ctx, player) === null;
+  const guards = spacing > 0 && computerProfileOf(world, player).guardsRoads;
+  const roads = guards && terrain !== undefined && forecastAttackOrigin(world, ctx, player) === null;
   const ground: ScanGround = {
     version: world.mutationVersion,
     owned,
@@ -315,10 +321,9 @@ function scanGround(
     ways: roads
       ? waysIn(world, ctx, terrain, player, anchor, townHouses(world, ctx, owned), spacing, reach)
       : null,
-    attacked:
-      spacing > 0
-        ? attackedSpots(world, ctx, player, (node) => reach.meets(node, Math.floor(spacing / 2)))
-        : [],
+    attacked: guards
+      ? attackedSpots(world, ctx, player, (node) => reach.meets(node, Math.floor(spacing / 2)))
+      : [],
   };
   bySeat.set(player, ground);
   return ground;

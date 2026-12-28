@@ -1,5 +1,4 @@
 import {
-  AiControl,
   aiControlEntity,
   ComputerStrategy,
   type MilitaryPlan,
@@ -8,6 +7,7 @@ import {
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { TerrainGraph } from '../../../../nav/terrain/index.js';
+import { computerProfileOf } from '../../../computer-player/difficulty.js';
 import type { SystemContext } from '../../../context.js';
 import { anchorNodeOf } from '../../node-geometry.js';
 import { attackedSpots } from '../approach/attacked-spots.js';
@@ -31,12 +31,13 @@ const ARCHERS_PER_TOWER: Readonly<Record<MilitaryPlan, number>> = {
 };
 
 /**
- * The men each of a hard computer seat's standing `towers` is to hold, the tower an enemy meets first, first
- * (owner ruling: the places most obvious to be attacked matter most): its archers fill one tower after
- * another to its last post, since an empty tower falls to a pair of men and a full one to no fewer than
- * seventeen (measured), and the towers at the back stay empty. A tower ranks by the attacks its ground saw
- * lately ({@link attackedSpots}), then by the danger of the roads that pass it ({@link enemyRoads}), farther
- * out first. Null for any other seat, and with no road by land and no attack to rank by.
+ * The men each standing tower of `towers` is to hold in a computer seat that `guardsRoads`
+ * (`../../../computer-player/difficulty.ts`), the tower an enemy meets first, first (owner ruling: the places
+ * most obvious to be attacked matter most): its archers fill one tower after another to its last post, since
+ * an empty tower falls to a pair of men and a full one to no fewer than seventeen (measured), and the towers
+ * at the back stay empty. A tower ranks by the attacks its ground saw lately ({@link attackedSpots}), then by
+ * the danger of the roads that pass it ({@link enemyRoads}), farther out first. Null for any other seat, and
+ * with no road by land and no attack to rank by.
  */
 export function crewShares(
   world: World,
@@ -46,7 +47,7 @@ export function crewShares(
   towers: readonly { readonly tower: Entity; readonly posts: number }[],
 ): ReadonlyMap<Entity, number> | null {
   const carrier = aiControlEntity(world, player);
-  if (carrier === null || world.get(carrier, AiControl).difficulty !== 'hard') return null;
+  if (carrier === null || !computerProfileOf(world, player).guardsRoads) return null;
   const plan = world.tryGet(carrier, ComputerStrategy)?.military?.plan ?? 'balanced';
   const attacked = attackedSpots(world, ctx, player, () => true);
   const start = mapBriefOf(world)?.seats.find((seat) => seat.player === player);

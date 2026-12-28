@@ -125,6 +125,10 @@ export interface ComputerProfile {
   readonly buildingCaps: Readonly<Record<string, number>>;
   /** Whether the late game's dense tower ring runs as a lane. */
   readonly denseTowerRing: boolean;
+  /** Whether the towers rise where the enemies' roads come in and at the spots attacked again and again
+   *  (`build-order/towers/tower-defence.ts`), and the archers fill the first of them to its last post
+   *  (`ai-shared/military/defence/crew-shares.ts`). Else they ring the town toward the enemy, evenly manned. */
+  readonly guardsRoads: boolean;
   /** Whether the first tailor takes a site while the animal farm still rises, rather than after it, and a
    *  hungry seat's second bakery one ahead of its other copies. */
   readonly eagerShops: boolean;
@@ -214,6 +218,7 @@ const HARD: ComputerProfile = {
   fisherCap: HARD_FISHER_CAP,
   buildingCaps: {},
   denseTowerRing: true,
+  guardsRoads: true,
   eagerShops: true,
   catapults: { cap: AI_CATAPULT_CAP, resume: AI_CATAPULT_RESUME },
   craftPlans: CRAFT_PLANS_BY_BUILDING_ID,
@@ -271,6 +276,7 @@ const MEDIUM: ComputerProfile = {
     work_coin_mint: 2,
   },
   denseTowerRing: true,
+  guardsRoads: false,
   eagerShops: false,
   catapults: { cap: MEDIUM_CATAPULT_CAP, resume: MEDIUM_CATAPULT_RESUME },
   craftPlans: CRAFT_PLANS_BY_BUILDING_ID,
@@ -318,6 +324,7 @@ const EASY: ComputerProfile = {
     work_pyramid: 0,
   },
   denseTowerRing: false,
+  guardsRoads: false,
   eagerShops: false,
   catapults: { cap: 0, resume: 0 },
   craftPlans: { ...CRAFT_PLANS_BY_BUILDING_ID, ...EASY_CRAFT_PLANS },
