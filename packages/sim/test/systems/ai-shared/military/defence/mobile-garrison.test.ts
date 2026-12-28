@@ -19,7 +19,15 @@ import { garrisonSlots } from '../../../../../src/systems/ai-shared/military/def
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import { grassNodeMap } from '../../../../fixtures/terrain.js';
-import { ctxOf, HQ_TYPE, makeAiSeat, SEAT, TOWER_TYPE, VIKING } from '../../../computer-player/support.js';
+import {
+  ctxOf,
+  HQ_TYPE,
+  makeAiSeat,
+  SCOUT,
+  SEAT,
+  TOWER_TYPE,
+  VIKING,
+} from '../../../computer-player/support.js';
 
 const RIVAL = SEAT + 1;
 const BOWMAN = 40;
@@ -39,6 +47,8 @@ const BY_THE_TOWER = { x: 92, y: 50 };
 /** South of the base, on a road that keeps clear of both towers, the back one nearer. */
 const FROM_THE_SOUTH = { x: 48, y: 78 };
 const SOUTH_OF_THE_BASE = { x: 52, y: 60 };
+/** Twice as far out on the same road, in sight of a scout only. */
+const FAR_OUT = { x: 200, y: 40 };
 /** Under the front tower's walls, nearer its door than the archers by the headquarters. */
 const AT_THE_TOWER = { x: 110, y: 46 };
 
@@ -104,9 +114,36 @@ describe('mobileGarrisonOrders', () => {
     expect(new Set(posted)).toEqual(new Set([front]));
   });
 
+  it('sends the archers who have far to go early, and lets those by the tower wait', () => {
+    const postedAgainst = (stand: { x: number; y: number }) => {
+      const { sim, front, men, orders } = town(3, 6, FAR_OUT, 'hard', stand);
+      const at = { x: FAR_OUT.x - 10, y: FAR_OUT.y };
+      sim.enqueueSetup({ kind: 'spawnSettler', jobType: SCOUT, ...at, tribe: VIKING, owner: SEAT });
+      sim.step();
+      return orders(men).posted.map((tower) => tower === front);
+    };
+    expect(postedAgainst(BY_THE_BASE)).toEqual([true, true, true]);
+    expect(postedAgainst(BY_THE_TOWER)).toEqual([]);
+  });
+
   it('answers a raid with a few men', () => {
     const { front, orders } = town(6, 4);
     expect(orders().posted).toEqual([front, front]);
+  });
+
+  it('takes two raids at one tower for an army', () => {
+    const { sim, front, slots, orders } = town(slotsOfFront(), 4);
+    for (let i = 0; i < 4; i++)
+      sim.enqueueSetup({
+        kind: 'spawnSettler',
+        jobType: BOWMAN,
+        x: COMING_IN.x + 2 * i,
+        y: COMING_IN.y + 20,
+        tribe: VIKING,
+        owner: RIVAL,
+      });
+    sim.step();
+    expect(orders().posted).toEqual(Array(slots).fill(front));
   });
 
   it('calls the archers in from the field against an army, not against a raid', () => {

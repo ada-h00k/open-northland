@@ -37,6 +37,10 @@ import { COVERED_NODES, towersOnTheWay } from './tower-watch.js';
 const CREW_GOES_IN_NODES = 48;
 const CREW_STAYS_NODES = 60;
 
+/** How much of its road an army has left to a tower beyond an archer's own walk there when he sets out for it, in
+ *  hex nodes (authored): some twenty seconds in hand, however far from the tower he waits. */
+const HEAD_START_NODES = 30;
+
 /** How near a tower a man of a body stands for the body to have met it whatever its road, in hex nodes (authored):
  *  a posted bow's reach and a few steps. An army gathers for minutes beside a town before it comes on. */
 const BESIDE_NODES = 32;
@@ -87,9 +91,9 @@ export function keepsMobileGarrison(world: World, player: number): boolean {
  * The posts of `player`'s towers among `owned` as the attack in sight asks for. The archers of `ready` go to
  * the towers each body of the `raiders` meets on its road to the base, the first met first, as many as those
  * hold, or against a mere raid a man for every {@link RAIDERS_PER_ARCHER}, as long as they get inside ahead of
- * the enemy; against more than a raid those on their way somewhere by the seat's own order are called in too, and
- * the archers `inAction` in the field, who on those terms have no enemy at arm's length. With none left, the men of towers no body meets move there. Once no enemy is
- * about, all but a watch come out.
+ * the enemy. Against more than a raid those on their way somewhere by the seat's own order are called in too,
+ * and the archers `inAction` in the field, who on those terms have no enemy at arm's length. With none left, the
+ * men of towers no body meets move there. Once no enemy is about, all but a watch come out.
  */
 export function mobileGarrisonOrders(
   world: World,
@@ -113,11 +117,13 @@ export function mobileGarrisonOrders(
   const free = ready.filter((e) => !onErrand(world, e));
   const spare = alarmed ? posts.filter((post) => !inFight.has(post)) : [];
 
-  /** Bring the crew of `post` up to `men`, from the archers of `band` first. */
-  const fill = (post: Post, men: number, band: readonly Entity[] = free): void => {
+  /** Bring the crew of `post` up to `men`, from the archers of `band` first, but for those with less than
+   *  `least` hex nodes to walk there, who can wait. */
+  const fill = (post: Post, men: number, band: readonly Entity[] = free, least = 0): void => {
     while (post.crew.length < Math.min(men, post.room)) {
       const unclaimed = band.filter((e) => !claimed.has(e));
-      let man = nearestArcher(world, ctx, terrain, post, unclaimed, (e) => entityNode(world, terrain, e));
+      const from = (e: Entity): NodeId => entityNode(world, terrain, e);
+      let man = nearestArcher(world, ctx, terrain, post, unclaimed, from, least);
       if (man === null) {
         const doors = new Map(
           spare.flatMap(({ crew, door }) =>
@@ -126,7 +132,8 @@ export function mobileGarrisonOrders(
             ),
           ),
         );
-        man = nearestArcher(world, ctx, terrain, post, [...doors.keys()], (e) => doors.get(e) ?? post.door);
+        const doorOf = (e: Entity): NodeId => doors.get(e) ?? post.door;
+        man = nearestArcher(world, ctx, terrain, post, [...doors.keys()], doorOf, least);
         if (man !== null) commands.push({ kind: 'unassignWorker', entity: man });
       }
       const jobType = man === null ? null : world.get(man, Settler).jobType;
@@ -154,12 +161,18 @@ export function mobileGarrisonOrders(
   const watched = new Set(ranked.slice(0, watchmen + 1));
 
   const everyArcher = [...ready.filter((e) => joinsBand(world, e)), ...inAction].sort((a, b) => a - b);
+  const menAt = new Map<Post, number>();
+  for (const { post, body } of meetings) menAt.set(post, (menAt.get(post) ?? 0) + body.men.length);
   const wanted = new Map<EnemyBody, number>();
-  for (const { post, body, ahead } of meetings) {
-    if (ahead > CREW_GOES_IN_NODES) continue;
-    const men = wanted.get(body) ?? crewAgainst(body);
-    fill(post, men, isRaid(body) ? free : everyArcher);
-    wanted.set(body, men - post.crew.length);
+  for (const { post, body, ahead, onRoad } of meetings) {
+    // Several bands at one tower are an army to it.
+    const raided = (menAt.get(post) ?? 0) <= RAID_MEN;
+    const early = ahead > CREW_GOES_IN_NODES;
+    if (early && (!onRoad || raided)) continue;
+    const raidCrew = Math.ceil(body.men.length / RAIDERS_PER_ARCHER);
+    const men = raided ? (wanted.get(body) ?? raidCrew) : Number.POSITIVE_INFINITY;
+    fill(post, men, raided ? free : everyArcher, early ? ahead - HEAD_START_NODES : 0);
+    if (raided) wanted.set(body, men - post.crew.length);
   }
   if (forecast) for (const post of ranked) fill(post, post.room);
   if (alarmed) {
@@ -176,11 +189,6 @@ export function mobileGarrisonOrders(
 
 function isRaid({ men }: EnemyBody): boolean {
   return men.length <= RAID_MEN;
-}
-
-/** The archers sent against `body`: every one the towers on its road hold, but for a mere raid. */
-function crewAgainst(body: EnemyBody): number {
-  return isRaid(body) ? Math.ceil(body.men.length / RAIDERS_PER_ARCHER) : Number.POSITIVE_INFINITY;
 }
 
 /** The standing towers of `owned` with a fighter's post. */
@@ -223,9 +231,10 @@ interface Meeting {
 }
 
 /**
- * Every meeting of `bodies` and `posts` within {@link CREW_STAYS_NODES}: first the towers on a body's road to the
- * base, the soonest first, one a man of it stands by ({@link BESIDE_NODES}) being met already, then the others
- * as near to an army, since it may turn on any house of the town (observed: it goes for the nearest).
+ * Every meeting of `bodies` and `posts` within {@link CREW_STAYS_NODES}, an army's as far as its road is
+ * followed: first the towers on a body's road to the base, the soonest first, one a man of it stands by
+ * ({@link BESIDE_NODES}) being met already, then the others as near to an army, since it may turn on any house
+ * of the town (observed: it goes for the nearest).
  */
 function meetingsOf(posts: readonly Post[], bodies: readonly EnemyBody[]): Meeting[] {
   const meetings: Meeting[] = [];
@@ -235,10 +244,10 @@ function meetingsOf(posts: readonly Post[], bodies: readonly EnemyBody[]): Meeti
         ({ x, y }) => hexDistanceBetween(x, y, post.at.hx, post.at.hy) <= BESIDE_NODES,
       );
       const byRoad = beside ? 0 : nodesBefore(body.road, post.at, COVERED_NODES);
-      const onRoad = byRoad !== null && byRoad <= CREW_STAYS_NODES;
+      const onRoad = byRoad !== null && (byRoad <= CREW_STAYS_NODES || !isRaid(body));
       if (!onRoad && isRaid(body)) continue;
       const ahead = onRoad ? byRoad : body.awayFrom(post.at) - COVERED_NODES;
-      if (ahead <= CREW_STAYS_NODES) meetings.push({ body, post, ahead, onRoad });
+      if (onRoad || ahead <= CREW_STAYS_NODES) meetings.push({ body, post, ahead, onRoad });
     }
   }
   return meetings.sort(
@@ -246,8 +255,9 @@ function meetingsOf(posts: readonly Post[], bodies: readonly EnemyBody[]): Meeti
   );
 }
 
-/** The man of `men`, each standing at `from`, nearest the door of `post` whose kind it has a place for and who
- *  gets inside ahead of every enemy in sight; the first listed on a tie, or null. */
+/** The man of `men`, each standing at `from`, nearest the door of `post` of those at least `least` hex nodes off
+ *  it, whose kind it has a place for and who gets inside ahead of every enemy in sight; the first listed on a
+ *  tie, or null. */
 function nearestArcher(
   world: World,
   ctx: SystemContext,
@@ -255,6 +265,7 @@ function nearestArcher(
   post: Post,
   men: readonly Entity[],
   from: (e: Entity) => NodeId,
+  least: number,
 ): Entity | null {
   const land = terrain.componentOf(post.door);
   let best: Entity | null = null;
@@ -263,7 +274,7 @@ function nearestArcher(
     const at = from(e);
     if (terrain.componentOf(at) !== land) continue;
     const away = hexNodeDistance(terrain, at, post.door);
-    if (away >= nearest || !hasPlaceFor(world, ctx, post, e)) continue;
+    if (away < least || away >= nearest || !hasPlaceFor(world, ctx, post, e)) continue;
     best = e;
     nearest = away;
   }
