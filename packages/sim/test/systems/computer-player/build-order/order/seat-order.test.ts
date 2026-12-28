@@ -205,6 +205,17 @@ describe('the seat nation shapes the build order', () => {
     expect(bazaars(DEFAULT_BUILD_ORDER)).toEqual([]);
   });
 
+  it('gives a Frankish seat below hard one hunters’ hut, in its line’s own turn', () => {
+    const huts = (order: BuildOrder) =>
+      orderSteps(order).flatMap((e) => (e.kind === 'place' && e.building === 'work_hunter_hut' ? [e] : []));
+    const frank = ordered('frank');
+    expect(huts(frank).map((e) => e.atUnlock === true)).toEqual([true, false, false]);
+    for (const level of [AI_PROFILES.medium, AI_PROFILES.easy])
+      expect(huts(profileBuildOrder(frank, level)).map((e) => [e.count, e.atUnlock])).toEqual([
+        [1, undefined],
+      ]);
+  });
+
   it.each(['ironArms', 'naturalArms'] as const)(
     'lives a Frankish seat off its hunters’ huts and one animal farm at most, %s',
     (side) => {

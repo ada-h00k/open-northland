@@ -14,6 +14,7 @@ import {
   SITES_GROW_FROM_TICKS,
   secondsToTicks,
 } from './game-phase.js';
+import { HUNTER_HUT } from './herd.js';
 import { ARMY_CAP_SOLDIERS } from './military/plan.js';
 import {
   AI_CATAPULT_CAP,
@@ -130,7 +131,8 @@ export interface ComputerProfile {
    *  (`ai-shared/military/defence/crew-shares.ts`). Else they ring the town toward the enemy, evenly manned. */
   readonly guardsRoads: boolean;
   /** Whether the first tailor takes a site while the animal farm still rises, rather than after it, and a
-   *  hungry seat's second bakery one ahead of its other copies. */
+   *  hungry seat's second bakery one ahead of its other copies; and whether a hunters' hut goes up the moment
+   *  it unlocks and more follow as the seat grows. */
   readonly eagerShops: boolean;
   /** The catapult fleet the joinery builds up to, and falls back to before it builds again; a cap of zero
    *  drops the catapult joinery from the build order. */
@@ -148,8 +150,10 @@ export interface ComputerProfile {
    *  grows from the later of the two (`military/plan.ts`). A `disciplined` seat raises a lost
    *  barracks again at once, even under attack (`build-order/turns.ts`), keeps its men
    *  without a weapon out of fights (`military/muster.ts`), leaves alone a man on his way to a far stand
-   *  (`military/strays.ts`), gives up a stand the enemy has overrun (`military/rally-stand.ts`) and goes to war
-   *  at parity once its army is at its cap, whatever edge its plan wants (`strategy/military.ts`). Over
+   *  (`military/strays.ts`), gives up a stand the enemy has overrun (`military/rally-stand.ts`), sends its
+   *  posted archers for what sets their shots alight (`military/outfit.ts`), sits out its nation's wait past the
+   *  peace and goes to war at parity once its army is at its cap, whatever edge its plan wants
+   *  (`strategy/military.ts`). Over
    *  `memoryTicks` the enemy army it saw last and sees no more halves in its reckoning
    *  (`knowledge/intel/update.ts`). */
   readonly army: {
@@ -360,8 +364,8 @@ const FIRST_TAILOR_ID = 'work_tailor_00';
 const trimmedOrders = new WeakMap<BuildOrder, Map<ComputerDifficulty, BuildOrder>>();
 
 /** `order` as `profile` plays it: counts cut to its {@link ComputerProfile.buildingCaps}, and the catapult
- *  joinery and the dense tower ring dropped from their lines where it goes without them; the priority
- *  stays. The hard profile gets `order` itself, so the caches keyed on the order stay shared. */
+ *  joinery, the dense tower ring and the line of further hunters' huts dropped where it goes without them;
+ *  the priority stays. The hard profile gets `order` itself, so the caches keyed on the order stay shared. */
 export function profileBuildOrder(order: BuildOrder, profile: ComputerProfile): BuildOrder {
   if (profile.difficulty === 'hard') return order;
   let byDifficulty = trimmedOrders.get(order);
@@ -372,13 +376,15 @@ export function profileBuildOrder(order: BuildOrder, profile: ComputerProfile): 
   let trimmed = byDifficulty.get(profile.difficulty);
   if (trimmed === undefined) {
     trimmed = {
-      lines: order.lines.map((line) => ({
-        id: line.id,
-        steps: line.steps.flatMap((entry) => {
-          const kept = trimEntry(entry, profile);
-          return kept === null ? [] : [kept];
-        }),
-      })),
+      lines: order.lines
+        .filter((line) => line.id !== 'hunting' || profile.eagerShops)
+        .map((line) => ({
+          id: line.id,
+          steps: line.steps.flatMap((entry) => {
+            const kept = trimEntry(entry, profile);
+            return kept === null ? [] : [kept];
+          }),
+        })),
       priority: order.priority,
     };
     byDifficulty.set(profile.difficulty, trimmed);
@@ -391,7 +397,10 @@ function trimEntry(entry: BuildOrderEntry, profile: ComputerProfile): BuildOrder
     case 'place': {
       if (entry.role === 'catapult' && profile.catapults.cap === 0) return null;
       if (servesCappedCopy(entry, profile.buildingCaps)) return null;
-      const eager = entry.building === FIRST_TAILOR_ID || entry.firstRankWhileHungry === true;
+      const eager =
+        entry.building === FIRST_TAILOR_ID ||
+        entry.building === HUNTER_HUT ||
+        entry.firstRankWhileHungry === true;
       const step = eager && !profile.eagerShops ? inLineTurn(entry) : entry;
       return cappedCount(step, profile.buildingCaps[entry.building]);
     }
@@ -406,9 +415,9 @@ function trimEntry(entry: BuildOrderEntry, profile: ComputerProfile): BuildOrder
   }
 }
 
-/** `entry` without its ranks: it waits while a site of its line still rises. */
+/** `entry` without its ranks and its place at its unlock: it waits while a site of its line still rises. */
 function inLineTurn(entry: PlaceEntry): PlaceEntry {
-  const { firstRank: _always, firstRankWhileHungry: _hungry, ...step } = entry;
+  const { firstRank: _always, firstRankWhileHungry: _hungry, atUnlock: _unlock, ...step } = entry;
   return step;
 }
 

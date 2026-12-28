@@ -10,6 +10,7 @@ import type { SystemContext } from '../../context.js';
 import { MILITARY_MODE } from '../../readviews/index.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { seatBarracksOf, seatBaseOf } from '../base.js';
+import { computerProfileOf } from '../difficulty.js';
 import type { ComputerModule } from '../index.js';
 import { militaryOrdersOf } from '../strategy/military.js';
 import { coinDrillOrders, coinPriorityOrders } from './coin-drill.js';
@@ -164,7 +165,9 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     ...coinPriorityOrders(world, ctx, player, owned),
     ...rallyOrders(world, ctx, terrain, player, owned, ground),
     ...armour,
-    ...(raid === null ? towerFireOrders(world, ctx, player, owned) : []),
+    ...(raid === null && computerProfileOf(world, player).army.disciplined
+      ? towerFireOrders(world, ctx, player, owned)
+      : []),
     // An army called in for a wave drills no further: a term keeps its man from forming up.
     ...(campaign.musters
       ? []

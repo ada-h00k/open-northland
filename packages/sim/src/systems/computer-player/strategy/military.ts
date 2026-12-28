@@ -310,8 +310,10 @@ export function selectPosture(
   };
 }
 
-/** Whether the seat's nation still builds its army up at home past the peace ({@link NationLean.bidesTicks}). */
+/** Whether the seat's nation still builds its army up at home past the peace ({@link NationLean.bidesTicks}),
+ *  which only a `disciplined` seat (`../difficulty.ts`) does. */
 export function seatBides(world: World, ctx: SystemContext, seat: number): boolean {
+  if (!computerProfileOf(world, seat).army.disciplined) return false;
   return ctx.tick < seatPeaceEndTick(world, seat) + seatNationLean(world, ctx, seat).bidesTicks;
 }
 
