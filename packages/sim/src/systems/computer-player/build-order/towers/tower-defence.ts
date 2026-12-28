@@ -40,6 +40,7 @@ import type { DefenceWants } from '../order/entries.js';
 import { WANTS_TOWER_BUILDING } from '../order/military-line.js';
 import { seatDefenceFirst, seatTuning } from '../order/seat-order.js';
 import { raisedTower } from './nation-towers.js';
+import { towerWish } from './tower-wish.js';
 import { type WaysIn, waysIn } from './ways-in.js';
 
 // A tower ring scores the seat's defence from the circles the player sees in defence mode: every
@@ -188,7 +189,8 @@ const FRONT_ENTRY_PCT = 50;
  * id or, facing an attack, nearest the base. A seat that does not `guardsRoads` knows no attacked spot and
  * takes the lowest covered share before the front.
  * A seat with forecast attacks raises no more towers, sites included, than {@link scheduledTowers} wants
- * by now (owner ruling: the towers finish a bit before each wave): it is then short of nothing.
+ * by now (owner ruling: the towers finish a bit before each wave), and any other hard seat no more than its plan
+ * and the attack it has to expect ask for ({@link towerWish}): it is then short of nothing.
  */
 export function towerPlan(
   world: World,
@@ -250,7 +252,7 @@ function towerScan(
   if (anchor === null) return null;
   const ground = scanGround(world, ctx, player, owned, anchor, coverage.building);
   const { circles, reach, ways } = ground;
-  const wanted = scheduledTowers(world, ctx, player);
+  const wanted = scheduledTowers(world, ctx, player) ?? ground.wish;
   const capped = wanted !== null && countTowers(world, ctx, owned) >= wanted;
   const targets = capped ? [] : defenceTargets(world, ctx, player, owned, coverage, anchor, ground);
   return { circles, reach, ways, targets };
@@ -271,6 +273,9 @@ interface ScanGround {
   readonly reach: BuildReach;
   readonly ways: WaysIn | null;
   readonly attacked: readonly AttackedSpot[];
+  /** How many towers the seat wants, or null for no limit ({@link towerWish}, and one more for each spot
+   *  attacked again and again). */
+  readonly wish: number | null;
 }
 
 const scanGrounds = new WeakMap<World, Map<number, ScanGround>>();
@@ -309,6 +314,12 @@ function scanGround(
   const { terrain } = ctx;
   const guards = spacing > 0 && computerProfileOf(world, player).guardsRoads;
   const roads = guards && terrain !== undefined && forecastAttackOrigin(world, ctx, player) === null;
+  const ways = roads
+    ? waysIn(world, ctx, terrain, player, anchor, townHouses(world, ctx, owned), spacing, reach)
+    : null;
+  const near = (node: HalfCellNode): boolean => reach.meets(node, Math.floor(spacing / 2));
+  const attacked = guards ? attackedSpots(world, ctx, player, near) : [];
+  const wish = towerWish(world, ctx, player, ways?.entries ?? [], near);
   const ground: ScanGround = {
     version: world.mutationVersion,
     owned,
@@ -318,12 +329,9 @@ function scanGround(
     garrison: circle?.value ?? 0,
     circles: seatDefenceCircles(world, ctx, owned),
     reach,
-    ways: roads
-      ? waysIn(world, ctx, terrain, player, anchor, townHouses(world, ctx, owned), spacing, reach)
-      : null,
-    attacked: guards
-      ? attackedSpots(world, ctx, player, (node) => reach.meets(node, Math.floor(spacing / 2)))
-      : [],
+    ways,
+    attacked,
+    wish: wish === null ? null : wish + attacked.length,
   };
   bySeat.set(player, ground);
   return ground;

@@ -5,6 +5,7 @@ import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { buildingTypeByContentId, countedTiers } from '../../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../../context.js';
+import { computerProfileOf } from '../../difficulty.js';
 import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
 import { homeStockOf } from '../../home-stock.js';
 import { militaryDeadlineTick } from '../../military/deadline.js';
@@ -29,8 +30,8 @@ const EARLY_ATTACKS_BEFORE_TICKS = MID_GAME_FROM_TICKS;
  * the lower one to upgrade later): the highest tier of the step's chain, below its `belowTier` cap, that
  * the seat has enabled up the chain without a gap, whose own bill has a source ({@link sourcedTiers}), and
  * whose merged bill the store backs as an upgrade's ({@link stockBacks}); else the step's own tier. A tower
- * ring keeps the lower tier while the seat's attacks come early ({@link attacksComeEarly}), and a home its
- * step's: the housing lane paces the home tiers by the seat's food (`../steps/housing.ts`).
+ * ring keeps the lower tier while the seat's attacks come early ({@link attacksComeEarly}) or its upper tower
+ * would wait for its bill ({@link waitsForUpperTower}), and a home its step's: the housing lane paces the home tiers by the seat's food (`../steps/housing.ts`).
  */
 export function directTier(decision: BuildDecision, entry: PlacingEntry): BuildingType | undefined {
   const { world, ctx, player, owned, tribe, made } = decision;
@@ -41,6 +42,7 @@ export function directTier(decision: BuildDecision, entry: PlacingEntry): Buildi
   const tiers = enabledTiersAbove(world, ctx, player, tribe, base, allowed).map((t) => t.typeId);
   if (tiers.length === 0) return base;
   if (entry.kind === 'towerCoverage' && attacksComeEarly(world, ctx, player)) return base;
+  if (entry.kind === 'towerCoverage' && waitsForUpperTower(world, ctx, player, owned, base)) return base;
   const from = buildLook(index.looks, tribe, base.typeId);
   const sourced = sourcedTiers(world, ctx, player, from, tiers, made);
   for (let i = sourced.length - 1; i >= 0; i--) {
@@ -58,6 +60,32 @@ function attacksComeEarly(world: World, ctx: SystemContext, player: number): boo
   return (
     seatDefenceFirst(world, ctx, player) ||
     militaryDeadlineTick(world, ctx, player) < EARLY_ATTACKS_BEFORE_TICKS
+  );
+}
+
+/**
+ * Whether a hard seat's upper tower, the tier above `lower`, would stand waiting for its bill: the store lacks
+ * some of its made goods, the bricks and pillars, beyond what the seat's sites hold or still lack. Owner ruling:
+ * such a seat raises the lower tower rather than none, and the upgrade waits too, since a tower that rises a
+ * tier shoots no one. Upper towers opened at minute 40 stood at minutes 57 to 82 (measured), lower ones in
+ * about ten.
+ */
+export function waitsForUpperTower(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  owned: readonly Entity[],
+  lower: BuildingType,
+): boolean {
+  if (computerProfileOf(world, player).difficulty !== 'hard' || lower.upgradeTarget === undefined)
+    return false;
+  const goods = contentIndex(ctx.content).goods;
+  const claimed = sitesClaims(world, ctx, owned);
+  const stock = homeStockOf(world, ctx, player);
+  return (seatBillsOf(world, ctx, player).get(lower.upgradeTarget) ?? []).some(
+    ({ goodType, amount }) =>
+      goods.get(goodType)?.atomics?.harvest === undefined &&
+      !stock.exceeds(goodType, (claimed.get(goodType) ?? 0) + amount - 1),
   );
 }
 

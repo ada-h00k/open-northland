@@ -9,6 +9,8 @@ import { anchorNodeOf, firstRingNode } from '../../../ai-shared/node-geometry.js
 import type { SystemContext } from '../../../context.js';
 import { liveWorkFlag } from '../../../economy/work-flag.js';
 import { seatBaseOf } from '../../base.js';
+import { computerProfileOf } from '../../difficulty.js';
+import { peaceDeadlineTick } from '../../military/deadline.js';
 import type { SiteSearch } from '../decision.js';
 import { grassBound } from '../ground/grass-reserve.js';
 import { seatSpotAcceptor } from '../ground/plots.js';
@@ -46,8 +48,11 @@ export function coverageOf(world: World, ctx: SystemContext, player: number, ent
 const TOWER_RING_SITES = 2;
 const DEFENCE_TOWER_RING_SITES = 3;
 
-/** How many tower sites a ring lane of `player`'s keeps open at once. */
+/** How many tower sites a ring lane of `player`'s keeps open at once: a hard seat's one at a time until its
+ *  peace ends (owner ruling: the economy first under peace, and not every tower at once). */
 export function towerRingSites(world: World, ctx: SystemContext, player: number): number {
+  if (computerProfileOf(world, player).difficulty === 'hard')
+    return ctx.tick < peaceDeadlineTick(world, player) ? 1 : TOWER_RING_SITES;
   return seatDefenceFirst(world, ctx, player) ? DEFENCE_TOWER_RING_SITES : TOWER_RING_SITES;
 }
 

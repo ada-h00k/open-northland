@@ -9,7 +9,7 @@ import { technologyReach } from '../technology/reach.js';
 import { technologyTable } from '../technology/requirements.js';
 import { ACTS, PASSED_OVER, passesOver, searchVerdict, type Verdict } from './commands.js';
 import type { BuildDecision } from './decision.js';
-import { towerUpgradeWaits } from './ground/front.js';
+import { TOWER_CONTENT_IDS, towerUpgradeWaits } from './ground/front.js';
 import { placementSpot, siteCommand } from './ground/placement.js';
 import { laneTiers, type OpenLane } from './lanes.js';
 import {
@@ -33,7 +33,7 @@ import { paperedPlacement, stepTiers } from './steps/papers.js';
 import type { StalledSearches } from './steps/stalled-searches.js';
 import { nothingToUpgrade, upgradeCandidate, upgradeFilter } from './steps/status.js';
 import { billSourced, sourcedTiers } from './supply/bill-sources.js';
-import { directTier } from './supply/direct-tier.js';
+import { directTier, waitsForUpperTower } from './supply/direct-tier.js';
 import { upgradeReach } from './supply/upgrade-reach.js';
 import { suppliedUpgrade } from './supply/upgrade-supply.js';
 import {
@@ -182,8 +182,8 @@ export class LineWalk {
         continue;
       }
       // An upgrade with nothing left below its tier is passed over, so a seat of fewer towers than the
-      // army line upgrades still reaches the catapult joinery behind them.
-      if (entry.kind === 'upgrade' && this.upgradesNothing(entry)) continue;
+      // army line upgrades still reaches the catapult joinery behind them; so is a tower's with no bill in store.
+      if (entry.kind === 'upgrade' && (this.upgradesNothing(entry) || this.towerWaits(entry))) continue;
       if (!this.sourced(entry)) return null;
       const verdict = this.verdictOf(line, step);
       if (verdict.kind === 'pass') continue;
@@ -308,6 +308,15 @@ export class LineWalk {
     const target = buildingTypeByContentId(ctx.content, entry.building);
     const accept = upgradeFilter(world, ctx, player, entry, memo);
     return target !== undefined && nothingToUpgrade(world, ctx, owned, target, accept);
+  }
+
+  /** Whether `entry` lifts a tower whose new tier's bill the store does not hold ({@link waitsForUpperTower}). */
+  private towerWaits(entry: Extract<BuildOrderEntry, { kind: 'upgrade' }>): boolean {
+    const { world, ctx, player, owned } = this.at;
+    const target = buildingTypeByContentId(ctx.content, entry.building);
+    if (target === undefined || !TOWER_CONTENT_IDS.includes(target.id)) return false;
+    const lower = ctx.content.buildings.find((type) => type.upgradeTarget === target.typeId);
+    return lower !== undefined && waitsForUpperTower(world, ctx, player, owned, lower);
   }
 
   private coverageRising(entry: OpenLane['entry']): boolean {
