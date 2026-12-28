@@ -521,6 +521,8 @@ export const deKnowledge = {
         averageGround: 'Durchschnittliche Größe',
         weightedGround: 'Gewichtete Durchschnittsgröße',
         averageHealth: 'Durchschnittliche Gesundheit',
+        weightedHealth: 'Gewichtete Durchschnittsgesundheit',
+        defenceHealth: 'Gesundheit der Verteidigungsgebäude',
         marchFatigue: 'Ermüdung auf dem Marsch',
         fightFatigue: 'Ermüdung im Kampf',
         damageTaken: 'Erlittener Schaden',

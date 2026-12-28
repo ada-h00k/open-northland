@@ -520,6 +520,8 @@ export const itKnowledge = {
         averageGround: 'Dimensione media',
         weightedGround: 'Dimensione media ponderata',
         averageHealth: 'Salute media',
+        weightedHealth: 'Salute media ponderata',
+        defenceHealth: 'Salute degli edifici difensivi',
         marchFatigue: 'Fatica di marcia',
         fightFatigue: 'Fatica in battaglia',
         damageTaken: 'Danni subiti',

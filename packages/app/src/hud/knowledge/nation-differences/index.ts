@@ -1,6 +1,6 @@
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { gearDifferences } from './gear.js';
-import { averageHouse, weightedGround } from './houses.js';
+import { averageHouse, defenceHealth, weightedHouse } from './houses.js';
 import { type DifferenceGroup, mergeAlike, type NationDifference } from './model.js';
 import { recipeDifferences } from './recipes.js';
 import { traitDifferences } from './traits.js';
@@ -34,9 +34,13 @@ export function nationDifferences(base: KnowledgeBase): readonly NationDifferenc
   const rows = [
     ...mergeAlike([
       ...traitDifferences(base),
-      ...[averageHouse(base, 'ground'), weightedGround(base), averageHouse(base, 'health')].filter(
-        (row) => row !== null,
-      ),
+      ...[
+        averageHouse(base, 'ground'),
+        weightedHouse(base, 'ground'),
+        averageHouse(base, 'health'),
+        weightedHouse(base, 'health'),
+        defenceHealth(base),
+      ].filter((row) => row !== null),
       ...gearDifferences(base),
     ]),
     ...recipeDifferences(base),

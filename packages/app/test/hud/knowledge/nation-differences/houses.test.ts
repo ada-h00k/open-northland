@@ -11,10 +11,13 @@ import {
 import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
 import {
   averageHouse,
+  defenceHealth,
   houseDifferences,
-  weightedGround,
+  weightedHouse,
 } from '../../../../src/hud/knowledge/nation-differences/houses.js';
 import { type NationDifference, verdictOf } from '../../../../src/hud/knowledge/nation-differences/model.js';
+
+const MILL_HITPOINTS = 1000;
 
 /** The fixture with the Vikings barred from the `refused` houses. */
 function baseWithout(refused: readonly number[] = []) {
@@ -50,6 +53,25 @@ function baseOnGround(ground: Readonly<Record<'frank' | 'viking', { smithy: numb
   return createKnowledgeBase({ ...content, buildingLooks: looks });
 }
 
+/** The fixture where the smithy, whose health differs, and a mill alike in both nations shelter people. */
+function baseWithDefences() {
+  const content = nationScopedContent();
+  const defences: readonly number[] = [HOUSE.smithy, HOUSE.mill];
+  return createKnowledgeBase({
+    ...content,
+    buildings: content.buildings.map((house) =>
+      defences.includes(house.typeId) ? { ...house, canEnableDefenceMode: true } : house,
+    ),
+    buildingLooks: content.buildingLooks.flatMap((look) => [
+      look,
+      { ...look, typeId: HOUSE.mill, hitpoints: MILL_HITPOINTS },
+    ]),
+  });
+}
+
+const amounts = (row: NationDifference | null) =>
+  row && [VIKING, FRANK].map((tribe) => row.values.get(tribe)?.amount);
+
 describe('the houses that differ by nation', () => {
   it('measure every nation against the Vikings, who are never marked', () => {
     const [row, ...more] = houseDifferences(baseWithout(), 'health');
@@ -74,11 +96,24 @@ describe('the houses that differ by nation', () => {
 
   it('weigh by how many of each a town has standing', () => {
     const base = baseOnGround({ viking: { smithy: 10, mill: 18 }, frank: { smithy: 4, mill: 28 } });
-    const read = (row: NationDifference | null) =>
-      row && [VIKING, FRANK].map((tribe) => row.values.get(tribe)?.amount);
-    expect(read(averageHouse(base, 'ground'))).toEqual([14, 16]);
-    expect(read(weightedGround(base, { work_smithy_00: 3, work_mill_00: 1 }))).toEqual([12, 10]);
+    expect(amounts(averageHouse(base, 'ground'))).toEqual([14, 16]);
+    expect(amounts(weightedHouse(base, 'ground', { work_smithy_00: 3, work_mill_00: 1 }))).toEqual([12, 10]);
     // A town with none of the houses that differ has no average to tell.
-    expect(weightedGround(base, { work_well_00: 2 })).toBeNull();
+    expect(weightedHouse(base, 'ground', { work_well_00: 2 })).toBeNull();
+  });
+
+  it('counts the defence houses alike in every nation beside those that differ', () => {
+    const base = baseWithDefences();
+    const standing = { work_smithy_00: 1, work_mill_00: 3 };
+    expect(amounts(weightedHouse(base, 'health', standing))).toEqual([
+      SMITHY_HITPOINTS,
+      FRANK_SMITHY_HITPOINTS,
+    ]);
+    const mills = 3 * MILL_HITPOINTS;
+    expect(amounts(defenceHealth(base, standing))).toEqual([
+      (SMITHY_HITPOINTS + mills) / 4,
+      (FRANK_SMITHY_HITPOINTS + mills) / 4,
+    ]);
+    expect(defenceHealth(baseWithout(), standing)).toBeNull(); // no house of it shelters anyone
   });
 });
