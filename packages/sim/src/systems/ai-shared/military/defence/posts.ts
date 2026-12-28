@@ -151,11 +151,14 @@ export function postOfMan(world: World, ctx: SystemContext, building: Entity, e:
   return postIndexOf(world, ctx, building, jobType, playedClass(world, ctx.content, e));
 }
 
-/** The standing towers of `owned` with a garrison posted: the ones that shoot. In `owned`'s order. */
+/** The standing towers of `owned`, in its order: the finished buildings with garrison posts. */
+export function builtTowers(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity[] {
+  return owned.filter((e) => isBuilt(world, e) && garrisonSlots(world, ctx, e).size > 0);
+}
+
+/** The {@link builtTowers} with a garrison posted: the ones that shoot. */
 export function mannedTowers(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity[] {
-  return owned.filter(
-    (e) => isBuilt(world, e) && garrisonSlots(world, ctx, e).size > 0 && assignedWorkers(world, e).length > 0,
-  );
+  return builtTowers(world, ctx, owned).filter((e) => assignedWorkers(world, e).length > 0);
 }
 
 /** One standing tower this decision mans: the men it wants on each post and in all, the men of each post

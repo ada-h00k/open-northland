@@ -1,10 +1,15 @@
 import { hexDistanceBetween } from '@open-northland/data';
-import { Building } from '../../../components/index.js';
+import { Building, ownerOf } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
-import { mannedTowers, threatWatchNodes } from '../../ai-shared/military/defence/index.js';
+import {
+  builtTowers,
+  keepsMobileGarrison,
+  mannedTowers,
+  threatWatchNodes,
+} from '../../ai-shared/military/defence/index.js';
 import { seatAwaitsScriptedAttack } from '../../ai-shared/military/settlement-defence.js';
 import { anchorCentroid, anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
@@ -53,7 +58,7 @@ export function towerStandOf(
 }
 
 /**
- * The stand under the towers of `owned` facing `origin`: the manned tower nearest `origin` and those
+ * The stand under the towers of `owned` facing `origin`: the one of {@link towersToStandBy} nearest `origin` and those
  * within its reach ({@link threatWatchNodes}) make the line; the stand lies
  * {@link STAND_BEHIND_TOWERS_NODES} from the line's centre toward `base`, never past it, on the first open
  * node of `door`'s side walking back toward the line that the front tower still reaches, off `ground`'s
@@ -73,7 +78,7 @@ export function towerStandToward(
   door: NodeId,
   ground: StandGround,
 ): NodeId | null {
-  const towers = mannedTowers(world, ctx, owned);
+  const towers = towersToStandBy(world, ctx, owned);
   let front: { e: Entity; at: HalfCellNode; distance: number } | null = null;
   for (const e of towers) {
     const at = anchorNodeOf(world, e);
@@ -103,6 +108,15 @@ export function towerStandToward(
       return blessedStand(terrain, ground, node, frontAt, reach);
   }
   return null;
+}
+
+/** The towers of `owned` an army waits under: the manned ones, and with a mobile garrison every standing one, whose
+ *  crews come from the men who wait there. */
+function towersToStandBy(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity[] {
+  const player = owned[0] === undefined ? undefined : ownerOf(world, owned[0]);
+  return player !== undefined && keepsMobileGarrison(world, player)
+    ? builtTowers(world, ctx, owned)
+    : mannedTowers(world, ctx, owned);
 }
 
 /** The blessed spot nearest `stand` when the front tower at `frontAt` still reaches it, else `stand`. */

@@ -5,9 +5,8 @@ import { homeBuildings } from '../../ai-shared/home-roster.js';
 import { rivalStarts } from '../../ai-shared/military/approach/enemy-roads.js';
 import { isRangedFighter } from '../../ai-shared/military/census.js';
 import { keepsMobileGarrison } from '../../ai-shared/military/defence/index.js';
-import { garrisonSlots, postedMen } from '../../ai-shared/military/defence/posts.js';
+import { builtTowers, postedMen } from '../../ai-shared/military/defence/posts.js';
 import { towersOnTheWay } from '../../ai-shared/military/defence/tower-watch.js';
-import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { hexNodeDistance } from '../../spatial/metric.js';
@@ -59,9 +58,7 @@ export function homeGuardOf(
   if (!keepsMobileGarrison(world, player)) return NO_HOME_GUARD;
   const archers = men.filter((e) => isRangedFighter(world, ctx, e));
   if (archers.length === 0) return NO_HOME_GUARD;
-  const towers = homeBuildings(world, ctx, player).filter(
-    (e) => isBuilt(world, e) && garrisonSlots(world, ctx, e).size > 0,
-  );
+  const towers = builtTowers(world, ctx, homeBuildings(world, ctx, player));
   const first = towersOnTheWay(world, ctx, terrain, player, towers)[0];
   if (first === undefined) return NO_HOME_GUARD;
   let posted = 0;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Building, Owner, Settler } from '../../../../src/components/index.js';
+import { Building, type ComputerDifficulty, Owner, Settler } from '../../../../src/components/index.js';
 import { CommandQueue } from '../../../../src/core/command-queue.js';
 import type { Command } from '../../../../src/core/commands/index.js';
 import { PersonalNames } from '../../../../src/core/personal-names.js';
@@ -22,6 +22,7 @@ import { entityNode } from '../../../../src/systems/spatial/nodes.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
+import { makeAiSeat } from '../support.js';
 
 /** Where a seat awaiting a scripted attack stands its army: behind its manned towers facing the attacks. */
 
@@ -144,5 +145,17 @@ describe('towerStandToward - the stand under the tower line', () => {
     expect(at.x).toBeGreaterThan(STAND_BASE.x);
     expect(towerAt.x - at.x).toBeLessThanOrEqual(STAND_BEHIND_TOWERS_NODES + 1);
     expect(Math.abs(at.y - towerAt.y)).toBeLessThanOrEqual(1);
+  });
+
+  it('stands under an empty tower only where the crew comes from the men who wait', () => {
+    const standOfSeat = (difficulty: ComputerDifficulty) => {
+      const sim = aiSim();
+      place(sim, HQ_TYPE, STAND_BASE);
+      place(sim, TOWER_TYPE, STAND_TOWER);
+      makeAiSeat(sim, SEAT, undefined, difficulty);
+      return standOf(sim);
+    };
+    expect(standOfSeat('medium')).toBeNull();
+    expect(standOfSeat('hard')).not.toBeNull();
   });
 });
