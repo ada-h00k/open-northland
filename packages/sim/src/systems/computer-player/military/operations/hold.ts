@@ -66,10 +66,10 @@ import { enter, type OperationEnv, type OperationHandler } from './lifecycle.js'
 import { openPlainHold, PLAIN_HOLD_RETRY_TICKS, stepPlainHold } from './plain-hold.js';
 import { nodeOfEntity, visibleEnemyFighters } from './raid-target.js';
 
-// The hard seat's hold (the lower levels' is `plain-hold.ts`): on a map won by standing in an area a band sets out for it once the seat's military deadline has
-// passed, camps short of it until it is strong enough for the men who guard it, goes in together, keeps its
-// men inside, fortifies the ground, is topped up from home in bodies of men, and comes home when clearly
-// outmatched, to go again once it is strong enough.
+// The hard seat's hold, the lower levels' being `plain-hold.ts`: on a map won by standing in an area a band sets
+// out for it once the seat's military deadline has passed, camps short of it until it is strong enough for the
+// men who guard it, goes in together, keeps its men inside, fortifies the ground, is topped up from home in
+// bodies of men, and comes home when clearly outmatched, to go again once it is strong enough.
 // Owner rulings: such a map is about taking the middle and keeping it, not about razing a rival; nobody may
 // stand there for free; a rival close to winning is worth the whole army. Every figure below is authored.
 

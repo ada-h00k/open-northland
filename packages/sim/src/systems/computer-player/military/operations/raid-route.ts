@@ -25,8 +25,8 @@ const ROUND_COST = 2;
 const ROUND_MARGIN_NODES = 4;
 /** How near the enemy's start every step is dearer, in half-cell nodes, and how many times: the core of a
  *  base, so a band without towers in its way still comes in from the side. */
-const BASE_BERTH_NODES = 40;
-const BASE_BERTH_COST = 3;
+export const BASE_BERTH_NODES = 40;
+export const BASE_BERTH_COST = 3;
 /** How many times a step costs on the straight road to the target or on the side the raid leaves alone, and
  *  how far off the road its own side begins, in half-cell nodes. */
 const ROAD_COST = 3;
@@ -81,7 +81,9 @@ export function raidRoute(
     if (side !== null && !onSide(from, to, side, at)) weight *= ROAD_COST;
     return weight;
   };
-  const path = cheapestSquares(terrain, land, start, goal, weightAt);
+  const path = cheapestSquares(land, start, goal, weightAt, (square, next, way) =>
+    walkBetween(terrain, land, square, next, way),
+  );
   if (path === null) return null;
   let left = false;
   let underFire = false;
@@ -110,7 +112,7 @@ function onSide(from: HalfCellNode, to: HalfCellNode, side: FlankSide, at: HalfC
 /** One land's route squares: each square's first walkable probe node on the land, row-major, undefined where
  *  it has none, and what is known of the straight walks between neighbours. Walkability never changes, so
  *  one per terrain and land. */
-interface LandSquares {
+export interface LandSquares {
   readonly box: { readonly minX: number; readonly minY: number };
   readonly columns: number;
   readonly rows: number;
@@ -122,13 +124,13 @@ interface LandSquares {
 /** How two neighbouring squares join: not yet looked at, by a straight walk, by one round something in the
  *  way, or not at all. */
 const UNREAD = 0;
-const STRAIGHT = 1;
+export const STRAIGHT = 1;
 const ROUND = 2;
 const APART = 3;
 
 const landSquaresByTerrain = new WeakMap<TerrainGraph, Map<number, LandSquares>>();
 
-function landSquares(terrain: TerrainGraph, land: number): LandSquares {
+export function landSquares(terrain: TerrainGraph, land: number): LandSquares {
   let byLand = landSquaresByTerrain.get(terrain);
   if (byLand === undefined) {
     byLand = new Map();
@@ -166,7 +168,7 @@ function landSquares(terrain: TerrainGraph, land: number): LandSquares {
   return squares;
 }
 
-function squareOf({ box, columns, rows }: LandSquares, at: HalfCellNode): number {
+export function squareOf({ box, columns, rows }: LandSquares, at: HalfCellNode): number {
   const clamp = (value: number, last: number) => Math.min(Math.max(value, 0), last);
   return (
     clamp(Math.floor((at.hy - box.minY) / ROUTE_CELL_NODES), rows - 1) * columns +
@@ -174,10 +176,10 @@ function squareOf({ box, columns, rows }: LandSquares, at: HalfCellNode): number
   );
 }
 
-const COVERED = 1;
+export const COVERED = 1;
 
 /** The squares of `land` whose node lies in the reach of one of `covers`. */
-function coveredSquares(land: LandSquares, covers: readonly Cover[]): Uint8Array {
+export function coveredSquares(land: LandSquares, covers: readonly Cover[]): Uint8Array {
   const { box, columns, rows, nodes } = land;
   const under = new Uint8Array(columns * rows);
   for (const cover of covers) {
@@ -269,16 +271,16 @@ function walksRound(terrain: TerrainGraph, a: HalfCellNode, b: HalfCellNode): bo
 }
 
 /** The cheapest chain of squares from `start` to `goal`, both included, stepping onto a square at its step
- *  cost times `weight(square)`; null when none joins them. Buckets by cost, each in push order, so the
- *  result never depends on more than the grid. */
-function cheapestSquares(
-  terrain: TerrainGraph,
-  land: LandSquares,
+ *  cost times `weight(square)`, more where `walk` finds none but one round something ({@link walkBetween});
+ *  null when none joins them. Buckets by cost, each in push order, so the result never depends on more than
+ *  the grid. */
+export function cheapestSquares(
+  { columns, rows, nodes }: Pick<LandSquares, 'columns' | 'rows' | 'nodes'>,
   start: number,
   goal: number,
   weight: (square: number) => number,
+  walk: (square: number, next: number, way: number) => number,
 ): number[] | null {
-  const { columns, rows, nodes } = land;
   const cost = new Int32Array(columns * rows).fill(-1);
   const cameFrom = new Int32Array(columns * rows).fill(-1);
   const buckets: number[][] = [[start]];
@@ -303,10 +305,9 @@ function cheapestSquares(
         const known = cost[next] ?? -1;
         if (known !== -1 && known <= at + step) continue;
         // The squares at the ends hold whatever node the band and its target stand on.
-        const walk =
-          square === start || next === goal ? STRAIGHT : walkBetween(terrain, land, square, next, way);
-        if (walk === APART) continue;
-        const total = at + step * weight(next) * (walk === ROUND ? ROUND_COST : 1);
+        const joined = square === start || next === goal ? STRAIGHT : walk(square, next, way);
+        if (joined === APART) continue;
+        const total = at + step * weight(next) * (joined === ROUND ? ROUND_COST : 1);
         if (known !== -1 && known <= total) continue;
         cost[next] = total;
         cameFrom[next] = square;

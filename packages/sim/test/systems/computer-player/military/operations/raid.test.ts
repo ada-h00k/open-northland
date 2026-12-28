@@ -40,6 +40,7 @@ import {
   moduleBeatDue,
 } from '../../../../../src/systems/ai-shared/cadence.js';
 import { planSettlementDefence } from '../../../../../src/systems/ai-shared/military/settlement-defence.js';
+import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
 import {
   militaryModule,
   RAID_BAND_MEN,
@@ -49,7 +50,7 @@ import {
 import {
   RAID_HOME_STANCE,
   RAID_STANCE,
-} from '../../../../../src/systems/computer-player/military/operations/raid.js';
+} from '../../../../../src/systems/computer-player/military/operations/raid-band.js';
 import {
   type FlankSide,
   raidRoute,
@@ -448,6 +449,27 @@ describe('raid operations', () => {
     fog.stampSight(SEAT, seen.cx, seen.cy, 2);
     decide(sim, lookFrom(LOOK + DECISION), fog);
     expect(onlyRaid(sim).target.entity).toBe(prey[0]);
+  });
+
+  it('below hard goes round the towers and sends each man at another of the people it meets', () => {
+    const { sim, door } = raidWorld([EXPOSED], ARMY, SPEARMAN);
+    const carrier = aiControlEntity(sim.world, SEAT);
+    if (carrier === null) throw new Error('setup: the seat has no computer carrier');
+    sim.world.mut(carrier, AiControl).difficulty = 'medium';
+    // On the straight way to the gatherer.
+    const tower = { x: 56, y: 32 };
+    place(sim, TOWER_TYPE, tower, FOE);
+    const look = lookFrom(AI_PROFILES.medium.army.firstWaveFromTick);
+    decide(sim, look);
+    decide(sim, look + DECISION);
+    const out = onlyRaid(sim);
+    expect(out.state).toBe('moving');
+    expect(out.raid?.waypoints.length).toBeGreaterThan(0);
+    for (const at of out.raid?.waypoints ?? [])
+      expect(hexDistance(at, { hx: tower.x, hy: tower.y })).toBeGreaterThan(RAID_FIRE_REACH_HEX);
+    const met = [8, 10, 12].map((off) => ({ x: door.x - off, y: door.y }));
+    const builders = spawnAt(sim, met, BUILDER, FOE);
+    expect(orderedAt(decide(sim, look + 2 * DECISION))).toEqual(new Set(builders));
   });
 
   describe('flank raids of a hard seat', () => {

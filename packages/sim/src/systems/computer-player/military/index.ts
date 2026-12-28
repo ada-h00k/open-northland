@@ -51,7 +51,7 @@ export {
 export {
   RAID_BAND_MEN,
   RAID_LOOK_EVERY_DECISIONS,
-} from './operations/raid.js';
+} from './operations/raid-band.js';
 export { SOLDIER_OUTFIT_GOOD_IDS } from './outfit.js';
 export {
   ARMY_CAP_SOLDIERS,

@@ -1,6 +1,7 @@
 import { type ContentSet, hexDistanceBetween } from '@open-northland/data';
 import {
   Building,
+  DefenceMode,
   deathRecords,
   diplomacyStance,
   Garrison,
@@ -67,7 +68,7 @@ const CROWD_KEY_COLUMNS = 1024;
 /** What the enemy the seat's wave marches on is worth more (authored): he has to look two ways. */
 const RAID_PINNED_BONUS = 40;
 /** What a believed economy building is worth, its people unseen (authored): below a seen person. */
-const RAID_ECONOMY_BUILDING_VALUE = 60;
+export const RAID_ECONOMY_BUILDING_VALUE = 60;
 /** How long and how near a soldier's fall makes ground dearer, and by how much (authored): the last band's
  *  grave is the last place to look. */
 const RAID_FALLEN_TICKS = 10 * 60 * TICKS_PER_SECOND;
@@ -213,7 +214,7 @@ function towersOf(
 }
 
 /** The players `seat` holds an `enemy` stance toward now, ascending. */
-function enemiesOf(world: World, seat: number): number[] {
+export function enemiesOf(world: World, seat: number): number[] {
   const enemies: number[] = [];
   for (let owner = 0; owner < MAX_PLAYERS; owner++)
     if (owner !== seat && diplomacyStance(world, seat, owner) === 'enemy') enemies.push(owner);
@@ -474,21 +475,8 @@ export function pickRaidTarget(
       const value = RAID_PREY_VALUE + others * RAID_CROWD_BONUS + still + pinned;
       candidates.push({ entity, owner, at, value });
     }
-    const believed = believedBuildings(world, ctx, seat, owner);
-    for (const entity of believed.seen) {
-      if (!isEconomyBuilding(ctx, world.get(entity, Building).buildingType)) continue;
-      const at = anchorNodeOf(world, entity);
-      if (at !== null) candidates.push({ entity, owner, at, value: RAID_ECONOMY_BUILDING_VALUE + pinned });
-    }
-    for (const b of believed.remembered) {
-      if (isEconomyBuilding(ctx, b.buildingType))
-        candidates.push({
-          entity: b.entity,
-          owner,
-          at: { hx: b.hx, hy: b.hy },
-          value: RAID_ECONOMY_BUILDING_VALUE + pinned,
-        });
-    }
+    for (const { entity, at } of economyBuildingsOf(world, ctx, seat, owner))
+      candidates.push({ entity, owner, at, value: RAID_ECONOMY_BUILDING_VALUE + pinned });
   }
   const fallen = fallenOfLate(world, ctx, seat);
   const ranked = candidates
@@ -530,12 +518,31 @@ function fallenOfLate(world: World, ctx: SystemContext, seat: number): HalfCellN
 
 /** A live grown-up with a trade, outside every house: a gatherer, a carrier, a builder, but no fighter, no
  *  scout, who only walks, nor a civilian armed as militia. */
-function isOpenWorker(world: World, ctx: SystemContext, e: Entity): boolean {
+export function isOpenWorker(world: World, ctx: SystemContext, e: Entity): boolean {
   if (!world.has(e, Person) || world.has(e, Militia) || (world.tryGet(e, Health)?.hitpoints ?? 0) <= 0)
     return false;
   if (!isAdultSettler(world, e) || world.has(e, Resting)) return false;
   const jobType = personJobOf(world, ctx.content, e);
   return jobType !== null && !isFighterJob(ctx.content, jobType) && !isScoutJob(ctx.content, jobType);
+}
+
+/** The buildings of `owner`'s economy ({@link isEconomyBuilding}) `seat` believes stand. */
+export function economyBuildingsOf(
+  world: World,
+  ctx: SystemContext,
+  seat: number,
+  owner: number,
+): { readonly entity: Entity; readonly at: HalfCellNode }[] {
+  const { seen, remembered } = believedBuildings(world, ctx, seat, owner);
+  const found: { entity: Entity; at: HalfCellNode }[] = [];
+  for (const entity of seen) {
+    if (!isEconomyBuilding(ctx, world.get(entity, Building).buildingType)) continue;
+    const at = anchorNodeOf(world, entity);
+    if (at !== null) found.push({ entity, at });
+  }
+  for (const { entity, buildingType, hx, hy } of remembered)
+    if (isEconomyBuilding(ctx, buildingType)) found.push({ entity, at: { hx, hy } });
+  return found;
 }
 
 const economyTypesByContent = new WeakMap<ContentSet, ReadonlySet<number>>();
@@ -555,10 +562,28 @@ function isEconomyBuilding(ctx: SystemContext, buildingType: number): boolean {
   return types.has(buildingType);
 }
 
-function baseOf(world: World, owner: number | null): HalfCellNode | null {
+export function baseOf(world: World, owner: number | null): HalfCellNode | null {
   if (owner === null) return null;
   const start = mapBriefOf(world)?.seats.find((s) => s.player === owner);
   return start === undefined ? null : { hx: start.hx, hy: start.hy };
+}
+
+/** Whether `seat` sees an enemy building in defence mode with `centre` in its reach. Costs the buildings in
+ *  defence mode. */
+export function alarmedHouseNear(
+  world: World,
+  ctx: SystemContext,
+  seat: number,
+  centre: HalfCellNode,
+): boolean {
+  for (const e of world.query(DefenceMode, Owner)) {
+    const other = world.get(e, Owner).player;
+    if (other === seat || diplomacyStance(world, seat, other) !== 'enemy') continue;
+    const node = anchorNodeOf(world, e);
+    if (node === null || hexDistance(node, centre) > RAID_FIRE_REACH_HEX) continue;
+    if (playerSeesNode(ctx.fog, seat, node.hx, node.hy)) return true;
+  }
+  return false;
 }
 
 export function nodeOfEntity(world: World, e: Entity): HalfCellNode | null {
