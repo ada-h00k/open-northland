@@ -22,6 +22,7 @@ import { anchorNodeOf } from '../../node-geometry.js';
 import { isBuilt } from '../../seat-roster.js';
 import { type EnemyBody, enemyBodies, nodesBefore } from '../approach/enemy-bodies.js';
 import { joinsBand, onErrand } from '../errand.js';
+import { LIGHT_RAID_MEN } from './alarm.js';
 import { garrisonSlots, type PostOrders, postedMen, postOfMan } from './posts.js';
 import type { Raider } from './threat.js';
 import { COVERED_NODES, towersOnTheWay } from './tower-watch.js';
@@ -45,9 +46,8 @@ const HEAD_START_NODES = 30;
  *  a posted bow's reach and a few steps. An army gathers for minutes beside a town before it comes on. */
 const BESIDE_NODES = 32;
 
-/** The most men of a raid, and how many of them one archer answers (authored): a raid empties no field, and a
- *  posted archer is worth two on the ground. */
-const RAID_MEN = 4;
+/** How many men of a raid, {@link LIGHT_RAID_MEN} at most, one archer answers (authored): a raid empties no field,
+ *  and a posted archer is worth two on the ground. */
 const RAIDERS_PER_ARCHER = 2;
 
 /** The crew an army feels (authored: the lower tower full). The first tower it meets gets as many before the next
@@ -58,9 +58,10 @@ const CREW_THAT_HURTS = 5;
  *  (authored): his way then crosses none of theirs, and he is inside before they stand at the door. */
 const AHEAD_OF_ENEMY_NODES = 4;
 
-/** From how far off every enemy in sight a tower's crew leaves although the town is still attacked, in hex
- *  nodes (authored): well past its bows' reach, where the men do more on the ground. */
-const OUT_OF_FIGHT_NODES = 40;
+/** From how far off every enemy in sight a tower's crew leaves although the town is still attacked, in hex nodes:
+ *  past where an army has it manned. The bodies of a fight break up and close again, and a crew that left a
+ *  nearer one went out and back every ten seconds (observed). */
+const OUT_OF_FIGHT_NODES = CREW_STAYS_NODES + COVERED_NODES;
 
 /** How long after the seat last saw an enemy about its town the crews stay in (authored): a body that steps
  *  out of sight behind a wood is still coming. */
@@ -163,13 +164,6 @@ export function mobileGarrisonOrders(
       commands.push({ kind: 'assignWorker', entity: man, building: post.tower, jobPriority: [jobType] });
     }
   };
-  /** Take the men past `men` off `post`, but for one moved already or in a fight. */
-  const thin = (post: Post, men: number): void => {
-    for (const man of post.crew.slice(men)) {
-      if (claimed.has(man) || world.has(man, Engagement)) continue;
-      commands.push({ kind: 'unassignWorker', entity: man });
-    }
-  };
 
   const towers = posts.map(({ tower }) => tower);
   const ranked = towersOnTheWay(world, ctx, terrain, player, towers).flatMap(
@@ -179,12 +173,21 @@ export function mobileGarrisonOrders(
   const watchmen = Math.ceil(archers / ARCHERS_PER_WATCHMAN);
   // A watchman already up stays on one tower more, so an archer more or less sends nobody in and out.
   const watched = new Set(ranked.slice(0, watchmen + 1));
+  /** Send the crew of `post` out but for a watchman, unless an enemy is about it; nobody moved already or in a
+   *  fight. */
+  const standDown = (post: Post): void => {
+    if (post.enemyAway <= OUT_OF_FIGHT_NODES) return;
+    for (const man of post.crew.slice(watched.has(post) ? 1 : 0)) {
+      if (claimed.has(man) || world.has(man, Engagement)) continue;
+      commands.push({ kind: 'unassignWorker', entity: man });
+    }
+  };
 
   const everyArcher = [...ready.filter((e) => joinsBand(world, e)), ...inAction].sort((a, b) => a - b);
   const menAt = new Map<Post, number>();
   for (const { post, body } of meetings) menAt.set(post, (menAt.get(post) ?? 0) + body.men.length);
   // Several bands at one tower are an army to it.
-  const raided = ({ post }: Meeting): boolean => (menAt.get(post) ?? 0) <= RAID_MEN;
+  const raided = ({ post }: Meeting): boolean => (menAt.get(post) ?? 0) <= LIGHT_RAID_MEN;
   const byArmy = meetings.filter((meeting) => !raided(meeting));
   const donors = [...spare, ...byArmy.map(({ post }) => post)];
   for (const most of [CREW_THAT_HURTS, Number.POSITIVE_INFINITY]) {
@@ -209,19 +212,17 @@ export function mobileGarrisonOrders(
   }
   if (forecast) for (const post of ranked) fill(post, post.room);
   if (alarmed) {
-    if (!forecast)
-      for (const post of spare)
-        if (post.enemyAway > OUT_OF_FIGHT_NODES) thin(post, watched.has(post) ? 1 : 0);
+    if (!forecast) for (const post of spare) standDown(post);
     return { commands, claimed };
   }
   if (enemySeenLately(world, ctx, player, posts)) return { commands, claimed };
   for (const post of ranked.slice(0, watchmen)) fill(post, 1);
-  for (const post of posts) thin(post, watched.has(post) ? 1 : 0);
+  for (const post of posts) standDown(post);
   return { commands, claimed };
 }
 
 function isRaid({ men }: EnemyBody): boolean {
-  return men.length <= RAID_MEN;
+  return men.length <= LIGHT_RAID_MEN;
 }
 
 /** The standing towers of `owned` with a fighter's post. */

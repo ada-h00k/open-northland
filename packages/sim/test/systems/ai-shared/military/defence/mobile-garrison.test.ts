@@ -47,6 +47,8 @@ const BY_THE_TOWER = { x: 92, y: 50 };
 /** South of the base, on a road that keeps clear of both towers, the back one nearer. */
 const FROM_THE_SOUTH = { x: 48, y: 78 };
 const SOUTH_OF_THE_BASE = { x: 52, y: 60 };
+/** South of the base, some fifty nodes from the back tower: in reach of neither one's bows. */
+const ABOUT_THE_BACK_TOWER = { x: 66, y: 78 };
 /** Twice as far out on the same road, in sight of a scout only. */
 const FAR_OUT = { x: 200, y: 40 };
 /** Under the front tower's walls, nearer its door than the archers by the headquarters. */
@@ -219,6 +221,12 @@ describe('mobileGarrisonOrders', () => {
     const { sim, front, men, orders } = town(4);
     for (const man of men) sim.world.add(man, JobAssignment, { workplace: front });
     expect(orders([])).toEqual({ posted: [], out: men.slice(1) });
+  });
+
+  it('keeps a crew in while an enemy is about, though he is on no road past its tower', () => {
+    const { sim, back, men, orders } = town(4, 3, ABOUT_THE_BACK_TOWER);
+    for (const man of men) sim.world.add(man, JobAssignment, { workplace: back });
+    expect(orders([]).out).toEqual([]);
   });
 
   it('moves the men behind the base to the tower the army meets, once no archer is free', () => {
