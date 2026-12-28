@@ -418,7 +418,7 @@ describe('selection details panel model', () => {
         goodId: 'crockery',
         value: 240,
         capacity: 500,
-        uses: 48,
+        uses: 24,
       }),
       expect.objectContaining({
         effect: 'lodging',

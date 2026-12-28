@@ -268,8 +268,9 @@ export const UPPER_MASON_HUT: BuildOrderEntry = {
 };
 
 /** The pottery straight up to its top tier, right behind the bread, waiting on no core building: its
- *  crockery adds one food to each delivery into a home, one piece serving 20. Measured on seven maps under a
- *  60-minute peace against the mason hut's hold: a tenth more food and births by game minute 60. */
+ *  crockery adds one food to each delivery into a home. Measured on seven maps under a 60-minute peace
+ *  against the mason hut's hold, with a piece serving 20 deliveries: a tenth more food and births by game
+ *  minute 60. */
 const EARLY_CROCKERY: readonly BuildOrderEntry[] = [
   { kind: 'upgrade', building: 'work_pottery_01', count: 1, firstRank: true },
   { kind: 'upgrade', building: 'work_pottery_02', count: 1, lockPasses: true, firstRank: true },

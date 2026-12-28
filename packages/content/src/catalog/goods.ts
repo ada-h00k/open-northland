@@ -86,7 +86,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
       effect: 'cooking',
       deliveryValue: 100,
       capacity: 500,
-      useCost: 5,
+      useCost: 10,
       fetchBelow: 100,
       minimumHomeLevel: 0,
     },
