@@ -24,8 +24,9 @@ export const timedAudioContext: ContextFactory = () => {
 /** A tenth of a second of silence as an 8 kHz mono 8-bit wav: the header with the first sample, then three
  *  samples to a group. */
 const SILENT_WAV = `data:audio/wav;base64,UklGRkYDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSIDAACA${'gICA'.repeat(267)}`;
-/** A device that answers this fast is awake. A cold one took 240 to 290 ms on a healthy Windows laptop. */
-const AWAKE_MS = 1000;
+/** A clip played through this fast says the device is awake. On a healthy Windows laptop the first one of
+ *  a page took 660 to 760 ms. */
+const AWAKE_MS = 2000;
 /** Chromium stops waiting for a device after about 10 s: one slower than that is asked again, this many
  *  times before the context is created all the same. */
 const WAKE_TRIES = 5;
@@ -37,18 +38,27 @@ export function soundOutlivesGesture(): boolean {
 }
 
 /**
- * Settles once the output device answers. Creating a context asks for the device too, but holds the main
+ * Settles once the output device plays. Creating a context asks for the device too, but holds the main
  * thread until the answer. An audio element asks without holding it, and the context created next finds
- * the device open.
+ * the device open. A clip that only started is too early: the device still opens, and the context waits.
  */
 export async function outputDeviceAwake(): Promise<void> {
   for (let tries = 0; tries < WAKE_TRIES; tries++) {
     const startMs = performance.now();
     try {
-      await new Audio(SILENT_WAV).play();
+      await playThrough(new Audio(SILENT_WAV));
     } catch {
       return; // The context finds out by itself what the element may not play.
     }
     if (performance.now() - startMs < AWAKE_MS) return;
   }
+}
+
+async function playThrough(clip: HTMLAudioElement): Promise<void> {
+  const over = new Promise<void>((resolve) => {
+    clip.onended = () => resolve();
+    clip.onerror = () => resolve();
+  });
+  await clip.play();
+  await over;
 }

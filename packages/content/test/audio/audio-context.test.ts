@@ -1,16 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { outputDeviceAwake } from '../../src/audio/audio-context.js';
 
-/** An audio element whose device answers a play after the next of `answersMs`; a negative one refuses. */
+/** Audio elements that start at once and play through after the next of `answersMs`; a negative one is
+ *  refused. */
 function deviceAnswering(answersMs: number[]): { plays: number } {
   const seen = { plays: 0 };
   vi.stubGlobal(
     'Audio',
     class {
+      onended: (() => void) | null = null;
       async play(): Promise<void> {
         const ms = answersMs[seen.plays++] ?? 0;
         if (ms < 0) throw new DOMException('no', 'NotAllowedError');
-        await new Promise((resolve) => setTimeout(resolve, ms));
+        setTimeout(() => this.onended?.(), ms);
       }
     },
   );
@@ -32,7 +34,7 @@ describe('outputDeviceAwake', () => {
       await awake;
       return device.plays;
     };
-    expect(await asked([250])).toBe(1);
+    expect(await asked([700])).toBe(1);
     expect(await asked([10_000, 6000, 200])).toBe(3);
     expect(await asked([-1])).toBe(1);
     expect(await asked(Array.from({ length: 50 }, () => 10_000))).toBe(5);
