@@ -144,7 +144,7 @@ function landSecondFish(
     nationSkill: 0,
     practice: 0,
     tool: 0,
-    nation: 0,
+    house: 0,
     goldenAge: 0,
   });
   if (units <= 0) return;
