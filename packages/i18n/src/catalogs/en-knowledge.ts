@@ -381,7 +381,7 @@ export const enKnowledge = {
             'A Viking Brewer makes more Mead from the same amount of materials, and Mead makes Energy and Stamina fall more slowly.',
             'They gathered experience on their raids, so they gain it in combat much faster than others. Blows and shots cost them no Energy or Stamina, which lets them fight longer.',
             'They strike faster than others with the Shortsword, so build your early army around swordsmen. Against an enemy in Chain Mail or Plate Armour that sword is too weak. Men and women also deal more damage with their fists.',
-            "Before a clash they can hurl a Throwing axe, which stuns the man it hits and holds him in place for a few seconds. After Berserker's Brew a hand-to-hand fighter goes into a rage: he strikes and walks faster, and enemies wound him less. Afterwards he is weakened for a moment.",
+            "Before a clash they can hurl a Throwing axe, which stuns the man it hits for a few seconds. After Berserker's Brew a hand-to-hand fighter goes into a rage: he strikes and walks faster, and enemies wound him less. Afterwards he is weakened for a moment.",
             'They built some of the best ships of their time. Their Ship is faster, tougher and carries more people, and more archers can shoot from its deck. On maps with water they have the edge in both transport and combat.',
           ],
         },

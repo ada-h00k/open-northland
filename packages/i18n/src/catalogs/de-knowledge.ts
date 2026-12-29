@@ -409,7 +409,7 @@ export const deKnowledge = {
             'Ein wikingischer Braumeister macht aus derselben Menge Rohstoffe mehr Met. Nach einem Schluck Met sinken Energie und Kondition langsamer.',
             'Erfahrung sammelten sie auf ihren Fahrten, darum wächst ihre Erfahrung im Kampf viel schneller als bei anderen. Hiebe und Schüsse kosten sie weder Energie noch Kondition, so können sie länger kämpfen.',
             'Mit dem Kurzschwert schlagen sie schneller zu als andere, stütze dein Heer am Anfang also auf Schwertkämpfer. Gegen Feinde in Kettenhemd oder Plattenrüstung ist dieses Schwert zu schwach. Männer und Frauen richten auch mit den Fäusten mehr Schaden an.',
-            'Vor dem Zusammenstoß können sie ein Wurfbeil werfen, das den Getroffenen betäubt und einige Sekunden an Ort und Stelle festhält. Nach dem Berserkertrank gerät ein Nahkämpfer in Raserei: Er schlägt und geht schneller, und Feinde verwunden ihn weniger. Danach ist er kurz geschwächt.',
+            'Vor dem Zusammenstoß können sie ein Wurfbeil werfen, das den Getroffenen einige Sekunden betäubt. Nach dem Berserkertrank gerät ein Nahkämpfer in Raserei: Er schlägt und geht schneller, und Feinde verwunden ihn weniger. Danach ist er kurz geschwächt.',
             'Sie bauten einige der besten Schiffe ihrer Zeit. Ihr Schiff ist schneller, hält mehr aus und nimmt mehr Leute mit, und mehr Bogenschützen können vom Deck schießen. Auf Karten mit Wasser sind sie beim Transport und im Kampf im Vorteil.',
           ],
         },

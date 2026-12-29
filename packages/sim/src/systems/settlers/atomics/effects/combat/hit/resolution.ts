@@ -332,7 +332,7 @@ function teachByBlow(
 }
 
 /** What a blow leaves on a target it did not kill: frost and poison where it took hitpoints, a critical
- *  hit's break, a stun, a root and the flinch. The reactions are applied after the caller's loop. */
+ *  hit's break, a stun and the flinch. The reactions are applied after the caller's loop. */
 function markSurvivor(
   world: World,
   ctx: SystemContext,

@@ -208,15 +208,16 @@ const AGILITY_EFFECT = { seconds: 30, dodgeChancePct: 70, hasteSeconds: 10, walk
 const BEER_SIPS = 3;
 const BEER_COMPANY_HOLD_SECONDS = 600;
 
-/** The shots a jar of Greek fire lights, one use each; our balance. A bowman looses about 28 in an even
- *  battle, so a jar lasts two. */
+/** The shots a jar of Greek fire lights, one use each; our balance. A long bowman looses
+ *  20 to 40 in an even battle, so a jar lasts him about two. */
 const GREEK_FIRE_SHOTS = 60;
 
 /**
  * The throwing javelin, our item and our balance. A soldier who carries it throws at an enemy 3 to 7 map
  * points off, outside his own weapon's reach, then waits before the next throw. One javelin in a slot is
- * three throws. Its blow sits between the wooden and the iron spear, on metal too, where one javelin does
- * not kill a man alone; the sounds are the spear's on a body and an arrow's on the ground.
+ * three throws. Its blow sits between the wooden and the iron spear on cloth, leather and plate and above
+ * both on chain, though one javelin does not kill a man in metal alone; the sounds are the spear's on a body
+ * and an arrow's on the ground.
  */
 const JAVELIN_THROWS = 3;
 const JAVELIN_THROWN = {
@@ -237,10 +238,10 @@ const JAVELIN_THROWN = {
  * weapon's reach, and one axe in a slot is six throws. Its blow is about a third of the javelin's on every
  * armor; its sounds are the javelin's.
  *
- * Every hit on a survivor stuns him for {@link THROWING_AXE_STUN_SECONDS}, what the thrower needs to walk up:
- * a short sword strikes within it, a long sword or a spear up to a second and a half later, mostly still on a
- * man who has only just set off. The wait between two throws is longer, so one man never holds another
- * without end.
+ * Every hit on a survivor stuns him for {@link THROWING_AXE_STUN_SECONDS}, while the thrower closes in. Measured
+ * headless on real content from 4 map points behind a bowman walking away: the first blow of a short sword or
+ * a spear lands within a second after the stun ends, a long sword's only after a second throw. The wait
+ * between two throws is longer than the stun, so one man never holds another without end.
  */
 const THROWING_AXE_THROWS = 6;
 const THROWING_AXE_STUN_SECONDS = 4;

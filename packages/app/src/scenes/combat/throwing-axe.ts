@@ -38,7 +38,7 @@ const FIRST_LANE_Y = 3;
 const LANE_STEP = 3;
 const ENDURANCE = 1_000_000;
 const PILES = { x: 6, y: 1, step: 2 };
-const RUN_TICKS = 300;
+const RUN_TICKS = 360;
 
 /** A soldier sent after a bowman who walks away. */
 export interface FleeingLane {
@@ -95,8 +95,8 @@ export function fleeingLanesOf(sim: Simulation): readonly FleeingLane[] {
 
 /**
  * Viking soldiers with throwing axes against Frank long bowmen who never shoot back, a lane each. A bowman
- * stands or walks away; every axe that strikes stuns him, so the thrower walks up and lands his blow. The
- * last lanes carry a javelin as well and throw both, each on its own wait.
+ * stands or walks away; every axe that strikes stuns him while the thrower closes in. The last lanes carry a
+ * javelin as well and throw both, each on its own wait.
  */
 export const throwingAxeScene: SceneDefinition = {
   id: 'throwing-axe',

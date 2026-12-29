@@ -338,7 +338,7 @@ export const enContent = {
     'throwing-axe': {
       title: 'Throwing axe',
       summary:
-        'Viking swordsmen and spearmen throw Throwing axes at enemy bowmen: the one hit is stunned while the thrower walks up and strikes, even a bowman walking away. Below, a few carry both a Javelin and a Throwing axe.',
+        'Viking swordsmen and spearmen throw Throwing axes at enemy bowmen: the one hit is stunned while the thrower closes in, and even a bowman walking away is caught in the end. Below, a few carry both a Javelin and a Throwing axe.',
     },
     'melee-chase': {
       title: 'Melee chase',

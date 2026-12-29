@@ -337,7 +337,7 @@ export const itContent = {
     'throwing-axe': {
       title: 'Ascia da lancio',
       summary:
-        "Vichinghi con spada e lancia lanciano Asce da lancio sugli arcieri nemici: il colpito resta stordito mentre il lanciatore si avvicina e colpisce, anche se l'arciere si allontana. Sotto, alcuni portano sia un Giavellotto sia un'Ascia da lancio.",
+        "Vichinghi con spada e lancia lanciano Asce da lancio sugli arcieri nemici: il colpito resta stordito mentre il lanciatore si avvicina, e alla fine anche l'arciere che si allontana viene raggiunto. Sotto, alcuni portano sia un Giavellotto sia un'Ascia da lancio.",
     },
     'melee-chase': {
       title: 'Inseguimento in mischia',

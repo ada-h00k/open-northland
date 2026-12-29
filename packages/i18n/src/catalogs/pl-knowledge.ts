@@ -381,7 +381,7 @@ export const plKnowledge = {
             'Wikiński Piwowar z tej samej ilości surowców robi więcej Miodu Pitnego, po którym Energia i Wytrzymałość spadają wolniej.',
             'Doświadczenie zbierali na wyprawach, dlatego w walce zyskują je znacznie szybciej niż inni. Ciosy i strzały nie zabierają im Energii ani Wytrzymałości, więc mogą walczyć dłużej.',
             'Krótkim Mieczem uderzają szybciej niż inni, więc na początku oprzyj armię na miecznikach. Na wroga w Kolczudze albo Zbroi Płytowej ten miecz jest już za słaby. Mężczyźni i kobiety zadają też większe obrażenia pięściami.',
-            'Przed starciem mogą rzucić Toporkiem, który ogłusza trafionego i na kilka sekund zatrzymuje go w miejscu. Po Wywarze Berserkera walczący wręcz wpada w szał: szybciej bije i chodzi, a wrogowie ranią go słabiej. Potem przez chwilę jest osłabiony.',
+            'Przed starciem mogą rzucić Toporkiem, który na kilka sekund ogłusza trafionego. Po Wywarze Berserkera walczący wręcz wpada w szał: szybciej bije i chodzi, a wrogowie ranią go słabiej. Potem przez chwilę jest osłabiony.',
             'Budowali jedne z najlepszych okrętów swoich czasów. Ich Statek jest szybszy, wytrzymalszy i zabiera więcej ludzi, a z pokładu może strzelać więcej łuczników. Na mapach z wodą mają przewagę i w transporcie, i w walce.',
           ],
         },
