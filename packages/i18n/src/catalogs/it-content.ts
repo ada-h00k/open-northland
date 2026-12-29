@@ -1389,8 +1389,14 @@ export const itContent = {
     sandstorm: {
       title: 'Tempesta di sabbia',
       summary:
-        "Due scontri uguali. Su quello a ovest c'è una tempesta di sabbia: i suoi combattenti camminano e colpiscono più lentamente e perdono molta meno salute. Con i dati completi del gioco i nostri sono Egizi, che la tempesta rallenta meno, e a sud c'è una Piramide di Seth carica, così da Azioni si può evocare un'altra tempesta.",
-      stages: { fights: 'Scontri', pyramid: 'Piramide' },
+        "Due scontri uguali, i nostri contro i Vichinghi. Su quello a ovest c'è una tempesta di sabbia: i suoi combattenti camminano e colpiscono più lentamente e perdono molta meno salute. Con i dati completi del gioco i nostri sono Egizi, che la tempesta rallenta meno. Più a est una squadra di Egizi e una di Vichinghi stanno fianco a fianco: evoca su di loro una tempesta da Azioni e falle marciare. A sud c'è una Piramide di Seth carica.",
+      stages: {
+        fights: 'Scontri',
+        march: 'Marcia',
+        pyramid: 'Piramide',
+        go: 'Marcia di andata o ritorno',
+        charge: 'Carica la Piramide',
+      },
     },
     'healing-balm': {
       title: 'Balsamo curativo',

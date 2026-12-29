@@ -1385,8 +1385,14 @@ export const deContent = {
     sandstorm: {
       title: 'Sandsturm',
       summary:
-        'Zwei gleiche Gefechte. Über dem westlichen liegt ein Sandsturm: Seine Kämpfer gehen und schlagen langsamer und verlieren viel weniger Gesundheit. Mit den vollen Spieldaten sind unsere Ägypter, die der Sturm weniger bremst, und im Süden steht eine geladene Pyramide des Seth, sodass sich über Aktionen ein weiterer Sturm beschwören lässt.',
-      stages: { fights: 'Gefechte', pyramid: 'Pyramide' },
+        'Zwei gleiche Gefechte, unsere gegen Wikinger. Über dem westlichen liegt ein Sandsturm: Seine Kämpfer gehen und schlagen langsamer und verlieren viel weniger Gesundheit. Mit den vollen Spieldaten sind unsere Ägypter, die der Sturm weniger bremst. Weiter östlich stehen ein Trupp Ägypter und ein Trupp Wikinger nebeneinander: Beschwöre über Aktionen einen Sturm auf sie und schicke sie los. Im Süden steht eine geladene Pyramide des Seth.',
+      stages: {
+        fights: 'Gefechte',
+        march: 'Marsch',
+        pyramid: 'Pyramide',
+        go: 'Hin oder zurück marschieren',
+        charge: 'Pyramide aufladen',
+      },
     },
     'healing-balm': {
       title: 'Heilbalsam',

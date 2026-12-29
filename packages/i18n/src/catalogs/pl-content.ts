@@ -1375,8 +1375,14 @@ export const plContent = {
     sandstorm: {
       title: 'Burza piaskowa',
       summary:
-        'Dwa jednakowe starcia. Nad zachodnim leży burza piaskowa: jego wojownicy chodzą i biją wolniej i tracą dużo mniej zdrowia. Na pełnych danych gry nasi są Egipcjanami, których burza spowalnia mniej, a na południu stoi naładowana Piramida Seta, więc z Akcji można przywołać kolejną burzę.',
-      stages: { fights: 'Starcia', pyramid: 'Piramida' },
+        'Dwa jednakowe starcia, nasi z Wikingami. Nad zachodnim leży burza piaskowa: jego wojownicy chodzą i biją wolniej i tracą dużo mniej zdrowia. Na pełnych danych gry nasi są Egipcjanami, których burza spowalnia mniej. Dalej na wschód stoją obok siebie oddział Egipcjan i oddział Wikingów: przywołaj na nie burzę z Akcji i wyślij je w marsz. Na południu stoi naładowana Piramida Seta.',
+      stages: {
+        fights: 'Starcia',
+        march: 'Marsz',
+        pyramid: 'Piramida',
+        go: 'Wymarsz albo powrót',
+        charge: 'Naładuj Piramidę',
+      },
     },
     'healing-balm': {
       title: 'Balsam Leczniczy',

@@ -1379,8 +1379,14 @@ export const enContent = {
     sandstorm: {
       title: 'Sandstorm',
       summary:
-        'Two equal fights. A sandstorm lies over the west one: its fighters walk and strike more slowly and lose far less health. With the full game data ours are Egyptians, whom the storm slows less, and a charged Pyramid of Set stands to the south, so another storm can be called from Actions.',
-      stages: { fights: 'Fights', pyramid: 'Pyramid' },
+        'Two equal fights, ours against Vikings. A sandstorm lies over the west one: its fighters walk and strike more slowly and lose far less health. With the full game data ours are Egyptians, whom the storm slows less. Further east a squad of Egyptians and a squad of Vikings stand side by side: call a storm on them from Actions and send them marching. A charged Pyramid of Set stands to the south.',
+      stages: {
+        fights: 'Fights',
+        march: 'March',
+        pyramid: 'Pyramid',
+        go: 'March out or back',
+        charge: 'Charge the pyramid',
+      },
     },
     'healing-balm': {
       title: 'Healing balm',

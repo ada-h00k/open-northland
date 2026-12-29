@@ -6,9 +6,12 @@ import {
   cellAnchorNode,
   components,
   type Entity,
+  entitiesWith,
+  fx,
   type Simulation,
   systems,
   TICKS_PER_SECOND,
+  type WorldSnapshot,
 } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import {
@@ -17,18 +20,20 @@ import {
   spawnSettlerAtNode,
   spawnSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
+import { placedPositionOf, positionOf } from '@open-northland/world/game/snapshot/index';
 import { goodBySlug } from '../sandbox-queries.js';
 import { toughen } from '../staging.js';
-import type { SceneDefinition } from '../types.js';
+import type { SceneDefinition, StageOrder } from '../types.js';
 
 /**
  * Two equal skirmishes, the west one under a wandering sandstorm: its fighters walk and strike more slowly, so
- * they lose far less health than the open one's. The extracted content also stands a charged pyramid with its
+ * they lose far less health than the open one's. Further east two squads stand ready to march side by side,
+ * one of your nation's and one of the enemy's. The extracted content also stands a charged pyramid with its
  * priests at hand, to call a storm from, and makes your fighters Egyptians, whom the storm slows less; the
  * committed catalogue has neither.
  */
 
-const MAP_W = 128;
+const MAP_W = 184;
 const MAP_H = 76;
 const ROW_SIZE = 6;
 const ROW_Y = 30;
@@ -36,7 +41,7 @@ const GAP = 6;
 const SKIRMISHES = { stormed: 30, open: 92 } as const;
 /** Long enough to outlast any look at the fights. */
 const ENDURANCE = 1_000_000;
-const RUN_TICKS = 360;
+const RUN_TICKS = 480;
 /** The pyramid's own storm. */
 const STORM = {
   radius: 60,
@@ -48,7 +53,7 @@ const STORM = {
   wanderRadius: 30,
   wanderPace: 90,
 } as const;
-const GATHER_TICKS = 8 * TICKS_PER_SECOND;
+const GATHER_TICKS = 15 * TICKS_PER_SECOND;
 const FULL_TICKS = 30 * TICKS_PER_SECOND;
 const PYRAMID_AT = { x: 64, y: 58 } as const;
 /** The middle of its picture, which rises north of its door. */
@@ -62,7 +67,18 @@ const CREW_ROW = 6;
 /** How much of the open fight's losses the stormed one may take at most: half the blows, and a slower
  *  walk up to them. */
 const MOST_LOSS_SHARE = 0.75;
+/** The two squads' ground: the columns they march between, and the first row of each. The rows span no more
+ *  than one march's front keeps abreast, or the outer men would trail behind the others. */
+const MARCH = {
+  fromX: 140,
+  toX: 170,
+  eastOf: 124,
+  rows: { own: 24, foreign: 28 },
+  men: 3,
+  files: [0, 2],
+} as const;
 const VIEW = { focus: { x: 35, y: 33 }, zoom: 0.6 } as const;
+const MARCH_VIEW = { x: (MARCH.fromX + MARCH.toX) / 2, y: 28 } as const;
 
 const { Health, SandBlown, Sandstorm, SettlerProgress, setStockAmount, Stance } = components;
 
@@ -74,9 +90,11 @@ const casts = new WeakMap<Simulation, Cast>();
 
 const stormHouse = (sim: Simulation) => sim.content.buildings.find((house) => house.sandstorm !== undefined);
 
+const ownTribeOf = (sim: Simulation): number => (stormHouse(sim) === undefined ? PRIMARY_TRIBE : EGYPTIAN);
+
 function skirmish(sim: Simulation, x: number): Entity[] {
   const fighters: Entity[] = [];
-  const ownTribe = stormHouse(sim) === undefined ? PRIMARY_TRIBE : EGYPTIAN;
+  const ownTribe = ownTribeOf(sim);
   for (let i = 0; i < ROW_SIZE; i++) {
     for (const [cellX, player, tribe] of [
       [x, HUMAN_PLAYER, ownTribe],
@@ -96,6 +114,47 @@ function skirmish(sim: Simulation, x: number): Entity[] {
   }
   return fighters;
 }
+
+function standSquads(sim: Simulation): void {
+  for (const [row, tribe] of [
+    [MARCH.rows.own, ownTribeOf(sim)],
+    [MARCH.rows.foreign, PRIMARY_TRIBE],
+  ] as const)
+    for (const file of MARCH.files)
+      for (let i = 0; i < MARCH.men; i++)
+        spawnSettlerAtNode(
+          sim,
+          ARMED.shortSword,
+          cellAnchorNode(MARCH.fromX + file, row + i),
+          HUMAN_PLAYER,
+          tribe,
+        );
+}
+
+/** Both squads to the far column, or back once every man has passed the middle. */
+function marchOrders(snapshot: WorldSnapshot): StageOrder[] {
+  const marchers = entitiesWith(snapshot, 'Settler').flatMap((ent) => {
+    const at = positionOf(ent, snapshot.tick);
+    return at !== undefined && at.x > fx.fromInt(MARCH.eastOf) ? [{ entity: ent.id as Entity, at }] : [];
+  });
+  const back = marchers.every(({ at }) => at.x > fx.fromInt(MARCH_VIEW.x));
+  return marchers.map(({ entity, at }) => {
+    const way = MARCH.toX - MARCH.fromX;
+    const x = fx.toInt(at.x) + (back ? -way : way);
+    const to = cellAnchorNode(Math.min(x, MAP_W - 1), fx.toInt(at.y));
+    return { by: 'admin', command: { kind: 'moveUnit', entity, x: to.hx, y: to.hy } };
+  });
+}
+
+/** The pyramid stands east of its store, the scene's only other house. */
+function chargeOrders(snapshot: WorldSnapshot): StageOrder[] {
+  return entitiesWith(snapshot, 'Building')
+    .filter((ent) => (placedPositionOf(ent)?.x ?? fx.fromInt(0)) > fx.fromInt(STORE_AT.x + CREW_ROW))
+    .map((ent) => ({ by: 'admin', command: { kind: 'debugFillStockpile', target: ent.id as Entity } }));
+}
+
+const CHARGE = { label: 'charge', kind: 'orders', orders: chargeOrders } as const;
+const GO = { label: 'go', kind: 'orders', orders: marchOrders } as const;
 
 function standPyramid(sim: Simulation): void {
   const type = stormHouse(sim);
@@ -147,6 +206,7 @@ function build(sim: Simulation): void {
     until: fullAt + FULL_TICKS,
     ...STORM,
   });
+  standSquads(sim);
   standPyramid(sim);
 }
 
@@ -157,12 +217,14 @@ export const sandstormScene: SceneDefinition = {
   id: 'sandstorm',
   seed: 17,
   terrain: grassTerrain(MAP_W, MAP_H),
+  graphicTribes: [PRIMARY_TRIBE, EGYPTIAN],
   build,
   initialZoom: VIEW.zoom,
   runTicks: RUN_TICKS,
   stages: [
-    { id: 'fights', focus: VIEW.focus, zoom: VIEW.zoom, actions: [] },
-    { id: 'pyramid', focus: PYRAMID_VIEW, zoom: VIEW.zoom, actions: [] },
+    { id: 'fights', focus: VIEW.focus, zoom: VIEW.zoom, actions: [CHARGE] },
+    { id: 'march', focus: MARCH_VIEW, zoom: VIEW.zoom, actions: [GO, CHARGE] },
+    { id: 'pyramid', focus: PYRAMID_VIEW, zoom: VIEW.zoom, actions: [CHARGE] },
   ],
   checks: [
     {
