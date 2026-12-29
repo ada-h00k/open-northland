@@ -32,6 +32,8 @@ import {
 
 const DRUID_TYPE = 90;
 const TEMPLE_TYPE = 91;
+const UPPER_DRUID_TYPE = 92;
+const MINT_TYPE = 93;
 const base = aiContent();
 /** The units of the brewery's one-good bill. */
 const BREWERY_BILL_UNITS = 5;
@@ -47,6 +49,19 @@ const content = parseContentSet(
       {
         typeId: DRUID_TYPE,
         id: 'work_druid_00',
+        kind: 'workplace',
+        upgradeTarget: UPPER_DRUID_TYPE,
+        construction: [{ goodType: STONE, amount: 1 }],
+      },
+      {
+        typeId: UPPER_DRUID_TYPE,
+        id: 'work_druid_01',
+        kind: 'workplace',
+        construction: [{ goodType: STONE, amount: 1 }],
+      },
+      {
+        typeId: MINT_TYPE,
+        id: 'work_coin_mint',
         kind: 'workplace',
         construction: [{ goodType: STONE, amount: 1 }],
       },
@@ -86,8 +101,8 @@ function seatWithHomeSite(types: readonly number[]): Simulation {
   return sim;
 }
 
-const focusOf = (sim: Simulation) =>
-  focusChainSite(sim.world, { ...ctxOf(sim), content }, ownedBuildings(sim.world, SEAT));
+const focusOf = (sim: Simulation, hurried?: ReadonlySet<string>) =>
+  focusChainSite(sim.world, { ...ctxOf(sim), content }, ownedBuildings(sim.world, SEAT), hurried);
 
 const finish = (sim: Simulation, buildingType: number): void => {
   sim.enqueueSetup({ kind: 'debugCompleteConstruction', target: entityOfBuilding(sim, buildingType) });
@@ -125,6 +140,17 @@ describe('focusChainSite', () => {
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, TEMPLE_TYPE));
     finish(sim, TEMPLE_TYPE);
     expect(focusOf(sim)).toBeNull();
+  });
+
+  it('names the first upper druid hut and the mint only on a seat that hurries them', () => {
+    const sim = seatWithSites([DRUID_TYPE, MINT_TYPE]);
+    finish(sim, DRUID_TYPE);
+    const hut = entityOfBuilding(sim, DRUID_TYPE);
+    sim.enqueueSetup({ kind: 'upgradeBuilding', building: hut, target: UPPER_DRUID_TYPE });
+    sim.step();
+    expect(focusOf(sim)).toBeNull();
+    expect(focusOf(sim, new Set(['work_coin_mint']))).toBe(entityOfBuilding(sim, MINT_TYPE));
+    expect(focusOf(sim, new Set(['work_druid_01', 'work_coin_mint']))).toBe(hut);
   });
 
   it('names the brewery ahead of the druid hut only once two units of its bill are left to bring', () => {

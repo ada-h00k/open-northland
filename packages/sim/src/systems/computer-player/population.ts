@@ -76,8 +76,10 @@ function runPopulation(world: World, ctx: SystemContext, player: number): readon
   if (daughters !== null) commands.push(daughters);
   const sons = assistantCounterCommand(world, player, 'extraMen', births.sons ?? 0, births.sons === null);
   if (sons !== null) commands.push(sons);
-  // The homes of a seat that may raise the pyramid leave the holy oil to its priests.
-  const burnsOil = !seatRaisesStormHouse(world, ctx, player, profile);
+  // The homes of a seat that may raise the pyramid leave the holy oil to its priests, as do those of any seat fond
+  // of its special goods: they burnt each unit as it was boiled, so half the druids went on boiling for the temple
+  // instead of brewing.
+  const burnsOil = !profile.nationGoods && !seatRaisesStormHouse(world, ctx, player, profile);
   if (
     homeQualityUseFor(ctx, 'piety') !== undefined &&
     householdGoodAllowed(world, player, 'piety') !== burnsOil

@@ -38,7 +38,12 @@ import { type NavigationLimit, networkLimitAt } from '../../signposts/index.js';
 import { seatBaseOf } from '../base.js';
 import { type BuildOrder, lineStatuses, seatBuildOrder, seatTuning } from '../build-order/index.js';
 import { seatNationPlay } from '../build-order/order/seat-order.js';
-import { breadChainUnfinished, fishFeedsWomen, focusChainSite } from '../build-order/steps/food-first.js';
+import {
+  breadChainUnfinished,
+  fishFeedsWomen,
+  focusChainSite,
+  hurriedKinds,
+} from '../build-order/steps/food-first.js';
 import { openingHomesStand } from '../build-order/steps/housing.js';
 import { type ComputerProfile, computerProfileOf } from '../difficulty.js';
 import type { ComputerModule } from '../index.js';
@@ -204,7 +209,9 @@ function runWorkforce(
   // The focus site (`../build-order/steps/food-first.ts`) takes the reserve's builders ahead of every other
   // site, unless the seat is under attack; the gatherers of a good it waits on take one more post ahead of
   // the reserve.
-  const focus = underAttack(world, player) ? null : focusChainSite(world, ctx, owned);
+  const focus = underAttack(world, player)
+    ? null
+    : focusChainSite(world, ctx, owned, hurriedKinds(world, ctx, player, profile));
   const focusShort = focus === null ? NO_GOODS : focusShortGoods(world, ctx, focus, supply);
   const allWanted = focusShortPosts(
     wantedCollectorGoods(world, ctx, player, order, statuses, supply),

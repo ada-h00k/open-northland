@@ -17,10 +17,13 @@ export type BuildLineId =
   | 'armory'
   | 'military'
   | 'healing'
+  | 'brews'
   | 'coins'
   | 'pyramid'
   | 'market'
-  | 'hunting';
+  | 'hunting'
+  | 'ownHouse'
+  | 'ownBrewery';
 
 /** A step's stable identity in saved and per-decision state: its line and its index in that line. */
 export type StepKey = `${BuildLineId}:${number}`;

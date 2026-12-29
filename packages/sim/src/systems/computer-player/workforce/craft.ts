@@ -141,15 +141,18 @@ function nationCraftTraits(
   const nation = seatNation(world, player);
   if (nation === undefined) return [];
   const { content } = ctx;
-  const beer = goodTypeByContentId(content, 'beer')?.typeId;
-  const crossbow = goodTypeByContentId(content, 'crossbow')?.typeId;
+  const makes = (id: string): boolean => {
+    const good = goodTypeByContentId(content, id)?.typeId;
+    return good !== undefined && typeAllowed(world, ctx, player, nation, 'good', good);
+  };
   const traits: NationCraftTrait[] = [];
   if (mixedHerdOf(ctx, nation) !== undefined) traits.push('mixedHerd');
   if (soldierDrillLimitOf(content, nation) !== undefined) traits.push('coins');
-  if (beer !== undefined && typeAllowed(world, ctx, player, nation, 'good', beer)) traits.push('beer');
-  if (crossbow !== undefined && typeAllowed(world, ctx, player, nation, 'good', crossbow))
-    traits.push('crossbow');
-  if (seatRaisesStormHouse(world, ctx, player, profile)) traits.push('storm');
+  if (makes('beer')) traits.push('beer');
+  if (makes('crossbow')) traits.push('crossbow');
+  const storms = seatRaisesStormHouse(world, ctx, player, profile);
+  if (profile.nationGoods && makes('balm_heal')) traits.push(storms ? 'stormAndTwoBrews' : 'twoBrews');
+  else if (storms) traits.push('storm');
   if (seatLivesOffHuts(world, ctx, player)) traits.push('hunterHuts');
   return traits;
 }

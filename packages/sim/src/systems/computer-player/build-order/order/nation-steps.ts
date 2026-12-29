@@ -207,6 +207,38 @@ const HUNTING_LINE: BuildLine = {
   steps: [laterHut(2, SECOND_HUT_FROM_SETTLERS), laterHut(3, THIRD_HUT_FROM_SETTLERS)],
 };
 
+/** The most houses of a kind an {@link ownHouse} step lifts (authored): every copy the richest seat raises. */
+const EVERY_COPY = 6;
+
+/** The steps to a top house its nation alone raises, whose third post and half a piece more a batch serve its own
+ *  goods: the first copy the moment one man has done the works that open it, the others once that one stands, so
+ *  the trade is never out of work whole. A line of its own, since the trade's line waits on far more. */
+function ownHouse(building: string): readonly BuildOrderEntry[] {
+  return [
+    { kind: 'upgrade', building, count: 1, lockPasses: true },
+    {
+      kind: 'upgrade',
+      building,
+      count: EVERY_COPY,
+      lockPasses: true,
+      holdUntil: { kind: 'built', building },
+    },
+  ];
+}
+
+/** The Franks' upper armoury, the one house that makes crossbows, ahead of their own smithies: behind a site
+ *  still rising in the armoury line it was seen to go up 3 to 17 game minutes after it opened. */
+const FRANKISH_LINES: readonly BuildLine[] = [
+  {
+    id: 'ownHouse',
+    steps: [
+      { kind: 'upgrade', building: 'work_armory_01', count: 1, lockPasses: true },
+      ...ownHouse('work_smithy_02'),
+    ],
+  },
+  { id: 'ownBrewery', steps: ownHouse('work_brewery_01') },
+];
+
 const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
 
 /**
@@ -219,7 +251,7 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
   // The smiths' nation, brewing mead and beer. Owner ruling: it lives off its hunters' hut, with one animal
   // farm, for sheep, where it lacks the iron to dress its army in (`../../herd.ts`).
   frank: {
-    lines: [HUNTING_LINE],
+    lines: [HUNTING_LINE, ...FRANKISH_LINES],
     raises: [
       { line: 'hunting', aheadOf: 'brewery' },
       { line: 'weapons', aheadOf: 'clothing', onSide: 'ironArms' },
@@ -239,6 +271,7 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
     ownCatapults: true,
     foodHandsFirst: true,
     keepsBakeryGround: true,
+    lines: [{ id: 'ownHouse', steps: ownHouse('work_coin_mint_01') }],
     raises: [HEALING_AHEAD_OF_COINS],
     swaps: new Map<BuildOrderEntry, readonly BuildOrderEntry[]>([
       [HANDCART_JOINERY, [HANDCART_JOINERY, BYZANTINE_CATAPULT_JOINERY]],
@@ -249,12 +282,16 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
   },
   saracen: {
     dressesFromHerd: true,
-    lines: [{ id: 'market', steps: [BAZAAR] }],
+    lines: [
+      { id: 'ownHouse', steps: ownHouse('work_tailor_02') },
+      { id: 'market', steps: [BAZAAR] },
+    ],
     swaps: new Map([[SECOND_BAKERY, [SECOND_BAKERY, HERD_GRAIN_FARM]]]),
   },
   // Poison and balm, and the sandstorm that gives them time to work.
   egypt: {
     stormLine: PYRAMID_LINE,
+    lines: [{ id: 'ownHouse', steps: ownHouse('work_druid_02') }],
     raises: [HEALING_AHEAD_OF_COINS],
     swaps: new Map([
       [UPPER_MASON_HUT, [UPPER_MASON_HUT, PYRAMID_MASON_HUT]],

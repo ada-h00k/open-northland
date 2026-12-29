@@ -290,6 +290,12 @@ export function druidHuts(count: number): PlaceEntry {
 /** The druid huts after the first, once the seat makes the big healing potion. */
 const POTION_HUTS: StepHold = { kind: 'all', holds: [BIG_POTION, TOP_POTTERY] };
 
+export const FIRST_UPPER_DRUID_HUT: BuildOrderEntry = {
+  kind: 'upgrade',
+  building: 'work_druid_01',
+  count: 1,
+};
+
 const SECOND_DRUID_HUTS: BuildOrderEntry = { ...druidHuts(2), holdUntil: POTION_HUTS };
 
 export const FOURTH_DRUID_HUTS: BuildOrderEntry = { ...druidHuts(4), holdUntil: POTION_HUTS };
@@ -902,6 +908,13 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
         wellBeside('work_druid_01', 17),
         SECOND_TOP_POTTERY,
       ],
+    },
+    {
+      id: 'brews',
+      // The first upper hut, the healing line's own step, in a line where nothing else rises, on a seat fond of
+      // its special goods alone (`../../difficulty.ts`): behind a herb hut or a well still rising in the healing
+      // line it gave up its turn, and trained druids were seen to stand idle beside it for eleven game minutes.
+      steps: [FIRST_UPPER_DRUID_HUT],
     },
     {
       id: 'coins',

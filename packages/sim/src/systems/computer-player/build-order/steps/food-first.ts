@@ -11,9 +11,13 @@ import { homeSettlers } from '../../../ai-shared/home-roster.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { isHome } from '../../../family/households.js';
+import { typeAllowed } from '../../../progression/index.js';
+import { soldierDrillLimitOf } from '../../../readviews/index.js';
 import { isServedConstructionSite } from '../../../settlers/targets/index.js';
 import { constructionBillOf } from '../../../stores/index.js';
+import type { ComputerProfile } from '../../difficulty.js';
 import { femaleDemand } from '../../female-stock.js';
+import { seatNation } from '../../herd.js';
 import { homeStockOf } from '../../home-stock.js';
 import { flagFishers } from '../../workforce/fisher.js';
 import { FOOD_SHORT_UNITS_PER_SETTLER, inFoodChain, storedFoodUnits } from '../../workforce/food.js';
@@ -96,6 +100,23 @@ const EARNED_TRADE_WORKSHOPS: readonly string[] = [
   'work_bakery_00',
 ];
 
+/** The hut every brew a nation has of its own is made in. */
+const UPPER_DRUID_HUT = 'work_druid_01';
+
+const MINT = 'work_coin_mint';
+
+/** The house that makes crossbows, of the nation that may. */
+const CROSSBOW_ARMORY = 'work_armory_01';
+
+/** The top houses one nation alone raises (`../order/nation-steps.ts`), each an upgrade of the common one. */
+const OWN_TOP_HOUSES: readonly string[] = [
+  'work_druid_02',
+  'work_coin_mint_01',
+  'work_tailor_02',
+  'work_smithy_02',
+  'work_brewery_01',
+];
+
 /** The sites past the chain every builder goes to, in this order: a seat's first barracks, the buildings of its
  *  first mead or spices ({@link FIRST_DRINK_KINDS}), its first druid hut, its temple and Egypt's pyramid. Authored: observed on
  *  arabskie_wyspy_wolna_gra_mieszana, a seat's barracks stood unbuilt for most of an hour with its goods in
@@ -114,9 +135,44 @@ const FOCUS_AFTER_CHAIN: readonly string[] = [
   'work_hive_00',
   'work_drying_house',
   'work_druid_00',
+  CROSSBOW_ARMORY,
+  UPPER_DRUID_HUT,
+  MINT,
   'work_temple',
   'work_pyramid',
+  ...OWN_TOP_HOUSES,
 ];
+
+/** The kinds of {@link FOCUS_AFTER_CHAIN} reached by an upgrade. */
+const UPGRADED_KINDS: ReadonlySet<string> = new Set([CROSSBOW_ARMORY, UPPER_DRUID_HUT, ...OWN_TOP_HOUSES]);
+
+/** The kinds of {@link FOCUS_AFTER_CHAIN} only a seat fond of its special goods hurries ({@link hurriedKinds}). */
+const HURRIED_KINDS: ReadonlySet<string> = new Set([...UPGRADED_KINDS, MINT]);
+
+const NOTHING_HURRIED: ReadonlySet<string> = new Set();
+
+/**
+ * The {@link HURRIED_KINDS} the seat hurries, none where it is not fond of its special goods (`nationGoods`,
+ * `../../difficulty.ts`): the upgrades of the houses that make its goods, whose three or four units were seen to
+ * take four to nine game minutes while nobody works there, the crossbow's armoury where it may make one, and the
+ * mint of a nation whose soldiers drill further on coins, since a mint's site was seen to stand open for ten to
+ * forty.
+ */
+export function hurriedKinds(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  profile: ComputerProfile,
+): ReadonlySet<string> {
+  const nation = seatNation(world, player);
+  if (!profile.nationGoods || nation === undefined) return NOTHING_HURRIED;
+  const hurried = new Set([UPPER_DRUID_HUT, ...OWN_TOP_HOUSES]);
+  if (soldierDrillLimitOf(ctx.content, nation) !== undefined) hurried.add(MINT);
+  const crossbow = goodTypeByContentId(ctx.content, 'crossbow')?.typeId;
+  if (crossbow !== undefined && typeAllowed(world, ctx, player, nation, 'good', crossbow))
+    hurried.add(CROSSBOW_ARMORY);
+  return hurried;
+}
 
 /** The kind of {@link FOCUS_AFTER_CHAIN} behind which a hard seat's towers take their turn. */
 const TOWERS_AFTER = 'barracks';
@@ -193,9 +249,14 @@ export function fishFeedsWomen(world: World, ctx: SystemContext, player: number)
  * or standing. Null once each counted kind stands or while none has a site open; an upgrade site never
  * counts. Past the chain the {@link FOCUS_AFTER_CHAIN} kinds take their turn, the towers a hard
  * seat needs soon ({@link towerFocusSite}) behind the barracks. While no home of the seat stands, its
- * first home site comes ahead of them all ({@link firstHomeSite}).
+ * first home site comes ahead of them all ({@link firstHomeSite}). `hurried` are its {@link hurriedKinds}.
  */
-export function focusChainSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
+export function focusChainSite(
+  world: World,
+  ctx: SystemContext,
+  owned: readonly Entity[],
+  hurried: ReadonlySet<string> = NOTHING_HURRIED,
+): Entity | null {
   const home = firstHomeSite(world, ctx, owned);
   if (home !== null) return home;
   for (const id of FOCUS_CHAIN) {
@@ -205,6 +266,12 @@ export function focusChainSite(world: World, ctx: SystemContext, owned: readonly
     if (!kind.stands && kind.site !== null) return kind.site;
   }
   for (const id of FOCUS_AFTER_CHAIN) {
+    if (HURRIED_KINDS.has(id) && !hurried.has(id)) continue;
+    if (UPGRADED_KINDS.has(id)) {
+      const upgrade = firstUpgradeSite(world, ctx, owned, id);
+      if (upgrade !== null) return upgrade;
+      continue;
+    }
     const kind = siteOfKind(world, ctx, owned, id);
     if (id === TOWERS_AFTER && kind?.stands === true) {
       const tower = towerFocusSite(world, ctx, owned);
@@ -226,6 +293,31 @@ function firstHomeSite(world: World, ctx: SystemContext, owned: readonly Entity[
     if (!isHome(world, ctx, e)) continue;
     if (isBuilt(world, e) || world.has(e, Upgrading)) return null;
     if (site === null && isServedConstructionSite(world, ctx.content, e)) site = e;
+  }
+  return site;
+}
+
+/** The seat's open site upgrading a building to the tier `id` or above while none of them stands. */
+function firstUpgradeSite(
+  world: World,
+  ctx: SystemContext,
+  owned: readonly Entity[],
+  id: string,
+): Entity | null {
+  const type = buildingTypeByContentId(ctx.content, id);
+  if (type === undefined) return null;
+  const tiers = tiersAtOrAbove(contentIndex(ctx.content), type);
+  let site: Entity | null = null;
+  for (const e of owned) {
+    if (tiers.has(world.get(e, Building).buildingType) && isBuilt(world, e)) return null;
+    const target = world.tryGet(e, Upgrading)?.target;
+    if (
+      site === null &&
+      target !== undefined &&
+      tiers.has(target) &&
+      isServedConstructionSite(world, ctx.content, e)
+    )
+      site = e;
   }
   return site;
 }

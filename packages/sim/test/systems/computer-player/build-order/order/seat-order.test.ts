@@ -205,6 +205,35 @@ describe('the seat nation shapes the build order', () => {
     expect(bazaars(DEFAULT_BUILD_ORDER)).toEqual([]);
   });
 
+  it('raises the first upper druid hut and the houses one nation has beside its other lines on hard alone', () => {
+    // A step behind a rising site of its line gives up its turn, so nothing stands before these.
+    const special = (order: BuildOrder) =>
+      order.lines
+        .filter((line) => ['brews', 'ownHouse', 'ownBrewery'].includes(line.id))
+        .map((line) => line.steps.map((e) => (e.kind === 'upgrade' ? e.building : e.kind)));
+    const brews = ['work_druid_01'];
+    expect(special(ordered('viking'))).toEqual([brews]);
+    expect(special(ordered('saracen'))).toEqual([brews, ['work_tailor_02', 'work_tailor_02']]);
+    // A further copy holds its line until the first stands, so each house has a line of its own.
+    expect(special(ordered('frank'))).toEqual([
+      brews,
+      ['work_armory_01', 'work_smithy_02', 'work_smithy_02'],
+      ['work_brewery_01', 'work_brewery_01'],
+    ]);
+    for (const level of [AI_PROFILES.medium, AI_PROFILES.easy])
+      expect(special(profileBuildOrder(ordered('frank'), level))).toEqual([]);
+  });
+
+  it('raises no top house of a line the seat lacks the ore, the gold or the mushrooms for', () => {
+    const houses = (nation: string, sides: readonly EconomicSide[]) =>
+      orderSteps(ordered(nation, sides)).flatMap((e) => (e.kind === 'upgrade' ? [e.building] : []));
+    expect(houses('frank', IRON_RICH)).toContain('work_smithy_02');
+    expect(houses('frank', ['naturalArms', 'healingLine'])).not.toContain('work_smithy_02');
+    expect(houses('frank', ['ironArms', 'goldLine'])).not.toContain('work_brewery_01');
+    expect(houses('byzantine', ['ironArms', 'healingLine'])).not.toContain('work_coin_mint_01');
+    expect(houses('egypt', ['ironArms', 'goldLine'])).not.toContain('work_druid_02');
+  });
+
   it('gives a Frankish seat below hard one hunters’ hut, in its line’s own turn', () => {
     const huts = (order: BuildOrder) =>
       orderSteps(order).flatMap((e) => (e.kind === 'place' && e.building === 'work_hunter_hut' ? [e] : []));

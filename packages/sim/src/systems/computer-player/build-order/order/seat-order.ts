@@ -208,10 +208,13 @@ function matches(match: StepMatch, entry: BuildOrderEntry): boolean {
 
 /** Owner ruling: a seat arming without iron drops the iron gatherer and the smithies, and arms from the
  *  armory's wood and the tailors' tunics. */
-const IRON_ARMS: StepMatch = { buildings: ['work_smithy_00', 'work_smithy_01'], collectors: ['iron'] };
+const IRON_ARMS: StepMatch = {
+  buildings: ['work_smithy_00', 'work_smithy_01', 'work_smithy_02'],
+  collectors: ['iron'],
+};
 
 /** The mint steps and the gold gatherer feeding them, raised only where gold lies on the seat's land. */
-const GOLD_LINE: StepMatch = { buildings: ['work_coin_mint'], collectors: ['gold'] };
+const GOLD_LINE: StepMatch = { buildings: ['work_coin_mint', 'work_coin_mint_01'], collectors: ['gold'] };
 
 /** The herb, druid and temple steps, the second top pottery that keeps the druids in crockery, the mushroom
  *  gatherers feeding them, and the brewery or drying house, whose herbalist's trade a mushroom gatherer
@@ -220,9 +223,11 @@ const HEALING_LINE: StepMatch = {
   buildings: [
     'work_herb_hut',
     'work_brewery',
+    'work_brewery_01',
     'work_drying_house',
     'work_druid_00',
     'work_druid_01',
+    'work_druid_02',
     'work_temple',
   ],
   collectors: ['mushroom'],

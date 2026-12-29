@@ -501,13 +501,27 @@ const CATAPULT_FIRE: StockWant = {
   oneIn: 2,
 };
 
-/** The brews only some nations know. */
-const NATIONAL_BREWS: readonly string[] = ['potion_berserker', 'poison', 'greek_fire', 'balm_heal'];
+/** The brews only some nations know, a man's worth of battle in each. */
+const BATTLE_BREWS: readonly string[] = ['potion_berserker', 'poison', 'greek_fire'];
+
+const NATIONAL_BREWS: readonly string[] = [...BATTLE_BREWS, 'balm_heal'];
+
+/** A nation's draught and its balm each in its own druids' hands: the draught takes half the crew and a lone
+ *  druid, the balm a quarter, so the big healing potion keeps a man from the fourth druid on. */
+const DRAUGHT_AND_BALM: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [
+  { goods: BATTLE_BREWS, oneIn: 2 },
+  { goods: ['balm_heal'], oneIn: 4 },
+];
 
 /** The upper hut's brews for `pct` percent of the soldiers each serves, or for all. Owner ruling: the
  *  nation's own come first and in volume, which is half the druids and the lone one, in turn where it has
- *  two, then the big healing potion and the agility potion. Its `oil` goes ahead of them all. */
-function druidHut(pct?: number, oil: StockWant = TEMPLE_OIL): StockCraftPlan {
+ *  two or as `brews` lists them, then the big healing potion and the agility potion. Its `oil` goes ahead of
+ *  them all. */
+function druidHut(
+  pct?: number,
+  oil: StockWant = TEMPLE_OIL,
+  brews: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [{ goods: NATIONAL_BREWS, oneIn: 2 }],
+): StockCraftPlan {
   const target: StockTarget = {
     kind: 'bagged',
     ...(pct === undefined ? {} : { pct }),
@@ -517,7 +531,7 @@ function druidHut(pct?: number, oil: StockWant = TEMPLE_OIL): StockCraftPlan {
     wants: [
       oil,
       CATAPULT_FIRE,
-      { goods: NATIONAL_BREWS, target, oneIn: 2 },
+      ...brews.map((brew): StockWant => ({ ...brew, target })),
       { goods: ['potion_heal_big'], target },
       { goods: ['potion_agility'], target },
     ],
@@ -740,6 +754,11 @@ export type NationCraftTrait =
   | 'crossbow'
   /** It may raise the pyramid (`seatRaisesStormHouse`). */
   | 'storm'
+  /** It brews a battle draught and a healing balm, on a seat fond of its special goods (`nationGoods`,
+   *  `../difficulty.ts`). */
+  | 'twoBrews'
+  /** Both of the last two. */
+  | 'stormAndTwoBrews'
   /** It lives off hunters' houses (`../herd.ts`). */
   | 'hunterHuts';
 
@@ -760,6 +779,13 @@ export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Reco
     work_druid_00: { wants: [STORM_OIL], overflow: [LEARNING_DRUID] },
     work_druid_01: druidHut(undefined, STORM_OIL),
     work_coin_mint: { ...MINT, wants: [STORM_COINS] },
+  },
+  // The poison has druids of its own: in turn with the balm, which takes water and herbs alone, seven balms
+  // were made for a poison, as the turn passes over the brew whose crockery the hut still waits for.
+  twoBrews: { work_druid_01: druidHut(undefined, TEMPLE_OIL, DRAUGHT_AND_BALM) },
+  stormAndTwoBrews: {
+    work_druid_00: { wants: [STORM_OIL], overflow: [LEARNING_DRUID] },
+    work_druid_01: druidHut(undefined, STORM_OIL, DRAUGHT_AND_BALM),
   },
   // Its leather comes from the huts, so its breeders raise sheep alone.
   hunterHuts: { work_animal_farm: { seats: [['sheep']] } },

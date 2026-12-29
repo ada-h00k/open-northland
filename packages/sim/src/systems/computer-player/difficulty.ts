@@ -1,4 +1,9 @@
-import { AiControl, aiControlEntity, type ComputerDifficulty } from '../../components/index.js';
+import {
+  AiControl,
+  aiControlEntity,
+  type BuildLineId,
+  type ComputerDifficulty,
+} from '../../components/index.js';
 import type { World } from '../../ecs/world.js';
 import {
   type BuildOrder,
@@ -144,6 +149,12 @@ export interface ComputerProfile {
    *  posts as it lacks builders, rather than all of them (`workforce/index.ts`), and past the peace the draft leaves
    *  its gatherers and the builders of its open sites at work (`callsWorkers`, `workforce/garrison.ts`). */
   readonly steadyPosts: boolean;
+  /** Whether the seat's special goods, its nation's own above all, are a goal beside its strength (owner ruling: a
+   *  seat is fond of them even where they pay little): its first upper druid's hut and the houses its nation alone
+   *  raises go up as soon as they open (`build-order/order/default-order.ts`, `build-order/order/nation-steps.ts`)
+   *  with the builders behind them (`build-order/steps/food-first.ts`), its draught has druids of its own
+   *  (`workforce/craft-plans.ts`), and its priests alone burn the holy oil (`population.ts`). */
+  readonly nationGoods: boolean;
   /** The catapult fleet the joinery builds up to, and falls back to before it builds again; a cap of zero
    *  drops the catapult joinery from the build order. */
   readonly catapults: { readonly cap: number; readonly resume: number };
@@ -237,6 +248,7 @@ const HARD: ComputerProfile = {
   guardsRoads: true,
   eagerShops: true,
   steadyPosts: true,
+  nationGoods: true,
   catapults: { cap: AI_CATAPULT_CAP, resume: AI_CATAPULT_RESUME },
   craftPlans: CRAFT_PLANS_BY_BUILDING_ID,
   joineryRolePlans: CRAFT_PLANS_BY_JOINERY_ROLE,
@@ -297,6 +309,7 @@ const MEDIUM: ComputerProfile = {
   guardsRoads: false,
   eagerShops: false,
   steadyPosts: false,
+  nationGoods: false,
   catapults: { cap: MEDIUM_CATAPULT_CAP, resume: MEDIUM_CATAPULT_RESUME },
   craftPlans: CRAFT_PLANS_BY_BUILDING_ID,
   joineryRolePlans: joineryRolePlans(MEDIUM_CATAPULT_CAP, MEDIUM_CATAPULT_RESUME),
@@ -347,6 +360,7 @@ const EASY: ComputerProfile = {
   guardsRoads: false,
   eagerShops: false,
   steadyPosts: false,
+  nationGoods: false,
   catapults: { cap: 0, resume: 0 },
   craftPlans: { ...CRAFT_PLANS_BY_BUILDING_ID, ...EASY_CRAFT_PLANS },
   joineryRolePlans: joineryRolePlans(0, 0),
@@ -378,10 +392,14 @@ export function computerProfileOf(world: World, player: number): ComputerProfile
 /** The tailor of {@link ComputerProfile.eagerShops}. */
 const FIRST_TAILOR_ID = 'work_tailor_00';
 
+/** The lines only a seat fond of its special goods plays ({@link ComputerProfile.nationGoods}). */
+const SPECIAL_GOODS_LINES: readonly BuildLineId[] = ['ownHouse', 'ownBrewery', 'brews'];
+
 const trimmedOrders = new WeakMap<BuildOrder, Map<ComputerDifficulty, BuildOrder>>();
 
 /** `order` as `profile` plays it: counts cut to its {@link ComputerProfile.buildingCaps}, and the catapult
- *  joinery, the dense tower ring and the line of further hunters' huts dropped where it goes without them;
+ *  joinery, the dense tower ring and the lines of further hunters' huts and of {@link SPECIAL_GOODS_LINES} dropped
+ *  where it goes without them;
  *  the priority stays. The hard profile gets `order` itself, so the caches keyed on the order stay shared. */
 export function profileBuildOrder(order: BuildOrder, profile: ComputerProfile): BuildOrder {
   if (profile.difficulty === 'hard') return order;
@@ -395,6 +413,7 @@ export function profileBuildOrder(order: BuildOrder, profile: ComputerProfile): 
     trimmed = {
       lines: order.lines
         .filter((line) => line.id !== 'hunting' || profile.eagerShops)
+        .filter((line) => !SPECIAL_GOODS_LINES.includes(line.id) || profile.nationGoods)
         .map((line) => ({
           id: line.id,
           steps: line.steps.flatMap((entry) => {

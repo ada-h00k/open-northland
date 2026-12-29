@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NATION_CRAFT_PLANS } from '../../../../src/systems/computer-player/workforce/craft-plans.js';
 import {
   ARMY_RESERVE_UNITS,
   type ArmyNeed,
@@ -162,5 +163,12 @@ describe('stock-driven craft seats', () => {
     expect(seat({ [SWORD]: 50 })).toEqual(['spear']);
     expect(seat({ [SWORD]: 50 }, [SPEAR])).toEqual(['spear']);
     expect(seat({ [SWORD]: 20, [SPEAR]: 20 })).toBe(REST_SEAT);
+  });
+
+  it('puts one druid on the poison and one on the balm where a hard seat brews both', () => {
+    const brews: Readonly<Record<string, number>> = { poison: 1, balm_heal: 2 };
+    const plan = NATION_CRAFT_PLANS.twoBrews.work_druid_01 as StockCraftPlan;
+    const r = reads({}, {}, { typeOf: (id) => brews[id], bag: () => ({ users: 20, carrying: 0 }) });
+    expect(stockSeats(plan, r, Object.values(brews), fresh(2)).seats).toEqual([['poison'], ['balm_heal']]);
   });
 });

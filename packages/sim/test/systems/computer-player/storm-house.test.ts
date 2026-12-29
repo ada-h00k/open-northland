@@ -69,13 +69,13 @@ function stormSeat(difficulty: ComputerDifficulty, sides: readonly EconomicSide[
 
 describe('the oil and the coins of a seat that may raise a storm house', () => {
   it.each([
-    ['hard', STORM_SIDES, true],
-    ['easy', STORM_SIDES, false],
-    ['hard', ['ironArms', 'healingLine'], false],
-    ['hard', [...STORM_SIDES, 'noRoom'], false],
+    ['hard', STORM_SIDES, true, false],
+    ['easy', STORM_SIDES, false, true],
+    ['hard', ['ironArms', 'healingLine'], false, false],
+    ['hard', [...STORM_SIDES, 'noRoom'], false, false],
   ] as const)(
-    'goes to its priests before the homes and the other brews, %s with %j: %s',
-    (difficulty, sides, kept) => {
+    'goes to its priests before the homes and the other brews, %s with %j: %s, burnt at home: %s',
+    (difficulty, sides, kept, burnt) => {
       const { sim, ctx } = stormSeat(difficulty, sides);
       const profile = computerProfileOf(sim.world, SEAT);
       expect(seatRaisesStormHouse(sim.world, ctx, SEAT, profile)).toBe(kept);
@@ -83,7 +83,7 @@ describe('the oil and the coins of a seat that may raise a storm house', () => {
       const orders = [...populationModule.run(sim.world, ctx, SEAT)];
       expect(
         orders.filter((order) => order.kind === 'setHouseholdGoodUse').map((order) => order.allowed),
-      ).toEqual(kept ? [] : [true]);
+      ).toEqual(burnt ? [true] : []);
       const plans = seatCraftPlans(sim.world, ctx, SEAT, profile);
       const oil = (plans.work_druid_01 as StockCraftPlan).wants.find((want) =>
         want.goods.includes('holy_oil'),
