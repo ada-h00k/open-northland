@@ -66,6 +66,35 @@ const shot = (over: Partial<OneShot> = {}): OneShot => ({
   ...over,
 });
 
+describe('WebAudioEngine start', () => {
+  it('creates the context once the output device answered, unless it was closed or muted meanwhile', async () => {
+    const created: string[] = [];
+    let answer = (): void => undefined;
+    const outputReady = (): Promise<void> => new Promise((resolve) => (answer = resolve));
+    const starting = (name: string): WebAudioEngine =>
+      new WebAudioEngine({
+        createContext: () => {
+          created.push(name);
+          return new FakeContext() as unknown as AudioContext;
+        },
+        outputReady,
+      });
+    for (const [name, meanwhile] of [
+      ['kept', () => undefined],
+      ['closed', (engine: WebAudioEngine) => engine.close()],
+      ['muted', (engine: WebAudioEngine) => engine.setEnabled(false)],
+    ] as const) {
+      const engine = starting(name);
+      const resumed = engine.resume();
+      expect(created).not.toContain(name);
+      meanwhile(engine);
+      answer();
+      await resumed;
+    }
+    expect(created).toEqual(['kept']);
+  });
+});
+
 describe('WebAudioEngine one-shots', () => {
   it('plays a one-shot through a pan+gain graph into its bus', async () => {
     const { engine, ctx, fetched } = makeEngine();

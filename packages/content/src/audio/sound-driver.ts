@@ -14,7 +14,7 @@ import { playedJobLookup } from '../ir/played-jobs.js';
 import type { ContentIr } from '../ir/rows.js';
 import { heroFigures } from '../settler-gfx/hero-figures.js';
 import { contentUrl } from '../url.js';
-import { timedAudioContext } from './audio-context.js';
+import { outputDeviceAwake, soundOutlivesGesture, timedAudioContext } from './audio-context.js';
 import { WIELDER_SOUNDS } from './wielder-sounds.js';
 
 /**
@@ -35,12 +35,20 @@ export function contentAudioOptions(soundQuality: SoundQuality): AudioEngineOpti
     ...CONTENT_AUDIO_URLS,
     soundQuality,
     createContext: pageAudioContext,
+    ...(soundOutlivesGesture() ? { outputReady: pageOutputReady } : {}),
     sharedContext: true,
     oggOpusDecoder,
   };
 }
 
 let pageContext: AudioContext | null = null;
+let outputAwake: Promise<void> | null = null;
+
+/** Asks for the output device once per page, whichever engine starts first. */
+function pageOutputReady(): Promise<void> {
+  outputAwake ??= outputDeviceAwake();
+  return outputAwake;
+}
 
 /** The page's audio context, created by the first engine that starts and kept for the menu, game and
  *  editor engines after it: creating one opens the output device on the main thread, which has blocked

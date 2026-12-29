@@ -93,6 +93,9 @@ export interface AudioEngineOptions {
   readonly volumes?: MixerVolumes;
   /** Creates the `AudioContext` - override in tests with a fake. Default the real Web Audio context. */
   readonly createContext?: ContextFactory;
+  /** Waited for before `createContext`, by a page that asks for the output device first instead of
+   *  letting the creation hold the main thread. Absent, the context is created within the gesture. */
+  readonly outputReady?: () => Promise<void>;
   /** `createContext` answers one context that outlives this engine, for every engine of the page:
    *  {@link WebAudioEngine.close} then takes this engine's mix off it instead of closing it. */
   readonly sharedContext?: boolean;
@@ -211,6 +214,7 @@ export class WebAudioEngine {
   private readonly baseUrl: string;
   private readonly musicBaseUrl: string;
   private readonly createContext: ContextFactory;
+  private readonly outputReady: (() => Promise<void>) | null;
   private readonly sharedContext: boolean;
   private readonly fetchBytes: FetchBytes;
   private readonly soundQuality: SoundQuality;
@@ -287,6 +291,7 @@ export class WebAudioEngine {
     this.musicBaseUrl = options.musicBaseUrl ?? DEFAULT_MUSIC_BASE_URL;
     this.volumes = clampedVolumes(options.volumes ?? DEFAULT_VOLUMES);
     this.createContext = options.createContext ?? webAudioContextFactory;
+    this.outputReady = options.outputReady ?? null;
     this.sharedContext = options.sharedContext ?? false;
     this.fetchBytes = options.fetchBytes ?? httpFetchBytes;
     this.now = options.now ?? performanceNow;
@@ -318,6 +323,8 @@ export class WebAudioEngine {
    * thread, which has blocked it for seconds on some machines.
    */
   async resume(): Promise<void> {
+    if (this.outputReady !== null && this.ctx === null && this.enabled && !this.closed)
+      await this.outputReady();
     if (this.closed) return;
     if (!this.enabled && this.ctx === null) {
       this.startOnUnmute = true;
