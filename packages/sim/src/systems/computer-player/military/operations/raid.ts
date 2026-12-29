@@ -1,10 +1,14 @@
 import {
   AttackOrder,
   aiControlEntity,
+  Building,
   ComputerOperations,
   ComputerStrategy,
+  DefenceMode,
+  diplomacyStance,
   Engagement,
   type OperationEndReason,
+  Owner,
   type RaidOperation,
   WaveMarch,
 } from '../../../../components/index.js';
@@ -14,10 +18,13 @@ import { Rng } from '../../../../core/rng.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance, nodeManhattan } from '../../../../nav/halfcell.js';
 import { moduleBeatDue } from '../../../ai-shared/cadence.js';
+import { threatWatchNodes } from '../../../ai-shared/military/defence/threat.js';
+import { wallDistanceWithin } from '../../../ai-shared/military/defence/walls.js';
 import { stanceOrder } from '../../../ai-shared/military/stance.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { isTravelling } from '../../../movement/nav-state.js';
+import { houseNationOf, shelterCapacityOf } from '../../../readviews/index.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import { seatBarracksOf } from '../../base.js';
 import { computerProfileOf } from '../../difficulty.js';
@@ -26,10 +33,9 @@ import type { RaidCadence } from '../../strategy/military.js';
 import { seatNationLean } from '../../strategy/nation-lean.js';
 import { GATHER_TOWN_CLEARANCE_HEX } from '../march/route.js';
 import { lightlyRaided } from '../raid-hold.js';
-import { bandPoints, gatheredAt, homeOf, isAlive, leadNode, readyAtHome } from './band.js';
+import { bandPoints, gatheredAt, homeOf, isAlive, leadNode, readyAtHome, walkTo } from './band.js';
 import { enter, NEVER_READY, type OperationEnv, type OperationHandler } from './lifecycle.js';
 import { openPlainRaid, stepPlainRaid } from './plain-raid.js';
-import { alarmedHouseNear } from './plain-raid-target.js';
 import {
   chooseRaiders,
   endPassiveStance,
@@ -64,8 +70,9 @@ import {
 
 // The hard seat's raid (owner ruling), the lower levels' being `plain-raid.ts`: it puts an enemy town under
 // pressure, and a kill is a bonus. A small band of quick men swings out to the side of the base clear of its
-// bows, falls on one worker or lone soldier together, and runs before the answer reaches it, towards the seat's
-// own men. A band that is still whole comes back at the town from elsewhere. Every figure below is authored.
+// bows, shows itself where the alarm stops the most people or falls on one worker or lone soldier together, and
+// runs before the answer reaches it, towards the seat's own men. A band that is still whole comes back at the
+// town from elsewhere. Every figure below is authored.
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -73,6 +80,12 @@ const SECONDS_PER_MINUTE = 60;
 const RAID_STAY_MEN = 2;
 /** The part of the free men at home a raid may take: the main attack is not to wait for its men. */
 const RAID_ARMY_SHARE = { num: 1, den: 3 } as const;
+/** How near its spot a band that shows itself to a town stands: a step nearer the houses shoot it, a step
+ *  farther they take nobody in. */
+const RAID_SHOW_RADIUS_NODES = 2;
+/** How many of the seat's decisions it shows itself at one spot, a minute: a town that has not come out by
+ *  then may not have rung at all, which the band stands too far off to see. */
+const RAID_SHOW_DECISIONS = 12;
 /** How near a waypoint counts as there, read ahead of the band's stop so it walks on without one, and the
  *  share of the band that has to be. */
 const RAID_PASS_RADIUS_NODES = 16;
@@ -179,7 +192,7 @@ function recallReason({ ctx, orders }: OperationEnv, op: RaidOperation): Operati
  *  ({@link outweighed}), or an alarmed enemy house it sees with the band in its reach. */
 function answerTo(env: OperationEnv, sight: RaidSight, band: RaidBand): OperationEndReason | null {
   if (outweighed(sight, band, RAID_ANSWER_RADIUS_HEX)) return 'outmatched';
-  return alarmedHouseNear(env.world, env.ctx, env.seat, band.at) ? 'defenceMode' : null;
+  return alarmedHouseNear(env, band.at) ? 'defenceMode' : null;
 }
 
 /** Whether the enemy fighters it sees within `radius` map points of the band come to more than
@@ -194,6 +207,21 @@ function pointsAbout({ fighters }: RaidSight, at: HalfCellNode, radius: number):
   let points = 0;
   for (const f of fighters) if (hexDistance(f.at, at) <= radius) points += f.points;
   return points;
+}
+
+/** Whether `seat` sees an enemy building in defence mode with `centre` in the reach of its bows, reckoned from
+ *  the walls: a band that shows itself stands a step out of it on purpose. Costs the buildings in defence
+ *  mode. */
+function alarmedHouseNear({ world, ctx, terrain, seat }: OperationEnv, centre: HalfCellNode): boolean {
+  for (const e of world.query(DefenceMode, Owner)) {
+    const other = world.get(e, Owner).player;
+    if (other === seat || diplomacyStance(world, seat, other) !== 'enemy') continue;
+    const node = anchorNodeOf(world, e);
+    if (node === null || !playerSeesNode(ctx.fog, seat, node.hx, node.hy)) continue;
+    const bow = threatWatchNodes(ctx, houseNationOf(ctx.content, world.get(e, Building)));
+    if (wallDistanceWithin(world, ctx, terrain, e, bow, centre.hx, centre.hy) !== null) return true;
+  }
+  return false;
 }
 
 /** Whether `at` lies past the ground an enemy town's men follow a raider to, as far as the seat knows their
@@ -246,16 +274,18 @@ function strike(env: OperationEnv, op: RaidOperation, victim: Prey): PlayerComma
 }
 
 /** The next sting: a new target at most {@link RAID_NEXT_NODES} off, not about `shunned`, and the way to it, or
- *  null with none. From the first on, the raid counts as out on the enemy's ground. */
+ *  null with none; a band that `strikesFirst` stood at the last one for nothing. From the first on, the raid counts
+ *  as out on the enemy's ground. */
 function seek(
   env: OperationEnv,
   op: RaidOperation,
   band: RaidBand,
   sight: RaidSight,
   shunned: HalfCellNode,
+  strikesFirst = false,
 ): PlayerCommand[] | null {
   const { world, ctx, terrain, seat } = env;
-  const hunt = { ...huntOf(env, waveOut(env) !== null), withinNodes: RAID_NEXT_NODES, shunned };
+  const hunt = { ...huntOf(env, waveOut(env) !== null), withinNodes: RAID_NEXT_NODES, shunned, strikesFirst };
   const pick = pickRaidTarget(world, ctx, terrain, seat, band, sight, hunt);
   if (pick === null) return null;
   if (op.state !== 'acting') enter(op, 'acting', ctx.tick);
@@ -357,11 +387,44 @@ function nextMove(env: OperationEnv, op: RaidOperation, band: RaidBand, sight: R
     const next = shaken ? seek(env, op, band, sight, op.waypoints[0] ?? targetNode(op)) : null;
     return next ?? runOn(env, op, band, sight, there);
   }
+  const shows = showsItself(env, op);
+  if (there && shows && standsOn(env, op)) return show(env, op);
   const barred = !there && lastLeg && !moved && standsStill(env, op);
   if (!there && !barred)
     return lastLeg && moved ? walkBand(env, op.members, targetNode(op), true) : walkOn(env, op);
-  const next = seek(env, op, band, sight, targetNode(op));
+  const next = seek(env, op, band, sight, targetNode(op), there && shows);
   return next ?? withdraw(env, op, op.killed > 0 ? 'enoughStruck' : 'nothingToStrike');
+}
+
+/** Whether the band is out to set off a town's alarm: its target is a house that takes people in. */
+function showsItself({ world, ctx, seat }: OperationEnv, op: RaidOperation): boolean {
+  const { entity, owner } = op.target;
+  if (entity === null || owner === null || isAlive(world, entity)) return false;
+  const { seen, remembered } = believedBuildings(world, ctx, seat, owner);
+  const type = seen.includes(entity)
+    ? world.get(entity, Building).buildingType
+    : remembered.find((b) => b.entity === entity)?.buildingType;
+  return type !== undefined && shelterCapacityOf(ctx.content, type) > 0;
+}
+
+/** Whether a band about its show spot goes on there: while it still walks up, then for
+ *  {@link RAID_SHOW_DECISIONS}, which its leg counts. */
+function standsOn(env: OperationEnv, op: RaidOperation): boolean {
+  const spot = targetNode(op);
+  const up = op.members.some((e) => {
+    const at = nodeOfEntity(env.world, e);
+    return at !== null && nodeManhattan(at, spot) <= RAID_SHOW_RADIUS_NODES;
+  });
+  if (!up) return !standsStill(env, op);
+  op.leg++;
+  return op.leg - op.waypoints.length <= RAID_SHOW_DECISIONS;
+}
+
+/** The band stands at the rim of the town, until its answer comes, somebody is at hand to strike or its time is
+ *  up. */
+function show(env: OperationEnv, op: RaidOperation): PlayerCommand[] {
+  if (op.state !== 'acting') enter(op, 'acting', env.ctx.tick);
+  return walkTo(env.world, op.members, targetNode(op), 'moveUnit', false, RAID_SHOW_RADIUS_NODES);
 }
 
 /** The person a raid is on its way to moves on: the last leg leads to where the seat sees him now. Whether he
@@ -510,6 +573,7 @@ function huntOf({ world, ctx, seat }: OperationEnv, alongWave: boolean): RaidHun
   return {
     side: FLANK_SIDES[roll.int(FLANK_SIDES.length)] ?? null,
     withinNodes: null,
+    strikesFirst: false,
     shunned: null,
     pinned: pinned ?? null,
   };

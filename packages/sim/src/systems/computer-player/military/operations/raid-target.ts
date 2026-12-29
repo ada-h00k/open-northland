@@ -38,8 +38,8 @@ import {
   rememberedBuildings,
 } from '../../knowledge/intel/index.js';
 import { isLiveFighter, unitPoints } from '../points.js';
-import { type AlarmHouse, alarmHousesOf, underFire } from './raid-houses.js';
-import { type Cover, type FlankSide, raidRoute } from './raid-route.js';
+import { type AlarmHouse, alarmHousesOf, showSpots, underFire } from './raid-houses.js';
+import { type Cover, type FlankSide, onSide, raidRoute } from './raid-route.js';
 
 // Where a raid strikes and how it gets there: what the seat sees or remembers of the enemy's economy,
 // scored against what it believes defends it. Every figure is authored; the source basis is the owner's
@@ -68,6 +68,12 @@ export const RAID_ECONOMY_BUILDING_VALUE = 60;
 const RAID_FALLEN_TICKS = 10 * 60 * TICKS_PER_SECOND;
 const RAID_FALLEN_RADIUS_NODES = 40;
 const RAID_FALLEN_COST = 60;
+/** What each person an alarm takes indoors is worth, for a raid that shows itself at the edge of a town
+ *  (authored): a headquarters' thirty somewhat more than one person caught in the open. */
+const RAID_PLACE_VALUE = 5;
+/** What a spot on the side of the town the raid was drawn is worth more to show itself at (authored): the
+ *  next raid comes from elsewhere. */
+const RAID_SHOW_SIDE_BONUS = 40;
 /** How near a house that shoots a target lies at the heart of a base, in map points, and what that costs
  *  (measured: raids that near killed a third as often): its people are indoors and its army out before the
  *  band strikes. */
@@ -356,15 +362,19 @@ export function preyNear(
 
 /** Whether a band of `points` may strike at `at`: out of every bow's reach, and the fighters about it,
  *  counting one struck at himself, come to no more than {@link RAID_FAIR_SHARE} of the band. */
-export function fairGround({ shooters, fighters }: RaidSight, at: HalfCellNode, points: number): boolean {
-  if (underFire(shooters, at)) return false;
-  const guards = fighterPointsNear(fighters, at, RAID_GUARD_RADIUS_NODES);
-  return guards * RAID_FAIR_SHARE.den <= points * RAID_FAIR_SHARE.num;
+export function fairGround(sight: RaidSight, at: HalfCellNode, points: number): boolean {
+  return !underFire(sight.shooters, at) && weaklyGuarded(sight, at, points);
 }
 
 /** Whether `at` lies at the heart of a base. */
 function atHeart({ shooters }: RaidSight, at: HalfCellNode): boolean {
   return shooters.some((house) => hexDistance(house.at, at) <= RAID_HEART_REACH_HEX);
+}
+
+/** Whether the fighters a band of `points` sees about `at` come to at most {@link RAID_FAIR_SHARE} of it. */
+function weaklyGuarded({ fighters }: RaidSight, at: HalfCellNode, points: number): boolean {
+  const guards = fighterPointsNear(fighters, at, RAID_GUARD_RADIUS_NODES);
+  return guards * RAID_FAIR_SHARE.den <= points * RAID_FAIR_SHARE.num;
 }
 
 /** The ground a band of `points` keeps its way clear of: the reach of every bow, and the berth of every
@@ -402,9 +412,12 @@ export interface RaidHunt {
   readonly side: FlankSide | null;
   /** The farthest one lies, for a band already out; null for none. */
   readonly withinNodes: number | null;
-  /** The spot the band could not get to, found nobody at or was driven off, left out with what lies about it;
-   *  null for none. */
+  /** The spot the band could not get to, stood at or found nobody at, or was driven off, left out with what lies
+   *  about it; null for none. */
   readonly shunned: HalfCellNode | null;
+  /** Whether it shows itself at the edge of a town ({@link showSpots}) only where nothing can be struck: a town that
+   *  did not come out at a show is struck at next. */
+  readonly strikesFirst: boolean;
   /** The enemy the seat's wave is out against, struck from another side at the same time; else null. */
   readonly pinned: number | null;
 }
@@ -412,10 +425,11 @@ export interface RaidHunt {
 /**
  * The best target for the `seat`'s band and the way to it: of an enemy player seat (no map-scripted one), a
  * person it sees out in the open or an enemy economy building it believes stands, on the band's land, on
- * {@link fairGround}, with a way clear of every {@link raidCovers}. Scored by value, more where more people
- * work, less by trip length, at the heart of a base and near the seat's men fallen of late; the highest
- * positive score, ties to the lower entity id. Costs the enemies' people, fighters and believed buildings, and
- * at most {@link RAID_ROUTE_TRIES} route searches.
+ * {@link fairGround}, or a spot to show itself at ({@link showSpots}), with a way clear of every
+ * {@link raidCovers}. Scored by value, more where more people work, less by trip length, at the heart of a
+ * base and near the seat's men fallen of late; the highest positive score, ties to the lower entity id.
+ * Costs the enemies' people, fighters and believed buildings, the show spots of their alarm houses, and at
+ * most {@link RAID_ROUTE_TRIES} route searches.
  */
 export function pickRaidTarget(
   world: World,
@@ -428,7 +442,7 @@ export function pickRaidTarget(
 ): RaidPick | null {
   const land = terrain.componentOf(terrain.nodeAtClamped(band.at.hx, band.at.hy));
   if (land === NO_COMPONENT) return null;
-  const candidates: { entity: Entity; owner: number; at: HalfCellNode; value: number }[] = [];
+  const candidates: { entity: Entity; owner: number; at: HalfCellNode; value: number; show: boolean }[] = [];
   for (const owner of enemiesOf(world, seat)) {
     // Owner ruling: a raid hurts a player's production, never a map-scripted seat's camps.
     if (isScriptedEconomySeat(world, owner)) continue;
@@ -440,30 +454,43 @@ export function pickRaidTarget(
       const others = Math.min((crowds.get(crowdKey(at)) ?? 1) - 1, RAID_CROWD_MAX);
       const still = isTravelling(world, entity) ? 0 : RAID_STILL_BONUS;
       const value = RAID_PREY_VALUE + others * RAID_CROWD_BONUS + still + pinned;
-      candidates.push({ entity, owner, at, value });
+      candidates.push({ entity, owner, at, value, show: false });
     }
     for (const { entity, at } of economyBuildingsOf(world, ctx, seat, owner))
-      candidates.push({ entity, owner, at, value: RAID_ECONOMY_BUILDING_VALUE + pinned });
+      candidates.push({ entity, owner, at, value: RAID_ECONOMY_BUILDING_VALUE + pinned, show: false });
+    for (const { at, house, places } of showSpots(terrain, sight.shooters, owner, land)) {
+      const about = prey.filter((p) => hexDistance(p.at, at) <= RAID_CROWD_NODES).length;
+      const drawn = hunt.side !== null && onSide(band.at, baseOf(world, owner) ?? at, hunt.side, at);
+      const value =
+        places * RAID_PLACE_VALUE +
+        Math.min(about, RAID_CROWD_MAX) * RAID_CROWD_BONUS +
+        (drawn ? RAID_SHOW_SIDE_BONUS : 0) +
+        pinned;
+      candidates.push({ entity: house, owner, at, value, show: true });
+    }
   }
   const fallen = fallenOfLate(world, ctx, seat);
   const ranked = candidates
-    .flatMap(({ entity, owner, at, value }) => {
+    .flatMap(({ entity, owner, at, value, show }) => {
       const trip = nodeManhattan(band.at, at);
       if (hunt.withinNodes !== null && trip > hunt.withinNodes) return [];
       if (hunt.shunned !== null && nodeManhattan(hunt.shunned, at) <= RAID_CROWD_NODES) return [];
       const grave = fallen.some((f) => nodeManhattan(f, at) <= RAID_FALLEN_RADIUS_NODES);
-      const risk = (grave ? RAID_FALLEN_COST : 0) + (atHeart(sight, at) ? RAID_HEART_COST : 0);
+      const risk = (grave ? RAID_FALLEN_COST : 0) + (!show && atHeart(sight, at) ? RAID_HEART_COST : 0);
       const score = value - Math.floor(trip / RAID_NODES_PER_POINT) - risk;
-      return score > 0 ? [{ entity, owner, at, score }] : [];
+      return score > 0 ? [{ entity, owner, at, score, show }] : [];
     })
-    .sort((a, b) => b.score - a.score || a.entity - b.entity);
+    .sort(
+      (a, b) =>
+        (hunt.strikesFirst ? Number(a.show) - Number(b.show) : 0) || b.score - a.score || a.entity - b.entity,
+    );
   const covers = raidCovers(sight, band.points);
   const closed: HalfCellNode[] = [];
-  for (const { entity, owner, at, score } of ranked) {
+  for (const { entity, owner, at, score, show } of ranked) {
     if (closed.length >= RAID_ROUTE_TRIES) return null;
     if (terrain.componentOf(terrain.nodeAtClamped(at.hx, at.hy)) !== land) continue;
     if (closed.some((c) => nodeManhattan(c, at) <= RAID_CROWD_NODES)) continue;
-    if (!fairGround(sight, at, band.points)) continue;
+    if (!(show ? weaklyGuarded(sight, at, band.points) : fairGround(sight, at, band.points))) continue;
     const way = raidRoute(terrain, band.at, at, covers, baseOf(world, owner), hunt.side);
     if (way !== null && !way.underFire)
       return { target: { hx: at.hx, hy: at.hy, entity, owner }, score, waypoints: way.waypoints };
