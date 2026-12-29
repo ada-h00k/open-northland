@@ -341,7 +341,7 @@ export const deContent = {
     'melee-chase': {
       title: 'Verfolgung im Nahkampf',
       summary:
-        'Wikinger mit Schwert und Speer schlagen nach Bogenschützen, die gerade davongehen: Ein Hieb trifft ein Ziel bis zu zwei Hexfelder außerhalb der Waffenreichweite.',
+        'Wikinger mit Schwert und Speer schlagen nach Bogenschützen, die gerade davongehen: Ein Hieb trifft ein Ziel bis zu zwei Hexfelder außerhalb der Waffenreichweite. Auf der letzten Bahn holt ein Schwertkämpfer in Schuhen einen Bogenschützen ein.',
     },
     crossbow: {
       title: 'Armbrust',

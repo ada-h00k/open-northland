@@ -14,20 +14,28 @@ import {
   MoveGoal,
   Owner,
   PathFollow,
+  type PathFollowState,
   PathRequest,
   PathRoute,
   PlayerOrder,
+  Position,
+  pathLegTicks,
   Rider,
+  type RouteStops,
   Settler,
   Stance,
   StandIn,
   Stranded,
+  stopX,
+  stopY,
   TrainingOrder,
 } from '../../components/index.js';
+import { fx } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { forEachRingNode } from '../../nav/halfcell.js';
 import { nearestUnblockedNode } from '../../nav/nearest.js';
 import { type NodeId, StepBuffer, type TerrainGraph } from '../../nav/terrain/index.js';
+import { worldDistance } from '../../nav/world-metric.js';
 import type { SystemContext } from '../context.js';
 import { routeRegions } from '../footprint/index.js';
 import { walkBlockMask } from '../footprint/walk-block-mask.js';
@@ -36,6 +44,7 @@ import { isMarching } from '../movement/march/marching.js';
 import {
   clearNavState,
   endWalk,
+  isHeldInPlace,
   isTravelling,
   onNodeCentre,
   redirectRoute,
@@ -96,6 +105,10 @@ const CONTACT_SLOT_CHOICES = 6;
  * the instant it steps into reach. Approximation (source basis "Combat chase / repath cadence").
  */
 export const REPATH_CADENCE = 8;
+
+/** How many ticks before its route after a walking target ends a chaser re-aims it, so routing's answer comes
+ *  while it still walks. Authored. */
+const ROUTE_END_LEAD_TICKS = 2;
 
 /**
  * How long a machine seat's attack-move rests its aggression after a refused chase it found no wall to
@@ -263,10 +276,11 @@ function routeDelivered(world: World, e: Entity): boolean {
 /**
  * Advance an owned combatant on `enemy` it can't yet reach with `reach`. It keeps an {@link Engagement}
  * marker so the PlannerSystem leaves the unit to combat, and re-issues a {@link MoveGoal} toward an
- * {@link approachCell} at most every {@link REPATH_CADENCE} ticks; between repaths it follows its live
- * route and the distance-based swing check catches it the instant it steps into reach. A refused route is
- * stood out for a cadence; an ordered unit whose route cannot resolve gives the order up at once. A building
- * target's wall list lets a chaser whose nearest face is fully manned encircle to a free face it walks to.
+ * {@link approachCell} every {@link REPATH_CADENCE} ticks, and as its route after a walking target runs
+ * out ({@link pursuitRunsOut}); between repaths it follows its live route and the distance-based swing check
+ * catches it the instant it steps into reach. A refused route is stood out for a cadence; an ordered unit
+ * whose route cannot resolve gives the order up at once. A building target's wall list lets a chaser whose
+ * nearest face is fully manned encircle to a free face it walks to.
  *
  * A chaser routing stood in short of its cell strikes an enemy it reaches from there ({@link
  * enemyUnitInReach}), else waits and looks again on its stride: a melee chaser behind a fully taken front of
@@ -381,7 +395,8 @@ export function chase(
 
   const travelling = isTravelling(world, e);
   // Still closing on a live route, or standing out a refused one's cadence: don't re-path.
-  if (ctx.tick < engagement.repathAt && (travelling || engagement.stall !== undefined)) return false;
+  const closing = travelling && !pursuitRunsOut(world, ctx, e, enemy);
+  if (ctx.tick < engagement.repathAt && (closing || engagement.stall !== undefined)) return false;
   // A man waiting at the front holds his node and looks again on his stride.
   if (engagement.waiting === true && !travelling && !onStride(ctx.tick, e, REPATH_CADENCE)) return false;
 
@@ -660,6 +675,37 @@ function routeEndsWithin(
 ): boolean {
   const end = world.tryGet(e, PathRoute)?.nodes.at(-1);
   return end !== undefined && hexNodeDistance(terrain, end, node) <= radius;
+}
+
+/**
+ * Whether the route `e` walks ends within {@link ROUTE_END_LEAD_TICKS} while `enemy` walks on. Such a route is
+ * often one step long, so a halt at its end costs a faster chaser all it gains on that step.
+ */
+function pursuitRunsOut(world: World, ctx: SystemContext, e: Entity, enemy: Entity): boolean {
+  const follow = world.tryGet(e, PathFollow);
+  const route = world.tryGet(e, PathRoute);
+  if (follow === undefined || route === undefined || follow.index !== route.nodes.length - 1) return false;
+  // A leg not yet begun has no cost, and a held one never ends.
+  if (follow.legCost === 0 || isHeldInPlace(world, e, ctx.tick)) return false;
+  return legEndsWithin(world, ctx, e, follow, route, ROUTE_END_LEAD_TICKS) && isTravelling(world, enemy);
+}
+
+/** Whether the begun last leg of `route` takes `e` at most `ticks` more. One begun between two nodes keeps the
+ *  pace of a whole step, so its cost does not tell its length. */
+function legEndsWithin(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  follow: Readonly<PathFollowState>,
+  route: Readonly<RouteStops>,
+  ticks: number,
+): boolean {
+  if (follow.legPace === undefined) return follow.legCost - pathLegTicks(follow, ctx.tick) <= ticks;
+  const stop = route.nodes[follow.index];
+  if (stop === undefined) return false;
+  const p = world.get(e, Position);
+  const left = worldDistance(p.x, p.y, stopX(route.width, stop), stopY(route.width, stop));
+  return left <= fx.mul(follow.legPace, fx.fromInt(ticks));
 }
 
 /** The claims of a man far off, who holds no place at the target yet. */

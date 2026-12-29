@@ -275,11 +275,11 @@ describe('golden: a seeded fight over the extracted weapon and armor rows', () =
     '171:died:5',
     '177:shot:12>11:1981',
     '288:hit:11>12:2892',
-    '293:shot:14>13:3806',
-    '299:hit:13>14:4358',
+    '292:shot:14>13:3805',
+    '298:hit:13>14:4357',
     '306:shot:12>11:1723',
-    '365:hit:11>12:2468',
-    '383:shot:12>11:1415',
+    '382:hit:11>12:2385',
+    '400:shot:12>11:1432',
   ];
 
   it('holds every core invariant on every tick', () => {
@@ -289,7 +289,7 @@ describe('golden: a seeded fight over the extracted weapon and armor rows', () =
   it('matches the golden final state hash', () => {
     // Moves on any intentional combat change, including a new shape of the stored swing that leaves the
     // hit trace alone; name the change in the commit that moves it.
-    expect(combat().hash).toBe('fac1b8ee');
+    expect(combat().hash).toBe('f58183b9');
   });
 
   it('matches the golden hit trace', () => {

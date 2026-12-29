@@ -339,7 +339,7 @@ export const plContent = {
     'melee-chase': {
       title: 'Pościg wręcz',
       summary:
-        'Wikingowie z mieczem i włócznią zamachują się na odchodzących łuczników: cios trafia cel, który odszedł najwyżej o dwa hexy poza zasięg broni.',
+        'Wikingowie z mieczem i włócznią zamachują się na odchodzących łuczników: cios trafia cel, który odszedł najwyżej o dwa hexy poza zasięg broni. Na ostatnim torze miecznik w butach dogania łucznika.',
     },
     crossbow: {
       title: 'Kusza',

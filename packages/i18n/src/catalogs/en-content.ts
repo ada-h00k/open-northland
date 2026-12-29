@@ -343,7 +343,7 @@ export const enContent = {
     'melee-chase': {
       title: 'Melee chase',
       summary:
-        "Viking swordsmen and spearmen swing at bowmen who are just walking away: a blow lands on a target up to two hexes out of the weapon's reach.",
+        "Viking swordsmen and spearmen swing at bowmen who are just walking away: a blow lands on a target up to two hexes out of the weapon's reach. In the last lane a swordsman in shoes catches up with a bowman.",
     },
     crossbow: {
       title: 'Crossbow',

@@ -342,7 +342,7 @@ export const itContent = {
     'melee-chase': {
       title: 'Inseguimento in mischia',
       summary:
-        "Vichinghi con spada e lancia colpiscono arcieri che si stanno allontanando: il colpo va a segno se il bersaglio è uscito dalla portata dell'arma di due esagoni al massimo.",
+        "Vichinghi con spada e lancia colpiscono arcieri che si stanno allontanando: il colpo va a segno se il bersaglio è uscito dalla portata dell'arma di due esagoni al massimo. Nell'ultima corsia uno spadaccino con le scarpe raggiunge un arciere.",
     },
     crossbow: {
       title: 'Balestra',
