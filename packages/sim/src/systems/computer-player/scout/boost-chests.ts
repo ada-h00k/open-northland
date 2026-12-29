@@ -11,7 +11,6 @@ import {
   mapBriefOf,
   missionRecords,
   missionStateExists,
-  type Operation,
   Position,
 } from '../../../components/index.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
@@ -30,7 +29,7 @@ import { scoutDanger } from './danger.js';
 
 // The chests a map's script watches to boost whole seats once, for a few minutes (owner ruling: used at the
 // right moment, not at once). A speed boost is for the band setting out to take the area the map rewards
-// holding, a needs boost for the band fighting there.
+// holding, a needs boost for the band fighting there. A seat no map rewards so opens one like any other chest.
 
 /** The fewest men of a band a boost is spent on, and the fewest once the seat stops waiting for the best use
  *  (authored): the area's guards stop a smaller one, boost or not. */
@@ -71,17 +70,17 @@ function watchedChest(world: World, boost: ChestBoost): Pick<BoostErrand, 'chest
   return null;
 }
 
-/** The boosts of a map whose script runs. */
-function boostsOf(world: World, ctx: SystemContext): readonly ChestBoost[] {
+/** The boosts of a map whose script runs that `player`'s seat has a moment for: it wins by holding an area. */
+function boostsOf(world: World, ctx: SystemContext, player: number): readonly ChestBoost[] {
   const boosts = chestBoostsOf(ctx);
-  return boosts.length > 0 && missionStateExists(world) ? boosts : [];
+  return boosts.length > 0 && missionStateExists(world) && wonByHolding(ctx, player)?.reward ? boosts : [];
 }
 
 /** Whether the script watches the wooden chest at `at` to boost some seats, so `player`'s scout does not open
  *  it in passing, as one below hard does. A magical one the druid opens as he finds it (approximation: no map
  *  ties a boost to one). */
 export function isBoostChest(world: World, ctx: SystemContext, player: number, at: HalfCellNode): boolean {
-  return holdsAboveAll(world, player) && boostsOf(world, ctx).some((boost) => watches(boost, at));
+  return holdsAboveAll(world, player) && boostsOf(world, ctx, player).some((boost) => watches(boost, at));
 }
 
 /** The seats of `player`'s side `boost` helps: what an enemy it helps too is up to, the seat could not know. */
@@ -113,22 +112,6 @@ function openerOf(
   return best;
 }
 
-function operationsOf(world: World, seat: number): readonly DeepReadonly<Operation>[] {
-  const carrier = aiControlEntity(world, seat);
-  const state = carrier === null ? undefined : world.tryGet(carrier, ComputerOperations);
-  return state?.operations.filter((op) => isOperationOpen(op) && op.state !== 'withdrawing') ?? [];
-}
-
-/** The least time a win by holding takes, in ticks, for the first seat of the map that can win so; zero on a
- *  map that pays nobody again and again. */
-function raceTicksOf(world: World, ctx: SystemContext): number {
-  for (const { player } of mapBriefOf(world)?.seats ?? []) {
-    const reward = wonByHolding(ctx, player)?.reward;
-    if (reward) return reward.checks * reward.everyTicks;
-  }
-  return 0;
-}
-
 /** Whether a hold's band is on its way into its area: walking there, not to a gathering point short of it, or
  *  sent in lately. */
 function goesIn(ctx: SystemContext, op: DeepReadonly<HoldOperation>): boolean {
@@ -150,27 +133,24 @@ function fightsOn(world: World, ctx: SystemContext, op: DeepReadonly<HoldOperati
   return fighting * FIGHTING_ONE_IN >= men && (late || pressed * PRESSED_ONE_IN >= men);
 }
 
-/** Whether `boost` serves `op` now: a wave as it marches, a hold as {@link BoostUse} says. */
+/** Whether `boost` serves the hold `op` now, as {@link BoostUse} says. */
 function serves(
   world: World,
   ctx: SystemContext,
   boost: ChestBoost,
-  op: DeepReadonly<Operation>,
+  op: DeepReadonly<HoldOperation>,
   late: boolean,
 ): boolean {
   if (op.members.length < (late ? BOOST_LATE_BAND_MEN : BOOST_BAND_MEN)) return false;
-  if (op.kind !== 'hold') return op.state === 'moving' || late;
   if (boost.use === 'stand') return fightsOn(world, ctx, op, late);
   return goesIn(ctx, op) || (late && op.state === 'acting');
 }
 
 /**
- * How near the moment of `boost` is: `soon` while a band it is for is out or, for a boost used as a band sets
- * out, a seat is strong enough to send one. The band is the seat's hold where the map rewards it for holding an
- * area, else also the wave it sends out, which gets any boost as it leaves (approximation). The operations of
- * every seat of `side` count alike, since the boost is theirs too. The moment waits for the best use until
- * the race is due: the time a rival who went in as the peace ended needs to win. From then on the next band
- * gets it (owner ruling: a boost is never left unused).
+ * How near the moment of `boost` is: `soon` while a band sent to hold the area is out or, for a boost used as a
+ * band sets out, a seat is strong enough to send one. The holds of every seat of `side` count alike, since the
+ * boost is theirs too. The moment waits for the best use until the race is due: the time a rival who went in as
+ * the peace ended needs to win. From then on the next band gets it (owner ruling: a boost is never left unused).
  */
 function momentOf(
   world: World,
@@ -179,15 +159,16 @@ function momentOf(
   boost: ChestBoost,
 ): 'far' | 'soon' | 'now' {
   let soon = false;
-  const raceTicks = raceTicksOf(world, ctx);
   for (const seat of side) {
-    const hold = wonByHolding(ctx, seat);
-    const late = ctx.tick >= militaryDeadlineTick(world, ctx, seat) + raceTicks;
-    if (boost.use === 'march' || hold === null)
+    const reward = wonByHolding(ctx, seat)?.reward;
+    if (!reward) continue;
+    const late = ctx.tick >= militaryDeadlineTick(world, ctx, seat) + reward.checks * reward.everyTicks;
+    if (boost.use === 'march')
       soon ||= ownedFightersOf(world, ctx.content, seat).length >= BOOST_READY_FIGHTERS;
-    for (const op of operationsOf(world, seat)) {
-      const wave = op.kind === 'assault' || op.kind === 'landing';
-      if (op.kind !== 'hold' && !(wave && hold === null)) continue;
+    const carrier = aiControlEntity(world, seat);
+    const state = carrier === null ? undefined : world.tryGet(carrier, ComputerOperations);
+    for (const op of state?.operations ?? []) {
+      if (op.kind !== 'hold' || !isOperationOpen(op) || op.state === 'withdrawing') continue;
       soon = true;
       if (serves(world, ctx, boost, op, late)) return 'now';
     }
@@ -204,7 +185,7 @@ function momentOf(
 export function boostErrandOf(world: World, ctx: SystemContext, player: number): BoostErrand | null {
   const { terrain } = ctx;
   if (terrain === undefined) return null;
-  for (const boost of boostsOf(world, ctx)) {
+  for (const boost of boostsOf(world, ctx, player)) {
     const side = sideOf(world, player, boost);
     if (openerOf(world, terrain, side, boost) !== player) continue;
     const found = watchedChest(world, boost);
