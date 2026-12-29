@@ -1,10 +1,9 @@
 import { Building, BuildOrderPause, UnderConstruction, Upgrading } from '../../../components/index.js';
-import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { isAllocatableMan } from '../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../context.js';
-import { isTowerType } from '../../readviews/buildings.js';
+import { isTowerBuilding } from '../../readviews/buildings.js';
 import { isServedConstructionSite } from '../../settlers/targets/index.js';
 import { type ComputerProfile, computerProfileOf } from '../difficulty.js';
 import { SITES_GROW_FROM_TICKS } from '../game-phase.js';
@@ -84,9 +83,7 @@ export function ringApart(profile: ComputerProfile): boolean {
 
 /** Whether `e` is a new tower site of a ring, not a standing tower rising a tier. */
 export function ringTowerSite(world: World, ctx: SystemContext, e: Entity): boolean {
-  if (world.has(e, Upgrading)) return false;
-  const type = contentIndex(ctx.content).buildings.get(world.get(e, Building).buildingType);
-  return type !== undefined && isTowerType(type);
+  return !world.has(e, Upgrading) && isTowerBuilding(world, ctx, e);
 }
 
 /** Whether the housing lane's home sites all stand beyond the clock's sites (authored): on a profile that

@@ -28,6 +28,7 @@ export {
   isSchoolType,
   isTempleFuel,
   isTempleSupply,
+  isTowerBuilding,
   isTowerType,
   isWallBuilding,
   prayerSiteOf,

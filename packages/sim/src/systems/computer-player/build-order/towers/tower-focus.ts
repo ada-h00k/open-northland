@@ -1,9 +1,8 @@
-import { Building, ownerOf, Upgrading } from '../../../../components/index.js';
-import { contentIndex } from '../../../../core/content-index.js';
+import { ownerOf, Upgrading } from '../../../../components/index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
-import { isTowerType } from '../../../readviews/index.js';
+import { isTowerBuilding } from '../../../readviews/index.js';
 import { isServedConstructionSite } from '../../../settlers/targets/index.js';
 import { computerProfileOf } from '../../difficulty.js';
 import { peaceDeadlineTick } from '../../military/deadline.js';
@@ -17,13 +16,11 @@ const FOCUS_TOWERS_UNDER_PEACE = 1;
 /** The tower site of a hard seat's among `owned` that all its builders go to, or null: a tower shut while it rises
  *  to its next tier, else the first open site while fewer stand than the seat needs soon. */
 export function towerFocusSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
-  const index = contentIndex(ctx.content);
   let site: Entity | null = null;
   let shut: Entity | null = null;
   let standing = 0;
   for (const e of owned) {
-    const type = index.buildings.get(world.get(e, Building).buildingType);
-    if (type === undefined || !isTowerType(type)) continue;
+    if (!isTowerBuilding(world, ctx, e)) continue;
     if (world.has(e, Upgrading)) shut ??= e;
     if (isBuilt(world, e) || world.has(e, Upgrading)) standing++;
     else if (site === null && isServedConstructionSite(world, ctx.content, e)) site = e;

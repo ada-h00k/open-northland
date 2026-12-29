@@ -1,13 +1,12 @@
 import type { BuildingType } from '@open-northland/data';
-import { Building, type GoodsLine } from '../../../../components/index.js';
-import { contentIndex } from '../../../../core/content-index.js';
+import type { GoodsLine } from '../../../../components/index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { isRangedFighter } from '../../../ai-shared/military/census.js';
 import { builtTowers, garrisonSlots } from '../../../ai-shared/military/defence/posts.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
-import { isTowerType } from '../../../readviews/index.js';
+import { isTowerBuilding } from '../../../readviews/index.js';
 import { computerProfileOf } from '../../difficulty.js';
 import { homeStockOf } from '../../home-stock.js';
 import { seatBillsOf } from '../../seat-bills.js';
@@ -100,12 +99,6 @@ function postsOf(world: World, ctx: SystemContext, owned: readonly Entity[]): nu
 }
 
 /** How many of `owned` are finished towers. */
-export function standingTowers(world: World, ctx: SystemContext, owned: readonly Entity[]): number {
-  const index = contentIndex(ctx.content);
-  let standing = 0;
-  for (const e of owned) {
-    const type = index.buildings.get(world.get(e, Building).buildingType);
-    if (type !== undefined && isTowerType(type) && isBuilt(world, e)) standing++;
-  }
-  return standing;
+function standingTowers(world: World, ctx: SystemContext, owned: readonly Entity[]): number {
+  return owned.filter((e) => isTowerBuilding(world, ctx, e) && isBuilt(world, e)).length;
 }

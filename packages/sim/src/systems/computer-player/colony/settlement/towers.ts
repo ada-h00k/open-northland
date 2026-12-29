@@ -1,9 +1,8 @@
-import { Building, playerPlacementTribes } from '../../../../components/index.js';
-import { contentIndex } from '../../../../core/content-index.js';
+import { playerPlacementTribes } from '../../../../components/index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { buildingEnabled } from '../../../progression/index.js';
-import { isTowerType, nationTowers } from '../../../readviews/index.js';
+import { isTowerBuilding, nationTowers } from '../../../readviews/index.js';
 import type { ColonyEnv, ColonyView } from '../env.js';
 import { COLONY_TOWERS_LEAST, recentThreat } from './garrison.js';
 
@@ -33,11 +32,7 @@ function towerId(env: ColonyEnv): string | null {
 
 /** How many of `buildings` are towers, sites included. */
 function towersOf(env: ColonyEnv, buildings: readonly Entity[]): number {
-  const index = contentIndex(env.ctx.content);
-  return buildings.filter((e) => {
-    const type = index.buildings.get(env.world.get(e, Building).buildingType);
-    return type !== undefined && isTowerType(type);
-  }).length;
+  return buildings.filter((e) => isTowerBuilding(env.world, env.ctx, e)).length;
 }
 
 /** The towers the colony still lacks ({@link colonyTowerCount}), each a row of its plan. */

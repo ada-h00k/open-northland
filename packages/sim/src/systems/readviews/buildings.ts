@@ -42,6 +42,12 @@ export function isTowerType(type: Pick<BuildingType, 'id' | 'kind' | 'workers'>)
   return combatClassOfType(type) === 'tower';
 }
 
+/** Whether `e` is a building {@link isTowerType}, its site included. */
+export function isTowerBuilding(world: World, ctx: SystemContext, e: Entity): boolean {
+  const b = world.tryGet(e, Building);
+  return b !== undefined && buildingCombatClass(ctx, b.buildingType) === 'tower';
+}
+
 /** A standing building of the {@link BuildingCombatClass} `'wall'`. */
 export function isWallBuilding(world: World, ctx: SystemContext, e: Entity): boolean {
   const b = world.tryGet(e, Building);

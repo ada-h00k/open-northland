@@ -1,4 +1,4 @@
-import { Building, diplomacyStance, mapBriefOf } from '../../../../components/index.js';
+import { diplomacyStance, mapBriefOf } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import { intSqrt } from '../../../../core/fixed.js';
 import type { Entity, World } from '../../../../ecs/world.js';
@@ -7,7 +7,7 @@ import { HALF_ROW_PX, NODE_STEP_PX } from '../../../../nav/node-circle.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
-import { isTowerType } from '../../../readviews/buildings.js';
+import { isTowerBuilding, isTowerType } from '../../../readviews/buildings.js';
 import { seatBaseOf } from '../../base.js';
 import { minutesToTicks } from '../../game-phase.js';
 import {
@@ -238,13 +238,11 @@ function frontLine(
   const across = (x: number, y: number): number =>
     Math.trunc(((y - base.hy) * HALF_ROW_PX * hx - (x - base.hx) * NODE_STEP_PX * hy) / length);
   const stepPx = FRONT_LINE_DEPTH_NODES * NODE_STEP_PX;
-  const index = contentIndex(ctx.content);
   let farthest = 0;
   let widest = 0;
   for (let i = 0; i < owned.length; i++) {
     const e = owned[i] as Entity;
-    const type = index.buildings.get(world.get(e, Building).buildingType);
-    if (type !== undefined && isTowerType(type)) continue;
+    if (isTowerBuilding(world, ctx, e)) continue;
     const node = anchorNodeOf(world, e);
     if (node === null) continue;
     if (depthFrom === undefined) farthest = Math.max(farthest, ahead(node.hx, node.hy));

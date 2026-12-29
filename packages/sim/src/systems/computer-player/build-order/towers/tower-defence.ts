@@ -20,6 +20,7 @@ import { upgradeBarred } from '../../../footprint/index.js';
 import {
   type HouseKey,
   houseLookOf,
+  isTowerBuilding,
   isTowerType,
   placingHouse,
   shelterCapacityOf,
@@ -37,7 +38,7 @@ import { seatSpotAcceptor } from '../ground/plots.js';
 import { type BuildReach, buildReach } from '../ground/reach.js';
 import { baseWalkTest } from '../ground/spot-walk.js';
 import type { DefenceWants } from '../order/entries.js';
-import { WANTS_TOWER_BUILDING } from '../order/military-line.js';
+import { RING_TOWER_BUILDING, WANTS_TOWER_BUILDING } from '../order/military-line.js';
 import { seatDefenceFirst, seatTuning } from '../order/seat-order.js';
 import { raisedTower } from './nation-towers.js';
 import { towerWish } from './tower-wish.js';
@@ -246,12 +247,10 @@ export function towersWanted(
   player: number,
   owned: readonly Entity[],
 ): number | null {
-  const coverage = { wants: OPENING_DEFENCE, building: RING_TOWER_ID };
+  const ringTower = raisedTower(ctx.content, seatNation(world, player), RING_TOWER_BUILDING);
+  const coverage = { wants: OPENING_DEFENCE, building: ringTower?.id ?? RING_TOWER_BUILDING };
   return towerScan(world, ctx, player, owned, coverage)?.wish ?? null;
 }
-
-/** The tower the seat's rings raise (`../order/military-line.ts`). */
-const RING_TOWER_ID = 'tower_00';
 
 type TowerWants = { readonly wants: DefenceWants; readonly building: string };
 
@@ -271,7 +270,7 @@ function towerScan(
   const ground = scanGround(world, ctx, player, owned, anchor, coverage.building);
   const { circles, reach, ways } = ground;
   const wish = scheduledTowers(world, ctx, player) ?? ground.wish;
-  const capped = wish !== null && countTowers(world, ctx, owned) >= wish;
+  const capped = wish !== null && owned.filter((e) => isTowerBuilding(world, ctx, e)).length >= wish;
   const targets = capped ? [] : defenceTargets(world, ctx, player, owned, coverage, anchor, ground);
   return { circles, reach, ways, wish, targets };
 }
@@ -359,7 +358,7 @@ function scanGround(
 function townHouses(world: World, ctx: SystemContext, owned: readonly Entity[]): HalfCellNode[] {
   const nodes: HalfCellNode[] = [];
   for (const e of owned) {
-    const node = isTower(world, ctx, e) ? null : anchorNodeOf(world, e);
+    const node = isTowerBuilding(world, ctx, e) ? null : anchorNodeOf(world, e);
     if (node !== null) nodes.push(node);
   }
   return nodes;
@@ -409,15 +408,6 @@ function* defenceTargets(
     if (node === null || defenceCircleOf(ctx, world.get(e, Building), node) !== null) continue;
     yield target(node, facing.has(e) || beyond(node));
   }
-}
-
-function countTowers(world: World, ctx: SystemContext, owned: readonly Entity[]): number {
-  return owned.filter((e) => isTower(world, ctx, e)).length;
-}
-
-function isTower(world: World, ctx: SystemContext, e: Entity): boolean {
-  const type = contentIndex(ctx.content).buildings.get(world.get(e, Building).buildingType);
-  return type !== undefined && isTowerType(type);
 }
 
 /**

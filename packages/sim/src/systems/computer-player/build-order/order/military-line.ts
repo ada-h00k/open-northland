@@ -25,6 +25,9 @@ const ECONOMY_SAFE: StepHold = {
   ],
 };
 
+/** The tower the first ring and the settled one raise. */
+export const RING_TOWER_BUILDING = 'tower_00';
+
 /** The tower the filled ring raises: the lower tier, whose bill is mostly stone and wood. */
 export const FILLED_TOWER_BUILDING = 'tower_00';
 
@@ -139,7 +142,7 @@ export const MILITARY_LINE: BuildLine = {
     // them.
     {
       kind: 'towerCoverage',
-      building: 'tower_00',
+      building: RING_TOWER_BUILDING,
       lane: true,
       holdUntil: {
         kind: 'all',
@@ -166,7 +169,7 @@ export const MILITARY_LINE: BuildLine = {
     // first ring's pace. A filled settlement with no room for a tower holds the lane, not the line.
     {
       kind: 'towerCoverage',
-      building: 'tower_00',
+      building: RING_TOWER_BUILDING,
       defence: SETTLED_DEFENCE,
       lane: true,
       holdUntil: ECONOMY_SAFE,

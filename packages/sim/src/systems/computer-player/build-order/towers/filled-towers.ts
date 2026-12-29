@@ -4,7 +4,7 @@ import type { Entity, World } from '../../../../ecs/world.js';
 import { goodTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
-import { isTowerType } from '../../../readviews/buildings.js';
+import { isTowerBuilding } from '../../../readviews/buildings.js';
 import { wantedInputsOf } from '../../../stores/index.js';
 import { seatNation } from '../../herd.js';
 import { homeStockOf } from '../../home-stock.js';
@@ -35,13 +35,7 @@ export function filledTowersWait(
   owned: readonly Entity[],
 ): boolean {
   if (!roomFilled(world, player)) return true;
-  const index = contentIndex(ctx.content);
-  let towers = 0;
-  for (const e of owned) {
-    const type = index.buildings.get(world.get(e, Building).buildingType);
-    if (type !== undefined && isTowerType(type)) towers++;
-  }
-  if (towers >= FILLED_TOWERS_CAP) return true;
+  if (owned.filter((e) => isTowerBuilding(world, ctx, e)).length >= FILLED_TOWERS_CAP) return true;
   const tower = raisedTower(ctx.content, seatNation(world, player), FILLED_TOWER_BUILDING);
   if (tower === undefined) return true;
   const spareOnly = new Set<number>();
