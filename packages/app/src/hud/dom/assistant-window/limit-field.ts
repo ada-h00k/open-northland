@@ -10,8 +10,8 @@ export function limitFromText(text: string): number | null {
   return Number.isFinite(typed) ? Math.min(MAX, Math.max(MIN, typed)) : null;
 }
 
-/** A typed percent; `onChange` receives each percent in the range as it is typed, and one out of it brought
- *  into it once the field is left. */
+/** A typed percent; `onChange` receives it, brought into the range, once the field is left by Enter or a press
+ *  elsewhere. Escape leaves it as it was. */
 export interface LimitField {
   readonly element: HTMLElement;
   update(percent: number, enabled: boolean): void;
@@ -27,7 +27,7 @@ export function createLimitField(
   const field = element('label', 'on-asst-limit');
   setTip(field, tip);
   const input = quietTextField(element('input', ''));
-  // A number input would keep the arrow keys that pan the map.
+  // A number input would step on the up and down arrows, which pan the map.
   input.type = 'text';
   input.inputMode = 'numeric';
   input.maxLength = MAX_DIGITS;
@@ -46,13 +46,10 @@ export function createLimitField(
     if (entered) input.select();
     entered = false;
   });
-  // A press on the map keeps the field focused, so waiting for a `change` could lose the number.
   input.addEventListener('input', () => {
     entered = false;
     const digits = input.value.replace(/\D/g, '');
     if (digits !== input.value) input.value = digits;
-    const percent = limitFromText(digits);
-    if (percent !== null && percent === Number(digits)) onChange(percent);
   });
   input.addEventListener('blur', () => {
     const percent = limitFromText(input.value);
@@ -60,7 +57,10 @@ export function createLimitField(
     input.value = shown;
   });
   input.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') input.value = shown;
+    if (event.key === 'Escape') {
+      event.stopPropagation(); // the game's Escape would drop the selection
+      input.value = shown;
+    }
     if (event.key === 'Enter' || event.key === 'Escape') input.blur();
   });
   return {

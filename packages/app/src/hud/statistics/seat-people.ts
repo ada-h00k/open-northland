@@ -107,8 +107,8 @@ function practicePcts(ent: SnapshotEntity, slowdown: number): ReadonlyMap<number
   return new Map([...practice].map(([job, points]) => [job, systems.practicePercent(points, slowdown)]));
 }
 
-/** The reader over the session's latest snapshot, by each seat's experience limit: one walk over the seat's settlers per call, so a caller
- *  asks only while it shows them and not every frame. */
+/** The reader over the session's latest snapshot, by each seat's experience limit: one walk over the seat's
+ *  settlers per call, so a caller asks only while it shows them and not every frame. */
 export function snapshotPeople(
   snapshot: () => WorldSnapshot,
   content: ContentSet,
