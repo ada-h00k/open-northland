@@ -114,7 +114,7 @@ export function recipeAt(
 }
 
 /**
- * Whether the seat's stock (stores, shelves, hands, heaps in reach) holds the inputs of one cycle of
+ * Whether the seat's stock (stores, shelves, hands, heaps in reach) holds the whole inputs of one cycle of
  * `good` at `type`: each input's recipe amount, or while the worker already has the good `selected`, a
  * unit of each, so a cycle half fed keeps its man through the band. True for a good without a recipe or
  * inputs, as a vehicle built on its yard.
@@ -130,7 +130,7 @@ export function inputsInStock(
   if (recipe === undefined) return true;
   return recipe.inputs.every(
     (input) =>
-      supply.units(input.goodType) - (reserve.get(input.goodType) ?? 0) >= (selected ? 1 : input.amount),
+      supply.wholeUnits(input.goodType) - (reserve.get(input.goodType) ?? 0) >= (selected ? 1 : input.amount),
   );
 }
 
@@ -140,7 +140,7 @@ export function heldBack(stock: InputStock, type: BuildingType, good: number): b
   return (
     recipeAt(stock, type, good)?.inputs.some((input) => {
       const held = reserve.get(input.goodType) ?? 0;
-      return held > 0 && supply.units(input.goodType) - held < input.amount;
+      return held > 0 && supply.wholeUnits(input.goodType) - held < input.amount;
     }) === true
   );
 }

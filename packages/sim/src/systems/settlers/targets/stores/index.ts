@@ -17,5 +17,6 @@ export {
   strandedPile,
   unclaimedGoodsAt,
   unclaimedStockOf,
+  WHOLE_UNITS,
 } from './stock.js';
 export { storageAtMinimum, storageBelowMinimum, storageLendable } from './storage-reserve.js';

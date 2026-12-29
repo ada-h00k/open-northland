@@ -705,6 +705,7 @@ function stockReads(world: World, ctx: SystemContext, player: number, reads: Sea
   return {
     typeOf: (id) => goodTypeByContentId(ctx.content, id)?.typeId,
     units: (good) => supply.units(good),
+    wholeUnits: (good) => supply.wholeUnits(good),
     consumers: (good) => supply.plannedConsumers(good),
     earned,
     readying: () => !militaryWaits(world, ctx, player, BARRACKS_LEAD_TICKS),

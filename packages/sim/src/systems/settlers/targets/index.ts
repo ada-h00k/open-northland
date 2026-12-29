@@ -46,5 +46,6 @@ export {
   strandedPile,
   unclaimedGoodsAt,
   unclaimedStockOf,
+  WHOLE_UNITS,
 } from './stores/index.js';
 export { boundWorkplaceTarget, interactionCell, jobAtomics } from './workplaces.js';

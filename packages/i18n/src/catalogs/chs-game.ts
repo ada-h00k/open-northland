@@ -1336,7 +1336,7 @@ export const chsGame = {
       stockTabs: '物资类别',
       stockEmpty: '此类别中没有物资',
       stockRow: '{good}：{amount} / {capacity}',
-      stockOpened: '其中一件已用过，剩余 {percent}%',
+      stockOpened: '一件已用过，剩余 {percent}%',
       stockWaiting: '{good}：有工人在等它',
       stockFull: '{good}：货架已满，生产停止',
       home: '家用物资',

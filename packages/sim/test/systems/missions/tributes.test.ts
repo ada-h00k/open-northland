@@ -1,8 +1,16 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Building, missionRecords, Stockpile, tributeSlot } from '../../../src/components/index.js';
+import {
+  Building,
+  missionRecords,
+  openedDegreeAt,
+  Stockpile,
+  setOpenedDegree,
+  setStockAmount,
+  tributeSlot,
+} from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { playerCommand, type Simulation } from '../../../src/index.js';
+import { fx, ONE, playerCommand, type Simulation } from '../../../src/index.js';
 import type { HalfCellNode } from '../../../src/nav/halfcell.js';
 import type { MissionDefinition, MissionResultOp } from '../../../src/systems/missions/index.js';
 import { SUCCESSFUL_IF } from '../../../src/systems/missions/index.js';
@@ -39,6 +47,8 @@ const FOOD = 3;
 const BREAD = 7;
 const SAWMILL = 2;
 const WAREHOUSE = 7;
+/** The degree of use of a unit half used up. */
+const HALF_USED = fx.div(ONE, fx.fromInt(2));
 /** A test-local home type that shelves wood. */
 const HOME = 90;
 /** The wood every test headquarters is placed holding, beside the goods its spec names. */
@@ -238,6 +248,22 @@ describe('the open tributes a payer owes', () => {
     place(short, { type: WAREHOUSE, at: ELSEWHERE, goods: [{ good: PLANK, amount: 2 }] });
     short.run(LOAD_PASS);
     expect(short.openTributes(OWNER)[0]?.payable).toBe(false);
+  });
+
+  it('counts no part-used unit toward a demand, and pays with the whole ones beside it', () => {
+    const sim = tributeSim([create(), demand(WOOD, HQ_WOOD)]);
+    place(sim, { type: HEADQUARTERS });
+    sim.run(LOAD_PASS);
+    const [store] = houses(sim, HEADQUARTERS);
+    if (store === undefined) throw new Error('no headquarters');
+    setOpenedDegree(sim.world, store, WOOD, HALF_USED);
+    expect(sim.openTributes(OWNER)[0]).toMatchObject({ demands: [{ onHand: HQ_WOOD - 1 }], payable: false });
+
+    setStockAmount(sim.world, store, WOOD, HQ_WOOD + 1);
+    pay(sim);
+    expect(sim.openTributes(OWNER)).toEqual([]);
+    expect(stockAt(sim, HEADQUARTERS, WOOD)).toBe(1);
+    expect(openedDegreeAt(sim.world, store, WOOD)).toBe(HALF_USED);
   });
 
   it("counts a workplace's product and never the inputs delivered to it", () => {

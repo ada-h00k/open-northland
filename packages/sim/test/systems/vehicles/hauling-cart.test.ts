@@ -542,6 +542,25 @@ describe('the cart as a work tool', () => {
     expect(checkInvariants(s.world, s.content)).toEqual([]);
   });
 
+  it('lifts the part-used unit left of a heap before it takes the cart up', () => {
+    const s = sim();
+    const hq = placeHouse(s, HQ_AT);
+    const { porter } = postedPorterWithCart(s, hq);
+    expect(runUntil(s, TAKE_TICKS, () => s.world.get(porter, HaulingCart).taken)).toBeGreaterThan(0);
+    dropPile(s, WOOD, PILE_AT, 2);
+    const pile = [...s.world.query(Stockpile)].find((e) => e !== hq && stockOf(s, e, WOOD) > 0);
+    if (pile === undefined) throw new Error('setup: a pile');
+    setOpenedDegree(s.world, pile, WOOD, fx.div(fx.fromInt(1), fx.fromInt(4)));
+    expect(runUntil(s, TRIP_TICKS, () => haulingCartUnits(s.world, porter, WOOD) === 1)).toBeGreaterThan(0);
+    let takenUp = false;
+    const inHand = (): boolean => {
+      takenUp ||= s.world.get(porter, HaulingCart).taken;
+      return s.world.tryGet(porter, Carrying)?.degreeOfUse !== undefined;
+    };
+    expect(runUntil(s, TRIP_TICKS, inHand)).toBeGreaterThan(0);
+    expect(takenUp).toBe(false);
+  });
+
   it('delivers a good the hold has no line for out of its hands', () => {
     const s = sim();
     const store = placeHouse(s, HQ_AT, WAREHOUSE_TYPE);

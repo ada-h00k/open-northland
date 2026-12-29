@@ -231,8 +231,8 @@ export function strandedPlainPile(
 }
 
 /** The `openedBelow` of a taker that uses a unit up as a whole one, such as a recipe, a site or a trade: a
- *  store's opened unit is no source for it. */
-const WHOLE_UNITS = ZERO;
+ *  store's opened unit is no source for it. The default of every search here. */
+export const WHOLE_UNITS = ZERO;
 
 /** The `openedBelow` of a taker that takes a part-used unit as it is: one that will wear it, or bring it home
  *  to a store. */
@@ -248,7 +248,7 @@ function unitsFor(world: World, store: Entity, goodType: number, openedBelow: Fi
 }
 
 /** Units of `goodType` at `store` not yet promised to a settler walking to it, and no more than its
- *  owner's storage minimum lets go. The opened one counts when used less than `openedBelow`, by default never. */
+ *  owner's storage minimum lets go. The opened one counts when used less than `openedBelow`. */
 export function unclaimedStockOf(
   world: World,
   ctx: ContentContext,
@@ -262,9 +262,9 @@ export function unclaimedStockOf(
   return Math.min(unclaimed, storageLendable(world, ctx, store, goodType, supply));
 }
 
-/** A good filter admitting the goods `store` may give up, part-used ones too, beyond what walkers claimed there and its
- *  owner's storage minimum holds back, or undefined when neither binds, so a scan over such a store
- *  builds no closure. */
+/** A good filter admitting the goods `store` may give up, part-used ones too, beyond what walkers claimed
+ *  there and its owner's storage minimum holds back, or undefined when neither binds, so a scan over such a
+ *  store builds no closure. */
 export function unclaimedGoodsAt(
   world: World,
   ctx: ContentContext,
@@ -327,8 +327,6 @@ export function nearestStoreHolding(
     bands.goodsGate(here, owner, gate),
     avoid,
     underFire,
-    undefined,
-    WHOLE_UNITS,
   );
 }
 
@@ -348,7 +346,7 @@ export function nearestStoreHoldingAny(
   gate?: SpatialGate,
   avoid?: (cell: NodeId) => boolean,
   underFire: PilesUnderFire = 'pass-over',
-  openedBelow: Fixed = ANY_UNITS,
+  openedBelow: Fixed = WHOLE_UNITS,
 ): NearestByCell<number> | null {
   let goodsGate: SpatialGate | undefined;
   let best: NearestByCell<number> | null = null;
@@ -393,7 +391,7 @@ export function nearestStoreHoldingWithin(
   underFire: PilesUnderFire = 'pass-over',
   /** {@link storeLendVerdicts} of this good, owner and `underFire`, for a caller asking for many fetchers. */
   verdicts?: StoreLends,
-  openedBelow: Fixed = ANY_UNITS,
+  openedBelow: Fixed = WHOLE_UNITS,
 ): Entity | null {
   return (
     nearestLender(
@@ -484,7 +482,7 @@ export function storesHoldingRanked(
   const goodsGate = bands.goodsGate(here, owner, gate);
   const filed = storesFiledNear(holders, owner, goodsGate);
   if (filed === 0) return [];
-  const lends = holdsUnclaimed(world, bands.ctx, supply, goodType, owner, WHOLE_UNITS);
+  const lends = holdsUnclaimed(world, bands.ctx, supply, goodType, owner);
   // The ranking orders by entity id too, so the field needs no sort.
   return holders.rankedAmong(narrowedField, filed, here, rank, lends, goodsGate, avoid);
 }
@@ -587,7 +585,7 @@ export function storeHoldingMayLieIn(
     if (bounded && area?.mayAllowNear?.(filed[i + 1] as number, filed[i + 2] as number, slack) !== true) {
       continue;
     }
-    lends ??= holdsUnclaimed(world, bands.ctx, supply, goodType, owner);
+    lends ??= holdsUnclaimed(world, bands.ctx, supply, goodType, owner, ANY_UNITS);
     if (lends(filed[i] as Entity) !== null) return true;
   }
   return false;
@@ -612,7 +610,7 @@ export function nearestStoreHoldingAnywhere(
       .nearest(
         here,
         here,
-        holdsUnclaimed(world, bands.ctx, supply, goodType, owner, WHOLE_UNITS),
+        holdsUnclaimed(world, bands.ctx, supply, goodType, owner),
         undefined,
         avoid,
         ownedBy(world, owner),
@@ -657,7 +655,7 @@ export type PilesUnderFire = 'pass-over' | 'take';
 export type StoreLends = (store: Entity) => typeof QUALIFIES | null;
 
 /**
- * The lend verdict {@link nearestStoreHoldingWithin} asks of each store for `goodType`, a fetcher of
+ * The lend verdict {@link nearestStoreHoldingWithin} asks of each store for `goodType` to wear, a fetcher of
  * `owner` and `underFire`, kept per store. A verdict reads the store, the claims in `supply` and the
  * towers, never the fetcher's place, so a pass sending many fetchers of one owner after one good asks
  * each store once. It holds only while those stay as they are: make a fresh one after any claim.
@@ -676,6 +674,7 @@ export function storeLendVerdicts(
     supply,
     goodType,
     underFire === 'pass-over' ? owner : undefined,
+    ANY_UNITS,
   );
   const known = new Map<Entity, typeof QUALIFIES | null>();
   return (store) => {
@@ -698,7 +697,7 @@ function holdsUnclaimed(
   supply: SupplyTally,
   goodType: number,
   fetcher: number | undefined,
-  openedBelow: Fixed = ANY_UNITS,
+  openedBelow: Fixed = WHOLE_UNITS,
 ): (store: Entity) => typeof QUALIFIES | null {
   let surplusByOwner: Map<number, number> | undefined;
   return (store) => {

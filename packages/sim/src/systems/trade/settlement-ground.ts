@@ -1,4 +1,4 @@
-import { Owner, ownerOf, Stockpile } from '../../components/index.js';
+import { Owner, openedUnitsAt, ownerOf, Stockpile } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { HalfCellNode } from '../../nav/halfcell.js';
 import type { SpatialGate } from '../../nav/node-circle.js';
@@ -29,17 +29,22 @@ export class SettlementGround {
     readonly nodes: Int32Array,
   ) {}
 
-  /** The units of the good, or of a dish of its edible class, the piles hold now. */
+  /** The whole units of the good, or of a dish of its edible class, the piles hold now. */
   units(): number {
     const { world, ctx, good } = this;
-    // Both only rise, so their sum moves with any stock write or pile gone.
+    // Both only rise, so their sum moves with any stock write or pile gone; an opened unit never changes
+    // without one.
     const at = world.componentValueGeneration(Stockpile) + world.componentGeneration(Stockpile);
     if (at === this.unitsAt) return this.held;
     let units = 0;
     for (const pile of this.piles) {
       const amounts = world.tryGet(pile, Stockpile)?.amounts;
       if (amounts === undefined) continue;
-      for (const form of amounts.keys()) if (sameFoodClass(ctx, form, good)) units += amounts.get(form) ?? 0;
+      for (const form of amounts.keys()) {
+        if (sameFoodClass(ctx, form, good)) {
+          units += (amounts.get(form) ?? 0) - openedUnitsAt(world, pile, form);
+        }
+      }
     }
     this.unitsAt = at;
     this.held = units;

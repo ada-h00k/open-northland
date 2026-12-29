@@ -1,5 +1,6 @@
 import type { UiCue } from '@open-northland/audio';
 import type { UiString } from '@open-northland/content/gui/gfx';
+import { partUsedText } from '@open-northland/content/labels';
 import type { ContentSet, EquipCategory } from '@open-northland/data';
 import { compareLabels, formatMessage, goodName, messages } from '@open-northland/i18n';
 import {
@@ -16,7 +17,7 @@ import {
 import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import type { CameraGestures } from '@open-northland/world-view/camera/camera-gestures';
 import { actionLabel } from '../../../hud/action-ring/labels.js';
-import type { EquipSlotRef } from '../../../hud/details-panel/index.js';
+import { type EquipSlotRef, remainingPct } from '../../../hud/details-panel/index.js';
 import { type ChoiceGroup, type ChoiceRow, createChoiceWindow } from '../../../hud/dom/choice-window.js';
 import { enqueueUnitSelection } from '../orders/group.js';
 
@@ -184,13 +185,16 @@ export function mountEquipPicker(opts: EquipPickControllerOptions): EquipPickCon
     dialog.update(groups, caption);
     dialog.show(title, { search });
   };
+  /** The units in reach, with what is left of the best of them when none is whole. */
+  const availableText = ({ available, bestUsed }: EquipPickEntry): string =>
+    bestUsed === undefined ? `${available}` : `${available} ${partUsedText(1, remainingPct(bestUsed))}`;
   const row = (entry: EquipPickEntry, tooltip: (good: string) => string): ChoiceRow => {
     const def = goods.find((g) => g.typeId === entry.goodType);
     const label = def === undefined ? `#${entry.goodType}` : goodName(def);
     return {
       key: String(entry.goodType),
       label,
-      detail: String(entry.available),
+      detail: availableText(entry),
       tooltip: tooltip(label),
       ...(def !== undefined ? { goodId: def.id } : {}),
     };
@@ -210,7 +214,7 @@ export function mountEquipPicker(opts: EquipPickControllerOptions): EquipPickCon
         const copy = messages().hud;
         const rows = sorted(
           entries.map((entry) =>
-            row(entry, (good) => formatMessage(copy.equipPickRow, { good, available: entry.available })),
+            row(entry, (good) => formatMessage(copy.equipPickRow, { good, available: availableText(entry) })),
           ),
         );
         show({ kind: 'slot', settlerId, ref }, [{ label: slotTitle(ref.group), rows }], '', false);
@@ -240,11 +244,11 @@ export function mountEquipPicker(opts: EquipPickControllerOptions): EquipPickCon
                   entry.takers.length < count
                     ? formatMessage(copy.equipPickTakers, {
                         good,
-                        available: entry.available,
+                        available: availableText(entry),
                         takers: entry.takers.length,
                         count,
                       })
-                    : formatMessage(copy.equipPickRow, { good, available: entry.available }),
+                    : formatMessage(copy.equipPickRow, { good, available: availableText(entry) }),
                 ),
               ),
           ),

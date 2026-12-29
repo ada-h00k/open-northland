@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Owner, Stockpile } from '../../../src/components/index.js';
-import { fx, Simulation } from '../../../src/index.js';
+import { Owner, Stockpile, setOpenedDegree, setStockAmount } from '../../../src/components/index.js';
+import { fx, ONE, Simulation } from '../../../src/index.js';
 import { MAX_DIAGNOSTIC_STORES } from '../../../src/systems/readviews/construction-supply.js';
 import { dropGroundPile } from '../../../src/systems/settlers/atomics/effects/goods/piles.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
@@ -38,6 +38,11 @@ describe('constructionSupply', () => {
         { goodType: WOOD, required: 1, delivered: 0, inbound: 0, held: false },
       ],
     });
+    // No builder takes a part-used unit, so one alone is no holding.
+    setStockAmount(sim.world, store, STONE, 1);
+    setOpenedDegree(sim.world, store, STONE, fx.div(ONE, fx.fromInt(2)));
+    const supply = sim.constructionSupply(site);
+    expect(supply?.kind === 'short' && supply.shortfalls.map((line) => line.held)).toEqual([false, false]);
   });
 
   it("counts a neutral pile in the site's reach as holding, and no number beyond it", () => {

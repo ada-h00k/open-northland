@@ -1337,7 +1337,7 @@ export const chtGame = {
       stockTabs: '貨物分類',
       stockEmpty: '此分類中沒有東西',
       stockRow: '{good}：{amount} / {capacity}',
-      stockOpened: '其中一件已用過，剩餘 {percent}%',
+      stockOpened: '一件已用過，剩餘 {percent}%',
       stockWaiting: '{good}：有工人正在等待',
       stockFull: '{good}：貨架已滿，生產停止',
       home: '家居用品',

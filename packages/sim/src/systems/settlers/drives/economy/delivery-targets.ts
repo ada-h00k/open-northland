@@ -22,7 +22,7 @@ export function deliveryTargetFor(plan: PlannerContext, goodType: number, opened
     if (opened && rule.usesUp === true) continue;
     let verdict: DeliveryVerdict;
     if (rule.kind === 'bound') {
-      verdict = rule.resolve(plan, goodType);
+      verdict = rule.resolve(plan, goodType, opened);
     } else {
       area ??= deliverySearchArea(plan);
       verdict = rule.resolve(plan, goodType, area, opened);

@@ -114,7 +114,7 @@ interface LoadScope {
  * walks it over. Between the player's own houses the import marks decide what moves; at a foreign house
  * the chosen agreement does, give first, then take. A trader with fewer than two standing houses, a
  * foreign stop with no valid agreement, or a seat on a vehicle is left to the rungs below; so is a unit in
- * its hands that neither own stop takes, which the delivery rung banks elsewhere. Original
+ * its hands that neither own stop takes, or a load with a part-used one, which the delivery rung banks. Original
  * behavior of the trader's job, except that the original's trader commands its cart and idles without
  * one (owner's choice). The trader carries every unit between the house and the cart, lifting
  * it at the cart and handing it over inside the house (original behavior; the lift at the cart lasts
@@ -124,6 +124,9 @@ interface LoadScope {
 export function planTrader(plan: PlannerContext): boolean {
   const { world, ctx, entity: e } = plan;
   if (!isTrader(world, ctx.content, e) || world.has(e, Rider)) return false;
+  // A hold counts whole units alone, so a load with a part-used one is banked before any trade.
+  const carried = world.tryGet(e, Carrying);
+  if (carried?.degreeOfUse !== undefined) return false;
   if (planShipOrder(plan, waitWithLoad)) return true;
   if (!world.has(e, TradeRoute) || !routeStandsFinished(world, ctx, e)) return false;
   if (world.get(e, TradeRoute).current < 0) world.mut(e, TradeRoute).current = 0;
@@ -137,7 +140,7 @@ export function planTrader(plan: PlannerContext): boolean {
   const hold = traderHoldOf(world, ctx, e);
   // A unit in the hands of a trader with a cart is on its way between the cart and a door; one the cart
   // has no line for, or one held with the cart in hand, goes to the delivery rung first.
-  const inHand = hold.cart === null ? undefined : world.tryGet(e, Carrying);
+  const inHand = hold.cart === null ? undefined : carried;
   if (inHand !== undefined && (!cartStands(world, hold) || !hold.carries(inHand.goodType))) return false;
   const leg = seaLegOf(plan, current);
   if (leg !== null) {
@@ -1047,8 +1050,7 @@ function tallyStock(
 /** The units of `good` a ground pile lends the trader: what no walker claimed there. */
 function pileSpareOf(scope: LoadScope, pile: Entity, good: number): number {
   const form = sourceFormAt(scope.world, scope.ctx, pile, good);
-  if (form === undefined) return 0;
-  return unclaimedStockOf(scope.world, scope.ctx, scope.supply, pile, form);
+  return form === undefined ? 0 : unclaimedStockOf(scope.world, scope.ctx, scope.supply, pile, form);
 }
 
 /** {@link stockedFormAt} of a house; of a ground pile, the lowest good of `good`'s class it holds. */

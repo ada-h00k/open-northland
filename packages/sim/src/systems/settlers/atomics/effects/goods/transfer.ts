@@ -179,12 +179,9 @@ export function pileupIntoStore(world: World, ctx: SystemContext, settler: Entit
   const moved = Math.min(offered, Math.max(0, slot.capacity - have));
   if (moved <= 0) return 0;
   if (opened !== undefined && moved === load.amount) {
-    const openedBefore = openedUnitsAt(world, store, slot.goodType);
-    addStockUnits(world, store, slot.goodType, { amount: moved, degreeOfUse: opened });
+    const added = addStockUnits(world, store, slot.goodType, { amount: moved, degreeOfUse: opened });
     // Two opened units that made one: the uses of a whole unit are gone.
-    const joined =
-      openedBefore > 0 && world.get(store, Stockpile).amounts.get(slot.goodType) !== have + moved;
-    if (joined) recordGearDiscarded(world, ownerOf(world, store), slot.goodType);
+    if (added < moved) recordGearDiscarded(world, ownerOf(world, store), slot.goodType);
     recordGoodsShared(world, ownerOf(world, settler), ownerOf(world, store), slot.goodType, moved);
     shrinkCarry(world, settler, load, moved);
     return moved;

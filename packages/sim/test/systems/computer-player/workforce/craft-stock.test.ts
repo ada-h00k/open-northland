@@ -38,6 +38,7 @@ function reads(
   return {
     typeOf: (id) => GOODS[id],
     units: (good) => stock[good] ?? 0,
+    wholeUnits: (good) => stock[good] ?? 0,
     consumers: (good) => (good === SHORT ? SHORT_CONSUMERS : 0),
     recruits: (need) => recruits[need] ?? 0,
     bareSoldiers: () => 0,

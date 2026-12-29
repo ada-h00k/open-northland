@@ -16,7 +16,9 @@ import {
   Female,
   MISC_EQUIP_SLOTS,
   MoveGoal,
+  OpenedStock,
   Owner,
+  openedDegreeAt,
   PickupClaim,
   Position,
   SettlerProgress,
@@ -529,6 +531,11 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     for (const e of [worn, fresh, strong]) expect(sim.world.get(e, Equipment).tool?.goodType).toBe(TOOL_IRON);
     // Both tools taken off survive off the back, the part-used one with its wear.
     expect(woodenToolsOutsideSlots(sim)).toBe(SPARE_WOODEN + 2);
+    const wear = [
+      ...[...sim.world.query(OpenedStock)].map((e) => openedDegreeAt(sim.world, e, TOOL_WOODEN)),
+      ...[...sim.world.query(Carrying)].map((e) => sim.world.get(e, Carrying).degreeOfUse),
+    ].filter((degree) => degree !== undefined);
+    expect(wear).toEqual([fx.div(fx.fromInt(1), fx.fromInt(4))]);
   });
 
   it('stops dispatching the moment the grant is revoked; an underway errand still finishes', () => {

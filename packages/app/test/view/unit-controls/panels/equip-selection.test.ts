@@ -1,5 +1,12 @@
 import { uiStringLookup } from '@open-northland/content/gui/gfx';
-import type { Entity, PlayerCommand, WorldSnapshot } from '@open-northland/sim';
+import {
+  type Entity,
+  type EquipSelectionPick,
+  fx,
+  ONE,
+  type PlayerCommand,
+  type WorldSnapshot,
+} from '@open-northland/sim';
 import { sandboxContent } from '@open-northland/world/game/sandbox/index';
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { ChoiceGroup } from '../../../../src/hud/dom/choice-window.js';
@@ -84,4 +91,29 @@ it('asks the sim once for the selection and submits one gesture to the takers, m
     },
   ]);
   controller.dispose();
+});
+
+it('tells what is left of the best unit when none in reach is whole', async () => {
+  const content = sandboxContent();
+  const shoes = content.goods.find((row) => row.id === 'shoes')?.typeId;
+  if (shoes === undefined) throw new Error('missing shoes');
+  const bestUsed = fx.div(ONE, fx.fromInt(4));
+  const row = { goodType: shoes, group: 'boots' as const, takers: [1 as Entity] };
+  const detail = async (pick: EquipSelectionPick): Promise<string | undefined> => {
+    const equip = mountEquipPicker({
+      ...shell,
+      content,
+      pickList: async () => [],
+      selectionPicks: async () => [pick],
+      snapshot: () => state(1, 0),
+      enqueue: () => {},
+    });
+    equip.openAll([1]);
+    await vi.waitFor(() => expect(picker.groups).toHaveLength(1));
+    const shown = picker.groups[0]?.rows[0]?.detail;
+    picker.groups = [];
+    return shown;
+  };
+  expect(await detail({ ...row, available: 1, bestUsed })).toBe('1 (75%)');
+  expect(await detail({ ...row, available: 3 })).toBe('3');
 });

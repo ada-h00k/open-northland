@@ -871,7 +871,7 @@ export const enContent = {
     'tool-upgrade': {
       title: 'Swapping tools for better ones',
       summary:
-        'Three extractors holding wooden tools walk to the headquarters for its iron tools, because the assistant replaces wooden tools. The wooden tools go back into the store, the two part-used ones joined into a single one, and the extractor already holding iron stays put.',
+        'Three extractors holding wooden tools walk to the headquarters for its iron tools, because the assistant replaces wooden tools. The wooden tools go back into the store, where the wear of the two part-used ones adds up, and the extractor already holding iron stays put.',
     },
     'assistant-families': {
       title: 'The assistant founds families',

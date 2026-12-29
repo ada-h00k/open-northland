@@ -1466,7 +1466,7 @@ export const plContent = {
     'death-loot': {
       title: 'Polegli żołnierze',
       summary:
-        'Dwa szeregi mieczników wycinają się w polu. Każdy jest ubrany tak samo - krótki miecz, kolczuga, pełny miód pitny i wychodzone do połowy buty - a jego wyposażenie zostaje przy jego kościach: miecz, zbroja, nietknięty miód i używane buty ze swoim zużyciem.',
+        'Dwa szeregi mieczników wycinają się w polu. Każdy jest ubrany tak samo - krótki miecz, kolczuga, pełny miód pitny i wychodzone do połowy buty - a jego wyposażenie zostaje przy jego kościach: miecz, zbroja, nietknięty miód i buty, znoszone tak samo jak przed śmiercią.',
     },
   },
 } as const;

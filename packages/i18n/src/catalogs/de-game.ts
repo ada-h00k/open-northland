@@ -1495,7 +1495,7 @@ export const deGame = {
       stockTabs: 'Warenkategorien',
       stockEmpty: 'Keine Waren dieser Kategorie',
       stockRow: '{good}: {amount} von {capacity}',
-      stockOpened: 'Davon eins gebraucht, noch {percent}%',
+      stockOpened: 'Eins gebraucht, noch {percent}%',
       stockWaiting: '{good}: Ein Arbeiter wartet darauf',
       stockFull: '{good}: Lagerplatz voll, Produktion steht still',
       home: 'Haushalt',

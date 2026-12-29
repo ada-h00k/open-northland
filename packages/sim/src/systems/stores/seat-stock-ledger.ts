@@ -1,7 +1,9 @@
 import {
   Building,
   Carrying,
+  OpenedStock,
   Owner,
+  ownerOf,
   Position,
   Signpost,
   Stockpile,
@@ -159,6 +161,27 @@ class SeatStockLedger {
     this.reseatStaleHeaps();
   }
 
+  /** {@link openedUnitsHeld}. */
+  openedUnits(player: number): Map<number, number> {
+    const units = new Map<number, number>();
+    for (const e of this.world.query(OpenedStock)) {
+      const owner = ownerOf(this.world, e);
+      if (owner === undefined ? !this.heapSeats(e).includes(player) : owner !== player) continue;
+      for (const good of this.world.get(e, OpenedStock).degrees.keys()) {
+        units.set(good, (units.get(good) ?? 0) + 1);
+      }
+    }
+    return units;
+  }
+
+  /** The seats counting ground heap `e`, none for anything else. */
+  private heapSeats(e: Entity): readonly number[] {
+    const p = this.world.tryGet(e, Position);
+    if (p === undefined) return [];
+    const node = nodeOfPosition(p.x, p.y);
+    return this.heapBuckets.get(reachBucketOf(node.hx, node.hy))?.get(e)?.seats ?? [];
+  }
+
   /** {@link stockAtBuildings}, from the buckets around `buildings`. */
   atBuildings(
     player: number,
@@ -281,6 +304,13 @@ const ledgers = new WeakMap<World, SeatStockLedger>();
  */
 export function seatStockOf(world: World, player: number): SeatStock {
   return SeatStockLedger.of(world).stock(player);
+}
+
+/** How many of the units `player`'s {@link SeatStock} counts are part-used, by good: no recipe, site or yard
+ *  takes those. Approximation: one in a settler's hands is left out until he sets it down. Walks every place
+ *  holding a part-used unit. */
+export function openedUnitsHeld(world: World, player: number): ReadonlyMap<number, number> {
+  return SeatStockLedger.of(world).openedUnits(player);
 }
 
 /** The units by good `player`'s {@link SeatStock} counts at its `buildings`: their piles, what they keep

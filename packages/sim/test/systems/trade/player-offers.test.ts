@@ -2,6 +2,7 @@ import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   addPerson,
+  addStockUnits,
   Building,
   Carrying,
   goodsTradedWith,
@@ -376,6 +377,12 @@ describe('player trade offers', () => {
     expect(stockOf(sim, postHouse, PLANK)).toBe(0);
     expect(goodsTradedWith(sim.world, HUMAN, NEIGHBOUR)).toBe(0);
     expect(sim.tradeOffersAt(postHouse)[0]?.remaining).toBe(1);
+
+    // A part-used unit makes no whole one of the pair he owes.
+    addStockUnits(sim.world, postHouse, WOOD, { amount: 1, degreeOfUse: fx.div(ONE, fx.fromInt(2)) });
+    sim.run(RUN_TICKS);
+    expect(stockOf(sim, postHouse, WOOD)).toBe(2);
+    expect(stockOf(sim, postHouse, PLANK)).toBe(0);
 
     sim.world.mut(postHouse, Stockpile).amounts.set(WOOD, 5);
     sim.run(RUN_TICKS);

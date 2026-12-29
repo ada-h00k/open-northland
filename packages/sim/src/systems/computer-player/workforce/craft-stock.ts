@@ -83,6 +83,8 @@ export interface StockReads {
   /** The good type of a stable content id, or undefined where the content has no such good. */
   typeOf(id: string): number | undefined;
   units(good: number): number;
+  /** The {@link units} a recipe or a yard may use up, the part-used ones left out. */
+  wholeUnits(good: number): number;
   /** The planned operators of the seat's built workshops whose recipes consume the good. */
   consumers(good: number): number;
   /** The recruits the seat's assistant counters still have to arm for `need`. */
@@ -245,7 +247,10 @@ function liveWants(
     if (goods.length === 0) continue;
     const target = targetUnits(reads, want.target, goods);
     if (target <= 0) continue;
-    const stock = sumOver(typesOf(reads, want.counts ?? want.goods), (good) => reads.units(good));
+    const forYard = want.target.kind === 'yardBill';
+    const stock = sumOver(typesOf(reads, want.counts ?? want.goods), (good) =>
+      forYard ? reads.wholeUnits(good) : reads.units(good),
+    );
     const held = current.some((selected) => sameGoods(selected, goods));
     const band = Math.max(1, Math.ceil(target / STOCK_BAND_DIVISOR));
     // A want for a single unit is taken up at none.

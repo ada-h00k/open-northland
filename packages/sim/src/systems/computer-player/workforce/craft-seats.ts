@@ -162,7 +162,7 @@ export function seatProducts(
     const fed =
       seat.fedBy === undefined
         ? good !== undefined && choice.fed(good, current.includes(good))
-        : input !== undefined && supply.units(input) > 0;
+        : input !== undefined && supply.wholeUnits(input) > 0;
     return fed ? [seat.good] : seatProducts(choice, current, seat.unfed);
   }
   if ('homeWare' in seat) {
@@ -221,7 +221,7 @@ function yardBillSupplied(choice: SeatChoice, good: GoodType): boolean {
   const crafted = craftedGoods(choice.ctx.content);
   return (choice.bills.get(house) ?? []).every(
     (line) =>
-      choice.supply.units(line.goodType) >= line.amount ||
+      choice.supply.wholeUnits(line.goodType) >= line.amount ||
       !crafted.has(line.goodType) ||
       choice.brews(line.goodType),
   );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addPerson,
+  addStockUnits,
   Building,
   Owner,
   Position,
@@ -80,6 +81,9 @@ describe("a settlement stop's ground", () => {
     const later = pileAt(sim, LATER_PILE_X);
     expect(read().piles).toEqual([first, later]);
     setStockAmount(sim.world, first, WOOD, 1);
+    expect(read().units()).toBe(1 + PILE_WOOD);
+    // A part-used unit is nothing to trade.
+    addStockUnits(sim.world, later, WOOD, { amount: 1, degreeOfUse: fx.div(ONE, fx.fromInt(2)) });
     expect(read().units()).toBe(1 + PILE_WOOD);
     setStockAmount(sim.world, first, WOOD, 0);
     reapEmptyLoosePile(sim.world, first);

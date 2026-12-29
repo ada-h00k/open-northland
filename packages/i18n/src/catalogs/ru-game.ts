@@ -1477,7 +1477,7 @@ export const ruGame = {
       stockTabs: 'Категории товаров',
       stockEmpty: 'Нет товаров этой категории',
       stockRow: '{good}: {amount} из {capacity}',
-      stockOpened: 'Одна единица начата, осталось {percent}%',
+      stockOpened: 'Одна использована, осталось {percent}%',
       stockWaiting: '{good}: рабочий ждёт доставки',
       stockFull: '{good}: место для хранения заполнено, производство остановлено',
       home: 'Домохозяйство',

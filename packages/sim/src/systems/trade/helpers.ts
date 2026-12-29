@@ -55,10 +55,7 @@ interface HelperShift {
  * whatever became of the route, so nothing rides aboard in the hands. Everyone else, and a helper with no
  * work, is left to the rungs below, which stand it by the door.
  */
-export function planShipHelper(
-  plan: PlannerContext,
-  load: { goodType: number; amount: number } | undefined,
-): boolean {
+export function planShipHelper(plan: PlannerContext, load: DeepReadonly<CarriedLoad> | undefined): boolean {
   const { world, ctx, entity: e } = plan;
   const ship = world.tryGet(e, Rider)?.vehicle;
   if (ship === undefined) return false;

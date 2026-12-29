@@ -1409,7 +1409,7 @@ export const enGame = {
       stockTabs: 'Goods categories',
       stockEmpty: 'Nothing of this category',
       stockRow: '{good}: {amount} of {capacity}',
-      stockOpened: 'One of them is part-used: {percent}% left',
+      stockOpened: 'One part-used, {percent}% left',
       stockWaiting: '{good}: a worker waits for it',
       stockFull: '{good}: shelf full, production stops',
       home: 'Household',

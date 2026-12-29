@@ -1,5 +1,6 @@
 import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
+  type CarriedLoad,
   Carrying,
   Chat,
   CurrentAtomic,
@@ -19,7 +20,7 @@ import {
   Sheltering,
   Stance,
 } from '../../../components/index.js';
-import type { Entity, World } from '../../../ecs/world.js';
+import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
 import { doorstepOf, standsAtPost } from '../../conflict/tower-post.js';
@@ -177,11 +178,7 @@ export function planAdult(pass: PlannerPass, e: Entity, settler: SettlerIdentity
 /** A pinned ship's helper with empty hands holds no unit of its run, so a need or an order taking it
  *  gives the run back rather than keep the trader waiting; the helper rung books afresh if it still
  *  works the ship. A loaded helper keeps its booking to finish the trip. Other cargo hands keep theirs. */
-function dropEmptyHandedShipRun(
-  world: World,
-  e: Entity,
-  load: { goodType: number; amount: number } | undefined,
-): void {
+function dropEmptyHandedShipRun(world: World, e: Entity, load: DeepReadonly<CarriedLoad> | undefined): void {
   if (load !== undefined && load.amount > 0) return;
   const ship = world.tryGet(e, Rider)?.vehicle;
   if (ship === undefined) return;
@@ -209,7 +206,7 @@ function planBreak(
   pass: PlannerPass,
   plan: PlannerContext,
   settler: SettlerIdentity,
-  load: { goodType: number; amount: number } | undefined,
+  load: DeepReadonly<CarriedLoad> | undefined,
   hx: number,
   hy: number,
   alert: () => boolean,
@@ -464,7 +461,7 @@ function planEconomy(
   plan: PlannerContext,
   pass: PlannerPass,
   settler: SettlerIdentity,
-  load: { goodType: number; amount: number } | undefined,
+  load: DeepReadonly<CarriedLoad> | undefined,
   hx: number,
   hy: number,
   alert: () => boolean,

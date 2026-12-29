@@ -31,8 +31,8 @@ export interface PlayerLedger extends PlayerTally {
   /** Units a workshop, farm, self-filling house or gatherer brought into the economy. */
   goodsProduced: Map<number, number>;
   /** Units that left the economy: eaten, spent on a recipe, a building, a drill or a tribute, burnt in
-   *  a temple, slaughtered, or gear worn out or thrown away part-used. Gear a settler wears is still in
-   *  the economy: an unused unit comes back off him whole. */
+   *  a temple, slaughtered, or gear worn out or thrown away nearly spent. Gear a settler wears is still
+   *  in the economy: it comes back off him with its wear. */
   goodsConsumed: Map<number, number>;
   /** Of {@link goodsConsumed}, the units used up or thrown away out of an equipment slot. */
   gearSpent: Map<number, number>;
@@ -193,7 +193,8 @@ export function recordGoodsShared(
 /** Units one equipment slot holds. */
 export const GEAR_SLOT_UNITS = 1;
 
-/** Count the unit in one of `player`'s equipment slots consumed: it wore out or was discarded part-used. */
+/** Count one unit of `player`'s gear consumed: it wore out, was discarded nearly spent, or went into
+ *  another part-used one in a store. */
 export function recordGearDiscarded(world: World, player: number | undefined, goodType: number): void {
   recordGoods(world, player, 'goodsConsumed', goodType, GEAR_SLOT_UNITS);
   writeLedger(world, player, (ledger) => addTo(ledger.gearSpent, goodType, GEAR_SLOT_UNITS));

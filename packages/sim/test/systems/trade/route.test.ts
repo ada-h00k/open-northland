@@ -127,6 +127,8 @@ const WOOD_KEPT = 4;
 const HEADQUARTERS_WOOD_ROOM = 150;
 /** Wood marked for a full house: more than one ground stack, were it set down. */
 const WOOD_SENT = 3 * MAX_GROUND_STACK;
+/** The degree of use of a unit half used up. */
+const HALF_USED = fx.div(ONE, fx.fromInt(2));
 /** Planks a trading post holds: a whole number of two-plank batches. */
 const PARTNER_PLANKS = 16;
 
@@ -334,7 +336,6 @@ describe('a trader between its own houses', () => {
     const sim = newSim();
     const near = houseAt(sim, NEAR_X, HUMAN, [[WOOD, 5]]);
     const far = houseAt(sim, FAR_X, HUMAN);
-    const HALF_USED = fx.div(ONE, fx.fromInt(2));
     setOpenedDegree(sim.world, near, WOOD, HALF_USED);
     woodRoute(sim, traderAt(sim, NEAR_X), near, far);
 
@@ -772,6 +773,21 @@ describe('a trader between its own houses', () => {
     expect(stockOf(sim, far, WOOD)).toBeGreaterThan(1);
     expect(stockOf(sim, near, WOOD) + stockOf(sim, far, WOOD) + holdOf(sim, trader, WOOD)).toBe(10);
     expect(sim.traderView(trader)?.cart).toBeNull();
+  });
+
+  it('trades no part-used unit out of its hands, which a store takes with its wear', () => {
+    const sim = newSim();
+    const near = houseAt(sim, NEAR_X, HUMAN);
+    const far = houseAt(sim, FAR_X, HUMAN);
+    const trader = traderOnFoot(sim, NEAR_X);
+    woodRoute(sim, trader, near, far);
+    sim.world.add(trader, Carrying, { goodType: WOOD, amount: 1, degreeOfUse: HALF_USED });
+
+    sim.run(RUN_TICKS);
+
+    expect(sim.world.has(trader, Carrying)).toBe(false);
+    expect([near, far].map((house) => stockOf(sim, house, WOOD)).sort()).toEqual([0, 1]);
+    expect([near, far].map((house) => openedDegreeAt(sim.world, house, WOOD))).toContain(HALF_USED);
   });
 
   it('carries each unit between its handcart and the door, lifting faster at the cart than inside', () => {

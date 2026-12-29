@@ -8,7 +8,7 @@ import {
   wornSlot,
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
-import { ONE, ZERO } from '../../../core/fixed.js';
+import { type Fixed, ZERO } from '../../../core/fixed.js';
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
@@ -21,17 +21,19 @@ import { isHeroJob } from '../../readviews/jobs.js';
 import { equipErrandConfinement, type NavigationLimit, rankFromSpot } from '../../signposts/index.js';
 import type { RankFrom } from '../../spatial/walk-rank.js';
 import { type SupplyTally, shelvesOpened } from '../../stores/index.js';
-import { EQUIP_FETCH_UNITS, isUsed } from '../atomics/effects/goods/index.js';
+import { EQUIP_FETCH_UNITS } from '../atomics/effects/goods/index.js';
 import { atOrWalk, PICKUP_ATOMIC_ID, PILEUP_ATOMIC_ID, startAtomic, startDrop } from '../atomics/start.js';
 import { owedAssistantGrants } from '../planner/assistant-grants.js';
 import { chainRecruitArmor } from '../planner/recruit-arming.js';
-import type { TargetCandidates } from '../targets/index.js';
+import type { NearestByCell, TargetCandidates } from '../targets/index.js';
 import {
+  ANY_UNITS,
   interactionCell,
   nearestStoreFor,
   nearestStoreHoldingAny,
   QUALIFIES,
   storeHoldingMayLieIn,
+  WHOLE_UNITS,
 } from '../targets/index.js';
 import { unreachableGoalVeto } from '../unreachable-goals.js';
 
@@ -152,16 +154,16 @@ function planTakeOff(errand: EquipErrand): boolean {
 /**
  * The `acquire` stage of a wear order: fetch `goodType`, or for food a dish that becomes it, from the
  * nearest reachable store or pile. Nothing reachable to fetch ends the errand rather than parking the
- * settler. A worn unit is swapped for one of the same good only when that is less used. Only a human seat's
- * own order takes a pile under an enemy tower (owner ruling); a computer
- * seat's order passes over it as the assistant's errands do.
+ * settler. A worn unit is swapped for the nearest whole one of the same good, else for the nearest less used
+ * one. Only a human seat's own order takes a pile under an enemy tower (owner ruling); a computer seat's
+ * order passes over it as the assistant's errands do.
  */
 function planFetch(errand: EquipErrand, goodType: number): boolean {
   const { world, ctx, entity, order, here, owner, gate, rank, avoid, targets, supply } = errand;
   const held = wornSlot(world, entity, order.group, order.slot);
   // A part-used unit is still replaced: refetching a worn pair is the swap the menu offers.
   const swaps = held !== null && held.goodType === goodType;
-  if (swaps && !isUsed(held)) return endErrand(errand);
+  if (swaps && held.degreeOfUse === ZERO) return endErrand(errand);
   if (world.has(entity, Carrying)) {
     // An assistant order yields to the rungs below, so the load is delivered rather than dropped and the
     // fetch starts once the hands are free. A player order is urgent enough to set the load down here.
@@ -170,22 +172,25 @@ function planFetch(errand: EquipErrand, goodType: number): boolean {
     return true;
   }
   if (errand.fetches.remaining <= 0) return true; // stands this pass, searches on the next
-  errand.fetches.remaining--;
   const humanOrder = order.issuer === 'player' && owner !== undefined && !isMachinePlayer(world, owner);
   const underFire = humanOrder ? 'take' : 'pass-over';
-  const src = nearestStoreHoldingAny(
-    targets.bands,
-    world,
-    here,
-    rank,
-    sourceFormsOf(ctx.content, goodType),
-    owner,
-    supply,
-    gate,
-    avoid,
-    underFire,
-    swaps ? held.degreeOfUse : ONE,
-  );
+  const nearest = (openedBelow: Fixed): NearestByCell<number> | null => {
+    errand.fetches.remaining--;
+    return nearestStoreHoldingAny(
+      targets.bands,
+      world,
+      here,
+      rank,
+      sourceFormsOf(ctx.content, goodType),
+      owner,
+      supply,
+      gate,
+      avoid,
+      underFire,
+      openedBelow,
+    );
+  };
+  const src = swaps ? (nearest(WHOLE_UNITS) ?? nearest(held.degreeOfUse)) : nearest(ANY_UNITS);
   if (src === null) {
     errand.failedGood = goodType;
     return endErrand(errand);
@@ -312,6 +317,8 @@ function chainAssistantGrant(errand: EquipErrand): boolean | null {
       supply,
       gate,
       avoid,
+      'pass-over',
+      ANY_UNITS,
     );
     if (src === null) continue;
     const live = writableOrder(errand);
@@ -364,10 +371,11 @@ function writableOrder(errand: EquipErrand): EquipOrderState {
 function stowSink(errand: EquipErrand, unit: EquipmentSlot): Entity | null {
   const { world, ctx, here, owner, gate, rank, avoid, targets } = errand;
   const { goodType } = unit;
-  const accepts = isUsed(unit)
-    ? (store: Entity): typeof QUALIFIES | null =>
-        shelvesOpened(world, ctx, store, goodType) ? QUALIFIES : null
-    : undefined;
+  const accepts =
+    unit.degreeOfUse === ZERO
+      ? undefined
+      : (store: Entity): typeof QUALIFIES | null =>
+          shelvesOpened(world, ctx, store, goodType) ? QUALIFIES : null;
   return nearestStoreFor(
     targets.bands,
     world,

@@ -6,13 +6,14 @@ import {
   Position,
   Signpost,
   Stockpile,
+  setOpenedDegree,
   Upgrading,
   WALK_RANGE_NODES,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { fx, Simulation } from '../../../src/index.js';
+import { fx, ONE, Simulation } from '../../../src/index.js';
 import { positionOfNode } from '../../../src/nav/halfcell.js';
-import { seatStockOf } from '../../../src/systems/stores/index.js';
+import { openedUnitsHeld, seatStockOf } from '../../../src/systems/stores/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
@@ -72,6 +73,20 @@ describe('seatStockOf: the one seat-stock rule the summary bar and the AI share'
     expect(stock.units(STONE)).toBe(1);
     expect(stock.exceeds(WOOD, 13)).toBe(true);
     expect(stock.exceeds(WOOD, 14)).toBe(false);
+  });
+
+  it("tells how many of the seat's units are part-used, in its stores and the heaps it reaches", () => {
+    const sim = fixture();
+    const halfUsed = fx.div(ONE, fx.fromInt(2));
+    const places = [
+      houseAt(sim, 10, 10, P0, [[WOOD, 3]]),
+      heapAt(sim, 12, 12, [[WOOD, 2]]),
+      heapAt(sim, 150, 50, [[WOOD, 1]]), // in nobody's reach
+      houseAt(sim, 14, 10, P1, [[WOOD, 7]]),
+    ];
+    for (const place of places) setOpenedDegree(sim.world, place, WOOD, halfUsed);
+    expect(seatStockOf(sim.world, P0).units(WOOD)).toBe(5);
+    expect([...openedUnitsHeld(sim.world, P0)]).toEqual([[WOOD, 2]]);
   });
 
   it('leaves a heap out at exactly the walk range, and opens it from an own post or house alone', () => {

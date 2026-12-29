@@ -49,7 +49,8 @@ export interface TradeStopModel {
   readonly settlementSuspended: boolean;
 }
 
-/** One good an own stop's house stores: its stock table's line with the units it holds now. */
+/** One good an own stop's house stores: its stock table's line with the whole units it holds now, since a
+ *  trader takes no part-used one. */
 export interface TradeStockRow {
   readonly goodType: number;
   readonly goodId?: string;
@@ -182,7 +183,7 @@ function tradeOfferLabel(ctx: UnitPanelModelContext, offer: TradeOffer): string 
   });
 }
 
-/** The goods a house keeps (its type's stock table) with the units it holds now. An upgrading house
+/** The goods a house keeps (its type's stock table) with the whole units it holds now. An upgrading house
  *  keeps them stashed on its `Upgrading` marker while its shelves hold the site's build goods. */
 function houseStock(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, house: number): TradeStockRow[] {
   const ent = entityById(snapshot, house);
@@ -190,12 +191,14 @@ function houseStock(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, house: 
   const upgrading = ent?.components.Upgrading as { savedStock?: unknown } | undefined;
   const stock = upgrading === undefined ? ent?.components.Stockpile : { amounts: upgrading.savedStock };
   const def = buildingDef(ctx, typeId);
-  return stockRows(ctx, def, shelfFactorOf(def, snapshot, ent), stock).map((row) => ({
+  const opened = ent?.components.OpenedStock;
+  const rows = stockRows(ctx, def, shelfFactorOf(def, snapshot, ent), stock, undefined, undefined, opened);
+  return rows.map((row) => ({
     goodType: row.goodType,
     ...(row.goodId !== undefined ? { goodId: row.goodId } : {}),
     label: row.label,
     category: row.category,
-    amount: row.amount,
+    amount: row.openedPct === undefined ? row.amount : row.amount - 1,
     capacity: row.capacity ?? 0,
     ...carriedAsOf(ctx, row.goodType),
   }));

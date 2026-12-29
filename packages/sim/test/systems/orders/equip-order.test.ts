@@ -28,6 +28,7 @@ import {
   setNeedsEnabled,
   setOpenedDegree,
   setSettlerJob,
+  setStockAmount,
   TrainingOrder,
   Upgrading,
 } from '../../../src/components/index.js';
@@ -39,6 +40,7 @@ import { fx, nodeOfPosition, positionOfNode, Simulation } from '../../../src/ind
 import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { equipGood, unequipGood } from '../../../src/systems/orders/index.js';
 import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
+import { setDownAtFeet } from '../../../src/systems/settlers/atomics/effects/goods/piles.js';
 import { EQUIP_FETCH_SEARCHES_PER_PASS } from '../../../src/systems/settlers/planner/pass.js';
 import { hexNodeDistance } from '../../../src/systems/spatial/metric.js';
 import { standingHouse } from '../../fixtures/buildings.js';
@@ -493,9 +495,6 @@ describe('equipGood - fetch, wear, stow the swap-out, walk back', () => {
     const sim = freshSim();
     const settler = ownedSettler(sim, 2, 2);
     setSettlerJob(sim.world, settler, FIGHTER_JOB);
-    // A weapon swap is the fresh-stow shape: boots wear per walked waypoint, so a swapped-out pair
-    // is part-used (destroyed) by the time the settler reaches its replacement; a permanent weapon
-    // arrives at the pile still fresh and stows.
     wear(sim, settler, { weapon: SWORD });
     pileAt(sim, 12, 2, LONG_SWORD, 1);
     const armoury = armouryAt(sim, 6, 4);
@@ -640,6 +639,40 @@ describe('equipGood - fetch, wear, stow the swap-out, walk back', () => {
     expect(wornAfter(20)).toBeLessThan(fx.add(usedPct(20), A_WALK_OF_WEAR));
     expect(wornAfter(70)).toBeLessThan(fx.add(HALF_USED, A_WALK_OF_WEAR));
     expect(wornAfter(70)).toBeGreaterThanOrEqual(HALF_USED);
+  });
+
+  it('swap: a worn pair gives way to a whole one, though a less used one lies nearer', () => {
+    const sim = freshSim();
+    const settler = ownedSettler(sim, 2, 2);
+    wear(sim, settler, { boots: { goodType: SHOES, usedPct: 50 } });
+    const nearer = pileAt(sim, 5, 2, SHOES, 1);
+    setOpenedDegree(sim.world, nearer, SHOES, usedPct(40));
+    pileAt(sim, 12, 2, SHOES, 1);
+
+    sim.enqueueSetup(equip(settler, SHOES));
+    sim.run(ERRAND_TICKS);
+
+    expect(sim.world.get(settler, Equipment).boots?.degreeOfUse).toBeLessThan(A_WALK_OF_WEAR);
+    expect(sim.world.get(nearer, Stockpile).amounts.get(SHOES)).toBe(1);
+  });
+
+  it('swap: keeps the pair he wears when the whole one he came for is gone and a worse one is left', () => {
+    const sim = freshSim();
+    const settler = ownedSettler(sim, 2, 2);
+    wear(sim, settler, { boots: { goodType: SHOES, usedPct: 50 } });
+    const pile = pileAt(sim, 12, 2, SHOES, 2);
+    setOpenedDegree(sim.world, pile, SHOES, usedPct(70));
+    sim.enqueueSetup(equip(settler, SHOES));
+    sim.run(LEAVE_HOME_TICKS);
+    setStockAmount(sim.world, pile, SHOES, 1);
+
+    sim.run(ERRAND_TICKS);
+
+    expect(sim.world.get(settler, Equipment).boots?.degreeOfUse).toBeLessThan(
+      fx.add(HALF_USED, A_WALK_OF_WEAR),
+    );
+    expect(openedDegreeAt(sim.world, pile, SHOES)).toBe(usedPct(70));
+    expect(sim.world.has(settler, EquipOrder)).toBe(false);
   });
 
   it('swap: a FRESH pair of the same good is not fetched twice', () => {
@@ -847,6 +880,38 @@ describe('enlisting - a fighter trade keeps no tool', () => {
     sim.run(30); // the drop atomic sets the freed unit down
     expect(sim.world.has(e, Carrying)).toBe(false);
     expect(groundUnits(sim, TOOL_WOODEN)).toBe(1); // conserved on the ground
+  });
+
+  it('sets part-used tools down in one heap behind a heap of another good, their wear added up', () => {
+    const sim = freshSim();
+    pileAt(sim, 3, 2, SWORD, 1);
+    for (let i = 0; i < 3; i++) {
+      const e = ownedSettler(sim, 3, 2);
+      setDownAtFeet(sim.world, e, { goodType: TOOL_WOODEN, degreeOfUse: usedPct(20) });
+    }
+    const heaps = [...sim.world.query(Stockpile)].map((pile) => [
+      [...sim.world.get(pile, Stockpile).amounts],
+      openedDegreeAt(sim.world, pile, TOOL_WOODEN),
+    ]);
+    expect(heaps).toEqual([
+      [[[SWORD, 1]], ZERO],
+      [[[TOOL_WOODEN, 3]], fx.mulInt(usedPct(20), 3)],
+    ]);
+  });
+
+  it('keeps the wear of a tool he sheds', () => {
+    const sim = freshSim();
+    const e = ownedSettler(sim, 3, 2);
+    heldTrade(sim.world, e, FIGHTER_JOB);
+    wear(sim, e, { tool: { goodType: TOOL_WOODEN, usedPct: 50 } });
+
+    sim.enqueueSetup({ kind: 'setJob', entity: e, jobType: FIGHTER_JOB });
+    sim.run(30);
+
+    const [heap] = [...sim.world.query(OpenedStock)];
+    if (heap === undefined) throw new Error('no part-used tool on the ground');
+    expect(openedDegreeAt(sim.world, heap, TOOL_WOODEN)).toBe(HALF_USED);
+    expect(groundUnits(sim, TOOL_WOODEN)).toBe(1);
   });
 
   it('calls off a barracks drill in flight - the two errands never run at once', () => {
@@ -1085,6 +1150,27 @@ describe('equipPicksForSelection - the selection menu read view', () => {
     expect(sim.equipPicksForSelection([a, b, a])).toEqual([
       { goodType: SHOES, group: 'boots', available: 4, takers: [a, b] },
       { goodType: TOOL_WOODEN, group: 'tool', available: 2, takers: [a, b] },
+    ]);
+  });
+
+  it('tells the wear of the best unit when none in reach is whole, and sends nobody who wears a better one', () => {
+    const sim = freshSim();
+    const barefoot = ownedSettler(sim, 2, 2);
+    const shod = ownedSettler(sim, 3, 2);
+    wear(sim, shod, { boots: { goodType: SHOES, usedPct: 50 } });
+    for (const [x, pct] of [
+      [8, 80],
+      [10, 60],
+    ] as const) {
+      setOpenedDegree(sim.world, pileAt(sim, x, 2, SHOES, 1), SHOES, usedPct(pct));
+    }
+    const row = { goodType: SHOES, group: 'boots', available: 2, bestUsed: usedPct(60) };
+    expect(sim.equipPicksForSelection([barefoot, shod])).toEqual([{ ...row, takers: [barefoot] }]);
+    expect(sim.equipPickList(shod, 'boots')).toEqual([]);
+
+    pileAt(sim, 12, 2, SHOES, 1);
+    expect(sim.equipPicksForSelection([barefoot, shod])).toEqual([
+      { goodType: SHOES, group: 'boots', available: 3, takers: [barefoot, shod] },
     ]);
   });
 

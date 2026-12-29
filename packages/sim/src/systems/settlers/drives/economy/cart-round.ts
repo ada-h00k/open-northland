@@ -1,5 +1,6 @@
 import {
   Building,
+  type CarriedLoad,
   Carrying,
   type HaulingLift,
   isOpenedLoad,
@@ -9,7 +10,7 @@ import {
   Stockpile,
   sameSideAs,
 } from '../../../../components/index.js';
-import type { Entity } from '../../../../ecs/world.js';
+import type { DeepReadonly, Entity } from '../../../../ecs/world.js';
 import { buildingBlockedCells } from '../../../footprint/index.js';
 import { manhattan } from '../../../spatial/metric.js';
 import { bankedSlot, isCarrierJob } from '../../../stores/index.js';
@@ -36,7 +37,8 @@ import { workAreaGate } from './haul-flag-area.js';
 import {
   looseHeapGood,
   nearestLoosePickup,
-  onlyOpenedLeft,
+  type PorterPickup,
+  pickupOf,
   porterLoadOf,
   roomLeftForPorters,
 } from './haul-targets.js';
@@ -76,8 +78,8 @@ export function planCartRound(plan: PlannerContext, seatClaims: WorkSeatClaims):
 
 /**
  * The lift that follows `ended` beside the cart still standing there, so the carrier does not take the
- * cart up between two lifts at one door: another good off the same source, or another good of the hold
- * bound for the same store, a refused good's lift ended first. Null when the cart is to be taken up.
+ * cart up between two lifts at one door: another good off the same source or its part-used unit, or another
+ * good of the hold bound for the same store, a refused good's lift ended first. Null when the cart is to be taken up.
  */
 export function nextLiftBesideCart(
   plan: PlannerContext,
@@ -94,9 +96,11 @@ export function nextLiftBesideCart(
     return null;
   }
   const next = nextCartPickup(plan, seatClaims, ended.from);
-  if (next === null || next.from !== ended.from || next.goodType === ended.goodType) return null;
+  if (next === null || next.from !== ended.from) return null;
+  const opened = next.opened === true;
+  if (next.goodType === ended.goodType && opened === (ended.opened === true)) return null;
   if (next.supplies !== null) stampInputErrand(plan, seatClaims, next.supplies, next.goodType, next.units);
-  const { from, goodType, units, opened } = next;
+  const { from, goodType, units } = next;
   return { kind: 'load', from, goodType, units, ...(opened ? { opened } : {}) };
 }
 
@@ -107,8 +111,8 @@ export function nextLiftBesideCart(
  */
 export function routableCartLoad(
   plan: PlannerContext,
-  load: { goodType: number; amount: number },
-): { goodType: number; amount: number } {
+  load: DeepReadonly<CarriedLoad>,
+): DeepReadonly<CarriedLoad> {
   const { world, ctx, terrain, entity: e, here } = plan;
   if (!pullsHaulingCart(world, e)) return load;
   const goods = haulingCartGoods(world, e);
@@ -176,16 +180,14 @@ function storeCartPickup(
   };
   const wanted = (goodType: number, opened = false): boolean =>
     roomAtHome(goodType) > 0 && (!opened || homeBound(goodType, opened));
-  const pickup = (from: Entity, goodType: number): CartPickup => ({
-    from,
-    goodType,
-    units: Math.min(room, roomAtHome(goodType)),
+  const pickup = (source: PorterPickup): CartPickup => ({
+    ...source,
+    units: Math.min(room, roomAtHome(source.goodType)),
     refills: false,
     supplies: null,
-    ...(onlyOpenedLeft(plan, from, goodType) ? { opened: true } : {}),
   });
   const inArea = nearestLoosePickup(plan, wanted, here);
-  if (inArea !== null) return pickup(inArea.from, inArea.goodType);
+  if (inArea !== null) return pickup(inArea);
 
   const walls = buildingBlockedCells(world, ctx, terrain);
   const closeBy = (candidate: Entity): Qualified<number> | null => {
@@ -202,7 +204,7 @@ function storeCartPickup(
     unreachableGoalVeto(world, ctx, plan.entity),
     sameSideAs(world, plan.owner),
   );
-  return found === null ? null : pickup(found.entity, found.payload);
+  return found === null ? null : pickup(pickupOf(plan, found));
 }
 
 /**

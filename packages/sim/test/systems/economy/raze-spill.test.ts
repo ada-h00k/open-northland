@@ -2,15 +2,18 @@ import { describe, expect, it } from 'vitest';
 import {
   Building,
   Health,
+  OpenedStock,
   Owner,
+  openedDegreeAt,
   Position,
   Stockpile,
+  setOpenedDegree,
   setStockAmount,
   UnderConstruction,
   Upgrading,
   Vehicle,
 } from '../../../src/components/index.js';
-import { fx } from '../../../src/core/fixed.js';
+import { fx, ONE } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import {
   exportSaveGame,
@@ -20,7 +23,7 @@ import {
   Simulation,
   serializeSaveGame,
 } from '../../../src/index.js';
-import { nodeOfPosition } from '../../../src/nav/halfcell.js';
+import { nodeOfPosition, positionOfNode } from '../../../src/nav/halfcell.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
 import {
   SCRIPTED_SLOT_SPILL_CAP,
@@ -121,6 +124,41 @@ describe('a razed building spills its contents on the ground', () => {
     expect(spilled.filter((h) => h.good === WOOD)).toHaveLength(5);
     expect(spilled.filter((h) => h.good === PLANK)).toHaveLength(4);
     expect(new Set(spilled.map((h) => h.node)).size).toBe(spilled.length);
+  });
+
+  it('spills a part-used unit with its wear, the inventory an upgrade keeps aside too', () => {
+    const halfUsed = fx.div(ONE, fx.fromInt(2));
+    for (const upgrading of [false, true]) {
+      const sim = mappedSim();
+      const hut = stockedHut(sim, ANCHOR, [[WOOD, upgrading ? 0 : 7]]);
+      if (upgrading) {
+        const target = sim.world.get(hut, Building).buildingType;
+        sim.world.add(hut, Upgrading, { target, savedStock: new Map([[WOOD, 7]]), seeded: new Map() });
+      }
+      setOpenedDegree(sim.world, hut, WOOD, halfUsed);
+
+      demolish(sim, hut);
+
+      expect(unitsOf(heaps(sim), WOOD)).toBe(7);
+      const opened = [...sim.world.query(OpenedStock)].map((e) => openedDegreeAt(sim.world, e, WOOD));
+      expect(opened).toEqual([halfUsed]);
+    }
+  });
+
+  it('carries the wear of a heap moved off a building plot', () => {
+    const halfUsed = fx.div(ONE, fx.fromInt(2));
+    const sim = mappedSim();
+    const heap = sim.world.create();
+    sim.world.add(heap, Position, positionOfNode(ANCHOR.x, ANCHOR.y));
+    sim.world.add(heap, Stockpile, { amounts: new Map([[WOOD, 3]]) });
+    setOpenedDegree(sim.world, heap, WOOD, halfUsed);
+
+    stockedHut(sim, ANCHOR, []);
+
+    expect(sim.world.isAlive(heap)).toBe(false);
+    expect(unitsOf(heaps(sim), WOOD)).toBe(3);
+    const opened = [...sim.world.query(OpenedStock)].map((e) => openedDegreeAt(sim.world, e, WOOD));
+    expect(opened).toEqual([halfUsed]);
   });
 
   it('fills a hexagon around it ring by ring, each from beside the north-west corner clockwise', () => {

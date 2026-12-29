@@ -6,7 +6,7 @@ import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { buildingBlockedCells } from '../footprint/building-blocked-cache.js';
 import { interactionNodeId } from '../footprint/interaction.js';
-import { FetchableStock, storageLendable, strandedPile } from '../settlers/targets/stores/index.js';
+import { FetchableStock, strandedPile, unclaimedStockOf } from '../settlers/targets/stores/index.js';
 import { jobLimitAt, spotsReaching } from '../signposts/index.js';
 import { collectSupplyTally, constructionBillOf } from '../stores/index.js';
 
@@ -21,7 +21,7 @@ export interface ConstructionShortfall {
   readonly delivered: number;
   /** Units some settler is bringing it. */
   readonly inbound: number;
-  /** Whether a unit lies where a builder could carry it to the site: on a store the site's owner owns or
+  /** Whether a whole unit lies where a builder could carry it to the site: on a store the site's owner owns or
    *  on a neutral pile a builder can stand at (a miner's ore at its flag), within the site's signpost
    *  reach, or anywhere while nothing confines builders. Anything beyond the signposts, a felled trunk in
    *  a far wood say, counts as nothing: a builder minds its own network alone, and such a shortfall is the
@@ -119,7 +119,7 @@ function sideHolds(
   for (const store of stock.holders(goodType)) {
     const storeOwner = ownerOf(world, store);
     if (storeOwner !== undefined && (owner === undefined || !mayUseStore(world, owner, store))) continue;
-    if (storageLendable(world, ctx, store, goodType) <= 0) continue;
+    if (unclaimedStockOf(world, ctx, undefined, store, goodType) <= 0) continue;
     if (terrain === undefined) return true;
     if (storeOwner !== undefined && ++examined > MAX_DIAGNOSTIC_STORES) return true;
     if (reach !== null) {

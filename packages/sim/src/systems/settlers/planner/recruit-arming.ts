@@ -395,6 +395,9 @@ function pickReachableWeapon(
       supply,
       gate,
       route.veto,
+      'pass-over',
+      undefined,
+      ANY_UNITS,
     );
     if (source !== null) return { goodType, source }; // else a weaker row still may be reachable
   }

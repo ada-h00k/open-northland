@@ -5,6 +5,7 @@ import {
   Owner,
   Position,
   Stockpile,
+  setOpenedDegree,
   setSettlerJob,
   setStockAmount,
   UnderConstruction,
@@ -351,6 +352,17 @@ describe('Simulation.workStatus - stores outside the signpost area', () => {
     expect(sourceOfWood(sim, smith)).toBe('undecided');
     setMinimum(0);
     expect(sourceOfWood(sim, smith)).toBe('inReach');
+  });
+
+  it('counts a part-used unit as no source, near or far', () => {
+    const { sim, smith, woodcutter } = confinedForge(0);
+    rivalWoodcutter(sim, woodcutter);
+    for (const x of [IN_AREA, OUT_OF_AREA]) {
+      const store = storeAt(sim, x, [[WOOD, 1]]);
+      sim.world.add(store, Owner, { player: 0 });
+      setOpenedDegree(sim.world, store, WOOD, fx.div(ONE, fx.fromInt(2)));
+    }
+    expect(sourceOfWood(sim, smith)).toBe('none');
   });
 
   it('finds an input out of reach past any number of stores beyond the search', () => {

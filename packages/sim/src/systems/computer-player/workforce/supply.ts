@@ -7,7 +7,7 @@ import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
 import { ownedRoadSites } from '../../roads/site-index.js';
 import { roadConstructionBill } from '../../roads/sites.js';
-import { type SeatStock, wantedInputsOf } from '../../stores/index.js';
+import { openedUnitsHeld, type SeatStock, wantedInputsOf } from '../../stores/index.js';
 import {
   BUILD_ORDER_LOOKAHEAD_ENTRIES,
   type BuildOrder,
@@ -179,10 +179,12 @@ interface WorkshopTotals {
  */
 export class SeatSupply {
   private workshops: WorkshopTotals | undefined;
+  private opened: ReadonlyMap<number, number> | undefined;
 
   private constructor(
     private readonly world: World,
     private readonly ctx: SystemContext,
+    private readonly player: number,
     private readonly owned: readonly Entity[],
     private readonly stock: SeatStock,
     private readonly linesByGood: ReadonlyMap<number, SupplyLines>,
@@ -202,12 +204,19 @@ export class SeatSupply {
     const stock = homeStockOf(world, ctx, player);
     const surplus = new Map<number, number>();
     for (const good of lines.keys()) surplus.set(good, stock.units(good) - (owed.get(good) ?? 0));
-    return new SeatSupply(world, ctx, owned, stock, lines, surplus);
+    return new SeatSupply(world, ctx, player, owned, stock, lines, surplus);
   }
 
   /** The seat's units of any good, managed or not, the sites' needs not deducted. */
   units(good: number): number {
     return this.stock.units(good);
+  }
+
+  /** The {@link units} a recipe or a yard may use up: the part-used ones left out, those of a colony too
+   *  (approximation). */
+  wholeUnits(good: number): number {
+    this.opened ??= openedUnitsHeld(this.world, this.player);
+    return this.units(good) - (this.opened.get(good) ?? 0);
   }
 
   /** Whether the seat holds more than `units` of the good. */

@@ -260,9 +260,9 @@ by a store holding shoes, iron tools and mead for each of them and fetch nothing
 reminds of each of the three switches, and a press on a reminder opens the assistant window.
 
 `?scene=tool-upgrade` hands out both tools with the assistant's "replace wooden ones" switch on.
-Three extractors holding wooden tools walk to the headquarters for its three iron ones. The two part-used
-wooden tools are lost in the swap, the fresh one goes back into the store, and the extractor already
-holding iron stays where he is.
+Three extractors holding wooden tools walk to the headquarters for its three iron ones. The wooden tools go
+back into the store, where the wear of the two part-used ones adds up, and the extractor already holding
+iron stays where he is.
 
 `?scene=assistant-families` turns on the assistant's "found families" switch for three homeless women and
 three men beside a two-family home. Two women move in and each weds a man, who moves in with her. The third

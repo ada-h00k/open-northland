@@ -60,12 +60,14 @@ export function setStockAmount(world: World, store: Entity, goodType: number, am
   if (amount <= 0 && !world.has(store, Upgrading)) setOpenedDegree(world, store, goodType, ZERO);
 }
 
-/** Add `units` of one good to `store`'s live stockpile, its opened unit joining the one lying there. */
-export function addStockUnits(world: World, store: Entity, goodType: number, units: GoodUnits): void {
+/** Add `units` of one good to `store`'s live stockpile, its opened unit joining the one lying there. Returns
+ *  how many units the stock grew by, one short of `units` when two opened ones made one. */
+export function addStockUnits(world: World, store: Entity, goodType: number, units: GoodUnits): number {
   const have = world.get(store, Stockpile).amounts.get(goodType) ?? 0;
   const joined = joinUnits({ amount: have, degreeOfUse: openedDegreeAt(world, store, goodType) }, units);
   setStockAmount(world, store, goodType, joined.amount);
   setOpenedDegree(world, store, goodType, joined.degreeOfUse);
+  return joined.amount - have;
 }
 
 /** Subtract every line of `cost` from `store`'s stockpile in place. The caller must have verified

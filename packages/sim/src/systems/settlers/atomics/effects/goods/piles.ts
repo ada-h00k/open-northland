@@ -62,14 +62,14 @@ export function dropOrStackGood(world: World, x: Fixed, y: Fixed, goodType: numb
 }
 
 /**
- * Stack up to `want` units of `good` onto the yard heap at exactly `(x, y)`, capped at
+ * Stack up to `want` units of `good` onto a yard heap at exactly `(x, y)`, capped at
  * {@link MAX_GROUND_STACK}, creating the heap when none is there yet. Returns how many units were placed,
- * which is 0 when the tile is full or holds a different good; the caller carries the remainder onward.
- * This is the overflow-reporting twin of {@link dropOrStackGood}, which silently drops the remainder.
+ * which is 0 when every heap on the tile is full or holds a different good; the caller carries the remainder
+ * onward. This is the overflow-reporting twin of {@link dropOrStackGood}, which silently drops the remainder.
  * `degreeOfUse` is that of the one opened unit among them, which goes last and joins the heap's own.
  *
- * The heap to stack onto is the first match in ascending id order, a which-entity-wins pick that must be
- * canonical. Ground goods belong to nobody, so a heap is never owner-stamped.
+ * The heap to stack onto is the first in ascending id order with room for the good, a which-entity-wins pick
+ * that must be canonical. Ground goods belong to nobody, so a heap is never owner-stamped.
  */
 export function stackOntoTile(
   world: World,
@@ -81,6 +81,7 @@ export function stackOntoTile(
 ): number {
   if (want <= 0) return 0;
   const at = nodeOfPosition(x, y);
+  let occupied = false;
   for (const e of stockpilesAtNode(world, at.hx, at.hy)) {
     if (!isYardHeap(world, e)) continue;
     const stock = world.get(e, Stockpile);
@@ -89,14 +90,16 @@ export function stackOntoTile(
     // Testing the stocked good rather than `amounts.size` keeps a re-fill from livelocking against a
     // heap of our own good that a porter drained to zero and nothing has reaped yet.
     const other = lowestStockedGood(stock);
-    if (other !== null && other !== good) return 0;
     const have = stock.amounts.get(good) ?? 0;
     const placed = Math.min(MAX_GROUND_STACK - have, want);
-    if (placed <= 0) return 0;
-    if (placed < want || degreeOfUse === ZERO) setStockAmount(world, e, good, have + placed);
-    else addStockUnits(world, e, good, { amount: placed, degreeOfUse });
+    if ((other !== null && other !== good) || placed <= 0) {
+      occupied = true;
+      continue;
+    }
+    addStockUnits(world, e, good, { amount: placed, degreeOfUse: placed === want ? degreeOfUse : ZERO });
     return placed;
   }
+  if (occupied) return 0;
   const placed = Math.min(MAX_GROUND_STACK, want);
   startHeap(world, x, y, good, placed, placed === want ? degreeOfUse : ZERO);
   return placed;
@@ -110,8 +113,8 @@ function startHeap(world: World, x: Fixed, y: Fixed, good: number, amount: numbe
 }
 
 /**
- * Set one unit taken off its bearer down on `e`'s own tile without ever losing it, starting a second heap when
- * the tile's own is full or holds another good. Two heaps on one tile is a supported state, so this trades a
+ * Set one unit taken off its bearer down on `e`'s own tile without ever losing it, starting one more heap when
+ * those of the tile are full or hold other goods. Two heaps on one tile is a supported state, so this trades a
  * cosmetic overlap for goods conservation. A positionless settler's unit is lost.
  */
 export function setDownAtFeet(world: World, e: Entity, unit: EquipmentSlot): void {

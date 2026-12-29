@@ -13,6 +13,7 @@ import {
   Stance,
   Stockpile,
   setNeedsEnabled,
+  setOpenedDegree,
   setSettlerJob,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
@@ -187,6 +188,17 @@ describe('carried food and provisions', () => {
 
     sim.run(ERRAND_TICKS);
     expect(sim.world.get(soldier, Equipment).misc).toEqual([null, fresh(PROVISIONS), null, null]);
+  });
+
+  it('opened mead fetched off the ground forms provisions holding its share of the sips', () => {
+    const { sim, sipped } = meadOfSips(FOUR_SIPS);
+    const soldier = manAt(sim, 2, 2, SOLDIER);
+    carry(sim, soldier, [fresh(FOOD)]);
+    setOpenedDegree(sim.world, pileAt(sim, 10, 2, MEAD, 1), MEAD, sipped(2).degreeOfUse);
+    sim.enqueueSetup({ kind: 'equipGood', entity: soldier, group: 'misc', slot: 1, goodType: MEAD });
+
+    sim.run(ERRAND_TICKS);
+    expect(sim.world.get(soldier, Equipment).misc).toEqual([opened(PROVISIONS), null, null, null]);
   });
 
   it('a soldier with a full bag takes the other part into the place of the one he holds: mead from a store, food off the ground', () => {

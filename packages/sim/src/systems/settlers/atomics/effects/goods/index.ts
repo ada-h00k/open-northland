@@ -18,4 +18,3 @@ export {
 } from './piles.js';
 export { pickupBend, pickupFromStore, pileupIntoStore } from './transfer.js';
 export { loadVehicleHold, unloadVehicleHold } from './vehicle-hold.js';
-export { isUsed } from './wear.js';

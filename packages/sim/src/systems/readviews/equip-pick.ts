@@ -2,13 +2,17 @@ import type { ContentSet, EquipCategory, EquipClass } from '@open-northland/data
 import {
   Age,
   Female,
+  openedDegreeAt,
+  openedUnitsAt,
   ownerOf,
   Position,
   Settler,
   Stockpile,
   usableStoreFor,
+  wornSlot,
 } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
+import { type Fixed, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
 import type { SpatialGate } from '../../nav/node-circle.js';
@@ -29,6 +33,8 @@ import { heldJobOf } from './people/stage.js';
 export interface EquipPickEntry {
   readonly goodType: number;
   readonly available: number;
+  /** The degree of use of the least used unit in reach, absent while a whole one is. */
+  readonly bestUsed?: Fixed;
 }
 
 /** One row of the selection's equip menu: a good some selected settler can wear and reach. */
@@ -118,7 +124,9 @@ export function equipPickList(
 ): EquipPickEntry[] {
   const rows: EquipPickEntry[] = [];
   for (const row of equipPicksForSelection(world, content, terrain, [entity])) {
-    if (row.group === group) rows.push({ goodType: row.goodType, available: row.available });
+    if (row.group !== group) continue;
+    const { goodType, available, bestUsed } = row;
+    rows.push({ goodType, available, ...(bestUsed === undefined ? {} : { bestUsed }) });
   }
   return rows;
 }
@@ -137,6 +145,8 @@ interface SourceGood {
   readonly goodType: number;
   readonly worn: number;
   readonly amount: number;
+  /** The degree of use of its best unit, `ZERO` with a whole one. */
+  readonly bestUsed: Fixed;
 }
 
 interface SelectionRow {
@@ -145,6 +155,7 @@ interface SelectionRow {
   readonly reached: Set<SourceGood>;
   /** The units the reached stores give up, capped by each owner's minimum once across its storehouses. */
   readonly available: LendableTally;
+  bestUsed: Fixed;
   readonly takers: Entity[];
 }
 
@@ -204,12 +215,14 @@ export function equipPicksForSelection(
         const equip = wearable.get(worn);
         if (equip === undefined || !tradeMayCarry(content, jobType, equip)) continue;
         if (hero && !heroMayCarryClass(equip)) continue;
+        if (wearsNoWorse(world, entity, equip.category, good)) continue;
         let row = rows.get(worn);
         if (row === undefined) {
           row = {
             group: equip.category,
             reached: new Set(),
             available: new LendableTally(world, fetchCtx),
+            bestUsed: good.bestUsed,
             takers: [],
           };
           rows.set(worn, row);
@@ -217,6 +230,7 @@ export function equipPicksForSelection(
         if (!row.reached.has(good)) {
           row.reached.add(good);
           row.available.add(source.store, goodType, amount);
+          if (good.bestUsed < row.bestUsed) row.bestUsed = good.bestUsed;
         }
         if (row.takers[row.takers.length - 1] !== entity) row.takers.push(entity);
       }
@@ -226,10 +240,20 @@ export function equipPicksForSelection(
   for (const goodType of wearable.keys()) {
     const row = rows.get(goodType);
     if (row !== undefined) {
-      picks.push({ goodType, group: row.group, available: row.available.total(), takers: row.takers });
+      const { group, takers, bestUsed } = row;
+      const used = bestUsed === ZERO ? {} : { bestUsed };
+      picks.push({ goodType, group, available: row.available.total(), takers, ...used });
     }
   }
   return picks;
+}
+
+/** Whether all `source` has of its good is a part-used unit no better than the one `entity` wears, which his
+ *  errand would not take. A bag may hold the good in several places, so it is not judged (approximation). */
+function wearsNoWorse(world: World, entity: Entity, group: EquipCategory, source: SourceGood): boolean {
+  if (source.bestUsed === ZERO || group === 'misc') return false;
+  const held = wornSlot(world, entity, group, 0);
+  return held !== null && held.goodType === source.worn && held.degreeOfUse <= source.bestUsed;
 }
 
 /** The stores holding a fetchable unit of some equippable good, in world query order. */
@@ -248,7 +272,10 @@ function equipSources(
       const worn = edibleGoodFormOf(ctx.content, goodType);
       if (amount <= 0 || !wearable.has(worn)) continue;
       if (!mayFetchGoodFrom(world, fetchCtx, store, goodType)) continue;
-      if (storageLendable(world, fetchCtx, store, goodType) > 0) goods.push({ goodType, worn, amount });
+      if (storageLendable(world, fetchCtx, store, goodType) <= 0) continue;
+      const bestUsed =
+        amount > openedUnitsAt(world, store, goodType) ? ZERO : openedDegreeAt(world, store, goodType);
+      goods.push({ goodType, worn, amount, bestUsed });
     }
     if (goods.length === 0) continue;
     sources.push({ store, node: fetchNodeOf(world, ctx, store), goods });

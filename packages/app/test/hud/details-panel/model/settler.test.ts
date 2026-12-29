@@ -21,7 +21,7 @@ import {
   JOB_TRADER,
 } from '@open-northland/content/catalog/jobs';
 import { formatMessage, goodName, messages } from '@open-northland/i18n';
-import { type EntitySnapshot, systems, TRADE_LIMIT_NONE, type TraderView } from '@open-northland/sim';
+import { type EntitySnapshot, ONE, systems, TRADE_LIMIT_NONE, type TraderView } from '@open-northland/sim';
 import { installPetNames, petNamesOf } from '@open-northland/world/game/character-names/pet-names';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { sandboxContent } from '@open-northland/world/game/sandbox/index';
@@ -776,6 +776,39 @@ describe('the settler panel model', () => {
     const site = settlerModel([upgrading, ...rest], { ...ctx, traderView: () => view }).trade?.stock?.a;
     expect(site?.find((row) => row.goodType === GOOD_WOOD)?.amount).toBe(WOOD_ABOARD);
     expect(site?.find((row) => row.goodType === GOOD_IRON)?.amount).toBe(0);
+
+    // A trader takes whole units alone, so the part-used one is no stock of his.
+    const worn = {
+      ...home,
+      components: { ...home.components, OpenedStock: { degrees: [[GOOD_WOOD, ONE / 2]] } },
+    };
+    const whole = settlerModel([worn, ...rest], { ...ctx, traderView: () => view }).trade?.stock?.a;
+    expect(whole?.find((row) => row.goodType === GOOD_WOOD)?.amount).toBe(WOOD_ABOARD - 1);
+  });
+
+  it('says a worn item is lost when taken off only once it is nearly spent, a bag-formed one once it is used', () => {
+    const ctx = sandboxCtx();
+    const typeOf = (id: string): number => {
+      const good = ctx.goods.find((row) => row.id === id);
+      if (good === undefined) throw new Error(`the sandbox has no ${id}`);
+      return good.typeId;
+    };
+    const lost = (id: string, leftPct: number, group: 'boots' | 'misc'): boolean => {
+      const unit = { goodType: typeOf(id), degreeOfUse: Math.round((ONE * (100 - leftPct)) / 100) };
+      const worn = { boots: null, tool: null, weapon: null, armor: null, misc: [] };
+      const Equipment = { ...worn, [group]: group === 'misc' ? [unit] : unit };
+      const world = [
+        { id: SETTLER, components: owned({ Settler: { tribe: 1, jobType: JOB_SOLDIER }, Equipment }) },
+      ];
+      const slot = settlerModel(world, ctx).equipmentRows.find((row) => row.group === group)?.slots[0];
+      expect(slot?.occupied).toBe(true);
+      return slot?.lostWhenTakenOff === true;
+    };
+    expect(lost('shoes', 50, 'boots')).toBe(false);
+    expect(lost('shoes', systems.KEPT_USES_PCT, 'boots')).toBe(false);
+    expect(lost('shoes', systems.KEPT_USES_PCT - 5, 'boots')).toBe(true);
+    expect(lost('provisions', 100, 'misc')).toBe(false);
+    expect(lost('provisions', 50, 'misc')).toBe(true);
   });
 });
 

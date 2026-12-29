@@ -56,6 +56,7 @@ import { goodsSearchGate } from '../../signposts/index.js';
 import { anotherSystemOwns } from '../action-owner.js';
 import { equipFetchesHeld } from '../drives/equip-fetches.js';
 import {
+  ANY_UNITS,
   FetchableStock,
   nearestStoreHoldingWithin,
   type StoreLends,
@@ -78,7 +79,7 @@ import type { PlannerPass } from './pass.js';
 // Departure: this pass visits every settler on a short stride and brakes on the stock alone, so every unit
 // in store has at most one fetcher after it and a village is dressed in one round of errands.
 // Project addition: with the player's upgrade switch on, a worker whose tool is weaker than a granted one
-// swaps it at the store, the take-off rule destroying a part-used tool and stowing a fresh one.
+// swaps it at the store and stows the old one there, a nearly spent one lost by the take-off rule.
 
 /** One settler's grant consideration beat, staggered by entity id, so the per-tick scan costs
  *  `settlers / period` and a freshly-freed slot is re-dressed within seconds. Approximation, shared
@@ -340,6 +341,7 @@ function lenderInReach(
       route.veto,
       'pass-over',
       reads.lends(owner, source),
+      ANY_UNITS,
     );
     if (store !== null) return store;
   }

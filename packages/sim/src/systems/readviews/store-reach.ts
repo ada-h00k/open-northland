@@ -1,4 +1,4 @@
-import { mayUseStore, ownerOf, Position, usableStoreFor } from '../../components/index.js';
+import { mayUseStore, openedUnitsAt, ownerOf, Position, usableStoreFor } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeOfPosition } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
@@ -10,7 +10,7 @@ import { FetchableStock } from '../settlers/targets/stores/fetchable-stock.js';
 import { unclaimedStockOf } from '../settlers/targets/stores/stock.js';
 import { interactionCell } from '../settlers/targets/workplaces.js';
 import { goodsSearchGate, navigationLimitFor } from '../signposts/index.js';
-import { refillingGoodsOf } from '../stores/index.js';
+import { accessibleStockAmounts, refillingGoodsOf } from '../stores/index.js';
 
 /** Stores or sources of the worker's side one diagnosis weighs before it stops calling the case decided. */
 const MAX_DIAGNOSTIC_STORES = 128;
@@ -49,9 +49,9 @@ export function storesOnlyOutOfReach(
 /**
  * Where `operator`'s side has `goodType` for `workplace`, as the operator's fetch searches for it: from the
  * workplace's door, through the goods search there within the operator's signpost area, else over the
- * door's land. The stores are searched in the fetch's own index, so they cost one search bounded by that
- * area however many lie beyond it; the side's `producers`, whose next unit lands on a shelf, are weighed
- * one by one. A mapless sim confines nothing.
+ * door's land. The stores are searched in the fetch's own index, bounded by that area; only with none in it
+ * are the good's holders walked for one beyond. The side's `producers`, whose next unit lands on a shelf, are
+ * weighed one by one. A mapless sim confines nothing.
  */
 export function inputReach(
   world: World,
@@ -83,7 +83,7 @@ export function inputReach(
     const found = stored === 'none' ? reachAmong(world, operator, producers, null) : stored;
     if (found !== 'none') return found;
     if (reachAmong(world, operator, kept(holders, covered), null) !== 'none') return 'undecided';
-    return unsourced(stock, owner, goodType);
+    return unsourced(world, stock, owner, goodType);
   }
   const door = interactionCell(world, ctx, terrain, workplace, here);
   const limit = navigationLimitFor(world, ctx.content, terrain, operator) ?? undefined;
@@ -100,17 +100,23 @@ export function inputReach(
   if (produced !== 'none') return produced;
   if (band.index.nearest(here, door, qualifies(covered), gate, undefined, onSide) !== null)
     return 'undecided';
-  const stocked =
-    owner === undefined
-      ? stock.holders(goodType).size + stock.refillers(goodType).size > 0
-      : stock.sideSupplies(owner, goodType);
-  return stocked ? 'outOfReach' : unsourced(stock, owner, goodType);
+  const beyond =
+    anyOf(stock.refillers(goodType), onSide) || anyOf(stock.holders(goodType), (e) => onSide(e) && stocks(e));
+  return beyond ? 'outOfReach' : unsourced(world, stock, owner, goodType);
 }
 
-/** The verdict on an input nothing lends or makes: `none`, unless `owner`'s storehouses keep units of it
+/** The verdict on an input nothing lends or makes: `none`, unless `owner`'s storehouses keep whole units of it
  *  back for its storage minimum, which is no source the fetch lifts but which `none` would deny exists. */
-function unsourced(stock: FetchableStock, owner: number | undefined, goodType: number): StoreReach {
-  return owner !== undefined && stock.storedUnits(owner, goodType) > 0 ? 'undecided' : 'none';
+function unsourced(
+  world: World,
+  stock: FetchableStock,
+  owner: number | undefined,
+  goodType: number,
+): StoreReach {
+  if (owner === undefined || stock.storedUnits(owner, goodType) <= 0) return 'none';
+  const holds = (e: Entity): boolean =>
+    (accessibleStockAmounts(world, e)?.get(goodType) ?? 0) > openedUnitsAt(world, e, goodType);
+  return anyOf(stock.storagesOf(owner), holds) ? 'undecided' : 'none';
 }
 
 function reachAmong(
@@ -140,6 +146,11 @@ function signpostGate(world: World, ctx: SystemContext, worker: Entity): ((store
   const limit = navigationLimitFor(world, ctx.content, terrain, worker);
   if (limit === null) return null;
   return (store) => limit.allowsNode(interactionCell(world, ctx, terrain, store, here));
+}
+
+function anyOf(items: Iterable<Entity>, test: (item: Entity) => boolean): boolean {
+  for (const item of items) if (test(item)) return true;
+  return false;
 }
 
 /** The entries of `items` that `keep` admits, in order. */

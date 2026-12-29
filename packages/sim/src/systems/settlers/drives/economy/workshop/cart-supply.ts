@@ -28,7 +28,7 @@ export interface CartPickup {
   /** The workplace whose input this is, null for a load bound for a store. */
   readonly supplies: Entity | null;
   /** It goes for the source's part-used unit. */
-  readonly opened?: true;
+  readonly opened?: boolean;
 }
 
 /** The source of the input `workplace`'s carrier restocks next, a flagged carrier's own pickup area

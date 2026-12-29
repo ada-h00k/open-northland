@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { messages } from '@open-northland/i18n';
+import { formatMessage, messages } from '@open-northland/i18n';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   BuildingOfferModel,
@@ -121,5 +121,29 @@ describe('building panel storage title', () => {
     const { section, offers } = setup();
     section.update(model({ tradeOfferPostable: false }), true);
     expect(offers.classList.contains('on-round--blank')).toBe(true);
+  });
+});
+
+describe('building panel stock lines', () => {
+  it('names the part-used unit beside the count and in the tooltip', () => {
+    const { section } = setup();
+    const row = {
+      goodType: 1,
+      label: 'Shoes',
+      amount: 5,
+      capacity: 10,
+      category: 0,
+      input: false,
+      openedPct: 40,
+    };
+    section.update(model({ stockLayout: 'list', stock: [row] }), true);
+    const line = section.element.querySelector<HTMLElement>('[data-good="1"]');
+    expect(line?.textContent).toContain('(4 + 40%)');
+    expect(line?.getAttribute('data-tip')).toContain(
+      formatMessage(messages().hud.buildingPanel.stockOpened, { percent: 40 }),
+    );
+
+    section.update(model({ stockLayout: 'list', stock: [{ ...row, amount: 1 }] }), false);
+    expect(line?.textContent).toContain('(40%)');
   });
 });

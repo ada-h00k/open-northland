@@ -58,7 +58,10 @@ export type DeliveryVerdict = Entity | 'no-sink' | null;
  * which counts whole units alone, so an opened load passes it over.
  */
 export type DeliveryRule = { readonly usesUp?: true } & (
-  | { readonly kind: 'bound'; readonly resolve: (plan: PlannerContext, goodType: number) => DeliveryVerdict }
+  | {
+      readonly kind: 'bound';
+      readonly resolve: (plan: PlannerContext, goodType: number, opened: boolean) => DeliveryVerdict;
+    }
   | {
       readonly kind: 'searched';
       readonly resolve: (
@@ -195,10 +198,10 @@ function toStorageOffFarm(plan: PlannerContext, goodType: number, area: Delivery
 
 /** A store-posted settler's or farmer's load goes to the storage it is bound to: a warehouse, a flag pile,
  *  or the farm's own store when a farmer banks its sheaf and the farm still has room. */
-function toBoundStorage(plan: PlannerContext, goodType: number): DeliveryVerdict {
+function toBoundStorage(plan: PlannerContext, goodType: number, opened: boolean): DeliveryVerdict {
   const { world, ctx } = plan;
   const home = boundWorkplace(plan);
-  if (home === undefined) return null;
+  if (home === undefined || (opened && !shelvesOpened(world, ctx, home, goodType))) return null;
   return isStorageSink(world, ctx, home) && hasRoom(world, ctx, home, goodType) ? home : null;
 }
 
