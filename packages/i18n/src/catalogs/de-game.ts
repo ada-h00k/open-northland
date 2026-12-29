@@ -1030,6 +1030,7 @@ export const deGame = {
       agreementUpToTooltip: 'Handeln, bis so viel {good} vorhanden ist: {where} · ∞: keine Obergrenze',
       repeats: '{count} Mal',
       tradeShare: 'Erfahrung: {pct}%',
+      discoveryWorks: 'Für Entdeckungen gezählte Arbeiten: {count}',
       practiceRow: 'Schule: {trade}',
       practiceTip:
         'In der Schule geübt: +{pct} Prozentpunkte über der Arbeit für jede Methode dieses Berufs, höchstens bis 100%.',

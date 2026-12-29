@@ -77,10 +77,12 @@ export function trainedRow(row: ExperienceRowModel): LedgerModel {
     };
   }
   if (row.trade !== null) {
-    const { percent, gain } = row.trade;
+    const { percent, gain, discoveryWorks } = row.trade;
+    const lines = [formatMessage(copy.tradeShare, { pct: percent }), ...gain];
+    if (discoveryWorks !== null) lines.push(formatMessage(copy.discoveryWorks, { count: discoveryWorks }));
     return {
       label: row.label,
-      tooltip: [formatMessage(copy.tradeShare, { pct: percent }), ...gain].join('\n'),
+      tooltip: lines.join('\n'),
       value: [{ text: `${percent}%` }],
     };
   }

@@ -26,7 +26,8 @@ const UPCOMING_UNLOCK_ROWS_MAX = 3;
 
 /**
  * Progress toward what the settler's current job can unlock: unmet `needforjob` and `needforgood`
- * requirements whose experience tracks this job accrues, nearest first by progress ratio. A job target
+ * requirements whose experience tracks this job accrues, nearest first by progress ratio, then by the works
+ * they take, or a beginner's list would leave out what he learns first. A job target
  * must be one the profession picker offers and no fighter trade (barracks territory, never an XP
  * promise); a good target must be one the mission allows.
  * The repeats arithmetic shares the sim's `requirementRepeats`, so the forecast cannot disagree with the
@@ -85,11 +86,13 @@ export function unlockProgress(
       track: trackLabel,
       current,
       required,
-      // Ties break jobs before goods, then by id, so the list holds still between ticks.
+      // Even rows go jobs before goods, then by id, so the list holds still between ticks.
       order: (req.target === 'job' ? 0 : ORDER_TARGET_SPAN) + req.targetId,
     });
   }
-  rows.sort((a, b) => b.current / b.required - a.current / a.required || a.order - b.order);
+  rows.sort(
+    (a, b) => b.current / b.required - a.current / a.required || a.required - b.required || a.order - b.order,
+  );
   return rows.map(({ target, unlocks, track, current, required }) => ({
     target,
     unlocks,

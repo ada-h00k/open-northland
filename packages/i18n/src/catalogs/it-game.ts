@@ -992,6 +992,7 @@ export const itGame = {
         'Commercia finché {where} non contiene questa quantità di {good} · ∞: nessun tetto',
       repeats: '{count} volte',
       tradeShare: 'Esperienza: {pct}%',
+      discoveryWorks: 'Lavori contati per le scoperte: {count}',
       practiceRow: 'Scuola: {trade}',
       practiceTip:
         'Esercizio a scuola: +{pct} punti percentuali oltre al lavoro per ogni metodo di questo mestiere, fino al 100%.',

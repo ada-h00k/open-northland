@@ -1018,6 +1018,7 @@ export const ruGame = {
       agreementUpToTooltip: 'Торговать, пока не будет столько ({good}): {where} · ∞: без предела',
       repeats: 'Повторений: {count}',
       tradeShare: 'Опыт: {pct}%',
+      discoveryWorks: 'Работ засчитано для открытий: {count}',
       practiceRow: 'Школа: {trade}',
       practiceTip:
         'Отработано в школе: +{pct} процентных пунктов сверх работы для каждого метода этой профессии, не выше 100%.',

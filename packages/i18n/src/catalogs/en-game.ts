@@ -983,6 +983,7 @@ export const enGame = {
       agreementUpToTooltip: 'Trade until {where} holds this many {good} · ∞: no ceiling',
       repeats: '{count} times',
       tradeShare: 'Experience: {pct}%',
+      discoveryWorks: 'Works counted toward discoveries: {count}',
       practiceRow: 'School: {trade}',
       practiceTip:
         'Practised at school: +{pct} percentage points on top of work for every method of this trade, up to 100%.',

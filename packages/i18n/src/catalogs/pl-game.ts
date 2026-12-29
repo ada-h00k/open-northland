@@ -967,6 +967,7 @@ export const plGame = {
       agreementUpToTooltip: 'Handluj, aż tyle sztuk ({good}) będzie w: {where} · ∞: bez pułapu',
       repeats: '{count} razy',
       tradeShare: 'Doświadczenie: {pct}%',
+      discoveryWorks: 'Prace liczone do odkryć: {count}',
       practiceRow: 'Szkoła: {trade}',
       practiceTip:
         'Wyćwiczone w szkole: +{pct} punktów procentowych ponad pracę dla każdej metody tego zawodu, najwyżej do 100%.',

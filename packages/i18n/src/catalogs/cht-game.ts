@@ -923,6 +923,7 @@ export const chtGame = {
       agreementUpToTooltip: '持續交易，直到{where}存有這麼多{good} · ∞：無上限',
       repeats: '{count} 次',
       tradeShare: '經驗：{pct}%',
+      discoveryWorks: '計入發現的工作次數：{count}',
       practiceRow: '學校：{trade}',
       practiceTip: '在學校練習：在工作之上為這個職業每種方法增加 {pct} 個百分點，最多到 100%。',
       practiceBreak: '{minutes} 分鐘後可再練習',

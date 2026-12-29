@@ -167,7 +167,7 @@ export function warmModel(goodIds: readonly string[]): SettlerPanelModel {
       {
         label: 'Warm',
         repeats: 1,
-        trade: { percent: 5, gain: ['Warm'] },
+        trade: { percent: 5, gain: ['Warm'], discoveryWorks: 1 },
         fight: null,
         defence: null,
         practice: null,

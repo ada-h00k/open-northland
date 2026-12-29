@@ -47,16 +47,20 @@ it('shows what a person learned defending as a share of its full, with the accur
   ]);
 });
 
-it("shows a trade's percent, and in the tooltip what it gives", () => {
+it("shows a trade's percent, and in the tooltip what it gives and counts toward discoveries", () => {
   const row = trainedRow({
     label: 'Fishing',
     repeats: 7,
-    trade: { percent: 50, gain: ['Faster', 'A second fish'] },
+    trade: { percent: 50, gain: ['Faster', 'A second fish'], discoveryWorks: 7 },
     fight: null,
     defence: null,
     practice: null,
     own: true,
   });
   expect(row.value).toEqual([{ text: '50%' }]);
-  expect(row.tooltip?.split('\n').slice(1)).toEqual(['Faster', 'A second fish']);
+  expect(row.tooltip?.split('\n').slice(1)).toEqual([
+    'Faster',
+    'A second fish',
+    formatMessage(messages().hud.settlerPanel.discoveryWorks, { count: 7 }),
+  ]);
 });

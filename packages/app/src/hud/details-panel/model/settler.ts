@@ -98,6 +98,8 @@ export interface ExperienceRowModel {
 export interface TradeRowModel {
   readonly percent: number;
   readonly gain: readonly string[];
+  /** The works the track has counted toward discoveries; null for one that opens nothing in his nation. */
+  readonly discoveryWorks: number | null;
 }
 
 /** A trade's school practice: its percent, which counts toward every track of the trade, and the whole
@@ -151,13 +153,18 @@ function tradeRow(
   skill: number,
   tribe: number | undefined,
   practicePct: number,
+  repeats: number,
 ): TradeRowModel {
   const row = ctx.tribes.find((t) => t.typeId === tribe);
   const maxPct = systems.experienceMaxPctIn(row?.nation, track.jobType);
   const percent = systems.experiencePercentWithPractice(skill, practicePct, maxPct);
+  const discovers = row?.jobRequirements.some(
+    ({ requirement, experienceTypes }) => requirement === 'need' && experienceTypes.includes(track.typeId),
+  );
   return {
     percent,
     gain: experienceGainLines(track, row, percent, ctx.buildings),
+    discoveryWorks: discovers === true ? repeats : null,
   };
 }
 
@@ -256,7 +263,7 @@ function experienceRows(
       trade:
         track === undefined
           ? null
-          : tradeRow(ctx, track, skill.get(spec) ?? 0, tribe, practicePct(track.jobType)),
+          : tradeRow(ctx, track, skill.get(spec) ?? 0, tribe, practicePct(track.jobType), repeats),
       fight: personal ? fightRow(ctx, comps, experience) : null,
       defence: defence ? defenceRow(experience) : null,
       practice: null,

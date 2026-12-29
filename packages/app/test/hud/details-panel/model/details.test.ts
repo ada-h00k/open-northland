@@ -1542,6 +1542,24 @@ describe('settler upcoming-unlock rows', () => {
       { unlocks: goodLabel(unlockCtx(), GOOD_IRON), current: 4, required: 20 },
     ]);
     expect(model.upcomingUnlocks[0]?.track).toBe('Zbieranie - Drewno'); // the tracked path named
+    expect(model.experience[0]?.trade?.discoveryWorks).toBe(4);
+  });
+
+  it("leads a beginner's list with what takes the fewest works", () => {
+    const need = (target: 'job' | 'good', targetId: number, amount: number) => ({
+      requirement: 'need' as const,
+      target,
+      targetId,
+      amount,
+      experienceTypes: [WOOD_TRACK],
+    });
+    const base = unlockCtx();
+    const jobRequirements = [need('job', GATED_JOB, 10), need('good', GOOD_IRON, 5)];
+    const ctx = { ...base, tribes: base.tribes.map((row) => ({ ...row, jobRequirements })) };
+    const beginner = { id: 1, components: { Settler: { tribe: 1, jobType: JOB_COLLECTOR } } };
+    const model = buildUnitPanelModel(snapshotOf([beginner]), new Set([1]), ctx);
+    if (model.kind !== 'settler') throw new Error('expected a settler model');
+    expect(model.upcomingUnlocks.map((row) => row.required)).toEqual([5, 10]);
   });
 
   it('shows nothing while profession progression is off (the ProgressionRules singleton)', () => {
