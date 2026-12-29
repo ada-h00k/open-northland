@@ -165,10 +165,12 @@ describe('stock-driven craft seats', () => {
     expect(seat({ [SWORD]: 20, [SPEAR]: 20 })).toBe(REST_SEAT);
   });
 
-  it('puts one druid on the poison and one on the balm where a hard seat brews both', () => {
-    const brews: Readonly<Record<string, number>> = { poison: 1, balm_heal: 2 };
+  it('gives the poison, the balm and the healing potion a druid each in a full hut of a hard seat', () => {
+    const brews: Readonly<Record<string, number>> = { poison: 1, balm_heal: 2, potion_heal_big: 3 };
     const plan = NATION_CRAFT_PLANS.twoBrews.work_druid_01 as StockCraftPlan;
     const r = reads({}, {}, { typeOf: (id) => brews[id], bag: () => ({ users: 20, carrying: 0 }) });
-    expect(stockSeats(plan, r, Object.values(brews), fresh(2)).seats).toEqual([['poison'], ['balm_heal']]);
+    const crew = (men: number) => stockSeats(plan, r, Object.values(brews), fresh(men)).seats;
+    expect(crew(2)).toEqual([['poison'], ['balm_heal']]);
+    expect(crew(3)).toEqual([['poison'], ['balm_heal'], ['potion_heal_big']]);
   });
 });

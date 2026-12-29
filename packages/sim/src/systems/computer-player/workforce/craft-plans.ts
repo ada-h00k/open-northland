@@ -506,10 +506,11 @@ const BATTLE_BREWS: readonly string[] = ['potion_berserker', 'poison', 'greek_fi
 
 const NATIONAL_BREWS: readonly string[] = [...BATTLE_BREWS, 'balm_heal'];
 
-/** A nation's draught and its balm each in its own druids' hands: the draught takes half the crew and a lone
- *  druid, the balm a quarter, so the big healing potion keeps a man from the fourth druid on. */
+/** A nation's draught and its balm each in its own druids' hands, a man each in a crew of two, so that the third
+ *  of a full hut is left to the big healing potion: with half the crew on the draught 28 seats made none by game
+ *  minute 100. */
 const DRAUGHT_AND_BALM: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [
-  { goods: BATTLE_BREWS, oneIn: 2 },
+  { goods: BATTLE_BREWS, oneIn: 3 },
   { goods: ['balm_heal'], oneIn: 4 },
 ];
 
