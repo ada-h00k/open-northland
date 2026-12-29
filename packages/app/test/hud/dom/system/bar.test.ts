@@ -3,18 +3,14 @@
 import { switchableViewerSeat } from '@open-northland/world/game/viewer-seat';
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { createHudSystemBar } from '../../../../src/hud/dom/system/bar.js';
+import { emptySummaryDeps } from '../../../support/summary-deps.js';
 
 afterEach(() => {
   document.body.replaceChildren();
 });
 
 const barDeps = () => ({
-  summary: {
-    paintGood: () => {},
-    goodIdOf: () => undefined,
-    goodLabel: (goodId: string) => goodId,
-    madeHere: () => true,
-  },
+  summary: emptySummaryDeps(),
   onPauseToggle: () => {},
   onSpeed: () => {},
   onMenu: () => {},

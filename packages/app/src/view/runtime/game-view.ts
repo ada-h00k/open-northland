@@ -114,13 +114,13 @@ import { createDefeatLog } from '../../hud/statistics/result/defeats.js';
 import { createResultSummary } from '../../hud/statistics/result/summary.js';
 import { snapshotPeople } from '../../hud/statistics/seat-people.js';
 import type { ScreenPoint } from '../../hud/statistics/window.js';
+import { civiliansOnCourse } from '../../hud/summary/free-civilians.js';
 import { seatArmy, seatStandings } from '../../hud/summary/standings.js';
 import { NOTICE_GALLERY_DEBUG_FLAG } from '../../hud/tool-panel/messages/index.js';
 import { soundShownNote } from '../../hud/tool-panel/messages/sounds.js';
 import { storageLayoutOf } from '../../hud/tool-panel/messages/storage-full.js';
 import { inGroup } from '../../hud/tool-panel/residents/rows.js';
 import { presentationPack } from '../../presentation/pack.js';
-import { goodsMadeBy } from '../assistant/grants.js';
 import { createDiplomacyActions } from '../diplomacy-actions.js';
 import {
   applyGameSpeed,
@@ -697,7 +697,6 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
     // A delivered page must follow restored chapters even before the first cached answer lands.
     await answers.askMissionBriefing();
     const { buildAvailability } = answers;
-    const madeByViewer = goodsMadeBy(host.content, () => answers.buildTribes(viewerPlayer()));
     const nationEmblemType = emblemBuildingType(host.content.buildings);
     const goodIdByType = new Map(host.content.goods.map((good) => [good.typeId, good.id]));
     const mapText = deps.mapText ?? ((): undefined => undefined);
@@ -907,6 +906,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
         },
         onSelect: selectListed,
       },
+      civiliansOnCourse: (player) => civiliansOnCourse(host.snapshot(), player),
       statistics: {
         host,
         viewer: () => ({ seat: viewer.seat(), matchOver: match.over() }),
@@ -1017,7 +1017,6 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       bindings: keyBindings,
       tribe: seatTribeOf(localPlayer),
       buildTribes: () => answers.buildTribes(viewerPlayer()),
-      makesGood: (goodType) => madeByViewer([goodType]),
       houseLooks: houseLooksFromContent(host.content),
       constructionAnswersVersion: answers.versions.construction,
       constructionView: storedSettings.constructionView,

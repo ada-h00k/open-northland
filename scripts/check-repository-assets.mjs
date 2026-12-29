@@ -36,6 +36,9 @@ const reviewedBinaryAssets = new Set([
   // The pictures of grace and the rites: generated for this project with gpt-image-2 in the style of the
   // sheet above, no original-game input.
   'packages/ui/src/assets/rites/icons.webp',
+  // The pictures of the summary bar's stock groups: generated for this project with gpt-image-2.6-sunburst
+  // from text prompts, the first one the style reference of the rest, no original-game input.
+  'packages/ui/src/assets/stock/icons.webp',
   // Minimap frames and their backing: generated for this project with gpt-image-1.5, no original-game
   // input; the ksiega frame took the project's own mission book spread as its style reference.
   'packages/client-shell/src/assets/ui/minimap/frames/ksiega.webp',

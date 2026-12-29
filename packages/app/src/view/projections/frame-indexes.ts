@@ -35,6 +35,7 @@ import {
 import { readMinimapIndexes } from '@open-northland/world-view/minimap/dots';
 import { standingNodesRevision } from '@open-northland/world-view/minimap/live-objects';
 import { ownedBuildingsOfType } from '../../hud/details-panel/model/index.js';
+import { civiliansOnCourse } from '../../hud/summary/free-civilians.js';
 import { armyTalliesOf, seatStandings } from '../../hud/summary/standings.js';
 import { restingBuildingsOf } from '../../hud/tool-panel/messages/workshop-stalls.js';
 import { assistantBookingsOf } from '../assistant/bookings.js';
@@ -103,6 +104,8 @@ export const FRAME_INDEX_READERS: readonly AppFrameIndexReader[] = [
       if (seat === null) armyTalliesOf(snapshot);
     },
   },
+  // The summary bar's count of free men, read per tick.
+  { name: 'civilians on a course', read: (snapshot) => civiliansOnCourse(snapshot, NO_SEAT) },
   { name: 'needs rule', read: (snapshot) => needsRuleEnabled(snapshot) },
   // The system bar's peace countdown, read every frame.
   { name: 'peace rule', read: (snapshot) => peaceHoldsUntilTickOf(snapshot) },

@@ -1,42 +1,63 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { HudModel } from '@open-northland/render';
-import { FIGURE } from '@open-northland/ui/icons';
-import { write } from '@open-northland/ui/parts/dom';
-import { GOOD_ICON_BOX_PX, type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
+import { FIGURE, GLYPH } from '@open-northland/ui/icons';
+import { setAttribute, setHidden, write } from '@open-northland/ui/parts/dom';
+import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
+import { stockIconMarkup } from '@open-northland/ui/parts/stock-icon';
+import { lastsText } from '../../statistics/tabs/economy/format.js';
+import { summaryPopulation } from '../../summary/model.js';
+import { type Shortage, type StockShortages, worstShortage } from '../../summary/shortages.js';
 import {
-  SUMMARY_CATEGORIES,
-  type SummaryCategoryId,
-  type SummaryRow,
-  summaryPopulation,
-  summaryStocks,
-} from '../../summary/model.js';
+  amountOf,
+  counterColumns,
+  counterShown,
+  type DrinkGroup,
+  groupGoods,
+  groupTotals,
+  isDrinkGroup,
+  STOCK_LAYOUTS,
+  type StockCounter,
+  type StockGroupId,
+  type StockName,
+  type StockTally,
+  tallyStock,
+} from '../../summary/stock.js';
 import { goodTipRow, keepTipOnScreen, tipRow } from './breakdown.js';
+import { fittingLayout, personCounterWidth, SHORT_ICON_PX, stockCounterWidth } from './summary-fit.js';
 
 export interface HudSummaryDeps {
-  /** Paints the counters' and the breakdown rows' good icons in the art this game draws with. */
+  /** Paints the breakdown rows' good icons in the art this game draws with. */
   readonly paintGood: GoodIconPainter;
   /** A stock entry's good by its content type id; `undefined` when the catalog has no such good. */
   readonly goodIdOf: (goodType: number) => string | undefined;
   /** A good's localized name by string id. */
   readonly goodLabel: (goodId: string) => string;
-  /** Whether the shown seat's nation makes the good; one that does not sees its row only while the
-   *  stock holds some. */
-  readonly madeHere: (goodId: string) => boolean;
+  /** The drink or spice the shown seat's nation makes, whose counter always shows; null for none. */
+  readonly ownDrink: () => DrinkGroup | null;
+  /** What the shown seat runs short of. */
+  readonly shortages: (model: HudModel, tally: StockTally) => StockShortages;
+  /** The seat's men without a trade that a course already claims. */
+  readonly civiliansOnCourse: (player: number) => number;
 }
 
-/** The counters left of the clock: the men and women, then the five stock categories, each with a
- *  breakdown that opens on hover or focus and stays while the pointer moves into it. */
+/** The counters left of the clock: the men and women, then the stock, each with a breakdown that opens on
+ *  hover or focus and stays while the pointer moves into it. */
 export interface HudSummary {
   readonly element: HTMLElement;
   /** Show the model as it stands; the same model twice costs nothing. */
   update(model: HudModel): void;
+  /** The design px the counters may take; with too few, groups of goods share a counter. */
+  setRoom(room: number): void;
   /** Whether a breakdown is open with the keyboard on the counters, and so takes this Escape. */
   takesEscape(event: KeyboardEvent): boolean;
   dispose(): void;
 }
 
 /** The counters near the screen's right edge hang their breakdown to the left instead. */
-const FLIPPED_CATEGORIES: ReadonlySet<SummaryCategoryId> = new Set(['armament', 'equipment', 'other']);
+const FLIPPED_GROUPS: ReadonlySet<StockGroupId> = new Set(['weapons', 'armour', 'equipment', 'other']);
+
+/** The most free men the badge counts; more read "9+". */
+const BADGE_MOST = 9;
 
 /** Tip ids run across mounts, so no two bars on one page share an `aria-describedby` id. */
 let nextTipId = 0;
@@ -45,13 +66,13 @@ interface CountButton {
   readonly button: HTMLButtonElement;
   readonly figure: HTMLElement;
   readonly name: string;
-  shown: number;
 }
 
 interface TipRow {
   readonly goodId: string;
   readonly row: HTMLElement;
   readonly figure: HTMLElement;
+  readonly note: HTMLElement;
 }
 
 interface Group {
@@ -59,6 +80,39 @@ interface Group {
   readonly buttons: readonly CountButton[];
   readonly tip: HTMLElement;
 }
+
+/** One stock counter on the page. */
+interface StockCounterView {
+  readonly counter: StockCounter;
+  readonly group: Group;
+  readonly count: CountButton;
+  readonly columnHost: HTMLElement;
+  /** The mark of what runs short, behind the figure. */
+  readonly mark: HTMLElement;
+  /** How long the food lasts, under the food's breakdown. */
+  readonly foodRow: { readonly row: HTMLElement; readonly figure: HTMLElement } | null;
+  rows: readonly TipRow[];
+  listed: string;
+  marked: string;
+}
+
+function countButton(name: string, art: string): CountButton {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'on-bar__count';
+  button.setAttribute('aria-expanded', 'false');
+  button.innerHTML = `${art}<b></b>`;
+  const figure = button.querySelector('b');
+  if (figure === null) throw new Error('summary: count button without a figure');
+  return { button, figure, name };
+}
+
+const shortageText = ({ minutes }: Shortage): string =>
+  minutes === null
+    ? messages().hud.statisticsEconomy.gone
+    : formatMessage(messages().hud.statisticsEconomy.lasts, {
+        time: lastsText({ kind: 'falls', minutes }, null),
+      });
 
 export function createHudSummary(deps: HudSummaryDeps): HudSummary {
   const copy = messages().hud.summary;
@@ -87,18 +141,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     }
   };
 
-  const countButton = (name: string, art: string): CountButton => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'on-bar__count';
-    button.setAttribute('aria-expanded', 'false');
-    button.innerHTML = `${art}<b></b>`;
-    const figure = button.querySelector('b');
-    if (figure === null) throw new Error('summary: count button without a figure');
-    return { button, figure, name, shown: Number.NaN };
-  };
-
-  const group = (buttons: readonly CountButton[], title: string, flip: boolean): Group => {
+  const createGroup = (buttons: readonly CountButton[], title: string, flip: boolean): Group => {
     const root = document.createElement('div');
     root.className = flip ? 'on-resource on-resource--flip' : 'on-resource';
     const tip = document.createElement('div');
@@ -124,15 +167,14 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     });
     for (const { button } of buttons)
       button.addEventListener('click', () => show(open === made ? null : made));
-    element.append(root);
     return made;
   };
 
-  const setCount = (count: CountButton, value: number): void => {
-    if (value === count.shown) return;
-    count.shown = value;
-    count.figure.textContent = String(value);
-    count.button.setAttribute('aria-label', formatMessage(copy.count, { name: count.name, count: value }));
+  /** `note` follows the count in the button's spoken name. */
+  const setCount = ({ button, figure, name }: CountButton, value: number, note = ''): void => {
+    write(figure, String(value));
+    const said = formatMessage(copy.count, { name, count: value });
+    setAttribute(button, 'aria-label', note === '' ? said : `${said}. ${note}`);
   };
   const setRow = (row: { row: HTMLElement; figure: HTMLElement }, value: number): void => {
     write(row.figure, String(value));
@@ -141,14 +183,20 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
 
   // Residents: the two grown counters over one breakdown; the children live in the breakdown only.
   const men = countButton(copy.men, FIGURE.man);
+  const freeMen = document.createElement('i');
+  freeMen.className = 'on-bar__badge';
+  freeMen.hidden = true;
+  men.button.append(freeMen);
   const women = countButton(copy.women, FIGURE.woman);
-  const residents = group([men, women], copy.residents, false);
+  const residents = createGroup([men, women], copy.residents, false);
   const SUB = 'on-tip__row--sub';
+  const NESTED = `${SUB} on-tip__row--sub-nested`;
   const menRow = tipRow(copy.men);
   const womenRow = tipRow(copy.women);
   const workersRow = tipRow(copy.workers, SUB);
-  const buildersRow = tipRow(copy.builders, `${SUB} on-tip__row--sub-nested`);
+  const buildersRow = tipRow(copy.builders, NESTED);
   const civiliansRow = tipRow(copy.civilians, SUB);
+  const freeRow = tipRow(copy.free, NESTED);
   const soldiersRow = tipRow(copy.soldiers, SUB);
   const childrenRow = tipRow(copy.children);
   const girlsRow = tipRow(copy.girls, SUB);
@@ -159,6 +207,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     workersRow.row,
     buildersRow.row,
     civiliansRow.row,
+    freeRow.row,
     soldiersRow.row,
     womenRow.row,
     childrenRow.row,
@@ -166,43 +215,108 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     boysRow.row,
     totalRow.row,
   );
+  element.append(residents.root);
 
-  // Stock: one counter per category, its icon the category's representative good.
-  const categories = SUMMARY_CATEGORIES.map((spec) => {
-    const name = copy.categories[spec.id];
-    const count = countButton(name, goodIconMarkup());
-    const made = group([count], name, FLIPPED_CATEGORIES.has(spec.id));
-    const wide = spec.columns.length > 1;
-    made.tip.classList.toggle('on-tip--wide', wide);
+  const nameOf = (name: StockName): string =>
+    isDrinkGroup(name) ? deps.goodLabel(name) : copy.categories[name];
+
+  const createCounterView = (counter: StockCounter): StockCounterView => {
+    const name = nameOf(counter.name);
+    const count = countButton(name, stockIconMarkup(counter.id, 'on-bar__stock'));
+    const mark = document.createElement('i');
+    mark.className = 'on-bar__short';
+    mark.hidden = true;
+    count.button.append(mark);
+    const group = createGroup([count], name, FLIPPED_GROUPS.has(counter.id));
     const columnHost = document.createElement('div');
-    columnHost.className = wide ? 'on-tip__columns' : '';
-    made.tip.append(columnHost);
-    const columns = spec.columns.map(() => {
-      const host = document.createElement('div');
-      columnHost.append(host);
-      return { host, rows: [] as TipRow[] };
-    });
-    const frame = count.button.querySelector('.on-good__frame');
-    if (frame instanceof HTMLElement) deps.paintGood(frame, spec.icon, GOOD_ICON_BOX_PX);
-    return { spec, count, columns };
-  });
-
-  const fillColumn = (column: { host: HTMLElement; rows: TipRow[] }, rows: readonly SummaryRow[]): void => {
-    const same =
-      column.rows.length === rows.length && column.rows.every((r, i) => r.goodId === rows[i]?.goodId);
-    if (!same) {
-      column.host.replaceChildren();
-      column.rows = rows.map(({ goodId }) => {
-        const made = goodTipRow(deps.goodLabel(goodId), goodId, deps.paintGood);
-        column.host.append(made.row);
-        return { goodId, ...made };
-      });
-    }
-    rows.forEach((row, i) => {
-      const built = column.rows[i];
-      if (built !== undefined) setRow(built, row.amount);
-    });
+    group.tip.append(columnHost);
+    const foodRow =
+      counter.id === 'food' ? tipRow(messages().hud.statisticsEconomy.columns.lasts, SUB) : null;
+    if (foodRow !== null) group.tip.append(foodRow.row);
+    return { counter, group, count, columnHost, mark, foodRow, rows: [], listed: '', marked: '' };
   };
+
+  const layouts = STOCK_LAYOUTS;
+  let layout = 0;
+  let views: readonly StockCounterView[] = [];
+  const mountLayout = (index: number): void => {
+    layout = index;
+    if (open !== null && open !== residents) show(null);
+    for (const { group } of views) group.root.remove();
+    views = (layouts[index] ?? []).map(createCounterView);
+    element.append(...views.map(({ group }) => group.root));
+  };
+  mountLayout(layout);
+
+  const fillRows = (view: StockCounterView, tally: StockTally, shortages: StockShortages): void => {
+    const columns = counterColumns(view.counter, tally);
+    const listed = columns.map((column) => column.join()).join(';');
+    if (listed !== view.listed) {
+      view.listed = listed;
+      const wide = columns.length > 1;
+      view.group.tip.classList.toggle('on-tip--wide', wide);
+      view.columnHost.className = wide ? 'on-tip__columns' : '';
+      const rows: TipRow[] = [];
+      view.columnHost.replaceChildren(
+        ...columns.map((column) => {
+          const host = document.createElement('div');
+          for (const goodId of column) {
+            const made = goodTipRow(deps.goodLabel(goodId), goodId, deps.paintGood);
+            const note = document.createElement('i');
+            note.className = 'on-tip__short';
+            made.figure.before(note);
+            host.append(made.row);
+            rows.push({ goodId, ...made, note });
+          }
+          return host;
+        }),
+      );
+      view.rows = rows;
+    }
+    for (const row of view.rows) {
+      setRow(row, amountOf(tally, row.goodId));
+      const shortage = shortages.goods.get(row.goodId);
+      setHidden(row.note, shortage === undefined);
+      if (shortage === undefined) continue;
+      write(row.note, shortageText(shortage));
+      setAttribute(row.note, 'data-level', shortage.level);
+    }
+  };
+
+  /** Mark the counter with what presses most: the food as a whole, else the short good by its own icon. */
+  const markShortage = (view: StockCounterView, shortages: StockShortages): string => {
+    const { counter, count, mark, foodRow } = view;
+    const food = counter.id === 'food' ? shortages.food : null;
+    if (foodRow !== null) {
+      setHidden(foodRow.row, food === null);
+      if (food !== null) write(foodRow.figure, lastsOfFood(food));
+    }
+    const good =
+      food === null
+        ? worstShortage(
+            view.rows.map(({ goodId }) => goodId),
+            shortages,
+          )
+        : null;
+    const shortage = food ?? good?.shortage ?? null;
+    setHidden(mark, shortage === null);
+    if (food === null) count.button.removeAttribute('data-level');
+    else setAttribute(count.button, 'data-level', food.level);
+    if (shortage === null) return '';
+    setAttribute(mark, 'data-level', shortage.level);
+    const marked = good?.goodId ?? '';
+    if (view.marked !== marked || mark.firstChild === null) {
+      view.marked = marked;
+      mark.innerHTML = good === null ? GLYPH.warning : goodIconMarkup(SHORT_ICON_PX);
+      const frame = mark.querySelector('.on-good__frame');
+      if (good !== null && frame instanceof HTMLElement) deps.paintGood(frame, good.goodId, SHORT_ICON_PX);
+    }
+    return good === null
+      ? shortageText(shortage)
+      : `${deps.goodLabel(good.goodId)}: ${shortageText(shortage)}`;
+  };
+  const lastsOfFood = ({ minutes }: Shortage): string =>
+    minutes === null ? messages().hud.statisticsEconomy.gone : lastsText({ kind: 'falls', minutes }, null);
 
   element.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && open !== null) {
@@ -211,35 +325,80 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     }
   });
 
+  let room = Number.POSITIVE_INFINITY;
   let shown: HudModel | null = null;
+
+  const showStock = (model: HudModel, peopleWidth: number): void => {
+    const tally = tallyStock(model, deps.goodIdOf);
+    const shortages = deps.shortages(model, tally);
+    const ownDrink = deps.ownDrink();
+    const totals = groupTotals(tally);
+    const totalOf = ({ members }: StockCounter): number =>
+      members.reduce((sum, member) => sum + (totals.get(member) ?? 0), 0);
+    const isShort = ({ members }: StockCounter): boolean =>
+      members.some((member) =>
+        member === 'food'
+          ? shortages.food !== null
+          : groupGoods(member).some((goodId) => shortages.goods.has(goodId)),
+      );
+    if (room !== Number.POSITIVE_INFINITY) {
+      const widths = layouts.map((counters) =>
+        counters
+          .filter((counter) => counterShown(counter, tally, ownDrink))
+          .reduce((sum, counter) => sum + stockCounterWidth(totalOf(counter), isShort(counter)), peopleWidth),
+      );
+      const fitting = fittingLayout(widths, room, layout);
+      if (fitting !== layout) mountLayout(fitting);
+    }
+    for (const view of views) {
+      setHidden(view.group.root, !counterShown(view.counter, tally, ownDrink));
+      fillRows(view, tally, shortages);
+      setCount(view.count, totalOf(view.counter), markShortage(view, shortages));
+    }
+  };
+
+  const showPeople = (model: HudModel): number => {
+    const population = summaryPopulation(model);
+    const free =
+      model.player === null ? 0 : Math.max(0, population.civilians - deps.civiliansOnCourse(model.player));
+    setHidden(freeMen, free === 0);
+    write(freeMen, free > BADGE_MOST ? `${BADGE_MOST}+` : String(free));
+    setCount(women, population.women);
+    setCount(
+      men,
+      population.men,
+      free === 0 ? '' : formatMessage(copy.count, { name: copy.free, count: free }),
+    );
+    setRow(womenRow, population.women);
+    setRow(menRow, population.men);
+    setRow(workersRow, population.workers);
+    setRow(buildersRow, population.builders);
+    setRow(civiliansRow, population.civilians);
+    setRow(freeRow, free);
+    setRow(soldiersRow, population.soldiers);
+    setRow(childrenRow, population.children);
+    setRow(girlsRow, population.girls);
+    setRow(boysRow, population.boys);
+    setRow(totalRow, population.total);
+    return personCounterWidth(population.men) + personCounterWidth(population.women);
+  };
+
+  const update = (model: HudModel): void => {
+    if (model === shown) return;
+    shown = model;
+    showStock(model, showPeople(model));
+  };
+
   return {
     element,
     takesEscape: (event) => open !== null && event.target instanceof Node && element.contains(event.target),
-    update: (model) => {
-      if (model === shown) return;
-      shown = model;
-      const population = summaryPopulation(model);
-      setCount(women, population.women);
-      setCount(men, population.men);
-      setRow(womenRow, population.women);
-      setRow(menRow, population.men);
-      setRow(workersRow, population.workers);
-      setRow(buildersRow, population.builders);
-      setRow(civiliansRow, population.civilians);
-      setRow(soldiersRow, population.soldiers);
-      setRow(childrenRow, population.children);
-      setRow(girlsRow, population.girls);
-      setRow(boysRow, population.boys);
-      setRow(totalRow, population.total);
-      const stocks = summaryStocks(model, deps.goodIdOf, deps.madeHere);
-      categories.forEach((category, i) => {
-        const stock = stocks[i];
-        if (stock === undefined) return;
-        setCount(category.count, stock.total);
-        category.columns.forEach((column, c) => {
-          fillColumn(column, stock.columns[c] ?? []);
-        });
-      });
+    update,
+    setRoom: (next) => {
+      if (next === room) return;
+      room = next;
+      const model = shown;
+      shown = null;
+      if (model !== null) update(model);
     },
     dispose: () => {
       window.removeEventListener('resize', onResize);

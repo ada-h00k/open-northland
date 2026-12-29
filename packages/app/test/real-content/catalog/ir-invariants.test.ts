@@ -9,7 +9,7 @@ import { defaultLook, hasFieldFarmAtomics } from '@open-northland/data';
 import { systems } from '@open-northland/sim';
 import { ARMED } from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
-import { HIDDEN_GOODS, SUMMARY_CATEGORIES } from '../../../src/hud/summary/model.js';
+import { HIDDEN_GOODS, LISTED_GOODS } from '../../../src/hud/summary/stock.js';
 import { hasRealIr, loadContentUnderTest, rawIrUnderTest, servedAtlasManifest } from '../helpers.js';
 
 /**
@@ -79,10 +79,7 @@ describe.runIf(hasRealIr())('real IR invariants', () => {
     // Other through the unlisted rule, with every synthetic test still green.
     const { real } = await loadContentUnderTest();
     const ids = new Set(real.goods.map((g) => g.id));
-    const listed = new Set([
-      ...SUMMARY_CATEGORIES.flatMap((category) => [category.icon, ...category.columns.flat()]),
-      ...HIDDEN_GOODS,
-    ]);
+    const listed = new Set([...LISTED_GOODS, ...HIDDEN_GOODS]);
     for (const id of listed) expect(ids, `summary good '${id}' missing`).toContain(id);
   });
 
@@ -95,7 +92,7 @@ describe.runIf(hasRealIr())('real IR invariants', () => {
     const made = new Set(
       real.tribes.flatMap((t) => t.jobEnables.flatMap((e) => (e.kind === 'good' ? [e.targetId] : []))),
     );
-    const known = new Set([...SUMMARY_CATEGORIES.flatMap((c) => c.columns.flat()), ...HIDDEN_GOODS]);
+    const known = new Set([...LISTED_GOODS, ...HIDDEN_GOODS]);
     const missing = real.goods.filter((g) => made.has(g.typeId) && kept.has(g.typeId) && !known.has(g.id));
     expect(missing.map((g) => g.id)).toEqual([]);
   });

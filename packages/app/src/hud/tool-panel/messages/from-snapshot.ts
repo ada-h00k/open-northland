@@ -68,6 +68,8 @@ export interface SnapshotMessageSource {
   readonly stalls: StallReader | null;
   /** The seat's building sites short of a material as the sweeps judged them; null without the site seam. */
   readonly shortages: ShortageReader | null;
+  /** The goods a building site or a workshop of the seat stood waiting for at the last sweep. */
+  readonly waitedGoods: () => ReadonlySet<number>;
   /** The reason the last sweep held for each idle worker it counted. */
   readonly idleReasons: IdleReasonReader;
   /** The seat's assistant switches as the last sweep read them; null without the assistant seam. */
@@ -446,9 +448,11 @@ export function createSnapshotMessageSource(
   const shortages = siteAsks === null ? null : new SiteShortages(localPlayer, siteAsks);
   const reminders = assistant === undefined ? null : new AssistantReminders(assistant);
   const notDismissed: NoteDismissed = () => false;
+  let waitedGoods: ReadonlySet<number> = new Set();
   return {
     stalls,
     shortages,
+    waitedGoods: () => waitedGoods,
     idleReasons: streaks.lastReason,
     assistantSwitches: reminders?.isOn ?? null,
     sweep: (snapshot, naming, dismissed = notDismissed) => {
@@ -463,6 +467,7 @@ export function createSnapshotMessageSource(
       // Ahead of the idle notes, which leave a stalled workshop's operators to its note.
       stalls?.sweep(snapshot, raiser, naming);
       shortages?.sweep(snapshot, raiser, naming);
+      waitedGoods = new Set([...(stalls?.waitedGoods() ?? []), ...(shortages?.waitedGoods() ?? [])]);
       reminders?.sweep(raiser, naming);
       streaks.begin();
       foodWaits.begin();

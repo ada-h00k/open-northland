@@ -1707,6 +1707,7 @@ export const enGame = {
       workers: 'workers',
       builders: 'builders',
       civilians: 'civilians',
+      free: 'free',
       soldiers: 'soldiers',
       children: 'Children',
       girls: 'girls',
@@ -1714,10 +1715,17 @@ export const enGame = {
       total: 'Total',
       categories: {
         food: 'Food',
+        crops: 'Grain and herbs',
+        raw: 'Raw materials',
+        hides: 'Hides and wool',
+        building: 'Building materials',
         materials: 'Materials',
+        weapons: 'Weapons',
+        armour: 'Armor',
         armament: 'Armament',
         equipment: 'Equipment',
         other: 'Other',
+        belongings: 'Equipment and other',
       },
       clock: 'Game time',
       /** The peace chip's name, with its time left. */
@@ -2182,7 +2190,7 @@ export const enGame = {
       },
       figureTips: {
         stock:
-          'Food ready to eat, cakes included: in stores, homes and on the ground within reach of the settlement. The bar at the top also counts wheat, flour, honey, spices and drinks.',
+          'Food ready to eat, cakes included: in stores, homes and on the ground within reach of the settlement.',
         homes: 'Only the families living there eat this food. Nobody carries it out again.',
         made: 'Units made per minute, averaged over the last {minutes} minutes.',
         used: 'Units used per minute, averaged over the last {minutes} minutes.',

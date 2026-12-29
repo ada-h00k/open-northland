@@ -130,6 +130,11 @@ export class SiteShortages implements ShortageReader {
     return watch.voiced ? watch.verdict : null;
   }
 
+  /** The good each site is short of, one per site, whichever site voices its note. */
+  *waitedGoods(): Iterable<number> {
+    for (const { verdict } of this.watched.values()) if (typeof verdict === 'number') yield verdict;
+  }
+
   private judge(tick: number, site: number, watch: Watch): void {
     // No answer yet keeps the verdict.
     const answer = this.asks.status(site);

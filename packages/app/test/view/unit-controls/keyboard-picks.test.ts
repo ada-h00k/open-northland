@@ -13,9 +13,13 @@ import {
   JOB_SOLDIER,
 } from '@open-northland/content/catalog/jobs';
 import type { ContentSet } from '@open-northland/data';
+import { hudPeopleOf } from '@open-northland/render';
 import type { EntitySnapshot } from '@open-northland/sim';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
+import { personJobResolver } from '@open-northland/world/game/snapshot/index';
 import { describe, expect, it } from 'vitest';
+import { civiliansOnCourse } from '../../../src/hud/summary/free-civilians.js';
+import { summaryPopulation } from '../../../src/hud/summary/model.js';
 import { createSceneSim } from '../../../src/scenes/index.js';
 import { sandboxScene } from '../../../src/scenes/sandbox/index.js';
 import {
@@ -106,6 +110,11 @@ describe('selection keys', () => {
 
   it('keep a civilian the assistant sent to drill until he enlists', () => {
     expect(effect('nextCivilian', [5])?.ids).toEqual([15]);
+  });
+
+  it('pick the very men the summary bar counts as free', () => {
+    const { civilians } = summaryPopulation(hudPeopleOf(people, HUMAN_PLAYER, personJobResolver(content)));
+    expect(civilians - civiliansOnCourse(people, HUMAN_PLAYER)).toBe(effect('selectCivilians')?.ids.length);
   });
 
   it('take the unmarried woman without a home for the single-woman key', () => {

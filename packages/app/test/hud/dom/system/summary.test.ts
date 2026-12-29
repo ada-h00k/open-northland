@@ -1,0 +1,89 @@
+// @vitest-environment jsdom
+
+import { JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
+import type { HudModel } from '@open-northland/render';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
+import { createHudSummary, type HudSummaryDeps } from '../../../../src/hud/dom/system/summary.js';
+import { emptySummaryDeps } from '../../../support/summary-deps.js';
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+const GOODS = ['wood', 'stone', 'brick', 'leather', 'spice'];
+const NARROW = 200;
+
+const model = (civilians: number, held: Readonly<Record<string, number>> = {}): HudModel => ({
+  tick: 1,
+  player: 0,
+  population: civilians,
+  jobs: [{ jobType: JOB_CIVILIST, count: civilians, female: 0 }],
+  stocks: Object.entries(held).map(([id, amount]) => ({ goodType: GOODS.indexOf(id), amount })),
+});
+
+function mounted(over: Partial<HudSummaryDeps> = {}) {
+  const summary = createHudSummary(emptySummaryDeps({ goodIdOf: (type) => GOODS[type], ...over }));
+  document.body.append(summary.element);
+  onTestFinished(() => summary.dispose());
+  const all = <T extends HTMLElement>(selector: string): T[] => [
+    ...summary.element.querySelectorAll<T>(selector),
+  ];
+  return {
+    summary,
+    all,
+    /** The stock counters on show, after the residents' group. */
+    counters: () =>
+      all('.on-resource')
+        .slice(1)
+        .filter((group) => !group.hidden),
+  };
+}
+
+describe('the summary counters', () => {
+  it('counts the free men on the men’s counter up to nine, without those on a course', () => {
+    const { summary, all } = mounted({ civiliansOnCourse: () => 2 });
+    const badge = (civilians: number): string | null => {
+      summary.update(model(civilians));
+      const [mark] = all('.on-bar__badge');
+      return mark === undefined || mark.hidden ? null : mark.textContent;
+    };
+    expect([2, 5, 11, 12].map(badge)).toEqual([null, '3', '9', '9+']);
+  });
+
+  it('joins groups in a narrow room without losing a unit, and parts them when the room is back', () => {
+    const { summary, counters } = mounted();
+    summary.update(model(0, { wood: 40, brick: 7, leather: 3 }));
+    const figures = (): number[] =>
+      counters().map((group) => Number(group.querySelector('.on-bar__count b')?.textContent));
+    const wide = figures();
+    summary.setRoom(NARROW);
+    const narrow = figures();
+    expect(narrow.length).toBeLessThan(wide.length);
+    expect(narrow).toContain(50);
+    summary.setRoom(10 * NARROW);
+    expect(figures()).toEqual(wide);
+  });
+
+  it('marks the counter of a short good, joined or not, and says which it is', () => {
+    const shortages = {
+      goods: new Map([['brick', { level: 'out', minutes: null }]] as const),
+      food: null,
+    };
+    const { summary, all } = mounted({ shortages: () => shortages });
+    summary.update(model(0, { wood: 40 }));
+    const marked = (): string[] =>
+      all('.on-bar__short:not([hidden])').map((mark) => mark.parentElement?.getAttribute('aria-label') ?? '');
+    expect(marked()).toHaveLength(1);
+    summary.setRoom(NARROW);
+    expect(marked()).toHaveLength(1);
+    expect(marked()[0]).toContain('brick');
+  });
+
+  it('shows a foreign drink only while some is on hand', () => {
+    const { summary, counters } = mounted({ ownDrink: () => 'mead' });
+    summary.update(model(0));
+    const without = counters().length;
+    summary.update(model(0, { spice: 2 }));
+    expect(counters()).toHaveLength(without + 1);
+  });
+});

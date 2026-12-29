@@ -11,61 +11,21 @@ import {
   JOB_SOLDIER_SWORD,
   JOB_WOMAN,
 } from '@open-northland/content/catalog/jobs';
-import type { HudModel, JobCount, StockCount } from '@open-northland/render';
+import type { HudModel, JobCount } from '@open-northland/render';
 import { IDLE_JOB, TICKS_PER_SECOND } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { formatPeaceLeft, summaryPopulation, summaryStocks } from '../../../src/hud/summary/model.js';
+import { formatPeaceLeft, summaryPopulation } from '../../../src/hud/summary/model.js';
 
 const WOODCUTTER = 8;
 const LOCAL = 0;
 
-/** Good type ids for the string ids under test; the real numbering is the content set's. */
-const TYPE_BY_ID = new Map<string, number>([
-  ['wood', 5],
-  ['stone', 3],
-  ['wheat', 4],
-  ['mead', 43],
-  ['sword_short', 41],
-  ['shoes', 30],
-  ['coin', 8],
-  ['amulet_speed', 55],
-  ['honey', 12],
-  ['food_simple', 16],
-  ['food_extra', 17],
-  ['bread', 19],
-  ['candy', 20],
-  ['meat', 21],
-  ['sheep', 57],
-  ['cattle', 58],
-  ['goats', 59],
-  ['chest', 64],
-  ['water', 101],
-  ['parchment', 77],
-  ['beer', 74],
-  ['spice', 78],
-  ['game', 84],
-]);
-const ID_BY_TYPE = new Map([...TYPE_BY_ID].map(([id, type]) => [type, id] as const));
-const goodIdOf = (goodType: number): string | undefined => ID_BY_TYPE.get(goodType);
-/** A nation making every good but `foreign`. */
-const makesAllBut =
-  (...foreign: readonly string[]) =>
-  (goodId: string): boolean =>
-    !foreign.includes(goodId);
-const makesAll = makesAllBut();
-const typeOf = (goodId: string): number => {
-  const type = TYPE_BY_ID.get(goodId);
-  if (type === undefined) throw new Error(`no type for ${goodId}`);
-  return type;
-};
-
-function model(jobs: readonly JobCount[], stocks: readonly StockCount[] = [], tick = 0): HudModel {
+function model(jobs: readonly JobCount[]): HudModel {
   return {
-    tick,
+    tick: 0,
     player: LOCAL,
     population: jobs.reduce((sum, job) => sum + job.count, 0),
     jobs,
-    stocks,
+    stocks: [],
   };
 }
 
@@ -100,88 +60,6 @@ describe('summaryPopulation', () => {
       boys: 2,
       total: 23,
     });
-  });
-});
-
-describe('summaryStocks', () => {
-  it('appends an unlisted stocked good to "other", excluding live herds and game', () => {
-    const out = summaryStocks(
-      model(
-        [],
-        [
-          { goodType: typeOf('sheep'), amount: 6 },
-          { goodType: typeOf('cattle'), amount: 4 },
-          { goodType: typeOf('goats'), amount: 2 },
-          { goodType: typeOf('game'), amount: 3 },
-          { goodType: typeOf('chest'), amount: 1 },
-          { goodType: typeOf('coin'), amount: 3 },
-          { goodType: 999, amount: 5 }, // no catalog id: not a good
-        ],
-      ),
-      goodIdOf,
-      makesAll,
-    );
-    const other = out[4];
-    expect(other?.total).toBe(4);
-    // The amulets' column is the shorter one, so the extra goes there.
-    expect(other?.columns[1]?.at(-1)).toEqual({ goodId: 'chest', amount: 1 });
-    expect(
-      out.flatMap((c) => c.columns.flat()).some((row) => row.goodId === 'chest' && row.amount === 0),
-    ).toBe(false);
-  });
-
-  it('tallies a dish still in its workshop as the edible it leaves as, under food', () => {
-    const out = summaryStocks(
-      model(
-        [],
-        [
-          { goodType: typeOf('bread'), amount: 8 },
-          { goodType: typeOf('meat'), amount: 4 },
-          { goodType: typeOf('food_simple'), amount: 2 },
-          { goodType: typeOf('candy'), amount: 3 },
-          { goodType: typeOf('food_extra'), amount: 1 },
-          { goodType: typeOf('honey'), amount: 12 },
-        ],
-      ),
-      goodIdOf,
-      makesAll,
-    );
-    const food = out[0];
-    expect(food?.total).toBe(30);
-    expect(food?.columns[0]?.map((row) => [row.goodId, row.amount])).toEqual([
-      ['wheat', 0],
-      ['flour', 0],
-      ['food_simple', 14],
-      ['food_extra', 4],
-      ['honey', 12],
-      ['mead', 0],
-      ['beer', 0],
-      ['spice', 0],
-    ]);
-    expect(out[4]?.total).toBe(0);
-  });
-});
-
-describe('summaryStocks by nation', () => {
-  const foodRows = (stocks: readonly StockCount[]) =>
-    summaryStocks(model([], stocks), goodIdOf, makesAllBut('beer', 'spice'))[0]?.columns[0]?.map((row) => [
-      row.goodId,
-      row.amount,
-    ]);
-
-  it('leaves out a good the nation does not make until the stock holds some, in its own place', () => {
-    expect(foodRows([])?.map(([goodId]) => goodId)).toEqual([
-      'wheat',
-      'flour',
-      'food_simple',
-      'food_extra',
-      'honey',
-      'mead',
-    ]);
-    expect(foodRows([{ goodType: typeOf('beer'), amount: 2 }])?.slice(-2)).toEqual([
-      ['mead', 0],
-      ['beer', 2],
-    ]);
   });
 });
 

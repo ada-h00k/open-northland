@@ -1,6 +1,8 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { HudModel } from '@open-northland/render';
 import { GLYPH, menuArt } from '@open-northland/ui/icons';
+import { onPlaneResize, planeSize } from '@open-northland/ui/layout/plane-size';
+import { NOTICE_COLUMN } from '@open-northland/ui/layout/regions';
 import { setAttribute, setClass, setHidden, setTip, setTitle } from '@open-northland/ui/parts/dom';
 import { attachTipLayer } from '@open-northland/ui/parts/tip-layer';
 import { createTooltip } from '@open-northland/ui/parts/tooltip';
@@ -20,6 +22,8 @@ import { createHudSummary, type HudSummaryDeps } from './summary.js';
 
 const MENU_MEDALLION_PX = 34;
 const MENU_ART_PX = 29;
+/** Design px kept free between the notice column and the bar, or the note hung on the bar. */
+const NOTICE_GAP_PX = 14;
 
 /** How the speed segments read beside the player's control. `slowed` dims the pressed segment while
  *  the game runs below its request (a paced room, a local loop falling short), pressing `pressed`
@@ -214,6 +218,21 @@ export function createHudSystemBar(plane: HTMLElement, deps: HudSystemBarDeps): 
     aside,
   );
   plane.append(bar);
+
+  // The counters take what the plane leaves beside the notices, the hung note and the bar's other parts.
+  // Both run after a layout, so the boxes read here cost no new one.
+  const fitSummary = (): void => {
+    if (summary.element.hidden) return;
+    const others = bar.offsetWidth - summary.element.offsetWidth;
+    const hung = aside.offsetWidth === 0 ? 0 : aside.offsetWidth + NOTICE_GAP_PX;
+    const taken = NOTICE_COLUMN.left + NOTICE_COLUMN.width + NOTICE_GAP_PX + others + hung;
+    summary.setRoom(planeSize(plane).width - taken);
+  };
+  const stopPlaneWatch = onPlaneResize(plane, fitSummary);
+  const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitSummary);
+  sizes?.observe(bar);
+  sizes?.observe(aside);
+
   const showSpeed = (): void => {
     if (control === null) return;
     const held = look?.kind === 'held';
@@ -280,6 +299,8 @@ export function createHudSystemBar(plane: HTMLElement, deps: HudSystemBarDeps): 
       else if (aside.firstElementChild !== node) aside.replaceChildren(node);
     },
     dispose: () => {
+      stopPlaneWatch();
+      sizes?.disconnect();
       picker?.dispose();
       standings?.dispose();
       summary.dispose();

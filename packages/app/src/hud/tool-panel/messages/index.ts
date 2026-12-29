@@ -164,6 +164,8 @@ export interface MessageCenter {
   /** The settlers the displayed notes are about, as of the last presented frame: the same set until
    *  that may have changed. */
   notedSettlers(): ReadonlySet<number>;
+  /** The goods a building site or a workshop of the viewer's seat stands waiting for. */
+  waitedGoods(): ReadonlySet<number>;
   /** The shown feed as plain data, the shape a centre takes as its `initial` feed. */
   state(): MessageFeedState;
   dispose(): void;
@@ -249,6 +251,8 @@ function cardOf(m: UserMessage, snapshot: WorldSnapshot, thumbs: BuildingThumbs 
     fresh: snapshot.tick - m.tick < FRESH_NOTE_TICKS,
   };
 }
+
+const NO_GOODS: ReadonlySet<number> = new Set();
 
 export function createMessageCenter(deps: MessageCenterDeps): MessageCenter {
   const { ctx } = deps;
@@ -529,6 +533,7 @@ export function createMessageCenter(deps: MessageCenterDeps): MessageCenter {
       tradeRefusals.push({ player, at });
     },
     notedSettlers: () => noted.ids(),
+    waitedGoods: () => snapshotSource?.waitedGoods() ?? NO_GOODS,
     state: () => feeds.current.state(),
     dispose: (): void => {
       column.dispose();

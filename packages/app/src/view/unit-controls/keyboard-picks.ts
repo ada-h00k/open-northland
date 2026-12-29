@@ -2,7 +2,6 @@ import { BUILDING_KIND, type ContentSet } from '@open-northland/data';
 import { type Entity, type PlayerCommand, systems, type WorldSnapshot } from '@open-northland/sim';
 import type { KeybindingAction } from '@open-northland/ui/keybindings';
 import {
-  assistantBarracksOf,
   heldJobType,
   isBoundByMarriage,
   isMarrying,
@@ -12,9 +11,9 @@ import {
   type SnapshotEntity,
   settlerJobType,
   settlersOwnedBy,
-  trainingHouseOf,
 } from '@open-northland/world/game/snapshot/index';
 import { ownedBuildingsOfType } from '../../hud/details-panel/model/building.js';
+import { outsidePlayerCourse } from '../../hud/summary/free-civilians.js';
 import { residentKindOf } from '../../hud/tool-panel/residents/projection.js';
 
 /** The keys that pick the player's settlers off the whole map or narrow the selection to a kind. */
@@ -67,14 +66,7 @@ function singleWomanTest(content: ContentSet): SettlerTest {
     !isMarrying(ent);
 }
 
-/** A settler the player sent to a school or barracks keeps its trade until the course ends, so a stepping
- *  key skips it: the player assigned it and looks for the next free one. A drill the assistant booked does
- *  not count, so the player can still pick him and send him elsewhere until he enlists. */
-function outsidePlayerCourse(ent: SnapshotEntity): boolean {
-  const house = trainingHouseOf(ent);
-  return house === undefined || house === assistantBarracksOf(ent);
-}
-
+/** The summary bar's count of free men (`civiliansOnCourse`) follows this rule. */
 function freeCivilianTest(content: ContentSet): SettlerTest {
   const civilian = kindTest(content, 'civilian');
   return (snapshot, ent) => civilian(snapshot, ent) && outsidePlayerCourse(ent);

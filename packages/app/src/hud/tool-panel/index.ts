@@ -26,6 +26,7 @@ import { ACTION_ART_PX, paintedIcon, RESIDENTS_TOKEN } from '@open-northland/ui/
 import { type KeyBindings, keyDisplayLabel } from '@open-northland/ui/keybindings';
 import { minimapReserve } from '@open-northland/ui/layout/minimap-reserve';
 import { planeSize } from '@open-northland/ui/layout/plane-size';
+import type { GiveSwitchId } from '@open-northland/world/game/assistant-grant-ids';
 import { giveSwitchStock } from '@open-northland/world/game/assistant-grant-ids';
 import type { MissionInfoRow } from '@open-northland/world/game/map/info-lines';
 import type { MissionBriefingAnswer, MissionReader } from '@open-northland/world/game/map/mission-brief';
@@ -75,7 +76,9 @@ import { LiveFigures } from '../figures/live-figures.js';
 import type { HudControls } from '../highlights.js';
 import type { NetPanelSource } from '../network/model.js';
 import { createStatisticsWindow, type StatisticsSeam } from '../statistics/window.js';
+import { createShortageWatch } from '../summary/shortages.js';
 import type { SeatArmy, SeatStanding } from '../summary/standings.js';
+import { DRINK_GROUPS, type DrinkGroup } from '../summary/stock.js';
 import { CONSTRUCTION_TOOLS, type ConstructionTool, type MenuBuildingEntry } from './building-menu.js';
 import type { PanelContext } from './context.js';
 import type { GameSpeedChangeCause, GameSpeedControl, GameSpeedStateSpec } from './game-speed.js';
@@ -125,6 +128,12 @@ import { createToolWindows } from './windows.js';
 const TITLE_ART_PX = 43;
 /** Design px between the notification column's foot and the minimap's top edge. */
 const NOTICE_MINIMAP_GAP = 16;
+/** The assistant switch whose good each drink counter shows, which knows the nations that make it. */
+const DRINK_SWITCH: Readonly<Record<DrinkGroup, GiveSwitchId>> = {
+  mead: 'giveMead',
+  spice: 'giveSpice',
+  beer: 'giveBeer',
+};
 
 /** The Knowledge window's seam: everything but the thumbnails, which the panel already keeps. */
 export interface KnowledgeSource {
@@ -175,8 +184,6 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly bindings: KeyBindings;
   /** The nations the seat may build houses of, its own first; the construction window reads it a tick. */
   readonly buildTribes: () => readonly number[];
-  /** Whether one of those nations makes the good; the summary bar reads it a tick. */
-  readonly makesGood: (goodType: number) => boolean;
   /** The looks the construction window offers and the admin tool stands. */
   readonly houseLooks: HouseLookSource;
   /** Bumped when an answer the construction window reads changes: availability, nations or papers. */
@@ -209,6 +216,8 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly papers: PapersSeam;
   /** The residents window's seam: the seat's people, the sim's trade rule and the selection. */
   readonly residents: ResidentsSeam;
+  /** A seat's men without a trade that a course the player sent them to already claims. */
+  readonly civiliansOnCourse: (player: number) => number;
   /** The statistics window's seam: the session's statistics reads, the viewed seat and its idle men. */
   readonly statistics: StatisticsSeam;
   /** The roster of discovered players, one row each, which the diplomacy window reads while it is open. */
@@ -891,6 +900,11 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       refuses: opts.clockRules?.refuses,
       ...(opts.clockPaused !== undefined ? { clockPaused: opts.clockPaused } : {}),
     });
+    const shortages = createShortageWatch({
+      history: (player, fromTick) => opts.statistics.host.playerHistory(player, fromTick),
+      waitedGoods: () => messageCenter.waitedGoods(),
+      typeOf: (goodId) => goodTypeById.get(goodId),
+    });
     const systemBar = createHudSystemBar(plane, {
       ...(opts.replay !== undefined ? { replay: opts.replay } : {}),
       ...(opts.observer !== undefined
@@ -916,10 +930,9 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
           const typeId = goodTypeById.get(goodId);
           return (typeId === undefined ? undefined : opts.goodLabel(typeId)) ?? goodId;
         },
-        madeHere: (goodId) => {
-          const typeId = goodTypeById.get(goodId);
-          return typeId !== undefined && opts.makesGood(typeId);
-        },
+        ownDrink: () => DRINK_GROUPS.find((id) => opts.assistant.madeBySeat(DRINK_SWITCH[id])) ?? null,
+        shortages: shortages.read,
+        civiliansOnCourse: opts.civiliansOnCourse,
       },
       onPauseToggle: () => ctx.cue(speed.togglePause() ? 'confirm' : 'fail'),
       onSpeed: (running) => ctx.cue(speed.setRunning(running) ? 'confirm' : 'fail'),

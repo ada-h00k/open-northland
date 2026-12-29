@@ -89,6 +89,12 @@ const NO_GATHERER: Readonly<Record<GatheringTrade, ProductionStallReason>> = {
   fisher: 'noFisher',
 };
 
+/** The stalls for want of an input the seat holds none of; one out of the workshop's reach is held. */
+const INPUT_MISSING: ReadonlySet<ProductionStallReason> = new Set([
+  'noInputSource',
+  ...Object.values(NO_GATHERER),
+]);
+
 /**
  * The blocker a worker's diagnosis names, or null when it names none the player has to fix: an input
  * that a store, a producer or a gatherer in reach supplies, or a full shelf a store in reach takes from,
@@ -278,6 +284,13 @@ export class WorkshopStalls implements StallReader {
 
   isResting(workplace: number): boolean {
     return this.watched.has(workplace);
+  }
+
+  /** The input each stalled workshop has none of. */
+  *waitedGoods(): Iterable<number> {
+    for (const { verdict } of this.watched.values()) {
+      if (verdict && INPUT_MISSING.has(verdict.reason) && verdict.goodType !== null) yield verdict.goodType;
+    }
   }
 
   /** The stored good of each full shelf of `workshop` its staff's diagnosis finds no building to take. */

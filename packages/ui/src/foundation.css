@@ -2019,7 +2019,11 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   display: flex;
   align-items: center;
 }
+.on-hud .on-resource[hidden] {
+  display: none;
+}
 .on-hud .on-bar__count {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -2041,6 +2045,60 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   color: var(--text-hi);
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 2px #000;
+}
+/* A stock group's picture; the bar's fit reckons with this width (`summary-fit.ts`). */
+.on-hud .on-bar__stock {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 1px 1px #000a);
+}
+/* The men no trade or course claims, on the shoulder of the men's figure. */
+.on-hud .on-bar__badge {
+  position: absolute;
+  left: 17px;
+  top: 0;
+  min-width: 13px;
+  padding: 1px 3px;
+  border-radius: 7px;
+  background: var(--bronze);
+  box-shadow: 0 0 0 1px var(--deep);
+  color: var(--ink);
+  font: 700 10px / 11px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.on-hud .on-bar__badge[hidden],
+.on-hud .on-bar__short[hidden] {
+  display: none;
+}
+/* What runs short: the good's own icon over a bar in the shortage's colour, or the warning glyph for the
+   food as a whole. */
+.on-hud .on-bar__short {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 21px;
+  border-bottom: 2px solid var(--warning);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--warning) 32%, transparent);
+  color: var(--warning);
+}
+.on-hud .on-bar__short[data-level="out"] {
+  border-bottom-color: var(--danger);
+  background: color-mix(in srgb, var(--wax-danger) 70%, transparent);
+  color: var(--danger);
+}
+.on-hud .on-bar__short .on-glyph {
+  width: 14px;
+  height: 14px;
+}
+.on-hud .on-bar__count[data-level="low"] b {
+  color: var(--warning);
+}
+.on-hud .on-bar__count[data-level="out"] b {
+  color: var(--danger);
 }
 .on-hud .on-bar__count .on-figure {
   width: 21px;
@@ -2568,6 +2626,21 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 }
 .on-hud .on-tip__row--zero .on-good {
   opacity: 0.45;
+}
+/* How long a short good lasts, before its figure. */
+.on-hud .on-tip__short {
+  margin: 0 8px 0 6px;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--paper-warn);
+}
+.on-hud .on-tip__short[data-level="out"] {
+  color: var(--paper-error);
+  font-weight: 700;
+}
+.on-hud .on-tip__short[hidden],
+.on-hud .on-tip__row[hidden] {
+  display: none;
 }
 /* The standings breakdown's two sections side by side, the army and the settlement, on tighter rows
    than a counter's breakdown. */
@@ -7517,6 +7590,11 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-rite-icon {
   display: inline-block;
   background: url("./assets/rites/icons.webp") 0 0 / 300% 100% no-repeat;
+}
+/* The stock groups' pictures on the summary bar: one row of twelve. */
+.on-stock-icon {
+  display: inline-block;
+  background: url("./assets/stock/icons.webp") 0 0 / 1200% 100% no-repeat;
 }
 /* A question the map asks: a window under the top bar, in the middle, one row per answer. On a short
    plane its body scrolls, so the last answer stays in reach. */

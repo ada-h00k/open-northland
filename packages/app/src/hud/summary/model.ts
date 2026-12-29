@@ -7,95 +7,14 @@ import {
   JOB_CHILD_FEMALE,
   JOB_CHILD_MALE,
 } from '@open-northland/content/catalog/jobs';
-import type { HudModel, HudPeople } from '@open-northland/render';
-import { IDLE_JOB, systems, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
+import type { HudPeople } from '@open-northland/render';
+import { IDLE_JOB, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
 import { countdownText } from '../countdown.js';
 
 /**
- * The top-right summary's figures, read off the per-tick {@link HudModel}: the seat's people split by
- * sex and age, its stock folded into five categories, and the session clock. Membership and scope are
- * the model's: `Owner.player` across the whole map, every store the seat owns.
+ * The top-right summary's people, split by sex and age off the per-tick HUD model, and the session clock.
+ * Membership and scope are the model's: `Owner.player` across the whole map.
  */
-
-export type SummaryCategoryId = 'food' | 'materials' | 'armament' | 'equipment' | 'other';
-
-export interface SummaryCategorySpec {
-  readonly id: SummaryCategoryId;
-  /** The good whose icon stands for the category on the bar. */
-  readonly icon: string;
-  /** The goods the breakdown lists, in reading order, one array per column. With none on hand, a good
-   *  the seat's nation makes still shows, as a zero, and any other is left out. */
-  readonly columns: readonly (readonly string[])[];
-}
-
-/**
- * The five categories and their rows. Our approximation, keyed by the goods' stable string ids: no such
- * grouping exists in `goodtypes.ini`.
- * A stocked good outside every list joins "other", so nothing on hand goes unreported. Food lists the
- * two edibles the larders slot (`food_simple`, `food_extra`) rather than the dishes: a dish still in
- * its bakery or farm is counted as the edible it leaves as (`EDIBLE_FORM_BY_DISH`), so bread never
- * shows beside the loaf it becomes, and candy never doubles the cake it shares a name with. A good no
- * nation makes is not listed: a zero of it says nothing.
- */
-export const SUMMARY_CATEGORIES: readonly SummaryCategorySpec[] = [
-  {
-    id: 'food',
-    icon: 'food_simple',
-    columns: [['wheat', 'flour', 'food_simple', 'food_extra', 'honey', 'mead', 'beer', 'spice']],
-  },
-  {
-    id: 'materials',
-    icon: 'wood',
-    columns: [
-      ['wood', 'stone', 'mud', 'iron', 'gold', 'mushroom', 'leather', 'wool'],
-      ['brick', 'tile', 'pillar', 'ornament', 'holy_oil'],
-    ],
-  },
-  {
-    id: 'armament',
-    icon: 'sword_short',
-    columns: [
-      [
-        'sword_short',
-        'sword_long',
-        'bow_short',
-        'bow_long',
-        'crossbow',
-        'spear_wooden',
-        'spear_iron',
-        'javelin',
-        'throwing_axe',
-      ],
-      ['armor_wool', 'armor_leather', 'armor_chain', 'armor_plate'],
-    ],
-  },
-  {
-    id: 'equipment',
-    icon: 'shoes',
-    columns: [['shoes', 'tool_wooden', 'tool_iron', 'parchment', 'crockery', 'furniture']],
-  },
-  {
-    id: 'other',
-    icon: 'amulet_strength',
-    columns: [
-      ['herb', 'potion_heal_big', 'balm_heal', 'potion_agility', 'potion_berserker', 'poison', 'greek_fire'],
-      ['coin', 'amulet_strength', 'amulet_defense', 'amulet_crithit', 'amulet_speed', 'amulet_wanderer'],
-    ],
-  },
-];
-
-/** The category an unlisted good falls into. */
-const UNLISTED_CATEGORY: SummaryCategoryId = 'other';
-/** Working stock and live herds are shown by their buildings, not as goods on the bar. */
-export const HIDDEN_GOODS: ReadonlySet<string> = new Set([
-  'water',
-  'game',
-  'sheep',
-  'cattle',
-  'goats',
-  'camels',
-]);
-const LISTED_GOODS: ReadonlySet<string> = new Set(SUMMARY_CATEGORIES.flatMap((c) => c.columns.flat()));
 
 export interface SummaryPopulation {
   /** Grown people with the sim's `Female` marker, a woman in a trade included, and everyone else. A
@@ -151,56 +70,6 @@ export function summaryPopulation(model: HudPeople): SummaryPopulation {
     boys,
     total: model.population,
   };
-}
-
-export interface SummaryRow {
-  readonly goodId: string;
-  readonly amount: number;
-}
-
-export interface SummaryCategory {
-  readonly id: SummaryCategoryId;
-  /** The sum of every row, listed or not. */
-  readonly total: number;
-  readonly columns: readonly (readonly SummaryRow[])[];
-}
-
-/**
- * The seat's stock by category, in the fixed row order. `goodIdOf` names a stock entry's good; an
- * entry it cannot name is not a good the catalog knows and is left out, as is a {@link HIDDEN_GOODS}
- * entry, and a dish is tallied under the edible it becomes. A listed good with nothing on hand shows
- * only where the seat's nation makes it (`madeHere`). Unlisted goods with stock are appended to the
- * shorter column of {@link UNLISTED_CATEGORY} (the first on a tie), in the model's ascending-id order.
- */
-export function summaryStocks(
-  model: HudModel,
-  goodIdOf: (goodType: number) => string | undefined,
-  madeHere: (goodId: string) => boolean,
-): readonly SummaryCategory[] {
-  const amounts = new Map<string, number>();
-  for (const { goodType, amount } of model.stocks) {
-    const dishId = goodIdOf(goodType);
-    if (dishId === undefined) continue;
-    const goodId = systems.EDIBLE_FORM_BY_DISH.get(dishId) ?? dishId;
-    amounts.set(goodId, (amounts.get(goodId) ?? 0) + amount);
-  }
-  const unlisted: SummaryRow[] = [...amounts]
-    .filter(([goodId, amount]) => !LISTED_GOODS.has(goodId) && !HIDDEN_GOODS.has(goodId) && amount > 0)
-    .map(([goodId, amount]) => ({ goodId, amount }));
-
-  return SUMMARY_CATEGORIES.map((category) => {
-    const columns = category.columns.map((column) =>
-      column
-        .map((goodId) => ({ goodId, amount: amounts.get(goodId) ?? 0 }))
-        .filter(({ goodId, amount }) => amount > 0 || madeHere(goodId)),
-    );
-    if (category.id === UNLISTED_CATEGORY && unlisted.length > 0) {
-      const shortest = columns.reduce((best, column) => (column.length < best.length ? column : best));
-      shortest.push(...unlisted);
-    }
-    const total = columns.flat().reduce((sum, row) => sum + row.amount, 0);
-    return { id: category.id, total, columns };
-  });
 }
 
 const SECONDS_PER_MINUTE = 60;

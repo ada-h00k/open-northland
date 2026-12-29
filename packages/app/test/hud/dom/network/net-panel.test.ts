@@ -18,6 +18,7 @@ import type { GameSpeedState } from '../../../../src/hud/tool-panel/game-speed.j
 import { createSpeedControl } from '../../../../src/hud/tool-panel/speed-control.js';
 import { type ChatPanelDeps, mountChatPanel } from '../../../../src/view/net/chat-panel.js';
 import { mountNetOverlays, type NetOverlaysController } from '../../../../src/view/net/overlays.js';
+import { emptySummaryDeps } from '../../../support/summary-deps.js';
 
 /** The network window, its status line, the chat above the beam and the speed bar over jsdom. */
 
@@ -431,12 +432,7 @@ describe('the speed bar', () => {
     const plane = mountPlane();
     const pressed: string[] = [];
     const bar = createHudSystemBar(plane, {
-      summary: {
-        paintGood: () => {},
-        goodIdOf: () => undefined,
-        goodLabel: (id) => id,
-        madeHere: () => true,
-      },
+      summary: emptySummaryDeps(),
       onPauseToggle: () => pressed.push('pause'),
       onSpeed: (running) => pressed.push(running),
       onMenu: () => undefined,
@@ -470,12 +466,7 @@ describe('the speed bar', () => {
       },
     });
     const bar = createHudSystemBar(plane, {
-      summary: {
-        paintGood: () => {},
-        goodIdOf: () => undefined,
-        goodLabel: (id) => id,
-        madeHere: () => true,
-      },
+      summary: emptySummaryDeps(),
       onPauseToggle: () => speed.togglePause(),
       onSpeed: (running) => speed.setRunning(running),
       onMenu: () => undefined,
