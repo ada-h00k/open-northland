@@ -17,6 +17,7 @@ import {
   markPlayerDead,
   Owner,
   PlayerOrder,
+  Position,
   Settler,
   Stance,
   setDiplomacyStance,
@@ -33,6 +34,7 @@ import {
   EventBuffer,
   exportSaveGame,
   parseSaveGame,
+  positionOfNode,
   Rng,
   replay,
   restoreSimulation,
@@ -363,8 +365,8 @@ describe('military module - the muster', () => {
 describe('military module - the campaign', () => {
   /** A seat with a barracks and `count` standing soldiers spread over its settlement, and an enemy seat
    *  with a headquarters. The row spread puts most of them outside the rally ring. */
-  function armedSim(count: number, jobType = SPEARMAN, content?: ContentSet): Simulation {
-    const sim = aiSim(undefined, content);
+  function armedSim(count: number, jobType = SPEARMAN, content?: ContentSet, map?: TerrainMap): Simulation {
+    const sim = aiSim(map, content);
     place(sim, BARRACKS_TYPE, BARRACKS);
     place(sim, HQ_TYPE, FOE_HQ, FOE);
     const rally = rallyOf(sim);
@@ -373,8 +375,8 @@ describe('military module - the campaign', () => {
   }
 
   /** The same seat with `count` soldiers already formed up at the barracks door - a band ready to leave. */
-  function bandSim(count: number, jobType = SPEARMAN, content?: ContentSet): Simulation {
-    const sim = armedSim(0, jobType, content);
+  function bandSim(count: number, jobType = SPEARMAN, content?: ContentSet, map?: TerrainMap): Simulation {
+    const sim = armedSim(0, jobType, content, map);
     pack(sim, count, rallyOf(sim), jobType);
     return sim;
   }
@@ -577,24 +579,47 @@ describe('military module - the campaign', () => {
     expect(setsOut(BALANCED_WAVE)).toBe(true);
   });
 
-  it('goes on in a town whose first house fell, at a price no new wave would set out at', () => {
-    const sim = bandSim(BALANCED_WAVE);
+  /** The wave of `sim`'s formed band at the enemy town, its `first` house there down this decision. */
+  function firstHouseFalls(sim: Simulation): Entity {
     holdPosture(sim, 'balanced', 'attack');
     run(sim);
     const barracks = buildingOfType(sim, BARRACKS_TYPE, SEAT);
     place(sim, TOWER_TYPE, { x: FOE_HQ.x - 20, y: FOE_HQ.y }, FOE);
     const first = buildingOfType(sim, TOWER_TYPE, FOE);
-    sim.world.mut(barracks, WaveMarch).target = first;
-    sim.world.mut(barracks, WaveMarch).gatherAt = null;
-
-    spawn(sim, (2 * BALANCED_WAVE) / 3, { x: FOE_HQ.x, y: FOE_HQ.y + 8 }, SPEARMAN, FOE);
+    const march = sim.world.mut(barracks, WaveMarch);
+    march.target = first;
+    march.gatherAt = null;
+    march.men.forEach((e, i) => {
+      sim.world.add(
+        e,
+        Position,
+        positionOfNode(FOE_HQ.x - 40 + 2 * (i % 6), FOE_HQ.y + 2 * Math.floor(i / 6)),
+      );
+    });
     sim.world.destroy(first);
+    return barracks;
+  }
+
+  it('goes on in a town whose first house fell, at a price no new wave would set out at', () => {
+    const sim = bandSim(BALANCED_WAVE);
+    const barracks = firstHouseFalls(sim);
+    spawn(sim, (2 * BALANCED_WAVE) / 3, { x: FOE_HQ.x, y: FOE_HQ.y + 8 }, SPEARMAN, FOE);
     run(sim);
     expect(sim.world.tryGet(barracks, WaveMarch)?.target).toBe(buildingOfType(sim, HQ_TYPE, FOE));
 
     endMarch(sim.world, barracks);
     run(sim, EAGER_SEED, WAVE_GATHER_TICKS);
     expect(sim.world.has(barracks, WaveMarch)).toBe(false);
+  });
+
+  it('goes on to the last house about it, not to the seat of another enemy across the map', () => {
+    const sim = bandSim(BALANCED_WAVE, SPEARMAN, undefined, grassNodeMap(400, 96));
+    const barracks = firstHouseFalls(sim);
+    sim.world.destroy(buildingOfType(sim, HQ_TYPE, FOE));
+    place(sim, STOCK_TYPE, FOE_HQ, FOE);
+    place(sim, HQ_TYPE, { x: 380, y: FOE_HQ.y }, FOE + 1);
+    run(sim);
+    expect(sim.world.tryGet(barracks, WaveMarch)?.target).toBe(buildingOfType(sim, STOCK_TYPE, FOE));
   });
 
   it('leaves archers by the tower, but for a wave that cannot set out without them', () => {

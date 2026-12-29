@@ -10,6 +10,7 @@ import type { SystemContext } from '../../context.js';
 import { rallyNodeOf } from '../../orders/rally-point.js';
 import { houseNationOf, MILITARY_MODE, type MilitaryMode } from '../../readviews/index.js';
 import { interactionCell } from '../../settlers/targets/index.js';
+import { manhattan } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 import { seatBarracksOf, seatBaseOf } from '../base.js';
 import { computerProfileOf, type Share, shareOf } from '../difficulty.js';
@@ -30,6 +31,7 @@ import {
   type WaveDecision,
 } from './march/index.js';
 import { fightAgain, gatherAt, meleeCoreFor, musterAround, type Rally, rallyAt } from './muster.js';
+import { leadNode } from './operations/raid-band.js';
 import { abandonWave, decideDoorWave, decideWave, type WaveCall, type WaveReview } from './plan.js';
 import { raidedWaveRatio } from './raid-hold.js';
 import { strayRecallOrders } from './strays.js';
@@ -72,8 +74,8 @@ function noMuster(commands: readonly PlayerCommand[]): CampaignDecision {
  * the men waiting for armour this decision (`fit.ts`). While some objective is worth its cost to the whole
  * army at home (`assault-cost.ts`) the army is called in, and once enough of it stands at the door, or
  * nearer the objective where a last fight left them, all of it sets out as a wave; a level that calls no army in
- * weighs and sends the men who stand there ({@link decideDoorWave}). A wave whose target grew too dear takes
- * one it can still afford, or comes home. A few archers stay by the towers whoever marches
+ * weighs and sends the men who stand there ({@link decideDoorWave}). A wave whose target fell or grew too
+ * dear takes one near it that it can bear ({@link nextNear}), one it can still afford, or comes home. A few archers stay by the towers whoever marches
  * ({@link homeGuardOf}), unless the wave cannot set out without them. The army's stands are picked on `ground`.
  */
 export function runOffensive(
@@ -154,12 +156,10 @@ export function runOffensive(
     const { target, catapults } = world.get(barracks, WaveMarch);
     const cost = costFor(marchers, catapults, edge);
     const bearable = (o: CampaignObjective): boolean => cost(o) < assault.retreatCost;
-    // Once its objective has fallen a wave of the whole army goes on to any it can bear: it is there, and only a
-    // new wave has to pay the way in again.
     const pursued =
       campaign.objective((o) => o.entity === target && bearable(o)) ??
-      affordable(marchers, catapults) ??
-      (musterShare === null ? null : campaign.objective(bearable));
+      (musterShare === null ? null : nextNear(world, ctx, terrain, player, marchers, bearable)) ??
+      affordable(marchers, catapults);
     if (pursued === null) {
       endMarch(world, barracks);
       const recalled = marchers.filter((e) => !onGearErrand(world, e));
@@ -263,6 +263,28 @@ export function runOffensive(
     ],
     musters: call === 'gather',
   };
+}
+
+/** How far off a wave goes on to its next objective at a price it can bear, in half-cell nodes (authored): a
+ *  minute's walk, about the breadth of a large town. */
+const GOES_ON_NODES = 150;
+
+/** What the wave of `marchers` goes on to once its objective has fallen: it is there, and only a new wave has to pay
+ *  the way in again, so the best objective about it that it can bear, the nearest to it first. */
+function nextNear(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  player: number,
+  marchers: readonly Entity[],
+  bearable: (objective: CampaignObjective) => boolean,
+): CampaignObjective | null {
+  const lead = leadNode(world, marchers);
+  if (lead === null) return null;
+  const at = terrain.nodeAtClamped(lead.hx, lead.hy);
+  return campaignOf(world, ctx, terrain, player, at).objective(
+    (o) => manhattan(terrain, o.node, at) <= GOES_ON_NODES && bearable(o),
+  );
 }
 
 /** The building the seat's wave storms, null while it still gathers short of it. */
