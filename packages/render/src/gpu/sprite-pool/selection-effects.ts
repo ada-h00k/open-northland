@@ -150,6 +150,8 @@ export class SelectionEffects {
         if (body === undefined || !body.visible || (!pe.paletted && pe.pickExempt[i])) continue;
         if (target ? !isOutlineOnly(pe, i) : body.alpha === 0) continue;
         if ('glow' in body && body.glow === true) continue;
+        // A front part repeats pixels the body already outlines.
+        if (!pe.paletted && pe.slotLayers[i]?.front !== undefined) continue;
         if (raised && !target && !pe.paletted && pe.slotLayers[i]?.boundsExempt === true) continue;
         // The finished body draws at zero alpha and a raised outline over its body, so either is a ring
         // with the inside clear.

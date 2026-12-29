@@ -41,6 +41,19 @@ export const BuildingDoor = BuildingBobBase.extend({
 export type BuildingDoor = z.infer<typeof BuildingDoor>;
 
 /**
+ * One `[GfxHouse]` part standing apart in front of its house: `GfxFrontBob <level> <bobId> <y>`, a key of
+ * our own. The bob repeats the part's pixels of that level's finished body, so whoever stands between the
+ * part and the house shows behind it. A level may name several.
+ */
+export const BuildingFront = BuildingBobBase.extend({
+  /** The atlas bob holding the part alone. */
+  bobId: z.number().int().nonnegative(),
+  /** The part's foot in pixels below the body's draw anchor: the row it sorts at. */
+  y: z.number().int(),
+});
+export type BuildingFront = z.infer<typeof BuildingFront>;
+
+/**
  * One `[GfxHouse]` construction-stage layer: `GfxBobConstructionLayer <sizeIdx> <upgrade> <bobId>
  * <shadowBobId|-1> <fromPct> <toPct>`. A level's ranges overlap: at build progress `p` every layer
  * whose range contains `p` draws, stacked in file order, so the last active layer lands on top.

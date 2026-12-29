@@ -3,6 +3,7 @@ import type {
   BuildingConstructionLayer,
   BuildingDoor,
   BuildingFlagPoint,
+  BuildingFront,
   BuildingHolyFirePoint,
   BuildingLandscapeOverlay,
   BuildingOverlay,
@@ -66,6 +67,7 @@ export interface EngineVehicleTables {
   readonly constructionLayers: readonly BuildingConstructionLayer[];
   readonly buildingOverlays: readonly BuildingOverlay[];
   readonly buildingDoors: readonly BuildingDoor[];
+  readonly buildingFronts: readonly BuildingFront[];
   readonly buildingLandscapeOverlays: readonly BuildingLandscapeOverlay[];
   readonly buildingFlagPoints: readonly BuildingFlagPoint[];
   readonly buildingSoldierFlagPoints: readonly BuildingFlagPoint[];
@@ -174,6 +176,7 @@ function withEngineVehicle(tables: EngineVehicleLanes, added: EngineVehicle): En
     constructionLayers: withTwins(tables.constructionLayers),
     buildingOverlays: withTwins(tables.buildingOverlays),
     buildingDoors: withTwins(tables.buildingDoors),
+    buildingFronts: withTwins(tables.buildingFronts),
     buildingLandscapeOverlays: withTwins(tables.buildingLandscapeOverlays),
     buildingFlagPoints: withTwins(tables.buildingFlagPoints),
     buildingSoldierFlagPoints: withTwins(tables.buildingSoldierFlagPoints),

@@ -8,5 +8,6 @@ export * from './craft-fx.js';
 export * from './doors.js';
 export * from './families.js';
 export * from './flag-points.js';
+export * from './fronts.js';
 export * from './holy-fire.js';
 export * from './look-art.js';

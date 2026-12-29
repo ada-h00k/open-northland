@@ -62,6 +62,7 @@ import { FrameEpoch } from './bind-stamp.js';
 import { clearBloodCoat, coatBody } from './blood-coats.js';
 import { type ChimneyHouse, ChimneySmoke } from './chimney-smoke.js';
 import { cullBox, type KindReach, type KindReaches, kindReaches } from './cull-reach.js';
+import { attachFronts, destroyPooled, detachPooled, placeFronts } from './front-parts.js';
 import { damageScaffoldLayers } from './layers/building.js';
 import { resolvesWithoutClock } from './layers/resolve.js';
 import type { ResolvedLayer } from './layers/resolved-layer.js';
@@ -795,7 +796,7 @@ export class SpritePool {
     for (const pe of this.attached) {
       if (pe.lastSeen === this.frameId || pe.held === generation) continue;
       this.selectionEffects.clear(pe);
-      pe.container.removeFromParent();
+      detachPooled(pe);
       pe.attached = false;
       this.attached.delete(pe);
     }
@@ -855,6 +856,7 @@ export class SpritePool {
       // rebuild a re-add costs.
       layer.rearrive(pe.container);
     }
+    attachFronts(pe, layer);
     pe.lastSeen = this.frameId;
     if (item.portraitOnly === true) this.portrait.capture(item.ref, pe, item.frozen === true);
     const rests = !emphasis && this.restsInPlace(pe, item);
@@ -1312,6 +1314,7 @@ export class SpritePool {
     // A bake the budget turned away left a stand-in on this entity alone: it binds again next frame.
     if (this.textures.deferrals !== deferrals) pe.bound.retry();
     pe.container.zIndex = pooledDepth(pe, item);
+    placeFronts(pe);
   }
 
   /** Whether `pe`, last drawn before the world it drew was replaced ({@link worldReplaced}), stood
@@ -1346,11 +1349,11 @@ export class SpritePool {
         fresh.viewSeen = same.viewSeen;
       }
       if (pe.attached) {
-        pe.container.removeFromParent();
+        detachPooled(pe);
         this.attached.delete(pe);
       }
       this.selectionEffects.clear(pe);
-      pe.container.destroy({ children: true });
+      destroyPooled(pe);
       pe.held = -1;
     }
     this.pool.set(item.ref, fresh);
@@ -1415,7 +1418,7 @@ export class SpritePool {
       const pe = this.pool.get(ref);
       if (pe === undefined) continue;
       this.selectionEffects.clear(pe);
-      pe.container.destroy({ children: true });
+      destroyPooled(pe);
       this.pool.delete(ref);
     }
   }
@@ -1428,7 +1431,8 @@ export class SpritePool {
     const sprites: readonly Sprite[] = pe.sprites;
     return this.buildingDamage.capture(
       ref,
-      sprites.filter((_, i) => pe.pickExempt[i] !== true),
+      // A front part repeats pixels of the body.
+      sprites.filter((_, i) => pe.pickExempt[i] !== true && pe.slotLayers[i]?.front === undefined),
       // By slot: a bind skips the layers it does not draw, such as a stage shadow it cannot bake.
       (sprite) => pe.slotLayers[sprites.indexOf(sprite)],
     );
@@ -1584,7 +1588,10 @@ export class SpritePool {
           if (item.kind === 'settler') this.coat(pe, item, frame);
           pe.boundsFrame = MAP_VIEW_BOUNDS_FRAME;
           pe.container.zIndex = pooledDepth(pe, item);
-          this.layerFor(item).addChild(pe.container);
+          placeFronts(pe);
+          const layer = this.layerFor(item);
+          layer.addChild(pe.container);
+          attachFronts(pe, layer);
           pe.viewSeen = this.frameId;
         }
         if (item.ref === view.solo) solo = pe.container;
@@ -1598,7 +1605,7 @@ export class SpritePool {
       if (view.solo === undefined || solo !== null) render(solo === null ? null : soloLayer);
     } finally {
       if (stash !== null) restoreStash(stash);
-      for (const pe of borrowed) pe.container.removeFromParent();
+      for (const pe of borrowed) detachPooled(pe);
       this.selectionEffects.setVisible(true);
       this.occlusionGhosts.setVisible(true);
       this.placePaletted(main.camera, main.width, main.height);
@@ -1675,7 +1682,7 @@ export class SpritePool {
     this.occlusionGhosts.destroy();
     for (const pe of this.pool.values()) {
       this.selectionEffects.clear(pe);
-      pe.container.destroy({ children: true });
+      destroyPooled(pe);
     }
     this.raisedOutlines.destroy();
     this.pool.clear();

@@ -37,9 +37,9 @@ function withAddedPalettes<T extends PalettedHouseRow>(rows: readonly T[]): read
 }
 
 /** The IR with {@link ADDED_HOUSE_PALETTES} in every paletted `[GfxHouse]` lane: bodies, construction
- *  stages, state overlays and doors, so a building's skin slot draws them all in the same palette. */
+ *  stages, state overlays, doors and front parts, so a building's skin slot draws them all in the same palette. */
 export function withAddedHousePalettes(ir: ContentIr): ContentIr {
-  const { buildingBobs, constructionLayers, buildingOverlays, buildingDoors } = ir;
+  const { buildingBobs, constructionLayers, buildingOverlays, buildingDoors, buildingFronts } = ir;
   return {
     ...ir,
     ...(buildingBobs !== undefined ? { buildingBobs: withAddedPalettes(buildingBobs) } : {}),
@@ -48,5 +48,6 @@ export function withAddedHousePalettes(ir: ContentIr): ContentIr {
       : {}),
     ...(buildingOverlays !== undefined ? { buildingOverlays: withAddedPalettes(buildingOverlays) } : {}),
     ...(buildingDoors !== undefined ? { buildingDoors: withAddedPalettes(buildingDoors) } : {}),
+    ...(buildingFronts !== undefined ? { buildingFronts: withAddedPalettes(buildingFronts) } : {}),
   };
 }

@@ -22,6 +22,7 @@ export {
   raisesUpgradeRows,
   resolveBuildingDoorDraw,
   resolveBuildingDraw,
+  resolveBuildingFronts,
   resolveBuildingOverlayDraw,
   resolveConstructionDraws,
   resolveCraftFxDraw,
@@ -36,6 +37,7 @@ export {
 export type {
   BuildingBobRef,
   BuildingDraw,
+  BuildingFrontRef,
   BuildingLandscapeOverlayRef,
   BuildingLookBinding,
   BuildingOverlayRef,

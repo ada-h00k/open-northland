@@ -8,6 +8,7 @@ import { GhostOutlineSprite, SelectionGraphics, SelectionSprite } from '../selec
 import type { TextureCache } from '../textures/texture-cache.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { SELECTION_COVER, SELECTION_STAMP } from '../world-batch/shader.js';
+import { fadePooled } from './front-parts.js';
 import { clipDepthOf, GhostClip } from './ghost-clip.js';
 import { pooledDepth } from './pooled-depth.js';
 import type { EntityBounds, PooledEntity } from './pooled-entity.js';
@@ -606,7 +607,7 @@ export class OcclusionGhosts {
     for (const cover of this.spareCovers) cover.container.destroy({ children: true });
     this.spareCovers.length = 0;
     this.clip.active = false;
-    for (const pe of this.fadedPes) if (!pe.container.destroyed) pe.container.alpha = 1;
+    for (const pe of this.fadedPes) if (!pe.container.destroyed) fadePooled(pe, 1);
     for (const occ of this.fadedStatic) occ.setFade?.(undefined);
     this.fadedPes.clear();
     this.fadedNowPes.clear();
@@ -622,7 +623,7 @@ export class OcclusionGhosts {
     this.container.alpha = visible ? 1 : 0;
     this.clip.shown = visible;
     const fade = visible ? OCCLUDER_FADE_ALPHA : undefined;
-    for (const pe of this.fadedPes) if (!pe.container.destroyed) pe.container.alpha = fade ?? 1;
+    for (const pe of this.fadedPes) if (!pe.container.destroyed) fadePooled(pe, fade ?? 1);
     for (const occ of this.fadedStatic) occ.setFade?.(fade);
   }
 
@@ -825,7 +826,7 @@ export class OcclusionGhosts {
     for (const slot of this.marked) {
       const pe = slot.pe;
       if (pe !== undefined) {
-        if (!pe.container.destroyed) pe.container.alpha = OCCLUDER_FADE_ALPHA;
+        if (!pe.container.destroyed) fadePooled(pe, OCCLUDER_FADE_ALPHA);
         this.fadedNowPes.add(pe);
       } else if (slot.occ?.setFade !== undefined) {
         slot.occ.setFade(OCCLUDER_FADE_ALPHA);
@@ -838,7 +839,7 @@ export class OcclusionGhosts {
    *  the next scan, whose clears empty the swapped-out one. */
   private restoreFades(): void {
     for (const pe of this.fadedPes)
-      if (!this.fadedNowPes.has(pe) && !pe.container.destroyed) pe.container.alpha = 1;
+      if (!this.fadedNowPes.has(pe) && !pe.container.destroyed) fadePooled(pe, 1);
     for (const occ of this.fadedStatic) if (!this.fadedNowStatic.has(occ)) occ.setFade?.(undefined);
     const pes = this.fadedPes;
     this.fadedPes = this.fadedNowPes;

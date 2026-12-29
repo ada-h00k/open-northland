@@ -4,6 +4,7 @@ import {
   extractBuildingChimneyPoints,
   extractBuildingDoors,
   extractBuildingFlagPoints,
+  extractBuildingFronts,
   extractBuildingGraphics,
   extractBuildingHolyFirePoints,
   extractBuildingOverlays,
@@ -131,6 +132,22 @@ describe('extractBuildingDoors', () => {
       [2, 0, 'house02', 56],
       [3, 1, 'house01', 115],
       [3, 1, 'house02', 115],
+    ]);
+  });
+});
+
+describe('extractBuildingFronts', () => {
+  it('joins every part in front of a level to its typeId, once per palette', () => {
+    const ini = `${GFXHOUSE_LAYERS_INI}GfxFrontBob 0 60 127\nGfxFrontBob 0 61 150\nGfxFrontBob 5 62 10\n`;
+    const fronts = extractBuildingFronts(parseIniSections(ini), {
+      file: 'budynki12/houses/houses.ini',
+      layer: 'mod',
+    });
+    expect(fronts.map((f) => [f.typeId, f.paletteName, f.bobId, f.y])).toEqual([
+      [2, 'house01', 60, 127],
+      [2, 'house02', 60, 127],
+      [2, 'house01', 61, 150],
+      [2, 'house02', 61, 150],
     ]);
   });
 });

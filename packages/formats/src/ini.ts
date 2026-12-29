@@ -31,6 +31,7 @@ export {
   extractBuildingChimneyPoints,
   extractBuildingDoors,
   extractBuildingFlagPoints,
+  extractBuildingFronts,
   extractBuildingGraphics,
   extractBuildingHolyFirePoints,
   extractBuildingLandscapeOverlays,

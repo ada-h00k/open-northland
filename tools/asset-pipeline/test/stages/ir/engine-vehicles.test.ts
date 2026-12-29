@@ -128,6 +128,7 @@ const TABLES: EngineVehicleTables = {
   constructionLayers: [],
   buildingOverlays: [],
   buildingDoors: [VIKING, BYZANTINE].map(yardBob),
+  buildingFronts: [],
   buildingLandscapeOverlays: [],
   buildingFlagPoints: [VIKING, BYZANTINE].map((tribeId) => ({ ...yardRecord(tribeId), x: 0, y: 0 })),
   buildingSoldierFlagPoints: [],

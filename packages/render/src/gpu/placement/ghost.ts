@@ -507,6 +507,8 @@ export class PlacementGhostLayer {
     for (const layer of layers) {
       // The ghost floats over the ground it is judged against; it draws no contact shade.
       if (layer.groundFoot === 'shade' || layer.groundFoot === 'cover') continue;
+      // It is translucent, so a front part over the body that holds it would show twice as dense.
+      if (layer.front !== undefined) continue;
       const sprite = mintLayerSprite(this.textures, layer);
       // The tints live on the ghost's own sprites, so the shared texture cache a placed building draws
       // from keeps its plain bodies.

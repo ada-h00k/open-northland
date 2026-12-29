@@ -140,6 +140,7 @@ export {
   type AtlasImageEncoding,
   type AtlasManifest,
   type BuildingBobRef,
+  type BuildingFrontRef,
   type BuildingLandscapeOverlayRef,
   type BuildingLookBinding,
   type BuildingOverlayRef,

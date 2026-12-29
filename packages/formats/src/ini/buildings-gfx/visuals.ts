@@ -8,6 +8,7 @@ import {
   BuildingConstructionLayer,
   BuildingDoor,
   BuildingFlagPoint,
+  BuildingFront,
   BuildingHolyFirePoint,
   BuildingOverlay,
 } from '@open-northland/data';
@@ -104,6 +105,38 @@ export function extractBuildingDoors(sections: readonly RuleSection[], src: Sour
     }
   }
   return doors;
+}
+
+/** Extracts the parts standing in front of a house, `GfxFrontBob <level> <bobId> <y>`, one row per palette
+ *  skin in file order. */
+export function extractBuildingFronts(sections: readonly RuleSection[], src: SourceRef): BuildingFront[] {
+  const fronts: BuildingFront[] = [];
+  for (const record of gfxHouseGraphicsRecords(sections)) {
+    const { rec, tribeId, normalizedBmd, palettes, editName, typeByLevel } = record;
+    for (const p of findProps(rec, 'GfxFrontBob')) {
+      const [level, bobId, y] = p.values.map((v) => Number.parseInt(v, 10));
+      if (level === undefined || bobId === undefined || y === undefined) continue;
+      if (Number.isNaN(bobId) || bobId < 0 || Number.isNaN(y)) continue;
+      const typeId = typeByLevel.get(level);
+      if (typeId === undefined) continue;
+      for (const paletteName of palettes) {
+        fronts.push(
+          BuildingFront.parse({
+            tribeId,
+            typeId,
+            level,
+            bobId,
+            y,
+            bmd: normalizedBmd,
+            paletteName: normalizePaletteName(paletteName),
+            editName,
+            source: makeSource(src, 'GfxHouse'),
+          }),
+        );
+      }
+    }
+  }
+  return fronts;
 }
 
 /** The `GfxOverlay` type discriminator (2nd int) of the two-state animated overlays. */
@@ -311,17 +344,18 @@ export function extractBuildingGraphics(sections: readonly RuleSection[]): Named
 }
 
 /** Where the bob id sits on each `[GfxHouse]` line naming one: the level body (`GfxBobId <level>
- *  <bob>`), a construction layer (`<level> <upgrade> <bob> ...`) and a door (`Gfxdoorbobid <level>
- *  <state> <bob>`, spelled so in the table). */
+ *  <bob>`), a construction layer (`<level> <upgrade> <bob> ...`), a door (`Gfxdoorbobid <level>
+ *  <state> <bob>`, spelled so in the table) and a front part (`<level> <bob> <y>`). */
 const HOUSE_BOB_FIELD: ReadonlyMap<string, number> = new Map([
   ['GfxBobId', 1],
   ['GfxBobConstructionLayer', 2],
   ['Gfxdoorbobid', 2],
+  ['GfxFrontBob', 1],
 ]);
 
 /**
- * Every bob a `[GfxHouse]` record draws from its body `.bmd`: level bodies, construction layers, doors
- * and the frames of its animated overlays. A house reads a double-byte bob's second byte as a build
+ * Every bob a `[GfxHouse]` record draws from its body `.bmd`: level bodies, construction layers, doors,
+ * front parts and the frames of its animated overlays. A house reads a double-byte bob's second byte as a build
  * threshold, so these are the bobs a build-time bake must keep.
  */
 export function extractHouseDrawnBobs(sections: readonly RuleSection[]): DrawnBobs[] {

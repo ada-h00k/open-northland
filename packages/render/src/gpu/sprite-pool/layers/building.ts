@@ -7,6 +7,7 @@ import {
   raisesUpgradeRows,
   resolveBuildingDoorDraw,
   resolveBuildingDraw,
+  resolveBuildingFronts,
   resolveBuildingOverlayDraw,
   resolveConstructionDraws,
   resolveUpgradeConstructionDraws,
@@ -17,7 +18,13 @@ import { buildingLandscapeOverlays } from '../../../data/sprites/layered.js';
 import type { BuildingLandscapeOverlayRef } from '../../../data/sprites/layered-bindings.js';
 import type { SpriteSheet } from '../../textures/sprite-sheet.js';
 import { buildingArtOf } from './building-art.js';
-import { hasLoadedFamily, layeredLayerFor, pushGroundedBody, stageShadowLayerFor } from './layered.js';
+import {
+  hasLoadedFamily,
+  layeredLayerFor,
+  pushFrontPart,
+  pushGroundedBody,
+  stageShadowLayerFor,
+} from './layered.js';
 import type { LayerBuffer, ResolvedLayer } from './resolved-layer.js';
 
 /** A scripted landscape overlay's resolved layer per frame bob, moved to the overlay's point. */
@@ -100,10 +107,9 @@ export function pushBuildingLayers(
 
 /**
  * The layers above a finished building's body: its animated state overlay (the mill's rotor), its open
- * door and, for an
- * upgrading building that keeps its old-tier body, the target tier's finished body for its outline alone,
- * the target tier's foundation and timber stages, then its next-tier body from the upgrade rows or else
- * from the construction stack's body stage.
+ * door, the parts standing in front of it and, for an upgrading building that keeps its old-tier body, the
+ * target tier's finished body for its outline alone, the target tier's foundation and timber stages, then its
+ * next-tier body from the upgrade rows or else from the construction stack's body stage.
  */
 export function pushBuildingExtras(out: LayerBuffer, sheet: SpriteSheet, item: DrawItem, tick: number): void {
   const overlayDraw = resolveBuildingOverlayDraw(sheet.bindings.building, item, tick);
@@ -136,6 +142,8 @@ export function pushBuildingExtras(out: LayerBuffer, sheet: SpriteSheet, item: D
     const resolved = layeredLayerFor(sheet, 'building', doorDraw);
     if (resolved !== null) out.push(openDoorLayerFor(resolved));
   }
+  for (const [part, front] of resolveBuildingFronts(sheet.bindings.building, item).entries())
+    pushFrontPart(out, sheet, front, part, front.y);
   const target = resolveUpgradeTargetDraw(sheet.bindings.building, item);
   if (target !== null) pushOutlineOnly(out, sheet, target);
   // The target's foundation and timber rise in front of the old body, then the next-tier body over them.

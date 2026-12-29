@@ -18,6 +18,7 @@ import {
   BuildingConstructionLayer,
   BuildingDoor,
   BuildingFlagPoint,
+  BuildingFront,
   BuildingHolyFirePoint,
   BuildingLandscapeOverlay,
   BuildingOverlay,
@@ -109,6 +110,8 @@ export const ContentSet = z.strictObject({
   buildingOverlays: z.array(BuildingOverlay).default([]),
   /** `[GfxHouse]` `Gfxdoorbobid` open-door bobs, one per level that has one. */
   buildingDoors: z.array(BuildingDoor).default([]),
+  /** `[GfxHouse]` `GfxFrontBob` parts standing in front of a house, such as the bazaar's stalls. */
+  buildingFronts: z.array(BuildingFront).default([]),
   buildingLandscapeOverlays: z.array(BuildingLandscapeOverlay).default([]),
   /** `[GfxHouse]` `GfxFlagPoint` anchors: where a building's sign chain plants. */
   buildingFlagPoints: z.array(BuildingFlagPoint).default([]),

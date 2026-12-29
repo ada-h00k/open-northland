@@ -5,6 +5,7 @@ import type { PalettedQuad, PalettedSprite } from '../paletted-sprite/index.js';
 import type { SelectionGraphics, SelectionSprite } from '../selection/sprite-effect.js';
 import type { PaletteLut } from '../textures/sprite-sheet.js';
 import { BindStamp } from './bind-stamp.js';
+import type { FrontPart } from './front-parts.js';
 import { HumanPaletteRow } from './layers/human-palette-row.js';
 import type { ResolvedLayer } from './layers/resolved-layer.js';
 import { createPresentationTrack, type PresentationTrack } from './presentation/present-item.js';
@@ -33,6 +34,8 @@ interface PooledEntityBase extends PresentationTrack {
   readonly container: Container;
   /** Body sprites eligible for structural damage, refreshed by the layer binder. */
   damageBodies?: Sprite[];
+  /** The parts standing in front of it, once it drew any, by part (`./front-parts.ts`). */
+  fronts?: Map<number, FrontPart>;
   placeholder?: SelectionGraphics;
   /** The plan marker on an unfinished wall segment or road site no builder has claimed yet: a stake or a
    *  pegged plot. */

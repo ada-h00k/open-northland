@@ -120,6 +120,12 @@ export interface ConstructionLayerRow {
 /** One `[GfxHouse]` `Gfxdoorbobid` row: `bobId` is the open door drawn over that level's finished body. */
 export type BuildingDoorRow = BuildingBobRow;
 
+/** One `[GfxHouse]` `GfxFrontBob` row: `bobId` repeats a part of that level's finished body that stands in
+ *  front of the house, its foot `y` pixels below the body's draw anchor. */
+export interface BuildingFrontRow extends BuildingBobRow {
+  readonly y: number;
+}
+
 /** One `[GfxHouse]` type-4 `GfxOverlay` row - a finished building's animated state overlay (the mill
  *  rotor, the mason hut's work): `state` 0 = the idle still frame, `state` 1 = the working frames. */
 export interface BuildingOverlayRow {
@@ -243,6 +249,7 @@ export interface ContentIr {
   readonly buildingLandscapeOverlays?: readonly BuildingLandscapeOverlay[];
   readonly buildingOverlays?: readonly BuildingOverlayRow[];
   readonly buildingDoors?: readonly BuildingDoorRow[];
+  readonly buildingFronts?: readonly BuildingFrontRow[];
   readonly buildingFlagPoints?: readonly BuildingFlagPointRow[];
   /** `gfxsoldierflagpoint` - the mast a manned post flies its garrison flag from; observed only on the
    *  tower records. */

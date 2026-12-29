@@ -19,14 +19,14 @@ export class NightBearers {
   mark(pe: PooledEntity, share: number, fall: boolean): void {
     this.touched.add(pe);
     this.lit.add(pe);
-    paint(pe, packedNight(share, fall));
+    paint(pe, packedNight(share, fall), packedNight(share, false));
   }
 
   /** Return every bearer this frame did not mark to unlit; one the pool destroyed is only forgotten. */
   end(): void {
     for (const pe of this.lit) {
       if (this.touched.has(pe)) continue;
-      if (!pe.container.destroyed) paint(pe, 0);
+      if (!pe.container.destroyed) paint(pe, 0, 0);
       this.lit.delete(pe);
     }
   }
@@ -37,11 +37,14 @@ export class NightBearers {
   }
 }
 
-/** Write `packed` on `pe`'s body layers; a plain entity's shadow and ground cover stay unlit. */
-function paint(pe: PooledEntity, packed: number): void {
+/** Write `packed` on `pe`'s body layers; a plain entity's shadow and ground cover stay unlit. A part in front of
+ *  a house takes `frontPacked`: it stands wholly in the light round the house's foot. */
+function paint(pe: PooledEntity, packed: number, frontPacked: number): void {
   for (let i = 0; i < pe.sprites.length; i++) {
     const body = pe.sprites[i];
     if (body === undefined) continue;
-    body.nightLit = !pe.paletted && pe.pickExempt[i] === true ? 0 : packed;
+    if (pe.paletted) body.nightLit = packed;
+    else if (pe.pickExempt[i] === true) body.nightLit = 0;
+    else body.nightLit = pe.slotLayers[i]?.front === undefined ? packed : frontPacked;
   }
 }

@@ -234,6 +234,29 @@ export function resolveBuildingDoorDraw(
   return body.layer === undefined ? { bob } : { bob, layer: body.layer };
 }
 
+/** A {@link BuildingDraw} of one part standing in front of its house, whose foot lies `y` bob pixels below the
+ *  anchor. */
+export interface BuildingFrontDraw extends BuildingDraw {
+  readonly y: number;
+}
+
+const NO_FRONTS: readonly BuildingFrontDraw[] = [];
+
+/** The parts standing in front of a finished building, drawn from its body's layer; none while it rises or
+ *  upgrades. */
+export function resolveBuildingFronts(
+  binding: number | BuildingLookBinding,
+  item: DrawItem,
+): readonly BuildingFrontDraw[] {
+  if (typeof binding === 'number' || binding.frontsByBody === undefined) return NO_FRONTS;
+  if (item.builtPct !== undefined || item.upgradePct !== undefined) return NO_FRONTS;
+  const body = resolveBuildingDraw(binding, item);
+  const fronts = binding.frontsByBody[bobKey(body)];
+  if (fronts === undefined) return NO_FRONTS;
+  const { layer } = body;
+  return layer === undefined ? fronts : fronts.map((front) => ({ ...front, layer }));
+}
+
 /** A resource draw; `looping` marks a frame of a {@link ResourceLoopRef}, which changes with the tick. */
 export interface ResourceDraw extends BuildingDraw {
   readonly looping?: true;

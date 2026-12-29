@@ -21,6 +21,7 @@ import type { PaletteLut, SpriteSheet } from '../textures/sprite-sheet.js';
 import type { TextureCache } from '../textures/texture-cache.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { type ShadowStyle, setCastShadowTransform } from '../world-batch/shadow-style.js';
+import { homeOf, rehome } from './front-parts.js';
 import {
   addTiltedBox,
   BoundsUnion,
@@ -350,7 +351,7 @@ export class LayerBinder {
       } else {
         // The ground overlays spill past the body; a click on them is a click on the ground.
         pe.pickExempt[spriteSlot] = layer.shadow === true || layer.groundFoot === 'cover';
-        const spr = this.plainSlot(pe, spriteSlot);
+        const spr = this.plainSlot(pe, spriteSlot, layer);
         if (!spr.visible) spr.visible = true;
         const shown = pe.slotLayers[spriteSlot];
         pe.slotLayers[spriteSlot] = resolved;
@@ -385,7 +386,7 @@ export class LayerBinder {
           if (buildingBlood === undefined || receivesBlood) {
             const surface = bloodSurface(
               spr,
-              item.y,
+              item.y + (layer.front?.row ?? 0),
               {
                 lift: item.lift ?? 0,
                 flat: item.kind === 'grounddrop' || item.kind === 'stockpile',
@@ -507,13 +508,13 @@ export class LayerBinder {
   }
 
   /** A plain layer's pooled sprite, minted on the first frame that reaches this slot. */
-  private plainSlot(pe: PlainPooledEntity, i: number): SelectionSprite {
+  private plainSlot(pe: PlainPooledEntity, i: number, layer: ResolvedLayer): SelectionSprite {
     let spr = pe.sprites[i];
     if (spr === undefined) {
       spr = worldBatched(new SelectionSprite());
       pe.sprites[i] = spr;
-      pe.container.addChild(spr);
     }
+    rehome(pe, spr, i, homeOf(pe, layer.front));
     return spr;
   }
 

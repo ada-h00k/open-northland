@@ -1,5 +1,6 @@
 import type { Container } from 'pixi.js';
 import { restoreStash, type StashedVisibility, stashHidden } from '../world-views/visibility.js';
+import { showPooled } from './front-parts.js';
 import type { PooledEntity } from './pooled-entity.js';
 
 /**
@@ -26,14 +27,14 @@ export class PortraitSubject {
 
   /** Un-hide last frame's force-hidden subjects before the pool re-decides this frame's. */
   release(): void {
-    for (const subject of this.hidden.values()) subject.pe.container.visible = true;
+    for (const subject of this.hidden.values()) showPooled(subject.pe, true);
     this.hidden.clear();
   }
 
   /** Force-hide `pe` on the main map as an inset subject, so an indoor one does not pop into view at its
    *  door. */
   capture(ref: number, pe: PooledEntity, solo: boolean): void {
-    pe.container.visible = false;
+    showPooled(pe, false);
     this.hidden.set(ref, { pe, solo });
   }
 
@@ -50,7 +51,7 @@ export class PortraitSubject {
 
   private setShown(ref: number, shown: boolean): void {
     const subject = this.hidden.get(ref);
-    if (subject !== undefined) subject.pe.container.visible = shown;
+    if (subject !== undefined) showPooled(subject.pe, shown);
   }
 
   /** Hide the sprite-layer siblings of the first solo subject among `refs` and return the sprite

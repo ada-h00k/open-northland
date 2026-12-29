@@ -4,6 +4,7 @@ import type { BuildingLookBinding, LookArt, SpriteLayer } from '@open-northland/
 import { HOUSE_BOB } from '../building-gfx/families.js';
 import {
   bindLookArt,
+  frontsByBody,
   type LookRows,
   type LookSource,
   lookDoors,
@@ -47,10 +48,12 @@ export async function loadBuildingSheet(
   const sources = world === undefined ? [] : lookSources(world.content, ir);
   const byLook: (LookArt | undefined)[] = sources.map(() => undefined);
   const doorByBody = world === undefined ? {} : lookDoors(world.content, sources, ir);
+  const fronts = frontsByBody(ir);
   const binding: BuildingLookBinding = {
     byLook,
     default: HOUSE_BOB,
     ...(Object.keys(doorByBody).length > 0 ? { doorByBody } : {}),
+    ...(Object.keys(fronts).length > 0 ? { frontsByBody: fronts } : {}),
   };
   const families: Record<string, SpriteLayer> = {};
   const loadPage = oncePerPage(async (layer) => {

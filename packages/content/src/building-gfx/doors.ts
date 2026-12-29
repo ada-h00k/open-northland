@@ -3,7 +3,7 @@ import { bobKey } from '@open-northland/render';
 import type { BuildingBobRow, BuildingDoorRow, ContentIr } from '../ir/rows.js';
 import { type LookSource, pageOf } from './look-art.js';
 
-const recordLevelKey = (row: BuildingBobRow | BuildingDoorRow): string =>
+export const recordLevelKey = (row: BuildingBobRow | BuildingDoorRow): string =>
   `${row.tribeId}|${row.typeId}|${row.level}|${row.bmd}|${row.paletteName}|${row.editName ?? ''}`;
 
 const artKey = (row: BuildingBobRow | BuildingDoorRow, bob: number): string =>

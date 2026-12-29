@@ -28,6 +28,7 @@ const LEVEL_KEYS: ReadonlySet<string> = new Set([
   'GfxBobId',
   'GfxBobConstructionLayer',
   'Gfxdoorbobid',
+  'GfxFrontBob',
   'GfxFlagPoint',
   'GfxOverlay',
   'GfxSmokePoint',

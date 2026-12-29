@@ -232,8 +232,21 @@ export function pushGroundedFrom(
 ): boolean {
   const body = resolveFromLayer(layer, bob, scale);
   if (body === null) return false;
+  const [shades, grounded, covers] = groundedPartsOf(body);
+  for (const shade of shades) out.push(wrap(shade));
+  const shadow = shadowLayerFor(layer, bob, scale);
+  if (shadow !== null) out.push(wrap(shadow));
+  out.push(wrap(grounded));
+  for (const cover of covers) out.push(wrap(cover));
+  return true;
+}
+
+function groundedPartsOf(
+  body: ResolvedLayer,
+): readonly [readonly ResolvedLayer[], ResolvedLayer, readonly ResolvedLayer[]] {
   let parts = groundedRecords.get(body);
   if (parts === undefined) {
+    const { scale } = body;
     const overlay = { source: body.source, frame: body.frame, scale, boundsExempt: true } as const;
     const strips = (part: ResolvedLayer): ResolvedLayer[] =>
       Array.from({ length: FOOT_OVERLAY_STRIPS }, (_, footStrip) => ({ ...part, footStrip }));
@@ -244,10 +257,31 @@ export function pushGroundedFrom(
     ];
     groundedRecords.set(body, parts);
   }
-  for (const shade of parts[0]) out.push(wrap(shade));
-  const shadow = shadowLayerFor(layer, bob, scale);
-  if (shadow !== null) out.push(wrap(shadow));
-  out.push(wrap(parts[1]));
-  for (const cover of parts[2]) out.push(wrap(cover));
-  return true;
+  return parts;
+}
+
+/** The layers of each part standing in front of a house, by the part's body record. */
+const frontRecords = new WeakMap<ResolvedLayer, readonly ResolvedLayer[]>();
+
+/**
+ * Append the `part`-th part standing in front of a building, its foot `y` bob pixels below the anchor: set
+ * into the ground like the body it repeats, whose shade and shadow already lie under it.
+ */
+export function pushFrontPart(
+  out: LayerBuffer,
+  sheet: SpriteSheet,
+  draw: BuildingDraw,
+  part: number,
+  y: number,
+): void {
+  const body = layeredLayerFor(sheet, 'building', draw);
+  if (body === null) return;
+  let layers = frontRecords.get(body);
+  if (layers === undefined) {
+    const front = { part, row: y * body.scale };
+    const [, grounded, covers] = groundedPartsOf(body);
+    layers = [grounded, ...covers].map((layer) => ({ ...layer, front }));
+    frontRecords.set(body, layers);
+  }
+  for (const layer of layers) out.push(layer);
 }

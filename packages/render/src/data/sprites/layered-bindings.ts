@@ -59,6 +59,16 @@ export interface BuildingLookBinding {
   /** The open-door bob of each finished body that has one (`Gfxdoorbobid`), keyed by the body's
    *  `bobKey` and drawn from the body's own layer. */
   readonly doorByBody?: Readonly<Record<string, number>>;
+  /** The parts standing in front of each finished body that has some (`GfxFrontBob`), keyed and drawn the
+   *  same way. */
+  readonly frontsByBody?: Readonly<Record<string, readonly BuildingFrontRef[]>>;
+}
+
+/** A part of a finished body that stands in front of the house: the bob repeating its pixels and its foot, in
+ *  bob pixels below the body's draw anchor. */
+export interface BuildingFrontRef {
+  readonly bob: number;
+  readonly y: number;
 }
 
 export interface BuildingOverlayRef {

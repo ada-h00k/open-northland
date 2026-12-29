@@ -11,6 +11,13 @@ export interface LayerStretch {
   readonly across: number;
 }
 
+/** Which part standing in front of its building a layer draws, and how far below the building's anchor, in
+ *  world px, that part's foot lies. */
+export interface FrontPlace {
+  readonly part: number;
+  readonly row: number;
+}
+
 /** One resolved atlas layer to draw: which source page, which frame rect, at what scale.
  *  `atlasW`/`atlasH` are the source sheet's pixel size, needed only by a vehicle's paletted mesh, which
  *  samples its atlas by UV. */
@@ -54,6 +61,8 @@ export interface ResolvedLayer {
    *  breathes in size and offset per frame and must not move the box. It still draws and still
    *  pixel-hit-tests. */
   readonly boundsExempt?: boolean;
+  /** The layer repeats a part of the body standing in front of the house, and sorts by that part's foot. */
+  readonly front?: FrontPlace;
   /** A building's door standing open, drawn over the doorway of its body. */
   readonly openDoor?: true;
   /**
