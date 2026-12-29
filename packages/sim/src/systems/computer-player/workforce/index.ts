@@ -53,6 +53,7 @@ import {
 import { coinDrillPorters } from '../military/coin-drill.js';
 import {
   boostErrandWaiting,
+  lookoutsWanted,
   nextLivestockCatch,
   nextScoutChest,
   nextSignpostTarget,
@@ -628,7 +629,8 @@ function rebuildHands(world: World, ctx: SystemContext, player: number): Entity[
   );
 }
 
-/** The scout hire and retire: one scout exists while any of his duties has work (`scout/index.ts`), an
+/** The scout hire and retire: one scout exists while any of his duties has work (`scout/index.ts`), and beside
+ *  him the lookouts a large seat posts ({@link lookoutsWanted}), a man a decision; an
  *  idle one turns back into a builder, as does every free one while the seat holds its scout
  *  ({@link scoutHeldForBuilders}), and one mid-action is left alone because `setJob` cancels the running
  *  atomic. Only an unwed man is hired, not one walking to his wedding either (authored: a scout is away on a mission and his wife would
@@ -661,13 +663,16 @@ function allocateScout(
   };
   // A seat of few start men holds its scout as a builder for the first game minutes (owner ruling).
   const held = scoutHeldForBuilders(world, ctx, player);
-  if (scoutJob !== null && !held && scouts.length === 0 && force.any(unwed) && hasScoutWork()) {
+  const lookouts = scoutingOpen(world, ctx, player) ? lookoutsWanted(world, ctx, player, scouts) : 0;
+  const short = scouts.length === 0 || scouts.length < 1 + lookouts;
+  if (scoutJob !== null && !held && short && force.any(unwed) && (lookouts > 0 || hasScoutWork())) {
     const spare = force.take(unwed);
     if (spare !== null) commands.push({ kind: 'setJob', entity: spare, jobType: scoutJob });
   }
   for (const [i, scout] of scouts.entries()) {
     if (!scoutFree(world, scout) || builderJob === null) continue;
-    if (i === 0 && scoutJob !== null && !held && hasScoutWork()) continue; // the working scout - keep
+    if (i > 0 && i <= lookouts) continue;
+    if (i === 0 && scoutJob !== null && !held && (lookouts > 0 || hasScoutWork())) continue; // the working scout - keep
     commands.push({ kind: 'setJob', entity: scout, jobType: builderJob });
   }
   return commands;

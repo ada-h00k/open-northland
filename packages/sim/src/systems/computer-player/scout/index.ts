@@ -35,12 +35,14 @@ import { type BoostErrand, boostErrandOf } from './boost-chests.js';
 import { chestErrandOf, druidChestOrder, nextScoutChest } from './chests.js';
 import { enemyFighterNear, scoutDanger, seatHasSoldier } from './danger.js';
 import { nextLivestockCatch } from './livestock-catch.js';
+import { keepWatch } from './lookouts.js';
 import { nextSignpostTarget } from './signpost-coverage.js';
 import { nextStaleZoneTarget } from './stale-zones.js';
 
 export { nextScoutChest } from './chests.js';
 export { type ScoutDanger, scoutDanger } from './danger.js';
 export { nextLivestockCatch, SCOUT_CATCH_RADIUS_NODES } from './livestock-catch.js';
+export { lookoutPosts, lookoutsWanted } from './lookouts.js';
 export { SCOUT_LOSS_MEMORY_TICKS, SCOUT_TURN_BACK_MEMORY_TICKS } from './lost-zones.js';
 export {
   nextSignpostTarget,
@@ -116,8 +118,9 @@ function scoutingLeads(tick: number): boolean {
 }
 
 /**
- * The GuideBuild module: the seat's one scout and the only issuer of its orders, so its duties can never
- * order the same man in one decision. Signposts come first, then the wooden chests, then the round-up
+ * The GuideBuild module: the seat's scouts and the only issuer of their orders, so its duties can never
+ * order the same man in one decision. One runs the errands, the others stand watch (`./lookouts.ts`). Of the
+ * errands signposts come first, then the wooden chests, then the round-up
  * (authored): a lattice target and a chest stay put, while an animal that wanders off is picked up again
  * next decision. Scouting stale zones comes last in the opening, where the signposts gate where the
  * gatherers may work, and first in every {@link scoutingLeads} round after it, so the network keeps growing
@@ -130,10 +133,25 @@ function runScout(
   player: number,
   order: BuildOrder,
 ): readonly PlayerCommand[] {
-  const scout = homeSettlers(world, ctx, player).find((e) =>
+  const scouts = homeSettlers(world, ctx, player).filter((e) =>
     isScoutJob(ctx.content, world.get(e, Settler).jobType),
   );
-  if (scout === undefined || scoutHeldForBuilders(world, ctx, player)) return [];
+  if (scouts.length === 0 || scoutHeldForBuilders(world, ctx, player)) return [];
+  const home = scoutHome(world, ctx, player);
+  const { errands, commands } = scoutingOpen(world, ctx, player)
+    ? keepWatch(world, ctx, player, scouts, home, (e) => !scoutKeptBusy(world, ctx, e))
+    : { errands: scouts[0], commands: [] };
+  return errands === undefined ? commands : [...runErrands(world, ctx, player, order, errands), ...commands];
+}
+
+/** The orders of the scout who runs the seat's errands. */
+function runErrands(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  order: BuildOrder,
+  scout: Entity,
+): readonly PlayerCommand[] {
   const at = anchorNodeOf(world, scout);
   const home = scoutHome(world, ctx, player);
   const boost = boostErrandWaiting(world, ctx, player);

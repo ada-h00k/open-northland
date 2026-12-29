@@ -44,7 +44,7 @@ const NARROWS_FARTHER = 32 * NODE_UNITS;
 
 /** The share of the houses on a way that lie behind the town's edge there, in percent (authored): one stray
  *  building far out moves no tower. */
-const TOWN_EDGE_SHARE_PCT = 80;
+export const TOWN_EDGE_SHARE_PCT = 80;
 
 /** The least a step adds to a march: the box a flood's near nodes lie in is this many units a node. */
 const SHORTEST_STEP = 3;
@@ -243,6 +243,23 @@ function onWay(road: EnemyRoad, node: NodeId): boolean {
   return detour !== null && detour <= DETOUR;
 }
 
+/** How long the march from the base to the edge of the town is on `road`: `sharePct` percent of the `houses` on the
+ *  way lie nearer. 0 with none on it. */
+export function townEdgeOn(
+  terrain: TerrainGraph,
+  road: EnemyRoad,
+  houses: readonly HalfCellNode[],
+  sharePct: number,
+): number {
+  const depths: number[] = [];
+  for (const house of houses) {
+    const node = terrain.nodeAtClamped(house.hx, house.hy);
+    if (onWay(road, node)) depths.push(road.fromBase.lengthAt(node));
+  }
+  depths.sort((a, b) => a - b);
+  return depths[Math.floor(((depths.length - 1) * sharePct) / 100)] ?? 0;
+}
+
 /** Where the towers for `road` stand: the ring the fewest towers of `cover` close, the narrower then, near
  *  {@link TOWN_ADVANCE} past the town's edge on that road and within the seat's build reach. */
 function ringOf(
@@ -252,14 +269,7 @@ function ringOf(
   cover: number,
   reach: BuildReach,
 ): Ring | null {
-  const depths: number[] = [];
-  for (const house of houses) {
-    const node = terrain.nodeAtClamped(house.hx, house.hy);
-    if (onWay(road, node)) depths.push(road.fromBase.lengthAt(node));
-  }
-  depths.sort((a, b) => a - b);
-  const edge = depths[Math.floor(((depths.length - 1) * TOWN_EDGE_SHARE_PCT) / 100)] ?? 0;
-  const usual = Math.max(NEAREST_RING, edge + TOWN_ADVANCE);
+  const usual = Math.max(NEAREST_RING, townEdgeOn(terrain, road, houses, TOWN_EDGE_SHARE_PCT) + TOWN_ADVANCE);
   const rings = ringsOf(terrain, road, cover);
   let best: Ring | null = null;
   let bestTowers = 0;

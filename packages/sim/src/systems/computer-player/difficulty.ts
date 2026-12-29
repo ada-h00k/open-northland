@@ -127,6 +127,9 @@ export interface ComputerProfile {
   readonly buildingCaps: Readonly<Record<string, number>>;
   /** Whether the late game's dense tower ring runs as a lane. */
   readonly denseTowerRing: boolean;
+  /** Whether scouts stand watch on the enemies' roads once the seat has the people for them
+   *  (`scout/lookouts.ts`). */
+  readonly lookouts: boolean;
   /** Whether the towers rise where the enemies' roads come in and at the spots attacked again and again
    *  (`build-order/towers/tower-defence.ts`), as many as the war plan and the attack it expects ask for
    *  (`build-order/towers/tower-wish.ts`), and the archers go into those an attack will meet and out
@@ -230,6 +233,7 @@ const HARD: ComputerProfile = {
   fisherCap: HARD_FISHER_CAP,
   buildingCaps: {},
   denseTowerRing: true,
+  lookouts: true,
   guardsRoads: true,
   eagerShops: true,
   steadyPosts: true,
@@ -289,6 +293,7 @@ const MEDIUM: ComputerProfile = {
     work_coin_mint: 2,
   },
   denseTowerRing: true,
+  lookouts: false,
   guardsRoads: false,
   eagerShops: false,
   steadyPosts: false,
@@ -338,6 +343,7 @@ const EASY: ComputerProfile = {
     work_pyramid: 0,
   },
   denseTowerRing: false,
+  lookouts: false,
   guardsRoads: false,
   eagerShops: false,
   steadyPosts: false,
