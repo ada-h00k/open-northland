@@ -232,33 +232,37 @@ export function strandedPlainPile(
 
 /** The `openedBelow` of a taker that uses a unit up as a whole one, such as a recipe, a site or a trade: a
  *  store's opened unit is no source for it. */
-export const WHOLE_UNITS = ZERO;
+const WHOLE_UNITS = ZERO;
+
+/** The `openedBelow` of a taker that takes a part-used unit as it is: one that will wear it, or bring it home
+ *  to a store. */
+export const ANY_UNITS = ONE;
 
 /** The units of `goodType` `store` gives out to a taker of units used less than `openedBelow`: its opened one
  *  counts only below that. */
 function unitsFor(world: World, store: Entity, goodType: number, openedBelow: Fixed): number {
   const units = accessibleStockAmounts(world, store)?.get(goodType) ?? 0;
-  if (openedBelow === ONE || units <= 0) return units;
+  if (openedBelow === ANY_UNITS || units <= 0) return units;
   const opened = openedDegreeAt(world, store, goodType);
   return opened !== ZERO && opened >= openedBelow ? units - 1 : units;
 }
 
 /** Units of `goodType` at `store` not yet promised to a settler walking to it, and no more than its
- *  owner's storage minimum lets go. The opened one counts when used less than `openedBelow`. */
+ *  owner's storage minimum lets go. The opened one counts when used less than `openedBelow`, by default never. */
 export function unclaimedStockOf(
   world: World,
   ctx: ContentContext,
   supply: SupplyTally | undefined,
   store: Entity,
   goodType: number,
-  openedBelow: Fixed = ONE,
+  openedBelow: Fixed = WHOLE_UNITS,
 ): number {
   const unclaimed =
     unitsFor(world, store, goodType, openedBelow) - (supply?.reservedAt(store, goodType) ?? 0);
   return Math.min(unclaimed, storageLendable(world, ctx, store, goodType, supply));
 }
 
-/** A good filter admitting the goods `store` may give up beyond what walkers claimed there and its
+/** A good filter admitting the goods `store` may give up, part-used ones too, beyond what walkers claimed there and its
  *  owner's storage minimum holds back, or undefined when neither binds, so a scan over such a store
  *  builds no closure. */
 export function unclaimedGoodsAt(
@@ -279,7 +283,7 @@ function unclaimedTest(
   supply: SupplyTally | undefined,
   store: Entity,
 ): (goodType: number) => boolean {
-  return (goodType) => unclaimedStockOf(world, ctx, supply, store, goodType) > 0;
+  return (goodType) => unclaimedStockOf(world, ctx, supply, store, goodType, ANY_UNITS) > 0;
 }
 
 /**
@@ -344,7 +348,7 @@ export function nearestStoreHoldingAny(
   gate?: SpatialGate,
   avoid?: (cell: NodeId) => boolean,
   underFire: PilesUnderFire = 'pass-over',
-  openedBelow: Fixed = ONE,
+  openedBelow: Fixed = ANY_UNITS,
 ): NearestByCell<number> | null {
   let goodsGate: SpatialGate | undefined;
   let best: NearestByCell<number> | null = null;
@@ -389,7 +393,7 @@ export function nearestStoreHoldingWithin(
   underFire: PilesUnderFire = 'pass-over',
   /** {@link storeLendVerdicts} of this good, owner and `underFire`, for a caller asking for many fetchers. */
   verdicts?: StoreLends,
-  openedBelow: Fixed = ONE,
+  openedBelow: Fixed = ANY_UNITS,
 ): Entity | null {
   return (
     nearestLender(
@@ -694,7 +698,7 @@ function holdsUnclaimed(
   supply: SupplyTally,
   goodType: number,
   fetcher: number | undefined,
-  openedBelow: Fixed = ONE,
+  openedBelow: Fixed = ANY_UNITS,
 ): (store: Entity) => typeof QUALIFIES | null {
   let surplusByOwner: Map<number, number> | undefined;
   return (store) => {
@@ -715,7 +719,7 @@ function holdsUnclaimed(
 }
 
 /**
- * Whether `store` is a source this good can be fetched from: {@link nearestStoreHolding}'s accept minus
+ * Whether `store` is a source this good can be fetched from to wear: {@link nearestStoreHolding}'s accept minus
  * the spatial gate and the owner axis, so a caller asking only whether such a source exists asks the
  * same question the walk will. Cheapest test first, since most stores hold none of the good.
  */
@@ -728,7 +732,7 @@ export function storeYieldsGood(
   goodType: number,
 ): boolean {
   return (
-    unclaimedStockOf(world, ctx, undefined, store, goodType) > 0 &&
+    unclaimedStockOf(world, ctx, undefined, store, goodType, ANY_UNITS) > 0 &&
     mayFetchGoodFrom(world, ctx, store, goodType) &&
     !strandedPile(world, ctx, terrain, walls, store)
   );

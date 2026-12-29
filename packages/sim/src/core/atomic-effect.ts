@@ -38,6 +38,8 @@ export type AtomicEffect =
        *  settler's back). Goods are conserved: a pickup `from` a store removes exactly what it adds to
        *  the carrier. */
       readonly from: Entity | null;
+      /** The errand is for the part-used unit; without it the lift leaves that one where it lies. */
+      readonly opened?: true;
     }
   | { readonly kind: 'pileup'; readonly store: Entity }
   /** A trader lifts one unit of `goodType` off `from`'s shelf: into its hands at a house its cart stands

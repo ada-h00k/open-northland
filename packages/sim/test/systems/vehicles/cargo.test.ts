@@ -3,6 +3,8 @@ import {
   Building,
   CargoRun,
   Carrying,
+  OpenedStock,
+  openedDegreeAt,
   Position,
   Rider,
   Settler,
@@ -12,7 +14,7 @@ import {
   VehicleStock,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { playerCommand, Simulation } from '../../../src/index.js';
+import { fx, playerCommand, Simulation } from '../../../src/index.js';
 import { SUCCESSFUL_IF } from '../../../src/systems/missions/index.js';
 import { boardRider, createVehicle } from '../../../src/systems/vehicles/index.js';
 import { clearVehicleWanted, tradeVehicleStock } from '../../../src/systems/vehicles/stock.js';
@@ -312,6 +314,21 @@ describe('the carrier rung', () => {
       reserved: PAIR_UNITS + 1,
     });
     expect(pileAmount(s, WOOD)).toBe(5 - PAIR_UNITS - 1);
+  });
+
+  it('takes the whole unit of a mixed load and sets the part-used one down', () => {
+    const s = sim(3, pairCarryContent(testContent(), VIKING));
+    const cart = spawnCart(s);
+    const carrier = attachCarrier(s, cart);
+    const HALF_USED = fx.div(fx.fromInt(1), fx.fromInt(2));
+    s.world.add(carrier, Carrying, { goodType: WOOD, amount: PAIR_UNITS, degreeOfUse: HALF_USED });
+    want(s, cart, WOOD, PAIR_UNITS);
+    for (let i = 0; i < TRIP_TICKS * 2; i++) s.step();
+    expect(line(s, cart, WOOD).current).toBe(PAIR_UNITS - 1);
+    expect(s.world.has(carrier, Carrying)).toBe(false);
+    expect(pileAmount(s, WOOD)).toBe(1);
+    const pile = [...s.world.query(OpenedStock)];
+    expect(pile.map((e) => openedDegreeAt(s.world, e, WOOD))).toEqual([HALF_USED]);
   });
 
   it("fills the edible line with a bakery's bread", () => {

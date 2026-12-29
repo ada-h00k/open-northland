@@ -1,4 +1,4 @@
-import { CargoRun, Carrying, Vehicle, VehicleStock } from '../../../../../components/index.js';
+import { CargoRun, Carrying, Vehicle, VehicleStock, wholeUnitsIn } from '../../../../../components/index.js';
 import { contentIndex } from '../../../../../core/content-index.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import type { SystemContext } from '../../../../context.js';
@@ -11,7 +11,7 @@ import {
 import { addCarry, shrinkCarry } from './carry.js';
 
 /**
- * Resolve one completed `vehicleLoad`: the booked units on the carrier's back go into the hold when the
+ * Resolve one completed `vehicleLoad`: the booked whole units on the carrier's back go into the hold when the
  * hold still wants what is booked (`reserved <= wanted`) and is not full (the original's arrival test),
  * else the booking is dropped and the load stays on the back for the delivery rung. The booking is spent
  * either way, a unit the hold has no room for given back. Returns whether a unit went in.
@@ -29,14 +29,20 @@ export function loadVehicleHold(world: World, ctx: SystemContext, carrier: Entit
   const line = stock.lines.get(run.goodType);
   const takes =
     load !== undefined &&
-    load.amount > 0 &&
+    wholeUnitsIn(load) > 0 &&
     vehicleStockGood(ctx.content, type, load.goodType) === run.goodType &&
     line !== undefined &&
     line.reserved <= line.wanted &&
     !vehicleIsFull(type, stock);
   const moved =
     takes && load !== undefined
-      ? modifyVehicleStock(world, vehicle, ctx.content, load.goodType, Math.min(run.units, load.amount))
+      ? modifyVehicleStock(
+          world,
+          vehicle,
+          ctx.content,
+          load.goodType,
+          Math.min(run.units, wholeUnitsIn(load)),
+        )
       : 0;
   if (moved < run.units) modifyVehicleReserved(world, vehicle, ctx.content, run.goodType, moved - run.units);
   if (moved <= 0) return false;

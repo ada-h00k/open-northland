@@ -50,6 +50,7 @@ import { atomicHoldsSettler } from '../atomics/busy.js';
 import { EQUIP_FETCH_UNITS, equipFromStore } from '../atomics/effects/goods/index.js';
 import { INTENT_WEAPON_CLASS } from '../atomics/effects/goods/weapon-class.js';
 import {
+  ANY_UNITS,
   FetchableStock,
   interactionCell,
   nearestStoreHolding,
@@ -296,7 +297,7 @@ export function reachableStock(
       if (known !== undefined) return known;
       let units = 0;
       for (const store of ledger.holders(good)) {
-        if (lends(store, good)) units += unclaimedStockOf(world, ctx, undefined, store, good);
+        if (lends(store, good)) units += unclaimedStockOf(world, ctx, undefined, store, good, ANY_UNITS);
       }
       unitsByGood.set(good, units);
       return units;
@@ -308,7 +309,7 @@ export function reachableStock(
       let units = 0;
       for (const store of ledger.holders(good)) {
         if (units >= enough) break;
-        if (lends(store, good)) units += unclaimedStockOf(world, ctx, undefined, store, good);
+        if (lends(store, good)) units += unclaimedStockOf(world, ctx, undefined, store, good, ANY_UNITS);
       }
       if (units < enough) unitsByGood.set(good, units);
       return units;
@@ -536,7 +537,8 @@ function lendsGood(
 ): boolean {
   const { world, ctx, supply } = search;
   return (
-    unclaimedStockOf(world, ctx, supply, store, goodType) > 0 && mayFetchGoodFrom(world, ctx, store, goodType)
+    unclaimedStockOf(world, ctx, supply, store, goodType, ANY_UNITS) > 0 &&
+    mayFetchGoodFrom(world, ctx, store, goodType)
   );
 }
 

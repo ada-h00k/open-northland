@@ -575,8 +575,7 @@ export function blockedOutputToHaul(plan: PlannerContext, workplace: Entity): nu
 /** One of `goods` that some store takes, at random among several, or null. */
 export function oneToHaul(plan: PlannerContext, goods: readonly number[]): number | null {
   if (goods.length === 0) return null;
-  const takes = deliverableGoodProbe(plan);
-  const deliverable = goods.filter((goodType) => takes(goodType));
+  const deliverable = goods.filter(deliverableGoodProbe(plan));
   if (deliverable.length > 1) return deliverable[plan.ctx.rng.int(deliverable.length)] ?? null;
   return deliverable[0] ?? null;
 }

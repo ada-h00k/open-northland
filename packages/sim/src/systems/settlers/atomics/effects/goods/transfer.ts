@@ -13,6 +13,7 @@ import {
   recordGoodsShared,
   Stockpile,
   setStockAmount,
+  wholeUnitsIn,
 } from '../../../../../components/index.js';
 import { ZERO } from '../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
@@ -47,7 +48,8 @@ export const PICKUP_BEND_UNITS = 1;
  * what is left there. The amount is conserved but the identity is not: a dish lands on the back as the
  * edible it becomes in this settler's hands ({@link carriedGoodForm}), so the bakery loses one bread and the
  * carrier holds one `food_simple`. A null `from` is a sourceless pickup. The settler's pickup claim ends
- * here, whatever was left to take.
+ * here, whatever was left to take. Only an `opened` lift takes the source's part-used unit, after the whole
+ * ones, so whoever would use it up as a whole one leaves it lying even when the last whole one went first.
  */
 export function pickupFromStore(
   world: World,
@@ -56,9 +58,10 @@ export function pickupFromStore(
   from: Entity | null,
   goodType: number,
   amount: number,
+  opened = false,
 ): void {
   world.remove(settler, PickupClaim);
-  liftOffStore(world, ctx, settler, from, goodType, amount);
+  liftOffStore(world, ctx, settler, from, goodType, amount, opened);
 }
 
 /**
@@ -76,6 +79,7 @@ export function pickupBend(
   goodType: number,
   amount: number,
   bendAgain: boolean,
+  opened = false,
 ): number {
   if (from === null) {
     pickupFromStore(world, ctx, settler, from, goodType, amount);
@@ -84,8 +88,18 @@ export function pickupBend(
   const claim = world.tryGet(settler, PickupClaim);
   const claimed =
     claim !== undefined && claim.source === from && claim.goodType === goodType ? claim.amount : null;
-  const have = accessibleStockAmounts(world, from)?.get(goodType) ?? 0;
-  const moved = liftOffStore(world, ctx, settler, from, goodType, Math.min(amount, PICKUP_BEND_UNITS));
+  const have =
+    (accessibleStockAmounts(world, from)?.get(goodType) ?? 0) -
+    (opened ? 0 : openedUnitsAt(world, from, goodType));
+  const moved = liftOffStore(
+    world,
+    ctx,
+    settler,
+    from,
+    goodType,
+    Math.min(amount, PICKUP_BEND_UNITS),
+    opened,
+  );
   const left = amount - moved;
   // A source left with units is still standing, so its storage minimum can be asked.
   const again =
@@ -101,7 +115,7 @@ export function pickupBend(
   return again ? left : 0;
 }
 
-/** The move of {@link pickupFromStore} without its claim, whole units first; returns the units moved. */
+/** The move of {@link pickupFromStore} without its claim; returns the units moved. */
 function liftOffStore(
   world: World,
   ctx: SystemContext,
@@ -109,6 +123,7 @@ function liftOffStore(
   from: Entity | null,
   goodType: number,
   amount: number,
+  opened: boolean,
 ): number {
   const carried = carriedGoodForm(world, ctx, settler, goodType);
   if (from === null) {
@@ -118,7 +133,8 @@ function liftOffStore(
   const stock = accessibleStockAmounts(world, from);
   if (stock === undefined) return 0;
   const have = stock.get(goodType) ?? 0;
-  const moved = cappedByStorageMinimum(world, ctx, from, goodType, Math.min(amount, have));
+  const offered = opened ? have : have - openedUnitsAt(world, from, goodType);
+  const moved = cappedByStorageMinimum(world, ctx, from, goodType, Math.min(amount, offered));
   if (moved <= 0) return 0;
   const degreeOfUse = moved === have ? openedDegreeAt(world, from, goodType) : ZERO;
   setAccessibleStockAmount(world, from, goodType, have - moved);
@@ -157,7 +173,9 @@ export function pileupIntoStore(world: World, ctx: SystemContext, settler: Entit
   const have = stock.amounts.get(slot.goodType) ?? 0;
   const opened = load.degreeOfUse;
   const offered =
-    opened === undefined || shelvesOpened(world, ctx, store, slot.goodType) ? load.amount : load.amount - 1;
+    opened === undefined || shelvesOpened(world, ctx, store, slot.goodType)
+      ? load.amount
+      : wholeUnitsIn(load);
   const moved = Math.min(offered, Math.max(0, slot.capacity - have));
   if (moved <= 0) return 0;
   if (opened !== undefined && moved === load.amount) {

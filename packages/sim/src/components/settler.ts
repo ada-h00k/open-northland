@@ -411,10 +411,14 @@ export interface CarriedLoad {
   degreeOfUse?: Fixed | undefined;
 }
 
-/** Whether all a load holds is one part-used unit, which goes to a store that gives it out again and never to
- *  a recipe, a site, a vehicle's hold or a trade. */
+/** The whole units of a load: what a recipe, a site, a vehicle's hold or a trade takes of it. */
+export function wholeUnitsIn(load: Readonly<CarriedLoad>): number {
+  return load.degreeOfUse === undefined ? load.amount : load.amount - 1;
+}
+
+/** Whether all a load holds is one part-used unit, which goes only to a store that gives it out again. */
 export function isOpenedLoad(load: Readonly<CarriedLoad>): boolean {
-  return load.amount === 1 && load.degreeOfUse !== undefined;
+  return load.degreeOfUse !== undefined && wholeUnitsIn(load) <= 0;
 }
 
 /** The most units a settler picks up in one lift. Observation: a person carries one good unit at a time. */

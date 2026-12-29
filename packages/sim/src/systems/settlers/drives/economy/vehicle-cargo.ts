@@ -10,6 +10,7 @@ import {
   VehicleStock,
   type VehicleStockLine,
   vehicleStockEntries,
+  wholeUnitsIn,
 } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { DeepReadonly, Entity } from '../../../../ecs/world.js';
@@ -41,7 +42,7 @@ import {
   startPickup,
 } from '../../atomics/start.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
-import { interactionCell, QUALIFIES, unclaimedStockOf, WHOLE_UNITS } from '../../targets/index.js';
+import { interactionCell, QUALIFIES, unclaimedStockOf } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
 
 /**
@@ -124,7 +125,7 @@ function bringLoad(
     const stock = world.get(vehicle, VehicleStock);
     const line = stock.lines.get(good);
     if (line === undefined || line.wanted <= line.reserved || vehicleIsFullSoon(type, stock)) return false;
-    const wanted = Math.min(load.amount, line.wanted - line.reserved);
+    const wanted = Math.min(wholeUnitsIn(load), line.wanted - line.reserved);
     const units = modifyVehicleReserved(world, vehicle, ctx.content, good, wanted);
     if (units <= 0) return false;
     world.add(e, CargoRun, { vehicle, goodType: good, direction: 'load', units });
@@ -239,7 +240,7 @@ function fetchShortfall(plan: PlannerContext, vehicle: Entity, type: VehicleType
     Math.min(
       handsUnitsOf(world, ctx.content, e),
       shortfall,
-      unclaimedStockOf(world, ctx, plan.supply, source.entity, source.goodType, WHOLE_UNITS),
+      unclaimedStockOf(world, ctx, plan.supply, source.entity, source.goodType),
     ),
   );
   plan.supply.stampPickupClaim(e, { source: source.entity, goodType: source.goodType, amount });
@@ -289,7 +290,7 @@ function nearestCargoSource(
     for (const goodType of forms) {
       const accept = (e2: Entity): boolean =>
         phase.accept(e2) &&
-        unclaimedStockOf(world, ctx, plan.supply, e2, goodType, WHOLE_UNITS) > 0 &&
+        unclaimedStockOf(world, ctx, plan.supply, e2, goodType) > 0 &&
         !pileUnderEnemyTowers(world, ctx, plan.owner, e2);
       const hit = targets.bands
         .holding(goodType)

@@ -94,13 +94,13 @@ export function homeBoundGoodProbe(plan: PlannerContext): GoodTest {
 
 /** Whether this settler's `good` could be delivered anywhere right now, so a pickup rung cannot lift a
  *  load that would be shed at its feet and re-lifted next tick. */
-export function deliverableGoodProbe(plan: PlannerContext): GoodTest {
+export function deliverableGoodProbe(plan: PlannerContext): (goodType: number) => boolean {
   const sink = deliverySinkProbe(plan);
-  return (goodType, opened) => sink(goodType, opened) !== null;
+  return (goodType) => sink(goodType) !== null;
 }
 
-/** Whether a source's good is one the asker takes; `opened` when all the source has of it is a part-used
- *  unit. */
+/** Whether a source's good is one the asker takes; `opened` when all the source has left of it is a
+ *  part-used unit. */
 export type GoodTest = (goodType: number, opened?: boolean) => boolean;
 
 /**

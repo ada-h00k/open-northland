@@ -33,7 +33,13 @@ import { unreachableGoalVeto } from '../../unreachable-goals.js';
 import { stampDeliveryErrand } from './delivery.js';
 import { carriedGoodForm, deliveryTargetFor, homeBoundGoodProbe, templeRoomFor } from './delivery-targets.js';
 import { workAreaGate } from './haul-flag-area.js';
-import { looseHeapGood, nearestLoosePickup, porterLoadOf, roomLeftForPorters } from './haul-targets.js';
+import {
+  looseHeapGood,
+  nearestLoosePickup,
+  onlyOpenedLeft,
+  porterLoadOf,
+  roomLeftForPorters,
+} from './haul-targets.js';
 import { isBoundToStorageSink } from './store-policy.js';
 import { type CartPickup, workshopCartPickup } from './workshop/cart-supply.js';
 import { stampInputErrand, type WorkSeatClaims } from './workshop/index.js';
@@ -60,7 +66,7 @@ export function planCartRound(plan: PlannerContext, seatClaims: WorkSeatClaims):
   const next = nextCartPickup(plan, seatClaims, null);
   if (next === null) return false;
   if (next.supplies === null) {
-    walkPickupBatch(plan, next.from, next.goodType, undefined, next.units);
+    walkPickupBatch(plan, next.from, next.goodType, undefined, next.units, next.opened);
     return true;
   }
   stampInputErrand(plan, seatClaims, next.supplies, next.goodType, next.units);
@@ -90,7 +96,8 @@ export function nextLiftBesideCart(
   const next = nextCartPickup(plan, seatClaims, ended.from);
   if (next === null || next.from !== ended.from || next.goodType === ended.goodType) return null;
   if (next.supplies !== null) stampInputErrand(plan, seatClaims, next.supplies, next.goodType, next.units);
-  return { kind: 'load', from: next.from, goodType: next.goodType, units: next.units };
+  const { from, goodType, units, opened } = next;
+  return { kind: 'load', from, goodType, units, ...(opened ? { opened } : {}) };
 }
 
 /**
@@ -167,13 +174,15 @@ function storeCartPickup(
     }
     return room;
   };
-  const wanted = (goodType: number): boolean => roomAtHome(goodType) > 0;
+  const wanted = (goodType: number, opened = false): boolean =>
+    roomAtHome(goodType) > 0 && (!opened || homeBound(goodType, opened));
   const pickup = (from: Entity, goodType: number): CartPickup => ({
     from,
     goodType,
     units: Math.min(room, roomAtHome(goodType)),
     refills: false,
     supplies: null,
+    ...(onlyOpenedLeft(plan, from, goodType) ? { opened: true } : {}),
   });
   const inArea = nearestLoosePickup(plan, wanted, here);
   if (inArea !== null) return pickup(inArea.from, inArea.goodType);

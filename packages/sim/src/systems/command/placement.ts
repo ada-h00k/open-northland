@@ -6,6 +6,7 @@ import {
   Health,
   markBuildingFinished,
   OwnPool,
+  openedUnitsAt,
   ownerOf,
   type Paper,
   PLACING_PAPER_KINDS,
@@ -345,7 +346,9 @@ export function upgradeBuilding(
   const hold = new Map<number, number>();
   const seeded = new Map<number, number>();
   for (const line of bill) {
-    const take = Math.min(stock.amounts.get(line.goodType) ?? 0, line.amount);
+    const whole =
+      (stock.amounts.get(line.goodType) ?? 0) - openedUnitsAt(world, command.building, line.goodType);
+    const take = Math.min(whole, line.amount);
     if (take <= 0) continue;
     // Accumulate rather than overwrite so a schema-legal duplicated bill line degrades like
     // consumeGoods does instead of destroying the earlier take.

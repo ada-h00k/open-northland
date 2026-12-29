@@ -40,7 +40,7 @@ import { atOrWalk, collectAtomicOf, PILEUP_ATOMIC_ID, startAtomic } from '../set
 import { fetchAtCart, fetchHaulingCart, stowAtCart } from '../settlers/drives/economy/hauling-cart.js';
 import type { PlannerContext } from '../settlers/planner/context.js';
 import { QUALIFIES } from '../settlers/targets/cell-index.js';
-import { interactionCell, unclaimedStockOf, WHOLE_UNITS } from '../settlers/targets/index.js';
+import { interactionCell, unclaimedStockOf } from '../settlers/targets/index.js';
 import {
   cappedByStorageMinimum,
   LendableTally,
@@ -1048,7 +1048,7 @@ function tallyStock(
 function pileSpareOf(scope: LoadScope, pile: Entity, good: number): number {
   const form = sourceFormAt(scope.world, scope.ctx, pile, good);
   if (form === undefined) return 0;
-  return unclaimedStockOf(scope.world, scope.ctx, scope.supply, pile, form, WHOLE_UNITS);
+  return unclaimedStockOf(scope.world, scope.ctx, scope.supply, pile, form);
 }
 
 /** {@link stockedFormAt} of a house; of a ground pile, the lowest good of `good`'s class it holds. */

@@ -10,9 +10,11 @@ import {
   JobAssignment,
   Owner,
   OwnPool,
+  openedDegreeAt,
   Resting,
   Stockpile,
   setMapPermission,
+  setOpenedDegree,
   UnderConstruction,
   Upgrading,
 } from '../../../../../src/components/index.js';
@@ -120,6 +122,23 @@ describe('constructionSystem - manual upgrade lifecycle', () => {
     expect(sim.world.get(e, Upgrading).savedStock.get(STONE)).toBe(1);
     expect(sim.world.get(e, Upgrading).savedStock.get(WOOD)).toBe(1);
     expect(sim.world.get(e, Upgrading).seeded.get(STONE)).toBe(2); // recorded for cancel refund
+  });
+
+  it('seeds the hold with whole units alone, a part-used one staying in the stash', () => {
+    const sim = new Simulation({ seed: 1, content: levelChainContent() });
+    const e = placeBuiltHome(sim, HOME_L0, 0, { [STONE]: 2 });
+    const HALF_USED = fx.div(ONE, fx.fromInt(2));
+    setOpenedDegree(sim.world, e, STONE, HALF_USED);
+    sim.enqueueSetup({ kind: 'upgradeBuilding', building: e });
+    sim.step();
+    expect(sim.world.get(e, Stockpile).amounts.get(STONE)).toBe(1);
+    expect(sim.world.get(e, Upgrading).savedStock.get(STONE)).toBe(1);
+    expect(openedDegreeAt(sim.world, e, STONE)).toBe(HALF_USED);
+
+    sim.enqueueSetup({ kind: 'cancelUpgrade', building: e });
+    sim.step();
+    expect(sim.world.get(e, Stockpile).amounts.get(STONE)).toBe(2);
+    expect(openedDegreeAt(sim.world, e, STONE)).toBe(HALF_USED);
   });
 
   it('announces a demolition mid-upgrade as an upgrading house, not a fresh site', () => {

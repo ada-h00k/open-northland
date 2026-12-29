@@ -110,6 +110,11 @@ export function planDelivery(
     ) {
       return;
     }
+    // No workshop takes a part-used unit, so its worker would hold one for good, waiting inside.
+    if (isOpenedLoad(load)) {
+      startDrop(world, ctx, entity);
+      return;
+    }
     // A hunter whose house has no shelf left for his kill lays it down, or nobody would dress the bodies.
     const hunterHouse = hunterHouseOf(world, ctx, entity);
     if (hunterHouse !== null && finishedHouseGame(world, ctx, hunterHouse)?.good === load.goodType) {

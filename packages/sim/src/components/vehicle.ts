@@ -225,6 +225,8 @@ export type HaulingLift =
       /** Units still to lift: the lift ends at zero, short of the room, so a workshop input fetch stops
        *  at the slot's shortfall. */
       readonly units: number;
+      /** The lift is for the part-used unit; without it that one is left where it lies. */
+      readonly opened?: true;
     }
   | {
       readonly kind: 'unload';

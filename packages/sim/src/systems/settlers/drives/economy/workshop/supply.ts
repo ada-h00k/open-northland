@@ -27,7 +27,6 @@ import {
   interactionCell,
   type Qualified,
   unclaimedStockOf,
-  WHOLE_UNITS,
 } from '../../../targets/index.js';
 import { unreachableGoalVeto } from '../../../unreachable-goals.js';
 import { type HaulFlagArea, towerShyOwner } from '../haul-flag-area.js';
@@ -187,7 +186,7 @@ export function nearestMissingInputSource(
     // The workplace never supplies itself; a self-filling house qualifies empty or claimed.
     const source = (e: Entity): Qualified<boolean> | null => {
       if (e === workplace) return null;
-      if (unclaimedStockOf(world, ctx, plan.supply, e, goodType, WHOLE_UNITS) > 0) {
+      if (unclaimedStockOf(world, ctx, plan.supply, e, goodType) > 0) {
         return pileUnderEnemyTowers(world, ctx, shy, e) ? null : LENDS;
       }
       return refillingGoodsOf(world, ctx, e).includes(goodType) ? REFILLS : null;

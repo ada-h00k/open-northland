@@ -1,6 +1,8 @@
 import {
   CargoRun,
+  type CarriedLoad,
   isForeignHouse,
+  isOpenedLoad,
   Rider,
   TradeRoute,
   type TradeStop,
@@ -22,7 +24,7 @@ import {
 } from '../settlers/atomics/start.js';
 import { placeRefusedLoad } from '../settlers/drives/economy/vehicle-cargo.js';
 import type { PlannerContext } from '../settlers/planner/context.js';
-import { interactionCell, unclaimedStockOf, WHOLE_UNITS } from '../settlers/targets/index.js';
+import { interactionCell, unclaimedStockOf } from '../settlers/targets/index.js';
 import { isUnreachableGoal, unreachableGoals } from '../settlers/unreachable-goals.js';
 import { isCarrierJob } from '../stores/index.js';
 import { abandonCargoRun } from '../vehicles/cargo.js';
@@ -171,7 +173,7 @@ function setOutToLoad(
   if (line === undefined || line === null || failedToReach(plan, cell)) return false;
   if (Math.min(hold.aboard.room, hold.booked.room) <= 0) return false;
   world.add(e, CargoRun, { vehicle: ship, goodType: line, direction: 'load', units: HELPER_UNIT });
-  const unclaimed = unclaimedStockOf(world, ctx, plan.supply, from, good, WHOLE_UNITS);
+  const unclaimed = unclaimedStockOf(world, ctx, plan.supply, from, good);
   const units = growRun(plan, trader, shift, work, Math.min(hold.aboard.room, hold.booked.room, unclaimed));
   plan.supply.stampPickupClaim(e, { source: from, goodType: good, amount: units });
   atOrWalk(world, e, here, cell, () => startPickup(world, ctx, e, plan.identity, from, good, units));
@@ -207,14 +209,14 @@ function setOutToUnload(
 
 /**
  * The trip a unit in hand is on: a booked unit goes to the ship's door, any other to an own stop on this
- * shore, and one neither takes to the nearest storehouse or the ground, as a cargo hand places a refused
- * load. False with no moored ship to anchor that search: the delivery rung takes the unit.
+ * shore, and one neither takes, or a part-used one, to the nearest storehouse or the ground, as a cargo hand
+ * places a refused load. False with no moored ship to anchor that search: the delivery rung takes the unit.
  */
 function finishTrip(
   plan: PlannerContext,
   trader: Entity,
   ship: Entity,
-  load: { goodType: number; amount: number },
+  load: DeepReadonly<CarriedLoad>,
 ): boolean {
   const { world, ctx, terrain, entity: e, here } = plan;
   const moored = world.get(ship, Vehicle).moored;
@@ -234,7 +236,7 @@ function finishTrip(
     return true;
   }
   abandonCargoRun(world, e);
-  const store = stopTaking(plan, trader, load.goodType);
+  const store = isOpenedLoad(load) ? null : stopTaking(plan, trader, load.goodType);
   if (store !== null) {
     atOrWalk(world, e, here, interactionCell(world, ctx, terrain, store, here), () =>
       startAtomic(

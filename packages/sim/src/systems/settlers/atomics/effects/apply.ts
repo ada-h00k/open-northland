@@ -87,6 +87,7 @@ export function applyEffect(
         effect.goodType,
         effect.amount,
         !world.has(settler, DeferredOrder),
+        effect.opened,
       );
     case 'pileup':
       if (pileupIntoStore(world, ctx, settler, effect.store) > 0) grantCarryExperience(world, ctx, settler);

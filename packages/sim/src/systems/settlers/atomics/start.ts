@@ -214,7 +214,8 @@ export function collectAtomicOf(world: World, ctx: ContentContext, store: Entity
 
 /**
  * Issue the `pickup` atomic against the store or pile `from`. The `pickup` effect caps the move at what
- * the source actually holds, so `amount` is a request, not a guarantee.
+ * the source actually holds, so `amount` is a request, not a guarantee. Only an `opened` one takes a part-used
+ * unit.
  */
 export function startPickup(
   world: World,
@@ -224,13 +225,14 @@ export function startPickup(
   from: Entity,
   goodType: number,
   amount: number,
+  opened = false,
 ): void {
   const atomicId = collectAtomicOf(world, ctx, from);
   startAtomic(
     world,
     e,
     atomicId,
-    { kind: 'pickup', goodType, amount, from },
+    { kind: 'pickup', goodType, amount, from, ...(opened ? { opened } : {}) },
     atomicDuration(ctx.content, settler, atomicId),
     from,
   );

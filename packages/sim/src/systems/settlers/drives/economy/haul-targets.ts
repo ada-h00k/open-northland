@@ -80,7 +80,7 @@ export function nearestLoosePickup(
   plan: PlannerContext,
   deliverable: GoodTest,
   rankFrom?: NodeId,
-): { from: Entity; goodType: number } | null {
+): PorterPickup | null {
   const { world, ctx, terrain, here, targets, supply } = plan;
   const walls = buildingBlockedCells(world, ctx, terrain);
   const shy = towerShyOwner(plan);
@@ -95,7 +95,7 @@ export function nearestLoosePickup(
       collect === null
         ? null
         : targets.stockpileCells.nearestLoose(here, planRank(plan), groundPileGood, collect, avoid, onSide);
-    return loose === null ? null : { from: loose.entity, goodType: loose.payload };
+    return loose === null ? null : pickupOf(plan, loose);
   }
   const best = targets.stockpileCells.nearest(
     here,
@@ -108,7 +108,22 @@ export function nearestLoosePickup(
     avoid,
     onSide,
   );
-  return best === null ? null : { from: best.entity, goodType: best.payload };
+  return best === null ? null : pickupOf(plan, best);
+}
+
+/** The pickup of a found source: for its part-used unit when that is all it has left. */
+function pickupOf(plan: PlannerContext, found: NearestByCell<number>): PorterPickup {
+  const { entity: from, payload: goodType } = found;
+  return { from, goodType, opened: onlyOpenedLeft(plan, from, goodType) };
+}
+
+/** Whether the part-used unit is all `source` has left of `goodType` for this walker, the whole ones gone or
+ *  claimed. It is lifted on an errand of its own, since only a store that shelves it takes it. */
+export function onlyOpenedLeft(plan: PlannerContext, source: Entity, goodType: number): boolean {
+  const { world, ctx, supply } = plan;
+  return (
+    openedUnitsAt(world, source, goodType) > 0 && unclaimedStockOf(world, ctx, supply, source, goodType) <= 0
+  );
 }
 
 /**
@@ -263,7 +278,7 @@ function restockGoodsOf(plan: PlannerContext, home: Entity): readonly number[] {
 
 /**
  * The lowest good loose ground heap `pile` offers that no one has claimed and `wanted` takes, which is told
- * when all of it is one part-used unit; null for none, a heap stranded behind `walls`, or one under the enemy
+ * when its part-used unit is all that is left ({@link onlyOpenedLeft}); null for none, a heap stranded behind `walls`, or one under the enemy
  * towers `shy` shuns ({@link towerShyOwner}).
  */
 export function looseHeapGood(
@@ -276,9 +291,10 @@ export function looseHeapGood(
   const { world, ctx, terrain, supply } = plan;
   if (!isLoosePile(world, pile)) return null;
   const unclaimed = unclaimedGoodsAt(world, ctx, supply, pile);
-  const stock = world.get(pile, Stockpile);
-  const opened = (g: number): boolean => stock.amounts.get(g) === openedUnitsAt(world, pile, g);
-  const good = lowestStockedGood(stock, (g) => (unclaimed?.(g) ?? true) && wanted(g, opened(g)));
+  const good = lowestStockedGood(
+    world.get(pile, Stockpile),
+    (g) => (unclaimed?.(g) ?? true) && wanted(g, onlyOpenedLeft(plan, pile, g)),
+  );
   if (good === null || strandedPile(world, ctx, terrain, walls, pile)) return null;
   return pileUnderEnemyTowers(world, ctx, shy, pile) ? null : { payload: good };
 }
@@ -317,6 +333,8 @@ export interface PorterPickup {
   readonly from: Entity;
   readonly goodType: number;
   readonly amount?: number;
+  /** It goes for the source's part-used unit. */
+  readonly opened?: boolean;
 }
 
 /** The pickup area of a porter without a flag: {@link WORKPLACE_COLLECT_RADIUS} around its workplace,

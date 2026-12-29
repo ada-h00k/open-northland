@@ -43,7 +43,7 @@ export function planPorter(plan: PlannerContext, idle: IdleStands): boolean {
   wakePorter(world, e);
   const most = pick.amount ?? sinkRoomFor(plan, pick.goodType);
   stampTempleRun(plan, pick.goodType, most);
-  walkPickupBatch(plan, pick.from, pick.goodType, undefined, most);
+  walkPickupBatch(plan, pick.from, pick.goodType, undefined, most, pick.opened);
   return true;
 }
 

@@ -4,6 +4,7 @@ import {
   Building,
   Carrying,
   JobAssignment,
+  OpenedStock,
   openedDegreeAt,
   Position,
   Stockpile,
@@ -15,9 +16,11 @@ import { type Fixed, fx, ONE, ZERO } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { Simulation } from '../../../src/index.js';
 import { spillOverRings } from '../../../src/systems/settlers/atomics/effects/goods/piles.js';
+import { pickupFromStore } from '../../../src/systems/settlers/atomics/effects/goods/transfer.js';
 import { MAX_GROUND_STACK } from '../../../src/systems/stores/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
+import { ctxOf } from '../../fixtures/context.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
 
 /**
@@ -169,6 +172,29 @@ describe('a part-used unit in the economy', () => {
 
     expect(woodIn(sim, mill)).toBe(0);
     expect(leftPct(openedDegreeAt(sim.world, store, WOOD))).toBe(60);
+  });
+
+  it('stays where it lies when the last whole unit went to someone else first', () => {
+    const sim = newSim();
+    const heap = heapAt(sim, 6, 1, 60);
+    const lifter = workerAt(sim, 6, CARRIER, houseAt(sim, 2, SAWMILL));
+    pickupFromStore(sim.world, ctxOf(sim), lifter, heap, WOOD, 1);
+    expect(sim.world.has(lifter, Carrying)).toBe(false);
+    expect(woodIn(sim, heap)).toBe(1);
+    pickupFromStore(sim.world, ctxOf(sim), lifter, heap, WOOD, 1, true);
+    expect(leftPct(sim.world.get(lifter, Carrying).degreeOfUse ?? ZERO)).toBe(60);
+  });
+
+  it('is set down by a worker no store can take it from', () => {
+    const sim = newSim();
+    const mill = houseAt(sim, 4, SAWMILL);
+    const carpenter = workerAt(sim, 5, CARPENTER, mill);
+    sim.world.add(carpenter, Carrying, { goodType: WOOD, amount: 1, degreeOfUse: left(60) });
+
+    sim.run(RUN_TICKS);
+
+    expect(sim.world.has(carpenter, Carrying)).toBe(false);
+    expect([...sim.world.query(OpenedStock)].map((e) => [e === mill, woodIn(sim, e)])).toEqual([[false, 1]]);
   });
 
   it('is forgotten once its good is gone from the store', () => {

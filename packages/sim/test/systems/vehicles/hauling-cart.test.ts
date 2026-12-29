@@ -595,6 +595,23 @@ describe("a workshop carrier's cart round", () => {
     expect(runUntil(s, TRIP_TICKS, () => stockOf(s, mill, WOOD) === MILL_WOOD_CAPACITY)).toBeGreaterThan(0);
   });
 
+  it('leaves the part-used unit of a heap lying and goes on supplying, with no storehouse to take it', () => {
+    const s = sim();
+    const mill = placeHouse(s, { hx: 20, hy: 30 }, TWIN_MILL);
+    s.world.mut(mill, Stockpile).amounts.set(WOOD, 0);
+    const { porter } = postedPorterWithCart(s, mill, WORKSHOP_CARRIER);
+    const HALF_USED = fx.div(fx.fromInt(1), fx.fromInt(2));
+    dropPile(s, WOOD, PILE_AT, 2);
+    const pile = [...s.world.query(Stockpile)].find((e) => e !== mill && stockOf(s, e, WOOD) > 0);
+    if (pile === undefined) throw new Error('setup: a pile');
+    setOpenedDegree(s.world, pile, WOOD, HALF_USED);
+    expect(runUntil(s, 2 * TRIP_TICKS, () => stockOf(s, mill, WOOD) === 1)).toBeGreaterThan(0);
+    dropPile(s, WOOD, NEAR_PILE_AT, PILE_UNITS);
+    expect(runUntil(s, 2 * TRIP_TICKS, () => stockOf(s, mill, WOOD) === 1 + PILE_UNITS)).toBeGreaterThan(0);
+    expect(openedDegreeAt(s.world, pile, WOOD)).toBe(HALF_USED);
+    expect(s.world.has(porter, Carrying)).toBe(false);
+  });
+
   it('brings two inputs in one trip and sets both on the shelf beside the standing cart', () => {
     const s = new Simulation({
       seed: 5,

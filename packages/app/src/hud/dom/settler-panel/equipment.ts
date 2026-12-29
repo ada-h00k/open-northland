@@ -16,8 +16,6 @@ const GHOST: Readonly<Record<Exclude<EquipGroup, 'misc'>, string>> = {
   boots: GLYPH.boot,
 };
 
-/** A condition below this is a part-used item, which taking off destroys. */
-
 /** One socket beside the portrait: its slot address and its look; an inert one (a hero's locked arms, a
  *  fighter's stray tool) opens no picker. */
 export interface SocketSpec {

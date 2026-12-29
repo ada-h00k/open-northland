@@ -22,6 +22,7 @@ export {
 } from './reachability.js';
 export { nearestCollectablePileFor, nearestHarvestableFor, nearestOwnDropFor } from './resources.js';
 export {
+  ANY_UNITS,
   FetchableStock,
   hasHaulableOutput,
   haulableOutputGood,
@@ -45,6 +46,5 @@ export {
   strandedPile,
   unclaimedGoodsAt,
   unclaimedStockOf,
-  WHOLE_UNITS,
 } from './stores/index.js';
 export { boundWorkplaceTarget, interactionCell, jobAtomics } from './workplaces.js';

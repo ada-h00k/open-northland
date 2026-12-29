@@ -21,7 +21,7 @@ import {
   haulingCartLiftTicks,
 } from '../../vehicles/hauling-cart.js';
 import type { PlannerContext } from '../planner/context.js';
-import { interactionCell, unclaimedStockOf, WHOLE_UNITS } from '../targets/index.js';
+import { ANY_UNITS, interactionCell, unclaimedStockOf } from '../targets/index.js';
 import { unreachableGoalVeto } from '../unreachable-goals.js';
 import {
   atOrWalk,
@@ -72,8 +72,9 @@ export function startCartLoad(
   from: Entity,
   goodType: number,
   units: number,
+  opened = false,
 ): void {
-  const lift: HaulingLift = { kind: 'load', from, goodType, units };
+  const lift: HaulingLift = { kind: 'load', from, goodType, units, ...(opened ? { opened } : {}) };
   if (pullsHaulingCart(world, e) && carriesBetweenCartAndDoor(world, from)) {
     startCartHalt(world, e, lift);
     return;
@@ -169,19 +170,21 @@ export function startCartFetch(
 
 /** Walk to `from` and lift a carry-load of `goodType` (the settler's hands, or its hauling cart's free
  *  hold on top), at most `most` units, claiming the units still unclaimed there first so a settler planned
- *  after this one picks another source while it walks. */
+ *  after this one picks another source while it walks. An `opened` one comes for the part-used unit. */
 export function walkPickupBatch(
   plan: PlannerContext,
   from: Entity,
   goodType: number,
   cell?: NodeId,
   most = Number.POSITIVE_INFINITY,
+  opened = false,
 ): void {
   const { world, ctx, entity: e, supply } = plan;
   const capacity = Math.min(most, carryCapacityOf(world, ctx.content, e));
-  const claimed = Math.min(capacity, unclaimedStockOf(world, ctx, supply, from, goodType));
+  const lent = unclaimedStockOf(world, ctx, supply, from, goodType, opened ? ANY_UNITS : undefined);
+  const claimed = Math.min(capacity, lent);
   if (claimed > 0) supply.stampPickupClaim(e, { source: from, goodType, amount: claimed });
-  walkThenLift(plan, from, goodType, capacity, undefined, cell);
+  walkThenLift(plan, from, goodType, capacity, undefined, cell, opened);
 }
 
 /**
@@ -198,8 +201,7 @@ export function walkFetchInput(
   amount: number,
 ): void {
   const { world, ctx, entity: e, supply } = plan;
-  const lent = unclaimedStockOf(world, ctx, supply, from, goodType, WHOLE_UNITS);
-  const claimed = refills ? 0 : Math.min(amount, lent);
+  const claimed = refills ? 0 : Math.min(amount, unclaimedStockOf(world, ctx, supply, from, goodType));
   if (claimed > 0 || refills) supply.stampPickupClaim(e, { source: from, goodType, amount: claimed });
   walkThenLift(plan, from, goodType, amount, refills);
 }
@@ -233,6 +235,7 @@ function walkThenLift(
   amount: number,
   refills?: boolean,
   cell?: NodeId,
+  opened = false,
 ): void {
   const { world, ctx, terrain, entity: e, here } = plan;
   const door =
@@ -242,9 +245,9 @@ function walkThenLift(
     if (empty && (refills ?? refillingGoodsOf(world, ctx, from).includes(goodType))) {
       startRefillWait(world, ctx, e);
     } else if (liftsWithHaulingCart(world, e)) {
-      startCartLoad(world, ctx, e, plan.identity, from, goodType, amount);
+      startCartLoad(world, ctx, e, plan.identity, from, goodType, amount, opened);
     } else {
-      startPickup(world, ctx, e, plan.identity, from, goodType, amount);
+      startPickup(world, ctx, e, plan.identity, from, goodType, amount, opened);
     }
   });
 }

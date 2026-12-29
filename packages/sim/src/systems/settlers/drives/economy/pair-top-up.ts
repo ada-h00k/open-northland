@@ -38,7 +38,7 @@ export interface PairTopUp {
  * Where a settler carrying `load` to `sink` tops it up first, or null: its hands take more of the good
  * ({@link handsUnits}, or {@link buildMaterialUnits} for a site it works on), the sink takes more than the
  * load, and the nearest loose heap of the good within {@link PAIR_TOP_UP_REACH} of where it stands, not
- * the sink itself, has units no one else has claimed. A cart puller fills its cart instead. Our rule: a
+ * the sink itself, has whole units no one else has claimed. A cart puller fills its cart instead. Our rule: a
  * second unit comes from close by or not at all.
  */
 export function pairTopUp(
@@ -60,7 +60,13 @@ export function pairTopUp(
   const heapOf = (pile: Entity): Qualified<number> | null =>
     pile === sink
       ? null
-      : looseHeapGood(plan, walls, shy, pile, (g) => carriedGoodForm(world, ctx, e, g) === load.goodType);
+      : looseHeapGood(
+          plan,
+          walls,
+          shy,
+          pile,
+          (g, opened) => !opened && carriedGoodForm(world, ctx, e, g) === load.goodType,
+        );
   const found = targets.stockpileCells.nearestLoose(
     here,
     planRank(plan),

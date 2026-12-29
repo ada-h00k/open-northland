@@ -20,6 +20,7 @@ import {
   vehiclePassengers,
   vehicleStockEntries,
   WalkFacing,
+  wholeUnitsIn,
 } from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
 import { contentIndex } from '../../core/content-index.js';
@@ -282,7 +283,7 @@ export function handHaulingCartGood(
 function stowHands(world: World, content: ContentSet, settler: Entity, vehicle: Entity): void {
   const load = world.tryGet(settler, Carrying);
   if (load === undefined) return;
-  const whole = load.degreeOfUse === undefined ? load.amount : load.amount - 1;
+  const whole = wholeUnitsIn(load);
   if (whole <= 0) return;
   const moved = tradeVehicleStock(world, vehicle, content, load.goodType, whole);
   if (moved > 0) shrinkCarry(world, settler, load, moved);
@@ -401,7 +402,8 @@ export function loadHaulingCart(
     room,
     lift?.kind === 'load' ? lift.units : LEAST_LIFT_UNITS,
   );
-  pickupFromStore(world, ctx, settler, from, goodType, Math.max(LEAST_LIFT_UNITS, want));
+  const opened = lift?.kind === 'load' && lift.opened;
+  pickupFromStore(world, ctx, settler, from, goodType, Math.max(LEAST_LIFT_UNITS, want), opened);
   const lifted = (world.tryGet(settler, Carrying)?.amount ?? 0) - inHand;
   if (lift?.kind === 'load' && lifted > 0) {
     world.mut(settler, HaulingCart).lift = { ...lift, units: lift.units - lifted };
