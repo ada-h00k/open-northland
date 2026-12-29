@@ -270,6 +270,7 @@ export const chsKnowledge = {
       discover: '需要发现',
       discoverJobs: '职业',
       discoverGoods: '物资',
+      discoverHouses: '或建筑',
       discoverAll: '全部条件（{count}）',
       ownGoodNote: '（经验，非库存）',
       levels: '等级',

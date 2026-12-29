@@ -29,10 +29,12 @@ const weapon = (over: Partial<KnowledgeWeapon>): KnowledgeWeapon => ({
 
 describe('entry formatting', () => {
   it('caps the missing names and counts the rest', () => {
-    const line = statusText({ kind: 'locked', missing: ['a', 'b', 'c', 'd', 'e'] });
+    const locked = { kind: 'locked', missing: ['a', 'b', 'c', 'd', 'e'], jobs: [], goods: [] } as const;
+    const line = statusText({ ...locked, houses: [] });
     expect(line).toContain('a, b, c');
     expect(line).not.toContain('d,');
     expect(line).toContain('2');
+    expect(statusText({ ...locked, houses: [{ id: 1, name: 'opener' }] })).toContain('opener');
     expect(statusText({ kind: 'available' })).toBeNull();
   });
 

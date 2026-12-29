@@ -303,6 +303,7 @@ export const deKnowledge = {
       discover: 'Muss entdeckt werden',
       discoverJobs: 'Berufe',
       discoverGoods: 'Waren',
+      discoverHouses: 'Oder das Gebäude',
       discoverAll: 'Alle Voraussetzungen ({count})',
       ownGoodNote: '(Erfahrung, kein Vorrat)',
       levels: 'Stufen',

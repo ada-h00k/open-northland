@@ -377,3 +377,15 @@ toBuildHouseNeedGood 8 9 6
   );
   expect(tribe?.technology?.houses).toEqual([{ house: 8, jobs: [4, 7], goods: [2, 9, 6] }]);
 });
+
+it('reads the houses that open another beside its own requirements, whichever row comes first', () => {
+  const read = (rows: string) =>
+    extractTribes(parseIniSections(`[tribetype]\ntype 3\n${rows}`), { file: 'synthetic.ini' })[0]?.technology
+      ?.houses;
+  expect(read('houseEnablesHouse 9 8\ntoBuildHouseNeedJob 8 4\ntoBuildHouseNeedJob 9 5\n')).toEqual([
+    { house: 8, jobs: [4], goods: [], openedBy: [9] },
+    { house: 9, jobs: [5], goods: [] },
+  ]);
+  expect(() => read('houseEnablesHouse 9 8\n')).toThrow(/opens a house nothing closes/);
+  expect(() => read('toBuildHouseNeedJob 8 4\nhouseEnablesHouse 9\n')).toThrow(/two whole numbers/);
+});

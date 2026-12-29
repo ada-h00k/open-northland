@@ -4,7 +4,7 @@ import { countText, formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import { button } from '@open-northland/ui/parts/dom';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
-import type { KnowledgeBuilding } from '@open-northland/world-view/knowledge/model';
+import type { KnowledgeBuilding, KnowledgeTech } from '@open-northland/world-view/knowledge/model';
 import { buildingCost, buildingHitpoints, nationMakes } from '../../../knowledge/base.js';
 import { materialBuildings, totalCost } from '../../../knowledge/build-cost.js';
 import {
@@ -16,7 +16,6 @@ import {
   missingTech,
   previousLevel,
   schoolCourses,
-  type TechRows,
   techSize,
 } from '../../../knowledge/entry-blocks.js';
 import { stepsText, wholeText } from '../../../knowledge/entry-format.js';
@@ -196,8 +195,13 @@ function materialsBlock(context: KnowledgeContext, building: KnowledgeBuilding):
   };
 }
 
-/** The two rows of a discovery list, naming a good the house makes itself as experience, not stock. */
-function techRows(context: KnowledgeContext, building: KnowledgeBuilding, rows: TechRows): readonly Child[] {
+/** The rows of a discovery list, naming a good the house makes itself as experience, not stock, and the
+ *  nations a building opens it for. */
+function techRows(
+  context: KnowledgeContext,
+  building: KnowledgeBuilding,
+  rows: KnowledgeTech,
+): readonly Child[] {
   const text = copy().building;
   const goods = rows.goods.flatMap((row): readonly Child[] => {
     const good = context.base.goodByType.get(row.id);
@@ -206,6 +210,11 @@ function techRows(context: KnowledgeContext, building: KnowledgeBuilding, rows: 
     return own
       ? [goodLink(context, good), node('span', 'kn-foot', text.ownGoodNote)]
       : [goodLink(context, good)];
+  });
+  const houses = rows.houses.flatMap(({ house, tribes }): readonly Child[] => {
+    const opener = context.base.buildingByType.get(house);
+    if (opener === undefined) return [];
+    return [buildingLink(opener), node('span', 'kn-foot', `(${tribes.map(({ name }) => name).join(', ')})`)];
   });
   return [
     rows.jobs.length === 0
@@ -219,6 +228,9 @@ function techRows(context: KnowledgeContext, building: KnowledgeBuilding, rows: 
     rows.goods.length === 0
       ? null
       : node('div', 'kn-tech', node('span', 'kn-tech__label', text.discoverGoods), links(goods)),
+    houses.length === 0
+      ? null
+      : node('div', 'kn-tech', node('span', 'kn-tech__label', text.discoverHouses), links(houses)),
   ];
 }
 
@@ -234,7 +246,7 @@ function discoverBlock(context: KnowledgeContext, building: KnowledgeBuilding): 
     return { node: section(text.discover, ...(open ? all : [fold(summary, ...all)])), side: true };
   }
   const status = settlement.status('building', building.typeId);
-  const missing = status.kind === 'locked' ? missingTech(tech, status.missing) : { jobs: [], goods: [] };
+  const missing = missingTech(context.base, tech, status);
   return {
     node: section(text.discover, ...techRows(context, building, missing), fold(summary, ...all)),
     side: true,

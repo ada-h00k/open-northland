@@ -325,6 +325,7 @@ function tribeUnlockVerdict(
       const requirement = definition.technology.houses.find((r) => r.house === targetId);
       return (
         requirement === undefined ||
+        openedByHouse(world, ctx, owner, tribe, requirement) ||
         (requirement.jobs.every((id) => jobEnabled(world, ctx, owner, tribe, id)) &&
           requirement.goods.every((id) => goodEnabled(world, ctx, owner, tribe, id)))
       );
@@ -340,6 +341,23 @@ function tribeUnlockVerdict(
   for (const jobType of enablingJobs) {
     if (trades.has(jobType)) return true;
   }
+  return false;
+}
+
+/** One row of a tribe's technology table: what a house waits for. */
+type HouseRequirement = NonNullable<TribeType['technology']>['houses'][number];
+
+/** Whether a house that opens `requirement`'s house with it (`openedBy`) is itself discovered for `owner`. */
+export function openedByHouse(
+  world: World,
+  ctx: ContentContext,
+  owner: number | undefined,
+  tribe: number,
+  requirement: HouseRequirement,
+): boolean {
+  if (requirement.openedBy === undefined) return false;
+  for (const opener of requirement.openedBy)
+    if (buildingEnabled(world, ctx, owner, tribe, opener)) return true;
   return false;
 }
 
@@ -415,6 +433,8 @@ export interface UnlockStatus {
   requiredJobs: number[];
   /** Each good the house still waits on, with the jobs whose work discovers it. */
   requiredGoods: { good: number; jobs: number[] }[];
+  /** The houses the seat may have whose discovery opens this one too, whatever it still waits on. */
+  openedBy?: number[];
 }
 
 export function unlockStatus(
@@ -439,6 +459,7 @@ export function unlockStatus(
           ?.technology?.houses.find((r) => r.house === typeId)
       : undefined;
   const enablers = contentIndex(ctx.content).enablingJobsByTribe.get(tribe);
+  const openers = house?.openedBy?.filter((id) => typeAllowed(world, ctx, owner, tribe, 'house', id)) ?? [];
   return {
     requiredJobs: house?.jobs.filter((id) => !jobEnabled(world, ctx, owner, tribe, id)) ?? [],
     requiredGoods:
@@ -447,6 +468,7 @@ export function unlockStatus(
         .map((good) => ({ good, jobs: [...(enablers?.get('good')?.get(good) ?? [])] })) ?? [],
     allowed,
     enabled,
+    ...(openers.length > 0 ? { openedBy: openers } : {}),
     ...(kind === 'house' && seatAtHouseLimit(world, ctx, owner, typeId) ? { atLimit: true as const } : {}),
     enablingJobs: [...(enablers?.get(kind)?.get(typeId) ?? [])],
   };

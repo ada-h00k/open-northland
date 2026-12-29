@@ -29,6 +29,12 @@ describe('the settlement Knowledge reads', () => {
     expect(knowledgeStatusOf(content, LOCKED)).toEqual({
       kind: 'locked',
       missing: [messages().goods.iron],
+      jobs: [],
+      goods: [GOOD.iron],
+      houses: [],
+    });
+    expect(knowledgeStatusOf(content, { ...LOCKED, openedBy: [HOUSE.druid] })).toMatchObject({
+      houses: [{ id: HOUSE.druid }],
     });
   });
 

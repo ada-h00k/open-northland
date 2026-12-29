@@ -71,6 +71,14 @@ export interface KnowledgeNamedId {
 export interface KnowledgeTech {
   readonly jobs: readonly KnowledgeNamedId[];
   readonly goods: readonly KnowledgeNamedId[];
+  /** The buildings whose discovery opens this one too, whatever of the above is missing. */
+  readonly houses: readonly KnowledgeHouseOpener[];
+}
+
+/** A building that opens another one, and the nations it does that for. */
+export interface KnowledgeHouseOpener {
+  readonly house: number;
+  readonly tribes: readonly KnowledgeNamedId[];
 }
 
 export interface KnowledgeRecipe {
@@ -274,7 +282,16 @@ export type KnowledgeTree = Extract<KnowledgeTab, 'goods' | 'buildings'>;
 /** A house, good or trade as the seat stands now; a map's ban is told apart from an unmet requirement. */
 export type KnowledgeStatus =
   | { readonly kind: 'available' }
-  | { readonly kind: 'locked'; readonly missing: readonly string[] }
+  | {
+      readonly kind: 'locked';
+      /** What it waits on, worded for the player. */
+      readonly missing: readonly string[];
+      /** The same for a building, by type id. */
+      readonly jobs: readonly number[];
+      readonly goods: readonly number[];
+      /** The buildings this seat may have whose discovery opens it instead. */
+      readonly houses: readonly KnowledgeNamedId[];
+    }
   | { readonly kind: 'mapForbidden' };
 
 /** The running game, read when a tab renders, never per tick. Absent in the main menu. */

@@ -8,7 +8,7 @@ import {
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
-import { categoryRows, jobFamily, placeOf } from '../../../src/hud/knowledge/entry-blocks.js';
+import { categoryRows, jobFamily, missingTech, placeOf } from '../../../src/hud/knowledge/entry-blocks.js';
 
 const base = (): KnowledgeBase => createKnowledgeBase(knowledgeContent());
 
@@ -17,6 +17,26 @@ describe('job families', () => {
     expect(jobFamily({ typeId: JOB_SOLDIER_CROSSBOW })).toBe('soldier');
     expect(jobFamily({ typeId: JOB_DRYER })).toBe('trade');
     expect(jobFamily({ typeId: JOB_HERO_UNARMED })).toBe('hero');
+  });
+});
+
+describe('the discoveries a locked building waits for', () => {
+  const named = (id: number) => ({ id, name: `row ${id}` });
+  const opener = { house: 7, tribes: [named(FRANK)] };
+  const tech = { jobs: [named(1), named(2)], goods: [named(3), named(4)], houses: [opener] };
+  const locked = { kind: 'locked', missing: ['row 4 (row 1, 3/10)'], jobs: [2], goods: [4] } as const;
+
+  it('keeps the missing rows, a good worded with its progress too, and the building open to the seat', () => {
+    expect(missingTech(base(), tech, { ...locked, houses: [named(7)] })).toEqual({
+      jobs: [named(2)],
+      goods: [named(4)],
+      houses: [opener],
+    });
+    expect(missingTech(base(), tech, { ...locked, houses: [] }).houses).toEqual([]);
+  });
+
+  it('lists nothing for a building the seat may raise', () => {
+    expect(missingTech(base(), tech, { kind: 'available' })).toEqual({ jobs: [], goods: [], houses: [] });
   });
 });
 

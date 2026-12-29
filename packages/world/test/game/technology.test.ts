@@ -62,6 +62,22 @@ describe('technologyReason', () => {
     const byEnabler = technologyReason(content, { ...open, enabled: false, enablingJobs: [JOB_COLLECTOR] });
     expect(byEnabler).toBe(`${messages().hud.technologyRequires} ${collector}`);
   });
+
+  it('names the building that would open a locked one too', () => {
+    const [mill] = content.buildings.filter((row) => technologyLabel(content, 'house', row.typeId) !== '');
+    if (mill === undefined) throw new Error('no named building');
+    const farmer = technologyLabel(content, 'job', JOB_FARMER);
+    const reason = technologyReason(content, {
+      ...open,
+      enabled: false,
+      requiredJobs: [JOB_FARMER],
+      openedBy: [mill.typeId],
+    });
+    const houses = technologyLabel(content, 'house', mill.typeId);
+    expect(reason).toBe(
+      `${messages().hud.technologyRequires} ${formatMessage(messages().hud.technologyOrHouse, { missing: farmer, houses })}`,
+    );
+  });
 });
 
 describe('discovery progress', () => {

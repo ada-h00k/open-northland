@@ -302,6 +302,7 @@ export const itKnowledge = {
       discover: 'Scoperte richieste',
       discoverJobs: 'Professioni',
       discoverGoods: 'Merci',
+      discoverHouses: "Oppure l'edificio",
       discoverAll: 'Tutti i requisiti ({count})',
       ownGoodNote: '(esperienza, non scorta)',
       levels: 'Livelli',

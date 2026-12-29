@@ -276,6 +276,7 @@ export const ruKnowledge = {
       discover: 'Нужно открыть',
       discoverJobs: 'Профессии',
       discoverGoods: 'Товары',
+      discoverHouses: 'Или здание',
       discoverAll: 'Все требования ({count})',
       ownGoodNote: '(опыт, а не запас)',
       levels: 'Уровни',

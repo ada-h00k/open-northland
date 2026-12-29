@@ -53,6 +53,8 @@ export interface BuildingRequirement {
   readonly house: number;
   readonly jobs: readonly DiscoveryGate[];
   readonly goods: readonly DiscoveryGate[];
+  /** The houses whose discovery opens this one too, whatever its gates. */
+  readonly openedBy: readonly number[];
 }
 
 /** One tribe's technology as the computer player reads it, derived from the tribe's requirement rows,
@@ -100,6 +102,7 @@ function buildTable(content: ContentSet, tribe: TribeType): TechnologyTable {
       house: row.house,
       jobs: row.jobs.map((id) => gateOf('job', id)),
       goods: row.goods.map((id) => gateOf('good', id)),
+      openedBy: row.openedBy ?? [],
     });
   }
   return { houses, jobs, goods };

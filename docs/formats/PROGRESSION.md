@@ -18,6 +18,9 @@ profession-general and product-specific experience tracks. `DataCnmd/types/house
   between a workshop and the first product its future worker can make.
 - A building requires every listed profession and product discovery. These are capabilities, not
   quantities in storage. Construction materials remain a separate requirement.
+- Our rule: `houseEnablesHouse <opener> <house>` opens a building with the discovery of another one as
+  well, whatever of its own list is missing. The drying house opens the hive this way for the nations that
+  dry spices, whose dryer comes from the herbalist and not from the baker.
 - Discoveries persist through retraining, ownership changes, death and save/load. A new owner retains
   its own discoveries and can gain discoveries from the worker it receives.
 - Existing buildings keep operating without requiring their construction technology again. A new

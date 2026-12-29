@@ -27,6 +27,7 @@ import {
   goodEnabled,
   jobAwaitsDiscovery,
   jobEnabled,
+  openedByHouse,
   settlerMeetsNeed,
   technologyUnlockGeneration,
   typeAllowed,
@@ -349,8 +350,9 @@ export const technologySystem: System = (world, ctx) => {
         if (technologyDiscovered(world, owner, tribeId, 'house', row.house)) continue;
         if (!typeAllowed(world, ctx, owner, tribeId, 'house', row.house)) continue;
         if (
-          !allJobsEnabled(world, ctx, owner, tribeId, row.jobs) ||
-          !allGoodsEnabled(world, ctx, owner, tribeId, row.goods)
+          !openedByHouse(world, ctx, owner, tribeId, row) &&
+          (!allJobsEnabled(world, ctx, owner, tribeId, row.jobs) ||
+            !allGoodsEnabled(world, ctx, owner, tribeId, row.goods))
         )
           continue;
         advanced = discover(entity, owner, tribeId, 'house', row.house) || advanced;

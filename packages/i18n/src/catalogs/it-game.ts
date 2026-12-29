@@ -175,6 +175,7 @@ export const itGame = {
     technologyRequires: 'Scoperte richieste:',
     technologyExperience: 'Richiede esperienza o addestramento',
     technologyGoodProgress: '{good} ({jobs}, esperienza {current}/{required})',
+    technologyOrHouse: "{missing} oppure l'edificio: {houses}",
     signpost: 'Cartello indicatore',
     demolishSignpost: 'Abbatti questo cartello',
     palisade: 'Palizzata',

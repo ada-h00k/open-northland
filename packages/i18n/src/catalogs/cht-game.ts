@@ -174,6 +174,7 @@ export const chtGame = {
     technologyRequires: '需要的發現：',
     technologyExperience: '需要經驗或訓練',
     technologyGoodProgress: '{good}（{jobs}，經驗 {current}/{required}）',
+    technologyOrHouse: '{missing}，或建築：{houses}',
     signpost: '路標',
     demolishSignpost: '拆除這座路標',
     palisade: '木柵欄',

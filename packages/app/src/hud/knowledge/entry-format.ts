@@ -1,5 +1,6 @@
 import type { EquipClass } from '@open-northland/data';
 import { bcp47Tag, countText, formatMessage, formatNumber, messages, pluralForm } from '@open-northland/i18n';
+import { orOpeningHouses } from '@open-northland/world/game/technology';
 import type {
   KnowledgeMeal,
   KnowledgeRequirement,
@@ -101,7 +102,12 @@ export function statusText(status: KnowledgeStatus): string | null {
   if (status.kind === 'mapForbidden') return text.mapForbidden;
   const names = status.missing.slice(0, STATUS_NAME_LIMIT).join(', ');
   const more = status.missing.length - STATUS_NAME_LIMIT;
-  return more > 0 ? formatMessage(text.missingMore, { names, more }) : formatMessage(text.missing, { names });
+  const missing =
+    more > 0 ? formatMessage(text.missingMore, { names, more }) : formatMessage(text.missing, { names });
+  return orOpeningHouses(
+    missing,
+    status.houses.map(({ name }) => name),
+  );
 }
 
 /** One way a requirement is met by practice, naming the trade that earns it. */

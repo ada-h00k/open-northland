@@ -229,6 +229,9 @@ export const TribeRecord = z.strictObject({
           house: TypeId,
           jobs: z.array(TypeId),
           goods: z.array(TypeId),
+          /** `houseEnablesHouse <opener> <house>`: the houses whose own discovery opens this one too, whatever
+           *  of `jobs` and `goods` is still missing. Our rule. */
+          openedBy: z.array(TypeId).min(1).optional(),
         }),
       ),
     })

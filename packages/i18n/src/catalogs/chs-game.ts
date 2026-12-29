@@ -174,6 +174,7 @@ export const chsGame = {
     technologyRequires: '所需发现：',
     technologyExperience: '需要经验或培训',
     technologyGoodProgress: '{good}（{jobs}，经验 {current}/{required}）',
+    technologyOrHouse: '{missing}，或建筑：{houses}',
     signpost: '路标',
     demolishSignpost: '拆除这个路标',
     palisade: '木栅栏',

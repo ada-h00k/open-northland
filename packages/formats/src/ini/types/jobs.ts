@@ -386,7 +386,7 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
           house: getIntList(sec, 'allowhouse'),
           good: getIntList(sec, 'allowgood'),
         },
-        technology: extractTechnology(sec),
+        technology: extractTechnology(sec, src),
         jobEnables: extractJobEnables(sec),
         jobRequirements: extractJobRequirements(sec),
         practiceHouses: houseList(sec, 'practiceHouse', src),
@@ -398,8 +398,12 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
   return tribes;
 }
 
-function extractTechnology(sec: RuleSection) {
-  const houses = new Map<number, { house: number; jobs: number[]; goods: number[] }>();
+/** Our key: `houseEnablesHouse <opener> <house>` opens `house` with the discovery of `opener`, beside its own
+ *  `toBuildHouseNeed*` rows. */
+const HOUSE_OPENS_HOUSE_KEY = 'houseEnablesHouse';
+
+function extractTechnology(sec: RuleSection, src: SourceRef) {
+  const houses = new Map<number, { house: number; jobs: number[]; goods: number[]; openedBy?: number[] }>();
   for (const p of sec.props) {
     if (p.key !== 'toBuildHouseNeedJob' && p.key !== 'toBuildHouseNeedGood') continue;
     const [house, ...ids] = p.values.map(Number);
@@ -411,6 +415,17 @@ function extractTechnology(sec: RuleSection) {
     }
     const targets = p.key === 'toBuildHouseNeedJob' ? row.jobs : row.goods;
     for (const id of ids) if (!targets.includes(id)) targets.push(id);
+  }
+  for (const p of sec.props) {
+    if (p.key !== HOUSE_OPENS_HOUSE_KEY) continue;
+    const line = `\`${HOUSE_OPENS_HOUSE_KEY} ${p.values.join(' ')}\``;
+    if (!/^\d+ \d+$/.test(p.values.join(' ')))
+      throw new Error(`ini: ${line} lacks its two whole numbers in ${src.file}`);
+    const [opener = 0, house = 0] = p.values.map(Number);
+    const row = houses.get(house);
+    if (row === undefined) throw new Error(`ini: ${line} opens a house nothing closes in ${src.file}`);
+    row.openedBy ??= [];
+    if (!row.openedBy.includes(opener)) row.openedBy.push(opener);
   }
   return { houses: [...houses.values()] };
 }

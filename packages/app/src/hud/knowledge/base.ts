@@ -42,6 +42,7 @@ import type {
   KnowledgeBuilding,
   KnowledgeGood,
   KnowledgeHouse,
+  KnowledgeHouseOpener,
   KnowledgeJob,
   KnowledgeMeal,
   KnowledgeNamedId,
@@ -264,6 +265,7 @@ function buildGoods(joins: Joins): KnowledgeGood[] {
 function buildBuildings(joins: Joins): KnowledgeBuilding[] {
   const { content, help, reference, shownType, shownQuantities, goodNameOf, jobNameByType } = joins;
   const techRows = new Map((reference?.technology?.houses ?? []).map((row) => [row.house, row]));
+  const openers = houseOpeners(content);
   const knowledgeRecipe = (r: Recipe): KnowledgeRecipe => ({
     inputs: shownQuantities(r.inputs),
     namedInputs: r.inputs,
@@ -278,6 +280,7 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
       : {
           jobs: row.jobs.map((id) => ({ id, name: jobNameByType(id) })),
           goods: row.goods.map((id) => ({ id: shownType(id), name: goodNameOf(id) })),
+          houses: openers.get(house) ?? [],
         };
   };
   const houses = nationHouses({ content, shownQuantities });
@@ -317,6 +320,27 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
     stock: b.stock.map((s) => ({ goodType: s.goodType, capacity: s.capacity })),
     tech: techOf(b.typeId),
   }));
+}
+
+/** House type -> the houses that open it with their own discovery, in any playable nation. */
+function houseOpeners(content: ContentSet): ReadonlyMap<number, readonly KnowledgeHouseOpener[]> {
+  const openers = new Map<number, Map<number, KnowledgeNamedId[]>>();
+  for (const tribe of systems.playableTribes(content)) {
+    for (const { house, openedBy } of tribe.technology?.houses ?? []) {
+      for (const opener of openedBy ?? []) {
+        const byOpener = openers.get(house) ?? new Map<number, KnowledgeNamedId[]>();
+        openers.set(house, byOpener);
+        const { typeId, name } = tribeRow(tribe);
+        byOpener.set(opener, [...(byOpener.get(opener) ?? []), { id: typeId, name }]);
+      }
+    }
+  }
+  return new Map(
+    [...openers].map(([house, byOpener]) => [
+      house,
+      [...byOpener].map(([opener, tribes]) => ({ house: opener, tribes })),
+    ]),
+  );
 }
 
 /** The name an experience requirement shows; the fight buckets have no track row, and a school course's

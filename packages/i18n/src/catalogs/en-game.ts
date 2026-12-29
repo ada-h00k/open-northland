@@ -178,6 +178,7 @@ export const enGame = {
     technologyRequires: 'Required discoveries:',
     technologyExperience: 'Requires experience or training',
     technologyGoodProgress: '{good} ({jobs}, experience {current}/{required})',
+    technologyOrHouse: '{missing}, or the building: {houses}',
     signpost: 'Signpost',
     demolishSignpost: 'Tear down this signpost',
     palisade: 'Stockade',

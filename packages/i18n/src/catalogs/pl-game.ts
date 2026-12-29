@@ -174,6 +174,7 @@ export const plGame = {
     technologyRequires: 'Wymagane odkrycia:',
     technologyExperience: 'Wymaga doświadczenia lub szkolenia',
     technologyGoodProgress: '{good} ({jobs}, doświadczenie {current}/{required})',
+    technologyOrHouse: '{missing} albo budynek: {houses}',
     signpost: 'Drogowskaz',
     demolishSignpost: 'Wyburz ten drogowskaz',
     palisade: 'Palisada',

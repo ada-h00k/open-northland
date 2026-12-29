@@ -39,7 +39,7 @@ class TechnologyReach {
       if (!typeAllowed(this.world, this.ctx, this.player, this.tribe, 'house', typeId)) return false;
       if (buildingEnabled(this.world, this.ctx, this.player, this.tribe, typeId)) return true;
       const row = this.table.houses.get(typeId);
-      if (row === undefined) return true;
+      if (row === undefined || row.openedBy.some((opener) => this.house(opener))) return true;
       return row.jobs.every((gate) => this.gate(gate)) && row.goods.every((gate) => this.gate(gate));
     });
   }

@@ -277,6 +277,7 @@ export const plKnowledge = {
       discover: 'Trzeba odkryć',
       discoverJobs: 'Zawody',
       discoverGoods: 'Towary',
+      discoverHouses: 'Albo budynek',
       discoverAll: 'Wszystkie wymagania ({count})',
       ownGoodNote: '(doświadczenie, nie zapas)',
       levels: 'Poziomy',

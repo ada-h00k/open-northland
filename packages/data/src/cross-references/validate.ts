@@ -307,6 +307,14 @@ function checkTribes(set: ContentSet, ids: IdSets): string[] {
       for (const good of row.goods)
         if (!ids.goodIds.has(good))
           errors.push(`tribe "${t.id}" house ${row.house} requires unknown goodType ${good}`);
+      for (const opener of row.openedBy ?? []) {
+        const openerRow = t.technology?.houses.find((r) => r.house === opener);
+        // The opener's own requirement is asked in turn, so a chain could run in a circle.
+        if (openerRow === undefined)
+          errors.push(`tribe "${t.id}" house ${row.house} is opened by ${opener}, which has no requirement`);
+        else if (openerRow.openedBy !== undefined)
+          errors.push(`tribe "${t.id}" house ${row.house} is opened by ${opener}, itself opened by a house`);
+      }
     }
     for (const r of t.jobRequirements) {
       const target = JOB_REQUIREMENT_TARGET[r.target];

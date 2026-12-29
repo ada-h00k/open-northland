@@ -22,7 +22,15 @@ export function technologyReason(
 ): string | null {
   if (!status.allowed) return messages().hud.technologyForbidden;
   if (status.enabled) return null;
-  return `${messages().hud.technologyRequires} ${technologyMissing(content, status, progressOf).join(', ')}`;
+  const missing = technologyMissing(content, status, progressOf).join(', ');
+  const houses = (status.openedBy ?? []).flatMap((id) => technologyName(content, 'house', id) ?? []);
+  return `${messages().hud.technologyRequires} ${orOpeningHouses(missing, houses)}`;
+}
+
+/** The text of what a building waits on, with the buildings whose discovery opens it instead. */
+export function orOpeningHouses(missing: string, houses: readonly string[]): string {
+  if (houses.length === 0) return missing;
+  return formatMessage(messages().hud.technologyOrHouse, { missing, houses: houses.join(', ') });
 }
 
 /** What an undiscovered status still waits for, each named for the player. */

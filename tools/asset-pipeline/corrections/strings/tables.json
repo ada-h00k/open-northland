@@ -3118,5 +3118,69 @@
     "from": "до 4 лучников с длинными и 4 короткими луками",
     "to": "до 8 лучников с любым луком или арбалетом",
     "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
+  },
+  {
+    "lang": "eng",
+    "table": "housesHelp",
+    "id": 11,
+    "from": "cakes and mead",
+    "to": "cakes and mead, and among the Saracens and Egyptians to the drying house for spices",
+    "reason": "Suszarz robi przyprawy z miodu i ziół (decyzja właściciela), więc opis ula i miodu wymienia też suszarnię."
+  },
+  {
+    "lang": "eng",
+    "table": "goodsHelp",
+    "id": 12,
+    "from": "cake or mead",
+    "to": "cake or mead, and among the Saracens and Egyptians to the drying house for spices",
+    "reason": "Suszarz robi przyprawy z miodu i ziół (decyzja właściciela), więc opis ula i miodu wymienia też suszarnię."
+  },
+  {
+    "lang": "pol",
+    "table": "housesHelp",
+    "id": 11,
+    "from": "ciastek i miodu pitnego",
+    "to": "ciastek i miodu pitnego, a u Saracenów i Egipcjan do suszarni na przyprawy",
+    "reason": "Suszarz robi przyprawy z miodu i ziół (decyzja właściciela), więc opis ula i miodu wymienia też suszarnię."
+  },
+  {
+    "lang": "pol",
+    "table": "goodsHelp",
+    "id": 12,
+    "from": "ciastek lub miodu pitnego",
+    "to": "ciastek lub miodu pitnego, a u Saracenów i Egipcjan do suszarni na przyprawy",
+    "reason": "Suszarz robi przyprawy z miodu i ziół (decyzja właściciela), więc opis ula i miodu wymienia też suszarnię."
+  },
+  {
+    "lang": "ger",
+    "table": "housesHelp",
+    "id": 11,
+    "from": "Met herstellen",
+    "to": "Met herstellen, bei Sarazenen und Ägyptern auch ins Dörrhaus für Gewürze",
+    "reason": "Suszarz robi przyprawy z miodu i ziół (decyzja właściciela), więc opis ula i miodu wymienia też suszarnię."
+  },
+  {
+    "lang": "ger",
+    "table": "goodsHelp",
+    "id": 12,
+    "from": "Met verwendet wird",
+    "to": "Met verwendet wird, bei Sarazenen und Ägyptern auch ins Dörrhaus für Gewürze",
+    "reason": "Suszarz robi przyprawy z miodu i ziół (decyzja właściciela), więc opis ula i miodu wymienia też suszarnię."
+  },
+  {
+    "lang": "rus",
+    "table": "housesHelp",
+    "id": 11,
+    "from": "пирогов и питьевого меда",
+    "to": "пирогов и питьевого меда, а у сарацинов и египтян в сушильню для специй",
+    "reason": "Suszarz robi przyprawy z miodu i ziół (decyzja właściciela), więc opis ula i miodu wymienia też suszarnię."
+  },
+  {
+    "lang": "rus",
+    "table": "goodsHelp",
+    "id": 12,
+    "from": "торт или мед",
+    "to": "торт или мед, а у сарацинов и египтян в сушильню для специй",
+    "reason": "Suszarz robi przyprawy z miodu i ziół (decyzja właściciela), więc opis ula i miodu wymienia też suszarnię."
   }
 ]

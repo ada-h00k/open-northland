@@ -1,6 +1,10 @@
 import type { ContentSet } from '@open-northland/data';
 import type { UnlockKind, UnlockStatus } from '@open-northland/sim';
-import { type DiscoveryProgressRead, technologyMissing } from '@open-northland/world/game/technology';
+import {
+  type DiscoveryProgressRead,
+  technologyMissing,
+  technologyName,
+} from '@open-northland/world/game/technology';
 import type { KnowledgeSettlement, KnowledgeStatus } from '@open-northland/world-view/knowledge/model';
 
 type StatusKind = Parameters<KnowledgeSettlement['status']>[0];
@@ -40,7 +44,16 @@ export function knowledgeStatusOf(
 ): KnowledgeStatus {
   if (!status.allowed) return { kind: 'mapForbidden' };
   if (status.enabled) return AVAILABLE;
-  return { kind: 'locked', missing: technologyMissing(content, status, progressOf) };
+  return {
+    kind: 'locked',
+    missing: technologyMissing(content, status, progressOf),
+    jobs: status.requiredJobs,
+    goods: status.requiredGoods.map(({ good }) => good),
+    houses: (status.openedBy ?? []).flatMap((id) => {
+      const name = technologyName(content, 'house', id);
+      return name === undefined ? [] : [{ id, name }];
+    }),
+  };
 }
 
 export function createKnowledgeSettlement(deps: KnowledgeSeatDeps): LiveKnowledgeSettlement {

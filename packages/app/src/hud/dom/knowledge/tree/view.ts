@@ -1,4 +1,5 @@
 import { formatMessage, messages } from '@open-northland/i18n';
+import { orOpeningHouses } from '@open-northland/world/game/technology';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type {
   EntryRef,
@@ -152,7 +153,14 @@ function statusLook(
     case 'mapForbidden':
       return { kind: ' kn-card--map', line: copy.mapForbidden, long: copy.mapForbiddenLong };
     case 'locked':
-      return { kind: ' kn-card--locked', line: worker, long: status.missing.join(', ') };
+      return {
+        kind: ' kn-card--locked',
+        line: worker,
+        long: orOpeningHouses(
+          status.missing.join(', '),
+          status.houses.map(({ name }) => name),
+        ),
+      };
   }
 }
 

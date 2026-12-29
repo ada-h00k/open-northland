@@ -270,6 +270,7 @@ export const chtKnowledge = {
       discover: '需要發現',
       discoverJobs: '職業',
       discoverGoods: '貨物',
+      discoverHouses: '或建築',
       discoverAll: '全部條件（{count}）',
       ownGoodNote: '（經驗，非庫存）',
       levels: '等級',

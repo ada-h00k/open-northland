@@ -16,7 +16,7 @@ import type {
   KnowledgeBuilding,
   KnowledgeGood,
   KnowledgeJob,
-  KnowledgeNamedId,
+  KnowledgeStatus,
   KnowledgeTech,
   KnowledgeVehicle,
   KnowledgeWeapon,
@@ -306,16 +306,25 @@ export function levelChain(base: KnowledgeBase, building: KnowledgeBuilding): re
   return line;
 }
 
-export type TechRows = Pick<KnowledgeTech, 'jobs' | 'goods'>;
-
-/** The discoveries a locked house still waits for, read off the seat's missing names. */
-export function missingTech(tech: KnowledgeTech, missing: readonly string[]): TechRows {
-  const open = new Set(missing);
-  const held = (row: KnowledgeNamedId): boolean => open.has(row.name);
-  return { jobs: tech.jobs.filter(held), goods: tech.goods.filter(held) };
+/** The discoveries a house still waits for in the seat's settlement, and the houses that would open it
+ *  instead; none for a house that is not locked. */
+export function missingTech(
+  base: Pick<KnowledgeBase, 'goodByType'>,
+  tech: KnowledgeTech,
+  status: KnowledgeStatus,
+): KnowledgeTech {
+  if (status.kind !== 'locked') return { jobs: [], goods: [], houses: [] };
+  // A discovery list names a meal by its dish.
+  const goods = new Set(status.goods.map((id) => base.goodByType.get(id)?.typeId ?? id));
+  return {
+    jobs: tech.jobs.filter(({ id }) => status.jobs.includes(id)),
+    goods: tech.goods.filter(({ id }) => goods.has(id)),
+    houses: tech.houses.filter(({ house }) => status.houses.some(({ id }) => id === house)),
+  };
 }
 
-export const techSize = (tech: TechRows): number => tech.jobs.length + tech.goods.length;
+/** The discoveries `tech` asks for: a house that opens the building instead is none. */
+export const techSize = (tech: KnowledgeTech): number => tech.jobs.length + tech.goods.length;
 
 export type JobFamily = 'hero' | 'soldier' | 'trade';
 

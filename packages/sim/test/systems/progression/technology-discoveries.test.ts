@@ -22,6 +22,7 @@ import {
   rawXpForRepeats,
   startingExperience,
   startingProgress,
+  unlockStatus,
 } from '../../../src/systems/progression/index.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
@@ -35,6 +36,7 @@ const WOODCUTTER = 1;
 const CARPENTER = 2;
 const PLANK = 2;
 const SMITHY = 4;
+const SAWMILL = 1;
 /** The fixture's wood good, whose extraction feeds the wood track. */
 const WOOD = 1;
 const WOOD_TRACK = 1;
@@ -48,6 +50,7 @@ function setup(
     jobs: [WOODCUTTER, CARPENTER],
     goods: [PLANK],
   },
+  opener?: { readonly house: number; readonly jobs: readonly number[] },
 ) {
   const base = testContent();
   const content = parseContentSet(
@@ -59,7 +62,16 @@ function setup(
           ? t
           : {
               ...t,
-              technology: { houses: [{ house: SMITHY, ...houseRequirements }] },
+              technology: {
+                houses: [
+                  {
+                    house: SMITHY,
+                    ...houseRequirements,
+                    ...(opener === undefined ? {} : { openedBy: [opener.house] }),
+                  },
+                  ...(opener === undefined ? [] : [{ ...opener, goods: [] }]),
+                ],
+              },
               jobRequirements: [
                 {
                   requirement: 'need',
@@ -169,6 +181,30 @@ describe('player technology discoveries', () => {
     expect(goodEnabled(sim.world, ctx, PLAYER, TRIBE, PLANK)).toBe(true);
     expect(buildingEnabled(sim.world, ctx, PLAYER, TRIBE, SMITHY)).toBe(true);
     expect(buildingEnabled(sim.world, ctx, RIVAL, TRIBE, SMITHY)).toBe(false);
+  });
+
+  it('opens a house with the discovery of the one that opens it, and not while the map bans that one', () => {
+    const { sim, ctx } = setup(undefined, { house: SAWMILL, jobs: [WOODCUTTER] });
+    technologySystem(sim.world, ctx);
+    expect(jobEnabled(sim.world, ctx, PLAYER, TRIBE, CARPENTER)).toBe(false);
+    expect(technologyDiscovered(sim.world, PLAYER, TRIBE, 'house', SMITHY)).toBe(true);
+    expect(unlockStatus(sim.world, ctx, PLAYER, TRIBE, 'house', SMITHY)).toMatchObject({
+      enabled: true,
+      openedBy: [SAWMILL],
+    });
+
+    const banned = setup(undefined, { house: SAWMILL, jobs: [WOODCUTTER] });
+    const ban = { player: PLAYER, tribe: TRIBE, kind: 'house', typeId: SAWMILL, allowed: false } as const;
+    setMapPermission(banned.sim.world, ban);
+    technologySystem(banned.sim.world, banned.ctx);
+    expect(buildingEnabled(banned.sim.world, banned.ctx, PLAYER, TRIBE, SMITHY)).toBe(false);
+    expect(
+      unlockStatus(banned.sim.world, banned.ctx, PLAYER, TRIBE, 'house', SMITHY).openedBy,
+    ).toBeUndefined();
+    // Its own requirement still opens it.
+    grantWorkExperience(banned.sim.world, banned.ctx, banned.worker, WOOD, 3);
+    technologySystem(banned.sim.world, banned.ctx);
+    expect(buildingEnabled(banned.sim.world, banned.ctx, PLAYER, TRIBE, SMITHY)).toBe(true);
   });
 
   it('attributes every discovery notification to the worker who earned it', () => {
