@@ -177,7 +177,7 @@ describe('depth sorted layer', () => {
     // Quadratic work on this many takes tens of times as long as adding them.
     const crowd = 60_000;
     const sortCrowd = (depthFirst: boolean): number => {
-      const from = performance.now();
+      const from = process.cpuUsage();
       const layer = new DepthSortedLayer();
       layer.isRenderGroup = true;
       for (let i = 0; i < crowd; i++) {
@@ -187,10 +187,11 @@ describe('depth sorted layer', () => {
         if (!depthFirst) child.zIndex = FAR + (i % BAND_DEPTH);
       }
       layer.sortChildren();
-      return performance.now() - from;
+      const { user, system } = process.cpuUsage(from);
+      return user + system;
     };
     const known = sortCrowd(true);
-    // The two sides share the machine's load, so their ratio holds where a time limit would not.
+    // CPU time: a loaded machine may preempt one side and not the other.
     expect(sortCrowd(false)).toBeLessThan(known * 10);
   });
 
