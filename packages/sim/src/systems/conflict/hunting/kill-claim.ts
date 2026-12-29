@@ -1,4 +1,4 @@
-import { KilledBy, Resource, Settler } from '../../../components/index.js';
+import { KilledBy, Position, Resource, Settler } from '../../../components/index.js';
 import { sameSide } from '../../../components/players/ownership.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
@@ -68,7 +68,9 @@ export function huntingGroundHoldsCarcass(
   const open = openGatherGoods(world, ctx, hunter, jobType);
   if (open !== undefined && open.size === 0) return false;
   const memo = unreachableGoals(world, ctx, hunter);
-  const hunterComponent = terrain.componentOf(entityNode(world, terrain, hunter));
+  // A hunter aboard a vehicle stands nowhere: he is judged from the ground he will work once ashore.
+  const from = world.has(hunter, Position) ? entityNode(world, terrain, hunter) : ground.anchorCell;
+  const hunterComponent = terrain.componentOf(from);
   const ax = terrain.xOf(ground.anchorCell);
   const ay = terrain.yOf(ground.anchorCell);
   // The slack band: a kill the chase leash permitted may fall past the radius - still this hunter's work.

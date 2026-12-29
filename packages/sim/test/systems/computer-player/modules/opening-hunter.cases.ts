@@ -1,6 +1,13 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { CurrentAtomic, JobAssignment, Settler, StayPoint } from '../../../../src/components/index.js';
+import {
+  CurrentAtomic,
+  JobAssignment,
+  Position,
+  Rider,
+  Settler,
+  StayPoint,
+} from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
 import { ownedBuildings } from '../../../../src/systems/ai-shared/seat-roster.js';
@@ -10,6 +17,7 @@ import {
   foodHunters,
 } from '../../../../src/systems/computer-player/workforce/food.js';
 import type { StaffingTally } from '../../../../src/systems/computer-player/workforce/tally.js';
+import { placeCarcass } from '../../../../src/systems/economy/carcasses.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
@@ -17,6 +25,7 @@ import {
   BAKERY_TOP_TYPE,
   BREEDER,
   BUILDER,
+  CIVILIST,
   collectModule,
   ctxOf,
   entityOfBuilding,
@@ -89,6 +98,57 @@ function animalFarmContent(): ContentSet {
       ],
     }),
   );
+}
+
+/** A free fixture id for {@link ferriedContent}'s boat, and where it stands. */
+const BOAT = 9;
+const BOAT_AT = { x: HQ_X - 16, y: HQ_Y };
+
+/** {@link gameContent} plus a boat that seats civilians. */
+function ferriedContent(): ContentSet {
+  const base = gameContent();
+  return parseContentSet(
+    withLooks({
+      ...base,
+      vehicles: [
+        {
+          typeId: BOAT,
+          id: 'boat',
+          jobId: BUILDER,
+          stockSlots: 0,
+          logicSize: 1,
+          passengerSlots: 4,
+          passengerJobs: [CIVILIST],
+          commanderJob: CIVILIST,
+          hitpoints: 3000,
+        },
+      ],
+    }),
+  );
+}
+
+/** A seat with an HQ whose four men start aboard its boat, and a deer grazing beside the HQ. */
+function ferriedCrew(content: ContentSet): { sim: Simulation; deer: Entity } {
+  const sim = new Simulation({ seed: 1, content, map: grassNodeMap(64, 32) });
+  placeHq(sim);
+  sim.enqueueSetup({ kind: 'createVehicle', vehicleType: BOAT, ...BOAT_AT, tribe: VIKING, owner: SEAT });
+  for (let i = 0; i < 4; i++) {
+    sim.enqueueSetup({
+      kind: 'spawnSettler',
+      jobType: CIVILIST,
+      ...BOAT_AT,
+      tribe: VIKING,
+      owner: SEAT,
+      vehicle: { ...BOAT_AT, inside: true },
+    });
+  }
+  return { sim, deer: spawnDeer(sim, HQ_X + NEAR_GAME_DX, HQ_Y) };
+}
+
+/** A body killed by `hunter`, lying on the base's hunting ground. */
+function layCarcass(sim: Simulation, content: ContentSet, hunter: Entity): void {
+  const resource = { goodType: MEAT, remaining: 1, harvestAtomic: MEAT_HARVEST };
+  placeCarcass(sim.world, content, HQ_X + NEAR_GAME_DX, HQ_Y, { resource, layers: [], killedBy: hunter });
 }
 
 function spawnDeer(sim: Simulation, x: number, y: number): Entity {
@@ -207,6 +267,30 @@ describe('workforce module - the opening hunter', () => {
     sim.world.destroy(deer);
     sim.enqueueSetup({ kind: 'setWorkFlag', entity: hunter, x: HQ_X + FAR_FLAG_DX, y: HQ_Y });
     spawnDeer(sim, HQ_X + FAR_GAME_DX, HQ_Y);
+    expect(retirements(sim, content, hunter)).toEqual([]);
+  });
+
+  it('hires its hunter from a crew still aboard, and keeps him for a carcass on the ground', () => {
+    const content = ferriedContent();
+    const { sim, deer } = ferriedCrew(content);
+    const men = [...sim.world.query(Rider)];
+    expect(men).toHaveLength(4);
+    expect(men.some((e) => sim.world.has(e, Position))).toBe(false);
+    layCarcass(sim, content, deer);
+
+    const ctx = { ...ctxOf(sim), content };
+    const hires = [...collectModule.run(sim.world, ctx, SEAT)].filter(
+      (c) => c.kind === 'assignWorker' && c.jobPriority[0] === HUNTER,
+    );
+    expect(hires).toHaveLength(1);
+    const hunter = men.find((e) => hires.some((c) => c.kind === 'assignWorker' && c.entity === e));
+    if (hunter === undefined) throw new Error('expected a hunter hired from the crew');
+
+    // The post without the landing its order makes: the body alone is work enough to keep him.
+    sim.world.mut(hunter, Settler).jobType = HUNTER;
+    sim.world.add(hunter, JobAssignment, { workplace: entityOfBuilding(sim, HQ_TYPE) });
+    sim.world.destroy(deer);
+    expect(sim.world.has(hunter, Position)).toBe(false);
     expect(retirements(sim, content, hunter)).toEqual([]);
   });
 
