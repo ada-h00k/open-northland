@@ -8893,7 +8893,7 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   border-bottom: 1.5px solid var(--muted);
   border-left: 1.5px solid var(--muted);
 }
-/* A typed percent under a give row, as wide as two digits more than it needs so 100 never clips. */
+/* A typed percent under a give row, wide enough for 100. */
 .on-hud .on-asst-limit {
   display: flex;
   align-items: center;

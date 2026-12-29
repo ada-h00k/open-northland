@@ -30,8 +30,8 @@ type Serves = (world: World, ctx: SystemContext, e: Entity) => boolean;
 /**
  * The {@link BagUse} of `good` over `player`'s people, by the takers the seat hands it to: a battle good by
  * its soldiers, an experience raise by the workers who learn at work and are under the seat's experience limit,
- * a company drink by the men who are no fighters, anything else by every man. Costs the seat's fighters for a battle good, its people at home for
- * another; read each good once per decision.
+ * a company drink by the men who are no fighters, anything else by every man. Costs the seat's fighters for a
+ * battle good, its people at home for another; read each good once per decision.
  */
 export function bagUseOf(world: World, ctx: SystemContext, player: number, good: number): BagUse {
   const equip = contentIndex(ctx.content).goods.get(good)?.equip;
