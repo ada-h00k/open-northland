@@ -69,6 +69,7 @@ import {
   watchBandOf,
 } from './defence/threat.js';
 import { wallDistanceWithin, wallSpanOf } from './defence/walls.js';
+import { onErrand } from './errand.js';
 import { mapAiSoldierClaims, plannedTowerCrew } from './ownership.js';
 
 export interface SettlementDefence {
@@ -232,8 +233,8 @@ function deriveSettlementDefence(
     ? raid === null || armies.length > 0
       ? []
       : holdsGround
-        ? answeringParty(world, terrain, free, raid, answerable)
-        : raidAnswer(world, ctx, terrain, player, free, raid, raidable)
+        ? raidAnswer(world, ctx, terrain, player, free, raid, answerable, PARTY)
+        : raidAnswer(world, ctx, terrain, player, free, raid, raidable, SORTIE)
     : free.filter((soldier) =>
         threatened.some(
           (building) =>
@@ -308,12 +309,20 @@ function deriveSettlementDefence(
 }
 
 /** How many men a hard computer seat sends out per raider of a band about its settlement, and at the fewest at a
- *  band of up to {@link LIGHT_RAID_MEN} (owner ruling: a small raid is met by a few men, the rest go on with what
- *  they do) and at a larger one (authored): that may be the head of a wave, so what goes out can meet all of
- *  an early one. */
-const ANSWER_MEN_PER_RAIDER = 3;
-const LIGHT_ANSWER_MIN_MEN = 6;
-const ANSWER_MIN_MEN = 30;
+ *  band of up to {@link LIGHT_RAID_MEN} and at a larger one. */
+interface AnswerSize {
+  readonly perRaider: number;
+  readonly atLightRaid: number;
+  readonly atLargerBand: number;
+}
+
+/** The answer of a seat with its army at home: a small raid is met by a few men, the rest go on with what they do
+ *  (owner ruling); a larger band (authored) may be the head of a wave, so what goes out can meet all of an early
+ *  one. */
+const SORTIE: AnswerSize = { perRaider: 3, atLightRaid: 6, atLargerBand: 30 };
+/** The answer of a seat whose army belongs at the ground it holds (authored): enough to win at once, so neighbours
+ *  whose towns touch do not bleed each other's armies at the fence. */
+const PARTY: AnswerSize = { perRaider: 2, atLightRaid: 0, atLargerBand: 0 };
 /** How near the raid, in map points, a fighter counts as part of its fight (authored: past a long bow's
  *  reach). */
 const ANSWER_FIGHT_RADIUS_NODES = 30;
@@ -323,10 +332,10 @@ const ANSWER_DEPTH_NODES = 30;
 
 /**
  * The men of `free` a computer seat sends at `raid`, the one of the `raiders` nearest its settlement: every
- * free man of a level that leaves no light raid. Else the nearest to it, as many as
- * {@link ANSWER_MEN_PER_RAIDER} asks for less those fighting there already, and nobody until enough of them
- * stand close together to match the band he is of: those left are the campaign's, whose muster draws them
- * together. Ascending id. Costs the seat's fighters.
+ * free man of a level that leaves no light raid. Else the nearest who can walk to it at once, as many as `size`
+ * asks for less those fighting there already, and nobody until enough of them stand close together to match
+ * the band he is of: those left are the campaign's, whose muster draws them together. Ascending id. Costs the
+ * seat's fighters.
  */
 function raidAnswer(
   world: World,
@@ -336,6 +345,7 @@ function raidAnswer(
   free: readonly Entity[],
   raid: Raider,
   raiders: readonly Raider[],
+  size: AnswerSize,
 ): readonly Entity[] {
   if (!computerProfileOf(world, player).army.assault.leavesLightRaids) return free;
   const band = raiders.filter(
@@ -343,8 +353,11 @@ function raidAnswer(
   );
   let toMatch = 0;
   for (const { entity } of band) toMatch += unitPoints(world, ctx, entity);
-  const atLeast = band.length <= LIGHT_RAID_MEN ? LIGHT_ANSWER_MIN_MEN : ANSWER_MIN_MEN;
-  let wanted = Math.min(free.length, Math.max(band.length * ANSWER_MEN_PER_RAIDER, atLeast));
+  const atLeast = band.length <= LIGHT_RAID_MEN ? size.atLightRaid : size.atLargerBand;
+  const able = free.filter(
+    (e) => !onErrand(world, e) && terrain.componentOf(entityNode(world, terrain, e)) === raid.component,
+  );
+  let wanted = Math.min(able.length, Math.max(band.length * size.perRaider, atLeast));
   let fewest = Math.ceil(wanted / 2);
   const distance = (e: Entity): number => {
     const at = entityNode(world, terrain, e);
@@ -358,7 +371,7 @@ function raidAnswer(
     toMatch -= unitPoints(world, ctx, e);
   }
   if (wanted <= 0) return [];
-  const nearest = free
+  const nearest = able
     .map((e) => ({ e, distance: distance(e), points: unitPoints(world, ctx, e) }))
     .sort((a, b) => a.distance - b.distance || a.e - b.e);
   const together = closedUp(nearest, fewest, toMatch);
@@ -427,11 +440,8 @@ export function seatPlaysForGround(world: World, player: number): boolean {
   return militaryStrategyOf(world, player)?.evidence.includes('holdAimed') === true;
 }
 
-/** How near the raider a party goes out at the others stand who count as his band, in map points, and how
- *  many men answer each man of it (authored): enough to win at once, so neighbours whose towns touch do not
- *  bleed each other's armies at the fence. */
+/** How near one who struck the others stand who count as his band, in map points (authored). */
 const RAID_BAND_POINTS = 20;
-const ANSWERS_PER_RAIDER = 2;
 
 /** Of `raiders`, the ones who struck the seat's people or houses lately and those standing with them. A seat
  *  whose army belongs elsewhere goes out at nobody else: where two towns touch, each one's sortie against
@@ -446,23 +456,6 @@ function strikingBands(
   return raiders.filter((r) =>
     strikers.some((s) => hexDistanceBetween(r.x, r.y, s.x, s.y) <= RAID_BAND_POINTS),
   );
-}
-
-/** The men of `free` nearest `raid`, {@link ANSWERS_PER_RAIDER} for each raider about him. */
-function answeringParty(
-  world: World,
-  terrain: TerrainGraph,
-  free: readonly Entity[],
-  raid: Raider,
-  raiders: readonly Raider[],
-): readonly Entity[] {
-  const band = raiders.filter((r) => hexDistanceBetween(r.x, r.y, raid.x, raid.y) <= RAID_BAND_POINTS).length;
-  const at = terrain.nodeAtClamped(raid.x, raid.y);
-  return free
-    .map((e) => ({ e, distance: hexNodeDistance(terrain, entityNode(world, terrain, e), at) }))
-    .sort((a, b) => a.distance - b.distance || a.e - b.e)
-    .slice(0, band * ANSWERS_PER_RAIDER)
-    .map(({ e }) => e);
 }
 
 function militaryStrategyOf(world: World, player: number) {

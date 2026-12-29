@@ -18,6 +18,7 @@ import {
   Stance,
   setDiplomacyStance,
   stampMissionBehaviour,
+  TrainingOrder,
 } from '../../../src/components/index.js';
 import { CommandQueue } from '../../../src/core/command-queue.js';
 import { aiCommand, type Command } from '../../../src/core/commands/index.js';
@@ -550,6 +551,25 @@ describe('ai defence - the sortie', () => {
     const atHome = planOf({ x: 24, y: 114 });
     expect(atHome.armies).toEqual([]);
     expect(attackMoves(atHome.commands)).toHaveLength(6);
+  });
+
+  it('answers with men who can go: neither one on an errand nor one across the water', () => {
+    const WATER_X = 60;
+    const sim = aiSim(splitNodeMap(128, 96, WATER_X));
+    place(sim, BARRACKS_TYPE, BARRACKS);
+    const hq = place(sim, HQ_TYPE, SEAT_HQ);
+    const raider = standOff(sim, hq, watchOf(sim) - 2, SPEARMAN);
+    const near = spawn(sim, 12, { x: SEAT_HQ.x, y: SEAT_HQ.y + 6 }, SPEARMAN);
+    const across = spawn(sim, 6, { x: WATER_X + 2, y: nodeOf(sim, raider).y }, SPEARMAN);
+    const behind = spawn(sim, 12, { x: BARRACKS.x, y: BARRACKS.y + 14 }, SPEARMAN);
+    for (const e of near)
+      sim.world.add(e, TrainingOrder, { house: hq, drillTicksLeft: 1, enrolled: 0, seated: false });
+    outmatchedSeat(sim);
+    const sent = attackMoves(
+      planSettlementDefence(sim.world, ctxOf(sim), terrainOf(sim), SEAT, true).commands,
+    ).map((m) => m.entity);
+    expect(sent).toHaveLength(6);
+    expect(sent.every((e) => behind.includes(e) && !across.includes(e))).toBe(true);
   });
 
   it('never sends a fighter the map put beyond the player’s control, with or without the module', () => {
