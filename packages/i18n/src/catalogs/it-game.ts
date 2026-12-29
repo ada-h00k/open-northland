@@ -1551,7 +1551,7 @@ export const itGame = {
     sandstorm: {
       name: 'Tempesta di sabbia',
       call: 'Scegli dove si abbatte',
-      hint: 'I combattenti nel suo raggio camminano il {walk}% e attaccano il {attack}% più lentamente, e il vento devia dal bersaglio il {shots}% delle loro frecce. Gli Egizi, nostri e altrui, camminano il {kinWalk}% e attaccano il {kinAttack}% più lentamente, e il vento devia il {kinShots}% delle loro frecce. Verso il bordo è più debole. Prende forza per {gather} s, poi soffia al massimo per {seconds} s e vaga a caso, al più a {wander} esagoni dal punto scelto. Quel punto deve trovarsi entro {near} esagoni da un nostro combattente.',
+      hint: 'Egizi, anche nemici:\npasso -{kinWalk}%, velocità d’attacco -{kinAttack}%\nil {kinShots}% delle frecce manca il bersaglio\n\nAltri combattenti:\npasso -{walk}%, velocità d’attacco -{attack}%\nil {shots}% delle frecce manca il bersaglio\n\nDurata: {gather} s di crescita, {seconds} s a piena forza\nRaggio: piena forza fino a {core} esagoni, nulla a {radius}\nMovimento: casuale, fino a {wander} esagoni dal bersaglio\nBersaglio: entro {near} esagoni da un nostro combattente\nCarica: {prayers} preghiere, meno con l’esperienza\nPrezzo di una preghiera: {cost}\nNessun effetto su civili e pietre delle catapulte',
       charging: 'Carica: {pct}%',
       ready: 'Pronta da evocare',
       notice: 'Evocata da {player}',

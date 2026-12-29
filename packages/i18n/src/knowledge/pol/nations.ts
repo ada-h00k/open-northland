@@ -184,7 +184,7 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             '[[job:priest|Kapłan]] zużywa na jedną modlitwę {{storm.oil}} szt. [[good:holy_oil|Oliwy]] i {{storm.coins}} szt. [[good:coin|Monet]] i podnosi [[good:wrath_of_set|Gniew Seta]] o {{storm.step}}%. Modlitwa trwa {{storm.prayer}} s. Doświadczony zyskuje za tę samą cenę więcej.',
-            'Przy pełnym ładunku klikasz burzę w Akcjach albo w panelu Piramidy.',
+            'Przy pełnym ładunku klikasz burzę w Akcjach.',
             'Wskazujesz miejsce najwyżej {{storm.near}} hexów od swojego wojownika. Burza zużywa cały ładunek.',
           ],
         },

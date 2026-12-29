@@ -1535,7 +1535,7 @@ export const enGame = {
     sandstorm: {
       name: 'Sandstorm',
       call: 'Choose where it strikes',
-      hint: 'Fighters in its reach walk {walk}% and attack {attack}% slower, and the wind blows {shots}% of their arrows off the mark. Egyptians, ours and others’, walk {kinWalk}% and attack {kinAttack}% slower, and the wind blows off {kinShots}% of their arrows. The nearer its edge, the weaker it is. It gathers strength for {gather} s, then blows in full for {seconds} s and wanders at random, at most {wander} hexes from the chosen spot. That spot must lie within {near} hexes of one of our fighters.',
+      hint: 'Egyptians, the enemy’s too:\nwalk -{kinWalk}%, attack speed -{kinAttack}%\n{kinShots}% of arrows miss\n\nOther fighters:\nwalk -{walk}%, attack speed -{attack}%\n{shots}% of arrows miss\n\nTime: {gather} s to build up, {seconds} s in full force\nRange: full force to {core} hexes, gone at {radius}\nMovement: random, up to {wander} hexes off the target\nTarget: within {near} hexes of one of our fighters\nCharge: {prayers} prayers, fewer with experience\nPrice of a prayer: {cost}\nNo effect on civilians and catapult stones',
       charging: 'Charged: {pct}%',
       ready: 'Ready to be called',
       notice: 'Called by {player}',

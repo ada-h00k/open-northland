@@ -1621,7 +1621,7 @@ export const deGame = {
     sandstorm: {
       name: 'Sandsturm',
       call: 'Wähle, wo er losbricht',
-      hint: 'Kämpfer in seiner Reichweite gehen {walk}% und greifen {attack}% langsamer an, und der Wind trägt {shots}% ihrer Pfeile vom Ziel ab. Ägypter, unsere und fremde, gehen {kinWalk}% und greifen {kinAttack}% langsamer an, und der Wind trägt {kinShots}% ihrer Pfeile ab. Zum Rand hin wird er schwächer. Er baut sich {gather} s lang auf, weht dann {seconds} s mit voller Kraft und zieht dabei zufällig umher, höchstens {wander} Felder von der gewählten Stelle. Diese darf höchstens {near} Felder von einem unserer Kämpfer entfernt sein.',
+      hint: 'Ägypter, auch feindliche:\nGang -{kinWalk}%, Angriffstempo -{kinAttack}%\n{kinShots}% der Pfeile gehen daneben\n\nAndere Kämpfer:\nGang -{walk}%, Angriffstempo -{attack}%\n{shots}% der Pfeile gehen daneben\n\nDauer: {gather} s Aufbau, {seconds} s volle Kraft\nReichweite: volle Kraft bis {core} Felder, endet bei {radius}\nBewegung: zufällig, bis {wander} Felder vom Ziel\nZiel: bis {near} Felder von einem unserer Kämpfer\nLadung: {prayers} Gebete, mit Erfahrung weniger\nPreis eines Gebets: {cost}\nOhne Wirkung auf Zivilisten und Katapultsteine',
       charging: 'Aufgeladen: {pct}%',
       ready: 'Bereit zum Beschwören',
       notice: 'Beschworen von {player}',

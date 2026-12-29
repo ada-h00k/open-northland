@@ -20,8 +20,6 @@ export interface BuildingPanelHost {
   readonly selectGroup: (ids: readonly number[]) => void;
   /** Arm the planting of `building`'s rally flag. */
   readonly armRallyPoint: (building: number) => void;
-  /** Arm the aiming of `building`'s sandstorm. */
-  readonly armSandstorm: (building: number) => void;
   /** The question a demolition asks first. */
   readonly confirm: (copy: SystemConfirmCopy) => Promise<boolean>;
 }
@@ -88,7 +86,6 @@ export function buildingPanelActions(host: BuildingPanelHost): BuildingPanelActi
       send({ kind: 'setConstructionPriority', building: id as Entity, prioritized }),
     ),
     setTempleFire: order((id, lit: boolean) => send({ kind: 'setTempleFire', building: id as Entity, lit })),
-    armSandstorm: order((id) => host.armSandstorm(id)),
     setStorageMinimum: (player, goodType, amount) => {
       if (player !== host.viewer.seat()) {
         host.cue('fail');

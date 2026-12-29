@@ -184,7 +184,7 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             'Un [[job:priest|sacerdote]] consuma per una preghiera {{storm.oil}} [[good:holy_oil|Olio]] e {{storm.coins}} [[good:coin|Moneta]] e aumenta l’[[good:wrath_of_set|Ira di Seth]] del {{storm.step}}%. Una preghiera dura {{storm.prayer}} s. Uno esperto ottiene di più allo stesso prezzo.',
-            'Con la carica piena fai clic sulla tempesta tra le Azioni o nel pannello della Piramide.',
+            'Con la carica piena fai clic sulla tempesta tra le Azioni.',
             'Scegli un punto entro {{storm.near}} esagoni da un tuo combattente. La tempesta consuma tutta la carica.',
           ],
         },

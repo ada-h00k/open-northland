@@ -184,7 +184,7 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             'A [[job:priest|Priest]] spends {{storm.oil}} [[good:holy_oil|Oil]] and {{storm.coins}} [[good:coin|Coin]] on a prayer and raises the [[good:wrath_of_set|Wrath of Set]] by {{storm.step}}%. A prayer takes {{storm.prayer}} s. An experienced one gets more for the same price.',
-            'With a full charge you click the storm under Actions or in the pyramid’s panel.',
+            'With a full charge you click the storm under Actions.',
             'You pick a spot within {{storm.near}} hexes of one of your fighters. The storm spends the whole charge.',
           ],
         },

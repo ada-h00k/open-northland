@@ -217,7 +217,6 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     pinTradeShip: (id) => pickMode.arm({ kind: 'trade-ship', trader: id }),
     selectEntity: (id) => applySelection([id], false),
     armPick: (mode) => pickMode.arm(mode),
-    armSandstorm: (building) => armSandstorm(building),
     armedPick: () => pickMode.armed(),
     selectGroup: (ids) => applySelection(ids, false),
     answered,

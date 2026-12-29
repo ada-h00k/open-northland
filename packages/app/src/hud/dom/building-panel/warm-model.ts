@@ -136,6 +136,7 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
         wanderRadius: 0,
         wanderPace: 60,
       },
+      prayerCost: '',
     },
     templeFire: { doused: false },
     market: {

@@ -182,7 +182,7 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             '[[job:priest|祭司]]每次祈禱消耗{{storm.oil}}份[[good:holy_oil|油]]和{{storm.coins}}枚[[good:coin|金幣]]，讓[[good:wrath_of_set|賽特之怒]]增加{{storm.step}}%。一次祈禱需要{{storm.prayer}}秒。經驗豐富的祭司用同樣的代價能得到更多。',
-            '充滿後，在「行動」或金字塔面板裡點擊沙塵暴。',
+            '充滿後，在「行動」裡點擊沙塵暴。',
             '選擇一個地點，距你的某名戰士不超過{{storm.near}}格。召喚會耗盡全部充能。',
           ],
         },

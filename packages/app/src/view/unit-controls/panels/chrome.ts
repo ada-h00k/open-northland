@@ -105,8 +105,6 @@ export interface UnitChromeCallbacks {
   readonly selectEntity: (id: number) => void;
   /** Arm a pick for a vehicle panel control, and read which one waits for its target. */
   readonly armPick: (mode: PickMode) => void;
-  /** Arm the aiming of the sandstorm `building` has charged. */
-  readonly armSandstorm: (building: number) => void;
   readonly armedPick: () => PickMode | null;
   /** Replace the selection with these entities; none clears it. */
   readonly selectGroup: (ids: readonly number[]) => void;
@@ -379,7 +377,6 @@ export async function createUnitChrome(
       cue: callbacks.orderCue,
       selectGroup: callbacks.selectGroup,
       armRallyPoint: (building) => callbacks.armPick({ kind: 'rally-point', building }),
-      armSandstorm: callbacks.armSandstorm,
       confirm,
     }),
     windows: {

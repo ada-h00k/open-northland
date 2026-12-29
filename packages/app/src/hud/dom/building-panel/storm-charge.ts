@@ -31,7 +31,7 @@ export function createStormChargeSection(deps: Pick<BuildingPanelDeps, 'icons'>)
       label: charge.label,
       value: `${charge.pct}%`,
       fill: `${charge.pct}%`,
-      tooltip: `${charge.ready ? copy.ready : formatMessage(copy.charging, { pct: charge.pct })}\n${stormWords(charge.power)}`,
+      tooltip: `${charge.ready ? copy.ready : formatMessage(copy.charging, { pct: charge.pct })}\n\n${stormWords(charge)}`,
       muted: false,
     });
   };

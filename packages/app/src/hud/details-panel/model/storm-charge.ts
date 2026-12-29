@@ -14,6 +14,8 @@ export interface StormChargeModel {
   /** Whether the storm can be called. */
   readonly ready: boolean;
   readonly power: SandstormPower;
+  /** The goods one prayer takes, in words. */
+  readonly prayerCost: string;
 }
 
 /** The charge of a finished house that calls sandstorms; null for every other. */
@@ -25,12 +27,16 @@ export function stormChargeModel(
   const power = def?.sandstorm;
   if (power === undefined) return null;
   const units = num((ent.components.StormCharge as { amount?: unknown } | undefined)?.amount) ?? 0;
-  const goodId = goodDef(ctx, power.chargeGood)?.id;
+  const good = goodDef(ctx, power.chargeGood);
+  const goodId = good?.id;
   return {
     ...(goodId !== undefined ? { goodId } : {}),
     label: goodLabel(ctx, power.chargeGood),
     pct: Math.min(PERCENT, Math.floor((units * PERCENT) / power.chargeFull)),
     ready: units >= power.chargeFull,
     power,
+    prayerCost: (good?.productionInputs ?? [])
+      .map(({ goodType, amount }) => `${amount} ${goodLabel(ctx, goodType)}`)
+      .join(', '),
   };
 }

@@ -50,7 +50,7 @@ export function sandstormButton(deps: SandstormButtonDeps): () => readonly OwnBu
         row: {
           button: OWN_BUTTONS.sandstorm,
           caption: copy.name,
-          hint: `${armed ? copy.call : state}\n${stormWords(charge.power)}`,
+          hint: `${armed ? copy.call : state}\n\n${stormWords(charge)}`,
           icon: 'whirlwind',
           locked: false,
           lockReason: null,
