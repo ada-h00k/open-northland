@@ -57,6 +57,19 @@ describe('towerWish', () => {
     expect(wish(waiting, WELL_INTO_THE_WAR)).toBeGreaterThan(wish(seat('balanced'), WELL_INTO_THE_WAR) ?? 0);
   });
 
+  it('wants as many against an enemy with no road by land as on one way in', () => {
+    const waiting = seat('defensive');
+    expect(wish(waiting, WELL_INTO_THE_WAR, [])).toBe(wish(waiting, WELL_INTO_THE_WAR));
+  });
+
+  it('sets no limit while a scripted attack is still to come', () => {
+    const sim = seat('defensive');
+    const carrier = aiControlEntity(sim.world, SEAT);
+    if (carrier === null) throw new Error('setup: no computer carrier');
+    sim.world.mut(carrier, ComputerStrategy).military.threatInTicks = minutesToTicks(10);
+    expect(wish(sim, WELL_INTO_THE_WAR)).toBeNull();
+  });
+
   it('wants no more than two towers past those its archers man', () => {
     expect(wish(seat('defensive', [], 0), WELL_INTO_THE_WAR, TWO_WAYS)).toBe(2);
     expect(wish(seat('defensive', [], 3), WELL_INTO_THE_WAR, TWO_WAYS)).toBe(3);

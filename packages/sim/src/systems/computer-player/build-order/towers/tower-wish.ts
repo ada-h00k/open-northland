@@ -68,10 +68,11 @@ const HURT_MEMORY_TICKS = minutesToTicks(60);
 
 /**
  * How many towers `player`'s hard seat wants by now, its sites included, against `entries`, the ways its
- * enemies come in by ({@link import('./ways-in.js').waysIn}); null for no limit, on the levels below hard and
- * before its plan is drawn. By the time a tower opened now stands, on each way as many as make up for the men
- * by whom the expected attack outnumbers the seat's own at home ({@link HomeDefence}), a less likely way
- * counting less, at least one on the likeliest, and no more than its archers can man. A seat whose plan lives by
+ * enemies come in by ({@link import('./ways-in.js').waysIn}); null for no limit, on the levels below hard, before
+ * its plan is drawn and while a scripted attack is still to come. By the time a tower opened now stands, on each
+ * way as many as make up for the men by whom the expected attack outnumbers the seat's own at home
+ * ({@link HomeDefence}), a less likely way counting less, as if by one way where no road by land is known, at least
+ * one on the likeliest, and no more than its archers can man. A seat whose plan lives by
  * attacking wants none until it was hurt at home (`near`) or a clearly stronger enemy keeps it there, and then
  * defends as one that marches too.
  */
@@ -85,7 +86,7 @@ export function towerWish(
   if (!computerProfileOf(world, player).guardsRoads) return null;
   const carrier = aiControlEntity(world, player);
   const military = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy)?.military;
-  if (military === undefined) return null;
+  if (military === undefined || military.threatInTicks !== null) return null;
   if (militaryWaits(world, ctx, player, FIRST_TOWER_LEAD_TICKS)) return 0;
   const defence =
     HOME_DEFENCE[military.plan] ??
@@ -95,10 +96,10 @@ export function towerWish(
   const fighters = ownedFightersOf(world, ctx.content, player);
   const short = attackers - shareOf(fighters.length, defence.menAtHome);
   if (short <= 0) return 1;
-  const likeliest = entries[0]?.weight ?? 0;
+  const weights = entries.length === 0 ? [1] : entries.map(({ weight }) => weight);
+  const likeliest = Math.max(1, weights[0] ?? 1);
   let towers = 0;
-  for (const { weight } of entries)
-    towers += Math.ceil((short * weight) / (Math.max(1, likeliest) * ATTACKERS_PER_TOWER));
+  for (const weight of weights) towers += Math.ceil((short * weight) / (likeliest * ATTACKERS_PER_TOWER));
   const archers = fighters.filter((e) => isRangedFighter(world, ctx, e)).length;
   const manned = TOWERS_AHEAD_OF_CREWS + Math.floor(archers / TOWER_GARRISON_ARCHERS);
   return Math.min(MOST_TOWERS, manned, Math.max(1, towers));
