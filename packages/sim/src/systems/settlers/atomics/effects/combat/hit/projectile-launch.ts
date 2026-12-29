@@ -3,6 +3,7 @@ import {
   Building,
   BurningShots,
   FULL_PACE_PCT,
+  Health,
   Owner,
   Palisade,
   Position,
@@ -17,6 +18,7 @@ import type { Fixed } from '../../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, positionOfNode } from '../../../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../../../nav/terrain/index.js';
+import type { FallenMark } from '../../../../../conflict/fallen-mark.js';
 import {
   isLiveMark,
   leadPoint,
@@ -44,7 +46,8 @@ export interface LooseShot {
   readonly source: Entity;
   /** The person who shoots from a building on alarm (`Projectile.defender`). */
   readonly defender?: Entity;
-  readonly target: Entity;
+  /** Null for a shot at the place its target fell. */
+  readonly target: Entity | null;
   readonly player: number | null;
   readonly weapon: MissileShot;
   readonly weaponMainType: number | null;
@@ -66,7 +69,8 @@ export interface LooseShot {
 /**
  * Loose a settler's ranged swing at its attack-event frame. The shot is aimed where the target will be:
  * ahead of a walking one, at a random node of a building's or a wall's body. Its damage resolves on contact
- * against whatever it strikes. Original behavior.
+ * against whatever it strikes. Original behavior, but for the arrow whose target died during the draw, which
+ * flies to where it fell (`rememberFallenMarks`).
  */
 export function launchProjectile(
   world: World,
@@ -78,26 +82,39 @@ export function launchProjectile(
   const weapon = effect.projectile;
   if (weapon === undefined) return; // not a ranged swing; the caller already gates this
   // Checked before the aim draws, so a withheld shot takes nothing from the stream.
-  if (!world.has(attacker, Position) || !isLiveMark(world, effect.target)) return;
+  const mark = shotMark(world, effect);
+  if (!world.has(attacker, Position) || mark === undefined) return;
   // One missile a throw, whatever the number of blows the clip it borrows lands.
   if (effect.thrown !== undefined) {
     if (share.event > 0 || !spendThrow(world, ctx, attacker, effect.thrown.goodType)) return;
   }
   const mainType = effect.weaponMainType ?? null;
-  looseSettlerShot(world, ctx, attacker, attacker, effect.target, weapon, mainType, 0, share);
+  looseSettlerShot(world, ctx, attacker, attacker, mark, weapon, mainType, 0, share);
   if (weapon.reloads === true) world.add(attacker, Unloaded, {});
 }
 
+/** What a ranged swing's shot is aimed at: its live target, or for an arrow or a bolt the place the target
+ *  fell. One drained earlier this tick is not reaped yet and lies where it stands. */
+function shotMark(
+  world: World,
+  effect: Extract<AtomicEffect, { kind: 'attack' }>,
+): Entity | FallenMark | undefined {
+  if (isLiveMark(world, effect.target)) return effect.target;
+  if (effect.thrown !== undefined) return undefined;
+  if (effect.fallenAt !== undefined) return effect.fallenAt;
+  return world.has(effect.target, Health) ? world.tryGet(effect.target, Position) : undefined;
+}
+
 /**
- * Loose settler `shooter`'s shot at `target` from `body`: the shooter himself, or the ship a deck bowman
- * rides. `extraSpread` nodes widen its scatter; `share` is the shot's share of the shooter's attack clip.
+ * Loose settler `shooter`'s shot at `mark` from `body`: the shooter himself, or the ship a deck bowman
+ * rides. A shot at a fallen target spends no poison and no Greek fire. `extraSpread` nodes widen its scatter; `share` is the shot's share of the shooter's attack clip.
  */
 export function looseSettlerShot(
   world: World,
   ctx: SystemContext,
   shooter: Entity,
   body: Entity,
-  target: Entity,
+  mark: Entity | FallenMark,
   weapon: MissileShot,
   weaponMainType: number | null,
   extraSpread: number,
@@ -109,10 +126,11 @@ export function looseSettlerShot(
   const settler = trySettlerIdentity(world, ctx.content, shooter);
   const frostOnHitPct = frostOnHitPctOf(world, ctx.content, shooter);
   // An arrow or a javelin is poisoned as it leaves the hand, so a miss wastes the use.
-  const poison = spendPoisonUse(world, ctx, shooter, target);
+  const target = typeof mark === 'object' ? null : mark;
+  const poison = target === null ? undefined : spendPoisonUse(world, ctx, shooter, target);
   // A thrown good never flies alight, so it leaves the bearer's Greek fire unspent. The owner's ruling.
   const thrown = weapon.thrown === true;
-  const lit = !thrown && spendBurningShotUse(world, ctx, shooter);
+  const lit = !thrown && target !== null && spendBurningShotUse(world, ctx, shooter);
   const post = standsAtPost(world, shooter);
   const clipTicks = settler === undefined ? 0 : attackClipTiming(ctx.content, settler).length;
   looseProjectile(world, ctx, {
@@ -124,7 +142,7 @@ export function looseSettlerShot(
     blowTicks: post === null ? clipTicks : Math.floor((clipTicks * POSTED_SWING_SHARE_PCT) / FULL_PACE_PCT),
     ...(share !== undefined && share.events > 1 ? { blowShare: share } : {}),
     cover: post,
-    aim: settlerAim(world, ctx, shooter, body, target, weapon, experience, extraSpread),
+    aim: settlerAim(world, ctx, shooter, body, mark, weapon, experience, extraSpread),
     ...(body !== shooter ? { from: release } : {}),
     ...(frostOnHitPct > 0 ? { frostOnHitPct } : {}),
     ...(poison !== undefined ? { poison } : {}),
@@ -133,7 +151,7 @@ export function looseSettlerShot(
 }
 
 /**
- * Where a settler's shot at `target` comes down: the point it aims at, scattered by how practised a bowman
+ * Where a settler's shot at `shotAt` comes down: the point it aims at, scattered by how practised a bowman
  * it is over the range, how tired, and how well his weapon aims, or by the sandstorm it flies through.
  * Original behavior but for the tiredness, the weapon and the storm; a hero shoots true outside one.
  */
@@ -142,21 +160,24 @@ function settlerAim(
   ctx: SystemContext,
   shooter: Entity,
   body: Entity,
-  target: Entity,
+  shotAt: Entity | FallenMark,
   weapon: MissileShot,
   experience: ReadonlyMap<number, number>,
   extraSpread: number,
 ): { x: Fixed; y: Fixed } {
   const terrain = ctx.terrain;
-  if (terrain === undefined) return world.get(target, Position);
+  if (terrain === undefined) return typeof shotAt === 'object' ? shotAt : world.get(shotAt, Position);
   let aim: { x: Fixed; y: Fixed };
-  let mark = entityNode(world, terrain, target);
-  if (world.has(target, Building) || world.has(target, Palisade)) {
-    const walls = buildingBodyNodes(world, ctx, terrain, target);
-    mark = walls[ctx.rng.int(walls.length)] ?? mark;
+  let mark: NodeId;
+  if (typeof shotAt === 'object') {
+    aim = { x: shotAt.x, y: shotAt.y };
+    mark = terrain.nodeAtClamped(nodeHxOfPosition(aim.x, aim.y), nodeHyOfPosition(aim.x, aim.y));
+  } else if (world.has(shotAt, Building) || world.has(shotAt, Palisade)) {
+    const walls = buildingBodyNodes(world, ctx, terrain, shotAt);
+    mark = walls[ctx.rng.int(walls.length)] ?? entityNode(world, terrain, shotAt);
     aim = positionOfNode(terrain.xOf(mark), terrain.yOf(mark));
   } else {
-    aim = leadPoint(world, ctx, world.get(body, Position), target, weapon.speed);
+    aim = leadPoint(world, ctx, world.get(body, Position), shotAt, weapon.speed);
     mark = terrain.nodeAtClamped(nodeHxOfPosition(aim.x, aim.y), nodeHyOfPosition(aim.x, aim.y));
   }
   const from = entityNode(world, terrain, body);
@@ -226,7 +247,7 @@ export function looseProjectile(world: World, ctx: SystemContext, shot: LooseSho
     kind: 'projectileLaunched',
     projectile: p,
     shooter: shot.source,
-    target: shot.target,
+    ...(shot.target !== null ? { target: shot.target } : {}),
     munitionType: shot.weapon.munitionType,
     ...(shot.burning === true ? { burning: true as const } : {}),
     at: eventAt(from.x, from.y),

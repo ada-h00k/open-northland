@@ -859,7 +859,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           tribes: ['byzantine'],
-          p: '[[good:greek_fire|希腊火]]和药水、护符一样占一个背包栏位。只有拜占庭人能在[[building:work_druid_01|二级炼金小屋]]用[[good:mushroom|蘑菇]]、[[good:crockery|陶器]]和[[good:wood|木材]]制作。携带它的弓箭手射出火箭，每射一箭消耗{{greekFire.uses}}次中的一次。火箭对人的伤害提高{{greekFire.bodyPct}}%，对建筑和载具提高{{greekFire.structurePct}}%。拜占庭人建造[[building:catapult_byzantine|拜占庭投石机]]代替普通投石机，它多花{{catapultByzantine.greekFire}}份希腊火，发射燃烧的石弹，行驶也更快。',
+          p: '[[good:greek_fire|希腊火]]和药水、护符一样占一个背包栏位。只有拜占庭人能在[[building:work_druid_01|二级炼金小屋]]用[[good:mushroom|蘑菇]]、[[good:crockery|陶器]]和[[good:wood|木材]]制作。携带它的弓箭手射出火箭，每射一箭消耗{{greekFire.uses}}次中的一次，除非目标在箭射出前已经死亡。火箭对人的伤害提高{{greekFire.bodyPct}}%，对建筑和载具提高{{greekFire.structurePct}}%。拜占庭人建造[[building:catapult_byzantine|拜占庭投石机]]代替普通投石机，它多花{{catapultByzantine.greekFire}}份希腊火，发射燃烧的石弹，行驶也更快。',
         },
         {
           h: '谁能佩戴',

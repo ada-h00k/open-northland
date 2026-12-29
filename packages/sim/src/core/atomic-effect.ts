@@ -3,6 +3,7 @@ import type { WalkDirection } from '../components/movement.js';
 import type { HaulingLift } from '../components/vehicle.js';
 import type { Entity } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
+import type { Fixed } from './fixed.js';
 
 /** The effect an atomic action applies on completion. */
 export type AtomicEffect =
@@ -159,6 +160,8 @@ export type AtomicEffect =
       /** Present when the shot is a carried good thrown: the release spends one use of `goodType` and
        *  starts the thrower's wait for the next; a thrower who no longer carries it looses nothing. */
       readonly thrown?: { readonly goodType: number };
+      /** Where the target of a ranged swing fell before the release: the shot flies there. */
+      readonly fallenAt?: { readonly x: Fixed; readonly y: Fixed };
     }
   /** A builder's construction swing at `site`: advances the site's builder-work `labor` by the steps the
    *  builder's experience and tool are worth, capped at the delivered fraction. No goods move here; the

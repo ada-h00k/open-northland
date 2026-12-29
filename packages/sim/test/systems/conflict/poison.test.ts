@@ -13,7 +13,7 @@ import {
 } from '../../../src/components/index.js';
 import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { fx, Simulation } from '../../../src/index.js';
+import { fx, positionOfNode, Simulation } from '../../../src/index.js';
 import { poison } from '../../../src/systems/conflict/poison.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/index.js';
 import { looseSettlerShot } from '../../../src/systems/settlers/atomics/effects/combat/hit/projectile-launch.js';
@@ -150,6 +150,17 @@ describe('poison', () => {
     const [arrow] = [...sim.world.query(Projectile)];
     if (arrow === undefined) throw new Error('expected the arrow in flight');
     expect(sim.world.get(arrow, Projectile).poison).toEqual(DOSE);
+  });
+
+  it('leaves the vial closed for an arrow at the place where its target fell', () => {
+    const sim = new Simulation({ seed: 1, content: poisonContent(), map: grassCellMap(12, 4) });
+    const archer = personAt(sim, 3, STRIKER_PLAYER);
+    carryVial(sim, archer);
+
+    looseSettlerShot(sim.world, ctxOf(sim), archer, archer, positionOfNode(16, 2), ARROW, null, 0);
+
+    expect(usesSpent(sim, archer)).toBe(0);
+    expect([...sim.world.query(Projectile)]).toHaveLength(1);
   });
 
   it('takes exactly what was left, a second at a time, and its death is the kill of the side that left it', () => {

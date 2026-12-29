@@ -239,6 +239,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'A stray arrow lands close to the target: up to {{aim.spreadShort}} hexes from a [[good:bow_short|Short Bow]], up to {{aim.spreadLong}} from a [[good:bow_long|Longbow]], up to {{aim.spreadCrossbow}} from a [[good:crossbow|Crossbow]], up to {{aim.spreadTower}} from a Longbow on a tower. Scatter grows with distance.',
             'A stray arrow can wound another enemy where it lands.',
+            'When the target dies while the archer is drawing, the arrow still flies to where it fell and can wound another enemy there. Such an arrow uses up no [[good:greek_fire|Greek Fire]] and no [[good:poison|Poison]].',
             "Arrows don't wound your own side, allies or neutrals.",
             'An archer leads a moving enemy, while a building shoots at where the enemy is at the moment of the shot.',
             'A [[article:pyramid|sandstorm]] blows some arrows off their mark, even those of a shooter who never misses.',

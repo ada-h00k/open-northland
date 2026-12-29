@@ -11,7 +11,7 @@ import type { SceneDefinition } from '../types.js';
 
 const MAP_W = 26;
 const MAP_H = 20;
-const RUN_TICKS = 2800;
+const RUN_TICKS = 3300;
 
 /** Spaced so each hunter auto-plants its own flag and both herds sit in both grounds. */
 const HUNTER_CELLS = [

@@ -245,6 +245,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Una freccia vagante cade vicino al bersaglio: fino a {{aim.spreadShort}} esagoni con un [[good:bow_short|Arco corto]], fino a {{aim.spreadLong}} con un [[good:bow_long|Arco lungo]], fino a {{aim.spreadCrossbow}} con una [[good:crossbow|Balestra]], fino a {{aim.spreadTower}} con un arco lungo da una torre. La dispersione cresce con la distanza.',
             'Una freccia vagante può ferire un altro nemico dove cade.',
+            "Se il bersaglio muore mentre l'arciere tende l'arco, la freccia vola comunque dove è caduto e può ferire lì un altro nemico. Una freccia così non consuma [[good:greek_fire|Fuoco greco]] né [[good:poison|Veleno]].",
             'Le frecce non feriscono la tua gente, gli alleati e i neutrali.',
             'Un arciere anticipa un nemico in movimento, mentre un edificio tira dove si trova il nemico al momento del tiro.',
             'Una [[article:pyramid|tempesta di sabbia]] devia dal bersaglio parte delle frecce, anche quelle di un tiratore che non sbaglia mai.',

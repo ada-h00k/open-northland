@@ -239,6 +239,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Niecelna strzała spada niedaleko celu: z [[good:bow_short|Krótkiego Łuku]] do {{aim.spreadShort}} hexów, z [[good:bow_long|Długiego Łuku]] do {{aim.spreadLong}}, z [[good:crossbow|Kuszy]] do {{aim.spreadCrossbow}}, z Długiego Łuku na wieży do {{aim.spreadTower}}. Rozrzut rośnie z odległością.',
             'Niecelna strzała może zranić innego wroga tam, gdzie spadnie.',
+            'Gdy cel zginie, zanim łucznik wypuści strzałę, strzała i tak leci tam, gdzie padł, i może tam zranić innego wroga. Taka strzała nie zużywa [[good:greek_fire|Ognia Greckiego]] ani [[good:poison|Trucizny]].',
             'Strzała nie rani swoich, sojuszników ani neutralnych.',
             'Łucznik bierze poprawkę na ruch wroga, a budynek strzela tam, gdzie wróg jest w chwili strzału.',
             '[[article:pyramid|Burza piaskowa]] znosi z celu część strzał, nawet strzelca, który zawsze trafia.',

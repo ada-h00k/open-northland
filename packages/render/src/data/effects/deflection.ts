@@ -32,8 +32,9 @@ const BACK_REACH_PX = 5;
 const HOP_PX = 14;
 /** The turn the arrow makes on its way down: half a turn. */
 const SPIN_RAD = Math.PI;
-/** At most this many such arrows show at once; a new one retires the oldest. */
-export const MAX_DEFLECTIONS = 48;
+/** At most this many such arrows show at once over the whole map; a new one retires the oldest. Room for the
+ *  volleys of a large battle, where each death leaves the arrows still on their way in the ground. */
+export const MAX_DEFLECTIONS = 256;
 /** How long a launch's origin is kept for its arrow's heading, and how many are kept. */
 const LAUNCH_MEMORY_SECONDS = 30;
 const LAUNCH_MEMORY_TICKS = LAUNCH_MEMORY_SECONDS * TICKS_PER_SECOND;

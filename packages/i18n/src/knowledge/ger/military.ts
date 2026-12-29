@@ -239,6 +239,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Ein ungenauer Pfeil landet nah am Ziel: vom [[good:bow_short|Kurzbogen]] bis {{aim.spreadShort}} Hexfelder daneben, vom [[good:bow_long|Langbogen]] bis {{aim.spreadLong}}, von der [[good:crossbow|Armbrust]] bis {{aim.spreadCrossbow}}, vom Langbogen im Turm bis {{aim.spreadTower}}. Die Streuung wächst mit der Entfernung.',
             'Ein ungenauer Pfeil kann einen anderen Feind dort verletzen, wo er einschlägt.',
+            'Stirbt das Ziel, während der Schütze spannt, fliegt der Pfeil trotzdem dorthin, wo es fiel, und kann dort einen anderen Feind verletzen. Ein solcher Pfeil verbraucht weder [[good:greek_fire|Griechisches Feuer]] noch [[good:poison|Gift]].',
             'Pfeile verletzen weder Eigene noch Verbündete oder Neutrale.',
             'Ein Bogenschütze hält vor einen laufenden Feind, ein Gebäude schießt dorthin, wo der Feind beim Schuss gerade ist.',
             'Ein [[article:pyramid|Sandsturm]] trägt einen Teil der Pfeile vom Ziel ab, selbst die eines Schützen, der nie verfehlt.',

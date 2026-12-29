@@ -345,7 +345,8 @@ export type SimEvent =
   | {
       /**
        * A ranged weapon loosed a projectile at `target` from `at` (`munitionType`: 1 arrow / 2 rock).
-       * `projectile` is the entity now in flight. A siege shot aimed at a map point names no `target`.
+       * `projectile` is the entity now in flight. A siege shot aimed at a map point and an
+       * arrow at where its target fell name no `target`.
        */
       readonly kind: 'projectileLaunched';
       readonly projectile: Entity;
@@ -374,8 +375,7 @@ export type SimEvent =
       /**
        * A projectile reached `target` at `at` and dealt its damage; the projectile entity is destroyed
        * the same tick. `structure` marks a shot that struck a building rather than a body, and
-       * `soundType` names the impact as on `combatHit`. A projectile whose target died mid-flight expires
-       * silently. `shooterPlayer` is the side that loosed it, absent for an unowned one, which outlives a
+       * `soundType` names the impact as on `combatHit`. `shooterPlayer` is the side that loosed it, absent for an unowned one, which outlives a
        * shooter reaped mid-flight; `collateral` marks a blow on a side not at war with that one, its own
        * included.
        */
@@ -424,7 +424,8 @@ export type SimEvent =
        * tick. `missSounds` is the weapon's `soundtype_NoHit` table, the thud's `logicSoundType` per
        * ground logic type (1 water, 2 land, ...); the consumer picks the ground's entry, since the sim
        * navigates terrain classes and never sees the landscape under a node. Empty for a weapon listing none.
-       * `stuck` marks an arrow an agile body dodged, which stands in the ground at his feet.
+       * `stuck` marks an arrow that stands in the ground: one an agile body dodged, at his feet, and one
+       * whose target fell before it came down.
        */
       readonly kind: 'projectileMissed';
       readonly projectile: Entity;

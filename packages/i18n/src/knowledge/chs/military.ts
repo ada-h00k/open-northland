@@ -236,6 +236,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             '打偏的箭落在目标附近：[[good:bow_short|短弓]]最多偏{{aim.spreadShort}}格，[[good:bow_long|长弓]]最多{{aim.spreadLong}}格，[[good:crossbow|弩]]最多{{aim.spreadCrossbow}}格，塔上的长弓最多{{aim.spreadTower}}格。距离越远，偏得越多。',
             '打偏的箭可能伤到落点处的其他敌人。',
+            '如果目标在弓箭手拉弓时死亡，箭仍会飞向它倒下的地方，并可能伤到那里的其他敌人。这样的箭不消耗[[good:greek_fire|希腊火]]和[[good:poison|毒药]]。',
             '箭不会伤到己方、盟友和中立单位。',
             '弓手会瞄准行走敌人的前方，而建筑射向敌人射击瞬间所在的位置。',
             '[[article:pyramid|沙尘暴]]会吹偏一部分箭，百发百中的射手也不例外。',

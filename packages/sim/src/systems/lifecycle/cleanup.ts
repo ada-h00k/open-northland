@@ -13,6 +13,7 @@ import {
 } from '../../components/index.js';
 import { eventAt } from '../../core/events.js';
 import type { ChangeFeed, Entity, World } from '../../ecs/world.js';
+import { placesOf, rememberFallenMarks } from '../conflict/fallen-mark.js';
 import type { System, SystemContext } from '../context.js';
 import { releaseFieldsOf } from '../economy/fields.js';
 import { razedStockOf, scatterSpilledStock, spilledStockOf } from '../economy/goods-spill.js';
@@ -49,6 +50,7 @@ export const cleanupSystem: System = (world, ctx) => {
   // Collect-then-destroy: never `world.destroy` while iterating the store the scan reads, and in
   // ascending-id order so the `settlerDied` events render consumes are stable.
   const dead = drainedPools(world);
+  const places = placesOf(world, dead);
   for (const e of dead) {
     if (!world.isAlive(e)) continue; // a rider a sinking ship took down earlier in this loop
     // A drained building goes through the demolish path, not the settler-death path: it holds no
@@ -65,6 +67,7 @@ export const cleanupSystem: System = (world, ctx) => {
     } else if (world.has(e, Vehicle)) removeVehicle(world, ctx, e, 'destroyed');
     else reap(world, ctx, e);
   }
+  rememberFallenMarks(world, places);
   const watch = watches.get(world);
   if (watch !== undefined) watch.carried = dead.filter((e) => isDrained(world, e));
   forgetSurvivedBlows(world);

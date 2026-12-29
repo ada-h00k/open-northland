@@ -13,6 +13,7 @@ import {
   GroundDrop,
   GroundFire,
   Health,
+  MISC_EQUIP_SLOTS,
   MoveGoal,
   Owner,
   Position,
@@ -33,12 +34,16 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import {
+  exportSaveGame,
   fx,
   nodeOfPosition,
   ONE,
+  parseSaveGame,
   positionOfNode,
+  restoreSimulation,
   type SimEvent,
   Simulation,
+  serializeSaveGame,
   TICKS_PER_SECOND,
 } from '../../../src/index.js';
 import { hexNeighboursOf } from '../../../src/nav/halfcell.js';
@@ -62,7 +67,7 @@ import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { addSettlerOfTribe, makeHeroOf } from '../../fixtures/settler.js';
-import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
+import { grassCellMap as grassMap, waterColumnMap } from '../../fixtures/terrain.js';
 
 /**
  * Ranged-combat (projectile) tests - the flight half of combat: a bow shot LAUNCHES a projectile entity
@@ -163,7 +168,10 @@ function content(): ContentSet {
           footprint: { blocked: [{ dx: 0, dy: 0 }], door: { dx: 0, dy: 2 } },
         },
       ],
-      landscape: [{ typeId: 0, id: 'grass', walkable: true, buildable: true }],
+      landscape: [
+        { typeId: 0, id: 'grass', walkable: true, buildable: true },
+        { typeId: 1, id: 'water', walkable: false, buildable: false },
+      ],
       weapons: [
         {
           typeId: BOW,
@@ -287,6 +295,14 @@ function shotInFlight(sim: Simulation): Entity {
   const shot = projectiles(sim)[0];
   if (shot === undefined) throw new Error('no projectile in flight');
   return shot;
+}
+
+/** Step until `shot` comes down and answer the miss it announces, if it is one. */
+function missOf(sim: Simulation, shot: Entity): SimEvent | undefined {
+  while (sim.world.isAlive(shot)) sim.step();
+  return sim
+    .snapshot()
+    .events.find((event) => event.kind === 'projectileMissed' && event.projectile === shot);
 }
 
 describe('projectiles - launch at the release frame, no instant hit', () => {
@@ -740,14 +756,99 @@ describe('projectiles - expiry + dead zone', () => {
     sim.step();
     expect(sim.world.isAlive(shot)).toBe(true);
 
-    let sawMiss = false;
-    for (let i = 0; i < 20 && sim.world.isAlive(shot); i++) {
-      sim.step();
-      if (sim.snapshot().events.some((ev) => ev.kind === 'projectileMissed')) sawMiss = true;
-    }
+    expect(missOf(sim, shot)).toMatchObject({ stuck: { at: { x: fx.fromInt(8), y: fx.fromInt(0) } } });
     expect(sim.world.isAlive(shot)).toBe(false);
-    expect(sawMiss).toBe(true);
     expect(sim.snapshot().events.some((ev) => ev.kind === 'projectileHit')).toBe(false);
+  });
+});
+
+describe('projectiles - a target that falls during the draw', () => {
+  /** Draw at a man on cell 8 and fell him mid-draw, then step to the release. */
+  function loosedAtFallen(map = grassMap(24, 1)) {
+    const sim = new Simulation({ seed: 1, content: content(), map });
+    const archer = marksmanAt(sim, 0, 0);
+    const target = fighterAt(sim, SHOT_TILES, 0, FRANK, IDLE);
+    for (let i = 0; i < RELEASE_FRAME - 1; i++) sim.step();
+    expect(projectiles(sim)).toHaveLength(0);
+    sim.world.mut(target, Health).hitpoints = 0;
+    return { sim, archer, target };
+  }
+
+  it('is shot at where he fell, and the arrow stands in the ground there', () => {
+    const { sim, target } = loosedAtFallen();
+    sim.step();
+    expect(sim.world.isAlive(target)).toBe(false);
+    stepToLaunch(sim, 2);
+    const shot = shotInFlight(sim);
+    expect(sim.world.get(shot, Projectile)).toMatchObject({ target: null, aimX: fx.fromInt(SHOT_TILES) });
+    expect(missOf(sim, shot)).toMatchObject({
+      stuck: { at: { x: fx.fromInt(SHOT_TILES), y: fx.fromInt(0) } },
+    });
+  });
+
+  it('strikes the enemy who stands there by then', () => {
+    const { sim } = loosedAtFallen();
+    sim.step();
+    stepToLaunch(sim, 2);
+    const shot = shotInFlight(sim);
+    const next = fighterAt(sim, SHOT_TILES, 0, FRANK, IDLE);
+    while (sim.world.isAlive(shot)) sim.step();
+    expect(sim.world.get(next, Health).hitpoints).toBe(TARGET_HP - BOW_DAMAGE);
+  });
+
+  it('is shot at where he lies when he fell earlier on the release tick', () => {
+    const { sim, target } = loosedAtFallen();
+    sim.world.mut(target, Health).hitpoints = TARGET_HP;
+    while (sim.tick < RELEASE_FRAME + 1) sim.step();
+    expect(projectiles(sim)).toHaveLength(0);
+    sim.world.mut(target, Health).hitpoints = 0;
+    sim.step();
+    expect(sim.world.get(shotInFlight(sim), Projectile).target).toBeNull();
+  });
+
+  it('takes the arrow that comes down on the tick another kills him into the ground', () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassMap(24, 1) });
+    marksmanAt(sim, 0, 0);
+    marksmanAt(sim, 2 * SHOT_TILES, 0);
+    fighterAt(sim, SHOT_TILES, 0, FRANK, IDLE, BOW_DAMAGE);
+    stepToLaunch(sim);
+    const [first, second] = projectiles(sim);
+    if (first === undefined || second === undefined) throw new Error('expected two arrows');
+    expect(missOf(sim, second)).toMatchObject({ stuck: { at: { x: fx.fromInt(SHOT_TILES) } } });
+    expect(sim.world.isAlive(first)).toBe(false);
+  });
+
+  it('leaves no arrow standing in water', () => {
+    const { sim } = loosedAtFallen(waterColumnMap(24, 1, SHOT_TILES));
+    sim.step();
+    stepToLaunch(sim, 2);
+    const miss = missOf(sim, shotInFlight(sim));
+    expect(miss).toBeDefined();
+    expect(miss).not.toHaveProperty('stuck');
+  });
+
+  it('is remembered over a save in the middle of the draw', () => {
+    const { sim } = loosedAtFallen();
+    sim.step();
+    const save = parseSaveGame(JSON.parse(serializeSaveGame(exportSaveGame(sim))));
+    const restored = restoreSimulation(save, { content: sim.content, map: grassMap(24, 1) });
+    for (let i = 0; i < SHOT_LAND_TICKS; i++) {
+      sim.step();
+      restored.step();
+      expect(restored.hashState()).toBe(sim.hashState());
+    }
+    expect(projectiles(restored)).toHaveLength(1);
+  });
+
+  it('costs no use of the Greek fire', () => {
+    const { sim, archer } = loosedAtFallen();
+    const misc = new Array(MISC_EQUIP_SLOTS).fill(null);
+    misc[0] = { goodType: FIRE_POT, degreeOfUse: fx.fromInt(0) };
+    sim.world.add(archer, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
+    sim.step();
+    stepToLaunch(sim, 2);
+    expect(sim.world.get(shotInFlight(sim), Projectile).burning).toBeUndefined();
+    expect(sim.world.get(archer, Equipment).misc[0]?.degreeOfUse).toBe(fx.fromInt(0));
   });
 });
 

@@ -14,6 +14,7 @@ import {
   Projectile,
   Resting,
   Settler,
+  WallFoundation,
 } from '../../components/index.js';
 import { eventAt } from '../../core/events.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -72,7 +73,7 @@ export const projectileSystem: System = (world, ctx) => {
 
 /**
  * Bring shot `p` down at its aim: the blow lands on what it strikes there, or the shot thuds into the dirt.
- * An arrow its victim dodges goes into the ground at his feet.
+ * An arrow its victim dodges goes into the ground at his feet, and one aimed at a man who fell where he lay.
  * A siege shot's burst is announced either way for its smoke.
  */
 function land(
@@ -158,7 +159,7 @@ function land(
       ...(proj.burning === true ? { burning: true as const } : {}),
       at,
       missSounds: proj.missSounds,
-      ...(dodged
+      ...(dodged || standsAtFallen(world, ctx, proj)
         ? { stuck: { from: { x: proj.originX, y: proj.originY }, at: { x: proj.aimX, y: proj.aimY } } }
         : {}),
     });
@@ -187,6 +188,19 @@ function land(
     }
   }
   world.destroy(p);
+}
+
+/** Whether `proj` is an arrow or a bolt whose target fell before it came down, on ground it can stand in. */
+function standsAtFallen(world: World, ctx: SystemContext, proj: Flight): boolean {
+  if (proj.impact !== null || proj.thrown === true) return false;
+  if (proj.target !== null && world.isAlive(proj.target) && !isDrained(world, proj.target)) return false;
+  return ctx.terrain === undefined || !ctx.terrain.isWater(landingNode(ctx.terrain, proj));
+}
+
+/** Whether `e` fell earlier this tick and is not reaped yet. */
+function isDrained(world: World, e: Entity): boolean {
+  const health = world.tryGet(e, Health);
+  return health !== undefined && health.hitpoints <= 0;
 }
 
 /**
@@ -358,7 +372,8 @@ function landingNode(terrain: TerrainGraph, proj: Flight): NodeId {
 
 /**
  * The walls whose bodies cover one of `nodes` and that `proj` may strike, ascending by id. The combat index
- * holds no wall, so the held wall cover names the candidates.
+ * holds no wall, so the held wall cover names the candidates. An arrow loosed at where a wall fell spares the
+ * foundation that took its place.
  */
 function wallsCovering(
   world: World,
@@ -377,7 +392,9 @@ function wallsCovering(
     }
   }
   const walls: Entity[] = [];
+  const atPlace = proj.target === null && proj.impact === null;
   for (const wall of covering) {
+    if (atPlace && world.has(wall, WallFoundation)) continue;
     if (!strikeable(world, wall) || !strayMayStrike(world, ctx, proj, wall)) continue;
     if (!sparedSide(world, proj, ownerOf(world, wall))) walls.push(wall);
   }

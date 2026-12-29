@@ -1,6 +1,14 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Health, Palisade, Position, Projectile, SettlerProgress } from '../../../src/components/index.js';
+import {
+  CurrentAtomic,
+  Health,
+  Palisade,
+  Position,
+  Projectile,
+  SettlerProgress,
+  WallFoundation,
+} from '../../../src/components/index.js';
 import {
   type Entity,
   positionOfNode,
@@ -9,6 +17,7 @@ import {
   Simulation,
 } from '../../../src/index.js';
 import { SHELTER_SHOT_PERIOD_TICKS } from '../../../src/systems/conflict/shelter-fire.js';
+import { FIGHT_EXPERIENCE_TYPE, fightUnitsOfPoints } from '../../../src/systems/index.js';
 import { attackUnit } from '../../../src/systems/orders/index.js';
 import { fightExperienceTypeFor } from '../../../src/systems/progression/experience.js';
 import { ARMOR_MATERIAL, WEAPON_MAIN_TYPE } from '../../../src/systems/readviews/index.js';
@@ -37,6 +46,8 @@ const ARROW = 1;
 const ARROW_SPEED = 8;
 /** Landed bow hits past every aim roll, so each shot comes down where it is aimed. */
 const MARKSMAN_HITS = 100;
+/** Fight points past which a bowman never scatters. */
+const MARKSMAN_POINTS = 90;
 
 const GATE_SPAN = [-2, -1, 0, 1, 2].map((dx) => ({ dx, dy: 0 }));
 const CLOSED_GATE: ScriptLandscapeType = {
@@ -174,6 +185,31 @@ describe('arrows at a wall', () => {
     expect(hits.some((ev) => ev.at.hx !== GATE_AT.hx)).toBe(true);
     const health = sim.world.get(gate, Health);
     expect(health.max - health.hitpoints).toBe(hits.length * DENTING);
+  });
+});
+
+describe('arrows at a wall that falls during the draw', () => {
+  it('spare the foundation that takes its place', () => {
+    const { sim, gate } = gated(DENTING);
+    // A living enemy, or no pass looks for what a stray arrow strikes.
+    const enemy = fighterAt(sim, 0, 0, VIKING, WOODCUTTER, { owner: P1 });
+    sim.world.add(enemy, Position, positionOfNode(0, GATE_AT.hy + 8));
+    const archer = striker(sim, HUNTER, { hx: GATE_AT.hx, hy: GATE_AT.hy - 8 });
+    sim.world.mut(archer, SettlerProgress).experience = new Map([
+      [FIGHT_EXPERIENCE_TYPE.PERSONAL, fightUnitsOfPoints(MARKSMAN_POINTS)],
+    ]);
+    attackUnit(sim.world, ctxOf(sim), { kind: 'attackUnit', entity: archer, target: gate });
+    const drawing = () => {
+      const effect = sim.world.tryGet(archer, CurrentAtomic)?.effect;
+      return effect?.kind === 'attack' && effect.target === gate;
+    };
+    for (let tick = 0; tick < 60 && !drawing(); tick++) sim.step();
+    expect(drawing()).toBe(true);
+    sim.world.mut(gate, Health).hitpoints = 0;
+
+    const landed = eventsOver(sim, 60, (ev) => ev.kind === 'projectileMissed');
+    expect(landed).toMatchObject([{ shooter: archer, at: GATE_AT }]);
+    expect([...sim.world.query(WallFoundation)]).toHaveLength(1);
   });
 });
 

@@ -171,7 +171,7 @@ export const Projectile = defineComponent<{
   /** The person who shot an arrow of a building on alarm, its `source`, and learns from its landing. */
   defender?: Entity | undefined;
   /** The victim the shot was loosed at; it is struck first when it stands where the shot lands. Null for a
-   *  siege shot aimed at a map point. */
+   *  siege shot aimed at a map point and an arrow loosed at where its target fell. */
   target: Entity | null;
   /** The shooter's player, whose own units and those of its friends and neutrals a shot passes over unless
    *  it {@link hitSelf}; null for an unowned shooter. */
