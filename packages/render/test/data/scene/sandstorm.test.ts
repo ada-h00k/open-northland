@@ -81,16 +81,23 @@ describe('sandAlphaOf', () => {
 });
 
 describe('stormInSight', () => {
+  const MAP = { width: 400, height: 400 };
+
   it('falls step by step as the storm wanders out of sight', () => {
     const sees = (hx: number): boolean => hx < STORM.hx;
     const shares = [-40, -5, 5, 40].map((dx) =>
-      stormInSight({ hx: STORM.hx + dx, hy: STORM.hy, radius: STORM.radius, core: 0.7 }, sees),
+      stormInSight({ hx: STORM.hx + dx, hy: STORM.hy, radius: STORM.radius, core: 0.7 }, sees, MAP),
     );
     expect(shares[0]).toBe(1);
     expect(shares[3]).toBe(0);
     expect(shares[1]).toBeLessThan(1);
     expect(shares[2]).toBeLessThan(shares[1] ?? 0);
     expect(shares[2]).toBeGreaterThan(0);
+  });
+
+  it('is whole for a storm all in sight at the edge of the map', () => {
+    const sees = (hx: number, hy: number): boolean => hx >= 0 && hy >= 0;
+    expect(stormInSight({ hx: 0, hy: 0, radius: STORM.radius, core: 0.7 }, sees, MAP)).toBe(1);
   });
 });
 

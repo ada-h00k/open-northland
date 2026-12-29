@@ -125,6 +125,7 @@ function harness(
   const presentation = createScriptPresentation({
     host,
     seat,
+    mapSize: { width: 64, height: 64 },
     highlights,
     music: (choices, viewer) =>
       calls.push(`music:${viewer}:${choices.map((each) => `${each.seat}=${each.music.kind}`).join()}`),

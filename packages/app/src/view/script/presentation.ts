@@ -20,6 +20,7 @@ import {
   type MissionInfoRow,
 } from '@open-northland/world/game/map/info-lines';
 import { createLastAnswerCache, type SessionHost } from '@open-northland/world/session/index';
+import { nodeBounds } from '@open-northland/world-view/picking';
 import type { WeatherFeed } from '@open-northland/world-view/weather-feed';
 import type { HighlightOverlay } from '../../hud/highlights.js';
 import type { GameToolPanelHandle } from '../game-tool-panel.js';
@@ -68,6 +69,8 @@ export interface ScriptPresentationDeps {
   readonly worldShowsAt: (x: number, y: number) => boolean;
   /** Whether the viewer sees the cell of a half-cell node; absent, everything is seen. */
   readonly seesNode?: (hx: number, hy: number) => boolean;
+  /** The map in cells. */
+  readonly mapSize: { readonly width: number; readonly height: number };
   readonly elevation?: ElevationField;
   readonly markers: ScriptMarkers;
   /** Absent without landscape art, as in a scene without content. */
@@ -117,6 +120,7 @@ export interface ScriptPresentation {
  */
 export function createScriptPresentation(deps: ScriptPresentationDeps): ScriptPresentation {
   const seesNode = deps.seesNode ?? (() => true);
+  const mapNodes = nodeBounds(deps.mapSize);
   const { host, toolPanel, controls, markers, groundMarkers, effects, weather } = deps;
   const trace = deps.missionTrace === true ? mountMissionTrace(host) : null;
   let linesTick = Number.NEGATIVE_INFINITY;
@@ -285,7 +289,7 @@ export function createScriptPresentation(deps: ScriptPresentationDeps): ScriptPr
       // The storm layer keeps to the ground in sight by itself; the weather's sand would show through the fog.
       weather.setStorms(
         sandstormsOf(snapshot, snapshot.tick)
-          .map((storm) => ({ ...storm, strength: storm.strength * stormInSight(storm, seesNode) }))
+          .map((storm) => ({ ...storm, strength: storm.strength * stormInSight(storm, seesNode, mapNodes) }))
           .filter(({ strength }) => strength > 0),
       );
       weather.frame(snapshot.tick / TICKS_PER_SECOND);

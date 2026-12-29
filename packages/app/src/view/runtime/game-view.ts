@@ -1580,6 +1580,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       // A camera drag takes the canvas out of hit-testing; the HUD it pans under stays where it was.
       worldShowsAt: (x, y) => dragScrolling() || document.elementFromPoint(x, y) === app.canvas,
       seesNode: fogGates.seesNode,
+      mapSize: deps.mapSize,
       ...(deps.elevation !== undefined ? { elevation: deps.elevation } : {}),
       markers: createScriptMarkers(
         scriptOverlay,

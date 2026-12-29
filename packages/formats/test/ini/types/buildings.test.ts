@@ -124,6 +124,33 @@ describe('extractBuildings', () => {
     ]);
   });
 
+  it('reads a sandstorm off its line, and refuses one with a field missing or one too many', () => {
+    const house = (numbers: string) =>
+      extractBuildings(
+        parseIniSections(
+          `[logichousetype]\ndebugname "work pyramid"\nlogictype 60\nlogicmaintype 3\nlogicsandstorm ${numbers}\n`,
+        ),
+        { file: 'houses.ini', layer: 'mod' },
+      )[0]?.sandstorm;
+    expect(house('82 20 60 30 10 15 31 50 51 52 65 66 32 90')).toEqual({
+      chargeGood: 82,
+      chargeFull: 20,
+      radius: 60,
+      coreRadius: 30,
+      callRadius: 10,
+      gatherSeconds: 15,
+      seconds: 31,
+      walkPacePct: 50,
+      attackPacePct: 51,
+      shotLossPct: 52,
+      kin: { walkPacePct: 65, attackPacePct: 66 },
+      wanderRadius: 32,
+      wanderPace: 90,
+    });
+    expect(() => house('82 20 60 30 10 15 31 50 51 52 65 66 32')).toThrow(/logicsandstorm/);
+    expect(() => house('82 20 60 30 10 15 31 50 51 52 65 66 35 32 90')).toThrow(/logicsandstorm/);
+  });
+
   it('reads a market off its two pack keys, and refuses a line with a field missing', () => {
     const house = (lines: string) =>
       extractBuildings(

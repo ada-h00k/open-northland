@@ -107,21 +107,32 @@ export function sandstormsOf(snapshot: WorldSnapshot, renderTime: number): reado
   return storms;
 }
 
+const SIGHT_SIDES = [
+  [0, 0],
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
+
 /** The share of a storm's core in sight, read at its centre and halfway to the core's edge on four sides, so the
- *  weather's sand thins out as the storm wanders out of sight. */
+ *  weather's sand thins out as the storm wanders out of sight. A side past the edge of the map, `nodes` across,
+ *  does not count. */
 export function stormInSight(
   { hx, hy, radius, core }: Pick<DrawnSandstorm, 'hx' | 'hy' | 'radius' | 'core'>,
   sees: (hx: number, hy: number) => boolean,
+  nodes: { readonly width: number; readonly height: number },
 ): number {
   const off = Math.round((radius * core) / 2);
-  const spots = [
-    [0, 0],
-    [off, 0],
-    [-off, 0],
-    [0, off],
-    [0, -off],
-  ] as const;
-  return spots.filter(([dx, dy]) => sees(hx + dx, hy + dy)).length / spots.length;
+  let onMap = 0;
+  let seen = 0;
+  for (const [dx, dy] of SIGHT_SIDES) {
+    const [x, y] = [hx + dx * off, hy + dy * off];
+    if (x < 0 || y < 0 || x >= nodes.width || y >= nodes.height) continue;
+    onMap++;
+    if (sees(x, y)) seen++;
+  }
+  return onMap === 0 ? 0 : seen / onMap;
 }
 
 /** How strongly a storm's sand on the ground and in the air is drawn at full strength, less where the

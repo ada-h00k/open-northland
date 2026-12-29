@@ -970,6 +970,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       figureFrames,
       buildingThumbs: thumbs,
       playerColourOf: opts.playerColourOf,
+      stormGoods: opts.stormGoods,
       viewer: opts.viewer,
       buildingLabel: (typeId) => labelByType.get(typeId),
       paperLabel: nameOfPaper,

@@ -432,7 +432,7 @@ export const enKnowledge = {
             'Ordinary houses in Egypt were built of dried brick, not stone, so Egyptian buildings are easy to tear down. Leave part of the army to defend the settlement.',
             'Egyptian infantry fought mainly with spears, so the Egyptians attack faster than others with the Wooden Spear and the Iron Spear. They can coat their weapons with Poison, and an enemy who is hit goes on losing health for a few seconds. Give the wounded Healing Balm, which gradually restores a large part of their health.',
             'Like the Saracens, they have no Brewery and no Mead. In the Drying House they make Spices instead, which add Energy and Stamina to every meal.',
-            'Late in the game they can build the [[article:pyramid|Pyramid of Set]], where Priests burn Oil to call a sandstorm. It slows the fighters in its reach, Egyptians less than others, so a fight lasts longer and Poison and the Healing Balm have time to work.',
+            'Late in the game they can build the [[article:pyramid|Pyramid of Set]], where Priests spend Oil and Coins to call a sandstorm. It slows the fighters in its reach, Egyptians less than others, so a fight lasts longer and Poison and the Healing Balm have time to work.',
           ],
         },
       },

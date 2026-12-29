@@ -460,7 +460,7 @@ export const deKnowledge = {
             'Gewöhnliche Häuser baute man in Ägypten aus getrockneten Ziegeln, nicht aus Stein, darum sind ägyptische Gebäude leicht zu zerstören. Lass einen Teil des Heeres zur Verteidigung der Siedlung zurück.',
             'Die ägyptische Infanterie kämpfte vor allem mit Speeren, darum greifen die Ägypter mit Holzspeer und Eisenspeer schneller an als andere. Ihre Waffen können sie mit Gift bestreichen, und ein getroffener Feind verliert noch einige Sekunden lang Gesundheit. Gib Verwundeten Heilbalsam, der nach und nach einen großen Teil der Gesundheit zurückgibt.',
             'Wie die Sarazenen haben sie weder Brauerei noch Met. Dafür machen sie im Dörrhaus Gewürze, die mit jeder Mahlzeit zusätzlich Energie und Kondition geben.',
-            'Spät im Spiel können sie die [[article:pyramid|Pyramide des Seth]] bauen, in der Priester Öl verbrennen, um einen Sandsturm zu beschwören. Er bremst die Kämpfer in seiner Reichweite, Ägypter weniger als andere, sodass der Kampf länger dauert und Gift und Heilbalsam Zeit haben zu wirken.',
+            'Spät im Spiel können sie die [[article:pyramid|Pyramide des Seth]] bauen, in der Priester Öl und Münzen opfern, um einen Sandsturm zu beschwören. Er bremst die Kämpfer in seiner Reichweite, Ägypter weniger als andere, sodass der Kampf länger dauert und Gift und Heilbalsam Zeit haben zu wirken.',
           ],
         },
       },

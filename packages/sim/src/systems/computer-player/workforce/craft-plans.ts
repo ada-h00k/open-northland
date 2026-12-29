@@ -474,8 +474,8 @@ const TEMPLE_OIL: StockWant = {
   oneIn: 2,
 };
 
-/** The holy oil a seat keeps that may raise the pyramid (authored): the 20 units of one storm and a temple's
- *  shelf. Boiled from the first druid on, it brings him to the forty works the pyramid opens at, which the
+/** The holy oil a seat keeps that may raise the pyramid (authored): the 20 units of one storm, and ten
+ *  for the temple and the next. Boiled from the first druid on, it brings him to the forty works the pyramid opens at, which the
  *  slower draughts took past game minute 100 on half of eight maps, and the first storm is charged soon
  *  after the house stands. */
 const STORM_OIL_UNITS = 30;

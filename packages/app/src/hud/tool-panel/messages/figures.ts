@@ -75,8 +75,9 @@ export class NoticeFigures {
     private readonly sheet: SpriteSheet | undefined,
     private readonly frames: FigureFrames,
     playerColourOf?: (player: number) => number,
+    stormGoods?: ReadonlySet<number>,
   ) {
-    this.scene = new FigureScene(sheet, playerColourOf);
+    this.scene = new FigureScene(sheet, playerColourOf, stormGoods);
     this.vehicleBounds = new VehicleBounds(sheet);
   }
 

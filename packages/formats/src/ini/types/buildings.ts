@@ -57,12 +57,14 @@ function houseKind(mainType: number | undefined): BuildingType['kind'] {
 
 /** `logicsandstorm <charge good> <full charge> <radius> <core radius> <call radius> <gather seconds>
  *  <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin attack pct> <wander radius>
- *  <wander pace>`, whole or an error: a short line would leave a house whose workers charge nothing. */
+ *  <wander pace>`, whole or an error: a short line would leave a house whose workers charge nothing,
+ *  and a long one shift the numbers. */
 function sandstormOf(sec: RuleSection, src: SourceRef): SandstormPower | undefined {
   const row = getIntValues(sec, 'logicsandstorm');
   if (row.length === 0) return undefined;
   const [chargeGood, chargeFull, radius, coreRadius, callRadius, gatherSeconds, seconds, ...shares] = row;
-  const [walkPacePct, attackPacePct, shotLossPct, kinWalk, kinAttack, wanderRadius, wanderPace] = shares;
+  const [walkPacePct, attackPacePct, shotLossPct, kinWalk, kinAttack, wanderRadius, wanderPace, ...rest] =
+    shares;
   const parsed = SandstormPower.safeParse({
     chargeGood,
     chargeFull,
@@ -78,7 +80,7 @@ function sandstormOf(sec: RuleSection, src: SourceRef): SandstormPower | undefin
     wanderRadius,
     wanderPace,
   });
-  if (!parsed.success) throw new Error(`ini: bad \`logicsandstorm\` line in ${src.file}`);
+  if (!parsed.success || rest.length > 0) throw new Error(`ini: bad \`logicsandstorm\` line in ${src.file}`);
   return parsed.data;
 }
 
