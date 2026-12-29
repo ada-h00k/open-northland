@@ -42,6 +42,7 @@ import { atWar, ownersAtPeace } from '../../../../../match/peace.js';
 import { ruledBlowDamage } from '../../../../../match/strength-rules.js';
 import {
   type BlowShare,
+  fightBodyOf,
   fightUnitsWith,
   grantBlowTakenExperience,
   grantFightExperience,
@@ -322,12 +323,12 @@ function teachByBlow(
   const blowTicks = source === 'melee' ? meleeClipTicks(world, ctx, attacker) : (blow.blowTicks ?? 0);
   const share = blow.blowShare ?? WHOLE_CLIP;
   if (source === 'melee') {
-    const struck = isStructureTarget(world, target) ? 'structure' : 'living';
+    const struck = isStructureTarget(world, target) ? 'structure' : fightBodyOf(world, target);
     const weaponMainType = blow.weaponMainType ?? undefined;
     grantFightExperience(world, ctx, attacker, weaponMainType, 'melee', blowTicks, struck, share);
   }
   if (survives && (world.has(target, Person) || world.has(target, AnimalForm))) {
-    grantBlowTakenExperience(world, ctx, target, blowTicks, share);
+    grantBlowTakenExperience(world, ctx, target, attacker, blowTicks, share);
   }
 }
 

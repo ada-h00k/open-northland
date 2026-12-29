@@ -21,13 +21,43 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'Tabela liczy zwykłe prace po {{exp.standardWorkSeconds}} s. Inne prace przybywają w innym tempie, patrz tabela niżej. Przy [[article:gathering|zbieraniu]] doświadczenie zmniejsza liczbę uderzeń na sztukę. W warsztacie i przy uboju daje dodatkowe sztuki: przy 100% +{{exp.masteryBonusUnits}} sztuki z każdego cyklu. Na polu [[job:farmer|Farmera]] i [[job:herb_mush_guy|Zielarza]] jego procent to szansa na podwójny zbiór: przy 100% każde zżęte pole daje podwójnie. Doświadczenie razem z narzędziem: [[article:tools|Narzędzia]]. Budowa: [[article:construction|Budowa, rozbudowa, naprawa]].',
+          p: 'Tabela liczy zwykłe prace po {{exp.standardWorkSeconds}} s. Inne prace przybywają w innym tempie, patrz tabela niżej. Liczy się każdy procent: to, co zostaje z jednej sztuki, przechodzi na następną.',
         },
         {
-          p: '[[good:mushroom|Grzyb]] zbiera się jednym ruchem, więc uderzeń nie da się skrócić. Tu procent doświadczenia to szansa na drugiego grzyba, który spada na ziemię. [[job:collector|Zbieracz]] odnosi pierwszego i wraca po drugiego.',
+          h: 'Co daje pełne doświadczenie',
         },
         {
-          p: 'Zaznaczony własny osadnik ma gwiazdkę fachu. Pojawia się, gdy jego najlepsza umiejętność w zawodzie dojdzie do {{star.step}}%, i rośnie co {{star.step}}% aż do {{star.full}}%. Tragarz jej nie dostaje.',
+          table: {
+            head: ['Zawód', 'Przy 100%'],
+            rows: [
+              ['[[job:collector|Zbieracz]], [[job:builder|Budowniczy]]', 'Pracuje dwa razy szybciej'],
+              ['[[good:mushroom|Grzyby]]', 'Drugi grzyb z każdego zbioru'],
+              [
+                '[[job:fisher|Rybak]]',
+                'Łowi dwa razy szybciej, a raz na {{exp.secondFishIn}} połowy wyciąga drugą rybę',
+              ],
+              ['[[job:farmer|Farmer]], [[job:herb_mush_guy|Zielarz]]', 'Podwójny zbiór z każdego pola'],
+              ['Warsztaty, ubój', '+{{exp.masteryBonusUnits}} sztuki z każdego cyklu'],
+              ['[[job:hunter|Myśliwy]]', 'O {{wild.skillCadaver}}% więcej z upolowanego zwierzęcia'],
+              ['[[job:carrier|Tragarz]]', '{{haul.pair}} sztuki naraz w każdym kursie'],
+              [
+                '[[job:trader|Kupiec]]',
+                '{{haul.pair}} sztuki naraz między wozem a twoim budynkiem, a na Bazarze {{haul.pair}} transakcje w każdej rozmowie',
+              ],
+              ['[[job:scout|Zwiadowca]]', 'Widzi na {{vision.scoutFull}} hexy zamiast {{vision.scout}}'],
+              [
+                '[[job:priest|Kapłan]]',
+                'Błogosławi {{blessing.radiusFull}} hexów wokół zamiast {{blessing.radius}} i daje {{blessing.healthFull}} zdrowia na sekundę zamiast {{blessing.health}}',
+              ],
+            ],
+            foot: 'Połowa doświadczenia daje połowę tego, np. podwójny zbiór z co drugiego pola. Doświadczenie razem z narzędziem: [[article:tools|Narzędzia]]. Budowa: [[article:construction|Budowa, rozbudowa, naprawa]].',
+          },
+        },
+        {
+          p: 'Drugi [[good:mushroom|Grzyb]] spada na ziemię, a druga ryba zostaje na brzegu. [[job:collector|Zbieracz]] i Rybak odnoszą pierwszą sztukę i wracają po drugą, chyba że ktoś ją wcześniej zabierze. Z ławicy ubywa tylko jedna ryba.',
+        },
+        {
+          p: 'Zaznaczony własny osadnik ma gwiazdkę fachu. Pojawia się, gdy jego najlepsza umiejętność w zawodzie dojdzie do {{star.step}}%, i rośnie co {{star.step}}% aż do {{star.full}}%.',
         },
         {
           p: 'U [[tribe:2|Franków]] doświadczenie w warsztacie dochodzi do {{nation.frank.workshopMaxPct}}% zamiast 100%, a premia do +{{nation.frank.workshopMaxBonusUnits}} sztuki z każdego cyklu. Pracy trzeba na to tyle samo co u innych. Nadwyżka ponad zwykły poziom rośnie równo z pracą: na początku jest mała, a cała przychodzi razem z pełnym doświadczeniem. Doświadczenie do nowych zawodów zbierają jak inni.',
@@ -40,38 +70,45 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Praca', 'Liczy się', 'Do połowy ({{exp.quotedPct}}%)', 'Do 100%'],
             rows: [
-              ['Drewno', 'uderzenie w drzewo', '{{exp.wood.strokesQuoted}}', '{{exp.wood.strokesFull}}'],
+              ['Drewno', 'minuta pracy', '{{exp.wood.minutesQuoted}}', '{{exp.wood.minutesFull}}'],
               [
                 'Glina, kamień, żelazo, złoto',
-                'uderzenie',
-                '{{exp.craft.strokesQuoted}}',
-                '{{exp.craft.strokesFull}}',
+                'minuta pracy',
+                '{{exp.craft.minutesQuoted}}',
+                '{{exp.craft.minutesFull}}',
               ],
-              ['Połów', 'rzut wędką', '{{exp.fish.strokesQuoted}}', '{{exp.fish.strokesFull}}'],
-              ['Polowanie', 'sztuka z truchła', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
-              [
-                'Grzyby, zioła, pszenica, ubój',
-                'grzyb, zżęte pole, zwierzę',
-                '{{exp.pick.repeatsQuoted}}',
-                '{{exp.pick.repeatsFull}}',
-              ],
+              ['Połów', 'minuta pracy', '{{exp.fish.minutesQuoted}}', '{{exp.fish.minutesFull}}'],
               ['Warsztat', 'minuta pracy', '{{exp.workshop.minutesQuoted}}', '{{exp.workshop.minutesFull}}'],
               [
+                'Zwiad, trasa Kupca',
+                'minuta marszu',
+                '{{exp.walk.minutesQuoted}}',
+                '{{exp.walk.minutesFull}}',
+              ],
+              [
+                'Zioła, pszenica, ubój, polowanie',
+                'zżęte pole, ubite zwierzę, sztuka z truchła',
+                '{{exp.field.repeatsQuoted}}',
+                '{{exp.field.repeatsFull}}',
+              ],
+              ['Grzyby', 'grzyb', '{{exp.pick.repeatsQuoted}}', '{{exp.pick.repeatsFull}}'],
+              [
                 'Budowa, naprawa',
-                'uderzenie młotka w plac budowy',
+                'uderzenie młotka',
                 '{{exp.build.repeatsQuoted}}',
                 '{{exp.build.repeatsFull}}',
               ],
+              ['Noszenie', 'dostawa', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'Ostatnie kolumny liczą uderzenia, rzuty, sztuki, minuty pracy lub uderzenia młotka. Od {{build.bareGainPct}}% [[job:builder|Budowniczy]] bez narzędzia potrzebuje o połowę mniej uderzeń na sztukę materiału. W panelu osadnika, na karcie Doświadczenie, każda umiejętność ma swój wiersz: ile razy ją wykonał i jaką daje premię.',
+            foot: 'Minuta pracy to uderzenia albo rzuty i {{exp.carrySeconds}} s za każdą sztukę odniesioną do domu. W panelu osadnika, na karcie Doświadczenie, każda umiejętność ma swój wiersz: punkty z pełnej liczby i procent, a w dymku to, co daje.',
           },
         },
         {
           p: 'W warsztacie sztuka uczy tyle, ile trwa jej praca: cykl wyrobu i {{exp.carrySeconds}} s za każdą sztukę surowca oraz za wyniesienie wyrobu. [[good:holy_oil|Oliwa]] z jednego grzyba uczy więc mniej niż [[good:potion_heal_big|Mikstura Lecznicza]] z siedmiu składników, a na minutę pracy mniej więcej tyle samo. Pojazd uczy z każdym uderzeniem młotka, w całości mniej więcej tyle, co wyrób o równie długiej pracy.',
         },
         {
-          p: 'Przy zbieraniu drewna, gliny, kamienia i rud oraz przy połowie uczy każde uderzenie i każdy rzut. Wprawny pracownik potrzebuje mniej uderzeń na sztukę, więc za sztukę dostaje mniej doświadczenia, ale na minutę pracy tyle samo.',
+          p: 'Przy zbieraniu drewna, gliny, kamienia i rud oraz przy połowie uczy czas pracy. Wprawa i lepsze narzędzie skracają pracę nad sztuką, więc sztuka uczy mniej, ale minuta pracy tyle samo. [[job:builder|Budowniczego]] uczy każde uderzenie, a kawałek drogi albo palisady tyle samo, co równie długa praca przy budynku.',
         },
         {
           p: 'Nowy zawód otwiera doświadczenie w innym zawodzie, a przy zbieraniu w jednym surowcu: Rolnictwo otwiera [[job:miller|Młynarza]], a Zbieranie - Drewno [[job:joiner|Cieślę]]. Do wymogu liczy się każda sztuka tak samo, bez względu na czas jej pracy. Wymogi są w artykule [[article:trades|Zawody i szkoła]]. Doświadczenie zostaje przy zmianie zawodu.',
@@ -87,14 +124,14 @@ export const EXPERIENCE: ArticleGroup = {
           ],
         },
         {
-          h: 'Doświadczenie, które nie przyspiesza pracy',
+          h: 'Jak uczą się inne zawody',
         },
         {
           list: [
-            '[[job:carrier|Tragarz]] zbiera Noszenie. Nie przyspiesza mu ono pracy, ale {{exp.carrierTrader}} dostaw otwiera [[job:trader|Kupca]].',
-            'Kupiec zbiera Handel za każdą rozładowaną sztukę i za każdą transakcję na Bazarze, ale Handel niczego nie zmienia.',
-            'Doświadczenie [[job:priest|Kapłana]] niczego nie zmienia w błogosławieństwie. Liczy się tylko w [[building:work_pyramid|Piramidzie Seta]]: doświadczony Kapłan wydobywa z tej samej Oliwy więcej [[good:wrath_of_set|Gniewu Seta]].',
-            '[[job:scout|Zwiadowca]], [[job:woman|Kobieta]] i dziecko nie zdobywają doświadczenia.',
+            '[[job:carrier|Tragarza]] uczy każda dostawa, a {{exp.carrierTrader}} dostaw otwiera [[job:trader|Kupca]].',
+            'Zwiadowcę uczy marsz i postawiony drogowskaz, najwyżej jeden na minutę marszu. Kupca uczy droga na trasie, czymkolwiek na niej handluje, a na Bazarze każda transakcja.',
+            '[[job:priest|Kapłana]] uczy błogosławieństwo, Oliwa przyniesiona do jego Świątyni i ofiary. Doświadczony dostaje z ofiary więcej łaski, a w [[building:work_pyramid|Piramidzie Seta]] wydobywa z tej samej Oliwy więcej [[good:wrath_of_set|Gniewu Seta]].',
+            '[[job:woman|Kobieta]] i dziecko nie zdobywają doświadczenia.',
             'Sadzenie, podlewanie, [[building:school|Szkoła]] i szkolenie w [[building:barracks|Koszarach]] nie dają doświadczenia. Musztra za monety daje doświadczenie w walce: [[article:exp-combat|Doświadczenie w walce]]. Wyjątek to doskonalenie zawodu w Szkole Bizantyjczyków: [[article:trades|Zawody i szkoła]].',
           ],
         },
@@ -151,6 +188,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'Walka: cios wręcz, który zadał obrażenia, daje {{combat.fightMeleePerSecond}} pkt za każdą sekundę zamachu, a strzał {{combat.fightShotPerSecond}} pkt za każdą sekundę naciągania cięciwy. Wolna broń zbiera punkty w tym samym tempie co szybka, a łuk na sekundę daje mniej. Krótki Miecz Wikingów i włócznie Egipcjan tną szybciej, ale każdy ich cios płaci jak za pełny zamach, więc zbierają punkty szybciej.',
             'Ciosy i strzały w budynki, [[article:walls|palisady]] i [[article:vehicles|pojazdy]] dają {{combat.fightStructurePct}}% tego.',
+            'Zwierzęta uczą tylko do {{exp.animalFightPoints}} pkt: ciosy i strzały w nie oraz rany, które zadają. Dalej liczy się tylko walka z ludźmi.',
             'Przyjęte ciosy: ranny dostaje {{combat.fightTakenPerSecond}} pkt za każdą sekundę ciosu napastnika, czy to człowiek, zwierzę, wieża czy katapulta.',
             'Musztra: żołnierz, z bronią czy bez, płaci jedną [[good:coin|Monetę]] za {{coinDrill.termSeconds}} s ćwiczeń w twoich [[building:barracks|Koszarach]] i po ich końcu dostaje {{coinDrill.points}} pkt. Zaznacz żołnierzy i kliknij prawym przyciskiem własne Koszary.',
           ],

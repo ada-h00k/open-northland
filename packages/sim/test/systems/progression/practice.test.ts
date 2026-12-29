@@ -32,7 +32,7 @@ import {
 } from '../../../src/systems/index.js';
 import { practiseTrade } from '../../../src/systems/orders/education.js';
 import { settlerIdentity } from '../../../src/systems/readviews/index.js';
-import { harvestStrokesPerUnit } from '../../../src/systems/settlers/atomics/effects/goods/harvest.js';
+import { harvestUnitCost } from '../../../src/systems/settlers/atomics/effects/goods/harvest.js';
 import { planTraining, serveDrillRepetition } from '../../../src/systems/settlers/drives/training.js';
 import { withNationTraits } from '../../fixtures/content/nation.js';
 import { ctxOf, nextTickCtxOf } from '../../fixtures/context.js';
@@ -322,31 +322,23 @@ describe('practice in the work-efficiency experience', () => {
     expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(tenths % OUTPUT_TENTHS_PER_UNIT);
 
     const cutter = pupilOf(sim, WOODCUTTER);
-    const novice = harvestStrokesPerUnit(sim.world, ctxOf(sim), cutter, WOOD_GOOD);
+    const novice = harvestUnitCost(sim.world, ctxOf(sim), cutter, WOOD_GOOD).hundredths;
     setPractice(sim, cutter, WOODCUTTER, practiceCapPoints(STANDARD_PACE));
-    expect(harvestStrokesPerUnit(sim.world, ctxOf(sim), cutter, WOOD_GOOD)).toBeLessThan(novice);
+    expect(harvestUnitCost(sim.world, ctxOf(sim), cutter, WOOD_GOOD).hundredths).toBeLessThan(novice);
   });
 });
 
 describe('experiencePaysIn', () => {
-  it("pays a priest only in a nation with a house he crafts in, and never opens the school's practice", () => {
+  it("counts a priest's and a carrier's experience, neither of which a school practises", () => {
     const base = practiceContent();
-    const mills = base.buildings.flatMap((b) =>
-      b.workers.some((post) => post.jobType === CARPENTER) ? [b.typeId] : [],
-    );
-    const housesOf = (house: number[]) => ({ house, job: [], good: [] });
-    const content = {
+    const as = (id: string) => ({
       ...base,
-      jobs: base.jobs.map((job) => (job.typeId === CARPENTER ? { ...job, id: 'priest' } : job)),
-      tribes: base.tribes.map((tribe) => {
-        if (tribe.typeId === PRACTICE_TRIBE) return { ...tribe, permissions: housesOf(mills) };
-        return tribe.typeId === PLAIN_TRIBE ? { ...tribe, permissions: housesOf([]) } : tribe;
-      }),
-    };
-    expect(experiencePaysIn(content, CARPENTER, PRACTICE_TRIBE)).toBe(true);
-    expect(experiencePaysIn(content, CARPENTER, PLAIN_TRIBE)).toBe(false);
-    expect(experiencePaysIn(content, CARPENTER)).toBe(false);
-    expect(isPractisableTrade(content, CARPENTER)).toBe(false);
+      jobs: base.jobs.map((job) => (job.typeId === CARPENTER ? { ...job, id } : job)),
+    });
     expect(isPractisableTrade(base, CARPENTER)).toBe(true);
+    for (const id of ['priest', 'carrier', 'scout', 'hunter', 'trader']) {
+      expect(experiencePaysIn(as(id), CARPENTER)).toBe(true);
+      expect(isPractisableTrade(as(id), CARPENTER)).toBe(false);
+    }
   });
 });

@@ -7,9 +7,10 @@ import {
   heroOfComponents,
   ownerPlayerOf,
   type SnapshotEntity,
+  settlerSkillOf,
   storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
-import type { Comp, UnitPanelModelContext } from '../context.js';
+import { type Comp, playedJobIn, type UnitPanelModelContext } from '../context.js';
 import { blessesUnfed, kneelsToBless } from '../temple-fire.js';
 import { bodyEffects } from './body.js';
 import { ACTIVE_EFFECT_ORDER, type ActiveEffect, type ActiveEffectKind, effect } from './effect.js';
@@ -44,7 +45,11 @@ export function activeEffects(
   return effects.sort((a, b) => ACTIVE_EFFECT_ORDER.indexOf(a.kind) - ACTIVE_EFFECT_ORDER.indexOf(b.kind));
 }
 
-type Blesser = 'temple' | 'priest';
+/** What heals a person: a map-scripted temple or a priest, and the hitpoints a second it gives. */
+interface Blesser {
+  readonly by: 'temple' | 'priest';
+  readonly hp: number;
+}
 
 /** What of the person's seat or of an ally's heals him where he stands: a map-scripted temple or a priest at
  *  his blessing (the sim's `lifecycle/temple/`), or null. Reads the map's temples and priests alone. */
@@ -61,11 +66,23 @@ function blesserOf(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, ent: Sna
   const byTemple = entitiesWith(snapshot, 'TempleFire').some(
     (temple) => blessesUnfed(temple) && reaches(temple, systems.TEMPLE_AURA_RANGE),
   );
-  if (byTemple) return 'temple';
-  const byPriest = entitiesWith(snapshot, 'BlessingOil').some(
-    (priest) => kneelsToBless(priest) && reaches(priest, systems.BLESSING_RADIUS),
-  );
-  return byPriest ? 'priest' : null;
+  if (byTemple) return { by: 'temple', hp: systems.TEMPLE_AURA_HITPOINTS };
+  let hp = 0;
+  for (const priest of entitiesWith(snapshot, 'BlessingOil')) {
+    if (!kneelsToBless(priest)) continue;
+    const skill = priestPercent(ctx, priest);
+    if (reaches(priest, systems.blessingRadiusAt(skill))) hp += systems.blessingHitpointsAt(skill);
+  }
+  return hp > 0 ? { by: 'priest', hp } : null;
+}
+
+/** The experience percent `priest` blesses by, off his trade's general track. */
+function priestPercent(ctx: UnitPanelModelContext, priest: SnapshotEntity): number {
+  const jobType = playedJobIn(ctx, priest);
+  const track = ctx.jobExperience.find((t) => t.jobType === jobType && t.goodTypes.length === 0);
+  return track === undefined
+    ? 0
+    : systems.experiencePercent(settlerSkillOf(priest.components).get(track.typeId) ?? 0);
 }
 
 /** Whether the person's need bars change at all: a script or a hero's nature holds some still. */
@@ -89,10 +106,10 @@ function surplusEffect(pct: number): ActiveEffect {
 }
 
 /** A blessing at work on him, with what it does for Religion when `religion` moves. */
-function blessedEffect(by: Blesser, religion: boolean): ActiveEffect {
+function blessedEffect({ by, hp }: Blesser, religion: boolean): ActiveEffect {
   const copy = messages().hud.effects.blessed;
   const values = {
-    hp: by === 'temple' ? systems.TEMPLE_AURA_HITPOINTS : systems.BLESSING_HITPOINTS,
+    hp,
     max: systems.blessedHitpointCeiling(PERCENT),
     religion: (systems.NEED_SATED_UNITS * PERCENT) / systems.NEED_RESERVE_UNITS,
   };

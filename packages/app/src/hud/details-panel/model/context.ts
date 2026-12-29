@@ -79,9 +79,6 @@ export interface UnitPanelModelContext {
   /** The content weapon and armour types, so a group names the arms a scene stamped without a worn good. */
   readonly weapons?: readonly WeaponDef[] | undefined;
   readonly armor?: readonly ArmorDef[] | undefined;
-  /** The sim's test for a trade whose experience pays in a nation (`experiencePaysIn`). Absent = a priest's
-   *  never does. */
-  readonly experiencePaysIn?: ((jobType: number, tribe: number | undefined) => boolean) | undefined;
   /** The sim's livestock-workplace classification. Absent = no filtering. */
   readonly isLivestockWorkplace?: ((typeId: number) => boolean) | undefined;
   /** The sim's flag-trade test (`jobUsesWorkFlag`): a gatherer or a fisher, whose workplace pick also

@@ -258,7 +258,7 @@ export const WORLD: ArticleGroup = {
           list: [
             '„Zielmenge“ ist die Stückzahl, die du im Frachtraum haben willst. Die Summe der Zielmengen übersteigt die Kapazität nicht.',
             '„durch den Träger“: Ein Träger zieht den Karren und sucht die Ladung auf jeder Fahrt selbst aus. Zielmengen kannst du dann nicht einstellen.',
-            'Wer lädt, trägt je {{haul.carry}} Stück, ein ägyptischer Träger je {{haul.egyptCarry}} Stück einer Ware. Er sucht zuerst Ware bis {{vehicle.cargoSearch}} Hexfelder vom Karren, dann überall, wohin Wegweiser reichen.',
+            'Wer lädt, trägt je {{haul.carry}} Stück, ein erfahrener Träger je {{haul.pair}} Stück einer Ware. Er sucht zuerst Ware bis {{vehicle.cargoSearch}} Hexfelder vom Karren, dann überall, wohin Wegweiser reichen.',
             'Die Ware muss auf derselben Landmasse liegen wie der Karren oder das Schiff. Essen aus Wohnhäusern nimmt niemand.',
             'Senkst du die Zielmenge, kommt der Überschuss ins nächste Lagerhaus oder Hauptquartier mit Platz, bis {{vehicle.cargoSearch}} Hexfelder vom Karren. Gibt es keines, landet er am Boden.',
           ],
@@ -378,7 +378,7 @@ export const WORLD: ArticleGroup = {
     {
       id: 'fog',
       name: 'Nebel und Sicht',
-      lead: 'Der Kundschafter sieht {{vision.scout}} Hexfelder weit, das Hauptquartier {{vision.headquarters}}. Eine Baustelle sieht nichts.',
+      lead: 'Der Kundschafter sieht {{vision.scout}} Hexfelder weit, mit voller Erfahrung {{vision.scoutFull}}, das Hauptquartier {{vision.headquarters}}. Eine Baustelle sieht nichts.',
       blocks: [
         {
           h: 'Kartenmodi',
@@ -415,7 +415,7 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Wer', 'Sichtweite, Hexfelder'],
             rows: [
-              ['[[job:scout|Kundschafter]]', '{{vision.scout}}'],
+              ['[[job:scout|Kundschafter]]', '{{vision.scout}}-{{vision.scoutFull}}'],
               ['[[building:headquarters|Hauptquartier]]', '{{vision.headquarters}}'],
               ['Held', '{{vision.hero}}'],
               ['[[good:ship_small|Schiff]], [[good:ship_big|Großes Schiff]]', '{{vision.ship}}'],
@@ -435,7 +435,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'Ein sarazenischer [[job:scout|Kundschafter]] sieht {{nation.saracen.scoutSight}} Hexfelder weit: [[tribe:4|Sarazenen]].',
+          p: 'Ein sarazenischer [[job:scout|Kundschafter]] sieht {{nation.saracen.scoutSight}} Hexfelder weit, mit voller Erfahrung {{nation.saracen.scoutSightFull}}: [[tribe:4|Sarazenen]].',
           when: 'nation.saracen.scoutSight',
         },
       ],
@@ -448,6 +448,9 @@ export const WORLD: ArticleGroup = {
       blocks: [
         {
           p: 'Er setzt [[article:roads|Wegweiser]] ohne Material und übernimmt wilde Ochsen und Schafe, bei den Sarazenen auch Ziegen und Kamele, im Vorbeigehen: [[article:livestock|Viehzucht]]. Er kann über die ganze Karte gehen, Wegweiser schränken ihn nicht ein.',
+        },
+        {
+          p: 'Er sieht {{vision.scout}} Hexfelder weit und mit Erfahrung weiter, bis {{vision.scoutFull}}. Ihn lehren der Fußweg und das Aufstellen von Wegweisern: [[article:exp-work|Arbeitserfahrung]].',
         },
         {
           h: '„Kläre Gegend auf“',
@@ -726,9 +729,12 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 'Reichweite',
-                'Ein Priester sucht Soldaten bis {{blessing.range}} Hexfelder vom Tempel und segnet alle im Umkreis von {{blessing.radius}} Hexfeldern',
+                'Ein Priester sucht Soldaten bis {{blessing.range}} Hexfelder vom Tempel und segnet alle im Umkreis von {{blessing.radius}} Hexfeldern, mit voller Erfahrung {{blessing.radiusFull}}',
               ],
-              ['Gesundheit', '+{{blessing.health}} pro Sekunde, bis {{blessing.ceiling}}'],
+              [
+                'Gesundheit',
+                '+{{blessing.health}} pro Sekunde, von einem Priester mit voller Erfahrung +{{blessing.healthFull}}, bis {{blessing.ceiling}}',
+              ],
               [
                 'Religion',
                 '+{{blessing.pietyPct}}% pro Sekunde, wenn der Balken bis {{need.satedPct}}% steht',

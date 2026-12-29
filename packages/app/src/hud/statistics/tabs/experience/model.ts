@@ -7,6 +7,7 @@ import {
   systems,
   TICKS_PER_MINUTE,
 } from '@open-northland/sim';
+import { experienceGainLines } from '../../../experience-gain.js';
 import { PERCENT } from '../../percent.js';
 import type { SeatStatistics, StatisticsRange } from '../../reads.js';
 import type { SeatPerson } from '../../seat-people.js';
@@ -149,13 +150,14 @@ export interface ExperienceRow {
   /** Those who work it now: the trade's people, or for one of a trade's several materials those of them
    *  who have worked it. Ascending by id. */
   readonly people: readonly number[];
-  /** Their mean experience; null with nobody, or where no work reads it. */
+  /** Their mean experience; null with nobody. */
   readonly level: ExperienceLevel | null;
   /** How many of them read the most their nation does, past which experience gives no more. */
   readonly mastered: number;
+  /** The points the whole trade gained over the view. */
   readonly points: Split<PointSource>;
-  /** Whether the work reads the experience at all. */
-  readonly pays: boolean;
+  /** What the mean experience gives, its main effect first; empty with nobody. */
+  readonly gives: readonly string[];
   /** The goods it made over the view, the most first. */
   readonly goods: readonly GoodGain[];
   /** How much faster than a novice its stroke-counted work went, as a share; null for no such work. */
@@ -163,10 +165,12 @@ export interface ExperienceRow {
   readonly buildings: readonly ExperienceBuilding[];
 }
 
-/** The mean experience of some people in percent, and of its most: a nation may read more than 100. */
+/** The mean experience of some people in percent, and of its most: a nation may read more than 100; and in
+ *  points, none past full experience. */
 export interface ExperienceLevel {
   readonly percent: number;
   readonly full: number;
+  readonly points: number;
 }
 
 /** A building where a trade works or has worked. */
@@ -194,15 +198,24 @@ function mostOn(content: ContentSet, person: SeatPerson, track: HumanJobExperien
   return person.tribe === null ? PERCENT : systems.experienceMaxPctOf(content, person.tribe, track.jobType);
 }
 
+/** The points `person`'s skill on `track` holds, as his own panel shows them. */
+function pointsOn(person: SeatPerson, track: HumanJobExperienceType): number {
+  return Math.min(person.skill.get(track.typeId) ?? 0, systems.EXPERIENCE_MASTERY_XP) / POINT_XP;
+}
+
 function meanLevel(
   content: ContentSet,
   track: HumanJobExperienceType,
   people: readonly SeatPerson[],
 ): ExperienceLevel | null {
   if (people.length === 0) return null;
-  const mean = (of: typeof levelOn): number =>
-    people.reduce((sum, person) => sum + of(content, person, track), 0) / people.length;
-  return { percent: mean(levelOn), full: mean(mostOn) };
+  const mean = (of: (person: SeatPerson) => number): number =>
+    people.reduce((sum, person) => sum + of(person), 0) / people.length;
+  return {
+    percent: mean((person) => levelOn(content, person, track)),
+    full: mean((person) => mostOn(content, person, track)),
+    points: mean((person) => pointsOn(person, track)),
+  };
 }
 
 function goodsOf(stats: ExperienceStats, track: number): GoodGain[] {
@@ -326,21 +339,18 @@ export function experienceRows(
       (source) => grown(stats, stats.history[POINT_FLOWS[source]].get(track.typeId)) / POINT_XP,
     );
     if (splitTotal(points) <= 0 && (working.length === 0 || severalTracks(content, track))) continue;
-    const pays =
-      systems.experiencePaysIn(content, track.jobType) ||
-      working.some(
-        (person) => person.tribe !== null && systems.experiencePaysIn(content, track.jobType, person.tribe),
-      );
+    const level = meanLevel(content, track, working);
+    // A seat's people may be of several nations: the reading of the first stands for all.
+    const tribe = content.tribes.find((row) => row.typeId === working[0]?.tribe);
     rows.push({
       track: track.typeId,
       name: trackName(track, naming),
       people: working.map((person) => person.id),
-      level: pays ? meanLevel(content, track, working) : null,
-      mastered: pays
-        ? working.filter((person) => levelOn(content, person, track) >= mostOn(content, person, track)).length
-        : 0,
+      level,
+      mastered: working.filter((person) => levelOn(content, person, track) >= mostOn(content, person, track))
+        .length,
       points,
-      pays,
+      gives: level === null ? [] : experienceGainLines(track, tribe, level.percent),
       goods: goodsOf(stats, track.typeId),
       faster: fasterOf(stats, track.typeId),
       buildings:

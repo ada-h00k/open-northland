@@ -1,34 +1,29 @@
-// Job efficiency: how a worker's experience percent and worn tool turn into strokes and build steps.
-// Original behavior throughout; every division truncates.
+// Job efficiency: how a worker's experience percent and worn tool turn into strokes and build steps. Our rule,
+// a departure from the original, whose divisions truncate and leave stretches of experience that change nothing:
+// he works `tool * (1 + experience)` times as fast as a bare-handed novice, counted in hundredths of a stroke,
+// and what a finished unit leaves over goes toward his next (`credit.ts`).
 
 const PERCENT = 100;
+
+/** The parts a stroke and a building step are counted in. */
+export const STROKE_HUNDREDTHS = 100;
 
 /** The experience percent of a worker who has learned nothing yet. */
 export const NOVICE_EXPERIENCE_PCT = 0;
 
-/** Experience percent that saves one stroke per unit: a master saves five. */
-export const EXPERIENCE_PCT_PER_SAVED_STROKE = 20;
-
-/**
- * Strokes (chops, strikes, casts) one unit costs a worker: the trade's base count, divided by the tool's
- * work factor, less one stroke per twenty experience percent, never below one. A master with an iron tool
- * clears a ten-stroke unit in one.
- */
-export function strokesPerUnit(base: number, experiencePct: number, toolWorkFactorPct: number): number {
-  const withTool = Math.trunc((base * PERCENT) / toolWorkFactorPct);
-  return Math.max(1, withTool - Math.trunc(experiencePct / EXPERIENCE_PCT_PER_SAVED_STROKE));
+/** Hundredths of a stroke (a chop, a strike, a cast) one unit costs a worker: the trade's `base` count over his
+ *  tool's work factor and his experience, never below a whole stroke. */
+export function unitStrokeHundredths(base: number, experiencePct: number, toolWorkFactorPct: number): number {
+  const novice = base * STROKE_HUNDREDTHS * PERCENT * PERCENT;
+  return Math.max(STROKE_HUNDREDTHS, Math.floor(novice / (toolWorkFactorPct * (PERCENT + experiencePct))));
 }
 
-/** The percent a bare-handed novice's build swing is worth: one step, and a second from 50 percent
- *  experience on. */
-const BUILD_SWING_BASE_PCT = 150;
+/** The whole strokes a unit of `hundredths` takes a worker who has `spare` hundredths of a stroke done. */
+export function strokesPerUnit(hundredths: number, spare = 0): number {
+  return Math.max(1, Math.ceil((hundredths - spare) / STROKE_HUNDREDTHS));
+}
 
-/**
- * Construction steps one hammer swing installs: `(150 + experience percent)`, scaled by the tool's work
- * factor, in whole hundreds. One or two steps bare-handed, up to three with a wooden tool, two to four
- * with an iron one.
- */
-export function buildStepsPerSwing(experiencePct: number, toolWorkFactorPct: number): number {
-  const scaled = Math.trunc(((BUILD_SWING_BASE_PCT + experiencePct) * toolWorkFactorPct) / PERCENT);
-  return Math.trunc(scaled / PERCENT);
+/** Hundredths of a construction step one hammer swing is worth: a whole step to a bare-handed novice. */
+export function swingStepHundredths(experiencePct: number, toolWorkFactorPct: number): number {
+  return Math.floor(((PERCENT + experiencePct) * toolWorkFactorPct) / PERCENT);
 }

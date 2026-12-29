@@ -1,4 +1,5 @@
-import { formatMessage, messages } from '@open-northland/i18n';
+import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
+import { systems } from '@open-northland/sim';
 import { GLYPH } from '@open-northland/ui/icons';
 import {
   button,
@@ -20,6 +21,7 @@ import {
   type SettlerPanelModel,
   type UnlockProgressRowModel,
 } from '../../details-panel/model/index.js';
+import { formatTradePoints, tradeFigures } from '../../experience-gain.js';
 
 /** The fight row's tooltip: its share, then each bonus it buys, one to a line. */
 function fightTooltip(fight: FightRowModel): string {
@@ -41,7 +43,6 @@ function defenceTooltip(defence: DefenceRowModel): string {
 
 export function trainedRow(row: ExperienceRowModel): LedgerModel {
   const copy = messages().hud.settlerPanel;
-  const repeats = String(row.repeats);
   // School practice reads as its percent, the break before the next session beside it.
   if (row.practice !== null) {
     const { pct, breakMinutes } = row.practice;
@@ -77,18 +78,23 @@ export function trainedRow(row: ExperienceRowModel): LedgerModel {
       value: [{ text: `${row.defence.sharePct}%` }],
     };
   }
+  if (row.trade !== null) {
+    const { points, percent, gain } = row.trade;
+    return {
+      label: row.label,
+      tooltip: [formatMessage(copy.tradeShare, tradeFigures(row.trade)), ...gain].join('\n'),
+      value: [{ text: pointsOfFull(points) }, { text: `${percent}%`, tone: 'bonus' }],
+    };
+  }
   return {
     label: row.label,
-    tooltip:
-      row.bonusPct === null
-        ? formatMessage(copy.repeats, { count: row.repeats })
-        : formatMessage(copy.repeatsBonus, { count: row.repeats, bonus: row.bonusPct }),
-    value:
-      row.bonusPct === null
-        ? [{ text: repeats }]
-        : [{ text: repeats }, { text: `+${row.bonusPct}%`, tone: 'bonus' }],
+    tooltip: formatMessage(copy.repeats, { count: row.repeats }),
+    value: [{ text: String(row.repeats) }],
   };
 }
+
+const pointsOfFull = (points: number): string =>
+  `${formatTradePoints(points)} / ${formatNumber(systems.EXPERIENCE_MASTERY_POINTS)}`;
 
 function unlockRow(row: UnlockProgressRowModel): LedgerModel {
   return {

@@ -14,8 +14,8 @@ import { scanGround, zoneGridOf } from './ground.js';
 import { scanSeatStarts } from './seats.js';
 import { scanLivestock, scanPredators } from './wildlife.js';
 
-/** The brief's zone edge in half-cell nodes (authored, untuned): close to the scout's 30-node sight, so a
- *  zone is about what one look from inside it covers. */
+/** The brief's zone edge in half-cell nodes (authored, untuned): a little past the scout's 25-node sight,
+ *  so one look from the middle of a zone covers it. */
 const BRIEF_ZONE_NODES = 32;
 
 /**

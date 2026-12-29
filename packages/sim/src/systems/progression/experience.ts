@@ -9,6 +9,7 @@ import {
   PERSONAL_FIGHT_TRACK,
 } from '@open-northland/data';
 import {
+  AnimalForm,
   hasMissionBehaviour,
   isWildlife,
   noteSettlerProgress,
@@ -19,7 +20,7 @@ import {
 import { contentIndex } from '../../core/content-index.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
-import type { SystemContext } from '../context.js';
+import type { ContentContext, SystemContext } from '../context.js';
 import {
   carriedExperienceRaise,
   raisedExperience,
@@ -60,7 +61,7 @@ export function trackFor(
 
 /**
  * A novice's strokes per unit for this `(job, good)` pairing: the track's `baserepeatcounter`, the base
- * that `strokesPerUnit` cuts down by experience and tool. A pairing no track covers costs the record
+ * that `unitStrokeHundredths` cuts down by experience and tool. A pairing no track covers costs the record
  * default, as in the original. Never below one stroke.
  */
 export function workRepeatsFor(ctx: SystemContext, jobType: number | null, goodType: number): number {
@@ -110,10 +111,23 @@ export function craftWorkShare(craftTicks: number, carriedUnits: number): WorkSh
   };
 }
 
-/** A unit that took `strokes` of a trade whose novice needs `baseStrokes`: each stroke teaches the same,
- *  so a worker whose skill or tool saves strokes learns no faster per minute. Our rule. */
-export function strokeWorkShare(strokes: number, baseStrokes: number): WorkShare {
-  return { numerator: strokes, denominator: Math.max(1, baseStrokes) };
+/** The work behind a unit worked off a node or out of the water. */
+export interface StrokedUnit {
+  /** The strokes it took, and those it takes a bare-handed novice. */
+  readonly strokes: number;
+  readonly baseStrokes: number;
+  readonly strokeTicks: number;
+  /** The ticks no skill shortens: carrying it home ({@link CARRIED_UNIT_WORK_TICKS} a unit) and the like. */
+  readonly restTicks: number;
+}
+
+/** The share of a novice's unit that a unit teaches, by the ticks behind each: a worker whose skill or tool
+ *  saves strokes learns no faster and no slower per minute. Our rule. */
+export function strokeWorkShare({ strokes, baseStrokes, strokeTicks, restTicks }: StrokedUnit): WorkShare {
+  return {
+    numerator: strokes * strokeTicks + restTicks,
+    denominator: Math.max(1, Math.max(1, baseStrokes) * strokeTicks + restTicks),
+  };
 }
 
 export function grantWorkExperience(
@@ -174,11 +188,11 @@ function sharedXp(xp: number, share: WorkShare): number {
 }
 
 /**
- * One stroke of a ware that takes many, on the general track of `settler`'s trade: its `share` of skill,
- * while the unlocks count every stroke as a work. A carried raise adds to the skill alone and wears by it,
- * or a single ware would use up many works' worth.
+ * A part of a work, on the general track of `settler`'s trade: a stroke of a ware that takes many, a stretch
+ * of a scout's walk. It teaches its `share` of skill, while the unlocks count it as a work. A carried raise
+ * adds to the skill alone and wears by it, or a single ware would use up many works' worth.
  */
-export function grantStrokeOfWare(world: World, ctx: SystemContext, settler: Entity, share: WorkShare): void {
+export function grantPartialWork(world: World, ctx: SystemContext, settler: Entity, share: WorkShare): void {
   const job = personJobOf(world, ctx.content, settler);
   const track = job === null ? undefined : generalTrackFor(ctx, job);
   if (track === undefined) return;
@@ -286,7 +300,7 @@ const RAW_EXPERIENCE_FACTOR = 1;
 
 /** A job's general (no-good) experience track, or `undefined` when the job trains none; unlike
  *  {@link trackFor} it never resolves a good-specific track. */
-export function generalTrackFor(ctx: SystemContext, jobType: number): HumanJobExperienceType | undefined {
+export function generalTrackFor(ctx: ContentContext, jobType: number): HumanJobExperienceType | undefined {
   return ctx.content.jobExperience.find((t) => t.jobType === jobType && t.goodTypes.length === 0);
 }
 
@@ -336,12 +350,14 @@ export function grantCarryExperience(world: World, ctx: SystemContext, settler: 
     accrueGeneralTrack(world, ctx, settler, s.jobType);
 }
 
-/** The trader's twin of {@link grantCarryExperience}: one landed cart delivery accrues the `trader
- *  general` track (reading: the original's trader gains job experience on each delivery). */
-export function grantTradeExperience(world: World, ctx: SystemContext, settler: Entity): void {
-  const s = world.tryGet(settler, Settler);
-  if (s !== undefined && s.jobType !== null && isTraderJob(ctx.content, s.jobType))
-    accrueGeneralTrack(world, ctx, settler, s.jobType);
+/** What a deal struck at a market teaches its trader. */
+const DEAL_SHARE: WorkShare = { numerator: 1, denominator: 2 };
+
+/** Teach `merchant` by a deal he struck at a market. A trader on a route learns from the way instead
+ *  (`walk-learning.ts`), whatever he trades at its ends. Owner's ruling. */
+export function grantDealExperience(world: World, ctx: SystemContext, merchant: Entity): void {
+  if (isTraderJob(ctx.content, world.tryGet(merchant, Settler)?.jobType ?? null))
+    grantPartialWork(world, ctx, merchant, DEAL_SHARE);
 }
 
 /**
@@ -403,9 +419,22 @@ export function fightUnitsPerClipTick(rate: FightPointsRate): number {
 /** How a landed blow was delivered, which picks its striker's blow-time rate. */
 export type FightBlowDelivery = 'melee' | 'shot';
 
-/** What a landed blow struck: a person or an animal, or a structure (a building, a wall or palisade
- *  piece, a vehicle). */
-export type FightBlowTarget = 'living' | 'structure';
+/** What a landed blow struck: a person, a monster or a person in animal form (`living`), a wild or tame animal,
+ *  or a structure (a building, a wall or palisade piece, a vehicle). */
+export type FightBlowTarget = 'living' | 'animal' | 'structure';
+
+/** What kind of body `target`, no structure, is to who strikes it or is struck by it. */
+export function fightBodyOf(world: World, target: Entity): 'living' | 'animal' {
+  return isWildlife(world, target) && !world.has(target, AnimalForm) ? 'animal' : 'living';
+}
+
+/** The fight points animals teach a person at most; past them only a fight with people does. Owner's ruling:
+ *  as far as the coin drill takes most nations. */
+export const ANIMAL_FIGHT_POINTS_LIMIT = 50;
+
+function personalFightLimit(against: FightBlowTarget): number {
+  return against === 'animal' ? fightUnitsOfPoints(ANIMAL_FIGHT_POINTS_LIMIT) : FIGHT_EXPERIENCE_FULL_UNITS;
+}
 
 /**
  * Our rule: a blow or shot that lands on a structure earns its striker a quarter of what the same blow
@@ -418,7 +447,7 @@ export const STRUCTURE_BLOW_SHARE = { numerator: 1, denominator: 4 } as const;
 /** The stored units a whole attack clip of `clipTicks` at `rate` earns its striker on `target`. */
 function strikerFightUnits(rate: FightPointsRate, clipTicks: number, target: FightBlowTarget): number {
   const units = clipTicks * fightUnitsPerClipTick(rate);
-  if (target === 'living') return units;
+  if (target !== 'structure') return units;
   return Math.floor((units * STRUCTURE_BLOW_SHARE.numerator) / STRUCTURE_BLOW_SHARE.denominator);
 }
 
@@ -465,11 +494,17 @@ function nationFightUnits(units: number, pct: number): number {
 }
 
 /** Accrue this blow's `units` on settler `e`'s personal counter, scaled by his nation's
- *  `fightExperiencePct` ({@link nationFightUnits}). */
-function accruePersonalFight(world: World, ctx: SystemContext, e: Entity, units: number): void {
+ *  `fightExperiencePct` ({@link nationFightUnits}), as far as fighting `against` such a body takes it. */
+function accruePersonalFight(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  units: number,
+  against: FightBlowTarget,
+): void {
   const tribe = world.get(e, Settler).tribe;
   const gain = nationFightUnits(units, fightExperiencePctOf(ctx.content, tribe));
-  accrueFight(world, ctx, e, FIGHT_EXPERIENCE_TYPE.PERSONAL, gain, FIGHT_EXPERIENCE_FULL_UNITS);
+  accrueFight(world, ctx, e, FIGHT_EXPERIENCE_TYPE.PERSONAL, gain, personalFightLimit(against));
 }
 
 /** The rated uses of a carried raise (the parchment's {@link carriedExperienceRaise}) that each stored fight
@@ -507,6 +542,7 @@ function accrueFight(
   limit: number,
 ): void {
   const held = world.tryGet(e, SettlerProgress)?.experience.get(counter) ?? 0;
+  if (held >= limit) return; // past what this fight teaches: a gain under the limit would take from him
   accrueRaised(world, ctx, e, counter, slowedFightUnits(units, held), limit, RAISE_USES_PER_FIGHT_UNIT);
 }
 
@@ -531,7 +567,8 @@ function earnsFightExperience(world: World, ctx: SystemContext, e: Entity): bool
  * per hit under {@link CATAPULT_EXPERIENCE_MAX}; the personal counter gains the blow time of `clipTicks`,
  * the attacker's own attack clip, at the `delivery`'s rate and the `target`'s share
  * ({@link strikerFightUnits}), cut to this blow's `share` of the clip and slowed by what it holds
- * ({@link slowedFightUnits}), under {@link FIGHT_EXPERIENCE_FULL_UNITS}. A carried raise adds to either.
+ * ({@link slowedFightUnits}), under {@link FIGHT_EXPERIENCE_FULL_UNITS}, or off an animal under
+ * {@link ANIMAL_FIGHT_POINTS_LIMIT}. A carried raise adds to either.
  */
 export function grantFightExperience(
   world: World,
@@ -563,17 +600,19 @@ export function grantFightExperience(
       ctx,
       attacker,
       sharedFightUnits(strikerFightUnits(rate, clipTicks, target), share),
+      target,
     );
   }
 }
 
-/** Grant person `victim` the personal fight XP of a blow that wounded him: his `share` of the blow time of
- *  `clipTicks`, the attacker's attack cadence, at {@link BLOW_TAKEN_POINTS_RATE}, slowed by what he
- *  holds. */
+/** Grant person `victim` the personal fight XP of a blow of `attacker` that wounded him: his `share` of the blow
+ *  time of `clipTicks`, the attacker's attack cadence, at {@link BLOW_TAKEN_POINTS_RATE}, slowed by what he
+ *  holds, and off an animal under {@link ANIMAL_FIGHT_POINTS_LIMIT}. */
 export function grantBlowTakenExperience(
   world: World,
   ctx: SystemContext,
   victim: Entity,
+  attacker: Entity,
   clipTicks: number,
   share: BlowShare,
 ): void {
@@ -583,6 +622,7 @@ export function grantBlowTakenExperience(
     ctx,
     victim,
     sharedFightUnits(clipTicks * fightUnitsPerClipTick(BLOW_TAKEN_POINTS_RATE), share),
+    fightBodyOf(world, attacker),
   );
 }
 

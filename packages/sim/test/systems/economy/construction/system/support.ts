@@ -361,7 +361,7 @@ export function tooledBuilderContent(): ContentSet {
         atomics: {},
         productionInputs: [],
         classification: { producedOnMap: false, producedInHouse: true, inputGood: false },
-        equip: { category: 'tool', wears: true, productionBonusPct: 70, workFactorPct: 175, uses: 100 },
+        equip: { category: 'tool', wears: true, productionBonusPct: 70, workFactorPct: 200, uses: 100 },
       },
     ],
     jobExperience: [

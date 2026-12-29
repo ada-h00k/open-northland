@@ -21,13 +21,40 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: '表中按每份{{exp.standardWorkSeconds}}秒的一般工作計算。其他工作的增長速度不同，見下表。[[article:gathering|採集]]時經驗減少每份的敲擊次數。在工坊和屠宰時，經驗會增加額外產量：到100%時，每批多出{{exp.masteryBonusUnits}}份。在[[job:farmer|農夫]]和[[job:herb_mush_guy|草藥師]]的田裡，經驗的百分比就是收成翻倍的機率：到100%時，每塊收割的田都收雙份。經驗與工具的配合見[[article:tools|工具]]。建造見[[article:construction|建造、升級與修理]]。',
+          p: '表中按每份{{exp.standardWorkSeconds}}秒的一般工作計算。其他工作的增長速度不同，見下面的表。每個百分點都有用：做完一份後剩下的零頭算進下一份。',
         },
         {
-          p: '[[good:mushroom|蘑菇]]一下就能採起，沒有可以少敲的次數。這裡經驗的百分比就是得到第二個蘑菇的機率，第二個掉在地上。[[job:collector|採集者]]先送走第一個，再回來撿第二個。',
+          h: '滿經驗帶來什麼',
         },
         {
-          p: '選中自己的居民時會看到職業星標。他在本職業最好的技能達到{{star.step}}%時出現，每{{star.step}}%變大一級，到{{star.full}}%為止。搬運工沒有星標。',
+          table: {
+            head: ['職業', '到100%時'],
+            rows: [
+              ['[[job:collector|採集者]]、[[job:builder|建築工人]]', '工作速度加倍'],
+              ['[[good:mushroom|蘑菇]]', '每次採摘都多得一個蘑菇'],
+              ['[[job:fisher|漁夫]]', '捕魚速度加倍，每{{exp.secondFishIn}}次捕獲多得一條魚'],
+              ['[[job:farmer|農夫]]、[[job:herb_mush_guy|草藥師]]', '每塊田都收雙份'],
+              ['工坊、屠宰', '每批多出{{exp.masteryBonusUnits}}份'],
+              ['[[job:hunter|獵人]]', '每頭獵物多得{{wild.skillCadaver}}%'],
+              ['[[job:carrier|搬運工]]', '每趟都一次搬{{haul.pair}}份'],
+              [
+                '[[job:trader|商人]]',
+                '在車和自己的建築之間一次搬{{haul.pair}}份，在市集每次交談成交{{haul.pair}}筆',
+              ],
+              ['[[job:scout|偵察兵]]', '能看{{vision.scoutFull}}格，而不是{{vision.scout}}格'],
+              [
+                '[[job:priest|祭司]]',
+                '為周圍{{blessing.radiusFull}}格賜福，而不是{{blessing.radius}}格，每秒給{{blessing.healthFull}}點生命值，而不是{{blessing.health}}點',
+              ],
+            ],
+            foot: '一半的經驗帶來其中的一半，例如每兩塊田有一塊收雙份。經驗與工具的配合見[[article:tools|工具]]。建造見[[article:construction|建造、升級與修理]]。',
+          },
+        },
+        {
+          p: '第二個[[good:mushroom|蘑菇]]掉在地上，第二條魚留在岸邊。[[job:collector|採集者]]和漁夫先送走第一份，再回來取第二份，除非別人已經撿走。魚群只少一條魚。',
+        },
+        {
+          p: '選中自己的居民時會看到職業星標。他在本職業最好的技能達到{{star.step}}%時出現，每{{star.step}}%變大一級，到{{star.full}}%為止。',
         },
         {
           p: '[[tribe:2|法蘭克人]]在作坊裡的經驗最高可達{{nation.frank.workshopMaxPct}}%，而不是100%，加成最高為每週期+{{nation.frank.workshopMaxBonusUnits}}件。所需的工作量和別人一樣。超出正常水準的部分隨工作均勻增長：起初很小，滿經驗時才全部到手。解鎖新職業的經驗和別人漲得一樣快。',
@@ -40,33 +67,35 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['工作', '按什麼計', '到一半（{{exp.quotedPct}}%）', '到100%'],
             rows: [
-              ['木材', '砍樹的一下', '{{exp.wood.strokesQuoted}}', '{{exp.wood.strokesFull}}'],
+              ['木材', '工作分鐘', '{{exp.wood.minutesQuoted}}', '{{exp.wood.minutesFull}}'],
               [
                 '黏土、毛石、鐵礦、金礦',
-                '敲一下',
-                '{{exp.craft.strokesQuoted}}',
-                '{{exp.craft.strokesFull}}',
+                '工作分鐘',
+                '{{exp.craft.minutesQuoted}}',
+                '{{exp.craft.minutesFull}}',
               ],
-              ['捕魚', '拋一次竿', '{{exp.fish.strokesQuoted}}', '{{exp.fish.strokesFull}}'],
-              ['狩獵', '從屍體上取一份', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
-              [
-                '蘑菇、草藥、小麥、屠宰',
-                '一個蘑菇、收割一塊田、一頭牲畜',
-                '{{exp.pick.repeatsQuoted}}',
-                '{{exp.pick.repeatsFull}}',
-              ],
+              ['捕魚', '工作分鐘', '{{exp.fish.minutesQuoted}}', '{{exp.fish.minutesFull}}'],
               ['工坊', '工作分鐘', '{{exp.workshop.minutesQuoted}}', '{{exp.workshop.minutesFull}}'],
-              ['建造、修理', '在工地上敲一錘', '{{exp.build.repeatsQuoted}}', '{{exp.build.repeatsFull}}'],
+              ['偵察、商人的路線', '行走分鐘', '{{exp.walk.minutesQuoted}}', '{{exp.walk.minutesFull}}'],
+              [
+                '草藥、小麥、屠宰、狩獵',
+                '收割一塊田、屠宰一頭牲畜、從屍體上取一份',
+                '{{exp.field.repeatsQuoted}}',
+                '{{exp.field.repeatsFull}}',
+              ],
+              ['蘑菇', '一個蘑菇', '{{exp.pick.repeatsQuoted}}', '{{exp.pick.repeatsFull}}'],
+              ['建造、修理', '敲一錘', '{{exp.build.repeatsQuoted}}', '{{exp.build.repeatsFull}}'],
+              ['搬運', '運送一次', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: '後兩列數的是敲擊、拋竿、份數、工作分鐘或錘擊。從{{build.bareGainPct}}%起，無工具的[[job:builder|建築工人]]每份材料的敲擊數減半。在居民面板的「經驗」頁裡，每項技能有自己的一行：做過幾次，帶來多少加成。',
+            foot: '一分鐘工作指敲擊或拋竿的時間，每份送回家的貨物再加{{exp.carrySeconds}}秒。在居民面板的「經驗」頁裡，每項技能有自己的一行：已得點數和滿點數、百分比，提示中寫明它帶來什麼。',
           },
         },
         {
           p: '在工坊裡，一份產品教的經驗與它花的工作時間相當：製作週期，加上每份原料和運出成品各{{exp.carrySeconds}}秒。所以用一個蘑菇做的[[good:holy_oil|油]]比用七樣原料做的[[good:potion_heal_big|治療藥水]]教得少，但按工作分鐘算差不多。載具每敲一鎚都教一點，總共與同樣費時的產品大致相當。',
         },
         {
-          p: '採集木材、黏土、毛石和礦石以及捕魚時，每敲一下、每拋一次竿都長經驗。熟練工每份敲得少，所以每份得的經驗少，但每分鐘工作得的一樣多。',
+          p: '採集木材、黏土、毛石和礦石以及捕魚時，經驗按工作時間計算。技能和更好的工具讓每份更快做完，所以每份學到的少一些，但每分鐘學到的一樣多。[[job:builder|建築工人]]每敲一錘都學到東西，一段道路或柵欄教給他的，與在建築上做同樣久的活一樣多。',
         },
         {
           p: '新職業由另一職業的經驗解鎖，採集則由某種材料的經驗解鎖：農業解鎖[[job:miller|磨坊工]]，採集 - 木材解鎖[[job:joiner|木匠]]。對解鎖條件來說，每份都算一樣，不管它的工作花多久。條件見[[article:trades|職業與學校]]。換職業不丟經驗。',
@@ -82,14 +111,14 @@ export const EXPERIENCE: ArticleGroup = {
           ],
         },
         {
-          h: '不加快工作的經驗',
+          h: '其他職業如何累積經驗',
         },
         {
           list: [
-            '[[job:carrier|搬運工]]累積「搬運」。它不會加快工作，但運送{{exp.carrierTrader}}次解鎖[[job:trader|商人]]。',
-            '商人每卸1份、在市集每成交一筆都累積「貿易」，但貿易沒有任何效果。',
-            '[[job:priest|祭司]]的經驗不影響賜福，只在[[building:work_pyramid|賽特金字塔]]裡有用：經驗豐富的祭司用同樣的油能得到更多[[good:wrath_of_set|賽特之怒]]。',
-            '[[job:scout|偵察兵]]、[[job:woman|婦女]]和兒童不累積經驗。',
+            '[[job:carrier|搬運工]]每次運送都累積經驗，運送{{exp.carrierTrader}}次解鎖[[job:trader|商人]]。',
+            '偵察兵靠行走和豎立路標累積經驗，每行走一分鐘最多算一個路標。商人靠走自己的路線累積經驗，不論在那裡買賣什麼；在市集則靠每一筆成交。',
+            '[[job:priest|祭司]]靠賜福、把油送進自己的神廟和獻祭累積經驗。經驗豐富的祭司每次獻祭得到更多恩典，在[[building:work_pyramid|賽特金字塔]]裡用同樣的油能得到更多[[good:wrath_of_set|賽特之怒]]。',
+            '[[job:woman|婦女]]和兒童不累積經驗。',
             '種植、澆水、[[building:school|學校]]和[[building:barracks|兵營]]的訓練都不給經驗。用金幣操練會給戰鬥經驗：[[article:exp-combat|戰鬥經驗]]。例外是在拜占庭人的學校精進職業：[[article:trades|職業與學校]]。',
           ],
         },
@@ -146,6 +175,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             '戰鬥：造成傷害的近戰攻擊按揮擊的時長每秒得 {{combat.fightMeleePerSecond}} 點，射擊按拉弓的時長每秒得 {{combat.fightShotPerSecond}} 點。慢武器和快武器漲得一樣快，弓每秒得點較少。維京人的短劍和埃及人的矛出手更快，但每次攻擊仍按完整的揮擊計點，所以漲得更快。',
             '打在建築、[[article:walls|柵欄]]和[[article:vehicles|載具]]上的攻擊和射擊只得其中的 {{combat.fightStructurePct}}%。',
+            '動物最多只能讓人練到{{exp.animalFightPoints}}點：對牠們的攻擊和射擊，以及牠們造成的傷。再往上只有與人交戰才算數。',
             '受到攻擊：被任何對手打傷的人，無論對手是人、野獸、塔樓還是投石機，都按對手一擊的時間每秒得 {{combat.fightTakenPerSecond}} 點。',
             '金幣操練：士兵，無論有沒有武器，花一枚[[good:coin|金幣]]在你的[[building:barracks|兵營]]裡操練 {{coinDrill.termSeconds}} 秒，練完得 {{coinDrill.points}} 點。選中士兵後右鍵點擊自己的兵營。',
           ],

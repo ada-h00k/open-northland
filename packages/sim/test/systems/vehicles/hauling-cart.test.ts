@@ -25,6 +25,7 @@ import { fx, nodeOfPosition, playerCommand, Simulation } from '../../../src/inde
 import { hexDistance } from '../../../src/nav/halfcell.js';
 import { vehicleBlockedCells } from '../../../src/systems/footprint/index.js';
 import { reap } from '../../../src/systems/lifecycle/death.js';
+import { PAIR_UNITS } from '../../../src/systems/progression/index.js';
 import { atomicDuration } from '../../../src/systems/readviews/animations.js';
 import { settlerIdentity } from '../../../src/systems/readviews/index.js';
 import { MEAL_UNITS } from '../../../src/systems/settlers/atomics/effects/goods/index.js';
@@ -43,7 +44,7 @@ import { createVehicle, removeVehicle } from '../../../src/systems/vehicles/inde
 import { placing } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { PAIR_UNITS, pairCarryContent } from '../../fixtures/pair-carry.js';
+import { practisedLifter } from '../../fixtures/pair-lift.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 import { utilityContent, WAREHOUSE, WATER, WELL } from '../economy/production/utility-content.js';
 
@@ -256,10 +257,11 @@ describe('hauling with the cart', () => {
     expect(s.world.has(porter, Carrying)).toBe(false);
   });
 
-  it("lifts a nation's pair of one good by hand, a unit a bend", () => {
-    const s = sim(5, false, pairCarryContent(testContent(), VIKING));
+  it('lifts a practised pair of one good by hand, a unit a bend', () => {
+    const s = sim();
     const hq = placeHouse(s, HQ_AT);
     const porter = spawnCarrier(s);
+    practisedLifter(s, porter);
     s.world.add(porter, JobAssignment, { workplace: hq });
     dropPile(s, WOOD, PILE_AT, PILE_UNITS);
     expect(runUntil(s, TRIP_TICKS, () => s.world.has(porter, Carrying))).toBeGreaterThan(0);
@@ -438,14 +440,15 @@ describe('the cart leaving on its own', () => {
 
 describe('the cart as a work tool', () => {
   it.each([
-    ['a unit', 1, testContent()],
-    ["a nation's pair", PAIR_UNITS, pairCarryContent(testContent(), VIKING)],
+    ['a unit', 1, false],
+    ['a practised pair', PAIR_UNITS, true],
   ])(
     'lifts a pile into the cart beside it, and carries %s a lift from the cart through the store door',
-    (_, hands, content) => {
-      const s = sim(5, false, content);
+    (_, hands, practised) => {
+      const s = sim();
       const hq = placeHouse(s, HQ_AT);
       const { porter, cart } = postedPorterWithCart(s, hq);
+      if (practised) practisedLifter(s, porter);
       expect(runUntil(s, TAKE_TICKS, () => s.world.get(porter, HaulingCart).taken)).toBeGreaterThan(0);
       dropPile(s, WOOD, PILE_AT, PILE_UNITS);
       const identity = settlerIdentity(s.world, s.content, porter);

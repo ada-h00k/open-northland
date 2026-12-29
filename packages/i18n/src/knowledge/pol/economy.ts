@@ -90,36 +90,30 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['Doświadczenie', 'Bez narzędzia', 'Drewniane', 'Żelazne'],
             rows: [
-              ['0-9%', '{{build.perUnit.0.bare}}', '{{build.perUnit.0.wooden}}', '{{build.perUnit.0.iron}}'],
+              ['0%', '{{build.perUnit.0.bare}}', '{{build.perUnit.0.wooden}}', '{{build.perUnit.0.iron}}'],
               [
-                '10-21%',
-                '{{build.perUnit.10.bare}}',
-                '{{build.perUnit.10.wooden}}',
-                '{{build.perUnit.10.iron}}',
+                '25%',
+                '{{build.perUnit.25.bare}}',
+                '{{build.perUnit.25.wooden}}',
+                '{{build.perUnit.25.iron}}',
               ],
               [
-                '22-49%',
-                '{{build.perUnit.22.bare}}',
-                '{{build.perUnit.22.wooden}}',
-                '{{build.perUnit.22.iron}}',
-              ],
-              [
-                '50-78%',
+                '50%',
                 '{{build.perUnit.50.bare}}',
                 '{{build.perUnit.50.wooden}}',
                 '{{build.perUnit.50.iron}}',
               ],
               [
-                '79-89%',
-                '{{build.perUnit.79.bare}}',
-                '{{build.perUnit.79.wooden}}',
-                '{{build.perUnit.79.iron}}',
+                '75%',
+                '{{build.perUnit.75.bare}}',
+                '{{build.perUnit.75.wooden}}',
+                '{{build.perUnit.75.iron}}',
               ],
               [
-                '90-100%',
-                '{{build.perUnit.90.bare}}',
-                '{{build.perUnit.90.wooden}}',
-                '{{build.perUnit.90.iron}}',
+                '100%',
+                '{{build.perUnit.100.bare}}',
+                '{{build.perUnit.100.wooden}}',
+                '{{build.perUnit.100.iron}}',
               ],
             ],
             num: [1, 2, 3],
@@ -127,7 +121,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Materiał na plac noszą Budowniczowie i pracownicy przypisani do placu, po {{haul.carry}} sztuce. Egipcjanin niesie naraz do {{build.egyptCarry}} sztuk jednego towaru, gdy plac tyle potrzebuje, także rzemieślnik budujący pojazd; podnosi je po jednej.',
+          p: 'Materiał na plac noszą Budowniczowie i pracownicy przypisani do placu, po {{haul.carry}} sztuce. Doświadczony [[job:carrier|Tragarz]] potrafi przynieść {{haul.pair}} naraz.',
         },
         {
           h: 'Co Budowniczy robi najpierw',
@@ -391,7 +385,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Każde podlanie podnosi o 1 etap to pole i 6 sąsiednich, więc jedno pole potrzebuje najwyżej {{field.waterings}} podlań. Bez wody pole też rośnie samo, tylko powoli: 1 etap co {{field.stageSeconds}} s. Po ścięciu zostaje 1 sztuka plonu albo 2, gdy doświadczenie pracownika da podwójny zbiór ([[article:exp-work|Doświadczenie w pracy]]), a w tym miejscu można znowu siać.',
+          p: 'Każde podlanie podnosi o 1 etap to pole i 6 sąsiednich, więc jedno pole potrzebuje najwyżej {{field.waterings}} podlań. Bez wody pole też rośnie samo, tylko powoli: 1 etap co {{field.stageSeconds}} s. Po ścięciu zostaje 1 sztuka plonu albo 2, gdy doświadczenie pracownika albo narzędzie Farmera da podwójny zbiór ([[article:exp-work|Doświadczenie w pracy]]), a w tym miejscu można znowu siać.',
         },
         {
           p: 'Sianie i podlewanie nic nie kosztują, nawet Wody.',
@@ -479,7 +473,8 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['Rzemieślnik w warsztacie', 'Więcej sztuk z cyklu'],
               ['[[job:collector|Zbieracz]]', 'Mniej uderzeń, oprócz grzybów'],
-              ['[[job:farmer|Farmer]], [[job:herb_mush_guy|Zielarz]]', 'Mniej uderzeń przy ścinaniu'],
+              ['[[job:farmer|Farmer]]', 'Mniej uderzeń przy żniwach i większy zbiór pszenicy'],
+              ['[[job:herb_mush_guy|Zielarz]]', 'Mniej uderzeń przy ścinaniu'],
               ['[[job:fisher|Rybak]]', 'Mniej rzutów'],
               [
                 '[[job:builder|Budowniczy]]',
@@ -509,11 +504,11 @@ export const ECONOMY: ArticleGroup = {
               ['Rzutów na 1 rybę', '{{tool.casts.bare}}', '{{tool.casts.wooden}}', '{{tool.casts.iron}}'],
             ],
             num: [1, 2, 3],
-            foot: 'Uderzenia przy drzewie, skale, złożu i polu ziół. Doświadczenie odejmuje od tego swoje uderzenia, ale zawsze zostaje co najmniej 1: [[article:exp-work|Doświadczenie w pracy]].',
+            foot: 'Uderzenia przy drzewie, skale, złożu i polu ziół. Pełne doświadczenie zmniejsza je o połowę, z Żelaznym Narzędziem do {{tool.masterStrokes.iron}} uderzenia na sztukę i {{tool.masterCasts.iron}} rzutu na rybę: [[article:exp-work|Doświadczenie w pracy]]. Reszta uderzenia przechodzi na następną sztukę.',
           },
         },
         {
-          p: 'Pole [[good:wheat|Pszenicy]] wymaga {{gather.wheatStrokes}} uderzeń bez narzędzia, a z narzędziem albo od {{exp.savedStrokePct}}% doświadczenia wystarczy 1.',
+          p: 'Pole [[good:wheat|Pszenicy]] wymaga tylko {{gather.wheatStrokes}} uderzeń, więc narzędzie mało tu skraca. Daje za to większy zbiór: drugą sztukę z {{tool.fieldPct.wooden}}% pól z Drewnianym Narzędziem i z {{tool.fieldPct.iron}}% z Żelaznym, ponad to, co daje doświadczenie.',
         },
         {
           h: 'Sztuki z cyklu w warsztacie',
@@ -589,10 +584,10 @@ export const ECONOMY: ArticleGroup = {
           p: 'Stos na ziemi jest niczyj, może go wziąć każdy. Twoi ludzie omijają stos leżący w zasięgu łucznika stojącego na wrogiej wieży, {{shortBow.towerMax}} hexów od najbliższej ściany wieży z krótkim łukiem i {{longBow.towerMax}} z długim, żeby nikt nie szedł po niego pod jego ostrzał. Wroga wieża bez łucznika nikogo nie odstrasza. Tam posyła człowieka nadal Twój własny rozkaz założenia przedmiotu, a także flaga robocza, którą postawisz Tragarzowi. Skąd Tragarz zbiera stosy: [[article:work-flag|Flaga robocza]].',
         },
         {
-          h: 'Egipski Tragarz',
+          h: 'Doświadczony Tragarz',
         },
         {
-          p: 'Egipski [[job:carrier|Tragarz]] niesie naraz {{haul.egyptCarry}} sztuki jednego towaru, nigdy dwóch różnych. Podnosi je po jednej, z jednego stosu albo drugą ze stosu leżącego najwyżej {{haul.pairReach}} hexów dalej, i tylko gdy cel ma na nią miejsce. Odkłada obie naraz. Tyle samo przekłada naraz na wóz i z wozu, i tyle samo nosi jako pomocnik na wozie lub statku. Z pełnymi rękami idzie tak samo szybko jak z jedną sztuką. Egipscy rzemieślnicy w swojej pracy noszą po {{haul.carry}} sztuce.',
+          p: 'Doświadczony [[job:carrier|Tragarz]] niesie naraz {{haul.pair}} sztuki jednego towaru, nigdy dwóch różnych. Jego doświadczenie mówi, w ilu kursach: przy 50% w co drugim, przy 100% w każdym. Podnosi je po jednej, z jednego magazynu lub stosu albo drugą ze stosu leżącego najwyżej {{haul.pairReach}} hexów dalej, i tylko gdy cel ma na nią miejsce. Gdy drugiej sztuki nie ma, prawo do niej czeka na następny kurs. Odkłada obie naraz. Tak samo ładuje i rozładowuje wóz i tak samo pomaga na wozie lub statku. Z pełnymi rękami idzie tak samo szybko jak z jedną sztuką.',
         },
       ],
       see: [
@@ -944,7 +939,7 @@ export const ECONOMY: ArticleGroup = {
     {
       id: 'trade',
       name: 'Handel',
-      lead: 'Kupiec kursuje między {{trade.stops}} budynkami, a bez wozu bierze {{haul.carry}} sztukę naraz.',
+      lead: 'Kupiec kursuje między {{trade.stops}} budynkami, a bez wozu bierze {{haul.carry}} sztukę naraz, z doświadczeniem {{haul.pair}}.',
       blocks: [
         {
           h: 'Czym wozi',
@@ -962,7 +957,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Z wozem każda sztuka jest podnoszona przy wozie przez czas z tabeli i noszona między wozem a drzwiami budynku. Oddanie albo odebranie jej w środku trwa tyle, co rękami.',
+          p: 'Z wozem każda sztuka jest podnoszona przy wozie przez czas z tabeli i noszona między wozem a drzwiami budynku. Oddanie albo odebranie jej w środku trwa tyle, co rękami. Doświadczony Kupiec nosi tam {{haul.pair}} sztuki naraz, przy 50% doświadczenia co drugi raz. W handlu z cudzym budynkiem zawsze nosi po jednej.',
         },
         {
           p: 'Gdy wóz jedzie pełny w jedną stronę i pusty z powrotem, oba wozy przewożą tyle samo na trasie około {{trade.cartParLand}} hexów po lądzie albo {{trade.cartParRoad}} hexów drogą. Na krótszej trasie lepszy jest Wózek Ręczny, na dłuższej Zaprzęg.',
@@ -1029,7 +1024,7 @@ export const ECONOMY: ArticleGroup = {
             'W każdym swoim ukończonym magazynie możesz wystawić do {{trade.offerMaxOpen}} ofert. Każda oferta daje najwyżej {{trade.offerMaxAmount}} sztuk jednego towaru za najwyżej {{trade.offerMaxAmount}} sztuk innego; magazyn musi móc przechowywać oba towary i nie może być udostępniony sojusznikom.',
             'Ustaw, ile wymian przyjmuje oferta, do {{trade.offerMaxCount}}, albo wybierz bez limitu. Przyjaciele widzą ofertę w oknie dyplomacji i mogą wybrać ją na trasie handlowej; wystawienie wysyła im wiadomość.',
             'Wymiana odbywa się naraz: Kupiec musi udźwignąć całą ilość każdego z towarów, a magazyn musi mieć towar, który oddaje. Jeśli czegoś brakuje, Kupiec czeka; nie ma częściowej wymiany.',
-            'Każda ukończona wymiana zmniejsza ograniczoną liczbę o jeden i usuwa ofertę przy zerze; oferta bez limitu zostaje. Kupiec zdobywa doświadczenie, a zabrany towar liczy się do wymienionych towarów.',
+            'Każda ukończona wymiana zmniejsza ograniczoną liczbę o jeden i usuwa ofertę przy zerze; oferta bez limitu zostaje. Zabrany towar liczy się do wymienionych towarów. Kupca uczy droga, nie sama wymiana.',
             'Ofertę możesz wycofać w każdej chwili. Towar już w drodze powrotnej wraca do magazynu. Oferta kończy się, gdy magazyn zostanie zniszczony, zmieni właściciela, straci przechowywanie lub przestanie być magazynem; ulepszenie ją wstrzymuje do końca.',
           ],
         },

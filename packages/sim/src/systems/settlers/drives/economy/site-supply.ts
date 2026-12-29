@@ -2,7 +2,7 @@ import type { GoodsLine } from '../../../../components/index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../context.js';
-import { buildMaterialUnits } from '../../../readviews/tribes/carry.js';
+import { handsUnitsOf } from '../../../progression/index.js';
 import { jobLimitAt, type NavigationLimit, spotsReaching } from '../../../signposts/index.js';
 import { neededConstructionGoods } from '../../../stores/index.js';
 import { atOrWalk, startPickup } from '../../atomics/start.js';
@@ -23,7 +23,7 @@ import { unreachableGoalVeto } from '../../unreachable-goals.js';
 
 /**
  * Fetch a still-needed construction good for `site` from a store that holds it, as many units of it as
- * the fetcher lifts for a building ({@link buildMaterialUnits}); the delivery drive then
+ * the fetcher's hands take ({@link handsUnitsOf}); the delivery drive then
  * carries the load back. Tries the least-covered material first but falls through the whole bill, so a good
  * with no source anywhere never blocks the ones that are available. The needs discount other settlers' live
  * supply errands and this fetch stamps its own, so a crew spreads over the still-unclaimed materials
@@ -164,7 +164,7 @@ export class ConstructionMaterialResolver {
   private fetchableMaterial(site: Entity): FetchableMaterial | null {
     const { plan } = this;
     const needs = neededConstructionGoods(plan.world, plan.ctx, site, plan.supply);
-    const lifts = buildMaterialUnits(plan.ctx.content, plan.tribe, plan.jobType);
+    const lifts = handsUnitsOf(plan.world, plan.ctx.content, plan.entity);
     for (let i = 0; i < needs.length; i++) {
       const need = needs[i] as GoodsLine;
       const source = this.deliveringSourceFor(site, need.goodType);

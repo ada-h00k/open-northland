@@ -982,7 +982,8 @@ export const enGame = {
       agreementKeepTooltip: 'Always keep this many {good} in: {where}',
       agreementUpToTooltip: 'Trade until {where} holds this many {good} · ∞: no ceiling',
       repeats: '{count} times',
-      repeatsBonus: '{count} times, output +{bonus}%',
+      tradeShare: '{points} of {full} pts of full experience: {percent}%',
+      tradePoints: '{points} pts, {percent}%',
       practiceRow: 'School: {trade}',
       practiceTip:
         'Practised at school: +{pct} percentage points on top of work for every method of this trade, up to 100%.',
@@ -2440,6 +2441,21 @@ export const enGame = {
       offMap: 'The place of death is off the map',
       truncated: 'Older deaths are no longer listed. The counts above cover the whole game.',
     },
+    /** What a trade's experience gives at the percent it reads. */
+    experienceGain: {
+      pace: 'Pace of work: ×{times}',
+      secondFish: 'A second fish: {pct}% of catches',
+      mushroom: 'A second mushroom: {pct}% of pickings',
+      doubleHarvest: 'Double harvest: {pct}% of fields',
+      kill: 'From a kill: +{pct}%',
+      pairs: 'Two pieces at once: {pct}% of trips',
+      trade: 'Two pieces at once, or a second deal at the Bazaar: {pct}% of the time',
+      sight: 'Sight: +{hexes} hexes',
+      blessing: 'Blessing: {radius} hexes around, +{health} Health a second',
+      grace: 'Grace from an offering: {grace}',
+      slaughter: 'Extra from a slaughter: +{units} pieces',
+      cycle: 'Extra from every cycle: +{units} pieces',
+    },
     statisticsExperience: {
       earned: 'Experience gained',
       earnedTip:
@@ -2448,7 +2464,7 @@ export const enGame = {
       perMinute: '{rate} /min',
       units: 'Bonus from experience',
       unitsTip:
-        'Output of craftsmen, farmers, herbalists, breeders and mushroom pickers added by experience. The percent is its share of all they made.',
+        'Output of craftsmen, farmers, herbalists, breeders, fishermen and mushroom pickers added by experience. The percent is its share of all they made.',
       unitsTotal: '+{units} units',
       unitsShare: '{percent}% of {made} units',
       sources: {
@@ -2476,7 +2492,7 @@ export const enGame = {
         name: 'Trade',
         people: 'People',
         level: 'Current level',
-        points: 'Points gained',
+        points: 'Points per person',
         gain: 'Bonus',
       },
       tips: {
@@ -2485,8 +2501,8 @@ export const enGame = {
           'How many people work in this trade now. For a material: how many collectors have gathered it.',
         level: 'The mean experience of these people now, as their own window shows it.',
         points:
-          'Points of the whole trade over the chosen range, so more people means more points. The bar compares trades by its length and shows the sources above by its colours.',
-        gain: 'Bonus from experience over the chosen range: extra units and their share of everything made, or a faster pace of work.',
+          'The mean points of one person of the trade now; {full} pts are full experience. The length of the bar is his way to it. Its tooltip gives what the whole trade gained over the chosen range.',
+        gain: 'Bonus from experience over the chosen range: extra units and their share of everything made, or a faster pace of work. For the other trades, what the current level gives.',
       },
       gainUnits: '+{gain} units ({percent}%)',
       goodLine: '{good}: {made} in all, bonus +{gain}',
@@ -2501,8 +2517,8 @@ export const enGame = {
       faster: 'pace +{percent}%',
       fasterTip: 'Pace of strokes and fishing against a novice with the same tool. Walking not counted.',
       fasterToo: 'Pace of work with the tool: +{percent}%',
-      noEffect: 'no bonus',
-      noEffectTip: 'No effect on pace or output.',
+      levelTip: 'What experience gives at the mean current level.',
+      gainedInRange: 'Points gained over the range by the whole trade: {points}',
       sourceLine: '{source}: {points} pts',
       shareOf: '({percent}%)',
       tools: 'Bonus from tools',

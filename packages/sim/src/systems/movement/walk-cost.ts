@@ -90,6 +90,8 @@ export interface WalkStepModifiers {
   readonly tired: boolean;
   readonly walksSlowly: boolean;
   readonly walksFast: boolean;
+  /** Costs the step nothing: his trade learns from it (`progression/walk-learning.ts`). */
+  readonly learnsWalking: boolean;
   readonly age: AgeClass;
   /** Combined weapon/armor weight, the share his nation counts for a soldier; zero for a hero. */
   readonly equipmentWeight: number;
@@ -129,6 +131,7 @@ export const MAX_STEP_TICKS = walkStepTicks(ROUGHNESS_MAX_ON_MAPS, {
   tired: true,
   walksSlowly: true,
   walksFast: false,
+  learnsWalking: false,
   age: 'adult',
   equipmentWeight: 0,
   pacePct: FULL_PACE_PCT,
@@ -146,6 +149,7 @@ export const UNMODIFIED_STEP: WalkStepModifiers = {
   tired: false,
   walksSlowly: false,
   walksFast: false,
+  learnsWalking: false,
   age: 'adult',
   equipmentWeight: 0,
   pacePct: FULL_PACE_PCT,

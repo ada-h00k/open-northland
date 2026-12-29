@@ -13,6 +13,7 @@ import { type ExperienceRowModel, experienceRowsOf, holdsTrade } from '../detail
 import { settlerRole } from '../details-panel/model/settler-household.js';
 import { unlockProgress } from '../details-panel/model/settler-unlocks.js';
 import { productSelectionLabel, settlerProductSelection } from '../details-panel/model/settler-work.js';
+import { tradeFigures } from '../experience-gain.js';
 import type { HoverCardFact, SettlerHoverModel } from './model.js';
 import { foreignOwner, type HoverOwnerContext } from './owner.js';
 
@@ -58,10 +59,10 @@ function shareText(row: ExperienceRowModel): string | null {
   return pct === undefined ? null : `${pct}%`;
 }
 
-const bonusText = ({ repeats, bonusPct }: ExperienceRowModel): string =>
-  bonusPct === null
+const trainedText = ({ repeats, trade }: ExperienceRowModel): string =>
+  trade === null
     ? formatMessage(messages().hud.settlerPanel.repeats, { count: repeats })
-    : `+${bonusPct}%`;
+    : formatMessage(messages().hud.settlerPanel.tradePoints, tradeFigures(trade));
 
 /** The own person's training, one line each: its trained tracks, the panel's Experience rows with the
  *  current trade's first, and the profession nearest to unlocking, the panel's first job unlock. */
@@ -78,7 +79,7 @@ function trainingFacts(
       label: trained.label,
       // The bonus alone keeps the card narrow; a track that buys none (a carrier's) counts its repeats,
       // and the capped counters and a school practice read their share, as their panel rows do.
-      value: shareText(trained) ?? bonusText(trained),
+      value: shareText(trained) ?? trainedText(trained),
     });
   }
   const hidden = trainedRows.length - EXPERIENCE_FACTS_MAX;

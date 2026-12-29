@@ -3,12 +3,7 @@
 export { addCarry, dropCarriedLoad, dropCarryAtOwnTile } from './carry.js';
 export { MEAL_UNITS, pickBerry, takeMealUnit } from './consume.js';
 export { EQUIP_FETCH_UNITS, equipFromStore, unequipWornGood } from './equip.js';
-export {
-  continuesHarvest,
-  fellStruckTree,
-  landHarvestStroke,
-  recordHarvestPace,
-} from './harvest.js';
+export { continuesHarvest, fellStruckTree, landHarvestStroke } from './harvest.js';
 export {
   dropOrStackGood,
   reapEmptyLoosePile,

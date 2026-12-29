@@ -966,7 +966,8 @@ export const plGame = {
       agreementKeepTooltip: 'Zawsze zostaw tyle sztuk ({good}): {where}',
       agreementUpToTooltip: 'Handluj, aż tyle sztuk ({good}) będzie w: {where} · ∞: bez pułapu',
       repeats: '{count} razy',
-      repeatsBonus: '{count} razy, wydajność +{bonus}%',
+      tradeShare: '{points} z {full} pkt pełnego doświadczenia: {percent}%',
+      tradePoints: '{points} pkt, {percent}%',
       practiceRow: 'Szkoła: {trade}',
       practiceTip:
         'Wyćwiczone w szkole: +{pct} punktów procentowych ponad pracę dla każdej metody tego zawodu, najwyżej do 100%.',
@@ -2410,6 +2411,20 @@ export const plGame = {
       offMap: 'Miejsce śmierci poza mapą',
       truncated: 'Lista bez najstarszych zgonów. Liczby powyżej obejmują całą grę.',
     },
+    experienceGain: {
+      pace: 'Tempo pracy: ×{times}',
+      secondFish: 'Druga ryba: {pct}% połowów',
+      mushroom: 'Drugi grzyb: {pct}% zbiorów',
+      doubleHarvest: 'Podwójny zbiór: {pct}% pól',
+      kill: 'Z upolowanego zwierzęcia: +{pct}%',
+      pairs: 'Dwie sztuki naraz: {pct}% kursów',
+      trade: 'Dwie sztuki naraz, a na Bazarze druga transakcja: {pct}% razy',
+      sight: 'Zasięg wzroku: +{hexes} hexów',
+      blessing: 'Błogosławieństwo: {radius} hexów wokół, +{health} Zdrowia na sekundę',
+      grace: 'Łaska z jednej ofiary: {grace}',
+      slaughter: 'Dodatkowo z uboju: +{units} szt.',
+      cycle: 'Dodatkowo z każdego cyklu: +{units} szt.',
+    },
     statisticsExperience: {
       earned: 'Zdobyte doświadczenie',
       earnedTip:
@@ -2418,7 +2433,7 @@ export const plGame = {
       perMinute: '{rate} /min',
       units: 'Premia z doświadczenia',
       unitsTip:
-        'Produkcja wytwórców, farmerów, zielarzy, hodowców i zbieraczy grzybów dodana przez doświadczenie. Procent: udział w całej ich produkcji.',
+        'Dodatkowa produkcja rzemieślników, farmerów, zielarzy, hodowców, rybaków i zbieraczy grzybów dzięki doświadczeniu. Procent to jej udział w całości.',
       unitsTotal: '+{units} szt.',
       unitsShare: '{percent}% z {made} szt.',
       sources: {
@@ -2446,7 +2461,7 @@ export const plGame = {
         name: 'Zawód',
         people: 'Ludzie',
         level: 'Obecny poziom',
-        points: 'Zdobyte pkt',
+        points: 'Punkty na osobę',
         gain: 'Premia',
       },
       tips: {
@@ -2455,8 +2470,8 @@ export const plGame = {
           'Liczba ludzi w tym zawodzie teraz. Przy surowcu: zbieracze z doświadczeniem w jego zbieraniu.',
         level: 'Średnie doświadczenie tych ludzi teraz.',
         points:
-          'Suma punktów całego zawodu z wybranego okresu, więc więcej ludzi to więcej punktów. Długość paska: porównanie zawodów. Kolory: źródła jak wyżej.',
-        gain: 'Premia z doświadczenia w wybranym okresie: dodatkowe sztuki i ich udział w całej produkcji albo szybsze tempo pracy.',
+          'Średnie punkty jednej osoby w tym zawodzie teraz; pełne doświadczenie to {full} pkt. Długość paska pokazuje, ile drogi do niego za nią. W dymku: ile zdobył cały zawód w wybranym okresie.',
+        gain: 'Premia z doświadczenia w wybranym okresie: dodatkowe sztuki i ich udział w całej produkcji albo szybsze tempo pracy. Przy innych zawodach: co daje obecny poziom.',
       },
       gainUnits: '+{gain} szt. ({percent}%)',
       goodLine: '{good}: razem {made}, premia +{gain}',
@@ -2470,8 +2485,8 @@ export const plGame = {
       faster: 'tempo +{percent}%',
       fasterTip: 'Tempo uderzeń i połowu względem nowicjusza z tym samym narzędziem. Bez czasu chodzenia.',
       fasterToo: 'Tempo pracy narzędziem: +{percent}%',
-      noEffect: 'brak premii',
-      noEffectTip: 'Bez wpływu na tempo i produkcję.',
+      levelTip: 'Co daje doświadczenie przy obecnym średnim poziomie.',
+      gainedInRange: 'Zdobyte w tym okresie przez cały zawód: {points} pkt',
       sourceLine: '{source}: {points} pkt',
       shareOf: '({percent}%)',
       tools: 'Premia z narzędzi',

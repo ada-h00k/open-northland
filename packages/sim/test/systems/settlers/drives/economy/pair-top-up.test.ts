@@ -5,12 +5,12 @@ import {
   JobAssignment,
   Position,
   Settler,
-  SiteAssignment,
   Stockpile,
 } from '../../../../../src/components/index.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { nodeOfPosition, Simulation } from '../../../../../src/index.js';
 import { dropGood } from '../../../../../src/systems/command/world-edit.js';
+import { PAIR_UNITS } from '../../../../../src/systems/progression/index.js';
 import {
   PAIR_TOP_UP_REACH,
   pairTopUp,
@@ -19,13 +19,14 @@ import { stockCapacity } from '../../../../../src/systems/stores/index.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import { testContent } from '../../../../fixtures/content.js';
 import { ctxOf } from '../../../../fixtures/context.js';
-import { PAIR_UNITS, pairCarryContent } from '../../../../fixtures/pair-carry.js';
+import { practisedLifter } from '../../../../fixtures/pair-lift.js';
 import { plannerContextAt } from '../../../../fixtures/planner.js';
 import { grassNodeMap } from '../../../../fixtures/terrain.js';
 import {
   BUILDER,
   constructionContent,
   HOUSE,
+  CARRIER as SITE_CARRIER,
   STONE,
   siteAt,
 } from '../../../economy/construction/system/support.js';
@@ -49,12 +50,13 @@ const PAST_EDGE_AT = { hx: EDGE_AT.hx - 1, hy: EDGE_AT.hy };
 const ONE_WOOD = { goodType: WOOD, amount: 1 };
 const TRIP_TICKS = 1_500;
 
-function porterAtStore(content = pairCarryContent(testContent(), VIKING)): {
+/** A headquarters and a carrier of it, `practised` enough for a pair on every trip or new to his trade. */
+function porterAtStore(practised = true): {
   s: Simulation;
   hq: Entity;
   porter: Entity;
 } {
-  const s = new Simulation({ seed: 5, content, map: grassNodeMap(MAP_NODES, MAP_NODES) });
+  const s = new Simulation({ seed: 5, content: testContent(), map: grassNodeMap(MAP_NODES, MAP_NODES) });
   s.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
   s.enqueueSetup({
     kind: 'placeBuilding',
@@ -77,6 +79,7 @@ function porterAtStore(content = pairCarryContent(testContent(), VIKING)): {
   const porter = [...s.world.query(Settler)][0];
   if (hq === undefined || porter === undefined) throw new Error('fixture missing');
   s.world.add(porter, JobAssignment, { workplace: hq });
+  if (practised) practisedLifter(s, porter);
   return { s, hq, porter };
 }
 
@@ -150,41 +153,41 @@ describe('pairTopUp', () => {
     expect(topUpOf(s, porter, ONE_WOOD, hq)).toBeNull();
   });
 
-  it('leaves a carrier of a nation without the pair at one unit', () => {
-    const { s, hq, porter } = porterAtStore(testContent());
+  it('leaves a carrier who has not earned a pair at one unit', () => {
+    const { s, hq, porter } = porterAtStore(false);
     heapAt(s, WOOD, EDGE_AT);
     expect(topUpOf(s, porter, ONE_WOOD, hq)).toBeNull();
   });
 
-  it("tops a site's material up for a pair nation's builder at it, never past the bill", () => {
-    const topUpFor = (content: ReturnType<typeof constructionContent>, carried: number, crews = true) => {
+  it("tops a site's material up for a practised carrier, never past the bill, and for no builder", () => {
+    const topUpFor = (jobType: number, carried: number) => {
+      const content = {
+        ...constructionContent(),
+        jobExperience: testContent().jobExperience.filter((track) => track.jobType === SITE_CARRIER),
+      };
       const s = new Simulation({ seed: 5, content, map: grassNodeMap(MAP_NODES, MAP_NODES) });
       const site = siteAt(s, HOUSE, HQ_AT.hx, HQ_AT.hy);
       s.enqueueSetup({
         kind: 'spawnSettler',
-        jobType: BUILDER,
+        jobType,
         x: PORTER_AT.hx,
         y: PORTER_AT.hy,
         tribe: VIKING,
         owner: P0,
       });
       s.step();
-      const builder = [...s.world.query(Settler)][0];
-      if (builder === undefined) throw new Error('no builder');
-      // The builder takes the site up on its first tick; one that does not work there is let go of it.
-      if (s.world.get(builder, SiteAssignment).site !== site) throw new Error('builder off the site');
-      if (!crews) s.world.remove(builder, SiteAssignment);
+      const hauler = [...s.world.query(Settler)][0];
+      if (hauler === undefined) throw new Error('no hauler');
+      if (jobType === SITE_CARRIER) practisedLifter(s, hauler);
       heapAt(s, STONE, EDGE_AT);
-      return topUpOf(s, builder, { goodType: STONE, amount: carried }, site);
+      return topUpOf(s, hauler, { goodType: STONE, amount: carried }, site);
     };
-    expect(topUpFor(pairCarryContent(constructionContent(), VIKING), 1)).toMatchObject({
+    expect(topUpFor(SITE_CARRIER, 1)).toMatchObject({
       goodType: STONE,
       amount: 1,
     });
     // The house's bill takes two stone: a pair in hand covers it.
-    expect(topUpFor(pairCarryContent(constructionContent(), VIKING), PAIR_UNITS)).toBeNull();
-    expect(topUpFor(constructionContent(), 1)).toBeNull();
-    // A settler whose load finds a site it does not work on carries what its own hands take.
-    expect(topUpFor(pairCarryContent(constructionContent(), VIKING), 1, false)).toBeNull();
+    expect(topUpFor(SITE_CARRIER, PAIR_UNITS)).toBeNull();
+    expect(topUpFor(BUILDER, 1)).toBeNull();
   });
 });

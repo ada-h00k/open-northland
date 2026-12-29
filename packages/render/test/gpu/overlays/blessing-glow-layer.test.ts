@@ -24,6 +24,7 @@ const blessed = (entity: number, priest = PRIEST): SimEvent => ({
   kind: 'blessed',
   entity: entity as never,
   priest: priest as never,
+  radius: 10,
 });
 const drawn = drawnGeometry({ anchorOf: (id) => PLACES.get(id), depthOf: () => 0 });
 

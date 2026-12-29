@@ -93,36 +93,30 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['Experience', 'No tool', 'Wooden', 'Iron'],
             rows: [
-              ['0-9%', '{{build.perUnit.0.bare}}', '{{build.perUnit.0.wooden}}', '{{build.perUnit.0.iron}}'],
+              ['0%', '{{build.perUnit.0.bare}}', '{{build.perUnit.0.wooden}}', '{{build.perUnit.0.iron}}'],
               [
-                '10-21%',
-                '{{build.perUnit.10.bare}}',
-                '{{build.perUnit.10.wooden}}',
-                '{{build.perUnit.10.iron}}',
+                '25%',
+                '{{build.perUnit.25.bare}}',
+                '{{build.perUnit.25.wooden}}',
+                '{{build.perUnit.25.iron}}',
               ],
               [
-                '22-49%',
-                '{{build.perUnit.22.bare}}',
-                '{{build.perUnit.22.wooden}}',
-                '{{build.perUnit.22.iron}}',
-              ],
-              [
-                '50-78%',
+                '50%',
                 '{{build.perUnit.50.bare}}',
                 '{{build.perUnit.50.wooden}}',
                 '{{build.perUnit.50.iron}}',
               ],
               [
-                '79-89%',
-                '{{build.perUnit.79.bare}}',
-                '{{build.perUnit.79.wooden}}',
-                '{{build.perUnit.79.iron}}',
+                '75%',
+                '{{build.perUnit.75.bare}}',
+                '{{build.perUnit.75.wooden}}',
+                '{{build.perUnit.75.iron}}',
               ],
               [
-                '90-100%',
-                '{{build.perUnit.90.bare}}',
-                '{{build.perUnit.90.wooden}}',
-                '{{build.perUnit.90.iron}}',
+                '100%',
+                '{{build.perUnit.100.bare}}',
+                '{{build.perUnit.100.wooden}}',
+                '{{build.perUnit.100.iron}}',
               ],
             ],
             num: [1, 2, 3],
@@ -130,7 +124,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Builders and workers assigned to the site carry the material to it, {{haul.carry}} piece at a time. An Egyptian carries up to {{build.egyptCarry}} pieces of one good at once when the site needs that many, a craftsman building a vehicle too; he picks them up one by one.',
+          p: 'Builders and workers assigned to the site carry the material to it, {{haul.carry}} piece at a time. An experienced [[job:carrier|Carrier]] can bring {{haul.pair}} at once.',
         },
         {
           h: 'What a Builder does first',
@@ -394,7 +388,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: "Each watering raises that field and 6 neighbouring ones by 1 stage, so one field needs at most {{field.waterings}} waterings. Without water a field grows by itself too, only slowly: 1 stage every {{field.stageSeconds}} s. After the harvest 1 piece of crop is left, or 2 when the worker's experience brings a double harvest ([[article:exp-work|Work Experience]]), and the spot can be sown again.",
+          p: "Each watering raises that field and 6 neighbouring ones by 1 stage, so one field needs at most {{field.waterings}} waterings. Without water a field grows by itself too, only slowly: 1 stage every {{field.stageSeconds}} s. After the harvest 1 piece of crop is left, or 2 when the worker's experience or a Farmer's tool brings a double harvest ([[article:exp-work|Work Experience]]), and the spot can be sown again.",
         },
         {
           p: 'Sowing and watering cost nothing, not even Water.',
@@ -482,7 +476,8 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['Workshop craftsman', 'More pieces per cycle'],
               ['[[job:collector|Extractor]]', 'Fewer strokes, except mushrooms'],
-              ['[[job:farmer|Farmer]], [[job:herb_mush_guy|Herbalist]]', 'Fewer harvest strokes'],
+              ['[[job:farmer|Farmer]]', 'Fewer harvest strokes, and a bigger wheat crop'],
+              ['[[job:herb_mush_guy|Herbalist]]', 'Fewer harvest strokes'],
               ['[[job:fisher|Fisherman]]', 'Fewer casts'],
               [
                 '[[job:builder|Builder]]',
@@ -512,11 +507,11 @@ export const ECONOMY: ArticleGroup = {
               ['Casts per 1 fish', '{{tool.casts.bare}}', '{{tool.casts.wooden}}', '{{tool.casts.iron}}'],
             ],
             num: [1, 2, 3],
-            foot: 'Strokes at a tree, rock, deposit or herb field. Experience takes its own strokes off this, but at least 1 always remains: [[article:exp-work|Work Experience]].',
+            foot: 'Strokes at a tree, rock, deposit or herb field. Full experience halves them, with an Iron Tool to {{tool.masterStrokes.iron}} strokes a piece and {{tool.masterCasts.iron}} casts a fish: [[article:exp-work|Work Experience]]. A part of a stroke left over counts toward the next piece.',
           },
         },
         {
-          p: 'A [[good:wheat|Wheat]] field takes {{gather.wheatStrokes}} strokes with no tool, and with a tool or from {{exp.savedStrokePct}}% experience 1 is enough.',
+          p: 'A [[good:wheat|Wheat]] field takes only {{gather.wheatStrokes}} strokes, so a tool has little to save there. It gives a bigger crop instead: a second piece from {{tool.fieldPct.wooden}}% of the fields with a Wooden Tool and from {{tool.fieldPct.iron}}% with an Iron one, on top of what experience gives.',
         },
         {
           h: 'Pieces per workshop cycle',
@@ -592,10 +587,10 @@ export const ECONOMY: ArticleGroup = {
           p: 'A pile on the ground belongs to nobody, and anyone can take it. Your people leave a pile lying within the shot of a bowman standing on an enemy tower, {{shortBow.towerMax}} hexes from the nearest wall of the tower with a short bow and {{longBow.towerMax}} with a long bow, so nobody walks under his fire for it. An enemy tower with no bowman on it keeps nobody away. Your own order to put on a piece of gear still sends a man there, and so does a work flag you plant for a Carrier. Where a Carrier picks up piles: [[article:work-flag|Work flag]].',
         },
         {
-          h: 'Egyptian Carrier',
+          h: 'Experienced Carrier',
         },
         {
-          p: 'An Egyptian [[job:carrier|Carrier]] carries {{haul.egyptCarry}} pieces of one good at once, never two different goods. He picks them up one by one, from one pile, or the second from a pile at most {{haul.pairReach}} hexes away, and only when the destination has room for it. He puts both down at once. He moves as many at once onto and off a cart, and carries as many as a helper on a cart or ship. With full hands he walks as fast as with one piece. Egyptian craftsmen carry {{haul.carry}} piece at a time in their own work.',
+          p: 'An experienced [[job:carrier|Carrier]] carries {{haul.pair}} pieces of one good at once, never two different goods. His experience tells on how many trips: at 50% on every other one, at 100% on each. He picks them up one by one, from one store or pile, or the second from a pile at most {{haul.pairReach}} hexes away, and only when the destination has room for it. If there is no second piece, his right to it waits for the next trip. He puts both down at once. He loads and unloads a cart the same way, and helps so on a cart or ship. With full hands he walks as fast as with one piece.',
         },
       ],
       see: [
@@ -944,7 +939,7 @@ export const ECONOMY: ArticleGroup = {
     {
       id: 'trade',
       name: 'Trade',
-      lead: 'A Merchant runs between {{trade.stops}} buildings, and with no cart he takes {{haul.carry}} piece at a time.',
+      lead: 'A Merchant runs between {{trade.stops}} buildings, and with no cart he takes {{haul.carry}} piece at a time, or {{haul.pair}} once he has the experience.',
       blocks: [
         {
           h: 'Carried by',
@@ -962,7 +957,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: "With a cart, each piece is lifted at the cart for the time above and carried between the cart and the building's door. Handing it over inside takes as long as with hands.",
+          p: "With a cart, each piece is lifted at the cart for the time above and carried between the cart and the building's door. Handing it over inside takes as long as with hands. An experienced Merchant carries {{haul.pair}} pieces at once there, at 50% experience every other time. In trade with someone else's building he always carries one.",
         },
         {
           p: 'With the cart full one way and empty on the way back, both carts move the same amount on a route of about {{trade.cartParLand}} hexes over land or {{trade.cartParRoad}} hexes by road. On a shorter route the Handcart is better, on a longer one the Ox Cart.',
@@ -1029,7 +1024,7 @@ export const ECONOMY: ArticleGroup = {
             'You can post up to {{trade.offerMaxOpen}} offers at each of your finished storehouses. Each offer gives {{trade.offerMaxAmount}} or fewer pieces of one good for {{trade.offerMaxAmount}} or fewer of another; the storehouse must be able to store both goods and must not be shared with allies.',
             'Set how many exchanges the offer accepts, up to {{trade.offerMaxCount}}, or choose unlimited. Your friends see the offer in the diplomacy window and can pick it on a trade route; posting it sends them a message.',
             'An exchange happens all at once: the Merchant must carry the whole amount of both goods, and the storehouse must hold the goods it gives. If either is missing, the Merchant waits; there is no partial exchange.',
-            'Each completed exchange lowers a limited count by one and removes the offer at zero; an unlimited offer stays. The Merchant gains experience and trade record for the goods taken.',
+            'Each completed exchange lowers a limited count by one and removes the offer at zero; an unlimited offer stays. The goods taken count toward the trade record. The Merchant learns from the way, not from the exchange.',
             'You can withdraw an offer at any time. Goods already on their way back return to the storehouse. An offer ends when the storehouse is destroyed, changes owner, loses its storage or stops being a storehouse; an upgrade pauses it until finished.',
           ],
         },

@@ -478,7 +478,6 @@ export const plKnowledge = {
         workPace: 'Tempo pracy',
         production: 'Bonus do produkcji',
         loadPenalty: 'Kara do ruchu z ładunkiem',
-        carryUnits: 'Udźwig',
         huntYield: 'Łup z polowania',
         slaughterYield: 'Uzysk z uboju',
         sight: 'Zasięg wzroku',
@@ -650,8 +649,8 @@ export const plKnowledge = {
     },
     expCurve: {
       percent: '{value}%',
-      savedStrokes: '-{strokes}',
-      fewerStrokes: 'ciosy mniej',
+      pace: '×{times}',
+      paceAxis: 'tempo zbierania',
       mark: {
         one: '{points} raz: {percent}%',
         few: '{points} razy: {percent}%',
@@ -758,7 +757,8 @@ export const plKnowledge = {
     homeLarder: 'Spiżarnia',
     expPoints: 'Razy przy zwykłej pracy',
     expPercent: 'Doświadczenie',
-    expStrokes: 'Mniej uderzeń (z 10)',
+    expPace: 'Tempo zbierania, połowu i budowy',
+    expTimes: '×{times}',
     expExtra: 'Dodatkowa produkcja',
     marketGood: 'Towar',
     marketSale: 'Sprzedaż',

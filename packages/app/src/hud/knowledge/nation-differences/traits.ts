@@ -150,20 +150,6 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
       ),
     );
   },
-  carryUnits: (base) =>
-    acrossNations(base, (traits) => typesIn(traits.carryUnits)).flatMap((job) =>
-      differencesOf(base, {
-        group: 'economy',
-        label: copy().rows.carryUnits,
-        subjects: [jobSubject(base, job)],
-        relative: 'amount',
-        standard: components.CARRY_CAPACITY,
-        read: (tribe) => nationOf(base, tribe)?.carryUnits[job] ?? components.CARRY_CAPACITY,
-        write: numberText,
-      }),
-    ),
-  // Left to the nation's story and the building articles: the row above tells the same number of the carrier.
-  buildCarryUnits: () => [],
   huntCadaverPct: (base) =>
     differencesOf(base, {
       group: 'economy',

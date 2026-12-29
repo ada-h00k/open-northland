@@ -56,7 +56,7 @@ describe('nation facts', () => {
       coinPoints: String(BYZANTINE_DRILL_POINTS),
       byzantineFight: '0,5',
       rites: [expect.any(String), '10', expect.any(String), '50', '50', '2500', '400', '1220'],
-      scout: '36',
+      scout: '31',
       march: '50',
       saracenWell: true,
       egyptWell: false,

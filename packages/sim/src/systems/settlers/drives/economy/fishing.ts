@@ -13,9 +13,7 @@ import { FISH_CAST_ATOMIC, FISH_SHORE_SEARCH_RADIUS, fishGoodOf } from '../../..
 import { gatherGoodOpen } from '../../../economy/gather-goods.js';
 import { liveFlagOf } from '../../../economy/work-flag.js';
 import { slowedStrokes } from '../../../economy/work-slowdown.js';
-import { toolWorkFactorPct } from '../../../equipment/index.js';
 import { dynamicBlockOverlay, routeRegions } from '../../../footprint/index.js';
-import { jobExperiencePercent, strokesPerUnit, workRepeatsFor } from '../../../progression/index.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { edibleGoodFormOf } from '../../../readviews/food.js';
 import { isFisherJob } from '../../../readviews/index.js';
@@ -23,10 +21,12 @@ import { fishSwarmsNearNode, visitFishSwarmsNear } from '../../../spatial/fish.j
 import { closer, manhattan, ringOffsetCount, ringOffsetDx, ringOffsetDy } from '../../../spatial/metric.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { rankLength, rankWalk } from '../../../spatial/walk-rank.js';
+import { harvestUnitCost } from '../../atomics/effects/goods/harvest.js';
+import { walkPickupBatch } from '../../atomics/lift.js';
 import { atOrWalk, startAtomic } from '../../atomics/start.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
 import type { PlannerSpacing } from '../../planner/spacing.js';
-import { unreachableWorkCell } from '../../targets/index.js';
+import { nearestOwnDropFor, unreachableWorkCell } from '../../targets/index.js';
 import { unreachableGoals } from '../../unreachable-goals.js';
 import { hasRoom, isStorageSink } from './store-policy.js';
 
@@ -40,7 +40,8 @@ interface FishingTarget {
 /**
  * Plan the land fisher onto a reachable shore near his {@link shoreSearchOrigin} from which an authored
  * swarm is in range, while its production counter for the raw fish lets it fish. One man fishes from a shore
- * node ({@link shoreUse}), so the next stands beside him, and one whose colleagues fish every shore waits.
+ * node ({@link shoreUse}), so the next stands beside him, and one whose colleagues fish every shore waits. A
+ * second fish he landed goes home first.
  */
 export function planFisher(plan: PlannerContext, spacing: PlannerSpacing): boolean {
   const { world, ctx, terrain, entity: fisher, here } = plan;
@@ -48,6 +49,16 @@ export function planFisher(plan: PlannerContext, spacing: PlannerSpacing): boole
   const fishGood = fishGoodOf(ctx.content);
   if (fishGood === undefined || !gatherGoodOpen(world, ctx, fisher, plan.jobType, fishGood)) return false;
   if (!workplaceCanBankCatch(plan, edibleGoodFormOf(ctx.content, fishGood))) return false;
+
+  // The second fish of a catch lies where he landed it, and he brings it home before he casts again.
+  const second = nearestOwnDropFor(plan, {
+    center: shoreSearchOrigin(plan),
+    radius: FISH_SHORE_SEARCH_RADIUS,
+  });
+  if (second !== null) {
+    walkPickupBatch(plan, second.pile, second.goodType, second.cell);
+    return true;
+  }
 
   const gates = {
     terrain,
@@ -267,16 +278,10 @@ function workplaceCanBankCatch(plan: PlannerContext, goodType: number): boolean 
 }
 
 /**
- * Casts one catch costs this fisher: the trade's `baserepeatcounter` (five for the fisher) under the
- * shared strokes rule, so experience and a tool cut the misses down to a single cast, times the work
- * slowdown.
+ * Casts the next catch costs this fisher: the trade's `baserepeatcounter` (five for the fisher) under the
+ * shared strokes rule, so experience and a tool cut the misses, times the work slowdown.
  */
 function fishingRetriesFor(plan: PlannerContext, fishGood: number): number {
   const { world, ctx, entity: fisher } = plan;
-  const casts = strokesPerUnit(
-    workRepeatsFor(ctx, plan.jobType, fishGood),
-    jobExperiencePercent(world, ctx, fisher, fishGood),
-    toolWorkFactorPct(world, ctx, fisher),
-  );
-  return slowedStrokes(world, casts);
+  return slowedStrokes(world, harvestUnitCost(world, ctx, fisher, fishGood).strokes);
 }

@@ -79,7 +79,7 @@ export const NATIONS: ArticleGroup = {
         { h: '運作方式' },
         {
           steps: [
-            '[[job:priest|祭司]]在[[building:work_temple|神廟]]獻上[[good:coin|金幣]]。每枚可得{{nation.byzantine.graceCoin}}點恩典。',
+            '[[job:priest|祭司]]在[[building:work_temple|神廟]]獻上[[good:coin|金幣]]。每枚可得{{nation.byzantine.graceCoin}}點恩典，滿經驗的祭司可得{{nation.byzantine.graceCoinFull}}點。',
             '你的所有神廟共用一份恩典儲備，最多{{nation.byzantine.graceMax}}點。',
             '恩典夠舉行儀式時，你會收到通知。何時舉行由你決定，按鈕在「行動」裡。',
           ],
@@ -159,6 +159,7 @@ export const NATIONS: ArticleGroup = {
             '同時出售多種貨物。每種貨物的價格各自下降。',
             '把市集建在熱鬧的地方。附近沒人時，商人獨自成交，但慢得多。',
             '陶器、傢俱、鞋子和羊皮紙交給經驗豐富的工匠做：他們用同樣的原料能做出更多件來賣。',
+            '讓同一批商人一直留在市集。經驗豐富的商人一次交談能成交{{haul.pair}}筆，經驗50%時每兩次交談一次。',
           ],
         },
         { h: '建造與工作' },

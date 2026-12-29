@@ -467,20 +467,6 @@ describe('validateCrossReferences', () => {
       error: /tribe "viking" binds atomic 24 to unknown jobType 99/,
     },
     {
-      name: "a nation's carryUnits for an unknown job",
-      overrides: {
-        tribes: [
-          {
-            typeId: 1,
-            id: 'viking',
-            kind: 'civilization',
-            nation: { carryUnits: { [UNKNOWN]: 2 } },
-          },
-        ],
-      },
-      error: /tribe "viking" sets carryUnits for unknown jobType 99/,
-    },
-    {
       name: 'a jobEnables edge with an unknown enabling job',
       overrides: {
         tribes: [

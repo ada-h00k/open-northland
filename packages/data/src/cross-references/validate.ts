@@ -275,9 +275,6 @@ function checkTribes(set: ContentSet, ids: IdSets): string[] {
       if (!jobIds.has(b.jobType))
         errors.push(`tribe "${t.id}" binds atomic ${b.atomicId} to unknown jobType ${b.jobType}`);
     }
-    for (const jobType of Object.keys(t.nation?.carryUnits ?? {}).map(Number)) {
-      if (!jobIds.has(jobType)) errors.push(`tribe "${t.id}" sets carryUnits for unknown jobType ${jobType}`);
-    }
     for (const e of t.jobEnables) {
       if (!jobIds.has(e.jobType))
         errors.push(`tribe "${t.id}" jobEnables-edge has unknown jobType ${e.jobType}`);

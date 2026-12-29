@@ -16,12 +16,13 @@ import {
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, playerCommand, Simulation } from '../../../src/index.js';
 import { SUCCESSFUL_IF } from '../../../src/systems/missions/index.js';
+import { PAIR_UNITS } from '../../../src/systems/progression/index.js';
 import { boardRider, createVehicle } from '../../../src/systems/vehicles/index.js';
 import { clearVehicleWanted, tradeVehicleStock } from '../../../src/systems/vehicles/stock.js';
 import { placing } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { PAIR_UNITS, pairCarryContent } from '../../fixtures/pair-carry.js';
+import { practisedLifter } from '../../fixtures/pair-lift.js';
 import { grassNodeMap, waterColumnMap } from '../../fixtures/terrain.js';
 import { LOAD_PASS } from '../missions/support.js';
 
@@ -298,10 +299,11 @@ describe('the carrier rung', () => {
     expect(s.world.get(carrier, Rider)).toEqual({ vehicle: cart, boarding: false, leaving: null });
   });
 
-  it("fetches a nation's pair a trip, booking what the hold still wants of it", () => {
-    const s = sim(3, pairCarryContent(testContent(), VIKING));
+  it('fetches a pair on a practised trip, booking what the hold still wants of it', () => {
+    const s = sim();
     const cart = spawnCart(s);
     const carrier = attachCarrier(s, cart);
+    practisedLifter(s, carrier);
     dropPile(s, WOOD, SOURCE_AT, 5);
     want(s, cart, WOOD, PAIR_UNITS + 1);
     for (let tick = 0; tick < TRIP_TICKS && !s.world.has(carrier, CargoRun); tick++) s.step();
@@ -317,9 +319,10 @@ describe('the carrier rung', () => {
   });
 
   it('takes the whole unit of a mixed load and sets the part-used one down', () => {
-    const s = sim(3, pairCarryContent(testContent(), VIKING));
+    const s = sim();
     const cart = spawnCart(s);
     const carrier = attachCarrier(s, cart);
+    practisedLifter(s, carrier);
     const HALF_USED = fx.div(fx.fromInt(1), fx.fromInt(2));
     s.world.add(carrier, Carrying, { goodType: WOOD, amount: PAIR_UNITS, degreeOfUse: HALF_USED });
     want(s, cart, WOOD, PAIR_UNITS);

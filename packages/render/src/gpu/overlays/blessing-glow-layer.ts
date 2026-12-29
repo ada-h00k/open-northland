@@ -1,4 +1,4 @@
-import { type SimEvent, systems } from '@open-northland/sim';
+import type { SimEvent } from '@open-northland/sim';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { frac } from '../../data/effects/index.js';
 import { clamp01, easeOutCubic, lerp } from '../../data/math.js';
@@ -26,8 +26,8 @@ const RING_CREST = 0.91;
 const RING_SPREAD = 0.09;
 const RING_FRAME_PX = 128;
 /** The blessing's reach on the ground: a map point is half a tile across and half a row down. */
-const RING_HALF_WIDTH = systems.BLESSING_RADIUS * TILE_HALF_W;
-const RING_HALF_HEIGHT = (systems.BLESSING_RADIUS * TILE_HALF_H) / 2;
+const RING_WIDTH_PER_POINT = TILE_HALF_W;
+const RING_HEIGHT_PER_POINT = TILE_HALF_H / 2;
 
 const LIGHT_TICKS = 22;
 const LIGHT_PEAK_TICKS = 5;
@@ -54,6 +54,8 @@ export const BLESSING_GLOW_TICKS = RING_TICKS + LIGHT_TICKS;
 
 interface Blessing {
   readonly spawnTick: number;
+  /** The map points it reaches round the priest. */
+  readonly radius: number;
 }
 
 interface Blessed extends Blessing {
@@ -83,8 +85,9 @@ interface ScreenPoint {
 }
 
 /** When the easing ring crosses `to`, as the inverse of its ease. */
-function ringDelay(from: ScreenPoint, to: ScreenPoint): number {
-  const share = clamp01(Math.hypot((to.x - from.x) / RING_HALF_WIDTH, (to.y - from.y) / RING_HALF_HEIGHT));
+function ringDelay(from: ScreenPoint, to: ScreenPoint, radius: number): number {
+  const points = Math.hypot((to.x - from.x) / RING_WIDTH_PER_POINT, (to.y - from.y) / RING_HEIGHT_PER_POINT);
+  const share = clamp01(points / radius);
   return RING_TICKS * (1 - Math.cbrt(1 - share));
 }
 
@@ -106,11 +109,11 @@ export class BlessingGlowLayer {
   ingest(events: readonly SimEvent[], tick: number): void {
     for (const ev of events) {
       if (ev.kind !== 'blessed') continue;
-      this.given.set(ev.priest, { spawnTick: tick });
+      this.given.set(ev.priest, { spawnTick: tick, radius: ev.radius });
       // A second priest's ring passes him by while the first one's light is still on him.
       const running = this.got.get(ev.entity);
       if (running !== undefined && tick - running.spawnTick < BLESSING_GLOW_TICKS) continue;
-      this.got.set(ev.entity, { spawnTick: tick, priest: ev.priest, delay: undefined });
+      this.got.set(ev.entity, { spawnTick: tick, radius: ev.radius, priest: ev.priest, delay: undefined });
     }
   }
 
@@ -143,9 +146,9 @@ export class BlessingGlowLayer {
       if (age < 0 || feet === undefined || !isVisible(frame.viewport, feet.x, feet.y)) continue;
       const life = age / RING_TICKS;
       const ring = this.ringOf(priest);
-      const reach = (2 * easeOutCubic(life)) / RING_FRAME_PX;
+      const reach = (2 * blessing.radius * easeOutCubic(life)) / RING_FRAME_PX;
       ring.position.set(feet.x, feet.y);
-      ring.scale.set(RING_HALF_WIDTH * reach, RING_HALF_HEIGHT * reach);
+      ring.scale.set(RING_WIDTH_PER_POINT * reach, RING_HEIGHT_PER_POINT * reach);
       ring.alpha = RING_ALPHA * (1 - life);
       this.seen.add(priest);
     }
@@ -165,7 +168,7 @@ export class BlessingGlowLayer {
       const depth = frame.drawn.depthOf?.(id);
       if (feet === undefined || depth === undefined || !isVisible(frame.viewport, feet.x, feet.y)) continue;
       const priest = frame.drawn.anchorOf(blessed.priest);
-      blessed.delay ??= priest === undefined ? 0 : ringDelay(priest, feet);
+      blessed.delay ??= priest === undefined ? 0 : ringDelay(priest, feet, blessed.radius);
       const age = since - blessed.delay;
       if (age < 0 || age >= LIGHT_TICKS) continue;
       const node = this.lightOf(id);

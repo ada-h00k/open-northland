@@ -506,7 +506,6 @@ export const deKnowledge = {
         workPace: 'Arbeitstempo',
         production: 'Produktionsbonus',
         loadPenalty: 'Bewegungsabzug mit Last',
-        carryUnits: 'Tragkraft',
         huntYield: 'Jagdbeute',
         slaughterYield: 'Schlachtertrag',
         sight: 'Sichtweite',
@@ -678,8 +677,8 @@ export const deKnowledge = {
     },
     expCurve: {
       percent: '{value}%',
-      savedStrokes: '-{strokes}',
-      fewerStrokes: 'Schläge weniger',
+      pace: '×{times}',
+      paceAxis: 'Sammeltempo',
       mark: {
         one: '{points}-mal: {percent}%',
         few: '{points}-mal: {percent}%',
@@ -798,7 +797,8 @@ export const deKnowledge = {
     homeLarder: 'Speisekammer',
     expPoints: 'Mal bei normaler Arbeit',
     expPercent: 'Erfahrung',
-    expStrokes: 'Weniger Arbeitsschläge (von 10)',
+    expPace: 'Tempo beim Sammeln, Fischen und Bauen',
+    expTimes: '×{times}',
     expExtra: 'Zusatzproduktion',
     marketGood: 'Ware',
     marketSale: 'Verkauf',

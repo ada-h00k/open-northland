@@ -1257,20 +1257,16 @@ describe('selection details panel model', () => {
     ]);
     const model = buildUnitPanelModel(snapshot, new Set([1]), ctx);
     if (model.kind !== 'settler') throw new Error('expected a settler model');
-    // The collector's own tracks lead, repeats descending; the percents read the curve on raw XP, and the
+    // The collector's own tracks lead, points descending; the percents read the curve on raw XP, and the
     // fight counter states its share alone.
-    expect(model.experience.map((r) => ({ repeats: r.repeats, bonusPct: r.bonusPct, own: r.own }))).toEqual([
-      {
-        repeats: HALF_MASTERY / WOOD_XP_PER_REPEAT,
-        bonusPct: systems.experiencePercent(HALF_MASTERY),
-        own: true,
-      },
-      {
-        repeats: QUARTER_MASTERY / GENERAL_XP_PER_REPEAT,
-        bonusPct: systems.experiencePercent(QUARTER_MASTERY),
-        own: true,
-      },
-      { repeats: 5, bonusPct: null, own: false },
+    const skill = (xp: number) => ({
+      points: xp / systems.EXPERIENCE_XP_PER_POINT,
+      percent: systems.experiencePercent(xp),
+    });
+    expect(model.experience).toMatchObject([
+      { trade: skill(HALF_MASTERY), own: true },
+      { trade: skill(QUARTER_MASTERY), own: true },
+      { repeats: 5, trade: null, own: false },
     ]);
     // 5 points raise his fists' blows by 2% and cut the blows he takes: 100 * 9800 / 10000, so -2%.
     expect(model.experience[2]?.fight).toEqual({
@@ -1328,15 +1324,12 @@ describe('selection details panel model', () => {
     );
     const model = buildUnitPanelModel(snapshot, new Set([1]), ctx);
     if (model.kind !== 'settler') throw new Error('expected a settler model');
-    expect(model.experience.map((r) => ({ practice: r.practice, bonusPct: r.bonusPct, own: r.own }))).toEqual(
-      [
-        { practice: { pct: 50, breakMinutes: BREAK_MINUTES }, bonusPct: null, own: true },
-        { practice: null, bonusPct: systems.experiencePercent(50) + 50, own: true },
-        { practice: { pct: 20, breakMinutes: null }, bonusPct: null, own: false },
-      ],
-    );
     // Practice raises the track above what its work alone reads.
-    expect(model.experience[1]?.bonusPct).toBeGreaterThan(systems.experiencePercent(50));
+    expect(model.experience).toMatchObject([
+      { practice: { pct: 50, breakMinutes: BREAK_MINUTES }, trade: null, own: true },
+      { practice: null, trade: { percent: systems.experiencePercent(50) + 50 }, own: true },
+      { practice: { pct: 20, breakMinutes: null }, trade: null, own: false },
+    ]);
   });
 
   it('states the percent up to the most the settler’s nation reads for the trade', () => {
@@ -1367,7 +1360,7 @@ describe('selection details panel model', () => {
         SettlerProgress: { experience: mastery, skill: mastery },
       };
       const model = buildUnitPanelModel(snapshotOf([{ id: 1, components: settler }]), new Set([1]), ctx);
-      return model.kind === 'settler' ? model.experience[0]?.bonusPct : undefined;
+      return model.kind === 'settler' ? model.experience[0]?.trade?.percent : undefined;
     };
     expect(percentOf(tribe.typeId)).toBe(100);
     expect(percentOf(NATION)).toBe(RAISED_MAX_PCT);

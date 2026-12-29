@@ -504,10 +504,12 @@ export type SimEvent =
       readonly goodType: number;
     }
   | {
-      /** `priest`, at his blessing, gave the first share of a run of his clip this tick, which healed `entity`. */
+      /** `priest`, at his blessing, gave the first share of a run of his clip this tick, which healed `entity`.
+       *  It reaches `radius` map points round him. */
       readonly kind: 'blessed';
       readonly entity: Entity;
       readonly priest: Entity;
+      readonly radius: number;
     }
   | {
       /** Divine Care kept `entity` alive through a blow that would have killed it, and is spent. */

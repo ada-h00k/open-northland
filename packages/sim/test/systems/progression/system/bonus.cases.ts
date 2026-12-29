@@ -27,6 +27,7 @@ import {
   slowedFightUnits,
   stampResourceFootprintData,
   strokesPerUnit,
+  unitStrokeHundredths,
   WEAPON_MAIN_TYPE,
   withFightExperience,
 } from '../../../../src/systems/index.js';
@@ -119,7 +120,7 @@ describe("strokes rule wiring - experience and a tool cut a gatherer's strokes p
   const MASTERY_XP = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT;
   const MASTERY_PCT = 100;
   const TOOL_IRON = 12; // fixture `tool_iron`
-  const IRON_WORK_FACTOR_PCT = 175; // its `workFactorPct`
+  const IRON_WORK_FACTOR_PCT = 200; // its `workFactorPct`
   const HARVEST_WOOD = 24; // the woodcutter's stroke-counted chop clip
   const STROKE_GUARD = 100;
   const trackStrokes = () =>
@@ -167,15 +168,16 @@ describe("strokes rule wiring - experience and a tool cut a gatherer's strokes p
   it('the executor fells in exactly those counts', () => {
     const base = trackStrokes();
     expect(fell(0).strokes).toBe(base);
-    expect(fell(MASTERY_XP).strokes).toBe(strokesPerUnit(base, MASTERY_PCT, BARE_HANDS_WORK_FACTOR_PCT));
-    expect(fell(0, TOOL_IRON).strokes).toBe(strokesPerUnit(base, 0, IRON_WORK_FACTOR_PCT));
-    expect(fell(MASTERY_XP, TOOL_IRON).strokes).toBe(1);
+    const first = (pct: number, tool: number) => strokesPerUnit(unitStrokeHundredths(base, pct, tool));
+    expect(fell(MASTERY_XP).strokes).toBe(first(MASTERY_PCT, BARE_HANDS_WORK_FACTOR_PCT));
+    expect(fell(0, TOOL_IRON).strokes).toBe(first(0, IRON_WORK_FACTOR_PCT));
+    expect(fell(MASTERY_XP, TOOL_IRON).strokes).toBe(first(MASTERY_PCT, IRON_WORK_FACTOR_PCT));
   });
 
   it('every counted stroke wears the tool, the ones that fell nothing included; the cadence wears none', () => {
-    const single = fell(MASTERY_XP, TOOL_IRON);
+    const master = fell(MASTERY_XP, TOOL_IRON);
     const novice = fell(0, TOOL_IRON);
-    expect(single.wear).toBeGreaterThan(0);
-    expect(novice.wear).toBe(single.wear * novice.strokes);
+    expect(master.wear).toBeGreaterThan(0);
+    expect(novice.wear * master.strokes).toBe(master.wear * novice.strokes);
   });
 });

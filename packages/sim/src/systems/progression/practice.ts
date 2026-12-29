@@ -74,39 +74,25 @@ export function practisedPoints(
   return progress.practice?.get(jobType) ?? 0;
 }
 
-/**
- * Whether experience in `jobType` speeds its work or adds to its output: a trade with an experience track
- * that crafts, gathers, farms, fishes or builds. Not carriers, fighters, hunters, traders or scouts, whose
- * skill no work reads, nor a priest, whose blessing reads none, but where `tribe` has a house he crafts in.
- */
-export function experiencePaysIn(content: ContentSet, jobType: number, tribe?: number): boolean {
-  if (isPriestJob(content, jobType) && (tribe === undefined || !craftsInNation(content, tribe, jobType)))
-    return false;
-  if (
-    isCarrierJob({ content }, jobType) ||
-    isFighterJob(content, jobType) ||
-    isHunterJob(content, jobType) ||
-    isTraderJob(content, jobType) ||
-    isScoutJob(content, jobType)
-  )
-    return false;
-  return content.jobExperience.some((track) => track.jobType === jobType);
+/** Whether the experience percent of `jobType` gives its people anything: any trade with an experience track but
+ *  a fighter's, whose experience is his fight counter. */
+export function experiencePaysIn(content: ContentSet, jobType: number): boolean {
+  return !isFighterJob(content, jobType) && content.jobExperience.some((track) => track.jobType === jobType);
 }
 
-/** Whether some house `tribe` may raise has a recipe `jobType` works. */
-function craftsInNation(content: ContentSet, tribe: number, jobType: number): boolean {
-  const index = contentIndex(content);
-  const houses = index.tribes.get(tribe)?.permissions?.house;
-  for (const [building, jobs] of index.operatorJobsByBuilding) {
-    if (!jobs.has(jobType) || (index.recipeByProductByBuilding.get(building)?.size ?? 0) === 0) continue;
-    if (houses?.includes(building) ?? true) return true;
-  }
-  return false;
-}
-
-/** Whether practice in `jobType` buys anything: a trade {@link experiencePaysIn}, but a druid's. Our rule. */
+/** Whether a trade can be practised in a school: one that crafts, gathers, farms, fishes or builds. Carrying,
+ *  trading, scouting, hunting and a priest's or a druid's calling are learned at work alone. Our rule. */
 export function isPractisableTrade(content: ContentSet, jobType: number | null): jobType is number {
-  return jobType !== null && !isDruidJob(content, jobType) && experiencePaysIn(content, jobType);
+  return (
+    jobType !== null &&
+    experiencePaysIn(content, jobType) &&
+    !isCarrierJob({ content }, jobType) &&
+    !isHunterJob(content, jobType) &&
+    !isTraderJob(content, jobType) &&
+    !isScoutJob(content, jobType) &&
+    !isPriestJob(content, jobType) &&
+    !isDruidJob(content, jobType)
+  );
 }
 
 /** Whether `tribe`'s people practise their trade in a house of `buildingType`. */

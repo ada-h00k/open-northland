@@ -81,7 +81,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'Come funziona' },
         {
           steps: [
-            'Nel [[building:work_temple|Tempio]] un [[job:priest|sacerdote]] offre una [[good:coin|Moneta]]. Ognuna dà {{nation.byzantine.graceCoin}} di grazia.',
+            "Nel [[building:work_temple|Tempio]] un [[job:priest|sacerdote]] offre una [[good:coin|Moneta]]. Ognuna dà {{nation.byzantine.graceCoin}} di grazia, {{nation.byzantine.graceCoinFull}} da un sacerdote con l'esperienza piena.",
             'La grazia di tutti i tuoi Templi va in un’unica riserva, che ne contiene al massimo {{nation.byzantine.graceMax}}.',
             'Quando basta per un rito, ricevi un messaggio. Il rito lo celebri quando vuoi, con un pulsante tra le Azioni.',
           ],
@@ -161,6 +161,7 @@ export const NATIONS: ArticleGroup = {
             'Vendi più merci insieme. Il prezzo di ognuna cala per conto suo.',
             'Costruisci il Bazar in un luogo frequentato. Se non c’è nessuno nei dintorni, un mercante conclude da solo, ma molto più lentamente.',
             'Lascia Vasellame, Mobilio, Scarpe e Pergamena agli artigiani esperti: dagli stessi materiali ricavano più pezzi da vendere.',
+            'Tieni al Bazar sempre gli stessi mercanti. Uno esperto conclude {{haul.pair}} affari in una conversazione, al 50% di esperienza in una su due.',
           ],
         },
         { h: 'Costruzione e lavoro' },

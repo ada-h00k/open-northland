@@ -30,6 +30,7 @@ import {
   type TerrainMap,
 } from '../../../src/index.js';
 import { removeSettlerSilently } from '../../../src/systems/lifecycle/death.js';
+import { PAIR_UNITS } from '../../../src/systems/progression/index.js';
 import { isLoosePile } from '../../../src/systems/stores/index.js';
 import { ferryHoldOf, traderHoldOf } from '../../../src/systems/trade/hold.js';
 import { canAttachToVehicle } from '../../../src/systems/vehicles/crew.js';
@@ -42,7 +43,7 @@ import {
 import { standingHouse } from '../../fixtures/buildings.js';
 import { TEST_MANIFEST, testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { PAIR_UNITS, pairCarryContent } from '../../fixtures/pair-carry.js';
+import { practisedLifter } from '../../fixtures/pair-lift.js';
 
 /**
  * Carriers seated on a pinned ship help its trader by hand on a route between the player's own houses:
@@ -334,15 +335,16 @@ describe('helpers aboard with the trader ashore', () => {
 
 describe('helpers at work', () => {
   it.each([
-    ['one unit', 1, testContent()],
-    ["a nation's pair", PAIR_UNITS, pairCarryContent(testContent(), VIKING)],
+    ['one unit', 1, false],
+    ['a pair by practised helpers', PAIR_UNITS, true],
   ])(
     'load and unload %s at a time on a route between own houses, every unit arriving',
-    (_, hands, content) => {
-      const sim = newSim(content);
+    (_, hands, practised) => {
+      const sim = newSim();
       const west = houseAt(sim, WEST_HOUSE_CELL, HUMAN, [[WOOD, LOAD]]);
       const east = houseAt(sim, EAST_HOUSE_CELL, HUMAN);
       const { trader, carriers } = crew(sim, HELPERS);
+      if (practised) for (const carrier of carriers) practisedLifter(sim, carrier);
       route(sim, trader, west, east);
 
       const directions = new Set<string>();
@@ -415,8 +417,8 @@ describe('helpers at work', () => {
   it.each([
     ['takes a pair while the mark is two or more away', UP_TO - PAIR_UNITS, PAIR_UNITS],
     ['takes one unit when the mark is one away', UP_TO - 1, 1],
-  ])("a pair helper unloading for a stop's upTo %s", (_, stocked, units) => {
-    const sim = newSim(pairCarryContent(testContent(), VIKING));
+  ])("a practised helper unloading for a stop's upTo %s", (_, stocked, units) => {
+    const sim = newSim();
     const west = houseAt(sim, WEST_HOUSE_CELL, HUMAN, [[WOOD, stocked]]);
     const east = houseAt(sim, EAST_HOUSE_CELL, HUMAN);
     const { trader, ship, carriers } = crew(sim, 1, false);
@@ -434,6 +436,7 @@ describe('helpers at work', () => {
     });
     const [helper] = carriers;
     if (helper === undefined) throw new Error('no helper');
+    practisedLifter(sim, helper);
 
     runUntil(sim, FIRST_TRIP_TICKS, () => sim.world.has(helper, CargoRun));
 

@@ -2,11 +2,13 @@ import type { ContentSet } from '@open-northland/data';
 import type { ExperienceStar } from '@open-northland/render';
 import { bucketedWhere, systems, type TileBox, type WorldSnapshot } from '@open-northland/sim';
 import {
+  customRulesIn,
   heldJobType,
   ownerPlayerOf,
   playedJobType,
   type SnapshotEntity,
   settlerExperienceOf,
+  settlerPracticeOf,
   settlerSkillOf,
   settlerTribeOf,
 } from '@open-northland/world/game/snapshot/index';
@@ -26,7 +28,7 @@ export interface ExperienceStarInputs {
   readonly isSoldierJob: (jobType: number) => boolean;
   /** The job a person's trade rows key by: its trade, or a monster's species' played job. */
   readonly heldJobOf: (e: SnapshotEntity) => number | undefined;
-  /** The experience tracks (`humanjobexperiencetypes` ids) a trade trains; empty for a carrier. */
+  /** The experience tracks (`humanjobexperiencetypes` ids) a trade trains. */
   readonly tradeTracksOf: (jobType: number) => readonly number[];
   /** The job a person is played as, whose tracks its trade star reads: a soldier's weapon class trains
    *  none of the soldier's. */
@@ -42,10 +44,8 @@ export interface ExperienceStarInputs {
 export function experienceStarRules(
   content: ContentSet,
 ): Pick<ExperienceStarInputs, 'isSoldierJob' | 'heldJobOf' | 'tradeTracksOf' | 'playedJobOf' | 'maxPctOf'> {
-  const carriers = new Set(content.jobs.filter((j) => systems.isCarrierJobRow(j)).map((j) => j.typeId));
   const tracks = new Map<number, number[]>();
   for (const t of content.jobExperience) {
-    if (carriers.has(t.jobType)) continue;
     const held = tracks.get(t.jobType);
     if (held === undefined) tracks.set(t.jobType, [t.typeId]);
     else held.push(t.typeId);
@@ -72,8 +72,8 @@ const NO_TRACKS: readonly number[] = [];
  * - every soldier, whoever owns him, wears a star for his personal fight experience (our rule: one
  *   counter for every weapon, full at a hundred points earned by blow time);
  * - the player's own selected people wear a second star for experience in their trade.
- * Approximation: the trade star reads the best of the trade's tracks, where the original reads its
- * job-efficiency factor.
+ * Approximation: the trade star reads the best of the trade's tracks with its school practice, as the panel
+ * does, where the original reads its job-efficiency factor.
  */
 export function computeExperienceStars(
   snapshot: WorldSnapshot,
@@ -81,6 +81,7 @@ export function computeExperienceStars(
   box?: TileBox,
 ): ExperienceStar[] {
   const candidates = { wearers: SEASONED_FIGHTERS, selected: inputs.selected };
+  const slowdown = customRulesIn(snapshot).learningSlowdownFactor;
   return overheadMarks(snapshot, candidates, box, (e, { x, y }): ExperienceStar | undefined => {
     if (e.components.Person === undefined) return undefined;
     const jobType = inputs.heldJobOf(e);
@@ -88,8 +89,7 @@ export function computeExperienceStars(
     const experience = settlerExperienceOf(e.components);
     const weaponTier = inputs.isSoldierJob(jobType) ? starTier(systems.personalFightPoints(experience)) : 0;
     const tradeJob = wearsTradeStar(e, inputs) ? inputs.playedJobOf(e) : undefined;
-    const jobTier =
-      tradeJob === undefined ? 0 : tradeStarTier(e, tradeJob, settlerSkillOf(e.components), inputs);
+    const jobTier = tradeJob === undefined ? 0 : tradeStarTier(e, tradeJob, slowdown, inputs);
     if (weaponTier === 0 && jobTier === 0) return undefined;
     return { id: e.id, x, y, weaponTier, jobTier };
   });
@@ -107,13 +107,16 @@ function wearsTradeStar(e: SnapshotEntity, inputs: ExperienceStarInputs): boolea
 function tradeStarTier(
   e: SnapshotEntity,
   jobType: number,
-  skill: ReadonlyMap<number, number>,
+  slowdown: number,
   inputs: ExperienceStarInputs,
 ): number {
   const maxPct = inputs.maxPctOf(e, jobType);
+  const skill = settlerSkillOf(e.components);
+  const practised = systems.practisedPoints(settlerPracticeOf(e.components), jobType);
+  const practicePct = systems.practicePercent(practised, slowdown);
   let best = 0;
   for (const track of inputs.tradeTracksOf(jobType)) {
-    const percent = systems.experiencePercent(skill.get(track) ?? 0, maxPct);
+    const percent = systems.experiencePercentWithPractice(skill.get(track) ?? 0, practicePct, maxPct);
     if (percent > best) best = percent;
   }
   return starTier(best);

@@ -1029,7 +1029,8 @@ export const deGame = {
       agreementKeepTooltip: 'Immer so viel {good} behalten: {where}',
       agreementUpToTooltip: 'Handeln, bis so viel {good} vorhanden ist: {where} · ∞: keine Obergrenze',
       repeats: '{count} Mal',
-      repeatsBonus: '{count} Mal, Ertrag +{bonus}%',
+      tradeShare: '{points} von {full} Pkt. bis zur vollen Erfahrung: {percent}%',
+      tradePoints: '{points} Pkt., {percent}%',
       practiceRow: 'Schule: {trade}',
       practiceTip:
         'In der Schule geübt: +{pct} Prozentpunkte über der Arbeit für jede Methode dieses Berufs, höchstens bis 100%.',
@@ -2573,6 +2574,20 @@ export const deGame = {
       truncated:
         'Ältere Todesfälle werden nicht mehr aufgeführt. Die Zahlen oben gelten für das ganze Spiel.',
     },
+    experienceGain: {
+      pace: 'Arbeitstempo: ×{times}',
+      secondFish: 'Zweiter Fisch: bei {pct}% der Fänge',
+      mushroom: 'Zweiter Pilz: bei {pct}% der Funde',
+      doubleHarvest: 'Doppelte Ernte: auf {pct}% der Felder',
+      kill: 'Aus erlegtem Wild: +{pct}%',
+      pairs: 'Zwei Stück auf einmal: bei {pct}% der Gänge',
+      trade: 'Zwei Stück auf einmal, im Basar ein zweites Geschäft: in {pct}% der Fälle',
+      sight: 'Sichtweite: +{hexes} Hexfelder',
+      blessing: 'Segen: {radius} Hexfelder im Umkreis, +{health} Gesundheit pro Sekunde',
+      grace: 'Gnade aus einem Opfer: {grace}',
+      slaughter: 'Zusätzlich je Schlachtung: +{units} Stück',
+      cycle: 'Zusätzlich aus jeder Charge: +{units} Stück',
+    },
     statisticsExperience: {
       earned: 'Gewonnene Erfahrung',
       earnedTip:
@@ -2581,7 +2596,7 @@ export const deGame = {
       perMinute: '{rate} /min',
       units: 'Bonus aus Erfahrung',
       unitsTip:
-        'Durch Erfahrung zusätzlich hergestellte Waren der Handwerker, Bauern, Kräutergärtner, Züchter und Pilzsammler. Prozent: Anteil an ihrer gesamten Produktion.',
+        'Durch Erfahrung zusätzlich hergestellte Waren der Handwerker, Bauern, Kräutergärtner, Züchter, Fischer und Pilzsammler. Prozent: Anteil an ihrer gesamten Produktion.',
       unitsTotal: '+{units} Stück',
       unitsShare: '{percent}% von {made} Stück',
       sources: {
@@ -2609,7 +2624,7 @@ export const deGame = {
         name: 'Beruf',
         people: 'Leute',
         level: 'Jetzige Stufe',
-        points: 'Punkte',
+        points: 'Punkte je Person',
         gain: 'Bonus',
       },
       tips: {
@@ -2618,8 +2633,8 @@ export const deGame = {
           'Wie viele Leute jetzt in diesem Beruf arbeiten. Bei einem Rohstoff: wie viele Sammler ihn schon gesammelt haben.',
         level: 'Die mittlere Erfahrung dieser Leute jetzt, wie ihr eigenes Fenster sie zeigt.',
         points:
-          'Punkte des ganzen Berufs im gewählten Zeitraum, mehr Leute bringen also mehr Punkte. Die Länge des Balkens vergleicht die Berufe, die Farben zeigen die Quellen wie oben.',
-        gain: 'Bonus aus Erfahrung im gewählten Zeitraum: zusätzliche Stücke und ihr Anteil an der gesamten Produktion oder schnelleres Arbeitstempo.',
+          'Die mittleren Punkte einer Person dieses Berufs jetzt; {full} Pkt. sind volle Erfahrung. Die Länge des Balkens zeigt den Weg dorthin. Im Tooltip: was der ganze Beruf im gewählten Zeitraum gewonnen hat.',
+        gain: 'Bonus aus Erfahrung im gewählten Zeitraum: zusätzliche Stücke und ihr Anteil an allem Hergestellten oder ein höheres Arbeitstempo. Bei den anderen Berufen: was die jetzige Stufe bringt.',
       },
       gainUnits: '+{gain} Stück ({percent}%)',
       goodLine: '{good}: insgesamt {made}, Bonus +{gain}',
@@ -2634,8 +2649,8 @@ export const deGame = {
       fasterTip:
         'Tempo der Schläge und des Fischfangs gegenüber einem Neuling mit demselben Werkzeug. Ohne Gehzeit.',
       fasterToo: 'Arbeitstempo mit dem Werkzeug: +{percent}%',
-      noEffect: 'kein Bonus',
-      noEffectTip: 'Keine Wirkung auf Tempo und Produktion.',
+      levelTip: 'Was die Erfahrung auf der jetzigen mittleren Stufe bringt.',
+      gainedInRange: 'Im Zeitraum vom ganzen Beruf gewonnen: {points} Pkt.',
       sourceLine: '{source}: {points} Pkt.',
       shareOf: '({percent}%)',
       tools: 'Bonus aus Werkzeug',

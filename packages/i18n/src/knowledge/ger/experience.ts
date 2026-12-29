@@ -21,13 +21,49 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'Die Tabelle zählt normale Arbeiten von je {{exp.standardWorkSeconds}} s. Andere Arbeit wächst in eigenem Tempo, siehe Tabelle unten. Beim [[article:gathering|Abbau]] senkt Erfahrung die Arbeitsschläge je Stück. In der Werkstatt und beim Schlachten bringt sie zusätzliche Stücke: bei 100% +{{exp.masteryBonusUnits}} Stück aus jeder Charge. Auf den Feldern von [[job:farmer|Farmer]] und [[job:herb_mush_guy|Kräutergärtner]] ist ihr Prozentwert die Chance auf eine doppelte Ernte: bei 100% bringt jedes abgeerntete Feld das Doppelte. Erfahrung zusammen mit Werkzeug: [[article:tools|Werkzeug]]. Bau: [[article:construction|Bau, Ausbau, Reparatur]].',
+          p: 'Die Tabelle zählt normale Arbeiten von je {{exp.standardWorkSeconds}} s. Andere Arbeit wächst in eigenem Tempo, siehe Tabelle weiter unten. Jedes Prozent zählt: Was bei einem Stück übrig bleibt, geht auf das nächste über.',
         },
         {
-          p: 'Ein [[good:mushroom|Pilz]] wird mit einem Griff gesammelt, Arbeitsschläge lassen sich dabei nicht sparen. Hier ist der Prozentwert der Erfahrung die Chance auf einen zweiten Pilz, der zu Boden fällt. Der [[job:collector|Abbauer]] trägt den ersten weg und kommt für den zweiten zurück.',
+          h: 'Was volle Erfahrung bringt',
         },
         {
-          p: 'Ein ausgewählter eigener Siedler hat einen Berufsstern. Er erscheint, sobald seine beste Fähigkeit im Beruf {{star.step}}% erreicht, und wächst alle {{star.step}}% bis {{star.full}}%. Träger haben keinen.',
+          table: {
+            head: ['Beruf', 'Bei 100%'],
+            rows: [
+              ['[[job:collector|Abbauer]], [[job:builder|Bauarbeiter]]', 'Arbeitet doppelt so schnell'],
+              ['[[good:mushroom|Pilze]]', 'Ein zweiter Pilz bei jedem Fund'],
+              [
+                '[[job:fisher|Fischer]]',
+                'Angelt doppelt so schnell und zieht einmal in {{exp.secondFishIn}} Fängen einen zweiten Fisch heraus',
+              ],
+              [
+                '[[job:farmer|Farmer]], [[job:herb_mush_guy|Kräutergärtner]]',
+                'Doppelte Ernte von jedem Feld',
+              ],
+              ['Werkstätten, Schlachten', '+{{exp.masteryBonusUnits}} Stück aus jeder Charge'],
+              ['[[job:hunter|Jäger]]', '{{wild.skillCadaver}}% mehr aus erlegtem Wild'],
+              ['[[job:carrier|Träger]]', '{{haul.pair}} Stück auf einmal bei jedem Gang'],
+              [
+                '[[job:trader|Händler]]',
+                '{{haul.pair}} Stück auf einmal zwischen Karren und deinem Gebäude, im Basar {{haul.pair}} Geschäfte in jedem Gespräch',
+              ],
+              [
+                '[[job:scout|Kundschafter]]',
+                'Sieht {{vision.scoutFull}} Hexfelder weit statt {{vision.scout}}',
+              ],
+              [
+                '[[job:priest|Priester]]',
+                'Segnet {{blessing.radiusFull}} Hexfelder im Umkreis statt {{blessing.radius}} und gibt {{blessing.healthFull}} Gesundheit pro Sekunde statt {{blessing.health}}',
+              ],
+            ],
+            foot: 'Halbe Erfahrung bringt die Hälfte davon, z. B. eine doppelte Ernte von jedem zweiten Feld. Erfahrung zusammen mit Werkzeug: [[article:tools|Werkzeug]]. Bau: [[article:construction|Bau, Ausbau, Reparatur]].',
+          },
+        },
+        {
+          p: 'Der zweite [[good:mushroom|Pilz]] fällt zu Boden, der zweite Fisch liegt am Ufer. Der [[job:collector|Abbauer]] und der Fischer tragen das erste Stück weg und kommen für das zweite zurück, falls es nicht schon jemand geholt hat. Der Schwarm verliert nur einen Fisch.',
+        },
+        {
+          p: 'Ein ausgewählter eigener Siedler hat einen Berufsstern. Er erscheint, sobald seine beste Fähigkeit im Beruf {{star.step}}% erreicht, und wächst alle {{star.step}}% bis {{star.full}}%.',
         },
         {
           p: 'Bei den [[tribe:2|Franken]] geht die Erfahrung in Werkstätten bis {{nation.frank.workshopMaxPct}}% statt 100%, der Bonus bis +{{nation.frank.workshopMaxBonusUnits}} Stück pro Zyklus. Sie brauchen dafür so viel Arbeit wie alle anderen. Der Überschuss über das übliche Maß wächst gleichmäßig mit der Arbeit: Anfangs ist er klein, ganz da ist er erst bei voller Erfahrung. Die Erfahrung für neue Berufe sammeln sie wie alle anderen.',
@@ -40,21 +76,14 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Arbeit', 'Zählt je', 'Bis zur Hälfte ({{exp.quotedPct}}%)', 'Bis 100%'],
             rows: [
-              ['Holz', 'Schlag am Baum', '{{exp.wood.strokesQuoted}}', '{{exp.wood.strokesFull}}'],
+              ['Holz', 'Arbeitsminute', '{{exp.wood.minutesQuoted}}', '{{exp.wood.minutesFull}}'],
               [
                 'Lehm, Bruchstein, Eisen, Gold',
-                'Arbeitsschlag',
-                '{{exp.craft.strokesQuoted}}',
-                '{{exp.craft.strokesFull}}',
+                'Arbeitsminute',
+                '{{exp.craft.minutesQuoted}}',
+                '{{exp.craft.minutesFull}}',
               ],
-              ['Fischfang', 'Wurf der Angel', '{{exp.fish.strokesQuoted}}', '{{exp.fish.strokesFull}}'],
-              ['Jagd', 'Stück vom Kadaver', '{{exp.hunt.repeatsQuoted}}', '{{exp.hunt.repeatsFull}}'],
-              [
-                'Pilze, Kräuter, Weizen, Schlachten',
-                'Pilz, abgeerntetes Feld, Tier',
-                '{{exp.pick.repeatsQuoted}}',
-                '{{exp.pick.repeatsFull}}',
-              ],
+              ['Fischfang', 'Arbeitsminute', '{{exp.fish.minutesQuoted}}', '{{exp.fish.minutesFull}}'],
               [
                 'Werkstatt',
                 'Arbeitsminute',
@@ -62,21 +91,30 @@ export const EXPERIENCE: ArticleGroup = {
                 '{{exp.workshop.minutesFull}}',
               ],
               [
-                'Bau, Reparatur',
-                'Hammerschlag auf der Baustelle',
-                '{{exp.build.repeatsQuoted}}',
-                '{{exp.build.repeatsFull}}',
+                'Erkunden, Route des Händlers',
+                'Minute Fußweg',
+                '{{exp.walk.minutesQuoted}}',
+                '{{exp.walk.minutesFull}}',
               ],
+              [
+                'Kräuter, Weizen, Schlachten, Jagd',
+                'abgeerntetes Feld, geschlachtetes Tier, Stück vom Kadaver',
+                '{{exp.field.repeatsQuoted}}',
+                '{{exp.field.repeatsFull}}',
+              ],
+              ['Pilze', 'Pilz', '{{exp.pick.repeatsQuoted}}', '{{exp.pick.repeatsFull}}'],
+              ['Bau, Reparatur', 'Hammerschlag', '{{exp.build.repeatsQuoted}}', '{{exp.build.repeatsFull}}'],
+              ['Tragen', 'Lieferung', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'Die letzten Spalten zählen Schläge, Würfe, Stücke, Arbeitsminuten oder Hammerschläge. Ab {{build.bareGainPct}}% braucht ein [[job:builder|Bauarbeiter]] ohne Werkzeug nur noch halb so viele Arbeitsschläge je Stück Baustoff. Im Siedlerpanel steht auf der Seite Erfahrung jede Fähigkeit in einer eigenen Zeile: wie oft er sie ausgeübt hat und welchen Bonus sie gibt.',
+            foot: 'Eine Arbeitsminute sind die Schläge oder Würfe und {{exp.carrySeconds}} s für jedes heimgetragene Stück. Im Siedlerpanel steht auf der Seite Erfahrung jede Fähigkeit in einer eigenen Zeile: ihre Punkte von der vollen Zahl und ihr Prozentwert, im Tooltip auch, was sie bringt.',
           },
         },
         {
           p: 'In der Werkstatt lehrt ein Stück so viel, wie seine Arbeit dauert: die Fertigung plus {{exp.carrySeconds}} s für jedes Stück Rohstoff und für das Hinaustragen der Ware. [[good:holy_oil|Öl]] aus einem Pilz lehrt also weniger als ein [[good:potion_heal_big|Heiltrank]] aus sieben Zutaten, je Arbeitsminute aber etwa gleich viel. Ein Fahrzeug lehrt mit jedem Hammerschlag, insgesamt etwa so viel wie eine Ware mit gleich langer Arbeit.',
         },
         {
-          p: 'Beim Sammeln von Holz, Lehm, Bruchstein und Erzen und beim Fischfang lehrt jeder Schlag und jeder Wurf. Ein geübter Arbeiter braucht weniger Schläge je Stück, bekommt je Stück also weniger Erfahrung, je Arbeitsminute aber gleich viel.',
+          p: 'Beim Abbau von Holz, Lehm, Bruchstein und Erzen und beim Fischfang lehrt die Dauer der Arbeit. Können und besseres Werkzeug verkürzen die Arbeit an einem Stück, es lehrt also weniger, eine Arbeitsminute aber gleich viel. Den [[job:builder|Bauarbeiter]] lehrt jeder Schlag, und ein Stück Straße oder Palisade so viel wie gleich lange Arbeit an einem Gebäude.',
         },
         {
           p: 'Einen neuen Beruf schaltet die Erfahrung in einem anderen Beruf frei, beim Sammeln die in einem einzelnen Material: Ackerbau schaltet den [[job:miller|Müller]] frei, Abbau - Holz den [[job:joiner|Schreiner]]. Für eine Voraussetzung zählt jedes Stück gleich, egal wie lange seine Arbeit dauert. Die Voraussetzungen stehen unter [[article:trades|Berufe und Schule]]. Erfahrung bleibt beim Berufswechsel erhalten.',
@@ -92,14 +130,14 @@ export const EXPERIENCE: ArticleGroup = {
           ],
         },
         {
-          h: 'Erfahrung, die die Arbeit nicht beschleunigt',
+          h: 'Wie die anderen Berufe lernen',
         },
         {
           list: [
-            'Der [[job:carrier|Träger]] sammelt Tragen. Das macht seine Arbeit nicht schneller, aber {{exp.carrierTrader}} Lieferungen schalten den [[job:trader|Händler]] frei.',
-            'Der Händler sammelt Handeln für jedes entladene Stück und jedes Geschäft im Basar, aber Handeln ändert nichts.',
-            'Die Erfahrung eines [[job:priest|Priesters]] ändert am Segen nichts. Sie zählt nur in der [[building:work_pyramid|Pyramide des Seth]]: Ein erfahrener Priester holt aus demselben Öl mehr [[good:wrath_of_set|Zorn des Seth]] heraus.',
-            '[[job:scout|Kundschafter]], [[job:woman|Frauen]] und Kinder sammeln keine Erfahrung.',
+            'Den [[job:carrier|Träger]] lehrt jede Lieferung, und {{exp.carrierTrader}} Lieferungen schalten den [[job:trader|Händler]] frei.',
+            'Den Kundschafter lehren der Fußweg und aufgestellte Wegweiser, höchstens einer je Minute Fußweg. Den Händler lehrt der Weg auf seiner Route, womit er dort auch handelt, und im Basar jedes Geschäft.',
+            'Den [[job:priest|Priester]] lehren der Segen, das Öl, das er in seinen Tempel bringt, und Opfer. Ein erfahrener bekommt aus einem Opfer mehr Gnade und holt in der [[building:work_pyramid|Pyramide des Seth]] aus demselben Öl mehr [[good:wrath_of_set|Zorn des Seth]] heraus.',
+            '[[job:woman|Frauen]] und Kinder sammeln keine Erfahrung.',
             'Säen, Gießen, [[building:school|Schule]] und die Ausbildung in der [[building:barracks|Kaserne]] bringen keine Erfahrung. Das Exerzieren für Münzen bringt Kampferfahrung: [[article:exp-combat|Kampferfahrung]]. Ausnahme ist das Verfeinern eines Berufs in der Schule der Byzantiner: [[article:trades|Berufe und Schule]].',
           ],
         },
@@ -161,6 +199,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'Kampf: Ein Nahkampfschlag, der Schaden verursacht, bringt {{combat.fightMeleePerSecond}} Punkte je Sekunde seines Ausholens, ein Schuss {{combat.fightShotPerSecond}} Punkte je Sekunde des Spannens. Eine langsame Waffe lernt so schnell wie eine flinke, und ein Bogen bringt pro Sekunde weniger. Das Kurzschwert der Wikinger und die Speere der Ägypter schlagen schneller zu, doch jeder ihrer Schläge zählt wie ein volles Ausholen, also lernen sie schneller.',
             'Schläge und Schüsse auf Gebäude, [[article:walls|Palisaden]] und [[article:vehicles|Fahrzeuge]] bringen {{combat.fightStructurePct}}% davon.',
+            'Tiere lehren nur bis {{exp.animalFightPoints}} Punkte: Schläge und Schüsse auf sie und die Wunden, die sie schlagen. Darüber zählt nur der Kampf mit Menschen.',
             'Erlittene Schläge: Wer verwundet wird, ob von einem Menschen, einem Tier, einem Turm oder einem Katapult, bekommt {{combat.fightTakenPerSecond}} Punkte je Sekunde des gegnerischen Schlags.',
             'Exerzieren: Ein Soldat, bewaffnet oder nicht, zahlt eine [[good:coin|Münze]] für {{coinDrill.termSeconds}} s in deiner [[building:barracks|Kaserne]] und bekommt am Ende {{coinDrill.points}} Punkte. Wähle die Soldaten und klicke mit rechts auf deine eigene Kaserne.',
           ],

@@ -1,7 +1,7 @@
 import { DEFENCE_TRACK, type HumanJobExperienceType } from '@open-northland/data';
 import { learningSlowdownFactor, Settler, SettlerProgress } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
-import type { SystemContext } from '../context.js';
+import type { ContentContext, SystemContext } from '../context.js';
 import { personJobOf } from '../readviews/people/stage.js';
 import { experienceMaxPctOf } from '../readviews/tribes/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
@@ -131,7 +131,7 @@ export function rawXpForRepeats(track: HumanJobExperienceType | undefined, repea
  * into ({@link trackFor}; the general track for a good-less work, `null`, the builder's), up to the most
  * his nation reads for the job. The trade's practice adds to every track of it
  * ({@link experiencePercentWithPractice}). 0 for a gone or jobless worker, a pairing with no track, or a
- * carrier: a carrier's delivery-earned XP is display-only and must not speed any work.
+ * carrier: what he learned carrying pays there alone ({@link tradeExperiencePercent}).
  */
 export function jobExperiencePercent(
   world: World,
@@ -142,6 +142,18 @@ export function jobExperiencePercent(
   const skill = workSkillOf(world, ctx, worker, goodType);
   if (skill === null) return 0;
   return experiencePercentWithPractice(skill.xp, skill.practicePct, skill.maxPct);
+}
+
+/** The experience percent of `person` in the trade he holds, off its general track: what a carrier's lifts, a
+ *  trader's deals, a scout's sight and a priest's blessing read. */
+export function tradeExperiencePercent(world: World, ctx: ContentContext, person: Entity): number {
+  const job = personJobOf(world, ctx.content, person);
+  const track = job === null ? undefined : generalTrackFor(ctx, job);
+  if (job === null || track === undefined) return 0;
+  const xp = world.tryGet(person, SettlerProgress)?.skill?.get(track.typeId) ?? 0;
+  return xp <= 0
+    ? 0
+    : experiencePercent(xp, experienceMaxPctOf(ctx.content, world.get(person, Settler).tribe, job));
 }
 
 /** What {@link jobExperiencePercent} reads a worker's percent off. */

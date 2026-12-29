@@ -96,18 +96,42 @@ The first works teach the most and each later one less. The original's curve was
 51 percent after five points and 100 after 162, so a worker now starts more slowly and needs twice as
 many works to master a track. Where a nation reads more than 100 for a job (`experienceMaxPct`), the
 percent gains `trunc((experienceMaxPct - 100) * min(raw XP, 32400) / 32400)` on top, so a Frankish
-craftsman reads 125 at 324. What the percent buys: a workshop cycle adds `trunc(pct * 15 / 100)`
-tenths of a unit on top of its recipe outputs, plus a worn tool's own tenths (wooden 2, iron 7), banked
-per good until a whole unit lands on the shelf; a reaped field (wheat, herb) drops twice its yield, and
-a picked mushroom leaves a second one on the ground, with a chance of `pct` percent; a gatherer's or
-fisher's strokes per unit are
-`max(1, trunc(count * 100 / toolFactor) - trunc(pct / 20))` with the track's `baserepeatcounter` as the
-count (10 when the record omits it) and the tool factor 100/125/175 for none/wooden/iron; a counted transform stroke on a standing node (tree)
-that leaves it standing is followed by the same clip landing nothing, one of the three short idle
-clips, and a fresh stance drawn at random from the node's work area, split-up strokes (stone, clay,
-ore) follow one another in place, and a field's reap stroke (wheat, herb) ends the farmer's task, who
-picks the field again and walks in from a fresh stance; a builder's swing installs
-`trunc(trunc((150 + pct) * toolFactor / 100) / 100)` of a building's `30 x material units` steps.
+craftsman reads 125 at 324.
+
+What the percent buys is our rule. Whatever a unit, a trip or a field leaves over goes toward the next one
+(`systems/progression/credit.ts`), so every percent counts and nothing is drawn at random:
+
+- a workshop cycle and a slaughter add `trunc(pct * 15 / 100)` tenths of a unit on top of the recipe
+  outputs, plus a worn tool's own tenths (wooden 2, iron 7), banked per good until a whole unit lands on
+  the shelf;
+- a gatherer's or fisher's unit costs `count / (tool * (1 + pct / 100))` strokes, never below one, with the
+  track's `baserepeatcounter` as the count (10 when the record omits it) and the tool factor 1 / 1.25 / 2
+  for none, wooden and iron; a builder's swing installs `tool * (1 + pct / 100)` of a building's
+  `30 x material units` steps. The original's truncating divisions left stretches of experience that change
+  nothing, and gave the iron tool 1.75;
+- a reaped field (wheat, herb) drops twice its yield, and a picked mushroom leaves a second one on the
+  ground, on `pct` percent of them; on the farmer's two-stroke field a tool adds half its workshop bonus
+  to that percent. A fisher lands a second fish on `pct / 2` percent of his catches, which he comes back for;
+- a hunter takes up to half as much again from a kill;
+- a carrier takes two of one good on `pct` percent of his trips, and a trader so between his cart and his
+  own houses and in deals at a market. The right to a pair waits for a trip that finds a second unit
+  (`systems/progression/pair-lift.ts`);
+- a scout sees up to 8 nodes farther than his 25, and a priest blesses up to 13 nodes round him instead of
+  10, heals up to 75 hitpoints a second instead of 50, and gets up to half as much grace again from an
+  offering.
+
+A counted transform stroke on a standing node (tree) that leaves it standing is followed by the same clip
+landing nothing, one of the three short idle clips, and a fresh stance drawn at random from the node's work
+area, split-up strokes (stone, clay, ore) follow one another in place, and a field's reap stroke (wheat,
+herb) ends the farmer's task, who picks the field again and walks in from a fresh stance.
+
+What teaches skill is our rule too, so that a minute of work teaches about as much in every trade. A gathered
+unit or a catch teaches by the ticks behind it, so neither skill nor a tool changes the pace; a swing at a road
+or wall piece teaches as much as equally long work on a house; a scout, and a trader with a route, learn from
+the way they walk, and the scout from a signpost at most once a minute of it; a trader at a market learns from
+each deal, a priest from a blessing, from oil he brings to his temple and from an offering. Fighting animals
+trains the personal fight counter up to 50 points only.
+
 A tool wears one of its rated uses per workshop cycle, gathering stroke, cast, build swing or
 watering. A track record without `experiencefactor` loads as 100 and without `baserepeatcounter` as 10
 (original behavior). The stroke count is banked on the node, where the original keeps it on the worker

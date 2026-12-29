@@ -220,7 +220,7 @@ export const WORLD: ArticleGroup = {
           list: [
             '“目标”是你想让货舱里有多少份。目标总和不超过容量。',
             '“由搬运工”：搬运工拉车，每趟自己挑货。这时不能设目标。',
-            '装货的人每次拿{{haul.carry}}份，埃及搬运工每次拿{{haul.egyptCarry}}份同种物资。先找车{{vehicle.cargoSearch}}格内的物资，再找路标覆盖的所有地方。',
+            '装货的人每次拿{{haul.carry}}份，经验丰富的搬运工每次拿{{haul.pair}}份同种物资。先找车{{vehicle.cargoSearch}}格内的物资，再找路标覆盖的所有地方。',
             '物资必须和车或船在同一片陆地上。没人拿民居里的食物。',
             '调低目标时，多余的运到车{{vehicle.cargoSearch}}格内最近的有空位的仓库或大本营。没有就卸在地上。',
           ],
@@ -324,7 +324,7 @@ export const WORLD: ArticleGroup = {
     {
       id: 'fog',
       name: '迷雾与视野',
-      lead: '侦察兵能看{{vision.scout}}格，大本营{{vision.headquarters}}格。工地什么也看不见。',
+      lead: '侦察兵能看{{vision.scout}}格，满经验时{{vision.scoutFull}}格，大本营{{vision.headquarters}}格。工地什么也看不见。',
       blocks: [
         {
           h: '地图模式',
@@ -357,7 +357,7 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['对象', '范围（格）'],
             rows: [
-              ['[[job:scout|侦察兵]]', '{{vision.scout}}'],
+              ['[[job:scout|侦察兵]]', '{{vision.scout}}-{{vision.scoutFull}}'],
               ['[[building:headquarters|大本营]]', '{{vision.headquarters}}'],
               ['英雄', '{{vision.hero}}'],
               ['[[good:ship_small|船]]、[[good:ship_big|大船]]', '{{vision.ship}}'],
@@ -377,7 +377,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: '撒拉逊的[[job:scout|侦察兵]]能看{{nation.saracen.scoutSight}}格：[[tribe:4|撒拉逊人]]。',
+          p: '撒拉逊的[[job:scout|侦察兵]]能看{{nation.saracen.scoutSight}}格，满经验时{{nation.saracen.scoutSightFull}}格：[[tribe:4|撒拉逊人]]。',
           when: 'nation.saracen.scoutSight',
         },
       ],
@@ -390,6 +390,9 @@ export const WORLD: ArticleGroup = {
       blocks: [
         {
           p: '他竖立[[article:roads|路标]]不花材料，从野生牛和绵羊身旁走过就能收服它们，撒拉逊人的侦察兵还能收服山羊和骆驼：[[article:livestock|畜牧]]。他不受路标限制，可以走遍全图。',
+        },
+        {
+          p: '他能看周围{{vision.scout}}格，经验越多看得越远，最多{{vision.scoutFull}}格。他靠行走和竖立路标积累经验：[[article:exp-work|工作经验]]。',
         },
         {
           h: '“探索”',
@@ -647,9 +650,12 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 '范围',
-                '祭司寻找距神庙{{blessing.range}}格以内的士兵，为周围{{blessing.radius}}格内的所有人赐福',
+                '祭司寻找距神庙{{blessing.range}}格以内的士兵，为周围{{blessing.radius}}格（满经验时{{blessing.radiusFull}}格）内的所有人赐福',
               ],
-              ['生命值', '每秒+{{blessing.health}}，上限{{blessing.ceiling}}'],
+              [
+                '生命值',
+                '每秒+{{blessing.health}}，满经验的祭司每秒+{{blessing.healthFull}}，上限{{blessing.ceiling}}',
+              ],
               ['信仰', '信仰条不超过{{need.satedPct}}%时每秒+{{blessing.pietyPct}}%'],
               ['对象', '你和[[article:diplomacy|盟友]]的所有人，儿童只加生命值'],
               [

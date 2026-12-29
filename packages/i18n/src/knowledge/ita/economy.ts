@@ -96,36 +96,30 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['Esperienza', 'Senza attrezzo', 'Di legno', 'Di ferro'],
             rows: [
-              ['0-9%', '{{build.perUnit.0.bare}}', '{{build.perUnit.0.wooden}}', '{{build.perUnit.0.iron}}'],
+              ['0%', '{{build.perUnit.0.bare}}', '{{build.perUnit.0.wooden}}', '{{build.perUnit.0.iron}}'],
               [
-                '10-21%',
-                '{{build.perUnit.10.bare}}',
-                '{{build.perUnit.10.wooden}}',
-                '{{build.perUnit.10.iron}}',
+                '25%',
+                '{{build.perUnit.25.bare}}',
+                '{{build.perUnit.25.wooden}}',
+                '{{build.perUnit.25.iron}}',
               ],
               [
-                '22-49%',
-                '{{build.perUnit.22.bare}}',
-                '{{build.perUnit.22.wooden}}',
-                '{{build.perUnit.22.iron}}',
-              ],
-              [
-                '50-78%',
+                '50%',
                 '{{build.perUnit.50.bare}}',
                 '{{build.perUnit.50.wooden}}',
                 '{{build.perUnit.50.iron}}',
               ],
               [
-                '79-89%',
-                '{{build.perUnit.79.bare}}',
-                '{{build.perUnit.79.wooden}}',
-                '{{build.perUnit.79.iron}}',
+                '75%',
+                '{{build.perUnit.75.bare}}',
+                '{{build.perUnit.75.wooden}}',
+                '{{build.perUnit.75.iron}}',
               ],
               [
-                '90-100%',
-                '{{build.perUnit.90.bare}}',
-                '{{build.perUnit.90.wooden}}',
-                '{{build.perUnit.90.iron}}',
+                '100%',
+                '{{build.perUnit.100.bare}}',
+                '{{build.perUnit.100.wooden}}',
+                '{{build.perUnit.100.iron}}',
               ],
             ],
             num: [1, 2, 3],
@@ -133,7 +127,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'I costruttori e i lavoratori assegnati al cantiere ci portano il materiale, {{haul.carry}} pezzo alla volta. Un egizio ne porta fino a {{build.egyptCarry}} pezzi dello stesso bene insieme, se al cantiere servono, anche un artigiano che costruisce un veicolo; li raccoglie uno alla volta.',
+          p: 'I costruttori e i lavoratori assegnati al cantiere ci portano il materiale, {{haul.carry}} pezzo alla volta. Un [[job:carrier|trasportatore]] esperto può portarne {{haul.pair}} insieme.',
         },
         {
           h: 'Cosa fa prima un costruttore',
@@ -404,7 +398,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: "Ogni annaffiatura fa salire di 1 stadio quel campo e i 6 campi vicini, quindi un campo ha bisogno al massimo di {{field.waterings}} annaffiature. Senza acqua un campo cresce anche da solo, ma lentamente: 1 stadio ogni {{field.stageSeconds}} s. Dopo la mietitura resta 1 pezzo di raccolto, o 2 quando l'esperienza del lavoratore porta un raccolto doppio ([[article:exp-work|Esperienza di lavoro]]), e il punto si può seminare di nuovo.",
+          p: "Ogni annaffiatura fa salire di 1 stadio quel campo e i 6 campi vicini, quindi un campo ha bisogno al massimo di {{field.waterings}} annaffiature. Senza acqua un campo cresce anche da solo, ma lentamente: 1 stadio ogni {{field.stageSeconds}} s. Dopo la mietitura resta 1 pezzo di raccolto, o 2 quando l'esperienza del lavoratore o l'attrezzo del contadino porta un raccolto doppio ([[article:exp-work|Esperienza di lavoro]]), e il punto si può seminare di nuovo.",
         },
         {
           p: "Semina e annaffiatura non costano niente, nemmeno l'acqua.",
@@ -492,7 +486,8 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['Artigiano di bottega', 'Più pezzi per ciclo'],
               ['[[job:collector|Estrattore]]', 'Meno colpi, tranne per i funghi'],
-              ['[[job:farmer|Contadino]], [[job:herb_mush_guy|erborista]]', 'Meno colpi per il raccolto'],
+              ['[[job:farmer|Contadino]]', 'Meno colpi per mietere e più grano'],
+              ['[[job:herb_mush_guy|Erborista]]', 'Meno colpi per il raccolto'],
               ['[[job:fisher|Pescatore]]', 'Meno lanci'],
               [
                 '[[job:builder|Costruttore]]',
@@ -522,11 +517,11 @@ export const ECONOMY: ArticleGroup = {
               ['Lanci per 1 pesce', '{{tool.casts.bare}}', '{{tool.casts.wooden}}', '{{tool.casts.iron}}'],
             ],
             num: [1, 2, 3],
-            foot: "Colpi su un albero, una roccia, un giacimento o un campo di erbe. L'esperienza toglie a questi valori i propri colpi, ma ne resta sempre almeno 1: [[article:exp-work|Esperienza di lavoro]].",
+            foot: "Colpi su un albero, una roccia, un giacimento o un campo di erbe. L'esperienza piena li dimezza, con un Attrezzo di ferro fino a {{tool.masterStrokes.iron}} colpi per pezzo e {{tool.masterCasts.iron}} lanci per pesce: [[article:exp-work|Esperienza di lavoro]]. Quello che avanza di un colpo vale per il pezzo successivo.",
           },
         },
         {
-          p: 'Un campo di [[good:wheat|grano]] richiede {{gather.wheatStrokes}} colpi senza attrezzo, e con un attrezzo o dal {{exp.savedStrokePct}}% di esperienza ne basta 1.',
+          p: "Un campo di [[good:wheat|grano]] richiede solo {{gather.wheatStrokes}} colpi, quindi lì un attrezzo fa risparmiare poco. Dà invece più raccolto: un secondo pezzo dal {{tool.fieldPct.wooden}}% dei campi con un Attrezzo di legno e dal {{tool.fieldPct.iron}}% con uno di ferro, oltre a quello che dà l'esperienza.",
         },
         {
           h: 'Pezzi per ciclo di bottega',
@@ -602,10 +597,10 @@ export const ECONOMY: ArticleGroup = {
           p: 'Un mucchio a terra non è di nessuno, e chiunque può prenderlo. La tua gente lascia stare un mucchio che giace a portata di un arciere in piedi su una torre nemica, {{shortBow.towerMax}} esagoni dal muro più vicino della torre con un arco corto e {{longBow.towerMax}} con un arco lungo, così nessuno va a prenderlo sotto il suo tiro. Una torre nemica senza arciere non tiene lontano nessuno. Un tuo ordine di indossare un equipaggiamento manda comunque un uomo lì, e così una bandierina di lavoro che pianti per un trasportatore. Dove un trasportatore raccoglie i mucchi: [[article:work-flag|Bandierina di lavoro]].',
         },
         {
-          h: 'Trasportatore egizio',
+          h: 'Trasportatore esperto',
         },
         {
-          p: 'Un [[job:carrier|trasportatore]] egizio porta {{haul.egyptCarry}} pezzi dello stesso bene alla volta, mai due beni diversi. Li raccoglie uno alla volta, da un mucchio, oppure il secondo da un mucchio a non più di {{haul.pairReach}} esagoni, e solo se la destinazione ha posto. Li posa entrambi insieme. Ne carica e scarica altrettanti alla volta su un carretto, e ne porta altrettanti come aiutante su un carretto o una nave. A mani piene cammina veloce come con un pezzo solo. Gli artigiani egizi nel loro lavoro portano {{haul.carry}} pezzo alla volta.',
+          p: "Un [[job:carrier|trasportatore]] esperto porta {{haul.pair}} pezzi dello stesso bene alla volta, mai due beni diversi. La sua esperienza dice in quanti viaggi: al 50% uno su due, al 100% in tutti. Li raccoglie uno alla volta, da un magazzino o da un mucchio, oppure il secondo da un mucchio a non più di {{haul.pairReach}} esagoni, e solo se la destinazione ha posto. Se un secondo pezzo non c'è, il diritto resta per il viaggio successivo. Li posa entrambi insieme. Allo stesso modo carica e scarica un carretto e aiuta su un carretto o una nave. A mani piene cammina veloce come con un pezzo solo.",
         },
       ],
       see: [
@@ -984,7 +979,7 @@ export const ECONOMY: ArticleGroup = {
     {
       id: 'trade',
       name: 'Commercio',
-      lead: 'Un mercante fa la spola tra {{trade.stops}} edifici, e senza carretto porta {{haul.carry}} pezzo alla volta.',
+      lead: 'Un mercante fa la spola tra {{trade.stops}} edifici, e senza carretto porta {{haul.carry}} pezzo alla volta, con esperienza {{haul.pair}}.',
       blocks: [
         {
           h: 'Trasportato con',
@@ -1002,7 +997,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: "Con un carretto ogni pezzo viene sollevato al carretto nel tempo indicato sopra e portato tra il carretto e la porta dell'edificio. La consegna all'interno dura quanto a mani.",
+          p: "Con un carretto ogni pezzo viene sollevato al carretto nel tempo indicato sopra e portato tra il carretto e la porta dell'edificio. La consegna all'interno dura quanto a mani. Un mercante esperto lì porta {{haul.pair}} pezzi alla volta, al 50% di esperienza una volta su due. Nel commercio con un edificio altrui ne porta sempre uno.",
         },
         {
           p: "Con il carretto pieno all'andata e vuoto al ritorno, i due carretti trasportano la stessa quantità su un percorso di circa {{trade.cartParLand}} esagoni sulla terra o {{trade.cartParRoad}} esagoni su strada. Su un percorso più corto conviene il carretto a mano, su uno più lungo il carro di buoi.",
@@ -1069,7 +1064,7 @@ export const ECONOMY: ArticleGroup = {
             "In ciascuno dei tuoi magazzini finiti puoi pubblicare fino a {{trade.offerMaxOpen}} offerte. Ogni offerta dà al massimo {{trade.offerMaxAmount}} pezzi di una merce per al massimo {{trade.offerMaxAmount}} di un'altra; il magazzino deve poter custodire entrambe le merci e non essere condiviso con gli alleati.",
             "Scegli quanti scambi l'offerta accetta, fino a {{trade.offerMaxCount}}, oppure illimitato. I tuoi amici vedono l'offerta nella finestra di diplomazia e possono sceglierla su una rotta commerciale; pubblicandola ricevono un messaggio.",
             "Lo scambio avviene tutto insieme: il mercante deve portare l'intera quantità di entrambe le merci e il magazzino deve avere la merce ceduta. Se manca qualcosa, il mercante aspetta; non c'è scambio parziale.",
-            "Ogni scambio completato riduce di uno un conteggio limitato e rimuove l'offerta a zero; un'offerta illimitata resta. Il mercante guadagna esperienza e registro commerciale per la merce presa.",
+            "Ogni scambio completato riduce di uno un conteggio limitato e rimuove l'offerta a zero; un'offerta illimitata resta. La merce presa entra nel registro commerciale. Al mercante insegna la strada, non lo scambio.",
             "Puoi ritirare un'offerta in qualsiasi momento. La merce già in viaggio di ritorno torna al magazzino. Un'offerta finisce se il magazzino viene distrutto, cambia proprietario, perde il deposito o non è più un magazzino; un potenziamento la sospende fino alla fine.",
           ],
         },

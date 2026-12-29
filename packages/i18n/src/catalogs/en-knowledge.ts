@@ -478,7 +478,6 @@ export const enKnowledge = {
         workPace: 'Work pace',
         production: 'Production bonus',
         loadPenalty: 'Movement penalty with a load',
-        carryUnits: 'Carrying capacity',
         huntYield: 'Hunting yield',
         slaughterYield: 'Slaughter yield',
         sight: 'Sight range',
@@ -650,8 +649,8 @@ export const enKnowledge = {
     },
     expCurve: {
       percent: '{value}%',
-      savedStrokes: '-{strokes}',
-      fewerStrokes: 'fewer strokes',
+      pace: '×{times}',
+      paceAxis: 'gathering pace',
       mark: {
         one: '{points} time: {percent}%',
         few: '{points} times: {percent}%',
@@ -758,7 +757,8 @@ export const enKnowledge = {
     homeLarder: 'Larder',
     expPoints: 'Times at ordinary work',
     expPercent: 'Experience',
-    expStrokes: 'Fewer strokes (of 10)',
+    expPace: 'Pace at gathering, fishing and building',
+    expTimes: '×{times}',
     expExtra: 'Extra output',
     marketGood: 'Good',
     marketSale: 'Sale',

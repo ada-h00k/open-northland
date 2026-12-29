@@ -213,20 +213,6 @@ describe('extractTribes', () => {
     expect(read('soldierStepTicks one\n')).toThrow(/is no whole number/);
   });
 
-  it("reads a nation's carry traits, and none for a tribe without them", () => {
-    const tribes = extractTribes(
-      parseIniSections('[tribetype]\ntype 1\n[tribetype]\ntype 7\ncarryUnits 24 2\nbuildCarryUnits 2\n'),
-      { file: 'synthetic.ini' },
-    );
-    expect(tribes[0]?.nation).toBeUndefined();
-    expect(tribes[1]?.nation).toMatchObject({ carryUnits: { '24': 2 }, buildCarryUnits: 2 });
-    const read = (lines: string) => () =>
-      extractTribes(parseIniSections(`[tribetype]\ntype 7\n${lines}`), { file: 'f.ini' });
-    expect(read('carryUnits 24\n')).toThrow(/lacks its whole numbers/);
-    expect(read('carryUnits 24 2\ncarryUnits 24 3\n')).toThrow(/`carryUnits 24` repeated/);
-    expect(read('buildCarryUnits 2\nbuildCarryUnits 2\n')).toThrow(/`buildCarryUnits` repeated/);
-  });
-
   it('reads a mixed herd from its two lines, and throws on one without the other', () => {
     const read = (lines: string) =>
       extractTribes(parseIniSections(`[tribetype]\ntype 4\n${lines}`), { file: 'f.ini' })[0]?.mixedHerd;
@@ -327,7 +313,6 @@ describe('extractTribes', () => {
     const tribes = extractTribes(parseIniSections(NATION_TRIBETYPES_INI), { file: 'synthetic.ini' });
     expect(tribes.map((t) => t.nation)).toEqual([
       {
-        carryUnits: {},
         productionBonusTenths: { '28': 5, '43': 5 },
         workPacePct: [
           { jobType: 7, pct: 125, goodTypes: [] },

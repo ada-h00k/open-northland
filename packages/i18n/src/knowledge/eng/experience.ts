@@ -21,13 +21,43 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'The table counts ordinary works of {{exp.standardWorkSeconds}} s each. Other work grows at its own pace, see the table below. In [[article:gathering|gathering]], experience cuts the strokes per piece. In workshops and at slaughter it adds extra pieces: at 100%, +{{exp.masteryBonusUnits}} pieces from every cycle. On the fields of the [[job:farmer|Farmer]] and the [[job:herb_mush_guy|Herbalist]] its percentage is the chance of a double harvest: at 100% every field reaped gives double. Experience together with tools: [[article:tools|Tools]]. Building: [[article:construction|Building, Upgrades and Repairs]].',
+          p: 'The table counts ordinary works of {{exp.standardWorkSeconds}} s each. Other work grows at its own pace, see the table further down. Every percent counts: what is left over from one piece goes toward the next.',
         },
         {
-          p: 'A [[good:mushroom|Mushroom]] is picked in a single move, so there are no strokes to cut. Here the experience percentage is the chance of a second mushroom, which drops on the ground. The [[job:collector|Extractor]] carries off the first one and comes back for the second.',
+          h: 'What full experience gives',
         },
         {
-          p: "When you select one of your settlers you see his profession star. It appears once his best skill in the profession reaches {{star.step}}% and grows every {{star.step}}% up to {{star.full}}%. Carriers don't get one.",
+          table: {
+            head: ['Trade', 'At 100%'],
+            rows: [
+              ['[[job:collector|Extractor]], [[job:builder|Builder]]', 'Works twice as fast'],
+              ['[[good:mushroom|Mushrooms]]', 'A second mushroom from every picking'],
+              [
+                '[[job:fisher|Fisherman]]',
+                'Casts twice as fast and lands a second fish once in {{exp.secondFishIn}} catches',
+              ],
+              ['[[job:farmer|Farmer]], [[job:herb_mush_guy|Herbalist]]', 'A double harvest from every field'],
+              ['Workshops, slaughter', '+{{exp.masteryBonusUnits}} pieces from every cycle'],
+              ['[[job:hunter|Hunter]]', '{{wild.skillCadaver}}% more from a kill'],
+              ['[[job:carrier|Carrier]]', '{{haul.pair}} pieces at once on every trip'],
+              [
+                '[[job:trader|Merchant]]',
+                '{{haul.pair}} pieces at once between his cart and your building, and {{haul.pair}} deals in every talk at a Bazaar',
+              ],
+              ['[[job:scout|Scout]]', 'Sees {{vision.scoutFull}} hexes instead of {{vision.scout}}'],
+              [
+                '[[job:priest|Priest]]',
+                'Blesses {{blessing.radiusFull}} hexes around instead of {{blessing.radius}} and gives {{blessing.healthFull}} health a second instead of {{blessing.health}}',
+              ],
+            ],
+            foot: 'Half the experience gives half of that, e.g. a double harvest from every other field. Experience together with tools: [[article:tools|Tools]]. Building: [[article:construction|Building, Upgrades and Repairs]].',
+          },
+        },
+        {
+          p: 'The second [[good:mushroom|Mushroom]] drops on the ground, and the second fish lies on the shore. The [[job:collector|Extractor]] and the Fisherman carry off the first and come back for the second, unless someone else picks it up. The shoal loses only one fish.',
+        },
+        {
+          p: 'When you select one of your settlers you see his profession star. It appears once his best skill in the profession reaches {{star.step}}% and grows every {{star.step}}% up to {{star.full}}%.',
         },
         {
           p: 'For the [[tribe:2|Franks]] workshop experience goes up to {{nation.frank.workshopMaxPct}}% instead of 100%, and the bonus up to +{{nation.frank.workshopMaxBonusUnits}} units from each cycle. It takes them as much work as anyone. The extra above the usual level grows evenly with the work: small at first, and whole only at full experience. They earn the experience for new trades like everyone else.',
@@ -40,26 +70,14 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Work', 'Counted per', 'To half ({{exp.quotedPct}}%)', 'To 100%'],
             rows: [
-              ['Wood', 'stroke at a tree', '{{exp.wood.strokesQuoted}}', '{{exp.wood.strokesFull}}'],
+              ['Wood', 'minute of work', '{{exp.wood.minutesQuoted}}', '{{exp.wood.minutesFull}}'],
               [
                 'Clay, quarrystone, iron, gold',
-                'stroke',
-                '{{exp.craft.strokesQuoted}}',
-                '{{exp.craft.strokesFull}}',
+                'minute of work',
+                '{{exp.craft.minutesQuoted}}',
+                '{{exp.craft.minutesFull}}',
               ],
-              ['Fishing', 'cast', '{{exp.fish.strokesQuoted}}', '{{exp.fish.strokesFull}}'],
-              [
-                'Hunting',
-                'piece taken from a carcass',
-                '{{exp.hunt.repeatsQuoted}}',
-                '{{exp.hunt.repeatsFull}}',
-              ],
-              [
-                'Mushrooms, herbs, wheat, slaughter',
-                'mushroom, field reaped, animal',
-                '{{exp.pick.repeatsQuoted}}',
-                '{{exp.pick.repeatsFull}}',
-              ],
+              ['Fishing', 'minute of work', '{{exp.fish.minutesQuoted}}', '{{exp.fish.minutesFull}}'],
               [
                 'Workshop',
                 'minute of work',
@@ -67,21 +85,35 @@ export const EXPERIENCE: ArticleGroup = {
                 '{{exp.workshop.minutesFull}}',
               ],
               [
+                "Scouting, a Merchant's route",
+                'minute of walking',
+                '{{exp.walk.minutesQuoted}}',
+                '{{exp.walk.minutesFull}}',
+              ],
+              [
+                'Herbs, wheat, slaughter, hunting',
+                'field reaped, animal slaughtered, piece from a carcass',
+                '{{exp.field.repeatsQuoted}}',
+                '{{exp.field.repeatsFull}}',
+              ],
+              ['Mushrooms', 'mushroom', '{{exp.pick.repeatsQuoted}}', '{{exp.pick.repeatsFull}}'],
+              [
                 'Building, repairs',
-                'hammer stroke on a building site',
+                'hammer stroke',
                 '{{exp.build.repeatsQuoted}}',
                 '{{exp.build.repeatsFull}}',
               ],
+              ['Carrying', 'delivery', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'The last columns count strokes, casts, pieces, minutes of work or hammer strokes. From {{build.bareGainPct}}% a [[job:builder|Builder]] with no tool needs half as many strokes per piece of material. In the settler panel, on the Experience tab, each skill has its own row: how many times he has done it and the bonus it gives.',
+            foot: 'A minute of work: the strokes or casts, with {{exp.carrySeconds}} s added for every piece carried home. In the settler panel, on the Experience tab, each skill has its own row: its points out of the full count and its percent, and in the tooltip what it gives.',
           },
         },
         {
           p: 'In a workshop a piece teaches as much as its work takes: the making cycle plus {{exp.carrySeconds}} s for every unit of input and for carrying the product out. [[good:holy_oil|Oil]] from one mushroom therefore teaches less than a [[good:potion_heal_big|Healing Potion]] from seven ingredients, and per minute of work about the same. A vehicle teaches with every hammer swing, in all about as much as a ware of equally long work.',
         },
         {
-          p: 'Gathering wood, clay, quarrystone and ores, and fishing, teach by every stroke and every cast. A skilled worker needs fewer strokes per piece, so he gets less experience per piece but the same per minute of work.',
+          p: 'Gathering wood, clay, quarrystone and ores, and fishing, teach by the time the work takes. Skill and a better tool make a piece faster, so it teaches less, but a minute of work teaches the same. A [[job:builder|Builder]] learns from every stroke, and a piece of a road or a stockade teaches him as much as equally long work on a building.',
         },
         {
           p: 'A new profession opens through experience in another one, or in gathering through one material: Agriculture opens the [[job:miller|Miller]], and Extraction - Wood the [[job:joiner|Carpenter]]. Every piece counts the same toward a requirement, however long its work takes. The requirements are in [[article:trades|Professions and School]]. Experience stays through a change of profession.',
@@ -97,14 +129,14 @@ export const EXPERIENCE: ArticleGroup = {
           ],
         },
         {
-          h: "Experience that doesn't speed up work",
+          h: 'How the other trades learn',
         },
         {
           list: [
-            "[[job:carrier|Carriers]] build up Carrying. It doesn't speed up their work, but {{exp.carrierTrader}} deliveries open the [[job:trader|Merchant]].",
-            'Merchants build up Trade for each piece unloaded and each deal at a Bazaar, but Trade changes nothing.',
-            "A [[job:priest|Priest]]'s experience changes nothing in a blessing. It pays only in the [[building:work_pyramid|Pyramid of Set]], where an experienced Priest gets more of the [[good:wrath_of_set|Wrath of Set]] out of the same Oil.",
-            '[[job:scout|Scouts]], [[job:woman|Women]] and children gain no experience.',
+            '[[job:carrier|Carriers]] learn from every delivery, and {{exp.carrierTrader}} deliveries open the [[job:trader|Merchant]].',
+            'Scouts learn from walking and from the signposts they put up, at most one a minute of walking. Merchants learn from walking their route, whatever they trade there, and at a Bazaar from every deal.',
+            '[[job:priest|Priests]] learn from blessing, from the Oil they bring to their Temple and from offerings. An experienced one gets more grace from an offering, and in the [[building:work_pyramid|Pyramid of Set]] more of the [[good:wrath_of_set|Wrath of Set]] out of the same Oil.',
+            '[[job:woman|Women]] and children gain no experience.',
             'Planting, watering, the [[building:school|School]] and training in the [[building:barracks|Barracks]] give no experience. The coin drill gives combat experience: [[article:exp-combat|Combat Experience]]. The exception is honing a trade at the Byzantine School: [[article:trades|Professions and School]].',
           ],
         },
@@ -161,6 +193,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'Fighting: a melee blow that deals damage gives {{combat.fightMeleePerSecond}} point for every second of its swing, a shot {{combat.fightShotPerSecond}} point for every second of the draw. A slow weapon earns as fast as a quick one, and a bow earns less per second. The Viking Shortsword and the Egyptian spears swing faster, but each of their blows still pays for a full swing, so they earn faster.',
             'Blows and shots on buildings, [[article:walls|stockades]] and [[article:vehicles|vehicles]] give {{combat.fightStructurePct}}% of that.',
+            'Animals teach only up to {{exp.animalFightPoints}} points, through blows and shots at them and through the wounds they give. Past that only fighting people counts.',
             "Taking blows: whoever wounds a person, a man, a beast, a tower or a catapult, he gets {{combat.fightTakenPerSecond}} point for every second of that attacker's blow.",
             'Coin drill: a soldier, armed or not, pays one [[good:coin|Coin]] for {{coinDrill.termSeconds}} s in your [[building:barracks|Barracks]] and gets {{coinDrill.points}} points when the term ends. Select the soldiers and right-click your own Barracks.',
           ],

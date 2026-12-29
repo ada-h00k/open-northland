@@ -505,7 +505,6 @@ export const itKnowledge = {
         workPace: 'Ritmo di lavoro',
         production: 'Bonus di produzione',
         loadPenalty: 'Penalità di movimento con un carico',
-        carryUnits: 'Capacità di trasporto',
         huntYield: 'Resa della caccia',
         slaughterYield: 'Resa della macellazione',
         sight: 'Raggio visivo',
@@ -677,8 +676,8 @@ export const itKnowledge = {
     },
     expCurve: {
       percent: '{value}%',
-      savedStrokes: '-{strokes}',
-      fewerStrokes: 'meno colpi di lavoro',
+      pace: '×{times}',
+      paceAxis: 'ritmo di raccolta',
       mark: {
         one: '{points} volta: {percent}%',
         few: '{points} volte: {percent}%',
@@ -797,7 +796,8 @@ export const itKnowledge = {
     homeLarder: 'Dispensa',
     expPoints: 'Lavori ordinari svolti',
     expPercent: 'Esperienza',
-    expStrokes: 'Meno colpi di lavoro (su 10)',
+    expPace: 'Ritmo di raccolta, pesca e costruzione',
+    expTimes: '×{times}',
     expExtra: 'Produzione extra',
     marketGood: 'Merce',
     marketSale: 'Vendita',

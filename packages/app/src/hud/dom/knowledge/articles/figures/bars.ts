@@ -87,6 +87,7 @@ const CURVE_MARK = 4;
 /** The shares of mastery the curve is labelled at. */
 const LABELLED_MASTERY_FRACTIONS = [0.25, 0.5, 0.75] as const;
 const X_TICK_STEP = 40;
+const Y_STEP_PCT = 20;
 
 export function expCurveFigure(): SVGElement {
   const t = messages().knowledge.figures.expCurve;
@@ -101,8 +102,7 @@ export function expCurveFigure(): SVGElement {
   const yOf = (pct: number): number => PLOT_BOTTOM - (pct / PERCENT) * (PLOT_BOTTOM - PLOT_TOP);
   const curve = Array.from({ length: last + 1 }, (_, points) => place(points));
   const grid = [];
-  const perStroke = systems.EXPERIENCE_PCT_PER_SAVED_STROKE;
-  for (let pct = 0; pct <= PERCENT; pct += perStroke) {
+  for (let pct = 0; pct <= PERCENT; pct += Y_STEP_PCT) {
     const y = yOf(pct);
     grid.push(
       line({ x: PLOT_LEFT, y }, { x: PLOT_RIGHT, y }, pct === 0 ? 'kn-fig__axis' : 'kn-fig__gridline'),
@@ -117,7 +117,7 @@ export function expCurveFigure(): SVGElement {
       grid.push(
         text(
           { x: PLOT_RIGHT + SIDE_GAP, y: y + LABEL_BASELINE },
-          formatMessage(t.savedStrokes, { strokes: number(pct / perStroke) }),
+          formatMessage(t.pace, { times: number(1 + pct / PERCENT) }),
           'kn-fig__t--small',
         ),
       );
@@ -151,7 +151,7 @@ export function expCurveFigure(): SVGElement {
     shape('polyline', { points: curve.map((p) => `${p.x},${p.y}`).join(' '), class: 'kn-fig__curve' }),
     ...labelled,
     ...xTicks,
-    text({ x: FIGURE_WIDTH, y: PLOT_TOP / 2 }, t.fewerStrokes, 'kn-fig__t--small', 'end'),
+    text({ x: FIGURE_WIDTH, y: PLOT_TOP / 2 }, t.paceAxis, 'kn-fig__t--small', 'end'),
     text(
       { x: (PLOT_LEFT + PLOT_RIGHT) / 2, y: AXIS_LABEL_Y },
       messages().knowledge.mechanics.expPoints,

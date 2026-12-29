@@ -991,7 +991,8 @@ export const itGame = {
       agreementUpToTooltip:
         'Commercia finché {where} non contiene questa quantità di {good} · ∞: nessun tetto',
       repeats: '{count} volte',
-      repeatsBonus: '{count} volte, produzione +{bonus}%',
+      tradeShare: "{points} di {full} punti dell'esperienza piena: {percent}%",
+      tradePoints: '{points} pt, {percent}%',
       practiceRow: 'Scuola: {trade}',
       practiceTip:
         'Esercizio a scuola: +{pct} punti percentuali oltre al lavoro per ogni metodo di questo mestiere, fino al 100%.',
@@ -2462,6 +2463,20 @@ export const itGame = {
       offMap: 'Il luogo della morte è fuori dalla mappa',
       truncated: 'Le morti più vecchie non sono più elencate. I numeri sopra valgono per tutta la partita.',
     },
+    experienceGain: {
+      pace: 'Ritmo di lavoro: ×{times}',
+      secondFish: 'Secondo pesce: {pct}% delle pescate',
+      mushroom: 'Secondo fungo: {pct}% delle raccolte',
+      doubleHarvest: 'Raccolto doppio: {pct}% dei campi',
+      kill: 'Da una preda: +{pct}%',
+      pairs: 'Due pezzi alla volta: {pct}% dei viaggi',
+      trade: 'Due pezzi alla volta, al Bazar un secondo affare: {pct}% delle volte',
+      sight: 'Visuale: +{hexes} esagoni',
+      blessing: 'Benedizione: {radius} esagoni intorno, +{health} Salute al secondo',
+      grace: "Grazia da un'offerta: {grace}",
+      slaughter: 'In più da ogni macellazione: +{units} pezzi',
+      cycle: 'In più da ogni ciclo: +{units} pezzi',
+    },
     statisticsExperience: {
       earned: 'Esperienza ottenuta',
       earnedTip:
@@ -2470,7 +2485,7 @@ export const itGame = {
       perMinute: '{rate} /min',
       units: "Bonus dall'esperienza",
       unitsTip:
-        "Produzione di artigiani, contadini, erboristi, allevatori e raccoglitori di funghi aggiunta dall'esperienza. Percentuale: quota di tutta la loro produzione.",
+        "Produzione di artigiani, contadini, erboristi, allevatori, pescatori e raccoglitori di funghi aggiunta dall'esperienza. Percentuale: quota di tutta la loro produzione.",
       unitsTotal: '+{units} unità',
       unitsShare: '{percent}% di {made} unità',
       sources: {
@@ -2498,7 +2513,7 @@ export const itGame = {
         name: 'Mestiere',
         people: 'Persone',
         level: 'Livello attuale',
-        points: 'Punti',
+        points: 'Punti a persona',
         gain: 'Bonus',
       },
       tips: {
@@ -2507,8 +2522,8 @@ export const itGame = {
           "Quante persone fanno ora questo mestiere. Per un materiale: quanti raccoglitori l'hanno già raccolto.",
         level: "L'esperienza media di queste persone ora, come nella loro finestra.",
         points:
-          'Punti di tutto il mestiere nel periodo scelto: più persone, più punti. La lunghezza della barra confronta i mestieri, i colori mostrano le fonti come sopra.',
-        gain: "Bonus dall'esperienza nel periodo scelto: unità in più e loro quota di tutta la produzione, o ritmo di lavoro più rapido.",
+          "I punti medi di una persona del mestiere adesso; {full} punti sono l'esperienza piena. La lunghezza della barra mostra la strada fatta. Nel suggerimento: quanto ha guadagnato tutto il mestiere nel periodo scelto.",
+        gain: "Bonus dell'esperienza nel periodo scelto: pezzi in più e la loro parte su tutto il prodotto, o un ritmo di lavoro più veloce. Per gli altri mestieri: che cosa dà il livello attuale.",
       },
       gainUnits: '+{gain} unità ({percent}%)',
       goodLine: '{good}: {made} in tutto, bonus +{gain}',
@@ -2524,8 +2539,8 @@ export const itGame = {
       fasterTip:
         'Ritmo dei colpi e della pesca rispetto a un novizio con lo stesso attrezzo. Cammino escluso.',
       fasterToo: "Ritmo del lavoro con l'attrezzo: +{percent}%",
-      noEffect: 'nessun bonus',
-      noEffectTip: 'Nessun effetto su ritmo e produzione.',
+      levelTip: "Che cosa dà l'esperienza al livello medio attuale.",
+      gainedInRange: 'Guadagnati nel periodo da tutto il mestiere: {points} pt',
       sourceLine: '{source}: {points} pt',
       shareOf: '({percent}%)',
       tools: 'Bonus dagli attrezzi',

@@ -24,6 +24,7 @@ export {
   spendPoisonUse,
   toolProductionBonusPct,
   toolWorkFactorPct,
+  wornToolBonusPct,
 } from './effects.js';
 export {
   foldFormedGoods,

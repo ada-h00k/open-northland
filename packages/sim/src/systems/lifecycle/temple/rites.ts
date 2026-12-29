@@ -29,7 +29,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { ownedSettlers } from '../../ai-shared/seat-roster.js';
 import type { ContentContext, System, SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
-import { grantProfessionExperience } from '../../progression/index.js';
+import { grantProfessionExperience, tradeExperiencePercent } from '../../progression/index.js';
 import { houseNationOf, isMonster, isPriestJob, templeRitesOf } from '../../readviews/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
 import type { SupplyTally } from '../../stores/index.js';
@@ -163,6 +163,16 @@ export function graceSupplyWanted(
   return units > 0 ? { goodType, units } : null;
 }
 
+/** What a priest of full experience adds to the grace of a unit he burns, in percent. Owner's ruling. */
+export const SKILLED_GRACE_PCT = 50;
+const PERCENT = 100;
+
+/** The grace a unit burned by a priest of `percent` experience brings. */
+export function graceOfUnitAt(rules: Pick<TempleRitesRule, 'gracePerUnit'>, percent: number): number {
+  const raise = SKILLED_GRACE_PCT * percent;
+  return rules.gracePerUnit + Math.trunc((rules.gracePerUnit * raise) / (PERCENT * PERCENT));
+}
+
 /** `priest` has prayed over a unit of `temple`'s: it goes off the shelf and its grace to the owner, who is
  *  told of each rite it has just come to cover, or, of one still at work, once that ends
  *  ({@link endRites}). */
@@ -176,7 +186,10 @@ export function finishBurning(world: World, ctx: SystemContext, priest: Entity, 
   if (grace === undefined || stored <= 0 || grace.amount >= rules.graceMax) return;
   setStockAmount(world, temple, rules.goodType, stored - 1);
   recordGoods(world, player, 'goodsConsumed', rules.goodType, 1);
-  const amount = Math.min(rules.graceMax, grace.amount + rules.gracePerUnit);
+  const amount = Math.min(
+    rules.graceMax,
+    grace.amount + graceOfUnitAt(rules, tradeExperiencePercent(world, ctx, priest)),
+  );
   setSeatGrace(world, { ...grace, amount });
   for (const rite of RITES) {
     const covers = grace.amount < grace.costs[rite] && amount >= grace.costs[rite];

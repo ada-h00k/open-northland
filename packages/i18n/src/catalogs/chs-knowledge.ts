@@ -470,7 +470,6 @@ export const chsKnowledge = {
         workPace: '工作速度',
         production: '生产加成',
         loadPenalty: '负重移动惩罚',
-        carryUnits: '搬运量',
         huntYield: '狩猎收获',
         slaughterYield: '宰杀收获',
         sight: '视野',
@@ -641,8 +640,8 @@ export const chsKnowledge = {
     },
     expCurve: {
       percent: '{value}%',
-      savedStrokes: '-{strokes}',
-      fewerStrokes: '减少敲击',
+      pace: '×{times}',
+      paceAxis: '采集速度',
       mark: { one: '{points}次：{percent}%', few: '{points}次：{percent}%', many: '{points}次：{percent}%' },
     },
     leash: {
@@ -741,7 +740,8 @@ export const chsKnowledge = {
     homeLarder: '存粮',
     expPoints: '普通工作次数',
     expPercent: '经验',
-    expStrokes: '减少敲击（共10次）',
+    expPace: '采集、捕鱼与建造的速度',
+    expTimes: '×{times}',
     expExtra: '额外产量',
     marketGood: '物资',
     marketSale: '出售',

@@ -14,7 +14,7 @@ import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { isShipVehicle } from '../readviews/index.js';
-import { recordSwingPace, swingStepsOf } from './build-swing.js';
+import { settleSwing, swingWorthOf } from './build-swing.js';
 
 /** Hitpoints one construction step gives back to a damaged building or ship. Original behavior for a
  *  building: repair takes no material, and a swing is worth the same steps as on a construction site.
@@ -104,13 +104,12 @@ export function builderCrewSize(world: World, site: Entity): number {
  */
 export function repairStructure(world: World, ctx: SystemContext, site: Entity, builder: Entity): boolean {
   if (!world.isAlive(site) || !needsRepair(world, site)) return false;
-  const steps = swingStepsOf(world, ctx, builder);
-  if (steps <= 0) return false;
+  const worth = swingWorthOf(world, ctx, builder);
   const wall = world.tryGet(site, Palisade);
-  const restored = wall !== undefined ? wall.repairPerStrike : steps * HITPOINTS_PER_REPAIR_STEP;
+  const restored = wall !== undefined ? wall.repairPerStrike : worth.steps * HITPOINTS_PER_REPAIR_STEP;
   const health = world.mut(site, Health);
   health.hitpoints = Math.min(health.max, health.hitpoints + restored);
   clearRepairedDamage(world, site);
-  if (wall === undefined) recordSwingPace(world, ctx, builder, steps);
+  if (wall === undefined) settleSwing(world, ctx, builder, worth);
   return true;
 }

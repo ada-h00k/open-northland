@@ -12,7 +12,7 @@ function track(typeId: number, id: string, job: string, goodTypes: number[] = []
 export const BUILDER = track(1, 'builder_general', 'builder');
 export const WOOD = track(2, 'collector_wood', 'collector', [WOOD_GOOD]);
 export const JOINER = track(3, 'carpenter_general', 'joiner');
-/** A trade whose experience no work reads. */
+/** A trade that makes no goods of its own. */
 export const CARRIER = track(4, 'carrier_general', 'carrier');
 
 /** The sandbox content with four of the real content's tracks. */

@@ -139,6 +139,7 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
   'nation.byzantine.ageTime': duration(byzantineRites((rites) => rites.goldenAge.seconds)),
   'nation.byzantine.agePct': whole(byzantineRites((rites) => rites.goldenAge.bonusTenths * PCT_PER_TENTH)),
   'nation.byzantine.graceCoin': whole(byzantineRites((rites) => rites.gracePerUnit)),
+  'nation.byzantine.graceCoinFull': whole(byzantineRites((rites) => systems.graceOfUnitAt(rites, PERCENT))),
   'nation.byzantine.graceMax': whole(byzantineRites((rites) => rites.graceMax)),
   'nation.byzantine.careCost20': whole(riteCostAt('divineCare', 20)),
   'nation.byzantine.careCost100': whole(riteCostAt('divineCare', 100)),
@@ -148,6 +149,10 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
   'nation.byzantine.ageCost300': whole(riteCostAt('goldenAge', 300)),
   'nation.byzantine.riteStep': whole(byzantineRites(() => systems.RITE_PEOPLE_STEP)),
   'nation.saracen.scoutSight': whole((base) => systems.jobSightNodesOf(base.content, SARACEN, JOB_SCOUT)),
+  'nation.saracen.scoutSightFull': whole((base) => {
+    const sight = systems.jobSightNodesOf(base.content, SARACEN, JOB_SCOUT);
+    return sight === undefined ? undefined : sight + systems.SCOUT_SIGHT_AT_FULL_NODES;
+  }),
   'nation.saracen.soldierWalkDrainPct': whole((base) =>
     bonus(systems.soldierWalkDrainPctOf(base.content, SARACEN), PERCENT),
   ),

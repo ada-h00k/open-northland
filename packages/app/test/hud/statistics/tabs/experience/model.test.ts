@@ -108,9 +108,12 @@ describe('the experience tab’s rows', () => {
       name: `job ${JOINER.jobType}`,
       people: [1, 2],
       points: { worked: 6, raised: 2 },
-      pays: true,
     });
-    expect(row?.level).toEqual({ percent: systems.experiencePercent(half) / 2, full: 100 });
+    expect(row?.level).toEqual({
+      percent: systems.experiencePercent(half) / 2,
+      full: 100,
+      points: systems.EXPERIENCE_MASTERY_POINTS / 4,
+    });
     expect(row).toMatchObject({ mastered: 0 });
     expect(row?.goods).toEqual([
       { goodType: PLANK, made: 45, gain: 8, nationSkill: 3, practice: 0, tools: 2, nation: 1, goldenAge: 4 },
@@ -118,10 +121,17 @@ describe('the experience tab’s rows', () => {
     ]);
   });
 
-  it('marks a trade whose work never reads its experience, and lists no trade nobody works', () => {
+  it('lists a trade that earned with nobody left in it, without a level, and no trade nobody works', () => {
     const rows = rowsOf(worked, []);
     expect(rows.map((r) => r.track).sort((a, b) => a - b)).toEqual([JOINER.typeId, CARRIER.typeId]);
-    expect(rows.find((r) => r.track === CARRIER.typeId)).toMatchObject({ pays: false, level: null });
+    expect(rows.find((r) => r.track === CARRIER.typeId)).toMatchObject({ level: null, gives: [] });
+  });
+
+  it('tells what the mean level gives in a trade that makes nothing', () => {
+    const people = [skilled(1, CARRIER.jobType, CARRIER.typeId), seatPerson(2, { jobType: CARRIER.jobType })];
+    const row = rowsOf(worked, people).find((r) => r.track === CARRIER.typeId);
+    const percent = Math.round(systems.experiencePercent(half) / 2);
+    expect(row?.gives).toEqual([formatMessage(messages().hud.experienceGain.pairs, { pct: percent })]);
   });
 
   it('names a collector’s row by its material and counts those who have worked it', () => {

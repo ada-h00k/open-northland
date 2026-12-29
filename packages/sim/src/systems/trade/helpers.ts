@@ -12,9 +12,9 @@ import { contentIndex } from '../../core/content-index.js';
 import type { DeepReadonly, Entity } from '../../ecs/world.js';
 import type { NodeId } from '../../nav/terrain/index.js';
 import { roomFor } from '../missions/stock.js';
+import { handsUnitsOf } from '../progression/index.js';
 import { atomicDuration } from '../readviews/animations.js';
 import { edibleGoodFormOf } from '../readviews/food.js';
-import { handsUnitsOf } from '../readviews/tribes/carry.js';
 import {
   atOrWalk,
   PICKUP_ATOMIC_ID,

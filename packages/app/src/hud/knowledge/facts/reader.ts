@@ -159,35 +159,25 @@ export const trackFacts = (name: string, id: string): Readonly<Record<string, Fa
   [`exp.${name}.repeatsFull`]: whole((base) => repeatsTo(base, id, PERCENT)),
 });
 
-/** The fewest strokes on track `id` whose skill reads at least `pct`: each stroke teaches the track's
- *  factor over its novice stroke count. */
-const strokesTo = (base: KnowledgeBase, id: string, pct: number): FactValue => {
-  const track = trackOf(base, id);
-  if (track === undefined || track.experienceFactor <= 0 || track.baseRepeatCounter <= 0) return undefined;
-  const skillAfter = (strokes: number): number =>
-    Math.trunc((strokes * track.experienceFactor) / track.baseRepeatCounter);
-  let strokes = 0;
-  while (systems.experiencePercent(skillAfter(strokes)) < pct) strokes++;
-  return strokes;
+/** The minutes of work on track `id` to the quoted level and to 100, its novice taking `workTicks` for a work.
+ *  Skill and tools shorten a work and what it teaches alike. */
+export const workMinuteFacts = (
+  name: string,
+  id: string,
+  workTicks: FactReader,
+): Readonly<Record<string, Fact>> => {
+  const minutesTo =
+    (pct: number): FactReader =>
+    (base) => {
+      const works = repeatsTo(base, id, pct);
+      const ticks = workTicks(base);
+      return works === undefined || ticks === undefined ? undefined : minutes(works * ticks);
+    };
+  return {
+    [`exp.${name}.minutesQuoted`]: whole(minutesTo(QUOTED_EXPERIENCE_PCT)),
+    [`exp.${name}.minutesFull`]: whole(minutesTo(PERCENT)),
+  };
 };
-
-/** {@link trackFacts} for a trade that learns by the stroke: the strokes to the quoted level and to 100. */
-export const strokeTrackFacts = (name: string, id: string): Readonly<Record<string, Fact>> => ({
-  [`exp.${name}.strokesQuoted`]: whole((base) => strokesTo(base, id, QUOTED_EXPERIENCE_PCT)),
-  [`exp.${name}.strokesFull`]: whole((base) => strokesTo(base, id, PERCENT)),
-});
-
-/** The minutes of workshop work on track `id` to `pct`: its works, each a standard work long. */
-const workshopMinutesTo = (base: KnowledgeBase, id: string, pct: number): FactValue => {
-  const works = repeatsTo(base, id, pct);
-  return works === undefined ? undefined : minutes(works * systems.STANDARD_WORK_TICKS);
-};
-
-/** The minutes of workshop work on track `id` to the quoted level and to 100. */
-export const workshopTrackFacts = (name: string, id: string): Readonly<Record<string, Fact>> => ({
-  [`exp.${name}.minutesQuoted`]: whole((base) => workshopMinutesTo(base, id, QUOTED_EXPERIENCE_PCT)),
-  [`exp.${name}.minutesFull`]: whole((base) => workshopMinutesTo(base, id, PERCENT)),
-});
 
 /** Points a vehicle crosses per second, `lossPct` of its pace gone under load. */
 export function vehiclePace(roughness: number, siege: boolean, lossPct: number): number {

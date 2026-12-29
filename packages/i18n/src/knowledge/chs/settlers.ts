@@ -381,7 +381,7 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               [
                 '[[state:blessed|受到祝福]]',
-                '生命值每秒+{{blessing.health}}，上限{{blessing.ceiling}}。',
+                '生命值每秒+{{blessing.health}}到{{blessing.healthFull}}，上限{{blessing.ceiling}}。',
                 '祭司在附近跪祷：[[article:religion|信仰与神庙]]',
               ],
               ['[[state:cared|神佑]]', '能承受一次致命打击而不死。', '[[article:rites|拜占庭人的仪式]]'],

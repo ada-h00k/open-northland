@@ -81,36 +81,30 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['经验', '无工具', '木质', '铁质'],
             rows: [
-              ['0-9%', '{{build.perUnit.0.bare}}', '{{build.perUnit.0.wooden}}', '{{build.perUnit.0.iron}}'],
+              ['0%', '{{build.perUnit.0.bare}}', '{{build.perUnit.0.wooden}}', '{{build.perUnit.0.iron}}'],
               [
-                '10-21%',
-                '{{build.perUnit.10.bare}}',
-                '{{build.perUnit.10.wooden}}',
-                '{{build.perUnit.10.iron}}',
+                '25%',
+                '{{build.perUnit.25.bare}}',
+                '{{build.perUnit.25.wooden}}',
+                '{{build.perUnit.25.iron}}',
               ],
               [
-                '22-49%',
-                '{{build.perUnit.22.bare}}',
-                '{{build.perUnit.22.wooden}}',
-                '{{build.perUnit.22.iron}}',
-              ],
-              [
-                '50-78%',
+                '50%',
                 '{{build.perUnit.50.bare}}',
                 '{{build.perUnit.50.wooden}}',
                 '{{build.perUnit.50.iron}}',
               ],
               [
-                '79-89%',
-                '{{build.perUnit.79.bare}}',
-                '{{build.perUnit.79.wooden}}',
-                '{{build.perUnit.79.iron}}',
+                '75%',
+                '{{build.perUnit.75.bare}}',
+                '{{build.perUnit.75.wooden}}',
+                '{{build.perUnit.75.iron}}',
               ],
               [
-                '90-100%',
-                '{{build.perUnit.90.bare}}',
-                '{{build.perUnit.90.wooden}}',
-                '{{build.perUnit.90.iron}}',
+                '100%',
+                '{{build.perUnit.100.bare}}',
+                '{{build.perUnit.100.wooden}}',
+                '{{build.perUnit.100.iron}}',
               ],
             ],
             num: [1, 2, 3],
@@ -118,7 +112,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '材料由建筑工人和分配到工地的工人运过去，每次{{haul.carry}}份。工地需要时，埃及人每次最多搬{{build.egyptCarry}}份同种材料，一份一份拿起，造载具的工匠也一样。',
+          p: '材料由建筑工人和分配到工地的工人运过去，每次{{haul.carry}}份。经验丰富的[[job:carrier|搬运工]]可以一次运来{{haul.pair}}份。',
         },
         {
           h: '建筑工人先做什么',
@@ -348,7 +342,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '每次浇水让这块田和6块相邻田各长1阶段，所以一块田最多浇{{field.waterings}}次。不浇水田地也会自己长，只是很慢：每{{field.stageSeconds}}秒长1阶段。收割后地上留1份收成，工人的经验带来双份收成时留2份（见[[article:exp-work|工作经验]]），这块地可以重新播种。',
+          p: '每次浇水让这块田和6块相邻田各长1阶段，所以一块田最多浇{{field.waterings}}次。不浇水田地也会自己长，只是很慢：每{{field.stageSeconds}}秒长1阶段。收割后地上留1份收成，工人的经验或农夫的工具带来双份收成时留2份（见[[article:exp-work|工作经验]]），这块地可以重新播种。',
         },
         {
           p: '播种和浇水都不花东西，连水也不用。',
@@ -436,7 +430,8 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['工坊里的工匠', '每批多产'],
               ['[[job:collector|采集者]]', '少敲几下，蘑菇除外'],
-              ['[[job:farmer|农夫]]、[[job:herb_mush_guy|草药师]]', '收割少敲几下'],
+              ['[[job:farmer|农夫]]', '收割少敲几下，小麦收成更多'],
+              ['[[job:herb_mush_guy|草药师]]', '收割少敲几下'],
               ['[[job:fisher|渔夫]]', '少抛几竿'],
               ['[[job:builder|建筑工人]]', '每份材料少敲几下：[[article:construction|建造]]'],
               [
@@ -463,11 +458,11 @@ export const ECONOMY: ArticleGroup = {
               ['每1条鱼的抛竿数', '{{tool.casts.bare}}', '{{tool.casts.wooden}}', '{{tool.casts.iron}}'],
             ],
             num: [1, 2, 3],
-            foot: '敲击数适用于树、岩石、矿藏和草药田。经验会从中减去几下，但至少还要1下：[[article:exp-work|工作经验]]。',
+            foot: '敲击数适用于树、岩石、矿藏和草药田。满经验让敲击数减半，用铁制工具时每份{{tool.masterStrokes.iron}}下，每条鱼抛{{tool.masterCasts.iron}}竿：[[article:exp-work|工作经验]]。剩下的零头算进下一份。',
           },
         },
         {
-          p: '一块[[good:wheat|小麦]]田无工具时要敲{{gather.wheatStrokes}}下，有工具或经验到{{exp.savedStrokePct}}%时敲1下就够。',
+          p: '一块[[good:wheat|小麦]]田只要敲{{gather.wheatStrokes}}下，工具在这里省不了多少。它带来的是更多收成：用木制工具时{{tool.fieldPct.wooden}}%的田多得一份，用铁制工具时{{tool.fieldPct.iron}}%，另加经验带来的收成。',
         },
         {
           h: '工坊每批产量',
@@ -543,10 +538,10 @@ export const ECONOMY: ArticleGroup = {
           p: '地上的堆垛不属于任何人，谁都能拿。站在敌方塔楼上的弓手射程内的堆垛（从塔楼最近的墙算起，短弓{{shortBow.towerMax}}格，长弓{{longBow.towerMax}}格），你的人都不会去拿，免得走进他的射程。塔上没有弓手的敌方塔楼不会让任何人却步。你亲自下令穿戴装备时仍会派人过去，你为搬运工插下的工作旗帜也一样。搬运工从哪里拾取堆垛：[[article:work-flag|工作旗帜]]。',
         },
         {
-          h: '埃及搬运工',
+          h: '经验丰富的搬运工',
         },
         {
-          p: '埃及[[job:carrier|搬运工]]每次搬{{haul.egyptCarry}}份同种物资，从不混搬两种。他一份一份拿起：从一个堆垛拿，或从{{haul.pairReach}}格内的另一个堆垛补拿第二份，且只在目的地放得下时才拿。放下时两份一起放。往推车上装、从推车上卸也是每次这么多，在推车或船上当帮手时同样如此。搬满时走得和只搬一份一样快。埃及工匠做本职工作时每次仍只搬{{haul.carry}}份。',
+          p: '经验丰富的[[job:carrier|搬运工]]一次搬{{haul.pair}}份同种物资，从不混搬两种。经验决定有多少趟如此：50%时每两趟一次，100%时每趟都是。他一份一份拿起：从一个仓库或堆垛拿，或从{{haul.pairReach}}格内的另一个堆垛补拿第二份，且只在目的地放得下时才拿。找不到第二份时，这次机会留到下一趟。放下时两份一起放。往推车上装、从推车上卸以及在推车或船上当帮手时也是如此。搬满时走得和只搬一份一样快。',
         },
       ],
       see: [
@@ -876,7 +871,7 @@ export const ECONOMY: ArticleGroup = {
     {
       id: 'trade',
       name: '贸易',
-      lead: '商人往返于{{trade.stops}}座建筑之间，没有车时每次拿{{haul.carry}}份。',
+      lead: '商人往返于{{trade.stops}}座建筑之间，没有车时每次拿{{haul.carry}}份，经验丰富时{{haul.pair}}份。',
       blocks: [
         {
           h: '运输工具',
@@ -894,7 +889,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: '用车时，每件货物在车旁装卸所需时间如上表，并在车与建筑门口之间搬运。在建筑内交接所需时间与徒手相同。',
+          p: '用车时，每件货物在车旁装卸所需时间如上表，并在车与建筑门口之间搬运。在建筑内交接所需时间与徒手相同。经验丰富的商人在这里一次搬{{haul.pair}}份，经验50%时每两次一次。与别人的建筑交易时始终一次一份。',
         },
         {
           p: '去程满载、回程空车时，两种车的运量在陆地约{{trade.cartParLand}}格或道路约{{trade.cartParRoad}}格的路线上持平。路线更短时手推车更好，更长时牛车更好。',
@@ -961,7 +956,7 @@ export const ECONOMY: ArticleGroup = {
             '每座你已建成的仓库最多可发布 {{trade.offerMaxOpen}} 个提议。每个提议用最多 {{trade.offerMaxAmount}} 份一种货物换最多 {{trade.offerMaxAmount}} 份另一种货物；仓库必须能存放这两种货物，且不能与盟友共享。',
             '设定提议接受的交换次数，最多 {{trade.offerMaxCount}}，或选择不限。好友在外交窗口看到提议，并可在贸易路线中选择它；发布时会给他们发消息。',
             '交换一次完成：商人必须携带两种货物的全部数量，仓库必须有要交出的货物。缺少任何一项时商人等待；没有部分交换。',
-            '每次完成的交换会让有限次数减一，减到零时移除提议；不限次数的提议保留。商人按取走的货物获得经验和贸易记录。',
+            '每次完成的交换会让有限次数减一，减到零时移除提议；不限次数的提议保留。取走的货物计入贸易记录。商人靠走路积累经验，而不是靠交换本身。',
             '你可以随时撤回提议。已在返回途中的货物会回到仓库。仓库被摧毁、更换主人、失去存储能力或不再是仓库时，提议结束；升级期间暂停，完成后继续。',
           ],
         },

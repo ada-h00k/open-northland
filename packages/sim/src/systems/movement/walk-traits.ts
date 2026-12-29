@@ -17,7 +17,7 @@ import type { ChangeFeed, Component, Entity, World } from '../../ecs/world.js';
 import { carriedStepPenaltyPct, carriedStepTicksSaved } from '../equipment/index.js';
 import type { AgeClass } from '../lifecycle/ageclass.js';
 import { soldierTraitsOf, stageOf, trySettlerIdentity } from '../readviews/index.js';
-import { isHeroJob } from '../readviews/jobs.js';
+import { isHeroJob, isScoutJob, isTraderJob } from '../readviews/jobs.js';
 
 /** The step terms a walker carries from leg to leg, which {@link heldWalkTraits} holds. */
 export interface WalkTraits {
@@ -29,6 +29,8 @@ export interface WalkTraits {
   age: AgeClass;
   walksSlowly: boolean;
   walksFast: boolean;
+  /** His trade is learned on the way: a scout's or a trader's (`progression/walk-learning.ts`). */
+  learnsWalking: boolean;
 }
 
 /** Every store a trait reads, the person's played identity included: a write to one, of membership or
@@ -47,12 +49,14 @@ const INPUTS: readonly Component<unknown>[] = [
 const PERCENT = 100;
 /** What a cell's saved-ticks column holds while its entity's traits are not derived. */
 const UNDERIVED = -1;
-/** The flags column: the age class's index in {@link AGE_CLASSES} in the low bits, then the script bits. */
+/** The flags column: the age class's index in {@link AGE_CLASSES} in the low bits, then the script bits and
+ *  the trade's. */
 const AGE_CLASSES: readonly AgeClass[] = ['adult', 'baby', 'child'];
 const AGE_INDEX: Readonly<Record<AgeClass, number>> = { adult: 0, baby: 1, child: 2 };
 const AGE_MASK = 3;
 const WALKS_SLOWLY = 4;
 const WALKS_FAST = 8;
+const LEARNS_WALKING = 16;
 
 /** The share of his gear's `weight` that slows a soldier whose nation names one (`equipmentWeightPct`),
  *  rounded down; all of it for anyone else. */
@@ -102,6 +106,7 @@ class WalkTraitsTable implements HeldColumns {
     out.age = AGE_CLASSES[flags & AGE_MASK] as AgeClass;
     out.walksSlowly = (flags & WALKS_SLOWLY) !== 0;
     out.walksFast = (flags & WALKS_FAST) !== 0;
+    out.learnsWalking = (flags & LEARNS_WALKING) !== 0;
   }
 
   private derive(e: Entity): number {
@@ -154,7 +159,10 @@ class WalkTraitsTable implements HeldColumns {
 
 function packedFlags(traits: WalkTraits): number {
   return (
-    AGE_INDEX[traits.age] | (traits.walksSlowly ? WALKS_SLOWLY : 0) | (traits.walksFast ? WALKS_FAST : 0)
+    AGE_INDEX[traits.age] |
+    (traits.walksSlowly ? WALKS_SLOWLY : 0) |
+    (traits.walksFast ? WALKS_FAST : 0) |
+    (traits.learnsWalking ? LEARNS_WALKING : 0)
   );
 }
 
@@ -176,6 +184,7 @@ function deriveTraits(world: World, content: ContentSet, e: Entity): WalkTraits 
     age: stageOf(world, e) ?? 'adult',
     walksSlowly: (flags & MISSION_BEHAVIOUR.WALKS_SLOWLY) !== 0,
     walksFast: (flags & MISSION_BEHAVIOUR.WALKS_FAST) !== 0,
+    learnsWalking: isScoutJob(content, job) || isTraderJob(content, job),
   };
 }
 

@@ -302,6 +302,8 @@ function market(context: KnowledgeContext): HTMLElement {
   );
 }
 
+const PERCENT = 100;
+
 /** The table's rows: round work counts, then the mastery point. */
 const EXPERIENCE_POINTS: readonly number[] = [
   10,
@@ -318,14 +320,14 @@ const EXPERIENCE_POINTS: readonly number[] = [
 function experience(): HTMLElement {
   const copy = messages().knowledge.mechanics;
   return plainTable(
-    [copy.expPoints, copy.expPercent, copy.expStrokes, copy.expExtra],
+    [copy.expPoints, copy.expPercent, copy.expPace, copy.expExtra],
     EXPERIENCE_POINTS.map((points) => {
       const percent = systems.experiencePercent(points * systems.EXPERIENCE_XP_PER_POINT);
       const extra = systems.experienceBonusTenths(percent) / systems.OUTPUT_TENTHS_PER_UNIT;
       return [
         points,
         `${percent}%`,
-        Math.trunc(percent / systems.EXPERIENCE_PCT_PER_SAVED_STROKE),
+        formatMessage(copy.expTimes, { times: formatFactNumber(1 + percent / PERCENT) }),
         formatMessage(copy.expPieces, { amount: formatFactNumber(extra) }),
       ];
     }),

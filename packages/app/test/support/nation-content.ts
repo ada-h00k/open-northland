@@ -2,7 +2,6 @@ import { ATTACK_ATOMIC } from '@open-northland/content/catalog/atomics';
 import { BYZANTINE, EGYPTIAN, SARACEN } from '@open-northland/content/catalog/civilizations';
 import {
   JOB_BUILDER,
-  JOB_CARRIER,
   JOB_CIVILIST,
   JOB_COLLECTOR,
   JOB_FISHER,
@@ -88,7 +87,6 @@ export function nationContent(): ContentSet {
           binding(JOB_SOLDIER, systems.COIN_DRILL_ATOMIC_ID, 'viking_soldier_train'),
         ],
         nation: {
-          carryUnits: {},
           productionBonusTenths: { [GOOD.mead]: 5 },
           workPacePct: [
             { jobType: JOB_FISHER, pct: 125, goodTypes: [] },
@@ -108,7 +106,6 @@ export function nationContent(): ContentSet {
           binding(JOB_CIVILIST, MAKE_LOVE_ATOMIC, 'frank_civilist_make_love'),
         ],
         nation: {
-          carryUnits: {},
           productionBonusTenths: { [GOOD.sword_short]: 5, [GOOD.armor_plate]: 5 },
           workPacePct: [],
           carryFreeGoods: {},
@@ -138,7 +135,6 @@ export function nationContent(): ContentSet {
         },
         atomicBindings: [binding(JOB_SOLDIER, systems.COIN_DRILL_ATOMIC_ID, 'byzantine_soldier_train')],
         nation: {
-          carryUnits: {},
           productionBonusTenths: { [GOOD.coin]: 5 },
           workPacePct: [],
           carryFreeGoods: {},
@@ -156,12 +152,11 @@ export function nationContent(): ContentSet {
         mixedHerd: { alongPct: [100, 40, 15], limit: 22 },
         soldier: { damageTakenPct: {}, equipmentWeightPct: 50 },
         nation: {
-          carryUnits: {},
           productionBonusTenths: {},
           workPacePct: [],
           carryFreeGoods: {},
           experienceMaxPct: {},
-          jobSightNodes: { [JOB_SCOUT]: 36 },
+          jobSightNodes: { [JOB_SCOUT]: 31 },
           soldierWalkDrainPct: 50,
           houseAnyGround: [HOUSE.well],
         },
@@ -171,8 +166,6 @@ export function nationContent(): ContentSet {
         typeId: EGYPTIAN,
         id: 'egypt',
         nation: {
-          carryUnits: { [JOB_CARRIER]: 2 },
-          buildCarryUnits: 2,
           productionBonusTenths: { [GOOD.crockery]: 5 },
           workPacePct: [
             { jobType: JOB_BUILDER, pct: 125, goodTypes: [] },

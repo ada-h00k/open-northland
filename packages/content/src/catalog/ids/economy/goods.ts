@@ -148,9 +148,11 @@ const HEALING_POTION_RESTORE_PCT = 30;
  *  stays worth making beside iron. */
 const WOODEN_TOOL_BONUS_PCT = 30;
 const IRON_TOOL_BONUS_PCT = 60;
-/** A tool's work factor for strokes and build swings, percent of bare hands. The original's values. */
+/** A tool's work factor for strokes and build swings, percent of bare hands. The wooden one is the original's.
+ *  The iron one is the original's 175 as its truncated strokes played it: twice bare hands on a ten-stroke
+ *  unit and on a building. */
 const WOODEN_TOOL_WORK_FACTOR_PCT = 125;
-const IRON_TOOL_WORK_FACTOR_PCT = 175;
+const IRON_TOOL_WORK_FACTOR_PCT = 200;
 
 /** The amulets' magnitudes, the original's values except where marked. The food and stamina amulets top
  *  up their need by 4000 of its 10000 units whenever it falls to the drive level, and never wear. */

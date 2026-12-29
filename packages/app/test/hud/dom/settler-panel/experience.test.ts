@@ -11,7 +11,7 @@ it("shows a trade's school practice as its percent, with the break before the ne
     trainedRow({
       label: 'School',
       repeats: 0,
-      bonusPct: null,
+      trade: null,
       fight: null,
       defence: null,
       practice: { pct: PRACTICE_PCT, breakMinutes },
@@ -34,7 +34,7 @@ it('shows what a person learned defending as a share of its full, with the accur
   const row = trainedRow({
     label: 'Defence',
     repeats: 20,
-    bonusPct: null,
+    trade: null,
     fight: null,
     defence: { sharePct: 50, accuracyPct: 31 },
     practice: null,
@@ -45,4 +45,18 @@ it('shows what a person learned defending as a share of its full, with the accur
     formatMessage(copy.defenceShare, { pct: 50 }),
     formatMessage(copy.defenceAccuracy, { pct: 31 }),
   ]);
+});
+
+it("shows a trade's points of the full count with their percent, and in the tooltip what they give", () => {
+  const row = trainedRow({
+    label: 'Fishing',
+    repeats: 7,
+    trade: { points: 57.4, percent: 50, gain: ['Faster', 'A second fish'] },
+    fight: null,
+    defence: null,
+    practice: null,
+    own: true,
+  });
+  expect(row.value).toEqual([{ text: '57 / 324' }, { text: '50%', tone: 'bonus' }]);
+  expect(row.tooltip?.split('\n').slice(1)).toEqual(['Faster', 'A second fish']);
 });

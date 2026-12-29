@@ -189,7 +189,6 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
   const drawTable = (): void => {
     if (latest === null) return;
     const rows = experienceRows(latest.stats, latest.shown, deps.content, people, buildings, deps.naming);
-    table.setMost(Math.max(0, ...rows.map((row) => splitTotal(row.points))));
     table.update(experienceLines(rows, open));
   };
 

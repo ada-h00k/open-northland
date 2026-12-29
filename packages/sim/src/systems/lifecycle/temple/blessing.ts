@@ -8,6 +8,7 @@ import {
   Health,
   IdleStand,
   isAboardVehicle,
+  JobAssignment,
   MAX_PLAYERS,
   MoveGoal,
   needsEnabled,
@@ -25,10 +26,10 @@ import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, nodeOfPosition, rowReachLeft, rowReachRight } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
-import type { SystemContext } from '../../context.js';
+import type { ContentContext, SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { settlersByNode } from '../../movement/settler-nodes.js';
-import { grantProfessionExperience } from '../../progression/index.js';
+import { grantPartialWork, tradeExperiencePercent, type WorkShare } from '../../progression/index.js';
 import { isFighter, isMonster, isPriestJob, personJobOf } from '../../readviews/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
 import { carriesNeeds } from '../needs/drain-class.js';
@@ -42,12 +43,16 @@ import { doesPriestTask } from './rites.js';
 
 /** Map points (hex distance) from the temple's anchor its priests look for soldiers: the aura's reach. */
 export const BLESSING_SEARCH_RANGE = 50;
-/** Map points round the priest one blessing reaches. Authored. */
+/** Map points round a priest new to his trade one blessing reaches, and round one of full experience. Owner's
+ *  ruling. */
 export const BLESSING_RADIUS = 10;
+export const BLESSING_RADIUS_AT_FULL = 13;
 /** Ticks from one share of a blessing to the next: a second, as the aura's. */
 export const BLESSING_BEAT_TICKS = TICKS_PER_SECOND;
-/** Hitpoints each share adds to everyone the priest reaches, past the max: the aura's (owner ruling). */
+/** Hitpoints each share adds to everyone the priest reaches, past the max: the aura's (owner ruling), and what
+ *  a priest of full experience gives. */
 export const BLESSING_HITPOINTS = 50;
+export const BLESSING_HITPOINTS_AT_FULL = 75;
 /** Hitpoints one unit of oil heals: five units, a full temple, raise about 150 healthy soldiers from their max
  *  to the ceiling, with some to spare for the priests and civilians among them (owner ruling). */
 export const OIL_HITPOINTS = 80_000;
@@ -57,6 +62,31 @@ const OIL_UNITS_CARRIED = 2;
 const OIL_WORTH_A_WALK = OIL_HITPOINTS / 8;
 /** Religion reserve units each share adds, only to a bar at or under the sated level: the aura's. */
 export const BLESSING_PIETY_UNITS = 250;
+
+/** What one clip of blessing teaches a priest, and a unit of oil he brings his temple. Our rule. */
+const BLESSING_LESSON: WorkShare = { numerator: 1, denominator: 4 };
+const OIL_LESSON: WorkShare = { numerator: 1, denominator: 2 };
+
+const PERCENT = 100;
+
+/** `from` at no experience to `atFull` at all of it. */
+const bySkill = (percent: number, from: number, atFull: number): number =>
+  from + Math.trunc(((atFull - from) * percent) / PERCENT);
+
+/** Map points round a priest of `percent` experience his blessing reaches. */
+export const blessingRadiusAt = (percent: number): number =>
+  bySkill(percent, BLESSING_RADIUS, BLESSING_RADIUS_AT_FULL);
+
+/** Hitpoints a share of the blessing of a priest of `percent` experience adds. */
+export const blessingHitpointsAt = (percent: number): number =>
+  bySkill(percent, BLESSING_HITPOINTS, BLESSING_HITPOINTS_AT_FULL);
+
+/** Map points round `priest` his blessing reaches. */
+export const blessingRadiusOf = (world: World, ctx: ContentContext, priest: Entity): number =>
+  blessingRadiusAt(tradeExperiencePercent(world, ctx, priest));
+
+const blessingHitpointsOf = (world: World, ctx: ContentContext, priest: Entity): number =>
+  blessingHitpointsAt(tradeExperiencePercent(world, ctx, priest));
 
 /** Map points from the man in a group's middle a priest may stand to bless it. Authored. */
 export const BLESSING_STAND_REACH = 2;
@@ -101,6 +131,7 @@ interface Wanting {
 interface PriestSpot {
   readonly at: HalfCellNode;
   readonly blessing: boolean;
+  readonly radius: number;
 }
 
 /** Whose people `player`'s priests bless: its own and its allies'. */
@@ -147,7 +178,7 @@ function soldiersWanting(
       if (lacks <= 0 || world.has(e, MoveGoal) || !isSought(world, ctx, e)) continue;
       const at = nodeOf(world, e);
       if (hexDistanceBetween(anchor.hx, anchor.hy, at.hx, at.hy) > BLESSING_SEARCH_RANGE) continue;
-      const near = spots.filter((spot) => within(spot.at, at, BLESSING_RADIUS));
+      const near = spots.filter((spot) => within(spot.at, at, spot.radius));
       if (near.some((spot) => spot.blessing) || !reaches(terrain.nodeAt(at.hx, at.hy))) continue;
       found.push({ entity: e, at, lacks, expected: near.length > 0 });
     }
@@ -172,11 +203,12 @@ function spotsOfOtherPriests(
       // One with oil left over from before his owner took the blessing off him walks for something else.
       if (!doesPriestTask(world, e, temple, 'bless') && !blessesNow(world, e)) continue;
       const goal = world.tryGet(e, MoveGoal)?.cell;
+      const radius = blessingRadiusOf(world, ctx, e);
       if (goal !== undefined) {
         const { x, y } = terrain.coordsOf(goal);
-        spots.push({ at: { hx: x, hy: y }, blessing: false });
+        spots.push({ at: { hx: x, hy: y }, blessing: false, radius });
       } else if (kneels(world, e)) {
-        spots.push({ at: nodeOf(world, e), blessing: true });
+        spots.push({ at: nodeOf(world, e), blessing: true, radius });
       }
     }
   }
@@ -209,7 +241,7 @@ export interface BlessingGroup {
  * there: were the groups ranked again on arrival, each of two could look better from the other's side and he
  * would pace between them. So he kneels on until the men beside him are whole. Otherwise it is the group
  * healed most for the time his walk and its neediest man take, of those no other priest walks to, ties to the
- * lower id. The soldiers are bucketed by {@link BLESSING_RADIUS}, and only the men of the best bucket are tried
+ * lower id. The soldiers are bucketed by his {@link blessingRadiusOf}, and only the men of the best bucket are tried
  * as the middle, so an army costs its size rather than its pairs.
  * `reaches` is asked of a man's node. Null when nobody in reach wants a blessing.
  */
@@ -225,12 +257,14 @@ export function nextBlessingGroup(
   const player = ownerOf(world, temple);
   if (player === undefined) return null;
   const wanting = soldiersWanting(world, ctx, terrain, priest, temple, player, reaches);
+  const radius = blessingRadiusOf(world, ctx, priest);
   const beside = nearestBeside(wanting, here);
-  if (beside !== null) return groupRound(beside, wanting, true);
+  if (beside !== null) return groupRound(beside, wanting, radius, true);
+  const hitpoints = blessingHitpointsOf(world, ctx, priest);
   const buckets = new Map<string, Wanting[]>();
   for (const w of wanting) {
     if (w.expected) continue;
-    const key = bucketKey(bucketOf(w.at.hx), bucketOf(w.at.hy));
+    const key = bucketKey(bucketOf(w.at.hx, radius), bucketOf(w.at.hy, radius));
     const held = buckets.get(key);
     if (held === undefined) buckets.set(key, [w]);
     else held.push(w);
@@ -240,20 +274,25 @@ export function nextBlessingGroup(
     const first = group[0];
     if (first === undefined) continue;
     const lacks = group.reduce((sum, w) => sum + w.lacks, 0);
-    const beats = Math.ceil(Math.max(...group.map((w) => w.lacks)) / BLESSING_HITPOINTS);
+    const beats = Math.ceil(Math.max(...group.map((w) => w.lacks)) / hitpoints);
     const ticks =
       BLESSING_BEAT_TICKS * beats +
       WALK_TICKS_PER_POINT * hexDistanceBetween(here.hx, here.hy, first.at.hx, first.at.hy);
     // Cross-multiplied, so the comparison stays in whole numbers.
     if (best === null || lacks * best.ticks > best.lacks * ticks) best = { group, lacks, ticks };
   }
-  return best === null ? null : groupRound(middleOf(best.group, buckets), wanting, false);
+  return best === null ? null : groupRound(middleOf(best.group, buckets, radius), wanting, radius, false);
 }
 
 /** The group with `middle` in its middle. */
-function groupRound(middle: Wanting, wanting: readonly Wanting[], inReach: boolean): BlessingGroup {
+function groupRound(
+  middle: Wanting,
+  wanting: readonly Wanting[],
+  radius: number,
+  inReach: boolean,
+): BlessingGroup {
   let lacks = 0;
-  for (const w of wanting) if (within(middle.at, w.at, BLESSING_RADIUS)) lacks += w.lacks;
+  for (const w of wanting) if (within(middle.at, w.at, radius)) lacks += w.lacks;
   return { middle: middle.entity, at: middle.at, inReach, lacks };
 }
 
@@ -272,17 +311,21 @@ function nearestBeside(wanting: readonly Wanting[], here: HalfCellNode): Wanting
 }
 
 /** Of `group`, the man with the most to heal within a blessing's reach of him, the lower id on a tie. */
-function middleOf(group: readonly Wanting[], buckets: ReadonlyMap<string, readonly Wanting[]>): Wanting {
+function middleOf(
+  group: readonly Wanting[],
+  buckets: ReadonlyMap<string, readonly Wanting[]>,
+  radius: number,
+): Wanting {
   let best = group[0] as Wanting;
   let most = -1;
   for (const candidate of group) {
     let lacks = 0;
-    const bx = bucketOf(candidate.at.hx);
-    const by = bucketOf(candidate.at.hy);
+    const bx = bucketOf(candidate.at.hx, radius);
+    const by = bucketOf(candidate.at.hy, radius);
     for (let dy = -1; dy <= 1; dy++) {
       for (let dx = -1; dx <= 1; dx++) {
         for (const w of buckets.get(bucketKey(bx + dx, by + dy)) ?? []) {
-          if (within(candidate.at, w.at, BLESSING_RADIUS)) lacks += w.lacks;
+          if (within(candidate.at, w.at, radius)) lacks += w.lacks;
         }
       }
     }
@@ -343,20 +386,22 @@ function* peopleWithin(world: World, here: HalfCellNode, range: number): Generat
 
 /**
  * One share of the blessing `priest` kneels at: every person of his player and its allies within
- * {@link BLESSING_RADIUS} heals a little past the max and gains some religion, civilians among them (owner
+ * {@link blessingRadiusOf} him heals a little past the max and gains some religion, civilians among them (owner
  * ruling), and his oil pays for the hitpoints. A share that costs more than he holds is still given whole; the
  * next unit makes it up. Two priests in reach of a man heal him twice. The first share of a clip `shows`.
  */
 export function shareBlessing(world: World, ctx: SystemContext, priest: Entity, shows: boolean): void {
   const player = ownerOf(world, priest);
   if (player === undefined || !holdsBlessingOil(world, priest)) return;
+  const hitpoints = blessingHitpointsOf(world, ctx, priest);
+  const radius = blessingRadiusOf(world, ctx, priest);
   let spent = 0;
-  for (const e of peopleWithin(world, nodeOf(world, priest), BLESSING_RADIUS)) {
+  for (const e of peopleWithin(world, nodeOf(world, priest), radius)) {
     if (isMonster(world, e) || !blesses(world, player, ownerOf(world, e))) continue;
-    const healed = bless(world, ctx, e, BLESSING_HITPOINTS, BLESSING_PIETY_UNITS);
+    const healed = bless(world, ctx, e, hitpoints, BLESSING_PIETY_UNITS);
     if (healed <= 0) continue;
     spent += healed;
-    if (shows) ctx.events.emit({ kind: 'blessed', entity: e, priest });
+    if (shows) ctx.events.emit({ kind: 'blessed', entity: e, priest, radius });
   }
   if (spent > 0) world.mut(priest, BlessingOil).hitpointsLeft -= spent;
 }
@@ -365,19 +410,33 @@ export function shareBlessing(world: World, ctx: SystemContext, priest: Entity, 
 export function hasMoreToBless(world: World, ctx: SystemContext, priest: Entity): boolean {
   const player = ownerOf(world, priest);
   if (player === undefined || !holdsBlessingOil(world, priest)) return false;
-  for (const e of peopleWithin(world, nodeOf(world, priest), BLESSING_RADIUS)) {
+  const hitpoints = blessingHitpointsOf(world, ctx, priest);
+  for (const e of peopleWithin(world, nodeOf(world, priest), blessingRadiusOf(world, ctx, priest))) {
     const health = world.get(e, Health);
-    if (health.hitpoints <= 0 || blessedHitpointCeiling(health.max) - health.hitpoints <= BLESSING_HITPOINTS)
-      continue;
+    if (health.hitpoints <= 0 || blessedHitpointCeiling(health.max) - health.hitpoints <= hitpoints) continue;
     if (blesses(world, player, ownerOf(world, e)) && isSought(world, ctx, e)) return true;
   }
   return false;
 }
 
-/** The last share of a clip, which counts as a piece of work. */
+/** The last share of a clip, which teaches the priest. */
 export function finishBlessing(world: World, ctx: SystemContext, priest: Entity): void {
   shareBlessing(world, ctx, priest, false);
-  grantProfessionExperience(world, ctx, priest);
+  grantPartialWork(world, ctx, priest, BLESSING_LESSON);
+}
+
+/** Teach `settler`, when he is a priest, by a unit of `goodType` he has just brought `store`: his temple's oil. */
+export function learnFromOil(
+  world: World,
+  ctx: SystemContext,
+  settler: Entity,
+  store: Entity,
+  goodType: number,
+): void {
+  if (world.tryGet(store, TempleFire)?.fuelGood !== goodType) return;
+  if (world.tryGet(settler, JobAssignment)?.workplace !== store) return;
+  if (isPriestJob(ctx.content, personJobOf(world, ctx.content, settler)))
+    grantPartialWork(world, ctx, settler, OIL_LESSON);
 }
 
 function nodeOf(world: World, e: Entity): HalfCellNode {
@@ -389,10 +448,10 @@ function within(a: HalfCellNode, b: HalfCellNode, range: number): boolean {
   return hexDistanceBetween(a.hx, a.hy, b.hx, b.hy) <= range;
 }
 
-/** A blessing spans at most {@link BLESSING_RADIUS} rows and as many columns, so it never reaches past the
- *  buckets beside its own. */
-function bucketOf(coordinate: number): number {
-  return Math.floor(coordinate / BLESSING_RADIUS);
+/** A blessing spans at most its `radius` in rows and as many columns, so it never reaches past the buckets
+ *  beside its own. */
+function bucketOf(coordinate: number, radius: number): number {
+  return Math.floor(coordinate / radius);
 }
 
 function bucketKey(bx: number, by: number): string {

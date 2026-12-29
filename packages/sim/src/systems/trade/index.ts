@@ -23,6 +23,7 @@ export {
   loadTraderHold,
   stowIntoTradeShip,
   TRADE_CART_HOUSE_DISTANCE,
+  tradeHandsUnits,
   unloadTraderHold,
 } from './hold.js';
 export {

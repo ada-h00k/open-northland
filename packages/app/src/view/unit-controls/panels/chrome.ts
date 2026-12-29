@@ -521,7 +521,6 @@ export async function createUnitChrome(
     vehicles: opts.content.vehicles,
     weapons: opts.content.weapons,
     armor: opts.content.armor,
-    experiencePaysIn: (jobType, tribe) => systems.experiencePaysIn(opts.content, jobType, tribe),
     isLivestockWorkplace: (typeId) => systems.isLivestockWorkplaceType(opts.content, typeId),
     usesWorkFlag: (jobType) => systems.jobUsesWorkFlag({ content: opts.content }, jobType),
     gatherGoods: (jobType) => systems.jobGatherGoods({ content: opts.content }, jobType),

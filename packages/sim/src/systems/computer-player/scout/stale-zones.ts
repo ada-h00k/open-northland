@@ -153,7 +153,7 @@ function zonesOnLine(brief: MapBriefView, from: HalfCellNode, to: HalfCellNode):
   return zones;
 }
 
-/** How far apart the approach walk is sampled, in nodes (authored): a quarter of the scout's 30-node
+/** How far apart the approach walk is sampled, in nodes (authored): a third of the scout's 25-node
  *  sight, so he stops close enough to the covered ground to see across its rim. */
 const APPROACH_SAMPLE_NODES = 8;
 

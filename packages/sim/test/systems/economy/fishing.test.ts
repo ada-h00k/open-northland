@@ -10,6 +10,7 @@ import {
   type EquipmentSlot,
   FishSwarm,
   FOG_MODE,
+  HarvestedBy,
   HaulFlag,
   JobAssignment,
   MISC_EQUIP_SLOTS,
@@ -52,7 +53,7 @@ const FISHER = 22;
 const OWNER = 0;
 const FISH = 122;
 const FOOD = 3;
-const TOOL_IRON = 12; // the fixture's iron tool: work factor 175
+const TOOL_IRON = 12; // the fixture's iron tool: work factor 200
 
 function fishingContent(): ContentSet {
   const base = testContent();
@@ -90,6 +91,30 @@ function fishingContent(): ContentSet {
       },
     ],
   };
+}
+
+/** A fisher on the shore of a swarm of `count` fish. */
+function fisherBySwarm(count: number): { sim: Simulation; swarm: Entity; fisher: Entity } {
+  const sim = new Simulation({ seed: 4, content: fishingContent(), map: grassNodeMap(12, 6) });
+  const terrain = sim.terrain;
+  if (terrain === undefined) throw new Error('test needs terrain');
+  const [swarm] = addFishSwarms(sim.world, terrain, [{ hx: 5, hy: 3, count }]);
+  if (swarm === undefined) throw new Error('fish swarm did not spawn');
+  const shore = sim.world.get(swarm, FishSwarm).shore;
+  if (shore === null) throw new Error('fish swarm has no shore');
+  const c = terrain.coordsOf(shore);
+  return { sim, swarm, fisher: fisherAt(sim, c.x, c.y) };
+}
+
+/** The atomics `fisher` plays, each run of one kind once, until he holds a catch. */
+function atomicsUntilCatch(sim: Simulation, fisher: Entity): number[] {
+  const seen: number[] = [];
+  for (let tick = 0; tick < 60 && !sim.world.has(fisher, Carrying); tick++) {
+    sim.step();
+    const atomic = sim.world.tryGet(fisher, CurrentAtomic)?.atomicId;
+    if (atomic !== undefined && seen.at(-1) !== atomic) seen.push(atomic);
+  }
+  return seen;
 }
 
 function fisherAt(sim: Simulation, hx: number, hy: number): Entity {
@@ -355,30 +380,51 @@ describe('fishing', () => {
     expect(catches).toEqual([[OWNER, 5 >> 1, 3 >> 1, CATCH_SIGHT_NODES]]);
   });
 
-  it('uses fisher experience to reduce failed casts, down to one successful attempt', () => {
-    const sim = new Simulation({ seed: 4, content: fishingContent(), map: grassNodeMap(12, 6) });
-    const terrain = sim.terrain;
-    if (terrain === undefined) throw new Error('test needs terrain');
-    const [swarm] = addFishSwarms(sim.world, terrain, [{ hx: 5, hy: 3, count: 1 }]);
-    if (swarm === undefined) throw new Error('fish swarm did not spawn');
-    const shore = sim.world.get(swarm, FishSwarm).shore;
-    if (shore === null) throw new Error('fish swarm has no shore');
-    const c = terrain.coordsOf(shore);
-    const fisher = fisherAt(sim, c.x, c.y);
+  it('halves the casts of a full fisher, who learns from a catch by the time behind it', () => {
+    const { sim, fisher } = fisherBySwarm(1);
     setTrackXp(sim.world, fisher, 900, EXPERIENCE_MASTERY_XP);
 
-    const seen: number[] = [];
-    for (let tick = 0; tick < 12 && !sim.world.has(fisher, Carrying); tick++) {
-      sim.step();
-      const atomic = sim.world.tryGet(fisher, CurrentAtomic)?.atomicId;
-      if (atomic !== undefined && seen.at(-1) !== atomic) seen.push(atomic);
-    }
-    expect(seen).toEqual([FISH_CAST_ATOMIC, FISH_CAUGHT_ATOMIC]);
+    // Two and a half casts a catch: three for the first one.
+    expect(atomicsUntilCatch(sim, fisher)).toEqual([
+      FISH_CAST_ATOMIC,
+      FISH_FAILED_ATOMIC,
+      FISH_CAST_ATOMIC,
+      FISH_FAILED_ATOMIC,
+      FISH_CAST_ATOMIC,
+      FISH_CAUGHT_ATOMIC,
+    ]);
     expect(sim.world.get(fisher, Carrying)).toEqual({ goodType: FOOD, amount: 1 });
-    // The catch counts whole toward the unlocks, but its one cast teaches a fifth of a novice's five.
+    // The catch counts whole toward the unlocks; the skill takes his three casts against a novice's five,
+    // with the way home as long for both.
     const progress = sim.world.get(fisher, SettlerProgress);
     expect(progress.experience.get(900)).toBe(EXPERIENCE_MASTERY_XP + 150);
-    expect(progress.skill?.get(900)).toBe(EXPERIENCE_MASTERY_XP + 150 / 5);
+    const learned = (progress.skill?.get(900) ?? 0) - EXPERIENCE_MASTERY_XP;
+    expect(learned).toBeGreaterThan((150 * 3) / 5);
+    expect(learned).toBeLessThan(150);
+  });
+
+  it('lands a second fish on every other catch of a full fisher, fetches it and spares the swarm', () => {
+    const CATCHES = 4;
+    const { sim, swarm, fisher } = fisherBySwarm(CATCHES);
+    setTrackXp(sim.world, fisher, 900, EXPERIENCE_MASTERY_XP);
+    const landed = () => sim.world.get(swarm, FishSwarm).count;
+    const lying = (): number => {
+      let units = 0;
+      for (const pile of sim.world.query(Stockpile, HarvestedBy))
+        units += sim.world.get(pile, Stockpile).amounts.get(FOOD) ?? 0;
+      return units;
+    };
+    const steps: string[] = [];
+    let held = false;
+    for (let tick = 0; tick < 4_000 && steps.length < 3; tick++) {
+      const before = landed();
+      sim.step();
+      const holds = sim.world.has(fisher, Carrying);
+      if (holds && !held) steps.push(landed() < before ? `caught, ${lying()} on the shore` : 'fetched');
+      held = holds;
+    }
+    expect(steps).toEqual(['caught, 0 on the shore', 'caught, 1 on the shore', 'fetched']);
+    expect(landed()).toBe(CATCHES - 2);
   });
 
   it('fishes only while its counter for the raw fish is at least one, and a catch spends one', () => {
@@ -414,16 +460,8 @@ describe('fishing', () => {
     expect(productionCountOf(sim.world.tryGet(fisher, ProductionCounters), FISH)).toBe(1);
   });
 
-  it('an iron tool cuts a novice down to two casts and wears one use per cast', () => {
-    const sim = new Simulation({ seed: 4, content: fishingContent(), map: grassNodeMap(12, 6) });
-    const terrain = sim.terrain;
-    if (terrain === undefined) throw new Error('test needs terrain');
-    const [swarm] = addFishSwarms(sim.world, terrain, [{ hx: 5, hy: 3, count: 1 }]);
-    if (swarm === undefined) throw new Error('fish swarm did not spawn');
-    const shore = sim.world.get(swarm, FishSwarm).shore;
-    if (shore === null) throw new Error('fish swarm has no shore');
-    const c = terrain.coordsOf(shore);
-    const fisher = fisherAt(sim, c.x, c.y);
+  it('an iron tool halves a novice’s casts and wears one use per cast', () => {
+    const { sim, fisher } = fisherBySwarm(1);
     sim.world.add(fisher, Equipment, {
       boots: null,
       tool: { goodType: TOOL_IRON, degreeOfUse: fx.fromInt(0) },
@@ -432,17 +470,10 @@ describe('fishing', () => {
       misc: new Array<EquipmentSlot | null>(MISC_EQUIP_SLOTS).fill(null),
     });
 
-    const seen: number[] = [];
-    for (let tick = 0; tick < 30 && !sim.world.has(fisher, Carrying); tick++) {
-      sim.step();
-      const atomic = sim.world.tryGet(fisher, CurrentAtomic)?.atomicId;
-      if (atomic !== undefined && seen.at(-1) !== atomic) seen.push(atomic);
-    }
-    // Five casts over the iron factor 175 leave two: one miss, then the catch.
-    expect(seen).toEqual([FISH_CAST_ATOMIC, FISH_FAILED_ATOMIC, FISH_CAST_ATOMIC, FISH_CAUGHT_ATOMIC]);
-    expect(sim.world.get(fisher, Carrying)).toEqual({ goodType: FOOD, amount: 1 });
+    const casts = atomicsUntilCatch(sim, fisher).filter((atomic) => atomic === FISH_CAST_ATOMIC);
+    expect(casts).toHaveLength(3); // two and a half, the first of them rounded up
     const step = wearStepOf(ctxOf(sim), TOOL_IRON);
-    expect(sim.world.get(fisher, Equipment).tool?.degreeOfUse).toBe(fx.add(step, step));
+    expect(sim.world.get(fisher, Equipment).tool?.degreeOfUse).toBe(fx.mul(step, fx.fromInt(3)));
   });
 
   it("chooses a reachable nearby bank instead of the swarm's single spawn-time shore", () => {

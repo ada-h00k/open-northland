@@ -26,6 +26,7 @@ import {
   EXPERIENCE_MASTERY_POINTS,
   EXPERIENCE_XP_PER_POINT,
   strokesPerUnit,
+  unitStrokeHundredths,
 } from '../../../../src/systems/progression/index.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
@@ -169,6 +170,9 @@ describe("mining - strokes per unit come from the miner's track", () => {
     testContent().jobExperience.find((t) => t.typeId === WOOD_TRACK)?.baseRepeatCounter ?? 0;
   const MASTERY_XP = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT;
   const MASTERY_PCT = 100;
+  const MASTER_STROKES = strokesPerUnit(
+    unitStrokeHundredths(WOOD_TRACK_STROKES, MASTERY_PCT, BARE_HANDS_WORK_FACTOR_PCT),
+  );
 
   /** A woodcutter with `xp` on its wood track and a WOOD-typed deposit (the markers, not the good, decide
    *  the harvest shape, so a wood deposit is legal and reads the wood track). */
@@ -186,7 +190,7 @@ describe("mining - strokes per unit come from the miner's track", () => {
   };
 
   it('banks strokes on the node counter across the cadence and frees one unit on the last', () => {
-    const needed = strokesPerUnit(WOOD_TRACK_STROKES, MASTERY_PCT, BARE_HANDS_WORK_FACTOR_PCT);
+    const needed = MASTER_STROKES;
     expect(needed).toBeLessThan(WOOD_TRACK_STROKES); // mastery saves strokes
     const { sim, miner, node } = trainedMinerScene(4, MASTERY_XP);
     for (let stroke = 1; stroke < needed; stroke++) {
@@ -206,7 +210,7 @@ describe("mining - strokes per unit come from the miner's track", () => {
   });
 
   it('re-reads the count at every stroke, so mastery earned mid-unit frees the unit at once', () => {
-    const masterNeeds = strokesPerUnit(WOOD_TRACK_STROKES, MASTERY_PCT, BARE_HANDS_WORK_FACTOR_PCT);
+    const masterNeeds = MASTER_STROKES;
     const { sim, miner, node } = trainedMinerScene(4, 0);
     for (let stroke = 0; stroke < masterNeeds; stroke++) {
       harvestOnce(sim, miner, node, WOOD, HARVEST_WOOD);

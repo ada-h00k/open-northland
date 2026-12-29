@@ -4,6 +4,7 @@ import { Equipment, SettlerProgress, setMissionBehaviour } from '../../../src/co
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, Simulation } from '../../../src/index.js';
 import {
+  ANIMAL_FIGHT_POINTS_LIMIT,
   BLOW_TAKEN_POINTS_RATE,
   DEFENCE_EXPERIENCE_FULL_UNITS,
   DEFENCE_SHOT_POINTS_RATE,
@@ -11,6 +12,7 @@ import {
   FIGHT_EXPERIENCE_TYPE,
   FIGHT_EXPERIENCE_UNITS_PER_POINT,
   type FightBlowTarget,
+  fightBodyOf,
   fightUnitsPerClipTick,
   grantBlowTakenExperience,
   grantDefenceExperience,
@@ -43,7 +45,7 @@ function unitsAfterBlows(content: ContentSet, blowTaken: boolean): number {
   const sim = new Simulation({ seed: 1, content, map: grassCellMap(4, 4) });
   const e = settlerAt(sim, { jobType: SOLDIER_JOB });
   const ctx = ctxOf(sim);
-  if (blowTaken) grantBlowTakenExperience(sim.world, ctx, e, BLOW_TAKEN_CLIP_TICKS, WHOLE_CLIP);
+  if (blowTaken) grantBlowTakenExperience(sim.world, ctx, e, e, BLOW_TAKEN_CLIP_TICKS, WHOLE_CLIP);
   else
     grantFightExperience(sim.world, ctx, e, WEAPON_MAIN_TYPE.SWORD, 'melee', ONE_TICK, 'living', WHOLE_CLIP);
   return sim.world.get(e, SettlerProgress).experience.get(FIGHT_EXPERIENCE_TYPE.PERSONAL) ?? 0;
@@ -61,6 +63,54 @@ describe('personal fight experience', () => {
     expect(unitsAfterBlows(slower, true)).toBe(taken / 2);
     expect(unitsAfterBlows(plain, false)).toBe(struck);
     expect(unitsAfterBlows(slower, false)).toBe(Math.ceil(struck / 2));
+  });
+});
+
+describe('fighting animals', () => {
+  const BEAR = 9;
+  const LIMIT_UNITS = ANIMAL_FIGHT_POINTS_LIMIT * FIGHT_EXPERIENCE_UNITS_PER_POINT;
+
+  /** What a blow struck at `target` and one taken from it each teach a soldier who holds `held` units. */
+  function lessons(animal: boolean, held: number): { struck: number; taken: number } {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassCellMap(4, 4) });
+    const e = settlerAt(sim, { jobType: SOLDIER_JOB });
+    const other = settlerAt(sim, animal ? { jobType: null, tribe: BEAR } : { jobType: SOLDIER_JOB });
+    const ctx = ctxOf(sim);
+    const units = () => sim.world.get(e, SettlerProgress).experience.get(FIGHT_EXPERIENCE_TYPE.PERSONAL) ?? 0;
+    const taughtBy = (blow: () => void): number => {
+      sim.world.mut(e, SettlerProgress).experience.set(FIGHT_EXPERIENCE_TYPE.PERSONAL, held);
+      blow();
+      return units() - held;
+    };
+    const body = fightBodyOf(sim.world, other);
+    return {
+      struck: taughtBy(() =>
+        grantFightExperience(
+          sim.world,
+          ctx,
+          e,
+          WEAPON_MAIN_TYPE.SWORD,
+          'melee',
+          BLOW_TAKEN_CLIP_TICKS,
+          body,
+          WHOLE_CLIP,
+        ),
+      ),
+      taken: taughtBy(() =>
+        grantBlowTakenExperience(sim.world, ctx, e, other, BLOW_TAKEN_CLIP_TICKS, WHOLE_CLIP),
+      ),
+    };
+  }
+
+  it('teaches as people do up to the limit, and nothing past it', () => {
+    expect(lessons(true, 0)).toEqual(lessons(false, 0));
+    expect(lessons(true, LIMIT_UNITS - 1)).toEqual({ struck: 1, taken: 1 });
+    expect(lessons(true, LIMIT_UNITS)).toEqual({ struck: 0, taken: 0 });
+    // A veteran of a war loses nothing to a bear.
+    const HELD = (3 * LIMIT_UNITS) / 2;
+    expect(lessons(true, HELD)).toEqual({ struck: 0, taken: 0 });
+    const veteran = lessons(false, HELD);
+    expect(Math.min(veteran.struck, veteran.taken)).toBeGreaterThan(0);
   });
 });
 
@@ -126,7 +176,7 @@ describe('a carried parchment in a fight', () => {
     const { sim, e } = bearer();
     const blow = (): number => {
       const held = unitsOf(sim, e, FIGHT_EXPERIENCE_TYPE.PERSONAL);
-      grantBlowTakenExperience(sim.world, ctxOf(sim), e, CLIP_TICKS, WHOLE_CLIP);
+      grantBlowTakenExperience(sim.world, ctxOf(sim), e, e, CLIP_TICKS, WHOLE_CLIP);
       return unitsOf(sim, e, FIGHT_EXPERIENCE_TYPE.PERSONAL) - held;
     };
     expect(blow()).toBe(2 * TAKEN);
@@ -154,12 +204,12 @@ describe('a carried parchment in a fight', () => {
     const { sim, e } = bearer();
     const experience = sim.world.mut(e, SettlerProgress).experience;
     experience.set(FIGHT_EXPERIENCE_TYPE.PERSONAL, FIGHT_EXPERIENCE_FULL_UNITS);
-    grantBlowTakenExperience(sim.world, ctxOf(sim), e, CLIP_TICKS, WHOLE_CLIP);
+    grantBlowTakenExperience(sim.world, ctxOf(sim), e, e, CLIP_TICKS, WHOLE_CLIP);
     expect(unitsOf(sim, e, FIGHT_EXPERIENCE_TYPE.PERSONAL)).toBe(FIGHT_EXPERIENCE_FULL_UNITS);
     expect(wearOf(sim, e)).toBe(fx.fromInt(0));
     sim.world.mut(e, SettlerProgress).experience.set(FIGHT_EXPERIENCE_TYPE.PERSONAL, 0);
     setMissionBehaviour(sim.world, e, MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE, true);
-    grantBlowTakenExperience(sim.world, ctxOf(sim), e, CLIP_TICKS, WHOLE_CLIP);
+    grantBlowTakenExperience(sim.world, ctxOf(sim), e, e, CLIP_TICKS, WHOLE_CLIP);
     expect(unitsOf(sim, e, FIGHT_EXPERIENCE_TYPE.PERSONAL)).toBe(0);
     expect(wearOf(sim, e)).toBe(fx.fromInt(0));
   });

@@ -250,7 +250,7 @@ export const WORLD: ArticleGroup = {
           list: [
             '"cel" to liczba sztuk, którą chcesz mieć w ładowni. Suma celów nie przekroczy pojemności.',
             '"w rękach tragarza": wóz ciągnie Tragarz i przy każdym kursie sam wybiera ładunek. Celów wtedy nie ustawisz.',
-            'Ładujący nosi po {{haul.carry}} sztuce, egipski Tragarz po {{haul.egyptCarry}} sztuki jednego towaru. Najpierw szuka towaru do {{vehicle.cargoSearch}} hexów od wozu, a potem wszędzie, gdzie sięgają drogowskazy.',
+            'Ładujący nosi po {{haul.carry}} sztuce, doświadczony Tragarz po {{haul.pair}} sztuki jednego towaru. Najpierw szuka towaru do {{vehicle.cargoSearch}} hexów od wozu, a potem wszędzie, gdzie sięgają drogowskazy.',
             'Towar musi leżeć na tym samym lądzie co wóz albo statek. Jedzenia z domów nikt nie bierze.',
             'Gdy obniżysz cel, nadmiar trafia do najbliższego Magazynu lub Kwatery głównej z wolnym miejscem, do {{vehicle.cargoSearch}} hexów od wozu. Gdy takiego nie ma, ląduje na ziemi.',
           ],
@@ -359,7 +359,7 @@ export const WORLD: ArticleGroup = {
     {
       id: 'fog',
       name: 'Mgła i widzenie',
-      lead: 'Zwiadowca widzi na {{vision.scout}} hexów, Kwatera główna na {{vision.headquarters}}. Plac budowy nie widzi nic.',
+      lead: 'Zwiadowca widzi na {{vision.scout}} hexów, z pełnym doświadczeniem na {{vision.scoutFull}}, Kwatera główna na {{vision.headquarters}}. Plac budowy nie widzi nic.',
       blocks: [
         {
           h: 'Tryby mapy',
@@ -396,7 +396,7 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Kto', 'Zasięg, hexy'],
             rows: [
-              ['[[job:scout|Zwiadowca]]', '{{vision.scout}}'],
+              ['[[job:scout|Zwiadowca]]', '{{vision.scout}}-{{vision.scoutFull}}'],
               ['[[building:headquarters|Kwatera główna]]', '{{vision.headquarters}}'],
               ['Bohater', '{{vision.hero}}'],
               ['[[good:ship_small|Statek]], [[good:ship_big|Statek Handlowy]]', '{{vision.ship}}'],
@@ -416,7 +416,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'Saraceński [[job:scout|Zwiadowca]] widzi na {{nation.saracen.scoutSight}} hexów: [[tribe:4|Saraceni]].',
+          p: 'Saraceński [[job:scout|Zwiadowca]] widzi na {{nation.saracen.scoutSight}} hexów, z pełnym doświadczeniem na {{nation.saracen.scoutSightFull}}: [[tribe:4|Saraceni]].',
           when: 'nation.saracen.scoutSight',
         },
       ],
@@ -429,6 +429,9 @@ export const WORLD: ArticleGroup = {
       blocks: [
         {
           p: 'Stawia [[article:roads|drogowskazy]] bez materiału, a gdy przechodzi obok dzikich Wołów i Owiec, a u Saracenów także Kóz i Wielbłądów, przejmuje je: [[article:livestock|Hodowla]]. Może chodzić po całej mapie, drogowskazy go nie ograniczają.',
+        },
+        {
+          p: 'Widzi na {{vision.scout}} hexów wokół, a z doświadczeniem dalej, do {{vision.scoutFull}}. Uczy go marsz i stawianie drogowskazów: [[article:exp-work|Doświadczenie w pracy]].',
         },
         {
           h: '"Badaj"',
@@ -703,9 +706,12 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 'Zasięg',
-                'Kapłan szuka żołnierzy do {{blessing.range}} hexów od Świątyni i błogosławi wszystkich w kręgu {{blessing.radius}} hexów',
+                'Kapłan szuka żołnierzy do {{blessing.range}} hexów od Świątyni i błogosławi wszystkich w kręgu {{blessing.radius}} hexów, z pełnym doświadczeniem {{blessing.radiusFull}}',
               ],
-              ['Zdrowie', '+{{blessing.health}} na sekundę, do {{blessing.ceiling}}'],
+              [
+                'Zdrowie',
+                '+{{blessing.health}} na sekundę, od Kapłana z pełnym doświadczeniem +{{blessing.healthFull}}, do {{blessing.ceiling}}',
+              ],
               ['Religia', '+{{blessing.pietyPct}}% na sekundę, gdy pasek ma do {{need.satedPct}}%'],
               ['Dla kogo', 'Twoi ludzie i ludzie [[article:diplomacy|sojuszników]], dzieci tylko zdrowie'],
               [

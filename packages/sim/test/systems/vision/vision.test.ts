@@ -285,12 +285,12 @@ describe('stamp memo - a still eye stamps only what changed', () => {
     const sim = simOn(FOG_MODE.CLASSIC, 48, 8);
     const settler = unit(sim, 4, 4, P0);
     sim.run(1 + VISION_CADENCE_TICKS);
-    // 15 cells (30 nodes) east: beyond a civilian's eye, on a scout's rim.
-    expect(rawState(sim, P0, 19, 4)).toBe(FOG_STATE.UNEXPLORED);
+    // 12 cells (24 nodes) east: beyond a civilian's eye, on a scout's rim.
+    expect(rawState(sim, P0, 16, 4)).toBe(FOG_STATE.UNEXPLORED);
     sim.world.add(settler, Settler, { ...sim.world.get(settler, Settler), jobType: SCOUT_JOB });
     expect(sim.world.verifyCaches()).toEqual([]); // pending in the feed, so not yet a stale memo
     sim.run(VISION_CADENCE_TICKS);
-    expect(rawState(sim, P0, 19, 4)).toBe(FOG_STATE.VISIBLE);
+    expect(rawState(sim, P0, 16, 4)).toBe(FOG_STATE.VISIBLE);
     expect(sim.world.verifyCaches()).toEqual([]);
   });
 
@@ -519,7 +519,7 @@ describe('allied vision - mutual friends explore one mask while the rule is on',
     expect(rawState(sim, P0, EAST.x, EAST.y)).toBe(FOG_STATE.UNEXPLORED);
     expect(rawState(sim, P1, WEST.x, WEST.y)).toBe(FOG_STATE.UNEXPLORED);
 
-    // Move scout within its own 30-node eye of P1, outside P1's 15-node civilian eye: one-way contact.
+    // Move scout within its own 25-node eye of P1, outside P1's 15-node civilian eye: one-way contact.
     teleport(sim, scout, EAST.x - 10, EAST.y);
     sim.run(VISION_CADENCE_TICKS * 2);
     expect(sim.hasMetPlayer(P0, P1)).toBe(true);

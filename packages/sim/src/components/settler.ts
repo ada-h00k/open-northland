@@ -134,6 +134,26 @@ export type SettlerProgressState = NonNullable<(typeof SettlerProgress)['__value
 
 export type SettlerProgressView = DeepReadonly<SettlerProgressState>;
 
+/**
+ * What a worker's bonuses have earned him and not yet given whole, so every percent of a bonus counts without
+ * a roll of the dice. Our rule. It appears with the first part left over; apart from {@link SettlerProgress},
+ * whose writes the unlock sweep reads. Written through `progression/credit.ts`.
+ */
+export const WorkCredit = defineComponent<{
+  /** Work done past the last finished unit or building step, in hundredths of a stroke, below one. */
+  strokes: number;
+  /** Percent of a unit toward the next extra one: a sheaf, a mushroom, a fish, a piece of game, a deal. */
+  extra: number;
+  /** Percent of a trip toward the next one he may lift a pair on; from a whole one the next lift is a pair. */
+  trips: number;
+  /** Ticks walked that have taught nothing yet. */
+  walked: number;
+  /** Ticks walked since a signpost last taught, counted up to what the next one asks. */
+  sincePost: number;
+}>('WorkCredit', 'settlers', { simOnly: true });
+
+export type WorkCreditState = NonNullable<(typeof WorkCredit)['__value']>;
+
 /** The immutable identity dealt at birth or spawn, independent of family and occupation. */
 export const NameIdentity = defineComponent<{ readonly pool: string; readonly name: string }>(
   'NameIdentity',

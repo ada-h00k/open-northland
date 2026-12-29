@@ -304,8 +304,6 @@ original has none of them; without a key the nation plays the standard rule.
 
 | Key | Holds |
 | --- | --- |
-| `carryUnits <job> <units>` | the most units of one good a settler of the job carries at once by hand, picked up one a bend from one heap or topped up from a loose heap close by, set down together; one line per job |
-| `buildCarryUnits <units>` | the most units of one good a settler of the tribe carries at once, picked up the same way, to a building or a vehicle going up that it builds, crews or trains at; a craftsman whose own output goes to a site carries what `carryUnits` gives its job |
 | `productionBonusTenths <good> <tenths>` | tenths of a piece added to every finished workshop cycle of the good, banked as experience tenths are and never scaled by experience or tool; one line per good |
 | `workPacePct <job> <percent> [<good> ...]` | the pace of the job's work atomics on the listed goods, or on all its work when none is listed; a craft batch keeps its pace |
 | `carryFreeGoods <job> <good> ...` | goods a settler of the job carries without the carrying step tick |
@@ -314,14 +312,14 @@ original has none of them; without a key the nation plays the standard rule.
 | `huntCadaverPct <percent>` | the size of a cadaver its hunter kills, rounded down |
 | `slaughterYieldPct <percent>` | what a slaughter by its breeder gives, his experience and other bonuses included; each ware is rounded down to a tenth of a piece, and the tenths are banked |
 | `soldierDrillLimit <points>` | the personal fight points below which a soldier may still coin-drill |
-| `jobSightNodes <job> <nodes>` | the sight radius in half-cell nodes of a grown settler of the job |
+| `jobSightNodes <job> <nodes>` | the sight radius in half-cell nodes of a grown settler of the job, a scout's before his experience adds to it |
 | `soldierWalkDrainPct <percent>` | the share of the usual hunger and fatigue a walking soldier loses |
 | `houseAnyGround <house>` | a house type it may place on any buildable ground, not only on grass |
 | `templeGrace <good> <grace> <max>` | the good the priests of its temples burn, the grace a unit gives, and the most the owner's temples hold together |
 | `divineCareRite <seconds> <percent> <grace>` | how long each soldier may survive one deadly blow, the share of his hitpoints it leaves him, and what the rite costs up to ten people; the cost grows by the power of three quarters of the started tens |
 | `goldenAgeRite <seconds> <tenths> <grace>` | how long every workshop cycle adds tenths of a piece, of any good but the one the priests burn, and the cost, which grows the same way |
 
-A key of one value given twice, an id repeated in a keyed table (`carryUnits`, `productionBonusTenths`,
+A key of one value given twice, an id repeated in a keyed table (`productionBonusTenths`,
 `experienceMaxPct`, `jobSightNodes`), a job's `workPacePct` given twice for one good or for all its
 work, or a line without its whole numbers fails the content build. The three rite lines come together, and
 the temple needs an input shelf for their good after its oil. The pack gives:
@@ -335,10 +333,9 @@ the temple needs an input shelf for their good after its oil. The pack gives:
 - the Byzantines (3) `productionBonusTenths 8 5` (coins), `productionBonusTenths 32 5` (iron tools),
   `soldierDrillLimit 100`, `fightExperiencePct 50`, `templeGrace 8 25 2500`,
   `divineCareRite 120 10 80` and `goldenAgeRite 240 5 50`;
-- the Saracens (4) `jobSightNodes 27 36` (scout), `soldierWalkDrainPct 50` and `houseAnyGround 10` (well);
-- the Egyptians (7) `carryUnits 24 2` (carrier), `buildCarryUnits 2`, `workPacePct 7 125` (builder),
-  `workPacePct 8 125 3 6 7` and `carryFreeGoods 8 3 6 7` (collector on stone, iron and gold),
-  `productionBonusTenths 28 5` (crockery) and `houseAnyGround 10`.
+- the Saracens (4) `jobSightNodes 27 31` (scout), `soldierWalkDrainPct 50` and `houseAnyGround 10` (well);
+- the Egyptians (7) `workPacePct 7 125` (builder), `workPacePct 8 125 3 6 7` and `carryFreeGoods 8 3 6 7`
+  (collector on stone, iron and gold), `productionBonusTenths 28 5` (crockery) and `houseAnyGround 10`.
 
 ## Map-facing names
 

@@ -413,7 +413,7 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               [
                 '[[state:blessed|Blessed]]',
-                'He gains {{blessing.health}} health a second, up to {{blessing.ceiling}}.',
+                'He gains {{blessing.health}}-{{blessing.healthFull}} health a second, up to {{blessing.ceiling}}.',
                 'A Priest kneels nearby: [[article:religion|Religion and the Temple]]',
               ],
               [

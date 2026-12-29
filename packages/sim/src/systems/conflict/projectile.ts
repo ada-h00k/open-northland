@@ -23,7 +23,13 @@ import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { System, SystemContext } from '../context.js';
 import { landStrandedDrops } from '../economy/goods-evict.js';
 import { atWar } from '../match/peace.js';
-import { grantDefenceExperience, grantFightExperience, WHOLE_CLIP } from '../progression/index.js';
+import {
+  type FightBlowTarget,
+  fightBodyOf,
+  grantDefenceExperience,
+  grantFightExperience,
+  WHOLE_CLIP,
+} from '../progression/index.js';
 import { trySettlerIdentity } from '../readviews/index.js';
 import {
   applyPendingHitReactions,
@@ -71,6 +77,9 @@ export const projectileSystem: System = (world, ctx) => {
   applyPendingHitReactions(world, ctx, pendingReactions);
 };
 
+/** The bodies a shot may wound, the one that teaches its shooter most the highest. */
+const BODY_WORTH: Readonly<Record<FightBlowTarget, number>> = { structure: 0, animal: 1, living: 2 };
+
 /**
  * Bring shot `p` down at its aim: the blow lands on what it strikes there, or the shot thuds into the dirt.
  * An arrow its victim dodges goes into the ground at his feet, and one aimed at a man who fell where he lay.
@@ -85,8 +94,7 @@ function land(
 ): void {
   const at = eventAt(proj.aimX, proj.aimY);
   let struckAny = false;
-  let woundedAny = false;
-  let woundedLiving = false;
+  let wounded: FightBlowTarget | null = null;
   let blockedAny = false;
   let dodged = false;
   const victims = struckVictims(world, ctx, proj);
@@ -121,8 +129,8 @@ function land(
     struckAny = true;
     // A script-shielded victim takes no hitpoints and so trains no one.
     if (wound.damage > 0) {
-      woundedAny = true;
-      if (!isStructureTarget(world, victim)) woundedLiving = true;
+      const body = isStructureTarget(world, victim) ? 'structure' : fightBodyOf(world, victim);
+      if (wounded === null || BODY_WORTH[body] > BODY_WORTH[wounded]) wounded = body;
     }
     // Ranged: the projectile announces its own `projectileHit`, not a melee `combatHit`.
     ctx.events.emit({
@@ -141,14 +149,13 @@ function land(
     });
   }
   // Original behavior: a shot that did damage trains its shooter once, however many it struck; our rule
-  // gives the full share when any of them lived.
-  if (woundedAny) {
-    const struck = woundedLiving ? 'living' : 'structure';
+  // counts the one that teaches most.
+  if (wounded !== null) {
     const weapon = proj.weaponMainType ?? undefined;
     const share = proj.blowShare ?? WHOLE_CLIP;
-    grantFightExperience(world, ctx, proj.source, weapon, 'shot', proj.blowTicks, struck, share);
+    grantFightExperience(world, ctx, proj.source, weapon, 'shot', proj.blowTicks, wounded, share);
     if (proj.defender !== undefined)
-      grantDefenceExperience(world, ctx, proj.defender, proj.blowTicks, struck);
+      grantDefenceExperience(world, ctx, proj.defender, proj.blowTicks, wounded);
   }
   if (!struckAny && !blockedAny) {
     ctx.events.emit({

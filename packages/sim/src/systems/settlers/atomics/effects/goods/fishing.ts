@@ -3,6 +3,7 @@ import {
   Carrying,
   type CurrentAtomic,
   FishSwarm,
+  HarvestedBy,
   ownerOf,
   Position,
   paceAtomic,
@@ -19,17 +20,30 @@ import {
   FISH_FAILED_ATOMIC,
   takeFishNear,
 } from '../../../../economy/fish.js';
+import { OUTPUT_TENTHS_PER_UNIT } from '../../../../economy/production/bonus-output.js';
 import { strokeWearsTool } from '../../../../economy/work-slowdown.js';
 import { wearWornTool } from '../../../../equipment/index.js';
-import { grantWorkExperience } from '../../../../progression/index.js';
+import {
+  CARRIED_UNIT_WORK_TICKS,
+  grantWorkExperience,
+  jobExperienceSteps,
+  strokeWorkShare,
+  takeExtraUnits,
+  type WorkShare,
+  workRepeatsFor,
+} from '../../../../progression/index.js';
 import { atomicDuration } from '../../../../readviews/animations.js';
 import { edibleGoodFormOf } from '../../../../readviews/food.js';
 import { settlerIdentity } from '../../../../readviews/index.js';
+import { recordWorkUnits } from '../../../../statistics/experience.js';
 import { CATCH_SIGHT_NODES, exploreAround } from '../../../../vision/index.js';
-import { harvestStrokesPerUnit, harvestWorkShare, recordHarvestPace } from './harvest.js';
+import { harvestUnitCost, settleHarvestUnit } from './harvest.js';
+import { dropGroundPile } from './piles.js';
 
 type RunningAtomic = NonNullable<(typeof CurrentAtomic)['__value']>;
 type FishingEffect = Extract<RunningAtomic['effect'], { kind: 'fish' }>;
+
+const PERCENT = 100;
 
 /** Units one catch puts in the fisher's hands. */
 const CATCH_UNITS = 1;
@@ -80,17 +94,17 @@ export function advanceFishingAtomic(
     recordGoods(world, ownerOf(world, fisher), 'goodsProduced', catchGood, CATCH_UNITS);
     recordFoodLanded(world, ownerOf(world, fisher), effect.goodType, CATCH_UNITS);
     recordWorkerOutput(world, fisher, ctx.tick, catchGood, CATCH_UNITS);
-    // Each cast teaches alike: the catch trains by the casts it costs this fisher, misses included.
-    const casts = harvestStrokesPerUnit(world, ctx, fisher, effect.goodType);
+    landSecondFish(world, ctx, fisher, effect.goodType, catchGood);
+    const cost = harvestUnitCost(world, ctx, fisher, effect.goodType);
     grantWorkExperience(
       world,
       ctx,
       fisher,
       effect.goodType,
       1,
-      harvestWorkShare(world, ctx, fisher, effect.goodType, casts),
+      catchWorkShare(world, ctx, fisher, effect.goodType, cost.strokes),
     );
-    recordHarvestPace(world, ctx, fisher, effect.goodType, casts);
+    settleHarvestUnit(world, ctx, fisher, effect.goodType, cost);
     spendProductionCount(world, fisher, effect.goodType, CATCH_UNITS);
     // Original behavior: a catch explores around the swarm it came from.
     const swarmAt = world.tryGet(caughtFrom, Position);
@@ -102,6 +116,64 @@ export function advanceFishingAtomic(
     phase: 'result',
   });
   return true;
+}
+
+/** Of a fisher's experience percent, the part that counts toward a second fish: one on every other catch at
+ *  100. Our rule. */
+export const SECOND_FISH_PCT_AT_FULL = 50;
+
+/** Now and then a skilled `fisher` lands a second fish with the first: it lies on the shore by him, his to
+ *  come back for, and the swarm loses only the one. */
+function landSecondFish(
+  world: World,
+  ctx: SystemContext,
+  fisher: Entity,
+  fishGood: number,
+  catchGood: number,
+): void {
+  const steps = jobExperienceSteps(world, ctx, fisher, fishGood);
+  const at = world.tryGet(fisher, Position);
+  if (steps === null || at === undefined) return;
+  const units = takeExtraUnits(
+    world,
+    fisher,
+    Math.trunc((steps.withPractice * SECOND_FISH_PCT_AT_FULL) / PERCENT),
+  );
+  recordWorkUnits(world, fisher, steps.track, catchGood, CATCH_UNITS * OUTPUT_TENTHS_PER_UNIT, 1, {
+    skill: units * OUTPUT_TENTHS_PER_UNIT,
+    nationSkill: 0,
+    practice: 0,
+    tool: 0,
+    nation: 0,
+    goldenAge: 0,
+  });
+  if (units <= 0) return;
+  const pile = dropGroundPile(world, at.x, at.y, catchGood, units);
+  world.add(pile, HarvestedBy, { by: fisher });
+  recordGoods(world, ownerOf(world, fisher), 'goodsProduced', catchGood, units);
+  recordFoodLanded(world, ownerOf(world, fisher), fishGood, units);
+  recordWorkerOutput(world, fisher, ctx.tick, catchGood, units);
+}
+
+/** What a catch of `casts` teaches: its casts with the misses between them, landing it and carrying it home,
+ *  against a bare-handed novice's. */
+function catchWorkShare(
+  world: World,
+  ctx: SystemContext,
+  fisher: Entity,
+  fishGood: number,
+  casts: number,
+): WorkShare {
+  const identity = settlerIdentity(world, ctx.content, fisher);
+  const ticksOf = (atomic: number): number => atomicDuration(ctx.content, identity, atomic);
+  const miss = ticksOf(FISH_FAILED_ATOMIC);
+  return strokeWorkShare({
+    strokes: casts,
+    baseStrokes: workRepeatsFor(ctx, identity.jobType, fishGood),
+    strokeTicks: ticksOf(FISH_CAST_ATOMIC) + miss,
+    // The last cast has the catch after it, not a miss.
+    restTicks: Math.max(0, ticksOf(FISH_CAUGHT_ATOMIC) - miss) + CARRIED_UNIT_WORK_TICKS,
+  });
 }
 
 function transition(

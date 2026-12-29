@@ -89,7 +89,7 @@ describe('building repair', () => {
   it('a master with an iron tool restores four steps a swing, as on a construction site', () => {
     const sim = new Simulation({ seed: 2, content: tooledBuilderContent(), map: grassMap(10, 3) });
     const house = damagedHouseAt(sim, 6, 1, 300);
-    // Mastery is 100 percent: (150 + 100) * 175% is four whole steps.
+    // Twice as fast by mastery and twice by the iron tool.
     const master = builderWith(sim, { xp: EXPERIENCE_MASTERY_XP, tool: TOOL_IRON });
 
     expect(repairStructure(sim.world, ctxOf(sim), house, master)).toBe(true);

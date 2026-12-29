@@ -211,10 +211,15 @@ export {
 } from './lifecycle/needs/system.js';
 export {
   BLESSING_HITPOINTS,
+  BLESSING_HITPOINTS_AT_FULL,
   BLESSING_PIETY_UNITS,
   BLESSING_RADIUS,
+  BLESSING_RADIUS_AT_FULL,
   BLESSING_SEARCH_RANGE,
   blessedHitpointCeiling,
+  blessingHitpointsAt,
+  blessingRadiusAt,
+  graceOfUnitAt,
   OIL_HITPOINTS,
   RITE_PEOPLE_STEP,
   riteCost,
@@ -302,11 +307,12 @@ export {
   mayCoinDrill,
 } from './progression/coin-drill.js';
 export {
-  buildStepsPerSwing,
-  EXPERIENCE_PCT_PER_SAVED_STROKE,
-  strokesPerUnit,
+  STROKE_HUNDREDTHS,
+  swingStepHundredths,
+  unitStrokeHundredths,
 } from './progression/efficiency.js';
 export {
+  ANIMAL_FIGHT_POINTS_LIMIT,
   BLOW_TAKEN_POINTS_RATE,
   CARRIED_UNIT_WORK_TICKS,
   DEFENCE_EXPERIENCE_FULL,
@@ -327,9 +333,9 @@ export {
   startingExperience,
 } from './progression/experience.js';
 export { type FightExperienceEffects, fightExperienceEffects } from './progression/fight-effects.js';
+export { PAIR_UNITS } from './progression/pair-lift.js';
 // What the school dialog and the settler panel ask of trade practice.
 export {
-  experiencePaysIn,
   PRACTICE_CAP_PCT,
   PRACTICE_COOLDOWN_TICKS,
   PRACTICE_POINTS_TO_MASTERY,
@@ -343,6 +349,11 @@ export {
 export { underExperienceLimit } from './progression/raise-limit.js';
 export { foreignPeopleNation } from './progression/tribe-unlocks.js';
 export { neededRepeats } from './progression/unlocks.js';
+export {
+  SCOUT_SIGHT_AT_FULL_NODES,
+  scoutSightBonusAt,
+  WALK_LESSON_PER_MINUTE,
+} from './progression/walk-learning.js';
 // The atomic clip resolution and the need channels its events carry, so the real-content suite can pin the
 // joins against the served IR rather than a fixture, and the committed catalog can author its cues and its
 // need clips on the same ids the sim reads back.
@@ -478,6 +489,8 @@ export {
 } from './settlers/atomics/effects/combat/hit/reaction.js';
 export { KIN_ALARM_RADIUS_NODES } from './settlers/atomics/effects/combat/hit/reactions.js';
 export { MELEE_FOLLOW_NODES } from './settlers/atomics/effects/combat/hit/resolution.js';
+export { SECOND_FISH_PCT_AT_FULL } from './settlers/atomics/effects/goods/fishing.js';
+export { REAP_TOOL_BONUS_SHARE_PCT } from './settlers/atomics/effects/goods/harvest.js';
 export { SPILL_MAX_RADIUS } from './settlers/atomics/effects/goods/piles.js';
 export { CROCKERY_BONUS_UNITS } from './settlers/atomics/effects/goods/transfer.js';
 export { AT_HOME_FACTOR, AWAY_REST_DIVISOR } from './settlers/atomics/effects/need-events.js';

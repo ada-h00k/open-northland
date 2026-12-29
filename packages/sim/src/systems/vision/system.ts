@@ -25,6 +25,7 @@ import type { Fixed } from '../../core/fixed.js';
 import type { Component, Entity, World } from '../../ecs/world.js';
 import { nodeOfPosition } from '../../nav/halfcell.js';
 import type { System } from '../context.js';
+import { scoutSightBonusNodes } from '../progression/index.js';
 import {
   HEADQUARTERS_BUILDING_ID,
   isFighterJob,
@@ -63,7 +64,7 @@ export const CIVILIAN_VISION_NODES = 15;
 export const CHILD_VISION_NODES = 10;
 export const SOLDIER_VISION_NODES = 20;
 export const HERO_VISION_NODES = 25;
-export const SCOUT_VISION_NODES = 30;
+export const SCOUT_VISION_NODES = 25;
 export const BUILDING_VISION_NODES = 20;
 export const HEADQUARTERS_VISION_NODES = 30;
 export const CART_VISION_NODES = 20;
@@ -72,7 +73,8 @@ export const SHIP_VISION_NODES = 25;
 
 /** The vision radius in nodes of a grown settler of `tribe` and `jobType`; a jobless settler or a beast
  *  takes the civilian radius. A baby or a child takes {@link CHILD_VISION_NODES} whatever its job. Our
- *  rule: a job the tribe's nation names in `jobSightNodes` sees that far instead. */
+ *  rule: a job the tribe's nation names in `jobSightNodes` sees that far instead. A scout's experience adds to
+ *  it ({@link scoutSightBonusNodes}). */
 export function visionRadiusForJob(content: ContentSet, tribe: number, jobType: number | null): number {
   const nationSight = jobType === null ? undefined : jobSightNodesOf(content, tribe, jobType);
   if (nationSight !== undefined) return nationSight;
@@ -440,7 +442,7 @@ function visionRadiusOf(world: World, radii: EyeRadii, e: Entity): number | null
       base = visionRadiusForJob(content, tribe, jobType);
       ofTribe.set(jobType, base);
     }
-    return base;
+    return isScoutJob(content, jobType) ? base + scoutSightBonusNodes(world, radii, e) : base;
   }
   const building = world.tryGet(e, Building);
   if (building !== undefined) {

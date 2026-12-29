@@ -15,11 +15,14 @@ import { fx, Simulation } from '../../../../src/index.js';
 import {
   anchorOnlyFootprint,
   atomicSystem,
+  CARRIED_UNIT_WORK_TICKS,
   EXPERIENCE_MASTERY_XP,
   grantWorkExperience,
   MAX_EXPERIENCE_REPEATS,
   stampResourceFootprintData,
 } from '../../../../src/systems/index.js';
+import { atomicDuration } from '../../../../src/systems/readviews/animations.js';
+import { settlerIdentity } from '../../../../src/systems/readviews/index.js';
 import { testContent } from '../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../fixtures/context.js';
 import { setTrackXp } from '../../../fixtures/skill.js';
@@ -168,7 +171,7 @@ describe('AtomicSystem grants XP on a completed harvest', () => {
     expect(sim.world.get(e, SettlerProgress).experience.get(WOOD_TRACK)).toBe(factor); // one work
   });
 
-  it('a felling teaches skill by the strokes it took, so a master learns no faster per stroke', () => {
+  it('a felling teaches skill by the time behind it, so a master learns no faster per minute', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const e = makeSettler(sim, WOODCUTTER);
     const track = sim.content.jobExperience.find((t) => t.typeId === WOOD_TRACK);
@@ -194,10 +197,15 @@ describe('AtomicSystem grants XP on a completed harvest', () => {
     }
     expect(sim.world.has(tree, Resource)).toBe(false);
     expect(strokes).toBeLessThan(track.baseRepeatCounter);
+    // The four units carried home take a master as long as a novice.
+    const novice = track.baseRepeatCounter;
+    const ticksOf = (chops: number) =>
+      chops * atomicDuration(sim.content, settlerIdentity(sim.world, sim.content, e), 24) +
+      4 * CARRIED_UNIT_WORK_TICKS;
     const progress = sim.world.get(e, SettlerProgress);
     expect(progress.experience.get(WOOD_TRACK)).toBe(EXPERIENCE_MASTERY_XP + track.experienceFactor);
     expect(progress.skill?.get(WOOD_TRACK)).toBe(
-      EXPERIENCE_MASTERY_XP + Math.trunc((track.experienceFactor * strokes) / track.baseRepeatCounter),
+      EXPERIENCE_MASTERY_XP + Math.trunc((track.experienceFactor * ticksOf(strokes)) / ticksOf(novice)),
     );
   });
 });

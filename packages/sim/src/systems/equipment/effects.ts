@@ -265,8 +265,12 @@ export function isCraftingOperator(world: World, ctx: SystemContext, operator: E
 /** A crafting operator's ADDITIVE per-cycle tool credit in whole percent of the recipe outputs (the
  *  schema's `productionBonusPct`). 0 for a carrier operator, a no/spent tool, or an unrated good. */
 export function toolProductionBonusPct(world: World, ctx: SystemContext, operator: Entity): number {
-  if (!isCraftingOperator(world, ctx, operator)) return 0;
-  const tool = world.tryGet(operator, Equipment)?.tool ?? null;
+  return isCraftingOperator(world, ctx, operator) ? wornToolBonusPct(world, ctx, operator) : 0;
+}
+
+/** The output bonus `worker`'s live tool is rated at, in whole percent; 0 for bare hands or an unrated good. */
+export function wornToolBonusPct(world: World, ctx: SystemContext, worker: Entity): number {
+  const tool = world.tryGet(worker, Equipment)?.tool ?? null;
   return liveEquipOf(ctx.content, tool)?.productionBonusPct ?? 0;
 }
 

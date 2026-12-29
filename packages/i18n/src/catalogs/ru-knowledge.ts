@@ -478,7 +478,6 @@ export const ruKnowledge = {
         workPace: 'Темп работы',
         production: 'Бонус к производству',
         loadPenalty: 'Штраф к движению с грузом',
-        carryUnits: 'Грузоподъёмность',
         huntYield: 'Добыча с охоты',
         slaughterYield: 'Выход с забоя',
         sight: 'Дальность обзора',
@@ -650,8 +649,8 @@ export const ruKnowledge = {
     },
     expCurve: {
       percent: '{value}%',
-      savedStrokes: '-{strokes}',
-      fewerStrokes: 'ударов меньше',
+      pace: '×{times}',
+      paceAxis: 'темп сбора',
       mark: {
         one: '{points} раз: {percent}%',
         few: '{points} раза: {percent}%',
@@ -758,7 +757,8 @@ export const ruKnowledge = {
     homeLarder: 'Кладовая',
     expPoints: 'Повторений при обычной работе',
     expPercent: 'Опыт',
-    expStrokes: 'Меньше ударов (из 10)',
+    expPace: 'Темп сбора, лова и стройки',
+    expTimes: '×{times}',
     expExtra: 'Прибавка к выпуску',
     marketGood: 'Товар',
     marketSale: 'Продажа',

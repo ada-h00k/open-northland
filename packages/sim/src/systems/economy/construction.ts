@@ -39,8 +39,8 @@ import { EnemyProximity } from '../palisades/enemy-near.js';
 import { settleClosedWall, travellerOnClosing } from '../palisades/index.js';
 import {
   CARRIED_UNIT_WORK_TICKS,
+  grantPartialWork,
   grantProfessionExperience,
-  grantStrokeOfWare,
   STANDARD_WORK_TICKS,
 } from '../progression/index.js';
 import {
@@ -65,7 +65,7 @@ import { createVehicle } from '../vehicles/create.js';
 import { evictVehiclesFromFootprint } from '../vehicles/evict.js';
 import { awakeSitesOf } from './awake-sites.js';
 import { destroyBerryBushesInReserved } from './berries.js';
-import { recordSwingPace, swingStepsOf } from './build-swing.js';
+import { settleSwing, swingWorthOf } from './build-swing.js';
 import { evictCarcassesFromFootprint } from './carcasses.js';
 import { retireCompletedSiteErrands, siteCrew } from './completed-site-errands.js';
 import { destroyFieldsUnderBuilding } from './fields.js';
@@ -495,7 +495,7 @@ export function remainingConstructionSteps(world: World, ctx: SystemContext, sit
 
 /**
  * Advance a site's builder-work `labor` by one hammer swing of `builder` - the `construct` atomic's
- * effect. A swing installs the steps the builder's experience and tool are worth. A free (empty-cost)
+ * effect. A swing installs the whole steps the builder's experience and tool have come to. A free (empty-cost)
  * type has nothing to install, so a single swing completes it. A wall segment takes the swing only from
  * the one builder holding its claim. Returns the steps the swing was worth, 0 for one that installed
  * nothing.
@@ -510,24 +510,26 @@ export function advanceConstructionLabor(
   if (uc === undefined) return 0;
   const before = uc.labor;
   if (isSoloSite(world, site) && !holdsSiteClaim(world, site, builder)) return 0;
-  const steps = swingStepsOf(world, ctx, builder);
+  const worth = swingWorthOf(world, ctx, builder);
   // Cap the swing at the delivered-material fraction, so `built = min(labor, delivered)` moves as swings
   // land rather than jumping when the next material arrives. Original behavior: the steps past the
   // delivered material are lost, not carried.
   const delivered = deliveredConstructionFraction(world, ctx, site);
   const cap = fx.min(delivered, ONE);
-  const advanced = laborAfterSteps(uc.labor, laborStepOf(world, ctx, site), steps);
+  const advanced = laborAfterSteps(uc.labor, laborStepOf(world, ctx, site), worth.steps);
   uc.labor = fx.min(advanced, cap);
   if (uc.labor <= before) return 0;
   // One strike finishes a solo site at any skill, so experience speeds nothing there.
-  if (!isSoloSite(world, site)) recordSwingPace(world, ctx, builder, steps);
-  return steps;
+  if (!isSoloSite(world, site)) settleSwing(world, ctx, builder, worth);
+  return worth.steps;
 }
 
 /**
  * Train `worker` by a swing of `swingTicks` worth `steps` that installed work at `site`. A builder's track
- * counts swings. The trades that build vehicles count wares, so by our rule a swing at one teaches the part
- * of a standard work its time takes: the swing, and its steps' part of carrying the material in.
+ * counts a novice's swings at a building, each standing for its own time and a step's part of carrying the
+ * material in; the one strike that finishes a wall segment or a road piece stands for all of its material.
+ * The trades that build vehicles count wares, so a swing at one teaches the part of a standard work its time
+ * takes. Our rule.
  */
 export function trainBySwing(
   world: World,
@@ -538,11 +540,18 @@ export function trainBySwing(
   swingTicks: number,
 ): void {
   if (!isVehicleYard(world, ctx.content, site)) {
-    grantProfessionExperience(world, ctx, worker);
+    if (!isSoloSite(world, site)) {
+      grantProfessionExperience(world, ctx, worker);
+      return;
+    }
+    grantPartialWork(world, ctx, worker, {
+      numerator: swingTicks + constructionTotalUnits(world, ctx, site) * CARRIED_UNIT_WORK_TICKS,
+      denominator: swingTicks + CARRIED_UNIT_WORK_TICKS / STEPS_PER_UNIT,
+    });
     return;
   }
   const carryTicks = Math.trunc((steps * CARRIED_UNIT_WORK_TICKS) / STEPS_PER_UNIT);
-  grantStrokeOfWare(world, ctx, worker, {
+  grantPartialWork(world, ctx, worker, {
     numerator: swingTicks + carryTicks,
     denominator: STANDARD_WORK_TICKS,
   });

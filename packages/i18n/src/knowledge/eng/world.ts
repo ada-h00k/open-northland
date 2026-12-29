@@ -250,7 +250,7 @@ export const WORLD: ArticleGroup = {
           list: [
             '"target" is the number of pieces you want in the hold. Targets can\'t sum past capacity.',
             '"by the carrier": a Carrier pulls the cart and picks the load himself on each trip. You can\'t set targets then.',
-            'Whoever loads carries {{haul.carry}} piece at a time, an Egyptian Carrier {{haul.egyptCarry}} pieces of one good. He looks for goods within {{vehicle.cargoSearch}} hexes of the cart first, then anywhere the signposts reach.',
+            'Whoever loads carries {{haul.carry}} piece at a time, an experienced Carrier {{haul.pair}} pieces of one good. He looks for goods within {{vehicle.cargoSearch}} hexes of the cart first, then anywhere the signposts reach.',
             'The good must lie on the same landmass as the cart or ship. Nobody takes food from dwellings.',
             'When you lower a target, the surplus goes to the nearest Warehouse or Headquarters with room, within {{vehicle.cargoSearch}} hexes of the cart. With none, it lands on the ground.',
           ],
@@ -362,7 +362,7 @@ export const WORLD: ArticleGroup = {
     {
       id: 'fog',
       name: 'Fog and Vision',
-      lead: 'The Scout sees {{vision.scout}} hexes, Headquarters {{vision.headquarters}}. A construction site sees nothing.',
+      lead: 'The Scout sees {{vision.scout}} hexes, {{vision.scoutFull}} with full experience, Headquarters {{vision.headquarters}}. A construction site sees nothing.',
       blocks: [
         {
           h: 'Map modes',
@@ -399,7 +399,7 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Who', 'Range, hexes'],
             rows: [
-              ['[[job:scout|Scout]]', '{{vision.scout}}'],
+              ['[[job:scout|Scout]]', '{{vision.scout}}-{{vision.scoutFull}}'],
               ['[[building:headquarters|Headquarters]]', '{{vision.headquarters}}'],
               ['Hero', '{{vision.hero}}'],
               ['[[good:ship_small|Ship]], [[good:ship_big|Big Ship]]', '{{vision.ship}}'],
@@ -419,7 +419,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'A Saracen [[job:scout|Scout]] sees {{nation.saracen.scoutSight}} hexes: [[tribe:4|Saracens]].',
+          p: 'A Saracen [[job:scout|Scout]] sees {{nation.saracen.scoutSight}} hexes, {{nation.saracen.scoutSightFull}} with full experience: [[tribe:4|Saracens]].',
           when: 'nation.saracen.scoutSight',
         },
       ],
@@ -432,6 +432,9 @@ export const WORLD: ArticleGroup = {
       blocks: [
         {
           p: "He places [[article:roads|signposts]] with no material and claims wild Oxen and Sheep, and with the Saracens Goats and Camels too, when he walks past them: [[article:livestock|Livestock]]. He can walk the whole map, signposts don't limit him.",
+        },
+        {
+          p: 'He sees {{vision.scout}} hexes around, and with experience farther, up to {{vision.scoutFull}}. He learns from walking and from putting up signposts: [[article:exp-work|Work Experience]].',
         },
         {
           h: '"Explore"',
@@ -706,9 +709,12 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 'Range',
-                'A Priest looks for soldiers up to {{blessing.range}} hexes from the Temple and blesses everyone in a circle of {{blessing.radius}} hexes',
+                'A Priest looks for soldiers up to {{blessing.range}} hexes from the Temple and blesses everyone in a circle of {{blessing.radius}} hexes, {{blessing.radiusFull}} with full experience',
               ],
-              ['Health', '+{{blessing.health}} per second, up to {{blessing.ceiling}}'],
+              [
+                'Health',
+                '+{{blessing.health}} per second, +{{blessing.healthFull}} from a Priest of full experience, up to {{blessing.ceiling}}',
+              ],
               [
                 'Religion',
                 '+{{blessing.pietyPct}}% per second while the bar is at {{need.satedPct}}% or less',

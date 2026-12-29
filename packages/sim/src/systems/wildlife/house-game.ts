@@ -165,7 +165,7 @@ function lookHeading(
 /**
  * A clip played over the sign `hunter` is at; returns how many more it takes, the next one's heading taken. The
  * last one its kind takes leaves the sign on the ground and fills his {@link GameBar}; a full bar brings an
- * animal in sight, and his signs go.
+ * animal in sight, and his signs go. What the sign gave past a full bar starts the next one.
  */
 export function workGameSign(world: World, ctx: SystemContext, hunter: Entity): number {
   const trail = world.tryGet(hunter, GameTrail);
@@ -191,11 +191,12 @@ export function workGameSign(world: World, ctx: SystemContext, hunter: Entity): 
       : spottedNode(world, ctx, terrain, here, lookHeading(trail, kind.headings));
   leaveSign(world, ctx, terrain, hunter, kind.landscapeType, at);
   const before = world.tryGet(hunter, GameBar)?.filled ?? 0;
-  const filled = Math.min(FULL_GAME_BAR, before + signFills(world, ctx, terrain, game, hunter, here));
+  const told = before + signFills(world, ctx, terrain, game, hunter, here);
+  const filled = Math.min(FULL_GAME_BAR, told);
   world.add(hunter, GameBar, { filled, lastSign: trail.sign, wider: null });
   const wider = filled < FULL_GAME_BAR ? null : findGame(world, ctx, terrain, game, hunter, here);
   if (wider === null) return 0;
-  world.add(hunter, GameBar, { filled: 0, lastSign: trail.sign, wider });
+  world.add(hunter, GameBar, { filled: told - filled, lastSign: trail.sign, wider });
   clearSignsOf(world, hunter);
   return 0;
 }

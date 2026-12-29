@@ -20,11 +20,12 @@ import { experienceBonusTenths, recipesByProductOf } from '../../../src/systems/
 import {
   EXPERIENCE_MASTERY_XP,
   experiencePercent,
-  grantStrokeOfWare,
+  grantPartialWork,
   grantWorkExperience,
+  STROKE_HUNDREDTHS,
   trackFor,
 } from '../../../src/systems/progression/index.js';
-import { recordHarvestPace } from '../../../src/systems/settlers/atomics/effects/goods/index.js';
+import { settleHarvestUnit } from '../../../src/systems/settlers/atomics/effects/goods/harvest.js';
 import { playerBuildings } from '../../../src/systems/statistics/buildings.js';
 import { withNationTraits } from '../../fixtures/content/nation.js';
 import { testContent } from '../../fixtures/content.js';
@@ -119,7 +120,7 @@ describe('experience statistics', () => {
   it('teaches a stroke of a long ware by its share, which alone a carried raise adds to and wears by', () => {
     const { sim, worker, track } = shop();
     carry(sim, worker, { misc: [{ goodType: PARCHMENT, degreeOfUse: fx.fromInt(0) }] });
-    grantStrokeOfWare(sim.world, ctxOf(sim), worker, { numerator: 1, denominator: 4 });
+    grantPartialWork(sim.world, ctxOf(sim), worker, { numerator: 1, denominator: 4 });
     const share = track.experienceFactor / 4;
     const { experience, skill } = sim.world.get(worker, SettlerProgress);
     expect(experience.get(track.typeId)).toBe(track.experienceFactor); // one whole work to the unlocks
@@ -158,12 +159,13 @@ describe('experience statistics', () => {
   it('weighs a skilled worker’s strokes against a novice’s, and samples the counts into the history', () => {
     const { sim, worker, track } = shop();
     const strokes = 4;
-    recordHarvestPace(sim.world, ctxOf(sim), worker, PLANK, strokes);
-    expect(flows(sim).paceSpent.get(track.typeId)).toBe(strokes);
-    expect(flows(sim).paceWorth.get(track.typeId)).toBe(track.baseRepeatCounter);
+    const spent = strokes * STROKE_HUNDREDTHS;
+    settleHarvestUnit(sim.world, ctxOf(sim), worker, PLANK, { strokes, hundredths: spent });
+    expect(flows(sim).paceSpent.get(track.typeId)).toBe(spent);
+    expect(flows(sim).paceWorth.get(track.typeId)).toBe(track.baseRepeatCounter * STROKE_HUNDREDTHS);
 
     sim.run(TICKS_PER_MINUTE + 1);
     const view = playerHistory(sim.world, PLAYER);
-    expect(view.paceSpent.get(track.typeId)?.at(-1)).toBe(strokes);
+    expect(view.paceSpent.get(track.typeId)?.at(-1)).toBe(spent);
   });
 });

@@ -101,7 +101,7 @@ export function scoutingOpen(world: World, ctx: SystemContext, player: number): 
 }
 
 /** How far (hex nodes) from the base door a scout with nothing left to do still stands at home
- *  (authored): his 30-node sight, so one who looked at a far zone walks back instead of idling there. */
+ *  (authored): a little past his 25-node sight, so one who looked at a far zone walks back instead of idling there. */
 const SCOUT_HOME_RADIUS_NODES = 30;
 
 /** Whether scouting leads the scout's duties at `tick`: every other round after the opening. A trip only

@@ -1,5 +1,4 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
-import { EGYPTIAN } from '@open-northland/content/catalog/civilizations';
 import {
   FARM_FIELD_RADIUS,
   FARM_MAX_FIELDS,
@@ -31,6 +30,8 @@ import {
   PRODUCTION_COUNT_MAX,
   SIGNPOST_LINK_RANGE_NODES,
   systems,
+  TICKS_PER_MINUTE,
+  TICKS_PER_SECOND,
   TRADE_ROUTE_HOUSES,
   WALK_RANGE_NODES,
 } from '@open-northland/sim';
@@ -60,7 +61,6 @@ import {
   recipeAmountOf,
   seconds,
   stockOf,
-  strokeTrackFacts,
   trackFacts,
   trackOf,
   twoDecimals,
@@ -68,7 +68,7 @@ import {
   vehiclePace,
   weaponRow,
   whole,
-  workshopTrackFacts,
+  workMinuteFacts,
 } from './reader.js';
 
 /** The one house that runs a market, the Saracens' bazaar. */
@@ -76,11 +76,8 @@ const bazaarOf = (base: KnowledgeBase) => base.content.buildings.find((row) => r
 const bazaarCrewOf = (base: KnowledgeBase, jobType: number): FactValue =>
   bazaarOf(base)?.workers.find((slot) => slot.jobType === jobType)?.count;
 
-const egyptTraits = (base: KnowledgeBase) =>
-  base.content.tribes.find((row) => row.typeId === EGYPTIAN)?.nation;
-
-/** The experience percents a builder's swing gains a point at, the rows of the construction table. */
-const BUILD_SAMPLES_PCT = [0, 10, 22, 50, 79, 90] as const;
+/** The experience percents the construction table shows a row of. */
+const BUILD_SAMPLES_PCT = [0, 25, 50, 75, 100] as const;
 
 /** A cart's unit is lifted twice: into the cart and out of it. */
 const LIFTS_PER_UNIT = 2;
@@ -195,8 +192,14 @@ function strokes(base: KnowledgeBase, track: string, pct: number, tool: string |
   const factor = workFactor(base, tool);
   return repeats === undefined || factor === undefined
     ? undefined
-    : systems.strokesPerUnit(repeats, pct, factor);
+    : systems.unitStrokeHundredths(repeats, pct, factor) / systems.STROKE_HUNDREDTHS;
 }
+
+/** What a unit of work teaches a novice who carries `units` of it home, in the ticks of `workSeconds` and the way. */
+const noviceWorkTicks = (workSeconds: FactValue, units: number): FactValue =>
+  workSeconds === undefined
+    ? undefined
+    : workSeconds * TICKS_PER_SECOND + units * systems.CARRIED_UNIT_WORK_TICKS;
 
 function toolBonus(base: KnowledgeBase, tool: string): number {
   const toolPct = equipOf(base, tool)?.productionBonusPct ?? 0;
@@ -209,6 +212,10 @@ function harvestSeconds(base: KnowledgeBase, good: string, jobType: number, repe
   const clip = atomic === undefined ? undefined : clipSeconds(base, atomic, jobType);
   return clip === undefined || repeats === undefined ? undefined : clip * repeats;
 }
+
+/** A novice collector's strokes at one unit of `good`, a whole tree of wood. */
+const novicePieceSeconds = (base: KnowledgeBase, good: string, track: string): FactValue =>
+  harvestSeconds(base, good, JOB_COLLECTOR, trackOf(base, track)?.baseRepeatCounter);
 
 /** One fish at a novice's casts: each cast but the last ends on the failed clip, the last on the catch. */
 function fishSeconds(base: KnowledgeBase): FactValue {
@@ -259,9 +266,9 @@ export const BUILD_TABLE_FACTS: Readonly<Record<string, Fact>> = Object.fromEntr
   BUILD_SAMPLES_PCT.flatMap((pct) =>
     TOOLS.map(([name, tool]) => [
       `build.perUnit.${pct}.${name}`,
-      whole((base) => {
+      oneDecimal((base) => {
         const points = buildPoints(base, pct, tool);
-        return points === undefined ? undefined : Math.ceil(systems.STEPS_PER_UNIT / points);
+        return points === undefined ? undefined : systems.STEPS_PER_UNIT / points;
       }),
     ]),
   ),
@@ -270,23 +277,27 @@ export const BUILD_TABLE_FACTS: Readonly<Record<string, Fact>> = Object.fromEntr
 /** A novice's strokes and casts per unit with each tool, and the pieces a tool adds to every cycle. */
 export const TOOL_FACTS: Readonly<Record<string, Fact>> = Object.fromEntries(
   TOOLS.flatMap(([name, tool]) => [
-    [`tool.strokes.${name}`, whole((base) => strokes(base, 'collector_wood', 0, tool))],
-    [`tool.casts.${name}`, whole((base) => strokes(base, 'fisher_general', 0, tool))],
-    ...(tool === null ? [] : [[`tool.bonus.${name}`, fixedOneDecimal((base) => toolBonus(base, tool))]]),
+    [`tool.strokes.${name}`, oneDecimal((base) => strokes(base, 'collector_wood', 0, tool))],
+    [`tool.casts.${name}`, oneDecimal((base) => strokes(base, 'fisher_general', 0, tool))],
+    [`tool.masterStrokes.${name}`, oneDecimal((base) => strokes(base, 'collector_wood', PERCENT, tool))],
+    [`tool.masterCasts.${name}`, twoDecimals((base) => strokes(base, 'fisher_general', PERCENT, tool))],
+    ...(tool === null
+      ? []
+      : [
+          [`tool.bonus.${name}`, fixedOneDecimal((base) => toolBonus(base, tool))],
+          [
+            `tool.fieldPct.${name}`,
+            whole((base) => toolBonus(base, tool) * systems.REAP_TOOL_BONUS_SHARE_PCT),
+          ],
+        ]),
   ]),
 );
 
 function buildPoints(base: KnowledgeBase, pct: number, tool: string | null): FactValue {
   const factor = workFactor(base, tool);
-  return factor === undefined ? undefined : systems.buildStepsPerSwing(pct, factor);
-}
-
-/** The first experience percent at which a bare-handed builder's swing installs more than a novice's. */
-function bareSwingGainPct(base: KnowledgeBase): FactValue {
-  const novice = buildPoints(base, 0, null);
-  if (novice === undefined) return undefined;
-  for (let pct = 1; pct <= PERCENT; pct++) if ((buildPoints(base, pct, null) ?? 0) > novice) return pct;
-  return undefined;
+  return factor === undefined
+    ? undefined
+    : systems.swingStepHundredths(pct, factor) / systems.STROKE_HUNDREDTHS;
 }
 
 /** The points a first home's bill comes to. */
@@ -428,7 +439,6 @@ export const WALK_FACTS: Readonly<Record<string, Fact>> = {
 
 export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'build.homeUnits': whole(homeBillPoints),
-  'build.bareGainPct': whole(bareSwingGainPct),
   'build.swingSeconds': twoDecimals(swingSeconds),
   'build.noviceSwings': whole((base) => homeSwings(base, 0, null)),
   'build.noviceIronSwings': whole((base) => homeSwings(base, 0, 'tool_iron')),
@@ -453,15 +463,9 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'gather.herbStrokes': whole((base) => trackOf(base, 'herb_general')?.baseRepeatCounter),
   'gather.casts': whole((base) => trackOf(base, 'fisher_general')?.baseRepeatCounter),
   'gather.oreNeed': whole((base) => goodNeed(base, 'iron')),
-  'gather.treeSeconds': whole((base) =>
-    harvestSeconds(base, 'wood', JOB_COLLECTOR, trackOf(base, 'collector_wood')?.baseRepeatCounter),
-  ),
-  'gather.stoneSeconds': whole((base) =>
-    harvestSeconds(base, 'stone', JOB_COLLECTOR, trackOf(base, 'collector_stone')?.baseRepeatCounter),
-  ),
-  'gather.oreSeconds': whole((base) =>
-    harvestSeconds(base, 'iron', JOB_COLLECTOR, trackOf(base, 'collector_iron')?.baseRepeatCounter),
-  ),
+  'gather.treeSeconds': whole((base) => novicePieceSeconds(base, 'wood', 'collector_wood')),
+  'gather.stoneSeconds': whole((base) => novicePieceSeconds(base, 'stone', 'collector_stone')),
+  'gather.oreSeconds': whole((base) => novicePieceSeconds(base, 'iron', 'collector_iron')),
   'gather.mushroomSeconds': whole((base) => harvestSeconds(base, 'mushroom', JOB_COLLECTOR, 1)),
   'gather.wheatSeconds': whole((base) => harvestSeconds(base, 'wheat', JOB_FARMER, WHEAT_WORK_REPEATS)),
   'gather.herbSeconds': whole((base) =>
@@ -502,9 +506,8 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'haul.oxcart': whole((base) => vehicleOf(base, 'oxcart')?.stockSlots),
   'haul.caravan': whole((base) => vehicleOf(base, 'caravan')?.stockSlots),
   'haul.cartTopUp': whole(systems.CART_TOP_UP_REACH),
-  'haul.egyptCarry': whole((base) => egyptTraits(base)?.carryUnits[JOB_CARRIER]),
+  'haul.pair': whole(systems.PAIR_UNITS),
   'haul.pairReach': whole(systems.PAIR_TOP_UP_REACH),
-  'build.egyptCarry': whole((base) => egyptTraits(base)?.buildCarryUnits),
   'flag.radius': whole(components.DEFAULT_WORK_FLAG_RADIUS),
   'flag.diagonal': whole(diagonal(components.DEFAULT_WORK_FLAG_RADIUS)),
   'flag.hunter': whole(components.HUNTER_WORK_FLAG_RADIUS),
@@ -531,18 +534,30 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'market.ceilingPct': whole((base) => bazaarOf(base)?.market?.buyCeilingPct),
   'market.recovery': duration((base) => bazaarOf(base)?.market?.recoverySeconds),
   'market.customerRest': duration(seconds(systems.ACCOST_REST_TICKS)),
-  ...strokeTrackFacts('wood', 'collector_wood'),
+  ...workMinuteFacts('wood', 'collector_wood', (base) =>
+    noviceWorkTicks(novicePieceSeconds(base, 'wood', 'collector_wood'), WOOD_YIELD_PER_NODE),
+  ),
+  ...workMinuteFacts('craft', 'collector_stone', (base) =>
+    noviceWorkTicks(novicePieceSeconds(base, 'stone', 'collector_stone'), 1),
+  ),
+  ...workMinuteFacts('fish', 'fisher_general', (base) => noviceWorkTicks(fishSeconds(base), 1)),
+  ...workMinuteFacts('workshop', 'smith_general', () => systems.STANDARD_WORK_TICKS),
+  ...workMinuteFacts(
+    'walk',
+    'scout_general',
+    () => (TICKS_PER_MINUTE * PERCENT) / systems.WALK_LESSON_PER_MINUTE,
+  ),
   ...trackFacts('hunt', 'hunter_general'),
-  ...strokeTrackFacts('fish', 'fisher_general'),
-  ...strokeTrackFacts('craft', 'collector_stone'),
   ...trackFacts('pick', 'collector_mushroom'),
-  ...workshopTrackFacts('workshop', 'smith_general'),
+  ...trackFacts('field', 'farmer_general'),
   ...trackFacts('build', 'builder_general'),
+  ...trackFacts('haul', 'carrier_general'),
   'exp.carrySeconds': whole(seconds(systems.CARRIED_UNIT_WORK_TICKS)),
   'exp.standardWorkSeconds': whole(Math.round(seconds(systems.STANDARD_WORK_TICKS))),
   'exp.masteryBonusUnits': oneDecimal(systems.MASTERY_BONUS_TENTHS / systems.OUTPUT_TENTHS_PER_UNIT),
   'exp.quotedPct': whole(QUOTED_EXPERIENCE_PCT),
-  'exp.savedStrokePct': whole(systems.EXPERIENCE_PCT_PER_SAVED_STROKE),
+  'exp.secondFishIn': whole(PERCENT / systems.SECOND_FISH_PCT_AT_FULL),
+  'exp.animalFightPoints': whole(systems.ANIMAL_FIGHT_POINTS_LIMIT),
   'star.step': whole(STAR_TIER_STEP),
   'star.full': whole(STAR_FULL),
   'exp.carrierTrader': whole((base) => jobNeed(base, 'trader')),

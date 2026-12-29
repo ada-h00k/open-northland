@@ -32,7 +32,6 @@ import { CIVILIST_JOB } from '../../../src/core/content-index/jobs.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { type Fixed, fx, nodeHxOfPosition, nodeHyOfPosition, Simulation } from '../../../src/index.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
-import { experiencePaysIn } from '../../../src/systems/index.js';
 import {
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
@@ -836,7 +835,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect([...sim.world.query(AssistantExperienceLimit)]).toEqual([]);
   });
 
-  it('hands neither a tool nor a parchment to a priest, whose blessing neither speeds', () => {
+  it('hands neither a tool nor a parchment to a priest, whose work makes no goods', () => {
     const base = parchmentContent();
     const content = parseContentSet(
       withLooks({
@@ -870,7 +869,6 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(boots?.goodType).toBe(SHOES);
     expect(tool).toBeNull();
     expect(misc.every((slot) => slot === null)).toBe(true);
-    expect(experiencePaysIn(content, PRIEST_JOB)).toBe(false);
   });
 
   it('hands a rage draught to a soldier who fights hand to hand, never to a worker or a civilian', () => {

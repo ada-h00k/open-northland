@@ -246,7 +246,7 @@ export const WORLD: ArticleGroup = {
           list: [
             '«цель»: сколько штук вы хотите видеть в трюме. Сумма целей не превысит вместимость.',
             '«у носильщика»: повозку тянет Носильщик и на каждом рейсе сам выбирает груз. Цели тогда не задать.',
-            'Грузящий носит по {{haul.carry}} шт., египетский Носильщик по {{haul.egyptCarry}} шт. одного товара. Сначала ищет товар в пределах {{vehicle.cargoSearch}} гексов от повозки, потом везде, куда достают знаки.',
+            'Грузящий носит по {{haul.carry}} шт., опытный Носильщик по {{haul.pair}} шт. одного товара. Сначала ищет товар в пределах {{vehicle.cargoSearch}} гексов от повозки, потом везде, куда достают знаки.',
             'Товар должен лежать на той же суше, что и повозка или корабль. Еду из жилищ никто не берёт.',
             'Если вы снижаете цель, излишек идёт на ближайший Склад или в Центр с местом, в пределах {{vehicle.cargoSearch}} гексов от повозки. Если таких нет, ложится на землю.',
           ],
@@ -358,7 +358,7 @@ export const WORLD: ArticleGroup = {
     {
       id: 'fog',
       name: 'Туман и зрение',
-      lead: 'Разведчик видит на {{vision.scout}} гексов, Центр на {{vision.headquarters}}. Стройка не видит ничего.',
+      lead: 'Разведчик видит на {{vision.scout}} гексов, с полным опытом на {{vision.scoutFull}}, Центр на {{vision.headquarters}}. Стройка не видит ничего.',
       blocks: [
         {
           h: 'Режимы карты',
@@ -395,7 +395,7 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Кто', 'Дальность, гексы'],
             rows: [
-              ['[[job:scout|Разведчик]]', '{{vision.scout}}'],
+              ['[[job:scout|Разведчик]]', '{{vision.scout}}-{{vision.scoutFull}}'],
               ['[[building:headquarters|Центр]]', '{{vision.headquarters}}'],
               ['Герой', '{{vision.hero}}'],
               ['[[good:ship_small|Корабль]], [[good:ship_big|Большой Корабль]]', '{{vision.ship}}'],
@@ -415,7 +415,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'Сарацинский [[job:scout|Разведчик]] видит на {{nation.saracen.scoutSight}} гексов: [[tribe:4|Сарацины]].',
+          p: 'Сарацинский [[job:scout|Разведчик]] видит на {{nation.saracen.scoutSight}} гексов, с полным опытом на {{nation.saracen.scoutSightFull}}: [[tribe:4|Сарацины]].',
           when: 'nation.saracen.scoutSight',
         },
       ],
@@ -428,6 +428,9 @@ export const WORLD: ArticleGroup = {
       blocks: [
         {
           p: 'Ставит [[article:roads|знаки]] без материалов и забирает диких Быков и Овец, а у сарацинов также Коз и Верблюдов, когда проходит рядом: [[article:livestock|Разведение]]. Он может ходить по всей карте, знаки его не ограничивают.',
+        },
+        {
+          p: 'Он видит на {{vision.scout}} гексов вокруг, а с опытом дальше, до {{vision.scoutFull}}. Его учат ходьба и установка знаков: [[article:exp-work|Опыт в работе]].',
         },
         {
           h: '«Исследовать»',
@@ -703,9 +706,12 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 'Дальность',
-                'Жрец ищет солдат не дальше {{blessing.range}} гексов от Храма и благословляет всех в круге {{blessing.radius}} гексов',
+                'Жрец ищет солдат не дальше {{blessing.range}} гексов от Храма и благословляет всех в круге {{blessing.radius}} гексов, с полным опытом {{blessing.radiusFull}}',
               ],
-              ['Здоровье', '+{{blessing.health}} в секунду, до {{blessing.ceiling}}'],
+              [
+                'Здоровье',
+                '+{{blessing.health}} в секунду, от Жреца с полным опытом +{{blessing.healthFull}}, до {{blessing.ceiling}}',
+              ],
               ['Религия', '+{{blessing.pietyPct}}% в секунду, пока шкала до {{need.satedPct}}%'],
               ['Для кого', 'Ваши люди и люди [[article:diplomacy|союзников]], дети только здоровье'],
               [

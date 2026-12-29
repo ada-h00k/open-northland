@@ -45,6 +45,7 @@ import {
   walkLeg,
 } from '../lifecycle/needs/index.js';
 import { leavesWorkForMeal } from '../orders/meal-break.js';
+import { learnFromStep } from '../progression/index.js';
 import { isEdibleFoodIn, locomotionOf } from '../readviews/index.js';
 import { anotherSystemOwns, divertsErrand } from '../settlers/action-owner.js';
 import { mutFollowKeepingNode, mutWalkerPosition } from '../spatial/node-moves.js';
@@ -373,6 +374,7 @@ function walkHumanLeg(
     if (pf.departureCharged !== true) {
       // Laying the leg and the turn out writes neither boots nor load, so the modifiers still hold.
       walkLeg(world, ctx, e, follow.legCost);
+      if (modifiers.learnsWalking) learnFromStep(world, ctx, e, follow.legCost);
       chargeNode(world, ctx, e, resistance, modifiers.shoes, modifiers.carrying);
       follow.departureCharged = true;
     }

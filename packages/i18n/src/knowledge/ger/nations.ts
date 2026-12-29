@@ -81,7 +81,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'So funktioniert es' },
         {
           steps: [
-            'Im [[building:work_temple|Tempel]] opfert ein [[job:priest|Priester]] eine [[good:coin|Münze]]. Jede gibt {{nation.byzantine.graceCoin}} Gnade.',
+            'Im [[building:work_temple|Tempel]] opfert ein [[job:priest|Priester]] eine [[good:coin|Münze]]. Jede gibt {{nation.byzantine.graceCoin}} Gnade, von einem Priester mit voller Erfahrung {{nation.byzantine.graceCoinFull}}.',
             'Die Gnade aller deiner Tempel kommt in einen gemeinsamen Vorrat, höchstens {{nation.byzantine.graceMax}}.',
             'Reicht sie für einen Ritus, bekommst du eine Meldung. Du hältst ihn ab, wann du willst, mit einer Schaltfläche unter Aktionen.',
           ],
@@ -161,6 +161,7 @@ export const NATIONS: ArticleGroup = {
             'Verkaufe mehrere Waren zugleich. Der Preis jeder Ware sinkt für sich.',
             'Baue den Basar an einem belebten Ort. Ist niemand in der Nähe, schließt ein Händler allein ab, aber viel langsamer.',
             'Überlass Geschirr, Möbel, Schuhe und Pergament erfahrenen Handwerkern: Sie machen aus denselben Rohstoffen mehr Stücke zum Verkaufen.',
+            'Behalte im Basar dieselben Händler. Ein erfahrener schließt {{haul.pair}} Geschäfte in einem Gespräch ab, bei 50% Erfahrung in jedem zweiten.',
           ],
         },
         { h: 'Bau und Arbeit' },

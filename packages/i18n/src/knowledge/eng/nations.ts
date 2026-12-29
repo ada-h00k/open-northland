@@ -81,7 +81,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'How it works' },
         {
           steps: [
-            'In the [[building:work_temple|Temple]] a [[job:priest|Priest]] offers up a [[good:coin|Coin]]. Each gives {{nation.byzantine.graceCoin}} grace.',
+            'In the [[building:work_temple|Temple]] a [[job:priest|Priest]] offers up a [[good:coin|Coin]]. Each gives {{nation.byzantine.graceCoin}} grace, and from a Priest of full experience {{nation.byzantine.graceCoinFull}}.',
             'The grace of all your Temples goes into one store of {{nation.byzantine.graceMax}} at most.',
             'Once it covers a rite, you get a notice. You hold the rite whenever you like, with a button under Actions.',
           ],
@@ -161,6 +161,7 @@ export const NATIONS: ArticleGroup = {
             'Sell several goods at once. Each one’s price falls on its own.',
             'Build the Bazaar in a busy place. With nobody nearby a Merchant closes deals alone, but much more slowly.',
             'Leave Crockery, Furniture, Shoes and Parchment to experienced craftsmen: they make more pieces to sell from the same materials.',
+            'Keep the same Merchants at the Bazaar. An experienced one closes {{haul.pair}} deals in one talk, at 50% experience in every other talk.',
           ],
         },
         { h: 'Building and work' },

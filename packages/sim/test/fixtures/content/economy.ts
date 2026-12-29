@@ -123,7 +123,7 @@ export const economyContent = {
       typeId: 12,
       id: 'tool_iron',
       weight: 1,
-      equip: { category: 'tool', wears: true, productionBonusPct: 70, workFactorPct: 175, uses: 100 },
+      equip: { category: 'tool', wears: true, productionBonusPct: 70, workFactorPct: 200, uses: 100 },
     },
     {
       typeId: 13,

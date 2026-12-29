@@ -18,7 +18,7 @@ import {
 import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
-import { grantTradeExperience } from '../progression/index.js';
+import { grantDealExperience, takeExtraUnits, tradeExperiencePercent } from '../progression/index.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { DEAL_UNITS, dealtGoods, marketOf, stockCapacity } from '../stores/index.js';
 import { marketBuyPrice, marketBuys, marketPricePct, marketSellPrice, marketSells } from './prices.js';
@@ -134,16 +134,25 @@ export function marketHasDeal(world: World, ctx: ContentContext, house: Entity):
 }
 
 /**
- * Strike `merchant`'s deal at the end of his talk: his house sells one unit, then buys one with the trade
- * value it holds. Either half is left out when nothing is on offer for it, and a deal of neither teaches
- * nothing.
+ * Strike `merchant`'s deals at the end of his talk: one, and a second as often as his experience percent says.
+ * Our rule: it is as good a deal as the first, at the price the first one leaves.
  */
 export function strikeMarketDeal(world: World, ctx: SystemContext, merchant: Entity): void {
+  if (!strikeOneDeal(world, ctx, merchant)) return;
+  const more = takeExtraUnits(world, merchant, tradeExperiencePercent(world, ctx, merchant));
+  for (let deal = 0; deal < more; deal++) strikeOneDeal(world, ctx, merchant);
+}
+
+/**
+ * One deal of `merchant`: his house sells one unit, then buys one with the trade value it holds. Either half is
+ * left out when nothing is on offer for it, and a deal of neither teaches nothing. Whether there was one.
+ */
+function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity): boolean {
   const house = world.tryGet(merchant, JobAssignment)?.workplace;
   const market = house === undefined ? undefined : marketOf(world, ctx, house);
-  if (house === undefined || market === undefined || !world.has(house, MarketTrade)) return;
+  if (house === undefined || market === undefined || !world.has(house, MarketTrade)) return false;
   const player = ownerOf(world, house);
-  if (player === undefined) return;
+  if (player === undefined) return false;
 
   const sale = nextSale(world, house, market);
   if (sale !== null) {
@@ -163,5 +172,7 @@ export function strikeMarketDeal(world: World, ctx: SystemContext, merchant: Ent
     recordGoods(world, player, 'goodsTradedIn', goodType, DEAL_UNITS);
     recordBuildingOutput(world, house, ctx.tick, goodType, DEAL_UNITS);
   }
-  if (sale !== null || bought) grantTradeExperience(world, ctx, merchant);
+  if (sale === null && !bought) return false;
+  grantDealExperience(world, ctx, merchant);
+  return true;
 }

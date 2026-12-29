@@ -65,7 +65,14 @@ import {
 import { activeOffer, offersAt, type TradeOffer } from './agreements.js';
 import { planCrossing, planShipOrder, seaLegOf, takeStopAtHand } from './ferry.js';
 import { sameFoodClass } from './goods.js';
-import { cartStands, NO_HELPERS, TRADE_CART_HOUSE_DISTANCE, type TraderHold, traderHoldOf } from './hold.js';
+import {
+  cartStands,
+  handsTakeAnother,
+  NO_HELPERS,
+  TRADE_CART_HOUSE_DISTANCE,
+  type TraderHold,
+  traderHoldOf,
+} from './hold.js';
 import { isSettlementAnchor, settlementHouses, standsForSettlement } from './settlement.js';
 import { type HoldingBandOf, type SettlementGround, settlementGround } from './settlement-ground.js';
 import { routeCrossesSea, stopContinent } from './ship.js';
@@ -297,20 +304,23 @@ function workStop(plan: PlannerContext, hold: TraderHold, work: StopWork): boole
 /**
  * One step of a unit's trip between the standing cart and `house`'s door. Unloading, the trader lifts the
  * unit out of the cart, walks to the door and hands it over inside; loading, it takes the unit inside,
- * walks to the cart and sets it in. A unit in its hands that this work does not unload goes into the
- * cart first. The hand-over inside lasts its clip, the lift at the cart what the cart's kind sets.
+ * walks to the cart and sets it in; a trader who has earned a pair ({@link tradeHandsUnits}) takes the next
+ * unit of the same work with it. A unit in its hands that this work does not unload goes into the cart first. The hand-over inside lasts its clip, the lift at the cart what the cart's kind sets.
  */
 function carryToDoor(plan: PlannerContext, hold: TraderHold, work: StopWork, house: Entity): boolean {
-  const { world, ctx, entity: e } = plan;
+  const { world, ctx, entity: e, here } = plan;
   if (!cartStands(world, hold)) {
-    const { terrain, here } = plan;
+    const { terrain } = plan;
     const stand = cartStandOrCell(plan, house, interactionCell(world, ctx, terrain, house, here));
     atOrWalk(world, e, here, stand, () => startCartHalt(world, e, null));
     return true;
   }
   const inHand = world.tryGet(e, Carrying);
   if (work.kind === 'load') {
-    if (inHand !== undefined) return stowAtCart(plan);
+    const carried = edibleGoodFormOf(ctx.content, work.good);
+    const inside = here === interactionCell(world, ctx, plan.terrain, house, here);
+    if (inHand !== undefined && !(inside && handsTakeAnother(world, ctx, e, carried)))
+      return stowAtCart(plan);
     const atomicId = collectAtomicOf(world, ctx, house);
     walkTo(plan, house, () =>
       startAtomic(

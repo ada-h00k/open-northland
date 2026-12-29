@@ -81,7 +81,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'Jak działa' },
         {
           steps: [
-            '[[job:priest|Kapłan]] składa w [[building:work_temple|Świątyni]] ofiarę z [[good:coin|Monety]]. Każda daje {{nation.byzantine.graceCoin}} łaski.',
+            '[[job:priest|Kapłan]] składa w [[building:work_temple|Świątyni]] ofiarę z [[good:coin|Monety]]. Każda daje {{nation.byzantine.graceCoin}} łaski, a od Kapłana z pełnym doświadczeniem {{nation.byzantine.graceCoinFull}}.',
             'Łaska ze wszystkich twoich Świątyń trafia do wspólnego zapasu, najwyżej {{nation.byzantine.graceMax}}.',
             'Gdy wystarczy jej na obrzęd, dostajesz powiadomienie. Obrzęd odprawiasz, kiedy chcesz, przyciskiem w Akcjach.',
           ],
@@ -161,6 +161,7 @@ export const NATIONS: ArticleGroup = {
             'Sprzedawaj kilka towarów naraz. Cena każdego spada osobno.',
             'Postaw Bazar w ruchliwym miejscu. Gdy nikogo nie ma w pobliżu, Kupiec dobija targu sam, ale dużo wolniej.',
             'Naczynia, Meble, Buty i Pergamin zostaw doświadczonym rzemieślnikom: z tych samych surowców robią więcej sztuk na sprzedaż.',
+            'Trzymaj na Bazarze stałych Kupców. Doświadczony zawiera {{haul.pair}} transakcje w jednej rozmowie, przy 50% doświadczenia w co drugiej.',
           ],
         },
         { h: 'Budowa i praca' },

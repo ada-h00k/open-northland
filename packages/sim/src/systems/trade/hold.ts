@@ -1,4 +1,5 @@
 import {
+  CARRY_CAPACITY,
   CargoRun,
   Carrying,
   CurrentAtomic,
@@ -26,9 +27,8 @@ import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { roomFor, stockOf, wholeStockOf } from '../missions/stock.js';
-import { grantTradeExperience } from '../progression/index.js';
+import { handsUnitsOf, PAIR_UNITS, settleTrip, spendPair } from '../progression/index.js';
 import { edibleGoodFormOf } from '../readviews/food.js';
-import { handsUnitsOf } from '../readviews/tribes/carry.js';
 import { addCarry, shrinkCarry } from '../settlers/atomics/effects/goods/carry.js';
 import { reapEmptyLoosePile } from '../settlers/atomics/effects/goods/piles.js';
 import { cappedByStorageMinimum } from '../settlers/targets/stores/storage-reserve.js';
@@ -111,6 +111,14 @@ export interface FerryHold extends TraderHold {
   readonly helpersOnTrips: boolean;
 }
 
+/** The units `trader`'s hands take at once: a pair when he has earned one, but on a route to another player's
+ *  house a single one, so an agreement or an offer runs as its terms are written. Owner's ruling. */
+export function tradeHandsUnits(world: World, ctx: ContentContext, trader: Entity): number {
+  const route = world.tryGet(trader, TradeRoute);
+  if (route?.stops.some((stop) => isForeignHouse(world, trader, stop.house)) === true) return CARRY_CAPACITY;
+  return handsUnitsOf(world, ctx.content, trader);
+}
+
 /** The trader's own hauling cart with a hold, or null for a trader on foot. */
 function haulingCartOf(world: World, ctx: ContentContext, trader: Entity): Entity | null {
   const vehicle = world.tryGet(trader, HaulingCart)?.vehicle;
@@ -125,7 +133,7 @@ export function traderHoldOf(world: World, ctx: ContentContext, trader: Entity):
   if (cart === null) {
     const held = world.tryGet(trader, Carrying);
     const load = held?.amount ?? 0;
-    const hands = handsUnitsOf(world, ctx.content, trader);
+    const hands = tradeHandsUnits(world, ctx, trader);
     return {
       cart,
       entries: held !== undefined && load > 0 ? [[held.goodType, load]] : [],
@@ -309,7 +317,7 @@ function moveThroughHold(
   }
   if (units > 0) {
     if (held !== undefined && held.goodType !== good) return 0;
-    if ((held?.amount ?? 0) + units > handsUnitsOf(world, ctx.content, trader)) return 0;
+    if ((held?.amount ?? 0) + units > tradeHandsUnits(world, ctx, trader)) return 0;
     addCarry(world, trader, good, units);
     return units;
   }
@@ -410,6 +418,18 @@ export function loadTraderHold(
   reapEmptyLoosePile(world, from);
 }
 
+/** Whether the trader's hands take one more unit of `carried` beside what they hold. */
+export function handsTakeAnother(
+  world: World,
+  ctx: ContentContext,
+  trader: Entity,
+  carried: number,
+): boolean {
+  const held = world.tryGet(trader, Carrying);
+  if (held === undefined) return true;
+  return held.goodType === carried && held.amount < tradeHandsUnits(world, ctx, trader);
+}
+
 /** One unit of `carried` into the trader's hold, or into its hands for the walk to a cart standing by
  *  `from`; false when the hold or the hands have no room for it. */
 function liftIntoHold(
@@ -420,7 +440,7 @@ function liftIntoHold(
   carried: number,
 ): boolean {
   if (carriesToCart(world, ctx, trader, from)) {
-    if (world.has(trader, Carrying)) return false;
+    if (!handsTakeAnother(world, ctx, trader, carried)) return false;
     addCarry(world, trader, carried, 1);
     return true;
   }
@@ -472,7 +492,6 @@ function handOverToAgreement(
   const slot = bankedSlot(world, ctx, house, goodType);
   const have = stockOf(world, house, slot.goodType);
   if (have < slot.capacity) setStockAmount(world, house, slot.goodType, have + 1);
-  grantTradeExperience(world, ctx, trader);
   world.mut(trader, TradeRoute).given += 1;
 }
 
@@ -480,8 +499,8 @@ function handOverToAgreement(
  * Resolve one completed `tradeUnload`: one unit of `goodType` leaves the trader's hold for `store`'s
  * shelf, on the slot the store banks it in. A store gone or filled since the decision refuses it, and the
  * unit stays aboard for the next one: a full store never sends goods onto the ground (owner ruling). At a
- * foreign stop the agreement takes the unit ({@link handOverToAgreement}). A delivery that lands trains
- * the trader.
+ * foreign stop the agreement takes the unit ({@link handOverToAgreement}). A trip of a trader on foot ends
+ * here with its last unit ({@link settleTrip}); one between the cart and a door is settled at the cart.
  * A house under upgrade takes it as a bill delivery into its build hold, the stock its capacity counts.
  */
 export function unloadTraderHold(
@@ -504,10 +523,13 @@ export function unloadTraderHold(
   }
   const slot = bankedSlot(world, ctx, store, goodType);
   const have = stockOf(world, store, slot.goodType);
+  const inHands = world.tryGet(trader, Carrying)?.amount ?? 0;
   if (have >= slot.capacity || moveThroughHold(world, ctx, trader, goodType, -1) !== -1) return;
   setStockAmount(world, store, slot.goodType, have + 1);
   recordGoodsShared(world, ownerOf(world, trader), ownerOf(world, store), slot.goodType, 1);
-  grantTradeExperience(world, ctx, trader);
+  if (haulingCartOf(world, ctx, trader) !== null) return;
+  if (inHands >= PAIR_UNITS) spendPair(world, trader);
+  else settleTrip(world, ctx, trader, inHands);
 }
 
 /** Units of `good`'s food class in `hold`. */
@@ -661,5 +683,4 @@ function settlePlayerOfferExchange(
   recordGoods(world, player, 'goodsTradedIn', takenForm, takeAmount);
   recordGoods(world, partner, 'goodsTradedOut', takeGood, takeAmount);
   recordGoods(world, partner, 'goodsTradedIn', giveGood, giveAmount);
-  for (let unit = 0; unit < giveAmount; unit += 1) grantTradeExperience(world, ctx, trader);
 }

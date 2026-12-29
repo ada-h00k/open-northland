@@ -120,9 +120,9 @@ export function experienceRaiseHelpsJob(content: ContentSet, jobType: number): b
 }
 
 /**
- * Whether the work of `jobType` trains a skill that speeds it. Authored: a priest's skill changes no blessing,
- * a scout learns nothing at work, a carrier's or merchant's skill speeds no work, and a job without a general
- * track trains none.
+ * Whether the assistant spends scarce raises on `jobType`: a trade whose skill makes or gathers goods. Authored:
+ * a priest, a scout, a carrier and a merchant learn on their own, and a job without a general track trains
+ * nothing.
  */
 export function learnsAtWork(content: ContentSet, jobType: number): boolean {
   if (!toolHelpsJob(content, jobType) || isTraderJob(content, jobType)) return false;

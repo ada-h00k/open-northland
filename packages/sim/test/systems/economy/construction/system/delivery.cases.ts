@@ -32,7 +32,6 @@ import {
 } from '../../../../../src/systems/stores/index.js';
 import { retribeHouse, standingHouse } from '../../../../fixtures/buildings.js';
 import { housingCapacity } from '../../../../fixtures/housing.js';
-import { PAIR_UNITS, pairCarryContent } from '../../../../fixtures/pair-carry.js';
 import {
   BUILD_HOUSE_ATOMIC,
   BUILDER,
@@ -98,51 +97,45 @@ describe('constructionSystem - material-DELIVERY dispatch (carrier path)', () =>
     expect(materialInFlight).toBe(0);
   });
 
-  it.each([
-    ['a unit', 1, constructionContent()],
-    ["a nation's pair", PAIR_UNITS, pairCarryContent(constructionContent(), VIKING)],
-  ])(
-    'a builder self-supplies %s a trip: fetches material from a warehouse to its own site, then builds it',
-    (_, hands, content) => {
-      const sim = new Simulation({ seed: 4, content, map: grassMap(8, 1) });
-      const site = siteAt(sim, HOUSE, 4, 0); // needs 2 stone + 1 wood, empty hold
-      // A warehouse holding the full cost - the builder must carry it over itself (no carriers). It is a
-      // BUILDING store (not a bare Stockpile), so the gatherer-yard reaper never mistakes it for a loose
-      // ground heap and removes it once the builder drains it (isYardHeap excludes Building stores).
-      const warehouse = sim.world.create();
-      sim.world.add(warehouse, Position, { x: fx.fromInt(0), y: fx.fromInt(0) });
-      sim.world.add(warehouse, Building, {
-        ...standingHouse(sim.content, HEADQUARTERS, VIKING),
-        built: ONE,
-        level: 0,
-      });
-      sim.world.add(warehouse, Stockpile, {
-        amounts: new Map<number, number>([
-          [STONE, 2],
-          [WOOD, 1],
-        ]),
-      });
-      builderAt(sim, 6, 0);
+  it('a builder self-supplies: fetches material from a warehouse to its own site a unit a trip, then builds it', () => {
+    const sim = new Simulation({ seed: 4, content: constructionContent(), map: grassMap(8, 1) });
+    const site = siteAt(sim, HOUSE, 4, 0); // needs 2 stone + 1 wood, empty hold
+    // A warehouse holding the full cost - the builder must carry it over itself (no carriers). It is a
+    // BUILDING store (not a bare Stockpile), so the gatherer-yard reaper never mistakes it for a loose
+    // ground heap and removes it once the builder drains it (isYardHeap excludes Building stores).
+    const warehouse = sim.world.create();
+    sim.world.add(warehouse, Position, { x: fx.fromInt(0), y: fx.fromInt(0) });
+    sim.world.add(warehouse, Building, {
+      ...standingHouse(sim.content, HEADQUARTERS, VIKING),
+      built: ONE,
+      level: 0,
+    });
+    sim.world.add(warehouse, Stockpile, {
+      amounts: new Map<number, number>([
+        [STONE, 2],
+        [WOOD, 1],
+      ]),
+    });
+    builderAt(sim, 6, 0);
 
-      let built = false;
-      let maxCarried = 0;
-      // Generous tick budget: the builder makes three fetch trips AND hammers out every strike alone
-      // (3 units × 30 steps, several ticks each).
-      for (let i = 0; i < 1200 && !built; i++) {
-        sim.step();
-        built = sim.world.get(site, Building).built >= ONE;
-        for (const c of sim.world.query(Carrying)) {
-          maxCarried = Math.max(maxCarried, sim.world.get(c, Carrying).amount);
-        }
+    let built = false;
+    let maxCarried = 0;
+    // Generous tick budget: the builder makes three fetch trips AND hammers out every strike alone
+    // (3 units × 30 steps, several ticks each).
+    for (let i = 0; i < 1200 && !built; i++) {
+      sim.step();
+      built = sim.world.get(site, Building).built >= ONE;
+      for (const c of sim.world.query(Carrying)) {
+        maxCarried = Math.max(maxCarried, sim.world.get(c, Carrying).amount);
       }
-      expect(built).toBe(true); // the builder hauled every material itself and hammered the site up
-      // No lift exceeds the hands: one unit a trip (source basis: observed original behavior - no on-foot
-      // batch exists in the game), two of one good for a nation whose builders carry a pair (our rule).
-      expect(maxCarried).toBe(hands);
-      expect(sim.world.get(warehouse, Stockpile).amounts.get(STONE) ?? 0).toBe(0); // drawn from the warehouse
-      expect(sim.world.get(site, Stockpile).amounts.get(STONE) ?? 0).toBe(0); // and spent into the build
-    },
-  );
+    }
+    expect(built).toBe(true); // the builder hauled every material itself and hammered the site up
+    // No lift exceeds the hands: one unit a trip (source basis: observed original behavior - no on-foot
+    // batch exists in the game).
+    expect(maxCarried).toBe(1);
+    expect(sim.world.get(warehouse, Stockpile).amounts.get(STONE) ?? 0).toBe(0); // drawn from the warehouse
+    expect(sim.world.get(site, Stockpile).amounts.get(STONE) ?? 0).toBe(0); // and spent into the build
+  });
 
   it('a missing material never blocks the others - the builder fetches what IS available and builds partway', () => {
     // The house bill is 2 stone + 1 wood; the warehouse holds ONLY the wood. The least-covered pick on an

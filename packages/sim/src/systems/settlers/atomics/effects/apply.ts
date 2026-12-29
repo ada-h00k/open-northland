@@ -1,4 +1,5 @@
 import {
+  Carrying,
   type CurrentAtomic,
   clearNeedOrder,
   DeferredOrder,
@@ -16,18 +17,22 @@ import { applySow, applyWater } from '../../../economy/fields.js';
 import { repairStructure } from '../../../economy/repair.js';
 import { wearWornTool } from '../../../equipment/index.js';
 import { drinkSip, seasonMeal } from '../../../lifecycle/needs/index.js';
-import { finishBlessing, finishBurning } from '../../../lifecycle/temple/index.js';
+import { finishBlessing, finishBurning, learnFromOil } from '../../../lifecycle/temple/index.js';
 import { strikeMarketDeal } from '../../../market/index.js';
 import {
   grantCarryExperience,
   grantProfessionExperience,
   grantWorkExperience,
+  learnFromSignpost,
+  settleTrip,
 } from '../../../progression/index.js';
+import { isTrader } from '../../../readviews/jobs.js';
 import { erectSignpost } from '../../../signposts/index.js';
 import {
   fetchFromTradeShip,
   loadTraderHold,
   stowIntoTradeShip,
+  tradeHandsUnits,
   unloadTraderHold,
 } from '../../../trade/index.js';
 import {
@@ -89,9 +94,16 @@ export function applyEffect(
         !world.has(settler, DeferredOrder),
         effect.opened,
       );
-    case 'pileup':
-      if (pileupIntoStore(world, ctx, settler, effect.store) > 0) grantCarryExperience(world, ctx, settler);
+    case 'pileup': {
+      const load = world.tryGet(settler, Carrying);
+      const units = load?.amount ?? 0;
+      const goodType = load?.goodType;
+      if (pileupIntoStore(world, ctx, settler, effect.store) <= 0 || goodType === undefined) return;
+      settleTrip(world, ctx, settler, units);
+      grantCarryExperience(world, ctx, settler);
+      learnFromOil(world, ctx, settler, effect.store, goodType);
       return;
+    }
     case 'tradeLoad':
       loadTraderHold(world, ctx, settler, effect.from, effect.goodType);
       return;
@@ -115,15 +127,27 @@ export function applyEffect(
       if (effect.lift === null) parkHaulingCart(world, ctx, settler);
       else beginCartLift(world, ctx, settler, { ...effect.lift });
       return;
-    case 'cartStow':
+    // A trader's trip between the cart and a door is settled at the cart; a carrier's as the lift lands.
+    case 'cartStow': {
+      const load = world.tryGet(settler, Carrying)?.amount ?? 0;
       stowIntoHaulingCart(world, ctx.content, settler, effect.vehicle);
+      if (isTrader(world, ctx.content, settler) && !world.has(settler, Carrying))
+        settleTrip(world, ctx, settler, load);
       return;
-    case 'cartFetch':
-      fetchFromHaulingCart(world, ctx.content, settler, effect.vehicle, effect.goodType);
+    }
+    case 'cartFetch': {
+      const hands = tradeHandsUnits(world, ctx, settler);
+      const units = fetchFromHaulingCart(world, ctx.content, settler, effect.vehicle, effect.goodType, hands);
+      if (isTrader(world, ctx.content, settler)) settleTrip(world, ctx, settler, units);
       return;
-    case 'vehicleLoad':
-      if (loadVehicleHold(world, ctx, settler, effect.vehicle)) grantCarryExperience(world, ctx, settler);
+    }
+    case 'vehicleLoad': {
+      const load = world.tryGet(settler, Carrying)?.amount ?? 0;
+      if (!loadVehicleHold(world, ctx, settler, effect.vehicle)) return;
+      settleTrip(world, ctx, settler, load);
+      grantCarryExperience(world, ctx, settler);
       return;
+    }
     case 'vehicleUnload':
       unloadVehicleHold(world, ctx, settler, effect.vehicle, effect.goodType);
       return;
@@ -151,7 +175,8 @@ export function applyEffect(
       const terrain = ctx.terrain;
       const player = ownerOf(world, settler);
       if (terrain === undefined || player === undefined) return;
-      erectSignpost(world, ctx, terrain, terrain.nodeAt(effect.x, effect.y), player);
+      const post = erectSignpost(world, ctx, terrain, terrain.nodeAt(effect.x, effect.y), player);
+      if (post !== null) learnFromSignpost(world, ctx, settler);
       return;
     }
     case 'openChest':

@@ -262,7 +262,7 @@ export const WORLD: ArticleGroup = {
           list: [
             '«obiettivo» è il numero di unità che vuoi nella stiva. La somma degli obiettivi non può superare la capienza.',
             '«dal trasportatore»: un trasportatore tira il carro e sceglie da solo il carico a ogni viaggio. In questo caso non puoi impostare obiettivi.',
-            'Chi carica porta {{haul.carry}} unità alla volta, un trasportatore egizio {{haul.egyptCarry}} unità dello stesso bene. Cerca i beni prima entro {{vehicle.cargoSearch}} esagoni dal carro, poi ovunque arrivino i cartelli indicatori.',
+            'Chi carica porta {{haul.carry}} unità alla volta, un trasportatore esperto {{haul.pair}} unità dello stesso bene. Cerca i beni prima entro {{vehicle.cargoSearch}} esagoni dal carro, poi ovunque arrivino i cartelli indicatori.',
             'Il bene deve trovarsi sulla stessa terraferma del carro o della nave. Nessuno prende cibo dalle abitazioni.',
             'Quando abbassi un obiettivo, il surplus va al magazzino o al quartier generale più vicino con spazio, entro {{vehicle.cargoSearch}} esagoni dal carro. Se non ce ne sono, finisce a terra.',
           ],
@@ -382,7 +382,7 @@ export const WORLD: ArticleGroup = {
     {
       id: 'fog',
       name: 'Nebbia e visuale',
-      lead: "L'esploratore vede a {{vision.scout}} esagoni, il quartier generale a {{vision.headquarters}}. Un cantiere non vede nulla.",
+      lead: "L'esploratore vede a {{vision.scout}} esagoni, {{vision.scoutFull}} con l'esperienza piena, il quartier generale a {{vision.headquarters}}. Un cantiere non vede nulla.",
       blocks: [
         {
           h: 'Modalità della mappa',
@@ -423,7 +423,7 @@ export const WORLD: ArticleGroup = {
           table: {
             head: ['Chi', 'Raggio, esagoni'],
             rows: [
-              ['[[job:scout|Esploratore]]', '{{vision.scout}}'],
+              ['[[job:scout|Esploratore]]', '{{vision.scout}}-{{vision.scoutFull}}'],
               ['[[building:headquarters|Quartier generale]]', '{{vision.headquarters}}'],
               ['Eroe', '{{vision.hero}}'],
               ['[[good:ship_small|Nave]], [[good:ship_big|Grande nave]]', '{{vision.ship}}'],
@@ -443,7 +443,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'Un [[job:scout|Esploratore]] saraceno vede a {{nation.saracen.scoutSight}} esagoni: [[tribe:4|Saraceni]].',
+          p: "Un [[job:scout|Esploratore]] saraceno vede a {{nation.saracen.scoutSight}} esagoni, {{nation.saracen.scoutSightFull}} con l'esperienza piena: [[tribe:4|Saraceni]].",
           when: 'nation.saracen.scoutSight',
         },
       ],
@@ -456,6 +456,9 @@ export const WORLD: ArticleGroup = {
       blocks: [
         {
           p: 'Piazza [[article:roads|cartelli indicatori]] senza materiali e reclama buoi e pecore selvatici, e presso i Saraceni anche capre e cammelli, quando ci passa accanto: [[article:livestock|Bestiame]]. Può percorrere tutta la mappa, i cartelli indicatori non lo limitano.',
+        },
+        {
+          p: "Vede a {{vision.scout}} esagoni intorno, e con l'esperienza più lontano, fino a {{vision.scoutFull}}. Gli insegnano il cammino e i cartelli indicatori che pianta: [[article:exp-work|Esperienza di lavoro]].",
         },
         {
           h: '«Esplora»',
@@ -734,9 +737,12 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 'Raggio',
-                'Un sacerdote cerca soldati fino a {{blessing.range}} esagoni dal tempio e benedice tutti in un cerchio di {{blessing.radius}} esagoni',
+                "Un sacerdote cerca soldati fino a {{blessing.range}} esagoni dal tempio e benedice tutti in un cerchio di {{blessing.radius}} esagoni, {{blessing.radiusFull}} con l'esperienza piena",
               ],
-              ['Salute', '+{{blessing.health}} al secondo, fino a {{blessing.ceiling}}'],
+              [
+                'Salute',
+                "+{{blessing.health}} al secondo, +{{blessing.healthFull}} da un sacerdote con l'esperienza piena, fino a {{blessing.ceiling}}",
+              ],
               [
                 'Religione',
                 '+{{blessing.pietyPct}}% al secondo finché la barra è al {{need.satedPct}}% o meno',

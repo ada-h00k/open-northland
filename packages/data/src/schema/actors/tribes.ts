@@ -144,11 +144,6 @@ export type TempleRites = z.infer<typeof TempleRites>;
 /** What a playable nation does differently from the others. Our rule. Records are keyed by the job,
  *  good or house type in string form. */
 export const NationTraits = z.strictObject({
-  /** `carryUnits <jobType> <units>`: the most units of one good a settler of the job carries at once. */
-  carryUnits: z.record(z.string(), z.number().int().positive()).default({}),
-  /** `buildCarryUnits <units>`: the most units of one good any of its settlers carries for the material of a
-   *  building or a vehicle going up. */
-  buildCarryUnits: z.number().int().positive().optional(),
   /** `productionBonusTenths <goodType> <tenths>`: extra output tenths per completed workshop cycle of
    *  the good, never scaled by experience or tool. */
   productionBonusTenths: z.record(z.string(), z.number().int().positive()).default({}),

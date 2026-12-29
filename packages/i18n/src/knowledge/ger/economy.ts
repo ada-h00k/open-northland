@@ -93,36 +93,30 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['Erfahrung', 'Ohne Werkzeug', 'Holz', 'Eisen'],
             rows: [
-              ['0-9%', '{{build.perUnit.0.bare}}', '{{build.perUnit.0.wooden}}', '{{build.perUnit.0.iron}}'],
+              ['0%', '{{build.perUnit.0.bare}}', '{{build.perUnit.0.wooden}}', '{{build.perUnit.0.iron}}'],
               [
-                '10-21%',
-                '{{build.perUnit.10.bare}}',
-                '{{build.perUnit.10.wooden}}',
-                '{{build.perUnit.10.iron}}',
+                '25%',
+                '{{build.perUnit.25.bare}}',
+                '{{build.perUnit.25.wooden}}',
+                '{{build.perUnit.25.iron}}',
               ],
               [
-                '22-49%',
-                '{{build.perUnit.22.bare}}',
-                '{{build.perUnit.22.wooden}}',
-                '{{build.perUnit.22.iron}}',
-              ],
-              [
-                '50-78%',
+                '50%',
                 '{{build.perUnit.50.bare}}',
                 '{{build.perUnit.50.wooden}}',
                 '{{build.perUnit.50.iron}}',
               ],
               [
-                '79-89%',
-                '{{build.perUnit.79.bare}}',
-                '{{build.perUnit.79.wooden}}',
-                '{{build.perUnit.79.iron}}',
+                '75%',
+                '{{build.perUnit.75.bare}}',
+                '{{build.perUnit.75.wooden}}',
+                '{{build.perUnit.75.iron}}',
               ],
               [
-                '90-100%',
-                '{{build.perUnit.90.bare}}',
-                '{{build.perUnit.90.wooden}}',
-                '{{build.perUnit.90.iron}}',
+                '100%',
+                '{{build.perUnit.100.bare}}',
+                '{{build.perUnit.100.wooden}}',
+                '{{build.perUnit.100.iron}}',
               ],
             ],
             num: [1, 2, 3],
@@ -130,7 +124,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Das Material bringen Bauarbeiter und der Baustelle zugewiesene Arbeiter hin, je {{haul.carry}} Stück. Ein Ägypter trägt bis zu {{build.egyptCarry}} Stück einer Ware auf einmal, wenn die Baustelle so viel braucht, auch ein Handwerker, der ein Fahrzeug baut; er hebt sie einzeln auf.',
+          p: 'Das Material bringen Bauarbeiter und der Baustelle zugewiesene Arbeiter hin, je {{haul.carry}} Stück. Ein erfahrener [[job:carrier|Träger]] kann {{haul.pair}} auf einmal bringen.',
         },
         {
           h: 'Was ein Bauarbeiter zuerst tut',
@@ -394,7 +388,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Jedes Gießen hebt dieses Feld und 6 Nachbarfelder um 1 Stufe, ein Feld braucht also höchstens {{field.waterings}} Mal Gießen. Ohne Wasser wächst ein Feld auch von allein, nur langsam: 1 Stufe alle {{field.stageSeconds}} s. Nach der Ernte bleibt 1 Stück liegen, oder 2, wenn die Erfahrung des Arbeiters eine doppelte Ernte bringt ([[article:exp-work|Arbeitserfahrung]]), und auf dem Platz kann wieder gesät werden.',
+          p: 'Jedes Gießen hebt dieses Feld und 6 Nachbarfelder um 1 Stufe, ein Feld braucht also höchstens {{field.waterings}} Mal Gießen. Ohne Wasser wächst ein Feld auch von allein, nur langsam: 1 Stufe alle {{field.stageSeconds}} s. Nach der Ernte bleibt 1 Stück liegen, oder 2, wenn die Erfahrung des Arbeiters oder das Werkzeug des Farmers eine doppelte Ernte bringt ([[article:exp-work|Arbeitserfahrung]]), und auf dem Platz kann wieder gesät werden.',
         },
         {
           p: 'Säen und Gießen kosten nichts, nicht einmal Wasser.',
@@ -482,10 +476,8 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               ['Handwerker in der Werkstatt', 'Mehr Stücke je Charge'],
               ['[[job:collector|Abbauer]]', 'Weniger Arbeitsschläge, außer bei Pilzen'],
-              [
-                '[[job:farmer|Farmer]], [[job:herb_mush_guy|Kräutergärtner]]',
-                'Weniger Arbeitsschläge bei der Ernte',
-              ],
+              ['[[job:farmer|Farmer]]', 'Weniger Ernteschläge und mehr Weizen'],
+              ['[[job:herb_mush_guy|Kräutergärtner]]', 'Weniger Arbeitsschläge bei der Ernte'],
               ['[[job:fisher|Fischer]]', 'Weniger Würfe'],
               [
                 '[[job:builder|Bauarbeiter]]',
@@ -515,11 +507,11 @@ export const ECONOMY: ArticleGroup = {
               ['Würfe je 1 Fisch', '{{tool.casts.bare}}', '{{tool.casts.wooden}}', '{{tool.casts.iron}}'],
             ],
             num: [1, 2, 3],
-            foot: 'Arbeitsschläge an Baum, Fels, Lagerstätte und Kräuterfeld. Erfahrung zieht davon ihre Arbeitsschläge ab, aber mindestens 1 bleibt immer: [[article:exp-work|Arbeitserfahrung]].',
+            foot: 'Arbeitsschläge an Baum, Fels, Lagerstätte und Kräuterfeld. Volle Erfahrung halbiert sie, mit Eisenwerkzeug auf {{tool.masterStrokes.iron}} Schläge je Stück und {{tool.masterCasts.iron}} Würfe je Fisch: [[article:exp-work|Arbeitserfahrung]]. Der Rest eines Schlags zählt für das nächste Stück.',
           },
         },
         {
-          p: 'Ein Feld [[good:wheat|Weizen]] braucht ohne Werkzeug {{gather.wheatStrokes}} Arbeitsschläge, mit Werkzeug oder ab {{exp.savedStrokePct}}% Erfahrung reicht 1.',
+          p: 'Ein Feld [[good:wheat|Weizen]] braucht nur {{gather.wheatStrokes}} Arbeitsschläge, Werkzeug spart dort also wenig. Dafür bringt es mehr Ertrag: mit Holzwerkzeug ein zweites Stück von {{tool.fieldPct.wooden}}% der Felder, mit Eisenwerkzeug von {{tool.fieldPct.iron}}%, zusätzlich zur Erfahrung.',
         },
         {
           h: 'Stücke je Charge in der Werkstatt',
@@ -595,10 +587,10 @@ export const ECONOMY: ArticleGroup = {
           p: 'Ein Haufen am Boden gehört niemandem, jeder darf ihn nehmen. Deine Leute lassen einen Haufen liegen, den ein Bogenschütze auf einem feindlichen Turm beschießen kann, {{shortBow.towerMax}} Hexfelder von der nächsten Turmwand mit einem Kurzbogen und {{longBow.towerMax}} mit einem Langbogen, damit niemand dafür in seinen Beschuss läuft. Ein feindlicher Turm ohne Bogenschützen hält niemanden fern. Dein eigener Befehl, ein Ausrüstungsstück anzulegen, schickt trotzdem einen Mann dorthin, ebenso eine Arbeitsfahne, die du einem Träger setzt. Wo ein Träger Haufen aufsammelt: [[article:work-flag|Arbeitsfahne]].',
         },
         {
-          h: 'Ägyptischer Träger',
+          h: 'Erfahrener Träger',
         },
         {
-          p: 'Ein ägyptischer [[job:carrier|Träger]] trägt {{haul.egyptCarry}} Stück einer Ware auf einmal, nie zwei verschiedene. Er hebt sie einzeln auf, von einem Haufen oder das zweite von einem Haufen höchstens {{haul.pairReach}} Hexfelder entfernt, und nur, wenn das Ziel dafür Platz hat. Beide legt er auf einmal ab. Ebenso viele lädt er auf einmal auf einen Karren und davon ab, und ebenso viele trägt er als Helfer auf einem Karren oder Schiff. Mit vollen Händen geht er so schnell wie mit einem Stück. Ägyptische Handwerker tragen bei ihrer eigenen Arbeit je {{haul.carry}} Stück.',
+          p: 'Ein erfahrener [[job:carrier|Träger]] trägt {{haul.pair}} Stück einer Ware auf einmal, nie zwei verschiedene. Seine Erfahrung sagt, bei wie vielen Gängen: bei 50% bei jedem zweiten, bei 100% bei jedem. Er hebt sie einzeln auf, aus einem Lager oder Haufen oder das zweite von einem Haufen höchstens {{haul.pairReach}} Hexfelder entfernt, und nur, wenn das Ziel dafür Platz hat. Gibt es kein zweites Stück, wartet das Recht darauf auf den nächsten Gang. Beide legt er auf einmal ab. Ebenso belädt und entlädt er einen Karren und hilft auf einem Karren oder Schiff. Mit vollen Händen geht er so schnell wie mit einem Stück.',
         },
       ],
       see: [
@@ -947,7 +939,7 @@ export const ECONOMY: ArticleGroup = {
     {
       id: 'trade',
       name: 'Handel',
-      lead: 'Ein Händler pendelt zwischen {{trade.stops}} Gebäuden und nimmt ohne Karren {{haul.carry}} Stück auf einmal.',
+      lead: 'Ein Händler pendelt zwischen {{trade.stops}} Gebäuden und nimmt ohne Karren {{haul.carry}} Stück auf einmal, mit Erfahrung {{haul.pair}}.',
       blocks: [
         {
           h: 'Womit er fährt',
@@ -965,7 +957,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Mit einem Karren wird jedes Stück am Karren in der oben genannten Zeit gehoben und zwischen Karren und Gebäudetür getragen. Die Übergabe im Gebäude dauert so lange wie mit den Händen.',
+          p: 'Mit einem Karren wird jedes Stück am Karren in der oben genannten Zeit gehoben und zwischen Karren und Gebäudetür getragen. Die Übergabe im Gebäude dauert so lange wie mit den Händen. Ein erfahrener Händler trägt dort {{haul.pair}} Stück auf einmal, bei 50% Erfahrung jedes zweite Mal. Im Handel mit einem fremden Gebäude trägt er immer nur eines.',
         },
         {
           p: 'Fährt der Karren voll hin und leer zurück, bringen beide Karren gleich viel auf einer Strecke von etwa {{trade.cartParLand}} Hexfeldern über Land oder {{trade.cartParRoad}} Hexfeldern auf der Straße. Auf kürzeren Strecken ist der Handkarren besser, auf längeren der Ochsenkarren.',
@@ -1032,7 +1024,7 @@ export const ECONOMY: ArticleGroup = {
             'In jedem deiner fertigen Lagerhäuser kannst du bis zu {{trade.offerMaxOpen}} Angebote einstellen. Jedes Angebot gibt höchstens {{trade.offerMaxAmount}} Stück einer Ware für höchstens {{trade.offerMaxAmount}} Stück einer anderen; das Lagerhaus muss beide Waren lagern können und darf nicht mit Verbündeten geteilt sein.',
             'Lege fest, wie viele Tauschvorgänge das Angebot annimmt, bis zu {{trade.offerMaxCount}}, oder wähle unbegrenzt. Deine Freunde sehen das Angebot im Diplomatiefenster und können es auf einer Handelsroute wählen; beim Einstellen erhalten sie eine Nachricht.',
             'Ein Tausch geschieht auf einmal: Der Händler muss die ganze Menge beider Waren tragen, und das Lagerhaus muss die abgegebene Ware haben. Fehlt etwas, wartet der Händler; einen Teil-Tausch gibt es nicht.',
-            'Jeder abgeschlossene Tausch senkt eine begrenzte Zahl um eins und entfernt das Angebot bei null; ein unbegrenztes Angebot bleibt. Der Händler erhält Erfahrung und Handelsnachweis für die genommene Ware.',
+            'Jeder abgeschlossene Tausch senkt eine begrenzte Zahl um eins und entfernt das Angebot bei null; ein unbegrenztes Angebot bleibt. Die genommene Ware zählt für den Handelsnachweis. Den Händler lehrt der Weg, nicht der Tausch.',
             'Du kannst ein Angebot jederzeit zurückziehen. Ware, die schon unterwegs zurück ist, kehrt ins Lagerhaus zurück. Ein Angebot endet, wenn das Lagerhaus zerstört wird, den Besitzer wechselt, die Lagerung verliert oder kein Lagerhaus mehr ist; ein Ausbau pausiert es bis zum Ende.',
           ],
         },

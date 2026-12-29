@@ -21,13 +21,49 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: "La tabella conta lavori normali di {{exp.standardWorkSeconds}} s ciascuno. Gli altri lavori crescono con un ritmo proprio, vedi la tabella più sotto. Nella [[article:gathering|raccolta]] l'esperienza riduce i colpi per pezzo. Nelle botteghe e nella macellazione aggiunge pezzi in più: al 100%, +{{exp.masteryBonusUnits}} pezzi da ogni ciclo. Sui campi del [[job:farmer|contadino]] e dell'[[job:herb_mush_guy|erborista]] la sua percentuale è la probabilità di un raccolto doppio: al 100% ogni campo mietuto rende il doppio. Esperienza e attrezzi insieme: [[article:tools|Attrezzi]]. Costruzione: [[article:construction|Costruzione, miglioramenti e riparazioni]].",
+          p: 'La tabella conta lavori normali di {{exp.standardWorkSeconds}} s ciascuno. Gli altri lavori crescono con un ritmo proprio, vedi la tabella più sotto. Ogni percento conta: quello che avanza da un pezzo passa al successivo.',
         },
         {
-          p: "Un [[good:mushroom|fungo]] si raccoglie con un solo gesto, quindi non ci sono colpi da ridurre. Qui la percentuale di esperienza è la probabilità di un secondo fungo, che cade a terra. L'[[job:collector|estrattore]] porta via il primo e torna a prendere il secondo.",
+          h: "Che cosa dà l'esperienza piena",
         },
         {
-          p: 'Quando selezioni uno dei tuoi coloni, vedi la stella della sua professione. Compare quando la sua abilità migliore nella professione arriva al {{star.step}}% e cresce ogni {{star.step}}% fino al {{star.full}}%. I trasportatori non la ricevono.',
+          table: {
+            head: ['Mestiere', 'Al 100%'],
+            rows: [
+              [
+                '[[job:collector|Estrattore]], [[job:builder|costruttore]]',
+                'Lavora al doppio della velocità',
+              ],
+              ['[[good:mushroom|Funghi]]', 'Un secondo fungo a ogni raccolta'],
+              [
+                '[[job:fisher|Pescatore]]',
+                'Pesca al doppio della velocità e una volta ogni {{exp.secondFishIn}} pescate tira su un secondo pesce',
+              ],
+              [
+                '[[job:farmer|Contadino]], [[job:herb_mush_guy|erborista]]',
+                'Un raccolto doppio da ogni campo',
+              ],
+              ['Botteghe, macellazione', '+{{exp.masteryBonusUnits}} pezzi da ogni ciclo'],
+              ['[[job:hunter|Cacciatore]]', 'Il {{wild.skillCadaver}}% in più da ogni preda'],
+              ['[[job:carrier|Trasportatore]]', '{{haul.pair}} pezzi alla volta a ogni viaggio'],
+              [
+                '[[job:trader|Mercante]]',
+                '{{haul.pair}} pezzi alla volta tra il carretto e un tuo edificio, e al Bazar {{haul.pair}} affari in ogni conversazione',
+              ],
+              ['[[job:scout|Esploratore]]', 'Vede a {{vision.scoutFull}} esagoni invece di {{vision.scout}}'],
+              [
+                '[[job:priest|Sacerdote]]',
+                'Benedice {{blessing.radiusFull}} esagoni intorno invece di {{blessing.radius}} e dà {{blessing.healthFull}} di salute al secondo invece di {{blessing.health}}',
+              ],
+            ],
+            foot: "Metà dell'esperienza dà metà di questo, per esempio un raccolto doppio da un campo su due. Esperienza e attrezzi insieme: [[article:tools|Attrezzi]]. Costruzione: [[article:construction|Costruzione, miglioramenti e riparazioni]].",
+          },
+        },
+        {
+          p: "Il secondo [[good:mushroom|fungo]] cade a terra, e il secondo pesce resta sulla riva. L'[[job:collector|estrattore]] e il pescatore portano via il primo pezzo e tornano a prendere il secondo, se nessun altro lo ha già raccolto. Il banco perde un solo pesce.",
+        },
+        {
+          p: 'Quando selezioni uno dei tuoi coloni, vedi la stella della sua professione. Compare quando la sua abilità migliore nella professione arriva al {{star.step}}% e cresce ogni {{star.step}}% fino al {{star.full}}%.',
         },
         {
           p: 'Per i [[tribe:2|Franchi]] l’esperienza in bottega arriva al {{nation.frank.workshopMaxPct}}% invece del 100%, e il bonus a +{{nation.frank.workshopMaxBonusUnits}} unità per ciclo. Serve lo stesso lavoro che agli altri. Il di più oltre il livello normale cresce in modo uniforme con il lavoro: all’inizio è piccolo, ed è completo solo con l’esperienza piena. L’esperienza per nuove professioni la guadagnano come tutti.',
@@ -40,26 +76,14 @@ export const EXPERIENCE: ArticleGroup = {
           table: {
             head: ['Lavoro', 'Conta per', 'Fino a metà ({{exp.quotedPct}}%)', 'Fino al 100%'],
             rows: [
-              ['Legno', "colpo all'albero", '{{exp.wood.strokesQuoted}}', '{{exp.wood.strokesFull}}'],
+              ['Legno', 'minuto di lavoro', '{{exp.wood.minutesQuoted}}', '{{exp.wood.minutesFull}}'],
               [
                 'Argilla, pietra grezza, ferro, oro',
-                'colpo',
-                '{{exp.craft.strokesQuoted}}',
-                '{{exp.craft.strokesFull}}',
+                'minuto di lavoro',
+                '{{exp.craft.minutesQuoted}}',
+                '{{exp.craft.minutesFull}}',
               ],
-              ['Pesca', 'lancio della lenza', '{{exp.fish.strokesQuoted}}', '{{exp.fish.strokesFull}}'],
-              [
-                'Caccia',
-                'pezzo preso da una carcassa',
-                '{{exp.hunt.repeatsQuoted}}',
-                '{{exp.hunt.repeatsFull}}',
-              ],
-              [
-                'Funghi, erbe, grano, macellazione',
-                'fungo, campo mietuto, animale',
-                '{{exp.pick.repeatsQuoted}}',
-                '{{exp.pick.repeatsFull}}',
-              ],
+              ['Pesca', 'minuto di lavoro', '{{exp.fish.minutesQuoted}}', '{{exp.fish.minutesFull}}'],
               [
                 'Bottega',
                 'minuto di lavoro',
@@ -67,21 +91,35 @@ export const EXPERIENCE: ArticleGroup = {
                 '{{exp.workshop.minutesFull}}',
               ],
               [
+                'Esplorazione, percorso del mercante',
+                'minuto di cammino',
+                '{{exp.walk.minutesQuoted}}',
+                '{{exp.walk.minutesFull}}',
+              ],
+              [
+                'Erbe, grano, macellazione, caccia',
+                'campo mietuto, animale macellato, pezzo da una carcassa',
+                '{{exp.field.repeatsQuoted}}',
+                '{{exp.field.repeatsFull}}',
+              ],
+              ['Funghi', 'fungo', '{{exp.pick.repeatsQuoted}}', '{{exp.pick.repeatsFull}}'],
+              [
                 'Costruzione, riparazioni',
-                'colpo di martello in un cantiere',
+                'colpo di martello',
                 '{{exp.build.repeatsQuoted}}',
                 '{{exp.build.repeatsFull}}',
               ],
+              ['Trasporto', 'consegna', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: "Le ultime colonne contano colpi, lanci, pezzi, minuti di lavoro o colpi di martello. Dal {{build.bareGainPct}}% un [[job:builder|costruttore]] senza attrezzo ha bisogno della metà dei colpi per pezzo di materiale. Nel pannello del colono, nella scheda Esperienza, ogni abilità ha la sua riga: quante volte l'ha svolta e quale bonus dà.",
+            foot: 'Un minuto di lavoro sono i colpi o i lanci, più {{exp.carrySeconds}} s per ogni pezzo portato a casa. Nel pannello del colono, nella scheda Esperienza, ogni abilità ha la sua riga: i punti sul totale pieno e la percentuale, e nel suggerimento che cosa dà.',
           },
         },
         {
           p: "In bottega un pezzo insegna quanto dura il suo lavoro: il ciclo di lavorazione più {{exp.carrySeconds}} s per ogni unità di materia prima e per portare fuori il prodotto. L'[[good:holy_oil|olio]] da un fungo insegna quindi meno di una [[good:potion_heal_big|Pozione di guarigione]] da sette ingredienti, ma per minuto di lavoro più o meno lo stesso. Un veicolo insegna a ogni colpo di martello, in tutto più o meno quanto un prodotto di pari durata.",
         },
         {
-          p: 'Nella raccolta di legno, argilla, pietra grezza e minerali e nella pesca insegnano ogni colpo e ogni lancio. Un lavoratore esperto ha bisogno di meno colpi per pezzo, quindi riceve meno esperienza per pezzo ma la stessa per minuto di lavoro.',
+          p: "Nella raccolta di legno, argilla, pietra grezza e minerali e nella pesca insegna la durata del lavoro. L'abilità e un attrezzo migliore accorciano il lavoro su un pezzo, che quindi insegna meno, ma un minuto di lavoro insegna lo stesso. Al [[job:builder|costruttore]] insegna ogni colpo, e un pezzo di strada o di palizzata quanto un lavoro di pari durata su un edificio.",
         },
         {
           p: "Una nuova professione si sblocca con l'esperienza in un'altra professione o, nella raccolta, in un singolo materiale: Agricoltura sblocca il [[job:miller|mugnaio]], Estrazione - Legno il [[job:joiner|carpentiere]]. Per un requisito ogni pezzo conta allo stesso modo, per quanto duri il suo lavoro. I requisiti sono in [[article:trades|Professioni e scuola]]. L'esperienza resta anche dopo un cambio di professione.",
@@ -97,14 +135,14 @@ export const EXPERIENCE: ArticleGroup = {
           ],
         },
         {
-          h: 'Esperienza che non velocizza il lavoro',
+          h: 'Come imparano gli altri mestieri',
         },
         {
           list: [
-            'I [[job:carrier|trasportatori]] accumulano Trasporto. Non velocizza il loro lavoro, ma {{exp.carrierTrader}} consegne sbloccano il [[job:trader|mercante]].',
-            'I mercanti accumulano Commercio per ogni pezzo scaricato e per ogni affare al bazar, ma il Commercio non cambia nulla.',
-            "L'esperienza di un [[job:priest|sacerdote]] non cambia nulla nella benedizione. Conta solo nella [[building:work_pyramid|Piramide di Seth]]: un sacerdote esperto ricava più [[good:wrath_of_set|Ira di Seth]] dallo stesso Olio.",
-            'Gli [[job:scout|esploratori]], le [[job:woman|donne]] e i bambini non guadagnano esperienza.',
+            'Ai [[job:carrier|trasportatori]] insegna ogni consegna, e {{exp.carrierTrader}} consegne sbloccano il [[job:trader|mercante]].',
+            'Agli esploratori insegnano il cammino e i cartelli indicatori che piantano, al massimo uno per minuto di cammino. Al mercante insegna la strada del suo percorso, qualunque cosa vi commerci, e al Bazar ogni affare.',
+            "Al [[job:priest|sacerdote]] insegnano la benedizione, l'Olio che porta al suo Tempio e le offerte. Uno esperto ricava più grazia da un'offerta, e nella [[building:work_pyramid|Piramide di Seth]] più [[good:wrath_of_set|Ira di Seth]] dallo stesso Olio.",
+            'Le [[job:woman|donne]] e i bambini non guadagnano esperienza.',
             "Piantare, annaffiare, la [[building:school|scuola]] e l'addestramento in [[building:barracks|caserma]] non danno esperienza. L'esercitazione a monete dà esperienza di combattimento: [[article:exp-combat|Esperienza di combattimento]]. L'eccezione è affinare un mestiere alla Scuola dei Bizantini: [[article:trades|Professioni e scuola]].",
           ],
         },
@@ -161,6 +199,7 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'Combattimento: un colpo in mischia che infligge danni dà {{combat.fightMeleePerSecond}} punti per ogni secondo del fendente, un tiro {{combat.fightShotPerSecond}} punti per ogni secondo della tensione dell’arco. Un’arma lenta guadagna veloce quanto una rapida e un arco dà meno al secondo. La spada corta dei Vichinghi e le lance degli Egizi colpiscono più in fretta, ma ogni loro colpo vale un fendente intero, quindi guadagnano più in fretta.',
             'Colpi e tiri su edifici, [[article:walls|palizzate]] e [[article:vehicles|veicoli]] danno il {{combat.fightStructurePct}}% di questo.',
+            'Gli animali insegnano solo fino a {{exp.animalFightPoints}} punti: i colpi e i tiri contro di loro e le ferite che infliggono. Oltre conta solo la lotta con le persone.',
             'Colpi subiti: chi viene ferito da chiunque, uomo, animale, torre o catapulta, riceve {{combat.fightTakenPerSecond}} punti per ogni secondo del colpo dell’attaccante.',
             'Esercitazione: un soldato, armato o no, paga una [[good:coin|Moneta]] per {{coinDrill.termSeconds}} s nella tua [[building:barracks|caserma]] e alla fine riceve {{coinDrill.points}} punti. Seleziona i soldati e fai clic destro sulla tua caserma.',
           ],

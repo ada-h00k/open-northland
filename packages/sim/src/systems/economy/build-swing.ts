@@ -2,27 +2,47 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { toolWorkFactorPct } from '../equipment/index.js';
 import {
-  buildStepsPerSwing,
+  creditOf,
   generalTrackFor,
   jobExperiencePercent,
+  keepCredit,
   NOVICE_EXPERIENCE_PCT,
+  STROKE_HUNDREDTHS,
+  swingStepHundredths,
 } from '../progression/index.js';
 import { personJobOf } from '../readviews/people/stage.js';
 import { recordWorkPace } from '../statistics/experience.js';
 
-/** The steps one hammer swing of `builder` is worth, on a site or a repair, by his experience and tool. */
-export function swingStepsOf(world: World, ctx: SystemContext, builder: Entity): number {
-  return buildStepsPerSwing(
+/** What one hammer swing of `builder` is worth, on a site or a repair, by his experience and tool. */
+export interface SwingWorth {
+  /** The whole steps it installs, what his last swings left over counted in. */
+  readonly steps: number;
+  /** The worth of the swing alone, in hundredths of a step. */
+  readonly hundredths: number;
+  /** The hundredths left over once `steps` are in. */
+  readonly spare: number;
+}
+
+export function swingWorthOf(world: World, ctx: SystemContext, builder: Entity): SwingWorth {
+  const hundredths = swingStepHundredths(
     jobExperiencePercent(world, ctx, builder, null),
     toolWorkFactorPct(world, ctx, builder),
   );
+  const done = hundredths + creditOf(world, builder, 'strokes');
+  return {
+    steps: Math.floor(done / STROKE_HUNDREDTHS),
+    hundredths,
+    spare: done % STROKE_HUNDREDTHS,
+  };
 }
 
-/** Count a swing worth `steps` against what a novice holding the same tool gives. */
-export function recordSwingPace(world: World, ctx: SystemContext, builder: Entity, steps: number): void {
+/** Settle a swing of `worth` that landed: keep what it left over, and count it against what a novice holding
+ *  the same tool gives. */
+export function settleSwing(world: World, ctx: SystemContext, builder: Entity, worth: SwingWorth): void {
+  keepCredit(world, builder, 'strokes', worth.spare);
   const job = personJobOf(world, ctx.content, builder);
   const track = job === null ? undefined : generalTrackFor(ctx, job);
   if (track === undefined) return;
-  const novice = buildStepsPerSwing(NOVICE_EXPERIENCE_PCT, toolWorkFactorPct(world, ctx, builder));
-  recordWorkPace(world, builder, track, steps, novice);
+  const novice = swingStepHundredths(NOVICE_EXPERIENCE_PCT, toolWorkFactorPct(world, ctx, builder));
+  recordWorkPace(world, builder, track, worth.hundredths, novice);
 }

@@ -236,6 +236,7 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
     return weapon === undefined ? undefined : landed(weapon, ANIMAL_TARGET);
   }),
   'vision.scout': whole(systems.SCOUT_VISION_NODES),
+  'vision.scoutFull': whole(systems.SCOUT_VISION_NODES + systems.SCOUT_SIGHT_AT_FULL_NODES),
   'vision.hero': whole(systems.HERO_VISION_NODES),
   'vision.soldier': whole(systems.SOLDIER_VISION_NODES),
   'vision.cart': whole(systems.CART_VISION_NODES),

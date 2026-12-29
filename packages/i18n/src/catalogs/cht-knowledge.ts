@@ -470,7 +470,6 @@ export const chtKnowledge = {
         workPace: '工作速度',
         production: '生產加成',
         loadPenalty: '負重移動懲罰',
-        carryUnits: '搬運量',
         huntYield: '狩獵收穫',
         slaughterYield: '宰殺收穫',
         sight: '視野',
@@ -641,8 +640,8 @@ export const chtKnowledge = {
     },
     expCurve: {
       percent: '{value}%',
-      savedStrokes: '-{strokes}',
-      fewerStrokes: '減少敲擊',
+      pace: '×{times}',
+      paceAxis: '採集速度',
       mark: { one: '{points}次：{percent}%', few: '{points}次：{percent}%', many: '{points}次：{percent}%' },
     },
     leash: {
@@ -741,7 +740,8 @@ export const chtKnowledge = {
     homeLarder: '存糧',
     expPoints: '一般工作次數',
     expPercent: '經驗',
-    expStrokes: '減少敲擊（共10次）',
+    expPace: '採集、捕魚與建造的速度',
+    expTimes: '×{times}',
     expExtra: '額外產量',
     marketGood: '貨物',
     marketSale: '出售',

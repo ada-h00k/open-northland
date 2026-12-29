@@ -80,7 +80,7 @@ describe('the nations of the content', () => {
       // The thin content has no scout trade, so job 27 sees as far as any civilian without the trait.
       saracen: [
         'gearWeight: 100 > 50 better',
-        `sight: 27 ${CIVILIAN_VISION_NODES} > 36 better`,
+        `sight: 27 ${CIVILIAN_VISION_NODES} > 31 better`,
         'ground: work_well_00 0 > 1 better',
         'marchFatigue: 100 > 50 better',
         'mixedHerd: 16 0 > 1 better',
@@ -89,7 +89,6 @@ describe('the nations of the content', () => {
         'workPace: collector stone iron gold 100 > 150 better and more',
         'workPace: 7 100 > 125 better',
         'production: crockery 100 > 150 better',
-        'carryUnits: carrier 1 > 2 better',
       ],
     });
   });
