@@ -1,11 +1,12 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { mapBriefOf, Settler } from '../../../../src/components/index.js';
+import { aiControlEntity, ComputerStrategy, mapBriefOf, Settler } from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
 import { withinNodeRadius } from '../../../../src/nav/node-circle.js';
 import type { EnemyFire } from '../../../../src/systems/ai-shared/military/defence/index.js';
 import { ownedBuildings } from '../../../../src/systems/ai-shared/seat-roster.js';
 import { scheduledTowers } from '../../../../src/systems/computer-player/build-order/ground/front.js';
+import { towerRingSites } from '../../../../src/systems/computer-player/build-order/towers/tower-coverage.js';
 import {
   defenceCircleOf,
   defenceGain,
@@ -43,6 +44,7 @@ import {
   SEAT,
   SPEARMAN,
   STOCK_TOP_TYPE,
+  seatEconomy,
   TOWER_TYPE,
   VIKING,
 } from '../support.js';
@@ -194,30 +196,41 @@ describe('build-order tower and store coverage', () => {
     expect(shortOf()).toEqual([]);
   });
 
+  const RAID_MINUTES = 40;
+  const RAID_TICK = minutesToTicks(RAID_MINUTES);
+  /** {@link raidedFromEast} on a timer, so the raid is forecast at {@link RAID_TICK}. */
+  const raidForecast = (sim: Simulation, tick: number) => {
+    const SECONDS_PER_MINUTE = 60;
+    const ctx = raidedFromEast(sim, tick);
+    const goals = [{ opcode: 'TimeGone' as const, seconds: RAID_MINUTES * SECONDS_PER_MINUTE }];
+    return { ...ctx, missions: { missions: ctx.missions.missions.map((raid) => ({ ...raid, goals })) } };
+  };
+
   it('raises the towers a forecast attack wants wave by wave, from the tower lead before each', () => {
     const sim = aiSim();
     placeHq(sim);
     makeAiSeat(sim, SEAT);
     sim.step();
-    const RAID_MINUTES = 40;
-    const SECONDS_PER_MINUTE = 60;
-    const RAID_TICK = minutesToTicks(RAID_MINUTES);
-    const at = (tick: number) => {
-      const ctx = raidedFromEast(sim, tick);
-      const mission = ctx.missions.missions[0];
-      if (mission === undefined) throw new Error('setup: no raid');
-      // The raid fires on a timer, so it is forecast at its tick.
-      const timed = {
-        ...mission,
-        goals: [{ opcode: 'TimeGone' as const, seconds: RAID_MINUTES * SECONDS_PER_MINUTE }],
-      };
-      return scheduledTowers(sim.world, { ...ctx, missions: { missions: [timed] } }, SEAT);
-    };
+    const at = (tick: number) => scheduledTowers(sim.world, raidForecast(sim, tick), SEAT);
     expect(at(0)).toBe(0);
     expect(at(RAID_TICK - TOWER_LEAD_TICKS - 1)).toBe(0);
     expect(at(RAID_TICK - TOWER_LEAD_TICKS)).toBeGreaterThan(0);
     // The assumed peace end is the last deadline: past its lead nothing caps the ring.
     expect(at(ASSUMED_PEACE_TICKS - TOWER_LEAD_TICKS)).toBeNull();
+  });
+
+  it('opens more tower sites at once before a forecast attack than under a peace', () => {
+    const sim = aiSim();
+    placeHq(sim);
+    seatEconomy(sim, 'standard');
+    sim.step();
+    const carrier = aiControlEntity(sim.world, SEAT);
+    if (carrier === null) throw new Error('setup: no computer carrier');
+    const tick = RAID_TICK - TOWER_LEAD_TICKS;
+    sim.world.mut(carrier, ComputerStrategy).military.threatInTicks = TOWER_LEAD_TICKS;
+    expect(towerRingSites(sim.world, raidForecast(sim, tick), SEAT)).toBeGreaterThan(
+      towerRingSites(sim.world, ctxOf(sim, tick), SEAT),
+    );
   });
 
   describe('store coverage', () => {

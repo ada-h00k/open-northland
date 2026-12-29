@@ -12,6 +12,7 @@ import { seatBaseOf } from '../../base.js';
 import { computerProfileOf } from '../../difficulty.js';
 import { peaceDeadlineTick } from '../../military/deadline.js';
 import type { SiteSearch } from '../decision.js';
+import { scheduledTowers } from '../ground/front.js';
 import { grassBound } from '../ground/grass-reserve.js';
 import { seatSpotAcceptor } from '../ground/plots.js';
 import { buildReach } from '../ground/reach.js';
@@ -49,9 +50,10 @@ const TOWER_RING_SITES = 2;
 const DEFENCE_TOWER_RING_SITES = 3;
 
 /** How many tower sites a ring lane of `player`'s keeps open at once: a hard seat's one at a time until its
- *  peace ends (owner ruling: the economy first under peace, and not every tower at once). */
+ *  peace ends (owner ruling: the economy first under peace, and not every tower at once), but while its ring goes
+ *  by the schedule of scripted attacks. */
 export function towerRingSites(world: World, ctx: SystemContext, player: number): number {
-  if (computerProfileOf(world, player).guardsRoads)
+  if (computerProfileOf(world, player).guardsRoads && scheduledTowers(world, ctx, player) === null)
     return ctx.tick < peaceDeadlineTick(world, player) ? 1 : TOWER_RING_SITES;
   return seatDefenceFirst(world, ctx, player) ? DEFENCE_TOWER_RING_SITES : TOWER_RING_SITES;
 }
