@@ -74,9 +74,9 @@ const GREEK_FIRE = 62;
 const GREEK_FIRE_SHOTS = 3;
 /** An experience-raising good this suite appends. */
 const PARCHMENT = 64;
-/** The fixture woodcutter's wood track, and raw skill on it that reads 85 percent. */
+/** The fixture woodcutter's wood track, and raw skill on it that reads 95 percent. */
 const WOODCUTTER_WOOD_TRACK = 1;
-const SKILL_XP_AT_85_PCT = 21_600;
+const SKILL_XP_AT_95_PCT = 28_600;
 /** The fixture's carrier, whose carrying trains a general track that speeds no work. */
 const CARRIER_JOB = 36;
 /** The priest's trade, appended by this suite. */
@@ -799,12 +799,12 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(carried(recruit)).toEqual([MEAD, PARCHMENT]);
   });
 
-  it("hands no parchment past the player's experience limit, 80 percent until he sets another", () => {
+  it("hands no parchment past the player's experience limit, 90 percent until he sets another", () => {
     const sim = new Simulation({ seed: 1, content: parchmentContent(), map: grassMap(16, 6) });
     setNeedsEnabled(sim.world, false);
     const novice = ownedSettler(sim, 2, 2);
     const skilled = ownedSettler(sim, 2, 4);
-    sim.world.mut(skilled, SettlerProgress).skill = new Map([[WOODCUTTER_WOOD_TRACK, SKILL_XP_AT_85_PCT]]);
+    sim.world.mut(skilled, SettlerProgress).skill = new Map([[WOODCUTTER_WOOD_TRACK, SKILL_XP_AT_95_PCT]]);
     pileAt(sim, 12, 2, PARCHMENT, 5);
     grant(sim, PARCHMENT);
     const limit = (percent: number): void => {
@@ -816,9 +816,9 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     sim.run(2 * ERRAND_TICKS);
     expect([carries(novice), carries(skilled)]).toEqual([true, false]);
 
-    limit(90);
+    limit(97);
     sim.run(2 * ERRAND_TICKS);
-    expect(sim.assistantExperienceLimit(HUMAN_PLAYER)).toBe(90);
+    expect(sim.assistantExperienceLimit(HUMAN_PLAYER)).toBe(97);
     expect(carries(skilled)).toBe(true);
 
     limit(ASSISTANT_EXPERIENCE_LIMIT_MAX + 50);

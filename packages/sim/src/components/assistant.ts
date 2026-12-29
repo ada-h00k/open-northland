@@ -125,8 +125,9 @@ export function assistantWithheldGoods(
 }
 
 /** The experience percent from which the assistant hands a man no more experience raises, while his player
- *  names no other. Our rule: from about 86 percent a parchment teaches past mastery and is partly wasted. */
-export const DEFAULT_ASSISTANT_EXPERIENCE_LIMIT = 80;
+ *  names no other. Our rule: a parchment taken at 90 percent still pays for itself, though mastery cuts off about
+ *  half of what it would teach; closer to mastery it gives next to nothing. */
+export const DEFAULT_ASSISTANT_EXPERIENCE_LIMIT = 90;
 /** The inclusive range of that percent. The top one stops nobody who still learns. */
 export const ASSISTANT_EXPERIENCE_LIMIT_MIN = 1;
 export const ASSISTANT_EXPERIENCE_LIMIT_MAX = 100;
