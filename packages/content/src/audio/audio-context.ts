@@ -27,8 +27,9 @@ const SILENT_WAV = `data:audio/wav;base64,UklGRkYDAABXQVZFZm10IBAAAAABAAEAQB8AAE
 /** A clip played through this fast says the device is awake. On a healthy Windows laptop the first one of
  *  a page took 660 to 760 ms. */
 const AWAKE_MS = 2000;
-/** Chromium stops waiting for a device after about 10 s: one slower than that is asked again, this many
- *  times before the context is created all the same. */
+/** A clip not through by now gets a new one, since a stream can hang where the next one would play. */
+const TRY_MS = 10_000;
+/** After this many clips the context is created all the same. */
 const WAKE_TRIES = 5;
 
 /** Whether a page keeps the right to start sound past the gesture's own task, as Chromium's does: other
@@ -46,7 +47,10 @@ export async function outputDeviceAwake(): Promise<void> {
   for (let tries = 0; tries < WAKE_TRIES; tries++) {
     const startMs = performance.now();
     try {
-      await playThrough(new Audio(SILENT_WAV));
+      await Promise.race([
+        playThrough(new Audio(SILENT_WAV)),
+        new Promise((resolve) => setTimeout(resolve, TRY_MS)),
+      ]);
     } catch {
       return; // The context finds out by itself what the element may not play.
     }

@@ -12,7 +12,7 @@ function deviceAnswering(answersMs: number[]): { plays: number } {
       async play(): Promise<void> {
         const ms = answersMs[seen.plays++] ?? 0;
         if (ms < 0) throw new DOMException('no', 'NotAllowedError');
-        setTimeout(() => this.onended?.(), ms);
+        if (Number.isFinite(ms)) setTimeout(() => this.onended?.(), ms);
       }
     },
   );
@@ -35,8 +35,8 @@ describe('outputDeviceAwake', () => {
       return device.plays;
     };
     expect(await asked([700])).toBe(1);
-    expect(await asked([10_000, 6000, 200])).toBe(3);
+    expect(await asked([Number.POSITIVE_INFINITY, 6000, 200])).toBe(3);
     expect(await asked([-1])).toBe(1);
-    expect(await asked(Array.from({ length: 50 }, () => 10_000))).toBe(5);
+    expect(await asked(Array.from({ length: 50 }, () => Number.POSITIVE_INFINITY))).toBe(5);
   });
 });
