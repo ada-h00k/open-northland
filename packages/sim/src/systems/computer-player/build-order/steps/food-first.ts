@@ -105,6 +105,8 @@ const UPPER_DRUID_HUT = 'work_druid_01';
 
 const MINT = 'work_coin_mint';
 
+const DRYING_HOUSE = 'work_drying_house';
+
 /** The house that makes crossbows, of the nation that may. */
 const CROSSBOW_ARMORY = 'work_armory_01';
 
@@ -152,11 +154,13 @@ const HURRIED_KINDS: ReadonlySet<string> = new Set([...UPGRADED_KINDS, MINT]);
 const NOTHING_HURRIED: ReadonlySet<string> = new Set();
 
 /**
- * The {@link HURRIED_KINDS} the seat hurries, none where it is not fond of its special goods (`nationGoods`,
- * `../../difficulty.ts`): the upgrades of the houses that make its goods, whose three or four units were seen to
- * take four to nine game minutes while nobody works there, the crossbow's armoury where it may make one, and the
- * mint of a nation whose soldiers drill further on coins, since a mint's site was seen to stand open for ten to
- * forty.
+ * The {@link FOCUS_AFTER_CHAIN} kinds the seat hurries, none where it is not fond of its special goods
+ * (`nationGoods`, `../../difficulty.ts`): the upgrades of the houses that make its goods, whose three or four units
+ * were seen to take four to nine game minutes while nobody works there, the crossbow's armoury where it may make
+ * one, the mint of a nation whose soldiers drill further on coins, since a mint's site was seen to stand open for
+ * ten to forty, and the first drying house from the first unit of its bill on, unlike the other
+ * {@link FIRST_DRINK_KINDS}: over 17 seats it stood seven game minutes sooner, the first spice came six sooner and
+ * half as many spices more were dried by game minute 90, for as many births and people.
  */
 export function hurriedKinds(
   world: World,
@@ -166,7 +170,7 @@ export function hurriedKinds(
 ): ReadonlySet<string> {
   const nation = seatNation(world, player);
   if (!profile.nationGoods || nation === undefined) return NOTHING_HURRIED;
-  const hurried = new Set([UPPER_DRUID_HUT, ...OWN_TOP_HOUSES]);
+  const hurried = new Set([UPPER_DRUID_HUT, DRYING_HOUSE, ...OWN_TOP_HOUSES]);
   if (soldierDrillLimitOf(ctx.content, nation) !== undefined) hurried.add(MINT);
   const crossbow = goodTypeByContentId(ctx.content, 'crossbow')?.typeId;
   if (crossbow !== undefined && typeAllowed(world, ctx, player, nation, 'good', crossbow))
@@ -177,11 +181,11 @@ export function hurriedKinds(
 /** The kind of {@link FOCUS_AFTER_CHAIN} behind which a hard seat's towers take their turn. */
 const TOWERS_AFTER = 'barracks';
 
-/** The kinds of {@link FOCUS_AFTER_CHAIN} that make the seat's first drinks. They come ahead of the other sites
- *  only for the last {@link LAST_GOODS_UNITS} of their bill: on magiczny_las a brewery stood 12 game minutes one
- *  brick short while the bricks went to towers and homes, and coming first from their first unit on they held
- *  the builders off the home upgrades, for 8 % fewer births at game minute 60 on krwawa_rzeka and 3 % fewer on
- *  the four 1v1 maps. */
+/** The kinds of {@link FOCUS_AFTER_CHAIN} that make the seat's first drinks. Where the seat does not hurry them
+ *  ({@link hurriedKinds}) they come ahead of the other sites only for the last {@link LAST_GOODS_UNITS} of their
+ *  bill: on magiczny_las a brewery stood 12 game minutes one brick short while the bricks went to towers and homes,
+ *  and coming first from their first unit on they held the builders off the home upgrades, for 8 % fewer births at
+ *  game minute 60 on krwawa_rzeka and 3 % fewer on the four 1v1 maps. */
 const FIRST_DRINK_KINDS: ReadonlySet<string> = new Set([
   'work_herb_hut',
   'work_brewery',
@@ -278,7 +282,12 @@ export function focusChainSite(
       if (tower !== null) return tower;
     }
     if (kind === null || kind.stands || kind.site === null) continue;
-    if (FIRST_DRINK_KINDS.has(id) && unitsMissing(world, ctx, kind.site) > LAST_GOODS_UNITS) continue;
+    if (
+      FIRST_DRINK_KINDS.has(id) &&
+      !hurried.has(id) &&
+      unitsMissing(world, ctx, kind.site) > LAST_GOODS_UNITS
+    )
+      continue;
     return kind.site;
   }
   return null;

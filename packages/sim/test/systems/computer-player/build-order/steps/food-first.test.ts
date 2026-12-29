@@ -34,6 +34,7 @@ const DRUID_TYPE = 90;
 const TEMPLE_TYPE = 91;
 const UPPER_DRUID_TYPE = 92;
 const MINT_TYPE = 93;
+const DRYING_HOUSE_TYPE = 94;
 const base = aiContent();
 /** The units of the brewery's one-good bill. */
 const BREWERY_BILL_UNITS = 5;
@@ -64,6 +65,12 @@ const content = parseContentSet(
         id: 'work_coin_mint',
         kind: 'workplace',
         construction: [{ goodType: STONE, amount: 1 }],
+      },
+      {
+        typeId: DRYING_HOUSE_TYPE,
+        id: 'work_drying_house',
+        kind: 'workplace',
+        construction: [{ goodType: STONE, amount: BREWERY_BILL_UNITS }],
       },
       {
         typeId: TEMPLE_TYPE,
@@ -151,6 +158,12 @@ describe('focusChainSite', () => {
     expect(focusOf(sim)).toBeNull();
     expect(focusOf(sim, new Set(['work_coin_mint']))).toBe(entityOfBuilding(sim, MINT_TYPE));
     expect(focusOf(sim, new Set(['work_druid_01', 'work_coin_mint']))).toBe(hut);
+  });
+
+  it('names the drying house ahead of the druid hut from its first unit on a seat that hurries it', () => {
+    const sim = seatWithSites([DRUID_TYPE, DRYING_HOUSE_TYPE]);
+    expect(focusOf(sim)).toBe(entityOfBuilding(sim, DRUID_TYPE));
+    expect(focusOf(sim, new Set(['work_drying_house']))).toBe(entityOfBuilding(sim, DRYING_HOUSE_TYPE));
   });
 
   it('names the brewery ahead of the druid hut only once two units of its bill are left to bring', () => {
