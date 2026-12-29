@@ -17,9 +17,16 @@ describe('joinUnits', () => {
   });
 
   it('makes a whole unit of two opened ones and leaves what is over', () => {
-    const joined = joinUnits(opened(4, 60), opened(1, 50));
+    const joined = joinUnits(opened(4, 60), opened(1, 70));
     expect(joined.amount).toBe(5);
-    expect(leftPct(joined)).toBe(10);
+    expect(leftPct(joined)).toBe(30);
+  });
+
+  it('loses what is over when it is under a fifth of a unit', () => {
+    expect(joinUnits(opened(4, 60), opened(1, 50))).toEqual(whole(4));
+    expect(joinUnits(opened(1, 60), opened(1, 59))).toEqual(whole(1));
+    const fifth = joinUnits(opened(1, 60), opened(1, 60));
+    expect([fifth.amount, leftPct(fifth)]).toEqual([2, 20]);
   });
 
   it('makes one opened unit of two that do not fill a whole', () => {

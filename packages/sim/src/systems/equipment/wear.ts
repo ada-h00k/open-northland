@@ -4,6 +4,7 @@ import {
   Equipment,
   type EquipmentSlot,
   hasMissionBehaviour,
+  KEPT_USES_PCT,
   ownerOf,
   PathFollow,
   recordGearDiscarded,
@@ -32,9 +33,7 @@ export function usesLeftOf(uses: number, degreeOfUse: Fixed): number {
   return Math.ceil((uses * (ONE - degreeOfUse)) / ONE);
 }
 
-/** A unit leaving its bearer with less than this percent of its rated uses is lost: our rule, so nobody walks
- *  for scraps. */
-export const KEPT_USES_PCT = 20;
+export { KEPT_USES_PCT };
 
 /** Whether a unit is worth keeping once it leaves its bearer: unused, or with {@link KEPT_USES_PCT} of its
  *  rated uses left. */

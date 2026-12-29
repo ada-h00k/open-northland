@@ -157,7 +157,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'A new weapon changes the kind of soldier at once. With the weapon removed, he becomes a plain [[job:soldier_unarmed|Soldier]].',
             'A part-used item keeps its wear. Replaced or taken off, it goes back to the store, and when its owner dies it lies on the ground. With less than {{gear.keptPct}}% left, it is lost.',
-            'In a store or a pile on the ground, part-used items of one good add up: two worn pairs of Shoes can make a new one, and what is over stays as a worn pair. People take whole items first. Workshops, building and trade use whole ones only.',
+            'In a store or a pile on the ground, part-used items of one good add up: two worn pairs of Shoes can make a new one, and what is over stays as a worn pair, or is lost under {{gear.keptPct}}%. People take whole items first. Workshops, building and trade use whole ones only.',
             "Weapons, armour and amulets don't wear out and always go back to the store.",
           ],
         },

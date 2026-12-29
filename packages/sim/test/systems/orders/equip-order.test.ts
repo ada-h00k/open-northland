@@ -771,20 +771,20 @@ describe('unequipGood - take off at the stow store, walk back', () => {
   it('stows a part-used good with its wear, joined with the opened unit on the shelf', () => {
     const sim = freshSim();
     const settler = ownedSettler(sim, 2, 2);
-    wear(sim, settler, { boots: { goodType: SHOES, usedPct: 40 } });
+    wear(sim, settler, { boots: { goodType: SHOES, usedPct: 30 } });
     const armoury = armouryAt(sim, 10, 2);
     sim.world.mut(armoury, Stockpile).amounts.set(SHOES, 1);
-    setOpenedDegree(sim.world, armoury, SHOES, usedPct(40));
+    setOpenedDegree(sim.world, armoury, SHOES, usedPct(30));
 
     sim.enqueueSetup({ kind: 'unequipGood', entity: settler, group: 'boots', slot: 0 });
     sim.run(ERRAND_TICKS);
 
     expect(sim.world.get(settler, Equipment).boots).toBeNull();
-    // Two pairs with 60% left make a whole one and one with 20% left, less the wear of the walk there.
+    // Two pairs with 70% left make a whole one and one with 40% left, less the wear of the walk there.
     expect(sim.world.get(armoury, Stockpile).amounts.get(SHOES)).toBe(2);
     const opened = openedDegreeAt(sim.world, armoury, SHOES);
-    expect(opened).toBeGreaterThanOrEqual(usedPct(80));
-    expect(opened).toBeLessThan(fx.add(usedPct(80), A_WALK_OF_WEAR));
+    expect(opened).toBeGreaterThanOrEqual(usedPct(60));
+    expect(opened).toBeLessThan(fx.add(usedPct(60), A_WALK_OF_WEAR));
   });
 
   it('destroys a nearly spent good where the settler stands instead of stowing it', () => {

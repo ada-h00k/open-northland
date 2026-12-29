@@ -110,7 +110,8 @@ describe('a ground heap', () => {
 
   it('takes a part-used unit beside the whole ones and joins it with its own', () => {
     expect(heapsAfterDrop(4, null, 60)).toEqual([[MAX_GROUND_STACK, 60]]);
-    expect(heapsAfterDrop(4, 60, 50)).toEqual([[MAX_GROUND_STACK, 10]]);
+    expect(heapsAfterDrop(4, 60, 70)).toEqual([[MAX_GROUND_STACK, 30]]);
+    expect(heapsAfterDrop(4, 60, 50)).toEqual([[4, null]]);
     expect(heapsAfterDrop(2, 30, 40)).toEqual([[2, 70]]);
   });
 

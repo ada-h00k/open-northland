@@ -19,15 +19,26 @@ export interface GoodUnits {
  *  rounded up, which over a tool's 100 uses adds up to a thousandth of a unit. */
 const JOIN_TOLERANCE = fx.div(ONE, fx.fromInt(512));
 
-/** `have` and `more` as one lot. Two opened units become one whole unit and what is left over, or a single
- *  opened one when they do not fill a whole. */
+/** A part-used unit with less than this percent of its rated uses left is lost once it leaves its bearer or is
+ *  what two joined ones leave over: our rule, so nobody walks for scraps. */
+export const KEPT_USES_PCT = 20;
+const PERCENT = 100;
+
+/** The degree of use past which what two joined units leave over is lost. */
+const MOST_USED_KEPT = fx.add(
+  fx.sub(ONE, fx.div(fx.fromInt(KEPT_USES_PCT), fx.fromInt(PERCENT))),
+  JOIN_TOLERANCE,
+);
+
+/** `have` and `more` as one lot. Two opened units become one whole unit and what is left over, unless that is
+ *  lost ({@link KEPT_USES_PCT}), or a single opened one when they do not fill a whole. */
 export function joinUnits(have: GoodUnits, more: GoodUnits): GoodUnits {
   const amount = have.amount + more.amount;
   if (have.degreeOfUse === ZERO || more.degreeOfUse === ZERO) {
     return { amount, degreeOfUse: have.degreeOfUse === ZERO ? more.degreeOfUse : have.degreeOfUse };
   }
   const used = fx.add(have.degreeOfUse, more.degreeOfUse);
-  if (used < fx.sub(ONE, JOIN_TOLERANCE)) return { amount, degreeOfUse: used };
+  if (used <= MOST_USED_KEPT) return { amount, degreeOfUse: used };
   const over = fx.sub(used, ONE);
   return { amount: amount - 1, degreeOfUse: over <= JOIN_TOLERANCE ? ZERO : over };
 }
