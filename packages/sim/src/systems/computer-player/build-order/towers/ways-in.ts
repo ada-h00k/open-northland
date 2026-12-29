@@ -167,13 +167,8 @@ function closing(nodes: readonly HalfCellNode[], straight: readonly HalfCellNode
   return spots;
 }
 
-const nodesByField = new WeakMap<MarchField, readonly NodeId[]>();
-
-/** The nodes a march from `field`'s seed reaches within the rings' depth, in map order: read off once per
- *  base, since each enemy's road picks its way in out of them. */
+/** The nodes a march from `field`'s seed reaches within the rings' depth, in map order. */
 function nodesAround(terrain: TerrainGraph, field: MarchField): readonly NodeId[] {
-  const held = nodesByField.get(field);
-  if (held !== undefined) return held;
   const nodes: NodeId[] = [];
   const { x, y } = terrain.coordsOf(field.seed);
   const span = Math.ceil(FARTHEST_RING / SHORTEST_STEP);
@@ -185,7 +180,6 @@ function nodesAround(terrain: TerrainGraph, field: MarchField): readonly NodeId[
         nodes.push(node);
     }
   }
-  nodesByField.set(field, nodes);
   return nodes;
 }
 
