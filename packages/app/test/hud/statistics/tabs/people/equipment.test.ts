@@ -88,8 +88,8 @@ describe('gearRows', () => {
   });
 
   it('counts nobody past the experience limit as lacking a parchment', () => {
-    const novice = person('worker', job('joiner'));
-    const skilled = { ...person('worker', job('joiner')), underExperienceLimit: false };
+    const novice = person('worker', job('collector'));
+    const skilled = { ...person('worker', job('collector')), underExperienceLimit: false };
     const rows = gearRows(content, index, [novice, skilled], () => true);
     expect(rowOf(rows, `misc:${good('parchment')}`)?.lacking).toEqual([novice.id]);
   });
