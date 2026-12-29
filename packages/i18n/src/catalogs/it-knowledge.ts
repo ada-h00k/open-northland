@@ -431,7 +431,7 @@ export const itKnowledge = {
             'L’esercitazione nella Caserma dà ai loro soldati più esperienza che agli altri, e solo loro possono raggiungere così quella piena. In combattimento imparano invece più lentamente, perciò spendi le Monete nell’esercitazione prima di attaccare.',
             'Solo tra i Bizantini un lavoratore può affinare il suo mestiere nella Scuola. La maggior parte dell’esperienza la ottiene lì, il resto lavorando.',
             'I sacerdoti di un tempio bizantino offrono monete per i [[article:rites|riti]]. La Cura Divina fa sopravvivere ogni soldato a un colpo mortale, e l’Età dell’Oro aumenta la produzione di tutte le botteghe.',
-            'Con la Spada lunga feriscono di più i nemici in Cotta di maglia e Armatura di piastre, e solo i loro arcieri incendiano le frecce con il Fuoco greco. Al posto della Catapulta comune costruiscono la Catapulta bizantina: è più veloce, infligge più danni e lancia proiettili infuocati.',
+            'Con la Spada lunga feriscono di più i nemici in Tunica, Cotta di maglia e Armatura di piastre, e solo i loro arcieri incendiano le frecce con il Fuoco greco. Al posto della Catapulta comune costruiscono la Catapulta bizantina: è più veloce, infligge più danni e lancia proiettili infuocati.',
             'Per un figlio serve loro più cibo, perciò all’inizio mancano persone sia per il lavoro sia per l’esercito.',
             'Costantinopoli era famosa per le sue mura possenti, e gli edifici bizantini sono in media i più resistenti di tutti. Occupano però di gran lunga più spazio di tutti, e su una mappa stretta il terreno finisce presto.',
           ],

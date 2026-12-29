@@ -235,8 +235,8 @@ const JAVELIN_THROWN = {
 /**
  * The throwing axe, our item and our balance: a lighter throw than the javelin, meant to open a fight and
  * to catch whoever flees. A soldier who carries it throws at an enemy 2 to 6 map points off, outside his own
- * weapon's reach, and one axe in a slot is six throws. Its blow is about a third of the javelin's on every
- * armor; its sounds are the javelin's.
+ * weapon's reach, and one axe in a slot is six throws. Its blow is about a third of the javelin's, a little less
+ * on metal; its sounds are the javelin's.
  *
  * Every hit on a survivor stuns him for {@link THROWING_AXE_STUN_SECONDS}, while the thrower closes in. Measured
  * headless on real content from 4 map points behind a bowman walking away: the first blow of a short sword or

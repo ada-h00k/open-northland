@@ -432,7 +432,7 @@ export const deKnowledge = {
             'Das Exerzieren in der Kaserne gibt ihren Soldaten mehr Erfahrung als anderen, und nur sie erreichen so die volle. Im Kampf lernen sie dafür langsamer, gib deine Münzen also fürs Exerzieren aus, bevor du angreifst.',
             'Nur bei den Byzantinern kann ein Arbeiter sein Handwerk in der Schule verfeinern. Den größten Teil der Erfahrung bekommt er dort, den Rest bei der Arbeit.',
             'Priester in einem byzantinischen Tempel opfern Münzen für [[article:rites|Riten]]. Die Göttliche Obhut lässt jeden Soldaten einen tödlichen Hieb überleben, und das Goldene Zeitalter steigert die Produktion aller Werkstätten.',
-            'Mit dem Langschwert verwunden sie Feinde in Kettenhemd und Plattenrüstung schwerer, und nur ihre Bogenschützen zünden Pfeile mit Griechischem Feuer an. Statt des gewöhnlichen Katapults bauen sie das Byzantinische Katapult: Es ist schneller, richtet mehr Schaden an und schleudert brennende Geschosse.',
+            'Mit dem Langschwert verwunden sie Feinde in Waffenrock, Kettenhemd und Plattenrüstung schwerer, und nur ihre Bogenschützen zünden Pfeile mit Griechischem Feuer an. Statt des gewöhnlichen Katapults bauen sie das Byzantinische Katapult: Es ist schneller, richtet mehr Schaden an und schleudert brennende Geschosse.',
             'Ein Kind braucht bei ihnen mehr Nahrung, darum fehlen ihnen am Anfang Leute für die Arbeit und fürs Heer.',
             'Konstantinopel war für seine mächtigen Mauern berühmt, und byzantinische Gebäude sind im Schnitt die robustesten von allen. Sie brauchen aber mit Abstand am meisten Platz, und auf einer engen Karte geht dir dafür bald das Gelände aus.',
           ],
