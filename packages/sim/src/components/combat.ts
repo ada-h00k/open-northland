@@ -208,7 +208,7 @@ export const Projectile = defineComponent<{
    *  terrain classes and never sees the landscape under the landing node. */
   missSounds: Readonly<Record<string, number>>;
   munitionType: number;
-  /** A carried good thrown, not an arrow: nobody blocks or dodges it. */
+  /** A carried good thrown, not an arrow: nobody blocks or dodges it, and it draws from the hand. */
   thrown?: true | undefined;
   /** Ticks a person or an animal the shot strikes and leaves alive stands stunned. */
   stunTicks?: number | undefined;
@@ -221,8 +221,8 @@ export const Projectile = defineComponent<{
   aimY: Fixed;
   /** The building the shot left from, a defence-mode one or its archer's tower, read only by the render. */
   cover: Entity | null;
-  /** The tick the string was loosed on. The drawn flight rests at the bow through it and reaches the aim
-   *  the tick before {@link landTick}. */
+  /** The tick the string was loosed on. The drawn flight rests at the bow through it, a thrown good's sets
+   *  out on it, and reaches the aim the tick before {@link landTick}. */
   launchTick: number;
   /** The tick the shot comes down and strikes: {@link launchTick} plus its flight time. */
   landTick: number;
@@ -244,7 +244,6 @@ export const Projectile = defineComponent<{
     'blowShare',
     'frostOnHitPct',
     'missSounds',
-    'thrown',
     'stunTicks',
   ],
 });

@@ -3,8 +3,10 @@ import { hullHeading, WATER_PLANE_SQUASH } from '../../effects/wake.js';
 import { tileToScreen } from '../../projection/index.js';
 import { readNumField } from '../../snapshot/index.js';
 import {
+  facingTowardTile,
   type PlayedJobOf,
   readBuildingLook,
+  readFacing,
   readPlayedJob,
   readProjectileCover,
   readProjectileSiege,
@@ -15,7 +17,7 @@ import {
   BOW_LAUNCH_HEIGHT_PX,
   COVER_LAUNCH_HEIGHT_PX,
   type ShotLaunch,
-  THROW_LAUNCH,
+  throwLaunch,
 } from './arc.js';
 
 // A shot loosed from a building or a deck leaves from a spot of its own on the firing level or along the
@@ -108,8 +110,10 @@ export function deckLaunch(point: number, toAim: { x: number; y: number }, sprea
 export interface ShotShape {
   readonly length: number;
   readonly thickness: number;
-  /** A missile thrown by hand: it leaves the raised arm and flies a flat arc. */
-  readonly thrown?: true;
+  /** A missile thrown by hand, which flies a flat arc: where its middle lies as a thrower on the ground lets
+   *  it go, in screen px off his draw anchor (+y down), per render facing `0 SW, 1 W, 2 NW, 3 NE, 4 E, 5 SE,
+   *  6 S, 7 N`. */
+  readonly thrownFrom?: readonly { readonly x: number; readonly y: number }[];
   /** The lob's peak as a fraction of the chord ({@link ShotLaunch.peakFraction}) of a missile loosed from
    *  the hand or a deck; absent, the arrow's. */
   readonly peakFraction?: number;
@@ -184,15 +188,36 @@ export function shotLookOf(
   const to = tileToScreen(aim.x, aim.y);
   const shape = resolveShape(ctx, components);
   const launch = resolveLaunch(ctx, components, { x: to.x - from.x, y: to.y - from.y }, launchSpread(ref));
-  const look: ShotLook = { launch: shapedLaunch(launch, shape), shape };
+  const spot =
+    launch === BOW_LAUNCH ? shape?.thrownFrom?.[throwerFacing(ctx, components, origin, aim)] : undefined;
+  const look: ShotLook = {
+    launch: spot === undefined ? shapedLaunch(launch, shape) : throwLaunch(spot),
+    shape,
+  };
   ctx.held?.hold(ref, launchTick, look);
   return look;
 }
 
-/** `launch` as a missile of `shape` leaves it: a throw off the raised arm, a flatter shot on its own lob and,
- *  from a shooter who stands in view, from its own height. */
+/** The S facing, a thrower's when he stands on his mark. */
+const FACING_SOUTH = 6;
+
+/** The facing the thrower of a missile loosed from `origin` draws with: the one he turned to as he drew back,
+ *  which a missile thrown ahead of a walking target does not fly along, or toward `aim` once he is gone. */
+function throwerFacing(
+  ctx: LaunchContext,
+  components: Readonly<Record<string, unknown>>,
+  origin: { x: number; y: number },
+  aim: { x: number; y: number },
+): number {
+  const source = readNumField(components, 'Projectile', 'source');
+  const thrower = source === undefined ? undefined : entityById(ctx.snapshot, source)?.components;
+  const drawn = thrower === undefined ? undefined : readFacing(thrower, ctx.snapshot.tick);
+  return drawn ?? facingTowardTile(origin, aim) ?? FACING_SOUTH;
+}
+
+/** `launch` as a missile of `shape` leaves it: a flatter shot on its own lob and, from a shooter who stands
+ *  in view, from its own height. */
 function shapedLaunch(launch: ShotLaunch, shape: ShotShape | undefined): ShotLaunch {
-  if (shape?.thrown === true && launch === BOW_LAUNCH) return THROW_LAUNCH;
   if (shape?.peakFraction === undefined && shape?.launchHeight === undefined) return launch;
   const { peakFraction = launch.peakFraction, launchHeight = BOW_LAUNCH_HEIGHT_PX } = shape;
   return {

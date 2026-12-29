@@ -144,4 +144,52 @@ describe('shot launch', () => {
     expect(liftHalfway(12, BOLT)).toBeLessThan(liftHalfway(12, 1));
     expect(liftHalfway(11, BOLT)).toBeLessThan(liftHalfway(11, 1));
   });
+
+  it('sends a thrown good off from the hand of the facing its thrower draws, moving on its launch tick', () => {
+    const LAUNCH_TICK = 10;
+    const FLIGHT_TICKS = 4;
+    const EAST_FACING = 4;
+    const hands = Array.from({ length: 8 }, (_, facing) => ({ x: 10 * facing, y: -20 - facing }));
+    const start = { x: ONE, y: 5 * ONE };
+    // He drew back at a man to the east who walks off south, so the missile flies south of where he looks.
+    const LOOKS_EAST = 0;
+    const thrower = entity(40, 1, 5, {
+      Settler: { tribe: 1 },
+      WalkFacing: { direction: LOOKS_EAST, target: LOOKS_EAST },
+    });
+    const drawnAt = (tick: number, thrown: boolean, flightTicks = FLIGHT_TICKS) => {
+      const Projectile = {
+        source: 40,
+        munitionType: 5,
+        originX: start.x,
+        originY: start.y,
+        aimX: 3 * ONE,
+        aimY: 13 * ONE,
+        cover: null,
+        impact: null,
+        launchTick: LAUNCH_TICK,
+        landTick: LAUNCH_TICK + flightTicks,
+        ...(thrown ? { thrown: true } : {}),
+      };
+      const snapshot = snapshotOf([thrower, { id: 42, components: { Projectile } }], tick);
+      const item = collectSpriteScene(snapshot, {
+        shotShapes: () => ({ length: 1, thickness: 1, thrownFrom: hands }),
+      }).items.find((d) => d.ref === 42);
+      if (item === undefined) throw new Error('the shot is not drawn');
+      return item;
+    };
+    const feet = tileToScreen(1, 5);
+    const aim = tileToScreen(3, 13);
+    const hand = hands[EAST_FACING];
+    const loosed = drawnAt(LAUNCH_TICK, true);
+    expect(loosed.releasedFrom).toEqual({ x: feet.x + (hand?.x ?? 0), y: feet.y + (hand?.y ?? 0) });
+    const step = (aim.x - (loosed.releasedFrom?.x ?? 0)) / FLIGHT_TICKS;
+    expect(loosed.x).toBeCloseTo((loosed.releasedFrom?.x ?? 0) + step);
+    expect(drawnAt(LAUNCH_TICK + 1, true).x).toBeCloseTo(loosed.x + step);
+    expect(drawnAt(LAUNCH_TICK + 1, true).releasedFrom).toBeUndefined();
+    expect(drawnAt(LAUNCH_TICK + FLIGHT_TICKS - 1, true).x).toBeCloseTo(aim.x);
+    // The shortest throw strikes on the next tick, so its launch tick flies the whole way.
+    expect(drawnAt(LAUNCH_TICK, true, 1).x).toBeCloseTo(aim.x);
+    expect(drawnAt(LAUNCH_TICK, false).releasedFrom).toBeUndefined();
+  });
 });

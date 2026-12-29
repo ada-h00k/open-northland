@@ -5,8 +5,9 @@ import {
   BOLT_SHAPE,
   DEFAULT_ARROW_SHAPE,
   JAVELIN_ARROW_SHAPE,
+  JAVELIN_SHAPE,
   THROWING_AXE_ARROW_SHAPE,
-  THROWN_SHAPE,
+  THROWING_AXE_SHAPE,
 } from '../catalog/arrow-shapes.js';
 import {
   MUNITION_ARROW,
@@ -21,8 +22,8 @@ import { particleRef } from './particles.js';
  *  pack, and `arrow` where the pack has none and its arrow stands in. */
 const MUNITION_SHAPES: ReadonlyMap<number, { readonly drawn: ShotShape; readonly arrow: ShotShape }> =
   new Map([
-    [MUNITION_JAVELIN, { drawn: THROWN_SHAPE, arrow: JAVELIN_ARROW_SHAPE }],
-    [MUNITION_THROWING_AXE, { drawn: THROWN_SHAPE, arrow: THROWING_AXE_ARROW_SHAPE }],
+    [MUNITION_JAVELIN, { drawn: JAVELIN_SHAPE, arrow: JAVELIN_ARROW_SHAPE }],
+    [MUNITION_THROWING_AXE, { drawn: THROWING_AXE_SHAPE, arrow: THROWING_AXE_ARROW_SHAPE }],
     [MUNITION_BOLT, { drawn: BOLT_SHAPE, arrow: BOLT_ARROW_SHAPE }],
   ]);
 

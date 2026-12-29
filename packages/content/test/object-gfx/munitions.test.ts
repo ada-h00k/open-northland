@@ -122,8 +122,10 @@ describe('shot shapes', () => {
     const drawn = shotShapeLookup({
       particles: [...(ir.particles ?? []), particle(5, { name: 'throwing_axe', munitionType: AXE })],
     });
-    expect(drawn(1, 40, AXE)).toEqual({ length: 1, thickness: 1, thrown: true });
-    expect(drawn(1, 40, JAVELIN).thrown).toBe(true);
+    const FACINGS = 8;
+    expect(drawn(1, 40, AXE)).toMatchObject({ length: 1, thickness: 1 });
+    expect(drawn(1, 40, AXE).thrownFrom).toHaveLength(FACINGS);
+    expect(drawn(1, 40, JAVELIN).thrownFrom).toHaveLength(FACINGS);
     expect(drawn(1, 40, JAVELIN)).not.toEqual(drawn(1, 40, AXE));
   });
 

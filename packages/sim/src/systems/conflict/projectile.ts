@@ -63,7 +63,7 @@ export const projectileSystem: System = (world, ctx) => {
   for (let i = 0; i < shots.length; i++) {
     const p = shots[i] as Entity;
     const proj = world.get(p, Projectile);
-    // A shot loosed this tick rests at its launch point through it, whatever its flight time.
+    // A shot loosed this tick never lands on it, whatever its flight time.
     if (proj.launchTick === ctx.tick || ctx.tick < proj.landTick) continue;
     land(world, ctx, p, proj, pendingReactions);
   }

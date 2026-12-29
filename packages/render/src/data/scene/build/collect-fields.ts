@@ -1,6 +1,7 @@
 import { components as simComponents, type WorldSnapshot } from '@open-northland/sim';
 import type { FogGhost, GhostSource } from '../../fog/index.js';
 import { isVisible, ONE, tileToScreen, type Viewport } from '../../projection/index.js';
+import { readNumField } from '../../snapshot/index.js';
 import { type ElevationField, terrainLiftAt } from '../../terrain/index.js';
 import { drawPassOf, spriteDepth } from '../depth.js';
 import { type MutableDrawItem, type MutableSpriteDrawItem, newDrawItem } from '../draw-item.js';
@@ -38,6 +39,7 @@ import {
   readProjectileOrigin,
   readProjectilePoisoned,
   readProjectileSiege,
+  readProjectileThrown,
   readRagePhase,
   readScriptedLook,
   readSettlerTribe,
@@ -245,7 +247,7 @@ export function pushEffectItems(
 
 /**
  * Put projectile `ref` on its stable projected release chord from where it leaves, point it along the arc,
- * and return its ballistic height in screen px.
+ * and return its ballistic height in screen px over the ground at `current`.
  */
 export function assignProjectileArc(
   item: MutableDrawItem,
@@ -253,6 +255,7 @@ export function assignProjectileArc(
   components: Readonly<Record<string, unknown>>,
   current: { x: number; y: number },
   launch: LaunchContext,
+  elevation: ElevationField | undefined,
 ): number {
   const to = readProjectileAim(components);
   const from = readProjectileOrigin(components);
@@ -267,6 +270,13 @@ export function assignProjectileArc(
   if (look?.shape !== undefined) item.shotShape = look.shape;
   const munition = readProjectileMunition(components);
   if (munition !== null) item.munition = munition;
+  const launchTick = readNumField(components, 'Projectile', 'launchTick');
+  if (launchTick !== undefined) item.launchTick = launchTick;
+  if (launchTick === launch.snapshot.tick && readProjectileThrown(components)) {
+    const start = projectileArc(origin, aim, origin, look.launch);
+    const ground = terrainLiftAt(elevation, origin.x, origin.y);
+    item.releasedFrom = { x: start.x, y: start.y - start.lift - ground };
+  }
   if (readProjectileSiege(components)) item.siege = true;
   if (readProjectilePoisoned(components)) item.poison = 1;
   return arc.lift;

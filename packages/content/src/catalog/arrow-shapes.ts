@@ -13,12 +13,50 @@ const ARROW_SHAPE_BY_ID: Readonly<Record<string, ShotShape>> = {
   hero_bow: LONG_ARROW,
 };
 
-/** A thrown good as its own sprite draws it, on the flat arc of a throw. */
-export const THROWN_SHAPE: ShotShape = { length: 1, thickness: 1, thrown: true };
+/** Where the middle of the javelin and the balance point of the throwing axe lie in the last frame the hand
+ *  holds them ({@link ShotShape.thrownFrom}): measured on the drawn throws, within a few px. The throws draw S
+ *  as SE, and N as NE; two of the five nations draw it as NW, a few px off for the axe and a hand's breadth
+ *  for the javelin. */
+const JAVELIN_THROWN_FROM: ShotShape['thrownFrom'] = [
+  { x: -19, y: -23 },
+  { x: -21, y: -34 },
+  { x: -3, y: -40 },
+  { x: 16, y: -35 },
+  { x: 20, y: -26 },
+  { x: 4, y: -19 },
+  { x: 4, y: -19 },
+  { x: 16, y: -35 },
+];
+const THROWING_AXE_THROWN_FROM: ShotShape['thrownFrom'] = [
+  { x: -16, y: -30 },
+  { x: -10, y: -38 },
+  { x: 8, y: -32 },
+  { x: 13, y: -37 },
+  { x: 15, y: -29 },
+  { x: 0, y: -25 },
+  { x: 0, y: -25 },
+  { x: 13, y: -37 },
+];
+
+/** The thrown goods as their own sprites draw them. */
+export const JAVELIN_SHAPE: ShotShape = { length: 1, thickness: 1, thrownFrom: JAVELIN_THROWN_FROM };
+export const THROWING_AXE_SHAPE: ShotShape = {
+  length: 1,
+  thickness: 1,
+  thrownFrom: THROWING_AXE_THROWN_FROM,
+};
 /** The javelin of a pack without its sprite, drawn with its arrow. */
-export const JAVELIN_ARROW_SHAPE: ShotShape = { length: 1.9, thickness: 1.4, thrown: true };
+export const JAVELIN_ARROW_SHAPE: ShotShape = {
+  length: 1.9,
+  thickness: 1.4,
+  thrownFrom: JAVELIN_THROWN_FROM,
+};
 /** The throwing axe of a pack without its sprite, drawn with its arrow: short and thick. */
-export const THROWING_AXE_ARROW_SHAPE: ShotShape = { length: 0.7, thickness: 1.6, thrown: true };
+export const THROWING_AXE_ARROW_SHAPE: ShotShape = {
+  length: 0.7,
+  thickness: 1.6,
+  thrownFrom: THROWING_AXE_THROWN_FROM,
+};
 
 /** How much of its way a bolt lobs: a tenth of an arrow's arc, so it reads as a straight, hard shot. Tuned
  *  by eye. */

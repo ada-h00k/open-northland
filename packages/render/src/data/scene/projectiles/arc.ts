@@ -35,12 +35,8 @@ export const BOW_LAUNCH_HEIGHT_PX = 26;
  */
 export const SHOT_STRIKE_HEIGHT_PX = 16;
 
-/**
- * The height (screen px) a thrown missile leaves the hand at, the thrower's arm raised over his
- * shoulder, and its peak as a fraction of the chord: a throw flies nearly straight. Drawn-look
- * approximations.
- */
-export const THROW_LAUNCH_HEIGHT_PX = 32;
+/** A thrown missile's peak as a fraction of the chord: a throw flies nearly straight. A drawn-look
+ *  approximation. */
 export const THROW_ARC_PEAK_FRACTION = 0.035;
 
 /** Where a drawn shot leaves from: screen px off its release point's projection on the ground plane, which
@@ -58,14 +54,11 @@ export interface ShotLaunch {
 /** A shot from a bowman standing on the ground. */
 export const BOW_LAUNCH: ShotLaunch = { dx: 0, dy: 0, height: BOW_LAUNCH_HEIGHT_PX, falls: false };
 
-/** A missile thrown by a man standing on the ground. */
-export const THROW_LAUNCH: ShotLaunch = {
-  dx: 0,
-  dy: 0,
-  height: THROW_LAUNCH_HEIGHT_PX,
-  falls: false,
-  peakFraction: THROW_ARC_PEAK_FRACTION,
-};
+/** A missile thrown by a man standing on the ground, whose hand lets it go at `spot`: screen px off his
+ *  draw anchor, +y down. */
+export function throwLaunch(spot: { readonly x: number; readonly y: number }): ShotLaunch {
+  return { dx: spot.x, dy: 0, height: -spot.y, falls: false, peakFraction: THROW_ARC_PEAK_FRACTION };
+}
 
 /** Height above the ground in screen px, riding the lift draw channel and never the depth key, plus the
  *  arrow's rotation in radians, tangent to the arc. */

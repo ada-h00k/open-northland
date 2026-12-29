@@ -100,13 +100,16 @@ describe('resolveLayers - an arrow drawn at its shot shape', () => {
     expect(south?.[0]?.stretch?.along).toBeCloseTo(Math.PI / 2);
   });
 
-  it('turns a spinning shot through its heading frames twice a second, never stretched', () => {
-    const at = (tick: number) => resolveLayers(sheet, shot({ munition: AXE, shotShape: long }), tick)?.[0];
+  it('turns a spinning shot twice a second from the pose it left the hand in, never stretched', () => {
+    const LAUNCH_TICK = 7;
+    const spinning = shot({ munition: AXE, shotShape: long, launchTick: LAUNCH_TICK });
+    const at = (flown: number) => resolveLayers(sheet, spinning, LAUNCH_TICK + flown)?.[0];
     const ticksPerTurn = TICKS_PER_SECOND / 2;
     const eastFrames = axeBobs.slice(EAST_VALENCY * SPIN, EAST_VALENCY * SPIN + SPIN);
-    expect(at(0)?.frame.x).toBe(eastFrames[0]);
-    expect(at(ticksPerTurn / 2)?.frame.x).toBe(eastFrames[SPIN / 2]);
-    expect(at(ticksPerTurn)?.frame.x).toBe(eastFrames[0]);
+    const headUp = (SPIN * 3) / 4;
+    expect(at(0)?.frame.x).toBe(eastFrames[headUp]);
+    expect(at(ticksPerTurn / 2)?.frame.x).toBe(eastFrames[headUp - SPIN / 2]);
+    expect(at(ticksPerTurn)?.frame.x).toBe(eastFrames[headUp]);
     expect(at(0)?.stretch).toBeUndefined();
   });
 });

@@ -43,6 +43,9 @@ export function particleFrame(ref: ParticleRef, age: number, valency = 0): numbe
 
 /** Turns a second a spinning shot makes in flight. Our presentation. */
 const SHOT_SPIN_TURNS_PER_SECOND = 2;
+/** The part of its turn a spinning shot leaves the hand at: a spin's first frame has the haft pointing ahead
+ *  and the head going down, so three quarters on it stands head up and edge ahead, as the hand held it. */
+const SHOT_SPIN_START_TURN = 0.75;
 
 /** Whether a shot drawn with `ref` spins in flight: a directional sprite whose heading owns several
  *  frames, one turn of the missile round its own axis. */
@@ -50,12 +53,19 @@ export function spinsInFlight(ref: ParticleRef, valency: number): boolean {
   return ref.directional && (ref.valencies[valency]?.length ?? 0) > 1;
 }
 
-/** The frame a shot drawn with `ref` shows at `valency` and `tick` of the animation clock (sim ticks): a
- *  spinning one turns {@link SHOT_SPIN_TURNS_PER_SECOND} times a second whatever its frame count. */
-export function shotFrame(ref: ParticleRef, tick: number, valency: number): number | undefined {
+/** The frame a shot drawn with `ref` shows at `valency` and `tick` of the animation clock (sim ticks),
+ *  loosed on `launchTick`: a spinning one turns {@link SHOT_SPIN_TURNS_PER_SECOND} times a second whatever
+ *  its frame count, from the pose it left the hand in. */
+export function shotFrame(
+  ref: ParticleRef,
+  tick: number,
+  valency: number,
+  launchTick: number,
+): number | undefined {
   if (!spinsInFlight(ref, valency)) return particleFrame(ref, tick, valency);
   const frames = ref.valencies[valency]?.length ?? 1;
-  return particleFrame(ref, (tick * frames * SHOT_SPIN_TURNS_PER_SECOND) / TICKS_PER_SECOND, valency);
+  const turns = SHOT_SPIN_START_TURN + ((tick - launchTick) * SHOT_SPIN_TURNS_PER_SECOND) / TICKS_PER_SECOND;
+  return particleFrame(ref, turns * frames, valency);
 }
 
 /**

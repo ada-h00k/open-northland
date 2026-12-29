@@ -44,10 +44,16 @@ export function shotFlightTicks(launchTick: number, landTick: number): number {
   return Math.max(1, landTick - launchTick - 1);
 }
 
+/** Whether the shot is a carried good thrown by hand (`Projectile.thrown`). */
+export function readProjectileThrown(components: Readonly<Record<string, unknown>>): boolean {
+  return (components.Projectile as { thrown?: unknown } | undefined)?.thrown === true;
+}
+
 /**
  * Where a shot stands at snapshot `tick`, fixed-point like a `Position`: on its chord from the release
  * point to the aim, resting at the release point through its launch tick and reaching the aim the tick
- * before it lands. The sim keeps no place for a shot in flight; this is the one it is drawn at. Null when
+ * before it lands. A thrown good is a step on its way at its launch tick, which already draws the thrower's
+ * empty hand. The sim keeps no place for a shot in flight; this is the one it is drawn at. Null when
  * unreadable.
  */
 export function readProjectilePositionAt(
@@ -67,6 +73,10 @@ export function readProjectilePositionAt(
   ) {
     return null;
   }
-  const flown = clamp01((tick - launchTick) / shotFlightTicks(launchTick, landTick));
+  const flown = clamp01(
+    readProjectileThrown(components)
+      ? (tick + 1 - launchTick) / Math.max(1, landTick - launchTick)
+      : (tick - launchTick) / shotFlightTicks(launchTick, landTick),
+  );
   return { x: lerp(originX, aimX, flown), y: lerp(originY, aimY, flown) };
 }

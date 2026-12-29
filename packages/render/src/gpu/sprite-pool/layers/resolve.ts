@@ -353,7 +353,7 @@ function pushProjectileLayers(out: LayerBuffer, sheet: SpriteSheet, item: DrawIt
   if (ref === undefined || sheet.families?.[ref.layer] === undefined) return false;
   if (item.siege === true) return true;
   const valency = ref.directional ? headingValency(item.rotation ?? 0, ref.valencies.length) : 0;
-  const bob = shotFrame(ref, tick, valency);
+  const bob = shotFrame(ref, tick, valency, item.launchTick ?? 0);
   if (bob === undefined) return false;
   const layer = layeredLayerFor(sheet, 'projectile', { layer: ref.layer, bob });
   if (layer === null) return false;

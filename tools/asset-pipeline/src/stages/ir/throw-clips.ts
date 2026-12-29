@@ -21,18 +21,21 @@ const STORED_FACINGS = 6;
 const EVENT_ATTACK = 25;
 const EVENT_SOUND = 34;
 
-/** A throw the engine binds: its {@link THROW_CLIPS} row, the stem of the clip it names per tribe, and the
- *  clip frame the missile has left the hand on, measured on the viking body's drawn frames. */
+/** The last clip frame that draws the missile in the hand, the same in both throws, every facing and every
+ *  nation's body: measured on the drawn frames. The release is authored on it, since an event fires on the
+ *  tick that draws the frame after its own, here the first with an empty hand. */
+const LAST_HELD_FRAME = 13;
+
+/** A throw the engine binds: its {@link THROW_CLIPS} row and the stem of the clip it names per tribe. */
 interface EngineThrowClip {
   readonly atomicId: number;
   readonly sequence: string;
   readonly animation: string;
-  readonly releaseFrame: number;
 }
 
 const ENGINE_THROW_CLIPS: readonly EngineThrowClip[] = [
-  { ...THROW_CLIPS.spear, animation: 'soldier_throw', releaseFrame: 12 },
-  { ...THROW_CLIPS.axe, animation: 'soldier_axe_throw', releaseFrame: 14 },
+  { ...THROW_CLIPS.spear, animation: 'soldier_throw' },
+  { ...THROW_CLIPS.axe, animation: 'soldier_axe_throw' },
 ];
 
 type ThrowTribe = Pick<TribeType, 'typeId' | 'id' | 'atomicBindings'>;
@@ -127,7 +130,7 @@ function bindThrow(
   return {
     records,
     bindings,
-    animation: throwAnimation(tables, tribe, spear.job, name, length, clip.releaseFrame),
+    animation: throwAnimation(tables, tribe, spear.job, name, length),
   };
 }
 
@@ -191,14 +194,13 @@ function libraryName(path: string): string {
 }
 
 /** The throw's timing: the spear attack's need events where they stand, its sound as the arm comes
- *  forward and the release on `releaseFrame`. */
+ *  forward and the release on {@link LAST_HELD_FRAME}. */
 function throwAnimation(
   tables: ThrowClipTables<ThrowTribe>,
   tribe: ThrowTribe,
   spearJob: number,
   name: string,
   length: number,
-  releaseFrame: number,
 ): AtomicAnimation {
   const attackName = tribe.atomicBindings.find(
     (b) => b.jobType === spearJob && b.atomicId === ATTACK_ATOMIC,
@@ -206,9 +208,9 @@ function throwAnimation(
   const attack = tables.atomicAnimations.find((a) => a.name === attackName);
   const events = (attack?.events ?? []).flatMap((event) => {
     if (event.type === EVENT_ATTACK) return [];
-    if (event.type === EVENT_SOUND) return [{ ...event, at: releaseFrame - 1 }];
+    if (event.type === EVENT_SOUND) return [{ ...event, at: LAST_HELD_FRAME - 1 }];
     return event.at < length ? [event] : [];
   });
-  events.push({ at: releaseFrame, type: EVENT_ATTACK, extended: false });
+  events.push({ at: LAST_HELD_FRAME, type: EVENT_ATTACK, extended: false });
   return { id: name, name, length, interruptible: false, events: events.sort((a, b) => a.at - b.at) };
 }

@@ -10,9 +10,8 @@ const THROW = 83;
 const ATTACK_FRAMES = 18;
 const THROW_FRAMES = 27;
 const FACINGS = 6;
-const RELEASE_FRAME = 12;
+const LAST_HELD_FRAME = 13;
 const AXE_THROW = 96;
-const AXE_RELEASE_FRAME = 14;
 /** The stored facing block each of the eight facings draws, as the spear attack lays them out. */
 const FACING_BLOCKS = [4, 5, 0, 1, 2, 3, 3, 5];
 
@@ -121,8 +120,8 @@ describe('withEngineThrowClips', () => {
     expect(clip).toMatchObject({ length: THROW_FRAMES, interruptible: false });
     expect(clip?.events).toEqual([
       { at: 2, type: 1, value: -20, extended: false },
-      { at: RELEASE_FRAME - 1, type: 34, value: 67, extended: false },
-      { at: RELEASE_FRAME, type: 25, extended: false },
+      { at: LAST_HELD_FRAME - 1, type: 34, value: 67, extended: false },
+      { at: LAST_HELD_FRAME, type: 25, extended: false },
     ]);
   });
 
@@ -139,8 +138,8 @@ describe('withEngineThrowClips', () => {
     const clip = out.atomicAnimations.find((a) => a.name === 'viking_soldier_axe_throw');
     expect(clip?.events).toEqual([
       { at: 2, type: 1, value: -20, extended: false },
-      { at: AXE_RELEASE_FRAME - 1, type: 34, value: 67, extended: false },
-      { at: AXE_RELEASE_FRAME, type: 25, extended: false },
+      { at: LAST_HELD_FRAME - 1, type: 34, value: 67, extended: false },
+      { at: LAST_HELD_FRAME, type: 25, extended: false },
     ]);
   });
 

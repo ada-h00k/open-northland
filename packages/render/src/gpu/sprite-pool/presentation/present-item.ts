@@ -211,6 +211,18 @@ export function presentItem(
     x += track.glide.offX;
     y += track.glide.offY;
   }
+  if (sighted && item.releasedFrom !== undefined) {
+    // The hand held it until this tick, so it moves from there instead of appearing a step ahead.
+    trackMotion(
+      track.motion,
+      tick - 1,
+      item.releasedFrom.x,
+      item.releasedFrom.y,
+      1,
+      undefined,
+      item.rotation ?? 0,
+    );
+  }
   trackMotion(
     track.motion,
     tick,

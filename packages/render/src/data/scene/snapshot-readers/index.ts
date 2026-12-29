@@ -9,6 +9,7 @@ export {
   readProjectilePoisoned,
   readProjectilePositionAt,
   readProjectileSiege,
+  readProjectileThrown,
 } from './projectile-readers.js';
 export {
   assignStaticFields,

@@ -116,7 +116,14 @@ export function assembleItem(
       );
       break;
     case 'projectile':
-      arcLift = assignProjectileArc(item, entity.id, components, { x: tileX, y: tileY }, build.launch);
+      arcLift = assignProjectileArc(
+        item,
+        entity.id,
+        components,
+        { x: tileX, y: tileY },
+        build.launch,
+        build.elevation,
+      );
       break;
     case 'stockpile':
     case 'grounddrop': {

@@ -222,6 +222,11 @@ export interface DrawItem extends Readonly<StaticDrawFields> {
   readonly rotation?: number;
   /** For a projectile: the `munitionType` its sprite binds by. */
   readonly munition?: number;
+  /** For a projectile: the tick it was loosed on, which a spinning one turns from. */
+  readonly launchTick?: number;
+  /** For a thrown missile at its launch tick: the drawn point (world px, lift applied) the hand lets it go at,
+   *  which it moves from during that tick. */
+  readonly releasedFrom?: { readonly x: number; readonly y: number };
   /** For a projectile: its sprite's size against the authored frame; absent draws the frame as authored. */
   readonly shotShape?: ShotShape;
   /** A siege shot, which the shot layer draws on its own flight clock rather than the pool. */
@@ -357,6 +362,8 @@ export function newDrawItem(
     hpFrac: undefined,
     rotation: undefined,
     munition: undefined,
+    launchTick: undefined,
+    releasedFrom: undefined,
     shotShape: undefined,
     siege: undefined,
     ghost: undefined,
