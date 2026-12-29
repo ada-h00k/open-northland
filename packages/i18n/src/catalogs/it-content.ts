@@ -339,6 +339,11 @@ export const itContent = {
       summary:
         "Vichinghi con spada e lancia lanciano Asce da lancio sugli arcieri nemici: il colpito resta stordito e inchiodato sul posto mentre il lanciatore si avvicina e colpisce, anche se l'arciere si allontana. Sotto, alcuni portano sia un Giavellotto sia un'Ascia da lancio.",
     },
+    'melee-chase': {
+      title: 'Inseguimento in mischia',
+      summary:
+        "Vichinghi con spada e lancia colpiscono arcieri che si stanno allontanando: il colpo va a segno se il bersaglio è uscito dalla portata dell'arma di due esagoni al massimo.",
+    },
     crossbow: {
       title: 'Balestra',
       summary:

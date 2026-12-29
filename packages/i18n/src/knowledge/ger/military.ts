@@ -178,7 +178,7 @@ export const MILITARY: ArticleGroup = {
     {
       id: 'aim',
       name: 'Treffen und Schießen',
-      lead: 'Ein Nahkampfschlag geht nur daneben, wenn das Ziel schon aus der Waffenreichweite heraus ist. Je öfter ein Bogenschütze getroffen hat, desto genauer schießt er.',
+      lead: 'Ein Nahkampfschlag geht nur daneben, wenn das Ziel schon mehr als {{aim.meleeFollow}} Hexfelder aus der Waffenreichweite heraus ist. Je öfter ein Bogenschütze getroffen hat, desto genauer schießt er.',
       blocks: [
         {
           h: 'Fernwaffen',

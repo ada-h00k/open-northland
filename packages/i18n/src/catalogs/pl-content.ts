@@ -336,6 +336,11 @@ export const plContent = {
       summary:
         'Wikingowie z mieczem i włócznią rzucają Toporkiem w łuczników wroga: trafiony stoi ogłuszony i przykuty do miejsca, a rzucający podchodzi i zadaje cios, choćby łucznik uciekał. Niżej kilku niesie Oszczep i Toporek.',
     },
+    'melee-chase': {
+      title: 'Pościg wręcz',
+      summary:
+        'Wikingowie z mieczem i włócznią zamachują się na odchodzących łuczników: cios trafia cel, który odszedł najwyżej o dwa hexy poza zasięg broni.',
+    },
     crossbow: {
       title: 'Kusza',
       summary:

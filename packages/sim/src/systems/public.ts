@@ -475,6 +475,7 @@ export {
   CRITICAL_STUN_TICKS,
 } from './settlers/atomics/effects/combat/hit/reaction.js';
 export { KIN_ALARM_RADIUS_NODES } from './settlers/atomics/effects/combat/hit/reactions.js';
+export { MELEE_FOLLOW_NODES } from './settlers/atomics/effects/combat/hit/resolution.js';
 export { SPILL_MAX_RADIUS } from './settlers/atomics/effects/goods/piles.js';
 export { CROCKERY_BONUS_UNITS } from './settlers/atomics/effects/goods/transfer.js';
 export { AT_HOME_FACTOR, AWAY_REST_DIVISOR } from './settlers/atomics/effects/need-events.js';

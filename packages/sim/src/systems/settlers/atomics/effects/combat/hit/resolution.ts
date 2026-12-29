@@ -8,6 +8,7 @@ import {
   ownerOf,
   Person,
   Position,
+  Resting,
   recordPlayerAttack,
   rootWalk,
   type SettlerIdentity,
@@ -28,6 +29,7 @@ import { poison, poisonOfBlow } from '../../../../../conflict/poison.js';
 import { stirRage } from '../../../../../conflict/rage.js';
 import { combatTargetNode } from '../../../../../conflict/target-node.js';
 import { isStructureTarget } from '../../../../../conflict/targeting.js';
+import { standsAtPost } from '../../../../../conflict/tower-post.js';
 import { attackClipTiming } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
 import { markStructureDamaged } from '../../../../../economy/repair.js';
@@ -59,7 +61,8 @@ import { provokeHostility, reactToBlowOnAnimal, turnOnAttacker } from './reactio
 /**
  * Resolve an `attack` swing at its ATTACK-event frame, the mid-animation hit; `share` says which of the
  * clip's attack events it is. A ranged swing launches a projectile that resolves on contact; a melee swing
- * whiffs if the target stepped beyond `effect.maxRange` since the swing started, else lands the blow.
+ * whiffs if the target stepped more than {@link MELEE_FOLLOW_NODES} beyond `effect.maxRange` since the swing
+ * started, else lands the blow.
  * Authored: a swing begun before its two sides made peace whiffs too, or {@link provokeHostility} would
  * undo the peace.
  */
@@ -124,10 +127,15 @@ export interface LandingBlow {
   readonly rootTicks?: number;
 }
 
+/** How many map points past its weapon's reach a swing under way still lands, so a step or two back
+ *  does not dodge it. Our rule. */
+export const MELEE_FOLLOW_NODES = 2;
+
 /**
- * Whether a melee swing's target has stepped beyond the weapon's reach since the swing started. Uses the
- * same map-point metric the CombatSystem's engage check uses, so a target that stayed put never
- * spuriously whiffs. A target with no live `Position` counts as out of reach.
+ * Whether a melee swing's target has stepped beyond the weapon's reach and {@link MELEE_FOLLOW_NODES} since
+ * the swing started. Uses the same map-point metric the CombatSystem's engage check uses, so a target that
+ * stayed put never spuriously whiffs. A target with no live `Position` counts as out of reach, and so does
+ * one who went indoors or took his post on a tower meanwhile.
  */
 function meleeTargetOutOfReach(
   world: World,
@@ -140,6 +148,7 @@ function meleeTargetOutOfReach(
   // Guarding the attacker too keeps `entityNode`'s `world.get` from throwing on one that lost its Position.
   if (world.tryGet(attacker, Position) === undefined) return true;
   if (world.tryGet(effect.target, Position) === undefined) return true;
+  if (world.has(effect.target, Resting) || standsAtPost(world, effect.target) !== null) return true;
   // Measuring to the target's combat node, the nearest wall cell for a building, matches the whiff band to
   // the reach the swing engaged within.
   const attackerNode = entityNode(world, terrain, attacker);
@@ -148,7 +157,7 @@ function meleeTargetOutOfReach(
     attackerNode,
     combatTargetNode(world, ctx, terrain, attackerNode, effect.target),
   );
-  return dist > effect.maxRange;
+  return dist > effect.maxRange + MELEE_FOLLOW_NODES;
 }
 
 export interface HitDamage {

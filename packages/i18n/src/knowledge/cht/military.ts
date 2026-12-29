@@ -175,7 +175,7 @@ export const MILITARY: ArticleGroup = {
     {
       id: 'aim',
       name: '命中與射擊',
-      lead: '近戰只有在目標已經走出武器範圍時才會落空。弓手命中的次數越多，射得越準。',
+      lead: '近戰只有在目標已經走出武器範圍超過{{aim.meleeFollow}}格時才會落空。弓手命中的次數越多，射得越準。',
       blocks: [
         {
           h: '遠程武器',

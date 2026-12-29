@@ -445,6 +445,7 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'combat.shieldTakenPct': whole(
     (base) => weaponRow(base, VIKING, 'short_sword')?.damageTakenPct ?? undefined,
   ),
+  'aim.meleeFollow': whole(systems.MELEE_FOLLOW_NODES),
   'aim.basePct': whole(systems.trueShotPct(0)),
   'aim.samplePct': whole(systems.trueShotPct(AIM_SAMPLE_POINTS)),
   'stance.search': whole(systems.DEFEND_RADIUS_NODES),

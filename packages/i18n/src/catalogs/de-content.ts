@@ -338,6 +338,11 @@ export const deContent = {
       summary:
         'Wikinger mit Schwert und Speer werfen Wurfbeile auf feindliche Bogenschützen: Der Getroffene steht betäubt und festgehalten, während der Werfer herangeht und zuschlägt, auch wenn der Bogenschütze davongeht. Darunter tragen einige Wurfspeer und Wurfbeil.',
     },
+    'melee-chase': {
+      title: 'Verfolgung im Nahkampf',
+      summary:
+        'Wikinger mit Schwert und Speer schlagen nach Bogenschützen, die gerade davongehen: Ein Hieb trifft ein Ziel bis zu zwei Hexfelder außerhalb der Waffenreichweite.',
+    },
     crossbow: {
       title: 'Armbrust',
       summary:

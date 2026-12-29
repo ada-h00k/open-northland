@@ -178,7 +178,7 @@ export const MILITARY: ArticleGroup = {
     {
       id: 'aim',
       name: 'Trafienie i strzelanie',
-      lead: 'Cios wręcz chybia tylko wtedy, gdy cel zdążył odejść poza zasięg broni. Łucznik strzela tym celniej, im więcej razy już trafił.',
+      lead: 'Cios wręcz chybia tylko wtedy, gdy cel zdążył odejść dalej niż {{aim.meleeFollow}} hexy poza zasięg broni. Łucznik strzela tym celniej, im więcej razy już trafił.',
       blocks: [
         {
           h: 'Broń dystansowa',

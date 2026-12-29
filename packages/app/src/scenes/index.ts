@@ -58,6 +58,7 @@ import { frostScene } from './combat/frost.js';
 import { healingBalmScene } from './combat/healing-balm.js';
 import { javelinScene } from './combat/javelin.js';
 import { maceBlowsScene } from './combat/mace-blows.js';
+import { meleeChaseScene } from './combat/melee-chase.js';
 import { overheadIconsScene } from './combat/overhead-icons.js';
 import { poisonScene } from './combat/poison.js';
 import { potionSipsScene } from './combat/potion-sips.js';
@@ -244,6 +245,7 @@ export const SCENES: readonly SceneDefinition[] = [
   agilityScene,
   javelinScene,
   throwingAxeScene,
+  meleeChaseScene,
   crossbowScene,
   poisonScene,
   personalNamesScene,

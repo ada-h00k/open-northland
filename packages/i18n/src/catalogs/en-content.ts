@@ -340,6 +340,11 @@ export const enContent = {
       summary:
         'Viking swordsmen and spearmen throw Throwing axes at enemy bowmen: the one hit is stunned and rooted to the spot while the thrower walks up and strikes, even a bowman walking away. Below, a few carry both a Javelin and a Throwing axe.',
     },
+    'melee-chase': {
+      title: 'Melee chase',
+      summary:
+        "Viking swordsmen and spearmen swing at bowmen who are just walking away: a blow lands on a target up to two hexes out of the weapon's reach.",
+    },
     crossbow: {
       title: 'Crossbow',
       summary:

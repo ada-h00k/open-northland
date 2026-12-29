@@ -184,7 +184,7 @@ export const MILITARY: ArticleGroup = {
     {
       id: 'aim',
       name: 'Colpire e tirare',
-      lead: "Un colpo in mischia va a vuoto solo se il bersaglio è già uscito dalla portata dell'arma. Più un arciere ha colpito, più è preciso.",
+      lead: "Un colpo in mischia va a vuoto solo se il bersaglio è già uscito di oltre {{aim.meleeFollow}} esagoni dalla portata dell'arma. Più un arciere ha colpito, più è preciso.",
       blocks: [
         {
           h: 'Armi a distanza',

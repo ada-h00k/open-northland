@@ -128,7 +128,8 @@ export type AtomicEffect =
        *  the blow lands silently, as when the weapon lists no entry for that material. */
       readonly hitSoundType?: number;
       /** The melee weapon's reach in half-cell nodes, re-checked at the hit frame: a target that stepped
-       *  beyond it during the swing takes no damage. Absent means no reach check. */
+       *  well beyond it during the swing (`MELEE_FOLLOW_NODES`) takes no damage. Absent means no reach
+       *  check. */
       readonly maxRange?: number;
       /** Present for a ranged swing: at each hit frame a projectile of this ammunition class and travel speed
        *  flies toward `target` instead of the blow landing in place. It strikes whatever stands where it

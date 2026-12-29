@@ -178,7 +178,7 @@ export const MILITARY: ArticleGroup = {
     {
       id: 'aim',
       name: 'Hitting and Shooting',
-      lead: 'A melee blow misses only if the target has already moved out of weapon range. The more an archer has hit, the more accurately he shoots.',
+      lead: 'A melee blow misses only if the target has already moved more than {{aim.meleeFollow}} hexes out of weapon range. The more an archer has hit, the more accurately he shoots.',
       blocks: [
         {
           h: 'Ranged weapons',
