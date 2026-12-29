@@ -83,9 +83,9 @@ The pack's combat rules differ from the original data in these ways:
   shot gains. The crossbow's rows carry 1 and 15.
 - The long sword reaches 1 map point (`maximumrange 1`) where the original's reaches 2, and deals 110% in
   every column but chain, animal, vehicle and building. Only the spears reach 2.
-- Every nation strikes with the long sword at tick 16 of its clip and with either spear at tick 17, as the
-  Vikings do, and draws the spear's thrust at the same ticks. The mod's hits differ by nation, and its
-  Egyptian spear hits five ticks before the thrust is drawn out.
+- Every attack clip wounds on the tick that draws the weapon at the target and looses on the tick that draws
+  the string let go, and every nation strikes and shoots a weapon at the same ticks. An event of tick N comes
+  with the picture of tick N + 1. The mod's hits differ by nation and stray from the pictures by up to nine ticks.
 - The basic weapons of every nation carry the same values, except:
   - the short sword: the Viking, Frankish, Byzantine and Egyptian rows carry a shield, deal 80% in
     every column, block 35% of arrows and take 85% of a blow; the Saracen row keeps the full values and
