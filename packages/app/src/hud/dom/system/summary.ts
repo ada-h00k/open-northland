@@ -245,7 +245,10 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     const name = nameOf(counter.name);
     const count = countButton(name, '');
     const joinedFood = counter.id === 'food' && counter.members.length > 1;
-    const picture = createStockPicture(deps.paintGood, joinedFood ? FOOD_FACE : null);
+    const picture = createStockPicture(deps.paintGood, {
+      oneIcon: hasOneIcon(counter),
+      pinned: joinedFood ? FOOD_FACE : null,
+    });
     count.button.prepend(picture.element);
     const group = createGroup([count], name, FLIPPED_GROUPS.has(counter.id));
     const columnHost = document.createElement('div');
@@ -314,6 +317,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     tally: StockTally,
     totals: ReadonlyMap<StockGroupId, number>,
     shortages: StockShortages,
+    tick: number,
   ): string => {
     const { counter, count, picture, foodRow } = view;
     const food = counter.id === 'food' ? shortages.food : null;
@@ -336,6 +340,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
         amount: goodId === FOOD_FACE ? totalOf(['food'], totals) : amountOf(tally, goodId),
       })),
       food === null ? short : [{ goodId: FOOD_FACE, shortage: food }, ...short],
+      tick,
     );
     return [
       ...(food === null ? [] : [shortageText(food)]),
@@ -380,7 +385,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
       setCount(
         view.count,
         totalOf(view.counter.members, totals),
-        showPicture(view, tally, totals, shortages),
+        showPicture(view, tally, totals, shortages, model.tick),
       );
     }
   };
@@ -412,6 +417,8 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
 
   const update = (model: HudModel): void => {
     if (model === shown) return;
+    // Another seat's pictures start afresh, not from the goods the last seat had.
+    if (shown !== null && shown.player !== model.player) mountLayout(layout);
     shown = model;
     showStock(model, showPeople(model));
   };

@@ -1,10 +1,11 @@
+import { TICKS_PER_SECOND } from '@open-northland/sim';
 import { removeAttribute, setAttribute, setClass } from '@open-northland/ui/parts/dom';
 import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import type { ShortGood } from '../../summary/shortages.js';
 
 /**
  * A stock counter's picture: the goods' own icons, up to three of the goods there is most of. A good that
- * runs short comes in and is ringed; one with nothing on hand is faint.
+ * runs short comes in and is ringed. A group with nothing on hand shows one dark icon.
  */
 
 interface Place {
@@ -21,7 +22,7 @@ const GOODS_W = 25;
 
 /** Where the goods stand by how many the picture holds, from the back to the front. */
 const ARRANGEMENTS: readonly (readonly Place[])[] = [
-  [{ box: 24, x: 10.5, y: 12 }],
+  [{ box: 24, x: ONE_GOOD_W / 2, y: PICTURE_H / 2 }],
   [
     { box: 21, x: 8, y: 9 },
     { box: 20, x: 17, y: 15 },
@@ -34,8 +35,6 @@ const ARRANGEMENTS: readonly (readonly Place[])[] = [
 ];
 const MOST_PLACES = ARRANGEMENTS.length;
 
-const placesFor = (goods: number): number => Math.max(1, Math.min(MOST_PLACES, goods));
-
 export const stockPictureWidth = (oneIcon: boolean): number => (oneIcon ? ONE_GOOD_W : GOODS_W);
 
 /** What a good must beat to take the place of one already shown: a quarter more and two units, so that two
@@ -43,67 +42,95 @@ export const stockPictureWidth = (oneIcon: boolean): number => (oneIcon ? ONE_GO
 const KEEP_FACTOR = 1.25;
 const KEEP_UNITS = 2;
 
+/** How long a good that ran out keeps its place, dark: one that comes and goes by the unit would else have the
+ *  others move about. Approximation. */
+const EMPTY_LINGER_TICKS = 15 * TICKS_PER_SECOND;
+
 export interface PicturedGood {
   readonly goodId: string;
   readonly amount: number;
 }
 
+/** A good in the picture and the last tick some of it was on hand. */
+interface ShownGood {
+  readonly goodId: string;
+  readonly heldAt: number;
+}
+
 /**
- * The good in each place: the short ones, the most pressing first, then those there is most of, the listed
- * order on a tie. `pinned` always has a place. A good that was `shown` keeps the place it had, and with none
- * left stays until a stocked one needs it.
+ * The goods to picture at `tick`: the short ones, the most pressing first, then those there is most of, the
+ * listed order on a tie. A good among the `shown` keeps its place while it is picked. `pinned` is always in,
+ * and with nothing else to show one good stands for the group.
  */
 export function pickGoods(
-  shown: readonly string[],
+  shown: readonly ShownGood[],
   goods: readonly PicturedGood[],
   short: readonly ShortGood[],
+  tick: number,
   pinned: string | null = null,
-): readonly string[] {
-  const listed = new Set(goods.map(({ goodId }) => goodId));
-  const weightOf = ({ goodId, amount }: PicturedGood): number => {
-    if (!shown.includes(goodId)) return amount > 0 ? amount : -1;
-    return amount > 0 ? amount * KEEP_FACTOR + KEEP_UNITS : 0;
+): readonly ShownGood[] {
+  const heldAt = new Map(shown.map((good) => [good.goodId, good.heldAt]));
+  const weightOf = ({ goodId, amount }: PicturedGood): number =>
+    heldAt.has(goodId) ? amount * KEEP_FACTOR + KEEP_UNITS : amount;
+  const lingers = (goodId: string): boolean => {
+    const since = heldAt.get(goodId);
+    return since !== undefined && tick >= since && tick - since < EMPTY_LINGER_TICKS;
   };
+  const listed = new Set(goods.map(({ goodId }) => goodId));
   const wanted = new Set([
     ...(pinned !== null && listed.has(pinned) ? [pinned] : []),
     ...short.flatMap(({ goodId }) => (listed.has(goodId) ? [goodId] : [])),
-    ...[...goods].sort((a, b) => weightOf(b) - weightOf(a)).map(({ goodId }) => goodId),
+    ...goods
+      .filter(({ goodId, amount }) => amount > 0 || lingers(goodId))
+      .sort((a, b) => weightOf(b) - weightOf(a))
+      .map(({ goodId }) => goodId),
   ]);
-  const places = placesFor(goods.length);
-  const picked = [...wanted].slice(0, places);
-  const coming = picked.filter((goodId) => !shown.slice(0, places).includes(goodId));
-  return picked.map((_, place) => {
-    const held = shown[place];
-    return held !== undefined && picked.includes(held) ? held : (coming.shift() ?? '');
+  const standIn = shown.find(({ goodId }) => listed.has(goodId))?.goodId ?? goods[0]?.goodId;
+  if (wanted.size === 0 && standIn !== undefined) wanted.add(standIn);
+
+  const picked = [...wanted].slice(0, MOST_PLACES);
+  const kept = shown.slice(0, picked.length).map(({ goodId }) => goodId);
+  const coming = picked.filter((goodId) => !kept.includes(goodId));
+  const amounts = new Map(goods.map(({ goodId, amount }) => [goodId, amount]));
+  return picked.flatMap((_, place) => {
+    const held = kept[place];
+    const goodId = held !== undefined && picked.includes(held) ? held : coming.shift();
+    if (goodId === undefined) return [];
+    const inStock = (amounts.get(goodId) ?? 0) > 0;
+    return [{ goodId, heldAt: inStock ? tick : (heldAt.get(goodId) ?? Number.NEGATIVE_INFINITY) }];
   });
 }
 
 export interface StockPictureView {
   readonly element: HTMLElement;
-  show(goods: readonly PicturedGood[], short: readonly ShortGood[]): void;
+  show(goods: readonly PicturedGood[], short: readonly ShortGood[], tick: number): void;
 }
 
+/** A picture as wide as `oneIcon` says, however many goods it holds, so the counter keeps its width. */
 export function createStockPicture(
   paintGood: GoodIconPainter,
-  pinned: string | null = null,
+  { oneIcon, pinned }: { readonly oneIcon: boolean; readonly pinned: string | null },
 ): StockPictureView {
   const element = document.createElement('span');
   element.className = 'on-bar__stock';
   element.setAttribute('aria-hidden', 'true');
-  element.style.height = `${PICTURE_H}px`;
-  let shown: readonly string[] = [];
+  const width = stockPictureWidth(oneIcon);
+  Object.assign(element.style, { width: `${width}px`, height: `${PICTURE_H}px` });
+  let shown: readonly ShownGood[] = [];
   let places: readonly HTMLElement[] = [];
+  let painted: readonly string[] = [];
 
-  const arrange = (count: number): void => {
-    element.style.width = `${stockPictureWidth(count === 1)}px`;
-    places = (ARRANGEMENTS[count - 1] ?? []).map(({ x, y }) => {
+  const arrange = (arrangement: readonly Place[]): void => {
+    places = arrangement.map(({ x, y }) => {
       const place = document.createElement('span');
       place.className = 'on-bar__good';
-      Object.assign(place.style, { left: `${x}px`, top: `${y}px` });
+      // One good stands in the middle of a picture made for several.
+      const left = arrangement.length === 1 ? width / 2 : x;
+      Object.assign(place.style, { left: `${left}px`, top: `${y}px` });
       return place;
     });
     element.replaceChildren(...places);
-    shown = [];
+    painted = [];
   };
 
   const paint = (place: HTMLElement, goodId: string, box: number): void => {
@@ -116,22 +143,21 @@ export function createStockPicture(
 
   return {
     element,
-    show: (goods, short) => {
-      const count = placesFor(goods.length);
-      if (places.length !== count) arrange(count);
-      const picked = pickGoods(shown, goods, short, pinned);
-      places.forEach((place, i) => {
-        const goodId = picked[i];
-        const box = ARRANGEMENTS[count - 1]?.[i]?.box;
-        if (goodId === undefined || box === undefined) return;
-        if (shown[i] !== goodId) paint(place, goodId, box);
+    show: (goods, short, tick) => {
+      shown = pickGoods(shown, goods, short, tick, pinned);
+      const arrangement = ARRANGEMENTS[shown.length - 1] ?? [];
+      if (places.length !== arrangement.length) arrange(arrangement);
+      shown.forEach(({ goodId, heldAt }, i) => {
+        const place = places[i];
+        const box = arrangement[i]?.box;
+        if (place === undefined || box === undefined) return;
+        if (painted[i] !== goodId) paint(place, goodId, box);
         const level = short.find((good) => good.goodId === goodId)?.shortage.level;
         if (level === undefined) removeAttribute(place, 'data-level');
         else setAttribute(place, 'data-level', level);
-        const amount = goods.find((good) => good.goodId === goodId)?.amount ?? 0;
-        setClass(place, 'on-bar__good--none', amount === 0 && level === undefined);
+        setClass(place, 'on-bar__good--none', heldAt !== tick && level === undefined);
       });
-      shown = picked;
+      painted = shown.map(({ goodId }) => goodId);
     },
   };
 }
