@@ -7,6 +7,7 @@ import {
   Rider,
   Settler,
   StayPoint,
+  setSettlerJob,
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
@@ -287,7 +288,7 @@ describe('workforce module - the opening hunter', () => {
     if (hunter === undefined) throw new Error('expected a hunter hired from the crew');
 
     // The post without the landing its order makes: the body alone is work enough to keep him.
-    sim.world.mut(hunter, Settler).jobType = HUNTER;
+    setSettlerJob(sim.world, hunter, HUNTER);
     sim.world.add(hunter, JobAssignment, { workplace: entityOfBuilding(sim, HQ_TYPE) });
     sim.world.destroy(deer);
     expect(sim.world.has(hunter, Position)).toBe(false);
