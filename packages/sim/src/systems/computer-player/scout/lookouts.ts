@@ -254,17 +254,17 @@ export function lookoutsWanted(
   return wanted === 0 ? 0 : Math.min(wanted, lookoutPosts(world, ctx, terrain, player, scouts).length);
 }
 
-/** Which scout runs the seat's errands, undefined for none, and the orders of the others. */
+/** Which scout runs the seat's errands and the orders of the others. */
 export interface Watch {
   readonly errands: Entity | undefined;
   readonly commands: readonly PlayerCommand[];
 }
 
 /**
- * The watch `player`'s `scouts` keep. Of those who hold no post the one farthest from `home` runs the errands, so he
- * who is out goes on. Each of the others goes to the place nearest him ({@link lookoutPosts}), unless an enemy in
- * sight stands on the way, and stands there with no further order; he steps aside before a fighter who comes near and
- * turns back once he sees none. One without a place goes `home`. Those not `free` are left to what they do.
+ * The watch `player`'s `scouts` keep. One always runs the errands ({@link errandsMan}). Each of the others goes to the
+ * place nearest him ({@link lookoutPosts}), unless an enemy in sight stands on the way, and stands there with no further
+ * order; he steps aside before a fighter who comes near and turns back once he sees none. One without a place goes
+ * `home`. Those not `free` are left to what they do.
  */
 export function keepWatch(
   world: World,
@@ -278,8 +278,7 @@ export function keepWatch(
   const [first] = scouts;
   if (terrain === undefined || !postsLookouts(world, ctx, player)) return { errands: first, commands: [] };
   const posts = lookoutPosts(world, ctx, terrain, player, scouts);
-  const spare = scouts.filter((e) => !posts.some((post) => holdsPost(world, terrain, e, post)));
-  const errands = farthestFrom(world, spare, home);
+  const errands = errandsMan(world, terrain, scouts, posts, home);
   const commands: PlayerCommand[] = [];
   const raiders = seatRaiders(world, ctx, terrain, player);
   const waiting: { readonly scout: Entity; readonly at: HalfCellNode }[] = [];
@@ -325,29 +324,28 @@ function headingOf(
   };
 }
 
-/** Whether `scout` stands about `post` or walks to it. */
-function holdsPost(world: World, terrain: TerrainGraph, scout: Entity, post: HalfCellNode): boolean {
-  const { at, goal } = headingOf(world, terrain, scout);
-  const place = goal ?? at;
-  return place !== null && hexDistance(place, post) <= ONE_POST_NODES;
-}
-
-/** The one of `scouts` who stands farthest from `home`, the first of those as far. */
-function farthestFrom(
+/** The one of `scouts` who runs the errands: of those who neither stand about a post nor walk to one the farthest from
+ *  `home`, so he who is out goes on, and while each holds one the man farthest off his. */
+function errandsMan(
   world: World,
+  terrain: TerrainGraph,
   scouts: readonly Entity[],
+  posts: readonly HalfCellNode[],
   home: HalfCellNode | null,
 ): Entity | undefined {
-  let farthest = scouts[0];
+  let best: Entity | undefined;
   let most = -1;
   for (const scout of scouts) {
-    const at = anchorNodeOf(world, scout);
-    const distance = at === null || home === null ? 0 : hexDistance(at, home);
-    if (distance <= most) continue;
-    farthest = scout;
-    most = distance;
+    const { at, goal } = headingOf(world, terrain, scout);
+    const place = goal ?? at;
+    const off =
+      place === null ? 0 : Math.min(ONE_POST_NODES + 1, ...posts.map((post) => hexDistance(place, post)));
+    const out = off <= ONE_POST_NODES || at === null || home === null ? 0 : hexDistance(at, home);
+    if (off + out <= most) continue;
+    best = scout;
+    most = off + out;
   }
-  return farthest;
+  return best;
 }
 
 function raidersWithin(raiders: readonly Raider[], at: HalfCellNode, nodes: number): Raider[] {

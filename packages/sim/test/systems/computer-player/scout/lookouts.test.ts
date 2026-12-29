@@ -128,4 +128,17 @@ describe('lookouts', () => {
     expect(away.entity).toBe(first);
     expect(hexDistance({ hx: away.x, hy: away.y }, near)).toBeGreaterThan(hexDistance(post, near));
   });
+
+  it('leave a man for the errands however few the scouts are and however near a post they stand', () => {
+    const { sim, ctx } = watchSim(100);
+    const post = postOf(sim, ctx);
+    const [first, second] = scoutsOf(sim);
+    if (first === undefined || second === undefined) throw new Error('setup: two scouts');
+    const watch = (scouts: readonly Entity[]) =>
+      keepWatch(sim.world, ctx, SEAT, scouts, { hx: HOME.x, hy: HOME.y }, () => true);
+    placeAt(sim, first, post);
+    expect(watch([first])).toEqual({ errands: first, commands: [] });
+    placeAt(sim, second, { hx: post.hx - FIGHTER_SIGHT_NODES, hy: post.hy });
+    expect(watch([first, second])).toEqual({ errands: second, commands: [] });
+  });
 });
