@@ -871,7 +871,7 @@ export const enContent = {
     'tool-upgrade': {
       title: 'Swapping tools for better ones',
       summary:
-        'Three extractors holding wooden tools walk to the headquarters for its iron tools, because the assistant replaces wooden tools. The part-used wooden tools are lost, the fresh one goes back into the store, and the extractor already holding iron stays put.',
+        'Three extractors holding wooden tools walk to the headquarters for its iron tools, because the assistant replaces wooden tools. The wooden tools go back into the store, the two part-used ones joined into a single one, and the extractor already holding iron stays put.',
     },
     'assistant-families': {
       title: 'The assistant founds families',
@@ -1470,7 +1470,7 @@ export const enContent = {
     'death-loot': {
       title: 'Fallen soldiers',
       summary:
-        'Two files of sword soldiers cut each other down in the open. Every man is dressed alike - shortsword, chain mail, a full mead and half-walked shoes - and his gear lies beside his bones: the sword, the armour and the untouched mead drop, the part-used shoes go down with him.',
+        'Two files of sword soldiers cut each other down in the open. Every man is dressed alike - shortsword, chain mail, a full mead and half-walked shoes - and his gear lies beside his bones: the sword, the armour, the untouched mead and the part-used shoes with their wear.',
     },
   },
 } as const;

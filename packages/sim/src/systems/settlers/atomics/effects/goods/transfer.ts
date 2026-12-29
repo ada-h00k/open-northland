@@ -1,15 +1,20 @@
 import {
+  addStockUnits,
   Carrying,
   DeliveryFlag,
+  openedDegreeAt,
+  openedUnitsAt,
   ownerOf,
   PickupClaim,
   recordBuildingOutput,
   recordFoodCooked,
+  recordGearDiscarded,
   recordGoods,
   recordGoodsShared,
   Stockpile,
   setStockAmount,
 } from '../../../../../components/index.js';
+import { ZERO } from '../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import type { SystemContext } from '../../../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../../../economy/site-claim.js';
@@ -19,7 +24,12 @@ import {
   spendHomeQuality,
 } from '../../../../family/home-quality.js';
 import { isFood } from '../../../../readviews/index.js';
-import { accessibleStockAmounts, bankedSlot, setAccessibleStockAmount } from '../../../../stores/index.js';
+import {
+  accessibleStockAmounts,
+  bankedSlot,
+  setAccessibleStockAmount,
+  shelvesOpened,
+} from '../../../../stores/index.js';
 import { carriedGoodForm } from '../../../drives/economy/delivery-targets.js';
 import { cappedByStorageMinimum } from '../../../targets/stores/storage-reserve.js';
 import { addCarry, dropCarryAtOwnTile, shrinkCarry } from './carry.js';
@@ -91,7 +101,7 @@ export function pickupBend(
   return again ? left : 0;
 }
 
-/** The move of {@link pickupFromStore} without its claim; returns the units moved. */
+/** The move of {@link pickupFromStore} without its claim, whole units first; returns the units moved. */
 function liftOffStore(
   world: World,
   ctx: SystemContext,
@@ -110,9 +120,10 @@ function liftOffStore(
   const have = stock.get(goodType) ?? 0;
   const moved = cappedByStorageMinimum(world, ctx, from, goodType, Math.min(amount, have));
   if (moved <= 0) return 0;
+  const degreeOfUse = moved === have ? openedDegreeAt(world, from, goodType) : ZERO;
   setAccessibleStockAmount(world, from, goodType, have - moved);
   recordGoodsShared(world, ownerOf(world, from), ownerOf(world, settler), goodType, moved);
-  addCarry(world, settler, carried, moved);
+  addCarry(world, settler, carried, moved, degreeOfUse);
   reapEmptyLoosePile(world, from);
   return moved;
 }
@@ -121,8 +132,9 @@ function liftOffStore(
  * Deposit a settler's carried load. A {@link DeliveryFlag} is a marker, not a store: the load drops onto a
  * ground heap on the tile the settler stands on, pinned to that tile, so relocating the flag moves nothing
  * already dropped. Any other store takes the load into its own {@link Stockpile} up to the building type's
- * per-good capacity, overflow staying on the back. Returns the units taken into a stockpile; a flag drop
- * returns 0, since a ground heap is not a delivery.
+ * per-good capacity, overflow staying on the back, and so does an opened unit at a store that would use it up
+ * as a whole one ({@link shelvesOpened}). Returns the units taken into a stockpile; a flag drop returns 0,
+ * since a ground heap is not a delivery.
  */
 export function pileupIntoStore(world: World, ctx: SystemContext, settler: Entity, store: Entity): number {
   if (world.has(store, DeliveryFlag)) {
@@ -143,8 +155,22 @@ export function pileupIntoStore(world: World, ctx: SystemContext, settler: Entit
 
   const slot = bankedSlot(world, ctx, store, load.goodType); // the shelf settles the good's final identity
   const have = stock.amounts.get(slot.goodType) ?? 0;
-  const moved = Math.min(load.amount, Math.max(0, slot.capacity - have));
+  const opened = load.degreeOfUse;
+  const offered =
+    opened === undefined || shelvesOpened(world, ctx, store, slot.goodType) ? load.amount : load.amount - 1;
+  const moved = Math.min(offered, Math.max(0, slot.capacity - have));
   if (moved <= 0) return 0;
+  if (opened !== undefined && moved === load.amount) {
+    const openedBefore = openedUnitsAt(world, store, slot.goodType);
+    addStockUnits(world, store, slot.goodType, { amount: moved, degreeOfUse: opened });
+    // Two opened units that made one: the uses of a whole unit are gone.
+    const joined =
+      openedBefore > 0 && world.get(store, Stockpile).amounts.get(slot.goodType) !== have + moved;
+    if (joined) recordGearDiscarded(world, ownerOf(world, store), slot.goodType);
+    recordGoodsShared(world, ownerOf(world, settler), ownerOf(world, store), slot.goodType, moved);
+    shrinkCarry(world, settler, load, moved);
+    return moved;
+  }
 
   let deposited = moved;
   // A stocked home with crockery adds a unit to each food delivery before it reaches the larder, made

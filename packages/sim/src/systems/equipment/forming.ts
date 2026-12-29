@@ -12,11 +12,11 @@ import { type Fixed, fx, ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { isSoldier } from '../readviews/people/roles.js';
-import { usesLeftOf, wearStepOf } from './wear.js';
+import { outlastsBearer, usesLeftOf, wearStepOf } from './wear.js';
 
 // Carried goods that form another (`EquipClass.formedFrom`): a soldier's plain food and mead, or food and
 // spices, become one unit of provisions; only a soldier holds the food. A formed good lives only in a bag
-// ({@link goodsSetDownFrom}).
+// ({@link unitSetDownFrom}).
 // Our rule: a place holding one part is a place for the other, which forms the good there as it is taken
 // ({@link formWithHeldPart}), so the two need one place; a bag filled whole forms its pairs ({@link formCarriedGoods}).
 
@@ -169,16 +169,17 @@ export function formCarriedGoods(world: World, ctx: SystemContext, e: Entity): v
   }
 }
 
-/** The recipe a unit of `goodType` forms with a part held in `misc`, and that part's place, for a bearer who
- *  is a `soldier` or not; undefined when no held part waits for it. */
+/** The recipe a unit of `goodType`, `opened` or whole, forms with a part held in `misc`, and that part's
+ *  place, for a bearer who is a `soldier` or not; undefined when no held part waits for it. */
 function heldPartFor(
   content: ContentSet,
   misc: readonly (EquipmentSlot | null)[],
   goodType: number,
   soldier: boolean,
+  opened: boolean,
 ): { readonly recipe: CarriedRecipe; readonly place: number } | undefined {
   for (const recipe of recipesOf(content)) {
-    if (recipe.soldierOnly && !soldier) continue;
+    if ((recipe.soldierOnly && !soldier) || (opened && !recipe.opened)) continue;
     const [first, second] = recipe.parts;
     const other = first === goodType ? second : second === goodType ? first : undefined;
     if (other === undefined) continue;
@@ -196,34 +197,45 @@ export function formingPlaceIn(
   goodType: number,
   soldier: boolean,
 ): number {
-  return heldPartFor(content, misc, goodType, soldier)?.place ?? -1;
+  return heldPartFor(content, misc, goodType, soldier, false)?.place ?? -1;
 }
 
-/** Take a fresh unit of `goodType` into `e`'s bag by forming it with a held part in that part's place
- *  ({@link formingPlaceIn}). False, with the bag untouched, when no held part waits for it. */
-export function formWithHeldPart(world: World, ctx: SystemContext, e: Entity, goodType: number): boolean {
+/** Take `unit` into `e`'s bag by forming it with a held part in that part's place ({@link formingPlaceIn}).
+ *  False, with the bag untouched, when no held part waits for it. */
+export function formWithHeldPart(world: World, ctx: SystemContext, e: Entity, unit: EquipmentSlot): boolean {
   const misc = world.tryGet(e, Equipment)?.misc;
   if (misc === undefined || recipesOf(ctx.content).length === 0) return false;
-  const held = heldPartFor(ctx.content, misc, goodType, isSoldier(world, ctx.content, e));
+  const held = heldPartFor(
+    ctx.content,
+    misc,
+    unit.goodType,
+    isSoldier(world, ctx.content, e),
+    unit.degreeOfUse > ZERO,
+  );
   if (held === undefined) return false;
   const part = misc[held.place];
   if (part == null) return false;
-  const degreeOfUse = formedDegree(ctx, held.recipe, { goodType, degreeOfUse: ZERO }, part);
+  const degreeOfUse = formedDegree(ctx, held.recipe, unit, part);
   writeEquipSlot(world, e, 'misc', held.place, { goodType: held.recipe.into, degreeOfUse });
   recordFormed(world, ctx.content, e, held.recipe);
   return true;
 }
 
 /**
- * The goods a carried unit leaves when it is set down: nothing for a part-used unit, what an unused unit of a
- * good formed in a bag becomes (`setsDownAs`), since no store keeps it and no tile holds it, else the unit
- * itself. A formed good whose `setsDownAs` the content lacks leaves nothing.
+ * What a worn or carried unit leaves when it is set down, or null when it is lost: the unit as it is while it
+ * {@link outlastsBearer}. A good formed in a bag, which no store keeps and no tile holds, leaves what an unused
+ * unit of it becomes (`setsDownAs`), and nothing once a part of it is used.
  */
-export function goodsSetDownFrom(content: ContentSet, held: EquipmentSlot): readonly number[] {
-  if (held.degreeOfUse > ZERO) return [];
-  if (!formsInBag(content, held.goodType)) return [held.goodType];
-  const leaves = formsOf(content).setsDownAs.get(held.goodType);
-  return leaves === undefined ? [] : [leaves];
+export function unitSetDownFrom(content: ContentSet, held: EquipmentSlot): EquipmentSlot | null {
+  if (!formsInBag(content, held.goodType)) return outlastsBearer(content, held) ? held : null;
+  const leaves = held.degreeOfUse > ZERO ? undefined : formsOf(content).setsDownAs.get(held.goodType);
+  return leaves === undefined ? null : { goodType: leaves, degreeOfUse: ZERO };
+}
+
+/** Whether a unit taken off goes onto its bearer's back, for a store to take: one that {@link outlastsBearer}
+ *  and that a store keeps. */
+export function isCarriedOff(content: ContentSet, held: EquipmentSlot): boolean {
+  return !formsInBag(content, held.goodType) && outlastsBearer(content, held);
 }
 
 /** `units` by good with those of a good formed in a bag moved onto the good it sets down as: what it is

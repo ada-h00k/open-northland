@@ -7,7 +7,7 @@ import type { SystemContext } from '../context.js';
 import { QUALIFIES } from '../settlers/targets/cell-index.js';
 import { heldBands } from '../settlers/targets/held-bands.js';
 import { FetchableStock } from '../settlers/targets/stores/fetchable-stock.js';
-import { unclaimedStockOf } from '../settlers/targets/stores/stock.js';
+import { unclaimedStockOf, WHOLE_UNITS } from '../settlers/targets/stores/stock.js';
 import { interactionCell } from '../settlers/targets/workplaces.js';
 import { goodsSearchGate, navigationLimitFor } from '../signposts/index.js';
 import { refillingGoodsOf } from '../stores/index.js';
@@ -67,7 +67,7 @@ export function inputReach(
   // house of the good, never the workplace's own shelf nor a pile under an enemy tower. Units other walkers
   // claimed are not held back, as their claims come and go.
   const stocks = (e: Entity): boolean =>
-    e !== workplace && unclaimedStockOf(world, ctx, undefined, e, goodType) > 0;
+    e !== workplace && unclaimedStockOf(world, ctx, undefined, e, goodType, WHOLE_UNITS) > 0;
   const lends = (e: Entity): boolean =>
     stocks(e)
       ? !pileUnderEnemyTowers(world, ctx, owner, e)

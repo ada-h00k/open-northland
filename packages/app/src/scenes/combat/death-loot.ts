@@ -1,5 +1,5 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
-import type { Simulation } from '@open-northland/sim';
+import { components, fx, type Simulation } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, spawnSandboxSettler } from '@open-northland/world/game/sandbox/index';
 import { blueLivingSettlers, enemyLivingSettlers, goodBySlug, yardGood } from '../sandbox-queries.js';
@@ -18,8 +18,12 @@ const ROW_FIRST = 5;
 const ROW_LAST = 9;
 const PER_SIDE = ROW_LAST - ROW_FIRST + 1;
 
-/** Part-used gear, which the drop rule destroys with its wearer. */
+/** Part-used gear, which drops with its wear. */
 const SHOES_USED_PCT = 50;
+/** The most the few steps to the fight take off a pair, in pairs. */
+const WALKED_PAIR = 0.05;
+
+const { openedDegreeAt, Position, Stockpile } = components;
 
 /** A floor for the loot checks, not the expected casualty count. */
 const MIN_CASUALTIES = 4;
@@ -47,6 +51,17 @@ function casualties(sim: Simulation): number {
   return 2 * PER_SIDE - blueLivingSettlers(sim) - enemyLivingSettlers(sim);
 }
 
+/** The pairs of shoes on the ground, a part-used one counted as the share of it left. */
+function pairsLeft(sim: Simulation): number {
+  const shoes = goodBySlug(sim, 'shoes');
+  let left = 0;
+  for (const heap of sim.world.query(Stockpile, Position)) {
+    left += sim.world.get(heap, Stockpile).amounts.get(shoes) ?? 0;
+    left -= fx.toFloat(openedDegreeAt(sim.world, heap, shoes));
+  }
+  return left;
+}
+
 export const deathLootScene: SceneDefinition = {
   id: 'death-loot',
   seed: 5,
@@ -71,8 +86,11 @@ export const deathLootScene: SceneDefinition = {
       },
     },
     {
-      label: 'the half-walked shoes went down with their wearers (a store cannot hold a used unit)',
-      predicate: (sim) => yardGood(sim, goodBySlug(sim, 'shoes')) === 0,
+      label: 'the half-walked shoes lie there too, with half a pair of wear left of each',
+      predicate: (sim) => {
+        const left = pairsLeft(sim) / casualties(sim);
+        return left <= SHOES_USED_PCT / 100 && left > SHOES_USED_PCT / 100 - WALKED_PAIR;
+      },
     },
   ],
 };

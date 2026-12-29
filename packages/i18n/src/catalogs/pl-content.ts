@@ -868,7 +868,7 @@ export const plContent = {
     'tool-upgrade': {
       title: 'Wymiana narzędzi na lepsze',
       summary:
-        'Trzech zbieraczy z drewnianymi narzędziami idzie do kwatery głównej po żelazne, bo asystent wymienia narzędzia na lepsze. Częściowo zużyte drewniane przepadają, nieużywane wraca do magazynu, a zbieracz z żelaznym zostaje na miejscu.',
+        'Trzech zbieraczy z drewnianymi narzędziami idzie do kwatery głównej po żelazne, bo asystent wymienia narzędzia na lepsze. Drewniane wracają do magazynu, gdzie zużycie dwóch używanych się sumuje, a zbieracz z żelaznym zostaje na miejscu.',
     },
     'assistant-families': {
       title: 'Asystent zakłada rodziny',
@@ -1466,7 +1466,7 @@ export const plContent = {
     'death-loot': {
       title: 'Polegli żołnierze',
       summary:
-        'Dwa szeregi mieczników wycinają się w polu. Każdy jest ubrany tak samo - krótki miecz, kolczuga, pełny miód pitny i wychodzone do połowy buty - a jego wyposażenie zostaje przy jego kościach: miecz, zbroja i nietknięty miód wypadają na ziemię, zużyte buty przepadają razem z nim.',
+        'Dwa szeregi mieczników wycinają się w polu. Każdy jest ubrany tak samo - krótki miecz, kolczuga, pełny miód pitny i wychodzone do połowy buty - a jego wyposażenie zostaje przy jego kościach: miecz, zbroja, nietknięty miód i używane buty ze swoim zużyciem.',
     },
   },
 } as const;

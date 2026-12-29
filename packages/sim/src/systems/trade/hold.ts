@@ -5,6 +5,7 @@ import {
   consumePlayerTradeOffer,
   HaulingCart,
   isForeignHouse,
+  openedUnitsAt,
   ownerOf,
   Position,
   Rider,
@@ -24,7 +25,7 @@ import {
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
-import { roomFor, stockOf } from '../missions/stock.js';
+import { roomFor, stockOf, wholeStockOf } from '../missions/stock.js';
 import { grantTradeExperience } from '../progression/index.js';
 import { edibleGoodFormOf } from '../readviews/food.js';
 import { handsUnitsOf } from '../readviews/tribes/carry.js';
@@ -401,7 +402,8 @@ export function loadTraderHold(
   }
   const stock = accessibleStockAmounts(world, from);
   const have = stock?.get(goodType) ?? 0;
-  if (stock === undefined || cappedByStorageMinimum(world, ctx, from, goodType, have) <= 0) return;
+  const whole = have - openedUnitsAt(world, from, goodType);
+  if (stock === undefined || cappedByStorageMinimum(world, ctx, from, goodType, whole) <= 0) return;
   if (!liftIntoHold(world, ctx, trader, from, edibleGoodFormOf(ctx.content, goodType))) return;
   setAccessibleStockAmount(world, from, goodType, have - 1);
   recordGoodsShared(world, ownerOf(world, from), ownerOf(world, trader), goodType, 1);
@@ -632,7 +634,7 @@ function settlePlayerOfferExchange(
   const takenForm = edibleGoodFormOf(ctx.content, takeGood);
   if (!hold.carries(takenForm)) return;
   if (holdClassUnits(ctx, hold, giveGood) < giveAmount) return;
-  const houseTake = stockOf(world, house, takeGood);
+  const houseTake = wholeStockOf(world, house, takeGood);
   if (houseTake < takeAmount) return;
   if (cappedByStorageMinimum(world, ctx, house, takeGood, houseTake) < takeAmount) return;
   if (roomFor(world, ctx, house, giveGood) < giveAmount) return;

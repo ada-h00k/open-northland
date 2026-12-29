@@ -4,6 +4,7 @@ import {
   HaulingCart,
   JobAssignment,
   keepsStorageMinimums,
+  openedUnitsAt,
   ownerOf,
   PickupClaim,
   Position,
@@ -48,7 +49,13 @@ import {
   unclaimedStockOf,
 } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
-import { carriedGoodForm, deliverySinkProbe, homeBoundGoodProbe, templeRoomFor } from './delivery-targets.js';
+import {
+  carriedGoodForm,
+  deliverySinkProbe,
+  type GoodTest,
+  homeBoundGoodProbe,
+  templeRoomFor,
+} from './delivery-targets.js';
 import { haulFlagArea, towerShyOwner, workAreaGate } from './haul-flag-area.js';
 import { isFarmCarrierHaulOutRole } from './store-policy.js';
 
@@ -71,7 +78,7 @@ import { isFarmCarrierHaulOutRole } from './store-policy.js';
  */
 export function nearestLoosePickup(
   plan: PlannerContext,
-  deliverable: (goodType: number) => boolean,
+  deliverable: GoodTest,
   rankFrom?: NodeId,
 ): { from: Entity; goodType: number } | null {
   const { world, ctx, terrain, here, targets, supply } = plan;
@@ -255,20 +262,23 @@ function restockGoodsOf(plan: PlannerContext, home: Entity): readonly number[] {
 }
 
 /**
- * The lowest good loose ground heap `pile` offers that `wanted` takes and no one has claimed, or null for
- * none, a heap stranded behind `walls`, or one under the enemy towers `shy` shuns ({@link towerShyOwner}).
+ * The lowest good loose ground heap `pile` offers that no one has claimed and `wanted` takes, which is told
+ * when all of it is one part-used unit; null for none, a heap stranded behind `walls`, or one under the enemy
+ * towers `shy` shuns ({@link towerShyOwner}).
  */
 export function looseHeapGood(
   plan: PlannerContext,
   walls: ReadonlySet<NodeId>,
   shy: number | undefined,
   pile: Entity,
-  wanted: (goodType: number) => boolean,
+  wanted: GoodTest,
 ): Qualified<number> | null {
   const { world, ctx, terrain, supply } = plan;
   if (!isLoosePile(world, pile)) return null;
   const unclaimed = unclaimedGoodsAt(world, ctx, supply, pile);
-  const good = lowestStockedGood(world.get(pile, Stockpile), (g) => (unclaimed?.(g) ?? true) && wanted(g));
+  const stock = world.get(pile, Stockpile);
+  const opened = (g: number): boolean => stock.amounts.get(g) === openedUnitsAt(world, pile, g);
+  const good = lowestStockedGood(stock, (g) => (unclaimed?.(g) ?? true) && wanted(g, opened(g)));
   if (good === null || strandedPile(world, ctx, terrain, walls, pile)) return null;
   return pileUnderEnemyTowers(world, ctx, shy, pile) ? null : { payload: good };
 }

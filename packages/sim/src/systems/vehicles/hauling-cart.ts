@@ -6,6 +6,7 @@ import {
   HaulingCart,
   type HaulingLift,
   headingOfFacing,
+  isOpenedLoad,
   JobAssignment,
   ownerOf,
   Position,
@@ -276,11 +277,14 @@ export function handHaulingCartGood(
   return liftOutOfHold(world, content, settler, held.vehicle, Number.POSITIVE_INFINITY, goodType) > 0;
 }
 
-/** What the carrier holds in its hands into the hold; a unit the hold refuses stays in hand. */
+/** What the carrier holds in its hands into the hold; a unit the hold refuses stays in hand, and so does a
+ *  part-used one, since a hold counts whole units alone. */
 function stowHands(world: World, content: ContentSet, settler: Entity, vehicle: Entity): void {
   const load = world.tryGet(settler, Carrying);
-  if (load === undefined || load.amount <= 0) return;
-  const moved = tradeVehicleStock(world, vehicle, content, load.goodType, load.amount);
+  if (load === undefined) return;
+  const whole = load.degreeOfUse === undefined ? load.amount : load.amount - 1;
+  if (whole <= 0) return;
+  const moved = tradeVehicleStock(world, vehicle, content, load.goodType, whole);
   if (moved > 0) shrinkCarry(world, settler, load, moved);
 }
 
@@ -476,7 +480,7 @@ export function fetchFromHaulingCart(
 /** Whether the puller's hands hold a load its standing cart's hold has a line for. */
 export function handsStowInCart(world: World, content: ContentSet, settler: Entity): boolean {
   const load = world.tryGet(settler, Carrying);
-  if (load === undefined || load.amount <= 0) return false;
+  if (load === undefined || load.amount <= 0 || isOpenedLoad(load)) return false;
   const held = world.tryGet(settler, HaulingCart);
   if (held === undefined || held.taken || !world.has(held.vehicle, Position)) return false;
   return haulingCartTakes(world, content, settler, load.goodType);

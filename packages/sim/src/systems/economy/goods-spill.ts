@@ -4,24 +4,27 @@ import {
   Carrying,
   Equipment,
   type GoodsLine,
+  type GoodUnits,
   isScriptedEconomySeat,
+  joinUnits,
+  openedDegreeAt,
   ownerOf,
   Position,
+  type SpilledLine,
   StashedPerson,
   Stockpile,
-  stockpileEntries,
   Upgrading,
   wornSlot,
 } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
-import type { Fixed } from '../../core/fixed.js';
+import { type Fixed, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeOfPosition } from '../../nav/halfcell.js';
 import { NEAREST_NODE_SEARCH_CAP } from '../../nav/nearest.js';
 import { ringSearch } from '../../nav/ring-search.js';
 import type { NodeId } from '../../nav/terrain/index.js';
 import type { ContentContext, SystemContext } from '../context.js';
-import { goodsSetDownFrom, isWornAtMost } from '../equipment/index.js';
+import { unitSetDownFrom } from '../equipment/index.js';
 import { dynamicBlockOverlay } from '../footprint/index.js';
 import { isSoldier, isSoldierJob } from '../readviews/index.js';
 import { spillOverRings } from '../settlers/atomics/effects/goods/piles.js';
@@ -35,18 +38,22 @@ export interface SpilledStock {
   readonly x: Fixed;
   readonly y: Fixed;
   /** Canonical ascending-goodType lines, all with `amount > 0`. */
-  readonly goods: readonly GoodsLine[];
+  readonly goods: readonly SpilledLine[];
   /** How far out the heaps may land, in {@link spillOverRings} rings; omitted for the default extent. */
   readonly maxRadius?: number;
 }
 
+/** The units to spill, by good. */
+type HeldGoods = Map<number, GoodUnits>;
+
 /** The spill for a tile and a good tally, or null for an empty tally. */
-function spillOf(
-  pos: { readonly x: Fixed; readonly y: Fixed },
-  held: Map<number, number>,
-): SpilledStock | null {
+function spillOf(pos: { readonly x: Fixed; readonly y: Fixed }, held: HeldGoods): SpilledStock | null {
   if (held.size === 0) return null;
-  const goods = stockpileEntries({ amounts: held }).map(([goodType, amount]) => ({ goodType, amount }));
+  const goods = [...held]
+    .sort(([a], [b]) => a - b)
+    .map(([goodType, { amount, degreeOfUse }]) =>
+      degreeOfUse === ZERO ? { goodType, amount } : { goodType, amount, degreeOfUse },
+    );
   return { x: pos.x, y: pos.y, goods };
 }
 
@@ -87,13 +94,14 @@ export function razedStockOf(
   }
   const index = contentIndex(ctx.content);
   const kind = index.buildings.get(world.get(building, Building).buildingType)?.kind;
-  const held = new Map<number, number>();
+  const held: HeldGoods = new Map();
   if (kind === BUILDING_KIND.storage) {
     const food = index.goodTypeBySlug.get(SCRIPTED_WAREHOUSE_RATION.good);
     if (food !== undefined) addTo(held, food, SCRIPTED_WAREHOUSE_RATION.amount);
   } else if (kind !== BUILDING_KIND.training) {
-    for (const [good, amount] of heldStockOf(world, building)) {
-      addTo(held, good, Math.min(amount, SCRIPTED_SLOT_SPILL_CAP));
+    for (const [good, units] of heldStockOf(world, building)) {
+      if (units.amount <= SCRIPTED_SLOT_SPILL_CAP) held.set(good, units);
+      else addTo(held, good, SCRIPTED_SLOT_SPILL_CAP);
     }
   }
   for (const line of salvage) addTo(held, line.goodType, line.amount);
@@ -106,24 +114,29 @@ export const SCRIPTED_SLOT_SPILL_CAP = 25;
 export const SCRIPTED_WAREHOUSE_RATION = { good: 'food_simple', amount: 25 } as const;
 
 /** A store's own stock plus an upgrading building's stashed inventory, by good. */
-function heldStockOf(world: World, store: Entity): Map<number, number> {
-  const held = new Map<number, number>();
-  const stock = world.tryGet(store, Stockpile);
-  if (stock !== undefined) for (const [goodType, amount] of stock.amounts) addTo(held, goodType, amount);
-  const upgrading = world.tryGet(store, Upgrading);
-  if (upgrading !== undefined) for (const [good, amount] of upgrading.savedStock) addTo(held, good, amount);
+function heldStockOf(world: World, store: Entity): HeldGoods {
+  const held: HeldGoods = new Map();
+  const saved = world.tryGet(store, Upgrading)?.savedStock;
+  const inventory = saved ?? world.tryGet(store, Stockpile)?.amounts;
+  if (inventory !== undefined) {
+    for (const [good, amount] of inventory) addTo(held, good, amount, openedDegreeAt(world, store, good));
+  }
+  const buildHold = saved === undefined ? undefined : world.tryGet(store, Stockpile)?.amounts;
+  if (buildHold !== undefined) for (const [good, amount] of buildHold) addTo(held, good, amount);
   return held;
 }
 
-function addTo(held: Map<number, number>, goodType: number, amount: number): void {
-  if (amount > 0) held.set(goodType, (held.get(goodType) ?? 0) + amount);
+function addTo(held: HeldGoods, goodType: number, amount: number, degreeOfUse: Fixed = ZERO): void {
+  if (amount <= 0) return;
+  const have = held.get(goodType);
+  const more = { amount, degreeOfUse };
+  held.set(goodType, have === undefined ? more : joinUnits(have, more));
 }
 
 /**
- * What a fallen character leaves beside its bones: its carried load, shoes and a tool still at least 90%
- * whole, and every other slot holding an unused good, one unit each, unused provisions as the food alone (our
- * rule). Original behavior: only a soldier drops his weapon, so a hero's class weapon dies with him. Call it
- * before the destroy.
+ * What a fallen character leaves beside its bones: its carried load and, one unit per slot, what it wore and
+ * carried, a part-used unit with its wear ({@link unitSetDownFrom}). Original behavior: only a soldier drops his
+ * weapon, so a hero's class weapon dies with him. Call it before the destroy.
  *
  * Approximation: `misc.ini` `[tribelandscapeLinkData]` leaves a human death only the `skeleton` decal
  * and keeps the goods-bearing cadaver for the animal tribes.
@@ -131,39 +144,29 @@ function addTo(held: Map<number, number>, goodType: number, amount: number): voi
 export function droppedOnDeathOf(world: World, content: ContentSet, character: Entity): SpilledStock | null {
   const pos = world.tryGet(character, Position);
   if (pos === undefined) return null;
-  const held = new Map<number, number>();
-  const add = (goodType: number, amount: number): void => {
-    held.set(goodType, (held.get(goodType) ?? 0) + amount);
-  };
+  const held: HeldGoods = new Map();
   const load = world.tryGet(character, Carrying);
-  if (load !== undefined && load.amount > 0) add(load.goodType, load.amount);
+  if (load !== undefined) addTo(held, load.goodType, load.amount, load.degreeOfUse);
   const stash = world.tryGet(character, StashedPerson);
   const stashEquipment = stash?.equipment;
   const equipment = stashEquipment ?? world.tryGet(character, Equipment);
   if (equipment !== undefined) {
     const boots =
       stashEquipment !== undefined ? stashEquipment.boots : wornSlot(world, character, 'boots', 0);
-    for (const slot of [boots, equipment.tool]) {
-      if (slot !== null && slot !== undefined && isWornAtMost(content, slot, DROPS_AS_NEW_WEAR_DIVISOR))
-        add(slot.goodType, 1);
-    }
     const soldier =
       stash === undefined
         ? isSoldier(world, content, character)
         : stash.monster !== undefined
           ? contentIndex(content).species.get(stash.monster.species)?.fights === true
           : isSoldierJob(content, stash.settler.jobType);
-    for (const slot of [soldier ? equipment.weapon : null, equipment.armor, ...equipment.misc]) {
-      if (slot !== null && slot !== undefined) {
-        for (const good of goodsSetDownFrom(content, slot)) add(good, 1);
-      }
+    const weapon = soldier ? equipment.weapon : null;
+    for (const slot of [boots, equipment.tool, weapon, equipment.armor, ...equipment.misc]) {
+      const unit = slot === null ? null : unitSetDownFrom(content, slot);
+      if (unit !== null) addTo(held, unit.goodType, 1, unit.degreeOfUse);
     }
   }
   return spillOf(pos, held);
 }
-
-/** Original behavior: shoes or a tool worn by at most a tenth of its condition drops as a new good. */
-const DROPS_AS_NEW_WEAR_DIVISOR = 10;
 
 /**
  * Heap a spill on the ground where it fell, each good scattered outward from its tile in canonical
@@ -188,6 +191,15 @@ export function scatterSpilledStock(world: World, ctx: SystemContext, spill: Spi
   const blocked = dynamicBlockOverlay(world, ctx, terrain);
   const usable = (node: NodeId): boolean => !blocked.has(node) && terrain.componentOf(node) === component;
   for (const line of spill.goods) {
-    spillOverRings(world, terrain, from, line.goodType, line.amount, usable, spill.maxRadius);
+    spillOverRings(
+      world,
+      terrain,
+      from,
+      line.goodType,
+      line.amount,
+      usable,
+      spill.maxRadius,
+      line.degreeOfUse,
+    );
   }
 }

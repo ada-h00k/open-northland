@@ -163,12 +163,16 @@ export function createStockSection(
       setClass(line.element, 'on-cargo-row--pickable', picking);
       setClass(line.element, 'on-cargo-row--picked', picking && row.goodType === picked);
       const held = minimums?.[row.goodType] ?? 0;
+      const asides = [
+        ...(row.openedPct === undefined ? [] : [`1× ${row.openedPct}%`]),
+        ...(held > 0 ? [formatMessage(copy.minimumAside, { amount: held })] : []),
+      ];
       const prioritized = priorities.includes(row.goodType);
       line.update({
         goodId: row.goodId,
         label: row.label,
         value: stockAmount(row.amount, row.capacity),
-        ...(held > 0 ? { aside: formatMessage(copy.minimumAside, { amount: held }) } : {}),
+        ...(asides.length > 0 ? { aside: asides.join(' · ') } : {}),
         ...(prioritized ? { badge: GLYPH.star } : {}),
         fill: meterFill(row.amount, capacity),
         tooltip:
@@ -179,7 +183,11 @@ export function createStockSection(
                   good: row.label,
                 }),
             row.effect ?? '',
-          ) + (prioritized ? `\n${copy.priorityMarked}` : ''),
+          ) +
+          (row.openedPct === undefined
+            ? ''
+            : `\n${formatMessage(copy.stockOpened, { percent: row.openedPct })}`) +
+          (prioritized ? `\n${copy.priorityMarked}` : ''),
         muted: row.amount <= 0 && row.alert === undefined,
         ...(row.alert === undefined ? {} : { tone: row.alert === 'waiting' ? 'warning' : 'danger' }),
       });

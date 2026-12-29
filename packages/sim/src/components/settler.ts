@@ -401,8 +401,21 @@ export function cutAtomicForOrder(world: World, settler: Entity): void {
   if (!isHeldFast(world, settler)) removeCurrentAtomic(world, settler);
 }
 
-/** Goods a settler is physically hauling; goods never teleport to a global bank. */
-export const Carrying = defineComponent<{ goodType: number; amount: number }>('Carrying', 'settlers');
+/** Goods a settler is physically hauling; goods never teleport to a global bank. `degreeOfUse` is that of the
+ *  one opened unit among them, absent when all are whole ({@link joinUnits}). */
+export const Carrying = defineComponent<CarriedLoad>('Carrying', 'settlers');
+
+export interface CarriedLoad {
+  goodType: number;
+  amount: number;
+  degreeOfUse?: Fixed | undefined;
+}
+
+/** Whether all a load holds is one part-used unit, which goes to a store that gives it out again and never to
+ *  a recipe, a site, a vehicle's hold or a trade. */
+export function isOpenedLoad(load: Readonly<CarriedLoad>): boolean {
+  return load.amount === 1 && load.degreeOfUse !== undefined;
+}
 
 /** The most units a settler picks up in one lift. Observation: a person carries one good unit at a time. */
 export const CARRY_CAPACITY = 1;

@@ -66,6 +66,7 @@ export {
   recipesByProductOf,
   refillingGoodsOf,
   refillsOwnStock,
+  shelvesOpened,
   takesPost,
   workerPostsOf,
   workplaceStocksGood,

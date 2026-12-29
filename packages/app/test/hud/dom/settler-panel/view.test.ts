@@ -105,6 +105,7 @@ describe('equipment sockets', () => {
           conditionPct,
           uses: { left, rated: 2, unit: 'portions' },
           setsDownAs: 'Food',
+          ...(left < 2 ? { lostWhenTakenOff: true as const } : {}),
         }) as const;
       const [drink, whole, eaten] = equipmentSockets(
         [row('misc', [mead, provisions(100, 2), provisions(50, 1)])],
@@ -115,7 +116,7 @@ describe('equipment sockets', () => {
       expect(whole?.kind === 'item' ? whole.removeLabel : null).toBe(
         'Take off: Provisions\nSet down, it becomes Food.',
       );
-      // Part-eaten provisions are lost, as any part-used item.
+      // Part-eaten provisions are lost, unlike other part-used items.
       expect(eaten?.kind === 'item' ? eaten.removeLabel : null).toBe(
         `Take off: Provisions\n${messages().hud.usedItemDiscardHint}`,
       );

@@ -10,10 +10,12 @@ import {
   HaulingCart,
   MissionObjectId,
   Owner,
+  openedDegreeAt,
   PathRequest,
   Position,
   Rider,
   Stockpile,
+  setOpenedDegree,
   setStockAmount,
   stampOwner,
   TRADE_LIMIT_NONE,
@@ -326,6 +328,21 @@ describe('a trader between its own houses', () => {
 
     expect(stockOf(sim, near, WOOD)).toBe(0);
     expect(stockOf(sim, far, WOOD)).toBe(17);
+  });
+
+  it('leaves a part-used unit behind', () => {
+    const sim = newSim();
+    const near = houseAt(sim, NEAR_X, HUMAN, [[WOOD, 5]]);
+    const far = houseAt(sim, FAR_X, HUMAN);
+    const HALF_USED = fx.div(ONE, fx.fromInt(2));
+    setOpenedDegree(sim.world, near, WOOD, HALF_USED);
+    woodRoute(sim, traderAt(sim, NEAR_X), near, far);
+
+    sim.run(RUN_TICKS);
+
+    expect(stockOf(sim, far, WOOD)).toBe(4);
+    expect(stockOf(sim, near, WOOD)).toBe(1);
+    expect(openedDegreeAt(sim.world, near, WOOD)).toBe(HALF_USED);
   });
 
   it("plies an ally's storehouse opened to its player as a stop of its own, and none kept closed", () => {

@@ -144,7 +144,7 @@ export const enGame = {
     assignHomeHint: 'Assign a dwelling for the family · Esc cancels',
     unassignHome: 'Remove from home',
     unassignHomeHint: 'Move the family out',
-    usedItemDiscardHint: 'A used item is discarded, not stored.',
+    usedItemDiscardHint: 'It will be lost, not stored.',
     equipPickEmpty: 'No items available nearby.',
     equipPickSelected: 'Selected: {count}',
     equipPickRow: '{good} · nearby: {available}',
@@ -1409,6 +1409,7 @@ export const enGame = {
       stockTabs: 'Goods categories',
       stockEmpty: 'Nothing of this category',
       stockRow: '{good}: {amount} of {capacity}',
+      stockOpened: 'One of them is part-used: {percent}% left',
       stockWaiting: '{good}: a worker waits for it',
       stockFull: '{good}: shelf full, production stops',
       home: 'Household',
@@ -1939,7 +1940,7 @@ export const enGame = {
         },
         upgradeTools: {
           label: 'Replace wooden ones',
-          tip: 'A worker holding a wooden tool fetches an iron one from the store. A part-used tool is lost in the swap. Works while iron tools are handed out.',
+          tip: 'A worker holding a wooden tool fetches an iron one from the store. The wooden one goes back to the store. Works while iron tools are handed out.',
         },
         postGraduates: {
           label: 'School graduates assigned to workshops automatically',

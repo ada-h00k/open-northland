@@ -7,7 +7,8 @@ import { placeBuiltSandboxBuilding, spawnSettlerDirect } from '@open-northland/w
 import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Equipment, MISC_EQUIP_SLOTS, Settler, Stockpile, setStockAmount } = components;
+const { Equipment, MISC_EQUIP_SLOTS, OpenedStock, openedDegreeAt, Settler, Stockpile, setStockAmount } =
+  components;
 
 const WIDTH = 26;
 const HEIGHT = 16;
@@ -25,8 +26,10 @@ const WORKERS = [
 ] as const;
 /** A quarter of the rated uses spent. */
 const PART_USED = fx.div(fx.fromInt(1), fx.fromInt(4));
-/** The fresh wooden tool, stowed back into the store by the take-off rule. */
-const WOODEN_STOWED = 1;
+/** The fresh wooden tool and the two part-used ones, which between them hold a whole one and a half. */
+const WOODEN_STOWED = 3;
+/** The two part-used ones' wear, added up in the one of them left opened. */
+const WEAR_STOWED = fx.div(fx.fromInt(1), fx.fromInt(2));
 /** Long enough for the slowest upgrade beat, the walk to the store and the walk back. */
 const RUN_TICKS = 900;
 
@@ -55,8 +58,8 @@ function storeHeld(sim: Simulation, slug: string): number {
 
 /**
  * The assistant's "replace wooden ones" switch with both tools handed out: three collectors holding
- * wooden tools walk to the headquarters for its three iron ones. The part-used wooden tools are lost in the
- * swap, the fresh one goes back into the store, and the collector already holding iron stays put.
+ * wooden tools walk to the headquarters for its three iron ones. The wooden tools go back into the store, the
+ * wear of the part-used ones added up in one of them, and the collector already holding iron stays put.
  */
 export const toolUpgradeScene: SceneDefinition = {
   id: 'tool-upgrade',
@@ -89,8 +92,13 @@ export const toolUpgradeScene: SceneDefinition = {
         ),
     },
     {
-      label: 'the fresh wooden tool is back in the store and the part-used ones are gone',
-      predicate: (sim) => storeHeld(sim, WOODEN_TOOL) === WOODEN_STOWED && storeHeld(sim, IRON_TOOL) === 0,
+      label: 'the wooden tools are back in the store, the wear of the part-used ones added up in one',
+      predicate: (sim) =>
+        storeHeld(sim, WOODEN_TOOL) === WOODEN_STOWED &&
+        storeHeld(sim, IRON_TOOL) === 0 &&
+        [...sim.world.query(OpenedStock)].some(
+          (e) => openedDegreeAt(sim.world, e, goodBySlug(sim, WOODEN_TOOL)) === WEAR_STOWED,
+        ),
     },
   ],
 };

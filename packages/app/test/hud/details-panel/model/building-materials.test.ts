@@ -5,9 +5,10 @@ import {
   BUILDING_POTTERY_01,
   GOOD_BRICK,
   GOOD_TILE,
+  GOOD_TOOL_WOODEN,
   GOOD_WOOD,
 } from '@open-northland/content/catalog/ids/index';
-import { components, type Entity, type Simulation, systems } from '@open-northland/sim';
+import { components, type Entity, fx, type Simulation, systems } from '@open-northland/sim';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import {
   placeBuiltSandboxBuilding,
@@ -44,6 +45,29 @@ describe('the stock rows of a building panel', () => {
         ?.stock.find((slot) => slot.goodType === GOOD_WOOD)?.capacity ?? 0;
     expect(declared).toBeGreaterThan(0);
     expect(model.stock.find((row) => row.goodType === GOOD_WOOD)?.capacity).toBe(STORAGE_FACTOR * declared);
+  });
+
+  it('name what is left of the part-used unit on a shelf', () => {
+    let hq: Entity | undefined;
+    const sim = createSceneSim({
+      seed: 1,
+      terrain: grassTerrain(24, 16),
+      build: (s) => {
+        hq = placeBuiltSandboxBuilding(s, BUILDING_HEADQUARTERS, 12, 6, HUMAN_PLAYER);
+      },
+    });
+    if (hq === undefined) throw new Error('setup: a headquarters');
+    const QUARTER_USED = fx.div(fx.fromInt(1), fx.fromInt(4));
+    components.setStockAmount(sim.world, hq, GOOD_TOOL_WOODEN, 3);
+    components.setOpenedDegree(sim.world, hq, GOOD_TOOL_WOODEN, QUARTER_USED);
+    sim.step();
+    const model = buildUnitPanelModel(sim.snapshot(), new Set([hq]), ctxOf(sim));
+    if (model.kind !== 'building') throw new Error('expected a building model');
+    expect(model.stock.find((row) => row.goodType === GOOD_TOOL_WOODEN)).toMatchObject({
+      amount: 3,
+      openedPct: 75,
+    });
+    expect(model.stock.find((row) => row.goodType === GOOD_WOOD)?.openedPct).toBeUndefined();
   });
 
   it('leave out a product the nation may not make, until the workshop holds one', () => {

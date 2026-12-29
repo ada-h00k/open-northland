@@ -1,5 +1,5 @@
 import { BUILDING_KIND } from '@open-northland/data';
-import { Stockpile, setStockAmount } from '../../components/index.js';
+import { openedUnitsAt, Stockpile, setStockAmount } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
@@ -27,6 +27,11 @@ export function countsAsOwnStock(ctx: ContentContext, buildingType: number, good
 
 export function stockOf(world: World, e: Entity, good: number): number {
   return world.tryGet(e, Stockpile)?.amounts.get(good) ?? 0;
+}
+
+/** {@link stockOf} without the opened unit: what a trade or a tribute may count on. */
+export function wholeStockOf(world: World, e: Entity, good: number): number {
+  return stockOf(world, e, good) - openedUnitsAt(world, e, good);
 }
 
 /** Add to a store's pile as given; a caller that must respect the slot clamps with {@link roomFor}. */

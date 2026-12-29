@@ -1,7 +1,9 @@
 import {
   Building,
+  type CarriedLoad,
   Carrying,
   DeliveryFlag,
+  isOpenedLoad,
   JobAssignment,
   liftsWithHaulingCart,
   PathRequest,
@@ -11,7 +13,7 @@ import {
   WorkFlag,
   YardDeliveryRoute,
 } from '../../../../components/index.js';
-import type { Entity, World } from '../../../../ecs/world.js';
+import type { DeepReadonly, Entity, World } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
 import { farmWorkGood } from '../../../economy/fields.js';
 import { finishedHouseGame, hunterHouseOf } from '../../../economy/house-game.js';
@@ -88,10 +90,10 @@ function yardWalkFailed(
 export function planDelivery(
   plan: PlannerContext,
   spacing: PlannerSpacing,
-  load: { goodType: number; amount: number },
+  load: DeepReadonly<CarriedLoad>,
 ): void {
   const { world, ctx, terrain, entity, here, targets } = plan;
-  const store = deliveryTargetFor(plan, load.goodType);
+  const store = deliveryTargetFor(plan, load.goodType, isOpenedLoad(load));
 
   if (store === null) {
     world.remove(entity, YardDeliveryRoute);

@@ -481,7 +481,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Dove un colono prende un attrezzo',
         },
         {
-          p: "Gli attrezzi vengono distribuiti dall'[[article:assistant|Assistente]] quando attivi le sue righe degli attrezzi, oppure su tuo ordine. Un colono senza attrezzo va allora da solo a prenderne uno in un magazzino e sceglie quello di ferro, o quello di legno se non ce n'è di ferro. L'Assistente sostituisce un attrezzo di legno con uno di ferro quando le opzioni «Attrezzi di ferro» e «Sostituisci quelli di legno» sono attive e un magazzino ha un attrezzo di ferro libero. Un attrezzo di legno già usato in parte va perso nello scambio, uno mai usato torna in magazzino.",
+          p: "Gli attrezzi vengono distribuiti dall'[[article:assistant|Assistente]] quando attivi le sue righe degli attrezzi, oppure su tuo ordine. Un colono senza attrezzo va allora da solo a prenderne uno in un magazzino e sceglie quello di ferro, o quello di legno se non ce n'è di ferro. L'Assistente sostituisce un attrezzo di legno con uno di ferro quando le opzioni «Attrezzi di ferro» e «Sostituisci quelli di legno» sono attive e un magazzino ha un attrezzo di ferro libero. L'attrezzo di legno torna in magazzino con la sua usura, a meno che non sia quasi consumato.",
         },
         {
           h: 'Chi ne trae vantaggio',

@@ -4,6 +4,7 @@ import {
   GroundDrop,
   isMachinePlayer,
   keepsStorageMinimums,
+  openedDegreeAt,
   ownerOf,
   Palisade,
   Position,
@@ -12,6 +13,7 @@ import {
   UnderConstruction,
   usableStoreFor,
 } from '../../../../components/index.js';
+import { type Fixed, ONE, ZERO } from '../../../../core/fixed.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../../nav/halfcell.js';
 import type { SpatialGate } from '../../../../nav/node-circle.js';
@@ -228,17 +230,31 @@ export function strandedPlainPile(
   return walls.has(anchor) || anchoredStanceCells(world, ctx, terrain, anchor).length === 0;
 }
 
+/** The `openedBelow` of a taker that uses a unit up as a whole one, such as a recipe, a site or a trade: a
+ *  store's opened unit is no source for it. */
+export const WHOLE_UNITS = ZERO;
+
+/** The units of `goodType` `store` gives out to a taker of units used less than `openedBelow`: its opened one
+ *  counts only below that. */
+function unitsFor(world: World, store: Entity, goodType: number, openedBelow: Fixed): number {
+  const units = accessibleStockAmounts(world, store)?.get(goodType) ?? 0;
+  if (openedBelow === ONE || units <= 0) return units;
+  const opened = openedDegreeAt(world, store, goodType);
+  return opened !== ZERO && opened >= openedBelow ? units - 1 : units;
+}
+
 /** Units of `goodType` at `store` not yet promised to a settler walking to it, and no more than its
- *  owner's storage minimum lets go. */
+ *  owner's storage minimum lets go. The opened one counts when used less than `openedBelow`. */
 export function unclaimedStockOf(
   world: World,
   ctx: ContentContext,
   supply: SupplyTally | undefined,
   store: Entity,
   goodType: number,
+  openedBelow: Fixed = ONE,
 ): number {
   const unclaimed =
-    (accessibleStockAmounts(world, store)?.get(goodType) ?? 0) - (supply?.reservedAt(store, goodType) ?? 0);
+    unitsFor(world, store, goodType, openedBelow) - (supply?.reservedAt(store, goodType) ?? 0);
   return Math.min(unclaimed, storageLendable(world, ctx, store, goodType, supply));
 }
 
@@ -267,7 +283,7 @@ function unclaimedTest(
 }
 
 /**
- * The nearest store that holds at least one unit of `goodType` and may be stripped of it, by the index's
+ * The nearest store that holds at least one whole unit of `goodType` and may be stripped of it, by the index's
  * length order from `here` with an ascending-cell-id tie-break, or null. The counter to
  * {@link nearestStoreFor}, which finds a store that can take a good. A from-scratch construction site,
  * a pile buried under a building's walls, and a workshop's own input reserve are excluded. An upgrade
@@ -307,13 +323,15 @@ export function nearestStoreHolding(
     bands.goodsGate(here, owner, gate),
     avoid,
     underFire,
+    undefined,
+    WHOLE_UNITS,
   );
 }
 
 /**
  * {@link nearestStoreHolding} over several goods that meet one want alike (`sourceFormsOf`): the nearest
  * store holding any of them, the good it holds as the payload, the earlier of `goodTypes` where one store
- * holds two.
+ * holds two. An opened unit counts when used less than `openedBelow`.
  */
 export function nearestStoreHoldingAny(
   bands: TargetBands,
@@ -326,6 +344,7 @@ export function nearestStoreHoldingAny(
   gate?: SpatialGate,
   avoid?: (cell: NodeId) => boolean,
   underFire: PilesUnderFire = 'pass-over',
+  openedBelow: Fixed = ONE,
 ): NearestByCell<number> | null {
   let goodsGate: SpatialGate | undefined;
   let best: NearestByCell<number> | null = null;
@@ -343,6 +362,8 @@ export function nearestStoreHoldingAny(
       goodsGate,
       avoid,
       underFire,
+      undefined,
+      openedBelow,
     );
     if (found !== null) best = nearerOf(best, { ...found, payload: goodType });
   }
@@ -368,10 +389,23 @@ export function nearestStoreHoldingWithin(
   underFire: PilesUnderFire = 'pass-over',
   /** {@link storeLendVerdicts} of this good, owner and `underFire`, for a caller asking for many fetchers. */
   verdicts?: StoreLends,
+  openedBelow: Fixed = ONE,
 ): Entity | null {
   return (
-    nearestLender(bands, world, here, rank, goodType, owner, supply, goodsGate, avoid, underFire, verdicts)
-      ?.entity ?? null
+    nearestLender(
+      bands,
+      world,
+      here,
+      rank,
+      goodType,
+      owner,
+      supply,
+      goodsGate,
+      avoid,
+      underFire,
+      verdicts,
+      openedBelow,
+    )?.entity ?? null
   );
 }
 
@@ -387,7 +421,8 @@ function nearestLender(
   goodsGate: SpatialGate | undefined,
   avoid: ((cell: NodeId) => boolean) | undefined,
   underFire: PilesUnderFire,
-  verdicts?: StoreLends,
+  verdicts: StoreLends | undefined,
+  openedBelow: Fixed,
 ): NearestByCell | null {
   if (sideLendsNone(bands, world, owner, goodType)) return null;
   const holders = bands.holding(goodType);
@@ -406,12 +441,13 @@ function nearestLender(
       goodsGate,
       avoid,
       fetcher,
+      openedBelow,
     );
   }
   const filed = storesFiledNear(holders, owner, goodsGate);
   // Mostly none: the stock lies outside the gate, and the search ends before its filter is made.
   if (filed === 0) return null;
-  const lends = verdicts ?? holdsUnclaimed(world, bands.ctx, supply, goodType, fetcher);
+  const lends = verdicts ?? holdsUnclaimed(world, bands.ctx, supply, goodType, fetcher, openedBelow);
   // Both scans ask `lends` only of a store that could still beat the best one so far.
   if (filed > RING_MIN_BUCKETS) {
     // Past the ring search's own linear threshold its rings answer, with the identical winner; a field
@@ -444,7 +480,7 @@ export function storesHoldingRanked(
   const goodsGate = bands.goodsGate(here, owner, gate);
   const filed = storesFiledNear(holders, owner, goodsGate);
   if (filed === 0) return [];
-  const lends = holdsUnclaimed(world, bands.ctx, supply, goodType, owner);
+  const lends = holdsUnclaimed(world, bands.ctx, supply, goodType, owner, WHOLE_UNITS);
   // The ranking orders by entity id too, so the field needs no sort.
   return holders.rankedAmong(narrowedField, filed, here, rank, lends, goodsGate, avoid);
 }
@@ -509,11 +545,12 @@ function nearestHolderIn(
   goodsGate: SpatialGate | undefined,
   avoid: ((cell: NodeId) => boolean) | undefined,
   fetcher: number | undefined,
+  openedBelow: Fixed,
 ): NearestByCell | null {
   return holders.nearest(
     here,
     rank,
-    holdsUnclaimed(world, bands.ctx, supply, goodType, fetcher),
+    holdsUnclaimed(world, bands.ctx, supply, goodType, fetcher, openedBelow),
     goodsGate,
     avoid,
     usableStoreFor(world, owner),
@@ -571,7 +608,7 @@ export function nearestStoreHoldingAnywhere(
       .nearest(
         here,
         here,
-        holdsUnclaimed(world, bands.ctx, supply, goodType, owner),
+        holdsUnclaimed(world, bands.ctx, supply, goodType, owner, WHOLE_UNITS),
         undefined,
         avoid,
         ownedBy(world, owner),
@@ -649,18 +686,19 @@ export function storeLendVerdicts(
 
 /** A band accept admitting a store that still lends `goodType` beyond the walkers' claims and its owner's
  *  minimum, and that is no loose pile under a tower fighting `fetcher`. The minimum's surplus is the same
- *  for every storehouse of one owner, so a scan rejecting a run of them sums the owner's claims once. */
+ *  for every storehouse of one owner, so a scan rejecting a run of them sums the owner's claims once. An
+ *  opened unit counts when used less than `openedBelow`. */
 function holdsUnclaimed(
   world: World,
   ctx: ContentContext,
   supply: SupplyTally,
   goodType: number,
   fetcher: number | undefined,
+  openedBelow: Fixed = ONE,
 ): (store: Entity) => typeof QUALIFIES | null {
   let surplusByOwner: Map<number, number> | undefined;
   return (store) => {
-    const held =
-      (accessibleStockAmounts(world, store)?.get(goodType) ?? 0) - supply.reservedAt(store, goodType);
+    const held = unitsFor(world, store, goodType, openedBelow) - supply.reservedAt(store, goodType);
     if (held <= 0) return null;
     const owner = minimumBoundOwner(world, ctx, store, goodType);
     if (owner !== undefined) {

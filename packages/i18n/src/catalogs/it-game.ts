@@ -141,7 +141,7 @@ export const itGame = {
     assignHomeHint: "Assegna un'abitazione alla famiglia · Esc annulla",
     unassignHome: 'Rimuovi dalla casa',
     unassignHomeHint: 'Fai traslocare la famiglia',
-    usedItemDiscardHint: 'Un oggetto usato viene scartato, non immagazzinato.',
+    usedItemDiscardHint: 'Andrà perso, non tornerà in magazzino.',
     equipPickEmpty: 'Nessun oggetto disponibile nelle vicinanze.',
     equipPickSelected: 'Selezionati: {count}',
     equipPickRow: '{good} · vicino: {available}',
@@ -1425,6 +1425,7 @@ export const itGame = {
       stockTabs: 'Categorie di merci',
       stockEmpty: 'Niente di questa categoria',
       stockRow: '{good}: {amount} su {capacity}',
+      stockOpened: 'Una è già usata: resta il {percent}%',
       stockWaiting: '{good}: un lavoratore ne è in attesa',
       stockFull: '{good}: scaffale pieno, la produzione si ferma',
       home: 'Famiglia',
@@ -1968,7 +1969,7 @@ export const itGame = {
         },
         upgradeTools: {
           label: 'Sostituisci quelli di legno',
-          tip: 'Un lavoratore con un attrezzo di legno ne preleva uno di ferro dal magazzino. Un attrezzo già usato va perso nello scambio. Funziona finché si distribuiscono attrezzi di ferro.',
+          tip: 'Un lavoratore con un attrezzo di legno ne preleva uno di ferro dal magazzino. Quello di legno torna in magazzino. Funziona finché si distribuiscono attrezzi di ferro.',
         },
         postGraduates: {
           label: 'Diplomati della scuola assegnati automaticamente alle botteghe',

@@ -2,6 +2,7 @@ import {
   Building,
   Carrying,
   type HaulingLift,
+  isOpenedLoad,
   JobAssignment,
   prioritizesGood,
   pullsHaulingCart,
@@ -133,6 +134,7 @@ function nextCartPickup(
   const room = haulingCartRoom(world, ctx.content, e);
   if (room <= 0) return null;
   const inHand = world.tryGet(e, Carrying);
+  if (inHand !== undefined && isOpenedLoad(inHand)) return null; // no hold takes it
   if (inHand !== undefined && !haulingCartTakes(world, ctx.content, e, inHand.goodType)) return null;
   const mixes = (goodType: number): boolean =>
     haulingCartTakes(world, ctx.content, e, carriedGoodForm(world, ctx, e, goodType));

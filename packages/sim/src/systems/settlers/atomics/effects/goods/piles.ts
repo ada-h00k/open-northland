@@ -1,11 +1,14 @@
 import {
+  addStockUnits,
   Building,
+  type EquipmentSlot,
   GroundDrop,
   Position,
   Stockpile,
+  setOpenedDegree,
   setStockAmount,
 } from '../../../../../components/index.js';
-import type { Fixed } from '../../../../../core/fixed.js';
+import { type Fixed, ZERO } from '../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import {
   hexRingHx,
@@ -15,8 +18,6 @@ import {
   positionOfNode,
 } from '../../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../../nav/terrain/index.js';
-import type { MapContext } from '../../../../context.js';
-import { dynamicBlockOverlay } from '../../../../footprint/index.js';
 import { stockpilesAtNode } from '../../../../spatial/stockpiles.js';
 import { isYardHeap, lowestStockedGood, MAX_GROUND_STACK } from '../../../../stores/index.js';
 
@@ -65,11 +66,19 @@ export function dropOrStackGood(world: World, x: Fixed, y: Fixed, goodType: numb
  * {@link MAX_GROUND_STACK}, creating the heap when none is there yet. Returns how many units were placed,
  * which is 0 when the tile is full or holds a different good; the caller carries the remainder onward.
  * This is the overflow-reporting twin of {@link dropOrStackGood}, which silently drops the remainder.
+ * `degreeOfUse` is that of the one opened unit among them, which goes last and joins the heap's own.
  *
  * The heap to stack onto is the first match in ascending id order, a which-entity-wins pick that must be
  * canonical. Ground goods belong to nobody, so a heap is never owner-stamped.
  */
-export function stackOntoTile(world: World, x: Fixed, y: Fixed, good: number, want: number): number {
+export function stackOntoTile(
+  world: World,
+  x: Fixed,
+  y: Fixed,
+  good: number,
+  want: number,
+  degreeOfUse: Fixed = ZERO,
+): number {
   if (want <= 0) return 0;
   const at = nodeOfPosition(x, y);
   for (const e of stockpilesAtNode(world, at.hx, at.hy)) {
@@ -84,58 +93,34 @@ export function stackOntoTile(world: World, x: Fixed, y: Fixed, good: number, wa
     const have = stock.amounts.get(good) ?? 0;
     const placed = Math.min(MAX_GROUND_STACK - have, want);
     if (placed <= 0) return 0;
-    setStockAmount(world, e, good, have + placed);
+    if (placed < want || degreeOfUse === ZERO) setStockAmount(world, e, good, have + placed);
+    else addStockUnits(world, e, good, { amount: placed, degreeOfUse });
     return placed;
   }
   const placed = Math.min(MAX_GROUND_STACK, want);
-  const pile = world.create();
-  world.add(pile, Position, { x, y });
-  world.add(pile, Stockpile, { amounts: new Map([[good, placed]]) });
+  startHeap(world, x, y, good, placed, placed === want ? degreeOfUse : ZERO);
   return placed;
 }
 
-/**
- * Set one unit of `good` down at exactly `(x, y)` without ever losing it, starting a second heap when the
- * tile's own heap is full or holds another good. Two heaps on one tile is a supported state, so this
- * trades a cosmetic overlap for goods conservation. A multi-unit set-down belongs in
- * {@link spillOverRings}.
- */
-function placeUnitOnTile(world: World, x: Fixed, y: Fixed, good: number): void {
-  if (stackOntoTile(world, x, y, good, 1) > 0) return;
+function startHeap(world: World, x: Fixed, y: Fixed, good: number, amount: number, degreeOfUse: Fixed): void {
   const pile = world.create();
   world.add(pile, Position, { x, y });
-  world.add(pile, Stockpile, { amounts: new Map([[good, 1]]) });
+  world.add(pile, Stockpile, { amounts: new Map([[good, amount]]) });
+  setOpenedDegree(world, pile, good, degreeOfUse);
 }
 
 /**
- * Set one unit of each of `goods` down where `e` stands: the first on his own tile, kept there whatever lies
- * on it ({@link placeUnitOnTile}), each next one on the nearest open tile that takes it
- * ({@link spillOverRings}), or beside the first when none does. A positionless settler's units are lost.
+ * Set one unit taken off its bearer down on `e`'s own tile without ever losing it, starting a second heap when
+ * the tile's own is full or holds another good. Two heaps on one tile is a supported state, so this trades a
+ * cosmetic overlap for goods conservation. A positionless settler's unit is lost.
  */
-export function setDownAtFeet(world: World, ctx: MapContext, e: Entity, goods: readonly number[]): void {
+export function setDownAtFeet(world: World, e: Entity, unit: EquipmentSlot): void {
   const pos = world.tryGet(e, Position);
-  const [first, ...rest] = goods;
-  if (pos === undefined || first === undefined) return;
+  if (pos === undefined) return;
   const node = nodeOfPosition(pos.x, pos.y);
-  const at = positionOfNode(node.hx, node.hy); // the node's canonical lattice tile, so drops stack
-  placeUnitOnTile(world, at.x, at.y, first);
-  if (rest.length === 0) return;
-  const terrain = ctx.terrain;
-  const blocked = terrain === undefined ? undefined : dynamicBlockOverlay(world, ctx, terrain);
-  for (const good of rest) {
-    const spilled =
-      terrain !== undefined &&
-      blocked !== undefined &&
-      spillOverRings(
-        world,
-        terrain,
-        terrain.nodeAtClamped(node.hx, node.hy),
-        good,
-        1,
-        (n) => !blocked.has(n),
-      ) > 0;
-    if (!spilled) placeUnitOnTile(world, at.x, at.y, good);
-  }
+  const { x, y } = positionOfNode(node.hx, node.hy); // the node's canonical lattice tile, so drops stack
+  if (stackOntoTile(world, x, y, unit.goodType, 1, unit.degreeOfUse) > 0) return;
+  startHeap(world, x, y, unit.goodType, 1, unit.degreeOfUse);
 }
 
 /**
@@ -160,6 +145,8 @@ export function spillOverRings(
   amount: number,
   accept?: (node: NodeId) => boolean,
   maxRadius: number = SPILL_MAX_RADIUS,
+  /** That of the one opened unit among them, which lands last. */
+  degreeOfUse: Fixed = ZERO,
 ): number {
   let left = amount;
   const { x: cx, y: cy } = terrain.coordsOf(from);
@@ -173,7 +160,7 @@ export function spillOverRings(
       if (!terrain.isWalkable(node)) continue;
       if (accept !== undefined && !accept(node)) continue;
       const at = positionOfNode(hx, hy);
-      left -= stackOntoTile(world, at.x, at.y, good, left);
+      left -= stackOntoTile(world, at.x, at.y, good, left, degreeOfUse);
     }
   }
   return amount - left;

@@ -17,7 +17,6 @@ const GHOST: Readonly<Record<Exclude<EquipGroup, 'misc'>, string>> = {
 };
 
 /** A condition below this is a part-used item, which taking off destroys. */
-const FULL_CONDITION_PCT = 100;
 
 /** One socket beside the portrait: its slot address and its look; an inert one (a hero's locked arms, a
  *  fighter's stray tool) opens no picker. */
@@ -87,8 +86,7 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
       ? described
       : `${described}\n${formatMessage(copy.settlerPanel.throwWait, { seconds: cell.cooldown.secondsLeft })}`;
   const takeOff = formatMessage(copy.settlerPanel.takeOff, { good });
-  const discards = cell.conditionPct !== null && cell.conditionPct < FULL_CONDITION_PCT;
-  const fate = discards
+  const fate = cell.lostWhenTakenOff
     ? copy.usedItemDiscardHint
     : cell.setsDownAs === undefined
       ? null

@@ -2,6 +2,8 @@ import { BUILDING_KIND, type VehicleType } from '@open-northland/data';
 import {
   Building,
   CargoRun,
+  type CarriedLoad,
+  isOpenedLoad,
   Rider,
   usableStoreFor,
   Vehicle,
@@ -39,7 +41,7 @@ import {
   startPickup,
 } from '../../atomics/start.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
-import { interactionCell, QUALIFIES, unclaimedStockOf } from '../../targets/index.js';
+import { interactionCell, QUALIFIES, unclaimedStockOf, WHOLE_UNITS } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
 
 /**
@@ -63,10 +65,7 @@ const CARGO_UNIT = 1;
  * other rungs, any booking they hold given back first; a rider the vehicle asked aboard never reaches
  * this rung, the ladder's forced-boarding rung having taken it or sent it down to the delivery rung.
  */
-export function planVehicleCargo(
-  plan: PlannerContext,
-  load: { goodType: number; amount: number } | undefined,
-): boolean {
+export function planVehicleCargo(plan: PlannerContext, load: DeepReadonly<CarriedLoad> | undefined): boolean {
   const { world, entity: e } = plan;
   const rider = world.tryGet(e, Rider);
   if (rider === undefined) return false;
@@ -114,10 +113,10 @@ function bringLoad(
   vehicle: Entity,
   type: VehicleType,
   door: NodeId,
-  load: { goodType: number; amount: number },
+  load: DeepReadonly<CarriedLoad>,
 ): boolean {
   const { world, ctx, entity: e, here } = plan;
-  const good = vehicleStockGood(ctx.content, type, load.goodType);
+  const good = isOpenedLoad(load) ? null : vehicleStockGood(ctx.content, type, load.goodType);
   if (good === null) return false;
   const run = world.tryGet(e, CargoRun);
   if (run !== undefined && run.goodType !== good) abandonCargoRun(world, e);
@@ -240,7 +239,7 @@ function fetchShortfall(plan: PlannerContext, vehicle: Entity, type: VehicleType
     Math.min(
       handsUnitsOf(world, ctx.content, e),
       shortfall,
-      unclaimedStockOf(world, ctx, plan.supply, source.entity, source.goodType),
+      unclaimedStockOf(world, ctx, plan.supply, source.entity, source.goodType, WHOLE_UNITS),
     ),
   );
   plan.supply.stampPickupClaim(e, { source: source.entity, goodType: source.goodType, amount });
@@ -290,7 +289,7 @@ function nearestCargoSource(
     for (const goodType of forms) {
       const accept = (e2: Entity): boolean =>
         phase.accept(e2) &&
-        unclaimedStockOf(world, ctx, plan.supply, e2, goodType) > 0 &&
+        unclaimedStockOf(world, ctx, plan.supply, e2, goodType, WHOLE_UNITS) > 0 &&
         !pileUnderEnemyTowers(world, ctx, plan.owner, e2);
       const hit = targets.bands
         .holding(goodType)

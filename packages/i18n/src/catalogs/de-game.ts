@@ -163,7 +163,7 @@ export const deGame = {
     assignHomeHint: 'Der Familie ein Wohnhaus zuweisen · Esc bricht ab',
     unassignHome: 'Aus dem Wohnhaus ausziehen lassen',
     unassignHomeHint: 'Die Familie ausziehen lassen',
-    usedItemDiscardHint: 'Ein benutzter Gegenstand wird weggeworfen, nicht eingelagert.',
+    usedItemDiscardHint: 'Geht verloren und wird nicht eingelagert.',
     equipPickEmpty: 'Keine Gegenstände in der Nähe verfügbar.',
     equipPickSelected: 'Ausgewählt: {count}',
     equipPickRow: '{good} · in der Nähe: {available}',
@@ -1495,6 +1495,7 @@ export const deGame = {
       stockTabs: 'Warenkategorien',
       stockEmpty: 'Keine Waren dieser Kategorie',
       stockRow: '{good}: {amount} von {capacity}',
+      stockOpened: 'Davon eins gebraucht, noch {percent}%',
       stockWaiting: '{good}: Ein Arbeiter wartet darauf',
       stockFull: '{good}: Lagerplatz voll, Produktion steht still',
       home: 'Haushalt',
@@ -2074,7 +2075,7 @@ export const deGame = {
         },
         upgradeTools: {
           label: 'Holzwerkzeug ersetzen',
-          tip: 'Ein Arbeiter mit Holzwerkzeug holt sich ein eisernes aus dem Lager. Ein angebrauchtes Werkzeug geht beim Tausch verloren. Wirkt, solange Eisenwerkzeug ausgegeben wird.',
+          tip: 'Ein Arbeiter mit Holzwerkzeug holt sich ein eisernes aus dem Lager. Das hölzerne kommt zurück ins Lager. Wirkt, solange Eisenwerkzeug ausgegeben wird.',
         },
         postGraduates: {
           label: 'Schulabgänger automatisch Werkstätten zuweisen',

@@ -7,6 +7,7 @@ import {
   ClaimAnimalOrder,
   Engagement,
   Equipment,
+  type EquipmentSlot,
   EquipOrder,
   ExploreOrder,
   Fleeing,
@@ -43,7 +44,7 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
 import type { MapContext, SystemContext } from '../../context.js';
-import { formCarriedGoods, goodsSetDownFrom } from '../../equipment/index.js';
+import { formCarriedGoods, isCarriedOff, unitSetDownFrom } from '../../equipment/index.js';
 // Deliberately the module, not `orders/index.js`: that barrel re-exports `orders/work/employment.js`, which
 // imports this package's barrel, so a barrel import would close an import cycle.
 import { anchorAtFeet, moveAnchor, stampDefaultStance } from '../../orders/combat.js';
@@ -52,7 +53,6 @@ import { isFighter, isFighterJob, isSoldier, isSoldierJob } from '../../readview
 // good-to-class transform through this module, so a barrel import would close a cycle.
 import { addCarry } from '../../settlers/atomics/effects/goods/carry.js';
 import { setDownAtFeet } from '../../settlers/atomics/effects/goods/piles.js';
-import { isUsed } from '../../settlers/atomics/effects/goods/wear.js';
 import { releaseHaulingCart, releaseTradeShip } from '../../vehicles/hauling-cart.js';
 import { syncWorkFlagToJob } from '../work-flag.js';
 
@@ -185,8 +185,8 @@ function shedToolOnEnlist(world: World, ctx: MapContext, e: Entity): void {
 }
 
 /**
- * Empty one equipment slot the settler's new trade may not use, without swallowing the good. A part-used
- * unit is destroyed, as is one on a positionless settler. A fresh one lands per `into`, the two halves of
+ * Empty one equipment slot the settler's new trade may not use, without swallowing the good. A nearly spent
+ * unit is destroyed, as is one on a positionless settler. Any other lands per `into`, the two halves of
  * the authored rule "a store if the economy can manage it, the ground otherwise":
  *
  *  - `hands`: free or same-good hands take it and the delivery drive banks it; anything the hands cannot
@@ -205,39 +205,28 @@ function shedSlotGood(
   if (equipment === undefined || worn == null) return;
   const eq = world.mut(e, Equipment);
   eq[group] = null;
-  if (isUsed(worn)) {
-    recordGearDiscarded(world, ownerOf(world, e), worn.goodType);
-    return;
-  }
   const held = world.tryGet(e, Carrying);
-  if (into === 'hands' && (held === undefined || held.goodType === worn.goodType)) {
-    addCarry(world, e, worn.goodType, 1);
+  const handsTake = into === 'hands' && (held === undefined || held.goodType === worn.goodType);
+  if (handsTake && isCarriedOff(ctx.content, worn)) {
+    addCarry(world, e, worn.goodType, 1, worn.degreeOfUse);
     return;
   }
-  setDownOrDiscard(world, ctx, e, worn.goodType, [worn.goodType]);
+  setDownOrDiscard(world, ctx, e, worn);
 }
 
-/** Set `parts` of a shed unit of `goodType` down at `e`'s feet. With no parts (a part-used unit) or no
+/** Set what a shed unit leaves ({@link unitSetDownFrom}) down at `e`'s feet. With nothing left of it or no
  *  position the unit is lost and counted consumed. */
-function setDownOrDiscard(
-  world: World,
-  ctx: MapContext,
-  e: Entity,
-  goodType: number,
-  parts: readonly number[],
-): void {
-  if (parts.length === 0 || !world.has(e, Position)) {
-    recordGearDiscarded(world, ownerOf(world, e), goodType);
-    return;
-  }
-  setDownAtFeet(world, ctx, e, parts);
+function setDownOrDiscard(world: World, ctx: MapContext, e: Entity, unit: EquipmentSlot): void {
+  const left = unitSetDownFrom(ctx.content, unit);
+  if (left === null || !world.has(e, Position)) recordGearDiscarded(world, ownerOf(world, e), unit.goodType);
+  else setDownAtFeet(world, e, left);
 }
 
 /**
  * Our rule: a man leaving the soldier's trade sets down every carried good kept to soldiers (carried food,
- * provisions) and calls off an errand fetching one. An unused unit goes to the ground where he stands,
- * unused provisions as the food alone, and a part-used one is destroyed, as with any gear the new trade may
- * not hold.
+ * provisions) and calls off an errand fetching one. A unit goes to the ground where he stands, unused
+ * provisions as the food alone, and a nearly spent one is destroyed, as with any gear the new trade may not
+ * hold.
  */
 function shedSoldierGoods(world: World, ctx: SystemContext, e: Entity): void {
   const goods = contentIndex(ctx.content).goods;
@@ -253,6 +242,6 @@ function shedSoldierGoods(world: World, ctx: SystemContext, e: Entity): void {
     const held = misc[slot];
     if (held == null || !soldierOnly(held.goodType)) continue;
     writeEquipSlot(world, e, 'misc', slot, null);
-    setDownOrDiscard(world, ctx, e, held.goodType, goodsSetDownFrom(ctx.content, held));
+    setDownOrDiscard(world, ctx, e, held);
   }
 }

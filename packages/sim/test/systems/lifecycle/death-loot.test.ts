@@ -6,6 +6,7 @@ import {
   type EquipmentSlot,
   Health,
   MISC_EQUIP_SLOTS,
+  OpenedStock,
   Owner,
   Position,
   Stockpile,
@@ -47,8 +48,7 @@ const CIVILIST = 6;
 
 const DEATH_TILE = { x: fx.fromInt(6), y: fx.fromInt(6) };
 const HALF_USED = fx.div(ONE, fx.fromInt(2));
-/** The fixture's ratings: shoes walk 10000 points, a tool lasts 100 uses. */
-const SHOE_POINTS = 10_000;
+/** The fixture's rating of a tool. */
 const TOOL_USES = 100;
 /** `uses` steps of a `rating`-use good's rounded-up wear step, as wearing it writes them. */
 const usedSteps = (uses: number, rating: number): Fixed =>
@@ -116,6 +116,13 @@ function droppedUnits(sim: Simulation): Map<number, number> {
   return out;
 }
 
+/** The degree of use of each good's opened unit on the ground. */
+function openedUnits(sim: Simulation): Map<number, Fixed> {
+  return new Map(
+    [...sim.world.query(OpenedStock)].flatMap((e) => [...sim.world.get(e, OpenedStock).degrees]),
+  );
+}
+
 describe('a fallen character drops its gear beside the bones', () => {
   it("leaves a soldier's weapon and armor on the ground where it fell", () => {
     const sim = mappedSim();
@@ -148,13 +155,27 @@ describe('a fallen character drops its gear beside the bones', () => {
     }
   });
 
-  it('drops an untouched consumable but swallows a part-used one', () => {
+  it('drops a part-used unit with its wear, beside a whole one of the same good', () => {
     const sim = mappedSim();
-    doomedWearing(sim, { misc: misc(worn(DRAUGHT), worn(DRAUGHT, HALF_USED)) });
+    doomedWearing(sim, {
+      boots: worn(SHOES, HALF_USED),
+      misc: misc(worn(DRAUGHT), worn(DRAUGHT, HALF_USED)),
+    });
 
     cleanupSystem(sim.world, ctxOf(sim));
 
-    expect(droppedUnits(sim)).toEqual(new Map([[DRAUGHT, 1]]));
+    expect(droppedUnits(sim)).toEqual(
+      new Map([
+        [SHOES, 1],
+        [DRAUGHT, 2],
+      ]),
+    );
+    expect(openedUnits(sim)).toEqual(
+      new Map([
+        [SHOES, HALF_USED],
+        [DRAUGHT, HALF_USED],
+      ]),
+    );
   });
 
   it('drops untouched provisions as food alone, and swallows part-used ones', () => {
@@ -166,24 +187,16 @@ describe('a fallen character drops its gear beside the bones', () => {
     expect(droppedUnits(sim)).toEqual(new Map([[FOOD, 1]]));
   });
 
-  it('drops shoes and a tool worn by at most a tenth as new goods', () => {
-    const atMost = mappedSim();
-    doomedWearing(atMost, {
-      boots: worn(SHOES, fx.div(fx.fromInt(SHOE_POINTS / 10), fx.fromInt(SHOE_POINTS))),
-      tool: worn(TOOL, usedSteps(TOOL_USES / 10, TOOL_USES)),
-    });
-    cleanupSystem(atMost.world, ctxOf(atMost));
-    expect(droppedUnits(atMost)).toEqual(
-      new Map([
-        [SHOES, 1],
-        [TOOL, 1],
-      ]),
-    );
-
-    const past = mappedSim();
-    doomedWearing(past, { tool: worn(TOOL, usedSteps(TOOL_USES / 10 + 1, TOOL_USES)) });
-    cleanupSystem(past.world, ctxOf(past));
-    expect(droppedUnits(past)).toEqual(new Map());
+  it('drops a tool with a fifth of its uses left, and swallows one with a use less', () => {
+    const KEPT_USES = TOOL_USES / 5;
+    const dropped = (usesLeft: number): Map<number, number> => {
+      const sim = mappedSim();
+      doomedWearing(sim, { tool: worn(TOOL, usedSteps(TOOL_USES - usesLeft, TOOL_USES)) });
+      cleanupSystem(sim.world, ctxOf(sim));
+      return droppedUnits(sim);
+    };
+    expect(dropped(KEPT_USES)).toEqual(new Map([[TOOL, 1]]));
+    expect(dropped(KEPT_USES - 1)).toEqual(new Map());
   });
 
   it('drops the load it was carrying beside its gear', () => {

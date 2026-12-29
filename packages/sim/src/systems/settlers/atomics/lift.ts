@@ -21,7 +21,7 @@ import {
   haulingCartLiftTicks,
 } from '../../vehicles/hauling-cart.js';
 import type { PlannerContext } from '../planner/context.js';
-import { interactionCell, unclaimedStockOf } from '../targets/index.js';
+import { interactionCell, unclaimedStockOf, WHOLE_UNITS } from '../targets/index.js';
 import { unreachableGoalVeto } from '../unreachable-goals.js';
 import {
   atOrWalk,
@@ -198,7 +198,8 @@ export function walkFetchInput(
   amount: number,
 ): void {
   const { world, ctx, entity: e, supply } = plan;
-  const claimed = refills ? 0 : Math.min(amount, unclaimedStockOf(world, ctx, supply, from, goodType));
+  const lent = unclaimedStockOf(world, ctx, supply, from, goodType, WHOLE_UNITS);
+  const claimed = refills ? 0 : Math.min(amount, lent);
   if (claimed > 0 || refills) supply.stampPickupClaim(e, { source: from, goodType, amount: claimed });
   walkThenLift(plan, from, goodType, amount, refills);
 }

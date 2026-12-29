@@ -1,4 +1,11 @@
-import { Stockpile, setStockAmount, UnderConstruction, Upgrading } from '../../components/index.js';
+import {
+  Stockpile,
+  setOpenedDegree,
+  setStockAmount,
+  UnderConstruction,
+  Upgrading,
+} from '../../components/index.js';
+import { ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 
 /**
@@ -23,6 +30,7 @@ export function setAccessibleStockAmount(
   const upgrading = world.tryMut(store, Upgrading);
   if (upgrading !== undefined) {
     upgrading.savedStock.set(goodType, amount);
+    if (amount <= 0) setOpenedDegree(world, store, goodType, ZERO);
     return;
   }
   setStockAmount(world, store, goodType, amount);

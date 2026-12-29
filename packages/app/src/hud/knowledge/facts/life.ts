@@ -265,6 +265,7 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
     const pct = equipOf(base, 'balm_heal')?.mend?.healthMaxPct;
     return pct === undefined ? undefined : (HUMAN_HITPOINTS * pct) / PERCENT;
   }),
+  'gear.keptPct': whole(systems.KEPT_USES_PCT),
   'balm.below': whole((HUMAN_HITPOINTS * systems.MENDING_BELOW_PCT) / PERCENT),
   'balm.potionBelow': whole((HUMAN_HITPOINTS * systems.HEALING_DRAUGHT_MENDING_BELOW_PCT) / PERCENT),
   'balm.water': whole((base) => recipeAmountOf(base, 'balm_heal', 'water')),

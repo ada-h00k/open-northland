@@ -17,7 +17,7 @@ import type { ContentContext } from '../context.js';
 import { HEADQUARTERS_BUILDING_ID } from '../readviews/buildings.js';
 import { edibleClassOf, edibleGoodFormOf } from '../readviews/food.js';
 import { countFoodUse } from '../statistics/food.js';
-import { countsAsOwnStock, stockOf, takeStock } from './stock.js';
+import { countsAsOwnStock, takeStock, wholeStockOf } from './stock.js';
 
 /** One open, unpaid tribute as the diplomacy window lists it: each demand with what the payer's
  *  stores hold toward it between them, and whether the stores cover each demand counted on its own;
@@ -82,7 +82,7 @@ function stockedFormOf(ctx: ContentContext, buildingType: number, good: number):
 
 function onHandAt(world: World, ctx: ContentContext, house: PayingHouse, good: number): number {
   const stocked = stockedFormOf(ctx, house.buildingType, good);
-  return stocked === undefined ? 0 : stockOf(world, house.entity, stocked);
+  return stocked === undefined ? 0 : wholeStockOf(world, house.entity, stocked);
 }
 
 function onHandOver(world: World, ctx: ContentContext, houses: readonly PayingHouse[], good: number): number {
@@ -123,7 +123,7 @@ function drain(
       if (demand.amount <= 0) continue;
       const stocked = stockedFormOf(ctx, house.buildingType, demand.good);
       if (stocked === undefined) continue;
-      const take = Math.min(stockOf(world, house.entity, stocked), demand.amount);
+      const take = Math.min(wholeStockOf(world, house.entity, stocked), demand.amount);
       if (take > 0) {
         takeStock(world, house.entity, stocked, take);
         recordGoods(world, ownerOf(world, house.entity), 'goodsConsumed', stocked, take);
@@ -154,7 +154,7 @@ function covered(
       const stocked = still <= 0 ? undefined : stockedFormOf(ctx, house.buildingType, demand.good);
       if (stocked === undefined) continue;
       const taken = promised.get(stocked) ?? 0;
-      const take = Math.min(stockOf(world, house.entity, stocked) - taken, still);
+      const take = Math.min(wholeStockOf(world, house.entity, stocked) - taken, still);
       promised.set(stocked, taken + take);
       owed[at] = still - take;
     }

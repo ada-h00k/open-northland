@@ -18,6 +18,7 @@ import {
   storesHoldingRanked,
   type TargetCandidates,
   unclaimedStockOf,
+  WHOLE_UNITS,
 } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
 
@@ -203,7 +204,7 @@ interface MaterialSource {
 }
 
 function shelfSource(plan: PlannerContext, shelf: Entity, goodType: number): MaterialSource | null {
-  const available = unclaimedStockOf(plan.world, plan.ctx, plan.supply, shelf, goodType);
+  const available = unclaimedStockOf(plan.world, plan.ctx, plan.supply, shelf, goodType, WHOLE_UNITS);
   return available > 0 ? { source: shelf, available } : null;
 }
 
@@ -381,7 +382,7 @@ function materialSource(
 
 /** `source` with the units of `goodType` it lends this fetcher, or null for none. */
 function lendingSource(plan: PlannerContext, source: Entity, goodType: number): MaterialSource | null {
-  const available = unclaimedStockOf(plan.world, plan.ctx, plan.supply, source, goodType);
+  const available = unclaimedStockOf(plan.world, plan.ctx, plan.supply, source, goodType, WHOLE_UNITS);
   return available > 0 ? { source, available } : null;
 }
 

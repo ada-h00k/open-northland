@@ -140,7 +140,7 @@ export const chtGame = {
     assignHomeHint: '為家庭指派一座民居 · Esc 取消',
     unassignHome: '搬離住所',
     unassignHomeHint: '讓這個家庭搬出去',
-    usedItemDiscardHint: '用過的物品會被丟棄，不會存回倉庫。',
+    usedItemDiscardHint: '會直接消失，不會存回倉庫。',
     equipPickEmpty: '附近沒有可用的物品。',
     equipPickSelected: '已選取：{count}',
     equipPickRow: '{good} · 附近：{available}',
@@ -1337,6 +1337,7 @@ export const chtGame = {
       stockTabs: '貨物分類',
       stockEmpty: '此分類中沒有東西',
       stockRow: '{good}：{amount} / {capacity}',
+      stockOpened: '其中一件已用過，剩餘 {percent}%',
       stockWaiting: '{good}：有工人正在等待',
       stockFull: '{good}：貨架已滿，生產停止',
       home: '家居用品',
@@ -1854,7 +1855,7 @@ export const chtGame = {
         },
         upgradeTools: {
           label: '替換木質工具',
-          tip: '拿著木質工具的工人會去倉庫換取鐵質工具。用過的工具在更換時會遺失。僅在發放鐵質工具時生效。',
+          tip: '拿著木質工具的工人會去倉庫換取鐵質工具。換下的木質工具放回倉庫。僅在發放鐵質工具時生效。',
         },
         postGraduates: {
           label: '學校畢業生自動分派到工坊',

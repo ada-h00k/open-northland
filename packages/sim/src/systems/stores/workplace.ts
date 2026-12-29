@@ -65,6 +65,12 @@ export function mayFetchGoodFrom(
   );
 }
 
+/** Whether a part-used unit of `goodType` may lie on `store`'s shelf: only where a settler may take it out
+ *  again ({@link mayFetchGoodFrom}), never where a recipe, a site or a temple would use it up as a whole one. */
+export function shelvesOpened(world: World, ctx: ContentContext, store: Entity, goodType: number): boolean {
+  return !world.has(store, UnderConstruction) && mayFetchGoodFrom(world, ctx, store, goodType);
+}
+
 /** Whether `house` keeps its stock of `goodType` for itself: a home's food ({@link isFoodKeptAtHome}) and
  *  what a temple holds for its priests ({@link isTempleSupply}). */
 export function keepsOwnStock(world: World, ctx: ContentContext, house: Entity, goodType: number): boolean {

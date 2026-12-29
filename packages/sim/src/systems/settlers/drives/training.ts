@@ -1,9 +1,11 @@
 import { type ContentSet, LEARNED_GOOD_INCLUDES, MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   AssistantRecruit,
+  type CarriedLoad,
   consumeAssistantCounter,
   GraduateWait,
   hasMissionBehaviour,
+  isOpenedLoad,
   JobAssignment,
   MoveGoal,
   noteSettlerProgress,
@@ -230,10 +232,10 @@ function supplyFoundation(
   plan: PlannerContext,
   spacing: PlannerSpacing,
   house: Entity,
-  load: { goodType: number; amount: number } | undefined,
+  load: DeepReadonly<CarriedLoad> | undefined,
 ): boolean {
   if (load === undefined || load.amount <= 0) return fetchNeededMaterial(plan, spacing, house);
-  if (deliveryTargetFor(plan, load.goodType) !== house) return false;
+  if (deliveryTargetFor(plan, load.goodType, isOpenedLoad(load)) !== house) return false;
   planDelivery(plan, spacing, load);
   return true;
 }

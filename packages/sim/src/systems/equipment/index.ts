@@ -31,6 +31,7 @@ export {
   formingPlaceIn,
   formsInBag,
   formWithHeldPart,
-  goodsSetDownFrom,
+  isCarriedOff,
+  unitSetDownFrom,
 } from './forming.js';
 export { applyEquipWear, isWornAtMost, wearStepOf, wearWornBoots, wearWornTool } from './wear.js';

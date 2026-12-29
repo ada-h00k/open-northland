@@ -1,4 +1,5 @@
-import { Carrying, Position } from '../../../../../components/index.js';
+import { Carrying, joinUnits, Position } from '../../../../../components/index.js';
+import { type Fixed, ZERO } from '../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import type { BlockOverlay } from '../../../../../nav/block-overlay.js';
 import { nodeOfPosition, positionOfNode } from '../../../../../nav/halfcell.js';
@@ -11,8 +12,15 @@ import { spillOverRings, stackOntoTile } from './piles.js';
  * Add `amount` of `goodType` to a settler's carried load, merging into an existing load of that good.
  * {@link Carrying} is single-slot, so picking up a different good while loaded would overwrite and destroy
  * the held one. That can only be a planner bug, so it throws rather than break goods conservation.
+ * `degreeOfUse` is that of the one opened unit among them, joined with the load's own.
  */
-export function addCarry(world: World, settler: Entity, goodType: number, amount: number): void {
+export function addCarry(
+  world: World,
+  settler: Entity,
+  goodType: number,
+  amount: number,
+  degreeOfUse: Fixed = ZERO,
+): void {
   const held = world.tryMut(settler, Carrying);
   if (held !== undefined) {
     if (held.goodType !== goodType) {
@@ -20,13 +28,27 @@ export function addCarry(world: World, settler: Entity, goodType: number, amount
         `settler ${settler} already carries good ${held.goodType}; cannot pick up good ${goodType} (pile up first)`,
       );
     }
-    held.amount += amount;
+    if (degreeOfUse === ZERO) {
+      held.amount += amount;
+      return;
+    }
+    const joined = joinUnits(
+      { amount: held.amount, degreeOfUse: held.degreeOfUse ?? ZERO },
+      { amount, degreeOfUse },
+    );
+    held.amount = joined.amount;
+    held.degreeOfUse = joined.degreeOfUse === ZERO ? undefined : joined.degreeOfUse;
     return;
   }
-  world.add(settler, Carrying, { goodType, amount });
+  world.add(
+    settler,
+    Carrying,
+    degreeOfUse === ZERO ? { goodType, amount } : { goodType, amount, degreeOfUse },
+  );
 }
 
-/** Shrink a carried load by `by` units, removing the {@link Carrying} entirely when that empties it. */
+/** Shrink a carried load by `by` units, whole ones first, removing the {@link Carrying} entirely when that
+ *  empties it. */
 export function shrinkCarry(
   world: World,
   settler: Entity,
@@ -69,7 +91,7 @@ function dropOnOwnTile(world: World, ground: HeapGround | undefined, settler: En
   const node = nodeOfPosition(pos.x, pos.y);
   if (ground?.blocked?.has(ground.terrain.nodeAtClamped(node.hx, node.hy)) === true) return 0;
   const at = positionOfNode(node.hx, node.hy);
-  const placed = stackOntoTile(world, at.x, at.y, load.goodType, load.amount);
+  const placed = stackOntoTile(world, at.x, at.y, load.goodType, load.amount, load.degreeOfUse);
   if (placed > 0) shrinkCarry(world, settler, load, placed);
   return placed;
 }
@@ -104,6 +126,8 @@ function setDownLoad(world: World, ground: HeapGround | undefined, settler: Enti
     left.goodType,
     left.amount,
     blocked === undefined ? undefined : (n) => !blocked.has(n),
+    undefined,
+    left.degreeOfUse,
   );
   if (spilled > 0) shrinkCarry(world, settler, left, spilled);
   return total + spilled;

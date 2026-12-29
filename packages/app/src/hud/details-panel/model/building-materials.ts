@@ -7,6 +7,7 @@ import {
   isSettler,
   liveAmounts,
   num,
+  openedDegrees,
   ownerPlayerOf,
   type SnapshotEntity,
   siteCrewOf,
@@ -14,6 +15,7 @@ import {
   supplyRunsTo,
 } from '@open-northland/world/game/snapshot/index';
 import { goodCategoryTab } from '../../good-categories.js';
+import { remainingPct } from './bars.js';
 import {
   type BuildingDef,
   type BuildingStockContext,
@@ -31,6 +33,9 @@ export interface StockRow {
   /** What the good does when carried, for a draught or an amulet. */
   readonly effect?: string;
   readonly amount: number;
+  /** Percent of its uses left in the one part-used unit among them; absent when all are whole. Set by the
+   *  building panel only. */
+  readonly openedPct?: number;
   /** The good's declared store ceiling (its `stock` slot capacity) - the row reads "7.0 / 25.0". */
   readonly capacity?: number;
   /** The building consumes this good (its `stock` slot's `input` flag). */
@@ -126,8 +131,10 @@ export function stockRows(
   stockpile: unknown,
   productionBonus?: unknown,
   slotServes?: (goodType: number, input: boolean) => boolean,
+  openedStock?: unknown,
 ): StockRow[] {
   const live = liveAmounts(stockpile);
+  const opened = openedDegrees(openedStock);
   const tenths = bonusTenths(productionBonus);
   // A species slot counts the herd grazing outside, so it belongs to Production, not Storage; a vehicle
   // good's slot never holds anything, since the vehicle is built on a yard and never shelved.
@@ -141,6 +148,7 @@ export function stockRows(
     const good = goodDef(ctx, slot.goodType);
     const goodId = good?.id;
     const effect = goodEffectText(good?.equip) || weaponEffectText(ctx.weapons, slot.goodType);
+    const degreeOfUse = opened.get(slot.goodType);
     return {
       goodType: slot.goodType,
       // Shown by the hover tooltip only; the drawn row is just the icon and the amount.
@@ -155,6 +163,7 @@ export function stockRows(
       input: slot.input,
       ...(goodId !== undefined ? { goodId } : {}),
       ...(effect !== '' ? { effect } : {}),
+      ...(degreeOfUse !== undefined ? { openedPct: remainingPct(degreeOfUse) } : {}),
     };
   });
 }

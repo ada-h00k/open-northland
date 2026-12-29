@@ -1,5 +1,6 @@
-import type { Fixed } from '../../core/fixed.js';
+import { type Fixed, ZERO } from '../../core/fixed.js';
 import { defineComponent, type Entity, type World } from '../../ecs/world.js';
+import { type GoodUnits, joinUnits, openedDegreeAt, setOpenedDegree } from './opened-stock.js';
 
 /** The top rung of the longest upgrade chain content declares (`home level 00..04`). Content owns
  *  the real bound through `upgradeTarget`; a longer chain in content must move this with it. */
@@ -32,6 +33,10 @@ export function stockpileEntries(s: { amounts: ReadonlyMap<number, number> }): A
  *  and upgrade costs all share. */
 export type GoodsLine = { readonly goodType: number; readonly amount: number };
 
+/** Goods on their way to the ground; `degreeOfUse` is that of the one opened unit among them, absent when all
+ *  are whole. */
+export type SpilledLine = GoodsLine & { readonly degreeOfUse?: Fixed | undefined };
+
 /** Whether `amounts` holds every line of `cost` in full: a missing good counts as 0, and an absent
  *  stockpile holds nothing. The gate to check before consuming a cost. */
 export function holdsAll(
@@ -47,10 +52,20 @@ export function holdsAll(
 /**
  * Write one good's amount into `store`'s live stockpile. Every in-place write to an already-added
  * {@link Stockpile} goes through here - a bare `amounts.set` reaches no change channel. Only
- * creation-time writes before `world.add` may stay raw, since the add itself logs those.
+ * creation-time writes before `world.add` may stay raw, since the add itself logs those. An emptied good
+ * drops its opened unit; an upgrading store's belongs to the inventory beside this build hold.
  */
 export function setStockAmount(world: World, store: Entity, goodType: number, amount: number): void {
   world.mut(store, Stockpile).amounts.set(goodType, amount);
+  if (amount <= 0 && !world.has(store, Upgrading)) setOpenedDegree(world, store, goodType, ZERO);
+}
+
+/** Add `units` of one good to `store`'s live stockpile, its opened unit joining the one lying there. */
+export function addStockUnits(world: World, store: Entity, goodType: number, units: GoodUnits): void {
+  const have = world.get(store, Stockpile).amounts.get(goodType) ?? 0;
+  const joined = joinUnits({ amount: have, degreeOfUse: openedDegreeAt(world, store, goodType) }, units);
+  setStockAmount(world, store, goodType, joined.amount);
+  setOpenedDegree(world, store, goodType, joined.degreeOfUse);
 }
 
 /** Subtract every line of `cost` from `store`'s stockpile in place. The caller must have verified
@@ -134,6 +149,6 @@ export const Damaged = defineComponent<{ lastHitTick: number | null }>('Damaged'
 export const FallingRuin = defineComponent<{
   x: Fixed;
   y: Fixed;
-  goods: GoodsLine[];
+  goods: SpilledLine[];
   releaseTick: number;
 }>('FallingRuin', 'economy');

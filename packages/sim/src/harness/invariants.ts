@@ -3,6 +3,7 @@ import {
   Age,
   AtomicClock,
   Building,
+  Carrying,
   CurrentAtomic,
   Engagement,
   Female,
@@ -11,6 +12,7 @@ import {
   HuntFocus,
   isHeldFast,
   Monster,
+  OpenedStock,
   PathFollow,
   PathRoute,
   Person,
@@ -32,11 +34,12 @@ import {
 } from '../components/index.js';
 import { lookById } from '../core/content-index/looks.js';
 import { contentIndex, stageOfLevel } from '../core/content-index.js';
-import { ONE } from '../core/fixed.js';
-import type { Component, World } from '../ecs/world.js';
+import { type Fixed, ONE, ZERO } from '../core/fixed.js';
+import type { Component, Entity, World } from '../ecs/world.js';
 import { NEED_OVERFILL_FLOOR } from '../systems/lifecycle/needs/index.js';
 import { isAnimalTribe, isMonsterTribe, isTraderJob } from '../systems/readviews/index.js';
 import { isShipVehicle } from '../systems/readviews/vehicles.js';
+import { accessibleStockAmounts } from '../systems/stores/index.js';
 import { worksWithHaulingCart } from '../systems/vehicles/hauling-cart.js';
 import { playerPlacementRulesValid } from './player-placement-invariant.js';
 
@@ -61,6 +64,26 @@ const stockNonNegative: Invariant = (world) => {
       if (amount < 0) out.push(`entity ${e}: negative stock of good ${good} (${amount})`);
       if (amount > IMPLAUSIBLE_STOCK) out.push(`entity ${e}: implausible stock of good ${good} (${amount})`);
     }
+  }
+  return out;
+};
+
+/** An opened unit is part-used, neither whole nor spent, and is one of the units it lies or is carried with. */
+const openedUnitsHeld: Invariant = (world) => {
+  const out: string[] = [];
+  const check = (e: Entity, good: number, amount: number, degree: Fixed): void => {
+    if (degree <= ZERO || degree >= ONE) out.push(`entity ${e}: opened good ${good} is used ${degree}`);
+    if (amount < 1) out.push(`entity ${e}: names an opened unit of good ${good} and holds none`);
+  };
+  for (const e of world.query(OpenedStock)) {
+    const amounts = accessibleStockAmounts(world, e);
+    for (const [good, degree] of world.get(e, OpenedStock).degrees) {
+      check(e, good, amounts?.get(good) ?? 0, degree);
+    }
+  }
+  for (const e of world.query(Carrying)) {
+    const { goodType, amount, degreeOfUse } = world.get(e, Carrying);
+    if (degreeOfUse !== undefined) check(e, goodType, amount, degreeOfUse);
   }
   return out;
 };
@@ -330,6 +353,7 @@ const tradeShipsLinked: Invariant = (world, content) => {
 
 export const CORE_INVARIANTS: readonly Invariant[] = [
   stockNonNegative,
+  openedUnitsHeld,
   needsInRange,
   buildingSane,
   preyHoldWithinEngagement,

@@ -527,8 +527,8 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     sim.run(2 * ERRAND_TICKS);
 
     for (const e of [worn, fresh, strong]) expect(sim.world.get(e, Equipment).tool?.goodType).toBe(TOOL_IRON);
-    // The take-off rule: the part-used tool is gone, the fresh one survives off the back.
-    expect(woodenToolsOutsideSlots(sim)).toBe(SPARE_WOODEN + 1);
+    // Both tools taken off survive off the back, the part-used one with its wear.
+    expect(woodenToolsOutsideSlots(sim)).toBe(SPARE_WOODEN + 2);
   });
 
   it('stops dispatching the moment the grant is revoked; an underway errand still finishes', () => {

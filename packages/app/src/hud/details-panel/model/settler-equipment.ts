@@ -38,6 +38,8 @@ export interface EquipSlotModel {
   readonly effect?: string;
   /** What an unused unit formed in a bag becomes when taken off, by name. */
   readonly setsDownAs?: string;
+  /** Taking the unit off destroys it: it is nearly spent, or a part-used one formed in a bag. */
+  readonly lostWhenTakenOff?: true;
   /** A thrown good still waiting out its bearer's pause between throws; absent when it is ready. */
   readonly cooldown?: SlotCooldown;
 }
@@ -108,6 +110,8 @@ function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot, throwWaitTick
   const wears = equip?.wears ?? false;
   const pauseTicks = (equip?.thrown?.cooldownSeconds ?? 0) * TICKS_PER_SECOND;
   const degreeOfUse = num(slot.degreeOfUse);
+  const used = (degreeOfUse ?? 0) as Fixed;
+  const lost = equip?.formedFrom === undefined ? !systems.keepsUses(equip?.uses, used) : used > 0;
   const weaponEffect = equip?.category === 'weapon' ? weaponEffectText(ctx.weapons, goodType) : '';
   return {
     occupied: true,
@@ -123,7 +127,8 @@ function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot, throwWaitTick
     ...(def?.id !== undefined ? { goodId: def.id } : {}),
     label: goodLabel(ctx, goodType),
     ...(weaponEffect === '' ? {} : { effect: weaponEffect }),
-    ...(equip?.category === 'misc' ? carriedFacts(ctx, equip, (degreeOfUse ?? 0) as Fixed) : {}),
+    ...(lost ? { lostWhenTakenOff: true } : {}),
+    ...(equip?.category === 'misc' ? carriedFacts(ctx, equip, used) : {}),
   };
 }
 

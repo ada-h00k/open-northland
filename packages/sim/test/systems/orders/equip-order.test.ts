@@ -16,7 +16,9 @@ import {
   EquipOrder,
   Female,
   MISC_EQUIP_SLOTS,
+  OpenedStock,
   Owner,
+  openedDegreeAt,
   PickupClaim,
   Position,
   Signpost,
@@ -24,13 +26,14 @@ import {
   Stockpile,
   setMissionBehaviour,
   setNeedsEnabled,
+  setOpenedDegree,
   setSettlerJob,
   TrainingOrder,
   Upgrading,
 } from '../../../src/components/index.js';
 import type { Command } from '../../../src/core/commands/index.js';
 import { CIVILIST_JOB } from '../../../src/core/content-index/jobs.js';
-import type { Fixed } from '../../../src/core/fixed.js';
+import { type Fixed, ONE, ZERO } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, nodeOfPosition, positionOfNode, Simulation } from '../../../src/index.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
@@ -50,8 +53,8 @@ import { combatant } from '../conflict/stances/support.js';
  * The equip errand: `equipGood` sends a settler to fetch a wearable good from the nearest reachable
  * store/pile, wear it, stow a swap-out, and walk back to where it was ordered; `unequipGood` walks to
  * the stow store STILL WEARING the good and takes it off there (in place only when destroying it or
- * dropping it on the ground). A part-used unit is destroyed instead of stowed - fungible store stock
- * would regenerate it to fresh. Fixture: good 8 = shoes (boots, wears), 9 = sword / 17 = long_sword
+ * dropping it on the ground). A part-used unit keeps its wear off the body too, and a nearly spent one is
+ * destroyed. Fixture: good 8 = shoes (boots, wears), 9 = sword / 17 = long_sword
  * (permanent weapons), 10 = fur_boots (boots), 11 = tool_wooden (tool), 13 = mead (misc); building
  * 22 = armoury (the only store with gear slots) and this suite's own brewhouse (the only workplace
  * that MAKES an equippable); tribe 1 = viking, job 1 = woodcutter.
@@ -324,6 +327,10 @@ function brewhouseAt(sim: Simulation, x: number, y: number, stock: Array<[number
 type WornSpec = number | { goodType: number; usedPct: number };
 
 const FULL_LIFE_PCT = 100;
+const usedPct = (pct: number): Fixed => fx.div(fx.fromInt(pct), fx.fromInt(FULL_LIFE_PCT));
+const HALF_USED = usedPct(50);
+/** More than an errand across the small map wears off a pair. */
+const A_WALK_OF_WEAR = usedPct(10);
 
 function wear(
   sim: Simulation,
@@ -335,7 +342,7 @@ function wear(
     if (typeof spec === 'number') return { goodType: spec, degreeOfUse: fx.fromInt(0) };
     return {
       goodType: spec.goodType,
-      degreeOfUse: fx.div(fx.fromInt(spec.usedPct), fx.fromInt(FULL_LIFE_PCT)),
+      degreeOfUse: usedPct(spec.usedPct),
     };
   };
   sim.world.add(e, Equipment, {
@@ -584,13 +591,55 @@ describe('equipGood - fetch, wear, stow the swap-out, walk back', () => {
     sim.enqueueSetup(equip(settler, SHOES));
     sim.run(ERRAND_TICKS);
 
-    // The manual's rule (p. 27): equipping over an occupied slot drops the old item, and a part-used
-    // one is lost. Matching goodType alone must not read as "already wearing it" and cancel the walk.
+    // The old pair, nearly spent, is lost. Matching goodType alone must not read as "already wearing it"
+    // and cancel the walk.
     // Near-fresh, not exactly fresh: the walk home already wears the new pair a fraction of a percent.
     const worn = sim.world.get(settler, Equipment).boots?.degreeOfUse ?? fx.fromInt(1);
     expect(worn).toBeLessThan(fx.div(fx.fromInt(1), fx.fromInt(10)));
-    expect(groundUnits(sim, SHOES)).toBe(0); // the fresh pair was taken; the 80%-worn one was lost
+    expect(groundUnits(sim, SHOES)).toBe(0); // the fresh pair was taken; the nearly spent one was lost
     expect(sim.world.has(settler, EquipOrder)).toBe(false);
+  });
+
+  it('puts a part-used pair on with its wear, off the ground or a shelf, once no whole one is left there', () => {
+    for (const store of ['heap', 'shelf'] as const) {
+      const sim = freshSim();
+      const first = ownedSettler(sim, 2, 2);
+      const second = ownedSettler(sim, 2, 3);
+      const source = store === 'heap' ? pileAt(sim, 12, 2, SHOES, 2) : ownedWarehouseAt(sim, 12, 2, SHOES, 2);
+      setOpenedDegree(sim.world, source, SHOES, HALF_USED);
+
+      sim.enqueueSetup(equip(first, SHOES));
+      sim.run(ERRAND_TICKS);
+      expect(sim.world.get(first, Equipment).boots?.degreeOfUse).toBeLessThan(A_WALK_OF_WEAR);
+
+      sim.enqueueSetup(equip(second, SHOES));
+      sim.run(ERRAND_TICKS);
+      const worn = sim.world.get(second, Equipment).boots?.degreeOfUse ?? ZERO;
+      expect(worn).toBeGreaterThanOrEqual(HALF_USED);
+      expect(worn).toBeLessThan(fx.add(HALF_USED, A_WALK_OF_WEAR));
+      expect(sim.world.has(source, OpenedStock)).toBe(false);
+      expect(sim.checkInvariants()).toEqual([]);
+    }
+  });
+
+  it('swap: a worn pair gives way to a less used one and never to a more used one', () => {
+    const wornAfter = (offeredPct: number): Fixed => {
+      const sim = freshSim();
+      const settler = ownedSettler(sim, 2, 2);
+      wear(sim, settler, { boots: { goodType: SHOES, usedPct: 50 } });
+      const armoury = armouryAt(sim, 12, 2);
+      sim.world.mut(armoury, Stockpile).amounts.set(SHOES, 1);
+      setOpenedDegree(sim.world, armoury, SHOES, usedPct(offeredPct));
+      sim.enqueueSetup(equip(settler, SHOES));
+      sim.run(ERRAND_TICKS);
+      expect(sim.world.has(settler, EquipOrder)).toBe(false);
+      // Taken or not, a part-used pair lies on the shelf: the one offered, or the one taken off.
+      expect(sim.world.get(armoury, Stockpile).amounts.get(SHOES)).toBe(1);
+      return sim.world.get(settler, Equipment).boots?.degreeOfUse ?? ONE;
+    };
+    expect(wornAfter(20)).toBeLessThan(fx.add(usedPct(20), A_WALK_OF_WEAR));
+    expect(wornAfter(70)).toBeLessThan(fx.add(HALF_USED, A_WALK_OF_WEAR));
+    expect(wornAfter(70)).toBeGreaterThanOrEqual(HALF_USED);
   });
 
   it('swap: a FRESH pair of the same good is not fetched twice', () => {
@@ -686,10 +735,29 @@ describe('unequipGood - take off at the stow store, walk back', () => {
     expect(nodeOfPosition(back.x, back.y)).toEqual(nodeOfPosition(fx.fromInt(2), fx.fromInt(2)));
   });
 
-  it('destroys a part-used good where the settler stands instead of stowing it', () => {
+  it('stows a part-used good with its wear, joined with the opened unit on the shelf', () => {
     const sim = freshSim();
     const settler = ownedSettler(sim, 2, 2);
-    wear(sim, settler, { boots: { goodType: SHOES, usedPct: 50 } });
+    wear(sim, settler, { boots: { goodType: SHOES, usedPct: 40 } });
+    const armoury = armouryAt(sim, 10, 2);
+    sim.world.mut(armoury, Stockpile).amounts.set(SHOES, 1);
+    setOpenedDegree(sim.world, armoury, SHOES, usedPct(40));
+
+    sim.enqueueSetup({ kind: 'unequipGood', entity: settler, group: 'boots', slot: 0 });
+    sim.run(ERRAND_TICKS);
+
+    expect(sim.world.get(settler, Equipment).boots).toBeNull();
+    // Two pairs with 60% left make a whole one and one with 20% left, less the wear of the walk there.
+    expect(sim.world.get(armoury, Stockpile).amounts.get(SHOES)).toBe(2);
+    const opened = openedDegreeAt(sim.world, armoury, SHOES);
+    expect(opened).toBeGreaterThanOrEqual(usedPct(80));
+    expect(opened).toBeLessThan(fx.add(usedPct(80), A_WALK_OF_WEAR));
+  });
+
+  it('destroys a nearly spent good where the settler stands instead of stowing it', () => {
+    const sim = freshSim();
+    const settler = ownedSettler(sim, 2, 2);
+    wear(sim, settler, { boots: { goodType: SHOES, usedPct: 81 } });
     const armoury = armouryAt(sim, 10, 2);
 
     sim.enqueueSetup({ kind: 'unequipGood', entity: settler, group: 'boots', slot: 0 });

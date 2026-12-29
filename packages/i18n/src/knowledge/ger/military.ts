@@ -156,7 +156,8 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Eine neue Waffe ändert sofort die Soldatenart. Legt er die Waffe ab, wird er ein einfacher [[job:soldier_unarmed|Soldat]].',
-            'Beim Tauschen oder Ablegen gehen abgetragene Schuhe, gebrauchte Werkzeuge und angebrochene Flaschen verloren. Unbenutzte kehren ins Lager zurück.',
+            'Ein gebrauchter Gegenstand behält seine Abnutzung. Beim Tauschen oder Ablegen kehrt er ins Lager zurück, und stirbt sein Besitzer, liegt er auf dem Boden. Sind weniger als {{gear.keptPct}}% übrig, geht er verloren.',
+            'Im Lager und in einem Haufen auf dem Boden werden gebrauchte Stücke einer Ware zusammengezählt: Zwei abgetragene Paar Schuhe ergeben ein neues, und der Rest bleibt als abgetragenes Paar. Siedler nehmen zuerst ganze Stücke. Werkstätten, Bau und Handel verwenden nur ganze.',
             'Waffen, Rüstungen und Amulette nutzen sich nicht ab und kehren immer ins Lager zurück.',
           ],
         },

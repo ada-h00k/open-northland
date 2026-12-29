@@ -60,9 +60,10 @@ export function equipScriptedHumans(
     if (place < 0) continue;
     if (sharePct !== undefined && !chanceHolds(ctx.rng, sharePct)) continue;
     ensureEquipment(world, e);
+    const unit = { goodType: good, degreeOfUse: ZERO };
     if (category === 'weapon') wieldWeaponGoodInPlace(world, ctx, e, good);
-    else if (category !== 'misc' || !formWithHeldPart(world, ctx, e, good))
-      writeEquipSlot(world, e, category, place, { goodType: good, degreeOfUse: ZERO });
+    else if (category !== 'misc' || !formWithHeldPart(world, ctx, e, unit))
+      writeEquipSlot(world, e, category, place, unit);
   }
 }
 

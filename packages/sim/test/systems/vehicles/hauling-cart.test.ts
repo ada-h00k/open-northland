@@ -7,19 +7,21 @@ import {
   HaulingCart,
   JobAssignment,
   MoveGoal,
+  openedDegreeAt,
   PickupClaim,
   Position,
   Rider,
   Settler,
   Stockpile,
   setMissionBehaviour,
+  setOpenedDegree,
   Vehicle,
   VehicleStock,
 } from '../../../src/components/index.js';
 import { contentIndex } from '../../../src/core/content-index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { checkInvariants } from '../../../src/harness/invariants.js';
-import { nodeOfPosition, playerCommand, Simulation } from '../../../src/index.js';
+import { fx, nodeOfPosition, playerCommand, Simulation } from '../../../src/index.js';
 import { hexDistance } from '../../../src/nav/halfcell.js';
 import { vehicleBlockedCells } from '../../../src/systems/footprint/index.js';
 import { reap } from '../../../src/systems/lifecycle/death.js';
@@ -518,6 +520,26 @@ describe('the cart as a work tool', () => {
       ),
     ).toBeGreaterThan(0);
     expect(haulingCartGoods(s.world, porter)).toEqual([]);
+  });
+
+  it('brings part-used units home in its hands beside a loaded cart, joined on the shelf', () => {
+    const s = sim();
+    const hq = placeHouse(s, HQ_AT);
+    const { porter } = postedPorterWithCart(s, hq);
+    expect(runUntil(s, TAKE_TICKS, () => s.world.get(porter, HaulingCart).taken)).toBeGreaterThan(0);
+    const NEARLY_WHOLE = fx.div(fx.fromInt(1), fx.fromInt(4));
+    dropPile(s, WOOD, PILE_AT, PILE_UNITS);
+    dropPile(s, FOOD, NEAR_PILE_AT, PILE_UNITS);
+    dropPile(s, WOOD, FAR_PILE_AT, PILE_UNITS);
+    for (const pile of [...s.world.query(Stockpile)]) {
+      if (pile !== hq && stockOf(s, pile, WOOD) > 0) setOpenedDegree(s.world, pile, WOOD, NEARLY_WHOLE);
+    }
+    const home = (): boolean =>
+      stockOf(s, hq, WOOD) === HQ_INITIAL_WOOD + 2 * PILE_UNITS && stockOf(s, hq, FOOD) === PILE_UNITS;
+    expect(runUntil(s, 6 * TRIP_TICKS, home)).toBeGreaterThan(0);
+    expect(openedDegreeAt(s.world, hq, WOOD)).toBe(2 * NEARLY_WHOLE);
+    expect(haulingCartGoods(s.world, porter)).toEqual([]);
+    expect(checkInvariants(s.world, s.content)).toEqual([]);
   });
 
   it('delivers a good the hold has no line for out of its hands', () => {

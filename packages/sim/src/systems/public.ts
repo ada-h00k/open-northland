@@ -166,7 +166,7 @@ export { BARE_HANDS_WORK_FACTOR_PCT, scaledTakenDamage } from './equipment/effec
 export { raisedExperience, worksPerExperienceRaise } from './equipment/experience-raise.js';
 export { formsInBag } from './equipment/forming.js';
 export { defaultWeaponLine, hasWeaponLine } from './equipment/weapon-line.js';
-export { CARRYING_WEAR_FACTOR, usesLeftOf } from './equipment/wear.js';
+export { CARRYING_WEAR_FACTOR, KEPT_USES_PCT, keepsUses, usesLeftOf } from './equipment/wear.js';
 export { isOnMission } from './family/eligibility.js';
 export { houseFootprintOf } from './footprint/geometry.js';
 export {

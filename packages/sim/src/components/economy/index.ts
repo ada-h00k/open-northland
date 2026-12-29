@@ -4,6 +4,7 @@ export * from './flags.js';
 export * from './house-game.js';
 export * from './infrastructure.js';
 export * from './market.js';
+export * from './opened-stock.js';
 export * from './output.js';
 export * from './production.js';
 export * from './resources.js';

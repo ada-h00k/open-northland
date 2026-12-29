@@ -22,7 +22,7 @@ import {
 } from '../settlers/atomics/start.js';
 import { placeRefusedLoad } from '../settlers/drives/economy/vehicle-cargo.js';
 import type { PlannerContext } from '../settlers/planner/context.js';
-import { interactionCell, unclaimedStockOf } from '../settlers/targets/index.js';
+import { interactionCell, unclaimedStockOf, WHOLE_UNITS } from '../settlers/targets/index.js';
 import { isUnreachableGoal, unreachableGoals } from '../settlers/unreachable-goals.js';
 import { isCarrierJob } from '../stores/index.js';
 import { abandonCargoRun } from '../vehicles/cargo.js';
@@ -171,7 +171,7 @@ function setOutToLoad(
   if (line === undefined || line === null || failedToReach(plan, cell)) return false;
   if (Math.min(hold.aboard.room, hold.booked.room) <= 0) return false;
   world.add(e, CargoRun, { vehicle: ship, goodType: line, direction: 'load', units: HELPER_UNIT });
-  const unclaimed = unclaimedStockOf(world, ctx, plan.supply, from, good);
+  const unclaimed = unclaimedStockOf(world, ctx, plan.supply, from, good, WHOLE_UNITS);
   const units = growRun(plan, trader, shift, work, Math.min(hold.aboard.room, hold.booked.room, unclaimed));
   plan.supply.stampPickupClaim(e, { source: from, goodType: good, amount: units });
   atOrWalk(world, e, here, cell, () => startPickup(world, ctx, e, plan.identity, from, good, units));

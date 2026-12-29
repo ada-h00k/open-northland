@@ -758,6 +758,7 @@ export function buildingPanelModel(
       ent.components.Stockpile,
       ent.components.ProductionBonus,
       serves,
+      ent.components.OpenedStock,
     );
   const market =
     foreign || def === undefined || !finished

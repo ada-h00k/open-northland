@@ -871,7 +871,7 @@ export const deContent = {
     'tool-upgrade': {
       title: 'Werkzeuge gegen bessere tauschen',
       summary:
-        'Drei Abbauer mit Holzwerkzeug gehen zum Hauptquartier und holen sich dessen Eisenwerkzeug, weil der Assistent Holzwerkzeug ersetzt. Die angebrauchten Holzwerkzeuge gehen verloren, das unbenutzte kommt zurück ins Lager, und der Abbauer mit Eisenwerkzeug bleibt stehen.',
+        'Drei Abbauer mit Holzwerkzeug gehen zum Hauptquartier und holen sich dessen Eisenwerkzeug, weil der Assistent Holzwerkzeug ersetzt. Die Holzwerkzeuge kommen zurück ins Lager, wo die Abnutzung der zwei gebrauchten zusammengezählt wird, und der Abbauer mit Eisenwerkzeug bleibt stehen.',
     },
     'assistant-families': {
       title: 'Der Assistent gründet Familien',
@@ -1476,7 +1476,7 @@ export const deContent = {
     'death-loot': {
       title: 'Gefallene Soldaten',
       summary:
-        'Zwei Reihen Schwertkämpfer schlagen sich auf offenem Gelände nieder. Jeder ist gleich ausgerüstet: Kurzschwert, Kettenhemd, voller Met und halb abgetragene Schuhe. Neben seinen Knochen bleibt die Ausrüstung liegen: Schwert, Rüstung und unberührter Met werden fallen gelassen, die teilweise abgenutzten Schuhe verschwinden mit ihm.',
+        'Zwei Reihen Schwertkämpfer schlagen sich auf offenem Gelände nieder. Jeder ist gleich ausgerüstet: Kurzschwert, Kettenhemd, voller Met und halb abgetragene Schuhe. Neben seinen Knochen bleibt die Ausrüstung liegen: Schwert, Rüstung, unberührter Met und die gebrauchten Schuhe mit ihrer Abnutzung.',
     },
   },
 } as const;

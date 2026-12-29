@@ -140,7 +140,7 @@ export const plGame = {
     assignHomeHint: 'Przydziel dom dla rodziny · Esc anuluje',
     unassignHome: 'Usuń z domu',
     unassignHomeHint: 'Wyprowadź rodzinę z domu',
-    usedItemDiscardHint: 'Używany przedmiot przepada, nie wraca do magazynu.',
+    usedItemDiscardHint: 'Przepadnie, nie wróci do magazynu.',
     equipPickEmpty: 'Brak dostępnych przedmiotów w pobliżu.',
     equipPickSelected: 'Zaznaczeni: {count}',
     equipPickRow: '{good} · w pobliżu: {available}',
@@ -1388,6 +1388,7 @@ export const plGame = {
       stockTabs: 'Kategorie towarów',
       stockEmpty: 'Nic z tej kategorii',
       stockRow: '{good}: {amount} z {capacity}',
+      stockOpened: 'Jedna używana, zostało {percent}%',
       stockWaiting: '{good}: pracownik czeka na dostawę',
       stockFull: '{good}: półka pełna, produkcja stoi',
       home: 'Wyposażenie',
@@ -1922,7 +1923,7 @@ export const plGame = {
         },
         upgradeTools: {
           label: 'Wymieniaj drewniane',
-          tip: 'Pracownik z drewnianym narzędziem pójdzie do magazynu po żelazne. Częściowo zużyte narzędzie przepada przy wymianie. Działa, gdy żelazne narzędzia są rozdawane.',
+          tip: 'Pracownik z drewnianym narzędziem pójdzie do magazynu po żelazne. Drewniane wraca do magazynu. Działa, gdy żelazne narzędzia są rozdawane.',
         },
         postGraduates: {
           label: 'Absolwenci szkół automatycznie przydzielani do warsztatów',

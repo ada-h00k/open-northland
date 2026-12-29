@@ -140,7 +140,7 @@ export const chsGame = {
     assignHomeHint: '为这个家庭分配民居 · Esc 取消',
     unassignHome: '迁出住所',
     unassignHomeHint: '让这个家庭搬出',
-    usedItemDiscardHint: '用过的物品会被丢弃，不会存回仓库。',
+    usedItemDiscardHint: '会直接消失，不会存回仓库。',
     equipPickEmpty: '附近没有可用的物品。',
     equipPickSelected: '已选择：{count}',
     equipPickRow: '{good} · 附近：{available}',
@@ -1336,6 +1336,7 @@ export const chsGame = {
       stockTabs: '物资类别',
       stockEmpty: '此类别中没有物资',
       stockRow: '{good}：{amount} / {capacity}',
+      stockOpened: '其中一件已用过，剩余 {percent}%',
       stockWaiting: '{good}：有工人在等它',
       stockFull: '{good}：货架已满，生产停止',
       home: '家用物资',
@@ -1853,7 +1854,7 @@ export const chsGame = {
         },
         upgradeTools: {
           label: '替换木质工具',
-          tip: '拿着木质工具的工人会去仓库换取铁质工具。用过的工具在更换时会丢失。仅在发放铁质工具时生效。',
+          tip: '拿着木质工具的工人会去仓库换取铁质工具。换下的木质工具放回仓库。仅在发放铁质工具时生效。',
         },
         postGraduates: {
           label: '学校毕业生自动分配到工坊',

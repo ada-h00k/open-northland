@@ -1,4 +1,4 @@
-import { Carrying, HaulingCart, type HaulingLift } from '../../../../components/index.js';
+import { Building, Carrying, HaulingCart, type HaulingLift } from '../../../../components/index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
 import { collectStandOf } from '../../../footprint/index.js';
@@ -26,7 +26,7 @@ import {
 } from '../../atomics/lift.js';
 import { atOrWalk } from '../../atomics/start.js';
 import type { PlannerContext } from '../../planner/context.js';
-import { interactionCell, unclaimedStockOf } from '../../targets/index.js';
+import { interactionCell, unclaimedStockOf, WHOLE_UNITS } from '../../targets/index.js';
 import { unreachableGoalVeto } from '../../unreachable-goals.js';
 import { nextLiftBesideCart } from './cart-round.js';
 import type { WorkSeatClaims } from './workshop/index.js';
@@ -134,8 +134,9 @@ export function fetchAtCart(plan: PlannerContext, goodType: number): boolean {
 function continueLift(plan: PlannerContext, lift: HaulingLift): boolean {
   const { world, ctx, terrain, entity: e, here, supply } = plan;
   const viaDoor = carriesBetweenCartAndDoor(world, lift.kind === 'load' ? lift.from : lift.store);
+  // Off a heap the cart's round clears a part-used unit too, which then rides in the hands.
   const offers = (from: Entity, goodType: number): number =>
-    unclaimedStockOf(world, ctx, supply, from, goodType);
+    unclaimedStockOf(world, ctx, supply, from, goodType, world.has(from, Building) ? WHOLE_UNITS : undefined);
   /** Claim again what the load still means to lift off the shelf, and say how much the shelf offers. */
   const claimRest = (): number => {
     if (lift.kind !== 'load') return 0;

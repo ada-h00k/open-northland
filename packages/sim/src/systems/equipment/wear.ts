@@ -32,6 +32,24 @@ export function usesLeftOf(uses: number, degreeOfUse: Fixed): number {
   return Math.ceil((uses * (ONE - degreeOfUse)) / ONE);
 }
 
+/** A unit leaving its bearer with less than this percent of its rated uses is lost: our rule, so nobody walks
+ *  for scraps. */
+export const KEPT_USES_PCT = 20;
+
+/** Whether a unit is worth keeping once it leaves its bearer: unused, or with {@link KEPT_USES_PCT} of its
+ *  rated uses left. */
+export function outlastsBearer(content: ContentSet, unit: EquipmentSlot): boolean {
+  return keepsUses(contentIndex(content).goods.get(unit.goodType)?.equip?.uses, unit.degreeOfUse);
+}
+
+/** {@link outlastsBearer} for a unit rated `uses`. */
+export function keepsUses(uses: number | undefined, degreeOfUse: Fixed): boolean {
+  if (degreeOfUse === ZERO) return true;
+  return uses !== undefined && usesLeftOf(uses, degreeOfUse) * PERCENT >= uses * KEPT_USES_PCT;
+}
+
+const PERCENT = 100;
+
 /** The whole rated uses a slot's `degreeOfUse` stands for. At ratings <= ONE/2, truncation loses less
  *  than half a use, so nearest-integer recovery of {@link usesToDegree} is lossless. */
 function degreeToUses(degreeOfUse: Fixed, uses: number): number {

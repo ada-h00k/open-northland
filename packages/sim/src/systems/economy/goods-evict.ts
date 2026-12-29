@@ -2,6 +2,7 @@ import {
   Building,
   GroundDrop,
   HarvestedBy,
+  OpenedStock,
   Palisade,
   Position,
   RoadSite,
@@ -110,6 +111,8 @@ function movePile(world: World, terrain: TerrainGraph, pile: Entity, landing: No
   const moved = world.create();
   world.add(moved, Position, { x: at.x, y: at.y });
   world.add(moved, Stockpile, { amounts: world.get(pile, Stockpile).amounts });
+  const opened = world.tryGet(pile, OpenedStock);
+  if (opened !== undefined) world.add(moved, OpenedStock, { degrees: opened.degrees });
   const trunk = world.tryGet(pile, GroundDrop);
   if (trunk !== undefined) world.add(moved, GroundDrop, { goodType: trunk.goodType });
   const harvested = world.tryGet(pile, HarvestedBy);

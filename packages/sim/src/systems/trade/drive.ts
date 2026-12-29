@@ -31,7 +31,7 @@ import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { interactionNode, vehicleAnchor } from '../footprint/index.js';
 import { interactionNodeId } from '../footprint/interaction.js';
-import { countsAsOwnStock, roomFor, stockOf, typeStoresGood } from '../missions/stock.js';
+import { countsAsOwnStock, roomFor, stockOf, typeStoresGood, wholeStockOf } from '../missions/stock.js';
 import { atomicDuration } from '../readviews/animations.js';
 import { edibleGoodFormOf } from '../readviews/food.js';
 import { isTrader } from '../readviews/jobs.js';
@@ -40,7 +40,7 @@ import { atOrWalk, collectAtomicOf, PILEUP_ATOMIC_ID, startAtomic } from '../set
 import { fetchAtCart, fetchHaulingCart, stowAtCart } from '../settlers/drives/economy/hauling-cart.js';
 import type { PlannerContext } from '../settlers/planner/context.js';
 import { QUALIFIES } from '../settlers/targets/cell-index.js';
-import { interactionCell, unclaimedStockOf } from '../settlers/targets/index.js';
+import { interactionCell, unclaimedStockOf, WHOLE_UNITS } from '../settlers/targets/index.js';
 import {
   cappedByStorageMinimum,
   LendableTally,
@@ -634,7 +634,7 @@ function decidePlayerExchange(
   const aboard = aboardOfClass(ctx, hold, offer.giveGood);
   if (aboard < need || !swapFits(hold, offer)) return NEXT;
   if (!hold.carries(edibleGoodFormOf(ctx.content, offer.takeGood))) return WAIT;
-  const houseTake = stockOf(world, house, offer.takeGood);
+  const houseTake = wholeStockOf(world, house, offer.takeGood);
   if (houseTake < offer.takeAmount) return WAIT;
   if (cappedByStorageMinimum(world, ctx, house, offer.takeGood, houseTake) < offer.takeAmount) {
     return WAIT;
@@ -1028,7 +1028,7 @@ function loadOrder(
 function spareOf(world: World, ctx: SystemContext, house: Entity, good: number): number {
   const stocked = fetchableFormAt(world, ctx, house, good);
   if (stocked === undefined) return 0;
-  return Math.min(stockOf(world, house, stocked), storageLendable(world, ctx, house, stocked));
+  return Math.min(wholeStockOf(world, house, stocked), storageLendable(world, ctx, house, stocked));
 }
 
 /** Adds a house's stock of `good` to a settlement's tally, which caps it by the owner's minimum once
@@ -1041,13 +1041,14 @@ function tallyStock(
   good: number,
 ): void {
   const stocked = fetchableFormAt(world, ctx, house, good);
-  if (stocked !== undefined) tally.add(house, stocked, stockOf(world, house, stocked));
+  if (stocked !== undefined) tally.add(house, stocked, wholeStockOf(world, house, stocked));
 }
 
 /** The units of `good` a ground pile lends the trader: what no walker claimed there. */
 function pileSpareOf(scope: LoadScope, pile: Entity, good: number): number {
   const form = sourceFormAt(scope.world, scope.ctx, pile, good);
-  return form === undefined ? 0 : unclaimedStockOf(scope.world, scope.ctx, scope.supply, pile, form);
+  if (form === undefined) return 0;
+  return unclaimedStockOf(scope.world, scope.ctx, scope.supply, pile, form, WHOLE_UNITS);
 }
 
 /** {@link stockedFormAt} of a house; of a ground pile, the lowest good of `good`'s class it holds. */

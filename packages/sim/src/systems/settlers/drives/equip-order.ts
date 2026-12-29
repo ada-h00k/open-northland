@@ -1,5 +1,6 @@
 import {
   Carrying,
+  type EquipmentSlot,
   EquipOrder,
   isMachinePlayer,
   ownerOf,
@@ -7,10 +8,11 @@ import {
   wornSlot,
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
+import { ONE, ZERO } from '../../../core/fixed.js';
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
-import { formsInBag } from '../../equipment/index.js';
+import { isCarriedOff } from '../../equipment/index.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import { heroMayCarry, heroMayChangeSlot, tradeMayCarry } from '../../readviews/equip-pick.js';
@@ -18,7 +20,7 @@ import { sourceFormsOf } from '../../readviews/food.js';
 import { isHeroJob } from '../../readviews/jobs.js';
 import { equipErrandConfinement, type NavigationLimit, rankFromSpot } from '../../signposts/index.js';
 import type { RankFrom } from '../../spatial/walk-rank.js';
-import type { SupplyTally } from '../../stores/index.js';
+import { type SupplyTally, shelvesOpened } from '../../stores/index.js';
 import { EQUIP_FETCH_UNITS, isUsed } from '../atomics/effects/goods/index.js';
 import { atOrWalk, PICKUP_ATOMIC_ID, PILEUP_ATOMIC_ID, startAtomic, startDrop } from '../atomics/start.js';
 import { owedAssistantGrants } from '../planner/assistant-grants.js';
@@ -28,6 +30,7 @@ import {
   interactionCell,
   nearestStoreFor,
   nearestStoreHoldingAny,
+  QUALIFIES,
   storeHoldingMayLieIn,
 } from '../targets/index.js';
 import { unreachableGoalVeto } from '../unreachable-goals.js';
@@ -126,7 +129,7 @@ function playerIntentAllowed(
 
 /**
  * The `acquire` stage of a take-off order. Authored: the item stays visibly worn for the walk, so the
- * `unequip` atomic runs at the store the unit will land in. Only a part-used unit, one formed in a bag, or
+ * `unequip` atomic runs at the store the unit will land in. Only a nearly spent unit, one formed in a bag, or
  * one no store can take, comes off in place.
  */
 function planTakeOff(errand: EquipErrand): boolean {
@@ -137,8 +140,7 @@ function planTakeOff(errand: EquipErrand): boolean {
     startDrop(world, ctx, entity); // free the hands first - the taken-off good may need the back
     return true;
   }
-  const inPlace = isUsed(takenOff) || formsInBag(ctx.content, takenOff.goodType);
-  const sink = inPlace ? null : stowSink(errand, takenOff.goodType);
+  const sink = isCarriedOff(ctx.content, takenOff) ? stowSink(errand, takenOff) : null;
   if (sink === null) {
     startUnequip(errand, null);
     return true;
@@ -150,14 +152,16 @@ function planTakeOff(errand: EquipErrand): boolean {
 /**
  * The `acquire` stage of a wear order: fetch `goodType`, or for food a dish that becomes it, from the
  * nearest reachable store or pile. Nothing reachable to fetch ends the errand rather than parking the
- * settler. Only a human seat's own order takes a pile under an enemy tower (owner ruling); a computer
+ * settler. A worn unit is swapped for one of the same good only when that is less used. Only a human seat's
+ * own order takes a pile under an enemy tower (owner ruling); a computer
  * seat's order passes over it as the assistant's errands do.
  */
 function planFetch(errand: EquipErrand, goodType: number): boolean {
   const { world, ctx, entity, order, here, owner, gate, rank, avoid, targets, supply } = errand;
   const held = wornSlot(world, entity, order.group, order.slot);
   // A part-used unit is still replaced: refetching a worn pair is the swap the menu offers.
-  if (held !== null && held.goodType === goodType && !isUsed(held)) return endErrand(errand);
+  const swaps = held !== null && held.goodType === goodType;
+  if (swaps && !isUsed(held)) return endErrand(errand);
   if (world.has(entity, Carrying)) {
     // An assistant order yields to the rungs below, so the load is delivered rather than dropped and the
     // fetch starts once the hands are free. A player order is urgent enough to set the load down here.
@@ -180,6 +184,7 @@ function planFetch(errand: EquipErrand, goodType: number): boolean {
     gate,
     avoid,
     underFire,
+    swaps ? held.degreeOfUse : ONE,
   );
   if (src === null) {
     errand.failedGood = goodType;
@@ -213,7 +218,7 @@ function planStow(errand: EquipErrand): boolean {
   const { world, ctx, entity, settler } = errand;
   const load = world.tryGet(entity, Carrying);
   if (load === undefined || load.amount <= 0) return endErrand(errand);
-  const sink = stowSink(errand, load.goodType);
+  const sink = stowSink(errand, { goodType: load.goodType, degreeOfUse: load.degreeOfUse ?? ZERO });
   if (sink === null) {
     startDrop(world, ctx, entity); // no store can take it - onto the ground where the settler stands
     return true;
@@ -355,10 +360,26 @@ function writableOrder(errand: EquipErrand): EquipOrderState {
   return errand.world.mut(errand.entity, EquipOrder);
 }
 
-/** The nearest same-side store that can take `goodType`. */
-function stowSink(errand: EquipErrand, goodType: number): Entity | null {
-  const { world, here, owner, gate, rank, avoid, targets } = errand;
-  return nearestStoreFor(targets.bands, world, here, rank, goodType, owner, EXCLUDE_PRODUCERS, gate, avoid);
+/** The nearest same-side store that can take `unit`, a part-used one only where it can be fetched again. */
+function stowSink(errand: EquipErrand, unit: EquipmentSlot): Entity | null {
+  const { world, ctx, here, owner, gate, rank, avoid, targets } = errand;
+  const { goodType } = unit;
+  const accepts = isUsed(unit)
+    ? (store: Entity): typeof QUALIFIES | null =>
+        shelvesOpened(world, ctx, store, goodType) ? QUALIFIES : null
+    : undefined;
+  return nearestStoreFor(
+    targets.bands,
+    world,
+    here,
+    rank,
+    goodType,
+    owner,
+    EXCLUDE_PRODUCERS,
+    gate,
+    avoid,
+    accepts,
+  );
 }
 
 function atOrWalkTo(errand: EquipErrand, target: Entity, act: () => void): void {

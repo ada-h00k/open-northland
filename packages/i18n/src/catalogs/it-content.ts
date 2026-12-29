@@ -873,7 +873,7 @@ export const itContent = {
     'tool-upgrade': {
       title: 'Sostituire gli attrezzi con altri migliori',
       summary:
-        "Tre estrattori con attrezzi di legno vanno al quartier generale a prendere i suoi attrezzi di ferro, perché l'assistente sostituisce gli attrezzi di legno. Gli attrezzi di legno già usati vanno persi, quello nuovo torna in magazzino e l'estrattore che ha già il ferro resta dov'è.",
+        "Tre estrattori con attrezzi di legno vanno al quartier generale a prendere i suoi attrezzi di ferro, perché l'assistente sostituisce gli attrezzi di legno. Gli attrezzi di legno tornano in magazzino, dove l'usura dei due già usati si somma, e l'estrattore che ha già il ferro resta dov'è.",
     },
     'assistant-families': {
       title: "L'assistente fonda famiglie",
@@ -1480,7 +1480,7 @@ export const itContent = {
     'death-loot': {
       title: 'Soldati caduti',
       summary:
-        "Due file di spadaccini si abbattono a vicenda in campo aperto. Ogni uomo è equipaggiato allo stesso modo - spada corta, cotta di maglia, un idromele pieno e scarpe usate a metà - e il suo equipaggiamento giace accanto alle sue ossa: la spada, l'armatura e l'idromele intatto cadono a terra, le scarpe già usate se ne vanno con lui.",
+        "Due file di spadaccini si abbattono a vicenda in campo aperto. Ogni uomo è equipaggiato allo stesso modo - spada corta, cotta di maglia, un idromele pieno e scarpe usate a metà - e il suo equipaggiamento giace accanto alle sue ossa: la spada, l'armatura, l'idromele intatto e le scarpe usate con la loro usura.",
     },
   },
 } as const;

@@ -13,17 +13,19 @@ import {
   deliverySearchArea,
 } from './delivery-rules.js';
 
-/** The store a settler carrying `goodType` should deliver it to, or null when no rule can place the load. */
-export function deliveryTargetFor(plan: PlannerContext, goodType: number): Entity | null {
+/** The store a settler carrying `goodType` should deliver it to, or null when no rule can place the load;
+ *  `opened` for a load that is one part-used unit ({@link isOpenedLoad}). */
+export function deliveryTargetFor(plan: PlannerContext, goodType: number, opened = false): Entity | null {
   // Resolved on the first searched rule, so a load a bound rule claims costs no confinement lookup.
   let area: DeliverySearchArea | null = null;
   for (const rule of DELIVERY_RULES) {
+    if (opened && rule.usesUp === true) continue;
     let verdict: DeliveryVerdict;
     if (rule.kind === 'bound') {
       verdict = rule.resolve(plan, goodType);
     } else {
       area ??= deliverySearchArea(plan);
-      verdict = rule.resolve(plan, goodType, area);
+      verdict = rule.resolve(plan, goodType, area, opened);
     }
     if (verdict === 'no-sink') return null;
     if (verdict !== null) return verdict;
@@ -35,16 +37,20 @@ export function deliveryTargetFor(plan: PlannerContext, goodType: number): Entit
  * Where this settler's `good` would be delivered right now, or null: the same decision the delivery rung
  * makes once the good is on its back. Probes the carried form, memoized per planner call.
  */
-export function deliverySinkProbe(plan: PlannerContext): (goodType: number) => Entity | null {
-  const memo = new Map<number, Entity | null>();
-  return (rawGoodType: number): Entity | null => {
+export function deliverySinkProbe(
+  plan: PlannerContext,
+): (goodType: number, opened?: boolean) => Entity | null {
+  const whole = new Map<number, Entity | null>();
+  const part = new Map<number, Entity | null>();
+  return (rawGoodType: number, opened = false): Entity | null => {
+    const memo = opened ? part : whole;
     const goodType = carriedGoodForm(plan.world, plan.ctx, plan.entity, rawGoodType);
     // Tick-global precondition: when no store anywhere could take the good, skip the routing walk. It
     // deliberately ignores construction-site sinks, which builders supply through their own fetch rung.
     if (!plan.targets.sinks.has(goodType)) return null;
     let known = memo.get(goodType);
     if (known === undefined) {
-      known = deliveryTargetFor(plan, goodType);
+      known = deliveryTargetFor(plan, goodType, opened);
       memo.set(goodType, known);
     }
     return known;
@@ -79,19 +85,23 @@ export function templeRoomFor(plan: PlannerContext, store: Entity, goodType: num
 /** Whether this settler's `good` would be delivered into its own workplace right now: what a store's
  *  porter, which works for its store alone (owner ruling), may lift. A temple's lifts only what its priests
  *  still need, since nobody takes it back out. */
-export function homeBoundGoodProbe(plan: PlannerContext): (goodType: number) => boolean {
+export function homeBoundGoodProbe(plan: PlannerContext): GoodTest {
   const sink = deliverySinkProbe(plan);
   const home = plan.world.tryGet(plan.entity, JobAssignment)?.workplace;
-  return (goodType) =>
-    home !== undefined && sink(goodType) === home && templeRoomFor(plan, home, goodType) > 0;
+  return (goodType, opened) =>
+    home !== undefined && sink(goodType, opened) === home && templeRoomFor(plan, home, goodType) > 0;
 }
 
 /** Whether this settler's `good` could be delivered anywhere right now, so a pickup rung cannot lift a
  *  load that would be shed at its feet and re-lifted next tick. */
-export function deliverableGoodProbe(plan: PlannerContext): (goodType: number) => boolean {
+export function deliverableGoodProbe(plan: PlannerContext): GoodTest {
   const sink = deliverySinkProbe(plan);
-  return (goodType) => sink(goodType) !== null;
+  return (goodType, opened) => sink(goodType, opened) !== null;
 }
+
+/** Whether a source's good is one the asker takes; `opened` when all the source has of it is a part-used
+ *  unit. */
+export type GoodTest = (goodType: number, opened?: boolean) => boolean;
 
 /**
  * The form `goodType` takes on a settler's back when lifted: a dish becomes its edible unless the lifter's

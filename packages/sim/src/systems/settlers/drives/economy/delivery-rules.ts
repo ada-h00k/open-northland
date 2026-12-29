@@ -30,6 +30,7 @@ import {
   mergedRecipeOf,
   refillsOwnStock,
   type SupplyTally,
+  shelvesOpened,
   stockCapacity,
 } from '../../../stores/index.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
@@ -53,27 +54,34 @@ export type DeliveryVerdict = Entity | 'no-sink' | null;
 /**
  * One rung of the delivery ladder. A `bound` rule routes to a target the settler is already tied to and
  * never receives a search area: home is reachable by definition. A `searched` rule scans for a sink and
- * must therefore respect the confinement.
+ * must therefore respect the confinement. A rule that `usesUp` its load feeds a site, a recipe or a temple,
+ * which counts whole units alone, so an opened load passes it over.
  */
-export type DeliveryRule =
+export type DeliveryRule = { readonly usesUp?: true } & (
   | { readonly kind: 'bound'; readonly resolve: (plan: PlannerContext, goodType: number) => DeliveryVerdict }
   | {
       readonly kind: 'searched';
-      readonly resolve: (plan: PlannerContext, goodType: number, area: DeliverySearchArea) => DeliveryVerdict;
-    };
+      readonly resolve: (
+        plan: PlannerContext,
+        goodType: number,
+        area: DeliverySearchArea,
+        opened: boolean,
+      ) => DeliveryVerdict;
+    }
+);
 
 export const DELIVERY_RULES: readonly DeliveryRule[] = [
-  { kind: 'bound', resolve: toTrainingFoundation },
-  { kind: 'bound', resolve: toOwnVehicleSite },
-  { kind: 'bound', resolve: toConsumingWorkplace },
-  { kind: 'bound', resolve: toOwnTemple },
+  { kind: 'bound', resolve: toTrainingFoundation, usesUp: true },
+  { kind: 'bound', resolve: toOwnVehicleSite, usesUp: true },
+  { kind: 'bound', resolve: toConsumingWorkplace, usesUp: true },
+  { kind: 'bound', resolve: toOwnTemple, usesUp: true },
   { kind: 'bound', resolve: toOwnDeliveryFlag },
   { kind: 'searched', resolve: toStorageOffFarm },
   { kind: 'bound', resolve: toBoundStorage },
-  { kind: 'bound', resolve: toOwnCrewSite },
-  { kind: 'searched', resolve: toNeedingConstructionSite },
+  { kind: 'bound', resolve: toOwnCrewSite, usesUp: true },
+  { kind: 'searched', resolve: toNeedingConstructionSite, usesUp: true },
   { kind: 'searched', resolve: toStorageUnderMinimum },
-  { kind: 'searched', resolve: toNearbyRecipeConsumer },
+  { kind: 'searched', resolve: toNearbyRecipeConsumer, usesUp: true },
   { kind: 'searched', resolve: toNearestCapableStore },
 ];
 
@@ -318,16 +326,20 @@ function toNearbyRecipeConsumer(
   );
 }
 
-/** The nearest store that can stock the good - the default for an unbound hauler. */
+/** The nearest store that can stock the good - the default for an unbound hauler. An `opened` load goes only
+ *  where it can be fetched again ({@link shelvesOpened}). */
 function toNearestCapableStore(
   plan: PlannerContext,
   goodType: number,
   area: DeliverySearchArea,
+  opened: boolean,
 ): DeliveryVerdict {
   const { world, ctx, here, owner, targets } = plan;
   // What a temple's priests use up is theirs and its porter's to bring ({@link toOwnTemple}).
   const accepts = (store: Entity): typeof QUALIFIES | null =>
-    isTempleSupply(world, ctx, store, goodType) ? null : QUALIFIES;
+    isTempleSupply(world, ctx, store, goodType) || (opened && !shelvesOpened(world, ctx, store, goodType))
+      ? null
+      : QUALIFIES;
   return nearestStoreFor(
     targets.bands,
     world,
