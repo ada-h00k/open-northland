@@ -70,7 +70,7 @@ export function settlerProductSelection(
   snapshot: WorldSnapshot,
   ent: SnapshotEntity,
 ): ProductSelection | null {
-  const { production } = settlerWork(ctx, snapshot, ent.components, learningGateOf(snapshot, ent));
+  const { production } = settlerWork(ctx, snapshot, ent.components, learningGateOf(snapshot));
   const rows: readonly WorkChoiceRow[] = production?.rows ?? [];
   const open = rows.filter((row) => row.locked === null);
   const running = open.filter((row) => row.count > 0);
@@ -115,7 +115,7 @@ function selectionInputs(snapshot: WorldSnapshot, ent: SnapshotEntity): unknown[
   return [
     ...SELECTION_COMPONENTS.map((name) => ent.components[name]),
     ...placeBuildings(snapshot, ent.components),
-    learningGateOf(snapshot, ent),
+    learningGateOf(snapshot),
   ];
 }
 
@@ -174,7 +174,7 @@ export function createProductionModelCache(
   version: () => number,
 ): (snapshot: WorldSnapshot, ent: SnapshotEntity) => SettlerProductionModel | null {
   return createCachedRead(
-    (snapshot, ent) => settlerWork(ctx, snapshot, ent.components, learningGateOf(snapshot, ent)).production,
+    (snapshot, ent) => settlerWork(ctx, snapshot, ent.components, learningGateOf(snapshot)).production,
     version,
   );
 }

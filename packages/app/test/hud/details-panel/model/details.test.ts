@@ -50,6 +50,7 @@ import { components, fx, ONE, systems, TICKS_PER_MINUTE, type WorldSnapshot } fr
 import { jobDisplayName } from '@open-northland/world/game/names';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { houseOf, num } from '@open-northland/world/game/snapshot/index';
+import { switchableViewerSeat } from '@open-northland/world/game/viewer-seat';
 import { describe, expect, it } from 'vitest';
 import {
   buildUnitPanelModel,
@@ -1560,6 +1561,17 @@ describe('settler upcoming-unlock rows', () => {
     const model = buildUnitPanelModel(snapshotOf([beginner]), new Set([1]), ctx);
     if (model.kind !== 'settler') throw new Error('expected a settler model');
     expect(model.upcomingUnlocks.map((row) => row.required)).toEqual([5, 10]);
+  });
+
+  it("shows a spectator a computer seat's man on his way like anyone else's", () => {
+    const COMPUTER = 3;
+    const man = collector(1);
+    const owned = { ...man, components: { ...man.components, Owner: { player: COMPUTER } } };
+    const seat = { id: 99, components: { AiControl: { player: COMPUTER } } };
+    const ctx = { ...unlockCtx(), viewer: switchableViewerSeat(null) };
+    const model = buildUnitPanelModel(snapshotOf([owned, seat]), new Set([1]), ctx);
+    if (model.kind !== 'settler') throw new Error('expected a settler model');
+    expect(model.upcomingUnlocks.map((row) => row.current)).toEqual([4, 4]);
   });
 
   it('shows nothing while profession progression is off (the ProgressionRules singleton)', () => {

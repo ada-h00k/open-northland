@@ -96,7 +96,7 @@ export function professionGates(deps: ProfessionGateDeps): ProfessionGates {
     const ent = entityById(snapshot, id);
     return ent === undefined
       ? undefined
-      : settlerGoodGate(goodsContext, ent.components, learningGateOf(snapshot, ent));
+      : settlerGoodGate(goodsContext, ent.components, learningGateOf(snapshot));
   };
 
   return {

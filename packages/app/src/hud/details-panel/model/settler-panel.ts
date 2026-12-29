@@ -252,7 +252,7 @@ export function settlerPanelModel(
   const foreign = ownedByAnotherSeat(owner, seat);
   const controllable = !foreign && isPlayerControllable(ent);
   const control: SeatControl = controllable ? true : messages().hud.settlerPanel.scripted;
-  const learningGate = learningGateOf(snapshot, ent);
+  const learningGate = learningGateOf(snapshot);
   const work = settlerWork(ctx, snapshot, comps, learningGate);
   const trade = foreign || animal ? null : tradePanelModel(ctx, snapshot, ent.id);
   const state = settlerStatus(ctx, snapshot, ent.id, comps);

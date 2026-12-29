@@ -27,7 +27,6 @@ import {
   ownerPlayerOf,
   placedPositionOf,
   positionOf,
-  progressionGatesSettler,
   routeCallersAt,
   type SnapshotEntity,
   settlerJobType,
@@ -161,7 +160,6 @@ function expectReadersMatchWalk(live: WorldSnapshot): void {
     expect(ids(raisingCrew(live, e.id))).toEqual(ids(raisingCrew(walked, e.id)));
     expect(ids(shelteringIn(live, e.id))).toEqual(ids(shelteringIn(walked, e.id)));
     if (!isSettler(e)) continue;
-    expect(progressionGatesSettler(live, e)).toBe(progressionGatesSettler(walked, e));
     expect(ownedByComputerSeat(live, e)).toBe(ownedByComputerSeat(walked, e));
   }
 }

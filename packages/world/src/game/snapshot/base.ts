@@ -137,17 +137,6 @@ export function mendingOf(e: SnapshotEntity): { perSecond: number } | undefined 
   };
 }
 
-/**
- * Whether the experience tech tree gates this settler's trades and wares: the app mirror of the sim's
- * `experienceGatesApply`. The `ProgressionRules` toggle is a human-player setting, so an AI-owned
- * settler is never gated.
- */
-export function progressionGatesSettler(snapshot: WorldSnapshot, e: SnapshotEntity): boolean {
-  if (!progressionRuleEnabled(snapshot)) return false;
-  const owner = ownerPlayerOf(e);
-  return owner === undefined || !isComputerSeat(snapshot, owner);
-}
-
 /** Whether the needs mechanic runs, so a surface can drop what the rule has stopped moving. An absent
  *  `WorldRules` singleton means the sim default (enabled); the lowest-id carrier decides. */
 export function needsRuleEnabled(snapshot: WorldSnapshot): boolean {
@@ -229,10 +218,10 @@ export function customRulesIn(snapshot: WorldSnapshot): Readonly<components.Cust
   return rules;
 }
 
-/** What a settler's `needfor*` thresholds are multiplied by: the match's learning slowdown, or null while
- *  progression gates nothing for it ({@link progressionGatesSettler}). */
-export function learningGateOf(snapshot: WorldSnapshot, e: SnapshotEntity): number | null {
-  return progressionGatesSettler(snapshot, e) ? customRulesIn(snapshot).learningSlowdownFactor : null;
+/** What a settler's `needfor*` thresholds are multiplied by: the match's learning slowdown, or null while the
+ *  match gates nothing by experience. A computer seat's people earn their trades and wares like a person's. */
+export function learningGateOf(snapshot: WorldSnapshot): number | null {
+  return progressionRuleEnabled(snapshot) ? customRulesIn(snapshot).learningSlowdownFactor : null;
 }
 
 /** Whether wells and hives may stand off grass: the sim's `BioGroundRules` waiver, off while absent. */

@@ -80,7 +80,7 @@ function trainingFacts(
   if (hidden > 0)
     facts.push({ label: formatMessage(messages().hud.settlerPanel.moreRows, { count: hidden }), value: '' });
   if (!holdsTrade(role)) return facts;
-  const nextJob = unlockProgress(ctx, ent.components, learningGateOf(snapshot, ent)).find(
+  const nextJob = unlockProgress(ctx, ent.components, learningGateOf(snapshot)).find(
     (row) => row.target === 'job',
   );
   if (nextJob !== undefined) {
