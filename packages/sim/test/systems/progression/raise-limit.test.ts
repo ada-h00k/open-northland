@@ -1,7 +1,8 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { CIVILIST_JOB } from '../../../src/core/content-index/jobs.js';
-import { EXPERIENCE_MASTERY_XP, experiencePercent } from '../../../src/systems/progression/bonus.js';
+import { experiencePercent } from '../../../src/systems/progression/bonus.js';
+import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/experience.js';
 import {
   FIGHT_EXPERIENCE_TYPE,
   fightUnitsOfPoints,

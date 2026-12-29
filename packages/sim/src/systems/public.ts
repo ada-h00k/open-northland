@@ -277,9 +277,6 @@ export { GATE_ENEMY_NEAR_POINTS } from './palisades/gate-control.js';
 export { createPalisade, GATE_MIN_HEALTH_PCT, GATE_SPAN_OFFSETS, palisadeType } from './palisades/index.js';
 export {
   defencePoints,
-  EXPERIENCE_MASTERY_WORKS,
-  EXPERIENCE_MASTERY_XP,
-  EXPERIENCE_XP_PER_WORK,
   experiencePercent,
   experiencePercentWithPractice,
   experienceRepeats,
@@ -317,6 +314,9 @@ export {
   CARRIED_UNIT_WORK_TICKS,
   DEFENCE_EXPERIENCE_FULL,
   DEFENCE_SHOT_POINTS_RATE,
+  EXPERIENCE_MASTERY_WORKS,
+  EXPERIENCE_MASTERY_XP,
+  EXPERIENCE_XP_PER_WORK,
   FIGHT_EXPERIENCE_FULL,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,

@@ -19,7 +19,7 @@ import {
   PRACTICE_SEATS_KEPT_FREE,
 } from '../../../src/systems/assistant/practice.js';
 import { setAssistantSwitch } from '../../../src/systems/orders/assistant.js';
-import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/bonus.js';
+import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/experience.js';
 import { practiceSessionEnd } from '../../../src/systems/progression/practice.js';
 import { ctxOf } from '../../fixtures/context.js';
 import {

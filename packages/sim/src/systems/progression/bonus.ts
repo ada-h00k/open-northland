@@ -7,6 +7,7 @@ import { experienceMaxPctOf } from '../readviews/tribes/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
 import {
   DEFENCE_EXPERIENCE_FULL,
+  EXPERIENCE_MASTERY_XP,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
   FIGHT_EXPERIENCE_UNITS_PER_POINT,
@@ -25,13 +26,6 @@ import { practicePercent, practisedPoints } from './practice.js';
  * work adds falls evenly on the way, the first one {@link FIRST_WORK_WEIGHT} times the last. The original's
  * hyperbola gave 51 percent after 5 works and 100 after 162.
  */
-
-/** Raw XP of one whole work, a factor-100 track's. */
-export const EXPERIENCE_XP_PER_WORK = 100;
-/** Whole works at which {@link experiencePercent} first reaches its most. */
-export const EXPERIENCE_MASTERY_WORKS = 100;
-/** The raw XP at which {@link experiencePercent} first reaches its most. */
-export const EXPERIENCE_MASTERY_XP = EXPERIENCE_MASTERY_WORKS * EXPERIENCE_XP_PER_WORK;
 
 const PERCENT = 100;
 

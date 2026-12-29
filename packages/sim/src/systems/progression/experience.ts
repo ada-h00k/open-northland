@@ -36,7 +36,6 @@ import {
 } from '../readviews/index.js';
 import { recordSkillEarned } from '../statistics/experience.js';
 import { isCarrierJob, type WorkplaceOperators } from '../stores/index.js';
-import { EXPERIENCE_MASTERY_XP } from './bonus.js';
 
 /** Full fight experience, in points: a map's bounds read it as well. */
 export { FIGHT_EXPERIENCE_FULL };
@@ -70,7 +69,15 @@ export function workRepeatsFor(ctx: SystemContext, jobType: number | null, goodT
   return Math.max(1, trackFor(ctx, jobType, goodType)?.baseRepeatCounter ?? DEFAULT_BASE_REPEAT_COUNTER);
 }
 
-/** The cap on any track's count of works, in repeats; the saved value is the repeat count times the track's factor. */
+/** Raw XP of one whole work, a factor-100 track's. */
+export const EXPERIENCE_XP_PER_WORK = 100;
+/** Whole works at which the experience curve first reads its most. */
+export const EXPERIENCE_MASTERY_WORKS = 100;
+/** The raw XP at which the experience curve first reads its most. */
+export const EXPERIENCE_MASTERY_XP = EXPERIENCE_MASTERY_WORKS * EXPERIENCE_XP_PER_WORK;
+
+/** The cap on any track's count of works, in repeats; the saved value is the repeat count times the track's
+ *  factor. */
 export const MAX_EXPERIENCE_REPEATS = 10_000;
 
 const PERCENT = 100;
