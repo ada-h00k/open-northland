@@ -459,7 +459,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     const birthEvents = runUntil(
       sim,
       () => {
-        if (sim.world.has(home(), MakingLove)) sawHearts = true;
+        if (sim.world.has(woman(), MakingLove)) sawHearts = true;
         return sim.world.get(woman(), Marriage).child !== null;
       },
       4000,
@@ -479,7 +479,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     expect(sim.world.get(baby, Residence).home).toBe(home()); // part of the household
     // The order completed and cleaned up: no standing order, no hearts, the cost consumed.
     expect(sim.world.has(woman(), ChildOrder)).toBe(false);
-    expect(sim.world.has(home(), MakingLove)).toBe(false);
+    expect(sim.world.has(woman(), MakingLove)).toBe(false);
     expect(sim.world.get(home(), Stockpile).amounts.get(FOOD) ?? 0).toBe(0);
 
     // ── One child at a time: a fresh order while the child is a minor is skipped.
@@ -494,7 +494,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     runUntil(sim, () => sim.world.has(woman(), Marriage), 800, 'wedding');
     sim.enqueueSetup({ kind: 'assignHouse', entity: woman(), house: home() });
     sim.enqueueSetup({ kind: 'makeChild', entity: woman(), child: 'female' });
-    runUntil(sim, () => sim.world.has(home(), MakingLove), 4000, 'hearts');
+    runUntil(sim, () => sim.world.has(woman(), MakingLove), 4000, 'hearts');
     expect(sim.world.get(woman(), Resting).at).toBe(home());
 
     sim.enqueueSetup({ kind: 'demolish', building: home() });
@@ -545,10 +545,10 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     } else {
       sim.enqueueSetup({ kind: 'makeChild', entity: woman(), child: 'female' });
     }
-    runUntil(sim, () => sim.world.has(home(), MakingLove), 4000, 'hearts');
+    runUntil(sim, () => sim.world.has(woman(), MakingLove), 4000, 'hearts');
     sim.run(30);
-    const { duration } = sim.world.get(home(), MakingLove);
-    const sessionTicks = (): number => workClockTicks(sim.world.get(home(), MakingLove), sim.tick);
+    const { duration } = sim.world.get(woman(), MakingLove);
+    const sessionTicks = (): number => workClockTicks(sim.world.get(woman(), MakingLove), sim.tick);
     const elapsed = sessionTicks();
     // Leave no food to restart the session: the original cost has already been paid.
     for (const e of sim.world.query(Stockpile)) sim.world.mut(e, Stockpile).amounts.clear();
@@ -573,7 +573,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     expect(sim.events.current().filter((e) => e.kind === 'settlerBorn')).toEqual([
       { kind: 'settlerBorn', entity: child },
     ]);
-    expect(sim.world.has(home(), MakingLove)).toBe(false);
+    expect(sim.world.has(woman(), MakingLove)).toBe(false);
     expect(sim.world.has(woman(), ChildOrder)).toBe(false);
     expect(sim.world.has(home(), Upgrading)).toBe(outcome === 'ongoing');
     if (source === 'assistant') {
@@ -607,7 +607,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     sim.enqueueSetup({ kind: 'debugSetNeeds', target: man(), hunger: 100 });
     runUntil(sim, () => needsOf(sim, man()).hunger < ONE, 600, 'husband eats the larder');
     expect(larder()).toBe(0);
-    expect(sim.world.has(home(), MakingLove)).toBe(false);
+    expect(sim.world.has(woman(), MakingLove)).toBe(false);
     expect(sim.world.has(woman(), ChildOrder)).toBe(true);
 
     // At the cost, the session starts and takes exactly the cost on its first tick.
@@ -618,7 +618,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     runUntil(
       sim,
       () => {
-        if (sim.world.has(home(), MakingLove)) return true;
+        if (sim.world.has(woman(), MakingLove)) return true;
         foodBeforeSession = larder();
         return false;
       },
@@ -643,11 +643,11 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     // More than the standard cost but short of the match's: no session starts.
     sim.world.mut(home(), Stockpile).amounts.set(FOOD, DEAR_CHILD_FOOD - 1);
     for (let i = 0; i < SHORT_LARDER_TICKS; i++) sim.step();
-    expect(sim.world.has(home(), MakingLove)).toBe(false);
+    expect(sim.world.has(woman(), MakingLove)).toBe(false);
     expect(larder()).toBe(DEAR_CHILD_FOOD - 1);
 
     sim.world.mut(home(), Stockpile).amounts.set(FOOD, DEAR_CHILD_FOOD);
-    runUntil(sim, () => sim.world.has(home(), MakingLove), SHORT_LARDER_TICKS, 'hearts');
+    runUntil(sim, () => sim.world.has(woman(), MakingLove), SHORT_LARDER_TICKS, 'hearts');
     expect(larder()).toBe(0);
   });
 
@@ -728,13 +728,13 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
   it.each(['moveUnit', 'attackMoveUnit'] as const)(
     'lets a wife waiting at home out for a %s order, and starts the hearts once she is back',
     (kind) => {
-      const { sim, woman, man, home } = wifeWaitingAtHome();
+      const { sim, woman, man } = wifeWaitingAtHome();
       sim.enqueue(playerCommand(PLAYER, { kind, entity: woman(), x: 40, y: 0 }));
       sim.step();
       expect(sim.world.has(woman(), PlayerOrder)).toBe(true);
       expect(sim.world.has(woman(), Resting)).toBe(false);
 
-      runUntil(sim, () => sim.world.has(home(), MakingLove), 1200, 'hearts');
+      runUntil(sim, () => sim.world.has(woman(), MakingLove), 1200, 'hearts');
       expect(hxOfSettler(sim, woman())).toBe(hxOfSettler(sim, man()));
     },
   );
@@ -1029,7 +1029,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     }
     expect(enteredHome).toBe(false);
     expect(sim.world.get(man(), Residence).home).toBe(home());
-    expect(sim.world.has(home(), MakingLove)).toBe(false);
+    expect(sim.world.has(woman(), MakingLove)).toBe(false);
     expect(sim.world.get(woman(), ChildOrder).blocked).toBe('husbandAway');
 
     setSettlerJob(sim.world, man(), CIVILIST);
@@ -1054,7 +1054,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
   });
 
   it('holds a new child at the population limit with its reason, and lets one under way finish', () => {
-    const { sim, woman, home } = orderedCoupleAmong(OTHERS_AT_LIMIT);
+    const { sim, woman } = orderedCoupleAmong(OTHERS_AT_LIMIT);
     setCustomRules(sim.world, { populationLimit: SMALL_POPULATION_LIMIT });
     // A wife walking for the child's food takes up a new blocker at her next check.
     for (let i = 0; i < WALK_WAIT_CHECK_TICKS; i++) sim.step();
@@ -1062,19 +1062,19 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
 
     // One place more: the hearts start, and a person a script adds meanwhile does not stop the birth.
     setCustomRules(sim.world, { populationLimit: SMALL_POPULATION_LIMIT + 1 });
-    runUntil(sim, () => sim.world.has(home(), MakingLove), 4000, 'hearts');
+    runUntil(sim, () => sim.world.has(woman(), MakingLove), 4000, 'hearts');
     sim.enqueueSetup({ kind: 'spawnSettler', jobType: CIVILIST, x: 24, y: 2, tribe: VIKING, owner: PLAYER });
     runUntil(sim, () => sim.world.get(woman(), Marriage).child !== null, 4000, 'birth under way');
   });
 
   it('refuses a child order on a seat at or past the population limit, leaving no order standing', () => {
-    const { sim, woman, home } = housedCoupleAmong(OTHERS_PAST_LIMIT);
+    const { sim, woman } = housedCoupleAmong(OTHERS_PAST_LIMIT);
     setCustomRules(sim.world, { populationLimit: SMALL_POPULATION_LIMIT });
     sim.enqueueSetup({ kind: 'makeChild', entity: woman(), child: 'male' });
     sim.step();
     expect(sim.world.has(woman(), ChildOrder)).toBe(false);
     for (let i = 0; i < BIRTH_WINDOW_TICKS; i++) sim.step();
-    expect(sim.world.has(home(), MakingLove)).toBe(false);
+    expect(sim.world.has(woman(), MakingLove)).toBe(false);
     expect(sim.world.get(woman(), Marriage).child).toBeNull();
   });
 
@@ -1729,10 +1729,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     expect(sim.world.get(woman(), Residence).home).toBe(home());
   });
 
-  it('two order-holding couples in one home take turns: both bear a child, neither cancels the other', () => {
-    // Regression (user report 2026-07-16): MakingLove was keyed on the home with no owner, so the second
-    // couple's order saw "hearts but MY spouses aren't inside" and cancelled the first couple's session
-    // every tick - both couples entered, instantly stepped back out, and no child was ever born.
+  it('two couples of one home make their children at once, each paying its own food', () => {
     const sim = new Simulation({ seed: 21, content: familyContent(), map: grassMap(28, 4) });
     sim.enqueueSetup({ kind: 'placeBuilding', ...placing(sim.content, HOME, VIKING), x: 10, y: 0 });
     for (const [who, x] of [
@@ -1766,24 +1763,29 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     sim.enqueueSetup({ kind: 'makeChild', entity: wifeA, child: 'female' });
     sim.enqueueSetup({ kind: 'makeChild', entity: wifeB, child: 'male' });
     sim.step();
-    // The larder holds one child's cost: the couples must conceive one AFTER the other.
-    sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    // One child's cost: one couple starts, the other waits for food alone.
+    const stockOneChild = (): void => {
+      sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    };
+    const making = (): Entity[] => women.filter((wife) => sim.world.has(wife, MakingLove));
+    stockOneChild();
+    runUntil(sim, () => making().length > 0, 4000, 'the first hearts');
+    sim.run(WALK_WAIT_CHECK_TICKS);
+    const [first] = making();
+    expect(making()).toEqual([first]);
+    expect(sim.world.get(home, Stockpile).amounts.get(FOOD) ?? 0).toBe(0);
+
+    // Fed, the second couple joins the first instead of waiting for its birth.
+    stockOneChild();
+    runUntil(sim, () => making().length === women.length, 4000, 'hearts of both couples');
+    expect(sim.world.get(home, Stockpile).amounts.get(FOOD) ?? 0).toBe(0);
     runUntil(
       sim,
-      () => women.some((wife) => sim.world.get(wife, Marriage).child !== null),
-      4000,
-      'first birth',
+      () => women.every((wife) => sim.world.get(wife, Marriage).child !== null),
+      BIRTH_WINDOW_TICKS,
+      'both births',
     );
-    // Arrival order includes turning: either couple may reach the home first.
-    const waiting = women.filter((wife) => sim.world.get(wife, Marriage).child === null);
-    expect(waiting).toHaveLength(1); // one cost, one session
-    const second = waiting[0];
-    if (second === undefined) throw new Error('expected one waiting couple');
-    // Restock: the second couple's turn.
-    sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
-    runUntil(sim, () => sim.world.get(second, Marriage).child !== null, 4000, 'second birth');
-    expect(sim.world.get(wifeA, Marriage).child).not.toBeNull();
-    expect(sim.world.get(wifeB, Marriage).child).not.toBeNull();
+    expect(making()).toEqual([]);
   });
 
   it('a woman takes no trade: setJob is a recoverable no-op on her', () => {
@@ -1963,7 +1965,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     orderChildOf(sim, woman(), man(), home());
     sim.step();
     sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS - 2);
-    runUntil(sim, () => sim.world.has(home(), MakingLove), 3000, 'larder stocked from both piles');
+    runUntil(sim, () => sim.world.has(woman(), MakingLove), 3000, 'larder stocked from both piles');
   });
 });
 

@@ -167,6 +167,8 @@ export { raisedExperience, worksPerExperienceRaise } from './equipment/experienc
 export { formsInBag } from './equipment/forming.js';
 export { defaultWeaponLine, hasWeaponLine } from './equipment/weapon-line.js';
 export { CARRYING_WEAR_FACTOR, KEPT_USES_PCT, keepsUses, usesLeftOf } from './equipment/wear.js';
+// How long a couple of a nation makes a child, for the Knowledge.
+export { makeLoveDuration } from './family/children/make-love.js';
 export { isOnMission } from './family/eligibility.js';
 export { houseFootprintOf } from './footprint/geometry.js';
 export {
@@ -436,7 +438,6 @@ export {
 // The nation traits the HUD states for a given settler or seat, read off the same records the sim plays by.
 export {
   carriesFree,
-  childFoodExtraOf,
   experienceMaxPctIn,
   experienceMaxPctOf,
   fightExperiencePctOf,

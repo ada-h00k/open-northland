@@ -1221,7 +1221,7 @@ export const deContent = {
     family: {
       title: 'Heirat und Kinder',
       summary:
-        'Ein Paar besiegelt seine Hochzeit mit einem Kuss. Eine Ehefrau versorgt das Wohnhaus mit Nahrung und bringt ein Kind zur Welt.',
+        'Ein Paar besiegelt seine Hochzeit mit einem Kuss. Eine Ehefrau versorgt das Wohnhaus mit Nahrung und bringt ein Kind zur Welt. In einem anderen Wohnhaus zeugen zwei Paare gleichzeitig ihre Kinder.',
     },
     'player-colours': {
       title: 'Spielerfarben 1-20',

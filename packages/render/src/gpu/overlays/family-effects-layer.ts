@@ -25,6 +25,7 @@ interface LoveClock {
   readonly duration: number;
 }
 interface Flight {
+  readonly home: number;
   readonly start: number;
   delivered: boolean;
 }
@@ -37,12 +38,13 @@ interface FamilyFrame {
   readonly renderTime: number;
 }
 
-/** Authored heart plume and complete stork flight, including the departure after delivery.
- * Only visible homes and the bounded set of live flights are visited; no settler/world scan. */
+/** Authored heart plume, one a home, and a complete stork flight for every couple, including the departure
+ * after delivery. Only visible homes and the bounded set of live flights are visited; no settler/world scan. */
 export class FamilyEffectsLayer {
   private readonly nodes = new Map<string, Sprite>();
   private readonly seen = new Set<string>();
   private readonly visibleHomes = new Set<number>();
+  /** By the mother, or by the newborn for a flight only its birth told of. */
   private readonly flights = new Map<number, Flight>();
   private readonly births = new Map<number, number>();
 
@@ -66,19 +68,23 @@ export class FamilyEffectsLayer {
     const binding = this.sheet?.bindings.familyEffects;
     if (binding !== undefined) {
       for (const badge of frame.doorBadges) {
-        if (!badge.hearts || frame.drawn.anchorOf(badge.id) === undefined) continue;
-        const love = entityById(frame.snapshot, badge.id)?.components.MakingLove as LoveClock | undefined;
-        if (love === undefined) continue;
-        const worked = love.startedAt === undefined ? love.elapsed : frame.snapshot.tick - love.startedAt;
-        const elapsed = worked + frame.renderTime - frame.snapshot.tick;
-        if (binding.hearts !== undefined) {
-          this.place(`hearts:${badge.id}`, badge.id, binding.hearts, elapsed, frame);
-        }
-        const untilBirth = love.duration - worked;
-        if (binding.stork !== undefined && untilBirth <= STORK_BIRTH_FRAME) {
+        if (badge.lovingWives === undefined || frame.drawn.anchorOf(badge.id) === undefined) continue;
+        // The plume follows the couple longest at it, so another one joining never restarts it.
+        let longest: number | undefined;
+        for (const wife of badge.lovingWives) {
+          const love = entityById(frame.snapshot, wife)?.components.MakingLove as LoveClock | undefined;
+          if (love === undefined) continue;
+          const worked = love.startedAt === undefined ? love.elapsed : frame.snapshot.tick - love.startedAt;
+          longest = Math.max(longest ?? worked, worked);
+          const untilBirth = love.duration - worked;
+          if (binding.stork === undefined || untilBirth > STORK_BIRTH_FRAME) continue;
           const start = frame.snapshot.tick + untilBirth - STORK_BIRTH_FRAME;
-          const flight = this.flights.get(badge.id);
-          if (flight?.start !== start) this.flights.set(badge.id, { start, delivered: false });
+          if (this.flights.get(wife)?.start !== start)
+            this.flights.set(wife, { home: badge.id, start, delivered: false });
+        }
+        if (binding.hearts !== undefined && longest !== undefined) {
+          const elapsed = longest + frame.renderTime - frame.snapshot.tick;
+          this.place(`hearts:${badge.id}`, badge.id, binding.hearts, elapsed, frame);
         }
       }
       // A frame may batch past the approach. Birth events recover that flight without replaying arrival.
@@ -87,10 +93,11 @@ export class FamilyEffectsLayer {
           | { home: number }
           | undefined;
         if (residence === undefined) continue;
-        const flight = this.flights.get(residence.home);
+        const flight = this.flightBringing(frame.snapshot, baby);
         if (flight !== undefined) flight.delivered = true;
         else
-          this.flights.set(residence.home, {
+          this.flights.set(baby, {
+            home: residence.home,
             start: tick - STORK_BIRTH_FRAME,
             delivered: true,
           });
@@ -101,20 +108,31 @@ export class FamilyEffectsLayer {
     retireUndrawn(this.nodes, this.seen, (node) => node.destroy());
   }
 
+  /** The flight whose mother bore `baby`. */
+  private flightBringing(snapshot: WorldSnapshot, baby: number): Flight | undefined {
+    for (const [mother, flight] of this.flights) {
+      const marriage = entityById(snapshot, mother)?.components.Marriage as
+        | { child: number | null }
+        | undefined;
+      if (marriage?.child === baby) return flight;
+    }
+    return undefined;
+  }
+
   private drawFlights(frame: FamilyFrame, stork: ParticleRef): void {
-    for (const [home, flight] of this.flights) {
-      const age = frame.renderTime - flight.start;
-      const house = entityById(frame.snapshot, home);
+    for (const [id, flight] of this.flights) {
+      const { home, start, delivered } = flight;
+      const age = frame.renderTime - start;
       if (
-        house === undefined ||
+        entityById(frame.snapshot, home) === undefined ||
         particleFrame(stork, age) === undefined ||
-        (!flight.delivered && house.components.MakingLove === undefined)
+        (!delivered && entityById(frame.snapshot, id)?.components.MakingLove === undefined)
       ) {
-        this.flights.delete(home);
+        this.flights.delete(id);
         continue;
       }
       if (this.visibleHomes.has(home) && frame.drawn.anchorOf(home) !== undefined)
-        this.place(`stork:${home}`, home, stork, age, frame);
+        this.place(`stork:${id}`, home, stork, age, frame);
     }
   }
 

@@ -160,8 +160,7 @@ export function buildSandboxAtomicAnimations(): readonly object[] {
     clip(STORE_PILEUP_ANIMATION, STORE_EXCHANGE_LENGTH),
     clip(WELL_DRAW_ANIMATION, UTILITY_DRAW_LENGTH),
     clip(HIVE_DRAW_ANIMATION, UTILITY_DRAW_LENGTH),
-    // Extracted lengths from the mod's `atomicanimations12/atomicanimations.ini`. The hearts phase runs
-    // the longer civilian clock.
+    // Lengths of the pack's `atomicanimations.ini`. The hearts phase runs the longer civilian clock.
     clip('viking_woman_kiss', 50),
     clip('viking_woman_kissed', 50),
     clip('viking_civilist_kiss', 50),
@@ -169,7 +168,7 @@ export function buildSandboxAtomicAnimations(): readonly object[] {
     needClip('viking_woman_enjoy', 100, SOCIAL, [20, 40, 60, 80, 95], 800),
     clip('viking_civilist_kissed', 50),
     clip('viking_woman_make_love', 50),
-    clip('viking_civilist_make_love', 200),
+    clip('viking_civilist_make_love', 180),
     // Extracted lengths and channel-3 pulse rows. The woman restores little while listening because she
     // recovers on her talking turn, the pair alternating roles.
     needClip(

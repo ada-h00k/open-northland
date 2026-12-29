@@ -11,7 +11,7 @@ import {
   JOB_SOLDIER_UNARMED,
 } from '@open-northland/content/catalog/jobs';
 import type { TempleRites } from '@open-northland/data';
-import { components, systems } from '@open-northland/sim';
+import { type components, systems } from '@open-northland/sim';
 import { coinDrillPointsOf } from '@open-northland/world/game/coin-drill';
 import { PCT_PER_TENTH } from '../../rite-words.js';
 import { soldierTraitsOfTribe } from '../combat.js';
@@ -67,21 +67,6 @@ const fightExperienceFactor =
   (base) => {
     const pct = bonus(systems.fightExperiencePctOf(base.content, tribe), PERCENT);
     return pct === undefined ? undefined : pct / PERCENT;
-  };
-
-const childFoodExtra =
-  (tribe: number): FactReader =>
-  (base) =>
-    bonus(systems.childFoodExtraOf(base.content, tribe), 0);
-
-/** What a child costs the nation in the standard game: the common cost plus its extra, at most the cap. */
-const childFood =
-  (tribe: number): FactReader =>
-  (base) => {
-    const extra = childFoodExtra(tribe)(base);
-    return extra === undefined
-      ? undefined
-      : Math.min(components.MAX_CHILD_FOOD_UNITS, components.CHILD_FOOD_UNITS + extra);
   };
 
 /** The fight points a coin buys the nation's soldier, where its drill clip gives other than the common one. */
@@ -146,8 +131,6 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
       ? undefined
       : systems.experienceBonusTenths(pct) / systems.OUTPUT_TENTHS_PER_UNIT;
   }),
-  'nation.frank.childFood': whole(childFood(FRANK)),
-  'nation.byzantine.childFood': whole(childFood(BYZANTINE)),
   'nation.byzantine.drillLimit': whole((base) => systems.soldierDrillLimitOf(base.content, BYZANTINE)),
   'nation.byzantine.coinPoints': whole(coinPoints(BYZANTINE)),
   'nation.byzantine.fightXpFactor': oneDecimal(fightExperienceFactor(BYZANTINE)),
@@ -177,9 +160,23 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
   'nation.egypt.wellAnyGround': whole(houseAnyGround(EGYPTIAN, 'work_well_00')),
 };
 
-/** {@link FIGHTER_FACTS}, and {@link BONUS_FACTS} each optional: a tribe without the trait reads nothing. */
+/** How long a couple of `tribe` makes a child. */
+const childTime = (tribe: number): Fact =>
+  duration((base) => seconds(systems.makeLoveDuration(base.content, tribe)));
+
+const FAMILY_FACTS: Readonly<Record<string, Fact>> = {
+  'nation.viking.childTime': childTime(VIKING),
+  'nation.frank.childTime': childTime(FRANK),
+  'nation.byzantine.childTime': childTime(BYZANTINE),
+  'nation.saracen.childTime': childTime(SARACEN),
+  'nation.egypt.childTime': childTime(EGYPTIAN),
+};
+
+/** {@link FIGHTER_FACTS} and {@link FAMILY_FACTS}, and {@link BONUS_FACTS} each optional: a tribe without
+ *  the trait reads nothing. */
 export const NATION_FACTS: Readonly<Record<string, Fact>> = {
   ...FIGHTER_FACTS,
+  ...FAMILY_FACTS,
   ...Object.fromEntries(
     Object.entries(BONUS_FACTS).map(([name, fact]) => [name, { ...fact, optional: true }]),
   ),

@@ -1,4 +1,4 @@
-import { personJob } from '@open-northland/data';
+import { type ContentSet, personJob } from '@open-northland/data';
 import {
   AssistantChildOrder,
   ChildOrder,
@@ -20,20 +20,21 @@ import { spawnNewborn } from '../../spawn/index.js';
  *  duration from the tribe's bound animation. */
 const MAKE_LOVE_ATOMIC_ID = 78;
 
-/** Hearts-phase length (ticks) when no make_love animation resolves from content: the viking
- *  `viking_civilist_make_love` `length 200` (`atomicanimations.ini`), pinned as the fallback. */
-const MAKE_LOVE_DURATION_FALLBACK = 200;
+/** Hearts-phase length (ticks) when no make_love animation resolves from content: the `length` our pack
+ *  gives `viking_civilist_make_love` (`atomicanimations.ini`), pinned as the fallback. */
+const MAKE_LOVE_DURATION_FALLBACK = 180;
 
 /** The wife and the husband, by sex, whose make_love clips {@link makeLoveDuration} reads. */
 const COUPLE_SEXES = [true, false] as const;
 
-/** How long the couple makes love: the longer of the make_love clips the tribe binds to a grown woman's
- *  and a grown man's civilian job, or the pinned fallback when neither resolves. */
-export function makeLoveDuration(ctx: SystemContext, tribe: number): number {
-  const durations = COUPLE_SEXES.map((female) => personJob(ctx.content, CIVILIST_JOB, undefined, female))
-    .map((jobType) => boundAtomicAnimation(ctx.content, playedIdentity(tribe, jobType), MAKE_LOVE_ATOMIC_ID))
+/** How many ticks a couple of `tribe` makes love: the longer of the make_love clips the tribe binds to a
+ *  grown woman's and a grown man's civilian job, or the pinned fallback when neither resolves. A nation's
+ *  own time is the length its clip has. */
+export function makeLoveDuration(content: ContentSet, tribe: number): number {
+  const durations = COUPLE_SEXES.map((female) => personJob(content, CIVILIST_JOB, undefined, female))
+    .map((jobType) => boundAtomicAnimation(content, playedIdentity(tribe, jobType), MAKE_LOVE_ATOMIC_ID))
     .filter((name): name is string => name !== undefined)
-    .map((name) => atomicDurationForName(ctx.content, name));
+    .map((name) => atomicDurationForName(content, name));
   return durations.length > 0 ? Math.max(...durations) : MAKE_LOVE_DURATION_FALLBACK;
 }
 
@@ -57,7 +58,7 @@ export function birth(
     world.remove(mother, AssistantChildOrder);
   }
   world.remove(mother, ChildOrder);
-  world.remove(home, MakingLove);
+  world.remove(mother, MakingLove);
   stepOut(world, mother);
   stepOut(world, father);
   recordLedgerCount(world, ownerOf(world, baby), 'settlersBorn');

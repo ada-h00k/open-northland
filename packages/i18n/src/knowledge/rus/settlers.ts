@@ -476,12 +476,20 @@ export const SETTLERS: ArticleGroup = {
       lead: 'Для рождения ребёнка нужно {{family.childFood}} шт. еды.',
       blocks: [
         {
-          p: 'Еда на ребёнка у [[tribe:2|франков]]: {{nation.frank.childFood}}.',
-          when: 'nation.frank.childFood',
+          p: 'Затем родители проводят вместе дома время из таблицы. Отец в это время не работает. В одном жилище могут зачать ребёнка сразу несколько пар.',
         },
         {
-          p: 'Еда на ребёнка у [[tribe:3|византийцев]]: {{nation.byzantine.childFood}}.',
-          when: 'nation.byzantine.childFood',
+          table: {
+            head: ['Народ', 'Время на ребёнка'],
+            rows: [
+              ['[[tribe:1|Викинги]]', '{{nation.viking.childTime}}'],
+              ['[[tribe:2|Франки]]', '{{nation.frank.childTime}}'],
+              ['[[tribe:3|Византийцы]]', '{{nation.byzantine.childTime}}'],
+              ['[[tribe:4|Сарацины]]', '{{nation.saracen.childTime}}'],
+              ['[[tribe:7|Египтяне]]', '{{nation.egypt.childTime}}'],
+            ],
+            num: [1],
+          },
         },
         {
           h: 'Назначение жилища',

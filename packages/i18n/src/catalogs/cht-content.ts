@@ -1174,7 +1174,7 @@ export const chtContent = {
     },
     family: {
       title: '婚姻與子女',
-      summary: '一對夫妻以一吻成婚；已婚的妻子為民居備好食物並生下孩子。',
+      summary: '一對夫妻以一吻成婚；已婚的妻子為民居備好食物並生下孩子。另一座民居裡，兩對夫妻同時生孩子。',
     },
     'player-colours': {
       title: '玩家顏色 1-20',

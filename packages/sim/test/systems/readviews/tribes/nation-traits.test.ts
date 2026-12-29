@@ -2,7 +2,6 @@ import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   carriesFree,
-  childFoodExtraOf,
   experienceMaxPctOf,
   fightExperiencePctOf,
   houseOnAnyGround,
@@ -52,7 +51,6 @@ function nationContent(): ContentSet {
           fightExperiencePct: 50,
           huntCadaverPct: 150,
           slaughterYieldPct: 60,
-          childFoodExtra: 1,
           soldierDrillLimit: 100,
           jobSightNodes: { [SCOUT]: 36 },
           soldierWalkDrainPct: 50,
@@ -82,7 +80,6 @@ describe('nation trait accessors', () => {
     expect(fightExperiencePctOf(content, VIKING)).toBe(100);
     expect(huntCadaverPctOf(content, VIKING)).toBe(100);
     expect(slaughterYieldPctOf(content, VIKING)).toBe(100);
-    expect(childFoodExtraOf(content, VIKING)).toBe(0);
     expect(soldierDrillLimitOf(content, VIKING)).toBeUndefined();
     expect(jobSightNodesOf(content, VIKING, SCOUT)).toBeUndefined();
     expect(soldierWalkDrainPctOf(content, VIKING)).toBe(100);

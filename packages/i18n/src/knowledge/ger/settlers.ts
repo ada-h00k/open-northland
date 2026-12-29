@@ -488,12 +488,20 @@ export const SETTLERS: ArticleGroup = {
       lead: 'Für die Geburt eines Kindes braucht es {{family.childFood}} Stück Essen.',
       blocks: [
         {
-          p: 'Nahrung für ein Kind bei den [[tribe:2|Franken]]: {{nation.frank.childFood}}.',
-          when: 'nation.frank.childFood',
+          p: 'Danach bleiben die Eltern so lange zusammen im Haus, wie die Tabelle angibt. Der Vater arbeitet in dieser Zeit nicht. In einem Wohnhaus können mehrere Paare gleichzeitig ein Kind zeugen.',
         },
         {
-          p: 'Nahrung für ein Kind bei den [[tribe:3|Byzantinern]]: {{nation.byzantine.childFood}}.',
-          when: 'nation.byzantine.childFood',
+          table: {
+            head: ['Volk', 'Zeit für ein Kind'],
+            rows: [
+              ['[[tribe:1|Wikinger]]', '{{nation.viking.childTime}}'],
+              ['[[tribe:2|Franken]]', '{{nation.frank.childTime}}'],
+              ['[[tribe:3|Byzantiner]]', '{{nation.byzantine.childTime}}'],
+              ['[[tribe:4|Sarazenen]]', '{{nation.saracen.childTime}}'],
+              ['[[tribe:7|Ägypter]]', '{{nation.egypt.childTime}}'],
+            ],
+            num: [1],
+          },
         },
         {
           h: 'Wohnhaus zuweisen',

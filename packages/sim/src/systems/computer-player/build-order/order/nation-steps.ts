@@ -46,8 +46,8 @@ export interface NationPlay {
   /** Whether the seat raises a catapult joinery of its own early, one fed joiner earning it
    *  (`../../workforce/staffing-rows.ts`). */
   readonly ownCatapults?: true;
-  /** Whether the seat answers children that cost more food (`childFoodExtra`) with more hands on food early:
-   *  a standing second hunter and more farmers once its mill stands (`../../workforce/food.ts`). */
+  /** Whether the seat answers a bakery hard to place with more hands on food early: a standing second
+   *  hunter and more farmers once its mill stands (`../../workforce/food.ts`). */
   readonly foodHandsFirst?: true;
   /** Whether the seat keeps ground beside its farm and mill free for its first bakery
    *  (`../ground/placement.ts`). */
@@ -196,10 +196,9 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
       [THIRD_BREWERY, [laterBrewery(3, 2 * SETTLERS_PER_FRANKISH_BREWERY)]],
     ]),
   },
-  // Its catapults and the Greek fire its druids brew; its coins drill its soldiers furthest. Its children
-  // cost more food, and its bakery takes 249 nodes of ground against 54-93 of the other nations': placed
-  // wherever it still fitted, it stood 17 cells from the mill on krwawa_rzeka and baked under half of a
-  // Viking one.
+  // Its catapults and the Greek fire its druids brew; its coins drill its soldiers furthest. Its bakery
+  // takes 249 nodes of ground against 54-93 of the other nations': placed wherever it still fitted, it stood
+  // 17 cells from the mill on krwawa_rzeka and baked under half of a Viking one.
   byzantine: {
     ownCatapults: true,
     foodHandsFirst: true,

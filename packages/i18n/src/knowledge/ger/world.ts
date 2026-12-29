@@ -905,7 +905,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Nahrung pro Kind',
-                'Wie viel Nahrung ein Paar für ein Kind ausgibt, bei jedem Spieler. Das Standardspiel nimmt {{family.childFood}}. Manche Völker zahlen mehr, insgesamt höchstens {{family.childFoodMax}}: [[article:nations|Die Völker im Vergleich]].',
+                'Wie viel Nahrung ein Paar für ein Kind ausgibt, bei jedem Spieler. Das Standardspiel nimmt {{family.childFood}}.',
               ],
               [
                 'Aufwachsen der Kinder',

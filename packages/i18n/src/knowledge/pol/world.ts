@@ -867,7 +867,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Jedzenie za dziecko',
-                'Ile jedzenia para zużywa na dziecko, u każdego gracza. Gra standardowa bierze {{family.childFood}}. Niektóre narody płacą więcej, łącznie najwyżej {{family.childFoodMax}}: [[article:nations|Porównanie narodów]].',
+                'Ile jedzenia para zużywa na dziecko, u każdego gracza. Gra standardowa bierze {{family.childFood}}.',
               ],
               [
                 'Dorastanie dzieci',

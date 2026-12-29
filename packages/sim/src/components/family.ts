@@ -113,16 +113,13 @@ export const DEFAULT_HOUSEHOLD_GOOD_POLICY: Readonly<{ cooking: boolean; lodging
   };
 
 /**
- * A home where a resident couple is currently making love - both parents inside, hearts over the house (the
- * original's `HOUSE_ACTION_OVERLAY_TYPE_MAKE_LOVE = 2` overlay and `PARTICEL_EFFECT_HOUSE_BASE_POINT` in
- * the make_love animations, `logicdefines.inc`). `wife` names the couple whose order advances or cancels
- * this session, since a home may house several order-holding couples. Its {@link WorkClock} counts the
- * ticks the order drove it, and at `workClockTicks >= duration` the baby is born.
+ * A wife currently making love with her husband - both inside their home, hearts over it (the original's
+ * `HOUSE_ACTION_OVERLAY_TYPE_MAKE_LOVE = 2` overlay and `PARTICEL_EFFECT_HOUSE_BASE_POINT` in the make_love
+ * animations, `logicdefines.inc`). Original behavior: every couple of a home has a session of its own,
+ * whatever the others do. Its {@link WorkClock} counts the ticks the order drove it, and at
+ * `workClockTicks >= duration` the baby is born.
  */
-export const MakingLove = defineComponent<WorkClock & { wife: Entity; duration: number }>(
-  'MakingLove',
-  'settlers',
-);
+export const MakingLove = defineComponent<WorkClock & { duration: number }>('MakingLove', 'settlers');
 
 /** How much food a home must stock, and the couple consumes, to conceive a child. Original behavior: the
  *  child task starts only while the home holds at least 2 food units and takes them as the make-love

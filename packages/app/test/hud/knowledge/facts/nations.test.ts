@@ -1,4 +1,3 @@
-import { components } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import { knowledgeContent } from '../../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
@@ -22,7 +21,7 @@ describe('nation facts', () => {
       slaughterLoss: read('nation.frank.slaughterLossPct'),
       workshopMax: read('nation.frank.workshopMaxPct'),
       workshopMaxBonus: read('nation.frank.workshopMaxBonusUnits'),
-      frankChild: read('nation.frank.childFood'),
+      childTimes: ['viking', 'frank'].map((nation) => read(`nation.${nation}.childTime`)),
       drillLimit: read('nation.byzantine.drillLimit'),
       coinPoints: read('nation.byzantine.coinPoints'),
       byzantineFight: read('nation.byzantine.fightXpFactor'),
@@ -52,7 +51,7 @@ describe('nation facts', () => {
       slaughterLoss: '40',
       workshopMax: '125',
       workshopMaxBonus: '1,8',
-      frankChild: String(components.CHILD_FOOD_UNITS + 1),
+      childTimes: ['15 s', '40 s'],
       drillLimit: '100',
       coinPoints: String(BYZANTINE_DRILL_POINTS),
       byzantineFight: '0,5',

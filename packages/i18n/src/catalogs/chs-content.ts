@@ -1172,7 +1172,7 @@ export const chsContent = {
     },
     family: {
       title: '婚姻与子女',
-      summary: '一对男女以一吻成婚；婚后妻子往民居里储备食物，并生下孩子。',
+      summary: '一对男女以一吻成婚；婚后妻子往民居里储备食物，并生下孩子。另一座民居里，两对夫妻同时生孩子。',
     },
     'player-colours': {
       title: '玩家颜色 1-20',

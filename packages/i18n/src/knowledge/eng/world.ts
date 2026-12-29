@@ -876,7 +876,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Food per child',
-                'The food a couple spends on a child, for every player. The standard game takes {{family.childFood}}. Some nations pay more, at most {{family.childFoodMax}} in all: [[article:nations|Comparing the Nations]].',
+                'The food a couple spends on a child, for every player. The standard game takes {{family.childFood}}.',
               ],
               [
                 'Childhood length',

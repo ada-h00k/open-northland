@@ -3,6 +3,7 @@ import { BYZANTINE, EGYPTIAN, SARACEN } from '@open-northland/content/catalog/ci
 import {
   JOB_BUILDER,
   JOB_CARRIER,
+  JOB_CIVILIST,
   JOB_COLLECTOR,
   JOB_FISHER,
   JOB_SCOUT,
@@ -36,6 +37,9 @@ const COMMON_DRILL_POINTS = 25;
 export const BYZANTINE_DRILL_POINTS = 35;
 const SWORD_DRAIN_UNITS = 30;
 const CLIP_TICKS = 40;
+const MAKE_LOVE_ATOMIC = 78;
+/** Longer than the time of a tribe that binds no clip of its own. */
+export const SLOW_COUPLE_TICKS = 480;
 const ARROW_IN_ARMOUR_SOUND = 77;
 
 const clip = (name: string, events: readonly { type: number; value: number }[]) => ({
@@ -99,7 +103,10 @@ export function nationContent(): ContentSet {
       },
       {
         ...frank,
-        atomicBindings: [binding(JOB_SOLDIER_SWORD, ATTACK_ATOMIC, 'frank_sword_attack')],
+        atomicBindings: [
+          binding(JOB_SOLDIER_SWORD, ATTACK_ATOMIC, 'frank_sword_attack'),
+          binding(JOB_CIVILIST, MAKE_LOVE_ATOMIC, 'frank_civilist_make_love'),
+        ],
         nation: {
           carryUnits: {},
           productionBonusTenths: { [GOOD.sword_short]: 5, [GOOD.armor_plate]: 5 },
@@ -108,7 +115,6 @@ export function nationContent(): ContentSet {
           experienceMaxPct: { [JOB_SMITH]: 125 },
           huntCadaverPct: 150,
           slaughterYieldPct: 60,
-          childFoodExtra: 1,
           jobSightNodes: {},
           houseAnyGround: [],
         },
@@ -137,7 +143,6 @@ export function nationContent(): ContentSet {
           workPacePct: [],
           carryFreeGoods: {},
           experienceMaxPct: {},
-          childFoodExtra: 1,
           soldierDrillLimit: 100,
           fightExperiencePct: 50,
           jobSightNodes: {},
@@ -183,6 +188,7 @@ export function nationContent(): ContentSet {
     atomicAnimations: [
       ...content.atomicAnimations,
       clip('viking_sword_attack', []),
+      { ...clip('frank_civilist_make_love', []), length: SLOW_COUPLE_TICKS },
       clip('frank_sword_attack', [{ type: hunger, value: -SWORD_DRAIN_UNITS }]),
       drillClip('viking_soldier_train', COMMON_DRILL_POINTS),
       drillClip('byzantine_soldier_train', BYZANTINE_DRILL_POINTS),

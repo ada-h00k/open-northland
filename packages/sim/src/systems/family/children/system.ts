@@ -33,7 +33,7 @@ export function driveChildOrders(world: World, ctx: SystemContext, terrain: Terr
     dutyClaimed,
     externalFood: new ExternalFoodIndex(world, ctx, terrain, supply),
     supply,
-    sessionsDriven: [],
+    sessionsDriven: new Set(),
   };
   const orders = world.canonicalQuery(ChildOrder, Settler, Position);
   for (let i = 0; i < orders.length; i++) {
@@ -68,33 +68,32 @@ function dutyClaimsOf(world: World): DutyClaims {
 }
 
 /** Stop the clock of every running {@link MakingLove} session no order advanced this tick. */
-function stopUndrivenSessions(world: World, tick: number, driven: readonly Entity[]): void {
-  const homes = world.canonicalQuery(MakingLove);
-  for (let i = 0; i < homes.length; i++) {
-    const home = homes[i] as Entity;
-    if (world.get(home, MakingLove).startedAt === undefined || driven.includes(home)) continue;
-    stopWorkClock(world.mut(home, MakingLove), tick);
+function stopUndrivenSessions(world: World, tick: number, driven: ReadonlySet<Entity>): void {
+  const wives = world.canonicalQuery(MakingLove);
+  for (let i = 0; i < wives.length; i++) {
+    const wife = wives[i] as Entity;
+    if (world.get(wife, MakingLove).startedAt === undefined || driven.has(wife)) continue;
+    stopWorkClock(world.mut(wife, MakingLove), tick);
   }
 }
 
 /**
  * Cancel every {@link MakingLove} session its couple no longer carries out. Central and ahead of any
- * order, so an abandoned session cannot linger and block the home for its other resident couples; the
- * food it consumed stays spent.
+ * order, so a session whose order is gone or not driven cannot linger; the food it consumed stays spent.
  */
 function cancelAbandonedSessions(world: World): void {
-  const homes = world.canonicalQuery(MakingLove);
-  for (let i = 0; i < homes.length; i++) {
-    const home = homes[i] as Entity;
-    const wife = world.get(home, MakingLove).wife;
-    const marriage = world.isAlive(wife) ? world.tryGet(wife, Marriage) : undefined;
-    const husband = marriage !== undefined && world.isAlive(marriage.spouse) ? marriage.spouse : undefined;
+  const wives = world.canonicalQuery(MakingLove);
+  for (let i = 0; i < wives.length; i++) {
+    const wife = wives[i] as Entity;
+    const husband = world.tryGet(wife, Marriage)?.spouse;
+    const home = world.tryGet(wife, Residence)?.home;
     const valid =
       husband !== undefined &&
+      world.isAlive(husband) &&
+      home !== undefined &&
       world.has(wife, ChildOrder) &&
-      world.tryGet(wife, Residence)?.home === home &&
       isInside(world, wife, home) &&
       isInside(world, husband, home);
-    if (!valid) world.remove(home, MakingLove);
+    if (!valid) world.remove(wife, MakingLove);
   }
 }

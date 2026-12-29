@@ -153,7 +153,6 @@ export {
   animalHitpoints,
   animalRecord,
   carriesFree,
-  childFoodExtraOf,
   declaresNoTrades,
   experienceMaxPctIn,
   experienceMaxPctOf,

@@ -176,8 +176,8 @@ describe('door badge cache', () => {
     const cache: DoorBadgeCache = { held: new Map() };
     const house = building(1, 7, 4, 4);
     const crafter = settler(2, CRAFTSMAN, 1);
-    const badgesOf = (b: Ent) =>
-      computeDoorBadges(snapshotOf([b, crafter]), buildingInfoOf(types), roleOf, undefined, cache);
+    const badgesOf = (b: Ent, ...others: Ent[]) =>
+      computeDoorBadges(snapshotOf([b, crafter, ...others]), buildingInfoOf(types), roleOf, undefined, cache);
     const [first] = badgesOf(house);
     const stocked = { ...house, components: { ...house.components, Stock: { goods: [1] } } };
     expect(badgesOf(stocked)[0]).toBe(first);
@@ -185,7 +185,24 @@ describe('door badge cache', () => {
     const [remade] = badgesOf(owned);
     expect(remade).not.toBe(first);
     expect(remade?.player).toBe(3);
-    const loving = { ...owned, components: { ...owned.components, MakingLove: {} } };
-    expect(badgesOf(loving)[0]?.hearts).toBe(true);
+  });
+
+  it('names the wives making love in the house, remaking the badge as one more starts', () => {
+    const cache: DoorBadgeCache = { held: new Map() };
+    const wife = (id: number, home: number, loving: boolean): Ent => ({
+      id,
+      components: { Residence: { home }, ...(loving ? { MakingLove: {} } : {}) },
+    });
+    const wivesOf = (...wives: Ent[]) =>
+      computeDoorBadges(
+        snapshotOf([building(1, 7, 4, 4), ...wives]),
+        buildingInfoOf(new Map()),
+        roleOf,
+        undefined,
+        cache,
+      ).map((badge) => badge.lovingWives);
+    expect(wivesOf(wife(2, 1, false), wife(3, 1, true), wife(4, 9, true))).toEqual([[3]]);
+    expect(wivesOf(wife(2, 1, true), wife(3, 1, true), wife(4, 9, true))).toEqual([[2, 3]]);
+    expect(wivesOf(wife(2, 1, false), wife(3, 1, false))).toEqual([]);
   });
 });

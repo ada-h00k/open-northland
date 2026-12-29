@@ -3,6 +3,7 @@ import {
   Carrying,
   ChildOrder,
   type ChildOrderBlocker,
+  childFoodUnits,
   Engagement,
   FamilyDuty,
   Fleeing,
@@ -47,7 +48,6 @@ import { deliverHome, fetchFrom, HAUL_LIFT_UNITS } from '../food-haul.js';
 import type { ExternalFoodIndex } from '../food-search.js';
 import { builtHomeType, consumeFoodUnits, isMinor, storedFoodUnits } from '../households.js';
 import { wearLodging } from '../lodging.js';
-import { childFoodCost } from './food-cost.js';
 import { birth, makeLoveDuration } from './make-love.js';
 import { populationFull } from './population-limit.js';
 
@@ -113,8 +113,8 @@ export type ChildOrderPass = {
   readonly dutyClaimed: DutyClaims;
   readonly externalFood: ExternalFoodIndex;
   readonly supply: SupplyTally;
-  /** The homes whose {@link MakingLove} session an order advanced this pass. */
-  readonly sessionsDriven: Entity[];
+  /** The wives whose {@link MakingLove} session their order advanced this pass. */
+  readonly sessionsDriven: Set<Entity>;
 };
 
 /** Drive one standing {@link ChildOrder} a tick through its stages: stock the larder, wait inside, hearts,
@@ -158,12 +158,12 @@ export function driveOrder(
     return;
   }
 
-  const love = world.tryGet(home, MakingLove);
-  if (love !== undefined && love.wife === woman) {
+  const love = world.tryGet(woman, MakingLove);
+  if (love !== undefined) {
     claimDuty(world, woman, pass);
     claimDuty(world, husband, pass);
-    if (love.startedAt === undefined) startWorkClock(world.mut(home, MakingLove), ctx.tick);
-    pass.sessionsDriven.push(home);
+    if (love.startedAt === undefined) startWorkClock(world.mut(woman, MakingLove), ctx.tick);
+    pass.sessionsDriven.add(woman);
     if (workClockTicks(love, ctx.tick) >= love.duration) {
       birth(world, ctx, woman, husband, home, order.child);
     }
@@ -172,7 +172,7 @@ export function driveOrder(
 
   // Nothing is held back: residents eat the larder freely, so the cost is re-checked every tick and only
   // taken at the session start below.
-  const cost = childFoodCost(world, ctx, world.get(woman, Settler).tribe);
+  const cost = childFoodUnits(world);
   if (storedFoodUnits(world, ctx, home) < cost) {
     haulFood(world, ctx, terrain, woman, home, order.foodSearchMissed === true, pass);
     return;
@@ -187,15 +187,12 @@ export function driveOrder(
   if (anyNeedPressing(world, ctx, husband)) return;
   claimDuty(world, husband, pass);
   if (!ensureInside(world, ctx, terrain, husband, home)) return;
-  // Another couple's session holds the home: wait for our turn.
-  if (love !== undefined) return;
   // Original behavior: the cost is taken once both spouses are home, as the hearts phase begins.
   consumeFoodUnits(world, ctx, home, cost);
-  world.add(home, MakingLove, {
-    wife: woman,
+  world.add(woman, MakingLove, {
     elapsed: 0,
     startedAt: undefined,
-    duration: makeLoveDuration(ctx, world.get(woman, Settler).tribe),
+    duration: makeLoveDuration(ctx.content, world.get(woman, Settler).tribe),
   });
   wearLodging(world, ctx, home, woman, 'child');
 }
@@ -253,20 +250,16 @@ function blockerAt(
   husband: Entity,
   home: Entity,
 ): ChildOrderBlocker | undefined {
-  const inSession = world.tryGet(home, MakingLove)?.wife === woman;
+  const inSession = world.has(woman, MakingLove);
   // A birth under way finishes; the limit refuses only a new one.
   if (!inSession && populationFull(world, ownerOf(world, woman))) return 'populationLimit';
   // An upgrade must not interrupt the couple's already-paid hearts phase (owner ruling).
-  if (builtHomeType(world, ctx, home) === undefined && !upgradeSparesSession(world, woman, home))
+  if (builtHomeType(world, ctx, home) === undefined && !(inSession && world.has(home, Upgrading)))
     return 'homeUnbuilt';
   if (world.has(husband, AnimalForm)) return 'husbandAway';
   if (jobIgnoresHomeHouse(ctx.content, world.get(husband, Settler).jobType)) return 'husbandAway';
   if (world.tryGet(husband, Residence)?.home !== home) return 'livesApart';
   return homeOutOfReach(world, ctx, woman, husband, home);
-}
-
-function upgradeSparesSession(world: World, woman: Entity, home: Entity): boolean {
-  return world.has(home, Upgrading) && world.tryGet(home, MakingLove)?.wife === woman;
 }
 
 /**
@@ -323,12 +316,11 @@ function dropOrder(world: World, woman: Entity): void {
   if (!isServedAtHome(world, woman)) stepOut(world, woman);
 }
 
-/** A precondition failed: the order persists but nobody is driven. Only the couple's own session is
- *  touched, never another resident couple's. */
+/** A precondition failed: the order persists but nobody is driven. */
 function standDown(world: World, woman: Entity, husband: Entity, home: Entity): void {
   leaveHome(world, woman, home);
   leaveHome(world, husband, home);
-  if (world.tryGet(home, MakingLove)?.wife === woman) world.remove(home, MakingLove);
+  world.remove(woman, MakingLove);
 }
 
 /** Larder short of the child cost: the woman hauls food home; the husband keeps working until she waits

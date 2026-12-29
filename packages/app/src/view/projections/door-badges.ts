@@ -25,7 +25,7 @@ import {
   houseOf,
   isAdult,
   isFemale,
-  isMakingLove,
+  lovingWivesIn,
   ownerPlayerOf,
   placedPositionOf,
   type SnapshotEntity,
@@ -69,7 +69,7 @@ export type BuildingDoorInfoOf = (
 ) => BuildingDoorInfo | undefined;
 
 /** The building components a badge reads; a write to any other, such as its stock, keeps the badge. */
-const BADGE_READS = ['Building', 'Owner', 'Position', 'UnderConstruction', 'MakingLove'] as const;
+const BADGE_READS = ['Building', 'Owner', 'Position', 'UnderConstruction'] as const;
 /** The staff member's components the job a row reads is played from. */
 const MEMBER_READS = ['Settler', 'Equipment'] as const;
 
@@ -77,11 +77,12 @@ const MEMBER_READS = ['Settler', 'Equipment'] as const;
 export type StaffRoleOf = (member: SnapshotEntity) => WorkerRole | undefined;
 
 /** What one building's badge was made from: the building's {@link BADGE_READS} components, its families
- *  grouping and each staff member's id and {@link MEMBER_READS}, so a building whose inputs held keeps
- *  its badge. */
+ *  grouping, its loving wives and each staff member's id and {@link MEMBER_READS}, so a building whose
+ *  inputs held keeps its badge. */
 interface HeldBadge {
   readonly reads: readonly unknown[];
   readonly families: readonly HomeFamily[] | undefined;
+  readonly lovingWives: readonly number[];
   readonly staff: readonly unknown[];
   readonly badge: DoorBadge | null;
 }
@@ -97,6 +98,9 @@ function sameReads(held: readonly unknown[], building: SnapshotEntity): boolean 
   return true;
 }
 
+const sameIds = (held: readonly number[], ids: readonly number[]): boolean =>
+  held.length === ids.length && held.every((id, i) => id === ids[i]);
+
 const MEMBER_KEY_LENGTH = 1 + MEMBER_READS.length;
 
 function sameStaff(held: readonly unknown[], staff: readonly SnapshotEntity[]): boolean {
@@ -110,8 +114,8 @@ function sameStaff(held: readonly unknown[], staff: readonly SnapshotEntity[]): 
 }
 
 /** The badges of the buildings standing in `box`, ascending by building id; no box reads the whole map.
- *  With `cache`, a building whose read components, families and staff jobs held since the last call
- *  keeps its badge. */
+ *  With `cache`, a building whose read components, families, loving wives and staff jobs held since the
+ *  last call keeps its badge. */
 export function computeDoorBadges(
   snapshot: WorldSnapshot,
   buildingInfoOf: BuildingDoorInfoOf,
@@ -126,18 +130,20 @@ export function computeDoorBadges(
   for (const e of buildings) {
     const staff = staffOf(snapshot, e.id);
     const families = homeFamiliesOf(snapshot, e.id);
+    const lovingWives = lovingWivesIn(snapshot, e.id);
     const held = cache?.held.get(e.id);
     if (
       held !== undefined &&
       sameReads(held.reads, e) &&
       held.families === families &&
+      sameIds(held.lovingWives, lovingWives) &&
       sameStaff(held.staff, staff)
     ) {
       kept?.set(e.id, held);
       if (held.badge !== null) out.push(held.badge);
       continue;
     }
-    const badge = doorBadgeOf(snapshot, e, staff, families, buildingInfoOf, roleOf);
+    const badge = doorBadgeOf(snapshot, e, staff, families, lovingWives, buildingInfoOf, roleOf);
     if (kept !== undefined) {
       const staffKey: unknown[] = [];
       for (const member of staff) {
@@ -145,7 +151,7 @@ export function computeDoorBadges(
         for (const name of MEMBER_READS) staffKey.push(member.components[name]);
       }
       const reads = BADGE_READS.map((name) => e.components[name]);
-      kept.set(e.id, { reads, families, staff: staffKey, badge });
+      kept.set(e.id, { reads, families, lovingWives: [...lovingWives], staff: staffKey, badge });
     }
     if (badge !== null) out.push(badge);
   }
@@ -158,12 +164,12 @@ function doorBadgeOf(
   e: SnapshotEntity,
   staff: readonly SnapshotEntity[],
   families: readonly HomeFamily[] | undefined,
+  lovingWives: readonly number[],
   buildingInfoOf: BuildingDoorInfoOf,
   roleOf: StaffRoleOf,
 ): DoorBadge | null {
   const counts = staffTallyOf(staff, roleOf);
-  const hearts = isMakingLove(e);
-  if (counts === undefined && families === undefined && !hearts) return null;
+  if (counts === undefined && families === undefined && lovingWives.length === 0) return null;
   // No flag over a foundation: the mast point is the finished tower's, some 239 px up, and the sim
   // refuses an unbuilt post anyway.
   const garrison = e.components.UnderConstruction === undefined ? (counts?.garrison ?? 0) : 0;
@@ -188,7 +194,7 @@ function doorBadgeOf(
     ...anchor,
     ...(player !== undefined ? { player } : {}),
     rows,
-    ...(hearts ? { hearts } : {}),
+    ...(lovingWives.length > 0 ? { lovingWives: [...lovingWives] } : {}),
     ...(garrison > 0 ? { garrison: { stars: garrison, ...mastOf(info, anchor) } } : {}),
   };
 }

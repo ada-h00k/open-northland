@@ -24,8 +24,6 @@ export function populationFull(world: World, player: number | undefined): boolea
 /** The seat's couples already making love: each ends in a child the limit lets through. */
 function birthsUnderWay(world: World, player: number): number {
   let underWay = 0;
-  for (const home of world.query(MakingLove)) {
-    if (ownerOf(world, world.get(home, MakingLove).wife) === player) underWay += 1;
-  }
+  for (const wife of world.query(MakingLove)) if (ownerOf(world, wife) === player) underWay += 1;
   return underWay;
 }

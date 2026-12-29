@@ -2,7 +2,7 @@ import { BYZANTINE, EGYPTIAN, FRANK, SARACEN } from '@open-northland/content/cat
 import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
 import type { NationTraits } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
-import { components, systems } from '@open-northland/sim';
+import { systems } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import { knowledgeContent, VIKING } from '../../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
@@ -11,7 +11,7 @@ import {
   nationDifferences,
   verdictOf,
 } from '../../../../src/hud/knowledge/nation-differences/index.js';
-import { nationContent } from '../../../support/nation-content.js';
+import { nationContent, SLOW_COUPLE_TICKS } from '../../../support/nation-content.js';
 
 const TRAIT_GROUPS = ['economy', 'experience', 'soldiers'];
 /** A house's own hit points tell nations apart without any trait. */
@@ -44,9 +44,8 @@ describe('the nations of the content', () => {
     );
     const of = (tribe: number) =>
       rows.filter((row) => verdictOf(row, tribe) !== 'same').map((row) => numbersOf(row, tribe));
-    const { CHILD_FOOD_UNITS } = components;
     const { CIVILIAN_VISION_NODES, COIN_DRILL_LIMIT, PRACTICE_CAP_PCT } = systems;
-    const dearChild = `childFood: ${CHILD_FOOD_UNITS} > ${CHILD_FOOD_UNITS + 1} worse`;
+    const slowCouple = `childTime: ${systems.makeLoveDuration(nationContent(), VIKING)} > ${SLOW_COUPLE_TICKS} worse`;
     expect({
       viking: of(VIKING),
       frank: of(FRANK),
@@ -68,12 +67,11 @@ describe('the nations of the content', () => {
         'fullExperience: workshops smith 100 > 125 better',
         'huntYield: 100 > 150 better',
         'slaughterYield: 16 100 > 60 worse',
-        dearChild,
+        slowCouple,
         'fightFatigue: 0 > 5.4 worse',
       ],
       byzantine: [
         'production: coin 100 > 150 better',
-        dearChild,
         'experience: fight 100 > 50 worse',
         `drillLimit: ${COIN_DRILL_LIMIT} > 100 better`,
         `practice: 38 0 > ${PRACTICE_CAP_PCT} better`,

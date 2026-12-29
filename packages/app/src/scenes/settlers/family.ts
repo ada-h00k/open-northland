@@ -1,19 +1,31 @@
-import { grassTerrain } from '@open-northland/content/catalog/buildings';
+import { grassTerrain, VIKING } from '@open-northland/content/catalog/buildings';
 import { JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
 import type { Entity, Simulation } from '@open-northland/sim';
 import { cellAnchorNode, components, systems } from '@open-northland/sim';
-import { CIVILIAN, placeSandboxBuilding, spawnSettlerDirect } from '@open-northland/world/game/sandbox/index';
+import {
+  CIVILIAN,
+  placeBuiltSandboxBuilding,
+  placeSandboxBuilding,
+  spawnSettlerDirect,
+} from '@open-northland/world/game/sandbox/index';
 import type { SceneDefinition } from '../types.js';
 
 const MAP_W = 26;
-const MAP_H = 12;
+const MAP_H = 20;
 
 /** The smallest home tier (`logichomesize` 3) with room for the couple plus their newborn. */
 const HOME_REF = 'home_level_02';
 const HOME = { x: 18, y: 5 } as const;
-/** A predicted id: `build` creates settlers 1..4 directly and the enqueued `placeBuilding` adds entity
- *  5 on tick 0, while `assignHouse` must name the home before tick 0 runs. */
-const HOME_ENTITY = 5 as Entity;
+/** A home whose larder holds the food of two children from the start, for the two couples living in it. */
+const SHARED_HOME = { x: 18, y: 13 } as const;
+const SHARED_HOME_ENTITY = 5 as Entity;
+const SHARED_COUPLES = [
+  { wife: { x: 13, y: 15 }, husband: { x: 15, y: 16 }, child: 'female' },
+  { wife: { x: 11, y: 14 }, husband: { x: 14, y: 17 }, child: 'male' },
+] as const;
+/** A predicted id: `build` creates entities 1..9 directly and the enqueued `placeBuilding` adds entity
+ *  10 on tick 0, while `assignHouse` must name the home before tick 0 runs. */
+const HOME_ENTITY = 10 as Entity;
 
 const WIFE = { x: 14, y: 5 } as const;
 const HUSBAND = { x: 15, y: 7 } as const;
@@ -23,7 +35,7 @@ const GROOM = { x: 9, y: 3 } as const;
 /** Exactly the sim's 2-unit child cost. */
 const FOOD_PILE = { x: 11, y: 8, amount: 2 } as const;
 
-/** Walks + 2 food round-trips + the 200-tick hearts phase all finish well inside this. */
+/** Walks + 2 food round-trips + the 180-tick hearts phase all finish well inside this. */
 const RUN_TICKS = 2500;
 const INITIAL_ZOOM = 1.1;
 
@@ -37,8 +49,12 @@ function foodGoodType(sim: Simulation): number {
   return good.typeId;
 }
 
-function homeFoodUnits(sim: Simulation): number {
-  const stock = sim.world.get(HOME_ENTITY, Stockpile).amounts;
+/** The children living in `home`. */
+const childrenIn = (sim: Simulation, home: Entity): readonly Entity[] =>
+  [...sim.world.query(Age, Settler)].filter((e) => sim.world.tryGet(e, Residence)?.home === home);
+
+function homeFoodUnits(sim: Simulation, home: Entity): number {
+  const stock = sim.world.get(home, Stockpile).amounts;
   let total = 0;
   for (const good of sim.content.goods) {
     if (good.id.startsWith('food_')) total += stock.get(good.typeId) ?? 0;
@@ -46,15 +62,34 @@ function homeFoodUnits(sim: Simulation): number {
   return total;
 }
 
-function build(sim: Simulation): void {
-  // Pre-married, so the `makeChild` order below validates on tick 0.
-  const wife = spawnSettlerDirect(sim, CIVILIAN.woman, WIFE.x, WIFE.y);
-  const husband = spawnSettlerDirect(sim, JOB_CIVILIST, HUSBAND.x, HUSBAND.y);
+/** Two settlers married already, so a `makeChild` order validates on tick 0; returns the wife. */
+function marriedCouple(
+  sim: Simulation,
+  at: { readonly x: number; readonly y: number },
+  husbandAt: { readonly x: number; readonly y: number },
+): Entity {
+  const wife = spawnSettlerDirect(sim, CIVILIAN.woman, at.x, at.y);
+  const husband = spawnSettlerDirect(sim, JOB_CIVILIST, husbandAt.x, husbandAt.y);
   sim.world.add(wife, Marriage, { spouse: husband, child: null });
   sim.world.add(husband, Marriage, { spouse: wife, child: null });
+  return wife;
+}
+
+function build(sim: Simulation): void {
+  const wife = marriedCouple(sim, WIFE, HUSBAND);
 
   const bride = spawnSettlerDirect(sim, CIVILIAN.woman, BRIDE.x, BRIDE.y);
   spawnSettlerDirect(sim, JOB_CIVILIST, GROOM.x, GROOM.y);
+
+  const shared = placeBuiltSandboxBuilding(sim, HOME_REF, SHARED_HOME.x, SHARED_HOME.y);
+  sim.world
+    .mut(shared, Stockpile)
+    .amounts.set(foodGoodType(sim), SHARED_COUPLES.length * components.CHILD_FOOD_UNITS);
+  for (const { wife: at, husband, child } of SHARED_COUPLES) {
+    const mother = marriedCouple(sim, at, husband);
+    sim.enqueueSetup({ kind: 'assignHouse', entity: mother, house: shared });
+    sim.enqueueSetup({ kind: 'makeChild', entity: mother, child });
+  }
 
   placeSandboxBuilding(sim, HOME_REF, HOME.x, HOME.y);
   const pile = cellAnchorNode(FOOD_PILE.x, FOOD_PILE.y);
@@ -90,7 +125,7 @@ export const familyScene: SceneDefinition = {
       predicate: (sim) => {
         const married: Entity[] = [];
         for (const e of sim.world.query(Marriage, Settler)) married.push(e);
-        if (married.length !== 4) return false; // both couples (the pre-married one + the wed one)
+        if (married.length !== 2 * (SHARED_COUPLES.length + 2)) return false; // the pre-married ones + the wed one
         for (const e of married) {
           const m = sim.world.get(e, Marriage);
           if (sim.world.get(m.spouse, Marriage).spouse !== e) return false;
@@ -101,21 +136,32 @@ export const familyScene: SceneDefinition = {
     {
       label: 'a daughter was born and grew to a child by the end of the run, living in the home',
       predicate: (sim) => {
-        for (const e of sim.world.query(Age, Settler)) {
-          // She is born around tick 875, so by tick 2500 she is deterministically past
-          // CHILD_AGE_TICKS (1441) and short of ADULT_AGE_TICKS (2881).
-          if (systems.stageOf(sim.world, e) !== 'child') return false;
-          if (!sim.world.has(e, Female)) return false;
-          return sim.world.tryGet(e, Residence)?.home === HOME_ENTITY;
-        }
-        return false;
+        // She is born around tick 855, so by tick 2500 she is deterministically past CHILD_AGE_TICKS (1441)
+        // and short of ADULT_AGE_TICKS (2881).
+        const [daughter, ...others] = childrenIn(sim, HOME_ENTITY);
+        return (
+          daughter !== undefined &&
+          others.length === 0 &&
+          systems.stageOf(sim.world, daughter) === 'child' &&
+          sim.world.has(daughter, Female)
+        );
+      },
+    },
+    {
+      label: 'the two couples of the shared home made their children at the same time',
+      predicate: (sim) => {
+        const ages = childrenIn(sim, SHARED_HOME_ENTITY).map((e) =>
+          systems.ageTicksAt(sim.world.get(e, Age), sim.tick),
+        );
+        const inTurn = systems.makeLoveDuration(sim.content, VIKING);
+        return ages.length === SHARED_COUPLES.length && Math.max(...ages) - Math.min(...ages) < inTurn;
       },
     },
     {
       label: 'the child cost was consumed and the order completed (no hearts or order left)',
       predicate: (sim) => {
-        if (homeFoodUnits(sim) !== 0) return false;
-        if (sim.world.has(HOME_ENTITY, MakingLove)) return false;
+        if (homeFoodUnits(sim, HOME_ENTITY) !== 0) return false;
+        for (const _e of sim.world.query(MakingLove)) return false;
         for (const _e of sim.world.query(ChildOrder)) return false;
         return true;
       },

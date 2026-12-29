@@ -439,12 +439,20 @@ export const SETTLERS: ArticleGroup = {
       lead: '生一个孩子需要{{family.childFood}}份食物。',
       blocks: [
         {
-          p: '[[tribe:2|法兰克人]]生一个孩子花{{nation.frank.childFood}}份食物。',
-          when: 'nation.frank.childFood',
+          p: '之后父母一起待在家里，时间见下表，父亲这段时间不工作。同一住所里可以有几对夫妻同时生孩子。',
         },
         {
-          p: '[[tribe:3|拜占庭人]]生一个孩子花{{nation.byzantine.childFood}}份食物。',
-          when: 'nation.byzantine.childFood',
+          table: {
+            head: ['民族', '生孩子用时'],
+            rows: [
+              ['[[tribe:1|维京人]]', '{{nation.viking.childTime}}'],
+              ['[[tribe:2|法兰克人]]', '{{nation.frank.childTime}}'],
+              ['[[tribe:3|拜占庭人]]', '{{nation.byzantine.childTime}}'],
+              ['[[tribe:4|撒拉逊人]]', '{{nation.saracen.childTime}}'],
+              ['[[tribe:7|埃及人]]', '{{nation.egypt.childTime}}'],
+            ],
+            num: [1],
+          },
         },
         {
           h: '分配住所',

@@ -6,7 +6,7 @@ import { components, systems } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { PCT_PER_TENTH, riteWords } from '../../rite-words.js';
 import { CAP_POINTS, COMBAT_TARGETS, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
-import { numberText, preciseSecondsText, stepsText } from '../entry-format.js';
+import { numberText, preciseSecondsText, stepsText, ticksText } from '../entry-format.js';
 import { workDrainPerMinutePct } from '../facts/life.js';
 import { minutes, PERCENT } from '../facts/reader.js';
 import { CARRY_STEP_EXTRA_SECONDS } from '../facts/work.js';
@@ -205,21 +205,6 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
         write: (any) => (any > 0 ? copy().values.anyGround : copy().values.grass),
       }),
     ),
-  childFoodExtra: (base) =>
-    differencesOf(base, {
-      group: 'economy',
-      label: copy().rows.childFood,
-      better: 'lower',
-      relative: 'amount',
-      standard: components.CHILD_FOOD_UNITS,
-      read: (tribe) =>
-        Math.min(
-          components.MAX_CHILD_FOOD_UNITS,
-          components.CHILD_FOOD_UNITS + systems.childFoodExtraOf(base.content, tribe),
-        ),
-      write: numberText,
-      note: () => copy().notes.childFood,
-    }),
   soldierWalkDrainPct: (base) =>
     differencesOf(base, {
       group: 'soldiers',
@@ -370,6 +355,15 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'mixedHerd' | 'practiceHouses' | 
 
 /** What the nations' own clips set, with no trait to name it. */
 const CLIP_ROWS: readonly RuleRows[] = [
+  (base) =>
+    differencesOf(base, {
+      group: 'economy',
+      label: copy().rows.childTime,
+      better: 'lower',
+      relative: 'amount',
+      read: (tribe) => systems.makeLoveDuration(base.content, tribe),
+      write: ticksText,
+    }),
   (base) =>
     differencesOf(base, {
       group: 'experience',

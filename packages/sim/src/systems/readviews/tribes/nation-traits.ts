@@ -109,11 +109,6 @@ export function slaughterYieldPctOf(content: ContentSet, tribe: number): number 
   return nationLookupOf(content, tribe)?.traits.slaughterYieldPct ?? FULL_PCT;
 }
 
-/** Food units a child costs on top of the match rule; 0 without the trait. */
-export function childFoodExtraOf(content: ContentSet, tribe: number): number {
-  return nationLookupOf(content, tribe)?.traits.childFoodExtra ?? 0;
-}
-
 /** Personal fight points below which a soldier may still coin-drill; undefined keeps the engine's. */
 export function soldierDrillLimitOf(content: ContentSet, tribe: number): number | undefined {
   return nationLookupOf(content, tribe)?.traits.soldierDrillLimit;

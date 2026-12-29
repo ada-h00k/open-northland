@@ -1,9 +1,9 @@
 import { BUILDING_KIND, type BuildingType, type ContentSet } from '@open-northland/data';
 import {
   Building,
+  childFoodUnits,
   Female,
   type GoodsLine,
-  Settler,
   UnderConstruction,
   UpgradeLocked,
   Upgrading,
@@ -15,7 +15,6 @@ import { buildingTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/cont
 import { homeSettlers } from '../../../ai-shared/home-roster.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
-import { childFoodCost } from '../../../family/children/food-cost.js';
 import { isAdultSettler } from '../../../family/eligibility.js';
 import { homeFamilyCapacity } from '../../../family/home-quality.js';
 import { buildingEnabled, houseBuildEnabled } from '../../../progression/index.js';
@@ -357,16 +356,16 @@ export function housingGate(
 ): HousingGate {
   const food = storedFoodUnits(ctx.content, homeStockOf(world, ctx, player));
   const settlers = homeSettlers(world, ctx, player);
-  let childrenFood = 0;
+  let women = 0;
   for (let i = 0; i < settlers.length; i++) {
     const e = settlers[i] as Entity;
-    if (world.has(e, Female) && isAdultSettler(world, e))
-      childrenFood += childFoodCost(world, ctx, world.get(e, Settler).tribe);
+    if (world.has(e, Female) && isAdultSettler(world, e)) women++;
   }
-  // Short while the store holds less than each woman's next child costs at her nation's rate, since then
-  // its families cannot all stock a larder for it. Authored; a line a settler sat under it on magiczny_las
-  // from minute 20 to 50 while children were born.
-  if (food < childrenFood && !foodMadeCarriesWomen(world, ctx, player, owned)) return 'closed';
+  // Short while the store holds less than each woman's next child costs, since then its families cannot all
+  // stock a larder for it. Authored; a line a settler sat under it on magiczny_las from minute 20 to 50
+  // while children were born.
+  if (food < women * childFoodUnits(world) && !foodMadeCarriesWomen(world, ctx, player, owned))
+    return 'closed';
   if (seatFishes(world, ctx, player) || food >= settlers.length * FOOD_RICH_UNITS_PER_SETTLER) return 'early';
   return foodWorkshopBuilt(world, ctx, owned) ? 'inLine' : 'closed';
 }

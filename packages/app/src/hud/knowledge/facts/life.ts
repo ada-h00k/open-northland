@@ -316,7 +316,6 @@ export const LIFE_FACTS: Readonly<Record<string, Fact>> = {
   'age.childTime': duration(seconds(systems.CHILD_AGE_TICKS)),
   'age.adultTime': duration(seconds(systems.ADULT_AGE_TICKS)),
   'family.childFood': whole(components.CHILD_FOOD_UNITS),
-  'family.childFoodMax': whole(components.MAX_CHILD_FOOD_UNITS),
   'home.factor': whole(systems.AT_HOME_FACTOR),
   'home.larder': whole((base) => stockOf(base, 'home_level_00', 'food_simple')),
   'home.candyLarder': whole((base) => stockOf(base, 'home_level_00', 'food_extra')),

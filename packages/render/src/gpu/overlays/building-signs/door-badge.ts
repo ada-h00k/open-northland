@@ -20,8 +20,8 @@ export interface DoorBadge {
   readonly player?: number;
   /** Bottom-to-top sign rows; the projection owns the order and the layer draws them as given. */
   readonly rows: readonly DoorBadgeRow[];
-  /** True while the resident couple makes love here - draws the hearts over the house. */
-  readonly hearts?: boolean;
+  /** The wives whose couples make love here, never empty - draws the hearts over the house. */
+  readonly lovingWives?: readonly number[];
   /** The garrison this building's roof flies a flag for - the men posted to it, not the ones currently up
    *  there, so the flag does not drop a star every time one climbs down for a meal. Its soldiers stay out
    *  of `rows`: the flag stands for the whole post, one star per man, at its own screen-px offset from

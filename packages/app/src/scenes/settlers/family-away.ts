@@ -60,7 +60,7 @@ export const familyAwayScene: SceneDefinition = {
       label: "the child order waits, recording that the husband's trade never comes home",
       predicate: (sim) =>
         sim.world.tryGet(WIFE_ENTITY, ChildOrder)?.blocked === 'husbandAway' &&
-        !sim.world.has(HOME_ENTITY, MakingLove),
+        !sim.world.has(WIFE_ENTITY, MakingLove),
     },
     {
       label: 'the scout slept off his fatigue outside, never stepping into the house',

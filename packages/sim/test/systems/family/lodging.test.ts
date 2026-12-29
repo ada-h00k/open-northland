@@ -239,7 +239,7 @@ describe('furniture housing extra families', () => {
 
     familySystem(sim.world, ctxOf(sim));
 
-    expect(sim.world.get(home, MakingLove).wife).toBe(wife);
+    expect(sim.world.has(wife, MakingLove)).toBe(true);
     expect(pieces(sim, home)).toEqual([PIECE - CHILD_WEAR]);
   });
 

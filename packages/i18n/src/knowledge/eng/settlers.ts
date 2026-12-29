@@ -479,12 +479,20 @@ export const SETTLERS: ArticleGroup = {
       lead: 'A child needs {{family.childFood}} pieces of food to be born.',
       blocks: [
         {
-          p: 'Food for a child among the [[tribe:2|Franks]]: {{nation.frank.childFood}}.',
-          when: 'nation.frank.childFood',
+          p: 'Then the parents stay at home together for the time in the table. The father does not work meanwhile. Several couples in one dwelling can make a child at once.',
         },
         {
-          p: 'Food for a child among the [[tribe:3|Byzantines]]: {{nation.byzantine.childFood}}.',
-          when: 'nation.byzantine.childFood',
+          table: {
+            head: ['Nation', 'Time to make a child'],
+            rows: [
+              ['[[tribe:1|Vikings]]', '{{nation.viking.childTime}}'],
+              ['[[tribe:2|Franks]]', '{{nation.frank.childTime}}'],
+              ['[[tribe:3|Byzantines]]', '{{nation.byzantine.childTime}}'],
+              ['[[tribe:4|Saracens]]', '{{nation.saracen.childTime}}'],
+              ['[[tribe:7|Egyptians]]', '{{nation.egypt.childTime}}'],
+            ],
+            num: [1],
+          },
         },
         {
           h: 'Assigning a dwelling',

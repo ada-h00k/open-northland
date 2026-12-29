@@ -1216,7 +1216,8 @@ export const enContent = {
     },
     family: {
       title: 'Marriage and children',
-      summary: 'A couple weds with a kiss; a married wife stocks the dwelling with food and bears a child.',
+      summary:
+        'A couple weds with a kiss; a married wife stocks the dwelling with food and bears a child. In another dwelling two couples make their children at once.',
     },
     'player-colours': {
       title: 'Player colours 1-20',

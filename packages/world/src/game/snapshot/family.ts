@@ -113,11 +113,7 @@ export function populationFullIn(snapshot: WorldSnapshot, player: number): boole
   const limit = customRulesIn(snapshot).populationLimit;
   if (limit === components.NO_POPULATION_LIMIT || runsScriptedEconomy(snapshot, player)) return false;
   let people = indexesOf(snapshot).get(PEOPLE_BY_OWNER).get(player) ?? 0;
-  for (const home of entitiesWith(snapshot, 'MakingLove')) {
-    const wife = num((home.components.MakingLove as { wife?: unknown } | undefined)?.wife);
-    const mother = wife === undefined ? undefined : entityById(snapshot, wife);
-    if (mother !== undefined && ownerPlayerOf(mother) === player) people += 1;
-  }
+  for (const wife of entitiesWith(snapshot, 'MakingLove')) if (ownerPlayerOf(wife) === player) people += 1;
   return people >= limit;
 }
 
@@ -133,9 +129,18 @@ function runsScriptedEconomy(snapshot: WorldSnapshot, player: number): boolean {
   return false;
 }
 
-/** True while a resident couple makes love in this home (the hearts overlay reads it). */
-export function isMakingLove(e: SnapshotEntity): boolean {
-  return e.components.MakingLove !== undefined;
+/** The wives making love, under the home each lives in: a couple's session ends as either leaves it. */
+const LOVING_WIVES = idsGroupedBy(
+  (e) => (e.components.MakingLove === undefined ? undefined : residenceHomeOf(e)),
+  'loving wives by home',
+  { values: ['Residence'], presence: ['MakingLove'] },
+);
+
+const NO_WIVES: readonly number[] = [];
+
+/** The wives whose couples make love in `home` now, ascending; the hearts overlay reads their sessions. */
+export function lovingWivesIn(snapshot: WorldSnapshot, home: number): readonly number[] {
+  return indexesOf(snapshot).get(LOVING_WIVES).get(home) ?? NO_WIVES;
 }
 
 /** A growing child's father, which its home follows; undefined for an adult. */

@@ -916,7 +916,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Cibo per figlio',
-                'Quanto cibo una coppia spende per un figlio, per ogni giocatore. La partita standard ne prende {{family.childFood}}. Alcuni popoli pagano di più, in tutto al massimo {{family.childFoodMax}}: [[article:nations|Confronto tra i popoli]].',
+                'Quanto cibo una coppia spende per un figlio, per ogni giocatore. La partita standard ne prende {{family.childFood}}.',
               ],
               [
                 'Crescita dei bambini',
