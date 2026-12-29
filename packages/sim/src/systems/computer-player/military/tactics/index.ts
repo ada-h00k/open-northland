@@ -1,8 +1,6 @@
 import type { Entity, World } from '../../../../ecs/world.js';
-import { hexDistance } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { EnemyArmy } from '../../../ai-shared/military/defence/index.js';
-import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { homeGroundOf } from '../strays.js';
 import type { StandGround } from '../temple-station.js';
@@ -31,26 +29,14 @@ export function fallBack(
   toTowers: ReadonlySet<Entity>,
 ): HomeBattle | null {
   if (home === null || armies.length === 0) return null;
-  const theirs = enemyTownsOf(world, ctx, player, owned);
-  // An army nearer his houses than the seat's is at home, not at the seat's door: men sent at it there storm his
-  // town a part at a time.
-  const coming = armies.filter(({ centre }) => {
-    let away = Number.POSITIVE_INFINITY;
-    for (const e of owned) {
-      const at = anchorNodeOf(world, e);
-      if (at !== null) away = Math.min(away, hexDistance(at, centre));
-    }
-    return away < theirs.distance(centre);
-  });
-  if (coming.length === 0) return null;
   return homeBattle(
     world,
     ctx,
     terrain,
     standsOf(world, ctx, terrain, player, owned, home, ground),
-    coming,
+    armies,
     coverFireOf(world, ctx, player, owned),
-    theirs,
+    enemyTownsOf(world, ctx, player, owned),
     homeGroundOf(world, ctx, terrain, owned),
     homeBand(world, ctx, terrain, player, home, toTowers),
   );

@@ -1,10 +1,11 @@
-import { hexDistanceBetween } from '@open-northland/data';
 import type { Entity, World } from '../../../../ecs/world.js';
+import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { TerrainGraph } from '../../../../nav/terrain/index.js';
+import { believedBuildings } from '../../../computer-player/knowledge/intel/index.js';
 import { standing, strengthOf, sumOf } from '../../../computer-player/military/tactics/strength.js';
 import type { SystemContext } from '../../../context.js';
 import { interactionCell } from '../../../settlers/targets/index.js';
-import { entityNode } from '../../../spatial/nodes.js';
+import { anchorNodeOf } from '../../node-geometry.js';
 import { type Body, bodiesOf } from '../bodies.js';
 import { LIGHT_RAID_MEN } from './alarm.js';
 import type { Raider } from './threat.js';
@@ -27,29 +28,35 @@ const OUTMATCHED_UNDER = 800;
 export type EnemyArmy = Body<Raider>;
 
 /**
- * The bodies of `raiders` that come at the seat's `owned` buildings by land as armies, the largest first: of
- * {@link ARMY_MIN_MEN} or more, within {@link ARMY_COMING_NODES} of a building.
+ * The bodies of `raiders` that come at `player`'s `owned` buildings by land as armies, the largest first: of
+ * {@link ARMY_MIN_MEN} or more, within {@link ARMY_COMING_NODES} of a building and nearer to it than to any
+ * enemy house the seat believes stands, since an army by its own houses is at home, not at the seat's door.
  */
 export function armiesComing(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
+  player: number,
   owned: readonly Entity[],
   raiders: readonly Raider[],
 ): readonly EnemyArmy[] {
   const home = owned[0];
   if (home === undefined || raiders.length < ARMY_MIN_MEN) return [];
   const land = terrain.componentOf(interactionCell(world, ctx, terrain, home));
-  return bodiesOf(raiders.filter((r) => r.component === land)).filter(
-    ({ men, centre }) =>
-      men.length >= ARMY_MIN_MEN &&
-      owned.some((e) => {
-        const at = entityNode(world, terrain, e);
-        return (
-          hexDistanceBetween(terrain.xOf(at), terrain.yOf(at), centre.hx, centre.hy) <= ARMY_COMING_NODES
-        );
-      }),
+  const spotsOf = (houses: readonly Entity[]) => houses.flatMap((e) => anchorNodeOf(world, e) ?? []);
+  const ours = spotsOf(owned);
+  const near = bodiesOf(raiders.filter((r) => r.component === land)).filter(
+    ({ men, centre }) => men.length >= ARMY_MIN_MEN && nearestOf(ours, centre) <= ARMY_COMING_NODES,
   );
+  if (near.length === 0) return near;
+  const { seen, remembered } = believedBuildings(world, ctx, player);
+  const theirs = [...spotsOf(seen), ...remembered];
+  return near.filter(({ centre }) => nearestOf(ours, centre) < nearestOf(theirs, centre));
+}
+
+/** How far the nearest of `spots` lies from `at`, in map points; infinite with none. */
+function nearestOf(spots: readonly HalfCellNode[], at: HalfCellNode): number {
+  return spots.reduce((nearest, spot) => Math.min(nearest, hexDistance(spot, at)), Number.POSITIVE_INFINITY);
 }
 
 /** Whether the `armies` together outmatch the seat's `men` in the open, its tower crews counted as men like the

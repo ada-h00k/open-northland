@@ -531,6 +531,27 @@ describe('ai defence - the sortie', () => {
     expect(answer()).toBe(12);
   });
 
+  it('answers a raid on a hard seat while an army that outmatches it stands by its own houses', () => {
+    const planOf = (hisTown: { x: number; y: number }) => {
+      const sim = aiSim(grassNodeMap(200, 160));
+      place(sim, BARRACKS_TYPE, BARRACKS);
+      const hq = place(sim, HQ_TYPE, SEAT_HQ);
+      place(sim, HQ_TYPE, hisTown, FOE);
+      spawn(sim, 14, { x: BARRACKS.x, y: BARRACKS.y + 6 }, SPEARMAN);
+      spawn(sim, 24, { x: 24, y: 70 }, SPEARMAN, FOE);
+      standOff(sim, hq, watchOf(sim), SPEARMAN);
+      outmatchedSeat(sim);
+      return planSettlementDefence(sim.world, ctxOf(sim), terrainOf(sim), SEAT, true);
+    };
+    const farFromHome = planOf({ x: 180, y: 140 });
+    expect(farFromHome.armies).toHaveLength(1);
+    expect(attackMoves(farFromHome.commands)).toEqual([]);
+
+    const atHome = planOf({ x: 24, y: 114 });
+    expect(atHome.armies).toEqual([]);
+    expect(attackMoves(atHome.commands)).toHaveLength(6);
+  });
+
   it('never sends a fighter the map put beyond the player’s control, with or without the module', () => {
     const sim = aiSim();
     place(sim, BARRACKS_TYPE, BARRACKS);

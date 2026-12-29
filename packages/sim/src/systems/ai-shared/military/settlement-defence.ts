@@ -194,7 +194,8 @@ function deriveSettlementDefence(
   const answerable = holdsGround ? strikingBands(offGround, offenders) : offGround;
   const guarded = autonomous ? computerGuard(world, ctx, terrain, player, owned, answerable) : owned;
   const raid = raidOnTheSettlement(world, ctx, terrain, guarded, answerable);
-  const coming = rules?.disciplined === true ? armiesComing(world, ctx, terrain, owned, offGround) : [];
+  const coming =
+    rules?.disciplined === true ? armiesComing(world, ctx, terrain, player, owned, offGround) : [];
   // A seat whose army belongs at the ground it holds answers with its party, whatever comes.
   const armies =
     !holdsGround &&
