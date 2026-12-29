@@ -27,6 +27,7 @@ import { aiContent } from '../../../fixtures/ai-content.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
 import { ctxOf, makeAiSeat, placeHq, SCOUT, SEAT, UNARMED, VIKING } from '../support.js';
 
+const RIVAL = 1;
 const HQ = { x: 60, y: 60 };
 const SCOUT_AT = { x: 60, y: 50 };
 const CHEST = { hx: 80, hy: 60 };
@@ -44,10 +45,11 @@ function mission(over: Partial<MissionDefinition>): MissionDefinition {
   return { successfullIf: SUCCESSFUL_IF.all, active: false, visible: false, goals: [], results: [], ...over };
 }
 
-/** Standing on the hill for each check wins the map, and opening the chest gives the seat's people `bit` for
+/** Standing on the hill for each check wins the map, and opening the chest gives the people of `seats` `bit` for
  *  a while. The script starts to watch the chest a pass into the map, once the test has placed it. */
-function boostScript(bit: number): MissionScript {
-  const people = { opcode: 'SetPlayerBehaviourFlag', player: SEAT, amount: bit } as const;
+function boostScript(bit: number, seats: readonly number[]): MissionScript {
+  const people = (flag: boolean) =>
+    seats.map((player) => ({ opcode: 'SetPlayerBehaviourFlag', player, amount: bit, flag }) as const);
   return {
     missions: [
       mission({
@@ -72,12 +74,9 @@ function boostScript(bit: number): MissionScript {
       mission({
         successfullIf: SUCCESSFUL_IF.none,
         goals: [{ opcode: 'ChestNearPos', point: CHEST, range: 2 }],
-        results: [
-          { ...people, flag: true },
-          { opcode: 'ActivateMission', missionIndex: 4 },
-        ],
+        results: [...people(true), { opcode: 'ActivateMission', missionIndex: 4 }],
       }),
-      mission({ goals: [{ opcode: 'TimeGone', seconds: 600 }], results: [{ ...people, flag: false }] }),
+      mission({ goals: [{ opcode: 'TimeGone', seconds: 600 }], results: people(false) }),
       mission({
         active: true,
         goals: [{ opcode: 'TimeGone', seconds: 3 }],
@@ -93,12 +92,12 @@ interface Boosted {
   readonly open: PlayerCommand;
   /** What the scout is ordered at the end of the peace. */
   readonly orders: () => readonly PlayerCommand[];
-  /** Sends out a hold of `men` men in `state`; the man they all are. */
-  readonly sendHold: (men: number, state: HoldOperation['state']) => Entity;
+  /** Sends out a hold of `men` men in `state` of `seat`'s, the scout's own seat unless named; the man they all are. */
+  readonly sendHold: (men: number, state: HoldOperation['state'], seat?: number) => Entity;
 }
 
-function boosted(bit: number): Boosted {
-  const missions = boostScript(bit);
+function boosted(bit: number, seats: readonly number[] = [SEAT]): Boosted {
+  const missions = boostScript(bit, seats);
   const sim = new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(256, 128), missions });
   // The scout is asked at the end of the peace, by when his bars would have drained.
   sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
@@ -113,7 +112,7 @@ function boosted(bit: number): Boosted {
     y: CHEST.hy,
   });
   sim.run(2 * MISSION_EVALUATION_TICKS);
-  makeAiSeat(sim, SEAT);
+  for (const seat of seats) makeAiSeat(sim, seat);
   const ctx: SystemContext = { ...ctxOf(sim), tick: ASSUMED_PEACE_TICKS, missions };
   ensureMapBrief(sim.world, ctx);
   const ofJob = (job: number): Entity => {
@@ -125,8 +124,8 @@ function boosted(bit: number): Boosted {
     sim,
     open: { kind: 'openChest', entity: ofJob(SCOUT), chest },
     orders: () => scoutModule(DEFAULT_BUILD_ORDER).run(sim.world, ctx, SEAT),
-    sendHold: (men, state) => {
-      const carrier = aiControlEntity(sim.world, SEAT);
+    sendHold: (men, state, seat = SEAT) => {
+      const carrier = aiControlEntity(sim.world, seat);
       if (carrier === null) throw new Error('setup: the seat has no computer player');
       const man = ofJob(UNARMED);
       if (sim.world.has(carrier, ComputerOperations)) sim.world.remove(carrier, ComputerOperations);
@@ -171,6 +170,14 @@ describe('a chest the map boosts a seat by', () => {
     sim.world.add(man, Engagement, engagementRecord(0));
     expect(orders()).not.toContainEqual(open);
     sim.world.add(man, NeedOrder, { need: 'hunger' });
+    expect(orders()).toEqual([open]);
+  });
+
+  it('stays shut while only an enemy the boost helps too sends a band in', () => {
+    const { orders, sendHold, open } = boosted(MISSION_BEHAVIOUR.WALKS_FAST, [SEAT, RIVAL]);
+    sendHold(BIG_BAND, 'moving', RIVAL);
+    expect(orders()).not.toContainEqual(open);
+    sendHold(BIG_BAND, 'moving');
     expect(orders()).toEqual([open]);
   });
 });

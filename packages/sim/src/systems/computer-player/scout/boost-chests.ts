@@ -3,6 +3,7 @@ import {
   Chest,
   ComputerOperations,
   computerModuleRuns,
+  diplomacyStance,
   Engagement,
   type HoldOperation,
   isOperationOpen,
@@ -81,12 +82,17 @@ export function isBoostChest(world: World, ctx: SystemContext, player: number, a
   return holdsAboveAll(world, player) && boostsOf(world, ctx).some((boost) => watches(boost, at));
 }
 
-/** The one seat that opens `boost`'s chest: of the seats it helps whose computer player sends a scout, the one
+/** The seats of `player`'s side `boost` helps: what an enemy it helps too is up to, the seat could not know. */
+function sideOf(world: World, player: number, boost: ChestBoost): number[] {
+  return boost.players.filter((seat) => seat === player || diplomacyStance(world, player, seat) === 'friend');
+}
+
+/** The one of the seats `side` that opens `boost`'s chest: of those whose computer player sends a scout, the one
  *  that started nearest the chest, ties to the lower seat, so allies sharing it do not both walk. */
-function openerOf(world: World, boost: ChestBoost): number | null {
+function openerOf(world: World, side: readonly number[], boost: ChestBoost): number | null {
   let best: number | null = null;
   let bestDistance = Number.POSITIVE_INFINITY;
-  for (const seat of boost.players) {
+  for (const seat of side) {
     if (isPlayerDead(world, seat) || !holdsAboveAll(world, seat)) continue;
     if (!computerModuleRuns(world, seat, 'guideBuild')) continue;
     const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
@@ -153,15 +159,20 @@ function serves(
 /**
  * How near the moment of `boost` is: `soon` while a band it is for is out or, for a boost used as a band sets
  * out, a seat is strong enough to send one. The band is the seat's hold where the map rewards it for holding an
- * area, else also the wave it sends out, which gets any boost as it leaves (approximation). A friend's
- * operations count like the seat's own, since the boost is theirs too. The moment waits for the best use until
+ * area, else also the wave it sends out, which gets any boost as it leaves (approximation). The operations of
+ * every seat of `side` count alike, since the boost is theirs too. The moment waits for the best use until
  * the race is due: the time a rival who went in as the peace ended needs to win. From then on the next band
  * gets it (owner ruling: a boost is never left unused).
  */
-function momentOf(world: World, ctx: SystemContext, boost: ChestBoost): 'far' | 'soon' | 'now' {
+function momentOf(
+  world: World,
+  ctx: SystemContext,
+  side: readonly number[],
+  boost: ChestBoost,
+): 'far' | 'soon' | 'now' {
   let soon = false;
   const raceTicks = raceTicksOf(world, ctx);
-  for (const seat of boost.players) {
+  for (const seat of side) {
     const hold = wonByHolding(ctx, seat);
     const late = ctx.tick >= militaryDeadlineTick(world, ctx, seat) + raceTicks;
     if (boost.use === 'march' || hold === null)
@@ -184,9 +195,10 @@ function momentOf(world: World, ctx: SystemContext, boost: ChestBoost): 'far' | 
  */
 export function boostErrandOf(world: World, ctx: SystemContext, player: number): BoostErrand | null {
   for (const boost of boostsOf(world, ctx)) {
-    if (openerOf(world, boost) !== player) continue;
+    const side = sideOf(world, player, boost);
+    if (openerOf(world, side, boost) !== player) continue;
     const found = watchedChest(world, boost);
-    const moment = found === null ? 'far' : momentOf(world, ctx, boost);
+    const moment = found === null ? 'far' : momentOf(world, ctx, side, boost);
     if (found === null || moment === 'far') continue;
     const watching = missionRecords(world)[boost.mission]?.active === true;
     return { ...found, now: moment === 'now' && watching };
