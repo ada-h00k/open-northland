@@ -5,6 +5,7 @@ import { releaseDocument } from '@open-northland/client-shell/page/navigation-gu
 import { MapChangedSinceSave } from '@open-northland/client-shell/runtime/save-load/map-rules';
 import { StaleContentError } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
+import { detectedWebglInfo } from '@open-northland/platform/hardware';
 import { diag } from '@open-northland/platform/log';
 
 /** Take the boot screen down and say `title` and `detail` over the way back to the menu. */
@@ -24,11 +25,13 @@ export function haltOnMissingContent(err: Error): void {
 }
 
 /** Halt a boot that gets no WebGL context, which a browser refuses after a GPU driver failure until it
- *  restarts. Reported, since a lost context the page saw may have been missed. */
+ *  restarts. Reported only where the page had WebGL when it started: a machine that never offered it
+ *  lost nothing. */
 export function haltOnMissingGraphics(): void {
   const copy = messages().common;
   diag.error('gpu', 'no webgl context for a new world');
-  reportProblem({ trigger: 'context-lost', facts: { freshContext: false, atBoot: true } });
+  if (detectedWebglInfo() !== null)
+    reportProblem({ trigger: 'context-lost', facts: { freshContext: false, atBoot: true } });
   haltBoot(copy.graphicsUnavailableTitle, copy.graphicsUnavailableDetail);
 }
 

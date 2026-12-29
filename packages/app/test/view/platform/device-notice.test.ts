@@ -31,10 +31,10 @@ describe('deviceNotice', () => {
     expect(deviceNotice({ ...PHONE, finePointer: true })).toBeNull();
   });
 
-  it('never shows in the desktop shell or in developer modes', () => {
+  it('tells the desktop shell only of missing WebGL, and developer modes nothing', () => {
     expect(deviceNotice({ ...PHONE, servedByBrowser: false })).toBeNull();
-    expect(deviceNotice({ ...PHONE, playerRoute: false })).toBeNull();
-    expect(deviceNotice({ ...DESKTOP, webgl: false, servedByBrowser: false })).toBeNull();
+    expect(deviceNotice({ ...DESKTOP, webgl: false, servedByBrowser: false })).toBe('webgl');
+    expect(deviceNotice({ ...PHONE, webgl: false, playerRoute: false })).toBeNull();
   });
 
   it('warns a browser without WebGL first, since the game cannot draw a frame there', () => {

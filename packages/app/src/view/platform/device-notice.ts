@@ -13,7 +13,8 @@ import { routeFor } from '../../routes.js';
 /**
  * What a browser that cannot play properly sees before the game: a touch-only device (orders need a
  * mouse and a keyboard), no WebGL, canvas reads a privacy setting replaces, or Brave Shields left on.
- * The notice only advises, so the player can always start the game from it.
+ * The desktop shell sees only the one about WebGL. The notice only advises, so the player can always
+ * start the game from it.
  */
 
 /** The modes a shared link opens; developer modes never show the notice. */
@@ -50,8 +51,9 @@ function touchOnly(pointers: PointerEnv): boolean {
 
 /** The one notice to show, the gravest first. */
 export function deviceNotice(env: DeviceEnv): DeviceNoticeKind | null {
-  if (!env.servedByBrowser || !env.playerRoute) return null;
+  if (!env.playerRoute) return null;
   if (!env.webgl) return 'webgl';
+  if (!env.servedByBrowser) return null;
   if (!env.dismissed.has('touch') && touchOnly(env)) return 'touch';
   if (env.canvasReadback === 'replaced') return 'canvasReadback';
   // Shields shift canvas reads only while on, so an exact read means the player turned them off.
@@ -115,8 +117,9 @@ function element<K extends keyof HTMLElementTagNameMap>(
 
 function mountNotice(params: URLSearchParams, kind: DeviceNoticeKind, proceed: () => void): void {
   const locale = localeParam(params);
-  const notices = messages(locale).deviceNotice;
+  const { deviceNotice: notices, common } = messages(locale);
   const copy = notices[kind];
+  const inBrowser = servedByBrowser();
   const root = element('main', 'device-notice');
   root.lang = bcp47Tag(locale);
   const card = element('div', 'device-notice__card');
@@ -138,12 +141,13 @@ function mountNotice(params: URLSearchParams, kind: DeviceNoticeKind, proceed: (
   );
   card.append(
     logo,
-    element('h1', 'device-notice__title', copy.title),
-    element('p', 'device-notice__body', copy.body),
+    element('h1', 'device-notice__title', inBrowser ? copy.title : common.graphicsUnavailableTitle),
+    element('p', 'device-notice__body', inBrowser ? copy.body : common.graphicsUnavailableDetail),
     button,
   );
   // A touch device needs a computer, not another browser.
-  if (kind !== 'touch') card.append(element('p', 'device-notice__browser', notices.recommendedBrowser));
+  if (inBrowser && kind !== 'touch')
+    card.append(element('p', 'device-notice__browser', notices.recommendedBrowser));
   root.append(card);
   document.body.append(root);
 }
