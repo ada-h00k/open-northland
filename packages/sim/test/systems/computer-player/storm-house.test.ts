@@ -67,7 +67,7 @@ function stormSeat(difficulty: ComputerDifficulty, sides: readonly EconomicSide[
   return { sim, ctx: { ...ctxOf(sim), content } };
 }
 
-describe('the holy oil of a seat that may raise a storm house', () => {
+describe('the oil and the coins of a seat that may raise a storm house', () => {
   it.each([
     ['hard', STORM_SIDES, true],
     ['easy', STORM_SIDES, false],
@@ -89,6 +89,10 @@ describe('the holy oil of a seat that may raise a storm house', () => {
         want.goods.includes('holy_oil'),
       );
       expect(oil?.target.kind).toBe(kept ? 'units' : 'fuel');
+      // The coins only for the standing house: struck ahead, they take the gold its bill waits for.
+      const mint = plans.work_coin_mint as StockCraftPlan;
+      const coins = 'wants' in mint ? mint.wants.find((want) => want.goods.includes('coin')) : undefined;
+      expect(coins?.target).toEqual(kept ? { kind: 'fuel', building: 'work_pyramid' } : undefined);
     },
   );
 });

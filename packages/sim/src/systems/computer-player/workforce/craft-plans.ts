@@ -486,10 +486,11 @@ const STORM_OIL: StockWant = {
   oneIn: 2,
 };
 
-/** The coins the same storm takes, one beside each oil: struck by every second coiner while fewer are stored. */
+/** The coins the pyramid's priests offer beside the oil, up to the shelf it declares (authored): struck by every
+ *  second coiner, and none before it stands, as they take the gold its bill waits for. */
 const STORM_COINS: StockWant = {
   goods: ['coin'],
-  target: { kind: 'units', units: STORM_OIL_UNITS },
+  target: { kind: 'fuel', building: 'work_pyramid' },
   oneIn: 2,
 };
 
