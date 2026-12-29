@@ -8,13 +8,17 @@ import {
   ComputerStrategy,
   computerModuleEnables,
   createMissionState,
+  MapAiState,
   type MilitaryPlan,
   type MilitaryPosture,
   type MilitaryRule,
+  markPlayerDead,
   Owner,
   Position,
   Settler,
+  Stance,
   setDiplomacyStance,
+  setMatchParticipants,
   setPlayerPlacementTribes,
   setSettlerJob,
 } from '../../../../../src/components/index.js';
@@ -37,7 +41,11 @@ import {
   COMPUTER_DECISION_INTERVAL_TICKS,
   moduleBeatDue,
 } from '../../../../../src/systems/ai-shared/cadence.js';
-import { HOLD_FORT_MARGIN_POINTS, holdAreaOf } from '../../../../../src/systems/ai-shared/hold-ground.js';
+import {
+  HOLD_FORT_MARGIN_POINTS,
+  holdAreaOf,
+  holdForts,
+} from '../../../../../src/systems/ai-shared/hold-ground.js';
 import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.js';
 import { garrisonSlots } from '../../../../../src/systems/ai-shared/military/defence/posts.js';
 import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
@@ -51,10 +59,19 @@ import {
 } from '../../../../../src/systems/computer-player/military/operations/hold-band.js';
 import { papersKeptForHold } from '../../../../../src/systems/computer-player/military/operations/hold-fort.js';
 import type { SystemContext } from '../../../../../src/systems/index.js';
+import { type MissionScript, SUCCESSFUL_IF } from '../../../../../src/systems/missions/index.js';
+import { MILITARY_MODE } from '../../../../../src/systems/readviews/index.js';
 import { interactionCell } from '../../../../../src/systems/settlers/targets/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
-import { CENTRE, CHECKS, HOLD_SCRIPT, RANGE, REINFORCEMENT } from '../../../../fixtures/hold-map.js';
+import {
+  CENTRE,
+  CHECKS,
+  HOLD_SCRIPT,
+  RANGE,
+  REINFORCEMENT,
+  SEAT_WIN,
+} from '../../../../fixtures/hold-map.js';
 import { grassNodeMap } from '../../../../fixtures/terrain.js';
 import { type OperationView, seatOperationsOf } from './view.js';
 
@@ -64,6 +81,7 @@ const FOE = 3;
 const FRIEND = 4;
 const HQ_TYPE = 1;
 const BARRACKS_TYPE = 12;
+const STOCK_TYPE = 13;
 const TOWER_TYPE = 15;
 const SPEARMAN = 32;
 const BOWMAN = 40;
@@ -338,6 +356,65 @@ describe('hold operations', () => {
     for (const e of onlyHold(sim).members.slice(-slots)) setSettlerJob(sim.world, e, BOWMAN);
     const posted = decide(sim, AT_CAMP + 7 * DECISION).filter((c) => c.kind === 'assignWorker');
     expect(posted.map((c) => c.building)).toEqual(Array.from({ length: slots }, () => fort));
+  });
+
+  it('keeps any other house on that ground in its settlement', () => {
+    const { sim } = holdWorld();
+    const hut = place(sim, STOCK_TYPE, { x: CENTRE.hx, y: CENTRE.hy + 4 }, SEAT);
+    expect(homeBuildings(sim.world, ctxOf(sim, LOOK), SEAT)).toContain(hut);
+    expect(holdForts(sim.world, ctxOf(sim, LOOK), SEAT)).toEqual([]);
+  });
+
+  it('plays for the area of another seat only while that one is in the match and paid again and again', () => {
+    const { sim } = holdWorld((at) => {
+      place(at, HQ_TYPE, { x: 110, y: 20 }, FOE);
+    });
+    decide(sim, LOOK);
+    const areaFor = (missions: MissionScript) =>
+      holdAreaOf(sim.world, { ...ctxOf(sim, LOOK), missions }, SEAT);
+    const paysFoe: MissionScript = {
+      missions: HOLD_SCRIPT.missions.map((mission, i) =>
+        i === SEAT_WIN ? { ...mission, results: [] } : mission,
+      ),
+    };
+    const once: MissionScript = {
+      missions: [
+        {
+          successfullIf: SUCCESSFUL_IF.all,
+          active: true,
+          visible: false,
+          goals: [{ opcode: 'NumberOfSoldiersNearPos', player: FOE, amount: 1, point: CENTRE, range: RANGE }],
+          results: [{ opcode: 'MissionWon', player: FOE }],
+        },
+      ],
+    };
+    expect(areaFor(paysFoe)?.point).toEqual(CENTRE);
+    expect(areaFor(once)).toBeNull();
+    setMatchParticipants(sim.world, [SEAT, FOE]);
+    markPlayerDead(sim.world, FOE);
+    expect(areaFor(paysFoe)).toBeNull();
+  });
+
+  it('hands a man back to a map task ready to attack, though he walked in the passive stance', () => {
+    const { sim } = holdWorld();
+    decide(sim, LOOK);
+    const [taken, ...rest] = onlyHold(sim).members;
+    if (taken === undefined) throw new Error('setup: an empty hold');
+    sim.world.add(taken, Stance, { mode: MILITARY_MODE.IGNORE, anchorCell: null });
+    const program = sim.world.create();
+    sim.world.add(program, MapAiState, {
+      player: SEAT,
+      defaultPosition: null,
+      defaultDefend: null,
+      conditions: [],
+      tasks: [],
+      soldiers: [{ entity: taken, task: 0, onDefault: false }],
+      groups: [],
+      houses: [],
+    });
+    const commands = decide(sim, LOOK + DECISION);
+    expect(onlyHold(sim).members).toEqual(rest);
+    expect(commands).toContainEqual({ kind: 'setStance', entity: taken, mode: MILITARY_MODE.ATTACK });
   });
 
   it('below hard walks straight in from the door and leaves an area only others are paid for alone', () => {

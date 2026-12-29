@@ -19,6 +19,8 @@ const REWARD_SECONDS = 300;
 export const CHECKS = 10;
 
 const TIMER = 0;
+/** The mission {@link SEAT} wins the map by. */
+export const SEAT_WIN = 3;
 const RIVAL_REWARD = 4;
 export const REINFORCEMENT = 5;
 
