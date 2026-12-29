@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { PathFollow, PathRoute, rootWalk } from '../../../../src/components/index.js';
+import { PathFollow, PathRoute } from '../../../../src/components/index.js';
 import { Rng } from '../../../../src/core/rng.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { playerCommand, type Simulation } from '../../../../src/index.js';
 import type { NodeId } from '../../../../src/nav/terrain/index.js';
+import { applyPendingHitReactions } from '../../../../src/systems/settlers/atomics/effects/combat/hit/reaction.js';
+import { ctxOf } from '../../../fixtures/context.js';
 import { blockOf, field, nodeOf, orderShift, P0, P1, soldierAt, terrainOf } from './support.js';
 
 const WIDTH = 80;
@@ -121,9 +123,9 @@ describe('the traffic of marching men', () => {
     expect(secondStep(P1)).toBe(STEP_TICKS);
   });
 
-  it('holds nobody back for a mate rooted between two nodes, who walks on once he is let go', () => {
+  it('holds nobody back for a mate stunned between two nodes, who walks on once he is let go', () => {
     const LANE = 20;
-    const ROOT_TICKS = 20 * STEP_TICKS;
+    const STUN_TICKS = 20 * STEP_TICKS;
     const sim = field(WIDTH, HEIGHT, (_, y) => y !== LANE);
     const e = soldierAt(sim, 10, LANE);
     const mate = soldierAt(sim, 14, LANE);
@@ -131,7 +133,7 @@ describe('the traffic of marching men', () => {
     send(sim, mate, 58, LANE);
     // He has just left his node, and would come to the next one soon.
     for (let tick = 0; tick < 2; tick++) sim.step();
-    rootWalk(sim.world, mate, ROOT_TICKS);
+    applyPendingHitReactions(sim.world, ctxOf(sim), [{ kind: 'stun', victim: mate, ticks: STUN_TICKS }]);
     const [arrival = 0, late = 0] = passing(sim, [e, mate], 50, LANE, 100 * STEP_TICKS);
     expect(arrival).toBeLessThanOrEqual(1 + 40 * STEP_TICKS);
     expect(late).toBeGreaterThan(arrival);

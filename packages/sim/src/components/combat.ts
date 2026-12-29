@@ -212,8 +212,6 @@ export const Projectile = defineComponent<{
   thrown?: true | undefined;
   /** Ticks a person or an animal the shot strikes and leaves alive stands stunned. */
   stunTicks?: number | undefined;
-  /** Ticks such a body takes no walking step after the hit. */
-  rootTicks?: number | undefined;
   /** The release point: the render's ballistic-arc start, the flight's start and where the landing blow
    *  comes from. */
   originX: Fixed;
@@ -248,7 +246,6 @@ export const Projectile = defineComponent<{
     'missSounds',
     'thrown',
     'stunTicks',
-    'rootTicks',
   ],
 });
 

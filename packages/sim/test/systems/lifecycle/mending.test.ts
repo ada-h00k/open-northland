@@ -4,6 +4,7 @@ import { addPerson, Equipment, Health, Mending, Owner, Position } from '../../..
 import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, Simulation } from '../../../src/index.js';
+import { poison } from '../../../src/systems/conflict/poison.js';
 import { woundBearer } from '../../../src/systems/equipment/index.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/index.js';
 import { testContent } from '../../fixtures/content.js';
@@ -130,6 +131,26 @@ describe('healing balm', () => {
     woundBearer(sim.world, ctxOf(sim), e, POOL * 0.2);
     expect(usesLeft(sim, e, 1)).toBe(USES - 1);
     expect(sim.world.get(e, Health).hitpoints).toBe(POOL * 0.2 + (POOL * SIP_PCT) / 100);
+  });
+
+  it('gives a poisoned bearer the share of a sip and of a balm his poison leaves', () => {
+    const sim = newSim();
+    const mended = bearer(sim, [BALM]);
+    const sipping = bearer(sim, [POTION]);
+    // Too little to wound them, and over long after the second it is read in.
+    const dose = { seconds: MEND.seconds, healingPct: 50 };
+    for (const e of [mended, sipping]) poison(sim.world, e, 1, dose, null, null);
+
+    woundBearer(sim.world, ctxOf(sim), sipping, POOL * 0.6);
+    expect(usesLeft(sim, sipping, 0)).toBe(USES - 1);
+    expect(sim.world.get(sipping, Health).hitpoints).toBe(POOL * 0.4 + (POOL * SIP_PCT) / 100 / 2);
+
+    woundBearer(sim.world, ctxOf(sim), mended, POOL * 0.6);
+    const wounded = sim.world.get(mended, Health).hitpoints;
+    for (let i = 0; i < TICKS_PER_SECOND; i++) sim.step();
+    const share = USE_HITPOINTS / MEND.seconds;
+    const healed = TICKS_PER_SECOND * REGENERATION_HITPOINTS_PER_TICK;
+    expect(sim.world.get(mended, Health).hitpoints).toBe(wounded + share / 2 + healed - 1);
   });
 
   it('does not open a balm for a killing blow', () => {

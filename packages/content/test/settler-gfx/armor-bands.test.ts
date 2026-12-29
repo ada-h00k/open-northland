@@ -37,7 +37,7 @@ describe('soldier armor layouts', () => {
       {
         typeId: 5,
         id: 'brew',
-        equip: { category: 'misc', wears: true, poisonOnHit: { damagePct: 10, seconds: 5 } },
+        equip: { category: 'misc', wears: true, poisonOnHit: { damagePct: 10, seconds: 5, healingPct: 50 } },
       },
     ]);
     expect([...venom]).toEqual([3, 5]);

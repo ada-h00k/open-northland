@@ -248,6 +248,7 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'poison.uses': whole((base) => equipOf(base, 'poison')?.uses),
   'poison.pct': whole((base) => equipOf(base, 'poison')?.poisonOnHit?.damagePct),
   'poison.seconds': whole((base) => equipOf(base, 'poison')?.poisonOnHit?.seconds),
+  'poison.healingLostPct': whole((base) => lossPct(equipOf(base, 'poison')?.poisonOnHit?.healingPct)),
   'poison.water': whole((base) => recipeAmountOf(base, 'poison', 'water')),
   'poison.mushroom': whole((base) => recipeAmountOf(base, 'poison', 'mushroom')),
   'poison.herb': whole((base) => recipeAmountOf(base, 'poison', 'herb')),

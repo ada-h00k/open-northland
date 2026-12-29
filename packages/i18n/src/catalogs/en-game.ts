@@ -542,13 +542,9 @@ export const enGame = {
       more: 'More states: {count}',
       frozen: { title: 'Frozen', text: 'Cannot move, fight or work.' },
       stunned: { title: 'Stunned', text: 'Cannot move or fight.' },
-      rooted: {
-        title: 'Rooted',
-        text: 'Cannot walk, but fights and works on the spot.',
-      },
       poisoned: {
         title: 'Poisoned',
-        text: 'Loses {hp} Health a second.',
+        text: 'Loses {hp} Health a second. Potions and balms heal him {pct}% less.',
       },
       burning: {
         title: 'On fire',
@@ -1262,12 +1258,12 @@ export const enGame = {
       agilityRanged: 'not for archers and crossbowmen',
       thrown: 'Thrown at an enemy closing in',
       stun: 'Stuns whom it hits for {seconds} s',
-      root: 'Roots whom it hits in place for {seconds} s',
       aim: 'Aims {points} percentage points better than a bow',
       companyHold: 'Holds the company need for {minutes} min',
       uses: '{count} sips',
       throws: '{count} throws',
       poison: 'Poisons: {pct}% of the blow again over {seconds} s',
+      poisonHealing: 'Potions and balms heal the poisoned {pct}% less',
       doses: 'Poisoned blows: {count}',
       shots: '{count} shots',
       mend: 'Heals {pct}% health over {seconds} s',
@@ -1935,7 +1931,7 @@ export const enGame = {
         },
         giveThrowingAxes: {
           label: 'Throwing axes',
-          tip: 'Soldiers with a sword or a spear fetch a Throwing axe from the stores and throw it before closing in. A hit stuns and roots the target. Bowmen take one only once you turn their weapon on in the line.',
+          tip: 'Soldiers with a sword or a spear fetch a Throwing axe from the stores and throw it before closing in. A hit stuns the target. Bowmen take one only once you turn their weapon on in the line.',
         },
         givePoison: {
           label: 'Poison',

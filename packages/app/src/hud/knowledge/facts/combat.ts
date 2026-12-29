@@ -238,17 +238,12 @@ const thrownInput = (slug: string, input: string) => (base: KnowledgeBase) => {
     ?.amount;
 };
 
-/** The facts an article reads for a thrown good; `stuns` adds its stun and root times, which only a
- *  stunning good has. */
+/** The facts an article reads for a thrown good; `stuns` adds its stun time, which only a stunning good
+ *  has. */
 function thrownFacts(key: string, slug: string, stuns = false): Record<string, Fact> {
   const thrown = thrownOf(slug);
   return {
-    ...(stuns
-      ? {
-          [`${key}.stun`]: whole((base) => thrown(base)?.stunSeconds),
-          [`${key}.root`]: whole((base) => thrown(base)?.rootSeconds),
-        }
-      : {}),
+    ...(stuns ? { [`${key}.stun`]: whole((base) => thrown(base)?.stunSeconds) } : {}),
     [`${key}.min`]: whole((base) => thrown(base)?.minRange),
     [`${key}.max`]: whole((base) => thrown(base)?.maxRange),
     [`${key}.damage`]: whole((base) => thrown(base)?.damage[systems.ARMOR_MATERIAL.NONE]),

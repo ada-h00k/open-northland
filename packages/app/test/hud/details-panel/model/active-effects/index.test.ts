@@ -211,24 +211,25 @@ describe('active effects', () => {
     ]);
   });
 
-  it('lists a root and poison with the time they still hold, nothing once the root has let go', () => {
+  it('lists poison with what it takes, how it spoils healing and the time it still holds', () => {
     const struck = soldier(
       GOOD_SWORD_SHORT,
       0,
       {},
       {
-        WalkRoot: { until: 3 * TICKS_PER_SECOND },
-        Poison: { pending: 90, perSecond: 20, strength: 1 },
+        Poison: { pending: 90, perSecond: 20, strength: 1, healingPct: 40 },
       },
     );
     expect(effectsOf(struck)).toMatchObject([
-      { kind: 'rooted', title: 'Przykuty', secondsLeft: 3 },
-      { kind: 'poisoned', text: 'Traci 20 Zdrowia na sekundę.', secondsLeft: 5 },
+      {
+        kind: 'poisoned',
+        text: 'Traci 20 Zdrowia na sekundę. Mikstury i balsam leczą go o 60% słabiej.',
+        secondsLeft: 5,
+      },
     ]);
-    expect(kindsOf(effectsOf(struck, OWN, 3 * TICKS_PER_SECOND))).toEqual(['poisoned']);
     const flags = MISSION_BEHAVIOUR.INVULNERABLE;
     const unharmable = { ...struck, components: { ...struck.components, MissionBehaviour: { flags } } };
-    expect(kindsOf(effectsOf(unharmable))).toEqual(['rooted', 'unharmable']);
+    expect(kindsOf(effectsOf(unharmable))).toEqual(['unharmable']);
   });
 
   it('lists a ground fire for whoever stands on its seven map points outdoors', () => {

@@ -130,9 +130,6 @@ export const EquipThrown = z
     /** Seconds a person or an animal the missile strikes and leaves alive stands stunned, as after a
      *  critical hit; absent, it stuns no one. */
     stunSeconds: z.number().int().positive().optional(),
-    /** Seconds, from the hit, such a body takes no walking step, though it strikes, shoots and works in
-     *  place; a new hit starts them again. Absent, it roots no one. */
-    rootSeconds: z.number().int().positive().optional(),
     /** Keyed like `WeaponType.damage`, `hitSounds` and `missSounds`. */
     damage: z.record(z.string(), z.number().int()),
     hitSounds: z.record(z.string(), z.number().int()).default({}),
@@ -144,10 +141,12 @@ export type EquipThrown = z.infer<typeof EquipThrown>;
 /**
  * The poison a bearer's blow or shot leaves in a living victim, our rule: `damagePct` percent of the
  * hitpoints the blow took are taken again, spread over the `seconds` after the latest poisoned blow.
+ * While it works, a potion or a balm gives the victim only `healingPct` percent of what it holds.
  */
 export const EquipPoison = z.strictObject({
   damagePct: z.number().int().positive(),
   seconds: z.number().int().positive(),
+  healingPct: z.number().int().min(0).max(100),
 });
 export type EquipPoison = z.infer<typeof EquipPoison>;
 

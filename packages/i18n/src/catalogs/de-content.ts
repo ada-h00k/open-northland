@@ -123,7 +123,7 @@ export const deContent = {
     amulet_wanderer:
       'Wer es trägt, wird weder hungrig noch müde, auch nicht bei der Arbeit und unterwegs. Der Münzmacher stellt es in der Münzpräge her. Es nutzt sich nie ab.',
     poison:
-      'Nur der ägyptische Druide braut es. Jeder Hieb und Schuss des Trägers, der trifft, vergiftet: Der Getroffene verliert noch einige Sekunden lang Gesundheit. Gebäuden und Fahrzeugen schadet es nicht.',
+      'Nur der ägyptische Druide braut es. Jeder Hieb und Schuss des Trägers, der trifft, vergiftet: Der Getroffene verliert noch einige Sekunden lang Gesundheit, und Tränke und Balsam heilen ihn so lange weniger. Gebäuden und Fahrzeugen schadet es nicht.',
     beer: 'Nur die Franken brauen es. Nach einem Schluck sinkt die Soziale Motivation eine ganze Weile nicht, der Siedler verlässt also seltener die Arbeit, um mit jemandem zu reden. Soldaten trinken es nicht.',
     greek_fire:
       'Nur der byzantinische Druide stellt es her. Bogen- und Armbrustschützen, die es tragen, schießen brennende Pfeile. Diese verwunden Menschen schwerer und schaden Gebäuden und Fahrzeugen noch mehr. Auch das Byzantinische Katapult braucht es.',
@@ -132,7 +132,7 @@ export const deContent = {
     javelin:
       'Nur der sarazenische Schmied stellt ihn her. Ein Soldat wirft ihn auf Menschen und Tiere, bevor er in den Nahkampf geht. Er verwundet sehr schwer, reicht aber nur für wenige Würfe.',
     throwing_axe:
-      'Nur der Schmied der Wikinger stellt es her. Ein Soldat wirft es auf Menschen und Tiere, bevor er in den Nahkampf geht. Wer getroffen wird, ist betäubt und kommt danach einige Sekunden nicht von der Stelle.',
+      'Nur der Schmied der Wikinger stellt es her. Ein Soldat wirft es auf Menschen und Tiere, bevor er in den Nahkampf geht. Wer getroffen wird, ist einige Sekunden betäubt.',
     goats:
       'Nur die Sarazenen züchten sie. Sie geben Leder und Fleisch, ziehen aber nichts. Wilde Ziegen übernimmt ein sarazenischer Kundschafter.',
     camels:
@@ -336,7 +336,7 @@ export const deContent = {
     'throwing-axe': {
       title: 'Wurfbeil',
       summary:
-        'Wikinger mit Schwert und Speer werfen Wurfbeile auf feindliche Bogenschützen: Der Getroffene steht betäubt und festgehalten, während der Werfer herangeht und zuschlägt, auch wenn der Bogenschütze davongeht. Darunter tragen einige Wurfspeer und Wurfbeil.',
+        'Wikinger mit Schwert und Speer werfen Wurfbeile auf feindliche Bogenschützen: Der Getroffene steht betäubt, während der Werfer herangeht und zuschlägt, auch wenn der Bogenschütze davongeht. Darunter tragen einige Wurfspeer und Wurfbeil.',
     },
     'melee-chase': {
       title: 'Verfolgung im Nahkampf',
@@ -773,7 +773,7 @@ export const deContent = {
     'burning-shots': {
       title: 'Brennende Geschosse',
       summary:
-        'Vier Bogenschützen mit Griechischem Feuer im Beutel schießen brennende Pfeile: Sie tragen eine Flamme und richten an Menschen ein Viertel mehr und an Gebäuden und Fahrzeugen die Hälfte mehr Schaden an, wo sie verfehlen, bleibt kurz ein Feuer. Das gewöhnliche Katapult wirft gewöhnliche Steine auf eine Hütte. Darunter wirft ein byzantinisches Katapult brennende: Der Stein zerplatzt an einer zweiten Hütte zu einem Feuerball und hinterlässt ein Feuer, das zehn Sekunden lang jeden verbrennt, der darin steht. Weiter unten liegen Stapel von einem bis fünf Krügen Griechischen Feuers neben Geschirr und Tränken sowie eine byzantinische und eine wikingische Alchemistenhütte: Nur die byzantinische nimmt Holz an, für das Griechische Feuer.',
+        'Vier Bogenschützen mit Griechischem Feuer im Beutel schießen brennende Pfeile: Sie tragen eine Flamme und richten an Menschen ein Viertel mehr und an Gebäuden und Fahrzeugen doppelt so viel Schaden an, wo sie verfehlen, bleibt kurz ein Feuer. Das gewöhnliche Katapult wirft gewöhnliche Steine auf eine Hütte. Darunter wirft ein byzantinisches Katapult brennende: Der Stein zerplatzt an einer zweiten Hütte zu einem Feuerball und hinterlässt ein Feuer, das zehn Sekunden lang jeden verbrennt, der darin steht. Weiter unten liegen Stapel von einem bis fünf Krügen Griechischen Feuers neben Geschirr und Tränken sowie eine byzantinische und eine wikingische Alchemistenhütte: Nur die byzantinische nimmt Holz an, für das Griechische Feuer.',
     },
     'vehicle-catapult': {
       title: 'Katapult',
@@ -1047,7 +1047,7 @@ export const deContent = {
     'settler-effects': {
       title: 'Zustände der Siedler',
       summary:
-        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: gestärkt, müde, erschöpft, ausgehungert, unterkühlt, eingefroren, unter den Regeln der Karte, in sechs Zuständen zugleich, in zwei Spalten, und betäubt. Am Ende steht ein Schmied ohne Religion. In der zweiten Reihe stehen ein Festgehaltener, ein Vergifteter und einer im Feuer, einer in Raserei und einer danach geschwächt, einer vor Pfeilen geschützt, einer, den ein Balsam heilt, einer vergnügt vom Bier, ein Soldat unter den übrigen Regeln der Karte und ein Kind, das nicht erwachsen wird. Ein Soldat unter Göttlicher Obhut schließt die Reihe.',
+        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: gestärkt, müde, erschöpft, ausgehungert, unterkühlt, eingefroren, unter den Regeln der Karte, in sechs Zuständen zugleich, in zwei Spalten, und betäubt. Am Ende steht ein Schmied ohne Religion. In der zweiten Reihe stehen ein Vergifteter und einer im Feuer, einer in Raserei und einer danach geschwächt, einer vor Pfeilen geschützt, einer, den ein Balsam heilt, einer vergnügt vom Bier, ein Soldat unter den übrigen Regeln der Karte und ein Kind, das nicht erwachsen wird. Ein Soldat unter Göttlicher Obhut schließt die Reihe.',
       stages: {
         row: 'Die Reihe',
         chill: 'Wieder unterkühlen',

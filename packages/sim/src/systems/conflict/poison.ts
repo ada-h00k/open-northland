@@ -16,12 +16,13 @@ import { creditKill } from './kill.js';
 const PERCENT = 100;
 const PER_MILLE = 1000;
 
-/** Leave `hitpoints` of poison in `victim`, to be taken over `seconds`, on the account of `by` and his side. */
+/** Leave `hitpoints` of poison in `victim`, to be taken over the dose's `seconds`, on the account of `by` and
+ *  his side. The latest dose sets the `healingPct` for all the poison in the body. */
 export function poison(
   world: World,
   victim: Entity,
   hitpoints: number,
-  seconds: number,
+  { seconds, healingPct }: Pick<EquipPoison, 'seconds' | 'healingPct'>,
   by: Entity | null,
   player: number | null,
 ): void {
@@ -33,6 +34,7 @@ export function poison(
     pending,
     perSecond,
     strength: Math.min(POISON_STRENGTH_STEPS, Math.ceil(perSecond / step)),
+    healingPct,
     by,
     player,
   });
@@ -45,8 +47,8 @@ export function poisonOfBlow(dealt: number, dose: EquipPoison): number {
 
 /**
  * Take a second's poison off every poisoned body on the beat and drop the poison that is used up. Armor
- * does not count against it; a healing draught answers it as it answers a wound. A death is the
- * poisoner's kill. Work scales with the poisoned bodies.
+ * does not count against it; a healing draught answers it as it answers a wound, though the poison spoils
+ * part of the sip. A death is the poisoner's kill. Work scales with the poisoned bodies.
  */
 export function poisonSystem(world: World, ctx: SystemContext): void {
   if (ctx.tick % TICKS_PER_SECOND !== 0) return;

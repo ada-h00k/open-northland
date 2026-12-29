@@ -92,25 +92,27 @@ function sandEffect(comps: Comp): ActiveEffect | null {
   );
 }
 
-/** What a thrown good, poison or a fire does to the body: no step, or Health lost every second. */
+/** What poison or a fire does to the body: Health lost every second. */
 function woundEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): ActiveEffect[] {
   const { tick } = snapshot;
   const copy = messages().hud.effects;
   const comps = ent.components as Comp;
   const effects: ActiveEffect[] = [];
-  const rootedUntil = num((comps.WalkRoot as { until?: unknown } | undefined)?.until) ?? tick;
-  if (rootedUntil > tick) {
-    effects.push(effect('rooted', copy.rooted, { secondsLeft: (rootedUntil - tick) / TICKS_PER_SECOND }));
-  }
   if (isUnharmed(snapshot, ent)) return effects;
-  const poison = comps.Poison as { pending?: unknown; perSecond?: unknown } | undefined;
+  const poison = comps.Poison as { pending?: unknown; perSecond?: unknown; healingPct?: unknown } | undefined;
   const pending = num(poison?.pending);
   const perSecond = num(poison?.perSecond);
   if (pending !== undefined && perSecond !== undefined && perSecond > 0) {
     effects.push(
       effect(
         'poisoned',
-        { title: copy.poisoned.title, text: formatMessage(copy.poisoned.text, { hp: perSecond }) },
+        {
+          title: copy.poisoned.title,
+          text: formatMessage(copy.poisoned.text, {
+            hp: perSecond,
+            pct: PERCENT - (num(poison?.healingPct) ?? PERCENT),
+          }),
+        },
         { secondsLeft: Math.ceil(pending / perSecond) },
       ),
     );

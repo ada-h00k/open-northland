@@ -358,13 +358,8 @@ export const SETTLERS: ArticleGroup = {
                 'Un’[[good:throwing_axe|Ascia da lancio]] per {{throwingAxe.stun}} s, un colpo critico con l’[[good:amulet_crithit|Amuleto della precisione]] per {{amulet.stunSeconds}} s',
               ],
               [
-                '[[state:rooted|Inchiodato]]',
-                'Non può camminare, ma combatte e lavora sul posto.',
-                'Un’[[good:throwing_axe|Ascia da lancio]] per {{throwingAxe.root}} s',
-              ],
-              [
                 '[[state:poisoned|Avvelenato]]',
-                'In {{poison.seconds}} s perde un altro {{poison.pct}}% del danno del colpo.',
+                'In {{poison.seconds}} s perde un altro {{poison.pct}}% del danno del colpo, e pozioni e balsamo lo curano il {{poison.healingLostPct}}% in meno.',
                 '[[good:poison|Veleno]] degli Egizi',
               ],
               [
@@ -918,7 +913,7 @@ export const SETTLERS: ArticleGroup = {
           h: 'Veleno',
         },
         {
-          p: "Il [[good:poison|Veleno]] è una fiala portata nella borsa, che basta per {{poison.uses}} colpi avvelenati. Ogni colpo e ogni freccia che ferisce una persona o un animale gli lascia del veleno: la vittima perde di nuovo il {{poison.pct}}% del danno di quel colpo in {{poison.seconds}} s. Altri colpi aggiungono il loro veleno e lo distribuiscono tutto di nuovo su {{poison.seconds}} s. È meno di quanto dà l'[[good:amulet_strength|Amuleto della forza]] e arriva in ritardo, e il veleno che una vittima uccisa non aveva ancora subito va perso. Di veleno si può morire. Una freccia prende il veleno quando viene scoccata, quindi un colpo mancato lo spreca. Il veleno non fa nulla a edifici, palizzate e veicoli. Lo producono solo gli Egizi: il loro [[job:druid|Druido]] ne prepara uno nella [[building:work_druid_01|Capanna dell'alchimista 2]] con {{poison.water}} di [[good:water|Acqua]], {{poison.mushroom}} [[good:mushroom|Funghi]], {{poison.herb}} [[good:herb|Erbe]] e {{poison.crockery}} di [[good:crockery|Vasellame]]. Ogni nazione può immagazzinare e portare il Veleno che si è procurata. L'interruttore Veleno dell'Assistente manda i soldati a prenderlo nell'ordine delle loro armi; una nazione che non lo produce vede l'interruttore quando ne ha almeno uno nei magazzini.",
+          p: "Il [[good:poison|Veleno]] è una fiala portata nella borsa, che basta per {{poison.uses}} colpi avvelenati. Ogni colpo e ogni freccia che ferisce una persona o un animale gli lascia del veleno: la vittima perde di nuovo il {{poison.pct}}% del danno di quel colpo in {{poison.seconds}} s. Altri colpi aggiungono il loro veleno e lo distribuiscono tutto di nuovo su {{poison.seconds}} s. È meno di quanto dà l'[[good:amulet_strength|Amuleto della forza]] e arriva in ritardo, e il veleno che una vittima uccisa non aveva ancora subito va perso. Finché il veleno agisce, la [[good:potion_heal_big|Pozione di guarigione]] e il [[good:balm_heal|Balsamo curativo]] curano la vittima il {{poison.healingLostPct}}% in meno. Di veleno si può morire. Una freccia prende il veleno quando viene scoccata, quindi un colpo mancato lo spreca. Il veleno non fa nulla a edifici, palizzate e veicoli. Lo producono solo gli Egizi: il loro [[job:druid|Druido]] ne prepara uno nella [[building:work_druid_01|Capanna dell'alchimista 2]] con {{poison.water}} di [[good:water|Acqua]], {{poison.mushroom}} [[good:mushroom|Funghi]], {{poison.herb}} [[good:herb|Erbe]] e {{poison.crockery}} di [[good:crockery|Vasellame]]. Ogni nazione può immagazzinare e portare il Veleno che si è procurata. L'interruttore Veleno dell'Assistente manda i soldati a prenderlo nell'ordine delle loro armi; una nazione che non lo produce vede l'interruttore quando ne ha almeno uno nei magazzini.",
         },
         {
           h: 'Più amuleti insieme',

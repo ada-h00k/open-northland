@@ -151,8 +151,6 @@ export type AtomicEffect =
         readonly thrown?: true;
         /** Ticks a person or an animal the shot strikes and leaves alive stands stunned. */
         readonly stunTicks?: number;
-        /** Ticks such a body takes no walking step after the shot strikes it. */
-        readonly rootTicks?: number;
         /** The shooter loads his weapon again in the rest of the clip (`Unloaded`). */
         readonly reloads?: true;
         /** Percentage points of true shots the weapon adds to its bearer's aim. */

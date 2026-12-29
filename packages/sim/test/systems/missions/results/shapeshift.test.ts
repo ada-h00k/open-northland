@@ -20,7 +20,6 @@ import {
   Stance,
   StashedPerson,
   Stockpile,
-  WalkRoot,
 } from '../../../../src/components/index.js';
 import { isAnimalForm } from '../../../../src/components/shapeshift.js';
 import type { Entity } from '../../../../src/ecs/world.js';
@@ -228,7 +227,7 @@ describe('turning people into animals by script', () => {
     expect(anchor).not.toBe(terrain.nodeAt(start.hx, start.hy));
   });
 
-  it('holds a draught on the bars, the skill and the practice for the return, and drops a root', () => {
+  it('holds a draught on the bars, the skill and the practice for the return', () => {
     const sim = scriptedSim([], testContent());
     spawn(sim, { player: OWNER, job: SOLDIER, missionId: ACTOR, at: { hx: 20, hy: 20 } });
     sim.run(1);
@@ -240,10 +239,8 @@ describe('turning people into animals by script', () => {
     progress.skill = new Map([[EXPERIENCE, 7]]);
     progress.practice = new Map([[WOODCUTTER, 2]]);
     progress.practiceReadyAt = 900;
-    sim.world.add(adult, WalkRoot, { until: 10_000 });
 
     expect(turnPersonIntoAnimal(sim.world, ctxOf(sim), adult, WOLF)).toBe(true);
-    expect(sim.world.has(adult, WalkRoot)).toBe(false);
     sim.run(500);
     expect(turnAnimalIntoPerson(sim.world, ctxOf(sim), adult)).toBe(true);
 

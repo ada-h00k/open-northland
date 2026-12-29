@@ -574,13 +574,9 @@ export const deGame = {
         title: 'Betäubt',
         text: 'Kann sich nicht bewegen und nicht kämpfen.',
       },
-      rooted: {
-        title: 'Festgehalten',
-        text: 'Kann nicht gehen, kämpft und arbeitet aber an Ort und Stelle.',
-      },
       poisoned: {
         title: 'Vergiftet',
-        text: 'Verliert {hp} Gesundheit pro Sekunde.',
+        text: 'Verliert {hp} Gesundheit pro Sekunde. Tränke und Balsam heilen ihn um {pct}% weniger.',
       },
       burning: {
         title: 'Im Feuer',
@@ -1345,12 +1341,12 @@ export const deGame = {
       agilityRanged: 'nicht für Bogen- und Armbrustschützen',
       thrown: 'Wird auf nahende Feinde geworfen',
       stun: 'Betäubt den Getroffenen für {seconds} s',
-      root: 'Hält den Getroffenen {seconds} s an der Stelle fest',
       aim: 'Zielt um {points} Prozentpunkte besser als ein Bogen',
       companyHold: 'Hält das Geselligkeitsbedürfnis {minutes} min an',
       uses: 'Schlucke: {count}',
       throws: 'Würfe: {count}',
       poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
+      poisonHealing: 'Tränke und Balsam heilen den Vergifteten um {pct}% weniger',
       doses: 'Vergiftete Hiebe: {count}',
       shots: 'Schüsse: {count}',
       mend: 'Heilt {pct}% Gesundheit über {seconds} s',
@@ -2070,7 +2066,7 @@ export const deGame = {
         },
         giveThrowingAxes: {
           label: 'Wurfbeile',
-          tip: 'Soldaten mit Schwert oder Speer holen ein Wurfbeil aus dem Lager und werfen es vor dem Nahkampf. Ein Treffer betäubt und hält fest. Bogenschützen nehmen erst eines, wenn du ihre Waffe in der Liste einschaltest.',
+          tip: 'Soldaten mit Schwert oder Speer holen ein Wurfbeil aus dem Lager und werfen es vor dem Nahkampf. Ein Treffer betäubt. Bogenschützen nehmen erst eines, wenn du ihre Waffe in der Liste einschaltest.',
         },
         givePoison: {
           label: 'Gift',

@@ -12,8 +12,6 @@ export const EFFECT_GLYPH = {
   stunned: glyph(
     '<path d="M10.5 13a2 2 0 0 1 4 0 4.2 4.2 0 0 1-8.4 0 6.5 6.5 0 0 1 13 0 8.5 8.5 0 0 1-8.5 8.5M5 2.5v5M2.5 5h5"/>',
   ),
-  /* A ball on its chain. */
-  rooted: glyph('<circle cx="8.5" cy="15.5" r="6"/><path d="m13 11.5 2-2"/><circle cx="18" cy="6" r="3.5"/>'),
   /* A skull. */
   poisoned: glyph(
     '<path d="M12 3a8 8 0 0 0-8 8c0 2.8 1.5 4.6 3.5 5.8V21h9v-4.2c2-1.2 3.5-3 3.5-5.8a8 8 0 0 0-8-8ZM8.7 11.5v.5M15.3 11.5v.5M12 17.5V21"/>',

@@ -528,13 +528,9 @@ export const chtGame = {
       more: '另有 {count} 個狀態',
       frozen: { title: '冰凍', text: '無法移動、戰鬥或工作。' },
       stunned: { title: '暈眩', text: '無法移動或戰鬥。' },
-      rooted: {
-        title: '定身',
-        text: '無法行走，但仍可在原地戰鬥和工作。',
-      },
       poisoned: {
         title: '中毒',
-        text: '每秒失去 {hp} 點生命值。',
+        text: '每秒失去 {hp} 點生命值。藥水和藥膏的治療減少 {pct}%。',
       },
       burning: {
         title: '身處火中',
@@ -1197,12 +1193,12 @@ export const chtGame = {
       agilityRanged: '不適用於弓箭手和弩手',
       thrown: '近戰前投向逼近的敵人',
       stun: '命中後使目標暈眩 {seconds} 秒',
-      root: '命中後將目標定在原地 {seconds} 秒',
       aim: '命中率比弓高 {points} 個百分點',
       companyHold: '{minutes} 分鐘內社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
       poison: '下毒：{seconds} 秒內再造成該次攻擊 {pct}% 的傷害',
+      poisonHealing: '藥水和藥膏對中毒者的治療減少 {pct}%',
       doses: '帶毒攻擊次數：{count}',
       shots: '{count} 箭',
       mend: '{seconds}秒內恢復{pct}%生命值',
@@ -1850,7 +1846,7 @@ export const chtGame = {
         },
         giveThrowingAxes: {
           label: '飛斧',
-          tip: '持劍或持矛的士兵從倉庫領取飛斧，並在近戰前投出。命中會使目標暈眩並定在原地。在清單中啟用弓箭手的武器後，弓箭手才會領取。',
+          tip: '持劍或持矛的士兵從倉庫領取飛斧，並在近戰前投出。命中會使目標暈眩。在清單中啟用弓箭手的武器後，弓箭手才會領取。',
         },
         givePoison: {
           label: '毒藥',

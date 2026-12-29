@@ -74,5 +74,4 @@ export * from './trade.js';
 export * from './training.js';
 export * from './unloaded.js';
 export * from './vehicle.js';
-export * from './walk-root.js';
 export * from './work-clock.js';

@@ -110,7 +110,6 @@ import {
   UnreachableTargets,
   VisualScale,
   WalkFacing,
-  WalkRoot,
   WalkToll,
   Wedding,
   WorkFlag,
@@ -198,7 +197,6 @@ const DROPPED_IN_FORM: readonly Component<unknown>[] = [
   UnreachableGoals,
   UnreachableTargets,
   WalkFacing,
-  WalkRoot,
   WalkToll,
   YardDeliveryRoute,
 ];

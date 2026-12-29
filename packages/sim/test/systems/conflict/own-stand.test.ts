@@ -7,7 +7,6 @@ import {
   Owner,
   PathFollow,
   Position,
-  rootWalk,
   Stance,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
@@ -34,7 +33,6 @@ const P1 = 1;
 const HERE: HalfCellNode = { hx: 12, hy: 10 };
 /** Ticks enough for one step and the start of a blow. */
 const STEP_AND_BLOW_TICKS = 24;
-const ROOT_TICKS = 100;
 
 function field(): Simulation {
   return new Simulation({ seed: 1, content: combatCadenceContent(), map: grass(15, 12) });
@@ -101,17 +99,6 @@ describe('a fighter strikes from a node of his own', () => {
     expect(sim.world.has(e, PathFollow)).toBe(false);
   });
 
-  it('strikes from a shared node while he is rooted to it', () => {
-    const sim = field();
-    swordsman(sim, HERE, P0);
-    const rooted = swordsman(sim, HERE, P0);
-    swordsman(sim, { hx: HERE.hx - 1, hy: HERE.hy }, P1);
-    rootWalk(sim.world, rooted, ROOT_TICKS);
-    combatSystem(sim.world, ctxOf(sim));
-
-    expect(strikes(sim, rooted)).toBe(true);
-  });
-
   it('walks to the middle of the node he was stopped beside before he strikes', () => {
     const sim = field();
     const e = swordsman(sim, HERE, P0);
@@ -126,25 +113,6 @@ describe('a fighter strikes from a node of his own', () => {
 
     expect(strikes(sim, e)).toBe(true);
     expect(sim.world.get(e, Position)).toEqual(centre);
-  });
-
-  it('strikes an enemy he was rooted in reach of on his way up', () => {
-    const sim = field();
-    const e = swordsman(sim, HERE, P0);
-    const enemy = swordsman(sim, { hx: HERE.hx + 5, hy: HERE.hy }, P1);
-    sim.world.mut(enemy, Stance).mode = MILITARY_MODE.IGNORE;
-    const nodeNow = (man: Entity): HalfCellNode => {
-      const { x, y } = sim.world.get(man, Position);
-      return nodeOfPosition(x, y);
-    };
-    const gap = (): number =>
-      hexDistanceBetween(nodeNow(e).hx, nodeNow(e).hy, nodeNow(enemy).hx, nodeNow(enemy).hy);
-    for (let tick = 0; tick < 100 && gap() > 1; tick++) sim.step();
-    expect(sim.world.has(e, PathFollow)).toBe(true);
-    rootWalk(sim.world, e, sim.tick + ROOT_TICKS);
-    for (let tick = 0; tick < STEP_AND_BLOW_TICKS && !strikes(sim, e); tick++) sim.step();
-
-    expect(strikes(sim, e)).toBe(true);
   });
 
   it('strikes the enemy who is at him rather than walk between two of them', () => {

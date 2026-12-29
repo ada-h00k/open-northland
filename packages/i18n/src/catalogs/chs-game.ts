@@ -528,13 +528,9 @@ export const chsGame = {
       more: '另有 {count} 个状态',
       frozen: { title: '冰冻', text: '无法移动、战斗或工作。' },
       stunned: { title: '眩晕', text: '无法移动或战斗。' },
-      rooted: {
-        title: '定身',
-        text: '无法行走，但仍可在原地战斗和工作。',
-      },
       poisoned: {
         title: '中毒',
-        text: '每秒失去 {hp} 点生命值。',
+        text: '每秒失去 {hp} 点生命值。药水和药膏的治疗减少 {pct}%。',
       },
       burning: {
         title: '身处火中',
@@ -1196,12 +1192,12 @@ export const chsGame = {
       agilityRanged: '不适用于弓箭手和弩手',
       thrown: '近战前投向逼近的敌人',
       stun: '命中后使目标眩晕 {seconds} 秒',
-      root: '命中后将目标定在原地 {seconds} 秒',
       aim: '命中率比弓高 {points} 个百分点',
       companyHold: '{minutes} 分钟内社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
       poison: '下毒：{seconds} 秒内再造成该次攻击 {pct}% 的伤害',
+      poisonHealing: '药水和药膏对中毒者的治疗减少 {pct}%',
       doses: '带毒攻击次数：{count}',
       shots: '{count} 箭',
       mend: '{seconds}秒内恢复{pct}%生命值',
@@ -1849,7 +1845,7 @@ export const chsGame = {
         },
         giveThrowingAxes: {
           label: '飞斧',
-          tip: '持剑或持矛的士兵从仓库领取飞斧，并在近战前投出。命中会使目标眩晕并定在原地。在列表中启用弓箭手的武器后，弓箭手才会领取。',
+          tip: '持剑或持矛的士兵从仓库领取飞斧，并在近战前投出。命中会使目标眩晕。在列表中启用弓箭手的武器后，弓箭手才会领取。',
         },
         givePoison: {
           label: '毒药',

@@ -227,7 +227,6 @@ function strike(
     vehicleShot: proj.impact !== null,
     ...(proj.thrown === true ? { thrownShot: true } : {}),
     ...(proj.stunTicks !== undefined ? { stunTicks: proj.stunTicks } : {}),
-    ...(proj.rootTicks !== undefined ? { rootTicks: proj.rootTicks } : {}),
     blowTicks: proj.blowTicks,
     ...(proj.blowShare !== undefined ? { blowShare: proj.blowShare } : {}),
     ...(proj.frostOnHitPct !== undefined ? { frostOnHitPct: proj.frostOnHitPct } : {}),

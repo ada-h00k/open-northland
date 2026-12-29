@@ -126,7 +126,7 @@ export const enContent = {
     amulet_wanderer:
       'Whoever wears it grows neither hungry nor tired, at work and on the road too. The Coiner makes it in the Mint. It never wears out.',
     poison:
-      'Only the Egyptian Druid brews it. Every blow and shot its bearer lands poisons: the victim goes on losing health for a few seconds. It does nothing to buildings and vehicles.',
+      'Only the Egyptian Druid brews it. Every blow and shot its bearer lands poisons: the victim goes on losing health for a few seconds, and potions and balms heal him less meanwhile. It does nothing to buildings and vehicles.',
     beer: "Only the Franks brew it. After a sip a settler's company does not drop for a good while, so he leaves his work for a talk less often. Soldiers do not drink it.",
     greek_fire:
       'Only the Byzantine Druid makes it. Archers and crossbowmen who carry it shoot burning arrows, which wound people more and harm buildings and vehicles even more. The Byzantine Catapult needs it too.',
@@ -135,7 +135,7 @@ export const enContent = {
     javelin:
       'Only the Saracen Blacksmith forges it. A soldier throws it at people and animals before he closes in. It wounds very badly, but lasts for only a few throws.',
     throwing_axe:
-      'Only the Viking Blacksmith forges it. A soldier throws it at people and animals before he closes in. Whoever it hits is stunned and then cannot leave the spot for a few seconds.',
+      'Only the Viking Blacksmith forges it. A soldier throws it at people and animals before he closes in. Whoever it hits is stunned for a few seconds.',
     goats:
       'Only the Saracens breed them. They give leather and meat but draw nothing. A Saracen Scout takes over wild Goats.',
     camels:
@@ -338,7 +338,7 @@ export const enContent = {
     'throwing-axe': {
       title: 'Throwing axe',
       summary:
-        'Viking swordsmen and spearmen throw Throwing axes at enemy bowmen: the one hit is stunned and rooted to the spot while the thrower walks up and strikes, even a bowman walking away. Below, a few carry both a Javelin and a Throwing axe.',
+        'Viking swordsmen and spearmen throw Throwing axes at enemy bowmen: the one hit is stunned while the thrower walks up and strikes, even a bowman walking away. Below, a few carry both a Javelin and a Throwing axe.',
     },
     'melee-chase': {
       title: 'Melee chase',
@@ -773,7 +773,7 @@ export const enContent = {
     'burning-shots': {
       title: 'Burning shots',
       summary:
-        "Four bowmen carrying Greek fire shoot burning arrows: they carry a flame, deal a quarter more to people and half as much again to buildings and vehicles, and leave a short fire where they miss. The plain catapult throws plain stones at a hut. Below it a Byzantine catapult throws burning ones: the stone bursts into a fireball on a second hut and leaves a fire that burns whoever stands in it for ten seconds. Further down lie piles of one to five jars of Greek fire beside crockery and potions, and a Byzantine and a Viking alchemist's hut: only the Byzantine one takes wood, for Greek fire.",
+        "Four bowmen carrying Greek fire shoot burning arrows: they carry a flame, deal a quarter more to people and twice as much to buildings and vehicles, and leave a short fire where they miss. The plain catapult throws plain stones at a hut. Below it a Byzantine catapult throws burning ones: the stone bursts into a fireball on a second hut and leaves a fire that burns whoever stands in it for ten seconds. Further down lie piles of one to five jars of Greek fire beside crockery and potions, and a Byzantine and a Viking alchemist's hut: only the Byzantine one takes wood, for Greek fire.",
     },
     'vehicle-catapult': {
       title: 'Catapult',
@@ -1045,7 +1045,7 @@ export const enContent = {
     'settler-effects': {
       title: 'Settler states',
       summary:
-        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row. The second row holds a rooted, a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up. A soldier under Divine Care closes the row.',
+        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row. The second row holds a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up. A soldier under Divine Care closes the row.',
       stages: {
         row: 'The row',
         chill: 'Chill again',

@@ -1,5 +1,5 @@
 import type { EquipClass, EquipRestorePct } from '@open-northland/data';
-import { DivineCare, Equipment, Health, Mending, Poison } from '../../components/index.js';
+import { DivineCare, Equipment, Health, healedOf, Mending, Poison } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -117,9 +117,10 @@ export function spendSip(world: World, ctx: SystemContext, e: Entity, slot: numb
 /**
  * Take `damage` off a bearer's hitpoints. While the wound would leave it under
  * {@link HEALING_DRAUGHT_BELOW_PCT} of its max, it drinks healing sips first, so a blow that would kill
- * is survived when the carried sips cover it. A survivor left under {@link MENDING_BELOW_PCT} starts a
- * carried balm. Divine Care saves from a `combat` wound alone, after the sips: hunger and a map's script
- * still kill. Hitpoints a temple raised above the max stay until the damage takes them.
+ * is survived when the carried sips cover it; poison in the body takes its share of every sip. A survivor
+ * left under {@link MENDING_BELOW_PCT} starts a carried balm. Divine Care saves from a `combat` wound
+ * alone, after the sips: hunger and a map's script still kill. Hitpoints a temple raised above the max stay
+ * until the damage takes them.
  * Returns whether Divine Care saved the bearer.
  */
 export function woundBearer(
@@ -137,7 +138,7 @@ export function woundBearer(
     const draught = draughtFor(world, ctx, e, 'healthMax');
     const sipPct = draught?.equip.restorePct?.healthMax;
     if (draught === null || sipPct === undefined) break;
-    hitpoints += Math.trunc((health.max * sipPct) / 100);
+    hitpoints += healedOf(world, e, Math.trunc((health.max * sipPct) / 100));
     spendSip(world, ctx, e, draught.slot);
   }
   const left = hitpoints <= 0 && cause === 'combat' ? hitpointsSaved(world, ctx, e, health.max) : 0;

@@ -54,18 +54,17 @@ const SLOT = {
 } as const;
 /** The second row's places, west to east. */
 const SECOND_SLOT = {
-  rooted: 0,
-  poisoned: 1,
-  burning: 2,
-  raging: 3,
-  weakened: 4,
-  agile: 5,
-  mending: 6,
-  merry: 7,
-  gifted: 8,
-  ageless: 9,
-  blown: 10,
-  cared: 11,
+  poisoned: 0,
+  burning: 1,
+  raging: 2,
+  weakened: 3,
+  agile: 4,
+  mending: 5,
+  merry: 6,
+  gifted: 7,
+  ageless: 8,
+  blown: 9,
+  cared: 10,
 } as const;
 const VIEW = {
   focus: { x: FIRST_X + STEP_X * (SECOND_SLOT.cared / 2), y: (ROW_Y + SECOND_ROW_Y) / 2 },
@@ -78,6 +77,7 @@ const LASTING_SECONDS = 600;
 const LASTING_TICKS = LASTING_SECONDS * TICKS_PER_SECOND;
 /** Poison and fire weak enough for their men to live through the scene. */
 const POISON_PER_SECOND = 2;
+const POISON_HEALING_PCT = 50;
 const FIRE_DAMAGE = 100;
 const MENDING_PER_SECOND = 2;
 /** A sandstorm small enough to hold one man of the row. */
@@ -125,11 +125,9 @@ const {
   SettlerNeeds,
   frostAt,
   isFrozen,
-  rootWalk,
   setFrostBlows,
   setMissionBehaviour,
   tirednessOf,
-  WalkRoot,
 } = components;
 
 interface Cast {
@@ -166,10 +164,9 @@ function buildSecondRow(sim: Simulation): SecondRow {
   };
   const equipOf = (slug: string) => sim.content.goods.find((good) => good.id === slug)?.equip;
 
-  const rooted = man(ARMED.shortSword, 'rooted');
-  rootWalk(world, rooted, until);
   const poisoned = man(ARMED.shortSword, 'poisoned');
-  systems.poison(world, poisoned, POISON_PER_SECOND * LASTING_SECONDS, LASTING_SECONDS, null, null);
+  const dose = { seconds: LASTING_SECONDS, healingPct: POISON_HEALING_PCT };
+  systems.poison(world, poisoned, POISON_PER_SECOND * LASTING_SECONDS, dose, null, null);
   const burning = man(ARMED.shortSword, 'burning');
   const at = cellAnchorNode(columnOf(SECOND_SLOT.burning), SECOND_ROW_Y);
   world.add(world.create(), GroundFire, {
@@ -248,7 +245,6 @@ function buildSecondRow(sim: Simulation): SecondRow {
   const cared = man(ARMED.shortSword, 'cared');
   world.add(cared, DivineCare, { until, leftPct: CARE_LEFT_PCT });
   return {
-    rooted,
     poisoned,
     burning,
     raging,
@@ -432,7 +428,6 @@ export const settlerEffectsScene: SceneDefinition = {
         if (row === undefined) return false;
         const { world } = sim;
         return (
-          world.has(row.rooted, WalkRoot) &&
           world.has(row.poisoned, Poison) &&
           world.get(row.burning, Health).hitpoints < world.get(row.burning, Health).max &&
           world.tryGet(row.raging, Rage)?.phase === 'raging' &&

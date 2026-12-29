@@ -5,7 +5,6 @@ import type { EffectIcon } from '@open-northland/ui/parts/effect-icon';
 export const ACTIVE_EFFECT_ORDER = [
   'frozen',
   'stunned',
-  'rooted',
   'poisoned',
   'burning',
   'starving',

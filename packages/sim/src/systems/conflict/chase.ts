@@ -8,6 +8,7 @@ import {
   engagementRecord,
   Garrison,
   HuntFocus,
+  isHeldFast,
   isMachinePlayer,
   isWildlife,
   JobAssignment,
@@ -44,7 +45,6 @@ import { isMarching } from '../movement/march/marching.js';
 import {
   clearNavState,
   endWalk,
-  isHeldInPlace,
   isTravelling,
   onNodeCentre,
   redirectRoute,
@@ -686,7 +686,7 @@ function pursuitRunsOut(world: World, ctx: SystemContext, e: Entity, enemy: Enti
   const route = world.tryGet(e, PathRoute);
   if (follow === undefined || route === undefined || follow.index !== route.nodes.length - 1) return false;
   // A leg not yet begun has no cost, and a held one never ends.
-  if (follow.legCost === 0 || isHeldInPlace(world, e, ctx.tick)) return false;
+  if (follow.legCost === 0 || isHeldFast(world, e)) return false;
   return legEndsWithin(world, ctx, e, follow, route, ROUTE_END_LEAD_TICKS) && isTravelling(world, enemy);
 }
 

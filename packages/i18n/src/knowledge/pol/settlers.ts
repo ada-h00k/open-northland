@@ -348,13 +348,8 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:throwing_axe|Toporek]] na {{throwingAxe.stun}} s, cios krytyczny z [[good:amulet_crithit|Amuletem Precyzji]] na {{amulet.stunSeconds}} s',
               ],
               [
-                '[[state:rooted|Przykuty]]',
-                'Nie chodzi, ale walczy i pracuje w miejscu.',
-                '[[good:throwing_axe|Toporek]] na {{throwingAxe.root}} s',
-              ],
-              [
                 '[[state:poisoned|Zatruty]]',
-                'W ciągu {{poison.seconds}} s traci jeszcze {{poison.pct}}% obrażeń ciosu.',
+                'W ciągu {{poison.seconds}} s traci jeszcze {{poison.pct}}% obrażeń ciosu, a mikstury i balsam leczą go o {{poison.healingLostPct}}% słabiej.',
                 '[[good:poison|Trucizna]] Egipcjan',
               ],
               [
@@ -890,7 +885,7 @@ export const SETTLERS: ArticleGroup = {
           h: 'Trucizna',
         },
         {
-          p: '[[good:poison|Trucizna]] to fiolka noszona w torbie, która starcza na {{poison.uses}} zatrutych ciosów. Każdy cios i każda strzała, które zraniły człowieka albo zwierzę, zostawia w nim truciznę: {{poison.pct}}% obrażeń tego ciosu trafiony traci jeszcze raz w ciągu {{poison.seconds}} s. Kolejne ciosy dokładają truciznę i rozkładają całą od nowa na {{poison.seconds}} s. To mniej niż daje [[good:amulet_strength|Amulet Siły]] i przychodzi z opóźnieniem, a trucizna, której zabity nie zdążył przyjąć, przepada. Od trucizny można umrzeć. Strzała bierze truciznę przy wystrzale, więc pudło ją marnuje. Budynków, palisad i pojazdów trucizna się nie ima. Wytwarzają ją tylko Egipcjanie: ich [[job:druid|Druid]] warzy jedną w [[building:work_druid_01|Chatce alchemika (poziom 2)]] z {{poison.water}} [[good:water|Wody]], {{poison.mushroom}} [[good:mushroom|Grzybów]], {{poison.herb}} [[good:herb|Ziół]] i {{poison.crockery}} [[good:crockery|Naczyń]]. Każda nacja może magazynować i nosić Truciznę, którą zdobyła. Przełącznik Trucizna u Asystenta wysyła po nią żołnierzy w kolejności ich broni; nacja, która jej nie wytwarza, widzi go, gdy ma choć jedną w magazynach.',
+          p: '[[good:poison|Trucizna]] to fiolka noszona w torbie, która starcza na {{poison.uses}} zatrutych ciosów. Każdy cios i każda strzała, które zraniły człowieka albo zwierzę, zostawia w nim truciznę: {{poison.pct}}% obrażeń tego ciosu trafiony traci jeszcze raz w ciągu {{poison.seconds}} s. Kolejne ciosy dokładają truciznę i rozkładają całą od nowa na {{poison.seconds}} s. To mniej niż daje [[good:amulet_strength|Amulet Siły]] i przychodzi z opóźnieniem, a trucizna, której zabity nie zdążył przyjąć, przepada. Dopóki trucizna działa, [[good:potion_heal_big|Mikstura Lecznicza]] i [[good:balm_heal|Balsam Leczniczy]] leczą trafionego o {{poison.healingLostPct}}% słabiej. Od trucizny można umrzeć. Strzała bierze truciznę przy wystrzale, więc pudło ją marnuje. Budynków, palisad i pojazdów trucizna się nie ima. Wytwarzają ją tylko Egipcjanie: ich [[job:druid|Druid]] warzy jedną w [[building:work_druid_01|Chatce alchemika (poziom 2)]] z {{poison.water}} [[good:water|Wody]], {{poison.mushroom}} [[good:mushroom|Grzybów]], {{poison.herb}} [[good:herb|Ziół]] i {{poison.crockery}} [[good:crockery|Naczyń]]. Każda nacja może magazynować i nosić Truciznę, którą zdobyła. Przełącznik Trucizna u Asystenta wysyła po nią żołnierzy w kolejności ich broni; nacja, która jej nie wytwarza, widzi go, gdy ma choć jedną w magazynach.',
         },
         {
           h: 'Kilka naraz',

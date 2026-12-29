@@ -60,7 +60,7 @@ function lineContent() {
         }),
         misc(AGILITY, { agility: { seconds: 10, dodgeChancePct: 50, hasteSeconds: 5, walkPacePct: 130 } }),
         misc(FIRE, { burningShots: true }),
-        misc(POISON, { poisonOnHit: { damagePct: 50, seconds: 5 } }),
+        misc(POISON, { poisonOnHit: { damagePct: 50, seconds: 5, healingPct: 50 } }),
         misc(JAVELIN, {
           thrown: {
             minRange: 3,

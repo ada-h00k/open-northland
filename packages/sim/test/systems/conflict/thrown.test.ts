@@ -5,7 +5,6 @@ import {
   Equipment,
   ensureEquipment,
   Health,
-  isRooted,
   MoveGoal,
   Owner,
   Position,
@@ -60,12 +59,11 @@ const AXE_MIN = 2;
 const AXE_MAX = 6;
 const AXE_COOLDOWN_SECONDS = 4;
 const AXE_STUN_SECONDS = 2;
-const AXE_ROOT_SECONDS = 5;
 const FIRE_POT = 10;
 const FIRE_POT_USES = 30;
 const VIAL = 11;
 const VIAL_USES = 300;
-const DOSE = { damagePct: 30, seconds: 6 } as const;
+const DOSE = { damagePct: 30, seconds: 6, healingPct: 50 } as const;
 const TARGET_HP = 5000;
 /** Two cells east is four map points: inside the javelin's band, outside the sword's reach. */
 const IN_BAND_CELLS = 2;
@@ -114,7 +112,6 @@ function content(fallbackClip = false): ContentSet {
               munitionType: 5,
               cooldownSeconds: AXE_COOLDOWN_SECONDS,
               stunSeconds: AXE_STUN_SECONDS,
-              rootSeconds: AXE_ROOT_SECONDS,
               damage: { '0': JAVELIN_DAMAGE },
             },
           },
@@ -332,7 +329,7 @@ describe('a thrown good', () => {
     expect(stepUntilLoosed(sim, 2, SWORD_LEN + 1)).toBe(1);
   });
 
-  it('plays the clip slot its good names, and stuns and roots whom it strikes', () => {
+  it('plays the clip slot its good names, and stuns whom it strikes', () => {
     const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(16, 1) });
     const thrower = throwerAt(sim, 0, HUMAN_PLAYER, [AXE]);
     const target = fighterAt(sim, IN_BAND_CELLS, FRANK, IDLE);
@@ -342,14 +339,9 @@ describe('a thrown good', () => {
     expect(stepUntilLoosed(sim, 1, THROW_LEN)).toBe(1);
     const [shot] = [...sim.world.query(Projectile)];
     if (shot === undefined) throw new Error('no axe in flight');
-    expect(sim.world.get(shot, Projectile)).toMatchObject({
-      stunTicks: AXE_STUN_SECONDS * TICKS_PER_SECOND,
-      rootTicks: AXE_ROOT_SECONDS * TICKS_PER_SECOND,
-    });
+    expect(sim.world.get(shot, Projectile).stunTicks).toBe(AXE_STUN_SECONDS * TICKS_PER_SECOND);
     while (sim.world.isAlive(shot)) sim.step();
     expect(sim.world.get(target, CurrentAtomic).effect.kind).toBe('stunned');
-    expect(isRooted(sim.world, target, sim.tick)).toBe(true);
-    expect(isRooted(sim.world, target, sim.tick + AXE_ROOT_SECONDS * TICKS_PER_SECOND)).toBe(false);
   });
 
   it('waits on each good apart, and picks the first whose band holds the enemy', () => {

@@ -10,7 +10,6 @@ import {
   Position,
   Resting,
   recordPlayerAttack,
-  rootWalk,
   type SettlerIdentity,
   SettlerProgress,
   Vehicle,
@@ -123,8 +122,6 @@ export interface LandingBlow {
   readonly poison?: EquipPoison;
   /** Ticks the blow stuns a person or an animal it leaves alive (a thrown good's stun). */
   readonly stunTicks?: number;
-  /** Ticks the blow roots a person or an animal it leaves alive (a thrown good's root). */
-  readonly rootTicks?: number;
 }
 
 /** How many map points past its weapon's reach a swing under way still lands, so a step or two back
@@ -355,12 +352,9 @@ function markSurvivor(
   }
   if (wound.critical)
     collectCriticalSwingBreak(world, ctx, target, wound.damage, maxHealth, pendingReactions);
-  // Every such blow stuns and roots, a vehicle never (owner ruling); a frozen body keeps its ice.
-  if (wound.targetIdentity !== undefined && !world.has(target, Vehicle)) {
-    if (blow.stunTicks !== undefined)
-      pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
-    if (blow.rootTicks !== undefined && !isFrozen(world, target))
-      rootWalk(world, target, ctx.tick + blow.rootTicks);
+  // Every such blow stuns, a vehicle never (owner ruling).
+  if (blow.stunTicks !== undefined && wound.targetIdentity !== undefined && !world.has(target, Vehicle)) {
+    pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
   }
   collectHitReaction(world, ctx, target, pendingReactions);
 }
@@ -395,7 +389,7 @@ function poisonStruck(
   const dose = source === 'projectile' ? blow.poison : spendPoisonUse(world, ctx, attacker, target);
   if (dose === undefined) return;
   const side = source === 'projectile' ? blow.side : ownerOf(world, attacker);
-  poison(world, target, poisonOfBlow(dealt, dose), dose.seconds, attacker, side ?? null);
+  poison(world, target, poisonOfBlow(dealt, dose), dose, attacker, side ?? null);
 }
 
 /** The length in ticks of a melee striker's attack clip, man or beast; 0 for a striker with no identity. */

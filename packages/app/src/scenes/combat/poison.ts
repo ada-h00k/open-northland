@@ -17,6 +17,7 @@ const LADDER = { x: 12, y: 38, step: 2, strengths: [0, 1, 2, 3, 4, 5] } as const
 const ENDURANCE = 1_000_000;
 /** Long enough for the ladder's poison to outlast any look at it. */
 const LADDER_SECONDS = 3600;
+const LADDER_HEALING_PCT = 50;
 const PER_MILLE = 1000;
 
 interface Skirmish {
@@ -90,7 +91,8 @@ function build(sim: Simulation): void {
     toughen(sim, body, ENDURANCE);
     // The poison that takes exactly `strength` marks a second for the whole of the ladder's time.
     const perSecond = (strength * ENDURANCE * POISON_STEP_PER_MILLE) / PER_MILLE;
-    systems.poison(sim.world, body, perSecond * LADDER_SECONDS, LADDER_SECONDS, null, null);
+    const dose = { seconds: LADDER_SECONDS, healingPct: LADDER_HEALING_PCT };
+    systems.poison(sim.world, body, perSecond * LADDER_SECONDS, dose, null, null);
     return body;
   });
   casts.set(sim, { poisoners, ladder });

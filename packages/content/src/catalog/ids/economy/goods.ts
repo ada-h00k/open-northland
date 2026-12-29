@@ -160,13 +160,13 @@ const AMULET_STRENGTH_DAMAGE_PCT = 140;
 /** Percent of full frost applied per 100% of target max hit points dealt (frost amulet, approximation). */
 const AMULET_FROST_ON_HIT_PCT = 150;
 /**
- * The poison vial, our item and our balance: a blow's poison adds less than the strength amulet's share
- * of the same blow and comes a little late. A survivor of an even field battle strikes 2 to 7 blows with
+ * The poison vial, our item and our balance: a blow's poison adds a little damage late, and halves what the
+ * victim's potions and balms give while it works. A survivor of an even field battle strikes 2 to 7 blows with
  * a long sword or a spear, up to 19 with a short sword, and looses 20 to 40 arrows from a long bow and
  * 35 to 105 from a short one, so a vial outlasts many melees but only a few battles of a bowman.
  */
 const POISON_VIAL_USES = 100;
-const POISON_ON_HIT = { damagePct: 35, seconds: 4 } as const;
+const POISON_ON_HIT = { damagePct: 35, seconds: 4, healingPct: 50 } as const;
 
 /**
  * The healing balm, our item and our balance: cheap to make and slow, so it heals between fights
@@ -208,14 +208,15 @@ const AGILITY_EFFECT = { seconds: 30, dodgeChancePct: 70, hasteSeconds: 10, walk
 const BEER_SIPS = 3;
 const BEER_COMPANY_HOLD_SECONDS = 600;
 
-/** The shots a jar of Greek fire lights, one use each; our balance. */
-const GREEK_FIRE_SHOTS = 30;
+/** The shots a jar of Greek fire lights, one use each; our balance. A bowman looses about 28 in an even
+ *  battle, so a jar lasts two. */
+const GREEK_FIRE_SHOTS = 60;
 
 /**
  * The throwing javelin, our item and our balance. A soldier who carries it throws at an enemy 3 to 7 map
  * points off, outside his own weapon's reach, then waits before the next throw. One javelin in a slot is
- * three throws. Its blow sits between the wooden and the iron spear on cloth and leather and at the
- * wooden spear's on metal; the sounds are the spear's on a body and an arrow's on the ground.
+ * three throws. Its blow sits between the wooden and the iron spear, on metal too, where one javelin does
+ * not kill a man alone; the sounds are the spear's on a body and an arrow's on the ground.
  */
 const JAVELIN_THROWS = 3;
 const JAVELIN_THROWN = {
@@ -225,38 +226,33 @@ const JAVELIN_THROWN = {
   speed: 6,
   munitionType: MUNITION_JAVELIN,
   cooldownSeconds: 10,
-  damage: { 0: 3000, 1: 1500, 2: 1900, 3: 750, 4: 750, 6: 125, 7: 400, 8: 2250, 9: 3000 },
+  damage: { 0: 3300, 1: 1650, 2: 2100, 3: 1400, 4: 1400, 6: 125, 7: 400, 8: 2475, 9: 3300 },
   hitSounds: { 0: 68, 1: 68, 2: 68, 3: 68, 4: 68, 6: 70, 7: 72 },
   missSounds: { 1: 78, 2: 79, 3: 77, 4: 79, 5: 77, 6: 79, 7: 79, 8: 79, 9: 77, 10: 77 },
 } as const;
 
 /**
- * The throwing axe, our item and our balance: a lighter, quicker throw than the javelin, meant to catch a
- * fleeing bowman. A soldier who carries it throws at an enemy 2 to 6 map points off, outside his own
- * weapon's reach, waits 4 seconds before the next throw, and one axe in a slot is eight throws. Its blow is
- * about a quarter of the javelin's on every armor; its sounds are the javelin's.
+ * The throwing axe, our item and our balance: a lighter throw than the javelin, meant to open a fight and
+ * to catch whoever flees. A soldier who carries it throws at an enemy 2 to 6 map points off, outside his own
+ * weapon's reach, and one axe in a slot is six throws. Its blow is about a third of the javelin's on every
+ * armor; its sounds are the javelin's.
  *
- * Every hit on a survivor stuns him for {@link THROWING_AXE_STUN_SECONDS}, then roots him to the spot,
- * counted from the hit: for {@link THROWING_AXE_ROOT_SECONDS} he takes no walking step, though he still
- * strikes, shoots and works where he stands. The root is long enough for the thrower, from the far end of
- * the band, to walk up and land his first blow on a bowman who walks straight away. Measured headless on
- * real content with one axe and the Viking wooden and iron spear and short and long sword soldiers, each
- * 6 map points behind a walking bowman: the hit lands 27 ticks in, and the first blow, with no swing
- * missing, 75 to 82 ticks after it (the iron spear's), 6.8 seconds. The root adds one second and rounds up.
+ * Every hit on a survivor stuns him for {@link THROWING_AXE_STUN_SECONDS}, what the thrower needs to walk up:
+ * a short sword strikes within it, a long sword or a spear up to a second and a half later, mostly still on a
+ * man who has only just set off. The wait between two throws is longer, so one man never holds another
+ * without end.
  */
-const THROWING_AXE_THROWS = 8;
-const THROWING_AXE_STUN_SECONDS = 2;
-const THROWING_AXE_ROOT_SECONDS = 8;
+const THROWING_AXE_THROWS = 6;
+const THROWING_AXE_STUN_SECONDS = 4;
 const THROWING_AXE_THROWN = {
   clip: 'axe',
   minRange: 2,
   maxRange: 6,
   speed: 6,
   munitionType: MUNITION_THROWING_AXE,
-  cooldownSeconds: 4,
+  cooldownSeconds: 6,
   stunSeconds: THROWING_AXE_STUN_SECONDS,
-  rootSeconds: THROWING_AXE_ROOT_SECONDS,
-  damage: { 0: 750, 1: 375, 2: 475, 3: 190, 4: 190, 6: 30, 7: 100, 8: 560, 9: 750 },
+  damage: { 0: 1100, 1: 560, 2: 700, 3: 380, 4: 380, 6: 30, 7: 100, 8: 825, 9: 1100 },
   hitSounds: JAVELIN_THROWN.hitSounds,
   missSounds: JAVELIN_THROWN.missSounds,
 } as const;

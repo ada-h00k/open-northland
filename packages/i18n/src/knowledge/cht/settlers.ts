@@ -331,13 +331,8 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:throwing_axe|飛斧]]，持續{{throwingAxe.stun}}秒；[[good:amulet_crithit|精準護符]]的暴擊，持續{{amulet.stunSeconds}}秒',
               ],
               [
-                '[[state:rooted|定身]]',
-                '無法行走，但仍可在原地戰鬥和工作。',
-                '[[good:throwing_axe|飛斧]]，持續{{throwingAxe.root}}秒',
-              ],
-              [
                 '[[state:poisoned|中毒]]',
-                '在{{poison.seconds}}秒內，再失去該次攻擊傷害的{{poison.pct}}%。',
+                '在{{poison.seconds}}秒內，再失去該次攻擊傷害的{{poison.pct}}%，藥水和藥膏的治療減少{{poison.healingLostPct}}%。',
                 '埃及人的[[good:poison|毒藥]]',
               ],
               [
@@ -805,7 +800,7 @@ export const SETTLERS: ArticleGroup = {
           h: '毒藥',
         },
         {
-          p: '[[good:poison|毒藥]]是放在行囊中的一瓶毒，可用於{{poison.uses}}次帶毒攻擊。每一次傷到人或動物的攻擊和箭矢都會在其體內留下毒：目標在{{poison.seconds}}秒內再次失去該次攻擊傷害的{{poison.pct}}%。後續攻擊會疊加毒量，並把全部毒量重新分攤到{{poison.seconds}}秒內。這比[[good:amulet_strength|力量護符]]的加成少，而且來得慢；目標被殺時尚未生效的毒會作廢。毒可以致死。箭矢在射出時取毒，因此射空就浪費了。毒藥對建築、柵欄和載具無效。只有埃及人能製作毒藥：他們的[[job:druid|德魯伊]]在[[building:work_druid_01|二級鍊金小屋]]中用{{poison.water}}份[[good:water|水]]、{{poison.mushroom}}份[[good:mushroom|蘑菇]]、{{poison.herb}}份[[good:herb|草藥]]和{{poison.crockery}}份[[good:crockery|陶器]]熬製一瓶。任何民族都可以儲存和攜帶得到的毒藥。助手的毒藥開關會讓士兵依武器順序去領取；不製作毒藥的民族在倉庫裡至少有一瓶時才會看到這個開關。',
+          p: '[[good:poison|毒藥]]是放在行囊中的一瓶毒，可用於{{poison.uses}}次帶毒攻擊。每一次傷到人或動物的攻擊和箭矢都會在其體內留下毒：目標在{{poison.seconds}}秒內再次失去該次攻擊傷害的{{poison.pct}}%。後續攻擊會疊加毒量，並把全部毒量重新分攤到{{poison.seconds}}秒內。這比[[good:amulet_strength|力量護符]]的加成少，而且來得慢；目標被殺時尚未生效的毒會作廢。毒發作期間，[[good:potion_heal_big|治療藥水]]和[[good:balm_heal|治療藥膏]]對目標的治療減少{{poison.healingLostPct}}%。毒可以致死。箭矢在射出時取毒，因此射空就浪費了。毒藥對建築、柵欄和載具無效。只有埃及人能製作毒藥：他們的[[job:druid|德魯伊]]在[[building:work_druid_01|二級鍊金小屋]]中用{{poison.water}}份[[good:water|水]]、{{poison.mushroom}}份[[good:mushroom|蘑菇]]、{{poison.herb}}份[[good:herb|草藥]]和{{poison.crockery}}份[[good:crockery|陶器]]熬製一瓶。任何民族都可以儲存和攜帶得到的毒藥。助手的毒藥開關會讓士兵依武器順序去領取；不製作毒藥的民族在倉庫裡至少有一瓶時才會看到這個開關。',
         },
         {
           h: '同時佩戴',

@@ -362,13 +362,8 @@ export const SETTLERS: ArticleGroup = {
                 'Ein [[good:throwing_axe|Wurfbeil]] für {{throwingAxe.stun}} s, ein kritischer Treffer mit dem [[good:amulet_crithit|Trefferamulett]] für {{amulet.stunSeconds}} s',
               ],
               [
-                '[[state:rooted|Festgehalten]]',
-                'Er kann nicht gehen, kämpft und arbeitet aber an Ort und Stelle.',
-                'Ein [[good:throwing_axe|Wurfbeil]] für {{throwingAxe.root}} s',
-              ],
-              [
                 '[[state:poisoned|Vergiftet]]',
-                'Er verliert in {{poison.seconds}} s noch einmal {{poison.pct}}% des Schadens dieses Hiebs.',
+                'Er verliert in {{poison.seconds}} s noch einmal {{poison.pct}}% des Schadens dieses Hiebs, und Tränke und Balsam heilen ihn um {{poison.healingLostPct}}% weniger.',
                 '[[good:poison|Gift]] der Ägypter',
               ],
               [
@@ -909,7 +904,7 @@ export const SETTLERS: ArticleGroup = {
           h: 'Gift',
         },
         {
-          p: '[[good:poison|Gift]] ist ein Fläschchen in der Tasche, das für {{poison.uses}} vergiftete Hiebe reicht. Jeder Hieb und jeder Pfeil, der einen Menschen oder ein Tier verwundet, hinterlässt Gift: Der Getroffene verliert {{poison.pct}}% des Schadens dieses Hiebs noch einmal über {{poison.seconds}} s. Weitere Hiebe legen ihr Gift dazu und verteilen alles erneut auf {{poison.seconds}} s. Das ist weniger, als das [[good:amulet_strength|Stärkeamulett]] gibt, und es kommt verzögert; Gift, das ein Getöteter noch nicht aufgenommen hatte, verfällt. An Gift kann man sterben. Ein Pfeil nimmt sein Gift beim Abschuss, ein Fehlschuss verschwendet es also. Gebäuden, Palisaden und Fahrzeugen schadet Gift nicht. Nur die Ägypter stellen es her: Ihr [[job:druid|Druide]] braut eines in der [[building:work_druid_01|Alchemistenhütte (Stufe 2)]] aus {{poison.water}} [[good:water|Wasser]], {{poison.mushroom}} [[good:mushroom|Pilzen]], {{poison.herb}} [[good:herb|Kräutern]] und {{poison.crockery}} [[good:crockery|Geschirr]]. Jedes Volk kann Gift lagern und tragen, das es erbeutet hat. Der Schalter Gift des Assistenten schickt die Soldaten in der Reihenfolge ihrer Waffen danach; ein Volk, das es nicht herstellt, sieht den Schalter, sobald es eines im Lager hat.',
+          p: '[[good:poison|Gift]] ist ein Fläschchen in der Tasche, das für {{poison.uses}} vergiftete Hiebe reicht. Jeder Hieb und jeder Pfeil, der einen Menschen oder ein Tier verwundet, hinterlässt Gift: Der Getroffene verliert {{poison.pct}}% des Schadens dieses Hiebs noch einmal über {{poison.seconds}} s. Weitere Hiebe legen ihr Gift dazu und verteilen alles erneut auf {{poison.seconds}} s. Das ist weniger, als das [[good:amulet_strength|Stärkeamulett]] gibt, und es kommt verzögert; Gift, das ein Getöteter noch nicht aufgenommen hatte, verfällt. Solange das Gift wirkt, heilen ein [[good:potion_heal_big|Heiltrank]] und ein [[good:balm_heal|Heilbalsam]] den Getroffenen um {{poison.healingLostPct}}% weniger. An Gift kann man sterben. Ein Pfeil nimmt sein Gift beim Abschuss, ein Fehlschuss verschwendet es also. Gebäuden, Palisaden und Fahrzeugen schadet Gift nicht. Nur die Ägypter stellen es her: Ihr [[job:druid|Druide]] braut eines in der [[building:work_druid_01|Alchemistenhütte (Stufe 2)]] aus {{poison.water}} [[good:water|Wasser]], {{poison.mushroom}} [[good:mushroom|Pilzen]], {{poison.herb}} [[good:herb|Kräutern]] und {{poison.crockery}} [[good:crockery|Geschirr]]. Jedes Volk kann Gift lagern und tragen, das es erbeutet hat. Der Schalter Gift des Assistenten schickt die Soldaten in der Reihenfolge ihrer Waffen danach; ein Volk, das es nicht herstellt, sieht den Schalter, sobald es eines im Lager hat.',
         },
         {
           h: 'Mehrere zugleich',

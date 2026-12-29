@@ -123,7 +123,7 @@ export const plContent = {
     amulet_wanderer:
       'Kto go nosi, nie głodnieje i nie męczy się, także w pracy i w drodze. Amulet robi Mincerz w Mennicy. Nigdy się nie zużywa.',
     poison:
-      'Warzy ją tylko egipski Druid. Każdy celny cios i strzał noszącego zatruwa: trafiony jeszcze przez kilka sekund traci zdrowie. Na budynki i pojazdy nie działa.',
+      'Warzy ją tylko egipski Druid. Każdy celny cios i strzał noszącego zatruwa: trafiony jeszcze przez kilka sekund traci zdrowie, a mikstury i balsam leczą go wtedy słabiej. Na budynki i pojazdy nie działa.',
     beer: 'Warzą je tylko Frankowie. Po łyku Towarzystwo przez dłuższy czas nie spada, więc osadnik rzadziej odchodzi od pracy, żeby porozmawiać. Żołnierze go nie piją.',
     greek_fire:
       'Robi go tylko bizantyjski Druid. Łucznik i kusznik, którzy go noszą, strzelają płonącymi strzałami: mocniej ranią ludzi, a jeszcze bardziej niszczą budynki i pojazdy. Jest też potrzebny do Bizantyjskiej Katapulty.',
@@ -132,7 +132,7 @@ export const plContent = {
     javelin:
       'Wykuwa go tylko saraceński Kowal. Żołnierz rzuca nim w ludzi i zwierzęta, zanim ruszy do walki wręcz. Rani bardzo mocno, ale starcza tylko na kilka rzutów.',
     throwing_axe:
-      'Wykuwa go tylko Kowal Wikingów. Żołnierz rzuca nim w ludzi i zwierzęta, zanim ruszy do walki wręcz. Trafiony jest ogłuszony, a potem przez kilka sekund nie może ruszyć się z miejsca.',
+      'Wykuwa go tylko Kowal Wikingów. Żołnierz rzuca nim w ludzi i zwierzęta, zanim ruszy do walki wręcz. Trafiony przez kilka sekund stoi ogłuszony.',
     goats:
       'Hodują je tylko Saraceni. Dają skórę i mięso, ale niczego nie ciągną. Dzikie Kozy przejmuje saraceński Zwiadowca.',
     camels:
@@ -334,7 +334,7 @@ export const plContent = {
     'throwing-axe': {
       title: 'Toporek',
       summary:
-        'Wikingowie z mieczem i włócznią rzucają Toporkiem w łuczników wroga: trafiony stoi ogłuszony i przykuty do miejsca, a rzucający podchodzi i zadaje cios, choćby łucznik uciekał. Niżej kilku niesie Oszczep i Toporek.',
+        'Wikingowie z mieczem i włócznią rzucają Toporkiem w łuczników wroga: trafiony stoi ogłuszony, a rzucający podchodzi i zadaje cios, choćby łucznik uciekał. Niżej kilku niesie Oszczep i Toporek.',
     },
     'melee-chase': {
       title: 'Pościg wręcz',
@@ -770,7 +770,7 @@ export const plContent = {
     'burning-shots': {
       title: 'Płonące pociski',
       summary:
-        'Czterech łuczników z ogniem greckim w torbie strzela płonącymi strzałami: strzały niosą płomień i zadają o jedną czwartą więcej obrażeń ludziom i o połowę więcej budynkom i pojazdom, a tam, gdzie chybią, zostaje krótki ogień. Zwykła katapulta ciska zwykłe kamienie w chatę. Niżej bizantyjska katapulta ciska płonące: kamień wybucha ogniem na drugiej chacie i zostawia pożar, który przez dziesięć sekund pali każdego, kto w nim stoi. Jeszcze niżej leżą sterty od jednego do pięciu dzbanów ognia greckiego obok naczyń i mikstur oraz bizantyjska i wikińska chatka alchemika: tylko bizantyjska przyjmuje drewno, na ogień grecki.',
+        'Czterech łuczników z ogniem greckim w torbie strzela płonącymi strzałami: strzały niosą płomień i zadają o jedną czwartą więcej obrażeń ludziom i dwa razy więcej budynkom i pojazdom, a tam, gdzie chybią, zostaje krótki ogień. Zwykła katapulta ciska zwykłe kamienie w chatę. Niżej bizantyjska katapulta ciska płonące: kamień wybucha ogniem na drugiej chacie i zostawia pożar, który przez dziesięć sekund pali każdego, kto w nim stoi. Jeszcze niżej leżą sterty od jednego do pięciu dzbanów ognia greckiego obok naczyń i mikstur oraz bizantyjska i wikińska chatka alchemika: tylko bizantyjska przyjmuje drewno, na ogień grecki.',
     },
     'vehicle-catapult': {
       title: 'Katapulta',
@@ -1041,7 +1041,7 @@ export const plContent = {
     'settler-effects': {
       title: 'Stany osadników',
       summary:
-        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: przykuty, zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamyka żołnierz pod Boską Opieką.',
+        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamyka żołnierz pod Boską Opieką.',
       stages: {
         row: 'Rząd',
         chill: 'Schłodź ponownie',

@@ -535,13 +535,9 @@ export const plGame = {
         title: 'Ogłuszony',
         text: 'Nie może się ruszać ani walczyć.',
       },
-      rooted: {
-        title: 'Przykuty',
-        text: 'Nie może chodzić, ale walczy i pracuje w miejscu.',
-      },
       poisoned: {
         title: 'Zatruty',
-        text: 'Traci {hp} Zdrowia na sekundę.',
+        text: 'Traci {hp} Zdrowia na sekundę. Mikstury i balsam leczą go o {pct}% słabiej.',
       },
       burning: {
         title: 'W ogniu',
@@ -1241,12 +1237,12 @@ export const plGame = {
       agilityRanged: 'nie dla łuczników i kuszników',
       thrown: 'Rzucany we wroga przed starciem',
       stun: 'Ogłusza trafionego na {seconds} s',
-      root: 'Przykuwa trafionego do miejsca na {seconds} s',
       aim: 'Celność większa o {points} pkt proc. niż z łuku',
       companyHold: 'Wstrzymuje spadek towarzystwa na {minutes} min',
       uses: 'Łyków: {count}',
       throws: 'Rzutów: {count}',
       poison: 'Zatruwa: {pct}% obrażeń ciosu jeszcze raz w ciągu {seconds} s',
+      poisonHealing: 'Mikstury i balsam leczą zatrutego o {pct}% słabiej',
       doses: 'Zatrutych ciosów: {count}',
       shots: 'Strzał: {count}',
       mend: 'Leczy {pct}% zdrowia w ciągu {seconds} s',
@@ -1918,7 +1914,7 @@ export const plGame = {
         },
         giveThrowingAxes: {
           label: 'Toporki',
-          tip: 'Żołnierze z mieczem lub włócznią biorą Toporek z magazynu i rzucają nim, zanim ruszą do walki wręcz. Trafiony stoi ogłuszony i przykuty do miejsca. Łucznicy biorą go dopiero, gdy włączysz ich broń na liście.',
+          tip: 'Żołnierze z mieczem lub włócznią biorą Toporek z magazynu i rzucają nim, zanim ruszą do walki wręcz. Trafiony stoi ogłuszony. Łucznicy biorą go dopiero, gdy włączysz ich broń na liście.',
         },
         givePoison: {
           label: 'Trucizna',

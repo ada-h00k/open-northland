@@ -30,7 +30,7 @@ const THROWER_X = 3;
  *  it after a miss. */
 const TARGET_AHEAD_CELLS = 3;
 const FLEEING_AHEAD_CELLS = 2;
-/** Where a fleeing bowman walks to, at the map's far side, and the cell he never gets past while the roots
+/** Where a fleeing bowman walks to, at the map's far side, and the cell he never gets past while the stuns
  *  hold him for the blows. */
 const FLIGHT_X = 34;
 const HELD_SHORT_X = FLIGHT_X / 2;
@@ -95,8 +95,8 @@ export function fleeingLanesOf(sim: Simulation): readonly FleeingLane[] {
 
 /**
  * Viking soldiers with throwing axes against Frank long bowmen who never shoot back, a lane each. A bowman
- * stands or walks away; every axe that strikes stuns him and roots him to the spot, so the thrower walks up
- * and lands his blow. The last lanes carry a javelin as well and throw both, each on its own wait.
+ * stands or walks away; every axe that strikes stuns him, so the thrower walks up and lands his blow. The
+ * last lanes carry a javelin as well and throw both, each on its own wait.
  */
 export const throwingAxeScene: SceneDefinition = {
   id: 'throwing-axe',
@@ -123,7 +123,7 @@ export const throwingAxeScene: SceneDefinition = {
         casts.get(sim)?.targets.every((e) => sim.world.get(e, Health).hitpoints < ENDURANCE) ?? false,
     },
     {
-      label: 'no bowman walking away gets far: the roots hold him for the blows',
+      label: 'no bowman walking away gets far: the stuns hold him for the blows',
       predicate: (sim) =>
         casts
           .get(sim)

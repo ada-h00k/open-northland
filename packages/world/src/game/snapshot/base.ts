@@ -124,14 +124,17 @@ export function poisonOf(e: SnapshotEntity): { perSecond: number } | undefined {
   return perSecond !== undefined ? { perSecond } : undefined;
 }
 
-/** The hitpoints a second a healing balm gives back to a body (`Mending`). */
+/** The hitpoints a second a healing balm gives back to a body (`Mending`), less in a poisoned one. */
 export function mendingOf(e: SnapshotEntity): { perSecond: number } | undefined {
   const held = e.components.Mending as { pending?: unknown; secondsLeft?: unknown } | undefined;
   const pending = num(held?.pending);
   const secondsLeft = num(held?.secondsLeft);
-  return pending !== undefined && secondsLeft !== undefined
-    ? { perSecond: components.mendingPerSecond({ pending, secondsLeft }) }
-    : undefined;
+  if (pending === undefined || secondsLeft === undefined) return undefined;
+  const perSecond = components.mendingPerSecond({ pending, secondsLeft });
+  const healingPct = num((e.components.Poison as { healingPct?: unknown } | undefined)?.healingPct);
+  return {
+    perSecond: healingPct === undefined ? perSecond : components.healedUnderPoison(perSecond, healingPct),
+  };
 }
 
 /**

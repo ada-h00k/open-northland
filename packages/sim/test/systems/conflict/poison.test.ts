@@ -28,7 +28,7 @@ const STRIKER_PLAYER = 0;
 const VICTIM_PLAYER = 1;
 const VIAL = 999;
 const VIAL_USES = 4;
-const DOSE: EquipPoison = { damagePct: 50, seconds: 4 };
+const DOSE: EquipPoison = { damagePct: 50, seconds: 4, healingPct: 50 };
 const POOL = 10_000;
 const BLOW = 200;
 /** What the blow leaves in an unarmored body under {@link DOSE}. */
@@ -162,8 +162,8 @@ describe('poison', () => {
     // Left a tick after a beat, as most poison is.
     sim.step();
     const before = sim.world.get(survivor, Health).hitpoints;
-    poison(sim.world, survivor, BLOW_POISON, DOSE.seconds, striker, STRIKER_PLAYER);
-    poison(sim.world, doomed, BLOW_POISON, DOSE.seconds, striker, STRIKER_PLAYER);
+    poison(sim.world, survivor, BLOW_POISON, DOSE, striker, STRIKER_PLAYER);
+    poison(sim.world, doomed, BLOW_POISON, DOSE, striker, STRIKER_PLAYER);
     // The poisoner need not live to see it.
     sim.world.destroy(striker);
 

@@ -124,7 +124,7 @@ export const itContent = {
     amulet_wanderer:
       'Chi lo porta non ha mai fame né si stanca, nemmeno al lavoro e in viaggio. Lo fa il coniatore nella Zecca. Non si consuma mai.',
     poison:
-      'Lo prepara solo il druido egizio. Ogni colpo e ogni tiro andato a segno di chi lo porta avvelena: la vittima continua a perdere salute per qualche secondo. A edifici e veicoli non fa nulla.',
+      'Lo prepara solo il druido egizio. Ogni colpo e ogni tiro andato a segno di chi lo porta avvelena: la vittima continua a perdere salute per qualche secondo, e intanto pozioni e balsamo la curano di meno. A edifici e veicoli non fa nulla.',
     beer: 'La producono solo i Franchi. Dopo un sorso la socialità non cala per un bel po’, così il colono lascia meno spesso il lavoro per parlare con qualcuno. I soldati non la bevono.',
     greek_fire:
       'Lo prepara solo il druido bizantino. Arcieri e balestrieri che lo portano tirano frecce infuocate, che feriscono di più le persone e danneggiano ancora di più edifici e veicoli. Serve anche per la Catapulta bizantina.',
@@ -133,7 +133,7 @@ export const itContent = {
     javelin:
       'Lo forgia solo il fabbro saraceno. Un soldato lo lancia contro persone e animali prima del corpo a corpo. Ferisce molto gravemente, ma basta solo per pochi lanci.',
     throwing_axe:
-      'La forgia solo il fabbro dei Vichinghi. Un soldato la lancia contro persone e animali prima del corpo a corpo. Chi viene colpito resta stordito e poi per qualche secondo non può spostarsi.',
+      'La forgia solo il fabbro dei Vichinghi. Un soldato la lancia contro persone e animali prima del corpo a corpo. Chi viene colpito resta stordito per qualche secondo.',
     goats:
       'Le allevano solo i Saraceni. Danno cuoio e carne, ma non trainano nulla. Un esploratore saraceno reclama le capre selvatiche.',
     camels:
@@ -337,7 +337,7 @@ export const itContent = {
     'throwing-axe': {
       title: 'Ascia da lancio',
       summary:
-        "Vichinghi con spada e lancia lanciano Asce da lancio sugli arcieri nemici: il colpito resta stordito e inchiodato sul posto mentre il lanciatore si avvicina e colpisce, anche se l'arciere si allontana. Sotto, alcuni portano sia un Giavellotto sia un'Ascia da lancio.",
+        "Vichinghi con spada e lancia lanciano Asce da lancio sugli arcieri nemici: il colpito resta stordito mentre il lanciatore si avvicina e colpisce, anche se l'arciere si allontana. Sotto, alcuni portano sia un Giavellotto sia un'Ascia da lancio.",
     },
     'melee-chase': {
       title: 'Inseguimento in mischia',
@@ -775,7 +775,7 @@ export const itContent = {
     'burning-shots': {
       title: 'Colpi infuocati',
       summary:
-        "Quattro arcieri con il fuoco greco nella borsa tirano frecce infuocate: portano una fiamma, fanno un quarto di danno in più alle persone e la metà in più a edifici e veicoli, e dove mancano resta un breve fuoco. La catapulta normale lancia pietre normali contro una capanna. Più in basso una catapulta bizantina lancia pietre infuocate: la pietra esplode in una palla di fuoco su una seconda capanna e lascia un fuoco che per dieci secondi brucia chiunque vi stia dentro. Ancora più in basso ci sono mucchi da una a cinque giare di fuoco greco accanto a stoviglie e pozioni, e una capanna dell'alchimista bizantina e una vichinga: solo quella bizantina accetta legna, per il fuoco greco.",
+        "Quattro arcieri con il fuoco greco nella borsa tirano frecce infuocate: portano una fiamma, fanno un quarto di danno in più alle persone e il doppio a edifici e veicoli, e dove mancano resta un breve fuoco. La catapulta normale lancia pietre normali contro una capanna. Più in basso una catapulta bizantina lancia pietre infuocate: la pietra esplode in una palla di fuoco su una seconda capanna e lascia un fuoco che per dieci secondi brucia chiunque vi stia dentro. Ancora più in basso ci sono mucchi da una a cinque giare di fuoco greco accanto a stoviglie e pozioni, e una capanna dell'alchimista bizantina e una vichinga: solo quella bizantina accetta legna, per il fuoco greco.",
     },
     'vehicle-catapult': {
       title: 'Catapulta',
@@ -1050,7 +1050,7 @@ export const itContent = {
     'settler-effects': {
       title: 'Stati dei coloni',
       summary:
-        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c'è un fabbro senza Religione. Nella seconda fila ci sono un uomo inchiodato, uno avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce. Chiude la fila un soldato sotto la Cura Divina.",
+        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c'è un fabbro senza Religione. Nella seconda fila ci sono un uomo avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce. Chiude la fila un soldato sotto la Cura Divina.",
       stages: {
         row: 'La fila',
         chill: 'Raffredda di nuovo',

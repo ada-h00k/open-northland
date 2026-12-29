@@ -541,13 +541,9 @@ export const itGame = {
         title: 'Stordito',
         text: 'Non può muoversi né combattere.',
       },
-      rooted: {
-        title: 'Inchiodato',
-        text: 'Non può camminare, ma combatte e lavora sul posto.',
-      },
       poisoned: {
         title: 'Avvelenato',
-        text: 'Perde {hp} di Salute al secondo.',
+        text: 'Perde {hp} di Salute al secondo. Pozioni e balsamo lo curano il {pct}% in meno.',
       },
       burning: {
         title: 'Tra le fiamme',
@@ -1277,12 +1273,12 @@ export const itGame = {
       agilityRanged: 'non per arcieri e balestrieri',
       thrown: 'Lanciato sul nemico che si avvicina',
       stun: 'Stordisce il colpito per {seconds} s',
-      root: 'Inchioda il colpito sul posto per {seconds} s',
       aim: "Mira migliore di {points} punti percentuali rispetto all'arco",
       companyHold: 'Blocca il bisogno di compagnia per {minutes} min',
       uses: '{count} sorsi',
       throws: '{count} lanci',
       poison: 'Avvelena: {pct}% del colpo di nuovo in {seconds} s',
+      poisonHealing: 'Pozioni e balsamo curano l’avvelenato il {pct}% in meno',
       doses: 'Colpi avvelenati: {count}',
       shots: '{count} tiri',
       mend: 'Cura il {pct}% di salute in {seconds} s',
@@ -1964,7 +1960,7 @@ export const itGame = {
         },
         giveThrowingAxes: {
           label: 'Asce da lancio',
-          tip: "I soldati con spada o lancia prendono un'Ascia da lancio dal magazzino e la lanciano prima del corpo a corpo. Chi viene colpito resta stordito e inchiodato sul posto. Gli arcieri ne prendono una solo se attivi la loro arma nella lista.",
+          tip: "I soldati con spada o lancia prendono un'Ascia da lancio dal magazzino e la lanciano prima del corpo a corpo. Chi viene colpito resta stordito. Gli arcieri ne prendono una solo se attivi la loro arma nella lista.",
         },
         givePoison: {
           label: 'Veleno',

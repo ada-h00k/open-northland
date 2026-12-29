@@ -1,6 +1,7 @@
 import {
   AttackOrder,
   Engagement,
+  isHeldFast,
   type March,
   Owner,
   PathFollow,
@@ -17,7 +18,6 @@ import type { BattleFront } from '../../conflict/battle-alert.js';
 import { SIGHT_RADIUS_NODES } from '../../conflict/target-ranges.js';
 import type { SystemContext } from '../../context.js';
 import { hasBodyCollision } from '../collision/owned-fighters.js';
-import { isHeldInPlace } from '../nav-state.js';
 import {
   emptyWalkStepModifiers,
   FULL_STEP_PENALTY_PCT,
@@ -114,7 +114,7 @@ export class MarchTraffic {
       about.push(e);
       return;
     }
-    if (isHeldInPlace(world, e, ctx.tick)) return;
+    if (isHeldFast(world, e)) return;
     const { nodes } = world.get(e, PathRoute);
     const passage = this.passageOf(world, e, nodes[follow.index - 1], nodes[follow.index], march);
     if (passage === undefined) return;

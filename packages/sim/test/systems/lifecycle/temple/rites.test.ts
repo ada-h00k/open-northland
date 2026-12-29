@@ -512,8 +512,8 @@ describe('callRite - a rite works for its owner everywhere', () => {
     call(sim, 'divineCare');
     sim.step();
     const deadly = HUMAN_HITPOINTS * 2;
-    poison(sim.world, poisoned, deadly, 1, null, RIVAL);
-    const dose = { damagePct: 50, seconds: 4 };
+    const dose = { damagePct: 50, seconds: 4, healingPct: 50 };
+    poison(sim.world, poisoned, deadly, { ...dose, seconds: 1 }, null, RIVAL);
     const shot = { damage: deadly, side: RIVAL, poison: dose };
     resolveCombatHit(sim.world, ctxOf(sim), rival, struck, shot, [], 'projectile');
     run(sim, 2 * dose.seconds);
