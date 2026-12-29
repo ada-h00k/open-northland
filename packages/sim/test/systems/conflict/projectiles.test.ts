@@ -651,21 +651,26 @@ describe('projectiles - frozen flight chord + on-contact damage', () => {
 });
 
 describe('projectiles - aim', () => {
-  it("a hero shoots true however green, where a novice strays, but not through another's sandstorm", () => {
-    const SHOOTER_SEAT = 0;
+  it('a hero shoots true however green, where a novice strays, but not through a sandstorm of another nation', () => {
     const aims = (jobType: number, stormOf?: number) => {
       const sim = new Simulation({ seed: 1, content: content(), map: grassMap(28, 3) });
       const shooter = fighterAt(sim, 0, 1, VIKING, jobType);
       if (jobType === HERO) makeHeroOf(sim.world, sim.content, shooter, HERO);
       fighterAt(sim, 9, 1, FRANK, IDLE);
       if (stormOf !== undefined) {
-        sim.world.add(shooter, Owner, { player: SHOOTER_SEAT });
         sim.world.add(sim.world.create(), Sandstorm, {
-          player: stormOf,
+          player: 0,
+          tribe: stormOf,
           hx: 18,
           hy: 2,
+          fromHx: 18,
+          fromHy: 2,
           toHx: 18,
           toHy: 2,
+          legFrom: 0,
+          legUntil: AIM_SAMPLE_TICKS * 2,
+          wanderRadius: 0,
+          wanderPace: 60,
           radius: 6,
           coreRadius: 6,
           startedAt: 0,
@@ -674,7 +679,7 @@ describe('projectiles - aim', () => {
           walkPacePct: 100,
           attackPacePct: 100,
           shotLossPct: 50,
-          ownLossPct: 0,
+          kin: { walkPacePct: 100, attackPacePct: 100, shotLossPct: 0 },
         });
       }
       const seen = new Set<Entity>();
@@ -695,8 +700,8 @@ describe('projectiles - aim', () => {
     expect(hero.length).toBeGreaterThan(AIM_MIN_SHOTS);
     expect(hero.every((off) => !off)).toBe(true);
     expect(aims(ARCHER).some((off) => off)).toBe(true);
-    expect(aims(HERO, SHOOTER_SEAT + 1).some((off) => off)).toBe(true);
-    expect(aims(HERO, SHOOTER_SEAT).every((off) => !off)).toBe(true);
+    expect(aims(HERO, FRANK).some((off) => off)).toBe(true);
+    expect(aims(HERO, VIKING).every((off) => !off)).toBe(true);
   });
 });
 

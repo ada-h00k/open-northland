@@ -1,4 +1,4 @@
-import type { ContentSet, SandstormPower } from '@open-northland/data';
+import { type ContentSet, hexDistanceBetween, type SandstormPower } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   actionPacePct,
@@ -26,11 +26,14 @@ import {
   TICKS_PER_SECOND,
 } from '../../../src/index.js';
 import { positionOfNode } from '../../../src/nav/halfcell.js';
+import { stormCentreAt } from '../../../src/systems/conflict/storm-hold.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
+/** The nation of the house that calls the storms, and another. */
 const VIKING = 1;
+const FRANK = 2;
 const WOODCUTTER = 1;
 const SOLDIER = 31;
 const SAWMILL = 2;
@@ -50,12 +53,11 @@ const POWER: SandstormPower = {
   walkPacePct: 50,
   attackPacePct: 40,
   shotLossPct: 100,
-  driftPoints: 0,
-  ownLossPct: 50,
+  kin: { walkPacePct: 80, attackPacePct: 70, shotLossPct: 20 },
+  wanderRadius: 0,
+  wanderPace: 120,
 };
 const FULL_PACE = 100;
-/** What the storm leaves its caller's own men of their paces: they lose half of what the others do. */
-const OWN_PACE = { walk: 75, attack: 70 } as const;
 /** The storm's centre, the edge of its reach on the row, and how far off its caller's fighter may stand. */
 const CENTRE = 40;
 const EDGE = CENTRE + POWER.radius;
@@ -70,8 +72,8 @@ function stormContent(power = POWER): ContentSet {
   };
 }
 
-function fresh(power = POWER): Simulation {
-  return new Simulation({ seed: 1, content: stormContent(power), map: MAP });
+function fresh(power = POWER, map = MAP): Simulation {
+  return new Simulation({ seed: 1, content: stormContent(power), map });
 }
 
 function chargedHouse(sim: Simulation, amount = POWER.chargeFull): Entity {
@@ -84,12 +86,12 @@ function chargedHouse(sim: Simulation, amount = POWER.chargeFull): Entity {
   return e;
 }
 
-function person(sim: Simulation, hx: number, player: number, jobType = SOLDIER, row = ROW): Entity {
+function person(sim: Simulation, hx: number, player: number, jobType = SOLDIER, tribe = FRANK): Entity {
   const e = sim.world.create();
   const sated = fx.fromInt(0);
-  sim.world.add(e, Position, positionOfNode(hx, row));
+  sim.world.add(e, Position, positionOfNode(hx, ROW));
   addPerson(sim.world, e, {
-    tribe: VIKING,
+    tribe,
     jobType,
     hunger: sated,
     fatigue: sated,
@@ -105,9 +107,6 @@ function call(sim: Simulation, building: Entity, x = CENTRE, player = CALLER): v
   sim.enqueue(playerCommand(player, { kind: 'callSandstorm', building, x, y: ROW }));
   sim.step();
 }
-
-/** How far the drifting storm goes: its core comes over who stood just out of its reach. */
-const DRIFT = 10;
 
 /** The storm looks who stands in it twice a second, so its grip is felt within this many ticks. */
 const FELT_TICKS = TICKS_PER_SECOND / 2;
@@ -179,21 +178,63 @@ describe('callSandstorm', () => {
   });
 });
 
-it('names the seats a drifting storm comes over only on its way or at its end', () => {
-  const drift = 2 * POWER.radius;
-  const sim = fresh({ ...POWER, driftPoints: drift });
+it('names a seat its storm may yet wander over', () => {
+  const sim = fresh({ ...POWER, wanderRadius: 10 });
   const house = chargedHouse(sim);
   person(sim, CENTRE, CALLER);
-  // Five rows off the middle of the way, past the reach of a storm at either end of it.
-  person(sim, CENTRE + drift / 2, RIVAL, SOLDIER, ROW + 5);
-  person(sim, EDGE + drift - 1, BYSTANDER);
+  person(sim, EDGE + 10, RIVAL);
+  person(sim, EDGE + 11, BYSTANDER);
   call(sim, house);
   const called = sim.events.current().filter((event) => event.kind === 'sandstormCalled');
-  expect(called).toEqual([expect.objectContaining({ seats: [CALLER, RIVAL, BYSTANDER] })]);
+  expect(called).toEqual([expect.objectContaining({ seats: [CALLER, RIVAL] })]);
 });
 
 describe('a sandstorm', () => {
-  it('slows every fighter under it, its caller’s own less, and nobody else', () => {
+  it('holds the fighters of the nation that called it by their own grip, whoever they fight for', () => {
+    const sim = fresh();
+    const house = chargedHouse(sim);
+    const kin = [CALLER, RIVAL].map((player) => person(sim, CENTRE, player, SOLDIER, VIKING));
+    raise(sim, house);
+    for (const e of kin) {
+      expect(actionPacePct(sim.world, e, 'walk')).toBe(POWER.kin.walkPacePct);
+      expect(actionPacePct(sim.world, e, 'attack')).toBe(POWER.kin.attackPacePct);
+      expect(sim.world.get(e, SandBlown).shotLossPct).toBe(POWER.kin.shotLossPct);
+    }
+  });
+
+  it('wanders at random within its radius of the spot it was called on, at its pace', () => {
+    const wanderRadius = 20;
+    const seconds = 60;
+    const wayOf = (seed: number) => {
+      const power = { ...POWER, wanderRadius, seconds };
+      const sim = new Simulation({ seed, content: stormContent(power), map: grassNodeMap(128, 64) });
+      person(sim, CENTRE, CALLER);
+      call(sim, chargedHouse(sim));
+      sim.run(POWER.gatherSeconds * TICKS_PER_SECOND);
+      const way: { hx: number; hy: number }[] = [];
+      for (let second = 0; second < seconds; second++) {
+        const storm = sim.world.get(storms(sim)[0] as Entity, Sandstorm);
+        way.push(stormCentreAt(storm, sim.tick));
+        sim.run(TICKS_PER_SECOND);
+      }
+      return way;
+    };
+    const way = wayOf(1);
+    const off = way.map(({ hx, hy }) => hexDistanceBetween(hx, hy, CENTRE, ROW));
+    const steps = way.slice(1).map((to, i) => {
+      const from = way[i] ?? to;
+      return hexDistanceBetween(from.hx, from.hy, to.hx, to.hy);
+    });
+    expect(Math.max(...off)).toBeLessThanOrEqual(wanderRadius);
+    expect(Math.max(...off)).toBeGreaterThan(wanderRadius / 2);
+    // Two points a second, and a point more where the row's half column rounds.
+    expect(Math.max(...steps)).toBeLessThanOrEqual(POWER.wanderPace / 60 + 1);
+    expect(steps.reduce((sum, step) => sum + step, 0)).toBeGreaterThan(seconds);
+    expect(wayOf(1)).toEqual(way);
+    expect(wayOf(2)).not.toEqual(way);
+  });
+
+  it('slows every fighter under it, whatever his side, and nobody else', () => {
     const sim = fresh();
     const house = chargedHouse(sim);
     const own = person(sim, CENTRE, CALLER);
@@ -201,19 +242,18 @@ describe('a sandstorm', () => {
     const outside = person(sim, EDGE + 4, RIVAL);
     const civilian = person(sim, CENTRE - 2, RIVAL, WOODCUTTER);
     raise(sim, house);
-    expect(actionPacePct(sim.world, rival, 'walk')).toBe(POWER.walkPacePct);
-    expect(actionPacePct(sim.world, rival, 'attack')).toBe(POWER.attackPacePct);
-    expect(actionPacePct(sim.world, own, 'walk')).toBe(OWN_PACE.walk);
-    expect(actionPacePct(sim.world, own, 'attack')).toBe(OWN_PACE.attack);
-    for (const e of [own, rival]) expect(actionPacePct(sim.world, e, 'work')).toBe(FULL_PACE);
+    for (const e of [own, rival]) {
+      expect(actionPacePct(sim.world, e, 'walk')).toBe(POWER.walkPacePct);
+      expect(actionPacePct(sim.world, e, 'attack')).toBe(POWER.attackPacePct);
+      expect(actionPacePct(sim.world, e, 'work')).toBe(FULL_PACE);
+    }
     for (const e of [outside, civilian]) expect(actionPacePct(sim.world, e, 'walk')).toBe(FULL_PACE);
   });
 
   it('takes less and less of the pace from its core out to its edge', () => {
     const sim = fresh();
     const house = chargedHouse(sim);
-    person(sim, CENTRE, CALLER);
-    const row = Array.from({ length: POWER.radius + 2 }, (_, step) => person(sim, CENTRE + step, RIVAL));
+    const row = Array.from({ length: POWER.radius + 2 }, (_, step) => person(sim, CENTRE + step, CALLER));
     raise(sim, house);
     const paces = row.map((e) => actionPacePct(sim.world, e, 'walk'));
     expect(new Set(paces.slice(0, POWER.coreRadius + 1))).toEqual(new Set([POWER.walkPacePct]));
@@ -254,21 +294,9 @@ describe('a sandstorm', () => {
     expect(sim.world.has(stayer, SandBlown)).toBe(false);
   });
 
-  it('drifts away from its house while it blows, over those ahead and off those behind', () => {
-    const sim = fresh({ ...POWER, driftPoints: DRIFT });
-    const house = chargedHouse(sim);
-    person(sim, CENTRE, CALLER);
-    const behind = person(sim, CENTRE - POWER.radius, RIVAL);
-    const ahead = person(sim, CENTRE + POWER.radius + 2, RIVAL);
-    raise(sim, house);
-    expect(sim.world.has(behind, SandBlown)).toBe(true);
-    sim.run((POWER.seconds - 1) * TICKS_PER_SECOND);
-    expect(sim.world.has(behind, SandBlown)).toBe(false);
-    expect(actionPacePct(sim.world, ahead, 'walk')).toBe(POWER.walkPacePct);
-  });
-
   it('blows on through a save, and the charge its house gathers with it', () => {
-    const sim = fresh();
+    const wandering = { ...POWER, wanderRadius: 6 };
+    const sim = fresh(wandering);
     const house = chargedHouse(sim);
     person(sim, CENTRE, CALLER);
     person(sim, CENTRE + 2, RIVAL);
@@ -277,7 +305,7 @@ describe('a sandstorm', () => {
     sim.run(TICKS_PER_SECOND);
     const saved = serializeSaveGame(exportSaveGame(sim, {}));
     const restored = restoreSimulation(parseSaveGame(JSON.parse(saved)), {
-      content: stormContent(),
+      content: stormContent(wandering),
       map: MAP,
     });
     const past = POWER.seconds * TICKS_PER_SECOND;

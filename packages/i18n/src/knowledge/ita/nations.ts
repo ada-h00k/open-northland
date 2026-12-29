@@ -191,32 +191,38 @@ export const NATIONS: ArticleGroup = {
         { h: 'Cosa fa la tempesta' },
         {
           table: {
-            head: ['Agisce su', 'Effetto'],
+            head: ['Agisce su', 'Egizi', 'Altri combattenti'],
             rows: [
-              ['Passo dei combattenti', '{{storm.walk}}% più lento, i tuoi {{storm.ownWalk}}%'],
-              ['Attacchi dei combattenti', '{{storm.attack}}% più lenti, i tuoi {{storm.ownAttack}}%'],
+              ['Passo', '{{storm.kinWalk}}% più lento', '{{storm.walk}}% più lento'],
+              ['Attacchi', '{{storm.kinAttack}}% più lenti', '{{storm.attack}}% più lenti'],
               [
                 'Frecce, Giavellotti e Asce da lancio',
-                'il {{storm.shots}}% manca il bersaglio, dei tuoi il {{storm.ownShots}}%, anche quelli di eroi e torri',
-              ],
-              [
-                'Durata',
-                'prende forza per {{storm.gather}} s, poi soffia al massimo per {{storm.seconds}} s',
-              ],
-              [
-                'Movimento',
-                'parte quando soffia al massimo e si allontana dalla Piramide di {{storm.drift}} esagoni',
-              ],
-              [
-                'Raggio',
-                'piena forza fino a {{storm.core}} esagoni dal centro, poi più debole, svanisce a {{storm.radius}} esagoni',
+                'il {{storm.kinShots}}% manca il bersaglio',
+                'il {{storm.shots}}% manca il bersaglio',
               ],
             ],
           },
         },
         {
+          table: {
+            head: ['Proprietà', 'Valore'],
+            rows: [
+              [
+                'Durata',
+                'prende forza per {{storm.gather}} s, poi soffia al massimo per {{storm.seconds}} s',
+              ],
+              [
+                'Raggio',
+                'piena forza fino a {{storm.core}} esagoni dal centro, poi più debole, svanisce a {{storm.radius}} esagoni',
+              ],
+              ['Movimento', 'vaga a caso, al più a {{storm.wander}} esagoni dal punto scelto'],
+            ],
+          },
+        },
+        {
           list: [
-            'La tempesta rallenta i tuoi combattenti meno degli altri, quelli di un alleato quanto i nemici. I civili non rallentano.',
+            'Conta il popolo del combattente, non chi serve: gli Egizi di un nemico rallentano come i tuoi. I civili non rallentano.',
+            'Il vento devia allo stesso modo le frecce di eroi e torri.',
             'Le pietre delle catapulte non le devia.',
             'Due tempeste nello stesso punto non sono più forti di una. Chi esce dalla tempesta riprende il suo passo.',
           ],
@@ -225,7 +231,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Puoi avere una sola Piramide. La scopre un [[job:druid|druido]] dopo {{storm.works}} lavori, e l’insediamento deve avere già il suo primo sacerdote.',
-            'Posti di lavoro: sacerdote ({{storm.priests}}) e [[job:carrier|trasportatore]]. Quando la carica è piena, il sacerdote non brucia Olio.',
+            'Ci lavorano {{storm.priests}} sacerdoti e un [[job:carrier|trasportatore]]. Quando la carica è piena, non bruciano Olio.',
           ],
         },
       ],

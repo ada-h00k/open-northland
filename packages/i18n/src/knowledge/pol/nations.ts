@@ -191,26 +191,35 @@ export const NATIONS: ArticleGroup = {
         { h: 'Co robi burza' },
         {
           table: {
-            head: ['Na co działa', 'Skutek'],
+            head: ['Na co działa', 'Egipcjanie', 'Inni wojownicy'],
             rows: [
-              ['Chód wojowników', 'o {{storm.walk}}% wolniejszy, twoich o {{storm.ownWalk}}%'],
-              ['Ataki wojowników', 'o {{storm.attack}}% wolniejsze, twoich o {{storm.ownAttack}}%'],
+              ['Chód', 'wolniejszy o {{storm.kinWalk}}%', 'wolniejszy o {{storm.walk}}%'],
+              ['Ataki', 'wolniejsze o {{storm.kinAttack}}%', 'wolniejsze o {{storm.attack}}%'],
               [
                 'Strzały, Oszczepy i Toporki',
-                '{{storm.shots}}% leci obok celu, twoich {{storm.ownShots}}%, także strzały bohaterów i wież',
-              ],
-              ['Czas', 'rozpędza się {{storm.gather}} s, potem {{storm.seconds}} s wieje z pełną siłą'],
-              ['Ruch', 'rusza z pełną siłą i oddala się od Piramidy o {{storm.drift}} hexów'],
-              [
-                'Zasięg',
-                'pełna siła do {{storm.core}} hexów od środka, dalej słabnie, na {{storm.radius}} hexach zanika',
+                '{{storm.kinShots}}% leci obok celu',
+                '{{storm.shots}}% leci obok celu',
               ],
             ],
           },
         },
         {
+          table: {
+            head: ['Cecha', 'Wartość'],
+            rows: [
+              ['Czas', 'rozpędza się {{storm.gather}} s, potem {{storm.seconds}} s wieje z pełną siłą'],
+              [
+                'Zasięg',
+                'pełna siła do {{storm.core}} hexów od środka, dalej słabnie, na {{storm.radius}} hexach zanika',
+              ],
+              ['Ruch', 'krąży w losowych kierunkach, najwyżej {{storm.wander}} hexów od wskazanego miejsca'],
+            ],
+          },
+        },
+        {
           list: [
-            'Twoich wojowników burza spowalnia mniej niż obcych, a wojowników sojusznika tak samo jak wrogów. Cywilów nie spowalnia.',
+            'Liczy się nacja wojownika, a nie to, komu służy: Egipcjan wroga burza spowalnia tak samo jak twoich. Cywilów nie spowalnia.',
+            'Strzały bohaterów i wież wiatr znosi tak samo.',
             'Kamieni z katapult nie znosi.',
             'Dwie burze w jednym miejscu nie działają mocniej. Kto wyjdzie z burzy, odzyskuje tempo.',
           ],
@@ -219,7 +228,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Możesz mieć tylko jedną Piramidę. Odkrywa ją [[job:druid|Druid]] po {{storm.works}} pracach, a osada musi mieć już pierwszego Kapłana.',
-            'Miejsca pracy: Kapłan ({{storm.priests}}) i [[job:carrier|Tragarz]]. Gdy ładunek jest pełny, Kapłan nie spala Oliwy.',
+            'Pracuje w niej {{storm.priests}} Kapłanów i [[job:carrier|Tragarz]]. Gdy ładunek jest pełny, nie spalają Oliwy.',
           ],
         },
       ],

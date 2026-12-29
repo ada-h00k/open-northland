@@ -22,7 +22,7 @@ export interface DrawnSandstorm {
   /** The half-cell node nearest its centre. */
   readonly hx: number;
   readonly hy: number;
-  /** The nodes it drifts between, and the share of the way its centre has gone. */
+  /** The nodes of the leg it wanders, and the share of it its centre has gone. */
   readonly from: StormNode;
   readonly to: StormNode;
   readonly gone: number;
@@ -38,10 +38,12 @@ export interface DrawnSandstorm {
 }
 
 interface StormState {
-  readonly hx?: unknown;
-  readonly hy?: unknown;
+  readonly fromHx?: unknown;
+  readonly fromHy?: unknown;
   readonly toHx?: unknown;
   readonly toHy?: unknown;
+  readonly legFrom?: unknown;
+  readonly legUntil?: unknown;
   readonly radius?: unknown;
   readonly coreRadius?: unknown;
   readonly startedAt?: unknown;
@@ -57,13 +59,16 @@ function windBlown(age: number, gather: number): number {
 }
 
 function stormOf(entity: EntitySnapshot, renderTime: number): DrawnSandstorm | null {
-  const { hx, hy, toHx, toHy, radius, coreRadius, startedAt, fullAt, until } = (entity.components.Sandstorm ??
-    {}) as StormState;
+  const state = (entity.components.Sandstorm ?? {}) as StormState;
+  const { fromHx, fromHy, toHx, toHy, legFrom, legUntil, radius, coreRadius, startedAt, fullAt, until } =
+    state;
   if (
-    typeof hx !== 'number' ||
-    typeof hy !== 'number' ||
+    typeof fromHx !== 'number' ||
+    typeof fromHy !== 'number' ||
     typeof toHx !== 'number' ||
     typeof toHy !== 'number' ||
+    typeof legFrom !== 'number' ||
+    typeof legUntil !== 'number' ||
     typeof radius !== 'number' ||
     typeof coreRadius !== 'number' ||
     typeof startedAt !== 'number' ||
@@ -75,12 +80,13 @@ function stormOf(entity: EntitySnapshot, renderTime: number): DrawnSandstorm | n
   const gather = fullAt - startedAt;
   const left = (until - renderTime) / (STORM_SETTLE_SECONDS * TICKS_PER_SECOND);
   // The sim's own path (`stormCentreAt`), between its ticks too.
-  const gone = until > fullAt ? Math.min(1, Math.max(0, renderTime - fullAt) / (until - fullAt)) : 0;
+  const leg = legUntil - legFrom;
+  const gone = leg > 0 ? Math.min(1, Math.max(0, renderTime - legFrom) / leg) : 1;
   return {
     id: entity.id,
-    hx: Math.round(lerp(hx, toHx, gone)),
-    hy: Math.round(lerp(hy, toHy, gone)),
-    from: { hx, hy },
+    hx: Math.round(lerp(fromHx, toHx, gone)),
+    hy: Math.round(lerp(fromHy, toHy, gone)),
+    from: { hx: fromHx, hy: fromHy },
     to: { hx: toHx, hy: toHy },
     gone,
     radius,
@@ -102,7 +108,7 @@ export function sandstormsOf(snapshot: WorldSnapshot, renderTime: number): reado
 }
 
 /** The share of a storm's core in sight, read at its centre and halfway to the core's edge on four sides, so the
- *  weather's sand thins out as the storm drifts out of sight. */
+ *  weather's sand thins out as the storm wanders out of sight. */
 export function stormInSight(
   { hx, hy, radius, core }: Pick<DrawnSandstorm, 'hx' | 'hy' | 'radius' | 'core'>,
   sees: (hx: number, hy: number) => boolean,

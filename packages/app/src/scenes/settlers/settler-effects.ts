@@ -87,7 +87,10 @@ const STORM = {
   walkPacePct: 50,
   attackPacePct: 50,
   shotLossPct: 50,
-  ownLossPct: 70,
+  kin: { walkPacePct: 65, attackPacePct: 65, shotLossPct: 35 },
+  // It stays over him.
+  wanderRadius: 0,
+  wanderPace: 60,
 } as const;
 /** The share of a blow a body no longer raging takes: all of it. */
 const FULL_DAMAGE_PCT = 100;
@@ -230,9 +233,13 @@ function buildSecondRow(sim: Simulation): SecondRow {
     player: HUMAN_PLAYER,
     hx: eye.hx,
     hy: eye.hy,
-    // It stays over him.
+    tribe: undefined,
+    fromHx: eye.hx,
+    fromHy: eye.hy,
     toHx: eye.hx,
     toHy: eye.hy,
+    legFrom: tick,
+    legUntil: until,
     startedAt: tick,
     fullAt: tick,
     until,

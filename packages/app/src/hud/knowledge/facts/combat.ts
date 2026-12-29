@@ -566,17 +566,9 @@ const stormBatch = (base: KnowledgeBase) => {
   return recipe === undefined || units === undefined ? undefined : { recipe, units };
 };
 
-/** How much of a pace the storm takes in its core, in percent. */
-const stormSlowedPct = (base: KnowledgeBase, pace: 'walkPacePct' | 'attackPacePct'): number | undefined => {
-  const pct = stormPower(base)?.[pace];
-  return pct === undefined ? undefined : PERCENT - pct;
-};
-
-const ownStormLoss = (base: KnowledgeBase, lossPct: number | undefined): number | undefined => {
-  const power = stormPower(base);
-  if (power === undefined || lossPct === undefined) return undefined;
-  return systems.ownStormLossPct(lossPct, power.ownLossPct);
-};
+/** How much slower than the full pace `pacePct` is, in percent. */
+const slowedPct = (pacePct: number | undefined): number | undefined =>
+  pacePct === undefined ? undefined : PERCENT - pacePct;
 
 /** The sandstorm and the house that calls it. */
 export const STORM_FACTS: Readonly<Record<string, Fact>> = {
@@ -599,12 +591,12 @@ export const STORM_FACTS: Readonly<Record<string, Fact>> = {
   'storm.near': whole((base) => stormPower(base)?.callRadius),
   'storm.gather': whole((base) => stormPower(base)?.gatherSeconds),
   'storm.seconds': whole((base) => stormPower(base)?.seconds),
-  'storm.drift': whole((base) => stormPower(base)?.driftPoints),
+  'storm.wander': whole((base) => stormPower(base)?.wanderRadius),
   'storm.shots': whole((base) => stormPower(base)?.shotLossPct),
-  'storm.walk': whole((base) => stormSlowedPct(base, 'walkPacePct')),
-  'storm.attack': whole((base) => stormSlowedPct(base, 'attackPacePct')),
-  // The same of the fighters of the player who called it.
-  'storm.ownShots': whole((base) => ownStormLoss(base, stormPower(base)?.shotLossPct)),
-  'storm.ownWalk': whole((base) => ownStormLoss(base, stormSlowedPct(base, 'walkPacePct'))),
-  'storm.ownAttack': whole((base) => ownStormLoss(base, stormSlowedPct(base, 'attackPacePct'))),
+  'storm.walk': whole((base) => slowedPct(stormPower(base)?.walkPacePct)),
+  'storm.attack': whole((base) => slowedPct(stormPower(base)?.attackPacePct)),
+  // The same of the fighters of the nation that calls it.
+  'storm.kinShots': whole((base) => stormPower(base)?.kin.shotLossPct),
+  'storm.kinWalk': whole((base) => slowedPct(stormPower(base)?.kin.walkPacePct)),
+  'storm.kinAttack': whole((base) => slowedPct(stormPower(base)?.kin.attackPacePct)),
 };

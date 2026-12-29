@@ -31,8 +31,8 @@ const AMBIENT_LEVEL_STEP = 1 / 32;
 
 /** A sandstorm's strength moves the field in steps of this share, for the same reason. */
 const STORM_STRENGTH_STEP = 1 / 8;
-/** A drifting storm moves the field in steps of this many half-cell nodes, for the same reason. */
-const STORM_DRIFT_STEP = 4;
+/** A wandering storm moves the field in steps of this many half-cell nodes, for the same reason. */
+const STORM_WANDER_STEP = 4;
 const stepped = (value: number, step: number): number => Math.round(value / step) * step;
 const NO_STORMS: readonly StormSand[] = [];
 
@@ -107,8 +107,8 @@ export function createWeatherFeed(
     setStorms(blowing) {
       const next = blowing.map((storm) => ({
         ...storm,
-        hx: stepped(storm.hx, STORM_DRIFT_STEP),
-        hy: stepped(storm.hy, STORM_DRIFT_STEP),
+        hx: stepped(storm.hx, STORM_WANDER_STEP),
+        hy: stepped(storm.hy, STORM_WANDER_STEP),
         strength: stepped(storm.strength, STORM_STRENGTH_STEP),
       }));
       const key = next

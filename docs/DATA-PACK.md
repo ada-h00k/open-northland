@@ -174,19 +174,21 @@ The pack's goods differ from the original's too:
   with art of its own. `houseEnablesHouse 57 11` opens the hive with it, beside the hive's own
   `toBuildHouseNeed*` rows, which wait for the baker's cookies.
 - Every nation has a priest (job 59 `priest`), whose trade its druid opens after 5 works of alchemy
-  (`needforjob 59 5 57`) and who blesses in the temple. In Egypt one also works in the pyramid (house type
-  60 `work pyramid`, the record `egypt pyramid`), each batch one holy oil turned into one `wrath_of_set`
-  (good 82) by action 99, a clip of 600 ticks. That good never lies on a shelf: it charges the house. The
+  (`needforjob 59 5 57`) and who blesses in the temple. In Egypt up to three also work in the pyramid (house
+  type 60 `work pyramid`, the record `egypt pyramid`), each batch one holy oil turned into one `wrath_of_set`
+  (good 82) by action 99, a clip of 1500 ticks. That good never lies on a shelf: it charges the house. The
   house waits for the good's discovery, by a druid with 40 works (`needforgood 82 40 57`, `jobEnablesGood 30
   82`). A charge asks nothing more of its makers, so any priest works there and the school has no course in it.
 - A `[logichousetype]` record may carry two keys of ours. `logicmaxperplayer <n>` is the most houses of the
   type a seat owns at once, sites included. `logicsandstorm <charge good> <full charge> <radius> <core
-  radius> <call radius> <gather seconds> <seconds> <walk pct> <attack pct> <shot loss pct> <drift> <own loss
-  pct>` lets the seat call a sandstorm once the house has made a full charge of the good, within the call
-  radius of one of its fighters. The storm gathers strength, then blows in full for its seconds while it moves
-  its drift, in map points, straight away from the house: within the core radius of its centre fighters walk
-  and strike at those shares of their pace and that share of the arrows misses, and from there to the radius
-  the storm takes less and less. The caller's own fighters take only the own loss share of all that.
+  radius> <call radius> <gather seconds> <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin
+  attack pct> <kin shot loss pct> <wander radius> <wander pace>` lets the seat call a sandstorm once the house
+  has made a full charge of the good, within the call radius of one of its fighters. The storm gathers
+  strength, then blows in full for its seconds while its centre wanders at random, no further than the wander
+  radius off the chosen spot and as many map points a minute as the pace says. Within the core radius of the
+  centre, in map points, every seat's fighters walk and strike at those shares of their pace and that share of
+  the arrows misses, and from there to the radius the storm takes less and less. The kin numbers hold for the
+  fighters of the house's own nation, whoever they fight for.
 - A `[goodtype]` record may carry `tribeProductionInputGoods <tribe> <goods...>` after its
   `productionInputGoods`: the input goods a house of that nation makes it from in place of the shared
   ones, each good named once per unit. The wanderer's amulet has one for the Saracens and one for the

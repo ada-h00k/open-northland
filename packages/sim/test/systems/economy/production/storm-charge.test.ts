@@ -22,8 +22,9 @@ const POWER: SandstormPower = {
   walkPacePct: 50,
   attackPacePct: 50,
   shotLossPct: 50,
-  driftPoints: 0,
-  ownLossPct: 100,
+  kin: { walkPacePct: 50, attackPacePct: 50, shotLossPct: 50 },
+  wanderRadius: 0,
+  wanderPace: 60,
 };
 const LOGS = 6;
 /** Longer than the whole charge takes, the operator's trips to his seat included. */

@@ -1535,7 +1535,7 @@ export const enGame = {
     sandstorm: {
       name: 'Sandstorm',
       call: 'Choose where it strikes',
-      hint: 'Fighters in its reach walk {walk}% and attack {attack}% slower, and the wind blows {shots}% of the arrows off their mark. On ours it acts more weakly, at {own}% of that strength. The nearer its edge, the weaker it is. It gathers strength for {gather} s, then blows in full for {seconds} s and moves {drift} hexes on, away from the Pyramid. The chosen spot must lie within {near} hexes of one of our fighters.',
+      hint: 'Fighters in its reach walk {walk}% and attack {attack}% slower, and the wind blows {shots}% of their arrows off the mark. Egyptians, ours and others’, walk {kinWalk}% and attack {kinAttack}% slower, and the wind blows off {kinShots}% of their arrows. The nearer its edge, the weaker it is. It gathers strength for {gather} s, then blows in full for {seconds} s and wanders at random, at most {wander} hexes from the chosen spot. That spot must lie within {near} hexes of one of our fighters.',
       charging: 'Charged: {pct}%',
       ready: 'Ready to be called',
       notice: 'Called by {player}',

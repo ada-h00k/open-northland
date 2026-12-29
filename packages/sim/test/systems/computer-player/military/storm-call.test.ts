@@ -48,8 +48,9 @@ const POWER: SandstormPower = {
   walkPacePct: 50,
   attackPacePct: 50,
   shotLossPct: 50,
-  driftPoints: 0,
-  ownLossPct: 100,
+  kin: { walkPacePct: 50, attackPacePct: 50, shotLossPct: 50 },
+  wanderRadius: 0,
+  wanderPace: 60,
 };
 
 function stormContent(): ContentSet {
@@ -116,23 +117,30 @@ it.each([
 });
 
 it('keeps it while another storm blows there now, wherever that was called', () => {
-  const callsBeside = (calledOn: number, driftedTo: number): number => {
+  const callsBeside = (calledOn: number, wanderedTo: number): number => {
     const fight = battle(STORM_BATTLE_FOES, STORM_BATTLE_FOES);
     fight.sim.world.add(fight.sim.world.create(), Sandstorm, {
       player: RIVAL,
+      tribe: undefined,
       hx: calledOn,
       hy: ROW,
-      toHx: driftedTo,
+      fromHx: calledOn,
+      fromHy: ROW,
+      toHx: wanderedTo,
       toHy: ROW,
-      startedAt: -100,
-      fullAt: -100,
-      until: 0,
+      legFrom: 0,
+      legUntil: 0,
+      wanderRadius: 2 * POWER.radius,
+      wanderPace: POWER.wanderPace,
+      startedAt: 0,
+      fullAt: 0,
+      until: 100,
       radius: POWER.radius,
       coreRadius: POWER.coreRadius,
       walkPacePct: 50,
       attackPacePct: 50,
       shotLossPct: 50,
-      ownLossPct: 100,
+      kin: POWER.kin,
     });
     return orders(fight).length;
   };

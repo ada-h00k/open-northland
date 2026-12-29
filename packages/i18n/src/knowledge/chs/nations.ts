@@ -189,23 +189,28 @@ export const NATIONS: ArticleGroup = {
         { h: '沙尘暴的效果' },
         {
           table: {
-            head: ['影响', '效果'],
+            head: ['影响', '埃及人', '其他战士'],
             rows: [
-              ['战士行走', '慢{{storm.walk}}%，你的战士慢{{storm.ownWalk}}%'],
-              ['战士攻击', '慢{{storm.attack}}%，你的战士慢{{storm.ownAttack}}%'],
-              [
-                '箭、标枪和飞斧',
-                '{{storm.shots}}%会偏离目标，你的只有{{storm.ownShots}}%，英雄和箭塔射出的也一样',
-              ],
+              ['行走', '慢{{storm.kinWalk}}%', '慢{{storm.walk}}%'],
+              ['攻击', '慢{{storm.kinAttack}}%', '慢{{storm.attack}}%'],
+              ['箭、标枪和飞斧', '{{storm.kinShots}}%会偏离目标', '{{storm.shots}}%会偏离目标'],
+            ],
+          },
+        },
+        {
+          table: {
+            head: ['项目', '说明'],
+            rows: [
               ['时间', '先用{{storm.gather}}秒积蓄力量，再全力肆虐{{storm.seconds}}秒'],
-              ['移动', '达到全力后开始移动，朝远离金字塔的方向前进{{storm.drift}}格'],
               ['范围', '距中心{{storm.core}}格以内效果最强，再往外减弱，到{{storm.radius}}格处消失'],
+              ['移动', '随机游走，距所选地点最远{{storm.wander}}格'],
             ],
           },
         },
         {
           list: [
-            '沙尘暴对你自己战士的减速比对别人小，对盟友的战士则与敌人相同。平民不会变慢。',
+            '看的是战士的民族，而不是他为谁而战：敌方的埃及人与你的埃及人受到同样的减速。平民不会变慢。',
+            '英雄和箭塔射出的箭同样会被吹偏。',
             '投石机的石弹不受影响。',
             '两场沙尘暴叠在一处，效果不会更强。离开沙尘暴的人会恢复速度。',
           ],
@@ -214,7 +219,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             '你只能拥有一座金字塔。[[job:druid|德鲁伊]]完成{{storm.works}}次工作后解锁它，而且聚落里必须已有第一位祭司。',
-            '工作岗位：祭司（{{storm.priests}}）和[[job:carrier|搬运工]]。充满后，祭司不再燃烧油。',
+            '里面有{{storm.priests}}名祭司和一名[[job:carrier|搬运工]]工作。充满后，祭司不再燃烧油。',
           ],
         },
       ],

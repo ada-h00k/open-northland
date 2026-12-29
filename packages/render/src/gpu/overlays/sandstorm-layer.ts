@@ -88,7 +88,7 @@ export class SandstormLayer {
     const at = stormEllipse(storm);
     const { viewport, elevation } = frame;
     const { from, to } = storm;
-    // Between the lifts of its ends, so the hills it crosses do not shake it.
+    // Between the lifts of the leg's ends, so the hills it crosses do not shake it.
     const lift = lerp(elevation.liftAtNode(from.hx, from.hy), elevation.liftAtNode(to.hx, to.hy), storm.gone);
     const y = at.y - lift;
     const seen =

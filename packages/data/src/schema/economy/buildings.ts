@@ -96,12 +96,22 @@ export const BUILDING_KIND = {
 } as const;
 export type BuildingKind = (typeof BUILDING_KIND)[keyof typeof BUILDING_KIND];
 
+/** What a sandstorm in full force leaves a fighter: the paces he walks and strikes at, and the share of his
+ *  shots it blows off their mark. */
+const stormGrip = {
+  walkPacePct: z.number().int().min(1).max(100),
+  attackPacePct: z.number().int().min(1).max(100),
+  /** The share of the shots that leave from it, cross it or come down in it that miss their mark. */
+  shotLossPct: z.number().int().min(0).max(100),
+};
+export const StormGrip = z.strictObject(stormGrip);
+export type StormGrip = z.infer<typeof StormGrip>;
+
 /**
  * The sandstorm a house calls up once its workers have filled its charge. It gathers for `gatherSeconds`,
- * then blows for `seconds` while it drifts `driftPoints` straight away from the house: within `coreRadius` of
- * its centre a fighter walks and strikes at these paces and the wind takes its share of the shots; from there
- * to `radius` the storm takes less and less. The caller's own fighters lose only `ownLossPct` of all that.
- * Our rule.
+ * then blows for `seconds` while it wanders at random: within `coreRadius` of its centre it holds every
+ * fighter, whatever his side, in full, and from there to `radius` less and less. The fighters of the house's
+ * own nation, whoever they fight for, know such storms and lose only what `kin` says. Our rule.
  */
 export const SandstormPower = z.strictObject({
   /** The good a finished batch adds to the charge. It never lies on a shelf: one of the house's recipes
@@ -119,14 +129,12 @@ export const SandstormPower = z.strictObject({
   gatherSeconds: z.number().int().nonnegative(),
   /** Game seconds at full strength. */
   seconds: z.number().int().positive(),
-  walkPacePct: z.number().int().min(1).max(100),
-  attackPacePct: z.number().int().min(1).max(100),
-  /** The share of the shots that leave from it, cross it or come down in it that miss their mark. */
-  shotLossPct: z.number().int().min(0).max(100),
-  /** Map points it travels while it blows at full strength. */
-  driftPoints: z.number().int().nonnegative(),
-  /** The share of what the storm takes that it takes of the caller's own fighters. */
-  ownLossPct: z.number().int().min(0).max(100),
+  ...stormGrip,
+  kin: StormGrip,
+  /** How far off the chosen point its centre may wander, in map points. */
+  wanderRadius: z.number().int().nonnegative(),
+  /** Map points its centre wanders in a game minute. */
+  wanderPace: z.number().int().positive(),
 });
 export type SandstormPower = z.infer<typeof SandstormPower>;
 
@@ -250,7 +258,8 @@ export const BuildingType = z.strictObject({
    *  absent, any number. */
   maxPerPlayer: z.number().int().positive().optional(),
   /** `logicsandstorm <charge good> <full charge> <radius> <core radius> <call radius> <gather seconds>
-   *  <seconds> <walk pct> <attack pct> <shot loss pct> <drift> <own loss pct>`. */
+   *  <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin attack pct> <kin shot loss pct>
+   *  <wander radius> <wander pace>`. */
   sandstorm: SandstormPower.optional(),
   /** The trade this house runs instead of a craft; absent for every other house. */
   market: Market.optional(),

@@ -191,29 +191,35 @@ export const NATIONS: ArticleGroup = {
         { h: 'What the storm does' },
         {
           table: {
-            head: ['Acts on', 'Effect'],
+            head: ['Acts on', 'Egyptians', 'Other fighters'],
             rows: [
-              ['Fighters’ walk', '{{storm.walk}}% slower, yours {{storm.ownWalk}}%'],
-              ['Fighters’ attacks', '{{storm.attack}}% slower, yours {{storm.ownAttack}}%'],
+              ['Walk', '{{storm.kinWalk}}% slower', '{{storm.walk}}% slower'],
+              ['Attacks', '{{storm.kinAttack}}% slower', '{{storm.attack}}% slower'],
               [
                 'Arrows, Javelins and Throwing Axes',
-                '{{storm.shots}}% fly past the target, yours {{storm.ownShots}}%, those of heroes and towers too',
-              ],
-              ['Time', 'gathers strength for {{storm.gather}} s, then blows in full for {{storm.seconds}} s'],
-              [
-                'Movement',
-                'sets out once it blows in full and moves {{storm.drift}} hexes away from the Pyramid',
-              ],
-              [
-                'Reach',
-                'in full up to {{storm.core}} hexes from the centre, weaker past that, gone at {{storm.radius}} hexes',
+                '{{storm.kinShots}}% fly past the target',
+                '{{storm.shots}}% fly past the target',
               ],
             ],
           },
         },
         {
+          table: {
+            head: ['Property', 'Value'],
+            rows: [
+              ['Time', 'gathers strength for {{storm.gather}} s, then blows in full for {{storm.seconds}} s'],
+              [
+                'Reach',
+                'in full up to {{storm.core}} hexes from the centre, weaker past that, gone at {{storm.radius}} hexes',
+              ],
+              ['Movement', 'wanders at random, at most {{storm.wander}} hexes from the chosen spot'],
+            ],
+          },
+        },
+        {
           list: [
-            'The storm slows your own fighters less than the others, and an ally’s as much as an enemy’s. Civilians are not slowed.',
+            'The nation of a fighter counts, not whom he serves: an enemy’s Egyptians are slowed as yours are. Civilians are not slowed.',
+            'The arrows of heroes and towers are blown off just the same.',
             'Catapult stones fly on.',
             'Two storms in one place are no stronger than one. Whoever leaves the storm regains his pace.',
           ],
@@ -222,7 +228,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'You can have only one Pyramid. A [[job:druid|Druid]] discovers it after {{storm.works}} works, and the settlement must already have its first Priest.',
-            'Places of work: Priest ({{storm.priests}}) and [[job:carrier|Carrier]]. Once the charge is full, the Priest burns no Oil.',
+            '{{storm.priests}} Priests and a [[job:carrier|Carrier]] work there. Once the charge is full, they burn no Oil.',
           ],
         },
       ],

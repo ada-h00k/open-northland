@@ -191,32 +191,41 @@ export const NATIONS: ArticleGroup = {
         { h: 'Was der Sturm bewirkt' },
         {
           table: {
-            head: ['Betrifft', 'Wirkung'],
+            head: ['Betrifft', 'Ägypter', 'Andere Kämpfer'],
             rows: [
-              ['Gang der Kämpfer', '{{storm.walk}}% langsamer, deine {{storm.ownWalk}}%'],
-              ['Angriffe der Kämpfer', '{{storm.attack}}% langsamer, deine {{storm.ownAttack}}%'],
+              ['Gang', '{{storm.kinWalk}}% langsamer', '{{storm.walk}}% langsamer'],
+              ['Angriffe', '{{storm.kinAttack}}% langsamer', '{{storm.attack}}% langsamer'],
               [
                 'Pfeile, Wurfspeere und Wurfbeile',
-                '{{storm.shots}}% fliegen am Ziel vorbei, deine {{storm.ownShots}}%, auch die von Helden und Türmen',
+                '{{storm.kinShots}}% fliegen am Ziel vorbei',
+                '{{storm.shots}}% fliegen am Ziel vorbei',
               ],
+            ],
+          },
+        },
+        {
+          table: {
+            head: ['Eigenschaft', 'Wert'],
+            rows: [
               [
                 'Dauer',
                 'baut sich {{storm.gather}} s lang auf, dann weht er {{storm.seconds}} s mit voller Kraft',
               ],
               [
-                'Bewegung',
-                'setzt sich mit voller Kraft in Bewegung und zieht {{storm.drift}} Hexfelder von der Pyramide weg',
-              ],
-              [
                 'Reichweite',
                 'volle Kraft bis {{storm.core}} Hexfelder von der Mitte, danach schwächer, bei {{storm.radius}} Hexfeldern zu Ende',
+              ],
+              [
+                'Bewegung',
+                'zieht zufällig umher, höchstens {{storm.wander}} Hexfelder von der gewählten Stelle',
               ],
             ],
           },
         },
         {
           list: [
-            'Deine eigenen Kämpfer bremst der Sturm weniger als fremde, die eines Verbündeten so stark wie Feinde. Zivilisten bremst er nicht.',
+            'Es zählt das Volk des Kämpfers, nicht, wem er dient: Ägypter eines Feindes bremst der Sturm wie deine. Zivilisten bremst er nicht.',
+            'Die Pfeile von Helden und Türmen trägt der Wind genauso ab.',
             'Katapultsteine lenkt er nicht ab.',
             'Zwei Stürme an einer Stelle wirken nicht stärker als einer. Wer den Sturm verlässt, ist wieder so schnell wie zuvor.',
           ],
@@ -225,7 +234,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Du kannst nur eine Pyramide haben. Ein [[job:druid|Druide]] entdeckt sie nach {{storm.works}} Arbeiten, und die Siedlung muss schon ihren ersten Priester haben.',
-            'Arbeitsplätze: Priester ({{storm.priests}}) und [[job:carrier|Träger]]. Ist die Ladung voll, verbrennt der Priester kein Öl.',
+            '{{storm.priests}} Priester und ein [[job:carrier|Träger]] arbeiten dort. Ist die Ladung voll, verbrennen sie kein Öl.',
           ],
         },
       ],

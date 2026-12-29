@@ -116,7 +116,7 @@ export const itContent = {
     work_hunter_hut:
       'Un edificio che hanno solo i Franchi. Erano ottimi cacciatori, e la capanna dà loro selvaggina senza fine per carne e cuoio, quindi possono giocare senza Allevamento.',
     work_pyramid:
-      "La Piramide di Seth è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. Il suo sacerdote brucia olio e carica l'Ira di Seth. Una carica piena evoca una tempesta di sabbia che in una vasta area rallenta il passo e gli attacchi dei combattenti, i nostri meno degli altri. Colpisce solo dove c'è un nostro combattente nei paraggi, poi avanza allontanandosi dalla piramide.",
+      "La Piramide di Seth è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. I suoi sacerdoti bruciano olio e caricano l'Ira di Seth. Una carica piena evoca una tempesta di sabbia che in una vasta area rallenta il passo e gli attacchi dei combattenti, gli Egizi meno degli altri. Colpisce solo dove c'è un nostro combattente nei paraggi e vaga attorno a quel punto.",
   },
   goodHelp: {
     provisions:
@@ -1389,7 +1389,7 @@ export const itContent = {
     sandstorm: {
       title: 'Tempesta di sabbia',
       summary:
-        "Due scontri uguali. Su quello a ovest c'è una tempesta di sabbia: i suoi combattenti camminano e colpiscono più lentamente e perdono molta meno salute, e la tempesta si allontana piano dalla piramide. Con i dati completi del gioco a sud c'è una Piramide di Seth carica, così da Azioni si può evocare un'altra tempesta.",
+        "Due scontri uguali. Su quello a ovest c'è una tempesta di sabbia: i suoi combattenti camminano e colpiscono più lentamente e perdono molta meno salute. Con i dati completi del gioco i nostri sono Egizi, che la tempesta rallenta meno, e a sud c'è una Piramide di Seth carica, così da Azioni si può evocare un'altra tempesta.",
       stages: { fights: 'Scontri', pyramid: 'Piramide' },
     },
     'healing-balm': {

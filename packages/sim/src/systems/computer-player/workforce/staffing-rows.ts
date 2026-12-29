@@ -235,9 +235,9 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
     carrierTarget: 1,
     aloneUntil: { kind: 'good', id: 'amulet_strength' },
   },
-  // Its priest is a minimum post, so the charge grows from the day it stands; the porter who brings the oil
-  // comes out of spare men.
-  work_pyramid: { operatorTarget: 1, carrierTarget: 1 },
+  // Its first priest is a minimum post, so the charge grows from the day it stands; the other two and the
+  // porter who brings the oil come out of spare men.
+  work_pyramid: { operatorTarget: 3, carrierTarget: 1 },
   // Owner ruling: the market runs up to three merchants and three carriers, the last of each only out of
   // surplus men, and as many as its open deals call for (`marketCrew`).
   work_bazaar: { operatorTarget: 2, operatorSurplus: 3, carrierTarget: 1, carrierSurplus: 3 },

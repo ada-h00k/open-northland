@@ -16,8 +16,12 @@ const STORM = {
   player: 0,
   hx: 60,
   hy: 60,
+  fromHx: 60,
+  fromHy: 60,
   toHx: 90,
   toHy: 60,
+  legFrom: FULL,
+  legUntil: END,
   radius: 30,
   coreRadius: 20,
   startedAt: START,
@@ -49,7 +53,7 @@ describe('sandstormsOf', () => {
     expect(blownIn(FULL)).toBeCloseTo(1);
   });
 
-  it('drifts evenly from where it was called to its end once it blows in full', () => {
+  it('moves evenly along the leg it wanders', () => {
     const xAt = (tick: number): number => {
       const [storm] = sandstormsOf(world, tick);
       if (storm === undefined) throw new Error('no storm');
@@ -77,7 +81,7 @@ describe('sandAlphaOf', () => {
 });
 
 describe('stormInSight', () => {
-  it('falls step by step as the storm drifts out of sight', () => {
+  it('falls step by step as the storm wanders out of sight', () => {
     const sees = (hx: number): boolean => hx < STORM.hx;
     const shares = [-40, -5, 5, 40].map((dx) =>
       stormInSight({ hx: STORM.hx + dx, hy: STORM.hy, radius: STORM.radius, core: 0.7 }, sees),

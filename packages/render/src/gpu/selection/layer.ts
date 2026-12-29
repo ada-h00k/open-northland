@@ -8,7 +8,6 @@ import { feetAnchor } from '../overlays/entity-anchor.js';
 import { retireUndrawn } from '../overlays/retained-pool.js';
 import type { DrawnGeometry } from '../sprite-pool/index.js';
 import {
-  mintRangeArrow,
   mintRangeRing,
   RANGE_RING_KINDS,
   type RangeMetric,
@@ -59,7 +58,6 @@ export class SelectionLayer {
     stormReach: new Map(),
     stormCall: new Map(),
     stormRefused: new Map(),
-    stormEnd: new Map(),
   };
   private readonly seenRanges: Readonly<Record<RangeRingKind, Set<number>>> = {
     work: new Set(),
@@ -68,11 +66,7 @@ export class SelectionLayer {
     stormReach: new Set(),
     stormCall: new Set(),
     stormRefused: new Set(),
-    stormEnd: new Set(),
   };
-  /** The arrow to a moving range by its entity, kept with the way it was drawn for. */
-  private readonly rangeArrows = new Map<number, { g: Mesh; dx: number; dy: number }>();
-  private readonly seenArrows = new Set<number>();
   /** Reused per-frame scratch of ids drawn this frame (one per pool; avoids a per-frame allocation). */
   private readonly seen = new Set<number>();
   private readonly specs = new WeakMap<
@@ -98,7 +92,6 @@ export class SelectionLayer {
   /** Reconcile the range circles: one flat ground ellipse per shown range, retiring the rest. */
   private reconcileRanges(ranges: readonly RangeRing[], frame: SelectionFrame): void {
     for (const kind of RANGE_RING_KINDS) this.seenRanges[kind].clear();
-    this.seenArrows.clear();
     for (const range of ranges) {
       const s = range.at === undefined ? rangeCentre(range, frame) : nodeCentre(range.at, frame.elevation);
       if (s === null) continue;
@@ -113,28 +106,10 @@ export class SelectionLayer {
       }
       held.g.position.set(s.x, s.y);
       this.seenRanges[range.kind].add(range.entity);
-      if (range.from !== undefined) this.placeArrow(range, nodeCentre(range.from, frame.elevation), s);
     }
-    retireUndrawn(this.rangeArrows, this.seenArrows, (held) => held.g.destroy());
     for (const kind of RANGE_RING_KINDS) {
       retireUndrawn(this.rangeRings[kind], this.seenRanges[kind], (held) => held.g.destroy());
     }
-  }
-
-  /** The arrow of a moving range from `from` to its centre `to`, redrawn once either end moves. */
-  private placeArrow({ entity, kind }: RangeRing, from: WorldPoint, to: WorldPoint): void {
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    let held = this.rangeArrows.get(entity);
-    if (held === undefined || held.dx !== dx || held.dy !== dy) {
-      held?.g.destroy();
-      const g = mintRangeArrow(dx, dy, kind);
-      this.container.addChild(g);
-      held = { g, dx, dy };
-      this.rangeArrows.set(entity, held);
-    }
-    held.g.position.set(from.x, from.y);
-    this.seenArrows.add(entity);
   }
 
   /** Reconcile one ring pool to `ids`: place/move a ring under each present entity, retire the rest. */
@@ -200,7 +175,6 @@ export class SelectionLayer {
     this.container.destroy({ children: true });
     this.rings.clear();
     this.focusRings.clear();
-    this.rangeArrows.clear();
     for (const kind of RANGE_RING_KINDS) this.rangeRings[kind].clear();
   }
 }
@@ -214,15 +188,7 @@ function rangeCentre(range: RangeRing, frame: SelectionFrame): { x: number; y: n
   return feetAnchor(drawn, range.entity, pos, frame.elevation);
 }
 
-interface WorldPoint {
-  readonly x: number;
-  readonly y: number;
-}
-
-function nodeCentre(
-  at: { readonly hx: number; readonly hy: number },
-  elevation?: ElevationField,
-): WorldPoint {
+function nodeCentre(at: { readonly hx: number; readonly hy: number }, elevation?: ElevationField) {
   return {
     x: halfCellToScreenX(at.hx, at.hy),
     y: halfCellToScreenY(at.hy) - (elevation?.liftAtNode(at.hx, at.hy) ?? 0),

@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Sandstorm } from '../../../src/components/index.js';
 import { Simulation } from '../../../src/index.js';
-import {
-  blownSpread,
-  stormCentreAt,
-  stormDriftEnd,
-  stormLossAt,
-} from '../../../src/systems/conflict/storm-hold.js';
+import { blownSpread, stormCentreAt, stormLossAt } from '../../../src/systems/conflict/storm-hold.js';
 import { testContent } from '../../fixtures/content.js';
 
 const STORM = { radius: 10, coreRadius: 4, startedAt: 0, fullAt: 100 } as const;
@@ -14,43 +9,48 @@ const CENTRE = { hx: 40, hy: 40 };
 const LONG_SHOT_NODES = 20;
 const DRAWS = 400;
 const ENDS = 1000;
-
-const CALLER = 0;
-const RIVAL = 1;
+const CALLERS_NATION = 1;
+const OTHER_NATION = 2;
 
 const at = (dx: number) => ({ hx: CENTRE.hx + dx, hy: CENTRE.hy });
 
-/** A world with one storm called on {@link CENTRE}, drifting to `to`, that blows `shotLossPct` of the shots off
- *  in its core. */
+/** A world with one storm called on {@link CENTRE}, on its way to `to`, that blows `shotLossPct` of the shots
+ *  off in its core, and half of its caller's nation. */
 function stormy(shotLossPct: number, to = CENTRE): Simulation {
   const sim = new Simulation({ seed: 3, content: testContent() });
   sim.world.add(sim.world.create(), Sandstorm, {
-    player: CALLER,
+    player: 0,
+    tribe: CALLERS_NATION,
     ...CENTRE,
+    fromHx: CENTRE.hx,
+    fromHy: CENTRE.hy,
     toHx: to.hx,
     toHy: to.hy,
+    legFrom: STORM.fullAt,
+    legUntil: ENDS,
+    wanderRadius: 40,
+    wanderPace: 60,
     ...STORM,
     until: ENDS,
     walkPacePct: 50,
     attackPacePct: 50,
     shotLossPct,
-    ownLossPct: 50,
+    kin: { walkPacePct: 50, attackPacePct: 50, shotLossPct: shotLossPct / 2 },
   });
   return sim;
 }
 
-/** How many of {@link DRAWS} long shots `player` looses from `from` to `to` the storm blows off at `tick`. */
+/** How many of {@link DRAWS} long shots of a man of `tribe` from `from` to `to` the storm blows off at `tick`. */
 function blownOf(
   sim: Simulation,
   from: number,
   to: number,
   tick: number = STORM.fullAt,
-  player = RIVAL,
+  tribe = OTHER_NATION,
 ): number {
   let blown = 0;
   for (let i = 0; i < DRAWS; i++)
-    if (blownSpread(sim.world, { rng: sim.rng, tick }, player, at(from), at(to), LONG_SHOT_NODES) > 0)
-      blown++;
+    if (blownSpread(sim.world, { rng: sim.rng, tick }, tribe, at(from), at(to), LONG_SHOT_NODES) > 0) blown++;
   return blown;
 }
 
@@ -71,34 +71,16 @@ describe("a storm's hold", () => {
   });
 });
 
-describe("a storm's drift", () => {
-  const HOUSE = { hx: 10, hy: 40 };
-  const EDGE = 60;
-  const onMap = (hx: number): boolean => hx < EDGE;
-
-  it('leads straight away from the house, as far as the map reaches', () => {
-    expect(stormDriftEnd(HOUSE, CENTRE, 12, onMap)).toEqual(at(12));
-    expect(stormDriftEnd(CENTRE, HOUSE, 5, onMap)).toEqual({ hx: HOUSE.hx - 5, hy: HOUSE.hy });
-    expect(stormDriftEnd(HOUSE, CENTRE, 60, onMap)).toEqual({ hx: EDGE - 1, hy: CENTRE.hy });
-  });
-
-  it('keeps its heading across even and odd rows, however near the house it is called', () => {
-    const house = { hx: 150, hy: 151 };
-    const anywhere = (): boolean => true;
-    expect(stormDriftEnd(house, { hx: 151, hy: 150 }, 60, anywhere)).toEqual({ hx: 181, hy: 90 });
-    expect(stormDriftEnd(house, { hx: 150, hy: 150 }, 60, anywhere)).toEqual({ hx: 120, hy: 90 });
-  });
-
-  it('carries its centre evenly along both axes once it blows in full', () => {
-    const drifting = { hx: 40, hy: 40, toHx: 60, toHy: 20, fullAt: STORM.fullAt, until: ENDS };
-    const centres = [0, STORM.fullAt, (STORM.fullAt + ENDS) / 2, ENDS].map((tick) =>
-      stormCentreAt(drifting, tick),
-    );
-    expect(centres).toEqual([CENTRE, CENTRE, { hx: 50, hy: 30 }, { hx: 60, hy: 20 }]);
-  });
-
-  it('is none for a storm called on the house itself', () => {
-    expect(stormDriftEnd(HOUSE, HOUSE, 12, onMap)).toEqual(HOUSE);
+describe("a storm's way", () => {
+  it('leads its centre evenly along both axes of the leg it is on', () => {
+    const leg = { fromHx: 40, fromHy: 40, toHx: 60, toHy: 20, legFrom: 100, legUntil: 300 };
+    expect([0, 100, 200, 300, 400].map((tick) => stormCentreAt(leg, tick))).toEqual([
+      { hx: 40, hy: 40 },
+      { hx: 40, hy: 40 },
+      { hx: 50, hy: 30 },
+      { hx: 60, hy: 20 },
+      { hx: 60, hy: 20 },
+    ]);
   });
 });
 
@@ -110,16 +92,16 @@ describe('the shots a storm blows off', () => {
     expect(blownOf(sim, -12, 12)).toBe(DRAWS);
   });
 
-  it('are those over where it has drifted to, not where it was called', () => {
+  it('are those over where it has wandered to, not where it was called', () => {
     const sim = stormy(100, at(40));
     expect(blownOf(sim, 38, 42, ENDS)).toBe(DRAWS);
     expect(blownOf(sim, -2, 2, ENDS)).toBe(0);
   });
 
-  it('are fewer of its caller', () => {
-    const own = blownOf(stormy(100), 0, 30, STORM.fullAt, CALLER);
-    expect(own).toBeGreaterThan(0);
-    expect(own).toBeLessThan(DRAWS);
+  it("are fewer of the caller's nation", () => {
+    const kin = blownOf(stormy(100), 0, 30, STORM.fullAt, CALLERS_NATION);
+    expect(kin).toBeGreaterThan(0);
+    expect(kin).toBeLessThan(DRAWS);
   });
 
   it('are fewer the farther from its core they fly', () => {

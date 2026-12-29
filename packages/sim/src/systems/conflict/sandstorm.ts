@@ -7,6 +7,7 @@ import {
   Position,
   SandBlown,
   Sandstorm,
+  Settler,
   StormCharge,
   UnderConstruction,
 } from '../../components/index.js';
@@ -18,14 +19,8 @@ import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
 import type { ContentContext, System, SystemContext } from '../context.js';
 import { sandstormPowerOf, stormChargeOf } from '../economy/production/storm-charge.js';
 import { ownedFighters, ownedFightersOf } from '../movement/collision/owned-fighters.js';
-import {
-  type NodeAt,
-  type StormData,
-  stormCentreAt,
-  stormDriftEnd,
-  stormLossAt,
-  stormLossFor,
-} from './storm-hold.js';
+import { houseNationOf } from '../readviews/index.js';
+import { type NodeAt, type StormData, stormCentreAt, stormGripOn, stormLossAt } from './storm-hold.js';
 
 /** Ticks between two looks at who stands in a storm: one who walks in or out feels it within half a second. */
 const STORM_BEAT_TICKS = TICKS_PER_SECOND / 2;
@@ -70,18 +65,21 @@ export function callSandstorm(
   if (player === undefined || power === undefined) return;
   if (!seatFighterWithin(world, ctx, player, hx, hy, power.callRadius)) return;
   world.remove(building, StormCharge);
-  const house = world.get(building, Position);
-  const from = { hx: nodeHxOfPosition(house.x, house.y), hy: nodeHyOfPosition(house.x, house.y) };
-  const onMap = (x: number, y: number): boolean => ctx.terrain?.inBounds(x, y) !== false;
-  const end = stormDriftEnd(from, { hx, hy }, power.driftPoints, onMap);
   const storm = world.create();
   const fullAt = ctx.tick + power.gatherSeconds * TICKS_PER_SECOND;
   world.add(storm, Sandstorm, {
     player,
+    tribe: houseNationOf(ctx.content, world.get(building, Building)),
     hx,
     hy,
-    toHx: end.hx,
-    toHy: end.hy,
+    fromHx: hx,
+    fromHy: hy,
+    toHx: hx,
+    toHy: hy,
+    legFrom: ctx.tick,
+    legUntil: fullAt,
+    wanderRadius: power.wanderRadius,
+    wanderPace: power.wanderPace,
     radius: power.radius,
     coreRadius: power.coreRadius,
     startedAt: ctx.tick,
@@ -90,14 +88,13 @@ export function callSandstorm(
     walkPacePct: power.walkPacePct,
     attackPacePct: power.attackPacePct,
     shotLossPct: power.shotLossPct,
-    ownLossPct: power.ownLossPct,
+    kin: { ...power.kin },
   });
   const seats = new Set([player]);
-  const way = stormWay(world.get(storm, Sandstorm));
+  const reach = power.radius + power.wanderRadius;
   for (const e of ownedFighters(world, ctx.content)) {
     const owner = ownerOf(world, e);
-    if (owner === undefined || seats.has(owner)) continue;
-    if (way.some((centre) => standsWithin(world, e, centre.hx, centre.hy, power.radius))) seats.add(owner);
+    if (owner !== undefined && !seats.has(owner) && standsWithin(world, e, hx, hy, reach)) seats.add(owner);
   }
   ctx.events.emit({
     kind: 'sandstormCalled',
@@ -108,16 +105,42 @@ export function callSandstorm(
   });
 }
 
-/** The stretches a storm's way is read in, short enough beside its radius that no ground it covers in between
- *  is missed by more than a point. */
-const WAY_STRETCHES = 4;
+/** Ticks in a game minute. */
+const MINUTE_TICKS = 60 * TICKS_PER_SECOND;
+/** The draws a storm looks for its next stop in, before it stays a second where it is. Two in three or more
+ *  serve on open ground, one in a dozen in a corner of the map. */
+const STOP_DRAWS = 24;
 
-/** Where the storm's centre passes, from the call to its end. */
-function stormWay(storm: StormData): readonly NodeAt[] {
-  const span = storm.until - storm.fullAt;
-  return Array.from({ length: WAY_STRETCHES + 1 }, (_, i) =>
-    stormCentreAt(storm, storm.fullAt + Math.trunc((span * i) / WAY_STRETCHES)),
-  );
+/** Send the storm on its next leg: to a node drawn at random within its wander radius, half that radius off
+ *  or more, so every leg shows. */
+function wanderOn(world: World, ctx: SystemContext, e: Entity): void {
+  const storm = world.mut(e, Sandstorm);
+  const from = { hx: storm.toHx, hy: storm.toHy };
+  storm.fromHx = from.hx;
+  storm.fromHy = from.hy;
+  storm.legFrom = ctx.tick;
+  const stop = nextStop(ctx, storm, from);
+  if (stop === null) {
+    storm.legUntil = storm.wanderRadius === 0 ? storm.until : ctx.tick + TICKS_PER_SECOND;
+    return;
+  }
+  storm.toHx = stop.hx;
+  storm.toHy = stop.hy;
+  const points = hexDistanceBetween(from.hx, from.hy, stop.hx, stop.hy);
+  storm.legUntil = ctx.tick + Math.ceil((points * MINUTE_TICKS) / storm.wanderPace);
+}
+
+function nextStop(ctx: SystemContext, storm: StormData, from: NodeAt): NodeAt | null {
+  const { hx, hy, wanderRadius } = storm;
+  if (wanderRadius === 0) return null;
+  const draw = (): number => ctx.rng.int(2 * wanderRadius + 1) - wanderRadius;
+  for (let i = 0; i < STOP_DRAWS; i++) {
+    const stop = { hx: hx + draw(), hy: hy + draw() };
+    if (hexDistanceBetween(stop.hx, stop.hy, hx, hy) > wanderRadius) continue;
+    if (2 * hexDistanceBetween(stop.hx, stop.hy, from.hx, from.hy) < wanderRadius) continue;
+    if (ctx.terrain?.inBounds(stop.hx, stop.hy) !== false) return stop;
+  }
+  return null;
 }
 
 function standsWithin(world: World, e: Entity, hx: number, hy: number, radius: number): boolean {
@@ -139,9 +162,9 @@ interface BlowingStorm {
 }
 
 /**
- * End the storms whose time is up and settle who stands in one: every seat's fighters, the caller's more
- * lightly. Where storms overlap the harder one holds, never both. Work scales with the map's fighters, on the
- * beat and only while a storm blows.
+ * End the storms whose time is up, send the others on their way and settle who stands in one: every seat's
+ * fighters, the caller's included. Where storms overlap the harder one holds, never both. Work scales with
+ * the map's fighters, on the beat and only while a storm blows.
  */
 export const sandstormSystem: System = (world, ctx) => {
   const storms: BlowingStorm[] = [];
@@ -153,7 +176,9 @@ export const sandstormSystem: System = (world, ctx) => {
       ended = true;
       continue;
     }
-    storms.push({ storm, centre: stormCentreAt(storm, ctx.tick) });
+    if (storm.legUntil <= ctx.tick) wanderOn(world, ctx, e);
+    const blowing = world.get(e, Sandstorm);
+    storms.push({ storm: blowing, centre: stormCentreAt(blowing, ctx.tick) });
   }
   if (storms.length === 0) {
     for (const e of world.query(SandBlown)) world.remove(e, SandBlown);
@@ -184,18 +209,17 @@ function stormHoldAt(
   e: Entity,
   tick: number,
 ): SandHold | null {
-  const player = ownerOf(world, e);
+  const tribe = world.tryGet(e, Settler)?.tribe;
   let walkLoss = 0;
   let attackLoss = 0;
   let shotLossPct = 0;
   for (const { storm, centre } of storms) {
     const distance = livingDistance(world, e, centre.hx, centre.hy);
     if (distance === null) return null;
-    const lossOf = (fullLossPct: number): number =>
-      stormLossAt(storm, stormLossFor(storm, fullLossPct, player), distance, tick);
-    walkLoss = Math.max(walkLoss, lossOf(FULL_PACE_PCT - storm.walkPacePct));
-    attackLoss = Math.max(attackLoss, lossOf(FULL_PACE_PCT - storm.attackPacePct));
-    shotLossPct = Math.max(shotLossPct, lossOf(storm.shotLossPct));
+    const grip = stormGripOn(storm, tribe);
+    walkLoss = Math.max(walkLoss, stormLossAt(storm, FULL_PACE_PCT - grip.walkPacePct, distance, tick));
+    attackLoss = Math.max(attackLoss, stormLossAt(storm, FULL_PACE_PCT - grip.attackPacePct, distance, tick));
+    shotLossPct = Math.max(shotLossPct, stormLossAt(storm, grip.shotLossPct, distance, tick));
   }
   if (walkLoss === 0 && attackLoss === 0 && shotLossPct === 0) return null;
   return {

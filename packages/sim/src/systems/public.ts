@@ -102,7 +102,6 @@ export {
   widestMarksmanSpread,
   widestScatterOffset,
 } from './conflict/shot-aim.js';
-export { ownStormLossPct, stormDriftEnd } from './conflict/storm-hold.js';
 export {
   ANIMAL_ACQUIRE_RANGE_NODES,
   ANIMAL_AGGRO_RADIUS_NODES,

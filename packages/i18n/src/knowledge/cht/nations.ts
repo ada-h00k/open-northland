@@ -189,23 +189,28 @@ export const NATIONS: ArticleGroup = {
         { h: '沙塵暴的效果' },
         {
           table: {
-            head: ['影響', '效果'],
+            head: ['影響', '埃及人', '其他戰士'],
             rows: [
-              ['戰士行走', '慢{{storm.walk}}%，你的戰士慢{{storm.ownWalk}}%'],
-              ['戰士攻擊', '慢{{storm.attack}}%，你的戰士慢{{storm.ownAttack}}%'],
-              [
-                '箭、標槍和飛斧',
-                '{{storm.shots}}%會偏離目標，你的只有{{storm.ownShots}}%，英雄和箭塔射出的也一樣',
-              ],
+              ['行走', '慢{{storm.kinWalk}}%', '慢{{storm.walk}}%'],
+              ['攻擊', '慢{{storm.kinAttack}}%', '慢{{storm.attack}}%'],
+              ['箭、標槍和飛斧', '{{storm.kinShots}}%會偏離目標', '{{storm.shots}}%會偏離目標'],
+            ],
+          },
+        },
+        {
+          table: {
+            head: ['項目', '說明'],
+            rows: [
               ['時間', '先用{{storm.gather}}秒積蓄力量，再全力肆虐{{storm.seconds}}秒'],
-              ['移動', '達到全力後開始移動，朝遠離金字塔的方向前進{{storm.drift}}格'],
               ['範圍', '距中心{{storm.core}}格以內效果最強，再往外減弱，到{{storm.radius}}格處消失'],
+              ['移動', '隨機遊走，距所選地點最遠{{storm.wander}}格'],
             ],
           },
         },
         {
           list: [
-            '沙塵暴對你自己戰士的減速比對別人小，對盟友的戰士則與敵人相同。平民不會變慢。',
+            '看的是戰士的民族，而不是他為誰而戰：敵方的埃及人與你的埃及人受到同樣的減速。平民不會變慢。',
+            '英雄和箭塔射出的箭同樣會被吹偏。',
             '投石機的石彈不受影響。',
             '兩場沙塵暴疊在一處，效果不會更強。離開沙塵暴的人會恢復速度。',
           ],
@@ -214,7 +219,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             '你只能擁有一座金字塔。[[job:druid|德魯伊]]完成{{storm.works}}次工作後解鎖它，而且聚落裡必須已有第一位祭司。',
-            '工作崗位：祭司（{{storm.priests}}）和[[job:carrier|搬運工]]。充滿後，祭司不再燃燒油。',
+            '裡面有{{storm.priests}}名祭司和一名[[job:carrier|搬運工]]工作。充滿後，祭司不再燃燒油。',
           ],
         },
       ],

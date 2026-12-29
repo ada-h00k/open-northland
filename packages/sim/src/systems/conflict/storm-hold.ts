@@ -1,65 +1,36 @@
-import { hexDistanceBetween } from '@open-northland/data';
+import { hexDistanceBetween, type StormGrip } from '@open-northland/data';
 import { Sandstorm } from '../../components/index.js';
 import type { World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 
 export type StormData = NonNullable<(typeof Sandstorm)['__value']>;
 
-const PERCENT = 100;
-
 export interface NodeAt {
   readonly hx: number;
   readonly hy: number;
 }
 
-/** Where the centre of `storm` is at `tick`: it gathers where it was called, then drifts evenly to its end. */
+/** Where the centre of `storm` is at `tick`, on the straight leg it wanders now. */
 export function stormCentreAt(
-  storm: Pick<StormData, 'hx' | 'hy' | 'toHx' | 'toHy' | 'fullAt' | 'until'>,
+  storm: Pick<StormData, 'fromHx' | 'fromHy' | 'toHx' | 'toHy' | 'legFrom' | 'legUntil'>,
   tick: number,
 ): NodeAt {
-  const span = Math.max(1, storm.until - storm.fullAt);
-  const gone = Math.max(0, Math.min(span, tick - storm.fullAt));
+  const { fromHx, fromHy, toHx, toHy, legFrom, legUntil } = storm;
+  if (tick >= legUntil) return { hx: toHx, hy: toHy };
+  const gone = Math.max(0, tick - legFrom);
+  const span = legUntil - legFrom;
   return {
-    hx: storm.hx + Math.trunc(((storm.toHx - storm.hx) * gone) / span),
-    hy: storm.hy + Math.trunc(((storm.toHy - storm.hy) * gone) / span),
+    hx: fromHx + Math.trunc(((toHx - fromHx) * gone) / span),
+    hy: fromHy + Math.trunc(((toHy - fromHy) * gone) / span),
   };
 }
 
-/** Where a storm called from `house` on `at` ends: `points` map points on, straight away from the house, or
- *  as far on that line as the map reaches. One called on the house itself stays there. */
-export function stormDriftEnd(
-  house: NodeAt,
-  at: NodeAt,
-  points: number,
-  inBounds: (hx: number, hy: number) => boolean,
-): NodeAt {
-  const away = hexDistanceBetween(house.hx, house.hy, at.hx, at.hy);
-  if (away === 0) return at;
-  const across = halfColumns(at) - halfColumns(house);
-  for (let gone = points; gone > 0; gone--) {
-    const hy = at.hy + Math.trunc(((at.hy - house.hy) * gone) / away);
-    const hx = (halfColumns(at) + Math.trunc((across * gone) / away) - (hy & 1)) >> 1;
-    if (inBounds(hx, hy)) return { hx, hy };
-  }
-  return at;
-}
-
-/** How far east a node lies, in half columns: an odd row stands half a column further east. */
-const halfColumns = ({ hx, hy }: NodeAt): number => 2 * hx + (hy & 1);
-
-/** What a storm whose caller's fighters take `ownLossPct` of its losses takes of them, of a full loss of
- *  `lossPct`. */
-export function ownStormLossPct(lossPct: number, ownLossPct: number): number {
-  return Math.floor((lossPct * ownLossPct) / PERCENT);
-}
-
-/** What of a full loss of `lossPct` the storm may take of a fighter of `player`: less of its caller's own. */
-export function stormLossFor(
-  storm: Pick<StormData, 'player' | 'ownLossPct'>,
-  lossPct: number,
-  player: number | undefined,
-): number {
-  return player === storm.player ? ownStormLossPct(lossPct, storm.ownLossPct) : lossPct;
+/** How `storm` holds a fighter of nation `tribe`. */
+export function stormGripOn(
+  storm: StormGrip & Pick<StormData, 'tribe' | 'kin'>,
+  tribe: number | undefined,
+): StormGrip {
+  return tribe !== undefined && tribe === storm.tribe ? storm.kin : storm;
 }
 
 /** What `storm` takes at `tick`, `distance` map points from its centre, of a full loss of `lossPct`: all of
@@ -83,17 +54,18 @@ export function stormLossAt(
 const LEAST_BLOWN_SPREAD = 2;
 /** Its spread grows with the range as a novice's worst shot does: a quarter of it. */
 const BLOWN_RANGE_DIVISOR = 4;
+const PERCENT = 100;
 
 /**
- * The spread, in nodes, the sandstorms give a shot `player`'s fighter looses over `distance` nodes from `from`
- * to its mark `to`, 0 for one they let fly. A storm blows its share of the shots off that leave from it, cross
- * it or come down in it, going by where it holds the flight hardest: its start, middle or end. Our rule. Draws
- * from the stream only for a shot a storm reaches.
+ * The spread, in nodes, the sandstorms give a shot a fighter of nation `tribe` looses over `distance` nodes
+ * from `from` to its mark `to`, 0 for one they let fly. A storm blows its share of the shots off that leave from it, cross it or come down in
+ * it, going by where it holds the flight hardest: its start, middle or end. Our rule. Draws from the stream
+ * only for a shot a storm reaches.
  */
 export function blownSpread(
   world: World,
   ctx: Pick<SystemContext, 'rng' | 'tick'>,
-  player: number | undefined,
+  tribe: number | undefined,
   from: NodeAt,
   to: NodeAt,
   distance: number,
@@ -108,8 +80,7 @@ export function blownSpread(
       offCentre(to.hx, to.hy),
       offCentre(Math.floor((from.hx + to.hx) / 2), Math.floor((from.hy + to.hy) / 2)),
     );
-    const fullLoss = stormLossFor(storm, storm.shotLossPct, player);
-    lossPct = Math.max(lossPct, stormLossAt(storm, fullLoss, nearest, ctx.tick));
+    lossPct = Math.max(lossPct, stormLossAt(storm, stormGripOn(storm, tribe).shotLossPct, nearest, ctx.tick));
   }
   if (lossPct === 0 || ctx.rng.int(PERCENT) >= lossPct) return 0;
   return Math.max(LEAST_BLOWN_SPREAD, Math.floor(distance / BLOWN_RANGE_DIVISOR));

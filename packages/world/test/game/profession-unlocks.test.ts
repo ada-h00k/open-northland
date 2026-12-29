@@ -78,8 +78,9 @@ describe('unmetGoodRequirement', () => {
       walkPacePct: 50,
       attackPacePct: 50,
       shotLossPct: 50,
-      driftPoints: 0,
-      ownLossPct: 100,
+      kin: { walkPacePct: 50, attackPacePct: 50, shotLossPct: 50 },
+      wanderRadius: 0,
+      wanderPace: 60,
     };
     const stormy = { ...content, buildings: [{ sandstorm }] };
     expect(unmetGoodRequirement(stormy, STANDARD_LEARNING, 1, new Map(), SWORD_GOOD)).toBeNull();

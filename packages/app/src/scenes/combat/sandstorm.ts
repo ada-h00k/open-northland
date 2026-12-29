@@ -9,7 +9,7 @@ import {
   systems,
   TICKS_PER_SECOND,
 } from '@open-northland/sim';
-import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
+import { ENEMY_PLAYER, HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import {
   ARMED,
   placeBuiltSandboxBuilding,
@@ -20,10 +20,10 @@ import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * Two equal skirmishes, the west one under a sandstorm: its fighters walk and strike more slowly, so they lose
- * far less health than the open one's, and the enemies, who called it, are slowed less. The storm drifts
- * straight away from the pyramid. The extracted content also stands that pyramid charged with its priest at
- * hand, to call a storm from; the committed catalogue has none.
+ * Two equal skirmishes, the west one under a wandering sandstorm: its fighters walk and strike more slowly, so
+ * they lose far less health than the open one's. The extracted content also stands a charged pyramid with its
+ * priests at hand, to call a storm from, and makes your fighters Egyptians, whom the storm slows less; the
+ * committed catalogue has neither.
  */
 
 const MAP_W = 128;
@@ -42,15 +42,16 @@ const STORM = {
   walkPacePct: 50,
   attackPacePct: 50,
   shotLossPct: 50,
-  ownLossPct: 70,
+  kin: { walkPacePct: 65, attackPacePct: 65, shotLossPct: 35 },
+  wanderRadius: 30,
+  wanderPace: 90,
 } as const;
-const DRIFT_POINTS = 60;
 const GATHER_TICKS = 8 * TICKS_PER_SECOND;
 const FULL_TICKS = 60 * TICKS_PER_SECOND;
 const PYRAMID_AT = { x: 64, y: 58 } as const;
 /** The middle of its picture, which rises north of its door. */
 const PYRAMID_VIEW = { x: 65, y: 53 } as const;
-const PRIESTS = 1;
+const PRIESTS = 3;
 /** Cells south of the pyramid its crew starts, clear of its front. */
 const CREW_ROW = 6;
 /** How much of the open fight's losses the stormed one may take at most: half the blows, and a slower
@@ -66,14 +67,23 @@ interface Cast {
 }
 const casts = new WeakMap<Simulation, Cast>();
 
+const stormHouse = (sim: Simulation) => sim.content.buildings.find((house) => house.sandstorm !== undefined);
+
 function skirmish(sim: Simulation, x: number): Entity[] {
   const fighters: Entity[] = [];
+  const ownTribe = stormHouse(sim) === undefined ? PRIMARY_TRIBE : EGYPTIAN;
   for (let i = 0; i < ROW_SIZE; i++) {
-    for (const [cellX, player] of [
-      [x, HUMAN_PLAYER],
-      [x + GAP, ENEMY_PLAYER],
+    for (const [cellX, player, tribe] of [
+      [x, HUMAN_PLAYER, ownTribe],
+      [x + GAP, ENEMY_PLAYER, PRIMARY_TRIBE],
     ] as const) {
-      const fighter = spawnSettlerAtNode(sim, ARMED.shortSword, cellAnchorNode(cellX, ROW_Y + i), player);
+      const fighter = spawnSettlerAtNode(
+        sim,
+        ARMED.shortSword,
+        cellAnchorNode(cellX, ROW_Y + i),
+        player,
+        tribe,
+      );
       toughen(sim, fighter, ENDURANCE);
       sim.world.mut(fighter, Stance).mode = systems.MILITARY_MODE.ATTACK;
       fighters.push(fighter);
@@ -83,7 +93,7 @@ function skirmish(sim: Simulation, x: number): Entity[] {
 }
 
 function standPyramid(sim: Simulation): void {
-  const type = sim.content.buildings.find((house) => house.sandstorm !== undefined);
+  const type = stormHouse(sim);
   if (type?.sandstorm === undefined) return;
   const { chargeGood } = type.sandstorm;
   const pyramid = placeBuiltSandboxBuilding(sim, type.typeId, PYRAMID_AT.x, PYRAMID_AT.y, HUMAN_PLAYER, {
@@ -109,15 +119,19 @@ function standPyramid(sim: Simulation): void {
 function build(sim: Simulation): void {
   const cast = { stormed: skirmish(sim, SKIRMISHES.stormed), open: skirmish(sim, SKIRMISHES.open) };
   casts.set(sim, cast);
-  const eye = cellAnchorNode(SKIRMISHES.stormed + GAP / 2, ROW_Y + ROW_SIZE / 2);
-  const pyramid = cellAnchorNode(PYRAMID_AT.x, PYRAMID_AT.y);
-  const end = systems.stormDriftEnd(pyramid, eye, DRIFT_POINTS, (hx, hy) => hx >= 0 && hy >= 0);
+  const { hx, hy } = cellAnchorNode(SKIRMISHES.stormed + GAP / 2, ROW_Y + ROW_SIZE / 2);
   const fullAt = sim.tick + GATHER_TICKS;
   sim.world.add(sim.world.create(), Sandstorm, {
-    player: ENEMY_PLAYER,
-    ...eye,
-    toHx: end.hx,
-    toHy: end.hy,
+    player: HUMAN_PLAYER,
+    tribe: EGYPTIAN,
+    hx,
+    hy,
+    fromHx: hx,
+    fromHy: hy,
+    toHx: hx,
+    toHy: hy,
+    legFrom: sim.tick,
+    legUntil: fullAt,
     startedAt: sim.tick,
     fullAt,
     until: fullAt + FULL_TICKS,

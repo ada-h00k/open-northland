@@ -8,7 +8,6 @@ export const RANGE_RING_KINDS = [
   'stormReach',
   'stormCall',
   'stormRefused',
-  'stormEnd',
 ] as const;
 export type RangeRingKind = (typeof RANGE_RING_KINDS)[number];
 
@@ -21,8 +20,6 @@ export interface RangeRing {
   readonly entity: number;
   /** The node it centres on instead of the entity's place, for a range the player is aiming. */
   readonly at?: { readonly hx: number; readonly hy: number };
-  /** The node a dashed arrow leads from to that centre, for a range that moves there. */
-  readonly from?: { readonly hx: number; readonly hy: number };
   readonly radiusNodes: number;
   readonly metric: RangeMetric;
   readonly kind: RangeRingKind;
@@ -30,8 +27,7 @@ export interface RangeRing {
 
 /** A dashed, unfilled outline, so the ground under it still reads: amber for where a worker works, red for
  *  where a defence-mode building shoots, pale blue for a temple blessing. An aimed sandstorm's reach is sand
- *  yellow, and so are the circle a fighter of the caller's has to stand in, red while none does, and the
- *  storm's core where it ends. */
+ *  yellow, and so is the circle a fighter of the caller's has to stand in, red while none does. */
 const RANGE_RING_COLOR: Readonly<Record<RangeRingKind, number>> = {
   work: 0xffc020,
   defence: 0xe03a2a,
@@ -39,14 +35,8 @@ const RANGE_RING_COLOR: Readonly<Record<RangeRingKind, number>> = {
   stormReach: 0xffe08a,
   stormCall: 0xffe08a,
   stormRefused: 0xe03a2a,
-  stormEnd: 0xffe08a,
 };
 const RANGE_RING_WIDTH = 2;
-/** The arrow to where a range moves is drawn wider, since it is short beside the rings. */
-const RANGE_ARROW_WIDTH = 4;
-/** The length of the arrow's head strokes in world px, and how far they open off its line, in radians. */
-const RANGE_ARROW_HEAD = 46;
-const RANGE_ARROW_OPEN = 0.5;
 const RANGE_RING_ALPHA = 0.8;
 /** Dash and gap lengths along the outline, in world px. */
 const RANGE_RING_DASH = 16;
@@ -82,16 +72,7 @@ export interface RangeRingStroke {
 export function mintRangeRing(radiusNodes: number, metric: RangeMetric, kind: RangeRingKind): Mesh {
   const rx = radiusNodes * NODE_WIDTH_PX;
   const share = INSCRIBED_SHARE[metric];
-  return mintStroke(rangeRingStroke(rx * share.x, rx * ISO_RATIO * share.y), kind);
-}
-
-/** A dashed arrow from the origin to `(dx, dy)` in world px, in the colour of `kind`; its mesh frees its own
- *  geometry as a ring's does. */
-export function mintRangeArrow(dx: number, dy: number, kind: RangeRingKind): Mesh {
-  return mintStroke(rangeArrowStroke(dx, dy), kind);
-}
-
-function mintStroke({ positions, indices }: RangeRingStroke, kind: RangeRingKind): Mesh {
+  const { positions, indices } = rangeRingStroke(rx * share.x, rx * ISO_RATIO * share.y);
   const geometry = new MeshGeometry({ positions, uvs: new Float32Array(positions.length), indices });
   geometry.batchMode = 'no-batch';
   const ring = new Mesh({ geometry, texture: Texture.WHITE });
@@ -136,39 +117,13 @@ function rangeRingStroke(rx: number, ry: number): RangeRingStroke {
   return { positions: new Float32Array(positions), indices: new Uint32Array(indices) };
 }
 
-function rangeArrowStroke(dx: number, dy: number): RangeRingStroke {
-  const positions: number[] = [];
-  const indices: number[] = [];
-  const length = Math.hypot(dx, dy);
-  if (length > 0) {
-    const point = (along: number): [number, number] => [(dx * along) / length, (dy * along) / length];
-    for (let at = 0; at < length; at += RANGE_RING_DASH + RANGE_RING_GAP) {
-      const dash = [...point(at), ...point(Math.min(length, at + RANGE_RING_DASH))];
-      appendStrip(dash, positions, indices, RANGE_ARROW_WIDTH);
-    }
-    const back = Math.atan2(-dy, -dx);
-    const barb = (turn: number): [number, number] => [
-      dx + RANGE_ARROW_HEAD * Math.cos(back + turn),
-      dy + RANGE_ARROW_HEAD * Math.sin(back + turn),
-    ];
-    const head = [...barb(-RANGE_ARROW_OPEN), dx, dy, ...barb(RANGE_ARROW_OPEN)];
-    appendStrip(head, positions, indices, RANGE_ARROW_WIDTH);
-  }
-  return { positions: new Float32Array(positions), indices: new Uint32Array(indices) };
-}
-
-/** Append the polyline `points` (x, y pairs) as a strip `width` wide: two vertices per point, offset across the
- *  direction its neighbours run in. A lone point draws nothing. */
-function appendStrip(
-  points: readonly number[],
-  positions: number[],
-  indices: number[],
-  width = RANGE_RING_WIDTH,
-): void {
+/** Append the polyline `points` (x, y pairs) as a strip {@link RANGE_RING_WIDTH} wide: two vertices per
+ *  point, offset across the direction its neighbours run in. A lone point draws nothing. */
+function appendStrip(points: readonly number[], positions: number[], indices: number[]): void {
   const count = points.length / 2;
   if (count < 2) return;
   const first = positions.length / 2;
-  const half = width / 2;
+  const half = RANGE_RING_WIDTH / 2;
   for (let i = 0; i < count; i++) {
     const before = Math.max(0, i - 1);
     const after = Math.min(count - 1, i + 1);
