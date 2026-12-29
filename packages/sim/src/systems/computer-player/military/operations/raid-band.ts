@@ -1,4 +1,4 @@
-import { Equipment, Health, seatPeaceEndTick } from '../../../../components/index.js';
+import { Equipment, Health, Stance, seatPeaceEndTick } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import { ONE } from '../../../../core/fixed.js';
@@ -143,6 +143,15 @@ export function walkBand(
  *  muster passes over as spoken for would otherwise stay passive at home. */
 export function homeStance(world: World, members: readonly Entity[]): PlayerCommand[] {
   return members.flatMap((e) => stanceOrder(world, e, RAID_HOME_STANCE));
+}
+
+/** {@link homeStance} for those of `men` still passive: a man a map task takes out of a band would stay so at the
+ *  task. */
+export function endPassiveStance(world: World, men: readonly Entity[]): PlayerCommand[] {
+  return homeStance(
+    world,
+    men.filter((e) => world.tryGet(e, Stance)?.mode === RAID_STANCE),
+  );
 }
 
 /** The first tick `seat` may raid: its peace end, or its difficulty's first wave if later. */

@@ -64,6 +64,7 @@ import { fortCrew, fortPoints, fortTower } from './hold-fort.js';
 import { holdRaceOf } from './hold-race.js';
 import { enter, type OperationEnv, type OperationHandler } from './lifecycle.js';
 import { openPlainHold, PLAIN_HOLD_RETRY_TICKS, stepPlainHold } from './plain-hold.js';
+import { endPassiveStance } from './raid-band.js';
 import { nodeOfEntity, visibleEnemyFighters } from './raid-target.js';
 
 // The hard seat's hold, the lower levels' being `plain-hold.ts`: on a map won by standing in an area a band sets
@@ -533,6 +534,8 @@ export const holdHandler: OperationHandler<HoldOperation> = {
   phase: 'beforeCampaign',
   cooldownTicks: ({ world, seat }) =>
     holdsAboveAll(world, seat) ? HOLD_RETRY_TICKS : PLAIN_HOLD_RETRY_TICKS,
+  // A band walks past a town in the raid's passive stance.
+  release: endPassiveStance,
   step: (env, op, free) => (holdsAboveAll(env.world, env.seat) ? step : stepPlainHold)(env, op, free),
   open: (env, free, id) => (holdsAboveAll(env.world, env.seat) ? open : openPlainHold)(env, free, id),
 };

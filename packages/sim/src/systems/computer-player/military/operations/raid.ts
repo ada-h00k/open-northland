@@ -10,7 +10,6 @@ import {
   type OperationEndReason,
   Owner,
   type RaidOperation,
-  Stance,
   WaveMarch,
 } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
@@ -40,6 +39,7 @@ import { openPlainRaid, stepPlainRaid } from './plain-raid.js';
 import {
   bandPoints,
   chooseRaiders,
+  endPassiveStance,
   fitToRaid,
   homeStance,
   hurtOnRaid,
@@ -652,12 +652,7 @@ export const raidHandler: OperationHandler<RaidOperation> = {
   cooldownTicks: (env) => drawRaidWait(env, raidRoll(env.ctx, env.seat)),
   firstReadyAt: firstRaidAt,
   step: (env, op) => (sendsFlanks(env) ? step : stepPlainRaid)(env, op),
-  // A raider a map task takes still in the raid's stance would hold it passive at the task.
-  release: (world, men) =>
-    homeStance(
-      world,
-      men.filter((e) => world.tryGet(e, Stance)?.mode === RAID_STANCE),
-    ),
+  release: endPassiveStance,
   open: (env, free, id) => (sendsFlanks(env) ? open : openPlainRaid)(env, free, id),
 };
 
