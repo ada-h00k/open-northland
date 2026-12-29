@@ -629,6 +629,65 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     expect(larder()).toBe(0);
   });
 
+  /** A couple whose hearts just started on an empty larder, with loose food outside: a meal would take a
+   *  hungry one out. */
+  function coupleInSession(): ReturnType<typeof familySim> {
+    const family = familySim(3);
+    const { sim, woman, man, home } = family;
+    orderChildOf(sim, woman(), man(), home());
+    sim.step();
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    runUntil(sim, () => sim.world.has(woman(), MakingLove), 600, 'hearts');
+    expect(sim.world.get(home(), Stockpile).amounts.get(FOOD) ?? 0).toBe(0);
+    return family;
+  }
+
+  it.each([
+    { who: 'wife', hunger: 85, errand: false },
+    { who: 'husband', hunger: 85, errand: false },
+    // Critical hunger takes a settler off the player's equip errand, on a meal break.
+    { who: 'husband', hunger: 95, errand: true },
+  ])('a $who at hunger $hunger (equip errand $errand) stays until the birth, then eats', (row) => {
+    const { sim, woman, man, home } = coupleInSession();
+    const hungry = row.who === 'wife' ? woman() : man();
+    if (row.errand) {
+      // The catalogue has no boots; the errand only has to stand.
+      sim.world.add(hungry, EquipOrder, {
+        group: 'boots',
+        slot: 0,
+        goodType: FOOD,
+        returnTo: null,
+        stage: 'acquire',
+        issuer: 'player',
+        queued: [],
+      });
+    }
+    sim.enqueueSetup({ kind: 'debugSetNeeds', target: hungry, hunger: row.hunger });
+    sim.run(sim.world.get(woman(), MakingLove).duration - 1);
+    expect(sim.world.get(hungry, Resting).at).toBe(home());
+    sim.step();
+    expect(sim.world.get(woman(), Marriage).child).not.toBeNull();
+    runUntil(
+      sim,
+      () => needsOf(sim, hungry).hunger < fx.div(fx.fromInt(1), fx.fromInt(2)),
+      1200,
+      'the meal after',
+    );
+  });
+
+  it('a hungry wife goes to eat at once when her husband is ordered away', () => {
+    const { sim, woman, man } = coupleInSession();
+    sim.enqueueSetup({ kind: 'debugSetNeeds', target: woman(), hunger: 85 });
+    // Off her beat, so only the wake-up lets her go this soon.
+    sim.run(2);
+    while ((sim.tick + woman()) % IDLE_REPLAN_PERIOD_TICKS !== 1) sim.step();
+    expect(sim.world.has(woman(), MakingLove)).toBe(true);
+    sim.enqueue(playerCommand(PLAYER, { kind: 'moveUnit', entity: man(), x: 2, y: 2 }));
+    runUntil(sim, () => !sim.world.has(woman(), MakingLove), 4, 'the session called off');
+    sim.step();
+    expect(sim.world.has(woman(), Resting)).toBe(false);
+  });
+
   it('waits for the child food the match sets and takes exactly that as the hearts start', () => {
     const { sim, woman, man, home } = familySim(3);
     for (const e of sim.world.query(Stockpile)) {

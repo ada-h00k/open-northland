@@ -1,4 +1,13 @@
-import { FamilyDuty, Garrison, Position, Residence, Resting, Sheltering } from '../../components/index.js';
+import {
+  FamilyDuty,
+  Garrison,
+  MakingLove,
+  Marriage,
+  Position,
+  Residence,
+  Resting,
+  Sheltering,
+} from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
 import type { MapContext } from '../context.js';
@@ -18,6 +27,14 @@ export function isInside(world: World, e: Entity, building: Entity): boolean {
  */
 export function heldIndoors(world: World, e: Entity): boolean {
   return world.has(e, FamilyDuty) || world.has(e, Garrison) || world.has(e, Sheltering);
+}
+
+/** Whether `e` or its spouse, on family duty, is making love: the session is the wife's. */
+export function makesLove(world: World, e: Entity): boolean {
+  if (!world.has(e, FamilyDuty)) return false;
+  if (world.has(e, MakingLove)) return true;
+  const spouse = world.tryGet(e, Marriage)?.spouse;
+  return spouse !== undefined && world.has(spouse, MakingLove);
 }
 
 /**

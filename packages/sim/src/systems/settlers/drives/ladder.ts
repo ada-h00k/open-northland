@@ -46,7 +46,7 @@ import { pinnedTraderOf } from '../../vehicles/crew.js';
 import { parkHaulingCart, releaseHaulingCart } from '../../vehicles/hauling-cart.js';
 import { heldOffEconomy, runsPlayerEquipErrand } from '../action-owner.js';
 import { jobCanBuild } from '../atomics/start.js';
-import { isInside, stepOut } from '../indoors.js';
+import { isInside, makesLove, stepOut } from '../indoors.js';
 import { forgetWorkTried, noteWorkTaken } from '../lost-way.js';
 import type { PlannerContext } from '../planner/context.js';
 import {
@@ -270,13 +270,17 @@ function planBreak(
     }
   }
 
+  // Original behavior: the clip a couple makes love in cannot be broken off, so their needs wait for its
+  // end. A need the player ordered still ends the session.
+  const answersNeeds = orderedNeed(world, e) !== undefined || !makesLove(world, e);
+
   // A player's equip errand holds the needs rungs off as a player's walk does: the settler drinks what it
   // carries, and only hunger at the critical level takes it off the errand, on a meal break, unless the
   // errand is fetching a draught that answers hunger, its meal. A need the player ordered still runs first,
   // and a rider, whom the vehicle rungs keep from the errand, keeps its needs rungs.
   const errand =
     runsPlayerEquipErrand(world, e) && orderedNeed(world, e) === undefined && !world.has(e, Rider);
-  if (errand) {
+  if (errand && answersNeeds) {
     drinkPressingDraughts(world, ctx, e);
     if (stopToDrink(world, ctx, pass.front, e, 'late')) return true;
     if (!fetchesHungerDraught(world, ctx, e) && breaksForMeal(world, ctx, e)) startMealBreak(world, e);
@@ -302,10 +306,11 @@ function planBreak(
 
   // Already home for one need: top the others up before stepping back out, rather than walking the whole
   // errand again for each bar.
-  if (!errand && planHomeTopUp(world, ctx, e, settler, pass.supply)) return true;
+  if (!errand && answersNeeds && planHomeTopUp(world, ctx, e, settler, pass.supply)) return true;
 
   if (
     !errand &&
+    answersNeeds &&
     planNeeds(
       world,
       ctx,
@@ -328,8 +333,9 @@ function planBreak(
   dropUnservedNeedOrder(world, e);
 
   // Ownership gate, below the needs drives on purpose: hunger, fatigue and piety are soft overrides that
-  // still pull the unit away, so a marrying or child-making settler still eats. Engagement is the one
-  // member that never gets here, having been answered in place above.
+  // still pull the unit away, so a settler on its way to a wedding or a child still eats; only a couple
+  // making love waits. Engagement is the one member that never gets here, having been answered in place
+  // above.
   if (heldOffEconomy(world, e)) {
     if (waitsHoldOnBeat(world, e)) pass.idle.stand(e, false);
     return true;

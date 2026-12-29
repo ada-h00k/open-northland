@@ -94,6 +94,9 @@ function cancelAbandonedSessions(world: World): void {
       world.has(wife, ChildOrder) &&
       isInside(world, wife, home) &&
       isInside(world, husband, home);
-    if (!valid) world.remove(wife, MakingLove);
+    if (valid) continue;
+    world.remove(wife, MakingLove);
+    // Her duty may go on, and the session held her needs back.
+    wakeHumanIdler(world, wife);
   }
 }

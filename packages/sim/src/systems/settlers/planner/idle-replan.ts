@@ -52,7 +52,8 @@ export function idleStandPeriodOf(world: World, e: Entity): number {
  * by a family duty indoors. The duty's and the chat's own systems still walk it, and a walk or clip
  * they give it wakes it on its next visit. A human seat's wait costs the player nothing he can see: an
  * order, an alarm, a need turning pressing and the end of the duty ({@link wakeHumanIdler}) end it at
- * once. Only a pressing need that nothing could serve is tried again on the beat rather than every tick.
+ * once. Only a pressing need that nothing could serve, or one that waits for a couple to finish making
+ * love, is tried again on the beat rather than every tick.
  * Outdoors and in a company chat the end of the hold would go unseen until the beat, so those re-plan
  * every tick, as does every hold of a map AI's seat, which has neither the computer beat nor those wakes.
  */
@@ -146,10 +147,10 @@ export function wakeIdle(world: World, e: Entity): void {
 
 /**
  * End the idle wait of a human seat's `e`, so it re-plans on this tick's pass instead of on its idle
- * beat: when a need bar reaches a band threshold, where a needs rung may fire, and when its family duty
- * ends, which may have stepped it out of the house first. It alone re-plans: a crew it waits inside with
- * keeps its seats. A machine seat's idler keeps its beat, the cost cut
- * {@link COMPUTER_IDLE_REPLAN_PERIOD_TICKS} names.
+ * beat: when a need bar reaches a band threshold, where a needs rung may fire, when a session that held
+ * its needs back is called off, and when its family duty ends, which may have stepped it out of the house
+ * first. It alone re-plans: a crew it waits inside with keeps its seats. A machine seat's idler keeps its
+ * beat, the cost cut {@link COMPUTER_IDLE_REPLAN_PERIOD_TICKS} names.
  */
 export function wakeHumanIdler(world: World, e: Entity): void {
   if (world.has(e, IdleStand) && !ownedByMachine(world, e)) world.remove(e, IdleStand);
