@@ -1737,7 +1737,7 @@ export const itGame = {
         food: 'Cibo',
         crops: 'Grano ed erbe',
         raw: 'Materie prime',
-        hides: 'Pelli e lana',
+        hides: 'Cuoio e lana',
         building: 'Materiali da costruzione',
         materials: 'Materiali',
         weapons: 'Armi',

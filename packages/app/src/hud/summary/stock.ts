@@ -70,8 +70,8 @@ const UNLISTED_GROUP: StockGroupId = 'other';
 
 /** The drinks and spices, each a counter of its own, in the order that picks a nation's one: the first it
  *  makes always shows, any other only while some is on hand. */
-export const DRINK_GROUPS = ['mead', 'spice', 'beer'] as const satisfies readonly StockGroupId[];
-export type DrinkGroup = (typeof DRINK_GROUPS)[number];
+const DRINK_GROUPS = ['mead', 'spice', 'beer'] as const satisfies readonly StockGroupId[];
+type DrinkGroup = (typeof DRINK_GROUPS)[number];
 
 const isDrinkGroup = (id: string): id is DrinkGroup => DRINK_GROUPS.some((each) => each === id);
 
@@ -79,9 +79,6 @@ const isDrinkGroup = (id: string): id is DrinkGroup => DRINK_GROUPS.some((each) 
 type SoloGroup = DrinkGroup | 'coin' | 'holy_oil';
 const SOLO_GROUPS: ReadonlySet<string> = new Set<SoloGroup>([...DRINK_GROUPS, 'coin', 'holy_oil']);
 export const isSoloGroup = (id: string): id is SoloGroup => SOLO_GROUPS.has(id);
-
-/** The groups whose goods are watched for a shortage: what people eat and what houses and workshops use up. */
-export const WATCHED_GROUPS: readonly StockGroupId[] = ['crops', 'raw', 'hides', 'building'];
 
 /** Working stock and live herds are shown by their buildings; honey runs from the hives without end, so its
  *  count says nothing. */

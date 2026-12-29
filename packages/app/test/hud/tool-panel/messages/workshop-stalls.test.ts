@@ -238,6 +238,7 @@ describe('stalled workshops', () => {
     expect(notes.at(-1)).toEqual([
       `Garncarnia:${USER_MESSAGE_TYPE.productionStalled}:noInputSource:good:${CLAY}`,
     ]);
+    expect([...source.waitedGoods()]).toEqual([CLAY]);
   });
 
   it('judges the craftsman, never a collector posted there with a lower id', () => {

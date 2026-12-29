@@ -7,9 +7,10 @@
 const COUNT_PAD_PX = 10;
 const COUNT_GAP_PX = 4;
 const PERSON_ICON_PX = 21;
-/** The widest digit of the figures' tabular type. */
-const DIGIT_PX = 7.5;
-/** Digits a stock figure is given at the least, so passing 10 or 100 units never folds the bar. */
+/** A digit of the figures' tabular type, rounded up. */
+const DIGIT_PX = 6.2;
+/** Digits reckoned for a figure at the least. The page gives it two; the third is held in reserve, so
+ *  passing 100 units never folds the bar. */
 const LEAST_DIGITS = 3;
 /** Room past its width a wider layout waits for before it comes back, so a figure's digit coming and going
  *  does not fold and unfold the bar. */

@@ -44,7 +44,7 @@ export interface HudSummaryDeps {
  *  hover or focus and stays while the pointer moves into it. */
 export interface HudSummary {
   readonly element: HTMLElement;
-  /** Show the model as it stands; the same model twice costs nothing. */
+  /** Show the model as it stands, once a frame; nothing is redrawn while nothing changed. */
   update(model: HudModel): void;
   /** The design px the counters may take; with too few, groups of goods share a counter. */
   setRoom(room: number): void;
@@ -129,12 +129,15 @@ const hasOneIcon = ({ id, members }: StockCounter): boolean =>
 const totalOf = (members: readonly StockGroupId[], totals: ReadonlyMap<StockGroupId, number>): number =>
   members.reduce((sum, member) => sum + (totals.get(member) ?? 0), 0);
 
-const shortageText = ({ minutes }: Shortage): string =>
-  minutes === null
-    ? messages().hud.statisticsEconomy.gone
-    : formatMessage(messages().hud.statisticsEconomy.lasts, {
-        time: lastsText({ kind: 'falls', minutes }, null),
-      });
+/** "gone", or the time a short stock lasts. */
+const lastsOf = ({ minutes }: Shortage): string =>
+  minutes === null ? messages().hud.statisticsEconomy.gone : lastsText({ kind: 'falls', minutes }, null);
+
+/** {@link lastsOf} as a phrase that stands beside a good's name. */
+const shortageText = (shortage: Shortage): string =>
+  shortage.minutes === null
+    ? lastsOf(shortage)
+    : formatMessage(messages().hud.statisticsEconomy.lasts, { time: lastsOf(shortage) });
 
 export function createHudSummary(deps: HudSummaryDeps): HudSummary {
   const copy = messages().hud.summary;
@@ -259,15 +262,22 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     return { counter, group, count, columnHost, picture, foodRow, rows: [], listed: '' };
   };
 
-  const layouts = STOCK_LAYOUTS;
   let layout = 0;
   let views: readonly StockCounterView[] = [];
+  /** Swap in a layout's counters; the keyboard and an open breakdown pass to the counter that now holds the
+   *  same goods. */
   const mountLayout = (index: number): void => {
     layout = index;
-    if (open !== null && open !== residents) show(null);
+    const focused = views.find(({ count }) => count.button === document.activeElement);
+    const opened = views.find(({ group }) => group === open);
+    if (opened !== undefined) show(null);
     for (const { group } of views) group.root.remove();
-    views = (layouts[index] ?? []).map(createCounterView);
+    views = (STOCK_LAYOUTS[index] ?? []).map(createCounterView);
     element.append(...views.map(({ group }) => group.root));
+    const heirOf = ({ counter }: StockCounterView): StockCounterView | undefined =>
+      views.find(({ counter: { members } }) => members.includes(counter.id));
+    if (focused !== undefined) heirOf(focused)?.count.button.focus({ preventScroll: true });
+    if (opened !== undefined) show(heirOf(opened)?.group ?? null);
   };
   mountLayout(layout);
 
@@ -289,12 +299,12 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
         ...columns.map((column) => {
           const host = document.createElement('div');
           for (const goodId of column) {
-            const made = goodTipRow(deps.goodLabel(goodId), goodId, deps.paintGood);
+            const tip = goodTipRow(deps.goodLabel(goodId), goodId, deps.paintGood);
             const note = document.createElement('i');
             note.className = 'on-tip__short';
-            made.figure.before(note);
-            host.append(made.row);
-            rows.push({ goodId, ...made, note });
+            tip.figure.before(note);
+            host.append(tip.row);
+            rows.push({ goodId, ...tip, note });
           }
           return host;
         }),
@@ -323,10 +333,12 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     const food = counter.id === 'food' ? shortages.food : null;
     if (foodRow !== null) {
       setHidden(foodRow.row, food === null);
-      if (food !== null) write(foodRow.figure, lastsOfFood(food));
+      if (food !== null) write(foodRow.figure, lastsOf(food));
     }
-    // Any food feeds anyone, so the figure is the short stock itself and takes the colour too.
-    if (food === null) removeAttribute(count.button, 'data-level');
+    // Any food feeds anyone, so the figure is the short stock itself and takes the colour too, unless it
+    // counts grain and drinks with it.
+    const isFoodAlone = counter.members.length === 1;
+    if (food === null || !isFoodAlone) removeAttribute(count.button, 'data-level');
     else setAttribute(count.button, 'data-level', food.level);
     const listed = picturedGoods(
       counter,
@@ -343,12 +355,12 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
       tick,
     );
     return [
-      ...(food === null ? [] : [shortageText(food)]),
+      ...(food === null
+        ? []
+        : [isFoodAlone ? shortageText(food) : `${deps.goodLabel(FOOD_FACE)}: ${shortageText(food)}`]),
       ...short.map(({ goodId, shortage }) => `${deps.goodLabel(goodId)}: ${shortageText(shortage)}`),
     ].join(', ');
   };
-  const lastsOfFood = ({ minutes }: Shortage): string =>
-    minutes === null ? messages().hud.statisticsEconomy.gone : lastsText({ kind: 'falls', minutes }, null);
 
   element.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && open !== null) {
@@ -358,27 +370,27 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
   });
 
   let room = Number.POSITIVE_INFINITY;
-  let shown: HudModel | null = null;
+  let peopleWidth = 0;
+  let shown: {
+    readonly model: HudModel;
+    readonly tally: StockTally;
+    readonly shortages: StockShortages;
+    readonly made: MadeGoods;
+  } | null = null;
 
-  const showStock = (model: HudModel, peopleWidth: number): void => {
-    const tally = tallyStock(model, deps.goodIdOf);
-    const shortages = deps.shortages(model, tally);
-    const made = deps.madeGoods();
+  const showStock = ({ model, tally, shortages, made }: NonNullable<typeof shown>): void => {
     const totals = groupTotals(tally);
-    if (room !== Number.POSITIVE_INFINITY) {
-      const widths = layouts.map((counters) =>
-        counters
-          .filter((counter) => counterShown(counter, tally, made))
-          .reduce(
-            (sum, counter) =>
-              sum +
-              stockCounterWidth(stockPictureWidth(hasOneIcon(counter)), totalOf(counter.members, totals)),
-            peopleWidth,
-          ),
-      );
-      const fitting = fittingLayout(widths, room, layout);
-      if (fitting !== layout) mountLayout(fitting);
-    }
+    const widths = STOCK_LAYOUTS.map((counters) =>
+      counters
+        .filter((counter) => counterShown(counter, tally, made))
+        .reduce(
+          (sum, counter) =>
+            sum + stockCounterWidth(stockPictureWidth(hasOneIcon(counter)), totalOf(counter.members, totals)),
+          peopleWidth,
+        ),
+    );
+    const fitting = fittingLayout(widths, room, layout);
+    if (fitting !== layout) mountLayout(fitting);
     for (const view of views) {
       setHidden(view.group.root, !counterShown(view.counter, tally, made));
       fillRows(view, tally, shortages, made);
@@ -416,11 +428,18 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
   };
 
   const update = (model: HudModel): void => {
-    if (model === shown) return;
+    const last = shown;
+    const isNew = last?.model !== model;
+    const tally = last === null || isNew ? tallyStock(model, deps.goodIdOf) : last.tally;
+    // These may change while the clock stands: an answer lands, or another seat's work is judged.
+    const shortages = deps.shortages(model, tally);
+    const made = deps.madeGoods();
+    if (!isNew && last?.shortages === shortages && last.made === made) return;
     // Another seat's pictures start afresh, not from the goods the last seat had.
-    if (shown !== null && shown.player !== model.player) mountLayout(layout);
-    shown = model;
-    showStock(model, showPeople(model));
+    if (last !== null && last.model.player !== model.player) mountLayout(layout);
+    shown = { model, tally, shortages, made };
+    if (isNew) peopleWidth = showPeople(model);
+    showStock(shown);
   };
 
   return {
@@ -430,9 +449,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     setRoom: (next) => {
       if (next === room) return;
       room = next;
-      const model = shown;
-      shown = null;
-      if (model !== null) update(model);
+      if (shown !== null) showStock(shown);
     },
     dispose: () => {
       window.removeEventListener('resize', onResize);

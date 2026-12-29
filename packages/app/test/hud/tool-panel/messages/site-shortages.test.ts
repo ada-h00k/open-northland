@@ -23,6 +23,8 @@ const BAKERY = 21;
 const SITE = 10;
 const BRICK = 7;
 const WOOD = 5;
+const STONE = 8;
+const CLAY = 9;
 const SWEEPS_TO_GRACE = CONSTRUCTION_SHORTAGE_GRACE_TICKS / SNAPSHOT_SWEEP_INTERVAL_TICKS;
 
 const shortOf = (goodType: number, held: boolean, inbound = 0): ConstructionSupply => ({
@@ -227,5 +229,24 @@ describe('building sites short of a material', () => {
     expect(later.at(-1)).toHaveLength(1);
     expect(retirement.isOver(voiceOf(32), world(0, { wall }))).toBe(false);
     expect(retirement.isOver(voiceOf(31), world(0, { wall }))).toBe(true);
+  });
+
+  it('waits for every good nobody holds or brings once the grace is over, whichever wall voices the note', () => {
+    const line = { required: 2, delivered: 1, inbound: 0, held: false };
+    const short: ConstructionSupply = {
+      kind: 'short',
+      shortfalls: [
+        { ...line, goodType: WOOD },
+        { ...line, goodType: BRICK },
+        { ...line, goodType: STONE, held: true },
+      ],
+    };
+    const source = createSnapshotMessageSource(LOCAL, undefined, {
+      supply: (site, asked) => ({ status: site === SITE ? short : shortOf(CLAY, false), asked }),
+    });
+    sweepTo(source, SWEEPS_TO_GRACE - 1, { wall: [31, 32] });
+    expect([...source.waitedGoods()]).toEqual([]);
+    sweepTo(source, SWEEPS_TO_GRACE, { wall: [31, 32] }, SWEEPS_TO_GRACE);
+    expect([...source.waitedGoods()].sort()).toEqual([WOOD, BRICK, CLAY].sort());
   });
 });

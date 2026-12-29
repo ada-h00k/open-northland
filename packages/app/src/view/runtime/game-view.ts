@@ -72,6 +72,7 @@ import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import {
   buildingTypeOf,
   customRulesIn,
+  needsRuleEnabled,
   papersRuleEnabled,
   personJobResolver,
   seatPeaceEndTickOf,
@@ -909,6 +910,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       },
       madeGoods: madeGoodsOf(host.content, () => answers.buildTribes(localSeat.viewerPlayer())),
       civiliansOnCourse: (player) => civiliansOnCourse(host.snapshot(), player),
+      needsOn: () => needsRuleEnabled(host.snapshot()),
       statistics: {
         host,
         viewer: () => ({ seat: viewer.seat(), matchOver: match.over() }),

@@ -2083,13 +2083,13 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   filter: drop-shadow(1px 0 var(--ring)) drop-shadow(-1px 0 var(--ring)) drop-shadow(0 1px var(--ring))
     drop-shadow(0 -1px var(--ring));
 }
-.on-hud .on-bar__good[data-level="out"] {
+.on-hud .on-bar__good[data-level="missing"] {
   --ring: #f0604a;
 }
 .on-hud .on-bar__count[data-level="low"] b {
   color: var(--warning);
 }
-.on-hud .on-bar__count[data-level="out"] b {
+.on-hud .on-bar__count[data-level="missing"] b {
   color: var(--danger);
 }
 .on-hud .on-bar__count .on-figure {
@@ -2626,7 +2626,7 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   font-size: 13px;
   color: var(--paper-warn);
 }
-.on-hud .on-tip__short[data-level="out"] {
+.on-hud .on-tip__short[data-level="missing"] {
   color: var(--paper-error);
   font-weight: 700;
 }

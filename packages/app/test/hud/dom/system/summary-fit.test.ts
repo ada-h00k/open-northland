@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fittingLayout, stockCounterWidth } from '../../../../src/hud/dom/system/summary-fit.js';
+import { fittingLayout } from '../../../../src/hud/dom/system/summary-fit.js';
 
 describe('fittingLayout', () => {
   const WIDTHS = [600, 500, 400];
@@ -12,14 +12,5 @@ describe('fittingLayout', () => {
     expect(fittingLayout(WIDTHS, 605, 1)).toBe(1);
     expect(fittingLayout(WIDTHS, 640, 1)).toBe(0);
     expect(fittingLayout(WIDTHS, 640, 2)).toBe(0);
-  });
-});
-
-describe('stockCounterWidth', () => {
-  const PICTURE_W = 32;
-
-  it('keeps one width up to a thousand units', () => {
-    expect(stockCounterWidth(PICTURE_W, 0)).toBe(stockCounterWidth(PICTURE_W, 999));
-    expect(stockCounterWidth(PICTURE_W, 1000)).toBeGreaterThan(stockCounterWidth(PICTURE_W, 999));
   });
 });

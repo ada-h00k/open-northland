@@ -4,6 +4,7 @@ import { JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
 import type { HudModel } from '@open-northland/render';
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { createHudSummary, type HudSummaryDeps } from '../../../../src/hud/dom/system/summary.js';
+import type { StockShortages } from '../../../../src/hud/summary/shortages.js';
 import { emptySummaryDeps } from '../../../support/summary-deps.js';
 
 afterEach(() => {
@@ -65,7 +66,7 @@ describe('the summary counters', () => {
 
   it('marks the counter of a short good, joined or not, and says which it is', () => {
     const shortages = {
-      goods: new Map([['brick', { level: 'out', minutes: null }]] as const),
+      goods: new Map([['brick', { level: 'missing', minutes: null }]] as const),
       food: null,
     };
     const { summary, all } = mounted({ shortages: () => shortages, madeGoods: () => new Set(['brick']) });
@@ -90,11 +91,20 @@ describe('the summary counters', () => {
     expect(listed({ stone: 1 }).sort()).toEqual(['brick', 'stone', 'wood']);
   });
 
-  it('shows a foreign drink only while some is on hand', () => {
-    const { summary, counters } = mounted({ madeGoods: () => new Set(['mead']) });
-    summary.update(model(0));
-    const without = counters().length;
-    summary.update(model(0, { spice: 2 }));
-    expect(counters()).toHaveLength(without + 1);
+  it('shows what changed while the clock stands, and hands the keyboard on when counters join', () => {
+    const none: StockShortages = { goods: new Map(), food: null };
+    let shortages = none;
+    const { summary, all } = mounted({ shortages: () => shortages, madeGoods: () => new Set(['leather']) });
+    const paused = model(0, { wood: 40 });
+    summary.update(paused);
+    shortages = { ...none, goods: new Map([['leather', { level: 'low', minutes: 3 }]]) };
+    summary.update(paused);
+    const ringed = all('.on-bar__good[data-level]')[0]?.closest('button');
+    expect(ringed?.getAttribute('aria-label')).toContain('leather');
+    ringed?.focus();
+    summary.setRoom(NARROW);
+    expect(ringed?.isConnected).toBe(false);
+    expect(document.activeElement?.getAttribute('aria-label')).toContain('leather');
+    expect(document.activeElement?.getAttribute('aria-expanded')).toBe('true');
   });
 });

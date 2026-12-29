@@ -213,6 +213,8 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly madeGoods: () => MadeGoods;
   /** A seat's men without a trade that a course the player sent them to already claims. */
   readonly civiliansOnCourse: (player: number) => number;
+  /** Whether people grow hungry in this game. */
+  readonly needsOn: () => boolean;
   /** The statistics window's seam: the session's statistics reads, the viewed seat and its idle men. */
   readonly statistics: StatisticsSeam;
   /** The roster of discovered players, one row each, which the diplomacy window reads while it is open. */
@@ -898,6 +900,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
     const shortages = createShortageWatch({
       history: (player, fromTick) => opts.statistics.host.playerHistory(player, fromTick),
       waitedGoods: () => messageCenter.waitedGoods(),
+      needsOn: opts.needsOn,
       typeOf: (goodId) => goodTypeById.get(goodId),
     });
     const systemBar = createHudSystemBar(plane, {

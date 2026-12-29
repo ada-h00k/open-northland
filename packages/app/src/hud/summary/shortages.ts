@@ -8,11 +8,11 @@ import {
   RECENT_MINUTES,
   RUNS_OUT_MINUTES,
 } from '../statistics/tabs/economy/rows.js';
-import { amountOf, groupGoods, type StockTally, WATCHED_GROUPS } from './stock.js';
+import { amountOf, groupGoods, type StockGroupId, type StockTally } from './stock.js';
 
-/** `out`: work or a meal waits for it. `low`: it is used up faster than it comes in and will be gone within
+/** `missing`: work or a meal waits for it. `low`: it is used up faster than it comes in and will be gone within
  *  {@link RUNS_OUT_MINUTES}, or it comes in as fast as it goes with next to none left over. */
-export type ShortageLevel = 'out' | 'low';
+export type ShortageLevel = 'missing' | 'low';
 
 export interface Shortage {
   readonly level: ShortageLevel;
@@ -21,7 +21,7 @@ export interface Shortage {
 }
 
 export interface StockShortages {
-  /** By good id, of the {@link WATCHED_GROUPS}' goods. */
+  /** By good id, of what houses and workshops use up. */
   readonly goods: ReadonlyMap<string, Shortage>;
   /** All the food together, since any of it feeds anyone. */
   readonly food: Shortage | null;
@@ -38,13 +38,14 @@ const SCARCE_UNITS = 5;
 /** Reaches a sample behind the measured window, which the rates need to count from. */
 const HISTORY_MINUTES = RECENT_MINUTES + 2;
 
+const WATCHED_GROUPS: readonly StockGroupId[] = ['crops', 'raw', 'hides', 'building'];
 const WATCHED_GOODS: readonly string[] = WATCHED_GROUPS.flatMap(groupGoods);
 const FOODS: readonly string[] = groupGoods('food');
 
 /** Minutes of its own use a stock must hold not to count as living from hand to mouth. Approximation. */
 const LEAST_COVER_MINUTES = 1;
 
-const MISSING: Shortage = { level: 'out', minutes: null };
+const MISSING: Shortage = { level: 'missing', minutes: null };
 
 /** A stock's shortage by its pace: `lastsMinutes` at its balance, null while that does not fall, and `recent`,
  *  its last samples. One thin sample may be chance, so a stock that does not fall is judged by them all. */
@@ -88,20 +89,30 @@ export function shortagesByPace(
   }
   const larder = recentStock(FOODS);
   const { lasts, flow } = foodTotal(larder.at(-1) ?? 0, { fromTick, history });
-  const hunger = shortageOf(larder, flow?.consumed ?? 0, lasts.kind === 'falls' ? lasts.minutes : null);
-  return { goods, food: hunger?.minutes === null ? MISSING : hunger };
+  const food = shortageOf(larder, flow?.consumed ?? 0, lasts.kind === 'falls' ? lasts.minutes : null);
+  return { goods, food };
+}
+
+/** A sample's shortage beside the `units` on hand now, up to a game minute later: an empty stock lasts no
+ *  minutes, and a stock the sample found empty is short until more than a few units came in. */
+function atHand(shortage: Shortage, units: number): Shortage | null {
+  if (units === 0) return { level: shortage.level, minutes: null };
+  if (shortage.minutes !== null) return shortage;
+  return units < SCARCE_UNITS ? { level: shortage.level, minutes: 0 } : null;
 }
 
 export interface ShortageWatchDeps {
   readonly history: (player: number, fromTick: number) => Promise<PlayerHistoryView>;
   /** The goods a building site or a workshop of the seat stands waiting for. */
   readonly waitedGoods: () => ReadonlySet<number>;
+  /** Whether people grow hungry in this game. */
+  readonly needsOn: () => boolean;
   readonly typeOf: (goodId: string) => number | undefined;
 }
 
 export interface ShortageWatch {
-  /** The shortages of the model's seat; the same object until one changes. */
-  read(model: Pick<HudModel, 'tick' | 'player'>, tally: StockTally): StockShortages;
+  /** The shortages of the model's seat; the same object for the same tally until something else changes them. */
+  read(model: Pick<HudModel, 'tick' | 'player' | 'population'>, tally: StockTally): StockShortages;
 }
 
 /** Follows one seat's shortages: its pace read off the history once per sample, and what its work waits for. */
@@ -109,9 +120,12 @@ export function createShortageWatch(deps: ShortageWatchDeps): ShortageWatch {
   let seat: number | null = null;
   let sample = 0;
   let pace = NO_SHORTAGES;
-  let missingKey = '';
-  let missingPace = pace;
-  let shown = NO_SHORTAGES;
+  let last: {
+    readonly tally: StockTally;
+    readonly pace: StockShortages;
+    readonly waited: ReadonlySet<number>;
+    readonly shortages: StockShortages;
+  } | null = null;
 
   const readPace = (player: number, tick: number): void => {
     const fromTick = Math.max(0, tick - HISTORY_MINUTES * TICKS_PER_MINUTE);
@@ -125,8 +139,23 @@ export function createShortageWatch(deps: ShortageWatchDeps): ShortageWatch {
       .catch((error: unknown) => diag.warn('hud', `stock history of seat ${player}: ${String(error)}`));
   };
 
+  const judge = (population: number, tally: StockTally, waited: ReadonlySet<number>): StockShortages => {
+    const goods = new Map<string, Shortage>();
+    for (const goodId of WATCHED_GOODS) {
+      const units = amountOf(tally, goodId);
+      const goodType = deps.typeOf(goodId);
+      const isWaitedFor = goodType !== undefined && waited.has(goodType) && units < SCARCE_UNITS;
+      const paced = pace.goods.get(goodId);
+      const shortage = isWaitedFor ? MISSING : paced === undefined ? null : atHand(paced, units);
+      if (shortage !== null) goods.set(goodId, shortage);
+    }
+    const larder = FOODS.reduce((sum, goodId) => sum + amountOf(tally, goodId), 0);
+    if (larder === 0) return { goods, food: population > 0 && deps.needsOn() ? MISSING : null };
+    return { goods, food: pace.food === null ? null : atHand(pace.food, larder) };
+  };
+
   return {
-    read: ({ tick, player }, tally) => {
+    read: ({ tick, player, population }, tally) => {
       if (player === null) return NO_SHORTAGES;
       if (player !== seat) {
         seat = player;
@@ -139,33 +168,17 @@ export function createShortageWatch(deps: ShortageWatchDeps): ShortageWatch {
         readPace(player, tick);
       }
       const waited = deps.waitedGoods();
-      const missing =
-        waited.size === 0
-          ? []
-          : WATCHED_GOODS.filter((goodId) => {
-              const goodType = deps.typeOf(goodId);
-              return goodType !== undefined && waited.has(goodType) && amountOf(tally, goodId) < SCARCE_UNITS;
-            });
-      const key = missing.join();
-      if (key !== missingKey || pace !== missingPace) {
-        missingKey = key;
-        missingPace = pace;
-        shown =
-          missing.length === 0
-            ? pace
-            : {
-                food: pace.food,
-                goods: new Map([...pace.goods, ...missing.map((id) => [id, MISSING] as const)]),
-              };
+      if (last === null || last.tally !== tally || last.pace !== pace || last.waited !== waited) {
+        last = { tally, pace, waited, shortages: judge(population, tally, waited) };
       }
-      return shown;
+      return last.shortages;
     },
   };
 }
 
 /** Below zero when `a` presses more than `b`: what work waits for, then an empty stock, then the sooner end. */
 function byPress(a: Shortage, b: Shortage): number {
-  if (a.level !== b.level) return a.level === 'out' ? -1 : 1;
+  if (a.level !== b.level) return a.level === 'missing' ? -1 : 1;
   return (a.minutes ?? 0) - (b.minutes ?? 0);
 }
 

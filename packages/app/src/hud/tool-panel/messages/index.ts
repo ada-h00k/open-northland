@@ -533,7 +533,9 @@ export function createMessageCenter(deps: MessageCenterDeps): MessageCenter {
       tradeRefusals.push({ player, at });
     },
     notedSettlers: () => noted.ids(),
-    waitedGoods: () => snapshotSource?.waitedGoods() ?? NO_GOODS,
+    // After a seat switch the source is the last seat's until the next frame presents.
+    waitedGoods: () =>
+      (feeds.seat === deps.viewer.seat() ? snapshotSource?.waitedGoods() : undefined) ?? NO_GOODS,
     state: () => feeds.current.state(),
     dispose: (): void => {
       column.dispose();

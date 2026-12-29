@@ -1,8 +1,8 @@
-/** The design px box a good's icon sits in. */
+/** The design px box the goods' icons are drawn for. */
 export const GOOD_ICON_BOX_PX = 25;
 
 /** An empty icon slot: a `boxPx` box centring the frame element `goodIconStyle` fills. */
-export function goodIconMarkup(boxPx = GOOD_ICON_BOX_PX): string {
+export function goodIconMarkup(boxPx: number): string {
   return `<span class="on-good" aria-hidden="true" style="width:${boxPx}px;height:${boxPx}px"><i class="on-good__frame"></i></span>`;
 }
 

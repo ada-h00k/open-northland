@@ -41,10 +41,11 @@ function unfinishedSitesOf(snapshot: WorldSnapshot, owner: number): readonly Sna
   return entitiesUnder(snapshot, UNFINISHED_SITES, owner);
 }
 
-/** One site's watch: since when it lacks a good nobody holds or brings, null while it lacks none, the
- *  verdict, and whether this site's note is the one raised for it (a wall or road run shares one). */
+/** One site's watch: since when it lacks a good nobody holds or brings, null while it lacks none, every
+ *  such good, the verdict, and whether this site's note is the one raised for it (a wall or road run shares one). */
 interface Watch {
   unheldSince: number | null;
+  unheld: readonly number[];
   verdict: ShortageVerdict;
   voiced: boolean;
 }
@@ -87,7 +88,12 @@ export class SiteShortages implements ShortageReader {
     const next = new Map<number, Watch>();
     const shared = new Map<string, SnapshotEntity[]>();
     for (const site of unfinishedSitesOf(snapshot, this.seat)) {
-      const watch = this.watched.get(site.id) ?? { unheldSince: null, verdict: undefined, voiced: false };
+      const watch: Watch = this.watched.get(site.id) ?? {
+        unheldSince: null,
+        unheld: [],
+        verdict: undefined,
+        voiced: false,
+      };
       next.set(site.id, watch);
       this.judge(snapshot.tick, site.id, watch);
       const verdict = watch.verdict;
@@ -130,9 +136,9 @@ export class SiteShortages implements ShortageReader {
     return watch.voiced ? watch.verdict : null;
   }
 
-  /** The good each site is short of, one per site, whichever site voices its note. */
+  /** Every good a site with a standing shortage has nobody hold or bring, whichever site voices the note. */
   *waitedGoods(): Iterable<number> {
-    for (const { verdict } of this.watched.values()) if (typeof verdict === 'number') yield verdict;
+    for (const { verdict, unheld } of this.watched.values()) if (typeof verdict === 'number') yield* unheld;
   }
 
   private judge(tick: number, site: number, watch: Watch): void {
@@ -142,13 +148,16 @@ export class SiteShortages implements ShortageReader {
     const supply = answer.status;
     if (supply === undefined || supply.kind === 'covered') {
       watch.unheldSince = null;
+      watch.unheld = [];
       watch.verdict = null;
       return;
     }
-    const unheldLines = supply.shortfalls.filter((line) => line.inbound === 0 && !line.held);
+    watch.unheld = supply.shortfalls
+      .filter((line) => line.inbound === 0 && !line.held)
+      .map(({ goodType }) => goodType);
     const standing = watch.verdict;
-    if (typeof standing === 'number' && unheldLines.some((line) => line.goodType === standing)) return;
-    const unheld = unheldLines[0];
+    if (typeof standing === 'number' && watch.unheld.includes(standing)) return;
+    const unheld = watch.unheld[0];
     if (unheld === undefined) {
       watch.unheldSince = null;
       watch.verdict = null;
@@ -157,7 +166,7 @@ export class SiteShortages implements ShortageReader {
     watch.unheldSince ??= tick;
     // Within the grace the verdict stays as it was, so a note adopted from a seat switch's feed stands.
     if (tick - watch.unheldSince < CONSTRUCTION_SHORTAGE_GRACE_TICKS) return;
-    watch.verdict = unheld.goodType;
+    watch.verdict = unheld;
   }
 }
 

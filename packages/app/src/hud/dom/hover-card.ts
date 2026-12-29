@@ -33,7 +33,7 @@ const EDGE_MARGIN_PX = 6;
 /** Lines one column carries before the card opens another; three hold a warehouse's whole store. */
 const ROWS_PER_COLUMN = 16;
 const MAX_COLUMNS = 3;
-/** The good icon on a row, matched to the card's small type rather than the summary bar's 25 px box. */
+/** The good icon on a row, matched to the card's small type. */
 const ROW_ICON_PX = 13;
 
 /** The `misc` rows naming a site's and an upgrade's state; the original prints them as "<state> (N%)". */
