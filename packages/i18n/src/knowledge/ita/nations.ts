@@ -183,7 +183,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'Come funziona' },
         {
           steps: [
-            'Un [[job:priest|sacerdote]] brucia {{storm.oil}} [[good:holy_oil|Olio]] e aumenta l’[[good:wrath_of_set|Ira di Seth]] del {{storm.step}}%. Uno esperto ottiene di più dallo stesso Olio.',
+            'Un [[job:priest|sacerdote]] consuma per una preghiera {{storm.oil}} [[good:holy_oil|Olio]] e {{storm.coins}} [[good:coin|Moneta]] e aumenta l’[[good:wrath_of_set|Ira di Seth]] del {{storm.step}}%. Una preghiera dura {{storm.prayer}} s. Uno esperto ottiene di più allo stesso prezzo.',
             'Con la carica piena fai clic sulla tempesta tra le Azioni o nel pannello della Piramide.',
             'Scegli un punto entro {{storm.near}} esagoni da un tuo combattente. La tempesta consuma tutta la carica.',
           ],
@@ -231,7 +231,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Puoi avere una sola Piramide. La scopre un [[job:druid|druido]] dopo {{storm.works}} lavori, e l’insediamento deve avere già il suo primo sacerdote.',
-            'Ci lavorano {{storm.priests}} sacerdoti e un [[job:carrier|trasportatore]]. Quando la carica è piena, non bruciano Olio.',
+            'Ci lavorano {{storm.priests}} sacerdoti e un [[job:carrier|trasportatore]]. Quando la carica è piena, non pregano e non consumano merci.',
           ],
         },
       ],

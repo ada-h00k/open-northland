@@ -38,6 +38,7 @@ import {
 } from '../combat.js';
 import {
   buildingOf,
+  clipSeconds,
   DIAGONAL_STEP_COST,
   diagonal,
   duration,
@@ -580,7 +581,12 @@ export const STORM_FACTS: Readonly<Record<string, Fact>> = {
     const charge = stormPower(base)?.chargeGood;
     return charge === undefined ? undefined : goodNeedOf(base, charge);
   }),
-  'storm.oil': whole((base) => stormBatch(base)?.recipe.inputs[0]?.amount),
+  'storm.oil': whole((base) => recipeAmountOf(base, 'wrath_of_set', 'holy_oil')),
+  'storm.coins': whole((base) => recipeAmountOf(base, 'wrath_of_set', 'coin')),
+  'storm.prayer': whole((base) => {
+    const produce = base.content.goods.find(({ id }) => id === 'wrath_of_set')?.atomics.produce;
+    return produce === undefined ? undefined : clipSeconds(base, produce, JOB_PRIEST);
+  }),
   'storm.step': whole((base) => {
     const batch = stormBatch(base);
     const full = stormPower(base)?.chargeFull;

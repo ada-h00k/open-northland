@@ -322,7 +322,7 @@ export const itKnowledge = {
         blesses:
           'benedice i soldati intorno al Tempio. Finché resta in ginocchio tra loro, la loro salute sale.',
         rites: 'nel Tempio trasforma le Monete in grazia, con cui paghi i riti.',
-        pyramid: 'nella Piramide di Seth brucia Olio per evocare una tempesta di sabbia.',
+        pyramid: 'nella Piramide di Seth consuma Olio e Monete per evocare una tempesta di sabbia.',
       },
       worksIn: 'Lavora in',
       learn: 'Come impararla',

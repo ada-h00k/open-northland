@@ -323,7 +323,7 @@ export const deKnowledge = {
         everyone: 'Jedes Volk',
         blesses: 'segnet Soldaten rund um den Tempel. Solange er bei ihnen kniet, steigt ihre Gesundheit.',
         rites: 'macht im Tempel aus Münzen Gnade, mit der du deine Riten bezahlst.',
-        pyramid: 'verbrennt in der Pyramide des Seth Öl, um einen Sandsturm zu beschwören.',
+        pyramid: 'verbraucht in der Pyramide des Seth Öl und Münzen, um einen Sandsturm zu beschwören.',
       },
       worksIn: 'Arbeitet in',
       learn: 'So lernt man ihn',

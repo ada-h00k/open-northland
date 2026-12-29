@@ -289,7 +289,7 @@ export const chsKnowledge = {
         everyone: '所有民族',
         blesses: '为神庙周围的士兵赐福。他跪在士兵身边时，他们的生命值会上升。',
         rites: '在神庙把金币变成恩典，你用恩典举行仪式。',
-        pyramid: '在赛特金字塔里燃烧油，召唤沙尘暴。',
+        pyramid: '在赛特金字塔里消耗油和金币，召唤沙尘暴。',
       },
       worksIn: '工作地点',
       learn: '学习方式',

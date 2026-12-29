@@ -183,7 +183,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'How it works' },
         {
           steps: [
-            'A [[job:priest|Priest]] burns {{storm.oil}} [[good:holy_oil|Oil]] and raises the [[good:wrath_of_set|Wrath of Set]] by {{storm.step}}%. An experienced one gets more out of the same Oil.',
+            'A [[job:priest|Priest]] spends {{storm.oil}} [[good:holy_oil|Oil]] and {{storm.coins}} [[good:coin|Coin]] on a prayer and raises the [[good:wrath_of_set|Wrath of Set]] by {{storm.step}}%. A prayer takes {{storm.prayer}} s. An experienced one gets more for the same price.',
             'With a full charge you click the storm under Actions or in the pyramid’s panel.',
             'You pick a spot within {{storm.near}} hexes of one of your fighters. The storm spends the whole charge.',
           ],
@@ -228,7 +228,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'You can have only one Pyramid. A [[job:druid|Druid]] discovers it after {{storm.works}} works, and the settlement must already have its first Priest.',
-            '{{storm.priests}} Priests and a [[job:carrier|Carrier]] work there. Once the charge is full, they burn no Oil.',
+            '{{storm.priests}} Priests and a [[job:carrier|Carrier]] work there. Once the charge is full, they do not pray and spend no goods.',
           ],
         },
       ],

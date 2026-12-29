@@ -296,7 +296,7 @@ export const enKnowledge = {
         everyone: 'Every nation',
         blesses: 'blesses soldiers around the Temple. While he kneels beside them, their health rises.',
         rites: 'turns Coins into grace in the Temple, which pays for your rites.',
-        pyramid: 'burns Oil in the Pyramid of Set to call a sandstorm.',
+        pyramid: 'spends Oil and Coins in the Pyramid of Set to call a sandstorm.',
       },
       worksIn: 'Works at',
       learn: 'How to learn it',

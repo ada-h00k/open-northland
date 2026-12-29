@@ -116,7 +116,7 @@ export const itContent = {
     work_hunter_hut:
       'Un edificio che hanno solo i Franchi. Erano ottimi cacciatori, e la capanna dà loro selvaggina senza fine per carne e cuoio, quindi possono giocare senza Allevamento.',
     work_pyramid:
-      "La Piramide di Seth è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. I suoi sacerdoti bruciano olio e caricano l'Ira di Seth. Una carica piena evoca una tempesta di sabbia che in una vasta area rallenta il passo e gli attacchi dei combattenti, gli Egizi meno degli altri. Colpisce solo dove c'è un nostro combattente nei paraggi e vaga attorno a quel punto.",
+      "La Piramide di Seth è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. I suoi sacerdoti bruciano olio, offrono monete e caricano l'Ira di Seth. Una carica piena evoca una tempesta di sabbia che in una vasta area rallenta il passo e gli attacchi dei combattenti, gli Egizi meno degli altri. Colpisce solo dove c'è un nostro combattente nei paraggi e vaga attorno a quel punto.",
   },
   goodHelp: {
     provisions:
@@ -153,7 +153,7 @@ export const itContent = {
     spice:
       "Solo l'essiccatore saraceno ed egizio prepara le spezie, con miele ed erbe nell'essiccatoio. Chi le porta con sé ne usa un pizzico a ogni pasto, anche di bacche dal cespuglio, e il pasto gli dà più energia e resistenza, a casa e fuori. Il pizzico aspetta finché la sua energia è troppo piena per prenderlo. Un soldato unisce le spezie al cibo in provviste, come fa con l'idromele.",
     wrath_of_set:
-      "L'Ira di Seth la risveglia solo il sacerdote egizio, nella Piramide di Seth, bruciando olio. Non sta mai in un magazzino: carica la piramide, e una carica piena evoca una tempesta di sabbia.",
+      "L'Ira di Seth la risveglia solo il sacerdote egizio, nella Piramide di Seth, in cambio di olio e monete. Non sta mai in un magazzino: carica la piramide, e una carica piena evoca una tempesta di sabbia.",
     game: 'Solo un cacciatore che lavora nella Capanna del cacciatore dei Franchi porta a casa la selvaggina intera. Lì la macella lui stesso in carne e cuoio. Nessun magazzino la accetta.',
   },
   goods: {

@@ -486,6 +486,13 @@ const STORM_OIL: StockWant = {
   oneIn: 2,
 };
 
+/** The coins the same storm takes, one beside each oil: struck by every second coiner while fewer are stored. */
+const STORM_COINS: StockWant = {
+  goods: ['coin'],
+  target: { kind: 'units', units: STORM_OIL_UNITS },
+  oneIn: 2,
+};
+
 /** The Greek fire a Byzantine catapult's yard takes, up to one yard's bill (authored). */
 const CATAPULT_FIRE: StockWant = {
   goods: ['greek_fire'],
@@ -751,6 +758,7 @@ export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Reco
   storm: {
     work_druid_00: { wants: [STORM_OIL], overflow: [LEARNING_DRUID] },
     work_druid_01: druidHut(undefined, STORM_OIL),
+    work_coin_mint: { ...MINT, wants: [STORM_COINS] },
   },
   // Its leather comes from the huts, so its breeders raise sheep alone.
   hunterHuts: { work_animal_farm: { seats: [['sheep']] } },

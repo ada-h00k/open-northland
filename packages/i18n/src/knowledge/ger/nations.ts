@@ -183,7 +183,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'So funktioniert es' },
         {
           steps: [
-            'Ein [[job:priest|Priester]] verbrennt {{storm.oil}} [[good:holy_oil|Öl]] und erhöht den [[good:wrath_of_set|Zorn des Seth]] um {{storm.step}}%. Ein erfahrener holt mehr aus demselben Öl heraus.',
+            'Ein [[job:priest|Priester]] verbraucht für ein Gebet {{storm.oil}} [[good:holy_oil|Öl]] und {{storm.coins}} [[good:coin|Münze]] und erhöht den [[good:wrath_of_set|Zorn des Seth]] um {{storm.step}}%. Ein Gebet dauert {{storm.prayer}} s. Ein erfahrener erreicht für denselben Preis mehr.',
             'Bei voller Ladung klickst du den Sturm unter Aktionen oder im Fenster der Pyramide an.',
             'Du wählst eine Stelle, höchstens {{storm.near}} Hexfelder von einem deiner Kämpfer entfernt. Der Sturm verbraucht die ganze Ladung.',
           ],
@@ -234,7 +234,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Du kannst nur eine Pyramide haben. Ein [[job:druid|Druide]] entdeckt sie nach {{storm.works}} Arbeiten, und die Siedlung muss schon ihren ersten Priester haben.',
-            '{{storm.priests}} Priester und ein [[job:carrier|Träger]] arbeiten dort. Ist die Ladung voll, verbrennen sie kein Öl.',
+            '{{storm.priests}} Priester und ein [[job:carrier|Träger]] arbeiten dort. Ist die Ladung voll, beten sie nicht und verbrauchen keine Waren.',
           ],
         },
       ],

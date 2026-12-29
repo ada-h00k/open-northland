@@ -296,7 +296,7 @@ export const plKnowledge = {
         everyone: 'Każdy naród',
         blesses: 'błogosławi żołnierzy wokół Świątyni. Dopóki przy nich klęczy, rośnie im zdrowie.',
         rites: 'w Świątyni zamienia Monety na łaskę, za którą odprawiasz obrzędy.',
-        pyramid: 'w Piramidzie Seta spala Oliwę, żeby przywołać burzę piaskową.',
+        pyramid: 'w Piramidzie Seta zużywa Oliwę i Monety, żeby przywołać burzę piaskową.',
       },
       worksIn: 'Pracuje w',
       learn: 'Jak się nauczyć',

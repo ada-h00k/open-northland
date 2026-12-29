@@ -181,7 +181,7 @@ export const NATIONS: ArticleGroup = {
         { h: '运作方式' },
         {
           steps: [
-            '[[job:priest|祭司]]燃烧{{storm.oil}}份[[good:holy_oil|油]]，让[[good:wrath_of_set|赛特之怒]]增加{{storm.step}}%。经验丰富的祭司用同样的油能得到更多。',
+            '[[job:priest|祭司]]每次祈祷消耗{{storm.oil}}份[[good:holy_oil|油]]和{{storm.coins}}枚[[good:coin|金币]]，让[[good:wrath_of_set|赛特之怒]]增加{{storm.step}}%。一次祈祷需要{{storm.prayer}}秒。经验丰富的祭司用同样的代价能得到更多。',
             '充满后，在“行动”或金字塔面板里点击沙尘暴。',
             '选择一个地点，距你的某名战士不超过{{storm.near}}格。召唤会耗尽全部充能。',
           ],
@@ -219,7 +219,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             '你只能拥有一座金字塔。[[job:druid|德鲁伊]]完成{{storm.works}}次工作后解锁它，而且聚落里必须已有第一位祭司。',
-            '里面有{{storm.priests}}名祭司和一名[[job:carrier|搬运工]]工作。充满后，祭司不再燃烧油。',
+            '里面有{{storm.priests}}名祭司和一名[[job:carrier|搬运工]]工作。充满后，祭司不再祈祷，也不消耗货物。',
           ],
         },
       ],

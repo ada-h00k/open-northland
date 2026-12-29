@@ -115,7 +115,7 @@ export const deContent = {
     work_hunter_hut:
       'Ein Gebäude, das nur die Franken haben. Sie waren hervorragende Jäger, und es liefert ihnen endlos Wild für Fleisch und Leder, sie kommen also ohne Viehzüchterei aus.',
     work_pyramid:
-      'Die Pyramide des Seth ist das letzte Gebäude der Ägypter, und jeder Spieler darf nur eine haben. Ihre Priester verbrennen Öl und laden den Zorn des Seth auf. Eine volle Ladung beschwört einen Sandsturm, der in einem großen Gebiet Gang und Angriffe der Kämpfer verlangsamt, Ägypter weniger als andere. Er trifft nur dort, wo einer unserer Kämpfer in der Nähe steht, und zieht um diese Stelle umher.',
+      'Die Pyramide des Seth ist das letzte Gebäude der Ägypter, und jeder Spieler darf nur eine haben. Ihre Priester verbrennen Öl, opfern Münzen und laden den Zorn des Seth auf. Eine volle Ladung beschwört einen Sandsturm, der in einem großen Gebiet Gang und Angriffe der Kämpfer verlangsamt, Ägypter weniger als andere. Er trifft nur dort, wo einer unserer Kämpfer in der Nähe steht, und zieht um diese Stelle umher.',
   },
   goodHelp: {
     provisions:
@@ -152,7 +152,7 @@ export const deContent = {
     spice:
       'Nur der sarazenische und der ägyptische Dörrer stellt Gewürze her, aus Honig und Kräutern im Dörrhaus. Wer sie bei sich trägt, verbraucht bei jeder Mahlzeit eine Prise, auch bei Beeren vom Strauch, und die Mahlzeit gibt ihm mehr Energie und Kondition, daheim wie unterwegs. Eine Prise wartet, solange seine Energie zu voll ist, um sie aufzunehmen. Ein Soldat packt Gewürze mit Nahrung zu Proviant, wie Met.',
     wrath_of_set:
-      'Den Zorn des Seth weckt nur der ägyptische Priester in der Pyramide des Seth, wofür er Öl verbrennt. Er liegt nie im Lager: Er lädt die Pyramide auf, und eine volle Ladung beschwört einen Sandsturm.',
+      'Den Zorn des Seth weckt nur der ägyptische Priester in der Pyramide des Seth, für Öl und Münzen. Er liegt nie im Lager: Er lädt die Pyramide auf, und eine volle Ladung beschwört einen Sandsturm.',
     game: 'Nur ein Jäger, der in der Jagdhütte der Franken arbeitet, bringt sein Wild im Ganzen heim. Dort zerlegt er es selbst in Fleisch und Leder. Kein Lager nimmt es an.',
   },
   goods: {

@@ -115,7 +115,7 @@ export const plContent = {
     work_hunter_hut:
       'Unikalny budynek Franków, którzy byli świetnymi myśliwymi. Zapewnia im nieskończoną ilość zwierzyny, a z niej mięso i skórę, więc mogą grać bez Fermy bydła.',
     work_pyramid:
-      'Piramida Seta to ostatni budynek Egipcjan i każdy gracz może mieć tylko jedną. Kapłani spalają w niej oliwę i ładują Gniew Seta. Pełny ładunek przywołuje burzę piaskową, która na dużym obszarze spowalnia chód i ataki wojowników, Egipcjan mniej niż innych. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik, i krąży wokół tego miejsca.',
+      'Piramida Seta to ostatni budynek Egipcjan i każdy gracz może mieć tylko jedną. Kapłani spalają w niej oliwę, składają w ofierze monety i ładują Gniew Seta. Pełny ładunek przywołuje burzę piaskową, która na dużym obszarze spowalnia chód i ataki wojowników, Egipcjan mniej niż innych. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik, i krąży wokół tego miejsca.',
   },
   goodHelp: {
     provisions:
@@ -152,7 +152,7 @@ export const plContent = {
     spice:
       'Przyprawy robi z miodu i ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
     wrath_of_set:
-      'Gniew Seta wzbudza tylko egipski kapłan w Piramidzie Seta, spalając oliwę. Nigdy nie leży w magazynie: ładuje piramidę, a pełny ładunek przywołuje jedną burzę piaskową.',
+      'Gniew Seta wzbudza tylko egipski kapłan w Piramidzie Seta za oliwę i monety. Nigdy nie leży w magazynie: ładuje piramidę, a pełny ładunek przywołuje jedną burzę piaskową.',
     game: 'Zwierzynę przynosi w całości tylko myśliwy pracujący w Chacie myśliwego Franków. Na miejscu sam oprawia ją na mięso i skórę. Nie trafia do magazynów.',
   },
   goods: {

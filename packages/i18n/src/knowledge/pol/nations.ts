@@ -183,7 +183,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'Jak działa' },
         {
           steps: [
-            '[[job:priest|Kapłan]] spala {{storm.oil}} szt. [[good:holy_oil|Oliwy]] i podnosi [[good:wrath_of_set|Gniew Seta]] o {{storm.step}}%. Doświadczony zyskuje z tej samej Oliwy więcej.',
+            '[[job:priest|Kapłan]] zużywa na jedną modlitwę {{storm.oil}} szt. [[good:holy_oil|Oliwy]] i {{storm.coins}} szt. [[good:coin|Monet]] i podnosi [[good:wrath_of_set|Gniew Seta]] o {{storm.step}}%. Modlitwa trwa {{storm.prayer}} s. Doświadczony zyskuje za tę samą cenę więcej.',
             'Przy pełnym ładunku klikasz burzę w Akcjach albo w panelu Piramidy.',
             'Wskazujesz miejsce najwyżej {{storm.near}} hexów od swojego wojownika. Burza zużywa cały ładunek.',
           ],
@@ -228,7 +228,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Możesz mieć tylko jedną Piramidę. Odkrywa ją [[job:druid|Druid]] po {{storm.works}} pracach, a osada musi mieć już pierwszego Kapłana.',
-            'Pracuje w niej {{storm.priests}} Kapłanów i [[job:carrier|Tragarz]]. Gdy ładunek jest pełny, nie spalają Oliwy.',
+            'Pracuje w niej {{storm.priests}} Kapłanów i [[job:carrier|Tragarz]]. Gdy ładunek jest pełny, nie modlą się i nie zużywają towarów.',
           ],
         },
       ],
