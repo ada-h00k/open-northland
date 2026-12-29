@@ -1,6 +1,7 @@
 import { Health, Position, Vehicle } from '../../components/index.js';
 import type { Entity } from '../../ecs/world.js';
 import type { System } from '../context.js';
+import { endBreachSearches } from '../palisades/breach-walls.js';
 import { mayEngage } from './acting.js';
 import { BattleFront } from './battle-alert.js';
 import { CombatIndex, holdDormantTick, holdPassIndex } from './combat-index.js';
@@ -43,6 +44,7 @@ export const combatSystem: System = (world, ctx) => {
 
   if (!combatPossible(world, ctx)) {
     holdDormantTick(world, ctx.tick);
+    endBreachSearches(world);
     return;
   }
 
@@ -75,4 +77,6 @@ export const combatSystem: System = (world, ctx) => {
   for (let i = 0; i < vehicles.length; i++) engageVehicle(world, ctx, terrain, pass, vehicles[i] as Entity);
   fireFromDecks(world, ctx, terrain, pass.index, vehicles);
   pass.slots.release();
+  // The orders ask for their walls ahead of this pass, the chases within it.
+  endBreachSearches(world);
 };

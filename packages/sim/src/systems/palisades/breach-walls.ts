@@ -106,11 +106,11 @@ const SHARED_GOAL_REACH = 2 * BREACH_SPREAD;
 
 /**
  * The share of the map's nodes the breakers sent to one place may settle in searches of their own before one
- * sweep serves the rest. A sweep settles all the ground out to its farthest breaker, so it is dear for a few
- * men and cheap for an army. Authored: a cost guard, about where the searches so far have cost what the sweep
- * will.
+ * sweep serves the rest. Authored: a cost guard. Between the seats' starts of the shipped maps a sweep costs
+ * what searches over a fifth to an eleventh of the nodes do; the limit lies above that, so that an ordinary
+ * squad, whose men then meet the wall more spread out, finds its own ways.
  */
-const OWN_SEARCH_NODE_SHARE = 16;
+const OWN_SEARCH_NODE_SHARE = 4;
 
 /** The searches one tick's breakers made for one place. */
 interface SharedGoal {
@@ -190,6 +190,11 @@ export class BreachWalls implements WallGround {
       this.goals.push(nearest);
     }
     return nearest;
+  }
+
+  /** Let go of the searches, which hold a number for every node of the map. */
+  dropSearches(): void {
+    this.goals.length = 0;
   }
 
   /** The line a route meets at the wall `first`, coming from the node `approach`. */
@@ -286,6 +291,11 @@ export function breachWalls(
   const walls = new BreachWalls(terrain, blocked, derive());
   memo.held.push({ player, enemies, admitted, projected, walls, derive });
   return walls;
+}
+
+/** Drop what this tick's breakers searched, once the last of them has asked. */
+export function endBreachSearches(world: World): void {
+  for (const { walls } of heldByWorld.get(world)?.held ?? []) walls.dropSearches();
 }
 
 function verifyBreachWalls(world: World): string[] {

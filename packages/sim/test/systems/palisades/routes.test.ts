@@ -143,6 +143,8 @@ const PACKED_ARMY = 60;
 const BREACH_SQUAD = 4;
 /** A tenfold {@link BREACH_SQUAD}, whose refusals must cost no more searches than the squad's. */
 const REFUSED_ARMY = 10 * BREACH_SQUAD;
+/** Attackers enough to pass, on this small map, the limit of route searches of their own. */
+const LED_SQUAD = 10;
 
 /** The fixture content with the woodcutter's axe and the hunter's bow dealing {@link HOUSE_DAMAGE} in the
  *  building column, so either dents a wall. The plain fixture weapons list no building column at all. */
@@ -799,9 +801,7 @@ describe('attack-move planning around open enemy gates', () => {
       sim.step();
       expect(sim.world.get(gate, Palisade).gate?.open).toBe(true);
       const squad = [GATE_X - 6, GATE_X + 6].map((hx) => {
-        // Near enough to the wall that each meets it on his own side of the gate, whichever spot beyond it
-        // the two are led to.
-        const entity = fighter(sim, { hx, hy: WALL_ROW - 2 }, P0);
+        const entity = fighter(sim, { hx, hy: NORTH.hy }, P0);
         sim.enqueueSetup({ kind: 'attackMoveUnit', entity, x: hx, y: SOUTH.hy });
         return entity;
       });
@@ -809,9 +809,7 @@ describe('attack-move planning around open enemy gates', () => {
       for (const e of squad) {
         const order = sim.world.get(e, AttackOrder);
         expect(order.breach).toBeDefined();
-        expect(Math.sign(nodeRow(sim, order.target).hx - GATE_X)).toBe(
-          Math.sign(nodeRow(sim, e).hx - GATE_X),
-        );
+        expect(nodeRow(sim, order.target).hx).toBe(nodeRow(sim, e).hx);
       }
       const fallen = [...sim.world.query(Palisade)].find((e) => nodeRow(sim, e).hx === fallenColumn);
       if (fallen === undefined) throw new Error('expected a segment of the gate run');
@@ -1116,7 +1114,7 @@ describe('an attack-move against a sealed palisade', () => {
 
   it('finds the walls in the way of a whole army for the searches of a squad', () => {
     const breaching = (sim: Simulation, e: Entity) => sim.world.tryGet(e, AttackOrder)?.breach !== undefined;
-    const squad = searchesToAnswer(BREACH_SQUAD, P1, breaching);
+    const squad = searchesToAnswer(LED_SQUAD, P1, breaching);
     expect(searchesToAnswer(REFUSED_ARMY, P1, breaching)).toBeLessThanOrEqual(squad);
   });
 });
