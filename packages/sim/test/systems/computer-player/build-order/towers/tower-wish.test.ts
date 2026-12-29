@@ -34,13 +34,7 @@ function seat(plan: MilitaryPlan, evidence: MilitaryRule[] = [], archers = ARCHE
 }
 
 const wish = (sim: Simulation, tick: number, ways = ONE_WAY): number | null =>
-  towerWish(
-    sim.world,
-    ctxOf(sim, tick),
-    SEAT,
-    () => ways,
-    () => true,
-  );
+  towerWish(sim.world, ctxOf(sim, tick), SEAT, ways, () => true);
 
 describe('towerWish', () => {
   it('wants none for a seat that lives by attacking until a stronger enemy keeps it at home', () => {

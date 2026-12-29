@@ -55,9 +55,9 @@ const INTEL_BEAT = INTEL_EVERY_DECISIONS - 1;
 /**
  * Update each running computer seat's memory of the others from its own sight: create it, seeded with the
  * map brief's start buildings, on the seat's first pass, then refresh it on the seat's intel beat
- * ({@link INTEL_EVERY_DECISIONS}). A seat that `guardsRoads` (`../../difficulty.ts`) measures its enemies' roads
- * here, one a refresh. The cost is the other seats' buildings and fighters, the memory, and a few cell samples per
- * zone, and one flood of the map while a road is unmeasured.
+ * ({@link INTEL_EVERY_DECISIONS}). A seat that `guardsRoads` (`../../difficulty.ts`) also surveys its enemies' roads
+ * on the first decisions ({@link surveyRoads}).
+ * The cost is the other seats' buildings and fighters, the memory, and a few cell samples per zone.
  */
 export function updateComputerIntel(world: World, ctx: SystemContext, seats: readonly number[]): void {
   const brief = mapBriefOf(world);
@@ -66,11 +66,11 @@ export function updateComputerIntel(world: World, ctx: SystemContext, seats: rea
     const carrier = aiControlEntity(world, seat);
     if (carrier === null || !computerControllerRuns(world, seat) || isPlayerDead(world, seat)) continue;
     if (!world.has(carrier, ComputerIntel)) world.add(carrier, ComputerIntel, seededIntel(brief, seat));
-    if (!intelDue(ctx.tick, seat)) continue;
-    observe(world, ctx, brief, seat, world.mut(carrier, ComputerIntel));
-    if (ctx.terrain === undefined || !computerProfileOf(world, seat).guardsRoads) continue;
-    const held = holdAreaOf(world, ctx, seat);
-    surveyRoads(world, ctx, ctx.terrain, seat, held === null ? [] : [held.point]);
+    if (computerDecisionDue(ctx.tick, seat) && computerProfileOf(world, seat).guardsRoads) {
+      const held = holdAreaOf(world, ctx, seat);
+      surveyRoads(world, ctx, seat, held === null ? [] : [held.point]);
+    }
+    if (intelDue(ctx.tick, seat)) observe(world, ctx, brief, seat, world.mut(carrier, ComputerIntel));
   }
 }
 

@@ -3,6 +3,7 @@ import { FOG_MODE, mapBriefOf, Settler } from '../../../../src/components/index.
 import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
 import { type HalfCellNode, hexDistance } from '../../../../src/nav/halfcell.js';
+import { ROADS_SURVEYED_TICKS } from '../../../../src/systems/ai-shared/military/approach/enemy-roads.js';
 import { ownedSettlers } from '../../../../src/systems/ai-shared/seat-roster.js';
 import { lookoutPosts, lookoutsWanted } from '../../../../src/systems/computer-player/index.js';
 import { keepWatch } from '../../../../src/systems/computer-player/scout/lookouts.js';
@@ -64,7 +65,7 @@ function watchSim(men: number): { sim: Simulation; ctx: SystemContext } {
 function ctxNow(sim: Simulation): SystemContext {
   const { fog } = sim;
   if (fog === undefined) throw new Error('setup: a mapped sim has fog');
-  return { ...ctxOf(sim, sim.tick), fog };
+  return { ...ctxOf(sim, ROADS_SURVEYED_TICKS + sim.tick), fog };
 }
 
 /** Play until every eye's sight is drawn anew. */
@@ -84,6 +85,14 @@ function postOf(sim: Simulation, ctx: SystemContext): HalfCellNode {
 }
 
 describe('lookouts', () => {
+  it('have no post while the roads are still surveyed', () => {
+    const { sim, ctx } = watchSim(0);
+    const { terrain } = ctx;
+    if (terrain === undefined) throw new Error('setup: no terrain');
+    const early = { ...ctx, tick: ROADS_SURVEYED_TICKS - 1 };
+    expect(lookoutPosts(sim.world, early, terrain, SEAT, scoutsOf(sim))).toEqual([]);
+  });
+
   it('stand between the towns, beside the road by more than a fighter sees', () => {
     const { sim, ctx } = watchSim(0);
     const post = postOf(sim, ctx);

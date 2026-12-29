@@ -2,6 +2,7 @@ import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import type { ComputerDifficulty } from '../../../../../src/components/index.js';
 import { Simulation, type TerrainMap } from '../../../../../src/index.js';
+import { ROADS_SURVEYED_TICKS } from '../../../../../src/systems/ai-shared/military/approach/enemy-roads.js';
 import { anchorNodeOf } from '../../../../../src/systems/ai-shared/node-geometry.js';
 import { ownedBuildings } from '../../../../../src/systems/ai-shared/seat-roster.js';
 import { seatBaseOf } from '../../../../../src/systems/computer-player/base.js';
@@ -70,7 +71,8 @@ function ways(
   missions?: MissionScript,
 ): WaysIn | null {
   const sim = settled(map, enemies, 'hard', home);
-  const ctx = missions === undefined ? ctxOf(sim) : { ...ctxOf(sim), missions };
+  const surveyed = ctxOf(sim, ROADS_SURVEYED_TICKS);
+  const ctx = missions === undefined ? surveyed : { ...surveyed, missions };
   const base = seatBaseOf(sim.world, ctx, SEAT);
   const node = base === null ? null : anchorNodeOf(sim.world, base);
   if (node === null || sim.terrain === undefined) throw new Error('setup: the seat has no base');
@@ -113,11 +115,12 @@ describe('ways in', () => {
     const planned = (difficulty: ComputerDifficulty) => {
       const sim = settled(walled(80, [[60, 74]]), [{ x: 170, y: 100 }], difficulty);
       const coverage = { building: 'tower_01', wants: { village: 1, front: 1 } };
-      return towerPlan(sim.world, ctxOf(sim), SEAT, ownedBuildings(sim.world, SEAT), coverage);
+      const ctx = ctxOf(sim, ROADS_SURVEYED_TICKS);
+      return towerPlan(sim.world, ctx, SEAT, ownedBuildings(sim.world, SEAT), coverage);
     };
-    expect(planned('hard')?.ways()?.entries.length).toBeGreaterThan(0);
+    expect(planned('hard')?.ways?.entries.length).toBeGreaterThan(0);
     expect(planned('medium')?.front.length).toBeGreaterThan(0);
-    expect(planned('medium')?.ways()).toBeNull();
+    expect(planned('medium')?.ways).toBeNull();
   });
 
   it('knows no way in while water parts the seat from its enemy', () => {

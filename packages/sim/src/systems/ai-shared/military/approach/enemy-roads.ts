@@ -1,10 +1,11 @@
-import { diplomacyStance, mapBriefOf, matchOutcome } from '../../../../components/index.js';
+import { diplomacyStance, MAX_PLAYERS, mapBriefOf, matchOutcome } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../context.js';
 import { HEADQUARTERS_BUILDING_ID } from '../../../readviews/index.js';
+import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../cadence.js';
 import { floodNextOf, type MarchField, marchOverStartGround, NODE_UNITS, UNREACHED } from './start-ground.js';
 
 /** How much longer than the shortest road a way may be and still be one an army would take, in march units
@@ -15,6 +16,10 @@ export const DETOUR = 24 * NODE_UNITS;
 /** How near its start's spot a base still counts as standing there, in hex nodes (authored): the size of a
  *  headquarters, so a seat and its enemies measure from one spot and share one flood. */
 const AT_START_NODES = 12;
+
+/** How long into a match no road is known yet (authored): time to measure one end a decision ({@link surveyRoads}),
+ *  the start of every player and an area to hold. */
+export const ROADS_SURVEYED_TICKS = (MAX_PLAYERS + 1) * COMPUTER_DECISION_INTERVAL_TICKS;
 
 /** The road from one enemy to the seat's base over the ground as the map was laid. */
 export interface EnemyRoad {
@@ -49,7 +54,7 @@ export function rivalStarts(world: World, ctx: SystemContext, player: number): R
 }
 
 /** The roads by land from `player`'s living enemies to its `base`, the shortest first; with an enemy at all,
- *  one more from each of `gathering`, where their armies stand. The floods behind them are kept for the
+ *  one more from each of `gathering`, where their armies stand. None in the first {@link ROADS_SURVEYED_TICKS}. The floods behind them are kept for the
  *  match ({@link marchOverStartGround}). */
 export function enemyRoads(
   world: World,
@@ -59,6 +64,7 @@ export function enemyRoads(
   base: HalfCellNode,
   gathering: readonly HalfCellNode[] = [],
 ): EnemyRoad[] {
+  if (ctx.tick < ROADS_SURVEYED_TICKS) return [];
   const spots: HalfCellNode[] = rivalStarts(world, ctx, player);
   if (spots.length === 0) return [];
   const start = mapBriefOf(world)?.seats.find((seat) => seat.player === player);
@@ -101,18 +107,18 @@ export function marchTo(
   return road;
 }
 
-/** Measure one more end of the roads {@link enemyRoads} reads, so that a match's floods fall one by one on the first
- *  decisions rather than all on the first that asks for a road; the first to ask after a load still pays for all. */
+/** Until {@link enemyRoads} tells the first road, measure one more of the ends it will read, so that a match's floods
+ *  fall one by one on the decisions before; the first to ask after a load pays for all of them. */
 export function surveyRoads(
   world: World,
   ctx: SystemContext,
-  terrain: TerrainGraph,
   player: number,
   gathering: readonly HalfCellNode[],
 ): void {
+  if (ctx.tick >= ROADS_SURVEYED_TICKS || ctx.terrain === undefined) return;
   const start = mapBriefOf(world)?.seats.find((seat) => seat.player === player);
   const rivals = rivalStarts(world, ctx, player);
-  if (start !== undefined && rivals.length > 0) floodNextOf(terrain, [start, ...rivals, ...gathering]);
+  if (start !== undefined && rivals.length > 0) floodNextOf(ctx.terrain, [start, ...rivals, ...gathering]);
 }
 
 /** How much longer than the shortest road the way over `node` is, or null where no march passes it. */

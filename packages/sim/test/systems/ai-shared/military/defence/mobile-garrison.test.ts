@@ -10,6 +10,7 @@ import type { Entity } from '../../../../../src/ecs/world.js';
 import { Simulation } from '../../../../../src/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../../src/systems/ai-shared/cadence.js';
 import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.js';
+import { ROADS_SURVEYED_TICKS } from '../../../../../src/systems/ai-shared/military/approach/enemy-roads.js';
 import {
   keepsMobileGarrison,
   mobileGarrisonOrders,
@@ -88,7 +89,7 @@ function town(
   sim.step();
   const men = [...sim.world.query(Settler)].filter((e) => sim.world.get(e, Owner).player === SEAT);
   const orders = (ready: readonly Entity[] = men, inAction: readonly Entity[] = []) => {
-    const ctx = ctxOf(sim);
+    const ctx = ctxOf(sim, ROADS_SURVEYED_TICKS);
     const { terrain, world } = sim;
     if (terrain === undefined) throw new Error('setup: no terrain');
     const owned = homeBuildings(world, ctx, SEAT);
