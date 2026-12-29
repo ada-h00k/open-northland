@@ -12,10 +12,11 @@ import {
 import type { Problem } from '../../src/diag/report/problem.js';
 
 const LOST_AT_TICK = 50_017;
-/** Chromium's exit code for a GPU process that quit because its driver lost the device. */
-const GPU_EXIT_ON_CONTEXT_LOST = 34;
 /** Windows' access violation (`0xC0000005`), as a crashed process's exit code reads. */
 const ACCESS_VIOLATION = -1_073_741_819;
+/** What Electron says of WebGL once Chromium restarts the GPU process, and once it no longer does. */
+const RESTARTED = { webgl: 'enabled' };
+const GIVEN_UP = { webgl: 'disabled_off' };
 const LOSS_AT = Date.parse('2026-10-30T09:22:48.000Z');
 
 function gpuGone(id: string, atMs: number): DesktopFault {
@@ -24,11 +25,12 @@ function gpuGone(id: string, atMs: number): DesktopFault {
     trigger: 'gpu-gone',
     at: new Date(atMs).toISOString(),
     reason: 'crashed',
-    exitCode: GPU_EXIT_ON_CONTEXT_LOST,
+    exitCode: ACCESS_VIOLATION,
     durationMs: null,
     stack: null,
     url: null,
-    gpuStatus: null,
+    gpuStatus: RESTARTED,
+    vitals: null,
   };
 }
 
@@ -101,17 +103,18 @@ describe('GPU context loss logging', () => {
     expect(problems[0]?.facts?.gpuGone).toEqual([
       {
         reason: 'crashed',
-        exitCode: GPU_EXIT_ON_CONTEXT_LOST,
+        exitCode: ACCESS_VIOLATION,
         at: new Date(LOSS_AT + 100).toISOString(),
-        gpuStatus: null,
+        gpuStatus: RESTARTED,
+        vitals: null,
       },
     ]);
     expect(faults.cleared).toEqual(['b'.repeat(32)]);
   });
 
-  it("reports the shell's GPU process crash with this page's log once the context is back", async () => {
+  it("reports a GPU process Chromium gave up on with this page's log, though the context came back", async () => {
     const log = new DiagLog({ consoleLevel: 'silent' });
-    const faults = shellFaults([{ ...gpuGone('c', LOSS_AT + 100), exitCode: ACCESS_VIOLATION }]);
+    const faults = shellFaults([{ ...gpuGone('c', LOSS_AT + 100), gpuStatus: GIVEN_UP }]);
     const { canvas, problems } = watch({ log, faults });
     canvas.dispatchEvent(new Event('webglcontextlost'));
     canvas.dispatchEvent(new Event('webglcontextrestored'));
@@ -126,7 +129,7 @@ describe('GPU context loss logging', () => {
     expect(faults.cleared).toEqual(['c'.repeat(32)]);
   });
 
-  it("only logs Chromium's restart of its GPU process once the context is back", async () => {
+  it('only logs a GPU process death Chromium made good once the context is back', async () => {
     const log = new DiagLog({ consoleLevel: 'silent' });
     const faults = shellFaults([gpuGone('e', LOSS_AT + 100)]);
     const { canvas, problems } = watch({ log, faults });

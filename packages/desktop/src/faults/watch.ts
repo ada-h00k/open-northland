@@ -9,6 +9,7 @@ import { machineFacts } from './machine-facts.js';
 import { createCrashReloadGuard } from './reload-guard.js';
 import { changedFilesFact, changedShippedFiles } from './shipped-files.js';
 import type { FaultStore, FaultUpdate, NewFault, ShellFault } from './store.js';
+import { type VitalsReading, vitalsFact } from './vitals.js';
 
 /** Button order of the repeated-crash dialog. */
 const RESTART_BUTTON = 0;
@@ -24,6 +25,24 @@ function safely<T>(action: () => T): T | undefined {
   }
 }
 
+/** A reading takes about 0.1 ms (measured on Windows). */
+const VITALS_INTERVAL_MS = 5000;
+let lastReading: VitalsReading | undefined;
+
+function readVitals(): void {
+  safely(() => {
+    lastReading = {
+      atMs: Date.now(),
+      processes: app.getAppMetrics(),
+      memoryKib: process.getSystemMemoryInfo(),
+    };
+  });
+}
+
+function lastVitals(): NewFault['vitals'] {
+  return lastReading === undefined ? null : vitalsFact(lastReading, Date.now(), process.uptime());
+}
+
 function errorFault(error: unknown): NewFault {
   const named = error instanceof Error;
   return {
@@ -34,6 +53,7 @@ function errorFault(error: unknown): NewFault {
     stack: named ? (error.stack ?? `${error.name}: ${error.message}`) : String(error),
     url: null,
     gpuStatus: null,
+    vitals: null,
   };
 }
 
@@ -53,6 +73,7 @@ export function recordProcessFaults(store: FaultStore): void {
     console.error('Unhandled rejection in the main process:', reason);
     safely(() => store.record(errorFault(reason)));
   });
+  void app.whenReady().then(() => setInterval(readVitals, VITALS_INTERVAL_MS).unref());
   app.on('child-process-gone', (_event, details) => {
     if (details.reason === 'clean-exit' || details.type !== 'GPU') return;
     safely(() =>
@@ -65,6 +86,7 @@ export function recordProcessFaults(store: FaultStore): void {
         url: null,
         // Tells a GPU process Chromium gave up on (WebGL off or in software) from one it restarts.
         gpuStatus: { ...app.getGPUFeatureStatus() },
+        vitals: lastVitals(),
       }),
     );
   });
@@ -132,6 +154,7 @@ export function watchWindowFaults(win: BrowserWindow, { store, startUrl, fromGam
         stack: null,
         url,
         gpuStatus: null,
+        vitals: lastVitals(),
       }),
     );
     if (win.isDestroyed()) return;
@@ -169,6 +192,7 @@ export function watchWindowFaults(win: BrowserWindow, { store, startUrl, fromGam
         stack: null,
         url: contents.getURL(),
         gpuStatus: null,
+        vitals: lastVitals(),
       }),
     );
     if (fault === undefined) return;

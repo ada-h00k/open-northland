@@ -15,6 +15,8 @@ export interface ShellFault {
   readonly url: string | null;
   /** Chromium's GPU feature status when the GPU process died (`app.getGPUFeatureStatus()`), else null. */
   readonly gpuStatus: Readonly<Record<string, string>> | null;
+  /** `vitalsFact` of the last reading before a process died or hung, else null. */
+  readonly vitals: Readonly<Record<string, number>> | null;
 }
 export type FaultTrigger = 'renderer-gone' | 'renderer-unresponsive' | 'gpu-gone' | 'error';
 export type NewFault = Omit<ShellFault, 'id' | 'at'>;
@@ -31,7 +33,7 @@ export interface FaultStore {
   clear(ids: unknown): void;
 }
 
-const FAULT_FILE_VERSION = 2;
+const FAULT_FILE_VERSION = 3;
 const FAULT_ID_BYTES = 16;
 const FAULT_ID = /^[0-9a-f]{32}$/;
 const FAULT_SUFFIX = '.json';
@@ -54,6 +56,8 @@ const MAX_REASON_CHARS = 200;
 /** Electron's status has about twenty features, each a short state name. */
 const MAX_GPU_STATUS_KEYS = 64;
 const MAX_GPU_STATUS_CHARS = 64;
+/** Above the count `vitalsFact` gives. */
+const MAX_VITALS = 16;
 /** Above a clipped fault even with every character JSON-escaped; a larger file is not one of ours. */
 const MAX_FAULT_FILE_BYTES = 128 * 1024;
 
@@ -76,12 +80,18 @@ function isGpuStatus(value: unknown): value is Readonly<Record<string, string>> 
     entries.every(([key, state]) => key.length <= MAX_GPU_STATUS_CHARS && typeof state === 'string')
   );
 }
+function isVitals(value: unknown): value is Readonly<Record<string, number>> | null {
+  if (value === null) return true;
+  if (typeof value !== 'object' || Array.isArray(value)) return false;
+  const numbers = Object.values(value);
+  return numbers.length <= MAX_VITALS && numbers.every((number) => Number.isFinite(number));
+}
 
 /** Anything but this version's exact shape, under the id its file name carries, reads as absent. */
 function parseFault(raw: unknown, id: string): ShellFault | undefined {
   if (typeof raw !== 'object' || raw === null) return undefined;
   const record = raw as Record<string, unknown>;
-  const { trigger, at, reason, exitCode, durationMs, stack, url, gpuStatus } = record;
+  const { trigger, at, reason, exitCode, durationMs, stack, url, gpuStatus, vitals } = record;
   if (
     record.version !== FAULT_FILE_VERSION ||
     record.id !== id ||
@@ -93,11 +103,23 @@ function parseFault(raw: unknown, id: string): ShellFault | undefined {
     !isCount(durationMs) ||
     !isText(stack) ||
     !isText(url) ||
-    !isGpuStatus(gpuStatus)
+    !isGpuStatus(gpuStatus) ||
+    !isVitals(vitals)
   ) {
     return undefined;
   }
-  return { id, trigger: trigger as FaultTrigger, at, reason, exitCode, durationMs, stack, url, gpuStatus };
+  return {
+    id,
+    trigger: trigger as FaultTrigger,
+    at,
+    reason,
+    exitCode,
+    durationMs,
+    stack,
+    url,
+    gpuStatus,
+    vitals,
+  };
 }
 
 function parseFaultIds(raw: unknown): string[] {

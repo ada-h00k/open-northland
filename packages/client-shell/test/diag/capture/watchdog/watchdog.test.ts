@@ -99,6 +99,7 @@ describe('a freeze the page came back from', () => {
       stack: 'at frame (app.js:1:1)',
       url: null,
       gpuStatus: null,
+      vitals: null,
     };
     Object.assign(window, { desktop: { faults: shellWith([hang]) } });
     await thawAfterFreeze();

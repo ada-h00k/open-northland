@@ -77,7 +77,13 @@ export function logGpuContextLoss(
       freshContext: fresh,
     });
     const gone = faults === undefined ? [] : await gpuGoneSince(faults, lostAtMs);
-    const gpuGone = gone.map(({ reason, exitCode, at, gpuStatus }) => ({ reason, exitCode, at, gpuStatus }));
+    const gpuGone = gone.map(({ reason, exitCode, at, gpuStatus, vitals }) => ({
+      reason,
+      exitCode,
+      at,
+      gpuStatus,
+      vitals,
+    }));
     report({
       trigger: 'context-lost',
       facts: { tick: tick(), waitedMs, freshContext: fresh, ...(gpuGone.length === 0 ? {} : { gpuGone }) },

@@ -59,6 +59,7 @@ function shellFault(id: string, trigger: DesktopFault['trigger'], atMs: number):
     stack: null,
     url: null,
     gpuStatus: null,
+    vitals: null,
   };
 }
 
@@ -230,12 +231,7 @@ describe('reportPreviousSessions', () => {
       visible: true,
       context: playing,
     });
-    const restart: DesktopFault = {
-      ...shellFault('9'.repeat(32), 'gpu-gone', LONG_AGO),
-      reason: 'crashed',
-      exitCode: 34,
-    };
-    const ended = [killed('a'.repeat(32), LONG_AGO + 1000), killed('b'.repeat(32), frozen.seenAt), restart];
+    const ended = [killed('a'.repeat(32), LONG_AGO + 1000), killed('b'.repeat(32), frozen.seenAt)];
     const cleared: string[] = [];
     shellWith(ended, cleared);
     await reportPreviousSessions(OWN, null);
@@ -243,5 +239,33 @@ describe('reportPreviousSessions', () => {
       problems.map((problem) => [problem.trigger, problem.earlier?.id, problem.facts?.pageUptimeMs]),
     ).toEqual([['main-freeze', frozen.id, frozen.frozenAt - LONG_AGO]]);
     expect(cleared.sort()).toEqual(ended.map((fault) => fault.id).sort());
+  });
+
+  it("reports an earlier session's GPU process death only where WebGL left the GPU with it", async () => {
+    const gone = (id: string, reason: string, exitCode: number, webgl: string): DesktopFault => ({
+      ...shellFault(id.repeat(32), 'gpu-gone', LONG_AGO),
+      reason,
+      exitCode,
+      gpuStatus: { webgl },
+    });
+    const madeGood = [
+      gone('a', 'crashed', 34, 'enabled_readback'),
+      // The same exit as Linux gives it, and Windows' second GPU process that could not start.
+      gone('b', 'abnormal-exit', 34 << 8, 'enabled'),
+      gone('c', 'launch-failed', 63, 'enabled'),
+    ];
+    const givenUp = gone('d', 'crashed', 34, 'disabled_off');
+    const cleared: string[] = [];
+    shellWith([...madeGood, givenUp], cleared);
+    await reportPreviousSessions(OWN, null);
+    expect(problems.map((problem) => problem.earlier?.id)).toEqual([givenUp.id]);
+    expect(cleared.sort()).toEqual([...madeGood, givenUp].map((fault) => fault.id).sort());
+  });
+
+  it('carries what the shell last read of the memory of a crashed page', async () => {
+    const vitals = { readBeforeMs: 1200, pagePrivateMib: 4300 };
+    shellWith([{ ...shellFault('e'.repeat(32), 'renderer-gone', LONG_AGO), vitals }]);
+    await reportPreviousSessions(OWN, null);
+    expect(problems.map((problem) => problem.facts?.vitals)).toEqual([vitals]);
   });
 });

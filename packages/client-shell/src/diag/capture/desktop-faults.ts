@@ -17,21 +17,24 @@ export interface FaultExtras {
   readonly facts?: Readonly<Record<string, unknown>>;
 }
 
-/** The exit code Chromium gives a GPU process it ends itself, to start a new one, after its context
- *  was lost: a driver reset, a display or session change, a system resume. */
-const GPU_RESTART_EXIT_CODE = 34;
+/** WebGL still drawn by the GPU, in Electron's `getGPUFeatureStatus()`: `enabled`, or `enabled_readback`
+ *  where only the page is composed in software. Chromium settles the status before the shell hears of
+ *  the death, so where it gives up after repeated GPU process crashes this reads `disabled_off`. */
+const WEBGL_STATUS = 'webgl';
+const WEBGL_ON_GPU = /^enabled/;
 /** How Windows reports a process ended from outside, by the task manager or `taskkill`. */
 const KILLED_FROM_OUTSIDE_EXIT_CODE = 1;
 
 /**
- * A shell record that names no fault of the game: Chromium restarting its GPU process after a lost
- * context, which the page recovers from or reports as `context-lost` itself, and a process the player
- * or another program ended. The hang or freeze the player ended that way is reported on its own.
+ * A shell record that names no fault of the game: a GPU process gone while WebGL stays on the GPU, and a
+ * process the player or another program ended. Chromium restarts the first, and the page recovers or
+ * reports `context-lost` itself; or it was Windows' second GPU process, which only reads the driver's
+ * version. The hang or freeze the player ended the second way is reported on its own.
  */
 export function faultOfNoOne(fault: DesktopFault): boolean {
   if (fault.trigger !== 'gpu-gone' && fault.trigger !== 'renderer-gone') return false;
   if (fault.reason === 'killed' && fault.exitCode === KILLED_FROM_OUTSIDE_EXIT_CODE) return true;
-  return fault.trigger === 'gpu-gone' && fault.exitCode === GPU_RESTART_EXIT_CODE;
+  return fault.trigger === 'gpu-gone' && WEBGL_ON_GPU.test(fault.gpuStatus?.[WEBGL_STATUS] ?? '');
 }
 
 /** Logs what the shell recorded of `faults`, which nothing reports. */
@@ -93,6 +96,7 @@ export function desktopFaultProblem(fault: DesktopFault, extras: FaultExtras): P
       exitCode: fault.exitCode,
       durationMs: fault.durationMs,
       ...(fault.gpuStatus === null ? {} : { gpuStatus: fault.gpuStatus }),
+      ...(fault.vitals === null ? {} : { vitals: fault.vitals }),
       ...extras.facts,
     },
     earlier: {

@@ -13,6 +13,7 @@ const CRASH: NewFault = {
   stack: null,
   url: 'app://game/index.html',
   gpuStatus: null,
+  vitals: { pagePrivateMib: 4325, systemFreeMib: 512 },
 };
 const FAULT_FILE = /^[0-9a-f]{32}\.json$/;
 

@@ -19,6 +19,8 @@ export interface DesktopFault {
   readonly url: string | null;
   /** Chromium's GPU feature status when the GPU process died, else null. */
   readonly gpuStatus: Readonly<Record<string, string>> | null;
+  /** The game's processes and the machine's memory shortly before it, else null. */
+  readonly vitals: Readonly<Record<string, number>> | null;
 }
 
 /** The shell keeps faults across a restart until the page reports or dismisses them. */
