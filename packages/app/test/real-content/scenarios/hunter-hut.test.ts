@@ -25,7 +25,7 @@ const { Building, Carrying, Settler, Stockpile } = components;
 const SEED = 11;
 const MAP_CELLS = 64;
 const HUT = { x: 32, y: 32 } as const;
-/** Headroom over the measured run: the first body dressed by tick 2400. */
+/** Headroom over the measured run: the first body dressed by tick 3600. */
 const HUNT_TICKS = 5_000;
 const TICK_CHUNK = 10;
 
