@@ -1,5 +1,6 @@
 import {
   type BuildingFootprint,
+  type EternalFire,
   type GfxInHouseProgram,
   inheritedAtomicBinding,
   UNLOADED_GOOD_TYPE,
@@ -450,6 +451,12 @@ export function inHouseProgramLookup(ir: ContentIr | null, goods: readonly GoodR
 /** The original selects this one landscape loop for every tribe's holy-fire table entry. The house
  * records own only the repeated anchor points; the effect name is the original's shared one. */
 export const HOLY_FIRE_EFFECT_NAME = 'fx fire incense';
+
+/** The loop each flame that always burns plays. */
+export const ETERNAL_FIRE_EFFECT_NAMES: Readonly<Record<EternalFire, string>> = {
+  incense: HOLY_FIRE_EFFECT_NAME,
+  plain: 'fx fire 2',
+};
 
 /** One `[gfxanimatomic]` record as a clip candidate: the body bobseq it names and its own frame lists. */
 export interface TribeClip {

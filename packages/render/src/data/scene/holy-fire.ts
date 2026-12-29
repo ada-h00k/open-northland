@@ -7,8 +7,9 @@ import { readBuildingLook } from './snapshot-readers/index.js';
 export interface HolyFirePoint {
   readonly x: number;
   readonly y: number;
-  /** It burns as long as the finished house stands, whatever lights the house's other fires. */
-  readonly eternal?: true;
+  /** The loop of a flame that burns as long as the finished house stands, whatever lights the house's other
+   *  fires. It gives way to one of those burning in the same bowl. */
+  readonly eternal?: string;
 }
 
 export interface HolyFireBinding {
@@ -51,9 +52,15 @@ export function holyFireOverlays(
   const lit = binding.perpetual
     ? templeFireBurns(components)
     : 'StormCharge' in components || (homeQualityView(snapshot, building)?.piety ?? 0) > 0;
-  return binding.points
-    .filter((point) => lit || point.eternal)
-    .map((point) => ({ name: binding.name, dx: point.x, dy: point.y }));
+  const holy = lit ? binding.points.filter((point) => point.eternal === undefined) : [];
+  const eternal = binding.points.filter(
+    (point) => point.eternal !== undefined && !holy.some(({ x, y }) => x === point.x && y === point.y),
+  );
+  return [...holy, ...eternal].map((point) => ({
+    name: point.eternal ?? binding.name,
+    dx: point.x,
+    dy: point.y,
+  }));
 }
 
 /** Whether the fire of a temple burns (its `TempleFire.burning`). The headquarters, on which the sim keeps

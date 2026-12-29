@@ -217,8 +217,11 @@ export function extractBuildingSoldierFlagPoints(
   return extractHousePoints(sections, src, 'gfxsoldierflagpoint');
 }
 
+/** The flame a `GfxEternalFirePoint` line's fourth value names. */
+const ETERNAL_FIRES = ['incense', 'plain'] as const;
+
 /** Extracts every `GfxHolyFirePoint <level> <x> <y>` and, after a record's own, every
- * `GfxEternalFirePoint`, in file order. Repeated points at one level are distinct flame anchors and must
+ * `GfxEternalFirePoint <level> <x> <y> <flame>`, in file order. Repeated points at one level are distinct flame anchors and must
  * not use the singular flag-point extractor's last-wins policy. */
 export function extractBuildingHolyFirePoints(
   sections: readonly RuleSection[],
@@ -229,9 +232,11 @@ export function extractBuildingHolyFirePoints(
     if (!Number.isFinite(tribeType)) continue;
     const editName = getStr(rec, 'EditName');
     if (editName === undefined) continue;
-    const eternal = findProps(rec, 'GfxEternalFirePoint');
-    for (const p of [...findProps(rec, 'GfxHolyFirePoint'), ...eternal]) {
-      const [level, x, y] = p.values.map((v) => Number.parseInt(v, 10));
+    const own = findProps(rec, 'GfxEternalFirePoint');
+    for (const p of [...findProps(rec, 'GfxHolyFirePoint'), ...own]) {
+      const [level, x, y, flame] = p.values.map((v) => Number.parseInt(v, 10));
+      const eternal = own.includes(p) ? ETERNAL_FIRES[flame ?? Number.NaN] : undefined;
+      if (own.includes(p) && eternal === undefined) continue;
       if (level === undefined || x === undefined || y === undefined) continue;
       if ([level, x, y].some((n) => Number.isNaN(n))) continue;
       const typeId = typeByLevel.get(level);
@@ -244,7 +249,7 @@ export function extractBuildingHolyFirePoints(
           editName,
           x,
           y,
-          ...(eternal.includes(p) ? { eternal: true } : {}),
+          ...(eternal === undefined ? {} : { eternal }),
           source: makeSource(src, 'GfxHouse'),
         }),
       );

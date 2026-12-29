@@ -4,7 +4,7 @@ import { PLAYER_COLOR_COUNT } from '../catalog/roster.js';
 import { FISH_ATLAS } from '../fish-gfx.js';
 import { loadGoodsIconManifest } from '../goods-gfx.js';
 import { GUIDEPOST_ATLAS_BAKED, guidepostPlayerAtlas } from '../guidepost-gfx.js';
-import { HOLY_FIRE_EFFECT_NAME } from '../ir/joins.js';
+import { ETERNAL_FIRE_EFFECT_NAMES } from '../ir/joins.js';
 import { loadLayer, MissingAtlasError } from '../ir/load.js';
 import type { ContentIr } from '../ir/rows.js';
 import { resolveFamilyEffects } from '../object-gfx/family-effects.js';
@@ -55,7 +55,7 @@ export function sharedFamilies(ir: ContentIr | null) {
   const chestRefs = resolveChestRefs(ir);
   const gameSignRefs = resolveGameSignRefs(ir);
   // The effects the in-house programs stage (`ls_smoke` fire and smoke) load as families too.
-  const craftFxRefs = resolveCraftFxRefs(ir, [HOLY_FIRE_EFFECT_NAME]);
+  const craftFxRefs = resolveCraftFxRefs(ir, Object.values(ETERNAL_FIRE_EFFECT_NAMES));
   // The shots in flight, their trails and landing smoke (`ls_smoke`, `test_arrow` under their palettes).
   const munitionRefs = resolveMunitionRefs(ir);
   const familyEffects = resolveFamilyEffects(ir);

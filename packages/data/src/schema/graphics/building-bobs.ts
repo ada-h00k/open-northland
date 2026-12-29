@@ -97,6 +97,10 @@ export const BuildingFlagPoint = z.strictObject({
 });
 export type BuildingFlagPoint = z.infer<typeof BuildingFlagPoint>;
 
+/** The flame of a fire that always burns: the temples' blue `incense` or a `plain` yellow one. */
+export const EternalFire = z.enum(['incense', 'plain']);
+export type EternalFire = z.infer<typeof EternalFire>;
+
 /** One `GfxHolyFirePoint <level> <x> <y>` anchor, or one of the data pack's own `GfxEternalFirePoint` lines.
  * A level may carry several flames, so rows retain source order rather than collapsing to one point per
  * `(tribeId, typeId, level)`. */
@@ -108,8 +112,8 @@ export const BuildingHolyFirePoint = z.strictObject({
   /** Pixel offset from the building bob's draw anchor (+y down/toward the viewer). */
   x: z.number().int(),
   y: z.number().int(),
-  /** A `GfxEternalFirePoint`: it burns as long as the finished house stands, whatever the house is. */
-  eternal: z.literal(true).optional(),
+  /** A `GfxEternalFirePoint`: this flame burns as long as the finished house stands, whatever the house is. */
+  eternal: EternalFire.optional(),
   source: Provenance.optional(),
 });
 export type BuildingHolyFirePoint = z.infer<typeof BuildingHolyFirePoint>;

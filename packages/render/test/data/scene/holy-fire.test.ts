@@ -84,18 +84,26 @@ describe('home holy fire projection', () => {
     expect(holyFireOverlays(snapshot(spent), HOME, spent, lookup)).toEqual([]);
   });
 
-  it('keeps an eternal flame burning on any finished house beside one that is out', () => {
+  it('keeps an eternal flame burning on any finished house, but for the bowl its holy fire burns in', () => {
     const { HomeQuality: _none, ...spent } = components;
     const both: HolyFireLookup = () => ({
       name: 'fx fire incense',
       points: [
         { x: 1, y: 2 },
-        { x: 3, y: 4, eternal: true },
+        { x: 1, y: 2, eternal: 'fx fire 2' },
+        { x: 3, y: 4, eternal: 'fx fire incense' },
       ],
       perpetual: false,
     });
+    const beside = { name: 'fx fire incense', dx: 3, dy: 4 };
     expect(holyFireOverlays(snapshot(spent), HOME, spent, both)).toEqual([
-      { name: 'fx fire incense', dx: 3, dy: 4 },
+      { name: 'fx fire 2', dx: 1, dy: 2 },
+      beside,
+    ]);
+    const charged = { ...spent, StormCharge: { amount: 1 } };
+    expect(holyFireOverlays(snapshot(charged), HOME, charged, both)).toEqual([
+      { name: 'fx fire incense', dx: 1, dy: 2 },
+      beside,
     ]);
     const site = { ...spent, UnderConstruction: { labor: 0 } };
     expect(holyFireOverlays(snapshot(site), HOME, site, both)).toEqual([]);

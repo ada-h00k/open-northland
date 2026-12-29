@@ -264,7 +264,9 @@ GfxHolyFirePoint 1 99 99
 EditName "egypt pyramid"
 LogicTribeType 5
 LogicType 0 69
-GfxEternalFirePoint 0 -72 1
+GfxEternalFirePoint 0 -72 1 0
+GfxEternalFirePoint 0 46 -149 1
+GfxEternalFirePoint 0 64 30 9
 GfxHolyFirePoint 0 46 -149
 `),
       src,
@@ -272,7 +274,8 @@ GfxHolyFirePoint 0 46 -149
 
     expect(points.map(({ x, y, eternal }) => ({ x, y, eternal }))).toEqual([
       { x: 46, y: -149, eternal: undefined },
-      { x: -72, y: 1, eternal: true },
+      { x: -72, y: 1, eternal: 'incense' },
+      { x: 46, y: -149, eternal: 'plain' },
     ]);
   });
 });

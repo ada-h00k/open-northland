@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { holyFireLookup } from '../../src/building-gfx/holy-fire.js';
 import type { LookSource } from '../../src/building-gfx/look-art.js';
-import { HOLY_FIRE_EFFECT_NAME } from '../../src/ir/joins.js';
+import { ETERNAL_FIRE_EFFECT_NAMES, HOLY_FIRE_EFFECT_NAME } from '../../src/ir/joins.js';
 import type { ContentIr } from '../../src/ir/rows.js';
 
 const VIKING = 1;
@@ -19,7 +19,7 @@ const ir: ContentIr = {
     { tribeId: VIKING, typeId: HQ, level: 0, editName: 'viking headquarters', x: -63, y: 16 },
     { tribeId: VIKING, typeId: HQ, level: 0, editName: 'viking headquarters house', x: 19, y: 66 },
     { tribeId: VIKING, typeId: TEMPLE, level: 0, editName: 'viking temple', x: 5, y: 20 },
-    { tribeId: VIKING, typeId: HUT, level: 0, editName: 'viking hut', x: 3, y: 9, eternal: true },
+    { tribeId: VIKING, typeId: HUT, level: 0, editName: 'viking hut', x: 3, y: 9, eternal: 'plain' },
   ],
   buildings: [
     { typeId: HOME, id: 'home_level_02', kind: 'home' },
@@ -66,6 +66,6 @@ describe('holyFireLookup', () => {
   });
 
   it('tells an eternal fire from the others of its house', () => {
-    expect(lookup(HUT_LOOK, 0)?.points).toEqual([{ x: 3, y: 9, eternal: true }]);
+    expect(lookup(HUT_LOOK, 0)?.points).toEqual([{ x: 3, y: 9, eternal: ETERNAL_FIRE_EFFECT_NAMES.plain }]);
   });
 });

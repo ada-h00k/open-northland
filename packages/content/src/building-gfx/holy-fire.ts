@@ -1,5 +1,5 @@
 import type { HolyFireBinding, HolyFireLookup, HolyFirePoint } from '@open-northland/render';
-import { HOLY_FIRE_EFFECT_NAME } from '../ir/joins.js';
+import { ETERNAL_FIRE_EFFECT_NAMES, HOLY_FIRE_EFFECT_NAME } from '../ir/joins.js';
 import type { ContentIr } from '../ir/rows.js';
 import type { LookSource } from './look-art.js';
 
@@ -18,7 +18,11 @@ export function holyFireLookup(
   const byRecordLevel = new Map<string, HolyFireBinding & { points: HolyFirePoint[] }>();
   for (const row of ir?.buildingHolyFirePoints ?? []) {
     const key = `${row.tribeId}|${row.typeId}|${row.editName}|${row.level}`;
-    const point: HolyFirePoint = { x: row.x, y: row.y, ...(row.eternal ? { eternal: true } : {}) };
+    const point: HolyFirePoint = {
+      x: row.x,
+      y: row.y,
+      ...(row.eternal === undefined ? {} : { eternal: ETERNAL_FIRE_EFFECT_NAMES[row.eternal] }),
+    };
     const binding = byRecordLevel.get(key);
     if (binding !== undefined) binding.points.push(point);
     else {
