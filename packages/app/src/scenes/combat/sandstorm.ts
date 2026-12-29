@@ -1,5 +1,6 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { EGYPTIAN } from '@open-northland/content/catalog/civilizations';
+import { BUILDING_WAREHOUSE_00 } from '@open-northland/content/catalog/ids/index';
 import { JOB_CARRIER, JOB_PRIEST } from '@open-northland/content/catalog/jobs';
 import {
   cellAnchorNode,
@@ -16,6 +17,7 @@ import {
   spawnSettlerAtNode,
   spawnSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
+import { goodBySlug } from '../sandbox-queries.js';
 import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
@@ -47,11 +49,14 @@ const STORM = {
   wanderPace: 90,
 } as const;
 const GATHER_TICKS = 8 * TICKS_PER_SECOND;
-const FULL_TICKS = 60 * TICKS_PER_SECOND;
+const FULL_TICKS = 30 * TICKS_PER_SECOND;
 const PYRAMID_AT = { x: 64, y: 58 } as const;
 /** The middle of its picture, which rises north of its door. */
 const PYRAMID_VIEW = { x: 65, y: 53 } as const;
 const PRIESTS = 3;
+/** A store beside it with the oil and the coins of several more charges. */
+const STORE_AT = { x: 52, y: 58 } as const;
+const STORED_OFFERINGS = 40;
 /** Cells south of the pyramid its crew starts, clear of its front. */
 const CREW_ROW = 6;
 /** How much of the open fight's losses the stormed one may take at most: half the blows, and a slower
@@ -59,7 +64,7 @@ const CREW_ROW = 6;
 const MOST_LOSS_SHARE = 0.75;
 const VIEW = { focus: { x: 35, y: 33 }, zoom: 0.6 } as const;
 
-const { Health, SandBlown, Sandstorm, SettlerProgress, Stance } = components;
+const { Health, SandBlown, Sandstorm, SettlerProgress, setStockAmount, Stance } = components;
 
 interface Cast {
   readonly stormed: readonly Entity[];
@@ -100,6 +105,11 @@ function standPyramid(sim: Simulation): void {
     tribe: EGYPTIAN,
   });
   sim.enqueueSetup({ kind: 'debugFillStockpile', target: pyramid });
+  const store = placeBuiltSandboxBuilding(sim, BUILDING_WAREHOUSE_00, STORE_AT.x, STORE_AT.y, HUMAN_PLAYER, {
+    tribe: EGYPTIAN,
+  });
+  for (const offering of ['holy_oil', 'coin'])
+    setStockAmount(sim.world, store, goodBySlug(sim, offering), STORED_OFFERINGS);
   for (let i = 0; i <= PRIESTS; i++) {
     const job = i < PRIESTS ? JOB_PRIEST : JOB_CARRIER;
     const person = spawnSettlerDirect(

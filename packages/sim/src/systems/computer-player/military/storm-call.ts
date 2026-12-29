@@ -15,8 +15,8 @@ import { isLiveFighter } from './points.js';
  *  (authored): twice the smallest wave, so a raid or a stray patrol never draws it. */
 export const STORM_BATTLE_FOES = 10;
 
-/** The seat's own fighters there (authored): fewer have no fight to draw out, and the charge takes a quarter
- *  of an hour to fill again. */
+/** The seat's own fighters there (authored): fewer have no fight to draw out, and the charge takes some ten
+ *  minutes to fill again. */
 export const STORM_BATTLE_MEN = 5;
 
 /** The most times the seat's men may outnumber those enemies (authored): past it the fight is won, and a
