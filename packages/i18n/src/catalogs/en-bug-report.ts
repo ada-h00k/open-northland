@@ -8,7 +8,7 @@ export const enBugReport = {
     'renderer-unresponsive': 'The game stopped responding',
     desync: 'The game fell out of sync',
     'context-lost': 'The graphics stopped working',
-    'gpu-gone': 'The graphics restarted',
+    'gpu-gone': 'The graphics stopped working',
   },
   explanations: {
     manual: 'Describe what went wrong. Every report is read, and it helps to fix the game.',
@@ -21,7 +21,7 @@ export const enBugReport = {
     'context-lost':
       'The browser took away the graphics and did not give them back. Reload the page; if that does not help, close the game or the browser completely and start it again.',
     'gpu-gone':
-      'The graphics part of the game stopped and was started again. The game has recovered; the report helps find out why it happened.',
+      'The graphics part of the game stopped working and did not start again. If you see no picture, close the game completely and start it again.',
   },
   fatalTitle: 'The game cannot continue',
   fatalExplanation:

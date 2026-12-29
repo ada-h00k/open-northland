@@ -8,7 +8,7 @@ export const deBugReport = {
     'renderer-unresponsive': 'Das Spiel reagiert nicht mehr',
     desync: 'Das Spiel ist nicht mehr synchron',
     'context-lost': 'Die Grafik funktioniert nicht mehr',
-    'gpu-gone': 'Die Grafik wurde neu gestartet',
+    'gpu-gone': 'Die Grafik funktioniert nicht mehr',
   },
   explanations: {
     manual:
@@ -24,7 +24,7 @@ export const deBugReport = {
     'context-lost':
       'Der Browser hat dem Spiel die Grafik entzogen und nicht zurückgegeben. Lade die Seite neu; hilft das nicht, beende das Spiel oder den Browser vollständig und starte erneut.',
     'gpu-gone':
-      'Der Grafikteil des Spiels ist ausgefallen und wurde neu gestartet. Das Spiel läuft wieder; der Bericht hilft, die Ursache zu finden.',
+      'Der Grafikteil des Spiels ist ausgefallen und nicht wieder angelaufen. Wenn du kein Bild siehst, beende das Spiel vollständig und starte es erneut.',
   },
   fatalTitle: 'Das Spiel kann nicht weiterlaufen',
   fatalExplanation:

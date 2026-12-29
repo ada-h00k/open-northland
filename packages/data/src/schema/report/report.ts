@@ -101,7 +101,7 @@ const REPORT_TRIGGERS = [
   'desync',
   /** The browser took the WebGL context away and did not give it back. */
   'context-lost',
-  /** The desktop shell saw its GPU process die; Chromium starts a new one by itself. */
+  /** The desktop shell saw its GPU process die, and WebGL left the GPU with it. */
   'gpu-gone',
 ] as const;
 export type ReportTrigger = (typeof REPORT_TRIGGERS)[number];

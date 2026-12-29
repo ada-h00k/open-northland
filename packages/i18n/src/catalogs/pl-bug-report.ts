@@ -8,7 +8,7 @@ export const plBugReport = {
     'renderer-unresponsive': 'Gra przestała odpowiadać',
     desync: 'Gra straciła synchronizację',
     'context-lost': 'Grafika przestała działać',
-    'gpu-gone': 'Grafika została uruchomiona ponownie',
+    'gpu-gone': 'Grafika przestała działać',
   },
   explanations: {
     manual: 'Opisz, co poszło nie tak. Czytamy każde zgłoszenie i każde pomaga naprawić grę.',
@@ -22,7 +22,7 @@ export const plBugReport = {
     'context-lost':
       'Przeglądarka odebrała grze grafikę i jej nie oddała. Odśwież stronę; jeśli to nie pomoże, zamknij całkiem grę albo przeglądarkę i uruchom ją ponownie.',
     'gpu-gone':
-      'Część gry odpowiedzialna za grafikę przestała działać i została uruchomiona ponownie. Gra już działa; zgłoszenie pomoże ustalić przyczynę.',
+      'Część gry odpowiedzialna za grafikę przestała działać i nie uruchomiła się ponownie. Jeśli nie widać obrazu, zamknij całkiem grę i włącz ją jeszcze raz.',
   },
   fatalTitle: 'Gra nie może działać dalej',
   fatalExplanation:

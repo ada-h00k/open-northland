@@ -9,7 +9,8 @@ export interface Problem {
   /** Its error was reported already, under another thread: it may change what the dialog shows, but
    *  sends nothing. */
   readonly reported?: boolean;
-  /** The game goes on and the player is needed in it: no dialog, only the report sent by itself. */
+  /** No dialog, only the report sent by itself: the player is needed in the game that goes on, or a
+   *  notice on the page says it already. */
   readonly quiet?: boolean;
   /** Facts the report's `perf` carries, such as a freeze's length. */
   readonly facts?: Readonly<Record<string, unknown>>;
@@ -19,7 +20,7 @@ export interface Problem {
     readonly id: string;
     readonly at: string;
     /** It happened before this page started, so the dialog says so. The shell's record of this page's
-     *  own hang or GPU restart is no previous session's. */
+     *  own hang or GPU process death is no previous session's. */
     readonly previousSession: boolean;
     readonly log?: ReportLog;
     readonly route?: { readonly entry: string; readonly params: Readonly<Record<string, string>> };

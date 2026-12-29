@@ -8,7 +8,7 @@ export const chsBugReport = {
     'renderer-unresponsive': '游戏无响应',
     desync: '游戏不同步',
     'context-lost': '图形停止工作',
-    'gpu-gone': '图形已重新启动',
+    'gpu-gone': '图形停止工作',
   },
   explanations: {
     manual: '请描述出了什么问题。每份报告都会被阅读，并帮助改进游戏。',
@@ -20,7 +20,7 @@ export const chsBugReport = {
     desync: '你的游戏与其他玩家的游戏不再一致，因此对局无法可靠地继续。',
     'context-lost':
       '浏览器收回了游戏的图形功能且没有恢复。请刷新页面；如果无效，请完全关闭游戏或浏览器后重新启动。',
-    'gpu-gone': '游戏的图形部分停止工作并已重新启动。游戏已恢复；这份报告有助于查明原因。',
+    'gpu-gone': '游戏的图形部分停止工作，并且没有重新启动。如果看不到画面，请完全关闭游戏后重新启动。',
   },
   fatalTitle: '游戏无法继续',
   fatalExplanation: '一个错误使游戏停止了。请发送或下载报告，然后刷新页面。之后可以读取最近的存档。',

@@ -8,7 +8,7 @@ export const itBugReport = {
     'renderer-unresponsive': 'Il gioco non risponde più',
     desync: 'Il gioco ha perso la sincronizzazione',
     'context-lost': 'La grafica ha smesso di funzionare',
-    'gpu-gone': 'La grafica è stata riavviata',
+    'gpu-gone': 'La grafica ha smesso di funzionare',
   },
   explanations: {
     manual: 'Descrivi cosa è andato storto. Leggiamo ogni segnalazione e ognuna aiuta a migliorare il gioco.',
@@ -24,7 +24,7 @@ export const itBugReport = {
     'context-lost':
       "Il browser ha tolto la grafica al gioco e non l'ha restituita. Ricarica la pagina; se non basta, chiudi del tutto il gioco o il browser e riavvialo.",
     'gpu-gone':
-      'La parte grafica del gioco si è fermata ed è stata riavviata. Il gioco si è ripreso; la segnalazione aiuta a capire perché è successo.',
+      'La parte grafica del gioco si è fermata e non è ripartita. Se non vedi alcuna immagine, chiudi completamente il gioco e riavvialo.',
   },
   fatalTitle: 'Il gioco non può continuare',
   fatalExplanation:
