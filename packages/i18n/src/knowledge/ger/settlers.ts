@@ -689,7 +689,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:parchment|Pergament]]',
                 'aus',
-                'Zivilisten, Arbeiter (ohne Träger, Händler, Priester und Kundschafter), Soldaten; Arbeiter und Soldaten nur unter {{assistant.experienceLimit}}% Erfahrung, die Grenze lässt sich ändern',
+                'Zivilisten, Arbeiter (ohne Kundschafter), Soldaten; Arbeiter und Soldaten nur unter {{assistant.experienceLimit}}% Erfahrung, die Grenze lässt sich ändern',
               ],
               ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
               ['[[good:potion_agility|Trank der Gewandtheit]]', 'aus', 'Soldaten im Nahkampf'],

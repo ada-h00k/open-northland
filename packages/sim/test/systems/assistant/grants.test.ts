@@ -77,11 +77,13 @@ const GREEK_FIRE_SHOTS = 3;
 const PARCHMENT = 64;
 /** The fixture woodcutter's wood track, and raw skill on it that reads 95 percent. */
 const WOODCUTTER_WOOD_TRACK = 1;
-const SKILL_XP_AT_95_PCT = 28_600;
-/** The fixture's carrier, whose carrying trains a general track that speeds no work. */
+const SKILL_XP_AT_95_PCT = 9_090;
+/** The fixture's carrier, whose carrying trains a general track. */
 const CARRIER_JOB = 36;
 /** The priest's trade, appended by this suite. */
 const PRIEST_JOB = 59;
+const SCOUT_JOB = 27;
+const SCOUT_TRACK = 90;
 const FOOD_POTION = 14;
 const STAMINA_POTION = 15;
 const FOOD_AMULET = 23;
@@ -756,8 +758,19 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(sim.world.get(live, Equipment).boots?.goodType).toBe(SHOES);
   });
 
-  it('hands a parchment to fighters, civilians and the trades that learn at work, not to a carrier', () => {
-    const sim = new Simulation({ seed: 1, content: parchmentContent(), map: grassMap(16, 6) });
+  it('hands a parchment to fighters, civilians and the trades that learn, not to a scout', () => {
+    const base = parchmentContent();
+    const sample = base.jobExperience[0];
+    if (sample === undefined) throw new Error('expected a track');
+    const scoutTrack = {
+      ...sample,
+      typeId: SCOUT_TRACK,
+      id: 'scout_general',
+      jobType: SCOUT_JOB,
+      goodTypes: [],
+    };
+    const content = { ...base, jobExperience: [...base.jobExperience, scoutTrack] };
+    const sim = new Simulation({ seed: 1, content, map: grassMap(16, 6) });
     setNeedsEnabled(sim.world, false);
     const fighter = ownedSettler(sim, 2, 2);
     enlist(sim, fighter);
@@ -766,6 +779,8 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     const civilian = ownedSettler(sim, 2, 4);
     setSettlerJob(sim.world, civilian, CIVILIST_JOB);
     const woodcutter = ownedSettler(sim, 2, 5);
+    const scout = ownedSettler(sim, 2, 1);
+    setSettlerJob(sim.world, scout, SCOUT_JOB);
     pileAt(sim, 12, 2, PARCHMENT, 5);
     pileAt(sim, 12, 4, MEAD, 5);
     grant(sim, PARCHMENT);
@@ -778,8 +793,8 @@ describe('assistant auto-equip - dispatch and reservation', () => {
         .get(e, Equipment)
         .misc.flatMap((s) => (s === null ? [] : [s.goodType]))
         .sort((a, b) => a - b);
-    for (const e of [fighter, civilian, woodcutter]) expect(carried(e)).toEqual([MEAD, PARCHMENT]);
-    expect(carried(carrier)).toEqual([MEAD]);
+    for (const e of [fighter, carrier, civilian, woodcutter]) expect(carried(e)).toEqual([MEAD, PARCHMENT]);
+    expect(carried(scout)).toEqual([MEAD]);
   });
 
   it('hands a fighter his parchment after the rest, and none to one with full fight experience', () => {
@@ -835,7 +850,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect([...sim.world.query(AssistantExperienceLimit)]).toEqual([]);
   });
 
-  it('hands neither a tool nor a parchment to a priest, whose work makes no goods', () => {
+  it('hands no tool to a priest, whose work makes no goods, but a parchment', () => {
     const base = parchmentContent();
     const content = parseContentSet(
       withLooks({
@@ -868,7 +883,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     const { boots, tool, misc } = sim.world.get(priest, Equipment);
     expect(boots?.goodType).toBe(SHOES);
     expect(tool).toBeNull();
-    expect(misc.every((slot) => slot === null)).toBe(true);
+    expect(misc.flatMap((slot) => (slot === null ? [] : [slot.goodType]))).toEqual([PARCHMENT]);
   });
 
   it('hands a rage draught to a soldier who fights hand to hand, never to a worker or a civilian', () => {

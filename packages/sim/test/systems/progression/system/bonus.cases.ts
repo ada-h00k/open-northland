@@ -13,9 +13,9 @@ import { BARE_HANDS_WORK_FACTOR_PCT } from '../../../../src/systems/equipment/in
 import {
   anchorOnlyFootprint,
   atomicSystem,
-  EXPERIENCE_MASTERY_POINTS,
+  EXPERIENCE_MASTERY_WORKS,
   EXPERIENCE_MASTERY_XP,
-  EXPERIENCE_XP_PER_POINT,
+  EXPERIENCE_XP_PER_WORK,
   experiencePercent,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
@@ -117,7 +117,7 @@ describe('jobExperiencePercent - the trade track a work reads', () => {
 });
 
 describe("strokes rule wiring - experience and a tool cut a gatherer's strokes per unit", () => {
-  const MASTERY_XP = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT;
+  const MASTERY_XP = EXPERIENCE_MASTERY_WORKS * EXPERIENCE_XP_PER_WORK;
   const MASTERY_PCT = 100;
   const TOOL_IRON = 12; // fixture `tool_iron`
   const IRON_WORK_FACTOR_PCT = 200; // its `workFactorPct`

@@ -38,7 +38,7 @@ export function recordSkillEarned(
 /** A worker's bonus on one unit of his work, in tenths of a unit by what gave it. */
 export interface WorkBonus {
   readonly skill: number;
-  /** The points above 100 his nation reads for the job. */
+  /** What his nation reads for the job above the common percent. */
   readonly nationSkill: number;
   readonly practice: number;
   readonly tool: number;

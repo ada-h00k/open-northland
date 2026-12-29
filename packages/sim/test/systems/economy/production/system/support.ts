@@ -20,8 +20,8 @@ export const CARPENTER = 2;
 export const CYCLE_TICKS = 20;
 /** The fixture carpenter's experience factor: what a whole batch adds toward the unlocks. */
 export const XP_PER_BATCH = 100;
-/** The skill one plank teaches: its clip plus one wood in and the plank out, against a standard work. */
-const PLANK_SHARE = craftWorkShare(CYCLE_TICKS, 2);
+/** The skill one plank teaches, made of a single wood. */
+const PLANK_SHARE = craftWorkShare(1, 0);
 export const SKILL_PER_BATCH = Math.trunc((XP_PER_BATCH * PLANK_SHARE.numerator) / PLANK_SHARE.denominator);
 export const WOODCUTTER = 1;
 /** The wood-track expType keying the fixture's `needforgood PLANK` row. */

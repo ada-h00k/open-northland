@@ -184,3 +184,8 @@ export function stockSlotCapacityTables(
   }
   return map;
 }
+
+/** The goods of the houses that fill their own shelf: a well's water, a hive's honey. */
+export function selfFilledGoods(content: ContentSet): ReadonlySet<number> {
+  return new Set(content.buildings.filter((b) => b.refillsOwnStock).flatMap((b) => b.produces));
+}

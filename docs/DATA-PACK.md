@@ -307,7 +307,7 @@ original has none of them; without a key the nation plays the standard rule.
 | `productionBonusTenths <good> <tenths>` | tenths of a piece added to every finished workshop cycle of the good, banked as experience tenths are and never scaled by experience or tool; one line per good |
 | `workPacePct <job> <percent> [<good> ...]` | the pace of the job's work atomics on the listed goods, or on all its work when none is listed; a craft batch keeps its pace |
 | `carryFreeGoods <job> <good> ...` | goods a settler of the job carries without the carrying step tick |
-| `experienceMaxPct <job> <percent>` | the experience percent the job reads at mastery, 100 or more, in place of 100; the points above 100 come evenly with the work, and the requirement rows stay as they are |
+| `experienceMaxPct <job> <percent>` | the experience percent the job reads at mastery, 100 or more, in place of 100; the whole curve scales to it, and the requirement rows stay as they are |
 | `fightExperiencePct <percent>` | the personal fight experience a blow, a shot or a blow taken gives; the coin drill keeps its points |
 | `huntCadaverPct <percent>` | the size of a cadaver its hunter kills, rounded down |
 | `slaughterYieldPct <percent>` | what a slaughter by its breeder gives, his experience and other bonuses included; each ware is rounded down to a tenth of a piece, and the tenths are banked |

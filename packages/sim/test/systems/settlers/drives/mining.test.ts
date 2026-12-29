@@ -23,8 +23,8 @@ import {
   stampResourceFootprintData,
 } from '../../../../src/systems/index.js';
 import {
-  EXPERIENCE_MASTERY_POINTS,
-  EXPERIENCE_XP_PER_POINT,
+  EXPERIENCE_MASTERY_WORKS,
+  EXPERIENCE_XP_PER_WORK,
   strokesPerUnit,
   unitStrokeHundredths,
 } from '../../../../src/systems/progression/index.js';
@@ -168,7 +168,7 @@ describe("mining - strokes per unit come from the miner's track", () => {
   const HARVEST_WOOD = 24; // the woodcutter's stroke-counted chop clip
   const WOOD_TRACK_STROKES =
     testContent().jobExperience.find((t) => t.typeId === WOOD_TRACK)?.baseRepeatCounter ?? 0;
-  const MASTERY_XP = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT;
+  const MASTERY_XP = EXPERIENCE_MASTERY_WORKS * EXPERIENCE_XP_PER_WORK;
   const MASTERY_PCT = 100;
   const MASTER_STROKES = strokesPerUnit(
     unitStrokeHundredths(WOOD_TRACK_STROKES, MASTERY_PCT, BARE_HANDS_WORK_FACTOR_PCT),

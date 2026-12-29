@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: '表中按每份{{exp.standardWorkSeconds}}秒的一般工作計算。其他工作的增長速度不同，見下面的表。每個百分點都有用：做完一份後剩下的零頭算進下一份。',
+          p: '表中按一般工作計算，例如收割一塊田。第一份工作教的是最後一份的{{exp.firstWorkTimes}}倍。其他勞動相當於多少份一般工作，見下面的表。每個百分點都有用：做完一份後剩下的零頭算進下一份。',
         },
         {
           h: '滿經驗帶來什麼',
@@ -57,7 +57,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: '選中自己的居民時會看到職業星標。他在本職業最好的技能達到{{star.step}}%時出現，每{{star.step}}%變大一級，到{{star.full}}%為止。',
         },
         {
-          p: '[[tribe:2|法蘭克人]]在作坊裡的經驗最高可達{{nation.frank.workshopMaxPct}}%，而不是100%，加成最高為每週期+{{nation.frank.workshopMaxBonusUnits}}件。所需的工作量和別人一樣。超出正常水準的部分隨工作均勻增長：起初很小，滿經驗時才全部到手。解鎖新職業的經驗和別人漲得一樣快。',
+          p: '[[tribe:2|法蘭克人]]在作坊裡學得快{{nation.frank.workshopLessonPct}}%。別人做到100%的工作量，他們能到{{nation.frank.workshopMaxPct}}%，加成為每週期+{{nation.frank.workshopMaxBonusUnits}}件。解鎖新職業的經驗和別人漲得一樣快。',
           when: 'nation.frank.workshopMaxPct',
         },
         {
@@ -75,11 +75,16 @@ export const EXPERIENCE: ArticleGroup = {
                 '{{exp.craft.minutesFull}}',
               ],
               ['捕魚', '工作分鐘', '{{exp.fish.minutesQuoted}}', '{{exp.fish.minutesFull}}'],
-              ['工坊', '工作分鐘', '{{exp.workshop.minutesQuoted}}', '{{exp.workshop.minutesFull}}'],
+              [
+                '工坊',
+                '用一份原料做的產品',
+                '{{exp.workshop.repeatsQuoted}}',
+                '{{exp.workshop.repeatsFull}}',
+              ],
               ['偵察、商人的路線', '行走分鐘', '{{exp.walk.minutesQuoted}}', '{{exp.walk.minutesFull}}'],
               [
-                '草藥、小麥、屠宰、狩獵',
-                '收割一塊田、屠宰一頭牲畜、從屍體上取一份',
+                '草藥、小麥、狩獵',
+                '收割一塊田、從屍體上取一份',
                 '{{exp.field.repeatsQuoted}}',
                 '{{exp.field.repeatsFull}}',
               ],
@@ -88,11 +93,11 @@ export const EXPERIENCE: ArticleGroup = {
               ['搬運', '運送一次', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: '一分鐘工作指敲擊或拋竿的時間，每份送回家的貨物再加{{exp.carrySeconds}}秒。在居民面板的「經驗」頁裡，每項技能有自己的一行：已得點數和百分比，提示中寫明它帶來什麼。',
+            foot: '一分鐘工作指敲擊或拋竿的時間，每份送回家的貨物再加{{exp.carrySeconds}}秒。在居民面板的「經驗」頁裡，每項技能有自己的一行：顯示百分比，提示中寫明它帶來什麼。',
           },
         },
         {
-          p: '在工坊裡，一份產品教的經驗與它花的工作時間相當：製作週期，加上每份原料和運出成品各{{exp.carrySeconds}}秒。所以用一個蘑菇做的[[good:holy_oil|油]]比用七樣原料做的[[good:potion_heal_big|治療藥水]]教得少，但按工作分鐘算差不多。載具每敲一鎚都教一點，總共與同樣費時的產品大致相當。',
+          p: '在工坊裡，每件產品教的相當於一份一般工作，第一份以外的每份原料再加{{exp.furtherInputPct}}%。[[good:water|水]]和[[good:honey|蜂蜜]]各只加{{exp.selfFilledPct}}%。所以用三份原料做的[[good:sword_long|長劍]]教的是用一份原料做的[[good:flour|麵粉]]的兩倍。[[job:baker|麵包師]]學得慢些：每件產品只算{{exp.bakerPct}}%，[[job:brewer|釀酒師]]算{{exp.brewerPct}}%。[[job:breeder|畜牧師]]每養出或屠宰一頭牲畜算{{exp.breederPct}}%。載具每敲一鎚都教一點。',
         },
         {
           p: '採集木材、黏土、毛石和礦石以及捕魚時，經驗按工作時間計算。技能和更好的工具讓每份更快做完，所以每份學到的少一些，但每分鐘學到的一樣多。[[job:builder|建築工人]]每敲一錘都學到東西，一段道路或柵欄教給他的，與在建築上做同樣久的活一樣多。',
@@ -106,8 +111,8 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             '包裡有[[good:parchment|羊皮紙]]時，攜帶者本職業的每項工作和每場戰鬥按×{{parchment.factor}}計算。金幣操練和[[building:school|學校]]不受影響。造載具時只提高效率，解鎖條件照常計算。',
-            '它隨所加經驗消耗，因此在各職業中持續得一樣久：{{parchment.wood}}棵樹、{{parchment.craft}}份黏土或石料、{{parchment.workshop}}個作坊週期或{{parchment.build}}次錘擊。在戰鬥中它約增加{{parchment.fight}}點。同一個包裡的第二張羊皮紙要等第一張用完。',
-            '[[job:sewer|裁縫]]在[[building:work_tailor_00|一級裁縫鋪]]即可用{{parchment.leather}}份[[good:leather|皮革]]製作，無需經驗，與[[good:shoes|鞋子]]相同。每個民族都能製作。助手的羊皮紙開關把它發給平民、士兵和會累積經驗的職業的工人，但不發給經驗已達上限（預設{{assistant.experienceLimit}}%）的工人和士兵，也從不發給[[job:carrier|搬運工]]、[[job:trader|商人]]、[[job:priest|祭司]]或[[job:scout|偵察兵]]。',
+            '它按教會的多少消耗，而不是按時間：所加的經驗相當於{{parchment.works}}份一般工作，通常夠用半小時到一小時的工作。在戰鬥中它約增加{{parchment.fight}}點。同一個包裡的第二張羊皮紙要等第一張用完。',
+            '[[job:sewer|裁縫]]在[[building:work_tailor_00|一級裁縫鋪]]即可用{{parchment.leather}}份[[good:leather|皮革]]製作，無需經驗，與[[good:shoes|鞋子]]相同。每個民族都能製作。助手的羊皮紙開關把它發給平民、士兵和工人，但不發給經驗已達上限（預設{{assistant.experienceLimit}}%）的工人和士兵，也從不發給[[job:scout|偵察兵]]。',
           ],
         },
         {

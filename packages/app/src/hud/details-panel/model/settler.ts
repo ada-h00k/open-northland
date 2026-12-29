@@ -94,9 +94,8 @@ export interface ExperienceRowModel {
   readonly own: boolean;
 }
 
-/** A trade's skill: its points, the percent they read with the school practice added, and what that gives. */
+/** A trade's skill: the percent it reads with the school practice added, and what that gives. */
 export interface TradeRowModel {
-  readonly points: number;
   readonly percent: number;
   readonly gain: readonly string[];
 }
@@ -157,7 +156,6 @@ function tradeRow(
   const maxPct = systems.experienceMaxPctIn(row?.nation, track.jobType);
   const percent = systems.experiencePercentWithPractice(skill, practicePct, maxPct);
   return {
-    points: Math.min(skill, systems.EXPERIENCE_MASTERY_XP) / systems.EXPERIENCE_XP_PER_POINT,
     percent,
     gain: experienceGainLines(track, row, percent, ctx.buildings),
   };
@@ -270,7 +268,7 @@ function experienceRows(
     (a, b) =>
       Number(b.own) - Number(a.own) ||
       Number(b.practice !== null) - Number(a.practice !== null) ||
-      (b.trade?.points ?? 0) - (a.trade?.points ?? 0) ||
+      (b.trade?.percent ?? 0) - (a.trade?.percent ?? 0) ||
       b.repeats - a.repeats ||
       a.spec - b.spec,
   );

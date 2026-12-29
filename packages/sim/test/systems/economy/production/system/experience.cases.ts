@@ -3,8 +3,8 @@ import { ProductionBonus, SettlerProgress, Stockpile } from '../../../../../src/
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { Simulation } from '../../../../../src/index.js';
 import {
-  EXPERIENCE_MASTERY_POINTS,
-  EXPERIENCE_XP_PER_POINT,
+  EXPERIENCE_MASTERY_WORKS,
+  EXPERIENCE_XP_PER_WORK,
   experienceBonusTenths,
   experiencePercent,
   OUTPUT_TENTHS_PER_UNIT,
@@ -25,30 +25,30 @@ describe('productionSystem grants the operator profession XP per completed batch
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(1); // the batch really finished
     const xp = sim.world.get(worker, SettlerProgress).experience;
     expect(xp.get(CARPENTER_GENERAL_TRACK)).toBe(XP_PER_BATCH); // one batch = one experienceFactor grant
-    // A short clip of one input teaches less than a standard work.
+    // A ware of one ingredient teaches one whole work.
     expect(sim.world.get(worker, SettlerProgress).skill?.get(CARPENTER_GENERAL_TRACK)).toBe(SKILL_PER_BATCH);
-    expect(SKILL_PER_BATCH).toBeLessThan(XP_PER_BATCH);
+    expect(SKILL_PER_BATCH).toBe(XP_PER_BATCH);
     // The seeded plank-gate entry and the trade's track.
     expect([...xp.keys()].sort()).toEqual([WOOD_TRACK, CARPENTER_GENERAL_TRACK]);
   });
 });
 
 describe('productionSystem accrues the experience bonus in tenths of a unit', () => {
-  /** Seed the worker so the cycle's own grant lands his skill on exactly `points` curve points. */
-  function seedPoints(sim: Simulation, worker: Entity, points: number): void {
+  /** Seed the worker so the cycle's own grant lands his skill on exactly `works` whole works. */
+  function seedWorks(sim: Simulation, worker: Entity, works: number): void {
     sim.world.mut(worker, SettlerProgress).skill = new Map([
-      [CARPENTER_GENERAL_TRACK, points * EXPERIENCE_XP_PER_POINT - SKILL_PER_BATCH],
+      [CARPENTER_GENERAL_TRACK, works * EXPERIENCE_XP_PER_WORK - SKILL_PER_BATCH],
     ]);
   }
-  const QUARTER_MASTERY = EXPERIENCE_MASTERY_POINTS / 4;
-  const tenthsAt = (points: number) =>
-    experienceBonusTenths(experiencePercent(points * EXPERIENCE_XP_PER_POINT));
+  const QUARTER_MASTERY = EXPERIENCE_MASTERY_WORKS / 4;
+  const tenthsAt = (works: number) =>
+    experienceBonusTenths(experiencePercent(works * EXPERIENCE_XP_PER_WORK));
 
   it('a mid-experience carpenter banks its tenths toward the next whole plank', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const { mill, worker } = sawmill(sim, [[WOOD, 1]]);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
-    seedPoints(sim, worker, QUARTER_MASTERY);
+    seedWorks(sim, worker, QUARTER_MASTERY);
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
     // The cycle's own grant lands first, so the credit is the curve at a quarter of mastery, short of a plank.
     expect(tenthsAt(QUARTER_MASTERY)).toBeLessThan(OUTPUT_TENTHS_PER_UNIT);
@@ -60,7 +60,7 @@ describe('productionSystem accrues the experience bonus in tenths of a unit', ()
     const sim = new Simulation({ seed: 1, content: testContent() });
     const { mill, worker } = sawmill(sim, [[WOOD, 1]]);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
-    seedPoints(sim, worker, EXPERIENCE_MASTERY_POINTS);
+    seedWorks(sim, worker, EXPERIENCE_MASTERY_WORKS);
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(2); // 1 base + 1 whole bonus
     expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(5);
@@ -75,7 +75,7 @@ describe('productionSystem accrues the experience bonus in tenths of a unit', ()
       [PLANK, 19],
     ]);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
-    seedPoints(sim, worker, EXPERIENCE_MASTERY_POINTS);
+    seedWorks(sim, worker, EXPERIENCE_MASTERY_WORKS);
     for (let t = 0; t <= CYCLE_TICKS; t++) productionSystem(sim.world, nextTickCtxOf(sim));
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(21);
     expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(5);

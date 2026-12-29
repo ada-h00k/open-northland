@@ -1257,12 +1257,9 @@ describe('selection details panel model', () => {
     ]);
     const model = buildUnitPanelModel(snapshot, new Set([1]), ctx);
     if (model.kind !== 'settler') throw new Error('expected a settler model');
-    // The collector's own tracks lead, points descending; the percents read the curve on raw XP, and the
+    // The collector's own tracks lead, percent descending; the percents read the curve on raw XP, and the
     // fight counter states its share alone.
-    const skill = (xp: number) => ({
-      points: xp / systems.EXPERIENCE_XP_PER_POINT,
-      percent: systems.experiencePercent(xp),
-    });
+    const skill = (xp: number) => ({ percent: systems.experiencePercent(xp) });
     expect(model.experience).toMatchObject([
       { trade: skill(HALF_MASTERY), own: true },
       { trade: skill(QUARTER_MASTERY), own: true },

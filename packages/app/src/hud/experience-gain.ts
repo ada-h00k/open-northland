@@ -19,25 +19,6 @@ const PERCENT = 100;
 /** Decimals of a cycle's extra pieces. */
 const TENTHS = 1;
 
-/** Points under this many show their tenths: a few already read as a tenth of the full percent. */
-const FEW_POINTS = 10;
-const TENTHS_PER_POINT = 10;
-
-/** A trade's skill points in words, never rounded up to more than were earned. */
-export function formatTradePoints(points: number): string {
-  if (points >= FEW_POINTS) return formatNumber(Math.floor(points));
-  return formatNumber(Math.floor(points * TENTHS_PER_POINT) / TENTHS_PER_POINT, TENTHS);
-}
-
-/** What the messages of a trade's skill take. */
-export const tradeFigures = (skill: {
-  readonly points: number;
-  readonly percent: number;
-}): { points: string; percent: string } => ({
-  points: formatTradePoints(skill.points),
-  percent: formatNumber(Math.round(skill.percent)),
-});
-
 /** The collector's track whose work is picked in a single move. */
 const MUSHROOM_TRACK = 'collector_mushroom';
 

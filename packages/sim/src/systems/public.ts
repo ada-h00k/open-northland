@@ -162,8 +162,6 @@ export {
   MENDING_BELOW_PCT,
 } from './equipment/draughts.js';
 export { BARE_HANDS_WORK_FACTOR_PCT, scaledTakenDamage } from './equipment/effects.js';
-// How many works of a track a carried parchment lasts, for the Knowledge.
-export { raisedExperience, worksPerExperienceRaise } from './equipment/experience-raise.js';
 export { formsInBag } from './equipment/forming.js';
 export { defaultWeaponLine, hasWeaponLine } from './equipment/weapon-line.js';
 export { CARRYING_WEAR_FACTOR, KEPT_USES_PCT, keepsUses, usesLeftOf } from './equipment/wear.js';
@@ -279,14 +277,16 @@ export { GATE_ENEMY_NEAR_POINTS } from './palisades/gate-control.js';
 export { createPalisade, GATE_MIN_HEALTH_PCT, GATE_SPAN_OFFSETS, palisadeType } from './palisades/index.js';
 export {
   defencePoints,
-  EXPERIENCE_MASTERY_POINTS,
+  EXPERIENCE_MASTERY_WORKS,
   EXPERIENCE_MASTERY_XP,
-  EXPERIENCE_XP_PER_POINT,
+  EXPERIENCE_XP_PER_WORK,
   experiencePercent,
   experiencePercentWithPractice,
   experienceRepeats,
   FIGHT_EXPERIENCE_DEALT_PCT_AT_FULL,
   FIGHT_EXPERIENCE_TAKEN_PCT_AT_FULL,
+  FIRST_WORK_WEIGHT,
+  LAST_WORK_WEIGHT,
   personalFightPoints,
   rawXpForRepeats,
   requirementRepeats,
@@ -322,10 +322,13 @@ export {
   FIGHT_EXPERIENCE_TYPE,
   FIGHT_EXPERIENCE_UNITS_PER_POINT,
   FIGHT_GAIN_PCT_AT_FULL,
+  FURTHER_INPUT_LESSON_TENTHS,
   fightUnitsOfPoints,
   MAX_EXPERIENCE_REPEATS,
   MELEE_BLOW_POINTS_RATE,
+  PIECE_LESSON_TENTHS,
   RAISE_USES_PER_FIGHT_UNIT,
+  SELF_FILLED_INPUT_LESSON_TENTHS,
   SHOT_POINTS_RATE,
   STANDARD_WORK_TICKS,
   STRUCTURE_BLOW_SHARE,

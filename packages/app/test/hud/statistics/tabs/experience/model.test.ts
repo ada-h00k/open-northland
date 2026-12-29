@@ -16,14 +16,14 @@ import {
   experienceLines,
   experienceRows,
   experienceTotals,
-  sourceSeries,
+  unitSeries,
 } from '../../../../../src/hud/statistics/tabs/experience/model.js';
 import { historyOf, seatPerson } from '../../../../support/statistics.js';
 import { BUILDER, CARRIER, experienceContent, JOINER, WOOD } from './support.js';
 
 const content = experienceContent;
 const MINUTE = TICKS_PER_MINUTE;
-const POINT = systems.EXPERIENCE_XP_PER_POINT;
+const WORK = systems.EXPERIENCE_XP_PER_WORK;
 const TICKS = [10 * MINUTE, 20 * MINUTE];
 const PLANK = 1;
 const TILE = 2;
@@ -53,10 +53,10 @@ function stats(flows: Flows, fromTick = 0): ExperienceStats {
 
 const worked = stats({
   skillWorked: [
-    [JOINER.typeId, [2 * POINT, 6 * POINT]],
-    [CARRIER.typeId, [0, 9 * POINT]],
+    [JOINER.typeId, [2 * WORK, 6 * WORK]],
+    [CARRIER.typeId, [0, 9 * WORK]],
   ],
-  skillRaised: [[JOINER.typeId, [0, 2 * POINT]]],
+  skillRaised: [[JOINER.typeId, [0, 2 * WORK]]],
   unitsBase: [
     [components.workGoodKey(JOINER.typeId, PLANK), [100, 300]],
     [components.workGoodKey(JOINER.typeId, TILE), [0, 100]],
@@ -81,21 +81,21 @@ const rowsOf = (
 describe('the experience tab’s totals', () => {
   it('reads a whole game from its start and a later range from its first sample', () => {
     const whole = experienceTotals(worked);
-    expect(whole.points).toEqual({ worked: 15, raised: 2 });
-    expect(whole.pointsPerMinute).toBe(17 / 20);
+    expect(whole.earned).toEqual({ worked: 15 * WORK, raised: 2 * WORK });
     expect(whole.made).toBe(55);
     expect(whole.units).toEqual({ skill: 5, nationSkill: 3, practice: 0 });
     expect(whole.toolUnits).toBe(2);
 
     const range = experienceTotals({ ...worked, fromTick: TICKS[0] ?? 0 });
-    expect(range.points).toEqual({ worked: 13, raised: 2 });
+    expect(range.earned).toEqual({ worked: 13 * WORK, raised: 2 * WORK });
     expect(range.made).toBe(45);
   });
 
   it('sums every key of a source for the chart', () => {
-    expect(sourceSeries(worked.history, 'points')).toEqual([
-      { id: 'worked', values: [2, 15] },
-      { id: 'raised', values: [0, 2] },
+    expect(unitSeries(worked.history)).toEqual([
+      { id: 'skill', values: [0, 5] },
+      { id: 'nationSkill', values: [0, 3] },
+      { id: 'practice', values: [0, 0] },
     ]);
   });
 });
@@ -107,12 +107,11 @@ describe('the experience tab’s rows', () => {
     expect(row).toMatchObject({
       name: `job ${JOINER.jobType}`,
       people: [1, 2],
-      points: { worked: 6, raised: 2 },
+      earned: { worked: 6 * WORK, raised: 2 * WORK },
     });
     expect(row?.level).toEqual({
       percent: systems.experiencePercent(half) / 2,
       full: 100,
-      points: systems.EXPERIENCE_MASTERY_POINTS / 4,
     });
     expect(row).toMatchObject({ mastered: 0 });
     expect(row?.goods).toEqual([
@@ -136,7 +135,7 @@ describe('the experience tab’s rows', () => {
 
   it('names a collector’s row by its material and counts those who have worked it', () => {
     const cut = stats({
-      skillWorked: [[WOOD.typeId, [0, POINT]]],
+      skillWorked: [[WOOD.typeId, [0, WORK]]],
       paceWorth: [[WOOD.typeId, [0, 30]]],
       paceSpent: [[WOOD.typeId, [0, 24]]],
     });
@@ -182,7 +181,7 @@ describe('the experience tab’s rows', () => {
   });
 
   it('opens a trade onto its goods and the buildings it earned in, by their shares', () => {
-    const workshop = (entity: number, stage: 'site' | 'standing', points: number) => ({
+    const workshop = (entity: number, stage: 'site' | 'standing', works: number) => ({
       entity: entity as Entity,
       buildingType: WORKSHOP_TYPE,
       stage,
@@ -194,7 +193,7 @@ describe('the experience tab’s rows', () => {
       home: false,
       idle: null,
       output: [],
-      skill: [{ track: JOINER.typeId, recent: [], total: points * POINT }],
+      skill: [{ track: JOINER.typeId, recent: [], total: works * WORK }],
     });
     const view: PlayerBuildingsView = {
       player: 0,

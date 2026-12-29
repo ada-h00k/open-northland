@@ -188,7 +188,7 @@ export const EquipClass = z
     /** Rated uses before a wearing item breaks: one roughness point of a node walked off (boots, whose
      *  10000 is the original's shoe condition), one work event (tools: a production cycle, a gathering
      *  stroke, a cast, a build swing or a watering), one sip (consumables), or one raw point of job
-     *  experience its `experienceGainPct` adds, or that point's worth of fight experience. */
+     *  experience its `experienceGainPct` adds, or a fight unit's worth of them. */
     uses: z.number().int().positive().optional(),
     /** What one use restores: a sip of a potion, a portion of carried food, or an amulet's top-up of its
      *  need. */
@@ -251,7 +251,7 @@ export const EquipClass = z
     mend: EquipMend.optional(),
     /** Percent of the experience each work and each blow earns its bearer, on every trade's tracks and on his
      *  fight, catapult and defence counters, but not of a coin drill or a lesson (the parchment). What it adds above the
-     *  whole gain spends the good's rated uses, so the good lasts as much experience in every trade. Our item. */
+     *  whole gain spends the good's rated uses, so it wears by what it taught. Our item. */
     experienceGainPct: z.number().int().min(101).optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.

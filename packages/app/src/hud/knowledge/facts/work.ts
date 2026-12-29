@@ -160,14 +160,16 @@ const jobNeed = (base: KnowledgeBase, job: string): FactValue =>
 
 const PARCHMENT = 'parchment';
 
-/** The works on track `id` a carried parchment lasts, each spending what it adds above the whole gain. */
-const parchmentWorks = (base: KnowledgeBase, id: string): FactValue => {
-  const equip = equipOf(base, PARCHMENT);
+/** The whole works a carried parchment teaches on top of its bearer's own. */
+const parchmentWorks = (base: KnowledgeBase): FactValue => {
+  const uses = equipOf(base, PARCHMENT)?.uses;
+  return uses === undefined ? undefined : uses / systems.EXPERIENCE_XP_PER_WORK;
+};
+
+/** How much a work teaches on track `id`, in percent of a whole one. */
+const lessonPct = (base: KnowledgeBase, id: string): FactValue => {
   const factor = trackOf(base, id)?.experienceFactor;
-  const pct = equip?.experienceGainPct;
-  if (equip?.uses === undefined || pct === undefined || factor === undefined) return undefined;
-  const added = systems.raisedExperience(factor, pct) - factor;
-  return added <= 0 ? undefined : systems.worksPerExperienceRaise(added, equip.uses);
+  return factor === undefined ? undefined : (factor * PERCENT) / systems.EXPERIENCE_XP_PER_WORK;
 };
 
 /** The fight points a carried parchment adds before it is used up. */
@@ -541,7 +543,6 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
     noviceWorkTicks(novicePieceSeconds(base, 'stone', 'collector_stone'), 1),
   ),
   ...workMinuteFacts('fish', 'fisher_general', (base) => noviceWorkTicks(fishSeconds(base), 1)),
-  ...workMinuteFacts('workshop', 'smith_general', () => systems.STANDARD_WORK_TICKS),
   ...workMinuteFacts(
     'walk',
     'scout_general',
@@ -550,10 +551,18 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   ...trackFacts('hunt', 'hunter_general'),
   ...trackFacts('pick', 'collector_mushroom'),
   ...trackFacts('field', 'farmer_general'),
+  ...trackFacts('workshop', 'smith_general'),
   ...trackFacts('build', 'builder_general'),
   ...trackFacts('haul', 'carrier_general'),
   'exp.carrySeconds': whole(seconds(systems.CARRIED_UNIT_WORK_TICKS)),
-  'exp.standardWorkSeconds': whole(Math.round(seconds(systems.STANDARD_WORK_TICKS))),
+  'exp.firstWorkTimes': whole(systems.FIRST_WORK_WEIGHT / systems.LAST_WORK_WEIGHT),
+  'exp.furtherInputPct': whole((systems.FURTHER_INPUT_LESSON_TENTHS * PERCENT) / systems.PIECE_LESSON_TENTHS),
+  'exp.selfFilledPct': whole(
+    (systems.SELF_FILLED_INPUT_LESSON_TENTHS * PERCENT) / systems.PIECE_LESSON_TENTHS,
+  ),
+  'exp.bakerPct': whole((base) => lessonPct(base, 'baker_general')),
+  'exp.brewerPct': whole((base) => lessonPct(base, 'brewer_general')),
+  'exp.breederPct': whole((base) => lessonPct(base, 'breeder_general')),
   'exp.masteryBonusUnits': oneDecimal(systems.MASTERY_BONUS_TENTHS / systems.OUTPUT_TENTHS_PER_UNIT),
   'exp.quotedPct': whole(QUOTED_EXPERIENCE_PCT),
   'exp.secondFishIn': whole(PERCENT / systems.SECOND_FISH_PCT_AT_FULL),
@@ -566,10 +575,7 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
     const pct = equipOf(base, PARCHMENT)?.experienceGainPct;
     return pct === undefined ? undefined : pct / PERCENT;
   }),
-  'parchment.wood': whole((base) => parchmentWorks(base, 'collector_wood')),
-  'parchment.craft': whole((base) => parchmentWorks(base, 'collector_stone')),
-  'parchment.workshop': whole((base) => parchmentWorks(base, 'smith_general')),
-  'parchment.build': whole((base) => parchmentWorks(base, 'builder_general')),
+  'parchment.works': whole(parchmentWorks),
   'parchment.fight': whole(parchmentFightPoints),
   'parchment.leather': whole((base) => recipeAmountOf(base, PARCHMENT, 'leather')),
   'school.seats': whole((base) => buildingOf(base, 'school')?.schoolSize),

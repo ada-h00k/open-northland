@@ -1,30 +1,28 @@
 import { compareLabels, formatMessage, formatNumber, messages } from '@open-northland/i18n';
-import { systems } from '@open-northland/sim';
 import { GLYPH } from '@open-northland/ui/icons';
-import { element, setClass, setHidden, setStyleVar, setTip, write } from '@open-northland/ui/parts/dom';
+import { element, setClass, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
 import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
-import { formatTradePoints } from '../../../experience-gain.js';
 import { writeMeter } from '../../meter.js';
-import { PERCENT, percentOf } from '../../percent.js';
+import { percentOf } from '../../percent.js';
 import { BUTTON_TRACK, roundButtonCell, showOnMapCell } from '../../round-cell.js';
 import type { StatisticsNaming } from '../../tab.js';
 import { goodName } from '../buildings/table.js';
 import { NO_FIGURE } from '../economy/format.js';
 import {
+  EARNED_SOURCES,
+  type ExperienceBuilding,
   type ExperienceLine,
   type ExperienceRow,
   type GoodGain,
-  POINT_SOURCES,
   rowOpens,
-  SOURCE_LAYER,
   splitTotal,
   trackKey,
   unitGain,
 } from './model.js';
 
-export const DEFAULT_EXPERIENCE_SORT: GridSort = { column: 'points', descending: true };
+export const DEFAULT_EXPERIENCE_SORT: GridSort = { column: 'level', descending: true };
 
 /** Design px of a product's icon, and how many show before the rest go to the tooltip. */
 const GOOD_ICON_PX = 18;
@@ -50,8 +48,6 @@ const byRow =
   (a: ExperienceLine, b: ExperienceLine): number =>
     value(a.row) - value(b.row);
 
-export const formatPoints = (points: number): string => formatNumber(Math.round(points));
-
 const formatUnits = (units: number): string => formatNumber(units, UNIT_DIGITS);
 
 function gainText(goods: readonly GoodGain[]): string {
@@ -62,7 +58,7 @@ function gainText(goods: readonly GoodGain[]): string {
   });
 }
 
-/** Each good on its own line, then what the nation's points above 100 percent and the school had in it, and
+/** Each good on its own line, then what the nation's own learning and the school had in it, and
  *  what the tools, the nation's flat tenths and a golden age gave beside it. */
 function gainTip(naming: StatisticsNaming, goods: readonly GoodGain[]): string {
   const copy = messages().hud.statisticsExperience;
@@ -144,72 +140,42 @@ function writeIcons(naming: StatisticsNaming, holder: HTMLElement, goods: readon
   );
 }
 
-/** The points cell: the mean points of the trade's people with a bar of their way to full experience, and in its
- *  tooltip what the whole trade gained over the range by source. A building has its share of its trade's points,
- *  and a good, which earns none, all its units made. */
-function writePoints(line: ExperienceLine, cell: HTMLElement): void {
+/** The level cell: the mean percent, a bar of its share of the most, and in its tooltip those at the most and
+ *  where the trade had its experience of the range from. A building tells its share of that, and a good, which
+ *  has no level, all its units made. */
+function writeLevel(line: ExperienceLine, cell: HTMLElement): void {
   const copy = messages().hud.statisticsExperience;
-  let bar = cell.querySelector<HTMLElement>('.on-stats-exp__bar');
-  let value = cell.querySelector<HTMLElement>('.on-stats-exp__points');
-  if (bar === null || value === null) {
-    bar = element('span', 'on-stats-exp__bar');
-    bar.append(element('span', `on-stats-split__part on-chart__swatch--layer-${SOURCE_LAYER.worked}`));
-    value = element('span', 'on-stats-exp__points');
-    cell.replaceChildren(bar, value);
-  }
-  setHidden(bar, line.line !== 'track');
-  const part = bar.firstElementChild;
-  if (line.line === 'track' && part instanceof HTMLElement) {
-    const share = ((line.row.level?.points ?? 0) / systems.EXPERIENCE_MASTERY_POINTS) * PERCENT;
-    setStyleVar(part, '--share', `${share.toFixed(1)}%`);
-  }
-  write(value, pointsText(line));
-  if (line.line !== 'track') {
-    const shared = line.line === 'building' && line.building.share !== null;
-    setTip(cell, line.line === 'good' ? copy.madeTip : shared ? copy.buildingShareTip : '');
+  if (line.line === 'good') {
+    writeMeter(cell, null, formatMessage(copy.made, { units: formatUnits(line.good.made) }));
+    setTip(cell, copy.madeTip);
     return;
   }
-  const { points } = line.row;
-  const gained = splitTotal(points);
-  setTip(
-    cell,
-    gained <= 0
-      ? ''
-      : [
-          formatMessage(copy.gainedInRange, { points: formatPoints(gained) }),
-          ...POINT_SOURCES.filter((source) => points[source] > 0).map((source) =>
-            formatMessage(copy.sourceLine, {
-              source: copy.sources[source],
-              points: formatPoints(points[source]),
-            }),
-          ),
-        ].join('\n'),
-  );
+  const { level } = line.line === 'building' ? line.building : line.row;
+  if (level === null) writeMeter(cell, null, NO_FIGURE);
+  else writeMeter(cell, level.percent / level.full, `${formatNumber(Math.round(level.percent))}%`);
+  setTip(cell, line.line === 'building' ? buildingTip(line.building) : trackTip(line.row));
 }
 
-function pointsText(line: ExperienceLine): string {
-  if (line.line === 'good') {
-    return formatMessage(messages().hud.statisticsExperience.made, { units: formatUnits(line.good.made) });
-  }
-  if (line.line === 'track')
-    return line.row.level === null ? NO_FIGURE : formatTradePoints(line.row.level.points);
-  const { share } = line.building;
-  if (share === null) return NO_FIGURE;
+function buildingTip({ share }: ExperienceBuilding): string {
+  if (share === null) return '';
   return formatMessage(messages().hud.statisticsExperience.buildingShare, {
     percent: formatNumber(percentOf(share)),
   });
 }
 
-/** The level cell: the mean percent, a bar of its share of the most, and in its tooltip those at the most. */
-function writeLevel(line: ExperienceLine, cell: HTMLElement): void {
+function trackTip({ mastered, earned }: ExperienceRow): string {
   const copy = messages().hud.statisticsExperience;
-  const level =
-    line.line === 'good' ? undefined : (line.line === 'building' ? line.building : line.row).level;
-  if (level === undefined) writeMeter(cell, null, '');
-  else if (level === null) writeMeter(cell, null, NO_FIGURE);
-  else writeMeter(cell, level.percent / level.full, `${formatNumber(Math.round(level.percent))}%`);
-  const mastered = line.line === 'track' ? line.row.mastered : 0;
-  setTip(cell, mastered > 0 ? formatMessage(copy.mastered, { count: formatNumber(mastered) }) : '');
+  const lines = mastered > 0 ? [formatMessage(copy.mastered, { count: formatNumber(mastered) })] : [];
+  const gained = splitTotal(earned);
+  if (gained > 0) {
+    lines.push(copy.gainedInRange);
+    for (const source of EARNED_SOURCES) {
+      if (earned[source] <= 0) continue;
+      const percent = formatNumber(percentOf(earned[source] / gained));
+      lines.push(formatMessage(copy.sourceLine, { source: copy.sources[source], percent }));
+    }
+  }
+  return lines.join('\n');
 }
 
 function nameOf(naming: StatisticsNaming, line: ExperienceLine): string {
@@ -248,19 +214,10 @@ export function createExperienceTable(deps: ExperienceTableDeps): TableGrid<Expe
       id: 'level',
       label: copy.columns.level,
       tip: copy.tips.level,
-      track: 'minmax(100px, 0.7fr)',
+      track: 'minmax(140px, 1fr)',
       opensDescending: true,
       compare: byRow((row) => row.level?.percent ?? -1),
       render: writeLevel,
-    },
-    {
-      id: 'points',
-      label: copy.columns.points,
-      tip: formatMessage(copy.tips.points, { full: formatNumber(systems.EXPERIENCE_MASTERY_POINTS) }),
-      track: 'minmax(120px, 1fr)',
-      opensDescending: true,
-      compare: byRow((row) => row.level?.points ?? -1),
-      render: writePoints,
     },
     {
       id: 'gain',

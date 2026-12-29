@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'Tabela liczy zwykłe prace po {{exp.standardWorkSeconds}} s. Inne prace przybywają w innym tempie, patrz tabela niżej. Liczy się każdy procent: to, co zostaje z jednej sztuki, przechodzi na następną.',
+          p: 'Tabela liczy zwykłe prace, np. zżęte pola. Pierwsza praca uczy {{exp.firstWorkTimes}} razy więcej niż ostatnia. Ile zwykłych prac warta jest inna robota, pokazuje tabela niżej. Liczy się każdy procent: to, co zostaje z jednej sztuki, przechodzi na następną.',
         },
         {
           h: 'Co daje pełne doświadczenie',
@@ -60,7 +60,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Zaznaczony własny osadnik ma gwiazdkę fachu. Pojawia się, gdy jego najlepsza umiejętność w zawodzie dojdzie do {{star.step}}%, i rośnie co {{star.step}}% aż do {{star.full}}%.',
         },
         {
-          p: 'U [[tribe:2|Franków]] doświadczenie w warsztacie dochodzi do {{nation.frank.workshopMaxPct}}% zamiast 100%, a premia do +{{nation.frank.workshopMaxBonusUnits}} sztuki z każdego cyklu. Pracy trzeba na to tyle samo co u innych. Nadwyżka ponad zwykły poziom rośnie równo z pracą: na początku jest mała, a cała przychodzi razem z pełnym doświadczeniem. Doświadczenie do nowych zawodów zbierają jak inni.',
+          p: '[[tribe:2|Frankowie]] uczą się w warsztatach o {{nation.frank.workshopLessonPct}}% szybciej. Po tej samej pracy, która innym daje 100%, mają {{nation.frank.workshopMaxPct}}% i premię +{{nation.frank.workshopMaxBonusUnits}} sztuki z każdego cyklu. Doświadczenie do nowych zawodów zbierają jak inni.',
           when: 'nation.frank.workshopMaxPct',
         },
         {
@@ -78,7 +78,12 @@ export const EXPERIENCE: ArticleGroup = {
                 '{{exp.craft.minutesFull}}',
               ],
               ['Połów', 'minuta pracy', '{{exp.fish.minutesQuoted}}', '{{exp.fish.minutesFull}}'],
-              ['Warsztat', 'minuta pracy', '{{exp.workshop.minutesQuoted}}', '{{exp.workshop.minutesFull}}'],
+              [
+                'Warsztat',
+                'wyrób z jednego składnika',
+                '{{exp.workshop.repeatsQuoted}}',
+                '{{exp.workshop.repeatsFull}}',
+              ],
               [
                 'Zwiad, trasa Kupca',
                 'minuta marszu',
@@ -86,8 +91,8 @@ export const EXPERIENCE: ArticleGroup = {
                 '{{exp.walk.minutesFull}}',
               ],
               [
-                'Zioła, pszenica, ubój, polowanie',
-                'zżęte pole, ubite zwierzę, sztuka z truchła',
+                'Zioła, pszenica, polowanie',
+                'zżęte pole, sztuka z truchła',
                 '{{exp.field.repeatsQuoted}}',
                 '{{exp.field.repeatsFull}}',
               ],
@@ -101,11 +106,11 @@ export const EXPERIENCE: ArticleGroup = {
               ['Noszenie', 'dostawa', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'Minuta pracy to uderzenia albo rzuty i {{exp.carrySeconds}} s za każdą sztukę odniesioną do domu. W panelu osadnika, na karcie Doświadczenie, każda umiejętność ma swój wiersz: punkty i procent, a w dymku to, co daje.',
+            foot: 'Minuta pracy to uderzenia albo rzuty i {{exp.carrySeconds}} s za każdą sztukę odniesioną do domu. W panelu osadnika, na karcie Doświadczenie, każda umiejętność ma swój wiersz: jej procent, a w dymku to, co daje.',
           },
         },
         {
-          p: 'W warsztacie sztuka uczy tyle, ile trwa jej praca: cykl wyrobu i {{exp.carrySeconds}} s za każdą sztukę surowca oraz za wyniesienie wyrobu. [[good:holy_oil|Oliwa]] z jednego grzyba uczy więc mniej niż [[good:potion_heal_big|Mikstura Lecznicza]] z siedmiu składników, a na minutę pracy mniej więcej tyle samo. Pojazd uczy z każdym uderzeniem młotka, w całości mniej więcej tyle, co wyrób o równie długiej pracy.',
+          p: 'W warsztacie każdy wyrób uczy tyle co jedna zwykła praca, a każdy składnik ponad pierwszy dokłada {{exp.furtherInputPct}}% pracy. [[good:water|Woda]] i [[good:honey|Miód]] dokładają po {{exp.selfFilledPct}}%. [[good:sword_long|Długi Miecz]] z trzech składników uczy więc dwa razy tyle co [[good:flour|Mąka]] z jednego. [[job:baker|Piekarz]] uczy się wolniej: wyrób liczy mu się za {{exp.bakerPct}}%, a [[job:brewer|Piwowarowi]] za {{exp.brewerPct}}%. [[job:breeder|Hodowcy]] każde zwierzę, wyhodowane czy ubite, liczy się za {{exp.breederPct}}%. Pojazd uczy z każdym uderzeniem młotka.',
         },
         {
           p: 'Przy zbieraniu drewna, gliny, kamienia i rud oraz przy połowie uczy czas pracy. Wprawa i lepsze narzędzie skracają pracę nad sztuką, więc sztuka uczy mniej, ale minuta pracy tyle samo. [[job:builder|Budowniczego]] uczy każde uderzenie, a kawałek drogi albo palisady tyle samo, co równie długa praca przy budynku.',
@@ -119,8 +124,8 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             'Z [[good:parchment|Pergaminem]] w torbie każda praca zawodu jego właściciela i każda walka liczy się ×{{parchment.factor}}. Musztra za monety i [[building:school|Szkoła]] zostają bez zmian. Przy budowie pojazdów podnosi tylko wydajność, a wymogi liczą się zwykle.',
-            'Zużywa się z doświadczeniem, które dodaje, więc w każdym zawodzie starcza na tyle samo: {{parchment.wood}} drzew, {{parchment.craft}} sztuk gliny lub kamienia, {{parchment.workshop}} cykli warsztatu albo {{parchment.build}} uderzeń młotkiem. W walce dodaje około {{parchment.fight}} pkt. Drugi Pergamin w tej samej torbie czeka, aż pierwszy się zużyje.',
-            '[[job:sewer|Krawiec]] robi go z {{parchment.leather}} [[good:leather|Skóry]] już w [[building:work_tailor_00|Zakładzie krawieckim (poziom 1)]], bez doświadczenia, tak jak [[good:shoes|Buty]]. Robi go każda nacja. Przełącznik Pergamin w Asystencie daje go cywilom, żołnierzom i pracownikom, których zawód zdobywa doświadczenie, nigdy [[job:carrier|Tragarzom]], [[job:trader|Kupcom]], [[job:priest|Kapłanom]] ani [[job:scout|Zwiadowcom]]. Pracownicy i żołnierze dostają go tylko do doświadczenia wpisanego pod przełącznikiem, na początku {{assistant.experienceLimit}}%.',
+            'Zużywa się od tego, ile nauczył, a nie od czasu: dokłada tyle, ile daje {{parchment.works}} zwykłych prac, czyli zwykle starcza na pół godziny do godziny pracy. W walce dodaje około {{parchment.fight}} pkt. Drugi Pergamin w tej samej torbie czeka, aż pierwszy się zużyje.',
+            '[[job:sewer|Krawiec]] robi go z {{parchment.leather}} [[good:leather|Skóry]] już w [[building:work_tailor_00|Zakładzie krawieckim (poziom 1)]], bez doświadczenia, tak jak [[good:shoes|Buty]]. Robi go każda nacja. Przełącznik Pergamin w Asystencie daje go cywilom, żołnierzom i pracownikom, oprócz [[job:scout|Zwiadowców]]. Pracownicy i żołnierze dostają go tylko do doświadczenia wpisanego pod przełącznikiem, na początku {{assistant.experienceLimit}}%.',
           ],
         },
         {

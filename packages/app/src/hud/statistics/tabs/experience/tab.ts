@@ -1,8 +1,7 @@
 import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { diag } from '@open-northland/platform/log';
-import { type PlayerBuildingsView, systems } from '@open-northland/sim';
+import type { PlayerBuildingsView } from '@open-northland/sim';
 import { element, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
-import { createSegmented } from '@open-northland/ui/parts/segmented';
 import { gestureOf } from '../../../dom/residents-window.js';
 import { createChartSection } from '../../chart-section.js';
 import { percentOf } from '../../percent.js';
@@ -18,19 +17,19 @@ import {
 import { watchTabSize } from '../../tab-size.js';
 import { perMinute } from '../economy/rows.js';
 import {
+  EARNED_SOURCES,
   type ExperienceLine,
   experienceLines,
   experienceRows,
   experienceTotals,
-  POINT_SOURCES,
   rowOpens,
   SOURCE_LAYER,
-  sourceSeries,
   splitTotal,
   UNIT_SOURCES,
+  unitSeries,
 } from './model.js';
 import { createSplitRow } from './split-row.js';
-import { createExperienceTable, formatPoints } from './table.js';
+import { createExperienceTable } from './table.js';
 import './experience.css';
 
 /** The chart's share of the tab's height: the table under it carries the answers. */
@@ -38,13 +37,9 @@ const CHART_SHARE = 0.24;
 /** Decimals of a per-minute figure and of a count of units. */
 const RATE_DIGITS = 1;
 
-/** What the chart draws: the points earned or the extra units, each a minute's worth by source. */
-type ChartView = 'points' | 'units';
-const CHART_VIEWS: readonly ChartView[] = ['points', 'units'];
-
 const oneDecimal = (value: number): string => formatNumber(value, RATE_DIGITS);
 
-/** The experience section: what the seat's people earned at work and from what, what it gave, and the
+/** The experience section: where the seat's people have their experience from, what it gave, and the
  *  same by trade, each opening onto its goods and buildings. Fight experience stands in the military
  *  section. */
 export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab => {
@@ -58,14 +53,13 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
   toolFigure.append(toolLabel, toolUnits);
   setTip(toolFigure, copy.toolsTip);
 
-  const points = createSplitRow(POINT_SOURCES, {
+  const earned = createSplitRow(EARNED_SOURCES, {
     title: copy.earned,
-    tip: formatMessage(copy.earnedTip, { full: formatNumber(systems.EXPERIENCE_MASTERY_POINTS) }),
+    tip: copy.earnedTip,
     sources: {
       worked: { label: copy.sources.worked, tip: copy.sourceTips.worked, always: true },
       raised: { label: copy.sources.raised, tip: copy.sourceTips.raised, always: true },
     },
-    format: formatPoints,
   });
   const units = createSplitRow(UNIT_SOURCES, {
     title: copy.units,
@@ -79,7 +73,7 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     aside: toolFigure,
   });
   const splits = element('div', 'on-stats-exp__splits');
-  splits.append(points.element, units.element);
+  splits.append(earned.element, units.element);
 
   const section = createChartSection({
     title: copy.chart,
@@ -93,16 +87,6 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     share: CHART_SHARE,
     pickRange: deps.pickRange,
   });
-  let chartView: ChartView = 'points';
-  const views = createSegmented<ChartView>(CHART_VIEWS, copy.viewsLabel, (next) => {
-    deps.cue('confirm');
-    chartView = next;
-    drawChart();
-  });
-  views.element.classList.add('on-segmented--auto', 'on-stats-switch');
-
-  section.figures.append(views.element);
-
   /** The tracks the player opened. */
   const open = new Set<number>();
   const toggle = (track: number): void => {
@@ -142,13 +126,12 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
   let seatEpoch = 0;
 
   const drawChart = (): void => {
-    views.update({ points: { label: copy.views.points }, units: { label: copy.views.units } }, chartView);
     if (latest === null) return;
     const { history, fromTick } = latest.stats;
     section.update(
       {
         ticks: history.ticks,
-        series: sourceSeries(history, chartView).map(({ id, values }) => ({
+        series: unitSeries(history).map(({ id, values }) => ({
           id,
           label: copy.sources[id],
           layer: SOURCE_LAYER[id],
@@ -165,13 +148,7 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
   const drawTotals = (): void => {
     if (latest === null) return;
     const totals = experienceTotals(latest.stats);
-    points.update(
-      totals.points,
-      formatMessage(copy.pointsTotal, { points: formatPoints(splitTotal(totals.points)) }),
-      totals.pointsPerMinute === null
-        ? ''
-        : formatMessage(copy.perMinute, { rate: oneDecimal(totals.pointsPerMinute) }),
-    );
+    earned.update(totals.earned, '', '');
     const extra = splitTotal(totals.units);
     units.update(
       totals.units,

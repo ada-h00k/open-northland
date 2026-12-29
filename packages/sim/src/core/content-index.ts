@@ -32,6 +32,7 @@ import {
   nationRecipeProductTables,
   operatorJobSets,
   recipeProductTables,
+  selfFilledGoods,
   stockSlotCapacityTables,
   storedGoodSets,
   type WorkerPost,
@@ -120,6 +121,8 @@ export interface ContentIndex {
    * non-producing type.
    */
   readonly mergedRecipeByBuilding: ReadonlyMap<number, Recipe>;
+  /** The goods some house fills its own shelf with, nobody working on them ({@link selfFilledGoods}). */
+  readonly selfFilledGoods: ReadonlySet<number>;
   /** {@link recipeByProductByBuilding} per nation, for the building types with nation recipes. */
   readonly nationRecipeByProductByBuilding: ReadonlyMap<
     number,
@@ -256,6 +259,7 @@ function buildIndex(content: ContentSet): ContentIndex {
     stockSlotCapacityByBuilding: stockSlotCapacityTables(content),
     recipeByProductByBuilding: recipeProductTables(content),
     mergedRecipeByBuilding: mergedRecipes(content),
+    selfFilledGoods: selfFilledGoods(content),
     nationRecipeByProductByBuilding: nationRecipeProductTables(content),
     nationMergedRecipeByBuilding: nationMergedRecipes(content),
     atomicBindingsByTribe: atomicBindings,

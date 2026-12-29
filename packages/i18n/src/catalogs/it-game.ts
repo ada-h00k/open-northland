@@ -991,8 +991,7 @@ export const itGame = {
       agreementUpToTooltip:
         'Commercia finché {where} non contiene questa quantità di {good} · ∞: nessun tetto',
       repeats: '{count} volte',
-      tradeShare: 'Esperienza: {percent}% ({points} pt)',
-      tradePoints: '{points} pt, {percent}%',
+      tradeShare: 'Esperienza: {pct}%',
       practiceRow: 'Scuola: {trade}',
       practiceTip:
         'Esercizio a scuola: +{pct} punti percentuali oltre al lavoro per ogni metodo di questo mestiere, fino al 100%.',
@@ -1981,7 +1980,7 @@ export const itGame = {
         },
         giveParchment: {
           label: 'Pergamena',
-          tip: "Gli uomini senza Pergamena ne prendono una dal magazzino. Aumenta l'esperienza del lavoro e del combattimento finché non si consuma. Non accelera l'addestramento a monete. Trasportatori, mercanti, sacerdoti ed esploratori non la ricevono.",
+          tip: "Gli uomini senza Pergamena ne prendono una dal magazzino. Aumenta l'esperienza del lavoro e del combattimento finché non si consuma. Non accelera l'addestramento a monete. Gli esploratori non la ricevono.",
         },
         upgradeTools: {
           label: 'Sostituisci quelli di legno',
@@ -2491,9 +2490,7 @@ export const itGame = {
     statisticsExperience: {
       earned: 'Esperienza ottenuta',
       earnedTip:
-        'Punti esperienza ottenuti nel periodo scelto, come li conta il lavoro. 1 pt: un lavoro comune. {full} pt in un mestiere: esperienza piena. Esperienza di combattimento: sezione Esercito.',
-      pointsTotal: '{points} pt',
-      perMinute: '{rate} /min',
+        "Da dove viene l'esperienza di lavoro ottenuta nel periodo scelto. Esperienza di combattimento: sezione Esercito.",
       units: "Bonus dall'esperienza",
       unitsTip:
         "Produzione di artigiani, contadini, erboristi, allevatori, pescatori e raccoglitori di funghi aggiunta dall'esperienza. Percentuale: quota di tutta la loro produzione.",
@@ -2507,33 +2504,26 @@ export const itGame = {
         practice: 'Scuola',
       },
       sourceTips: {
-        worked: 'Guadagnati con il solo lavoro.',
-        raised: 'Aggiunti dalla Pergamena nella borsa di un lavoratore.',
+        worked: 'Esperienza dal solo lavoro.',
+        raised: 'Esperienza aggiunta dalla Pergamena nella borsa di un lavoratore.',
         skill: "Dall'esperienza guadagnata lavorando e dalla Pergamena.",
         nationSkill: "Dall'esperienza che la nazione ha in bottega oltre il livello normale.",
         practice: 'Dal perfezionamento del mestiere alla Scuola.',
       },
-      chart: 'Al minuto',
-      viewsLabel: 'Dati nel grafico',
-      views: {
-        points: 'Punti /min',
-        units: 'Bonus /min',
-      },
+      chart: "Bonus dall'esperienza al minuto",
       table: 'Esperienza per mestiere',
       columns: {
         name: 'Mestiere',
         people: 'Persone',
         level: 'Livello attuale',
-        points: 'Punti a persona',
         gain: 'Bonus',
       },
       tips: {
         name: 'Il mestiere, e per i raccoglitori anche il materiale. Un clic sulla riga seleziona le persone, la freccia in fondo apre merci ed edifici.',
         people:
           "Quante persone fanno ora questo mestiere. Per un materiale: quanti raccoglitori l'hanno già raccolto.",
-        level: "L'esperienza media di queste persone ora, come nella loro finestra.",
-        points:
-          "I punti medi di una persona del mestiere adesso; {full} punti sono l'esperienza piena. La lunghezza della barra mostra la strada fatta. Nel suggerimento: quanto ha guadagnato tutto il mestiere nel periodo scelto.",
+        level:
+          "L'esperienza media di queste persone ora, come nella loro finestra. Nel suggerimento: da dove viene quella ottenuta dal mestiere nel periodo scelto. Per i prodotti: tutta la produzione.",
         gain: "Bonus dell'esperienza nel periodo scelto: pezzi in più e la loro parte su tutto il prodotto, o un ritmo di lavoro più veloce. Per gli altri mestieri: che cosa dà il livello attuale.",
       },
       gainUnits: '+{gain} unità ({percent}%)',
@@ -2551,14 +2541,13 @@ export const itGame = {
         'Ritmo dei colpi e della pesca rispetto a un novizio con lo stesso attrezzo. Cammino escluso.',
       fasterToo: "Ritmo del lavoro con l'attrezzo: +{percent}%",
       levelTip: "Che cosa dà l'esperienza al livello medio attuale.",
-      gainedInRange: 'Guadagnati nel periodo da tutto il mestiere: {points} pt',
-      sourceLine: '{source}: {points} pt',
+      gainedInRange: 'Ottenuta nel periodo scelto:',
+      sourceLine: '{source}: {percent}%',
       shareOf: '({percent}%)',
       tools: 'Bonus dagli attrezzi',
       toolsTip: "Per confronto: produzione in più grazie agli attrezzi. Fuori dal bonus dall'esperienza.",
-      buildingShare: '{percent}% dei punti',
-      buildingShareTip: "Quota dell'edificio nei punti di questo mestiere ottenuti negli edifici in piedi.",
-      mastered: 'Esperienza piena: {count}. Altri punti senza effetto.',
+      buildingShare: "Quota dell'edificio nell'esperienza ottenuta in questo mestiere: {percent}%",
+      mastered: 'Esperienza piena: {count}. Altro lavoro non insegna più nulla.',
       open: 'Mostra merci ed edifici',
       show: "Mostra l'edificio sulla mappa e apri la sua finestra",
       none: 'Ancora nessuna esperienza ottenuta.',

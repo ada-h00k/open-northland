@@ -63,9 +63,9 @@ their `(job, good)` pairing resolves to, a good-specific record when content has
 profession's general record. The data keeps good-specific records only for the collector, one per
 material, so every other profession trains one track for all its products. Construction swings that
 actually advance labor credit the builder's general track. A swing at a vehicle, which a workshop trade
-builds, counts whole for the unlocks and teaches only the part of a standard work its time takes (our
-rule): the swing's clip plus the carrying in of the material its steps install. Carrying and combat retain
-their existing grant triggers. A requirement sums only its explicitly named tracks.
+builds, counts whole for the unlocks and teaches only the part of an ordinary 800-tick ware its time
+takes (our rule): the swing's clip plus the carrying in of the material its steps install. Carrying and
+combat retain their existing grant triggers. A requirement sums only its explicitly named tracks.
 The no-job-experience mission behavior suppresses accrual through the common grant seam.
 Work speed, production efficiency and the strokes a work costs read that same track. Original
 behavior: a lookup takes the job's general and matching specialized record, and the retry counter,
@@ -90,13 +90,13 @@ details-panel rows divide the factor back out to count actions, which is an appr
 the original compares a `needfor*` gate against is not established. Work counters cap at 10,000
 counted actions.
 
-The curve is our rule: `pct = min(100, trunc(100 * (raw XP / 32400)^(2/5)))`, computed in exact
-integers: 9 percent after one point, 24 after 10, 50 after 58, 75 at half mastery and 100 at 324.
-The first works teach the most and each later one less. The original's curve was a hyperbola that gave
-51 percent after five points and 100 after 162, so a worker now starts more slowly and needs twice as
-many works to master a track. Where a nation reads more than 100 for a job (`experienceMaxPct`), the
-percent gains `trunc((experienceMaxPct - 100) * min(raw XP, 32400) / 32400)` on top, so a Frankish
-craftsman reads 125 at 324.
+The curve is our rule: `pct = trunc(100 * x * (3 - x) / 2)` with `x = min(1, raw XP / 10000)`, computed in
+exact integers: 14 percent after 10 whole works, 28 after 20, 62 after 50 and 100 after 100. The first work
+teaches three times as much as the last. The player sees only the percent.
+The original's curve was a hyperbola that gave
+51 percent after five points and 100 after 162. Where a nation reads more than 100 for a job
+(`experienceMaxPct`), the whole curve scales to it, so a Frankish craftsman learns a quarter faster and reads
+125 when others read 100.
 
 What the percent buys is our rule. Whatever a unit, a trip or a field leaves over goes toward the next one
 (`systems/progression/credit.ts`), so every percent counts and nothing is drawn at random:
@@ -126,12 +126,17 @@ landing nothing, one of the three short idle clips, and a fresh stance drawn at 
 area, split-up strokes (stone, clay, ore) follow one another in place, and a field's reap stroke (wheat,
 herb) ends the farmer's task, who picks the field again and walks in from a fresh stance.
 
-What teaches skill is our rule too, so that a minute of work teaches about as much in every trade. A gathered
+What teaches skill is our rule too, set so that a trade masters its track in about an hour and a half to two
+and a half of steady work. A workshop batch teaches one work, half a work more for each input unit past the
+first, and a fifth for each unit of a good a house fills by itself (a well's water, a hive's honey). A gathered
 unit or a catch teaches by the ticks behind it, so neither skill nor a tool changes the pace; a swing at a road
 or wall piece teaches as much as equally long work on a house; a scout, and a trader with a route, learn from
 the way they walk, and the scout from a signpost at most once a minute of it; a trader at a market learns from
 each deal, a priest from a blessing, from oil he brings to his temple and from an offering. Fighting animals
 trains the personal fight counter up to 50 points only.
+
+A carried experience raise (the parchment) doubles what each work teaches and wears by what it added: its
+rated uses are raw XP of skill, 4000 for 40 whole works, and a fight unit spends 6 of them.
 
 A tool wears one of its rated uses per workshop cycle, gathering stroke, cast, build swing or
 watering. A track record without `experiencefactor` loads as 100 and without `baserepeatcounter` as 10

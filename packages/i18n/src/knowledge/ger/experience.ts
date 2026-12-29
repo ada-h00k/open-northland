@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'Die Tabelle zählt normale Arbeiten von je {{exp.standardWorkSeconds}} s. Andere Arbeit wächst in eigenem Tempo, siehe Tabelle weiter unten. Jedes Prozent zählt: Was bei einem Stück übrig bleibt, geht auf das nächste über.',
+          p: 'Die Tabelle zählt gewöhnliche Arbeiten, zum Beispiel abgeerntete Felder. Die erste Arbeit lehrt {{exp.firstWorkTimes}}-mal so viel wie die letzte. Wie viele Arbeiten andere Tätigkeiten wert sind, zeigt die Tabelle weiter unten. Jedes Prozent zählt: Was bei einem Stück übrig bleibt, geht auf das nächste über.',
         },
         {
           h: 'Was volle Erfahrung bringt',
@@ -66,7 +66,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Ein ausgewählter eigener Siedler hat einen Berufsstern. Er erscheint, sobald seine beste Fähigkeit im Beruf {{star.step}}% erreicht, und wächst alle {{star.step}}% bis {{star.full}}%.',
         },
         {
-          p: 'Bei den [[tribe:2|Franken]] geht die Erfahrung in Werkstätten bis {{nation.frank.workshopMaxPct}}% statt 100%, der Bonus bis +{{nation.frank.workshopMaxBonusUnits}} Stück pro Zyklus. Sie brauchen dafür so viel Arbeit wie alle anderen. Der Überschuss über das übliche Maß wächst gleichmäßig mit der Arbeit: Anfangs ist er klein, ganz da ist er erst bei voller Erfahrung. Die Erfahrung für neue Berufe sammeln sie wie alle anderen.',
+          p: 'Die [[tribe:2|Franken]] lernen in Werkstätten um {{nation.frank.workshopLessonPct}}% schneller. Dieselbe Arbeit, die andere auf 100% bringt, bringt sie auf {{nation.frank.workshopMaxPct}}% und einen Bonus von +{{nation.frank.workshopMaxBonusUnits}} Stück pro Zyklus. Die Erfahrung für neue Berufe sammeln sie wie alle anderen.',
           when: 'nation.frank.workshopMaxPct',
         },
         {
@@ -86,9 +86,9 @@ export const EXPERIENCE: ArticleGroup = {
               ['Fischfang', 'Arbeitsminute', '{{exp.fish.minutesQuoted}}', '{{exp.fish.minutesFull}}'],
               [
                 'Werkstatt',
-                'Arbeitsminute',
-                '{{exp.workshop.minutesQuoted}}',
-                '{{exp.workshop.minutesFull}}',
+                'Ware aus einer Zutat',
+                '{{exp.workshop.repeatsQuoted}}',
+                '{{exp.workshop.repeatsFull}}',
               ],
               [
                 'Erkunden, Route des Händlers',
@@ -97,8 +97,8 @@ export const EXPERIENCE: ArticleGroup = {
                 '{{exp.walk.minutesFull}}',
               ],
               [
-                'Kräuter, Weizen, Schlachten, Jagd',
-                'abgeerntetes Feld, geschlachtetes Tier, Stück vom Kadaver',
+                'Kräuter, Weizen, Jagd',
+                'abgeerntetes Feld, Stück vom Kadaver',
                 '{{exp.field.repeatsQuoted}}',
                 '{{exp.field.repeatsFull}}',
               ],
@@ -107,11 +107,11 @@ export const EXPERIENCE: ArticleGroup = {
               ['Tragen', 'Lieferung', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'Eine Arbeitsminute sind die Schläge oder Würfe und {{exp.carrySeconds}} s für jedes heimgetragene Stück. Im Siedlerpanel steht auf der Seite Erfahrung jede Fähigkeit in einer eigenen Zeile: ihre Punkte und ihr Prozentwert, im Tooltip auch, was sie bringt.',
+            foot: 'Eine Arbeitsminute sind die Schläge oder Würfe und {{exp.carrySeconds}} s für jedes heimgetragene Stück. Im Siedlerpanel steht auf der Seite Erfahrung jede Fähigkeit in einer eigenen Zeile: ihr Prozentwert, im Tooltip auch, was sie bringt.',
           },
         },
         {
-          p: 'In der Werkstatt lehrt ein Stück so viel, wie seine Arbeit dauert: die Fertigung plus {{exp.carrySeconds}} s für jedes Stück Rohstoff und für das Hinaustragen der Ware. [[good:holy_oil|Öl]] aus einem Pilz lehrt also weniger als ein [[good:potion_heal_big|Heiltrank]] aus sieben Zutaten, je Arbeitsminute aber etwa gleich viel. Ein Fahrzeug lehrt mit jedem Hammerschlag, insgesamt etwa so viel wie eine Ware mit gleich langer Arbeit.',
+          p: 'In der Werkstatt lehrt jede Ware so viel wie eine gewöhnliche Arbeit, und jede Zutat über die erste hinaus bringt {{exp.furtherInputPct}}% einer Arbeit dazu. [[good:water|Wasser]] und [[good:honey|Honig]] bringen je {{exp.selfFilledPct}}%. Ein [[good:sword_long|Langschwert]] aus drei Zutaten lehrt also doppelt so viel wie [[good:flour|Mehl]] aus einer. Der [[job:baker|Bäcker]] lernt langsamer: Eine Ware zählt für ihn zu {{exp.bakerPct}}%, für den [[job:brewer|Braumeister]] zu {{exp.brewerPct}}%. Jedes Tier, das der [[job:breeder|Viehzüchter]] züchtet oder schlachtet, zählt zu {{exp.breederPct}}%. Ein Fahrzeug lehrt mit jedem Hammerschlag.',
         },
         {
           p: 'Beim Abbau von Holz, Lehm, Bruchstein und Erzen und beim Fischfang lehrt die Dauer der Arbeit. Können und besseres Werkzeug verkürzen die Arbeit an einem Stück, es lehrt also weniger, eine Arbeitsminute aber gleich viel. Den [[job:builder|Bauarbeiter]] lehrt jeder Schlag, und ein Stück Straße oder Palisade so viel wie gleich lange Arbeit an einem Gebäude.',
@@ -125,8 +125,8 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers und jeder Kampf ×{{parchment.factor}}. Münzdrill und [[building:school|Schule]] bleiben, wie sie sind. Beim Fahrzeugbau hebt es nur die Leistung, die Voraussetzungen zählen wie sonst.',
-            'Es nutzt sich mit der Erfahrung ab, die es hinzufügt, und reicht so in jedem Beruf gleich lange: {{parchment.wood}} Bäume, {{parchment.craft}} Stück Lehm oder Bruchstein, {{parchment.workshop}} Werkstattzyklen oder {{parchment.build}} Hammerschläge. Im Kampf fügt es etwa {{parchment.fight}} Punkte hinzu. Ein zweites Pergament in derselben Tasche wartet, bis das erste verbraucht ist.',
-            'Der [[job:sewer|Näher]] fertigt es aus {{parchment.leather}} [[good:leather|Leder]] schon in der [[building:work_tailor_00|Näherei (Stufe 1)]], ohne Erfahrung, genau wie [[good:shoes|Schuhe]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Zivilisten, Soldaten und Arbeitern, deren Beruf Erfahrung sammelt, nie [[job:carrier|Trägern]], [[job:trader|Händlern]], [[job:priest|Priestern]] oder [[job:scout|Kundschaftern]]. Arbeiter und Soldaten bekommen es nur bis zu der Erfahrung, die unter dem Schalter steht, anfangs {{assistant.experienceLimit}}%.',
+            'Es nutzt sich nach dem ab, was es gelehrt hat, nicht nach der Zeit: Es bringt so viel wie {{parchment.works}} gewöhnliche Arbeiten und reicht meist für eine halbe bis ganze Stunde Arbeit. Im Kampf fügt es etwa {{parchment.fight}} Punkte hinzu. Ein zweites Pergament in derselben Tasche wartet, bis das erste verbraucht ist.',
+            'Der [[job:sewer|Näher]] fertigt es aus {{parchment.leather}} [[good:leather|Leder]] schon in der [[building:work_tailor_00|Näherei (Stufe 1)]], ohne Erfahrung, genau wie [[good:shoes|Schuhe]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Zivilisten, Soldaten und Arbeitern außer [[job:scout|Kundschaftern]]. Arbeiter und Soldaten bekommen es nur bis zu der Erfahrung, die unter dem Schalter steht, anfangs {{assistant.experienceLimit}}%.',
           ],
         },
         {

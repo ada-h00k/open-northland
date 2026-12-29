@@ -56,7 +56,7 @@ const CARRIER_GENERAL_XP_TRACK = {
   id: 'carrier_general',
   name: 'carrier general',
   jobType: JOB_CARRIER,
-  experienceFactor: 50,
+  experienceFactor: 65,
 } as const;
 
 /** The goods rows are built loosely typed; the vehicle holds key on their `typeId`. */

@@ -18,7 +18,7 @@ const CARRIER_TRACK = 6;
 const CARPENTER = 2;
 const CARPENTER_TRACK = 3;
 /** The raw XP that reads 50 percent on the trade curve. */
-const HALF_XP = 5_728;
+const HALF_XP = 3_820;
 const TRIPS = 40;
 
 function worker(jobType: number, track: number, xp: number): { sim: Simulation; e: Entity } {

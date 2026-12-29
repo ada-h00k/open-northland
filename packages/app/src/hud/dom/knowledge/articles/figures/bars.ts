@@ -86,17 +86,17 @@ const LABEL_BASELINE = 5;
 const CURVE_MARK = 4;
 /** The shares of mastery the curve is labelled at. */
 const LABELLED_MASTERY_FRACTIONS = [0.25, 0.5, 0.75] as const;
-const X_TICK_STEP = 40;
+const X_TICK_STEP = 20;
 const Y_STEP_PCT = 20;
 
 export function expCurveFigure(): SVGElement {
   const t = messages().knowledge.figures.expCurve;
-  const last = systems.EXPERIENCE_MASTERY_POINTS;
+  const last = systems.EXPERIENCE_MASTERY_WORKS;
   const place = (points: number): Point => ({
     x: PLOT_LEFT + (points / last) * (PLOT_RIGHT - PLOT_LEFT),
     y:
       PLOT_BOTTOM -
-      (systems.experiencePercent(points * systems.EXPERIENCE_XP_PER_POINT) / PERCENT) *
+      (systems.experiencePercent(points * systems.EXPERIENCE_XP_PER_WORK) / PERCENT) *
         (PLOT_BOTTOM - PLOT_TOP),
   });
   const yOf = (pct: number): number => PLOT_BOTTOM - (pct / PERCENT) * (PLOT_BOTTOM - PLOT_TOP);
@@ -132,7 +132,7 @@ export function expCurveFigure(): SVGElement {
   const labelled = LABELLED_MASTERY_FRACTIONS.flatMap((fraction) => {
     const points = Math.round(fraction * last);
     const at = place(points);
-    const value = systems.experiencePercent(points * systems.EXPERIENCE_XP_PER_POINT);
+    const value = systems.experiencePercent(points * systems.EXPERIENCE_XP_PER_WORK);
     return [
       shape('circle', { cx: at.x, cy: at.y, r: CURVE_MARK, class: 'kn-fig__curve-mark' }),
       text(

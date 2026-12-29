@@ -9,7 +9,7 @@ import { historyOf, seatPerson, seatStatistics, tabDeps } from '../../../../supp
 import { experienceContent, JOINER } from './support.js';
 
 const locale = currentLocale();
-const POINT = systems.EXPERIENCE_XP_PER_POINT;
+const WORK = systems.EXPERIENCE_XP_PER_WORK;
 const NOW = 10 * TICKS_PER_MINUTE;
 const PLANK = 1;
 const JOINER_MAN = 1;
@@ -31,8 +31,8 @@ function mount(): HTMLElement {
   const key = components.workGoodKey(JOINER.typeId, PLANK);
   const history = {
     ...historyOf([NOW]),
-    skillWorked: new Map([[JOINER.typeId, [30 * POINT]]]),
-    skillRaised: new Map([[JOINER.typeId, [10 * POINT]]]),
+    skillWorked: new Map([[JOINER.typeId, [30 * WORK]]]),
+    skillRaised: new Map([[JOINER.typeId, [10 * WORK]]]),
     unitsBase: new Map([[key, [200]]]),
     unitsSkill: new Map([[key, [50]]]),
     unitsTool: new Map([[key, [70]]]),
@@ -54,12 +54,12 @@ describe('the experience tab', () => {
     setActiveLocale(locale);
   });
 
-  it('splits the points and the extra units by what gave them, a nation without a bonus unnamed', () => {
+  it('splits the experience and the extra units by what gave them, a nation without a bonus unnamed', () => {
     const root = mount();
-    expect(textOf(root, '.on-stats-split__total')).toEqual(['40 pts', '+5 units']);
+    expect(textOf(root, '.on-stats-split__total')).toEqual(['', '+5 units']);
     expect(textOf(root, '.on-stats-split__key')).toEqual([
-      'Work30(75%)',
-      'Parchment10(25%)',
+      'Work75%',
+      'Parchment25%',
       'Work and Parchment5(100%)',
     ]);
   });
@@ -70,7 +70,7 @@ describe('the experience tab', () => {
     expect(selections).toEqual([[[JOINER_MAN], true]]);
     root.querySelector<HTMLElement>('.on-stats-exp__track .on-stats-go')?.click();
     const good = root.querySelector<HTMLElement>('.on-stats-exp__member');
-    expect(good?.querySelector('.on-stats-exp__points')?.textContent).toBe('32 units in all');
+    expect(good?.querySelector('.on-stats-meter__figure')?.textContent).toBe('32 units in all');
     expect(good?.querySelector('.on-stats-exp__gain')?.textContent).toBe('+5 units (16%)');
   });
 });

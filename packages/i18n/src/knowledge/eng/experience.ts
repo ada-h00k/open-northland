@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'The table counts ordinary works of {{exp.standardWorkSeconds}} s each. Other work grows at its own pace, see the table further down. Every percent counts: what is left over from one piece goes toward the next.',
+          p: 'The table counts ordinary works, a reaped field for example. The first work teaches {{exp.firstWorkTimes}} times as much as the last. The table further down shows how many works other labour is worth. Every percent counts: what is left over from one piece goes toward the next.',
         },
         {
           h: 'What full experience gives',
@@ -60,7 +60,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'When you select one of your settlers you see his profession star. It appears once his best skill in the profession reaches {{star.step}}% and grows every {{star.step}}% up to {{star.full}}%.',
         },
         {
-          p: 'For the [[tribe:2|Franks]] workshop experience goes up to {{nation.frank.workshopMaxPct}}% instead of 100%, and the bonus up to +{{nation.frank.workshopMaxBonusUnits}} units from each cycle. It takes them as much work as anyone. The extra above the usual level grows evenly with the work: small at first, and whole only at full experience. They earn the experience for new trades like everyone else.',
+          p: 'The [[tribe:2|Franks]] learn {{nation.frank.workshopLessonPct}}% faster in workshops. The work that brings others to 100% brings them to {{nation.frank.workshopMaxPct}}% and a bonus of +{{nation.frank.workshopMaxBonusUnits}} units from each cycle. They earn the experience for new trades like everyone else.',
           when: 'nation.frank.workshopMaxPct',
         },
         {
@@ -80,9 +80,9 @@ export const EXPERIENCE: ArticleGroup = {
               ['Fishing', 'minute of work', '{{exp.fish.minutesQuoted}}', '{{exp.fish.minutesFull}}'],
               [
                 'Workshop',
-                'minute of work',
-                '{{exp.workshop.minutesQuoted}}',
-                '{{exp.workshop.minutesFull}}',
+                'ware made of one ingredient',
+                '{{exp.workshop.repeatsQuoted}}',
+                '{{exp.workshop.repeatsFull}}',
               ],
               [
                 "Scouting, a Merchant's route",
@@ -91,8 +91,8 @@ export const EXPERIENCE: ArticleGroup = {
                 '{{exp.walk.minutesFull}}',
               ],
               [
-                'Herbs, wheat, slaughter, hunting',
-                'field reaped, animal slaughtered, piece from a carcass',
+                'Herbs, wheat, hunting',
+                'field reaped, piece from a carcass',
                 '{{exp.field.repeatsQuoted}}',
                 '{{exp.field.repeatsFull}}',
               ],
@@ -106,11 +106,11 @@ export const EXPERIENCE: ArticleGroup = {
               ['Carrying', 'delivery', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'A minute of work: the strokes or casts, with {{exp.carrySeconds}} s added for every piece carried home. In the settler panel, on the Experience tab, each skill has its own row: its points and its percent, and in the tooltip what it gives.',
+            foot: 'A minute of work: the strokes or casts, with {{exp.carrySeconds}} s added for every piece carried home. In the settler panel, on the Experience tab, each skill has its own row: its percent, and in the tooltip what it gives.',
           },
         },
         {
-          p: 'In a workshop a piece teaches as much as its work takes: the making cycle plus {{exp.carrySeconds}} s for every unit of input and for carrying the product out. [[good:holy_oil|Oil]] from one mushroom therefore teaches less than a [[good:potion_heal_big|Healing Potion]] from seven ingredients, and per minute of work about the same. A vehicle teaches with every hammer swing, in all about as much as a ware of equally long work.',
+          p: 'In a workshop every ware teaches as much as one ordinary work, and each ingredient past the first adds {{exp.furtherInputPct}}% of a work. [[good:water|Water]] and [[good:honey|Honey]] add {{exp.selfFilledPct}}% each. A [[good:sword_long|Longsword]] of three ingredients therefore teaches twice as much as [[good:flour|Flour]] of one. The [[job:baker|Baker]] learns more slowly: a ware counts as {{exp.bakerPct}}% for him, and as {{exp.brewerPct}}% for the [[job:brewer|Brewer]]. Every animal the [[job:breeder|Stock Farmer]] breeds or slaughters counts as {{exp.breederPct}}%. A vehicle teaches with every hammer swing.',
         },
         {
           p: 'Gathering wood, clay, quarrystone and ores, and fishing, teach by the time the work takes. Skill and a better tool make a piece faster, so it teaches less, but a minute of work teaches the same. A [[job:builder|Builder]] learns from every stroke, and a piece of a road or a stockade teaches him as much as equally long work on a building.',
@@ -124,8 +124,8 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             "A [[good:parchment|Parchment]] in the bag makes every work of its bearer's trade and every fight count ×{{parchment.factor}}. The coin drill and the [[building:school|School]] stay as they are. On vehicles it raises only the efficiency, and requirements count as usual.",
-            'It wears by the experience it adds, so it lasts as long in every trade: {{parchment.wood}} trees, {{parchment.craft}} pieces of clay or quarrystone, {{parchment.workshop}} workshop cycles or {{parchment.build}} hammer strokes. In fights it adds about {{parchment.fight}} points. A second Parchment in the same bag waits until the first is used up.',
-            "The [[job:sewer|Tailor]] makes it from {{parchment.leather}} [[good:leather|Leather]] in the [[building:work_tailor_00|Tailor's Workshop 1]] already, without any experience, just like [[good:shoes|Shoes]]. Every nation makes it. The Parchment switch of the Assistant hands it to civilians, soldiers and workers whose trade gains experience, never to [[job:carrier|Carriers]], [[job:trader|Merchants]], [[job:priest|Priests]] or [[job:scout|Scouts]]. Workers and soldiers stop getting it at the experience set under the switch, {{assistant.experienceLimit}}% at first.",
+            'It wears by what it has taught, not by time: it adds as much as {{parchment.works}} ordinary works give, which usually lasts for half an hour to an hour of work. In fights it adds about {{parchment.fight}} points. A second Parchment in the same bag waits until the first is used up.',
+            "The [[job:sewer|Tailor]] makes it from {{parchment.leather}} [[good:leather|Leather]] in the [[building:work_tailor_00|Tailor's Workshop 1]] already, without any experience, just like [[good:shoes|Shoes]]. Every nation makes it. The Parchment switch of the Assistant hands it to civilians, soldiers and workers other than [[job:scout|Scouts]]. Workers and soldiers stop getting it at the experience set under the switch, {{assistant.experienceLimit}}% at first.",
           ],
         },
         {

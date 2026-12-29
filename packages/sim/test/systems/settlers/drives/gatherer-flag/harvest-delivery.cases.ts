@@ -12,8 +12,8 @@ import {
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { Simulation } from '../../../../../src/index.js';
 import {
-  EXPERIENCE_MASTERY_POINTS,
-  EXPERIENCE_XP_PER_POINT,
+  EXPERIENCE_MASTERY_WORKS,
+  EXPERIENCE_XP_PER_WORK,
   OUTPUT_TENTHS_PER_UNIT,
 } from '../../../../../src/systems/index.js';
 import { testContent } from '../../../../fixtures/content.js';
@@ -84,7 +84,7 @@ describe('flag-bound gatherer - banks its harvest at its own flag (req 1)', () =
   it("a master's pick leaves a second mushroom on the ground, which he fetches after the first", () => {
     const { sim, picker } = mushroomPicker();
     sim.world.add(picker, Owner, { player: PLAYER });
-    setTrackXp(sim.world, picker, GENERAL_TRACK, EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT);
+    setTrackXp(sim.world, picker, GENERAL_TRACK, EXPERIENCE_MASTERY_WORKS * EXPERIENCE_XP_PER_WORK);
 
     for (let i = 0; i < TWO_LOADS_TICKS && !sim.world.has(picker, Carrying); i++) sim.step();
     expect(sim.world.get(picker, Carrying)).toMatchObject({ goodType: MUSHROOM, amount: 1 });

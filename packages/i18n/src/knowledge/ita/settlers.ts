@@ -687,7 +687,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:parchment|Pergamena]]',
                 'spento',
-                'civili, lavoratori (non trasportatori, mercanti, sacerdoti ed esploratori), soldati; lavoratori e soldati solo sotto il {{assistant.experienceLimit}}% di esperienza, un limite modificabile',
+                'civili, lavoratori (non esploratori), soldati; lavoratori e soldati solo sotto il {{assistant.experienceLimit}}% di esperienza, un limite modificabile',
               ],
               [
                 '[[good:potion_berserker|Infuso del berserker]]',

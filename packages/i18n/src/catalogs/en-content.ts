@@ -145,7 +145,7 @@ export const enContent = {
     catapult_byzantine:
       'The Byzantines build it in place of the usual Catapult. It drives faster and hits harder, and its burning stones leave fire on the ground.',
     parchment:
-      "Parchment is made by the Tailor from leather, just like shoes: in the first Tailor's Workshop already and without any experience. Whoever carries it gains more experience from every work of his trade and from every fight until it is used up. It wears by the experience it adds, so it lasts as long in every trade. The coin drill and lessons at school do not count.",
+      "Parchment is made by the Tailor from leather, just like shoes: in the first Tailor's Workshop already and without any experience. Whoever carries it gains more experience from every work of his trade and from every fight until it is used up. It wears by what it has taught, usually over half an hour to an hour of work. The coin drill and lessons at school do not count.",
     balm_heal:
       "The healing balm is mixed only by the Egyptian druid, in the large alchemist's hut, from water and herbs. Whoever carries it rubs some in by himself once a wound takes his health below a mark. It does not heal at once: his health comes back slowly over a while, and a healing potion works faster.",
     potion_berserker:

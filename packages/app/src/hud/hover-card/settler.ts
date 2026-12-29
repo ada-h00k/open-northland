@@ -13,7 +13,6 @@ import { type ExperienceRowModel, experienceRowsOf, holdsTrade } from '../detail
 import { settlerRole } from '../details-panel/model/settler-household.js';
 import { unlockProgress } from '../details-panel/model/settler-unlocks.js';
 import { productSelectionLabel, settlerProductSelection } from '../details-panel/model/settler-work.js';
-import { tradeFigures } from '../experience-gain.js';
 import type { HoverCardFact, SettlerHoverModel } from './model.js';
 import { foreignOwner, type HoverOwnerContext } from './owner.js';
 
@@ -53,16 +52,13 @@ export function settlerHoverModel(
  *  that fits beside the cursor. */
 const EXPERIENCE_FACTS_MAX = 5;
 
-/** What a capped counter's or a school practice's row reads, null for a trade's track. */
-function shareText(row: ExperienceRowModel): string | null {
-  const pct = row.fight?.sharePct ?? row.defence?.sharePct ?? row.practice?.pct;
-  return pct === undefined ? null : `${pct}%`;
-}
-
-const trainedText = ({ repeats, trade }: ExperienceRowModel): string =>
-  trade === null
+/** What a row reads: a share of its full, or a count for a bucket without one. */
+function trainedText({ repeats, trade, fight, defence, practice }: ExperienceRowModel): string {
+  const pct = trade?.percent ?? fight?.sharePct ?? defence?.sharePct ?? practice?.pct;
+  return pct === undefined
     ? formatMessage(messages().hud.settlerPanel.repeats, { count: repeats })
-    : formatMessage(messages().hud.settlerPanel.tradePoints, tradeFigures(trade));
+    : `${pct}%`;
+}
 
 /** The own person's training, one line each: its trained tracks, the panel's Experience rows with the
  *  current trade's first, and the profession nearest to unlocking, the panel's first job unlock. */
@@ -77,9 +73,7 @@ function trainingFacts(
   for (const trained of trainedRows.slice(0, EXPERIENCE_FACTS_MAX)) {
     facts.push({
       label: trained.label,
-      // The percent alone keeps the card narrow; the capped counters and a school practice read their share,
-      // as their panel rows do.
-      value: shareText(trained) ?? trainedText(trained),
+      value: trainedText(trained),
     });
   }
   const hidden = trainedRows.length - EXPERIENCE_FACTS_MAX;

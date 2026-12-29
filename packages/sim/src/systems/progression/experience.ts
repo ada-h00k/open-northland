@@ -75,16 +75,16 @@ export const MAX_EXPERIENCE_REPEATS = 10_000;
 const PERCENT = 100;
 
 /**
- * How much of a standard work one work is worth on the skill counter, `numerator / denominator`. Our rule:
- * the skill a work teaches follows how long it takes, so every trade learns at about the same pace per
- * minute whatever its recipe; the experience counter the unlocks read still counts the work whole.
+ * How much of a whole work one work is worth on the skill counter, `numerator / denominator`. Our rule: a
+ * ware teaches by its ingredients ({@link craftWorkShare}) and work in strokes by its time; the experience
+ * counter the unlocks read still counts the work whole.
  */
 export interface WorkShare {
   readonly numerator: number;
   readonly denominator: number;
 }
 
-/** A work worth one standard work. */
+/** A work that teaches its whole. */
 export const WHOLE_WORK: WorkShare = { numerator: 1, denominator: 1 };
 
 /**
@@ -94,20 +94,30 @@ export const WHOLE_WORK: WorkShare = { numerator: 1, denominator: 1 };
  */
 export const CARRIED_UNIT_WORK_TICKS = 300;
 
-/** The craft ticks of the standard work: the common 200-tick produce clip. */
+/** The craft ticks of an ordinary ware: the common 200-tick produce clip. */
 const STANDARD_CRAFT_TICKS = 200;
-/** The units the standard work carries: two inputs in and its product out. */
-const STANDARD_CARRIED_UNITS = 3;
+/** The units an ordinary ware makes its crew carry: one input in and the product out. */
+const STANDARD_CARRIED_UNITS = 2;
 
-/** The ticks of work a standard work stands for, a factor-100 track's one point of skill. Our rule. */
+/** The ticks behind an ordinary ware, which a swing at a vehicle is measured against. Our rule. */
 export const STANDARD_WORK_TICKS = STANDARD_CRAFT_TICKS + STANDARD_CARRIED_UNITS * CARRIED_UNIT_WORK_TICKS;
 
-/** A workshop batch's share of a standard work: its produce clip of `craftTicks` plus
- *  {@link CARRIED_UNIT_WORK_TICKS} for each of its `carriedUnits`, inputs and products together. */
-export function craftWorkShare(craftTicks: number, carriedUnits: number): WorkShare {
+/** What a workshop batch teaches, in tenths of a work: a whole one for the piece, more for each input unit past
+ *  the first, and little for one a well or a hive fills by itself. Owner's ruling. */
+export const PIECE_LESSON_TENTHS = 10;
+export const FURTHER_INPUT_LESSON_TENTHS = 5;
+export const SELF_FILLED_INPUT_LESSON_TENTHS = 2;
+const LESSON_TENTHS = 10;
+
+/** A workshop batch's share of a work, by the units it consumes: `inputs` somebody made or gathered and
+ *  `selfFilled` from a house that fills its own shelf. */
+export function craftWorkShare(inputs: number, selfFilled: number): WorkShare {
   return {
-    numerator: craftTicks + carriedUnits * CARRIED_UNIT_WORK_TICKS,
-    denominator: STANDARD_WORK_TICKS,
+    numerator:
+      PIECE_LESSON_TENTHS +
+      Math.max(0, inputs - 1) * FURTHER_INPUT_LESSON_TENTHS +
+      selfFilled * SELF_FILLED_INPUT_LESSON_TENTHS,
+    denominator: LESSON_TENTHS,
   };
 }
 
@@ -147,8 +157,7 @@ export function grantWorkExperience(
 
 /**
  * One work's `units` repeats on its `track` and their `share` of skill, both at the percent a carried
- * raise gives (the parchment's {@link carriedExperienceRaise}), which wears by what it added to the
- * repeats.
+ * raise gives (the parchment's {@link carriedExperienceRaise}), which wears by the skill it added.
  */
 function accrueWork(
   world: World,
@@ -160,10 +169,10 @@ function accrueWork(
 ): void {
   const raise = carriedExperienceRaise(world, ctx.content, settler);
   const pct = raise?.pct ?? PERCENT;
-  const repeats = track.experienceFactor * units;
-  const gained = accrueTrack(world, settler, track, units, pct);
-  teachSkill(world, ctx, settler, track, sharedXp(repeats, share), pct);
-  if (raise !== undefined) spendExperienceRaise(world, settler, raise, gained - repeats);
+  accrueTrack(world, settler, track, units, pct);
+  const worked = sharedXp(track.experienceFactor * units, share);
+  const raised = teachSkill(world, ctx, settler, track, worked, pct);
+  if (raise !== undefined) spendExperienceRaise(world, settler, raise, raised);
 }
 
 /** Train the skill on `track` by `worked` raw XP at `pct` percent; returns what the percent above the
@@ -189,8 +198,8 @@ function sharedXp(xp: number, share: WorkShare): number {
 
 /**
  * A part of a work, on the general track of `settler`'s trade: a stroke of a ware that takes many, a stretch
- * of a scout's walk. It teaches its `share` of skill, while the unlocks count it as a work. A carried raise
- * adds to the skill alone and wears by it, or a single ware would use up many works' worth.
+ * of a scout's walk. It teaches its `share` of skill, while the unlocks count it as a work, which no carried
+ * raise adds to, or a single ware would open what takes many.
  */
 export function grantPartialWork(world: World, ctx: SystemContext, settler: Entity, share: WorkShare): void {
   const job = personJobOf(world, ctx.content, settler);
@@ -284,7 +293,7 @@ export function startingExperience(
 /**
  * The progress of a settler placed with `experience` pairs ({@link startingExperience}): the experience
  * as given, and the same raw XP as skill on every track content describes, each repeat worth one
- * standard work.
+ * whole work.
  */
 export function startingProgress(
   content: ContentSet,
@@ -315,7 +324,7 @@ export function grantProfessionExperience(world: World, ctx: SystemContext, enti
   if (job !== null) accrueGeneralTrack(world, ctx, entity, job);
 }
 
-/** One completed batch: the product it made and its share of a standard work. */
+/** One completed batch: the product it made and its share of a work ({@link craftWorkShare}). */
 export interface CompletedBatch {
   readonly product: number;
   readonly share: WorkShare;
@@ -508,9 +517,8 @@ function accruePersonalFight(
 }
 
 /** The rated uses of a carried raise (the parchment's {@link carriedExperienceRaise}) that each stored fight
- *  unit it adds spends, 336 a point: full fight experience takes about what mastering a trade does, so the
- *  good adds the same share of either. Our rule. */
-export const RAISE_USES_PER_FIGHT_UNIT = 7;
+ *  unit it adds spends, 288 a point, so one adds some 14 fight points. Our balance. */
+export const RAISE_USES_PER_FIGHT_UNIT = 6;
 /** The same for a raw point of the catapult bucket, whose aim is full at about as many points as the
  *  personal counter. */
 const RAISE_USES_PER_CATAPULT_POINT = RAISE_USES_PER_FIGHT_UNIT * FIGHT_EXPERIENCE_UNITS_PER_POINT;

@@ -982,8 +982,7 @@ export const enGame = {
       agreementKeepTooltip: 'Always keep this many {good} in: {where}',
       agreementUpToTooltip: 'Trade until {where} holds this many {good} · ∞: no ceiling',
       repeats: '{count} times',
-      tradeShare: 'Experience: {percent}% ({points} pts)',
-      tradePoints: '{points} pts, {percent}%',
+      tradeShare: 'Experience: {pct}%',
       practiceRow: 'School: {trade}',
       practiceTip:
         'Practised at school: +{pct} percentage points on top of work for every method of this trade, up to 100%.',
@@ -1952,7 +1951,7 @@ export const enGame = {
         },
         giveParchment: {
           label: 'Parchment',
-          tip: 'Men without a Parchment fetch one from the store. It raises the experience from work and from fighting until it wears out. It does not speed up the coin drill. Carriers, Merchants, Priests and Scouts take none.',
+          tip: 'Men without a Parchment fetch one from the store. It raises the experience from work and from fighting until it wears out. It does not speed up the coin drill. Scouts take none.',
         },
         upgradeTools: {
           label: 'Replace wooden ones',
@@ -2470,9 +2469,7 @@ export const enGame = {
     statisticsExperience: {
       earned: 'Experience gained',
       earnedTip:
-        'Experience points gained over the chosen range, as work counts them. 1 pt: one ordinary work. {full} pts in one trade: full experience. Combat experience: the Military section.',
-      pointsTotal: '{points} pts',
-      perMinute: '{rate} /min',
+        'Where the work experience gained over the chosen range came from. Combat experience: the Military section.',
       units: 'Bonus from experience',
       unitsTip:
         'Output of craftsmen, farmers, herbalists, breeders, fishermen and mushroom pickers added by experience. The percent is its share of all they made.',
@@ -2486,33 +2483,26 @@ export const enGame = {
         practice: 'School',
       },
       sourceTips: {
-        worked: 'Earned by work alone.',
-        raised: "Added by the Parchment in a worker's bag.",
+        worked: 'Experience from work alone.',
+        raised: "Experience added by the Parchment in a worker's bag.",
         skill: 'From experience earned by work and from the Parchment.',
         nationSkill: 'From the experience the nation has in workshops above the usual level.',
         practice: 'From perfecting a trade at the School.',
       },
-      chart: 'Per minute',
-      viewsLabel: 'Chart data',
-      views: {
-        points: 'Points /min',
-        units: 'Bonus /min',
-      },
+      chart: 'Bonus from experience per minute',
       table: 'Experience by trade',
       columns: {
         name: 'Trade',
         people: 'People',
         level: 'Current level',
-        points: 'Points per person',
         gain: 'Bonus',
       },
       tips: {
         name: 'The trade, and for collectors the material too. A click on a row selects its people, the arrow at its end opens its goods and buildings.',
         people:
           'How many people work in this trade now. For a material: how many collectors have gathered it.',
-        level: 'The mean experience of these people now, as their own window shows it.',
-        points:
-          'The mean points of one person of the trade now; {full} pts are full experience. The length of the bar is his way to it. Its tooltip gives what the whole trade gained over the chosen range.',
+        level:
+          'The mean experience of these people now, as their own window shows it. The tooltip tells where the experience the trade gained over the chosen range came from. For wares: all that was made.',
         gain: 'Bonus from experience over the chosen range: extra units and their share of everything made, or a faster pace of work. For the other trades, what the current level gives.',
       },
       gainUnits: '+{gain} units ({percent}%)',
@@ -2529,14 +2519,13 @@ export const enGame = {
       fasterTip: 'Pace of strokes and fishing against a novice with the same tool. Walking not counted.',
       fasterToo: 'Pace of work with the tool: +{percent}%',
       levelTip: 'What experience gives at the mean current level.',
-      gainedInRange: 'Points gained over the range by the whole trade: {points}',
-      sourceLine: '{source}: {points} pts',
+      gainedInRange: 'Gained over the chosen range:',
+      sourceLine: '{source}: {percent}%',
       shareOf: '({percent}%)',
       tools: 'Bonus from tools',
       toolsTip: 'For comparison: extra output thanks to tools. Not part of the bonus from experience.',
-      buildingShare: '{percent}% of points',
-      buildingShareTip: 'Share of the points of this trade gained in standing buildings.',
-      mastered: 'Full experience: {count}. Further points have no effect.',
+      buildingShare: "The building's share of the experience gained in this trade: {percent}%",
+      mastered: 'Full experience: {count}. Further work teaches them nothing.',
       open: 'Show goods and buildings',
       show: 'Show the building on the map and open its window',
       none: 'No experience gained yet.',

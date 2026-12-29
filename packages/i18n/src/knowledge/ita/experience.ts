@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'La tabella conta lavori normali di {{exp.standardWorkSeconds}} s ciascuno. Gli altri lavori crescono con un ritmo proprio, vedi la tabella più sotto. Ogni percento conta: quello che avanza da un pezzo passa al successivo.',
+          p: 'La tabella conta lavori normali, per esempio campi mietuti. Il primo lavoro insegna {{exp.firstWorkTimes}} volte più dell’ultimo. Quanti lavori valgono le altre attività lo mostra la tabella più sotto. Ogni percento conta: quello che avanza da un pezzo passa al successivo.',
         },
         {
           h: "Che cosa dà l'esperienza piena",
@@ -66,7 +66,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Quando selezioni uno dei tuoi coloni, vedi la stella della sua professione. Compare quando la sua abilità migliore nella professione arriva al {{star.step}}% e cresce ogni {{star.step}}% fino al {{star.full}}%.',
         },
         {
-          p: 'Per i [[tribe:2|Franchi]] l’esperienza in bottega arriva al {{nation.frank.workshopMaxPct}}% invece del 100%, e il bonus a +{{nation.frank.workshopMaxBonusUnits}} unità per ciclo. Serve lo stesso lavoro che agli altri. Il di più oltre il livello normale cresce in modo uniforme con il lavoro: all’inizio è piccolo, ed è completo solo con l’esperienza piena. L’esperienza per nuove professioni la guadagnano come tutti.',
+          p: 'I [[tribe:2|Franchi]] imparano in bottega il {{nation.frank.workshopLessonPct}}% più in fretta. Lo stesso lavoro che porta gli altri al 100% porta loro al {{nation.frank.workshopMaxPct}}% e a un bonus di +{{nation.frank.workshopMaxBonusUnits}} unità per ciclo. L’esperienza per nuove professioni la guadagnano come tutti.',
           when: 'nation.frank.workshopMaxPct',
         },
         {
@@ -86,9 +86,9 @@ export const EXPERIENCE: ArticleGroup = {
               ['Pesca', 'minuto di lavoro', '{{exp.fish.minutesQuoted}}', '{{exp.fish.minutesFull}}'],
               [
                 'Bottega',
-                'minuto di lavoro',
-                '{{exp.workshop.minutesQuoted}}',
-                '{{exp.workshop.minutesFull}}',
+                'prodotto da un ingrediente',
+                '{{exp.workshop.repeatsQuoted}}',
+                '{{exp.workshop.repeatsFull}}',
               ],
               [
                 'Esplorazione, percorso del mercante',
@@ -97,8 +97,8 @@ export const EXPERIENCE: ArticleGroup = {
                 '{{exp.walk.minutesFull}}',
               ],
               [
-                'Erbe, grano, macellazione, caccia',
-                'campo mietuto, animale macellato, pezzo da una carcassa',
+                'Erbe, grano, caccia',
+                'campo mietuto, pezzo da una carcassa',
                 '{{exp.field.repeatsQuoted}}',
                 '{{exp.field.repeatsFull}}',
               ],
@@ -112,11 +112,11 @@ export const EXPERIENCE: ArticleGroup = {
               ['Trasporto', 'consegna', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'Un minuto di lavoro sono i colpi o i lanci, più {{exp.carrySeconds}} s per ogni pezzo portato a casa. Nel pannello del colono, nella scheda Esperienza, ogni abilità ha la sua riga: i punti e la percentuale, e nel suggerimento che cosa dà.',
+            foot: 'Un minuto di lavoro sono i colpi o i lanci, più {{exp.carrySeconds}} s per ogni pezzo portato a casa. Nel pannello del colono, nella scheda Esperienza, ogni abilità ha la sua riga: la percentuale, e nel suggerimento che cosa dà.',
           },
         },
         {
-          p: "In bottega un pezzo insegna quanto dura il suo lavoro: il ciclo di lavorazione più {{exp.carrySeconds}} s per ogni unità di materia prima e per portare fuori il prodotto. L'[[good:holy_oil|olio]] da un fungo insegna quindi meno di una [[good:potion_heal_big|Pozione di guarigione]] da sette ingredienti, ma per minuto di lavoro più o meno lo stesso. Un veicolo insegna a ogni colpo di martello, in tutto più o meno quanto un prodotto di pari durata.",
+          p: 'In bottega ogni prodotto insegna quanto un lavoro normale, e ogni ingrediente oltre il primo aggiunge il {{exp.furtherInputPct}}% di un lavoro. [[good:water|Acqua]] e [[good:honey|miele]] aggiungono il {{exp.selfFilledPct}}% ciascuno. Una [[good:sword_long|Spada lunga]] da tre ingredienti insegna quindi il doppio della [[good:flour|farina]] da uno. Il [[job:baker|Fornaio]] impara più lentamente: per lui un prodotto conta per il {{exp.bakerPct}}%, per il [[job:brewer|Birraio]] per il {{exp.brewerPct}}%. Ogni animale che l’[[job:breeder|Allevatore]] alleva o macella conta per il {{exp.breederPct}}%. Un veicolo insegna a ogni colpo di martello.',
         },
         {
           p: "Nella raccolta di legno, argilla, pietra grezza e minerali e nella pesca insegna la durata del lavoro. L'abilità e un attrezzo migliore accorciano il lavoro su un pezzo, che quindi insegna meno, ma un minuto di lavoro insegna lo stesso. Al [[job:builder|costruttore]] insegna ogni colpo, e un pezzo di strada o di palizzata quanto un lavoro di pari durata su un edificio.",
@@ -130,8 +130,8 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             "Con una [[good:parchment|Pergamena]] nella borsa ogni lavoro del mestiere di chi la porta e ogni combattimento contano ×{{parchment.factor}}. L'addestramento a monete e la [[building:school|Scuola]] restano come sono. Sui veicoli aumenta solo l'efficienza, i requisiti contano come al solito.",
-            "Si consuma con l'esperienza che aggiunge, quindi dura uguale in ogni mestiere: {{parchment.wood}} alberi, {{parchment.craft}} pezzi di argilla o pietra, {{parchment.workshop}} cicli di bottega o {{parchment.build}} colpi di martello. In combattimento aggiunge circa {{parchment.fight}} punti. Una seconda Pergamena nella stessa borsa aspetta che la prima si consumi.",
-            "Il [[job:sewer|Sarto]] la fa con {{parchment.leather}} [[good:leather|Cuoio]] già nella [[building:work_tailor_00|Bottega del sarto 1]], senza esperienza, proprio come le [[good:shoes|Scarpe]]. Ogni nazione la fa. Il comando Pergamena dell'Assistente la dà a civili, soldati e lavoratori il cui mestiere accumula esperienza, mai a [[job:carrier|Trasportatori]], [[job:trader|Mercanti]], [[job:priest|Sacerdoti]] o [[job:scout|Esploratori]]. Lavoratori e soldati la ricevono solo fino all'esperienza scritta sotto il comando, all'inizio {{assistant.experienceLimit}}%.",
+            'Si consuma con quello che ha insegnato, non con il tempo: aggiunge quanto danno {{parchment.works}} lavori normali e di solito dura da mezz’ora a un’ora di lavoro. In combattimento aggiunge circa {{parchment.fight}} punti. Una seconda Pergamena nella stessa borsa aspetta che la prima si consumi.',
+            "Il [[job:sewer|Sarto]] la fa con {{parchment.leather}} [[good:leather|Cuoio]] già nella [[building:work_tailor_00|Bottega del sarto 1]], senza esperienza, proprio come le [[good:shoes|Scarpe]]. Ogni nazione la fa. Il comando Pergamena dell'Assistente la dà a civili, soldati e lavoratori, tranne gli [[job:scout|Esploratori]]. Lavoratori e soldati la ricevono solo fino all'esperienza scritta sotto il comando, all'inizio {{assistant.experienceLimit}}%.",
           ],
         },
         {

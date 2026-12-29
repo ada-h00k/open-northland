@@ -25,12 +25,19 @@ function raisedCarpenterContent(): ContentSet {
 }
 
 describe('experiencePercent up to a raised most', () => {
-  it('starts level with the common one and leads it evenly with the work, whole at mastery', () => {
-    const leadAt = (share: number) => {
+  it('reads a quarter more than the common one all the way, whole at mastery', () => {
+    const readAt = (share: number) => {
       const xp = share * EXPERIENCE_MASTERY_XP;
-      return experiencePercent(xp, RAISED_MAX_PCT) - experiencePercent(xp);
+      return [experiencePercent(xp), experiencePercent(xp, RAISED_MAX_PCT)];
     };
-    expect([0, 0.02, 0.2, 0.4, 0.8, 1, 2].map(leadAt)).toEqual([0, 0, 5, 10, 20, 25, 25]);
+    expect([0, 0.2, 0.4, 0.8, 1, 2].map(readAt)).toEqual([
+      [0, 0],
+      [28, 35],
+      [52, 65],
+      [88, 110],
+      [100, 125],
+      [100, 125],
+    ]);
     expect(experiencePercent(EXPERIENCE_MASTERY_XP, RAISED_MAX_PCT)).toBe(RAISED_MAX_PCT);
     expect(experiencePercent(EXPERIENCE_MASTERY_XP - 1, RAISED_MAX_PCT)).toBeLessThan(RAISED_MAX_PCT);
   });

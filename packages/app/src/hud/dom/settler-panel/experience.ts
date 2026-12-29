@@ -20,7 +20,6 @@ import {
   type SettlerPanelModel,
   type UnlockProgressRowModel,
 } from '../../details-panel/model/index.js';
-import { formatTradePoints, tradeFigures } from '../../experience-gain.js';
 
 /** The fight row's tooltip: its share, then each bonus it buys, one to a line. */
 function fightTooltip(fight: FightRowModel): string {
@@ -78,11 +77,11 @@ export function trainedRow(row: ExperienceRowModel): LedgerModel {
     };
   }
   if (row.trade !== null) {
-    const { points, percent, gain } = row.trade;
+    const { percent, gain } = row.trade;
     return {
       label: row.label,
-      tooltip: [formatMessage(copy.tradeShare, tradeFigures(row.trade)), ...gain].join('\n'),
-      value: [{ text: formatTradePoints(points) }, { text: `${percent}%`, tone: 'bonus' }],
+      tooltip: [formatMessage(copy.tradeShare, { pct: percent }), ...gain].join('\n'),
+      value: [{ text: `${percent}%` }],
     };
   }
   return {

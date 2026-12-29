@@ -18,68 +18,38 @@ import { practicePercent, practisedPoints } from './practice.js';
 
 /**
  * The experience curve. A track accrues its `experienceFactor` per completed work and the curve reads that
- * total in hundredths ("points"), so the factor is the track's learning rate: a factor-100 trade climbs one
- * point per work, wood collection (250) two and a half, the builder (5) one per twenty.
+ * total, so the factor is the track's learning rate: a factor-100 trade learns a whole work from each, the
+ * builder (7) one from some fourteen swings.
  *
- * Our rule: the percent is `100 * (raw XP / mastery XP)^(2/5)`, so early works teach more than late ones
- * without the original's jump, and it reaches 100 at {@link EXPERIENCE_MASTERY_POINTS}, twice the
- * original's horizon, whose hyperbola gave 51 percent after 5 points and 100 after 162.
+ * Our rule: a person starts at 0 percent and reaches 100 after {@link EXPERIENCE_MASTERY_WORKS} works. What a
+ * work adds falls evenly on the way, the first one {@link FIRST_WORK_WEIGHT} times the last. The original's
+ * hyperbola gave 51 percent after 5 works and 100 after 162.
  */
 
-/** Raw XP per curve point. */
-export const EXPERIENCE_XP_PER_POINT = 100;
-
-/** The points at which the original's curve reached 100 percent. */
-const ORIGINAL_MASTERY_POINTS = 162;
-/** How many times longer than the original a track takes to master. */
-const MASTERY_HORIZON_FACTOR = 2;
-/** Whole points, the works of a factor-100 track, at which {@link experiencePercent} first reaches 100. */
-export const EXPERIENCE_MASTERY_POINTS = MASTERY_HORIZON_FACTOR * ORIGINAL_MASTERY_POINTS;
+/** Raw XP of one whole work, a factor-100 track's. */
+export const EXPERIENCE_XP_PER_WORK = 100;
+/** Whole works at which {@link experiencePercent} first reaches its most. */
+export const EXPERIENCE_MASTERY_WORKS = 100;
 /** The raw XP at which {@link experiencePercent} first reaches its most. */
-export const EXPERIENCE_MASTERY_XP = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT;
+export const EXPERIENCE_MASTERY_XP = EXPERIENCE_MASTERY_WORKS * EXPERIENCE_XP_PER_WORK;
 
 const PERCENT = 100;
 
-/** The curve's exponent as a fraction: `pct^5 * mastery^2 = 100^5 * xp^2`. */
-const CURVE_POWER_NUMERATOR = 2n;
-const CURVE_POWER_DENOMINATOR = 5n;
-
-/** `PERCENT_THRESHOLDS[k]`: the least raw XP whose percent is at least `k`, found in exact integers. */
-const PERCENT_THRESHOLDS: readonly number[] = Array.from({ length: PERCENT + 1 }, (_, k) => {
-  const target =
-    BigInt(k) ** CURVE_POWER_DENOMINATOR * BigInt(EXPERIENCE_MASTERY_XP) ** CURVE_POWER_NUMERATOR;
-  const scale = BigInt(PERCENT) ** CURVE_POWER_DENOMINATOR;
-  let low = 0;
-  let high = EXPERIENCE_MASTERY_XP;
-  while (low < high) {
-    const mid = Math.floor((low + high) / 2);
-    if (scale * BigInt(mid) ** CURVE_POWER_NUMERATOR >= target) high = mid;
-    else low = mid + 1;
-  }
-  return low;
-});
-
-/** The curve's percent at whole raw `xp` of at most the mastery's: the highest percent whose threshold `xp`
- *  has reached. */
-function curvePercent(xp: number): number {
-  let low = 0;
-  let high = PERCENT;
-  while (low < high) {
-    const mid = Math.ceil((low + high) / 2);
-    if ((PERCENT_THRESHOLDS[mid] ?? EXPERIENCE_MASTERY_XP) <= xp) low = mid;
-    else high = mid - 1;
-  }
-  return low;
-}
+/** What the first work adds against the last. */
+export const FIRST_WORK_WEIGHT = 3;
+export const LAST_WORK_WEIGHT = 1;
 
 /**
- * The experience percent at raw `xp` on any track, in [0, `maxPct`]. Our rule: a nation whose
- * `experienceMaxPct` for the job is above 100 learns on the same curve, and its points above 100 come
- * evenly with the work toward mastery, so it starts like the others and its lead grows to the end.
+ * The experience percent at raw `xp` on any track, in [0, `maxPct`]: the weights of the works done against the
+ * weights of all, in exact integers. Our rule: a nation whose `experienceMaxPct` for the job is above 100 gets
+ * that much more from every work, so it reaches its most with the works that bring the others to 100.
  */
 export function experiencePercent(xp: number, maxPct: number = PERCENT): number {
   const worked = Math.min(Math.max(Math.trunc(xp), 0), EXPERIENCE_MASTERY_XP);
-  return curvePercent(worked) + Math.trunc(((maxPct - PERCENT) * worked) / EXPERIENCE_MASTERY_XP);
+  const fall = (FIRST_WORK_WEIGHT - LAST_WORK_WEIGHT) * worked;
+  const done = worked * (2 * FIRST_WORK_WEIGHT * EXPERIENCE_MASTERY_XP - fall);
+  const all = (FIRST_WORK_WEIGHT + LAST_WORK_WEIGHT) * EXPERIENCE_MASTERY_XP ** 2;
+  return Math.trunc((maxPct * done) / all);
 }
 
 /** The experience percent of raw work `xp` on a track with a trade's practice percent added on top, in
@@ -187,7 +157,7 @@ function workSkillOf(
 }
 
 /** A worker's {@link jobExperiencePercent} as it builds up: the percent of his skill alone, then with his
- *  nation's points above 100, then with his practice. */
+ *  nation's own learning, then with his practice. */
 export interface ExperienceSteps {
   readonly track: HumanJobExperienceType;
   readonly skill: number;

@@ -49,14 +49,12 @@
   color: var(--ink);
   font-size: 16px;
 }
-.on-hud :is(.on-stats-split__bar, .on-stats-exp__bar) {
+.on-hud .on-stats-split__bar {
   display: flex;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
   border-radius: 2px;
   background: color-mix(in srgb, var(--parchment-lo) 55%, transparent);
-}
-.on-hud .on-stats-split__bar {
   height: 12px;
 }
 .on-hud .on-stats-split__part {
@@ -87,13 +85,8 @@
   background: var(--layer);
 }
 
-/* The switch names what the chart draws. */
-.on-hud .on-stats-exp .on-stats-section-head > .on-stats-title {
-  display: none;
-}
-
-/* The points and the gain start clear of the figure before them, which ends at their edge. */
-.on-hud .on-stats-exp__table :is(.on-grid__head, .on-grid__row) > :is(:nth-child(4), :nth-child(5)) {
+/* The gain starts clear of the figure before it, which ends at its edge. */
+.on-hud .on-stats-exp__table :is(.on-grid__head, .on-grid__row) > :nth-child(4) {
   padding-left: 10px;
 }
 
@@ -112,21 +105,8 @@
   padding-left: 18px;
 }
 
-.on-hud .on-stats-exp__table .on-grid__td:has(> :is(.on-stats-exp__bar, .on-stats-exp__icons)) {
+.on-hud .on-stats-exp__table .on-grid__td:has(> .on-stats-exp__icons) {
   gap: 6px;
-}
-.on-hud .on-stats-exp__bar {
-  flex: 1;
-  height: 8px;
-  min-width: 32px;
-}
-.on-hud .on-stats-exp__bar[hidden] {
-  display: none;
-}
-.on-hud .on-stats-exp__points {
-  min-width: 40px;
-  margin-left: auto;
-  text-align: right;
 }
 .on-hud .on-stats-exp__icons {
   display: inline-flex;

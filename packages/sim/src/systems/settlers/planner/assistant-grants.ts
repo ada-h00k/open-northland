@@ -41,14 +41,12 @@ import { isTravelling } from '../../movement/nav-state.js';
 import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
 import {
   heldJobOf,
-  isCarrierJobRow,
   isFighter,
   isFighterJob,
   isPriestJob,
   isScoutJob,
   isSoldier,
   isSoldierJob,
-  isTraderJob,
   mayChangeEquipment,
   sourceFormsOf,
 } from '../../readviews/index.js';
@@ -112,22 +110,22 @@ export function toolHelpsJob(content: ContentSet, jobType: number): boolean {
 /**
  * Whether the assistant hands `jobType` a good that raises experience (the parchment). Authored: a fighter,
  * who learns in fights, a man without a trade, who takes it into his first one, and a worker who
- * {@link learnsAtWork}; what the other workers learn helps them little. One past the player's experience limit
- * stops taking it ({@link settlerUnderExperienceLimit}). The player may still hand one to anyone.
+ * {@link learnsAtWork}. One past the player's experience limit stops taking it
+ * ({@link settlerUnderExperienceLimit}). The player may still hand one to anyone.
  */
 export function experienceRaiseHelpsJob(content: ContentSet, jobType: number): boolean {
   return isFighterJob(content, jobType) || jobType === CIVILIST_JOB || learnsAtWork(content, jobType);
 }
 
-/**
- * Whether the assistant spends scarce raises on `jobType`: a trade whose skill makes or gathers goods. Authored:
- * a priest, a scout, a carrier and a merchant learn on their own, and a job without a general track trains
- * nothing.
- */
+/** Whether the assistant spends experience raises on the worker `jobType`: any that trains a general track.
+ *  Owner's ruling: every trade but the scout's. */
 export function learnsAtWork(content: ContentSet, jobType: number): boolean {
-  if (!toolHelpsJob(content, jobType) || isTraderJob(content, jobType)) return false;
-  const job = contentIndex(content).jobs.get(jobType);
-  return job !== undefined && !isCarrierJobRow(job) && trainedJobsOf(content).has(jobType);
+  return (
+    !isFighterJob(content, jobType) &&
+    !isScoutJob(content, jobType) &&
+    jobType !== CIVILIST_JOB &&
+    trainedJobsOf(content).has(jobType)
+  );
 }
 
 /** The jobs with a general experience track, per content set. */

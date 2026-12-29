@@ -125,6 +125,10 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
   'nation.frank.workshopMaxPct': whole((base) =>
     bonus(systems.experienceMaxPctOf(base.content, FRANK, JOB_SMITH), PERCENT),
   ),
+  'nation.frank.workshopLessonPct': whole((base) => {
+    const pct = bonus(systems.experienceMaxPctOf(base.content, FRANK, JOB_SMITH), PERCENT);
+    return pct === undefined ? undefined : pct - PERCENT;
+  }),
   'nation.frank.workshopMaxBonusUnits': oneDecimal((base) => {
     const pct = bonus(systems.experienceMaxPctOf(base.content, FRANK, JOB_SMITH), PERCENT);
     return pct === undefined

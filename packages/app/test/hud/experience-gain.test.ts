@@ -11,7 +11,7 @@ import { TempleRites } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { experienceGainLines, formatTradePoints } from '../../src/hud/experience-gain.js';
+import { experienceGainLines } from '../../src/hud/experience-gain.js';
 
 const track = (jobType: number, id = 'general') => ({ id, jobType });
 
@@ -65,8 +65,4 @@ describe('what a trade’s experience gives', () => {
     expect(lines(false)).toEqual([pairs]);
     expect(lines(true)).toEqual([pairs, formatMessage(copy().deals, { pct: 50 })]);
   });
-});
-
-it('never rounds points up to more than were earned', () => {
-  expect([0.29, 9.99, 57.9, 324].map(formatTradePoints)).toEqual(['0,2', '9,9', '57', '324']);
 });

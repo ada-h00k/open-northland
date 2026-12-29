@@ -966,8 +966,7 @@ export const plGame = {
       agreementKeepTooltip: 'Zawsze zostaw tyle sztuk ({good}): {where}',
       agreementUpToTooltip: 'Handluj, aż tyle sztuk ({good}) będzie w: {where} · ∞: bez pułapu',
       repeats: '{count} razy',
-      tradeShare: 'Doświadczenie: {percent}% ({points} pkt)',
-      tradePoints: '{points} pkt, {percent}%',
+      tradeShare: 'Doświadczenie: {pct}%',
       practiceRow: 'Szkoła: {trade}',
       practiceTip:
         'Wyćwiczone w szkole: +{pct} punktów procentowych ponad pracę dla każdej metody tego zawodu, najwyżej do 100%.',
@@ -1935,7 +1934,7 @@ export const plGame = {
         },
         giveParchment: {
           label: 'Pergamin',
-          tip: 'Mężczyźni bez Pergaminu biorą go z magazynu. Zwiększa doświadczenie z pracy i z walki, aż się zużyje. Musztry nie przyspiesza. Nie dostają go tragarze, kupcy, kapłani ani zwiadowcy.',
+          tip: 'Mężczyźni bez Pergaminu biorą go z magazynu. Zwiększa doświadczenie z pracy i z walki, aż się zużyje. Musztry nie przyspiesza. Nie dostają go zwiadowcy.',
         },
         upgradeTools: {
           label: 'Wymieniaj drewniane',
@@ -2439,9 +2438,7 @@ export const plGame = {
     statisticsExperience: {
       earned: 'Zdobyte doświadczenie',
       earnedTip:
-        'Punkty doświadczenia zdobyte w wybranym okresie, liczone tak jak w pracy. 1 pkt: jedna zwykła praca. {full} pkt w jednym zawodzie: pełne doświadczenie. Doświadczenie bojowe: dział Wojsko.',
-      pointsTotal: '{points} pkt',
-      perMinute: '{rate} /min',
+        'Skąd wzięło się doświadczenie zdobyte w pracy w wybranym okresie. Doświadczenie bojowe: dział Wojsko.',
       units: 'Premia z doświadczenia',
       unitsTip:
         'Dodatkowa produkcja rzemieślników, farmerów, zielarzy, hodowców, rybaków i zbieraczy grzybów dzięki doświadczeniu. Procent to jej udział w całości.',
@@ -2455,33 +2452,26 @@ export const plGame = {
         practice: 'Szkoła',
       },
       sourceTips: {
-        worked: 'Punkty z samej pracy.',
-        raised: 'Punkty z Pergaminu noszonego w torbie.',
+        worked: 'Doświadczenie z samej pracy.',
+        raised: 'Doświadczenie dodane przez Pergamin noszony w torbie.',
         skill: 'Premia z doświadczenia zdobytego pracą i z Pergaminu.',
         nationSkill: 'Premia z doświadczenia, które nacja ma w warsztatach ponad zwykły poziom.',
         practice: 'Premia z doskonalenia zawodu w Szkole.',
       },
-      chart: 'Na minutę',
-      viewsLabel: 'Dane na wykresie',
-      views: {
-        points: 'Punkty /min',
-        units: 'Premia /min',
-      },
+      chart: 'Premia z doświadczenia na minutę',
       table: 'Doświadczenie według zawodu',
       columns: {
         name: 'Zawód',
         people: 'Ludzie',
         level: 'Obecny poziom',
-        points: 'Punkty na osobę',
         gain: 'Premia',
       },
       tips: {
         name: 'Zawód, przy zbieraczach także surowiec. Kliknięcie w wiersz zaznacza ludzi, strzałka na końcu wiersza rozwija wyroby i budynki.',
         people:
           'Liczba ludzi w tym zawodzie teraz. Przy surowcu: zbieracze z doświadczeniem w jego zbieraniu.',
-        level: 'Średnie doświadczenie tych ludzi teraz.',
-        points:
-          'Średnie punkty jednej osoby w tym zawodzie teraz; pełne doświadczenie to {full} pkt. Długość paska pokazuje, ile drogi do niego za nią. W dymku: ile zdobył cały zawód w wybranym okresie.',
+        level:
+          'Średnie doświadczenie tych ludzi teraz. W dymku: skąd wzięło się to, które zawód zdobył w wybranym okresie. Przy wyrobach: cała produkcja.',
         gain: 'Premia z doświadczenia w wybranym okresie: dodatkowe sztuki i ich udział w całej produkcji albo szybsze tempo pracy. Przy innych zawodach: co daje obecny poziom.',
       },
       gainUnits: '+{gain} szt. ({percent}%)',
@@ -2497,14 +2487,13 @@ export const plGame = {
       fasterTip: 'Tempo uderzeń i połowu względem nowicjusza z tym samym narzędziem. Bez czasu chodzenia.',
       fasterToo: 'Tempo pracy narzędziem: +{percent}%',
       levelTip: 'Co daje doświadczenie przy obecnym średnim poziomie.',
-      gainedInRange: 'Zdobyte w tym okresie przez cały zawód: {points} pkt',
-      sourceLine: '{source}: {points} pkt',
+      gainedInRange: 'Zdobyte w wybranym okresie:',
+      sourceLine: '{source}: {percent}%',
       shareOf: '({percent}%)',
       tools: 'Premia z narzędzi',
       toolsTip: 'Dla porównania: dodatkowa produkcja dzięki narzędziom. Poza premią z doświadczenia.',
-      buildingShare: '{percent}% punktów',
-      buildingShareTip: 'Udział budynku w punktach tego zawodu zdobytych w stojących budynkach.',
-      mastered: 'Pełne doświadczenie: {count}. Dalsze punkty bez efektu.',
+      buildingShare: 'Udział budynku w doświadczeniu zdobytym w tym zawodzie: {percent}%',
+      mastered: 'Pełne doświadczenie: {count}. Dalsza praca już nie uczy.',
       open: 'Pokaż wyroby i budynki',
       show: 'Pokaż budynek na mapie i otwórz jego okno',
       none: 'Brak zdobytego doświadczenia.',

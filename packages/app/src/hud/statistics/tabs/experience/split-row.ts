@@ -1,7 +1,7 @@
 import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { element, setClass, setHidden, setStyleVar, setTip, write } from '@open-northland/ui/parts/dom';
 import { percentOf } from '../../percent.js';
-import { type PointSource, SOURCE_LAYER, type Split, splitTotal, type UnitSource } from './model.js';
+import { type EarnedSource, SOURCE_LAYER, type Split, splitTotal, type UnitSource } from './model.js';
 
 /** One source of a split as its row names it. */
 export interface SourceLabel {
@@ -15,7 +15,8 @@ export interface SplitRowSpec<K extends string> {
   readonly title: string;
   readonly tip: string;
   readonly sources: Readonly<Record<K, SourceLabel>>;
-  readonly format: (value: number) => string;
+  /** A part's figure beside its share; absent, the share stands alone. */
+  readonly format?: (value: number) => string;
   /** A figure beside the total that is no part of it. */
   readonly aside?: HTMLElement;
 }
@@ -27,7 +28,7 @@ export interface SplitRow<K extends string> {
   update(split: Split<K>, total: string, note: string): void;
 }
 
-export function createSplitRow<K extends PointSource | UnitSource>(
+export function createSplitRow<K extends EarnedSource | UnitSource>(
   sources: readonly K[],
   spec: SplitRowSpec<K>,
 ): SplitRow<K> {
@@ -73,11 +74,12 @@ export function createSplitRow<K extends PointSource | UnitSource>(
         const percent = whole <= 0 ? 0 : percentOf(amount / whole);
         setStyleVar(part, '--share', `${percent}%`);
         setHidden(key, amount === 0 && spec.sources[source].always !== true);
-        write(value, spec.format(amount));
+        const shareText = formatNumber(percent);
+        write(value, spec.format === undefined ? `${shareText}%` : spec.format(amount));
         write(
           share,
-          amount > 0
-            ? formatMessage(messages().hud.statisticsExperience.shareOf, { percent: formatNumber(percent) })
+          spec.format !== undefined && amount > 0
+            ? formatMessage(messages().hud.statisticsExperience.shareOf, { percent: shareText })
             : '',
         );
       }

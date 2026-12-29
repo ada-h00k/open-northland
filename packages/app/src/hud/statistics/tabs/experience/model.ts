@@ -1,33 +1,27 @@
 import type { ContentSet, HumanJobExperienceType } from '@open-northland/data';
 import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
-import {
-  components,
-  type PlayerBuildingsView,
-  type PlayerHistoryView,
-  systems,
-  TICKS_PER_MINUTE,
-} from '@open-northland/sim';
+import { components, type PlayerBuildingsView, type PlayerHistoryView, systems } from '@open-northland/sim';
 import { experienceGainLines } from '../../../experience-gain.js';
 import { PERCENT } from '../../percent.js';
 import type { SeatStatistics, StatisticsRange } from '../../reads.js';
 import type { SeatPerson } from '../../seat-people.js';
 import type { StatisticsNaming } from '../../tab.js';
-import { byNumber, RATE_LEAST_MINUTES, rangeRead } from '../buildings/report.js';
+import { byNumber, rangeRead } from '../buildings/report.js';
 import { goodName } from '../buildings/table.js';
 
 /** What the experience tab draws the range's figures from. */
 export type ExperienceStats = Pick<SeatStatistics, 'fromTick' | 'history'>;
 
 /** Where skill comes from, as the bar and the chart stack it: work and the parchment. */
-export const POINT_SOURCES = ['worked', 'raised'] as const;
-export type PointSource = (typeof POINT_SOURCES)[number];
-/** What experience gives extra units by: the skill earned, the nation's points above 100 percent and school
+export const EARNED_SOURCES = ['worked', 'raised'] as const;
+export type EarnedSource = (typeof EARNED_SOURCES)[number];
+/** What experience gives extra units by: the skill earned, what the nation learns past the others and school
  *  practice. */
 export const UNIT_SOURCES = ['skill', 'nationSkill', 'practice'] as const;
 export type UnitSource = (typeof UNIT_SOURCES)[number];
 
 /** Each source's place in the chart's palette, no two sources in one. */
-export const SOURCE_LAYER: Readonly<Record<PointSource | UnitSource, number>> = {
+export const SOURCE_LAYER: Readonly<Record<EarnedSource | UnitSource, number>> = {
   worked: 0,
   skill: 0,
   nationSkill: 1,
@@ -37,7 +31,7 @@ export const SOURCE_LAYER: Readonly<Record<PointSource | UnitSource, number>> = 
 
 export type Split<K extends string> = Readonly<Record<K, number>>;
 
-const POINT_FLOWS: Readonly<Record<PointSource, components.ExperienceFlow>> = {
+const EARNED_FLOWS: Readonly<Record<EarnedSource, components.ExperienceFlow>> = {
   worked: 'skillWorked',
   raised: 'skillRaised',
 };
@@ -47,7 +41,6 @@ const UNIT_FLOWS: Readonly<Record<UnitSource, components.ExperienceFlow>> = {
   practice: 'unitsPractice',
 };
 
-const POINT_XP = systems.EXPERIENCE_XP_PER_POINT;
 const UNIT_TENTHS = systems.OUTPUT_TENTHS_PER_UNIT;
 
 /** A cumulative counter's growth over the view: from its first sample, or from the game's start when the
@@ -72,10 +65,9 @@ export function splitTotal<K extends string>(split: Split<K>): number {
 }
 
 export interface ExperienceTotals {
-  /** Points people gained over the view by source, as their work counts them. */
-  readonly points: Split<PointSource>;
-  /** Points per minute; null for a view too short to read. */
-  readonly pointsPerMinute: number | null;
+  /** The raw XP people gained over the view by source. Only its shares are shown: percents of many people do
+   *  not add up. */
+  readonly earned: Split<EarnedSource>;
   /** Units the work made, every bonus included, and those of them its experience gave by source. */
   readonly made: number;
   readonly units: Split<UnitSource>;
@@ -83,20 +75,11 @@ export interface ExperienceTotals {
   readonly toolUnits: number;
 }
 
-/** The game minutes the view's samples span. */
-function minutesOf({ fromTick, history }: ExperienceStats): number {
-  const last = history.ticks.at(-1) ?? 0;
-  return (last - (fromTick === 0 ? 0 : (history.ticks[0] ?? last))) / TICKS_PER_MINUTE;
-}
-
 export function experienceTotals(stats: ExperienceStats): ExperienceTotals {
-  const points = splitOf(POINT_SOURCES, (source) => flowGrown(stats, POINT_FLOWS[source]) / POINT_XP);
-  const minutes = minutesOf(stats);
   const units = splitOf(UNIT_SOURCES, (source) => flowGrown(stats, UNIT_FLOWS[source]) / UNIT_TENTHS);
   const toolUnits = flowGrown(stats, 'unitsTool') / UNIT_TENTHS;
   return {
-    points,
-    pointsPerMinute: minutes < RATE_LEAST_MINUTES ? null : splitTotal(points) / minutes,
+    earned: splitOf(EARNED_SOURCES, (source) => flowGrown(stats, EARNED_FLOWS[source])),
     made:
       (flowGrown(stats, 'unitsBase') + flowGrown(stats, 'unitsNation') + flowGrown(stats, 'unitsGoldenAge')) /
         UNIT_TENTHS +
@@ -107,22 +90,17 @@ export function experienceTotals(stats: ExperienceStats): ExperienceTotals {
   };
 }
 
-/** Each source's cumulative count at every sample, every key summed, for the chart. */
-export function sourceSeries(
+/** The extra units of each source counted to every sample, every key summed, for the chart. */
+export function unitSeries(
   history: PlayerHistoryView,
-  of: 'points' | 'units',
-): readonly { readonly id: PointSource | UnitSource; readonly values: readonly number[] }[] {
-  const summed = (flow: components.ExperienceFlow, scale: number): number[] => {
-    const sums = history.ticks.map(() => 0);
-    for (const series of history[flow].values()) {
-      for (const [at, value] of series.entries()) sums[at] = (sums[at] ?? 0) + value / scale;
+): readonly { readonly id: UnitSource; readonly values: readonly number[] }[] {
+  return UNIT_SOURCES.map((id) => {
+    const values = history.ticks.map(() => 0);
+    for (const series of history[UNIT_FLOWS[id]].values()) {
+      for (const [at, value] of series.entries()) values[at] = (values[at] ?? 0) + value / UNIT_TENTHS;
     }
-    return sums;
-  };
-  if (of === 'points') {
-    return POINT_SOURCES.map((id) => ({ id, values: summed(POINT_FLOWS[id], POINT_XP) }));
-  }
-  return UNIT_SOURCES.map((id) => ({ id, values: summed(UNIT_FLOWS[id], UNIT_TENTHS) }));
+    return { id, values };
+  });
 }
 
 /** What a good's work gave over the view. */
@@ -130,10 +108,10 @@ export interface GoodGain {
   readonly goodType: number;
   /** Units made, every bonus included. */
   readonly made: number;
-  /** Of {@link made}, what the workers' experience gave, their nation's points above 100 percent and practice
-   *  included. */
+  /** Of {@link made}, what the workers' experience gave, with what their nation learns past the others and
+   *  the practice. */
   readonly gain: number;
-  /** Of {@link gain}, the nation's points above 100 percent and the practice. */
+  /** Of {@link gain}, what the nation learns past the others and the practice. */
   readonly nationSkill: number;
   readonly practice: number;
   /** Of {@link made}, what came beside {@link gain}: the workers' tools, their nation's flat tenths, and a
@@ -154,8 +132,8 @@ export interface ExperienceRow {
   readonly level: ExperienceLevel | null;
   /** How many of them read the most their nation does, past which experience gives no more. */
   readonly mastered: number;
-  /** The points the whole trade gained over the view. */
-  readonly points: Split<PointSource>;
+  /** The raw XP the whole trade gained over the view. */
+  readonly earned: Split<EarnedSource>;
   /** What the mean experience gives, its main effect first; empty with nobody. */
   readonly gives: readonly string[];
   /** The goods it made over the view, the most first. */
@@ -165,12 +143,10 @@ export interface ExperienceRow {
   readonly buildings: readonly ExperienceBuilding[];
 }
 
-/** The mean experience of some people in percent, and of its most: a nation may read more than 100; and in
- *  points, none past full experience. */
+/** The mean experience of some people in percent, and of its most: a nation may read more than 100. */
 export interface ExperienceLevel {
   readonly percent: number;
   readonly full: number;
-  readonly points: number;
 }
 
 /** A building where a trade works or has worked. */
@@ -179,7 +155,7 @@ export interface ExperienceBuilding {
   readonly name: string;
   readonly people: readonly number[];
   readonly level: ExperienceLevel | null;
-  /** Its share of the points the trade gained over the range in the buildings that stand, 0..1; null for a
+  /** Its share of the experience the trade gained over the range in the buildings that stand, 0..1; null for a
    *  trade that gained none in them. */
   readonly share: number | null;
 }
@@ -198,11 +174,6 @@ function mostOn(content: ContentSet, person: SeatPerson, track: HumanJobExperien
   return person.tribe === null ? PERCENT : systems.experienceMaxPctOf(content, person.tribe, track.jobType);
 }
 
-/** The points `person`'s skill on `track` holds, as his own panel shows them. */
-function pointsOn(person: SeatPerson, track: HumanJobExperienceType): number {
-  return Math.min(person.skill.get(track.typeId) ?? 0, systems.EXPERIENCE_MASTERY_XP) / POINT_XP;
-}
-
 function meanLevel(
   content: ContentSet,
   track: HumanJobExperienceType,
@@ -214,7 +185,6 @@ function meanLevel(
   return {
     percent: mean((person) => levelOn(content, person, track)),
     full: mean((person) => mostOn(content, person, track)),
-    points: mean((person) => pointsOn(person, track)),
   };
 }
 
@@ -285,7 +255,7 @@ function grouped(
 }
 
 /** The buildings `track` earned in over the range or whose people hold its trade now, the most first. The
- *  read's windows reach a little further back than the view's samples, so they give shares, no points. */
+ *  read's windows reach a little further back than the view's samples, so they give shares alone. */
 function buildingsOf(
   content: ContentSet,
   track: HumanJobExperienceType,
@@ -334,11 +304,10 @@ export function experienceRows(
     const ofMaterial = track.goodTypes.length > 0;
     const trade = trades.get(track.jobType) ?? [];
     const working = ofMaterial ? trade.filter((person) => person.skill.has(track.typeId)) : trade;
-    const points = splitOf(
-      POINT_SOURCES,
-      (source) => grown(stats, stats.history[POINT_FLOWS[source]].get(track.typeId)) / POINT_XP,
+    const earned = splitOf(EARNED_SOURCES, (source) =>
+      grown(stats, stats.history[EARNED_FLOWS[source]].get(track.typeId)),
     );
-    if (splitTotal(points) <= 0 && (working.length === 0 || severalTracks(content, track))) continue;
+    if (splitTotal(earned) <= 0 && (working.length === 0 || severalTracks(content, track))) continue;
     const level = meanLevel(content, track, working);
     // A seat's people may be of several nations: the reading of the first stands for all.
     const tribe = content.tribes.find((row) => row.typeId === working[0]?.tribe);
@@ -349,7 +318,7 @@ export function experienceRows(
       level,
       mastered: working.filter((person) => levelOn(content, person, track) >= mostOn(content, person, track))
         .length,
-      points,
+      earned,
       gives: level === null ? [] : experienceGainLines(track, tribe, level.percent, content.buildings),
       goods: goodsOf(stats, track.typeId),
       faster: fasterOf(stats, track.typeId),

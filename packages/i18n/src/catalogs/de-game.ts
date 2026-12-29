@@ -1029,8 +1029,7 @@ export const deGame = {
       agreementKeepTooltip: 'Immer so viel {good} behalten: {where}',
       agreementUpToTooltip: 'Handeln, bis so viel {good} vorhanden ist: {where} · ∞: keine Obergrenze',
       repeats: '{count} Mal',
-      tradeShare: 'Erfahrung: {percent}% ({points} Pkt.)',
-      tradePoints: '{points} Pkt., {percent}%',
+      tradeShare: 'Erfahrung: {pct}%',
       practiceRow: 'Schule: {trade}',
       practiceTip:
         'In der Schule geübt: +{pct} Prozentpunkte über der Arbeit für jede Methode dieses Berufs, höchstens bis 100%.',
@@ -2082,7 +2081,7 @@ export const deGame = {
         },
         giveParchment: {
           label: 'Pergament',
-          tip: 'Männer ohne Pergament holen eines aus dem Lager. Es steigert die Erfahrung aus Arbeit und Kampf, bis es verbraucht ist. Den Münzdrill beschleunigt es nicht. Träger, Händler, Priester und Kundschafter bekommen keins.',
+          tip: 'Männer ohne Pergament holen eines aus dem Lager. Es steigert die Erfahrung aus Arbeit und Kampf, bis es verbraucht ist. Den Münzdrill beschleunigt es nicht. Kundschafter bekommen keins.',
         },
         upgradeTools: {
           label: 'Holzwerkzeug ersetzen',
@@ -2597,9 +2596,7 @@ export const deGame = {
     statisticsExperience: {
       earned: 'Gewonnene Erfahrung',
       earnedTip:
-        'Im gewählten Zeitraum gewonnene Erfahrungspunkte, wie die Arbeit sie zählt. 1 Pkt.: eine gewöhnliche Arbeit. {full} Pkt. in einem Beruf: volle Erfahrung. Kampferfahrung: Bereich Militär.',
-      pointsTotal: '{points} Pkt.',
-      perMinute: '{rate} /min',
+        'Woher die im gewählten Zeitraum bei der Arbeit gewonnene Erfahrung stammt. Kampferfahrung: Bereich Militär.',
       units: 'Bonus aus Erfahrung',
       unitsTip:
         'Durch Erfahrung zusätzlich hergestellte Waren der Handwerker, Bauern, Kräutergärtner, Züchter, Fischer und Pilzsammler. Prozent: Anteil an ihrer gesamten Produktion.',
@@ -2613,33 +2610,26 @@ export const deGame = {
         practice: 'Schule',
       },
       sourceTips: {
-        worked: 'Allein durch Arbeit gesammelt.',
-        raised: 'Vom Pergament in der Tasche eines Arbeiters hinzugefügt.',
+        worked: 'Erfahrung allein aus der Arbeit.',
+        raised: 'Erfahrung, die das Pergament in der Tasche eines Arbeiters hinzufügt.',
         skill: 'Aus der durch Arbeit gesammelten Erfahrung und aus dem Pergament.',
         nationSkill: 'Aus der Erfahrung, die das Volk in Werkstätten über das übliche Maß hinaus hat.',
         practice: 'Aus dem Vervollkommnen des Berufs in der Schule.',
       },
-      chart: 'Pro Minute',
-      viewsLabel: 'Daten im Diagramm',
-      views: {
-        points: 'Punkte /min',
-        units: 'Bonus /min',
-      },
+      chart: 'Bonus aus Erfahrung pro Minute',
       table: 'Erfahrung nach Beruf',
       columns: {
         name: 'Beruf',
         people: 'Leute',
         level: 'Jetzige Stufe',
-        points: 'Punkte je Person',
         gain: 'Bonus',
       },
       tips: {
         name: 'Der Beruf, bei Sammlern auch der Rohstoff. Ein Klick auf die Zeile wählt die Leute aus, der Pfeil am Ende öffnet Waren und Gebäude.',
         people:
           'Wie viele Leute jetzt in diesem Beruf arbeiten. Bei einem Rohstoff: wie viele Sammler ihn schon gesammelt haben.',
-        level: 'Die mittlere Erfahrung dieser Leute jetzt, wie ihr eigenes Fenster sie zeigt.',
-        points:
-          'Die mittleren Punkte einer Person dieses Berufs jetzt; {full} Pkt. sind volle Erfahrung. Die Länge des Balkens zeigt den Weg dorthin. Im Tooltip: was der ganze Beruf im gewählten Zeitraum gewonnen hat.',
+        level:
+          'Die mittlere Erfahrung dieser Leute jetzt, wie ihr eigenes Fenster sie zeigt. Im Tooltip: woher die Erfahrung stammt, die der Beruf im gewählten Zeitraum gewonnen hat. Bei Waren: die ganze Produktion.',
         gain: 'Bonus aus Erfahrung im gewählten Zeitraum: zusätzliche Stücke und ihr Anteil an allem Hergestellten oder ein höheres Arbeitstempo. Bei den anderen Berufen: was die jetzige Stufe bringt.',
       },
       gainUnits: '+{gain} Stück ({percent}%)',
@@ -2656,14 +2646,13 @@ export const deGame = {
         'Tempo der Schläge und des Fischfangs gegenüber einem Neuling mit demselben Werkzeug. Ohne Gehzeit.',
       fasterToo: 'Arbeitstempo mit dem Werkzeug: +{percent}%',
       levelTip: 'Was die Erfahrung auf der jetzigen mittleren Stufe bringt.',
-      gainedInRange: 'Im Zeitraum vom ganzen Beruf gewonnen: {points} Pkt.',
-      sourceLine: '{source}: {points} Pkt.',
+      gainedInRange: 'Im gewählten Zeitraum gewonnen:',
+      sourceLine: '{source}: {percent}%',
       shareOf: '({percent}%)',
       tools: 'Bonus aus Werkzeug',
       toolsTip: 'Zum Vergleich: zusätzliche Produktion dank Werkzeug. Nicht Teil des Bonus aus Erfahrung.',
-      buildingShare: '{percent}% der Punkte',
-      buildingShareTip: 'Anteil des Gebäudes an den Punkten dieses Berufs aus stehenden Gebäuden.',
-      mastered: 'Volle Erfahrung: {count}. Weitere Punkte ohne Wirkung.',
+      buildingShare: 'Anteil des Gebäudes an der in diesem Beruf gewonnenen Erfahrung: {percent}%',
+      mastered: 'Volle Erfahrung: {count}. Weitere Arbeit lehrt sie nichts mehr.',
       open: 'Waren und Gebäude zeigen',
       show: 'Das Gebäude auf der Karte zeigen und sein Fenster öffnen',
       none: 'Noch keine Erfahrung gewonnen.',

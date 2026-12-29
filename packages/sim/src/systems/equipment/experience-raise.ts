@@ -46,11 +46,6 @@ function raiseWear(added: number, uses: number): Fixed {
   return fx.divCeil(fx.fromInt(added), fx.fromInt(uses));
 }
 
-/** How many works that each add `added` raw points a raising good rated `uses` lasts. */
-export function worksPerExperienceRaise(added: number, uses: number): number {
-  return Math.ceil(ONE / raiseWear(added, uses));
-}
-
 /** Wear the raising good of `raise` by the `added` raw points of job experience it gave, or what a fight gain
  *  counts as; it breaks once it has added its rated uses. */
 export function spendExperienceRaise(world: World, e: Entity, raise: ExperienceRaise, added: number): void {

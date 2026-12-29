@@ -177,10 +177,11 @@ const POISON_ON_HIT = { damagePct: 35, seconds: 4, healingPct: 50 } as const;
 const HEALING_BALM_USES = 2;
 const HEALING_BALM_MEND = { healthMaxPct: 60, seconds: 120 } as const;
 
-/** The parchment, our item and our balance: it doubles job and fight experience until it has added 5000 raw
- *  points, a hundred works of a craft whose track gains 50 a work or some 15 fight points, for one leather. */
+/** The parchment, our item and our balance: it doubles job and fight experience until it has added 4000 raw XP,
+ *  two fifths of the work to full experience in a trade, or some 14 fight points, for one leather. Matches
+ *  between computer seats wear one out in half an hour to an hour, in most trades sooner than a pair of shoes. */
 const PARCHMENT_EXPERIENCE_GAIN_PCT = 200;
-const PARCHMENT_EXPERIENCE_USES = 5000;
+const PARCHMENT_EXPERIENCE_USES = 4000;
 /** Our balance, departing from the original's 20% for 200%. */
 const AMULET_CRITICAL_HIT = { chancePct: 35, damagePct: 150 } as const;
 /** Our balance, departing from the original's 50. */

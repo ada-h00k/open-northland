@@ -563,7 +563,7 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     const NOVICE_TENTHS = 6;
     const MASTER_SKILL_TENTHS = 9;
     /** An experience worth 3 tenths a ware: 60% of 13 tenths is 7.8, rounded down to 7. */
-    const BEGINNER_XP = EXPERIENCE_MASTERY_XP / 50;
+    const BEGINNER_XP = EXPERIENCE_MASTERY_XP / 6;
     const BEGINNER_SKILL_TENTHS = 1;
     const sim = livestockSim({ slaughterYieldPct: YIELD_PCT });
     const { farm, breeder } = farmWithBreeder(sim);

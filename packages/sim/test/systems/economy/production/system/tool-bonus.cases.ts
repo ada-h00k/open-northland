@@ -15,8 +15,8 @@ import {
 } from '../../../../../src/systems/economy/production/bonus-output.js';
 import { wearStepOf } from '../../../../../src/systems/equipment/index.js';
 import {
-  EXPERIENCE_MASTERY_POINTS,
-  EXPERIENCE_XP_PER_POINT,
+  EXPERIENCE_MASTERY_WORKS,
+  EXPERIENCE_XP_PER_WORK,
   experienceBonusTenths,
   experiencePercent,
   productionSystem,
@@ -37,7 +37,7 @@ const TOOL_IRON = 12;
 const CARPENTER_GENERAL_TRACK = 3;
 /** Raw XP the seeded worker stands on: an eighth of mastery, so the curve's tenths and a tool's read as a
  *  sum, not a product. */
-const TRAINED_XP = Math.trunc(EXPERIENCE_MASTERY_POINTS / 8) * EXPERIENCE_XP_PER_POINT;
+const TRAINED_XP = Math.trunc(EXPERIENCE_MASTERY_WORKS / 8) * EXPERIENCE_XP_PER_WORK;
 const TRAINED_TENTHS = experienceBonusTenths(experiencePercent(TRAINED_XP));
 
 const WOODEN_TENTHS = toolBonusTenths(20);

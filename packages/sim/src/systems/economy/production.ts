@@ -14,9 +14,10 @@ import {
   stopWorkClock,
   workClockTicks,
 } from '../../components/index.js';
+import { contentIndex } from '../../core/content-index.js';
 import { ONE } from '../../core/fixed.js';
 import type { DeepReadonly, Entity, World } from '../../ecs/world.js';
-import type { System, SystemContext } from '../context.js';
+import type { ContentContext, System, SystemContext } from '../context.js';
 import { type CompletedBatch, craftWorkShare, grantProductionExperience } from '../progression/index.js';
 import { actionTickAtClipTick, atomicClip, clipClockAt, clipEventFactsOf } from '../readviews/animations.js';
 import { trySettlerIdentity } from '../readviews/index.js';
@@ -33,7 +34,7 @@ import {
 import { type WorkshopWorkforce, workshopWorkforce } from '../stores/workshop-workforce.js';
 import { type ClaimProbe, FREE_SEAT, productionAssignmentsInto } from './production/assignments.js';
 import { accrueBonusOutput } from './production/bonus-output.js';
-import { cycleOutputs, depositCycleOutput, startFirstStartable } from './production/cycles.js';
+import { depositCycleOutput, startFirstStartable } from './production/cycles.js';
 import { crewOffRoute, NEVER_DUE, type ProductionDormancy, watchProduction } from './production/dormancy.js';
 import { incomingRecipeReservations, recipeInputUnits } from './production/reservations.js';
 import { type CycleChoice, lastStartOf, nextCycleFor, startCycleChoice } from './production/rotation.js';
@@ -280,23 +281,27 @@ function finishBatches(
     depositCycleOutput(world, ctx, building, cycle, recipes);
   }
   countCompletedCycles(world, building, done);
-  const batches = done.map((cycle) => completedBatch(cycle, recipes));
+  const batches = done.map((cycle) => completedBatch(ctx, cycle, recipes));
   grantProductionExperience(world, ctx, batches, operators);
   // After the grant, so the batch that just finished already counts toward its own bonus tenths.
   accrueBonusOutput(world, ctx, building, done, operators, recipes);
   if (prod.cycles.length === 0) world.remove(building, Production);
 }
 
-/** A finished `cycle` as the experience it teaches: its produce clip at the standard pace and the units its
- *  recipe carries in and out. */
+/** A finished `cycle` as the experience it teaches, by the units its recipe consumes. */
 function completedBatch(
+  ctx: ContentContext,
   cycle: DeepReadonly<ProductionCycle>,
   recipes: ReadonlyMap<number, Recipe> | undefined,
 ): CompletedBatch {
-  let carried = 0;
-  for (const input of recipes?.get(cycle.goodType)?.inputs ?? []) carried += input.amount;
-  for (const output of cycleOutputs(recipes, cycle.goodType)) carried += output.amount;
-  return { product: cycle.goodType, share: craftWorkShare(cycle.clipTicks ?? cycle.duration, carried) };
+  const { selfFilledGoods } = contentIndex(ctx.content);
+  let made = 0;
+  let selfFilled = 0;
+  for (const { goodType, amount } of recipes?.get(cycle.goodType)?.inputs ?? []) {
+    if (selfFilledGoods.has(goodType)) selfFilled += amount;
+    else made += amount;
+  }
+  return { product: cycle.goodType, share: craftWorkShare(made, selfFilled) };
 }
 
 /** The worked ticks, past `elapsed`, at which `cycle` next completes or pays a need event of `clip`, which

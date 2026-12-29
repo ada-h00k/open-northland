@@ -11,11 +11,9 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { fx, ONE, Simulation } from '../../../../src/index.js';
 import {
   atomicSystem,
-  CARRIED_UNIT_WORK_TICKS,
   type CompletedBatch,
   craftWorkShare,
   grantProductionExperience,
-  STANDARD_WORK_TICKS,
   WHOLE_WORK,
   type WorkShare,
 } from '../../../../src/systems/index.js';
@@ -52,10 +50,10 @@ describe('grantProductionExperience - one completed batch trains one operator', 
     expect(xp.size).toBe(1);
   });
 
-  it('counts a batch whole toward the unlocks and by its share of a standard work as skill', () => {
+  it('counts a batch whole toward the unlocks and by what its ingredients teach as skill', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
     const op = makeSettler(sim, CARPENTER);
-    const share = craftWorkShare(STANDARD_WORK_TICKS * 2 - CARRIED_UNIT_WORK_TICKS, 1);
+    const share = craftWorkShare(3, 0);
     grantProductionExperience(sim.world, ctxOf(sim), batches(1, share), { kind: 'staffed', operators: [op] });
     const progress = sim.world.get(op, SettlerProgress);
     expect(progress.experience.get(CARPENTER_GENERAL_TRACK)).toBe(100);

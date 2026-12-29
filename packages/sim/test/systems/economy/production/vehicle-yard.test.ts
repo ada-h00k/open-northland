@@ -34,7 +34,7 @@ import {
   VEHICLE_SITE_RINGS,
   vehicleSiteWorkPoint,
 } from '../../../../src/systems/footprint/index.js';
-import { EXPERIENCE_XP_PER_POINT, plannerSystem, STEPS_PER_UNIT } from '../../../../src/systems/index.js';
+import { EXPERIENCE_XP_PER_WORK, plannerSystem, STEPS_PER_UNIT } from '../../../../src/systems/index.js';
 import { setBuildForbidden } from '../../../../src/systems/landscape/edits.js';
 import { setProductionGoods } from '../../../../src/systems/orders/index.js';
 import { BUILD_HOUSE_ATOMIC_ID } from '../../../../src/systems/settlers/atomics/start.js';
@@ -678,11 +678,9 @@ describe('building the vehicle', () => {
     for (let i = 0; i < BUILD_BUDGET_TICKS && vehiclesOf(s, HANDCART).length === 0; i++) s.step();
     const skill = progress().skill?.get(CARPENTER_TRACK) ?? 0;
     expect(skill).toBeGreaterThan(0);
-    expect(skill).toBeLessThan(2 * EXPERIENCE_XP_PER_POINT);
+    expect(skill).toBeLessThan(2 * EXPERIENCE_XP_PER_WORK);
     const swings = HANDCART_WOOD * STEPS_PER_UNIT;
-    expect(progress().experience.get(CARPENTER_TRACK)).toBeGreaterThan(
-      (swings / 2) * EXPERIENCE_XP_PER_POINT,
-    );
+    expect(progress().experience.get(CARPENTER_TRACK)).toBeGreaterThan((swings / 2) * EXPERIENCE_XP_PER_WORK);
   });
 
   /** The yard world on `map`, its store at `storeAt`, with a ship site anchored off the shore and its crew

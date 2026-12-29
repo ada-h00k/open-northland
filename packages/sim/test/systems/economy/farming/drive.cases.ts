@@ -3,8 +3,8 @@ import * as components from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { cellAnchorNode, fx, nodeOfPosition, positionOfNode, Simulation } from '../../../../src/index.js';
 import {
-  EXPERIENCE_MASTERY_POINTS,
-  EXPERIENCE_XP_PER_POINT,
+  EXPERIENCE_MASTERY_WORKS,
+  EXPERIENCE_XP_PER_WORK,
   OUTPUT_TENTHS_PER_UNIT,
   plannerSystem,
 } from '../../../../src/systems/index.js';
@@ -213,7 +213,7 @@ describe('planFarmer - the drive ladder', () => {
   it('a master reaps a two-stroke field in one swing - experience buys fewer strokes, never faster ones', () => {
     const sim = new Simulation({ seed: 1, content: contentWithStrokes(2), map: grassMap(8, 8) });
     const { field, farmer } = plotAtCap(sim, { stage: STAGES });
-    const masteryXp = EXPERIENCE_MASTERY_POINTS * EXPERIENCE_XP_PER_POINT;
+    const masteryXp = EXPERIENCE_MASTERY_WORKS * EXPERIENCE_XP_PER_WORK;
     setTrackXp(sim.world, farmer, FARMER_TRACK, masteryXp);
 
     plannerSystem(sim.world, ctxOf(sim));
@@ -224,13 +224,13 @@ describe('planFarmer - the drive ladder', () => {
 
   it.each([
     { reaper: 'novice', points: 0, sheaf: 1 },
-    { reaper: 'master', points: EXPERIENCE_MASTERY_POINTS, sheaf: 2 },
+    { reaper: 'master', points: EXPERIENCE_MASTERY_WORKS, sheaf: 2 },
   ])("a $reaper's field falls as a sheaf of $sheaf, never onto a full farm's shelf", ({ points, sheaf }) => {
     const sim = new Simulation({ seed: 1, content: contentWithStrokes(1), map: grassMap(8, 8) });
     const { farm, field, farmer } = plotAtCap(sim, { stage: STAGES });
     components.setStockAmount(sim.world, farm, WHEAT, FARM_WHEAT_CAP);
     granaryAt(sim, 7, 7); // room elsewhere, so the full farm goes on reaping
-    setTrackXp(sim.world, farmer, FARMER_TRACK, points * EXPERIENCE_XP_PER_POINT);
+    setTrackXp(sim.world, farmer, FARMER_TRACK, points * EXPERIENCE_XP_PER_WORK);
     sim.world.add(farmer, components.Owner, { player: PLAYER });
 
     plannerSystem(sim.world, ctxOf(sim));
