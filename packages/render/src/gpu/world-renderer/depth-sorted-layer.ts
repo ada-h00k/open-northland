@@ -67,17 +67,12 @@ const bandDepthChanged: Container['depthOfChildModified'] = function (this: Cont
 const ARRIVAL: unique symbol = Symbol('arrival');
 type ArrivalHost = Container & { [ARRIVAL]?: number };
 
-/** The tie key of a child that arrived before the running sort: below every arrival, so it keeps its
- *  place ahead of them and, by the merge's stability, among its own. */
-const SETTLED = -1;
-
-/** A child's order among children of one exact depth in a sort that began at arrival `sortFrom`: a
- *  settled child keeps its place, then this sort's arrivals follow in arrival order, as Pixi's stable
- *  sort orders children appended since its last sort. */
-function tieOf(child: Container | undefined, sortFrom: number): number {
-  const arrival = (child as ArrivalHost | undefined)?.[ARRIVAL] ?? SETTLED;
-  return arrival >= sortFrom ? arrival : SETTLED;
-}
+/** The tie keys of children that arrived before the running sort, below every arrival: one risen from a
+ *  lower band goes ahead of the settled ones and one fallen from a higher band behind them, as in Pixi's
+ *  one sorted list. The merge's stability keeps each kind's own order. */
+const RISEN = -3;
+const SETTLED = -2;
+const FALLEN = -1;
 
 /** Scratch the merge sort reuses across bands and frames. */
 class SortScratch {
@@ -108,10 +103,10 @@ class SortScratch {
  */
 class DepthBand extends Container {
   index = 0;
-  /** Children from here on were added since the last sort, in the order they arrived. */
-  freshFrom = 0;
-  /** Children at the front that rose into this band during the running sort. */
-  risen = 0;
+  /** Children from here on moved in from other bands during the running sort. */
+  movedFrom = Number.POSITIVE_INFINITY;
+  /** Of the children moved in, those before here rose from a lower band. */
+  risenTo = 0;
 
   constructor(readonly layer: DepthSortedLayer) {
     super();
@@ -120,9 +115,8 @@ class DepthBand extends Container {
       // Custom notifications keep their side effects and ordinary Pixi invalidation.
       if (child.depthOfChildModified === ordinaryDepthChanged) child.depthOfChildModified = bandDepthChanged;
     });
-    this.on('childRemoved', (child, _band, index) => {
+    this.on('childRemoved', (child) => {
       if (child.depthOfChildModified === bandDepthChanged) child.depthOfChildModified = ordinaryDepthChanged;
-      if (index < this.freshFrom) this.freshFrom--;
       // An emptied band retires at the next sort.
       if (this.children.length === 0) this.layer.queueSort(this);
     });
@@ -138,8 +132,45 @@ class DepthBand extends Container {
       super.collectRenderablesSimple(instructionSet, renderer, layer);
   }
 
-  /** Stable merge sort by depth, then by arrival since `sortFrom` (see {@link tieOf}); invalidates this
-   *  band's instructions only when its painter order changed. */
+  /** The order of the child at `index` among children of its exact depth in a sort that began at arrival
+   *  `sortFrom`: this sort's arrivals follow the others in arrival order, as Pixi's stable sort orders
+   *  children appended since its last sort. */
+  private tieAt(index: number, sortFrom: number): number {
+    const arrival = (this.children[index] as ArrivalHost | undefined)?.[ARRIVAL] ?? SETTLED;
+    if (arrival >= sortFrom) return arrival;
+    if (index < this.movedFrom) return SETTLED;
+    return index < this.risenTo ? RISEN : FALLEN;
+  }
+
+  /** Take out the children of `leavers`, all at once, and append them to `migrants` in their order here. */
+  lift(leavers: ReadonlySet<Container>, migrants: Migrant[]): void {
+    const children = this.children;
+    const count = children.length;
+    const first = migrants.length;
+    let stay = 0;
+    for (let i = 0; i < count; i++) {
+      const child = children[i];
+      if (child === undefined) continue;
+      if (leavers.has(child)) migrants.push({ child, from: this });
+      else children[stay++] = child;
+    }
+    for (let i = first; i < migrants.length; i++) {
+      const child = migrants[i]?.child;
+      if (child !== undefined) children[stay + i - first] = child as ContainerChild;
+    }
+    this.removeChildren(stay);
+  }
+
+  /** Append a child moved in from another band; those from lower bands come first. */
+  receive({ child, from }: Migrant): void {
+    this.movedFrom = Math.min(this.movedFrom, this.children.length);
+    this.addChild(child);
+    if (from.index < this.index) this.risenTo = this.children.length;
+    this.layer.queueSort(this);
+  }
+
+  /** Stable merge sort by depth, then by {@link tieAt}; invalidates this band's instructions only when its
+   *  painter order changed. */
   sortByDepth(scratch: SortScratch, sortFrom: number): void {
     const children = this.children;
     const n = children.length;
@@ -152,10 +183,10 @@ class DepthBand extends Container {
     for (let i = 1; i < n && ordered; i++) {
       const da = depths[i - 1] ?? 0;
       const db = depths[i] ?? 0;
-      ordered = da < db || (da === db && tieOf(children[i - 1], sortFrom) <= tieOf(children[i], sortFrom));
+      ordered = da < db || (da === db && this.tieAt(i - 1, sortFrom) <= this.tieAt(i, sortFrom));
     }
     if (ordered) return;
-    for (let i = 0; i < n; i++) ties[i] = tieOf(children[i], sortFrom);
+    for (let i = 0; i < n; i++) ties[i] = this.tieAt(i, sortFrom);
     const before = (a: number, b: number): boolean => {
       const da = depths[a] ?? 0;
       const db = depths[b] ?? 0;
@@ -243,9 +274,6 @@ export function drawLayerOf(child: Container): Container | null {
 interface Migrant {
   readonly child: Container;
   readonly from: DepthBand;
-  /** Its place among the band's children as it leaves. */
-  readonly at: number;
-  readonly fresh: boolean;
 }
 
 /**
@@ -262,9 +290,9 @@ export class DepthSortedLayer extends Container {
   private readonly bands = new Map<number, DepthBand>();
   private readonly spareBands: DepthBand[] = [];
   private readonly unsorted = new Set<DepthBand>();
-  /** Children whose depth left their band's range since the last sort, in the order they left; one may
-   *  be listed twice, and may have come back or left the layer since. */
-  private readonly leavers: Container[] = [];
+  /** Children whose depth left their band's range since the last sort; one may have come back or left the
+   *  layer since. */
+  private readonly leavers = new Set<Container>();
   /** Arrivals so far; children that arrived since {@link sortFrom} order by it among equal depths. */
   private arrivalCount = 0;
   private sortFrom = 0;
@@ -365,7 +393,6 @@ export class DepthSortedLayer extends Container {
     }
     // In painter order, each band takes its entries sorted, and entries of one depth keep their order.
     for (const child of entries) this.bandAt(bandIndexOf(child.zIndex, width)).addChild(child);
-    for (const band of this.bands.values()) band.freshFrom = band.children.length;
   }
 
   /** Widen or narrow the bands for camera `scale` (see {@link bandWidthAt}). */
@@ -381,25 +408,23 @@ export class DepthSortedLayer extends Container {
   /** `child` of `band` took a new depth: the band sorts, and the child moves if another band files it. */
   depthChanged(child: Container, band: DepthBand): void {
     this.queueSort(band);
-    if (bandIndexOf(child.zIndex, this.bandWidth) !== band.index) this.leavers.push(child);
+    if (bandIndexOf(child.zIndex, this.bandWidth) !== band.index) this.leavers.add(child);
   }
 
   override sortChildren = (): void => {
     if (!this.sortDirty) return;
-    const touched = [...this.unsorted].sort((a, b) => a.index - b.index);
-    const migrants = this.takeMigrants();
-    for (const migrant of migrants) this.settle(migrant, touched);
-    for (const band of touched) {
+    for (const migrant of this.takeMigrants())
+      this.bandAt(bandIndexOf(migrant.child.zIndex, this.bandWidth)).receive(migrant);
+    for (const band of this.unsorted) {
       if (band.parent !== this) continue;
       if (band.children.length === 0) {
         this.retire(band);
         continue;
       }
       band.sortByDepth(this.scratch, this.sortFrom);
-      band.freshFrom = band.children.length;
-      band.risen = 0;
+      band.movedFrom = Number.POSITIVE_INFINITY;
+      band.risenTo = 0;
     }
-    // The moves above re-queue the bands they touched, all of them sorted by now.
     this.unsorted.clear();
     this.sortDirty = false;
     this.sortFrom = this.arrivalCount;
@@ -416,52 +441,25 @@ export class DepthSortedLayer extends Container {
   /**
    * Lift out every child whose depth now files into another band, ascending by source band and by place
    * in it. Only a depth write moves a child out of its band's range, so the writes name the candidates;
-   * a child with a depth notification of its own is not among them.
+   * a child with a depth notification of its own is not among them. A whole view may move at once, so
+   * each source band is walked once, not once per child.
    */
   private takeMigrants(): Migrant[] {
     const migrants: Migrant[] = [];
+    const sources = new Set<DepthBand>();
     for (const child of this.leavers) {
       const band = child.parent;
-      if (!(band instanceof DepthBand) || band.layer !== this) continue;
-      if (bandIndexOf(child.zIndex, this.bandWidth) === band.index) continue;
-      const at = band.children.indexOf(child);
-      migrants.push({ child, from: band, at, fresh: at >= band.freshFrom });
+      if (
+        band instanceof DepthBand &&
+        band.layer === this &&
+        bandIndexOf(child.zIndex, this.bandWidth) !== band.index
+      )
+        sources.add(band);
+      else this.leavers.delete(child);
     }
-    this.leavers.length = 0;
-    migrants.sort((p, q) => p.from.index - q.from.index || p.at - q.at);
-    let kept = 0;
-    for (const migrant of migrants) {
-      // A child listed twice sorts next to itself.
-      if (kept > 0 && migrants[kept - 1]?.child === migrant.child) continue;
-      migrants[kept++] = migrant;
-    }
-    migrants.length = kept;
-    for (const { child, from } of migrants) from.removeChild(child);
+    for (const band of [...sources].sort((a, b) => a.index - b.index)) band.lift(this.leavers, migrants);
+    this.leavers.clear();
     return migrants;
-  }
-
-  /**
-   * Place a migrant where Pixi's single stable sort would have it before sorting: one rising from a lower
-   * band precedes everything already here, one falling from a higher band follows them but precedes
-   * this frame's arrivals, and an arrival keeps its arrival order among the others.
-   */
-  private settle({ child, from, fresh }: Migrant, touched: DepthBand[]): void {
-    const band = this.bandAt(bandIndexOf(child.zIndex, this.bandWidth));
-    if (!touched.includes(band)) touched.push(band);
-    if (fresh) {
-      const seq = (child as ArrivalHost)[ARRIVAL] ?? this.arrivalCount;
-      let at = band.freshFrom;
-      while (at < band.children.length) {
-        const other = band.children[at];
-        if (other !== undefined && ((other as ArrivalHost)[ARRIVAL] ?? 0) > seq) break;
-        at++;
-      }
-      band.addChildAt(child, at);
-      return;
-    }
-    if (from.index < band.index) band.addChildAt(child, band.risen++);
-    else band.addChildAt(child, band.freshFrom);
-    band.freshFrom++;
   }
 
   private bandAt(index: number): DepthBand {
@@ -469,8 +467,6 @@ export class DepthSortedLayer extends Container {
     if (existing !== undefined) return existing;
     const band = this.spareBands.pop() ?? new DepthBand(this);
     band.index = index;
-    band.freshFrom = 0;
-    band.risen = 0;
     this.bands.set(index, band);
     let at = this.children.length;
     for (; at > 0; at--) {

@@ -173,6 +173,27 @@ describe('depth sorted layer', () => {
     }
   });
 
+  it('takes a crowd given its depths after it was added about as fast as one added at them', () => {
+    // Quadratic work on this many takes tens of times as long as adding them.
+    const crowd = 60_000;
+    const sortCrowd = (depthFirst: boolean): number => {
+      const from = performance.now();
+      const layer = new DepthSortedLayer();
+      layer.isRenderGroup = true;
+      for (let i = 0; i < crowd; i++) {
+        const child = new Container();
+        if (depthFirst) child.zIndex = FAR + (i % BAND_DEPTH);
+        layer.addChild(child);
+        if (!depthFirst) child.zIndex = FAR + (i % BAND_DEPTH);
+      }
+      layer.sortChildren();
+      return performance.now() - from;
+    };
+    const known = sortCrowd(true);
+    // The two sides share the machine's load, so their ratio holds where a time limit would not.
+    expect(sortCrowd(false)).toBeLessThan(known * 10);
+  });
+
   it('retires a band its last entry left and files infinite and NaN depths at the ends', () => {
     const { layer, children } = layerWith([
       0,
