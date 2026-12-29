@@ -29,6 +29,7 @@ function people(count: number): ResidentRow[] {
     weapon: null,
     armor: null,
     posted: false,
+    experience: null,
     lacks: [],
     missing: [],
     carries: [],

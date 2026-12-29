@@ -27,6 +27,7 @@ function resident(id: number, jobType: number | null): ResidentRow {
     weapon: null,
     armor: null,
     posted: false,
+    experience: null,
     lacks: [],
     missing: [],
     carries: [],

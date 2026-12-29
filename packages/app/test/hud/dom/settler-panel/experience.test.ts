@@ -47,7 +47,7 @@ it('shows what a person learned defending as a share of its full, with the accur
   ]);
 });
 
-it("shows a trade's points of the full count with their percent, and in the tooltip what they give", () => {
+it("shows a trade's points with their percent, and in the tooltip what they give", () => {
   const row = trainedRow({
     label: 'Fishing',
     repeats: 7,
@@ -57,6 +57,6 @@ it("shows a trade's points of the full count with their percent, and in the tool
     practice: null,
     own: true,
   });
-  expect(row.value).toEqual([{ text: '57 / 324' }, { text: '50%', tone: 'bonus' }]);
+  expect(row.value).toEqual([{ text: '57' }, { text: '50%', tone: 'bonus' }]);
   expect(row.tooltip?.split('\n').slice(1)).toEqual(['Faster', 'A second fish']);
 });

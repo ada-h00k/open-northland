@@ -88,7 +88,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['搬運', '運送一次', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: '一分鐘工作指敲擊或拋竿的時間，每份送回家的貨物再加{{exp.carrySeconds}}秒。在居民面板的「經驗」頁裡，每項技能有自己的一行：已得點數和滿點數、百分比，提示中寫明它帶來什麼。',
+            foot: '一分鐘工作指敲擊或拋竿的時間，每份送回家的貨物再加{{exp.carrySeconds}}秒。在居民面板的「經驗」頁裡，每項技能有自己的一行：已得點數和百分比，提示中寫明它帶來什麼。',
           },
         },
         {

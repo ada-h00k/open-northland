@@ -129,7 +129,7 @@ const PERCENT = 100;
 /** A specialization row's label: the track's `hud.trackLabels` entry, keyed by its content slug, else
  *  the job's name for a general track and "job - good" for a good-specific one. */
 export function experienceLabel(
-  ctx: UnitPanelModelContext,
+  ctx: Pick<UnitPanelModelContext, 'jobs' | 'goods'>,
   spec: number,
   track: JobExperienceDef | undefined,
 ): string {
@@ -159,7 +159,7 @@ function tradeRow(
   return {
     points: Math.min(skill, systems.EXPERIENCE_MASTERY_XP) / systems.EXPERIENCE_XP_PER_POINT,
     percent,
-    gain: experienceGainLines(track, row, percent),
+    gain: experienceGainLines(track, row, percent, ctx.buildings),
   };
 }
 

@@ -115,6 +115,13 @@ export function itemMayLack(id: ResidentItemId): boolean {
   return ITEM_GROUP_OF[id] !== 'work' && !isUngivenItem(id);
 }
 
+/** A person's best training for the trade held: a soldier's in the fight, a worker's on a track of the trade. */
+export interface ResidentExperience {
+  readonly percent: number;
+  /** What it was gained in, as the settler panel names it. */
+  readonly skill: string;
+}
+
 /** One person of the seat, as the window lists them. Plain data: the projection owns the sim reads. */
 export interface ResidentRow {
   readonly id: number;
@@ -125,6 +132,8 @@ export interface ResidentRow {
   readonly jobType: number | null;
   /** The profession as shown, which is also the Profession filter's key: a soldier reads as its class. */
   readonly profession: string;
+  /** What the experience column shows and sorts by; null for one who holds no trade to train in. */
+  readonly experience: ResidentExperience | null;
   /** The trade the profession belongs to, which the search also reads: "Soldier" for every soldier class. */
   readonly trade: string;
   /** A soldier's weapon family, which the weapon row filters by; null for anyone else. */
@@ -162,7 +171,10 @@ export function inGroup(row: ResidentRow, group: ResidentGroup): boolean {
   return GROUP_TEST[group](row);
 }
 
-export type ResidentSortKey = 'name' | 'profession' | 'workplace' | 'lacks';
+export type ResidentSortKey = 'name' | 'profession' | 'experience' | 'workplace' | 'lacks';
+
+/** The keys whose first press opens with the most: the best trained, the neediest. */
+export const MOST_FIRST: ReadonlySet<ResidentSortKey> = new Set(['experience', 'lacks']);
 
 export interface ResidentSort {
   readonly key: ResidentSortKey;
@@ -389,8 +401,8 @@ export function pickedGroup(
 
 /**
  * The list order: heroes lead under every key, as the original list keeps them; a row without a
- * workplace follows the posted ones in both directions; the lacks key opens with the neediest; ties fall back to the
- * name and then the id, so the order never depends on the snapshot's.
+ * workplace or an experience follows the others in both directions of that key; a {@link MOST_FIRST} key opens
+ * with the most; ties fall back to the name and then the id, so the order never depends on the snapshot's.
  */
 export function sortResidents(
   rows: readonly ResidentRow[],
@@ -405,17 +417,23 @@ export function sortResidents(
         return text(a.name, b.name);
       case 'profession':
         return text(a.profession, b.profession);
+      case 'experience':
+        return (b.experience?.percent ?? 0) - (a.experience?.percent ?? 0);
       case 'workplace':
         return text(a.workplace, b.workplace);
       case 'lacks':
         return b.lacks.length - a.lacks.length;
     }
   };
-  const unposted = (row: ResidentRow): number => Number(sort.key === 'workplace' && row.workplace === '');
+  const blank = (row: ResidentRow): number =>
+    Number(
+      (sort.key === 'workplace' && row.workplace === '') ||
+        (sort.key === 'experience' && row.experience === null),
+    );
   return [...rows].sort(
     (a, b) =>
       Number(b.kind === 'hero') - Number(a.kind === 'hero') ||
-      unposted(a) - unposted(b) ||
+      blank(a) - blank(b) ||
       sign * byKey(a, b) ||
       text(a.name, b.name) ||
       a.id - b.id,

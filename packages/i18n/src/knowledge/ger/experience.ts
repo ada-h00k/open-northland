@@ -107,7 +107,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['Tragen', 'Lieferung', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'Eine Arbeitsminute sind die Schläge oder Würfe und {{exp.carrySeconds}} s für jedes heimgetragene Stück. Im Siedlerpanel steht auf der Seite Erfahrung jede Fähigkeit in einer eigenen Zeile: ihre Punkte von der vollen Zahl und ihr Prozentwert, im Tooltip auch, was sie bringt.',
+            foot: 'Eine Arbeitsminute sind die Schläge oder Würfe und {{exp.carrySeconds}} s für jedes heimgetragene Stück. Im Siedlerpanel steht auf der Seite Erfahrung jede Fähigkeit in einer eigenen Zeile: ihre Punkte und ihr Prozentwert, im Tooltip auch, was sie bringt.',
           },
         },
         {

@@ -106,7 +106,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['Carrying', 'delivery', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'A minute of work: the strokes or casts, with {{exp.carrySeconds}} s added for every piece carried home. In the settler panel, on the Experience tab, each skill has its own row: its points out of the full count and its percent, and in the tooltip what it gives.',
+            foot: 'A minute of work: the strokes or casts, with {{exp.carrySeconds}} s added for every piece carried home. In the settler panel, on the Experience tab, each skill has its own row: its points and its percent, and in the tooltip what it gives.',
           },
         },
         {

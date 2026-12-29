@@ -89,7 +89,8 @@ export function computeExperienceStars(
     const experience = settlerExperienceOf(e.components);
     const weaponTier = inputs.isSoldierJob(jobType) ? starTier(systems.personalFightPoints(experience)) : 0;
     const tradeJob = wearsTradeStar(e, inputs) ? inputs.playedJobOf(e) : undefined;
-    const jobTier = tradeJob === undefined ? 0 : tradeStarTier(e, tradeJob, slowdown, inputs);
+    const jobTier =
+      tradeJob === undefined ? 0 : starTier(bestTradeSkill(e, tradeJob, slowdown, inputs)?.percent ?? 0);
     if (weaponTier === 0 && jobTier === 0) return undefined;
     return { id: e.id, x, y, weaponTier, jobTier };
   });
@@ -104,22 +105,30 @@ function wearsTradeStar(e: SnapshotEntity, inputs: ExperienceStarInputs): boolea
   return inputs.viewer !== null && inputs.selected?.has(e.id) === true && ownerPlayerOf(e) === inputs.viewer;
 }
 
-function tradeStarTier(
+/** A trade's best-trained track with the percent it reads. */
+export interface TradeSkill {
+  readonly track: number;
+  readonly percent: number;
+}
+
+/** The track of `jobType` that `e` reads highest, school practice included; undefined for a trade that trains
+ *  none. */
+export function bestTradeSkill(
   e: SnapshotEntity,
   jobType: number,
   slowdown: number,
-  inputs: ExperienceStarInputs,
-): number {
+  inputs: Pick<ExperienceStarInputs, 'tradeTracksOf' | 'maxPctOf'>,
+): TradeSkill | undefined {
   const maxPct = inputs.maxPctOf(e, jobType);
   const skill = settlerSkillOf(e.components);
   const practised = systems.practisedPoints(settlerPracticeOf(e.components), jobType);
   const practicePct = systems.practicePercent(practised, slowdown);
-  let best = 0;
+  let best: TradeSkill | undefined;
   for (const track of inputs.tradeTracksOf(jobType)) {
     const percent = systems.experiencePercentWithPractice(skill.get(track) ?? 0, practicePct, maxPct);
-    if (percent > best) best = percent;
+    if (best === undefined || percent > best.percent) best = { track, percent };
   }
-  return starTier(best);
+  return best;
 }
 
 /** The people whose personal fight experience reaches the first star. The test needs no content, so the

@@ -16,7 +16,7 @@ import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 
 const PERCENT = 100;
-/** Decimals of a pace and of a cycle's extra pieces. */
+/** Decimals of a cycle's extra pieces. */
 const TENTHS = 1;
 
 /** Points under this many show their tenths: a few already read as a tenth of the full percent. */
@@ -33,9 +33,8 @@ export function formatTradePoints(points: number): string {
 export const tradeFigures = (skill: {
   readonly points: number;
   readonly percent: number;
-}): { points: string; full: string; percent: string } => ({
+}): { points: string; percent: string } => ({
   points: formatTradePoints(skill.points),
-  full: formatNumber(systems.EXPERIENCE_MASTERY_POINTS),
   percent: formatNumber(Math.round(skill.percent)),
 });
 
@@ -43,33 +42,50 @@ export const tradeFigures = (skill: {
 const MUSHROOM_TRACK = 'collector_mushroom';
 
 type Track = Pick<ContentSet['jobExperience'][number], 'id' | 'jobType'>;
-type Tribe = Pick<ContentSet['tribes'][number], 'templeRites'>;
+type Tribe = Pick<ContentSet['tribes'][number], 'templeRites' | 'nation' | 'technology'>;
+type Building = Pick<ContentSet['buildings'][number], 'typeId' | 'market'>;
 
 /** What an experience of `percent` on `track` gives a worker of `tribe`, a line for each effect, the main one
- *  first. */
-export function experienceGainLines(track: Track, tribe: Tribe | undefined, percent: number): string[] {
+ *  first. `buildings` tell whether his people raise a bazaar, where a trader also deals. */
+export function experienceGainLines(
+  track: Track,
+  tribe: Tribe | undefined,
+  percent: number,
+  buildings: readonly Building[],
+): string[] {
   const copy = messages().hud.experienceGain;
   const pct = formatNumber(Math.round(percent));
-  const pace = formatMessage(copy.pace, { times: formatNumber(1 + percent / PERCENT, TENTHS) });
   const share = (most: number): string => formatNumber(Math.trunc((most * percent) / PERCENT));
   switch (track.jobType) {
     case JOB_COLLECTOR:
-      return track.id === MUSHROOM_TRACK ? [formatMessage(copy.mushroom, { pct })] : [pace];
+      return [formatMessage(track.id === MUSHROOM_TRACK ? copy.mushroom : copy.pace, { pct })];
     case JOB_BUILDER:
-      return [pace];
+      return [formatMessage(copy.pace, { pct })];
     case JOB_FISHER:
-      return [pace, formatMessage(copy.secondFish, { pct: share(systems.SECOND_FISH_PCT_AT_FULL) })];
+      return [
+        formatMessage(copy.casts, { pct }),
+        formatMessage(copy.secondFish, { pct: share(systems.SECOND_FISH_PCT_AT_FULL) }),
+      ];
     case JOB_FARMER:
     case JOB_HERBALIST:
-      return [formatMessage(copy.doubleHarvest, { pct }), pace];
+      return [formatMessage(copy.doubleHarvest, { pct }), formatMessage(copy.harvests, { pct })];
     case JOB_HUNTER:
       return [formatMessage(copy.kill, { pct: share(systems.SKILL_CADAVER_PCT) })];
     case JOB_CARRIER:
       return [formatMessage(copy.pairs, { pct })];
-    case JOB_TRADER:
-      return [formatMessage(copy.trade, { pct })];
-    case JOB_SCOUT:
-      return [formatMessage(copy.sight, { hexes: formatNumber(systems.scoutSightBonusAt(percent)) })];
+    case JOB_TRADER: {
+      const pairs = formatMessage(copy.pairs, { pct });
+      return raisesBazaar(tribe, buildings) ? [pairs, formatMessage(copy.deals, { pct })] : [pairs];
+    }
+    case JOB_SCOUT: {
+      const novice = tribe?.nation?.jobSightNodes[JOB_SCOUT] ?? systems.SCOUT_VISION_NODES;
+      return [
+        formatMessage(copy.sight, {
+          hexes: formatNumber(novice + systems.scoutSightBonusAt(percent)),
+          novice: formatNumber(novice),
+        }),
+      ];
+    }
     case JOB_PRIEST:
       return priestLines(tribe, percent);
     default: {
@@ -80,16 +96,35 @@ export function experienceGainLines(track: Track, tribe: Tribe | undefined, perc
   }
 }
 
+function raisesBazaar(tribe: Tribe | undefined, buildings: readonly Building[]): boolean {
+  const houses = tribe?.technology?.houses ?? [];
+  return buildings.some(
+    ({ market, typeId }) => market !== undefined && houses.some((row) => row.house === typeId),
+  );
+}
+
+const NOVICE = 0;
+
 function priestLines(tribe: Tribe | undefined, percent: number): string[] {
   const copy = messages().hud.experienceGain;
   const lines = [
     formatMessage(copy.blessing, {
       radius: formatNumber(systems.blessingRadiusAt(percent)),
+      novice: formatNumber(systems.blessingRadiusAt(NOVICE)),
+    }),
+    formatMessage(copy.healing, {
       health: formatNumber(systems.blessingHitpointsAt(percent)),
+      novice: formatNumber(systems.blessingHitpointsAt(NOVICE)),
     }),
   ];
   const rites = tribe?.templeRites;
-  if (rites !== undefined)
-    lines.push(formatMessage(copy.grace, { grace: formatNumber(systems.graceOfUnitAt(rites, percent)) }));
+  if (rites !== undefined) {
+    lines.push(
+      formatMessage(copy.grace, {
+        grace: formatNumber(systems.graceOfUnitAt(rites, percent)),
+        novice: formatNumber(systems.graceOfUnitAt(rites, NOVICE)),
+      }),
+    );
+  }
   return lines;
 }

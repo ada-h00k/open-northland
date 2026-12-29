@@ -1,5 +1,4 @@
-import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
-import { systems } from '@open-northland/sim';
+import { formatMessage, messages } from '@open-northland/i18n';
 import { GLYPH } from '@open-northland/ui/icons';
 import {
   button,
@@ -83,7 +82,7 @@ export function trainedRow(row: ExperienceRowModel): LedgerModel {
     return {
       label: row.label,
       tooltip: [formatMessage(copy.tradeShare, tradeFigures(row.trade)), ...gain].join('\n'),
-      value: [{ text: pointsOfFull(points) }, { text: `${percent}%`, tone: 'bonus' }],
+      value: [{ text: formatTradePoints(points) }, { text: `${percent}%`, tone: 'bonus' }],
     };
   }
   return {
@@ -92,9 +91,6 @@ export function trainedRow(row: ExperienceRowModel): LedgerModel {
     value: [{ text: String(row.repeats) }],
   };
 }
-
-const pointsOfFull = (points: number): string =>
-  `${formatTradePoints(points)} / ${formatNumber(systems.EXPERIENCE_MASTERY_POINTS)}`;
 
 function unlockRow(row: UnlockProgressRowModel): LedgerModel {
   return {

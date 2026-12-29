@@ -5,6 +5,7 @@ import {
   JOB_PRIEST,
   JOB_SCOUT,
   JOB_SMITH,
+  JOB_TRADER,
 } from '@open-northland/content/catalog/jobs';
 import { TempleRites } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
@@ -18,13 +19,16 @@ describe('what a trade’s experience gives', () => {
   const copy = () => messages().hud.experienceGain;
 
   it('names the effect of each kind of work at the percent he reads', () => {
-    const at = (jobType: number, id?: string) => experienceGainLines(track(jobType, id), undefined, 50);
-    expect(at(JOB_BUILDER)).toEqual([formatMessage(copy().pace, { times: '1,5' })]);
-    expect(at(JOB_COLLECTOR, 'collector_wood')).toEqual([formatMessage(copy().pace, { times: '1,5' })]);
+    const at = (jobType: number, id?: string) => experienceGainLines(track(jobType, id), undefined, 50, []);
+    expect(at(JOB_BUILDER)).toEqual([formatMessage(copy().pace, { pct: 50 })]);
+    expect(at(JOB_COLLECTOR, 'collector_wood')).toEqual([formatMessage(copy().pace, { pct: 50 })]);
     expect(at(JOB_COLLECTOR, 'collector_mushroom')).toEqual([formatMessage(copy().mushroom, { pct: 50 })]);
     expect(at(JOB_CARRIER)).toEqual([formatMessage(copy().pairs, { pct: 50 })]);
     expect(at(JOB_SCOUT)).toEqual([
-      formatMessage(copy().sight, { hexes: systems.SCOUT_SIGHT_AT_FULL_NODES / 2 }),
+      formatMessage(copy().sight, {
+        hexes: systems.SCOUT_VISION_NODES + systems.SCOUT_SIGHT_AT_FULL_NODES / 2,
+        novice: systems.SCOUT_VISION_NODES,
+      }),
     ]);
     const pieces = systems.experienceBonusTenths(50) / systems.OUTPUT_TENTHS_PER_UNIT;
     expect(at(JOB_SMITH)).toEqual([formatMessage(copy().cycle, { units: String(pieces).replace('.', ',') })]);
@@ -39,9 +43,27 @@ describe('what a trade’s experience gives', () => {
       goldenAge: { seconds: 1, bonusTenths: 1, graceAtTen: 1 },
     });
     const lines = (rites: boolean) =>
-      experienceGainLines(track(JOB_PRIEST), rites ? { templeRites } : {}, 100);
-    expect(lines(false)).toHaveLength(1);
-    expect(lines(true).slice(1)).toEqual([formatMessage(copy().grace, { grace: 30 })]);
+      experienceGainLines(track(JOB_PRIEST), rites ? { templeRites } : {}, 100, []);
+    expect(lines(false)).toHaveLength(2);
+    expect(lines(true).slice(2)).toEqual([formatMessage(copy().grace, { grace: 30, novice: 20 })]);
+  });
+
+  it('tells a trader of the second deal only where his people raise a bazaar', () => {
+    const BAZAAR = 62;
+    const market = {
+      purse: 1,
+      buyPct: 100,
+      sellFloorPct: 1,
+      buyCeilingPct: 100,
+      recoverySeconds: 1,
+      goods: [],
+    };
+    const technology = { houses: [{ house: BAZAAR, jobs: [], goods: [] }] };
+    const lines = (raises: boolean) =>
+      experienceGainLines(track(JOB_TRADER), raises ? { technology } : {}, 50, [{ typeId: BAZAAR, market }]);
+    const pairs = formatMessage(copy().pairs, { pct: 50 });
+    expect(lines(false)).toEqual([pairs]);
+    expect(lines(true)).toEqual([pairs, formatMessage(copy().deals, { pct: 50 })]);
   });
 });
 

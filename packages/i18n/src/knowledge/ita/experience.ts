@@ -112,7 +112,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['Trasporto', 'consegna', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'Un minuto di lavoro sono i colpi o i lanci, più {{exp.carrySeconds}} s per ogni pezzo portato a casa. Nel pannello del colono, nella scheda Esperienza, ogni abilità ha la sua riga: i punti sul totale pieno e la percentuale, e nel suggerimento che cosa dà.',
+            foot: 'Un minuto di lavoro sono i colpi o i lanci, più {{exp.carrySeconds}} s per ogni pezzo portato a casa. Nel pannello del colono, nella scheda Esperienza, ogni abilità ha la sua riga: i punti e la percentuale, e nel suggerimento che cosa dà.',
           },
         },
         {

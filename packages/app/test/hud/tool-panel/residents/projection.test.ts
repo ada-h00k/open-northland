@@ -18,7 +18,7 @@ import {
   JOB_SOLDIER,
   JOB_TRADER,
 } from '@open-northland/content/catalog/jobs';
-import type { EntitySnapshot } from '@open-northland/sim';
+import { type EntitySnapshot, systems } from '@open-northland/sim';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import { vehicleLabel } from '@open-northland/world/game/technology';
 import { describe, expect, it } from 'vitest';
@@ -196,6 +196,24 @@ describe('residents projection', () => {
     expect(rows.get(13)?.lacks).not.toContain('partner'); // on the way to the wedding
     expect(rows.get(14)?.lacks).toContain('partner'); // widowed, no growing child
     expect(rows.get(9)?.missing).toEqual([]); // the assistant plans no jobless settler
+  });
+
+  it("reads a worker's training in his trade and a soldier's fight, and nothing of the others", () => {
+    const own = context().content.jobExperience.find((track) => track.jobType === JOB_COLLECTOR);
+    if (own === undefined) throw new Error('the collector trains no track');
+    const quarter = systems.EXPERIENCE_MASTERY_XP / 4;
+    const trained = (track: number, xp: number) => ({
+      SettlerProgress: { experience: [[track, xp]], skill: [[track, xp]] },
+    });
+    const fight = systems.FIGHT_EXPERIENCE_FULL_UNITS / 2;
+    const rows = rowsById([
+      person(1, JOB_COLLECTOR, trained(own.typeId, quarter)),
+      person(2, JOB_COLLECTOR),
+      person(3, JOB_SOLDIER, trained(systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, fight)),
+      person(4, JOB_CIVILIST, trained(own.typeId, quarter)),
+    ]);
+    const percents = [1, 2, 3, 4].map((id) => rows.get(id)?.experience?.percent);
+    expect(percents).toEqual([systems.experiencePercent(quarter), 0, 50, undefined]);
   });
 
   it('asks a parchment of soldiers, civilians and the trades that learn at work', () => {

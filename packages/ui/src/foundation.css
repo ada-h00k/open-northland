@@ -3268,7 +3268,7 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-res-head,
 .on-hud .on-res-row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1fr) 86px;
+  grid-template-columns: 40px minmax(0, 1.2fr) minmax(0, 1.2fr) 58px minmax(0, 1fr) 86px;
   align-items: center;
   column-gap: 8px;
 }
@@ -3367,7 +3367,10 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   content: "·";
   margin-right: 3px;
 }
-.on-hud .on-res-row > span:nth-of-type(3) {
+.on-hud .on-res-row__experience {
+  font-variant-numeric: tabular-nums;
+}
+.on-hud .on-res-row__workplace {
   color: var(--ink-muted);
 }
 .on-hud .on-res-row:hover {

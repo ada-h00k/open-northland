@@ -35,6 +35,7 @@ import {
   isUngivenItem,
   itemMayLack,
   listResidents,
+  MOST_FIRST,
   NO_RESIDENT_FILTERS,
   type PickGesture,
   pickedGroup,
@@ -78,7 +79,7 @@ const LACK_GLYPH: Readonly<Record<ResidentLack, string>> = {
 const ITEM_SIDES = ['lacking', 'held'] as const;
 type ItemSide = (typeof ITEM_SIDES)[number];
 
-const SORT_KEYS: readonly ResidentSortKey[] = ['name', 'profession', 'workplace', 'lacks'];
+const SORT_KEYS: readonly ResidentSortKey[] = ['name', 'profession', 'experience', 'workplace', 'lacks'];
 
 /** A row figure's map px per design px, and how far above its box's bottom edge the feet stand (design
  *  px). */
@@ -147,7 +148,7 @@ interface RowView {
   /** The figure's box in the row, and the canvas off the page its figure is painted on. */
   readonly figure: HTMLElement;
   readonly canvas: HTMLCanvasElement;
-  readonly cells: readonly [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+  readonly cells: readonly [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
   /** The profession cell's trade name and the goods after it. */
   readonly trade: HTMLElement;
   readonly goods: HTMLElement;
@@ -399,6 +400,8 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
   for (const key of SORT_KEYS) {
     const control = button('');
     control.textContent = copy.columns[key];
+    // Its caption is cut short.
+    if (key === 'experience') control.title = copy.experienceTitle;
     control.addEventListener('click', () => {
       deps.cue('confirm');
       state = { ...state, sort: { key, descending: state.sort.key === key && !state.sort.descending } };
@@ -502,13 +505,14 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
     const item = element('li', '');
     const control = button(
       'on-res-row',
-      `<span class="on-res-row__figure"></span><strong></strong><span class="on-res-row__job"><span></span><span class="on-res-row__goods"></span></span><span></span><span class="on-res-row__lacks"></span>`,
+      `<span class="on-res-row__figure"></span><strong></strong><span class="on-res-row__job"><span></span><span class="on-res-row__goods"></span></span><span class="on-res-row__experience"></span><span class="on-res-row__workplace"></span><span class="on-res-row__lacks"></span>`,
     );
-    const [figure, name, profession, workplace, lacks] = [...control.children];
+    const [figure, name, profession, experience, workplace, lacks] = [...control.children];
     if (
       !(figure instanceof HTMLElement) ||
       !(name instanceof HTMLElement) ||
       !(profession instanceof HTMLElement) ||
+      !(experience instanceof HTMLElement) ||
       !(workplace instanceof HTMLElement) ||
       !(lacks instanceof HTMLElement)
     ) {
@@ -524,7 +528,7 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
       pick: control,
       figure,
       canvas: document.createElement('canvas'),
-      cells: [name, profession, workplace, lacks],
+      cells: [name, profession, experience, workplace, lacks],
       trade,
       goods,
       shown: '',
@@ -562,12 +566,14 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
       profession,
       made ?? '',
       goodIds.join(','),
+      row.experience?.percent ?? '',
+      row.experience?.skill ?? '',
       row.workplace,
       row.lacks.join(','),
     ].join('|');
     if (key === view.shown) return;
     view.shown = key;
-    const [name, job, workplace, lacks] = view.cells;
+    const [name, job, experience, workplace, lacks] = view.cells;
     name.textContent = row.name;
     name.title = row.name;
     view.trade.textContent = profession;
@@ -575,6 +581,8 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
     job.title = made === null ? profession : `${profession} - ${made}`;
     // A priest's task has no good to picture.
     writeProducts(view.goods, products?.all === true || goodIds.length === 0 ? made : null, goodIds);
+    experience.textContent = row.experience === null ? '' : `${row.experience.percent}%`;
+    experience.title = row.experience === null ? '' : formatMessage(copy.experienceOf, { ...row.experience });
     workplace.textContent = row.workplace === '' ? copy.noWorkplace : row.workplace;
     workplace.title = row.workplace;
     lacks.replaceChildren(
@@ -837,12 +845,11 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
     if (rowPx <= 0 && listed.length > 0) measure();
     shownIds = ids;
     for (const [key, control] of heads) {
-      // The lacks key opens with the neediest, which reads as a descending column.
-      const down = state.sort.descending !== (key === 'lacks');
+      const down = state.sort.descending !== MOST_FIRST.has(key);
       const direction = key !== state.sort.key ? 'none' : down ? 'descending' : 'ascending';
       if (control.dataset.sort === direction) continue;
       control.dataset.sort = direction;
-      const column = copy.columns[key];
+      const column = key === 'experience' ? copy.experienceTitle : copy.columns[key];
       if (direction === 'none') control.removeAttribute('aria-label');
       else {
         const label = direction === 'descending' ? copy.sortedDescending : copy.sortedAscending;

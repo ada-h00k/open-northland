@@ -11,6 +11,7 @@ import {
   RESIDENT_ITEMS,
   type ResidentRow,
   residentItemGoods,
+  sortResidents,
   type TradePick,
 } from '../../../../src/hud/tool-panel/residents/rows.js';
 
@@ -30,6 +31,7 @@ function row(id: number, over: Partial<ResidentRow>): ResidentRow {
     female: false,
     jobType: JOB_BAKER,
     profession,
+    experience: null,
     trade: profession,
     ageYears: null,
     workplace: '',
@@ -215,6 +217,22 @@ describe('residents gear filter', () => {
     expect(counts.groups).toMatchObject({ all: 5, soldiers: 2 });
     // Unpressed, the chip counts what pressing it would list.
     expect(listing({ group: 'soldiers', armor: 'light' }).counts.free).toBe(1);
+  });
+});
+
+describe('residents order', () => {
+  const people = [
+    row(1, { name: 'Arne', experience: { percent: 40, skill: 'Pieczenie' } }),
+    row(2, { name: 'Astrid', kind: 'woman', female: true }),
+    row(3, { name: 'Bjorn', experience: { percent: 75, skill: 'Pieczenie' } }),
+    row(4, { name: 'Egil', experience: { percent: 0, skill: 'Pieczenie' } }),
+  ];
+  const order = (descending: boolean): number[] =>
+    sortResidents(people, { key: 'experience', descending }, LOCALE).map((each) => each.id);
+
+  it('opens the experience column with the best trained and turns round, those without a trade last', () => {
+    expect(order(false)).toEqual([3, 1, 4, 2]);
+    expect(order(true)).toEqual([4, 1, 3, 2]);
   });
 });
 

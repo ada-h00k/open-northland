@@ -26,13 +26,21 @@ import {
   playedJobType,
   residenceHomeOf,
   type SnapshotEntity,
+  settlerExperienceOf,
   settlersOwnedBy,
   workFlagOf,
   workplaceOf,
 } from '@open-northland/world/game/snapshot/index';
 import { vehicleLabel } from '@open-northland/world/game/technology';
+import {
+  bestTradeSkill,
+  type ExperienceStarInputs,
+  experienceStarRules,
+} from '../../../view/projections/experience-stars.js';
+import { experienceLabel } from '../../details-panel/model/settler.js';
 import type { ProductSelection } from '../../details-panel/model/settler-work.js';
 import {
+  type ResidentExperience,
   type ResidentKind,
   type ResidentLack,
   type ResidentRow,
@@ -53,6 +61,8 @@ export interface ResidentsProjectionContext {
   /** The seat's experience limit for a parchment; absent reads the default. */
   readonly experienceLimit?: number | undefined;
 }
+
+const PERCENT = 100;
 
 interface WornSlots {
   readonly boots: boolean;
@@ -218,6 +228,29 @@ function professionText(
   return jobDisplayName(nameCtx, jobType ?? undefined);
 }
 
+/** The experience column: the fight counter of a soldier or a hero, the best track of a worker's trade. */
+function experienceOf(
+  content: ContentSet,
+  ent: SnapshotEntity,
+  kind: ResidentKind,
+  jobType: number | null,
+  slowdown: number,
+  rules: Pick<ExperienceStarInputs, 'tradeTracksOf' | 'maxPctOf'>,
+): ResidentExperience | null {
+  if (kind === 'soldier' || kind === 'hero') {
+    const points = systems.personalFightPoints(settlerExperienceOf(ent.components));
+    return {
+      percent: Math.trunc((points * PERCENT) / systems.FIGHT_EXPERIENCE_FULL),
+      skill: messages().hud.weaponXp.fight,
+    };
+  }
+  if (kind !== 'worker' || jobType === null) return null;
+  const best = bestTradeSkill(ent, jobType, slowdown, rules);
+  if (best === undefined) return null;
+  const track = content.jobExperience.find((row) => row.typeId === best.track);
+  return { percent: best.percent, skill: experienceLabel(content, best.track, track) };
+}
+
 /** The sim's own test of a couple's child: the id lingers on the marriage after the child grew up
  *  or died, so only a living minor counts. */
 function hasGrowingChild(snapshot: WorldSnapshot, ent: SnapshotEntity): boolean {
@@ -241,6 +274,7 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
   const { offWeapons } = ctx;
   const off = new Map(offWeapons && WEAPON_LINE_SWITCH_IDS.map((id) => [id, offWeapons(id)]));
   const { learningSlowdownFactor } = customRulesIn(snapshot);
+  const rules = experienceStarRules(ctx.content);
   const rows: ResidentRow[] = [];
   for (const ent of settlersOwnedBy(snapshot, ctx.localPlayer)) {
     if (isWildlife(ent)) continue;
@@ -266,6 +300,7 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
       female: isFemale(ent),
       jobType,
       profession: professionText(nameCtx, kind, jobType),
+      experience: experienceOf(ctx.content, ent, kind, jobType, learningSlowdownFactor, rules),
       trade: jobDisplayName(nameCtx, jobType ?? undefined),
       weapon: kind === 'soldier' ? weaponFamilyOf(jobType) : null,
       armor: kind === 'soldier' ? armorOf(ctx.content, ent, worn) : null,

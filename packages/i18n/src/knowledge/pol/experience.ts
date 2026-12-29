@@ -101,7 +101,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['Noszenie', 'dostawa', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'Minuta pracy to uderzenia albo rzuty i {{exp.carrySeconds}} s za każdą sztukę odniesioną do domu. W panelu osadnika, na karcie Doświadczenie, każda umiejętność ma swój wiersz: punkty z pełnej liczby i procent, a w dymku to, co daje.',
+            foot: 'Minuta pracy to uderzenia albo rzuty i {{exp.carrySeconds}} s za każdą sztukę odniesioną do domu. W panelu osadnika, na karcie Doświadczenie, każda umiejętność ma swój wiersz: punkty i procent, a w dymku to, co daje.',
           },
         },
         {

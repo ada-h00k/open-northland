@@ -350,7 +350,7 @@ export function experienceRows(
       mastered: working.filter((person) => levelOn(content, person, track) >= mostOn(content, person, track))
         .length,
       points,
-      gives: level === null ? [] : experienceGainLines(track, tribe, level.percent),
+      gives: level === null ? [] : experienceGainLines(track, tribe, level.percent, content.buildings),
       goods: goodsOf(stats, track.typeId),
       faster: fasterOf(stats, track.typeId),
       buildings:
