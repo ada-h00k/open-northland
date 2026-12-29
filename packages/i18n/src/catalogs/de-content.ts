@@ -1377,6 +1377,11 @@ export const deContent = {
       summary:
         'Zwei Abbauer gehen zu einem Wald. Der mit Schuhen ist sichtbar schneller, doch seine Schuhe nutzen sich unterwegs ab. Ein Müller mit Eisenwerkzeug mahlt 5 Weizen mit einem Produktionsbonus, und Siedler trinken ihre Tränke selbstständig, wenn Hunger oder Müdigkeit drängen, und halten für einen Schluck Met an, sobald ein Balken auf die Met-Stufe sinkt, was beide verlangsamt.',
     },
+    'novices-and-masters': {
+      title: 'Anfänger und Meister',
+      summary:
+        'Im westlichen Lager arbeiten ein Träger und ein Abbauer ohne Erfahrung, im östlichen Meister derselben Berufe, mit gleich viel Arbeit. Der Meister unter den Trägern bringt ab dem zweiten Gang zwei Steine auf einmal, der Meister unter den Abbauern fällt doppelt so schnell. Wähle einen aus, um seine Punkte, seinen Prozentwert und deren Wirkung zu sehen.',
+    },
     parchment: {
       title: 'Pergament',
       summary:

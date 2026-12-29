@@ -12,6 +12,7 @@ import {
   resourceSpecFor,
   spawnBoundGatherer,
 } from '@open-northland/world/game/sandbox/index';
+import { masterTrade } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 const WIDTH = 24;
@@ -32,15 +33,13 @@ const REGROW_DUE_TICKS = [60, 180, 300] as const;
 /** The collector's flag below the mushrooms. */
 const FLAG_AT = { x: 14, y: 12 } as const;
 const FLAG_RADIUS_NODES = 8;
-/** Raw experience past any mastery: every pick of the collector finds a second mushroom. */
-const MASTER_XP = 1_000_000;
 const MASTER_UNITS_PER_PICK = 2;
 /** Long enough for every early regrowth and for the collector to bank a pick and its second mushroom,
  *  short of the first regrowth a pick schedules. */
 const RUN_TICKS = 900;
 const INITIAL_ZOOM = 1.2;
 
-const { Carrying, GroundDrop, Position, Regrowth, Resource, SettlerProgress, Stockpile } = components;
+const { Carrying, GroundDrop, Position, Regrowth, Resource, Stockpile } = components;
 
 function gatherer(good: number): GathererSpec {
   const spec = GATHERERS.find((g) => g.good === good);
@@ -88,8 +87,8 @@ function build(sim: Simulation): void {
     fresh: true,
     radius: FLAG_RADIUS_NODES,
   });
-  const tracks = sim.content.jobExperience.filter((track) => track.jobType === mushroom.job);
-  sim.world.mut(collector, SettlerProgress).skill = new Map(tracks.map((track) => [track.typeId, MASTER_XP]));
+  // Every pick of a master finds a second mushroom.
+  masterTrade(sim, collector);
 }
 
 /** The collector's picks: the regrowths they scheduled, none of them due yet. */

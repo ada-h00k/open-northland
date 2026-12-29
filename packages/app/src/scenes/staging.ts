@@ -5,7 +5,8 @@ import { goodBySlug } from './sandbox-queries.js';
 
 // Set-up steps several scenes share, for a scene's `build`.
 
-const { ensureEquipment, Health, setMissionBehaviour, SettlerProgress, Stance, writeEquipSlot } = components;
+const { ensureEquipment, Health, setMissionBehaviour, Settler, SettlerProgress, Stance, writeEquipSlot } =
+  components;
 
 const FULL_PCT = 100;
 
@@ -30,6 +31,14 @@ export function practise(sim: Simulation, e: Entity, points: number): void {
   sim.world
     .mut(e, SettlerProgress)
     .experience.set(systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.fightUnitsOfPoints(points));
+}
+
+/** Give `e` the full experience of his trade on every track it has. */
+export function masterTrade(sim: Simulation, e: Entity): void {
+  const { jobType } = sim.world.get(e, Settler);
+  const tracks = sim.content.jobExperience.filter((track) => track.jobType === jobType);
+  const full = new Map(tracks.map((track) => [track.typeId, systems.EXPERIENCE_MASTERY_XP]));
+  sim.world.mut(e, SettlerProgress).skill = full;
 }
 
 /** Make `e` a target: it stands where it is put, takes the blows and never strikes back. */

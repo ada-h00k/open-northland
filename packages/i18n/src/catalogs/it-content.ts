@@ -1381,6 +1381,11 @@ export const itContent = {
       summary:
         "Due estrattori si incamminano verso una foresta - quello con le scarpe è visibilmente più veloce, e le scarpe si consumano lungo la strada; un mugnaio con attrezzi di ferro macina 5 unità di grano con un bonus di produzione, e i coloni bevono da soli le pozioni quando fame o fatica si fanno sentire, e si fermano a bere l'idromele quando una barra scende al livello dell'idromele, il che le rallenta entrambe.",
     },
+    'novices-and-masters': {
+      title: 'Principianti e maestri',
+      summary:
+        "Nel campo a ovest lavorano un trasportatore e un estrattore senza esperienza, in quello a est maestri degli stessi mestieri, con lo stesso lavoro davanti. Il trasportatore maestro dal secondo viaggio porta due pietre alla volta, l'estrattore maestro abbatte gli alberi al doppio della velocità. Selezionane uno per vedere i suoi punti, la percentuale e che cosa danno.",
+    },
     parchment: {
       title: 'Pergamena',
       summary:

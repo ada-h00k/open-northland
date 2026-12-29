@@ -1372,6 +1372,11 @@ export const enContent = {
       summary:
         'Two extractors trek to a forest - the shod one visibly faster, its shoes wearing down on the road; an iron-tooled miller grinds 5 wheat with a production bonus, and settlers drink their potions by themselves when hunger or fatigue presses, and stop to drink their mead once a bar falls to the mead level, which slows both.',
     },
+    'novices-and-masters': {
+      title: 'Novices and masters',
+      summary:
+        'A carrier and an Extractor who have learned nothing work in the west camp, masters of the same trades in the east one, with the same work before them. The master carrier brings two pieces of stone a trip from his second trip on, the master Extractor fells twice as fast. Select any of them for his points, percent and what they give.',
+    },
     parchment: {
       title: 'Parchment',
       summary:

@@ -1368,6 +1368,11 @@ export const plContent = {
       summary:
         'Dwaj zbieracze maszerują do lasu - ten w butach wyraźnie szybciej, a buty zużywają się w drodze; młynarz z żelaznym narzędziem miele 5 pszenicy z premią do produkcji, a osadnicy sami piją mikstury, gdy dopada ich głód lub zmęczenie, i zatrzymują się na łyk miodu, gdy jeden z pasków spadnie do poziomu picia miodu, co spowalnia jedno i drugie.',
     },
+    'novices-and-masters': {
+      title: 'Nowicjusze i mistrzowie',
+      summary:
+        'W zachodnim obozie pracują Tragarz i Zbieracz bez doświadczenia, we wschodnim mistrzowie tych samych zawodów, a pracy mają tyle samo. Mistrz Tragarz od drugiego kursu nosi po dwa kamienie, mistrz Zbieracz ścina drzewa dwa razy szybciej. Zaznacz któregoś, żeby zobaczyć jego punkty, procent i to, co dają.',
+    },
     parchment: {
       title: 'Pergamin',
       summary:

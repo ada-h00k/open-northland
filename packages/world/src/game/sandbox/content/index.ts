@@ -2,7 +2,7 @@ import { SANDBOX_SPECIES } from '@open-northland/content/catalog/creatures';
 import { WHEAT_WORK_REPEATS } from '@open-northland/content/catalog/farming';
 import { HUNTER_GENERAL_XP_TRACK } from '@open-northland/content/catalog/hunting';
 import { JOB_FARMER_SLOT } from '@open-northland/content/catalog/ids/index';
-import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
+import { JOB_CARRIER, JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
 import type { GoodRef } from '@open-northland/content/settler-gfx/index';
 import { type ContentSet, IR_VERSION, PERSONAL_NAMES, parseContentSet } from '@open-northland/data';
 import { buildSandboxBuildings } from '../building-set.js';
@@ -50,6 +50,15 @@ const COLLECTOR_GENERAL_XP_TRACK = {
   experienceFactor: 100,
 } as const;
 
+/** Source basis: extracted `humanjobexperiencetypes.ini` type 62. */
+const CARRIER_GENERAL_XP_TRACK = {
+  typeId: 62,
+  id: 'carrier_general',
+  name: 'carrier general',
+  jobType: JOB_CARRIER,
+  experienceFactor: 50,
+} as const;
+
 /** The goods rows are built loosely typed; the vehicle holds key on their `typeId`. */
 function hasTypeId(row: object): row is { readonly typeId: number } {
   return typeof (row as { typeId?: unknown }).typeId === 'number';
@@ -83,7 +92,12 @@ export function sandboxContent(map?: TerrainTypeIds, extras: SandboxContentExtra
     species: SANDBOX_SPECIES,
     personalNames: PERSONAL_NAMES.filter((pool) => tribes.has(pool.tribe)),
     animals: buildSandboxAnimals(),
-    jobExperience: [COLLECTOR_GENERAL_XP_TRACK, HUNTER_GENERAL_XP_TRACK, FARMER_GENERAL_XP_TRACK],
+    jobExperience: [
+      COLLECTOR_GENERAL_XP_TRACK,
+      HUNTER_GENERAL_XP_TRACK,
+      FARMER_GENERAL_XP_TRACK,
+      CARRIER_GENERAL_XP_TRACK,
+    ],
     atomicAnimations: buildSandboxAtomicAnimations(),
   });
 }
