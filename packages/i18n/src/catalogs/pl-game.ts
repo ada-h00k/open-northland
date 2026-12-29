@@ -1789,7 +1789,7 @@ export const plGame = {
         tip: 'Rekrut bierze zbroję od lewej do prawej: pierwszą, która jest w magazynie. Gdy żadnej nie ma, idzie bez zbroi.',
       },
       experienceLimit: {
-        label: 'Do doświadczenia',
+        label: 'Limit doświadczenia',
         tip: 'Pracownik lub żołnierz z takim doświadczeniem nie dostaje już Pergaminu. Przy 100 dostaje go każdy, kto może się jeszcze czegoś nauczyć.',
       },
       draughtLine: {

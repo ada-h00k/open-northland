@@ -1812,7 +1812,7 @@ export const enGame = {
         tip: 'A recruit takes the armour from left to right: the first one in stock. With none in stock he goes without.',
       },
       experienceLimit: {
-        label: 'Up to experience',
+        label: 'Experience limit',
         tip: 'A worker or soldier with this much experience gets no more Parchment. At 100 everyone who can still learn gets one.',
       },
       draughtLine: {

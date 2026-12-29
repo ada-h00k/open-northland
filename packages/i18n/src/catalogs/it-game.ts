@@ -1832,7 +1832,7 @@ export const itGame = {
         tip: "Una recluta prende le armature da sinistra a destra: la prima disponibile in magazzino. Se non ce n'è nessuna, ne resta senza.",
       },
       experienceLimit: {
-        label: 'Fino a esperienza',
+        label: 'Limite di esperienza',
         tip: 'Un lavoratore o un soldato con questa esperienza non riceve più Pergamene. A 100 la riceve chiunque possa ancora imparare.',
       },
       draughtLine: {
