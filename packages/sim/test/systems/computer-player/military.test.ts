@@ -57,6 +57,7 @@ import {
   WAVE_MIN_SOLDIERS,
 } from '../../../src/systems/computer-player/index.js';
 import { campaignOf } from '../../../src/systems/computer-player/military/campaign.js';
+import { endMarch } from '../../../src/systems/computer-player/military/march/index.js';
 import { ordersFor } from '../../../src/systems/computer-player/strategy/military.js';
 import { dynamicBlockOverlay } from '../../../src/systems/footprint/index.js';
 import type { SystemContext } from '../../../src/systems/index.js';
@@ -574,6 +575,26 @@ describe('military module - the campaign', () => {
     };
     expect(setsOut(BALANCED_WAVE - 1)).toBe(false);
     expect(setsOut(BALANCED_WAVE)).toBe(true);
+  });
+
+  it('goes on in a town whose first house fell, at a price no new wave would set out at', () => {
+    const sim = bandSim(BALANCED_WAVE);
+    holdPosture(sim, 'balanced', 'attack');
+    run(sim);
+    const barracks = buildingOfType(sim, BARRACKS_TYPE, SEAT);
+    place(sim, TOWER_TYPE, { x: FOE_HQ.x - 20, y: FOE_HQ.y }, FOE);
+    const first = buildingOfType(sim, TOWER_TYPE, FOE);
+    sim.world.mut(barracks, WaveMarch).target = first;
+    sim.world.mut(barracks, WaveMarch).gatherAt = null;
+
+    spawn(sim, (2 * BALANCED_WAVE) / 3, { x: FOE_HQ.x, y: FOE_HQ.y + 8 }, SPEARMAN, FOE);
+    sim.world.destroy(first);
+    run(sim);
+    expect(sim.world.tryGet(barracks, WaveMarch)?.target).toBe(buildingOfType(sim, HQ_TYPE, FOE));
+
+    endMarch(sim.world, barracks);
+    run(sim, EAGER_SEED, WAVE_GATHER_TICKS);
+    expect(sim.world.has(barracks, WaveMarch)).toBe(false);
   });
 
   it('leaves archers by the tower, but for a wave that cannot set out without them', () => {

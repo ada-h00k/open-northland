@@ -8,17 +8,18 @@ import {
   Settler,
   Vehicle,
 } from '../../../components/index.js';
-import { TICKS_PER_MINUTE } from '../../../core/loop.js';
+import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
 import { everySettlerOf } from '../../ai-shared/home-roster.js';
 import { threatWatchNodes } from '../../ai-shared/military/defence/index.js';
-import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
+import { anchorCentroid, anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import { SHELTER_SHOT_PERIOD_TICKS } from '../../conflict/shelter-fire.js';
 import { armedWith, vehicleWeapon } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
 import {
+  buildingCombatClass,
   houseBow,
   houseHitpointsOf,
   houseNationOf,
@@ -35,11 +36,10 @@ import { knownDefendingPoints, ownArmyPoints } from './enemy-strength.js';
 import { COUNTED_ONCE, meanBodyDamage, postedBowRate, razeRate, unitPoints } from './points.js';
 
 // What storming a town costs a wave. Its soldiers fight by the square law the points are made for
-// (`points.ts`); its houses in defence mode shoot from cover until they are razed, so a small wave dies
-// under them having felled nothing, while one twice its size loses a quarter as large a share. Rates are a
-// minute's damage. Approximation: the town's people fill its shelters evenly, every shot hits, and all of the
-// town's fire lasts until its last house falls. Against one house with 10 to 30 people inside, storms by 12 to 50
-// men lost what this says or down to a third of it (measured).
+// (`points.ts`), all of its houses in reach shooting on meanwhile, and then the houses fall one after another. So
+// forty men die to the last where sixty raze the town and bring most of their number home. Rates are a minute's
+// damage. Approximation: the town's people fill its shelters evenly. Fitted to 1100 storms by 20 to 100 men of up
+// to three houses and 35 soldiers: of those priced from 800 to 1000 four in five won, of those up to 1500 a third.
 
 /** What the men sent in bring. */
 export interface AssaultForce {
@@ -47,6 +47,8 @@ export interface AssaultForce {
   readonly hitpoints: number;
   /** Their damage a minute on a house. */
   readonly razing: number;
+  /** The middle of where they stand, null for nobody. */
+  readonly at: HalfCellNode | null;
 }
 
 /** A house of the enemy's that shoots in defence mode, as the seat believes it stands. */
@@ -70,13 +72,31 @@ export interface TownDefence {
 }
 
 const PERMILLE = 1000;
+const PERCENT = 100;
+
+/** The part of its nominal damage a house's fire lands: arrows miss, and mail stops some (fitted). */
+const FIRE_LANDED_PCT = 40;
+
+/** How long the men stand under the fire of a town's houses on the way to each of them (fitted). */
+const APPROACH_TICKS = 9 * TICKS_PER_SECOND;
+const APPROACH_PERMILLE = Math.floor((PERMILLE * APPROACH_TICKS) / TICKS_PER_MINUTE);
+
+/** How long they stand under all of it while they fight a field army of their own strength, a weaker one its share
+ *  of that (fitted). */
+const FIELD_FIGHT_TICKS = 72 * TICKS_PER_SECOND;
+const FIELD_FIGHT_PERMILLE = Math.floor((PERMILLE * FIELD_FIGHT_TICKS) / TICKS_PER_MINUTE);
+
+/** The archers a town posts on a tower as an army comes, while it has them (observed: nobody stands there before),
+ *  and the part of its men who are archers (authored). */
+const TOWER_CREW = 5;
+const ARCHERS_PCT = 40;
 
 /** The ceiling of a ratio, far past any assault a seat sets out on: the product of two stays an exact
  *  integer. */
 const MOST_PERMILLE = 10_000_000;
 
-/** How far the men storming a target spread round it, in map points (authored): a stronghold that reaches
- *  no farther than the target's edge still shoots at them. */
+/** How far a wave spreads round its way and its target, in map points (authored): a stronghold that reaches
+ *  no farther than the edge of it still shoots at it. */
 const ASSAULT_SPREAD_HEX = 8;
 
 /** What `men` bring, and the `catapults` that go with them, which raze but win no field. */
@@ -100,7 +120,7 @@ export function assaultForceOf(
     const weapon = vehicle === undefined ? undefined : vehicleWeapon(ctx, vehicle)?.weapon;
     if (weapon !== undefined) razing += razeRate(ctx.content, weapon);
   }
-  return { points, hitpoints, razing };
+  return { points, hitpoints, razing, at: anchorCentroid(world, men) };
 }
 
 /** The {@link TownDefence} `seat` believes `owner` has. A stronghold out of sight counts as the house of its
@@ -122,7 +142,12 @@ export function believedTownDefence(
     posted.set(b.entity, b.posted);
     postedPoints += b.postedPoints;
   }
-  const found: (Omit<Stronghold, 'fire'> & { nation: number | undefined; room: number; men: number })[] = [];
+  const found: (Omit<Stronghold, 'fire'> & {
+    nation: number | undefined;
+    tower: boolean;
+    room: number;
+    men: number;
+  })[] = [];
   let room = 0;
   const add = (entity: Entity, type: number, tribe: number | undefined, at: HalfCellNode, pool: number) => {
     const shelter = shelterCapacityOf(content, type);
@@ -134,6 +159,7 @@ export function believedTownDefence(
       reach: threatWatchNodes(ctx, tribe),
       hitpoints: pool,
       nation: tribe,
+      tower: buildingCombatClass(ctx, type) === 'tower',
       room: shelter,
       men,
     });
@@ -153,12 +179,6 @@ export function believedTownDefence(
         : houseHitpointsOf(content, placingHouse(content, b.buildingType, nation));
     add(b.entity, b.buildingType, nation, { hx: b.hx, hy: b.hy }, pool ?? 0);
   }
-  const people = Math.min(room, believedShelterers(world, ctx, seat, owner));
-  const strongholds = found.map((house): Stronghold => {
-    const inside = Math.ceil((house.room * people) / room);
-    const fire = shelterRate(content, house.nation, inside) + house.men * postedBowRate(content);
-    return { at: house.at, reach: house.reach, hitpoints: house.hitpoints, fire };
-  });
   const unseen = remembered.filter(
     (b) => b.seenAt === NEVER_SEEN || ctx.tick - b.seenAt > TOWN_SEEN_TICKS,
   ).length;
@@ -172,7 +192,25 @@ export function believedTownDefence(
   const peak = Math.max(known, rememberedFighterPeak(world, seat, owner) ?? 0);
   const inField = Math.max(0, peak - postedPoints);
   const fieldPoints = Math.floor((known * inField) / Math.max(1, peak));
-  return { fieldPoints, expectedPoints: Math.max(fieldPoints, expected), strongholds };
+  const expectedPoints = Math.max(fieldPoints, expected);
+  const people = Math.min(room, believedShelterers(world, ctx, seat, owner));
+  const crew = expects ? towerCrew(world, ctx, seat, expectedPoints, found.filter((h) => h.tower).length) : 0;
+  const strongholds = found.map((house): Stronghold => {
+    const inside = Math.ceil((house.room * people) / room);
+    const posted = house.tower ? Math.max(house.men, crew) : house.men;
+    const fire = shelterRate(content, house.nation, inside) + posted * postedBowRate(content);
+    return { at: house.at, reach: house.reach, hitpoints: house.hitpoints, fire };
+  });
+  return { fieldPoints, expectedPoints, strongholds };
+}
+
+/** How many archers a town whose army is worth `points` posts on each of its `towers`, its men taken for as good as
+ *  `seat`'s own. */
+function towerCrew(world: World, ctx: SystemContext, seat: number, points: number, towers: number): number {
+  const own = ownArmyPoints(world, ctx, seat);
+  if (towers === 0 || own.points === 0) return 0;
+  const archers = Math.floor((points * own.men * ARCHERS_PCT) / (own.points * PERCENT));
+  return Math.min(TOWER_CREW, Math.floor(archers / towers));
 }
 
 /** How long a house of his the seat has seen vouches for the men about it (authored): as long as an army a
@@ -185,7 +223,6 @@ const TOWN_SEEN_TICKS = minutesToTicks(10);
 const ARMY_PCT_AT_PEACE_END = 18;
 const ARMY_PCT_PER_TEN_MINUTES = 6;
 const MOST_ARMY_PCT = 60;
-const PERCENT = 100;
 
 /**
  * The points `seat` expects `owner` to have in the field although it has not seen them: the soldiers a town of
@@ -242,8 +279,9 @@ export function shelterRate(content: ContentSet, nation: number | undefined, peo
  * How dearly `force` takes what stands at `target` from a town of `fieldPoints` and `strongholds`, in
  * permille: 1000 is a force spent to the last man as the last defender falls, and a force charged `c` keeps
  * about `sqrt(1 - c / 1000)` of its men.
- * The strongholds whose bows reach the target are what it storms. `edge` scales the field army it has to be
- * ready for. Infinite for a force of nobody.
+ * The strongholds whose bows reach the target or the way there are what it storms once the field is won, the one
+ * that shoots most first, and each shoots until it falls. `edge` scales the field army it has to be ready for.
+ * Infinite for a force of nobody.
  */
 export function assaultCost(
   force: AssaultForce,
@@ -256,17 +294,34 @@ export function assaultCost(
   const field = Math.floor((fieldPoints * edge.num) / edge.den);
   const outmatch = permilleOf(field, force.points);
   const onField = Math.floor((outmatch * outmatch) / PERMILLE);
-  let fire = 0;
-  let hitpoints = 0;
-  for (const house of strongholds) {
-    if (hexDistance(house.at, target) > house.reach + ASSAULT_SPREAD_HEX) continue;
-    fire += house.fire;
-    hitpoints += house.hitpoints;
+  const stormed = strongholds
+    .filter((house) => shootsOnTheWay(house, force.at ?? target, target))
+    .sort((a, b) => b.fire - a.fire);
+  let shooting = stormed.reduce((sum, house) => sum + house.fire, 0);
+  const landed = (minutes: number): number =>
+    Math.floor((Math.floor((shooting * FIRE_LANDED_PCT) / PERCENT) * minutes) / PERMILLE);
+  let damage = landed(Math.floor((outmatch * FIELD_FIGHT_PERMILLE) / PERMILLE));
+  for (const house of stormed) {
+    damage += landed(permilleOf(house.hitpoints, force.razing) + APPROACH_PERMILLE);
+    shooting -= house.fire;
   }
-  // `n` men of `h` hitpoints razing `d` each lose `fire / h` a minute until `hitpoints` are down: the square
-  // law of a line shot at from cover, a draw at `n * n * h * d = 2 * fire * hitpoints`.
-  const works = 2 * permilleOf(fire, force.razing) * permilleOf(hitpoints, force.hitpoints);
-  return onField + Math.floor(works / PERMILLE);
+  // Men who lose the part `x` of their hitpoints under fire they cannot answer are left with `1 - x` of their
+  // strength, which the square law puts at a cost of `2x` while it is small.
+  return onField + 2 * permilleOf(damage, force.hitpoints);
+}
+
+/** Whether the bows of `house` reach the straight way from `from`, where a wave stands, to `target`: one sent past
+ *  the front of a town at a house behind it stopped and died at the front (observed). */
+function shootsOnTheWay(house: Stronghold, from: HalfCellNode, target: HalfCellNode): boolean {
+  const dx = target.hx - from.hx;
+  const dy = target.hy - from.hy;
+  const along = (house.at.hx - from.hx) * dx + (house.at.hy - from.hy) * dy;
+  const length = dx * dx + dy * dy;
+  // Integers divided once and truncated: exact, and so the same on every machine.
+  const part = (span: number): number =>
+    along <= 0 ? 0 : along >= length ? span : Math.trunc((span * along) / length);
+  const nearest = { hx: from.hx + part(dx), hy: from.hy + part(dy) };
+  return hexDistance(house.at, nearest) <= house.reach + ASSAULT_SPREAD_HEX;
 }
 
 /** `part` in permille of `whole`, up to {@link MOST_PERMILLE}: both integers, so the quotient floors

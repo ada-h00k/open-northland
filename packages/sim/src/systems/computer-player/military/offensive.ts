@@ -134,11 +134,14 @@ export function runOffensive(
     objective: objective.node,
   });
   const costFor = assaultCosts(world, ctx, terrain, player, barracks, assault.countsHouses);
+  const ownMen = ownArmyPoints(world, ctx, player, armourWaiting).men;
+  // An army at its cap grows no further by waiting, so it goes in at a higher price.
+  const limit = ownMen >= armyProfile.cap ? Math.max(costLimit, assault.fullArmyCostLimit) : costLimit;
+  // A seat that prices a town whole goes by that price; the others by the edge their plan wants over his army.
+  const edge = musterShare === null ? launchRatio : PARITY;
   const affordable = (
     men: readonly Entity[],
     catapults: readonly Entity[],
-    limit: number,
-    edge: Share,
     only?: Entity,
   ): CampaignObjective | null => {
     const cost = costFor(men, catapults, edge, true);
@@ -149,12 +152,14 @@ export function runOffensive(
   if (marchers.length === 0) endMarch(world, barracks);
   else {
     const { target, catapults } = world.get(barracks, WaveMarch);
-    // The edge a plan wants over the enemy is for setting out; a wave of the whole army fights on from parity.
-    const edge = musterShare !== null && launchRatio.num > launchRatio.den ? PARITY : launchRatio;
     const cost = costFor(marchers, catapults, edge);
+    const bearable = (o: CampaignObjective): boolean => cost(o) < assault.retreatCost;
+    // Once its objective has fallen a wave of the whole army goes on to any it can bear: it is there, and only a
+    // new wave has to pay the way in again.
     const pursued =
-      campaign.objective((o) => o.entity === target && cost(o) < assault.retreatCost) ??
-      affordable(marchers, catapults, costLimit, edge);
+      campaign.objective((o) => o.entity === target && bearable(o)) ??
+      affordable(marchers, catapults) ??
+      (musterShare === null ? null : campaign.objective(bearable));
     if (pursued === null) {
       endMarch(world, barracks);
       const recalled = marchers.filter((e) => !onGearErrand(world, e));
@@ -169,13 +174,10 @@ export function runOffensive(
   const gathering = marchOn.active ? army : [...army, ...wave].sort((a, b) => a - b);
   const doorSide = terrain.componentOf(home);
   const onDoorSide = (e: Entity): boolean => terrain.componentOf(entityNode(world, terrain, e)) === doorSide;
-  const ownMen = ownArmyPoints(world, ctx, player, armourWaiting).men;
-  // An army at its cap grows no further by waiting, so it goes in at a higher price.
-  const limit = ownMen >= armyProfile.cap ? Math.max(costLimit, assault.fullArmyCostLimit) : costLimit;
   const train = siegeTrainAt(world, ctx, player, nodeOf(terrain, home));
   const setsOut = (men: readonly Entity[]): boolean => {
     const callable = men.filter(onDoorSide);
-    return callable.length >= orders.waveMen && affordable(callable, train, limit, launchRatio) !== null;
+    return callable.length >= orders.waveMen && affordable(callable, train) !== null;
   };
   const kept = homeGuardOf(world, ctx, terrain, player, goal.owner, gathering, ground.enemyGround);
   const others = kept.men.size === 0 ? gathering : gathering.filter((e) => !kept.men.has(e));
@@ -216,7 +218,7 @@ export function runOffensive(
   const chosen =
     callable.length < orders.waveMen || (marchOn.active && reinforced === null)
       ? null
-      : affordable(callable, train, limit, launchRatio, reinforced ?? undefined);
+      : affordable(callable, train, reinforced ?? undefined);
   const review: WaveReview = {
     army: callableMix,
     formed: wavers.length,
