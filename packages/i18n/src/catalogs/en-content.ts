@@ -117,7 +117,7 @@ export const enContent = {
     work_hunter_hut:
       'A building only the Franks have. They were excellent hunters, and it gives them endless game for meat and leather, so they can play without a Cattle Farm.',
     work_pyramid:
-      'The Pyramid of Set is the last building of the Egyptians, and a player may have only one. Its priests burn oil and charge the Wrath of Set. A full charge calls a sandstorm that slows the walk and the attacks of every fighter in a wide area, our own too. It strikes only where one of our fighters stands nearby.',
+      'The Pyramid of Set is the last building of the Egyptians, and a player may have only one. Its priest burns oil and charges the Wrath of Set. A full charge calls a sandstorm that slows the walk and the attacks of the fighters in a wide area, our own less than the others. It strikes only where one of our fighters stands nearby, and moves on, away from the pyramid.',
   },
   /** The Knowledge description of each good the pack's help text does not cover, by good slug. */
   goodHelp: {
@@ -1379,7 +1379,7 @@ export const enContent = {
     sandstorm: {
       title: 'Sandstorm',
       summary:
-        'Two equal fights. A sandstorm lies over the west one: its fighters walk and strike at half pace and lose far less health. With the full game data a charged Pyramid of Set stands to the south, so another storm can be called from Actions.',
+        'Two equal fights. A sandstorm lies over the west one: its fighters walk and strike more slowly and lose far less health, and the storm slowly moves away from the pyramid. With the full game data a charged Pyramid of Set stands to the south, so another storm can be called from Actions.',
       stages: { fights: 'Fights', pyramid: 'Pyramid' },
     },
     'healing-balm': {

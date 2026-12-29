@@ -11,12 +11,21 @@ const FIRST_WIND = 0.25;
 /** A storm drawn in full right to its edge would end in a hard line. */
 const WIDEST_CORE = 0.9;
 
+interface StormNode {
+  readonly hx: number;
+  readonly hy: number;
+}
+
 /** One sandstorm as it is drawn. */
 export interface DrawnSandstorm {
   readonly id: number;
-  /** Its centre, a half-cell node. */
+  /** The half-cell node nearest its centre. */
   readonly hx: number;
   readonly hy: number;
+  /** The nodes it drifts between, and the share of the way its centre has gone. */
+  readonly from: StormNode;
+  readonly to: StormNode;
+  readonly gone: number;
   /** Map points (hex distance). */
   readonly radius: number;
   /** The share of the radius it holds in full; from there it thins out to nothing at the radius. */
@@ -31,6 +40,8 @@ export interface DrawnSandstorm {
 interface StormState {
   readonly hx?: unknown;
   readonly hy?: unknown;
+  readonly toHx?: unknown;
+  readonly toHy?: unknown;
   readonly radius?: unknown;
   readonly coreRadius?: unknown;
   readonly startedAt?: unknown;
@@ -46,11 +57,13 @@ function windBlown(age: number, gather: number): number {
 }
 
 function stormOf(entity: EntitySnapshot, renderTime: number): DrawnSandstorm | null {
-  const { hx, hy, radius, coreRadius, startedAt, fullAt, until } = (entity.components.Sandstorm ??
+  const { hx, hy, toHx, toHy, radius, coreRadius, startedAt, fullAt, until } = (entity.components.Sandstorm ??
     {}) as StormState;
   if (
     typeof hx !== 'number' ||
     typeof hy !== 'number' ||
+    typeof toHx !== 'number' ||
+    typeof toHy !== 'number' ||
     typeof radius !== 'number' ||
     typeof coreRadius !== 'number' ||
     typeof startedAt !== 'number' ||
@@ -61,10 +74,15 @@ function stormOf(entity: EntitySnapshot, renderTime: number): DrawnSandstorm | n
   const age = renderTime - startedAt;
   const gather = fullAt - startedAt;
   const left = (until - renderTime) / (STORM_SETTLE_SECONDS * TICKS_PER_SECOND);
+  // The sim's own path (`stormCentreAt`), between its ticks too.
+  const gone = until > fullAt ? Math.min(1, Math.max(0, renderTime - fullAt) / (until - fullAt)) : 0;
   return {
     id: entity.id,
-    hx,
-    hy,
+    hx: Math.round(lerp(hx, toHx, gone)),
+    hy: Math.round(lerp(hy, toHy, gone)),
+    from: { hx, hy },
+    to: { hx: toHx, hy: toHy },
+    gone,
     radius,
     core: Math.min(WIDEST_CORE, coreRadius / radius),
     blown: windBlown(age, gather) / TICKS_PER_SECOND,
@@ -95,10 +113,10 @@ const SAND_ALPHA_UNDER_WEATHER: SandAlpha = { ground: 0.6, air: 0.35 };
 /** The {@link SandAlpha} of `storm` while the weather blows the sand of `weatherStorms`: a storm the weather
  *  leaves out, as one whose centre lies out of sight, keeps its full own. */
 export function sandAlphaOf(
-  storm: Pick<DrawnSandstorm, 'hx' | 'hy'>,
+  storm: Pick<DrawnSandstorm, 'id'>,
   weatherStorms: readonly StormSand[],
 ): SandAlpha {
-  const blown = weatherStorms.find(({ hx, hy }) => hx === storm.hx && hy === storm.hy)?.strength ?? 0;
+  const blown = weatherStorms.find(({ id }) => id === storm.id)?.strength ?? 0;
   return {
     ground: lerp(SAND_ALPHA.ground, SAND_ALPHA_UNDER_WEATHER.ground, blown),
     air: lerp(SAND_ALPHA.air, SAND_ALPHA_UNDER_WEATHER.air, blown),
@@ -119,11 +137,16 @@ const HEX_WIDTH_SHARE = Math.sqrt(3) / 2;
 const NODE_ROW_PX = TILE_HALF_H / 2;
 
 /** The largest ellipse inside a storm's reach, so the picture never covers ground the storm does not. */
-export function stormEllipse(storm: Pick<DrawnSandstorm, 'hx' | 'hy' | 'radius'>): StormEllipse {
+export function stormEllipse({
+  from,
+  to,
+  gone,
+  radius,
+}: Pick<DrawnSandstorm, 'from' | 'to' | 'gone' | 'radius'>): StormEllipse {
   return {
-    x: halfCellToScreenX(storm.hx, storm.hy),
-    y: halfCellToScreenY(storm.hy),
-    radiusX: storm.radius * TILE_HALF_W * HEX_WIDTH_SHARE,
-    radiusY: storm.radius * NODE_ROW_PX,
+    x: lerp(halfCellToScreenX(from.hx, from.hy), halfCellToScreenX(to.hx, to.hy), gone),
+    y: lerp(halfCellToScreenY(from.hy), halfCellToScreenY(to.hy), gone),
+    radiusX: radius * TILE_HALF_W * HEX_WIDTH_SHARE,
+    radiusY: radius * NODE_ROW_PX,
   };
 }

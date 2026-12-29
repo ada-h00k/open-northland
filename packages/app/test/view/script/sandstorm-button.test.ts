@@ -22,6 +22,8 @@ const content = {
         walkPacePct: 50,
         attackPacePct: 50,
         shotLossPct: 50,
+        driftPoints: 0,
+        ownLossPct: 100,
       },
     },
   ],

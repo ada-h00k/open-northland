@@ -48,6 +48,8 @@ const POWER: SandstormPower = {
   walkPacePct: 50,
   attackPacePct: 50,
   shotLossPct: 50,
+  driftPoints: 0,
+  ownLossPct: 100,
 };
 
 function stormContent(): ContentSet {
@@ -119,6 +121,8 @@ it('keeps it while another storm blows there', () => {
     player: RIVAL,
     hx: BATTLE + POWER.radius,
     hy: ROW,
+    toHx: BATTLE + POWER.radius,
+    toHy: ROW,
     startedAt: 0,
     fullAt: 0,
     until: 100,
@@ -127,6 +131,7 @@ it('keeps it while another storm blows there', () => {
     walkPacePct: 50,
     attackPacePct: 50,
     shotLossPct: 50,
+    ownLossPct: 100,
   });
   expect(orders(fight)).toEqual([]);
 });

@@ -459,7 +459,7 @@ export const itKnowledge = {
             'Le case comuni in Egitto erano di mattoni essiccati, non di pietra, perciò gli edifici egizi sono facili da abbattere. Lascia una parte dell’esercito a difendere l’insediamento.',
             'La fanteria egizia combatteva soprattutto con le lance, perciò con la Lancia di legno e la Lancia di ferro gli Egizi attaccano più in fretta degli altri. Possono avvelenare le armi con il Veleno, e il nemico colpito continua a perdere salute per qualche secondo. Dai ai feriti il Balsamo curativo, che ridà a poco a poco gran parte della salute.',
             'Come i Saraceni, non hanno né Distilleria né Idromele. Nell’Essiccatoio producono invece le Spezie, che a ogni pasto danno Energia e Resistenza in più.',
-            'A fine partita possono costruire la [[article:pyramid|Piramide di Seth]], dove i Sacerdoti bruciano Olio per evocare una tempesta di sabbia. Rallenta tutti i combattenti nel suo raggio, così lo scontro dura di più e Veleno e Balsamo curativo hanno il tempo di agire.',
+            'A fine partita possono costruire la [[article:pyramid|Piramide di Seth]], dove un Sacerdote brucia Olio per evocare una tempesta di sabbia. Rallenta i combattenti nel suo raggio, gli altri più dei propri, così lo scontro dura di più e Veleno e Balsamo curativo hanno il tempo di agire.',
           ],
         },
       },

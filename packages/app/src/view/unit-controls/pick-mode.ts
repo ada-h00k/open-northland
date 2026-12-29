@@ -1,4 +1,5 @@
 import type { UiCue } from '@open-northland/audio';
+import type { SandstormPower } from '@open-northland/data';
 import { diag } from '@open-northland/platform/log';
 import type { RangeRing, TargetMark } from '@open-northland/render';
 import {
@@ -6,6 +7,7 @@ import {
   entitiesWith,
   entityById,
   MAX_UNIT_ORDER_MEMBERS,
+  systems,
   type WorldSnapshot,
 } from '@open-northland/sim';
 import { ownerPlayerOf } from '@open-northland/world/game/snapshot/index';
@@ -40,16 +42,15 @@ export type PickMode =
   | { readonly kind: SpotPickKind; readonly units: readonly number[] }
   /** A barracks' rally flag: the next click on the ground plants it there. */
   | { readonly kind: 'rally-point'; readonly building: number }
-  /** The sandstorm `building` has charged: the next click on the ground calls it there, `radius` map points
-   *  wide, and one with no fighter of `player` within `callRadius` of it leaves the storm armed. It takes a
-   *  charge of `chargeFull`. */
+  /** The sandstorm `building`, which stands on `house`, has charged: the next click on the ground calls it
+   *  there, and one with no fighter of `player` within the power's `callRadius` of it leaves the storm
+   *  armed. */
   | {
       readonly kind: 'sandstorm';
       readonly building: number;
       readonly player: number;
-      readonly chargeFull: number;
-      readonly radius: number;
-      readonly callRadius: number;
+      readonly house: { readonly hx: number; readonly hy: number };
+      readonly power: SandstormPower;
     }
   | { readonly kind: MarchPickKind; readonly units: readonly number[]; readonly vehicles: readonly number[] }
   | { readonly kind: StrikePickKind; readonly units: readonly number[] }
@@ -306,8 +307,8 @@ export interface PickModeController {
   flagActive(): boolean;
   /** The barracks rally-point pick is armed, so the rally banner follows the cursor. */
   rallyActive(): boolean;
-  /** The reach of the armed sandstorm for a press at the client point, and the circle one of the caller's
-   *  fighters has to stand in; none while no storm is armed. */
+  /** The reach of the armed sandstorm for a press at the client point, the circle one of the caller's
+   *  fighters has to stand in, and the storm's core where its drift ends with an arrow to it; none while no storm is armed. */
   stormRings(clientX: number, clientY: number): readonly RangeRing[];
   /** Non-null when the armed mode took the press: it resolved or cancelled it, so the caller must not fall
    *  through to selection or an order. */
@@ -879,7 +880,7 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
       deps.snapshot(),
       mode.player,
       { hx: target.col, hy: target.row },
-      mode.callRadius,
+      mode.power.callRadius,
     );
 
   return {
@@ -894,16 +895,18 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
     rallyActive: () => pickMode?.kind === 'rally-point',
     stormRings: (clientX, clientY) => {
       if (pickMode?.kind !== 'sandstorm') return [];
+      const { building, house, power } = pickMode;
       const target = clampedNode(clientX, clientY);
-      const centre = {
-        entity: pickMode.building,
-        at: { hx: target.col, hy: target.row },
-        metric: 'hex',
-      } as const;
+      const at = { hx: target.col, hy: target.row };
+      const { width, height } = nodeBounds(deps.mapSize);
+      const onMap = (hx: number, hy: number): boolean => hx >= 0 && hy >= 0 && hx < width && hy < height;
+      const end = systems.stormDriftEnd(house, at, power.driftPoints, onMap);
+      const ring = { entity: building, metric: 'hex' } as const;
       const kind = stormFits(pickMode, target) ? 'stormCall' : 'stormRefused';
       return [
-        { ...centre, radiusNodes: pickMode.radius, kind: 'stormReach' },
-        { ...centre, radiusNodes: pickMode.callRadius, kind },
+        { ...ring, at, radiusNodes: power.radius, kind: 'stormReach' },
+        { ...ring, at, radiusNodes: power.callRadius, kind },
+        { ...ring, at: end, from: at, radiusNodes: power.coreRadius, kind: 'stormEnd' },
       ];
     },
     handleMouseDown,

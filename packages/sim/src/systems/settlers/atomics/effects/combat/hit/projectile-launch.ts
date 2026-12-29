@@ -5,6 +5,7 @@ import {
   FULL_PACE_PCT,
   Health,
   Owner,
+  ownerOf,
   Palisade,
   Position,
   Projectile,
@@ -176,7 +177,8 @@ function settlerAim(
         personalFightPoints(experience) + (weapon.aimBonusPct ?? 0),
         tiredAimMalus(tirednessOf(world, shooter)),
       ) + extraSpread;
-  const blown = blownSpread(world, ctx, nodeAt(terrain, from), nodeAt(terrain, mark), distance);
+  const player = ownerOf(world, shooter);
+  const blown = blownSpread(world, ctx, player, nodeAt(terrain, from), nodeAt(terrain, mark), distance);
   const spread = Math.max(own, blown);
   if (spread === 0) return aim;
   const landing = scatteredNode(ctx, terrain, mark, spread);

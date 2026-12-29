@@ -566,6 +566,18 @@ const stormBatch = (base: KnowledgeBase) => {
   return recipe === undefined || units === undefined ? undefined : { recipe, units };
 };
 
+/** How much of a pace the storm takes in its core, in percent. */
+const stormSlowedPct = (base: KnowledgeBase, pace: 'walkPacePct' | 'attackPacePct'): number | undefined => {
+  const pct = stormPower(base)?.[pace];
+  return pct === undefined ? undefined : PERCENT - pct;
+};
+
+const ownStormLoss = (base: KnowledgeBase, lossPct: number | undefined): number | undefined => {
+  const power = stormPower(base);
+  if (power === undefined || lossPct === undefined) return undefined;
+  return systems.ownStormLossPct(lossPct, power.ownLossPct);
+};
+
 /** The sandstorm and the house that calls it. */
 export const STORM_FACTS: Readonly<Record<string, Fact>> = {
   'storm.priests': whole(
@@ -586,14 +598,13 @@ export const STORM_FACTS: Readonly<Record<string, Fact>> = {
   'storm.radius': whole((base) => stormPower(base)?.radius),
   'storm.near': whole((base) => stormPower(base)?.callRadius),
   'storm.gather': whole((base) => stormPower(base)?.gatherSeconds),
-  'storm.shots': whole((base) => stormPower(base)?.shotLossPct),
   'storm.seconds': whole((base) => stormPower(base)?.seconds),
-  'storm.walk': whole((base) => {
-    const pct = stormPower(base)?.walkPacePct;
-    return pct === undefined ? undefined : PERCENT - pct;
-  }),
-  'storm.attack': whole((base) => {
-    const pct = stormPower(base)?.attackPacePct;
-    return pct === undefined ? undefined : PERCENT - pct;
-  }),
+  'storm.drift': whole((base) => stormPower(base)?.driftPoints),
+  'storm.shots': whole((base) => stormPower(base)?.shotLossPct),
+  'storm.walk': whole((base) => stormSlowedPct(base, 'walkPacePct')),
+  'storm.attack': whole((base) => stormSlowedPct(base, 'attackPacePct')),
+  // The same of the fighters of the player who called it.
+  'storm.ownShots': whole((base) => ownStormLoss(base, stormPower(base)?.shotLossPct)),
+  'storm.ownWalk': whole((base) => ownStormLoss(base, stormSlowedPct(base, 'walkPacePct'))),
+  'storm.ownAttack': whole((base) => ownStormLoss(base, stormSlowedPct(base, 'attackPacePct'))),
 };

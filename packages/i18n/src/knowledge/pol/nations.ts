@@ -193,13 +193,14 @@ export const NATIONS: ArticleGroup = {
           table: {
             head: ['Na co działa', 'Skutek'],
             rows: [
-              ['Chód wojowników', 'o {{storm.walk}}% wolniejszy'],
-              ['Ataki wojowników', 'o {{storm.attack}}% wolniejsze'],
+              ['Chód wojowników', 'o {{storm.walk}}% wolniejszy, twoich o {{storm.ownWalk}}%'],
+              ['Ataki wojowników', 'o {{storm.attack}}% wolniejsze, twoich o {{storm.ownAttack}}%'],
               [
                 'Strzały, Oszczepy i Toporki',
-                '{{storm.shots}}% leci obok celu, także strzały bohaterów i wież',
+                '{{storm.shots}}% leci obok celu, twoich {{storm.ownShots}}%, także strzały bohaterów i wież',
               ],
               ['Czas', 'rozpędza się {{storm.gather}} s, potem {{storm.seconds}} s wieje z pełną siłą'],
+              ['Ruch', 'rusza z pełną siłą i oddala się od Piramidy o {{storm.drift}} hexów'],
               [
                 'Zasięg',
                 'pełna siła do {{storm.core}} hexów od środka, dalej słabnie, na {{storm.radius}} hexach zanika',
@@ -209,7 +210,7 @@ export const NATIONS: ArticleGroup = {
         },
         {
           list: [
-            'Burza spowalnia też twoich wojowników. Cywilów nie spowalnia.',
+            'Twoich wojowników burza spowalnia mniej niż obcych, a wojowników sojusznika tak samo jak wrogów. Cywilów nie spowalnia.',
             'Kamieni z katapult nie znosi.',
             'Dwie burze w jednym miejscu nie działają mocniej. Kto wyjdzie z burzy, odzyskuje tempo.',
           ],
@@ -218,7 +219,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Możesz mieć tylko jedną Piramidę. Odkrywa ją [[job:druid|Druid]] po {{storm.works}} pracach, a osada musi mieć już pierwszego Kapłana.',
-            'Pracuje w niej {{storm.priests}} Kapłanów i [[job:carrier|Tragarz]]. Gdy ładunek jest pełny, nie spalają Oliwy.',
+            'Miejsca pracy: Kapłan ({{storm.priests}}) i [[job:carrier|Tragarz]]. Gdy ładunek jest pełny, Kapłan nie spala Oliwy.',
           ],
         },
       ],

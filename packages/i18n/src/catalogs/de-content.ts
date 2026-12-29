@@ -115,7 +115,7 @@ export const deContent = {
     work_hunter_hut:
       'Ein Gebäude, das nur die Franken haben. Sie waren hervorragende Jäger, und es liefert ihnen endlos Wild für Fleisch und Leder, sie kommen also ohne Viehzüchterei aus.',
     work_pyramid:
-      'Die Pyramide des Seth ist das letzte Gebäude der Ägypter, und jeder Spieler darf nur eine haben. Ihre Priester verbrennen Öl und laden den Zorn des Seth auf. Eine volle Ladung beschwört einen Sandsturm, der in einem großen Gebiet Gang und Angriffe aller Kämpfer verlangsamt, auch unserer eigenen. Er trifft nur dort, wo einer unserer Kämpfer in der Nähe steht.',
+      'Die Pyramide des Seth ist das letzte Gebäude der Ägypter, und jeder Spieler darf nur eine haben. Ihr Priester verbrennt Öl und lädt den Zorn des Seth auf. Eine volle Ladung beschwört einen Sandsturm, der in einem großen Gebiet Gang und Angriffe der Kämpfer verlangsamt, unsere weniger als die anderen. Er trifft nur dort, wo einer unserer Kämpfer in der Nähe steht, und zieht dann weiter, weg von der Pyramide.',
   },
   goodHelp: {
     provisions:
@@ -1385,7 +1385,7 @@ export const deContent = {
     sandstorm: {
       title: 'Sandsturm',
       summary:
-        'Zwei gleiche Gefechte. Über dem westlichen liegt ein Sandsturm: Seine Kämpfer gehen und schlagen halb so schnell und verlieren viel weniger Gesundheit. Mit den vollen Spieldaten steht im Süden eine geladene Pyramide des Seth, sodass sich über Aktionen ein weiterer Sturm beschwören lässt.',
+        'Zwei gleiche Gefechte. Über dem westlichen liegt ein Sandsturm: Seine Kämpfer gehen und schlagen langsamer und verlieren viel weniger Gesundheit, und der Sturm zieht langsam von der Pyramide weg. Mit den vollen Spieldaten steht im Süden eine geladene Pyramide des Seth, sodass sich über Aktionen ein weiterer Sturm beschwören lässt.',
       stages: { fights: 'Gefechte', pyramid: 'Pyramide' },
     },
     'healing-balm': {

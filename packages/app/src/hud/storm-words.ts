@@ -9,6 +9,8 @@ export function stormWords(power: SandstormPower): string {
     walk: PERCENT - power.walkPacePct,
     attack: PERCENT - power.attackPacePct,
     shots: power.shotLossPct,
+    own: power.ownLossPct,
+    drift: power.driftPoints,
     gather: power.gatherSeconds,
     seconds: power.seconds,
     near: power.callRadius,

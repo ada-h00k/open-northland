@@ -115,7 +115,7 @@ export const plContent = {
     work_hunter_hut:
       'Unikalny budynek Franków, którzy byli świetnymi myśliwymi. Zapewnia im nieskończoną ilość zwierzyny, a z niej mięso i skórę, więc mogą grać bez Fermy bydła.',
     work_pyramid:
-      'Piramida Seta to ostatni budynek Egipcjan i każdy gracz może mieć tylko jedną. Kapłani spalają w niej oliwę i ładują Gniew Seta. Pełny ładunek przywołuje burzę piaskową, która na dużym obszarze spowalnia chód i ataki wszystkich wojowników, naszych też. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik.',
+      'Piramida Seta to ostatni budynek Egipcjan i każdy gracz może mieć tylko jedną. Kapłan spala w niej oliwę i ładuje Gniew Seta. Pełny ładunek przywołuje burzę piaskową, która na dużym obszarze spowalnia chód i ataki wojowników, naszych mniej niż obcych. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik, i sunie dalej, coraz dalej od Piramidy.',
   },
   goodHelp: {
     provisions:
@@ -1375,7 +1375,7 @@ export const plContent = {
     sandstorm: {
       title: 'Burza piaskowa',
       summary:
-        'Dwa jednakowe starcia. Nad zachodnim leży burza piaskowa: jego wojownicy chodzą i biją o połowę wolniej i tracą dużo mniej zdrowia. Na pełnych danych gry na południu stoi naładowana Piramida Seta, więc z Akcji można przywołać kolejną burzę.',
+        'Dwa jednakowe starcia. Nad zachodnim leży burza piaskowa: jego wojownicy chodzą i biją wolniej i tracą dużo mniej zdrowia, a burza powoli odsuwa się od Piramidy. Na pełnych danych gry na południu stoi naładowana Piramida Seta, więc z Akcji można przywołać kolejną burzę.',
       stages: { fights: 'Starcia', pyramid: 'Piramida' },
     },
     'healing-balm': {

@@ -333,6 +333,7 @@ function shoot(
   const blown = blownSpread(
     world,
     ctx,
+    owner,
     { hx: terrain.xOf(centre), hy: terrain.yOf(centre) },
     { hx: terrain.xOf(mark), hy: terrain.yOf(mark) },
     range,

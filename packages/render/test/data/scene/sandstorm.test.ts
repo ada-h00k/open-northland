@@ -1,6 +1,11 @@
 import { TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { STORM_SETTLE_SECONDS, sandAlphaOf, sandstormsOf } from '../../../src/data/scene/sandstorm.js';
+import {
+  STORM_SETTLE_SECONDS,
+  sandAlphaOf,
+  sandstormsOf,
+  stormEllipse,
+} from '../../../src/data/scene/sandstorm.js';
 import { buildWeatherField, weatherAmountAt, withStormSand } from '../../../src/data/weather/field.js';
 
 const START = 100;
@@ -10,6 +15,8 @@ const STORM = {
   player: 0,
   hx: 60,
   hy: 60,
+  toHx: 90,
+  toHy: 60,
   radius: 30,
   coreRadius: 20,
   startedAt: START,
@@ -40,15 +47,27 @@ describe('sandstormsOf', () => {
     expect(blownIn((START + FULL) / 2)).toBeLessThan(blownIn(FULL));
     expect(blownIn(FULL)).toBeCloseTo(1);
   });
+
+  it('drifts evenly from where it was called to its end once it blows in full', () => {
+    const xAt = (tick: number): number => {
+      const [storm] = sandstormsOf(world, tick);
+      if (storm === undefined) throw new Error('no storm');
+      return stormEllipse(storm).x;
+    };
+    expect(xAt(START)).toBe(xAt(FULL));
+    expect(xAt((FULL + END) / 2)).toBeCloseTo((xAt(FULL) + xAt(END)) / 2);
+    expect(xAt(END)).toBeGreaterThan(xAt(FULL));
+  });
 });
 
 describe('sandAlphaOf', () => {
   it('draws a storm paler only as far as the weather blows its own sand', () => {
-    const at = { hx: STORM.hx, hy: STORM.hy, radius: STORM.radius, core: 0.5 };
-    const alone = sandAlphaOf(STORM, []);
-    expect(sandAlphaOf(STORM, [{ ...at, hx: at.hx + 40, strength: 1 }])).toEqual(alone);
-    const half = sandAlphaOf(STORM, [{ ...at, strength: 0.5 }]);
-    const full = sandAlphaOf(STORM, [{ ...at, strength: 1 }]);
+    const drawn = { id: 7 };
+    const blowing = { ...drawn, hx: STORM.hx, hy: STORM.hy, radius: STORM.radius, core: 0.5 };
+    const alone = sandAlphaOf(drawn, []);
+    expect(sandAlphaOf(drawn, [{ ...blowing, id: 8, strength: 1 }])).toEqual(alone);
+    const half = sandAlphaOf(drawn, [{ ...blowing, strength: 0.5 }]);
+    const full = sandAlphaOf(drawn, [{ ...blowing, strength: 1 }]);
     for (const layer of ['ground', 'air'] as const) {
       expect(half[layer]).toBeLessThan(alone[layer]);
       expect(full[layer]).toBeLessThan(half[layer]);
@@ -59,7 +78,7 @@ describe('sandAlphaOf', () => {
 describe('withStormSand', () => {
   it('blows sand over the storm alone, on top of a clear map', () => {
     const clear = buildWeatherField([], 200, 200);
-    const stormy = withStormSand(clear, [{ ...STORM, core: 0.5, strength: 1 }]);
+    const stormy = withStormSand(clear, [{ ...STORM, id: 7, core: 0.5, strength: 1 }]);
     expect(stormy.any).toBe(true);
     const middle = weatherAmountAt(stormy, 'sand', 60, 60);
     expect(middle).toBeGreaterThan(0);

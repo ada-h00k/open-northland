@@ -662,6 +662,8 @@ describe('projectiles - aim', () => {
           player: 0,
           hx: 18,
           hy: 2,
+          toHx: 18,
+          toHy: 2,
           radius: 6,
           coreRadius: 6,
           startedAt: 0,
@@ -670,6 +672,7 @@ describe('projectiles - aim', () => {
           walkPacePct: 100,
           attackPacePct: 100,
           shotLossPct: 50,
+          ownLossPct: 100,
         });
       }
       const seen = new Set<Entity>();

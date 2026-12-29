@@ -193,15 +193,19 @@ export const NATIONS: ArticleGroup = {
           table: {
             head: ['Betrifft', 'Wirkung'],
             rows: [
-              ['Gang der Kämpfer', '{{storm.walk}}% langsamer'],
-              ['Angriffe der Kämpfer', '{{storm.attack}}% langsamer'],
+              ['Gang der Kämpfer', '{{storm.walk}}% langsamer, deine {{storm.ownWalk}}%'],
+              ['Angriffe der Kämpfer', '{{storm.attack}}% langsamer, deine {{storm.ownAttack}}%'],
               [
                 'Pfeile, Wurfspeere und Wurfbeile',
-                '{{storm.shots}}% fliegen am Ziel vorbei, auch die von Helden und Türmen',
+                '{{storm.shots}}% fliegen am Ziel vorbei, deine {{storm.ownShots}}%, auch die von Helden und Türmen',
               ],
               [
                 'Dauer',
                 'baut sich {{storm.gather}} s lang auf, dann weht er {{storm.seconds}} s mit voller Kraft',
+              ],
+              [
+                'Bewegung',
+                'setzt sich mit voller Kraft in Bewegung und zieht {{storm.drift}} Hexfelder von der Pyramide weg',
               ],
               [
                 'Reichweite',
@@ -212,7 +216,7 @@ export const NATIONS: ArticleGroup = {
         },
         {
           list: [
-            'Der Sturm bremst auch deine eigenen Kämpfer. Zivilisten bremst er nicht.',
+            'Deine eigenen Kämpfer bremst der Sturm weniger als fremde, die eines Verbündeten so stark wie Feinde. Zivilisten bremst er nicht.',
             'Katapultsteine lenkt er nicht ab.',
             'Zwei Stürme an einer Stelle wirken nicht stärker als einer. Wer den Sturm verlässt, ist wieder so schnell wie zuvor.',
           ],
@@ -221,7 +225,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Du kannst nur eine Pyramide haben. Ein [[job:druid|Druide]] entdeckt sie nach {{storm.works}} Arbeiten, und die Siedlung muss schon ihren ersten Priester haben.',
-            '{{storm.priests}} Priester und ein [[job:carrier|Träger]] arbeiten dort. Ist die Ladung voll, verbrennen sie kein Öl.',
+            'Arbeitsplätze: Priester ({{storm.priests}}) und [[job:carrier|Träger]]. Ist die Ladung voll, verbrennt der Priester kein Öl.',
           ],
         },
       ],

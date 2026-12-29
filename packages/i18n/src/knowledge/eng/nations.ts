@@ -193,13 +193,17 @@ export const NATIONS: ArticleGroup = {
           table: {
             head: ['Acts on', 'Effect'],
             rows: [
-              ['Fighters’ walk', '{{storm.walk}}% slower'],
-              ['Fighters’ attacks', '{{storm.attack}}% slower'],
+              ['Fighters’ walk', '{{storm.walk}}% slower, yours {{storm.ownWalk}}%'],
+              ['Fighters’ attacks', '{{storm.attack}}% slower, yours {{storm.ownAttack}}%'],
               [
                 'Arrows, Javelins and Throwing Axes',
-                '{{storm.shots}}% fly past the target, those of heroes and towers too',
+                '{{storm.shots}}% fly past the target, yours {{storm.ownShots}}%, those of heroes and towers too',
               ],
               ['Time', 'gathers strength for {{storm.gather}} s, then blows in full for {{storm.seconds}} s'],
+              [
+                'Movement',
+                'sets out once it blows in full and moves {{storm.drift}} hexes away from the Pyramid',
+              ],
               [
                 'Reach',
                 'in full up to {{storm.core}} hexes from the centre, weaker past that, gone at {{storm.radius}} hexes',
@@ -209,7 +213,7 @@ export const NATIONS: ArticleGroup = {
         },
         {
           list: [
-            'The storm slows your own fighters too. Civilians are not slowed.',
+            'The storm slows your own fighters less than the others, and an ally’s as much as an enemy’s. Civilians are not slowed.',
             'Catapult stones fly on.',
             'Two storms in one place are no stronger than one. Whoever leaves the storm regains his pace.',
           ],
@@ -218,7 +222,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'You can have only one Pyramid. A [[job:druid|Druid]] discovers it after {{storm.works}} works, and the settlement must already have its first Priest.',
-            '{{storm.priests}} Priests and a [[job:carrier|Carrier]] work there. Once the charge is full, they burn no Oil.',
+            'Places of work: Priest ({{storm.priests}}) and [[job:carrier|Carrier]]. Once the charge is full, the Priest burns no Oil.',
           ],
         },
       ],

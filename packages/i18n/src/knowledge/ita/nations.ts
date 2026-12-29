@@ -193,15 +193,19 @@ export const NATIONS: ArticleGroup = {
           table: {
             head: ['Agisce su', 'Effetto'],
             rows: [
-              ['Passo dei combattenti', '{{storm.walk}}% più lento'],
-              ['Attacchi dei combattenti', '{{storm.attack}}% più lenti'],
+              ['Passo dei combattenti', '{{storm.walk}}% più lento, i tuoi {{storm.ownWalk}}%'],
+              ['Attacchi dei combattenti', '{{storm.attack}}% più lenti, i tuoi {{storm.ownAttack}}%'],
               [
                 'Frecce, Giavellotti e Asce da lancio',
-                'il {{storm.shots}}% manca il bersaglio, anche quelli di eroi e torri',
+                'il {{storm.shots}}% manca il bersaglio, dei tuoi il {{storm.ownShots}}%, anche quelli di eroi e torri',
               ],
               [
                 'Durata',
                 'prende forza per {{storm.gather}} s, poi soffia al massimo per {{storm.seconds}} s',
+              ],
+              [
+                'Movimento',
+                'parte quando soffia al massimo e si allontana dalla Piramide di {{storm.drift}} esagoni',
               ],
               [
                 'Raggio',
@@ -212,7 +216,7 @@ export const NATIONS: ArticleGroup = {
         },
         {
           list: [
-            'La tempesta rallenta anche i tuoi combattenti. I civili non rallentano.',
+            'La tempesta rallenta i tuoi combattenti meno degli altri, quelli di un alleato quanto i nemici. I civili non rallentano.',
             'Le pietre delle catapulte non le devia.',
             'Due tempeste nello stesso punto non sono più forti di una. Chi esce dalla tempesta riprende il suo passo.',
           ],
@@ -221,7 +225,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Puoi avere una sola Piramide. La scopre un [[job:druid|druido]] dopo {{storm.works}} lavori, e l’insediamento deve avere già il suo primo sacerdote.',
-            'Ci lavorano {{storm.priests}} sacerdoti e un [[job:carrier|trasportatore]]. Quando la carica è piena, non bruciano Olio.',
+            'Posti di lavoro: sacerdote ({{storm.priests}}) e [[job:carrier|trasportatore]]. Quando la carica è piena, il sacerdote non brucia Olio.',
           ],
         },
       ],

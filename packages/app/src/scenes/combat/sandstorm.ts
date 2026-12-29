@@ -20,9 +20,10 @@ import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * Two equal skirmishes, the west one under a sandstorm: its fighters walk and strike at half pace, so they
- * lose far less health than the open one's. The extracted content also stands a charged pyramid with its
- * priests at hand, to call a storm from; the committed catalogue has none.
+ * Two equal skirmishes, the west one under a sandstorm: its fighters walk and strike more slowly, so they lose
+ * far less health than the open one's, and the enemies, who called it, are slowed less. The storm drifts
+ * straight away from the pyramid. The extracted content also stands that pyramid charged with its priest at
+ * hand, to call a storm from; the committed catalogue has none.
  */
 
 const MAP_W = 128;
@@ -35,13 +36,21 @@ const SKIRMISHES = { stormed: 30, open: 92 } as const;
 const ENDURANCE = 1_000_000;
 const RUN_TICKS = 360;
 /** The pyramid's own storm. */
-const STORM = { radius: 60, coreRadius: 30, walkPacePct: 50, attackPacePct: 50, shotLossPct: 50 } as const;
+const STORM = {
+  radius: 60,
+  coreRadius: 30,
+  walkPacePct: 50,
+  attackPacePct: 50,
+  shotLossPct: 50,
+  ownLossPct: 70,
+} as const;
+const DRIFT_POINTS = 60;
 const GATHER_TICKS = 8 * TICKS_PER_SECOND;
 const FULL_TICKS = 60 * TICKS_PER_SECOND;
 const PYRAMID_AT = { x: 64, y: 58 } as const;
 /** The middle of its picture, which rises north of its door. */
 const PYRAMID_VIEW = { x: 65, y: 53 } as const;
-const PRIESTS = 3;
+const PRIESTS = 1;
 /** Cells south of the pyramid its crew starts, clear of its front. */
 const CREW_ROW = 6;
 /** How much of the open fight's losses the stormed one may take at most: half the blows, and a slower
@@ -100,12 +109,15 @@ function standPyramid(sim: Simulation): void {
 function build(sim: Simulation): void {
   const cast = { stormed: skirmish(sim, SKIRMISHES.stormed), open: skirmish(sim, SKIRMISHES.open) };
   casts.set(sim, cast);
-  const { hx, hy } = cellAnchorNode(SKIRMISHES.stormed + GAP / 2, ROW_Y + ROW_SIZE / 2);
+  const eye = cellAnchorNode(SKIRMISHES.stormed + GAP / 2, ROW_Y + ROW_SIZE / 2);
+  const pyramid = cellAnchorNode(PYRAMID_AT.x, PYRAMID_AT.y);
+  const end = systems.stormDriftEnd(pyramid, eye, DRIFT_POINTS, (hx, hy) => hx >= 0 && hy >= 0);
   const fullAt = sim.tick + GATHER_TICKS;
   sim.world.add(sim.world.create(), Sandstorm, {
     player: ENEMY_PLAYER,
-    hx,
-    hy,
+    ...eye,
+    toHx: end.hx,
+    toHy: end.hy,
     startedAt: sim.tick,
     fullAt,
     until: fullAt + FULL_TICKS,

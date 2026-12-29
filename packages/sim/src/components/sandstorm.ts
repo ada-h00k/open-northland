@@ -6,13 +6,17 @@ export const StormCharge = defineComponent<{ amount: number }>('StormCharge', 'e
 
 /** A sandstorm over the map, an entity of its own: it slows every fighter within `radius` map points of
  *  its centre until `until`, in full within `coreRadius` and ever less past it. From `startedAt` to
- *  `fullAt` it only gathers strength. Our rule, not the original's. */
+ *  `fullAt` it only gathers strength where it was called, then its centre drifts evenly to its end
+ *  (`stormCentreAt`). Our rule, not the original's. */
 export const Sandstorm = defineComponent<{
   /** The seat that called it. */
   player: number;
-  /** The centre, a half-cell node. */
+  /** The half-cell node it was called on. */
   hx: number;
   hy: number;
+  /** The node its centre reaches as it ends. */
+  toHx: number;
+  toHy: number;
   radius: number;
   coreRadius: number;
   startedAt: number;
@@ -22,6 +26,8 @@ export const Sandstorm = defineComponent<{
   attackPacePct: number;
   /** The share of the shots it blows off their mark. */
   shotLossPct: number;
+  /** The share of all those losses it takes of `player`'s own fighters. */
+  ownLossPct: number;
 }>('Sandstorm', 'combat');
 
 /** A fighter a sandstorm holds: the share of his pace it leaves him where he stands, walking and striking,

@@ -1,5 +1,11 @@
 import { setCanvasCursor } from '@open-northland/client-shell/cursors/element';
-import { entityById, MAX_UNIT_ORDER_MEMBERS, systems, type WorldSnapshot } from '@open-northland/sim';
+import {
+  entityById,
+  MAX_UNIT_ORDER_MEMBERS,
+  nodeOfPosition,
+  systems,
+  type WorldSnapshot,
+} from '@open-northland/sim';
 import { isActionHotkey, isFieldKey, isOrderHotkey } from '@open-northland/ui/hotkeys';
 import { type ModifierState, matchesMouseBinding } from '@open-northland/ui/keybindings';
 import { canvasToClient } from '@open-northland/ui/layout/geometry';
@@ -11,6 +17,7 @@ import {
   isVehicle,
   ownerPlayerOf,
   papersRuleEnabled,
+  positionOf,
   type SnapshotEntity,
   settlerJobType,
 } from '@open-northland/world/game/snapshot/index';
@@ -263,20 +270,21 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
   };
 
   const armSandstorm = (building: number): void => {
-    const house = entityById(opts.snapshot(), building);
+    const snapshot = opts.snapshot();
+    const house = entityById(snapshot, building);
     const type = house === undefined ? undefined : buildingTypeOf(house);
     const player = house === undefined ? undefined : ownerPlayerOf(house);
     const power = opts.content.buildings.find((each) => each.typeId === type)?.sandstorm;
-    if (power === undefined || player === undefined) return;
-    const { chargeFull, radius, callRadius } = power;
-    pickMode.arm({ kind: 'sandstorm', building, player, chargeFull, radius, callRadius });
+    const at = house === undefined ? undefined : positionOf(house, snapshot.tick);
+    if (power === undefined || player === undefined || at === undefined) return;
+    pickMode.arm({ kind: 'sandstorm', building, player, house: nodeOfPosition(at.x, at.y), power });
   };
 
   /** The aiming of a storm ends with its house or the charge it held, which the sim would refuse. */
   const dropLostStorm = (snapshot: WorldSnapshot): void => {
     const mode = pickMode.armed();
     if (mode?.kind !== 'sandstorm') return;
-    if (!stormStillReady(snapshot, mode.player, mode.building, mode.chargeFull)) pickMode.cancel();
+    if (!stormStillReady(snapshot, mode.player, mode.building, mode.power.chargeFull)) pickMode.cancel();
   };
 
   const clickHits = createClickHits({

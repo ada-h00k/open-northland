@@ -98,6 +98,8 @@ export function softenedField(field: WeatherField): WeatherField {
 
 /** The sand a sandstorm blows over its own ground, a half-cell node and map points (hex distance). */
 export interface StormSand {
+  /** The storm's own id. */
+  readonly id: number;
   readonly hx: number;
   readonly hy: number;
   readonly radius: number;

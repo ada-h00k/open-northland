@@ -132,6 +132,8 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
         walkPacePct: 50,
         attackPacePct: 50,
         shotLossPct: 50,
+        driftPoints: 1,
+        ownLossPct: 50,
       },
     },
     templeFire: { doused: false },

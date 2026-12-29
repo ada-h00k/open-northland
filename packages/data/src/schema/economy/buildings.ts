@@ -98,9 +98,10 @@ export type BuildingKind = (typeof BUILDING_KIND)[keyof typeof BUILDING_KIND];
 
 /**
  * The sandstorm a house calls up once its workers have filled its charge. It gathers for `gatherSeconds`,
- * then blows for `seconds`: within `coreRadius` of the chosen point every fighter, whatever his side, walks
- * and strikes at these paces and the wind takes its share of the shots; from there to `radius` the storm
- * takes less and less. Our rule.
+ * then blows for `seconds` while it drifts `driftPoints` straight away from the house: within `coreRadius` of
+ * its centre a fighter walks and strikes at these paces and the wind takes its share of the shots; from there
+ * to `radius` the storm takes less and less. The caller's own fighters lose only `ownLossPct` of all that.
+ * Our rule.
  */
 export const SandstormPower = z.strictObject({
   /** The good a finished batch adds to the charge. It never lies on a shelf: one of the house's recipes
@@ -122,6 +123,10 @@ export const SandstormPower = z.strictObject({
   attackPacePct: z.number().int().min(1).max(100),
   /** The share of the shots that leave from it, cross it or come down in it that miss their mark. */
   shotLossPct: z.number().int().min(0).max(100),
+  /** Map points it travels while it blows at full strength. */
+  driftPoints: z.number().int().nonnegative(),
+  /** The share of what the storm takes that it takes of the caller's own fighters. */
+  ownLossPct: z.number().int().min(0).max(100),
 });
 export type SandstormPower = z.infer<typeof SandstormPower>;
 
@@ -245,7 +250,7 @@ export const BuildingType = z.strictObject({
    *  absent, any number. */
   maxPerPlayer: z.number().int().positive().optional(),
   /** `logicsandstorm <charge good> <full charge> <radius> <core radius> <call radius> <gather seconds>
-   *  <seconds> <walk pct> <attack pct> <shot loss pct>`. */
+   *  <seconds> <walk pct> <attack pct> <shot loss pct> <drift> <own loss pct>`. */
   sandstorm: SandstormPower.optional(),
   /** The trade this house runs instead of a craft; absent for every other house. */
   market: Market.optional(),

@@ -432,7 +432,7 @@ export const plKnowledge = {
             'Zwykłe domy w Egipcie stawiano z suszonej cegły, a nie z kamienia, dlatego egipskie budynki łatwo zburzyć. Zostaw część wojska do obrony osady.',
             'Egipska piechota walczyła głównie włóczniami, dlatego Drewnianą i Żelazną Włócznią Egipcjanie atakują szybciej niż inni. Broń mogą zatruć Trucizną, po której trafiony wróg jeszcze przez kilka sekund traci zdrowie. Rannym daj Balsam Leczniczy, który stopniowo przywraca dużą część zdrowia.',
             'Tak jak Saraceni nie mają Browaru ani Miodu Pitnego. W Suszarni robią za to Przyprawy, które z każdym posiłkiem dodają Energii i Wytrzymałości.',
-            'Pod koniec gry mogą wybudować [[article:pyramid|Piramidę Seta]], w której Kapłani spalają Oliwę, żeby przywołać burzę piaskową. Spowalnia ona wszystkich wojowników w swoim zasięgu, więc starcie trwa dłużej, a Trucizna i Balsam Leczniczy mają czas zadziałać.',
+            'Pod koniec gry mogą wybudować [[article:pyramid|Piramidę Seta]], w której Kapłan spala Oliwę, żeby przywołać burzę piaskową. Spowalnia ona wojowników w swoim zasięgu, obcych mocniej niż własnych, więc starcie trwa dłużej, a Trucizna i Balsam Leczniczy mają czas zadziałać.',
           ],
         },
       },

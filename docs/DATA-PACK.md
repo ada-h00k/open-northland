@@ -181,11 +181,12 @@ The pack's goods differ from the original's too:
   82`). A charge asks nothing more of its makers, so any priest works there and the school has no course in it.
 - A `[logichousetype]` record may carry two keys of ours. `logicmaxperplayer <n>` is the most houses of the
   type a seat owns at once, sites included. `logicsandstorm <charge good> <full charge> <radius> <core
-  radius> <call radius> <gather seconds> <seconds> <walk pct> <attack pct> <shot loss pct>` lets the seat call
-  a sandstorm once the house has made a full charge of the good, within the call radius of one of its
-  fighters. The storm gathers strength, then blows in full for its seconds: within the core radius, in map
-  points, every seat's fighters walk and strike at those shares of their pace and that share of the arrows
-  misses, and from there to the radius the storm takes less and less.
+  radius> <call radius> <gather seconds> <seconds> <walk pct> <attack pct> <shot loss pct> <drift> <own loss
+  pct>` lets the seat call a sandstorm once the house has made a full charge of the good, within the call
+  radius of one of its fighters. The storm gathers strength, then blows in full for its seconds while it moves
+  its drift, in map points, straight away from the house: within the core radius of its centre fighters walk
+  and strike at those shares of their pace and that share of the arrows misses, and from there to the radius
+  the storm takes less and less. The caller's own fighters take only the own loss share of all that.
 - A `[goodtype]` record may carry `tribeProductionInputGoods <tribe> <goods...>` after its
   `productionInputGoods`: the input goods a house of that nation makes it from in place of the shared
   ones, each good named once per unit. The wanderer's amulet has one for the Saracens and one for the

@@ -4,6 +4,7 @@ import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { HalfCellNode } from '../../../nav/halfcell.js';
 import { readySandstorm } from '../../conflict/sandstorm.js';
+import { stormCentreAt } from '../../conflict/storm-hold.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFighters } from '../../movement/collision/owned-fighters.js';
 import { playerSeesNode } from '../../vision/gates.js';
@@ -78,7 +79,8 @@ function bestCentre(world: World, ctx: SystemContext, player: number, reach: num
     const covered = within(foes, at, reach);
     if (covered <= most) continue;
     const men = within(own, at, reach);
-    if (men < STORM_BATTLE_MEN || men > covered * STORM_MOST_ODDS || stormBlowsAt(world, at)) continue;
+    if (men < STORM_BATTLE_MEN || men > covered * STORM_MOST_ODDS || stormBlowsAt(world, ctx.tick, at))
+      continue;
     best = at;
     most = covered;
   }
@@ -91,10 +93,11 @@ function within(men: readonly HalfCellNode[], at: HalfCellNode, reach: number): 
   return count;
 }
 
-function stormBlowsAt(world: World, at: HalfCellNode): boolean {
+function stormBlowsAt(world: World, tick: number, at: HalfCellNode): boolean {
   for (const e of world.query(Sandstorm)) {
     const storm = world.get(e, Sandstorm);
-    if (hexDistanceBetween(storm.hx, storm.hy, at.hx, at.hy) <= storm.radius) return true;
+    const centre = stormCentreAt(storm, tick);
+    if (hexDistanceBetween(centre.hx, centre.hy, at.hx, at.hy) <= storm.radius) return true;
   }
   return false;
 }

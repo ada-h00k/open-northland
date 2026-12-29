@@ -18,7 +18,14 @@ import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
 import type { ContentContext, System, SystemContext } from '../context.js';
 import { sandstormPowerOf, stormChargeOf } from '../economy/production/storm-charge.js';
 import { ownedFighters, ownedFightersOf } from '../movement/collision/owned-fighters.js';
-import { type StormData, stormLossAt } from './storm-hold.js';
+import {
+  type NodeAt,
+  type StormData,
+  stormCentreAt,
+  stormDriftEnd,
+  stormLossAt,
+  stormLossFor,
+} from './storm-hold.js';
 
 /** Ticks between two looks at who stands in a storm: one who walks in or out feels it within half a second. */
 const STORM_BEAT_TICKS = TICKS_PER_SECOND / 2;
@@ -63,12 +70,18 @@ export function callSandstorm(
   if (player === undefined || power === undefined) return;
   if (!seatFighterWithin(world, ctx, player, hx, hy, power.callRadius)) return;
   world.remove(building, StormCharge);
+  const house = world.get(building, Position);
+  const from = { hx: nodeHxOfPosition(house.x, house.y), hy: nodeHyOfPosition(house.x, house.y) };
+  const onMap = (x: number, y: number): boolean => ctx.terrain?.inBounds(x, y) !== false;
+  const end = stormDriftEnd(from, { hx, hy }, power.driftPoints, onMap);
   const storm = world.create();
   const fullAt = ctx.tick + power.gatherSeconds * TICKS_PER_SECOND;
   world.add(storm, Sandstorm, {
     player,
     hx,
     hy,
+    toHx: end.hx,
+    toHy: end.hy,
     radius: power.radius,
     coreRadius: power.coreRadius,
     startedAt: ctx.tick,
@@ -77,11 +90,13 @@ export function callSandstorm(
     walkPacePct: power.walkPacePct,
     attackPacePct: power.attackPacePct,
     shotLossPct: power.shotLossPct,
+    ownLossPct: power.ownLossPct,
   });
   const seats = new Set([player]);
   for (const e of ownedFighters(world, ctx.content)) {
     const owner = ownerOf(world, e);
-    if (owner !== undefined && !seats.has(owner) && standsWithin(world, e, hx, hy, power.radius))
+    if (owner === undefined || seats.has(owner)) continue;
+    if (standsWithin(world, e, hx, hy, power.radius) || standsWithin(world, e, end.hx, end.hy, power.radius))
       seats.add(owner);
   }
   ctx.events.emit({
@@ -105,13 +120,19 @@ function livingDistance(world: World, e: Entity, hx: number, hy: number): number
   return hexDistanceBetween(nodeHxOfPosition(at.x, at.y), nodeHyOfPosition(at.x, at.y), hx, hy);
 }
 
+/** A storm and where its centre is this tick. */
+interface BlowingStorm {
+  readonly storm: StormData;
+  readonly centre: NodeAt;
+}
+
 /**
- * End the storms whose time is up and settle who stands in one: every seat's fighters alike, the
- * caller's included. Where storms overlap the harder one holds, never both. Work scales with the
- * map's fighters, on the beat and only while a storm blows.
+ * End the storms whose time is up and settle who stands in one: every seat's fighters, the caller's more
+ * lightly. Where storms overlap the harder one holds, never both. Work scales with the map's fighters, on the
+ * beat and only while a storm blows.
  */
 export const sandstormSystem: System = (world, ctx) => {
-  const storms: StormData[] = [];
+  const storms: BlowingStorm[] = [];
   let ended = false;
   for (const e of world.canonicalQuery(Sandstorm)) {
     const storm = world.get(e, Sandstorm);
@@ -120,7 +141,7 @@ export const sandstormSystem: System = (world, ctx) => {
       ended = true;
       continue;
     }
-    storms.push(storm);
+    storms.push({ storm, centre: stormCentreAt(storm, ctx.tick) });
   }
   if (storms.length === 0) {
     for (const e of world.query(SandBlown)) world.remove(e, SandBlown);
@@ -145,19 +166,24 @@ export const sandstormSystem: System = (world, ctx) => {
 
 /** What the storms take of `e` at `tick` where it stands, the hardest of them each; null where none takes
  *  any. */
-function stormHoldAt(world: World, storms: readonly StormData[], e: Entity, tick: number): SandHold | null {
+function stormHoldAt(
+  world: World,
+  storms: readonly BlowingStorm[],
+  e: Entity,
+  tick: number,
+): SandHold | null {
+  const player = ownerOf(world, e);
   let walkLoss = 0;
   let attackLoss = 0;
   let shotLossPct = 0;
-  for (const storm of storms) {
-    const distance = livingDistance(world, e, storm.hx, storm.hy);
+  for (const { storm, centre } of storms) {
+    const distance = livingDistance(world, e, centre.hx, centre.hy);
     if (distance === null) return null;
-    walkLoss = Math.max(walkLoss, stormLossAt(storm, FULL_PACE_PCT - storm.walkPacePct, distance, tick));
-    attackLoss = Math.max(
-      attackLoss,
-      stormLossAt(storm, FULL_PACE_PCT - storm.attackPacePct, distance, tick),
-    );
-    shotLossPct = Math.max(shotLossPct, stormLossAt(storm, storm.shotLossPct, distance, tick));
+    const lossOf = (fullLossPct: number): number =>
+      stormLossAt(storm, stormLossFor(storm, fullLossPct, player), distance, tick);
+    walkLoss = Math.max(walkLoss, lossOf(FULL_PACE_PCT - storm.walkPacePct));
+    attackLoss = Math.max(attackLoss, lossOf(FULL_PACE_PCT - storm.attackPacePct));
+    shotLossPct = Math.max(shotLossPct, lossOf(storm.shotLossPct));
   }
   if (walkLoss === 0 && attackLoss === 0 && shotLossPct === 0) return null;
   return {

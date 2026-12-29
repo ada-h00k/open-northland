@@ -191,17 +191,21 @@ export const NATIONS: ArticleGroup = {
           table: {
             head: ['影響', '效果'],
             rows: [
-              ['戰士行走', '慢{{storm.walk}}%'],
-              ['戰士攻擊', '慢{{storm.attack}}%'],
-              ['箭、標槍和飛斧', '{{storm.shots}}%會偏離目標，英雄和箭塔射出的也一樣'],
+              ['戰士行走', '慢{{storm.walk}}%，你的戰士慢{{storm.ownWalk}}%'],
+              ['戰士攻擊', '慢{{storm.attack}}%，你的戰士慢{{storm.ownAttack}}%'],
+              [
+                '箭、標槍和飛斧',
+                '{{storm.shots}}%會偏離目標，你的只有{{storm.ownShots}}%，英雄和箭塔射出的也一樣',
+              ],
               ['時間', '先用{{storm.gather}}秒積蓄力量，再全力肆虐{{storm.seconds}}秒'],
+              ['移動', '達到全力後開始移動，朝遠離金字塔的方向前進{{storm.drift}}格'],
               ['範圍', '距中心{{storm.core}}格以內效果最強，再往外減弱，到{{storm.radius}}格處消失'],
             ],
           },
         },
         {
           list: [
-            '沙塵暴也會減慢你自己的戰士。平民不會變慢。',
+            '沙塵暴對你自己戰士的減速比對別人小，對盟友的戰士則與敵人相同。平民不會變慢。',
             '投石機的石彈不受影響。',
             '兩場沙塵暴疊在一處，效果不會更強。離開沙塵暴的人會恢復速度。',
           ],
@@ -210,7 +214,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             '你只能擁有一座金字塔。[[job:druid|德魯伊]]完成{{storm.works}}次工作後解鎖它，而且聚落裡必須已有第一位祭司。',
-            '裡面有{{storm.priests}}名祭司和一名[[job:carrier|搬運工]]工作。充滿後，祭司不再燃燒油。',
+            '工作崗位：祭司（{{storm.priests}}）和[[job:carrier|搬運工]]。充滿後，祭司不再燃燒油。',
           ],
         },
       ],

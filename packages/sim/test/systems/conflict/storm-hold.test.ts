@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Sandstorm } from '../../../src/components/index.js';
 import { Simulation } from '../../../src/index.js';
-import { blownSpread, stormLossAt } from '../../../src/systems/conflict/storm-hold.js';
+import { blownSpread, stormDriftEnd, stormLossAt } from '../../../src/systems/conflict/storm-hold.js';
 import { testContent } from '../../fixtures/content.js';
 
 const STORM = { radius: 10, coreRadius: 4, startedAt: 0, fullAt: 100 } as const;
@@ -9,28 +9,41 @@ const CENTRE = { hx: 40, hy: 40 };
 const LONG_SHOT_NODES = 20;
 const DRAWS = 400;
 
+const CALLER = 0;
+const RIVAL = 1;
+
 const at = (dx: number) => ({ hx: CENTRE.hx + dx, hy: CENTRE.hy });
 
 /** A world with one storm over {@link CENTRE} that blows `shotLossPct` of the shots off in its core. */
 function stormy(shotLossPct: number): Simulation {
   const sim = new Simulation({ seed: 3, content: testContent() });
   sim.world.add(sim.world.create(), Sandstorm, {
-    player: 0,
+    player: CALLER,
     ...CENTRE,
+    toHx: CENTRE.hx,
+    toHy: CENTRE.hy,
     ...STORM,
     until: 1000,
     walkPacePct: 50,
     attackPacePct: 50,
     shotLossPct,
+    ownLossPct: 50,
   });
   return sim;
 }
 
-/** How many of {@link DRAWS} long shots from `from` to `to` the storm blows off at `tick`. */
-function blownOf(sim: Simulation, from: number, to: number, tick: number = STORM.fullAt): number {
+/** How many of {@link DRAWS} long shots `player` looses from `from` to `to` the storm blows off at `tick`. */
+function blownOf(
+  sim: Simulation,
+  from: number,
+  to: number,
+  tick: number = STORM.fullAt,
+  player = RIVAL,
+): number {
   let blown = 0;
   for (let i = 0; i < DRAWS; i++)
-    if (blownSpread(sim.world, { rng: sim.rng, tick }, at(from), at(to), LONG_SHOT_NODES) > 0) blown++;
+    if (blownSpread(sim.world, { rng: sim.rng, tick }, player, at(from), at(to), LONG_SHOT_NODES) > 0)
+      blown++;
   return blown;
 }
 
@@ -51,12 +64,34 @@ describe("a storm's hold", () => {
   });
 });
 
+describe("a storm's drift", () => {
+  const HOUSE = { hx: 10, hy: 40 };
+  const EDGE = 60;
+  const onMap = (hx: number): boolean => hx < EDGE;
+
+  it('leads straight away from the house, as far as the map reaches', () => {
+    expect(stormDriftEnd(HOUSE, CENTRE, 12, onMap)).toEqual(at(12));
+    expect(stormDriftEnd(CENTRE, HOUSE, 5, onMap)).toEqual({ hx: HOUSE.hx - 5, hy: HOUSE.hy });
+    expect(stormDriftEnd(HOUSE, CENTRE, 60, onMap)).toEqual({ hx: EDGE - 1, hy: CENTRE.hy });
+  });
+
+  it('is none for a storm called on the house itself', () => {
+    expect(stormDriftEnd(HOUSE, HOUSE, 12, onMap)).toEqual(HOUSE);
+  });
+});
+
 describe('the shots a storm blows off', () => {
   it('are those that leave from it, aim into it or cross it', () => {
     const sim = stormy(100);
     expect(blownOf(sim, 0, 30)).toBe(DRAWS);
     expect(blownOf(sim, -30, 0)).toBe(DRAWS);
     expect(blownOf(sim, -12, 12)).toBe(DRAWS);
+  });
+
+  it('are fewer of its caller', () => {
+    const own = blownOf(stormy(100), 0, 30, STORM.fullAt, CALLER);
+    expect(own).toBeGreaterThan(0);
+    expect(own).toBeLessThan(DRAWS);
   });
 
   it('are fewer the farther from its core they fly', () => {
