@@ -31,11 +31,15 @@ import { holdsAboveAll } from '../ground-play.js';
 import { believedEnemyBuildings } from '../knowledge/intel/index.js';
 import { type SeatThreat, seatThreatsOf } from '../knowledge/map-intent/index.js';
 import { campaignObjective } from '../military/campaign.js';
-import { knownDefendingPoints, ownArmyPoints, strongestBelievedEnemy } from '../military/enemy-strength.js';
+import {
+  knownDefendingPoints,
+  ownArmyPoints,
+  reckonedArmy,
+  strongestBelievedEnemy,
+} from '../military/enemy-strength.js';
 import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
 import { friendHoldsArea, postOf, stayingGuardians } from '../military/operations/hold-area.js';
 import { launchRatioReached, WAVE_GATHER_TICKS } from '../military/plan.js';
-import { COUNTED_ONCE } from '../military/points.js';
 import { seaRouteOf } from '../sea-route.js';
 import { type NationLean, seatNationLean } from './nation-lean.js';
 
@@ -425,13 +429,9 @@ export function postureInputsOf(world: World, ctx: SystemContext, seat: number):
     targetPoints:
       targetOwner === null
         ? null
-        : (knownDefendingPoints(
-            world,
-            ctx,
-            seat,
-            targetOwner,
-            armyProfile.assault.countsHouses ? COUNTED_ONCE : TOWER_POST_STRENGTH,
-          ) ?? own),
+        : ((armyProfile.assault.countsHouses
+            ? reckonedArmy(world, ctx, seat, targetOwner)?.points
+            : knownDefendingPoints(world, ctx, seat, targetOwner, TOWER_POST_STRENGTH)) ?? own),
     strongestPoints: strongestBelievedEnemy(world, ctx, seat, stayingGuardians(world, ctx, seat)).points,
     threatInTicks: nearestThreatIn(world, ctx, seat),
     underAttack,

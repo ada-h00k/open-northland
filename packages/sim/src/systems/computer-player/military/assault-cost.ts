@@ -2,7 +2,6 @@ import type { ContentSet } from '@open-northland/data';
 import {
   Building,
   Health,
-  NEVER_SEEN,
   Position,
   playerCombatLedger,
   Settler,
@@ -29,11 +28,9 @@ import {
 } from '../../readviews/index.js';
 import { playerSeesEntity } from '../../vision/gates.js';
 import type { Share } from '../difficulty.js';
-import { minutesToTicks } from '../game-phase.js';
 import { believedBuildings, rememberedBuildings, rememberedFighterPeak } from '../knowledge/intel/index.js';
-import { peaceDeadlineTick } from './deadline.js';
-import { knownDefendingPoints, ownArmyPoints } from './enemy-strength.js';
-import { COUNTED_ONCE, meanBodyDamage, postedBowRate, razeRate, unitPoints } from './points.js';
+import { ownArmyPoints, reckonedArmy } from './enemy-strength.js';
+import { meanBodyDamage, postedBowRate, razeRate, unitPoints } from './points.js';
 
 // What storming a town costs a wave. Its soldiers fight by the square law the points are made for
 // (`points.ts`), all of its houses in reach shooting on meanwhile, and then the houses fall one after another. So
@@ -62,12 +59,8 @@ interface Stronghold {
 
 /** What the seat believes one enemy defends his land with. */
 export interface TownDefence {
-  /** The points of his soldiers outside the towers, as the seat knows them; an army it knows nothing of
-   *  counts as {@link expectedPoints}. */
+  /** The points of his soldiers outside the towers, as the seat reckons with them ({@link reckonedArmy}). */
   readonly fieldPoints: number;
-  /** What to be ready for on setting out: {@link fieldPoints}, or the army a seat like him has by now where
-   *  that is more ({@link expectedArmyPoints}). */
-  readonly expectedPoints: number;
   readonly strongholds: readonly Stronghold[];
 }
 
@@ -124,15 +117,15 @@ export function assaultForceOf(
 }
 
 /** The {@link TownDefence} `seat` believes `owner` has. A stronghold out of sight counts as the house of its
- *  type `nation` builds, since its look is unknown. A seat that `expects` more than it has seen reckons with
- *  {@link expectedArmyPoints}; another goes by its sight alone. Costs his fighters and his believed buildings. */
+ *  type `nation` builds, since its look is unknown. `crewed` towers count the archers he posts on them as an army
+ *  comes ({@link towerCrew}), others only those last seen there. Costs his fighters and his believed buildings. */
 export function believedTownDefence(
   world: World,
   ctx: SystemContext,
   seat: number,
   owner: number,
   nation: number | undefined,
-  expects: boolean,
+  crewed: boolean,
 ): TownDefence {
   const { content } = ctx;
   const posted = new Map<Entity, number>();
@@ -179,29 +172,21 @@ export function believedTownDefence(
         : houseHitpointsOf(content, placingHouse(content, b.buildingType, nation));
     add(b.entity, b.buildingType, nation, { hx: b.hx, hy: b.hy }, pool ?? 0);
   }
-  const unseen = remembered.filter(
-    (b) => b.seenAt === NEVER_SEEN || ctx.tick - b.seenAt > TOWN_SEEN_TICKS,
-  ).length;
-  const army = expects && unseen > 0 ? expectedArmyPoints(world, ctx, seat, owner) : 0;
-  const expected = Math.floor(
-    (Math.max(0, army - postedPoints) * unseen) / Math.max(1, seen.length + remembered.length),
-  );
-  const known = knownDefendingPoints(world, ctx, seat, owner, COUNTED_ONCE) ?? expected;
+  const army = reckonedArmy(world, ctx, seat, owner)?.points ?? 0;
   // The remembered posts do not age as the remembered army does, so they come off it as the part of its
   // unaged peak they were.
-  const peak = Math.max(known, rememberedFighterPeak(world, seat, owner) ?? 0);
+  const peak = Math.max(army, rememberedFighterPeak(world, seat, owner) ?? 0);
   const inField = Math.max(0, peak - postedPoints);
-  const fieldPoints = Math.floor((known * inField) / Math.max(1, peak));
-  const expectedPoints = Math.max(fieldPoints, expected);
+  const fieldPoints = Math.floor((army * inField) / Math.max(1, peak));
   const people = Math.min(room, believedShelterers(world, ctx, seat, owner));
-  const crew = expects ? towerCrew(world, ctx, seat, expectedPoints, found.filter((h) => h.tower).length) : 0;
+  const crew = crewed ? towerCrew(world, ctx, seat, fieldPoints, found.filter((h) => h.tower).length) : 0;
   const strongholds = found.map((house): Stronghold => {
     const inside = Math.ceil((house.room * people) / room);
     const posted = house.tower ? Math.max(house.men, crew) : house.men;
     const fire = shelterRate(content, house.nation, inside) + posted * postedBowRate(content);
     return { at: house.at, reach: house.reach, hitpoints: house.hitpoints, fire };
   });
-  return { fieldPoints, expectedPoints, strongholds };
+  return { fieldPoints, strongholds };
 }
 
 /** How many archers a town whose army is worth `points` posts on each of its `towers`, its men taken for as good as
@@ -211,34 +196,6 @@ function towerCrew(world: World, ctx: SystemContext, seat: number, points: numbe
   if (towers === 0 || own.points === 0) return 0;
   const archers = Math.floor((points * own.men * ARCHERS_PCT) / (own.points * PERCENT));
   return Math.min(TOWER_CREW, Math.floor(archers / towers));
-}
-
-/** How long a house of his the seat has seen vouches for the men about it (authored): as long as an army a
- *  hard seat remembers takes to halve. The army expected of him is thinned by the part of his town seen within it. */
-const TOWN_SEEN_TICKS = minutesToTicks(10);
-
-/** The soldiers a seat has per hundred civilians as the peace ends (measured on hard seats that call their
- *  opening army up), and how many more every ten minutes on (measured over their second hour), up to a most
- *  (authored). */
-const ARMY_PCT_AT_PEACE_END = 18;
-const ARMY_PCT_PER_TEN_MINUTES = 6;
-const MOST_ARMY_PCT = 60;
-
-/**
- * The points `seat` expects `owner` to have in the field although it has not seen them: the soldiers a town of
- * its own size has by now, at its own men's worth, less those it killed. A man sees a few of an army at a time,
- * so what waves set out on was about half of what stood there (measured), and this comes closer. Costs the
- * seat's people.
- */
-function expectedArmyPoints(world: World, ctx: SystemContext, seat: number, owner: number): number {
-  const own = ownArmyPoints(world, ctx, seat);
-  if (own.men === 0) return 0;
-  const civilians = everySettlerOf(world, seat).length - own.men;
-  const sincePeace = Math.max(0, ctx.tick - peaceDeadlineTick(world, seat));
-  const grown = Math.floor((ARMY_PCT_PER_TEN_MINUTES * sincePeace) / minutesToTicks(10));
-  const pct = Math.min(MOST_ARMY_PCT, ARMY_PCT_AT_PEACE_END + grown);
-  const men = Math.floor((civilians * pct) / PERCENT) - killedBy(world, seat, owner, 'soldier');
-  return Math.max(0, Math.floor((men * own.points) / own.men));
 }
 
 /** How many of `owner`'s people of `kind` the seat's men have killed. */

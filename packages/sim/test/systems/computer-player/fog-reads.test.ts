@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { AiControl, aiControlEntity, FOG_MODE } from '../../../src/components/index.js';
+import {
+  AiControl,
+  aiControlEntity,
+  type ComputerDifficulty,
+  ComputerIntel,
+  FOG_MODE,
+} from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { Simulation } from '../../../src/index.js';
 import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
 import { seatRaiders } from '../../../src/systems/ai-shared/military/defence/index.js';
 import { ownedBuildings } from '../../../src/systems/ai-shared/seat-roster.js';
-import { AI_PROFILES } from '../../../src/systems/computer-player/difficulty.js';
+import { minutesToTicks } from '../../../src/systems/computer-player/game-phase.js';
 import { campaignObjective, waveBandAt } from '../../../src/systems/computer-player/index.js';
-import {
-  believedTownDefence,
-  type TownDefence,
-} from '../../../src/systems/computer-player/military/assault-cost.js';
+import { ASSUMED_PEACE_TICKS } from '../../../src/systems/computer-player/military/deadline.js';
 import {
   believedDefendingPoints,
+  reckonedArmy,
   strongestBelievedEnemy,
 } from '../../../src/systems/computer-player/military/enemy-strength.js';
 import { unitPoints } from '../../../src/systems/computer-player/military/points.js';
@@ -182,25 +186,41 @@ describe('computer seat reads under fog of war', () => {
   });
 });
 
-describe('the army a town is expected to have', () => {
-  /** What a seat of `civilians` and one soldier reckons with in a town of {@link FIGHTERS}, looking at `sight`. */
-  function defence(civilians: number, expects: boolean, sight?: { x: number; y: number }): TownDefence {
+describe('the army a seat reckons with', () => {
+  const PEACE_END = ASSUMED_PEACE_TICKS;
+  const CIVILIANS = 60;
+
+  /** What a seat with one soldier and {@link CIVILIANS} reckons with in a town of {@link FIGHTERS} at `tick`: with
+   *  the men in its `sight`, and his houses `lookedAt` just now or never. */
+  function reckoned(difficulty: ComputerDifficulty, tick: number, sight = false, lookedAt = false) {
     const sim = fogSim(STOCK_TYPE);
+    const carrier = aiControlEntity(sim.world, SEAT);
+    if (carrier !== null) sim.world.mut(carrier, AiControl).difficulty = difficulty;
     spawnOwn(sim, SPEARMAN, 1);
-    spawnOwn(sim, CIVILIAN, civilians);
+    spawnOwn(sim, CIVILIAN, CIVILIANS);
     spawnFighters(sim);
     const fog = fogOfWar(sim);
-    if (sight !== undefined) lookAt(fog, sight);
-    // Late enough for whatever the setup's steps saw to be stale.
-    const later = { ...fogCtx(sim, fog), tick: 2 * AI_PROFILES.hard.army.memoryTicks };
-    return believedTownDefence(sim.world, later, SEAT, OTHER, VIKING, expects);
+    if (sight) lookAt(fog, FIGHTERS_AT, ARMY_SIGHT_RADIUS);
+    if (lookedAt && carrier !== null)
+      for (const b of sim.world.mut(carrier, ComputerIntel).buildings) b.seenAt = tick;
+    return reckonedArmy(sim.world, { ...fogCtx(sim, fog), tick }, SEAT, OTHER);
   }
 
-  it('is as large as a town like the seat’s own has until the seat looks at it, on the hard level alone', () => {
-    const { expectedPoints } = defence(100, true);
-    expect(expectedPoints).toBeGreaterThan(defence(50, true).expectedPoints);
-    expect(defence(100, false).expectedPoints).toBe(0);
-    expect(defence(100, true, OTHER_START).expectedPoints).toBe(0);
+  it('grows with the time an unseen rival had, on the hard level alone', () => {
+    const early = reckoned('hard', PEACE_END)?.men ?? 0;
+    expect(early).toBeGreaterThan(0);
+    expect(reckoned('hard', PEACE_END + minutesToTicks(20))?.men).toBeGreaterThan(early);
+    expect(reckoned('hard', PEACE_END - 1)).toBeNull();
+    expect(reckoned('medium', PEACE_END)).toBeNull();
+  });
+
+  it('is more than the men in sight, and less so once the seat has looked at all of his town', () => {
+    const later = PEACE_END + minutesToTicks(20);
+    const seen = reckoned('hard', later, true)?.men ?? 0;
+    const lookedAt = reckoned('hard', later, true, true)?.men ?? 0;
+    expect(lookedAt).toBeGreaterThan(FIGHTERS);
+    expect(lookedAt).toBeLessThan(seen);
+    expect(reckoned('medium', later, true)?.men).toBe(FIGHTERS);
   });
 });
 

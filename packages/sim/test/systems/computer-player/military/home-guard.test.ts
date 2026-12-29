@@ -35,14 +35,17 @@ const OTHER_ENEMY = SEAT + 2;
 const BOWMAN = 40;
 const HOME = { x: 60, y: 40 };
 const TOWER = { x: 100, y: 40 };
+const OTHER_HOME = { x: 220, y: 60 };
 const HOMES: readonly (readonly [number, { readonly x: number; readonly y: number }])[] = [
   [TARGET, { x: 220, y: 20 }],
-  [OTHER_ENEMY, { x: 220, y: 60 }],
+  [OTHER_ENEMY, OTHER_HOME],
 ];
 const ARCHERS = 16;
 /** The fixture tower's archer posts. */
 const TOWER_POSTS = 4;
-/** Well into the war, when a rival nothing is known of sends some thirty men. */
+/** The army of the enemy the wave does not go against. */
+const FREE_ENEMY_MEN = 10;
+/** Well into the war. */
 const WAR = ASSUMED_PEACE_TICKS + minutesToTicks(60);
 
 function seat({ enemies = 1, tower = true, difficulty = 'hard' as ComputerDifficulty } = {}) {
@@ -63,6 +66,15 @@ function seat({ enemies = 1, tower = true, difficulty = 'hard' as ComputerDiffic
       y: HOME.y + 14,
       tribe: VIKING,
       owner: SEAT,
+    });
+  for (let i = 0; i < (enemies > 1 ? FREE_ENEMY_MEN : 0); i++)
+    sim.enqueueSetup({
+      kind: 'spawnSettler',
+      jobType: BOWMAN,
+      x: OTHER_HOME.x - 2 * i,
+      y: OTHER_HOME.y + 14,
+      tribe: VIKING,
+      owner: OTHER_ENEMY,
     });
   sim.step();
   const men = [...sim.world.query(Settler)].filter((e) => sim.world.get(e, Owner).player === SEAT);

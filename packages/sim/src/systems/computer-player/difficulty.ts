@@ -177,7 +177,8 @@ export interface ComputerProfile {
    *  peace and goes to war at parity once its army is at its cap, whatever edge its plan wants
    *  (`strategy/military.ts`). Over
    *  `memoryTicks` the enemy army it saw last and sees no more halves in its reckoning
-   *  (`knowledge/intel/update.ts`). */
+   *  (`knowledge/intel/update.ts`); a seat that `reckonsUnseen` men takes an enemy for stronger than what it sees
+   *  of him while that is less than a seat has by then (`military/enemy-strength.ts`). */
   readonly army: {
     readonly cap: number;
     readonly draftToCap: boolean;
@@ -186,6 +187,7 @@ export interface ComputerProfile {
     readonly assault: AssaultRule;
     readonly disciplined: boolean;
     readonly memoryTicks: number;
+    readonly reckonsUnseen: boolean;
   };
 }
 
@@ -262,6 +264,7 @@ const HARD: ComputerProfile = {
     assault: CAREFUL_ASSAULT,
     disciplined: true,
     memoryTicks: HARD_FORCE_MEMORY_TICKS,
+    reckonsUnseen: true,
   },
 };
 
@@ -323,6 +326,7 @@ const MEDIUM: ComputerProfile = {
     assault: CARELESS_ASSAULT,
     disciplined: false,
     memoryTicks: LOWER_FORCE_MEMORY_TICKS,
+    reckonsUnseen: false,
   },
 };
 
@@ -374,6 +378,7 @@ const EASY: ComputerProfile = {
     assault: CARELESS_ASSAULT,
     disciplined: false,
     memoryTicks: LOWER_FORCE_MEMORY_TICKS,
+    reckonsUnseen: false,
   },
 };
 

@@ -14,8 +14,8 @@ import { hexNodeDistance } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 import type { Share } from '../difficulty.js';
 import { shareOf } from '../difficulty.js';
-import { believedFighterStrength } from '../knowledge/intel/index.js';
 import { militaryOrdersOf } from '../strategy/military.js';
+import { reckonedArmy } from './enemy-strength.js';
 import { RAID_BAND_MEN } from './operations/raid-band.js';
 import { waveBandAt } from './plan.js';
 
@@ -107,14 +107,14 @@ function crewOf(world: World, ctx: SystemContext, tower: Entity): number {
   return crew;
 }
 
-/** The most men any of the seat's living enemies but `target` may send at it now: as many as it remembers of him,
- *  or the least a computer rival's wave musters by now while it knows nothing of him. */
+/** The most men any of the seat's living enemies but `target` may send at it now: as many as it reckons with
+ *  ({@link reckonedArmy}), or the least a computer rival's wave musters by now while it knows nothing of him. */
 function freeEnemyMen(world: World, ctx: SystemContext, player: number, target: number): number {
   const unknown = waveBandAt(ctx.tick - seatPeaceEndTick(world, player)).min;
   let most = 0;
   for (const rival of rivalStarts(world, ctx, player)) {
     if (rival.player === target) continue;
-    most = Math.max(most, believedFighterStrength(world, player, rival.player, ctx.tick) ?? unknown);
+    most = Math.max(most, reckonedArmy(world, ctx, player, rival.player)?.men ?? unknown);
   }
   return most;
 }

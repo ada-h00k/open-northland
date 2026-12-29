@@ -1,17 +1,29 @@
-import { diplomacyStance, MAX_PLAYERS, Position, seatPeaceEndTick } from '../../../components/index.js';
+import {
+  diplomacyStance,
+  isScriptedEconomySeat,
+  MAX_PLAYERS,
+  NEVER_SEEN,
+  Position,
+  seatPeaceEndTick,
+} from '../../../components/index.js';
 import { isPlayerDead } from '../../../components/match.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
+import { everySettlerOf } from '../../ai-shared/home-roster.js';
 import { TOWER_POST_STRENGTH } from '../../ai-shared/military/census.js';
 import { isManningPost } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { fogHides, playerSeesNode } from '../../vision/gates.js';
+import { computerProfileOf } from '../difficulty.js';
+import { minutesToTicks } from '../game-phase.js';
 import {
   believedEnemyBuildings,
   believedFighterPoints,
   believedFighterStrength,
+  rememberedBuildings,
 } from '../knowledge/intel/index.js';
+import { peaceDeadlineTick } from './deadline.js';
 import { armourWaiters, isFitSoldier } from './fit.js';
 import { waveBandAt } from './plan.js';
 import { type ArmyPoints, armyPointsOf, COUNTED_ONCE, isLiveFighter, unitPoints } from './points.js';
@@ -59,6 +71,73 @@ export function knownDefendingPoints(
   return knownArmy(world, ctx, seat, owner, postedWeight)?.points ?? null;
 }
 
+/**
+ * `owner`'s army as `seat` reckons with it, his tower posts counted once: what it knows of him ({@link knownArmy}),
+ * and a part of what that falls short of an army of that age ({@link armyOfAge}), the larger the less of his town
+ * it has looked at lately ({@link unseenPct}): a seat sees a few of an army at a time. Measured under the fog, the
+ * men it knows of are half of those he has, and this comes to all of them. Null for an enemy it knows nothing of
+ * where no army of that age is reckoned. With nothing hidden the live army. Costs his fighters and the seat's.
+ */
+export function reckonedArmy(
+  world: World,
+  ctx: SystemContext,
+  seat: number,
+  owner: number,
+  usual: ArmyPoints | null = armyOfAge(world, ctx, seat),
+): ArmyPoints | null {
+  if (!fogHides(ctx.fog)) return armyPointsOf(world, ctx, owner, COUNTED_ONCE, NEVER_POSTED);
+  const known = knownArmy(world, ctx, seat, owner, COUNTED_ONCE);
+  if (usual === null) return known;
+  // A map's own seat trains no army as the match goes on: what was seen of it is what it has.
+  if (known !== null && isScriptedEconomySeat(world, owner)) return known;
+  const { men, points } = known ?? NO_ARMY;
+  const pct = unseenPct(world, ctx, seat, owner);
+  return {
+    men: men + Math.ceil((Math.max(0, usual.men - men) * pct) / PERCENT),
+    points: points + Math.ceil((Math.max(0, usual.points - points) * pct) / PERCENT),
+  };
+}
+
+/** The soldiers a seat has as the peace ends and how many more every ten minutes on (measured on hard seats of four
+ *  maps from minute 60 to 140), at most a part of its people, which a small map's town never gets to (authored). */
+const MEN_AT_PEACE_END = 15;
+const MEN_PER_TEN_MINUTES = 12;
+const MOST_ARMY_PCT = 50;
+const PERCENT = 100;
+
+/** The army a town has by now, with as many people as the seat's own at most, at the worth of the seat's own men.
+ *  Null while nobody attacks yet, for a seat with no army to measure a man by, and on a level that does not
+ *  `reckonsUnseen`. Costs the seat's fighters. */
+function armyOfAge(world: World, ctx: SystemContext, seat: number): ArmyPoints | null {
+  const sincePeace = ctx.tick - peaceDeadlineTick(world, seat);
+  if (sincePeace < 0 || !fogHides(ctx.fog) || !computerProfileOf(world, seat).army.reckonsUnseen) return null;
+  const own = ownArmyPoints(world, ctx, seat);
+  if (own.men === 0) return null;
+  const grown = MEN_AT_PEACE_END + Math.floor((MEN_PER_TEN_MINUTES * sincePeace) / minutesToTicks(10));
+  const civilians = everySettlerOf(world, seat).length - own.men;
+  const men = Math.min(grown, Math.floor((civilians * MOST_ARMY_PCT) / PERCENT));
+  return { men, points: Math.floor((men * own.points) / own.men) };
+}
+
+/** The part of the missing men reckoned with, in percent, where the seat has lately looked at every house it knows of
+ *  his and where at none (fitted on 90 seats of four maps), and how long a look vouches for a house (authored). */
+const UNSEEN_PCT_LOOKED_AT = 25;
+const UNSEEN_PCT_IN_THE_DARK = 75;
+const LOOKED_AT_TICKS = minutesToTicks(10);
+
+/** The part of the men `owner` may have beyond those `seat` knows of that it reckons with, in percent. */
+function unseenPct(world: World, ctx: SystemContext, seat: number, owner: number): number {
+  let houses = 0;
+  let dark = 0;
+  for (const b of rememberedBuildings(world, seat)) {
+    if (b.owner !== owner) continue;
+    houses++;
+    if (b.seenAt === NEVER_SEEN || ctx.tick - b.seenAt > LOOKED_AT_TICKS) dark++;
+  }
+  if (houses === 0) return UNSEEN_PCT_IN_THE_DARK;
+  return UNSEEN_PCT_LOOKED_AT + Math.floor(((UNSEEN_PCT_IN_THE_DARK - UNSEEN_PCT_LOOKED_AT) * dark) / houses);
+}
+
 /** The strongest enemy as the seat believes him: his men, and his points, null when it knows none. */
 export interface BelievedArmy {
   readonly men: number;
@@ -66,11 +145,10 @@ export interface BelievedArmy {
 }
 
 /**
- * The strongest enemy the seat knows of, by points, his tower posts counted once; with nothing hidden the
- * live armies, and none with no live enemy. Enemies it knows nothing of are left out while it knows
- * another; when it knows none, they count as the opening band of a wave sent at the seat's own phase of
+ * The strongest enemy the seat reckons with ({@link reckonedArmy}), by points; none with no live enemy. Where
+ * that is null for every one of them, they count as the opening band of a wave sent at the seat's own phase of
  * the game, points unknown, so a blind seat still arms. Seats in `skip` are left out. Costs the enemies'
- * fighters.
+ * fighters and the seat's.
  */
 export function strongestBelievedEnemy(
   world: World,
@@ -79,15 +157,14 @@ export function strongestBelievedEnemy(
   skip: ReadonlySet<number> = NOBODY,
 ): BelievedArmy {
   const hidden = fogHides(ctx.fog);
+  const usual = armyOfAge(world, ctx, seat);
   let strongest: ArmyPoints | null = null;
   let anyEnemy = false;
   for (let other = 0; other < MAX_PLAYERS; other++) {
     if (other === seat || skip.has(other) || diplomacyStance(world, seat, other) !== 'enemy') continue;
     if (hidden && isPlayerDead(world, other)) continue;
     anyEnemy = true;
-    const army = hidden
-      ? knownArmy(world, ctx, seat, other, COUNTED_ONCE)
-      : armyPointsOf(world, ctx, other, COUNTED_ONCE, NEVER_POSTED);
+    const army = reckonedArmy(world, ctx, seat, other, usual);
     if (army !== null && (strongest === null || army.points > strongest.points)) strongest = army;
   }
   if (strongest !== null) return strongest;
@@ -95,7 +172,7 @@ export function strongestBelievedEnemy(
   return { men: waveBandAt(ctx.tick - seatPeaceEndTick(world, seat)).min, points: null };
 }
 
-const NO_ARMY: BelievedArmy = { men: 0, points: 0 };
+const NO_ARMY: ArmyPoints = { men: 0, points: 0 };
 const NOBODY: ReadonlySet<number> = new Set();
 
 const NEVER_POSTED = (): boolean => false;

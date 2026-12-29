@@ -144,7 +144,7 @@ export function runOffensive(
     catapults: readonly Entity[],
     only?: Entity,
   ): CampaignObjective | null => {
-    const cost = costFor(men, catapults, edge, true);
+    const cost = costFor(men, catapults, edge);
     return campaign.objective((o) => (only === undefined || o.entity === only) && cost(o) < limit);
   };
   const marchers = liveMarchers(world, barracks);
@@ -359,8 +359,7 @@ function flagStandOf(world: World, terrain: TerrainGraph, barracks: Entity): Nod
 
 /** What each objective would cost a body of men ({@link assaultCost}), the seat's picture of each enemy's
  *  defence built once per decision, when first asked for, his field army alone unless it `countsHouses`.
- *  `catapults` go with the men, and `edge` scales his field army ({@link assaultCost}), the one expected of him
- *  while they are only `settingOut` ({@link TownDefence.expectedPoints}). */
+ *  `catapults` go with the men, and `edge` scales his field army ({@link assaultCost}). */
 function assaultCosts(
   world: World,
   ctx: SystemContext,
@@ -372,7 +371,6 @@ function assaultCosts(
   men: readonly Entity[],
   catapults: readonly Entity[],
   edge: Share,
-  settingOut?: boolean,
 ) => (objective: CampaignObjective) => number {
   const nation = houseNationOf(ctx.content, world.get(barracks, Building));
   const defences = new Map<number, TownDefence>();
@@ -385,12 +383,11 @@ function assaultCosts(
     }
     return defence;
   };
-  return (men, catapults, edge, settingOut = false) => {
+  return (men, catapults, edge) => {
     const force = assaultForceOf(world, ctx, men, catapults);
     return ({ owner, node }) => {
-      const { fieldPoints, expectedPoints, strongholds } = defenceOf(owner);
-      const field = settingOut ? expectedPoints : fieldPoints;
-      return assaultCost(force, field, strongholds, nodeOf(terrain, node), edge);
+      const { fieldPoints, strongholds } = defenceOf(owner);
+      return assaultCost(force, fieldPoints, strongholds, nodeOf(terrain, node), edge);
     };
   };
 }
