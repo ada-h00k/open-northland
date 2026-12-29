@@ -1,4 +1,4 @@
-import type { ContentSet } from '@open-northland/data';
+import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   addPaper,
@@ -32,6 +32,7 @@ import {
   SINGLE_TOWER_ARCHERS,
   SINGLE_TOWER_TYPE,
   singleTowerContent,
+  TOP_TOWER_TYPE,
   topTowerContent,
   towerContent,
   UPPER_GARRISON,
@@ -214,5 +215,45 @@ describe('a computer seat of a nation with one tower', () => {
       (e) => sim.world.get(e, JobAssignment).workplace === tower,
     );
     expect(crew).toHaveLength(SINGLE_TOWER_ARCHERS);
+  });
+});
+
+describe('the building papers of a seat where one nation raises a tower above the original pair', () => {
+  const ANY: Paper = { kind: 'placeAny', param: 0 };
+  const UPPER: Paper = { kind: 'placeHouse', param: UPPER_TOWER_TYPE };
+
+  /** The level above the upper tower as another nation's: the seat's may not build it and has no look of it. */
+  function othersTopTower(): ContentSet {
+    const content = topTowerContent();
+    const own = content.tribes.find((tribe) => tribe.typeId === VIKING);
+    const permissions = {
+      job: content.jobs.map((job) => job.typeId),
+      good: content.goods.map((good) => good.typeId),
+      house: content.buildings.map((b) => b.typeId).filter((type) => type !== TOP_TOWER_TYPE),
+    };
+    return parseContentSet({
+      ...content,
+      tribes: content.tribes.map((tribe) => (tribe === own ? { ...tribe, permissions } : tribe)),
+      buildingLooks: content.buildingLooks.filter(
+        (look) => look.set !== own?.buildingSet || look.typeId !== TOP_TOWER_TYPE,
+      ),
+    });
+  }
+
+  function placedWith(content: ContentSet, papers: readonly Paper[]) {
+    const sim = openSeat(content);
+    for (const paper of papers) addPaper(sim.world, SEAT, paper);
+    const placed = placedOf(sim);
+    return { type: placedType(sim.content, placed), paper: placed.paper };
+  }
+
+  it('spends an any-building paper on the highest tower the seat can raise itself', () => {
+    expect(placedWith(othersTopTower(), [ANY])).toEqual({ type: UPPER_TOWER_TYPE, paper: ANY });
+    expect(placedWith(topTowerContent(), [ANY])).toEqual({ type: TOP_TOWER_TYPE, paper: ANY });
+  });
+
+  it('spends a paper for the upper tower where the seat would raise the level above it', () => {
+    expect(placedWith(topTowerContent(), []).type).toBe(TOP_TOWER_TYPE);
+    expect(placedWith(topTowerContent(), [UPPER, ANY])).toEqual({ type: UPPER_TOWER_TYPE, paper: UPPER });
   });
 });

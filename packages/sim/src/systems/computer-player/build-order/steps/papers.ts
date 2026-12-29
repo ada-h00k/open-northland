@@ -25,6 +25,7 @@ import {
   type PlaceEntry,
   type SiteEntry,
 } from '../order/entries.js';
+import { WANTS_TOWER_BUILDING } from '../order/military-line.js';
 import { type Siege, seatSiege } from '../towers/siege.js';
 import { coverageSpotSearch, firstUncovered } from '../towers/tower-coverage.js';
 import { awaitingRebuild } from './frontier.js';
@@ -43,17 +44,23 @@ export function stepTiers(ctx: SystemContext, entry: SiteEntry): ReadonlySet<num
 }
 
 /** The dearest merged bill, in units as `placingUnits` counts a new building's, of any tier a placing step
- *  of `order` counts: the building an any-building paper is kept for. */
+ *  of `order` counts and `nation` has a look for: the building an any-building paper is kept for. A level
+ *  only another nation raises would keep the paper for good. */
 function dearestPlacedBill(
   ctx: SystemContext,
   order: BuildOrder,
+  nation: number | undefined,
   placingUnits: (typeId: number) => number,
 ): number {
+  const { looks } = contentIndex(ctx.content);
   let dearest = 0;
   for (const line of order.lines) {
     for (const entry of line.steps) {
       if (entry.kind === 'upgrade' || entry.kind === 'collector') continue;
-      for (const tier of stepTiers(ctx, entry)) dearest = Math.max(dearest, placingUnits(tier));
+      for (const tier of stepTiers(ctx, entry)) {
+        if (nation !== undefined && buildLook(looks, nation, tier) === undefined) continue;
+        dearest = Math.max(dearest, placingUnits(tier));
+      }
     }
   }
   return dearest;
@@ -64,8 +71,9 @@ function dearestPlacedBill(
  * `command` itself when no paper fits. A paper naming a tier of the step's chain at or above the chosen one
  * wins, the highest first; else an any-building paper goes on a tier whose merged bill is the dearest any
  * placing step of the seat's order raises (owner ruling: a free plan goes on the most expensive building).
- * A paper naming a tower the nation has none of its own of stands it in the chosen tower's place. A tier other
- * than the chosen one is used only where its footprint fits the spot found for the chosen one.
+ * A paper naming a tower of the original pair stands it in the chosen tower's place where the nation raises
+ * another ({@link givenTowers}). A tier other than the chosen one is used only where its footprint fits the
+ * spot found for the chosen one.
  */
 export function paperedPlacement(
   world: World,
@@ -120,15 +128,16 @@ export function paperedPlacement(
   if (any === null) return command;
   const bills = seatBillsOf(world, ctx, player);
   const placingUnits = (typeId: number): number => billUnits(bills.get(typeId) ?? []);
-  const dearest = dearestPlacedBill(ctx, order, placingUnits);
+  const dearest = dearestPlacedBill(ctx, order, look.nation, placingUnits);
   for (const tier of tiers) {
     if (placingUnits(tier) >= dearest && fits(tier)) return spend(tier, any);
   }
   return command;
 }
 
-/** The towers `named` papers stand that `nation` raises none of itself, the highest first, for a `chosen`
- *  tower: maps hand out papers for the original towers, also to a nation whose own tower is another. */
+/** The towers `named` papers stand in a `chosen` tower's place, the highest first: maps hand out papers for
+ *  the original towers, also to a nation whose own tower is another or rises a level above the original upper
+ *  one. */
 function givenTowers(
   ctx: SystemContext,
   named: readonly Paper[],
@@ -137,10 +146,11 @@ function givenTowers(
 ): number[] {
   if (nation === undefined || !isTowerType(chosen)) return [];
   const own = nationTowers(ctx.content, nation);
+  const upper = buildingTypeByContentId(ctx.content, WANTS_TOWER_BUILDING);
   const buildings = contentIndex(ctx.content).buildings;
   const given = named.filter(({ param }) => {
     const type = buildings.get(param);
-    return type !== undefined && isTowerType(type) && !own.includes(type);
+    return type !== undefined && isTowerType(type) && (type === upper || !own.includes(type));
   });
   return [...new Set(given.map(({ param }) => param))].sort((a, b) => b - a);
 }
