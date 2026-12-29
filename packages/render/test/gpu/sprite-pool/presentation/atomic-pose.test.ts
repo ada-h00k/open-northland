@@ -49,6 +49,16 @@ describe('atomic completion pose', () => {
     expect(atomicPose(idle, 15, track).atomicDuration).toBe(15);
   });
 
+  it('stands at once after a throw called off, never showing the emptied hand', () => {
+    const AXE_THROW = 96;
+    const track = fresh();
+    atomicPose({ ...swing, atomicId: AXE_THROW, atomicDuration: 27 }, 14, track);
+    expect(atomicPose(idle, 15, track)).toBe(idle);
+    const played = fresh();
+    atomicPose({ ...swing, atomicId: AXE_THROW, elapsed: 26, atomicDuration: 27 }, 14, played);
+    expect(atomicPose(idle, 15, played).elapsed).toBe(27);
+  });
+
   it.each<Partial<DrawItem>>([
     { state: 'moving' },
     { state: 'acting', atomicId: 1, elapsed: 1 },

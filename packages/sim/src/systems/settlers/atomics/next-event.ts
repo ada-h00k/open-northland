@@ -31,8 +31,9 @@ export function nextAtomicEventTick(
   const duration = Math.max(1, running.duration);
   if (next >= duration) return next;
   const effect = running.effect;
-  // A prayer asks for its site and a coin drill for its order on every tick.
+  // A prayer asks for its site, a coin drill for its order and a throw for its target on every tick.
   if (effect.kind === 'pray' || effect.kind === 'coinDrill') return next;
+  if (effect.kind === 'attack' && effect.thrown !== undefined) return next;
   let due = duration;
   if (effect.kind === 'bless') {
     due = Math.min(due, (Math.floor(after / BLESSING_BEAT_TICKS) + 1) * BLESSING_BEAT_TICKS);

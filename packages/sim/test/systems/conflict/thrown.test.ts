@@ -9,6 +9,7 @@ import {
   Owner,
   Position,
   Projectile,
+  ThrowCooldown,
   writeEquipSlot,
 } from '../../../src/components/index.js';
 import { contentIndex } from '../../../src/core/content-index.js';
@@ -300,6 +301,32 @@ describe('a thrown good', () => {
     }
     expect(sim.world.get(thrower, Equipment).misc[0]).toBeNull();
     expect(spendThrow(sim.world, ctxOf(sim), thrower, JAVELIN)).toBe(false);
+  });
+
+  it('stays in the hand, unspent, when its target falls before the release', () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(16, 1) });
+    const thrower = throwerAt(sim, 0);
+    const target = fighterAt(sim, IN_BAND_CELLS, FRANK, IDLE);
+    for (let i = 0; i < THROW_RELEASE_FRAME; i++) sim.step();
+    expect(sim.world.get(thrower, CurrentAtomic)).toMatchObject({ atomicId: THROW_ATOMIC });
+
+    sim.world.mut(target, Health).hitpoints = 0;
+    sim.step();
+    expect(sim.world.has(thrower, CurrentAtomic)).toBe(false);
+    expect(stepUntilLoosed(sim, 1, THROW_LEN)).toBe(0);
+    expect(sim.world.get(thrower, Equipment).misc[0]?.degreeOfUse).toBe(fx.fromInt(0));
+    expect(sim.world.has(thrower, ThrowCooldown)).toBe(false);
+  });
+
+  it('plays its clip out when its target falls after the release', () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(16, 1) });
+    const thrower = throwerAt(sim, 0);
+    const target = fighterAt(sim, IN_BAND_CELLS, FRANK, IDLE);
+    expect(stepUntilLoosed(sim, 1, THROW_LEN)).toBe(1);
+
+    sim.world.mut(target, Health).hitpoints = 0;
+    sim.step();
+    expect(sim.world.get(thrower, CurrentAtomic)).toMatchObject({ atomicId: THROW_ATOMIC });
   });
 
   it("carries its bearer's poison but never flies alight, leaving his Greek fire unspent", () => {

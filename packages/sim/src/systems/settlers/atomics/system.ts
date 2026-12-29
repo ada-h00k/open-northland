@@ -13,7 +13,9 @@ import {
   removeCurrentAtomic,
   Unloaded,
 } from '../../../components/index.js';
+import type { AtomicEffect } from '../../../core/atomic-effect.js';
 import type { Entity, World } from '../../../ecs/world.js';
+import { isLiveMark } from '../../conflict/shot-aim.js';
 import { POSTED_SWING_SHARE_PCT, standsAtPost } from '../../conflict/tower-post.js';
 import type { System, SystemContext } from '../../context.js';
 import { collectShelters, shelterHasRoom } from '../../defence/index.js';
@@ -103,6 +105,11 @@ function advanceAtomic(
     settler !== undefined &&
     !religionAllowsClip(world, ctx, e, settler, clip, before)
   ) {
+    removeCurrentAtomic(world, e);
+    return;
+  }
+
+  if (running.effect.kind === 'attack' && losesThrow(world, running.effect, before, clipSpan)) {
     removeCurrentAtomic(world, e);
     return;
   }
@@ -232,6 +239,21 @@ function worksSignOn(world: World, ctx: SystemContext, hunter: Entity): boolean 
     !calledAway(world, ctx, hunter) &&
     !shelterHasRoom(collectShelters(world, ctx), ownerOf(world, hunter))
   );
+}
+
+/** Whether attack `effect`, `played` ticks into its clip of `clipSpan`, is a throw whose target is gone while
+ *  the good is still in the hand. Our rule: the thrower lowers his arm and keeps it, where playing on would
+ *  show it leave the hand and fly nowhere. */
+function losesThrow(
+  world: World,
+  effect: Extract<AtomicEffect, { kind: 'attack' }>,
+  played: number,
+  clipSpan: number,
+): boolean {
+  if (effect.thrown === undefined) return false;
+  const release = effect.hitFrames?.[0];
+  const loosed = release === undefined ? clipSpan : eventTickWithin(release, clipSpan);
+  return played < loosed && !isLiveMark(world, effect.target);
 }
 
 /** How many of a lunge's `frames` fire on the clip ticks past `before` through `played`. */

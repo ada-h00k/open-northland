@@ -3,7 +3,6 @@ import {
   Building,
   BurningShots,
   FULL_PACE_PCT,
-  Health,
   Owner,
   Palisade,
   Position,
@@ -19,6 +18,7 @@ import type { Entity, World } from '../../../../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, positionOfNode } from '../../../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../../../nav/terrain/index.js';
 import {
+  isLiveMark,
   leadPoint,
   mapPointDistance,
   marksmanSpread,
@@ -77,10 +77,8 @@ export function launchProjectile(
 ): void {
   const weapon = effect.projectile;
   if (weapon === undefined) return; // not a ranged swing; the caller already gates this
-  if (!world.has(attacker, Position) || !world.has(effect.target, Position)) return;
-  // A target drained to 0 earlier this tick is dead but not yet reaped: no shot, and no launch cue, at a
-  // corpse. Checked before the aim draws, so a withheld shot takes nothing from the stream.
-  if ((world.tryGet(effect.target, Health)?.hitpoints ?? 0) <= 0) return;
+  // Checked before the aim draws, so a withheld shot takes nothing from the stream.
+  if (!world.has(attacker, Position) || !isLiveMark(world, effect.target)) return;
   // One missile a throw, whatever the number of blows the clip it borrows lands.
   if (effect.thrown !== undefined) {
     if (share.event > 0 || !spendThrow(world, ctx, attacker, effect.thrown.goodType)) return;

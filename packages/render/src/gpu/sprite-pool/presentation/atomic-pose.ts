@@ -1,3 +1,4 @@
+import { THROW_CLIPS } from '@open-northland/data';
 import { clamp01 } from '../../../data/math.js';
 import type { MutableDrawItem } from '../../../data/scene/draw-item.js';
 import type { DrawItem } from '../../../data/scene/index.js';
@@ -39,6 +40,17 @@ export function interpolateAtomicPose(item: DrawItem, alpha: number, track?: Int
   return track.pose;
 }
 
+const THROW_ATOMIC_IDS: ReadonlySet<number> = new Set(
+  Object.values(THROW_CLIPS).map(({ atomicId }) => atomicId),
+);
+
+/** Whether `last` is a throw its thrower called off: its next frame may show the hand it never emptied. */
+function cutThrow(last: DrawItem, atomicId: number, elapsed: number): boolean {
+  return (
+    THROW_ATOMIC_IDS.has(atomicId) && last.atomicDuration !== undefined && elapsed + 1 < last.atomicDuration
+  );
+}
+
 /** The executor retires a completed atomic one tick before the planner can start its successor. */
 export function atomicPose(item: DrawItem, tick: number, track: AtomicPoseTrack): DrawItem {
   if (item.kind !== 'settler' || item.inHouse === true || item.frozen === true || item.ghost === true) {
@@ -66,7 +78,8 @@ export function atomicPose(item: DrawItem, tick: number, track: AtomicPoseTrack)
     item.engaged === last.engaged &&
     item.weaponGood === last.weaponGood &&
     item.armorGood === last.armorGood &&
-    item.young === last.young
+    item.young === last.young &&
+    !cutThrow(last, last.atomicId, last.elapsed)
   ) {
     return {
       ...item,

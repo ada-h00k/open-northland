@@ -1,5 +1,12 @@
 import { hexDistanceBetween } from '@open-northland/data';
-import { PathFollow, PathRoute, Position, stopPoint, type Tiredness } from '../../components/index.js';
+import {
+  Health,
+  PathFollow,
+  PathRoute,
+  Position,
+  stopPoint,
+  type Tiredness,
+} from '../../components/index.js';
 import { type Fixed, fx, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
@@ -26,6 +33,12 @@ export function shotFlightTicks(distance: number, speed: number): number {
  */
 export function shotLandDelay(flight: number): number {
   return Math.max(1, flight - 1);
+}
+
+/** Whether `target` can still be shot at: on the map and alive. One drained to 0 earlier this tick is dead
+ *  though not yet reaped. */
+export function isLiveMark(world: World, target: Entity): boolean {
+  return world.has(target, Position) && (world.tryGet(target, Health)?.hitpoints ?? 0) > 0;
 }
 
 /** The map-point distance between two positions, measured node to node. */
