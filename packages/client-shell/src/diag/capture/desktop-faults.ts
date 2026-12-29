@@ -4,6 +4,7 @@ import { type DiagLog, diag } from '@open-northland/platform/log';
 import { routeIdOf } from '../../page/route.js';
 import { errorText } from '../error-text.js';
 import { type Problem, reportProblem } from '../report/problem.js';
+import { gameOnlyWaited } from './cpu-use.js';
 import { reportErrorOf } from './report-error.js';
 
 export type ProblemRoute = NonNullable<Problem['earlier']>['route'];
@@ -26,12 +27,14 @@ const WEBGL_ON_GPU = /^enabled/;
 const KILLED_FROM_OUTSIDE_EXIT_CODE = 1;
 
 /**
- * A shell record that names no fault of the game: a GPU process gone while WebGL stays on the GPU, and a
- * process the player or another program ended. Chromium restarts the first, and the page recovers or
- * reports `context-lost` itself; or it was Windows' second GPU process, which only reads the driver's
- * version. The hang or freeze the player ended the second way is reported on its own.
+ * A shell record that names no fault of the game: a hang in which the game only waited, a GPU process gone
+ * while WebGL stays on the GPU, and a process the player or another program ended. Chromium restarts the
+ * second, and the page recovers or reports `context-lost` itself; or it was Windows' second GPU process,
+ * which only reads the driver's version. The hang or freeze the player ended the last way is reported on
+ * its own.
  */
 export function faultOfNoOne(fault: DesktopFault): boolean {
+  if (fault.trigger === 'renderer-unresponsive') return gameOnlyWaited(fault.cpu);
   if (fault.trigger !== 'gpu-gone' && fault.trigger !== 'renderer-gone') return false;
   if (fault.reason === 'killed' && fault.exitCode === KILLED_FROM_OUTSIDE_EXIT_CODE) return true;
   return fault.trigger === 'gpu-gone' && WEBGL_ON_GPU.test(fault.gpuStatus?.[WEBGL_STATUS] ?? '');
@@ -97,6 +100,7 @@ export function desktopFaultProblem(fault: DesktopFault, extras: FaultExtras): P
       durationMs: fault.durationMs,
       ...(fault.gpuStatus === null ? {} : { gpuStatus: fault.gpuStatus }),
       ...(fault.vitals === null ? {} : { vitals: fault.vitals }),
+      ...(fault.cpu === null ? {} : { cpu: fault.cpu }),
       ...extras.facts,
     },
     earlier: {

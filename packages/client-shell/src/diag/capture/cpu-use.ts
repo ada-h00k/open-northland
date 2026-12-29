@@ -1,4 +1,9 @@
-import { CPU_SINCE_PARAM, CPU_USE_PATH, type CpuUse } from '@open-northland/platform/desktop-faults';
+import {
+  CPU_SINCE_PARAM,
+  CPU_USE_PATH,
+  type CpuUse,
+  parseCpuUse,
+} from '@open-northland/platform/desktop-faults';
 import { inDesktopShell } from '@open-northland/platform/host';
 
 /** The shell answers from memory; on a machine this slow to answer the freeze is judged without it. */
@@ -6,18 +11,6 @@ const ANSWER_TIMEOUT_MS = 2000;
 
 /** An endless loop takes one whole core, and still about half of one beside other busy programs. */
 const COMPUTING_CORES = 0.5;
-
-/** A {@link CpuUse} from outside: the shell's answer, or a record of an earlier page. */
-export function parseCpuUse(value: unknown): CpuUse | null {
-  if (typeof value !== 'object' || value === null) return null;
-  const { wallMs, pageMs, gpuMs, otherMs } = value as Record<string, unknown>;
-  return typeof wallMs === 'number' &&
-    typeof pageMs === 'number' &&
-    typeof gpuMs === 'number' &&
-    typeof otherMs === 'number'
-    ? { wallMs, pageMs, gpuMs, otherMs }
-    : null;
-}
 
 /** What the game's processes computed since `sinceMs`, epoch milliseconds; null in a browser, which
  *  tells nobody. Runs in the page and in its workers. */

@@ -31,6 +31,7 @@ function gpuGone(id: string, atMs: number): DesktopFault {
     url: null,
     gpuStatus: RESTARTED,
     vitals: null,
+    cpu: null,
   };
 }
 

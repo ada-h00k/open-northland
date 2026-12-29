@@ -20,7 +20,12 @@ const PART_OF_TYPE: Readonly<Record<string, 'pageMs' | 'gpuMs'>> = { Tab: 'pageM
 export class CpuLog {
   private readonly readings: CpuReading[] = [];
 
-  constructor(private readonly keep: number) {}
+  /** Two readings over `asleepMs` apart had nothing running between them, a sleeping machine: that gap is
+   *  no time in which the game could have computed. */
+  constructor(
+    private readonly keep: number,
+    private readonly asleepMs: number,
+  ) {}
 
   add(reading: CpuReading): void {
     this.readings.push(reading);
@@ -47,10 +52,20 @@ export class CpuLog {
       use[PART_OF_TYPE[type] ?? 'otherMs'] += Math.max(0, usedMs);
     }
     return {
-      wallMs: now.atMs - from.atMs,
+      wallMs: this.awakeMs(from, now),
       pageMs: Math.round(use.pageMs),
       gpuMs: Math.round(use.gpuMs),
       otherMs: Math.round(use.otherMs),
     };
+  }
+
+  private awakeMs(from: CpuReading, now: CpuReading): number {
+    let awakeMs = 0;
+    let lastMs = from.atMs;
+    for (const { atMs } of [...this.readings.slice(this.readings.indexOf(from) + 1), now]) {
+      if (atMs - lastMs <= this.asleepMs) awakeMs += atMs - lastMs;
+      lastMs = atMs;
+    }
+    return awakeMs;
   }
 }

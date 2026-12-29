@@ -31,7 +31,12 @@ const VITALS_INTERVAL_MS = 5000;
 let lastReading: VitalsReading | undefined;
 /** Ten minutes of readings: past the longest freeze a player sits through. */
 const CPU_READINGS = 120;
-const cpuLog = new CpuLog(CPU_READINGS);
+/** Readings this far apart have a machine asleep between them. */
+const ASLEEP_MS = 3 * VITALS_INTERVAL_MS;
+const cpuLog = new CpuLog(CPU_READINGS, ASLEEP_MS);
+
+/** How long Chromium leaves an input unanswered before it calls the page hung. */
+const HANG_TIMEOUT_MS = 15_000;
 
 function readVitals(): void {
   safely(() => {
@@ -62,6 +67,7 @@ function errorFault(error: unknown): NewFault {
     url: null,
     gpuStatus: null,
     vitals: null,
+    cpu: null,
   };
 }
 
@@ -95,6 +101,7 @@ export function recordProcessFaults(store: FaultStore): void {
         // Tells a GPU process Chromium gave up on (WebGL off or in software) from one it restarts.
         gpuStatus: { ...app.getGPUFeatureStatus() },
         vitals: lastVitals(),
+        cpu: null,
       }),
     );
   });
@@ -163,6 +170,7 @@ export function watchWindowFaults(win: BrowserWindow, { store, startUrl, fromGam
         url,
         gpuStatus: null,
         vitals: lastVitals(),
+        cpu: null,
       }),
     );
     if (win.isDestroyed()) return;
@@ -201,6 +209,7 @@ export function watchWindowFaults(win: BrowserWindow, { store, startUrl, fromGam
         url: contents.getURL(),
         gpuStatus: null,
         vitals: lastVitals(),
+        cpu: cpuUseSince(Date.now() - HANG_TIMEOUT_MS),
       }),
     );
     if (fault === undefined) return;
@@ -213,7 +222,9 @@ export function watchWindowFaults(win: BrowserWindow, { store, startUrl, fromGam
   });
   contents.on('responsive', () => {
     if (hang === undefined) return;
-    update(hang.id, { durationMs: Date.now() - hang.sinceMs });
+    const { id, sinceMs } = hang;
+    // The page may be gone before it can ask: a close the player clicked meanwhile comes first.
+    update(id, { durationMs: Date.now() - sinceMs, cpu: cpuUseSince(sinceMs - HANG_TIMEOUT_MS) });
     hang = undefined;
   });
 

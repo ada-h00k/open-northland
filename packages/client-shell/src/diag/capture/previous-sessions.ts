@@ -1,10 +1,10 @@
 import { REPORT_ID } from '@open-northland/data';
-import type { DesktopFault } from '@open-northland/platform/desktop-faults';
+import { type DesktopFault, parseCpuUse } from '@open-northland/platform/desktop-faults';
 import { diag } from '@open-northland/platform/log';
 import { errorText } from '../error-text.js';
 import { reportProblem } from '../report/problem.js';
 import { type CaptureContext, contextRoute, drawnInSoftware } from './context.js';
-import { gameOnlyWaited, parseCpuUse } from './cpu-use.js';
+import { gameOnlyWaited } from './cpu-use.js';
 import {
   clearDesktopFaults,
   type FaultExtras,

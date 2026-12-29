@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { type CpuUse, parseCpuUse } from '@open-northland/platform/desktop-faults';
 import { redactHome } from './redact.js';
 
 /** The shape `packages/platform/src/desktop-faults.ts` declares as `DesktopFault`. */
@@ -17,10 +18,12 @@ export interface ShellFault {
   readonly gpuStatus: Readonly<Record<string, string>> | null;
   /** `vitalsFact` of the last reading before a process died or hung, else null. */
   readonly vitals: Readonly<Record<string, number>> | null;
+  /** What the game's processes computed while the page hung, else null. */
+  readonly cpu: CpuUse | null;
 }
 export type FaultTrigger = 'renderer-gone' | 'renderer-unresponsive' | 'gpu-gone' | 'error';
 export type NewFault = Omit<ShellFault, 'id' | 'at'>;
-export type FaultUpdate = Partial<Pick<ShellFault, 'durationMs' | 'stack' | 'vitals'>>;
+export type FaultUpdate = Partial<Pick<ShellFault, 'durationMs' | 'stack' | 'vitals' | 'cpu'>>;
 
 export interface FaultStore {
   /** Writes a new fault, then drops the oldest beyond `MAX_STORED_FAULTS`. */
@@ -91,7 +94,7 @@ function isVitals(value: unknown): value is Readonly<Record<string, number>> | n
 function parseFault(raw: unknown, id: string): ShellFault | undefined {
   if (typeof raw !== 'object' || raw === null) return undefined;
   const record = raw as Record<string, unknown>;
-  const { trigger, at, reason, exitCode, durationMs, stack, url, gpuStatus, vitals } = record;
+  const { trigger, at, reason, exitCode, durationMs, stack, url, gpuStatus, vitals, cpu } = record;
   if (
     record.version !== FAULT_FILE_VERSION ||
     record.id !== id ||
@@ -119,6 +122,7 @@ function parseFault(raw: unknown, id: string): ShellFault | undefined {
     url,
     gpuStatus,
     vitals,
+    cpu: parseCpuUse(cpu),
   };
 }
 

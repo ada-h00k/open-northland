@@ -56,6 +56,7 @@ function hang(): DesktopFault {
     url: null,
     gpuStatus: null,
     vitals: null,
+    cpu: null,
   };
 }
 

@@ -21,6 +21,8 @@ export interface DesktopFault {
   readonly gpuStatus: Readonly<Record<string, string>> | null;
   /** The game's processes and the machine's memory shortly before it, else null. */
   readonly vitals: Readonly<Record<string, number>> | null;
+  /** What the game's processes computed while the page hung, else null. */
+  readonly cpu: CpuUse | null;
 }
 
 /** The shell keeps faults across a restart until the page reports or dismisses them. */
@@ -35,6 +37,7 @@ export interface DesktopFaults {
 
 /** CPU time the game's processes used over a stretch of time, as the desktop shell counts it. */
 export interface CpuUse {
+  /** The stretch's length without the time the machine slept. */
   readonly wallMs: number;
   /** The page's process, its workers included. */
   readonly pageMs: number;
@@ -47,3 +50,15 @@ export interface CpuUse {
  *  {@link CPU_SINCE_PARAM}. Fetched instead of called over the bridge, which the page's workers lack. */
 export const CPU_USE_PATH = '/__shell/cpu-use';
 export const CPU_SINCE_PARAM = 'since';
+
+/** A {@link CpuUse} from outside: the shell's answer, or a record an earlier run left. */
+export function parseCpuUse(value: unknown): CpuUse | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { wallMs, pageMs, gpuMs, otherMs } = value as Record<string, unknown>;
+  return typeof wallMs === 'number' &&
+    typeof pageMs === 'number' &&
+    typeof gpuMs === 'number' &&
+    typeof otherMs === 'number'
+    ? { wallMs, pageMs, gpuMs, otherMs }
+    : null;
+}

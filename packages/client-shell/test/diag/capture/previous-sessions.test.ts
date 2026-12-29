@@ -60,6 +60,7 @@ function shellFault(id: string, trigger: DesktopFault['trigger'], atMs: number):
     url: null,
     gpuStatus: null,
     vitals: null,
+    cpu: null,
   };
 }
 
@@ -146,6 +147,19 @@ describe('reportPreviousSessions', () => {
       [looped.id, looped.cpu],
     ]);
     expect(cleared).toEqual([seen.id]);
+  });
+
+  it('forgets a hang the game only waited through whose page closed right after it went on', async () => {
+    // Its marker went with the page, so nothing but the shell's own figures judges the hang.
+    const wallMs = 2 * FREEZE_REPORT_MS;
+    const idle = { wallMs, pageMs: wallMs / 10, gpuMs: 0, otherMs: 0 };
+    const waited = { ...hang('1'.repeat(32), LONG_AGO), cpu: idle };
+    const looped = { ...hang('2'.repeat(32), LONG_AGO + 1), cpu: { ...idle, pageMs: wallMs } };
+    const cleared: string[] = [];
+    shellWith([waited, looped], cleared);
+    await reportPreviousSessions(OWN, null);
+    expect(problems.map((problem) => problem.earlier?.id)).toEqual([looped.id]);
+    expect(cleared.sort()).toEqual([waited.id, looped.id]);
   });
 
   it('forgets a game that ended without a fault, after or in a short boot freeze, with its marker', async () => {
