@@ -24,8 +24,20 @@ import {
   SUCCESSFUL_IF,
 } from '../../../../src/systems/missions/index.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
+import { placing } from '../../../fixtures/buildings.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
-import { ctxOf, makeAiSeat, placeHq, SCOUT, SEAT, UNARMED, VIKING } from '../support.js';
+import {
+  ctxOf,
+  makeAiSeat,
+  placeAt,
+  placeHq,
+  SCOUT,
+  SEAT,
+  SPEARMAN,
+  TOWER_TYPE,
+  UNARMED,
+  VIKING,
+} from '../support.js';
 
 const RIVAL = 1;
 const HQ = { x: 60, y: 60 };
@@ -38,6 +50,8 @@ const REWARD_SECONDS = 300;
 const REWARDS_TO_WIN = 10;
 const BIG_BAND = 20;
 const SMALL_BAND = 5;
+/** Out of the scout's home ground, on the chest's far side. */
+const FAR_NODES = 40;
 /** Any authored chest type: the errand never reads what is inside. */
 const CHEST_CONTENTS = 20;
 
@@ -179,5 +193,24 @@ describe('a chest the map boosts a seat by', () => {
     expect(orders()).not.toContainEqual(open);
     sendHold(BIG_BAND, 'moving');
     expect(orders()).toEqual([open]);
+  });
+
+  it('is left alone while an enemy tower covers it, and not waited for beside an enemy fighter', () => {
+    const { sim, orders, sendHold, open } = boosted(MISSION_BEHAVIOUR.WALKS_FAST);
+    if (open.kind !== 'openChest') throw new Error('setup: the scout opens the chest');
+    placeAt(sim, open.entity, { hx: CHEST.hx + FAR_NODES, hy: CHEST.hy });
+    sendHold(BIG_BAND, 'forming');
+    const [wait] = orders();
+    expect(wait).toMatchObject({ kind: 'moveUnit' });
+    const beside = { x: CHEST.hx + FAR_NODES, y: CHEST.hy + 10, tribe: VIKING, owner: RIVAL };
+    sim.enqueueSetup({ kind: 'spawnSettler', jobType: SPEARMAN, ...beside });
+    sim.step();
+    expect(orders()).not.toContainEqual(wait);
+    sendHold(BIG_BAND, 'moving');
+    expect(orders()).toEqual([open]);
+    const tower = { x: CHEST.hx + 10, y: CHEST.hy, owner: RIVAL };
+    sim.enqueueSetup({ kind: 'placeBuilding', ...placing(sim.content, TOWER_TYPE, VIKING), ...tower });
+    sim.step();
+    for (const order of [open, wait]) expect(orders()).not.toContainEqual(order);
   });
 });

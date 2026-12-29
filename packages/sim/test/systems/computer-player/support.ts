@@ -6,6 +6,7 @@ import {
   type ComputerDifficulty,
   type ComputerModuleEnables,
   ComputerStrategy,
+  CurrentAtomic,
   computerModuleEnables,
   type EconomicArchetype,
   type EconomicSide,
@@ -27,6 +28,7 @@ import {
   Rng,
   Simulation,
 } from '../../../src/index.js';
+import type { HalfCellNode } from '../../../src/nav/halfcell.js';
 import { homeBuildings } from '../../../src/systems/ai-shared/home-roster.js';
 import { decisionMemo } from '../../../src/systems/computer-player/build-order/steps/memo.js';
 import { entryStatus } from '../../../src/systems/computer-player/build-order/steps/status.js';
@@ -259,6 +261,13 @@ export function makeAiSeat(
     mapAiEnabled: true,
     difficulty,
   });
+}
+
+/** Puts `e` at `at` with nothing under way. */
+export function placeAt(sim: Simulation, e: Entity, at: HalfCellNode): void {
+  const { x, y } = positionOfNode(at.hx, at.hy);
+  Object.assign(sim.world.mut(e, Position), { x, y });
+  sim.world.remove(e, CurrentAtomic);
 }
 
 /** Give the seat (a computer carrier made for it when it has none) the economic strategy `archetype` with

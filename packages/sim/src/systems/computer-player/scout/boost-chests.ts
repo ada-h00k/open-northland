@@ -17,6 +17,7 @@ import {
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
+import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { wonByHolding } from '../../ai-shared/hold-ground.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
@@ -25,6 +26,7 @@ import { anyNeedPressing } from '../../settlers/drives/needs.js';
 import { holdsAboveAll } from '../ground-play.js';
 import { type ChestBoost, chestBoostsOf } from '../knowledge/map-intent/index.js';
 import { militaryDeadlineTick } from '../military/deadline.js';
+import { scoutDanger } from './danger.js';
 
 // The chests a map's script watches to boost whole seats once, for a few minutes (owner ruling: used at the
 // right moment, not at once). A speed boost is for the band setting out to take the area the map rewards
@@ -88,15 +90,21 @@ function sideOf(world: World, player: number, boost: ChestBoost): number[] {
 }
 
 /** The one of the seats `side` that opens `boost`'s chest: of those whose computer player sends a scout, the one
- *  that started nearest the chest, ties to the lower seat, so allies sharing it do not both walk. */
-function openerOf(world: World, side: readonly number[], boost: ChestBoost): number | null {
+ *  that started nearest the chest on its land, ties to the lower seat, so allies sharing it do not both walk. */
+function openerOf(
+  world: World,
+  terrain: TerrainGraph,
+  side: readonly number[],
+  boost: ChestBoost,
+): number | null {
+  const landAt = ({ hx, hy }: HalfCellNode) => terrain.componentOf(terrain.nodeAtClamped(hx, hy));
   let best: number | null = null;
   let bestDistance = Number.POSITIVE_INFINITY;
   for (const seat of side) {
     if (isPlayerDead(world, seat) || !holdsAboveAll(world, seat)) continue;
     if (!computerModuleRuns(world, seat, 'guideBuild')) continue;
     const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
-    if (start === undefined) continue;
+    if (start === undefined || landAt(start) !== landAt(boost.watch.point)) continue;
     const distance = hexDistance(start, boost.watch.point);
     if (distance >= bestDistance) continue;
     best = seat;
@@ -189,17 +197,20 @@ function momentOf(
 
 /**
  * The boost chest `player`'s scout attends to, null for none: the map ties none to its people, a nearer friend
- * opens it ({@link openerOf}), it is open, or its moment is far. The moment waits for the script to watch the
- * chest: before that an opening would start the boost whenever the script next looks. A map without such a
- * chest pays one lookup.
+ * opens it ({@link openerOf}), it is open, its moment is far, or it lies in {@link scoutDanger}. The moment waits
+ * for the script to watch the chest: before that an opening would start the boost whenever the script next looks.
+ * A map without such a chest pays one lookup.
  */
 export function boostErrandOf(world: World, ctx: SystemContext, player: number): BoostErrand | null {
+  const { terrain } = ctx;
+  if (terrain === undefined) return null;
   for (const boost of boostsOf(world, ctx)) {
     const side = sideOf(world, player, boost);
-    if (openerOf(world, side, boost) !== player) continue;
+    if (openerOf(world, terrain, side, boost) !== player) continue;
     const found = watchedChest(world, boost);
     const moment = found === null ? 'far' : momentOf(world, ctx, side, boost);
     if (found === null || moment === 'far') continue;
+    if (scoutDanger(world, ctx, player).covers(found.at.hx, found.at.hy)) continue;
     const watching = missionRecords(world)[boost.mission]?.active === true;
     return { ...found, now: moment === 'now' && watching };
   }

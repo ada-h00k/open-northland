@@ -155,8 +155,11 @@ function runErrands(
   const at = anchorNodeOf(world, scout);
   const home = scoutHome(world, ctx, player);
   const boost = boostErrandWaiting(world, ctx, player);
-  if (boost !== null && !scoutKeptBusy(world, ctx, scout))
-    return boostOrders(world, ctx, player, scout, boost);
+  // Away from home he waits for a boost's moment only while no enemy fighter comes near.
+  const exposed = (): boolean =>
+    at !== null && home !== null && !nearHome(at, home) && enemyFighterNear(world, ctx, player, at);
+  if (boost !== null && !scoutKeptBusy(world, ctx, scout) && (boost.now || !exposed()))
+    return boostOrders(world, ctx, scout, boost);
   if (world.has(scout, PlayerOrder) && !world.has(scout, CurrentAtomic))
     return at === null || home === null ? [] : retreat(world, ctx, player, scout, at, home);
   if (scoutBusy(world, ctx, scout)) return [];
@@ -186,16 +189,9 @@ export function boostErrandWaiting(world: World, ctx: SystemContext, player: num
 /** What the scout does about a boost chest whose moment is near, before any other duty: open it when the moment
  *  has come, else wait on the spot he opens it from, called back from a trip and off an opening whose moment
  *  passed. No order while he is on his way. */
-function boostOrders(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  scout: Entity,
-  boost: BoostErrand,
-): PlayerCommand[] {
+function boostOrders(world: World, ctx: SystemContext, scout: Entity, boost: BoostErrand): PlayerCommand[] {
   const opening = chestErrandOf(world, scout) === boost.chest;
-  if (boost.now && !scoutDanger(world, ctx, player).covers(boost.at.hx, boost.at.hy))
-    return opening ? [] : [{ kind: 'openChest', entity: scout, chest: boost.chest }];
+  if (boost.now) return opening ? [] : [{ kind: 'openChest', entity: scout, chest: boost.chest }];
   const terrain = ctx.terrain;
   const at = anchorNodeOf(world, scout);
   if (terrain === undefined || at === null) return [];

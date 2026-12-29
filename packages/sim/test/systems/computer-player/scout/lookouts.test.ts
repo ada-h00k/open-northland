@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CurrentAtomic, FOG_MODE, mapBriefOf, Position, Settler } from '../../../../src/components/index.js';
+import { FOG_MODE, mapBriefOf, Settler } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import { positionOfNode, Simulation } from '../../../../src/index.js';
+import { Simulation } from '../../../../src/index.js';
 import { type HalfCellNode, hexDistance } from '../../../../src/nav/halfcell.js';
 import { ownedSettlers } from '../../../../src/systems/ai-shared/seat-roster.js';
 import { lookoutPosts, lookoutsWanted } from '../../../../src/systems/computer-player/index.js';
@@ -11,7 +11,18 @@ import { VISION_CADENCE_TICKS } from '../../../../src/systems/vision/system.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
-import { ctxOf, HQ_TYPE, makeAiSeat, placeHq, SCOUT, SEAT, SPEARMAN, spawnMen, VIKING } from '../support.js';
+import {
+  ctxOf,
+  HQ_TYPE,
+  makeAiSeat,
+  placeAt,
+  placeHq,
+  SCOUT,
+  SEAT,
+  SPEARMAN,
+  spawnMen,
+  VIKING,
+} from '../support.js';
 
 const MAP_W = 320;
 const MAP_H = 128;
@@ -63,12 +74,6 @@ function look(sim: Simulation): void {
 
 function scoutsOf(sim: Simulation): Entity[] {
   return ownedSettlers(sim.world, SEAT).filter((e) => sim.world.get(e, Settler).jobType === SCOUT);
-}
-
-function placeAt(sim: Simulation, e: Entity, at: HalfCellNode): void {
-  const { x, y } = positionOfNode(at.hx, at.hy);
-  Object.assign(sim.world.mut(e, Position), { x, y });
-  sim.world.remove(e, CurrentAtomic);
 }
 
 function postOf(sim: Simulation, ctx: SystemContext): HalfCellNode {
