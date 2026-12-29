@@ -11,7 +11,7 @@ import {
 import { amountOf, groupGoods, type StockTally, WATCHED_GROUPS } from './stock.js';
 
 /** `out`: work or a meal waits for it. `low`: it is used up faster than it comes in and will be gone within
- *  {@link RUNS_OUT_MINUTES}, or is used with none ever left over. */
+ *  {@link RUNS_OUT_MINUTES}, or it comes in as fast as it goes with next to none left over. */
 export type ShortageLevel = 'out' | 'low';
 
 export interface Shortage {
@@ -41,8 +41,25 @@ const HISTORY_MINUTES = RECENT_MINUTES + 2;
 const WATCHED_GOODS: readonly string[] = WATCHED_GROUPS.flatMap(groupGoods);
 const FOODS: readonly string[] = groupGoods('food');
 
-const EMPTY: Shortage = { level: 'low', minutes: null };
+/** Minutes of its own use a stock must hold not to count as living from hand to mouth. Approximation. */
+const LEAST_COVER_MINUTES = 1;
+
 const MISSING: Shortage = { level: 'out', minutes: null };
+
+/** A stock's shortage by its pace: `lastsMinutes` at its balance, null while that does not fall, and `recent`,
+ *  its last samples. One thin sample may be chance, so a stock that does not fall is judged by them all. */
+function shortageOf(
+  recent: readonly number[],
+  consumedPerMinute: number,
+  lastsMinutes: number | null,
+): Shortage | null {
+  if (consumedPerMinute === 0) return null;
+  const stock = recent.at(-1) ?? 0;
+  const covers = (units: number): number => units / consumedPerMinute;
+  const falling = lastsMinutes !== null && lastsMinutes < RUNS_OUT_MINUTES;
+  if (!falling && recent.some((units) => covers(units) >= LEAST_COVER_MINUTES)) return null;
+  return { level: 'low', minutes: stock === 0 ? null : falling ? lastsMinutes : covers(stock) };
+}
 
 /** What the last {@link RECENT_MINUTES} say of each good's stock. It changes with a sample, once a game
  *  minute, so a mark holds still between them. */
@@ -51,32 +68,28 @@ export function shortagesByPace(
   fromTick: number,
   typeOf: (goodId: string) => number | undefined,
 ): StockShortages {
-  const samples = history.ticks.length;
-  if (samples < LASTS_LEAST_SAMPLES) return NO_SHORTAGES;
+  if (history.ticks.length < LASTS_LEAST_SAMPLES) return NO_SHORTAGES;
+  const recentTicks = history.ticks.slice(-LASTS_LEAST_SAMPLES);
+  const recentStock = (goodIds: readonly string[]): readonly number[] => {
+    const series = goodIds.map((goodId) => {
+      const goodType = typeOf(goodId);
+      return goodType === undefined ? undefined : history.stock.get(goodType)?.slice(-LASTS_LEAST_SAMPLES);
+    });
+    return recentTicks.map((_, i) => series.reduce((sum, units) => sum + (units?.[i] ?? 0), 0));
+  };
   const goods = new Map<string, Shortage>();
   for (const goodId of WATCHED_GOODS) {
     const goodType = typeOf(goodId);
     if (goodType === undefined) continue;
     const rates = goodRates(history, goodType, RECENT_MINUTES * TICKS_PER_MINUTE);
-    if (rates === null || rates.consumedPerMinute === 0) continue;
-    if (rates.stock > 0) {
-      const minutes = rates.lastsMinutes;
-      if (minutes !== null && minutes < RUNS_OUT_MINUTES) goods.set(goodId, { level: 'low', minutes });
-      continue;
-    }
-    // Made and used in step, a good may stand at zero for one sample by chance.
-    const recent = history.stock.get(goodType)?.slice(-LASTS_LEAST_SAMPLES) ?? [];
-    if (rates.balancePerMinute < 0 || recent.every((units) => units === 0)) goods.set(goodId, EMPTY);
+    if (rates === null) continue;
+    const shortage = shortageOf(recentStock([goodId]), rates.consumedPerMinute, rates.lastsMinutes);
+    if (shortage !== null) goods.set(goodId, shortage);
   }
-  const eaten = FOODS.reduce((sum, goodId) => {
-    const goodType = typeOf(goodId);
-    return sum + (goodType === undefined ? 0 : (history.stock.get(goodType)?.at(-1) ?? 0));
-  }, 0);
-  const { lasts, flow } = foodTotal(eaten, { fromTick, history });
-  const starving = eaten === 0 && flow !== null && flow.consumed > 0;
-  const fading = lasts.kind === 'falls' && lasts.minutes < RUNS_OUT_MINUTES;
-  const food = starving ? MISSING : fading ? { level: 'low' as const, minutes: lasts.minutes } : null;
-  return { goods, food };
+  const larder = recentStock(FOODS);
+  const { lasts, flow } = foodTotal(larder.at(-1) ?? 0, { fromTick, history });
+  const hunger = shortageOf(larder, flow?.consumed ?? 0, lasts.kind === 'falls' ? lasts.minutes : null);
+  return { goods, food: hunger?.minutes === null ? MISSING : hunger };
 }
 
 export interface ShortageWatchDeps {
@@ -150,23 +163,26 @@ export function createShortageWatch(deps: ShortageWatchDeps): ShortageWatch {
   };
 }
 
-/** Which of two shortages presses more: the one work waits for, then an empty stock, then the sooner end. */
-function pressesMore(a: Shortage, b: Shortage): boolean {
-  if (a.level !== b.level) return a.level === 'out';
-  return (a.minutes ?? 0) < (b.minutes ?? 0);
+/** Below zero when `a` presses more than `b`: what work waits for, then an empty stock, then the sooner end. */
+function byPress(a: Shortage, b: Shortage): number {
+  if (a.level !== b.level) return a.level === 'out' ? -1 : 1;
+  return (a.minutes ?? 0) - (b.minutes ?? 0);
 }
 
-/** The good of `goodIds` whose shortage presses most, the first listed on a tie; null for none. */
-export function worstShortage(
+export interface ShortGood {
+  readonly goodId: string;
+  readonly shortage: Shortage;
+}
+
+/** The goods of `goodIds` that run short, the most pressing first, in the listed order on a tie. */
+export function shortGoods(
   goodIds: readonly string[],
   { goods }: Pick<StockShortages, 'goods'>,
-): { readonly goodId: string; readonly shortage: Shortage } | null {
-  let worst: { goodId: string; shortage: Shortage } | null = null;
-  for (const goodId of goodIds) {
-    const shortage = goods.get(goodId);
-    if (shortage !== undefined && (worst === null || pressesMore(shortage, worst.shortage))) {
-      worst = { goodId, shortage };
-    }
-  }
-  return worst;
+): readonly ShortGood[] {
+  return goodIds
+    .flatMap((goodId) => {
+      const shortage = goods.get(goodId);
+      return shortage === undefined ? [] : [{ goodId, shortage }];
+    })
+    .sort((a, b) => byPress(a.shortage, b.shortage));
 }

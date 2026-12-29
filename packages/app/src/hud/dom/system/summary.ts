@@ -1,17 +1,18 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { HudModel } from '@open-northland/render';
-import { FIGURE, GLYPH } from '@open-northland/ui/icons';
-import { setAttribute, setHidden, write } from '@open-northland/ui/parts/dom';
-import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
+import { FIGURE } from '@open-northland/ui/icons';
+import { removeAttribute, setAttribute, setHidden, write } from '@open-northland/ui/parts/dom';
+import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import { lastsText } from '../../statistics/tabs/economy/format.js';
 import { summaryPopulation } from '../../summary/model.js';
-import { type Shortage, type StockShortages, worstShortage } from '../../summary/shortages.js';
+import { type Shortage, type StockShortages, shortGoods } from '../../summary/shortages.js';
 import {
   amountOf,
   counterColumns,
   counterShown,
   groupTotals,
   isSoloGroup,
+  LISTED_GOODS,
   type MadeGoods,
   STOCK_LAYOUTS,
   type StockCounter,
@@ -21,7 +22,7 @@ import {
   tallyStock,
 } from '../../summary/stock.js';
 import { goodTipRow, keepTipOnScreen, tipRow } from './breakdown.js';
-import { createStockPicture, stockPictureWidth } from './stock-picture.js';
+import { createStockPicture, type StockPictureView, stockPictureWidth } from './stock-picture.js';
 import { fittingLayout, personCounterWidth, stockCounterWidth } from './summary-fit.js';
 
 export interface HudSummaryDeps {
@@ -62,8 +63,8 @@ const FLIPPED_GROUPS: ReadonlySet<StockGroupId> = new Set([
   'other',
 ]);
 
-/** Design px of the short good's own icon on its group's picture. */
-const SHORT_ICON_PX = 14;
+/** The good whose icon stands for all the food. */
+const FOOD_FACE = 'food_simple';
 
 /** The most free men the small figure counts; more read "9+". */
 const FREE_MOST = 9;
@@ -96,13 +97,11 @@ interface StockCounterView {
   readonly group: Group;
   readonly count: CountButton;
   readonly columnHost: HTMLElement;
-  /** The mark of what runs short, behind the figure. */
-  readonly mark: HTMLElement;
+  readonly picture: StockPictureView;
   /** How long the food lasts, under the food's breakdown. */
   readonly foodRow: { readonly row: HTMLElement; readonly figure: HTMLElement } | null;
   rows: readonly TipRow[];
   listed: string;
-  marked: string;
 }
 
 function countButton(name: string, art: string): CountButton {
@@ -115,6 +114,20 @@ function countButton(name: string, art: string): CountButton {
   if (figure === null) throw new Error('summary: count button without a figure');
   return { button, figure, name };
 }
+
+/** The goods a counter's picture chooses from, of those it lists. The food is one icon, whatever is eaten, and
+ *  a good no group names, a chest's find, may have no icon at all. */
+const picturedGoods = ({ members }: StockCounter, listed: readonly string[]): readonly string[] =>
+  listed.filter(
+    (goodId) => LISTED_GOODS.has(goodId) && !(members.includes('food') && goodId === 'food_extra'),
+  );
+
+/** Whether a counter's picture never holds more than one icon. */
+const hasOneIcon = ({ id, members }: StockCounter): boolean =>
+  members.length === 1 && (id === 'food' || isSoloGroup(id));
+
+const totalOf = (members: readonly StockGroupId[], totals: ReadonlyMap<StockGroupId, number>): number =>
+  members.reduce((sum, member) => sum + (totals.get(member) ?? 0), 0);
 
 const shortageText = ({ minutes }: Shortage): string =>
   minutes === null
@@ -231,19 +244,16 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
   const createCounterView = (counter: StockCounter): StockCounterView => {
     const name = nameOf(counter.name);
     const count = countButton(name, '');
-    const picture = createStockPicture(counter.id, deps.paintGood);
-    count.button.prepend(picture);
-    const mark = document.createElement('i');
-    mark.className = 'on-bar__short';
-    mark.hidden = true;
-    picture.append(mark);
+    const joinedFood = counter.id === 'food' && counter.members.length > 1;
+    const picture = createStockPicture(deps.paintGood, joinedFood ? FOOD_FACE : null);
+    count.button.prepend(picture.element);
     const group = createGroup([count], name, FLIPPED_GROUPS.has(counter.id));
     const columnHost = document.createElement('div');
     group.tip.append(columnHost);
     const foodRow =
       counter.id === 'food' ? tipRow(messages().hud.statisticsEconomy.columns.lasts, SUB) : null;
     if (foodRow !== null) group.tip.append(foodRow.row);
-    return { counter, group, count, columnHost, mark, foodRow, rows: [], listed: '', marked: '' };
+    return { counter, group, count, columnHost, picture, foodRow, rows: [], listed: '' };
   };
 
   const layouts = STOCK_LAYOUTS;
@@ -298,37 +308,39 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     }
   };
 
-  /** Mark the counter with what presses most: the food as a whole, else the short good by its own icon. */
-  const markShortage = (view: StockCounterView, shortages: StockShortages): string => {
-    const { counter, count, mark, foodRow } = view;
+  /** Picture the counter's goods, the short ones ringed; the answer names those for the button's spoken name. */
+  const showPicture = (
+    view: StockCounterView,
+    tally: StockTally,
+    totals: ReadonlyMap<StockGroupId, number>,
+    shortages: StockShortages,
+  ): string => {
+    const { counter, count, picture, foodRow } = view;
     const food = counter.id === 'food' ? shortages.food : null;
     if (foodRow !== null) {
       setHidden(foodRow.row, food === null);
       if (food !== null) write(foodRow.figure, lastsOfFood(food));
     }
-    const good =
-      food === null
-        ? worstShortage(
-            view.rows.map(({ goodId }) => goodId),
-            shortages,
-          )
-        : null;
-    const shortage = food ?? good?.shortage ?? null;
-    setHidden(mark, shortage === null);
-    if (food === null) count.button.removeAttribute('data-level');
+    // Any food feeds anyone, so the figure is the short stock itself and takes the colour too.
+    if (food === null) removeAttribute(count.button, 'data-level');
     else setAttribute(count.button, 'data-level', food.level);
-    if (shortage === null) return '';
-    setAttribute(mark, 'data-level', shortage.level);
-    const marked = good?.goodId ?? '';
-    if (view.marked !== marked || mark.firstChild === null) {
-      view.marked = marked;
-      mark.innerHTML = good === null ? GLYPH.warning : goodIconMarkup(SHORT_ICON_PX);
-      const frame = mark.querySelector('.on-good__frame');
-      if (good !== null && frame instanceof HTMLElement) deps.paintGood(frame, good.goodId, SHORT_ICON_PX);
-    }
-    return good === null
-      ? shortageText(shortage)
-      : `${deps.goodLabel(good.goodId)}: ${shortageText(shortage)}`;
+    const listed = picturedGoods(
+      counter,
+      view.rows.map(({ goodId }) => goodId),
+    );
+    const short = shortGoods(listed, shortages);
+    picture.show(
+      listed.map((goodId) => ({
+        goodId,
+        // The one icon of the food speaks for the cakes too.
+        amount: goodId === FOOD_FACE ? totalOf(['food'], totals) : amountOf(tally, goodId),
+      })),
+      food === null ? short : [{ goodId: FOOD_FACE, shortage: food }, ...short],
+    );
+    return [
+      ...(food === null ? [] : [shortageText(food)]),
+      ...short.map(({ goodId, shortage }) => `${deps.goodLabel(goodId)}: ${shortageText(shortage)}`),
+    ].join(', ');
   };
   const lastsOfFood = ({ minutes }: Shortage): string =>
     minutes === null ? messages().hud.statisticsEconomy.gone : lastsText({ kind: 'falls', minutes }, null);
@@ -348,14 +360,14 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     const shortages = deps.shortages(model, tally);
     const made = deps.madeGoods();
     const totals = groupTotals(tally);
-    const totalOf = ({ members }: StockCounter): number =>
-      members.reduce((sum, member) => sum + (totals.get(member) ?? 0), 0);
     if (room !== Number.POSITIVE_INFINITY) {
       const widths = layouts.map((counters) =>
         counters
           .filter((counter) => counterShown(counter, tally, made))
           .reduce(
-            (sum, counter) => sum + stockCounterWidth(stockPictureWidth(counter.id), totalOf(counter)),
+            (sum, counter) =>
+              sum +
+              stockCounterWidth(stockPictureWidth(hasOneIcon(counter)), totalOf(counter.members, totals)),
             peopleWidth,
           ),
       );
@@ -365,7 +377,11 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     for (const view of views) {
       setHidden(view.group.root, !counterShown(view.counter, tally, made));
       fillRows(view, tally, shortages, made);
-      setCount(view.count, totalOf(view.counter), markShortage(view, shortages));
+      setCount(
+        view.count,
+        totalOf(view.counter.members, totals),
+        showPicture(view, tally, totals, shortages),
+      );
     }
   };
 

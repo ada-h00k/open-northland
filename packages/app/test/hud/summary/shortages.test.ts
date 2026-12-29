@@ -4,7 +4,7 @@ import {
   createShortageWatch,
   NO_SHORTAGES,
   shortagesByPace,
-  worstShortage,
+  shortGoods,
 } from '../../../src/hud/summary/shortages.js';
 import type { StockTally } from '../../../src/hud/summary/stock.js';
 import { historyOf } from '../../support/statistics.js';
@@ -49,12 +49,12 @@ describe('shortagesByPace', () => {
     expect([...goods]).toEqual([['wood', { level: 'low', minutes: 1 }]]);
   });
 
-  it('marks a good used as fast as it is made with none ever left, but not one empty for a single sample', () => {
+  it('marks a good used as fast as it is made with next to none left, but not one thin for a single sample', () => {
     const inStep = { produced: [2, 4, 6, 8], consumed: [2, 4, 6, 8] };
     const { goods } = paceOf(
-      history({ flour: { stock: [3, 0, 0, 0], ...inStep }, brick: { stock: [3, 2, 4, 0], ...inStep } }),
+      history({ flour: { stock: [3, 1, 0, 1], ...inStep }, brick: { stock: [3, 2, 4, 0], ...inStep } }),
     );
-    expect([...goods.keys()]).toEqual(['flour']);
+    expect([...goods]).toEqual([['flour', { level: 'low', minutes: 0.5 }]]);
   });
 
   it('judges the food as a whole: fading while some is left, missing once none is', () => {
@@ -64,6 +64,7 @@ describe('shortagesByPace', () => {
       minutes: 5,
     });
     expect(paceOf(history({ food_simple: { stock: [10, 5, 1, 0] } }, eaten)).food?.level).toBe('out');
+    expect(paceOf(history({ food_simple: { stock: [0, 0, 0, 0] } })).food).toBeNull();
   });
 });
 
@@ -107,15 +108,14 @@ describe('createShortageWatch', () => {
   });
 });
 
-describe('worstShortage', () => {
+describe('shortGoods', () => {
   it('puts what work waits for before what runs out, and the sooner end first', () => {
     const goods = new Map([
       ['wood', { level: 'low', minutes: 2 }],
       ['stone', { level: 'low', minutes: 1 }],
       ['mud', { level: 'out', minutes: null }],
     ] as const);
-    expect(worstShortage(['wood', 'stone'], { goods })?.goodId).toBe('stone');
-    expect(worstShortage(['wood', 'stone', 'mud'], { goods })?.goodId).toBe('mud');
-    expect(worstShortage(['iron'], { goods })).toBeNull();
+    const short = shortGoods(['wood', 'iron', 'stone', 'mud'], { goods });
+    expect(short.map(({ goodId }) => goodId)).toEqual(['mud', 'stone', 'wood']);
   });
 });

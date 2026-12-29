@@ -71,8 +71,8 @@ describe('the summary counters', () => {
     const { summary, all } = mounted({ shortages: () => shortages, madeGoods: () => new Set(['brick']) });
     summary.update(model(0, { wood: 40 }));
     const marked = (): string[] =>
-      all('.on-bar__short:not([hidden])').map(
-        (mark) => mark.closest('button')?.getAttribute('aria-label') ?? '',
+      all('.on-bar__good[data-level]').map(
+        (ring) => ring.closest('button')?.getAttribute('aria-label') ?? '',
       );
     expect(marked()).toHaveLength(1);
     summary.setRoom(NARROW);

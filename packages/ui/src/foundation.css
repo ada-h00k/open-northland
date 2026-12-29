@@ -2049,15 +2049,19 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 2px #000;
 }
-/* A stock group's picture, its goods' icons each centred on a point of it (`stock-picture.ts`). */
+/* A stock counter's picture, its goods' icons each centred on a point of it (`stock-picture.ts`). */
 .on-hud .on-bar__stock {
   position: relative;
   flex: none;
   filter: drop-shadow(0 1px 1px #000a);
 }
-.on-hud .on-bar__layer {
+.on-hud .on-bar__good {
   position: absolute;
   translate: -50% -50%;
+}
+/* Nothing on hand. Darkened, not see-through, as the goods overlap. */
+.on-hud .on-bar__good--none {
+  filter: brightness(0.5) saturate(0.6);
 }
 /* The men no trade or course claims, a small figure over the men's shoulder. Out of the row, so the bar
    keeps its width as they come and go. */
@@ -2072,32 +2076,15 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
     0 0 2px #000,
     0 1px 2px #000;
 }
-.on-hud .on-bar__short[hidden] {
-  display: none;
+/* A good that runs short, ringed along its own outline, over the goods beside it. */
+.on-hud .on-bar__good[data-level] {
+  --ring: var(--warning);
+  z-index: 1;
+  filter: drop-shadow(1px 0 var(--ring)) drop-shadow(-1px 0 var(--ring)) drop-shadow(0 1px var(--ring))
+    drop-shadow(0 -1px var(--ring));
 }
-/* What runs short, on the corner of its group's picture: the good's own icon, or the warning glyph for the
-   food as a whole. */
-.on-hud .on-bar__short {
-  position: absolute;
-  right: -1px;
-  bottom: -5px;
-  display: grid;
-  place-items: center;
-  width: 15px;
-  height: 16px;
-  border-bottom: 2px solid var(--warning);
-  border-radius: 2px;
-  background: var(--deep);
-  color: var(--warning);
-}
-.on-hud .on-bar__short[data-level="out"] {
-  border-bottom-color: var(--danger);
-  background: color-mix(in srgb, var(--wax-danger) 80%, transparent);
-  color: var(--text-hi);
-}
-.on-hud .on-bar__short .on-glyph {
-  width: 12px;
-  height: 12px;
+.on-hud .on-bar__good[data-level="out"] {
+  --ring: #f0604a;
 }
 .on-hud .on-bar__count[data-level="low"] b {
   color: var(--warning);
