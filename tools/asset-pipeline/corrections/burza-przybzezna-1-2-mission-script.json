@@ -1,0 +1,9 @@
+{
+  "reason": "Obie misje zwycięstwa (Player0won i Player1won) nie mają wiersza active 1 i nic ich nie włącza, więc po pokonaniu przeciwnika gracz nigdy nie wygrywa. Poprawka włącza je od początku gry.",
+  "file": "maps/community/BURZA PRZYBZEZNA 1.2/mission.inc",
+  "sha256": "311d0a10b62a830f4365d1cd8dd7b39050cbe2bc9104ac8ee8f526e1c14cd115",
+  "lines": [
+    { "from": "debuginfo \"Player0won\"", "to": ["debuginfo \"Player0won\"", "active 1"] },
+    { "from": "debuginfo \"Player1won\"", "to": ["debuginfo \"Player1won\"", "active 1"] }
+  ]
+}

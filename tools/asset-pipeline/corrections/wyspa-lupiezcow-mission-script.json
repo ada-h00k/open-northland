@@ -1,0 +1,9 @@
+{
+  "reason": "Obie misje zwycięstwa (Player0won i Player1won) nie mają wiersza active 1 i nic ich nie włącza, więc po pokonaniu przeciwnika gracz nigdy nie wygrywa. Poprawka włącza je od początku gry.",
+  "file": "maps/community/WYSPA LUPIEZCOW/mission.inc",
+  "sha256": "4c36928a061049c108447af1fc4510679e1615bae377e64560ce963344ea28b0",
+  "lines": [
+    { "from": "debuginfo \"Player0won\"", "to": ["debuginfo \"Player0won\"", "active 1"] },
+    { "from": "debuginfo \"Player1won\"", "to": ["debuginfo \"Player1won\"", "active 1"] }
+  ]
+}

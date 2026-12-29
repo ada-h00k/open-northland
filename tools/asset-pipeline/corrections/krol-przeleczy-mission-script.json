@@ -1,0 +1,9 @@
+{
+  "reason": "Obie misje zwycięstwa (Player0won i Player1won) nie mają wiersza active 1 i nic ich nie włącza, więc po pokonaniu przeciwnika gracz nigdy nie wygrywa. Poprawka włącza je od początku gry.",
+  "file": "maps/community/KROL_PRZELECZY/mission.inc",
+  "sha256": "288569db22c836108148aa371acc8b560febc90c268b33f3636be549961c001d",
+  "lines": [
+    { "from": "debuginfo \"Player0won\"", "to": ["debuginfo \"Player0won\"", "active 1"] },
+    { "from": "debuginfo \"Player1won\"", "to": ["debuginfo \"Player1won\"", "active 1"] }
+  ]
+}
