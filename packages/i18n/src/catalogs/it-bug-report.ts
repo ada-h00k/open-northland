@@ -42,6 +42,7 @@ export const itBugReport = {
     unsupported: 'Questo browser non può inviare segnalazioni. Scarica invece la segnalazione.',
     expired: 'Impossibile inviare la segnalazione. Scaricala e inviala in un altro modo.',
     unsent: 'Non è stato ancora inviato nulla.',
+    filesChanged: 'I file del gioco sono stati modificati, quindi non è stata inviata alcuna segnalazione.',
     limited:
       'Questa segnalazione non è stata inviata automaticamente: il gioco ne ha già inviate abbastanza in questa sessione. Puoi inviarla tu.',
   },

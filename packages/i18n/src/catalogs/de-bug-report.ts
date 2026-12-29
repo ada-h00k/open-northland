@@ -44,6 +44,7 @@ export const deBugReport = {
     expired:
       'Der Bericht konnte nicht gesendet werden. Bitte lade ihn herunter und schicke ihn auf anderem Weg.',
     unsent: 'Es wurde noch nichts gesendet.',
+    filesChanged: 'Die Spieldateien wurden verändert, daher wurde kein Bericht gesendet.',
     limited:
       'Dieser Bericht wurde nicht automatisch gesendet, weil das Spiel in dieser Sitzung schon genug davon gesendet hat. Du kannst ihn selbst senden.',
   },

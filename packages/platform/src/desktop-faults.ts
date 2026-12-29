@@ -1,3 +1,6 @@
+/** The key of a shell's facts that names the shipped files the player changed; absent where none is. */
+export const CHANGED_FILES_FACT = 'changedFiles';
+
 /** A fault the desktop shell saw from outside the page: the page crashed, was killed or hung. */
 export interface DesktopFault {
   /** 32 lowercase hex characters; becomes the report's id. */
@@ -23,6 +26,7 @@ export interface DesktopFaults {
   /** Faults recorded and not yet cleared, oldest first. */
   pending(): Promise<readonly DesktopFault[]>;
   clear(ids: readonly string[]): Promise<void>;
-  /** App, Electron, Chrome and OS versions, x64 translation and system memory, for a report. */
+  /** App, Electron, Chrome and OS versions, x64 translation and system memory, for a report, with
+   *  {@link CHANGED_FILES_FACT} where it holds. */
   versions(): Promise<Readonly<Record<string, string>>>;
 }

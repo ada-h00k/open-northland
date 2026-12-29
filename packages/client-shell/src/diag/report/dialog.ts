@@ -242,6 +242,7 @@ export function openReportDialog(opts: ReportDialogOptions, api: string): Report
         return copy.status.preparing;
       case 'unsent':
         if (manual) return '';
+        if (kase.filesChanged) return copy.status.filesChanged;
         return opts.limited ? copy.status.limited : opts.automatic ? copy.status.sending : copy.status.unsent;
       case 'sent':
         if (manual || kase.additions === 'sent') return formatMessage(copy.thanks, { number });
@@ -300,7 +301,7 @@ export function openReportDialog(opts: ReportDialogOptions, api: string): Report
     const current = input();
     const wordless = manual ? text.value.trim() === '' : kase.needsWords() && !hasWords(current);
     if (wordless) {
-      textError.textContent = manual ? copy.descriptionRequired : copy.countedNeedsWords;
+      textError.textContent = kase.delivery === 'counted' ? copy.countedNeedsWords : copy.descriptionRequired;
       textError.hidden = false;
       text.focus();
       return;

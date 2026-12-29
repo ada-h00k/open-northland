@@ -11,8 +11,9 @@ import { answeredWithin } from '../bundle.js';
 import { heapMb } from '../heap.js';
 import { type RedactedRoute, redactRouteParams } from './redact.js';
 
-/** The desktop shell answers over IPC; a wedged shell must not hold the report. */
-const DESKTOP_ANSWER_TIMEOUT_MS = 1000;
+/** The desktop shell answers over IPC, after up to 3 s of comparing its files with the shipped ones; a
+ *  wedged shell must not hold the report. */
+const DESKTOP_ANSWER_TIMEOUT_MS = 4000;
 
 const clip = (text: string, max: number = REPORT_LIMITS.text): string => text.slice(0, max);
 const count = (value: unknown): number | null =>

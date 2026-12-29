@@ -1,10 +1,13 @@
 import { release } from 'node:os';
+import { setTimeout } from 'node:timers/promises';
+import { CHANGED_FILES_FACT } from '@open-northland/platform/desktop-faults';
 import { app, type BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, session } from 'electron';
 import { CLEAR_FAULTS_CHANNEL, FAULT_VERSIONS_CHANNEL, PENDING_FAULTS_CHANNEL } from './channels.js';
 import { crashPromptFor } from './crash-prompt.js';
 import { hungStack } from './hung-stack.js';
 import { machineFacts } from './machine-facts.js';
 import { createCrashReloadGuard } from './reload-guard.js';
+import { changedFilesFact, changedShippedFiles } from './shipped-files.js';
 import type { FaultStore, FaultUpdate, NewFault, ShellFault } from './store.js';
 
 /** Button order of the repeated-crash dialog. */
@@ -67,12 +70,24 @@ export function recordProcessFaults(store: FaultStore): void {
   });
 }
 
+/** How long a report's facts wait for the check of the shipped files; a slow disk leaves it to the next report. */
+const CHANGED_FILES_WAIT_MS = 3000;
+let changedFiles: Promise<string | null> | undefined;
+
+/** The shipped files the player changed, checked once, when the first report asks. */
+function changedFilesInTime(): Promise<string | null> {
+  changedFiles ??= changedShippedFiles(process.resourcesPath).then(changedFilesFact, () => null);
+  return Promise.race([changedFiles, setTimeout(CHANGED_FILES_WAIT_MS, null)]);
+}
+
 /**
  * Build and machine facts for a report; `osRelease` is the kernel's, `osVersion` the system's own
  * number. Free memory is read when the page builds the report, the moment the player saw the problem.
  */
-function shellVersions(): Readonly<Record<string, string>> {
+async function shellVersions(): Promise<Readonly<Record<string, string>>> {
+  const changed = await changedFilesInTime();
   return {
+    ...(changed === null ? {} : { [CHANGED_FILES_FACT]: changed }),
     app: app.getVersion(),
     electron: process.versions.electron,
     chrome: process.versions.chrome,

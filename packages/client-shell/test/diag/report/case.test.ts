@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { type ReportPart, ReportUpload } from '@open-northland/data';
+import { CHANGED_FILES_FACT } from '@open-northland/platform/desktop-faults';
 import { describe, expect, it, vi } from 'vitest';
 import type { AttachmentOffers } from '../../../src/diag/report/attachments.js';
 import { buildReportDraft } from '../../../src/diag/report/build.js';
@@ -30,7 +31,7 @@ const INPUT: PlayerInput = {
 };
 
 /** A case over a fake API that answers each post from `answers` in turn, `sent` once they run out. */
-async function caseWith(answers: SendResult[]) {
+async function caseWith(answers: SendResult[], desktop?: Record<string, string>) {
   const posted: Posted[] = [];
   const queued: OutboxEntry[] = [];
   const kase = new ReportCase(
@@ -50,11 +51,25 @@ async function caseWith(answers: SendResult[]) {
     }),
     false,
   );
-  await kase.prepare(await buildReportDraft({ trigger: 'error' }), OFFERS);
+  const draft = await buildReportDraft({ trigger: 'error' });
+  const build = { ...draft.report.build, ...(desktop === undefined ? {} : { desktop }) };
+  await kase.prepare({ ...draft, report: { ...draft.report, build } }, OFFERS);
   return { kase, posted, queued };
 }
 
 describe('bug report case', () => {
+  it('sends nothing by itself from a game whose files the player changed, and names them in what the player sends', async () => {
+    const desktop = { app: '1.0.0', [CHANGED_FILES_FACT]: 'app/assets/sim-worker.js' };
+    const { kase, posted } = await caseWith([], desktop);
+    await kase.sendAutomatically();
+    expect(posted).toEqual([]);
+    expect(kase.needsWords()).toBe(true);
+
+    await kase.sendFromPlayer(INPUT);
+    expect(posted[0]?.upload).toMatchObject({ part: 'report', build: { desktop } });
+    expect(kase.needsWords()).toBe(false);
+  });
+
   it("sends the light report at once and the player's additions to that report's own address", async () => {
     const { kase, posted } = await caseWith([]);
     await kase.sendAutomatically();

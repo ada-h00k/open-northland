@@ -40,6 +40,7 @@ export const plBugReport = {
     unsupported: 'Ta przeglądarka nie potrafi wysyłać zgłoszeń. Pobierz zgłoszenie.',
     expired: 'Nie udało się wysłać zgłoszenia. Pobierz je i prześlij w inny sposób.',
     unsent: 'Nic jeszcze nie zostało wysłane.',
+    filesChanged: 'Pliki gry zostały zmienione, więc zgłoszenie nie zostało wysłane.',
     limited:
       'To zgłoszenie nie zostało wysłane automatycznie, bo gra wysłała już ich dość w tej sesji. Możesz wysłać je samodzielnie.',
   },

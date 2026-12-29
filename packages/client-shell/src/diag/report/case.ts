@@ -18,6 +18,7 @@ import {
   type ReportPart,
   type ReportUpload,
 } from '@open-northland/data';
+import { CHANGED_FILES_FACT } from '@open-northland/platform/desktop-faults';
 import { diag } from '@open-northland/platform/log';
 import { randomReportId } from '../capture/report-id.js';
 import type { AttachmentOffers } from './attachments.js';
@@ -214,9 +215,15 @@ export class ReportCase {
     return this.delivery !== 'preparing' && this.delivery !== 'unsent' && this.delivery !== 'sending';
   }
 
-  /** The server only counted the report, so Send needs the player's words to file a new one. */
+  /** The player changed the installed game's files, so the report may be about code or data nobody shipped. */
+  get filesChanged(): boolean {
+    return this.draft?.report.build.desktop?.[CHANGED_FILES_FACT] !== undefined;
+  }
+
+  /** Send needs the player's words: to file a new report of a bug the server only counted, or to say
+   *  what a report from a game with changed files is about. */
   needsWords(): boolean {
-    return this.delivery === 'counted';
+    return this.delivery === 'counted' || (this.filesChanged && this.delivery === 'unsent');
   }
 
   /** What Send would post now: a first part while none went out, then the addendum. */
@@ -294,10 +301,11 @@ export class ReportCase {
     return this.addendumBytes(include) + REPORT_EXTRAS_BYTES <= REPORT_UPLOAD_LIMITS.addendum.bytes;
   }
 
-  /** Send the light report without asking; the caller has checked the session's limits. */
+  /** Send the light report without asking, unless the game's files were changed; the caller has checked
+   *  the session's limits. */
   sendAutomatically(): Promise<void> {
     const upload = this.lightUpload();
-    if (upload === null || this.delivery !== 'unsent') return Promise.resolve();
+    if (upload === null || this.filesChanged || this.delivery !== 'unsent') return Promise.resolve();
     return this.run(() => this.deliverReport(upload));
   }
 

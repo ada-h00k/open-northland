@@ -251,7 +251,7 @@ function onProblem(problem: Problem): void {
     const holder = open;
     prepared.then(
       () => {
-        if (open !== holder) return;
+        if (open !== holder || kase.filesChanged) return;
         holder.held.push(kase);
         holder.dialog.setHeld(holder.held);
       },

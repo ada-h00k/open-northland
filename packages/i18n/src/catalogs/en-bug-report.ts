@@ -39,6 +39,7 @@ export const enBugReport = {
     unsupported: 'This browser cannot send reports. Please download the report instead.',
     expired: 'The report could not be sent. Please download it and send it another way.',
     unsent: 'Nothing has been sent yet.',
+    filesChanged: "The game's files were changed, so no report was sent.",
     limited:
       'This report was not sent automatically: the game has already sent enough of them in this session. You can send it yourself.',
   },
