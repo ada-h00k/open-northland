@@ -578,12 +578,23 @@ describe('military module - the campaign', () => {
     const setsOut = (men: number): boolean => {
       const sim = bandSim(men);
       holdPosture(sim, 'balanced', 'attack');
+      spawn(sim, BALANCED_WAVE / 3, { x: FOE_HQ.x, y: FOE_HQ.y + 8 }, SPEARMAN, FOE);
       run(sim);
       run(sim, EAGER_SEED, WAVE_GATHER_TICKS);
       return sim.world.has(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch);
     };
     expect(setsOut(BALANCED_WAVE - 1)).toBe(false);
     expect(setsOut(BALANCED_WAVE)).toBe(true);
+  });
+
+  it('waits for no whole band against an enemy who can hardly hurt it', () => {
+    const sim = bandSim(BALANCED_WAVE - 1);
+    holdPosture(sim, 'balanced', 'attack');
+    sim.world.destroy(buildingOfType(sim, HQ_TYPE, FOE));
+    place(sim, STOCK_TYPE, FOE_HQ, FOE);
+    run(sim);
+    run(sim, EAGER_SEED, WAVE_GATHER_TICKS);
+    expect(sim.world.has(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch)).toBe(true);
   });
 
   /** The wave of `sim`'s formed band at the enemy town, its `first` house there down this decision. */
@@ -636,6 +647,7 @@ describe('military module - the campaign', () => {
       pack(sim, ARCHERS, rallyOf(sim), BOWMAN);
       place(sim, TOWER_TYPE, { x: BARRACKS.x + 14, y: BARRACKS.y });
       holdPosture(sim, 'balanced', 'attack');
+      spawn(sim, BALANCED_WAVE / 3, { x: FOE_HQ.x, y: FOE_HQ.y + 8 }, SPEARMAN, FOE);
       run(sim);
       run(sim, EAGER_SEED, WAVE_GATHER_TICKS);
       return sim.world.tryGet(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch)?.men.length ?? 0;

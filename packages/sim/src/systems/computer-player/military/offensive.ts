@@ -30,7 +30,15 @@ import {
   type WaveAim,
   type WaveDecision,
 } from './march/index.js';
-import { fightAgain, gatherAt, meleeCoreFor, musterAround, type Rally, rallyAt } from './muster.js';
+import {
+  fightAgain,
+  gatherAt,
+  meleeCoreFor,
+  musterAround,
+  type Rally,
+  rallyAt,
+  WAVE_MIN_SOLDIERS,
+} from './muster.js';
 import { leadNode } from './operations/band.js';
 import { abandonWave, decideDoorWave, decideWave, type WaveCall, type WaveReview } from './plan.js';
 import { raidedWaveRatio } from './raid-hold.js';
@@ -57,6 +65,10 @@ export interface CampaignDecision {
 const NO_CAMPAIGN: CampaignDecision = { commands: [], musters: false };
 
 const PARITY: Share = { num: 1, den: 1 };
+
+/** The part of its price limit under which a hard wave does not wait for the men its plan sends out at the least
+ *  (authored): an enemy with a handful of men left needs no whole band. */
+const SURE_PRICE: Share = { num: 1, den: 4 };
 
 /** `commands` of a campaign that gathers no wave. */
 function noMuster(commands: readonly PlayerCommand[]): CampaignDecision {
@@ -145,9 +157,10 @@ export function runOffensive(
     men: readonly Entity[],
     catapults: readonly Entity[],
     only?: Entity,
+    most = limit,
   ): CampaignObjective | null => {
     const cost = costFor(men, catapults, edge);
-    return campaign.objective((o) => (only === undefined || o.entity === only) && cost(o) < limit);
+    return campaign.objective((o) => (only === undefined || o.entity === only) && cost(o) < most);
   };
   const marchers = liveMarchers(world, barracks);
   let marchOn: WaveDecision = NO_WAVE;
@@ -175,10 +188,12 @@ export function runOffensive(
   const doorSide = terrain.componentOf(home);
   const onDoorSide = (e: Entity): boolean => terrain.componentOf(entityNode(world, terrain, e)) === doorSide;
   const train = siegeTrainAt(world, ctx, player, nodeOf(terrain, home));
-  const setsOut = (men: readonly Entity[]): boolean => {
-    const callable = men.filter(onDoorSide);
-    return callable.length >= orders.waveMen && affordable(callable, train) !== null;
+  const newWave = (men: readonly Entity[], only?: Entity): CampaignObjective | null => {
+    if (men.length >= orders.waveMen) return affordable(men, train, only);
+    if (musterShare === null || men.length < WAVE_MIN_SOLDIERS) return null;
+    return affordable(men, train, only, shareOf(limit, SURE_PRICE));
   };
+  const setsOut = (men: readonly Entity[]): boolean => newWave(men.filter(onDoorSide)) !== null;
   const kept = homeGuardOf(world, ctx, terrain, player, goal.owner, gathering, ground.enemyGround);
   const others = kept.men.size === 0 ? gathering : gathering.filter((e) => !kept.men.has(e));
   // The archers a wave cannot set out without go with it (owner ruling).
@@ -215,10 +230,7 @@ export function runOffensive(
   // called in and sent after it, so a hundred men never wait for forty to finish.
   const reinforced =
     marchOn.active && assault.reinforces ? stormedObjective(world, barracks, campaign) : null;
-  const chosen =
-    callable.length < orders.waveMen || (marchOn.active && reinforced === null)
-      ? null
-      : affordable(callable, train, reinforced ?? undefined);
+  const chosen = marchOn.active && reinforced === null ? null : newWave(callable, reinforced ?? undefined);
   const review: WaveReview = {
     army: callableMix,
     formed: wavers.length,
