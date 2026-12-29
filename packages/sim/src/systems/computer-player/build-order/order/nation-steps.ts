@@ -145,8 +145,12 @@ const PYRAMID_LINE: BuildLine = {
   ],
 };
 
-/** The settlers from which a Saracen seat raises its bazaar (authored). */
+/** The settlers from which a Saracen seat raises its bazaar once it has roof tiles to spare, and those from which
+ *  it raises it in any case (authored). Its homes want the same tiles: observed on bogata_kotlina, a bazaar begun
+ *  among them stood half built for twenty minutes, and the town had half the homes and a tenth fewer people. */
 const BAZAAR_FROM_SETTLERS = 45;
+const BAZAAR_SPARE_TILES = 6;
+const BAZAAR_AFTER_HOMES_SETTLERS = 350;
 
 /** The Saracens' market. Owner ruling: the computer builds it, crews it and sells what it has too much of there,
  *  its herds' leather and wool above all. It stands by the base, where its goods lie and people pass, and a seat
@@ -157,7 +161,17 @@ export const BAZAAR: BuildOrderEntry = {
   count: 1,
   holdUntil: {
     kind: 'all',
-    holds: [AFTER_FOOD_AND_ARMS, { kind: 'settlers', count: BAZAAR_FROM_SETTLERS }],
+    holds: [
+      AFTER_FOOD_AND_ARMS,
+      { kind: 'settlers', count: BAZAAR_FROM_SETTLERS },
+      {
+        kind: 'any',
+        holds: [
+          { kind: 'stored', good: 'tile', units: BAZAAR_SPARE_TILES },
+          { kind: 'settlers', count: BAZAAR_AFTER_HOMES_SETTLERS },
+        ],
+      },
+    ],
   },
   oneOff: true,
   yieldsRoom: true,
