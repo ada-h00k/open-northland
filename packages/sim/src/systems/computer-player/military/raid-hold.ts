@@ -1,11 +1,10 @@
 import { aiControlEntity, ComputerStrategy } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
-import { holdAreaOf } from '../../ai-shared/hold-ground.js';
 import { colonyGarrisons, homeBuildings } from '../../ai-shared/home-roster.js';
 import { enemyGroundOf, raidersOffEnemyGround, seatRaiders } from '../../ai-shared/military/defence/index.js';
 import { raidersNearAny } from '../../ai-shared/military/defence/threat.js';
-import { marchingMen } from '../../ai-shared/military/settlement-defence.js';
+import { marchingMen, seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import type { SystemContext } from '../../context.js';
 import { computerProfileOf, type Share } from '../difficulty.js';
 import { holdsAttackEdge, ordersFor, seatBides } from '../strategy/military.js';
@@ -37,7 +36,7 @@ export function raidedWaveRatio(
   const military = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy)?.military;
   if (military === undefined) return null;
   if (!holdsAttackEdge(military)) return null;
-  if (holdAreaOf(world, ctx, player) !== null || seatBides(world, ctx, player)) return null;
+  if (seatPlaysForGround(world, player) || seatBides(world, ctx, player)) return null;
   if (!lightlyRaided(world, ctx, terrain, player)) return null;
   return ordersFor(military.plan, 'attack').launchRatio;
 }

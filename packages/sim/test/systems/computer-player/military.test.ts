@@ -63,12 +63,14 @@ import { endMarch } from '../../../src/systems/computer-player/military/march/in
 import { ordersFor } from '../../../src/systems/computer-player/strategy/military.js';
 import { dynamicBlockOverlay } from '../../../src/systems/footprint/index.js';
 import type { SystemContext } from '../../../src/systems/index.js';
+import type { MissionScript } from '../../../src/systems/missions/index.js';
 import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
 import { interactionCell } from '../../../src/systems/settlers/targets/index.js';
 import { manhattan } from '../../../src/systems/spatial/metric.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import { aiContent } from '../../fixtures/ai-content.js';
 import { placing } from '../../fixtures/buildings.js';
+import { HOLD_SCRIPT } from '../../fixtures/hold-map.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
 /**
@@ -203,10 +205,9 @@ function rallyOf(sim: Simulation): { node: NodeId; x: number; y: number } {
 
 /** The campaign's orders: the enlistment every fresh fighter gets first (`ai-shared/defence.test.ts`)
  *  is filtered out, so a case reads the muster alone. */
-function run(sim: Simulation, seed = EAGER_SEED, tick = 0): Command[] {
-  return [...militaryModule.run(sim.world, ctxOf(sim, seed, tick), SEAT)].filter(
-    (c) => c.kind !== 'setRegeneration',
-  );
+function run(sim: Simulation, seed = EAGER_SEED, tick = 0, missions?: MissionScript): Command[] {
+  const ctx = { ...ctxOf(sim, seed, tick), ...(missions === undefined ? {} : { missions }) };
+  return [...militaryModule.run(sim.world, ctx, SEAT)].filter((c) => c.kind !== 'setRegeneration');
 }
 
 /** Every attack-move of `commands`, a group's members one by one. The recall and the march are both
@@ -515,7 +516,13 @@ describe('military module - the campaign', () => {
       difficulty = 'hard',
       edgePct = 100,
       nation = VIKING,
-    }: { difficulty?: 'hard' | 'medium'; edgePct?: number; nation?: number } = {},
+      missions,
+    }: {
+      difficulty?: 'hard' | 'medium';
+      edgePct?: number;
+      nation?: number;
+      missions?: MissionScript;
+    } = {},
   ): boolean {
     const base = aiContent();
     const tribes = [...base.tribes, { typeId: FRANK, id: 'frank', kind: 'civilization' }];
@@ -536,7 +543,7 @@ describe('military module - the campaign', () => {
     military.evidence = ['underAttack'];
     military.ownPoints = edgePct;
     military.targetPoints = 100;
-    run(sim, EAGER_SEED, tick);
+    run(sim, EAGER_SEED, tick, missions);
     return sim.world.has(barracks, WaveMarch);
   }
 
@@ -656,6 +663,10 @@ describe('military module - the campaign', () => {
   it('leaves it out under a light raid only while the seat keeps the edge that holds an attack', () => {
     expect(raidedWave(2, 4, { edgePct: 95 })).toBe(true);
     expect(raidedWave(2, 4, { edgePct: 80 })).toBe(false);
+  });
+
+  it('leaves it out under a light raid though the map pays for an area, while the seat does not play for it', () => {
+    expect(raidedWave(2, 4, { missions: HOLD_SCRIPT })).toBe(true);
   });
 
   it('calls a medium wave home for any raid', () => {
