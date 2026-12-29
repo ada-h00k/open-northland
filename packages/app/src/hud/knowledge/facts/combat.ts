@@ -602,7 +602,6 @@ export const STORM_FACTS: Readonly<Record<string, Fact>> = {
   'storm.walk': whole((base) => slowedPct(stormPower(base)?.walkPacePct)),
   'storm.attack': whole((base) => slowedPct(stormPower(base)?.attackPacePct)),
   // The same of the fighters of the nation that calls it.
-  'storm.kinShots': whole((base) => stormPower(base)?.kin.shotLossPct),
   'storm.kinWalk': whole((base) => slowedPct(stormPower(base)?.kin.walkPacePct)),
   'storm.kinAttack': whole((base) => slowedPct(stormPower(base)?.kin.attackPacePct)),
 };

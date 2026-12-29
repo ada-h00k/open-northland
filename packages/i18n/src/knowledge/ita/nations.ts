@@ -197,7 +197,7 @@ export const NATIONS: ArticleGroup = {
               ['Attacchi', '{{storm.kinAttack}}% più lenti', '{{storm.attack}}% più lenti'],
               [
                 'Frecce, Giavellotti e Asce da lancio',
-                'il {{storm.kinShots}}% manca il bersaglio',
+                'il {{storm.shots}}% manca il bersaglio',
                 'il {{storm.shots}}% manca il bersaglio',
               ],
             ],

@@ -1460,7 +1460,7 @@ export const chtGame = {
     sandstorm: {
       name: '沙塵暴',
       call: '選擇降臨的地點',
-      hint: '埃及人（包括敵方）：\n行走 -{kinWalk}%，攻擊速度 -{kinAttack}%\n{kinShots}% 的箭射偏\n\n其他戰士：\n行走 -{walk}%，攻擊速度 -{attack}%\n{shots}% 的箭射偏\n\n時間：{gather} 秒積蓄，{seconds} 秒全力\n範圍：{core} 格內全力，{radius} 格處消失\n移動：隨機，距目標最遠 {wander} 格\n目標：距我方戰士 {near} 格以內\n充能：{prayers} 次祈禱，有經驗則更少\n每次祈禱的代價：{cost}\n對平民和投石車的石彈無效',
+      hint: '埃及人（包括敵方）：\n行走 -{kinWalk}%，攻擊速度 -{kinAttack}%\n\n其他戰士：\n行走 -{walk}%，攻擊速度 -{attack}%\n\n箭：所有人都有 {shots}% 射偏\n時間：{gather} 秒積蓄，{seconds} 秒全力\n範圍：{core} 格內全力，{radius} 格處消失\n移動：隨機，距目標最遠 {wander} 格\n目標：距我方戰士 {near} 格以內\n充能：{prayers} 次祈禱，有經驗則更少\n每次祈禱的代價：{cost}\n對平民和投石車的石彈無效',
       charging: '已積蓄：{pct}%',
       ready: '可以召喚',
       notice: '召喚者：{player}',

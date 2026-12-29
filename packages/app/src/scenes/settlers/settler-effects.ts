@@ -87,7 +87,7 @@ const STORM = {
   walkPacePct: 50,
   attackPacePct: 50,
   shotLossPct: 50,
-  kin: { walkPacePct: 65, attackPacePct: 65, shotLossPct: 35 },
+  kin: { walkPacePct: 65, attackPacePct: 65 },
   // It stays over him.
   wanderRadius: 0,
   wanderPace: 60,

@@ -1513,7 +1513,7 @@ export const plGame = {
     sandstorm: {
       name: 'Burza piaskowa',
       call: 'Wskaż miejsce, w które ma uderzyć',
-      hint: 'Egipcjanie, także wrodzy:\nchód -{kinWalk}%, tempo ataku -{kinAttack}%\n{kinShots}% strzał leci obok celu\n\nInni wojownicy:\nchód -{walk}%, tempo ataku -{attack}%\n{shots}% strzał leci obok celu\n\nCzas: {gather} s rozpędzania, {seconds} s pełnej siły\nZasięg: pełna siła do {core} hexów, zanika na {radius}\nRuch: losowy, do {wander} hexów od celu\nCel: do {near} hexów od naszego wojownika\nŁadunek: {prayers} modlitw, z doświadczeniem mniej\nCena modlitwy: {cost}\nBez wpływu na cywilów i kamienie z katapult',
+      hint: 'Egipcjanie, także wrodzy:\nchód -{kinWalk}%, tempo ataku -{kinAttack}%\n\nInni wojownicy:\nchód -{walk}%, tempo ataku -{attack}%\n\nStrzały: u wszystkich {shots}% leci obok celu\nCzas: {gather} s rozpędzania, {seconds} s pełnej siły\nZasięg: pełna siła do {core} hexów, zanika na {radius}\nRuch: losowy, do {wander} hexów od celu\nCel: do {near} hexów od naszego wojownika\nŁadunek: {prayers} modlitw, z doświadczeniem mniej\nCena modlitwy: {cost}\nBez wpływu na cywilów i kamienie z katapult',
       charging: 'Naładowanie: {pct}%',
       ready: 'Gotowa do przywołania',
       notice: 'Przywołuje: {player}',

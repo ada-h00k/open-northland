@@ -8,7 +8,6 @@ import {
   isWildlife,
   Owner,
   Position,
-  Settler,
   SettlerProgress,
 } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -334,7 +333,6 @@ function shoot(
   const blown = blownSpread(
     world,
     ctx,
-    world.tryGet(defender, Settler)?.tribe,
     { hx: terrain.xOf(centre), hy: terrain.yOf(centre) },
     { hx: terrain.xOf(mark), hy: terrain.yOf(mark) },
     range,

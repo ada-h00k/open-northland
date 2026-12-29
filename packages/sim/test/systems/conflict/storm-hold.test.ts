@@ -10,12 +10,11 @@ const LONG_SHOT_NODES = 20;
 const DRAWS = 400;
 const ENDS = 1000;
 const CALLERS_NATION = 1;
-const OTHER_NATION = 2;
 
 const at = (dx: number) => ({ hx: CENTRE.hx + dx, hy: CENTRE.hy });
 
 /** A world with one storm called on {@link CENTRE}, on its way to `to`, that blows `shotLossPct` of the shots
- *  off in its core, and half of its caller's nation. */
+ *  off in its core. */
 function stormy(shotLossPct: number, to = CENTRE): Simulation {
   const sim = new Simulation({ seed: 3, content: testContent() });
   sim.world.add(sim.world.create(), Sandstorm, {
@@ -35,22 +34,16 @@ function stormy(shotLossPct: number, to = CENTRE): Simulation {
     walkPacePct: 50,
     attackPacePct: 50,
     shotLossPct,
-    kin: { walkPacePct: 50, attackPacePct: 50, shotLossPct: shotLossPct / 2 },
+    kin: { walkPacePct: 50, attackPacePct: 50 },
   });
   return sim;
 }
 
-/** How many of {@link DRAWS} long shots of a man of `tribe` from `from` to `to` the storm blows off at `tick`. */
-function blownOf(
-  sim: Simulation,
-  from: number,
-  to: number,
-  tick: number = STORM.fullAt,
-  tribe = OTHER_NATION,
-): number {
+/** How many of {@link DRAWS} long shots from `from` to `to` the storm blows off at `tick`. */
+function blownOf(sim: Simulation, from: number, to: number, tick: number = STORM.fullAt): number {
   let blown = 0;
   for (let i = 0; i < DRAWS; i++)
-    if (blownSpread(sim.world, { rng: sim.rng, tick }, tribe, at(from), at(to), LONG_SHOT_NODES) > 0) blown++;
+    if (blownSpread(sim.world, { rng: sim.rng, tick }, at(from), at(to), LONG_SHOT_NODES) > 0) blown++;
   return blown;
 }
 
@@ -96,12 +89,6 @@ describe('the shots a storm blows off', () => {
     const sim = stormy(100, at(40));
     expect(blownOf(sim, 38, 42, ENDS)).toBe(DRAWS);
     expect(blownOf(sim, -2, 2, ENDS)).toBe(0);
-  });
-
-  it("are fewer of the caller's nation", () => {
-    const kin = blownOf(stormy(100), 0, 30, STORM.fullAt, CALLERS_NATION);
-    expect(kin).toBeGreaterThan(0);
-    expect(kin).toBeLessThan(DRAWS);
   });
 
   it('are fewer the farther from its core they fly', () => {

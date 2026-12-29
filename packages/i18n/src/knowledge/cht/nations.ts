@@ -193,7 +193,7 @@ export const NATIONS: ArticleGroup = {
             rows: [
               ['行走', '慢{{storm.kinWalk}}%', '慢{{storm.walk}}%'],
               ['攻擊', '慢{{storm.kinAttack}}%', '慢{{storm.attack}}%'],
-              ['箭、標槍和飛斧', '{{storm.kinShots}}%會偏離目標', '{{storm.shots}}%會偏離目標'],
+              ['箭、標槍和飛斧', '{{storm.shots}}%會偏離目標', '{{storm.shots}}%會偏離目標'],
             ],
           },
         },

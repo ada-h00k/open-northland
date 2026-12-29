@@ -11,7 +11,6 @@ export function stormWords({ power, prayerCost }: Pick<StormChargeModel, 'power'
     shots: power.shotLossPct,
     kinWalk: PERCENT - power.kin.walkPacePct,
     kinAttack: PERCENT - power.kin.attackPacePct,
-    kinShots: power.kin.shotLossPct,
     gather: power.gatherSeconds,
     seconds: power.seconds,
     core: power.coreRadius,

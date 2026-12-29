@@ -56,15 +56,13 @@ function houseKind(mainType: number | undefined): BuildingType['kind'] {
 }
 
 /** `logicsandstorm <charge good> <full charge> <radius> <core radius> <call radius> <gather seconds>
- *  <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin attack pct> <kin shot loss pct>
- *  <wander radius> <wander pace>`, whole or an error: a short line would leave a house whose workers charge
- *  nothing. */
+ *  <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin attack pct> <wander radius>
+ *  <wander pace>`, whole or an error: a short line would leave a house whose workers charge nothing. */
 function sandstormOf(sec: RuleSection, src: SourceRef): SandstormPower | undefined {
   const row = getIntValues(sec, 'logicsandstorm');
   if (row.length === 0) return undefined;
   const [chargeGood, chargeFull, radius, coreRadius, callRadius, gatherSeconds, seconds, ...shares] = row;
-  const [walkPacePct, attackPacePct, shotLossPct, kinWalk, kinAttack, kinShotLoss, ...wander] = shares;
-  const [wanderRadius, wanderPace] = wander;
+  const [walkPacePct, attackPacePct, shotLossPct, kinWalk, kinAttack, wanderRadius, wanderPace] = shares;
   const parsed = SandstormPower.safeParse({
     chargeGood,
     chargeFull,
@@ -76,7 +74,7 @@ function sandstormOf(sec: RuleSection, src: SourceRef): SandstormPower | undefin
     walkPacePct,
     attackPacePct,
     shotLossPct,
-    kin: { walkPacePct: kinWalk, attackPacePct: kinAttack, shotLossPct: kinShotLoss },
+    kin: { walkPacePct: kinWalk, attackPacePct: kinAttack },
     wanderRadius,
     wanderPace,
   });

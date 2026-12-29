@@ -49,7 +49,7 @@ const STORM = {
   walkPacePct: 50,
   attackPacePct: 50,
   shotLossPct: 50,
-  kin: { walkPacePct: 65, attackPacePct: 65, shotLossPct: 35 },
+  kin: { walkPacePct: 65, attackPacePct: 65 },
   wanderRadius: 30,
   wanderPace: 90,
 } as const;

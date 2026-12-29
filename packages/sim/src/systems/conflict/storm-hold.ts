@@ -25,7 +25,7 @@ export function stormCentreAt(
   };
 }
 
-/** How `storm` holds a fighter of nation `tribe`. */
+/** How `storm` slows a fighter of nation `tribe`. */
 export function stormGripOn(
   storm: StormGrip & Pick<StormData, 'tribe' | 'kin'>,
   tribe: number | undefined,
@@ -57,15 +57,14 @@ const BLOWN_RANGE_DIVISOR = 4;
 const PERCENT = 100;
 
 /**
- * The spread, in nodes, the sandstorms give a shot a fighter of nation `tribe` looses over `distance` nodes
- * from `from` to its mark `to`, 0 for one they let fly. A storm blows its share of the shots off that leave
- * from it, cross it or come down in it, going by where it holds the flight hardest: its start, middle or end.
- * Our rule. Draws from the stream only for a shot a storm reaches.
+ * The spread, in nodes, the sandstorms give a shot over `distance` nodes from `from` to its mark `to`, 0 for
+ * one they let fly. A storm blows its share of the shots off that leave from it, cross it or come down in
+ * it, going by where it holds the flight hardest: its start, middle or end. Our rule. Draws from the stream
+ * only for a shot a storm reaches.
  */
 export function blownSpread(
   world: World,
   ctx: Pick<SystemContext, 'rng' | 'tick'>,
-  tribe: number | undefined,
   from: NodeAt,
   to: NodeAt,
   distance: number,
@@ -80,7 +79,7 @@ export function blownSpread(
       offCentre(to.hx, to.hy),
       offCentre(Math.floor((from.hx + to.hx) / 2), Math.floor((from.hy + to.hy) / 2)),
     );
-    lossPct = Math.max(lossPct, stormLossAt(storm, stormGripOn(storm, tribe).shotLossPct, nearest, ctx.tick));
+    lossPct = Math.max(lossPct, stormLossAt(storm, storm.shotLossPct, nearest, ctx.tick));
   }
   if (lossPct === 0 || ctx.rng.int(PERCENT) >= lossPct) return 0;
   return Math.max(LEAST_BLOWN_SPREAD, Math.floor(distance / BLOWN_RANGE_DIVISOR));

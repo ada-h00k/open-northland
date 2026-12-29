@@ -48,6 +48,7 @@ import { createSignpostPanel } from '../../../hud/dom/signpost-panel.js';
 import { createTradeOfferWindow, type TradeOfferWindow } from '../../../hud/dom/trade-offer-window/window.js';
 import { createTradeWindow, type HousePortrait } from '../../../hud/dom/trade-window/window.js';
 import { createVehiclePanel } from '../../../hud/dom/vehicle-panel/view.js';
+import { stormGoodsOf } from '../../../hud/figures/figure-scene.js';
 import { LiveFigures } from '../../../hud/figures/live-figures.js';
 import { type BuildingHoverContext, buildingHoverModel } from '../../../hud/hover-card/building.js';
 import type { BuildingHoverModel, SettlerHoverModel } from '../../../hud/hover-card/model.js';
@@ -418,7 +419,9 @@ export async function createUnitChrome(
   });
   const figures = opts.domHud.figures;
   const wellFigures =
-    figures === undefined ? null : new LiveFigures(figures.sheet, figures.frames, opts.playerColourOf);
+    figures === undefined
+      ? null
+      : new LiveFigures(figures.sheet, figures.frames, opts.playerColourOf, stormGoodsOf(opts.content));
   const canvasRect = (client: ClientRect): PortraitBox['rect'] => {
     const scale = screenScale(opts.canvas, opts.app.renderer.resolution);
     const { left, top, width, height } = client;

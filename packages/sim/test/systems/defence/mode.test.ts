@@ -13,7 +13,6 @@ import {
   Position,
   Projectile,
   Resting,
-  Sandstorm,
   SettlerProgress,
   Sheltering,
   Stance,
@@ -51,7 +50,6 @@ import { needsOf, setNeeds } from '../../fixtures/settler.js';
 // fire and the garrison size are the original's, who runs for cover is a named approximation.
 
 const VIKING = 1;
-const FRANK = 2;
 const P1 = 1; // the sheltering player
 const P2 = 2; // the attacker
 
@@ -484,35 +482,9 @@ describe('defence experience', () => {
   const experienceOf = (sim: Simulation, e: Entity): ReadonlyMap<number, number> =>
     sim.world.get(e, SettlerProgress).experience;
 
-  /** The arrows of {@link SHOTS} that wound a far mark, each loosed at `units` on the shooter's `track`, under
-   *  a storm that blows every shot off but those of nation `stormOf`. */
-  function hitsWith(track: number, units: number, stormOf?: number): number {
+  /** The arrows of {@link SHOTS} that wound a far mark, each loosed at `units` on the shooter's `track`. */
+  function hitsWith(track: number, units: number): number {
     const { sim, crew, mark } = alarmed(1, FAR_CELLS);
-    if (stormOf !== undefined) {
-      const eye = nodeOfPosition(sim.world.get(mark, Position).x, sim.world.get(mark, Position).y);
-      sim.world.add(sim.world.create(), Sandstorm, {
-        player: P2,
-        tribe: stormOf,
-        ...eye,
-        fromHx: eye.hx,
-        fromHy: eye.hy,
-        toHx: eye.hx,
-        toHy: eye.hy,
-        legFrom: 0,
-        legUntil: Number.MAX_SAFE_INTEGER,
-        wanderRadius: 0,
-        wanderPace: 60,
-        radius: LONG_BOW_RANGE,
-        coreRadius: LONG_BOW_RANGE,
-        startedAt: 0,
-        fullAt: 0,
-        until: Number.MAX_SAFE_INTEGER,
-        walkPacePct: 100,
-        attackPacePct: 100,
-        shotLossPct: 100,
-        kin: { walkPacePct: 100, attackPacePct: 100, shotLossPct: 0 },
-      });
-    }
     const shooter = crew[0] as Entity;
     let hits = 0;
     for (let tick = 0; tick < SHOTS * SHELTER_SHOT_PERIOD_TICKS; tick++) {
@@ -536,13 +508,6 @@ describe('defence experience', () => {
     expect(novice).toBeLessThan(SHOTS / 3);
     expect(trained).toBeGreaterThan(SHOTS / 2);
     expect(veteran).toBeGreaterThan(trained);
-  });
-
-  it("loses its arrows to a sandstorm of another nation, not to its shooter's own", () => {
-    const own = hitsWith(DEFENCE_TRACK, DEFENCE_EXPERIENCE_FULL_UNITS, VIKING);
-    const foreign = hitsWith(DEFENCE_TRACK, DEFENCE_EXPERIENCE_FULL_UNITS, FRANK);
-    expect(own).toBeGreaterThan(SHOTS / 2);
-    expect(foreign).toBeLessThan(SHOTS / 3);
   });
 
   it('teaches the shooter from a wounding arrow, no further than its full and no fighting', () => {

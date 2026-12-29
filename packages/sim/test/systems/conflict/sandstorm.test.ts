@@ -53,7 +53,7 @@ const POWER: SandstormPower = {
   walkPacePct: 50,
   attackPacePct: 40,
   shotLossPct: 100,
-  kin: { walkPacePct: 80, attackPacePct: 70, shotLossPct: 20 },
+  kin: { walkPacePct: 80, attackPacePct: 70 },
   wanderRadius: 0,
   wanderPace: 120,
 };
@@ -198,7 +198,7 @@ describe('a sandstorm', () => {
     for (const e of kin) {
       expect(actionPacePct(sim.world, e, 'walk')).toBe(POWER.kin.walkPacePct);
       expect(actionPacePct(sim.world, e, 'attack')).toBe(POWER.kin.attackPacePct);
-      expect(sim.world.get(e, SandBlown).shotLossPct).toBe(POWER.kin.shotLossPct);
+      expect(sim.world.get(e, SandBlown).shotLossPct).toBe(POWER.shotLossPct);
     }
   });
 

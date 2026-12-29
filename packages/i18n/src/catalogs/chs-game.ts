@@ -1459,7 +1459,7 @@ export const chsGame = {
     sandstorm: {
       name: '沙尘暴',
       call: '选择降临的地点',
-      hint: '埃及人（包括敌方）：\n行走 -{kinWalk}%，攻击速度 -{kinAttack}%\n{kinShots}% 的箭射偏\n\n其他战士：\n行走 -{walk}%，攻击速度 -{attack}%\n{shots}% 的箭射偏\n\n时间：{gather} 秒积蓄，{seconds} 秒全力\n范围：{core} 格内全力，{radius} 格处消失\n移动：随机，距目标最远 {wander} 格\n目标：距我方战士 {near} 格以内\n充能：{prayers} 次祈祷，有经验则更少\n每次祈祷的代价：{cost}\n对平民和投石车的石弹无效',
+      hint: '埃及人（包括敌方）：\n行走 -{kinWalk}%，攻击速度 -{kinAttack}%\n\n其他战士：\n行走 -{walk}%，攻击速度 -{attack}%\n\n箭：所有人都有 {shots}% 射偏\n时间：{gather} 秒积蓄，{seconds} 秒全力\n范围：{core} 格内全力，{radius} 格处消失\n移动：随机，距目标最远 {wander} 格\n目标：距我方战士 {near} 格以内\n充能：{prayers} 次祈祷，有经验则更少\n每次祈祷的代价：{cost}\n对平民和投石车的石弹无效',
       charging: '已积蓄：{pct}%',
       ready: '可以召唤',
       notice: '召唤者：{player}',

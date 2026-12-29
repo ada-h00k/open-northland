@@ -187,6 +187,8 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly onConstructionViewChange: (view: CatalogueView) => void;
   /** The building whose body stands for a nation on the construction window's switch. */
   readonly nationEmblemType?: number;
+  /** The goods whose makers pray for a sandstorm (`stormGoodsOf`). */
+  readonly stormGoods?: ReadonlySet<number>;
   /** Whose notes the column shows. */
   readonly viewer: ViewerSeat;
   /** A spectator's seat picker on the system bar: the seats it may watch and where its choice goes. */
@@ -610,7 +612,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       opts.nationEmblemType,
       opts.playerColourOf,
     );
-    const residentFigures = new LiveFigures(opts.sheet, figureFrames, opts.playerColourOf);
+    const residentFigures = new LiveFigures(opts.sheet, figureFrames, opts.playerColourOf, opts.stormGoods);
     const windows = createToolWindows({
       knowledgeWindow: () => {
         const window = createKnowledgeWindow({

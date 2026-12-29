@@ -197,7 +197,7 @@ export const NATIONS: ArticleGroup = {
               ['Атаки', 'медленнее на {{storm.kinAttack}}%', 'медленнее на {{storm.attack}}%'],
               [
                 'Стрелы, Дротики и Метательные топорики',
-                '{{storm.kinShots}}% летит мимо цели',
+                '{{storm.shots}}% летит мимо цели',
                 '{{storm.shots}}% летит мимо цели',
               ],
             ],

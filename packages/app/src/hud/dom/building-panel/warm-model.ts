@@ -132,7 +132,7 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
         walkPacePct: 50,
         attackPacePct: 50,
         shotLossPct: 50,
-        kin: { walkPacePct: 50, attackPacePct: 50, shotLossPct: 50 },
+        kin: { walkPacePct: 50, attackPacePct: 50 },
         wanderRadius: 0,
         wanderPace: 60,
       },

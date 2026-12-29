@@ -197,7 +197,7 @@ export const NATIONS: ArticleGroup = {
               ['Angriffe', '{{storm.kinAttack}}% langsamer', '{{storm.attack}}% langsamer'],
               [
                 'Pfeile, Wurfspeere und Wurfbeile',
-                '{{storm.kinShots}}% fliegen am Ziel vorbei',
+                '{{storm.shots}}% fliegen am Ziel vorbei',
                 '{{storm.shots}}% fliegen am Ziel vorbei',
               ],
             ],

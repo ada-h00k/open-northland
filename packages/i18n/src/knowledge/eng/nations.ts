@@ -197,7 +197,7 @@ export const NATIONS: ArticleGroup = {
               ['Attacks', '{{storm.kinAttack}}% slower', '{{storm.attack}}% slower'],
               [
                 'Arrows, Javelins and Throwing Axes',
-                '{{storm.kinShots}}% fly past the target',
+                '{{storm.shots}}% fly past the target',
                 '{{storm.shots}}% fly past the target',
               ],
             ],

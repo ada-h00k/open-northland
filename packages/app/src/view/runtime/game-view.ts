@@ -106,6 +106,7 @@ import {
   type MatchResultOverlay,
 } from '../../hud/dom/match-result.js';
 import { createSystemMenu } from '../../hud/dom/system/menu.js';
+import { stormGoodsOf } from '../../hud/figures/figure-scene.js';
 import { createHighlightOverlay } from '../../hud/highlights.js';
 import { type RulesReadoutSource, rulesReadout } from '../../hud/match-rules/model.js';
 import { type MinimapHandle, mountMinimap } from '../../hud/minimap/index.js';
@@ -1026,6 +1027,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       constructionView: storedSettings.constructionView,
       onConstructionViewChange: (constructionView) => patchStoredSettings({ constructionView }),
       ...(nationEmblemType !== undefined ? { nationEmblemType } : {}),
+      stormGoods: stormGoodsOf(host.content),
       owner: localPlayer,
       viewer,
       ...(switchableSeat !== null && deps.observerSeats !== undefined

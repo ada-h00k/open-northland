@@ -12,7 +12,7 @@ export const StormCharge = defineComponent<{ amount: number }>('StormCharge', 'e
 export const Sandstorm = defineComponent<{
   /** The seat that called it. */
   player: number;
-  /** The nation of the house that called it, whose fighters it holds by `kin`. */
+  /** The nation of the house that called it, whose fighters it slows by `kin`. */
   tribe: number | undefined;
   /** The half-cell node it was called on, which its centre stays within `wanderRadius` map points of. */
   hx: number;

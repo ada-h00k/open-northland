@@ -219,7 +219,7 @@ function stormHoldAt(
     const grip = stormGripOn(storm, tribe);
     walkLoss = Math.max(walkLoss, stormLossAt(storm, FULL_PACE_PCT - grip.walkPacePct, distance, tick));
     attackLoss = Math.max(attackLoss, stormLossAt(storm, FULL_PACE_PCT - grip.attackPacePct, distance, tick));
-    shotLossPct = Math.max(shotLossPct, stormLossAt(storm, grip.shotLossPct, distance, tick));
+    shotLossPct = Math.max(shotLossPct, stormLossAt(storm, storm.shotLossPct, distance, tick));
   }
   if (walkLoss === 0 && attackLoss === 0 && shotLossPct === 0) return null;
   return {

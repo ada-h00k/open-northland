@@ -197,7 +197,7 @@ export const NATIONS: ArticleGroup = {
               ['Ataki', 'wolniejsze o {{storm.kinAttack}}%', 'wolniejsze o {{storm.attack}}%'],
               [
                 'Strzały, Oszczepy i Toporki',
-                '{{storm.kinShots}}% leci obok celu',
+                '{{storm.shots}}% leci obok celu',
                 '{{storm.shots}}% leci obok celu',
               ],
             ],

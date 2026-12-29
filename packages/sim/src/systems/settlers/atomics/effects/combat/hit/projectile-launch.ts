@@ -8,7 +8,6 @@ import {
   Palisade,
   Position,
   Projectile,
-  Settler,
   SettlerProgress,
   tirednessOf,
   Unloaded,
@@ -177,8 +176,7 @@ function settlerAim(
         personalFightPoints(experience) + (weapon.aimBonusPct ?? 0),
         tiredAimMalus(tirednessOf(world, shooter)),
       ) + extraSpread;
-  const tribe = world.tryGet(shooter, Settler)?.tribe;
-  const blown = blownSpread(world, ctx, tribe, nodeAt(terrain, from), nodeAt(terrain, mark), distance);
+  const blown = blownSpread(world, ctx, nodeAt(terrain, from), nodeAt(terrain, mark), distance);
   const spread = Math.max(own, blown);
   if (spread === 0) return aim;
   const landing = scatteredNode(ctx, terrain, mark, spread);
