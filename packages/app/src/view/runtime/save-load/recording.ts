@@ -1,6 +1,3 @@
-import { contentLobbyFingerprint } from '@open-northland/content/lobby-identity';
-import type { ContentSet } from '@open-northland/data';
-import { CLIENT_BUILD, GAME_VERSION } from '@open-northland/platform/build-version';
 import { diag } from '@open-northland/platform/log';
 import {
   type ReplayCaptureFile,
@@ -36,7 +33,6 @@ export interface SessionRecording {
 }
 
 export function createSessionRecording(deps: {
-  readonly content: ContentSet;
   /** Absent for a session that keeps no replay. */
   readonly capture: CaptureReplayFile | undefined;
   readonly store: ReplayStore;
@@ -46,7 +42,7 @@ export function createSessionRecording(deps: {
   /** The room a relayed session is played in, as it stands; absent for a single-player one. */
   readonly room: (() => ReplayRoom) | undefined;
 }): SessionRecording {
-  const { capture, content, store } = deps;
+  const { capture, store } = deps;
   if (capture === undefined)
     return {
       available: false,
@@ -62,12 +58,6 @@ export function createSessionRecording(deps: {
       const file = await capture({
         savedAt: Date.now(),
         startedAt,
-        irVersion: content.manifest.version,
-        identity: {
-          clientBuild: CLIENT_BUILD,
-          gameVersion: GAME_VERSION,
-          contentFingerprint: contentLobbyFingerprint(content),
-        },
         ...(deps.room?.() ?? NO_ROOM),
       });
       if (file === null) return { kind: 'saved' };

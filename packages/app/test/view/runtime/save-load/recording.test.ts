@@ -1,4 +1,3 @@
-import { demoWorldBase } from '@open-northland/world/game/world/index';
 import type {
   ReplayCaptureFile,
   ReplayCaptureOptions,
@@ -12,7 +11,7 @@ import { browserReplayStore } from '../../../../src/view/runtime/save-load/repla
 import { installFakeIndexedDb, resetFakeIndexedDb } from '../../../support/fake-idb.js';
 
 const SEED = 7;
-const { content } = demoWorldBase({});
+const IDENTITY = { clientBuild: 'test-build', gameVersion: '9.9.9-test', contentFingerprint: null };
 
 /** A capture whose bytes count the captures made, stamped as the session asks. */
 function captures(): CaptureReplayFile {
@@ -24,13 +23,12 @@ function captures(): CaptureReplayFile {
     untilTick: made,
     savedAt: options.savedAt,
     startedAt: options.startedAt,
-    identity: options.identity,
+    identity: IDENTITY,
   });
 }
 
 const recordingOf = (capture: CaptureReplayFile | undefined) =>
   createSessionRecording({
-    content,
     capture,
     store: browserReplayStore(),
     startedAt: undefined,

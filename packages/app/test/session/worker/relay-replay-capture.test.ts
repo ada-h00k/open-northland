@@ -1,5 +1,8 @@
 import { MessageChannel } from 'node:worker_threads';
+import { contentLobbyFingerprint } from '@open-northland/content/lobby-identity';
 import { DESCRIPTOR_WORLD, PROTOCOL_VERSION } from '@open-northland/net-protocol';
+import { CLIENT_BUILD, GAME_VERSION } from '@open-northland/platform/build-version';
+import type { Simulation } from '@open-northland/sim';
 import type { MapWorldPlacements } from '@open-northland/world/game/world/map-world-inputs';
 import { decodeSaveText } from '@open-northland/world/session/save-files/codec';
 import {
@@ -33,12 +36,16 @@ afterEach(() => {
   }
 });
 
-/** The sandbox scene as a relayed world that pins its recording: what a fresh room's builder returns. */
-const buildRecordingSandbox: RelayedWorldBuilder<MapWorkerBoot, MapWorldPlacements> = () => {
+function sandboxSim(): Simulation {
   const scene = SCENES.find((candidate) => candidate.id === 'sandbox');
   if (scene === undefined) throw new Error('no sandbox scene');
+  return createSceneSim(scene);
+}
+
+/** The sandbox scene as a relayed world that pins its recording: what a fresh room's builder returns. */
+const buildRecordingSandbox: RelayedWorldBuilder<MapWorkerBoot, MapWorldPlacements> = () => {
   return {
-    sim: createSceneSim(scene),
+    sim: sandboxSim(),
     extras: { harvestablePlacements: [], pooledPlacements: [] },
     generation: DESCRIPTOR_WORLD,
     replaySource: {
@@ -90,8 +97,6 @@ it('records a relayed session from its own log, once it has run a tick', async (
     world.session.captureReplayFile({
       savedAt: 1721097600000,
       startedAt: 1721097500000,
-      irVersion: 1,
-      identity: { clientBuild: 'test-build', gameVersion: '9.9.9-test', contentFingerprint: 'content-x' },
       ...ROOM,
     });
   expect(await capture()).toBeNull();
@@ -112,6 +117,12 @@ it('records a relayed session from its own log, once it has run a tick', async (
   expect(doc.kind).toBe(REPLAY_KIND);
   expect(doc.version).toBe(REPLAY_FORMAT_VERSION);
   expect(doc).toMatchObject({ ...ROOM, roomMapFingerprint: 'room-map', logKind: 'applied' });
+  // The build and the content are the sim side's own to stamp: the page sends neither.
+  expect(doc.identity).toEqual({
+    clientBuild: CLIENT_BUILD,
+    gameVersion: GAME_VERSION,
+    contentFingerprint: contentLobbyFingerprint(sandboxSim().content),
+  });
   expect(doc.untilTick).toBe(file.untilTick);
   expect(doc.descriptor).toMatchObject({ world: { kind: 'scene', sceneId: 'sandbox' }, seed: 1 });
 

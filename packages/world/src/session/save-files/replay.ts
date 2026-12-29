@@ -146,15 +146,13 @@ function timeOf(value: unknown, field: string): number {
   return asTimestamp(safeInteger(value, field), `replay ${field}`);
 }
 
-/** What the capture call carries beside the sim: the stamps only the capture moment knows. The
- *  recording's save-format stamp is this build's own, so both sides import it rather than pass it. */
+/** What the capture call carries beside the sim: the stamps only the caller knows. The build and the
+ *  content are the sim's own to name, on its thread: fingerprinting the content takes a slow machine a
+ *  second, which would freeze the page. */
 export interface ReplayCaptureOptions extends ReplayRoom {
   readonly savedAt: number;
   /** The recorded session's own start, which keys its slot; the caller holds it for the session. */
   readonly startedAt: number;
-  readonly irVersion: number;
-  /** The build identity this client runs on, stamped into the recording. */
-  readonly identity: ReplayIdentity;
 }
 
 /** The assembled recording as file bytes, with the header the slot list shows. */

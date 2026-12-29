@@ -1,7 +1,9 @@
 /// <reference types="vite/client" />
 
+import { contentLobbyFingerprint } from '@open-northland/content/lobby-identity';
 import type { GameSession, SessionDriver } from '@open-northland/lockstep';
 import { decodeSnapshot } from '@open-northland/net-client';
+import { CLIENT_BUILD, GAME_VERSION } from '@open-northland/platform/build-version';
 import { diag } from '@open-northland/platform/log';
 import {
   cloneEvents,
@@ -19,7 +21,7 @@ import { stopsClockForHandover } from '../handover-stop.js';
 import type { SessionHost } from '../host.js';
 import { inlineSessionHost } from '../inline-host.js';
 import { compressSaveText, type SaveFile, saveFileOfDetached } from '../save-files/codec.js';
-import { type ReplayCaptureFile, replayDocumentTextOf } from '../save-files/replay.js';
+import { type ReplayCaptureFile, type ReplayIdentity, replayDocumentTextOf } from '../save-files/replay.js';
 import { changedFacts, WorldFactsReader } from './facts.js';
 import { FogGroups } from './fog-posts.js';
 import type { SessionPort } from './port.js';
@@ -714,11 +716,17 @@ export class ServedSession<E> {
         const untilTick = this.sim.tick;
         const logText = this.sim.commands.logText();
         const snapshot = source.initialSaveSnapshot ?? null;
+        const { content } = this.sim;
+        const identity: ReplayIdentity = {
+          clientBuild: CLIENT_BUILD,
+          gameVersion: GAME_VERSION,
+          contentFingerprint: contentLobbyFingerprint(content),
+        };
         const text = replayDocumentTextOf({
           savedAt: call.options.savedAt,
           startedAt: call.options.startedAt,
-          irVersion: call.options.irVersion,
-          identity: call.options.identity,
+          irVersion: content.manifest.version,
+          identity,
           mapFingerprint: this.sim.mapFingerprint ?? null,
           roomMapFingerprint: source.roomMapFingerprint,
           roomContentFingerprint: null,
@@ -740,7 +748,7 @@ export class ServedSession<E> {
           untilTick,
           savedAt: call.options.savedAt,
           startedAt: call.options.startedAt,
-          identity: call.options.identity,
+          identity,
         };
       }
       case 'profileRows':

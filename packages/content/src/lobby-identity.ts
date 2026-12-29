@@ -11,10 +11,22 @@ import {
 } from './transfer/index.js';
 import { type ContentFetch, contentFetch } from './url.js';
 
+/** A set never changes once loaded, and hashing a real one takes a slow machine's thread a second. */
+const fingerprints = new WeakMap<ContentSet, string>();
+
 /** The fingerprint of a content set: what it says, what it merges to once the real files overlay the
  *  catalog, and the authored names the scripts join against. A lobby takes it of the content as served
  *  and a replay of the merged set its sim ran on, so a lobby's and a replay's never compare. */
 export function contentLobbyFingerprint(content: ContentSet): string {
+  let fingerprint = fingerprints.get(content);
+  if (fingerprint === undefined) {
+    fingerprint = hashedContent(content);
+    fingerprints.set(content, fingerprint);
+  }
+  return fingerprint;
+}
+
+function hashedContent(content: ContentSet): string {
   return jsonFingerprint({
     content: contentFingerprint(content),
     resolved: contentFingerprint(mergeRealContent(content).content),

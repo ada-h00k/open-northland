@@ -1,6 +1,4 @@
 import { existsSync } from 'node:fs';
-import { contentLobbyFingerprint } from '@open-northland/content/lobby-identity';
-import { CLIENT_BUILD, GAME_VERSION } from '@open-northland/platform/build-version';
 import { exportSaveGame, playerCommand, serializeSaveGame } from '@open-northland/sim';
 import {
   buildMapWorldFromInputs,
@@ -74,18 +72,10 @@ async function playWithOrders(session: WorkerSession<null>, ticks: number): Prom
 
 async function captureOf(
   session: WorkerSession<null>,
-  inputs: MapWorldInputs,
 ): Promise<{ readonly text: string; readonly document: ReplayDocument }> {
-  if (inputs.content === null) throw new Error('the real map loaded no content to stamp');
   const file = await session.captureReplayFile({
     savedAt: 1764240000000,
     startedAt: 1764239000000,
-    irVersion: inputs.content.manifest.version,
-    identity: {
-      clientBuild: CLIENT_BUILD,
-      gameVersion: GAME_VERSION,
-      contentFingerprint: contentLobbyFingerprint(inputs.content),
-    },
     players: [],
     chat: [],
   });
@@ -144,7 +134,7 @@ describe.runIf(hasRealIr() && existsSync(realMapPath(MAP_ID)))(
       try {
         await playWithOrders(session, RUN_TICKS);
         const recorded = await session.host.hashState();
-        const { text, document } = await captureOf(session, inputs);
+        const { text, document } = await captureOf(session);
         expect(document.initialSave).not.toBeNull();
         expect(await watch(text, document)).toEqual(recorded);
       } finally {

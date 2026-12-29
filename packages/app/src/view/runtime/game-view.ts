@@ -478,7 +478,6 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
   };
   const presentationMemory = (): string | null => deps.presentation?.() ?? null;
   const recording = createSessionRecording({
-    content: host.content,
     capture: deps.captureReplayFile,
     store: browserReplayStore(),
     startedAt: deps.sessionStartedAt,
