@@ -84,10 +84,10 @@ function chargedHouse(sim: Simulation, amount = POWER.chargeFull): Entity {
   return e;
 }
 
-function person(sim: Simulation, hx: number, player: number, jobType = SOLDIER): Entity {
+function person(sim: Simulation, hx: number, player: number, jobType = SOLDIER, row = ROW): Entity {
   const e = sim.world.create();
   const sated = fx.fromInt(0);
-  sim.world.add(e, Position, positionOfNode(hx, ROW));
+  sim.world.add(e, Position, positionOfNode(hx, row));
   addPerson(sim.world, e, {
     tribe: VIKING,
     jobType,
@@ -177,6 +177,19 @@ describe('callSandstorm', () => {
       expect.objectContaining({ player: CALLER, at: { hx: CENTRE, hy: ROW }, seats: [CALLER, RIVAL] }),
     ]);
   });
+});
+
+it('names the seats a drifting storm comes over only on its way or at its end', () => {
+  const drift = 2 * POWER.radius;
+  const sim = fresh({ ...POWER, driftPoints: drift });
+  const house = chargedHouse(sim);
+  person(sim, CENTRE, CALLER);
+  // Five rows off the middle of the way, past the reach of a storm at either end of it.
+  person(sim, CENTRE + drift / 2, RIVAL, SOLDIER, ROW + 5);
+  person(sim, EDGE + drift - 1, BYSTANDER);
+  call(sim, house);
+  const called = sim.events.current().filter((event) => event.kind === 'sandstormCalled');
+  expect(called).toEqual([expect.objectContaining({ seats: [CALLER, RIVAL, BYSTANDER] })]);
 });
 
 describe('a sandstorm', () => {

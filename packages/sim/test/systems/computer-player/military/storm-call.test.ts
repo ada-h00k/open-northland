@@ -115,25 +115,30 @@ it.each([
   expect(orders(fight)).toEqual([]);
 });
 
-it('keeps it while another storm blows there', () => {
-  const fight = battle(STORM_BATTLE_FOES, STORM_BATTLE_FOES);
-  fight.sim.world.add(fight.sim.world.create(), Sandstorm, {
-    player: RIVAL,
-    hx: BATTLE + POWER.radius,
-    hy: ROW,
-    toHx: BATTLE + POWER.radius,
-    toHy: ROW,
-    startedAt: 0,
-    fullAt: 0,
-    until: 100,
-    radius: POWER.radius,
-    coreRadius: POWER.coreRadius,
-    walkPacePct: 50,
-    attackPacePct: 50,
-    shotLossPct: 50,
-    ownLossPct: 100,
-  });
-  expect(orders(fight)).toEqual([]);
+it('keeps it while another storm blows there now, wherever that was called', () => {
+  const callsBeside = (calledOn: number, driftedTo: number): number => {
+    const fight = battle(STORM_BATTLE_FOES, STORM_BATTLE_FOES);
+    fight.sim.world.add(fight.sim.world.create(), Sandstorm, {
+      player: RIVAL,
+      hx: calledOn,
+      hy: ROW,
+      toHx: driftedTo,
+      toHy: ROW,
+      startedAt: -100,
+      fullAt: -100,
+      until: 0,
+      radius: POWER.radius,
+      coreRadius: POWER.coreRadius,
+      walkPacePct: 50,
+      attackPacePct: 50,
+      shotLossPct: 50,
+      ownLossPct: 100,
+    });
+    return orders(fight).length;
+  };
+  const far = BATTLE + 2 * POWER.radius;
+  expect(callsBeside(far, BATTLE + POWER.radius)).toBe(0);
+  expect(callsBeside(BATTLE, far)).toBe(1);
 });
 
 it('counts only the enemies it sees', () => {

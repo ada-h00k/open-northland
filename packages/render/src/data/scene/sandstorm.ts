@@ -101,6 +101,23 @@ export function sandstormsOf(snapshot: WorldSnapshot, renderTime: number): reado
   return storms;
 }
 
+/** The share of a storm's core in sight, read at its centre and halfway to the core's edge on four sides, so the
+ *  weather's sand thins out as the storm drifts out of sight. */
+export function stormInSight(
+  { hx, hy, radius, core }: Pick<DrawnSandstorm, 'hx' | 'hy' | 'radius' | 'core'>,
+  sees: (hx: number, hy: number) => boolean,
+): number {
+  const off = Math.round((radius * core) / 2);
+  const spots = [
+    [0, 0],
+    [off, 0],
+    [-off, 0],
+    [0, off],
+    [0, -off],
+  ] as const;
+  return spots.filter(([dx, dy]) => sees(hx + dx, hy + dy)).length / spots.length;
+}
+
 /** How strongly a storm's sand on the ground and in the air is drawn at full strength, less where the
  *  weather's own sand blows as well. Tuned by eye. */
 export interface SandAlpha {

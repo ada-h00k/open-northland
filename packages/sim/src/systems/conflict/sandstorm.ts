@@ -93,11 +93,11 @@ export function callSandstorm(
     ownLossPct: power.ownLossPct,
   });
   const seats = new Set([player]);
+  const way = stormWay(world.get(storm, Sandstorm));
   for (const e of ownedFighters(world, ctx.content)) {
     const owner = ownerOf(world, e);
     if (owner === undefined || seats.has(owner)) continue;
-    if (standsWithin(world, e, hx, hy, power.radius) || standsWithin(world, e, end.hx, end.hy, power.radius))
-      seats.add(owner);
+    if (way.some((centre) => standsWithin(world, e, centre.hx, centre.hy, power.radius))) seats.add(owner);
   }
   ctx.events.emit({
     kind: 'sandstormCalled',
@@ -106,6 +106,18 @@ export function callSandstorm(
     at: { hx, hy },
     seats: [...seats].sort((a, b) => a - b),
   });
+}
+
+/** The stretches a storm's way is read in, short enough beside its radius that no ground it covers in between
+ *  is missed by more than a point. */
+const WAY_STRETCHES = 4;
+
+/** Where the storm's centre passes, from the call to its end. */
+function stormWay(storm: StormData): readonly NodeAt[] {
+  const span = storm.until - storm.fullAt;
+  return Array.from({ length: WAY_STRETCHES + 1 }, (_, i) =>
+    stormCentreAt(storm, storm.fullAt + Math.trunc((span * i) / WAY_STRETCHES)),
+  );
 }
 
 function standsWithin(world: World, e: Entity, hx: number, hy: number, radius: number): boolean {

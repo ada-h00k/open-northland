@@ -174,8 +174,8 @@ The pack's goods differ from the original's too:
   with art of its own. `houseEnablesHouse 57 11` opens the hive with it, beside the hive's own
   `toBuildHouseNeed*` rows, which wait for the baker's cookies.
 - Every nation has a priest (job 59 `priest`), whose trade its druid opens after 5 works of alchemy
-  (`needforjob 59 5 57`) and who blesses in the temple. In Egypt up to three also work in the pyramid (house
-  type 60 `work pyramid`, the record `egypt pyramid`), each batch one holy oil turned into one `wrath_of_set`
+  (`needforjob 59 5 57`) and who blesses in the temple. In Egypt one also works in the pyramid (house type
+  60 `work pyramid`, the record `egypt pyramid`), each batch one holy oil turned into one `wrath_of_set`
   (good 82) by action 99, a clip of 600 ticks. That good never lies on a shelf: it charges the house. The
   house waits for the good's discovery, by a druid with 40 works (`needforgood 82 40 57`, `jobEnablesGood 30
   82`). A charge asks nothing more of its makers, so any priest works there and the school has no course in it.

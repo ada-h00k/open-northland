@@ -13,6 +13,7 @@ import {
   Position,
   Projectile,
   Resting,
+  Sandstorm,
   SettlerProgress,
   Sheltering,
   Stance,
@@ -482,9 +483,28 @@ describe('defence experience', () => {
   const experienceOf = (sim: Simulation, e: Entity): ReadonlyMap<number, number> =>
     sim.world.get(e, SettlerProgress).experience;
 
-  /** The arrows of {@link SHOTS} that wound a far mark, each loosed at `units` on the shooter's `track`. */
-  function hitsWith(track: number, units: number): number {
+  /** The arrows of {@link SHOTS} that wound a far mark, each loosed at `units` on the shooter's `track`, under
+   *  a storm of `stormOf` that blows every shot off but its caller's. */
+  function hitsWith(track: number, units: number, stormOf?: number): number {
     const { sim, crew, mark } = alarmed(1, FAR_CELLS);
+    if (stormOf !== undefined) {
+      const eye = nodeOfPosition(sim.world.get(mark, Position).x, sim.world.get(mark, Position).y);
+      sim.world.add(sim.world.create(), Sandstorm, {
+        player: stormOf,
+        ...eye,
+        toHx: eye.hx,
+        toHy: eye.hy,
+        radius: LONG_BOW_RANGE,
+        coreRadius: LONG_BOW_RANGE,
+        startedAt: 0,
+        fullAt: 0,
+        until: Number.MAX_SAFE_INTEGER,
+        walkPacePct: 100,
+        attackPacePct: 100,
+        shotLossPct: 100,
+        ownLossPct: 0,
+      });
+    }
     const shooter = crew[0] as Entity;
     let hits = 0;
     for (let tick = 0; tick < SHOTS * SHELTER_SHOT_PERIOD_TICKS; tick++) {
@@ -508,6 +528,13 @@ describe('defence experience', () => {
     expect(novice).toBeLessThan(SHOTS / 3);
     expect(trained).toBeGreaterThan(SHOTS / 2);
     expect(veteran).toBeGreaterThan(trained);
+  });
+
+  it("loses its arrows to another's sandstorm, not to its own", () => {
+    const own = hitsWith(DEFENCE_TRACK, DEFENCE_EXPERIENCE_FULL_UNITS, P1);
+    const rivals = hitsWith(DEFENCE_TRACK, DEFENCE_EXPERIENCE_FULL_UNITS, P2);
+    expect(own).toBeGreaterThan(SHOTS / 2);
+    expect(rivals).toBeLessThan(SHOTS / 3);
   });
 
   it('teaches the shooter from a wounding arrow, no further than its full and no fighting', () => {

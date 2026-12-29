@@ -5,6 +5,7 @@ import {
   sandAlphaOf,
   sandstormsOf,
   stormEllipse,
+  stormInSight,
 } from '../../../src/data/scene/sandstorm.js';
 import { buildWeatherField, weatherAmountAt, withStormSand } from '../../../src/data/weather/field.js';
 
@@ -72,6 +73,20 @@ describe('sandAlphaOf', () => {
       expect(half[layer]).toBeLessThan(alone[layer]);
       expect(full[layer]).toBeLessThan(half[layer]);
     }
+  });
+});
+
+describe('stormInSight', () => {
+  it('falls step by step as the storm drifts out of sight', () => {
+    const sees = (hx: number): boolean => hx < STORM.hx;
+    const shares = [-40, -5, 5, 40].map((dx) =>
+      stormInSight({ hx: STORM.hx + dx, hy: STORM.hy, radius: STORM.radius, core: 0.7 }, sees),
+    );
+    expect(shares[0]).toBe(1);
+    expect(shares[3]).toBe(0);
+    expect(shares[1]).toBeLessThan(1);
+    expect(shares[2]).toBeLessThan(shares[1] ?? 0);
+    expect(shares[2]).toBeGreaterThan(0);
   });
 });
 

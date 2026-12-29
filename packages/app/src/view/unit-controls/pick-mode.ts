@@ -308,7 +308,8 @@ export interface PickModeController {
   /** The barracks rally-point pick is armed, so the rally banner follows the cursor. */
   rallyActive(): boolean;
   /** The reach of the armed sandstorm for a press at the client point, the circle one of the caller's
-   *  fighters has to stand in, and the storm's core where its drift ends with an arrow to it; none while no storm is armed. */
+   *  fighters has to stand in, and the storm's core where its drift ends with an arrow to it; none while no
+   *  storm is armed. */
   stormRings(clientX: number, clientY: number): readonly RangeRing[];
   /** Non-null when the armed mode took the press: it resolved or cancelled it, so the caller must not fall
    *  through to selection or an order. */

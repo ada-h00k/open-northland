@@ -314,7 +314,7 @@ export type SimEvent =
     }
   | {
       /** `player` called a sandstorm down on `at`. `seats` are the seats it concerns, ascending: the
-       *  caller's and every one with a fighter under it. */
+       *  caller's and every one with a fighter where it blows or drifts. */
       readonly kind: 'sandstormCalled';
       readonly storm: Entity;
       readonly player: number;

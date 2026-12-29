@@ -66,7 +66,7 @@ export {
 export { anchorTileBox } from './scene/build/entity-source.js';
 export { collectRebuiltPositioned } from './scene/build/scene-feeds.js';
 export type { ImportMarkerExemption } from './scene/import-markers.js';
-export { sandstormsOf } from './scene/sandstorm.js';
+export { sandstormsOf, stormInSight } from './scene/sandstorm.js';
 export { isIndoorSettler, type RoadShardView, roadShardOf } from './scene/snapshot-index.js';
 export { type PlayedJobOf, readPlayedJob } from './scene/snapshot-readers/index.js';
 export { type SceneGround, type SceneTerrain, terrainMapToScene } from './scene/terrain-scene.js';

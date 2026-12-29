@@ -3,7 +3,7 @@ import { messages } from '@open-northland/i18n';
 import { diag } from '@open-northland/platform/log';
 import type { Camera, ElevationField } from '@open-northland/render';
 import { halfCellToScreen } from '@open-northland/render';
-import { sandstormsOf } from '@open-northland/render/data';
+import { sandstormsOf, stormInSight } from '@open-northland/render/data';
 import type {
   HalfCellNode,
   InfoLineView,
@@ -116,6 +116,7 @@ export interface ScriptPresentation {
  * diagnostics log for what the script asked for and did not get.
  */
 export function createScriptPresentation(deps: ScriptPresentationDeps): ScriptPresentation {
+  const seesNode = deps.seesNode ?? (() => true);
   const { host, toolPanel, controls, markers, groundMarkers, effects, weather } = deps;
   const trace = deps.missionTrace === true ? mountMissionTrace(host) : null;
   let linesTick = Number.NEGATIVE_INFINITY;
@@ -283,7 +284,9 @@ export function createScriptPresentation(deps: ScriptPresentationDeps): ScriptPr
     frame(snapshot, camera, nowMs) {
       // The storm layer keeps to the ground in sight by itself; the weather's sand would show through the fog.
       weather.setStorms(
-        sandstormsOf(snapshot, snapshot.tick).filter(({ hx, hy }) => deps.seesNode?.(hx, hy) ?? true),
+        sandstormsOf(snapshot, snapshot.tick)
+          .map((storm) => ({ ...storm, strength: storm.strength * stormInSight(storm, seesNode) }))
+          .filter(({ strength }) => strength > 0),
       );
       weather.frame(snapshot.tick / TICKS_PER_SECOND);
       trace?.refresh(snapshot.tick);

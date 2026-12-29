@@ -1,7 +1,7 @@
 import type { WorldSnapshot } from '@open-northland/sim';
 import { Container, Mesh, MeshGeometry, Shader, UniformGroup } from 'pixi.js';
 import { lerp } from '../../data/math.js';
-import { halfCellToScreenX, type Viewport } from '../../data/projection/index.js';
+import type { Viewport } from '../../data/projection/index.js';
 import { type DrawnSandstorm, sandAlphaOf, sandstormsOf, stormEllipse } from '../../data/scene/sandstorm.js';
 import type { ElevationField } from '../../data/terrain/index.js';
 import type { StormSand } from '../../data/weather/field.js';
@@ -98,7 +98,6 @@ export class SandstormLayer {
       y + at.radiusY * STORM_QUAD_REACH >= viewport.minY &&
       y - at.radiusY * STORM_QUAD_REACH <= viewport.maxY;
     const strength = sandAlphaOf(storm, frame.weatherStorms);
-    const windward = halfCellToScreenX(to.hx, to.hy) < halfCellToScreenX(from.hx, from.hy) ? -1 : 1;
     for (const [sand, alpha] of [
       [quads.ground, strength.ground],
       [quads.air, strength.air],
@@ -110,7 +109,6 @@ export class SandstormLayer {
       sand.mesh.alpha = alpha * storm.strength;
       sand.values[0] = storm.blown;
       sand.values[1] = storm.core;
-      sand.values[2] = windward;
       sand.uniforms.update();
     }
   }
@@ -152,8 +150,8 @@ export class SandstormLayer {
 }
 
 function stormUniforms(): Pick<Sand, 'uniforms' | 'values'> {
-  const values = new Float32Array(3);
-  return { values, uniforms: new UniformGroup({ uStorm: { value: values, type: 'vec3<f32>' } }) };
+  const values = new Float32Array(2);
+  return { values, uniforms: new UniformGroup({ uStorm: { value: values, type: 'vec2<f32>' } }) };
 }
 
 function bindFog(sand: Sand, reach: WeatherReach): void {

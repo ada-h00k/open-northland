@@ -35,13 +35,17 @@ export function stormDriftEnd(
 ): NodeAt {
   const away = hexDistanceBetween(house.hx, house.hy, at.hx, at.hy);
   if (away === 0) return at;
+  const across = halfColumns(at) - halfColumns(house);
   for (let gone = points; gone > 0; gone--) {
-    const hx = at.hx + Math.trunc(((at.hx - house.hx) * gone) / away);
     const hy = at.hy + Math.trunc(((at.hy - house.hy) * gone) / away);
+    const hx = (halfColumns(at) + Math.trunc((across * gone) / away) - (hy & 1)) >> 1;
     if (inBounds(hx, hy)) return { hx, hy };
   }
   return at;
 }
+
+/** How far east a node lies, in half columns: an odd row stands half a column further east. */
+const halfColumns = ({ hx, hy }: NodeAt): number => 2 * hx + (hy & 1);
 
 /** What a storm whose caller's fighters take `ownLossPct` of its losses takes of them, of a full loss of
  *  `lossPct`. */
@@ -82,9 +86,9 @@ const BLOWN_RANGE_DIVISOR = 4;
 
 /**
  * The spread, in nodes, the sandstorms give a shot `player`'s fighter looses over `distance` nodes from `from`
- * to its mark `to`, 0 for one they let fly. A storm blows its share of the shots off that leave from it, cross it or come down in
- * it, going by where it holds the flight hardest: its start, middle or end. Our rule. Draws from the stream
- * only for a shot a storm reaches.
+ * to its mark `to`, 0 for one they let fly. A storm blows its share of the shots off that leave from it, cross
+ * it or come down in it, going by where it holds the flight hardest: its start, middle or end. Our rule. Draws
+ * from the stream only for a shot a storm reaches.
  */
 export function blownSpread(
   world: World,

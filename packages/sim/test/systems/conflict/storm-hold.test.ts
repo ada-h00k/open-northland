@@ -1,29 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { Sandstorm } from '../../../src/components/index.js';
 import { Simulation } from '../../../src/index.js';
-import { blownSpread, stormDriftEnd, stormLossAt } from '../../../src/systems/conflict/storm-hold.js';
+import {
+  blownSpread,
+  stormCentreAt,
+  stormDriftEnd,
+  stormLossAt,
+} from '../../../src/systems/conflict/storm-hold.js';
 import { testContent } from '../../fixtures/content.js';
 
 const STORM = { radius: 10, coreRadius: 4, startedAt: 0, fullAt: 100 } as const;
 const CENTRE = { hx: 40, hy: 40 };
 const LONG_SHOT_NODES = 20;
 const DRAWS = 400;
+const ENDS = 1000;
 
 const CALLER = 0;
 const RIVAL = 1;
 
 const at = (dx: number) => ({ hx: CENTRE.hx + dx, hy: CENTRE.hy });
 
-/** A world with one storm over {@link CENTRE} that blows `shotLossPct` of the shots off in its core. */
-function stormy(shotLossPct: number): Simulation {
+/** A world with one storm called on {@link CENTRE}, drifting to `to`, that blows `shotLossPct` of the shots off
+ *  in its core. */
+function stormy(shotLossPct: number, to = CENTRE): Simulation {
   const sim = new Simulation({ seed: 3, content: testContent() });
   sim.world.add(sim.world.create(), Sandstorm, {
     player: CALLER,
     ...CENTRE,
-    toHx: CENTRE.hx,
-    toHy: CENTRE.hy,
+    toHx: to.hx,
+    toHy: to.hy,
     ...STORM,
-    until: 1000,
+    until: ENDS,
     walkPacePct: 50,
     attackPacePct: 50,
     shotLossPct,
@@ -75,6 +82,21 @@ describe("a storm's drift", () => {
     expect(stormDriftEnd(HOUSE, CENTRE, 60, onMap)).toEqual({ hx: EDGE - 1, hy: CENTRE.hy });
   });
 
+  it('keeps its heading across even and odd rows, however near the house it is called', () => {
+    const house = { hx: 150, hy: 151 };
+    const anywhere = (): boolean => true;
+    expect(stormDriftEnd(house, { hx: 151, hy: 150 }, 60, anywhere)).toEqual({ hx: 181, hy: 90 });
+    expect(stormDriftEnd(house, { hx: 150, hy: 150 }, 60, anywhere)).toEqual({ hx: 120, hy: 90 });
+  });
+
+  it('carries its centre evenly along both axes once it blows in full', () => {
+    const drifting = { hx: 40, hy: 40, toHx: 60, toHy: 20, fullAt: STORM.fullAt, until: ENDS };
+    const centres = [0, STORM.fullAt, (STORM.fullAt + ENDS) / 2, ENDS].map((tick) =>
+      stormCentreAt(drifting, tick),
+    );
+    expect(centres).toEqual([CENTRE, CENTRE, { hx: 50, hy: 30 }, { hx: 60, hy: 20 }]);
+  });
+
   it('is none for a storm called on the house itself', () => {
     expect(stormDriftEnd(HOUSE, HOUSE, 12, onMap)).toEqual(HOUSE);
   });
@@ -86,6 +108,12 @@ describe('the shots a storm blows off', () => {
     expect(blownOf(sim, 0, 30)).toBe(DRAWS);
     expect(blownOf(sim, -30, 0)).toBe(DRAWS);
     expect(blownOf(sim, -12, 12)).toBe(DRAWS);
+  });
+
+  it('are those over where it has drifted to, not where it was called', () => {
+    const sim = stormy(100, at(40));
+    expect(blownOf(sim, 38, 42, ENDS)).toBe(DRAWS);
+    expect(blownOf(sim, -2, 2, ENDS)).toBe(0);
   });
 
   it('are fewer of its caller', () => {

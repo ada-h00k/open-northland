@@ -46,9 +46,8 @@ precision highp float;
 in vec2 vUV;
 in vec2 vWorld;
 in vec4 vColour;
-// Game seconds its wind has blown at full speed, the share of its radius it holds in full, and the side the
-// wind blows to: 1 east, -1 west.
-uniform vec3 uStorm;
+// Game seconds its wind has blown at full speed, and the share of its radius it holds in full.
+uniform vec2 uStorm;
 out vec4 finalColor;
 ${WEATHER_REACH_GLSL}
 // Drifts of sand as -1..1, sines bent by sines, carried along by the wind.
@@ -58,10 +57,6 @@ float drifts(vec2 world, float seconds) {
   vec2 q = p * 2.9 + vec2(broad, 4.0);
   float fine = sin(q.x * 1.9 + 1.5 * sin(q.y * 1.3)) * sin(q.y * 2.1 + 1.2 * sin(q.x * 1.1));
   return 0.68 * broad + 0.32 * fine;
-}
-// The point as the pattern is laid out, down the wind.
-vec2 downwind() {
-  return vec2(vWorld.x * uStorm.z, vWorld.y);
 }
 // The share of the storm that holds here: all of it in the core, none past a ragged edge.
 float held(float drift) {
@@ -79,7 +74,7 @@ export const SANDSTORM_GROUND_SOURCE: GlslProgramSource = {
   vertex: STORM_VERTEX,
   fragment: `${FRAGMENT_HEAD}
 void main() {
-  float drift = drifts(downwind(), uStorm.x);
+  float drift = drifts(vWorld, uStorm.x);
   float alpha = (0.52 + 0.26 * drift) * held(drift);
   vec3 colour = mix(${SAND_DARK}, ${SAND_LIGHT}, 0.55 + 0.4 * drift);
   finalColor = vec4(colour * alpha, alpha) * vColour;
@@ -109,9 +104,8 @@ float grains(vec2 world, float rowPx, float cellPx, float seconds) {
   return step(1.0 - ${float(GRAIN_SHARE)}, draw) * streak * body * (0.45 + 0.55 * hash(vec2(row, draw * 91.0)));
 }
 void main() {
-  vec2 world = downwind();
-  float drift = drifts(world * 1.4 + 900.0, uStorm.x * 2.6);
-  float grain = grains(world, ${float(GRAIN_ROW_PX)}, ${float(GRAIN_CELL_PX)}, uStorm.x);
+  float drift = drifts(vWorld * 1.4 + 900.0, uStorm.x * 2.6);
+  float grain = grains(vWorld, ${float(GRAIN_ROW_PX)}, ${float(GRAIN_CELL_PX)}, uStorm.x);
   float veil = 0.16 + 0.2 * max(drift, 0.0);
   float alpha = min(veil + 0.62 * grain, 1.0) * held(drift);
   vec3 colour = mix(${SAND_DARK}, ${SAND_LIGHT}, min(0.6 + grain, 1.0));

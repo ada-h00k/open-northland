@@ -651,15 +651,17 @@ describe('projectiles - frozen flight chord + on-contact damage', () => {
 });
 
 describe('projectiles - aim', () => {
-  it('a hero shoots true however green, where a novice strays, but not through a sandstorm', () => {
-    const aims = (jobType: number, storm = false) => {
+  it("a hero shoots true however green, where a novice strays, but not through another's sandstorm", () => {
+    const SHOOTER_SEAT = 0;
+    const aims = (jobType: number, stormOf?: number) => {
       const sim = new Simulation({ seed: 1, content: content(), map: grassMap(28, 3) });
       const shooter = fighterAt(sim, 0, 1, VIKING, jobType);
       if (jobType === HERO) makeHeroOf(sim.world, sim.content, shooter, HERO);
       fighterAt(sim, 9, 1, FRANK, IDLE);
-      if (storm) {
+      if (stormOf !== undefined) {
+        sim.world.add(shooter, Owner, { player: SHOOTER_SEAT });
         sim.world.add(sim.world.create(), Sandstorm, {
-          player: 0,
+          player: stormOf,
           hx: 18,
           hy: 2,
           toHx: 18,
@@ -672,7 +674,7 @@ describe('projectiles - aim', () => {
           walkPacePct: 100,
           attackPacePct: 100,
           shotLossPct: 50,
-          ownLossPct: 100,
+          ownLossPct: 0,
         });
       }
       const seen = new Set<Entity>();
@@ -693,7 +695,8 @@ describe('projectiles - aim', () => {
     expect(hero.length).toBeGreaterThan(AIM_MIN_SHOTS);
     expect(hero.every((off) => !off)).toBe(true);
     expect(aims(ARCHER).some((off) => off)).toBe(true);
-    expect(aims(HERO, true).some((off) => off)).toBe(true);
+    expect(aims(HERO, SHOOTER_SEAT + 1).some((off) => off)).toBe(true);
+    expect(aims(HERO, SHOOTER_SEAT).every((off) => !off)).toBe(true);
   });
 });
 
