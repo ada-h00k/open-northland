@@ -32,7 +32,8 @@ export function startSound(sound: ResumableAudio, env: StartSoundEnv): void {
   // engine they close over for the life of the document.
   if (signal.aborted) return;
   const resume = (): void => {
-    if (sound.started) return;
+    // Escape and a touch's pointerdown grant nothing; the gesture that does comes right after a tap's.
+    if (sound.started || activation?.hasBeenActive === false) return;
     // Resuming can throw (e.g. a context-count cap); staying silent beats crashing the view.
     void sound.resume().catch(() => undefined);
   };

@@ -38,7 +38,6 @@ class FakeSound {
 }
 
 const ACTIVATED = { hasBeenActive: true };
-const UNTOUCHED = { hasBeenActive: false };
 
 const scope = (): AbortSignal => new AbortController().signal;
 
@@ -49,12 +48,16 @@ describe('startSound', () => {
     expect(sound.resumes).toBe(1);
   });
 
-  it('waits for the first gesture when the document has never been activated', () => {
+  it('waits for the first gesture that activates the document', () => {
     const sound = new FakeSound();
     const gestures = new FakeGestures();
-    startSound(sound, { gestures, activation: UNTOUCHED, signal: scope() });
+    const activation = { hasBeenActive: false };
+    startSound(sound, { gestures, activation, signal: scope() });
     expect(sound.resumes).toBe(0);
-    gestures.fire('pointerdown');
+    gestures.fire('pointerdown'); // a touch's, which activates only on release
+    expect(sound.resumes).toBe(0);
+    activation.hasBeenActive = true;
+    gestures.fire('pointerup');
     expect(sound.resumes).toBe(1);
   });
 

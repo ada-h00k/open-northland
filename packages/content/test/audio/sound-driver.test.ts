@@ -30,4 +30,21 @@ describe('contentAudioOptions', () => {
     expect(game.createContext?.()).not.toBe(first);
     expect(StubContext.created).toBe(2);
   });
+
+  it('asks for the output device once per page, and only where sound may start after the gesture', async () => {
+    vi.stubGlobal('navigator', {});
+    expect(contentAudioOptions('compact').outputReady).toBeUndefined();
+
+    const play = vi.fn(() => Promise.reject(new Error('refused')));
+    vi.stubGlobal('navigator', { userAgentData: {} });
+    vi.stubGlobal(
+      'Audio',
+      class {
+        play = play;
+      },
+    );
+    await contentAudioOptions('compact').outputReady?.();
+    await contentAudioOptions('lossless').outputReady?.();
+    expect(play).toHaveBeenCalledTimes(1);
+  });
 });

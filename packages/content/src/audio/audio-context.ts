@@ -24,8 +24,9 @@ export const timedAudioContext: ContextFactory = () => {
 /** A tenth of a second of silence as an 8 kHz mono 8-bit wav: the header with the first sample, then three
  *  samples to a group. */
 const SILENT_WAV = `data:audio/wav;base64,UklGRkYDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSIDAACA${'gICA'.repeat(267)}`;
-/** A clip played through this fast says the device is awake. On a healthy Windows laptop the first one of
- *  a page took 660 to 760 ms. */
+/** A clip played through this fast says the device is awake. A slower one is played again: Chromium waits
+ *  about 10 s for a device and then goes on without it. On a healthy Windows laptop the first clip of a
+ *  page took 660 to 760 ms. */
 const AWAKE_MS = 2000;
 /** A clip not through by now gets a new one, since a stream can hang where the next one would play. */
 const TRY_MS = 10_000;
