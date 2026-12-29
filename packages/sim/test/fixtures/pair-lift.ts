@@ -5,7 +5,7 @@ import { keepCredit } from '../../src/systems/progression/index.js';
 import { setTrackXp } from './skill.js';
 
 /** The raw XP at which a trade's percent reads its full 100. */
-export const FULL_TRADE_XP = 32_400;
+export const FULL_TRADE_XP = 10_000;
 /** One pair lift earned, in the percents a trip adds. */
 export const PAIR_EARNED = 100;
 

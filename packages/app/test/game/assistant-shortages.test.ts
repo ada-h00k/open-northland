@@ -68,7 +68,7 @@ function man(
 const content = createSceneSim(sandboxScene).content;
 const HUNTER_TRACK = content.jobExperience.find((track) => track.jobType === JOB_HUNTER)?.typeId ?? 0;
 /** Raw skill that reads 95 percent on any track. */
-const SKILL_XP_AT_95_PCT = 28_600;
+const SKILL_XP_AT_95_PCT = 9_090;
 const FULL_FIGHT = {
   SettlerProgress: {
     experience: [[systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.FIGHT_EXPERIENCE_FULL_UNITS]],
@@ -203,13 +203,13 @@ describe('assistantShortagesOf', () => {
     expect(shortages.giveBoots.lacking).toBe(5);
   });
 
-  it('pools the parchment over soldiers, civilians and the trades that learn at work', () => {
+  it('pools the parchment over soldiers, civilians and the trades that learn, a scout aside', () => {
     const snapshot = snapshotOf([
       man(1, JOB_HUNTER),
       man(2, JOB_HUNTER, { misc: [held(GOOD_PARCHMENT), null, null, null] }),
       man(3, JOB_COLLECTOR),
       man(4, JOB_CARRIER),
-      man(5, JOB_TRADER),
+      man(5, JOB_TRADER), // the fallback catalogue has no track for his trade
       man(6, JOB_SOLDIER),
       man(7, JOB_SCOUT),
       man(8, JOB_CIVILIST),
@@ -218,8 +218,8 @@ describe('assistantShortagesOf', () => {
     ]);
     const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER);
     expect(shortages.giveParchment).toEqual({
-      lacking: 5,
-      byGroup: { civilians: 1, workers: 3, soldiers: 1 },
+      lacking: 6,
+      byGroup: { civilians: 1, workers: 4, soldiers: 1 },
     });
     expect(shortages.giveMead.byGroup.soldiers).toBe(2);
     const veteran = man(9, JOB_SOLDIER, {}, FULL_FIGHT);

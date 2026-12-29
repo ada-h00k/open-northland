@@ -36,7 +36,7 @@ describe('atomicSystem - hunter kill leaves a harvestable carcass (spawnCarcasse
   const HARVEST_CADAVER = 33;
   const HUNTER_GENERAL_TRACK = 37; // the fixture hunter_general specialization id
   /** The raw XP that reads 50 percent. */
-  const HALF_PERCENT_XP = 5_728;
+  const HALF_PERCENT_XP = 3_820;
   const HUNTER_GENERAL_FACTOR = 200; // its experienceFactor (XP per carcass unit)
 
   function simWithMap(): Simulation {
