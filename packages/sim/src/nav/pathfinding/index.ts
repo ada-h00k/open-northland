@@ -16,6 +16,7 @@ export {
   RACE_SLICE_EXPLORED,
   type SearchStats,
 } from './find-path.js';
+export { GoalSweep } from './goal-sweep.js';
 export { nodeMarksOf } from './node-marks.js';
 export { SealedPockets } from './sealed-pockets.js';
 export {

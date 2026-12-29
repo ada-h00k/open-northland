@@ -13,7 +13,7 @@ import { armedWith } from '../conflict/weapons.js';
 import type { SystemContext } from '../context.js';
 import { attackMoveBlocks, routeStructureBlocks } from '../movement/attack-move-blocks.js';
 import { clearNavState } from '../movement/nav-state.js';
-import { structureRoute, structureRouteSealed } from '../movement/structure-route.js';
+import { structureRouteSealed, structureSameRegion } from '../movement/structure-route.js';
 import {
   ARMOR_MATERIAL,
   isWallBuilding,
@@ -129,9 +129,8 @@ function endMachineMarchRests(world: World, tick: number): void {
  * the route that treats every such wall as open ground, or a joined segment further along the line when the
  * first one's near-side nodes are all taken. Null when walls are not what blocks the way: the goal is
  * reachable as it is, out of reach for another reason, or barred only by walls `e` may not attack or whose
- * weapon has no house column to dent them with. The cheap refusals come first; past them each breaker costs
- * its own route search, while the walls, the refusals and the line are read once for the whole army
- * ({@link breachWalls}).
+ * weapon has no house column to dent them with. The cheap refusals come first; past them an army shares the
+ * walls, the refusals, the way to the line and the line itself ({@link breachWalls}).
  */
 export function palisadeBarring(
   world: World,
@@ -154,13 +153,15 @@ export function palisadeBarring(
   const blocked = march?.blocked ?? routeStructureBlocks(world, ctx, terrain, e);
   const breakable = breachWalls(world, ctx, terrain, player, walls, blocked, march?.gates);
   const { wallAt } = breakable;
+  const { start, goal } = route;
   if (wallAt.size === 0) return null;
   // A route refused over a crowd or a far-off chase target is not a wall's doing.
-  if (route.sealed !== true && !structureRouteSealed(world, ctx, terrain, route.start, route.goal, blocked))
-    return null;
-  const path = structureRoute(world, ctx, terrain, route.start, route.goal, breakable.opened);
-  if (path === null) return null;
-  const hit = firstWallOn(wallAt, path);
+  if (route.sealed !== true && !structureRouteSealed(world, ctx, terrain, start, goal, blocked)) return null;
+  if (structureRouteSealed(world, ctx, terrain, start, goal, breakable.opened)) return null;
+  const path = breakable.routeTowards(start, goal, ctx.tick, (a, b) =>
+    structureSameRegion(world, ctx, terrain, a, b, blocked),
+  );
+  const hit = path === null ? null : firstWallOn(wallAt, path);
   if (hit === null) return null;
   // Only a breaker that strikes from beside the wall needs a node of its own; a shooter keeps its range.
   // One standing on a post has no near side to be dealt.

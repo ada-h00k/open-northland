@@ -67,24 +67,6 @@ export function structureRouteSealed(
   return findPath(terrain, start, goal, blocked) === null;
 }
 
-/** The route from `start` to `goal` around `blocked`, or null; a region that refused one walker refuses the
- * rest of the army without a search. `blocked` keeps its answers while the walk blocks stand. */
-export function structureRoute(
-  world: World,
-  ctx: ContentContext,
-  terrain: TerrainGraph,
-  start: NodeId,
-  goal: NodeId,
-  blocked: BlockOverlay,
-): readonly NodeId[] | null {
-  const mask = walkBlockMask(world, ctx, terrain);
-  const reachability = regionsOf(world, terrain);
-  if (reachability.unreachable(mask, blocked, start, goal)) return null;
-  const path = findPath(terrain, start, goal, blocked);
-  if (path === null) reachability.rememberFailure(mask, blocked, start, goal);
-  return path;
-}
-
 /** Default half-width, in nodes, of the box around a click whose walls {@link clickSides} looks for.
  *  Authored: wider than the ring a single walker's goal search covers around its click. */
 export const CLICK_SIDES_RADIUS = 16;

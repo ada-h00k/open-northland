@@ -10,6 +10,7 @@ import {
 import type { Entity, World } from '../../ecs/world.js';
 import type { BlockLanes, BlockOverlay } from '../../nav/block-overlay.js';
 import { nodeOfPosition } from '../../nav/halfcell.js';
+import { findPath, GoalSweep, type SearchStats } from '../../nav/pathfinding/index.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import { mayBreakWall } from '../conflict/targeting.js';
 import type { SystemContext } from '../context.js';
@@ -17,8 +18,9 @@ import { buildingWalkBodyOf } from '../footprint/blocked.js';
 import { translatedCells } from '../footprint/geometry.js';
 import { walkBlockMask } from '../footprint/walk-block-mask.js';
 import { isWallBuilding } from '../readviews/index.js';
+import { hexNodeDistance } from '../spatial/metric.js';
 import { canonicalById } from '../spatial/nodes.js';
-import { BreachLine, type WallGround } from './breach-line.js';
+import { BREACH_SPREAD, BreachLine, type WallGround } from './breach-line.js';
 
 /** Which walls a breach may pick: a player's order breaks any wall its unit may attack, a fighter's own
  *  chase only an enemy's, so a map's ownerless wall stays up unless the player sends someone at it. */
@@ -98,12 +100,37 @@ class OpenedBlocks implements BlockOverlay {
   }
 }
 
+/** How many steps apart two breakers' goals must lie for neither to share the other's searches: the width of
+ *  the stretch a squad fells, which spreads to either side of where its route meets the line. Authored. */
+const SHARED_GOAL_REACH = 2 * BREACH_SPREAD;
+
+/**
+ * The share of the map's nodes the breakers sent to one place may settle in searches of their own before one
+ * sweep serves the rest. A sweep settles all the ground out to its farthest breaker, so it is dear for a few
+ * men and cheap for an army. Authored: a cost guard, about where the searches so far have cost what the sweep
+ * will.
+ */
+const OWN_SEARCH_NODE_SHARE = 16;
+
+/** The searches one tick's breakers made for one place. */
+interface SharedGoal {
+  readonly goal: NodeId;
+  /** What the breakers' own searches settled. */
+  readonly own: SearchStats;
+  sweep: GoalSweep | undefined;
+}
+
 /** The walls one side may break under one overlay, and what its breakers share of the way through them. */
 export class BreachWalls implements WallGround {
   readonly wallAt: ReadonlyMap<NodeId, Entity>;
   readonly cellsOf: ReadonlyMap<Entity, readonly NodeId[]>;
   private openedBlocks: BlockOverlay | undefined;
   private readonly lines = new Map<Entity, Map<NodeId, BreachLine>>();
+  /** The places the breakers of tick {@link askedAt} are sent to, over the ground as it stood at the
+   *  resistance clock {@link askedGround}. */
+  private readonly goals: SharedGoal[] = [];
+  private askedAt = -1;
+  private askedGround = -1;
 
   constructor(
     readonly terrain: TerrainGraph,
@@ -118,6 +145,51 @@ export class BreachWalls implements WallGround {
   get opened(): BlockOverlay {
     this.openedBlocks ??= new OpenedBlocks(this.blocked, this.wallAt, this.terrain.nodeCount);
     return this.openedBlocks;
+  }
+
+  /**
+   * The route from `start` towards `goal` over {@link opened}, or null. The first breakers of a tick search on
+   * their own; past {@link OWN_SEARCH_NODE_SHARE} one sweep leads the rest, each by his own cheapest way, to
+   * the first goal asked for in that place. `joined` tells whether two goals lie on the same side of the
+   * walls. What a breaker gets follows the order of asking, so nothing here outlives its tick: a peer joining
+   * from a save holds none of it.
+   */
+  routeTowards(
+    start: NodeId,
+    goal: NodeId,
+    tick: number,
+    joined: (a: NodeId, b: NodeId) => boolean,
+  ): readonly NodeId[] | null {
+    const { terrain, opened } = this;
+    const shared = this.sharedGoal(goal, tick, joined);
+    if (shared.own.explored * OWN_SEARCH_NODE_SHARE < terrain.nodeCount)
+      return findPath(terrain, start, goal, opened, shared.own);
+    shared.sweep ??= new GoalSweep(terrain, shared.goal, opened);
+    return shared.sweep.routeFrom(start);
+  }
+
+  /** The nearest of this tick's goals under {@link SHARED_GOAL_REACH} away on the side of `goal`, else `goal`
+   *  itself, taken in. */
+  private sharedGoal(goal: NodeId, tick: number, joined: (a: NodeId, b: NodeId) => boolean): SharedGoal {
+    const ground = this.terrain.resistanceClock;
+    if (this.askedAt !== tick || this.askedGround !== ground) {
+      this.askedAt = tick;
+      this.askedGround = ground;
+      this.goals.length = 0;
+    }
+    let nearest: SharedGoal | undefined;
+    let distance = SHARED_GOAL_REACH;
+    for (const held of this.goals) {
+      const apart = hexNodeDistance(this.terrain, goal, held.goal);
+      if (apart >= distance || (apart > 0 && !joined(goal, held.goal))) continue;
+      nearest = held;
+      distance = apart;
+    }
+    if (nearest === undefined) {
+      nearest = { goal, own: { explored: 0 }, sweep: undefined };
+      this.goals.push(nearest);
+    }
+    return nearest;
   }
 
   /** The line a route meets at the wall `first`, coming from the node `approach`. */

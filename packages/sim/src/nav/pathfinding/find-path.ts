@@ -303,7 +303,7 @@ const ROAD_HEURISTIC_INFLATION = fx.div(fx.fromInt(3), fx.fromInt(2));
 const LAND_ESTIMATE_INFLATION: Fixed = fx.div(fx.fromInt(5), fx.fromInt(4));
 
 /** Node `(hx, hy)`'s column in quarter-column units, where an odd row's shift is a whole unit. */
-function doubledColumn(hx: number, hy: number): number {
+export function doubledColumn(hx: number, hy: number): number {
   return 2 * hx + (hy & 1);
 }
 

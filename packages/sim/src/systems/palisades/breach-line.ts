@@ -11,7 +11,7 @@ export interface Breach {
 }
 
 /** How many joints along the line from the first wall on the route a squad spreads its breakers. */
-const BREACH_SPREAD = 12;
+export const BREACH_SPREAD = 12;
 /** How far from the line the near-side walk reaches, in lattice steps: past a post's own neighbours to the
  *  row behind them, so the walk follows the line round its turns. */
 const NEAR_SIDE_REACH = 2;

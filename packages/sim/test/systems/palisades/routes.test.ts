@@ -28,6 +28,7 @@ import {
 } from '../../../src/index.js';
 import { hexagonRing, hexDistance } from '../../../src/nav/halfcell.js';
 import * as pathSearch from '../../../src/nav/pathfinding/find-path.js';
+import * as goalSweep from '../../../src/nav/pathfinding/goal-sweep.js';
 import { findPath } from '../../../src/nav/pathfinding/index.js';
 import { dynamicBlockOverlay } from '../../../src/systems/footprint/index.js';
 import { walkBlockMask } from '../../../src/systems/footprint/walk-block-mask.js';
@@ -500,6 +501,39 @@ describe('a wall line that turns', () => {
     }
   });
 
+  it('gives way to two squads sent inside it, who break it at several posts, alike on a peer that joins', () => {
+    const sim = fresh();
+    ring(sim, P1);
+    for (const wall of sim.world.query(Palisade, Health))
+      sim.world.mut(wall, Health).hitpoints = 3 * HOUSE_DAMAGE;
+    const order = (hx: number, row: number): Entity => {
+      const entity = fighter(sim, { hx, hy: row }, P0);
+      sim.enqueueSetup({ kind: 'attackMoveUnit', entity, x: GATE_X + (row - WALL_ROW) / 2, y: WALL_ROW });
+      return entity;
+    };
+    const rows = [-4, -2, 0, 2, 4].map((offset) => WALL_ROW + offset);
+    const first = rows.map((row) => order(2, row));
+    sim.step();
+    const second = rows.map((row) => order(WIDTH - 3, row));
+    sim.step();
+    // The first squad has asked for its walls and the second asks next, so the peer holds none of what the
+    // first shared.
+    expect(first.every((e) => sim.world.has(e, AttackOrder))).toBe(true);
+    expect(second.some((e) => sim.world.has(e, AttackOrder))).toBe(false);
+    const peer = restoreSimulation(exportSaveGame(sim), { content: sim.content, map: routesMap() });
+    sim.step();
+    peer.step();
+    expect(peer.hashState()).toBe(sim.hashState());
+
+    const squads = [...first, ...second];
+    const targets = squads.map((e) => sim.world.get(e, AttackOrder).target);
+    expect(new Set(targets).size).toBeGreaterThan(squads.length / 2);
+    const within = (e: Entity) => hexDistance(nodeRow(sim, e), CENTRE) < 4;
+    for (let tick = 0; tick < 1200 && !squads.every(within); tick++) sim.step();
+    expect(squads.every(within)).toBe(true);
+    expect(targets.some((wall) => sim.world.isAlive(wall))).toBe(true);
+  });
+
   it('never seals the passage of an open gate it meets', () => {
     const sim = fresh();
     // An odd half-row, where a post a half-row under the gate's end joins it slanting across the passage.
@@ -765,7 +799,9 @@ describe('attack-move planning around open enemy gates', () => {
       sim.step();
       expect(sim.world.get(gate, Palisade).gate?.open).toBe(true);
       const squad = [GATE_X - 6, GATE_X + 6].map((hx) => {
-        const entity = fighter(sim, { hx, hy: NORTH.hy }, P0);
+        // Near enough to the wall that each meets it on his own side of the gate, whichever spot beyond it
+        // the two are led to.
+        const entity = fighter(sim, { hx, hy: WALL_ROW - 2 }, P0);
         sim.enqueueSetup({ kind: 'attackMoveUnit', entity, x: hx, y: SOUTH.hy });
         return entity;
       });
@@ -773,7 +809,9 @@ describe('attack-move planning around open enemy gates', () => {
       for (const e of squad) {
         const order = sim.world.get(e, AttackOrder);
         expect(order.breach).toBeDefined();
-        expect(nodeRow(sim, order.target).hx).toBe(nodeRow(sim, e).hx);
+        expect(Math.sign(nodeRow(sim, order.target).hx - GATE_X)).toBe(
+          Math.sign(nodeRow(sim, e).hx - GATE_X),
+        );
       }
       const fallen = [...sim.world.query(Palisade)].find((e) => nodeRow(sim, e).hx === fallenColumn);
       if (fallen === undefined) throw new Error('expected a segment of the gate run');
@@ -1020,30 +1058,66 @@ describe('an attack-move against a sealed palisade', () => {
     expect(sim.world.has(own, PlayerOrder)).toBe(false);
   });
 
-  it('gives up as a whole army for the searches of a squad, where no wall it may break opens the way', () => {
-    const searchesToGiveUp = (count: number): number => {
-      const sim = fresh();
-      const gate = wallRow(sim, P0);
-      sim.enqueueSetup({ kind: 'setPalisadeGate', palisade: gate, open: false });
-      // Breakable, and no part of what seals the way: it only makes every refusal ask about walls.
-      postRow(sim, 0, P1, [...Array(WIDTH - 1).keys()]);
-      const army = Array.from({ length: count }, (_, i) =>
-        fighter(sim, { hx: 2 + (i % 10) * 2, hy: 1 + Math.floor(i / 10) * 2 }, P0),
-      );
-      for (const entity of army)
-        sim.enqueueSetup({ kind: 'attackMoveUnit', entity, x: SOUTH.hx, y: SOUTH.hy });
+  /** The route searches of the tick that answers `count` soldiers whose attack-move a closed wall line of
+   *  `wallOwner` refused, sent to spots side by side; `answered` is what that tick must leave each with. */
+  function searchesToAnswer(
+    count: number,
+    wallOwner: number,
+    answered: (sim: Simulation, e: Entity) => boolean,
+  ): number {
+    const sim = fresh();
+    const gate = wallRow(sim, wallOwner);
+    sim.enqueueSetup({ kind: 'setPalisadeGate', palisade: gate, open: false });
+    // Breakable, and no part of what seals the way: it only makes every refusal ask about walls.
+    postRow(sim, 0, P1, [...Array(WIDTH - 1).keys()]);
+    const army = Array.from({ length: count }, (_, i) => {
+      const rank = i % 10;
+      const entity = fighter(sim, { hx: 2 + rank * 2, hy: 1 + Math.floor(i / 10) * 2 }, P0);
+      sim.enqueueSetup({ kind: 'attackMoveUnit', entity, x: 2 + rank, y: SOUTH.hy });
+      return entity;
+    });
+    sim.step();
+    expect(army.every((e) => sim.world.has(e, PlayerOrder) && !answered(sim, e))).toBe(true);
+    const searches = [vi.spyOn(pathSearch, 'findPath'), vi.spyOn(goalSweep, 'GoalSweep')];
+    try {
       sim.step();
-      expect(army.every((e) => sim.world.has(e, PlayerOrder))).toBe(true);
-      const search = vi.spyOn(pathSearch, 'findPath');
-      try {
-        sim.step();
-        expect(army.some((e) => sim.world.has(e, PlayerOrder))).toBe(false);
-        return search.mock.calls.length;
-      } finally {
-        search.mockRestore();
-      }
+      expect(army.every((e) => answered(sim, e))).toBe(true);
+      return searches.reduce((sum, search) => sum + search.mock.calls.length, 0);
+    } finally {
+      for (const search of searches) search.mockRestore();
+    }
+  }
+
+  it('leads each man past his own wall, though others are sent to near spots on the other side of it', () => {
+    const sim = fresh();
+    const [nearRow, farRow] = [8, 14];
+    postRow(sim, nearRow, P1);
+    postRow(sim, farRow, P1);
+    const columns = [8, 10, 12, 14, 16];
+    const send = (hx: number, from: number, to: number): Entity => {
+      const entity = fighter(sim, { hx, hy: from }, P0);
+      sim.enqueueSetup({ kind: 'attackMoveUnit', entity, x: hx, y: to });
+      return entity;
     };
-    expect(searchesToGiveUp(REFUSED_ARMY)).toBeLessThanOrEqual(searchesToGiveUp(BREACH_SQUAD));
+    const outside = columns.map((hx) => send(hx, 2, nearRow + 3));
+    const between = columns.map((hx) => send(hx, nearRow + 3, farRow + 4));
+    sim.run(2);
+    const rowsOf = (squad: readonly Entity[]) =>
+      squad.map((e) => nodeRow(sim, sim.world.get(e, AttackOrder).target).hy);
+    expect(new Set(rowsOf(outside))).toEqual(new Set([nearRow]));
+    expect(new Set(rowsOf(between))).toEqual(new Set([farRow]));
+  });
+
+  it('gives up as a whole army for the searches of a squad, where no wall it may break opens the way', () => {
+    const givenUp = (sim: Simulation, e: Entity) => !sim.world.has(e, PlayerOrder);
+    const squad = searchesToAnswer(BREACH_SQUAD, P0, givenUp);
+    expect(searchesToAnswer(REFUSED_ARMY, P0, givenUp)).toBeLessThanOrEqual(squad);
+  });
+
+  it('finds the walls in the way of a whole army for the searches of a squad', () => {
+    const breaching = (sim: Simulation, e: Entity) => sim.world.tryGet(e, AttackOrder)?.breach !== undefined;
+    const squad = searchesToAnswer(BREACH_SQUAD, P1, breaching);
+    expect(searchesToAnswer(REFUSED_ARMY, P1, breaching)).toBeLessThanOrEqual(squad);
   });
 });
 
