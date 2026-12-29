@@ -33,8 +33,7 @@ export interface StockRow {
   /** What the good does when carried, for a draught or an amulet. */
   readonly effect?: string;
   readonly amount: number;
-  /** Percent of its uses left in the one part-used unit among them; absent when all are whole. Set by the
-   *  building panel only. */
+  /** Percent of its uses left in the one part-used unit among them; absent when all are whole. */
   readonly openedPct?: number;
   /** The good's declared store ceiling (its `stock` slot capacity) - the row reads "7.0 / 25.0". */
   readonly capacity?: number;

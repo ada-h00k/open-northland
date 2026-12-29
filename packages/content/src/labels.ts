@@ -49,6 +49,12 @@ export function countedLabel(name: string, count: number): string {
   return count > 1 ? `${name} ×${count}` : name;
 }
 
+/** What a store's or a heap's `count` units of a good are when one of them is part-used: the whole ones and the
+ *  percent left of that one, which stands alone as the only unit. */
+export function partUsedText(count: number, leftPct: number): string {
+  return count > 1 ? `(${count - 1} + ${leftPct}%)` : `(${leftPct}%)`;
+}
+
 /** A good's name by type, or its bare id for a type the content lacks. */
 export function goodLabel(content: ContentSet, goodType: number): string {
   const good = contentLookups(content).goods.get(goodType);

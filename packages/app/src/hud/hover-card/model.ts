@@ -32,6 +32,8 @@ export interface HoverCardRow {
   readonly amount: number;
   /** Site bill only: the units the line needs in all, so the row reads "3 / 8". */
   readonly needed?: number;
+  /** Percent left of the one part-used unit among them; absent when all are whole. */
+  readonly openedPct?: number;
   /** Set on every line of a house that both consumes and makes goods. The card captions the two runs,
    *  and the lines come in that order, consumed first. */
   readonly craft?: HoverCardCraft;

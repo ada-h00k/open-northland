@@ -4,11 +4,18 @@ import {
   countedLabel,
   creatureName,
   goodLabel,
+  partUsedText,
   resourceName,
 } from '@open-northland/content/labels';
 import type { ContentSet } from '@open-northland/data';
 import { entityById, type WorldSnapshot } from '@open-northland/sim';
-import { chestKindOf, type SnapshotEntity, settlerTribeOf } from '@open-northland/world/game/snapshot/index';
+import {
+  chestKindOf,
+  openedDegrees,
+  type SnapshotEntity,
+  settlerTribeOf,
+} from '@open-northland/world/game/snapshot/index';
+import { remainingPct } from '../../../hud/details-panel/index.js';
 import type { PointHits } from '../unit-targets.js';
 import type { HintTarget, PlanHint } from './plan-hint.js';
 
@@ -47,7 +54,12 @@ export function natureName(ctx: NatureNameContext, target: HintTarget, hit: Poin
     case 'pile': {
       const pile = hit.pile;
       if (pile === null) return null;
-      return countedLabel(goodLabel(ctx.content, pile.goodType), pile.amount);
+      const name = goodLabel(ctx.content, pile.goodType);
+      const degree = openedDegrees(entityById(ctx.snapshot, pile.ref)?.components.OpenedStock);
+      const used = degree.get(pile.goodType);
+      return used === undefined
+        ? countedLabel(name, pile.amount)
+        : `${name} ${partUsedText(pile.amount, remainingPct(used))}`;
     }
     case 'chest': {
       const entity = entityById(ctx.snapshot, target.ref);

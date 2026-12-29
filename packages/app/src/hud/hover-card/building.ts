@@ -88,7 +88,15 @@ function held(
   ent: SnapshotEntity,
   shelfFactor: number,
 ): HoverCardRow[] {
-  const shelves = stockRows(ctx, def, shelfFactor, ent.components.Stockpile, ent.components.ProductionBonus);
+  const shelves = stockRows(
+    ctx,
+    def,
+    shelfFactor,
+    ent.components.Stockpile,
+    ent.components.ProductionBonus,
+    undefined,
+    ent.components.OpenedStock,
+  );
   const runs = usesAndMakes(def, shelves);
   return shelves
     .filter((row) => row.amount > 0)
@@ -96,6 +104,7 @@ function held(
       label: row.label,
       amount: row.amount,
       ...(row.goodId !== undefined ? { goodId: row.goodId } : {}),
+      ...(row.openedPct !== undefined ? { openedPct: row.openedPct } : {}),
       ...(runs ? { craft: isProduct(def, row) ? 'makes' : 'uses' } : {}),
     }));
 }

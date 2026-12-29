@@ -1,4 +1,5 @@
 import type { UiString } from '@open-northland/content/gui/gfx';
+import { partUsedText } from '@open-northland/content/labels';
 import { messages } from '@open-northland/i18n';
 import { stockAmount } from '@open-northland/ui/parts/amount';
 import { setClass, setHidden, setStyleVar, write } from '@open-northland/ui/parts/dom';
@@ -190,7 +191,11 @@ export function createHoverCard(deps: HoverCardDeps): HoverCard {
     // A working store changes its amounts every tick; its lines and their icons stay.
     modelRows.forEach((row, i) => {
       const figure = drawnRows[i]?.figure;
-      if (figure !== undefined) changed = write(figure, stockAmount(row.amount, row.needed)) || changed;
+      if (figure === undefined) return;
+      const amount = stockAmount(row.amount, row.needed);
+      const text =
+        row.openedPct === undefined ? amount : `${amount} ${partUsedText(row.amount, row.openedPct)}`;
+      changed = write(figure, text) || changed;
     });
     return changed;
   };

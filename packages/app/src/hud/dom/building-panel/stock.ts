@@ -1,3 +1,4 @@
+import { partUsedText } from '@open-northland/content/labels';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { GLYPH, STOCK_TAB_GLYPHS } from '@open-northland/ui/icons';
 import { stockAmount } from '@open-northland/ui/parts/amount';
@@ -164,7 +165,7 @@ export function createStockSection(
       setClass(line.element, 'on-cargo-row--picked', picking && row.goodType === picked);
       const held = minimums?.[row.goodType] ?? 0;
       const asides = [
-        ...(row.openedPct === undefined ? [] : [`1× ${row.openedPct}%`]),
+        ...(row.openedPct === undefined ? [] : [partUsedText(row.amount, row.openedPct)]),
         ...(held > 0 ? [formatMessage(copy.minimumAside, { amount: held })] : []),
       ];
       const prioritized = priorities.includes(row.goodType);
