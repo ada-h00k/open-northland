@@ -53,6 +53,9 @@ export const GLYPH = {
     '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M6 4h12v13a3 3 0 0 1-3 3H5a2 2 0 0 1-2-2v-1h12M6 4a2 2 0 0 0-2 2v9M9 8h6M9 12h6"/></svg>',
   chest:
     '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M3 10a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v9H3zM3 12h18M12 12v4M10 14h4"/></svg>',
+  /* A crate and a plus: more comes out of each cycle. */
+  bonus:
+    '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="m2.5 11 7-3.5 7 3.5v7l-7 3.5-7-3.5ZM2.5 11l7 3.5 7-3.5M9.5 14.5v7M19 2v7M15.5 5.5h7"/></svg>',
   forge:
     '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6h10v6M5 14h14l-2-4H7zM10 10V4h4v6M9 4h6"/></svg>',
   /* A cobbled track bending away, a stake fence, and a gate between two stakes: no highway

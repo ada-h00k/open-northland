@@ -3815,6 +3815,26 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   order: 1;
   margin: 0;
 }
+/* A small mark right after a section's title, told in its tooltip. */
+.on-hud .on-section__mark {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  margin: -2px 0;
+  color: var(--bronze-hi);
+  cursor: default;
+}
+.on-hud .on-section__mark[hidden] {
+  display: none;
+}
+.on-hud .on-section__mark .on-glyph {
+  width: 100%;
+  height: 100%;
+  stroke-width: 2;
+}
+.on-hud .on-section__mark:focus-visible {
+  outline: 1px solid var(--focus);
+}
 /* One line per row: the leader gives way first, then a long value (a building's name) ellipsizes. */
 .on-hud .on-selection .on-ledger {
   margin: 2px 0;
