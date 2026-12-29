@@ -11,8 +11,10 @@ import {
   type WaysIn,
   waysIn,
 } from '../../../../../src/systems/computer-player/build-order/towers/ways-in.js';
+import type { MissionScript } from '../../../../../src/systems/missions/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
+import { CENTRE, HOLD_SCRIPT } from '../../../../fixtures/hold-map.js';
 import { grassNodeMap } from '../../../../fixtures/terrain.js';
 import { ctxOf, HQ_TYPE, makeAiSeat, SEAT, VIKING } from '../../support.js';
 
@@ -38,10 +40,15 @@ function walled(column: number, gaps: readonly (readonly [number, number])[]): T
   return { ...map, typeIds };
 }
 
-/** The seat at {@link HOME}, one enemy headquarters per point of `enemies`. */
-function settled(map: TerrainMap, enemies: readonly Point[], difficulty: ComputerDifficulty): Simulation {
+/** The seat at `home`, one enemy headquarters per point of `enemies`. */
+function settled(
+  map: TerrainMap,
+  enemies: readonly Point[],
+  difficulty: ComputerDifficulty,
+  home: Point = HOME,
+): Simulation {
   const sim = new Simulation({ seed: 1, content: aiContent(), map });
-  [HOME, ...enemies].forEach((at, i) => {
+  [home, ...enemies].forEach((at, i) => {
     sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT + i, tribes: [VIKING] });
     sim.enqueueSetup({
       kind: 'placeBuilding',
@@ -55,14 +62,20 @@ function settled(map: TerrainMap, enemies: readonly Point[], difficulty: Compute
   return sim;
 }
 
-/** The ways in on the seat at {@link HOME}, one enemy headquarters per point of `enemies`. */
-function ways(map: TerrainMap, enemies: readonly Point[]): WaysIn | null {
-  const sim = settled(map, enemies, 'hard');
-  const base = seatBaseOf(sim.world, ctxOf(sim), SEAT);
+/** The ways in on the seat at `home`, one enemy headquarters per point of `enemies`, on a map with `missions`. */
+function ways(
+  map: TerrainMap,
+  enemies: readonly Point[],
+  home?: Point,
+  missions?: MissionScript,
+): WaysIn | null {
+  const sim = settled(map, enemies, 'hard', home);
+  const ctx = missions === undefined ? ctxOf(sim) : { ...ctxOf(sim), missions };
+  const base = seatBaseOf(sim.world, ctx, SEAT);
   const node = base === null ? null : anchorNodeOf(sim.world, base);
   if (node === null || sim.terrain === undefined) throw new Error('setup: the seat has no base');
   const reach = buildReach(sim.world, ownedBuildings(sim.world, SEAT), node, MAP_NODES);
-  return waysIn(sim.world, ctxOf(sim), sim.terrain, SEAT, node, [node], COVER, reach);
+  return waysIn(sim.world, ctx, sim.terrain, SEAT, node, [node], COVER, reach);
 }
 
 describe('ways in', () => {
@@ -109,5 +122,14 @@ describe('ways in', () => {
 
   it('knows no way in while water parts the seat from its enemy', () => {
     expect(ways(walled(80, []), [{ x: 170, y: 100 }])).toBeNull();
+  });
+
+  it('stand toward the enemy of a seat whose own base is the area the map rewards holding', () => {
+    const open = grassNodeMap(MAP_NODES, MAP_NODES);
+    const enemies = [{ x: 180, y: 150 }];
+    const home = { x: CENTRE.hx, y: CENTRE.hy };
+    const found = ways(open, enemies, home, HOLD_SCRIPT);
+    expect(found?.entries.length).toBeGreaterThan(0);
+    expect(found?.entries).toEqual(ways(open, enemies, home)?.entries);
   });
 });

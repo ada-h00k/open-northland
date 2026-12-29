@@ -309,14 +309,15 @@ export function waysIn(
   // An area the map rewards for holding is where the enemies' armies stand.
   const held = holdAreaOf(world, ctx, player);
   const roads = enemyRoads(world, ctx, terrain, player, base, held === null ? [] : [held.point]);
-  const nearest = roads[0]?.length;
+  // One too short for a ring, as from an area about the base itself, is no way in.
+  const fronts = roads.flatMap((road) => {
+    const ring = ringOf(terrain, road, houses, cover, reach);
+    return ring === null ? [] : [{ road, ring }];
+  });
+  const nearest = fronts[0]?.road.length;
   if (nearest === undefined) return null;
   const entries: { node: HalfCellNode; weight: number }[] = [];
-  const fronts: { road: EnemyRoad; ring: Ring }[] = [];
-  for (const road of roads) {
-    const ring = ringOf(terrain, road, houses, cover, reach);
-    if (ring === null) continue;
-    fronts.push({ road, ring });
+  for (const { road, ring } of fronts) {
     for (const { node, detour } of ring.spots) {
       const weight = dangerPct(road, detour, nearest);
       const near = entries.find((entry) => hexDistance(entry.node, node) <= cover);
