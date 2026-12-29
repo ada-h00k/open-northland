@@ -10,12 +10,18 @@
 export { GossipCandidates } from './candidates.js';
 export { CHAT_COOLDOWN_TICKS, DEAL_TALK_TICKS, endChat, gossipSystem } from './drive.js';
 export {
-  ACCOST_REACH_NODES,
-  ACCOST_REST_TICKS,
-  awaitNextCustomer,
   CHAT_PASSING_UNITS,
   idleChatWarmupTicks,
-  planAccost,
   planGossipIdle,
   planGossipSeek,
 } from './plan.js';
+export { byHouse, stallSpot } from './stalls.js';
+export {
+  awaitNextCustomer,
+  callCustomer,
+  VISIT_IDLE_REACH_NODES,
+  VISIT_IDLE_REST_TICKS,
+  VISIT_WORK_REACH_NODES,
+  VISIT_WORK_REST_TICKS,
+  type VisitPurpose,
+} from './visit.js';

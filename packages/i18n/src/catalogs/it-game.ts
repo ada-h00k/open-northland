@@ -1453,7 +1453,7 @@ export const itGame = {
       market: 'Commercio',
       marketValue: 'Valore di scambio',
       marketValueTooltip:
-        'Guadagno delle vendite. I mercanti lo spendono per comprare merci. Il bazar ne contiene al massimo {purse}.',
+        'Guadagno delle vendite e delle chiacchierate dei mercanti. I mercanti lo spendono per comprare merci. Il bazar ne contiene al massimo {purse}.',
       marketGood: 'Merce',
       marketStock: 'Scorta',
       marketSell: 'Vendita',

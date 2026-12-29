@@ -138,8 +138,9 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             'W panelu Bazaru wybierasz przy towarach Sprzedaż albo Kupno.',
-            '[[job:carrier|Tragarze]] zwożą z magazynów towary na sprzedaż. [[job:trader|Kupcy]] sprzedają je w rozmowach z ludźmi, a zarobek trafia do wartości handlu.',
-            'Za wartość handlu Kupcy sami kupują wybrane towary, a Tragarze odnoszą je do magazynów.',
+            '[[job:trader|Kupcy]] krążą wzdłuż straganów, a ludzie z okolicy sami przychodzą z nimi porozmawiać. W każdej rozmowie Kupcy sprzedają jedną sztukę towaru z półki, a zarobek trafia do wartości handlu.',
+            'Sama rozmowa daje {{market.talk}} wartości handlu, także wtedy, gdy nic nie sprzedajesz.',
+            'Za wartość handlu Kupcy sami kupują wybrane towary. Towar przywozi i wywozi [[job:carrier|Tragarz]], a Kupcy pomagają mu, gdy brakuje towaru do sprzedania.',
           ],
         },
         {
@@ -152,14 +153,13 @@ export const NATIONS: ArticleGroup = {
             'Kupno kosztuje {{market.buyPct}}% ceny sprzedaży, więc nie zarobisz na odsprzedawaniu.',
             'Każda sprzedana sztuka obniża cenę towaru, a każda kupiona ją podnosi. Gdy przestajesz nim handlować, cena wraca do zwykłej: po {{market.recovery}} różnica jest około trzy razy mniejsza.',
             'Kupcy nie sprzedają poniżej {{market.floorPct}}% zwykłej ceny i nie kupują powyżej {{market.ceilingPct}}%. Czekają, aż cena się poprawi.',
-            'Wszystkie twoje Bazary mają wspólne ceny.',
           ],
         },
         { h: 'Jak zarobić najwięcej' },
         {
           list: [
             'Sprzedawaj kilka towarów naraz. Cena każdego spada osobno.',
-            'Postaw Bazar w ruchliwym miejscu. Gdy nikogo nie ma w pobliżu, Kupiec dobija targu sam, ale dużo wolniej.',
+            'Postaw Bazar w ruchliwym miejscu, blisko magazynu. Gdy nikogo nie ma w pobliżu, Kupiec sprzedaje sam, ale dużo wolniej i bez punktów za rozmowę.',
             'Naczynia, Meble, Buty i Pergamin zostaw doświadczonym rzemieślnikom: z tych samych surowców robią więcej sztuk na sprzedaż.',
             'Trzymaj na Bazarze stałych Kupców. Doświadczony zawiera {{haul.pair}} transakcje w jednej rozmowie, przy 50% doświadczenia w co drugiej.',
           ],
@@ -167,10 +167,11 @@ export const NATIONS: ArticleGroup = {
         { h: 'Budowa i praca' },
         {
           list: [
-            'Do budowy potrzebujesz Kupca oraz [[good:tile|Dachówek]] i [[good:ornament|Marmuru]]. Pracuje w nim do {{market.merchants}} Kupców i {{market.carriers}} Tragarzy.',
+            'Możesz mieć tylko jeden Bazar. Do budowy potrzebujesz Kupca oraz [[good:tile|Dachówek]] i [[good:ornament|Marmuru]]. Miejsca pracy: Kupcy {{market.merchants}}, Tragarze {{market.carriers}}.',
             'Kupiec z Bazaru nie jeździ na [[article:trade|trasy]].',
             'Bazar nie bierze towaru poniżej [[article:hauling|minimum magazynu]] ani z magazynów udostępnionych przez sojusznika.',
-            'Rozmowa z Kupcem poprawia ludziom [[article:needs|Towarzystwo]]. Tę samą osobę Kupcy zaczepiają najwyżej raz na {{market.customerRest}}.',
+            'Rozmowa z Kupcem poprawia ludziom [[article:needs|Towarzystwo]]. Ta sama osoba przychodzi najwyżej raz na {{market.idleRest}}, a jeśli odrywa się od pracy, raz na {{market.workRest}}.',
+            'Wolni przychodzą z odległości do {{market.idleReach}} hexów od wejścia, pracujący do {{market.workReach}}. Nie przychodzą żołnierze, dzieci ani nikt, kto niesie towar, rąbie albo buduje.',
           ],
         },
       ],

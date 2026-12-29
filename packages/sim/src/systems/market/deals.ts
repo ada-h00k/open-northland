@@ -4,6 +4,7 @@ import {
   Chat,
   CurrentAtomic,
   GLUT_PER_UNIT,
+  isMerchantChat,
   JobAssignment,
   MarketTrade,
   marketDealsOf,
@@ -106,50 +107,62 @@ export function marketPurseFull(world: World, ctx: ContentContext, house: Entity
   });
 }
 
-/** Whether `merchant` is talking a deal over: with a customer, or alone by the stalls. */
+/** Whether `merchant` is on his way to a deal or talking it over: with a customer, or alone by the stalls. */
 function inDeal(world: World, merchant: Entity): boolean {
   const chat = world.tryGet(merchant, Chat);
   return (
-    (chat?.kind === 'deal' && chat.seeker) ||
+    (chat !== undefined && isMerchantChat(chat.kind) && chat.seeker) ||
     world.tryGet(merchant, CurrentAtomic)?.effect.kind === 'marketDeal'
   );
 }
 
 /**
- * Whether one more merchant of `house` has a deal to talk over beside his colleagues' running ones: a unit
- * on the shelves to sell, or trade value for a purchase. An estimate that spares idle talk, not a
- * reservation: each deal takes what it finds at its end.
+ * What one more merchant of a house has to talk about beside his colleagues' running talks: a `deal`, a unit
+ * on the shelves to sell or trade value for a purchase; else `gossip`, whose small earnings bring a purchase
+ * the house cannot pay for nearer; else `nothing`.
  */
-export function marketHasDeal(world: World, ctx: ContentContext, house: Entity): boolean {
+export type MarketTalk = 'deal' | 'gossip' | 'nothing';
+
+/** The {@link MarketTalk} open at `house`. An estimate that spares idle talk, not a reservation: each deal
+ *  takes what it finds at its end. */
+export function openMarketTalk(world: World, ctx: ContentContext, house: Entity): MarketTalk {
   const market = marketOf(world, ctx, house);
-  if (market === undefined || world.get(house, Building).built < ONE) return false;
+  if (market === undefined || world.get(house, Building).built < ONE) return 'nothing';
   let open = 0;
   const sale = nextSale(world, house, market);
   if (sale !== null) open += sale.stocked;
   const purchase = nextPurchase(world, ctx, house, market);
   if (purchase !== null) open += Math.floor(tradeValueOf(world, house) / purchase.price);
-  if (open === 0) return false;
-  for (const worker of assignedWorkers(world, house)) if (inDeal(world, worker)) open--;
-  return open > 0;
+  if (open > 0) for (const worker of assignedWorkers(world, house)) if (inDeal(world, worker)) open--;
+  if (open > 0) return 'deal';
+  return purchase !== null && market.talkValue > 0 ? 'gossip' : 'nothing';
 }
 
 /**
- * Strike `merchant`'s deals at the end of his talk: one, or two where his hands would lift a pair, a talk
- * counting as a trip ({@link settleTrip}). Our rule: the second is as good a deal as the first, at the price
- * the first one leaves, and with nothing on offer for it the right to it waits.
+/**
+ * Strike `merchant`'s deals at the end of his `talk` with a customer, or `alone`: one, or two where his hands
+ * would lift a pair, a talk counting as a trip ({@link settleTrip}). Our rule: the second is as good a deal as the
+ * first, at the price the first one leaves, and with nothing on offer for it the right to it waits. The talk
+ * itself earns the house its little trade value once, however many deals it brings.
  */
-export function strikeMarketDeal(world: World, ctx: SystemContext, merchant: Entity): void {
+export function strikeMarketDeal(
+  world: World,
+  ctx: SystemContext,
+  merchant: Entity,
+  held: 'talk' | 'alone',
+): void {
   const most = handsUnitsOf(world, ctx.content, merchant);
   let struck = 0;
-  while (struck < most && strikeOneDeal(world, ctx, merchant)) struck++;
+  while (struck < most && strikeOneDeal(world, ctx, merchant, held === 'talk' && struck === 0)) struck++;
   settleTrip(world, ctx, merchant, struck);
 }
 
 /**
- * One deal of `merchant`: his house sells one unit, then buys one with the trade value it holds. Either half is
- * left out when nothing is on offer for it, and a deal of neither teaches nothing. Whether there was one.
+ * One deal of `merchant`: his house sells one unit, earns the value of the talk where this deal `earnsTalk`, then
+ * buys one unit with the trade value it holds. Either half is left out when nothing is on offer for it, and a deal
+ * of neither teaches nothing. Whether there was one.
  */
-function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity): boolean {
+function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity, earnsTalk: boolean): boolean {
   const house = world.tryGet(merchant, JobAssignment)?.workplace;
   const market = house === undefined ? undefined : marketOf(world, ctx, house);
   if (house === undefined || market === undefined || !world.has(house, MarketTrade)) return false;
@@ -163,6 +176,11 @@ function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity): bool
     writeMarketGlut(world, player, goodType, sale.glut + DEAL_UNITS * GLUT_PER_UNIT);
     world.mut(house, MarketTrade).value += sale.price;
     recordGoods(world, player, 'goodsTradedOut', goodType, DEAL_UNITS);
+  }
+  if (earnsTalk) {
+    const { value } = world.get(house, MarketTrade);
+    const earned = Math.min(market.talkValue, market.purse - value);
+    if (earned > 0) world.mut(house, MarketTrade).value += earned;
   }
   const purchase = nextPurchase(world, ctx, house, market);
   const bought = purchase !== null && purchase.price <= tradeValueOf(world, house);

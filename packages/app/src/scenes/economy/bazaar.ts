@@ -9,9 +9,9 @@ import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * A Saracen bazaar between a storehouse and a crowd at leisure: three merchants stop the people around to
- * talk, sell the wood, clay, stone, spices, crockery and shoes the carriers bring over, and buy iron and gold with
- * what the sales earned. Only the extracted content has the bazaar; the committed catalogue shows the crowd alone.
+ * A Saracen bazaar between a storehouse and a crowd at leisure: five merchants draw the people around to the
+ * stalls to talk, sell wood, clay, stone, spices, crockery and shoes they and the carrier bring over, and buy
+ * iron and gold with what the sales and the talks earned. Only the extracted content has the bazaar; the committed catalogue shows the crowd alone.
  */
 
 const MAP_W = 44;
@@ -29,8 +29,9 @@ const CROWD_AT = [
   [30, 18],
   [16, 21],
 ] as const;
-const CREW_Y = 18;
-const CREW = [JOB_TRADER, JOB_TRADER, JOB_TRADER, JOB_CARRIER, JOB_CARRIER, JOB_CARRIER] as const;
+/** Cells below the bazaar's anchor its crew starts on. */
+const CREW_BELOW = 4;
+const CREW = [JOB_TRADER, JOB_TRADER, JOB_TRADER, JOB_TRADER, JOB_TRADER, JOB_CARRIER] as const;
 /** Good slug -> units the storehouse starts with. */
 const STORED = [
   ['wood', 100],
@@ -48,16 +49,27 @@ const RUN_TICKS = 6000;
 
 const { Building, MarketTrade, setStockAmount, Stockpile } = components;
 
-function marketTypeOf(sim: Simulation): number | undefined {
+export function marketTypeOf(sim: Simulation): number | undefined {
   return sim.content.buildings.find((type) => type.market !== undefined)?.typeId;
 }
 
-function standBazaar(sim: Simulation, type: number): void {
-  const bazaar = placeBuiltSandboxBuilding(sim, type, BAZAAR_AT.x, BAZAAR_AT.y, HUMAN_PLAYER, {
+interface MarketOrders {
+  readonly sold: readonly string[];
+  readonly bought: readonly string[];
+}
+
+/** A finished bazaar with its whole crew at `at`, set to trade by `orders`. */
+export function standBazaar(
+  sim: Simulation,
+  type: number,
+  at: { readonly x: number; readonly y: number },
+  { sold, bought }: MarketOrders,
+): void {
+  const bazaar = placeBuiltSandboxBuilding(sim, type, at.x, at.y, HUMAN_PLAYER, {
     tribe: SARACEN,
   });
   CREW.forEach((job, i) => {
-    const entity = spawnSettlerDirect(sim, job, BAZAAR_AT.x + i, CREW_Y, HUMAN_PLAYER, SARACEN);
+    const entity = spawnSettlerDirect(sim, job, at.x + i, at.y + CREW_BELOW, HUMAN_PLAYER, SARACEN);
     sim.enqueueSetup({ kind: 'assignWorker', entity, building: bazaar, jobPriority: [job] });
   });
   const order = (slug: string, deal: 'sell' | 'buy'): void =>
@@ -69,8 +81,8 @@ function standBazaar(sim: Simulation, type: number): void {
         deal,
       }),
     );
-  for (const slug of SOLD) order(slug, 'sell');
-  for (const slug of BOUGHT) order(slug, 'buy');
+  for (const slug of sold) order(slug, 'sell');
+  for (const slug of bought) order(slug, 'buy');
 }
 
 function build(sim: Simulation): void {
@@ -80,15 +92,15 @@ function build(sim: Simulation): void {
   for (const [slug, units] of STORED) setStockAmount(sim.world, store, goodBySlug(sim, slug), units);
   for (const [x, y] of CROWD_AT) spawnSettlerDirect(sim, JOB_CIVILIST, x, y, HUMAN_PLAYER, SARACEN);
   const type = marketTypeOf(sim);
-  if (type !== undefined) standBazaar(sim, type);
+  if (type !== undefined) standBazaar(sim, type, BAZAAR_AT, { sold: SOLD, bought: BOUGHT });
 }
 
-/** Units of the bought goods in every house. */
-function broughtIn(sim: Simulation): number {
+/** Units of `goods` in every house. */
+export function unitsHoused(sim: Simulation, goods: readonly string[]): number {
   let units = 0;
   for (const house of sim.world.query(Building, Stockpile) as Iterable<Entity>) {
     const { amounts } = sim.world.get(house, Stockpile);
-    for (const slug of BOUGHT) units += amounts.get(goodBySlug(sim, slug)) ?? 0;
+    for (const slug of goods) units += amounts.get(goodBySlug(sim, slug)) ?? 0;
   }
   return units;
 }
@@ -108,7 +120,7 @@ export const bazaarScene: SceneDefinition = {
       label: 'a bazaar, where the content has one, holds trade value and has bought iron or gold',
       predicate: (sim) =>
         marketTypeOf(sim) === undefined ||
-        ([...sim.world.query(MarketTrade)].length === 1 && broughtIn(sim) > 0),
+        ([...sim.world.query(MarketTrade)].length === 1 && unitsHoused(sim, BOUGHT) > 0),
     },
   ],
 };

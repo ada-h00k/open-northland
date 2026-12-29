@@ -1437,7 +1437,7 @@ export const enGame = {
       market: 'Trade',
       marketValue: 'Trade value',
       marketValueTooltip:
-        'Earned by sales. The merchants buy goods for it. The bazaar holds {purse} at most.',
+        'Earned by sales and by the merchants’ talks. The merchants buy goods for it. The bazaar holds {purse} at most.',
       marketGood: 'Good',
       marketStock: 'Stock',
       marketSell: 'Sell',

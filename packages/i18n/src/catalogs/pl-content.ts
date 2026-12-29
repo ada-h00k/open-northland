@@ -1105,12 +1105,17 @@ export const plContent = {
     bazaar: {
       title: 'Bazar Saracenów',
       summary:
-        'Trzech kupców zagaduje ludzi przed straganami, sprzedaje drewno, glinę, kamień, przyprawy, naczynia i buty, które zwożą tragarze, i za zysk kupuje żelazo i złoto.',
+        'Pięciu kupców ściąga ludzi pod stragany, plotkuje z nimi, sprzedaje drewno, glinę, kamień, przyprawy, naczynia i buty i za zysk kupuje żelazo i złoto.',
     },
     'bazaar-computer': {
       title: 'Bazar komputera',
       summary:
-        'Tą osadą Saracenów kieruje komputer: obsadza bazar kupcami i tragarzami, sprzedaje nadmiar skór i wełny i kupuje glinę i kamień, których jej brakuje.',
+        'Tą osadą Saracenów kieruje komputer: obsadza bazar kupcami i tragarzem, sprzedaje nadmiar skór i wełny i kupuje glinę i kamień, których jej brakuje.',
+    },
+    'bazaar-gossip': {
+      title: 'Bazar bez sprzedaży',
+      summary:
+        'Ten bazar niczego nie sprzedaje. Wolni ludzie i rzemieślnicy z warsztatów sami przychodzą pogadać z kupcami pod stragany, a kupcy kupują żelazo za same plotki.',
     },
     'store-priority': {
       title: 'Priorytet magazynu',

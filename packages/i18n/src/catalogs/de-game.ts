@@ -1523,7 +1523,7 @@ export const deGame = {
       market: 'Handel',
       marketValue: 'Handelswert',
       marketValueTooltip:
-        'Erlös aus Verkäufen. Dafür kaufen die Händler Waren ein. Der Basar fasst höchstens {purse}.',
+        'Erlös aus Verkäufen und Gesprächen der Händler. Dafür kaufen die Händler Waren ein. Der Basar fasst höchstens {purse}.',
       marketGood: 'Ware',
       marketStock: 'Vorrat',
       marketSell: 'Verkauf',

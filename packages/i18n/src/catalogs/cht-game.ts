@@ -1364,7 +1364,7 @@ export const chtGame = {
       sharedWithYou: '已與你共享',
       market: '貿易',
       marketValue: '貿易價值',
-      marketValueTooltip: '出售所得。商人用它購買貨物。市集最多容納 {purse}。',
+      marketValueTooltip: '出售和商人交談所得。商人用它購買貨物。市集最多容納 {purse}。',
       marketGood: '貨物',
       marketStock: '存量',
       marketSell: '出售',

@@ -1415,7 +1415,8 @@ export const plGame = {
       sharedWithYou: 'udostępniony tobie',
       market: 'Handel',
       marketValue: 'Wartość handlu',
-      marketValueTooltip: 'Zysk ze sprzedaży. Za niego kupcy kupują towary. Bazar mieści najwyżej {purse}.',
+      marketValueTooltip:
+        'Zysk ze sprzedaży i z rozmów kupców. Za niego kupcy kupują towary. Bazar mieści najwyżej {purse}.',
       marketGood: 'Towar',
       marketStock: 'Zapas',
       marketSell: 'Sprzedaż',

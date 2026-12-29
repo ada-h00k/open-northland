@@ -85,14 +85,14 @@ function sandstormOf(sec: RuleSection, src: SourceRef): SandstormPower | undefin
 }
 
 /** Fields of a `logicmarket` line and of a `logicmarketgood` line, both the pack's own keys. */
-const MARKET_FIELDS = 5;
+const MARKET_FIELDS = 6;
 const MARKET_GOOD_FIELDS = 4;
 
-/** `logicmarket <purse> <buyPct> <sellFloorPct> <buyCeilingPct> <recoverySeconds>` with one
+/** `logicmarket <purse> <buyPct> <sellFloorPct> <buyCeilingPct> <recoverySeconds> <talkValue>` with one
  *  `logicmarketgood <good> <value> <depth> <sellable 0|1>` a traded good; undefined for a house with no
  *  market. */
 function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
-  const [purse, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, ...rest] = getIntValues(
+  const [purse, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, talkValue, ...rest] = getIntValues(
     sec,
     'logicmarket',
   );
@@ -117,10 +117,11 @@ function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
     sellFloorPct === undefined ||
     buyCeilingPct === undefined ||
     recoverySeconds === undefined ||
+    talkValue === undefined ||
     rest.length > 0
   )
     throw new Error(`ini: \`logicmarket\` needs ${MARKET_FIELDS} numbers in ${src.file}`);
-  return { purse, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, goods };
+  return { purse, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, talkValue, goods };
 }
 
 /** The goods the `key` lines of a house list with their amounts (`<key> <good> <amount>`). */

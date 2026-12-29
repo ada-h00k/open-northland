@@ -138,8 +138,9 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             'In the Bazaar’s panel you set goods to Sell or Buy.',
-            '[[job:carrier|Carriers]] bring the goods on sale from the stores. [[job:trader|Merchants]] sell them in talks with people, and what they earn goes into the trade value.',
-            'With the trade value the Merchants buy the chosen goods by themselves, and the Carriers take them to the stores.',
+            '[[job:trader|Merchants]] stroll along the stalls, and people from around come to talk to them. In each talk the Merchants sell one piece off the shelf, and what they earn goes into the trade value.',
+            'The talk itself earns {{market.talk}} trade value, even when you sell nothing.',
+            'With the trade value the Merchants buy the chosen goods by themselves. A [[job:carrier|Carrier]] brings and takes the goods, and the Merchants help when there is nothing left to sell.',
           ],
         },
         {
@@ -152,14 +153,13 @@ export const NATIONS: ArticleGroup = {
             'Buying costs {{market.buyPct}}% of the selling price, so you earn nothing by reselling.',
             'Every piece sold lowers the price of the good, and every piece bought raises it. Once you stop trading in it, the price returns to the usual one: after {{market.recovery}} the difference is about a third.',
             'The Merchants do not sell below {{market.floorPct}}% of the usual price or buy above {{market.ceilingPct}}%. They wait until the price improves.',
-            'All your Bazaars share their prices.',
           ],
         },
         { h: 'How to earn the most' },
         {
           list: [
             'Sell several goods at once. Each one’s price falls on its own.',
-            'Build the Bazaar in a busy place. With nobody nearby a Merchant closes deals alone, but much more slowly.',
+            'Build the Bazaar in a busy place, close to a store. With nobody nearby a Merchant sells alone, but much more slowly and with nothing earned for the talk.',
             'Leave Crockery, Furniture, Shoes and Parchment to experienced craftsmen: they make more pieces to sell from the same materials.',
             'Keep the same Merchants at the Bazaar. An experienced one closes {{haul.pair}} deals in one talk, at 50% experience in every other talk.',
           ],
@@ -167,10 +167,11 @@ export const NATIONS: ArticleGroup = {
         { h: 'Building and work' },
         {
           list: [
-            'To build it you need a Merchant, [[good:tile|roof tiles]] and [[good:ornament|marble]]. Up to {{market.merchants}} Merchants and {{market.carriers}} Carriers work there.',
+            'You can have only one Bazaar. To build it you need a Merchant, [[good:tile|roof tiles]] and [[good:ornament|marble]]. Posts: Merchants {{market.merchants}}, Carriers {{market.carriers}}.',
             'A Merchant of the Bazaar travels no [[article:trade|routes]].',
             'The Bazaar takes nothing below the [[article:hauling|storage minimum]] and nothing from a store an ally shares with you.',
-            'A talk with a Merchant restores people’s [[article:needs|Social Motivation]]. The Merchants stop the same person at most once in {{market.customerRest}}.',
+            'A talk with a Merchant restores people’s [[article:needs|Social Motivation]]. The same person comes at most once in {{market.idleRest}}, or once in {{market.workRest}} when it leaves its work for it.',
+            'Idle people come from up to {{market.idleReach}} hexes from the entrance, people at work from up to {{market.workReach}}. Soldiers, children and anyone who carries goods, chops or builds do not come.',
           ],
         },
       ],

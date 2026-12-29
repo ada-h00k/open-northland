@@ -68,6 +68,11 @@ const DEALS_PER_POST = 10;
  *  at his stall when a good comes to spare. */
 const RESTING_MERCHANTS = 1;
 
+/** The merchants who gossip up the trade value of a purchase the market cannot pay for yet: two, and in a large
+ *  town one for each so many of its settlers, who find that many visitors with nothing else to do (authored). */
+const GOSSIPING_MERCHANTS = 2;
+const SETTLERS_PER_GOSSIPING_MERCHANT = 50;
+
 /** The seat a market's trade and crew are decided for. */
 export interface TradingSeat {
   readonly player: number;
@@ -179,7 +184,8 @@ export interface MarketCrew {
  * The crew `house`, a market of `seat`'s, has work for as its orders stand: a merchant for each
  * {@link DEALS_PER_POST} deals open to it, units the seat has to spare of the goods on sale or units its trade
  * value pays for, and a carrier for each as many on sale. A crew `held` beyond that keeps one man over it, so a
- * unit more or less neither hires nor releases. With no deal open it keeps {@link RESTING_MERCHANTS} alone.
+ * unit more or less neither hires nor releases. While it has a purchase to make it keeps at least the merchants
+ * the town has gossip for, and with no order to buy {@link RESTING_MERCHANTS} alone.
  */
 export function marketCrew(
   world: World,
@@ -198,16 +204,20 @@ export function marketCrew(
     if (value + marketSellPrice(good, glut(good)) <= market.purse)
       onSale += Math.max(0, spareUnits(reads, good.goodType) ?? 0);
   let payable = 0;
-  for (const good of dealtGoods(market, deals, 'buy'))
+  const bought = dealtGoods(market, deals, 'buy');
+  for (const good of bought)
     payable = Math.max(payable, Math.floor(value / marketBuyPrice(market, good, glut(good))));
   const open = Math.max(onSale, payable);
-  if (open === 0) return { merchants: RESTING_MERCHANTS, carriers: 0 };
+  const settlers = homeSettlers(world, ctx, seat.player).length;
+  const gossiping = Math.max(GOSSIPING_MERCHANTS, Math.floor(settlers / SETTLERS_PER_GOSSIPING_MERCHANT));
+  const least = bought.length > 0 ? gossiping : RESTING_MERCHANTS;
+  if (open === 0) return { merchants: least, carriers: 0 };
   const posts = (units: number, now: number): number => {
     const called = Math.ceil(units / DEALS_PER_POST);
     return Math.max(called, Math.min(now, called + 1));
   };
   return {
-    merchants: posts(open, held.merchants),
+    merchants: Math.max(least, posts(open, held.merchants)),
     carriers: onSale === 0 ? 0 : posts(onSale, held.carriers),
   };
 }

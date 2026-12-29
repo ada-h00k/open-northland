@@ -138,8 +138,9 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             'Nel pannello del Bazar scegli Vendita o Acquisto per le merci.',
-            'I [[job:carrier|trasportatori]] portano dai magazzini le merci in vendita. I [[job:trader|mercanti]] le vendono parlando con la gente, e il guadagno va nel valore di scambio.',
-            'Con il valore di scambio i mercanti comprano da soli le merci scelte, e i trasportatori le portano nei magazzini.',
+            'I [[job:trader|mercanti]] passeggiano lungo le bancarelle e la gente dei dintorni viene da sola a parlare con loro. In ogni chiacchierata i mercanti vendono un pezzo dallo scaffale, e il guadagno va nel valore di scambio.',
+            'La chiacchierata da sola dà {{market.talk}} di valore di scambio, anche se non vendi nulla.',
+            'Con il valore di scambio i mercanti comprano da soli le merci scelte. Un [[job:carrier|trasportatore]] porta e ritira le merci, e i mercanti lo aiutano quando non resta nulla da vendere.',
           ],
         },
         {
@@ -152,14 +153,13 @@ export const NATIONS: ArticleGroup = {
             'Un acquisto costa il {{market.buyPct}}% del prezzo di vendita, quindi rivendendo non guadagni nulla.',
             'Ogni pezzo venduto abbassa il prezzo della merce, ogni pezzo comprato lo alza. Quando smetti di commerciarla, il prezzo torna normale: dopo {{market.recovery}} resta circa un terzo della differenza.',
             'I mercanti non vendono sotto il {{market.floorPct}}% del prezzo normale e non comprano sopra il {{market.ceilingPct}}%. Aspettano che il prezzo migliori.',
-            'Tutti i tuoi Bazar condividono i prezzi.',
           ],
         },
         { h: 'Come guadagnare di più' },
         {
           list: [
             'Vendi più merci insieme. Il prezzo di ognuna cala per conto suo.',
-            'Costruisci il Bazar in un luogo frequentato. Se non c’è nessuno nei dintorni, un mercante conclude da solo, ma molto più lentamente.',
+            'Costruisci il Bazar in un luogo frequentato, vicino a un magazzino. Se non c’è nessuno nei dintorni, un mercante vende da solo, ma molto più lentamente e senza punti per la chiacchierata.',
             'Lascia Vasellame, Mobilio, Scarpe e Pergamena agli artigiani esperti: dagli stessi materiali ricavano più pezzi da vendere.',
             'Tieni al Bazar sempre gli stessi mercanti. Uno esperto conclude {{haul.pair}} affari in una conversazione, al 50% di esperienza in una su due.',
           ],
@@ -167,10 +167,11 @@ export const NATIONS: ArticleGroup = {
         { h: 'Costruzione e lavoro' },
         {
           list: [
-            'Per costruirlo servono un mercante, [[good:tile|tegole]] e [[good:ornament|marmo]]. Ci lavorano fino a {{market.merchants}} mercanti e {{market.carriers}} trasportatori.',
+            'Puoi avere un solo Bazar. Per costruirlo servono un mercante, [[good:tile|tegole]] e [[good:ornament|marmo]]. Posti di lavoro: mercanti {{market.merchants}}, trasportatori {{market.carriers}}.',
             'Un mercante del Bazar non segue [[article:trade|percorsi commerciali]].',
             'Il Bazar non prende nulla sotto la [[article:hauling|scorta minima]] e nulla dai magazzini che un alleato condivide con te.',
-            'Una chiacchierata con un mercante fa salire la [[article:needs|socialità]] della gente. I mercanti fermano la stessa persona al massimo una volta ogni {{market.customerRest}}.',
+            'Una chiacchierata con un mercante fa salire la [[article:needs|socialità]] della gente. La stessa persona viene al massimo una volta ogni {{market.idleRest}}, o ogni {{market.workRest}} se lascia il lavoro per farlo.',
+            'Chi non ha nulla da fare viene da una distanza massima di {{market.idleReach}} esagoni dall’ingresso, chi lavora da {{market.workReach}}. Non vengono soldati, bambini né chi porta merci, abbatte o costruisce.',
           ],
         },
       ],

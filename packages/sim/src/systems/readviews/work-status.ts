@@ -35,7 +35,7 @@ import { canStartCycle, outputRoomForCycles, waitingForRecipeInput } from '../ec
 import { sandstormPowerOf, stormChargeOf } from '../economy/production/storm-charge.js';
 import { liveHaulFlag, liveWorkFlag } from '../economy/work-flag.js';
 import { doesPriestTask, graceHold, holdsBlessingOil, templeHasOil } from '../lifecycle/temple/index.js';
-import { marketHasDeal, marketPurseFull } from '../market/index.js';
+import { marketPurseFull, openMarketTalk } from '../market/index.js';
 import { operatorRecipeEnabled } from '../progression/index.js';
 import { jobCanBuild } from '../settlers/atomics/start.js';
 import { strandedWorkplaceDoor } from '../settlers/drives/cut-off.js';
@@ -234,7 +234,7 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
     return { kind: 'unknown', reason: 'unsupportedWorkplace' };
   if (marketOf(world, ctx, workplace) !== undefined) {
     if (marketDealsOf(world, workplace).length === 0) return { kind: 'marketNoOrders' };
-    if (marketHasDeal(world, ctx, workplace)) return undefined;
+    if (openMarketTalk(world, ctx, workplace) !== 'nothing') return undefined;
     return { kind: marketPurseFull(world, ctx, workplace) ? 'marketPurseFull' : 'marketQuiet' };
   }
   const recipes = recipesByProductOf(world, ctx, workplace);

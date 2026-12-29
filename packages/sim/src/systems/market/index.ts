@@ -1,7 +1,8 @@
 export {
   fullPurchaseShelves,
-  marketHasDeal,
+  type MarketTalk,
   marketPurseFull,
+  openMarketTalk,
   strikeMarketDeal,
 } from './deals.js';
 export { setMarketDeal } from './orders.js';

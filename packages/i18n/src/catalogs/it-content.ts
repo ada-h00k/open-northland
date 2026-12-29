@@ -1115,12 +1115,17 @@ export const itContent = {
     bazaar: {
       title: 'Bazar dei Saraceni',
       summary:
-        "Tre mercanti fermano la gente davanti alle bancarelle, vendono il legno, l'argilla, la pietra, le spezie, il vasellame e le scarpe portati dai trasportatori e con il guadagno comprano ferro e oro.",
+        'Cinque mercanti portano la gente alle bancarelle, chiacchierano, vendono legno, argilla, pietra, spezie, vasellame e scarpe e con il guadagno comprano ferro e oro.',
     },
     'bazaar-computer': {
       title: 'Il bazar del computer',
       summary:
-        "Questo insediamento saraceno è guidato dal computer: manda mercanti e trasportatori al bazar, vende il cuoio e la lana in eccesso e compra l'argilla e la pietra che mancano.",
+        "Questo insediamento saraceno è guidato dal computer: manda mercanti e un trasportatore al bazar, vende il cuoio e la lana in eccesso e compra l'argilla e la pietra che mancano.",
+    },
+    'bazaar-gossip': {
+      title: 'Bazar senza vendite',
+      summary:
+        'Questo bazar non vende nulla. Chi è libero e gli artigiani delle botteghe vengono alle bancarelle a parlare con i mercanti, che comprano ferro con le sole chiacchiere.',
     },
     'store-priority': {
       title: 'Priorità del magazzino',

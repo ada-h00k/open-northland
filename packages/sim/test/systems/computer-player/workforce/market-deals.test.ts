@@ -78,8 +78,8 @@ function marketContent(): ContentSet {
           id: 'work_bazaar',
           kind: 'workplace' as const,
           workers: [
-            { jobType: TRADER, count: 3 },
-            { jobType: CARRIER, count: 3 },
+            { jobType: TRADER, count: 5 },
+            { jobType: CARRIER, count: 1 },
           ],
           stock: traded.map(({ goodType }) => ({ goodType, capacity: 10, input: true })),
           market: {
@@ -88,6 +88,7 @@ function marketContent(): ContentSet {
             sellFloorPct: 40,
             buyCeilingPct: 250,
             recoverySeconds: 600,
+            talkValue: 10,
             goods: traded,
           },
         },
@@ -239,7 +240,7 @@ describe('a computer seat at its market', () => {
     expect(t.deals()).toEqual([]);
   });
 
-  it('crews the market by the deals open to it and keeps one merchant while there are none', () => {
+  it('crews the market by the deals open to it, two while it saves for a purchase and one with no orders', () => {
     const t = town();
     const plan = () => {
       const ctx = { ...ctxOf(t.sim), content: t.sim.content };
@@ -253,14 +254,19 @@ describe('a computer seat at its market', () => {
     expect(plan()).toMatchObject({ operatorSurplus: 1, carrierSurplus: 0 });
     t.decide();
     expect(t.deals(), 'orders it has no trade value for').toEqual(['buy iron']);
-    expect(plan()).toMatchObject({ operatorSurplus: 1, carrierSurplus: 0 });
+    expect(plan()).toMatchObject({ operatorSurplus: 2, carrierSurplus: 0 });
     t.sim.world.mut(t.bazaar, MarketTrade).value = 460;
-    expect(plan(), 'one unit of iron to pay for').toMatchObject({ operatorSurplus: 1, carrierSurplus: 0 });
+    expect(plan(), 'one unit of iron to pay for').toMatchObject({ operatorSurplus: 2, carrierSurplus: 0 });
     t.store(LEATHER, PLENTY);
     t.decide();
-    expect(plan()).toMatchObject({ operatorSurplus: 3, carrierSurplus: 3 });
+    expect(plan()).toMatchObject({ operatorSurplus: 5, carrierSurplus: 1 });
     t.store(LEATHER, 25);
-    expect(plan()).toMatchObject({ operatorSurplus: 1, carrierSurplus: 1 });
+    expect(plan()).toMatchObject({ operatorSurplus: 2, carrierSurplus: 1 });
+    t.store(LEATHER, 0);
+    t.sim.world.mut(t.bazaar, MarketTrade).value = 0;
+    spawnMen(t.sim, 200, BUILDER);
+    t.sim.step();
+    expect(plan(), 'a merchant for each fifty people of a large town').toMatchObject({ operatorSurplus: 4 });
   });
 
   it('sends a merchant without a stall or a route back to the builders', () => {

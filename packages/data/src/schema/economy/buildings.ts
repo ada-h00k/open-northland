@@ -62,7 +62,8 @@ export const MarketGood = z.strictObject({
 export type MarketGood = z.infer<typeof MarketGood>;
 
 /**
- * A house whose merchants sell the owner's goods for trade value and buy others for it (`logicmarket`).
+ * A house whose merchants sell the owner's goods for trade value, gossip with his people for a little more
+ * of it, and buy other goods for it (`logicmarket`).
  * Our own mechanic, none of the original's; every number is the pack's. Percentages are of a good's value
  * at rest.
  */
@@ -77,6 +78,8 @@ export const Market = z.strictObject({
   buyCeilingPct: z.number().int().min(100),
   /** Seconds in which a price moved by trade goes back about two thirds of the way. */
   recoverySeconds: z.number().int().positive(),
+  /** Trade value every talk with a settler earns the house, whether it sells a unit or not. */
+  talkValue: z.number().int().nonnegative(),
   goods: z.array(MarketGood).min(1),
 });
 export type Market = z.infer<typeof Market>;

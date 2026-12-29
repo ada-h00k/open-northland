@@ -1,4 +1,5 @@
 import { defineComponent, type Entity, type World } from '../ecs/world.js';
+import type { NodeId } from '../nav/terrain/index.js';
 import { CurrentAtomic } from './settler.js';
 
 /**
@@ -8,9 +9,10 @@ import { CurrentAtomic } from './settler.js';
  * that talks next round and flips each round, so both bodies animate over a long chat. A `pastime` chat is
  * idle chatter, which yields to work the moment a drive finds either half some; a `company` chat holds
  * both halves, since the seeker left its work for it or was ordered to talk. A `passing` chat holds them
- * too, for the single round two neighbours short of company take between their tasks. A `deal` chat is a
- * market merchant's: one short round with whoever he stopped, holding both, a deal of his house struck at its
- * end when it has one.
+ * too, for the single round two neighbours short of company take between their tasks. The last
+ * two are one talk of a market merchant's, the seeker, with a customer, holding both all the way: the customer
+ * walks up to him at his stalls in a `visit`, and he strikes his house's bargain at the end of the one short
+ * round of a `deal`.
  */
 export const Chat = defineComponent<{
   partner: Entity;
@@ -20,7 +22,13 @@ export const Chat = defineComponent<{
   kind: ChatKind;
 }>('Chat', 'settlers');
 
-export type ChatKind = 'pastime' | 'passing' | 'company' | 'deal';
+export type ChatKind = 'pastime' | 'passing' | 'company' | MerchantChatKind;
+export type MerchantChatKind = 'visit' | 'deal';
+
+/** Whether a chat of `kind` is a market merchant's with a customer, at any stage of it. */
+export function isMerchantChat(kind: ChatKind): kind is MerchantChatKind {
+  return kind === 'visit' || kind === 'deal';
+}
 
 export function inPastimeChat(world: World, e: Entity): boolean {
   return world.tryGet(e, Chat)?.kind === 'pastime';
@@ -28,7 +36,7 @@ export function inPastimeChat(world: World, e: Entity): boolean {
 
 export function chatHoldsSettler(world: World, e: Entity): boolean {
   const kind = world.tryGet(e, Chat)?.kind;
-  return kind === 'company' || kind === 'passing' || kind === 'deal';
+  return kind !== undefined && kind !== 'pastime';
 }
 
 /** The paired talk/listen atomic ids - `logicdefines.inc` `MAP_MOVEABLES_ATOMIC_ACTION_TYPE_TALK = 14` /
@@ -56,8 +64,11 @@ export const ChatSearchRest = defineComponent<{ until: number }>('ChatSearchRest
   simOnly: true,
 });
 
-/** Set on a settler a market merchant stopped: until tick `until` no merchant stops it again. */
-export const AccostRest = defineComponent<{ until: number }>('AccostRest', 'settlers', { simOnly: true });
+/** Set on a settler who visits a market merchant: until tick `until` it visits none again. `from` is the node one
+ *  with nothing to do was called from, where it goes back once the talk is over. */
+export const VisitRest = defineComponent<{ until: number; from?: NodeId }>('VisitRest', 'settlers', {
+  simOnly: true,
+});
 
 /** Set on a market merchant as he takes up a deal: until tick `until` he waits for his next customer rather
  *  than talk a deal over alone, and idle neighbours do not draw him into chatter. */

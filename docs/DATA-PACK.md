@@ -208,15 +208,21 @@ The pack's goods differ from the original's too:
   allows them. It holds 40 units to the ox cart's 30, and its `fullspeedlosspct 5` takes the place of the
   15% a full ox cart loses; the step time still rounds to whole ticks, so on a road and on plain ground a full
   caravan loses nothing and a full ox cart one tick a step. The numbers are this project's balance choice.
-- The bazaar (house type 62 `work bazaar`) is the Saracens' alone and none of the original's. Three traders
-  (job 25) and three carriers work in it; it needs the trader, the collector, the potter and the mason, and
-  the goods it is built from, roof tiles and ornaments among them. Two keys of a `[logichousetype]` record
-  make a house a market: `logicmarket <purse> <buy %> <sell floor %> <buy ceiling %> <recovery seconds>`, here
-  `2000 300 40 250 600`, and a `logicmarketgood <good> <value> <depth> <sellable>` for each good it trades,
-  which also needs a `logicstock` line; a good with 0 for `sellable`, here iron, gold and mushrooms, may only be bought.
-  Cookies are traded as good 17, the form they have outside the bakery.
-  A sale earns the good's trade value and a purchase spends it; `depth` units sold past the balance halve the
-  price. The numbers and the picture are this project's own.
+- The bazaar (house type 62 `work bazaar`) is the Saracens' alone and none of the original's, one to a
+  player by its `logicmaxperplayer 1`. Five traders (job 25) and a carrier work in it; it needs the trader,
+  the collector, the potter and the mason, and the goods it is built from, roof tiles and ornaments among
+  them. Two keys of a `[logichousetype]` record make a house a market: `logicmarket <purse> <buy %> <sell
+  floor %> <buy ceiling %> <recovery seconds> <talk value>`, here `2000 125 40 250 600 15`, and a
+  `logicmarketgood <good> <value> <depth> <sellable>` for each good it trades, which also needs a
+  `logicstock` line; a good with 0 for `sellable`, here iron, gold and mushrooms, may only be bought. Its
+  traders stand on the house's `LogicConstructionWorkArea` in front of the door, along its walls and behind its
+  stalls. A stall is a part of the walk block at most three rows deep with open ground above and below it; the
+  customer talks across it. A `[GfxHouse]` line `GfxFrontBob <level> <bob> <y>`, a key of our own for any house,
+  names a bob that repeats a part of the body standing apart in front: it is drawn once more as if it stood
+  `y` pixels below the anchor, so it hides whoever is behind it. Cookies are traded as good 17, the form
+  they have outside the bakery. A sale earns the good's trade value and every talk with a settler the talk
+  value, and a purchase spends them; `depth` units sold past the balance halve the price. The numbers and the
+  picture are this project's own.
 - The hunter's hut is the Franks' own workshop (house type 61 `work hunter hut`, two hunters and a carrier),
   drawn with art of its own. By its `logicgame 84 <signs> <skill %>` line each of its hunters walks out past
   the town and leaves signs on the ground, snares and tracks, until so many of them lead him to a wild

@@ -535,7 +535,11 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'market.floorPct': whole((base) => bazaarOf(base)?.market?.sellFloorPct),
   'market.ceilingPct': whole((base) => bazaarOf(base)?.market?.buyCeilingPct),
   'market.recovery': duration((base) => bazaarOf(base)?.market?.recoverySeconds),
-  'market.customerRest': duration(seconds(systems.ACCOST_REST_TICKS)),
+  'market.talk': whole((base) => bazaarOf(base)?.market?.talkValue),
+  'market.workReach': whole(systems.VISIT_WORK_REACH_NODES),
+  'market.idleReach': whole(systems.VISIT_IDLE_REACH_NODES),
+  'market.workRest': duration(seconds(systems.VISIT_WORK_REST_TICKS)),
+  'market.idleRest': duration(seconds(systems.VISIT_IDLE_REST_TICKS)),
   ...workMinuteFacts('wood', 'collector_wood', (base) =>
     noviceWorkTicks(novicePieceSeconds(base, 'wood', 'collector_wood'), WOOD_YIELD_PER_NODE),
   ),

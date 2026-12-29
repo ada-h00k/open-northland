@@ -138,8 +138,9 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             'Im Fenster des Basars wählst du für die Waren Verkauf oder Kauf.',
-            '[[job:carrier|Träger]] holen die Verkaufsware aus den Lagern. [[job:trader|Händler]] verkaufen sie im Gespräch mit Leuten, und der Erlös kommt zum Handelswert.',
-            'Mit dem Handelswert kaufen die Händler von selbst die gewählten Waren, und die Träger bringen sie in die Lager.',
+            '[[job:trader|Händler]] schlendern an den Ständen entlang, und Leute aus der Umgebung kommen von selbst zum Reden. In jedem Gespräch verkaufen die Händler ein Stück aus dem Regal, und der Erlös kommt zum Handelswert.',
+            'Das Gespräch selbst bringt {{market.talk}} Handelswert, auch wenn du nichts verkaufst.',
+            'Mit dem Handelswert kaufen die Händler von selbst die gewählten Waren. Ein [[job:carrier|Träger]] bringt und holt die Waren, und die Händler helfen, wenn nichts mehr zum Verkaufen da ist.',
           ],
         },
         {
@@ -152,14 +153,13 @@ export const NATIONS: ArticleGroup = {
             'Ein Kauf kostet {{market.buyPct}}% des Verkaufspreises, am Weiterverkauf verdienst du also nichts.',
             'Jedes verkaufte Stück senkt den Preis der Ware, jedes gekaufte hebt ihn. Handelst du nicht mehr damit, kehrt der Preis zum üblichen zurück: Nach {{market.recovery}} ist noch etwa ein Drittel des Unterschieds übrig.',
             'Die Händler verkaufen nicht unter {{market.floorPct}}% des üblichen Preises und kaufen nicht über {{market.ceilingPct}}%. Sie warten, bis der Preis besser wird.',
-            'Alle deine Basare teilen sich die Preise.',
           ],
         },
         { h: 'So verdienst du am meisten' },
         {
           list: [
             'Verkaufe mehrere Waren zugleich. Der Preis jeder Ware sinkt für sich.',
-            'Baue den Basar an einem belebten Ort. Ist niemand in der Nähe, schließt ein Händler allein ab, aber viel langsamer.',
+            'Baue den Basar an einem belebten Ort nahe einem Lager. Ist niemand in der Nähe, verkauft ein Händler allein, aber viel langsamer und ohne Punkte für das Gespräch.',
             'Überlass Geschirr, Möbel, Schuhe und Pergament erfahrenen Handwerkern: Sie machen aus denselben Rohstoffen mehr Stücke zum Verkaufen.',
             'Behalte im Basar dieselben Händler. Ein erfahrener schließt {{haul.pair}} Geschäfte in einem Gespräch ab, bei 50% Erfahrung in jedem zweiten.',
           ],
@@ -167,10 +167,11 @@ export const NATIONS: ArticleGroup = {
         { h: 'Bau und Arbeit' },
         {
           list: [
-            'Für den Bau brauchst du einen Händler, [[good:tile|Dachziegel]] und [[good:ornament|Marmor]]. Bis zu {{market.merchants}} Händler und {{market.carriers}} Träger arbeiten dort.',
+            'Du kannst nur einen Basar haben. Für den Bau brauchst du einen Händler, [[good:tile|Dachziegel]] und [[good:ornament|Marmor]]. Arbeitsplätze: Händler {{market.merchants}}, Träger {{market.carriers}}.',
             'Ein Händler des Basars fährt keine [[article:trade|Routen]].',
             'Der Basar nimmt nichts unter dem [[article:hauling|Lagerminimum]] und nichts aus Lagern, die ein Verbündeter mit dir teilt.',
-            'Ein Gespräch mit einem Händler hebt die [[article:needs|Soziale Motivation]] der Leute. Dieselbe Person sprechen die Händler höchstens einmal in {{market.customerRest}} an.',
+            'Ein Gespräch mit einem Händler hebt die [[article:needs|Soziale Motivation]] der Leute. Dieselbe Person kommt höchstens einmal in {{market.idleRest}}, und wenn sie dafür ihre Arbeit verlässt, einmal in {{market.workRest}}.',
+            'Unbeschäftigte kommen aus bis zu {{market.idleReach}} Hexfeldern Entfernung vom Eingang, Leute bei der Arbeit aus bis zu {{market.workReach}}. Soldaten, Kinder und alle, die Waren tragen, hacken oder bauen, kommen nicht.',
           ],
         },
       ],

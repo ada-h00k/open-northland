@@ -20,6 +20,7 @@ it('offers a trader a workplace only once his seat has a market', () => {
       sellFloorPct: 40,
       buyCeilingPct: 250,
       recoverySeconds: 600,
+      talkValue: 10,
       goods: [{ goodType: 1, value: 20, depth: 60, sellable: true }],
     },
   };

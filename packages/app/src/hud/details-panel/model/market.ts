@@ -1,5 +1,11 @@
 import type { MarketGood } from '@open-northland/data';
-import { marketGlutsView, marketTradeView, systems, type WorldSnapshot } from '@open-northland/sim';
+import {
+  components,
+  marketGlutsView,
+  marketTradeView,
+  systems,
+  type WorldSnapshot,
+} from '@open-northland/sim';
 import {
   liveAmounts,
   ownerPlayerOf,
@@ -47,12 +53,13 @@ export interface MarketModel {
   readonly control: SeatControl;
 }
 
-/** Whether a merchant of `house` is talking a deal over, with a customer or alone. */
+/** Whether a merchant of `house` is with a customer, or talks a deal over alone. */
 export function dealUnderway(snapshot: WorldSnapshot, house: number): boolean {
-  return staffOf(snapshot, house).some(({ components }) => {
-    const chat = components.Chat as { kind?: unknown; seeker?: unknown } | undefined;
-    const atomic = components.CurrentAtomic as { effect?: { kind?: unknown } } | undefined;
-    return (chat?.kind === 'deal' && chat.seeker === true) || atomic?.effect?.kind === 'marketDeal';
+  return staffOf(snapshot, house).some((worker) => {
+    const chat = worker.components.Chat as { kind: components.ChatKind; seeker?: unknown } | undefined;
+    const atomic = worker.components.CurrentAtomic as { effect?: { kind?: unknown } } | undefined;
+    const attends = chat !== undefined && chat.seeker === true && components.isMerchantChat(chat.kind);
+    return attends || atomic?.effect?.kind === 'marketDeal';
   });
 }
 

@@ -35,6 +35,7 @@ describe('the article on how a house works', () => {
         sellFloorPct: 40,
         buyCeilingPct: 250,
         recoverySeconds: 60,
+        talkValue: 10,
         goods: [],
       },
     });

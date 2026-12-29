@@ -41,6 +41,7 @@ const MARKET = {
   sellFloorPct: 40,
   buyCeilingPct: 200,
   recoverySeconds: 60,
+  talkValue: 2,
   goods: [{ goodType: 1, value: 20, depth: 10, sellable: true }],
 };
 const bazaar = (over: Record<string, unknown> = {}, market: Record<string, unknown> = {}) => ({

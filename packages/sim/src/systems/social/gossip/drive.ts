@@ -7,6 +7,7 @@ import {
   Engagement,
   FamilyDuty,
   Fleeing,
+  isMerchantChat,
   LISTEN_ATOMIC_ID,
   PathRequest,
   PlayerOrder,
@@ -18,6 +19,7 @@ import {
   TALK_ATOMIC_ID,
   Wedding,
 } from '../../../components/index.js';
+import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { ChangeFeed, Entity, World } from '../../../ecs/world.js';
 import { nodeOfPosition } from '../../../nav/halfcell.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
@@ -36,19 +38,24 @@ import {
   standsBeside,
   startPairedAtomics,
 } from '../../rendezvous.js';
+import { anotherSystemOwns } from '../../settlers/action-owner.js';
+import { wakeIdle } from '../../settlers/planner/idle-replan.js';
+import { leaveStalls, merchantTalkHolds, walkVisit } from './stalls.js';
 
 /** Ticks after a chat ends before either half chats again, the {@link ChatCooldown} breather that lets the
  *  freed settlers' work rungs reclaim them. Authored value, ~3 s at the 12 Hz tick. */
 export const CHAT_COOLDOWN_TICKS = 40;
 
-/** The most ticks a market merchant holds somebody in talk, about eight seconds: the clip is cut there.
- *  Authored value, the length of a woman's talk clip. */
-export const DEAL_TALK_TICKS = 100;
+/** The most ticks a market merchant holds somebody in talk: the clip is cut there. Owner's ruling: people leave
+ *  their work for it, so the talk is short. Authored value, past the first pulse of a man's talk clip. */
+export const DEAL_TALK_TICKS = 5 * TICKS_PER_SECOND;
 
 /** Remove a chat from both halves, interrupting any talk/listen atomic in flight (the clips are
  *  `interruptable 1` in the data), and stamp the {@link ChatCooldown} breather on both. */
 export function endChat(world: World, tick: number, e: Entity): void {
   const c = world.tryGet(e, Chat);
+  const partner = c?.partner;
+  const kind = c?.kind;
   if (c !== undefined && world.isAlive(c.partner)) {
     world.remove(c.partner, Chat);
     interruptChatAtomic(world, c.partner);
@@ -59,6 +66,15 @@ export function endChat(world: World, tick: number, e: Entity): void {
   clearNeedOrder(world, e, 'enjoyment'); // a chat is what a player "talk" order asked for
   interruptChatAtomic(world, e);
   world.add(e, ChatCooldown, { until: tick + CHAT_COOLDOWN_TICKS });
+  if (kind === undefined || !isMerchantChat(kind)) return;
+  for (const half of [e, partner]) {
+    if (half === undefined || !world.isAlive(half)) continue;
+    // Both have trade or work to go on with, so neither waits for its idle beat.
+    wakeIdle(world, half);
+    // The walk to the stalls was the visit's own, so it ends with it, unless what broke it off walks him now.
+    if (kind === 'visit' && !anotherSystemOwns(world, half) && !world.has(half, Sheltering))
+      stopAtNextNode(world, half);
+  }
 }
 
 function interruptChatAtomic(world: World, e: Entity): void {
@@ -197,7 +213,11 @@ function drivePair(
     endChat(world, ctx.tick, a);
     return;
   }
-  if (chatOutranked(world, ctx.tick, a) || chatOutranked(world, ctx.tick, b)) {
+  if (
+    chatOutranked(world, ctx.tick, a) ||
+    chatOutranked(world, ctx.tick, b) ||
+    (isMerchantChat(ca.kind) && !merchantTalkHolds(world, ctx, a, b))
+  ) {
     endChat(world, ctx.tick, a);
     return;
   }
@@ -212,15 +232,17 @@ function drivePair(
     // The pair parts once the seeker's need is met, or can no longer be (a script froze its bars), but
     // never before the partner has had its own speaking turn, so every chat is at least one full exchange.
     // A passing chat and a merchant's deal are the one round.
-    if (ca.kind === 'deal') strikeMarketDeal(world, ctx, a);
+    const isDeal = ca.kind === 'deal';
+    if (isDeal) strikeMarketDeal(world, ctx, a, 'talk');
     if (
       ca.kind === 'passing' ||
-      ca.kind === 'deal' ||
+      isDeal ||
       (!ca.speaks &&
         (needLevel(world.get(a, SettlerNeeds), 'enjoyment', ctx.tick) < NEED_DRIVE_THRESHOLD ||
           !carriesNeeds(world, ctx.content, a)))
     ) {
       endChat(world, ctx.tick, a);
+      if (isDeal && terrain !== undefined) leaveStalls(world, ctx, terrain, b);
       return;
     }
     for (const half of [world.mut(a, Chat), world.mut(b, Chat)]) {
@@ -242,9 +264,20 @@ function drivePair(
     approachPartner(world, ctx, a, b, nb, () => endChat(world, ctx.tick, a));
     return;
   }
-  if (terrain !== undefined && stopAtNextNode(world, b)) return;
-  if (standsBeside(na, nb)) {
-    if (terrain !== undefined && haltBeside(world, terrain, a)) return;
+  const visit = ca.kind === 'visit';
+  let together = standsBeside(na, nb);
+  if (visit && terrain !== undefined) {
+    const way = walkVisit(world, ctx, terrain, a, b);
+    if (way === 'lost') endChat(world, ctx.tick, a);
+    if (way === 'lost' || way === 'underway') return;
+    together ||= way === 'inPlace';
+  }
+  // A customer walks up to the merchant; in any other chat the seeker walks to the one it sought.
+  const [walker, sought] = visit ? [b, a] : [a, b];
+  if (terrain !== undefined && stopAtNextNode(world, sought)) return;
+  if (together) {
+    if (terrain !== undefined && haltBeside(world, terrain, walker)) return;
+    if (visit) for (const half of [a, b]) world.mut(half, Chat).kind = 'deal';
     // Standing together: run one talk/listen round on a shared clock, the longer of the two bound clips.
     const talker = ca.speaks ? a : b;
     const listener = ca.speaks ? b : a;
@@ -254,13 +287,13 @@ function drivePair(
       atomicDuration(ctx.content, st, TALK_ATOMIC_ID),
       atomicDuration(ctx.content, sl, LISTEN_ATOMIC_ID),
     );
-    const duration = ca.kind === 'deal' ? Math.min(clip, DEAL_TALK_TICKS) : clip;
+    const duration = world.get(a, Chat).kind === 'deal' ? Math.min(clip, DEAL_TALK_TICKS) : clip;
     startPairedAtomics(world, talker, TALK_ATOMIC_ID, listener, LISTEN_ATOMIC_ID, duration);
     world.mut(a, Chat).talking = true;
     world.mut(b, Chat).talking = true;
     return;
   }
-  // Apart or on one node: the seeker walks beside the sought half, which waits; an unreachable partner
+  // Apart or on one node: the walker goes beside the sought half, which waits; an unreachable partner
   // ends the chat.
-  approachPartner(world, ctx, a, b, nb, () => endChat(world, ctx.tick, a));
+  approachPartner(world, ctx, walker, sought, visit ? na : nb, () => endChat(world, ctx.tick, a));
 }

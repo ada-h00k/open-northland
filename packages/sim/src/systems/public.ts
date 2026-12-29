@@ -531,7 +531,13 @@ export { UNREACHABLE_GOAL_MEMO_TICKS } from './settlers/unreachable-goals.js';
 export { createSignpost } from './signposts/index.js';
 export { GOODS_SEARCH_SPAN } from './signposts/terrain-reach.js';
 // The company bar under which settlers chat in passing, for the Knowledge window.
-export { ACCOST_REST_TICKS, CHAT_PASSING_UNITS } from './social/index.js';
+export {
+  CHAT_PASSING_UNITS,
+  VISIT_IDLE_REACH_NODES,
+  VISIT_IDLE_REST_TICKS,
+  VISIT_WORK_REACH_NODES,
+  VISIT_WORK_REST_TICKS,
+} from './social/index.js';
 export { createSettler, HUMAN_HITPOINTS, spawnAnimalHerd } from './spawn/index.js';
 // The behaviour bits every hero is created with, which the map editor shows as given.
 export { HERO_BEHAVIOUR } from './spawn/settlers.js';

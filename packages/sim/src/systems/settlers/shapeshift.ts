@@ -1,5 +1,4 @@
 import {
-  AccostRest,
   Age,
   Agility,
   AnimalForm,
@@ -108,6 +107,7 @@ import {
   Unloaded,
   UnreachableGoals,
   UnreachableTargets,
+  VisitRest,
   VisualScale,
   WalkFacing,
   WalkToll,
@@ -128,7 +128,7 @@ import { entityNode } from '../spatial/nodes.js';
  *  animal body, as is whatever works on the person's body for a while (a poison, a draught, a hold).
  *  Durable bindings (job, home, marriage, flag, training, equip errand) stay. */
 const DROPPED_IN_FORM: readonly Component<unknown>[] = [
-  AccostRest,
+  VisitRest,
   Agility,
   Armor,
   AssistantChildOrder,

@@ -1504,7 +1504,8 @@ export const ruGame = {
       sharedWithYou: 'открыт для вас',
       market: 'Торговля',
       marketValue: 'Торговая ценность',
-      marketValueTooltip: 'Выручка от продаж. На неё купцы покупают товары. Базар вмещает не больше {purse}.',
+      marketValueTooltip:
+        'Выручка от продаж и бесед купцов. На неё купцы покупают товары. Базар вмещает не больше {purse}.',
       marketGood: 'Товар',
       marketStock: 'Запас',
       marketSell: 'Продажа',

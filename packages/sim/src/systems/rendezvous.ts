@@ -157,22 +157,52 @@ export function approachPartner(
   // matched is unconfirmed.
   const walkingTo = world.tryGet(a, MoveGoal)?.cell;
   if (isTravelling(world, a) && (walkingTo === undefined || aimsBeside(terrain, walkingTo, target))) return;
-  const position = world.get(a, Position);
+  const goal = nodeBeside(world, ctx, terrain, a, target);
+  if (goal === undefined) {
+    onUnreachable();
+    return;
+  }
+  redirectRoute(world, a, goal);
+}
+
+/** The node beside `target` for `walker` to stand on, never `target` itself: its {@link nearestStand} there. */
+export function nodeBeside(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  walker: Entity,
+  target: HalfCellNode,
+): NodeId | undefined {
+  const nodes = HEX_NEIGHBOUR_OFFSETS.map((offset) => ({
+    hx: target.hx + footprintCellDx(target.hy, offset),
+    hy: target.hy + offset.dy,
+  }));
+  return nearestStand(world, ctx, terrain, walker, nodes);
+}
+
+/**
+ * The one of `nodes` for `walker` to stand on, never a doorway: the nearest one with an open side no other
+ * settler stands on, then one another settler stands on, and a sealed nook only when nothing else is left, so a
+ * pair always meets. Equal picks keep the first node in scan order. Undefined when the walker reaches none.
+ */
+export function nearestStand(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  walker: Entity,
+  nodes: readonly HalfCellNode[],
+): NodeId | undefined {
+  const position = world.get(walker, Position);
   const from = routeStartCell(terrain, position.x, position.y);
   const blocked = dynamicBlockOverlay(world, ctx, terrain);
   const regions = routeRegions(world, ctx, terrain);
   const standing = stationaryOwnedSettlers(world);
   const doorways = buildingDoorwayNodes(world, ctx, terrain);
-  // Walk beside the partner, never onto its node or a doorway: the nearest node with an open side no other
-  // settler stands on, then one another settler stands on, and a sealed nook only when nothing else is
-  // beside the partner, so a pair always meets. Equal picks keep the first node in scan order.
   let goal: NodeId | undefined;
   let goalSealed = false;
   let goalTaken = false;
   let goalDistance: Fixed | undefined;
-  for (const offset of HEX_NEIGHBOUR_OFFSETS) {
-    const hx = target.hx + footprintCellDx(target.hy, offset);
-    const hy = target.hy + offset.dy;
+  for (const { hx, hy } of nodes) {
     if (!terrain.inBounds(hx, hy)) continue;
     const node = terrain.nodeAt(hx, hy);
     if (
@@ -199,11 +229,7 @@ export function approachPartner(
       goalDistance = distance;
     }
   }
-  if (goal === undefined) {
-    onUnreachable();
-    return;
-  }
-  redirectRoute(world, a, goal);
+  return goal;
 }
 
 function walkOwnedElsewhere(world: World, e: Entity): boolean {

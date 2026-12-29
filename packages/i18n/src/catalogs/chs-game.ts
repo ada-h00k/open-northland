@@ -1363,7 +1363,7 @@ export const chsGame = {
       sharedWithYou: '已与你共享',
       market: '贸易',
       marketValue: '贸易价值',
-      marketValueTooltip: '出售所得。商人用它购买物资。集市最多容纳 {purse}。',
+      marketValueTooltip: '出售和商人交谈所得。商人用它购买物资。集市最多容纳 {purse}。',
       marketGood: '物资',
       marketStock: '存量',
       marketSell: '出售',

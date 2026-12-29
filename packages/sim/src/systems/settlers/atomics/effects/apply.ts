@@ -166,7 +166,7 @@ export function applyEffect(
       serveCoinDrillRepetition(world, ctx, settler, atomic.duration);
       return;
     case 'marketDeal':
-      strikeMarketDeal(world, ctx, settler);
+      strikeMarketDeal(world, ctx, settler, 'alone');
       return;
     case 'erectSignpost': {
       world.remove(settler, ErectSignpostOrder);

@@ -32,6 +32,14 @@ export function waterColumnMap(width: number, height: number, column: number, fo
   return halfCellMapFromCells({ width, height, typeIds });
 }
 
+/** {@link grassCellMap} with one water row at cell row `row`, which only a walk through the `fordColumns` grass
+ *  columns at its east end gets past. */
+export function waterRowMap(width: number, height: number, row: number, fordColumns: number): TerrainMap {
+  const typeIds = new Array<number>(width * height).fill(GRASS);
+  for (let column = 0; column < width - fordColumns; column++) typeIds[row * width + column] = WATER;
+  return halfCellMapFromCells({ width, height, typeIds });
+}
+
 /** A square map of `cells` a side, grass in the west and open water from cell column `shore` on, the east
  *  half unless told otherwise. */
 export function shoreMap(cells: number, shore = cells / 2): TerrainMap {
