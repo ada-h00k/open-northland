@@ -1644,6 +1644,7 @@ export const chtGame = {
         armour: '護甲',
         armament: '軍備',
         equipment: '裝備',
+        potions: '藥水與護身符',
         other: '其他',
         belongings: '裝備與其他',
       },

@@ -1643,6 +1643,7 @@ export const chsGame = {
         armour: '护甲',
         armament: '军备',
         equipment: '装备',
+        potions: '药水与护身符',
         other: '其他',
         belongings: '装备与其他',
       },

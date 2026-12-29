@@ -44,9 +44,9 @@ describe('the summary counters', () => {
     const { summary, all } = mounted({ civiliansOnCourse: () => 2 });
     const free = (civilians: number): string | null => {
       summary.update(model(civilians));
-      return all('.on-bar__count--free:not([hidden]) b')[0]?.textContent ?? null;
+      return all('.on-bar__free')[0]?.textContent ?? null;
     };
-    expect([2, 5, 11, 12].map(free)).toEqual([null, '3', '9', '9+']);
+    expect([2, 5, 11, 12].map(free)).toEqual(['', '3', '9', '9+']);
   });
 
   it('joins groups in a narrow room without losing a unit, and parts them when the room is back', () => {
@@ -71,7 +71,9 @@ describe('the summary counters', () => {
     const { summary, all } = mounted({ shortages: () => shortages, madeGoods: () => new Set(['brick']) });
     summary.update(model(0, { wood: 40 }));
     const marked = (): string[] =>
-      all('.on-bar__short:not([hidden])').map((mark) => mark.parentElement?.getAttribute('aria-label') ?? '');
+      all('.on-bar__short:not([hidden])').map(
+        (mark) => mark.closest('button')?.getAttribute('aria-label') ?? '',
+      );
     expect(marked()).toHaveLength(1);
     summary.setRoom(NARROW);
     expect(marked()).toHaveLength(1);

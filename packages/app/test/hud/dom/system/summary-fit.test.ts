@@ -19,9 +19,7 @@ describe('stockCounterWidth', () => {
   const PICTURE_W = 32;
 
   it('keeps one width up to a thousand units', () => {
-    expect(stockCounterWidth(PICTURE_W, 0, false)).toBe(stockCounterWidth(PICTURE_W, 999, false));
-    expect(stockCounterWidth(PICTURE_W, 1000, false)).toBeGreaterThan(
-      stockCounterWidth(PICTURE_W, 999, false),
-    );
+    expect(stockCounterWidth(PICTURE_W, 0)).toBe(stockCounterWidth(PICTURE_W, 999));
+    expect(stockCounterWidth(PICTURE_W, 1000)).toBeGreaterThan(stockCounterWidth(PICTURE_W, 999));
   });
 });

@@ -1706,6 +1706,7 @@ export const plGame = {
         armour: 'Pancerze',
         armament: 'Uzbrojenie',
         equipment: 'Wyposażenie',
+        potions: 'Mikstury i amulety',
         other: 'Inne',
         belongings: 'Wyposażenie i inne',
       },

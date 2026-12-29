@@ -1725,6 +1725,7 @@ export const enGame = {
         armour: 'Armor',
         armament: 'Armament',
         equipment: 'Equipment',
+        potions: 'Potions and amulets',
         other: 'Other',
         belongings: 'Equipment and other',
       },

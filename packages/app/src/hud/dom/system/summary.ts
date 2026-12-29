@@ -10,9 +10,8 @@ import {
   amountOf,
   counterColumns,
   counterShown,
-  groupGoods,
   groupTotals,
-  isDrinkGroup,
+  isSoloGroup,
   type MadeGoods,
   STOCK_LAYOUTS,
   type StockCounter,
@@ -23,13 +22,7 @@ import {
 } from '../../summary/stock.js';
 import { goodTipRow, keepTipOnScreen, tipRow } from './breakdown.js';
 import { createStockPicture, stockPictureWidth } from './stock-picture.js';
-import {
-  FREE_MEN_COUNTER_PX,
-  fittingLayout,
-  personCounterWidth,
-  SHORT_ICON_PX,
-  stockCounterWidth,
-} from './summary-fit.js';
+import { fittingLayout, personCounterWidth, stockCounterWidth } from './summary-fit.js';
 
 export interface HudSummaryDeps {
   /** Paints the goods' icons in the art this game draws with. */
@@ -60,9 +53,19 @@ export interface HudSummary {
 }
 
 /** The counters near the screen's right edge hang their breakdown to the left instead. */
-const FLIPPED_GROUPS: ReadonlySet<StockGroupId> = new Set(['weapons', 'armour', 'equipment', 'other']);
+const FLIPPED_GROUPS: ReadonlySet<StockGroupId> = new Set([
+  'weapons',
+  'armour',
+  'equipment',
+  'coin',
+  'holy_oil',
+  'other',
+]);
 
-/** The most free men their counter counts; more read "9+". */
+/** Design px of the short good's own icon on its group's picture. */
+const SHORT_ICON_PX = 14;
+
+/** The most free men the small figure counts; more read "9+". */
 const FREE_MOST = 9;
 
 /** Tip ids run across mounts, so no two bars on one page share an `aria-describedby` id. */
@@ -189,10 +192,11 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
 
   // Residents: the two grown counters over one breakdown; the children live in the breakdown only.
   const men = countButton(copy.men, FIGURE.man);
-  const freeMen = countButton(copy.freeMen, FIGURE.freeMan);
-  freeMen.button.classList.add('on-bar__count--free');
+  const freeMen = document.createElement('i');
+  freeMen.className = 'on-bar__free';
+  men.button.append(freeMen);
   const women = countButton(copy.women, FIGURE.woman);
-  const residents = createGroup([men, freeMen, women], copy.residents, false);
+  const residents = createGroup([men, women], copy.residents, false);
   const SUB = 'on-tip__row--sub';
   const NESTED = `${SUB} on-tip__row--sub-nested`;
   const menRow = tipRow(copy.men);
@@ -222,16 +226,17 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
   element.append(residents.root);
 
   const nameOf = (name: StockName): string =>
-    isDrinkGroup(name) ? deps.goodLabel(name) : copy.categories[name];
+    isSoloGroup(name) ? deps.goodLabel(name) : copy.categories[name];
 
   const createCounterView = (counter: StockCounter): StockCounterView => {
     const name = nameOf(counter.name);
     const count = countButton(name, '');
-    count.button.prepend(createStockPicture(counter.id, deps.paintGood));
+    const picture = createStockPicture(counter.id, deps.paintGood);
+    count.button.prepend(picture);
     const mark = document.createElement('i');
     mark.className = 'on-bar__short';
     mark.hidden = true;
-    count.button.append(mark);
+    picture.append(mark);
     const group = createGroup([count], name, FLIPPED_GROUPS.has(counter.id));
     const columnHost = document.createElement('div');
     group.tip.append(columnHost);
@@ -345,19 +350,12 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     const totals = groupTotals(tally);
     const totalOf = ({ members }: StockCounter): number =>
       members.reduce((sum, member) => sum + (totals.get(member) ?? 0), 0);
-    const isShort = ({ members }: StockCounter): boolean =>
-      members.some((member) =>
-        member === 'food'
-          ? shortages.food !== null
-          : groupGoods(member).some((goodId) => shortages.goods.has(goodId)),
-      );
     if (room !== Number.POSITIVE_INFINITY) {
       const widths = layouts.map((counters) =>
         counters
           .filter((counter) => counterShown(counter, tally, made))
           .reduce(
-            (sum, counter) =>
-              sum + stockCounterWidth(stockPictureWidth(counter.id), totalOf(counter), isShort(counter)),
+            (sum, counter) => sum + stockCounterWidth(stockPictureWidth(counter.id), totalOf(counter)),
             peopleWidth,
           ),
       );
@@ -375,11 +373,13 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     const population = summaryPopulation(model);
     const free =
       model.player === null ? 0 : Math.max(0, population.civilians - deps.civiliansOnCourse(model.player));
-    setHidden(freeMen.button, free === 0);
-    setCount(freeMen, free);
-    if (free > FREE_MOST) write(freeMen.figure, `${FREE_MOST}+`);
+    write(freeMen, free === 0 ? '' : free > FREE_MOST ? `${FREE_MOST}+` : String(free));
     setCount(women, population.women);
-    setCount(men, population.men);
+    setCount(
+      men,
+      population.men,
+      free === 0 ? '' : formatMessage(copy.count, { name: copy.freeMen, count: free }),
+    );
     setRow(womenRow, population.women);
     setRow(menRow, population.men);
     setRow(workersRow, population.workers);
@@ -391,11 +391,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     setRow(girlsRow, population.girls);
     setRow(boysRow, population.boys);
     setRow(totalRow, population.total);
-    return (
-      personCounterWidth(population.men) +
-      personCounterWidth(population.women) +
-      (free === 0 ? 0 : FREE_MEN_COUNTER_PX)
-    );
+    return personCounterWidth(population.men) + personCounterWidth(population.women);
   };
 
   const update = (model: HudModel): void => {

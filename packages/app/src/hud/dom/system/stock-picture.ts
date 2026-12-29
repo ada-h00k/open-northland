@@ -21,72 +21,74 @@ interface StockPicture {
 }
 
 /** Design px of every picture's height, and of the width of one good's and of several goods'. */
-const PICTURE_H = 28;
-const ONE_GOOD_W = 26;
-const GOODS_W = 30;
+const PICTURE_H = 24;
+const ONE_GOOD_W = 21;
+const GOODS_W = 25;
 
 const PICTURES: Readonly<Record<StockGroupId, StockPicture>> = {
-  food: { width: ONE_GOOD_W, layers: [{ good: 'food_simple', box: 27, x: 13, y: 14 }] },
-  mead: { width: ONE_GOOD_W, layers: [{ good: 'mead', box: 25, x: 13, y: 14 }] },
-  spice: { width: ONE_GOOD_W, layers: [{ good: 'spice', box: 25, x: 13, y: 14 }] },
-  beer: { width: ONE_GOOD_W, layers: [{ good: 'beer', box: 26, x: 13, y: 14 }] },
+  food: { width: ONE_GOOD_W, layers: [{ good: 'food_simple', box: 24, x: 10.5, y: 12 }] },
+  mead: { width: ONE_GOOD_W, layers: [{ good: 'mead', box: 23, x: 10.5, y: 12 }] },
+  spice: { width: ONE_GOOD_W, layers: [{ good: 'spice', box: 23, x: 10.5, y: 12 }] },
+  beer: { width: ONE_GOOD_W, layers: [{ good: 'beer', box: 23, x: 10.5, y: 12 }] },
   crops: {
     width: GOODS_W,
     layers: [
-      { good: 'wheat', box: 26, x: 10, y: 10 },
-      { good: 'herb', box: 23, x: 21, y: 8 },
-      { good: 'flour', box: 20, x: 18, y: 20 },
+      { good: 'wheat', box: 22, x: 8, y: 8 },
+      { good: 'herb', box: 20, x: 17, y: 7 },
+      { good: 'flour', box: 17, x: 14, y: 16 },
     ],
   },
   raw: {
     width: GOODS_W,
     layers: [
-      { good: 'wood', box: 28, x: 13, y: 12 },
-      { good: 'stone', box: 21, x: 22, y: 8 },
-      { good: 'gold', box: 20, x: 9, y: 21 },
+      { good: 'wood', box: 23, x: 11, y: 10 },
+      { good: 'stone', box: 17, x: 18, y: 7 },
+      { good: 'gold', box: 16, x: 7, y: 17 },
     ],
   },
   hides: {
     width: GOODS_W,
     layers: [
-      { good: 'leather', box: 25, x: 10, y: 12 },
-      { good: 'wool', box: 21, x: 20, y: 18 },
+      { good: 'leather', box: 21, x: 8, y: 10 },
+      { good: 'wool', box: 18, x: 16, y: 15 },
     ],
   },
   building: {
     width: GOODS_W,
     layers: [
-      { good: 'pillar', box: 21, x: 9, y: 9 },
-      { good: 'brick', box: 21, x: 21, y: 14 },
-      { good: 'tile', box: 19, x: 10, y: 23 },
+      { good: 'pillar', box: 18, x: 7, y: 7 },
+      { good: 'brick', box: 18, x: 17, y: 11 },
+      { good: 'tile', box: 16, x: 8, y: 19 },
     ],
   },
   weapons: {
     width: GOODS_W,
     layers: [
-      { good: 'sword_long', box: 28, x: 8, y: 14 },
-      { good: 'bow_long', box: 28, x: 20, y: 14 },
+      { good: 'sword_long', box: 24, x: 7, y: 11 },
+      { good: 'bow_long', box: 24, x: 16, y: 11 },
     ],
   },
   armour: {
     width: GOODS_W,
     layers: [
-      { good: 'armor_leather', box: 20, x: 21, y: 7 },
-      { good: 'armor_chain', box: 24, x: 12, y: 18 },
+      { good: 'armor_leather', box: 17, x: 17, y: 6 },
+      { good: 'armor_chain', box: 20, x: 10, y: 15 },
     ],
   },
   equipment: {
     width: GOODS_W,
     layers: [
-      { good: 'tool_iron', box: 25, x: 12, y: 10 },
-      { good: 'shoes', box: 21, x: 22, y: 19 },
+      { good: 'tool_iron', box: 21, x: 10, y: 8 },
+      { good: 'shoes', box: 18, x: 17, y: 16 },
     ],
   },
+  coin: { width: ONE_GOOD_W, layers: [{ good: 'coin', box: 22, x: 10.5, y: 12 }] },
+  holy_oil: { width: ONE_GOOD_W, layers: [{ good: 'holy_oil', box: 22, x: 10.5, y: 12 }] },
   other: {
     width: GOODS_W,
     layers: [
-      { good: 'potion_heal_big', box: 24, x: 8, y: 13 },
-      { good: 'parchment', box: 23, x: 20, y: 18 },
+      { good: 'potion_heal_big', box: 20, x: 7, y: 11 },
+      { good: 'amulet_strength', box: 20, x: 16, y: 13 },
     ],
   },
 };

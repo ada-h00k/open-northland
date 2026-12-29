@@ -19,6 +19,8 @@ export type StockGroupId =
   | 'weapons'
   | 'armour'
   | 'equipment'
+  | 'coin'
+  | 'holy_oil'
   | 'other';
 
 /** The goods a group's breakdown lists, in reading order, one array per column. A listed good the nation
@@ -53,19 +55,11 @@ const GROUP_GOODS: Readonly<Record<StockGroupId, GoodColumns>> = {
     ],
   ],
   armour: [['armor_wool', 'armor_leather', 'armor_chain', 'armor_plate']],
-  equipment: [['shoes', 'tool_wooden', 'tool_iron', 'crockery', 'furniture']],
+  equipment: [['shoes', 'tool_wooden', 'tool_iron', 'parchment', 'crockery', 'furniture']],
+  coin: [['coin']],
+  holy_oil: [['holy_oil']],
   other: [
-    [
-      'parchment',
-      'coin',
-      'holy_oil',
-      'potion_heal_big',
-      'potion_agility',
-      'potion_berserker',
-      'balm_heal',
-      'poison',
-      'greek_fire',
-    ],
+    ['potion_heal_big', 'potion_agility', 'potion_berserker', 'balm_heal', 'poison', 'greek_fire'],
     ['amulet_strength', 'amulet_defense', 'amulet_crithit', 'amulet_speed', 'amulet_wanderer'],
   ],
 };
@@ -79,7 +73,12 @@ const UNLISTED_GROUP: StockGroupId = 'other';
 export const DRINK_GROUPS = ['mead', 'spice', 'beer'] as const satisfies readonly StockGroupId[];
 export type DrinkGroup = (typeof DRINK_GROUPS)[number];
 
-export const isDrinkGroup = (id: string): id is DrinkGroup => DRINK_GROUPS.some((each) => each === id);
+const isDrinkGroup = (id: string): id is DrinkGroup => DRINK_GROUPS.some((each) => each === id);
+
+/** The groups of one good, which are called as the good is. */
+type SoloGroup = DrinkGroup | 'coin' | 'holy_oil';
+const SOLO_GROUPS: ReadonlySet<string> = new Set<SoloGroup>([...DRINK_GROUPS, 'coin', 'holy_oil']);
+export const isSoloGroup = (id: string): id is SoloGroup => SOLO_GROUPS.has(id);
 
 /** The groups whose goods are watched for a shortage: what people eat and what houses and workshops use up. */
 export const WATCHED_GROUPS: readonly StockGroupId[] = ['crops', 'raw', 'hides', 'building'];
@@ -101,7 +100,7 @@ export const groupGoods = (id: StockGroupId): readonly string[] => GROUP_GOODS[i
 const GROUPS = Object.keys(GROUP_GOODS) as StockGroupId[];
 export const LISTED_GOODS: ReadonlySet<string> = new Set(GROUPS.flatMap(groupGoods));
 
-/** A counter's name: a key of the bar's own words, or a drink, which is called as the good is. */
+/** A counter's name: a key of the bar's own words, or the one good it counts. */
 export type StockName =
   | 'food'
   | 'crops'
@@ -114,8 +113,9 @@ export type StockName =
   | 'armament'
   | 'equipment'
   | 'other'
+  | 'potions'
   | 'belongings'
-  | DrinkGroup;
+  | SoloGroup;
 
 /** One counter of the bar: a group, or several joined under the picture of the first. */
 export interface StockCounter {
@@ -137,9 +137,11 @@ const WIDEST: readonly StockCounter[] = (
     'weapons',
     'armour',
     'equipment',
+    'coin',
+    'holy_oil',
     'other',
   ] as const
-).map((id) => ({ id, name: id, members: [id] }));
+).map((id) => ({ id, name: id === 'other' ? 'potions' : id, members: [id] }));
 
 interface Join {
   readonly into: StockGroupId;
@@ -150,6 +152,7 @@ interface Join {
 /** What gives way as the room shrinks, each join on top of the ones before it. Food, what a settlement
  *  fails by first, keeps a counter of its own the longest. */
 const JOINS: readonly Join[] = [
+  { into: 'other', takes: ['coin', 'holy_oil'], name: 'other' },
   { into: 'weapons', takes: ['armour'], name: 'armament' },
   { into: 'raw', takes: ['hides'], name: 'raw' },
   { into: 'equipment', takes: ['other'], name: 'belongings' },
@@ -158,10 +161,11 @@ const JOINS: readonly Join[] = [
 ];
 
 function joined(layout: readonly StockCounter[], { into, takes, name }: Join): readonly StockCounter[] {
+  const taken = layout.filter(({ id }) => takes.includes(id)).flatMap(({ members }) => members);
   return layout
     .filter(({ id }) => !takes.includes(id))
     .map((counter) =>
-      counter.id === into ? { ...counter, name, members: [...counter.members, ...takes] } : counter,
+      counter.id === into ? { ...counter, name, members: [...counter.members, ...taken] } : counter,
     );
 }
 

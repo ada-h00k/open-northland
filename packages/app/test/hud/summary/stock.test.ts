@@ -44,8 +44,8 @@ describe('tallyStock', () => {
   });
 
   it('reports a stocked good no group lists under "other", but no herd and no unknown type', () => {
-    const tally = tallyOf({ sheep: 6, chest: 1, coin: 3 }, [{ goodType: UNKNOWN_TYPE, amount: 5 }]);
-    expect(groupTotals(tally).get('other')).toBe(4);
+    const tally = tallyOf({ sheep: 6, chest: 1 }, [{ goodType: UNKNOWN_TYPE, amount: 5 }]);
+    expect(groupTotals(tally).get('other')).toBe(1);
     const [other] = STOCK_LAYOUTS[0]?.filter(({ id }) => id === 'other') ?? [];
     expect(other === undefined ? [] : counterColumns(other, tally, LISTED_GOODS).flat()).toContain('chest');
   });

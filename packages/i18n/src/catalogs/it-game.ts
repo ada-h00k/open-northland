@@ -1744,6 +1744,7 @@ export const itGame = {
         armour: 'Armature',
         armament: 'Armamento',
         equipment: 'Equipaggiamento',
+        potions: 'Pozioni e amuleti',
         other: 'Altro',
         belongings: 'Equipaggiamento e altro',
       },

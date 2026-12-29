@@ -1827,6 +1827,7 @@ export const deGame = {
         armour: 'Rüstungen',
         armament: 'Bewaffnung',
         equipment: 'Ausrüstung',
+        potions: 'Tränke und Amulette',
         other: 'Verschiedenes',
         belongings: 'Ausrüstung und Verschiedenes',
       },

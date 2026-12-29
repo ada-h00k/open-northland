@@ -4,13 +4,9 @@
  * `.on-bar__count` in `foundation.css`.
  */
 
-/** Design px of the short good's own icon behind a figure. */
-export const SHORT_ICON_PX = 17;
 const COUNT_PAD_PX = 10;
 const COUNT_GAP_PX = 4;
 const PERSON_ICON_PX = 21;
-/** The free men's counter, a smaller figure and "9+" at the most. */
-export const FREE_MEN_COUNTER_PX = 44;
 /** The widest digit of the figures' tabular type. */
 const DIGIT_PX = 7.5;
 /** Digits a stock figure is given at the least, so passing 10 or 100 units never folds the bar. */
@@ -21,9 +17,8 @@ const UNFOLD_SLACK_PX = 24;
 
 const digitsOf = (amount: number): number => String(amount).length;
 
-export function stockCounterWidth(pictureWidth: number, amount: number, short: boolean): number {
-  const figure = Math.max(LEAST_DIGITS, digitsOf(amount)) * DIGIT_PX;
-  return COUNT_PAD_PX + pictureWidth + COUNT_GAP_PX + figure + (short ? COUNT_GAP_PX + SHORT_ICON_PX : 0);
+export function stockCounterWidth(pictureWidth: number, amount: number): number {
+  return COUNT_PAD_PX + pictureWidth + COUNT_GAP_PX + Math.max(LEAST_DIGITS, digitsOf(amount)) * DIGIT_PX;
 }
 
 export function personCounterWidth(count: number): number {

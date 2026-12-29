@@ -1808,6 +1808,7 @@ export const ruGame = {
         armour: 'Доспехи',
         armament: 'Вооружение',
         equipment: 'Снаряжение',
+        potions: 'Зелья и амулеты',
         other: 'Прочее',
         belongings: 'Снаряжение и прочее',
       },
