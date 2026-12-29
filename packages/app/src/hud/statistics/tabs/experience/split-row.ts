@@ -22,7 +22,8 @@ export interface SplitRowSpec<K extends string> {
 }
 
 /** A total with a bar cut by what it came from and a key under it naming each part with its figure and
- *  share. The parts wear the tones of the chart's layers, so the row is the chart's legend too. */
+ *  share. The parts wear the chart's tones, so the row of the extra units is the chart's legend
+ *  too. */
 export interface SplitRow<K extends string> {
   readonly element: HTMLElement;
   update(split: Split<K>, total: string, note: string): void;

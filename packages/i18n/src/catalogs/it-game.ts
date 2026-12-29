@@ -2547,7 +2547,8 @@ export const itGame = {
       shareOf: '({percent}%)',
       tools: 'Bonus dagli attrezzi',
       toolsTip: "Per confronto: produzione in più grazie agli attrezzi. Fuori dal bonus dall'esperienza.",
-      buildingShare: "Quota dell'edificio nell'esperienza ottenuta in questo mestiere: {percent}%",
+      buildingShare:
+        "Quota dell'edificio nell'esperienza di questo mestiere ottenuta negli edifici in piedi: {percent}%",
       mastered: 'Esperienza piena: {count}. Altro lavoro non insegna più nulla.',
       open: 'Mostra merci ed edifici',
       show: "Mostra l'edificio sulla mappa e apri la sua finestra",

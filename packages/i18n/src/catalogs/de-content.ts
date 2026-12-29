@@ -1380,7 +1380,7 @@ export const deContent = {
     'novices-and-masters': {
       title: 'Anfänger und Meister',
       summary:
-        'Im westlichen Lager arbeiten ein Träger und ein Abbauer ohne Erfahrung, im östlichen Meister derselben Berufe, mit gleich viel Arbeit. Der Meister unter den Trägern bringt ab dem zweiten Gang zwei Steine auf einmal, der Meister unter den Abbauern fällt doppelt so schnell. Wähle einen aus, um seine Punkte, seinen Prozentwert und deren Wirkung zu sehen.',
+        'Im westlichen Lager arbeiten ein Träger und ein Abbauer ohne Erfahrung, im östlichen Meister derselben Berufe, mit gleich viel Arbeit. Der Meister unter den Trägern bringt ab dem zweiten Gang zwei Steine auf einmal, der Meister unter den Abbauern fällt doppelt so schnell. Wähle einen aus, um seinen Prozentwert und dessen Wirkung zu sehen.',
     },
     parchment: {
       title: 'Pergament',

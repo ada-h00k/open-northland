@@ -14,6 +14,7 @@ import { jobDisplayName } from '@open-northland/world/game/names';
 import {
   customRulesIn,
   heldWeaponGood,
+  learningGateOf,
   num,
   practisingNow,
   ridesPinnedShip,
@@ -98,7 +99,8 @@ export interface ExperienceRowModel {
 export interface TradeRowModel {
   readonly percent: number;
   readonly gain: readonly string[];
-  /** The works the track has counted toward discoveries; null for one that opens nothing in his nation. */
+  /** The works the track has counted toward discoveries; null for one that opens nothing in his nation, and
+   *  while the match gates nothing by experience. */
   readonly discoveryWorks: number | null;
 }
 
@@ -153,7 +155,7 @@ function tradeRow(
   skill: number,
   tribe: number | undefined,
   practicePct: number,
-  repeats: number,
+  discoveryWorks: number | null,
 ): TradeRowModel {
   const row = ctx.tribes.find((t) => t.typeId === tribe);
   const maxPct = systems.experienceMaxPctIn(row?.nation, track.jobType);
@@ -164,7 +166,7 @@ function tradeRow(
   return {
     percent,
     gain: experienceGainLines(track, row, percent, ctx.buildings),
-    discoveryWorks: discovers === true ? repeats : null,
+    discoveryWorks: discovers === true ? discoveryWorks : null,
   };
 }
 
@@ -224,6 +226,7 @@ function experienceRows(
   const tribe = num(((comps.Settler ?? {}) as Comp).tribe);
   const progress = settlerPracticeOf(comps);
   const slowdown = customRulesIn(snapshot).learningSlowdownFactor;
+  const gated = learningGateOf(snapshot) !== null;
   const practicePct = (trade: number): number =>
     systems.practicePercent(systems.practisedPoints(progress, trade), slowdown);
   const readyAt = practisingNow(comps) ? undefined : systems.practiceCoolingUntil(progress, snapshot.tick);
@@ -263,7 +266,14 @@ function experienceRows(
       trade:
         track === undefined
           ? null
-          : tradeRow(ctx, track, skill.get(spec) ?? 0, tribe, practicePct(track.jobType), repeats),
+          : tradeRow(
+              ctx,
+              track,
+              skill.get(spec) ?? 0,
+              tribe,
+              practicePct(track.jobType),
+              gated ? repeats : null,
+            ),
       fight: personal ? fightRow(ctx, comps, experience) : null,
       defence: defence ? defenceRow(experience) : null,
       practice: null,

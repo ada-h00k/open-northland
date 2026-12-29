@@ -2493,7 +2493,7 @@ export const plGame = {
       shareOf: '({percent}%)',
       tools: 'Premia z narzędzi',
       toolsTip: 'Dla porównania: dodatkowa produkcja dzięki narzędziom. Poza premią z doświadczenia.',
-      buildingShare: 'Udział budynku w doświadczeniu zdobytym w tym zawodzie: {percent}%',
+      buildingShare: 'Udział budynku w doświadczeniu tego zawodu zdobytym w stojących budynkach: {percent}%',
       mastered: 'Pełne doświadczenie: {count}. Dalsza praca już nie uczy.',
       open: 'Pokaż wyroby i budynki',
       show: 'Pokaż budynek na mapie i otwórz jego okno',

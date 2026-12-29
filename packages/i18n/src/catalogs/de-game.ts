@@ -2652,7 +2652,7 @@ export const deGame = {
       shareOf: '({percent}%)',
       tools: 'Bonus aus Werkzeug',
       toolsTip: 'Zum Vergleich: zusätzliche Produktion dank Werkzeug. Nicht Teil des Bonus aus Erfahrung.',
-      buildingShare: 'Anteil des Gebäudes an der in diesem Beruf gewonnenen Erfahrung: {percent}%',
+      buildingShare: 'Anteil des Gebäudes an der Erfahrung dieses Berufs aus stehenden Gebäuden: {percent}%',
       mastered: 'Volle Erfahrung: {count}. Weitere Arbeit lehrt sie nichts mehr.',
       open: 'Waren und Gebäude zeigen',
       show: 'Das Gebäude auf der Karte zeigen und sein Fenster öffnen',

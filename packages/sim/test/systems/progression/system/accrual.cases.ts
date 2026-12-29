@@ -35,7 +35,7 @@ const PLANK = 2;
 // The executor applies the typed effect; the atomic id only names the animation, so any id serves.
 const ANY_ATOMIC = 24;
 
-/** `count` finished batches of planks, which train no track of their own, each one standard work. */
+/** `count` finished batches of planks, which train no track of their own, each one whole work. */
 function batches(count: number, share: WorkShare = WHOLE_WORK): CompletedBatch[] {
   return Array.from({ length: count }, () => ({ product: PLANK, share }));
 }

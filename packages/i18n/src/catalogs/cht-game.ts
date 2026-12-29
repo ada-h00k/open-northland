@@ -2409,7 +2409,7 @@ export const chtGame = {
       shareOf: '（{percent}%）',
       tools: '工具加成',
       toolsTip: '供比較：工具帶來的額外產量。不計入經驗加成。',
-      buildingShare: '該建築在此職業所得經驗中的份額：{percent}%',
+      buildingShare: '該建築在此職業於現存建築中所得經驗裡的份額：{percent}%',
       mastered: '滿經驗：{count}人。繼續工作不再學到東西。',
       open: '顯示貨物和建築',
       show: '在地圖上顯示該建築並開啟其視窗',

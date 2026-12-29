@@ -36,6 +36,7 @@ import {
 } from '../readviews/index.js';
 import { recordSkillEarned } from '../statistics/experience.js';
 import { isCarrierJob, type WorkplaceOperators } from '../stores/index.js';
+import { EXPERIENCE_MASTERY_XP } from './bonus.js';
 
 /** Full fight experience, in points: a map's bounds read it as well. */
 export { FIGHT_EXPERIENCE_FULL };
@@ -69,7 +70,7 @@ export function workRepeatsFor(ctx: SystemContext, jobType: number | null, goodT
   return Math.max(1, trackFor(ctx, jobType, goodType)?.baseRepeatCounter ?? DEFAULT_BASE_REPEAT_COUNTER);
 }
 
-/** The cap on any track, in repeats; the saved value is the repeat count times the track's factor. */
+/** The cap on any track's count of works, in repeats; the saved value is the repeat count times the track's factor. */
 export const MAX_EXPERIENCE_REPEATS = 10_000;
 
 const PERCENT = 100;
@@ -88,8 +89,8 @@ export interface WorkShare {
 export const WHOLE_WORK: WorkShare = { numerator: 1, denominator: 1 };
 
 /**
- * Ticks of work each unit a workshop's crew carries in or out counts for: an input fetched or a product
- * hauled away. Our rule, an approximation measured on real content: a lone operator fetches a unit from a
+ * Ticks of work each carried unit counts for where work teaches by its time: a gathered unit or a catch
+ * brought home, material brought to a wall, a road or a vehicle. Our rule, an approximation measured on real content: a lone operator fetches a unit from a
  * store 8 to 16 cells away in 280 to 410 ticks, and with the house's carrier about 150 to 250.
  */
 export const CARRIED_UNIT_WORK_TICKS = 300;
@@ -212,13 +213,14 @@ export function grantPartialWork(world: World, ctx: SystemContext, settler: Enti
   if (raise !== undefined) spendExperienceRaise(world, settler, raise, raised);
 }
 
-/** Add `amount` raw XP to the skill on `track`, under the track's cap; a script that bars the unit from
- *  getting better bars this too. Returns what the skill gained. */
+/** Add `amount` raw XP to the skill on `track`, up to full experience: past it a work teaches nothing, so no
+ *  raise wears on it. A script that bars the unit from getting better bars this too. Returns what the skill
+ *  gained. */
 function accrueSkill(world: World, settler: Entity, track: HumanJobExperienceType, amount: number): number {
   if (amount <= 0 || hasMissionBehaviour(world, settler, MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE)) return 0;
   const held = world.get(settler, SettlerProgress).skill?.get(track.typeId) ?? 0;
-  const next = Math.min(track.experienceFactor * MAX_EXPERIENCE_REPEATS, held + amount);
-  if (next === held) return 0;
+  if (held >= EXPERIENCE_MASTERY_XP) return 0;
+  const next = Math.min(EXPERIENCE_MASTERY_XP, held + amount);
   const progress = world.mut(settler, SettlerProgress);
   progress.skill ??= new Map();
   progress.skill.set(track.typeId, next);
@@ -293,14 +295,18 @@ export function startingExperience(
 /**
  * The progress of a settler placed with `experience` pairs ({@link startingExperience}): the experience
  * as given, and the same raw XP as skill on every track content describes, each repeat worth one
- * whole work.
+ * whole work, up to full experience.
  */
 export function startingProgress(
   content: ContentSet,
   experience: readonly (readonly [number, number])[],
 ): SettlerProgressState {
   const tracks = contentIndex(content).jobExperience;
-  const skill = new Map(experience.filter(([track]) => tracks.has(track)));
+  const skill = new Map(
+    experience
+      .filter(([track]) => tracks.has(track))
+      .map(([track, xp]) => [track, Math.min(EXPERIENCE_MASTERY_XP, xp)] as const),
+  );
   return { experience: new Map(experience), ...(skill.size > 0 ? { skill } : {}) };
 }
 

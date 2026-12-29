@@ -10,15 +10,15 @@ import { grantPartialWork, type WorkShare } from './experience.js';
 /**
  * What a scout and a trader learn on the way. Our rule: their work is the walking, so it teaches by the ticks
  * of the steps they set out on, a trader's only while he has a route. The rate is above a craftsman's because
- * they stand a part of the day; over a match it comes to about a point a minute, as in other trades.
+ * they stand a part of the day; over a match it comes to about a whole work a minute, as in other trades.
  */
 
-/** Hundredths of a point a minute's walk teaches. */
+/** Hundredths of a whole work a minute's walk teaches. */
 export const WALK_LESSON_PER_MINUTE = 130;
 /** The lessons a minute's walk is paid in, so a step writes no experience of its own. */
 const LESSONS_PER_MINUTE = 10;
 const LESSON_TICKS = TICKS_PER_MINUTE / LESSONS_PER_MINUTE;
-const POINT_HUNDREDTHS = 100;
+const WORK_HUNDREDTHS = 100;
 
 /** The walk a scout must have behind him since his last paid signpost, so a row of them teaches no more than
  *  the way between. */
@@ -53,7 +53,7 @@ export function learnFromStep(world: World, ctx: SystemContext, walker: Entity, 
   if (lessons <= 0) return;
   const share = {
     numerator: lessons * WALK_LESSON_PER_MINUTE,
-    denominator: LESSONS_PER_MINUTE * POINT_HUNDREDTHS,
+    denominator: LESSONS_PER_MINUTE * WORK_HUNDREDTHS,
   };
   if (scout) teachScout(world, ctx, walker, share);
   else grantPartialWork(world, ctx, walker, share);

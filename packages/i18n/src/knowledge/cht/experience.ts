@@ -97,7 +97,7 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: '在工坊裡，每件產品教的相當於一份一般工作，第一份以外的每份原料再加{{exp.furtherInputPct}}%。[[good:water|水]]和[[good:honey|蜂蜜]]各只加{{exp.selfFilledPct}}%。所以用三份原料做的[[good:sword_long|長劍]]教的是用一份原料做的[[good:flour|麵粉]]的兩倍。[[job:baker|麵包師]]學得慢些：每件產品只算{{exp.bakerPct}}%，[[job:brewer|釀酒師]]算{{exp.brewerPct}}%。[[job:breeder|畜牧師]]每養出或屠宰一頭牲畜算{{exp.breederPct}}%。載具每敲一鎚都教一點。',
+          p: '在工坊裡，每件產品教的相當於一份一般工作，第一份以外的每份原料再加{{exp.furtherInputPct}}%。[[good:water|水]]和[[good:honey|蜂蜜]]各只加{{exp.selfFilledPct}}%。所以用三份原料做的[[good:sword_long|長劍]]教的是用一份原料做的[[good:flour|麵粉]]的兩倍。[[job:baker|麵包師]]學得慢些：每件產品只算{{exp.bakerPct}}%，[[job:brewer|釀酒師]]算{{exp.brewerPct}}%。[[job:breeder|畜牧師]]也學得慢些，按{{exp.breederPct}}%計：屠宰一頭牲畜相當於用一份原料做的產品，養出一頭則按所耗原料計算。載具每敲一鎚都教一點。',
         },
         {
           p: '採集木材、黏土、毛石和礦石以及捕魚時，經驗按工作時間計算。技能和更好的工具讓每份更快做完，所以每份學到的少一些，但每分鐘學到的一樣多。[[job:builder|建築工人]]每敲一錘都學到東西，一段道路或柵欄教給他的，與在建築上做同樣久的活一樣多。',

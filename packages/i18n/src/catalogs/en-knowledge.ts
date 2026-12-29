@@ -388,7 +388,7 @@ export const enKnowledge = {
         frank: {
           lead: 'The Franks are a cradle of civilisation: hard-working, stubborn and well organised. Their craftsmen grow more skilled than any others, and their army marches slowly but can take a lot.',
           lines: [
-            'In the workshops they learn at the usual pace but can learn more than others. The lead is small at first and grows with every work, so it is the experienced craftsman who makes the most goods.',
+            'In the workshops they learn faster and can learn more than others. Every work adds to their lead, so it is the experienced craftsman who makes the most goods.',
             'Frankish swords were prized all over Europe. The Franks make more weapons and armour from the same amount of materials: Shortswords, Longswords, Iron Spears, Chain Mail and Plate Armour.',
             'Only they make the Crossbow: it shoots seldom but hits much harder than the Longbow.',
             'A Frankish soldier takes less damage and blocks some arrows even without a shield, which makes him good in the front line. He marches slower than others, though: he will not catch a fleeing enemy and may not get back in time to defend the settlement.',
@@ -541,7 +541,7 @@ export const enKnowledge = {
         freeLoad: 'A load in the hands normally adds {value} to every step.',
         production: 'Counted from the base output, without the experience and tool bonuses.',
         workshops:
-          'The extra above the usual level grows evenly with the work. Trades and goods unlock at the usual pace.',
+          'They learn faster: they have this much after the work that gives others 100%. Trades and goods unlock at the usual pace.',
         huntYield: 'Rounded down.',
         practice: 'Session: up to +{points} percentage points, then {minutes} min of rest.',
         mixedHerd: 'Chances of the further species: {chances}. Animal limit of the farm: {limit}.',

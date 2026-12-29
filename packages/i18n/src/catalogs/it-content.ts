@@ -1384,7 +1384,7 @@ export const itContent = {
     'novices-and-masters': {
       title: 'Principianti e maestri',
       summary:
-        "Nel campo a ovest lavorano un trasportatore e un estrattore senza esperienza, in quello a est maestri degli stessi mestieri, con lo stesso lavoro davanti. Il trasportatore maestro dal secondo viaggio porta due pietre alla volta, l'estrattore maestro abbatte gli alberi al doppio della velocità. Selezionane uno per vedere i suoi punti, la percentuale e che cosa danno.",
+        "Nel campo a ovest lavorano un trasportatore e un estrattore senza esperienza, in quello a est maestri degli stessi mestieri, con lo stesso lavoro davanti. Il trasportatore maestro dal secondo viaggio porta due pietre alla volta, l'estrattore maestro abbatte gli alberi al doppio della velocità. Selezionane uno per vedere la sua percentuale e che cosa dà.",
     },
     parchment: {
       title: 'Pergamena',

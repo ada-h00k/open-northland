@@ -2525,7 +2525,8 @@ export const enGame = {
       shareOf: '({percent}%)',
       tools: 'Bonus from tools',
       toolsTip: 'For comparison: extra output thanks to tools. Not part of the bonus from experience.',
-      buildingShare: "The building's share of the experience gained in this trade: {percent}%",
+      buildingShare:
+        "The building's share of this trade's experience gained in standing buildings: {percent}%",
       mastered: 'Full experience: {count}. Further work teaches them nothing.',
       open: 'Show goods and buildings',
       show: 'Show the building on the map and open its window',

@@ -18,7 +18,6 @@ import {
   CARRIED_UNIT_WORK_TICKS,
   EXPERIENCE_MASTERY_XP,
   grantWorkExperience,
-  MAX_EXPERIENCE_REPEATS,
   stampResourceFootprintData,
 } from '../../../../src/systems/index.js';
 import { atomicDuration } from '../../../../src/systems/readviews/animations.js';
@@ -104,15 +103,19 @@ describe('a carried parchment raises job experience', () => {
     expect(sim.world.get(e, SettlerProgress).skill).toBeUndefined();
   });
 
-  it('does not wear on a work whose track is at its cap', () => {
+  it('wears by what it still taught up to full experience, and not at all past it', () => {
     const sim = parchmentSim();
     const e = carrier(sim);
     const woodFactor = sim.content.jobExperience.find((t) => t.typeId === WOOD_TRACK)?.experienceFactor ?? 0;
-    setTrackXp(sim.world, e, WOOD_TRACK, woodFactor * MAX_EXPERIENCE_REPEATS);
+    // One work short of full: the work itself fills him, so the parchment had nothing left to add.
+    setTrackXp(sim.world, e, WOOD_TRACK, EXPERIENCE_MASTERY_XP - woodFactor);
     grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
+    grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
+    expect(sim.world.get(e, SettlerProgress).skill?.get(WOOD_TRACK)).toBe(EXPERIENCE_MASTERY_XP);
     expect(sim.world.get(e, Equipment).misc[0]?.degreeOfUse).toBe(fx.fromInt(0));
-    expect(sim.world.get(e, SettlerProgress).experience.get(WOOD_TRACK)).toBe(
-      woodFactor * MAX_EXPERIENCE_REPEATS,
+    // The works still count toward the unlocks.
+    expect(sim.world.get(e, SettlerProgress).experience.get(WOOD_TRACK)).toBeGreaterThan(
+      EXPERIENCE_MASTERY_XP,
     );
   });
 });
@@ -176,7 +179,9 @@ describe('AtomicSystem grants XP on a completed harvest', () => {
     const e = makeSettler(sim, WOODCUTTER);
     const track = sim.content.jobExperience.find((t) => t.typeId === WOOD_TRACK);
     if (track === undefined) throw new Error('the woodcutter needs its wood track');
-    setTrackXp(sim.world, e, WOOD_TRACK, EXPERIENCE_MASTERY_XP);
+    // Room for one more whole felling, so the full does not cut what this one teaches.
+    const held = EXPERIENCE_MASTERY_XP - track.experienceFactor;
+    setTrackXp(sim.world, e, WOOD_TRACK, held);
     const tree = sim.world.create();
     sim.world.add(tree, Position, { x: fx.fromInt(1), y: fx.fromInt(1) });
     sim.world.add(tree, Resource, { goodType: WOOD, remaining: 4, harvestAtomic: 24 });
@@ -203,9 +208,9 @@ describe('AtomicSystem grants XP on a completed harvest', () => {
       chops * atomicDuration(sim.content, settlerIdentity(sim.world, sim.content, e), 24) +
       4 * CARRIED_UNIT_WORK_TICKS;
     const progress = sim.world.get(e, SettlerProgress);
-    expect(progress.experience.get(WOOD_TRACK)).toBe(EXPERIENCE_MASTERY_XP + track.experienceFactor);
+    expect(progress.experience.get(WOOD_TRACK)).toBe(held + track.experienceFactor);
     expect(progress.skill?.get(WOOD_TRACK)).toBe(
-      EXPERIENCE_MASTERY_XP + Math.trunc((track.experienceFactor * ticksOf(strokes)) / ticksOf(novice)),
+      held + Math.trunc((track.experienceFactor * ticksOf(strokes)) / ticksOf(novice)),
     );
   });
 });

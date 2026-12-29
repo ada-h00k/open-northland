@@ -1371,7 +1371,7 @@ export const plContent = {
     'novices-and-masters': {
       title: 'Nowicjusze i mistrzowie',
       summary:
-        'W zachodnim obozie pracują Tragarz i Zbieracz bez doświadczenia, we wschodnim mistrzowie tych samych zawodów, a pracy mają tyle samo. Mistrz Tragarz od drugiego kursu nosi po dwa kamienie, mistrz Zbieracz ścina drzewa dwa razy szybciej. Zaznacz któregoś, żeby zobaczyć jego punkty, procent i to, co dają.',
+        'W zachodnim obozie pracują Tragarz i Zbieracz bez doświadczenia, we wschodnim mistrzowie tych samych zawodów, a pracy mają tyle samo. Mistrz Tragarz od drugiego kursu nosi po dwa kamienie, mistrz Zbieracz ścina drzewa dwa razy szybciej. Zaznacz któregoś, żeby zobaczyć jego procent i to, co daje.',
     },
     parchment: {
       title: 'Pergamin',

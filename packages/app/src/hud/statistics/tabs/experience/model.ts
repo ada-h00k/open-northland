@@ -12,7 +12,7 @@ import { goodName } from '../buildings/table.js';
 /** What the experience tab draws the range's figures from. */
 export type ExperienceStats = Pick<SeatStatistics, 'fromTick' | 'history'>;
 
-/** Where skill comes from, as the bar and the chart stack it: work and the parchment. */
+/** Where skill comes from, in the bar's order: work and the parchment. */
 export const EARNED_SOURCES = ['worked', 'raised'] as const;
 export type EarnedSource = (typeof EARNED_SOURCES)[number];
 /** What experience gives extra units by: the skill earned, what the nation learns past the others and school

@@ -1582,7 +1582,8 @@ describe('settler upcoming-unlock rows', () => {
     const model = buildUnitPanelModel(snapshot, new Set([1]), unlockCtx());
     if (model.kind !== 'settler') throw new Error('expected a settler model');
     expect(model.upcomingUnlocks).toEqual([]);
-    expect(model.experience.length).toBeGreaterThan(0); // trained rows still show - only promises hide
+    // Trained rows still show, only what points at a discovery hides.
+    expect(model.experience.map((row) => row.trade?.discoveryWorks)).toEqual([null]);
   });
 });
 

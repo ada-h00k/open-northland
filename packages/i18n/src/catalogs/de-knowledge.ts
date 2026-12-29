@@ -416,7 +416,7 @@ export const deKnowledge = {
         frank: {
           lead: 'Die Franken sind eine Wiege der Zivilisation: fleißig, zäh und gut organisiert. Ihre Handwerker bringen es zu größerem Können als andere, und ihr Heer marschiert langsam, hält aber viel aus.',
           lines: [
-            'In den Werkstätten lernen sie im üblichen Tempo, können aber mehr lernen als andere. Der Vorsprung ist anfangs klein und wächst mit jeder Arbeit, die meisten Waren macht also der erfahrene Handwerker.',
+            'In den Werkstätten lernen sie schneller und können mehr lernen als andere. Der Vorsprung wächst mit jeder Arbeit, die meisten Waren macht also der erfahrene Handwerker.',
             'Fränkische Schwerter waren in ganz Europa begehrt. Die Franken machen aus derselben Menge Rohstoffe mehr Waffen und Rüstungen: Kurz- und Langschwerter, Eisenspeere, Kettenhemden und Plattenrüstungen.',
             'Nur sie stellen die Armbrust her: Sie schießt selten, trifft aber viel härter als der Langbogen.',
             'Ein fränkischer Soldat erleidet weniger Schaden und wehrt manche Pfeile sogar ohne Schild ab, darum taugt er für die erste Reihe. Dafür marschiert er langsamer als andere: Einen fliehenden Feind holt er nicht ein, und zur Verteidigung der Siedlung kommt er womöglich zu spät.',
@@ -569,7 +569,7 @@ export const deKnowledge = {
         freeLoad: 'Eine Last in den Händen macht sonst jeden Schritt um {value} länger.',
         production: 'Vom Grundertrag gerechnet, ohne Boni aus Erfahrung und Werkzeug.',
         workshops:
-          'Der Überschuss über das übliche Maß wächst gleichmäßig mit der Arbeit. Berufe und Waren werden im üblichen Tempo freigeschaltet.',
+          'Sie lernen schneller: So viel haben sie nach der Arbeit, die anderen 100% bringt. Berufe und Waren werden im üblichen Tempo freigeschaltet.',
         huntYield: 'Abgerundet.',
         practice: 'Übung: bis zu +{points} Prozentpunkte, danach {minutes} min Pause.',
         mixedHerd: 'Chancen der weiteren Arten: {chances}. Tierlimit der Viehzüchterei: {limit}.',

@@ -380,9 +380,11 @@ describe('fishing', () => {
     expect(catches).toEqual([[OWNER, 5 >> 1, 3 >> 1, CATCH_SIGHT_NODES]]);
   });
 
-  it('halves the casts of a full fisher, who learns from a catch by the time behind it', () => {
+  it('halves the casts of an all but full fisher, who learns from a catch by the time behind it', () => {
     const { sim, fisher } = fisherBySwarm(1);
-    setTrackXp(sim.world, fisher, 900, EXPERIENCE_MASTERY_XP);
+    // Room for one more whole catch, so the full does not cut what this one teaches.
+    const held = EXPERIENCE_MASTERY_XP - 150;
+    setTrackXp(sim.world, fisher, 900, held);
 
     // Two and a half casts a catch: three for the first one.
     expect(atomicsUntilCatch(sim, fisher)).toEqual([
@@ -397,8 +399,8 @@ describe('fishing', () => {
     // The catch counts whole toward the unlocks; the skill takes his three casts against a novice's five,
     // with the way home as long for both.
     const progress = sim.world.get(fisher, SettlerProgress);
-    expect(progress.experience.get(900)).toBe(EXPERIENCE_MASTERY_XP + 150);
-    const learned = (progress.skill?.get(900) ?? 0) - EXPERIENCE_MASTERY_XP;
+    expect(progress.experience.get(900)).toBe(held + 150);
+    const learned = (progress.skill?.get(900) ?? 0) - held;
     expect(learned).toBeGreaterThan((150 * 3) / 5);
     expect(learned).toBeLessThan(150);
   });

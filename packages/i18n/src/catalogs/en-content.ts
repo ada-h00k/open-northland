@@ -1375,7 +1375,7 @@ export const enContent = {
     'novices-and-masters': {
       title: 'Novices and masters',
       summary:
-        'A carrier and an Extractor who have learned nothing work in the west camp, masters of the same trades in the east one, with the same work before them. The master carrier brings two pieces of stone a trip from his second trip on, the master Extractor fells twice as fast. Select any of them for his points, percent and what they give.',
+        'A carrier and an Extractor who have learned nothing work in the west camp, masters of the same trades in the east one, with the same work before them. The master carrier brings two pieces of stone a trip from his second trip on, the master Extractor fells twice as fast. Select any of them for his percent and what it gives.',
     },
     parchment: {
       title: 'Parchment',

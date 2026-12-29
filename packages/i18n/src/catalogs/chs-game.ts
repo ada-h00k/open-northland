@@ -2408,7 +2408,7 @@ export const chsGame = {
       shareOf: '（{percent}%）',
       tools: '工具加成',
       toolsTip: '供比较：工具带来的额外产量。不计入经验加成。',
-      buildingShare: '该建筑在此职业所得经验中的份额：{percent}%',
+      buildingShare: '该建筑在此职业于现存建筑中所得经验里的份额：{percent}%',
       mastered: '满经验：{count}人。继续工作不再学到东西。',
       open: '显示货物和建筑',
       show: '在地图上显示该建筑并打开其窗口',

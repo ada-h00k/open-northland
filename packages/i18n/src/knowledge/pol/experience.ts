@@ -110,7 +110,7 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: 'W warsztacie każdy wyrób uczy tyle co jedna zwykła praca, a każdy składnik ponad pierwszy dokłada {{exp.furtherInputPct}}% pracy. [[good:water|Woda]] i [[good:honey|Miód]] dokładają po {{exp.selfFilledPct}}%. [[good:sword_long|Długi Miecz]] z trzech składników uczy więc dwa razy tyle co [[good:flour|Mąka]] z jednego. [[job:baker|Piekarz]] uczy się wolniej: wyrób liczy mu się za {{exp.bakerPct}}%, a [[job:brewer|Piwowarowi]] za {{exp.brewerPct}}%. [[job:breeder|Hodowcy]] każde zwierzę, wyhodowane czy ubite, liczy się za {{exp.breederPct}}%. Pojazd uczy z każdym uderzeniem młotka.',
+          p: 'W warsztacie każdy wyrób uczy tyle co jedna zwykła praca, a każdy składnik ponad pierwszy dokłada {{exp.furtherInputPct}}% pracy. [[good:water|Woda]] i [[good:honey|Miód]] dokładają po {{exp.selfFilledPct}}%. [[good:sword_long|Długi Miecz]] z trzech składników uczy więc dwa razy tyle co [[good:flour|Mąka]] z jednego. [[job:baker|Piekarz]] uczy się wolniej: wyrób liczy mu się za {{exp.bakerPct}}%, a [[job:brewer|Piwowarowi]] za {{exp.brewerPct}}%. [[job:breeder|Hodowca]] też uczy się wolniej, za {{exp.breederPct}}%: ubite zwierzę liczy się jak wyrób z jednego składnika, a wyhodowane według tego, co na nie zużył. Pojazd uczy z każdym uderzeniem młotka.',
         },
         {
           p: 'Przy zbieraniu drewna, gliny, kamienia i rud oraz przy połowie uczy czas pracy. Wprawa i lepsze narzędzie skracają pracę nad sztuką, więc sztuka uczy mniej, ale minuta pracy tyle samo. [[job:builder|Budowniczego]] uczy każde uderzenie, a kawałek drogi albo palisady tyle samo, co równie długa praca przy budynku.',
