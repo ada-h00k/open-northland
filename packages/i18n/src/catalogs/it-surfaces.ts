@@ -973,7 +973,7 @@ export const itSurfaces = {
       'Il link indica una sottomappa che questa mappa non ha, quindi non può essere giocata. Apri la mappa dal menu.',
     graphicsUnavailableTitle: 'La grafica non è disponibile',
     graphicsUnavailableDetail:
-      'Il browser al momento non fornisce grafica (WebGL) al gioco, spesso dopo un errore del driver grafico. Chiudi completamente il gioco o il browser e riavvialo; se succede di nuovo, aggiorna il driver grafico.',
+      'Il gioco al momento non riceve grafica (WebGL), spesso dopo un errore del driver grafico. Chiudi completamente il gioco o il browser e riavvialo; se succede di nuovo, aggiorna il driver grafico.',
     availableScenes: 'Mondi disponibili:',
     unknownScene: 'Mondo sconosciuto: «{id}»',
     noRecordings: "(nessuna registrazione nell'archivio)",

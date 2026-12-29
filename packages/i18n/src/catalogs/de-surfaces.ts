@@ -974,7 +974,7 @@ export const deSurfaces = {
       'Der Link nennt eine Unterkarte, die diese Karte nicht hat, daher lässt sie sich nicht spielen. Öffne die Karte stattdessen über das Menü.',
     graphicsUnavailableTitle: 'Die Grafik ist nicht verfügbar',
     graphicsUnavailableDetail:
-      'Der Browser gibt dem Spiel gerade keine Grafik (WebGL), oft nach einem Absturz des Grafiktreibers. Beende das Spiel oder den Browser vollständig und starte erneut; passiert es wieder, aktualisiere den Grafiktreiber.',
+      'Das Spiel bekommt gerade keine Grafik (WebGL), oft nach einem Absturz des Grafiktreibers. Beende das Spiel oder den Browser vollständig und starte erneut; passiert es wieder, aktualisiere den Grafiktreiber.',
     availableScenes: 'Verfügbare Welten:',
     unknownScene: 'Unbekannte Welt: „{id}“',
     noRecordings: '(keine Aufnahmen in der Sammlung)',

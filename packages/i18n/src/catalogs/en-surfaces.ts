@@ -926,7 +926,7 @@ export const enSurfaces = {
       'The link names a sub-map this map does not have, so it cannot be played. Open the map from the menu instead.',
     graphicsUnavailableTitle: 'The graphics are not available',
     graphicsUnavailableDetail:
-      'The browser gives the game no graphics (WebGL) right now, often after the graphics driver failed. Close the game or the browser completely and start it again; if it happens again, update the graphics driver.',
+      'The game gets no graphics (WebGL) right now, often after the graphics driver failed. Close the game or the browser completely and start it again; if it happens again, update the graphics driver.',
     availableScenes: 'Available worlds:',
     unknownScene: 'Unknown world: "{id}"',
     noRecordings: '(no recordings in the bank)',

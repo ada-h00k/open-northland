@@ -923,7 +923,7 @@ export const plSurfaces = {
       'Link wskazuje mapę dodatkową, której ta mapa nie ma, więc nie da się jej uruchomić. Otwórz mapę z menu.',
     graphicsUnavailableTitle: 'Grafika jest niedostępna',
     graphicsUnavailableDetail:
-      'Przeglądarka nie daje teraz grze grafiki (WebGL), zwykle po awarii sterownika karty graficznej. Zamknij całkiem grę albo przeglądarkę i uruchom ją ponownie; jeśli to się powtórzy, zaktualizuj sterownik karty graficznej.',
+      'Gra nie dostaje teraz grafiki (WebGL), zwykle po awarii sterownika karty graficznej. Zamknij całkiem grę albo przeglądarkę i uruchom ją ponownie; jeśli to się powtórzy, zaktualizuj sterownik karty graficznej.',
     availableScenes: 'Dostępne światy:',
     unknownScene: 'Nieznany świat: „{id}”',
     noRecordings: '(brak nagrań w banku)',

@@ -896,7 +896,7 @@ export const chtSurfaces = {
     unknownSubMapDetail: '連結指向的子地圖不屬於這張地圖，因此無法遊玩。請從選單開啟地圖。',
     graphicsUnavailableTitle: '圖形無法使用',
     graphicsUnavailableDetail:
-      '瀏覽器目前無法為遊戲提供圖形功能（WebGL），通常是在顯示卡驅動程式出錯之後。請完全關閉遊戲或瀏覽器後重新啟動；如果再次發生，請更新顯示卡驅動程式。',
+      '遊戲目前無法使用圖形功能（WebGL），通常是在顯示卡驅動程式出錯之後。請完全關閉遊戲或瀏覽器後重新啟動；如果再次發生，請更新顯示卡驅動程式。',
     availableScenes: '可用的世界：',
     unknownScene: '未知的世界：「{id}」',
     noRecordings: '（音效庫中沒有錄音）',

@@ -895,7 +895,7 @@ export const chsSurfaces = {
     unknownSubMapDetail: '链接指向的子地图不属于这张地图，因此无法游玩。请从菜单打开地图。',
     graphicsUnavailableTitle: '图形不可用',
     graphicsUnavailableDetail:
-      '浏览器目前无法为游戏提供图形功能（WebGL），通常是在显卡驱动出错之后。请完全关闭游戏或浏览器后重新启动；如果再次发生，请更新显卡驱动。',
+      '游戏目前无法使用图形功能（WebGL），通常是在显卡驱动出错之后。请完全关闭游戏或浏览器后重新启动；如果再次发生，请更新显卡驱动。',
     availableScenes: '可用的世界：',
     unknownScene: '未知的世界：“{id}”',
     noRecordings: '（库中没有录音）',
