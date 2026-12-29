@@ -115,9 +115,9 @@ describe('ways in', () => {
       const coverage = { building: 'tower_01', wants: { village: 1, front: 1 } };
       return towerPlan(sim.world, ctxOf(sim), SEAT, ownedBuildings(sim.world, SEAT), coverage);
     };
-    expect(planned('hard')?.ways?.entries.length).toBeGreaterThan(0);
+    expect(planned('hard')?.ways()?.entries.length).toBeGreaterThan(0);
     expect(planned('medium')?.front.length).toBeGreaterThan(0);
-    expect(planned('medium')?.ways).toBeNull();
+    expect(planned('medium')?.ways()).toBeNull();
   });
 
   it('knows no way in while water parts the seat from its enemy', () => {

@@ -25,7 +25,9 @@ import {
   computerDecisionDue,
   moduleBeatDue,
 } from '../../../ai-shared/cadence.js';
+import { holdAreaOf } from '../../../ai-shared/hold-ground.js';
 import { everyBuildingOf, everySettlerOf } from '../../../ai-shared/home-roster.js';
+import { surveyRoads } from '../../../ai-shared/military/approach/enemy-roads.js';
 import { mannedPostOf } from '../../../conflict/tower-post.js';
 import type { SystemContext } from '../../../context.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
@@ -53,8 +55,9 @@ const INTEL_BEAT = INTEL_EVERY_DECISIONS - 1;
 /**
  * Update each running computer seat's memory of the others from its own sight: create it, seeded with the
  * map brief's start buildings, on the seat's first pass, then refresh it on the seat's intel beat
- * ({@link INTEL_EVERY_DECISIONS}).
- * The cost is the other seats' buildings and fighters, the memory, and a few cell samples per zone.
+ * ({@link INTEL_EVERY_DECISIONS}). A seat that `guardsRoads` (`../../difficulty.ts`) measures its enemies' roads
+ * here, one a refresh. The cost is the other seats' buildings and fighters, the memory, and a few cell samples per
+ * zone, and one flood of the map while a road is unmeasured.
  */
 export function updateComputerIntel(world: World, ctx: SystemContext, seats: readonly number[]): void {
   const brief = mapBriefOf(world);
@@ -65,6 +68,9 @@ export function updateComputerIntel(world: World, ctx: SystemContext, seats: rea
     if (!world.has(carrier, ComputerIntel)) world.add(carrier, ComputerIntel, seededIntel(brief, seat));
     if (!intelDue(ctx.tick, seat)) continue;
     observe(world, ctx, brief, seat, world.mut(carrier, ComputerIntel));
+    if (ctx.terrain === undefined || !computerProfileOf(world, seat).guardsRoads) continue;
+    const held = holdAreaOf(world, ctx, seat);
+    surveyRoads(world, ctx, ctx.terrain, seat, held === null ? [] : [held.point]);
   }
 }
 

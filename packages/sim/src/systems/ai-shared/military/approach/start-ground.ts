@@ -1,4 +1,5 @@
 import { footprintCellDx, HEX_EDGE_COUNT } from '@open-northland/data';
+import { MAX_PLAYERS } from '../../../../components/index.js';
 import { NodeMask } from '../../../../nav/block-overlay.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { nearestUnblockedNode } from '../../../../nav/nearest.js';
@@ -66,9 +67,9 @@ function startBlocks(terrain: TerrainGraph): NodeMask {
   return mask;
 }
 
-/** How many floods a terrain keeps, the oldest dropped first (authored): one per seat start of the largest
- *  maps, at two bytes a node each. A dropped one is flooded again when asked. */
-const HELD_FIELDS = 16;
+/** How many floods a terrain keeps, the least lately asked dropped first (authored): one per seat start of a full
+ *  map and a few from elsewhere, at two bytes a node each. A dropped one is flooded again when asked. */
+const HELD_FIELDS = MAX_PLAYERS + 4;
 
 /** One terrain's {@link MarchField}s, one flood of the seed's ground each: a match asks for about one per
  *  seat start. */
@@ -80,12 +81,17 @@ class StartGround {
     this.blocks = startBlocks(terrain);
   }
 
+  holds(at: HalfCellNode): boolean {
+    return this.fields.has(this.terrain.nodeAtClamped(at.hx, at.hy));
+  }
+
   from(at: HalfCellNode): MarchField | null {
     const asked = this.terrain.nodeAtClamped(at.hx, at.hy);
-    const held = this.fields.get(asked);
-    if (held !== undefined) return held;
-    const seed = nearestUnblockedNode(this.terrain, asked, this.blocks);
-    const field = seed === null ? null : this.flood(seed);
+    let field = this.fields.get(asked);
+    if (field === undefined) {
+      const seed = nearestUnblockedNode(this.terrain, asked, this.blocks);
+      field = seed === null ? null : this.flood(seed);
+    } else this.fields.delete(asked);
     this.fields.set(asked, field);
     if (this.fields.size > HELD_FIELDS) {
       const oldest = this.fields.keys().next().value;
@@ -134,12 +140,24 @@ class StartGround {
 
 const grounds = new WeakMap<TerrainGraph, StartGround>();
 
-/** The march from `at` over the ground as the map was laid, or null for a spot no open ground lies by. */
-export function marchOverStartGround(terrain: TerrainGraph, at: HalfCellNode): MarchField | null {
+function startGroundOf(terrain: TerrainGraph): StartGround {
   let ground = grounds.get(terrain);
   if (ground === undefined) {
     ground = new StartGround(terrain);
     grounds.set(terrain, ground);
   }
-  return ground.from(at);
+  return ground;
+}
+
+/** The march from `at` over the ground as the map was laid, or null for a spot no open ground lies by. */
+export function marchOverStartGround(terrain: TerrainGraph, at: HalfCellNode): MarchField | null {
+  return startGroundOf(terrain).from(at);
+}
+
+/** Flood the ground from the first of `spots` not held yet, ahead of the one who asks for all of them. It changes
+ *  no answer, only when the floods are paid for. */
+export function floodNextOf(terrain: TerrainGraph, spots: readonly HalfCellNode[]): void {
+  const ground = startGroundOf(terrain);
+  const next = spots.find((at) => !ground.holds(at));
+  if (next !== undefined) ground.from(next);
 }

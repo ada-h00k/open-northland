@@ -68,11 +68,11 @@ const HURT_MEMORY_TICKS = minutesToTicks(60);
 
 /**
  * How many towers `player`'s hard seat wants by now, its sites included, against `entries`, the ways its
- * enemies come in by ({@link import('./ways-in.js').waysIn}); null for no limit, on the levels below hard, before
- * its plan is drawn and while a scripted attack is still to come. By the time a tower opened now stands, on each
- * way as many as make up for the men by whom the expected attack outnumbers the seat's own at home
- * ({@link HomeDefence}), a less likely way counting less, as if by one way where no road by land is known, at least
- * one on the likeliest, and no more than its archers can man. A seat whose plan lives by
+ * enemies come in by ({@link import('./ways-in.js').waysIn}), asked for only when they count; null for no limit, on
+ * the levels below hard, before its plan is drawn and while a scripted attack is still to come. By the time a tower
+ * opened now stands, on each way as many as make up for the men by whom the expected attack outnumbers the seat's
+ * own at home ({@link HomeDefence}), a less likely way counting less, as if by one way where no road by land is
+ * known, at least one on the likeliest, and no more than its archers can man. A seat whose plan lives by
  * attacking wants none until it was hurt at home (`near`) or a clearly stronger enemy keeps it there, and then
  * defends as one that marches too.
  */
@@ -80,7 +80,7 @@ export function towerWish(
   world: World,
   ctx: SystemContext,
   player: number,
-  entries: readonly Entry[],
+  entries: () => readonly Entry[],
   near: (node: HalfCellNode) => boolean,
 ): number | null {
   if (!computerProfileOf(world, player).guardsRoads) return null;
@@ -96,7 +96,8 @@ export function towerWish(
   const fighters = ownedFightersOf(world, ctx.content, player);
   const short = attackers - shareOf(fighters.length, defence.menAtHome);
   if (short <= 0) return 1;
-  const weights = entries.length === 0 ? [1] : entries.map(({ weight }) => weight);
+  const ways = entries();
+  const weights = ways.length === 0 ? [1] : ways.map(({ weight }) => weight);
   const likeliest = Math.max(1, weights[0] ?? 1);
   let towers = 0;
   for (const weight of weights) towers += Math.ceil((short * weight) / (likeliest * ATTACKERS_PER_TOWER));

@@ -161,8 +161,9 @@ export interface TowerPlan {
   /** The targets under their want, the ones an attack is likeliest at first ({@link towerPlan}). */
   readonly short: readonly DefenceTarget[];
   readonly reach: BuildReach;
-  /** Where the enemies come in, or null while no road by land is known or the attacks are scripted. */
-  readonly ways: WaysIn | null;
+  /** Where the enemies come in, or null while no road by land is known or the attacks are scripted. Read when
+   *  first asked for. */
+  readonly ways: () => WaysIn | null;
   /** How many towers the seat wants, or null for no limit. */
   readonly wish: number | null;
 }
@@ -212,7 +213,7 @@ export function towerPlan(
     const { node } = target;
     if (target.front) front.push(node);
     if (target.has >= target.want) continue;
-    scored.push({ target, exposure: ways?.exposure(node.hx, node.hy) ?? 0, order: scored.length });
+    scored.push({ target, exposure: ways()?.exposure(node.hx, node.hy) ?? 0, order: scored.length });
   }
   scored.sort(
     (a, b) =>
@@ -288,7 +289,7 @@ interface ScanGround {
   readonly garrison: number;
   readonly circles: readonly DefenceCircle[];
   readonly reach: BuildReach;
-  readonly ways: WaysIn | null;
+  readonly ways: () => WaysIn | null;
   readonly attacked: readonly AttackedSpot[];
   /** How many towers the seat wants, or null for no limit ({@link towerWish}, and one more for each spot
    *  attacked again and again). */
@@ -330,13 +331,19 @@ function scanGround(
   const reach = buildReach(world, owned, anchor, seatTuning(world, player).reachNodes);
   const { terrain } = ctx;
   const guards = spacing > 0 && computerProfileOf(world, player).guardsRoads;
-  const roads = guards && terrain !== undefined && forecastAttackOrigin(world, ctx, player) === null;
-  const ways = roads
-    ? waysIn(world, ctx, terrain, player, anchor, townHouses(world, ctx, owned), spacing, reach)
-    : null;
+  const byRoad = guards && forecastAttackOrigin(world, ctx, player) === null;
+  let read: WaysIn | null | undefined;
+  const ways = (): WaysIn | null => {
+    if (read !== undefined) return read;
+    read =
+      byRoad && terrain !== undefined
+        ? waysIn(world, ctx, terrain, player, anchor, townHouses(world, ctx, owned), spacing, reach)
+        : null;
+    return read;
+  };
   const near = (node: HalfCellNode): boolean => reach.meets(node, Math.floor(spacing / 2));
   const attacked = guards ? attackedSpots(world, ctx, player, near) : [];
-  const wish = towerWish(world, ctx, player, ways?.entries ?? [], near);
+  const wish = towerWish(world, ctx, player, () => ways()?.entries ?? [], near);
   const ground: ScanGround = {
     version: world.mutationVersion,
     owned,
@@ -371,9 +378,10 @@ function* defenceTargets(
   owned: readonly Entity[],
   coverage: TowerWants,
   anchor: HalfCellNode,
-  { circles, reach, ways, attacked, spacing, garrison }: ScanGround,
+  { circles, reach, ways: waysOf, attacked, spacing, garrison }: ScanGround,
 ): Generator<DefenceTarget> {
   const { wants } = coverage;
+  const ways = waysOf();
   const target = (node: HalfCellNode, front: boolean): DefenceTarget => ({
     node,
     want: front ? wants.front : wants.village,
@@ -501,7 +509,7 @@ export function towerSpot(search: SiteSearch, plan: TowerPlan, type: BuildingTyp
         c,
         i,
         gain: defenceGain(plan, c.hx, c.hy, radius, value),
-        behind: plan.ways?.exposure(c.hx, c.hy) ?? -hexDistance(c, baseNode),
+        behind: plan.ways()?.exposure(c.hx, c.hy) ?? -hexDistance(c, baseNode),
       }))
       .sort((a, b) => b.gain - a.gain || a.behind - b.behind || a.i - b.i);
     // A tower guards the land it stands on: one across the water covers nothing of the target's.

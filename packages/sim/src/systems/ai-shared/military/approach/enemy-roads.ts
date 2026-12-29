@@ -5,7 +5,7 @@ import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SystemContext } from '../../../context.js';
 import { HEADQUARTERS_BUILDING_ID } from '../../../readviews/index.js';
-import { type MarchField, marchOverStartGround, NODE_UNITS, UNREACHED } from './start-ground.js';
+import { floodNextOf, type MarchField, marchOverStartGround, NODE_UNITS, UNREACHED } from './start-ground.js';
 
 /** How much longer than the shortest road a way may be and still be one an army would take, in march units
  *  (authored): on magiczny_las it holds an army to the one or two gaps of the wood it would really use, while
@@ -99,6 +99,20 @@ export function marchTo(
     }
   }
   return road;
+}
+
+/** Measure one more end of the roads {@link enemyRoads} reads, so that a match's floods fall one by one on the first
+ *  decisions rather than all on the first that asks for a road; the first to ask after a load still pays for all. */
+export function surveyRoads(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  player: number,
+  gathering: readonly HalfCellNode[],
+): void {
+  const start = mapBriefOf(world)?.seats.find((seat) => seat.player === player);
+  const rivals = rivalStarts(world, ctx, player);
+  if (start !== undefined && rivals.length > 0) floodNextOf(terrain, [start, ...rivals, ...gathering]);
 }
 
 /** How much longer than the shortest road the way over `node` is, or null where no march passes it. */
