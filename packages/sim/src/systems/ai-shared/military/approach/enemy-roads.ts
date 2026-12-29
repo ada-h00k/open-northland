@@ -54,8 +54,8 @@ export function rivalStarts(world: World, ctx: SystemContext, player: number): R
 }
 
 /** The roads by land from `player`'s living enemies to its `base`, the shortest first; with an enemy at all,
- *  one more from each of `gathering`, where their armies stand. None in the first {@link ROADS_SURVEYED_TICKS}. The floods behind them are kept for the
- *  match ({@link marchOverStartGround}). */
+ *  one more from each of `gathering`, where their armies stand. None in the first
+ *  {@link ROADS_SURVEYED_TICKS}. The floods behind them are kept for the match ({@link marchOverStartGround}). */
 export function enemyRoads(
   world: World,
   ctx: SystemContext,
