@@ -107,7 +107,7 @@ export function callSandstorm(
 
 /** Ticks in a game minute. */
 const MINUTE_TICKS = 60 * TICKS_PER_SECOND;
-/** The draws a storm looks for its next stop in, before it stays a second where it is. Two in three or more
+/** The draws a storm looks for its next stop in, before it stays a second where it is. About half of them
  *  serve on open ground, one in a dozen in a corner of the map. */
 const STOP_DRAWS = 24;
 
