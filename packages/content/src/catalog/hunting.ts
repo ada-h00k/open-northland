@@ -17,5 +17,5 @@ export const HUNTER_GENERAL_XP_TRACK = {
 // Clip timings transcribed verbatim from the extracted `atomicanimations.ini`, for
 // `viking_hunter_attack` and `viking_hunter_harvest_cadaver`.
 export const HUNTER_BOW_DRAW_LENGTH = 25;
-export const HUNTER_BOW_RELEASE_FRAME = 12; // the ATTACK event (the arrow looses mid-draw)
+export const HUNTER_BOW_RELEASE_FRAME = 10; // the ATTACK event, where our data pack looses the arrow
 export const HUNTER_HARVEST_CADAVER_LENGTH = 35;

@@ -83,9 +83,10 @@ The pack's combat rules differ from the original data in these ways:
   shot gains. The crossbow's rows carry 1 and 15.
 - The long sword reaches 1 map point (`maximumrange 1`) where the original's reaches 2, and deals 110% in
   every column but chain, animal, vehicle and building. Only the spears reach 2.
-- Every attack clip wounds on the tick that draws the weapon at the target and looses on the tick that draws
-  the string let go, and every nation strikes and shoots a weapon at the same ticks. An event of tick N comes
-  with the picture of tick N + 1. The mod's hits differ by nation and stray from the pictures by up to nine ticks.
+- An attack clip wounds on the tick that draws the weapon at the target and looses on the tick that draws the
+  string let go, and every nation strikes and shoots a weapon at the same ticks. An event of tick N comes with
+  the picture of tick N + 1. The mod's hits differ by nation and stray from the pictures by up to nine ticks.
+  The catapult is the exception: its stone leaves at tick 1, and the renderer raises the arm with it.
 - The basic weapons of every nation carry the same values, except:
   - the short sword: the Viking, Frankish, Byzantine and Egyptian rows carry a shield, deal 80% in
     every column, block 35% of arrows and take 85% of a blow; the Saracen row keeps the full values and
@@ -154,9 +155,6 @@ The pack's goods differ from the original's too:
   hit points in place of 30000, the original's ratio of the two houses.
 - Leather armour (good 34) has a school course of five lessons beside the tunic's; the original teaches it
   by work alone.
-- The Byzantine long sword's hit and the first of the two Saracen ones stand at frame 15 of their clips, in
-  place of the mod's 23: an event shows with the next frame, and on frame 16 the drawn weapon touches the
-  target.
 - Four records the original left unfinished are gone from `landscapes.cif`, each drawn as another good: the
   honey mine and the ground piles of fish, fruit and sausage. So are their landscape types 31, 41, 45 and 46;
   the three goods stay. The stamina amulet's pile takes the palette `flower01`, not the food amulet's.

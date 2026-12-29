@@ -58,7 +58,7 @@ import {
 import type { JobEnables, JobRequirement, TribeKind, TribeRecord } from '@open-northland/data';
 import { systems } from '@open-northland/sim';
 import { PRIMARY_TRIBE } from '../../../rules.js';
-import { NATION_SOLDIER_SWINGS, SWING_CLASSES, type SwingClass, soldierSwingClip } from '../../combat.js';
+import { SWING_CLASSES, SWING_NATIONS, type SwingClass, soldierSwingClip } from '../../combat.js';
 import {
   CIVILIST_EAT_ANIMATION,
   CIVILIST_PRAY_ANIMATION,
@@ -300,7 +300,7 @@ export function buildSandboxTribes(extras: SandboxContentExtras): Map<number, Sa
     if (!tribes.has(tribe.typeId)) {
       // No tech graph: an empty edge list gates nothing, so an extra tribe's buildings stay enabled
       // without an enabler settler. Its soldiers swing their own nation's attack clips.
-      const swings = NATION_SOLDIER_SWINGS[tribe.id] === undefined ? [] : soldierSwingBindings(tribe.id);
+      const swings = SWING_NATIONS.includes(tribe.id) ? soldierSwingBindings(tribe.id) : [];
       const bindings = [...(tribe.atomicBindings ?? []), ...swings];
       tribes.set(tribe.typeId, {
         ...tribe,

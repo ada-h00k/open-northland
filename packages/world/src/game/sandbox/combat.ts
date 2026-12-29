@@ -76,23 +76,6 @@ const RANGED_MAIN_TYPE = 6;
 const BOW_SPEED = 8;
 /** The `atomicanimations.ini` event code marking the frame a blow lands or an arrow looses. */
 export const ATTACK_EVENT_TYPE = 25;
-// Extracted from each `viking_soldier_attack_*` record's length and `event <frame> 25`. A swing
-// duration must equal the decoded gfx frame-list length or the drawn swing truncates mid-animation.
-export const FIST_SWING_LENGTH = 12; // viking_soldier_attack_unarmed
-export const FIST_HIT_FRAME = 6;
-export const SWORD_SWING_LENGTH = 12; // viking_soldier_attack_sword_short
-export const SWORD_HIT_FRAME = 9;
-export const SPEAR_SWING_LENGTH = 27; // viking_soldier_attack_spear_iron
-export const SPEAR_HIT_FRAME = 17;
-export const BROADSWORD_SWING_LENGTH = 29; // viking_soldier_attack_sword_long
-export const BROADSWORD_HIT_FRAME = 16;
-export const SHORT_BOW_DRAW_LENGTH = 12; // viking_soldier_attack_bow_short
-export const SHORT_BOW_RELEASE_FRAME = 10;
-export const LONG_BOW_DRAW_LENGTH = 28; // viking_soldier_attack_bow_long
-export const LONG_BOW_RELEASE_FRAME = 22;
-/** Our data pack's `<nation>_soldier_attack_crossbow`, the same in every nation. */
-export const CROSSBOW_SHOT_LENGTH = 60;
-export const CROSSBOW_RELEASE_FRAME = 9;
 /** The soldier classes the sandbox binds an attack clip for: bare hands, the iron spear, the short and the
  *  long sword, the short and the long bow, the crossbow. The wooden spear is left out: a swing here lands
  *  one blow, while the pack's Byzantine wooden spear clip lands five over 59 ticks
@@ -105,50 +88,20 @@ export interface SoldierSwing {
   readonly length: number;
   readonly hit: number;
 }
-const CROSSBOW_SWING: SoldierSwing = { length: CROSSBOW_SHOT_LENGTH, hit: CROSSBOW_RELEASE_FRAME };
-/** The other civilizations' soldier attack clips, extracted as the vikings' are from each
- *  `<nation>_soldier_attack_*` record (`unarmed`, `spear_iron`, `sword_short`, `sword_long`, `bow_short`,
- *  `bow_long`): every length is the vikings', the hit frames are each nation's own, but for the crossbow's,
- *  which our pack gives them all alike. */
-export const NATION_SOLDIER_SWINGS: Readonly<Record<string, Readonly<Record<SwingClass, SoldierSwing>>>> = {
-  frank: {
-    fist: { length: FIST_SWING_LENGTH, hit: 6 },
-    spear: { length: SPEAR_SWING_LENGTH, hit: 12 },
-    sword: { length: SWORD_SWING_LENGTH, hit: 9 },
-    broadsword: { length: BROADSWORD_SWING_LENGTH, hit: 16 },
-    bow: { length: SHORT_BOW_DRAW_LENGTH, hit: 6 },
-    bow_long: { length: LONG_BOW_DRAW_LENGTH, hit: 22 },
-    crossbow: CROSSBOW_SWING,
-  },
-  byzantine: {
-    fist: { length: FIST_SWING_LENGTH, hit: 6 },
-    spear: { length: SPEAR_SWING_LENGTH, hit: 12 },
-    sword: { length: SWORD_SWING_LENGTH, hit: 8 },
-    broadsword: { length: BROADSWORD_SWING_LENGTH, hit: 15 },
-    bow: { length: SHORT_BOW_DRAW_LENGTH, hit: 6 },
-    bow_long: { length: LONG_BOW_DRAW_LENGTH, hit: 22 },
-    crossbow: CROSSBOW_SWING,
-  },
-  saracen: {
-    fist: { length: FIST_SWING_LENGTH, hit: 6 },
-    spear: { length: SPEAR_SWING_LENGTH, hit: 17 },
-    sword: { length: SWORD_SWING_LENGTH, hit: 8 },
-    broadsword: { length: BROADSWORD_SWING_LENGTH, hit: 15 },
-    bow: { length: SHORT_BOW_DRAW_LENGTH, hit: 9 },
-    bow_long: { length: LONG_BOW_DRAW_LENGTH, hit: 22 },
-    crossbow: CROSSBOW_SWING,
-  },
-  egypt: {
-    fist: { length: FIST_SWING_LENGTH, hit: 6 },
-    spear: { length: SPEAR_SWING_LENGTH, hit: 12 },
-    sword: { length: SWORD_SWING_LENGTH, hit: 8 },
-    broadsword: { length: BROADSWORD_SWING_LENGTH, hit: 23 },
-    bow: { length: SHORT_BOW_DRAW_LENGTH, hit: 6 },
-    bow_long: { length: LONG_BOW_DRAW_LENGTH, hit: 22 },
-    crossbow: CROSSBOW_SWING,
-  },
+/** Our data pack's `<nation>_soldier_attack_*` clips, their length and `event <hit> 25`, alike in every nation. A
+ *  length must equal the decoded gfx frame-list length or the drawn swing truncates mid-animation. */
+export const SOLDIER_SWINGS: Readonly<Record<SwingClass, SoldierSwing>> = {
+  fist: { length: 12, hit: 6 }, // unarmed
+  spear: { length: 27, hit: 17 }, // spear_iron
+  sword: { length: 12, hit: 8 }, // sword_short
+  broadsword: { length: 29, hit: 15 }, // sword_long
+  bow: { length: 12, hit: 8 }, // bow_short
+  bow_long: { length: 28, hit: 20 },
+  crossbow: { length: 60, hit: 9 },
 };
-/** The sandbox's name of a soldier attack clip of `nation`'s `swing` class, as the vikings' are named. */
+/** The civilizations whose soldiers swing the clips above. */
+export const SWING_NATIONS: readonly string[] = ['viking', 'frank', 'byzantine', 'saracen', 'egypt'];
+/** The sandbox's name of a soldier attack clip of `nation`'s `swing` class. */
 export const soldierSwingClip = (nation: string, swing: SwingClass): string => `${nation}_${swing}_attack`;
 export const CATAPULT_SHOT_LENGTH = 96; // viking_catapult_attack, as the data pack lengthens it
 export const CATAPULT_SHOT_FRAME = 1;

@@ -1,9 +1,10 @@
 import type { AtomicEvent } from '@open-northland/data';
 import { systems } from '@open-northland/sim';
-import { SWING_CLASSES, type SwingClass, soldierSwingClip } from './combat.js';
+import { SWING_CLASSES, SWING_NATIONS, type SwingClass, soldierSwingClip } from './combat.js';
 
 /**
- * The sandbox clips' authored sound cues, transcribed from `DataCnmd/atomicanimations12/atomicanimations.ini`.
+ * The sandbox clips' authored sound cues, transcribed from the mod's `atomicanimations.ini`, the shots' from our
+ * data pack, which sounds them on the tick the arrow leaves.
  * The sim plays a settler's action sound off its animation's `event <at> 34 <id>` rows, so a sandbox clip
  * without them works in silence.
  */
@@ -44,7 +45,8 @@ interface AuthoredSoundCue {
   readonly soundType: number;
 }
 
-/** The soldier attack cues by swing class, transcribed from the viking row named beside each. */
+/** The soldier attack cues by swing class, transcribed from the viking row named beside each and alike in
+ *  every nation. */
 const SOLDIER_SWING_CUES: Readonly<Record<SwingClass, readonly AuthoredSoundCue[]>> = {
   // viking_soldier_attack_unarmed
   fist: [{ at: 5, of: 12, soundType: SOUND.WEAPON_FIST }],
@@ -57,7 +59,7 @@ const SOLDIER_SWING_CUES: Readonly<Record<SwingClass, readonly AuthoredSoundCue[
   // viking_soldier_attack_bow_short - the draw, then the arrow leaving the string
   bow: [
     { at: 6, of: 12, soundType: SOUND.WEAPON_BOW_SHORT },
-    { at: 9, of: 12, soundType: SOUND.WEAPON_BOW_SHORT_ARROW },
+    { at: 8, of: 12, soundType: SOUND.WEAPON_BOW_SHORT_ARROW },
   ],
   // viking_soldier_attack_bow_long
   bow_long: [
@@ -72,30 +74,14 @@ const SOLDIER_SWING_CUES: Readonly<Record<SwingClass, readonly AuthoredSoundCue[
   ],
 };
 
-/** The frame each other civilization's `<nation>_soldier_attack_spear_iron` row sounds its thrust on; its
- *  other soldier rows cue on the vikings' frames. */
-const NATION_SPEAR_CUE_FRAMES: Readonly<Record<string, number>> = {
-  frank: 11,
-  byzantine: 11,
-  saracen: 16,
-  egypt: 11,
-};
-
 /** Every nation's soldier attack cues, by the sandbox clip name. */
 function soldierSwingCues(): Record<string, readonly AuthoredSoundCue[]> {
-  const cues: Record<string, readonly AuthoredSoundCue[]> = {};
-  for (const swing of SWING_CLASSES) cues[soldierSwingClip(VIKING, swing)] = SOLDIER_SWING_CUES[swing];
-  for (const [nation, spearAt] of Object.entries(NATION_SPEAR_CUE_FRAMES)) {
-    for (const swing of SWING_CLASSES) {
-      const viking = SOLDIER_SWING_CUES[swing];
-      cues[soldierSwingClip(nation, swing)] =
-        swing === 'spear' ? viking.map((c) => ({ ...c, at: spearAt })) : viking;
-    }
-  }
-  return cues;
+  return Object.fromEntries(
+    SWING_NATIONS.flatMap((nation) =>
+      SWING_CLASSES.map((swing) => [soldierSwingClip(nation, swing), SOLDIER_SWING_CUES[swing]]),
+    ),
+  );
 }
-
-const VIKING = 'viking';
 
 /**
  * The transcribed cues per sandbox animation name. A sandbox name that renames its source clip carries that
@@ -122,7 +108,7 @@ const SOUND_CUES: Readonly<Record<string, readonly AuthoredSoundCue[]>> = {
   ...soldierSwingCues(),
   viking_hunter_attack: [
     { at: 1, of: 25, soundType: SOUND.WEAPON_BOW_LONG },
-    { at: 11, of: 25, soundType: SOUND.WEAPON_BOW_LONG_ARROW },
+    { at: 10, of: 25, soundType: SOUND.WEAPON_BOW_LONG_ARROW },
   ],
 };
 

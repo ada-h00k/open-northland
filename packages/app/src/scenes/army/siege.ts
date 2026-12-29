@@ -123,14 +123,14 @@ function enemyDefendersDead(sim: Simulation): boolean {
 }
 
 // `runTicks` must land after the high-value tier is razed but before the warband turns on the plain
-// homes, so the end state itself shows the auto-focus priority. All checks hold at ticks 890..975 in the
+// homes, so the end state itself shows the auto-focus priority. All checks hold at ticks 835..920 in the
 // headless fixture, sampled every 5 ticks; leave margin on both sides.
 export const siegeScene: SceneDefinition = {
   id: 'siege',
   seed: 7,
   terrain: grassTerrain(MAP_W, MAP_H),
   build,
-  runTicks: 935,
+  runTicks: 880,
   initialZoom: 0.8,
   checks: [
     {

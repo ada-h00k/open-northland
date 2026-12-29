@@ -16,24 +16,11 @@ import type { AtomicEvent } from '@open-northland/data';
 import { systems } from '@open-northland/sim';
 import {
   ATTACK_EVENT_TYPE,
-  BROADSWORD_HIT_FRAME,
-  BROADSWORD_SWING_LENGTH,
   CATAPULT_SHOT_FRAME,
   CATAPULT_SHOT_LENGTH,
-  CROSSBOW_RELEASE_FRAME,
-  CROSSBOW_SHOT_LENGTH,
-  FIST_HIT_FRAME,
-  FIST_SWING_LENGTH,
-  LONG_BOW_DRAW_LENGTH,
-  LONG_BOW_RELEASE_FRAME,
-  NATION_SOLDIER_SWINGS,
-  SHORT_BOW_DRAW_LENGTH,
-  SHORT_BOW_RELEASE_FRAME,
-  SPEAR_HIT_FRAME,
-  SPEAR_SWING_LENGTH,
+  SOLDIER_SWINGS,
   SWING_CLASSES,
-  SWORD_HIT_FRAME,
-  SWORD_SWING_LENGTH,
+  SWING_NATIONS,
   soldierSwingClip,
 } from '../../combat.js';
 import {
@@ -208,20 +195,13 @@ export function buildSandboxAtomicAnimations(): readonly object[] {
       LISTEN_QUIET_PULSE_VALUE,
     ),
     ...NEED_CLIPS.map((c) => needClip(c.name, c.length, c.channel, c.frames, c.value)),
-    swingClip('viking_civilist_attack', 16, 6, WORK_DRAIN_VALUE),
-    swingClip('viking_fist_attack', FIST_SWING_LENGTH, FIST_HIT_FRAME),
-    swingClip('viking_spear_attack', SPEAR_SWING_LENGTH, SPEAR_HIT_FRAME),
-    swingClip('viking_sword_attack', SWORD_SWING_LENGTH, SWORD_HIT_FRAME),
-    swingClip('viking_broadsword_attack', BROADSWORD_SWING_LENGTH, BROADSWORD_HIT_FRAME),
-    swingClip('viking_bow_attack', SHORT_BOW_DRAW_LENGTH, SHORT_BOW_RELEASE_FRAME),
+    swingClip('viking_civilist_attack', 16, 8, WORK_DRAIN_VALUE),
     // The hunter is a civilian trade, so his shot costs him a civilian's swing.
     swingClip('viking_hunter_attack', HUNTER_BOW_DRAW_LENGTH, HUNTER_BOW_RELEASE_FRAME, WORK_DRAIN_VALUE),
     workClip('viking_hunter_harvest_cadaver', HUNTER_HARVEST_CADAVER_LENGTH),
-    swingClip('viking_bow_long_attack', LONG_BOW_DRAW_LENGTH, LONG_BOW_RELEASE_FRAME),
-    swingClip('viking_crossbow_attack', CROSSBOW_SHOT_LENGTH, CROSSBOW_RELEASE_FRAME),
-    ...Object.entries(NATION_SOLDIER_SWINGS).flatMap(([nation, swings]) =>
+    ...SWING_NATIONS.flatMap((nation) =>
       SWING_CLASSES.map((swing) =>
-        swingClip(soldierSwingClip(nation, swing), swings[swing].length, swings[swing].hit),
+        swingClip(soldierSwingClip(nation, swing), SOLDIER_SWINGS[swing].length, SOLDIER_SWINGS[swing].hit),
       ),
     ),
     // The catapult crews no body of its own: its shot clip carries only the release.
