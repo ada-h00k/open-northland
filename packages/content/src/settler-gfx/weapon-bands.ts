@@ -12,8 +12,8 @@ const SPEAR_RAMPS: Readonly<Record<number, string>> = {
 
 /** The weapon band the viking spear recipes paint, which most soldier bodies draw their spear in. */
 const WEAPON_BAND = 14;
-/** The Saracen body's spear shaft while walking and striking; its head then shares the trousers' band
- *  and keeps their colour. Standing and picking up, it draws the whole spear in {@link WEAPON_BAND}. */
+/** The Saracen body's spear shaft while walking and striking, its head in {@link WEAPON_BAND}. Standing
+ *  and picking up, it draws the whole spear there. */
 const SARACEN_SHAFT_BAND = 2;
 
 /** The band beside {@link WEAPON_BAND}: the blade of the Saracen sabre, the Saracen bow and the Egyptian

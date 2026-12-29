@@ -43,12 +43,12 @@ const STRIPES: TierRamps = [
 const band = (id: number, tiers: TierRamps): ArmorBand => ({ band: id, tiers });
 
 /** Tunic 10, sleeves and trousers 5; gloves and boots (6), weapons and shield (14, 15) keep theirs. The
- *  helmet's rim and band 9, in which the data pack draws the Frankish waistcloth and shield field, keep the
- *  team colour the random recipe gives them. */
+ *  helmet's rim and band 9, in which the data pack draws the Frankish and Byzantine waistcloth and shield
+ *  field, keep the team colour the random recipe gives them. */
 const FRANKISH_SOLDIER: ArmorLayout = { bands: [band(10, MAIN), band(5, TRIM)], team: [] };
-/** Shirt 10, sleeves 13; trousers (7, shared with the spear head), sash, boots and weapons keep theirs.
- *  The turban is drawn by the head overlay. */
-const SARACEN_SOLDIER: ArmorLayout = { bands: [band(10, MAIN), band(13, TRIM)], team: [] };
+/** Shirt 10, sleeves 13; the trousers 7 take the team colour, which the Saracen recipe gives only half of
+ *  them. Sash, boots and weapons keep theirs. The turban is drawn by the head overlay. */
+const SARACEN_SOLDIER: ArmorLayout = { bands: [band(10, MAIN), band(13, TRIM)], team: [7] };
 /** Kilt 7 and the headdress stripes 11 take the armor, the headdress 9 the team colour: the kilt is
  *  the soldier's one garment, too small alone to show the armor. */
 const EGYPTIAN_SOLDIER: ArmorLayout = { bands: [band(7, MAIN), band(11, STRIPES)], team: [9] };
@@ -59,7 +59,7 @@ const ARMOR_BY_BODY: Readonly<Record<string, ArmorLayout>> = {
   cr_hum_body_52: FRANKISH_SOLDIER,
   cr_hum_body_42: SARACEN_SOLDIER,
   // Draws its own turban (9).
-  cr_hum_body_62: { ...SARACEN_SOLDIER, team: [9] },
+  cr_hum_body_62: { ...SARACEN_SOLDIER, team: [...SARACEN_SOLDIER.team, 9] },
   cr_hum_body_78: EGYPTIAN_SOLDIER,
   cr_hum_body_79: EGYPTIAN_SOLDIER,
 };

@@ -5,6 +5,7 @@ import { venomGoodTypes, weaponLayout } from '../../src/settler-gfx/weapon-bands
 /** Head palette band ids start past the body's 16 bands. */
 const HEAD_BAND_BASE = 16;
 const TURBAN = HEAD_BAND_BASE + 6;
+const SARACEN_TROUSERS = 7;
 const SWORD_TURBAN = 9;
 
 describe('soldier armor layouts', () => {
@@ -12,7 +13,10 @@ describe('soldier armor layouts', () => {
     expect(armorLayout('cr_hum_body_52_variant35', [])?.bands.map((band) => band.band)).toEqual([10, 5]);
     expect(weaponLayout('cr_hum_body_52_variant33')?.bands).toEqual([14]);
     expect(armorLayout('cr_hum_body_50_variant6', [])).toBeUndefined();
-    expect(armorLayout('cr_hum_body_42_variant30', ['cr_hum_head_42_variant30'])?.team).toEqual([TURBAN]);
+    expect(armorLayout('cr_hum_body_42_variant30', ['cr_hum_head_42_variant30'])?.team).toEqual([
+      SARACEN_TROUSERS,
+      TURBAN,
+    ]);
     expect(armorLayout('cr_hum_body_52_variantinvalid', [])).toBeUndefined();
   });
 
@@ -41,6 +45,7 @@ describe('soldier armor layouts', () => {
 
   it("adds the head's team bands to the body's", () => {
     expect(armorLayout('cr_hum_body_62', ['cr_hum_head_42', 'cr_hum_head_43'])?.team).toEqual([
+      SARACEN_TROUSERS,
       SWORD_TURBAN,
       TURBAN,
     ]);
