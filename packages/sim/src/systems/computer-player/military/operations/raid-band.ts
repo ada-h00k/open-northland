@@ -12,8 +12,7 @@ import type { SystemContext } from '../../../context.js';
 import { walkStepModifiersOf, walkStepTicks } from '../../../movement/walk-cost.js';
 import { MILITARY_MODE } from '../../../readviews/index.js';
 import { computerProfileOf } from '../../difficulty.js';
-import { unitPoints } from '../points.js';
-import { bandCentre, walkTo } from './band.js';
+import { walkTo } from './band.js';
 import type { OperationEnv } from './lifecycle.js';
 import { nodeOfEntity } from './raid-target.js';
 
@@ -104,39 +103,15 @@ function carriesThrown(world: World, ctx: SystemContext, e: Entity): boolean {
   );
 }
 
-/** Where the band's middle man stands: ground he can walk from, which the mean of the band may not be. */
-export function leadNode(world: World, members: readonly Entity[]): HalfCellNode | null {
-  const centre = bandCentre(world, members);
-  if (centre === null) return null;
-  let lead: HalfCellNode | null = null;
-  let nearest = Number.POSITIVE_INFINITY;
-  for (const e of members) {
-    const at = nodeOfEntity(world, e);
-    if (at === null) continue;
-    const distance = nodeManhattan(at, centre);
-    if (distance >= nearest) continue;
-    lead = at;
-    nearest = distance;
-  }
-  return lead;
-}
-
-export function bandPoints({ world, ctx }: OperationEnv, members: readonly Entity[]): number {
-  let points = 0;
-  for (const e of members) points += unitPoints(world, ctx, e);
-  return points;
-}
-
-/** The band's men who are neither within `radius` of `at` nor already walking there walk on, a plain walk that
- *  stops for no fight; all of them when `everyone`. */
+/** The band's men who are neither within {@link RAID_GATHER_RADIUS_NODES} of `at` nor already walking there walk on,
+ *  a plain walk that stops for no fight; all of them when `everyone`. */
 export function walkBand(
   { world }: OperationEnv,
   members: readonly Entity[],
   at: HalfCellNode,
   everyone: boolean,
-  radius = RAID_GATHER_RADIUS_NODES,
 ): PlayerCommand[] {
-  return walkTo(world, members, at, 'moveUnit', everyone, radius);
+  return walkTo(world, members, at, 'moveUnit', everyone, RAID_GATHER_RADIUS_NODES);
 }
 
 /** The stance orders that hand the band's men back to the seat in {@link RAID_HOME_STANCE}: a man the

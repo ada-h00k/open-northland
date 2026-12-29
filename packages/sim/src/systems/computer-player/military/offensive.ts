@@ -31,7 +31,7 @@ import {
   type WaveDecision,
 } from './march/index.js';
 import { fightAgain, gatherAt, meleeCoreFor, musterAround, type Rally, rallyAt } from './muster.js';
-import { leadNode } from './operations/raid-band.js';
+import { leadNode } from './operations/band.js';
 import { abandonWave, decideDoorWave, decideWave, type WaveCall, type WaveReview } from './plan.js';
 import { raidedWaveRatio } from './raid-hold.js';
 import { strayRecallOrders } from './strays.js';

@@ -37,7 +37,7 @@ import {
 } from '../march/route.js';
 import { rallyAt } from '../muster.js';
 import { isLiveFighter } from '../points.js';
-import { gatheredAt, homeOf, walkTo } from './band.js';
+import { bandPoints, gatheredAt, homeOf, walkTo } from './band.js';
 import {
   believedAreaDefence,
   friendPointsIn,
@@ -49,7 +49,6 @@ import {
 } from './hold-area.js';
 import {
   areaOf,
-  bandPoints,
   draft,
   HOLD_GATHER_RADIUS_NODES,
   HOLD_HOME_FLOOR_MEN,
@@ -206,11 +205,10 @@ function withdraw(env: OperationEnv, op: HoldOperation, reason: OperationEndReas
   ];
 }
 
-/** What a decision finds about a band: why it must turn back, if it must, the men sent after it, and whether
- *  it is strong enough for the area with its towers' men and the friends standing there. */
+/** What a decision finds about a band: why it must turn back, if it must, and whether it is strong enough for the
+ *  area with its towers' men and the friends standing there. */
 interface BandJudgement {
   readonly reason: OperationEndReason | null;
-  readonly commands: readonly PlayerCommand[];
   readonly strongEnough: boolean;
   /** The points it believes defend the area. */
   readonly defence: number;
@@ -227,7 +225,6 @@ interface BandJudgement {
 function reinforceAndJudge(env: OperationEnv, op: HoldOperation, free: Entity[]): BandJudgement {
   const ends = (reason: OperationEndReason): BandJudgement => ({
     reason,
-    commands: [],
     strongEnough: false,
     defence: 0,
   });
@@ -239,7 +236,6 @@ function reinforceAndJudge(env: OperationEnv, op: HoldOperation, free: Entity[])
   const defence = believedAreaDefence(env.world, env.ctx, env.seat, area, rivalsPaid(env));
   let points =
     bandPoints(env, op.members) + fortPoints(env) + friendPointsIn(env.world, env.ctx, env.seat, area);
-  const commands: PlayerCommand[] = [];
   const spare = spareMen(env, free, homeFloor);
   const wanting = !reaches(points, defence, edge);
   const tips = wanting && reaches(points + bandPoints(env, spare), defence, edge);
@@ -252,7 +248,6 @@ function reinforceAndJudge(env: OperationEnv, op: HoldOperation, free: Entity[])
   const beaten = outmatched !== null && faced > 0 && reaches(faced, points, outmatched);
   return {
     reason: beaten ? 'outmatched' : null,
-    commands,
     strongEnough: reaches(points, defence, edge),
     defence,
   };
@@ -282,26 +277,26 @@ function step(env: OperationEnv, op: HoldOperation, free: Entity[]): readonly Pl
     }
     case 'moving': {
       const judged = reinforceAndJudge(env, op, free);
-      if (judged.reason !== null) return [...judged.commands, ...withdraw(env, op, judged.reason)];
+      if (judged.reason !== null) return withdraw(env, op, judged.reason);
       // Too few left to take anything, while the band keeps the next one from forming.
-      if (op.members.length < HOLD_SURE_MEN) return [...judged.commands, ...withdraw(env, op, 'losses')];
+      if (op.members.length < HOLD_SURE_MEN) return withdraw(env, op, 'losses');
       const peace = tick < seatPeaceEndTick(world, env.seat);
       const formed = staged(world, op) || tick - op.since >= HOLD_MARCH_TIMEOUT_TICKS;
       if (!peace && formed && judged.strongEnough) {
         const post = postOf(terrain, areaOf(op), terrain.componentOf(env.home));
-        if (post === null) return [...judged.commands, ...withdraw(env, op, 'targetLost')];
+        if (post === null) return withdraw(env, op, 'targetLost');
         op.post = post;
         enter(op, 'acting', tick);
-        return [...judged.commands, ...goIn(env, op, op.members)];
+        return goIn(env, op, op.members);
       }
       const stage = terrain.nodeAtClamped(op.post.hx, op.post.hy);
-      return [...judged.commands, ...march(env, op, stage)];
+      return march(env, op, stage);
     }
     case 'acting': {
       const judged = reinforceAndJudge(env, op, free);
-      if (judged.reason !== null) return [...judged.commands, ...withdraw(env, op, judged.reason)];
+      if (judged.reason !== null) return withdraw(env, op, judged.reason);
       const camping = judged.defence > 0 && drivenOut(env, op) ? camp(env, op) : null;
-      return [...judged.commands, ...(camping ?? standGround(env, op))];
+      return camping ?? standGround(env, op);
     }
     case 'withdrawing': {
       if (

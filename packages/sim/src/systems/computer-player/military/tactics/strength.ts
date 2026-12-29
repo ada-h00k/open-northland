@@ -62,6 +62,8 @@ export function standing(ours: Strength, theirs: Strength, fire: number, theirFi
   return Math.floor((worth * PERMILLE) / (PERMILLE + 2 * permilleOf(theirFire, theirs.striking)));
 }
 
-function permilleOf(part: number, whole: number): number {
+/** `part` in permille of `whole`, up to {@link MOST_PERMILLE}: both integers, so the quotient floors alike
+ *  everywhere. */
+export function permilleOf(part: number, whole: number): number {
   return Math.min(MOST_PERMILLE, Math.floor((PERMILLE * part) / Math.max(1, whole)));
 }

@@ -181,7 +181,7 @@ describe('the call-up as the peace ends', () => {
 
   it('takes the share of its people its plan names, and only a few of a seat that makes no weapons', () => {
     const { men, orders } = called(true, PEACE_UNTIL);
-    expect(men).toBe(Math.floor((MEN * (orders.callUp?.atPeaceEndPct ?? 0)) / 100));
+    expect(men).toBe(Math.floor((MEN * (orders.callUpPct ?? 0)) / 100));
     const few = called(true, PEACE_UNTIL - ARMY_FLOOR_LEAD_TICKS).men;
     expect(few).toBeLessThan(men);
     expect(called(false, PEACE_UNTIL).men).toBe(few);

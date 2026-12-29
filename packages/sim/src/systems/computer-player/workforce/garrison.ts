@@ -95,23 +95,26 @@ export const ARMY_FLOOR_LEAD_TICKS = BARRACKS_STANDS_BEFORE_TICKS;
  *  army floor's to meet. */
 const CALL_UP_LEAD_TICKS = minutesToTicks(6);
 
-/** The most soldiers a seat calls up per hundred civilians (authored). */
+/** The soldiers a seat calls up more per hundred civilians every ten minutes past its peace, and the most of them
+ *  (authored on what was measured: half an hour past it a seat had 57 of 100 grown men under arms, with half as many
+ *  weapons again in store). */
+const CALLED_PCT_PER_TEN_MINUTES = 8;
 const MOST_CALLED_PCT = 60;
 const PERCENT = 100;
 
 /** The soldiers a seat of `civilians` calls up from {@link CALL_UP_LEAD_TICKS} before the end of its peace on,
- *  by its military plan (`callUp`); 0 before that, and while no shop of its makes weapons: such a seat would
+ *  by its military plan (`callUpPct`); 0 before that, and while no shop of its makes weapons: such a seat would
  *  drill its people to fight with their fists. */
 function calledArmy(world: World, ctx: SystemContext, player: number, civilians: number): number {
-  const { callUp } = militaryOrdersOf(world, player);
-  if (callUp === null || !callsUp(world, ctx, player) || !weaponShopStands(world, ctx, player)) return 0;
+  const { callUpPct } = militaryOrdersOf(world, player);
+  if (callUpPct === null || !callsUp(world, ctx, player) || !weaponShopStands(world, ctx, player)) return 0;
   const past = Math.max(0, ctx.tick - peaceDeadlineTick(world, player));
-  const grown = Math.floor((callUp.perTenMinutesPct * past) / minutesToTicks(10));
-  return Math.floor((civilians * Math.min(MOST_CALLED_PCT, callUp.atPeaceEndPct + grown)) / PERCENT);
+  const grown = Math.floor((CALLED_PCT_PER_TEN_MINUTES * past) / minutesToTicks(10));
+  return Math.floor((civilians * Math.min(MOST_CALLED_PCT, callUpPct + grown)) / PERCENT);
 }
 
 function callsUp(world: World, ctx: SystemContext, player: number): boolean {
-  if (militaryOrdersOf(world, player).callUp === null) return false;
+  if (militaryOrdersOf(world, player).callUpPct === null) return false;
   return ctx.tick >= peaceDeadlineTick(world, player) - CALL_UP_LEAD_TICKS;
 }
 

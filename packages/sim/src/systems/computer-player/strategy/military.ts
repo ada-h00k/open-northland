@@ -65,17 +65,6 @@ const RARE_RAIDS: RaidCadence = {
   delayMaxTicks: minutes(60),
 };
 
-/**
- * The soldiers a seat keeps per hundred of its civilians as its peace ends, and how many more every ten minutes
- * past it (`workforce/garrison.ts`). Authored on what was measured: at the end of an hour's peace a seat of 75
- * grown men had 13 under arms, half an hour on 57 of 100, and through that half hour half as many weapons again
- * lay in store.
- */
-export interface CallUp {
-  readonly atPeaceEndPct: number;
-  readonly perTenMinutesPct: number;
-}
-
 /** What a plan changes about the army, owner ruling for the direction, authored for the figures. */
 export interface PlanTuning {
   /** The seat turns to the attack once own points reach this share of the target owner's believed points; the
@@ -86,10 +75,10 @@ export interface PlanTuning {
   readonly assaultPrice: Share;
   /** The fewest men a hard seat's wave sets out with; the lower levels' go from {@link WAVE_MIN_SOLDIERS}. */
   readonly waveMen: number;
-  /** Multiplies the difficulty's army floor share. */
-  readonly floorShare: Share;
-  /** The army a hard seat calls up as its peace runs out, while it has arms for it. */
-  readonly callUp: CallUp;
+  /** The soldiers a hard seat keeps per hundred of its civilians as its peace ends, while it has arms for them
+   *  (`workforce/garrison.ts`). Authored on what was measured: at the end of an hour's peace a seat of 75 grown men
+   *  had 13 under arms. */
+  readonly callUpPct: number;
   /** Of the difficulty's army cap, the part a seat that drafts to its cap drafts to. */
   readonly draftCapShare: Share;
   /** What the tower ring's defence wants divide by, in percent: below 100 rings more towers
@@ -113,8 +102,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     // Measured: more waves a match, the first of them earlier, at an even score.
     assaultPrice: { num: 2, den: 1 },
     waveMen: 18,
-    floorShare: WHOLE,
-    callUp: { atPeaceEndPct: 25, perTenMinutesPct: 8 },
+    callUpPct: 25,
     draftCapShare: WHOLE,
     towerWantDivisorPct: 120,
     raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(6), delayMaxTicks: minutes(12) },
@@ -123,8 +111,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     launchRatio: { num: 3, den: 2 },
     assaultPrice: WHOLE,
     waveMen: 40,
-    floorShare: WHOLE,
-    callUp: { atPeaceEndPct: 17, perTenMinutesPct: 8 },
+    callUpPct: 17,
     draftCapShare: { num: 4, den: 5 },
     towerWantDivisorPct: 80,
     raidCadence: { seatChancePct: 75, delayMinTicks: minutes(10), delayMaxTicks: minutes(20) },
@@ -133,8 +120,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     launchRatio: WHOLE,
     assaultPrice: WHOLE,
     waveMen: 18,
-    floorShare: WHOLE,
-    callUp: { atPeaceEndPct: 20, perTenMinutesPct: 8 },
+    callUpPct: 20,
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
     raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(2), delayMaxTicks: minutes(5) },
@@ -143,8 +129,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     launchRatio: WHOLE,
     assaultPrice: WHOLE,
     waveMen: 24,
-    floorShare: WHOLE,
-    callUp: { atPeaceEndPct: 20, perTenMinutesPct: 8 },
+    callUpPct: 20,
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
     raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(8), delayMaxTicks: minutes(16) },
@@ -504,8 +489,8 @@ export interface MilitaryOrders {
   readonly hold: HoldTuning | null;
   /** Multiplies the difficulty's army floor share. */
   readonly floorShare: Share;
-  /** The army the seat calls up as its peace runs out; null calls nobody. */
-  readonly callUp: CallUp | null;
+  /** The soldiers the seat calls up per hundred civilians as its peace runs out; null calls nobody. */
+  readonly callUpPct: number | null;
   /** Of the difficulty's army cap, the part a seat that drafts to its cap drafts to. */
   readonly draftCapShare: Share;
   /** For the build order's tower lanes: what their defence wants divide by, in percent (`PlanTuning`). */
@@ -528,7 +513,7 @@ const UNDECIDED: MilitaryOrders = {
   raidCadence: RARE_RAIDS,
   hold: null,
   floorShare: WHOLE,
-  callUp: null,
+  callUpPct: null,
   draftCapShare: WHOLE,
   towerWantDivisorPct: PLAN_TUNING.balanced.towerWantDivisorPct,
   callsGatherers: false,
@@ -559,7 +544,7 @@ function lowerLevelOrders(plan: MilitaryPlan, orders: MilitaryOrders): MilitaryO
     waveMen: WAVE_MIN_SOLDIERS,
     raidCadence,
     floorShare,
-    callUp: null,
+    callUpPct: null,
   };
 }
 
@@ -600,8 +585,8 @@ export function ordersFor(
     raidCadence: tuning.raidCadence,
     raidsRecalled: !raidsAllowed && !(flankSeat && !evidence.includes('outmatched')),
     hold: holdsIn(plan, posture, evidence) ? HOLD_TUNING[plan] : null,
-    floorShare: holdHome ? shareTimes(tuning.floorShare, HOLD_FLOOR_SHARE) : tuning.floorShare,
-    callUp: tuning.callUp,
+    floorShare: holdHome ? HOLD_FLOOR_SHARE : WHOLE,
+    callUpPct: tuning.callUpPct,
     draftCapShare: tuning.draftCapShare,
     towerWantDivisorPct: tuning.towerWantDivisorPct,
     callsGatherers: posture === 'prepare' && evidence.includes('forecastThreat'),

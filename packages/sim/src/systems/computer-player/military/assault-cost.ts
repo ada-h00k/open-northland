@@ -31,6 +31,7 @@ import type { Share } from '../difficulty.js';
 import { believedBuildings, rememberedBuildings, rememberedFighterPeak } from '../knowledge/intel/index.js';
 import { ownArmyPoints, reckonedArmy } from './enemy-strength.js';
 import { meanBodyDamage, postedBowRate, razeRate, unitPoints } from './points.js';
+import { permilleOf } from './tactics/strength.js';
 
 // What storming a town costs a wave. Its soldiers fight by the square law the points are made for
 // (`points.ts`), all of its houses in reach shooting on meanwhile, and then the houses fall one after another. So
@@ -83,10 +84,6 @@ const FIELD_FIGHT_PERMILLE = Math.floor((PERMILLE * FIELD_FIGHT_TICKS) / TICKS_P
  *  and the part of its men who are archers (authored). */
 const TOWER_CREW = 5;
 const ARCHERS_PCT = 40;
-
-/** The ceiling of a ratio, far past any assault a seat sets out on: the product of two stays an exact
- *  integer. */
-const MOST_PERMILLE = 10_000_000;
 
 /** How far a wave spreads round its way and its target, in map points (authored): a stronghold that reaches
  *  no farther than the edge of it still shoots at it. */
@@ -279,10 +276,4 @@ function shootsOnTheWay(house: Stronghold, from: HalfCellNode, target: HalfCellN
     along <= 0 ? 0 : along >= length ? span : Math.trunc((span * along) / length);
   const nearest = { hx: from.hx + part(dx), hy: from.hy + part(dy) };
   return hexDistance(house.at, nearest) <= house.reach + ASSAULT_SPREAD_HEX;
-}
-
-/** `part` in permille of `whole`, up to {@link MOST_PERMILLE}: both integers, so the quotient floors
- *  exactly. */
-function permilleOf(part: number, whole: number): number {
-  return Math.min(MOST_PERMILLE, Math.floor((PERMILLE * part) / Math.max(1, whole)));
 }

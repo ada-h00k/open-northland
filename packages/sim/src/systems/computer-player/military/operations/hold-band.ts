@@ -28,12 +28,6 @@ export function reaches(a: number, b: number, share: Share): boolean {
   return a * share.den >= b * share.num;
 }
 
-export function bandPoints(env: OperationEnv, members: readonly Entity[]): number {
-  let points = 0;
-  for (const e of members) points += unitPoints(env.world, env.ctx, e);
-  return points;
-}
-
 export function areaOf(op: HoldOperation): IntentArea {
   return { point: { hx: op.target.hx, hy: op.target.hy }, range: op.range };
 }

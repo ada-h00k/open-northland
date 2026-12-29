@@ -12,7 +12,7 @@ import { moduleBeatDue } from '../../../ai-shared/cadence.js';
 import { isRangedFighter } from '../../../ai-shared/military/census.js';
 import { stanceOrder } from '../../../ai-shared/military/stance.js';
 import { WAVE_MIN_SOLDIERS } from '../muster.js';
-import { bandCentre, gatheredAt, homeOf, isAlive, readyAtHome } from './band.js';
+import { bandCentre, bandPoints, gatheredAt, homeOf, isAlive, readyAtHome } from './band.js';
 import { enter, type OperationEnv } from './lifecycle.js';
 import {
   alarmedHouseNear,
@@ -23,7 +23,6 @@ import {
   underFire,
 } from './plain-raid-target.js';
 import {
-  bandPoints,
   homeStance,
   RAID_BAND_MEN,
   RAID_FORM_TIMEOUT_TICKS,

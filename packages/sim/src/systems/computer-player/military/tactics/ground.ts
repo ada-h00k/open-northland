@@ -2,6 +2,7 @@ import { MoveGoal, PlayerOrder } from '../../../../components/index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { hexDistance } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
+import { bodiesOf } from '../../../ai-shared/military/bodies.js';
 import type { EnemyArmy } from '../../../ai-shared/military/defence/index.js';
 import type { SystemContext } from '../../../context.js';
 import { entityNode } from '../../../spatial/nodes.js';
@@ -78,22 +79,14 @@ export function groundFor(
   return (bestOf(grounds) ?? near)?.node ?? held;
 }
 
-/** The edge of the squares {@link heldGround} counts men in (authored): a formed band's width. */
-const HELD_SQUARE_NODES = 16;
-
-/** The place most of `men` stand at or walk to: the node of the lowest of them in the fullest square. */
+/** The place most of `men` stand at or walk to. */
 function heldGround(world: World, terrain: TerrainGraph, men: readonly Entity[]): NodeId {
-  const squares = new Map<string, { count: number; node: NodeId }>();
-  let best: { count: number; node: NodeId } | null = null;
-  for (const e of men) {
-    const node = headingOf(world, terrain, e);
-    const key = `${Math.floor(terrain.xOf(node) / HELD_SQUARE_NODES)},${Math.floor(terrain.yOf(node) / HELD_SQUARE_NODES)}`;
-    const held = squares.get(key) ?? { count: 0, node };
-    held.count++;
-    squares.set(key, held);
-    if (best === null || held.count > best.count) best = held;
-  }
-  return best?.node ?? (0 as NodeId);
+  const headed = men.map((entity) => {
+    const node = headingOf(world, terrain, entity);
+    return { entity, x: terrain.xOf(node), y: terrain.yOf(node) };
+  });
+  const [main] = bodiesOf(headed);
+  return main === undefined ? (0 as NodeId) : terrain.nodeAt(main.centre.hx, main.centre.hy);
 }
 
 /** Where `e` walks on an order, else where he stands. */

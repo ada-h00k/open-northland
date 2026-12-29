@@ -13,11 +13,10 @@ import { isTravelling } from '../../../movement/nav-state.js';
 import { MILITARY_MODE } from '../../../readviews/index.js';
 import { computerProfileOf, type Share } from '../../difficulty.js';
 import { militaryDeadlineTick } from '../deadline.js';
-import { gatheredAt, homeOf, readyAtHome, walkTo } from './band.js';
+import { bandPoints, gatheredAt, homeOf, readyAtHome, walkTo } from './band.js';
 import { friendHoldsArea, insideArea, postOf, sightedAreaDefence } from './hold-area.js';
 import {
   areaOf,
-  bandPoints,
   draft,
   HOLD_GATHER_RADIUS_NODES,
   HOLD_HOME_FLOOR_MEN,

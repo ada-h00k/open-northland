@@ -391,7 +391,7 @@ function runWorkforce(
   const armyCore = claimArmyCore(world, ctx, player, force, arms, profile, civilians, {
     men: upperReserve(reserve.reserved, reserveCap, callsHands ? 0 : builderFloor),
     builderJob,
-    gatherers: militaryOrdersOf(world, player).callUp === null ? [] : gatherers,
+    gatherers: militaryOrdersOf(world, player).callUpPct === null ? [] : gatherers,
   });
   // The standing buildings' target crews and the gatherers the reached entries count come before the rest of
   // the army floor (authored): both are bounded by what stands, so a seat staffs every building it raised

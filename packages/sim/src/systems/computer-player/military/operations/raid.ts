@@ -1,14 +1,10 @@
 import {
   AttackOrder,
   aiControlEntity,
-  Building,
   ComputerOperations,
   ComputerStrategy,
-  DefenceMode,
-  diplomacyStance,
   Engagement,
   type OperationEndReason,
-  Owner,
   type RaidOperation,
   WaveMarch,
 } from '../../../../components/index.js';
@@ -18,13 +14,10 @@ import { Rng } from '../../../../core/rng.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance, nodeManhattan } from '../../../../nav/halfcell.js';
 import { moduleBeatDue } from '../../../ai-shared/cadence.js';
-import { threatWatchNodes } from '../../../ai-shared/military/defence/threat.js';
-import { wallDistanceWithin } from '../../../ai-shared/military/defence/walls.js';
 import { stanceOrder } from '../../../ai-shared/military/stance.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { isTravelling } from '../../../movement/nav-state.js';
-import { houseNationOf } from '../../../readviews/index.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import { seatBarracksOf } from '../../base.js';
 import { computerProfileOf } from '../../difficulty.js';
@@ -33,17 +26,16 @@ import type { RaidCadence } from '../../strategy/military.js';
 import { seatNationLean } from '../../strategy/nation-lean.js';
 import { GATHER_TOWN_CLEARANCE_HEX } from '../march/route.js';
 import { lightlyRaided } from '../raid-hold.js';
-import { gatheredAt, homeOf, isAlive, readyAtHome } from './band.js';
+import { bandPoints, gatheredAt, homeOf, isAlive, leadNode, readyAtHome } from './band.js';
 import { enter, NEVER_READY, type OperationEnv, type OperationHandler } from './lifecycle.js';
 import { openPlainRaid, stepPlainRaid } from './plain-raid.js';
+import { alarmedHouseNear } from './plain-raid-target.js';
 import {
-  bandPoints,
   chooseRaiders,
   endPassiveStance,
   fitToRaid,
   homeStance,
   hurtOnRaid,
-  leadNode,
   RAID_BAND_MEN,
   RAID_FORM_TIMEOUT_TICKS,
   RAID_GATHER_RADIUS_NODES,
@@ -187,7 +179,7 @@ function recallReason({ ctx, orders }: OperationEnv, op: RaidOperation): Operati
  *  ({@link outweighed}), or an alarmed enemy house it sees with the band in its reach. */
 function answerTo(env: OperationEnv, sight: RaidSight, band: RaidBand): OperationEndReason | null {
   if (outweighed(sight, band, RAID_ANSWER_RADIUS_HEX)) return 'outmatched';
-  return alarmedHouseNear(env, band.at) ? 'defenceMode' : null;
+  return alarmedHouseNear(env.world, env.ctx, env.seat, band.at) ? 'defenceMode' : null;
 }
 
 /** Whether the enemy fighters it sees within `radius` map points of the band come to more than
@@ -202,21 +194,6 @@ function pointsAbout({ fighters }: RaidSight, at: HalfCellNode, radius: number):
   let points = 0;
   for (const f of fighters) if (hexDistance(f.at, at) <= radius) points += f.points;
   return points;
-}
-
-/** Whether `seat` sees an enemy building in defence mode with `centre` in the reach of its bows, reckoned from
- *  the walls: a band that shows itself stands a step out of it on purpose. Costs the buildings in defence
- *  mode. */
-function alarmedHouseNear({ world, ctx, terrain, seat }: OperationEnv, centre: HalfCellNode): boolean {
-  for (const e of world.query(DefenceMode, Owner)) {
-    const other = world.get(e, Owner).player;
-    if (other === seat || diplomacyStance(world, seat, other) !== 'enemy') continue;
-    const node = anchorNodeOf(world, e);
-    if (node === null || !playerSeesNode(ctx.fog, seat, node.hx, node.hy)) continue;
-    const bow = threatWatchNodes(ctx, houseNationOf(ctx.content, world.get(e, Building)));
-    if (wallDistanceWithin(world, ctx, terrain, e, bow, centre.hx, centre.hy) !== null) return true;
-  }
-  return false;
 }
 
 /** Whether `at` lies past the ground an enemy town's men follow a raider to, as far as the seat knows their

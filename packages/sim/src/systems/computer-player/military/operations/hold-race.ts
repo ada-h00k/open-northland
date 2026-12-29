@@ -4,15 +4,13 @@ import type { SystemContext } from '../../../context.js';
 import type { MissionScript } from '../../../missions/script.js';
 import { type HoldReward, seatMapIntentOf } from '../../knowledge/map-intent/index.js';
 
-// How far the race for the area has run: the rewards of holding it the seat was paid itself, and those it
-// knows went to its rivals. A map that pays one side arms the others against it, so a seat tells a rival's
-// reward by its own reinforcements arriving, as a player does; it never reads whose reward it was.
+// How far the race for the area has run: the rewards of holding it the seat knows went to its rivals. A map that
+// pays one side arms the others against it, so a seat tells a rival's reward by its own reinforcements arriving,
+// as a player does; it never reads whose reward it was.
 
 /** The rewards of holding the area handed out so far, as one seat knows them. */
 export interface HoldRace {
   readonly reward: HoldReward;
-  /** The rewards paid to the seat itself. */
-  readonly own: number;
   /** The rewards paid to rivals, all of them together: no rival has more. */
   readonly rivals: number;
 }
@@ -20,8 +18,6 @@ export interface HoldRace {
 /** The missions of a script one seat reads its race from, by mission index. */
 interface RaceMissions {
   readonly reward: HoldReward;
-  /** The seat's own reward; null for a seat the map pays none, which only denies it to the others. */
-  readonly own: number | null;
   /** Per rival's reward, the missions it switches on that send the seat men. */
   readonly reinforcements: ReadonlyMap<number, readonly number[]>;
 }
@@ -41,7 +37,7 @@ export function holdRaceOf(world: World, ctx: SystemContext, seat: number): Hold
   }
   let rivals = 0;
   for (const mission of told) rivals += fired(mission);
-  return { reward: missions.reward, own: missions.own === null ? 0 : fired(missions.own), rivals };
+  return { reward: missions.reward, rivals };
 }
 
 function raceMissionsOf(ctx: SystemContext, seat: number): RaceMissions | null {
@@ -61,8 +57,7 @@ function raceMissionsOf(ctx: SystemContext, seat: number): RaceMissions | null {
 }
 
 function readRaceMissions(ctx: SystemContext, script: MissionScript, seat: number): RaceMissions | null {
-  const own = rewardOf(ctx, seat);
-  let reward = own?.reward ?? null;
+  let reward = rewardOf(ctx, seat)?.reward ?? null;
   const reinforcements = new Map<number, readonly number[]>();
   for (let rival = 0; rival < MAX_PLAYERS; rival++) {
     const rewarded = rival === seat ? null : rewardOf(ctx, rival);
@@ -75,7 +70,7 @@ function readRaceMissions(ctx: SystemContext, script: MissionScript, seat: numbe
     }
     reinforcements.set(rival, sent);
   }
-  return reward === null ? null : { reward, own: own?.mission ?? null, reinforcements };
+  return reward === null ? null : { reward, reinforcements };
 }
 
 function rewardOf(ctx: SystemContext, seat: number): { mission: number; reward: HoldReward } | null {

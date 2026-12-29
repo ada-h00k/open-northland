@@ -5,6 +5,7 @@ import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
 import { spokenFor } from '../../../ai-shared/military/errand.js';
 import { isTravelling } from '../../../movement/nav-state.js';
 import { entityNode } from '../../../spatial/nodes.js';
+import { unitPoints } from '../points.js';
 import type { OperationEnv } from './lifecycle.js';
 import { nodeOfEntity } from './raid-target.js';
 
@@ -36,6 +37,23 @@ export function bandCentre(world: World, members: readonly Entity[]): HalfCellNo
     count++;
   }
   return count === 0 ? null : { hx: Math.floor(hx / count), hy: Math.floor(hy / count) };
+}
+
+/** Where the band's middle man stands: ground he can walk from, which the mean of the band may not be. */
+export function leadNode(world: World, members: readonly Entity[]): HalfCellNode | null {
+  const centre = bandCentre(world, members);
+  if (centre === null) return null;
+  let lead: HalfCellNode | null = null;
+  let nearest = Number.POSITIVE_INFINITY;
+  for (const e of members) {
+    const at = nodeOfEntity(world, e);
+    if (at === null) continue;
+    const distance = nodeManhattan(at, centre);
+    if (distance >= nearest) continue;
+    lead = at;
+    nearest = distance;
+  }
+  return lead;
 }
 
 /** Whether every man of the band stands within `radius` half-cell nodes of `at`. */
@@ -76,4 +94,11 @@ export function walkTo(
 export function homeOf(env: OperationEnv): HalfCellNode {
   const { x, y } = env.terrain.coordsOf(env.home);
   return { hx: x, hy: y };
+}
+
+/** What `members` are worth in a fight together. */
+export function bandPoints({ world, ctx }: OperationEnv, members: readonly Entity[]): number {
+  let points = 0;
+  for (const e of members) points += unitPoints(world, ctx, e);
+  return points;
 }
