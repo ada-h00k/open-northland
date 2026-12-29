@@ -119,6 +119,7 @@ export {
   type FiringPostLookup,
   type HolyFireBinding,
   type HolyFireLookup,
+  type HolyFirePoint,
   type InHouseProgramLookup,
   indoorHouseOf,
   isIndoorSettler,

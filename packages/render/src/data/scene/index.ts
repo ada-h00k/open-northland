@@ -28,7 +28,12 @@ export type {
   SpriteState,
   VehicleDrawTask,
 } from './draw-item.js';
-export { type HolyFireBinding, type HolyFireLookup, holyFireOverlays } from './holy-fire.js';
+export {
+  type HolyFireBinding,
+  type HolyFireLookup,
+  type HolyFirePoint,
+  holyFireOverlays,
+} from './holy-fire.js';
 export type { InHouseProgramLookup } from './in-house.js';
 export { palisadeLayoutOf } from './palisades/connections.js';
 export { palisadeColumnShiftX } from './palisades/stagger.js';

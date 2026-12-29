@@ -177,6 +177,9 @@ The pack's goods differ from the original's too:
   `wrath_of_set` (good 82) by action 99, a clip of 1500 ticks. That good never lies on a shelf: it charges the house. The
   house waits for the good's discovery, by a druid with 40 works (`needforgood 82 40 57`, `jobEnablesGood 30
   82`). A charge asks nothing more of its makers, so any priest works there and the school has no course in it.
+- A house record may carry `GfxEternalFirePoint <level> <x> <y>` lines, a key of the pack's own. The
+  temples' moving fire burns there on any house, as long as it stands: in the bowls at the door of the
+  pyramid and beside the Egyptian druid's third hut.
 - Five workshop levels belong to one nation each: the Saracen tailor's third (house type 63), the Egyptian
   druid's hut's third (64), the Frankish smithy's third (65) and brewery's second (66), and the Byzantine
   mint's second (67). Each has three craftsmen and a `logicproductionbonustenths <tenths> [<good> ...]`, tenths

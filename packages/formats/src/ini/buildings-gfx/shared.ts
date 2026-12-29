@@ -34,6 +34,7 @@ const LEVEL_KEYS: ReadonlySet<string> = new Set([
   'GfxSmokePoint',
   'GfxFirePoint',
   'GfxHolyFirePoint',
+  'GfxEternalFirePoint',
   'gfxoverlaylandscape',
   'gfxsoldierflagpoint',
 ]);

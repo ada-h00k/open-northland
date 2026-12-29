@@ -217,8 +217,9 @@ export function extractBuildingSoldierFlagPoints(
   return extractHousePoints(sections, src, 'gfxsoldierflagpoint');
 }
 
-/** Extracts every `GfxHolyFirePoint <level> <x> <y>` in file order. Repeated points at one level are
- * distinct flame anchors and must not use the singular flag-point extractor's last-wins policy. */
+/** Extracts every `GfxHolyFirePoint <level> <x> <y>` and, after a record's own, every
+ * `GfxEternalFirePoint`, in file order. Repeated points at one level are distinct flame anchors and must
+ * not use the singular flag-point extractor's last-wins policy. */
 export function extractBuildingHolyFirePoints(
   sections: readonly RuleSection[],
   src: SourceRef,
@@ -228,7 +229,8 @@ export function extractBuildingHolyFirePoints(
     if (!Number.isFinite(tribeType)) continue;
     const editName = getStr(rec, 'EditName');
     if (editName === undefined) continue;
-    for (const p of findProps(rec, 'GfxHolyFirePoint')) {
+    const eternal = findProps(rec, 'GfxEternalFirePoint');
+    for (const p of [...findProps(rec, 'GfxHolyFirePoint'), ...eternal]) {
       const [level, x, y] = p.values.map((v) => Number.parseInt(v, 10));
       if (level === undefined || x === undefined || y === undefined) continue;
       if ([level, x, y].some((n) => Number.isNaN(n))) continue;
@@ -242,6 +244,7 @@ export function extractBuildingHolyFirePoints(
           editName,
           x,
           y,
+          ...(eternal.includes(p) ? { eternal: true } : {}),
           source: makeSource(src, 'GfxHouse'),
         }),
       );

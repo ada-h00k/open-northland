@@ -4,9 +4,16 @@ import { readNumField } from '../snapshot/index.js';
 import type { InHouseOverlay } from './in-house.js';
 import { readBuildingLook } from './snapshot-readers/index.js';
 
+export interface HolyFirePoint {
+  readonly x: number;
+  readonly y: number;
+  /** It burns as long as the finished house stands, whatever lights the house's other fires. */
+  readonly eternal?: true;
+}
+
 export interface HolyFireBinding {
   readonly name: string;
-  readonly points: readonly { readonly x: number; readonly y: number }[];
+  readonly points: readonly HolyFirePoint[];
   /** The fire of a prayer site: it burns from the day the building stands, with no oil delivered to it,
    *  a temple's only while it blesses. */
   readonly perpetual: boolean;
@@ -16,9 +23,9 @@ export interface HolyFireBinding {
  *  row of the stage that level stands at. */
 export type HolyFireLookup = (look: number, level: number) => HolyFireBinding | undefined;
 
-/** The looping flames a visible finished home or prayer site stages this frame. A home's fire needs oil
- * already delivered; a temple's burns while it blesses, the headquarters' always, and that of a house that
- * calls sandstorms while it holds a charge. */
+/** The looping flames a visible finished house stages this frame. A home's fire needs oil already
+ * delivered; a temple's burns while it blesses, the headquarters' always, and that of a house that calls
+ * sandstorms while it holds a charge. An eternal point asks for none of these. */
 export function holyFireOverlays(
   snapshot: WorldSnapshot,
   building: number,
@@ -44,8 +51,9 @@ export function holyFireOverlays(
   const lit = binding.perpetual
     ? templeFireBurns(components)
     : 'StormCharge' in components || (homeQualityView(snapshot, building)?.piety ?? 0) > 0;
-  if (!lit) return [];
-  return binding.points.map((point) => ({ name: binding.name, dx: point.x, dy: point.y }));
+  return binding.points
+    .filter((point) => lit || point.eternal)
+    .map((point) => ({ name: binding.name, dx: point.x, dy: point.y }));
 }
 
 /** Whether the fire of a temple burns (its `TempleFire.burning`). The headquarters, on which the sim keeps

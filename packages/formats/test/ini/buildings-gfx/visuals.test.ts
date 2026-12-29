@@ -257,6 +257,24 @@ GfxHolyFirePoint 1 99 99
       // Level 1 has no LogicType row in this fixture, so the orphan anchor is omitted.
     ]);
   });
+
+  it("marks the data pack's own fire that always burns, after the record's other flames", () => {
+    const points = extractBuildingHolyFirePoints(
+      parseIniSections(`[GfxHouse]
+EditName "egypt pyramid"
+LogicTribeType 5
+LogicType 0 69
+GfxEternalFirePoint 0 -72 1
+GfxHolyFirePoint 0 46 -149
+`),
+      src,
+    );
+
+    expect(points.map(({ x, y, eternal }) => ({ x, y, eternal }))).toEqual([
+      { x: 46, y: -149, eternal: undefined },
+      { x: -72, y: 1, eternal: true },
+    ]);
+  });
 });
 
 // Mirrors DataCnmd/budynki12/houses/houses.ini for the bob join: a `[GfxHouse]` record pairs a per-level

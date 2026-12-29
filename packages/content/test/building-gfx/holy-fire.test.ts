@@ -8,6 +8,7 @@ const VIKING = 1;
 const HOME = 4;
 const HQ = 1;
 const TEMPLE = 37;
+const HUT = 36;
 /** The rung of the home's type in its upgrade chain: its look's first stage stands at this level. */
 const HOME_RUNG = 2;
 
@@ -18,6 +19,7 @@ const ir: ContentIr = {
     { tribeId: VIKING, typeId: HQ, level: 0, editName: 'viking headquarters', x: -63, y: 16 },
     { tribeId: VIKING, typeId: HQ, level: 0, editName: 'viking headquarters house', x: 19, y: 66 },
     { tribeId: VIKING, typeId: TEMPLE, level: 0, editName: 'viking temple', x: 5, y: 20 },
+    { tribeId: VIKING, typeId: HUT, level: 0, editName: 'viking hut', x: 3, y: 9, eternal: true },
   ],
   buildings: [
     { typeId: HOME, id: 'home_level_02', kind: 'home' },
@@ -34,12 +36,13 @@ const source = (typeId: number, editName: string, stageLevels: number[], level =
 });
 
 describe('holyFireLookup', () => {
-  const [HOME_LOOK, HQ_LOOK, HALL_LOOK, TEMPLE_LOOK] = [0, 1, 2, 3];
+  const [HOME_LOOK, HQ_LOOK, HALL_LOOK, TEMPLE_LOOK, HUT_LOOK] = [0, 1, 2, 3, 4];
   const lookup = holyFireLookup(ir, [
     source(HOME, 'viking home', [2], HOME_RUNG),
     source(HQ, 'viking headquarters', [0]),
     source(HQ, 'viking headquarters house', [0]),
     source(TEMPLE, 'viking temple', [0]),
+    source(HUT, 'viking hut', [0]),
   ]);
 
   it("burns at its look's own record's points, at the stage's record level", () => {
@@ -60,5 +63,9 @@ describe('holyFireLookup', () => {
     expect(lookup(TEMPLE_LOOK, 0)?.perpetual).toBe(true);
     expect(lookup(HQ_LOOK, 0)?.perpetual).toBe(true);
     expect(lookup(HOME_LOOK, HOME_RUNG)?.perpetual).toBe(false);
+  });
+
+  it('tells an eternal fire from the others of its house', () => {
+    expect(lookup(HUT_LOOK, 0)?.points).toEqual([{ x: 3, y: 9, eternal: true }]);
   });
 });
