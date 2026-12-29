@@ -11,11 +11,13 @@ export type ShippedFiles = Readonly<
   Record<string, { readonly bytes: number; readonly sha256?: string | undefined }>
 >;
 
+/** Null for a missing file. Any other failure throws: a file that cannot be read may well be unchanged. */
 async function sizeOf(file: string): Promise<number | null> {
   try {
     return (await stat(file)).size;
-  } catch {
-    return null;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw error;
   }
 }
 
@@ -28,7 +30,8 @@ async function digestOf(file: string): Promise<string> {
 /**
  * The code and data files of a packaged game that are no longer the ones it shipped with. Sizes answer
  * first, since nearly every edit changes one; only when all of them match are the digests read. Empty in
- * a checkout, which has no list. Files a player adds and everything in the profile are never looked at.
+ * a checkout, which has no list; rejects where a file cannot be read. Files a player adds and everything
+ * in the profile are never looked at.
  */
 export async function changedShippedFiles(resources: string): Promise<readonly string[]> {
   let shipped: [string, ShippedFiles[string]][];

@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 
-import type { DesktopFault, DesktopFaults } from '@open-northland/platform/desktop-faults';
+import {
+  type DesktopFault,
+  type DesktopFaults,
+  STACK_AFTER_FACT,
+} from '@open-northland/platform/desktop-faults';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CaptureContext } from '../../../src/diag/capture/context.js';
 import { MARKER_STALE_MS } from '../../../src/diag/capture/marker-verdict.js';
@@ -16,6 +20,8 @@ const store = vi.hoisted(() => ({
 vi.mock('@open-northland/platform/hardware', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@open-northland/platform/hardware')>()),
   detectedWebglRenderer: () => store.renderer,
+  detectedWebglInfo: () =>
+    store.renderer === null ? null : { vendor: null, renderer: store.renderer, webgl: 2 },
 }));
 vi.mock('../../../src/diag/capture/watchdog/freeze-records.js', () => ({
   readFreezeRecords: () => Promise.resolve(store.records),
@@ -160,6 +166,41 @@ describe('reportPreviousSessions', () => {
     await reportPreviousSessions(OWN, null);
     expect(problems.map((problem) => problem.earlier?.id)).toEqual([looped.id]);
     expect(cleared.sort()).toEqual([waited.id, looped.id]);
+  });
+
+  it("judges a freeze the watchdog got no figures for by those of the shell's hang", async () => {
+    const wallMs = 4 * FREEZE_REPORT_MS;
+    const playing = { ...BOOTING, inGame: true, booting: false };
+    const freeze = { ...bootFreeze('d'.repeat(32), wallMs), context: playing };
+    store.records = [freeze];
+    const cpu = { wallMs, pageMs: wallMs / 10, gpuMs: 0, otherMs: 0 };
+    shellWith([{ ...hang('1'.repeat(32), freeze.frozenAt + 2 * FREEZE_REPORT_MS), cpu }]);
+    await reportPreviousSessions(OWN, null);
+    expect(problems).toEqual([]);
+    expect(store.deleted).toEqual([freeze.id]);
+  });
+
+  it('reports a hang whose stack came at once, though the freeze used little of the processor', async () => {
+    const wallMs = 4 * FREEZE_REPORT_MS;
+    const playing = { ...BOOTING, inGame: true, booting: false };
+    const cpu = { wallMs, pageMs: wallMs / 3, gpuMs: 0, otherMs: 0 };
+    const freeze = { ...bootFreeze('d'.repeat(32), wallMs), context: playing, cpu };
+    store.records = [freeze];
+    writeMarker({
+      id: freeze.tabId,
+      startedAt: LONG_AGO - 1000,
+      beatAt: freeze.frozenAt,
+      visible: true,
+      context: playing,
+    });
+    const looped = {
+      ...hang('1'.repeat(32), freeze.frozenAt + 2 * FREEZE_REPORT_MS),
+      cpu,
+      vitals: { [STACK_AFTER_FACT]: 1 },
+    };
+    shellWith([looped]);
+    await reportPreviousSessions(OWN, null);
+    expect(problems.map((problem) => problem.earlier?.id)).toEqual([looped.id]);
   });
 
   it('forgets a game that ended without a fault, after or in a short boot freeze, with its marker', async () => {
@@ -307,6 +348,18 @@ describe('reportPreviousSessions', () => {
     await reportPreviousSessions(OWN, null);
     expect(problems.map((problem) => problem.earlier?.id)).toEqual([givenUp.id]);
     expect(cleared.sort()).toEqual([...madeGood, givenUp].map((fault) => fault.id).sort());
+  });
+
+  it('raises no dialog over the graphics notice of a page that started without WebGL', async () => {
+    const gone = {
+      ...shellFault('d'.repeat(32), 'gpu-gone', LONG_AGO),
+      gpuStatus: { webgl: 'disabled_off' },
+    };
+    shellWith([gone]);
+    await reportPreviousSessions(OWN, null);
+    store.renderer = 'ANGLE (NVIDIA)';
+    await reportPreviousSessions(OWN, null);
+    expect(problems.map((problem) => problem.quiet === true)).toEqual([true, false]);
   });
 
   it('carries what the shell last read of the memory of a crashed page', async () => {

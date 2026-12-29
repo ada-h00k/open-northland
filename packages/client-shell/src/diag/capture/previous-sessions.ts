@@ -55,11 +55,31 @@ function lastedMs(record: FreezeRecord): number {
   return record.seenAt - record.frozenAt;
 }
 
-/** A boot the player gave up on before it got anywhere near stuck is forgotten unreported, and so are a
- *  short freeze on this machine's software renderer and one the game only waited through. */
+/** A boot the player gave up on before it got anywhere near stuck is forgotten unreported, and so is a
+ *  short freeze on this machine's software renderer. */
+function longEnough(record: FreezeRecord): boolean {
+  return freezeWorthReport(lastedMs(record), record.context.booting || drawnInSoftware());
+}
+
 function worthReport(record: FreezeRecord): boolean {
-  const slow = record.context.booting || drawnInSoftware();
-  return freezeWorthReport(lastedMs(record), slow) && !gameOnlyWaited(record.cpu);
+  return longEnough(record) && !gameOnlyWaited(record.cpu);
+}
+
+/** Whether the shell's `fault` is the hang of a freeze not worth a report. */
+function hangOfQuietFreeze(fault: DesktopFault, freeze: FreezeRecord): boolean {
+  if (fault.trigger !== 'renderer-unresponsive') return false;
+  return !longEnough(freeze) || faultOfNoOne({ ...fault, cpu: freeze.cpu ?? fault.cpu });
+}
+
+/** `record` with the figures of the hang the shell saw meanwhile where the watchdog got none itself. */
+function withCpuOfHang(record: FreezeRecord, faults: readonly DesktopFault[]): FreezeRecord {
+  if (record.cpu !== null) return record;
+  const hang = faults.find((fault) => {
+    const atMs = Date.parse(fault.at);
+    const during = atMs >= record.frozenAt && atMs <= record.seenAt + MARKER_STALE_MS;
+    return fault.trigger === 'renderer-unresponsive' && during;
+  });
+  return hang === undefined ? record : { ...record, cpu: hang.cpu };
 }
 
 function freezeFacts(record: FreezeRecord): Record<string, unknown> {
@@ -109,7 +129,7 @@ export async function reportPreviousSessions(own: OwnPage, previous: PreviousPag
       !faultOfNoOne(fault) &&
       (fault.trigger !== 'renderer-unresponsive' || Date.parse(fault.at) < own.startedAt),
   );
-  const records = await freezeRecords();
+  const records = (await freezeRecords()).map((record) => withCpuOfHang(record, recorded));
   const markers = readMarkers(own.id);
   const nowMs = Date.now();
   const desktopFaults = pending.map((fault) => ({ id: fault.id, atMs: Date.parse(fault.at) }));
@@ -140,7 +160,7 @@ export async function reportPreviousSessions(own: OwnPage, previous: PreviousPag
         : judged;
     if (verdict.kind === 'desktop') {
       const matched = pending.filter((fault) => verdict.faultIds.includes(fault.id));
-      const hangs = quietFreeze ? matched.filter((fault) => fault.trigger === 'renderer-unresponsive') : [];
+      const hangs = freeze === null ? [] : matched.filter((fault) => hangOfQuietFreeze(fault, freeze));
       dismissed.push(...hangs);
       const log = readLogTail(marker.id);
       const firstFaultMs = Math.min(...matched.map((fault) => Date.parse(fault.at)));
@@ -188,7 +208,7 @@ export async function reportPreviousSessions(own: OwnPage, previous: PreviousPag
   // A page closed while frozen still looks alive for a few seconds: a fault it saw waits for the later
   // sweep, which reports it with that page's log.
   const liveSince = markers.filter((marker) => liveTabs.has(marker.id)).map((marker) => marker.startedAt);
-  // The later sweep also finds what the shell recorded of this page, such as a GPU restart.
+  // The later sweep also finds what the shell recorded of this page, such as its GPU process's death.
   for (const fault of pending) {
     if (grouped.has(fault.id)) continue;
     const atMs = Date.parse(fault.at);

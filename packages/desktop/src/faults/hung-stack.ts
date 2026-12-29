@@ -3,12 +3,6 @@ import type { WebFrameMain } from 'electron';
 /** A hung page that never yields its stack is recorded without one. */
 const HUNG_STACK_TIMEOUT_MS = 5_000;
 /**
- * The vitals entry with the milliseconds a page took to answer for its stack. Running JavaScript answers
- * at once, so the stack is what hung the page. A page that waits, or sits in native code, answers once it
- * runs JavaScript again: a late stack, or none, names no cause.
- */
-export const STACK_AFTER_FACT = 'stackAfterMs';
-/**
  * One V8 frame line (`    at f (app://game/assets/a.js:1:2)`). Without the page's `Document-Policy`
  * opt-in Chromium answers with an explanatory sentence instead, which is not a stack.
  */

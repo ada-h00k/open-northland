@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 
-import type { CpuUse, DesktopFault, DesktopFaults } from '@open-northland/platform/desktop-faults';
+import {
+  type CpuUse,
+  type DesktopFault,
+  type DesktopFaults,
+  STACK_AFTER_FACT,
+} from '@open-northland/platform/desktop-faults';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CaptureContext } from '../../../../src/diag/capture/context.js';
 import type { Thaw } from '../../../../src/diag/capture/watchdog/protocol.js';
@@ -11,6 +16,9 @@ const FREEZE_MS = 20_000;
 /** Past the wait the watchdog gives the shell to note the hang. */
 const SHELL_SETTLE_MS = 3000;
 const HANG_ID = 'a'.repeat(32);
+
+/** Memory read back from a slow disk: every thread waits. */
+const WAITED: CpuUse = { wallMs: FREEZE_MS, pageMs: 2000, gpuMs: 500, otherMs: 1500 };
 
 const IN_GAME: CaptureContext = {
   entry: 'map',
@@ -117,8 +125,7 @@ describe('a freeze the page came back from', () => {
   it('leaves unreported, and lets the shell forget, a freeze in which nothing of the game computed', async () => {
     const cleared: string[] = [];
     Object.assign(window, { desktop: { faults: shellWith([hang()], cleared) } });
-    // Memory read back from a slow disk: every thread waits.
-    await thawAfterFreeze({ wallMs: FREEZE_MS, pageMs: 2000, gpuMs: 500, otherMs: 1500 });
+    await thawAfterFreeze(WAITED);
     expect(problems).toEqual([]);
     expect(cleared).toEqual([HANG_ID]);
     // An endless loop on a machine another program keeps busy too.
@@ -126,5 +133,27 @@ describe('a freeze the page came back from', () => {
     expect(problems.map((problem) => problem.facts?.cpu)).toEqual([
       expect.objectContaining({ pageMs: 14_000 }),
     ]);
+  });
+
+  it("judges the hang by the shell's own figures where the watchdog got none", async () => {
+    const cleared: string[] = [];
+    Object.assign(window, { desktop: { faults: shellWith([{ ...hang(), cpu: WAITED }], cleared) } });
+    await thawAfterFreeze(null);
+    expect(problems).toEqual([]);
+    expect(cleared).toEqual([HANG_ID]);
+  });
+
+  it('reports a loop that got little of a crowded processor, told by its stack coming at once', async () => {
+    const answering = (afterMs: number): DesktopFault => ({
+      ...hang(),
+      vitals: { [STACK_AFTER_FACT]: afterMs },
+    });
+    // A page that waited answers when it goes on.
+    Object.assign(window, { desktop: { faults: shellWith([answering(4000)]) } });
+    await thawAfterFreeze(WAITED);
+    expect(problems).toEqual([]);
+    Object.assign(window, { desktop: { faults: shellWith([answering(1)]) } });
+    await thawAfterFreeze(WAITED);
+    expect(problems.map((problem) => problem.trigger)).toEqual(['renderer-unresponsive']);
   });
 });

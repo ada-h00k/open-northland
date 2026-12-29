@@ -132,15 +132,17 @@ describe('GPU context loss logging', () => {
 
   it('only logs a GPU process death Chromium made good once the context is back', async () => {
     const log = new DiagLog({ consoleLevel: 'silent' });
-    const faults = shellFaults([gpuGone('e', LOSS_AT + 100)]);
+    const vitals = { readBeforeMs: 1200, gpuPrivateMib: 3100 };
+    const faults = shellFaults([{ ...gpuGone('e', LOSS_AT + 100), vitals }]);
     const { canvas, problems } = watch({ log, faults });
     canvas.dispatchEvent(new Event('webglcontextlost'));
     canvas.dispatchEvent(new Event('webglcontextrestored'));
     await vi.advanceTimersByTimeAsync(0);
     expect(problems).toEqual([]);
-    expect(log.entries().at(-1)?.message).toBe(
-      'the desktop shell recorded gpu-gone (crashed), no fault of the game',
-    );
+    expect(log.entries().at(-1)).toMatchObject({
+      message: 'the desktop shell recorded gpu-gone (crashed), not reported by itself',
+      data: { vitals },
+    });
     expect(faults.cleared).toEqual(['e'.repeat(32)]);
   });
 });

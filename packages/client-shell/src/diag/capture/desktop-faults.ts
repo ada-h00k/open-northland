@@ -1,5 +1,10 @@
 import type { ReportError, ReportLog } from '@open-northland/data';
-import type { DesktopFault, DesktopFaults } from '@open-northland/platform/desktop-faults';
+import {
+  type DesktopFault,
+  type DesktopFaults,
+  STACK_AFTER_FACT,
+} from '@open-northland/platform/desktop-faults';
+import { detectedWebglInfo } from '@open-northland/platform/hardware';
 import { type DiagLog, diag } from '@open-northland/platform/log';
 import { routeIdOf } from '../../page/route.js';
 import { errorText } from '../error-text.js';
@@ -26,26 +31,36 @@ const WEBGL_ON_GPU = /^enabled/;
 /** How Windows reports a process ended from outside, by the task manager or `taskkill`. */
 const KILLED_FROM_OUTSIDE_EXIT_CODE = 1;
 
+/** A loop answers for its stack within 1 ms (measured), a waiting page only when it goes on; the rest is
+ *  room for a crowded processor. */
+const STACK_AT_ONCE_MS = 250;
+
+/** The hung page was running JavaScript, whatever share of a crowded processor it got. */
+function stackCameAtOnce(fault: DesktopFault): boolean {
+  const afterMs = fault.vitals?.[STACK_AFTER_FACT];
+  return afterMs !== undefined && afterMs <= STACK_AT_ONCE_MS;
+}
+
 /**
- * A shell record that names no fault of the game: a hang in which the game only waited, a GPU process gone
- * while WebGL stays on the GPU, and a process the player or another program ended. Chromium restarts the
- * second, and the page recovers or reports `context-lost` itself; or it was Windows' second GPU process,
- * which only reads the driver's version. The hang or freeze the player ended the last way is reported on
- * its own.
+ * A shell record that leads to no fault: a hang in which the game only waited, a GPU process Chromium
+ * replaced, or a process ended from outside. The game may still have a part in the first, as when its own
+ * memory makes the machine swap, but the record cannot show it.
  */
 export function faultOfNoOne(fault: DesktopFault): boolean {
-  if (fault.trigger === 'renderer-unresponsive') return gameOnlyWaited(fault.cpu);
+  if (fault.trigger === 'renderer-unresponsive') return !stackCameAtOnce(fault) && gameOnlyWaited(fault.cpu);
   if (fault.trigger !== 'gpu-gone' && fault.trigger !== 'renderer-gone') return false;
   if (fault.reason === 'killed' && fault.exitCode === KILLED_FROM_OUTSIDE_EXIT_CODE) return true;
   return fault.trigger === 'gpu-gone' && WEBGL_ON_GPU.test(fault.gpuStatus?.[WEBGL_STATUS] ?? '');
 }
 
-/** Logs what the shell recorded of `faults`, which nothing reports. */
+/** Logs what the shell recorded of `faults`, which nothing reports, for a report the player sends later. */
 export function noteFaultsOfNoOne(faults: readonly DesktopFault[], log: Pick<DiagLog, 'info'> = diag): void {
-  for (const { trigger, reason, exitCode, at } of faults)
-    log.info('crash', `the desktop shell recorded ${trigger} (${reason}), no fault of the game`, {
+  for (const { trigger, reason, exitCode, at, cpu, vitals } of faults)
+    log.info('crash', `the desktop shell recorded ${trigger} (${reason}), not reported by itself`, {
       exitCode,
       at,
+      ...(cpu === null ? {} : { cpu }),
+      ...(vitals === null ? {} : { vitals }),
     });
 }
 
@@ -94,6 +109,8 @@ export function desktopFaultProblem(fault: DesktopFault, extras: FaultExtras): P
   return {
     trigger: fault.trigger,
     ...(error === undefined ? {} : { error }),
+    // A page started without WebGL shows the graphics notice, which says it already.
+    ...(fault.trigger === 'gpu-gone' && detectedWebglInfo() === null ? { quiet: true } : {}),
     facts: {
       reason: fault.reason,
       exitCode: fault.exitCode,

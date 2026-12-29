@@ -1,4 +1,4 @@
-import { appendFile, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -42,6 +42,14 @@ describe('changed shipped files', () => {
     await writeFile(join(resources, 'content/music/theme.ogg'), 'another song');
     await writeFile(join(resources, 'content/maps/mine.json'), '{}');
     expect(await changedShippedFiles(resources)).toEqual([]);
+  });
+
+  it('gives no answer where a file cannot be read, rather than call it changed', async () => {
+    const unreadable = join(resources, 'content/ir.json');
+    await rm(unreadable);
+    // A link to itself: it is there, and every read of it fails, for any user.
+    await symlink(unreadable, unreadable);
+    await expect(changedShippedFiles(resources)).rejects.toThrow('ELOOP');
   });
 
   it('finds nothing in a checkout, which has no list', async () => {

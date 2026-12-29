@@ -2,8 +2,13 @@ import { REPORT_LIMITS } from '@open-northland/data';
 import { diag } from '@open-northland/platform/log';
 import { errorText } from '../../error-text.js';
 import { type CaptureContext, captureContext, contextRoute, drawnInSoftware } from '../context.js';
-import { gameOnlyWaited } from '../cpu-use.js';
-import { clearDesktopFaults, pendingDesktopFaults, reportDesktopFaults } from '../desktop-faults.js';
+import {
+  clearDesktopFaults,
+  faultOfNoOne,
+  noteFaultsOfNoOne,
+  pendingDesktopFaults,
+  reportDesktopFaults,
+} from '../desktop-faults.js';
 import { reportLogOf } from '../session-marker.js';
 import { freezeWorthReport } from './freeze-watch.js';
 import type { Thaw, ToWatchdog } from './protocol.js';
@@ -54,22 +59,27 @@ function thawed(thaw: Thaw): void {
     ...(context === null ? {} : { entry: context.entry, worldId: context.worldId, tick: context.tick }),
   };
   const slow = afterWake || context?.booting === true || captureContext().booting || drawnInSoftware();
-  const report = freezeWorthReport(freezeMs, slow) && !gameOnlyWaited(cpu);
+  const longEnough = freezeWorthReport(freezeMs, slow);
   // The shell records a hang only once it lasted about twice the watchdog's threshold: when it did,
   // its record with the hung call stack is the report, and the page's facts join it.
   setTimeout(() => {
-    void pendingDesktopFaults(faults).then((pending) => {
+    void pendingDesktopFaults(faults).then(async (pending) => {
       const nowMs = Date.now();
       const hangs = pending.filter((fault) => {
         const atMs = Date.parse(fault.at);
         return fault.trigger === 'renderer-unresponsive' && atMs >= thaw.frozenAt && atMs <= nowMs;
       });
+      // The worker's figures cover the whole freeze; where it got none, the shell's own judge the hang.
+      const ofNoOne = hangs.filter((fault) => faultOfNoOne({ ...fault, cpu: cpu ?? fault.cpu }));
+      if (longEnough) noteFaultsOfNoOne(ofNoOne);
       // A freeze this page leaves unreported takes the shell's record of it along.
-      if (!report) return clearDesktopFaults(faults, hangs);
-      if (hangs.length === 0) return;
+      const dismissed = longEnough ? ofNoOne : hangs;
+      await clearDesktopFaults(faults, dismissed);
+      const reported = hangs.filter((fault) => !dismissed.includes(fault));
+      if (reported.length === 0) return;
       // The shell's record reads as an earlier page's, whose log the report takes: this page's is it.
       const log = reportLogOf(diag, REPORT_LIMITS.logEntries);
-      return reportDesktopFaults(faults, hangs, {
+      await reportDesktopFaults(faults, reported, {
         previousSession: false,
         facts,
         ...(log === null ? {} : { log }),

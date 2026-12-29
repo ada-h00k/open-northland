@@ -28,8 +28,8 @@ export async function cpuUseSince(sinceMs: number): Promise<CpuUse | null> {
 
 /**
  * Whether the game's threads only waited through a silence: together its processes took too little CPU
- * time for any of them to have been computing. The machine stood still then (memory read back from a
- * slow disk, a driver or an audio device that did not answer), and there is nothing in the game to fix.
+ * time for any of them to have been computing. They stood still on something outside them then: memory
+ * read back from a slow disk, a driver or an audio device that did not answer.
  */
 export function gameOnlyWaited(use: CpuUse | null): boolean {
   if (use === null) return false;

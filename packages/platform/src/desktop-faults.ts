@@ -1,6 +1,13 @@
 /** The key of a shell's facts that names the shipped files the player changed; absent where none is. */
 export const CHANGED_FILES_FACT = 'changedFiles';
 
+/**
+ * The key of a hang's {@link DesktopFault.vitals} with the milliseconds the page took to answer for its
+ * stack. Running JavaScript answers at once, so the stack is what hung the page. A page that waits, or sits
+ * in native code, answers once it runs JavaScript again: a late stack, or none, names no cause.
+ */
+export const STACK_AFTER_FACT = 'stackAfterMs';
+
 /** A fault the desktop shell saw from outside the page: the page crashed, was killed or hung. */
 export interface DesktopFault {
   /** 32 lowercase hex characters; becomes the report's id. */

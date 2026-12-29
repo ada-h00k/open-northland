@@ -1,11 +1,11 @@
 import { release } from 'node:os';
 import { setTimeout } from 'node:timers/promises';
-import { CHANGED_FILES_FACT, type CpuUse } from '@open-northland/platform/desktop-faults';
+import { CHANGED_FILES_FACT, type CpuUse, STACK_AFTER_FACT } from '@open-northland/platform/desktop-faults';
 import { app, type BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, session } from 'electron';
 import { CLEAR_FAULTS_CHANNEL, FAULT_VERSIONS_CHANNEL, PENDING_FAULTS_CHANNEL } from './channels.js';
 import { CpuLog } from './cpu-log.js';
 import { crashPromptFor } from './crash-prompt.js';
-import { hungStack, STACK_AFTER_FACT } from './hung-stack.js';
+import { hungStack } from './hung-stack.js';
 import { machineFacts } from './machine-facts.js';
 import { createCrashReloadGuard } from './reload-guard.js';
 import { changedFilesFact, changedShippedFiles } from './shipped-files.js';
@@ -31,9 +31,7 @@ const VITALS_INTERVAL_MS = 5000;
 let lastReading: VitalsReading | undefined;
 /** Ten minutes of readings: past the longest freeze a player sits through. */
 const CPU_READINGS = 120;
-/** Readings this far apart have a machine asleep between them. */
-const ASLEEP_MS = 3 * VITALS_INTERVAL_MS;
-const cpuLog = new CpuLog(CPU_READINGS, ASLEEP_MS);
+const cpuLog = new CpuLog(CPU_READINGS);
 
 /** How long Chromium leaves an input unanswered before it calls the page hung. */
 const HANG_TIMEOUT_MS = 15_000;
