@@ -74,6 +74,33 @@ export function enemyRoads(
   return roads.sort((a, b) => a.length - b.length);
 }
 
+/** The shortest march from `from` to the seed of `field`, node by node, its first `most` nodes; `from` alone where
+ *  no march reaches it. */
+export function marchTo(
+  terrain: TerrainGraph,
+  field: MarchField,
+  from: NodeId,
+  most: number = Number.POSITIVE_INFINITY,
+): HalfCellNode[] {
+  const road: HalfCellNode[] = [];
+  const neighbours: NodeId[] = [];
+  let at: NodeId | null = from;
+  let length = field.lengthAt(from);
+  while (at !== null && road.length < most) {
+    road.push({ hx: terrain.xOf(at), hy: terrain.yOf(at) });
+    if (length === UNREACHED) break;
+    const count = terrain.walkableNeighboursInto(at, neighbours);
+    at = null;
+    for (let i = 0; i < count; i++) {
+      const next = neighbours[i] as NodeId;
+      if (field.lengthAt(next) >= length) continue;
+      at = next;
+      length = field.lengthAt(next);
+    }
+  }
+  return road;
+}
+
 /** How much longer than the shortest road the way over `node` is, or null where no march passes it. */
 export function detourOver({ length, fromBase, fromEnemy }: EnemyRoad, node: NodeId): number | null {
   const out = fromBase.lengthAt(node);

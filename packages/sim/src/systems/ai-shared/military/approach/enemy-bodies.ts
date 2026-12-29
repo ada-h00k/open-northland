@@ -5,6 +5,7 @@ import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { type Body, bodiesOf } from '../bodies.js';
 import type { Raider } from '../defence/threat.js';
+import { marchTo } from './enemy-roads.js';
 import { type MarchField, marchOverStartGround, NODE_UNITS, UNREACHED } from './start-ground.js';
 
 // The enemy soldiers a seat sees near its town, as the bodies they walk in and the way each would take to its
@@ -73,21 +74,7 @@ function roadOf(terrain: TerrainGraph, fromBase: MarchField, men: readonly Raide
     at = node;
     length = fromBase.lengthAt(node);
   }
-  const road: HalfCellNode[] = [];
-  const neighbours: NodeId[] = [];
-  while (at !== null && road.length < ROAD_NODES) {
-    road.push({ hx: terrain.xOf(at), hy: terrain.yOf(at) });
-    if (length === UNREACHED) break;
-    const count = terrain.walkableNeighboursInto(at, neighbours);
-    at = null;
-    for (let i = 0; i < count; i++) {
-      const next = neighbours[i] as NodeId;
-      if (fromBase.lengthAt(next) >= length) continue;
-      at = next;
-      length = fromBase.lengthAt(next);
-    }
-  }
-  return road;
+  return at === null ? [] : marchTo(terrain, fromBase, at, ROAD_NODES);
 }
 
 /** How many hex nodes `road` runs before it comes within `reach` of `at`, or null where it never does. */

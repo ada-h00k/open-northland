@@ -3,10 +3,10 @@ import { deathRecords, MoveGoal, PlayerOrder } from '../../../components/index.j
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
-import { HALF_ROW_PX, NODE_STEP_PX } from '../../../nav/node-circle.js';
-import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
+import { withinNodeRadius } from '../../../nav/node-circle.js';
+import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
-import { type EnemyRoad, enemyRoads } from '../../ai-shared/military/approach/enemy-roads.js';
+import { type EnemyRoad, enemyRoads, marchTo } from '../../ai-shared/military/approach/enemy-roads.js';
 import { NODE_UNITS, UNREACHED } from '../../ai-shared/military/approach/start-ground.js';
 import { type Raider, seatRaiders } from '../../ai-shared/military/defence/threat.js';
 import { seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
@@ -81,34 +81,6 @@ const ASIDE_NODES: readonly number[] = [7, 14, 24];
 /** How long no lookout is sent where one was cut down (authored). */
 const LOST_POST_TICKS = minutesToTicks(12);
 
-/** The road from the enemy's start to the base, node by node, at the shortest. */
-function roadNodes(terrain: TerrainGraph, { fromBase, fromEnemy }: EnemyRoad): NodeId[] {
-  const nodes: NodeId[] = [];
-  const neighbours: NodeId[] = [];
-  let at: NodeId | null = fromEnemy.seed;
-  while (at !== null) {
-    nodes.push(at);
-    let next: NodeId | null = null;
-    let length = fromBase.lengthAt(at);
-    const count = terrain.walkableNeighboursInto(at, neighbours);
-    for (let i = 0; i < count; i++) {
-      const to = neighbours[i] as NodeId;
-      if (fromBase.lengthAt(to) >= length) continue;
-      next = to;
-      length = fromBase.lengthAt(to);
-    }
-    at = next;
-  }
-  return nodes;
-}
-
-function within(a: HalfCellNode, b: HalfCellNode, nodes: number): boolean {
-  const x = (a.hx - b.hx) * NODE_STEP_PX;
-  const y = (a.hy - b.hy) * HALF_ROW_PX;
-  const reach = nodes * NODE_STEP_PX;
-  return x * x + y * y <= reach * reach;
-}
-
 /** Where a lookout stands and the place on the road he watches. */
 interface Lookout {
   readonly post: HalfCellNode;
@@ -135,19 +107,20 @@ function postBeside(terrain: TerrainGraph, road: EnemyRoad, depth: number): Look
   return post;
 }
 
-function findPost(terrain: TerrainGraph, road: EnemyRoad, depth: number): Lookout | null {
-  const nodes = roadNodes(terrain, road);
-  const at = nodes.findIndex((node) => road.fromBase.lengthAt(node) <= depth);
-  if (at < 0) return null;
-  const nodeOf = (node: NodeId): HalfCellNode => ({ hx: terrain.xOf(node), hy: terrain.yOf(node) });
-  const place = nodeOf(nodes[at] as NodeId);
-  const beside = nodes.slice(Math.max(0, at - ROAD_BESIDE_NODES), at + ROAD_BESIDE_NODES).map(nodeOf);
+function findPost(terrain: TerrainGraph, { fromBase, fromEnemy }: EnemyRoad, depth: number): Lookout | null {
+  const nodes = marchTo(terrain, fromBase, fromEnemy.seed);
+  const at = nodes.findIndex(({ hx, hy }) => fromBase.lengthAt(terrain.nodeAt(hx, hy)) <= depth);
+  const place = nodes[at];
+  if (place === undefined) return null;
+  const beside = nodes.slice(Math.max(0, at - ROAD_BESIDE_NODES), at + ROAD_BESIDE_NODES);
   for (const clear of OFF_ROAD_NODES) {
     const post = firstRingNode(place.hx, place.hy, 2 * SEES_ROAD_NODES, (hx, hy) => {
-      if (!terrain.inBounds(hx, hy) || road.fromBase.lengthAt(terrain.nodeAt(hx, hy)) === UNREACHED)
-        return false;
+      if (!terrain.inBounds(hx, hy) || fromBase.lengthAt(terrain.nodeAt(hx, hy)) === UNREACHED) return false;
       const spot = { hx, hy };
-      return within(spot, place, SEES_ROAD_NODES) && beside.every((node) => hexDistance(node, spot) >= clear);
+      return (
+        withinNodeRadius(hx, hy, place.hx, place.hy, SEES_ROAD_NODES) &&
+        beside.every((node) => hexDistance(node, spot) >= clear)
+      );
     });
     if (post !== null) return { post, place };
   }
@@ -187,7 +160,7 @@ export function lookoutPosts(
     theirs.some((house) => hexDistance(house, post) <= OFF_ENEMY_HOUSE_NODES) ||
     fallen.some((at) => hexDistance(at, post) <= ONE_POST_NODES);
   const watched = ({ post, place }: Lookout): boolean =>
-    houses.some((house) => within(house, place, BUILDING_VISION_NODES)) ||
+    houses.some(({ hx, hy }) => withinNodeRadius(hx, hy, place.hx, place.hy, BUILDING_VISION_NODES)) ||
     (playerSeesNode(ctx.fog, player, place.hx, place.hy) &&
       !scouts.some((e) => {
         const at = anchorNodeOf(world, e);
