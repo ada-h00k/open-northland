@@ -6,6 +6,7 @@ import {
   type ParticleRef,
   resolveCraftFxDraw,
   resolvePalisadeDraw,
+  resolvePieceSiteDraw,
   resolveResourceDraw,
   resolveSignpostDraw,
   resolveSpriteBobId,
@@ -33,7 +34,6 @@ import {
 } from './layered.js';
 import { LayerBuffer, type ResolvedLayer } from './resolved-layer.js';
 import { pushVehicleLayers, pushVehicleYardSiteLayers } from './vehicle.js';
-import { wallRiseTimes } from './wall-rise.js';
 
 /** Kinds whose layers read no clock: see {@link resolvesWithoutClock}. */
 const CLOCKLESS_KINDS: ReadonlySet<DrawItem['kind']> = new Set<DrawItem['kind']>([
@@ -257,22 +257,7 @@ function pushPalisadeLayers(out: LayerBuffer, sheet: SpriteSheet, item: DrawItem
   if (item.palisadeSite === 'claimed') return pushStockpileLayers(out, sheet, item, tick);
   const binding = sheet.bindings.palisade;
   if (binding === undefined) return false;
-  if (item.palisadeSite === 'piece') {
-    PALISADE_POST.reset();
-    if (!pushGroundedBody(PALISADE_POST, sheet, 'palisade', resolvePalisadeDraw(binding, item, item.player)))
-      return false;
-    // The piece rises over the bare earth of its plot. Its shadow and its ground contact wait for the
-    // finished piece: a grounded body binds its whole frame, which no reveal can cut.
-    const reveal = clamp01((item.builtPct ?? 0) / PERCENT);
-    for (const layer of PALISADE_POST.finish()) {
-      if (layer.shadow === true || layer.groundFoot === 'shade' || layer.groundFoot === 'cover') continue;
-      const site = sitePieceLayers(layer);
-      out.push(site.outline);
-      const times = wallRiseTimes(layer.source, layer.frame);
-      out.push({ ...site.body, reveal, ...(times === null ? {} : { times, revealWindow: WHOLE_BUILD }) });
-    }
-    return true;
-  }
+  if (item.palisadeSite === 'piece') return pushPieceSite(out, sheet, binding, item);
   PALISADE_SHADOWS.reset();
   PALISADE_BODIES.reset();
   if (!appendPalisadePost(sheet, binding, item, null, item.player)) return false;
@@ -286,6 +271,38 @@ function pushPalisadeLayers(out: LayerBuffer, sheet: SpriteSheet, item: DrawItem
   bodies.sort(byRowOffset);
   for (const layer of bodies) out.push(layer);
   return true;
+}
+
+/**
+ * Append a wall piece under construction: the scaffold with its half built masonry, then the piece rising over it,
+ * each from the ground up in its own window, as a house's stages. Its shadow and its ground contact wait for the
+ * finished piece: a grounded body binds its whole frame, which no reveal can cut.
+ */
+function pushPieceSite(
+  out: LayerBuffer,
+  sheet: SpriteSheet,
+  binding: NonNullable<SpriteSheet['bindings']['palisade']>,
+  item: DrawItem,
+): boolean {
+  PALISADE_POST.reset();
+  if (!pushGroundedBody(PALISADE_POST, sheet, 'palisade', resolvePalisadeDraw(binding, item, item.player)))
+    return false;
+  const reveal = clamp01((item.builtPct ?? 0) / PERCENT);
+  const scaffold = resolvePieceSiteDraw(binding, item.gfxIndex);
+  const drawn = scaffold === undefined ? null : layeredLayerFor(sheet, 'palisade', scaffold);
+  if (drawn !== null) out.push(risingLayer(drawn, reveal, SITE_WINDOW));
+  for (const layer of PALISADE_POST.finish()) {
+    if (layer.shadow === true || layer.groundFoot === 'shade' || layer.groundFoot === 'cover') continue;
+    const site = sitePieceLayers(layer);
+    out.push(site.outline);
+    out.push(risingLayer(site.body, reveal, PIECE_WINDOW));
+  }
+  return true;
+}
+
+/** A layer as far as it has risen: by its time sheet within `window`, or cropped from the bottom without one. */
+function risingLayer(layer: ResolvedLayer, reveal: number, window: readonly [number, number]): ResolvedLayer {
+  return layer.times === undefined ? { ...layer, reveal } : { ...layer, reveal, revealWindow: window };
 }
 
 /** Sort the layers of one post into the shadow and body scratch lists, moved onto `post`'s offset when
@@ -308,8 +325,10 @@ function appendPalisadePost(
 }
 
 const PERCENT = 100;
-/** A wall piece has one stage, which lasts the whole build. */
-const WHOLE_BUILD: readonly [number, number] = [0, PERCENT];
+/** The percents of the build over which a wall piece's scaffold and the piece itself rise: the windows most houses
+ *  of the original give their scaffold and their body. */
+const SITE_WINDOW = [0, 60] as const;
+const PIECE_WINDOW = [39, 100] as const;
 const siteLayers = new WeakMap<ResolvedLayer, { body: ResolvedLayer; outline: ResolvedLayer }>();
 
 /** A piece layer as its site draws it: the body without its ground contact, and that body for the

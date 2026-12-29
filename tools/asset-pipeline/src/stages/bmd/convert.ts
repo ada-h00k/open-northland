@@ -62,9 +62,9 @@ interface ResolvedBinding {
  * Per-binding boundary failures are warned and skipped; a basename collision is the one fatal case
  * ({@link assertDistinctBobBasenames}), having no per-binding answer.
  *
- * `buildTimeBmds` (the `.bmd` paths a `[GfxHouse]` record claims) bake `'build-time'` alpha. It is keyed
- * on the `.bmd` path alone, not `(bmd, palette)`, because the build-time bytes live in the bob geometry
- * the recolours share; only the bobs a landscape record draws (`coverageBobs`) keep their coverage.
+ * `buildTimeBmds` (the `.bmd` paths a `[GfxHouse]` record or the stone wall claims) bake `'build-time'`
+ * alpha. It is keyed on the `.bmd` path alone, not `(bmd, palette)`, because the build-time bytes live in
+ * the bob geometry the recolours share; only the bobs a landscape record draws (`coverageBobs`) keep their coverage.
  * Required with no default, since an accidentally-empty set silently ghosts every building.
  *
  * `sequenceSets` (the IR's `bobSequences`) pair a woman's carry walks with her plain walk for

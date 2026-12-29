@@ -27,6 +27,7 @@ export {
   resolveConstructionDraws,
   resolveCraftFxDraw,
   resolvePalisadeDraw,
+  resolvePieceSiteDraw,
   resolveResourceDraw,
   resolveSignpostDraw,
   resolveStockpileDraw,

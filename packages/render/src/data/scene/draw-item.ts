@@ -80,8 +80,8 @@ export interface StaticDrawFields {
   palisadePosts?: readonly PalisadePostDraw[];
   /** An unfinished palisade site: its plan stake until a builder claims it, then the stake's stone ring
    *  with the ordinary delivery/work flag planted in it, and no heap for its wood, until the wall stands.
-   *  `piece` is the site of a wall piece laid on its own, which rises from the bottom over the bare earth
-   *  of its plot like a house. */
+   *  `piece` is the site of a wall piece laid on its own, which rises behind its scaffold over the bare
+   *  earth of its plot, like a house. */
   palisadeSite?: 'unclaimed' | 'claimed' | 'piece';
   /** A road site: its pegged plot until a builder claims it, then the plot with the builder's flag planted
    *  in it, until the road is paved. */

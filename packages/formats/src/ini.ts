@@ -23,6 +23,7 @@ export {
   extractRawFrameAtomics,
   extractRawFrameGaits,
   extractVehicleGraphicsBindings,
+  extractWallPieceBobs,
   paletteAliasMap,
   rampAliasMap,
 } from './ini/bindings/index.js';

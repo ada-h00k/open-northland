@@ -12,6 +12,7 @@ import {
   extractMunitionGraphics,
   extractPaletteIndex,
   extractParticleGraphics,
+  extractWallPieceBobs,
   iniBytesToSections,
   type JobBaseGraphicsBinding,
   MUNITION_SPRITES_INI,
@@ -30,9 +31,9 @@ export interface GraphicsBindingSet {
   readonly bindings: readonly BmdPaletteBinding[];
   readonly palettes: readonly PaletteAlias[];
   readonly buildTimeBmds: ReadonlySet<string>;
-  /** The bobs a `[GfxLandscape]` record draws and no `[GfxHouse]` record does, by house `.bmd`. A house `.bmd`
-   *  also carries decor of its own (the lighthouse fire, the greek ruins), whose second byte is coverage,
-   *  not a build threshold. A bob both draw stays the house's. */
+  /** The bobs a `[GfxLandscape]` record draws and no house or wall piece does, by build-time `.bmd`. A
+   *  house `.bmd` also carries decor of its own (the lighthouse fire, the greek ruins), whose second byte is
+   *  coverage, not a build threshold. A bob both draw stays the house's. */
   readonly coverageBobs: ReadonlyMap<string, ReadonlySet<number>>;
 }
 
@@ -104,6 +105,8 @@ interface GraphicsBindingSource {
   /** The bobs the source's records draw: a build-time source's keep their threshold, another's their
    *  coverage. */
   readonly drawnBobs?: (sections: readonly RuleSection[]) => readonly DrawnBobs[];
+  /** The bobs of a source without {@link buildTime} that keep their threshold all the same. */
+  readonly buildTimeBobs?: (sections: readonly RuleSection[]) => readonly DrawnBobs[];
 }
 
 const INIS = 'Data/engine2d/inis';
@@ -141,6 +144,7 @@ const GRAPHICS_BINDING_SOURCES: readonly GraphicsBindingSource[] = [
     read: extractLandscapeGraphics,
     dedupe: true,
     drawnBobs: extractLandscapeDrawnBobs,
+    buildTimeBobs: extractWallPieceBobs,
   },
   /** The shots, trails and puffs the engine flies or stages (`Rock` in `ls_smoke` under `rock03`). */
   {
@@ -169,7 +173,7 @@ const GRAPHICS_BINDING_SOURCES: readonly GraphicsBindingSource[] = [
   },
   /** Every settlement house bound to its `ls_houses_*.bmd` body and palette. Records repeat a
    *  bob+palette across tribes and levels (the ~25 viking-home records all bind `ls_houses_viking` with
-   *  `house01`/`house02`). The only source claiming build-time `.bmd`s. */
+   *  `house01`/`house02`). Every `.bmd` of theirs is build-time. */
   {
     path: BUILDING_GRAPHICS_FILE,
     read: extractBuildingGraphics,
@@ -224,6 +228,15 @@ async function readSections(
   }
 }
 
+/** Add the drawn bobs to the ones known per `.bmd`. */
+function addBobs(known: Map<string, Set<number>>, drawn: readonly DrawnBobs[] = []): void {
+  for (const { bmd, bobIds } of drawn) {
+    const bobs = known.get(bmd) ?? new Set<number>();
+    for (const bobId of bobIds) bobs.add(bobId);
+    known.set(bmd, bobs);
+  }
+}
+
 /** `bobs` per `.bmd` of `within` less the ones `taken` names for the same `.bmd`. */
 function withoutBobs(
   bobs: ReadonlyMap<string, ReadonlySet<number>>,
@@ -251,18 +264,16 @@ export async function resolveGraphicsBindings(roots: SourceRoots): Promise<Graph
   const bindings: BmdPaletteBinding[] = [];
   const buildTimeBmds = new Set<string>();
   const landscapeBobs = new Map<string, Set<number>>();
-  const houseBobs = new Map<string, Set<number>>();
+  const builtBobs = new Map<string, Set<number>>();
   for (const source of GRAPHICS_BINDING_SOURCES) {
     const sections = await (source.load?.(roots) ?? readSections(roots, source.path, source.encrypted));
     if (sections === undefined) continue;
     const records = source.read(sections);
     if (source.buildTime) for (const record of records) buildTimeBmds.add(record.bmd);
-    const drawn = source.buildTime ? houseBobs : landscapeBobs;
-    for (const { bmd, bobIds } of source.drawnBobs?.(sections) ?? []) {
-      const bobs = drawn.get(bmd) ?? new Set<number>();
-      for (const bobId of bobIds) bobs.add(bobId);
-      drawn.set(bmd, bobs);
-    }
+    addBobs(source.buildTime ? builtBobs : landscapeBobs, source.drawnBobs?.(sections));
+    const built = source.buildTimeBobs?.(sections) ?? [];
+    for (const { bmd } of built) buildTimeBmds.add(bmd);
+    addBobs(builtBobs, built);
     bindings.push(...(source.dedupe ? dedupeBindings(records) : records));
   }
   bindings.push(FISH_BINDING, GUIDEPOST_BINDING);
@@ -271,6 +282,6 @@ export async function resolveGraphicsBindings(roots: SourceRoots): Promise<Graph
     bindings,
     palettes: palettesIni ? extractPaletteIndex(palettesIni) : [],
     buildTimeBmds,
-    coverageBobs: withoutBobs(landscapeBobs, houseBobs, buildTimeBmds),
+    coverageBobs: withoutBobs(landscapeBobs, builtBobs, buildTimeBmds),
   };
 }

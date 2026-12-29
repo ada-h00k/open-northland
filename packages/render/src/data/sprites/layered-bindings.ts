@@ -130,6 +130,8 @@ export interface PalisadeBinding {
   /** The same frames from each team colour's `player_NN` bake, indexed by colour slot: the original draws
    *  an owned wall through its owner's palette. A missing slot or record falls back to {@link byGfxIndex}. */
   readonly byPlayer?: readonly (Readonly<Record<number, readonly LayeredBobRef[]>> | undefined)[];
+  /** The building site of a wall piece laid on its own, by record index: the half built masonry behind its scaffold. */
+  readonly sites?: Readonly<Record<number, LayeredBobRef>>;
   /** The source record order cycled by the two connection posts. */
   readonly variantOrder?: readonly number[];
   readonly default: LayeredBobRef;

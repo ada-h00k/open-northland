@@ -193,6 +193,32 @@ describe('resolveGraphicsBindings', () => {
     expect([...(coverageBobs.get('data/bobs/wonders.bmd') ?? [])]).toEqual([7, 9]);
   });
 
+  it('reads build thresholds from the stone wall that has building sites, not from the scenery beside it', async () => {
+    const inis = join('Data', 'engine2d', 'inis');
+    await mkdir(join(game, inis, 'landscapes'), { recursive: true });
+    const record = (name: string, bmd: string, ...frames: string[]) => [
+      { level: 1, text: 'GfxLandscape' },
+      { level: 2, text: `EditName "${name}"` },
+      { level: 2, text: `GfxBobLibs "Data\\Bobs\\${bmd}.bmd"` },
+      { level: 2, text: 'GfxPalette "dungeon01"' },
+      ...frames.map((frame) => ({ level: 2, text: `GfxFrames ${frame}` })),
+    ];
+    await writeFile(
+      join(game, inis, 'landscapes', 'landscapes.cif'),
+      buildStringCif([
+        ...record('stone_wall_h', 'Wall', '150 0', '1 1'),
+        ...record('stone_gate_h_open', 'Wall', '100 2', '1 2'),
+        ...record('rubble', 'Wall', '1 3'),
+        ...record('stone_wall_v', 'Dungeon', '150 4', '1 4'),
+      ]),
+    );
+
+    const { buildTimeBmds, coverageBobs } = await resolveGraphicsBindings({ data: game });
+
+    expect([...buildTimeBmds]).toEqual(['data/bobs/wall.bmd']);
+    expect([...(coverageBobs.get('data/bobs/wall.bmd') ?? [])]).toEqual([3]);
+  });
+
   it('merges every binding skin in source-table order, guidepost last', async () => {
     const inis = join('Data', 'engine2d', 'inis');
     for (const dir of ['animals', 'vehicles', 'humans', 'landscapes']) {

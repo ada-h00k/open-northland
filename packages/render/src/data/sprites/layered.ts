@@ -330,6 +330,16 @@ export function resolvePalisadeDraw(
   return unwrapBobRef(frames[index] ?? binding.default);
 }
 
+/** The building site of a wall piece laid on its own, undefined where its record names none. */
+export function resolvePieceSiteDraw(
+  binding: number | PalisadeBinding,
+  gfxIndex: number | undefined,
+): BuildingDraw | undefined {
+  if (typeof binding === 'number' || gfxIndex === undefined) return undefined;
+  const site = binding.sites?.[gfxIndex];
+  return site === undefined ? undefined : unwrapBobRef(site);
+}
+
 /** A pile with no good is a bare collection point and draws the delivery flag's wave frame at `tick`. */
 export function resolveStockpileDraw(
   binding: number | StockpileBinding,

@@ -20,6 +20,8 @@ interface PalisadeRecordRef {
    *  draws an owned wall in its owner's palette. Empty for a family that keeps its own. */
   readonly playerStems: readonly string[];
   readonly bobs: readonly number[];
+  /** The bob of a piece's building site: what its record names for its lowest state. */
+  readonly site?: number;
 }
 
 /**
@@ -35,7 +37,7 @@ export function resolvePalisadeGfxRefs(ir: ContentIr | null): PalisadeGfxRefs {
     if (wall === undefined) continue;
     const ref = palisadeRecordRef(record, wallTakesOwnerPalette(wall));
     if (ref === undefined) continue;
-    records.push(ref);
+    records.push(wall.material === 'stone' ? pieceRef(ref) : ref);
     if (isWallPost(wall) && record.editName?.startsWith('wall_0') === true)
       wallVariantOrder.push(record.index);
   }
@@ -53,6 +55,15 @@ function palisadeRecordRef(record: LandscapeGfxRow, ownerPalette: boolean): Pali
   return { gfxIndex: record.index, stem, playerStems, bobs };
 }
 
+/** A stone piece stands whole at every strength, unlike a post, whose lower states are shorter posts: its lowest
+ *  state is its building site. */
+function pieceRef(ref: PalisadeRecordRef): PalisadeRecordRef {
+  const site = ref.bobs[0];
+  const body = ref.bobs.at(-1);
+  if (site === undefined || body === undefined || site === body) return ref;
+  return { ...ref, bobs: [body], site };
+}
+
 export function palisadeAtlasStems(refs: PalisadeGfxRefs): ReadonlySet<string> {
   return new Set(refs.records.flatMap((record) => [record.stem, ...record.playerStems]));
 }
@@ -63,9 +74,11 @@ export function buildPalisadeBinding(
   loaded: ReadonlySet<string>,
 ): PalisadeBinding | undefined {
   const byGfxIndex: Record<number, readonly LayeredBobRef[]> = {};
+  const sites: Record<number, LayeredBobRef> = {};
   for (const record of refs.records) {
     if (!loaded.has(record.stem)) continue;
     byGfxIndex[record.gfxIndex] = record.bobs.map((bob) => ({ layer: record.stem, bob }));
+    if (record.site !== undefined) sites[record.gfxIndex] = { layer: record.stem, bob: record.site };
   }
   const first = refs.records.find((record) => byGfxIndex[record.gfxIndex] !== undefined);
   if (first === undefined) return undefined;
@@ -75,6 +88,7 @@ export function buildPalisadeBinding(
   const byPlayer = Array.from({ length: PLAYER_COLOR_COUNT }, (_, p) => playerFrames(refs, loaded, p));
   return {
     byGfxIndex,
+    sites,
     ...(byPlayer.some((frames) => frames !== undefined) ? { byPlayer } : {}),
     variantOrder: refs.wallVariantOrder.filter((gfxIndex) => byGfxIndex[gfxIndex] !== undefined),
     default: fallback,

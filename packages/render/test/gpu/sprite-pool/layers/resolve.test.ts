@@ -281,6 +281,54 @@ describe('resolveLayers - connected palisades', () => {
   });
 });
 
+describe('resolveLayers - the site of a wall piece', () => {
+  const WALL = 1028;
+  const SCAFFOLD_X = 40;
+  const BODY_X = 50;
+  const atlas: SpriteAtlas = { width: 100, height: 10, frames: new Map([frame(SCAFFOLD_X), frame(BODY_X)]) };
+  const times = { width: 100, height: 10, values: new Uint8Array(100 * 10).fill(1) };
+  const sheet: SpriteSheet = {
+    source,
+    atlas: { width: 0, height: 0, frames: new Map() },
+    bindings: {
+      settler: 1,
+      resource: 1,
+      building: 1,
+      palisade: {
+        byGfxIndex: { [WALL]: [{ layer: 'walls', bob: BODY_X }] },
+        sites: { [WALL]: { layer: 'walls', bob: SCAFFOLD_X } },
+        default: { layer: 'walls', bob: BODY_X },
+      },
+    },
+    families: { walls: { source, atlas, times } },
+  };
+  const site = (builtPct: number): DrawItem => ({
+    kind: 'palisade',
+    ref: 1,
+    x: 0,
+    y: 0,
+    depth: 0,
+    gfxIndex: WALL,
+    palisadeSite: 'piece',
+    builtPct,
+  });
+
+  it('raises the scaffold first and the piece over it, each in its own window', () => {
+    const layers = resolveLayers(sheet, site(50), 0) ?? [];
+    expect(layers.map((l) => [l.frame.x, l.reveal, l.revealWindow, l.alpha])).toEqual([
+      [SCAFFOLD_X, 0.5, [0, 60], undefined],
+      [BODY_X, undefined, undefined, 0],
+      [BODY_X, 0.5, [39, 100], undefined],
+    ]);
+  });
+
+  it('keeps a damaged standing piece whole', () => {
+    const { palisadeSite: _site, ...standing } = site(20);
+    const layers = withoutGroundOverlays(resolveLayers(sheet, standing, 0));
+    expect(layers.map((l) => l.frame.x)).toEqual([BODY_X]);
+  });
+});
+
 describe('resolveLayers - construction reveal: per-pixel with time data, crop fallback without', () => {
   const atlas: SpriteAtlas = { width: 100, height: 10, frames: new Map([frame(70), frame(85)]) };
   const times = { width: 100, height: 10, values: new Uint8Array(100 * 10).fill(1) };

@@ -3,6 +3,7 @@
  * wonders).
  */
 
+import { STONE_WALL_PIECES } from '@open-northland/data';
 import type { RuleSection } from '../grammar.js';
 import { normalizeAssetPath } from '../ir-fields.js';
 import { findProp, getIntRows, getStr } from '../props.js';
@@ -47,4 +48,21 @@ export function extractLandscapeDrawnBobs(sections: readonly RuleSection[]): Dra
     drawn.push({ bmd: normalizeAssetPath(bmd), bobIds: readGfxFrames(sec).flatMap((row) => row.bobIds) });
   }
   return drawn;
+}
+
+const WALL_PIECE_NAMES: ReadonlySet<string> = new Set(
+  STONE_WALL_PIECES.flatMap(({ name, shape }) => (shape === 'gate' ? [name, `${name}_open`] : [name])),
+);
+
+/**
+ * The bobs of the stone wall's pieces, whose second byte is a build threshold as a house's is. Only a library
+ * that holds building sites is drawn so: one of its pieces names another bob for its lowest state than for its
+ * full one.
+ */
+export function extractWallPieceBobs(sections: readonly RuleSection[]): DrawnBobs[] {
+  const pieces = extractLandscapeDrawnBobs(
+    sections.filter((sec) => WALL_PIECE_NAMES.has(getStr(sec, 'EditName') ?? '')),
+  );
+  const raised = new Set(pieces.filter(({ bobIds }) => new Set(bobIds).size > 1).map(({ bmd }) => bmd));
+  return pieces.filter(({ bmd }) => raised.has(bmd));
 }
