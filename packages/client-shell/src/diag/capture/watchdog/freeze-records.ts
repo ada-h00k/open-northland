@@ -1,3 +1,4 @@
+import type { CpuUse } from '@open-northland/platform/desktop-faults';
 import { completed, openDb } from '@open-northland/platform/idb';
 import type { CaptureContext } from '../context.js';
 
@@ -15,6 +16,9 @@ export interface FreezeRecord {
    *  lasted at least `seenAt - frozenAt`. */
   readonly seenAt: number;
   readonly context: CaptureContext;
+  /** What the game's processes computed from `frozenAt` on, as of the last rewrite; null when nobody
+   *  can tell. */
+  readonly cpu: CpuUse | null;
 }
 
 const DB_NAME = 'open-northland-freezes';

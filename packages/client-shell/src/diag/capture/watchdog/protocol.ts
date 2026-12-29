@@ -1,3 +1,4 @@
+import type { CpuUse } from '@open-northland/platform/desktop-faults';
 import type { CaptureContext } from '../context.js';
 
 /** The page's messages to its watchdog worker. */
@@ -13,4 +14,6 @@ export interface Thaw {
   readonly context: CaptureContext | null;
   /** The freeze began just after the machine woke from sleep. */
   readonly afterWake: boolean;
+  /** What the game's processes computed meanwhile; null when nobody can tell. */
+  readonly cpu: CpuUse | null;
 }

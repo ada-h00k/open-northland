@@ -1,10 +1,11 @@
 import { release } from 'node:os';
 import { setTimeout } from 'node:timers/promises';
-import { CHANGED_FILES_FACT } from '@open-northland/platform/desktop-faults';
+import { CHANGED_FILES_FACT, type CpuUse } from '@open-northland/platform/desktop-faults';
 import { app, type BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, session } from 'electron';
 import { CLEAR_FAULTS_CHANNEL, FAULT_VERSIONS_CHANNEL, PENDING_FAULTS_CHANNEL } from './channels.js';
+import { CpuLog } from './cpu-log.js';
 import { crashPromptFor } from './crash-prompt.js';
-import { hungStack } from './hung-stack.js';
+import { hungStack, STACK_AFTER_FACT } from './hung-stack.js';
 import { machineFacts } from './machine-facts.js';
 import { createCrashReloadGuard } from './reload-guard.js';
 import { changedFilesFact, changedShippedFiles } from './shipped-files.js';
@@ -28,15 +29,22 @@ function safely<T>(action: () => T): T | undefined {
 /** A reading takes about 0.1 ms (measured on Windows). */
 const VITALS_INTERVAL_MS = 5000;
 let lastReading: VitalsReading | undefined;
+/** Ten minutes of readings: past the longest freeze a player sits through. */
+const CPU_READINGS = 120;
+const cpuLog = new CpuLog(CPU_READINGS);
 
 function readVitals(): void {
   safely(() => {
-    lastReading = {
-      atMs: Date.now(),
-      processes: app.getAppMetrics(),
-      memoryKib: process.getSystemMemoryInfo(),
-    };
+    const atMs = Date.now();
+    const processes = app.getAppMetrics();
+    lastReading = { atMs, processes, memoryKib: process.getSystemMemoryInfo() };
+    cpuLog.add({ atMs, processes });
   });
+}
+
+/** What the game's processes computed since `sinceMs`, epoch milliseconds; null when it cannot be told. */
+export function cpuUseSince(sinceMs: number): CpuUse | null {
+  return safely(() => cpuLog.use(sinceMs, { atMs: Date.now(), processes: app.getAppMetrics() })) ?? null;
 }
 
 function lastVitals(): NewFault['vitals'] {
@@ -196,9 +204,11 @@ export function watchWindowFaults(win: BrowserWindow, { store, startUrl, fromGam
       }),
     );
     if (fault === undefined) return;
-    hang = { id: fault.id, sinceMs: Date.now() };
+    const sinceMs = Date.now();
+    hang = { id: fault.id, sinceMs };
     void hungStack(contents).then((stack) => {
-      if (stack !== undefined) update(fault.id, { stack });
+      if (stack === undefined) return;
+      update(fault.id, { stack, vitals: { ...fault.vitals, [STACK_AFTER_FACT]: Date.now() - sinceMs } });
     });
   });
   contents.on('responsive', () => {

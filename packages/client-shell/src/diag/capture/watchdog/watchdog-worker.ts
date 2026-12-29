@@ -1,3 +1,4 @@
+import { cpuUseSince } from '../cpu-use.js';
 import { MARKER_BEAT_MS } from '../marker-verdict.js';
 import { randomReportId } from '../report-id.js';
 import { deleteFreezeRecords, type FreezeRecord, putFreezeRecord } from './freeze-records.js';
@@ -17,11 +18,15 @@ let tabId: string | null = null;
 /** The record of the freeze under way, written once it passed the threshold. */
 let record: { readonly stored: FreezeRecord; written: Promise<void> } | null = null;
 
+/** A failed write loses only the report of a page that never comes back. */
+async function putWithCpuUse(stored: FreezeRecord): Promise<void> {
+  await putFreezeRecord({ ...stored, cpu: await cpuUseSince(stored.frozenAt) }).catch(() => undefined);
+}
+
 function refresh(): void {
   if (record === null || Date.now() - record.stored.seenAt < RECORD_REFRESH_MS) return;
   const stored = { ...record.stored, seenAt: Date.now() };
-  const previous = record.written;
-  record = { stored, written: previous.then(() => putFreezeRecord(stored)).catch(() => undefined) };
+  record = { stored, written: record.written.then(() => putWithCpuUse(stored)) };
 }
 
 const watch = new FreezeWatch(
@@ -30,12 +35,15 @@ const watch = new FreezeWatch(
       if (tabId === null || context === null) return;
       const id = randomReportId();
       const nowMs = Date.now();
-      const stored: FreezeRecord = { id, tabId, frozenAt: nowMs - silentMs, seenAt: nowMs, context };
-      // A failed write loses only the report of a page that never comes back.
-      record = { stored, written: putFreezeRecord(stored).catch(() => undefined) };
+      const frozenAt = nowMs - silentMs;
+      const stored: FreezeRecord = { id, tabId, frozenAt, seenAt: nowMs, context, cpu: null };
+      record = { stored, written: putWithCpuUse(stored) };
     },
     thawed: (freezeMs, context, afterWake) => {
-      scope.postMessage({ kind: 'thawed', freezeMs, frozenAt: Date.now() - freezeMs, context, afterWake });
+      const frozenAt = Date.now() - freezeMs;
+      void cpuUseSince(frozenAt).then((cpu) =>
+        scope.postMessage({ kind: 'thawed', freezeMs, frozenAt, context, afterWake, cpu }),
+      );
       const ended = record;
       record = null;
       if (ended !== null)

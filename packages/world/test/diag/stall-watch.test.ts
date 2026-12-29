@@ -39,4 +39,19 @@ describe('stall watch', () => {
     watch.heard(1050);
     expect(reports).toEqual(['stalled 600', 'recovered 1050']);
   });
+
+  it('counts a lasting silence without the time this thread was blocked', () => {
+    const lasting: number[] = [];
+    const watch = new StallWatch(
+      { stalled: () => undefined, recovered: () => undefined, lasting: (ms) => lasting.push(ms) },
+      TIMEOUT_MS,
+      HEARTBEAT_MS,
+      0,
+    );
+    for (let t = HEARTBEAT_MS; t <= 700; t += HEARTBEAT_MS) watch.check(t);
+    // Page and worker both stood still for ten seconds: only the silence this thread watched counts.
+    watch.check(10_700);
+    watch.check(10_800);
+    expect(lasting).toEqual([700, 700, 800]);
+  });
 });

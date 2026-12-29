@@ -1,4 +1,5 @@
 import { extname } from 'node:path';
+import { CPU_SINCE_PARAM, CPU_USE_PATH, type CpuUse } from '@open-northland/platform/desktop-faults';
 import { protocol } from 'electron';
 import type { ShellRoots } from '../paths.js';
 import { fileResponse } from './file-response.js';
@@ -64,10 +65,12 @@ const DOCUMENT_HEADERS = { 'document-policy': 'include-js-call-stacks-in-crash-r
 const DOCUMENT_EXTENSION = '.html';
 
 /** Install the read-only app and generated-content handler once in `app.whenReady`. */
-export function handleAppProtocol(roots: ShellRoots): void {
+export function handleAppProtocol(roots: ShellRoots, cpuUseSince: (sinceMs: number) => CpuUse | null): void {
   protocol.handle(APP_SCHEME, async (request) => {
     const url = new URL(request.url);
     const routePath = routePathOf(url.host, url.pathname);
+    if (routePath === CPU_USE_PATH)
+      return Response.json(cpuUseSince(Number(url.searchParams.get(CPU_SINCE_PARAM) ?? Number.NaN)));
     const pathname = routePath === '/' ? `/${DIRECTORY_INDEX}` : routePath;
     const file = await servedFile(roots, pathname);
     if (file === undefined) return notFound();

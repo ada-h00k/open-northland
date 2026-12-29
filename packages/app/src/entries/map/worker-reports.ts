@@ -1,3 +1,4 @@
+import { cpuUseSince } from '@open-northland/client-shell/diag/capture/cpu-use';
 import { reportError } from '@open-northland/client-shell/diag/capture/report-error';
 import { dismissCrashBanner, showCrashBanner } from '@open-northland/client-shell/diag/crash';
 import { reportProblem } from '@open-northland/client-shell/diag/report/problem';
@@ -33,7 +34,13 @@ export function workerReports(thread: WorkerThread): WorkerReports {
       reported = true;
       // The report's dialog says the world stopped from here on; the banner would say it twice.
       dismissCrashBanner(STALL_BANNER);
-      reportProblem({ trigger: 'sim-stall', facts: { silentMs: Math.round(silentMs), thread } });
+      // An endless loop takes a core of its own on top of what the page draws with.
+      void cpuUseSince(Date.now() - silentMs).then((cpu) =>
+        reportProblem({
+          trigger: 'sim-stall',
+          facts: { silentMs: Math.round(silentMs), thread, ...(cpu === null ? {} : { cpu }) },
+        }),
+      );
     },
     // The world runs again, so the stall's banner goes; a banner another crash took over stays.
     replayMismatch: (mismatch) => {

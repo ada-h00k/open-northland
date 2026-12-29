@@ -45,7 +45,7 @@ const BOOTING: CaptureContext = {
 };
 
 function bootFreeze(id: string, lastedMs: number): FreezeRecord {
-  return { id, tabId: id, frozenAt: LONG_AGO, seenAt: LONG_AGO + lastedMs, context: BOOTING };
+  return { id, tabId: id, frozenAt: LONG_AGO, seenAt: LONG_AGO + lastedMs, context: BOOTING, cpu: null };
 }
 
 function shellFault(id: string, trigger: DesktopFault['trigger'], atMs: number): DesktopFault {
@@ -117,6 +117,37 @@ describe('reportPreviousSessions', () => {
     expect(store.deleted.sort()).toEqual([baked.id, stuck.id]);
   });
 
+  it('forgets a freeze the game only waited through, with the hang the shell saw, but not an endless loop', async () => {
+    const playing = { ...BOOTING, inGame: true, booting: false };
+    const wallMs = 4 * FREEZE_REPORT_MS;
+    const waited = {
+      ...bootFreeze('d'.repeat(32), wallMs),
+      context: playing,
+      cpu: { wallMs, pageMs: wallMs / 10, gpuMs: wallMs / 20, otherMs: wallMs / 10 },
+    };
+    const looped = {
+      ...bootFreeze('e'.repeat(32), wallMs),
+      context: playing,
+      cpu: { wallMs, pageMs: (wallMs * 3) / 4, gpuMs: 0, otherMs: 0 },
+    };
+    store.records = [waited, looped];
+    writeMarker({
+      id: waited.id,
+      startedAt: LONG_AGO - 1000,
+      beatAt: waited.frozenAt,
+      visible: true,
+      context: playing,
+    });
+    const seen = hang('1'.repeat(32), waited.frozenAt + 2 * FREEZE_REPORT_MS);
+    const cleared: string[] = [];
+    shellWith([seen], cleared);
+    await reportPreviousSessions(OWN, null);
+    expect(problems.map((problem) => [problem.earlier?.id, problem.facts?.cpu])).toEqual([
+      [looped.id, looped.cpu],
+    ]);
+    expect(cleared).toEqual([seen.id]);
+  });
+
   it('forgets a game that ended without a fault, after or in a short boot freeze, with its marker', async () => {
     const played = bootFreeze('5'.repeat(32), BOOT_FREEZE_REPORT_MS / 4);
     const booted = bootFreeze('6'.repeat(32), BOOT_FREEZE_REPORT_MS / 4);
@@ -174,6 +205,7 @@ describe('reportPreviousSessions', () => {
       frozenAt,
       seenAt: OWN.startedAt - 1000,
       context: playing,
+      cpu: null,
     };
     store.records = [freeze];
     writeMarker({ id: tab, startedAt: LONG_AGO, beatAt: frozenAt, visible: true, context: playing });
@@ -222,6 +254,7 @@ describe('reportPreviousSessions', () => {
       frozenAt: LONG_AGO + 2000,
       seenAt: LONG_AGO + 2000 + 2 * BOOT_FREEZE_REPORT_MS,
       context: playing,
+      cpu: null,
     };
     store.records = [frozen];
     writeMarker({

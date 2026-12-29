@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { CPU_USE_PATH, type CpuUse } from '@open-northland/platform/desktop-faults';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { externalPageUrl, initialGameUrl, isAppUrl, routePathOf } from '../../src/protocol/routing.js';
 import { handleAppProtocol } from '../../src/protocol/scheme.js';
@@ -82,9 +83,11 @@ describe('links the game opens', () => {
   });
 });
 
-describe('app protocol media', () => {
+describe('app protocol', () => {
   const SOUND_BYTES = 512;
   const SOUND_PATH = '/campaigns/test/eng/intro.webm';
+  const cpuUseSince = (sinceMs: number): CpuUse | null =>
+    Number.isNaN(sinceMs) ? null : { wallMs: sinceMs, pageMs: 0, gpuMs: 0, otherMs: 0 };
   let contentRoot: string;
 
   beforeAll(async () => {
@@ -92,7 +95,7 @@ describe('app protocol media', () => {
     const file = join(contentRoot, SOUND_PATH);
     await mkdir(join(file, '..'), { recursive: true });
     await writeFile(file, new Uint8Array(SOUND_BYTES));
-    handleAppProtocol({ appRoot: join(contentRoot, 'app'), contentRoot });
+    handleAppProtocol({ appRoot: join(contentRoot, 'app'), contentRoot }, cpuUseSince);
   });
   afterAll(() => rm(contentRoot, { recursive: true, force: true }));
 
@@ -105,5 +108,12 @@ describe('app protocol media', () => {
     expect(response.status).toBe(206);
     expect(response.headers.get('content-type')).toMatch(/^(audio|video)\/webm$/);
     expect(response.headers.get('content-range')).toBe(`bytes 100-199/${SOUND_BYTES}`);
+  });
+
+  it("tells the page's watchdog what the game computed since a moment", async () => {
+    const answer = async (query: string) =>
+      (await installed.handler?.(new Request(`app://game${CPU_USE_PATH}${query}`)))?.json();
+    expect(await answer('?since=8000')).toMatchObject({ wallMs: 8000 });
+    expect(await answer('')).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { DesktopFault, DesktopFaults } from '@open-northland/platform/desktop-faults';
+import type { CpuUse, DesktopFault, DesktopFaults } from '@open-northland/platform/desktop-faults';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CaptureContext } from '../../../../src/diag/capture/context.js';
 import type { Thaw } from '../../../../src/diag/capture/watchdog/protocol.js';
@@ -44,15 +44,33 @@ const { setProblemSink } = await import('../../../../src/diag/report/problem.js'
 const problems: Problem[] = [];
 setProblemSink((problem) => problems.push(problem));
 
-function shellWith(pending: readonly DesktopFault[]): DesktopFaults {
+function hang(): DesktopFault {
+  return {
+    id: HANG_ID,
+    trigger: 'renderer-unresponsive',
+    at: new Date(Date.now() - FREEZE_MS / 2).toISOString(),
+    reason: 'unresponsive',
+    exitCode: null,
+    durationMs: FREEZE_MS / 2,
+    stack: 'at frame (app.js:1:1)',
+    url: null,
+    gpuStatus: null,
+    vitals: null,
+  };
+}
+
+function shellWith(pending: readonly DesktopFault[], cleared: string[] = []): DesktopFaults {
   return {
     pending: () => Promise.resolve(pending),
-    clear: () => Promise.resolve(),
+    clear: (ids) => {
+      cleared.push(...ids);
+      return Promise.resolve();
+    },
     versions: () => Promise.resolve({}),
   };
 }
 
-async function thawAfterFreeze(): Promise<void> {
+async function thawAfterFreeze(cpu: CpuUse | null = null): Promise<void> {
   openWatchdog('0'.repeat(32));
   const frozenAt = Date.now() - FREEZE_MS;
   FakeWorker.last?.thaw({
@@ -61,6 +79,7 @@ async function thawAfterFreeze(): Promise<void> {
     frozenAt,
     context: IN_GAME,
     afterWake: false,
+    cpu,
   });
   await vi.advanceTimersByTimeAsync(SHELL_SETTLE_MS);
 }
@@ -89,20 +108,22 @@ describe('a freeze the page came back from', () => {
   });
 
   it("reports the desktop shell's record of the hang, which carries its stack", async () => {
-    const hang: DesktopFault = {
-      id: HANG_ID,
-      trigger: 'renderer-unresponsive',
-      at: new Date(Date.now() - FREEZE_MS / 2).toISOString(),
-      reason: 'unresponsive',
-      exitCode: null,
-      durationMs: FREEZE_MS / 2,
-      stack: 'at frame (app.js:1:1)',
-      url: null,
-      gpuStatus: null,
-      vitals: null,
-    };
-    Object.assign(window, { desktop: { faults: shellWith([hang]) } });
+    Object.assign(window, { desktop: { faults: shellWith([hang()]) } });
     await thawAfterFreeze();
     expect(problems.map((problem) => problem.trigger)).toEqual(['renderer-unresponsive']);
+  });
+
+  it('leaves unreported, and lets the shell forget, a freeze in which nothing of the game computed', async () => {
+    const cleared: string[] = [];
+    Object.assign(window, { desktop: { faults: shellWith([hang()], cleared) } });
+    // Memory read back from a slow disk: every thread waits.
+    await thawAfterFreeze({ wallMs: FREEZE_MS, pageMs: 2000, gpuMs: 500, otherMs: 1500 });
+    expect(problems).toEqual([]);
+    expect(cleared).toEqual([HANG_ID]);
+    // An endless loop on a machine another program keeps busy too.
+    await thawAfterFreeze({ wallMs: FREEZE_MS, pageMs: 14_000, gpuMs: 0, otherMs: 0 });
+    expect(problems.map((problem) => problem.facts?.cpu)).toEqual([
+      expect.objectContaining({ pageMs: 14_000 }),
+    ]);
   });
 });

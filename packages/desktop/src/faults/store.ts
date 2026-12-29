@@ -20,7 +20,7 @@ export interface ShellFault {
 }
 export type FaultTrigger = 'renderer-gone' | 'renderer-unresponsive' | 'gpu-gone' | 'error';
 export type NewFault = Omit<ShellFault, 'id' | 'at'>;
-export type FaultUpdate = Partial<Pick<ShellFault, 'durationMs' | 'stack'>>;
+export type FaultUpdate = Partial<Pick<ShellFault, 'durationMs' | 'stack' | 'vitals'>>;
 
 export interface FaultStore {
   /** Writes a new fault, then drops the oldest beyond `MAX_STORED_FAULTS`. */

@@ -32,3 +32,18 @@ export interface DesktopFaults {
    *  {@link CHANGED_FILES_FACT} where it holds. */
   versions(): Promise<Readonly<Record<string, string>>>;
 }
+
+/** CPU time the game's processes used over a stretch of time, as the desktop shell counts it. */
+export interface CpuUse {
+  readonly wallMs: number;
+  /** The page's process, its workers included. */
+  readonly pageMs: number;
+  readonly gpuMs: number;
+  /** The shell and Chromium's helper processes. */
+  readonly otherMs: number;
+}
+
+/** Where the shell answers with the {@link CpuUse} since the epoch milliseconds of the query's
+ *  {@link CPU_SINCE_PARAM}. Fetched instead of called over the bridge, which the page's workers lack. */
+export const CPU_USE_PATH = '/__shell/cpu-use';
+export const CPU_SINCE_PARAM = 'since';

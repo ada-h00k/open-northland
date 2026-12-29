@@ -2,6 +2,7 @@ import { REPORT_LIMITS } from '@open-northland/data';
 import { diag } from '@open-northland/platform/log';
 import { errorText } from '../../error-text.js';
 import { type CaptureContext, captureContext, contextRoute, drawnInSoftware } from '../context.js';
+import { gameOnlyWaited } from '../cpu-use.js';
 import { clearDesktopFaults, pendingDesktopFaults, reportDesktopFaults } from '../desktop-faults.js';
 import { reportLogOf } from '../session-marker.js';
 import { freezeWorthReport } from './freeze-watch.js';
@@ -35,8 +36,13 @@ export function openWatchdog(tabId: string): Watchdog | null {
 }
 
 function thawed(thaw: Thaw): void {
-  const { freezeMs, context, afterWake } = thaw;
-  diag.warn('freeze', `the page was frozen for ${Math.round(freezeMs)} ms`, { freezeMs, context, afterWake });
+  const { freezeMs, context, afterWake, cpu } = thaw;
+  diag.warn('freeze', `the page was frozen for ${Math.round(freezeMs)} ms`, {
+    freezeMs,
+    context,
+    afterWake,
+    cpu,
+  });
   // A freeze the page came back from is only logged: without a stack it names no cause, and the
   // player already has the game back. One the player ended by closing the tab leaves its record to the
   // next start.
@@ -44,10 +50,11 @@ function thawed(thaw: Thaw): void {
   if (faults === undefined) return;
   const facts = {
     freezeMs: Math.round(freezeMs),
+    ...(cpu === null ? {} : { cpu }),
     ...(context === null ? {} : { entry: context.entry, worldId: context.worldId, tick: context.tick }),
   };
   const slow = afterWake || context?.booting === true || captureContext().booting || drawnInSoftware();
-  const report = freezeWorthReport(freezeMs, slow);
+  const report = freezeWorthReport(freezeMs, slow) && !gameOnlyWaited(cpu);
   // The shell records a hang only once it lasted about twice the watchdog's threshold: when it did,
   // its record with the hung call stack is the report, and the page's facts join it.
   setTimeout(() => {

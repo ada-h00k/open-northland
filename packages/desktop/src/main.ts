@@ -12,7 +12,7 @@ import { EDITOR_AGENT_CALL_CHANNEL } from './editor-agent/channels.js';
 import { createEditorAgent } from './editor-agent/server.js';
 import { EDITOR_AGENT_SETTINGS_FILE } from './editor-agent/settings.js';
 import { createFaultStore } from './faults/store.js';
-import { recordProcessFaults } from './faults/watch.js';
+import { cpuUseSince, recordProcessFaults } from './faults/watch.js';
 import { describeGpuInfo } from './gpu-info.js';
 import { moveOlderInstalledStore } from './maps/store-move.js';
 import { installCandidates } from './original-game/candidates.js';
@@ -77,7 +77,7 @@ if (app.requestSingleInstanceLock()) {
     Menu.setApplicationMenu(menu === null ? null : Menu.buildFromTemplate([...menu]));
     const userData = app.getPath('userData');
     await moveOlderInstalledStore(userData);
-    handleAppProtocol(roots);
+    handleAppProtocol(roots, cpuUseSince);
     const originalGamePath = join(userData, ORIGINAL_GAME_STATE_FILE);
     const originalGame: OriginalGameRecord = {
       required: originalGameCheckWanted(app.isPackaged, process.env),

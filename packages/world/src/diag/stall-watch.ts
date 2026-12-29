@@ -13,7 +13,8 @@ export interface StallReports {
   stalled(silentMs: number): void;
   /** A reported silence ended after `silentMs`. */
   recovered(silentMs: number): void;
-  /** A reported silence still lasts, `silentMs` so far; told on every check after `stalled`. */
+  /** A reported silence still lasts; told on every check after `stalled`. `silentMs` leaves out the
+   *  time this thread was blocked itself, which proves nothing about the worker. */
   lasting?(silentMs: number): void;
 }
 
@@ -24,12 +25,14 @@ const LATE_CHECK_HEARTBEATS = 2;
  * Tells a silent worker from a busy runtime: any message from the worker counts as heard, and a check
  * that itself comes late means this thread was blocked, whose queued messages have not been read yet,
  * so the silence restarts instead of being charged to the worker. Once a silence is reported it runs
- * on, so its recovery reports the whole of it. Checked once per heartbeat.
+ * on, so its recovery reports the whole of it, blocked time included. Checked once per heartbeat.
  */
 export class StallWatch {
   private lastHeardMs: number;
   private lastCheckMs: number;
   private reported = false;
+  /** How much of the reported silence this thread was blocked for. */
+  private blockedMs = 0;
 
   constructor(
     private readonly reports: StallReports,
@@ -50,16 +53,18 @@ export class StallWatch {
   }
 
   check(nowMs: number): void {
-    if (!this.reported && nowMs - this.lastCheckMs > LATE_CHECK_HEARTBEATS * this.heartbeatMs) {
-      this.lastHeardMs = nowMs;
-    }
+    const sinceCheckMs = nowMs - this.lastCheckMs;
+    const late = sinceCheckMs > LATE_CHECK_HEARTBEATS * this.heartbeatMs;
     this.lastCheckMs = nowMs;
     if (this.reported) {
-      this.reports.lasting?.(nowMs - this.lastHeardMs);
+      if (late) this.blockedMs += sinceCheckMs;
+      this.reports.lasting?.(nowMs - this.lastHeardMs - this.blockedMs);
       return;
     }
+    if (late) this.lastHeardMs = nowMs;
     if (nowMs - this.lastHeardMs <= this.timeoutMs) return;
     this.reported = true;
+    this.blockedMs = 0;
     this.reports.stalled(nowMs - this.lastHeardMs);
   }
 }

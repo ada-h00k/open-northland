@@ -4,6 +4,7 @@ import { diag } from '@open-northland/platform/log';
 import { errorText } from '../error-text.js';
 import { reportProblem } from '../report/problem.js';
 import { type CaptureContext, contextRoute, drawnInSoftware } from './context.js';
+import { gameOnlyWaited, parseCpuUse } from './cpu-use.js';
 import {
   clearDesktopFaults,
   type FaultExtras,
@@ -29,11 +30,11 @@ function contextFacts(context: CaptureContext): Record<string, unknown> {
 
 function parseFreezeRecord(value: unknown): FreezeRecord | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { id, tabId, frozenAt, seenAt, context } = value as Record<string, unknown>;
+  const { id, tabId, frozenAt, seenAt, context, cpu } = value as Record<string, unknown>;
   if (typeof id !== 'string' || !REPORT_ID.test(id) || typeof tabId !== 'string') return null;
   if (typeof frozenAt !== 'number' || typeof seenAt !== 'number') return null;
   const parsed = parseContext(context);
-  return parsed === null ? null : { id, tabId, frozenAt, seenAt, context: parsed };
+  return parsed === null ? null : { id, tabId, frozenAt, seenAt, context: parsed, cpu: parseCpuUse(cpu) };
 }
 
 async function freezeRecords(): Promise<FreezeRecord[]> {
@@ -54,10 +55,15 @@ function lastedMs(record: FreezeRecord): number {
   return record.seenAt - record.frozenAt;
 }
 
-/** A boot the player gave up on before it got anywhere near stuck is forgotten unreported, and so is a
- *  short freeze on this machine's software renderer. */
+/** A boot the player gave up on before it got anywhere near stuck is forgotten unreported, and so are a
+ *  short freeze on this machine's software renderer and one the game only waited through. */
 function worthReport(record: FreezeRecord): boolean {
-  return freezeWorthReport(lastedMs(record), record.context.booting || drawnInSoftware());
+  const slow = record.context.booting || drawnInSoftware();
+  return freezeWorthReport(lastedMs(record), slow) && !gameOnlyWaited(record.cpu);
+}
+
+function freezeFacts(record: FreezeRecord): Record<string, unknown> {
+  return { freezeMs: lastedMs(record), ...(record.cpu === null ? {} : { cpu: record.cpu }) };
 }
 
 function reportFreeze(record: FreezeRecord, marker: SessionMarker | null): void {
@@ -65,7 +71,7 @@ function reportFreeze(record: FreezeRecord, marker: SessionMarker | null): void 
   reportProblem({
     trigger: 'main-freeze',
     facts: {
-      freezeMs: lastedMs(record),
+      ...freezeFacts(record),
       ended: 'closed',
       ...contextFacts(record.context),
       ...(marker === null ? {} : { pageUptimeMs: record.frozenAt - marker.startedAt }),
@@ -151,7 +157,7 @@ export async function reportPreviousSessions(own: OwnPage, previous: PreviousPag
             visible: marker.visible,
             pageUptimeMs,
             lastBeatBeforeFaultMs: firstFaultMs - marker.beatAt,
-            ...(freeze === null ? {} : { freezeMs: lastedMs(freeze) }),
+            ...(freeze === null ? {} : freezeFacts(freeze)),
           },
         },
       });
