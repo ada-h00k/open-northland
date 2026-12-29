@@ -88,17 +88,24 @@ function seat({ towers, archers, wood, difficulty = 'hard' }: Seat): Simulation 
   return sim;
 }
 
-function lowerOf(sim: Simulation) {
-  const lower = contentIndex(sim.content).buildings.get(LOWER_TOWER_TYPE);
-  if (lower === undefined) throw new Error('setup: no lower tower');
-  return lower;
+function towerOf(sim: Simulation, type: number) {
+  const tower = contentIndex(sim.content).buildings.get(type);
+  if (tower === undefined) throw new Error(`setup: no tower ${type}`);
+  return tower;
 }
 
 const contextOf = (sim: Simulation) => ({ ...ctxOf(sim), content: sim.content });
 const raisesUpper = (sim: Simulation): boolean =>
-  upperTowerPays(sim.world, contextOf(sim), SEAT, ownedBuildings(sim.world, SEAT), lowerOf(sim));
+  upperTowerPays(sim.world, contextOf(sim), SEAT, ownedBuildings(sim.world, SEAT), towerOf(sim, TOWER_TYPE));
 const lifts = (sim: Simulation, wish: number): boolean =>
-  towerUpgradePays(sim.world, contextOf(sim), SEAT, ownedBuildings(sim.world, SEAT), lowerOf(sim), wish);
+  towerUpgradePays(
+    sim.world,
+    contextOf(sim),
+    SEAT,
+    ownedBuildings(sim.world, SEAT),
+    towerOf(sim, LOWER_TOWER_TYPE),
+    wish,
+  );
 
 describe('upperTowerPays', () => {
   it('raises the first two towers as the lower tier, then the upper one its store can pay', () => {

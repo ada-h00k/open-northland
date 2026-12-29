@@ -224,6 +224,10 @@ describe('the building papers of a seat where one nation raises a tower above th
   const ANY: Paper = { kind: 'placeAny', param: 0 };
   const UPPER: Paper = { kind: 'placeHouse', param: UPPER_TOWER_TYPE };
 
+  /** Two towers on the far side of the headquarters open the higher tiers to the next one ({@link upperTowerPays}). */
+  const TOWERS_BEHIND_DX = 12;
+  const PLENTY_OF_WOOD = 99;
+
   /** The level above the upper tower as another nation's: the seat's may not build it and has no look of it. */
   function othersTopTower(): ContentSet {
     const content = topTowerContent();
@@ -244,6 +248,16 @@ describe('the building papers of a seat where one nation raises a tower above th
 
   function placedWith(content: ContentSet, papers: readonly Paper[]) {
     const sim = openSeat(content);
+    for (const row of [-TOWER_DY, TOWER_DY])
+      sim.enqueueSetup({
+        kind: 'placeBuilding',
+        ...placing(content, LOWER_TOWER_TYPE, VIKING),
+        x: HQ_X - TOWERS_BEHIND_DX,
+        y: HQ_Y + row,
+        owner: SEAT,
+      });
+    sim.step();
+    setStockAmount(sim.world, entityOfBuilding(sim, HQ_TYPE), WOOD, PLENTY_OF_WOOD);
     for (const paper of papers) addPaper(sim.world, SEAT, paper);
     const placed = placedOf(sim);
     return { type: placedType(sim.content, placed), paper: placed.paper };

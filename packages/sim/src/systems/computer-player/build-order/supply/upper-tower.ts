@@ -20,24 +20,18 @@ import { sitesClaims } from './upgrade-supply.js';
 /** How many towers a hard seat has standing before a new one goes up at the upper tier at once (authored). */
 const LOWER_TOWERS_FIRST = 2;
 
-/** Whether a new tower of `player`'s goes up at the tier above `lower` at once: always below hard; a hard seat's
+/** Whether a new tower of `player`'s goes up at the higher tier `upper` at once: always below hard; a hard seat's
  *  once {@link LOWER_TOWERS_FIRST} of its towers stand and its store holds the whole bill. */
 export function upperTowerPays(
   world: World,
   ctx: SystemContext,
   player: number,
   owned: readonly Entity[],
-  lower: BuildingType,
+  upper: BuildingType,
 ): boolean {
-  if (!computerProfileOf(world, player).guardsRoads || lower.upgradeTarget === undefined) return true;
+  if (!computerProfileOf(world, player).guardsRoads) return true;
   if (standingTowers(world, ctx, owned) < LOWER_TOWERS_FIRST) return false;
-  return storeHolds(
-    world,
-    ctx,
-    player,
-    owned,
-    seatBillsOf(world, ctx, player).get(lower.upgradeTarget) ?? [],
-  );
+  return storeHolds(world, ctx, player, owned, seatBillsOf(world, ctx, player).get(upper.typeId) ?? []);
 }
 
 /**

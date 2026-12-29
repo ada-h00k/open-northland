@@ -43,13 +43,13 @@ export function directTier(decision: BuildDecision, entry: PlacingEntry): Buildi
   const tiers = enabledTiersAbove(world, ctx, player, tribe, base, allowed).map((t) => t.typeId);
   if (tiers.length === 0) return base;
   if (entry.kind === 'towerCoverage' && attacksComeEarly(world, ctx, player)) return base;
-  if (entry.kind === 'towerCoverage' && !upperTowerPays(world, ctx, player, owned, base)) return base;
   const from = buildLook(index.looks, tribe, base.typeId);
   const sourced = sourcedTiers(world, ctx, player, from, tiers, made);
   for (let i = sourced.length - 1; i >= 0; i--) {
     const tier = sourced[i];
     const type = tier === undefined ? undefined : index.buildings.get(tier);
-    if (type !== undefined && stockBacks(world, ctx, player, owned, type)) return type;
+    if (type === undefined || !stockBacks(world, ctx, player, owned, type)) continue;
+    if (entry.kind !== 'towerCoverage' || upperTowerPays(world, ctx, player, owned, type)) return type;
   }
   return base;
 }
