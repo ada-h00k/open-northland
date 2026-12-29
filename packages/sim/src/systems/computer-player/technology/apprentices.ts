@@ -14,7 +14,13 @@ import { isAllocatableMan } from '../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../context.js';
 import { heldGatherGood } from '../../economy/gather-goods.js';
 import { liveWorkFlag } from '../../economy/work-flag.js';
-import { goodEnabled, jobEnabled, neededRepeats, requirementRepeats } from '../../progression/index.js';
+import {
+  buildingEnabled,
+  goodEnabled,
+  jobEnabled,
+  neededRepeats,
+  requirementRepeats,
+} from '../../progression/index.js';
 import { seatBaseOf } from '../base.js';
 import { DEFAULT_BUILD_ORDER, lineStatuses, seatBuildOrder } from '../build-order/index.js';
 import type { LineStatuses } from '../build-order/order/entries.js';
@@ -107,7 +113,7 @@ function missingDiscoveries(
       const entry = line.steps[step] as BuildOrderEntry;
       if (isLaneEntry(entry) || lineStatus[step] !== 'unmet') continue;
       opens = stepContentId(entry);
-      const gates = stepGates(ctx, table, entry);
+      const gates = stepGates(world, ctx, player, tribe, table, entry);
       for (let j = 0; j < gates.length; j++) {
         const gate = gates[j] as DiscoveryGate | undefined;
         want(gate);
@@ -173,7 +179,10 @@ function stepContentId(entry: BuildOrderEntry): string {
 
 /** The discovery gates a step's building row or collector good names. */
 function stepGates(
+  world: World,
   ctx: SystemContext,
+  player: number,
+  tribe: number,
   table: TechnologyTable,
   entry: BuildOrderEntry,
 ): readonly (DiscoveryGate | undefined)[] {
@@ -182,7 +191,9 @@ function stepGates(
     case 'upgrade': {
       const type = buildingTypeByContentId(ctx.content, entry.building);
       const row = type === undefined ? undefined : table.houses.get(type.typeId);
-      return row === undefined ? [] : [...row.jobs, ...row.goods];
+      if (type === undefined || row === undefined) return [];
+      // Another house's discovery opens one too: its goods are then no gate, its trades still work it.
+      return buildingEnabled(world, ctx, player, tribe, type.typeId) ? row.jobs : [...row.jobs, ...row.goods];
     }
     case 'collector': {
       const good = goodTypeByContentId(ctx.content, entry.good);

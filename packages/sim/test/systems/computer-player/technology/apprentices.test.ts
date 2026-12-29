@@ -1,3 +1,4 @@
+import type { ContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { noteSettlerProgress, Settler, SettlerProgress } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
@@ -17,19 +18,46 @@ import {
   FARMER_TRACK,
   HQ_X,
   HQ_Y,
+  MILL_TYPE,
+  MILLER_GATE_REPEATS,
   MILLER_GATE_XP,
   placeHq,
   SEAT,
   spawnMen,
+  TOOL_WOODEN,
   technologyContent,
   VIKING,
 } from '../support.js';
 
 const content = technologyContent();
 
+/** The same with the mill waiting on a good the farmer discovers, not on the miller, and opened by the farm as well where `opened`. */
+function toolGatedMill(opened: boolean): ContentSet {
+  return {
+    ...content,
+    tribes: content.tribes.map((tribe) => {
+      if (tribe.typeId !== VIKING) return tribe;
+      const toolGate = {
+        requirement: 'need' as const,
+        target: 'good' as const,
+        targetId: TOOL_WOODEN,
+        amount: MILLER_GATE_REPEATS,
+        experienceTypes: [FARMER_TRACK],
+      };
+      const mill = { house: MILL_TYPE, jobs: [], goods: [TOOL_WOODEN], works: [] };
+      return {
+        ...tribe,
+        jobEnables: [...tribe.jobEnables, { jobType: FARMER, kind: 'good' as const, targetId: TOOL_WOODEN }],
+        jobRequirements: [...tribe.jobRequirements, toolGate],
+        technology: { houses: [opened ? { ...mill, openedBy: [FARM_TYPE] } : mill] },
+      };
+    }),
+  };
+}
+
 /** A seat whose standing farm employs two farmers, the first with half the miller's gate on his track,
  *  while the bread line's mill still waits on the miller. */
-function seat(): { sim: Simulation; practised: Entity; green: Entity } {
+function seat(content: ContentSet): { sim: Simulation; practised: Entity; green: Entity } {
   const sim = aiSim(1, content);
   placeHq(sim);
   sim.enqueueSetup({
@@ -60,14 +88,14 @@ function setFarmerXp(sim: Simulation, e: Entity, xp: number): void {
 }
 
 function apprentices(sim: Simulation): Entity[] {
-  const ctx = { ...ctxOf(sim), content };
+  const ctx = { ...ctxOf(sim), content: sim.content };
   const statuses = lineStatuses(sim.world, ctx, SEAT, ownedBuildings(sim.world, SEAT), DEFAULT_BUILD_ORDER);
   return [...seatApprentices(sim.world, ctx, SEAT, DEFAULT_BUILD_ORDER, statuses)];
 }
 
 describe('technology apprentices', () => {
   it('pins the farmer most practised toward the miller and keeps him at the farm until he earns it', () => {
-    const { sim, practised } = seat();
+    const { sim, practised } = seat(content);
     // The lower id has no repeats, so the practised farmer is the one pinned.
     expect(apprentices(sim)).toEqual([practised]);
     const ctx = { ...ctxOf(sim), content };
@@ -84,5 +112,10 @@ describe('technology apprentices', () => {
     // Over the threshold the miller is discovered, and nothing is left to pin him for.
     setFarmerXp(sim, practised, MILLER_GATE_XP);
     expect(apprentices(sim)).toEqual([]);
+  });
+
+  it('seeks no good for a house another one has opened', () => {
+    expect(apprentices(seat(toolGatedMill(false)).sim)).toHaveLength(1);
+    expect(apprentices(seat(toolGatedMill(true)).sim)).toEqual([]);
   });
 });
