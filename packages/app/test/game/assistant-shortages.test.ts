@@ -66,6 +66,9 @@ function man(
 }
 
 const content = createSceneSim(sandboxScene).content;
+const HUNTER_TRACK = content.jobExperience.find((track) => track.jobType === JOB_HUNTER)?.typeId ?? 0;
+/** Raw skill that reads 85 percent on any track. */
+const SKILL_XP_AT_85_PCT = 21_600;
 const FULL_FIGHT = {
   SettlerProgress: {
     experience: [[systems.FIGHT_EXPERIENCE_TYPE.PERSONAL, systems.FIGHT_EXPERIENCE_FULL_UNITS]],
@@ -221,6 +224,23 @@ describe('assistantShortagesOf', () => {
     expect(shortages.giveMead.byGroup.soldiers).toBe(2);
     const veteran = man(9, JOB_SOLDIER, {}, FULL_FIGHT);
     expect(giveSwitchGearOf(content, veteran, JOB_SOLDIER).lacks).not.toContain('giveParchment');
+  });
+
+  it('leaves the men past the experience limit out of the parchment, in the count and in their own gear', () => {
+    const skilled = (id: number, xp: number) =>
+      man(id, JOB_HUNTER, {}, { SettlerProgress: { experience: [], skill: [[HUNTER_TRACK, xp]] } });
+    const men = [man(1, JOB_HUNTER), skilled(2, SKILL_XP_AT_85_PCT)];
+    const workersLacking = (limit?: number): number =>
+      assistantShortagesOf(snapshotOf(men), content, HUMAN_PLAYER, undefined, limit).giveParchment.byGroup
+        .workers;
+    expect(workersLacking()).toBe(1);
+    expect(workersLacking(90)).toBe(2);
+    const lacks = (limit?: number): boolean =>
+      giveSwitchGearOf(content, skilled(2, SKILL_XP_AT_85_PCT), JOB_HUNTER, undefined, limit).lacks.includes(
+        'giveParchment',
+      );
+    expect(lacks()).toBe(false);
+    expect(lacks(90)).toBe(true);
   });
 
   it('gives every carried good that more than one group takes its group switches', () => {

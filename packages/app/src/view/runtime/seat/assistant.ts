@@ -5,6 +5,7 @@ import type { SessionHost } from '@open-northland/world/session/index';
 import type { AssistantSource } from '../../../hud/dom/assistant-window/index.js';
 import { seatBookingsOf } from '../../assistant/bookings.js';
 import { assistantCountersSeam } from '../../assistant/counters.js';
+import { assistantExperienceLimitSeam } from '../../assistant/experience-limit.js';
 import { assistantArmorSeam, assistantDraughtSeam, assistantWeaponSeam } from '../../assistant/gear-lines.js';
 import { assistantGrantsSeam, giveSwitchMadeBy, goodsMadeBy } from '../../assistant/grants.js';
 import { memoBySnapshot } from '../../projections/index.js';
@@ -37,6 +38,18 @@ export function createSeatAssistant(
     () => viewer.version(),
   );
   const draughts = assistantDraughtSeam(host, host.content, viewer.seat, submit, writable);
+  const experienceLimit = assistantExperienceLimitSeam(host, viewer.seat, submit, writable);
+  const shortagesFor = memoBySnapshot(
+    (snapshot) =>
+      assistantShortagesOf(
+        snapshot,
+        host.content,
+        viewer.seat(),
+        (id) => draughts.read(id).off,
+        experienceLimit.read(),
+      ),
+    () => viewer.version(),
+  );
   return {
     counters: assistantCountersSeam(host, viewer.seat, submit, writable),
     switches: assistantGrantsSeam(
@@ -51,9 +64,9 @@ export function createSeatAssistant(
     weapons: assistantWeaponSeam(host, viewer.seat, submit, writable),
     armor: assistantArmorSeam(host, viewer.seat, submit, writable),
     draughts,
+    experienceLimit,
     bookings: () => bookingsFor(host.snapshot()),
-    shortages: () =>
-      assistantShortagesOf(host.snapshot(), host.content, viewer.seat(), (id) => draughts.read(id).off),
+    shortages: () => shortagesFor(host.snapshot()),
     madeBySeat: giveSwitchMadeBy(host.content, nations),
     gearKnown: (goodType) => madeHere([goodType]) || weaponsHeld(host.snapshot()).has(goodType),
     access: () => (viewer.seat() === null ? 'noSeat' : seat.readOnly() ? 'watching' : 'control'),

@@ -124,6 +124,40 @@ export function assistantWithheldGoods(
   return playerGoodList(world, ASSISTANT_WITHHELD_GRANTS[group], player);
 }
 
+/** The experience percent from which the assistant hands a man no more experience raises, while his player
+ *  names no other. Our rule: from about 86 percent a parchment teaches past mastery and is partly wasted. */
+export const DEFAULT_ASSISTANT_EXPERIENCE_LIMIT = 80;
+/** The inclusive range of that percent. The top one stops nobody who still learns. */
+export const ASSISTANT_EXPERIENCE_LIMIT_MIN = 1;
+export const ASSISTANT_EXPERIENCE_LIMIT_MAX = 100;
+
+/** The per-player limit of the goods that raise experience (the parchment); the carrier lives while the
+ *  limit is not {@link DEFAULT_ASSISTANT_EXPERIENCE_LIMIT}. */
+export const AssistantExperienceLimit = defineComponent<{
+  /** The player slot the limit belongs to (`[0, MAX_PLAYERS)`). */
+  player: number;
+  percent: number;
+}>('AssistantExperienceLimit', 'players');
+
+/** `player`'s {@link AssistantExperienceLimit} carrier, or null at the default. The lowest-id carrier wins
+ *  should more than one ever exist. */
+export function assistantExperienceLimitEntity(world: World, player: number): Entity | null {
+  let best: Entity | null = null;
+  for (const e of world.query(AssistantExperienceLimit)) {
+    if (world.get(e, AssistantExperienceLimit).player !== player) continue;
+    if (best === null || e < best) best = e;
+  }
+  return best;
+}
+
+/** The experience percent from which `player`'s assistant hands a man no more experience raises. */
+export function assistantExperienceLimit(world: World, player: number): number {
+  const carrier = assistantExperienceLimitEntity(world, player);
+  return carrier === null
+    ? DEFAULT_ASSISTANT_EXPERIENCE_LIMIT
+    : world.get(carrier, AssistantExperienceLimit).percent;
+}
+
 /**
  * The per-player recruit weapon vetoes: weapon good types the assistant's arming pass never hands a
  * recruit, so his class waits for a better weapon instead. The carrier lives while the list is non-empty,
@@ -438,6 +472,7 @@ const ASSISTANT_SETTING_COMPONENTS: readonly Component<unknown>[] = [
   AssistantWithheldFromCivilians,
   AssistantWithheldFromWorkers,
   AssistantWithheldFromSoldiers,
+  AssistantExperienceLimit,
   AssistantWeaponVetoes,
   AssistantArmorOrders,
   AssistantWeaponOrders,

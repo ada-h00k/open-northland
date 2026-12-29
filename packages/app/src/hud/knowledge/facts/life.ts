@@ -335,6 +335,7 @@ export const LIFE_FACTS: Readonly<Record<string, Fact>> = {
     return burn === undefined || units === undefined ? undefined : burn * units;
   }),
   'assistant.counterMax': whole(components.ASSISTANT_COUNTER_MAX),
+  'assistant.experienceLimit': whole(components.DEFAULT_ASSISTANT_EXPERIENCE_LIMIT),
   'assistant.flagMin': whole(systems.FOLLOW_FLAG_BAND.min),
   'assistant.flagMax': whole(systems.FOLLOW_FLAG_BAND.max),
 };

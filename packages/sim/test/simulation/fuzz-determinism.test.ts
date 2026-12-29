@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   Age,
   ASSISTANT_ARMING_INTENTS,
+  ASSISTANT_EXPERIENCE_LIMIT_MAX,
   AssistantWeaponVetoes,
   Building,
   Chest,
@@ -605,7 +606,7 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
   const y = rng.int(NODE_H);
   // Every roll is an explicit case, so a modulus that drifts past the case list throws below instead
   // of silently dropping a command kind from the stream.
-  const roll = rng.int(91);
+  const roll = rng.int(92);
   switch (roll) {
     case 31:
       // An AI-seat flip: valid players (the AiControl carrier created/updated/destroyed - the
@@ -1361,6 +1362,14 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
       // Burning shots at a random id: arrows gain their bonus and siege stones light ground fires that
       // burn bystanders mid-stream; non-shooters and dead ids are skipped.
       return { kind: 'debugToggleBurningShots', target: (rng.int(TARGET_ID_RANGE) + 1) as Entity };
+    case 91:
+      // The assistant's experience limit: in range, at the default (the carrier destroyed) and one past
+      // either bound (clamped).
+      return {
+        kind: 'setAssistantExperienceLimit',
+        player: pick(rng, OWNERS),
+        percent: rng.int(ASSISTANT_EXPERIENCE_LIMIT_MAX + 2),
+      };
     default:
       throw new Error(`fuzz roll ${roll} has no case: widen the switch or the modulus above`);
   }

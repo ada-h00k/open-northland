@@ -10,20 +10,26 @@ import {
 } from '@open-northland/sim';
 import { GIVE_SWITCH_GOODS, GIVE_SWITCH_IDS, type GiveSwitchId } from './assistant-grant-ids.js';
 import {
+  customRulesIn,
+  heldJobType,
   isAdult,
   isFemale,
   isSettler,
   num,
   ownerPlayerOf,
-  settlerExperienceOn,
+  settlerExperienceOf,
   settlerJobType,
+  settlerPracticeOf,
+  settlerSkillOf,
+  settlersOwnedBy,
+  settlerTribeOf,
   speciesOfComponents,
 } from './snapshot/index.js';
 
 /** How many of a seat's men a give switch would still dress: those in the switch's pool with room for its
  *  good and none of its goods, nor a good formed from them, carried, in all and by group. The pool is the
- *  working trades for a tool; all but the trades that learn nothing and the soldiers who have learned all for
- *  an experience raise; the soldiers for a soldier's good, a battle draught or a thrown good; every grown man
+ *  working trades for a tool; all but the trades that learn nothing and the men past the seat's experience
+ *  limit for an experience raise; the soldiers for a soldier's good, a battle draught or a thrown good; every grown man
  *  otherwise. A good with a weapon line leaves out the soldiers whose weapon it does nothing for or its line
  *  turns off. Approximation of the assistant's pass, which also leaves a posted guard (for all but mead), a
  *  man on an errand and a rider where they are: a count that stays above zero may hold such men. */
@@ -80,14 +86,9 @@ function roomOf(e: EntitySnapshot): { open: Record<FilledSlot, boolean>; heldOpe
 /** The span of the job part of a {@link tallyKey}; content job ids sit far below it. */
 const JOB_KEY_SPAN = 2 ** 10;
 
-/** Added to the {@link tallyKey} of a man with full fight experience, whom an experience raise teaches no
- *  more in a fight; far above any weapon part. */
-const VETERAN_KEY = 2 ** 40;
-
-/** The key a man of `job` counts under: the job, above it the weapon good he holds, if any, and above both
- *  {@link VETERAN_KEY}. */
-function tallyKey(job: number, weapon: number | undefined, veteran: boolean): number {
-  return job + (weapon === undefined ? 0 : (weapon + 1) * JOB_KEY_SPAN) + (veteran ? VETERAN_KEY : 0);
+/** The key a man of `job` counts under: the job, and above it the weapon good he holds, if any. */
+function tallyKey(job: number, weapon: number | undefined): number {
+  return job + (weapon === undefined ? 0 : (weapon + 1) * JOB_KEY_SPAN);
 }
 
 /** The job of a {@link tallyKey}; a monster's {@link speciesKey} is its own. */
@@ -97,13 +98,8 @@ function jobOfKey(key: number): number {
 
 /** The weapon good of a {@link tallyKey}, or undefined for a man who holds none. */
 function weaponOfKey(key: number): number | undefined {
-  const held = key < 0 ? 0 : Math.floor((key % VETERAN_KEY) / JOB_KEY_SPAN);
+  const held = key < 0 ? 0 : Math.floor(key / JOB_KEY_SPAN);
   return held === 0 ? undefined : held - 1;
-}
-
-function isVeteran(e: EntitySnapshot): boolean {
-  const held = settlerExperienceOn(e.components, systems.FIGHT_EXPERIENCE_TYPE.PERSONAL);
-  return held >= systems.FIGHT_EXPERIENCE_FULL_UNITS;
 }
 
 /** The key a monster counts under in a {@link SeatTally} in place of a job, as it holds none: its species,
@@ -122,11 +118,7 @@ function dressedMan(e: EntitySnapshot): { owner: number; job: number } | undefin
   const trade = species === undefined ? settlerJobType(e) : undefined;
   const weapon = slotGood((e.components.Equipment as { weapon?: unknown } | undefined)?.weapon);
   const job =
-    species === undefined
-      ? trade === undefined
-        ? undefined
-        : tallyKey(trade, weapon, isVeteran(e))
-      : speciesKey(species);
+    species === undefined ? (trade === undefined ? undefined : tallyKey(trade, weapon)) : speciesKey(species);
   return owner === undefined || job === undefined ? undefined : { owner, job };
 }
 
@@ -193,7 +185,7 @@ function tally(state: GearTallies, e: EntitySnapshot, by: number): void {
 const GEAR_TALLIES: SnapshotIndexSpec<GearTallies> = {
   name: 'assistant gear tallies',
   reads: {
-    values: ['Equipment', 'Settler', 'SettlerProgress', 'Owner', 'Monster'],
+    values: ['Equipment', 'Settler', 'Owner', 'Monster'],
     presence: ['Female', 'Age'],
   },
   empty: () => new Map(),
@@ -322,37 +314,86 @@ function poolsOf(content: ContentSet): ContentPools {
   return pools;
 }
 
-/** The group a man of `job` holding the weapon good `weapon`, a `veteran` with full fight experience or not,
- *  takes the switch's good as, or null for one it does nothing for. */
+/** The group a man of `job` holding the weapon good `weapon` takes the switch's good as, or null for one it
+ *  does nothing for. An experience raise is also withheld past the seat's limit ({@link underLimit}). */
 function takerGroupOf(
   pools: ContentPools,
   pool: SwitchPool,
   job: number,
   weapon: number | undefined,
-  veteran: boolean,
 ): AssistantGrantGroup | null {
   const group = pools.groupOf.get(job);
   if (group === undefined) return null;
   if (pool.slot === 'tool') return pools.trades.has(job) ? group : null;
-  if (pool.raisesExperience)
-    return pools.learners.has(job) && !(veteran && group === 'soldiers') ? group : null;
+  if (pool.raisesExperience) return pools.learners.has(job) ? group : null;
   if (group === 'soldiers' ? pool.forCompany : pool.soldierOnly) return null;
   if (pool.weapons !== null && !(weapon === undefined ? pool.unarmed : pool.weapons.has(weapon))) return null;
   return group;
 }
 
+/** No nation, which reads the common most of every trade. */
+const NO_TRIBE = -1;
+
+/** Whether `e`, who holds `job`, is still short of the seat's experience limit. */
+function underLimit(
+  content: ContentSet,
+  e: EntitySnapshot,
+  job: number,
+  limitPct: number,
+  learningSlowdown: number,
+): boolean {
+  const { components: c } = e;
+  const taker = {
+    tribe: settlerTribeOf(e) ?? NO_TRIBE,
+    jobType: job,
+    progress: {
+      experience: settlerExperienceOf(c),
+      skill: settlerSkillOf(c),
+      practice: settlerPracticeOf(c).practice,
+    },
+    counters: c.ProductionCounters as components.ProductionCountersView | undefined,
+  };
+  return systems.underExperienceLimit(content, taker, limitPct, learningSlowdown);
+}
+
+/** The men of `seat` past the experience limit who would otherwise lack the raise of `pool`, by group. A walk
+ *  over the seat's people, as every work moves their experience; read it once per snapshot. */
+function pastLimit(
+  snapshot: WorldSnapshot,
+  content: ContentSet,
+  seat: number,
+  pools: ContentPools,
+  pool: SwitchPool,
+  limitPct: number,
+): Record<AssistantGrantGroup, number> {
+  const past = { civilians: 0, workers: 0, soldiers: 0 };
+  const slowdown = customRulesIn(snapshot).learningSlowdownFactor;
+  for (const e of settlersOwnedBy(snapshot, seat)) {
+    if (dressedMan(e) === undefined) continue;
+    const job = heldJobType(content, e);
+    const group = job === undefined ? null : takerGroupOf(pools, pool, job, undefined);
+    if (job === undefined || group === null) continue;
+    const { open, heldOpen } = roomOf(e);
+    if (!open[pool.slot] || heldOpen.some((good) => pool.goods.includes(good))) continue;
+    if (!underLimit(content, e, job, limitPct, slowdown)) past[group]++;
+  }
+  return past;
+}
+
 /** What each give switch of `seat` would still dress, off the gear tallies; nothing for no seat. A
  *  boots or tool switch dresses the men with that slot empty; a misc switch the men with a free misc
  *  place who carry none of its goods, less those holding a weapon `offWeapons` names for the switch, by
- *  default the ones its default line turns off. */
+ *  default the ones its default line turns off, and for an experience raise less those with `experienceLimit`
+ *  percent or more. */
 export function assistantShortagesOf(
   snapshot: WorldSnapshot,
   content: ContentSet,
   seat: number | null,
   offWeapons?: OffWeapons,
+  experienceLimit: number = components.DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
 ): AssistantShortages {
   const held = seat === null ? undefined : gearTalliesOf(snapshot).get(seat);
-  if (held === undefined) return NO_SHORTAGES;
+  if (seat === null || held === undefined) return NO_SHORTAGES;
   const tallies = withSpeciesFolded(held, content);
   const pools = poolsOf(content);
   const shortages: Partial<Record<GiveSwitchId, AssistantShortage>> = {};
@@ -367,7 +408,7 @@ export function assistantShortagesOf(
     const count = (key: number, men: number): void => {
       const weapon = weaponOfKey(key);
       if (weapon !== undefined && off.includes(weapon)) return;
-      const group = takerGroupOf(pools, pool, jobOfKey(key), weapon, key >= VETERAN_KEY);
+      const group = takerGroupOf(pools, pool, jobOfKey(key), weapon);
       if (group !== null) byGroup[group] += men;
     };
     for (const [key, room] of tallies.open) count(key, room[pool.slot]);
@@ -375,6 +416,10 @@ export function assistantShortagesOf(
       for (const good of pool.goods) {
         for (const [key, carriers] of tallies.heldOpen.get(good) ?? []) count(key, -carriers);
       }
+    }
+    if (pool.raisesExperience) {
+      const past = pastLimit(snapshot, content, seat, pools, pool, experienceLimit);
+      for (const group of components.ASSISTANT_GRANT_GROUPS) byGroup[group] -= past[group];
     }
     // A man carrying two of the switch's goods is taken off twice.
     for (const group of components.ASSISTANT_GRANT_GROUPS) byGroup[group] = Math.max(0, byGroup[group]);
@@ -394,14 +439,16 @@ export interface GiveSwitchGear {
   readonly holds: readonly GiveSwitchId[];
 }
 
-/** {@link GiveSwitchGear} of the settler `e`, who plays `job`, by the lines `offWeapons` tells as
- *  {@link assistantShortagesOf} reads them; nobody lacks what he is not dressed in: a
+/** {@link GiveSwitchGear} of the settler `e`, who plays `job`, by the lines `offWeapons` tells and the
+ *  `experienceLimit` as {@link assistantShortagesOf} reads them; nobody lacks what he is not dressed in: a
  *  woman, a child, a hero and a man without a job lack nothing. */
 export function giveSwitchGearOf(
   content: ContentSet,
   e: EntitySnapshot,
   job: number | null,
   offWeapons?: OffWeapons,
+  experienceLimit: number = components.DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
+  learningSlowdown = 1,
 ): GiveSwitchGear {
   const pools = poolsOf(content);
   const eq = e.components.Equipment as
@@ -423,7 +470,8 @@ export function giveSwitchGearOf(
       open[pool.slot] &&
       !carriesOf(pool.goods) &&
       (weapon === undefined || !(offWeapons?.(id) ?? pool.offByDefault).includes(weapon)) &&
-      takerGroupOf(pools, pool, job, weapon, isVeteran(e)) !== null
+      takerGroupOf(pools, pool, job, weapon) !== null &&
+      (!pool.raisesExperience || underLimit(content, e, job, experienceLimit, learningSlowdown))
     )
       lacks.push(id);
   }

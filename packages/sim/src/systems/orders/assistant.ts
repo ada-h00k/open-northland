@@ -2,12 +2,15 @@ import {
   ASSISTANT_ARMING_INTENTS,
   ASSISTANT_COUNTER_MAX,
   ASSISTANT_COUNTER_MIN,
+  ASSISTANT_EXPERIENCE_LIMIT_MAX,
+  ASSISTANT_EXPERIENCE_LIMIT_MIN,
   ASSISTANT_GRANT_GROUPS,
   ASSISTANT_WITHHELD_GRANTS,
   AssistantArmorOrders,
   type AssistantCounterKind,
   AssistantCounters,
   AssistantDraughtOrders,
+  AssistantExperienceLimit,
   AssistantFoundsFamilies,
   AssistantGrants,
   AssistantMovesFlags,
@@ -21,8 +24,10 @@ import {
   assistantCountersAtDefault,
   assistantCountersEntity,
   assistantDraughtOrdersEntity,
+  assistantExperienceLimitEntity,
   assistantSwitchEntity,
   assistantWeaponOrdersEntity,
+  DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
   defaultAssistantCounters,
   INFINITE_COUNTER_KINDS,
   type PlayerGoodList,
@@ -75,6 +80,27 @@ export function setAssistantGrantAudience(
 export function liftAssistantGrantLimits(world: World, player: number, goods: readonly number[]): void {
   for (const group of ASSISTANT_GRANT_GROUPS) {
     for (const good of goods) setListed(world, ASSISTANT_WITHHELD_GRANTS[group], player, good, false);
+  }
+}
+
+/** Set the experience percent `player`'s hand-out of experience raises stops at - see the command doc. */
+export function setAssistantExperienceLimit(
+  world: World,
+  command: Extract<Command, { kind: 'setAssistantExperienceLimit' }>,
+): void {
+  // A typed producer skips the payload parser, and a non-finite value would escape the clamp.
+  if (!Number.isFinite(command.percent)) return;
+  const { player } = command;
+  const percent = Math.min(
+    ASSISTANT_EXPERIENCE_LIMIT_MAX,
+    Math.max(ASSISTANT_EXPERIENCE_LIMIT_MIN, Math.trunc(command.percent)),
+  );
+  const carrier = assistantExperienceLimitEntity(world, player);
+  if (percent === DEFAULT_ASSISTANT_EXPERIENCE_LIMIT) {
+    if (carrier !== null) world.destroy(carrier);
+  } else if (carrier === null) world.add(world.create(), AssistantExperienceLimit, { player, percent });
+  else if (world.get(carrier, AssistantExperienceLimit).percent !== percent) {
+    world.mut(carrier, AssistantExperienceLimit).percent = percent;
   }
 }
 

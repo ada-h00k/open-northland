@@ -8,6 +8,7 @@ import type {
 export type AssistantCommand =
   | AssistantGrantCommand
   | AssistantGrantAudienceCommand
+  | AssistantExperienceLimitCommand
   | AssistantWeaponVetoCommand
   | AssistantArmorOrderCommand
   | AssistantWeaponOrderCommand
@@ -48,6 +49,18 @@ type AssistantGrantAudienceCommand = {
   readonly goodType: number;
   /** The receiving groups, in any order; an empty list withholds the good from everyone. */
   readonly groups: readonly AssistantGrantGroup[];
+};
+
+type AssistantExperienceLimitCommand = {
+  /**
+   * Set the experience percent from which `player`'s assistant hands a man no more goods that raise
+   * experience, held on the per-player `AssistantExperienceLimit` carrier. Clamped into
+   * `[ASSISTANT_EXPERIENCE_LIMIT_MIN, ASSISTANT_EXPERIENCE_LIMIT_MAX]`.
+   */
+  readonly kind: 'setAssistantExperienceLimit';
+  /** The player slot (`[0, MAX_PLAYERS)`); an out-of-range slot skips the command. */
+  readonly player: number;
+  readonly percent: number;
 };
 
 type AssistantWeaponVetoCommand = {

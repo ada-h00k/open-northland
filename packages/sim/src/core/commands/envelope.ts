@@ -170,6 +170,7 @@ export const COMMAND_ISSUER: {
   setAssistantCounter: 'seat',
   setAssistantGrant: 'seat',
   setAssistantGrantAudience: 'seat',
+  setAssistantExperienceLimit: 'seat',
   setAssistantPostGraduates: 'seat',
   setAssistantMoveFlags: 'seat',
   setAssistantUpgradeTools: 'seat',

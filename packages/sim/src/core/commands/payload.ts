@@ -470,6 +470,7 @@ const COMMAND_PAYLOAD: { readonly [K in Command['kind']]: PayloadSpec<Extract<Co
       groups: { arrayOf: { oneOf: ASSISTANT_GRANT_GROUPS }, maxLength: ASSISTANT_GRANT_GROUPS.length },
     },
   },
+  setAssistantExperienceLimit: { required: { player: 'integer', percent: 'integer' } },
   setAssistantWeaponVeto: { required: { player: 'integer', goodType: 'integer', vetoed: 'boolean' } },
   setAssistantWeaponOrder: {
     required: {

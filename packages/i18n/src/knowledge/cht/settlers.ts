@@ -609,7 +609,11 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:spice|香料]]', '關', '平民、工人、士兵'],
               ['治療藥水', '關', '平民、工人、士兵'],
               ['[[good:balm_heal|治療藥膏]]', '關', '平民、工人、士兵'],
-              ['[[good:parchment|羊皮紙]]', '關', '平民、工人（不含搬運工、商人、祭司和偵察兵）、士兵'],
+              [
+                '[[good:parchment|羊皮紙]]',
+                '關',
+                '平民、工人（不含搬運工、商人、祭司和偵察兵）、士兵；工人和士兵的經驗須低於{{assistant.experienceLimit}}%，此上限可更改',
+              ],
               ['[[good:potion_berserker|狂戰士藥劑]]', '關', '近戰士兵'],
               ['[[good:potion_agility|敏捷藥水]]', '關', '近戰士兵'],
               ['[[good:greek_fire|希臘火]]', '關', '弓箭手和弩手'],

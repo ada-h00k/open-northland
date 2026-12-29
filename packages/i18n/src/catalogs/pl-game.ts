@@ -1788,6 +1788,10 @@ export const plGame = {
         label: 'Zbroja',
         tip: 'Rekrut bierze zbroję od lewej do prawej: pierwszą, która jest w magazynie. Gdy żadnej nie ma, idzie bez zbroi.',
       },
+      experienceLimit: {
+        label: 'Do doświadczenia',
+        tip: 'Pracownik lub żołnierz z takim doświadczeniem nie dostaje już Pergaminu. Przy 100 dostaje go każdy, kto może się jeszcze czegoś nauczyć.',
+      },
       draughtLine: {
         label: 'Broń',
         tip: 'Żołnierze idą po ten towar w kolejności swoich broni, od lewej do prawej: gdy brakuje sztuk, pierwsi dostają ci z wcześniejszą bronią. Z przekreśloną bronią nie biorą go nigdy.',

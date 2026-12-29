@@ -15,6 +15,7 @@ import { buildingTitle, jobDisplayName } from '@open-northland/world/game/names'
 import {
   buildingTypeOf,
   childAgeYearsOf,
+  customRulesIn,
   isAdult,
   isBoundByMarriage,
   isFemale,
@@ -49,6 +50,8 @@ export interface ResidentsProjectionContext {
   readonly products?: ((snapshot: WorldSnapshot, ent: SnapshotEntity) => ProductSelection | null) | undefined;
   /** The weapons the seat's line of a give switch turns off; absent reads every line as its default. */
   readonly offWeapons?: ((id: GiveSwitchId) => readonly number[]) | undefined;
+  /** The seat's experience limit for a parchment; absent reads the default. */
+  readonly experienceLimit?: number | undefined;
 }
 
 interface WornSlots {
@@ -237,6 +240,7 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
   }
   const { offWeapons } = ctx;
   const off = new Map(offWeapons && WEAPON_LINE_SWITCH_IDS.map((id) => [id, offWeapons(id)]));
+  const { learningSlowdownFactor } = customRulesIn(snapshot);
   const rows: ResidentRow[] = [];
   for (const ent of settlersOwnedBy(snapshot, ctx.localPlayer)) {
     if (isWildlife(ent)) continue;
@@ -246,7 +250,14 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
     const workplaceEnt = workplace === undefined ? undefined : entityById(snapshot, workplace);
     const vehicleEnt = riddenVehicleOf(snapshot, ent);
     const worn = wornSlots(ent);
-    const gear = giveSwitchGearOf(ctx.content, ent, jobType, (id) => off.get(id));
+    const gear = giveSwitchGearOf(
+      ctx.content,
+      ent,
+      jobType,
+      (id) => off.get(id),
+      ctx.experienceLimit,
+      learningSlowdownFactor,
+    );
     const ageYears = childAgeYearsOf(snapshot, ent);
     rows.push({
       id: ent.id,

@@ -1811,6 +1811,10 @@ export const enGame = {
         label: 'Armour',
         tip: 'A recruit takes the armour from left to right: the first one in stock. With none in stock he goes without.',
       },
+      experienceLimit: {
+        label: 'Up to experience',
+        tip: 'A worker or soldier with this much experience gets no more Parchment. At 100 everyone who can still learn gets one.',
+      },
       draughtLine: {
         label: 'Weapon',
         tip: 'Soldiers fetch it in the order of their weapons, from left to right: while the stock is short, those with an earlier weapon go first. Those with a crossed-out weapon never take it.',

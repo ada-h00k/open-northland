@@ -1,8 +1,10 @@
 import {
   ASSISTANT_GRANT_GROUPS,
   type AssistantGrantGroup,
+  assistantExperienceLimit,
   assistantGrantedGoods,
   assistantWithheldGoods,
+  DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { World } from '../../../ecs/world.js';
@@ -51,8 +53,9 @@ export function settlementGrantGoods(ctx: SystemContext): number[] {
 }
 
 /** The commands granting the settlement goods to their groups of men until they are: the same hand-out a
- *  player switches on, whose pass then sends a settler with a free slot to the store for one. Groups set
- *  otherwise, as a hand that played the seat before may have left them, are set right before the grant. */
+ *  player switches on, whose pass then sends a settler with a free slot to the store for one. Groups and an
+ *  experience limit set otherwise, as a hand that played the seat before may have left them, are set right
+ *  first. */
 export function settlementGrantOrders(world: World, ctx: SystemContext, player: number): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
   const granted = assistantGrantedGoods(world, player);
@@ -60,6 +63,10 @@ export function settlementGrantOrders(world: World, ctx: SystemContext, player: 
     ASSISTANT_GRANT_GROUPS.filter(
       (group) => !assistantWithheldGoods(world, player, group).includes(goodType),
     );
+  if (assistantExperienceLimit(world, player) !== DEFAULT_ASSISTANT_EXPERIENCE_LIMIT) {
+    const percent = DEFAULT_ASSISTANT_EXPERIENCE_LIMIT;
+    commands.push({ kind: 'setAssistantExperienceLimit', player, percent });
+  }
   for (const { goodType, groups } of settlementGrants(ctx)) {
     if (served(goodType).join() !== groups.join())
       commands.push({ kind: 'setAssistantGrantAudience', player, goodType, groups: [...groups] });

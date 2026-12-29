@@ -12,6 +12,7 @@ import {
   assistantArmorOrder,
   assistantCountersEntity,
   assistantDraughtOrder,
+  assistantExperienceLimit,
   assistantFoundsFamilies,
   assistantGrantedGoods,
   assistantMovesFlags,
@@ -753,6 +754,11 @@ export class Simulation {
       ...assistantWithheldGoods(this.world, player, group),
     ];
     return { civilians: withheld('civilians'), workers: withheld('workers'), soldiers: withheld('soldiers') };
+  }
+
+  /** The experience percent from which `player`'s assistant hands a man no more experience raises. */
+  assistantExperienceLimit(player: number): number {
+    return assistantExperienceLimit(this.world, player);
   }
 
   /** The weapon goods `player`'s assistant never arms a recruit with, as a detached copy. */

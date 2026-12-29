@@ -677,7 +677,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:parchment|Parchment]]',
                 'off',
-                'Civilians, Workers (not Carriers, Merchants, Priests or Scouts), Soldiers',
+                'Civilians, Workers (not Carriers, Merchants, Priests or Scouts), Soldiers; Workers and Soldiers only below {{assistant.experienceLimit}}% experience, a limit you can change',
               ],
               ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
               ['[[good:potion_agility|Agility Potion]]', 'off', 'Soldiers who fight hand to hand'],

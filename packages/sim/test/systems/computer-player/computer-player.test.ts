@@ -1,6 +1,11 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { AiControl, aiControlEntity, isMachinePlayer } from '../../../src/components/index.js';
+import {
+  AiControl,
+  aiControlEntity,
+  DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
+  isMachinePlayer,
+} from '../../../src/components/index.js';
 import { CommandQueue } from '../../../src/core/command-queue.js';
 import { PersonalNames } from '../../../src/core/personal-names.js';
 import { World } from '../../../src/ecs/world.js';
@@ -13,7 +18,10 @@ import {
   runComputerModules,
 } from '../../../src/systems/computer-player/index.js';
 import { outfitGrantOrders } from '../../../src/systems/computer-player/military/outfit.js';
-import { settlementGrantGoods } from '../../../src/systems/computer-player/workforce/grants.js';
+import {
+  settlementGrantGoods,
+  settlementGrantOrders,
+} from '../../../src/systems/computer-player/workforce/grants.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
@@ -192,6 +200,19 @@ describe('setAiControl - the AI seat flag', () => {
       workers: [STAMINA_POTION],
       soldiers: [],
     });
+  });
+
+  it('sets an experience limit another hand left back to the default', () => {
+    const sim = fresh();
+    const limits = () =>
+      settlementGrantOrders(sim.world, ctxOf(sim), AI_SEAT).filter(
+        (command) => command.kind === 'setAssistantExperienceLimit',
+      );
+    expect(limits()).toEqual([]);
+    sim.enqueueSetup({ kind: 'setAssistantExperienceLimit', player: AI_SEAT, percent: 10 });
+    sim.step();
+    const percent = DEFAULT_ASSISTANT_EXPERIENCE_LIMIT;
+    expect(limits()).toEqual([{ kind: 'setAssistantExperienceLimit', player: AI_SEAT, percent }]);
   });
 
   it('hands the settlement goods on without the groups it kept them to', () => {

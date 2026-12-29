@@ -152,6 +152,8 @@ export interface SessionHost {
   assistantWeaponVetoes(player: number): readonly number[];
   /** The good types `player`'s assistant withholds from each group of men. */
   assistantWithheldGrants(player: number): Readonly<Record<AssistantGrantGroup, readonly number[]>>;
+  /** The experience percent from which `player`'s assistant hands a man no more experience raises. */
+  assistantExperienceLimit(player: number): number;
   /** The armor choice of `player`'s `intent` class: the order its recruits shop the armor goods in, and
    *  those they are never handed. */
   assistantArmorOrder(player: number, intent: AssistantArmingIntent): AssistantArmorOrder;

@@ -25,6 +25,7 @@ import {
 } from '@open-northland/world/game/assistant-shortages';
 import type { ToolWindow } from '../../tool-panel/window-shell.js';
 import { createGearStrip } from './gear-strip.js';
+import { createLimitField } from './limit-field.js';
 import {
   ASSISTANT_WINDOW_WIDE_W,
   type AssistantBookings,
@@ -106,6 +107,14 @@ export interface AssistantDraughtSeam {
   set(id: GiveSwitchId, choice: GearLine): boolean;
 }
 
+/** The experience percent from which the watched seat's men get no more parchments, and the command that
+ *  sets it. */
+export interface AssistantLimitSeam {
+  read(): number;
+  /** False when the write was rejected, which the window must not echo. */
+  set(percent: number): boolean;
+}
+
 /** Whose assistant the window shows: a seat the player commands, a watched seat's (read only), or nobody's. */
 export type AssistantAccess = 'control' | 'watching' | 'noSeat';
 
@@ -116,6 +125,7 @@ export interface AssistantSource {
   readonly weapons: AssistantGearSeam;
   readonly armor: AssistantGearSeam;
   readonly draughts: AssistantDraughtSeam;
+  readonly experienceLimit: AssistantLimitSeam;
   readonly bookings: () => AssistantBookings;
   /** How many men each give switch would still dress, beside the stock it draws on. */
   readonly shortages: () => AssistantShortages;
@@ -280,6 +290,19 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     deps.cue('confirm');
     pendingDraughts.hold(id, next, live, tick);
     return true;
+  };
+
+  const pendingLimit = new PressHold<'experience', number>((a, b) => a === b);
+  const limitNow = (): number => pendingLimit.shown('experience', deps.experienceLimit.read(), tick);
+  const typeLimit = (next: number): void => {
+    const live = deps.experienceLimit.read();
+    if (next === limitNow()) return;
+    if (!deps.experienceLimit.set(next)) {
+      deps.cue('fail');
+      return;
+    }
+    pendingLimit.hold('experience', next, live, tick);
+    show();
   };
 
   const pressCounter = (kind: CounterKind, face: number): void => {
@@ -477,6 +500,24 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     return row;
   };
 
+  /** The parchment's experience limit, indented under its give row and greyed while that row is off. */
+  const limitRow = (parent: GiveSwitchId): HTMLElement => {
+    const row = element('div', 'on-asst-row on-asst-row--sub');
+    const { label: text, tip } = copy.experienceLimit;
+    const field = createLimitField(`${copy.switches[parent].label}: ${text}`, tip, typeLimit);
+    row.append(
+      element('span', 'on-asst-branch'),
+      label(text, tip, element('span', 'on-asst-marks')),
+      field.element,
+    );
+    updates.push(() => {
+      const live = switchNow(parent);
+      field.update(limitNow(), writable && live);
+      row.classList.toggle('on-asst-row--off', !live);
+    });
+    return row;
+  };
+
   const access = element('div', 'on-asst__access');
   const columns = element('div', 'on-asst__cols');
   const orders = element('div', 'on-asst__col');
@@ -633,7 +674,10 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
       id === 'giveIronTools' ? [giveRow(id), subSwitchRow('upgradeTools', id)] : [giveRow(id)],
     ),
   );
-  wear.append(section(copy.supplies, copy.suppliesTip, audienceHead()), ...SUPPLY_ORDER.map(giveRow));
+  wear.append(
+    section(copy.supplies, copy.suppliesTip, audienceHead()),
+    ...SUPPLY_ORDER.flatMap((id) => (id === 'giveParchment' ? [giveRow(id), limitRow(id)] : [giveRow(id)])),
+  );
   carry.append(section(copy.charms, copy.charmsTip, audienceHead()), ...CHARM_ORDER.map(giveRow));
   // Under the military in the orders column, which is otherwise the shorter one.
   orders.append(section(copy.work, copy.workTip));

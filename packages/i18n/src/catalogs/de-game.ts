@@ -1934,6 +1934,10 @@ export const deGame = {
         label: 'Rüstung',
         tip: 'Ein Rekrut nimmt die Rüstung von links nach rechts: die erste vorrätige. Ist keine vorrätig, geht er ohne.',
       },
+      experienceLimit: {
+        label: 'Bis Erfahrung',
+        tip: 'Ein Arbeiter oder Soldat mit so viel Erfahrung bekommt kein Pergament mehr. Bei 100 bekommt es jeder, der noch etwas lernen kann.',
+      },
       draughtLine: {
         label: 'Waffe',
         tip: 'Soldaten holen die Ware in der Reihenfolge ihrer Waffen, von links nach rechts: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst. Wer eine durchgestrichene Waffe trägt, nimmt nie davon.',

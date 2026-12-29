@@ -336,6 +336,7 @@ function seatPayloads(t: Targets): { readonly [K in PlayerCommand['kind']]: read
     setAssistantCounter: [{ player: SEAT, counter: 'extraMen', value: 3, infinite: false }],
     setAssistantGrant: [{ player: SEAT, goodType: SHOES, enabled: true }],
     setAssistantGrantAudience: [{ player: SEAT, goodType: SHOES, groups: ['workers', 'soldiers'] }],
+    setAssistantExperienceLimit: [{ player: SEAT, percent: 60 }],
     setAssistantPostGraduates: [{ player: SEAT, enabled: true }],
     setAssistantMoveFlags: [{ player: SEAT, enabled: true }],
     setAssistantUpgradeTools: [{ player: SEAT, enabled: true }],

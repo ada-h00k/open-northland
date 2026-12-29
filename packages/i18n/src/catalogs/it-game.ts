@@ -1831,6 +1831,10 @@ export const itGame = {
         label: 'Armatura',
         tip: "Una recluta prende le armature da sinistra a destra: la prima disponibile in magazzino. Se non ce n'è nessuna, ne resta senza.",
       },
+      experienceLimit: {
+        label: 'Fino a esperienza',
+        tip: 'Un lavoratore o un soldato con questa esperienza non riceve più Pergamene. A 100 la riceve chiunque possa ancora imparare.',
+      },
       draughtLine: {
         label: 'Arma',
         tip: "I soldati prelevano questa merce nell'ordine delle loro armi, da sinistra a destra: quando le scorte sono poche, vanno prima quelli con un'arma che viene prima. Chi porta un'arma barrata non la prende mai.",

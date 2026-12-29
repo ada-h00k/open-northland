@@ -4,6 +4,7 @@ import {
   type AssistantGrantGroup,
   AssistantGrants,
   AssistantRecruit,
+  assistantExperienceLimit,
   assistantUpgradesTools,
   assistantWithheldGoods,
   Carrying,
@@ -37,8 +38,7 @@ import { formingPlaceIn, isWornAtMost } from '../../equipment/index.js';
 import { isMeleeFighter } from '../../equipment/melee-fighter.js';
 import { hasWeaponLine } from '../../equipment/weapon-line.js';
 import { isTravelling } from '../../movement/nav-state.js';
-import { settlerFightUnits } from '../../progression/bonus.js';
-import { FIGHT_EXPERIENCE_FULL_UNITS } from '../../progression/experience.js';
+import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
 import {
   heldJobOf,
   isCarrierJobRow,
@@ -111,8 +111,8 @@ export function toolHelpsJob(content: ContentSet, jobType: number): boolean {
 /**
  * Whether the assistant hands `jobType` a good that raises experience (the parchment). Authored: a fighter,
  * who learns in fights, a man without a trade, who takes it into his first one, and a worker who
- * {@link learnsAtWork}; what the other workers learn helps them little. A fighter who has learned all stops
- * taking it ({@link learnedAllFights}). The player may still hand one to anyone.
+ * {@link learnsAtWork}; what the other workers learn helps them little. One past the player's experience limit
+ * stops taking it ({@link settlerUnderExperienceLimit}). The player may still hand one to anyone.
  */
 export function experienceRaiseHelpsJob(content: ContentSet, jobType: number): boolean {
   return isFighterJob(content, jobType) || jobType === CIVILIST_JOB || learnsAtWork(content, jobType);
@@ -278,9 +278,13 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
       if (posted && !spec.leavesPost) continue;
       if (spec.lined && !bearsLined(world, ctx, spec, e)) continue;
       if (fighter && spec.forCompany) continue;
-      if (fighter && spec.raisesExperience && learnedAllFights(world, e)) continue;
       const slot = grantSlotFor(ctx.content, spec, eq, taker, kept, upgrade);
       if (slot === null) continue;
+      if (
+        spec.raisesExperience &&
+        !settlerUnderExperienceLimit(world, ctx, e, jobType, reads.experienceLimit(owner))
+      )
+        continue;
       const goodType = spec.goodType;
       const underway = (heldAtStart?.get(goodType) ?? 0) + stampedHere.of(owner, goodType);
       if (!stockExceeds(stock, owner, spec, underway)) continue;
@@ -353,6 +357,7 @@ class GrantPassReads {
   private readonly fightersByPlayer = new Map<number, readonly GrantSpec[]>();
   private readonly withheld = new Map<number, Readonly<Record<AssistantGrantGroup, readonly number[]>>>();
   private readonly upgradesByPlayer = new Map<number, boolean>();
+  private readonly experienceLimits = new Map<number, number>();
   private readonly lendsByPlayer = new Map<number, Map<number, StoreLends>>();
 
   readonly turns: DraughtTurns<GrantSpec>;
@@ -414,6 +419,15 @@ class GrantPassReads {
       this.upgradesByPlayer.set(player, on);
     }
     return on;
+  }
+
+  experienceLimit(player: number): number {
+    let limit = this.experienceLimits.get(player);
+    if (limit === undefined) {
+      limit = assistantExperienceLimit(this.pass.world, player);
+      this.experienceLimits.set(player, limit);
+    }
+    return limit;
   }
 
   /** The player's lend verdicts for `goodType`, kept until an errand is stamped, which may claim a unit:
@@ -537,12 +551,6 @@ function soldierFirst(a: GrantSpec, b: GrantSpec): number {
 function raiseLast(specs: readonly GrantSpec[]): readonly GrantSpec[] {
   const raises = specs.filter((spec) => spec.raisesExperience);
   return raises.length === 0 ? specs : [...specs.filter((spec) => !spec.raisesExperience), ...raises];
-}
-
-/** Whether fighter `e` holds full fight experience, so a raise would lie unspent in his bag for good. A
- *  catapult commander's own aim is not asked. */
-function learnedAllFights(world: World, e: Entity): boolean {
-  return settlerFightUnits(world, e) >= FIGHT_EXPERIENCE_FULL_UNITS;
 }
 
 /** The grant specs of the AssistantGrants generations they were read at, per world. */
@@ -737,10 +745,14 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
   for (let i = 0; i < wanted.length; i++) {
     const spec = wanted[i] as GrantSpec;
     if (spec.lined && !bearsLined(world, ctx, spec, e)) continue;
-    if (fighter && spec.raisesExperience && learnedAllFights(world, e)) continue;
     const slot = grantSlotFor(ctx.content, spec, eq, taker, kept, upgrade);
     const held = underway?.get(spec.goodType) ?? 0;
     if (slot === null || !stockExceeds(stock, owner, spec, held)) continue;
+    if (
+      spec.raisesExperience &&
+      !settlerUnderExperienceLimit(world, ctx, e, jobType, assistantExperienceLimit(world, owner))
+    )
+      continue;
     if (spec.lined) {
       turns ??= new DraughtTurns(world, ctx, awaitsLined);
       const place = turns.placeOf(owner, spec.goodType, e);

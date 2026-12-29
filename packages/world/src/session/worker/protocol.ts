@@ -204,6 +204,7 @@ export interface AssistantFacts {
   readonly grants: readonly number[];
   readonly weaponVetoes: readonly number[];
   readonly withheldGrants: Readonly<Record<AssistantGrantGroup, readonly number[]>>;
+  readonly experienceLimit: number;
   readonly armorOrders: Readonly<Record<AssistantArmingIntent, AssistantArmorOrder>>;
   readonly weaponOrders: Readonly<Record<AssistantArmingIntent, readonly number[]>>;
   readonly draughtOrders: readonly AssistantDraughtOrder[];

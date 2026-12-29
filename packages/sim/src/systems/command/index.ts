@@ -75,6 +75,7 @@ import {
   setAssistantArmorOrder,
   setAssistantCounter,
   setAssistantDraughtOrder,
+  setAssistantExperienceLimit,
   setAssistantFoundFamilies,
   setAssistantGrant,
   setAssistantGrantAudience,
@@ -535,6 +536,9 @@ function applyCommand(
       return;
     case 'setAssistantGrantAudience':
       setAssistantGrantAudience(world, ctx, command);
+      return;
+    case 'setAssistantExperienceLimit':
+      setAssistantExperienceLimit(world, command);
       return;
     case 'setAssistantWeaponVeto':
       setAssistantWeaponVeto(world, ctx, command);

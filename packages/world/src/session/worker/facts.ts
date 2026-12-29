@@ -30,6 +30,7 @@ function readAssistants(sim: Simulation): readonly AssistantFacts[] {
       grants: sim.assistantGrants(player),
       weaponVetoes: sim.assistantWeaponVetoes(player),
       withheldGrants: sim.assistantWithheldGrants(player),
+      experienceLimit: sim.assistantExperienceLimit(player),
       weaponOrders: {
         trainSword: sim.assistantWeaponOrder(player, 'trainSword'),
         trainSpear: sim.assistantWeaponOrder(player, 'trainSpear'),

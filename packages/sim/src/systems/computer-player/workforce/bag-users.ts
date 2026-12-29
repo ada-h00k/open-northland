@@ -1,5 +1,5 @@
-import type { ContentSet, EquipClass } from '@open-northland/data';
-import { Equipment } from '../../../components/index.js';
+import type { EquipClass } from '@open-northland/data';
+import { assistantExperienceLimit, Equipment } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
@@ -10,6 +10,7 @@ import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
 import { formingPlaceIn } from '../../equipment/forming.js';
 import { isMeleeFighter } from '../../equipment/melee-fighter.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
+import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
 import { heldJobOf, isFighterJob, isSoldier, mayChangeEquipment } from '../../readviews/index.js';
 import { drinkEquivalents, learnsAtWork } from '../../settlers/planner/assistant-grants.js';
 
@@ -28,15 +29,15 @@ type Serves = (world: World, ctx: SystemContext, e: Entity) => boolean;
 
 /**
  * The {@link BagUse} of `good` over `player`'s people, by the takers the seat hands it to: a battle good by
- * its soldiers, an experience raise by the trades that learn at work, a company drink by the men who are no
- * fighters, anything else by every man. Costs the seat's fighters for a battle good, its people at home for
+ * its soldiers, an experience raise by the workers who learn at work and are under the seat's experience limit,
+ * a company drink by the men who are no fighters, anything else by every man. Costs the seat's fighters for a battle good, its people at home for
  * another; read each good once per decision.
  */
 export function bagUseOf(world: World, ctx: SystemContext, player: number, good: number): BagUse {
   const equip = contentIndex(ctx.content).goods.get(good)?.equip;
   if (equip === undefined || equip.category !== 'misc') return NO_USE;
   const soldier = soldierTest(equip);
-  const serves = soldier ?? civilTest(ctx.content, equip);
+  const serves = soldier ?? civilTest(world, ctx, player, equip);
   const men =
     soldier === null ? homeSettlers(world, ctx, player) : ownedFightersOf(world, ctx.content, player);
   const same = drinkEquivalents(ctx.content, good, equip);
@@ -73,14 +74,19 @@ function ofSoldiers(serves: Serves): Serves {
   return (world, ctx, e) => isSoldier(world, ctx.content, e) && serves(world, ctx, e);
 }
 
-function civilTest(content: ContentSet, equip: EquipClass): Serves {
+function civilTest(world: World, ctx: SystemContext, player: number, equip: EquipClass): Serves {
+  const { content } = ctx;
   // The seat hands it to its workers alone (`grants.ts`).
-  if (equip.experienceGainPct !== undefined)
-    return (world, _ctx, e) => {
+  if (equip.experienceGainPct !== undefined) {
+    const limit = assistantExperienceLimit(world, player);
+    return (_world, _ctx, e) => {
       const job = heldJobOf(world, content, e);
-      return job !== null && learnsAtWork(content, job);
+      return (
+        job !== null && learnsAtWork(content, job) && settlerUnderExperienceLimit(world, ctx, e, job, limit)
+      );
     };
+  }
   if (equip.companyHoldSeconds !== undefined)
-    return (world, _ctx, e) => !isFighterJob(content, heldJobOf(world, content, e));
+    return (_world, _ctx, e) => !isFighterJob(content, heldJobOf(world, content, e));
   return () => true;
 }

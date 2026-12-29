@@ -20,7 +20,7 @@ export interface SeatResidents {
 
 export function createSeatResidents(deps: {
   readonly viewer: ViewerSeat;
-  readonly host: Pick<SessionHost, 'assistantDraughtOrders' | 'content'>;
+  readonly host: Pick<SessionHost, 'assistantDraughtOrders' | 'assistantExperienceLimit' | 'content'>;
   readonly mapText: (stringId: number) => string | undefined;
   /** Moves when a technology answer lands, which a worker's products wait on. */
   readonly technologyVersion: () => number;
@@ -40,6 +40,7 @@ export function createSeatResidents(deps: {
               mapText,
               products,
               offWeapons: (id) => switchWeaponLine(host, content, seat, id).off,
+              experienceLimit: host.assistantExperienceLimit(seat),
             });
       },
       // A paused snapshot would otherwise never relist for the products or a late answer.
