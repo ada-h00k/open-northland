@@ -1689,6 +1689,7 @@ export const plGame = {
       builders: 'budowniczowie',
       civilians: 'cywile',
       free: 'wolni',
+      freeMen: 'Wolni cywile',
       soldiers: 'żołnierze',
       children: 'Dzieci',
       girls: 'dziewczynki',

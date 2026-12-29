@@ -1727,6 +1727,7 @@ export const itGame = {
       builders: 'costruttori',
       civilians: 'civili',
       free: 'liberi',
+      freeMen: 'Civili liberi',
       soldiers: 'soldati',
       children: 'Bambini',
       girls: 'bambine',

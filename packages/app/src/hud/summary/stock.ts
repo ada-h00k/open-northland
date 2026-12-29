@@ -1,6 +1,5 @@
 import type { HudModel } from '@open-northland/render';
 import { systems } from '@open-northland/sim';
-import type { StockIcon } from '@open-northland/ui/parts/stock-icon';
 
 /**
  * The top bar's stock: the seat's goods folded into groups, and the layouts that join groups while the bar
@@ -8,10 +7,22 @@ import type { StockIcon } from '@open-northland/ui/parts/stock-icon';
  * `goodtypes.ini`.
  */
 
-export type StockGroupId = StockIcon;
+export type StockGroupId =
+  | 'food'
+  | 'mead'
+  | 'spice'
+  | 'beer'
+  | 'crops'
+  | 'raw'
+  | 'hides'
+  | 'building'
+  | 'weapons'
+  | 'armour'
+  | 'equipment'
+  | 'other';
 
-/** The goods a group's breakdown lists, in reading order, one array per column. A listed good with nothing
- *  on hand still shows, as a zero. */
+/** The goods a group's breakdown lists, in reading order, one array per column. A listed good the nation
+ *  makes shows with nothing on hand too, as a zero; one only others make shows while some is. */
 type GoodColumns = readonly (readonly string[])[];
 
 /**
@@ -45,27 +56,22 @@ const GROUP_GOODS: Readonly<Record<StockGroupId, GoodColumns>> = {
   equipment: [['shoes', 'tool_wooden', 'tool_iron', 'crockery', 'furniture']],
   other: [
     [
-      'holy_oil',
-      'potion_food_small',
-      'potion_food_big',
-      'potion_stamina_small',
-      'potion_stamina_big',
-      'potion_heal_small',
-      'potion_heal_big',
-    ],
-    [
+      'parchment',
       'coin',
-      'amulet_food',
-      'amulet_stamina',
-      'amulet_strength',
-      'amulet_defense',
-      'amulet_crithit',
-      'amulet_speed',
+      'holy_oil',
+      'potion_heal_big',
+      'potion_agility',
+      'potion_berserker',
+      'balm_heal',
+      'poison',
+      'greek_fire',
     ],
+    ['amulet_strength', 'amulet_defense', 'amulet_crithit', 'amulet_speed', 'amulet_wanderer'],
   ],
 };
 
-/** The group a stocked good outside every list joins, so nothing on hand goes unreported. */
+/** The group a stocked good outside every list joins, so nothing on hand goes unreported: a potion no longer
+ *  brewed, a find from a chest. */
 const UNLISTED_GROUP: StockGroupId = 'other';
 
 /** The drinks and spices, each a counter of its own, in the order that picks a nation's one: the first it
@@ -201,16 +207,22 @@ export function tallyStock(
 /** The most rows two groups' columns share before a joined counter's breakdown opens another. */
 const COLUMN_ROWS = 12;
 
+/** The goods the seat's nations make, by id. */
+export type MadeGoods = ReadonlySet<string>;
+
 /** The goods a counter's breakdown lists by column; the unlisted ones go to the shorter column of theirs. */
 export function counterColumns(
   { members }: Pick<StockCounter, 'members'>,
-  { unlisted }: Pick<StockTally, 'unlisted'>,
+  tally: StockTally,
+  made: MadeGoods,
 ): readonly (readonly string[])[] {
   const columns: string[][] = [];
   for (const member of members) {
-    const own = GROUP_GOODS[member].map((column) => [...column]);
+    const own = GROUP_GOODS[member].map((column) =>
+      column.filter((goodId) => made.has(goodId) || amountOf(tally, goodId) > 0),
+    );
     if (member === UNLISTED_GROUP) {
-      own.reduce((best, column) => (column.length < best.length ? column : best)).push(...unlisted);
+      own.reduce((best, column) => (column.length < best.length ? column : best)).push(...tally.unlisted);
     }
     for (const column of own) {
       const last = columns.at(-1);
@@ -233,13 +245,13 @@ export function groupTotals(tally: StockTally): ReadonlyMap<StockGroupId, number
   );
 }
 
-/** Whether a counter shows: every one but a drink that is neither the nation's own nor on hand. */
+/** Whether a counter shows: every one but a drink that is neither the nation's first nor on hand. */
 export function counterShown(
   { members }: Pick<StockCounter, 'members'>,
   tally: Pick<StockTally, 'amounts'>,
-  ownDrink: DrinkGroup | null,
+  made: MadeGoods,
 ): boolean {
   const [only] = members;
   if (members.length > 1 || only === undefined || !isDrinkGroup(only)) return true;
-  return only === ownDrink || amountOf(tally, only) > 0;
+  return only === DRINK_GROUPS.find((drink) => made.has(drink)) || amountOf(tally, only) > 0;
 }

@@ -1626,6 +1626,7 @@ export const chsGame = {
       builders: '建筑工',
       civilians: '平民',
       free: '空闲',
+      freeMen: '空闲平民',
       soldiers: '士兵',
       children: '孩子',
       girls: '女孩',

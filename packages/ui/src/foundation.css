@@ -2046,29 +2046,25 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 2px #000;
 }
-/* A stock group's picture; the bar's fit reckons with this width (`summary-fit.ts`). */
+/* A stock group's picture, its goods' icons each centred on a point of it (`stock-picture.ts`). */
 .on-hud .on-bar__stock {
+  position: relative;
   flex: none;
-  width: 28px;
-  height: 28px;
   filter: drop-shadow(0 1px 1px #000a);
 }
-/* The men no trade or course claims, on the shoulder of the men's figure. */
-.on-hud .on-bar__badge {
+.on-hud .on-bar__layer {
   position: absolute;
-  left: 17px;
-  top: 0;
-  min-width: 13px;
-  padding: 1px 3px;
-  border-radius: 7px;
-  background: var(--bronze);
-  box-shadow: 0 0 0 1px var(--deep);
-  color: var(--ink);
-  font: 700 10px / 11px var(--font-body);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+  translate: -50% -50%;
 }
-.on-hud .on-bar__badge[hidden],
+/* The men no trade or course claims, a smaller counter close behind all the men's. */
+.on-hud .on-bar__count--free {
+  gap: 3px;
+  margin-left: -4px;
+}
+.on-hud .on-bar__count--free b {
+  color: var(--warning);
+}
+.on-hud .on-bar__count[hidden],
 .on-hud .on-bar__short[hidden] {
   display: none;
 }
@@ -7590,11 +7586,6 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-rite-icon {
   display: inline-block;
   background: url("./assets/rites/icons.webp") 0 0 / 300% 100% no-repeat;
-}
-/* The stock groups' pictures on the summary bar: one row of twelve. */
-.on-stock-icon {
-  display: inline-block;
-  background: url("./assets/stock/icons.webp") 0 0 / 1200% 100% no-repeat;
 }
 /* A question the map asks: a window under the top bar, in the middle, one row per answer. On a short
    plane its body scrolls, so the last answer stays in reach. */

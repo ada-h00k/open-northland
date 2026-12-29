@@ -23,7 +23,7 @@ import { createHudSummary, type HudSummaryDeps } from './summary.js';
 const MENU_MEDALLION_PX = 34;
 const MENU_ART_PX = 29;
 /** Design px kept free between the notice column and the bar, or the note hung on the bar. */
-const NOTICE_GAP_PX = 14;
+const NOTICE_GAP_PX = 8;
 
 /** How the speed segments read beside the player's control. `slowed` dims the pressed segment while
  *  the game runs below its request (a paced room, a local loop falling short), pressing `pressed`

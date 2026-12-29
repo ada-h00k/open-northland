@@ -121,6 +121,7 @@ import { soundShownNote } from '../../hud/tool-panel/messages/sounds.js';
 import { storageLayoutOf } from '../../hud/tool-panel/messages/storage-full.js';
 import { inGroup } from '../../hud/tool-panel/residents/rows.js';
 import { presentationPack } from '../../presentation/pack.js';
+import { madeGoodsOf } from '../assistant/grants.js';
 import { createDiplomacyActions } from '../diplomacy-actions.js';
 import {
   applyGameSpeed,
@@ -906,6 +907,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
         },
         onSelect: selectListed,
       },
+      madeGoods: madeGoodsOf(host.content, () => answers.buildTribes(localSeat.viewerPlayer())),
       civiliansOnCourse: (player) => civiliansOnCourse(host.snapshot(), player),
       statistics: {
         host,

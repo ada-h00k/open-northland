@@ -1791,6 +1791,7 @@ export const ruGame = {
       builders: 'строители',
       civilians: 'гражданские',
       free: 'свободные',
+      freeMen: 'Свободные граждане',
       soldiers: 'солдаты',
       children: 'Дети',
       girls: 'девочки',

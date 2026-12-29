@@ -16,8 +16,12 @@ describe('fittingLayout', () => {
 });
 
 describe('stockCounterWidth', () => {
+  const PICTURE_W = 32;
+
   it('keeps one width up to a thousand units', () => {
-    expect(stockCounterWidth(0, false)).toBe(stockCounterWidth(999, false));
-    expect(stockCounterWidth(1000, false)).toBeGreaterThan(stockCounterWidth(999, false));
+    expect(stockCounterWidth(PICTURE_W, 0, false)).toBe(stockCounterWidth(PICTURE_W, 999, false));
+    expect(stockCounterWidth(PICTURE_W, 1000, false)).toBeGreaterThan(
+      stockCounterWidth(PICTURE_W, 999, false),
+    );
   });
 });

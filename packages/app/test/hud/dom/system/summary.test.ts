@@ -40,14 +40,13 @@ function mounted(over: Partial<HudSummaryDeps> = {}) {
 }
 
 describe('the summary counters', () => {
-  it('counts the free men on the men’s counter up to nine, without those on a course', () => {
+  it('counts the free men up to nine beside all the men, without those on a course', () => {
     const { summary, all } = mounted({ civiliansOnCourse: () => 2 });
-    const badge = (civilians: number): string | null => {
+    const free = (civilians: number): string | null => {
       summary.update(model(civilians));
-      const [mark] = all('.on-bar__badge');
-      return mark === undefined || mark.hidden ? null : mark.textContent;
+      return all('.on-bar__count--free:not([hidden]) b')[0]?.textContent ?? null;
     };
-    expect([2, 5, 11, 12].map(badge)).toEqual([null, '3', '9', '9+']);
+    expect([2, 5, 11, 12].map(free)).toEqual([null, '3', '9', '9+']);
   });
 
   it('joins groups in a narrow room without losing a unit, and parts them when the room is back', () => {
@@ -69,7 +68,7 @@ describe('the summary counters', () => {
       goods: new Map([['brick', { level: 'out', minutes: null }]] as const),
       food: null,
     };
-    const { summary, all } = mounted({ shortages: () => shortages });
+    const { summary, all } = mounted({ shortages: () => shortages, madeGoods: () => new Set(['brick']) });
     summary.update(model(0, { wood: 40 }));
     const marked = (): string[] =>
       all('.on-bar__short:not([hidden])').map((mark) => mark.parentElement?.getAttribute('aria-label') ?? '');
@@ -79,8 +78,18 @@ describe('the summary counters', () => {
     expect(marked()[0]).toContain('brick');
   });
 
+  it('lists a good only other nations make once some is on hand, and the nation’s own always', () => {
+    const { summary, all } = mounted({ madeGoods: () => new Set(['brick', 'wood']) });
+    const listed = (held: Readonly<Record<string, number>>): string[] => {
+      summary.update(model(0, held));
+      return all('.on-tip__row--good > span:first-child').map((name) => name.textContent ?? '');
+    };
+    expect(listed({}).sort()).toEqual(['brick', 'wood']);
+    expect(listed({ stone: 1 }).sort()).toEqual(['brick', 'stone', 'wood']);
+  });
+
   it('shows a foreign drink only while some is on hand', () => {
-    const { summary, counters } = mounted({ ownDrink: () => 'mead' });
+    const { summary, counters } = mounted({ madeGoods: () => new Set(['mead']) });
     summary.update(model(0));
     const without = counters().length;
     summary.update(model(0, { spice: 2 }));

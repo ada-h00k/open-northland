@@ -190,6 +190,9 @@ export const FIGURE = {
   woman:
     '<svg aria-hidden="true" class="on-figure" viewBox="0 0 32 32" fill="currentColor"><circle cx="16" cy="5.5" r="3.6"/><path d="M12.5 10.5h7l4.5 12.5H8z"/><rect x="12" y="23" width="3.2" height="8" rx="1"/><rect x="16.8" y="23" width="3.2" height="8" rx="1"/></svg>',
   man: '<svg aria-hidden="true" class="on-figure" viewBox="0 0 32 32" fill="currentColor"><circle cx="16" cy="5.5" r="3.6"/><rect x="9.5" y="10.5" width="13" height="11.5" rx="3"/><rect x="10.5" y="22" width="4.4" height="9" rx="1"/><rect x="17.1" y="22" width="4.4" height="9" rx="1"/></svg>',
+  /* A man in outline: a place nobody fills. */
+  freeMan:
+    '<svg aria-hidden="true" class="on-figure" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="16" cy="5.4" r="3.6"/><path d="M12 11.6h8a2.6 2.6 0 0 1 2.6 2.6v7.6h-3V30h-7.2v-8.2h-3v-7.6A2.6 2.6 0 0 1 12 11.6Z"/></svg>',
 } as const;
 
 /** Painted-icon size on a beam action (design px); mirrors `.on-action__art` in foundation.css. */

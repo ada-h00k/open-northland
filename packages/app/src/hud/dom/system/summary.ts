@@ -3,7 +3,6 @@ import type { HudModel } from '@open-northland/render';
 import { FIGURE, GLYPH } from '@open-northland/ui/icons';
 import { setAttribute, setHidden, write } from '@open-northland/ui/parts/dom';
 import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
-import { stockIconMarkup } from '@open-northland/ui/parts/stock-icon';
 import { lastsText } from '../../statistics/tabs/economy/format.js';
 import { summaryPopulation } from '../../summary/model.js';
 import { type Shortage, type StockShortages, worstShortage } from '../../summary/shortages.js';
@@ -11,10 +10,10 @@ import {
   amountOf,
   counterColumns,
   counterShown,
-  type DrinkGroup,
   groupGoods,
   groupTotals,
   isDrinkGroup,
+  type MadeGoods,
   STOCK_LAYOUTS,
   type StockCounter,
   type StockGroupId,
@@ -23,17 +22,24 @@ import {
   tallyStock,
 } from '../../summary/stock.js';
 import { goodTipRow, keepTipOnScreen, tipRow } from './breakdown.js';
-import { fittingLayout, personCounterWidth, SHORT_ICON_PX, stockCounterWidth } from './summary-fit.js';
+import { createStockPicture, stockPictureWidth } from './stock-picture.js';
+import {
+  FREE_MEN_COUNTER_PX,
+  fittingLayout,
+  personCounterWidth,
+  SHORT_ICON_PX,
+  stockCounterWidth,
+} from './summary-fit.js';
 
 export interface HudSummaryDeps {
-  /** Paints the breakdown rows' good icons in the art this game draws with. */
+  /** Paints the goods' icons in the art this game draws with. */
   readonly paintGood: GoodIconPainter;
   /** A stock entry's good by its content type id; `undefined` when the catalog has no such good. */
   readonly goodIdOf: (goodType: number) => string | undefined;
   /** A good's localized name by string id. */
   readonly goodLabel: (goodId: string) => string;
-  /** The drink or spice the shown seat's nation makes, whose counter always shows; null for none. */
-  readonly ownDrink: () => DrinkGroup | null;
+  /** The goods the shown seat's nations make, by id; the same set until they change. */
+  readonly madeGoods: () => MadeGoods;
   /** What the shown seat runs short of. */
   readonly shortages: (model: HudModel, tally: StockTally) => StockShortages;
   /** The seat's men without a trade that a course already claims. */
@@ -56,8 +62,8 @@ export interface HudSummary {
 /** The counters near the screen's right edge hang their breakdown to the left instead. */
 const FLIPPED_GROUPS: ReadonlySet<StockGroupId> = new Set(['weapons', 'armour', 'equipment', 'other']);
 
-/** The most free men the badge counts; more read "9+". */
-const BADGE_MOST = 9;
+/** The most free men their counter counts; more read "9+". */
+const FREE_MOST = 9;
 
 /** Tip ids run across mounts, so no two bars on one page share an `aria-describedby` id. */
 let nextTipId = 0;
@@ -183,12 +189,10 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
 
   // Residents: the two grown counters over one breakdown; the children live in the breakdown only.
   const men = countButton(copy.men, FIGURE.man);
-  const freeMen = document.createElement('i');
-  freeMen.className = 'on-bar__badge';
-  freeMen.hidden = true;
-  men.button.append(freeMen);
+  const freeMen = countButton(copy.freeMen, FIGURE.freeMan);
+  freeMen.button.classList.add('on-bar__count--free');
   const women = countButton(copy.women, FIGURE.woman);
-  const residents = createGroup([men, women], copy.residents, false);
+  const residents = createGroup([men, freeMen, women], copy.residents, false);
   const SUB = 'on-tip__row--sub';
   const NESTED = `${SUB} on-tip__row--sub-nested`;
   const menRow = tipRow(copy.men);
@@ -222,7 +226,8 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
 
   const createCounterView = (counter: StockCounter): StockCounterView => {
     const name = nameOf(counter.name);
-    const count = countButton(name, stockIconMarkup(counter.id, 'on-bar__stock'));
+    const count = countButton(name, '');
+    count.button.prepend(createStockPicture(counter.id, deps.paintGood));
     const mark = document.createElement('i');
     mark.className = 'on-bar__short';
     mark.hidden = true;
@@ -248,8 +253,13 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
   };
   mountLayout(layout);
 
-  const fillRows = (view: StockCounterView, tally: StockTally, shortages: StockShortages): void => {
-    const columns = counterColumns(view.counter, tally);
+  const fillRows = (
+    view: StockCounterView,
+    tally: StockTally,
+    shortages: StockShortages,
+    made: MadeGoods,
+  ): void => {
+    const columns = counterColumns(view.counter, tally, made);
     const listed = columns.map((column) => column.join()).join(';');
     if (listed !== view.listed) {
       view.listed = listed;
@@ -331,7 +341,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
   const showStock = (model: HudModel, peopleWidth: number): void => {
     const tally = tallyStock(model, deps.goodIdOf);
     const shortages = deps.shortages(model, tally);
-    const ownDrink = deps.ownDrink();
+    const made = deps.madeGoods();
     const totals = groupTotals(tally);
     const totalOf = ({ members }: StockCounter): number =>
       members.reduce((sum, member) => sum + (totals.get(member) ?? 0), 0);
@@ -344,15 +354,19 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     if (room !== Number.POSITIVE_INFINITY) {
       const widths = layouts.map((counters) =>
         counters
-          .filter((counter) => counterShown(counter, tally, ownDrink))
-          .reduce((sum, counter) => sum + stockCounterWidth(totalOf(counter), isShort(counter)), peopleWidth),
+          .filter((counter) => counterShown(counter, tally, made))
+          .reduce(
+            (sum, counter) =>
+              sum + stockCounterWidth(stockPictureWidth(counter.id), totalOf(counter), isShort(counter)),
+            peopleWidth,
+          ),
       );
       const fitting = fittingLayout(widths, room, layout);
       if (fitting !== layout) mountLayout(fitting);
     }
     for (const view of views) {
-      setHidden(view.group.root, !counterShown(view.counter, tally, ownDrink));
-      fillRows(view, tally, shortages);
+      setHidden(view.group.root, !counterShown(view.counter, tally, made));
+      fillRows(view, tally, shortages, made);
       setCount(view.count, totalOf(view.counter), markShortage(view, shortages));
     }
   };
@@ -361,14 +375,11 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     const population = summaryPopulation(model);
     const free =
       model.player === null ? 0 : Math.max(0, population.civilians - deps.civiliansOnCourse(model.player));
-    setHidden(freeMen, free === 0);
-    write(freeMen, free > BADGE_MOST ? `${BADGE_MOST}+` : String(free));
+    setHidden(freeMen.button, free === 0);
+    setCount(freeMen, free);
+    if (free > FREE_MOST) write(freeMen.figure, `${FREE_MOST}+`);
     setCount(women, population.women);
-    setCount(
-      men,
-      population.men,
-      free === 0 ? '' : formatMessage(copy.count, { name: copy.free, count: free }),
-    );
+    setCount(men, population.men);
     setRow(womenRow, population.women);
     setRow(menRow, population.men);
     setRow(workersRow, population.workers);
@@ -380,7 +391,11 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     setRow(girlsRow, population.girls);
     setRow(boysRow, population.boys);
     setRow(totalRow, population.total);
-    return personCounterWidth(population.men) + personCounterWidth(population.women);
+    return (
+      personCounterWidth(population.men) +
+      personCounterWidth(population.women) +
+      (free === 0 ? 0 : FREE_MEN_COUNTER_PX)
+    );
   };
 
   const update = (model: HudModel): void => {

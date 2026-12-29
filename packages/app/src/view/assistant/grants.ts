@@ -81,6 +81,24 @@ export function goodsMadeBy(
   };
 }
 
+/** The ids of every good a seat building as `buildTribes` makes; the same set until those nations change. */
+export function madeGoodsOf(
+  content: MakerContent,
+  buildTribes: () => readonly number[],
+): () => ReadonlySet<string> {
+  const made = goodsMadeBy(content, buildTribes);
+  let key: string | null = null;
+  let ids: ReadonlySet<string> = new Set();
+  return () => {
+    const tribes = buildTribes().join();
+    if (tribes !== key) {
+      key = tribes;
+      ids = new Set(content.goods.filter(({ typeId }) => made([typeId])).map(({ id }) => id));
+    }
+    return ids;
+  };
+}
+
 /** {@link goodsMadeBy} for the goods of a give switch. */
 export function giveSwitchMadeBy(
   content: MakerContent,

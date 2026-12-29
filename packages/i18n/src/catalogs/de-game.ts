@@ -1810,6 +1810,7 @@ export const deGame = {
       builders: 'Bauarbeiter',
       civilians: 'Zivilisten',
       free: 'frei',
+      freeMen: 'Freie Zivilisten',
       soldiers: 'Soldaten',
       children: 'Kinder',
       girls: 'Mädchen',

@@ -47,14 +47,14 @@ describe('tallyStock', () => {
     const tally = tallyOf({ sheep: 6, chest: 1, coin: 3 }, [{ goodType: UNKNOWN_TYPE, amount: 5 }]);
     expect(groupTotals(tally).get('other')).toBe(4);
     const [other] = STOCK_LAYOUTS[0]?.filter(({ id }) => id === 'other') ?? [];
-    expect(other === undefined ? [] : counterColumns(other, tally).flat()).toContain('chest');
+    expect(other === undefined ? [] : counterColumns(other, tally, LISTED_GOODS).flat()).toContain('chest');
   });
 });
 
 describe('STOCK_LAYOUTS', () => {
   it('lists every good once in each layout, however many counters share it', () => {
     const sizes = STOCK_LAYOUTS.map((layout) => {
-      const listed = layout.flatMap((counter) => counterColumns(counter, { unlisted: [] }).flat());
+      const listed = layout.flatMap((counter) => counterColumns(counter, tallyOf({}), LISTED_GOODS).flat());
       expect(listed.sort()).toEqual([...LISTED_GOODS].sort());
       return layout.length;
     });
@@ -67,10 +67,8 @@ describe('counterShown', () => {
   it('shows the nation’s own drink always and another only while some is on hand', () => {
     const mead = { members: ['mead'] } as const;
     const spice = { members: ['spice'] } as const;
-    expect([counterShown(mead, tallyOf({}), 'mead'), counterShown(spice, tallyOf({}), 'mead')]).toEqual([
-      true,
-      false,
-    ]);
-    expect(counterShown(spice, tallyOf({ spice: 2 }), 'mead')).toBe(true);
+    const made = new Set(['mead', 'beer']);
+    expect([mead, spice].map((counter) => counterShown(counter, tallyOf({}), made))).toEqual([true, false]);
+    expect(counterShown(spice, tallyOf({ spice: 2 }), made)).toBe(true);
   });
 });
