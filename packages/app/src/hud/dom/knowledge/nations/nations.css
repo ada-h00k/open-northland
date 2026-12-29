@@ -270,3 +270,30 @@
   color: var(--ink-muted);
   font-size: 12px;
 }
+/* What a house costs a nation: under its number in the table of costs, on its own in the table of towers. */
+.on-hud .kn-nation-bill {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 7px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.on-hud .kn-nation-bill b {
+  font-weight: 600;
+}
+.on-hud .kn-nations .kn-nation-bill .kn-link {
+  margin: 0;
+  gap: 0;
+}
+.on-hud .kn-nations--towers .kn-nation-bill {
+  justify-content: flex-start;
+  padding-left: 16px;
+}
+.on-hud .kn-nations--towers th:last-child:not(:first-child) {
+  padding-left: 23px;
+}
+.on-hud .kn-table.kn-nations--towers thead th {
+  overflow-wrap: normal;
+  hyphens: none;
+}

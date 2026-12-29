@@ -211,6 +211,7 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
     animals,
     vehicles: added.vehicles,
     buildings: buildingsWithRecipes,
+    buildingLooks,
   });
   const throwClips = withEngineThrowClips({
     tribes: people.tribes,
@@ -260,7 +261,7 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
     buildingChimneyPoints,
     ...(await loadNightLights(roots)),
     buildingSets,
-    buildingLooks,
+    buildingLooks: people.buildingLooks,
     tribes: throwClips.tribes,
     heroes: people.heroes,
     species: people.species,

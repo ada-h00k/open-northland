@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { TypeId } from '../record.js';
 import { BuildingFootprint } from './building-footprint.js';
+import { WorkerSlot } from './buildings.js';
 import { GoodQuantity } from './goods.js';
 
 /** A set or variant id the pack's `rules/buildings/building-sets.json` assigns; public map API, never renamed. */
@@ -16,7 +17,7 @@ export type BuildingSet = z.infer<typeof BuildingSet>;
 
 /**
  * One `(set, typeId, variant)` look: the house record that draws the type, the record levels it draws
- * the type at, and the ground, life and cost the type has as this look. A pair holds at most one look
+ * the type at, and the ground, life, cost and posts the type has as this look. A pair holds at most one look
  * without a `variant`.
  */
 export const BuildingLook = z.strictObject({
@@ -37,5 +38,8 @@ export const BuildingLook = z.strictObject({
   /** What raising this tier costs as this look, on top of the tiers below it, where that differs from
    *  the type's `construction`; absent for a look that costs what its type does. */
   construction: z.array(GoodQuantity).optional(),
+  /** The type's `workers` with the head counts this look has, where they differ; absent for a look that
+   *  employs as many as its type does. */
+  workers: z.array(WorkerSlot).optional(),
 });
 export type BuildingLook = z.infer<typeof BuildingLook>;

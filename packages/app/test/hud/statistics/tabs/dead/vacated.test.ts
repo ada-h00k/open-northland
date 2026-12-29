@@ -11,13 +11,14 @@ const MINE = 7;
 const FORGE_ID = 100;
 
 /** An apprentice smith is played as a smith; a forge offers two smiths, the upgraded forge three. */
+const POSTS = new Map([
+  [FORGE, new Map([[SMITH, 2]])],
+  [BIG_FORGE, new Map([[SMITH, 3]])],
+  [MINE, new Map([[MINER, 1]])],
+]);
 const index = {
   professionOf: (job: number) => (job === APPRENTICE ? SMITH : job),
-  postsByType: new Map([
-    [FORGE, new Map([[SMITH, 2]])],
-    [BIG_FORGE, new Map([[SMITH, 3]])],
-    [MINE, new Map([[MINER, 1]])],
-  ]),
+  postsAt: ({ type }: { readonly type: number }) => POSTS.get(type),
 };
 
 let nextSettler = 1;

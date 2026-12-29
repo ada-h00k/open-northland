@@ -86,6 +86,20 @@ describe('jobRows', () => {
   });
 });
 
+it("offers a house's own posts where its look counts them apart from its type's", () => {
+  const LOOK = 0;
+  const index = peopleIndex({
+    ...content,
+    buildingLooks: [{ workers: [{ jobType: JOINER, count: 1 }] }, {}],
+  });
+  const staffing = [
+    { id: 100, type: JOINERY, look: LOOK, staff: [JOINER] },
+    { id: 101, type: JOINERY, look: LOOK + 1, staff: [] },
+  ];
+  const rows = jobRows(index, [person('worker', JOINER)], staffing, String, (a, b) => a.localeCompare(b));
+  expect(row(rows, JOINER).posts).toEqual({ staffed: 1, total: 3, vacantAt: [101] });
+});
+
 it('asks no post of a trader, who plies his routes without one', () => {
   const rowsWhere = (travels: boolean) => {
     const index = peopleIndex({ ...content, travels: (jobType) => travels && jobType === CARRIER });

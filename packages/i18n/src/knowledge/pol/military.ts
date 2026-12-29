@@ -299,6 +299,7 @@ export const MILITARY: ArticleGroup = {
         'article:defence',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
       ],
     },
@@ -499,6 +500,11 @@ export const MILITARY: ArticleGroup = {
             head: ['Budynek', 'Miejsca', 'Strzały na sekundę'],
             rows: [
               ['[[building:headquarters|Kwatera główna]]', '{{shelter.hq}}', '{{shelter.hqShots}}'],
+              [
+                '[[building:tower_02|Wieża obronna 3]] (Bizantyjczycy)',
+                '{{shelter.tower3}}',
+                '{{shelter.tower3Shots}}',
+              ],
               ['[[building:tower_01|Wieża obronna 2]]', '{{shelter.tower2}}', '{{shelter.tower2Shots}}'],
               ['[[building:tower|Wieża]] (Saraceni)', '{{shelter.tower}}', '{{shelter.towerShots}}'],
               ['[[building:tower_00|Wieża obronna 1]]', '{{shelter.tower1}}', '{{shelter.tower1Shots}}'],
@@ -558,11 +564,23 @@ export const MILITARY: ArticleGroup = {
                 '{{tower2.food}}',
                 '{{tower2.weapon}}',
               ],
+              [
+                '[[building:tower_02|Wieża obronna 3]] (Bizantyjczycy)',
+                '{{tower3.mead}}',
+                '{{tower3.food}}',
+                '{{tower3.weapon}}',
+              ],
               ['[[building:tower|Wieża]] (Saraceni)', '{{tower.mead}}', '{{tower.food}}', '{{tower.weapon}}'],
             ],
             num: [1, 2, 3],
             foot: 'Posterunki i miejsca Tragarzy pokazuje karta wieży. Wieża mieści tyle samo [[good:spice|Przypraw]], co Miodu Pitnego.',
           },
+        },
+        {
+          h: 'Wieże',
+        },
+        {
+          data: 'towers',
         },
         {
           h: 'Załoga wieży',
@@ -582,6 +600,7 @@ export const MILITARY: ArticleGroup = {
         'article:stances',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
         'building:headquarters',
         'building:barracks',
@@ -820,16 +839,22 @@ export const MILITARY: ArticleGroup = {
             head: ['Budynek', 'Zdrowie', 'Kamieni do zniszczenia', 'Czas dla 1 Katapulty'],
             rows: [
               [
-                '[[building:tower_00|Wieża obronna 1]]',
+                '[[building:tower_00|Wieża obronna 1]], Wiking',
                 '{{hp.tower1}}',
                 '{{stone.tower1}}',
                 '{{stone.tower1Seconds}}',
               ],
               [
-                '[[building:tower_01|Wieża obronna 2]]',
+                '[[building:tower_01|Wieża obronna 2]], Wiking',
                 '{{hp.tower2}}',
                 '{{stone.tower2}}',
                 '{{stone.tower2Seconds}}',
+              ],
+              [
+                '[[building:tower_02|Wieża obronna 3]] (Bizantyjczycy)',
+                '{{hp.tower3}}',
+                '{{stone.tower3}}',
+                '{{stone.tower3Seconds}}',
               ],
               [
                 '[[building:tower|Wieża]] (Saraceni)',

@@ -7,8 +7,8 @@ export const LOWER_TOWER_TYPE = 40;
 export const UPPER_TOWER_TYPE = 15;
 export const SINGLE_TOWER_TYPE = 68;
 /** The posts of the tower without levels, between the original pair's. */
-export const SINGLE_TOWER_ARCHERS = 7;
-/** What each tower shelters on alarm, as in content. */
+export const SINGLE_TOWER_ARCHERS = 5;
+/** What each tower shelters on alarm: the upper one more than the single one, so that a share of it shows. */
 const LOWER_GARRISON = 10;
 export const UPPER_GARRISON = 20;
 export const SINGLE_GARRISON = 15;
@@ -48,6 +48,28 @@ export function towerContent(base: ContentSet = aiContent()): ContentSet {
           ],
         },
       ],
+    }),
+  );
+}
+
+/** The level above the upper tower that one nation of the content has. */
+export const TOP_TOWER_TYPE = 69;
+const TOP_GARRISON = 30;
+
+/** {@link towerContent} where the upper tower rises once more. */
+export function topTowerContent(): ContentSet {
+  const content = towerContent();
+  return parseContentSet(
+    withLooks({
+      ...content,
+      buildings: content.buildings.flatMap((b) =>
+        b.typeId === UPPER_TOWER_TYPE
+          ? [
+              { ...b, upgradeTarget: TOP_TOWER_TYPE },
+              { ...b, typeId: TOP_TOWER_TYPE, id: 'tower_02', shelterCapacity: TOP_GARRISON },
+            ]
+          : [b],
+      ),
     }),
   );
 }

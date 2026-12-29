@@ -3,6 +3,7 @@ import { contentLookups } from '@open-northland/content/lookups';
 import { withPlayedPosts } from '@open-northland/data';
 import { entityById, systems } from '@open-northland/sim';
 import { assignmentPriorityFor, trainsRatherThanEmploys } from '@open-northland/world/game/sandbox/index';
+import { withHousePosts } from '@open-northland/world/game/snapshot/house';
 import {
   builderCrewSize,
   buildingTypeOf,
@@ -75,7 +76,8 @@ export function definitionOf(ctx: BuildingContext, building: number) {
   const entity = entityById(ctx.snapshot, building);
   const type = entity !== undefined ? buildingTypeOf(entity) : undefined;
   const def = type !== undefined ? contentLookups(ctx.content).buildings.get(type) : undefined;
-  return def === undefined ? undefined : withPlayedPosts(ctx.content, def);
+  if (entity === undefined || def === undefined) return undefined;
+  return withPlayedPosts(ctx.content, withHousePosts(ctx.content.buildingLooks, entity, def));
 }
 
 function isBuilder(ctx: BuildingContext, unit: FormationUnit): boolean {

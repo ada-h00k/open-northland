@@ -1,4 +1,10 @@
-import type { BuildingFootprint, FootprintCell, GoodQuantity, TribeRecord } from '@open-northland/data';
+import type {
+  BuildingFootprint,
+  BuildingType,
+  FootprintCell,
+  GoodQuantity,
+  TribeRecord,
+} from '@open-northland/data';
 import type { HouseRecordLevels } from '@open-northland/formats/ini';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BUILDING_SETS_FILE } from '../../../src/data-layout.js';
@@ -72,6 +78,7 @@ function record(
     footprints: new Map(levels.map(([level, footprint]) => [level, footprint])),
     hitpoints: new Map(levels.map(([level, , hitpoints]) => [level, hitpoints])),
     construction: new Map(levels.flatMap(([level, , , cost]) => (cost === undefined ? [] : [[level, cost]]))),
+    posts: new Map(),
   };
 }
 
@@ -80,6 +87,7 @@ function house(typeId: number, id: string, upgradeTarget?: number): BuildingSetS
   return {
     typeId,
     id,
+    kind: 'workplace',
     workers: [],
     recipes: [],
     stock: [],
@@ -338,6 +346,32 @@ describe('building sets', () => {
       expect([fresh?.construction, fresh?.hitpoints]).toEqual([cost(4), NEW_HP]);
       expect(lookNamed(document, sources, 'new home', HOME_1)).not.toHaveProperty('construction');
       expect(lookNamed(document, sources, 'viking home', HOME_0)).not.toHaveProperty('construction');
+    });
+
+    it('count the posts of a tower where the record does, and of no other house or trade', () => {
+      const staff = [
+        { jobType: WORKER_JOB, count: 4 },
+        { jobType: WORKER_JOB + 1, count: 1 },
+      ];
+      const counting = (
+        jobType: number,
+        count: number,
+        kind: BuildingType['kind'] = 'tower',
+      ): BuildingSetSources => ({
+        ...SOURCES,
+        buildings: SOURCES.buildings.map((b) => (b.typeId === HOME_0 ? { ...b, kind, workers: staff } : b)),
+        houseRecords: SOURCES.houseRecords.map((r) =>
+          r.editName === 'viking home' && r.typeId === HOME_0
+            ? { ...r, posts: new Map([[FIRST_LEVEL, new Map([[jobType, count]])]]) }
+            : r,
+        ),
+      });
+      const workersOf = (sources: BuildingSetSources) =>
+        lookNamed(doc(), sources, 'viking home', HOME_0)?.workers;
+      expect(workersOf(counting(WORKER_JOB, 3))).toEqual([{ jobType: WORKER_JOB, count: 3 }, staff[1]]);
+      expect(workersOf(counting(WORKER_JOB, 4))).toBeUndefined();
+      expect(() => workersOf(counting(WORKER_JOB + 2, 1))).toThrow(/counts posts of job 9, which type/);
+      expect(() => workersOf(counting(WORKER_JOB, 3, 'workplace'))).toThrow(/is no tower/);
     });
 
     it('leave an old house its own once a new one takes its place and it stands only on maps', () => {

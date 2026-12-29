@@ -9,7 +9,7 @@ import {
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { buildingCost, createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
-import { materialBuildings, totalCost } from '../../../src/hud/knowledge/build-cost.js';
+import { materialBuildings, rawUnits, totalCost } from '../../../src/hud/knowledge/build-cost.js';
 
 const FLOUR = { goodType: GOOD.flour, amount: 1 };
 const MILL_TICKS = 10;
@@ -87,6 +87,19 @@ describe('total cost', () => {
       { goodType: GOOD.bread, amount: 1 },
     ]);
     expect(totalCost(base, house(base, HOUSE.druid), VIKING)).toEqual(house(base, HOUSE.druid).cost);
+  });
+});
+
+describe('raw units', () => {
+  it('count a made good as what goes into it, down to the goods nothing makes', () => {
+    const base = createKnowledgeBase(knowledgeContent());
+    const bill = [
+      { goodType: GOOD.wood, amount: 2 },
+      { goodType: GOOD.bread, amount: 1 },
+    ];
+    // A bread is three flour, of which two wheat mill as many as the fixture's mill gives.
+    const flour = 2 / (base.buildingByType.get(HOUSE.mill)?.recipes[0]?.outputs[0]?.amount ?? Number.NaN);
+    expect(rawUnits(base, bill)).toBeCloseTo(2 + 3 * flour);
   });
 });
 

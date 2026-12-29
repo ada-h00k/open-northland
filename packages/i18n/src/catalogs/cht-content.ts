@@ -95,6 +95,7 @@ export const chtContent = {
     barracks: '兵營',
     tower_00: '一級箭塔',
     tower_01: '二級箭塔',
+    tower_02: '三級箭塔',
     tower: '箭塔',
     // The hidden yard houses a workshop raises beside itself; a site is named after the vehicle it becomes.
     handcart: '手推車',
@@ -128,6 +129,7 @@ export const chtContent = {
     work_druid_02: '只有埃及人擁有。在這裡用同樣多的原料能製出更多藥水、毒藥、藥膏和油。',
     work_smithy_02: '只有法蘭克人擁有。在這裡用同樣多的原料能造出更多武器和盔甲。',
     work_brewery_01: '只有法蘭克人擁有。用同樣多的原料，這裡釀出的啤酒最多。',
+    tower_02: '只有拜占庭人擁有。它能容納的弓手是所有箭塔中最多的，也最難摧毀。',
     work_coin_mint_01: '只有拜占庭人擁有。在這裡用同樣多的原料能鑄出更多金幣。',
   },
   goodHelp: {
@@ -1437,7 +1439,7 @@ export const chtContent = {
     'tower-garrison': {
       title: '箭塔駐軍',
       summary:
-        '八名弓手（三名短弓、三名長弓、兩名弩手）進駐大箭塔，消失在塔內，以自己的弓加上箭塔加成從上面射擊。屋頂上不是每人一個標誌，而是升起駐軍旗，一顆大星代表五人，其餘三人各一顆小星。敵方隊伍在行軍途中中箭，抵達箭塔後只能砲擊它：塔內的人碰不到。',
+        '六名弓手（兩名短弓、兩名長弓、兩名弩手）進駐大箭塔，消失在塔內，以自己的弓加上箭塔加成從上面射擊。屋頂上不是每人一個標誌，而是升起駐軍旗，一顆大星代表五人，第六人一顆小星。敵方隊伍在行軍途中中箭，抵達箭塔後只能砲擊它：塔內的人碰不到。',
     },
     'death-loot': {
       title: '陣亡的士兵',

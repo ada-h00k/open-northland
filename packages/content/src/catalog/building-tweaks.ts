@@ -77,7 +77,10 @@ export const TOWER_FIRING_POSTS: ReadonlyMap<string, PerLevel<FiringPost>> = new
   ['frank tower', [FRANK_BATTLEMENTS]],
   ['frank tower open_northland', [FRANK_BATTLEMENTS, FRANK_BATTLEMENTS]],
   ['byzantine tower', [BYZANTINE_BATTLEMENTS]],
-  ['byzantine tower open_northland', [{ x: 5, y: -197, halfWidth: 45 }, BYZANTINE_BATTLEMENTS]],
+  [
+    'byzantine tower open_northland',
+    [{ x: 5, y: -197, halfWidth: 45 }, BYZANTINE_BATTLEMENTS, { x: 4, y: -207, halfWidth: 46 }],
+  ],
   ['saracen tower', [{ x: 28, y: -162, halfWidth: 26 }]],
   ['saracen tower open_northland', [{ x: -7, y: -133, halfWidth: 27 }]],
   ['Egypt Tower', [EGYPT_PLATFORM]],

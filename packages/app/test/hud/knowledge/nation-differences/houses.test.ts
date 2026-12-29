@@ -1,8 +1,9 @@
-import { BuildingFootprint } from '@open-northland/data';
+import { BuildingFootprint, type GoodQuantity } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   FRANK,
   FRANK_SMITHY_HITPOINTS,
+  GOOD,
   HOUSE,
   nationScopedContent,
   SMITHY_HITPOINTS,
@@ -69,6 +70,19 @@ function baseWithDefences() {
   });
 }
 
+/** The fixture where each nation's smithy costs the bill told here. */
+function baseWithBills(bills: Readonly<Record<'frank' | 'viking', readonly GoodQuantity[]>>) {
+  const content = nationScopedContent();
+  return createKnowledgeBase({
+    ...content,
+    buildingLooks: content.buildingLooks.map((look) =>
+      look.typeId === HOUSE.smithy
+        ? { ...look, construction: [...(look.set === 'frank' ? bills.frank : bills.viking)] }
+        : look,
+    ),
+  });
+}
+
 const amounts = (row: NationDifference | null) =>
   row && [VIKING, FRANK].map((tribe) => row.values.get(tribe)?.amount);
 
@@ -92,6 +106,18 @@ describe('the houses that differ by nation', () => {
     expect(health?.standard.amount).toBe(SMITHY_HITPOINTS);
     expect(health?.values.get(FRANK)?.amount).toBe(FRANK_SMITHY_HITPOINTS);
     expect(averageHouse(baseWithout([HOUSE.smithy]), 'health')).toBeNull();
+  });
+
+  it('compare costs in raw goods, and tell apart bills that only weigh the same', () => {
+    const wood = (amount: number): GoodQuantity => ({ goodType: GOOD.wood, amount });
+    const water = (amount: number): GoodQuantity => ({ goodType: GOOD.water, amount });
+    const costs = (viking: readonly GoodQuantity[], frank: readonly GoodQuantity[]) => {
+      const [row] = houseDifferences(baseWithBills({ viking, frank }), 'cost');
+      return row && { amounts: amounts(row), frank: verdictOf(row, FRANK) };
+    };
+    expect(costs([wood(5)], [wood(3), water(1)])).toEqual({ amounts: [5, 4], frank: 'better' });
+    expect(costs([wood(5)], [wood(3), water(2)])).toEqual({ amounts: [5, 5], frank: 'same' });
+    expect(costs([wood(3), water(2)], [water(2), wood(3)])).toBeUndefined();
   });
 
   it('weigh by how many of each a town has standing', () => {

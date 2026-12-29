@@ -95,6 +95,7 @@ export const chsContent = {
     barracks: '兵营',
     tower_00: '一级箭塔',
     tower_01: '二级箭塔',
+    tower_02: '三级箭塔',
     tower: '箭塔',
     // The hidden yard houses a workshop raises beside itself; a site is named after the vehicle it becomes.
     handcart: '手推车',
@@ -128,6 +129,7 @@ export const chsContent = {
     work_druid_02: '只有埃及人拥有。在这里用同样多的原料能制出更多药水、毒药、药膏和油。',
     work_smithy_02: '只有法兰克人拥有。在这里用同样多的原料能造出更多武器和盔甲。',
     work_brewery_01: '只有法兰克人拥有。用同样多的原料，这里酿出的啤酒最多。',
+    tower_02: '只有拜占庭人拥有。它能容纳的弓手是所有箭塔中最多的，也最难摧毁。',
     work_coin_mint_01: '只有拜占庭人拥有。在这里用同样多的原料能铸出更多金币。',
   },
   goodHelp: {
@@ -1435,7 +1437,7 @@ export const chsContent = {
     'tower-garrison': {
       title: '箭塔驻军',
       summary:
-        '八名弓箭手（三名短弓手、三名长弓手、两名弩手）进驻一座大箭塔，消失在塔内，以自身弓的射程加上箭塔加成从高处射击。屋顶上飘扬的驻军旗帜取代了每人一个的标记：一颗大星代表五人，其余三人各一颗小星。敌方小队在行军途中就会中箭，抵达箭塔后只能攻击塔身：塔内的人它们够不着。',
+        '六名弓箭手（两名短弓手、两名长弓手、两名弩手）进驻一座大箭塔，消失在塔内，以自身弓的射程加上箭塔加成从高处射击。屋顶上飘扬的驻军旗帜取代了每人一个的标记：一颗大星代表五人，第六人一颗小星。敌方小队在行军途中就会中箭，抵达箭塔后只能攻击塔身：塔内的人它们够不着。',
     },
     'death-loot': {
       title: '阵亡士兵',

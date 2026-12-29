@@ -299,6 +299,7 @@ export const MILITARY: ArticleGroup = {
         'article:defence',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
       ],
     },
@@ -503,6 +504,11 @@ export const MILITARY: ArticleGroup = {
             head: ['Building', 'Places', 'Arrows per second'],
             rows: [
               ['[[building:headquarters|Headquarters]]', '{{shelter.hq}}', '{{shelter.hqShots}}'],
+              [
+                '[[building:tower_02|Defence Tower 3]] (Byzantines)',
+                '{{shelter.tower3}}',
+                '{{shelter.tower3Shots}}',
+              ],
               ['[[building:tower_01|Defence Tower 2]]', '{{shelter.tower2}}', '{{shelter.tower2Shots}}'],
               ['[[building:tower|Tower]] (Saracens)', '{{shelter.tower}}', '{{shelter.towerShots}}'],
               ['[[building:tower_00|Defence Tower 1]]', '{{shelter.tower1}}', '{{shelter.tower1Shots}}'],
@@ -562,11 +568,23 @@ export const MILITARY: ArticleGroup = {
                 '{{tower2.food}}',
                 '{{tower2.weapon}}',
               ],
+              [
+                '[[building:tower_02|Defence Tower 3]] (Byzantines)',
+                '{{tower3.mead}}',
+                '{{tower3.food}}',
+                '{{tower3.weapon}}',
+              ],
               ['[[building:tower|Tower]] (Saracens)', '{{tower.mead}}', '{{tower.food}}', '{{tower.weapon}}'],
             ],
             num: [1, 2, 3],
             foot: "Posts and Carrier places are on the tower's card. A tower holds as many [[good:spice|Spices]] as Mead.",
           },
+        },
+        {
+          h: 'Towers',
+        },
+        {
+          data: 'towers',
         },
         {
           h: 'Tower crew',
@@ -586,6 +604,7 @@ export const MILITARY: ArticleGroup = {
         'article:stances',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
         'building:headquarters',
         'building:barracks',
@@ -824,16 +843,22 @@ export const MILITARY: ArticleGroup = {
             head: ['Building', 'Health', 'Stones to destroy', 'Time for 1 Catapult'],
             rows: [
               [
-                '[[building:tower_00|Defence Tower 1]]',
+                '[[building:tower_00|Defence Tower 1]], Viking',
                 '{{hp.tower1}}',
                 '{{stone.tower1}}',
                 '{{stone.tower1Seconds}}',
               ],
               [
-                '[[building:tower_01|Defence Tower 2]]',
+                '[[building:tower_01|Defence Tower 2]], Viking',
                 '{{hp.tower2}}',
                 '{{stone.tower2}}',
                 '{{stone.tower2Seconds}}',
+              ],
+              [
+                '[[building:tower_02|Defence Tower 3]] (Byzantines)',
+                '{{hp.tower3}}',
+                '{{stone.tower3}}',
+                '{{stone.tower3Seconds}}',
               ],
               [
                 '[[building:tower|Tower]] (Saracens)',

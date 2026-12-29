@@ -14,7 +14,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { isTempleSupply } from '../readviews/buildings.js';
 import { exportedGoodForm, isFoodKeptAtHome } from '../readviews/food.js';
-import { type HouseKey, houseNationOf } from '../readviews/house.js';
+import { type HouseKey, houseLookOf, houseNationOf, type StandingHouseFields } from '../readviews/house.js';
 import { livestockTribeOfGood } from '../readviews/tribes/livestock.js';
 import { marketRecipeOf } from './market-recipe.js';
 import { recipeTablesOf } from './recipe-cost.js';
@@ -195,9 +195,14 @@ export function buildingWorkerJobs(world: World, ctx: ContentContext, building: 
   return contentIndex(ctx.content).workerJobsByBuilding.get(typeId) ?? EMPTY_JOBS;
 }
 
-/** A building type's worker posts ({@link WorkerPost}), in slot order. */
-export function workerPostsOf(content: ContentSet, buildingType: number): readonly WorkerPost[] {
-  return contentIndex(content).workerPostsByBuilding.get(buildingType) ?? EMPTY_POSTS;
+/** A house's worker posts ({@link WorkerPost}), in slot order: a nation's look of a type may hold more or
+ *  fewer men of a trade than the type states. One shared list per look. */
+export function workerPostsOf(content: ContentSet, house: StandingHouseFields): readonly WorkerPost[] {
+  return (
+    houseLookOf(content, house)?.workers ??
+    contentIndex(content).workerPostsByBuilding.get(house.buildingType) ??
+    EMPTY_POSTS
+  );
 }
 
 /** Whether a man of trade `jobType`, played as `armedClass` (undefined for none), takes `post`: a class's

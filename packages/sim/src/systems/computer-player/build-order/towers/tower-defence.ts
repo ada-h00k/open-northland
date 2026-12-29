@@ -20,7 +20,6 @@ import {
   type HouseKey,
   houseLookOf,
   isTowerType,
-  nationTowers,
   placingHouse,
   shelterCapacityOf,
 } from '../../../readviews/index.js';
@@ -38,6 +37,7 @@ import { baseWalkTest } from '../ground/spot-walk.js';
 import type { DefenceWants } from '../order/entries.js';
 import { WANTS_TOWER_BUILDING } from '../order/military-line.js';
 import { seatDefenceFirst, seatTuning } from '../order/seat-order.js';
+import { raisedTower } from './nation-towers.js';
 
 // A tower ring scores the seat's defence from the circles the player sees in defence mode: every
 // headquarters, barracks and tower, standing or a site, adds its garrison over the ground its house bow
@@ -54,15 +54,16 @@ export interface DefenceCircle {
 }
 
 /** The opening ring's wants (owner ruling: the whole village under a minimum defence, the front under a
- *  stronger one). Garrisons in content: headquarters 30, upper tower 20, lower tower and barracks 10. So
+ *  stronger one). Garrisons in content: headquarters 30, upper tower 15, lower tower and barracks 10. So
  *  every building stands in some defence circle, and a front slot under an upper and a lower tower's, two
- *  upper towers' or the headquarters' own. */
-export const OPENING_DEFENCE: DefenceWants = { village: 10, front: 30 };
+ *  upper towers' or the headquarters' own, also at a defensive plan's quarter more. */
+export const OPENING_DEFENCE: DefenceWants = { village: 10, front: 24 };
 
 /** How much more defence a ring wants while the seat's defence comes first, in percent (authored): on
  *  mroczny_las a cramped seat's whole settlement sits inside its headquarters' circle, so at the opening
- *  wants it raised no tower before the first scripted wave. */
-export const DEFENCE_FIRST_WANT_PCT = 170;
+ *  wants it raised no tower before the first scripted wave. The most by which one upper tower still covers
+ *  a building of the opening ring. */
+export const DEFENCE_FIRST_WANT_PCT = 150;
 
 /** From when a lower tower under its wants is upgraded ahead of a new tower (owner ruling: later in the
  *  game the upgrade goes first): the mid game, when a new tower already rises at the upper tier
@@ -106,7 +107,7 @@ export function defenceAt(circles: readonly DefenceCircle[], hx: number, hy: num
   return sum;
 }
 
-/** `wants` as `player`'s seat holds them: measured by its nation's best tower ({@link bestTowerShare}),
+/** `wants` as `player`'s seat holds them: measured by its nation's own tower ({@link towerShare}),
  *  divided by its military orders' `towerWantDivisorPct` and raised by {@link DEFENCE_FIRST_WANT_PCT} while
  *  its defence comes first, rounded up. */
 export function seatDefenceWants(
@@ -117,23 +118,24 @@ export function seatDefenceWants(
 ): DefenceWants {
   const divisor = militaryOrdersOf(world, player).towerWantDivisorPct;
   const first = seatDefenceFirst(world, ctx, player) ? DEFENCE_FIRST_WANT_PCT : 100;
-  const { best, written } = bestTowerShare(ctx.content, seatNation(world, player));
-  const scale = (want: number): number => Math.ceil((want * first * best) / (divisor * written));
+  const { own, written } = towerShare(ctx.content, seatNation(world, player));
+  const scale = (want: number): number => Math.ceil((want * first * own) / (divisor * written));
   return { village: scale(wants.village), front: scale(wants.front) };
 }
 
-/** The garrison of the best tower `nation` raises and that of the tower the wants are written for
- *  ({@link WANTS_TOWER_BUILDING}): a building one upper tower satisfies is satisfied by one tower of a nation
- *  that raises another. Even for a nation without a sheltering tower and for content without that tower. */
-function bestTowerShare(
+/** The garrison of the tower `nation` raises where the wants name theirs ({@link WANTS_TOWER_BUILDING}) and
+ *  that of the named one: a building one upper tower satisfies is satisfied by one tower of a nation that
+ *  raises another, and a level above the upper one lowers no want. Even for a nation without a sheltering
+ *  tower and for content without that tower. */
+function towerShare(
   content: ContentSet,
   nation: number | undefined,
-): { readonly best: number; readonly written: number } {
-  const upper = buildingTypeByContentId(content, WANTS_TOWER_BUILDING);
-  const written = upper === undefined ? 0 : shelterCapacityOf(content, upper.typeId);
-  const towers = nation === undefined ? [] : nationTowers(content, nation);
-  const best = towers.reduce((most, { typeId }) => Math.max(most, shelterCapacityOf(content, typeId)), 0);
-  return written === 0 || best === 0 ? { best: 1, written: 1 } : { best, written };
+): { readonly own: number; readonly written: number } {
+  const shelterOf = (tower: BuildingType | undefined): number =>
+    tower === undefined ? 0 : shelterCapacityOf(content, tower.typeId);
+  const written = shelterOf(buildingTypeByContentId(content, WANTS_TOWER_BUILDING));
+  const own = shelterOf(raisedTower(content, nation, WANTS_TOWER_BUILDING));
+  return written === 0 || own === 0 ? { own: 1, written: 1 } : { own, written };
 }
 
 /** A node a tower ring defends: what it wants there and what it has. */

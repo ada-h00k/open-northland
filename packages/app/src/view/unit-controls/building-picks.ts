@@ -1,4 +1,4 @@
-import { type ContentSet, lastByTypeId, withPlayedPosts } from '@open-northland/data';
+import { type ContentSet, lastByTypeId, type WorkerSlot, withPlayedPosts } from '@open-northland/data';
 import type { TargetFlashTone, TargetMark } from '@open-northland/render';
 import {
   type Entity,
@@ -78,9 +78,24 @@ function litByAny(judgings: readonly (readonly TargetMark[])[]): TargetMark[] {
   return [...lit].map(([id, candidate]) => markOf(id, candidate));
 }
 
+/** The posts of each look of `typeId` that counts its own, as their holders are drawn. */
+const ownPosts = (content: ContentSet, typeId: number): ReadonlyMap<number, readonly WorkerSlot[]> =>
+  new Map(
+    content.buildingLooks.flatMap(({ typeId: type, workers }, look) =>
+      type === typeId && workers !== undefined
+        ? [[look, withPlayedPosts(content, { workers }).workers] as const]
+        : [],
+    ),
+  );
+
 export function createBuildingPicks(deps: BuildingPicksDeps): BuildingPicks {
   const { content } = deps;
-  const byType = lastByTypeId(content.buildings.map((b) => withPlayedPosts(content, b)));
+  const byType = lastByTypeId(
+    content.buildings.map((b) => ({
+      ...withPlayedPosts(content, b),
+      workersByLook: ownPosts(content, b.typeId),
+    })),
+  );
   const canTrade: TradeHouseRule = deps.canAttachTradeHouse ?? (() => false);
 
   const learnersAt = (building: number, settlers: readonly number[]): readonly number[] =>

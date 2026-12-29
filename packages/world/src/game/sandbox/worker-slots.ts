@@ -227,7 +227,7 @@ export const BUILDING_WORKER_SLOTS: Readonly<Record<number, readonly WorkerSlot[
   ], // work_temple, our pack's crew
   39: [{ jobType: JOB_CARRIER, count: 4 }], // barracks
   40: [
-    { jobType: JOB_SOLDIER, count: 5, weaponGood: GOOD_BOW_LONG },
+    { jobType: JOB_SOLDIER, count: 4, weaponGood: GOOD_BOW_LONG },
     { jobType: JOB_CARRIER, count: 3 },
   ], // tower_00, our pack's crew
   41: [

@@ -64,7 +64,7 @@ export function towerPostFor(world: World, ctx: ContentContext, e: Entity): Enti
   if (world.has(workplace, UnderConstruction)) return null;
   const jobType = world.get(e, Settler).jobType;
   const armedClass = playedClass(world, ctx.content, e);
-  for (const post of workerPostsOf(ctx.content, b.buildingType)) {
+  for (const post of workerPostsOf(ctx.content, b)) {
     if (takesPost(ctx.content, post, jobType, armedClass)) return workplace;
   }
   return null;

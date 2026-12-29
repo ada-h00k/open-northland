@@ -8,6 +8,7 @@ import {
   type GroupWorker,
   type WorldSnapshot,
 } from '@open-northland/sim';
+import { houseOf } from '@open-northland/world/game/snapshot/house';
 import {
   buildingTypeOf,
   isBuilding,
@@ -34,6 +35,8 @@ type WorkerSlots = readonly { readonly jobType: number; readonly count: number }
 /** The slice of a building type this projection needs: its worker slots. */
 export interface AssignBuildingInfo {
   readonly workers?: WorkerSlots | undefined;
+  /** By look, the slots of the houses of the type that count their own. */
+  readonly workersByLook?: ReadonlyMap<number, WorkerSlots> | undefined;
 }
 
 /** The settlers bound to `building` counted by the job whose posts each takes, the slot's job a soldier
@@ -110,7 +113,9 @@ function slotsOf(
 ): WorkerSlots {
   if (!isBuilding(building)) return [];
   const typeId = buildingTypeOf(building);
-  return (typeId !== undefined ? buildingsByType.get(typeId)?.workers : undefined) ?? [];
+  const type = typeId === undefined ? undefined : buildingsByType.get(typeId);
+  const look = houseOf(building)?.look;
+  return (look === undefined ? undefined : type?.workersByLook?.get(look)) ?? type?.workers ?? [];
 }
 
 /**

@@ -191,6 +191,9 @@ function strayReach(range: number, skill: number): number {
 /** The tower without levels, which only the Saracens build. */
 const SINGLE_TOWER = 'tower';
 
+/** The third tower level, which only the Byzantines build. */
+const TOP_TOWER = 'tower_02';
+
 /** The viking towers, whose posts shoot farthest from where their men stand. */
 const VIKING_TOWERS = ['tower_00', 'tower_01'] as const;
 
@@ -464,16 +467,18 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'wall.gateEnemyNear': whole(systems.GATE_ENEMY_NEAR_POINTS),
   'wall.foundationEnemyNear': whole(systems.GATE_ENEMY_NEAR_POINTS),
   'shelter.hq': whole((base) => buildingOf(base, 'headquarters')?.shelterCapacity),
+  'shelter.tower3': whole((base) => buildingOf(base, TOP_TOWER)?.shelterCapacity),
   'shelter.tower2': whole((base) => buildingOf(base, 'tower_01')?.shelterCapacity),
   'shelter.tower1': whole((base) => buildingOf(base, 'tower_00')?.shelterCapacity),
   'shelter.tower': whole((base) => buildingOf(base, SINGLE_TOWER)?.shelterCapacity),
   'shelter.barracks': whole((base) => buildingOf(base, 'barracks')?.shelterCapacity),
   'shelter.shotsPerSeat': oneDecimal(shotsPerSeat),
-  'shelter.hqShots': whole((base) => shelterShots(base, 'headquarters')),
-  'shelter.tower2Shots': whole((base) => shelterShots(base, 'tower_01')),
-  'shelter.tower1Shots': whole((base) => shelterShots(base, 'tower_00')),
-  'shelter.towerShots': whole((base) => shelterShots(base, SINGLE_TOWER)),
-  'shelter.barracksShots': whole((base) => shelterShots(base, 'barracks')),
+  'shelter.hqShots': oneDecimal((base) => shelterShots(base, 'headquarters')),
+  'shelter.tower3Shots': oneDecimal((base) => shelterShots(base, TOP_TOWER)),
+  'shelter.tower2Shots': oneDecimal((base) => shelterShots(base, 'tower_01')),
+  'shelter.tower1Shots': oneDecimal((base) => shelterShots(base, 'tower_00')),
+  'shelter.towerShots': oneDecimal((base) => shelterShots(base, SINGLE_TOWER)),
+  'shelter.barracksShots': oneDecimal((base) => shelterShots(base, 'barracks')),
   'defence.capPoints': whole(systems.DEFENCE_EXPERIENCE_FULL),
   'defence.capPct': whole(systems.trueShotPct(systems.DEFENCE_EXPERIENCE_FULL)),
   'defence.arrowPoints': oneDecimal(pointsPerSecond(systems.DEFENCE_SHOT_POINTS_RATE) / shotsPerSeat),
@@ -485,6 +490,9 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'tower2.mead': whole((base) => stockOf(base, 'tower_01', 'mead')),
   'tower2.food': whole((base) => stockOf(base, 'tower_01', 'food_simple')),
   'tower2.weapon': whole((base) => stockOf(base, 'tower_01', 'bow_short')),
+  'tower3.mead': whole((base) => stockOf(base, TOP_TOWER, 'mead')),
+  'tower3.food': whole((base) => stockOf(base, TOP_TOWER, 'food_simple')),
+  'tower3.weapon': whole((base) => stockOf(base, TOP_TOWER, 'bow_short')),
   'tower.mead': whole((base) => stockOf(base, SINGLE_TOWER, 'mead')),
   'tower.food': whole((base) => stockOf(base, SINGLE_TOWER, 'food_simple')),
   'tower.weapon': whole((base) => stockOf(base, SINGLE_TOWER, 'bow_short')),
@@ -511,16 +519,19 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'stone.vehicleKills': killedBy(catapultStone('vehicle'), catapultHp),
   'stone.tower1': killedBy(catapultStone('building'), (base) => buildingHp(base, 'tower_00')),
   'stone.tower2': killedBy(catapultStone('building'), (base) => buildingHp(base, 'tower_01')),
+  'stone.tower3': killedBy(catapultStone('building'), (base) => buildingHp(base, TOP_TOWER, BYZANTINE)),
   'stone.tower': killedBy(catapultStone('building'), (base) => buildingHp(base, SINGLE_TOWER, SARACEN)),
   'stone.hq': killedBy(catapultStone('building'), (base) => buildingHp(base, 'headquarters')),
   'stone.frankHq': killedBy(catapultStone('building'), (base) => buildingHp(base, 'headquarters', FRANK)),
   'stone.tower1Seconds': duration((base) => stoneSeconds(base, buildingHp(base, 'tower_00'))),
   'stone.tower2Seconds': duration((base) => stoneSeconds(base, buildingHp(base, 'tower_01'))),
+  'stone.tower3Seconds': duration((base) => stoneSeconds(base, buildingHp(base, TOP_TOWER, BYZANTINE))),
   'stone.towerSeconds': duration((base) => stoneSeconds(base, buildingHp(base, SINGLE_TOWER, SARACEN))),
   'stone.hqSeconds': duration((base) => stoneSeconds(base, buildingHp(base, 'headquarters'))),
   'stone.frankHqSeconds': duration((base) => stoneSeconds(base, buildingHp(base, 'headquarters', FRANK))),
   'hp.tower1': whole((base) => buildingHp(base, 'tower_00')),
   'hp.tower2': whole((base) => buildingHp(base, 'tower_01')),
+  'hp.tower3': whole((base) => buildingHp(base, TOP_TOWER, BYZANTINE)),
   'hp.tower': whole((base) => buildingHp(base, SINGLE_TOWER, SARACEN)),
   'hp.hq': whole((base) => buildingHp(base, 'headquarters')),
   'hp.frankHq': whole((base) => buildingHp(base, 'headquarters', FRANK)),

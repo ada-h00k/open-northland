@@ -23,6 +23,7 @@ import {
   type TribeType,
   type VehicleType,
   type WeaponType,
+  type WorkerSlot,
 } from '@open-northland/data';
 import { goodHelp, goodName, houseHelp, messages, tribeName } from '@open-northland/i18n';
 import {
@@ -55,6 +56,7 @@ import type {
   KnowledgeVehicleNumbers,
   KnowledgeWeapon,
   KnowledgeWorkerName,
+  KnowledgeWorkerSlot,
 } from '@open-northland/world-view/knowledge/model';
 
 /** Seconds one sim tick lasts at normal speed. */
@@ -82,7 +84,11 @@ export function buildingCostGoods(building: KnowledgeBuilding): ReadonlySet<numb
 function nationHouses({
   content,
   shownQuantities,
-}: Pick<Joins, 'content' | 'shownQuantities'>): ReadonlyMap<number, ReadonlyMap<number, KnowledgeHouse>> {
+  jobNameByType,
+}: Pick<Joins, 'content' | 'shownQuantities' | 'jobNameByType'>): ReadonlyMap<
+  number,
+  ReadonlyMap<number, KnowledgeHouse>
+> {
   const out = new Map<number, Map<number, KnowledgeHouse>>();
   for (const tribe of content.tribes) {
     if (tribe.buildingSet === undefined) continue;
@@ -96,6 +102,7 @@ function nationHouses({
         hitpoints: look.hitpoints ?? null,
         cost: shownQuantities(look.construction ?? building.construction),
         totalCost: shownQuantities(systems.houseCostOf(content, house)),
+        workers: shownPosts(content, look.workers ?? building.workers, jobNameByType),
       });
       out.set(building.typeId, houses);
     }
@@ -104,6 +111,26 @@ function nationHouses({
 }
 
 const NO_HOUSES: ReadonlyMap<number, KnowledgeHouse> = new Map();
+
+/** `posts` as their holders are drawn: a tower's archer post as the classes of bowmen who take it. */
+const shownPosts = (
+  content: ContentSet,
+  posts: readonly WorkerSlot[],
+  jobNameByType: Joins['jobNameByType'],
+): readonly KnowledgeWorkerSlot[] =>
+  posts.map((post) => {
+    const jobType = postPlayedJob(content, post);
+    const takers = jobsTakingPosts(content, jobType).map((job) => ({
+      jobType: job,
+      name: jobNameByType(job),
+    }));
+    return { jobType, name: jobNameByType(jobType), count: post.count, takers };
+  });
+
+/** The posts of a building as `tribe` builds it; what the type's looks share for a tribe that builds none. */
+export function buildingWorkers(building: KnowledgeBuilding, tribe: number): readonly KnowledgeWorkerSlot[] {
+  return building.houses.get(tribe)?.workers ?? building.workers;
+}
 
 const PERCENT = 100;
 const NON_GOODS: ReadonlySet<string> = new Set(['anything', 'chest']);
@@ -294,7 +321,7 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
           works: row.works.map((works) => requirementOf('need', works)),
         };
   };
-  const houses = nationHouses({ content, shownQuantities });
+  const houses = nationHouses({ content, shownQuantities, jobNameByType });
   const canFall = new Set(
     content.buildingLooks.filter((l) => l.hitpoints !== undefined).map((l) => l.typeId),
   );
@@ -312,15 +339,7 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
     canFall: canFall.has(b.typeId),
     houses: houses.get(b.typeId) ?? NO_HOUSES,
     upgradeTarget: b.upgradeTarget ?? null,
-    // A post shows as its holders are drawn: a tower's archer post as the classes of bowmen who take it.
-    workers: b.workers.map((w) => {
-      const jobType = postPlayedJob(content, w);
-      const takers = jobsTakingPosts(content, jobType).map((job) => ({
-        jobType: job,
-        name: jobNameByType(job),
-      }));
-      return { jobType, name: jobNameByType(jobType), count: w.count, takers };
-    }),
+    workers: shownPosts(content, b.workers, jobNameByType),
     cost: shownQuantities(b.construction),
     produces: b.produces.map(shownType),
     recipes: b.recipes.map(knowledgeRecipe),

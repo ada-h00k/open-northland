@@ -62,6 +62,8 @@ export interface NationRule {
   readonly extra?: (tribe: number) => string | undefined;
   readonly note?: (tribe: number, amount: number) => string | undefined;
   readonly gloss?: string;
+  /** The nations differ in what the amounts leave out, so the row stands even where those are all alike. */
+  readonly stands?: boolean;
 }
 
 export type Verdict = 'better' | 'other' | 'same' | 'worse';
@@ -102,7 +104,8 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
   });
   const { better = 'higher' } = rule;
   const standard = rule.standard ?? usualAmount(amounts, better);
-  if (standard === undefined || amounts.every(([, amount]) => amount === standard)) return [];
+  if (standard === undefined) return [];
+  if (rule.stands !== true && amounts.every(([, amount]) => amount === standard)) return [];
   const { extra, note, relative } = rule;
   const changeOf = (amount: number): Pick<DifferenceValue, 'change'> => {
     if (relative === undefined || amount === standard || standard === 0) return {};

@@ -512,6 +512,7 @@ export async function createUnitChrome(
     houseNation: (house) => systems.houseNationOf(opts.content, house),
     houseCost,
     houseUpgradedLook: (house, tier) => systems.houseUpgradedLook(opts.content, house, tier),
+    houseLooks: opts.content.buildingLooks,
     goods: opts.content.goods,
     jobs: opts.content.jobs,
     people: opts.content,

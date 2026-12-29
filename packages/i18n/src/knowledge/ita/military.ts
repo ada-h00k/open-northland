@@ -305,6 +305,7 @@ export const MILITARY: ArticleGroup = {
         'article:defence',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
       ],
     },
@@ -513,6 +514,11 @@ export const MILITARY: ArticleGroup = {
             head: ['Edificio', 'Posti', 'Frecce al secondo'],
             rows: [
               ['[[building:headquarters|Quartier generale]]', '{{shelter.hq}}', '{{shelter.hqShots}}'],
+              [
+                '[[building:tower_02|Torre di difesa 3]] (Bizantini)',
+                '{{shelter.tower3}}',
+                '{{shelter.tower3Shots}}',
+              ],
               ['[[building:tower_01|Torre di difesa 2]]', '{{shelter.tower2}}', '{{shelter.tower2Shots}}'],
               ['[[building:tower|Torre]] (Saraceni)', '{{shelter.tower}}', '{{shelter.towerShots}}'],
               ['[[building:tower_00|Torre di difesa 1]]', '{{shelter.tower1}}', '{{shelter.tower1Shots}}'],
@@ -572,11 +578,23 @@ export const MILITARY: ArticleGroup = {
                 '{{tower2.food}}',
                 '{{tower2.weapon}}',
               ],
+              [
+                '[[building:tower_02|Torre di difesa 3]] (Bizantini)',
+                '{{tower3.mead}}',
+                '{{tower3.food}}',
+                '{{tower3.weapon}}',
+              ],
               ['[[building:tower|Torre]] (Saraceni)', '{{tower.mead}}', '{{tower.food}}', '{{tower.weapon}}'],
             ],
             num: [1, 2, 3],
             foot: 'Le postazioni e i posti per i trasportatori sono sulla scheda della torre. Una torre contiene tante [[good:spice|Spezie]] quanto Idromele.',
           },
+        },
+        {
+          h: 'Torri',
+        },
+        {
+          data: 'towers',
         },
         {
           h: 'Guarnigione della torre',
@@ -596,6 +614,7 @@ export const MILITARY: ArticleGroup = {
         'article:stances',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
         'building:headquarters',
         'building:barracks',
@@ -839,16 +858,22 @@ export const MILITARY: ArticleGroup = {
             head: ['Edificio', 'Salute', 'Pietre per distruggerlo', 'Tempo con 1 catapulta'],
             rows: [
               [
-                '[[building:tower_00|Torre di difesa 1]]',
+                '[[building:tower_00|Torre di difesa 1]], vichingo',
                 '{{hp.tower1}}',
                 '{{stone.tower1}}',
                 '{{stone.tower1Seconds}}',
               ],
               [
-                '[[building:tower_01|Torre di difesa 2]]',
+                '[[building:tower_01|Torre di difesa 2]], vichingo',
                 '{{hp.tower2}}',
                 '{{stone.tower2}}',
                 '{{stone.tower2Seconds}}',
+              ],
+              [
+                '[[building:tower_02|Torre di difesa 3]] (Bizantini)',
+                '{{hp.tower3}}',
+                '{{stone.tower3}}',
+                '{{stone.tower3Seconds}}',
               ],
               [
                 '[[building:tower|Torre]] (Saraceni)',

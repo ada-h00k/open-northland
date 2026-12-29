@@ -296,6 +296,7 @@ export const MILITARY: ArticleGroup = {
         'article:defence',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
       ],
     },
@@ -496,6 +497,7 @@ export const MILITARY: ArticleGroup = {
             head: ['建筑', '名额', '每秒箭数'],
             rows: [
               ['[[building:headquarters|大本营]]', '{{shelter.hq}}', '{{shelter.hqShots}}'],
+              ['[[building:tower_02|三级箭塔]]（拜占庭人）', '{{shelter.tower3}}', '{{shelter.tower3Shots}}'],
               ['[[building:tower_01|二级箭塔]]', '{{shelter.tower2}}', '{{shelter.tower2Shots}}'],
               ['[[building:tower|箭塔]]（撒拉逊人）', '{{shelter.tower}}', '{{shelter.towerShots}}'],
               ['[[building:tower_00|一级箭塔]]', '{{shelter.tower1}}', '{{shelter.tower1Shots}}'],
@@ -545,11 +547,23 @@ export const MILITARY: ArticleGroup = {
             rows: [
               ['[[building:tower_00|一级箭塔]]', '{{tower1.mead}}', '{{tower1.food}}', '{{tower1.weapon}}'],
               ['[[building:tower_01|二级箭塔]]', '{{tower2.mead}}', '{{tower2.food}}', '{{tower2.weapon}}'],
+              [
+                '[[building:tower_02|三级箭塔]]（拜占庭人）',
+                '{{tower3.mead}}',
+                '{{tower3.food}}',
+                '{{tower3.weapon}}',
+              ],
               ['[[building:tower|箭塔]]（撒拉逊人）', '{{tower.mead}}', '{{tower.food}}', '{{tower.weapon}}'],
             ],
             num: [1, 2, 3],
             foot: '岗位和搬运工名额见箭塔卡片。箭塔存放的[[good:spice|香料]]与蜂蜜酒一样多。',
           },
+        },
+        {
+          h: '箭塔',
+        },
+        {
+          data: 'towers',
         },
         {
           h: '箭塔驻军',
@@ -569,6 +583,7 @@ export const MILITARY: ArticleGroup = {
         'article:stances',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
         'building:headquarters',
         'building:barracks',
@@ -797,16 +812,22 @@ export const MILITARY: ArticleGroup = {
             head: ['建筑', '生命值', '摧毁所需石弹', '1台投石机用时'],
             rows: [
               [
-                '[[building:tower_00|一级箭塔]]',
+                '[[building:tower_00|一级箭塔]]，维京人',
                 '{{hp.tower1}}',
                 '{{stone.tower1}}',
                 '{{stone.tower1Seconds}}',
               ],
               [
-                '[[building:tower_01|二级箭塔]]',
+                '[[building:tower_01|二级箭塔]]，维京人',
                 '{{hp.tower2}}',
                 '{{stone.tower2}}',
                 '{{stone.tower2Seconds}}',
+              ],
+              [
+                '[[building:tower_02|三级箭塔]]（拜占庭人）',
+                '{{hp.tower3}}',
+                '{{stone.tower3}}',
+                '{{stone.tower3Seconds}}',
               ],
               [
                 '[[building:tower|箭塔]]（撒拉逊人）',

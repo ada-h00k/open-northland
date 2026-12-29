@@ -1,4 +1,5 @@
 import type { WorldSnapshot } from '@open-northland/sim';
+import { houseOf } from '@open-northland/world/game/snapshot/house';
 import { isFinishedBuilding, settlerJobType, staffOf } from '@open-northland/world/game/snapshot/index';
 import { liveAmounts } from '@open-northland/world/game/snapshot/stockpile';
 import {
@@ -34,6 +35,8 @@ export interface LiveBuilding {
 export interface BuildingStaffing {
   readonly id: number;
   readonly type: number;
+  /** The look it stands as; absent for one no look names. */
+  readonly look?: number | undefined;
   readonly staff: readonly (number | null)[];
 }
 
@@ -103,6 +106,7 @@ export function snapshotBuildings(
           .map((ent) => ({
             id: ent.id,
             type,
+            look: houseOf(ent)?.look,
             staff: staffOf(shot, ent.id).map((worker) => settlerJobType(worker) ?? null),
           })),
       );

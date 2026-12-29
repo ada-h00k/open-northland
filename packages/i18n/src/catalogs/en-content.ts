@@ -95,6 +95,7 @@ export const enContent = {
     barracks: 'Barracks',
     tower_00: 'Defence Tower 1',
     tower_01: 'Defence Tower 2',
+    tower_02: 'Defence Tower 3',
     tower: 'Tower',
     // The hidden yard houses a workshop raises beside itself; a site is named after the vehicle it becomes.
     handcart: 'Handcart',
@@ -134,6 +135,8 @@ export const enContent = {
       'Only the Franks have this smithy. The same amount of materials makes more weapons and armour in it.',
     work_brewery_01:
       'Only the Franks have this brewery. The same amount of materials makes the most Beer in it.',
+    tower_02:
+      'Only the Byzantines have this tower. It holds the most archers of all towers and is the hardest to tear down.',
     work_coin_mint_01:
       'Only the Byzantines have this mint. The same amount of materials makes more Coins in it.',
   },
@@ -1500,7 +1503,7 @@ export const enContent = {
     'tower-garrison': {
       title: 'Tower garrison',
       summary:
-        'Eight archers - three short bows, three long, two crossbows - fill a big defence tower, vanish inside it, and shoot from up there at their own bow plus the tower bonus. Instead of a sign per man the roof flies the garrison flag: a big star for five men and a small one for each of the other three. The enemy party takes arrows on the march, and once it reaches the tower it can only batter it: the men inside are out of reach.',
+        'Six archers - two short bows, two long, two crossbows - fill a big defence tower, vanish inside it, and shoot from up there at their own bow plus the tower bonus. Instead of a sign per man the roof flies the garrison flag: a big star for five men and a small one for the sixth. The enemy party takes arrows on the march, and once it reaches the tower it can only batter it: the men inside are out of reach.',
     },
     'death-loot': {
       title: 'Fallen soldiers',

@@ -25,6 +25,7 @@ import { cadenceText, rangeText, requirementText } from '../../../knowledge/entr
 import { formatFactNumber, lessonSeconds } from '../../../knowledge/facts/reader.js';
 import { mostShared } from '../../../knowledge/nation-differences/model.js';
 import { nationsBlock } from '../nations/comparison.js';
+import { towersTable } from '../nations/houses.js';
 import { goLink, goodCell, NO_VALUE, plainTable } from './blocks.js';
 import { checkbox } from './calculator/controls.js';
 
@@ -336,6 +337,7 @@ const DATA_BLOCKS: Readonly<Record<ArticleDataBlock, (context: KnowledgeContext)
   market,
   matrix,
   nations: nationsBlock,
+  towers: (context) => towersTable(context) ?? element('div', 'kn-block'),
 };
 
 export function renderDataBlock(context: KnowledgeContext, name: ArticleDataBlock): HTMLElement {

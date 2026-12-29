@@ -1,5 +1,6 @@
 import {
   armedClassOf,
+  type BuildingLook,
   type BuildingType,
   FEMALE_SEX,
   HERO_JOBS,
@@ -16,6 +17,7 @@ import {
   type TribeKind,
   type TribeRecord,
   type TribeType,
+  type WorkerSlot,
 } from '@open-northland/data';
 
 /** The rows the person lanes are derived from. */
@@ -25,6 +27,7 @@ export interface PersonLaneRows extends Omit<PeopleRows, 'tribes'> {
   /** The `animaltypes` records, whose tribes are wildlife. */
   readonly animals: readonly { readonly tribeType: number }[];
   readonly buildings: readonly BuildingType[];
+  readonly buildingLooks: readonly BuildingLook[];
   readonly weapons: PlayedJobRows['weapons'];
 }
 
@@ -37,6 +40,8 @@ export interface PersonLanes {
   readonly species: SpeciesType[];
   /** The buildings, a post the source names by a weapon class as the soldier's with its weapon good. */
   readonly buildings: BuildingType[];
+  /** The looks, the posts of those that count their own likewise. */
+  readonly buildingLooks: BuildingLook[];
 }
 
 /** What `tribe` is: wildlife when an `[animaltype]` record names it, a monster tribe when it has monster
@@ -106,7 +111,13 @@ export function withPersonLanes(rows: PersonLaneRows): PersonLanes {
     tribes: tribes.map((tribe) => withoutUnruledRows(tribe, unruled)),
     heroes,
     species,
-    buildings: rows.buildings.map((building) => withSoldierPosts(building, played)),
+    buildings: rows.buildings.map((building) => ({
+      ...building,
+      workers: soldierPosts(building.workers, played),
+    })),
+    buildingLooks: rows.buildingLooks.map((look) =>
+      look.workers === undefined ? look : { ...look, workers: soldierPosts(look.workers, played) },
+    ),
   };
 }
 
@@ -132,17 +143,13 @@ function withoutUnruledRows(tribe: TribeType, unruled: ReadonlySet<number>): Tri
   };
 }
 
-/** `building` with each post the source names by a weapon class (a tower's archers) as the soldier's
- *  post with the class's weapon good: the good of the class's first weapon row in file order. */
-function withSoldierPosts(building: BuildingType, played: PlayedJobRows): BuildingType {
-  if (building.workers.every((post) => armedClassOf(played, post.jobType) === undefined)) return building;
-  return {
-    ...building,
-    workers: building.workers.map((post) => {
-      const armed = armedClassOf(played, post.jobType);
-      return armed === undefined
-        ? post
-        : { jobType: armed.profession, count: post.count, weaponGood: armed.weaponGood };
-    }),
-  };
+/** `posts`, each one the source names by a weapon class (a tower's archers) as the soldier's post with the
+ *  class's weapon good: the good of the class's first weapon row in file order. */
+function soldierPosts(posts: readonly WorkerSlot[], played: PlayedJobRows): WorkerSlot[] {
+  return posts.map((post) => {
+    const armed = armedClassOf(played, post.jobType);
+    return armed === undefined
+      ? post
+      : { jobType: armed.profession, count: post.count, weaponGood: armed.weaponGood };
+  });
 }

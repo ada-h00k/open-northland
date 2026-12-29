@@ -11,7 +11,7 @@ import {
 import { nationGoods, type ScopedEntry, scopedWorks } from '../../../knowledge/nations.js';
 import { node } from '../entries/parts.js';
 import { goodEffects } from './effects.js';
-import { houseFold } from './houses.js';
+import { houseFold, towersSection } from './houses.js';
 import { nationDomains } from './page.js';
 import { entryLink, groupRow, mechanicLink, ruleRows, tableOf, valueCell } from './table.js';
 
@@ -93,7 +93,9 @@ export function nationsBlock(context: KnowledgeContext): HTMLElement {
     'kn-block',
     node('div', 'kn-nation-cards', ...base.tribes.map((tribe) => nationCard(context, tribe))),
     tableOf('kn-nations--compare', head, [...body, ...uniqueRows(context, columns)]),
-    houseFold(context, 'ground'),
+    towersSection(context),
+    houseFold(context, 'cost'),
     houseFold(context, 'health'),
+    houseFold(context, 'ground'),
   );
 }

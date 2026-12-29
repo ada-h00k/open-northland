@@ -31,7 +31,7 @@ import {
   weaponLink,
 } from '../entries/parts.js';
 import { goodEffects } from './effects.js';
-import { houseFold } from './houses.js';
+import { houseFold, towersSection } from './houses.js';
 import { entryLink, groupRow, mechanicLink, plainCell, ruleRows, tableOf, valueCell } from './table.js';
 
 const TABLE_COLUMNS = 3;
@@ -191,6 +191,11 @@ function housesBlock(
   return houses === null ? null : { node: houses };
 }
 
+function towersBlock(context: KnowledgeContext, tribe: KnowledgeTribe): EntryBlock | null {
+  const towers = towersSection(context, [tribe]);
+  return towers === null ? null : { node: towers };
+}
+
 /** One nation: every rule it plays otherwise with both numbers, and what only it has. */
 export function renderNation(context: KnowledgeContext, tribe: KnowledgeTribe): HTMLElement {
   const text = copy();
@@ -205,8 +210,10 @@ export function renderNation(context: KnowledgeContext, tribe: KnowledgeTribe): 
       { node: section(null, paragraph(textLink('article:nations', text.nation.compare))) },
       ...holdingsBlocks(context, tribe),
       differencesBlock(context, tribe),
-      housesBlock(context, 'ground', tribe),
+      towersBlock(context, tribe),
+      housesBlock(context, 'cost', tribe),
       housesBlock(context, 'health', tribe),
+      housesBlock(context, 'ground', tribe),
       weaponFold(context, tribe),
       {
         node: section(

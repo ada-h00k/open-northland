@@ -102,7 +102,7 @@ export function workerOpening(
     refused = gate === 'garrison' ? 'notOffered' : gate;
     refusedJob = gate === 'garrison' ? null : jobType;
   };
-  const posts = workerPostsOf(ctx.content, b.buildingType);
+  const posts = workerPostsOf(ctx.content, b);
   for (const jobType of jobPriority) {
     if (!offered.has(jobType)) continue;
     // A class's post takes only a man of that class or of one that shares its posts; any other, a man without.

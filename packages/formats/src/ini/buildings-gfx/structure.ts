@@ -192,8 +192,19 @@ function hitpointsLine(values: readonly string[]): { sizeIdx: number; hitpoints:
   return { sizeIdx, hitpoints };
 }
 
-/** One named house record's own footprint, max hitpoints and build-material cost for one building type, by
- *  size level. */
+/** One `LogicWorker <sizeIdx> <jobType> <count>` line, a key of the pack's own: how many of the building
+ *  type's posts of that job the house has as this record. Undefined for a malformed line. */
+function workerLine(
+  values: readonly string[],
+): { sizeIdx: number; jobType: number; count: number } | undefined {
+  const [sizeIdx, jobType, count] = values.slice(0, 3).map((value) => Number.parseInt(value, 10));
+  if (sizeIdx === undefined || jobType === undefined || count === undefined) return undefined;
+  if ([sizeIdx, jobType, count].some((value) => Number.isNaN(value) || value < 0)) return undefined;
+  return { sizeIdx, jobType, count };
+}
+
+/** One named house record's own footprint, max hitpoints, build-material cost and post counts for one
+ *  building type, by size level. */
 export interface HouseRecordLevels {
   readonly tribe: number;
   readonly editName: string;
@@ -201,12 +212,15 @@ export interface HouseRecordLevels {
   readonly footprints: ReadonlyMap<number, BuildingFootprint>;
   readonly hitpoints: ReadonlyMap<number, number>;
   readonly construction: ReadonlyMap<number, readonly GoodQuantity[]>;
+  /** By level, the head count of each job whose posts the record counts itself. */
+  readonly posts: ReadonlyMap<number, ReadonlyMap<number, number>>;
 }
 
 /**
- * Extracts every named house record's own footprint, hitpoints and cost per building type and size level,
- * one entry per `(tribe, EditName, typeId)`. The first record of a repeated name and a level's first valid
- * `logichitpoints` and first `LogicConstructionGoods` line win, as the per-tribe tables rank them. The
+ * Extracts every named house record's own footprint, hitpoints, cost and post counts per building type and
+ * size level, one entry per `(tribe, EditName, typeId)`. The first record of a repeated name and a level's
+ * first valid `logichitpoints`, first `LogicConstructionGoods` and a job's first `LogicWorker` line win, as
+ * the per-tribe tables rank them. The
  * family body and reserved zone are the record's own, not widened over an upgrade chain.
  */
 export function extractHouseRecordLevels(sections: readonly RuleSection[]): HouseRecordLevels[] {
@@ -219,6 +233,7 @@ export function extractHouseRecordLevels(sections: readonly RuleSection[]): Hous
       footprints: Map<number, BuildingFootprint>;
       hitpoints: Map<number, number>;
       construction: Map<number, GoodQuantity[]>;
+      posts: Map<number, Map<number, number>>;
     }
   >();
   const entry = (tribe: number, editName: string, typeId: number) => {
@@ -232,6 +247,7 @@ export function extractHouseRecordLevels(sections: readonly RuleSection[]): Hous
         footprints: new Map(),
         hitpoints: new Map(),
         construction: new Map(),
+        posts: new Map(),
       };
       out.set(key, found);
     }
@@ -257,6 +273,15 @@ export function extractHouseRecordLevels(sections: readonly RuleSection[]): Hous
       if (typeId === undefined) continue;
       const { construction } = entry(tribeType, editName, typeId);
       if (!construction.has(sizeIdx)) construction.set(sizeIdx, constructionGoods(p.values));
+    }
+    for (const p of findProps(rec, 'LogicWorker')) {
+      const line = workerLine(p.values);
+      const typeId = line === undefined ? undefined : typeByLevel.get(line.sizeIdx);
+      if (line === undefined || typeId === undefined) continue;
+      const { posts } = entry(tribeType, editName, typeId);
+      const counts = posts.get(line.sizeIdx) ?? new Map<number, number>();
+      if (!counts.has(line.jobType)) counts.set(line.jobType, line.count);
+      posts.set(line.sizeIdx, counts);
     }
   }
   return [...out.values()];

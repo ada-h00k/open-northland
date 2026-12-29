@@ -3060,64 +3060,64 @@
     "table": "housesHelp",
     "id": 40,
     "from": "up to 3 longbow and 3 short bow archers",
-    "to": "up to 5 archers with any bow or crossbow",
-    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
+    "to": "archers with any bow or crossbow",
+    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników, a ich liczba zależy od nacji (decyzja właściciela), więc tekst jej nie podaje."
   },
   {
     "lang": "pol",
     "table": "housesHelp",
     "id": 40,
     "from": "obsadzony przez 3 łuczników z długimi i 3 z krótkimi łukami",
-    "to": "obsadzona przez 5 łuczników z dowolnym łukiem lub kuszą",
-    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
+    "to": "obsadzona przez łuczników z dowolnym łukiem lub kuszą",
+    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników, a ich liczba zależy od nacji (decyzja właściciela), więc tekst jej nie podaje."
   },
   {
     "lang": "ger",
     "table": "housesHelp",
     "id": 40,
     "from": "maximal 3 Lang- und 3 Kurzbogenschützen",
-    "to": "maximal 5 Schützen mit beliebigem Bogen oder Armbrust",
-    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
+    "to": "Schützen mit beliebigem Bogen oder Armbrust",
+    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników, a ich liczba zależy od nacji (decyzja właściciela), więc tekst jej nie podaje."
   },
   {
     "lang": "rus",
     "table": "housesHelp",
     "id": 40,
     "from": "до 3 лучников с длинными и 3 короткими луками",
-    "to": "до 5 лучников с любым луком или арбалетом",
-    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
+    "to": "лучников с любым луком или арбалетом",
+    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników, a ich liczba zależy od nacji (decyzja właściciela), więc tekst jej nie podaje."
   },
   {
     "lang": "eng",
     "table": "housesHelp",
     "id": 41,
     "from": "up to 4 longbow and 4 short bow archers",
-    "to": "up to 8 archers with any bow or crossbow",
-    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
+    "to": "archers with any bow or crossbow",
+    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników, a ich liczba zależy od nacji (decyzja właściciela), więc tekst jej nie podaje."
   },
   {
     "lang": "pol",
     "table": "housesHelp",
     "id": 41,
     "from": "obsadzony przez 4 łuczników z długimi i 4 z krótkimi łukami",
-    "to": "obsadzona przez 8 łuczników z dowolnym łukiem lub kuszą",
-    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
+    "to": "obsadzona przez łuczników z dowolnym łukiem lub kuszą",
+    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników, a ich liczba zależy od nacji (decyzja właściciela), więc tekst jej nie podaje."
   },
   {
     "lang": "ger",
     "table": "housesHelp",
     "id": 41,
     "from": "maximal 4 Lang- und 4 Kurzbogenschützen",
-    "to": "maximal 8 Schützen mit beliebigem Bogen oder Armbrust",
-    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
+    "to": "Schützen mit beliebigem Bogen oder Armbrust",
+    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników, a ich liczba zależy od nacji (decyzja właściciela), więc tekst jej nie podaje."
   },
   {
     "lang": "rus",
     "table": "housesHelp",
     "id": 41,
     "from": "до 4 лучников с длинными и 4 короткими луками",
-    "to": "до 8 лучников с любым луком или арбалетом",
-    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników (decyzja właściciela), a nie osobne miejsca na krótkie i długie łuki."
+    "to": "лучников с любым луком или арбалетом",
+    "reason": "Wieża ma jedną wspólną pulę miejsc dla łuczników i kuszników, a ich liczba zależy od nacji (decyzja właściciela), więc tekst jej nie podaje."
   },
   {
     "lang": "eng",

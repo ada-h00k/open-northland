@@ -101,7 +101,7 @@ export interface KnowledgeNationRecipe {
   readonly recipe: KnowledgeRecipe;
 }
 
-/** What a nation's look of a building type stands on, holds and costs. */
+/** What a nation's look of a building type stands on, holds, costs and posts. */
 export interface KnowledgeHouse {
   readonly footprint: BuildingFootprint | undefined;
   readonly hitpoints: number | null;
@@ -109,6 +109,8 @@ export interface KnowledgeHouse {
   readonly cost: readonly GoodQuantity[];
   /** What it costs from the ground up, every level below it included. */
   readonly totalCost: readonly GoodQuantity[];
+  /** The posts as the nation's house has them. */
+  readonly workers: readonly KnowledgeWorkerSlot[];
 }
 
 export interface KnowledgeBuilding {

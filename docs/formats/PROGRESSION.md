@@ -65,7 +65,8 @@ profession-general and product-specific experience tracks. `DataCnmd/types/house
 - A tower the nation raises instead answers for the towers it only keeps: a map's counts and searches take it
   for them, and the map's lines for the lowest of them hold for it too
   ([Rule semantics](MAP-FORMAT.md#rule-semantics) 50). The computer measures how much defence its settlement
-  wants by the garrison of the best tower its nation raises, so it needs as many towers as another seat.
+  wants by the garrison of the tower its nation raises in place of the upper one, so it needs as many towers as
+  another seat.
 
 ## Experience and school
 

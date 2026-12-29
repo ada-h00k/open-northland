@@ -1,10 +1,12 @@
 import {
+  BUILDING_KIND,
   type BuildingFootprint,
   type BuildingLook,
   type BuildingType,
   defaultLook,
   type GoodQuantity,
   nextTierLook,
+  type WorkerSlot,
 } from '@open-northland/data';
 import { type HouseRecordLevels, upgradeChains, widenFootprint } from '@open-northland/formats/ini';
 
@@ -14,22 +16,25 @@ function key(...parts: readonly (string | number)[]): string {
   return parts.join(KEY_SEPARATOR);
 }
 
-/** The rows a look's footprint, hit points and cost derive from. */
+/** The rows a look's footprint, hit points, cost and posts derive from. */
 export interface LookValueSources {
-  readonly buildings: readonly Pick<BuildingType, 'typeId' | 'upgradeTarget' | 'construction'>[];
+  readonly buildings: readonly Pick<
+    BuildingType,
+    'typeId' | 'kind' | 'upgradeTarget' | 'construction' | 'workers'
+  >[];
   /** Every named house record; the first entry of a `(tribe, EditName, typeId)` wins. */
   readonly houseRecords: readonly HouseRecordLevels[];
 }
 
 /**
- * Each look with the ground, life and cost its type has as this look. The footprint is the record's own
+ * Each look with the ground, life, cost and posts its type has as this look. The footprint is the record's own
  * at the look's first stage, its family body and reserved zone widened by a look of every other type of
  * the type's upgrade chain in the same set: above it the look its line rises to ({@link nextTierLook}),
  * below it the look its own house record draws there, else that type's default look. A map's original
  * house so reserves its own line's ground, not the ground of a larger look its nation builds instead.
  * The hit points and the cost of raising the type's own tier are the record's own at the first stage, so a
- * new house beside an old one changes neither of the old one's. The cost is stated only where it differs
- * from the type's.
+ * new house beside an old one changes neither of the old one's. The cost and the posts are stated only where
+ * they differ from the type's.
  */
 export function withLookValues(looks: readonly BuildingLook[], sources: LookValueSources): BuildingLook[] {
   const records = new Map<string, HouseRecordLevels>();
@@ -45,6 +50,7 @@ export function withLookValues(looks: readonly BuildingLook[], sources: LookValu
       footprint: record.footprints.get(level),
       hitpoints: record.hitpoints.get(level),
       construction: record.construction.get(level),
+      posts: record.posts.get(level),
     };
   };
   const pairs = new Map<string, BuildingLook[]>();
@@ -59,6 +65,7 @@ export function withLookValues(looks: readonly BuildingLook[], sources: LookValu
     ),
   );
   const typeCosts = new Map(sources.buildings.map((b) => [b.typeId, b.construction]));
+  const types = new Map(sources.buildings.map((b) => [b.typeId, b]));
 
   const sameRecord = (a: BuildingLook, b: BuildingLook) =>
     a.record.tribeId === b.record.tribeId && a.record.editName === b.record.editName;
@@ -83,7 +90,8 @@ export function withLookValues(looks: readonly BuildingLook[], sources: LookValu
   };
 
   return looks.map((look) => {
-    const { footprint, hitpoints, construction } = own(look);
+    const { footprint, hitpoints, construction, posts } = own(look);
+    const workers = posts === undefined ? undefined : recountedPosts(types.get(look.typeId), posts, look);
     const priced = construction !== undefined && !sameGoods(construction, typeCosts.get(look.typeId) ?? []);
     const others = chainLooks(look).flatMap((member): BuildingFootprint[] => {
       const memberFootprint = own(member).footprint;
@@ -94,8 +102,29 @@ export function withLookValues(looks: readonly BuildingLook[], sources: LookValu
       ...(footprint === undefined ? {} : { footprint: widenFootprint(footprint, others) }),
       ...(hitpoints === undefined ? {} : { hitpoints }),
       ...(priced ? { construction: [...construction] } : {}),
+      ...(workers === undefined ? {} : { workers }),
     };
   });
+}
+
+/** The type's `workers` with the head counts its record's own lines give; undefined where they change none.
+ *  Only a tower may count its own: the sim caps the working hands of a workshop by its type's posts. */
+function recountedPosts(
+  type: Pick<BuildingType, 'kind' | 'workers'> | undefined,
+  counts: ReadonlyMap<number, number>,
+  { record, typeId }: BuildingLook,
+): WorkerSlot[] | undefined {
+  if (type?.kind !== BUILDING_KIND.tower)
+    throw new Error(`house record "${record.editName}" counts its own posts, but type ${typeId} is no tower`);
+  const { workers } = type;
+  for (const jobType of counts.keys()) {
+    if (!workers.some((post) => post.jobType === jobType))
+      throw new Error(
+        `house record "${record.editName}" counts posts of job ${jobType}, which type ${typeId} lacks`,
+      );
+  }
+  const recounted = workers.map((post) => ({ ...post, count: counts.get(post.jobType) ?? post.count }));
+  return recounted.every((post, i) => post.count === workers[i]?.count) ? undefined : recounted;
 }
 
 function tally(lines: readonly GoodQuantity[]): Map<number, number> {

@@ -4,6 +4,7 @@ import {
   defaultLook,
   type GoodQuantity,
   nextTierLook,
+  type WorkerSlot,
 } from '@open-northland/data';
 import { byKey } from './by-key.js';
 
@@ -28,6 +29,8 @@ export interface LookEntry {
   readonly hitpoints: number | undefined;
   /** What raising the look's own tier costs: its own cost, else its type's. */
   readonly construction: readonly GoodQuantity[];
+  /** The worker posts of a house of the look, in slot order: its own, else its type's. */
+  readonly workers: readonly WorkerSlot[];
 }
 
 export interface LookTables {
@@ -65,6 +68,7 @@ export function lookTables(content: ContentSet): LookTables {
       footprint: row.footprint,
       hitpoints: row.hitpoints,
       construction: row.construction ?? types.get(row.typeId)?.construction ?? [],
+      workers: row.workers ?? types.get(row.typeId)?.workers ?? [],
     };
     byId.push(look);
     if (row.hitpoints !== undefined) typesWithHitpoints.add(row.typeId);

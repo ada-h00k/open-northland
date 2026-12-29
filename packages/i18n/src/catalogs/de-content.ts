@@ -95,6 +95,7 @@ export const deContent = {
     barracks: 'Kaserne',
     tower_00: 'Wachturm (Stufe 1)',
     tower_01: 'Wachturm (Stufe 2)',
+    tower_02: 'Wachturm 3',
     tower: 'Turm',
     handcart: 'Handkarren',
     oxcart: 'Ochsenkarren',
@@ -132,6 +133,8 @@ export const deContent = {
       'Nur die Franken haben sie. Aus derselben Menge Rohstoffe entstehen hier mehr Waffen und Rüstungen.',
     work_brewery_01:
       'Nur die Franken haben sie. Aus derselben Menge Rohstoffe entsteht hier am meisten Bier.',
+    tower_02:
+      'Nur die Byzantiner haben ihn. Er fasst die meisten Schützen aller Türme und ist am schwersten zu zerstören.',
     work_coin_mint_01:
       'Nur die Byzantiner haben sie. Aus derselben Menge Rohstoffe entstehen hier mehr Münzen.',
   },
@@ -1505,7 +1508,7 @@ export const deContent = {
     'tower-garrison': {
       title: 'Turmbesatzung',
       summary:
-        'Acht Schützen, drei mit Kurzbögen, drei mit Langbögen und zwei mit Armbrüsten, besetzen einen großen Wachturm und verschwinden darin. Von oben schießen sie mit der Reichweite ihres Bogens plus dem Turmbonus. Statt einer Markierung pro Mann weht auf dem Dach die Garnisonsfahne: ein großer Stern für fünf Mann und ein kleiner für jeden der übrigen drei. Die feindliche Gruppe gerät schon beim Anmarsch unter Pfeilbeschuss. Sobald sie den Turm erreicht, kann sie nur ihn selbst angreifen; die Männer darin sind außer Reichweite.',
+        'Sechs Schützen, zwei mit Kurzbögen, zwei mit Langbögen und zwei mit Armbrüsten, besetzen einen großen Wachturm und verschwinden darin. Von oben schießen sie mit der Reichweite ihres Bogens plus dem Turmbonus. Statt einer Markierung pro Mann weht auf dem Dach die Garnisonsfahne: ein großer Stern für fünf Mann und ein kleiner für den sechsten. Die feindliche Gruppe gerät schon beim Anmarsch unter Pfeilbeschuss. Sobald sie den Turm erreicht, kann sie nur ihn selbst angreifen; die Männer darin sind außer Reichweite.',
     },
     'death-loot': {
       title: 'Gefallene Soldaten',

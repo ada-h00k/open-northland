@@ -299,6 +299,7 @@ export const MILITARY: ArticleGroup = {
         'article:defence',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
       ],
     },
@@ -507,6 +508,11 @@ export const MILITARY: ArticleGroup = {
             head: ['Здание', 'Места', 'Выстрелов в секунду'],
             rows: [
               ['[[building:headquarters|Центр]]', '{{shelter.hq}}', '{{shelter.hqShots}}'],
+              [
+                '[[building:tower_02|Защитная Башня 3]] (византийцы)',
+                '{{shelter.tower3}}',
+                '{{shelter.tower3Shots}}',
+              ],
               ['[[building:tower_01|Защитная Башня 2]]', '{{shelter.tower2}}', '{{shelter.tower2Shots}}'],
               ['[[building:tower|Башня]] (сарацины)', '{{shelter.tower}}', '{{shelter.towerShots}}'],
               ['[[building:tower_00|Защитная Башня 1]]', '{{shelter.tower1}}', '{{shelter.tower1Shots}}'],
@@ -566,11 +572,23 @@ export const MILITARY: ArticleGroup = {
                 '{{tower2.food}}',
                 '{{tower2.weapon}}',
               ],
+              [
+                '[[building:tower_02|Защитная Башня 3]] (византийцы)',
+                '{{tower3.mead}}',
+                '{{tower3.food}}',
+                '{{tower3.weapon}}',
+              ],
               ['[[building:tower|Башня]] (сарацины)', '{{tower.mead}}', '{{tower.food}}', '{{tower.weapon}}'],
             ],
             num: [1, 2, 3],
             foot: 'Посты и места Носильщиков показывает карточка башни. Башня вмещает столько же [[good:spice|Специй]], сколько Медовухи.',
           },
+        },
+        {
+          h: 'Башни',
+        },
+        {
+          data: 'towers',
         },
         {
           h: 'Гарнизон башни',
@@ -590,6 +608,7 @@ export const MILITARY: ArticleGroup = {
         'article:stances',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
         'building:headquarters',
         'building:barracks',
@@ -828,16 +847,22 @@ export const MILITARY: ArticleGroup = {
             head: ['Здание', 'Здоровье', 'Камней до разрушения', 'Время для 1 Катапульты'],
             rows: [
               [
-                '[[building:tower_00|Защитная Башня 1]]',
+                '[[building:tower_00|Защитная Башня 1]], Викинг',
                 '{{hp.tower1}}',
                 '{{stone.tower1}}',
                 '{{stone.tower1Seconds}}',
               ],
               [
-                '[[building:tower_01|Защитная Башня 2]]',
+                '[[building:tower_01|Защитная Башня 2]], Викинг',
                 '{{hp.tower2}}',
                 '{{stone.tower2}}',
                 '{{stone.tower2Seconds}}',
+              ],
+              [
+                '[[building:tower_02|Защитная Башня 3]] (византийцы)',
+                '{{hp.tower3}}',
+                '{{stone.tower3}}',
+                '{{stone.tower3Seconds}}',
               ],
               [
                 '[[building:tower|Башня]] (сарацины)',

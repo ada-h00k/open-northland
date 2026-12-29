@@ -60,6 +60,8 @@ export interface UnitPanelModelContext {
   /** The look a house rises to at a tier above its type (`houseUpgradedLook`), undefined where its set
    *  draws none. Absent offers every tier of the type's chain. */
   readonly houseUpgradedLook?: ((house: systems.HouseKey, tier: number) => number | undefined) | undefined;
+  /** The content's looks, whose own post counts stand in for the type's. Absent, every house has its type's. */
+  readonly houseLooks?: ContentSet['buildingLooks'] | undefined;
   readonly goods: readonly GoodDef[];
   /** The content jobs, so the panel can name a bound settler's job even when it is not in the profession
    *  catalog. */

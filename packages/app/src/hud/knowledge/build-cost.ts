@@ -24,6 +24,19 @@ export function totalCost(
   return [...amounts].map(([goodType, amount]) => ({ goodType, amount }));
 }
 
+/** `bill` counted in raw goods: a brick as the mud and the wood it is made of, a good nothing makes as itself. */
+export function rawUnits(base: KnowledgeBase, bill: readonly GoodQuantity[]): number {
+  const unitsOf = (rows: readonly GoodQuantity[], above: ReadonlySet<number>): number =>
+    rows.reduce((sum, { goodType, amount }) => sum + amount * perPiece(goodType, above), 0);
+  const perPiece = (goodType: number, above: ReadonlySet<number>): number => {
+    const recipe = above.has(goodType) ? undefined : recipesOf(base, goodType)[0]?.recipe;
+    const made = recipe?.outputs.find((output) => output.goodType === goodType)?.amount ?? 0;
+    if (recipe === undefined || made === 0 || recipe.inputs.length === 0) return 1;
+    return unitsOf(recipe.inputs, new Set([...above, goodType])) / made;
+  };
+  return unitsOf(bill, new Set());
+}
+
 /** The houses `tribe` may raise; a tribe with no permission table may raise them all. */
 function permittedHouse(base: KnowledgeBase, tribe: number): (building: KnowledgeBuilding) => boolean {
   const houses = base.content.tribes.find((t) => t.typeId === tribe)?.permissions?.house;

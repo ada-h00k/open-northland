@@ -108,31 +108,26 @@ export function towerPostOrders(
   return { commands, claimed };
 }
 
-const garrisonSlotMemo = new WeakMap<SystemContext['content'], Map<number, ReadonlyMap<number, number>>>();
+/** By a look's shared list of posts ({@link workerPostsOf}). */
+const garrisonSlotMemo = new WeakMap<readonly WorkerPost[], ReadonlyMap<number, number>>();
 
 /** The fighters' posts a building offers and how many men each takes (the towers' `logicworker 41`
- *  bow-soldier posts), keyed by the post's place among its type's worker posts ({@link postIndexOf}); empty
- *  for every building staffed by civilians alone. The shared per-content table; never mutate it. */
+ *  bow-soldier posts), keyed by the post's place among its worker posts ({@link postIndexOf}); empty
+ *  for every building staffed by civilians alone. A shared table; never mutate it. */
 export function garrisonSlots(
   world: World,
   ctx: SystemContext,
   building: Entity,
 ): ReadonlyMap<number, number> {
-  const buildingType = world.get(building, Building).buildingType;
-  let byType = garrisonSlotMemo.get(ctx.content);
-  if (byType === undefined) {
-    byType = new Map();
-    garrisonSlotMemo.set(ctx.content, byType);
-  }
-  const held = byType.get(buildingType);
+  const posts = workerPostsOf(ctx.content, world.get(building, Building));
+  const held = garrisonSlotMemo.get(posts);
   if (held !== undefined) return held;
   const slots = new Map<number, number>();
-  const posts = workerPostsOf(ctx.content, buildingType);
   for (let i = 0; i < posts.length; i++) {
     const post = posts[i] as WorkerPost;
     if (isFighterJob(ctx.content, post.jobType) && !slots.has(i)) slots.set(i, post.count);
   }
-  byType.set(buildingType, slots);
+  garrisonSlotMemo.set(posts, slots);
   return slots;
 }
 
@@ -145,7 +140,7 @@ function postIndexOf(
   jobType: number | null,
   armedClass: number | undefined,
 ): number | undefined {
-  const posts = workerPostsOf(ctx.content, world.get(building, Building).buildingType);
+  const posts = workerPostsOf(ctx.content, world.get(building, Building));
   const at = posts.findIndex((post) => takesPost(ctx.content, post, jobType, armedClass));
   return at < 0 ? undefined : at;
 }

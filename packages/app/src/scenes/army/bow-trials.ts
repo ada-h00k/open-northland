@@ -57,10 +57,10 @@ const SWORDS = 10;
 const VETERAN_POINTS = 50;
 /** Landed stones a commander starts with: steady, not flawless. */
 const CATAPULT_SKILL = 50;
-/** The men with a short bow and with a long one that fill a tower. */
+/** The men with a short bow and with a long one that fill a viking tower. */
 const TOWER_CREWS: Readonly<Record<string, { readonly short: number; readonly long: number }>> = {
-  tower_00: { short: 3, long: 2 },
-  tower_01: { short: 4, long: 4 },
+  tower_00: { short: 2, long: 1 },
+  tower_01: { short: 3, long: 3 },
 };
 const NO_CREW = { short: 0, long: 0 };
 const BOWMEN = [ARMED.shortBow, ARMED.longBow] as const;

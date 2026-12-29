@@ -52,7 +52,7 @@ const SHIP = 201;
 const SECOND_CART = 202;
 const STAFF = 300;
 /** The archers a small tower's shared posts take. */
-const SMALL_TOWER_POSTS = 5;
+const SMALL_TOWER_POSTS = 4;
 const TILE = { col: 6, row: 8 };
 
 const settler = (id: number, jobType: number, extra: Record<string, unknown> = {}): Ent => ({

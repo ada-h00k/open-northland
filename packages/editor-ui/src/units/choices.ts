@@ -3,6 +3,7 @@ import { heroFigures } from '@open-northland/content/settler-gfx/hero-figures';
 import {
   BUILDING_KIND,
   type BuildingLookEntry,
+  type BuildingType,
   buildingLooks,
   CIVILIAN_PROFESSION,
   type ContentSet,
@@ -586,7 +587,9 @@ export function playerChoices(
     },
     linkRules: linkRulesOf(content, jobOf, (house) => {
       const type = houseType(house);
-      return type === undefined ? undefined : buildings.get(type.typeId);
+      const building = type === undefined ? undefined : buildings.get(type.typeId);
+      if (type === undefined || building === undefined) return undefined;
+      return { ...building, workers: content.buildingLooks[type.look]?.workers ?? building.workers };
     }),
     familyRules: familyRulesOf(content, jobOf),
     // The trades a people takes up, which leave out heroes, animals and vehicles, and the stages a
@@ -707,7 +710,7 @@ function wondersOf(
 function linkRulesOf(
   content: ContentSet,
   jobOf: JobOf,
-  buildingOf: (house: BuildingHouse) => ContentSet['buildings'][number] | undefined,
+  buildingOf: (house: BuildingHouse) => Pick<BuildingType, 'kind' | 'homeSize' | 'workers'> | undefined,
 ): LinkRules {
   const jobs = new Map(content.jobs.map((job) => [job.id, job]));
   const slugs = new Map(content.jobs.map((job) => [job.typeId, job.id]));

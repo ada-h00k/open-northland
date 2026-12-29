@@ -12,6 +12,7 @@ import {
   PERSONAL_FIGHT_TRACK,
   PRAYER_SITE,
   type SpeciesType,
+  type WorkerSlot,
 } from '../schema/index.js';
 import { checkHumanPalettes } from './human-palettes.js';
 
@@ -659,10 +660,15 @@ function checkPersonalNames(set: ContentSet, { tribeIds }: IdSets): string[] {
   return errors;
 }
 
-/** A look names a known set, type and construction goods, and a house record that draws the type at each
- *  of its stages. */
+/** The posts of a building or a look without their head counts. */
+const postTrades = (posts: readonly WorkerSlot[]): string =>
+  posts.map((post) => `${post.jobType}/${post.weaponGood ?? ''}`).join(' ');
+
+/** A look names a known set, type and construction goods, posts the trades its type does, and a house record
+ *  that draws the type at each of its stages. */
 function checkBuildingLooks(set: ContentSet, { goodIds, buildingIds, tribeIds }: IdSets): string[] {
   const errors: string[] = [];
+  const types = firstByTypeId(set.buildings);
   const setIds = new Set(set.buildingSets.map((s) => s.id));
   for (const s of set.buildingSets) {
     if (s.nation !== undefined && !tribeIds.has(s.nation))
@@ -680,6 +686,9 @@ function checkBuildingLooks(set: ContentSet, { goodIds, buildingIds, tribeIds }:
     for (const c of look.construction ?? []) {
       if (!goodIds.has(c.goodType)) errors.push(`${name} construction needs unknown goodType ${c.goodType}`);
     }
+    const posts = types.get(look.typeId)?.workers ?? [];
+    if (look.workers !== undefined && postTrades(look.workers) !== postTrades(posts))
+      errors.push(`${name} posts other trades than its type`);
     const { tribeId, editName } = look.record;
     for (const level of look.stageLevels) {
       if (!drawn.has(drawKey(tribeId, editName, level, look.typeId)))

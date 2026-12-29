@@ -22,7 +22,6 @@ import {
   productionAtomic,
   weaponDamageVsMaterial,
 } from '../../systems/readviews/index.js';
-import { workerPostsOf } from '../../systems/stores/workplace.js';
 import { RANGED_RATE_PCT_PER_REACH, UNARMED_KIT_POINTS } from './tuning.js';
 
 // A kit's strength, its weapon's damage rate times its armor's endurance, both read off the same inputs
@@ -202,7 +201,7 @@ class ContentScoreWeights implements ScoreWeights {
     const nations = playableTribes(this.content);
     const shares = new Map<number, number[]>();
     for (const building of this.content.buildings) {
-      const posts = workerPostsOf(this.content, building.typeId);
+      const posts = building.workers;
       for (const recipe of building.recipes) {
         for (const output of recipe.outputs) {
           const perUnit = Math.max(1, recipe.ticks * output.amount);

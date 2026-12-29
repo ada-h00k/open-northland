@@ -6,7 +6,7 @@ import { button } from '@open-northland/ui/parts/dom';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeBuilding, KnowledgeTech } from '@open-northland/world-view/knowledge/model';
 import { houseBonusText } from '../../../house-bonus-words.js';
-import { buildingCost, buildingHitpoints, nationMakes } from '../../../knowledge/base.js';
+import { buildingCost, buildingHitpoints, buildingWorkers, nationMakes } from '../../../knowledge/base.js';
 import { materialBuildings, totalCost } from '../../../knowledge/build-cost.js';
 import {
   type BuildingBlock,
@@ -140,7 +140,7 @@ function workersBlock(context: KnowledgeContext, building: KnowledgeBuilding): E
       node(
         'ul',
         'kn-workers',
-        ...building.workers.map((worker) =>
+        ...buildingWorkers(building, context.tribe()).map((worker) =>
           node(
             'li',
             '',

@@ -137,12 +137,11 @@ export function playerBuildings(
   player: number,
   tick: number,
 ): PlayerBuildingsView {
-  const postsByType = new Map<number, number>();
   const buildings: BuildingReport[] = [];
   for (const e of ownedBuildings(world, player)) {
     const building = world.get(e, Building);
     const stage = stageOf(world, e, building.built);
-    const { staffed, posts, home } = buildingStaffing(world, ctx, e, building.buildingType, postsByType);
+    const { staffed, posts, home } = buildingStaffing(world, ctx, e, building);
     const record = world.tryGet(e, BuildingOutput);
     const refills = refillsOwnStock(world, ctx, e);
     buildings.push({

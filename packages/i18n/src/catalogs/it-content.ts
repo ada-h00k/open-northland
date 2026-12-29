@@ -95,6 +95,7 @@ export const itContent = {
     barracks: 'Caserma',
     tower_00: 'Torre di difesa 1',
     tower_01: 'Torre di difesa 2',
+    tower_02: 'Torre di difesa 3',
     tower: 'Torre',
     // The hidden yard houses a workshop raises beside itself; a site is named after the vehicle it becomes.
     handcart: 'Carretto a mano',
@@ -133,6 +134,8 @@ export const itContent = {
       'Ce l’hanno solo i Franchi. Dalla stessa quantità di materiali vi si ricavano più armi e armature.',
     work_brewery_01:
       'Ce l’hanno solo i Franchi. Dalla stessa quantità di materiali vi si ricava più Birra che altrove.',
+    tower_02:
+      'Ce l’hanno solo i Bizantini. Contiene più arcieri di ogni altra torre ed è la più difficile da abbattere.',
     work_coin_mint_01:
       'Ce l’hanno solo i Bizantini. Dalla stessa quantità di materiali vi si ricavano più Monete.',
   },
@@ -1509,7 +1512,7 @@ export const itContent = {
     'tower-garrison': {
       title: 'Guarnigione della torre',
       summary:
-        "Otto arcieri - tre con arco corto, tre con arco lungo, due con balestra - riempiono una grande torre di difesa, spariscono al suo interno e tirano da lassù con il proprio arco più il bonus della torre. Invece di un'insegna per ogni uomo, sul tetto sventola la bandiera della guarnigione: una stella grande per cinque uomini e una piccola per ognuno degli altri tre. Il gruppo nemico subisce frecce durante la marcia, e una volta raggiunta la torre può solo bersagliarla: gli uomini dentro sono fuori portata.",
+        "Sei arcieri - due con arco corto, due con arco lungo, due con balestra - riempiono una grande torre di difesa, spariscono al suo interno e tirano da lassù con il proprio arco più il bonus della torre. Invece di un'insegna per ogni uomo, sul tetto sventola la bandiera della guarnigione: una stella grande per cinque uomini e una piccola per il sesto. Il gruppo nemico subisce frecce durante la marcia, e una volta raggiunta la torre può solo bersagliarla: gli uomini dentro sono fuori portata.",
     },
     'death-loot': {
       title: 'Soldati caduti',

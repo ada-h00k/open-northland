@@ -37,21 +37,27 @@ import { homeFamilyCapacity } from '../family/home-quality.js';
 import { builtHomeType, familyCountOf } from '../family/households.js';
 import { reliefSpares, uncountedHunger } from '../lifecycle/needs/levels.js';
 import { personalFightPoints } from '../progression/index.js';
-import { edibleGoodFormOf, foldDishes, hasNoTrade, isFighter } from '../readviews/index.js';
+import {
+  edibleGoodFormOf,
+  foldDishes,
+  hasNoTrade,
+  isFighter,
+  type StandingHouseFields,
+} from '../readviews/index.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { seatStockOf, workerPostsOf } from '../stores/index.js';
 import { foodMadeByDish, foodUsed } from './food.js';
 
 const FULL_PCT = 100;
 
-/** A building type's posts, every slot's head count summed. */
-function postsOfType(ctx: SystemContext, buildingType: number): number {
+/** A house's posts, every slot's head count summed. */
+function postsOfHouse(ctx: SystemContext, house: StandingHouseFields): number {
   let posts = 0;
-  for (const post of workerPostsOf(ctx.content, buildingType)) posts += post.count;
+  for (const post of workerPostsOf(ctx.content, house)) posts += post.count;
   return posts;
 }
 
-/** A building's staffing as the history counts it: workers bound to it over its type's posts, or for a
+/** A building's staffing as the history counts it: workers bound to it over its posts, or for a
  *  finished home the families living in it over the families it takes. */
 export interface BuildingStaffing {
   readonly staffed: number;
@@ -59,25 +65,18 @@ export interface BuildingStaffing {
   readonly home: boolean;
 }
 
-/** {@link BuildingStaffing} of `e`, of `buildingType`; `postsByType` memoizes the type's posts over one
- *  pass. */
+/** {@link BuildingStaffing} of `e`, which stands as `house`. */
 export function buildingStaffing(
   world: World,
   ctx: SystemContext,
   e: Entity,
-  buildingType: number,
-  postsByType: Map<number, number>,
+  house: StandingHouseFields,
 ): BuildingStaffing {
   const home = builtHomeType(world, ctx, e);
   if (home !== undefined) {
     return { staffed: familyCountOf(world, e), posts: homeFamilyCapacity(world, ctx, e, home), home: true };
   }
-  let posts = postsByType.get(buildingType);
-  if (posts === undefined) {
-    posts = postsOfType(ctx, buildingType);
-    postsByType.set(buildingType, posts);
-  }
-  return { staffed: assignedWorkers(world, e).length, posts, home: false };
+  return { staffed: assignedWorkers(world, e).length, posts: postsOfHouse(ctx, house), home: false };
 }
 
 function addWornSlot(worn: Map<number, number>, slot: { readonly goodType: number } | null): void {
@@ -157,12 +156,11 @@ function countBuildings(
   totals: Record<HistoryTotal, number>,
 ): Map<number, BuildingTypeCount> {
   const types = new Map<number, BuildingTypeCount>();
-  const postsByType = new Map<number, number>();
   for (const e of ownedBuildings(world, player)) {
     const building = world.get(e, Building);
     if (building.built < ONE) continue;
     totals.buildings++;
-    const { staffed, posts, home } = buildingStaffing(world, ctx, e, building.buildingType, postsByType);
+    const { staffed, posts, home } = buildingStaffing(world, ctx, e, building);
     if (home) {
       totals.housedFamilies += staffed;
       totals.housingFamilies += posts;

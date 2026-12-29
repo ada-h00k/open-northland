@@ -181,8 +181,8 @@ async function pressRightClick(
   return { issued, ordered, flashed, tradeRefused };
 }
 
-/** The sandbox watchtower's archer seats (`logicworker 41 5`). */
-const TOWER_ARCHER_POSTS = 5;
+/** The sandbox watchtower's archer seats (`logicworker 41 4`). */
+const TOWER_ARCHER_POSTS = 4;
 
 /** The click itself carries no information here - `toWorld` above pins the world point, and the
  *  controller reads nothing else off the event. Node has no DOM to mint a real one. */

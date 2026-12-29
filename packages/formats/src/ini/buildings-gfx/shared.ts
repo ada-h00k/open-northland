@@ -22,6 +22,7 @@ const LEVEL_KEYS: ReadonlySet<string> = new Set([
   'LogicType',
   'logichitpoints',
   'LogicConstructionGoods',
+  'LogicWorker',
   'LogicWalkBlockArea',
   'LogicConstructionWorkArea',
   'LogicDoorPoint',

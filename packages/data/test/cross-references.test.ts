@@ -519,6 +519,14 @@ describe('validateCrossReferences', () => {
       error: /building look viking\/1 construction needs unknown goodType 99/,
     },
     {
+      name: 'a look posting a trade its type does not',
+      overrides: {
+        ...BUILDING_LOOK_ROWS,
+        buildingLooks: [{ ...BUILDING_LOOK, workers: [{ jobType: 1, count: 1 }] }],
+      },
+      error: /building look viking\/1 posts other trades than its type/,
+    },
+    {
       name: 'a look whose record does not draw its type at one of its stages',
       overrides: { buildingLooks: [{ ...BUILDING_LOOK, stageLevels: [0, 1] }], ...BUILDING_LOOK_ROWS },
       error: /building look viking\/1: record "viking hut" of tribe 1 does not draw it at level 1/,

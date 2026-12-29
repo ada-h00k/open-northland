@@ -15,6 +15,7 @@ import {
 } from '@open-northland/sim';
 import { buildingDef, buildingTitleAndTier } from '@open-northland/world/game/names';
 import { postRoleOf, workerRoleOf } from '@open-northland/world/game/sandbox/index';
+import { withHousePosts } from '@open-northland/world/game/snapshot/house';
 import { entitiesUnder, idsGroupedBy } from '@open-northland/world/game/snapshot/id-index';
 import {
   buildingTypeOf,
@@ -648,7 +649,8 @@ function buildingFacts(
   ent: SnapshotEntity,
 ): BuildingFacts {
   const b = (ent.components.Building ?? {}) as { buildingType?: unknown; built?: unknown };
-  const def = buildingDef(ctx, num(b.buildingType));
+  const type = buildingDef(ctx, num(b.buildingType));
+  const def = type === undefined ? undefined : withHousePosts(ctx.houseLooks ?? [], ent, type);
   const seat = ctx.viewer === undefined ? null : pickableSeat(ctx.viewer);
   const foreign = ownedByAnotherSeat(ownerPlayerOf(ent), seat);
   return {

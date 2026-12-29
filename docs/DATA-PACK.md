@@ -188,8 +188,11 @@ The pack's goods differ from the original's too:
   listed, banked as experience tenths are and never scaled by experience or tool. Four carry
   `logicproductionbonustenths 5`; the mint's `logicproductionbonustenths 5 8` raises the coins alone, not the
   amulets. The pictures and numbers are this project's own.
-- The Saracens build one tower without levels, house type 68 `tower`, with four carriers and seven archers,
-  between the five and eight of towers 1 and 2 (types 40 and 41). The original Saracen tower stays for
+- The Byzantines alone raise a tower to a third level, house type 69 `tower 02`, with ten archers and five
+  carriers. The other nations' towers stop at types 40 and 41 with four and eight archers, the Vikings' with
+  three and six ([looks](#building-sets) with posts of their own).
+- The Saracens build one tower without levels, house type 68 `tower`, with four carriers and five archers,
+  between towers 1 and 2. The original Saracen tower stays for
   the maps that place it: the Saracen `[tribetype]` has no `allowhouse` line for types 40 and 41 but keeps
   their technology rows, by which a standing one still rises and the new tower answers for them in map rules
   ([progression](formats/PROGRESSION.md#rules-and-data)). The numbers are this project's own.
@@ -683,6 +686,10 @@ stage. So a new house beside an old one is priced by editing its own record in
 - A house built from scratch at an upper level also costs the levels below it that the nation builds: a
   dearer new first level makes the levels above it dearer from scratch, not their upgrade.
 - A record without a cost line costs what the type's first record of the lowest tribe does.
+
+A tower's record may also count a job's posts apart from its type, with `LogicWorker <level> <job> <count>`, a
+key of the pack's own: that many of the type's posts for the job stand in this look. It cannot give a job the
+type has no post for. The Vikings' towers have fewer archers this way.
 
 ## Publication identity
 

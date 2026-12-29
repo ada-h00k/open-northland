@@ -2,15 +2,14 @@ import { LATE_GAME_FROM_TICKS, LATE_LATE_GAME_SETTLERS, MID_GAME_FROM_TICKS } fr
 import { BARRACKS_LEAD_TICKS, UPPER_TOWER_LEAD_TICKS } from '../../military/deadline.js';
 import type { BuildLine, BuildOrderEntry, DefenceWants, StepHold } from './entries.js';
 
-/** The tower whose garrison every ring's wants are written in (20 in content); a nation whose best tower
- *  shelters fewer or more people wants that share of them (`../towers/tower-defence.ts`). */
+/** The tower whose garrison every ring's wants are written in (15 in content); a nation that raises another
+ *  in its place wants that one's share of them (`../towers/tower-defence.ts`). */
 export const WANTS_TOWER_BUILDING = 'tower_01';
 
 /** The settled ring's wants once the seat's economy is safe (owner ruling: later in the game towers cover
- *  the whole settlement): every building under an upper tower's garrison (20 in content), the front under
- *  two upper towers or the headquarters and a lower one, double the opening ring's
- *  (`../towers/tower-defence.ts`). */
-const SETTLED_DEFENCE: DefenceWants = { village: 20, front: 40 };
+ *  the whole settlement): every building under an upper tower's garrison (15 in content), the front under
+ *  two upper towers or the headquarters (`../towers/tower-defence.ts`). */
+const SETTLED_DEFENCE: DefenceWants = { village: 15, front: 30 };
 
 /** When the seat's economy is safe for the denser ring (owner ruling: towers over the whole settlement
  *  come later in the game): the brewery (the drying house of a nation without mead, the brewery's hold
@@ -31,9 +30,9 @@ export const FILLED_TOWER_BUILDING = 'tower_00';
 
 /** The filled ring's wants (owner ruling: a built-up settlement puts defence towers into the free spots
  *  inside it, since a tower needs little room and is often the only building that still fits): every
- *  building under half again the settled ring's village want. Authored, kept small: a denser ring cost the
- *  island seats births and fighters on arabskie_wyspy_wolna_gra_mieszana. */
-const FILLED_DEFENCE: DefenceWants = { village: 30, front: 40 };
+ *  building under an upper and a lower tower. Authored, kept small: a denser ring cost the island seats
+ *  births and fighters on arabskie_wyspy_wolna_gra_mieszana. */
+const FILLED_DEFENCE: DefenceWants = { village: 24, front: 30 };
 
 /** When the filled ring runs: the economy is safe, the homes lift has nothing left to raise, and the store
  *  spares a lower tower's stone and wood (`../towers/filled-towers.ts`). */

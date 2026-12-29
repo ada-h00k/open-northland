@@ -95,6 +95,7 @@ export const plContent = {
     barracks: 'Koszary',
     tower_00: 'Wieża obronna (poziom 1)',
     tower_01: 'Wieża obronna (poziom 2)',
+    tower_02: 'Wieża obronna 3',
     tower: 'Wieża',
     handcart: 'Wózek Ręczny',
     oxcart: 'Zaprzęg',
@@ -131,6 +132,8 @@ export const plContent = {
     work_smithy_02:
       'Mają ją tylko Frankowie. Z tej samej ilości surowców powstaje w niej więcej broni i pancerzy.',
     work_brewery_01: 'Mają go tylko Frankowie. Z tej samej ilości surowców powstaje w nim najwięcej Piwa.',
+    tower_02:
+      'Mają ją tylko Bizantyjczycy. Mieści najwięcej łuczników ze wszystkich wież i najtrudniej ją zburzyć.',
     work_coin_mint_01:
       'Mają ją tylko Bizantyjczycy. Z tej samej ilości surowców powstaje w niej więcej Monet.',
   },
@@ -1495,7 +1498,7 @@ export const plContent = {
     'tower-garrison': {
       title: 'Załoga wieży',
       summary:
-        'Ośmiu łuczników - trzy krótkie łuki, trzy długie i dwie kusze - obsadza dużą wieżę obronną, znika w środku i strzela z niej na zasięg swojego łuku powiększony o premię wieży. Zamiast znacznika przy każdym z nich na dachu powiewa flaga załogi: duża gwiazdka za pięciu ludzi i po jednej małej za każdego z pozostałych trzech. Wrogi oddział dostaje strzałami już w marszu, a gdy dojdzie pod mur, może tłuc tylko w wieżę: do załogi nie sięgnie.',
+        'Sześciu łuczników - dwa krótkie łuki, dwa długie i dwie kusze - obsadza dużą wieżę obronną, znika w środku i strzela z niej na zasięg swojego łuku powiększony o premię wieży. Zamiast znacznika przy każdym z nich na dachu powiewa flaga załogi: duża gwiazdka za pięciu ludzi i mała za szóstego. Wrogi oddział dostaje strzałami już w marszu, a gdy dojdzie pod mur, może tłuc tylko w wieżę: do załogi nie sięgnie.',
     },
     'death-loot': {
       title: 'Polegli żołnierze',

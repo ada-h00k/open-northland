@@ -182,6 +182,25 @@ LogicConstructionGoods 0 5 5 2 24 24
   });
 });
 
+describe('extractHouseRecordLevels posts', () => {
+  it("reads each level's own count of a job, the first line of a job winning, and leaves a bad line out", () => {
+    const [lower, upper] = extractHouseRecordLevels(
+      parseIniSections(`[GfxHouse]
+EditName "viking tower"
+LogicTribeType 1
+LogicType 0 40
+LogicType 1 41
+LogicWorker 0 41 3
+LogicWorker 0 41 9
+LogicWorker 0 24
+LogicWorker 1 41 6
+`),
+    );
+    expect([...(lower?.posts ?? [])]).toEqual([[0, new Map([[41, 3]])]]);
+    expect([...(upper?.posts ?? [])]).toEqual([[1, new Map([[41, 6]])]]);
+  });
+});
+
 describe('extractHouseRecordLevels hitpoints', () => {
   const hitpointsOf = (ini: string, name: string) =>
     extractHouseRecordLevels(parseIniSections(ini)).find((r) => r.editName === name)?.hitpoints;

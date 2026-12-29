@@ -1,4 +1,4 @@
-import type { BuildingFootprint, ContentSet } from '@open-northland/data';
+import type { BuildingFootprint, BuildingLook, ContentSet, WorkerSlot } from '@open-northland/data';
 import type { systems } from '@open-northland/sim';
 import { num, type SnapshotEntity } from './base.js';
 
@@ -35,4 +35,16 @@ export function houseOf(e: SnapshotEntity): HouseKey | undefined {
  *  content set (which asks `systems.houseFootprintOf`). */
 export function houseFootprintIn(looks: HouseLooks, house: HouseKey): BuildingFootprint | undefined {
   return looks[house.look]?.footprint;
+}
+
+/** `def`, the type of building `e`, with the worker posts of the house it stands as: a nation's look may
+ *  employ more or fewer men of a trade than its type. */
+export function withHousePosts<B extends { readonly workers: readonly WorkerSlot[] }>(
+  looks: readonly Pick<BuildingLook, 'workers'>[],
+  e: SnapshotEntity,
+  def: B,
+): B {
+  const house = houseOf(e);
+  const workers = house === undefined ? undefined : looks[house.look]?.workers;
+  return workers === undefined ? def : { ...def, workers };
 }

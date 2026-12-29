@@ -23,18 +23,16 @@ interface Tile {
   readonly y: number;
 }
 
-/** The big tower: its flag shows a big star for five men beside a small one for each of the other three. */
+/** The big tower: its flag shows a big star for five men beside a small one for the sixth. */
 const TOWER_REF = 'tower_01';
-/** Clear of the tower's footprint. The men fill the tower's eight posts, which take every bow and the crossbow. */
+/** Clear of the tower's footprint. The men fill the viking tower's six posts, which take every bow and the crossbow. */
 const SHORT_BOW_STARTS: readonly Tile[] = [
   { x: 4, y: 5 },
   { x: 4, y: 7 },
-  { x: 4, y: 9 },
 ];
 const LONG_BOW_STARTS: readonly Tile[] = [
   { x: 2, y: 5 },
   { x: 2, y: 7 },
-  { x: 2, y: 9 },
 ];
 const CROSSBOW_STARTS: readonly Tile[] = [
   { x: 3, y: 10 },

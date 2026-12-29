@@ -23,7 +23,7 @@ export interface VacatedPost {
  * the staffing tells free posts, not who left them.
  */
 export function vacatedPosts(
-  index: Pick<PeopleIndex, 'professionOf' | 'postsByType'>,
+  index: Pick<PeopleIndex, 'professionOf' | 'postsAt'>,
   deaths: readonly DeathLogEntry[],
   staffing: readonly BuildingStaffing[],
 ): VacatedPost[] {
@@ -41,7 +41,7 @@ export function vacatedPosts(
   }
   const posts: VacatedPost[] = [];
   for (const [key, { building, trade, dead }] of groups) {
-    const offered = index.postsByType.get(building.type)?.get(trade) ?? 0;
+    const offered = index.postsAt(building)?.get(trade) ?? 0;
     const held = building.staff.filter((job) => job !== null && index.professionOf(job) === trade).length;
     const free = Math.min(dead.length, offered - held);
     if (free <= 0) continue;

@@ -21,6 +21,7 @@ export interface BuildingSetSources extends LookValueSources {
     BuildingType,
     | 'typeId'
     | 'id'
+    | 'kind'
     | 'upgradeTarget'
     | 'construction'
     | 'workers'

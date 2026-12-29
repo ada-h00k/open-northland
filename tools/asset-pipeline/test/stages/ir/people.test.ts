@@ -113,6 +113,25 @@ const ROWS = {
       { jobType: MASON, count: 1 },
     ]),
   ],
+  buildingLooks: [
+    {
+      set: 'viking',
+      typeId: TOWER,
+      record: { tribeId: 1, editName: 'viking tower' },
+      stageLevels: [0],
+      workers: [
+        { jobType: BOW_CLASS, count: 2 },
+        { jobType: MASON, count: 1 },
+      ],
+    },
+    {
+      set: 'viking',
+      typeId: TOWER,
+      variant: 'new',
+      record: { tribeId: 1, editName: 'new' },
+      stageLevels: [0],
+    },
+  ],
 };
 
 describe('the person lanes', () => {
@@ -166,6 +185,13 @@ describe('the person lanes', () => {
     expect(lanes.buildings[0]?.workers).toEqual([
       { jobType: SOLDIER, count: 3, weaponGood: BOW },
       { jobType: MASON, count: 1 },
+    ]);
+    expect(lanes.buildingLooks.map((look) => look.workers)).toEqual([
+      [
+        { jobType: SOLDIER, count: 2, weaponGood: BOW },
+        { jobType: MASON, count: 1 },
+      ],
+      undefined,
     ]);
   });
 

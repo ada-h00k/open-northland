@@ -299,6 +299,7 @@ export const MILITARY: ArticleGroup = {
         'article:defence',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
       ],
     },
@@ -511,6 +512,11 @@ export const MILITARY: ArticleGroup = {
             head: ['Gebäude', 'Plätze', 'Schüsse pro Sekunde'],
             rows: [
               ['[[building:headquarters|Hauptquartier]]', '{{shelter.hq}}', '{{shelter.hqShots}}'],
+              [
+                '[[building:tower_02|Wachturm 3]] (Byzantiner)',
+                '{{shelter.tower3}}',
+                '{{shelter.tower3Shots}}',
+              ],
               ['[[building:tower_01|Wachturm 2]]', '{{shelter.tower2}}', '{{shelter.tower2Shots}}'],
               ['[[building:tower|Turm]] (Sarazenen)', '{{shelter.tower}}', '{{shelter.towerShots}}'],
               ['[[building:tower_00|Wachturm 1]]', '{{shelter.tower1}}', '{{shelter.tower1Shots}}'],
@@ -560,11 +566,23 @@ export const MILITARY: ArticleGroup = {
             rows: [
               ['[[building:tower_00|Wachturm 1]]', '{{tower1.mead}}', '{{tower1.food}}', '{{tower1.weapon}}'],
               ['[[building:tower_01|Wachturm 2]]', '{{tower2.mead}}', '{{tower2.food}}', '{{tower2.weapon}}'],
+              [
+                '[[building:tower_02|Wachturm 3]] (Byzantiner)',
+                '{{tower3.mead}}',
+                '{{tower3.food}}',
+                '{{tower3.weapon}}',
+              ],
               ['[[building:tower|Turm]] (Sarazenen)', '{{tower.mead}}', '{{tower.food}}', '{{tower.weapon}}'],
             ],
             num: [1, 2, 3],
             foot: 'Posten und Trägerplätze zeigt die Karte des Turms. Ein Turm fasst so viele [[good:spice|Gewürze]] wie Met.',
           },
+        },
+        {
+          h: 'Türme',
+        },
+        {
+          data: 'towers',
         },
         {
           h: 'Turmbesatzung',
@@ -584,6 +602,7 @@ export const MILITARY: ArticleGroup = {
         'article:stances',
         'building:tower_00',
         'building:tower_01',
+        'building:tower_02',
         'building:tower',
         'building:headquarters',
         'building:barracks',
@@ -822,16 +841,22 @@ export const MILITARY: ArticleGroup = {
             head: ['Gebäude', 'Gesundheit', 'Steine bis zur Zerstörung', 'Dauer für 1 Katapult'],
             rows: [
               [
-                '[[building:tower_00|Wachturm 1]]',
+                '[[building:tower_00|Wachturm 1]], Wikinger',
                 '{{hp.tower1}}',
                 '{{stone.tower1}}',
                 '{{stone.tower1Seconds}}',
               ],
               [
-                '[[building:tower_01|Wachturm 2]]',
+                '[[building:tower_01|Wachturm 2]], Wikinger',
                 '{{hp.tower2}}',
                 '{{stone.tower2}}',
                 '{{stone.tower2Seconds}}',
+              ],
+              [
+                '[[building:tower_02|Wachturm 3]] (Byzantiner)',
+                '{{hp.tower3}}',
+                '{{stone.tower3}}',
+                '{{stone.tower3Seconds}}',
               ],
               [
                 '[[building:tower|Turm]] (Sarazenen)',

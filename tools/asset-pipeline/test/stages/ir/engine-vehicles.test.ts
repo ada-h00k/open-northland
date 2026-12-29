@@ -123,6 +123,7 @@ const TABLES: EngineVehicleTables = {
     footprints: new Map(),
     hitpoints: new Map(),
     construction: new Map([[0, [{ goodType: WOOD, amount: YARD_WOOD }]]]),
+    posts: new Map(),
   })),
   buildingBobs: [VIKING, BYZANTINE].map(yardBob),
   constructionLayers: [],

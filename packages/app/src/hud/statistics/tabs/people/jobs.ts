@@ -8,14 +8,19 @@ import type { SeatPerson } from '../../seat-people.js';
 export interface PeopleIndex {
   /** The trade a job is played as part of: a soldier class's soldier, a hero's hero; a trade itself. */
   readonly professionOf: (jobType: number) => number;
-  /** Building type -> trade -> posts one building of the type offers. */
-  readonly postsByType: ReadonlyMap<number, ReadonlyMap<number, number>>;
+  /** Trade -> posts `building` offers: its look's own, else its type's; undefined for one with none. */
+  readonly postsAt: (building: PostedHouse) => ReadonlyMap<number, number> | undefined;
   /** The building types with any post, ascending. */
   readonly postedTypes: readonly number[];
   /** The trades some building employs, less those that work without one: a collector or a hunter gathers from a
    *  flag and a trader plies his routes, which leaves its posts empty. */
   readonly postedTrades: ReadonlySet<number>;
 }
+
+/** A building as its posts are looked up. */
+type PostedHouse = Pick<BuildingStaffing, 'type' | 'look'>;
+
+type Posts = readonly { readonly jobType: number; readonly count: number }[];
 
 /** The content rows {@link peopleIndex} reads. */
 export interface PeopleContent {
@@ -30,8 +35,9 @@ export interface PeopleContent {
   readonly travels?: (jobType: number) => boolean;
   readonly buildings: readonly {
     readonly typeId: number;
-    readonly workers: readonly { readonly jobType: number; readonly count: number }[];
+    readonly workers: Posts;
   }[];
+  readonly buildingLooks?: readonly { readonly workers?: Posts | undefined }[];
 }
 
 export function peopleIndex(content: PeopleContent): PeopleIndex {
@@ -44,22 +50,32 @@ export function peopleIndex(content: PeopleContent): PeopleIndex {
       .filter((job) => job.needsWorkHouse !== true && worksOutside(job.typeId))
       .map((job) => job.typeId),
   );
-  const postsByType = new Map<number, Map<number, number>>();
-  const postedTrades = new Set<number>();
-  for (const building of content.buildings) {
-    if (postsByType.has(building.typeId)) continue;
+  const postsPerTrade = (slots: Posts): ReadonlyMap<number, number> => {
     const posts = new Map<number, number>();
-    for (const slot of building.workers) {
+    for (const slot of slots) {
       if (slot.count <= 0) continue;
       const trade = professionOf(slot.jobType);
       posts.set(trade, (posts.get(trade) ?? 0) + slot.count);
-      if (!outside.has(trade)) postedTrades.add(trade);
     }
+    return posts;
+  };
+  const postsByType = new Map<number, ReadonlyMap<number, number>>();
+  const postedTrades = new Set<number>();
+  for (const building of content.buildings) {
+    if (postsByType.has(building.typeId)) continue;
+    const posts = postsPerTrade(building.workers);
+    for (const trade of posts.keys()) if (!outside.has(trade)) postedTrades.add(trade);
     if (posts.size > 0) postsByType.set(building.typeId, posts);
   }
+  const postsByLook = new Map(
+    (content.buildingLooks ?? []).flatMap(({ workers }, look) =>
+      workers === undefined ? [] : [[look, postsPerTrade(workers)] as const],
+    ),
+  );
   return {
     professionOf,
-    postsByType,
+    postsAt: ({ type, look }) =>
+      (look === undefined ? undefined : postsByLook.get(look)) ?? postsByType.get(type),
     postedTypes: [...postsByType.keys()].sort((a, b) => a - b),
     postedTrades,
   };
@@ -123,7 +139,7 @@ export function vacantOf(row: JobRow): number {
 function postsOf(index: PeopleIndex, staffing: readonly BuildingStaffing[]): Map<number, JobPosts> {
   const posts = new Map<number, { staffed: number; total: number; vacantAt: number[] }>();
   for (const building of [...staffing].sort((a, b) => a.id - b.id)) {
-    const offered = index.postsByType.get(building.type);
+    const offered = index.postsAt(building);
     if (offered === undefined) continue;
     const held = new Map<number, number>();
     for (const job of building.staff) {

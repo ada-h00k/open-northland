@@ -32,6 +32,7 @@ import {
   SINGLE_TOWER_ARCHERS,
   SINGLE_TOWER_TYPE,
   singleTowerContent,
+  topTowerContent,
   towerContent,
   UPPER_GARRISON,
   UPPER_TOWER_JOB,
@@ -138,6 +139,7 @@ describe('a computer seat of a nation with one tower', () => {
     const share = (want: number) => Math.ceil((want * SINGLE_GARRISON) / UPPER_GARRISON);
     for (const wants of RING_WANTS) {
       expect(wantsOn(towerContent(), wants)).toEqual(wants);
+      expect(wantsOn(topTowerContent(), wants), 'a level above the upper tower').toEqual(wants);
       expect(wantsOn(singleTowerContent(), wants)).toEqual({
         village: share(wants.village),
         front: share(wants.front),

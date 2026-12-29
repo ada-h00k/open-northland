@@ -52,11 +52,13 @@ function house(houseType: string, at: { readonly hx: number; readonly hy: number
   return { houseType, set: VIKING, stage: 0, player: HUMAN_PLAYER, ...at };
 }
 
-/** The number of posts the house type `id` offers a `jobType` holding the weapon good `weapon`. */
+/** The number of posts the viking house of type `id` offers a `jobType` holding the weapon good `weapon`. */
 function slotCount(merge: Merged, id: string, jobType: number, weapon: string): number {
   const type = merge.content.buildings.find((b) => b.id === id);
   const weaponGood = merge.content.goods.find((g) => g.id === weapon)?.typeId;
-  const slot = type?.workers.find((w) => w.jobType === jobType && w.weaponGood === weaponGood);
+  const look = merge.content.buildingLooks.find((l) => l.set === VIKING && l.typeId === type?.typeId);
+  const posts = look?.workers ?? type?.workers;
+  const slot = posts?.find((w) => w.jobType === jobType && w.weaponGood === weaponGood);
   if (slot === undefined) throw new Error(`the real \`${id}\` offers no job ${jobType} with ${weapon}`);
   return slot.count;
 }
