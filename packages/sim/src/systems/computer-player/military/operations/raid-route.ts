@@ -113,7 +113,7 @@ export function raidRoute(
 }
 
 /** Whether `at` lies on `side` of the straight road from `from` to `to`, clear of the road itself. */
-export function onSide(from: HalfCellNode, to: HalfCellNode, side: FlankSide, at: HalfCellNode): boolean {
+function onSide(from: HalfCellNode, to: HalfCellNode, side: FlankSide, at: HalfCellNode): boolean {
   const dx = to.hx - from.hx;
   const dy = to.hy - from.hy;
   const off = dx * (at.hy - from.hy) - dy * (at.hx - from.hx);
