@@ -5,7 +5,7 @@ import {
   GOOD_SHOES,
   GOOD_SWORD_SHORT,
 } from '@open-northland/content/catalog/ids/index';
-import { JOB_SMITH, JOB_SOLDIER } from '@open-northland/content/catalog/jobs';
+import { JOB_PRIEST, JOB_SMITH, JOB_SOLDIER } from '@open-northland/content/catalog/jobs';
 import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import { currentLocale, setActiveLocale } from '@open-northland/i18n';
 import { components, type EntitySnapshot, fx, ONE, systems, TICKS_PER_SECOND } from '@open-northland/sim';
@@ -56,6 +56,15 @@ const kindsOf = (effects: readonly ActiveEffect[]): readonly string[] => effects
 const OWNER = 0;
 const OTHER_SEAT = 1;
 const TEMPLE_ID = 2;
+const PRIEST_TRACK = {
+  typeId: 79,
+  id: 'priest_general',
+  name: 'priest general',
+  jobType: JOB_PRIEST,
+  goodTypes: [],
+  experienceFactor: 100,
+  baseRepeatCounter: 10,
+};
 /** A soldier of {@link OWNER} standing at the map's corner. */
 const standing = (needs: Record<string, unknown> = {}, extra: Record<string, unknown> = {}): EntitySnapshot =>
   soldier(GOOD_SWORD_SHORT, 0, needs, { Owner: { player: OWNER }, Position: { x: 0, y: 0 }, ...extra });
@@ -388,6 +397,13 @@ describe('active effects', () => {
         text: `Zdrowie rośnie o ${systems.BLESSING_HITPOINTS} na sekundę, nawet do 150%, a Religia do 80%.`,
         until: 'Działa, dopóki Kapłan klęczy w pobliżu.',
       },
+    ]);
+    const practised = priest(systems.BLESSING_RADIUS_AT_FULL, {
+      Settler: { tribe: 1, jobType: JOB_PRIEST },
+      SettlerProgress: { skill: [[PRIEST_TRACK.typeId, systems.EXPERIENCE_MASTERY_XP]] },
+    });
+    expect(besideTemple(standing(), practised, { jobExperience: [PRIEST_TRACK] })).toMatchObject([
+      { text: expect.stringContaining(`o ${systems.BLESSING_HITPOINTS_AT_FULL} na sekundę`) },
     ]);
     for (const other of [
       priest(systems.BLESSING_RADIUS + 1),

@@ -1,5 +1,5 @@
 import type { ContentSet } from '@open-northland/data';
-import { CARRY_CAPACITY } from '../../components/index.js';
+import { CARRY_CAPACITY, Carrying } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { isTraderJob } from '../readviews/jobs.js';
@@ -33,16 +33,29 @@ export function handsUnitsOf(world: World, content: ContentSet, settler: Entity)
   return liftsPairs(content, personJobOf(world, content, settler)) ? PAIR_UNITS : CARRY_CAPACITY;
 }
 
-/** Settle a trip on which `settler`'s hands moved `units`: a pair spends its right, and the trip counts toward
- *  the next one. */
+/** Settle a trip on which `settler` moved `units`, or a talk in which he struck that many deals: a pair spends
+ *  its right, and the trip counts toward the next one. */
 export function settleTrip(world: World, ctx: SystemContext, settler: Entity, units: number): void {
   if (units <= 0 || !liftsPairs(ctx.content, personJobOf(world, ctx.content, settler))) return;
   if (units >= PAIR_UNITS) spendPair(world, settler);
+  countTrip(world, ctx, settler);
+}
+
+/** Settle what `settler`'s hands have just given up out of the `held` units they had: a pair spends its right
+ *  as it breaks up, and the trip counts once they are empty, so one that ends a unit at a time counts once. */
+export function settleHands(world: World, ctx: SystemContext, settler: Entity, held: number): void {
+  if (held <= 0 || !liftsPairs(ctx.content, personJobOf(world, ctx.content, settler))) return;
+  const left = world.tryGet(settler, Carrying)?.amount ?? 0;
+  if (held >= PAIR_UNITS && left < PAIR_UNITS) spendPair(world, settler);
+  if (left === 0) countTrip(world, ctx, settler);
+}
+
+function countTrip(world: World, ctx: SystemContext, settler: Entity): void {
   const earned = creditOf(world, settler, 'trips') + tradeExperiencePercent(world, ctx, settler);
   keepCredit(world, settler, 'trips', Math.min(MOST_TRIP_CREDIT, earned));
 }
 
-/** Spend `settler`'s right to the pair he carries, on a trip that ends a unit at a time. */
-export function spendPair(world: World, settler: Entity): void {
-  keepCredit(world, settler, 'trips', Math.max(0, creditOf(world, settler, 'trips') - WHOLE_TRIP));
+function spendPair(world: World, settler: Entity): void {
+  const credit = creditOf(world, settler, 'trips');
+  if (credit >= WHOLE_TRIP) keepCredit(world, settler, 'trips', credit - WHOLE_TRIP);
 }

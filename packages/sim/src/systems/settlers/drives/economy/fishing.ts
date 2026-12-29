@@ -47,10 +47,11 @@ export function planFisher(plan: PlannerContext, spacing: PlannerSpacing): boole
   const { world, ctx, terrain, entity: fisher, here } = plan;
   if (!isFisherJob(ctx.content, plan.jobType)) return false;
   const fishGood = fishGoodOf(ctx.content);
-  if (fishGood === undefined || !gatherGoodOpen(world, ctx, fisher, plan.jobType, fishGood)) return false;
+  if (fishGood === undefined) return false;
   if (!workplaceCanBankCatch(plan, edibleGoodFormOf(ctx.content, fishGood))) return false;
 
-  // The second fish of a catch lies where he landed it, and he brings it home before he casts again.
+  // The second fish of a catch lies where he landed it, and he brings it home before he casts again, the
+  // counter it was landed on spent or not.
   const second = nearestOwnDropFor(plan, {
     center: shoreSearchOrigin(plan),
     radius: FISH_SHORE_SEARCH_RADIUS,
@@ -59,6 +60,7 @@ export function planFisher(plan: PlannerContext, spacing: PlannerSpacing): boole
     walkPickupBatch(plan, second.pile, second.goodType, second.cell);
     return true;
   }
+  if (!gatherGoodOpen(world, ctx, fisher, plan.jobType, fishGood)) return false;
 
   const gates = {
     terrain,

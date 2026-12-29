@@ -18,7 +18,7 @@ import {
 import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
-import { grantDealExperience, takeExtraUnits, tradeExperiencePercent } from '../progression/index.js';
+import { grantDealExperience, handsUnitsOf, settleTrip } from '../progression/index.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { DEAL_UNITS, dealtGoods, marketOf, stockCapacity } from '../stores/index.js';
 import { marketBuyPrice, marketBuys, marketPricePct, marketSellPrice, marketSells } from './prices.js';
@@ -134,13 +134,15 @@ export function marketHasDeal(world: World, ctx: ContentContext, house: Entity):
 }
 
 /**
- * Strike `merchant`'s deals at the end of his talk: one, and a second as often as his experience percent says.
- * Our rule: it is as good a deal as the first, at the price the first one leaves.
+ * Strike `merchant`'s deals at the end of his talk: one, or two where his hands would lift a pair, a talk
+ * counting as a trip ({@link settleTrip}). Our rule: the second is as good a deal as the first, at the price
+ * the first one leaves, and with nothing on offer for it the right to it waits.
  */
 export function strikeMarketDeal(world: World, ctx: SystemContext, merchant: Entity): void {
-  if (!strikeOneDeal(world, ctx, merchant)) return;
-  const more = takeExtraUnits(world, merchant, tradeExperiencePercent(world, ctx, merchant));
-  for (let deal = 0; deal < more; deal++) strikeOneDeal(world, ctx, merchant);
+  const most = handsUnitsOf(world, ctx.content, merchant);
+  let struck = 0;
+  while (struck < most && strikeOneDeal(world, ctx, merchant)) struck++;
+  settleTrip(world, ctx, merchant, struck);
 }
 
 /**

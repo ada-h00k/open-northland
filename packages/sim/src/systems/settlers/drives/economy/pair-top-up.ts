@@ -34,9 +34,9 @@ export interface PairTopUp {
 
 /**
  * Where a settler carrying `load` to `sink` tops it up first, or null: its hands take more of the good
- * ({@link handsUnitsOf}), the sink takes more than the load, and the nearest loose heap of the good within {@link PAIR_TOP_UP_REACH} of where it stands, not
- * the sink itself, has whole units no one else has claimed. A cart puller fills its cart instead. Our rule: a
- * second unit comes from close by or not at all.
+ * ({@link handsUnitsOf}), the sink takes more than the load, and the nearest loose heap of the good within
+ * {@link PAIR_TOP_UP_REACH} of where it stands, not the sink itself, has whole units no one else has claimed.
+ * A cart puller fills its cart instead. Our rule: a second unit comes from close by or not at all.
  */
 export function pairTopUp(
   plan: PlannerContext,

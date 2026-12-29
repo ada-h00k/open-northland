@@ -33,6 +33,9 @@ import { positionOfNode } from '../../../../src/nav/halfcell.js';
 import {
   BLESSING_BEAT_TICKS,
   BLESSING_HITPOINTS,
+  BLESSING_HITPOINTS_AT_FULL,
+  BLESSING_RADIUS,
+  BLESSING_RADIUS_AT_FULL,
   BLESSING_SEARCH_RANGE,
   BLESSING_STAND_REACH,
   blessedHitpointCeiling,
@@ -41,6 +44,7 @@ import {
 } from '../../../../src/systems/lifecycle/temple/index.js';
 import { HUMAN_HITPOINTS } from '../../../../src/systems/lifecycle/unit-health.js';
 import { placePalisade } from '../../../../src/systems/palisades/index.js';
+import { EXPERIENCE_MASTERY_XP } from '../../../../src/systems/progression/index.js';
 import { mayFetchGoodFrom } from '../../../../src/systems/stores/index.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
@@ -48,6 +52,7 @@ import { COIN_SHELF, RITE_COIN, RITES } from '../../../fixtures/content/rites.js
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
 import { settlerAt } from '../../../fixtures/settler.js';
+import { setTrackXp } from '../../../fixtures/skill.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
 
 const VIKING = 1;
@@ -59,6 +64,7 @@ const HEADQUARTERS_TYPE = 1;
 const OIL = 2;
 const OIL_CAPACITY = 5;
 const PRIEST = 59;
+const PRIEST_TRACK = 959;
 const CARRIER = 36;
 const SOLDIER = 31;
 const WOODCUTTER = 1;
@@ -193,6 +199,23 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     for (let i = 0; i < 20 * TICKS_PER_SECOND; i++) sim.step();
     expect(sim.world.get(priest, BlessingOil).hitpointsLeft).toBe(OIL_HITPOINTS - spent);
     expect(sim.checkInvariants()).toEqual([]);
+  });
+
+  it.each([
+    ['a novice', 0, BLESSING_HITPOINTS, BLESSING_RADIUS],
+    ['a practised priest', EXPERIENCE_MASTERY_XP, BLESSING_HITPOINTS_AT_FULL, BLESSING_RADIUS_AT_FULL],
+  ])('gives the share and the reach of %s', (_, xp, share, radius) => {
+    const content = templeContent();
+    const track = { typeId: PRIEST_TRACK, id: 'priest_general', name: 'priest', jobType: PRIEST };
+    const taught = parseContentSet({ ...content, jobExperience: [...content.jobExperience, track] });
+    const sim = fresh(undefined, taught);
+    const priest = priestOf(sim, templeWith(sim, 1));
+    setTrackXp(sim.world, priest, PRIEST_TRACK, xp);
+    const soldier = personAt(sim, SOLDIER, NEAR.hx, NEAR.hy);
+
+    expect(runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, soldier) > HUMAN_HITPOINTS)).not.toBeNull();
+    expect(hp(sim, soldier)).toBe(HUMAN_HITPOINTS + share);
+    expect(sim.events.current()).toContainEqual({ kind: 'blessed', entity: soldier, priest, radius });
   });
 
   /** A priest at his blessing of one soldier, two clips in, and what he does from there. */

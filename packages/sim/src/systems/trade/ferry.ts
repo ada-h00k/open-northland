@@ -25,6 +25,7 @@ import {
   cartStands,
   type FerryHold,
   ferryHoldOf,
+  joinsHold,
   TRADE_CART_HOUSE_DISTANCE,
   type TraderHold,
   traderHoldOf,
@@ -110,7 +111,7 @@ export function planCrossing(plan: PlannerContext, leg: SeaLeg, near: TraderHold
       const loading = edibleGoodFormOf(ctx.content, action.good);
       const stow = stowableGood(hold, loading);
       if (stow === loading && standsAtShip(plan, ship)) return liftAtShip(plan, hold, stow, 'stow', rules);
-      if (near.room > 0) return rules.work(near, action);
+      if (near.room > 0 && joinsHold(near, loading)) return rules.work(near, action);
       if (stow !== undefined) return liftAtShip(plan, hold, stow, 'stow', rules);
       break;
     }
@@ -195,9 +196,11 @@ function nextFetch(
 ): number | undefined {
   const { near } = hold;
   if (near.room <= 0) return undefined;
-  if (near.amount(good) <= 0) return hold.liftable(good) > 0 ? good : undefined;
+  if (near.amount(good) <= 0) return joinsHold(near, good) && hold.liftable(good) > 0 ? good : undefined;
   if (!standsAtShip(plan, hold.ship)) return undefined;
-  const entries = hold.entries.filter(([aboardGood]) => hold.liftable(aboardGood) > 0);
+  const entries = hold.entries.filter(
+    ([aboardGood]) => hold.liftable(aboardGood) > 0 && joinsHold(near, aboardGood),
+  );
   const more = rules.decide({ ...hold, entries });
   return more.kind === 'unload' && hold.liftable(more.good) > 0 ? more.good : undefined;
 }

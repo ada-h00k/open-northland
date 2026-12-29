@@ -427,6 +427,29 @@ describe('fishing', () => {
     expect(landed()).toBe(CATCHES - 2);
   });
 
+  it('counts the second fish off his counter, and fetches it with the counter spent', () => {
+    const { sim, fisher } = fisherBySwarm(3);
+    sim.world.add(fisher, Owner, { player: OWNER });
+    setTrackXp(sim.world, fisher, 900, EXPERIENCE_MASTERY_XP);
+    setProductionCount(sim.world, ctxOf(sim), {
+      kind: 'setProductionCount',
+      entity: fisher,
+      goodType: FISH,
+      count: 3,
+    });
+    // Two catches and the fish that comes with the second.
+    let loads = 0;
+    let held = false;
+    for (let tick = 0; tick < 6_000; tick++) {
+      sim.step();
+      const holds = sim.world.has(fisher, Carrying);
+      if (holds && !held) loads++;
+      held = holds;
+    }
+    expect(loads).toBe(3);
+    expect([...sim.world.query(HarvestedBy)]).toHaveLength(0);
+  });
+
   it('fishes only while its counter for the raw fish is at least one, and a catch spends one', () => {
     const sim = new Simulation({ seed: 4, content: fishingContent(), map: grassNodeMap(12, 6) });
     const terrain = sim.terrain;

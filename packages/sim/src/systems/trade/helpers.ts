@@ -103,7 +103,10 @@ function helperWork(
   const hold = ferryHoldOf(world, ctx, traderHoldOf(world, ctx, trader), ship);
   if (hold === null) return null;
   const entries = hold.entries.filter(([good]) => hold.liftable(good) > 0);
-  return { hold, work: decideForHelper(plan, trader, { ...hold, entries }, shift.stop, shift.other) };
+  return {
+    hold,
+    work: decideForHelper(plan, trader, { ...hold, entries, inHands: null }, shift.stop, shift.other),
+  };
 }
 
 /** Set out on the work the land rule asks for. */

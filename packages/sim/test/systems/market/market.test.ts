@@ -41,11 +41,14 @@ import {
   marketSellPrice,
   setMarketDeal,
 } from '../../../src/systems/market/index.js';
+import { keepCredit } from '../../../src/systems/progression/index.js';
 import { ACCOST_REST_TICKS, DEAL_TALK_TICKS } from '../../../src/systems/social/index.js';
 import { workshopWorkforce } from '../../../src/systems/stores/workshop-workforce.js';
 import { createVehicle } from '../../../src/systems/vehicles/index.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { FULL_TRADE_XP, PAIR_EARNED } from '../../fixtures/pair-lift.js';
+import { setTrackXp } from '../../fixtures/skill.js';
 import { buildingAt, grassMap, settlerAt, WOOD } from '../economy/production/producer-supply/support.js';
 import {
   CARRIER,
@@ -423,6 +426,23 @@ describe('a merchant', () => {
     }
     expect(alone).toBe(true);
     expect(tradeValueOf(place)).toBe(WOOD_TRADE.value);
+  });
+
+  it('strikes two deals in a talk once practised, and keeps the right to the second while it finds none', () => {
+    const place = town({ porter: false, shelf: 1 });
+    const { sim, bazaar } = place;
+    const [merchant] = place.merchants as [Entity];
+    setTrackXp(sim.world, merchant, TRADER_TRACK, FULL_TRADE_XP);
+    keepCredit(sim.world, merchant, 'trips', PAIR_EARNED);
+    order(place, WOOD, 'sell');
+    const soldInOneTalk = (): number => {
+      const before = unitsIn(sim, bazaar, WOOD);
+      for (let t = 0; t < TRADING_TICKS && unitsIn(sim, bazaar, WOOD) === before; t++) sim.step();
+      return before - unitsIn(sim, bazaar, WOOD);
+    };
+    expect(soldInOneTalk()).toBe(1);
+    setStockAmount(sim.world, bazaar, WOOD, 4);
+    expect([soldInOneTalk(), soldInOneTalk()]).toEqual([2, 2]);
   });
 
   it('gives up his trade route when he is posted', () => {

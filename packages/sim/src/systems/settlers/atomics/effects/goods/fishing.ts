@@ -153,6 +153,7 @@ function landSecondFish(
   recordGoods(world, ownerOf(world, fisher), 'goodsProduced', catchGood, units);
   recordFoodLanded(world, ownerOf(world, fisher), fishGood, units);
   recordWorkerOutput(world, fisher, ctx.tick, catchGood, units);
+  spendProductionCount(world, fisher, fishGood, units);
 }
 
 /** What a catch of `casts` teaches: its casts with the misses between them, landing it and carrying it home,

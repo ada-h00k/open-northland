@@ -24,7 +24,7 @@ import {
   grantProfessionExperience,
   grantWorkExperience,
   learnFromSignpost,
-  settleTrip,
+  settleHands,
 } from '../../../progression/index.js';
 import { isTrader } from '../../../readviews/jobs.js';
 import { erectSignpost } from '../../../signposts/index.js';
@@ -96,10 +96,10 @@ export function applyEffect(
       );
     case 'pileup': {
       const load = world.tryGet(settler, Carrying);
-      const units = load?.amount ?? 0;
+      const held = load?.amount ?? 0;
       const goodType = load?.goodType;
       if (pileupIntoStore(world, ctx, settler, effect.store) <= 0 || goodType === undefined) return;
-      settleTrip(world, ctx, settler, units);
+      settleHands(world, ctx, settler, held);
       grantCarryExperience(world, ctx, settler);
       learnFromOil(world, ctx, settler, effect.store, goodType);
       return;
@@ -127,24 +127,22 @@ export function applyEffect(
       if (effect.lift === null) parkHaulingCart(world, ctx, settler);
       else beginCartLift(world, ctx, settler, { ...effect.lift });
       return;
-    // A trader's trip between the cart and a door is settled at the cart; a carrier's as the lift lands.
+    // A carrier's trip to his cart was settled as he lifted the load ({@link loadHaulingCart}).
     case 'cartStow': {
-      const load = world.tryGet(settler, Carrying)?.amount ?? 0;
+      const held = world.tryGet(settler, Carrying)?.amount ?? 0;
       stowIntoHaulingCart(world, ctx.content, settler, effect.vehicle);
-      if (isTrader(world, ctx.content, settler) && !world.has(settler, Carrying))
-        settleTrip(world, ctx, settler, load);
+      if (isTrader(world, ctx.content, settler)) settleHands(world, ctx, settler, held);
       return;
     }
     case 'cartFetch': {
       const hands = tradeHandsUnits(world, ctx, settler);
-      const units = fetchFromHaulingCart(world, ctx.content, settler, effect.vehicle, effect.goodType, hands);
-      if (isTrader(world, ctx.content, settler)) settleTrip(world, ctx, settler, units);
+      fetchFromHaulingCart(world, ctx.content, settler, effect.vehicle, effect.goodType, hands);
       return;
     }
     case 'vehicleLoad': {
-      const load = world.tryGet(settler, Carrying)?.amount ?? 0;
+      const held = world.tryGet(settler, Carrying)?.amount ?? 0;
       if (!loadVehicleHold(world, ctx, settler, effect.vehicle)) return;
-      settleTrip(world, ctx, settler, load);
+      settleHands(world, ctx, settler, held);
       grantCarryExperience(world, ctx, settler);
       return;
     }

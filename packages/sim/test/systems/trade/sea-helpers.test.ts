@@ -30,7 +30,7 @@ import {
   type TerrainMap,
 } from '../../../src/index.js';
 import { removeSettlerSilently } from '../../../src/systems/lifecycle/death.js';
-import { PAIR_UNITS } from '../../../src/systems/progression/index.js';
+import { keepCredit, PAIR_UNITS } from '../../../src/systems/progression/index.js';
 import { isLoosePile } from '../../../src/systems/stores/index.js';
 import { ferryHoldOf, traderHoldOf } from '../../../src/systems/trade/hold.js';
 import { canAttachToVehicle } from '../../../src/systems/vehicles/crew.js';
@@ -43,7 +43,7 @@ import {
 import { standingHouse } from '../../fixtures/buildings.js';
 import { TEST_MANIFEST, testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { practisedLifter } from '../../fixtures/pair-lift.js';
+import { PAIR_EARNED, practisedLifter } from '../../fixtures/pair-lift.js';
 
 /**
  * Carriers seated on a pinned ship help its trader by hand on a route between the player's own houses:
@@ -364,6 +364,48 @@ describe('helpers at work', () => {
       expect(most).toBe(hands);
     },
   );
+
+  it('lift one pair into the ship for the right a novice has, the next loads single again', () => {
+    const sim = newSim();
+    const west = houseAt(sim, WEST_HOUSE_CELL, HUMAN, [[WOOD, LOAD]]);
+    const east = houseAt(sim, EAST_HOUSE_CELL, HUMAN);
+    const { trader, carriers } = crew(sim, 1);
+    const carrier = carriers[0] as Entity;
+    keepCredit(sim.world, carrier, 'trips', PAIR_EARNED);
+    route(sim, trader, west, east);
+
+    const loads: number[] = [];
+    let most = 0;
+    for (let elapsed = 0; elapsed < LONG_TICKS && loads.length < 3; elapsed++) {
+      sim.step();
+      const held = inHands(sim, carrier);
+      if (held === 0 && most > 0) loads.push(most);
+      most = held === 0 ? 0 : Math.max(most, held);
+    }
+    expect(loads).toEqual([PAIR_UNITS, 1, 1]);
+  });
+
+  it('leave a practised trader on foot his own pairs, one good a lift, whatever is marked', () => {
+    const sim = newSim();
+    const west = houseAt(sim, WEST_HOUSE_CELL, HUMAN, [
+      [WOOD, SMALL_LOAD],
+      [PLANK, SMALL_LOAD],
+    ]);
+    const east = houseAt(sim, EAST_HOUSE_CELL, HUMAN);
+    const { trader } = crew(sim, 0, false);
+    practisedLifter(sim, trader);
+    route(sim, trader, west, east);
+    order(sim, { kind: 'setTradeImport', entity: trader, house: east, good: PLANK, on: true });
+
+    let most = 0;
+    const arrived = (): number[] => [WOOD, PLANK].map((good) => stockOf(sim, east, good));
+    for (let elapsed = 0; elapsed < LONG_TICKS && arrived().some((n) => n < SMALL_LOAD); elapsed++) {
+      sim.step();
+      most = Math.max(most, inHands(sim, trader));
+    }
+    expect(arrived()).toEqual([SMALL_LOAD, SMALL_LOAD]);
+    expect(most).toBe(PAIR_UNITS);
+  });
 
   it("carry the wood lying in heaps on a settlement stop's ground to the ship", () => {
     const sim = newSim();

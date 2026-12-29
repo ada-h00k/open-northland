@@ -12,6 +12,7 @@ import {
   Palisade,
   Position,
   playerExperience,
+  SettlerProgress,
   SiteAssignment,
   Stockpile,
   SupplyRun,
@@ -27,9 +28,10 @@ import {
   type ScriptLandscapeType,
   Simulation,
 } from '../../../src/index.js';
-import { advanceConstructionLabor } from '../../../src/systems/economy/construction.js';
+import { advanceConstructionLabor, trainBySwing } from '../../../src/systems/economy/construction.js';
 import { WALL_REPAIR_CREW_LIMIT } from '../../../src/systems/economy/repair.js';
 import { claimSite, siteClaimHolder } from '../../../src/systems/economy/site-claim.js';
+import { CARRIED_UNIT_WORK_TICKS } from '../../../src/systems/progression/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { TEST_MANIFEST } from '../../fixtures/content.js';
@@ -42,6 +44,7 @@ const STONE = 1;
 const WOOD = 2;
 const IDLE = 0;
 const BUILDER = 7;
+const BUILDER_TRACK = 1;
 const BUILD_HOUSE_ATOMIC = 39;
 const BUILD_WALL_ATOMIC = 42;
 const STORE = 1;
@@ -99,7 +102,13 @@ function builderContent() {
         { typeId: WOOD, id: 'wood' },
       ],
       jobExperience: [
-        { typeId: 1, id: 'builder_general', name: 'builder general', jobType: BUILDER, experienceFactor: 5 },
+        {
+          typeId: BUILDER_TRACK,
+          id: 'builder_general',
+          name: 'builder general',
+          jobType: BUILDER,
+          experienceFactor: 5,
+        },
       ],
       jobs: [
         { typeId: IDLE, id: 'idle' },
@@ -390,6 +399,24 @@ describe('wall claims', () => {
     setStockAmount(sim.world, site, WOOD, 1);
     expect(advanceConstructionLabor(sim.world, ctxOf(sim), site, striker)).toBeGreaterThan(0);
     expect(playerExperience(sim.world, HUMAN).flows.paceSpent.size).toBe(0);
+  });
+
+  it('learn from the strike that raises a segment what as long a work at a house teaches', () => {
+    const sim = wallSim();
+    const site = wallSite(sim, 24);
+    const house = buildingAt(sim, HOUSE, 40, true);
+    const SWING_TICKS = 60;
+    const taught = (at: Entity): number => {
+      const builder = builderAt(sim, 24);
+      trainBySwing(sim.world, ctxOf(sim), builder, at, 1, SWING_TICKS);
+      return sim.world.get(builder, SettlerProgress).skill?.get(BUILDER_TRACK) ?? 0;
+    };
+    // Each stands for its swing and the carrying in of what it installs: a thirtieth of a unit at a house,
+    // the segment's whole one.
+    const houseTicks = SWING_TICKS + CARRIED_UNIT_WORK_TICKS / 30;
+    const wallTicks = SWING_TICKS + CARRIED_UNIT_WORK_TICKS;
+    expect(taught(house)).toBeGreaterThan(0);
+    expect(taught(site)).toBe(Math.floor((taught(house) * wallTicks) / houseTicks));
   });
 
   it('drop the flag when the claim holder is pinned elsewhere or dies', () => {

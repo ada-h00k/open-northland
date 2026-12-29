@@ -40,7 +40,7 @@ import { reapEmptyLoosePile } from './piles.js';
 export const CROCKERY_BONUS_UNITS = 1;
 
 /** The units one bend of a pickup lifts off a store or a pile: hands that take more bend again for each
- *  further unit. Owner ruling for a nation's pair carry. */
+ *  further unit. Owner's ruling. */
 export const PICKUP_BEND_UNITS = 1;
 
 /**

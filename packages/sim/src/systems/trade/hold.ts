@@ -27,7 +27,7 @@ import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { roomFor, stockOf, wholeStockOf } from '../missions/stock.js';
-import { handsUnitsOf, PAIR_UNITS, settleTrip, spendPair } from '../progression/index.js';
+import { handsUnitsOf, settleHands } from '../progression/index.js';
 import { edibleGoodFormOf } from '../readviews/food.js';
 import { addCarry, shrinkCarry } from '../settlers/atomics/effects/goods/carry.js';
 import { reapEmptyLoosePile } from '../settlers/atomics/effects/goods/piles.js';
@@ -43,7 +43,8 @@ import { sameFoodClass } from './goods.js';
 import { routeCrossesSea } from './ship.js';
 
 // Where a trader's route goods ride: the hold of the hauling cart it pulls as its tool, else its own
-// hands, one unit a trip (owner's choice; the original's trader commands a cart and idles without one).
+// hands, a unit or an earned pair a trip (owner's choice; the original's trader commands a cart and idles
+// without one).
 // A trader whose cart stands by a house carries each unit between the cart and the door, so its hands
 // are part of the hold the decisions read.
 // A unit in the hands is a load like any other, so a hungry trader eats a food unit it carries. On a sea
@@ -73,6 +74,10 @@ export interface TraderHold {
   /** Whether the hold takes `good` at all: a cart by its `logicgood` list, dishes through their edible
    *  form; the hands take any good. */
   carries(good: number): boolean;
+  /** The good in the trader's own hands, whether or not a cart stands by. */
+  readonly inHands: number | null;
+  /** Whether the hold takes a good beside another: a cart's does, bare hands do not. */
+  readonly mixes: boolean;
   /** The units a pinned ship's helpers have under way at the current stop. */
   readonly helpers: HelperFlight;
 }
@@ -83,6 +88,11 @@ export interface HelperFlight {
   toHouse(good: number): number;
   /** Units a helper walks to lift, still on the house's shelf. */
   toLift(good: number): number;
+}
+
+/** Whether a unit of `good` can join what `hold` has now, room aside. */
+export function joinsHold(hold: TraderHold, good: number): boolean {
+  return hold.mixes || hold.inHands === null || hold.inHands === good;
 }
 
 export const NO_HELPERS: HelperFlight = { toHouse: () => 0, toLift: () => 0 };
@@ -142,6 +152,8 @@ export function traderHoldOf(world: World, ctx: ContentContext, trader: Entity):
       capacity: hands,
       amount: (good) => (held?.goodType === good ? load : 0),
       carries: () => true,
+      inHands: held !== undefined && load > 0 ? held.goodType : null,
+      mixes: false,
       helpers: NO_HELPERS,
     };
   }
@@ -159,6 +171,7 @@ function withHands(hold: TraderHold, held: { goodType: number; amount: number } 
     load: hold.load + held.amount,
     room: Math.max(0, hold.room - held.amount),
     amount: (good) => units.get(good) ?? 0,
+    inHands: held.goodType,
   };
 }
 
@@ -179,6 +192,8 @@ function vehicleHoldOf(world: World, ctx: ContentContext, vehicle: Entity): Trad
     capacity,
     amount: (good) => stock.lines.get(good)?.current ?? 0,
     carries: (good) => type !== undefined && vehicleStockGood(ctx.content, type, good) !== null,
+    inHands: null,
+    mixes: true,
     helpers: NO_HELPERS,
   };
 }
@@ -275,6 +290,8 @@ export function ferryHoldOf(
     capacity: near.capacity + aboard.capacity,
     amount: (good) => near.amount(good) + booked.amount(good),
     carries: (good) => near.carries(good) && aboard.carries(good),
+    inHands: near.inHands,
+    mixes: true,
     helpers: flight,
     ship,
     near,
@@ -336,10 +353,10 @@ function liftsAtShip(world: World, lifter: Entity, ship: Entity): boolean {
 
 /** Resolve one completed `tradeShipStow`: one unit of `goodType` out of the near hold into the pinned
  *  ship's, or a helper's run's units out of its hands, ending the run. What the ship refuses stays where
- *  it is. */
+ *  it is, and the hands settle their trip ({@link settleHands}). */
 export function stowIntoTradeShip(
   world: World,
-  ctx: ContentContext,
+  ctx: SystemContext,
   lifter: Entity,
   ship: Entity,
   goodType: number,
@@ -348,8 +365,11 @@ export function stowIntoTradeShip(
   const units = Math.min(runUnits(world, lifter), traderHoldOf(world, ctx, lifter).amount(goodType));
   if (units <= 0) return;
   abandonCargoRun(world, lifter);
+  const inHands = world.tryGet(lifter, Carrying)?.amount ?? 0;
   const stowed = tradeVehicleStock(world, ship, ctx.content, goodType, units);
-  if (stowed > 0) moveThroughHold(world, ctx, lifter, goodType, -stowed);
+  if (stowed <= 0) return;
+  moveThroughHold(world, ctx, lifter, goodType, -stowed);
+  settleHands(world, ctx, lifter, inHands);
 }
 
 /** Resolve one completed `tradeShipFetch`: one unit of `goodType` out of the pinned ship's hold into the
@@ -499,8 +519,8 @@ function handOverToAgreement(
  * Resolve one completed `tradeUnload`: one unit of `goodType` leaves the trader's hold for `store`'s
  * shelf, on the slot the store banks it in. A store gone or filled since the decision refuses it, and the
  * unit stays aboard for the next one: a full store never sends goods onto the ground (owner ruling). At a
- * foreign stop the agreement takes the unit ({@link handOverToAgreement}). A trip of a trader on foot ends
- * here with its last unit ({@link settleTrip}); one between the cart and a door is settled at the cart.
+ * foreign stop the agreement takes the unit ({@link handOverToAgreement}). What it leaves in the hands
+ * settles the trip ({@link settleHands}).
  * A house under upgrade takes it as a bill delivery into its build hold, the stock its capacity counts.
  */
 export function unloadTraderHold(
@@ -527,9 +547,7 @@ export function unloadTraderHold(
   if (have >= slot.capacity || moveThroughHold(world, ctx, trader, goodType, -1) !== -1) return;
   setStockAmount(world, store, slot.goodType, have + 1);
   recordGoodsShared(world, ownerOf(world, trader), ownerOf(world, store), slot.goodType, 1);
-  if (haulingCartOf(world, ctx, trader) !== null) return;
-  if (inHands >= PAIR_UNITS) spendPair(world, trader);
-  else settleTrip(world, ctx, trader, inHands);
+  settleHands(world, ctx, trader, inHands);
 }
 
 /** Units of `good`'s food class in `hold`. */

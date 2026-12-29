@@ -77,8 +77,8 @@ function trainingFacts(
   for (const trained of trainedRows.slice(0, EXPERIENCE_FACTS_MAX)) {
     facts.push({
       label: trained.label,
-      // The bonus alone keeps the card narrow; a track that buys none (a carrier's) counts its repeats,
-      // and the capped counters and a school practice read their share, as their panel rows do.
+      // The percent alone keeps the card narrow; the capped counters and a school practice read their share,
+      // as their panel rows do.
       value: shareText(trained) ?? trainedText(trained),
     });
   }

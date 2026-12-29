@@ -35,6 +35,8 @@ describe('atomicSystem - hunter kill leaves a harvestable carcass (spawnCarcasse
   const LEATHER = 22;
   const HARVEST_CADAVER = 33;
   const HUNTER_GENERAL_TRACK = 37; // the fixture hunter_general specialization id
+  /** The raw XP that reads 50 percent. */
+  const HALF_PERCENT_XP = 5_728;
   const HUNTER_GENERAL_FACTOR = 200; // its experienceFactor (XP per carcass unit)
 
   function simWithMap(): Simulation {
@@ -152,6 +154,22 @@ describe('atomicSystem - hunter kill leaves a harvestable carcass (spawnCarcasse
     startAtomic(sim, hunter, { kind: 'attack', target: cow, damage: 100 }, 1, 81);
     atomicSystem(sim.world, nextTickCtxOf(sim));
     expect(plucks(sim)).toHaveLength(6);
+  });
+
+  it('keeps the part of a piece his skill leaves over for the next body', () => {
+    const sim = simWithMap();
+    const hunter = combatant(sim, VIKING, HUNTER, 0, 0);
+    // Half the percent adds a quarter: a calf's two pieces make two and a half.
+    sim.world.mut(hunter, SettlerProgress).skill = new Map([[HUNTER_GENERAL_TRACK, HALF_PERCENT_XP]]);
+    const sizes = [2, 4].map((x) => {
+      for (const body of [...sim.world.query(Resource)]) sim.world.destroy(body);
+      const calf = prey(sim, COW, x, 0, 20);
+      sim.world.add(calf, YoungAnimal, { adultAt: sim.tick + 1000 });
+      startAtomic(sim, hunter, { kind: 'attack', target: calf, damage: 100 }, 1, 81);
+      atomicSystem(sim.world, nextTickCtxOf(sim));
+      return plucks(sim).length;
+    });
+    expect(sizes).toEqual([2, 3]);
   });
 
   it('draining a layer re-arms the SAME body as the next good; only the last drain removes it', () => {

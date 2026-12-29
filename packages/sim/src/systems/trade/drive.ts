@@ -68,6 +68,7 @@ import { sameFoodClass } from './goods.js';
 import {
   cartStands,
   handsTakeAnother,
+  joinsHold,
   NO_HELPERS,
   TRADE_CART_HOUSE_DISTANCE,
   type TraderHold,
@@ -115,8 +116,8 @@ interface LoadScope {
 }
 
 /**
- * TRADER - a trader with a valid route works it on foot, a unit in its hands a trip, or with the hauling
- * cart it pulls as its tool: at each stop it stands the cart within {@link TRADE_CART_HOUSE_DISTANCE} of
+ * TRADER - a trader with a valid route works it on foot, a unit or a pair in its hands a trip, or with the
+ * hauling cart it pulls as its tool: at each stop it stands the cart within {@link TRADE_CART_HOUSE_DISTANCE} of
  * the door, unloads what the stop takes and loads what the other stop wants, then takes the cart up and
  * walks it over. Between the player's own houses the import marks decide what moves; at a foreign house
  * the chosen agreement does, give first, then take. A trader with fewer than two standing houses, a
@@ -305,7 +306,8 @@ function workStop(plan: PlannerContext, hold: TraderHold, work: StopWork): boole
  * One step of a unit's trip between the standing cart and `house`'s door. Unloading, the trader lifts the
  * unit out of the cart, walks to the door and hands it over inside; loading, it takes the unit inside,
  * walks to the cart and sets it in; a trader who has earned a pair ({@link tradeHandsUnits}) takes the next
- * unit of the same work with it. A unit in its hands that this work does not unload goes into the cart first. The hand-over inside lasts its clip, the lift at the cart what the cart's kind sets.
+ * unit of the same work with it. A unit in its hands that this work does not unload goes into the cart first.
+ * The hand-over inside lasts its clip, the lift at the cart what the cart's kind sets.
  */
 function carryToDoor(plan: PlannerContext, hold: TraderHold, work: StopWork, house: Entity): boolean {
   const { world, ctx, entity: e, here } = plan;
@@ -1000,7 +1002,8 @@ interface LoadCandidate {
 
 /**
  * The goods marked at `other` among `goods` that the hold carries and the other stop has a slot and room
- * for, the emptiest mark first: by the other stop's stock plus what is aboard over the mark's `upTo`, a mark
+ * for, the good in its hands first, so an earned pair fills up and bare hands take nothing else beside it;
+ * then the emptiest mark: by the other stop's stock plus what is aboard over the mark's `upTo`, a mark
  * with no ceiling counting as empty; then the fewest aboard, then the lowest id. So a site's lack outranks
  * a full larder's top-up, and one plentiful good does not fill every trip while another marked good waits
  * (our own rule, as the emptiest workshop input is fetched first). The cheap checks come first, so the
@@ -1019,7 +1022,7 @@ function loadOrder(
     const mark = markOf(other, good);
     if (mark === undefined || keepsOwnStock(world, ctx, stop.house, good)) continue;
     const carried = edibleGoodFormOf(ctx.content, good);
-    if (!hold.carries(carried)) continue;
+    if (!hold.carries(carried) || !joinsHold(hold, carried)) continue;
     if (storableFormAt(world, ctx, other.house, carried) === undefined) continue;
     const aboard = hold.amount(carried);
     if (storeTaking(scope, other.house, stop.house, scope.otherCountsSettlement, carried, aboard) === null)
@@ -1029,8 +1032,13 @@ function loadOrder(
     ranked.push({ good, carried, mark, aboard, filled, of: open ? 1 : Math.max(1, mark.upTo) });
   }
   // Fill fractions compared by cross-multiplication, so the rank stays in integers.
+  const inHands = (candidate: LoadCandidate): number => (candidate.carried === hold.inHands ? 0 : 1);
   ranked.sort(
-    (a, b) => (a.filled ?? 0) * b.of - (b.filled ?? 0) * a.of || a.aboard - b.aboard || a.good - b.good,
+    (a, b) =>
+      inHands(a) - inHands(b) ||
+      (a.filled ?? 0) * b.of - (b.filled ?? 0) * a.of ||
+      a.aboard - b.aboard ||
+      a.good - b.good,
   );
   return ranked;
 }

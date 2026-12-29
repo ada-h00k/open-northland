@@ -39,6 +39,7 @@ import {
 } from '../../../src/index.js';
 import { hexDistance, nodeOfPosition } from '../../../src/nav/halfcell.js';
 import { interactionNode, vehicleAnchor } from '../../../src/systems/footprint/index.js';
+import { PAIR_UNITS } from '../../../src/systems/progression/index.js';
 import { isLoosePile, MAX_GROUND_STACK } from '../../../src/systems/stores/index.js';
 import { TRADE_CART_HOUSE_DISTANCE, unloadTraderHold } from '../../../src/systems/trade/index.js';
 import { attachToVehicle, boardRider } from '../../../src/systems/vehicles/crew.js';
@@ -49,6 +50,7 @@ import { economyContent } from '../../fixtures/content/economy.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { TEST_MANIFEST, testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { practisedLifter } from '../../fixtures/pair-lift.js';
 import { grassCellMap as grassMap, waterColumnMap } from '../../fixtures/terrain.js';
 
 /**
@@ -773,6 +775,59 @@ describe('a trader between its own houses', () => {
     expect(stockOf(sim, far, WOOD)).toBeGreaterThan(1);
     expect(stockOf(sim, near, WOOD) + stockOf(sim, far, WOOD) + holdOf(sim, trader, WOOD)).toBe(10);
     expect(sim.traderView(trader)?.cart).toBeNull();
+  });
+
+  it.each([
+    ['on foot', traderOnFoot],
+    ['with a handcart', traderAt],
+  ])('lifts pairs of one good %s, however many goods are marked, once practised', (_, place) => {
+    const EACH = 6;
+    const sim = newSim();
+    const near = houseAt(sim, NEAR_X, HUMAN, [
+      [WOOD, EACH],
+      [PLANK, EACH],
+    ]);
+    const far = houseAt(sim, FAR_X, HUMAN, []);
+    const trader = place(sim, NEAR_X);
+    practisedLifter(sim, trader);
+    woodRoute(sim, trader, near, far);
+    mark(sim, trader, far, PLANK);
+
+    const lifts: number[] = [];
+    let most = 0;
+    const moved = (): number => stockOf(sim, far, WOOD) + stockOf(sim, far, PLANK);
+    for (let tick = 0; tick < SHUTTLE_TICKS && moved() < 2 * EACH; tick++) {
+      sim.step();
+      const held = sim.world.tryGet(trader, Carrying)?.amount ?? 0;
+      if (held === 0 && most > 0) lifts.push(most);
+      most = held === 0 ? 0 : Math.max(most, held);
+    }
+
+    expect([stockOf(sim, far, WOOD), stockOf(sim, far, PLANK)]).toEqual([EACH, EACH]);
+    expect(lifts.length).toBeGreaterThan(0);
+    expect(lifts.every((units) => units === PAIR_UNITS)).toBe(true);
+  });
+
+  it('keeps to one unit in the hands on a route to a foreign house, a pair earned or not', () => {
+    const sim = newSim();
+    befriend(sim, NEIGHBOUR);
+    offerWoodForPlanks(sim);
+    const home = houseAt(sim, NEAR_X, HUMAN, [[WOOD, PLENTY_OF_WOOD]]);
+    const post = houseAt(sim, FAR_X, NEIGHBOUR, [[PLANK, PARTNER_PLANKS]], TRADING_POST_ID);
+    const trader = traderOnFoot(sim, NEAR_X);
+    practisedLifter(sim, trader);
+    attach(sim, trader, home);
+    attach(sim, trader, post);
+    sim.enqueue(
+      playerCommand(HUMAN, { kind: 'setTradeOffer', entity: trader, offer: { source: 'map', id: 0 } }),
+    );
+    let most = 0;
+    for (let tick = 0; tick < SHUTTLE_TICKS; tick++) {
+      sim.step();
+      most = Math.max(most, sim.world.tryGet(trader, Carrying)?.amount ?? 0);
+    }
+    expect(stockOf(sim, home, PLANK)).toBeGreaterThan(0);
+    expect(most).toBe(CARRY_CAPACITY);
   });
 
   it('trades no part-used unit out of its hands, which a store takes with its wear', () => {

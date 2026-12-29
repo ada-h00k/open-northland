@@ -113,8 +113,9 @@ What the percent buys is our rule. Whatever a unit, a trip or a field leaves ove
   ground, on `pct` percent of them; on the farmer's two-stroke field a tool adds half its workshop bonus
   to that percent. A fisher lands a second fish on `pct / 2` percent of his catches, which he comes back for;
 - a hunter takes up to half as much again from a kill;
-- a carrier takes two of one good on `pct` percent of his trips, and a trader so between his cart and his
-  own houses and in deals at a market. The right to a pair waits for a trip that finds a second unit
+- a carrier takes two of one good on `pct` percent of his trips. So does a trader on a route between his
+  player's own houses, on foot or between his cart and a door, and at a market he strikes two deals in as
+  many of his talks. The right to a pair waits for a trip that finds a second unit, one right at most
   (`systems/progression/pair-lift.ts`);
 - a scout sees up to 8 nodes farther than his 25, and a priest blesses up to 13 nodes round him instead of
   10, heals up to 75 hitpoints a second instead of 50, and gets up to half as much grace again from an

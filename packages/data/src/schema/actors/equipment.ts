@@ -182,7 +182,7 @@ export const EquipClass = z
     /** Additive per-cycle production credit, whole percent of the recipe outputs. It adds to the
      *  operator's experience bonus, never multiplies it. */
     productionBonusPct: z.number().int().positive().optional(),
-    /** A tool's work factor in percent (wooden 125, iron 175, the original's values): a gatherer's or
+    /** A tool's work factor in percent (wooden 125, the original's value, and iron 200, our own): a gatherer's or
      *  fisher's strokes per unit divide by it and a builder's steps per swing multiply by it. */
     workFactorPct: z.number().int().positive().optional(),
     /** Rated uses before a wearing item breaks: one roughness point of a node walked off (boots, whose
