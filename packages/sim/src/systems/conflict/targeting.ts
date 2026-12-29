@@ -302,11 +302,7 @@ export function isValidOrderedTarget(
   if (isValidTarget(world, ctx, self, attacker, t)) return true;
   if (isWallBuilding(world, ctx, t) || world.has(t, Palisade)) {
     const selfOwner = world.tryGet(self, Owner);
-    if (selfOwner === undefined || !world.has(t, Health) || !world.has(t, Position)) return false;
-    if (world.get(t, Health).hitpoints <= 0) return false;
-    // A map's ownerless wall is anyone's to break; an owned one only an enemy's.
-    const targetOwner = world.tryGet(t, Owner);
-    return targetOwner === undefined || playersFight(world, selfOwner.player, targetOwner.player);
+    return selfOwner !== undefined && mayBreakWall(world, selfOwner.player, t);
   }
   if (world.has(t, Building)) {
     // An order still takes on an indestructible house, which only the autonomous pick passes over.
@@ -319,6 +315,15 @@ export function isValidOrderedTarget(
   // The decorative-fauna exemption still holds: `cannotbeattacked` is a property of the creature, not
   // of who is swinging at it.
   return !animalCannotBeAttacked(ctx.content, world.get(t, Settler).tribe);
+}
+
+/** Whether an order may send `player`'s units at the standing wall `t`: a map's ownerless wall is anyone's to
+ *  break, an owned one only an enemy's. */
+export function mayBreakWall(world: World, player: number, t: Entity): boolean {
+  if (!world.has(t, Health) || !world.has(t, Position)) return false;
+  if (world.get(t, Health).hitpoints <= 0) return false;
+  const owner = world.tryGet(t, Owner);
+  return owner === undefined || playersFight(world, player, owner.player);
 }
 
 /**

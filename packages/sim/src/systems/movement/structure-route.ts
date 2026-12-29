@@ -49,8 +49,8 @@ export function structureSameRegion(
   return regionsOf(world, terrain).sameRegion(mask, blocked, a, b);
 }
 
-/** Exact structural refusals shared by chasers and wall breakers. A closed gate's region is exhausted
- * once for the army, and forgotten as soon as any walk block changes. Unit bodies are not part of it. */
+/** Exact structural refusals shared by chasers and wall breakers: a region is searched once for the army,
+ * and forgotten as soon as any walk block changes. Unit bodies are not part of it. */
 export function structureRouteSealed(
   world: World,
   ctx: ContentContext,
@@ -62,10 +62,27 @@ export function structureRouteSealed(
   const mask = walkBlockMask(world, ctx, terrain);
   blocked ??= mask.levelled();
   const reachability = regionsOf(world, terrain);
-  if (reachability.unreachable(mask, blocked, start, goal)) return true;
-  if (findPath(terrain, start, goal, blocked) !== null) return false;
-  reachability.rememberFailure(mask, blocked, start, goal);
-  return true;
+  // A walker on a blocked node may step off it into several regions, which only the search tells apart.
+  if (reachability.standable(blocked, start)) return !reachability.sameRegion(mask, blocked, start, goal);
+  return findPath(terrain, start, goal, blocked) === null;
+}
+
+/** The route from `start` to `goal` around `blocked`, or null; a region that refused one walker refuses the
+ * rest of the army without a search. `blocked` keeps its answers while the walk blocks stand. */
+export function structureRoute(
+  world: World,
+  ctx: ContentContext,
+  terrain: TerrainGraph,
+  start: NodeId,
+  goal: NodeId,
+  blocked: BlockOverlay,
+): readonly NodeId[] | null {
+  const mask = walkBlockMask(world, ctx, terrain);
+  const reachability = regionsOf(world, terrain);
+  if (reachability.unreachable(mask, blocked, start, goal)) return null;
+  const path = findPath(terrain, start, goal, blocked);
+  if (path === null) reachability.rememberFailure(mask, blocked, start, goal);
+  return path;
 }
 
 /** Default half-width, in nodes, of the box around a click whose walls {@link clickSides} looks for.

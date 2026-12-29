@@ -1,5 +1,5 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   AttackOrder,
   Building,
@@ -27,6 +27,7 @@ import {
   type TerrainMap,
 } from '../../../src/index.js';
 import { hexagonRing, hexDistance } from '../../../src/nav/halfcell.js';
+import * as pathSearch from '../../../src/nav/pathfinding/find-path.js';
 import { findPath } from '../../../src/nav/pathfinding/index.js';
 import { dynamicBlockOverlay } from '../../../src/systems/footprint/index.js';
 import { walkBlockMask } from '../../../src/systems/footprint/walk-block-mask.js';
@@ -139,6 +140,8 @@ const DEEP_SOUTH = { hx: GATE_X, hy: DEEP_HEIGHT - 2 };
 const PACKED_ARMY = 60;
 /** Attackers enough to share one gate's route refusals. */
 const BREACH_SQUAD = 4;
+/** A tenfold {@link BREACH_SQUAD}, whose refusals must cost no more searches than the squad's. */
+const REFUSED_ARMY = 10 * BREACH_SQUAD;
 
 /** The fixture content with the woodcutter's axe and the hunter's bow dealing {@link HOUSE_DAMAGE} in the
  *  building column, so either dents a wall. The plain fixture weapons list no building column at all. */
@@ -701,6 +704,23 @@ describe('walls as targets', () => {
     },
   );
 
+  it('bar the way to whoever may break them now, as a peace, a war and a fall change that', () => {
+    const sim = fresh();
+    postRow(sim, WALL_ROW, P1);
+    const raider = fighter(sim, NORTH, P0);
+    const wall = barring(sim, raider, SOUTH);
+    if (wall === null) throw new Error('expected a wall to bar the way');
+
+    setDiplomacyStance(sim.world, P0, P1, 'friend');
+    expect(barring(sim, raider, SOUTH)).toBeNull();
+    setDiplomacyStance(sim.world, P0, P1, 'enemy');
+    expect(barring(sim, raider, SOUTH)).toBe(wall);
+
+    // A wall chopped down but not yet cleared away is no longer one to break.
+    sim.world.mut(wall, Health).hitpoints = 0;
+    expect(barring(sim, raider, SOUTH)).not.toBe(wall);
+  });
+
   it('bar a way that crosses their line diagonally between two posts', () => {
     const sim = fresh();
     postRow(sim, 11, P1);
@@ -998,6 +1018,32 @@ describe('an attack-move against a sealed palisade', () => {
     sim.run(20);
     expect(sim.world.has(own, AttackOrder)).toBe(false);
     expect(sim.world.has(own, PlayerOrder)).toBe(false);
+  });
+
+  it('gives up as a whole army for the searches of a squad, where no wall it may break opens the way', () => {
+    const searchesToGiveUp = (count: number): number => {
+      const sim = fresh();
+      const gate = wallRow(sim, P0);
+      sim.enqueueSetup({ kind: 'setPalisadeGate', palisade: gate, open: false });
+      // Breakable, and no part of what seals the way: it only makes every refusal ask about walls.
+      postRow(sim, 0, P1, [...Array(WIDTH - 1).keys()]);
+      const army = Array.from({ length: count }, (_, i) =>
+        fighter(sim, { hx: 2 + (i % 10) * 2, hy: 1 + Math.floor(i / 10) * 2 }, P0),
+      );
+      for (const entity of army)
+        sim.enqueueSetup({ kind: 'attackMoveUnit', entity, x: SOUTH.hx, y: SOUTH.hy });
+      sim.step();
+      expect(army.every((e) => sim.world.has(e, PlayerOrder))).toBe(true);
+      const search = vi.spyOn(pathSearch, 'findPath');
+      try {
+        sim.step();
+        expect(army.some((e) => sim.world.has(e, PlayerOrder))).toBe(false);
+        return search.mock.calls.length;
+      } finally {
+        search.mockRestore();
+      }
+    };
+    expect(searchesToGiveUp(REFUSED_ARMY)).toBeLessThanOrEqual(searchesToGiveUp(BREACH_SQUAD));
   });
 });
 
