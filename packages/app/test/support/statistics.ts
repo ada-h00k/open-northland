@@ -106,6 +106,7 @@ export function seatPerson(id: number, parts: Partial<SeatPerson> = {}): SeatPer
     tribe: null,
     skill: new Map(),
     practicePct: new Map(),
+    underExperienceLimit: true,
     workplace: null,
     ...parts,
   };

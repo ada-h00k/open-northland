@@ -87,6 +87,13 @@ describe('gearRows', () => {
     expect(lacking('javelin')).toEqual(ids([spearman]));
   });
 
+  it('counts nobody past the experience limit as lacking a parchment', () => {
+    const novice = person('worker', job('joiner'));
+    const skilled = { ...person('worker', job('joiner')), underExperienceLimit: false };
+    const rows = gearRows(content, index, [novice, skilled], () => true);
+    expect(rowOf(rows, `misc:${good('parchment')}`)?.lacking).toEqual([novice.id]);
+  });
+
   it('takes one bottle size for the other, and no thrown good for another', () => {
     const healed = person('worker', job('joiner'), [['misc', 'potion_heal_small']]);
     const thrower = person('soldier', job('soldier_spear'), [

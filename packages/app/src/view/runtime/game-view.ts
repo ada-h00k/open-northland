@@ -928,7 +928,11 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
           () => unitSelection?.panelModelContext,
           answers.versions.unitPanel,
         ),
-        people: snapshotPeople(() => host.snapshot(), host.content),
+        people: snapshotPeople(
+          () => host.snapshot(),
+          host.content,
+          (seat) => host.assistantExperienceLimit(seat),
+        ),
         seatName,
         seatColour,
         peaceEnd: (seat) => seatPeaceEndTickOf(host.snapshot(), seat),

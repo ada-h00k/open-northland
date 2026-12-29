@@ -315,7 +315,7 @@ function poolsOf(content: ContentSet): ContentPools {
 }
 
 /** The group a man of `job` holding the weapon good `weapon` takes the switch's good as, or null for one it
- *  does nothing for. An experience raise is also withheld past the seat's limit ({@link underLimit}). */
+ *  does nothing for. An experience raise is also withheld past the seat's limit ({@link shortOfExperienceLimit}). */
 function takerGroupOf(
   pools: ContentPools,
   pool: SwitchPool,
@@ -334,8 +334,8 @@ function takerGroupOf(
 /** No nation, which reads the common most of every trade. */
 const NO_TRIBE = -1;
 
-/** Whether `e`, who holds `job`, is still short of the seat's experience limit. */
-function underLimit(
+/** Whether `e`, who holds `job`, is still short of the seat's experience limit (`systems.underExperienceLimit`). */
+export function shortOfExperienceLimit(
   content: ContentSet,
   e: EntitySnapshot,
   job: number,
@@ -375,7 +375,7 @@ function pastLimit(
     if (job === undefined || group === null) continue;
     const { open, heldOpen } = roomOf(e);
     if (!open[pool.slot] || heldOpen.some((good) => pool.goods.includes(good))) continue;
-    if (!underLimit(content, e, job, limitPct, slowdown)) past[group]++;
+    if (!shortOfExperienceLimit(content, e, job, limitPct, slowdown)) past[group]++;
   }
   return past;
 }
@@ -471,7 +471,7 @@ export function giveSwitchGearOf(
       !carriesOf(pool.goods) &&
       (weapon === undefined || !(offWeapons?.(id) ?? pool.offByDefault).includes(weapon)) &&
       takerGroupOf(pools, pool, job, weapon) !== null &&
-      (!pool.raisesExperience || underLimit(content, e, job, experienceLimit, learningSlowdown))
+      (!pool.raisesExperience || shortOfExperienceLimit(content, e, job, experienceLimit, learningSlowdown))
     )
       lacks.push(id);
   }

@@ -8923,12 +8923,6 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   font: 700 12.5px var(--font-body);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  appearance: textfield;
-}
-.on-hud .on-asst-limit input::-webkit-inner-spin-button,
-.on-hud .on-asst-limit input::-webkit-outer-spin-button {
-  margin: 0;
-  appearance: none;
 }
 /* A row's art: a figure, a glyph, or a good with the seat's stock of it on a tag at its foot and the men
    still without it on a tag at its head. */

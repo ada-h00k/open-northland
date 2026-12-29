@@ -1,5 +1,6 @@
 import type { ContentSet, EquipCategory } from '@open-northland/data';
 import { ONE, systems, type WorldSnapshot } from '@open-northland/sim';
+import { shortOfExperienceLimit } from '@open-northland/world/game/assistant-shortages';
 import {
   customRulesIn,
   isFemale,
@@ -50,6 +51,9 @@ export interface SeatPerson {
   readonly skill: ReadonlyMap<number, number>;
   /** The percent school practice adds to each trade practised, by trade. */
   readonly practicePct: ReadonlyMap<number, number>;
+  /** Whether the seat's assistant would still hand the person a good that raises experience: less
+   *  experience than its limit. */
+  readonly underExperienceLimit: boolean;
   /** The building the person is posted at; null for none. */
   readonly workplace: number | null;
 }
@@ -103,14 +107,19 @@ function practicePcts(ent: SnapshotEntity, slowdown: number): ReadonlyMap<number
   return new Map([...practice].map(([job, points]) => [job, systems.practicePercent(points, slowdown)]));
 }
 
-/** The reader over the session's latest snapshot: one walk over the seat's settlers per call, so a caller
+/** The reader over the session's latest snapshot, by each seat's experience limit: one walk over the seat's settlers per call, so a caller
  *  asks only while it shows them and not every frame. */
-export function snapshotPeople(snapshot: () => WorldSnapshot, content: ContentSet): StatisticsPeople {
+export function snapshotPeople(
+  snapshot: () => WorldSnapshot,
+  content: ContentSet,
+  experienceLimitOf: (seat: number) => number,
+): StatisticsPeople {
   return {
     people(seat) {
       const people: SeatPerson[] = [];
       const latest = snapshot();
       const slowdown = customRulesIn(latest).learningSlowdownFactor;
+      const limit = experienceLimitOf(seat);
       for (const ent of settlersOwnedBy(latest, seat)) {
         if (isWildlife(ent)) continue;
         const jobType = playedJobType(content, ent) ?? null;
@@ -130,6 +139,8 @@ export function snapshotPeople(snapshot: () => WorldSnapshot, content: ContentSe
           tribe: settlerTribeOf(ent) ?? null,
           skill: settlerSkillOf(ent.components),
           practicePct: practicePcts(ent, slowdown),
+          underExperienceLimit:
+            jobType !== null && shortOfExperienceLimit(content, ent, jobType, limit, slowdown),
           workplace: workplaceOf(ent) ?? null,
         });
       }
