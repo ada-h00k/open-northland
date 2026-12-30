@@ -271,7 +271,7 @@ export interface PickModeController {
   flagActive(): boolean;
   /** The barracks rally-point pick is armed, so the rally banner follows the cursor. */
   rallyActive(): boolean;
-  /** Non-null when a mode was armed: the press resolved or cancelled it, so the caller must not fall
+  /** Non-null when the armed mode took the press: it resolved or cancelled it, so the caller must not fall
    *  through to selection or an order. */
   handleMouseDown(event: MouseEvent): PickPress | null;
   /** A press on the map overview, which names the node `target` and nothing drawn there. A spot-target
@@ -508,13 +508,18 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
 
   const pressOutcome = (ordered: boolean): PickPress => (ordered ? 'ordered' : 'missed');
 
+  /** Any other button calls the mode off. A mode the last Shift press only kept armed gives way to the next
+   *  Shift press instead, which goes on to queue its own order. */
+  const callOff = (chain: boolean, shift: boolean): PickPress | null => (chain && shift ? null : 'calledOff');
+
   const handleMouseDown = (event: MouseEvent): PickPress | null => {
     const mode = pickMode;
     if (mode === null || event.button === MIDDLE_BUTTON) return null;
     // A selection change cancels any armed mode, so the selection read at click time is still the one
     // this mode was armed for.
+    const chain = shiftChain;
     if (mode.kind !== 'signpost' || event.button !== 0) cancel();
-    if (event.button !== 0) return 'calledOff'; // any other button just calls the mode off
+    if (event.button !== 0) return callOff(chain, event.shiftKey);
     // The march engages enemies only, never game, so an attack-move pressed on a wild animal strikes it,
     // as an assault that still fights the enemy fighters it meets first; the selected vehicles still march
     // to the spot.
@@ -578,8 +583,9 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
     const mode = pickMode;
     if (mode === null || button === MIDDLE_BUTTON) return null;
     if (button !== 0) {
-      cancel(); // any other button just calls the mode off
-      return 'calledOff';
+      const chain = shiftChain;
+      cancel();
+      return callOff(chain, shift);
     }
     if (!isSpotMode(mode)) return null;
     if (mode.kind !== 'signpost') cancel();

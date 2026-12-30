@@ -30,6 +30,7 @@ const HOUSE = 60;
 /** The client point every press and aim names; a target drawn there is under the cursor. */
 const AT = 10;
 const SPOT = { col: 3, row: 5 };
+const RIGHT_BUTTON = 2;
 const MAP_SIZE = { width: 16, height: 16 };
 
 const WORLD: WorldSnapshot = snapshotOf([
@@ -111,6 +112,21 @@ describe('an armed pick aims as its press orders', () => {
     expect(h.aim()).toEqual({ kind: 'attackMove' });
     expect(h.press()).toBe('ordered');
     expect(h.issued).toMatchObject([{ kind: 'attackMoveUnit', entity: SOLDIER }]);
+  });
+
+  it('leaves the next Shift press its order after a queued attack-move, and lets a plain one call it off', () => {
+    const shiftPress = (button: number) =>
+      ({ clientX: AT, clientY: AT, button, shiftKey: true }) as MouseEvent;
+    const h = harness();
+    const attackMove = { kind: 'attack-move', units: [SOLDIER], vehicles: [] } as const;
+    h.pickMode.arm(attackMove);
+    expect(h.pickMode.handleMouseDown(shiftPress(RIGHT_BUTTON))).toBe('calledOff');
+
+    h.pickMode.arm(attackMove);
+    expect(h.pickMode.handleMouseDown(shiftPress(0))).toBe('ordered');
+    expect(h.pickMode.isArmed()).toBe(true);
+    expect(h.pickMode.handleMouseDown(shiftPress(RIGHT_BUTTON))).toBeNull();
+    expect(h.pickMode.isArmed()).toBe(false);
   });
 
   it('refuses a signpost where the rule turns the spot down, and nothing while disarmed', () => {
