@@ -264,13 +264,15 @@ describe('barracksPriorityOrders - the barracks fetches the army gear', () => {
   });
 });
 
-/** What is packed in the bag, and the draughts nobody brews any more: never granted. */
+/** What is packed in the bag, the draughts nobody brews any more, and the parchment the seat hands out by its own
+ *  orders: never granted. */
 const UNGRANTED = [
   'provisions',
   'potion_food_small',
   'potion_food_big',
   'potion_stamina_small',
   'potion_stamina_big',
+  'parchment',
 ];
 
 describe('outfitGrantOrders - every shipped good for a soldier', () => {
@@ -307,12 +309,9 @@ describe('outfitGrantOrders - every shipped good for a soldier', () => {
     expect([...granted].sort()).toEqual([...wanted].sort());
     expect(soldiersOnly).toEqual(granted);
 
-    // The settlement's own goods go to every man, the parchments to the workers alone.
+    // The settlement's own goods go to every man.
     const settlement = settlementGrantOrders(sim.world, ctxOf(sim), SEAT);
-    const limited = settlement.flatMap((c) =>
-      c.kind === 'setAssistantGrantAudience' ? [[ids.get(c.goodType), ...c.groups]] : [],
-    );
-    expect(limited).toEqual([['parchment', 'workers']]);
+    expect(settlement.every((c) => c.kind === 'setAssistantGrant')).toBe(true);
 
     for (const c of [...orders, ...settlement]) sim.enqueueSetup(c);
     sim.step();

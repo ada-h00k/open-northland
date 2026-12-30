@@ -16,7 +16,7 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
-import { byExperience, experienceRank } from '../../ai-shared/workforce/experience.js';
+import { byExperience, experienceRank, postingRank } from '../../ai-shared/workforce/experience.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
 import {
   groundDistance,
@@ -148,7 +148,10 @@ export function allocateHunters(
     return [];
   // Only the per-settler half of the command's own gate is left to ask of a candidate: `posted` above
   // is already this building's whole hunter headcount, since a workplace employs its owner's men alone.
-  const spare = force.take((e) => settlerMeetsNeed(world, ctx, needSubjectOf(world, e), 'job', job));
+  const spare = force.take(
+    (e) => settlerMeetsNeed(world, ctx, needSubjectOf(world, e), 'job', job),
+    postingRank(world, ctx, job),
+  );
   if (spare === null) return [];
   posted.push(spare);
   return [{ kind: 'assignWorker', entity: spare, building: base, jobPriority: [job] }];

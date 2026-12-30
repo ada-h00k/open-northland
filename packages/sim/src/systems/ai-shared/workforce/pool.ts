@@ -24,7 +24,7 @@ import { jobCanBuild } from '../../settlers/atomics/start.js';
 import { jobAtomics } from '../../settlers/targets/index.js';
 import { pinnedTraderOf } from '../../vehicles/crew.js';
 import { homeSettlers } from '../home-roster.js';
-import { byExperience, trackExperience } from './experience.js';
+import { byExperience, experienceRank } from './experience.js';
 
 /** Default number of existing collect-anything workers kept at their flags. Authored. */
 export const GENERIC_COLLECTOR_TARGET = 2;
@@ -166,7 +166,7 @@ export function classifyWorkforce(
   for (const [goodType, holders] of collectorsByGood) {
     const onGood = (e: Entity): number => {
       const job = heldJobOf(world, ctx.content, e);
-      return job === null ? 0 : trackExperience(world, ctx, e, job, goodType);
+      return job === null ? 0 : experienceRank(world, ctx, job, goodType)(e);
     };
     byExperience(holders, onGood).splice(targets.get(goodType) ?? 0);
     if (holders.length === 0) collectorsByGood.delete(goodType);

@@ -27,6 +27,7 @@ import { builtTowers, TOWER_GARRISON_ARCHERS } from '../../ai-shared/military/de
 import { towersOnTheWay } from '../../ai-shared/military/defence/tower-watch.js';
 import { seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
+import { greenestFirst } from '../../ai-shared/workforce/experience.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
 import { isBareSoldier } from '../../assistant/index.js';
 import { towerPostFor } from '../../conflict/tower-post.js';
@@ -326,9 +327,9 @@ const NO_CLAIM: ArmyFloorClaim = { men: [], commands: [] };
  * fighters and the recruits already in drill count toward it, so only the missing men are claimed out of
  * `force`, which the ladder calls after the target-tier posts and ahead of the surplus ones: a seat staffs
  * what it built, and the trades that could absorb every man still leave an army. While the draft can arm a
- * class, the floor also reclaims the called gatherers and then the builder reserve past its core (`reserve`,
- * {@link upperReserve}): the reserve takes every spare man of a small seat, which would otherwise never
- * drill. Capped by the {@link bachelorSurplus}, by the men draftable at all and, for the armed classes, by
+ * class, the floor also reclaims the called gatherers and the builder reserve past its core (`reserve`,
+ * {@link upperReserve}), the least experienced first: the reserve takes every spare man of a small seat,
+ * which would otherwise never drill. Capped by the {@link bachelorSurplus}, by the men draftable at all and, for the armed classes, by
  * the weapons in stock past the bare soldiers ({@link armsToSpare}); nobody is claimed while the draft has
  * no class to put him in.
  * The men of the {@link claimArmyCore} (`core`) are part of it.
@@ -402,11 +403,11 @@ function claimSoldiers(
   if (wanted <= 0) return NO_CLAIM;
   // A man the floor retrades waits until he sets his load down, since the trade change would drop it.
   const unloaded = (e: Entity): boolean => isDraftable(world, e) || !world.has(e, Carrying);
-  // The called gatherers go before the builders: the sites keep their hands while a post can spare one.
-  const reclaimable = [
+  // Neither is missed at his work, so the greenest of the called gatherers and the builders goes first.
+  const reclaimable = greenestFirst(world, ctx, [
     ...(reserve.gatherers ?? []).filter((e) => isUnarmedBachelor(world, e)),
     ...reserve.men.filter((e) => isReclaimable(world, e, reserve.builderJob)),
-  ].filter(unloaded);
+  ]).filter(unloaded);
   const next = force.remaining().find((e) => isDraftable(world, e)) ?? reclaimable[0];
   if (next === undefined) return NO_CLAIM;
   const classes = arms.classesFor(barracks, next);

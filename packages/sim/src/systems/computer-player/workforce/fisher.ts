@@ -8,6 +8,7 @@ import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
 import { anchorNodeOf, nearestRingNode } from '../../ai-shared/node-geometry.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
+import { postingRank } from '../../ai-shared/workforce/experience.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../context.js';
 import { FISH_SHORE_SEARCH_RADIUS } from '../../economy/fish.js';
@@ -228,7 +229,7 @@ export function allocateFishers(
     while (plan.fishers.length < want) {
       const spot = fisherFlagSpot(plan, stand, taken);
       if (spot === null) break;
-      const spare = force.take((e) => settlerMeetsNeed(world, ctx, needSubjectOf(world, e), 'job', plan.job));
+      const spare = takeFisher(world, ctx, plan, force);
       if (spare === null) return commands;
       commands.push({ kind: 'setJob', entity: spare, jobType: plan.job });
       commands.push({ kind: 'setWorkFlag', entity: spare, x: spot.hx, y: spot.hy });
@@ -237,6 +238,18 @@ export function allocateFishers(
     }
   }
   return commands;
+}
+
+function takeFisher(
+  world: World,
+  ctx: SystemContext,
+  { job }: FishingPlan,
+  force: SpareForce,
+): Entity | null {
+  return force.take(
+    (e) => settlerMeetsNeed(world, ctx, needSubjectOf(world, e), 'job', job),
+    postingRank(world, ctx, job),
+  );
 }
 
 function keepFlagsOnWater(
@@ -298,7 +311,7 @@ function keepFarFisher(
   if (far === null || kept > 0 || plan.target === 0) return true;
   const spot = fisherFlagSpot(plan, far, taken);
   if (spot === null) return true;
-  const spare = force.take((e) => settlerMeetsNeed(world, ctx, needSubjectOf(world, e), 'job', plan.job));
+  const spare = takeFisher(world, ctx, plan, force);
   if (spare === null) return false;
   commands.push({ kind: 'assignWorker', entity: spare, building: far.store, jobPriority: [plan.job] });
   commands.push({ kind: 'setWorkFlag', entity: spare, x: spot.hx, y: spot.hy });

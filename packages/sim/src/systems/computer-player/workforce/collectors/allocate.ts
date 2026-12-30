@@ -5,7 +5,7 @@ import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
 import { goodTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { homeSettlers } from '../../../ai-shared/home-roster.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
-import { experienceRank } from '../../../ai-shared/workforce/experience.js';
+import { postingRank } from '../../../ai-shared/workforce/experience.js';
 import type { SpareForce } from '../../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../../context.js';
 import { jobCanHarvestGood, liveWorkFlag } from '../../../economy/work-flag.js';
@@ -239,7 +239,7 @@ export function allocateCollectors(
       (holders.length > 0 ? takeGenericCollector(posting, w) : null) ??
       force.take(
         (e) => qualifies(e) && !(keepBuilders && isBuilder(e)),
-        experienceRank(world, ctx, w.job, w.good.typeId),
+        postingRank(world, ctx, w.job, w.good.typeId),
       );
     if (spare !== null) {
       if (builders !== undefined && isBuilder(spare)) builders--;
@@ -258,7 +258,7 @@ function takeGenericCollector(
   { world, ctx, genericCollectors, apprentices }: CollectorPosting,
   w: WantedGood,
 ): Entity | null {
-  const rank = experienceRank(world, ctx, w.job, w.good.typeId);
+  const rank = postingRank(world, ctx, w.job, w.good.typeId);
   let best: Entity | null = null;
   let bestScore = Number.NEGATIVE_INFINITY;
   let at = -1;
@@ -288,7 +288,7 @@ export function topUpCollectors(posting: CollectorPosting): PlayerCommand[] {
     const holders = collectorsByGood.get(w.good.typeId) ?? [];
     if (holders.length === 0) continue;
     const { free } = seatGood(world, ground, w, holders);
-    const veteranFirst = experienceRank(world, ctx, w.job, w.good.typeId);
+    const veteranFirst = postingRank(world, ctx, w.job, w.good.typeId);
     const qualifies = (e: Entity): boolean => meetsNeed(world, ctx, e, w.good.typeId);
     while (holders.length < w.target) {
       const anchor = free.shift();
@@ -430,7 +430,7 @@ function hireGenericCollectors(
     if (spot === null) break;
     // A collector learns on the good he gathers, so the men most practised on the post's first good go first.
     const goodType = world.tryGet(resource, Resource)?.goodType;
-    const spare = force.take(undefined, experienceRank(world, ctx, job, goodType));
+    const spare = force.take(undefined, postingRank(world, ctx, job, goodType));
     if (spare === null) break;
     commands.push({ kind: 'setJob', entity: spare, jobType: job });
     commands.push({ kind: 'setWorkFlag', entity: spare, x: spot.hx, y: spot.hy });

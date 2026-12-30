@@ -7,6 +7,7 @@ import {
 } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
+import { bestPercent } from '../../ai-shared/workforce/experience.js';
 import { isAllocatableMan } from '../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../context.js';
 import {
@@ -24,10 +25,10 @@ import { technologyTable } from './requirements.js';
  * gatherer to the pottery, and the next allocation refills his old post with a fresh civilian. He may
  * hold an enabling trade or have left it for an open one since: the clay gatherer goes back to the
  * builders once the clay is stocked, and the pottery still needs him, since nobody else earned it. Men
- * of an open trade go first, since anyone can take their post; then ascending id. A man holding a load
- * waits until he sets it down, since the trade change would drop it, and an apprentice stays on the work
- * earning his discovery. A craftsman a map gave stays while the seat has yet to discover his trade: nobody
- * could take his post.
+ * of an open trade go first, since anyone can take their post; then the man with the least experience to
+ * leave unused in the trade he holds; then ascending id. A man holding a load waits until he sets it down,
+ * since the trade change would drop it, and an apprentice stays on the work earning his discovery. A
+ * craftsman a map gave stays while the seat has yet to discover his trade: nobody could take his post.
  */
 export class Promotions {
   private readonly promoted = new Set<Entity>();
@@ -50,6 +51,7 @@ export class Promotions {
     if (!jobEnabled(world, ctx, player, tribe, job)) return null;
     let best: Entity | null = null;
     let bestOpen = false;
+    let bestLeft = 0;
     for (const e of homeSettlers(world, ctx, player)) {
       if (this.promoted.has(e) || this.apprentices.has(e) || !isAllocatableMan(world, ctx, e)) continue;
       if (world.has(e, BuildMode) || world.has(e, Carrying)) continue;
@@ -64,11 +66,12 @@ export class Promotions {
         if (!jobEnabled(world, ctx, player, settler.tribe, current)) continue;
       }
       if (!settlerMeetsNeed(world, ctx, needSubjectOf(world, e), 'job', job)) continue;
-      if (best === null || (open && !bestOpen)) {
-        best = e;
-        bestOpen = open;
-      }
-      if (bestOpen) break;
+      if (best !== null && bestOpen && !open) continue;
+      const left = bestPercent(world, ctx, e, (track) => track.jobType === current);
+      if (best !== null && open === bestOpen && left >= bestLeft) continue;
+      best = e;
+      bestOpen = open;
+      bestLeft = left;
     }
     if (best !== null) this.promoted.add(best);
     return best;

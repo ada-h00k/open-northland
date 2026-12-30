@@ -21,6 +21,7 @@ import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { WORKFORCE_EVERY_DECISIONS } from '../../ai-shared/cadence.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
+import { greenestFirst, postingRank } from '../../ai-shared/workforce/experience.js';
 import {
   builderJobOf,
   civilianCount,
@@ -116,6 +117,7 @@ import { settlementGrantOrders } from './grants.js';
 import { assignHaulingCarts } from './hauling-carts.js';
 import { allocateHunters, huntingPlan } from './hunter.js';
 import { marketDealOrders, releasedMerchants } from './market-deals.js';
+import { parchmentOrders } from './parchments.js';
 import { allocateRoadCrew, ROAD_CREW_EXTRA_BUILDERS } from './road-crew.js';
 import {
   builderCap,
@@ -124,6 +126,7 @@ import {
   releaseSurplusCarriers,
   releaseSurplusOperators,
   reserveBuilders,
+  schoolForSites,
   seatBuilderCount,
   siteBuilderFloor,
   staffBuildings,
@@ -266,9 +269,10 @@ function runWorkforce(
   const unschooled = apprentices.size === 0 ? pool : pool.filter((e) => !apprentices.has(e));
   // The wildlife answer comes first: the men it sends at an animal are off every other post.
   const wild = defendAgainstWildlife(world, ctx, player, unschooled);
-  const force = new SpareForce(
-    wild.held.size === 0 ? unschooled : unschooled.filter((e) => !wild.held.has(e)),
-  );
+  const spares = wild.held.size === 0 ? unschooled : unschooled.filter((e) => !wild.held.has(e));
+  // Whoever ranks a post alike is taken greenest first, so the men passing from post to post are the ones
+  // who have the least to lose by it.
+  const force = new SpareForce(greenestFirst(world, ctx, spares));
   const tally = buildStaffingTally(world, ctx, player, owned);
   const taken: TakenFlagNodes = new Set();
   const gated: GatedSlotSources = {
@@ -356,6 +360,7 @@ function runWorkforce(
     ...released,
     ...firstPosts((w) => !buildsSites(w)),
     ...staffBuildings(world, ctx, seat, force, tally, 'min', gated),
+    ...schoolForSites(world, ctx, seat, force, tally, gated.schooling),
   ];
   const scouting = allocateScout(world, ctx, player, order, scouts, force, builderJob);
   // The road crew comes ahead of the builder reserve, so a seat with road sites always has its roadsters.
@@ -426,6 +431,7 @@ function runWorkforce(
     ...graduateSwitch(world, player),
     ...practiceSwitch(world, ctx, player),
     ...settlementGrantOrders(world, ctx, player),
+    ...parchmentOrders(world, ctx, player),
     ...wild.commands,
     ...fortBuilders,
     ...given,
@@ -673,7 +679,7 @@ function allocateScout(
   const lookouts = scoutingOpen(world, ctx, player) ? lookoutsWanted(world, ctx, player, scouts) : 0;
   const short = scouts.length === 0 || scouts.length < 1 + lookouts;
   if (scoutJob !== null && !held && short && force.any(unwed) && (lookouts > 0 || hasScoutWork())) {
-    const spare = force.take(unwed);
+    const spare = force.take(unwed, postingRank(world, ctx, scoutJob));
     if (spare !== null) commands.push({ kind: 'setJob', entity: spare, jobType: scoutJob });
   }
   for (const [i, scout] of scouts.entries()) {

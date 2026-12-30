@@ -18,7 +18,7 @@ import { nodeManhattan } from '../../../nav/halfcell.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
-import { tradeExperience } from '../../ai-shared/workforce/experience.js';
+import { bestPercent } from '../../ai-shared/workforce/experience.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../context.js';
 import { schoolMethodJob } from '../../orders/education.js';
@@ -49,7 +49,7 @@ const NONE: Enrolment = { kind: 'none' };
  * next baker is schooled rather than another worker promoted out of a running building). A slot of a
  * discovered trade the school teaches is filled by a pupil already in its lesson, counted once, or else
  * by a spare man sent to the nearest standing school with a free seat (its `schoolSize`, counting every
- * order there and this decision's pupils), the man least practised in other trades first. The graduate
+ * order there and this decision's pupils), the least experienced man first. The graduate
  * is posted by the seat's assistant as he leaves (`../workforce/index.ts`), else by the next allocation.
  */
 export class Schooling {
@@ -98,7 +98,7 @@ export class Schooling {
     // A man holding a load waits until he sets it down, since the trade change would drop it.
     const spare = force.take(
       (e) => !world.has(e, Carrying),
-      (e) => -tradeExperience(world, ctx, e),
+      (e) => -bestPercent(world, ctx, e, () => true),
     );
     if (spare === null) return WAIT;
     this.freeSeats.set(school, (this.freeSeats.get(school) ?? 0) - 1);

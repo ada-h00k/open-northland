@@ -1,11 +1,16 @@
-import { DEFENCE_TRACK, type HumanJobExperienceType } from '@open-northland/data';
-import { SettlerProgress } from '../../../components/index.js';
+import type { HumanJobExperienceType } from '@open-northland/data';
+import { learningSlowdownFactor, Settler, SettlerProgress } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
-import { personalFightPoints } from '../../progression/bonus.js';
-import { FIGHT_EXPERIENCE_TYPE, generalTrackFor, trackFor } from '../../progression/experience.js';
-import { jobCanBuild } from '../../settlers/atomics/start.js';
+import {
+  experiencePercentWithPractice,
+  generalTrackFor,
+  practicePercent,
+  practisedPoints,
+  trackFor,
+} from '../../progression/index.js';
+import { experienceMaxPctOf } from '../../readviews/index.js';
 
 /** The track a post of `jobType` trains: the `(job, good)` track when a good is given, else the job's
  *  general one. */
@@ -17,23 +22,8 @@ function postTrack(
   return goodType === undefined ? generalTrackFor(ctx, jobType) : trackFor(ctx, jobType, goodType);
 }
 
-function experienceOn(world: World, e: Entity, track: HumanJobExperienceType | undefined): number {
-  return track === undefined ? 0 : (world.get(e, SettlerProgress).experience.get(track.typeId) ?? 0);
-}
-
-/** The settler's raw experience on the track a post of `jobType` (gathering `goodType`) trains; 0 when
- *  the post trains no track. */
-export function trackExperience(
-  world: World,
-  ctx: SystemContext,
-  e: Entity,
-  jobType: number,
-  goodType?: number,
-): number {
-  return experienceOn(world, e, postTrack(ctx, jobType, goodType));
-}
-
-/** {@link trackExperience} as a rank for {@link SpareForce.take}, with the track resolved once. */
+/** The experience percent of each settler in a post of `jobType` (gathering `goodType`), for ranking the
+ *  men of one trade; 0 when the post trains no track. */
 export function experienceRank(
   world: World,
   ctx: SystemContext,
@@ -41,27 +31,66 @@ export function experienceRank(
   goodType?: number,
 ): (e: Entity) => number {
   const track = postTrack(ctx, jobType, goodType);
-  return (e) => experienceOn(world, e, track);
+  if (track === undefined) return () => 0;
+  return (e) => percentOn(world, ctx, e, track);
 }
 
-/** The settler's raw experience summed over every track but the builder trade's: what the seat would
- *  waste by keeping him on the building sites. Buckets no content track backs (fight, scout) count too,
- *  the personal fight counter by its whole points; the defence counter serves him in any trade, so it does
- *  not. */
-export function tradeExperience(world: World, ctx: SystemContext, e: Entity): number {
+/** The percent the settler's work on `track` reads, his practice and his nation's most included, whatever
+ *  trade he holds now. */
+function percentOn(world: World, ctx: SystemContext, e: Entity, track: HumanJobExperienceType): number {
+  const progress = world.get(e, SettlerProgress);
+  return experiencePercentWithPractice(
+    progress.skill?.get(track.typeId) ?? 0,
+    practicePercent(practisedPoints(progress, track.jobType), learningSlowdownFactor(world)),
+    experienceMaxPctOf(ctx.content, world.get(e, Settler).tribe, track.jobType),
+  );
+}
+
+/**
+ * What a post of `jobType` (gathering `goodType`) makes of a settler's experience: the percent he reads in it
+ * less the percent he leaves unused in the trade he holds now. A builder of many hours so keeps building while
+ * a green man can take the post, and a smith waiting among the builders goes back to a forge first.
+ */
+export function postingRank(
+  world: World,
+  ctx: SystemContext,
+  jobType: number,
+  goodType?: number,
+): (e: Entity) => number {
+  const track = postTrack(ctx, jobType, goodType);
+  const at = experienceRank(world, ctx, jobType, goodType);
+  return (e) => {
+    const held = world.get(e, Settler).jobType;
+    return at(e) - bestPercent(world, ctx, e, (t) => t !== track && t.jobType === held);
+  };
+}
+
+/** What the builder reserve makes of a settler's experience: his builder percent less the best he reads in any
+ *  other trade, which waits for a post while he builds. */
+export function builderRank(world: World, ctx: SystemContext, builderJob: number): (e: Entity) => number {
+  const at = experienceRank(world, ctx, builderJob);
+  return (e) => at(e) - bestPercent(world, ctx, e, (t) => t.jobType !== builderJob);
+}
+
+/** The settler's best percent over the tracks he has worked that `counts` accepts. */
+export function bestPercent(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  counts: (track: HumanJobExperienceType) => boolean,
+): number {
   const tracks = contentIndex(ctx.content).jobExperience;
-  const experience = world.get(e, SettlerProgress).experience;
-  let sum = 0;
-  for (const [trackId, raw] of experience) {
-    if (trackId === DEFENCE_TRACK) continue;
-    if (trackId === FIGHT_EXPERIENCE_TYPE.PERSONAL) {
-      sum += personalFightPoints(experience);
-      continue;
-    }
+  let best = 0;
+  for (const trackId of world.get(e, SettlerProgress).skill?.keys() ?? []) {
     const track = tracks.get(trackId);
-    if (track === undefined || !jobCanBuild(ctx.content, track.jobType)) sum += raw;
+    if (track !== undefined && counts(track)) best = Math.max(best, percentOn(world, ctx, e, track));
   }
-  return sum;
+  return best;
+}
+
+/** The men in the order any trade may take them in: the least experienced first, ascending id on ties. */
+export function greenestFirst(world: World, ctx: SystemContext, men: readonly Entity[]): Entity[] {
+  return byExperience([...men], (e) => -bestPercent(world, ctx, e, () => true));
 }
 
 /** Order `staff` most experienced first by `rank`, ascending entity id on ties, so a cap over the list

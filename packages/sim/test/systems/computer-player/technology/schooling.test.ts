@@ -1,12 +1,14 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  Building,
   noteSettlerProgress,
   Settler,
   SettlerProgress,
   TrainingOrder,
 } from '../../../../src/components/index.js';
 import type { PlayerCommand } from '../../../../src/core/commands/index.js';
+import { fx, ONE } from '../../../../src/core/fixed.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import type { Simulation } from '../../../../src/index.js';
 import { ownedBuildings } from '../../../../src/systems/ai-shared/seat-roster.js';
@@ -131,6 +133,28 @@ describe('technology schooling', () => {
     const next = run();
     expect(lessons(next)).toEqual([]);
     expect(next.some((c) => c.kind === 'assignWorker' && c.entity === farmer)).toBe(false);
+  });
+
+  it.each([
+    ['sends the miller to school once his mill is half built', 1, true],
+    ['sends nobody for a mill just begun', 4, false],
+  ])('%s', (_, partBuilt, sent) => {
+    const { sim, run } = seat();
+    for (const e of [...sim.world.query(Building)])
+      if (sim.world.get(e, Building).buildingType === MILL_TYPE)
+        sim.world.mut(e, Building).built = fx.div(ONE, fx.fromInt(2 * partBuilt));
+    expect(lessons(run()).length > 0).toBe(sent);
+  });
+
+  it('teaches the first mill a new miller and promotes the farmer only for the mill the full school leaves', () => {
+    const { farmer, run } = seat();
+    const first = run();
+    const taught = lessons(first).map((c) => (c.kind === 'learn' ? c.entity : undefined));
+    expect(taught).toHaveLength(1);
+    expect(taught).not.toContain(farmer);
+    const millers = first.filter((c) => c.kind === 'assignWorker' && c.jobPriority[0] === MILLER);
+    expect(millers).toHaveLength(1);
+    expect(millers[0]).toMatchObject({ entity: farmer });
   });
 });
 

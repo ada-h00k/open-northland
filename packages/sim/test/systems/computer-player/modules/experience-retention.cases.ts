@@ -130,7 +130,8 @@ function seatWith(men: number, withHut: boolean, job = BUILDER): Seat {
 }
 
 function grant(seat: Seat, e: Entity, track: number, xp: number): void {
-  seat.sim.world.mut(e, SettlerProgress).experience.set(track, xp);
+  const progress = seat.sim.world.mut(e, SettlerProgress);
+  progress.skill = new Map([...(progress.skill ?? []), [track, xp]]);
 }
 
 function manAt(seat: Seat, index: number): Entity {
@@ -140,7 +141,7 @@ function manAt(seat: Seat, index: number): Entity {
 }
 
 /** Keeping the same men on their trades: experience speeds their work, so the allocator hires the veteran,
- *  keeps him when it cuts a crew, and builds its reserve from the men with the least to lose. */
+ *  keeps him when it cuts a crew, and moves the men with the least to lose. */
 describe('workforce module - experience retention', () => {
   it('posts the veteran mason over a green man ahead of him in the pool', () => {
     // Four builders: the scout takes the first spare in pool order, then the hut's one minimum post.
@@ -150,6 +151,16 @@ describe('workforce module - experience retention', () => {
     const hut = entityOfBuilding(seat.sim, MASON_HUT_TYPE);
     const hires = seat.decide().filter((c) => c.kind === 'assignWorker' && c.building === hut);
     expect(hires).toEqual([{ kind: 'assignWorker', entity: veteran, building: hut, jobPriority: [MASON] }]);
+  });
+
+  it('leaves the practised builder on the sites and posts the green one', () => {
+    const seat = seatWith(4, true);
+    for (const index of [0, 1, 2]) grant(seat, manAt(seat, index), BUILDER_XP_TRACK, VETERAN_XP);
+    const hut = entityOfBuilding(seat.sim, MASON_HUT_TYPE);
+    const hires = seat.decide().filter((c) => c.kind === 'assignWorker' && c.building === hut);
+    expect(hires).toEqual([
+      { kind: 'assignWorker', entity: manAt(seat, 3), building: hut, jobPriority: [MASON] },
+    ]);
   });
 
   it('hands back the green mason and keeps the veteran when the hut cuts its crew', () => {

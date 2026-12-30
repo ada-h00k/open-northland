@@ -9,10 +9,16 @@ import {
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
+import { fx, ONE } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
-import { byExperience, experienceRank, tradeExperience } from '../../ai-shared/workforce/experience.js';
+import {
+  builderRank,
+  byExperience,
+  experienceRank,
+  postingRank,
+} from '../../ai-shared/workforce/experience.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../context.js';
 import { isUnwed } from '../../family/eligibility.js';
@@ -117,7 +123,7 @@ export function builderCap(profile: ComputerProfile, civilians: number, tick: nu
 }
 
 /** Where a gated slot no spare man qualifies for gets its man: a school lesson while a standing school
- *  teaches the trade, else a promotion; an earned-trade workshop's first slot tries the promotion first. */
+ *  teaches the trade, else a promotion. */
 export interface GatedSlotSources {
   readonly schooling: Schooling;
   readonly promotions: Promotions;
@@ -125,14 +131,15 @@ export interface GatedSlotSources {
 
 /**
  * Staff each built workplace and storage toward its plan's tier ({@link buildingStaffing}), where an
- * operator is a non-carrier, non-gatherer slot. Each post goes to the spare man most experienced on the
- * slot trade's general track who qualifies for it (`settlerMeetsNeed`). A slot no spare man qualifies for
- * takes a pupil of the trade's school lesson ({@link Schooling}), counted as filling it until he
- * graduates, or with no school teaching the trade a promotion ({@link Promotions}), which an earned-trade
- * workshop's first slot tries before the school ({@link earnedTradeWorkshop}). Gatherer slots stay
- * open (owner ruling: a gatherer always works a flag in the field, where every building takes from his
- * pile), and a carrier-only workplace (the well, the hive) fills itself, so it needs no staff. Workplaces fill before training buildings and those before storage within a
- * tier, and all tiers advance one shared {@link StaffingTally} because the commands apply only next tick.
+ * operator is a non-carrier, non-gatherer slot. Each post goes to the spare man whose experience it uses
+ * best ({@link postingRank}) among those who qualify for it (`settlerMeetsNeed`). A slot no spare man
+ * qualifies for takes a pupil of the trade's school lesson ({@link Schooling}), counted as filling it until
+ * he graduates (owner ruling: once the school stands, a new man learns the trade and the miller of many
+ * hours stays at his mill), or with no school teaching the trade a promotion ({@link Promotions}). Gatherer
+ * slots stay open (owner ruling: a gatherer always works a flag in the field, where every building takes
+ * from his pile), and a carrier-only workplace (the well, the hive) fills itself, so it needs no staff.
+ * Workplaces fill before training buildings and those before storage within a tier, and all tiers advance
+ * one shared {@link StaffingTally} because the commands apply only next tick.
  */
 export function staffBuildings(
   world: World,
@@ -179,7 +186,7 @@ export function staffBuildings(
         const want = Math.min(slot.count, carrier ? wants.carriers : wants.operators);
         const held =
           (tally.get(building)?.get(slot.jobType) ?? 0) + gated.schooling.promised(building, slot.jobType);
-        const veteranFirst = held < want ? experienceRank(world, ctx, slot.jobType) : undefined;
+        const veteranFirst = held < want ? postingRank(world, ctx, slot.jobType) : undefined;
         const qualifies = (e: Entity): boolean => meetsJob(world, ctx, seat, e, slot.jobType);
         // A spare man already of the slot's trade, as a map's given miller, takes it first, so a building
         // standing at the start is worked at once and no other man is retrained for it.
@@ -191,18 +198,14 @@ export function staffBuildings(
         for (let i = held; i < want; i++) {
           let spare =
             force.take(ofTrade, veteranFirst, unwedFirst) ?? force.take(qualifies, veteranFirst, unwedFirst);
-          // A promotion seats a building's first man of the trade only, so a second post never strips the
-          // predecessor trade a second time. The pottery, the mason hut, the mill and the bakery take the
-          // man who earned their trade ahead of a school lesson (owner ruling: the clay gatherer who earned
-          // the pottery becomes its potter, since the school waits on his bricks, and the farmer who earned
-          // the mill its miller).
-          const promotesFirst = i === 0 && earnedTradeWorkshop(ctx, type);
-          if (spare === null && promotesFirst) spare = gated.promotions.take(slot.jobType);
           if (spare === null) {
             const lesson = gated.schooling.enrol(slot.jobType, building, force);
             if (lesson.kind === 'learn') commands.push(lesson.command);
             if (lesson.kind === 'learn' || lesson.kind === 'promised') continue;
-            if (lesson.kind === 'none' && i === 0 && !promotesFirst)
+            // A promotion seats a building's first man of the trade only, so a second post never strips the
+            // predecessor trade a second time. The pottery, the mason hut, the mill and the bakery take him
+            // while the school is full or nobody is spare for it, since the town waits on their first hands.
+            if (i === 0 && (lesson.kind === 'none' || earnedTradeWorkshop(ctx, type)))
               spare = gated.promotions.take(slot.jobType);
           }
           if (spare === null) {
@@ -214,6 +217,37 @@ export function staffBuildings(
         }
       }
     }
+  }
+  return commands;
+}
+
+/** How far a workshop's site has risen when its craftsman goes to school (authored): a lesson takes two to
+ *  three minutes with the walks, and the second half of a site no less. */
+const LESSON_FROM_BUILT = fx.div(ONE, fx.fromInt(2));
+
+/** The lessons of the first craftsmen of the seat's workshop sites, so that each is there when his workshop
+ *  stands. A site whose trade a spare man has earned already waits for him instead. */
+export function schoolForSites(
+  world: World,
+  ctx: SystemContext,
+  seat: SeatStaffing,
+  force: SpareForce,
+  tally: StaffingTally,
+  schooling: Schooling,
+): PlayerCommand[] {
+  const commands: PlayerCommand[] = [];
+  for (const site of seat.owned) {
+    const { built, buildingType } = world.get(site, Building);
+    if (isBuilt(world, site) || built < LESSON_FROM_BUILT) continue;
+    const type = contentIndex(ctx.content).buildings.get(buildingType);
+    if (type?.kind !== 'workplace') continue;
+    const held = heldAt(ctx, tally, site, type);
+    if (held.operators > 0 || (buildingStaffing(world, ctx, seat, site, type, held)?.operatorMin ?? 0) === 0)
+      continue;
+    const { jobType } = type.workers.find((slot) => isOperatorSlot(ctx, type, slot.jobType)) ?? {};
+    if (jobType === undefined || force.any((e) => meetsJob(world, ctx, seat, e, jobType))) continue;
+    const lesson = schooling.enrol(jobType, site, force);
+    if (lesson.kind === 'learn') commands.push(lesson.command);
   }
   return commands;
 }
@@ -455,9 +489,9 @@ function releaseSurplus(
 /**
  * Claim up to `cap` pool men as builders, existing builders first so the crew does not churn. Claiming
  * rather than posting leaves the later tiers only the surplus beyond the reserve; the cap is one-way and
- * never demotes a man. Among the existing builders and again among the fresh men, the reserve takes the
- * least experienced in other trades first ({@link tradeExperience}), so a released veteran waiting in the
- * pool as a builder stays free for his trade's next post. `reserved` lists the claimed men in claim order.
+ * never demotes a man. Among the existing builders and again among the fresh men, the reserve takes the best
+ * builders with the least of another trade to waste first, so a released veteran waiting in the pool as a
+ * builder stays free for his trade's next post. `reserved` lists the claimed men in claim order.
  */
 export function reserveBuilders(
   world: World,
@@ -469,14 +503,14 @@ export function reserveBuilders(
   const reserved: Entity[] = [];
   if (builderJob === null) return { commands: [], reserved };
   const commands: PlayerCommand[] = [];
-  const greenFirst = (e: Entity): number => -tradeExperience(world, ctx, e);
+  const builderFirst = builderRank(world, ctx, builderJob);
   while (reserved.length < cap) {
-    const keep = force.take((e) => world.get(e, Settler).jobType === builderJob, greenFirst);
+    const keep = force.take((e) => world.get(e, Settler).jobType === builderJob, builderFirst);
     if (keep === null) break;
     reserved.push(keep);
   }
   while (reserved.length < cap) {
-    const spare = force.take(undefined, greenFirst);
+    const spare = force.take(undefined, builderFirst);
     if (spare === null) break;
     commands.push({ kind: 'setJob', entity: spare, jobType: builderJob });
     reserved.push(spare);
