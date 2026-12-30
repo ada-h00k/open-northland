@@ -1,10 +1,5 @@
 import { BUILDING_KIND, type BuildingType, type ContentSet } from '@open-northland/data';
-import {
-  Building,
-  type GoodsLine,
-  UnderConstruction,
-  Upgrading,
-} from '../../../../components/index.js';
+import { Building, type GoodsLine, UnderConstruction, Upgrading } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
