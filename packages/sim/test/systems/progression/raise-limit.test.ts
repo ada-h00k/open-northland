@@ -1,4 +1,4 @@
-import { type ContentSet, parseContentSet } from '@open-northland/data';
+import { type ContentSet, FIGHT_EXPERIENCE_FULL, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { CIVILIST_JOB } from '../../../src/core/content-index/jobs.js';
 import { experiencePercent } from '../../../src/systems/progression/bonus.js';
@@ -76,11 +76,17 @@ describe("the assistant's experience limit", () => {
     });
     expect(under(fighter(79), 80)).toBe(true);
     expect(under(fighter(80), 80)).toBe(false);
-    expect(under(fighter(99), FULL_PCT)).toBe(true);
-    expect(under(fighter(100), FULL_PCT)).toBe(false);
   });
 
-  it('at 100 lets a nation that reads more learn on to its own most', () => {
+  it('at 100 stops nobody, whatever he has learned', () => {
+    const veteran = new Map([[FIGHT_EXPERIENCE_TYPE.PERSONAL, fightUnitsOfPoints(FIGHT_EXPERIENCE_FULL)]]);
+    const master = { progress: skilled(CARPENTER_TRACK, EXPERIENCE_MASTERY_XP) };
+    expect(under(master, FULL_PCT)).toBe(true);
+    expect(under(master, FULL_PCT - 1)).toBe(false);
+    expect(under({ jobType: SOLDIER, progress: { experience: veteran } }, FULL_PCT)).toBe(true);
+  });
+
+  it('reads a nation that learns past 100 by its own percent', () => {
     const base = testContent();
     const content = parseContentSet(
       withLooks({
@@ -92,12 +98,9 @@ describe("the assistant's experience limit", () => {
         ),
       }),
     );
-    const nearlyThere = { progress: skilled(CARPENTER_TRACK, EXPERIENCE_MASTERY_XP - 1) };
-    expect(experiencePercent(EXPERIENCE_MASTERY_XP - 1, MASTER_NATION_PCT)).toBeGreaterThan(FULL_PCT);
-    expect(under(nearlyThere, FULL_PCT, content)).toBe(true);
-    expect(under(nearlyThere, FULL_PCT - 1, content)).toBe(false);
-    const master = { progress: skilled(CARPENTER_TRACK, EXPERIENCE_MASTERY_XP) };
-    expect(under(master, FULL_PCT, content)).toBe(false);
+    const at = { progress: skilled(CARPENTER_TRACK, xpFor(80)) };
+    expect(under(at, 90)).toBe(true);
+    expect(under(at, 90, content)).toBe(false);
   });
 
   it('knows no limit for a man without a trade', () => {

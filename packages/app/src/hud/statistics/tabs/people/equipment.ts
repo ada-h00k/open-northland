@@ -43,13 +43,15 @@ const SOCIABLE: ReadonlySet<ResidentKind> = new Set(['worker', 'civilian']);
 /** Whether an item does something for a person. */
 type Helps = (person: SeatPerson) => boolean;
 
-/** What a carried good does, one field an effect; the fields left out say how it is held and used up, and
- *  `restorePct` is told apart by the bar it fills. */
+/** What a carried good does, one field an effect; the fields left out say how it is held and used up,
+ *  `fullExperienceBonusPct` comes only with `experienceGainPct`, and `restorePct` is told apart by the bar it
+ *  fills. */
 type CarriedEffect = Exclude<
   keyof EquipClass,
   | 'category'
   | 'formedFrom'
   | 'formsFromOpened'
+  | 'fullExperienceBonusPct'
   | 'productionBonusPct'
   | 'restorePct'
   | 'setsDownAs'

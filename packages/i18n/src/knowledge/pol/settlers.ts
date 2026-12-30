@@ -678,7 +678,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:parchment|Pergamin]]',
                 'wyłączony',
-                'Cywile, Pracownicy (bez Zwiadowców), Żołnierze; Pracownicy i Żołnierze tylko poniżej {{assistant.experienceLimit}}% doświadczenia, tę granicę można zmienić',
+                'Cywile, Pracownicy (bez Zwiadowców), Żołnierze; Pracownikom i Żołnierzom można ustawić limit doświadczenia',
               ],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               ['[[good:potion_agility|Mikstura Zwinności]]', 'wyłączony', 'Żołnierze walczący wręcz'],

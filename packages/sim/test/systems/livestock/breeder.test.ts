@@ -4,6 +4,7 @@ import {
   Carrying,
   CurrentAtomic,
   DraughtAnimal,
+  Equipment,
   FarmAnimal,
   Health,
   MoveGoal,
@@ -29,6 +30,8 @@ import {
   ANIMAL_ADULT_AGE_TICKS,
   cleanupSystem,
   EXPERIENCE_MASTERY_XP,
+  grantProductionExperience,
+  grantWorkExperience,
   livestockGrowthSystem,
   livestockSummonSystem,
   MASTERY_BONUS_TENTHS,
@@ -36,9 +39,11 @@ import {
   plannerSystem,
   productionSystem,
   recountHerdRows,
+  WHOLE_WORK,
 } from '../../../src/systems/index.js';
 import { isInside } from '../../../src/systems/settlers/indoors.js';
 import { retribeHouse } from '../../fixtures/buildings.js';
+import { carryParchment, withParchment } from '../../fixtures/content/parchment.js';
 import { nextTickCtxOf } from '../../fixtures/context.js';
 import { setTrackXp } from '../../fixtures/skill.js';
 import { grassCellMap, waterColumnMap } from '../../fixtures/terrain.js';
@@ -556,6 +561,19 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     const CUTS_BELOW_CAPACITY = 2;
     const masterCutTenths = OUTPUT_TENTHS_PER_UNIT + MASTERY_BONUS_TENTHS;
     expect(stock.get(MEAT)).toBe((CUTS_BELOW_CAPACITY * masterCutTenths) / OUTPUT_TENTHS_PER_UNIT);
+  });
+
+  it('wears a full breeder’s parchment by the slaughter it adds wares to, not by the calf', () => {
+    const sim = livestockSimOf(withParchment(livestockContent(), 1000, 20));
+    const { breeder } = farmWithBreeder(sim);
+    setTrackXp(sim.world, breeder, BREEDER_TRACK, EXPERIENCE_MASTERY_XP);
+    carryParchment(sim, breeder);
+    const used = () => sim.world.get(breeder, Equipment).misc[0]?.degreeOfUse ?? 0;
+    const crew = { kind: 'staffed', operators: [breeder] } as const;
+    grantProductionExperience(sim.world, ctxOf(sim), [{ product: COW_GOOD, share: WHOLE_WORK }], crew);
+    expect(used()).toBe(0);
+    grantWorkExperience(sim.world, ctxOf(sim), breeder, COW_GOOD, 1); // as the slaughter clip ends
+    expect(used()).toBeGreaterThan(0);
   });
 
   it('scales the ware and the skill in it by the nation, and keeps the tenths for the next slaughter', () => {

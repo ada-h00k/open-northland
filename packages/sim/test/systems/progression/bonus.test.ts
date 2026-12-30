@@ -6,8 +6,10 @@ import {
   EXPERIENCE_MASTERY_XP,
   experiencePercent,
   jobExperiencePercent,
+  raisedPiecesPct,
 } from '../../../src/systems/progression/index.js';
 import { withNationTraits } from '../../fixtures/content/nation.js';
+import { carryParchment, withParchment } from '../../fixtures/content/parchment.js';
 import { testContent } from '../../fixtures/content.js';
 import { setTrackXp } from '../../fixtures/skill.js';
 import { CARPENTER, ctxOf, PLANK, sawmill } from '../economy/production/system/support.js';
@@ -54,5 +56,21 @@ describe('jobExperiencePercent', () => {
     expect(sim.world.get(worker, SettlerProgress).experience.get(CARPENTER_GENERAL_TRACK)).toBe(
       EXPERIENCE_MASTERY_XP,
     );
+  });
+});
+
+describe('raisedPiecesPct', () => {
+  it('pays only one who carries a parchment and reads the most of his nation', () => {
+    const BONUS_PCT = 20;
+    const sim = new Simulation({ seed: 1, content: withParchment(raisedCarpenterContent(), 100, BONUS_PCT) });
+    const { worker } = sawmill(sim, []);
+    if (worker === null) throw new Error('staffed sawmill should have a worker');
+    const paid = () => raisedPiecesPct(sim.world, ctxOf(sim), worker, PLANK);
+    setTrackXp(sim.world, worker, CARPENTER_GENERAL_TRACK, EXPERIENCE_MASTERY_XP);
+    expect(paid()).toBe(0);
+    carryParchment(sim, worker);
+    expect(paid()).toBe(BONUS_PCT);
+    setTrackXp(sim.world, worker, CARPENTER_GENERAL_TRACK, EXPERIENCE_MASTERY_XP - 1);
+    expect(paid()).toBe(0);
   });
 });

@@ -33,7 +33,7 @@ import {
 } from '../stores/index.js';
 import { type WorkshopWorkforce, workshopWorkforce } from '../stores/workshop-workforce.js';
 import { type ClaimProbe, FREE_SEAT, productionAssignmentsInto } from './production/assignments.js';
-import { accrueBonusOutput } from './production/bonus-output.js';
+import { accrueBonusOutput, raisedPctOf } from './production/bonus-output.js';
 import { depositCycleOutput, startFirstStartable } from './production/cycles.js';
 import { crewOffRoute, NEVER_DUE, type ProductionDormancy, watchProduction } from './production/dormancy.js';
 import { incomingRecipeReservations, recipeInputUnits } from './production/reservations.js';
@@ -282,9 +282,11 @@ function finishBatches(
   }
   countCompletedCycles(world, building, done);
   const batches = done.map((cycle) => completedBatch(ctx, cycle, recipes));
+  // Before the grant, so the work that wears a raise out is still paid for it.
+  const raisedPct = raisedPctOf(world, ctx, done, operators);
   grantProductionExperience(world, ctx, batches, operators);
   // After the grant, so the batch that just finished already counts toward its own bonus tenths.
-  accrueBonusOutput(world, ctx, building, done, operators, recipes);
+  accrueBonusOutput(world, ctx, building, done, operators, recipes, raisedPct);
   if (prod.cycles.length === 0) world.remove(building, Production);
 }
 

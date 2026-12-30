@@ -148,7 +148,9 @@ each deal, a priest from a blessing, from oil he brings to his temple and from a
 trains the personal fight counter up to 50 points only.
 
 A carried experience raise (the parchment) doubles what each work teaches and wears by what it added: its
-rated uses are raw XP of skill, 4000 for 40 whole works, and a fight unit spends 6 of them.
+rated uses are raw XP of skill, 5000 for 50 whole works, and a fight unit spends 6 of them. Where a trade
+already reads its most, a carried raise adds a fifth of a piece to each one made or gathered instead, and wears
+by what the work would have taught. A work that makes no pieces then leaves it unworn.
 
 A tool wears one of its rated uses per workshop cycle, gathering stroke, cast, build swing or
 watering. A track record without `experiencefactor` loads as 100 and without `baserepeatcounter` as 10

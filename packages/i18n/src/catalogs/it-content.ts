@@ -164,7 +164,7 @@ export const itContent = {
     catapult_byzantine:
       'I Bizantini la costruiscono al posto della Catapulta comune. Si muove più veloce e colpisce più forte, e le sue pietre infuocate lasciano il fuoco sul terreno.',
     parchment:
-      "La Pergamena la fa il Sarto con il cuoio, proprio come le scarpe: già nella prima Bottega del sarto e senza esperienza. Chi la porta guadagna più esperienza da ogni lavoro del suo mestiere e da ogni combattimento finché non si consuma. Si consuma con quello che ha insegnato, di solito in mezz'ora o un'ora di lavoro. L'addestramento a monete e le lezioni a scuola non contano.",
+      "La Pergamena la fa il Sarto con il cuoio, proprio come le scarpe: già nella prima Bottega del sarto e senza esperienza. Chi la porta guadagna più esperienza da ogni lavoro del suo mestiere e da ogni combattimento finché non si consuma. Si consuma con quello che ha insegnato, di solito in mezz'ora o anche più di un'ora di lavoro. A piena esperienza aggiunge invece una parte di pezzo per ogni pezzo prodotto o raccolto. L'addestramento a monete e le lezioni a scuola non contano.",
     balm_heal:
       "Il balsamo curativo lo prepara solo il druido egizio, nella grande capanna dell'alchimista, con acqua ed erbe. Chi lo porta se ne spalma un po' da solo quando una ferita gli fa scendere la salute sotto una soglia. Non cura subito: la salute torna piano per un certo tempo, e una pozione di guarigione agisce più in fretta.",
     potion_berserker:

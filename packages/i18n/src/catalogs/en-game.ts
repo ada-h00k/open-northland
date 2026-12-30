@@ -1274,6 +1274,7 @@ export const enGame = {
       shots: '{count} shots',
       mend: 'Heals {pct}% health over {seconds} s',
       experienceGain: 'Work and combat experience ×{times}',
+      fullExperienceBonus: 'At full experience +{amount} of a piece for each one made or gathered',
       applications: '{count} uses',
       lasting: 'Never wears out',
       portions: '{count} portions',
@@ -1838,7 +1839,7 @@ export const enGame = {
       },
       experienceLimit: {
         label: 'Experience limit',
-        tip: 'A worker or soldier with this much experience gets no more Parchment. At 100 everyone who can still learn gets one.',
+        tip: 'A worker or soldier with this much experience gets no more Parchment. At 100 everyone gets one.',
       },
       draughtLine: {
         label: 'Weapon',

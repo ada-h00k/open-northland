@@ -579,6 +579,10 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   }),
   'parchment.works': whole(parchmentWorks),
   'parchment.fight': whole(parchmentFightPoints),
+  'parchment.pieces': oneDecimal((base) => {
+    const pct = equipOf(base, PARCHMENT)?.fullExperienceBonusPct;
+    return pct === undefined ? undefined : pct / PERCENT;
+  }),
   'parchment.leather': whole((base) => recipeAmountOf(base, PARCHMENT, 'leather')),
   'school.seats': whole((base) => buildingOf(base, 'school')?.schoolSize),
   'practice.session': whole(systems.PRACTICE_SESSION_PCT),

@@ -19,6 +19,7 @@ import {
 } from '../../../../../src/systems/settlers/atomics/effects/goods/harvest.js';
 import { resourceOfGoodAtNode } from '../../../../../src/systems/spatial/resources.js';
 import { withNationTraits } from '../../../../fixtures/content/nation.js';
+import { carryParchment, withParchment } from '../../../../fixtures/content/parchment.js';
 import { testContent } from '../../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../../fixtures/context.js';
 import { settlerAt } from '../../../../fixtures/settler.js';
@@ -154,6 +155,18 @@ describe('atomicSystem - hunter kill leaves a harvestable carcass (spawnCarcasse
     startAtomic(sim, hunter, { kind: 'attack', target: cow, damage: 100 }, 1, 81);
     atomicSystem(sim.world, nextTickCtxOf(sim));
     expect(plucks(sim)).toHaveLength(6);
+  });
+
+  it('a parchment carried at full experience adds its part of the body to his kills', () => {
+    const content = withParchment(testContent(), 10_000, 50);
+    const sim = new Simulation({ seed: 1, content, map: grassCellMap(5, 2) });
+    const hunter = combatant(sim, VIKING, HUNTER, 0, 0);
+    sim.world.mut(hunter, SettlerProgress).skill = new Map([[HUNTER_GENERAL_TRACK, EXPERIENCE_MASTERY_XP]]);
+    carryParchment(sim, hunter);
+    const cow = prey(sim, COW, 3, 0, 20);
+    startAtomic(sim, hunter, { kind: 'attack', target: cow, damage: 100 }, 1, 81);
+    atomicSystem(sim.world, nextTickCtxOf(sim));
+    expect(plucks(sim)).toHaveLength(8);
   });
 
   it('keeps the part of a piece his skill leaves over for the next body', () => {

@@ -16,6 +16,7 @@ import {
 import { wearStepOf } from '../../../../../src/systems/equipment/index.js';
 import {
   EXPERIENCE_MASTERY_WORKS,
+  EXPERIENCE_MASTERY_XP,
   EXPERIENCE_XP_PER_WORK,
   experienceBonusTenths,
   experiencePercent,
@@ -23,6 +24,7 @@ import {
   recipesByProductOf,
   toolBonusTenths,
 } from '../../../../../src/systems/index.js';
+import { carryParchment, withParchment } from '../../../../fixtures/content/parchment.js';
 import { testContent } from '../../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../../fixtures/context.js';
 import { setTrackXp } from '../../../../fixtures/skill.js';
@@ -141,5 +143,49 @@ describe('productionSystem credits a worn tool additively and wears it per cycle
     );
     expect(sim.world.get(mill, ProductionBonus).remainders.get(PLANK)).toBe(credit % OUTPUT_TENTHS_PER_UNIT);
     expect(sim.world.get(worker, Equipment).tool?.degreeOfUse).toBe(fx.fromInt(0)); // no wear
+  });
+});
+
+describe('productionSystem credits a parchment carried at full experience', () => {
+  it('adds its tenths to a ware of a slaughter', () => {
+    const sim = new Simulation({ seed: 1, content: withParchment(testContent(), 1000, 20) });
+    const { mill, worker } = sawmill(sim, []);
+    if (worker === null) throw new Error('staffed sawmill should have a worker');
+    setTrackXp(sim.world, worker, CARPENTER_GENERAL_TRACK, EXPERIENCE_MASTERY_XP);
+    const shelved = (): number => {
+      shelveSlaughterWare(sim.world, ctxOf(sim), mill, worker, PLANK);
+      const whole = sim.world.get(mill, Stockpile).amounts.get(PLANK) ?? 0;
+      return (
+        whole * OUTPUT_TENTHS_PER_UNIT + (sim.world.tryGet(mill, ProductionBonus)?.remainders.get(PLANK) ?? 0)
+      );
+    };
+    const bare = shelved();
+    carryParchment(sim, worker);
+    expect(shelved() - bare).toBe(bare + 2);
+  });
+
+  it('adds its tenths to every batch it wears by, the one that spends it included', () => {
+    const BATCHES = 2;
+    const sim = new Simulation({
+      seed: 1,
+      content: withParchment(testContent(), BATCHES * SKILL_PER_BATCH, 20),
+    });
+    const { mill, worker } = sawmill(sim, [[WOOD, BATCHES + 1]]);
+    if (worker === null) throw new Error('staffed sawmill should have a worker');
+    setTrackXp(sim.world, worker, CARPENTER_GENERAL_TRACK, EXPERIENCE_MASTERY_XP);
+    carryParchment(sim, worker);
+    const MASTER_TENTHS = OUTPUT_TENTHS_PER_UNIT + experienceBonusTenths(100);
+    const PARCHMENT_TENTHS = 2;
+    const made = (): number =>
+      (sim.world.get(mill, Stockpile).amounts.get(PLANK) ?? 0) * OUTPUT_TENTHS_PER_UNIT +
+      (sim.world.tryGet(mill, ProductionBonus)?.remainders.get(PLANK) ?? 0);
+    const seen = new Set<number>();
+    for (let t = 0; t <= (BATCHES + 1) * (CYCLE_TICKS + 1); t++) {
+      productionSystem(sim.world, nextTickCtxOf(sim));
+      seen.add(made());
+    }
+    const paid = MASTER_TENTHS + PARCHMENT_TENTHS;
+    expect([...seen]).toEqual([0, paid, 2 * paid, 2 * paid + MASTER_TENTHS]);
+    expect(sim.world.get(worker, Equipment).misc[0]).toBeNull();
   });
 });

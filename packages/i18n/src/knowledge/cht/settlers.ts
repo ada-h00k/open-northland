@@ -616,7 +616,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:parchment|羊皮紙]]',
                 '關',
-                '平民、工人（不含偵察兵）、士兵；工人和士兵的經驗須低於{{assistant.experienceLimit}}%，此上限可更改',
+                '平民、工人（不含偵察兵）、士兵；可為工人和士兵設定經驗上限',
               ],
               ['[[good:potion_berserker|狂戰士藥劑]]', '關', '近戰士兵'],
               ['[[good:potion_agility|敏捷藥水]]', '關', '近戰士兵'],

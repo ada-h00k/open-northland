@@ -1254,6 +1254,7 @@ export const plGame = {
       shots: 'Strzał: {count}',
       mend: 'Leczy {pct}% zdrowia w ciągu {seconds} s',
       experienceGain: 'Doświadczenie z pracy i walki ×{times}',
+      fullExperienceBonus: 'Przy pełnym doświadczeniu +{amount} sztuki do każdej zrobionej lub zebranej',
       applications: 'Użyć: {count}',
       lasting: 'Nie zużywa się',
       portions: 'Porcji: {count}',
@@ -1817,7 +1818,7 @@ export const plGame = {
       },
       experienceLimit: {
         label: 'Limit doświadczenia',
-        tip: 'Pracownik lub żołnierz z takim doświadczeniem nie dostaje już Pergaminu. Przy 100 dostaje go każdy, kto może się jeszcze czegoś nauczyć.',
+        tip: 'Pracownik lub żołnierz z takim doświadczeniem nie dostaje już Pergaminu. Przy 100 dostaje go każdy.',
       },
       draughtLine: {
         label: 'Broń',

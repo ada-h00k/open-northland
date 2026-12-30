@@ -1358,6 +1358,7 @@ export const deGame = {
       shots: 'Schüsse: {count}',
       mend: 'Heilt {pct}% Gesundheit über {seconds} s',
       experienceGain: 'Arbeits- und Kampferfahrung ×{times}',
+      fullExperienceBonus: 'Bei voller Erfahrung +{amount} Stück zu jedem gefertigten oder gesammelten',
       applications: 'Anwendungen: {count}',
       lasting: 'Nutzt sich nie ab',
       portions: 'Portionen: {count}',
@@ -1957,7 +1958,7 @@ export const deGame = {
       },
       experienceLimit: {
         label: 'Erfahrungsgrenze',
-        tip: 'Ein Arbeiter oder Soldat mit so viel Erfahrung bekommt kein Pergament mehr. Bei 100 bekommt es jeder, der noch etwas lernen kann.',
+        tip: 'Ein Arbeiter oder Soldat mit so viel Erfahrung bekommt kein Pergament mehr. Bei 100 bekommt es jeder.',
       },
       draughtLine: {
         label: 'Waffe',

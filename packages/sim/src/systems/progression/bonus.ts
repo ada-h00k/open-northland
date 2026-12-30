@@ -2,6 +2,7 @@ import { DEFENCE_TRACK, type HumanJobExperienceType } from '@open-northland/data
 import { learningSlowdownFactor, Settler, SettlerProgress } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
+import { carriedExperienceRaise } from '../equipment/experience-raise.js';
 import { personJobOf } from '../readviews/people/stage.js';
 import { experienceMaxPctOf } from '../readviews/tribes/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
@@ -72,6 +73,24 @@ export function jobExperiencePercent(
   const skill = workSkillOf(world, ctx, worker, goodType);
   if (skill === null) return 0;
   return experiencePercentWithPractice(skill.xp, skill.practicePct, skill.maxPct);
+}
+
+/**
+ * What the experience raise `worker` carries (the parchment) adds to each piece of `goodType` he makes, in whole
+ * percent of the piece, once he reads the most his nation does for the work, his practice included; 0 below that. `goodType` picks the track as for {@link jobExperiencePercent}. Our rule.
+ */
+export function raisedPiecesPct(
+  world: World,
+  ctx: SystemContext,
+  worker: Entity,
+  goodType: number | null,
+): number {
+  const raise = carriedExperienceRaise(world, ctx.content, worker);
+  if (raise === undefined || raise.fullBonusPct === 0) return 0;
+  const skill = workSkillOf(world, ctx, worker, goodType);
+  if (skill === null) return 0;
+  const percent = experiencePercentWithPractice(skill.xp, skill.practicePct, skill.maxPct);
+  return percent >= skill.maxPct ? raise.fullBonusPct : 0;
 }
 
 /** The experience percent of `person` in the trade he holds, off its general track: what a carrier's lifts, a

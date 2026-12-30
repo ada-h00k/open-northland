@@ -181,6 +181,13 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
       ? []
       : [formatMessage(text.mend, { pct: equip.mend.healthMaxPct, seconds: equip.mend.seconds })]),
     ...factor(text.experienceGain, equip.experienceGainPct),
+    ...(equip.fullExperienceBonusPct === undefined
+      ? []
+      : [
+          formatMessage(text.fullExperienceBonus, {
+            amount: numberTextOfFactor(equip.fullExperienceBonusPct / PERCENT),
+          }),
+        ]),
     ...factor(text.dealt, equip.damageDealtPct),
     ...factor(text.taken, equip.damageTakenPct),
     ...(criticalHit === undefined

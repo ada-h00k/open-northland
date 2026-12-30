@@ -31,9 +31,8 @@ export interface RaiseTaker {
 /**
  * Whether `taker` has less experience than `limitPct`, so the assistant still hands him a good that raises
  * it. A fighter is read by his fight experience, a worker by his trade's percent as his panel shows it: the
- * best of its tracks, less those of goods he is set not to gather. The top limit stops a worker only at the
- * most his nation reads, which may be above 100. A man without a trade has no limit, as his next trade is
- * not known. Our rule.
+ * best of its tracks, less those of goods he is set not to gather. The top limit stops nobody, as a raise still
+ * adds pieces at full experience. A man without a trade has no limit, as his next trade is not known. Our rule.
  */
 export function underExperienceLimit(
   content: ContentSet,
@@ -42,19 +41,18 @@ export function underExperienceLimit(
   learningSlowdown: number,
 ): boolean {
   const { tribe, jobType, progress, counters } = taker;
-  if (jobType === CIVILIST_JOB) return true;
+  if (limitPct >= ASSISTANT_EXPERIENCE_LIMIT_MAX || jobType === CIVILIST_JOB) return true;
   if (isFighterJob(content, jobType)) {
     return personalFightUnits(progress.experience) * PERCENT < limitPct * FIGHT_EXPERIENCE_FULL_UNITS;
   }
   const most = experienceMaxPctOf(content, tribe, jobType);
-  const limit = limitPct >= ASSISTANT_EXPERIENCE_LIMIT_MAX ? most : limitPct;
   const practicePct = practicePercent(practisedPoints(progress, jobType), learningSlowdown);
   for (const track of content.jobExperience) {
     if (track.jobType !== jobType) continue;
     const { goodTypes } = track;
     if (goodTypes.length > 0 && goodTypes.every((good) => productionCountOf(counters, good) < 1)) continue;
     const xp = progress.skill?.get(track.typeId) ?? 0;
-    if (experiencePercentWithPractice(xp, practicePct, most) >= limit) return false;
+    if (experiencePercentWithPractice(xp, practicePct, most) >= limitPct) return false;
   }
   return true;
 }

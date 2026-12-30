@@ -44,6 +44,7 @@ import { assignWorker, setProductionCount, unassignWorker } from '../../../src/s
 import { CATCH_SIGHT_NODES, FogState } from '../../../src/systems/vision/index.js';
 import { placing, standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
+import { carryParchment, withParchment } from '../../fixtures/content/parchment.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { setTrackXp } from '../../fixtures/skill.js';
@@ -94,8 +95,11 @@ function fishingContent(): ContentSet {
 }
 
 /** A fisher on the shore of a swarm of `count` fish. */
-function fisherBySwarm(count: number): { sim: Simulation; swarm: Entity; fisher: Entity } {
-  const sim = new Simulation({ seed: 4, content: fishingContent(), map: grassNodeMap(12, 6) });
+function fisherBySwarm(
+  count: number,
+  content = fishingContent(),
+): { sim: Simulation; swarm: Entity; fisher: Entity } {
+  const sim = new Simulation({ seed: 4, content, map: grassNodeMap(12, 6) });
   const terrain = sim.terrain;
   if (terrain === undefined) throw new Error('test needs terrain');
   const [swarm] = addFishSwarms(sim.world, terrain, [{ hx: 5, hy: 3, count }]);
@@ -427,6 +431,16 @@ describe('fishing', () => {
     }
     expect(steps).toEqual(['caught, 0 on the shore', 'caught, 1 on the shore', 'fetched']);
     expect(landed()).toBe(CATCHES - 2);
+  });
+
+  it('lands the second fish with every catch once a parchment adds the other half', () => {
+    const { sim, fisher } = fisherBySwarm(2, withParchment(fishingContent(), 10_000, 50));
+    setTrackXp(sim.world, fisher, 900, EXPERIENCE_MASTERY_XP);
+    carryParchment(sim, fisher);
+    for (let tick = 0; tick < 2_000 && !sim.world.has(fisher, Carrying); tick++) sim.step();
+    const [pile] = sim.world.query(Stockpile, HarvestedBy);
+    if (pile === undefined) throw new Error('no second fish on the shore');
+    expect(sim.world.get(pile, Stockpile).amounts.get(FOOD)).toBe(1);
   });
 
   it('counts the second fish off his counter, and fetches it with the counter spent', () => {

@@ -8,6 +8,8 @@ const SINGLE_USE = 1;
 const CLAUSE_SEPARATOR = ' · ';
 /** Decimals a relief's minutes show at most. */
 const MINUTE_DIGITS = 1;
+/** Decimals a part of a piece shows at most. */
+const PIECE_DIGITS = 1;
 const SECONDS_PER_MINUTE = 60;
 
 interface EffectLines {
@@ -155,6 +157,10 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   }
   if (equip.experienceGainPct !== undefined) {
     parts.push(formatMessage(copy.experienceGain, { times: equip.experienceGainPct / WHOLE_PCT }));
+  }
+  if (equip.fullExperienceBonusPct !== undefined) {
+    const amount = formatNumber(equip.fullExperienceBonusPct / WHOLE_PCT, PIECE_DIGITS);
+    parts.push(formatMessage(copy.fullExperienceBonus, { amount }));
   }
   if (parts.length === 0) return '';
   const uses = countedUsesOf(equip);

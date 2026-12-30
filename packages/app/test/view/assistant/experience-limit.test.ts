@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { assistantExperienceLimitSeam } from '../../../src/view/assistant/experience-limit.js';
 
 const SEAT = 2;
-const DEFAULT_LIMIT = 90;
+const DEFAULT_LIMIT = 100;
 
 describe('assistantExperienceLimitSeam', () => {
   it("reads the seat's limit and orders a new one, refused without a seat or a right to order", () => {

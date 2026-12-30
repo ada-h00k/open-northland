@@ -32,6 +32,7 @@ import {
   fightExperiencePctOf,
   isHeroJob,
   isTraderJob,
+  livestockTribeOfGood,
   personJobOf,
 } from '../readviews/index.js';
 import { recordSkillEarned } from '../statistics/experience.js';
@@ -155,17 +156,20 @@ export function grantWorkExperience(
   goodType: number,
   units: number,
   share: WorkShare = WHOLE_WORK,
+  makesPieces = true,
 ): void {
   if (units <= 0) return;
   const job = personJobOf(world, ctx.content, settler);
   if (job === null) return;
   const track = trackFor(ctx, job, goodType);
-  if (track !== undefined) accrueWork(world, ctx, settler, track, units, share);
+  if (track !== undefined) accrueWork(world, ctx, settler, track, units, share, makesPieces);
 }
 
 /**
  * One work's `units` repeats on its `track` and their `share` of skill, both at the percent a carried
- * raise gives (the parchment's {@link carriedExperienceRaise}), which wears by the skill it added.
+ * raise gives (the parchment's {@link carriedExperienceRaise}), which wears by the skill it added. A work that
+ * `makesPieces` at full skill, where the raise pays in pieces (`raisedPiecesPct`), wears it by the skill it would
+ * have added.
  */
 function accrueWork(
   world: World,
@@ -174,13 +178,21 @@ function accrueWork(
   track: HumanJobExperienceType,
   units: number,
   share: WorkShare,
+  makesPieces: boolean,
 ): void {
   const raise = carriedExperienceRaise(world, ctx.content, settler);
   const pct = raise?.pct ?? PERCENT;
+  const paysPieces = makesPieces && raise !== undefined && raise.fullBonusPct > 0;
+  const full = paysPieces && skillOn(world, settler, track) >= EXPERIENCE_MASTERY_XP;
   accrueTrack(world, settler, track, units, pct);
   const worked = sharedXp(track.experienceFactor * units, share);
   const raised = teachSkill(world, ctx, settler, track, worked, pct);
-  if (raise !== undefined) spendExperienceRaise(world, settler, raise, raised);
+  if (raise === undefined) return;
+  spendExperienceRaise(world, settler, raise, full ? raisedExperience(worked, pct) - worked : raised);
+}
+
+function skillOn(world: World, settler: Entity, track: HumanJobExperienceType): number {
+  return world.get(settler, SettlerProgress).skill?.get(track.typeId) ?? 0;
 }
 
 /** Train the skill on `track` by `worked` raw XP at `pct` percent; returns what the percent above the
@@ -220,12 +232,11 @@ export function grantPartialWork(world: World, ctx: SystemContext, settler: Enti
   if (raise !== undefined) spendExperienceRaise(world, settler, raise, raised);
 }
 
-/** Add `amount` raw XP to the skill on `track`, up to full experience: past it a work teaches nothing, so no
- *  raise wears on it. A script that bars the unit from getting better bars this too. Returns what the skill
- *  gained. */
+/** Add `amount` raw XP to the skill on `track`, up to full experience: past it a work teaches nothing. A script
+ *  that bars the unit from getting better bars this too. Returns what the skill gained. */
 function accrueSkill(world: World, settler: Entity, track: HumanJobExperienceType, amount: number): number {
   if (amount <= 0 || hasMissionBehaviour(world, settler, MISSION_BEHAVIOUR.NO_JOB_EXPERIENCE)) return 0;
-  const held = world.get(settler, SettlerProgress).skill?.get(track.typeId) ?? 0;
+  const held = skillOn(world, settler, track);
   if (held >= EXPERIENCE_MASTERY_XP) return 0;
   const next = Math.min(EXPERIENCE_MASTERY_XP, held + amount);
   const progress = world.mut(settler, SettlerProgress);
@@ -329,7 +340,7 @@ export function generalTrackFor(ctx: ContentContext, jobType: number): HumanJobE
 /** One repeat on the general track of `jobType`, when the job trains one. */
 function accrueGeneralTrack(world: World, ctx: SystemContext, settler: Entity, jobType: number): void {
   const track = generalTrackFor(ctx, jobType);
-  if (track !== undefined) accrueWork(world, ctx, settler, track, 1, WHOLE_WORK);
+  if (track !== undefined) accrueWork(world, ctx, settler, track, 1, WHOLE_WORK, false);
 }
 
 export function grantProfessionExperience(world: World, ctx: SystemContext, entity: Entity): void {
@@ -356,7 +367,9 @@ export function grantProductionExperience(
     const batch = batches[index];
     if (s === undefined || s.jobType === null || isCarrierJob(ctx, s.jobType) || batch === undefined)
       continue;
-    grantWorkExperience(world, ctx, op, batch.product, 1, batch.share);
+    // A calf is no piece a raise can add to; the wares of its slaughter are.
+    const makesPieces = livestockTribeOfGood(ctx.content, batch.product) === null;
+    grantWorkExperience(world, ctx, op, batch.product, 1, batch.share, makesPieces);
   }
 }
 
@@ -530,7 +543,7 @@ function accruePersonalFight(
 }
 
 /** The rated uses of a carried raise (the parchment's {@link carriedExperienceRaise}) that each stored fight
- *  unit it adds spends, 288 a point, so one adds some 14 fight points. Our balance. */
+ *  unit it adds spends, 288 a point, so one adds some 17 fight points. Our balance. */
 export const RAISE_USES_PER_FIGHT_UNIT = 6;
 /** The same for a raw point of the catapult bucket, whose aim is full at about as many points as the
  *  personal counter. */

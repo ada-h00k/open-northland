@@ -33,6 +33,7 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { type Fixed, fx, nodeHxOfPosition, nodeHyOfPosition, Simulation } from '../../../src/index.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
 import {
+  EXPERIENCE_MASTERY_XP,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
 } from '../../../src/systems/progression/experience.js';
@@ -797,7 +798,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(carried(scout)).toEqual([MEAD]);
   });
 
-  it('hands a fighter his parchment after the rest, and none to one with full fight experience', () => {
+  it('hands a fighter his parchment after the rest, one with full fight experience included', () => {
     const sim = new Simulation({ seed: 1, content: parchmentContent(), map: grassMap(16, 6) });
     setNeedsEnabled(sim.world, false);
     const veteran = ownedSettler(sim, 2, 2);
@@ -816,11 +817,11 @@ describe('assistant auto-equip - dispatch and reservation', () => {
 
     const carried = (e: Entity): number[] =>
       sim.world.get(e, Equipment).misc.flatMap((s) => (s === null ? [] : [s.goodType]));
-    expect(carried(veteran)).toEqual([MEAD]);
+    expect(carried(veteran)).toEqual([MEAD, PARCHMENT]);
     expect(carried(recruit)).toEqual([MEAD, PARCHMENT]);
   });
 
-  it("hands no parchment past the player's experience limit, 90 percent until he sets another", () => {
+  it("hands no parchment past the player's experience limit, and to everyone until he sets one", () => {
     const sim = new Simulation({ seed: 1, content: parchmentContent(), map: grassMap(16, 6) });
     setNeedsEnabled(sim.world, false);
     const novice = ownedSettler(sim, 2, 2);
@@ -834,12 +835,14 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     const carries = (e: Entity): boolean =>
       sim.world.tryGet(e, Equipment)?.misc.some((slot) => slot?.goodType === PARCHMENT) === true;
 
+    limit(90);
     sim.run(2 * ERRAND_TICKS);
+    expect(sim.assistantExperienceLimit(HUMAN_PLAYER)).toBe(90);
     expect([carries(novice), carries(skilled)]).toEqual([true, false]);
 
-    limit(97);
+    limit(DEFAULT_ASSISTANT_EXPERIENCE_LIMIT);
+    sim.world.mut(skilled, SettlerProgress).skill = new Map([[WOODCUTTER_WOOD_TRACK, EXPERIENCE_MASTERY_XP]]);
     sim.run(2 * ERRAND_TICKS);
-    expect(sim.assistantExperienceLimit(HUMAN_PLAYER)).toBe(97);
     expect(carries(skilled)).toBe(true);
 
     limit(ASSISTANT_EXPERIENCE_LIMIT_MAX + 50);

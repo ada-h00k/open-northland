@@ -15,7 +15,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { isCraftingOperator, toolProductionBonusPct, wearWornTool } from '../../equipment/index.js';
 import { goldenAgeTenths } from '../../lifecycle/temple/rites.js';
-import { jobExperienceSteps } from '../../progression/index.js';
+import { jobExperienceSteps, raisedPiecesPct } from '../../progression/index.js';
 import { livestockTribeOfGood, slaughterYieldPctOf } from '../../readviews/index.js';
 import { recordWorkUnits, type WorkBonus } from '../../statistics/experience.js';
 import type { WorkplaceOperators } from '../../stores/index.js';
@@ -27,8 +27,8 @@ import { addStormCharge, chargedBy } from './storm-charge.js';
  * experience percent buys {@link MASTERY_BONUS_TENTHS} at 100, its worn tool adds its own tenths, and the
  * two are summed, never multiplied. The workplace banks the tenths per good and shelves each whole unit
  * they add up to. The sum is original behavior; the tool's credit is its good's `productionBonusPct`.
- * Our rule: the house adds its own `productionBonus` on top, unscaled, and so does a golden age the owner's
- * temple called.
+ * Our rule: the house adds its own `productionBonus` on top, unscaled, and so do a golden age the owner's
+ * temple called and an experience raise carried at full experience ({@link raisedPiecesPct}).
  */
 
 /** Tenths of a unit in one whole unit, the granularity the bonus is banked in. */
@@ -44,9 +44,27 @@ export function experienceBonusTenths(experiencePct: number): number {
   return Math.trunc((experiencePct * MASTERY_BONUS_TENTHS) / PERCENT);
 }
 
-/** The tenths a tool's whole-percent credit adds per cycle, truncated. */
+/** The tenths a carried good's whole-percent credit adds per cycle, truncated: a tool's or a raise's. */
 export function toolBonusTenths(toolPct: number): number {
   return Math.trunc((toolPct * OUTPUT_TENTHS_PER_UNIT) / PERCENT);
+}
+
+/** What a raise adds to a worker who carries none, or is short of full experience. */
+const NOT_RAISED_PCT = 0;
+
+/** What the experience raise of each cycle's operator adds to its pieces ({@link raisedPiecesPct}), index for
+ *  index with `done`. */
+export function raisedPctOf(
+  world: World,
+  ctx: SystemContext,
+  done: readonly ProductionCycle[],
+  operators: WorkplaceOperators,
+): readonly number[] {
+  if (operators.kind !== 'staffed') return [];
+  return done.map((cycle, i) => {
+    const op = operators.operators[i];
+    return op === undefined ? NOT_RAISED_PCT : raisedPiecesPct(world, ctx, op, cycle.goodType);
+  });
 }
 
 /** What a worker's skill, tool, house and golden age add to one unit of his work, and the experience
@@ -65,19 +83,20 @@ function houseBonusTenths(world: World, ctx: SystemContext, building: Entity, go
 }
 
 /** The bonus of `worker` in a work on `goodType` in `building`, by the steps his experience percent builds
- *  up in. */
+ *  up in. The `raisedPct` of his experience raise counts as his skill's. */
 function workBonusOf(
   world: World,
   ctx: SystemContext,
   building: Entity,
   worker: Entity,
   goodType: number,
+  raisedPct: number,
 ): EarnedBonus {
   const steps = jobExperienceSteps(world, ctx, worker, goodType);
   const skill = experienceBonusTenths(steps?.skill ?? 0);
   const withNation = experienceBonusTenths(steps?.withNation ?? 0);
   const bonus: WorkBonus = {
-    skill,
+    skill: skill + toolBonusTenths(raisedPct),
     nationSkill: withNation - skill,
     practice: experienceBonusTenths(steps?.withPractice ?? 0) - withNation,
     tool: toolBonusTenths(toolProductionBonusPct(world, ctx, worker)),
@@ -119,7 +138,7 @@ function totalTenths(bonus: WorkBonus): number {
  * The bonus-output half of a completed batch: each done cycle banks its operator's bonus tenths times its
  * recipe outputs into the workplace's {@link ProductionBonus} remainders, pairing cycles to operators index
  * for index. A crafting operator's tool wears one step per completed cycle, whether or not it rates a
- * credit.
+ * credit. `raisedPct` is {@link raisedPctOf} read before the cycles' experience was granted.
  */
 export function accrueBonusOutput(
   world: World,
@@ -128,6 +147,7 @@ export function accrueBonusOutput(
   done: readonly ProductionCycle[],
   operators: WorkplaceOperators,
   recipes: ReadonlyMap<number, Recipe> | undefined,
+  raisedPct: readonly number[] = [],
 ): void {
   if (operators.kind !== 'staffed') return;
   done.forEach((cycle, i) => {
@@ -135,7 +155,7 @@ export function accrueBonusOutput(
     if (op === undefined) return;
     // Credit before wearing: the cycle that breaks the tool is still a cycle the tool worked, so a tool
     // rated `uses: N` credits N cycles, not N - 1.
-    const earned = workBonusOf(world, ctx, building, op, cycle.goodType);
+    const earned = workBonusOf(world, ctx, building, op, cycle.goodType, raisedPct[i] ?? NOT_RAISED_PCT);
     if (isCraftingOperator(world, ctx, op)) wearWornTool(world, ctx, op);
     for (const output of cycleOutputs(recipes, cycle.goodType)) {
       // A species good is not a ware on a shelf but the calf the herd bears, so there is no fraction
@@ -162,7 +182,8 @@ export function shelveSlaughterWare(
   breeder: Entity,
   goodType: number,
 ): void {
-  const { track, bonus } = workBonusOf(world, ctx, farm, breeder, goodType);
+  const raisedPct = raisedPiecesPct(world, ctx, breeder, goodType);
+  const { track, bonus } = workBonusOf(world, ctx, farm, breeder, goodType, raisedPct);
   const yieldPct = slaughterYieldPctOf(ctx.content, world.get(breeder, Settler).tribe);
   const yielded = (tenths: number): number => Math.trunc((tenths * yieldPct) / PERCENT);
   const tenths = yielded(OUTPUT_TENTHS_PER_UNIT + totalTenths(bonus));

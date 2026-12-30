@@ -213,17 +213,17 @@ describe('assistantShortagesOf', () => {
       man(6, JOB_SOLDIER),
       man(7, JOB_SCOUT),
       man(8, JOB_CIVILIST),
-      man(9, JOB_SOLDIER, {}, FULL_FIGHT), // has learned all a fight teaches
-      man(10, JOB_COLLECTOR, {}, FULL_FIGHT), // still learns at work
+      man(9, JOB_SOLDIER, {}, FULL_FIGHT),
+      man(10, JOB_COLLECTOR, {}, FULL_FIGHT),
     ]);
     const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER);
     expect(shortages.giveParchment).toEqual({
-      lacking: 6,
-      byGroup: { civilians: 1, workers: 4, soldiers: 1 },
+      lacking: 7,
+      byGroup: { civilians: 1, workers: 4, soldiers: 2 },
     });
-    expect(shortages.giveMead.byGroup.soldiers).toBe(2);
-    const veteran = man(9, JOB_SOLDIER, {}, FULL_FIGHT);
-    expect(giveSwitchGearOf(content, veteran, JOB_SOLDIER).lacks).not.toContain('giveParchment');
+    const limited = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, undefined, 90);
+    // The veteran has learned all a fight teaches; the collector who has too still learns at work.
+    expect(limited.giveParchment.byGroup).toEqual({ civilians: 1, workers: 4, soldiers: 1 });
   });
 
   it('leaves the men past the experience limit out of the parchment, in the count and in their own gear', () => {
@@ -233,14 +233,14 @@ describe('assistantShortagesOf', () => {
     const workersLacking = (limit?: number): number =>
       assistantShortagesOf(snapshotOf(men), content, HUMAN_PLAYER, undefined, limit).giveParchment.byGroup
         .workers;
-    expect(workersLacking()).toBe(1);
-    expect(workersLacking(97)).toBe(2);
+    expect(workersLacking(90)).toBe(1);
+    expect(workersLacking()).toBe(2);
     const lacks = (limit?: number): boolean =>
       giveSwitchGearOf(content, skilled(2, SKILL_XP_AT_95_PCT), JOB_HUNTER, undefined, limit).lacks.includes(
         'giveParchment',
       );
-    expect(lacks()).toBe(false);
-    expect(lacks(97)).toBe(true);
+    expect(lacks(90)).toBe(false);
+    expect(lacks()).toBe(true);
   });
 
   it('gives every carried good that more than one group takes its group switches', () => {

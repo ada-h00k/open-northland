@@ -188,7 +188,8 @@ export const EquipClass = z
     /** Rated uses before a wearing item breaks: one roughness point of a node walked off (boots, whose
      *  10000 is the original's shoe condition), one work event (tools: a production cycle, a gathering
      *  stroke, a cast, a build swing or a watering), one sip (consumables), or one raw point of job
-     *  experience its `experienceGainPct` adds, or a fight unit's worth of them. */
+     *  experience its `experienceGainPct` adds, or would add below full experience, or a fight unit's worth
+     *  of them. */
     uses: z.number().int().positive().optional(),
     /** What one use restores: a sip of a potion, a portion of carried food, or an amulet's top-up of its
      *  need. */
@@ -253,6 +254,9 @@ export const EquipClass = z
      *  fight, catapult and defence counters, but not of a coin drill or a lesson (the parchment). What it adds above the
      *  whole gain spends the good's rated uses, so it wears by what it taught. Our item. */
     experienceGainPct: z.number().int().min(101).optional(),
+    /** Whole percent of a piece a bearer whose trade already reads full experience adds to each piece he makes, on
+     *  top of what his experience adds. Its works wear the good as if it still taught. Our rule. */
+    fullExperienceBonusPct: z.number().int().positive().optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.
   .refine((e) => !e.wears || e.uses !== undefined, {
@@ -292,6 +296,9 @@ export const EquipClass = z
   // What a raise adds is what it spends, so a permanent one would raise forever.
   .refine((e) => e.experienceGainPct === undefined || e.wears, {
     message: 'an equip good that raises experience must wear down',
+  })
+  .refine((e) => e.fullExperienceBonusPct === undefined || e.experienceGainPct !== undefined, {
+    message: 'a full experience bonus belongs on an equip good that raises experience',
   })
   .refine((e) => e.mealBonusPct === undefined || e.wears, { message: 'a meal bonus good must wear down' })
   // A permanent good may top up hunger or fatigue (the amulets do), but a wounded bearer would drink a

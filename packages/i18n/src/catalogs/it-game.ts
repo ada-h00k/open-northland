@@ -1289,6 +1289,7 @@ export const itGame = {
       shots: '{count} tiri',
       mend: 'Cura il {pct}% di salute in {seconds} s',
       experienceGain: 'Esperienza di lavoro e combattimento ×{times}',
+      fullExperienceBonus: 'A piena esperienza +{amount} pezzi per ogni pezzo prodotto o raccolto',
       applications: 'Usi: {count}',
       lasting: 'Non si consuma mai',
       portions: '{count} porzioni',
@@ -1858,7 +1859,7 @@ export const itGame = {
       },
       experienceLimit: {
         label: 'Limite di esperienza',
-        tip: 'Un lavoratore o un soldato con questa esperienza non riceve più Pergamene. A 100 la riceve chiunque possa ancora imparare.',
+        tip: 'Un lavoratore o un soldato con questa esperienza non riceve più Pergamene. A 100 la ricevono tutti.',
       },
       draughtLine: {
         label: 'Arma',
