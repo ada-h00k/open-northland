@@ -648,6 +648,7 @@ export const enSurfaces = {
         defenceOn: 'Defence mode on in every building',
         defenceOff: 'Defence mode off in every building',
         buildingAlarm: 'Start or stop defence mode in the selected building',
+        nextAlike: 'Next person of this trade, vehicle of this class or building of this type',
         nextCivilian: 'Next civilian',
         addNextCivilian: 'Add the next free civilian to the selection',
         selectCivilians: 'Select every free civilian',

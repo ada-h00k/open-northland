@@ -626,6 +626,7 @@ export const chtSurfaces = {
         defenceOn: '所有建築開啟防禦模式',
         defenceOff: '所有建築關閉防禦模式',
         buildingAlarm: '在選取的建築啟動或解除防禦模式',
+        nextAlike: '下一個同職業的人、同類別載具或同類型建築',
         nextCivilian: '下一名平民',
         addNextCivilian: '將下一名空閒的平民加入選取',
         selectCivilians: '選取所有空閒的平民',

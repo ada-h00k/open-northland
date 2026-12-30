@@ -645,6 +645,7 @@ export const plSurfaces = {
         defenceOn: 'Włącz tryb obrony we wszystkich budynkach',
         defenceOff: 'Wyłącz tryb obrony we wszystkich budynkach',
         buildingAlarm: 'Bij na alarm lub odwołaj alarm w zaznaczonym budynku',
+        nextAlike: 'Następna osoba tego zawodu, wehikuł tej klasy lub budynek tego typu',
         nextCivilian: 'Następny cywil',
         addNextCivilian: 'Dodaj następnego wolnego cywila do zaznaczenia',
         selectCivilians: 'Zaznacz wszystkich wolnych cywilów',

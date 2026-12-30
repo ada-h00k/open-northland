@@ -740,6 +740,9 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     } else if (isActionHotkey(e, opts.bindings, 'buildingAlarm')) {
       e.preventDefault();
       if (!chrome.buildingAlarm() && selection.ids().size > 0) cue('fail');
+    } else if (isActionHotkey(e, opts.bindings, 'nextAlike')) {
+      e.preventDefault(); // Shift+Tab (the default binding) would otherwise walk the page's focus back
+      if (!chrome.showNextAlike() && selection.ids().size > 0) cue('fail');
     } else if (keyboardOrders(e)) {
       e.preventDefault();
     } else if (e.code === 'Escape') {

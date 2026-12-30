@@ -690,6 +690,7 @@ export const deSurfaces = {
         defenceOn: 'Verteidigungsmodus in allen Gebäuden einschalten',
         defenceOff: 'Verteidigungsmodus in allen Gebäuden ausschalten',
         buildingAlarm: 'Verteidigungsmodus im gewählten Gebäude starten oder beenden',
+        nextAlike: 'Nächste Person dieses Berufs, nächstes Fahrzeug dieser Klasse oder Gebäude dieses Typs',
         nextCivilian: 'Nächsten Zivilisten auswählen',
         addNextCivilian: 'Nächsten freien Zivilisten zur Auswahl hinzufügen',
         selectCivilians: 'Alle freien Zivilisten auswählen',

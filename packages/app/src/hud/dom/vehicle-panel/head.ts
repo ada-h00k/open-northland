@@ -8,7 +8,11 @@ import type { TradePeers } from '../settler-panel/peers.js';
  * (only when there is another), the type as the title, another seat's owner line. A vehicle has no
  * ring, so the orders medallion stays blank and the orders sit beside the portrait.
  */
-export function vehicleHead(model: VehiclePanelModel, peers: TradePeers): SelectionHeadModel {
+export function vehicleHead(
+  model: VehiclePanelModel,
+  peers: TradePeers,
+  nextKey: string,
+): SelectionHeadModel {
   const copy = messages().hud;
   const kind = copy.vehiclePanel.classes[model.vehicleClass];
   return {
@@ -20,7 +24,7 @@ export function vehicleHead(model: VehiclePanelModel, peers: TradePeers): Select
             index: peers.index + 1,
             count: peers.ids.length,
             prevTooltip: copy.vehiclePanel.prevTooltip,
-            nextTooltip: copy.vehiclePanel.nextTooltip,
+            nextTooltip: `${copy.vehiclePanel.nextTooltip} · ${nextKey}`,
             kickerTooltip: formatMessage(copy.vehiclePanel.selectClass, { kind }),
           },
     title: model.title,

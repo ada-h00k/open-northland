@@ -133,6 +133,9 @@ export interface UnitChromeHandle {
   upgradeBuilding(): boolean;
   /** The priority key: toggle the shown site's build priority; false when no site of the seat is shown. */
   prioritizeSite(): boolean;
+  /** The next-alike key: show the seat's next person of the shown one's trade, vehicle of its class or building
+   *  of its type; false when none is shown or there is no other. */
+  showNextAlike(): boolean;
   /** The alarm key on the shown building; false when no building with an alarm is shown. */
   buildingAlarm(): boolean;
   /** Escape: close the trade window, the vehicle hold's picker or the building's upgrade levels; false
@@ -639,6 +642,7 @@ export async function createUnitChrome(
     upgradeBuilding: () => buildingPanel.upgrade(),
     prioritizeSite: () => buildingPanel.prioritize(),
     buildingAlarm: () => buildingPanel.alarm(),
+    showNextAlike: () => settlerPanel.browseNext() || vehiclePanel.browseNext() || buildingPanel.browseNext(),
     closeWindow: () => {
       if (tradeOfferWindow?.isOpen() === true) {
         tradeOfferWindow.dismiss();

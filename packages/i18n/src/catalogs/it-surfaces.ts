@@ -691,6 +691,8 @@ export const itSurfaces = {
         defenceOn: 'Modalità difensiva attiva in ogni edificio',
         defenceOff: 'Modalità difensiva disattiva in ogni edificio',
         buildingAlarm: "Avvia o ferma la modalità difensiva nell'edificio selezionato",
+        nextAlike:
+          'Persona successiva di questo mestiere, veicolo di questa classe o edificio di questo tipo',
         nextCivilian: 'Civile successivo',
         addNextCivilian: 'Aggiungi il civile libero successivo alla selezione',
         selectCivilians: 'Seleziona tutti i civili liberi',

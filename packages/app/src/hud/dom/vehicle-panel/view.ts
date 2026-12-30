@@ -28,6 +28,8 @@ export interface VehiclePanel {
    *  paints it into. */
   portrait(): PortraitSubject | VehiclePortraitSubject | null;
   claims(clientX: number, clientY: number): boolean;
+  /** The next-alike key: show the next of the shown one's class; false when there is none. */
+  browseNext(): boolean;
   /** Escape: close the add-a-good picker; false when it was not open. */
   closePicker(): boolean;
   /** The HUD scale changed: the portrait's box is measured again. */
@@ -149,7 +151,7 @@ export function createVehiclePanel(deps: VehiclePanelDeps): VehiclePanel {
       const fresh = shown?.entityId !== model.entityId;
       shown = model;
       peers = readPeers(model, fresh);
-      frame.updateHead(vehicleHead(model, peers));
+      frame.updateHead(vehicleHead(model, peers, deps.keyLabel('nextAlike')));
       frame.show();
       sections(model, fresh);
       if (model.trade !== null) tradeWindow.update(model.trade);
@@ -158,7 +160,7 @@ export function createVehiclePanel(deps: VehiclePanelDeps): VehiclePanel {
     hide,
     warm(goodIds): void {
       const model = warmVehicleModel(goodIds);
-      frame.updateHead(vehicleHead(model, NO_PEERS));
+      frame.updateHead(vehicleHead(model, NO_PEERS, deps.keyLabel('nextAlike')));
       sections(model, true);
       frame.warm();
     },
@@ -190,6 +192,7 @@ export function createVehiclePanel(deps: VehiclePanelDeps): VehiclePanel {
       };
     },
     claims: (clientX, clientY) => frame.claims(clientX, clientY),
+    browseNext: () => browse(1),
     invalidate: () => frame.invalidate(),
     dispose(): void {
       resizes.disconnect();

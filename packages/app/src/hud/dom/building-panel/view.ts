@@ -30,6 +30,8 @@ export interface BuildingPanel {
   /** The shown building and the client box the renderer paints it into. */
   portrait(): BuildingPortraitSubject | null;
   claims(clientX: number, clientY: number): boolean;
+  /** The next-alike key: show the next of the shown one's type; false when there is none. */
+  browseNext(): boolean;
   /** The upgrade key: press the shown building's Upgrade tile, or with several levels to pick from open
    *  or close their rail; false when none is shown or it refuses. */
   upgrade(): boolean;
@@ -194,7 +196,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
       shown = model;
       const ids = model.foreign ? [] : deps.buildingPeers(model.entityId);
       peers = { ids, index: ids.indexOf(model.entityId) };
-      frame.updateHead(buildingHead(model, peers));
+      frame.updateHead(buildingHead(model, peers, deps.keyLabel('nextAlike')));
       frame.show();
       sections(model, fresh);
       if (fresh) refit = true;
@@ -202,7 +204,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     hide,
     warm(goodIds): void {
       const model = warmBuildingModel(goodIds);
-      frame.updateHead(buildingHead(model, NO_PEERS));
+      frame.updateHead(buildingHead(model, NO_PEERS, deps.keyLabel('nextAlike')));
       sections(model, true);
       frame.warm();
     },
@@ -220,6 +222,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
       return rect === null ? null : { entityRef: shown.entityId, kind: 'building', rect };
     },
     claims: (clientX, clientY) => frame.claims(clientX, clientY),
+    browseNext: () => browse(1),
     upgrade: () => portrait.toggleLevels() || portrait.press('upgrade'),
     closeLevels: () => portrait.closeLevels(),
     prioritize: () => portrait.press('prioritize'),

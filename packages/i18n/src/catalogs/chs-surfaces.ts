@@ -626,6 +626,7 @@ export const chsSurfaces = {
         defenceOn: '所有建筑开启防御模式',
         defenceOff: '所有建筑关闭防御模式',
         buildingAlarm: '在选中的建筑开启或关闭防御模式',
+        nextAlike: '下一个同职业的人、同类载具或同类建筑',
         nextCivilian: '下一个平民',
         addNextCivilian: '将下一个空闲的平民加入选择',
         selectCivilians: '选中所有空闲的平民',

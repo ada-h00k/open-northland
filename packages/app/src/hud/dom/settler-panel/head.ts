@@ -8,6 +8,7 @@ import type { TradePeers } from './peers.js';
 export interface SettlerHeadKeys {
   readonly orders: string;
   readonly profession: string;
+  readonly next: string;
 }
 
 /**
@@ -33,7 +34,7 @@ export function settlerHead(
             index: peers.index + 1,
             count: peers.ids.length,
             prevTooltip: formatMessage(copy.prevTooltip, { trade }),
-            nextTooltip: formatMessage(copy.nextTooltip, { trade }),
+            nextTooltip: `${formatMessage(copy.nextTooltip, { trade })} · ${keys.next}`,
             kickerTooltip: formatMessage(copy.selectTrade, { trade }),
           },
     title: model.name,

@@ -155,7 +155,7 @@ describe('the settler head', () => {
     meta: null,
   } as SettlerPanelModel;
 
-  const keys = { orders: 'Spacja', profession: 'C' };
+  const keys = { orders: 'Spacja', profession: 'C', next: 'Shift+Tab' };
 
   it('offers the change-profession medallion only to a person who may change trade', () => {
     const head = settlerHead(model, NO_PEERS, keys, false);

@@ -10,7 +10,11 @@ import type { TradePeers } from '../settler-panel/peers.js';
  * A building has no action ring, so the orders medallion stays blank and its orders sit beside the
  * portrait.
  */
-export function buildingHead(model: BuildingPanelModel, peers: TradePeers): SelectionHeadModel {
+export function buildingHead(
+  model: BuildingPanelModel,
+  peers: TradePeers,
+  nextKey: string,
+): SelectionHeadModel {
   const hud = messages().hud;
   const copy = hud.buildingPanel;
   const tier = model.tier === null ? null : formatMessage(copy.tier, { level: model.tier });
@@ -24,7 +28,7 @@ export function buildingHead(model: BuildingPanelModel, peers: TradePeers): Sele
             index: peers.index + 1,
             count: peers.ids.length,
             prevTooltip: copy.prevTooltip,
-            nextTooltip: copy.nextTooltip,
+            nextTooltip: `${copy.nextTooltip} · ${nextKey}`,
             kickerTooltip: '',
           },
     title: model.title,

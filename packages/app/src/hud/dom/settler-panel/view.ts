@@ -22,6 +22,8 @@ export interface SettlerPanel {
   /** The shown person, or the vehicle they ride, and the client box the renderer paints it into. */
   portrait(): PortraitSubject | VehiclePortraitSubject | null;
   claims(clientX: number, clientY: number): boolean;
+  /** The next-alike key: show the next of the shown one's trade; false when there is none. */
+  browseNext(): boolean;
   /** The HUD scale changed: the portraits' boxes are measured again. */
   invalidate(): void;
   /** Once a frame, after the paint: the transfer lines fit again after another section or the plane
@@ -59,6 +61,7 @@ export function createSettlerPanel(deps: SettlerPanelDeps): SettlerPanel {
   const keys = (): SettlerHeadKeys => ({
     orders: deps.keyLabel('actionRing'),
     profession: deps.keyLabel('professionPicker'),
+    next: deps.keyLabel('nextAlike'),
   });
   const frame = createSelectionPanel(
     deps.plane,
@@ -215,6 +218,7 @@ export function createSettlerPanel(deps: SettlerPanelDeps): SettlerPanel {
       };
     },
     claims: (clientX, clientY) => frame.claims(clientX, clientY),
+    browseNext: () => browse(1),
     invalidate: () => frame.invalidate(),
     dispose(): void {
       deps.hoverCard.hide();
