@@ -64,6 +64,11 @@ export function houseUpgradedLook(
   return upgradedLook(contentIndex(content).looks, look, targetType)?.id;
 }
 
+/** Whether the house has a higher tier to rise to: one its own set has a look of. */
+export function houseRises(content: ContentSet, house: HouseKey): boolean {
+  return (contentIndex(content).looks.upgradeLines[house.look]?.size ?? 0) > 0;
+}
+
 /** The house's max hit points, or undefined for a look that carries none. */
 export function houseHitpointsOf(content: ContentSet, house: HouseKey): number | undefined {
   return houseLookOf(content, house)?.hitpoints;

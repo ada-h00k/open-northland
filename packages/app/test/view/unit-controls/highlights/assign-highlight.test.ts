@@ -150,6 +150,22 @@ describe('a workplace pick armed for a group', () => {
     ]);
   });
 
+  it('counts the posts of the look a house stands as, where that look counts its own', () => {
+    const SMALL_LOOK = 7;
+    const small = MINT_SLOTS.map((slot) => ({ ...slot, count: 1 }));
+    const own = new Map<number, AssignBuildingInfo>([
+      [MINT, { workers: MINT_SLOTS, workersByLook: new Map([[SMALL_LOOK, small]]) }],
+    ]);
+    const standing = (look: number): Ent => ({
+      id: 10,
+      components: { Building: { buildingType: MINT, look }, Owner: { player: HUMAN_PLAYER } },
+    });
+    const toneAt = (look: number) =>
+      computeAssignHighlight(CONTENT, snapshotOf([coinMaker(1, 10), coinMaker(3), standing(look)]), [3], own);
+    expect(toneAt(SMALL_LOOK)).toEqual([{ id: 10, tone: 'refused' }]);
+    expect(toneAt(SMALL_LOOK + 1)).toEqual([{ id: 10, tone: 'candidate' }]);
+  });
+
   it('sends only the members it offers a trade when a refused workplace offers one', () => {
     const miller: Ent = {
       id: 4,

@@ -748,7 +748,8 @@ export function buildingPanelModel(
   const health = healthOf(ent);
   const { status } = statusReadOf(ctx, snapshot, ent, facts);
   const level = num(b.level) ?? 0;
-  const { name, title, tier } = buildingTitleAndTier(ctx, ent);
+  const rises = def !== undefined && tiersAbove(ctx, def, ent).length > 0;
+  const { name, title, tier } = buildingTitleAndTier(ctx, ent, rises);
   // The sim also asks the tribes of the workers bound there; the panel reads the house's nation.
   const slotServes = (good: number, input: boolean): boolean => {
     if (def === undefined || tribeId === undefined) return true;

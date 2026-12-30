@@ -46,17 +46,18 @@ export function buildingTitle(
 const TIER_SUFFIX = /\s*(\([^()]*\)|\d+)$/;
 
 /** A building's type name, that name without its tier, and its tier in the upgrade chain counted from 1,
- *  null for a type outside any chain. */
+ *  null for a house that neither `rises` to another tier nor stands on a higher one. */
 export function buildingTitleAndTier(
   ctx: { readonly buildings: readonly BuildingDef[] },
   ent: SnapshotEntity,
+  rises: boolean,
 ): { readonly name: string; readonly title: string; readonly tier: number | null } {
   const b = (ent.components.Building ?? {}) as { buildingType?: unknown; level?: unknown };
   const type = num(b.buildingType);
   const level = num(b.level) ?? 0;
   const name = buildingTitle(ctx, type);
-  // The sim keeps the rung of the upgrade chain; a type outside any chain has no tier to name.
-  const tier = level > 0 || buildingDef(ctx, type)?.upgradeTarget !== undefined ? level + 1 : null;
+  // The sim keeps the rung of the upgrade chain.
+  const tier = level > 0 || rises ? level + 1 : null;
   return { name, title: tier === null ? name : name.replace(TIER_SUFFIX, ''), tier };
 }
 

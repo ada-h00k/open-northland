@@ -551,7 +551,7 @@ export function playerChoices(
     },
     upgrades(house) {
       const type = houseType(house);
-      return type !== undefined && buildings.get(type.typeId)?.upgradeTarget !== undefined;
+      return type !== undefined && systems.houseRises(content, type);
     },
     unlimitedStock(house) {
       const type = houseType(house);

@@ -401,6 +401,7 @@ export {
   type HouseKey,
   houseCostOf,
   houseNationOf,
+  houseRises,
   houseUpgradedLook,
   placingHouse,
   standingHouse,

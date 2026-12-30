@@ -10,7 +10,7 @@ import { contentLookups } from '@open-northland/content/lookups';
 import type { ChestKind, ContentSet, LoweredMapScript } from '@open-northland/data';
 import { bcp47Tag, formatMessage, messages } from '@open-northland/i18n';
 import { type GroundPatterns, type MaterialTable, nodeMaterial } from '@open-northland/map-format';
-import { entityById, type WorldSnapshot } from '@open-northland/sim';
+import { entityById, systems, type WorldSnapshot } from '@open-northland/sim';
 import { chestRewardLabel } from '@open-northland/world/game/chest-reward';
 import { playerColour } from '@open-northland/world/game/map/roster';
 import {
@@ -22,6 +22,7 @@ import {
 import {
   chestContentsOf,
   chestKindOf,
+  houseOf,
   isBuilding,
   isPalisade,
   isSettler,
@@ -105,7 +106,9 @@ export function createHexNames({
    *  hex line does not name. */
   const entityName = (thing: SnapshotEntity): string | null => {
     if (isBuilding(thing)) {
-      const { title, tier } = buildingTitleAndTier(content, thing);
+      const house = houseOf(thing);
+      const rises = house !== undefined && systems.houseRises(content, house);
+      const { title, tier } = buildingTitleAndTier(content, thing, rises);
       return tier === null
         ? title
         : formatMessage(words.shell.hexLine.level, { building: title, level: tier });
