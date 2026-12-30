@@ -213,6 +213,7 @@ function suspendWalk(world: World, terrain: TerrainGraph, e: Entity): void {
       ...resume,
       ...(origin === undefined ? {} : { aiOrder: { ...origin } }),
       ...(march === undefined ? {} : { march: { ...march } }),
+      resumed: true,
     };
     const queue = world.tryMut(e, OrderQueue);
     const owner = ownerOf(world, e);

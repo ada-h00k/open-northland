@@ -85,7 +85,9 @@ interface BandMember {
 
 /**
  * The queued orders of the selected units as paths: from the unit to the order it is on, then stop by stop
- * down its queue. The path stands until the last order is done, though the queue is empty by then. A patrol
+ * down its queue. The path stands until the last order is done, though the queue is empty by then. Only what
+ * the player ordered is on it: a settler who goes off to eat keeps the path of his orders, and a lone order
+ * he takes up again after shows none. A patrol
  * under way of three points or more shows its whole round, though nothing is queued; one between two
  * points shows none. Units sent by the same clicks share one path
  * through the middle of their formations. Another seat's units show none, and a target the viewer cannot
@@ -102,12 +104,14 @@ export function createOrderPaths(deps: OrderPathDeps): OrderPathsOf {
   const ends = new Map<number, Aim>();
   const aimsOf = (unit: SnapshotEntity): readonly Aim[] => {
     const queue = queueOf(unit) ?? [];
-    const waiting = queue.map(aimOf);
+    // An order broken off for a meal or a drink is still the one under way, queued by nobody.
+    const suspended = queue.find(isResumed);
+    const waiting = queue.filter((order) => order !== suspended).map(aimOf);
     const last = waiting[waiting.length - 1];
     if (last !== undefined) ends.set(unit.id, last);
     const end = ends.get(unit.id);
     if (end === undefined) return [];
-    const current = currentAim(unit, deps.nodeWidth);
+    const current = suspended === undefined ? currentAim(unit, deps.nodeWidth) : aimOf(suspended);
     if (last === undefined && (current === undefined || !isEnd(current, end, unit))) {
       ends.delete(unit.id);
       return [];
@@ -153,6 +157,8 @@ function isEnd(current: Aim, end: Aim, unit: SnapshotEntity): boolean {
   const reach = isVehicle(unit) ? systems.VEHICLE_TARGET_SNAP_RADIUS : STAND_IN_REACH;
   return Math.abs(current.at.hx - end.at.hx) <= reach && Math.abs(current.at.hy - end.at.hy) <= reach;
 }
+
+const isResumed = (order: QueuedOrder): boolean => 'resumed' in order && order.resumed === true;
 
 type PatrolView = Pick<components.RouteLegs, 'points' | 'patrol'>;
 type QueuedOrder = components.QueuedUnitOrder | components.QueuedVehicleOrder;
@@ -269,8 +275,10 @@ function currentSettlerAim(unit: SnapshotEntity, nodeWidth: number): Aim | undef
   if (cart !== undefined && !cart.taken && !cart.parked) return toEntity('task', cart.vehicle);
   if (walk?.attackMove !== undefined) return at('attack', walk.attackMove.goal);
   const goal = walk?.pendingGoal ?? c.MoveGoal?.cell;
+  // Hunger took him off his orders, so his way to the food is none of the player's.
+  if (c.MealBreak) return { to: 'errand' };
   // Before the plain walk, since a sweep walks its legs as one.
-  if (c.EquipOrder?.issuer === 'player' || c.NeedOrder || c.MealBreak || c.ExploreOrder)
+  if (c.EquipOrder?.issuer === 'player' || c.NeedOrder || c.ExploreOrder)
     return { to: 'errand', at: goal === undefined ? undefined : nodeOfId(goal, nodeWidth) };
   if (walk !== undefined && goal !== undefined) return at('move', goal);
   return c.SiteAssignment?.pinned === true ? toEntity('task', c.SiteAssignment.site) : undefined;

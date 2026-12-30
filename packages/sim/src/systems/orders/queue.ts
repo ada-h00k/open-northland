@@ -206,7 +206,7 @@ export const orderQueueSystem: System = (world, ctx) => {
 /** A started order wakes an idle settler the way an order applied by the command pass does, so a need
  *  order is planned this tick rather than on the settler's next re-plan beat. */
 function startQueuedOrder(world: World, ctx: SystemContext, queued: QueuedUnitOrder, owner: number): void {
-  const { aiOrder: origin, afterSite: _afterSite, march, ...command } = queued;
+  const { aiOrder: origin, afterSite: _afterSite, march, resumed: _resumed, ...command } = queued;
   if (!queuedOrderAuthorized(world, ctx, command, origin, owner)) return;
   wakeIdle(world, command.entity);
   if (releasesHaulingCart(command)) releaseHaulingCart(world, ctx, command.entity);

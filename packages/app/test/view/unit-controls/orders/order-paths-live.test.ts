@@ -1,12 +1,26 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
-import { VEHICLE_CATAPULT } from '@open-northland/content/catalog/ids/index';
+import { BUILDING_HEADQUARTERS, VEHICLE_CATAPULT } from '@open-northland/content/catalog/ids/index';
 import { halfCellToScreen } from '@open-northland/render';
-import { type Entity, type PlayerCommand, playerCommand, type Simulation } from '@open-northland/sim';
+import {
+  components,
+  type Entity,
+  fx,
+  type PlayerCommand,
+  playerCommand,
+  type Simulation,
+  systems,
+} from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
-import { ARMED, spawnSettlerDirect, spawnVehicleDirect } from '@open-northland/world/game/sandbox/index';
+import {
+  ARMED,
+  placeBuiltSandboxBuilding,
+  spawnSettlerDirect,
+  spawnVehicleDirect,
+} from '@open-northland/world/game/sandbox/index';
 import { nodeBounds } from '@open-northland/world-view/picking';
 import { describe, expect, it } from 'vitest';
 import { createSceneSim } from '../../../../src/scenes/runtime.js';
+import { goodBySlug } from '../../../../src/scenes/sandbox-queries.js';
 import { sendAboard } from '../../../../src/scenes/vehicles/fleet.js';
 import { createOrderPaths } from '../../../../src/view/unit-controls/orders/order-paths.js';
 
@@ -16,14 +30,17 @@ const MAP = { width: 40, height: 30 };
 /** Ticks for a commander to board and a drive to get under way. */
 const SET_OUT_TICKS = 200;
 const DRIVE_BUDGET = 3000;
+/** Need reserve units short of the critical level: a few seconds of walking before hunger breaks it off. */
+const UNITS_TO_CRITICAL = 48;
 /** World px a line may end from the ordered node: a vehicle stops where its hull fits. */
 const NEAR = 120;
 
-function harness() {
+function harness(needs = false) {
   const sim: Simulation = createSceneSim({
     seed: 5,
     terrain: grassTerrain(MAP.width, MAP.height),
     build: () => {},
+    needs,
   });
   const paths = createOrderPaths({ content: sim.content, nodeWidth: nodeBounds(MAP).width });
   return {
@@ -103,6 +120,43 @@ describe('createOrderPaths on a running simulation', () => {
     while (kinds().length === 2 && ticks++ < DRIVE_BUDGET) run(1);
     run(5);
     expect(kinds()).toEqual(['task']);
+  });
+
+  it('leaves out the meal a hungry settler takes on the way, and draws no line for a lone walk it broke off', () => {
+    const { sim, order, run, pathsOf } = harness(true);
+    const larder = placeBuiltSandboxBuilding(sim, BUILDING_HEADQUARTERS, 10, 14, HUMAN_PLAYER);
+    sim.world.mut(larder, components.Stockpile).amounts.set(goodBySlug(sim, 'food_simple'), 20);
+    const hungry = (y: number): Entity => {
+      const e = spawnSettlerDirect(sim, ARMED.shortSword, 4, y);
+      systems.mutNeeds(sim.world, e, sim.tick).hunger = fx.sub(
+        systems.NEED_CRITICAL_THRESHOLD,
+        fx.div(fx.fromInt(UNITS_TO_CRITICAL), fx.fromInt(systems.NEED_RESERVE_UNITS)),
+      );
+      return e;
+    };
+    const lone = hungry(4);
+    const queued = hungry(6);
+    order({ kind: 'moveUnit', entity: lone, x: 60, y: 8 });
+    order({ kind: 'moveUnit', entity: queued, x: 60, y: 12 });
+    order({ kind: 'moveUnit', entity: queued, x: 60, y: 40, queued: true });
+    const broke = new Set<Entity>();
+    const kinds = new Set<string>();
+    let ticks = 0;
+    const walking = (e: Entity): boolean =>
+      sim.world.has(e, components.PlayerOrder) || sim.world.has(e, components.OrderQueue);
+    run(2);
+    while ((walking(lone) || walking(queued)) && ticks++ < DRIVE_BUDGET) {
+      for (const e of [lone, queued]) if (sim.world.has(e, components.MealBreak)) broke.add(e);
+      expect(pathsOf(lone)).toEqual([]);
+      const stops = pathsOf(queued).flatMap((path) => path.stops);
+      for (const stop of stops) kinds.add(stop.kind);
+      if (sim.world.has(queued, components.MealBreak))
+        expect(near(stops[stops.length - 1], 60, 40)).toBe(true);
+      run(1);
+    }
+    expect(broke).toEqual(new Set([lone, queued]));
+    expect(kinds).toEqual(new Set(['move']));
+    expect(ticks).toBeLessThan(DRIVE_BUDGET);
   });
 
   it('draws the round of two soldiers on patrol as one from the third point, lap after lap, until another order', () => {

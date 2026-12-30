@@ -612,6 +612,9 @@ export type QueuedUnitOrder = QueueableOrderCommand & {
   readonly afterSite?: Entity;
   /** The band the order was given to with the rest of its group. */
   readonly march?: March;
+  /** The settler broke this order off itself for a meal or a drink and takes it up again after: nobody
+   *  queued it. */
+  readonly resumed?: true;
 };
 export const OrderQueue = defineComponent<{ orders: QueuedUnitOrder[]; owner: number }>(
   'OrderQueue',

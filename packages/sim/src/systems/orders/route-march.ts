@@ -227,7 +227,7 @@ function requeueSuspendedLeg(world: World, terrain: TerrainGraph, e: Entity): vo
   if (march.patrol !== true || world.has(e, PlayerOrder) || world.has(e, DeferredOrder)) return;
   const { hx, hy } = legGoal(march);
   if (entityNode(world, terrain, e) === terrain.nodeAtClamped(hx, hy)) return; // eating where the leg ended
-  world.mut(e, OrderQueue).orders.unshift({ kind: 'attackMoveUnit', entity: e, x: hx, y: hy });
+  world.mut(e, OrderQueue).orders.unshift({ kind: 'attackMoveUnit', entity: e, x: hx, y: hy, resumed: true });
 }
 
 /** Go on from the point `march` walked to: order the leg to the next, or end a march that stays. */
