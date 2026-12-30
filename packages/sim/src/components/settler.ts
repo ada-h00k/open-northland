@@ -5,7 +5,7 @@ import { type Fixed, fx } from '../core/fixed.js';
 import { type DeepReadonly, defineComponent, type Entity, type World } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
 import type { AiOrderOrigin } from './ai/order.js';
-import type { RouteLegs } from './movement.js';
+import { ROUTE_LEG_BOOKKEEPING, type RouteLegs } from './movement.js';
 import { actionPacePct, atomicActivity, FULL_PACE_PCT, pacedTicks } from './pace.js';
 
 declare const played: unique symbol;
@@ -448,7 +448,9 @@ export interface AttackMoveMarch {
 export interface RouteMarchState extends RouteLegs {
   stand?: MapNode | undefined;
 }
-export const RouteMarch = defineComponent<RouteMarchState>('RouteMarch', 'settlers', { simOnly: true });
+export const RouteMarch = defineComponent<RouteMarchState>('RouteMarch', 'settlers', {
+  simOnlyFields: [...ROUTE_LEG_BOOKKEEPING, 'stand'],
+});
 
 /** The route a settler walked to its end and still holds the end of: a line that sends him along it
  *  again leaves him there. Any other order that takes him drops it. */

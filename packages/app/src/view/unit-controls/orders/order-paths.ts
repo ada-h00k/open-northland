@@ -62,6 +62,8 @@ interface Stop extends OrderStop {
 interface Route {
   readonly unit: SnapshotEntity;
   readonly stops: readonly Stop[];
+  /** Whether the stops are the round of a patrol under way. */
+  readonly round: boolean;
   /** World px between two places of the unit's formation. */
   readonly place: { readonly x: number; readonly y: number };
 }
@@ -70,6 +72,7 @@ interface Route {
  *  along its tail, and civilians who took no attack its head. */
 interface Band {
   readonly stops: readonly Stop[];
+  readonly round: boolean;
   readonly members: BandMember[];
 }
 
@@ -81,9 +84,10 @@ interface BandMember {
 
 /**
  * The queued orders of the selected units as paths: from the unit to the order it is on, then stop by stop
- * down its queue. The path stands until the last order is done, though the queue is empty by then. Units
- * sent by the same clicks share one path through the middle of their formations. Another seat's units show
- * none, and a target the viewer cannot see now is passed over.
+ * down its queue. The path stands until the last order is done, though the queue is empty by then. A patrol
+ * under way shows its whole round, though nothing is queued. Units sent by the same clicks share one path
+ * through the middle of their formations. Another seat's units show none, and a target the viewer cannot
+ * see now is passed over.
  */
 export type OrderPathsOf = (
   snapshot: WorldSnapshot,
@@ -115,10 +119,13 @@ export function createOrderPaths(deps: OrderPathDeps): OrderPathsOf {
       const unit = orderedUnit(snapshot, id);
       if (unit === undefined || seen.has(unit.id) || ownedByAnotherSeat(ownerPlayerOf(unit), seat)) continue;
       seen.add(unit.id);
-      const stops = aimsOf(unit)
+      const round = patrolRound(unit);
+      if (round !== undefined) ends.delete(unit.id);
+      const stops = (round ?? aimsOf(unit))
         .map((aim) => stopOf(snapshot, aim, deps))
         .filter((stop) => stop !== undefined);
-      if (stops.length > 0) routes.push({ unit, stops, place: placeOf(deps.content, unit) });
+      if (stops.length === 0) continue;
+      routes.push({ unit, stops, round: round !== undefined, place: placeOf(deps.content, unit) });
     }
     return bandsOf(routes)
       .map((band) => pathOf(snapshot, band))
@@ -144,6 +151,7 @@ function isEnd(current: Aim, end: Aim, unit: SnapshotEntity): boolean {
   return Math.abs(current.at.hx - end.at.hx) <= reach && Math.abs(current.at.hy - end.at.hy) <= reach;
 }
 
+type PatrolView = Pick<components.RouteLegs, 'points' | 'patrol'>;
 type QueuedOrder = components.QueuedUnitOrder | components.QueuedVehicleOrder;
 
 function queueOf(e: SnapshotEntity): readonly QueuedOrder[] | undefined {
@@ -151,6 +159,18 @@ function queueOf(e: SnapshotEntity): readonly QueuedOrder[] | undefined {
     | { readonly orders: readonly QueuedOrder[] }
     | undefined;
   return queue?.orders;
+}
+
+/** The points of the patrol `unit` walks, in the order they were given; undefined off a patrol, and for one
+ *  that ends with the leg under way because orders wait behind it. */
+function patrolRound(unit: SnapshotEntity): readonly Aim[] | undefined {
+  const c = unit.components as {
+    readonly RouteMarch?: PatrolView;
+    readonly VehicleRouteMarch?: PatrolView;
+  };
+  const march = c.RouteMarch ?? c.VehicleRouteMarch;
+  if (march?.patrol !== true || (queueOf(unit) ?? []).length > 0) return undefined;
+  return march.points.map(({ hx, hy }) => toNode('patrol', hx, hy));
 }
 
 const toNode = (kind: OrderStopKind, hx: number, hy: number): Aim => ({ to: 'node', kind, at: { hx, hy } });
@@ -164,9 +184,10 @@ function aimOf(order: Command): Aim {
     case 'placeSignpost':
       return toNode('task', order.x, order.y);
     case 'moveVehicle':
+      if (order.patrol === true) return toNode('patrol', order.x, order.y);
       return toNode(order.attackMove === true ? 'attack' : 'move', order.x, order.y);
     case 'attackMoveUnit':
-      return toNode('attack', order.x, order.y);
+      return toNode(order.patrol === true ? 'patrol' : 'attack', order.x, order.y);
     case 'attackUnit':
       return toEntity('attack', order.target);
     case 'attackWithVehicle':
@@ -306,12 +327,13 @@ function bandsOf(routes: readonly Route[]): readonly Band[] {
       a.target === b.target &&
       (a.target !== undefined || (Math.abs(a.x - b.x) <= side * x && Math.abs(a.y - b.y) <= side * y));
     const joined = bands.some((band) => {
+      if (band.round !== route.round) return false;
       const start = startWithin(band.stops, route.stops, together);
       if (start !== undefined) band.members.push({ route, start });
       return start !== undefined;
     });
     if (!joined && bands.length < MAX_PATHS)
-      bands.push({ stops: route.stops, members: [{ route, start: 0 }] });
+      bands.push({ stops: route.stops, round: route.round, members: [{ route, start: 0 }] });
   }
   return bands;
 }
@@ -361,5 +383,6 @@ function pathOf(snapshot: WorldSnapshot, band: Band): OrderPath | undefined {
   }
   const standing = lead === undefined ? undefined : standingEntity(snapshot, lead.id);
   const at = standing === undefined ? undefined : positionOf(standing, snapshot.tick);
-  return standing === undefined || at === undefined ? undefined : { unit: standing.id, at, stops: middles };
+  if (standing === undefined || at === undefined) return undefined;
+  return { unit: standing.id, at, stops: middles, round: band.round };
 }

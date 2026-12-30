@@ -51,6 +51,22 @@ describe('OrderPathLayer', () => {
     expect(lastDashes(13)).toEqual(lastDashes(0));
   });
 
+  it("draws a patrol's round between its stops, with no leg from the unit", () => {
+    const layer = new OrderPathLayer();
+    const { paths, drawn } = pathFrom(0, STOPS);
+    layer.draw(
+      paths.map((path) => ({ ...path, round: true })),
+      drawn,
+      FLAT,
+      1,
+      WIDE_VIEW,
+    );
+    const { lines, rings } = parts(layer);
+    expect(rings).toHaveLength(2);
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.every((dash) => dash.position.y > 0)).toBe(true);
+  });
+
   it('draws only the part of a long leg that crosses the view', () => {
     const layer = new OrderPathLayer();
     const { paths, drawn } = pathFrom(0, [{ x: 100_000, y: 0, kind: 'move' }]);

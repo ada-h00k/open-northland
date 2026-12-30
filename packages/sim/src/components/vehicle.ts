@@ -3,7 +3,13 @@ import type { Command } from '../core/commands/index.js';
 import { type DeepReadonly, defineComponent, type Entity, type World } from '../ecs/world.js';
 import type { HalfCellNode } from '../nav/halfcell.js';
 import type { AiOrderOrigin } from './ai/order.js';
-import { Position, type RouteLegs, WALK_DIRECTION, type WalkDirection } from './movement.js';
+import {
+  Position,
+  ROUTE_LEG_BOOKKEEPING,
+  type RouteLegs,
+  WALK_DIRECTION,
+  type WalkDirection,
+} from './movement.js';
 
 /** The tasks the original's vehicle window shows, in its numbering 0..6. */
 export const VEHICLE_TASKS = [
@@ -139,7 +145,7 @@ export const VehicleOrderQueue = defineComponent<{ orders: QueuedVehicleOrder[];
 /** A vehicle's march along a route a map script sent it on, or a player's patrol ({@link RouteLegs}), each
  *  leg its goto to the next point. Any other order to the vehicle ends it ({@link supersedeVehicleOrders}). */
 export const VehicleRouteMarch = defineComponent<RouteLegs>('VehicleRouteMarch', 'movement', {
-  simOnly: true,
+  simOnlyFields: ROUTE_LEG_BOOKKEEPING,
 });
 
 /** The route a vehicle drove to its end on a march that stays there: a line that sends it along again

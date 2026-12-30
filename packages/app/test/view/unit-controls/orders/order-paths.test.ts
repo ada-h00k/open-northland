@@ -152,6 +152,12 @@ describe('createOrderPaths', () => {
     ]);
   });
 
+  it('leaves a march a map script ordered undrawn', () => {
+    const march = { points: [20, 40].map((hx) => ({ hx, hy: 10 })) };
+    const unit = walker(1, node(20, 10), []);
+    expect(pathsOf([{ ...unit, components: { ...unit.components, RouteMarch: march } }], [1])).toEqual([]);
+  });
+
   it('keeps units on different routes apart', () => {
     const world = [walker(1, node(20, 10), [move(40, 60)]), walker(2, node(120, 10), [move(40, 60)])];
     expect(pathsOf(world, [1, 2]).map((path) => path.unit)).toEqual([1, 2]);

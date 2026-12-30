@@ -298,3 +298,14 @@ export interface RouteLegs {
   blocked: boolean;
   skipped: number;
 }
+
+/** What a read view leaves out of {@link RouteLegs}: it shows a patrol's round, not the leg under way. */
+export const ROUTE_LEG_BOOKKEEPING = [
+  'next',
+  'step',
+  'atEnd',
+  'peaceful',
+  'from',
+  'blocked',
+  'skipped',
+] as const satisfies readonly (keyof RouteLegs)[];
