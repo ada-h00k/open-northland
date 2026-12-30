@@ -46,7 +46,7 @@ export const TURN = {
    *  ({@link earnedWorkshop}), or a `core` step while no food turn waits: as a new kind the school never won a
    *  freed site from the earned workshops, and ahead of the food it beat the mill and bakery. */
   earned: 3,
-  /** No rising site and a next step raising a kind the seat lacks, or a copy placed ahead of the crews (owner
+  /** No rising site and a next step raising a kind the seat lacks, a copy it needs, or one placed ahead of the crews (owner
    *  ruling: a tunic seat's second tailor shop lost every freed site to new kinds until game minute 37-83 on
    *  krwawa_rzeka). */
   newKind: 4,
@@ -229,7 +229,11 @@ export function turnOrder(read: TurnRead): LineTurn[] {
     if (rising && !ranked) return plain(TURN.rising);
     if (next === undefined || next.kind === 'collector' || type === undefined) return plain(TURN.newKind);
     if (!ranked && ownsKind(next, type))
-      return plain(next.kind === 'place' && next.aheadOfCrews === true ? TURN.newKind : TURN.more);
+      return plain(
+        next.kind === 'place' && (next.aheadOfCrews === true || next.asNeeded === true)
+          ? TURN.newKind
+          : TURN.more,
+      );
     if (earned || (next.kind === 'place' && next.core === true && !foodWaits)) return plain(TURN.earned);
     return plain(TURN.newKind);
   };

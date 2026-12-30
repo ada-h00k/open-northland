@@ -42,7 +42,8 @@ export type SupplyLine = 'short' | 'comfort' | 'glut';
  * managed good's lines hire and release its makers; that suits a chain whose consumers' shelves measure its
  * use, not goods such as mead or shoes that settlers draw at their own pace, nor the crockery, which the top
  * pottery's first potter makes without a cap (`craft-plans.ts`). A stocked product's consumers, not the
- * sites, size it, so it hoards no more with the game phase.
+ * sites, size it, so it hoards no more with the game phase, and the short line is every such shelf the seat has
+ * ({@link byConsumers}).
  */
 const STOCKED_PRODUCT_GOOD_IDS: readonly string[] = ['wheat', 'flour', 'herb'];
 
@@ -136,6 +137,50 @@ function deriveLines(
   return lines;
 }
 
+/** `lines` with those of each {@link STOCKED_PRODUCT_GOOD_IDS} good lifted until short covers a full shelf of it at
+ *  every standing house of `owned` that takes it: at the content's lines one miller's flour, 20 units, was seen to
+ *  count as enough for four bakeries whose bakers waited for it half their time. */
+function byConsumers(
+  world: World,
+  ctx: SystemContext,
+  owned: readonly Entity[],
+  lines: ReadonlyMap<number, SupplyLines>,
+): ReadonlyMap<number, SupplyLines> {
+  const lifted = new Map(lines);
+  for (const id of STOCKED_PRODUCT_GOOD_IDS) {
+    const good = contentIndex(ctx.content).goodTypeBySlug.get(id);
+    const line = good === undefined ? undefined : lines.get(good);
+    if (good === undefined || line === undefined) continue;
+    const lift = shelvesTaking(world, ctx, owned, good) - line.short;
+    if (lift <= 0) continue;
+    lifted.set(good, {
+      unit: line.unit,
+      short: line.short + lift,
+      comfort: line.comfort + lift,
+      glut: line.glut + lift,
+    });
+  }
+  return lifted;
+}
+
+/** The units of `good` the shelves of the standing houses of `owned` that work it up hold. */
+export function shelvesTaking(
+  world: World,
+  ctx: SystemContext,
+  owned: readonly Entity[],
+  good: number,
+): number {
+  const { stockSlotCapacityByBuilding } = contentIndex(ctx.content);
+  let units = 0;
+  for (let i = 0; i < owned.length; i++) {
+    const e = owned[i] as Entity;
+    if (!isBuilt(world, e)) continue;
+    if (!wantedInputsOf(world, ctx, e).some((input) => input.goodType === good)) continue;
+    units += stockSlotCapacityByBuilding.get(world.get(e, Building).buildingType)?.get(good) ?? 0;
+  }
+  return units;
+}
+
 function addKnown(set: Set<number>, typeId: number | undefined): void {
   if (typeId !== undefined) set.add(typeId);
 }
@@ -198,7 +243,12 @@ export class SeatSupply {
     owned: readonly Entity[],
     order: BuildOrder,
   ): SeatSupply {
-    const lines = supplyLines(ctx.content, order, gamePhase(ctx.tick), seatBillsOf(world, ctx, player));
+    const lines = byConsumers(
+      world,
+      ctx,
+      owned,
+      supplyLines(ctx.content, order, gamePhase(ctx.tick), seatBillsOf(world, ctx, player)),
+    );
     const owed = sitesShortfalls(world, ctx, owned);
     addRoadSiteShortfall(world, ctx, player, owed);
     const stock = homeStockOf(world, ctx, player);

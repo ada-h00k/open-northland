@@ -1,7 +1,6 @@
 import { BUILDING_KIND, type BuildingType, type ContentSet } from '@open-northland/data';
 import {
   Building,
-  Female,
   type GoodsLine,
   UnderConstruction,
   Upgrading,
@@ -13,8 +12,6 @@ import { buildingTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/cont
 import { homeSettlers } from '../../../ai-shared/home-roster.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
-import { childFoodCost } from '../../../family/children/index.js';
-import { isAdultSettler } from '../../../family/eligibility.js';
 import { homeFamilyCapacity } from '../../../family/home-quality.js';
 import { tierWithoutRoom, upgradeBarred } from '../../../footprint/index.js';
 import { buildingEnabled, houseBuildEnabled } from '../../../progression/index.js';
@@ -24,7 +21,12 @@ import { femaleDemand } from '../../female-stock.js';
 import { homeStockOf } from '../../home-stock.js';
 import { seatBillsOf } from '../../seat-bills.js';
 import { seatFishes } from '../../workforce/fisher.js';
-import { foodSourcesAtWork, foodWorkshopBuilt, storedFoodUnits } from '../../workforce/food.js';
+import {
+  foodSourcesAtWork,
+  foodWorkshopBuilt,
+  nextChildrenCost,
+  storedFoodUnits,
+} from '../../workforce/food.js';
 import { seatHuntsGame } from '../../workforce/hunter.js';
 import type { BuildDecision } from '../decision.js';
 import { placementSpot } from '../ground/placement.js';
@@ -355,17 +357,12 @@ export function housingGate(
   owned: readonly Entity[],
 ): HousingGate {
   const food = storedFoodUnits(ctx.content, homeStockOf(world, ctx, player));
-  const settlers = homeSettlers(world, ctx, player);
-  let women = 0;
-  for (let i = 0; i < settlers.length; i++) {
-    const e = settlers[i] as Entity;
-    if (world.has(e, Female) && isAdultSettler(world, e)) women++;
-  }
   // Short while the store holds less than each woman's next child costs, since then its families cannot all
   // stock a larder for it, what crockery saves some of them left out. Authored; a line a settler sat under
   // it on magiczny_las from minute 20 to 50 while children were born.
-  if (food < women * childFoodCost(world, player) && !foodMadeCarriesWomen(world, ctx, player, owned))
+  if (food < nextChildrenCost(world, ctx, player) && !foodMadeCarriesWomen(world, ctx, player, owned))
     return 'closed';
+  const settlers = homeSettlers(world, ctx, player);
   if (seatFishes(world, ctx, player) || food >= settlers.length * FOOD_RICH_UNITS_PER_SETTLER) return 'early';
   return foodWorkshopBuilt(world, ctx, owned) ? 'inLine' : 'closed';
 }

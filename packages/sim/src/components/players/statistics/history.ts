@@ -211,6 +211,20 @@ export function historyPages(world: World): DeepReadonly<HistoryPage>[] {
   return pages;
 }
 
+/** The mean whole units of `good` `player` held over the last `samples` samples, or over those there are; a dish
+ *  counts as the food it becomes. Zero for a player never sampled. */
+export function meanHeldLately(world: World, player: number, good: number, samples: number): number {
+  const pages = historyPages(world);
+  let held = 0;
+  let read = 0;
+  for (let p = pages.length - 1; p >= 0 && read < samples; p--) {
+    const page = pages[p] as DeepReadonly<HistoryPage>;
+    const stock = page.players.get(player)?.stock.get(good);
+    for (let i = page.ticks.length - 1; i >= 0 && read < samples; i--, read++) held += stock?.[i] ?? 0;
+  }
+  return Math.trunc(held / Math.max(1, read));
+}
+
 /** Whether `player` was ever sampled. */
 export function isSampledPlayer(world: World, player: number): boolean {
   return openPage.read(world).players.has(player);

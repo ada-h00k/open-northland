@@ -4,6 +4,7 @@ import type { EconomicArchetype } from '../../../../src/components/index.js';
 import { contentIndex } from '../../../../src/core/content-index.js';
 import { ownedBuildings } from '../../../../src/systems/ai-shared/seat-roster.js';
 import { AI_PROFILES } from '../../../../src/systems/computer-player/difficulty.js';
+import { SITES_GROW_FROM_TICKS } from '../../../../src/systems/computer-player/game-phase.js';
 import { DEFAULT_BUILD_ORDER } from '../../../../src/systems/computer-player/index.js';
 import { buildingStaffing } from '../../../../src/systems/computer-player/workforce/staffing-plan.js';
 import { fullCrew } from '../../../../src/systems/computer-player/workforce/staffing-rows.js';
@@ -11,6 +12,7 @@ import { SeatSupply } from '../../../../src/systems/computer-player/workforce/su
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
+import { WOMAN_FIELDS } from '../../../fixtures/settler.js';
 import {
   aiSim,
   ctxOf,
@@ -23,11 +25,18 @@ import {
   placeHq,
   SEAT,
   seatEconomy,
+  spawnMen,
   VIKING,
 } from '../support.js';
 
 /** A free fixture slot for the small ship. */
 const SHIP_SMALL = 28;
+/** A free fixture slot for the grain. */
+const WHEAT = 29;
+/** The grain the fixture's mill shelves. */
+const GRAIN_SHELF = 10;
+/** The farmer posts of the fixture's farm. */
+const FARMER_POSTS = 4;
 /** The fixture's iron tool. */
 const IRON_TOOL = 7;
 
@@ -87,28 +96,46 @@ function joinerySeat(
 
 const joineryPlan = (...seat: Parameters<typeof joinerySeat>) => joinerySeat(...seat).plan;
 
-/** The grain farm's planned farmers on a seat of `nation` with no grain in store. */
-function farmerPlan(nation: string, millStands: boolean) {
+/** The plan of a grain farm holding `farmers` on a seat of `nation` with no grain in store and a woman whose
+ *  children its food runs short for. */
+function farmerPlan(nation: string, millStands: boolean, farmers = 1, tick = 1) {
   const base = aiContent();
   const content = parseContentSet({
     ...base,
+    goods: [...base.goods, { typeId: WHEAT, id: 'wheat', weight: 1 }],
+    buildings: base.buildings.map((b) => {
+      if (b.typeId === FARM_TYPE) return { ...b, produces: [WHEAT] };
+      if (b.typeId !== MILL_TYPE) return b;
+      return {
+        ...b,
+        stock: [{ goodType: WHEAT, capacity: GRAIN_SHELF, input: true }],
+        recipes: [
+          {
+            inputs: [{ goodType: WHEAT, amount: 1 }],
+            outputs: [{ goodType: IRON_TOOL, amount: 1 }],
+            ticks: 180,
+          },
+        ],
+      };
+    }),
     tribes: base.tribes.map((t) => (t.typeId === VIKING ? { ...t, id: nation } : t)),
   });
   const sim = aiSim(1, content);
   placeHq(sim);
   const place = (kind: number, x: number) =>
     sim.enqueueSetup({ kind: 'placeBuilding', ...placing(content, kind, VIKING), x, y: HQ_Y, owner: SEAT });
+  spawnMen(sim, 1, WOMAN_FIELDS);
   place(FARM_TYPE, 40);
   if (millStands) place(MILL_TYPE, 50);
   sim.step();
-  const ctx = { ...ctxOf(sim), content };
+  const ctx = { ...ctxOf(sim), content, tick };
   const owned = ownedBuildings(sim.world, SEAT);
   const supply = SeatSupply.of(sim.world, ctx, SEAT, owned, DEFAULT_BUILD_ORDER);
   const seat = { player: SEAT, owned, supply, profile: AI_PROFILES.hard };
   const type = contentIndex(content).buildings.get(FARM_TYPE);
   if (type === undefined) throw new Error('setup: no farm type');
   const farm = entityOfBuilding(sim, FARM_TYPE);
-  return buildingStaffing(sim.world, ctx, seat, farm, type, { operators: 1, carriers: 0 });
+  return buildingStaffing(sim.world, ctx, seat, farm, type, { operators: farmers, carriers: 0 });
 }
 
 describe('buildingStaffing', () => {
@@ -116,6 +143,14 @@ describe('buildingStaffing', () => {
     expect(farmerPlan('byzantine', true)?.operatorMin).toBe(2);
     expect(farmerPlan('byzantine', false)?.operatorMin).toBe(1);
     expect(farmerPlan('viking', true)?.operatorMin).toBe(1);
+  });
+
+  it('gives a farm its whole crew and then its porter while the grain and the food run short', () => {
+    expect(farmerPlan('viking', true, FARMER_POSTS - 1, SITES_GROW_FROM_TICKS)).toMatchObject({
+      operatorTarget: FARMER_POSTS,
+      carrierTarget: 0,
+    });
+    expect(farmerPlan('viking', true, FARMER_POSTS, SITES_GROW_FROM_TICKS)?.carrierTarget).toBe(1);
   });
 
   it('runs one fed joiner on an island seat until he earns the small ship, and no other seat', () => {

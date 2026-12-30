@@ -165,17 +165,6 @@ describe('the seat nation shapes the build order', () => {
     expect(catapults(profileBuildOrder(byzantine, AI_PROFILES.easy))).toEqual([]);
   });
 
-  it.each(['viking', 'saracen'])('raises no herb hut for a drink maker its caps leave out, %s', (nation) => {
-    const served = (order: BuildOrder) =>
-      orderSteps(order).flatMap((e) => (e.kind === 'place' && e.serves !== undefined ? [e.serves] : []));
-    const { buildingCaps } = AI_PROFILES.medium;
-    const all = served(ordered(nation));
-    const left = served(profileBuildOrder(ordered(nation), AI_PROFILES.medium));
-    expect(left).toEqual(all.filter(({ building, count }) => count <= (buildingCaps[building] ?? count)));
-    expect(left.length).toBeGreaterThan(0);
-    expect(left.length).toBeLessThan(all.length);
-  });
-
   it('raises the pyramid last and a second mason hut for its blocks, only where a storm house may stand', () => {
     const lineOf = (order: BuildOrder, building: string) =>
       order.lines.findIndex((line) =>
@@ -255,7 +244,7 @@ describe('the seat nation shapes the build order', () => {
       expect(counts('frank', 'work_hunter_hut')).toEqual([1, 2, 3]);
       expect(counts('frank', 'work_animal_farm')).toEqual([1]);
       expect(counts('viking', 'work_hunter_hut')).toEqual([]);
-      expect(counts('viking', 'work_animal_farm').length).toBe(side === 'ironArms' ? 1 : 2);
+      expect(Math.max(...counts('viking', 'work_animal_farm'))).toBe(2);
     },
   );
 

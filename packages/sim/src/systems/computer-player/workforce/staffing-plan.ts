@@ -28,10 +28,12 @@ import type { CraftPlan } from './craft-plans.js';
 import { FOOD_FIRST_FARMERS } from './food.js';
 import { marketCrew } from './market-deals.js';
 import { isOperatorSlot } from './operator-slot.js';
+import { makesTooLittle } from './shortfall.js';
 import {
   type BuildingStaffing,
   discoveryPending,
   masterPending,
+  operatorPosts,
   rowPlan,
   staffingRow,
 } from './staffing-rows.js';
@@ -160,6 +162,7 @@ export function buildingStaffing(
   }
   const opening = openingRunPending(world, ctx, building, type);
   const gated = authored?.productGated === true ? gatedOperators(ctx, seat, type, held.operators) : null;
+  if (gated !== null) plan = wholeCrew(world, ctx, seat, type, held, plan);
   const gate = gated === null ? null : Math.max(gated, gateFloor);
   const master = masterPending(world, ctx, seat.player, authored);
   if (opening || master || discoveryPending(world, ctx, seat.player, authored?.aloneUntil))
@@ -294,6 +297,29 @@ function gatedOperators(
   if (!managed) return null;
   const hire = 1 + extra;
   return extra > 0 ? Math.max(hire, Math.min(held, hire + 1)) : hire;
+}
+
+/** `plan` with a man at every operator post at the target tier while a product-gated `type` makes too little, and,
+ *  once they stand there, a porter, kept until its products reach their comfort lines: hands first, then the
+ *  porter, and only then another house of it (`../build-order/steps/needed-copy.ts`). */
+function wholeCrew(
+  world: World,
+  ctx: SystemContext,
+  seat: SeatStaffing,
+  type: BuildingType,
+  held: HeldStaff,
+  plan: BuildingStaffing,
+): BuildingStaffing {
+  const posts = operatorPosts(ctx, type);
+  const manned = held.operators >= posts;
+  const porterStays =
+    manned && held.carriers > 0 && productsOf(ctx, type).some((good) => seat.supply.isUnder(good, 'comfort'));
+  if (!porterStays && !makesTooLittle(world, ctx, seat.player, seat.owned, type)) return plan;
+  return {
+    ...plan,
+    operatorTarget: Math.max(plan.operatorTarget, posts),
+    carrierTarget: Math.max(plan.carrierTarget, manned ? 1 : 0),
+  };
 }
 
 /**

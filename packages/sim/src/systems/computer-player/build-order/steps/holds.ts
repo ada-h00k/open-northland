@@ -190,7 +190,8 @@ function goodWanted(
  * Whether a placement of one more workshop employing craftsmen waits for those of its chain the seat has
  * (owner ruling: upgrades and full crews come before copies, so no third bakery while two stand half
  * staffed): one still rises, or stands short of its {@link fullCrew}. A joinery placed for a role is
- * counted apart (`../../joinery-role.ts`) and never waits, nor does a step placed `aheadOfCrews`.
+ * counted apart (`../../joinery-role.ts`) and never waits, nor does a step placed `aheadOfCrews`, nor one
+ * `asNeeded`, which has asked for the crews itself.
  */
 function copyAwaitsCrews(
   world: World,
@@ -199,7 +200,7 @@ function copyAwaitsCrews(
   owned: readonly Entity[],
   entry: PlaceEntry,
 ): boolean {
-  if (entry.role !== undefined || entry.aheadOfCrews === true) return false;
+  if (entry.role !== undefined || entry.aheadOfCrews === true || entry.asNeeded === true) return false;
   const type = buildingTypeByContentId(ctx.content, entry.building);
   if (type === undefined || plannedOperators(ctx, type) === 0) return false;
   const index = contentIndex(ctx.content);

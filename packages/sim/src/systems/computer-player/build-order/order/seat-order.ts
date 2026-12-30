@@ -31,14 +31,7 @@ import {
   SECOND_UPPER_TAILOR,
   SPICE_LINE_STEPS,
 } from './default-order.js';
-import {
-  type BuildLine,
-  type BuildLineId,
-  type BuildOrder,
-  type BuildOrderEntry,
-  type StepHold,
-  servesCappedCopy,
-} from './entries.js';
+import type { BuildLine, BuildLineId, BuildOrder, BuildOrderEntry, StepHold } from './entries.js';
 import {
   BUILD_SEARCH_MAX_RADIUS_NODES,
   HQ_PULL_DIVISOR_NODES,
@@ -465,7 +458,7 @@ function shapeLine(
 ): BuildLine {
   let steps = line.steps
     .flatMap((entry) => play?.swaps?.get(entry) ?? [entry])
-    .filter((entry) => !tuning.drops.includes(entry) && !dropped(entry) && !servesCappedCopy(entry, caps))
+    .filter((entry) => !tuning.drops.includes(entry) && !dropped(entry))
     .flatMap((entry) => copiesOf(entry, caps))
     .map((entry) => (tightGround ? onTightGround(entry) : entry));
   const waiting = tuning.afterShipJoinery;

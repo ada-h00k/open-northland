@@ -1,13 +1,16 @@
 import type { BuildingType, ContentSet } from '@open-northland/data';
-import { Building, JobAssignment, Settler } from '../../../components/index.js';
+import { Building, Female, JobAssignment, Settler, Stockpile } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
-import { isEdibleFoodIn, isFisherJob, isHunterJob } from '../../readviews/index.js';
+import { childFoodCost } from '../../family/children/index.js';
+import { isAdultSettler } from '../../family/eligibility.js';
+import { isEdibleFoodIn, isFisherJob, isHunterJob, isSoldier } from '../../readviews/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
 import type { SeatStock } from '../../stores/index.js';
+import { homeStockOf } from '../home-stock.js';
 import type { SeatSupply } from './supply.js';
 import type { StaffingTally } from './tally.js';
 
@@ -59,6 +62,41 @@ export function storedFoodUnits(content: ContentSet, stock: Pick<SeatStock, 'uni
   let food = 0;
   for (const good of edibleGoods(content)) food += stock.units(good);
   return food;
+}
+
+/** The food the next child of each of the seat's women costs. */
+export function nextChildrenCost(world: World, ctx: SystemContext, player: number): number {
+  let women = 0;
+  const settlers = homeSettlers(world, ctx, player);
+  for (let i = 0; i < settlers.length; i++) {
+    const e = settlers[i] as Entity;
+    if (world.has(e, Female) && isAdultSettler(world, e)) women++;
+  }
+  return women * childFoodCost(world, player);
+}
+
+/** Whether the food in the seat's stores and its homes' larders (`owned`) falls under the {@link nextChildrenCost}
+ *  and a ration for each soldier (authored). Measured on four maps, a seat stays over it until some 150 people
+ *  and game minute 60 to 75, and falls under it 15 to 20 minutes before its people starve. */
+export function foodRunsShort(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  owned: readonly Entity[],
+): boolean {
+  let food = storedFoodUnits(ctx.content, homeStockOf(world, ctx, player));
+  const { buildings } = contentIndex(ctx.content);
+  for (let i = 0; i < owned.length; i++) {
+    const e = owned[i] as Entity;
+    if (buildings.get(world.get(e, Building).buildingType)?.kind !== 'home') continue;
+    for (const good of edibleGoods(ctx.content)) food += world.tryGet(e, Stockpile)?.amounts.get(good) ?? 0;
+  }
+  let soldiers = 0;
+  const settlers = homeSettlers(world, ctx, player);
+  for (let i = 0; i < settlers.length; i++) {
+    if (isSoldier(world, ctx.content, settlers[i] as Entity)) soldiers++;
+  }
+  return food < nextChildrenCost(world, ctx, player) + soldiers;
 }
 
 /** Whether a workplace of `type` makes food: a recipe output, or a produced good such as the meat an

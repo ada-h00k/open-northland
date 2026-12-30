@@ -13,13 +13,11 @@ import {
   FOURTH_DRUID_HUTS,
   GOLD_GATHERER,
   HANDCART_JOINERY,
-  laterBrewery,
+  NEEDED_ANIMAL_FARM,
   SECOND_ANIMAL_FARM,
   SECOND_ANIMAL_FARM_WELL,
   SECOND_BAKERY,
-  SECOND_BREWERY,
   TEMPLE,
-  THIRD_BREWERY,
   UPPER_MASON_HUT,
 } from './default-order.js';
 import type { BuildLine, BuildLineId, BuildOrderEntry, PlaceEntry, StepHold } from './entries.js';
@@ -53,10 +51,6 @@ export interface NationPlay {
    *  (`../ground/placement.ts`). */
   readonly keepsBakeryGround?: true;
 }
-
-/** Drink for as many settlers as a Frankish brewery serves (authored): it brews beer beside the mead, which
- *  was seen to halve the mead of a lone brewery. */
-const SETTLERS_PER_FRANKISH_BREWERY = 100;
 
 /** The settlers from which a Byzantine seat raises its catapult joinery (authored, owner ruling that its late
  *  game leans on its own catapults): Byzantine seats count 45-104 settlers at game minute 75 on
@@ -260,8 +254,7 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
       [ANIMAL_FARM, [HUNTERS_ON_THE_OUTSKIRTS, ANIMAL_FARM]],
       [SECOND_ANIMAL_FARM, []],
       [SECOND_ANIMAL_FARM_WELL, []],
-      [SECOND_BREWERY, [laterBrewery(2, SETTLERS_PER_FRANKISH_BREWERY)]],
-      [THIRD_BREWERY, [laterBrewery(3, 2 * SETTLERS_PER_FRANKISH_BREWERY)]],
+      [NEEDED_ANIMAL_FARM, []],
     ]),
   },
   // Its catapults and the Greek fire its druids brew; its coins drill its soldiers furthest. Its bakery

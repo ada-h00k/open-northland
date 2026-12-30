@@ -11,6 +11,7 @@ import { tierRow } from '../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../context.js';
 import { goodEnabled, jobEnabled, typeAllowed } from '../../progression/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
+import { isCarrierJob } from '../../stores/index.js';
 import { seatArchetype, seatRaisesOwnCatapults } from '../build-order/order/seat-order.js';
 import { computerProfileOf } from '../difficulty.js';
 import { CORE_CREW_FROM_TICKS, LATE_GAME_FROM_TICKS } from '../game-phase.js';
@@ -53,7 +54,8 @@ export interface StaffingRow extends StaffingTiers {
   /** The minimum and target tiers' operators beyond the first are posts only while one of the type's
    *  products with supply lines (`SeatSupply`) is short: under its comfort line while one man or
    *  none works there, under its glut line while more do, one operator more per supply unit it lacks to
-   *  its comfort line (`gatedOperators`). The surplus tier is gated the same way. */
+   *  its comfort line (`gatedOperators`). The surplus tier is gated the same way. While the seat makes too
+   *  little of its food the whole crew and a porter come at the target tier (`wholeCrew`). */
   readonly productGated?: true;
   /** The home settlement's tiers from {@link CORE_CREW_FROM_TICKS} on, over the rest of the row. Owner
    *  ruling: a colony keeps to the row itself, two farmers a farm. */
@@ -323,6 +325,13 @@ export function masterPending(
   );
 }
 
+/** The operator posts a building of `type` has. */
+export function operatorPosts(ctx: SystemContext, type: BuildingType): number {
+  let posts = 0;
+  for (const { jobType, count } of type.workers) if (isOperatorSlot(ctx, type, jobType)) posts += count;
+  return posts;
+}
+
 /** The operators bound to `building`: carriers and gatherers left out. */
 export function crewAt(world: World, ctx: SystemContext, building: Entity): number {
   const type = contentIndex(ctx.content).buildings.get(world.get(building, Building).buildingType);
@@ -333,6 +342,16 @@ export function crewAt(world: World, ctx: SystemContext, building: Entity): numb
     if (job !== null && isOperatorSlot(ctx, type, job)) crew++;
   }
   return crew;
+}
+
+/** Whether `building` of `type` has a man at every operator post, and at its porter's where it has one. */
+export function postsFilled(world: World, ctx: SystemContext, building: Entity, type: BuildingType): boolean {
+  if (crewAt(world, ctx, building) < operatorPosts(ctx, type)) return false;
+  if (!type.workers.some(({ jobType }) => isCarrierJob(ctx, jobType))) return true;
+  return assignedWorkers(world, building).some((e) => {
+    const job = world.tryGet(e, Settler)?.jobType ?? null;
+    return job !== null && isCarrierJob(ctx, job);
+  });
 }
 
 /** Which of the seat's settlements a building stands in: its colonies play the rows without the home's

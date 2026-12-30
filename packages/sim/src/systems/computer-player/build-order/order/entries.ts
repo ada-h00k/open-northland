@@ -92,6 +92,9 @@ export type BuildOrderEntry =
       readonly holdUntil?: StepHold;
       /** Places the copy without waiting for the crews of those standing (`../steps/holds.ts`). */
       readonly aheadOfCrews?: true;
+      /** The copies past the first go up one at a time, each once those standing fall short
+       *  (`../steps/needed-copy.ts`); `count` is the most. */
+      readonly asNeeded?: true;
       /** The buildings that later stand beside this one: the spot is scored by the free ground around it
        *  against their footprints (`../ground/placement.ts`). */
       readonly room?: readonly string[];
@@ -121,9 +124,6 @@ export type BuildOrderEntry =
       /** A lone building whose bill takes far more of a good than every other's: it sizes none of the seat's supply lines
        *  (`../../workforce/supply.ts`), so only its rising site draws gatherers and makers. */
       readonly oneOff?: true;
-      /** The copy of another building the entry supplies: a seat whose cap leaves it fewer drops the entry with
-       *  that copy. */
-      readonly serves?: { readonly building: string; readonly count: number };
     }
   /** Upgrade owned buildings up their `upgradeTarget` chain until `count` stand at or above the
    *  named tier, and below `belowTier` when given. */
@@ -258,10 +258,4 @@ export type EntryStatus = 'skip' | 'satisfied' | 'unmet';
  *  `collectorGoodsWanted`. */
 export interface LineStatuses extends ReadonlyMap<BuildLineId, readonly EntryStatus[]> {
   readonly heldCollectors?: ReadonlySet<BuildOrderEntry>;
-}
-
-/** Whether `caps` leave the seat fewer copies than the one `entry` `serves`. */
-export function servesCappedCopy(entry: BuildOrderEntry, caps: Readonly<Record<string, number>>): boolean {
-  if (entry.kind !== 'place' || entry.serves === undefined) return false;
-  return (caps[entry.serves.building] ?? entry.serves.count) < entry.serves.count;
 }
