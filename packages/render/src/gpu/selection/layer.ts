@@ -54,7 +54,6 @@ export class SelectionLayer {
   > = {
     work: new Map(),
     defence: new Map(),
-    blessing: new Map(),
     stormReach: new Map(),
     stormCall: new Map(),
     stormRefused: new Map(),
@@ -62,7 +61,6 @@ export class SelectionLayer {
   private readonly seenRanges: Readonly<Record<RangeRingKind, Set<number>>> = {
     work: new Set(),
     defence: new Set(),
-    blessing: new Set(),
     stormReach: new Set(),
     stormCall: new Set(),
     stormRefused: new Set(),
@@ -184,8 +182,7 @@ function rangeCentre(range: RangeRing, frame: SelectionFrame): { x: number; y: n
   const ent = entityById(frame.snapshot, range.entity);
   const pos = ent === undefined ? null : readPosition(ent.components, frame.snapshot.tick);
   if (pos === null) return null;
-  const drawn = range.kind === 'blessing' ? undefined : frame.drawn;
-  return feetAnchor(drawn, range.entity, pos, frame.elevation);
+  return feetAnchor(frame.drawn, range.entity, pos, frame.elevation);
 }
 
 function nodeCentre(at: { readonly hx: number; readonly hy: number }, elevation?: ElevationField) {

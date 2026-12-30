@@ -123,7 +123,7 @@ const MEAD_SIPS = 4;
  *  about 7800 Energy and 7400 Stamina of a bar's 10000; crafted output is about 5% over the same
  *  settlement without a brewery, inside the seed spread. */
 const MEAD_RELIEF_PCT = 40;
-const MEAD_RELIEF_MINUTES = 7;
+const MEAD_RELIEF_MINUTES = 8;
 const MEAD_DRAIN_RELIEF = { pct: MEAD_RELIEF_PCT, ticks: MEAD_RELIEF_MINUTES * TICKS_PER_MINUTE } as const;
 /** What a unit of carried food restores: the plain meal eaten away from home, the 4000 of a bar's 10000
  *  units the eat clip pays (`atomicanimations.ini`). */

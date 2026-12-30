@@ -16,15 +16,13 @@ import {
 /**
  * The range circle `e` shows: the ground a worker looks for work in, or the ground a building would shoot
  * over in defence mode, raised or not. A building without a defence circle shows its porters' pickup area
- * while one works there. Undefined for everything else, an employed gatherer without a flag included: it
+ * while one works there, but for a temple, where a circle would read as its blessing. Undefined for everything else, an employed gatherer without a flag included: it
  * roams for the nearest node anywhere. A fisher's circle is where he looks for a shore; he still casts at
  * fish further out in the water.
  */
 function rangeRingOf(content: ContentSet, snapshot: WorldSnapshot, e: SnapshotEntity): RangeRing | undefined {
   if (isBuilding(e)) {
-    const radius = blessingSearchRadius(content, buildingTypeOf(e));
-    if (radius !== undefined) return { entity: e.id, radiusNodes: radius, metric: 'hex', kind: 'blessing' };
-    return defenceRing(content, e) ?? porterRing(content, snapshot, e);
+    return defenceRing(content, e) ?? (isTemple(content, e) ? undefined : porterRing(content, snapshot, e));
   }
   const job = settlerJobType(e);
   if (job === undefined) return undefined;
@@ -53,6 +51,11 @@ function huntReachOf(snapshot: WorldSnapshot, workplace: number): number {
   return ground?.reach ?? components.HUNTER_WORK_FLAG_RADIUS;
 }
 
+function isTemple(content: ContentSet, building: SnapshotEntity): boolean {
+  const type = buildingTypeOf(building);
+  return content.buildings.find((row) => row.typeId === type)?.prayerSite === PRAYER_SITE.temple;
+}
+
 /** The pickup area around `building` while a porter without a flag works there. */
 function porterRing(
   content: ContentSet,
@@ -74,13 +77,6 @@ function collectsAround(content: ContentSet, settler: SnapshotEntity, building: 
     workAreaOf(settler) === undefined &&
     systems.postCollectsAroundWorkplace(content, job, type)
   );
-}
-
-/** Potential coverage, also shown for construction and damaged temples when planning the settlement. */
-export function blessingSearchRadius(content: ContentSet, typeId: number | undefined): number | undefined {
-  return content.buildings.find((type) => type.typeId === typeId)?.prayerSite === PRAYER_SITE.temple
-    ? systems.BLESSING_SEARCH_RANGE
-    : undefined;
 }
 
 function porterArea(building: number): RangeRing {

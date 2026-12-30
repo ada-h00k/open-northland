@@ -49,7 +49,6 @@ export interface PlacementCursorInput {
   readonly footprintOf?: (look: number) => BuildingFootprint | undefined;
   /** How far a held look would shoot in defence mode from a node, undefined for a type without one. */
   readonly defenceRangeAt?: (look: number, col: number, row: number) => number | undefined;
-  readonly blessingRangeFor?: (typeId: number) => number | undefined;
   /** The held workshop's ship-water verdict at the hovered node, as the placement gates read it: `false`
    *  warns of a shop that builds no ships there and tints the ghost, `undefined` while the answer is on
    *  its way, `null` for a type that takes no verdict. Absent, the ghost asks for no verdict. */
@@ -154,13 +153,11 @@ export function placementCursor(input: PlacementCursorInput): PlacementCursor {
       };
     }
     const defenceRangeNodes = input.defenceRangeAt?.(look, tile.col, tile.row);
-    const blessingRangeNodes = input.blessingRangeFor?.(typeId);
     // The verdict rides the ghost that shows it: `false` tints the body and raises the chip beside it.
     const shipWater = input.shipWaterAt?.(look, tile.col, tile.row, probeOwner(building));
     const ghost: PlacementGhost = {
       ...held,
       ...(defenceRangeNodes === undefined ? {} : { defenceRangeNodes }),
-      ...(blessingRangeNodes === undefined ? {} : { blessingRangeNodes }),
       ...(shipWater === false ? { warn: true } : {}),
     };
     return { overlay, ghost };

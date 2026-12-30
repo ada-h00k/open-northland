@@ -100,7 +100,6 @@ export interface FrameLoopDeps {
   readonly footprintOf: (look: number) => BuildingFootprint | undefined;
   /** The held look's defence range at a node, drawn around its ghost. */
   readonly defenceRangeAt: (look: number, col: number, row: number) => number | undefined;
-  readonly blessingRangeFor: (typeId: number) => number | undefined;
   readonly canPlaceSignpostAt: (col: number, row: number) => boolean;
   /** Whether a workshop standing as the look placed at the node would find ship water in its crew's yard
    *  search (the placement gates' read); null when the look's type takes no verdict, undefined while the
@@ -170,7 +169,6 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
     ghostPlotAt,
     footprintOf,
     defenceRangeAt,
-    blessingRangeFor,
     canPlaceSignpostAt,
     shipWaterAt,
     onShipWaterHint,
@@ -407,7 +405,6 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
       exploredNode: fogGates.exploredNode,
       shipWaterAt: shipWaterWarnAt,
       defenceRangeAt,
-      blessingRangeFor,
       canPlaceSignpostAt,
       palisadePreview,
       roadPreview,

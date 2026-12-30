@@ -40,7 +40,6 @@ export type PlacementGhost =
       /** How far the building would shoot in defence mode from this anchor, in map points; absent for a
        *  type with no defence mode. */
       readonly defenceRangeNodes?: number;
-      readonly blessingRangeNodes?: number;
       /** The held ship workshop builds no ships from this spot: the body takes a warning tint so the
        *  warning reads on the house itself, beside the cursor chip the app raises over it. */
       readonly warn?: boolean;
@@ -210,13 +209,13 @@ function sameShifts(a: readonly number[], b: readonly number[]): boolean {
 
 export class PlacementGhostLayer {
   readonly container = new Container();
-  /** The held building's plot and its defence or blessing range, mounted on the ground under the
+  /** The held building's plot and its defence range, mounted on the ground under the
    *  sprites, apart from the ghost. */
   readonly groundContainer = new Container();
   readonly rangeContainer = new Container();
   readonly plotContainer = new Container();
   private plot: { ground: Container; key: string; elevation: ElevationField } | null = null;
-  private rangeRing: { g: Mesh; radiusNodes: number; kind: 'defence' | 'blessing' } | null = null;
+  private rangeRing: { g: Mesh; radiusNodes: number } | null = null;
   private builtForKey: string | null = null;
   /** The sheet's revision the ghost was built from: a grown sheet may now have its look's art. */
   private builtForRevision = 0;
@@ -332,18 +331,16 @@ export class PlacementGhostLayer {
   }
 
   private setRange(ghost: PlacementGhost | null, elevation: ElevationField): void {
-    const radiusNodes =
-      ghost?.kind === 'building' ? (ghost.blessingRangeNodes ?? ghost.defenceRangeNodes) : undefined;
+    const radiusNodes = ghost?.kind === 'building' ? ghost.defenceRangeNodes : undefined;
     if (ghost?.kind !== 'building' || radiusNodes === undefined) {
       this.rangeContainer.visible = false;
       return;
     }
-    const kind = ghost.blessingRangeNodes === undefined ? 'defence' : 'blessing';
-    if (this.rangeRing?.radiusNodes !== radiusNodes || this.rangeRing.kind !== kind) {
+    if (this.rangeRing?.radiusNodes !== radiusNodes) {
       this.rangeRing?.g.destroy();
-      const g = mintRangeRing(radiusNodes, 'hex', kind);
+      const g = mintRangeRing(radiusNodes, 'hex', 'defence');
       this.rangeContainer.addChild(g);
-      this.rangeRing = { g, radiusNodes, kind };
+      this.rangeRing = { g, radiusNodes };
     }
     const p = halfCellToScreen(ghost.col, ghost.row);
     this.rangeContainer.position.set(p.x, p.y - terrainLiftAtNode(elevation, ghost.col, ghost.row));

@@ -983,8 +983,10 @@ export function childAgeYearsOf(snapshot: WorldSnapshot, e: SnapshotEntity): num
   const asOf = num(age?.asOf) ?? null;
   const growthPct = customRulesIn(snapshot).childGrowthPct;
   return Math.floor(
-    (systems.ageTicksAt({ ticks, asOf }, snapshot.tick) * components.STANDARD_RULE_PCT) /
-      (systems.TICKS_PER_AGE_YEAR * growthPct),
+    (systems.ageTicksAt({ ticks, asOf }, snapshot.tick) *
+      systems.ADULT_AGE_YEARS *
+      components.STANDARD_RULE_PCT) /
+      (systems.ADULT_AGE_TICKS * growthPct),
   );
 }
 

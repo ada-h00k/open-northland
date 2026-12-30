@@ -9,8 +9,8 @@ import { makeSource, requireTypeId, type SourceRef, slug, tallyIds } from '../ir
 import { getInt, getIntRows, getIntValues, getStr } from '../props.js';
 
 /** Holy oil and crockery: effects are described in the owned English tutorial; values are clean-room
- * observations of the original's house demand, delivery and per-use arithmetic, but for the uses of
- * crockery, the owner's balance: a piece has 8, one to a food delivery or a child. Furniture is the owner's
+ * observations of the original's house demand, delivery and per-use arithmetic; that crockery also spends a
+ * use on a child is the owner's balance. Furniture is the owner's
  * design, not an observation: a piece, 1000 points, houses one extra family (`furnishedFamilies`), and
  * only that family wears it. Its wear aims at a piece lasting a family about half an hour of game time in
  * sleeps and meals, scaled from AI-run play of a real map, where a family starts about 18 of them at home
@@ -27,10 +27,10 @@ const HOME_QUALITY_BY_GOOD_ID = {
   },
   crockery: {
     effect: 'cooking',
-    deliveryValue: 80,
-    capacity: 400,
+    deliveryValue: 100,
+    capacity: 500,
     useCost: 10,
-    fetchBelow: 80,
+    fetchBelow: 100,
     minimumHomeLevel: 0,
   },
   furniture: {

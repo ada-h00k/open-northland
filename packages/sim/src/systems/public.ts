@@ -175,7 +175,7 @@ export {
   stampResourceFootprintOrFallback,
 } from './footprint/resources.js';
 export { LANDSCAPE_GROWTH_PERIOD_TICKS } from './landscape/growth-clock.js';
-export { ADULT_AGE_TICKS, ageTicksAt, CHILD_AGE_TICKS, TICKS_PER_AGE_YEAR } from './lifecycle/ageclass.js';
+export { ADULT_AGE_TICKS, ADULT_AGE_YEARS, ageTicksAt, CHILD_AGE_TICKS } from './lifecycle/ageclass.js';
 // The need levels the HUD marks its bars and bubbles against, so presentation cannot drift from the
 // level the drives fire at, the near-death line its warning reads, and the derivation of a stored bar.
 export {

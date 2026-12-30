@@ -13,17 +13,23 @@ import {
   Residence,
   STANDARD_RULE_PCT,
 } from '../../components/index.js';
+import { TICKS_PER_MINUTE } from '../../core/loop.js';
 import type { ChangeFeed, Entity, World } from '../../ecs/world.js';
 import type { System } from '../context.js';
 import { parentsByChild, releaseWidowedParentsOf, settleWidowhood } from '../family/widowhood.js';
 
+const GROWING_UP_MINUTES = 6;
+
+/** The age in years a child grows up at. Our balance; the original's panel showed about 10.7. */
+export const ADULT_AGE_YEARS = 13;
+
 /**
- * Original behavior: every human's age counter starts at 0 and gains one per game tick while it is not
- * ageless. A baby turns child once the counter reaches 1441 and a child turns adult at 2881, one stage per
- * tick; a child placed by the map starts at 0 too. No readable rule file carries these numbers.
+ * The age counter's stage lines, in ticks since birth: a baby turns child halfway to adulthood. Our balance;
+ * the original's lines are 1441 and 2881 ticks. As in the original, the counter starts at 0, for a child the
+ * map places too, and gains one per tick while the settler is not ageless, at most one stage per tick.
  */
-export const CHILD_AGE_TICKS = 1441;
-export const ADULT_AGE_TICKS = 2881;
+export const ADULT_AGE_TICKS = GROWING_UP_MINUTES * TICKS_PER_MINUTE;
+export const CHILD_AGE_TICKS = ADULT_AGE_TICKS / 2;
 
 /**
  * The age a stage line of the standard game (one of the two above) moves to under the host's growing-up
@@ -33,9 +39,6 @@ export const ADULT_AGE_TICKS = 2881;
 export function stageAgeTicks(line: number, growthPct: number): number {
   return growthPct === STANDARD_RULE_PCT ? line : Math.round((line * growthPct) / STANDARD_RULE_PCT);
 }
-
-/** The age counter's ticks per year the original's selection panel shows a growing settler's age in. */
-export const TICKS_PER_AGE_YEAR = 270;
 
 /** A settler's life stage, the distinction the original draws over `JobType`: a grown one or its
  *  {@link Age} stage. */

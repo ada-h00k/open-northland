@@ -323,9 +323,9 @@ const CHILD_FOOD_FACTS: Readonly<Record<string, Fact>> = Object.fromEntries(
 );
 
 export const LIFE_FACTS: Readonly<Record<string, Fact>> = {
-  'age.yearSeconds': oneDecimal(seconds(systems.TICKS_PER_AGE_YEAR)),
-  'age.childYears': oneDecimal(systems.CHILD_AGE_TICKS / systems.TICKS_PER_AGE_YEAR),
-  'age.adultYears': oneDecimal(systems.ADULT_AGE_TICKS / systems.TICKS_PER_AGE_YEAR),
+  'age.yearSeconds': oneDecimal(seconds(systems.ADULT_AGE_TICKS) / systems.ADULT_AGE_YEARS),
+  'age.childYears': oneDecimal((systems.CHILD_AGE_TICKS * systems.ADULT_AGE_YEARS) / systems.ADULT_AGE_TICKS),
+  'age.adultYears': whole(systems.ADULT_AGE_YEARS),
   'age.childTime': duration(seconds(systems.CHILD_AGE_TICKS)),
   'age.adultTime': duration(seconds(systems.ADULT_AGE_TICKS)),
   ...CHILD_FOOD_FACTS,

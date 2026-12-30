@@ -56,21 +56,15 @@ const building = (buildingType: number, extra: Record<string, unknown> = {}): En
 });
 
 describe('rangeRingsOf', () => {
-  it('shows a temple blessing range while planning, damaged or complete, but no headquarters aura', () => {
+  it('draws no circle round a temple, its porter at work or not', () => {
     const temple = content.buildings.find((row) => row.prayerSite === 'temple');
-    const headquarters = content.buildings.find((row) => row.prayerSite === 'headquarters');
-    if (temple === undefined || headquarters === undefined) throw new Error('missing prayer sites');
-    for (const extra of [{}, { Health: { hitpoints: 1, max: 100 } }, { UnderConstruction: { labor: 0 } }]) {
-      expect(rangeRingsOf(content, snapshotOf([building(temple.typeId, extra)]), [TOWER])).toEqual([
-        { entity: TOWER, radiusNodes: systems.BLESSING_SEARCH_RANGE, metric: 'hex', kind: 'blessing' },
-      ]);
+    if (temple === undefined) throw new Error('no temple in the sandbox content');
+    const porter = settler(1, CARRIER, { JobAssignment: { workplace: TOWER } });
+    for (const others of [[], [porter]]) {
+      expect(rangeRingsOf(content, snapshotOf([...others, building(temple.typeId)]), [TOWER])).toEqual([]);
     }
-    expect(
-      rangeRingsOf(content, snapshotOf([building(headquarters.typeId)]), [TOWER]).some(
-        (ring) => ring.kind === 'blessing',
-      ),
-    ).toBe(false);
   });
+
   it("draws a flag gatherer's circle around its flag at the flag's radius", () => {
     const world = snapshotOf([settler(1, COLLECTOR, { WorkFlag: { flag: FLAG, radius: FLAG_RADIUS } })]);
     expect(rangeRingsOf(content, world, [1])).toEqual([

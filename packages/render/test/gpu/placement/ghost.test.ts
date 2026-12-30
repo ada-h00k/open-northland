@@ -1,4 +1,4 @@
-import { Graphics, Mesh, Sprite, Texture, type TextureSource } from 'pixi.js';
+import { Graphics, Sprite, Texture, type TextureSource } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import type { ElevationField } from '../../../src/data/terrain/index.js';
 import { PlacementGhostLayer } from '../../../src/gpu/placement/ghost.js';
@@ -63,22 +63,6 @@ describe('PlacementGhostLayer', () => {
     expect(layer.rangeContainer.visible).toBe(true);
     expect([layer.rangeContainer.x, layer.rangeContainer.y]).toEqual([layer.container.x, layer.container.y]);
     expect(layer.rangeContainer.children).toHaveLength(1);
-
-    layer.set(
-      {
-        kind: 'building',
-        col: 4,
-        row: 6,
-        buildingType: HOUSE_TYPE,
-        look: VIKING_HOUSE,
-        blessingRangeNodes: 10,
-      },
-      FLAT,
-    );
-    const aura = layer.rangeContainer.children[0];
-    if (!(aura instanceof Mesh)) throw new Error('missing aura');
-    expect(layer.rangeContainer.children).toHaveLength(1);
-    expect(aura.tint).toBe(0xc5edff);
 
     layer.set(null, FLAT);
     expect(layer.rangeContainer.visible).toBe(false);

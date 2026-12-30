@@ -35,8 +35,8 @@ const GROOM = { x: 9, y: 3 } as const;
 /** Exactly the food a child costs so small a settlement. */
 const FOOD_PILE = { x: 11, y: 8, amount: 1 } as const;
 
-/** Walks + the food round-trip + the 180-tick hearts phase all finish well inside this. */
-const RUN_TICKS = 2500;
+/** Walks, the food round-trip and the 180-tick hearts phase leave the newborn time to turn child. */
+const RUN_TICKS = systems.CHILD_AGE_TICKS + 1000;
 const INITIAL_ZOOM = 1.1;
 
 const {
@@ -152,8 +152,8 @@ export const familyScene: SceneDefinition = {
     {
       label: 'a daughter was born and grew to a child by the end of the run, living in the home',
       predicate: (sim) => {
-        // She is born around tick 520, so by tick 2500 she is deterministically past CHILD_AGE_TICKS (1441)
-        // and short of ADULT_AGE_TICKS (2881).
+        // She is born around tick 520, so the run ends past her CHILD_AGE_TICKS and short of her
+        // ADULT_AGE_TICKS.
         const [daughter, ...others] = childrenIn(sim, HOME_ENTITY);
         return (
           daughter !== undefined &&

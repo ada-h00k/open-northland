@@ -143,7 +143,6 @@ import { createPlacementGates } from '../placement/gates.js';
 import { isPlacing } from '../placement/held.js';
 import {
   amuletArcColours,
-  blessingSearchRadius,
   createFogGates,
   draughtGlowColours,
   memoBySnapshot,
@@ -1890,7 +1889,6 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       ghostPlotAt: makeGhostPlotAt(),
       footprintOf: (look) => systems.houseFootprintOf(host.content, { look }),
       defenceRangeAt: (look, col, row) => systems.shelterFireRadius(host.content, { look }, col, row),
-      blessingRangeFor: (typeId) => blessingSearchRadius(host.content, typeId),
       canPlaceSignpostAt,
       soundDriver,
       seatTribeOf,
