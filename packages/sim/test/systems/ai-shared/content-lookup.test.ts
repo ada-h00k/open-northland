@@ -28,8 +28,8 @@ describe('tierRow', () => {
 
 it('staffs the level above a planned workshop as that workshop', () => {
   const renamed = new Map([
-    ['tower_01', 'work_smithy_01'],
-    ['tower_02', 'work_smithy_02'],
+    ['tower_01', 'work_armory_01'],
+    ['tower_02', 'work_armory_02'],
   ]);
   const base = topTowerContent();
   const content = parseContentSet(
@@ -46,6 +46,6 @@ it('staffs the level above a planned workshop as that workshop', () => {
     if (type === undefined) throw new Error(`setup: no ${id}`);
     return rowPlan(ctx, type).plan;
   };
-  expect(planOf('work_smithy_01')).toMatchObject({ operatorMin: 2, carrierTarget: 1 });
-  expect(planOf('work_smithy_02')).toEqual(planOf('work_smithy_01'));
+  expect(planOf('work_armory_01')).toMatchObject({ operatorMin: 2, carrierTarget: 1 });
+  expect(planOf('work_armory_02')).toEqual(planOf('work_armory_01'));
 });
