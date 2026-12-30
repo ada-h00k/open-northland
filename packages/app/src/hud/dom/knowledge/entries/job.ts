@@ -35,7 +35,7 @@ import {
 } from '../../../knowledge/entry-format.js';
 import { lessonSeconds } from '../../../knowledge/facts/reader.js';
 import { type MechanicArticle, mechanicsOf } from '../../../knowledge/nation-mechanics.js';
-import { nationHas, nationHasGood } from '../../../knowledge/nations.js';
+import { nationHasGood, ownHouses } from '../../../knowledge/nations.js';
 import {
   articleLinks,
   buildingLink,
@@ -147,8 +147,7 @@ function worksInBlock(context: KnowledgeContext, job: KnowledgeJob): EntryBlock 
   const places = workplacesOf(context, job);
   if (places.length === 0) return null;
   // As with what it makes: only a trade without one house here names those of other nations.
-  const own = places.filter((b) => nationHas(context.base, { kind: 'building', id: b.id }, context.tribe()));
-  const shown = own.length > 0 ? own : places;
+  const shown = ownHouses(context.base, places, (place) => place, context.tribe());
   return {
     node: section(copy().job.worksIn, ...foldedLinks(shown.map(buildingLink), WORKPLACE_LINK_LIMIT)),
     side: true,

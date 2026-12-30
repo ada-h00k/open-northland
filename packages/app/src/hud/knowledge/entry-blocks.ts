@@ -224,7 +224,7 @@ export function buildingBlocks(
     ...(building.workers.length > 0 ? (['workers'] as const) : []),
     'build',
     'materials',
-    ...(building.tech === null ? [] : (['discover'] as const)),
+    ...(building.tech.size === 0 ? [] : (['discover'] as const)),
     ...(shows.levels ? (['levels'] as const) : []),
     'health',
     'links',

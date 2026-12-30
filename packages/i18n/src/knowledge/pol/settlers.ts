@@ -826,7 +826,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '[[good:beer|Piwo]] warzą tylko Frankowie, w [[building:work_brewery|Browarze]], z 1 [[good:wheat|Pszenicy]] i 1 [[good:water|Wody]]. Nosi się je jak miód pitny. Łyk niczego nie uzupełnia: gdy czas minie, Towarzystwo znów spada i osadnik bierze następny łyk. Żołnierze piwa nie piją i po nie nie chodzą, bo ich Towarzystwo nie spada. Inne nacje widzą przełącznik Piwa u asystenta dopiero wtedy, gdy mają choć jeden kufel w zapasach.',
+          p: '[[good:beer|Piwo]] warzą tylko Frankowie, w [[building:work_brewery|Browarze]] lub [[building:work_brewery_01|Browarze 2]], z 1 [[good:wheat|Pszenicy]] i 1 [[good:water|Wody]]. Nosi się je jak miód pitny. Łyk niczego nie uzupełnia: gdy czas minie, Towarzystwo znów spada i osadnik bierze następny łyk. Żołnierze piwa nie piją i po nie nie chodzą, bo ich Towarzystwo nie spada. Inne nacje widzą przełącznik Piwa u asystenta dopiero wtedy, gdy mają choć jeden kufel w zapasach.',
         },
         {
           p: 'Saraceni i Egipcjanie nie warzą Miodu Pitnego. Ich [[job:dryer|Suszarz]] robi w [[building:work_drying_house|Suszarni]] [[good:spice|Przyprawy]] z {{spice.honey}} [[good:honey|Miodu]] i {{spice.herb}} [[good:herb|Ziół]]. Nosi się je jak miód pitny. Sztuka ma {{spice.uses}} szczypt: każdy posiłek, w domu i poza nim, także przy krzewie, zużywa jedną, o ile pasek Energii ma na nią miejsce, i daje dodatkowo +{{spice.energyPct}}% Energii i +{{spice.staminaPct}}% Wytrzymałości. Każda nacja może nosić Przyprawy, które zdobyła.',
@@ -927,7 +927,7 @@ export const SETTLERS: ArticleGroup = {
           h: 'Mikstura Zwinności',
         },
         {
-          p: '[[good:potion_agility|Mikstura Zwinności]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{agility.uses}}. Warzą ją druidzi każdej nacji w [[building:work_druid_01|Chatce alchemika 2]], z tego samego co Miksturę Leczniczą.',
+          p: '[[good:potion_agility|Mikstura Zwinności]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{agility.uses}}. Warzą ją druidzi każdej nacji w [[building:work_druid_01|Chatce alchemika 2]], a egipscy także w [[building:work_druid_02|3]], z tego samego co Miksturę Leczniczą.',
         },
         {
           list: [

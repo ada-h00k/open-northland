@@ -14,7 +14,7 @@ import {
   UNPERMITTED_JOB,
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
-import { createKnowledgeBase, nationMakes } from '../../../src/hud/knowledge/base.js';
+import { buildingTech, createKnowledgeBase, nationMakes } from '../../../src/hud/knowledge/base.js';
 import { jobFamily } from '../../../src/hud/knowledge/entry-blocks.js';
 
 const base = () => createKnowledgeBase(knowledgeContent());
@@ -52,10 +52,34 @@ it("reads the needs of another nation's own house, the works among them, from th
     ...content,
     tribes: content.tribes.map((tribe) => (tribe.typeId === FRANK ? { ...tribe, technology } : tribe)),
   });
-  const bakery = knowledge.buildingByType.get(HOUSE.bakery)?.tech;
+  const techOf = (house: number, tribe: number) => {
+    const building = knowledge.buildingByType.get(house);
+    return building === undefined ? null : buildingTech(building, tribe);
+  };
+  const bakery = techOf(HOUSE.bakery, VIKING);
   expect(bakery?.jobs.map((job) => job.id)).toEqual([SMITH_JOB]);
   expect(bakery?.works).toMatchObject([{ route: 'need', amount: 40, fromJobs: [COLLECTOR_JOB] }]);
-  expect(knowledge.buildingByType.get(HOUSE.druid)?.tech?.works).toEqual([]);
+  expect(techOf(HOUSE.druid, VIKING)?.works).toEqual([]);
+  expect(techOf(HOUSE.well, VIKING)).toBeNull();
+});
+
+it('reads what a house waits for from the asking nation, where two ask for other things', () => {
+  const content = knowledgeContent();
+  const asks = (goods: number[]) => ({
+    houses: [{ house: HOUSE.bakery, jobs: [], goods, works: [] }],
+  });
+  const goodsOf: Readonly<Record<number, number[]>> = { [VIKING]: [GOOD.iron], [FRANK]: [GOOD.wood] };
+  const knowledge = createKnowledgeBase({
+    ...content,
+    tribes: content.tribes.map((tribe) => {
+      const goods = goodsOf[tribe.typeId];
+      return goods === undefined ? tribe : { ...tribe, technology: asks(goods) };
+    }),
+  });
+  const bakery = knowledge.buildingByType.get(HOUSE.bakery);
+  if (bakery === undefined) throw new Error('fixture lacks the bakery');
+  const asked = [VIKING, FRANK].map((tribe) => buildingTech(bakery, tribe)?.goods.map((good) => good.id));
+  expect(asked).toEqual([[GOOD.iron], [GOOD.wood]]);
 });
 
 describe('the knowledge base goods', () => {
@@ -67,7 +91,7 @@ describe('the knowledge base goods', () => {
     expect(amulet?.inputs[0]?.goodType).toBe(GOOD.bread);
     expect(amulet?.namedInputs[0]?.goodType).toBe(GOOD.food_simple);
     expect(knowledge.mealByType.get(GOOD.food_simple)?.name).toBe(messages().goods.food_simple);
-    expect(knowledge.buildingById.get('work_druid_00')?.tech?.goods[0]?.id).toBe(GOOD.bread);
+    expect(knowledge.buildingById.get('work_druid_00')?.tech.get(VIKING)?.goods[0]?.id).toBe(GOOD.bread);
   });
 
   it('reads a dish meal off the eat clips, doubled at home, candy on its own clip', () => {

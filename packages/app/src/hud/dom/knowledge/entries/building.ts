@@ -6,7 +6,13 @@ import { button } from '@open-northland/ui/parts/dom';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeBuilding, KnowledgeTech } from '@open-northland/world-view/knowledge/model';
 import { houseBonusText } from '../../../house-bonus-words.js';
-import { buildingCost, buildingHitpoints, buildingWorkers, nationMakes } from '../../../knowledge/base.js';
+import {
+  buildingCost,
+  buildingHitpoints,
+  buildingTech,
+  buildingWorkers,
+  nationMakes,
+} from '../../../knowledge/base.js';
 import { materialBuildings, totalCost } from '../../../knowledge/build-cost.js';
 import {
   type BuildingBlock,
@@ -21,7 +27,7 @@ import {
 } from '../../../knowledge/entry-blocks.js';
 import { practiceText, stepsText, wholeText } from '../../../knowledge/entry-format.js';
 import { houseMechanic } from '../../../knowledge/nation-mechanics.js';
-import { nationHasGood } from '../../../knowledge/nations.js';
+import { builderOf, nationHas, nationHasGood } from '../../../knowledge/nations.js';
 import { recipeTable } from './good.js';
 import {
   articleLinks,
@@ -55,9 +61,14 @@ const LEVEL_THUMB_PX = 56;
 const copy = () => messages().knowledge.entry;
 
 function statusBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock | null {
-  const status = context.settlement?.status('building', building.typeId);
-  const chip = status === undefined ? null : statusChip(status, true);
-  return chipBlock(chip, nationChip(context, { kind: 'building', id: building.id }));
+  const { base, settlement } = context;
+  const ref = { kind: 'building', id: building.id } as const;
+  // Of a house the seat's people never build, the nations that do say all.
+  const status =
+    settlement !== null && nationHas(base, ref, settlement.tribe)
+      ? settlement.status('building', building.typeId)
+      : undefined;
+  return chipBlock(status === undefined ? null : statusChip(status, true), nationChip(context, ref));
 }
 
 /** The recipes whose goods the picked nation may have; none leaves no block. */
@@ -140,7 +151,7 @@ function workersBlock(context: KnowledgeContext, building: KnowledgeBuilding): E
       node(
         'ul',
         'kn-workers',
-        ...buildingWorkers(building, context.tribe()).map((worker) =>
+        ...buildingWorkers(building, builderOf(context.base, building, context.tribe())).map((worker) =>
           node(
             'li',
             '',
@@ -165,7 +176,7 @@ function workersBlock(context: KnowledgeContext, building: KnowledgeBuilding): E
 function buildBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock {
   const text = copy().building;
   const previous = previousLevel(context.base, building);
-  const tribe = context.tribe();
+  const tribe = builderOf(context.base, building, context.tribe());
   const cost = goodLinks(context, buildingCost(building, tribe));
   if (previous === undefined) {
     return {
@@ -190,7 +201,8 @@ function buildBlock(context: KnowledgeContext, building: KnowledgeBuilding): Ent
 
 function materialsBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock | null {
   const text = copy().building;
-  const houses = materialBuildings(context.base, building, context.tribe());
+  const tribe = builderOf(context.base, building, context.tribe());
+  const houses = materialBuildings(context.base, building, tribe);
   if (houses.length === 0) return null;
   return {
     node: section(text.materials, links(houses.map(buildingLink)), foot(text.materialsNote)),
@@ -251,7 +263,7 @@ function techRows(
 
 function discoverBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock | null {
   const text = copy().building;
-  const { tech } = building;
+  const tech = buildingTech(building, builderOf(context.base, building, context.tribe()));
   if (tech === null || techSize(tech) === 0) return null;
   const all = techRows(context, building, tech);
   const summary = formatMessage(text.discoverAll, { count: techSize(tech) });
@@ -268,10 +280,13 @@ function discoverBlock(context: KnowledgeContext, building: KnowledgeBuilding): 
   };
 }
 
-/** The upgrade line as thumbnails, the house on this page lit. */
+/** The upgrade line as thumbnails, the house on this page lit; a level the picked nation lacks shows on its own
+ *  page alone. */
 function levelsBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock {
   const row = node('div', 'kn-levels');
   for (const level of levelChain(context.base, building)) {
+    const own = nationHas(context.base, { kind: 'building', id: level.id }, context.tribe());
+    if (!own && level.typeId !== building.typeId) continue;
     const item = button('kn-level');
     item.dataset.go = `building:${level.id}`;
     if (level.typeId === building.typeId) item.setAttribute('aria-current', 'true');
@@ -298,7 +313,7 @@ function footprintSize(building: KnowledgeBuilding, tribe: number): string | nul
 
 function healthBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock {
   const text = copy().building;
-  const tribe = context.tribe();
+  const tribe = builderOf(context.base, building, context.tribe());
   const health = buildingHitpoints(building, tribe);
   const footprint = footprintSize(building, tribe);
   return {

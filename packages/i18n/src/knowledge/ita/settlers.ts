@@ -854,7 +854,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: "La [[good:beer|Birra]] la producono solo i Franchi, nella [[building:work_brewery|Distilleria]], con 1 [[good:wheat|Grano]] e 1 [[good:water|Acqua]]. Si porta come l'idromele. Un sorso non ripristina nulla: scaduto il tempo, la socialità riprende a scendere e il colono beve il sorso successivo. I soldati non bevono birra e non vanno a prenderla, perché la loro socialità non scende. Le altre nazioni vedono l'interruttore della Birra nell'assistente solo quando ne hanno almeno un boccale in magazzino.",
+          p: "La [[good:beer|Birra]] la producono solo i Franchi, nella [[building:work_brewery|Distilleria]] o nella [[building:work_brewery_01|Distilleria 2]], con 1 [[good:wheat|Grano]] e 1 [[good:water|Acqua]]. Si porta come l'idromele. Un sorso non ripristina nulla: scaduto il tempo, la socialità riprende a scendere e il colono beve il sorso successivo. I soldati non bevono birra e non vanno a prenderla, perché la loro socialità non scende. Le altre nazioni vedono l'interruttore della Birra nell'assistente solo quando ne hanno almeno un boccale in magazzino.",
         },
         {
           p: "Saraceni ed Egizi non producono idromele. Il loro [[job:dryer|Essiccatore]] prepara nell'[[building:work_drying_house|Essiccatoio]] le [[good:spice|Spezie]] con {{spice.honey}} [[good:honey|Miele]] e {{spice.herb}} [[good:herb|Erbe]]. Si portano come l'idromele. Un'unità ha {{spice.uses}} pizzichi: ogni pasto, a casa e fuori, anche al cespuglio, ne usa uno, se la barra dell'energia ha posto, e dà in più +{{spice.energyPct}}% di energia e +{{spice.staminaPct}}% di resistenza. Ogni nazione può portare le spezie che ottiene.",
@@ -955,7 +955,7 @@ export const SETTLERS: ArticleGroup = {
           h: "Pozione dell'agilità",
         },
         {
-          p: "La [[good:potion_agility|Pozione dell'agilità]] occupa un posto nella borsa come pozioni e amuleti. Sorsi: {{agility.uses}}. La preparano i druidi di ogni popolo nella [[building:work_druid_01|Capanna dell'alchimista 2]], con gli stessi ingredienti di una pozione di guarigione.",
+          p: "La [[good:potion_agility|Pozione dell'agilità]] occupa un posto nella borsa come pozioni e amuleti. Sorsi: {{agility.uses}}. La preparano i druidi di ogni popolo nella [[building:work_druid_01|Capanna dell'alchimista 2]], quelli egizi anche nella [[building:work_druid_02|3]], con gli stessi ingredienti di una pozione di guarigione.",
         },
         {
           list: [

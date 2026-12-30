@@ -15,6 +15,8 @@ export interface DifferenceValue {
   readonly amount: number;
   /** Its change from the standard, where the rule is no share already: +25%. */
   readonly change?: string;
+  /** So near the standard that its change rounds to nothing: neither better nor worse. */
+  readonly even?: true;
   /** What else the nation does otherwise in the same act, told under the value. */
   readonly extra?: string;
 }
@@ -93,8 +95,11 @@ const signedPct = (pct: number): string => `${formatNumber(Math.round(pct), 0, 0
 /** A share of the usual, written as what it adds or takes; the usual itself is left blank. */
 export const modifierText = (pct: number): string => (pct === PERCENT ? '' : signedPct(pct - PERCENT));
 
-/** `own` over `standard` as the share it changes by: +25%, -10%. */
-const changeText = (own: number, standard: number): string => signedPct((own / standard - 1) * PERCENT);
+/** `own` over `standard` as the share it changes by, +25% or -10%; undefined for one that rounds to nothing. */
+function changeText(own: number, standard: number): string | undefined {
+  const pct = Math.round((own / standard - 1) * PERCENT);
+  return pct === 0 ? undefined : signedPct(pct);
+}
 
 /** The rule's row, or none when every nation plays the standard. */
 export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly NationDifference[] {
@@ -107,9 +112,10 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
   if (standard === undefined) return [];
   if (rule.stands !== true && amounts.every(([, amount]) => amount === standard)) return [];
   const { extra, note, relative } = rule;
-  const changeOf = (amount: number): Pick<DifferenceValue, 'change'> => {
+  const changeOf = (amount: number): Pick<DifferenceValue, 'change' | 'even'> => {
     if (relative === undefined || amount === standard || standard === 0) return {};
-    return { change: relative === 'time' ? changeText(standard, amount) : changeText(amount, standard) };
+    const change = relative === 'time' ? changeText(standard, amount) : changeText(amount, standard);
+    return change === undefined ? { even: true } : { change };
   };
   const value = (amount: number, more?: string): DifferenceValue => ({
     amount,
@@ -165,7 +171,7 @@ export function mergeAlike(rows: readonly NationDifference[]): readonly NationDi
 
 export function verdictOf(row: NationDifference, tribe: number): Verdict {
   const own = row.values.get(tribe);
-  if (own === undefined || own.amount === row.standard.amount) return 'same';
+  if (own === undefined || own.even === true || own.amount === row.standard.amount) return 'same';
   if (row.better === 'neither') return 'other';
   return own.amount > row.standard.amount === (row.better === 'higher') ? 'better' : 'worse';
 }

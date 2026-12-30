@@ -61,6 +61,17 @@ describe('nation differences', () => {
     expect(changes('time')).toEqual([undefined, '+25%', undefined]);
   });
 
+  it('call a change that rounds to nothing even, neither better nor worse', () => {
+    const NEAR = 1001;
+    const rows = rowsOf([1000, NEAR, 1100], { better: 'higher', relative: 'amount' });
+    expect([...(rows[0]?.values.values() ?? [])].map((value) => value.change)).toEqual([
+      undefined,
+      undefined,
+      '+10%',
+    ]);
+    expect(verdicts(rows)).toEqual([['same', 'same', 'better']]);
+  });
+
   it('judge a value by which way is better', () => {
     expect(verdicts(rowsOf([7, 5, 3], { standard: 5 }))).toEqual([['better', 'same', 'worse']]);
     expect(verdicts(rowsOf([7, 5, 3], { standard: 5, better: 'lower' }))).toEqual([

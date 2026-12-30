@@ -1,4 +1,5 @@
 import type { KnowledgeBase, KnowledgeBuilding } from '@open-northland/world-view/knowledge/model';
+import { buildingTech } from './base.js';
 import { materialBuildings } from './build-cost.js';
 import { downstreamOf, inputsOf, outputsOf, upstreamOf } from './chains.js';
 import { levelChain } from './entry-blocks.js';
@@ -344,7 +345,8 @@ export function relateBuilding(base: KnowledgeBase, key: string, tribe: number):
     for (const level of line) linkedLines.add(level.typeId);
     link(house);
   }
-  for (const job of building?.tech?.jobs ?? []) {
+  const tech = building === undefined ? null : buildingTech(building, tribe);
+  for (const job of tech?.jobs ?? []) {
     const place = base.buildings.find((b) => tradeOf(base, b)?.jobType === job.id);
     if (place === undefined || place.id === id || linkedLines.has(place.typeId)) continue;
     for (const level of levelChain(base, place)) linkedLines.add(level.typeId);

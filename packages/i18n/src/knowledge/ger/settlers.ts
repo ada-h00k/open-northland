@@ -845,7 +845,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '[[good:beer|Bier]] brauen nur die Franken, in der [[building:work_brewery|Brauerei]], aus 1 [[good:wheat|Weizen]] und 1 [[good:water|Wasser]]. Getragen wird es wie Met. Ein Schluck füllt nichts auf: Ist die Zeit um, fällt die Soziale Motivation wieder und der Siedler nimmt den nächsten Schluck. Soldaten trinken und holen kein Bier, denn ihre Soziale Motivation fällt nicht. Andere Nationen sehen den Bier-Schalter beim Assistenten erst, wenn sie mindestens einen Krug im Lager haben.',
+          p: '[[good:beer|Bier]] brauen nur die Franken, in der [[building:work_brewery|Brauerei]] oder der [[building:work_brewery_01|Brauerei 2]], aus 1 [[good:wheat|Weizen]] und 1 [[good:water|Wasser]]. Getragen wird es wie Met. Ein Schluck füllt nichts auf: Ist die Zeit um, fällt die Soziale Motivation wieder und der Siedler nimmt den nächsten Schluck. Soldaten trinken und holen kein Bier, denn ihre Soziale Motivation fällt nicht. Andere Nationen sehen den Bier-Schalter beim Assistenten erst, wenn sie mindestens einen Krug im Lager haben.',
         },
         {
           p: 'Sarazenen und Ägypter brauen keinen Met. Ihr [[job:dryer|Dörrer]] macht im [[building:work_drying_house|Dörrhaus]] [[good:spice|Gewürze]] aus {{spice.honey}} [[good:honey|Honig]] und {{spice.herb}} [[good:herb|Kräutern]]. Getragen werden sie wie Met. Ein Stück hat {{spice.uses}} Prisen: Jede Mahlzeit, zu Hause wie unterwegs, auch am Strauch, verbraucht eine, solange der Energiebalken Platz für sie hat, und gibt zusätzlich +{{spice.energyPct}}% Energie und +{{spice.staminaPct}}% Kondition. Jedes Volk kann Gewürze tragen, die es bekommt.',
@@ -946,7 +946,7 @@ export const SETTLERS: ArticleGroup = {
           h: 'Trank der Gewandtheit',
         },
         {
-          p: 'Der [[good:potion_agility|Trank der Gewandtheit]] belegt einen Platz im Rucksack wie Tränke und Amulette. Schlucke: {{agility.uses}}. Die Druiden jedes Volkes brauen ihn in der [[building:work_druid_01|Alchemistenhütte 2]], aus denselben Zutaten wie einen Heiltrank.',
+          p: 'Der [[good:potion_agility|Trank der Gewandtheit]] belegt einen Platz im Rucksack wie Tränke und Amulette. Schlucke: {{agility.uses}}. Die Druiden jedes Volkes brauen ihn in der [[building:work_druid_01|Alchemistenhütte 2]], die ägyptischen auch in der [[building:work_druid_02|3]], aus denselben Zutaten wie einen Heiltrank.',
         },
         {
           list: [

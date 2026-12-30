@@ -14,9 +14,9 @@ export const PRODUCTION_FOLD_FROM = 4;
 /** Production: one line per product (or bred species) with its ingredients as "have/need" beside the
  *  name and the running cycle's progress on its rule, or a farm's one line of fields with the ripe share
  *  on the rule. A farm of several species also says how many animals share its room. A house with a bonus
- *  of its own has a mark beside the title that tells in its tooltip what it adds to a cycle. A long list shows only the batches in flight until unfolded, so
- *  Storage stays in view; the choice holds for the next house.
- *  What each worker makes is set in the worker's own panel. */
+ *  of its own has a mark beside the title that tells in its tooltip what it adds to a cycle. A long list
+ *  shows only the batches in flight until unfolded, so Storage stays in view; the choice holds for the next
+ *  house. What each worker makes is set in the worker's own panel. */
 export interface ProductionSection {
   readonly element: HTMLElement;
   update(model: BuildingPanelModel): void;

@@ -1,6 +1,11 @@
 import type { TribeType } from '@open-northland/data';
 import { systems } from '@open-northland/sim';
-import type { EntryRef, KnowledgeBase, KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
+import type {
+  EntryRef,
+  KnowledgeBase,
+  KnowledgeBuilding,
+  KnowledgeTribe,
+} from '@open-northland/world-view/knowledge/model';
 
 type PermissionTable = 'good' | 'house' | 'job';
 
@@ -78,6 +83,29 @@ export function entryNations(base: KnowledgeBase, ref: EntryRef): readonly Knowl
 /** Whether `tribe` may have the entry, so the reference lists it while that nation is picked. */
 export function nationHas(base: KnowledgeBase, ref: EntryRef, tribe: number): boolean {
   return entryNations(base, ref)?.some((nation) => nation.typeId === tribe) ?? true;
+}
+
+/** Whether `tribe` may have the house. */
+const mayBuild = (base: KnowledgeBase, house: KnowledgeBuilding, tribe: number): boolean =>
+  nationHas(base, { kind: 'building', id: house.id }, tribe);
+
+/** The `rows` whose house `tribe` may have. Only where it may have none do other nations' houses answer. */
+export function ownHouses<Row>(
+  base: KnowledgeBase,
+  rows: readonly Row[],
+  houseOf: (row: Row) => KnowledgeBuilding,
+  tribe: number,
+): readonly Row[] {
+  const own = rows.filter((row) => mayBuild(base, houseOf(row), tribe));
+  return own.length > 0 ? own : rows;
+}
+
+/** The nation whose look of `house` a page tells of while `tribe` is picked: `tribe` itself, else the first one
+ *  that builds the house. */
+export function builderOf(base: KnowledgeBase, house: KnowledgeBuilding, tribe: number): number {
+  if (mayBuild(base, house, tribe)) return tribe;
+  const builder = base.tribes.find(({ typeId }) => mayBuild(base, house, typeId) && house.houses.has(typeId));
+  return builder?.typeId ?? tribe;
 }
 
 /** {@link nationHas} for a good by type; a type the reference does not show is never scoped. */

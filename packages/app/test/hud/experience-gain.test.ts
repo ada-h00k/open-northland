@@ -59,7 +59,7 @@ describe('what a trade’s experience gives', () => {
       talkValue: 5,
       goods: [],
     };
-    const technology = { houses: [{ house: BAZAAR, jobs: [], goods: [] }] };
+    const technology = { houses: [{ house: BAZAAR, jobs: [], goods: [], works: [] }] };
     const lines = (raises: boolean) =>
       experienceGainLines(track(JOB_TRADER), raises ? { technology } : {}, 50, [{ typeId: BAZAAR, market }]);
     const pairs = formatMessage(copy().pairs, { pct: 50 });

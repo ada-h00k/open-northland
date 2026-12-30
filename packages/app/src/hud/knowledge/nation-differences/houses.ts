@@ -180,15 +180,42 @@ export function weightedHouse(
 }
 
 /** The average health of the houses that shoot from an alarm, counted as {@link weightedHouse} does: what an
- *  attacker has to break for each defended house he meets. The ones alike in every nation count too, since the
- *  towers are most of them. */
+ *  attacker has to break for each defended house he meets. Each nation is judged by the ones it builds itself,
+ *  since their towers, most of them, are not all of the same types. */
 export function defenceHealth(
   base: KnowledgeBase,
   standing: HouseMix['standing'] = HOUSE_MIX.standing,
 ): NationDifference | null {
-  const label = messages().knowledge.entry.nation.rows.defenceHealth;
-  const text = { label, write: WRITE_AVERAGE.health };
-  return averageRow(base, 'health', text, (house) =>
-    house.shelterCapacity > 0 ? (standing[house.id] ?? 0) : 0,
-  );
+  const defences = base.buildings.flatMap((house) => {
+    if (house.shelterCapacity === 0) return [];
+    const health = new Map(
+      base.tribes.flatMap(({ typeId }) => {
+        const own = measured(base, house, 'health', typeId);
+        return own === undefined ? [] : [[typeId, own] as const];
+      }),
+    );
+    // The mix is a mean over every nation's towns, so a house only some build stands that much oftener in theirs.
+    const weight = ((standing[house.id] ?? 0) * base.tribes.length) / Math.max(1, health.size);
+    return weight === 0 ? [] : [{ health, weight }];
+  });
+  const average = (tribe: number): number | undefined => {
+    const own = defences.filter(({ health }) => health.has(tribe));
+    const houses = own.reduce((all, { weight }) => all + weight, 0);
+    if (houses === 0) return undefined;
+    return Math.round(
+      own.reduce((all, { health, weight }) => all + weight * (health.get(tribe) ?? 0), 0) / houses,
+    );
+  };
+  const standard = average(VIKING);
+  if (standard === undefined) return null;
+  const [row] = differencesOf(base, {
+    group: 'buildings',
+    label: messages().knowledge.entry.nation.rows.defenceHealth,
+    write: WRITE_AVERAGE.health,
+    better: BETTER.health,
+    relative: 'amount',
+    standard,
+    read: average,
+  });
+  return row ?? null;
 }

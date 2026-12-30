@@ -74,6 +74,12 @@ export function buildingCost(building: KnowledgeBuilding, tribe: number): readon
   return building.houses.get(tribe)?.cost ?? building.cost;
 }
 
+/** What `tribe`'s house of the type waits for, or the first nation's that has it wait for anything; null when it
+ *  stands open from the start. */
+export function buildingTech(building: KnowledgeBuilding, tribe: number): KnowledgeTech | null {
+  return building.tech.get(tribe) ?? building.tech.values().next().value ?? null;
+}
+
 /** The goods one level of a building takes from any nation, once each. */
 export function buildingCostGoods(building: KnowledgeBuilding): ReadonlySet<number> {
   const costs = [building.cost, ...[...building.houses.values()].map((house) => house.cost)];
@@ -290,17 +296,10 @@ function buildGoods(joins: Joins): KnowledgeGood[] {
     });
 }
 
-type HouseTechnology = NonNullable<TribeType['technology']>['houses'][number];
+const NO_TECH: ReadonlyMap<number, KnowledgeTech> = new Map();
 
 function buildBuildings(joins: Joins): KnowledgeBuilding[] {
   const { content, help, shownType, shownQuantities, goodNameOf, jobNameByType } = joins;
-  // The first playable people with a row for a house, so another nation's own house shows its needs too.
-  const techRows = new Map<number, HouseTechnology>();
-  for (const tribe of systems.playableTribes(content)) {
-    for (const row of tribe.technology?.houses ?? []) {
-      if (!techRows.has(row.house)) techRows.set(row.house, row);
-    }
-  }
   const openers = houseOpeners(content);
   const knowledgeRecipe = (r: Recipe): KnowledgeRecipe => ({
     inputs: shownQuantities(r.inputs),
@@ -310,17 +309,19 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
     fallbackTicks: r.ticks,
   });
   const requirementOf = requirementNamer(content);
-  const techOf = (house: number): KnowledgeTech | null => {
-    const row = techRows.get(house);
-    return row === undefined
-      ? null
-      : {
-          jobs: row.jobs.map((id) => ({ id, name: jobNameByType(id) })),
-          goods: row.goods.map((id) => ({ id: shownType(id), name: goodNameOf(id) })),
-          houses: openers.get(house) ?? [],
-          works: row.works.map((works) => requirementOf('need', works)),
-        };
-  };
+  const techs = new Map<number, Map<number, KnowledgeTech>>();
+  for (const tribe of systems.playableTribes(content)) {
+    for (const { house, jobs, goods, works } of tribe.technology?.houses ?? []) {
+      const byTribe = techs.get(house) ?? new Map<number, KnowledgeTech>();
+      techs.set(house, byTribe);
+      byTribe.set(tribe.typeId, {
+        jobs: jobs.map((id) => ({ id, name: jobNameByType(id) })),
+        goods: goods.map((id) => ({ id: shownType(id), name: goodNameOf(id) })),
+        houses: openers.get(house) ?? [],
+        works: works.map((row) => requirementOf('need', row)),
+      });
+    }
+  }
   const houses = nationHouses({ content, shownQuantities, jobNameByType });
   const canFall = new Set(
     content.buildingLooks.filter((l) => l.hitpoints !== undefined).map((l) => l.typeId),
@@ -348,7 +349,7 @@ function buildBuildings(joins: Joins): KnowledgeBuilding[] {
       recipe: knowledgeRecipe(entry.recipe),
     })),
     stock: b.stock.map((s) => ({ goodType: s.goodType, capacity: s.capacity })),
-    tech: techOf(b.typeId),
+    tech: techs.get(b.typeId) ?? NO_TECH,
   }));
 }
 

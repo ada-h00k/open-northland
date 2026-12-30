@@ -1,4 +1,5 @@
 import { BuildingFootprint, type GoodQuantity } from '@open-northland/data';
+import { messages } from '@open-northland/i18n';
 import { describe, expect, it } from 'vitest';
 import {
   FRANK,
@@ -14,9 +15,11 @@ import {
   averageHouse,
   defenceHealth,
   houseDifferences,
+  towerArchers,
   weightedHouse,
 } from '../../../../src/hud/knowledge/nation-differences/houses.js';
 import { type NationDifference, verdictOf } from '../../../../src/hud/knowledge/nation-differences/model.js';
+import { ARCHERS, nationTowersContent, TOWER_HITPOINTS } from '../../../support/nation-towers-content.js';
 
 const MILL_HITPOINTS = 1000;
 
@@ -141,5 +144,24 @@ describe('the houses that differ by nation', () => {
       (FRANK_SMITHY_HITPOINTS + mills) / 4,
     ]);
     expect(defenceHealth(baseWithout(), standing)).toBeNull(); // no house of it shelters anyone
+  });
+
+  it("judges a nation's defence by its own towers, each as common in its towns as the mix says", () => {
+    const base = createKnowledgeBase(nationTowersContent());
+    // A mean over both nations' towns: the Vikings alone have the first two, the Franks alone the last.
+    const standing = { tower_00: 1, tower_01: 1, tower: 3 };
+    expect(amounts(defenceHealth(base, standing))).toEqual([
+      (TOWER_HITPOINTS.vikingLower + TOWER_HITPOINTS.vikingUpper) / 2,
+      TOWER_HITPOINTS.frankSingle,
+    ]);
+  });
+
+  it("compares the archers of the nations' towers level by level, a tower without levels on the first", () => {
+    const base = createKnowledgeBase(nationTowersContent());
+    const levels = towerArchers(base);
+    // The second level, which the Vikings alone have here, sets nobody apart from them.
+    expect(levels.map((row) => amounts(row))).toEqual([[ARCHERS.vikingLower, ARCHERS.frankSingle]]);
+    expect(levels[0]?.values.get(FRANK)?.extra).toBe(messages().knowledge.entry.nation.values.oneTower);
+    expect(levels[0]?.values.get(VIKING)?.extra).toBeUndefined();
   });
 });

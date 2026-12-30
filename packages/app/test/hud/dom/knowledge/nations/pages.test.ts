@@ -4,9 +4,16 @@ import type { KnowledgeContext } from '@open-northland/world-view/knowledge/cont
 import { describe, expect, it, vi } from 'vitest';
 import { FRANK } from '../../../../../../content/test/support/knowledge-content.js';
 import { nationsBlock } from '../../../../../src/hud/dom/knowledge/nations/comparison.js';
+import { towersTable } from '../../../../../src/hud/dom/knowledge/nations/houses.js';
 import { renderNation } from '../../../../../src/hud/dom/knowledge/nations/page.js';
 import { createKnowledgeBase } from '../../../../../src/hud/knowledge/base.js';
 import { nationContent } from '../../../../support/nation-content.js';
+import {
+  ARCHERS,
+  nationTowersContent,
+  TOWER_HITPOINTS,
+  TOWER_WOOD,
+} from '../../../../support/nation-towers-content.js';
 
 vi.mock('@open-northland/world-view/art/tribe-emblems', () => ({
   tribeEmblem: () => document.createElement('span'),
@@ -46,4 +53,34 @@ describe('the nation pages', () => {
       base.tribes.findIndex((tribe) => tribe.typeId === FRANK),
     ]);
   });
+});
+
+it('lists the towers each nation raises, with the archers, health and bill of its own look', () => {
+  const towers = createKnowledgeBase(nationTowersContent());
+  const table = towersTable({ ...context, base: towers });
+  const rows = [...(table?.querySelectorAll<HTMLElement>('tr.kn-nation-entry') ?? [])].map((row) => {
+    const [archers, , health, cost] = [...row.querySelectorAll('td')].map((cell) => cell.textContent);
+    return [
+      row.querySelector<HTMLElement>('[data-go]')?.dataset.go,
+      archers,
+      health,
+      cost?.match(/\d+/)?.[0],
+    ];
+  });
+  const text = (value: number): string => `${value}`;
+  expect(rows).toEqual([
+    [
+      'building:tower_00',
+      text(ARCHERS.vikingLower),
+      text(TOWER_HITPOINTS.vikingLower),
+      text(TOWER_WOOD.vikingLower),
+    ],
+    ['building:tower_01', text(ARCHERS.upper), text(TOWER_HITPOINTS.vikingUpper), expect.any(String)],
+    [
+      'building:tower',
+      text(ARCHERS.frankSingle),
+      text(TOWER_HITPOINTS.frankSingle),
+      text(TOWER_WOOD.frankSingle),
+    ],
+  ]);
 });

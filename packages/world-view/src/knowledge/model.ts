@@ -137,8 +137,8 @@ export interface KnowledgeBuilding {
   readonly nationRecipes: readonly KnowledgeNationRecipe[];
   /** The house's shelves as decoded: a hidden good keeps its row, so `stock[0]` stays the larder. */
   readonly stock: readonly { readonly goodType: number; readonly capacity: number }[];
-  /** The discoveries the reference tribe's house waits for; null when it stands open from the start. */
-  readonly tech: KnowledgeTech | null;
+  /** The discoveries the house waits for, by tribe type id; a tribe without any builds it from the start. */
+  readonly tech: ReadonlyMap<number, KnowledgeTech>;
 }
 
 export interface KnowledgeRequirement {

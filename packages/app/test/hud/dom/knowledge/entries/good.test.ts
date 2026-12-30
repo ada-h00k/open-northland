@@ -30,10 +30,10 @@ function contextOf(content: ContentSet): KnowledgeContext {
 
 const SPEAR_PRACTICE = 20;
 const COLLECTOR_TRACK = 6;
+const BIG_SMITHY = 32;
 
 /** The test content with two smithies whose smith makes the spear, and a well only a carrier works. */
 function smithyContent(): ContentSet {
-  const BIG_SMITHY = 32;
   const content = knowledgeContent();
   const SPEAR = {
     inputs: [{ goodType: GOOD.wood, amount: 1 }],
@@ -88,6 +88,35 @@ describe('the making facts of a good', () => {
     expect(houses).toEqual(['building:work_smithy_00', 'building:work_smithy_01']);
     expect(trades).toEqual(['job:smith']);
     expect(practice?.join()).toContain(`${SPEAR_PRACTICE}`);
+  });
+
+  it('leave out a house the nation lacks while it has one of its own', () => {
+    const content = smithyContent();
+    const refuse = (refused: readonly number[]) =>
+      contextOf(
+        ContentSet.parse({
+          ...content,
+          tribes: content.tribes.map((tribe) => {
+            if (tribe.typeId !== VIKING) return tribe;
+            const house = content.buildings
+              .map((row) => row.typeId)
+              .filter((type) => !refused.includes(type));
+            return { ...tribe, permissions: { ...tribe.permissions, house } };
+          }),
+        }),
+      );
+    const housesOf = (from: KnowledgeContext) => {
+      const good = from.base.goodById.get('spear_wooden');
+      const facts = good === undefined ? null : makingFacts(from, good);
+      const [houses] = facts?.querySelectorAll('dd') ?? [];
+      return [...(houses?.querySelectorAll<HTMLElement>('[data-go]') ?? [])].map((link) => link.dataset.go);
+    };
+    expect(housesOf(refuse([BIG_SMITHY]))).toEqual(['building:work_smithy_00']);
+    // Where it has none, the others' houses answer.
+    expect(housesOf(refuse([HOUSE.smithy, BIG_SMITHY]))).toEqual([
+      'building:work_smithy_00',
+      'building:work_smithy_01',
+    ]);
   });
 
   it('name the carrier only where he works alone, and a gatherer beside the craftsman', () => {
