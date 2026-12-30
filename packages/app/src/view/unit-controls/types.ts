@@ -261,8 +261,9 @@ export interface UnitControls {
   readonly controlGroupMembers: () => ControlGroupMembers;
   /** The range circles of the selection and of the settlers "Show Work Area" switched on. */
   readonly rangeRings: () => readonly RangeRing[];
-  /** The queued orders of the selected units, one path per band sent together. */
-  readonly orderPaths: () => readonly OrderPath[];
+  /** The queued orders and patrols of the selected units, one path per band sent together; undefined unless
+   *  Shift is held. */
+  readonly orderPaths: () => readonly OrderPath[] | undefined;
   /** The ground acknowledgements of the latest walk and march orders still playing. */
   readonly orderMarkers: () => readonly OrderMarker[];
   /** The order targets still playing their one-time flash. */

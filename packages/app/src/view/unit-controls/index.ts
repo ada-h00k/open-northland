@@ -167,6 +167,13 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     (snapshot: WorldSnapshot) => orderPathsOf(snapshot, selection.ids(), pickableSeat(opts.viewer)),
     () => selection.version() + opts.viewer.version(),
   );
+  let shiftHeld = false;
+  /** Read while they are hidden too, since a queue's last leg is told from a lone order by the queue that
+   *  stood before it. */
+  const shownOrderPaths: UnitControls['orderPaths'] = () => {
+    const paths = orderPaths(opts.snapshot());
+    return shiftHeld ? paths : undefined;
+  };
   const orderMarkers = createOrderMarkers(() => performance.now());
   const targetFlashes = createTargetFlashes(() => performance.now());
   const markOrder: typeof orderMarkers.place = (node, kind) => {
@@ -666,6 +673,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
   };
 
   const onKeyDown = (e: KeyboardEvent): void => {
+    if (e.key === 'Shift') shiftHeld = true;
     const groupCommand = isFieldKey(e) ? null : controlGroupCommand(e, opts.bindings);
     if (groupCommand !== null) {
       e.preventDefault();
@@ -737,16 +745,19 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     }
   };
 
-  /** Letting Shift go ends the chain of queued presses it kept a pick armed for. */
-  const endShiftChain = (): void => pickMode.endShiftChain();
+  /** Letting Shift go hides the order lines and ends the chain of queued presses it kept a pick armed for. */
+  const releaseShift = (): void => {
+    shiftHeld = false;
+    pickMode.endShiftChain();
+  };
   const onKeyUp = (e: KeyboardEvent): void => {
-    if (e.key === 'Shift') endShiftChain();
+    if (e.key === 'Shift') releaseShift();
   };
 
   /** The button or the Shift key let go in another window never reports it here. */
   const onBlur = (): void => {
     marquee.cancel();
-    endShiftChain();
+    releaseShift();
   };
 
   canvas.addEventListener('mousedown', onMouseDown);
@@ -772,7 +783,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     groupNumbers: controlGroups.numbers,
     controlGroupMembers: controlGroups.members,
     rangeRings: () => rangeRings(opts.snapshot()),
-    orderPaths: () => orderPaths(opts.snapshot()),
+    orderPaths: shownOrderPaths,
     orderMarkers: orderMarkers.live,
     targetFlashes: targetFlashes.live,
     lostGoals: () => lostGoals(opts.snapshot(), selection.ids(), pickableSeat(opts.viewer)),
