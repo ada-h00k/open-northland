@@ -131,10 +131,11 @@ function* drawnMarksOf(marks: ReadonlyMap<number, TargetTone> | undefined): Iter
   for (const [ref, tone] of marks ?? []) if (tone !== 'refused') yield ref;
 }
 
-/** A pooled entity's container names its entity, so the sprite layer's still mesh asks about a child
- *  without a map lookup. */
 /** A target mark's lift that lights nothing and leaves only the wide outline band. */
 const UNLIT_WIDE_BAND = 0;
+
+/** A pooled entity's container names its entity, so the sprite layer's still mesh asks about a child
+ *  without a map lookup. */
 const POOLED: unique symbol = Symbol('pooled entity');
 type PooledContainer = Container & { [POOLED]?: PooledEntity };
 
