@@ -335,7 +335,7 @@ export class WorldMarks {
       frame.rangeRings,
       frame.focused,
     );
-    this.orderPaths.draw(frame.orderPaths, drawn, elevation, frame.zoom, viewport);
+    this.orderPaths.draw(frame.orderPaths, drawn, elevation, frame.zoom, frame.screenViewport ?? viewport);
     this.orderMarkers.draw(frame.orderMarkers, frame.lostGoals, frame.lostGoalPulse, elevation, viewport);
     this.mapPings.draw(frame.mapPings, elevation, viewport);
     this.rallyBanners.draw(frame.rallyBanners, elevation, viewport, frame.clothSeconds);

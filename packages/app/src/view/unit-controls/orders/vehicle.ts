@@ -52,6 +52,14 @@ import { afterClickAnswer, type PendingGroundOrders, type StillOrdered } from '.
  *  as far apart as a fleet's berths ({@link hullSpacing}), so the hulls sail and arrive apart. */
 const VEHICLE_FORMATION_SPACING_NODES = 4;
 
+/** The node distance vehicle `e` keeps from its neighbours' goals when a group is sent. */
+export function formationSpacingOf(content: ContentSet, e: SnapshotEntity): number {
+  const type = shipIn(content, e) ? vehicleTypeIn(content, e) : undefined;
+  return type === undefined
+    ? VEHICLE_FORMATION_SPACING_NODES
+    : Math.max(VEHICLE_FORMATION_SPACING_NODES, hullSpacing(type.logicSize));
+}
+
 export interface VehicleOrderDeps {
   readonly onOrderLimit?: (() => void) | undefined;
   readonly selected: () => ReadonlySet<number>;
@@ -272,8 +280,7 @@ export function createVehicleOrderController(deps: VehicleOrderDeps): VehicleOrd
     let spacing = VEHICLE_FORMATION_SPACING_NODES;
     for (const vehicle of vehicles) {
       const e = entityById(snapshot, vehicle);
-      const type = e === undefined || !isShip(e) ? undefined : vehicleTypeOf(e);
-      if (type !== undefined) spacing = Math.max(spacing, hullSpacing(type.logicSize));
+      if (e !== undefined) spacing = Math.max(spacing, formationSpacingOf(deps.content, e));
     }
     return spacing;
   };

@@ -522,4 +522,4 @@ export const DeferredOrder = defineComponent<{
   command: DeferrableOrderCommand;
   /** A map script's walk, replayed unconfined and as the script's own (`PlayerOrder.scripted`). */
   scripted?: true | undefined;
-}>('DeferredOrder', 'settlers', { simOnly: true });
+}>('DeferredOrder', 'settlers');

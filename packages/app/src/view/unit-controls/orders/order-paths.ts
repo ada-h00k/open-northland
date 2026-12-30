@@ -1,3 +1,4 @@
+import type { ContentSet } from '@open-northland/data';
 import {
   halfCellToScreen,
   type OrderPath,
@@ -7,44 +8,62 @@ import {
   TILE_HALF_W,
   tileToScreen,
 } from '@open-northland/render';
-import { type Command, type components, entityById, ONE, type WorldSnapshot } from '@open-northland/sim';
+import {
+  type Command,
+  type components,
+  entityById,
+  type HalfCellNode,
+  ONE,
+  systems,
+  type WorldSnapshot,
+} from '@open-northland/sim';
 import { nodeOfId } from '@open-northland/world/game/node-id';
 import {
   isSettler,
   isVehicle,
-  num,
   ownerPlayerOf,
   positionOf,
   type SnapshotEntity,
   standingEntity,
 } from '@open-northland/world/game/snapshot/index';
 import { ownedByAnotherSeat } from '@open-northland/world/game/viewer-seat';
+import { drivenVehicle } from '../right-click/vehicles.js';
+import { formationSpacingOf } from './vehicle.js';
 
 /** Paths drawn at once; a selection scattered over more separate queues shows the first ones. */
 const MAX_PATHS = 16;
-/** A formation of n fills a square of √n nodes a side, on every other row for soldiers; obstacles push it
- *  wider by about this much (a guess). */
+/** A formation of n fills a square of √n places a side; obstacles push it wider by about this much (a
+ *  guess). */
 const FORMATION_SLACK = 1.5;
-/** World px a walk's goal may lie from the ordered node when others stand on it (a guess). */
-const STAND_IN_REACH = 4 * TILE_HALF_W;
+/** Nodes a walk's goal may lie from the ordered one when others stand on it (a guess). */
+const STAND_IN_REACH = 4;
 
 export interface OrderPathDeps {
+  readonly content: ContentSet;
   /** The half-cell lattice's row length. */
   readonly nodeWidth: number;
   /** Whether the viewer sees the ground at a tile now; absent, the whole map. */
   readonly visibleTile?: ((tileX: number, tileY: number) => boolean) | undefined;
 }
 
-/** A stop, and the entity it follows when the order names one. An `errand` is where an order without a place
- *  of its own, a meal, a fetched sword or a sweep, has the settler walk just now. */
+/** What an order leads to, wherever that stands now and whether or not the viewer sees it. An errand is an
+ *  order that names no place, a meal, a fetched sword or a sweep; `at` is where it has the settler walk
+ *  just now. */
+type Aim =
+  | { readonly to: 'node'; readonly kind: OrderStopKind; readonly at: HalfCellNode }
+  | { readonly to: 'entity'; readonly kind: OrderStopKind; readonly target: number }
+  | { readonly to: 'errand'; readonly at?: HalfCellNode | undefined };
+
+/** An aim placed on the map, and the entity it follows when the order names one. */
 interface Stop extends OrderStop {
   readonly target?: number;
-  readonly errand?: true;
 }
 
 interface Route {
   readonly unit: SnapshotEntity;
   readonly stops: readonly Stop[];
+  /** World px between two places of the unit's formation. */
+  readonly place: { readonly x: number; readonly y: number };
 }
 
 /** Units walking one queue. `stops` are the longest member's; the others walk a part of it, the ones further
@@ -73,30 +92,33 @@ export type OrderPathsOf = (
 ) => readonly OrderPath[];
 
 export function createOrderPaths(deps: OrderPathDeps): OrderPathsOf {
-  /** Where each unit's queue last ended, which tells its last order from a lone one; null for an order
-   *  that names no place. */
-  const ends = new Map<number, Stop | null>();
-  const stopsOf = (snapshot: WorldSnapshot, unit: SnapshotEntity): readonly Stop[] => {
+  /** What each unit's queue last ended with, which tells its last order from a lone one. */
+  const ends = new Map<number, Aim>();
+  const aimsOf = (unit: SnapshotEntity): readonly Aim[] => {
     const queue = queueOf(unit) ?? [];
-    if (queue.length > 0) {
-      const waiting = queue.map((order) => stopOf(snapshot, order, deps));
-      ends.set(unit.id, waiting[waiting.length - 1] ?? null);
-      return [currentStop(snapshot, unit, queue, deps), ...waiting].filter((stop) => stop !== undefined);
-    }
+    const waiting = queue.map(aimOf);
+    const last = waiting[waiting.length - 1];
+    if (last !== undefined) ends.set(unit.id, last);
     const end = ends.get(unit.id);
-    const current = end === undefined ? undefined : currentStop(snapshot, unit, queue, deps);
-    if (end === undefined || current === undefined) return [];
-    if (endsAt(current, end)) return [current];
-    ends.delete(unit.id);
-    return [];
+    if (end === undefined) return [];
+    const current = currentAim(unit, deps.nodeWidth);
+    if (last === undefined && (current === undefined || !isEnd(current, end, unit))) {
+      ends.delete(unit.id);
+      return [];
+    }
+    return current === undefined ? waiting : [current, ...waiting];
   };
   return (snapshot, selection, seat) => {
     const routes: Route[] = [];
+    const seen = new Set<number>();
     for (const id of selection) {
-      const unit = entityById(snapshot, id);
-      if (unit === undefined || ownedByAnotherSeat(ownerPlayerOf(unit), seat)) continue;
-      const stops = stopsOf(snapshot, unit);
-      if (stops.length > 0) routes.push({ unit, stops });
+      const unit = orderedUnit(snapshot, id);
+      if (unit === undefined || seen.has(unit.id) || ownedByAnotherSeat(ownerPlayerOf(unit), seat)) continue;
+      seen.add(unit.id);
+      const stops = aimsOf(unit)
+        .map((aim) => stopOf(snapshot, aim, deps))
+        .filter((stop) => stop !== undefined);
+      if (stops.length > 0) routes.push({ unit, stops, place: placeOf(deps.content, unit) });
     }
     return bandsOf(routes)
       .map((band) => pathOf(snapshot, band))
@@ -104,15 +126,22 @@ export function createOrderPaths(deps: OrderPathDeps): OrderPathsOf {
   };
 }
 
+/** The unit whose orders a selected one shows: a commander aboard stands for its vehicle, as in a click. */
+function orderedUnit(snapshot: WorldSnapshot, id: number): SnapshotEntity | undefined {
+  const e = entityById(snapshot, id);
+  const vehicle = e === undefined ? undefined : drivenVehicle(snapshot, e);
+  return vehicle === undefined ? e : entityById(snapshot, vehicle);
+}
+
 /** Whether a unit's order under way is the one that ended its queue. A walk may end beside its spot, at
- *  the nearest free node. */
-function endsAt(current: Stop, end: Stop | null): boolean {
-  if (end === null) return current.errand === true;
-  return (
-    current.kind === end.kind &&
-    current.target === end.target &&
-    (current.target !== undefined || Math.hypot(current.x - end.x, current.y - end.y) <= STAND_IN_REACH)
-  );
+ *  the nearest free node, and a drive further off, where the vehicle fits. */
+function isEnd(current: Aim, end: Aim, unit: SnapshotEntity): boolean {
+  if (current.to === 'errand' || end.to === 'errand') return current.to === end.to;
+  if (current.kind !== end.kind) return false;
+  if (current.to === 'entity') return end.to === 'entity' && current.target === end.target;
+  if (end.to === 'entity') return false;
+  const reach = isVehicle(unit) ? systems.VEHICLE_TARGET_SNAP_RADIUS : STAND_IN_REACH;
+  return Math.abs(current.at.hx - end.at.hx) <= reach && Math.abs(current.at.hy - end.at.hy) <= reach;
 }
 
 type QueuedOrder = components.QueuedUnitOrder | components.QueuedVehicleOrder;
@@ -124,161 +153,158 @@ function queueOf(e: SnapshotEntity): readonly QueuedOrder[] | undefined {
   return queue?.orders;
 }
 
-/** Where `order` sends its unit; undefined for one that names no place, such as a meal or a sweep. */
-function stopOf(snapshot: WorldSnapshot, order: Command, deps: OrderPathDeps): Stop | undefined {
+const toNode = (kind: OrderStopKind, hx: number, hy: number): Aim => ({ to: 'node', kind, at: { hx, hy } });
+const toEntity = (kind: OrderStopKind, target: number): Aim => ({ to: 'entity', kind, target });
+
+function aimOf(order: Command): Aim {
   switch (order.kind) {
     case 'moveUnit':
     case 'dockVehicle':
-      return nodeStop(order.x, order.y, 'move');
+      return toNode('move', order.x, order.y);
     case 'placeSignpost':
-      return nodeStop(order.x, order.y, 'task');
+      return toNode('task', order.x, order.y);
     case 'moveVehicle':
-      return nodeStop(order.x, order.y, order.attackMove === true ? 'attack' : 'move');
+      return toNode(order.attackMove === true ? 'attack' : 'move', order.x, order.y);
     case 'attackMoveUnit':
-      return nodeStop(order.x, order.y, 'attack');
+      return toNode('attack', order.x, order.y);
     case 'attackUnit':
-      return entityStop(snapshot, order.target, 'attack', deps);
+      return toEntity('attack', order.target);
     case 'attackWithVehicle':
-      return aimStop(snapshot, order.target, deps);
+      return aimOfAttack(order.target);
     case 'openChest':
-      return entityStop(snapshot, order.chest, 'task', deps);
+      return toEntity('task', order.chest);
     case 'claimAnimal':
-      return entityStop(snapshot, order.animal, 'task', deps);
+      return toEntity('task', order.animal);
     case 'assignBuilder':
-      return entityStop(snapshot, order.site, 'task', deps);
+      return toEntity('task', order.site);
     case 'trainSoldier':
-      return entityStop(snapshot, order.house, 'task', deps);
+      return toEntity('task', order.house);
     case 'attachToVehicle':
-      return entityStop(snapshot, order.vehicle, 'task', deps);
+      return toEntity('task', order.vehicle);
     case 'loadIntoVehicle':
-      return entityStop(snapshot, order.carrier, 'task', deps);
+      return toEntity('task', order.carrier);
     default:
-      return undefined;
+      return { to: 'errand' };
   }
 }
 
-/** Where the order `unit` carries out now leads, the one its `queue` waits behind. */
-function currentStop(
-  snapshot: WorldSnapshot,
-  unit: SnapshotEntity,
-  queue: readonly QueuedOrder[],
-  deps: OrderPathDeps,
-): Stop | undefined {
-  return isVehicle(unit)
-    ? currentVehicleStop(snapshot, unit, deps)
-    : currentSettlerStop(snapshot, unit, queue, deps);
+function aimOfAttack(target: components.VehicleAttackTarget): Aim {
+  return target.kind === 'ground'
+    ? toNode('attack', target.hx, target.hy)
+    : toEntity('attack', target.entity);
 }
 
-function currentSettlerStop(
-  snapshot: WorldSnapshot,
-  unit: SnapshotEntity,
-  queue: readonly QueuedOrder[],
-  deps: OrderPathDeps,
-): Stop | undefined {
+/** What the order `unit` carries out now leads to; undefined while it carries out none. */
+function currentAim(unit: SnapshotEntity, nodeWidth: number): Aim | undefined {
+  return isVehicle(unit) ? currentVehicleAim(unit) : currentSettlerAim(unit, nodeWidth);
+}
+
+function currentSettlerAim(unit: SnapshotEntity, nodeWidth: number): Aim | undefined {
   const c = unit.components as {
     readonly DeferredOrder?: { readonly command: Command };
     readonly AttackOrder?: {
       readonly target: number;
-      readonly breach?: { readonly resume: number | null; readonly enemy?: number };
+      readonly breach?: { readonly resume: number | null };
     };
     readonly ErectSignpostOrder?: { readonly goal: number };
     readonly OpenChestOrder?: { readonly chest: number };
     readonly ClaimAnimalOrder?: { readonly animal: number };
     readonly TrainingOrder?: { readonly house: number };
+    readonly CoinDrillOrder?: {
+      readonly house: number;
+      readonly stage: 'drill' | 'return';
+      readonly returnTo: number;
+    };
+    readonly Rider?: { readonly vehicle: number };
+    readonly HaulingCart?: { readonly vehicle: number; readonly taken: boolean; readonly parked: boolean };
     readonly PlayerOrder?: { readonly pendingGoal?: number; readonly attackMove?: { readonly goal: number } };
     readonly MoveGoal?: { readonly cell: number };
     readonly EquipOrder?: { readonly issuer: string };
     readonly NeedOrder?: unknown;
     readonly MealBreak?: unknown;
     readonly ExploreOrder?: unknown;
+    readonly SiteAssignment?: { readonly site: number; readonly pinned: boolean };
   };
-  const at = (node: number, kind: OrderStopKind): Stop => {
-    const { hx, hy } = nodeOfId(node, deps.nodeWidth);
-    return nodeStop(hx, hy, kind);
+  const at = (kind: OrderStopKind, node: number): Aim => {
+    const { hx, hy } = nodeOfId(node, nodeWidth);
+    return toNode(kind, hx, hy);
   };
-  if (c.DeferredOrder !== undefined) return stopOf(snapshot, c.DeferredOrder.command, deps);
-  const { AttackOrder: attack, PlayerOrder: walk } = c;
+  if (c.DeferredOrder !== undefined) return aimOf(c.DeferredOrder.command);
+  const { AttackOrder: attack, PlayerOrder: walk, CoinDrillOrder: drill, HaulingCart: cart } = c;
   // A fighter breaking a wall in its way still heads for the target or the march it was sent on.
   const target = attack?.breach === undefined ? attack?.target : attack.breach.resume;
-  if (typeof target === 'number') return entityStop(snapshot, target, 'attack', deps);
-  if (c.ErectSignpostOrder !== undefined) return at(c.ErectSignpostOrder.goal, 'task');
-  if (c.OpenChestOrder !== undefined) return entityStop(snapshot, c.OpenChestOrder.chest, 'task', deps);
-  if (c.ClaimAnimalOrder !== undefined) return entityStop(snapshot, c.ClaimAnimalOrder.animal, 'task', deps);
-  if (c.TrainingOrder !== undefined) return entityStop(snapshot, c.TrainingOrder.house, 'task', deps);
-  if (walk?.attackMove !== undefined) return at(walk.attackMove.goal, 'attack');
+  if (typeof target === 'number') return toEntity('attack', target);
+  if (c.ErectSignpostOrder !== undefined) return at('task', c.ErectSignpostOrder.goal);
+  if (c.OpenChestOrder !== undefined) return toEntity('task', c.OpenChestOrder.chest);
+  if (c.ClaimAnimalOrder !== undefined) return toEntity('task', c.ClaimAnimalOrder.animal);
+  if (c.TrainingOrder !== undefined) return toEntity('task', c.TrainingOrder.house);
+  if (drill !== undefined)
+    return drill.stage === 'drill' ? toEntity('task', drill.house) : at('task', drill.returnTo);
+  // A settler walks to the vehicle it was put aboard or the cart it is to pull as on a plain walk.
+  if (walk !== undefined && c.Rider !== undefined) return toEntity('task', c.Rider.vehicle);
+  if (cart !== undefined && !cart.taken && !cart.parked) return toEntity('task', cart.vehicle);
+  if (walk?.attackMove !== undefined) return at('attack', walk.attackMove.goal);
   const goal = walk?.pendingGoal ?? c.MoveGoal?.cell;
   // Before the plain walk, since a sweep walks its legs as one.
-  const errand = c.EquipOrder?.issuer === 'player' || c.NeedOrder || c.MealBreak || c.ExploreOrder;
-  if (goal !== undefined && errand) return { ...at(goal, 'task'), errand: true };
-  if (goal !== undefined && walk !== undefined) return at(goal, 'move');
-  const next = queue[0];
-  const site = next !== undefined && 'afterSite' in next ? num(next.afterSite) : undefined;
-  return site === undefined ? undefined : entityStop(snapshot, site, 'task', deps);
+  if (c.EquipOrder?.issuer === 'player' || c.NeedOrder || c.MealBreak || c.ExploreOrder)
+    return { to: 'errand', at: goal === undefined ? undefined : nodeOfId(goal, nodeWidth) };
+  if (walk !== undefined && goal !== undefined) return at('move', goal);
+  return c.SiteAssignment?.pinned === true ? toEntity('task', c.SiteAssignment.site) : undefined;
 }
 
-function currentVehicleStop(
-  snapshot: WorldSnapshot,
-  unit: SnapshotEntity,
-  deps: OrderPathDeps,
-): Stop | undefined {
-  type Node = { readonly hx: number; readonly hy: number };
-  const state = unit.components.Vehicle as {
-    readonly attack?: { readonly target: components.VehicleAttackTarget; readonly ordered: boolean } | null;
-    readonly march?: { readonly goal: Node } | null;
-    readonly heldGoal?: Node | null;
-    readonly task?: components.VehicleTask;
-    readonly mooring?: Node | null;
+function currentVehicleAim(unit: SnapshotEntity): Aim | undefined {
+  const c = unit.components as {
+    readonly Vehicle?: components.VehicleStateView;
+    readonly VehicleDrive?: unknown;
+    readonly VehicleRoute?: { readonly nodes: readonly HalfCellNode[] };
   };
-  if (state.attack?.ordered === true) return aimStop(snapshot, state.attack.target, deps);
-  if (state.march) return nodeStop(state.march.goal.hx, state.march.goal.hy, 'attack');
+  const state = c.Vehicle;
+  if (state === undefined) return undefined;
+  if (state.attack?.ordered === true) return aimOfAttack(state.attack.target);
+  if (state.march !== null) return toNode('attack', state.march.goal.hx, state.march.goal.hy);
+  if (state.task === 'boardsShip' && state.carrier !== null) return toEntity('task', state.carrier);
   // A docking ship drives to a node off the shore; the shore point is what the player named.
   const shore = state.task === 'docks' ? state.mooring : null;
-  const drive = unit.components.VehicleDrive as { readonly goal: Node } | undefined;
-  const goal = state.heldGoal ?? shore ?? drive?.goal;
-  return goal === undefined ? undefined : nodeStop(goal.hx, goal.hy, 'move');
+  // A drive after a target the vehicle picked itself is no order.
+  const nodes = c.VehicleDrive === undefined || state.attack !== null ? undefined : c.VehicleRoute?.nodes;
+  const goal = state.heldGoal ?? shore ?? nodes?.[nodes.length - 1];
+  return goal === undefined ? undefined : toNode('move', goal.hx, goal.hy);
 }
 
-function aimStop(
-  snapshot: WorldSnapshot,
-  target: components.VehicleAttackTarget,
-  deps: OrderPathDeps,
-): Stop | undefined {
-  return target.kind === 'ground'
-    ? nodeStop(target.hx, target.hy, 'attack')
-    : entityStop(snapshot, target.entity, 'attack', deps);
-}
-
-function nodeStop(hx: number, hy: number, kind: OrderStopKind): Stop {
-  return { ...halfCellToScreen(hx, hy), kind };
-}
-
-function entityStop(
-  snapshot: WorldSnapshot,
-  target: number,
-  kind: OrderStopKind,
-  deps: OrderPathDeps,
-): Stop | undefined {
-  const e = entityById(snapshot, target);
+/** Where `aim` stands on the map now; undefined for an errand going nowhere yet and for a target that is
+ *  gone or that the viewer cannot see. */
+function stopOf(snapshot: WorldSnapshot, aim: Aim, deps: OrderPathDeps): Stop | undefined {
+  if (aim.to === 'errand')
+    return aim.at === undefined ? undefined : { ...halfCellToScreen(aim.at.hx, aim.at.hy), kind: 'task' };
+  if (aim.to === 'node') return { ...halfCellToScreen(aim.at.hx, aim.at.hy), kind: aim.kind };
+  const e = entityById(snapshot, aim.target);
   const position = e === undefined ? undefined : positionOf(e, snapshot.tick);
   if (e === undefined || position === undefined) return undefined;
   const col = position.x / ONE;
   const row = position.y / ONE;
   // What stands still was seen when it was ordered; what moves would give its way away through the fog.
   if ((isSettler(e) || isVehicle(e)) && deps.visibleTile?.(col, row) === false) return undefined;
-  return { ...tileToScreen(col, row), kind, target };
+  return { ...tileToScreen(col, row), kind: aim.kind, target: aim.target };
+}
+
+/** Settlers stand a node apart, soldiers on every other row; vehicles as far apart as their orders space
+ *  them, on both axes. */
+function placeOf(content: ContentSet, unit: SnapshotEntity): Route['place'] {
+  if (!isVehicle(unit)) return { x: TILE_HALF_W, y: TILE_HALF_H };
+  const nodes = formationSpacingOf(content, unit);
+  return { x: nodes * TILE_HALF_W, y: (nodes * TILE_HALF_H) / 2 };
 }
 
 function bandsOf(routes: readonly Route[]): readonly Band[] {
   const side = Math.ceil(Math.sqrt(routes.length)) * FORMATION_SLACK;
-  const spreadX = side * TILE_HALF_W;
-  const spreadY = side * TILE_HALF_H;
-  const together = (a: Stop, b: Stop): boolean =>
-    a.kind === b.kind &&
-    a.target === b.target &&
-    (a.target !== undefined || (Math.abs(a.x - b.x) <= spreadX && Math.abs(a.y - b.y) <= spreadY));
   const bands: Band[] = [];
   const longestFirst = [...routes].sort((a, b) => b.stops.length - a.stops.length);
   for (const route of longestFirst) {
+    const { x, y } = route.place;
+    const together = (a: Stop, b: Stop): boolean =>
+      a.kind === b.kind &&
+      a.target === b.target &&
+      (a.target !== undefined || (Math.abs(a.x - b.x) <= side * x && Math.abs(a.y - b.y) <= side * y));
     const joined = bands.some((band) => {
       const start = startWithin(band.stops, route.stops, together);
       if (start !== undefined) band.members.push({ route, start });

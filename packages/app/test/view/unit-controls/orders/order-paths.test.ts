@@ -1,5 +1,6 @@
 import { halfCellToScreen } from '@open-northland/render';
 import { positionOfNode } from '@open-northland/sim';
+import { sandboxContent } from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
 import { type Ent, snapshotOf } from '../../../../../world/test/support/snapshot.js';
 import {
@@ -10,7 +11,7 @@ import {
 const NODE_WIDTH = 200;
 const OWN_SEAT = 0;
 const OTHER_SEAT = 1;
-const DEPS = { nodeWidth: NODE_WIDTH };
+const DEPS = { content: sandboxContent(), nodeWidth: NODE_WIDTH };
 
 const node = (hx: number, hy: number): number => hy * NODE_WIDTH + hx;
 const move = (x: number, y: number) => ({ kind: 'moveUnit', x, y });
@@ -67,6 +68,35 @@ describe('createOrderPaths', () => {
     expect(stopsNow(walker(1, node(40, 10), []))).toEqual([[{ ...halfCellToScreen(40, 10), kind: 'move' }]]);
     expect(stopsNow(walker(1, node(90, 60), []))).toEqual([]);
     expect(stopsNow(walker(1, node(40, 10), []))).toEqual([]);
+  });
+
+  it('forgets a finished queue, so a later lone order beside its end draws nothing', () => {
+    const paths = createOrderPaths(DEPS);
+    const stopsNow = (unit: Ent) => paths(snapshotOf([unit]), new Set([1]), OWN_SEAT);
+    const idle: Ent = { id: 1, components: { Settler: { jobType: 1 }, Position: positionOfNode(40, 10) } };
+    stopsNow(walker(1, node(20, 10), [move(40, 10)]));
+    expect(stopsNow(idle)).toEqual([]);
+    expect(stopsNow(walker(1, node(42, 10), []))).toEqual([]);
+  });
+
+  it('takes the last strike up again once the fog lifts off its target', () => {
+    let visible = false;
+    const paths = createOrderPaths({ ...DEPS, visibleTile: () => visible });
+    const stopsNow = (unit: Ent) =>
+      paths(snapshotOf([unit, enemy(9, 60, 30)]), new Set([1]), OWN_SEAT).flatMap((path) => path.stops);
+    const striking: Ent = {
+      id: 1,
+      components: {
+        Settler: { jobType: 1 },
+        Owner: { player: OWN_SEAT },
+        Position: positionOfNode(20, 10),
+        AttackOrder: { target: 9 },
+      },
+    };
+    stopsNow(walker(1, node(20, 10), [strike(9)]));
+    expect(stopsNow(striking)).toEqual([]);
+    visible = true;
+    expect(stopsNow(striking)).toEqual([{ ...halfCellToScreen(60, 30), kind: 'attack' }]);
   });
 
   it('marks what is done to a target apart from walks and strikes, up to a fetch that names no place', () => {
@@ -132,7 +162,8 @@ describe('createOrderPaths', () => {
       id: 3,
       components: {
         Vehicle: { task: 'docks', mooring: { hx: 20, hy: 10 }, heldGoal: null, attack: null, march: null },
-        VehicleDrive: { goal: { hx: 16, hy: 10 } },
+        VehicleDrive: { from: null, progress: 0 },
+        VehicleRoute: { nodes: [{ hx: 16, hy: 10 }] },
         Owner: { player: OWN_SEAT },
         Position: positionOfNode(4, 4),
         VehicleOrderQueue: {

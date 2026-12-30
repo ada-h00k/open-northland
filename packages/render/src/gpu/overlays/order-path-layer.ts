@@ -52,7 +52,8 @@ const RIM_ALPHA = 0.3;
 const RIM_COLOUR = 0x000000;
 /** Ground-ellipse squash, the order marker's. */
 const ISO_RATIO = TILE_HALF_H / (2 * TILE_HALF_W);
-/** Dashes drawn a frame: a guard on many long queues at once, far over what one selection shows. */
+/** Dashes drawn a frame: a guard on many long queues at once. One full queue crossing a wide screen on
+ *  every leg stays under it. */
 const MAX_DASHES = 3000;
 
 /**
@@ -83,12 +84,14 @@ export class OrderPathLayer {
     this.dashes = 0;
     this.stops = 0;
     const px = 1 / zoom;
+    // Legs are clipped on the flat map, and a slope draws ground from below the view inside it.
+    const ground = { ...viewport, maxY: viewport.maxY + elevation.maxLift };
     for (const path of paths) {
       const feet = feetAnchor(drawn, path.unit, path.at, elevation);
       let from = { x: feet.x, y: feet.y + terrainLiftAt(elevation, path.at.x / ONE, path.at.y / ONE) };
       let clearance = FEET_CLEARANCE;
       for (const stop of path.stops) {
-        this.leg(from, stop, clearance, elevation, px, viewport);
+        this.leg(from, stop, clearance, elevation, px, ground);
         this.ring(stop, elevation, px, viewport);
         from = stop;
         clearance = END_CLEARANCE;
@@ -157,7 +160,7 @@ export class OrderPathLayer {
 
   private ring(stop: OrderStop, elevation: ElevationField, px: number, viewport: Viewport): void {
     const spot = lifted(elevation, stop.x, stop.y);
-    if (!isVisible(viewport, spot.x, spot.y)) return;
+    if (!isVisible(viewport, spot.x, spot.y, RING_RADIUS * px)) return;
     const ring = pooled(this.rings, this.stops++, makeRing);
     ring.position.set(spot.x, spot.y);
     ring.scale.set(px);

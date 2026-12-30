@@ -468,6 +468,7 @@ export {
   removeVehicle,
   snapVehicleTarget,
   stockVehicleGoods,
+  VEHICLE_TARGET_SNAP_RADIUS,
   type VehicleStockView,
   type VehicleView,
   vehicleMovePeriod,
