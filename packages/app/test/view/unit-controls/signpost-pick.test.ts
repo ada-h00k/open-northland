@@ -1,9 +1,13 @@
 import type { UiCue } from '@open-northland/audio';
-import type { PlayerCommand } from '@open-northland/sim';
+import type { Entity, PlayerCommand } from '@open-northland/sim';
 import { sandboxContent } from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
 import { snapshotOf } from '../../../../world/test/support/snapshot.js';
 import { createAnsweredOrders } from '../../../src/view/unit-controls/orders/answered.js';
+import {
+  createPendingGroundOrders,
+  type PendingGroundOrders,
+} from '../../../src/view/unit-controls/orders/pending-ground.js';
 import { createPickModeController, pickPressCue } from '../../../src/view/unit-controls/pick-mode.js';
 import type { UnitTargets } from '../../../src/view/unit-controls/unit-targets.js';
 
@@ -20,7 +24,7 @@ const click = (x: number, shiftKey = false) =>
 const landed = async () => {
   await Promise.resolve();
 };
-function harness() {
+function harness(pendingGroundOrders?: PendingGroundOrders) {
   const issued: PlayerCommand[] = [];
   const cues: UiCue[] = [];
   const requests: { x: number; y: number; resolve: (allowed: boolean) => void }[] = [];
@@ -33,7 +37,11 @@ function harness() {
     mapSize: { width: 16, height: 16 },
     toWorld: (x, y) => ({ x, y }),
     nodeAt: (col, row) => ({ col, row }),
-    enqueue: (command) => issued.push(command),
+    enqueue: (command) => {
+      if (pendingGroundOrders === undefined) issued.push(command);
+      else pendingGroundOrders.submit(command, (sent) => issued.push(sent));
+    },
+    pendingGroundOrders,
     orders: () => {
       throw new Error('not a unit order');
     },
@@ -119,5 +127,35 @@ describe('signpost placement clicks', () => {
     await landed();
     expect(issued).toHaveLength(1);
     expect(pick.isArmed()).toBe(false);
+  });
+
+  it('hands a Shift right press on, its order queued behind the signposts still unanswered', async () => {
+    const pending = createPendingGroundOrders();
+    const { pick, issued, requests } = harness(pending);
+    pick.handleMouseDown(click(3, true));
+    pick.handleMouseDown(click(5, true));
+    expect(pick.handleMouseDown({ ...click(7, true), button: 2 } as MouseEvent)).toBeNull();
+    expect(pick.isArmed()).toBe(false);
+    const walk: PlayerCommand = { kind: 'moveUnit', entity: 1 as Entity, x: 7, y: 4, queued: true };
+    pending.submit(walk, (sent) => issued.push(sent));
+    expect(issued).toEqual([]);
+    requests[1]?.resolve(true);
+    requests[0]?.resolve(true);
+    await landed();
+    expect(issued).toEqual([
+      { kind: 'placeSignpost', entity: 1, x: 3, y: 4, queued: true },
+      { kind: 'placeSignpost', entity: 1, x: 5, y: 4, queued: true },
+      walk,
+    ]);
+  });
+
+  it('lets later orders through once a plain right press drops an unanswered signpost', () => {
+    const pending = createPendingGroundOrders();
+    const { pick, issued } = harness(pending);
+    pick.handleMouseDown(click(3, true));
+    expect(pick.handleMouseDown({ ...click(7), button: 2 } as MouseEvent)).toBe('calledOff');
+    const walk: PlayerCommand = { kind: 'moveUnit', entity: 1 as Entity, x: 7, y: 4, queued: true };
+    pending.submit(walk, (sent) => issued.push(sent));
+    expect(issued).toEqual([walk]);
   });
 });

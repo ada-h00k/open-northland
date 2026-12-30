@@ -115,18 +115,26 @@ describe('an armed pick aims as its press orders', () => {
   });
 
   it('leaves the next Shift press its order after a queued attack-move, and lets a plain one call it off', () => {
-    const shiftPress = (button: number) =>
-      ({ clientX: AT, clientY: AT, button, shiftKey: true }) as MouseEvent;
+    const pressed = (button: number, shiftKey: boolean) =>
+      ({ clientX: AT, clientY: AT, button, shiftKey }) as MouseEvent;
     const h = harness();
     const attackMove = { kind: 'attack-move', units: [SOLDIER], vehicles: [] } as const;
     h.pickMode.arm(attackMove);
-    expect(h.pickMode.handleMouseDown(shiftPress(RIGHT_BUTTON))).toBe('calledOff');
+    expect(h.pickMode.handleMouseDown(pressed(RIGHT_BUTTON, true))).toBe('calledOff');
 
     h.pickMode.arm(attackMove);
-    expect(h.pickMode.handleMouseDown(shiftPress(0))).toBe('ordered');
+    expect(h.pickMode.handleMouseDown(pressed(0, true))).toBe('ordered');
     expect(h.pickMode.isArmed()).toBe(true);
-    expect(h.pickMode.handleMouseDown(shiftPress(RIGHT_BUTTON))).toBeNull();
+    expect(h.pickMode.handleMouseDown(pressed(RIGHT_BUTTON, true))).toBeNull();
     expect(h.pickMode.isArmed()).toBe(false);
+
+    h.pickMode.arm(attackMove);
+    h.pickMode.handleMouseDown(pressed(0, true));
+    expect(h.pickMode.handleMouseDown(pressed(RIGHT_BUTTON, false))).toBe('calledOff');
+
+    h.pickMode.arm(attackMove);
+    h.pickMode.handleOverviewPress(0, SPOT, true);
+    expect(h.pickMode.handleOverviewPress(RIGHT_BUTTON, SPOT, true)).toBeNull();
   });
 
   it('refuses a signpost where the rule turns the spot down, and nothing while disarmed', () => {

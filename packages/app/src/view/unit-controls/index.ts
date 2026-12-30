@@ -159,6 +159,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     () => workArea.version() + selection.version(),
   );
   const orderPathsOf = createOrderPaths({
+    content: opts.content,
     nodeWidth: nodeBounds(opts.mapSize).width,
     visibleTile: opts.tileVisible,
   });
@@ -295,6 +296,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
   });
 
   const pickMode = createPickModeController({
+    pendingGroundOrders,
     onOrderLimit: refuseOrderLimit,
     snapshot: opts.snapshot,
     targets: unitTargets,

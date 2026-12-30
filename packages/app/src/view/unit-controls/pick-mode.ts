@@ -15,6 +15,7 @@ import { type BuildingPickKind, type BuildingPicksDeps, createBuildingPicks } fr
 import { markOf, type TradeShipRule, tradeShipPick } from './highlights/index.js';
 import { DOCK_PICK_SNAP_NODES } from './orders/berths.js';
 import type { UnitOrderController } from './orders/controller.js';
+import type { GroundOrderTicket, PendingGroundOrders } from './orders/pending-ground.js';
 import type { VehicleOrderController } from './orders/vehicle.js';
 import { enemyAt, ownSettlerAt, ownVehicleAt, preyAt } from './pick-targets.js';
 import { type DockLanding, dockLandingOf } from './right-click/context.js';
@@ -219,6 +220,8 @@ export interface PickModeDeps extends Omit<BuildingPicksDeps, 'targets' | 'order
    *  lights nothing. */
   readonly canPinTradeShip?: TradeShipRule | undefined;
   readonly askPlaceSignpostAt?: ((col: number, row: number) => Promise<boolean>) | undefined;
+  /** Holds the scout's later queued orders behind a signpost click that awaits its verdict. */
+  readonly pendingGroundOrders?: PendingGroundOrders | undefined;
   /** The signpost, trade-stop and vehicle attach rules' last answers, undefined while unanswered, which
    *  the label beside the cursor reads; it names the press optimistically without one. */
   readonly signpostAnswerAt?: ((col: number, row: number) => boolean | undefined) | undefined;
@@ -316,14 +319,33 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
   let pickVersion = 0;
   /** The armed mode was kept armed by a queued Shift press rather than armed by the player. */
   let shiftChain = false;
-  type SignpostPress = { readonly target: Tile; readonly queued: boolean; verdict: boolean | null };
-  let pendingSignposts: SignpostPress[] = [];
+  type SignpostPress = {
+    readonly target: Tile;
+    readonly queued: boolean;
+    readonly ticket: GroundOrderTicket | undefined;
+    verdict: boolean | null;
+  };
+  /** The presses of one arming that await their verdicts; a `dropped` chain orders nothing more. */
+  type SignpostChain = { readonly presses: SignpostPress[]; dropped: boolean };
+  let signposts: SignpostChain = { presses: [], dropped: false };
   let endSignpostChain = false;
+  /** Run a press's order, held behind the scout's earlier clicks that still await their answers. */
+  const settle = (press: SignpostPress, order: () => void): void => {
+    if (press.ticket === undefined) order();
+    else deps.pendingGroundOrders?.settle(press.ticket, order);
+  };
+  const dropSignposts = (): void => {
+    const { presses } = signposts;
+    signposts.dropped = true;
+    signposts = { presses: [], dropped: false };
+    // An unsettled press would hold the scout's later orders for good.
+    for (const press of presses) settle(press, () => {});
+  };
   const setMode = (next: PickMode | null): void => {
     pickMode = next;
     pickVersion++;
     shiftChain = false;
-    pendingSignposts = [];
+    dropSignposts();
     endSignpostChain = false;
     deps.setArmedCursor(next);
   };
@@ -405,13 +427,14 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
     if (!queued) {
       shiftChain = false;
       pickVersion++;
-      pendingSignposts = [];
+      dropSignposts();
     }
     endSignpostChain = false;
-    const version = pickVersion;
+    const chain = signposts;
     const { width, height } = nodeBounds(deps.mapSize);
-    const press: SignpostPress = { target: clampTile(named, width, height), queued, verdict: null };
-    pendingSignposts.push(press);
+    const ticket = deps.pendingGroundOrders?.begin([mode.scout], queued);
+    const press: SignpostPress = { target: clampTile(named, width, height), queued, ticket, verdict: null };
+    chain.presses.push(press);
     const answer = deps.askPlaceSignpostAt?.(press.target.col, press.target.row) ?? Promise.resolve(false);
     deps.answered.after(
       answer.catch((error: unknown) => {
@@ -419,30 +442,34 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
         return false;
       }),
       (verdict) => {
-        if (version !== pickVersion || pickMode !== mode) return;
+        if (chain.dropped) return;
         press.verdict = verdict;
-        while (pendingSignposts.length > 0 && pendingSignposts[0]?.verdict !== null) {
-          const next = pendingSignposts.shift();
+        while (chain.presses.length > 0 && chain.presses[0]?.verdict !== null) {
+          const next = chain.presses.shift();
           if (next === undefined) break;
           if (!next.verdict) {
+            settle(next, () => {});
             deps.cue?.('fail');
             continue;
           }
-          deps.enqueue({
-            kind: 'placeSignpost',
-            entity: mode.scout as Entity,
-            x: next.target.col,
-            y: next.target.row,
-            ...(next.queued ? { queued: true } : {}),
-          });
+          settle(next, () =>
+            deps.enqueue({
+              kind: 'placeSignpost',
+              entity: mode.scout as Entity,
+              x: next.target.col,
+              y: next.target.row,
+              ...(next.queued ? { queued: true } : {}),
+            }),
+          );
           deps.cue?.('confirm');
-          if (!next.queued && pendingSignposts.length === 0) {
+          if (chain !== signposts) continue; // the mode gave way to another order
+          if (!next.queued && chain.presses.length === 0) {
             cancel();
             return;
           }
           shiftChain = true;
         }
-        if (pendingSignposts.length === 0 && endSignpostChain) {
+        if (chain === signposts && chain.presses.length === 0 && endSignpostChain) {
           endSignpostChain = false;
           if (shiftChain) cancel();
         }
@@ -508,18 +535,23 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
 
   const pressOutcome = (ordered: boolean): PickPress => (ordered ? 'ordered' : 'missed');
 
-  /** Any other button calls the mode off. A mode the last Shift press only kept armed gives way to the next
-   *  Shift press instead, which goes on to queue its own order. */
-  const callOff = (chain: boolean, shift: boolean): PickPress | null => (chain && shift ? null : 'calledOff');
+  /** A press of any other button calls the mode off. A mode the last Shift press only kept armed gives way
+   *  to the next Shift press instead, which goes on to queue its own order behind the signposts still
+   *  awaiting their verdicts. */
+  const callOff = (shift: boolean): PickPress | null => {
+    const givesWay = shift && (shiftChain || signposts.presses.at(-1)?.queued === true);
+    if (givesWay) signposts = { presses: [], dropped: false };
+    cancel();
+    return givesWay ? null : 'calledOff';
+  };
 
   const handleMouseDown = (event: MouseEvent): PickPress | null => {
     const mode = pickMode;
     if (mode === null || event.button === MIDDLE_BUTTON) return null;
     // A selection change cancels any armed mode, so the selection read at click time is still the one
     // this mode was armed for.
-    const chain = shiftChain;
-    if (mode.kind !== 'signpost' || event.button !== 0) cancel();
-    if (event.button !== 0) return callOff(chain, event.shiftKey);
+    if (event.button !== 0) return callOff(event.shiftKey);
+    if (mode.kind !== 'signpost') cancel();
     // The march engages enemies only, never game, so an attack-move pressed on a wild animal strikes it,
     // as an assault that still fights the enemy fighters it meets first; the selected vehicles still march
     // to the spot.
@@ -582,11 +614,7 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
   ): PickPress | null => {
     const mode = pickMode;
     if (mode === null || button === MIDDLE_BUTTON) return null;
-    if (button !== 0) {
-      const chain = shiftChain;
-      cancel();
-      return callOff(chain, shift);
-    }
+    if (button !== 0) return callOff(shift);
     if (!isSpotMode(mode)) return null;
     if (mode.kind !== 'signpost') cancel();
     return resolveSpotPress(mode, target, shift, landing);
@@ -808,7 +836,7 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
     handleMouseDown,
     handleOverviewPress,
     endShiftChain: () => {
-      if (pendingSignposts.length > 0) endSignpostChain = true;
+      if (signposts.presses.length > 0) endSignpostChain = true;
       else if (shiftChain) cancel();
     },
     highlight: () => highlightFor(deps.snapshot()),
