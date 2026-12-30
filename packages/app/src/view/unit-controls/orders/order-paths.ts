@@ -35,6 +35,8 @@ const MAX_PATHS = 16;
 /** A formation of n fills a square of √n places a side; obstacles push it wider by about this much (a
  *  guess). */
 const FORMATION_SLACK = 1.5;
+/** The points of a patrol between two places, whose lone leg draws no line. */
+const PLAIN_PATROL_POINTS = 2;
 /** Nodes a walk's goal may lie from the ordered one when others stand on it (a guess). */
 const STAND_IN_REACH = 4;
 
@@ -62,7 +64,7 @@ interface Stop extends OrderStop {
 interface Route {
   readonly unit: SnapshotEntity;
   readonly stops: readonly Stop[];
-  readonly round: OrderPath['round'];
+  readonly round: boolean;
   /** World px between two places of the unit's formation. */
   readonly place: { readonly x: number; readonly y: number };
 }
@@ -71,7 +73,7 @@ interface Route {
  *  along its tail, and civilians who took no attack its head. */
 interface Band {
   readonly stops: readonly Stop[];
-  readonly round: OrderPath['round'];
+  readonly round: boolean;
   readonly members: BandMember[];
 }
 
@@ -84,7 +86,8 @@ interface BandMember {
 /**
  * The queued orders of the selected units as paths: from the unit to the order it is on, then stop by stop
  * down its queue. The path stands until the last order is done, though the queue is empty by then. A patrol
- * under way shows its whole round, though nothing is queued. Units sent by the same clicks share one path
+ * under way of three points or more shows its whole round, though nothing is queued; one between two
+ * points shows none. Units sent by the same clicks share one path
  * through the middle of their formations. Another seat's units show none, and a target the viewer cannot
  * see now is passed over.
  */
@@ -120,11 +123,12 @@ export function createOrderPaths(deps: OrderPathDeps): OrderPathsOf {
       seen.add(unit.id);
       const round = patrolRound(unit);
       if (round !== undefined) ends.delete(unit.id);
-      const stops = (round?.aims ?? aimsOf(unit))
+      if (round !== undefined && round.length <= PLAIN_PATROL_POINTS) continue;
+      const stops = (round ?? aimsOf(unit))
         .map((aim) => stopOf(snapshot, aim, deps))
         .filter((stop) => stop !== undefined);
       if (stops.length === 0) continue;
-      routes.push({ unit, stops, round: round?.shape, place: placeOf(deps.content, unit) });
+      routes.push({ unit, stops, round: round !== undefined, place: placeOf(deps.content, unit) });
     }
     return bandsOf(routes)
       .map((band) => pathOf(snapshot, band))
@@ -150,7 +154,7 @@ function isEnd(current: Aim, end: Aim, unit: SnapshotEntity): boolean {
   return Math.abs(current.at.hx - end.at.hx) <= reach && Math.abs(current.at.hy - end.at.hy) <= reach;
 }
 
-type PatrolView = Pick<components.RouteLegs, 'points' | 'atEnd' | 'patrol'>;
+type PatrolView = Pick<components.RouteLegs, 'points' | 'patrol'>;
 type QueuedOrder = components.QueuedUnitOrder | components.QueuedVehicleOrder;
 
 function queueOf(e: SnapshotEntity): readonly QueuedOrder[] | undefined {
@@ -162,19 +166,14 @@ function queueOf(e: SnapshotEntity): readonly QueuedOrder[] | undefined {
 
 /** The points of the patrol `unit` walks, in the order they were given; undefined off a patrol, and for one
  *  that ends with the leg under way because orders wait behind it. */
-function patrolRound(
-  unit: SnapshotEntity,
-): { readonly aims: readonly Aim[]; readonly shape: OrderPath['round'] } | undefined {
+function patrolRound(unit: SnapshotEntity): readonly Aim[] | undefined {
   const c = unit.components as {
     readonly RouteMarch?: PatrolView;
     readonly VehicleRouteMarch?: PatrolView;
   };
   const march = c.RouteMarch ?? c.VehicleRouteMarch;
   if (march?.patrol !== true || (queueOf(unit) ?? []).length > 0) return undefined;
-  return {
-    aims: march.points.map(({ hx, hy }) => toNode('patrol', hx, hy)),
-    shape: march.atEnd === 'loop' ? 'circle' : 'line',
-  };
+  return march.points.map(({ hx, hy }) => toNode('patrol', hx, hy));
 }
 
 const toNode = (kind: OrderStopKind, hx: number, hy: number): Aim => ({ to: 'node', kind, at: { hx, hy } });

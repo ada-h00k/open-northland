@@ -23,7 +23,7 @@ import { frameTransform, placeOutline } from './selection-effects.js';
  * Approximation: the original's hidden-unit rendering has no readable source. The alphas and the reach
  * are tuned by eye. The occluder kinds are the standing sprites tall enough
  * to hide a person. Vehicles neither ghost nor occlude: their paletted layers are self-placing meshes
- * a stamp quad cannot copy.
+ * a stamp quad cannot copy. The see-through view outlines them through the selection effects.
  */
 
 /** One occluder candidate the pool's draw list cannot see, as the static map-object layer reports it:
@@ -79,7 +79,7 @@ const SEEN_STRIDE = 9;
 
 /** The ghost's tint where no team colour resolves: a sheet without a palette. Approximation, tuned by
  *  eye for legibility. */
-const GHOST_TINT = 0xf0ede2;
+export const GHOST_TINT = 0xf0ede2;
 /** The ring's alpha over the cover. Approximation, tuned by eye. */
 export const GHOST_ALPHA = 0.4;
 /** The fill's alpha alone, and under a ring, where it only tints the body the ring already traces.

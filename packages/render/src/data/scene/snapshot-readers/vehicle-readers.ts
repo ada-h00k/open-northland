@@ -192,7 +192,8 @@ function worldColumn(tileX: number, tileY: number): number {
 
 /**
  * The commander riding inside the vehicle (the last seat, `inside`), read off his own `Settler` as the job
- * he is played as through `playedJobOf`; nothing while the seat is empty or its rider walks outside.
+ * he is played as through `playedJobOf`; nothing while its rider walks outside. A free seat makes the
+ * vehicle driverless, unless a carrier or trader holds it (`Vehicle.hauler`).
  */
 export function readVehicleDriver(
   item: MutableDrawItem,
@@ -200,9 +201,10 @@ export function readVehicleDriver(
   snapshot: WorldSnapshot,
   playedJobOf: PlayedJobOf | undefined,
 ): void {
-  const v = components.Vehicle as { passengers?: unknown } | undefined;
+  const v = components.Vehicle as { passengers?: unknown; hauler?: unknown } | undefined;
   if (v === undefined || !Array.isArray(v.passengers)) return;
   const seat = v.passengers[v.passengers.length - 1] as { entity?: unknown; inside?: unknown } | null;
+  if (seat === null && typeof v.hauler !== 'number') item.driverless = true;
   if (seat === null || seat === undefined || seat.inside !== true || typeof seat.entity !== 'number') return;
   const rider = entityById(snapshot, seat.entity);
   const jobType = rider === undefined ? undefined : readPlayedJob(rider.components, playedJobOf);

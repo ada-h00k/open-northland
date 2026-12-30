@@ -35,6 +35,10 @@ export const TARGET_MARK_STYLE: Readonly<
   candidate: { outline: 0x7ee0ff, liftTone: 'order' },
   doomed: { outline: 0xff4f3d, liftTone: 'attack' },
 };
+/** How the see-through view points out a vehicle that needs a driver. Artistic choice: amber in the wide
+ *  band of a target, so it reads apart from a driven one's narrow outline in a yellow team's colour too. */
+export const DRIVERLESS_OUTLINE = 0xffa21c;
+
 /** The aimed target's lift, a steady step above the selection pulse's peak. */
 export const TARGET_MARK_LIFT = 0.24;
 

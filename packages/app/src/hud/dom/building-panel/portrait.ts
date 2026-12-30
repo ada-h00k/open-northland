@@ -19,7 +19,13 @@ import { withEffect } from './good-line.js';
 import { createUpgradeLevels } from './upgrade-levels.js';
 
 export type BuildingOrder =
-  'upgrade' | 'cancelUpgrade' | 'workers' | 'knowledge' | 'demolish' | 'prioritize' | 'templeFire';
+  | 'upgrade'
+  | 'cancelUpgrade'
+  | 'workers'
+  | 'knowledge'
+  | 'demolish'
+  | 'prioritize'
+  | 'templeFire';
 
 /** Plays the star's pop on the Prioritize tile, from the mark being set until the animation ends. */
 const MARK_SET_CLASS = 'on-order--mark-set';
@@ -157,6 +163,10 @@ export interface PortraitSection {
   update(model: BuildingPanelModel): void;
   /** Press an order tile as a click would; false when the shown building lacks it or refuses it. */
   press(order: BuildingOrder): boolean;
+  /** Open the level rail or close it; false when the building has no choice of levels. */
+  toggleLevels(): boolean;
+  /** Close the rail {@link toggleLevels} opened; false when it was not open. */
+  closeLevels(): boolean;
 }
 
 export function createPortraitSection(
@@ -298,6 +308,8 @@ export function createPortraitSection(
     element: row,
     frame,
     press,
+    toggleLevels: () => levels.toggle(),
+    closeLevels: () => levels.close(),
     update(model): void {
       const copy = messages().hud;
       setTip(frame, copy.buildingPanel.centre);

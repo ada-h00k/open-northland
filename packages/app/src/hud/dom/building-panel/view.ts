@@ -30,8 +30,11 @@ export interface BuildingPanel {
   /** The shown building and the client box the renderer paints it into. */
   portrait(): BuildingPortraitSubject | null;
   claims(clientX: number, clientY: number): boolean;
-  /** The upgrade key: press the shown building's Upgrade tile; false when none is shown or it refuses. */
+  /** The upgrade key: press the shown building's Upgrade tile, or with several levels to pick from open
+   *  or close their rail; false when none is shown or it refuses. */
   upgrade(): boolean;
+  /** Escape: close the level rail the upgrade key opened; false when it was not open. */
+  closeLevels(): boolean;
   /** The priority key: press the shown site's Priority tile; false when no site is shown or it refuses. */
   prioritize(): boolean;
   /** The alarm key: toggle the shown building's alarm; false when none is shown or it has none. */
@@ -174,6 +177,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     if (shown === null) return;
     shown = null;
     peers = NO_PEERS;
+    portrait.closeLevels();
     deps.hoverCard.hide();
     deps.tooltip.hide();
     frame.hide();
@@ -216,7 +220,8 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
       return rect === null ? null : { entityRef: shown.entityId, kind: 'building', rect };
     },
     claims: (clientX, clientY) => frame.claims(clientX, clientY),
-    upgrade: () => portrait.press('upgrade'),
+    upgrade: () => portrait.toggleLevels() || portrait.press('upgrade'),
+    closeLevels: () => portrait.closeLevels(),
     prioritize: () => portrait.press('prioritize'),
     alarm: () => alarm.press(),
     invalidate: () => frame.invalidate(),

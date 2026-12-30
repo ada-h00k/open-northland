@@ -105,7 +105,7 @@ describe('createOrderPaths on a running simulation', () => {
     expect(kinds()).toEqual(['task']);
   });
 
-  it('draws the round of two soldiers on patrol as one, lap after lap, until another order', () => {
+  it('draws the round of two soldiers on patrol as one from the third point, lap after lap, until another order', () => {
     const { sim, order, run, pathsOf } = harness();
     const [first, second] = [4, 6].map((y) => spawnSettlerDirect(sim, ARMED.shortSword, 4, y));
     if (first === undefined || second === undefined) throw new Error('two soldiers');
@@ -121,14 +121,12 @@ describe('createOrderPaths on a running simulation', () => {
       });
     patrol(24, 8, false);
     run(2);
-    const [round] = pathsOf(first, second);
-    expect(round).toMatchObject({ round: 'line', stops: [{ kind: 'patrol' }, { kind: 'patrol' }] });
-    expect(near(round?.stops[1], 24, 9)).toBe(true);
+    expect(pathsOf(first, second)).toEqual([]);
 
     patrol(24, 30, true);
     run(2);
     const paths = pathsOf(first, second);
-    expect(paths.map((path) => [path.round, path.stops.length])).toEqual([['circle', 3]]);
+    expect(paths.map((path) => [path.round, path.stops.length])).toEqual([[true, 3]]);
     expect(near(paths[0]?.stops[2], 24, 31)).toBe(true);
     for (let lap = 0; lap < 10; lap++) {
       run(SET_OUT_TICKS);
@@ -148,26 +146,22 @@ describe('createOrderPaths on a running simulation', () => {
     order({ kind: 'attackMoveUnit', entity, x: 40, y: 30, patrol: true, queued: true });
     run(2);
     const shown = () => pathsOf(entity).map(({ round, stops }) => [round, ...stops.map(({ kind }) => kind)]);
-    expect(shown()).toEqual([[undefined, 'move', 'patrol', 'patrol']]);
+    expect(shown()).toEqual([[false, 'move', 'patrol', 'patrol']]);
     let ticks = 0;
-    while (shown()[0]?.[0] === undefined && ticks++ < DRIVE_BUDGET) run(1);
+    while (shown()[0]?.[0] !== true && ticks++ < DRIVE_BUDGET) run(1);
     run(5);
-    expect(shown()).toEqual([['circle', 'patrol', 'patrol', 'patrol']]);
+    expect(shown()).toEqual([[true, 'patrol', 'patrol', 'patrol']]);
   });
 
-  it("draws a catapult's patrol, and the leg under way once a drive waits behind it", () => {
+  it("draws no line for a catapult's patrol between two points, but the leg under way once a drive waits behind it", () => {
     const { sim, order, run, pathsOf } = harness();
     const vehicle = crewed(sim, 5);
     run(SET_OUT_TICKS);
     order({ kind: 'moveVehicle', vehicle, x: 40, y: 10, attackMove: true, patrol: true });
     run(5);
-    const [round] = pathsOf(vehicle);
-    expect(round).toMatchObject({ round: 'line', stops: [{ kind: 'patrol' }, { kind: 'patrol' }] });
-    expect(near(round?.stops[1], 40, 10)).toBe(true);
+    expect(pathsOf(vehicle)).toEqual([]);
     order({ kind: 'moveVehicle', vehicle, x: 40, y: 44, queued: true });
     run(5);
-    expect(pathsOf(vehicle)).toMatchObject([
-      { round: undefined, stops: [{ kind: 'attack' }, { kind: 'move' }] },
-    ]);
+    expect(pathsOf(vehicle)).toMatchObject([{ round: false, stops: [{ kind: 'attack' }, { kind: 'move' }] }]);
   });
 });

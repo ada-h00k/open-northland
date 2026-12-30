@@ -138,6 +138,19 @@ describe('vehicle draw items', () => {
     expect(seated(false)?.driver).toBeUndefined();
   });
 
+  it('counts a vehicle driverless while its commander seat is free and nobody pulls it', () => {
+    const HAULER = 2;
+    const { Vehicle: state, ...rest } = vehicle(1).components;
+    const driverless = (seat: unknown, hauler: number | null) => {
+      const crewed = { ...(state as object), passengers: [null, seat], hauler };
+      return buildSpriteScene(snapshotOf([{ id: 1, components: { ...rest, Vehicle: crewed } }]))[0]
+        ?.driverless;
+    };
+    expect(driverless(null, null)).toBe(true);
+    expect(driverless({ entity: HAULER, inside: false }, null)).toBeUndefined();
+    expect(driverless(null, HAULER)).toBeUndefined();
+  });
+
   it('ghosts through the fog with its type, tribe, heading and owner, like a building', () => {
     const store = new FogGhostStore();
     const seen = vehicle(1, { heading: SOUTH_WEST });

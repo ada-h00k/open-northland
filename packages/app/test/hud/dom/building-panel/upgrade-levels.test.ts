@@ -32,7 +32,8 @@ function setup(model: BuildingPanelModel) {
     levels.update(next);
   };
   update(model);
-  return { upgrade, rail, chips, update };
+  const isOpen = (): boolean => slot.classList.contains('on-order-slot--open');
+  return { upgrade, levels, rail, chips, isOpen, update };
 }
 
 it('raises the building straight to the pressed level, and a refused level sends nothing', () => {
@@ -48,4 +49,26 @@ it("tells a level's own bonus under its bill", () => {
   const cost = [{ goodType: 1, label: 'Dachówka', amount: 2 }];
   const { chips } = setup(modelWith(tier(3, 2), [{ ...tier(4, 3), cost, bonus: 'Premia budynku' }]));
   expect(chips()[1]?.dataset.tip).toBe('Rozbuduj do poziomu 3 · 2 Dachówka\nPremia budynku');
+});
+
+it('holds the rail open by key with two levels to pick, until a pick, a second press or another building', () => {
+  const several = modelWith(tier(3, 2), [tier(4, 3)]);
+  const { levels, chips, isOpen, update } = setup(several);
+  expect(levels.toggle()).toBe(true);
+  expect(isOpen()).toBe(true);
+  expect(levels.toggle()).toBe(true);
+  expect(isOpen()).toBe(false);
+  expect(levels.close()).toBe(false);
+  levels.toggle();
+  chips()[1]?.click();
+  expect(isOpen()).toBe(false);
+  levels.toggle();
+  update({ ...several, entityId: BUILDING + 1 });
+  expect(isOpen()).toBe(false);
+});
+
+it('leaves the key to raise the building at once when only one level can be picked', () => {
+  const { levels, isOpen } = setup(modelWith(tier(3, 2), [tier(4, 3, 'Wymaga kowala')]));
+  expect(levels.toggle()).toBe(false);
+  expect(isOpen()).toBe(false);
 });

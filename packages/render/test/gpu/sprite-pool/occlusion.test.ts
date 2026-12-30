@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { HumanPaletteBook } from '../../../src/data/palettes/human-palettes.js';
 import type { ElevationField } from '../../../src/data/terrain/index.js';
 import { SelectionGraphics, type SelectionSprite } from '../../../src/gpu/selection/sprite-effect.js';
+import { DRIVERLESS_OUTLINE } from '../../../src/gpu/selection/style.js';
 import { type PoolFrame, SpritePool } from '../../../src/gpu/sprite-pool/index.js';
 import {
   GHOST_ALPHA,
@@ -358,6 +359,36 @@ describe('SpritePool - a unit a standing sprite hides shows as an occlusion ghos
     expect(pool.raisedOutlines.children[0]?.position.x).toBe(pool.anchorOf(2)?.x);
     pool.reconcile(still);
     expect(outlines()).toBe(0);
+    pool.destroy();
+  });
+
+  it('outlines every vehicle while the reveal toggle is on, a driverless one of the viewer apart', () => {
+    const VIEWER = 0;
+    const RIVAL = 1;
+    const layer = new Container();
+    const pool = new SpritePool(layer, new TextureCache(), undefined);
+    const parked = (id: number, col: number, player: number, seat: unknown) =>
+      entity(id, col, 0, { Vehicle: { tribe: 0, passengers: [seat], hauler: null }, Owner: { player } });
+    const still = {
+      ...frame(
+        snapshotOf([
+          parked(1, 0, VIEWER, null),
+          parked(2, 4, VIEWER, { entity: 9, inside: false }),
+          parked(3, 8, RIVAL, null),
+        ]),
+      ),
+      viewerSeat: VIEWER,
+    };
+    const pointedOut = (): boolean[] =>
+      [...pool.raisedOutlines.children]
+        .sort((a, b) => a.position.x - b.position.x)
+        .map((outline) => outline.children.some((stamp) => stamp.tint === DRIVERLESS_OUTLINE));
+    pool.reconcile(still);
+    expect(pointedOut()).toEqual([]);
+    pool.reconcile({ ...still, fadeOccluders: true });
+    expect(pointedOut()).toEqual([true, false, false]);
+    pool.reconcile(still);
+    expect(pointedOut()).toEqual([]);
     pool.destroy();
   });
 

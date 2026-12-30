@@ -18,6 +18,10 @@ export interface UpgradeLevels {
   /** Wraps the Upgrade tile so the rail shows while the pointer or the focus is on either. */
   slot(tile: HTMLElement): HTMLElement;
   update(model: BuildingPanelModel): void;
+  /** Hold the rail open without the pointer, or let it go; false with fewer than two levels to pick. */
+  toggle(): boolean;
+  /** Let go a rail held open; false when none was. */
+  close(): boolean;
 }
 
 /**
@@ -42,10 +46,17 @@ export function createUpgradeLevels(
     const upgrade = model?.orders?.upgrade;
     return upgrade == null || upgrade.control !== true ? [] : [upgrade, ...upgrade.further];
   };
+  /** The building whose rail {@link UpgradeLevels.toggle} holds open. */
+  let heldFor: number | null = null;
+  const hold = (building: number | null): void => {
+    heldFor = building;
+    setClass(slot, 'on-order-slot--open', building !== null);
+  };
   const press = (index: number): void => {
     const shown = current();
     const level = levelsOf(shown)[index];
     if (shown === null || level === undefined || level.control !== true) return;
+    hold(null);
     deps.building.upgrade(shown.entityId, level.typeId);
   };
 
@@ -58,6 +69,7 @@ export function createUpgradeLevels(
       const copy = messages().hud.buildingPanel;
       const levels = levelsOf(model);
       const offered = levels.length > 1;
+      if (heldFor !== null && (!offered || heldFor !== model.entityId)) hold(null);
       setHidden(rail, !offered);
       setClass(slot, 'on-order-slot--levels', offered);
       if (!offered) return;
@@ -86,6 +98,18 @@ export function createUpgradeLevels(
         );
         setDisabled(chip, level.control !== true);
       });
+    },
+    toggle(): boolean {
+      const shown = current();
+      const pickable = levelsOf(shown).filter((level) => level.control === true);
+      if (shown === null || pickable.length < 2) return false;
+      hold(heldFor === null ? shown.entityId : null);
+      return true;
+    },
+    close(): boolean {
+      if (heldFor === null) return false;
+      hold(null);
+      return true;
     },
   };
 }

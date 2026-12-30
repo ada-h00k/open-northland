@@ -128,13 +128,15 @@ export interface UnitChromeHandle {
   portraits(): readonly PortraitBox[];
   /** True over any details panel or the trade window. */
   claimsPointer(clientX: number, clientY: number): boolean;
-  /** The upgrade key: raise the shown building's tier; false when no building is shown or it refuses. */
+  /** The upgrade key: raise the shown building's tier, or open and close the levels it can pick from;
+   *  false when no building is shown or it refuses. */
   upgradeBuilding(): boolean;
   /** The priority key: toggle the shown site's build priority; false when no site of the seat is shown. */
   prioritizeSite(): boolean;
   /** The alarm key on the shown building; false when no building with an alarm is shown. */
   buildingAlarm(): boolean;
-  /** Escape: close the trade window or the vehicle hold's picker; false when neither was open. */
+  /** Escape: close the trade window, the vehicle hold's picker or the building's upgrade levels; false
+   *  when none was open. */
   closeWindow(): boolean;
   windowOpen(): boolean;
   /** Once a frame: the trade window follows the plane and yields to a beam window, and the vehicle
@@ -541,6 +543,7 @@ export async function createUnitChrome(
       : {}),
     ...(opts.tradeOffersAt !== undefined ? { tradeOffersAt: opts.tradeOffersAt } : {}),
     ...(opts.workStatus !== undefined ? { workStatus: opts.workStatus } : {}),
+    ...(opts.tierWithoutRoom !== undefined ? { tierWithoutRoom: opts.tierWithoutRoom } : {}),
     productionOf: (snapshot, ent) => productionCache?.(snapshot, ent) ?? null,
     ...(opts.diplomacyStance !== undefined ? { diplomacyStance: opts.diplomacyStance } : {}),
     seatNameOf: opts.seatNameOf,
@@ -645,7 +648,7 @@ export async function createUnitChrome(
         tradeWindow.dismiss();
         return true;
       }
-      return vehiclePanel.closePicker();
+      return vehiclePanel.closePicker() || buildingPanel.closeLevels();
     },
     windowOpen: () => tradeWindow.isOpen() || tradeOfferWindow?.isOpen() === true,
     refreshWindows: () => {

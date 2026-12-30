@@ -229,6 +229,8 @@ export interface UnitControlsOptions {
   };
   /** The sim's work-status read seam (`Simulation.workStatus`); absent leaves the status detail out. */
   readonly workStatus?: (entity: number) => SettlerWorkStatus | undefined;
+  /** The lowest upgrade tier a building's ground has no room for (`SessionHost.tierWithoutRoom`). */
+  readonly tierWithoutRoom?: (building: number) => number | null | undefined;
   /** The viewer seat's stance toward another owner, for a foreign person's owner line. */
   readonly diplomacyStance?: (owner: number) => DiplomacyStance;
   /** Whether two seats are allies, for the temple blessing a person's panel shows; absent allies none. */
@@ -266,9 +268,8 @@ export interface UnitControls {
   readonly rangeRings: (
     pointer: { readonly clientX: number; readonly clientY: number } | null,
   ) => readonly RangeRing[];
-  /** The queued orders and patrols of the selected units, one path per band sent together; undefined unless
-   *  Shift is held. */
-  readonly orderPaths: () => readonly OrderPath[] | undefined;
+  /** The queued orders and patrols of the selected units, one path per band sent together. */
+  readonly orderPaths: () => readonly OrderPath[];
   /** The ground acknowledgements of the latest walk and march orders still playing. */
   readonly orderMarkers: () => readonly OrderMarker[];
   /** The order targets still playing their one-time flash. */

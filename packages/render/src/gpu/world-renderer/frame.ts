@@ -149,9 +149,11 @@ export interface WorldFrame {
    *  Transient view state, never sim state; the app picks it and gates it on the player's setting. */
   readonly hovered?: number | undefined;
   /** The see-through view: every standing sprite on the screen draws translucent, and every unit
-   *  wears the marks the occlusion settings give a hidden one (default false).
-   *  Transient view state, never sim state. */
+   *  wears the marks the occlusion settings give a hidden one, and every vehicle an outline (default
+   *  false). Transient view state, never sim state. */
   readonly fadeOccluders?: boolean | undefined;
+  /** The seat whose driverless vehicles the see-through view points out (default none). */
+  readonly viewerSeat?: number | undefined;
   /** Fixed-timestep interpolation fraction: each entity draws `alpha` of the way from its previous tick
    *  anchor to its current one (default 1 draws raw tick positions). */
   readonly alpha?: number | undefined;

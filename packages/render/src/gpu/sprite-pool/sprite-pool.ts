@@ -45,6 +45,7 @@ import { PalettedQuad, PalettedSprite } from '../paletted-sprite/index.js';
 import type { PlanRoadTextures } from '../placement/plan-road.js';
 import type { PlanStakeTextures } from '../placement/plan-stake.js';
 import {
+  DRIVERLESS_OUTLINE,
   type SelectionStyle,
   TARGET_MARK_LIFT,
   TARGET_MARK_STYLE,
@@ -70,7 +71,7 @@ import type { ResolvedLayer } from './layers/resolved-layer.js';
 import { vehicleStillLayers } from './layers/vehicle.js';
 import { LitOpenings } from './lit-openings.js';
 import { NightBearers } from './night-bearers.js';
-import { type GhostOccluder, ghostTintOf, OcclusionGhosts, occludes } from './occlusion.js';
+import { GHOST_TINT, type GhostOccluder, ghostTintOf, OcclusionGhosts, occludes } from './occlusion.js';
 import {
   anchorOf,
   boundsOf,
@@ -132,6 +133,8 @@ function* drawnMarksOf(marks: ReadonlyMap<number, TargetTone> | undefined): Iter
 
 /** A pooled entity's container names its entity, so the sprite layer's still mesh asks about a child
  *  without a map lookup. */
+/** A target mark's lift that lights nothing and leaves only the wide outline band. */
+const UNLIT_WIDE_BAND = 0;
 const POOLED: unique symbol = Symbol('pooled entity');
 type PooledContainer = Container & { [POOLED]?: PooledEntity };
 
@@ -164,9 +167,11 @@ export interface PoolFrame {
    *  see-through view marks every unit on the screen so. Both absent mark none. */
   readonly occlusionFill?: boolean | undefined;
   readonly occlusionOutline?: boolean | undefined;
-  /** The see-through view: every standing sprite on the screen draws translucent and the marks above go
-   *  on every unit. Absent fades nothing. */
+  /** The see-through view: every standing sprite on the screen draws translucent, the marks above go
+   *  on every unit and every vehicle wears an outline. Absent fades nothing. */
   readonly fadeOccluders?: boolean | undefined;
+  /** The seat whose driverless vehicles that view outlines in {@link DRIVERLESS_OUTLINE}. */
+  readonly viewerSeat?: number | undefined;
   /** The frame's visible tall map objects as occluder candidates: the map-object layer draws them
    *  outside this pool's draw list. Absent leaves only the pool's own standing sprites as covers. */
   readonly staticOccluders?: readonly GhostOccluder[] | undefined;
@@ -335,6 +340,7 @@ function unframedInsets(
 
 export class SpritePool {
   readonly groundContainer = new Container({ sortableChildren: true });
+  private readonly teamTintOf: ((pe: PooledEntity) => number) | undefined;
   /** Occlusion ghosts' overlay: the renderer mounts it above the sprite layer, under the mark layers. */
   readonly occlusionGhosts: OcclusionGhosts;
   /** The outlines the see-through view lifts over the sprites; the renderer mounts it over the ghosts. */
@@ -393,6 +399,7 @@ export class SpritePool {
   private passStyle: PoolFrame['selectionStyle'];
   private passHovered: PoolFrame['hovered'];
   private passFade = false;
+  private passSeat: number | undefined;
   /** The selected, flagged and flashing refs the last full pass saw: it gave each its emphasis, or
    *  found it off the draw list or drawn plain, so a still frame owes it nothing new. */
   private readonly passNamed = new Set<number>();
@@ -658,11 +665,9 @@ export class SpritePool {
     this.resourceBinding = sheet?.bindings.resource;
     this.selectionEffects = new SelectionEffects(textures);
     this.raisedOutlines = this.selectionEffects.raised;
-    this.occlusionGhosts = new OcclusionGhosts(
-      textures,
-      // No palette draws every ghost in the fallback tint.
-      sheet?.palette !== undefined ? ghostTintOf(sheet.palette.book) : undefined,
-    );
+    // No palette draws every ghost in the fallback tint.
+    this.teamTintOf = sheet?.palette !== undefined ? ghostTintOf(sheet.palette.book) : undefined;
+    this.occlusionGhosts = new OcclusionGhosts(textures, this.teamTintOf);
     this.frameOf = (pe) => this.currentFrameOf(pe);
     this.portrait = new PortraitSubject(spriteLayer);
     this.binder = new LayerBinder(textures, sheet, stakes, roads);
@@ -797,6 +802,7 @@ export class SpritePool {
     this.passStyle = frame.selectionStyle;
     this.passHovered = frame.hovered;
     this.passFade = frame.fadeOccluders === true;
+    this.passSeat = frame.viewerSeat;
 
     // Iterating `attached` instead of the whole pool keeps the detach scan bounded by the screen.
     // Deleting the current entry mid-iteration is well-defined for a Set.
@@ -1025,13 +1031,26 @@ export class SpritePool {
     // Artistic approximation of the original's hovered-target contour, like the selection outline: a
     // flag keeps its amber, a selected entity its own style, a pick's target its mark, and while no pick
     // is armed anything else the cursor rests over draws the ivory outline.
-    const style = flagged
+    const picked = flagged
       ? 'outline'
       : selected
         ? frame.selectionStyle
         : mark !== undefined || (!plain && frame.hovered === ref && frame.marks === undefined)
           ? 'outline'
           : undefined;
+    // Under the see-through view a vehicle without another outline wears its owner's colour, or shows that
+    // it needs a driver. An armed pick marks its own targets only.
+    const located =
+      !plain &&
+      frame.fadeOccluders === true &&
+      item.kind === 'vehicle' &&
+      frame.marks === undefined &&
+      picked !== 'outline' &&
+      picked !== 'pulse';
+    const driverless =
+      located && item.driverless === true && item.player !== undefined && item.player === frame.viewerSeat;
+    const style = located ? 'outline' : picked;
+    const outline = located ? (driverless ? DRIVERLESS_OUTLINE : this.vehicleTint(pe, item)) : mark?.outline;
     // A doomed target is only ever the one aimed at.
     const aimed = tone === 'doomed' || frame.hovered === ref;
     const seconds = frame.selectionTime ?? 0;
@@ -1040,15 +1059,26 @@ export class SpritePool {
       style,
       frame.camera.scale ?? 1,
       seconds,
-      flagged ? 0xffc020 : mark?.outline,
+      flagged ? 0xffc020 : outline,
       flash,
-      mark === undefined ? undefined : aimed ? TARGET_MARK_LIFT : targetMarkBreath(seconds),
+      mark !== undefined
+        ? aimed
+          ? TARGET_MARK_LIFT
+          : targetMarkBreath(seconds)
+        : driverless
+          ? UNLIT_WIDE_BAND
+          : undefined,
       mark?.liftTone,
       fits ? pe.bindSerial : undefined,
       // A settler keeps his outline behind him: the ghost marks already show him whole.
       frame.fadeOccluders === true && (occludes(item.kind) || item.kind === 'vehicle'),
     );
     return style !== undefined || flash !== undefined;
+  }
+
+  /** The colour a vehicle's outline takes in the see-through view: its owner's, as a settler's ghost. */
+  private vehicleTint(pe: PooledEntity, item: DrawItem): number {
+    return item.player === undefined ? GHOST_TINT : (this.teamTintOf?.(pe) ?? GHOST_TINT);
   }
 
   /** Whether `container` is a pooled entity the sprite layer may draw from its retained mesh
@@ -1141,7 +1171,8 @@ export class SpritePool {
       frame.erased !== this.passErased ||
       frame.selectionStyle !== this.passStyle ||
       frame.hovered !== this.passHovered ||
-      (frame.fadeOccluders === true) !== this.passFade
+      (frame.fadeOccluders === true) !== this.passFade ||
+      frame.viewerSeat !== this.passSeat
     )
       return false;
     for (const ref of frame.selection ?? NO_REFS) if (!this.emphasisStands(ref)) return false;

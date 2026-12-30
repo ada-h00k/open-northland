@@ -631,7 +631,7 @@ export const enSurfaces = {
         patrol: 'Patrol',
         dockShips: 'Dock the selected ships',
         hudToggle: 'Hide/show interface',
-        revealToggle: 'See through buildings and trees',
+        revealToggle: 'See through buildings and trees, mark vehicles without a commander',
         speedCycle: 'Game speed ×1 / ×2 / ×3',
         loadGame: 'Load game',
         saveGame: 'Save game',
@@ -730,7 +730,7 @@ export const enSurfaces = {
         mapPingMode: 'Ping mode: click a spot for allies',
         roadTool: 'Road tool',
         palisadeTool: 'Stockade tool',
-        upgradeGround: 'Road and stockade: also on room for building upgrades',
+        upgradeGround: 'Placing: also on room for building upgrades',
       },
       keySpace: 'Space',
       mouseLeft: 'left mouse button',
@@ -891,7 +891,8 @@ export const enSurfaces = {
         'In the assistant window ({key}), "{flagsOption}" moves extractors\' flags closer to resources as they run out.',
       lobbyNation: "In the lobby, click the headquarters icon beside a player to change that player's tribe.",
       roads: '{key} is the road tool. Settlers walk about twice as fast on a road as on grass.',
-      upgrade: '{key} upgrades the selected building.',
+      upgrade:
+        '{key} upgrades the selected building. With several levels open to it, it shows them to pick from.',
       buildRun:
         'A builder you assign by hand to a road or stockade builds its next sections before working on buildings.',
       nextCivilian: '{key} selects the next free civilian.',

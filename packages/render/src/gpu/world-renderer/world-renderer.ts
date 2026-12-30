@@ -832,6 +832,7 @@ export class WorldRenderer {
       selectionTime,
       ...(this.hoverOutline && hovered !== undefined ? { hovered } : {}),
       fadeOccluders: frame.fadeOccluders === true,
+      viewerSeat: frame.viewerSeat,
       ...(targetFlashes !== undefined && targetFlashes.size > 0 ? { flashes: targetFlashes } : {}),
       viewport: vp,
       tick,

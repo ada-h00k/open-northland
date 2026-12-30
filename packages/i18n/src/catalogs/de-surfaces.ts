@@ -673,7 +673,7 @@ export const deSurfaces = {
         patrol: 'Patrouille',
         dockShips: 'Ausgewählte Schiffe anlegen',
         hudToggle: 'Oberfläche aus-/einblenden',
-        revealToggle: 'Durchsicht umschalten',
+        revealToggle: 'Durchsicht umschalten, Fahrzeuge ohne Kommandanten markieren',
         speedCycle: 'Spieltempo ×1 / ×2 / ×3',
         loadGame: 'Spiel laden',
         saveGame: 'Spiel speichern',
@@ -772,7 +772,7 @@ export const deSurfaces = {
         mapPingMode: 'Ping-Modus: ein Klick zeigt Verbündeten eine Stelle',
         roadTool: 'Straßenwerkzeug',
         palisadeTool: 'Palisadenwerkzeug',
-        upgradeGround: 'Straße und Palisade: auch auf Platz für den Gebäudeausbau',
+        upgradeGround: 'Platzieren: auch auf Platz für den Gebäudeausbau',
       },
       keySpace: 'Leertaste',
       mouseLeft: 'linke Maustaste',
@@ -939,7 +939,8 @@ export const deSurfaces = {
         'Klicke in der Lobby auf das Hauptquartiersymbol neben einem Spieler, um dessen Stamm zu ändern.',
       roads:
         '{key} aktiviert das Straßenwerkzeug. Auf Straßen gehen Siedler etwa doppelt so schnell wie auf Gras.',
-      upgrade: '{key} baut das ausgewählte Gebäude aus.',
+      upgrade:
+        '{key} baut das ausgewählte Gebäude aus. Sind mehrere Stufen möglich, zeigt die Taste sie zur Auswahl.',
       buildRun:
         'Ein Bauarbeiter, den du von Hand einer Straße oder Palisade zuweist, baut deren nächste Abschnitte, bevor er an Gebäuden arbeitet.',
       nextCivilian: '{key} wählt den nächsten freien Zivilisten aus.',

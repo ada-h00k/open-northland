@@ -674,7 +674,7 @@ export const itSurfaces = {
         patrol: 'Pattuglia',
         dockShips: 'Fai attraccare le navi selezionate',
         hudToggle: "Nascondi/mostra l'interfaccia",
-        revealToggle: 'Trasparenza',
+        revealToggle: 'Trasparenza, segnala i veicoli senza comandante',
         speedCycle: 'Velocità di gioco ×1 / ×2 / ×3',
         loadGame: 'Carica partita',
         saveGame: 'Salva partita',
@@ -773,7 +773,7 @@ export const itSurfaces = {
         mapPingMode: 'Modalità segnalazione: clicca un punto per gli alleati',
         roadTool: 'Strumento strada',
         palisadeTool: 'Strumento palizzata',
-        upgradeGround: 'Strada e palizzata: anche sullo spazio per i miglioramenti degli edifici',
+        upgradeGround: 'Piazzamento: anche sullo spazio per i miglioramenti degli edifici',
       },
       keySpace: 'Spazio',
       mouseLeft: 'tasto sinistro del mouse',
@@ -938,7 +938,8 @@ export const itSurfaces = {
         "Nella lobby, clicca l'icona del quartier generale accanto a un giocatore per cambiarne la tribù.",
       roads:
         "{key} è lo strumento strada. Su una strada i coloni camminano circa due volte più veloci che sull'erba.",
-      upgrade: "{key} migliora l'edificio selezionato.",
+      upgrade:
+        "{key} migliora l'edificio selezionato. Se sono disponibili più livelli, li mostra per la scelta.",
       buildRun:
         'Un costruttore che assegni a mano a una strada o a una palizzata ne costruisce i tratti successivi prima di lavorare agli edifici.',
       nextCivilian: '{key} seleziona il prossimo civile libero.',

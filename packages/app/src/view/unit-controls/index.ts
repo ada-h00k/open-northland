@@ -59,7 +59,6 @@ import { createOrderPaths } from './orders/order-paths.js';
 import { createOverviewOrders } from './orders/overview.js';
 import { createPendingGroundOrders } from './orders/pending-ground.js';
 import { issueRingCommand } from './orders/ring-commands.js';
-import { createShownOrderPaths } from './orders/shown-paths.js';
 import { createTargetFlashes } from './orders/target-flashes.js';
 import { tradeRefusal } from './orders/trade-refusal.js';
 import { createVehicleOrderController } from './orders/vehicle.js';
@@ -170,7 +169,6 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     (snapshot: WorldSnapshot) => orderPathsOf(snapshot, selection.ids(), pickableSeat(opts.viewer)),
     () => selection.version() + opts.viewer.version(),
   );
-  const orderLines = createShownOrderPaths(() => orderPaths(opts.snapshot()));
   const orderMarkers = createOrderMarkers(() => performance.now());
   const targetFlashes = createTargetFlashes(() => performance.now());
   const markOrder: typeof orderMarkers.place = (node, kind) => {
@@ -733,8 +731,8 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
       if (!armDock() && selection.ids().size > 0) cue('fail');
     } else if (isActionHotkey(e, opts.bindings, 'upgradeBuilding')) {
       e.preventDefault();
-      // The owned-order gate cues a sent or refused press; a selection without an upgrade tile is
-      // told here, an empty one stays silent like the other order keys.
+      // The owned-order gate cues a sent or refused press, and opening the levels to pick from stays
+      // silent; a selection without an upgrade tile is told here, an empty one like the other order keys.
       if (!chrome.upgradeBuilding() && selection.ids().size > 0) cue('fail');
     } else if (isActionHotkey(e, opts.bindings, 'prioritizeSite')) {
       e.preventDefault();
@@ -745,8 +743,8 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     } else if (keyboardOrders(e)) {
       e.preventDefault();
     } else if (e.code === 'Escape') {
-      // Escape steps back one level: the ring (its job list first), the trade window or the hold's
-      // picker, an armed pick mode, the selection.
+      // Escape steps back one level: the ring (its job list first), the trade window, the hold's
+      // picker or the upgrade levels, an armed pick mode, the selection.
       if (chrome.actions().handleEscape()) return;
       if (chrome.closeWindow()) return;
       if (opts.mapPing?.cancel() === true) {
@@ -797,7 +795,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
       const storm = pointer === null ? [] : pickMode.stormRings(pointer.clientX, pointer.clientY);
       return storm.length === 0 ? rings : [...rings, ...storm];
     },
-    orderPaths: orderLines.shown,
+    orderPaths: () => orderPaths(opts.snapshot()),
     orderMarkers: orderMarkers.live,
     targetFlashes: targetFlashes.live,
     lostGoals: () => lostGoals(opts.snapshot(), selection.ids(), pickableSeat(opts.viewer)),
@@ -871,7 +869,6 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     dispose: () => {
       selectionCursor.dispose();
       actionHint.dispose();
-      orderLines.dispose();
       orderLimitNotice.dispose();
       pickMode.cancel(); // an armed mode owns the canvas cursor, which teardown must not leave set
       canvas.removeEventListener('mousedown', onMouseDown);

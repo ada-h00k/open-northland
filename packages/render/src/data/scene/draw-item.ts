@@ -161,6 +161,8 @@ export interface DrawItem extends Readonly<StaticDrawFields> {
   /** For a vehicle: the job and tribe of the commander riding inside it, which a cart draws as one figure
    *  with its driver. */
   readonly driver?: VehicleDriver;
+  /** For a vehicle: its commander's seat is free and no carrier or trader holds it. */
+  readonly driverless?: true;
   /** For a vehicle: its standing task, which picks the attack clip while it `attacks`. */
   readonly task?: VehicleDrawTask;
   /** For a ship: lying at a shore (`Vehicle.moored`), which draws the furled-sail hull. */
@@ -341,6 +343,7 @@ export function newDrawItem(
     carrying: undefined,
     carryGood: undefined,
     driver: undefined,
+    driverless: undefined,
     task: undefined,
     moored: undefined,
     way: undefined,

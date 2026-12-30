@@ -32,7 +32,7 @@ export interface WorldSceneLayers {
   readonly sandstormAir: Container;
   /** The marks of units a standing sprite hides, over the sprites and under every marker layer. */
   readonly occlusionGhosts: Container;
-  /** In the see-through view, the outlines of the houses and vehicles that are picked, hovered or
+  /** In the see-through view, the outlines of every vehicle and of the houses that are picked, hovered or
    *  selected: over the faded sprites that would cover them. */
   readonly raisedOutlines: Container;
   /** The lines between queued orders: over the sprites, so a wood does not swallow them. */

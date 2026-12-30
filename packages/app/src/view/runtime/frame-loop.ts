@@ -517,6 +517,7 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
         // frame, like the card does its rest.
         hovered: (pickMarks !== null ? aimed : worldHover.hovered()) ?? undefined,
         fadeOccluders: fadeOccluders(),
+        viewerSeat: loop.viewer.seat() ?? undefined,
         selectionTime: nowMs / 1000,
         alpha: renderAlpha,
         doorBadges,

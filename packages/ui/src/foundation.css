@@ -8212,7 +8212,7 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   display: none;
   padding-bottom: 3px;
 }
-.on-hud .on-order-slot:is(:hover, :focus-within) > .on-levels:not([hidden]) {
+.on-hud .on-order-slot:is(:hover, :focus-within, .on-order-slot--open) > .on-levels:not([hidden]) {
   display: block;
 }
 .on-hud .on-levels__bar {
@@ -11976,6 +11976,35 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 }
 .on-hud .on-strip__row {
   grid-column: 1 / -1;
+}
+.on-hud .on-strip__toggles {
+  display: flex;
+  justify-content: center;
+  pointer-events: auto;
+}
+.on-hud .on-strip__toggles[hidden] {
+  display: none;
+}
+.on-hud .on-strip__toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px;
+  border: 1px solid #ffffff1a;
+  border-radius: 3px;
+  background: #0003;
+  color: #f0e4c8;
+  font: inherit;
+  font-size: 12px;
+  cursor: var(--cursor-pointer, pointer);
+}
+.on-hud .on-strip__toggle:hover {
+  border-color: var(--bronze);
+}
+.on-hud .on-strip__toggle[aria-pressed="true"] {
+  border-color: var(--bronze-hi);
+  background: #c9a46a40;
+  color: var(--bronze-hi);
 }
 .on-hud .on-piece-palette {
   display: flex;

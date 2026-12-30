@@ -628,7 +628,7 @@ export const plSurfaces = {
         patrol: 'Patrol',
         dockShips: 'Zacumuj zaznaczone statki',
         hudToggle: 'Ukryj/pokaż interfejs',
-        revealToggle: 'Prześwitujące budynki i drzewa',
+        revealToggle: 'Prześwitujące budynki i drzewa, oznaczone pojazdy bez dowódcy',
         speedCycle: 'Prędkość gry ×1 / ×2 / ×3',
         loadGame: 'Wczytaj grę',
         saveGame: 'Zapisz grę',
@@ -727,7 +727,7 @@ export const plSurfaces = {
         mapPingMode: 'Tryb pingu: klik wskazuje miejsce sojusznikom',
         roadTool: 'Narzędzie drogi',
         palisadeTool: 'Narzędzie palisady',
-        upgradeGround: 'Droga i palisada: także na miejscu pod rozbudowę budynków',
+        upgradeGround: 'Stawianie: także na miejscu pod rozbudowę budynków',
       },
       keySpace: 'Spacja',
       mouseLeft: 'lewy przycisk myszy',
@@ -888,7 +888,8 @@ export const plSurfaces = {
       lobbyNation: 'W lobby kliknij ikonę kwatery głównej przy graczu, żeby zmienić jego plemię.',
       roads:
         '{key} to narzędzie dróg. Po drodze osadnicy chodzą mniej więcej dwa razy szybciej niż po trawie.',
-      upgrade: '{key} rozbudowuje zaznaczony budynek.',
+      upgrade:
+        '{key} rozbudowuje zaznaczony budynek. Gdy dostępnych jest kilka poziomów, pokazuje je do wyboru.',
       buildRun:
         'Budowniczy przypisany ręcznie do drogi albo palisady stawia kolejne jej odcinki przed pracą przy budynkach.',
       nextCivilian: '{key} zaznacza następnego wolnego cywila.',
