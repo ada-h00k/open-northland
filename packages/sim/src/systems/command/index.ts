@@ -58,6 +58,7 @@ import {
   declareDiplomacy,
   equipGood,
   explore,
+  joinPatrol,
   makeChild,
   marry,
   moveUnit,
@@ -431,6 +432,8 @@ function applyCommand(
       leaveCarrier(world, ctx, command);
       return;
     case 'attackMoveUnit':
+      // Ahead of the hunger rule: a point added to the round leaves the meal it is broken off for alone.
+      if (command.queued === true && joinPatrol(world, ctx, command)) return;
       obeyDespiteHunger(world, ctx, command.entity, () => orderAttackMove(world, ctx, command, origin));
       return;
     case 'setJob':

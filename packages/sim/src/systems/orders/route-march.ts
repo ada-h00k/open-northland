@@ -1,10 +1,12 @@
-import type { MapNode, RouteEnd } from '@open-northland/data';
+import { type MapNode, MISSION_BEHAVIOUR, type RouteEnd } from '@open-northland/data';
 import {
   AttackOrder,
   DeferredOrder,
   Engagement,
   Fleeing,
+  hasMissionBehaviour,
   MealBreak,
+  ORDER_QUEUE_LIMIT,
   OrderQueue,
   Owner,
   PlayerOrder,
@@ -29,6 +31,9 @@ import { attackMoveUnit, sendUnit } from './movement.js';
  *  towards the next point without closing into a pile on this one, and a vehicle without driving onto it.
  *  Authored. */
 export const ROUTE_POINT_REACH = 6;
+
+/** The most points one patrol turns at, as many as a queue holds orders. */
+export const PATROL_POINT_LIMIT = ORDER_QUEUE_LIMIT;
 
 /** A march as a line orders it: the points in walking order, what to do at the last, whether he only
  *  walks, and the man's own place there. */
@@ -168,8 +173,14 @@ export const routeMarchSystem: System = (world, ctx) => {
       world.remove(e, RouteMarch); // unowned, or aboard a vehicle that carries him off the route
       continue;
     }
+    if (outOfPlayersHands(world, e, world.get(e, RouteMarch))) {
+      world.remove(e, RouteMarch);
+      continue;
+    }
     if (world.has(e, OrderQueue)) {
-      world.remove(e, RouteMarch); // an order queued behind the leg ends the march, and runs after it
+      // An order queued behind the leg ends the march, and runs after it.
+      requeueSuspendedLeg(world, terrain, e);
+      world.remove(e, RouteMarch);
       continue;
     }
     if (world.has(e, MealBreak) || world.has(e, Engagement) || world.has(e, Fleeing)) continue;
@@ -203,6 +214,22 @@ export const routeMarchSystem: System = (world, ctx) => {
   }
 };
 
+/** Whether `march` is a patrol of a unit a script has since taken out of its player's hands, who could no
+ *  longer call it off. */
+export function outOfPlayersHands(world: World, e: Entity, march: Legs): boolean {
+  return march.patrol === true && hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.NOT_CONTROLLABLE);
+}
+
+/** Put the patrol leg a meal or a drink broke off at the head of `e`'s queue, so it is walked out before
+ *  the orders queued since. */
+function requeueSuspendedLeg(world: World, terrain: TerrainGraph, e: Entity): void {
+  const march = world.get(e, RouteMarch);
+  if (march.patrol !== true || world.has(e, PlayerOrder)) return;
+  const { hx, hy } = legGoal(march);
+  if (entityNode(world, terrain, e) === terrain.nodeAtClamped(hx, hy)) return; // eating where the leg ended
+  world.mut(e, OrderQueue).orders.unshift({ kind: 'attackMoveUnit', entity: e, x: hx, y: hy });
+}
+
 /** Go on from the point `march` walked to: order the leg to the next, or end a march that stays. */
 function passPoint(world: World, ctx: SystemContext, e: Entity, march: March, here: NodeId): void {
   const ahead = afterPoint(march);
@@ -216,6 +243,13 @@ function passPoint(world: World, ctx: SystemContext, e: Entity, march: March, he
     return;
   }
   orderLeg(world, ctx, e, { ...march, ...ahead }, here);
+}
+
+/** Add `point` to a patrol's round, unless the round already ends there or is full. */
+export function addPatrolPoint(points: MapNode[], point: MapNode): void {
+  const last = points.at(-1);
+  if (points.length >= PATROL_POINT_LIMIT || (last?.hx === point.hx && last.hy === point.hy)) return;
+  points.push({ hx: point.hx, hy: point.hy });
 }
 
 /** Order the walk to the point `march` names and keep the march, which the walk order drops as it

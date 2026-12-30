@@ -1,3 +1,4 @@
+import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   addCurrentAtomic,
@@ -7,24 +8,32 @@ import {
   MealBreak,
   MealBreakRetry,
   OrderQueue,
+  ownerOf,
   PlayerOrder,
   Position,
   RouteMarch,
   SettlerNeeds,
+  setMissionBehaviour,
 } from '../../../src/components/index.js';
 import type { PlayerCommand } from '../../../src/core/commands/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { ONE, playerCommand, Simulation } from '../../../src/index.js';
 import { type HalfCellNode, nodeOfPosition, positionOfNode } from '../../../src/nav/halfcell.js';
-import { PATROL_POINT_LIMIT } from '../../../src/systems/orders/index.js';
+import { commandSystem } from '../../../src/systems/command/index.js';
+import { missionObjects } from '../../../src/systems/missions/index.js';
+import { PATROL_POINT_LIMIT } from '../../../src/systems/orders/route-march.js';
 import { aiContent } from '../../fixtures/ai-content.js';
 import { testContent } from '../../fixtures/content.js';
+import { ctxOf } from '../../fixtures/context.js';
 import { grassNodeMap, waterColumnMap } from '../../fixtures/terrain.js';
 import { fighterAt } from '../conflict/engagement/support.js';
-import { SOLDIER } from '../missions/support.js';
+import { firingMission, runLoadPass, SOLDIER, scriptedSim, spawn } from '../missions/support.js';
 
 const HUMAN_PLAYER = 0;
 const RIVAL = 1;
+/** The mission fixture's player and the script id of its man. */
+const OLD_OWNER = 2;
+const GUARD = 77;
 const VIKING = 1;
 const WOODCUTTER = 1;
 /** The armed fighter class of the computer player's fixture content. */
@@ -101,7 +110,9 @@ describe('a patrol', () => {
     order(sim, patrol(e, FORD, true));
     expect(sim.world.has(e, OrderQueue)).toBe(false);
     expect(visits(sim, e, [POST, GATE, FORD], 5).slice(-4)).toEqual([GATE, FORD, GATE, POST]);
-    for (let i = 0; i < PATROL_POINT_LIMIT; i++) order(sim, patrol(e, FORD, true));
+    order(sim, patrol(e, FORD, true)); // the round ends there already
+    expect(sim.world.get(e, RouteMarch).points).toHaveLength(3);
+    for (let i = 0; i < PATROL_POINT_LIMIT; i++) order(sim, patrol(e, i % 2 === 0 ? GATE : FORD, true));
     expect(sim.world.get(e, RouteMarch).points).toHaveLength(PATROL_POINT_LIMIT);
   });
 
@@ -157,6 +168,65 @@ describe('a patrol', () => {
     order(sim, patrol(e, GATE));
     sim.run(SWING_TICKS + 1);
     expect(sim.world.get(e, RouteMarch).points).toEqual([POST, GATE]);
+  });
+
+  it('only marches when ordered to its own spot', () => {
+    const sim = freshSim();
+    const e = soldier(sim);
+    order(sim, patrol(e, POST));
+    sim.run(5);
+    expect(sim.world.has(e, RouteMarch)).toBe(false);
+    expect(sim.world.has(e, PlayerOrder)).toBe(false);
+  });
+
+  it('keeps the meal it broke off for when a point joins the round', () => {
+    const sim = freshSim();
+    const e = soldier(sim);
+    order(sim, patrol(e, GATE));
+    sim.world.mut(e, SettlerNeeds).hunger = ONE;
+    sim.world.remove(e, PlayerOrder);
+    sim.world.add(e, MealBreak, { hungry: true });
+    sim.enqueue(playerCommand(HUMAN_PLAYER, patrol(e, FORD, true)));
+    commandSystem(sim.world, ctxOf(sim));
+    expect(sim.world.has(e, MealBreak)).toBe(true);
+    expect(sim.world.get(e, RouteMarch).points).toEqual([POST, GATE, FORD]);
+  });
+
+  it('walks out the leg a meal broke off before an order queued during the meal', () => {
+    const sim = freshSim();
+    const e = soldier(sim);
+    order(sim, patrol(e, GATE));
+    sim.run(20);
+    sim.world.remove(e, PlayerOrder);
+    sim.world.add(e, MealBreak, { hungry: true });
+    order(sim, { kind: 'moveUnit', entity: e, x: FORD.hx, y: FORD.hy, queued: true });
+    expect(sim.world.has(e, RouteMarch)).toBe(false);
+    expect(visits(sim, e, [GATE, FORD], 2)).toEqual([GATE, FORD]);
+  });
+
+  it('ends when a script takes the fighter out of the hands of the player who ordered it', () => {
+    const sim = freshSim();
+    const e = soldier(sim);
+    order(sim, patrol(e, GATE));
+    setMissionBehaviour(sim.world, e, MISSION_BEHAVIOUR.NOT_CONTROLLABLE, true);
+    sim.step();
+    expect(sim.world.has(e, RouteMarch)).toBe(false);
+  });
+
+  it('ends when a script hands the fighter to another player', () => {
+    const sim = scriptedSim([
+      firingMission([{ opcode: 'ChangeHumanPlayerId', humanId: GUARD, player: RIVAL }]),
+    ]);
+    spawn(sim, { player: OLD_OWNER, missionId: GUARD, job: SOLDIER, at: POST });
+    sim.step();
+    const [e] = missionObjects(sim.world, GUARD);
+    if (e === undefined) throw new Error('no guard');
+    sim.enqueue(playerCommand(OLD_OWNER, patrol(e, NEARBY)));
+    sim.step();
+    expect(sim.world.has(e, RouteMarch)).toBe(true);
+    runLoadPass(sim);
+    expect(ownerOf(sim.world, e)).toBe(RIVAL);
+    expect(sim.world.has(e, RouteMarch)).toBe(false);
   });
 
   it('ends on another order, at once or queued behind the leg', () => {

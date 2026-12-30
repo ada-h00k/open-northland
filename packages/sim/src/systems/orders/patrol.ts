@@ -1,29 +1,42 @@
+import type { MapNode } from '@open-northland/data';
 import type { AiOrderOrigin } from '../../components/ai/order.js';
-import { ORDER_QUEUE_LIMIT, OrderQueue, Owner, Position, RouteMarch } from '../../components/index.js';
+import { OrderQueue, Owner, Position, RouteMarch } from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
 import type { Entity, World } from '../../ecs/world.js';
+import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { isBattleFighter } from '../readviews/index.js';
 import { entityNode } from '../spatial/nodes.js';
 import { deferOrderDuringAtomic } from './guards.js';
 import { attackMoveUnit, reachableMoveGoal } from './movement.js';
-import { orderLeg, patrolLegs } from './route-march.js';
+import { addPatrolPoint, orderLeg, patrolLegs } from './route-march.js';
 
 type AttackMoveCommand = Extract<Command, { kind: 'attackMoveUnit' }>;
 
-/** The most points one patrol turns at, as many as a queue holds orders; a point past it is dropped. */
-export const PATROL_POINT_LIMIT = ORDER_QUEUE_LIMIT;
-
-/** Carry out an attack-move order: the march to its point, or the patrol it asks for. Returns whether the
- *  order now stands. */
+/**
+ * Carry out an attack-move order: the march to its point, or the patrol it asks for, which marches one
+ * owned fighter back and forth between where it stands and the point, each leg an attack-move walked out
+ * to its end. A civilian, who would walk the round without defending it, takes no patrol (authored); a
+ * patrol to the fighter's own spot is no round and only marches there. Returns whether the order now
+ * stands.
+ */
 export function orderAttackMove(
   world: World,
   ctx: SystemContext,
   command: AttackMoveCommand,
   origin?: AiOrderOrigin,
 ): boolean {
-  if (command.patrol !== true) return attackMoveUnit(world, ctx, command, origin);
-  return patrolUnit(world, ctx, command);
+  const terrain = ctx.terrain;
+  if (command.patrol !== true || terrain === undefined) return attackMoveUnit(world, ctx, command, origin);
+  const e = command.entity;
+  if (!world.has(e, Position) || !world.has(e, Owner) || !isBattleFighter(world, ctx.content, e))
+    return false;
+  const here = entityNode(world, terrain, e);
+  const goal = patrolGoal(world, ctx, terrain, command);
+  if (goal === here) return attackMoveUnit(world, ctx, command, origin);
+  if (deferOrderDuringAtomic(world, ctx, e, command)) return true;
+  orderLeg(world, ctx, e, patrolLegs(pointOf(terrain, here), pointOf(terrain, goal)), here);
+  return world.has(e, RouteMarch);
 }
 
 /** Whether `command`, lined up behind `e`'s current order, adds its point to the patrol `e` walks. */
@@ -36,29 +49,26 @@ export function extendsPatrol(world: World, e: Entity, command: Command): boolea
   );
 }
 
-/**
- * March one owned fighter back and forth between where it stands and the ordered point, each leg an
- * attack-move walked out to its end. A civilian, who would walk the round without defending it, takes no
- * patrol (authored).
- */
-function patrolUnit(world: World, ctx: SystemContext, command: AttackMoveCommand): boolean {
+/** Add the point of `command`, lined up behind a patrol, to that round, which goes on undisturbed; false
+ *  when the fighter walks none. */
+export function joinPatrol(world: World, ctx: SystemContext, command: AttackMoveCommand): boolean {
   const terrain = ctx.terrain;
-  const e = command.entity;
-  if (terrain === undefined || !world.has(e, Position) || !world.has(e, Owner)) return false;
-  if (!isBattleFighter(world, ctx.content, e)) return false;
-  const nodeOf = (x: number, y: number): { hx: number; hy: number } => {
-    const at = terrain.coordsOf(reachableMoveGoal(world, ctx, terrain, terrain.nodeAtClamped(x, y)));
-    return { hx: at.x, hy: at.y };
-  };
-  const to = nodeOf(command.x, command.y);
-  if (command.queued === true && extendsPatrol(world, e, command)) {
-    const { points } = world.mut(e, RouteMarch);
-    if (points.length < PATROL_POINT_LIMIT) points.push(to);
-    return true;
-  }
-  if (deferOrderDuringAtomic(world, ctx, e, command)) return true;
-  const here = entityNode(world, terrain, e);
-  const from = terrain.coordsOf(here);
-  orderLeg(world, ctx, e, patrolLegs({ hx: from.x, hy: from.y }, to), here);
-  return world.has(e, RouteMarch);
+  if (terrain === undefined || !extendsPatrol(world, command.entity, command)) return false;
+  const point = pointOf(terrain, patrolGoal(world, ctx, terrain, command));
+  addPatrolPoint(world.mut(command.entity, RouteMarch).points, point);
+  return true;
+}
+
+function patrolGoal(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  command: AttackMoveCommand,
+): NodeId {
+  return reachableMoveGoal(world, ctx, terrain, terrain.nodeAtClamped(command.x, command.y));
+}
+
+function pointOf(terrain: TerrainGraph, node: NodeId): MapNode {
+  const { x, y } = terrain.coordsOf(node);
+  return { hx: x, hy: y };
 }

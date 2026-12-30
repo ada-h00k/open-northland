@@ -90,6 +90,8 @@ describe('action-ring-layout - hit-test (a click → the right order)', () => {
     const openP = l.buttons.find((p) => p.command.id === 'changeProfession');
     if (openP === undefined) throw new Error('missing change-profession button');
     expect(hitTestActionRing(l, centre(openP).x, centre(openP).y)?.id).toBe('changeProfession');
+    // The long left column and the long bottom row meet at a corner and leave each other's buttons free.
+    expect(hitTestActionRing(l, xOf(l, 'haveGirl'), yOf(l, 'haveGirl'))?.id).toBe('haveGirl');
     // A button is hit-testable from its very corner pixel.
     const attackP = l.buttons.find((p) => p.command.id === 'attackPosition');
     if (attackP === undefined) throw new Error('missing attack-position button');

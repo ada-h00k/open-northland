@@ -88,14 +88,14 @@ export const ACTION_COMMANDS: readonly ActionCommand[] = [
   { id: 'removeHome', arm: RIGHT_ARM, icon: 'order_remove_home', multi: true },
   { id: 'assignHome', arm: RIGHT_ARM, icon: 'order_assign_home', multi: true },
 
+  // Named addition: the original has no patrol order. Its round of stops is the sheet's production-change
+  // button, which this ring does not draw.
+  { id: 'patrol', arm: LEFT_ARM, icon: 'order_change_production', multi: true },
   { id: 'attackInhabitants', arm: LEFT_ARM, icon: 'order_attack_inhabitants', multi: true },
   { id: 'attackBuilding', arm: LEFT_ARM, icon: 'order_attack_building', multi: true },
   { id: 'attackAnimal', arm: LEFT_ARM, icon: 'order_attack_animal', multi: true },
   { id: 'attackVehicle', arm: LEFT_ARM, icon: 'order_attack_vehicle', multi: true },
   { id: 'attackPosition', arm: LEFT_ARM, icon: 'order_attack_position', multi: true },
-  // Named addition: the original has no patrol order. Its round of stops is the sheet's production-change
-  // button, which this ring does not draw.
-  { id: 'patrol', arm: LEFT_ARM, icon: 'order_change_production', multi: true },
 
   { id: 'attackMode', arm: INNER_LEFT_ARM, icon: 'order_attack_mode', multi: true },
   { id: 'defenceMode', arm: INNER_LEFT_ARM, icon: 'order_defence_mode', multi: true },

@@ -11,6 +11,7 @@ import {
   Position,
   Residence,
   Rider,
+  RouteMarch,
   Settler,
   Signpost,
   SiteAssignment,
@@ -150,6 +151,8 @@ function restamp(pass: MissionPass, e: Entity, player: number): void {
   const previous = ownerOf(world, e);
   stampOwner(world, e, player);
   if (ownerOf(world, e) !== player) return;
+  // The old player's patrol ends with the leg under way, as the orders it queued lapse.
+  if (previous !== player && world.tryGet(e, RouteMarch)?.patrol === true) world.remove(e, RouteMarch);
   resizeUnitPoolForOwner(world, e, previous);
   if (world.has(e, Settler) && !isMissionHuman(world, e)) cutAnimalBindings(world, ctx, e);
   if (!isMissionHuman(world, e) || !isBattleFighter(world, ctx.content, e)) return;

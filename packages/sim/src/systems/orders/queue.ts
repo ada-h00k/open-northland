@@ -40,7 +40,7 @@ import { orderClaimAnimal } from './livestock.js';
 import { breaksForMeal, startMealBreak } from './meal-break.js';
 import { moveUnit } from './movement.js';
 import { orderNeed } from './needs.js';
-import { extendsPatrol, orderAttackMove } from './patrol.js';
+import { extendsPatrol, joinPatrol, orderAttackMove } from './patrol.js';
 import { pushQueuedOrder, queueChangedHands, queuedOrderAuthorized, startQueuedOrders } from './queued.js';
 import { placeSignpost } from './signposts.js';
 import { trainSoldier } from './training.js';
@@ -189,8 +189,7 @@ function startQueuedOrder(world: World, ctx: SystemContext, queued: QueuedUnitOr
       moveUnit(world, ctx, command, origin);
       return;
     case 'attackMoveUnit':
-      // Behind the patrol before it in the queue, a patrol's point joins that round.
-      orderAttackMove(world, ctx, command.patrol === true ? { ...command, queued: true } : command, origin);
+      if (!joinPatrol(world, ctx, command)) orderAttackMove(world, ctx, command, origin);
       return;
     case 'attackUnit':
       attackUnit(world, ctx, command, origin);

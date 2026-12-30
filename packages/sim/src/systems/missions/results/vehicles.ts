@@ -8,6 +8,7 @@ import {
   stampOwner,
   supersedeVehicleOrders,
   Vehicle,
+  VehicleRouteMarch,
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
@@ -121,6 +122,9 @@ export function handVehiclesToPlayer(pass: MissionPass, id: number, player: numb
   const handed = withOwners(pass.world, missionVehicles(pass.world, id));
   for (const { entity, from } of handed) {
     stampOwner(pass.world, entity, player);
+    // The old player's patrol ends with the leg under way, as the orders it queued lapse.
+    if (from !== player && pass.world.tryGet(entity, VehicleRouteMarch)?.patrol === true)
+      pass.world.remove(entity, VehicleRouteMarch);
     resizeUnitPoolForOwner(pass.world, entity, from);
   }
   return handed;

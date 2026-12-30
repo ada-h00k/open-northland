@@ -36,7 +36,7 @@ import { standingHouse } from '../../fixtures/buildings.js';
 import { CATAPULT, withCatapult } from '../../fixtures/content/catapult.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { grassNodeMap } from '../../fixtures/terrain.js';
+import { grassNodeMap, waterColumnMap } from '../../fixtures/terrain.js';
 
 /** Shift-clicked drives wait behind the vehicle's current order and start once it arrives. */
 
@@ -192,6 +192,47 @@ describe('vehicle order queue', () => {
     sim.enqueue(playerCommand(HUMAN_PLAYER, drive(vehicle, FIRST)));
     sim.step();
     expect(sim.world.has(vehicle, VehicleRouteMarch)).toBe(false);
+  });
+
+  it('rounds the nodes it can stand on, and ends a patrol with a refusal at a point no way leads to', () => {
+    const water = 30;
+    const sim = new Simulation({
+      seed: 3,
+      content: withCatapult(testContent(), [CREW_JOB]),
+      map: waterColumnMap(MAP.width / 2, MAP.height / 2, water),
+    });
+    setNeedsEnabled(sim.world, false);
+    const { vehicle } = catapult(sim);
+    const at = (hx: number, hy: number, queued: boolean): PlayerCommand => ({
+      kind: 'moveVehicle',
+      vehicle,
+      x: hx,
+      y: hy,
+      attackMove: true,
+      patrol: true,
+      queued,
+    });
+    sim.enqueue(playerCommand(HUMAN_PLAYER, at(START.hx, START.hy, false)));
+    sim.step();
+    expect(sim.world.has(vehicle, VehicleRouteMarch)).toBe(false); // its own spot is no round
+
+    // Both clicks land across the water, more than a scripted march's reach from the bank.
+    const acrossHx = 2 * water + 5;
+    sim.enqueue(playerCommand(HUMAN_PLAYER, at(acrossHx, 8, false)));
+    sim.enqueue(playerCommand(HUMAN_PLAYER, at(acrossHx, 30, true)));
+    sim.step();
+    const { points } = sim.world.get(vehicle, VehicleRouteMarch);
+    expect(points).toHaveLength(3);
+    for (const { hx } of points) expect(hx).toBeLessThan(2 * water);
+    sim.run(2 * DRIVE_BUDGET);
+    expect(sim.world.has(vehicle, VehicleRouteMarch)).toBe(true);
+
+    sim.enqueue(playerCommand(HUMAN_PLAYER, at(2 * MAP.width, 8, true)));
+    sim.step();
+    expect(sim.events.current()).toContainEqual(
+      expect.objectContaining({ kind: 'vehicleMoveRefused', entity: vehicle, reason: 'noPath' }),
+    );
+    expect(sim.world.get(vehicle, VehicleRouteMarch).points).toHaveLength(3);
   });
 
   it('starts a drive queued behind an attack once a script makes the house indestructible', () => {

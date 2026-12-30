@@ -14,12 +14,13 @@ import {
   seatPassenger,
   Vehicle,
   VehicleDrive,
+  VehicleRouteMarch,
   VehicleStock,
   vehicleCommander,
   vehiclePassengers,
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import type { Simulation, TerrainMap } from '../../../../src/index.js';
+import { playerCommand, type Simulation, type TerrainMap } from '../../../../src/index.js';
 import { type HalfCellNode, hexDistance, nodeOfPosition } from '../../../../src/nav/halfcell.js';
 import {
   buildingDoorwayNodes,
@@ -305,6 +306,32 @@ describe('ownership and ids', () => {
     expect(ownerOf(sim.world, kept)).toBe(OWNER);
     expect(ownerOf(sim.world, crew)).toBe(OWNER);
     expect(vehicleCommander(sim.world.get(handed, Vehicle))).toBe(crew);
+  });
+
+  it("ends the old player's patrol of a vehicle handed over, and no other", () => {
+    const sim = scriptedSim([
+      firingMission([{ opcode: 'ChangeVehiclesPlayerId', vehicleId: CART_ID, player: OTHER }]),
+    ]);
+    const handed = cart(sim, { missionId: CART_ID });
+    const kept = cart(sim, { at: FAR });
+    spawn(sim, { player: OWNER, job: SCOUT, at: POINT });
+    spawn(sim, { player: OWNER, job: SCOUT, at: FAR });
+    sim.step();
+    const scouts = [...sim.world.query(Person)];
+    for (const [i, vehicle] of [handed, kept].entries()) {
+      const scout = scouts[i];
+      if (scout === undefined || !seatPassenger(sim.world, vehicle, scout)) throw new Error('no commander');
+      boardRider(sim.world, scout, vehicle);
+      const { hx, hy } = nodeOf(sim, vehicle);
+      const to = { x: hx, y: hy + 12, attackMove: true, patrol: true };
+      sim.enqueue(playerCommand(OWNER, { kind: 'moveVehicle', vehicle, ...to }));
+    }
+    sim.step();
+    expect(sim.world.has(handed, VehicleRouteMarch)).toBe(true);
+    runLoadPass(sim);
+    expect(ownerOf(sim.world, handed)).toBe(OTHER);
+    expect(sim.world.has(handed, VehicleRouteMarch)).toBe(false);
+    expect(sim.world.has(kept, VehicleRouteMarch)).toBe(true);
   });
 
   it('ChangeMissionIdOfVehicles renumbers one id to another, and to none for 0', () => {
