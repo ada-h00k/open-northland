@@ -166,8 +166,8 @@ export type UnitOrderCommand =
       readonly x: number;
       readonly y: number;
       /** March back and forth between where the fighter stands and (x,y) until another order takes it.
-       *  Queued behind its own patrol, the point joins the round. Named addition: the original has no
-       *  patrol order. */
+       *  Queued behind its own patrol, the point joins the round, which from three points on is walked in a
+       *  circle. Named addition: the original has no patrol order. */
       readonly patrol?: boolean;
       /** As `moveUnit`'s. */
       readonly queued?: boolean;

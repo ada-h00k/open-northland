@@ -29,9 +29,9 @@ export interface OrderPath {
   readonly unit: number;
   readonly at: { readonly x: number; readonly y: number };
   readonly stops: readonly OrderStop[];
-  /** A patrol's round, walked back and forth between the stops: it runs from stop to stop only, since a leg
-   *  from the unit would lie on the one it walks. */
-  readonly round?: boolean;
+  /** Set for a patrol's round, walked back and forth along the stops as a `line`, or in a `circle` that leads
+   *  from the last to the first. It has no leg from the unit, which would lie on the one it walks. */
+  readonly round?: 'line' | 'circle' | undefined;
 }
 
 // Lengths are screen px, so the line stays as thin zoomed in and as readable zoomed out.
@@ -90,14 +90,15 @@ export class OrderPathLayer {
     // Legs are clipped on the flat map, and a slope draws ground from below the view inside it.
     const ground = { ...viewport, maxY: viewport.maxY + elevation.maxLift };
     for (const path of paths) {
-      let from: { readonly x: number; readonly y: number } | null = null;
-      if (path.round !== true) {
+      let from: { readonly x: number; readonly y: number } | undefined;
+      let clearance = END_CLEARANCE;
+      if (path.round === undefined) {
         const feet = feetAnchor(drawn, path.unit, path.at, elevation);
         from = { x: feet.x, y: feet.y + terrainLiftAt(elevation, path.at.x / ONE, path.at.y / ONE) };
-      }
-      let clearance = FEET_CLEARANCE;
+        clearance = FEET_CLEARANCE;
+      } else if (path.round === 'circle') from = path.stops[path.stops.length - 1];
       for (const stop of path.stops) {
-        if (from !== null) this.leg(from, stop, clearance, elevation, px, ground);
+        if (from !== undefined) this.leg(from, stop, clearance, elevation, px, ground);
         this.ring(stop, elevation, px, viewport);
         from = stop;
         clearance = END_CLEARANCE;

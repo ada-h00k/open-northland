@@ -122,13 +122,13 @@ describe('createOrderPaths on a running simulation', () => {
     patrol(24, 8, false);
     run(2);
     const [round] = pathsOf(first, second);
-    expect(round).toMatchObject({ round: true, stops: [{ kind: 'patrol' }, { kind: 'patrol' }] });
+    expect(round).toMatchObject({ round: 'line', stops: [{ kind: 'patrol' }, { kind: 'patrol' }] });
     expect(near(round?.stops[1], 24, 9)).toBe(true);
 
     patrol(24, 30, true);
     run(2);
     const paths = pathsOf(first, second);
-    expect(paths.map((path) => path.stops.length)).toEqual([3]);
+    expect(paths.map((path) => [path.round, path.stops.length])).toEqual([['circle', 3]]);
     expect(near(paths[0]?.stops[2], 24, 31)).toBe(true);
     for (let lap = 0; lap < 10; lap++) {
       run(SET_OUT_TICKS);
@@ -148,11 +148,11 @@ describe('createOrderPaths on a running simulation', () => {
     order({ kind: 'attackMoveUnit', entity, x: 40, y: 30, patrol: true, queued: true });
     run(2);
     const shown = () => pathsOf(entity).map(({ round, stops }) => [round, ...stops.map(({ kind }) => kind)]);
-    expect(shown()).toEqual([[false, 'move', 'patrol', 'patrol']]);
+    expect(shown()).toEqual([[undefined, 'move', 'patrol', 'patrol']]);
     let ticks = 0;
-    while (shown()[0]?.[0] !== true && ticks++ < DRIVE_BUDGET) run(1);
+    while (shown()[0]?.[0] === undefined && ticks++ < DRIVE_BUDGET) run(1);
     run(5);
-    expect(shown()).toEqual([[true, 'patrol', 'patrol', 'patrol']]);
+    expect(shown()).toEqual([['circle', 'patrol', 'patrol', 'patrol']]);
   });
 
   it("draws a catapult's patrol, and the leg under way once a drive waits behind it", () => {
@@ -162,10 +162,12 @@ describe('createOrderPaths on a running simulation', () => {
     order({ kind: 'moveVehicle', vehicle, x: 40, y: 10, attackMove: true, patrol: true });
     run(5);
     const [round] = pathsOf(vehicle);
-    expect(round).toMatchObject({ round: true, stops: [{ kind: 'patrol' }, { kind: 'patrol' }] });
+    expect(round).toMatchObject({ round: 'line', stops: [{ kind: 'patrol' }, { kind: 'patrol' }] });
     expect(near(round?.stops[1], 40, 10)).toBe(true);
     order({ kind: 'moveVehicle', vehicle, x: 40, y: 44, queued: true });
     run(5);
-    expect(pathsOf(vehicle)).toMatchObject([{ round: false, stops: [{ kind: 'attack' }, { kind: 'move' }] }]);
+    expect(pathsOf(vehicle)).toMatchObject([
+      { round: undefined, stops: [{ kind: 'attack' }, { kind: 'move' }] },
+    ]);
   });
 });

@@ -303,7 +303,6 @@ export interface RouteLegs {
 export const ROUTE_LEG_BOOKKEEPING = [
   'next',
   'step',
-  'atEnd',
   'peaceful',
   'from',
   'blocked',

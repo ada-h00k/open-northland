@@ -103,17 +103,28 @@ describe('a patrol', () => {
     }
   });
 
-  it('takes each point queued behind it onto the round, up to the limit', () => {
+  it('takes each point queued behind it onto the round, walked in a circle, up to the limit', () => {
     const sim = freshSim();
     const e = soldier(sim);
     order(sim, patrol(e, GATE));
     order(sim, patrol(e, FORD, true));
     expect(sim.world.has(e, OrderQueue)).toBe(false);
-    expect(visits(sim, e, [POST, GATE, FORD], 5).slice(-4)).toEqual([GATE, FORD, GATE, POST]);
+    expect(visits(sim, e, [POST, GATE, FORD], 6).slice(-5)).toEqual([GATE, FORD, POST, GATE, FORD]);
     order(sim, patrol(e, FORD, true)); // the round ends there already
     expect(sim.world.get(e, RouteMarch).points).toHaveLength(3);
     for (let i = 0; i < PATROL_POINT_LIMIT; i++) order(sim, patrol(e, i % 2 === 0 ? GATE : FORD, true));
     expect(sim.world.get(e, RouteMarch).points).toHaveLength(PATROL_POINT_LIMIT);
+  });
+
+  it('goes round from the way back too, and through a last point set on the first', () => {
+    const sim = freshSim();
+    const e = soldier(sim);
+    order(sim, patrol(e, GATE));
+    visits(sim, e, [GATE], 1);
+    for (let tick = 0; tick < SWING_TICKS; tick++) sim.step(); // on the way back
+    order(sim, patrol(e, FORD, true));
+    order(sim, patrol(e, POST, true));
+    expect(visits(sim, e, [POST, GATE, FORD], 6).slice(-5)).toEqual([POST, GATE, FORD, POST, GATE]);
   });
 
   it('starts from where a queued walk ends, and joins the patrol points queued after it', () => {

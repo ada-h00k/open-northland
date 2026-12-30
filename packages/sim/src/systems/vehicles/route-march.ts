@@ -52,7 +52,7 @@ export function orderVehicleMove(
   const here = terrain.nodeAtClamped(anchor.hx, anchor.hy);
   if (command.queued === true && extendsVehiclePatrol(world, command)) {
     if (goal === null) refuseMove(world, ctx, e, 'noPath');
-    else addPatrolPoint(world.mut(e, VehicleRouteMarch).points, pointOf(terrain, goal));
+    else addPatrolPoint(world.mut(e, VehicleRouteMarch), pointOf(terrain, goal));
     return true;
   }
   // No round leads to its own spot, and the plain goto says why no node near the point takes it.

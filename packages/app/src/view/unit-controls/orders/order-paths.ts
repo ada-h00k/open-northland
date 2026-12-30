@@ -62,8 +62,7 @@ interface Stop extends OrderStop {
 interface Route {
   readonly unit: SnapshotEntity;
   readonly stops: readonly Stop[];
-  /** Whether the stops are the round of a patrol under way. */
-  readonly round: boolean;
+  readonly round: OrderPath['round'];
   /** World px between two places of the unit's formation. */
   readonly place: { readonly x: number; readonly y: number };
 }
@@ -72,7 +71,7 @@ interface Route {
  *  along its tail, and civilians who took no attack its head. */
 interface Band {
   readonly stops: readonly Stop[];
-  readonly round: boolean;
+  readonly round: OrderPath['round'];
   readonly members: BandMember[];
 }
 
@@ -121,11 +120,11 @@ export function createOrderPaths(deps: OrderPathDeps): OrderPathsOf {
       seen.add(unit.id);
       const round = patrolRound(unit);
       if (round !== undefined) ends.delete(unit.id);
-      const stops = (round ?? aimsOf(unit))
+      const stops = (round?.aims ?? aimsOf(unit))
         .map((aim) => stopOf(snapshot, aim, deps))
         .filter((stop) => stop !== undefined);
       if (stops.length === 0) continue;
-      routes.push({ unit, stops, round: round !== undefined, place: placeOf(deps.content, unit) });
+      routes.push({ unit, stops, round: round?.shape, place: placeOf(deps.content, unit) });
     }
     return bandsOf(routes)
       .map((band) => pathOf(snapshot, band))
@@ -151,7 +150,7 @@ function isEnd(current: Aim, end: Aim, unit: SnapshotEntity): boolean {
   return Math.abs(current.at.hx - end.at.hx) <= reach && Math.abs(current.at.hy - end.at.hy) <= reach;
 }
 
-type PatrolView = Pick<components.RouteLegs, 'points' | 'patrol'>;
+type PatrolView = Pick<components.RouteLegs, 'points' | 'atEnd' | 'patrol'>;
 type QueuedOrder = components.QueuedUnitOrder | components.QueuedVehicleOrder;
 
 function queueOf(e: SnapshotEntity): readonly QueuedOrder[] | undefined {
@@ -163,14 +162,19 @@ function queueOf(e: SnapshotEntity): readonly QueuedOrder[] | undefined {
 
 /** The points of the patrol `unit` walks, in the order they were given; undefined off a patrol, and for one
  *  that ends with the leg under way because orders wait behind it. */
-function patrolRound(unit: SnapshotEntity): readonly Aim[] | undefined {
+function patrolRound(
+  unit: SnapshotEntity,
+): { readonly aims: readonly Aim[]; readonly shape: OrderPath['round'] } | undefined {
   const c = unit.components as {
     readonly RouteMarch?: PatrolView;
     readonly VehicleRouteMarch?: PatrolView;
   };
   const march = c.RouteMarch ?? c.VehicleRouteMarch;
   if (march?.patrol !== true || (queueOf(unit) ?? []).length > 0) return undefined;
-  return march.points.map(({ hx, hy }) => toNode('patrol', hx, hy));
+  return {
+    aims: march.points.map(({ hx, hy }) => toNode('patrol', hx, hy)),
+    shape: march.atEnd === 'loop' ? 'circle' : 'line',
+  };
 }
 
 const toNode = (kind: OrderStopKind, hx: number, hy: number): Aim => ({ to: 'node', kind, at: { hx, hy } });

@@ -55,7 +55,7 @@ export function joinPatrol(world: World, ctx: SystemContext, command: AttackMove
   const terrain = ctx.terrain;
   if (terrain === undefined || !extendsPatrol(world, command.entity, command)) return false;
   const point = pointOf(terrain, patrolGoal(world, ctx, terrain, command));
-  addPatrolPoint(world.mut(command.entity, RouteMarch).points, point);
+  addPatrolPoint(world.mut(command.entity, RouteMarch), point);
   return true;
 }
 

@@ -51,20 +51,21 @@ describe('OrderPathLayer', () => {
     expect(lastDashes(13)).toEqual(lastDashes(0));
   });
 
-  it("draws a patrol's round between its stops, with no leg from the unit", () => {
+  it("draws a patrol's round between its stops, a circle closed, with no leg from the unit", () => {
     const layer = new OrderPathLayer();
-    const { paths, drawn } = pathFrom(0, STOPS);
-    layer.draw(
-      paths.map((path) => ({ ...path, round: true })),
-      drawn,
-      FLAT,
-      1,
-      WIDE_VIEW,
-    );
-    const { lines, rings } = parts(layer);
-    expect(rings).toHaveLength(2);
-    expect(lines.length).toBeGreaterThan(0);
-    expect(lines.every((dash) => dash.position.y > 0)).toBe(true);
+    const { paths, drawn } = pathFrom(0, [...STOPS, { x: 800, y: 300, kind: 'move' }]);
+    const legsOf = (round: 'line' | 'circle') => {
+      const rounds = paths.map((path) => ({ ...path, round }));
+      layer.draw(rounds, drawn, FLAT, 1, WIDE_VIEW);
+      const at = parts(layer).lines.map((dash) => dash.position);
+      return {
+        rings: parts(layer).rings.length,
+        fromUnit: at.some(({ x, y }) => x < 390 && y === 0),
+        closing: at.some(({ x, y }) => x > 410 && y < 290),
+      };
+    };
+    expect(legsOf('line')).toEqual({ rings: 3, fromUnit: false, closing: false });
+    expect(legsOf('circle')).toEqual({ rings: 3, fromUnit: false, closing: true });
   });
 
   it('draws only the part of a long leg that crosses the view', () => {

@@ -159,7 +159,7 @@ describe('vehicle order queue', () => {
     expect(isAt(sim, vehicle, FIRST)).toBe(true); // the march starts where the drive ahead arrived
   });
 
-  it("patrols between its stand and the points queued on the round, a commander's patrol included", () => {
+  it("patrols round its stand and the points queued on the round, a commander's patrol included", () => {
     const sim = freshSim(withCatapult(testContent(), [CREW_JOB]));
     const { vehicle, commander } = catapult(sim);
     sim.enqueue(
@@ -185,9 +185,15 @@ describe('vehicle order queue', () => {
     sim.step();
     expect(sim.world.has(vehicle, VehicleOrderQueue)).toBe(false);
     expect(sim.world.get(vehicle, VehicleRouteMarch).points).toEqual([START, FIRST, SECOND]);
-    for (const point of [FIRST, SECOND, FIRST, START]) {
-      stepUntil(sim, () => isAt(sim, vehicle, point));
-      expect(isAt(sim, vehicle, point)).toBe(true);
+    for (const [left, next] of [
+      [START, FIRST],
+      [FIRST, SECOND],
+      [SECOND, START],
+      [START, FIRST],
+    ] as const) {
+      const others = [START, FIRST, SECOND].filter((point) => point !== left);
+      stepUntil(sim, () => others.some((point) => isAt(sim, vehicle, point)));
+      expect(isAt(sim, vehicle, next)).toBe(true);
     }
     sim.enqueue(playerCommand(HUMAN_PLAYER, drive(vehicle, FIRST)));
     sim.step();

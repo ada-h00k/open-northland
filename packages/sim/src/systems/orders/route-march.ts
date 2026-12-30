@@ -77,7 +77,7 @@ export function startRouteMarch(world: World, e: Entity, order: RouteOrder): voi
 type Legs = DeepReadonly<RouteLegs>;
 type March = DeepReadonly<RouteMarchState>;
 
-/** A patrol between `from` and `to`, about to set out for `to`. */
+/** A patrol back and forth between `from` and `to`, about to set out for `to`. */
 export function patrolLegs(from: MapNode, to: MapNode): Legs {
   return {
     points: [from, to],
@@ -245,11 +245,15 @@ function passPoint(world: World, ctx: SystemContext, e: Entity, march: March, he
   orderLeg(world, ctx, e, { ...march, ...ahead }, here);
 }
 
-/** Add `point` to a patrol's round, unless the round already ends there or is full. */
-export function addPatrolPoint(points: MapNode[], point: MapNode): void {
+/** Add `point` to `patrol`, unless its round already ends there or is full. Past two points the round is a
+ *  circle, walked on from the last point straight to the first. */
+export function addPatrolPoint(patrol: RouteLegs, point: MapNode): void {
+  const { points } = patrol;
   const last = points.at(-1);
   if (points.length >= PATROL_POINT_LIMIT || (last?.hx === point.hx && last.hy === point.hy)) return;
   points.push({ hx: point.hx, hy: point.hy });
+  patrol.atEnd = 'loop';
+  patrol.step = 1;
 }
 
 /** Order the walk to the point `march` names and keep the march, which the walk order drops as it
