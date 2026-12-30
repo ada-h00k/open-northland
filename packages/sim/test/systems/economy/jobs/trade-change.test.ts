@@ -182,4 +182,23 @@ describe('trade change - the equipped weapon names the soldier class', () => {
       effect: { hitFrames: [12] },
     });
   });
+
+  it("calls off the assistant's errand for a weapon when the recruit leaves the fighters", () => {
+    const sim = new Simulation({ seed: 17, content: spearContent() });
+    const recruit = spawn(sim, WOOD_GOOD);
+    sim.world.add(recruit, EquipOrder, {
+      group: 'weapon',
+      slot: 0,
+      goodType: IRON_GOOD,
+      stage: 'acquire',
+      issuer: 'assistant-recruit',
+      returnTo: null,
+      queued: [],
+    });
+    applyTradeChange(sim.world, ctxOf(sim), recruit, SOLDIER);
+    expect(sim.world.has(recruit, EquipOrder)).toBe(true);
+    applyTradeChange(sim.world, ctxOf(sim), recruit, WOODCUTTER);
+    expect(sim.world.has(recruit, EquipOrder)).toBe(false);
+    expect(sim.world.get(recruit, Equipment).weapon).toBeNull();
+  });
 });

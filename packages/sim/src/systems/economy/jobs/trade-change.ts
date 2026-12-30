@@ -9,6 +9,7 @@ import {
   Equipment,
   type EquipmentSlot,
   EquipOrder,
+  type EquipOrderIntent,
   ExploreOrder,
   Fleeing,
   GameBar,
@@ -146,6 +147,7 @@ function retireTradeState(
     world.remove(e, Armor);
     shedSlotGood(world, ctx, e, 'weapon', 'hands');
     shedSlotGood(world, ctx, e, 'armor', 'hands');
+    callOffErrand(world, e, ({ group }) => group === 'weapon' || group === 'armor');
     world.remove(e, AssistantRecruit); // leaving the fighter band cancels the assistant's booking
   }
   if (!isSoldierJob(ctx.content, jobType)) shedSoldierGoods(world, ctx, e);
@@ -214,6 +216,17 @@ function shedSlotGood(
   setDownOrDiscard(world, ctx, e, worn);
 }
 
+/** Call off an errand the assistant sent `e` on for gear his new trade may not hold (`forbidden`). A player's
+ *  errand stays: the drive checks its trade again as each queued intent comes up. */
+function callOffErrand(
+  world: World,
+  e: Entity,
+  forbidden: (order: Pick<EquipOrderIntent, 'group' | 'goodType'>) => boolean,
+): void {
+  const order = world.tryGet(e, EquipOrder);
+  if (order !== undefined && order.issuer !== 'player' && forbidden(order)) world.remove(e, EquipOrder);
+}
+
 /** Set what a shed unit leaves ({@link unitSetDownFrom}) down at `e`'s feet. With nothing left of it or no
  *  position the unit is lost and counted consumed. */
 function setDownOrDiscard(world: World, ctx: MapContext, e: Entity, unit: EquipmentSlot): void {
@@ -232,10 +245,7 @@ function shedSoldierGoods(world: World, ctx: SystemContext, e: Entity): void {
   const goods = contentIndex(ctx.content).goods;
   const soldierOnly = (goodType: number | null): boolean =>
     goodType !== null && goods.get(goodType)?.equip?.soldierOnly === true;
-  const order = world.tryGet(e, EquipOrder);
-  if (order !== undefined && order.issuer !== 'player' && soldierOnly(order.goodType)) {
-    world.remove(e, EquipOrder);
-  }
+  callOffErrand(world, e, ({ goodType }) => soldierOnly(goodType));
   const misc = world.tryGet(e, Equipment)?.misc;
   if (misc === undefined) return;
   for (let slot = 0; slot < misc.length; slot++) {
