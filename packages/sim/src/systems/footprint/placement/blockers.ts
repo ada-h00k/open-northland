@@ -29,10 +29,10 @@ import { hexDisc, vehicleAnchor } from '../vehicle-footprint.js';
 /**
  * What a standing entity contributes to a cell - merged across entity KIND within each channel, because
  * every rule treats resource and building the same within one:
- *  - **OBSTACLE** - resource WALK bodies, existing building FAMILY bodies, signpost cells, parked
- *    vehicle discs. Rejects a building candidate's RESERVED zone (the "minimum distance from a node/wall"),
- *    less its MOVABLE_BODY part, a wall's body and any work flag. A door outside the family body is
- *    not stamped, so it stays open ground for a flag.
+ *  - **OBSTACLE** - resource WALK bodies, the walls of an existing building and of the levels above it
+ *    ({@link buildingClaimOf}), signpost cells, parked vehicle discs. Rejects a building candidate's RESERVED zone (the "minimum distance from a node/wall"),
+ *    less its MOVABLE_BODY part, a wall's body and any work flag. A door outside those
+ *    walls is not stamped, so it stays open ground for a flag.
  *  - **EXCLUSION** - resource BUILD zones. Rejects a building candidate's FAMILY BODY, whose walls may not
  *    sit in a resource's build margin; still open ground for a wall and a work flag.
  *  - **BUILDING_ZONE** - existing building RESERVED zones. Rejects a building candidate's RESERVED zone,
@@ -161,11 +161,11 @@ export function buildingBlockerCells(
   if (!world.has(e, LevelPlot)) visitAll(upgradeReserveCells(content, b), UPGRADE_RESERVE);
 }
 
-/** What of `e` its cells depend on: its type and the tier it is being raised to. */
+/** What of `e` its cells depend on: its type, its look and the tier it is being raised to. */
 export function buildingCellsKey(world: World, e: Entity): string | null {
   const b = world.tryGet(e, Building);
   if (b === undefined) return null;
-  return `${b.buildingType}:${world.tryGet(e, Upgrading)?.target ?? ''}`;
+  return `${b.buildingType}:${b.look}:${world.tryGet(e, Upgrading)?.target ?? ''}`;
 }
 
 export function palisadeBodyCells(world: World, e: Entity, visit: BlockerVisit): void {
@@ -263,9 +263,9 @@ export function eachBlockerCell(
  * `Signpost` and `Vehicle` membership generations, the scripted landscape placement revision, the
  * `Building` VALUE generation, since a tier upgrade starts, is called off and swaps `buildingType` in place
  * invisibly to membership, and the vehicles' anchor revision, which moves when a vehicle enters a node rather than
- * on every facing, task or seat write. The tier swap moves the UPGRADE_RESERVE cells, which follow each
- * level's own `blocked`, and a map-placed house record whose next tier has no such record moves its
- * OBSTACLE and BUILDING_ZONE cells too. A wall's placement body changes only by a re-add, so its in-place claim
+ * on every facing, task or seat write. The tier swap moves the OBSTACLE and UPGRADE_RESERVE cells, which
+ * follow each level's own `blocked`, and a map-placed house record whose next tier has no such record moves
+ * its BUILDING_ZONE cells too. A wall's placement body changes only by a re-add, so its in-place claim
  * and build writes stay out. The `BioGroundRules` waiver changes which ground a well or hive accepts, and
  * a lobby peace's start and end which ground a member seat may build on.
  *

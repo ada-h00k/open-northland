@@ -364,7 +364,7 @@ function landsStoodOn(world: World, ctx: SystemContext, settlers: readonly Entit
 /**
  * Clear a finished body's plot: settlers, piles, carcasses and decor can occupy it during a build, and a
  * larger tier's reserved zone can grow over decor the smaller placement never covered. Work flags need no
- * re-pass: flag legality is family-body-wide from the moment the Building appears.
+ * re-pass: no flag may stand on the walls of a later level from the moment the Building appears.
  */
 function settleFootprint(world: World, ctx: SystemContext, e: Entity): void {
   evictSettlersFromFootprint(world, ctx, e);

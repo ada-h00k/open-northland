@@ -136,11 +136,11 @@ export function relocateWorkFlag(
 }
 
 /**
- * Push every work flag standing inside `building`'s family body out to the nearest legal field of its shore,
+ * Push every work flag standing inside `building`'s claimed walls out to the nearest legal field of its shore,
  * so a `placeBuilding` over already-flagged ground cannot seal one inside walls no flag may be planted on.
  *
- * The body is the family-wide {@link buildingFlagBodyNodes}, not the walk-blocked set the settler twin uses:
- * flag legality is family-body-wide, so a construction finish or a home tier upgrade encloses no cell that
+ * The body is {@link buildingFlagBodyNodes}, not the walk-blocked set the settler twin uses: no flag may stand
+ * on the walls of this level or of one above it, so a construction finish or a home tier upgrade encloses no cell that
  * was not already flag-blocked the moment the {@link Building} appeared, and only `placeBuilding` and the
  * upgrade of a {@link LevelPlot} need this pass. Flags relocate in canonical ascending-id order and each
  * search re-reads the live blocker set, so an earlier evictee's new cell already blocks the next pick and no
