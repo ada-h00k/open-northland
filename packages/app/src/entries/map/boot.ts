@@ -343,7 +343,7 @@ export async function assembleMapWorld<H extends HostedMapWorld>(
   }
   // Before the renderer starts, so a map opened by its link compiles through every loading step.
   const shaders = graphicsShaderWarmup();
-  const app = await createWindowPixiApp(canvas, windowBacking(readStoredSettings(), window.devicePixelRatio));
+  const app = await createWindowPixiApp(canvas, windowBacking(readStoredSettings(), window));
   let assembled = false;
   let early: EarlyHosting<H> | null = null;
   let renderer: WorldRenderer | null = null;

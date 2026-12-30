@@ -120,8 +120,8 @@ export function parseBackingDensitySetting(value: unknown): BackingDensitySettin
  */
 export const AUTO_UPSCALE_RATIO = 1.5;
 
-/** The density a window draws at under `setting`, given its device-pixel ratio, the render scale and
- *  whether enhanced sampling (the pixel-art filter) is on. */
+/** The density a window draws at under `setting`, given its display's device-pixel ratio without the
+ *  browser's zoom, the render scale and whether enhanced sampling (the pixel-art filter) is on. */
 export function resolveBackingDensity(
   setting: BackingDensitySetting,
   dpr: number,

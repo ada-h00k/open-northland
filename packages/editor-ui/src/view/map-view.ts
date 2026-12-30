@@ -202,7 +202,7 @@ async function buildDrawnScope(
   let app: Application | null = null;
   let drawn: DrawnScope | null = null;
   try {
-    app = await createWindowPixiApp(canvas, windowBacking(readStoredSettings(), window.devicePixelRatio));
+    app = await createWindowPixiApp(canvas, windowBacking(readStoredSettings(), window));
     // The renderer links its programs a task at a time while the scene loads, mostly waiting on
     // decodes; the night's wait for the scene's world.
     const linking = linkWorldPrograms(

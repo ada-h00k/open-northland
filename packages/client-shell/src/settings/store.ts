@@ -46,6 +46,7 @@ import {
   parseCursorSize,
   parseCursorTheme,
 } from '../cursors/model.js';
+import { displayPixelRatioOf, type ZoomedView } from '../graphics/display-ratio.js';
 import { NO_RULE_PRESETS, parseRulePresets, type RulePresets } from '../match-rules/presets.js';
 import {
   DEFAULT_MINIMAP_FILTERS,
@@ -120,8 +121,8 @@ export interface MenuSettings {
   /** Backing-resolution multiplier for the game canvas; 1 keeps the plain device oversample. */
   readonly renderScale: number;
   /** How a display denser than its CSS pixels draws the game (`BackingDensitySetting`): every device
-   *  pixel, fewer texels upscaled, or `auto` (upscaled from 1.5 device pixels per CSS pixel); applies
-   *  from the next game. */
+   *  pixel, fewer texels upscaled, or `auto` (upscaled from 1.5 device pixels per CSS pixel of the display,
+   *  see `displayPixelRatioOf`); applies from the next game. */
   readonly backingDensity: BackingDensitySetting;
   /** Relative factor over the main menu's window-derived scale. */
   readonly menuScaleFactor: number;
@@ -409,11 +410,10 @@ function clampFactor(value: unknown): number {
   return clampUiScaleFactor(value);
 }
 
-/** The game canvas's backing store from the stored settings at the window's device-pixel ratio, for
- *  `createWindowPixiApp`. */
+/** The game canvas's backing store from the stored settings in `view`, for `createWindowPixiApp`. */
 export function windowBacking(
   settings: MenuSettings,
-  devicePixelRatio: number,
+  view: ZoomedView,
 ): {
   readonly resolutionScale: number;
   readonly density: BackingDensity;
@@ -422,7 +422,7 @@ export function windowBacking(
     resolutionScale: settings.renderScale,
     density: resolveBackingDensity(
       settings.backingDensity,
-      devicePixelRatio,
+      displayPixelRatioOf(view),
       settings.renderScale,
       settings.enhancedSampling,
     ),
