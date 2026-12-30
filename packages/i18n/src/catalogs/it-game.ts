@@ -2302,7 +2302,7 @@ export const itGame = {
       reasonTips: {
         time: "L'energia cala da sola, anche a riposo. Senza i soldati, che hanno righe proprie.",
         walking:
-          "Ogni passo toglie un po' di energia, di più senza scarpe. Senza i soldati, che hanno righe proprie.",
+          "Ogni passo toglie a un uomo un po' di energia, di più senza scarpe. Senza i soldati, che hanno righe proprie.",
         deeds:
           "L'energia che toglie il lavoro, come cuocere il pane, forgiare o abbattere alberi. Senza i soldati, che hanno righe proprie.",
         fighterTime: "L'energia dei soldati cala di continuo, anche da fermi.",

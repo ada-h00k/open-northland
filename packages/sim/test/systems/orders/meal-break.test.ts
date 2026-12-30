@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AttackOrder,
   addCurrentAtomic,
   Building,
   CurrentAtomic,
   DeferredOrder,
   Equipment,
   EquipOrder,
+  Health,
   MealBreak,
   MealBreakRetry,
   NoRegeneration,
@@ -19,7 +21,7 @@ import {
   Signpost,
   Stockpile,
 } from '../../../src/components/index.js';
-import { aiCommand, type Command } from '../../../src/core/commands/index.js';
+import { aiCommand, type Command, type PlayerCommand } from '../../../src/core/commands/index.js';
 import { type Fixed, fx } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { cellAnchorNode, ONE, Simulation } from '../../../src/index.js';
@@ -42,6 +44,7 @@ import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
 
 const VIKING = 1;
 const HUMAN_PLAYER = 0;
+const ENEMY_PLAYER = 1;
 const WOODCUTTER = 1;
 const SCOUT = 27;
 const SOLDIER = 31;
@@ -50,6 +53,7 @@ const FOOD = 3;
 const MEAD = 13;
 const FOOD_POTION = 14; // fixture `potion_food_small`
 const LARDER = 5;
+const HITPOINTS = 5000;
 const WALK_BUDGET = 1200;
 const EAT_ATOMIC = 10;
 const EAT_TICKS = 5; // fixture `viking_eat` length
@@ -186,6 +190,40 @@ describe('meal break', () => {
     expect(farthest).toBeLessThan(30);
     expect(hunger(sim, e)).toBeLessThan(NEED_DRIVE_THRESHOLD);
   });
+
+  it.each(['recalled', 'handed to a player'])(
+    'a computer player’s soldier taken off a strike for a meal and then %s no longer goes after its target',
+    (then) => {
+      const sim = freshSim();
+      larderAt(sim, 20, 6);
+      const e = ownedSettler(sim, 2, 2, WOODCUTTER, { hunger: NEARLY_CRITICAL });
+      // The fixture arms the woodcutter.
+      const foe = ownedSettler(sim, 60, 2, WOODCUTTER);
+      sim.world.add(foe, Owner, { player: ENEMY_PLAYER });
+      for (const man of [e, foe]) sim.world.add(man, Health, { hitpoints: HITPOINTS, max: HITPOINTS });
+      sim.enqueueSetup({ kind: 'setAiControl', player: HUMAN_PLAYER, enabled: true });
+      const order = (command: PlayerCommand): void => {
+        sim.commands.enqueue(aiCommand(HUMAN_PLAYER, command, 'map-ai'));
+      };
+      order({ kind: 'attackUnit', entity: e, target: foe });
+      stepUntil(sim, e, () => sim.world.has(e, MealBreak));
+      expect(sim.world.has(e, AttackOrder)).toBe(true);
+      const n = cellAnchorNode(2, 2);
+      order({ kind: 'moveUnit', entity: e, x: n.hx, y: n.hy });
+      sim.step();
+      if (then !== 'recalled') {
+        sim.enqueueSetup({ kind: 'setAiControl', player: HUMAN_PLAYER, enabled: false });
+      }
+      let farthest = 0;
+      stepUntil(sim, e, () => {
+        farthest = Math.max(farthest, fx.toInt(sim.world.get(e, Position).x));
+        return false;
+      });
+      expect(hunger(sim, e)).toBeLessThan(NEED_DRIVE_THRESHOLD);
+      expect(farthest).toBeLessThan(30);
+      if (then === 'recalled') expect(standsAt(sim, e, 2, 2)).toBe(true);
+    },
+  );
 
   it('stops on the way to drink its mead, then walks its order and the one queued behind it', () => {
     const sim = freshSim();

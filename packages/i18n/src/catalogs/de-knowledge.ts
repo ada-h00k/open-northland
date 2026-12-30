@@ -219,7 +219,7 @@ export const deKnowledge = {
       step: 'Schritt {time} kürzer',
       stepPenalty: 'Schrittaufschläge ×{factor}',
       companyHold: 'Hält das Geselligkeitsbedürfnis {minutes} min an',
-      barefoot: 'Barfuß kostet Gehen auch Energie',
+      barefoot: 'Barfuß kostet Gehen mehr Energie',
       usesBoots: '{count} Punkte',
       usesTool: '{count} Einsätze',
       usesThrow: { one: '{count} Wurf', few: '{count} Würfe', many: '{count} Würfe' },

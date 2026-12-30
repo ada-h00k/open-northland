@@ -119,9 +119,9 @@ export function queueBehindCurrentOrder(
 }
 
 /**
- * Put an order of the computer's to a man on a meal break in place of whatever waits for its end, the walk
- * or the round the meal broke off included, so he eats first and then carries out the newest one. False for any other
- * man, a player's order, or a command that cannot wait.
+ * Put an order of the computer's to a man on a meal break in place of whatever waits for its end, the walk,
+ * the round, the strike or the equip errand the meal broke off included, so he eats first and then carries out
+ * the newest one. False for any other man, a player's order, or a command that cannot wait.
  */
 export function orderAfterMeal(
   world: World,
@@ -134,6 +134,8 @@ export function orderAfterMeal(
   const e = command.entity;
   if (!world.has(e, MealBreak) || world.has(e, Rider)) return false;
   supersedeStandingOrders(world, ctx, e);
+  world.remove(e, AttackOrder);
+  world.remove(e, EquipOrder);
   startMealBreak(world, e);
   return queueBehindCurrentOrder(world, command, origin, march);
 }

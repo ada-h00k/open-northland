@@ -201,7 +201,7 @@ export const ruKnowledge = {
       step: 'Шаг быстрее на {time}',
       stepPenalty: 'Штрафы к шагу ×{factor}',
       companyHold: 'Останавливает потребность в общении на {minutes} мин',
-      barefoot: 'Босая ходьба отнимает ещё и Энергию',
+      barefoot: 'Босая ходьба отнимает больше Энергии',
       usesBoots: 'Очков: {count}',
       usesTool: 'Использований: {count}',
       usesThrow: { one: '{count} бросок', few: '{count} броска', many: '{count} бросков' },

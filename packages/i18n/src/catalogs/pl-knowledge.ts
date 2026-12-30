@@ -201,7 +201,7 @@ export const plKnowledge = {
       step: 'Krok krótszy o {time}',
       stepPenalty: 'Kary kroku ×{factor}',
       companyHold: 'Wstrzymuje spadek towarzystwa na {minutes} min',
-      barefoot: 'Bez butów chodzenie kosztuje też Energię',
+      barefoot: 'Bez butów chodzenie kosztuje więcej Energii',
       usesBoots: '{count} punktów',
       usesTool: '{count} użyć',
       usesThrow: { one: '{count} rzut', few: '{count} rzuty', many: '{count} rzutów' },

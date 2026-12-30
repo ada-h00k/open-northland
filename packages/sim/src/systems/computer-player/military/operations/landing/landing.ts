@@ -8,6 +8,7 @@ import {
   type LandingOperation,
   type LandingShip,
   type OperationEndReason,
+  OrderQueue,
   type RescueOperation,
   Rider,
   type SeaLanding,
@@ -492,14 +493,25 @@ function reembark(
   return commands;
 }
 
-/** Send the waiting ships home with whoever is aboard, leaving behind a man still walking to one, but never
- *  the commander, whom the dock order waits for: he may be ashore for a meal. */
+/** Whether a man of the landing boards `ship` once he has eaten: the call waits for his meal break to end
+ *  (`orderAfterMeal`), so the ship counts no seat of his yet. */
+function boardsAfterMeal(world: World, op: SeaLanding, ship: LandingShip): boolean {
+  return op.members.some((e) =>
+    world
+      .tryGet(e, OrderQueue)
+      ?.orders.some((order) => order.kind === 'attachToVehicle' && order.vehicle === ship.vehicle),
+  );
+}
+
+/** Send the waiting ships home with whoever is aboard, `all` of them or those nobody is still to board,
+ *  leaving behind a man still walking to one, but never the commander, whom the dock order waits for: he may
+ *  be ashore for a meal. */
 function sailWaitingHome(env: OperationEnv, op: SeaLanding, all: boolean): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
   for (const ship of op.ships) {
     const state = shipState(env.world, ship);
     if (ship.leg !== 'waiting' || state === undefined) continue;
-    if (!all && !crewInside(state)) continue;
+    if (!all && (!crewInside(state) || boardsAfterMeal(env.world, op, ship))) continue;
     const commander = vehicleCommander(state);
     for (const seat of vehiclePassengers(state))
       if (!seat.inside && seat.entity !== commander)

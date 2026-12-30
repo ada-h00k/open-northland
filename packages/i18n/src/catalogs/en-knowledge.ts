@@ -201,7 +201,7 @@ export const enKnowledge = {
       step: 'Step shorter by {time}',
       stepPenalty: 'Step penalties ×{factor}',
       companyHold: 'Holds the company need for {minutes} min',
-      barefoot: 'Walking barefoot also costs Energy',
+      barefoot: 'Walking barefoot costs more Energy',
       usesBoots: '{count} points',
       usesTool: '{count} uses',
       usesThrow: { one: '{count} throw', few: '{count} throws', many: '{count} throws' },

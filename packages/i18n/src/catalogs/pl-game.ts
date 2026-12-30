@@ -2251,7 +2251,7 @@ export const plGame = {
       reasonTips: {
         time: 'Energia spada sama, także gdy człowiek odpoczywa. Bez żołnierzy, oni mają osobne wiersze.',
         walking:
-          'Każdy krok zabiera trochę Energii, bez butów więcej. Bez żołnierzy, oni mają osobne wiersze.',
+          'Każdy krok mężczyzny zabiera trochę Energii, bez butów więcej. Bez żołnierzy, oni mają osobne wiersze.',
         deeds:
           'Energia, którą zabiera praca, na przykład wypiek, kucie albo ścinanie drzew. Bez żołnierzy, oni mają osobne wiersze.',
         fighterTime: 'Energia żołnierzy spada cały czas, także gdy stoją.',

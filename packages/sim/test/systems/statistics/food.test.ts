@@ -46,7 +46,6 @@ const CIVILIAN = 6;
 const SOLDIER = 31;
 const PROVISIONS = 30;
 const MEAD = 13;
-const _VIKING = 1;
 /** A dish of the test's own, landed as plain food. */
 const FISH = 900;
 const STOCK = 20;

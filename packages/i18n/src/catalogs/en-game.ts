@@ -2280,7 +2280,7 @@ export const enGame = {
       reasonTips: {
         time: 'Energy drops by itself, at rest too. Without the soldiers, who have rows of their own.',
         walking:
-          'Every step takes a little Energy, more without shoes. Without the soldiers, who have rows of their own.',
+          'Every step a man takes costs a little Energy, more without shoes. Without the soldiers, who have rows of their own.',
         deeds:
           'The Energy work takes, such as baking, forging or felling trees. Without the soldiers, who have rows of their own.',
         fighterTime: "Soldiers' Energy drops all the time, standing still too.",

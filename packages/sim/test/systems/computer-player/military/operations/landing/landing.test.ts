@@ -1,6 +1,7 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  addCurrentAtomic,
   aiControlEntity,
   Building,
   COMPUTER_MODULE_IDS,
@@ -59,6 +60,7 @@ import {
   LANDING_BIG_SHIPS,
   landingFleetShips,
 } from '../../../../../../src/systems/computer-player/workforce/craft-fleet.js';
+import { startMealBreak } from '../../../../../../src/systems/orders/meal-break.js';
 import { spawnSettler } from '../../../../../../src/systems/spawn/index.js';
 import { createVehicle } from '../../../../../../src/systems/vehicles/index.js';
 import { crewInside } from '../../../../../../src/systems/vehicles/movement.js';
@@ -138,6 +140,9 @@ const FOE_ARMY = { x: 110, y: 0 };
 const LANDING_LIMIT_TICKS = LANDING_FORM_TIMEOUT_TICKS + 2 * SHIP_SAIL_TIMEOUT_TICKS;
 /** The most a landing may take besides to walk on each building it strikes. */
 const STRIKE_LIMIT_TICKS = 2 * LANDING_LIMIT_TICKS;
+/** A clip that holds a man at his meal long after the rest are aboard, short of the ships' longest wait. */
+const LONG_MEAL_TICKS = 900;
+const EAT_ATOMIC = 10;
 /** Twice the decisions a full fleet with its full band takes to open its landing here. */
 const DECISIONS_TO_OPEN = 8;
 
@@ -592,6 +597,32 @@ describe('landing operations', () => {
     expect(menAcross(sim)).toEqual([]);
     expect(shipsHomeEmpty(sim)).toBe(true);
     for (const e of sim.world.query(Settler, Owner)) expect(sim.world.has(e, Rider)).toBe(false);
+  });
+
+  it('keeps the ship at the shore for a man who is called back during his meal', () => {
+    const { sim, fleet } = landingWorld();
+    let eater: Entity | undefined;
+    runUntil(sim, LANDING_LIMIT_TICKS, () => {
+      const across = menAcross(sim);
+      if (eater !== undefined) return shipsHomeEmpty(sim);
+      if (landings(sim)[0]?.state !== 'acting' || across.length < fleet * SHIP_SEATS) return false;
+      const left = across.slice(Math.ceil(across.length / 2));
+      for (const e of across) if (!left.includes(e)) sim.world.destroy(e);
+      eater = left[0];
+      if (eater === undefined) throw new Error('setup: nobody left ashore');
+      startMealBreak(sim.world, eater);
+      addCurrentAtomic(sim.world, eater, {
+        atomicId: EAT_ATOMIC,
+        duration: LONG_MEAL_TICKS,
+        effect: { kind: 'idle' },
+        targetEntity: null,
+        targetTile: null,
+      });
+      return false;
+    });
+    if (eater === undefined) throw new Error('setup: the wave never stood ashore');
+    expect(sim.world.isAlive(eater)).toBe(true);
+    expect(menAcross(sim)).toEqual([]);
   });
 
   it('casts the fleet off together and sets the wave ashore once every ship lies at its shore', () => {

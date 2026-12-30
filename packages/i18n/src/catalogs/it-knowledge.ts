@@ -219,7 +219,7 @@ export const itKnowledge = {
       step: 'Passo più breve di {time}',
       stepPenalty: 'Penalità del passo ×{factor}',
       companyHold: 'Blocca il bisogno di compagnia per {minutes} min',
-      barefoot: 'Camminare scalzi costa anche energia',
+      barefoot: 'Camminare scalzi costa più energia',
       usesBoots: '{count} punti',
       usesTool: '{count} usi',
       usesThrow: { one: '{count} lancio', few: '{count} lanci', many: '{count} lanci' },
