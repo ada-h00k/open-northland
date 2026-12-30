@@ -1810,6 +1810,7 @@ export const ruGame = {
       total: 'Всего',
       categories: {
         food: 'Еда',
+        drinks: 'Напитки и специи',
         crops: 'Зерно и травы',
         raw: 'Сырьё',
         hides: 'Кожа и шерсть',

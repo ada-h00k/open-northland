@@ -1750,6 +1750,7 @@ export const itGame = {
       total: 'Totale',
       categories: {
         food: 'Cibo',
+        drinks: 'Bevande e spezie',
         crops: 'Grano ed erbe',
         raw: 'Materie prime',
         hides: 'Cuoio e lana',

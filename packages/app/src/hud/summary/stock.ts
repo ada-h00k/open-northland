@@ -9,9 +9,7 @@ import { systems } from '@open-northland/sim';
 
 export type StockGroupId =
   | 'food'
-  | 'mead'
-  | 'spice'
-  | 'beer'
+  | 'drinks'
   | 'crops'
   | 'raw'
   | 'hides'
@@ -34,9 +32,7 @@ type GoodColumns = readonly (readonly string[])[];
  */
 const GROUP_GOODS: Readonly<Record<StockGroupId, GoodColumns>> = {
   food: [['food_simple', 'food_extra']],
-  mead: [['mead']],
-  spice: [['spice']],
-  beer: [['beer']],
+  drinks: [['mead', 'spice', 'beer']],
   crops: [['wheat', 'flour', 'herb']],
   raw: [['wood', 'stone', 'mud', 'iron', 'gold', 'mushroom']],
   hides: [['leather', 'wool']],
@@ -68,16 +64,9 @@ const GROUP_GOODS: Readonly<Record<StockGroupId, GoodColumns>> = {
  *  brewed, a find from a chest. */
 const UNLISTED_GROUP: StockGroupId = 'other';
 
-/** The drinks and spices, each a counter of its own, in the order that picks a nation's one: the first it
- *  makes always shows, any other only while some is on hand. */
-const DRINK_GROUPS = ['mead', 'spice', 'beer'] as const satisfies readonly StockGroupId[];
-type DrinkGroup = (typeof DRINK_GROUPS)[number];
-
-const isDrinkGroup = (id: string): id is DrinkGroup => DRINK_GROUPS.some((each) => each === id);
-
 /** The groups of one good, which are called as the good is. */
-type SoloGroup = DrinkGroup | 'coin' | 'holy_oil';
-const SOLO_GROUPS: ReadonlySet<string> = new Set<SoloGroup>([...DRINK_GROUPS, 'coin', 'holy_oil']);
+type SoloGroup = 'coin' | 'holy_oil';
+const SOLO_GROUPS: ReadonlySet<string> = new Set<SoloGroup>(['coin', 'holy_oil']);
 export const isSoloGroup = (id: string): id is SoloGroup => SOLO_GROUPS.has(id);
 
 /** Working stock and live herds are shown by their buildings; honey runs from the hives without end, so its
@@ -100,6 +89,7 @@ export const LISTED_GOODS: ReadonlySet<string> = new Set(GROUPS.flatMap(groupGoo
 /** A counter's name: a key of the bar's own words, or the one good it counts. */
 export type StockName =
   | 'food'
+  | 'drinks'
   | 'crops'
   | 'raw'
   | 'hides'
@@ -124,9 +114,7 @@ export interface StockCounter {
 const WIDEST: readonly StockCounter[] = (
   [
     'food',
-    'mead',
-    'spice',
-    'beer',
+    'drinks',
     'crops',
     'raw',
     'building',
@@ -154,7 +142,7 @@ const JOINS: readonly Join[] = [
   { into: 'raw', takes: ['hides'], name: 'raw' },
   { into: 'equipment', takes: ['other'], name: 'belongings' },
   { into: 'raw', takes: ['building'], name: 'materials' },
-  { into: 'food', takes: ['mead', 'spice', 'beer', 'crops'], name: 'food' },
+  { into: 'food', takes: ['drinks', 'crops'], name: 'food' },
 ];
 
 function joined(layout: readonly StockCounter[], { into, takes, name }: Join): readonly StockCounter[] {
@@ -244,15 +232,4 @@ export function groupTotals(tally: StockTally): ReadonlyMap<StockGroupId, number
   return new Map(
     GROUPS.map((id) => [id, sum(groupGoods(id)) + (id === UNLISTED_GROUP ? sum(tally.unlisted) : 0)]),
   );
-}
-
-/** Whether a counter shows: every one but a drink that is neither the nation's first nor on hand. */
-export function counterShown(
-  { members }: Pick<StockCounter, 'members'>,
-  tally: Pick<StockTally, 'amounts'>,
-  made: MadeGoods,
-): boolean {
-  const [only] = members;
-  if (members.length > 1 || only === undefined || !isDrinkGroup(only)) return true;
-  return only === DRINK_GROUPS.find((drink) => made.has(drink)) || amountOf(tally, only) > 0;
 }

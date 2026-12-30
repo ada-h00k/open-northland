@@ -1731,6 +1731,7 @@ export const enGame = {
       total: 'Total',
       categories: {
         food: 'Food',
+        drinks: 'Drinks and spices',
         crops: 'Grain and herbs',
         raw: 'Raw materials',
         hides: 'Leather and wool',

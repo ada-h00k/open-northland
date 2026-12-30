@@ -9,7 +9,6 @@ import { type Shortage, type StockShortages, shortGoods } from '../../summary/sh
 import {
   amountOf,
   counterColumns,
-  counterShown,
   groupTotals,
   isSoloGroup,
   LISTED_GOODS,
@@ -381,18 +380,15 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
   const showStock = ({ model, tally, shortages, made }: NonNullable<typeof shown>): void => {
     const totals = groupTotals(tally);
     const widths = STOCK_LAYOUTS.map((counters) =>
-      counters
-        .filter((counter) => counterShown(counter, tally, made))
-        .reduce(
-          (sum, counter) =>
-            sum + stockCounterWidth(stockPictureWidth(hasOneIcon(counter)), totalOf(counter.members, totals)),
-          peopleWidth,
-        ),
+      counters.reduce(
+        (sum, counter) =>
+          sum + stockCounterWidth(stockPictureWidth(hasOneIcon(counter)), totalOf(counter.members, totals)),
+        peopleWidth,
+      ),
     );
     const fitting = fittingLayout(widths, room, layout);
     if (fitting !== layout) mountLayout(fitting);
     for (const view of views) {
-      setHidden(view.group.root, !counterShown(view.counter, tally, made));
       fillRows(view, tally, shortages, made);
       setCount(
         view.count,

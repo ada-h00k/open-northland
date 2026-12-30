@@ -1643,6 +1643,7 @@ export const chtGame = {
       total: '總計',
       categories: {
         food: '食物',
+        drinks: '飲品與香料',
         crops: '穀物與草藥',
         raw: '原料',
         hides: '皮革與羊毛',

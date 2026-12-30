@@ -1829,6 +1829,7 @@ export const deGame = {
       total: 'Gesamt',
       categories: {
         food: 'Nahrung',
+        drinks: 'Getränke und Gewürze',
         crops: 'Getreide und Kräuter',
         raw: 'Rohstoffe',
         hides: 'Leder und Wolle',

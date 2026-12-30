@@ -2,7 +2,6 @@ import type { StockCount } from '@open-northland/render';
 import { describe, expect, it } from 'vitest';
 import {
   counterColumns,
-  counterShown,
   groupTotals,
   LISTED_GOODS,
   STOCK_LAYOUTS,
@@ -63,12 +62,13 @@ describe('STOCK_LAYOUTS', () => {
   });
 });
 
-describe('counterShown', () => {
-  it('shows the nation’s own drink always and another only while some is on hand', () => {
-    const mead = { members: ['mead'] } as const;
-    const spice = { members: ['spice'] } as const;
-    const made = new Set(['mead', 'beer']);
-    expect([mead, spice].map((counter) => counterShown(counter, tallyOf({}), made))).toEqual([true, false]);
-    expect(counterShown(spice, tallyOf({ spice: 2 }), made)).toBe(true);
+describe('counterColumns', () => {
+  it('counts the nation’s own spice and another’s mead under one counter, and lists the mead only while some is on hand', () => {
+    const drinks = { members: ['drinks'] } as const;
+    const made = new Set(['spice']);
+    expect(counterColumns(drinks, tallyOf({}), made).flat()).toEqual(['spice']);
+    const looted = tallyOf({ spice: 54, mead: 1 });
+    expect(counterColumns(drinks, looted, made).flat()).toEqual(['mead', 'spice']);
+    expect(groupTotals(looted).get('drinks')).toBe(55);
   });
 });

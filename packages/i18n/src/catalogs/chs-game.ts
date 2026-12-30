@@ -1642,6 +1642,7 @@ export const chsGame = {
       total: '总计',
       categories: {
         food: '食物',
+        drinks: '饮品与香料',
         crops: '谷物与草药',
         raw: '原料',
         hides: '皮革与羊毛',

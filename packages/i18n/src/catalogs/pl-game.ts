@@ -1714,6 +1714,7 @@ export const plGame = {
       total: 'Razem',
       categories: {
         food: 'Żywność',
+        drinks: 'Napoje i przyprawy',
         crops: 'Zboże i zioła',
         raw: 'Surowce',
         hides: 'Skóry i wełna',
