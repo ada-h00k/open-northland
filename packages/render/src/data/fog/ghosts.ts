@@ -42,7 +42,7 @@ export interface SiteSignPlace {
   readonly dy?: number;
 }
 
-/** The live construction sites' foundations and signs by building ref, which a capture freezes. */
+/** The live construction sites' foundations and signs by site ref, which a capture freezes. */
 export interface LiveSites {
   plotOf(ref: number): ConstructionPlot | undefined;
   signOf(ref: number): SiteSignPlace | undefined;
@@ -132,7 +132,7 @@ function capture(
   if (kind === 'stockpile' && ghost.goodType === undefined) return null;
   const owner = (components.Owner as { player?: unknown } | undefined)?.player;
   if (typeof owner === 'number') ghost.owner = owner;
-  if (kind === 'building' && sites !== undefined) {
+  if ((kind === 'building' || kind === 'palisade') && sites !== undefined) {
     const plot = sites.plotOf(id);
     if (plot?.foundation === true) ghost.plot = plot.cells;
     const sign = sites.signOf(id);

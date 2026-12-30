@@ -142,10 +142,18 @@ export type AtlasManifest = BobAtlasManifest;
  * transparent atlas pixels are meaningless.
  */
 export interface BuildTimeSheet {
+  /** The atlas point of the sheet's first pixel, on a sheet that covers one frame alone. */
+  readonly x?: number;
+  readonly y?: number;
   readonly width: number;
   readonly height: number;
   /** The sheet's R channel, `width * height` bytes. */
   readonly values: Uint8Array;
+}
+
+/** The index in `times.values` of row `row` of `frame`, at the frame's left edge. */
+export function buildTimeRow(times: BuildTimeSheet, frame: AtlasFrame, row: number): number {
+  return (frame.y - (times.y ?? 0) + row) * times.width + frame.x - (times.x ?? 0);
 }
 
 const timedFrames = new WeakMap<BuildTimeSheet, WeakMap<AtlasFrame, boolean>>();
@@ -164,9 +172,9 @@ export function frameHasBuildTimes(times: BuildTimeSheet, frame: AtlasFrame): bo
   let timed = byFrame.get(frame);
   if (timed === undefined) {
     timed = false;
-    for (let y = frame.y; y < frame.y + frame.height && !timed; y++) {
-      const row = y * times.width;
-      for (let x = frame.x; x < frame.x + frame.width; x++) {
+    for (let y = 0; y < frame.height && !timed; y++) {
+      const row = buildTimeRow(times, frame, y);
+      for (let x = 0; x < frame.width; x++) {
         if ((times.values[row + x] ?? 0) !== 0) {
           timed = true;
           break;

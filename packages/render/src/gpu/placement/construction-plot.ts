@@ -14,8 +14,8 @@ import type { EntityBounds } from '../sprite-pool/pooled-entity.js';
 import { hashCells } from './cell-signature.js';
 
 /**
- * The ground a placed foundation occupies until its house stands: trampled earth over the building's
- * footprint (the `blocked` body cells the sim hands over), one rounded outline per contiguous region.
+ * The ground a placed foundation occupies until its house or wall piece stands: trampled earth over its
+ * footprint (the body cells the sim hands over), one rounded outline per contiguous region.
  * A vehicle's yard lays no foundation and draws no plot. A project choice: the original washes the cells
  * grey. Colours, alphas and the corner radius are tuned by eye.
  */

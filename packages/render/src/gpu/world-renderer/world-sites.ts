@@ -85,7 +85,7 @@ export class WorldSites implements LiveSites {
     return this.signById.get(ref);
   }
 
-  /** The live foundations of the buildings in sight. */
+  /** The live foundations of the houses and wall pieces in sight. */
   livePlots(fog: SiteFog | undefined): readonly ConstructionPlot[] {
     if (fog === undefined) return this.plots;
     if (this.seenPlotsOf !== this.plots || this.seenPlotsRevision !== fog.sight.revision) {

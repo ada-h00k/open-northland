@@ -66,7 +66,14 @@ const GHOST_KINDS: readonly string[] = [
   'stockpile',
   'vehicle',
 ] satisfies readonly FogGhost['kind'][];
-const SITE_STATES: readonly unknown[] = ['unclaimed', 'claimed'];
+const ROAD_SITE_STATES: readonly unknown[] = [
+  'unclaimed',
+  'claimed',
+] satisfies readonly FogGhost['roadSite'][];
+const WALL_SITE_STATES: readonly unknown[] = [
+  ...ROAD_SITE_STATES,
+  'piece' satisfies FogGhost['palisadeSite'],
+];
 const PLOT_CELL_KEYS = ['col', 'row'] as const satisfies readonly (keyof NonNullable<
   FogGhost['plot']
 >[number])[];
@@ -96,8 +103,8 @@ const GHOST_FIELDS: Readonly<Record<keyof FogGhost, (value: unknown) => boolean>
   palisadePosts: (value) =>
     Array.isArray(value) &&
     value.every((post) => isRecord(post) && Object.values(post).every(isFiniteNumber)),
-  palisadeSite: (value) => SITE_STATES.includes(value),
-  roadSite: (value) => SITE_STATES.includes(value),
+  palisadeSite: (value) => WALL_SITE_STATES.includes(value),
+  roadSite: (value) => ROAD_SITE_STATES.includes(value),
   facing: isFiniteNumber,
   player: isFiniteNumber,
   plot: (value) => Array.isArray(value) && value.every(isPlotCell),

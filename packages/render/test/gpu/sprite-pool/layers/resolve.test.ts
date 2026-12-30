@@ -216,6 +216,25 @@ describe('resolveLayers - connected palisades', () => {
     ]);
   });
 
+  it('raises a wall piece site alone, the whole piece carried for the selection outline', () => {
+    const site: DrawItem = {
+      kind: 'palisade',
+      ref: 1,
+      x: 0,
+      y: 0,
+      depth: 0,
+      gfxIndex: 691,
+      builtPct: 40,
+      palisadeSite: 'piece',
+    };
+    expect(
+      resolveLayers(sheet, site, 0)?.map((layer) => [layer.outlineOnly, layer.alpha, layer.reveal]),
+    ).toEqual([
+      [true, 0, undefined],
+      [undefined, undefined, 0.4],
+    ]);
+  });
+
   it('hides an unclaimed site and draws the ordinary work flag once a builder claims it', () => {
     const site: DrawItem = {
       kind: 'palisade',

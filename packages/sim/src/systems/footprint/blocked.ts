@@ -1,5 +1,5 @@
-import { BUILDING_KIND, type ContentSet, footprintCellDx } from '@open-northland/data';
-import { Building, Position, UnderConstruction } from '../../components/index.js';
+import { BUILDING_KIND, type ContentSet, type FootprintCell, footprintCellDx } from '@open-northland/data';
+import { Building, Palisade, Position, UnderConstruction } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { BlockOverlay } from '../../nav/block-overlay.js';
@@ -18,14 +18,14 @@ import { walkBlockMask } from './walk-block-mask.js';
 // Walk-block overlays for routing and render, over the memoized building cells and the incrementally
 // cached resource cells. Derived state, never hashed.
 
-/** One under-construction building's ground plot, for the render's construction-site decal. Cells are
- *  `(col, row)` half-cell nodes, the coords `halfCellToScreen` projects. */
+/** The ground plot of one building or wall piece under construction, for the render's construction-site
+ *  decal. Cells are `(col, row)` half-cell nodes, the coords `halfCellToScreen` projects. */
 export interface ConstructionPlot {
   readonly ref: number;
-  /** Whether the site lays a foundation: a house does, a vehicle's yard builds on the ground or water as
-   *  it lies. */
+  /** Whether the site lays a foundation: a house and a wall piece do, a vehicle's yard builds on the
+   *  ground or water as it lies. */
   readonly foundation: boolean;
-  /** The building's own node, whose sight the whole plot follows as the building's sprite does. */
+  /** The site's own node, whose sight the whole plot follows as the site's sprite does. */
   readonly anchor: { readonly col: number; readonly row: number };
   readonly cells: readonly { readonly col: number; readonly row: number }[];
 }
@@ -42,10 +42,11 @@ interface ConstructionPlotMemo {
 
 const constructionPlotMemo = new WeakMap<World, ConstructionPlotMemo>();
 
-/** The ground plots of every under-construction building: its footprint body cells translated onto world
- *  half-cell nodes, unfiltered by the grid bounds, or the bare anchor cell for a footprint-less type. The
- *  same array comes back until a site is added, finished, removed or retyped, so a per-frame reader can
- *  key on its identity. */
+/** The ground plots of every building and wall piece under construction: its footprint body cells
+ *  translated onto world half-cell nodes, unfiltered by the grid bounds, or the bare anchor cell for a
+ *  footprint-less type. A gate's plot spans its closed passage. A post of a palisade line lays none: its
+ *  site is the planted stake. The same array comes back until a site is added, finished, removed or
+ *  retyped, so a per-frame reader can key on its identity. */
 export function constructionSitePlots(world: World, content: ContentSet): readonly ConstructionPlot[] {
   const siteGeneration = world.componentGeneration(UnderConstruction);
   const buildingGeneration = world.componentGeneration(Building);
@@ -68,16 +69,12 @@ export function constructionSitePlots(world: World, content: ContentSet): readon
   for (const e of world.query(UnderConstruction, Building, Position)) {
     const b = world.get(e, Building);
     types.set(e, b.buildingType);
-    const footprint = houseFootprintOf(content, b);
-    const p = world.get(e, Position);
-    const { hx, hy } = nodeOfPosition(p.x, p.y);
-    const body = footprint !== undefined && footprint.blocked.length > 0 ? footprint.blocked : ANCHOR_ONLY;
-    plots.push({
-      ref: e,
-      foundation: buildings.get(b.buildingType)?.kind !== BUILDING_KIND.vehicle,
-      anchor: { col: hx, row: hy },
-      cells: body.map((c) => ({ col: hx + footprintCellDx(hy, c), row: hy + c.dy })),
-    });
+    const foundation = buildings.get(b.buildingType)?.kind !== BUILDING_KIND.vehicle;
+    plots.push(plotAt(world, e, foundation, houseFootprintOf(content, b)?.blocked));
+  }
+  for (const e of world.query(UnderConstruction, Palisade, Position)) {
+    const wall = world.get(e, Palisade);
+    if (wall.piece === true) plots.push(plotAt(world, e, true, wall.placementWalk));
   }
   constructionPlotMemo.set(world, {
     content,
@@ -88,6 +85,23 @@ export function constructionSitePlots(world: World, content: ContentSet): readon
     plots,
   });
   return plots;
+}
+
+function plotAt(
+  world: World,
+  site: Entity,
+  foundation: boolean,
+  body: readonly FootprintCell[] | undefined,
+): ConstructionPlot {
+  const p = world.get(site, Position);
+  const { hx, hy } = nodeOfPosition(p.x, p.y);
+  const cells = body !== undefined && body.length > 0 ? body : ANCHOR_ONLY;
+  return {
+    ref: site,
+    foundation,
+    anchor: { col: hx, row: hy },
+    cells: cells.map((c) => ({ col: hx + footprintCellDx(hy, c), row: hy + c.dy })),
+  };
 }
 
 /** One building's {@link WalkBody} on the map, or null when the type blocks nothing. */

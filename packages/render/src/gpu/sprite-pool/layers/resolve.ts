@@ -32,6 +32,7 @@ import {
 } from './layered.js';
 import { LayerBuffer, type ResolvedLayer } from './resolved-layer.js';
 import { pushVehicleLayers, pushVehicleYardSiteLayers } from './vehicle.js';
+import { wallRiseTimes } from './wall-rise.js';
 
 /** Kinds whose layers read no clock: see {@link resolvesWithoutClock}. */
 const CLOCKLESS_KINDS: ReadonlySet<DrawItem['kind']> = new Set<DrawItem['kind']>([
@@ -257,16 +258,15 @@ function pushPalisadeLayers(out: LayerBuffer, sheet: SpriteSheet, item: DrawItem
     PALISADE_POST.reset();
     if (!pushGroundedBody(PALISADE_POST, sheet, 'palisade', resolvePalisadeDraw(binding, item, item.player)))
       return false;
-    // The site casts no shadow, and rises from the bottom with its build progress like a house stage
-    // without a time sheet, the whole piece standing faint behind it so the plan reads from its first tick.
-    // Its ground contact waits for the finished piece too: a grounded body binds its whole frame, which
-    // the bottom-up crop would only shift.
+    // The piece rises over the bare earth of its plot. Its shadow and its ground contact wait for the
+    // finished piece: a grounded body binds its whole frame, which no reveal can cut.
     const reveal = clamp01((item.builtPct ?? 0) / PERCENT);
     for (const layer of PALISADE_POST.finish()) {
       if (layer.shadow === true || layer.groundFoot === 'shade' || layer.groundFoot === 'cover') continue;
       const site = sitePieceLayers(layer);
       out.push(site.outline);
-      out.push({ ...site.body, reveal });
+      const times = wallRiseTimes(layer.source, layer.frame);
+      out.push({ ...site.body, reveal, ...(times === null ? {} : { times, revealWindow: WHOLE_BUILD }) });
     }
     return true;
   }
@@ -304,18 +304,18 @@ function appendPalisadePost(
   return true;
 }
 
-/** How solid the whole piece stands behind the built part of its site. Tuned by eye: faint enough to
- *  tell the rising stone from the plan, solid enough to read against grass. */
-const SITE_OUTLINE_ALPHA = 0.4;
 const PERCENT = 100;
+/** A wall piece has one stage, which lasts the whole build. */
+const WHOLE_BUILD: readonly [number, number] = [0, PERCENT];
 const siteLayers = new WeakMap<ResolvedLayer, { body: ResolvedLayer; outline: ResolvedLayer }>();
 
-/** A piece layer as its site draws it: the body without its ground contact, and that body faint. */
+/** A piece layer as its site draws it: the body without its ground contact, and that body for the
+ *  selection outline alone, as a house site carries its finished body. */
 function sitePieceLayers(layer: ResolvedLayer): { body: ResolvedLayer; outline: ResolvedLayer } {
   let record = siteLayers.get(layer);
   if (record === undefined) {
     const { groundFoot: _foot, footStrip: _strip, ...body } = layer;
-    record = { body, outline: { ...body, alpha: SITE_OUTLINE_ALPHA } };
+    record = { body, outline: { ...body, alpha: 0, outlineOnly: true, boundsExempt: true } };
     siteLayers.set(layer, record);
   }
   return record;

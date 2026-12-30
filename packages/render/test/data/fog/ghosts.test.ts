@@ -109,6 +109,20 @@ describe('FogGhostStore', () => {
     expect(store.sites([])).toEqual([]);
   });
 
+  it('remembers a wall piece site with its foundation', () => {
+    const wall = entity(1, 5, 4, { Palisade: { gfxIndex: 3, built: 0, piece: true }, UnderConstruction: {} });
+    const cells = [{ col: 10, row: 8 }];
+    const sites: LiveSites = {
+      plotOf: (ref) => ({ ref, foundation: true, anchor: { col: 10, row: 8 }, cells }),
+      signOf: () => undefined,
+    };
+    const store = new FogGhostStore();
+    const at = (state: number, generation: number) => viewOf(new Map([[HOUSE_CELL, state]]), generation);
+    store.update(snapshotOf([wall]), at(FOG_STATE.VISIBLE, 1), undefined, undefined, sites);
+    store.update(snapshotOf([wall]), at(FOG_STATE.EXPLORED, 2), undefined, undefined, sites);
+    expect(store.sites([])).toMatchObject([{ ref: wall.id, palisadeSite: 'piece', plot: cells }]);
+  });
+
   it('never draws a memory into UNEXPLORED black, and skips staticRefs (map-object-drawn) entities', () => {
     const store = new FogGhostStore();
     const bothVisible = new Map([

@@ -16,6 +16,7 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import {
+  adminCommand,
   fx,
   ONE,
   playerCommand,
@@ -187,6 +188,24 @@ describe('wall pieces', () => {
     // A rival's piece joins nothing of the seat's.
     order(sim, PIECE, 20 - PIECE_STEP, RIVAL);
     expect(pieces(sim)).toHaveLength(2);
+  });
+
+  it('lay a plot over their body until they stand, a gate over its closed passage', () => {
+    const sim = world();
+    order(sim, PIECE, 20);
+    order(sim, GATE, 40);
+    const [wall, gate] = pieces(sim);
+    if (wall === undefined || gate === undefined) throw new Error('expected two sites');
+    const plotAt = (ref: Entity, hx: number) => ({
+      ref,
+      foundation: true,
+      anchor: { col: hx, row: ROW },
+      cells: PIECE.walk.map((cell) => ({ col: hx + cell.dx, row: ROW })),
+    });
+    expect(sim.constructionPlots()).toEqual([plotAt(wall, 20), plotAt(gate, 40)]);
+    sim.enqueue(adminCommand({ kind: 'debugCompleteConstruction', target: wall }));
+    sim.step();
+    expect(sim.constructionPlots()).toEqual([plotAt(gate, 40)]);
   });
 
   it('rise once their builder has carried in every unit of the bill', () => {

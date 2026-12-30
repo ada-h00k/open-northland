@@ -1,6 +1,6 @@
 import { CanvasSource, Rectangle, Texture, type TextureSource } from 'pixi.js';
 import { clamp } from '../../data/math.js';
-import type { AtlasFrame, BuildTimeSheet } from '../../data/sprites/index.js';
+import { type AtlasFrame, type BuildTimeSheet, buildTimeRow } from '../../data/sprites/index.js';
 import {
   type GroundColours,
   GroundedFootCache,
@@ -615,7 +615,7 @@ function bakeRevealCanvas(
     if (img === null) return null;
     const data = img.data;
     for (let y = 0; y < frame.height; y++) {
-      const sheetRow = (frame.y + y) * times.width + frame.x;
+      const sheetRow = buildTimeRow(times, frame, y);
       const localRow = y * frame.width;
       for (let x = 0; x < frame.width; x++) {
         if ((times.values[sheetRow + x] ?? 0) > threshold) data[(localRow + x) * 4 + 3] = 0;

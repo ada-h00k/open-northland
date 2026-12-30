@@ -4,6 +4,7 @@ export {
   type AtlasManifest,
   atlasExtentOf,
   type BuildTimeSheet,
+  buildTimeRow,
   frameHasBuildTimes,
   indexAtlasFrames,
   lookupFrame,
