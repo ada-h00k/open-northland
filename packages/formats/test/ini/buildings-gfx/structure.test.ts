@@ -183,21 +183,29 @@ LogicConstructionGoods 0 5 5 2 24 24
 });
 
 describe('extractHouseRecordLevels posts', () => {
-  it("reads each level's own count of a job, the first line of a job winning, and leaves a bad line out", () => {
-    const [lower, upper] = extractHouseRecordLevels(
+  const tower = (...lines: string[]) =>
+    extractHouseRecordLevels(
       parseIniSections(`[GfxHouse]
 EditName "viking tower"
 LogicTribeType 1
 LogicType 0 40
 LogicType 1 41
-LogicWorker 0 41 3
-LogicWorker 0 41 9
-LogicWorker 0 24
-LogicWorker 1 41 6
+${lines.join('\n')}
 `),
     );
+
+  it("reads each level's own count of a job", () => {
+    const [lower, upper] = tower('LogicWorker 0 41 3', 'LogicWorker 1 41 6');
     expect([...(lower?.posts ?? [])]).toEqual([[0, new Map([[41, 3]])]]);
     expect([...(upper?.posts ?? [])]).toEqual([[1, new Map([[41, 6]])]]);
+  });
+
+  it.each([
+    ['without a count', ['LogicWorker 0 41']],
+    ['of a level the record lacks', ['LogicWorker 2 41 3']],
+    ['counting a job again', ['LogicWorker 0 41 3', 'LogicWorker 0 41 9']],
+  ])('refuses a line %s', (_, lines) => {
+    expect(() => tower(...lines)).toThrow('viking tower');
   });
 });
 

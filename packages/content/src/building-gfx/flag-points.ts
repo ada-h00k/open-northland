@@ -2,8 +2,8 @@ import type { ErasedRegion, FiringPostLookup } from '@open-northland/render';
 import {
   atLevel,
   GARRISON_FINIALS,
+  GARRISON_FLAG_CUTS,
   PLACED_GARRISON_MASTS,
-  type PlacedGarrisonMast,
   TOWER_FIRING_POSTS,
 } from '../catalog/building-tweaks.js';
 import type { BuildingFlagPointRow, ContentIr } from '../ir/rows.js';
@@ -29,7 +29,7 @@ export interface BuildingSignAnchors {
 }
 
 /** A flag-point row, or a garrison mast the catalog places where the record authors none. */
-type MastRow = Pick<BuildingFlagPointRow, 'x' | 'y' | 'level'> & Pick<PlacedGarrisonMast, 'behindFrom'>;
+type MastRow = Pick<BuildingFlagPointRow, 'x' | 'y' | 'level'>;
 
 /** A look's sign anchors at a house's `Building.level`; an undefined or out-of-range level takes the last
  *  stage, as the body does. */
@@ -59,11 +59,13 @@ export function lookSignAnchors(
     const masts = ofRecord(ir?.buildingSoldierFlagPoints);
     const placed = PLACED_GARRISON_MASTS.get(source.record.editName);
     const finials = GARRISON_FINIALS.get(source.record.editName);
+    const cuts = GARRISON_FLAG_CUTS.get(source.record.editName);
     return source.stageLevels.map((level): BuildingSignAnchors => {
       const flagPoint = pointAt(flags, level);
       const mast: MastRow | undefined =
         pointAt(masts, level) ?? (placed === undefined ? undefined : { ...placed, level });
       const replaces = atLevel(finials, level);
+      const behindFrom = atLevel(cuts, level);
       return {
         ...(flagPoint !== undefined ? { flagPoint: { x: flagPoint.x, y: flagPoint.y } } : {}),
         ...(mast !== undefined
@@ -71,7 +73,7 @@ export function lookSignAnchors(
               mastPoint: {
                 x: mast.x,
                 y: mast.y,
-                ...(mast.behindFrom !== undefined ? { behindFrom: mast.behindFrom } : {}),
+                ...(behindFrom !== undefined ? { behindFrom } : {}),
                 ...(replaces !== undefined ? { replaces } : {}),
               },
             }

@@ -686,9 +686,12 @@ function checkBuildingLooks(set: ContentSet, { goodIds, buildingIds, tribeIds }:
     for (const c of look.construction ?? []) {
       if (!goodIds.has(c.goodType)) errors.push(`${name} construction needs unknown goodType ${c.goodType}`);
     }
-    const posts = types.get(look.typeId)?.workers ?? [];
-    if (look.workers !== undefined && postTrades(look.workers) !== postTrades(posts))
+    const type = types.get(look.typeId);
+    if (look.workers !== undefined && postTrades(look.workers) !== postTrades(type?.workers ?? []))
       errors.push(`${name} posts other trades than its type`);
+    // A workshop's batches read the type's posts, so a look with more would hire hands that never work.
+    if (look.workers !== undefined && (type?.recipes.length ?? 0) > 0)
+      errors.push(`${name} counts the posts of a workshop itself`);
     const { tribeId, editName } = look.record;
     for (const level of look.stageLevels) {
       if (!drawn.has(drawKey(tribeId, editName, level, look.typeId)))

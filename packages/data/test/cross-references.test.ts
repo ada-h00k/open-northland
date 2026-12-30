@@ -527,6 +527,25 @@ describe('validateCrossReferences', () => {
       error: /building look viking\/1 posts other trades than its type/,
     },
     {
+      name: 'a look counting the posts of a workshop itself',
+      overrides: {
+        ...BUILDING_LOOK_ROWS,
+        goods: [{ typeId: 1, id: 'wood' }],
+        jobs: [{ typeId: 1, id: 'smith' }],
+        buildings: [
+          {
+            typeId: 1,
+            id: 'hut',
+            kind: 'workplace',
+            workers: [{ jobType: 1, count: 3 }],
+            recipes: [{ inputs: [], outputs: [{ goodType: 1, amount: 1 }] }],
+          },
+        ],
+        buildingLooks: [{ ...BUILDING_LOOK, workers: [{ jobType: 1, count: 4 }] }],
+      },
+      error: /building look viking\/1 counts the posts of a workshop itself/,
+    },
+    {
       name: 'a look whose record does not draw its type at one of its stages',
       overrides: { buildingLooks: [{ ...BUILDING_LOOK, stageLevels: [0, 1] }], ...BUILDING_LOOK_ROWS },
       error: /building look viking\/1: record "viking hut" of tribe 1 does not draw it at level 1/,

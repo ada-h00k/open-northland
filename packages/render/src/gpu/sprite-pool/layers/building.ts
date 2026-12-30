@@ -157,12 +157,19 @@ export function pushBuildingExtras(out: LayerBuffer, sheet: SpriteSheet, item: D
   }
 }
 
-/** Whether a next-tier body rises over an upgrading building's old one, which it may not cover exactly. */
+/** Whether a next-tier body is drawn rising over an upgrading building's old one, which it may not cover exactly. */
 function raisesNextBody(sheet: SpriteSheet, item: DrawItem): boolean {
-  return (
-    raisesUpgradeRows(sheet.bindings.building, item) ||
-    resolveUpgradeConstructionDraws(sheet.bindings.building, item) !== null
-  );
+  const binding = sheet.bindings.building;
+  const byRows = raisesUpgradeRows(binding, item);
+  const stack = byRows ? resolveUpgradeDraws(binding, item) : resolveUpgradeConstructionDraws(binding, item);
+  if (stack === null) return false;
+  const { finishedKeys } = buildingArtOf(sheet);
+  for (const draw of stack) {
+    // The upgrade rows hold bodies alone, a construction stack its foundation and timber too.
+    if (!byRows && !finishedKeys.has(bobKey(draw))) continue;
+    if (drawsStage(layeredLayerFor(sheet, 'building', draw), draw, finishedKeys)) return true;
+  }
+  return false;
 }
 
 function fadingLayerFor(of: ResolvedLayer): ResolvedLayer {

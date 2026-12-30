@@ -12,6 +12,8 @@ const PERCENT = 100;
 /** A wall graphic's states and its pool: what the world reads its look by. */
 interface WallLook {
   readonly states: number;
+  /** A stone piece stands whole at every strength: its lowest state is its building site. */
+  readonly whole: boolean;
   readonly scale: number;
   readonly highest: number;
 }
@@ -22,6 +24,7 @@ interface WallLook {
  * graphic's states from the highest in equal shares.
  */
 export function wallStateLevel(look: WallLook, level: number): number {
+  if (look.whole) return look.states;
   const hitpoints = Math.max(1, wallLevelHitpoints(level, look.scale));
   const max = wallLevelHitpoints(look.highest, look.scale);
   if (hitpoints >= max || look.states <= 0) return look.states;
@@ -46,6 +49,7 @@ export function withWallLooks<Loaded>(
     if (row === undefined || gfx.editName === undefined || looks.has(gfx.editName)) continue;
     looks.set(gfx.editName, {
       states: gfx.frames?.length ?? 0,
+      whole: row.material === 'stone',
       scale: scales.get(gfx.index) ?? 1,
       highest: row.maxValency,
     });

@@ -27,12 +27,10 @@ export function workerIconOffset(buildingId?: string): FootprintCell {
   );
 }
 
-/** A garrison mast's foot in bob-anchor px (+y down), and the height from which down the flag draws
- *  behind the tower's body, so the parts of the roof in front of the pole cover it. */
+/** A garrison mast's foot in bob-anchor px (+y down). */
 export interface PlacedGarrisonMast {
   readonly x: number;
   readonly y: number;
-  readonly behindFrom?: number;
 }
 
 /**
@@ -41,9 +39,8 @@ export interface PlacedGarrisonMast {
  * placed on each drawn roof by eye.
  */
 export const PLACED_GARRISON_MASTS: ReadonlyMap<string, PlacedGarrisonMast> = new Map([
-  // Standing behind the front merlons, whose tops the cut follows, so the pole rises from them and the
-  // cloth's lower corner tucks behind the side merlons.
-  ['byzantine tower', { x: 10, y: -212, behindFrom: -209 }],
+  // Behind the front merlons.
+  ['byzantine tower', { x: 10, y: -212 }],
   // On the spire's tip, in front of the crescent.
   ['saracen tower', { x: 29, y: -267 }],
   // The middle of the flat wooden roof.
@@ -57,6 +54,22 @@ type PerLevel<T> = readonly T[];
 export function atLevel<T>(values: PerLevel<T> | undefined, level: number): T | undefined {
   return values?.[Math.min(level, values.length - 1)];
 }
+
+/** The tops of the front merlons of the byzantine stone tower. */
+const BYZANTINE_MERLONS = -209;
+
+/**
+ * The height from which down a garrison's flag draws behind the tower's body, keyed by the record's
+ * `EditName`, in bob-anchor px like the masts, for the roofs that have parts in front of the pole: the pole
+ * rises from the byzantine merlons and the cloth's lower corner tucks behind the side ones. By eye.
+ */
+export const GARRISON_FLAG_CUTS: ReadonlyMap<string, PerLevel<number | undefined>> = new Map<
+  string,
+  PerLevel<number | undefined>
+>([
+  ['byzantine tower', [BYZANTINE_MERLONS]],
+  ['byzantine tower open_northland', [undefined, BYZANTINE_MERLONS, undefined]],
+]);
 
 const FRANK_BATTLEMENTS: FiringPost = { x: -5, y: -212, halfWidth: 50 };
 const EGYPT_PLATFORM: FiringPost = { x: 0, y: -195, halfWidth: 50 };

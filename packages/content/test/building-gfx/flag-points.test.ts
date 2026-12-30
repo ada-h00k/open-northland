@@ -86,7 +86,31 @@ describe('lookSignAnchors', () => {
     const masts = lookSignAnchors(ir, looks);
     expect(masts(0, 0).mastPoint?.replaces).toBeUndefined();
     expect(masts(1, 1).mastPoint?.replaces).toEqual(GARRISON_FINIALS.get('frank tower')?.[0]);
+  });
+
+  it("fires from each level's own post and tucks the flag behind the merlons of the one that has them", () => {
+    const BYZANTINE = 3;
+    const LEVELS = [40, 41, 69];
+    const record = { tribeId: BYZANTINE, editName: 'byzantine tower open_northland' };
+    const looks = LEVELS.map((typeId, level) => ({ typeId, record, stageLevels: [level], level }));
+    const ir = {
+      buildingSoldierFlagPoints: LEVELS.map((typeId, level) => ({
+        ...record,
+        typeId,
+        level,
+        x: 10,
+        y: -212,
+      })),
+    };
     const posts = firingPostLookup(looks);
-    expect([posts(0), posts(1)]).toEqual(TOWER_FIRING_POSTS.get(record.editName));
+    const authored = TOWER_FIRING_POSTS.get(record.editName);
+    expect(new Set(authored).size).toBe(LEVELS.length);
+    expect(LEVELS.map((_, look) => posts(look))).toEqual(authored);
+    const masts = lookSignAnchors(ir, looks);
+    expect(LEVELS.map((_, level) => masts(level, level).mastPoint?.behindFrom)).toEqual([
+      undefined,
+      -209,
+      undefined,
+    ]);
   });
 });

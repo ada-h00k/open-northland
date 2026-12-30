@@ -193,13 +193,15 @@ function hitpointsLine(values: readonly string[]): { sizeIdx: number; hitpoints:
 }
 
 /** One `LogicWorker <sizeIdx> <jobType> <count>` line, a key of the pack's own: how many of the building
- *  type's posts of that job the house has as this record. Undefined for a malformed line. */
+ *  type's posts of that job the house has as this record. Whole or an error: a line read past would leave the
+ *  house with its type's posts. */
 function workerLine(
   values: readonly string[],
-): { sizeIdx: number; jobType: number; count: number } | undefined {
-  const [sizeIdx, jobType, count] = values.slice(0, 3).map((value) => Number.parseInt(value, 10));
-  if (sizeIdx === undefined || jobType === undefined || count === undefined) return undefined;
-  if ([sizeIdx, jobType, count].some((value) => Number.isNaN(value) || value < 0)) return undefined;
+  editName: string,
+): { sizeIdx: number; jobType: number; count: number } {
+  const line = values.join(' ');
+  if (!/^\d+ \d+ \d+$/.test(line)) throw new Error(`ini: bad \`LogicWorker ${line}\` line of "${editName}"`);
+  const [sizeIdx = 0, jobType = 0, count = 0] = values.map(Number);
   return { sizeIdx, jobType, count };
 }
 
@@ -219,8 +221,7 @@ export interface HouseRecordLevels {
 /**
  * Extracts every named house record's own footprint, hitpoints, cost and post counts per building type and
  * size level, one entry per `(tribe, EditName, typeId)`. The first record of a repeated name and a level's
- * first valid `logichitpoints`, first `LogicConstructionGoods` and a job's first `LogicWorker` line win, as
- * the per-tribe tables rank them. The
+ * first valid `logichitpoints` and first `LogicConstructionGoods` win, as the per-tribe tables rank them. The
  * family body and reserved zone are the record's own, not widened over an upgrade chain.
  */
 export function extractHouseRecordLevels(sections: readonly RuleSection[]): HouseRecordLevels[] {
@@ -275,12 +276,19 @@ export function extractHouseRecordLevels(sections: readonly RuleSection[]): Hous
       if (!construction.has(sizeIdx)) construction.set(sizeIdx, constructionGoods(p.values));
     }
     for (const p of findProps(rec, 'LogicWorker')) {
-      const line = workerLine(p.values);
-      const typeId = line === undefined ? undefined : typeByLevel.get(line.sizeIdx);
-      if (line === undefined || typeId === undefined) continue;
+      const line = workerLine(p.values, editName);
+      const typeId = typeByLevel.get(line.sizeIdx);
+      if (typeId === undefined)
+        throw new Error(
+          `ini: \`LogicWorker\` counts posts of level ${line.sizeIdx}, which "${editName}" lacks`,
+        );
       const { posts } = entry(tribeType, editName, typeId);
       const counts = posts.get(line.sizeIdx) ?? new Map<number, number>();
-      if (!counts.has(line.jobType)) counts.set(line.jobType, line.count);
+      if ((counts.get(line.jobType) ?? line.count) !== line.count)
+        throw new Error(
+          `ini: "${editName}" counts the posts of job ${line.jobType} twice at level ${line.sizeIdx}`,
+        );
+      counts.set(line.jobType, line.count);
       posts.set(line.sizeIdx, counts);
     }
   }

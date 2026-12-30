@@ -471,6 +471,33 @@ describe('resolveLayers - construction reveal: per-pixel with time data, crop fa
       [85, true],
     ]);
   });
+
+  it('fades the old body only behind a next body that is drawn rising', () => {
+    const upgrading = (sheetTimes: typeof times | undefined): SpriteSheet => ({
+      ...sheetWith(sheetTimes),
+      bindings: {
+        settler: 1,
+        resource: 1,
+        building: lookBinding(
+          {
+            [HOUSE_LOOK]: { body: { layer: 'houses', bob: 70 }, upgrades: { [NEXT_TIER]: NEXT_LOOK } },
+            [NEXT_LOOK]: {
+              body: { layer: 'houses', bob: 85 },
+              construction: [[{ layer: 'houses', bob: 85, fromPct: 0, toPct: 100 }]],
+            },
+          },
+          { default: 70 },
+        ),
+      },
+    });
+    const { builtPct: _, ...built } = site;
+    const fades = (sheetTimes: typeof times | undefined) =>
+      resolveLayers(upgrading(sheetTimes), { ...built, upgradePct: 99, upgradeTypeId: NEXT_TIER }, 0)?.some(
+        (layer) => layer.fadeOutFromPct !== undefined,
+      );
+    expect(fades(times)).toBe(true);
+    expect(fades(undefined)).toBe(false);
+  });
 });
 
 describe('resolveLayers - a human character casts its body twin silhouette', () => {
