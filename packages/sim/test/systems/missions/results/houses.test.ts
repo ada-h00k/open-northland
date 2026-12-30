@@ -188,6 +188,41 @@ describe('SetHouseExtensionLevel', () => {
     expect(sim.world.get(house(sim), Building)).toMatchObject({ buildingType: HUT, level: 0 });
   });
 
+  it('keeps an original house on its own line beside the new house its nation builds', () => {
+    const OLD_HUT = 'old hut';
+    const base = houseContent();
+    const old = [HUT, HUT_LARGE].map((typeId) => {
+      const look = base.buildingLooks.find((row) => row.typeId === typeId && row.record.tribeId === VIKING);
+      if (look === undefined) throw new Error('the fixture has no hut look');
+      return { ...look, variant: 'original', mapOnly: true, record: { ...look.record, editName: OLD_HUT } };
+    });
+    const content = parseContentSet({
+      ...base,
+      buildingLooks: [...base.buildingLooks, ...old],
+      buildingBobs: [
+        ...base.buildingBobs,
+        ...old.map((look) => ({
+          tribeId: VIKING,
+          typeId: look.typeId,
+          level: look.stageLevels[0] ?? 0,
+          bmd: 'hut',
+          paletteName: 'house01',
+          editName: OLD_HUT,
+          bobId: 0,
+        })),
+      ],
+    });
+    const recordAt = (level: number, look: number): string | undefined => {
+      const sim = firingSim([extend(level)], content);
+      sim.enqueueSetup({ kind: 'placeBuilding', look, x: POINT.hx, y: POINT.hy, force: true, missionId: ID });
+      sim.run(LOAD_PASS);
+      return sim.content.buildingLooks[sim.world.get(house(sim), Building).look]?.record.editName;
+    };
+    const [oldHut, oldLargeHut] = [base.buildingLooks.length, base.buildingLooks.length + 1];
+    expect(recordAt(1, oldHut)).toBe(OLD_HUT);
+    expect(recordAt(0, oldLargeHut)).toBe(OLD_HUT);
+  });
+
   it('keeps a wonder on its one type and moves it to the level its record draws', () => {
     const sim = firingSim(
       [setHouse(wonderContent(), WONDER), extend(1), extend(WONDER_TOP)],

@@ -25,7 +25,7 @@ import type { Component, Entity, World } from '../../ecs/world.js';
 import { ownedBuildings } from '../ai-shared/seat-roster.js';
 import type { ContentContext } from '../context.js';
 import { houseNationOf } from '../readviews/house.js';
-import { keepsHouseType, towerInPlaceOf } from '../readviews/nation-towers.js';
+import { keepsHouseType, levelUnderOwn, towerInPlaceOf } from '../readviews/nation-towers.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { aliveTribeJobs } from './alive-jobs.js';
 import { type HouseWorksProgress, seatWorksProgress } from './house-works.js';
@@ -450,7 +450,8 @@ export function jobAwaitsDiscovery(ctx: ContentContext, tribe: number, jobType: 
 /** A script's `Allow*` overrides authored bans; otherwise the map's permission table, then the tribe's
  *  initial allow table, is authoritative. `Enable*` never lifts a ban (reading: the original
  *  requires the allowed flag beside the enabled one). A tower a nation raises in an original one's place
- *  follows the lines for that one where the map names none for it ({@link towerInPlaceOf}, our rule). */
+ *  follows the lines for that one where the map names none for it ({@link towerInPlaceOf}, our rule), and a
+ *  level it alone has a ban of the level under it ({@link levelUnderOwn}, our rule). */
 export function typeAllowed(
   world: World,
   ctx: ContentContext,
@@ -496,9 +497,12 @@ function typeVerdict(
   kind: UnlockKind,
   typeId: number,
 ): boolean {
+  const own = mapLine(world, owner, tribe, kind, typeId);
+  if (own !== undefined) return own;
   const original = kind === 'house' ? towerInPlaceOf(ctx.content, tribe, typeId) : undefined;
+  const under = kind === 'house' ? levelUnderOwn(ctx.content, tribe, typeId) : undefined;
+  if (under !== undefined && mapLine(world, owner, tribe, kind, under) === false) return false;
   return (
-    mapLine(world, owner, tribe, kind, typeId) ??
     (original === undefined ? undefined : mapLine(world, owner, tribe, kind, original)) ??
     contentIndex(ctx.content).tribes.get(tribe)?.permissions?.[kind].includes(typeId) ??
     true

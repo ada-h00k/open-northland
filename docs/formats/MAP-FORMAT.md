@@ -1326,6 +1326,8 @@ MISSIONS.md's goal and result tables give.
     the lowest original tower, `allowHouseType` and `discoverHouseType` for it speak for the nation's own as
     well, unless a line names that one. `highlightBuilding` marks the one the seat is offered. A line that
     places a building places the one it names.
+51. **A level one nation alone has** above the levels all share (a third smithy, a second mint). A ban of the
+    level under it bans it as well, unless a line names it.
 
 ### Computer seats
 

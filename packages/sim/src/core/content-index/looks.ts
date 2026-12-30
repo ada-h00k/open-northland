@@ -128,16 +128,21 @@ export function looksBelow(
   return lowerTypes.map((typeId) => {
     const all = tables.pairs.get(look.set)?.get(typeId) ?? NO_LOOKS;
     const pair = look.mapOnly ? all : all.filter((other) => !other.mapOnly);
-    const { record, variant } = at;
-    const below =
-      pair.find(
-        (other) => other.record.tribeId === record.tribeId && other.record.editName === record.editName,
-      ) ??
-      (variant === undefined ? undefined : pair.find((other) => other.variant === variant)) ??
-      (look.mapOnly ? undefined : defaultLook(pair));
+    const below = sameLineLook(pair, at) ?? (look.mapOnly ? undefined : defaultLook(pair));
     at = below ?? at;
     return below;
   });
+}
+
+/** The look of `pair` that goes on with `at`'s house on a lower tier: the one its own house record draws, else
+ *  the one of its variant. */
+function sameLineLook(pair: readonly LookEntry[], at: LookEntry): LookEntry | undefined {
+  const { record, variant } = at;
+  return (
+    pair.find(
+      (other) => other.record.tribeId === record.tribeId && other.record.editName === record.editName,
+    ) ?? (variant === undefined ? undefined : pair.find((other) => other.variant === variant))
+  );
 }
 
 /** The look of row `id`; undefined for an id the content has no row for. */
@@ -203,13 +208,15 @@ export function upgradedLook(tables: LookTables, look: LookEntry, targetType: nu
 }
 
 /** The look a building of `look` stands as once it is of `typeId`: its {@link upgradedLook} for a tier
- *  at or above its own, else the default look of its set's pair for the type, else of the first shared
- *  set holding it. */
+ *  at or above its own, else its own house's look of the type ({@link sameLineLook}), else the default look of
+ *  its set's pair for the type, else of the first shared set holding it. */
 export function lookOfType(tables: LookTables, look: LookEntry, typeId: number): LookEntry | undefined {
   const upgraded = upgradedLook(tables, look, typeId);
   if (upgraded !== undefined) return upgraded;
   const pair = tables.pairs.get(look.set)?.get(typeId);
-  return pair !== undefined ? defaultLook(pair) : sharedLook(tables, typeId);
+  if (pair === undefined) return sharedLook(tables, typeId);
+  const own = sameLineLook(pair, look);
+  return own !== undefined && (look.mapOnly || !own.mapOnly) ? own : defaultLook(pair);
 }
 
 /** The default look of `look`'s own `(set, typeId)` pair: what a seat raises in its place. */

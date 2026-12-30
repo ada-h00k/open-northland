@@ -67,6 +67,24 @@ export function towerInPlaceOf(content: ContentSet, nation: number, typeId: numb
   return raised.some((type) => type.typeId === typeId) ? kept[0]?.typeId : undefined;
 }
 
+/** The level under `typeId` where `nation` alone has a look of `typeId` and others have one of the level under it:
+ *  a map written for the shared levels bans the nation's own one with the level it rises from. Undefined for any
+ *  other type or nation. */
+export function levelUnderOwn(content: ContentSet, nation: number, typeId: number): number | undefined {
+  const index = contentIndex(content);
+  const below = index.buildingLevelBelow.get(typeId);
+  if (below === undefined) return undefined;
+  let own = false;
+  let shared = false;
+  for (const look of index.looks.byId) {
+    if (look.typeId === below && look.nation !== nation) shared = true;
+    if (look.typeId !== typeId) continue;
+    if (look.nation !== nation) return undefined;
+    own = true;
+  }
+  return own && shared ? below : undefined;
+}
+
 /** The lowest tower `nation` raises where a map names `typeId`, a tower it only keeps; undefined for any other
  *  type or nation. */
 export function towerInsteadOf(content: ContentSet, nation: number, typeId: number): number | undefined {

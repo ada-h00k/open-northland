@@ -11,10 +11,13 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { playerCommand, Simulation } from '../../../src/index.js';
 import { ownedBuildings } from '../../../src/systems/ai-shared/seat-roster.js';
 import { placing } from '../../fixtures/buildings.js';
+import { withLooks } from '../../fixtures/content/looks.js';
 import {
   LOWER_TOWER_TYPE,
   SINGLE_TOWER_TYPE,
   singleTowerContent,
+  TOP_TOWER_TYPE,
+  topTowerContent,
   UPPER_TOWER_JOB,
   UPPER_TOWER_TYPE,
 } from '../../fixtures/single-tower.js';
@@ -171,5 +174,53 @@ describe('a house its nation only keeps', () => {
     sim.step();
     expect(sim.unlockStatus('house', UPPER_TOWER_TYPE, VIKING, SEAT).upgradeOnly).toBeUndefined();
     expect(upgraded(sim, tower)).toBe(false);
+  });
+});
+
+describe('a level one nation alone has', () => {
+  const FRANK = 2;
+  const base = topTowerContent();
+  const content = parseContentSet(
+    withLooks({
+      ...base,
+      tribes: [
+        ...base.tribes,
+        {
+          typeId: FRANK,
+          id: 'frank',
+          kind: 'civilization',
+          permissions: { job: [], good: [], house: [LOWER_TOWER_TYPE, UPPER_TOWER_TYPE] },
+        },
+      ],
+      buildings: base.buildings.map((b) => ({
+        ...b,
+        nations: b.typeId === TOP_TOWER_TYPE ? [VIKING] : [VIKING, FRANK],
+      })),
+    }),
+  );
+  /** Whether the seat may build each level of the tower on a map with these lines. */
+  const mayBuild = (lines: Readonly<Record<number, boolean>>) => {
+    const sim = new Simulation({ seed: 1, content, map: grassNodeMap(64, 32) });
+    for (const [typeId, allowed] of Object.entries(lines))
+      setMapPermission(sim.world, {
+        player: SEAT,
+        tribe: VIKING,
+        kind: 'house',
+        typeId: Number(typeId),
+        allowed,
+      });
+    return [LOWER_TOWER_TYPE, UPPER_TOWER_TYPE, TOP_TOWER_TYPE].map(
+      (type) => sim.unlockStatus('house', type, VIKING, SEAT).allowed,
+    );
+  };
+
+  it('is banned with the shared level it rises from, unless the map names it', () => {
+    expect(mayBuild({})).toEqual([true, true, true]);
+    expect(mayBuild({ [UPPER_TOWER_TYPE]: false })).toEqual([true, false, false]);
+    expect(mayBuild({ [UPPER_TOWER_TYPE]: false, [TOP_TOWER_TYPE]: true })).toEqual([true, false, true]);
+  });
+
+  it('leaves the shared levels their own lines', () => {
+    expect(mayBuild({ [LOWER_TOWER_TYPE]: false })).toEqual([false, true, true]);
   });
 });
