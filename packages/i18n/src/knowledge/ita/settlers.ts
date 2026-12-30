@@ -57,7 +57,8 @@ export const SETTLERS: ArticleGroup = {
           table: {
             head: ['Che cosa fa', 'Energia al minuto', 'Resistenza al minuto'],
             rows: [
-              ['Sta fermo o cammina', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Sta fermo', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Cammina', '{{walk.energyPct}}%', '{{need.staminaMinutePct}}%'],
               ['Lavora, uguale in ogni mestiere', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
               [
                 'Combatte: ogni colpo e tiro, anche il tiro del cacciatore',
@@ -66,7 +67,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1, 2],
-            foot: 'È la perdita intera, compreso il calo col tempo. Un carico non aggiunge nulla finché il colono porta le [[good:shoes|Scarpe]]. Scalzo perde più energia al minuto: il {{barefoot.roadPct}}% su strada, il {{barefoot.landPct}}% su terreno normale e il {{barefoot.roughPct}}% su sabbia, montagne e neve, e sotto carico il {{barefoot.roadLadenPct}}%, il {{barefoot.landLadenPct}}% e il {{barefoot.roughLadenPct}}%.',
+            foot: 'È la perdita intera, compreso il calo col tempo. Un carico non aggiunge nulla finché il colono porta le [[good:shoes|Scarpe]]. Scalzo perde più energia al minuto: il {{barefoot.roadPct}}% su strada, il {{barefoot.landPct}}% su terreno normale e il {{barefoot.roughPct}}% su sabbia, montagne e neve, e sotto carico il {{barefoot.roadLadenPct}}%, il {{barefoot.landLadenPct}}% e il {{barefoot.roughLadenPct}}%. Le donne non portano scarpe e camminando perdono quanto da ferme: il {{need.energyMinutePct}}%.',
           },
         },
         {

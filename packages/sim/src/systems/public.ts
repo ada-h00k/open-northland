@@ -197,6 +197,7 @@ export {
   needLevel,
   needLevels,
   reliefDrinkPct,
+  WALK_DRAIN_TENTHS_PER_MINUTE,
 } from './lifecycle/needs/index.js';
 export {
   NEAR_DEATH_PER_MILLE,

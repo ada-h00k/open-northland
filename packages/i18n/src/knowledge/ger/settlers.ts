@@ -57,7 +57,8 @@ export const SETTLERS: ArticleGroup = {
           table: {
             head: ['Was er tut', 'Energie pro Minute', 'Kondition pro Minute'],
             rows: [
-              ['Steht oder geht', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Steht', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Geht', '{{walk.energyPct}}%', '{{need.staminaMinutePct}}%'],
               ['Arbeitet, in jedem Beruf gleich viel', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
               [
                 'Kämpft: jeder Hieb und Schuss, auch der Schuss des Jägers',
@@ -66,7 +67,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1, 2],
-            foot: 'Das ist der ganze Verlust, das Sinken mit der Zeit inbegriffen. Eine Last kostet nichts zusätzlich, solange der Siedler [[good:shoes|Schuhe]] trägt. Barfuß verliert er pro Minute mehr Energie: {{barefoot.roadPct}}% auf der Straße, {{barefoot.landPct}}% auf normalem Boden und {{barefoot.roughPct}}% auf Sand, im Gebirge und auf Schnee, mit Last {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% und {{barefoot.roughLadenPct}}%.',
+            foot: 'Das ist der ganze Verlust, das Sinken mit der Zeit inbegriffen. Eine Last kostet nichts zusätzlich, solange der Siedler [[good:shoes|Schuhe]] trägt. Barfuß verliert er pro Minute mehr Energie: {{barefoot.roadPct}}% auf der Straße, {{barefoot.landPct}}% auf normalem Boden und {{barefoot.roughPct}}% auf Sand, im Gebirge und auf Schnee, mit Last {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% und {{barefoot.roughLadenPct}}%. Frauen tragen keine Schuhe und verlieren beim Gehen so viel wie im Stehen: {{need.energyMinutePct}}%.',
           },
         },
         {

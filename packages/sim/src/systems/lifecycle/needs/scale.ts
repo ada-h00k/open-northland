@@ -11,11 +11,11 @@ import { type Fixed, fx, ONE } from '../../../core/fixed.js';
 export const NEED_RESERVE_UNITS = 10000;
 
 /**
- * The percent of a bar a game minute takes, standing and walking alike. Our balance: an army that stands idle
- * still costs food, and a fighter eats as a civilian does, or changing his trade between fights would save
- * it. The original drains each bar at one unit a tick, 7.2%.
+ * The percent of a bar a game minute takes, a man standing still included. Our balance: an army that stands
+ * idle still costs food, and a fighter eats as a civilian does, or changing his trade between fights would
+ * save it. The original drains each bar at one unit a tick, 7.2%.
  */
-export const NEED_DRAIN_PCT_PER_MINUTE = { hunger: 10, fatigue: 7, enjoyment: 10 } as const;
+export const NEED_DRAIN_PCT_PER_MINUTE = { hunger: 9, fatigue: 7, enjoyment: 10 } as const;
 
 /** A bar the passing time drains. */
 export type DrainedBar = keyof typeof NEED_DRAIN_PCT_PER_MINUTE;

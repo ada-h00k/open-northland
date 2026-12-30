@@ -51,7 +51,8 @@ export const SETTLERS: ArticleGroup = {
           table: {
             head: ['Co robi', 'Energia na minutę', 'Wytrzymałość na minutę'],
             rows: [
-              ['Stoi albo idzie', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Stoi', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Idzie', '{{walk.energyPct}}%', '{{need.staminaMinutePct}}%'],
               ['Pracuje, w każdym zawodzie tyle samo', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
               [
                 'Walczy: każdy cios i strzał, także strzał myśliwego',
@@ -60,7 +61,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1, 2],
-            foot: 'To cały spadek, razem z tym z upływu czasu. Ładunek w ręku nic nie dodaje, gdy osadnik ma [[good:shoes|Buty]]. Boso traci co minutę więcej Energii: {{barefoot.roadPct}}% na drodze, {{barefoot.landPct}}% na zwykłym terenie i {{barefoot.roughPct}}% na piasku, w górach i na śniegu, a z ładunkiem {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% i {{barefoot.roughLadenPct}}%.',
+            foot: 'To cały spadek, razem z tym z upływu czasu. Ładunek w ręku nic nie dodaje, gdy osadnik ma [[good:shoes|Buty]]. Boso traci co minutę więcej Energii: {{barefoot.roadPct}}% na drodze, {{barefoot.landPct}}% na zwykłym terenie i {{barefoot.roughPct}}% na piasku, w górach i na śniegu, a z ładunkiem {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% i {{barefoot.roughLadenPct}}%. Kobiety nie noszą butów i w marszu tracą tyle, co stojąc: {{need.energyMinutePct}}%.',
           },
         },
         {

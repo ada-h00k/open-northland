@@ -12,12 +12,17 @@ import {
   PathRequest,
   PathRoute,
   Position,
+  STANDARD_RULE_PCT,
   WalkFacing,
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import { fx, ONE, Simulation } from '../../../../src/index.js';
-import { barefootDrainTenths, NEED_DRIVE_THRESHOLD } from '../../../../src/systems/lifecycle/needs/index.js';
-import { barefootRise } from '../../../../src/systems/lifecycle/needs/levels.js';
+import { type Fixed, fx, ONE, Simulation } from '../../../../src/index.js';
+import {
+  barefootDrainTenths,
+  NEED_DRIVE_THRESHOLD,
+  WALK_DRAIN_TENTHS_PER_MINUTE,
+} from '../../../../src/systems/lifecycle/needs/index.js';
+import { walkTollRise } from '../../../../src/systems/lifecycle/needs/levels.js';
 import { testContent } from '../../../fixtures/content.js';
 import { drainRise } from '../../../fixtures/needs.js';
 import { needsOf, settlerAt } from '../../../fixtures/settler.js';
@@ -43,6 +48,11 @@ import {
 const WANDERER_AMULET = 29;
 const SHOE_POINTS = 10000;
 const LAND_ROUGHNESS = 2;
+
+/** What `ticks` of walking take off the food bar past the time: the walk's own tenths of a percent a minute and
+ *  `barefootTenths`. */
+const walkCost = (ticks: number, barefootTenths: number): Fixed =>
+  walkTollRise(ticks * (WALK_DRAIN_TENTHS_PER_MINUTE + barefootTenths) * STANDARD_RULE_PCT);
 
 /** The slot's spent condition points, the integer the fraction stands for. */
 const spentPoints = (sim: Simulation, e: Entity): number =>
@@ -118,8 +128,10 @@ describe('movementSystem - worn boots', () => {
     expect(sim.world.get(e, Equipment).boots).toBeNull();
     expect(sim.world.get(e, PathFollow).legCost).toBe(LAND_STEP_TICKS_SHOD);
     expect(ticksToArrive(sim, e)).toBe(LAND_STEP_TICKS_SHOD - 1);
-    // The leg left shod, so it costs no food past the time's.
-    expect(needsOf(sim, e).hunger).toBe(drainRise(LAND_STEP_TICKS_SHOD));
+    // The leg left shod, so it costs a shod walk's food.
+    expect(needsOf(sim, e).hunger).toBe(
+      fx.add(drainRise(LAND_STEP_TICKS_SHOD), walkCost(LAND_STEP_TICKS_SHOD, 0)),
+    );
   });
 
   it('honors the shoe-protection flag, including the terminal node', () => {
@@ -178,10 +190,11 @@ describe('movementSystem - worn boots', () => {
       return fx.sub(bars.hunger, drainRise(ticks));
     };
     // The walk pays for its steps together, where it ends.
-    expect(walked(false, false)).toBe(barefootRise(WALK_STEPS * LAND_STEP_TICKS * 15));
+    expect(walked(false, false)).toBe(walkCost(WALK_STEPS * LAND_STEP_TICKS, 15));
     // A load adds a tick to the step.
-    expect(walked(true, false)).toBe(barefootRise(WALK_STEPS * (LAND_STEP_TICKS + 1) * 20));
-    expect(walked(false, true)).toBe(0); // shod: the pair pays, not the bar
+    expect(walked(true, false)).toBe(walkCost(WALK_STEPS * (LAND_STEP_TICKS + 1), 20));
+    // Shod: the pair pays for the ground, the bar for the walk alone.
+    expect(walked(false, true)).toBe(walkCost(WALK_STEPS * LAND_STEP_TICKS_SHOD, 0));
     expect(walked(false, false, MISSION_BEHAVIOUR.SHOES_DO_NOT_WEAR)).toBe(walked(false, false));
   });
 

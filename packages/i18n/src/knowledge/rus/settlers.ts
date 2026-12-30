@@ -57,7 +57,8 @@ export const SETTLERS: ArticleGroup = {
           table: {
             head: ['Что делает', 'Энергия в минуту', 'Стамина в минуту'],
             rows: [
-              ['Стоит или идёт', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Стоит', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Идёт', '{{walk.energyPct}}%', '{{need.staminaMinutePct}}%'],
               ['Работает, в любой профессии одинаково', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
               [
                 'Сражается: каждый удар и выстрел, выстрел охотника тоже',
@@ -66,7 +67,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1, 2],
-            foot: 'Это вся потеря вместе с падением со временем. Груз ничего не добавляет, пока поселенец носит [[good:shoes|Обувь]]. Босиком он теряет в минуту больше Энергии: {{barefoot.roadPct}}% на дороге, {{barefoot.landPct}}% на обычной земле и {{barefoot.roughPct}}% на песке, в горах и на снегу, а с грузом {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% и {{barefoot.roughLadenPct}}%.',
+            foot: 'Это вся потеря вместе с падением со временем. Груз ничего не добавляет, пока поселенец носит [[good:shoes|Обувь]]. Босиком он теряет в минуту больше Энергии: {{barefoot.roadPct}}% на дороге, {{barefoot.landPct}}% на обычной земле и {{barefoot.roughPct}}% на песке, в горах и на снегу, а с грузом {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% и {{barefoot.roughLadenPct}}%. Женщины не носят обувь и на ходу теряют столько же, сколько стоя: {{need.energyMinutePct}}%.',
           },
         },
         {

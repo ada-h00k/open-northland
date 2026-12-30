@@ -137,10 +137,14 @@ export function drainReliefPctAt(needs: SettlerNeedsView, tick: number): number 
 
 const TENTHS_PER_BAR = 10 * FULL_PCT;
 
-/** The deficit `tickTenths` of barefoot walking add to hunger: ticks times the
- *  {@link barefootDrainTenths} walked at. Neither the match's needs rate nor a relief touches it. */
-export function barefootRise(tickTenths: number): Fixed {
-  return barShare(tickTenths, TICKS_PER_MINUTE * TENTHS_PER_BAR);
+/** The deficit a toll of `owed` adds to hunger ({@link WalkToll}). */
+export function walkTollRise(owed: number): Fixed {
+  return barShare(owed, TICKS_PER_MINUTE * TENTHS_PER_BAR * STANDARD_RULE_PCT);
+}
+
+/** The percent of the standard drain hunger and fatigue rise at in the pass of `tick`. */
+export function bodyDrainPctAt(needs: SettlerNeedsView, tick: number): number {
+  return relievedPctOf(needs, drainReliefPctAt(needs, tick));
 }
 
 /** The drain passes the relief covering `tick` still eases, that tick's included; 0 when none does. */
@@ -235,14 +239,15 @@ export function mutNeeds(world: World, e: Entity, drainedThrough: number): Settl
   return s;
 }
 
-/** Take what `e`'s barefoot steps gathered off the food of its stored bars `s`, at the owner and class they
- *  were stored under, as either changes through {@link mutNeeds}. */
+/** Take what `e`'s steps gathered off the food of its stored bars `s`, at the owner and class they were
+ *  stored under, as either changes through {@link mutNeeds}. What a relief kept of the steps is not counted
+ *  into the statistics (approximation). */
 function payWalkToll(world: World, e: Entity, s: SettlerNeedsState): void {
-  const owed = world.tryGet(e, WalkToll)?.barefootTenths ?? 0;
+  const owed = world.tryGet(e, WalkToll)?.owed ?? 0;
   if (owed === 0) return;
-  world.mutUnseen(e, WalkToll).barefootTenths = 0;
+  world.mutUnseen(e, WalkToll).owed = 0;
   const before = s.hunger;
-  s.hunger = clampNeed(fx.add(before, barefootRise(owed)));
+  s.hunger = clampNeed(fx.add(before, walkTollRise(owed)));
   recordHunger(world, ownerOf(world, e), s.drain, 'walking', fx.sub(s.hunger, before));
 }
 

@@ -40,7 +40,7 @@ import {
   drinkPressingDraughts,
   NEED_DRIVE_THRESHOLD,
   payWalkEnd,
-  walkBarefootLeg,
+  walkLeg,
 } from '../lifecycle/needs/index.js';
 import { leavesWorkForMeal, walksToFood } from '../orders/meal-break.js';
 import { learnFromStep } from '../progression/index.js';
@@ -370,10 +370,8 @@ function walkHumanLeg(
     if (pf.legPace === undefined) follow.legCost = marchStepTicks(world, ctx, pass, e, follow, route, turn);
     if (pf.departureCharged !== true) {
       // Laying the leg and the turn out writes neither boots nor load, so the modifiers still hold.
-      if (!modifiers.shoes) {
-        const tenths = barefootDrainTenths(resistance, modifiers.carrying);
-        walkBarefootLeg(world, ctx, e, follow.legCost, tenths);
-      }
+      const barefootTenths = modifiers.shoes ? 0 : barefootDrainTenths(resistance, modifiers.carrying);
+      walkLeg(world, ctx, e, follow.legCost, barefootTenths);
       if (modifiers.learnsWalking) learnFromStep(world, ctx, e, follow.legCost);
       chargeNode(world, ctx, e, resistance, modifiers.shoes, modifiers.carrying);
       follow.departureCharged = true;

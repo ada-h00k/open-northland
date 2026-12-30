@@ -14,10 +14,10 @@ export interface ChildFoodTier {
  *  food units whatever the settlement's size. */
 export const CHILD_FOOD_TIERS: readonly ChildFoodTier[] = [
   { people: 0, food: 1 },
-  { people: 40, food: 2 },
-  { people: 150, food: 3 },
-  { people: 400, food: 4 },
-  { people: 800, food: 5 },
+  { people: 50, food: 2 },
+  { people: 200, food: 3 },
+  { people: 500, food: 4 },
+  { people: 1000, food: 5 },
 ];
 
 /** The food units one use of the home's crockery takes off a child's cost, the owner's balance. The

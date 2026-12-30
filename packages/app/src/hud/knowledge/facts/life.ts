@@ -143,6 +143,7 @@ export const NEED_FACTS: Readonly<Record<string, Fact>> = {
   'need.startMinPct': whole(needPct(systems.NEED_RESERVE_UNITS - systems.NEED_INIT_SPREAD_UNITS)),
   'need.energyMinutePct': whole(DRAIN.hunger),
   'need.staminaMinutePct': whole(DRAIN.fatigue),
+  'walk.energyPct': whole(DRAIN.hunger + systems.WALK_DRAIN_TENTHS_PER_MINUTE / TENTHS),
   'need.companyMinutePct': whole(DRAIN.enjoyment),
   'work.energyPct': whole(workPct(HUNGER, DRAIN.hunger)),
   'work.staminaPct': whole(workPct(REST, DRAIN.fatigue)),

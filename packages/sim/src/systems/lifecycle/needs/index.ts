@@ -56,5 +56,6 @@ export {
   BAREFOOT_DRAIN_TENTHS_PER_MINUTE,
   barefootDrainTenths,
   payWalkEnd,
-  walkBarefootLeg,
+  WALK_DRAIN_TENTHS_PER_MINUTE,
+  walkLeg,
 } from './walk-toll.js';

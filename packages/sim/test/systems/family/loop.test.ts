@@ -111,7 +111,7 @@ const CROCKERY_USE = 10;
 const CHILD_FOOD = 1;
 /** What a child costs a town of {@link TOWN_PEOPLE}. */
 const TOWN_CHILD_FOOD = 2;
-const TOWN_PEOPLE = 40;
+const TOWN_PEOPLE = 50;
 const LARDER_SLOT = 5;
 /** The jobs the civilian's stage and sex fold into, as the pack numbers them. */
 const BABY_FEMALE = 1;

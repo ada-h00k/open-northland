@@ -45,12 +45,13 @@ export const SETTLERS: ArticleGroup = {
           table: {
             head: ['在做什麼', '體力每分鐘', '耐力每分鐘'],
             rows: [
-              ['站著或走路', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['站著', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['走路', '{{walk.energyPct}}%', '{{need.staminaMinutePct}}%'],
               ['工作，各行各業都一樣', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
               ['戰鬥：每一次攻擊和射擊，獵人的射擊也算', '{{combat.energyPct}}%', '{{combat.staminaPct}}%'],
             ],
             num: [1, 2],
-            foot: '這是全部消耗，已包括隨時間的下降。穿著[[good:shoes|鞋子]]時，負重不會增加消耗。赤腳走路每分鐘多掉體力：道路上{{barefoot.roadPct}}%，普通地面{{barefoot.landPct}}%，沙地、山地和雪地{{barefoot.roughPct}}%；負重時為{{barefoot.roadLadenPct}}%、{{barefoot.landLadenPct}}%和{{barefoot.roughLadenPct}}%。',
+            foot: '這是全部消耗，已包括隨時間的下降。穿著[[good:shoes|鞋子]]時，負重不會增加消耗。赤腳走路每分鐘多掉體力：道路上{{barefoot.roadPct}}%，普通地面{{barefoot.landPct}}%，沙地、山地和雪地{{barefoot.roughPct}}%；負重時為{{barefoot.roadLadenPct}}%、{{barefoot.landLadenPct}}%和{{barefoot.roughLadenPct}}%。女性不穿鞋，走路和站著消耗一樣：{{need.energyMinutePct}}%。',
           },
         },
         {

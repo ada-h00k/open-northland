@@ -87,12 +87,12 @@ export const SettlerNeeds = defineComponent<{
 export type SettlerNeedsState = NonNullable<(typeof SettlerNeeds)['__value']>;
 export type SettlerNeedsView = DeepReadonly<SettlerNeedsState>;
 
-/** What a walker's barefoot steps since its bars were last stored will take off its food, kept apart from the
- *  bars so a step writes none (`systems/lifecycle/needs/walk-toll.ts`). */
+/** What a walker's steps since its bars were last stored will take off its food, kept apart from the bars so a
+ *  step writes none (`systems/lifecycle/needs/walk-toll.ts`). */
 export const WalkToll = defineComponent<{
-  /** Ticks of the legs, each times the tenths of a percent a minute its ground takes off the food bar
-   *  (`barefootDrainTenths`). */
-  barefootTenths: number;
+  /** Ticks of the legs, each times the tenths of a percent a minute walking it takes off the food bar and the
+   *  percent of the standard rate that runs at. */
+  owed: number;
 }>('WalkToll', 'settlers', { simOnly: true });
 
 /** The four bars at one tick. */

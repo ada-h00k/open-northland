@@ -51,7 +51,8 @@ export const SETTLERS: ArticleGroup = {
           table: {
             head: ['What he does', 'Energy a minute', 'Stamina a minute'],
             rows: [
-              ['Stands or walks', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Stands', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Walks', '{{walk.energyPct}}%', '{{need.staminaMinutePct}}%'],
               ['Works, the same in every trade', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
               [
                 "Fights: every blow and shot, the hunter's shot too",
@@ -60,7 +61,7 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1, 2],
-            foot: 'This is the whole loss, the drain over time included. A load adds nothing while a settler wears [[good:shoes|Shoes]]. Barefoot he loses more Energy a minute: {{barefoot.roadPct}}% on a road, {{barefoot.landPct}}% on plain ground and {{barefoot.roughPct}}% on sand, mountains and snow, and under load {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% and {{barefoot.roughLadenPct}}%.',
+            foot: 'This is the whole loss, the drain over time included. A load adds nothing while a settler wears [[good:shoes|Shoes]]. Barefoot he loses more Energy a minute: {{barefoot.roadPct}}% on a road, {{barefoot.landPct}}% on plain ground and {{barefoot.roughPct}}% on sand, mountains and snow, and under load {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% and {{barefoot.roughLadenPct}}%. Women wear no shoes and lose as much walking as standing: {{need.energyMinutePct}}%.',
           },
         },
         {

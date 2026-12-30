@@ -32,8 +32,8 @@ describe('needsSystem - hunger rises over time', () => {
     // Percent of a bar a minute, as the balance states them; a fighter's company stands still.
     const pct = (value: number): Fixed => fx.div(fx.fromInt(value), fx.fromInt(100));
     const none = fx.fromInt(0);
-    expect(needsOf(sim, civilian)).toMatchObject({ hunger: pct(10), fatigue: pct(7), enjoyment: pct(10) });
-    expect(needsOf(sim, soldier)).toMatchObject({ hunger: pct(10), fatigue: pct(7), enjoyment: none });
+    expect(needsOf(sim, civilian)).toMatchObject({ hunger: pct(9), fatigue: pct(7), enjoyment: pct(10) });
+    expect(needsOf(sim, soldier)).toMatchObject({ hunger: pct(9), fatigue: pct(7), enjoyment: none });
   });
 });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  Female,
   Health,
   type NeedLevels,
   Owner,
@@ -10,14 +11,18 @@ import {
   WalkFacing,
 } from '../../../../src/components/index.js';
 import { type Entity, type Fixed, fx, Simulation } from '../../../../src/index.js';
-import { barefootRise, mutNeeds, startDrainRelief } from '../../../../src/systems/lifecycle/needs/levels.js';
-import { BAREFOOT_DRAIN_TENTHS_PER_MINUTE } from '../../../../src/systems/lifecycle/needs/walk-toll.js';
+import { mutNeeds, startDrainRelief, walkTollRise } from '../../../../src/systems/lifecycle/needs/levels.js';
+import {
+  BAREFOOT_DRAIN_TENTHS_PER_MINUTE,
+  WALK_DRAIN_TENTHS_PER_MINUTE,
+} from '../../../../src/systems/lifecycle/needs/walk-toll.js';
 import { testContent } from '../../../fixtures/content.js';
 import { fixtureTick } from '../../../fixtures/context.js';
 import { needsOf, settlerAt } from '../../../fixtures/settler.js';
 import {
   grassMap,
   LAND_STEP_TICKS,
+  LAND_STEP_TICKS_SHOD,
   routeAt,
   SHOES,
   ticksToArrive,
@@ -26,8 +31,8 @@ import {
   wearBoots,
 } from './support.js';
 
-// A shod walker's bars fall as a standing man's do. A leg departed barefoot costs food for its step ticks on
-// top, paid at the walk's end and every ten seconds or so on the way.
+// A walking man loses food for his step ticks on top of the time, more of it barefoot, paid at the walk's end and
+// every few seconds on the way. A woman loses as much walking as standing.
 
 const RELIEF_PCT = 40;
 const RELIEF_TICKS = 200;
@@ -39,9 +44,18 @@ const LONG_WALK_NODES = 40;
 const LONG_WALK_LEGS = 25;
 /** Legs short of a payment on the way. */
 const UNPAID_LEGS = 8;
+const LONG_WALK_PAYMENTS = Math.ceil(LONG_WALK_LEGS / (UNPAID_LEGS + 1));
+const STANDARD_PCT = 100;
+/** What `ticks` of walking over land take off the food bar on top of the time, the walk's own part at
+ *  `ratePct` of the standard rate. */
+const walkRise = (ticks: number, barefoot: boolean, ratePct = STANDARD_PCT): Fixed =>
+  walkTollRise(
+    ticks *
+      (WALK_DRAIN_TENTHS_PER_MINUTE * ratePct +
+        (barefoot ? BAREFOOT_DRAIN_TENTHS_PER_MINUTE.land.empty * STANDARD_PCT : 0)),
+  );
 /** What `legs` barefoot legs over land cost the food bar. */
-const barefootLegs = (legs: number): Fixed =>
-  barefootRise(legs * LAND_STEP_TICKS * BAREFOOT_DRAIN_TENTHS_PER_MINUTE.land.empty);
+const barefootLegs = (legs: number): Fixed => walkRise(legs * LAND_STEP_TICKS, true);
 const longWalk = Array.from({ length: LONG_WALK_NODES }, (_, i) => ({ x: i / 2, y: 0 }));
 
 interface Rules {
@@ -49,6 +63,7 @@ interface Rules {
   readonly reliefPct?: number;
   readonly needsOff?: boolean;
   readonly barefoot?: boolean;
+  readonly woman?: boolean;
 }
 
 /** A settler's bars after walking the route, or after standing still for `ticks` ticks when given. Shod
@@ -58,6 +73,7 @@ function barsAfter(rules: Rules, ticks?: number): { bars: NeedLevels; ticks: num
   if (rules.ratePct !== undefined) setCustomRules(sim.world, { needsRatePct: rules.ratePct });
   if (rules.needsOff === true) sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
   const e = settlerAt(sim, { jobType: WALKER_JOB, position: { x: fx.fromInt(0), y: fx.fromInt(0) } });
+  if (rules.woman === true) sim.world.add(e, Female, { female: true });
   if (rules.barefoot !== true) wearBoots(sim, e, SHOES);
   if (rules.reliefPct !== undefined) {
     startDrainRelief(sim.world, e, fixtureTick(sim), { pct: rules.reliefPct, ticks: RELIEF_TICKS });
@@ -74,17 +90,25 @@ function barsAfter(rules: Rules, ticks?: number): { bars: NeedLevels; ticks: num
 }
 
 describe('movementSystem - walking drain', () => {
-  it.each<[string, Rules]>([
-    ['the standard rate', {}],
-    ['a mead relief', { reliefPct: RELIEF_PCT }],
-    ['a faster needs rate', { ratePct: FAST_RATE_PCT }],
-  ])('drains a shod walker at %s as it drains one standing still', (_, rules) => {
-    const walked = barsAfter(rules);
-    expect(walked.bars).toEqual(barsAfter(rules, walked.ticks).bars);
-    const barefoot = barsAfter({ ...rules, barefoot: true });
-    const stood = barsAfter(rules, barefoot.ticks).bars;
-    expect(fx.sub(barefoot.bars.hunger, stood.hunger)).toBe(barefootLegs(WALK_STEPS));
-    expect(barefoot.bars.fatigue).toBe(stood.fatigue);
+  it.each<[string, Rules, number]>([
+    ['the standard rate', {}, STANDARD_PCT],
+    ['a mead relief', { reliefPct: RELIEF_PCT }, STANDARD_PCT - RELIEF_PCT],
+    ['a faster needs rate', { ratePct: FAST_RATE_PCT }, FAST_RATE_PCT],
+  ])('takes food for the walk at %s, more of it barefoot, and no rest', (_, rules, pct) => {
+    for (const barefoot of [false, true]) {
+      const walked = barsAfter({ ...rules, barefoot });
+      const stood = barsAfter(rules, walked.ticks).bars;
+      const ticks = WALK_STEPS * (barefoot ? LAND_STEP_TICKS : LAND_STEP_TICKS_SHOD);
+      const cost = fx.sub(walked.bars.hunger, stood.hunger);
+      // A walk paid for in two parts truncates twice.
+      expect(Math.abs(cost - walkRise(ticks, barefoot, pct))).toBeLessThanOrEqual(1);
+      expect(walked.bars.fatigue).toBe(stood.fatigue);
+    }
+  });
+
+  it('drains a walking woman as one standing still, though she wears no shoes', () => {
+    const walked = barsAfter({ woman: true, barefoot: true });
+    expect(walked.bars).toEqual(barsAfter({ woman: true }, walked.ticks).bars);
   });
 
   it('drains a long walk on the way, and one that ends in death in full', () => {
@@ -109,7 +133,8 @@ describe('movementSystem - walking drain', () => {
     sim.step();
 
     expect(world.isAlive(e)).toBe(false);
-    expect(Math.abs(walked() - whole)).toBeLessThanOrEqual(1);
+    // Each payment truncates once.
+    expect(Math.abs(walked() - whole)).toBeLessThan(LONG_WALK_PAYMENTS);
   });
 
   /** A barefoot walker well into his first toll, and what the legs so far owe his food. */
