@@ -49,12 +49,12 @@ const STORM = {
   walkPacePct: 50,
   attackPacePct: 50,
   shotLossPct: 50,
-  kin: { walkPacePct: 65, attackPacePct: 65 },
+  kin: { walkPacePct: 75, attackPacePct: 60 },
   wanderRadius: 30,
   wanderPace: 90,
 } as const;
 const GATHER_TICKS = 15 * TICKS_PER_SECOND;
-const FULL_TICKS = 30 * TICKS_PER_SECOND;
+const FULL_TICKS = 45 * TICKS_PER_SECOND;
 const PYRAMID_AT = { x: 64, y: 58 } as const;
 /** The middle of its picture, which rises north of its door. */
 const PYRAMID_VIEW = { x: 65, y: 53 } as const;

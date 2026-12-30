@@ -35,7 +35,7 @@ export const QUIET_TICKS = minutesToTicks(10);
 
 /**
  * The rites `player` calls this decision. Divine Care as a battle joins, since a man's care answers only the
- * blow that would kill him within its two minutes. A golden age while no battle is near ({@link seatQuiet}),
+ * blow that would kill him while it lasts. A golden age while no battle is near ({@link seatQuiet}),
  * and otherwise only once the grace covers both, or the pool is full.
  */
 export function riteOrders(world: World, ctx: SystemContext, player: number): readonly PlayerCommand[] {
