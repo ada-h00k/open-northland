@@ -5,6 +5,7 @@ import { playedIdentity } from '../../../src/systems/readviews/index.js';
 import { EXERCISE_ATOMIC_ID } from '../../../src/systems/settlers/atomics/start.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
+import { BREEDER, COW_GOOD, FULL_MIXED_HERD, livestockContent } from '../livestock/support.js';
 
 const TRIBE = 1;
 const CIVILIST = 6;
@@ -105,4 +106,26 @@ it('counts a good without a lesson as known with its trade, and a taught good on
   expect(
     knowsCourse(c, TRIBE, { jobType: CARPENTER, learned: { job: [], good: [SHIP] } }, 'good', SHIP),
   ).toBe(true);
+});
+
+it('teaches the breeder his trade alone where one feeding breeds every species', () => {
+  const taught = (mixedHerd: boolean): number | undefined => {
+    const base = livestockContent(mixedHerd ? { mixedHerd: FULL_MIXED_HERD } : {});
+    const tribes = base.tribes.map((t) => ({
+      ...t,
+      jobEnables: [{ jobType: BREEDER, kind: 'good' as const, targetId: COW_GOOD }],
+      jobRequirements: [
+        {
+          target: 'job' as const,
+          targetId: BREEDER,
+          requirement: 'train' as const,
+          amount: TRADE_POINTS,
+          experienceTypes: [TRAINING_EXPERIENCE_TYPE],
+        },
+      ],
+    }));
+    return schoolCoursePoints({ ...base, tribes }, TRIBE, 'good', COW_GOOD, null);
+  };
+  expect(taught(false)).toBe(TRADE_POINTS);
+  expect(taught(true)).toBeUndefined();
 });

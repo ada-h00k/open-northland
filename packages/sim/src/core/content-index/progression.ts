@@ -1,4 +1,4 @@
-import type { JobEnablesKind, TribeType } from '@open-northland/data';
+import type { JobEnablesKind, JobRequirement, TribeType } from '@open-northland/data';
 
 /**
  * Per tribe: `kind → targetId → the job types whose presence unlocks that target`, the read shape of the
@@ -35,4 +35,16 @@ export function enablingJobTables(tribes: ReadonlyMap<number, TribeType>): Enabl
     tables.set(typeId, byKind);
   }
   return tables;
+}
+
+/** Whether a requirement row makes its trade wait for experience. */
+export const isTradeThreshold = (row: JobRequirement): boolean =>
+  row.target === 'job' && row.requirement === 'need' && row.amount > 0;
+
+/** The trades at least one tribe has to discover. */
+export function discoveredTrades(tribes: ReadonlyMap<number, TribeType>): ReadonlySet<number> {
+  const trades = new Set<number>();
+  for (const tribe of tribes.values())
+    for (const row of tribe.jobRequirements) if (isTradeThreshold(row)) trades.add(row.targetId);
+  return trades;
 }

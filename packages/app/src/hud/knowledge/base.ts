@@ -472,7 +472,13 @@ interface TechEdges {
 }
 
 function buildTechEdges(joins: Joins): TechEdges {
-  const { shownType, goodNameOf, houseNameByType, jobNameByType } = joins;
+  const { content, shownType, goodNameOf, houseNameByType, jobNameByType } = joins;
+  // A storm's charge is made by its house's own crew; another trade its row names only discovers it.
+  const chargeCrews = new Map(
+    content.buildings.flatMap(({ sandstorm, workers }) =>
+      sandstorm === undefined ? [] : [[sandstorm.chargeGood, workers.map((w) => w.jobType)] as const],
+    ),
+  );
   const edges: TechEdges = { enables: new Map(), goodTrades: new Map() };
   const named = (kind: EnabledKind, targetId: number): KnowledgeNamedId => {
     if (kind === 'good') return { id: shownType(targetId), name: goodNameOf(targetId) };
@@ -485,6 +491,7 @@ function buildTechEdges(joins: Joins): TechEdges {
   );
   for (const { kind, jobType, targetId } of rows) {
     if (kind === 'vehicle') continue;
+    if (kind === 'good' && chargeCrews.get(targetId)?.includes(jobType) === false) continue;
     const byKind = edges.enables.get(jobType) ?? new Map<EnabledKind, KnowledgeNamedId[]>();
     edges.enables.set(jobType, byKind);
     byKind.set(kind, [...(byKind.get(kind) ?? []), named(kind, targetId)]);

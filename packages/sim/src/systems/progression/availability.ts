@@ -20,6 +20,7 @@ import {
   tribeUnlockedFor,
   type UnlockKind,
 } from '../../components/index.js';
+import { isTradeThreshold } from '../../core/content-index/progression.js';
 import { buildingLevelOf, contentIndex } from '../../core/content-index.js';
 import type { Component, Entity, World } from '../../ecs/world.js';
 import { ownedBuildings } from '../ai-shared/seat-roster.js';
@@ -331,7 +332,8 @@ export function jobEnabled(
   tribe: number,
   jobType: number,
 ): boolean {
-  if (!typeAllowed(world, ctx, owner, tribe, 'job', jobType)) return false;
+  if (!typeAllowed(world, ctx, owner, tribe, 'job', jobType) || isForeignTrade(ctx, tribe, jobType))
+    return false;
   if (!professionProgressionEnabled(world)) return true;
   return (
     scriptEnables(world, owner, tribe, 'job', jobType) ||
@@ -429,9 +431,19 @@ export function openedByHouse(
 }
 
 function needsExperienceForJob(definition: TribeType, jobType: number): boolean {
-  return definition.jobRequirements.some(
-    (r) => r.target === 'job' && r.targetId === jobType && r.requirement === 'need' && r.amount > 0,
-  );
+  return definition.jobRequirements.some((row) => row.targetId === jobType && isTradeThreshold(row));
+}
+
+/**
+ * Whether other nations discover `jobType` while the technology table of `tribe` has no row for it: its own
+ * people cannot take such a trade up. The `allowjob` line stays for the ones a map places, as the brewers of
+ * the nations that dry spices. Our rule.
+ */
+function isForeignTrade(ctx: ContentContext, tribe: number, jobType: number): boolean {
+  const index = contentIndex(ctx.content);
+  if (!index.discoveredTrades.has(jobType)) return false;
+  const definition = index.tribes.get(tribe);
+  return definition?.technology !== undefined && !needsExperienceForJob(definition, jobType);
 }
 
 /**

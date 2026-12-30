@@ -39,7 +39,7 @@ import {
   workerJobSets,
   workerPostTables,
 } from './content-index/production.js';
-import { type EnablingJobTables, enablingJobTables } from './content-index/progression.js';
+import { discoveredTrades, type EnablingJobTables, enablingJobTables } from './content-index/progression.js';
 import { maxWorkCellOffset } from './content-index/terrain.js';
 
 export type { WorkerPost } from './content-index/production.js';
@@ -63,6 +63,8 @@ export interface ContentIndex {
   readonly species: ReadonlyMap<number, SpeciesType>;
   /** The `jobEnables*` tech graph grouped for the unlock gate. */
   readonly enablingJobsByTribe: EnablingJobTables;
+  /** The trades some tribe discovers through a `needforjob` threshold. */
+  readonly discoveredTrades: ReadonlySet<number>;
   readonly vehicles: ReadonlyMap<number, VehicleType>;
   /** Command-boundary building lookup - last-wins on a duplicate typeId, unlike {@link buildings}. */
   readonly commandBuildings: ReadonlyMap<number, BuildingType>;
@@ -237,6 +239,7 @@ function buildIndex(content: ContentSet): ContentIndex {
     tribes,
     species: byKey(content.species, (row) => row.typeId),
     enablingJobsByTribe: enablingJobTables(tribes),
+    discoveredTrades: discoveredTrades(tribes),
     vehicles: byKey(content.vehicles, (v) => v.typeId),
     commandBuildings: lastByTypeId(content.buildings),
     buildingLevelBelow: levelBelowTypes(content),

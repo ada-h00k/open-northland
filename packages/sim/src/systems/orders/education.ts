@@ -65,7 +65,8 @@ function schoolTeachesTrade(content: ContentSet, tribeId: number, jobType: numbe
  * its producer trade ({@link schoolMethodJob}) and costs the trade's `trainforjob` plus its own
  * `trainforgood`; a good without a row adds nothing, and the trade is charged whether or not the pupil
  * already holds it. Original behavior, unconfirmed against the running original. Authored: a good whose
- * course would cost nothing has no course, since there is nothing to teach.
+ * course would cost nothing has no course, since there is nothing to teach, nor does one every worker of the
+ * trade makes ({@link comesWithTrade}).
  */
 export function schoolCoursePoints(
   content: ContentSet,
@@ -75,11 +76,22 @@ export function schoolCoursePoints(
   current: number | null,
 ): number | undefined {
   if (target === 'job') return trainPoints(content, tribeId, 'job', typeId);
+  if (comesWithTrade(content, tribeId, typeId)) return undefined;
   const job = schoolMethodJob(content, tribeId, typeId, current);
   if (job === undefined) return undefined;
   const points =
     (trainPoints(content, tribeId, 'job', job) ?? 0) + (trainPoints(content, tribeId, 'good', typeId) ?? 0);
   return points > 0 ? points : undefined;
+}
+
+/** Whether a trade makes `good` with nothing to pick or learn: the charge of a storm's house, which asks its
+ *  crew for no works, and the species of a nation that breeds them all on one feeding. Our rule. */
+function comesWithTrade(content: ContentSet, tribeId: number, good: number): boolean {
+  const index = contentIndex(content);
+  return (
+    index.stormCharges.has(good) ||
+    (index.livestockTribeByGood.has(good) && index.tribes.get(tribeId)?.mixedHerd !== undefined)
+  );
 }
 
 /**
