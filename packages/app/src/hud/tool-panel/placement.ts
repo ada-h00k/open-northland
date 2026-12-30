@@ -89,6 +89,9 @@ export interface BuildingPick extends HouseLook {
   /** The admin tool's pick: it stands finished for `owner` through the trusted channel, past the
    *  technology gate, on its look's top stage. */
   readonly standing?: { readonly owner: number };
+  /** The switch of {@link PlacementController.toggleUpgradeGround} is on: the house takes the ground of its
+   *  own level alone. */
+  readonly overUpgradeGround?: boolean;
 }
 
 /** What the admin tool stands finished: a line of wall or road, or a building as one look of its type. */
@@ -98,13 +101,15 @@ export type StandingStructure =
   | { readonly kind: 'building'; readonly typeId: number };
 
 /** The sim's placement rule for a look at a node: `techWaived` drops the technology gate (a paper, the
- *  admin tool) and `owner` reads that seat's ground rule. */
+ *  admin tool), `owner` reads that seat's ground rule, and `overUpgradeGround` asks for the look's own
+ *  level alone. */
 export type CanPlaceAt = (
   look: number,
   col: number,
   row: number,
   techWaived?: boolean,
   owner?: number,
+  overUpgradeGround?: boolean,
 ) => boolean;
 
 /** {@link CanPlaceAt} awaiting the sim's answer as of now, as a click decides. */
@@ -234,6 +239,8 @@ export interface PlacementDeps extends PlacementSeams {
   readonly rotateKey?: () => string | null;
   /** The kit index the stone wall tool holds changed; null once the tool is put down. */
   readonly onPieceHeld?: (index: number | null) => void;
+  /** The switch a held building shows changed; null once no building is held. */
+  readonly onUpgradeGround?: (on: boolean | null) => void;
   /** The label of the key that lets a wall or road line over upgrade ground, for the strip; null unbound. */
   readonly upgradeGroundKey?: () => string | null;
   /** The rules a click decides on, asked of the sim as it lands; absent, a click decides on the
@@ -289,8 +296,8 @@ export interface PlacementController {
   setShift(on: boolean): void;
   /** Alt held: the road tool draws a line that cancels the seat's road sites under it. */
   setErase(on: boolean): void;
-  /** Let a held wall or road line run over the ground buildings keep for their upgrades, or skirt it
-   *  again; false outside those tools. */
+  /** Let a held wall or road line or building stand on the ground buildings keep for their upgrades, or
+   *  skirt it again; a building then keeps none for its own. False outside those tools. */
   toggleUpgradeGround(): boolean;
   /** Route a left-click while placing; a rejecting or off-map tile still consumes it, so a mis-click
    *  cannot drop the mode. Returns true when consumed. */
@@ -498,6 +505,7 @@ export function createPlacementController(deps: PlacementDeps): PlacementControl
 
   /** Put down whatever is held, with everything that belongs to that hold. */
   const letGo = (): void => {
+    if (building !== null) deps.onUpgradeGround?.(null);
     building = null;
     chained = false;
     palisade = null;
@@ -648,11 +656,17 @@ export function createPlacementController(deps: PlacementDeps): PlacementControl
 
   /** `repeat` keeps the building held for the next placement. */
   const placeBuilding = (
-    { look, topStage, paper, standing }: BuildingPick,
+    { look, topStage, paper, standing, overUpgradeGround: over }: BuildingPick,
     tile: LineNode,
     repeat: boolean,
   ): void => {
-    const place = { kind: 'placeBuilding', look, x: tile.col, y: tile.row } as const;
+    const place = {
+      kind: 'placeBuilding',
+      look,
+      x: tile.col,
+      y: tile.row,
+      ...(over === true ? { overUpgradeGround: true } : {}),
+    } as const;
     // Past the technology gate the click's probe waived; the sim still holds the ground rule.
     if (standing !== undefined) {
       deps.enqueueTrusted?.({
@@ -717,6 +731,7 @@ export function createPlacementController(deps: PlacementDeps): PlacementControl
       label: pick.standing === undefined ? name : formatMessage(messages().admin.standingBuilding, { name }),
       hint: pick.paper === null ? copy.placeHint : copy.placePaperHint,
     });
+    deps.onUpgradeGround?.(pick.overUpgradeGround === true);
   };
 
   const enterPalisade = (
@@ -799,6 +814,12 @@ export function createPlacementController(deps: PlacementDeps): PlacementControl
       if (!on) endChain();
     },
     toggleUpgradeGround: (): boolean => {
+      if (building !== null) {
+        // A new pick, so a click still waiting on the sim under the old rule is dropped.
+        building = { ...building, overUpgradeGround: building.overUpgradeGround !== true };
+        deps.onUpgradeGround?.(building.overUpgradeGround === true);
+        return true;
+      }
       if (road === null && (palisade === null || palisade.mode === 'gate')) return false;
       overUpgradeGround = !overUpgradeGround;
       if (road !== null) showRoadStrip();
@@ -865,12 +886,14 @@ export function createPlacementController(deps: PlacementDeps): PlacementControl
       const pick = building;
       const waived = techWaived(pick);
       const owner = probeOwner(pick);
+      const over = pick.overUpgradeGround === true;
       // A plan pays for one house, so its placement ends with it.
       const repeat = shiftHeld && pick.paper === null;
       if (asks === undefined) {
-        if (deps.canPlaceAt(pick.look, tile.col, tile.row, waived, owner)) placeBuilding(pick, tile, repeat);
+        if (deps.canPlaceAt(pick.look, tile.col, tile.row, waived, owner, over))
+          placeBuilding(pick, tile, repeat);
       } else {
-        const asked = asks.askPlaceAt(pick.look, tile.col, tile.row, waived, owner);
+        const asked = asks.askPlaceAt(pick.look, tile.col, tile.row, waived, owner, over);
         decideLater(asked, (ok) => {
           if (ok) placeBuilding(pick, tile, repeat);
         });

@@ -226,6 +226,9 @@ export interface SessionHost {
   ): Promise<readonly PalisadeGateProbeResult[]>;
   /** The nodes `player`'s walls, gates and wall sites stand on. */
   ownPalisadeNodes(player: number): Promise<NodeSetAnswer>;
+  /** The lowest tier above `building` its ground has no room for now, which with every tier past it no
+   *  upgrade reaches; null when the whole chain has room. Follows {@link placementBlockerVersion}. */
+  tierWithoutRoom(building: Entity): Promise<number | null>;
   /** Null for a vehicle that takes no dock order. */
   mooringProbe(vehicle: Entity): Promise<MooringAnswer | null>;
 

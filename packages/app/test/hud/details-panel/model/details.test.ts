@@ -419,7 +419,7 @@ describe('selection details panel model', () => {
         effect: 'cooking',
         goodId: 'crockery',
         value: 240,
-        capacity: 400,
+        capacity: 500,
         uses: 24,
       }),
       expect.objectContaining({
@@ -605,6 +605,17 @@ describe('selection details panel model', () => {
     expect(held.orders?.upgrade?.further.map((tier) => tier.control)).toEqual([locked, locked, locked]);
   });
 
+  it('refuses the tier without room and every one past it, and leaves the ones below open', () => {
+    const cramped = buildUnitPanelModel(snapshotOf([buildingEntity(1, BUILDING_HOME_00)], 1), new Set([1]), {
+      ...sandboxCtx(),
+      tierWithoutRoom: () => BUILDING_HOME_00 + 2,
+    });
+    if (cramped.kind !== 'building') throw new Error('expected a building panel');
+    const noRoom = messages().hud.buildingPanel.upgradeNoRoom;
+    expect(cramped.orders?.upgrade?.control).toBe(true);
+    expect(cramped.orders?.upgrade?.further.map((tier) => tier.control)).toEqual([noRoom, noRoom, noRoom]);
+  });
+
   it('offers Upgrade on a built chained home and Cancel in its place on a running upgrade site', () => {
     const home = buildingEntity(1, BUILDING_HOME_00);
     const house = houseOf(home);
@@ -784,7 +795,7 @@ describe('selection details panel model', () => {
 
   it('shows a minor its age in years off the sim rate, and shows an adult none', () => {
     const snapshot = snapshotOf([
-      // Exactly on the baby→child boundary, tick 1441: the original's 270-tick years read a whole 5.
+      // Exactly on the baby→child boundary, half of the 13 years: 6.5, shown whole.
       {
         id: 1,
         components: {
@@ -806,13 +817,13 @@ describe('selection details panel model', () => {
       { id: 3, components: { Settler: { tribe: 1, jobType: JOB_COLLECTOR } } },
     ]);
 
-    const five = buildUnitPanelModel(snapshot, new Set([1]), sandboxCtx());
-    if (five.kind !== 'settler') throw new Error('expected a settler model');
-    expect(five.meta).toContain('Wiek: 5');
+    const boundary = buildUnitPanelModel(snapshot, new Set([1]), sandboxCtx());
+    if (boundary.kind !== 'settler') throw new Error('expected a settler model');
+    expect(boundary.meta).toContain('Wiek: 6');
 
-    const ten = buildUnitPanelModel(snapshot, new Set([2]), sandboxCtx());
-    if (ten.kind !== 'settler') throw new Error('expected a settler model');
-    expect(ten.meta).toContain('Wiek: 10');
+    const oldest = buildUnitPanelModel(snapshot, new Set([2]), sandboxCtx());
+    if (oldest.kind !== 'settler') throw new Error('expected a settler model');
+    expect(oldest.meta).toContain('Wiek: 12');
 
     const adult = buildUnitPanelModel(snapshot, new Set([3]), sandboxCtx());
     if (adult.kind !== 'settler') throw new Error('expected a settler model');

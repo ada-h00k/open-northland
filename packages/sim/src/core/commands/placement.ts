@@ -130,6 +130,9 @@ interface PlaceBuildingFields {
    * the ground does not refuse any paper, only one standing on the plot.
    */
   readonly paper?: Paper;
+  /** Take the ground of this level alone, on ground other buildings keep for their upgrades too, and keep
+   *  none for its own later levels: it rises only while the ground they need is free. */
+  readonly overUpgradeGround?: boolean;
 }
 
 /** The `placeBuilding` options only trusted authored setup may set. */
@@ -215,7 +218,7 @@ export interface DropGoodCommand {
  * at the raised tiers' own `construction` costs, keeping its occupants' job and residence bindings, and
  * completion adopts the target tier. Skipped for a building that is dead, still unbuilt, already a site
  * or held to its tier by its map, for a target not above it on its chain, or when a tier up to the
- * target is not tech-unlocked.
+ * target is not tech-unlocked or has no room: a neighbour or closed ground lies where it would stand.
  */
 export interface UpgradeBuildingCommand {
   readonly kind: 'upgradeBuilding';

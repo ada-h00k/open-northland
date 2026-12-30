@@ -4,9 +4,12 @@ import {
   type FootprintCell,
   footprintCellDx,
   footprintCellMaxAbsDx,
+  hexDistanceBetween,
 } from '@open-northland/data';
+import { Building, LevelPlot, Upgrading } from '../../components/index.js';
 import { lookOfType } from '../../core/content-index/looks.js';
 import { contentIndex } from '../../core/content-index.js';
+import type { Entity, World } from '../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import { type HouseKey, houseLookOf } from '../readviews/house.js';
 
@@ -109,23 +112,115 @@ export function fieldZoneReach(content: ContentSet): number {
   return reach;
 }
 
-/** The cells the walls of `buildingType` own, anchor-relative: its family body (a level-0 house reserves
- *  its top tier's space), or the bare anchor for a footprint-less type. No marker stands there: the
- *  OBSTACLE channel refuses one, and a placement pushes a standing one off, so the two cannot disagree. */
-export function buildingFlagBody(content: ContentSet, house: HouseKey): readonly FootprintCell[] {
-  const fp = houseFootprintOf(content, house);
-  return fp?.familyBody.length ? fp.familyBody : ANCHOR_ONLY;
+const levelGrounds = new WeakMap<BuildingFootprint, readonly FootprintCell[]>();
+
+/** The part of `footprint.reserved` its own level needs: its walls, its door and the margin round both. The
+ *  records draw one margin for the whole chain, so a margin cell goes with this level when it touches it or
+ *  lies as near to it as to the chain's largest body. Approximation: no source gives a margin per level. */
+export function levelGroundOf(footprint: BuildingFootprint): readonly FootprintCell[] {
+  const held = levelGrounds.get(footprint);
+  if (held !== undefined) return held;
+  const { blocked, familyBody, reserved, door } = footprint;
+  let ground: readonly FootprintCell[] = reserved.length > 0 ? reserved : ANCHOR_ONLY;
+  if (blocked.length > 0 && blocked.length < familyBody.length) {
+    const own = door === undefined ? blocked : [...blocked, door];
+    const nearest = (c: FootprintCell, cells: readonly FootprintCell[]): number =>
+      cells.reduce((least, at) => Math.min(least, hexDistanceBetween(c.dx, c.dy, at.dx, at.dy)), Infinity);
+    ground = reserved.filter((c) => {
+      const distance = nearest(c, own);
+      return distance <= 1 || distance <= nearest(c, familyBody);
+    });
+  }
+  levelGrounds.set(footprint, ground);
+  return ground;
 }
 
-/** {@link buildingFlagBody} as the nodes of a building anchored at `(anchorHx, anchorHy)`. */
+/** The walls of `footprint`'s own level, anchor-relative; its family body where the content gives none. */
+export function levelBodyOf(footprint: BuildingFootprint): readonly FootprintCell[] {
+  if (footprint.blocked.length > 0) return footprint.blocked;
+  return footprint.familyBody.length > 0 ? footprint.familyBody : ANCHOR_ONLY;
+}
+
+/** What a standing building claims against other placements, anchor-relative. */
+export interface BuildingClaim {
+  /** Ground for walls: its chain's largest body, or its own level's for a {@link LevelPlot}. */
+  readonly body: readonly FootprintCell[];
+  /** `body` with its margins. */
+  readonly zone: readonly FootprintCell[];
+  /** The parts of `body` and `zone` held only for later levels. */
+  readonly growthBody: readonly FootprintCell[];
+  readonly growthZone: readonly FootprintCell[];
+}
+
+const NO_CELLS: readonly FootprintCell[] = [];
+const ANCHOR_CLAIM: BuildingClaim = {
+  body: ANCHOR_ONLY,
+  zone: ANCHOR_ONLY,
+  growthBody: NO_CELLS,
+  growthZone: NO_CELLS,
+};
+const chainClaims = new WeakMap<BuildingFootprint, BuildingClaim>();
+
+/** `e`'s {@link BuildingClaim}. One being upgraded stands on the ground of the level it rises to as well. */
+export function buildingClaimOf(world: World, content: ContentSet, e: Entity): BuildingClaim {
+  const house = world.tryGet(e, Building);
+  const footprint = house === undefined ? undefined : houseFootprintOf(content, house);
+  if (house === undefined || footprint === undefined) return ANCHOR_CLAIM;
+  const target = world.tryGet(e, Upgrading)?.target;
+  const rising = target === undefined ? undefined : houseUpgradeFootprintOf(content, house, target);
+  if (world.has(e, LevelPlot)) {
+    return {
+      body: unionCells(levelBodyOf(footprint), rising === undefined ? NO_CELLS : levelBodyOf(rising)),
+      zone: unionCells(levelGroundOf(footprint), rising === undefined ? NO_CELLS : levelGroundOf(rising)),
+      growthBody: NO_CELLS,
+      growthZone: NO_CELLS,
+    };
+  }
+  if (rising !== undefined) return chainClaimOf(footprint, rising);
+  let claim = chainClaims.get(footprint);
+  if (claim === undefined) {
+    claim = chainClaimOf(footprint, undefined);
+    chainClaims.set(footprint, claim);
+  }
+  return claim;
+}
+
+function chainClaimOf(footprint: BuildingFootprint, rising: BuildingFootprint | undefined): BuildingClaim {
+  const body = footprint.familyBody.length > 0 ? footprint.familyBody : ANCHOR_ONLY;
+  const zone = footprint.reserved.length > 0 ? footprint.reserved : ANCHOR_ONLY;
+  const taken = new Set(
+    unionCells(levelGroundOf(footprint), rising === undefined ? NO_CELLS : levelGroundOf(rising)).map(
+      cellKey,
+    ),
+  );
+  const grown = (c: FootprintCell): boolean => !taken.has(cellKey(c));
+  return { body, zone, growthBody: body.filter(grown), growthZone: zone.filter(grown) };
+}
+
+/** A footprint cell as a map key within one footprint. */
+export function cellKey(c: FootprintCell): string {
+  return `${c.dx},${c.dy}`;
+}
+
+function unionCells(a: readonly FootprintCell[], b: readonly FootprintCell[]): readonly FootprintCell[] {
+  if (b.length === 0) return a;
+  const held = new Set(a.map(cellKey));
+  return [...a, ...b.filter((c) => !held.has(cellKey(c)))];
+}
+
+/** The nodes a building anchored at `(anchorHx, anchorHy)` claims for its walls. No marker stands there: the
+ *  OBSTACLE channel refuses one, and a placement pushes a standing one off, so the two cannot disagree. */
 export function buildingFlagBodyNodes(
+  world: World,
   content: ContentSet,
   terrain: TerrainGraph,
-  house: HouseKey,
+  building: Entity,
   anchorHx: number,
   anchorHy: number,
 ): Set<NodeId> {
-  return new Set(translatedCells(terrain, buildingFlagBody(content, house), anchorHx, anchorHy));
+  return new Set(
+    translatedCells(terrain, buildingClaimOf(world, content, building).body, anchorHx, anchorHy),
+  );
 }
 
 /** A building's reserved build-exclusion zone as {@link NodeId}s. See {@link reservedZoneOf}. */

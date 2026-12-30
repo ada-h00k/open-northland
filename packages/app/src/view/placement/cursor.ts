@@ -134,7 +134,8 @@ export function placementCursor(input: PlacementCursorInput): PlacementCursor {
   if (tile === null) return { overlay, ghost: null };
   if (building !== null) {
     const { look, typeId } = building;
-    const plot = input.plotAt?.(input.footprintOf?.(look), tile.col, tile.row);
+    const over = building.overUpgradeGround === true;
+    const plot = input.plotAt?.(input.footprintOf?.(look), tile.col, tile.row, over);
     const held = {
       kind: 'building',
       col: tile.col,
@@ -144,7 +145,7 @@ export function placementCursor(input: PlacementCursorInput): PlacementCursor {
       ...(plot === undefined ? {} : { plot }),
     } as const;
     const waived = techWaived(building);
-    if (!input.canPlaceAt(look, tile.col, tile.row, waived, probeOwner(building))) {
+    if (!input.canPlaceAt(look, tile.col, tile.row, waived, probeOwner(building), over)) {
       // A refused ghost rides the terrain, so over ground the seat never explored it would trace the
       // hills.
       return {

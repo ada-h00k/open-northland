@@ -145,6 +145,7 @@ export const ECONOMY: ArticleGroup = {
             'Lavoratori e residenti escono durante il miglioramento e poi tornano ai loro posti.',
             "Alla fine l'edificio ha la salute piena del nuovo livello.",
             "Se annulli il miglioramento, l'edificio recupera le sue scorte, ma il materiale consegnato è perso.",
+            'Di solito un edificio tiene libero lo spazio per i suoi livelli successivi. Se mentre lo piazzi attivi "Senza spazio per i miglioramenti", occupa solo lo spazio del suo livello e può stare sullo spazio che altri tengono per i miglioramenti. Un edificio con qualcosa in mezzo non si migliora finché quello spazio non si libera.',
           ],
         },
         {

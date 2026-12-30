@@ -531,9 +531,12 @@ function upgradeLevels(
       : finished
         ? true
         : copy.upgradeUnfinished;
+  const roomless = refusal === true ? (ctx.tierWithoutRoom?.(ent.id) ?? null) : null;
   return tiersAbove(ctx, def, ent).map((typeId, i) => {
     if (refusal === true && tribe !== undefined)
       refusal = ctx.technologyReason?.(snapshot, 'house', typeId, tribe, ownerPlayerOf(ent)) ?? true;
+    // The technology's reason goes first: clearing the ground would not open such a tier.
+    if (refusal === true && typeId === roomless) refusal = copy.upgradeNoRoom;
     return {
       typeId,
       level: own + i + 1,

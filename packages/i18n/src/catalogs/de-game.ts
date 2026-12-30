@@ -311,6 +311,8 @@ export const deGame = {
       surrender: 'Aufgeben',
       surrenderConfirm:
         'Dein Stamm verliert die Partie, und du beobachtest die Karte und die anderen Spieler, ohne Befehle zu erteilen. Das lässt sich nicht rückgängig machen.',
+      surrenderSoloConfirm:
+        'Dein Stamm verliert die Partie, und du siehst ihre Zusammenfassung. Das lässt sich nicht rückgängig machen.',
     },
     linkLost: {
       title: 'Verbindung verloren',
@@ -773,6 +775,9 @@ export const deGame = {
       overUpgradeGroundHint:
         '{key}: Auch auf Platz für den Gebäudeausbau bauen; der Ausbau entfernt es später',
       skirtUpgradeGroundHint: '{key}: Platz für den Gebäudeausbau wieder umgehen',
+      levelPlot: 'Ohne Platz für den Ausbau',
+      levelPlotTip:
+        'Das Gebäude nimmt nur den Platz seiner eigenen Stufe ein und darf auf dem Ausbauplatz anderer stehen. Ausbauen lässt es sich, solange ringsum Platz frei ist.',
       placePaperHint: 'Aus einem Brief: Zeige auf eine Stelle, das Gebäude ist sofort fertig',
       heldPaper: 'Brief',
       heldPaperHint: 'Wähle ein Gebäude im Fenster aus',
@@ -1384,6 +1389,7 @@ export const deGame = {
       upgradeToCost: 'Auf Stufe {level} ausbauen · {cost}',
       upgradeUnfinished: 'Ausbau erst nach Fertigstellung möglich',
       upgradeLocked: 'Dieses Gebäude lässt sich nicht ausbauen',
+      upgradeNoRoom: 'Kein Platz für den Ausbau',
       hireTooltip: 'Wer diesen Beruf ergreifen kann: {job}',
       hireNone: 'In diesem Gebäude gibt es keine Arbeitsplätze',
       knowledgeTooltip: 'Wissen: {name}',

@@ -283,6 +283,8 @@ export const plGame = {
       surrender: 'Poddaj się',
       surrenderConfirm:
         'Twoje plemię przegra rozgrywkę, a ty będziesz obserwować mapę i pozostałych graczy bez wydawania rozkazów. Tego nie da się cofnąć.',
+      surrenderSoloConfirm:
+        'Twoje plemię przegra rozgrywkę, a ty zobaczysz jej podsumowanie. Tego nie da się cofnąć.',
     },
     linkLost: {
       title: 'Utracono połączenie',
@@ -718,6 +720,9 @@ export const plGame = {
       overUpgradeGroundHint:
         '{key} pozwala budować na miejscu pod rozbudowę budynków, rozbudowa to potem usunie',
       skirtUpgradeGroundHint: '{key} znów omija miejsce pod rozbudowę budynków',
+      levelPlot: 'Bez miejsca na rozbudowę',
+      levelPlotTip:
+        'Budynek zajmie tylko miejsce swojego poziomu, może też stać na miejscu pod rozbudowę innych. Rozbudujesz go, gdy wokół będzie wolne.',
       placePaperHint: 'z papierów: wskaż miejsce, budynek stanie gotowy',
       heldPaper: 'Papiery',
       heldPaperHint: 'wybierz budynek z okna',
@@ -1280,6 +1285,7 @@ export const plGame = {
       upgradeToCost: 'Rozbuduj do poziomu {level} · {cost}',
       upgradeUnfinished: 'Rozbudowa po ukończeniu budowy',
       upgradeLocked: 'Tego budynku nie da się rozbudować',
+      upgradeNoRoom: 'Brak miejsca na rozbudowę',
       hireTooltip: 'Kto może zostać: {job}',
       hireNone: 'Ten budynek nikogo nie zatrudnia',
       knowledgeTooltip: 'Wiedza: {name}',

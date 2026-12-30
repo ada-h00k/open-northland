@@ -194,7 +194,7 @@ interface FootprintGrid {
 /** Grids kept per world before they are all dropped: a panned view keeps asking for new areas. */
 const MAX_FOOTPRINT_GRIDS = 256;
 
-/** Footprint grids by (look, area), each valid while the blocker counts near its area
+/** Footprint grids by (look, upgrade ground rule, area), each valid while the blocker counts near its area
  *  hold, so a blocker changing across the map leaves them standing. The contested ground and the technology gate are
  *  laid over them per answer. A read-path cache, never hashed. */
 const footprintGrids = new WeakMap<World, Map<string, FootprintGrid>>();
@@ -218,6 +218,7 @@ function footprintGrid(
   terrain: TerrainGraph,
   look: LookEntry,
   area: NodeArea,
+  overUpgradeGround: boolean,
 ): FootprintGrid {
   let grids = footprintGrids.get(world);
   if (grids === undefined) {
@@ -226,10 +227,10 @@ function footprintGrid(
   }
   const blockers = placementBlockerGrid(world, content, terrain);
   const key = `${gridChangeKey(blockers, area, footprintReach(look.footprint))}.${bioGroundWaived(world) ? 1 : 0}`;
-  const slot = `${look.id}:${areaKey(area)}`;
+  const slot = `${look.id}:${overUpgradeGround}:${areaKey(area)}`;
   const held = grids.get(slot);
   if (held !== undefined && held.key === key) return held;
-  const probe = lookPlacementProbe(world, content, terrain, look);
+  const probe = lookPlacementProbe(world, content, terrain, look, overUpgradeGround);
   const fresh = { key, grid: gridOver(area, (hx, hy) => probe.canPlace(hx, hy)) };
   if (grids.size >= MAX_FOOTPRINT_GRIDS && held === undefined) grids.clear();
   grids.set(slot, fresh);
@@ -261,7 +262,8 @@ export function placementAnswerFor(
   if (entry === undefined) return { area, accepted: gridOver(area, () => false), key: NO_LOOK_KEY };
   const { player } = ask;
   const withinReach = ask.withinReach !== false;
-  const { key: version, grid: footprint } = footprintGrid(world, content, terrain, entry, area);
+  const over = ask.overUpgradeGround === true;
+  const { key: version, grid: footprint } = footprintGrid(world, content, terrain, entry, area, over);
   const enabled = askedHouseEnabled(world, content, entry, ask);
   if (player === undefined) {
     return {

@@ -242,6 +242,7 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
       app.screen.height,
       techWaived(pick),
       probeOwner(pick),
+      pick.overUpgradeGround === true,
     );
   const signpostOverlay = () => signpostOverlayFrame(cameraCtl.camera(), app.screen.width, app.screen.height);
   // The sprite pool withholds both the felling presenter's refs and the flags other seats' settlers hold.

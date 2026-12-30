@@ -141,9 +141,10 @@ export function relocateWorkFlag(
  *
  * The body is the family-wide {@link buildingFlagBodyNodes}, not the walk-blocked set the settler twin uses:
  * flag legality is family-body-wide, so a construction finish or a home tier upgrade encloses no cell that
- * was not already flag-blocked the moment the {@link Building} appeared, and only `placeBuilding` needs this
- * pass. Flags relocate in canonical ascending-id order and each search re-reads the live blocker set, so an
- * earlier evictee's new cell already blocks the next pick and no claimed-set has to be threaded.
+ * was not already flag-blocked the moment the {@link Building} appeared, and only `placeBuilding` and the
+ * upgrade of a {@link LevelPlot} need this pass. Flags relocate in canonical ascending-id order and each
+ * search re-reads the live blocker set, so an earlier evictee's new cell already blocks the next pick and no
+ * claimed-set has to be threaded.
  *
  * Authored: push-out, chosen over refusing the placement so the building rule keeps ignoring markers; the
  * original's handling of a house raised over a standing flag is unobserved.
@@ -151,11 +152,10 @@ export function relocateWorkFlag(
 export function evictWorkFlagsFromFootprint(world: World, ctx: SystemContext, building: Entity): void {
   const terrain = ctx.terrain;
   if (terrain === undefined) return;
-  const b = world.tryGet(building, Building);
   const p = world.tryGet(building, Position);
-  if (b === undefined || p === undefined) return;
+  if (!world.has(building, Building) || p === undefined) return;
   const anchor = nodeOfPosition(p.x, p.y);
-  const body = buildingFlagBodyNodes(ctx.content, terrain, b, anchor.hx, anchor.hy);
+  const body = buildingFlagBodyNodes(world, ctx.content, terrain, building, anchor.hx, anchor.hy);
   evictWorkFlagsFromCells(world, ctx, terrain, body);
 }
 

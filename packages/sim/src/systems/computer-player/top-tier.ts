@@ -4,6 +4,7 @@ import type { PlayerCommand } from '../../core/commands/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
+import { tierWithoutRoom } from '../footprint/index.js';
 import { houseBuildEnabled, houseRaiseEnabled } from '../progression/index.js';
 import { houseNationOf } from '../readviews/index.js';
 import { upgradeBillOf } from '../stores/index.js';
@@ -44,8 +45,8 @@ export function topEnabledTier(
   return enabledTiersAbove(world, ctx, seat, tribe, type).at(-1) ?? type;
 }
 
-/** The highest tier above the built `building` that its owner `seat` has enabled, or undefined: none, the
- *  building is a site or upgrading, or its map holds it to its tier. */
+/** The highest tier above the built `building` that its owner `seat` has enabled and its ground has room for,
+ *  or undefined: none, the building is a site or upgrading, or its map holds it to its tier. */
 export function liftTarget(
   world: World,
   ctx: SystemContext,
@@ -57,7 +58,10 @@ export function liftTarget(
   const type = contentIndex(ctx.content).buildings.get(house.buildingType);
   if (type === undefined) return undefined;
   const nation = houseNationOf(ctx.content, house);
-  return enabledTiersAbove(world, ctx, seat, nation, type, undefined, houseRaiseEnabled).at(-1);
+  const roomless = tierWithoutRoom(world, ctx, building);
+  const tiers = enabledTiersAbove(world, ctx, seat, nation, type, undefined, houseRaiseEnabled);
+  const past = tiers.findIndex((tier) => tier.typeId === roomless);
+  return (past < 0 ? tiers : tiers.slice(0, past)).at(-1);
 }
 
 /** Whether `building`'s own pile holds the whole bill of upgrading it to `target`: the upgrade seeds its

@@ -94,6 +94,9 @@ export interface HostAnswers {
   readonly standsTo: (entity: number) => boolean;
   /** Undefined while unanswered, which leaves the status detail out. */
   readonly workStatus: (entity: number) => WorkStatus | undefined;
+  /** The lowest tier above the building with no room (`SessionHost.tierWithoutRoom`), null for none;
+   *  undefined while unanswered. */
+  readonly tierWithoutRoom: (building: number) => number | null | undefined;
   /** The notice sweeps' own diagnoses, asked once per sweep tick rather than per tick, in a cache of
    *  their own so the panels' reads never push them out. */
   readonly noticeWorkStatus: WorkStatusRead;
@@ -119,7 +122,7 @@ export interface HostAnswers {
   readonly missionHuman: (missionId: number) => number | null;
   /** Each consumer's own version, bumped only when a read it takes answers differently. */
   readonly versions: {
-    /** The details panel: technology, battle alert, work status, trader and house offers. */
+    /** The details panel: technology, battle alert, work status, upgrade room, trader and house offers. */
     readonly unitPanel: () => number;
     readonly technology: () => number;
     readonly attachPicks: () => number;
@@ -182,6 +185,7 @@ export function createHostAnswers(
   const statuses = cache<UnlockStatus>({ same: samePlainData });
   const stands = cache<boolean>();
   const workStatuses = cache<WorkStatus | undefined>({ same: samePlainData });
+  const roomless = cache<number | null>();
   const noticeStatuses = cache<WorkAnswer>({ capacity: NOTICE_STATUS_CAPACITY, same: samePlainData });
   const noticeSupplies = cache<StatusAnswer<ConstructionSupply | undefined>>({
     capacity: NOTICE_STATUS_CAPACITY,
@@ -273,6 +277,12 @@ export function createHostAnswers(
       ),
     standsTo: (entity) => perTick(stands, `${entity}`, () => host.standsTo(entity as Entity)) === true,
     workStatus: (entity) => perTick(workStatuses, `${entity}`, () => host.workStatus(entity as Entity)),
+    tierWithoutRoom: (building) =>
+      roomless.read(
+        `${building}`,
+        () => host.tierWithoutRoom(building as Entity),
+        host.placementBlockerVersion(),
+      ),
     noticeWorkStatus: (entity, asked) =>
       noticeStatuses.read(
         `${entity}`,
@@ -321,6 +331,7 @@ export function createHostAnswers(
         statuses.version +
         stands.version +
         workStatuses.version +
+        roomless.version +
         traders.version +
         offersAt.version +
         reach.version,

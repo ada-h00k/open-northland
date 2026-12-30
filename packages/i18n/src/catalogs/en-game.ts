@@ -287,6 +287,7 @@ export const enGame = {
       surrender: 'Surrender',
       surrenderConfirm:
         'Your tribe loses the match, and you watch the map and the other players without issuing orders. This cannot be undone.',
+      surrenderSoloConfirm: 'Your tribe loses the match and you see its summary. This cannot be undone.',
     },
     linkLost: {
       title: 'Connection lost',
@@ -735,6 +736,9 @@ export const enGame = {
       overUpgradeGroundHint:
         '{key} lets you build on room for building upgrades, which the upgrade then clears',
       skirtUpgradeGroundHint: '{key} skirts room for building upgrades again',
+      levelPlot: 'No room for upgrades',
+      levelPlotTip:
+        'The building takes only the ground of its own level and may stand on room other buildings keep for upgrades. You can upgrade it while the ground around it is free.',
       placePaperHint: 'from a paper: point at a place, the building stands finished',
       heldPaper: 'Paper',
       heldPaperHint: 'choose a building in the window',
@@ -1301,6 +1305,7 @@ export const enGame = {
       upgradeToCost: 'Upgrade to level {level} · {cost}',
       upgradeUnfinished: 'Upgrade once the building stands',
       upgradeLocked: 'This building cannot be upgraded',
+      upgradeNoRoom: 'No room to upgrade',
       hireTooltip: 'Who could become: {job}',
       hireNone: 'This building employs nobody',
       knowledgeTooltip: 'Knowledge: {name}',

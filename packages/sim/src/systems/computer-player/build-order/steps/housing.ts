@@ -4,7 +4,6 @@ import {
   Female,
   type GoodsLine,
   UnderConstruction,
-  UpgradeLocked,
   Upgrading,
 } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
@@ -17,6 +16,7 @@ import type { SystemContext } from '../../../context.js';
 import { childFoodCost } from '../../../family/children/index.js';
 import { isAdultSettler } from '../../../family/eligibility.js';
 import { homeFamilyCapacity } from '../../../family/home-quality.js';
+import { tierWithoutRoom, upgradeBarred } from '../../../footprint/index.js';
 import { buildingEnabled, houseBuildEnabled } from '../../../progression/index.js';
 import { houseLookOf, houseNationOf } from '../../../readviews/index.js';
 import { upgradeBillOf } from '../../../stores/index.js';
@@ -160,9 +160,9 @@ function herdingUpgradeLeft(
       isBuilt(world, e) &&
       !world.has(e, UnderConstruction) &&
       !world.has(e, Upgrading) &&
-      !world.has(e, UpgradeLocked) &&
       !ceiling.capped.has(building.buildingType) &&
-      houseBuildEnabled(world, ctx, player, houseNationOf(ctx.content, building), ceiling.cap)
+      houseBuildEnabled(world, ctx, player, houseNationOf(ctx.content, building), ceiling.cap) &&
+      !upgradeBarred(world, ctx, e)
     );
   });
 }
@@ -513,19 +513,21 @@ function bestUpgrade(
     if (
       !isBuilt(world, home) ||
       world.has(home, UnderConstruction) ||
-      world.has(home, UpgradeLocked) ||
-      asked.has(building.look)
+      asked.has(building.look) ||
+      upgradeBarred(world, ctx, home)
     )
       continue;
     asked.add(building.look);
     const from = index.buildings.get(building.buildingType);
     if (from === undefined || !upgradeOpen(from.homeSize)) continue;
     const seen = new Set<number>();
+    const roomless = tierWithoutRoom(world, ctx, home);
     for (let tier = from.upgradeTarget; tier !== undefined && !seen.has(tier); ) {
       seen.add(tier);
       const to = index.buildings.get(tier);
       if (
         to === undefined ||
+        tier === roomless ||
         !houseBuildEnabled(world, ctx, player, houseNationOf(ctx.content, building), tier)
       )
         break;

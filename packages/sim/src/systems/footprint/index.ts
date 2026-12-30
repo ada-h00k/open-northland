@@ -44,6 +44,8 @@ export {
   SITE_REACH_RADIUS_NODES,
   shipSiteWorkCells,
   siteReachFor,
+  tierWithoutRoom,
+  upgradeBarred,
   VEHICLE_SITE_RINGS,
   vehicleSiteRings,
   vehicleSiteWorkPoint,

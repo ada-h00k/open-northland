@@ -21,8 +21,14 @@ import type { LitNodes } from './line-tool.js';
 export interface PlacementProbeViews {
   /** The held look's rule for the local seat, its footprint and its nation's technology gate;
    *  `techWaived` (a paper, the admin tool) skips the gate, and `owner` (the admin tool's) asks that
-   *  seat's ground rule instead, past its site reach as the admin channel places. */
-  readonly building: (look: number, techWaived?: boolean, owner?: number) => NodeGridProbe;
+   *  seat's ground rule instead, past its site reach as the admin channel places; `overUpgradeGround`
+   *  asks for the ground of the look's own level alone. */
+  readonly building: (
+    look: number,
+    techWaived?: boolean,
+    owner?: number,
+    overUpgradeGround?: boolean,
+  ) => NodeGridProbe;
   readonly signpost: () => NodeGridProbe;
   /** The wall and road line tools' rules, which their lit washes wait on; a wall's for the seat it
    *  is laid for, whose peace ground it refuses. */
@@ -55,11 +61,12 @@ export function makeOverlayFrameSource(
   screenH: number,
   techWaived?: boolean,
   owner?: number,
+  overUpgradeGround?: boolean,
 ) => PlacementOverlayFrame | null {
   const band = makeBandProber(host, mapSize, player);
-  return (look, camera, screenW, screenH, techWaived = false, owner) => {
-    const probe = probes.building(look, techWaived, owner);
-    const key = `b${look}:${techWaived ? 'waived' : 'tech'}:${owner ?? 'own'}`;
+  return (look, camera, screenW, screenH, techWaived = false, owner, overUpgradeGround = false) => {
+    const probe = probes.building(look, techWaived, owner, overUpgradeGround);
+    const key = `b${look}:${techWaived ? 'waived' : 'tech'}:${owner ?? 'own'}:${overUpgradeGround}`;
     return band(gridBandProbe(probe, key), camera, screenW, screenH);
   };
 }

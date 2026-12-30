@@ -4,6 +4,7 @@ import {
   buildTribes,
   DefenceMode,
   Health,
+  LevelPlot,
   markBuildingFinished,
   OwnPool,
   openedUnitsAt,
@@ -40,6 +41,7 @@ import { clearUpgradeGround } from '../economy/upgrade-ground.js';
 import { evictWorkFlagsFromFootprint } from '../economy/work-flag.js';
 import { doorNodeOf } from '../footprint/geometry.js';
 import { lookPlacementProbe } from '../footprint/placement/building.js';
+import { tierWithoutRoom } from '../footprint/placement/upgrade-room.js';
 import { ruledBuildingPool } from '../match/strength-rules.js';
 import { evictSettlersFromFootprint } from '../movement/evict.js';
 import { houseBuildEnabled, houseRaiseEnabled, seatAtHouseLimit } from '../progression/index.js';
@@ -102,7 +104,7 @@ export function placeBuilding(
         world,
         ctx.content,
         ctx.fog,
-        lookPlacementProbe(world, ctx.content, ctx.terrain, look),
+        lookPlacementProbe(world, ctx.content, ctx.terrain, look, command.overUpgradeGround),
         {
           player: command.owner,
           withinReach: seatIssued,
@@ -150,6 +152,7 @@ export function placeBuilding(
     conditionPct: command.conditionPct,
     hitpoints: command.hitpoints,
     noUpgrade: command.noUpgrade,
+    levelPlot: command.overUpgradeGround,
     noStockLimit: command.noStockLimit,
   });
 }
@@ -221,6 +224,8 @@ export interface BuildingSpec {
   readonly hitpoints?: number | undefined;
   /** It never rises to a higher tier. */
   readonly noUpgrade?: boolean | undefined;
+  /** It stands as a {@link LevelPlot}. */
+  readonly levelPlot?: boolean | undefined;
   /** No stock ceiling for the goods its type takes. */
   readonly noStockLimit?: boolean | undefined;
 }
@@ -254,6 +259,7 @@ export function assembleBuilding(
   // on the stage the command names.
   const level = levelOfStage(index, look, spec.stage);
   world.add(e, Building, { buildingType: look.typeId, look: look.id, built, level });
+  if (spec.levelPlot === true) world.add(e, LevelPlot, {});
   const amounts = new Map<number, number>();
   const ownPool = look.hitpoints === undefined ? undefined : spec.hitpoints;
   const hitpoints = ruledBuildingPool(world, ownPool ?? look.hitpoints);
@@ -292,9 +298,16 @@ export function assembleBuilding(
   world.add(e, Stockpile, { amounts });
   stampOwner(world, e, spec.owner);
   stampMissionId(world, e, spec.missionId);
-  // The plot is impassable from this tick. The placement gates ignore work flags, loose goods, carcasses
-  // and signposts, so a house may legally land on any of them; each is displaced outward rather than
-  // walled in.
+  clearPlot(world, ctx, e);
+  cancelRoadSitesUnder(world, ctx, e);
+  ctx.events.emit({ kind: 'buildingPlaced', entity: e, at: { hx: spec.x, hy: spec.y } });
+  return e;
+}
+
+/** Clear the plot of a building that newly takes its ground. The plot is impassable from this tick, and the
+ *  placement gates ignore work flags, loose goods, carcasses and signposts, so a house may legally land on
+ *  any of them; each is displaced outward rather than walled in. */
+function clearPlot(world: World, ctx: SystemContext, e: Entity): void {
   evictSettlersFromFootprint(world, ctx, e);
   evictVehiclesFromFootprint(world, ctx, e);
   evictWorkFlagsFromFootprint(world, ctx, e);
@@ -308,9 +321,6 @@ export function assembleBuilding(
   destroySaplingsInReserved(world, ctx, e);
   // A field declares no build area, so it never refuses a site - this is the only thing that clears one.
   destroyFieldsUnderBuilding(world, ctx, e);
-  cancelRoadSitesUnder(world, ctx, e);
-  ctx.events.emit({ kind: 'buildingPlaced', entity: e, at: { hx: spec.x, hy: spec.y } });
-  return e;
 }
 
 /**
@@ -339,7 +349,9 @@ export function upgradeBuilding(
   const owner = ownerOf(world, command.building);
   const look = houseLookOf(ctx.content, building);
   if (look === undefined) return;
+  const roomless = tierWithoutRoom(world, ctx, command.building);
   for (let tier = index.buildings.get(building.buildingType)?.upgradeTarget; tier !== undefined; ) {
+    if (tier === roomless) return;
     if (!houseRaiseEnabled(world, ctx, owner, look.nation, tier)) return;
     tier = tier === target ? undefined : index.buildings.get(tier)?.upgradeTarget;
   }
@@ -370,8 +382,12 @@ export function upgradeBuilding(
   // lowered and would silently call the garrison back once the upgrade finished.
   world.remove(command.building, DefenceMode);
   clearUpgradeGround(world, ctx, command.building, target);
-  evictSettlersFromFootprint(world, ctx, command.building);
-  evictVehiclesFromFootprint(world, ctx, command.building);
+  // Nothing kept the new ground clear of flags and bushes for a house that claimed only its own level's.
+  if (world.has(command.building, LevelPlot)) clearPlot(world, ctx, command.building);
+  else {
+    evictSettlersFromFootprint(world, ctx, command.building);
+    evictVehiclesFromFootprint(world, ctx, command.building);
+  }
 }
 
 /**

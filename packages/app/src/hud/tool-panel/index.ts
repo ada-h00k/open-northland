@@ -69,6 +69,7 @@ import type { ClientRect } from '../dom/portrait-hole.js';
 import { createResidentsWindow } from '../dom/residents-window.js';
 import { createHudSystemBar, type HudSystemBarDeps, type SpeedBarLook } from '../dom/system/bar.js';
 import type { CentralWindows } from '../dom/trade-window/window.js';
+import { createUpgradeGroundSwitch } from '../dom/upgrade-ground-switch.js';
 import { createWallPiecePalette } from '../dom/wall-piece-palette.js';
 import { FigureFrames } from '../figures/figure-frames.js';
 import { LiveFigures } from '../figures/live-figures.js';
@@ -543,6 +544,20 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       },
     );
     domParts.push(piecePalette);
+    const upgradeGroundKey = (): string | null => {
+      const binding = opts.bindings.upgradeGround;
+      return binding === null ? null : keyDisplayLabel(binding);
+    };
+    const upgradeGroundSwitch = createUpgradeGroundSwitch(
+      strip.attach,
+      upgradeGroundKey,
+      opts.assistant.tooltip,
+      () => {
+        ctx.cue('confirm');
+        placement.toggleUpgradeGround();
+      },
+    );
+    domParts.push(upgradeGroundSwitch);
     const placement = createPlacementController({
       // The seams come with the panel's own options.
       ...opts,
@@ -553,10 +568,8 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       refused: () => refusal.reason() !== null,
       labelByType,
       clickAsks: opts.placementClickAsks,
-      upgradeGroundKey: () => {
-        const binding = opts.bindings.upgradeGround;
-        return binding === null ? null : keyDisplayLabel(binding);
-      },
+      upgradeGroundKey,
+      onUpgradeGround: (on) => upgradeGroundSwitch.show(on),
       wallKit: palisadeTools.kit,
       onPieceHeld: (index) => piecePalette.show(index),
       rotateKey: () => {

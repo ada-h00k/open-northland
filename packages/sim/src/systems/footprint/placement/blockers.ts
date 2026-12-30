@@ -3,11 +3,13 @@ import {
   Building,
   bioGroundWaived,
   DeliveryFlag,
+  LevelPlot,
   Palisade,
   Position,
   peaceHoldsUntilTick,
   ResourceFootprint,
   Signpost,
+  Upgrading,
   Vehicle,
 } from '../../../components/index.js';
 import { landscapePlacementRevision } from '../../../components/landscape.js';
@@ -15,7 +17,7 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { Component, Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, nodeOfPosition } from '../../../nav/halfcell.js';
 import { type HouseKey, houseLookOf } from '../../readviews/house.js';
-import { ANCHOR_ONLY, buildingFlagBody, houseFootprintOf, houseUpgradeFootprintOf } from '../geometry.js';
+import { buildingClaimOf, houseUpgradeFootprintOf } from '../geometry.js';
 import { footprintCellsOf } from '../resource-footprint-cells.js';
 import { vehicleAnchorRevision } from '../vehicle-anchors.js';
 import { hexDisc, vehicleAnchor } from '../vehicle-footprint.js';
@@ -55,6 +57,10 @@ const PALISADE_BODY = 5;
 const UPGRADE_RESERVE = 6;
 /** The movable part of OBSTACLE, vehicles and signposts, waived by a house, which pushes them aside. */
 const MOVABLE_BODY = 7;
+/** The parts of a building's OBSTACLE and BUILDING_ZONE it holds only for its later levels: a house told to
+ *  take upgrade ground waives them, and so does the check that a level of an upgrade has room. */
+const GROWTH_BODY = 8;
+const GROWTH_ZONE = 9;
 type BlockerChannel =
   | typeof OBSTACLE
   | typeof EXCLUSION
@@ -63,12 +69,16 @@ type BlockerChannel =
   | typeof BUILDING_ZONE
   | typeof PALISADE_BODY
   | typeof UPGRADE_RESERVE
-  | typeof MOVABLE_BODY;
+  | typeof MOVABLE_BODY
+  | typeof GROWTH_BODY
+  | typeof GROWTH_ZONE;
 
 export {
   type BlockerChannel,
   BUILDING_ZONE,
   EXCLUSION,
+  GROWTH_BODY,
+  GROWTH_ZONE,
   MARKER,
   MOVABLE_BODY,
   OBSTACLE,
@@ -138,25 +148,25 @@ export function buildingBlockerCells(
   const p = world.tryGet(e, Position);
   if (b === undefined || p === undefined) return;
   const { hx, hy } = nodeOfPosition(p.x, p.y);
-  const fp = houseFootprintOf(content, b);
-  const body = buildingFlagBody(content, b);
-  const zone = fp?.reserved.length ? fp.reserved : ANCHOR_ONLY;
-  for (let i = 0; i < body.length; i++) {
-    const c = body[i];
-    if (c === undefined) continue;
-    visit(hx + footprintCellDx(hy, c), hy + c.dy, OBSTACLE);
-  }
-  for (let i = 0; i < zone.length; i++) {
-    const c = zone[i];
-    if (c === undefined) continue;
-    visit(hx + footprintCellDx(hy, c), hy + c.dy, BUILDING_ZONE);
-  }
-  const reserveCells = upgradeReserveCells(content, b);
-  for (let i = 0; i < reserveCells.length; i++) {
-    const c = reserveCells[i];
-    if (c === undefined) continue;
-    visit(hx + footprintCellDx(hy, c), hy + c.dy, UPGRADE_RESERVE);
-  }
+  const claim = buildingClaimOf(world, content, e);
+  const visitAll = (cells: readonly FootprintCell[], channel: BlockerChannel): void => {
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i] as FootprintCell;
+      visit(hx + footprintCellDx(hy, c), hy + c.dy, channel);
+    }
+  };
+  visitAll(claim.body, OBSTACLE);
+  visitAll(claim.zone, BUILDING_ZONE);
+  visitAll(claim.growthBody, GROWTH_BODY);
+  visitAll(claim.growthZone, GROWTH_ZONE);
+  if (!world.has(e, LevelPlot)) visitAll(upgradeReserveCells(content, b), UPGRADE_RESERVE);
+}
+
+/** What of `e` its cells depend on: its type and the tier it is being raised to. */
+export function buildingCellsKey(world: World, e: Entity): string | null {
+  const b = world.tryGet(e, Building);
+  if (b === undefined) return null;
+  return `${b.buildingType}:${world.tryGet(e, Upgrading)?.target ?? ''}`;
 }
 
 const upgradeReserves = new WeakMap<ContentSet, Map<number, readonly FootprintCell[]>>();
@@ -243,8 +253,8 @@ export interface BlockerStore {
   readonly cells: (world: World, content: ContentSet, e: Entity, visit: BlockerVisit) => void;
 }
 
-/** Named apart because a building's contribution depends on a stored VALUE (`buildingType`), which an
- *  incremental stamp has to guard separately from membership. */
+/** Named apart because a building's contribution depends on stored VALUES ({@link buildingCellsKey}), which
+ *  an incremental stamp has to guard separately from membership. */
 export const BUILDING_STORE: BlockerStore = { component: Building, cells: buildingBlockerCells };
 
 /** Named apart because a vehicle MOVES in place: a drive writes `Vehicle` through `World.mut` with no
@@ -288,8 +298,8 @@ export function eachBlockerCell(
 /**
  * A per-world version of the placement-blocker inputs: the `Building`, `Palisade`, `ResourceFootprint`,
  * `Signpost` and `Vehicle` membership generations, the scripted landscape placement revision, the
- * `Building` VALUE generation, since the home tier upgrade swaps `buildingType` in place invisibly to
- * membership, and the vehicles' anchor revision, which moves when a vehicle enters a node rather than
+ * `Building` VALUE generation, since a tier upgrade starts, is called off and swaps `buildingType` in place
+ * invisibly to membership, and the vehicles' anchor revision, which moves when a vehicle enters a node rather than
  * on every facing, task or seat write. The tier swap moves the UPGRADE_RESERVE cells, which follow each
  * level's own `blocked`, and a map-placed house record whose next tier has no such record moves its
  * OBSTACLE and BUILDING_ZONE cells too. A wall's placement body changes only by a re-add, so its in-place claim

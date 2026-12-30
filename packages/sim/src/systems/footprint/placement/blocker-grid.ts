@@ -13,6 +13,8 @@ import {
   BUILDING_ZONE,
   EXCLUSION,
   eachBlockerCell,
+  GROWTH_BODY,
+  GROWTH_ZONE,
   MARKER,
   MOVABLE_BODY,
   OBSTACLE,
@@ -47,6 +49,9 @@ export interface PlacementGrid {
   /** Per slot, the buildings whose upgrades grow over it: the part of `obstacle` a wall or road line told
    *  to take upgrade ground waives. */
   readonly upgradeReserve: Uint16Array;
+  /** The parts of `obstacle` and `buildingZone` a building holds only for its later levels. */
+  readonly growthBody: Uint16Array;
+  readonly growthZone: Uint16Array;
   readonly changes: GridChanges;
 }
 
@@ -96,6 +101,8 @@ const BUILDING_ZONE_FIELD = 3;
 const UPGRADE_RESERVE_FIELD = 4;
 const ANCHOR_FIELD = 5;
 const MOVABLE_FIELD = 6;
+const GROWTH_BODY_FIELD = 7;
+const GROWTH_ZONE_FIELD = 8;
 type StampField =
   | typeof OBSTACLE_FIELD
   | typeof EXCLUSION_FIELD
@@ -103,9 +110,11 @@ type StampField =
   | typeof BUILDING_ZONE_FIELD
   | typeof UPGRADE_RESERVE_FIELD
   | typeof ANCHOR_FIELD
-  | typeof MOVABLE_FIELD;
+  | typeof MOVABLE_FIELD
+  | typeof GROWTH_BODY_FIELD
+  | typeof GROWTH_ZONE_FIELD;
 /** Low bits of a stamp code holding its field; the slot sits above them. */
-const FIELD_BITS = 3;
+const FIELD_BITS = 4;
 const FIELD_MASK = (1 << FIELD_BITS) - 1;
 
 /** One entity's stamped slots, each `slot << FIELD_BITS | field`: one list per held blocker rather than a
@@ -155,6 +164,8 @@ function emptyGrid(terrain: TerrainGraph): PlacementGrid {
     palisadeBody: new Uint16Array(size),
     buildingZone: new Uint16Array(size),
     upgradeReserve: new Uint16Array(size),
+    growthBody: new Uint16Array(size),
+    growthZone: new Uint16Array(size),
     changes: { epoch: 0, regionsWide, regionsHigh, revisions: new Uint32Array(regionsWide * regionsHigh) },
   };
 }
@@ -203,6 +214,10 @@ function fieldCounts(grid: PlacementGrid, field: StampField): Uint16Array | null
       return grid.buildingZone;
     case UPGRADE_RESERVE_FIELD:
       return grid.upgradeReserve;
+    case GROWTH_BODY_FIELD:
+      return grid.growthBody;
+    case GROWTH_ZONE_FIELD:
+      return grid.growthZone;
     case ANCHOR_FIELD:
       return null;
     default:
@@ -286,6 +301,10 @@ function channelStampField(channel: BlockerChannel): StampField | null {
       return BUILDING_ZONE_FIELD;
     case UPGRADE_RESERVE:
       return UPGRADE_RESERVE_FIELD;
+    case GROWTH_BODY:
+      return GROWTH_BODY_FIELD;
+    case GROWTH_ZONE:
+      return GROWTH_ZONE_FIELD;
     case RESOURCE_ANCHOR:
       return ANCHOR_FIELD;
     case MARKER:
@@ -340,6 +359,8 @@ function rebuildGrid(
   grid.palisadeBody.fill(0);
   grid.buildingZone.fill(0);
   grid.upgradeReserve.fill(0);
+  grid.growthBody.fill(0);
+  grid.growthZone.fill(0);
   const landscape = liveLandscapeLayer(world, terrain);
   // The new epoch changes every change key at once, so the stamps of the rebuild itself go untallied.
   let rebuilding = true;
@@ -447,6 +468,8 @@ function verifyGridMemo(world: World, content: ContentSet, terrain: TerrainGraph
   fresh.palisadeBody.fill(0);
   fresh.buildingZone.fill(0);
   fresh.upgradeReserve.fill(0);
+  fresh.growthBody.fill(0);
+  fresh.growthZone.fill(0);
   stampBlockerGrid(world, content, fresh);
   for (let i = 0; i < fresh.obstacle.length; i++) {
     if (
@@ -455,7 +478,9 @@ function verifyGridMemo(world: World, content: ContentSet, terrain: TerrainGraph
       state.grid.exclusion[i] === fresh.exclusion[i] &&
       state.grid.palisadeBody[i] === fresh.palisadeBody[i] &&
       state.grid.buildingZone[i] === fresh.buildingZone[i] &&
-      state.grid.upgradeReserve[i] === fresh.upgradeReserve[i]
+      state.grid.upgradeReserve[i] === fresh.upgradeReserve[i] &&
+      state.grid.growthBody[i] === fresh.growthBody[i] &&
+      state.grid.growthZone[i] === fresh.growthZone[i]
     ) {
       continue;
     }

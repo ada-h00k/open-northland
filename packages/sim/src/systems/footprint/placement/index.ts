@@ -12,6 +12,7 @@ export {
   placementProbe,
 } from './building.js';
 export { SITE_REACH_RADIUS_NODES, siteReachFor } from './site-reach.js';
+export { tierWithoutRoom, upgradeBarred } from './upgrade-room.js';
 export {
   findVehicleSite,
   isShipHouse,

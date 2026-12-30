@@ -5,7 +5,6 @@ import {
   playerPlacementTribes,
   StalledPlacements,
   UnderConstruction,
-  UpgradeLocked,
   Upgrading,
 } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
@@ -18,6 +17,7 @@ import {
 } from '../../../ai-shared/content-lookup.js';
 import { everyBuildingOf, homeBuildings, homeSettlers } from '../../../ai-shared/home-roster.js';
 import type { SystemContext } from '../../../context.js';
+import { upgradeBarred } from '../../../footprint/index.js';
 import { buildingEnabled, goodEnabled } from '../../../progression/index.js';
 import { FetchableStock } from '../../../settlers/targets/index.js';
 import { nationBillsOf } from '../../../stores/index.js';
@@ -298,7 +298,7 @@ function makesGood(type: BuildingType, goodType: number): boolean {
 
 /**
  * Whether the seat may yet have a building of `typeId`'s tier: it owns one at or below that tier on its
- * chain, one its map holds to its tier only at it, or a step of `order` other than `held` that places such
+ * chain, one its map or its ground holds to its tier only at it, or a step of `order` other than `held` that places such
  * a tier is not skipped. A hold on a building only a skipped step would raise, like a druid behind a dry
  * mushroom map, then lets its step act.
  */
@@ -318,7 +318,7 @@ function orderMayRaise(
   };
   const ownedReaches = (e: Entity): boolean => {
     const building = world.get(e, Building).buildingType;
-    return world.has(e, UpgradeLocked) ? building === typeId : reaches(building);
+    return building === typeId || (reaches(building) && !upgradeBarred(world, ctx, e));
   };
   if (owned.some(ownedReaches)) return true;
   for (const line of order.lines) {

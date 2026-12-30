@@ -3,7 +3,6 @@ import {
   Building,
   playerPlacementTribes,
   UnderConstruction,
-  UpgradeLocked,
   Upgrading,
 } from '../../../../components/index.js';
 import { upgradedLook } from '../../../../core/content-index/looks.js';
@@ -16,6 +15,7 @@ import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { anchorNodeOf, firstRingNode } from '../../../ai-shared/node-geometry.js';
 import { shelterFireRadius } from '../../../conflict/shelter-fire.js';
 import type { SystemContext } from '../../../context.js';
+import { upgradeBarred } from '../../../footprint/index.js';
 import {
   type HouseKey,
   houseLookOf,
@@ -458,15 +458,9 @@ export function towerToUpgrade(
   let bestGain = 0;
   for (const e of owned) {
     const building = world.get(e, Building);
-    if (
-      building.built < ONE ||
-      world.has(e, UnderConstruction) ||
-      world.has(e, Upgrading) ||
-      world.has(e, UpgradeLocked)
-    )
-      continue;
+    if (building.built < ONE || world.has(e, UnderConstruction) || world.has(e, Upgrading)) continue;
     const type = index.buildings.get(building.buildingType);
-    if (type?.upgradeTarget !== upper.typeId || !isTowerType(type)) continue;
+    if (type?.upgradeTarget !== upper.typeId || !isTowerType(type) || upgradeBarred(world, ctx, e)) continue;
     const node = anchorNodeOf(world, e);
     if (node === null) continue;
     const look = houseLookOf(ctx.content, building);

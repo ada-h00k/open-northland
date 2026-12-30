@@ -139,6 +139,7 @@ export const ECONOMY: ArticleGroup = {
             'Pracownicy i mieszkańcy wychodzą na czas rozbudowy, a potem wracają na swoje miejsca.',
             'Po ukończeniu budynek ma pełne zdrowie nowego poziomu.',
             'Gdy anulujesz rozbudowę, budynek odzyskuje swoje zapasy, ale dostarczony materiał przepada.',
+            'Budynek zwykle trzyma wolne miejsce na swoje dalsze poziomy. Gdy przy stawianiu włączysz „Bez miejsca na rozbudowę”, zajmie tylko miejsce swojego poziomu i może stać na miejscu pod rozbudowę innych. Budynku, któremu coś stoi na drodze, nie rozbudujesz, póki to miejsce się nie zwolni.',
           ],
         },
         {

@@ -123,6 +123,9 @@ export interface UnitPanelModelContext {
   /** The sim's work-status read seam (`Simulation.workStatus`) for the one selected tradesman; absent
    *  leaves the status line without a product or an idle reason. */
   readonly workStatus?: ((entity: number) => SettlerWorkStatus | undefined) | undefined;
+  /** The lowest upgrade tier a building's ground has no room for now (`SessionHost.tierWithoutRoom`): that
+   *  tier and every one past it read refused. Null or absent, every tier has room. */
+  readonly tierWithoutRoom?: ((building: number) => number | null | undefined) | undefined;
   /** The settler's Production section (`settlerWork`'s), as the worker's own panel lists it with its
    *  counters: a craft operator's products or a gatherer's goods, each with its running count. Absent
    *  leaves a staff well reading the line's pool alone. */

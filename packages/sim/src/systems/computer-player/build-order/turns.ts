@@ -271,13 +271,7 @@ export function stepLocked(
   if (type === undefined) return false;
   if (entry.kind !== 'upgrade') return !buildingEnabled(world, ctx, player, tribe, type.typeId);
   const index = contentIndex(ctx.content);
-  const candidate = upgradeCandidate(
-    world,
-    index,
-    owned,
-    type,
-    upgradeFilter(world, ctx, player, entry, memo),
-  );
+  const candidate = upgradeCandidate(world, ctx, owned, type, upgradeFilter(world, ctx, player, entry, memo));
   if (candidate === null) return false;
   const building = world.get(candidate, Building);
   const next = index.buildings.get(building.buildingType)?.upgradeTarget;

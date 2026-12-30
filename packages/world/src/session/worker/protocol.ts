@@ -59,6 +59,7 @@ export const HOST_REQUESTS = [
   'palisadeGateProbe',
   'palisadeGateSites',
   'ownPalisadeNodes',
+  'tierWithoutRoom',
   'mooringProbe',
   'unlockStatus',
   'buildTribes',

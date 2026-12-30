@@ -2,7 +2,13 @@ import { Building, Position, Vehicle } from '../../../components/index.js';
 import { EntityIntLists } from '../../../ecs/entity-int-lists.js';
 import type { Component, Entity, World } from '../../../ecs/world.js';
 import { vehicleCellsKey } from '../vehicle-anchors.js';
-import { BLOCKER_STORES, type BlockerStore, BUILDING_STORE, VEHICLE_STORE } from './blockers.js';
+import {
+  BLOCKER_STORES,
+  type BlockerStore,
+  BUILDING_STORE,
+  buildingCellsKey,
+  VEHICLE_STORE,
+} from './blockers.js';
 
 // The shared journal replay behind the incremental blocker caches - ./blocker-grid.ts's dense count grid
 // and ./work-flag/incremental-blocks.ts's sparse refcounted node set. Each supplies what it captures per
@@ -38,8 +44,8 @@ export interface BlockerJournal {
  * Guarded inputs: each {@link BLOCKER_STORES} store's membership generation, replayed entity by entity,
  * plus the `Building` VALUE generation, since the tier swap changes a building's cells in place with no
  * membership bump. That value bump is ambiguous - construction progress moves it every active-site tick -
- * so it is narrowed through the value-write journal to the buildings whose `buildingType` actually
- * changed. The `Vehicle` VALUE generation is guarded the same way: a drive moves the anchor with a
+ * so it is narrowed through the value-write journal to the buildings whose {@link buildingCellsKey}
+ * actually changed. The `Vehicle` VALUE generation is guarded the same way: a drive moves the anchor with a
  * `Vehicle` write and no membership entry, so a bump is narrowed to the written vehicles whose anchor or
  * type moved. Any other blocker's Position is NOT a guarded input: every spawn site adds it before the
  * blocker component, and a placed blocker never moves, so the cells a capture reads are fixed while the
@@ -58,9 +64,9 @@ export function startBlockerJournal<V extends number>(
   const withdrawn: V[] = [];
   /** The capture in progress, its array kept across captures so it allocates only to grow. */
   const captured: V[] = [];
-  /** The `buildingType` each held Building capture used - the only Building value a capture reads, so a
-   *  value bump resyncs exactly the mismatches instead of demanding a full rebuild. */
-  const buildingTypes = new Map<Entity, number>();
+  /** The {@link buildingCellsKey} each held Building capture used, so a value bump resyncs exactly the
+   *  mismatches instead of demanding a full rebuild. An upgrade's start and end write `Building` too. */
+  const buildingKeys = new Map<Entity, string>();
   world.journalValueWrites(Building);
   let buildingValueGen = world.componentValueGeneration(Building);
   /** The anchor and type each held Vehicle capture used, as a map key. */
@@ -87,9 +93,9 @@ export function startBlockerJournal<V extends number>(
       byEntity.delete(e);
     }
     if (store === BUILDING_STORE) {
-      const b = world.tryGet(e, Building);
-      if (b === undefined) buildingTypes.delete(e);
-      else buildingTypes.set(e, b.buildingType);
+      const key = buildingCellsKey(world, e);
+      if (key === null) buildingKeys.delete(e);
+      else buildingKeys.set(e, key);
     }
     if (store === VEHICLE_STORE) {
       const anchor = vehicleCellsKey(world, e);
@@ -102,14 +108,14 @@ export function startBlockerJournal<V extends number>(
     ops.apply(captured, length);
   };
 
-  /** The Building value-bump response: resync only the written buildings whose live type differs from
+  /** The Building value-bump response: resync only the written buildings whose live key differs from
    *  the held record - zero captures when only construction progress (`built`) moved. A span the value
    *  journal no longer covers falls back to comparing every building. */
-  const resyncChangedBuildingTypes = (): void => {
+  const resyncChangedBuildings = (): void => {
     const written = world.valueWritesSince(Building, buildingValueGen) ?? world.query(Building);
     for (const e of written) {
-      const b = world.tryGet(e, Building);
-      if (b === undefined || !world.has(e, Position) || buildingTypes.get(e) === b.buildingType) continue;
+      const key = buildingCellsKey(world, e);
+      if (key === null || !world.has(e, Position) || buildingKeys.get(e) === key) continue;
       resync(BUILDING_STORE, e);
     }
   };
@@ -155,7 +161,7 @@ export function startBlockerJournal<V extends number>(
       }
       const valueGen = world.componentValueGeneration(Building);
       if (valueGen !== buildingValueGen) {
-        resyncChangedBuildingTypes();
+        resyncChangedBuildings();
         buildingValueGen = valueGen;
       }
       const vehicleGen = world.componentValueGeneration(Vehicle);

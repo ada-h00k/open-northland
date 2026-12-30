@@ -775,6 +775,24 @@ describe('placement controller', () => {
     expect(strip.shown?.label).toBe(copy.road);
   });
 
+  it('orders a building for its own level alone once switched, and starts the next pick switched off', () => {
+    const switched: (boolean | null)[] = [];
+    const { placement, commands } = mount(() => ({ col: 4, row: 2 }), undefined, undefined, undefined, {
+      canPlaceAt: (_look, _col, _row, _waived, _owner, overUpgradeGround) => overUpgradeGround === true,
+      onUpgradeGround: (on) => switched.push(on),
+    });
+    const pick = { look: 3, typeId: 7, topStage: 0, paper: null };
+    placement.enter(pick);
+    placement.handleClick(0, 0);
+    expect(commands).toEqual([]);
+    expect(placement.toggleUpgradeGround()).toBe(true);
+    placement.handleClick(0, 0);
+    expect(commands).toMatchObject([{ kind: 'placeBuilding', look: 3, overUpgradeGround: true }]);
+    placement.enter(pick);
+    expect(placement.activeBuilding()?.overUpgradeGround).toBeUndefined();
+    expect(switched).toEqual([false, true, null, false]);
+  });
+
   it('orders a wall line over upgrade ground once switched, but not a gate', () => {
     let tile = { col: 4, row: 2 };
     const growth = (col: number, row: number): boolean => col === 6 && row === 2;

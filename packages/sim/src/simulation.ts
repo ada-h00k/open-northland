@@ -131,6 +131,7 @@ import {
   type ConstructionPlot,
   constructionSitePlots,
   placementBlockerVersion,
+  tierWithoutRoom,
 } from './systems/footprint/index.js';
 import {
   type LandscapeCountsCache,
@@ -534,6 +535,12 @@ export class Simulation {
    */
   placementProbe(look: number, ask?: PlacementAsk): PlacementProbe | null {
     return placementProbeFor(this.world, this.content, this.terrain, this.fog, look, ask);
+  }
+
+  /** The lowest tier above `building` its ground has no room for now, which with every tier past it no
+   *  upgrade reaches; null when the whole chain has room, for anything but a building and in a mapless sim. */
+  tierWithoutRoom(building: Entity): number | null {
+    return tierWithoutRoom(this.world, { content: this.content, terrain: this.terrain }, building) ?? null;
   }
 
   /** Fresh formation groups on land, with vehicle commanders retaining the clicked target. */

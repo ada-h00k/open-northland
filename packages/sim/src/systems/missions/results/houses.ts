@@ -2,6 +2,7 @@ import { HOUSE_LANDSCAPE_OVERLAY_SLOTS } from '@open-northland/data';
 import {
   Building,
   HouseLandscapeOverlays,
+  LevelPlot,
   MAX_BUILDING_LEVEL,
   OwnPool,
   ownerOf,
@@ -134,6 +135,7 @@ function rebuildAtLevel(
   // takes its own, as an upgrade does.
   const noUpgrade = world.has(e, UpgradeLocked);
   const noStockLimit = world.has(e, UnlimitedStock);
+  const levelPlot = world.has(e, LevelPlot);
   const hitpoints =
     look.typeId === world.get(e, Building).buildingType ? world.tryGet(e, OwnPool)?.hitpoints : undefined;
   // A larger body takes the walls and roads under it, as a finished upgrade does.
@@ -149,6 +151,7 @@ function rebuildAtLevel(
     stage,
     hitpoints,
     noUpgrade,
+    levelPlot,
     noStockLimit,
   });
 }

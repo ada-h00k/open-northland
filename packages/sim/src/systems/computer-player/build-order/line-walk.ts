@@ -1,6 +1,5 @@
 import { Building } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
-import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { buildingTypeByContentId } from '../../ai-shared/content-lookup.js';
@@ -292,7 +291,7 @@ export class LineWalk {
     if (target === undefined) return null; // unreachable after 'skip', kept for the type system
     if (towerUpgradeWaits(world, ctx, player, entry.building)) return null;
     const accept = upgradeFilter(world, ctx, player, entry, memo);
-    const candidate = upgradeCandidate(world, contentIndex(ctx.content), owned, target, accept);
+    const candidate = upgradeCandidate(world, ctx, owned, target, accept);
     if (candidate === null) return null;
     // A jump stops below a tier whose bill has no source yet, and one the store cannot back yet falls
     // back to the highest tier it can, down to the next one.
@@ -308,7 +307,7 @@ export class LineWalk {
     const { world, ctx, player, owned, memo } = this.at;
     const target = buildingTypeByContentId(ctx.content, entry.building);
     const accept = upgradeFilter(world, ctx, player, entry, memo);
-    return target !== undefined && nothingToUpgrade(world, contentIndex(ctx.content), owned, target, accept);
+    return target !== undefined && nothingToUpgrade(world, ctx, owned, target, accept);
   }
 
   private coverageRising(entry: OpenLane['entry']): boolean {

@@ -40,6 +40,8 @@ export interface PlacementAsk extends Omit<SeatPlacement, 'paperLook'> {
   readonly paper?: boolean | undefined;
   /** Off waives the technology gate of the look's nation, as a placing paper does. On by default. */
   readonly gated?: boolean | undefined;
+  /** The house takes its own level's ground alone, over what others keep for their upgrades too. */
+  readonly overUpgradeGround?: boolean | undefined;
 }
 
 const REFUSES_EVERY_NODE: PlacementProbe = { canPlace: () => false };
@@ -69,7 +71,8 @@ export function placementProbeFor(
   if (terrain === undefined) return null;
   const entry = lookById(contentIndex(content).looks, look);
   if (entry === undefined) return REFUSES_EVERY_NODE;
-  const probe = seatPlacementProbe(world, content, fog, lookPlacementProbe(world, content, terrain, entry), {
+  const ground = lookPlacementProbe(world, content, terrain, entry, ask.overUpgradeGround);
+  const probe = seatPlacementProbe(world, content, fog, ground, {
     player: ask.player,
     withinReach: ask.withinReach,
     paperLook: ask.paper === true ? entry : undefined,

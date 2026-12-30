@@ -2,11 +2,12 @@ import { type BuildingFootprint, type FootprintCell, footprintCellDx } from '@op
 import type { GhostPlot } from '@open-northland/render';
 
 /** The ground a held building standing on `footprint` takes at an anchor node, for the plot under its
- *  ghost, with the ground its later levels grow onto; undefined for a footprint that blocks nothing. */
+ *  ghost, with the ground its later levels grow onto unless `ownLevelOnly`; undefined for a footprint that blocks nothing. */
 export type GhostPlotAt = (
   footprint: BuildingFootprint | undefined,
   col: number,
   row: number,
+  ownLevelOnly?: boolean,
 ) => GhostPlot | undefined;
 
 /**
@@ -19,10 +20,17 @@ export function makeGhostPlotAt(): GhostPlotAt {
     footprint: BuildingFootprint | undefined;
     col: number;
     row: number;
+    ownLevelOnly: boolean;
     plot: GhostPlot | undefined;
   } | null = null;
-  return (footprint, col, row) => {
-    if (last !== null && last.footprint === footprint && last.col === col && last.row === row)
+  return (footprint, col, row, ownLevelOnly = false) => {
+    if (
+      last !== null &&
+      last.footprint === footprint &&
+      last.col === col &&
+      last.row === row &&
+      last.ownLevelOnly === ownLevelOnly
+    )
       return last.plot;
     const placed = (cells: readonly FootprintCell[]) =>
       cells.map((c) => ({ col: col + footprintCellDx(row, c), row: row + c.dy }));
@@ -31,14 +39,14 @@ export function makeGhostPlotAt(): GhostPlotAt {
         ? undefined
         : {
             cells: placed(footprint.blocked),
-            ...(footprint.familyBody.length > footprint.blocked.length
+            ...(!ownLevelOnly && footprint.familyBody.length > footprint.blocked.length
               ? { grown: placed(footprint.familyBody) }
               : {}),
             ...(footprint.door === undefined
               ? {}
               : { door: { col: col + footprintCellDx(row, footprint.door), row: row + footprint.door.dy } }),
           };
-    last = { footprint, col, row, plot };
+    last = { footprint, col, row, ownLevelOnly, plot };
     return plot;
   };
 }

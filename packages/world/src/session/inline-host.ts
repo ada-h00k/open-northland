@@ -103,6 +103,7 @@ export function inlineSessionHost(sim: Simulation, options: InlineSessionHostOpt
       Promise.resolve(sim.palisadeGateProbe(hx, hy, closedGates, player)),
     palisadeGateSites: (closedGates, player) => Promise.resolve(sim.palisadeGateSites(closedGates, player)),
     ownPalisadeNodes: (player) => Promise.resolve(sim.ownPalisadeNodeSet(player)),
+    tierWithoutRoom: (building) => Promise.resolve(sim.tierWithoutRoom(building)),
     mooringProbe: (vehicle) => Promise.resolve(sim.mooringAnswer(vehicle)),
 
     unlockStatus: (kind, typeId, tribe, player) =>

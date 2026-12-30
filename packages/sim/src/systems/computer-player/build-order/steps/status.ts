@@ -3,7 +3,6 @@ import {
   Building,
   playerPlacementTribes,
   UnderConstruction,
-  UpgradeLocked,
   Upgrading,
 } from '../../../../components/index.js';
 import { type ContentIndex, contentIndex } from '../../../../core/content-index.js';
@@ -17,6 +16,7 @@ import {
 } from '../../../ai-shared/content-lookup.js';
 import { colonyOverflow } from '../../../ai-shared/home-roster.js';
 import type { SystemContext } from '../../../context.js';
+import { upgradeBarred } from '../../../footprint/index.js';
 import { seatLivesOffHuts } from '../../herd.js';
 import { homeStockOf } from '../../home-stock.js';
 import type { JoineryRole } from '../../joinery-role.js';
@@ -182,7 +182,7 @@ function upgradeStatus(read: StatusRead, entry: Extract<BuildOrderEntry, { kind:
   // Nobody learns the trades of a tier the nation only keeps while no house of the seat can rise to it.
   if (
     reach.keeps(target.typeId) &&
-    nothingToUpgrade(world, index, read.owned, target, upgradeFilter(world, ctx, player, entry, memo))
+    nothingToUpgrade(world, ctx, read.owned, target, upgradeFilter(world, ctx, player, entry, memo))
   )
     return 'skip';
   return reach.tier(target.typeId) ? 'unmet' : 'skip';
@@ -308,40 +308,43 @@ export function lineStatuses(
 }
 
 /** Whether the seat owns no building `accept` takes, built or a site, below `target` on its chain that its
- *  map lets rise: an upgrade step asking for more of the tier than the seat has buildings of the chain has
+ *  map and its ground let rise: an upgrade step asking for more of the tier than the seat has buildings of the chain has
  *  nothing left to lift. */
 export function nothingToUpgrade(
   world: World,
-  index: ContentIndex,
+  ctx: SystemContext,
   owned: readonly Entity[],
   target: BuildingType,
   accept?: (e: Entity) => boolean,
 ): boolean {
+  const index = contentIndex(ctx.content);
   for (const e of owned) {
-    if ((accept !== undefined && !accept(e)) || world.has(e, UpgradeLocked)) continue;
+    if (accept !== undefined && !accept(e)) continue;
     const type = index.buildings.get(world.get(e, Building).buildingType);
-    if (type !== undefined && upgradesInto(index, type, target)) return false;
+    if (type !== undefined && upgradesInto(index, type, target) && !upgradeBarred(world, ctx, e))
+      return false;
   }
   return true;
 }
 
 /** The lowest-id built building `accept` takes that the seat can upgrade toward `target`; a site,
  *  including an in-flight upgrade, has `built < ONE` and is skipped, and so is one its map holds to its
- *  tier. `owned` is canonical ascending, so the first hit is deterministic. */
+ *  tier or whose next tier has no room. `owned` is canonical ascending, so the first hit is deterministic. */
 export function upgradeCandidate(
   world: World,
-  index: ContentIndex,
+  ctx: SystemContext,
   owned: readonly Entity[],
   target: BuildingType,
   accept?: (e: Entity) => boolean,
 ): Entity | null {
+  const index = contentIndex(ctx.content);
   for (let i = 0; i < owned.length; i++) {
     const e = owned[i] as Entity;
     if (accept !== undefined && !accept(e)) continue;
     const building = world.get(e, Building);
-    if (building.built < ONE || world.has(e, UnderConstruction) || world.has(e, UpgradeLocked)) continue;
+    if (building.built < ONE || world.has(e, UnderConstruction)) continue;
     const type = index.buildings.get(building.buildingType);
-    if (type !== undefined && upgradesInto(index, type, target)) return e;
+    if (type !== undefined && upgradesInto(index, type, target) && !upgradeBarred(world, ctx, e)) return e;
   }
   return null;
 }

@@ -13,6 +13,7 @@ import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { type HouseKey, houseLookOf } from '../../readviews/house.js';
 import { houseOnAnyGround } from '../../readviews/tribes/nation-traits.js';
+import { levelBodyOf, levelGroundOf } from '../geometry.js';
 import { type PlacementGrid, placementBlockerGrid } from './blocker-grid.js';
 
 // Building placement evaluates the blocker channels of ./blockers.ts over the one incrementally maintained
@@ -32,6 +33,9 @@ import { type PlacementGrid, placementBlockerGrid } from './blocker-grid.js';
  * deviation: under the crossed rule a neighbour's upgrade can grow its body across a door exit, a recessed
  * door can be walled off by a body at the ring edge, and small buildings fit inside a wonder's courtyard,
  * each leaving a door no settler reaches.
+ *
+ * With `overUpgradeGround` the house takes the ground of its own level alone, and may stand where others
+ * only keep room for their upgrades. Project rule.
  */
 function canPlaceAnchor(
   grid: PlacementGrid,
@@ -39,24 +43,27 @@ function canPlaceAnchor(
   buildOnBioPattern: boolean,
   x: number,
   y: number,
+  overUpgradeGround: boolean,
 ): boolean {
   const { terrain } = grid;
   const w = terrain.width;
   const h = terrain.height;
+  const zone = overUpgradeGround ? levelGroundOf(footprint) : footprint.reserved;
+  const body = overUpgradeGround ? levelBodyOf(footprint) : footprint.familyBody;
   // 1. Reserved zone - the max-level body plus the source's margin ring.
-  for (let i = 0; i < footprint.reserved.length; i++) {
-    const c = footprint.reserved[i];
+  for (let i = 0; i < zone.length; i++) {
+    const c = zone[i];
     if (c === undefined) continue;
     const cx = x + footprintCellDx(y, c);
     const cy = y + c.dy;
     if (cx < 0 || cy < 0 || cx >= w || cy >= h) return false;
-    if (!reservedCellOpen(grid, cx, cy)) return false;
+    if (!(overUpgradeGround ? levelCellOpen(grid, cx, cy) : reservedCellOpen(grid, cx, cy))) return false;
   }
   // 2. Family body, the largest body the level chain reaches, so placing level 0 already reserves the top
   //    level's space. familyBody ⊆ reserved, so loop 1 already proved every cell in-bounds; the guard only
   //    shields a hand-authored footprint that breaks that.
-  for (let i = 0; i < footprint.familyBody.length; i++) {
-    const c = footprint.familyBody[i];
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
     if (c === undefined) continue;
     const cx = x + footprintCellDx(y, c);
     const cy = y + c.dy;
@@ -84,6 +91,17 @@ function reservedCellOpen(grid: PlacementGrid, x: number, y: number): boolean {
 /** {@link reservedCellOpen} of buildable node `slot`: what stands round it, without its ground. */
 export function reservedSlotClear(grid: PlacementGrid, slot: number): boolean {
   return (grid.obstacle[slot] ?? 0) <= (grid.movableBody[slot] ?? 0) && (grid.buildingZone[slot] ?? 0) === 0;
+}
+
+/** {@link reservedCellOpen} for a house that may take the ground others keep only for their upgrades. */
+function levelCellOpen(grid: PlacementGrid, x: number, y: number): boolean {
+  const { terrain } = grid;
+  if (!terrain.isBuildable(terrain.nodeAt(x, y))) return false;
+  const slot = y * terrain.width + x;
+  return (
+    (grid.obstacle[slot] ?? 0) <= (grid.movableBody[slot] ?? 0) + (grid.growthBody[slot] ?? 0) &&
+    (grid.buildingZone[slot] ?? 0) <= (grid.growthZone[slot] ?? 0)
+  );
 }
 
 /** Whether a family body may cover node `slot`: clear of resource EXCLUSION zones and wall bodies. Some
@@ -204,12 +222,14 @@ export function placementProbe(
   return look === undefined ? NO_GROUND : lookPlacementProbe(world, content, terrain, look);
 }
 
-/** {@link placementProbe} for a house standing as `look`, on the look's footprint. */
+/** {@link placementProbe} for a house standing as `look`, on the look's footprint; with `overUpgradeGround`,
+ *  on the ground of its own level alone. */
 export function lookPlacementProbe(
   world: World,
   content: ContentSet,
   terrain: TerrainGraph,
   look: LookEntry,
+  overUpgradeGround = false,
 ): PlacementProbe {
   const building = contentIndex(content).buildings.get(look.typeId);
   const footprint = look.footprint;
@@ -218,5 +238,5 @@ export function lookPlacementProbe(
     return { canPlace: (x, y) => canPlaceWithoutFootprint(world, terrain, buildOnBioPattern, x, y) };
   }
   const grid = placementBlockerGrid(world, content, terrain);
-  return { canPlace: (x, y) => canPlaceAnchor(grid, footprint, buildOnBioPattern, x, y) };
+  return { canPlace: (x, y) => canPlaceAnchor(grid, footprint, buildOnBioPattern, x, y, overUpgradeGround) };
 }

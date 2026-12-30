@@ -285,6 +285,7 @@ export const itGame = {
       surrender: 'Arrenditi',
       surrenderConfirm:
         'La tua tribù perde la partita e osserverai la mappa e gli altri giocatori senza impartire ordini. Non si può annullare.',
+      surrenderSoloConfirm: 'La tua tribù perde la partita e ne vedrai il riepilogo. Non si può annullare.',
     },
     linkLost: {
       title: 'Connessione persa',
@@ -738,6 +739,9 @@ export const itGame = {
       overUpgradeGroundHint:
         '{key} ti permette di costruire sullo spazio per i miglioramenti degli edifici, che il miglioramento poi libera',
       skirtUpgradeGroundHint: '{key} torna a evitare lo spazio per i miglioramenti degli edifici',
+      levelPlot: 'Senza spazio per i miglioramenti',
+      levelPlotTip:
+        "L'edificio occupa solo lo spazio del suo livello e può stare sullo spazio che altri tengono per i miglioramenti. Potrai migliorarlo finché attorno c'è spazio libero.",
       placePaperHint: "da un documento: indica un punto, l'edificio sorge già finito",
       heldPaper: 'Documento',
       heldPaperHint: 'scegli un edificio nella finestra',
@@ -1316,6 +1320,7 @@ export const itGame = {
       upgradeToCost: 'Migliora al livello {level} · {cost}',
       upgradeUnfinished: "Migliora quando l'edificio è finito",
       upgradeLocked: 'Questo edificio non può essere migliorato',
+      upgradeNoRoom: 'Manca lo spazio per il miglioramento',
       hireTooltip: 'Chi potrebbe diventare: {job}',
       hireNone: 'Questo edificio non impiega nessuno',
       knowledgeTooltip: 'Sapere: {name}',

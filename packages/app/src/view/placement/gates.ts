@@ -140,19 +140,25 @@ export function createPlacementGates(
     }
     return probe;
   };
-  const building = (look: number, techWaived = false, standingFor?: number): NodeGridProbe => {
+  const building = (
+    look: number,
+    techWaived = false,
+    standingFor?: number,
+    overUpgradeGround = false,
+  ): NodeGridProbe => {
     const gated = !techWaived;
     const owner = standingFor ?? localPlayer;
     const withinReach = standingFor === undefined;
     // The seat's own waived pick is a paper's; the admin tool always names the owner it stands a house for.
     const paper = techWaived && standingFor === undefined;
-    const family = `b${look}:${gated}:${owner}:${withinReach}`;
+    const family = `b${look}:${gated}:${owner}:${withinReach}:${overUpgradeGround}`;
     // Asked every tick besides: a hostile fighter's step and a technology unlock move no blocker version.
     return gridProbe(family, () =>
       nodeGridProbe(
         grids,
         family,
-        (area) => host.placementProbe(look, area, { player: owner, gated, withinReach, paper }),
+        (area) =>
+          host.placementProbe(look, area, { player: owner, gated, withinReach, paper, overUpgradeGround }),
         blockerVersion,
         true,
       ),
@@ -260,9 +266,9 @@ export function createPlacementGates(
   };
   return {
     // Fog and footprint rules hold for every pick, a waived one included.
-    canPlaceAt: (look, col, row, techWaived, owner) => {
+    canPlaceAt: (look, col, row, techWaived, owner, overUpgradeGround) => {
       if (!fogGates.seesNode(col, row)) return false;
-      const verdict = building(look, techWaived, owner).at(col, row);
+      const verdict = building(look, techWaived, owner, overUpgradeGround).at(col, row);
       return verdict === null || verdict === true;
     },
     canPlaceSignpostAt: (col, row) => fogGates.seesNode(col, row) && signpost().at(col, row) === true,
@@ -296,9 +302,9 @@ export function createPlacementGates(
         ? shipWater(look, owner ?? localPlayer).at(col, row)
         : null;
     },
-    askPlaceAt: (look, col, row, techWaived, owner) =>
+    askPlaceAt: (look, col, row, techWaived, owner, overUpgradeGround) =>
       fogGates.seesNode(col, row)
-        ? building(look, techWaived, owner)
+        ? building(look, techWaived, owner, overUpgradeGround)
             .freshAt(col, row)
             .then((verdict) => verdict !== false)
         : Promise.resolve(false),

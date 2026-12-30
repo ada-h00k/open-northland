@@ -10,6 +10,8 @@ import {
   BUILDING_ZONE,
   EXCLUSION,
   eachBlockerCell,
+  GROWTH_BODY,
+  GROWTH_ZONE,
   MARKER,
   MOVABLE_BODY,
   OBSTACLE,
@@ -30,6 +32,8 @@ const BLOCKS_WORK_FLAG: Record<BlockerChannel, boolean> = {
   [BUILDING_ZONE]: false,
   [PALISADE_BODY]: true,
   [UPGRADE_RESERVE]: false,
+  [GROWTH_BODY]: false, // already counted through OBSTACLE
+  [GROWTH_ZONE]: false,
   [MOVABLE_BODY]: false, // already counted through OBSTACLE
 };
 

@@ -1,11 +1,12 @@
 import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
-import { Building, UnderConstruction, UpgradeLocked, Upgrading } from '../../../../components/index.js';
+import { Building, UnderConstruction, Upgrading } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import { tiersAtOrAbove } from '../../../ai-shared/content-lookup.js';
 import { homeBuildings } from '../../../ai-shared/home-roster.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
+import { upgradeBarred } from '../../../footprint/index.js';
 import { isTowerType } from '../../../readviews/buildings.js';
 import { upgradeBillOf } from '../../../stores/index.js';
 import { sitesShortfalls } from '../../build-order/supply/upgrade-supply.js';
@@ -55,12 +56,12 @@ export function liftColony(env: ColonyEnv, colony: ColonyView, read: FoundingRea
   const towers: Lift[] = [];
   const homes: Lift[] = [];
   for (const building of read.buildings) {
-    if (!isBuilt(world, building) || world.has(building, UpgradeLocked)) continue;
+    if (!isBuilt(world, building)) continue;
     const type = index.buildings.get(world.get(building, Building).buildingType);
     if (type === undefined || !siteFree(type.id, open)) continue;
     if (chainStepOf(type.id) !== undefined) {
       const target = workshopTarget(env, type);
-      if (target !== undefined) workshops.push({ building, target });
+      if (target !== undefined && !upgradeBarred(world, ctx, building)) workshops.push({ building, target });
       continue;
     }
     const home = type.kind === BUILDING_KIND.home;

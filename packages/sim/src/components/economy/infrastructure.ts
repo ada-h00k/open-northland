@@ -133,6 +133,10 @@ export const OwnPool = defineComponent<{
 /** A building its map holds to its tier: no order, its owner's or a computer seat's, upgrades it. */
 export const UpgradeLocked = defineComponent<Record<string, never>>('UpgradeLocked', 'economy');
 
+/** A building placed for its own level alone: it keeps no ground for its later levels, so others may build
+ *  there, and each upgrade takes what ground is free when it starts. */
+export const LevelPlot = defineComponent<Record<string, never>>('LevelPlot', 'economy');
+
 /** A building its map leaves without a stock ceiling: each good it takes fills to `UNLIMITED_STOCK_CAPACITY`. */
 export const UnlimitedStock = defineComponent<Record<string, never>>('UnlimitedStock', 'economy');
 
