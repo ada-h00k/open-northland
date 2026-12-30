@@ -6,7 +6,6 @@ import { FigureScene } from '../../../src/hud/figures/figure-scene.js';
 
 const SETTLER = 5;
 const SUBJECTS = [SETTLER];
-const STORM_GOOD = 82;
 const sheet = {
   atlas: { width: 0, height: 0, frames: new Map() },
   bindings: { settler: 0, resource: 0, building: 0 },
@@ -20,7 +19,7 @@ const at = (tick: number, extra: Record<string, unknown>, x = 3): WorldSnapshot 
 
 /** The item the figure of the settler shows after `ticks` ticks with `extra`, asked for every tick. */
 function figureAfter(ticks: number, extra: Record<string, unknown>, step = 0) {
-  const scene = new FigureScene(sheet, undefined, new Set([STORM_GOOD]));
+  const scene = new FigureScene(sheet);
   let item = scene.items(at(1, extra), SUBJECTS).get(SETTLER);
   for (let tick = 1; tick <= ticks; tick++) {
     item = scene.items(at(tick, extra, 3 + tick * step), SUBJECTS).get(SETTLER);
@@ -33,23 +32,17 @@ const LOAD = { Carrying: { goodType: 2, amount: 1 } };
 const LONG_REST = TICKS_PER_SECOND * 3;
 
 describe('figure scene', () => {
-  it('keeps a settler indoors alive instead of holding one frame', () => {
-    expect(figureAfter(1, { Resting: { at: 9 } })?.frozen).not.toBe(true);
-  });
-
-  it('holds one praying for a sandstorm still, and no other craftsman indoors', () => {
-    const making = (recipeOutput: number) => ({
-      Resting: { at: 9 },
-      CurrentAtomic: { effect: { kind: 'produce', recipeOutput } },
-    });
-    expect(figureAfter(1, making(STORM_GOOD))?.frozen).toBe(true);
-    expect(figureAfter(1, making(STORM_GOOD + 1))?.frozen).not.toBe(true);
+  it('holds a settler indoors still, at work or not, and plays one outdoors', () => {
+    const brewing = { CurrentAtomic: { effect: { kind: 'produce', recipeOutput: 2 } } };
+    expect(figureAfter(1, { Resting: { at: 9 } })?.frozen).toBe(true);
+    expect(figureAfter(1, { Resting: { at: 9 }, ...brewing })?.frozen).toBe(true);
+    expect(figureAfter(1, {})?.frozen).not.toBe(true);
   });
 
   it('sets the load of a settler down once he has stood for a while', () => {
     expect(figureAfter(2, LOAD)?.carrying).toBe(true);
     expect(figureAfter(LONG_REST, LOAD)?.carrying).toBe(false);
-    expect(figureAfter(LONG_REST, { ...LOAD, Resting: { at: 9 } })?.carrying).toBe(false);
+    expect(figureAfter(1, { ...LOAD, Resting: { at: 9 } })?.carrying).toBe(false);
   });
 
   it('keeps the load of a settler who walks', () => {

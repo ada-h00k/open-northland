@@ -129,6 +129,7 @@ export function createStaffSection(
       const name = LOOK_CLASS[look];
       if (name !== '') setClass(node, name, person?.look === look);
     }
+    setClass(node, 'on-seat-well--outside', person !== null && !person.inside);
     setClass(node, 'on-seat-well--empty', person === null);
     setClass(node, 'on-seat-well--more', shown.kind === 'more');
     // A person shows the card alone; a tip would only cover it.

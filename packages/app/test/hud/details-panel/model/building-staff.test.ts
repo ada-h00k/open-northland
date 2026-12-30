@@ -33,6 +33,7 @@ import {
   type PlayerCommand,
   positionOfNode,
   type SignpostReachView,
+  TICKS_PER_SECOND,
   type WorkStatus,
 } from '@open-northland/sim';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
@@ -48,6 +49,7 @@ import {
   buildingStatus,
   raisingCrew,
 } from '../../../../src/hud/details-panel/model/building.js';
+import { insideHold } from '../../../../src/hud/details-panel/model/building-staff.js';
 import { goodLabel } from '../../../../src/hud/details-panel/model/context.js';
 import { createProductionModelCache } from '../../../../src/hud/details-panel/model/settler-work.js';
 import { orderViews } from '../../../../src/hud/dom/building-panel/portrait.js';
@@ -109,6 +111,44 @@ describe('building staff readers', () => {
     expect(archers?.label).toBe(messages().hud.groupPanel.soldierFamilies.bow);
     expect(archers?.people.map((person) => person.entity)).toEqual([2, 3]);
     expect(others.flatMap((group) => group.people)).toEqual([]);
+  });
+
+  it('tells the people in the house from the ones out of it, a brewing druid among the first', () => {
+    const druid = { Settler: { jobType: rebaseSlotJob(JOB_DRUID) }, JobAssignment: { workplace: 1 } };
+    const brewing = { effect: { kind: 'produce', recipeOutput: GOOD_HOLY_OIL }, targetEntity: 1 };
+    const hut = buildingModel(
+      [
+        buildingEntity(1, BUILDING_DRUID_HUT_01),
+        { id: 2, components: { ...druid, Resting: { at: 1 }, CurrentAtomic: brewing } },
+        { id: 3, components: druid },
+        { id: 4, components: { ...druid, Resting: { at: OTHER } } },
+      ],
+      1,
+    );
+    const people = hut.staff?.groups.flatMap((group) => group.people) ?? [];
+    expect(people.map(({ entity, inside }) => [entity, inside])).toEqual([
+      [2, true],
+      [3, false],
+      [4, false],
+    ]);
+  });
+
+  it('keeps a worker inside over the one tick between putting a load down there and working on', () => {
+    const hold = insideHold();
+    expect(hold(2, BUILDING, 10, true)).toBe(true);
+    expect(hold(2, BUILDING, 13, false)).toBe(true);
+    expect(hold(2, BUILDING, 13, false)).toBe(true); // a re-derive of the same snapshot
+    expect(hold(2, BUILDING, 14, true)).toBe(true);
+    expect(hold(2, BUILDING, 17, false)).toBe(true);
+    expect(hold(2, BUILDING, 18, false)).toBe(false); // a later tick still outside: he has left
+  });
+
+  it('remembers nobody of another house, or of a panel opened again later', () => {
+    const hold = insideHold();
+    hold(2, BUILDING, 10, true);
+    expect(hold(2, OTHER, 11, false)).toBe(false);
+    hold(2, BUILDING, 12, true);
+    expect(hold(2, BUILDING, 12 + 10 * TICKS_PER_SECOND, false)).toBe(false);
   });
 
   it("releases a tower's posted fighters only, and offers no release on a house without tower seats", () => {

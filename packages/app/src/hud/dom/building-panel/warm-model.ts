@@ -24,6 +24,7 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
     name: 'Warm',
     job: 'Warm',
     look,
+    inside: look !== 'woman',
   });
   const side = (goodType: number) => ({ amount: 1, goodType, label: 'Warm', ...good(goodType) });
   return {

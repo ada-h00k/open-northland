@@ -58,6 +58,7 @@ export {
   type UpgradeCostRow,
   type UpgradeLevelModel,
 } from './building.js';
+export { insideHold } from './building-staff.js';
 export {
   type BuildingDef,
   type DiplomacyStance,

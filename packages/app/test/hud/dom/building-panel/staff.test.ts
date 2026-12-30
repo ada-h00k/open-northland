@@ -12,6 +12,7 @@ import type { HoverCardModel, SettlerHoverModel } from '../../../../src/hud/hove
 const WORKER = 41;
 const NEWCOMER = 42;
 const CARPENTER = 5;
+const OUTSIDE_CLASS = 'on-seat-well--outside';
 
 function recordingCard(): HoverCard {
   let shown: HoverCardModel | null = null;
@@ -57,6 +58,7 @@ const person = (entity: number): StaffPerson => ({
   name: `settler ${entity}`,
   job: 'Carpenter',
   look: 'man',
+  inside: true,
 });
 
 function setup() {
@@ -92,6 +94,13 @@ describe('building panel staff wells', () => {
     expect(hoverCard.showing()).toBeNull();
     firstWell().dispatchEvent(new MouseEvent('mousemove'));
     expect(hoverCard.showing()).toMatchObject({ entityId: NEWCOMER });
+  });
+
+  it('mark the person who is out of the house', () => {
+    const { section } = setup();
+    section.update(workshop([person(WORKER), { ...person(NEWCOMER), inside: false }]));
+    const marked = section.wells().map((well) => well.node.classList.contains(OUTSIDE_CLASS));
+    expect(marked).toEqual([false, true]);
   });
 
   it('fill as few rows as fit, evenly', () => {

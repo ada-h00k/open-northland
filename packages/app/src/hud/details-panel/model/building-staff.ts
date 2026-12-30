@@ -1,7 +1,14 @@
 import { SOLDIER_CLASS_OF_JOB } from '@open-northland/content/catalog/soldier-classes';
 import { jobsTakingPosts, postingJobOf } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
-import { entityById, homeFamilyCapacityView, systems, type WorldSnapshot } from '@open-northland/sim';
+import { indoorHouseOf } from '@open-northland/render';
+import {
+  entityById,
+  homeFamilyCapacityView,
+  systems,
+  TICKS_PER_SECOND,
+  type WorldSnapshot,
+} from '@open-northland/sim';
 import { settlerName } from '@open-northland/world/game/character-names/index';
 import { jobDisplayName } from '@open-northland/world/game/names';
 import { workerRoleOf } from '@open-northland/world/game/sandbox/index';
@@ -41,6 +48,8 @@ export interface StaffPerson {
   readonly name: string;
   readonly job: string;
   readonly look: PersonLook;
+  /** In the house itself, at its work there or at rest, rather than out of it. */
+  readonly inside: boolean;
   /** What this person is set to make at this house, as localized good names: the running products the
    *  worker's own panel lists with its counters. It overrides the line's pool; absent keeps the pool. */
   readonly makes?: readonly string[] | undefined;
@@ -98,7 +107,45 @@ const HAMMERING = idsGroupedBy(
   { values: ['CurrentAtomic'], presence: ['Settler'] },
 );
 
-function personOf(ctx: UnitPanelModelContext, e: SnapshotEntity): StaffPerson {
+/** The longest pause between two reads of the open panel that still counts as watching a person: past the
+ *  panel's rebuild interval at the usual game speeds. */
+const WATCHED_TICKS = TICKS_PER_SECOND;
+
+export type InsideHold = (entity: number, house: number, tick: number, inside: boolean) => boolean;
+
+/**
+ * Keeps a person last read inside `house` there over a single outside read. The sim starts a settler's next
+ * atomic on the tick after the last one ends, so one who put a load down in his house and goes on working in
+ * it stands outside for that one tick.
+ */
+export function insideHold(): InsideHold {
+  let watched: number | null = null;
+  const people = new Map<number, { insideTick: number; leftTick: number | null }>();
+  return (entity, house, tick, inside) => {
+    if (house !== watched) {
+      watched = house;
+      people.clear();
+    }
+    if (inside) {
+      people.set(entity, { insideTick: tick, leftTick: null });
+      return true;
+    }
+    const held = people.get(entity);
+    if (held === undefined) return false;
+    held.leftTick ??= tick;
+    if (tick === held.leftTick && tick - held.insideTick <= WATCHED_TICKS) return true;
+    people.delete(entity);
+    return false;
+  };
+}
+
+/** `e` as a well of `building`'s panel shows it. */
+function personOf(
+  ctx: UnitPanelModelContext,
+  snapshot: WorldSnapshot,
+  building: number,
+  e: SnapshotEntity,
+): StaffPerson {
   const jobType = playedJobIn(ctx, e);
   const look: PersonLook = !isAdult(e)
     ? 'child'
@@ -107,11 +154,13 @@ function personOf(ctx: UnitPanelModelContext, e: SnapshotEntity): StaffPerson {
       : isFemale(e)
         ? 'woman'
         : 'man';
+  const inside = indoorHouseOf(snapshot, e.components) === building;
   return {
     entity: e.id,
     name: settlerName(ctx, e),
     job: jobDisplayName(ctx, jobType),
     look,
+    inside: ctx.holdInside?.(e.id, building, snapshot.tick, inside) ?? inside,
   };
 }
 
@@ -175,7 +224,7 @@ function workerGroups(
 ): StaffGroup[] {
   const byJob = byJobType(ctx, staffOf(snapshot, building));
   const person = (e: SnapshotEntity): StaffPerson => ({
-    ...personOf(ctx, e),
+    ...personOf(ctx, snapshot, building, e),
     ...makesForPerson(ctx, snapshot, e),
   });
   const groups: StaffGroup[] = (def?.workers ?? []).map((slot) => {
@@ -274,7 +323,7 @@ function routeGroups(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, ent: S
   return [...byJobType(ctx, traders)].map(([jobType, people]) => ({
     key: `route:${jobType}`,
     label: jobDisplayName(ctx, jobType),
-    people: people.map((e) => personOf(ctx, e)),
+    people: people.map((e) => personOf(ctx, snapshot, ent.id, e)),
     capacity: null,
     jobType,
   }));
@@ -311,7 +360,7 @@ export function siteCrew(
       {
         key: 'crew',
         label: '',
-        people: raisingCrew(snapshot, site).map((e) => personOf(ctx, e)),
+        people: raisingCrew(snapshot, site).map((e) => personOf(ctx, snapshot, site, e)),
         capacity: null,
         jobType: null,
       },
@@ -344,7 +393,7 @@ export function buildingStaff(
       return {
         key: `family:${family.members[0] ?? index}`,
         label: '',
-        people: [...adults, ...minors].map((e) => personOf(ctx, e)),
+        people: [...adults, ...minors].map((e) => personOf(ctx, snapshot, ent.id, e)),
         capacity: null,
         jobType: null,
       };
@@ -374,7 +423,7 @@ export function buildingStaff(
     groups.push({
       key: 'sheltered',
       label: copy.sheltered,
-      people: sheltering.map((e) => personOf(ctx, e)),
+      people: sheltering.map((e) => personOf(ctx, snapshot, ent.id, e)),
       capacity: def?.shelterCapacity ?? null,
       jobType: null,
     });
@@ -386,7 +435,7 @@ export function buildingStaff(
     groups.push({
       key: 'trainees',
       label: copy.trainees,
-      people: seated.map((e) => personOf(ctx, e)),
+      people: seated.map((e) => personOf(ctx, snapshot, ent.id, e)),
       capacity: null,
       jobType: null,
     });
@@ -394,7 +443,7 @@ export function buildingStaff(
     groups.push({
       key: 'traineesQueued',
       label: copy.traineesQueued,
-      people: queued.map((e) => personOf(ctx, e)),
+      people: queued.map((e) => personOf(ctx, snapshot, ent.id, e)),
       capacity: null,
       jobType: null,
     });

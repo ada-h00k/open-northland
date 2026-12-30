@@ -95,9 +95,8 @@ export class LiveFigures {
     sheet: SpriteSheet | undefined,
     private readonly frames: FigureFrames,
     playerColourOf?: (player: number) => number,
-    stormGoods?: ReadonlySet<number>,
   ) {
-    this.scene = new FigureScene(sheet, playerColourOf, stormGoods);
+    this.scene = new FigureScene(sheet, playerColourOf);
     this.vehicleBounds = new VehicleBounds(sheet);
   }
 

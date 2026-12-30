@@ -2,6 +2,7 @@ import type { PortraitInsetFrame } from '@open-northland/render';
 import type { WorldSnapshot } from '@open-northland/sim';
 import {
   buildUnitPanelModel,
+  insideHold,
   settlerStateHold,
   type UnitPanelModel,
   type UnitPanelModelContext,
@@ -32,7 +33,11 @@ export interface UnitPanel {
 }
 
 export function createUnitPanel(opts: UnitPanelOptions): UnitPanel {
-  const ctx: UnitPanelModelContext = { ...opts, holdSettlerState: settlerStateHold() };
+  const ctx: UnitPanelModelContext = {
+    ...opts,
+    holdSettlerState: settlerStateHold(),
+    holdInside: insideHold(),
+  };
   const ordersRefusal = opts.ordersRefusal ?? (() => null);
   let selectedIds: ReadonlySet<number> = new Set();
   const gate = createPanelRebuildGate({

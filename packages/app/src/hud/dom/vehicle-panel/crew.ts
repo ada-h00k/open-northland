@@ -247,7 +247,9 @@ export function createCrewSection(deps: CrewDeps, current: () => VehiclePanelMod
     }
     setClass(node, 'on-seat-well--empty', rider === null);
     setClass(node, 'on-seat-well--add', seat.kind === 'add');
-    setClass(node, 'on-seat-well--walking', rider !== null && !rider.inside);
+    // A cart's puller holds the commander's seat without ever sitting in it.
+    const outside = rider !== null && (!rider.inside || rider.entity === model.hauler?.entity);
+    setClass(node, 'on-seat-well--outside', outside);
     setClass(node, 'on-seat-well--woman', rider?.look === 'woman');
     setClass(node, 'on-seat-well--soldier', rider?.look === 'soldier');
     const empty = role === null ? copy.emptySeat : `${role} · ${messages().hud.settlerPanel.missing}`;

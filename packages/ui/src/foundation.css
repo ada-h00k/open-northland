@@ -5029,7 +5029,7 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   border-radius: 6px;
   background:
     radial-gradient(ellipse 40% 7% at 50% 90%, #000a, transparent),
-    radial-gradient(circle at 50% 30%, #3a2a17, #1d160f 70%);
+    radial-gradient(circle at 50% 30%, var(--niche-hi), var(--niche-lo) 70%);
   box-shadow:
     inset 0 0 0 1px var(--bronze),
     inset 0 0 0 3px #1d160f,
@@ -5098,9 +5098,11 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   border: 0;
   border-radius: 5px;
   /* A niche the person stands in: a lit back wall and a soft pool of shade under the feet. */
+  --niche-hi: #3a2a17;
+  --niche-lo: #1d160f;
   background:
     radial-gradient(ellipse 42% 9% at 50% 89%, #000a, transparent),
-    radial-gradient(circle at 50% 32%, #3a2a17, #1d160f 72%);
+    radial-gradient(circle at 50% 32%, var(--niche-hi), var(--niche-lo) 72%);
   box-shadow: inset 0 0 0 1px #c9a26233;
   color: var(--parchment);
 }
@@ -5150,10 +5152,10 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
     0 0 0 1px var(--active),
     0 0 8px #e3b86888;
 }
-.on-hud .on-seat-well--walking {
-  opacity: 0.5;
-  outline: 1px dashed #c9a26288;
-  outline-offset: -3px;
+/* Someone out of the house or vehicle the panel shows: grass behind him instead of the wooden wall. */
+.on-hud .on-seat-well--outside {
+  --niche-hi: #56683a;
+  --niche-lo: #2a3820;
 }
 .on-hud .on-seat-well--woman {
   color: #e7c7b0;

@@ -24,6 +24,7 @@ import {
   speciesOfComponents,
 } from '@open-northland/world/game/snapshot/index';
 import type { ViewerSeat } from '@open-northland/world/game/viewer-seat';
+import type { InsideHold } from './building-staff.js';
 import type { SettlerStateHold } from './settler.js';
 import type { SettlerProductionModel } from './settler-work.js';
 
@@ -111,6 +112,8 @@ export interface UnitPanelModelContext {
   /** The open panel's memory across snapshots that bridges the tick between two atomics; absent reads
    *  every snapshot alone. */
   readonly holdSettlerState?: SettlerStateHold | undefined;
+  /** The same bridge for whether a building's people are inside it. */
+  readonly holdInside?: InsideHold | undefined;
   /** The sim's land-trader test (`isTraderJob`); absent reads no trade as the trader. */
   readonly isTraderJob?: ((jobType: number) => boolean) | undefined;
   /** The sim's trader read seam (`SessionHost.traderView`); absent hides the Trade section. */

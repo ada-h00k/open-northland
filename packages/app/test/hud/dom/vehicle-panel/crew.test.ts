@@ -112,6 +112,17 @@ describe('a catapult', () => {
     expect(pressed).toEqual([`seat ${model.entityId}`]);
   });
 
+  it('marks a man who is out of it, and the puller of a cart', () => {
+    const marked = (model: VehiclePanelModel): boolean[] =>
+      [...crewSection(model).element.querySelectorAll('.on-seat-well')].map((well) =>
+        well.classList.contains('on-seat-well--outside'),
+      );
+    const away = catapultWith(LEAD, { ...MATE, inside: false });
+    expect(marked(away)).toEqual([false, true]);
+    const hauler = { entity: LEAD.entity, name: LEAD.name, hold: 'pulled' } as const;
+    expect(marked({ ...catapultWith(LEAD, MATE), hauler })).toEqual([true, false]);
+  });
+
   it('says that a lone commander is out for a meal', () => {
     const { element } = crewSection(catapultWith({ ...LEAD, inside: false, away: true }, null));
     expect(element.textContent).toContain(messages().hud.vehiclePanel.eating);

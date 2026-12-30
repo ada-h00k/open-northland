@@ -99,8 +99,6 @@ export interface MessageCenterDeps {
    *  the note shows the house glyph. */
   readonly buildingThumbs?: BuildingThumbs | undefined;
   readonly playerColourOf?: ((player: number) => number) | undefined;
-  /** The goods whose makers pray for a sandstorm (`stormGoodsOf`). */
-  readonly stormGoods?: ReadonlySet<number> | undefined;
   /** Only the viewer seat's messages become notes. A spectator switching seats gets that seat's notes
    *  from the switch on, over what it dismissed on an earlier visit; watching the whole map, none. */
   readonly viewer: ViewerSeat;
@@ -384,7 +382,7 @@ export function createMessageCenter(deps: MessageCenterDeps): MessageCenter {
       feeds.current.removeAll(presentedTick);
     },
   });
-  const figures = new NoticeFigures(deps.sheet, deps.figureFrames, deps.playerColourOf, deps.stormGoods);
+  const figures = new NoticeFigures(deps.sheet, deps.figureFrames, deps.playerColourOf);
   const unpictured = (slot: NoticeFigureSlot): void => column.unpicture(slot.canvas);
   const noted = new NotedSettlers();
   let previous: WorldSnapshot | null = null;
