@@ -23,7 +23,8 @@ import { anchorNodeOf, bestRingNode } from '../ai-shared/node-geometry.js';
 import { isBuilt, ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
 import { houseRaiseEnabled } from '../progression/availability.js';
-import { isFighter } from '../readviews/index.js';
+import { houseTypeTest, isFighter, type StandingHouseFields } from '../readviews/index.js';
+import type { HouseTypeTest } from '../readviews/nation-towers.js';
 import { entityNode } from '../spatial/nodes.js';
 
 /** How far from its old anchor a remembered building may stand, or be raised again, in map points.
@@ -35,12 +36,26 @@ export const REBUILD_SITE_LIMIT = 3;
  *  stand to it, in map points. Original behavior (the enemy test also counts vehicles there). */
 export const REBUILD_NEAR_POINTS = 40;
 
-/** Where a holding `buildHouse` task keeps its house type's upgrade line: the line and its area. */
+type BuildHouse = Extract<MapAiTask, { kind: 'buildHouse' }>;
+
+/** Where a holding `buildHouse` task keeps its houses: their upgrade line, the test of the ones that stand in
+ *  its type's place, and the area. */
 export interface BuildArea {
   readonly line: number;
+  readonly isOfType: HouseTypeTest;
   readonly hx: number;
   readonly hy: number;
   readonly range: number;
+}
+
+export function buildAreaOf(ctx: SystemContext, def: BuildHouse): BuildArea {
+  return {
+    line: lineOf(contentIndex(ctx.content), def.houseType),
+    isOfType: houseTypeTest(ctx.content, def.houseType),
+    hx: def.x,
+    hy: def.y,
+    range: def.range,
+  };
 }
 
 /** The areas of the seat's holding `buildHouse` tasks. */
@@ -49,18 +64,23 @@ export function heldBuildAreas(
   defs: readonly MapAiTask[],
   records: readonly MapAiTaskRecord[],
 ): BuildArea[] {
-  const index = contentIndex(ctx.content);
   const areas: BuildArea[] = [];
   defs.forEach((def, i) => {
     if (def.kind !== 'buildHouse' || (records[i]?.priority ?? 0) === 0) return;
-    areas.push({ line: lineOf(index, def.houseType), hx: def.x, hy: def.y, range: def.range });
+    areas.push(buildAreaOf(ctx, def));
   });
   return areas;
 }
 
-/** Whether one of `areas` keeps upgrade line `line` at `at`: anchored inside its area. */
-function keptByBuildTask(areas: readonly BuildArea[], line: number, at: HalfCellNode): boolean {
-  return areas.some((area) => area.line === line && insideBuildArea(area, at));
+/** Whether the task of `area` counts `house`, anchored at `at`, as one of its own. */
+export function keepsHouseAt(
+  index: ContentIndex,
+  area: BuildArea,
+  house: StandingHouseFields,
+  at: HalfCellNode,
+): boolean {
+  if (lineOf(index, house.buildingType) !== area.line && !area.isOfType(house)) return false;
+  return insideBuildArea(area, at);
 }
 
 /** Whether `at` lies inside `area`. */
@@ -93,8 +113,8 @@ export function rebuildList(world: World, ctx: SystemContext, seat: number): Map
  * - A spot inside enemy tower fire is refused.
  * - The site is the highest tier at or below the remembered one the seat may place; the original raises
  *   the remembered tier directly, past the tech gates.
- * - A remembered building inside the area of a holding build task of its line (`buildAreas`) is that
- *   task's to keep, and is never raised here.
+ * - A remembered building a holding build task counts as its own (`buildAreas`) is that task's to keep, and
+ *   is never raised here.
  *
  * The site stands as its tier's default look in the set the lost house stood in. A house of a set every
  * nation shares (a wall, a wonder) goes up when any of the seat's nations may place it; any other when the
@@ -118,9 +138,10 @@ export function rebuildOrders(
   const owned = townBuildings(world, index, ownedBuildings(world, seat));
   let unfinished = owned.filter((e) => !isBuilt(world, e)).length;
   if (unfinished >= REBUILD_SITE_LIMIT) return [];
-  const lost = lostHouses(world, index, owned, houses).filter(
-    (house) => !keptByBuildTask(buildAreas, lineOf(index, house.look.typeId), house),
-  );
+  const lost = lostHouses(world, index, owned, houses).filter((house) => {
+    const stood = { buildingType: house.look.typeId, look: house.look.id };
+    return !buildAreas.some((area) => keepsHouseAt(index, area, stood, house));
+  });
   if (lost.length === 0) return [];
   const crew = people.map((e) => terrain.coordsOf(entityNode(world, terrain, e)));
   const crewWithin = (x: number, y: number, radius: number): boolean =>

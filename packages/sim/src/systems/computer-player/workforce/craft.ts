@@ -15,7 +15,7 @@ import {
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
+import { goodTypeByContentId, tierRow } from '../../ai-shared/content-lookup.js';
 import { everySettlerOf, homeBuildings } from '../../ai-shared/home-roster.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
@@ -287,10 +287,11 @@ function workplacePlans(
   roleOf: (joinery: Entity) => JoineryRole,
   needsShips: () => boolean,
 ): (workplace: Entity, type: BuildingType) => CraftPlan | undefined {
+  const index = contentIndex(ctx.content);
   let atHome: ReadonlySet<Entity> | undefined;
   return (workplace, type) => {
     const roles = rolePlans[type.id];
-    if (roles === undefined) return plans[type.id];
+    if (roles === undefined) return tierRow(index, plans, type);
     atHome ??= new Set(homeBuildings(world, ctx, player));
     if (atHome.has(workplace)) return roles[roleOf(workplace)];
     // A role joinery off home is a colony's.

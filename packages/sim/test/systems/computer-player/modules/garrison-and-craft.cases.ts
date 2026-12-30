@@ -369,8 +369,8 @@ const ARMOUR_CHAIN = 74;
 const SWORD_LONG = 75;
 const SPEAR_IRON = 76;
 
-/** The fixture joinery recast as the workshop `id`, one wood recipe per product, so the type's own plan
- *  is what the two-seat crew works. */
+/** The fixture joinery recast as the workshop `id` on a chain of its own, one wood recipe per product, so the
+ *  type's own plan is what the two-seat crew works. */
 function joineryRecastAs(id: string, products: readonly { typeId: number; id: string }[]): ContentSet {
   const base = aiContent();
   return parseContentSet(
@@ -388,7 +388,7 @@ function joineryRecastAs(id: string, products: readonly { typeId: number; id: st
                 ticks: 180,
               })),
             }
-          : b,
+          : { ...b, upgradeTarget: b.upgradeTarget === JOINERY_TYPE ? undefined : b.upgradeTarget },
       ),
     }),
   );

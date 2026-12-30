@@ -38,6 +38,8 @@ const FAR_IN_AREA = { x: 60, y: 70 };
 /** The seat's turn its plan first finds the home gone: one its build task checks the area on and its
  *  rebuild pass skips, so the build task orders first. */
 const RAZE_TURN = 10;
+/** The turns the build task and the rebuild pass share out between them before they come round again. */
+const REBUILD_ROUNDS = 6;
 /** Long enough after the home stands again for each pass to have run a few times more. */
 const AFTER_TICKS = 20 * AI_HANDLER_ROUND_TICKS;
 /** Ample time for the plan to order a site and its builders to raise it. */
@@ -113,6 +115,23 @@ describe('ai program - buildHouse', () => {
     spawnMen(sim, 4, { x: HQ.x, y: HQ.y + 10 }, SEAT, CIVILIST);
     sim.run(AFTER_TICKS);
     expect(ownedBuildings(sim.world, SEAT)).toHaveLength(2);
+  });
+
+  it('raises one tower for the razed one that stood in the place of its original', () => {
+    const task = buildHomes(1, WIDE_RANGE, LOWER_TOWER_TYPE);
+    for (let turn = RAZE_TURN; turn < RAZE_TURN + REBUILD_ROUNDS; turn++) {
+      const sim = planSim(grassNodeMap(MAP, MAP), seatRow([task]), singleTowerContent(), PLAN_ONLY);
+      placeBuilt(sim, HQ_TYPE, HQ, SEAT);
+      const tower = placeBuilt(sim, SINGLE_TOWER_TYPE, { x: AREA.x, y: AREA.y }, SEAT);
+      spawnMen(sim, 4, { x: HQ.x, y: HQ.y + 10 }, SEAT, CIVILIST);
+      sim.run(turn * AI_HANDLER_ROUND_TICKS - sim.tick);
+      razeBuilding(sim.world, ctxOf(sim), tower);
+      sim.run(AFTER_TICKS);
+      const towers = ownedBuildings(sim.world, SEAT).filter(
+        (e) => sim.world.get(e, Building).buildingType !== HQ_TYPE,
+      );
+      expect(towers, `razed on turn ${turn}`).toHaveLength(1);
+    }
   });
 
   it('keeps a remembered building of its line inside its area alone, never raised twice', () => {

@@ -5,6 +5,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import {
   buildingTypeByContentId,
   goodTypeByContentId,
+  tierRow,
   tiersAtOrAbove,
 } from '../../ai-shared/content-lookup.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
@@ -32,7 +33,7 @@ import {
   discoveryPending,
   masterPending,
   rowPlan,
-  STAFFING_BY_BUILDING_ID,
+  staffingRow,
 } from './staffing-rows.js';
 import type { SeatSupply } from './supply.js';
 
@@ -133,7 +134,7 @@ export function buildingStaffing(
   if (type.kind === 'training') return trainingStaffing(ctx.tick, type, seat.drillPorters ?? 0);
   if (type.kind !== 'workplace') return null;
   const { plan: row, gateFloor } = rowPlan(ctx, type);
-  const authored = STAFFING_BY_BUILDING_ID[type.id];
+  const authored = staffingRow(ctx, type);
   const island = seatArchetype(world, seat.player) === 'islands';
   let plan =
     authored?.tunicSeat !== undefined && seatDressesFromHerd(world, ctx, seat.player)
@@ -313,7 +314,8 @@ function productsRest(
   type: BuildingType,
   operators: number,
 ): boolean {
-  if (staffingCraftPlans(world, ctx, seat)[type.id]?.sink !== undefined) return false;
+  const plans = staffingCraftPlans(world, ctx, seat);
+  if (tierRow(contentIndex(ctx.content), plans, type)?.sink !== undefined) return false;
   if (farmWorkGood(world, ctx, building) !== null) return false;
   const products = productsOf(ctx, type);
   if (products.length === 0 || products.some((good) => seat.supply.lines(good) === undefined)) return false;

@@ -74,6 +74,24 @@ export function countedTiers(
   return counted;
 }
 
+/** The row of an authored `table` by content id that `type` is played by: its own, else the one of the nearest
+ *  tier below it that has one. So a level one nation alone raises is played as the level under it. */
+export function tierRow<T>(
+  index: ContentIndex,
+  table: Readonly<Record<string, T>>,
+  type: BuildingType,
+): T | undefined {
+  let at: BuildingType | undefined = type;
+  // Bounded by the chain links, so a looping chain cannot hang it.
+  for (let step = 0; at !== undefined && step <= index.buildingLevelBelow.size; step++) {
+    const row = table[at.id];
+    if (row !== undefined) return row;
+    const below = index.buildingLevelBelow.get(at.typeId);
+    at = below === undefined ? undefined : index.buildings.get(below);
+  }
+  return undefined;
+}
+
 /** Whether `from` sits strictly below `target` on the `upgradeTarget` chain: `target` is among the tiers
  *  at or above `from` ({@link tiersAtOrAbove}, whose walk bounds a malformed cyclic chain) and is not
  *  `from` itself. */

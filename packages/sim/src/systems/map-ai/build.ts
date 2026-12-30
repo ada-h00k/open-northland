@@ -11,8 +11,8 @@ import { anchorNodeOf, firstRingNode } from '../ai-shared/node-geometry.js';
 import { ownedBuildings } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
 import { houseRaiseEnabled } from '../progression/availability.js';
-import { houseLookOf, houseTypeTest, placingHouse } from '../readviews/index.js';
-import { type BuildArea, insideBuildArea, lineOf } from './rebuild.js';
+import { houseLookOf, placingHouse } from '../readviews/index.js';
+import { buildAreaOf, insideBuildArea, keepsHouseAt } from './rebuild.js';
 
 type BuildHouse = Extract<MapAiTask, { kind: 'buildHouse' }>;
 
@@ -33,7 +33,7 @@ const NO_FIRE = enemyFire([]);
  * the type as. A task waits while its house type is not one the seat may build, has no construction cost,
  * the seat declares no nation or that nation builds no look of the type, and while no spot fits. A
  * remembered building of the line anchored inside the area is the task's to keep: the seat's rebuild
- * pass leaves it (`keptByBuildTask`), so the two never raise the line there twice. Costs the
+ * pass leaves it (`keepsHouseAt`), so the two never raise the line there twice. Costs the
  * seat's buildings per holding task, and one spot search per task short of its count.
  */
 export function buildOrders(
@@ -68,16 +68,12 @@ function orderedSites(
   if (look === undefined || look.construction.length === 0) return [];
   if (!houseRaiseEnabled(world, ctx, seat, look.nation, def.houseType)) return [];
   const centre = { hx: def.x, hy: def.y };
-  const line = lineOf(index, def.houseType);
-  const area: BuildArea = { line, hx: def.x, hy: def.y, range: def.range };
+  const area = buildAreaOf(ctx, def);
   const inside = (at: HalfCellNode): boolean => insideBuildArea(area, at);
-  const isOfType = houseTypeTest(ctx.content, def.houseType);
   let standing = 0;
   for (const e of ownedBuildings(world, seat)) {
-    const building = world.get(e, Building);
-    if (lineOf(index, building.buildingType) !== line && !isOfType(building)) continue;
     const at = anchorNodeOf(world, e);
-    if (at !== null && inside(at)) standing++;
+    if (at !== null && keepsHouseAt(index, area, world.get(e, Building), at)) standing++;
   }
   if (standing >= def.count) return [];
   const radius = Math.min(def.range, BUILD_SEARCH_RADIUS_POINTS);

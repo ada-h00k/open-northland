@@ -7,6 +7,7 @@ import {
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
+import { tierRow } from '../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../context.js';
 import { goodEnabled, jobEnabled, typeAllowed } from '../../progression/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
@@ -245,6 +246,11 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // fetches its herbs off the herb hut's shelf.
 };
 
+/** The authored row `type` is staffed by ({@link tierRow}), undefined for the baseline plan. */
+export function staffingRow(ctx: SystemContext, type: BuildingType): StaffingRow | undefined {
+  return tierRow(contentIndex(ctx.content), STAFFING_BY_BUILDING_ID, type);
+}
+
 /** The operators a workplace type's plan staffs at the target tier, each operator trade capped by its
  *  slot count; 0 for any other kind. */
 export function plannedOperators(
@@ -274,7 +280,7 @@ export function fullCrew(
   place: SettlementPlace = 'home',
 ): number {
   const planned = plannedOperators(ctx, type, place);
-  const row = STAFFING_BY_BUILDING_ID[type.id];
+  const row = staffingRow(ctx, type);
   return discoveryPending(world, ctx, player, row?.aloneUntil) || masterPending(world, ctx, player, row)
     ? Math.min(planned, 1)
     : planned;
@@ -324,7 +330,7 @@ export interface RowPlan {
 export function rowPlan(ctx: SystemContext, type: BuildingType, place: SettlementPlace = 'home'): RowPlan {
   let plans = rowPlansByType.get(type);
   if (plans === undefined) {
-    const row = STAFFING_BY_BUILDING_ID[type.id];
+    const row = staffingRow(ctx, type);
     plans = {
       early: deriveRowPlan([row]),
       settled: deriveRowPlan([row, row?.settled]),
