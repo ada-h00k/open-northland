@@ -1,5 +1,6 @@
 import type { Recipe } from '@open-northland/data';
 import {
+  Building,
   CARRY_CAPACITY,
   inPastimeChat,
   keepsStorageMinimums,
@@ -27,6 +28,8 @@ import {
   unitsInWayOfCycle,
 } from '../../../../economy/production.js';
 import { operatorRecipeEnabled } from '../../../../progression/index.js';
+import { houseNationOf } from '../../../../readviews/house.js';
+import { vehicleHouseOfGood } from '../../../../readviews/index.js';
 import { planGossipIdle } from '../../../../social/index.js';
 import { entityNode } from '../../../../spatial/nodes.js';
 import { assignedWorkers } from '../../../../stores/assigned-workers.js';
@@ -34,6 +37,7 @@ import {
   isWorkplaceOperator,
   marketOf,
   mergedRecipeOf,
+  nationBillsOf,
   presentOperatorsInto,
   type StaffedScratch,
   stockCapacity,
@@ -162,9 +166,9 @@ export class WorkSeatClaims {
   /**
    * The recipe a bound carrier restocks `workplace` against: its crew's selected recipes merged, so an input
    * no operator there may use, every product of it stopped, stays in storage for the seat's other consumers
-   * and sites. The whole shop while no operator is employed there, or while the crew has a yard-built
-   * product, whose site draws on the shelf. Our rule: the original's carrier restocking to capacity is
-   * observed, its regard for stopped products is not.
+   * and sites. A crew that also builds vehicles draws on the shelf for their bills too ({@link yardCrewSupply}).
+   * The whole shop while no operator is employed there. Our rule: the original's carrier restocking to
+   * capacity is observed, its regard for stopped products is not.
    */
   carrierRecipe(world: World, ctx: PlannerContext['ctx'], workplace: Entity): Recipe | undefined {
     const whole = mergedRecipeOf(world, ctx, workplace);
@@ -173,8 +177,10 @@ export class WorkSeatClaims {
     this.workforce ??= workshopWorkforce(world, ctx);
     if (this.workforce.operatorsAt(workplace).length === 0) return whole;
     const crew = this.recipesFor(world, ctx, workplace);
-    if (crew.some((recipe) => isYardBuilt(ctx, recipe))) return whole;
-    return crew.length === 0 ? NO_SUPPLY : mergedRotation(crew);
+    if (crew.length === 0) return NO_SUPPLY;
+    if (crew.some((recipe) => isYardBuilt(ctx, recipe)))
+      return yardCrewSupply(world, ctx, workplace, whole, crew);
+    return mergedRotation(crew);
   }
 
   /** Record `settler`'s errand stamped this pass; it replaces whatever the index held for that settler. */
@@ -214,6 +220,31 @@ const OWN_SHORTFALL: InputShortfall = { restockToCapacity: false };
 const CARRIER_SHORTFALL: InputShortfall = { restockToCapacity: true };
 /** A crew that may make nothing here wants no input brought. */
 const NO_SUPPLY: Recipe = { inputs: [], outputs: [], ticks: 1 };
+
+/**
+ * `whole`, the shop's merged recipe, without the inputs neither a recipe of `crew` nor the bill of a vehicle
+ * it builds takes: a vehicle's recipe lists no inputs, its goods stand in its yard house's bill. A bill's good
+ * that is no recipe input of the shop, as a ship's leather, is left to the vehicle's builder to fetch.
+ */
+function yardCrewSupply(
+  world: World,
+  ctx: SystemContext,
+  workplace: Entity,
+  whole: Recipe,
+  crew: readonly Recipe[],
+): Recipe {
+  const bills = nationBillsOf(world, ctx.content, houseNationOf(ctx.content, world.get(workplace, Building)));
+  const taken = new Set<number>();
+  for (const { inputs, outputs } of crew) {
+    for (const { goodType } of inputs) taken.add(goodType);
+    for (const { goodType } of outputs) {
+      const yard = vehicleHouseOfGood(ctx.content, goodType);
+      const bill = yard === undefined ? undefined : bills.get(yard);
+      for (const line of bill ?? []) taken.add(line.goodType);
+    }
+  }
+  return { ...whole, inputs: whole.inputs.filter(({ goodType }) => taken.has(goodType)) };
+}
 
 /**
  * What a market's crew fetches of its `orders`: every good on sale but those its owner's storehouses hold

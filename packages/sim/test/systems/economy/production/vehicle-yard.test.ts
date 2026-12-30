@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addPerson,
   Building,
+  Carrying,
   JobAssignment,
   MissionObjectId,
   Owner,
@@ -62,6 +63,8 @@ const GRASS = 0;
 const WATER = 1;
 const WOOD = 1;
 const PLANK = 2;
+const FOOD = 3;
+const WHEAT = 6;
 const HANDCART_GOOD = 50;
 const SHIP_GOOD = 51;
 const HANDCART_YARD = 50;
@@ -69,6 +72,8 @@ const SHIP_YARD = 51;
 const WAINWRIGHT = 52;
 const HEADQUARTERS = 1;
 const CARPENTER = 2;
+/** The carrier trade the fixture's workshops post. */
+const WORKSHOP_CARRIER = 36;
 /** A builder trade, free in the shared fixture's job ids. */
 const BUILDER = 8;
 /** The fixture's civilian job, one its small ship seats. */
@@ -103,6 +108,8 @@ const BUILD_BUDGET_TICKS = 3000;
 const BOARD_BUDGET_TICKS = 600;
 /** The original's yard placement ring (`r < 10`), which the wider owner-ruled search outgrows. */
 const ORIGINAL_PLACEMENT_RINGS = 10;
+/** Several round trips of a carrier between the workshop and the store beside it. */
+const RESTOCK_BUDGET_TICKS = 1500;
 /** Well past the first plan and the plank batch it starts. */
 const PLANK_START_BUDGET_TICKS = 200;
 /** Well past the refused ship turn and the cart turn after it. */
@@ -760,6 +767,47 @@ describe('building the vehicle', () => {
     expect(vehiclesOf(s, HANDCART)).toHaveLength(1);
     expect(s.world.get(shop, Stockpile).amounts.get(WOOD)).toBe(shelved - HANDCART_WOOD);
     expect(s.world.get(store, Stockpile).amounts.get(WOOD)).toBe(10);
+  });
+
+  it('is restocked by its carrier with the vehicle’s bill, not with the inputs of a stopped product', () => {
+    const base = yardContent();
+    const content = parseContentSet({
+      ...base,
+      buildings: base.buildings.map((b) =>
+        b.typeId !== WAINWRIGHT
+          ? b
+          : {
+              ...b,
+              workers: [...b.workers, { jobType: WORKSHOP_CARRIER, count: 1 }],
+              stock: [...b.stock, { goodType: WHEAT, capacity: 20 }, { goodType: FOOD, capacity: 20 }],
+              produces: [...b.produces, FOOD],
+              recipes: [
+                ...b.recipes,
+                {
+                  inputs: [{ goodType: WHEAT, amount: 1 }],
+                  outputs: [{ goodType: FOOD, amount: 1 }],
+                  ticks: 20,
+                },
+              ],
+            },
+      ),
+    });
+    const fetchedWith = (products: readonly number[]): Set<number> => {
+      const s = new Simulation({ seed: 5, content, map: grassCellMap(MAP_CELLS, MAP_CELLS) });
+      const { shop, store } = yardWorld(s, products);
+      s.world.mut(store, Stockpile).amounts.set(WHEAT, 10);
+      const carrier = personAt(s, { x: fx.fromInt(11), y: fx.fromInt(13) }, WORKSHOP_CARRIER);
+      s.world.add(carrier, JobAssignment, { workplace: shop });
+      const fetched = new Set<number>();
+      for (let i = 0; i < RESTOCK_BUDGET_TICKS; i++) {
+        s.step();
+        const load = s.world.tryGet(carrier, Carrying);
+        if (load !== undefined) fetched.add(load.goodType);
+      }
+      return fetched;
+    };
+    expect(fetchedWith([HANDCART_GOOD])).toEqual(new Set([WOOD]));
+    expect(fetchedWith([HANDCART_GOOD, FOOD])).toEqual(new Set([WOOD, WHEAT]));
   });
 
   it('stands a yard house a map places finished as its cart, and one placed unfinished as a yard', () => {
