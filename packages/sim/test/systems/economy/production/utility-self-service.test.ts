@@ -10,6 +10,7 @@ import {
   Resting,
   Stockpile,
   SupplyRun,
+  UnlimitedStock,
 } from '../../../../src/components/index.js';
 import { TICKS_PER_SECOND } from '../../../../src/core/loop.js';
 import type { Entity } from '../../../../src/ecs/world.js';
@@ -73,6 +74,14 @@ describe('self-filling houses refill their own stock', () => {
     expect(takers.map((taker) => sim.world.get(taker, Carrying).amount)).toEqual([1, 1, 1]);
     expect(made() - filled).toBe(takers.length);
     expect(waterIn(sim, well)).toBe(1);
+  });
+
+  it('fills to its own shelf where the map lifts the stock limit', () => {
+    const sim = new Simulation({ seed: 1, content: utilityContent(3), map: grassMap(4, 1) });
+    const well = buildingAt(sim, WELL, 1, 0);
+    sim.world.add(well, UnlimitedStock, {});
+    sim.step();
+    expect(waterIn(sim, well)).toBe(3);
   });
 
   it('does not fill a well still under construction', () => {
@@ -238,6 +247,21 @@ describe('claims at a self-filling house', () => {
       amount: 1,
       from: hive,
     });
+  });
+
+  it('a fetcher takes nothing from a store no longer open to him', () => {
+    const sim = new Simulation({ seed: 1, content: twoBrewerContent(), map: grassMap(12, 1) });
+    const brewery = buildingAt(sim, BREWERY, 0, 0, [[WATER, 1]]);
+    const store = buildingAt(sim, WAREHOUSE, 6, 0, [[HONEY, 1]]);
+    const brewer = settlerAt(sim, 6, 0, OPERATOR, brewery);
+    for (const e of [brewery, brewer]) sim.world.add(e, Owner, { player: 0 });
+    sim.world.add(store, Owner, { player: 1 });
+    sim.world.add(brewer, SupplyRun, { site: brewery, goodType: HONEY, amount: 1 });
+    sim.world.add(brewer, PickupClaim, { source: store, goodType: HONEY, amount: 1 });
+
+    plannerSystem(sim.world, ctxOf(sim));
+
+    expect(sim.world.tryGet(brewer, CurrentAtomic)?.effect.kind).not.toBe('pickup');
   });
 
   it('a fetcher turned back on the way picks its errand afresh', () => {

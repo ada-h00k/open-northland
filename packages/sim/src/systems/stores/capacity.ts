@@ -51,7 +51,10 @@ export function stockCapacity(world: World, ctx: ContentContext, store: Entity, 
     const slot = contentIndex(ctx.content).stockSlotCapacityByBuilding.get(type.typeId)?.get(goodType) ?? 0;
     // An input slot only products the owner may not have consume holds nothing.
     if (slot > 0 && !houseWantsInput(world, ctx, store, building, goodType)) return 0;
-    if (slot > 0 && world.has(store, UnlimitedStock)) return UNLIMITED_STOCK_CAPACITY;
+    // A shelf that refills itself never runs out, so no limit to lift: filling it whole would only be counted.
+    if (slot > 0 && type.refillsOwnStock !== true && world.has(store, UnlimitedStock)) {
+      return UNLIMITED_STOCK_CAPACITY;
+    }
     const room = slot * slotCapacityFactor(type, storageCapacityFactor(world));
     // A slot holds at least one batch however dear the production cost makes it.
     return slot > 0 ? Math.max(room, batchInputFloor(world, ctx.content, type.typeId, goodType)) : room;

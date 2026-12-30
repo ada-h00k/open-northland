@@ -3,6 +3,7 @@ import {
   CARRY_CAPACITY,
   inPastimeChat,
   keepsStorageMinimums,
+  mayUseStore,
   Owner,
   ownerOf,
   Resting,
@@ -472,7 +473,8 @@ export function planWorkshopSupplier(
 /**
  * Lift what the worker came to `source` for: a fetch ends with the good in hand, whatever input the workshop
  * has come to lack more on the way, since a fresh pick at the source's door turns him back empty-handed. Not
- * once the source lends none, no recipe of `recipes` takes the good, or its shelf is full.
+ * once the source lends none or is no longer shared with him, no recipe of `recipes` takes the good, or its
+ * shelf is full.
  */
 function resumeInputFetch(
   plan: PlannerContext,
@@ -486,6 +488,7 @@ function resumeInputFetch(
   const { goodType } = fetch.run;
   const { source } = fetch.claim;
   if (fetch.claim.goodType !== goodType || !world.isAlive(source)) return false;
+  if (!mayUseStore(world, plan.owner, source)) return false;
   if (!standsAt(world, entity, here, liftStandOf(plan, source))) return false;
   const shortfall =
     stockCapacity(world, ctx, workplace, goodType) -
