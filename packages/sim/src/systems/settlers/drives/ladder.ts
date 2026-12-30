@@ -539,7 +539,7 @@ function planTrade(plan: PlannerContext, pass: PlannerPass, hx: number, hy: numb
 
   if (planSiteStaff(plan, pass.spacing, hx, hy)) return true;
 
-  if (planFisher(plan)) return true;
+  if (planFisher(plan, pass.spacing)) return true;
   if (planGatherer(plan, pass.harvestClaims, pass.idle)) return true;
   if (planPorter(plan, pass.idle)) return true;
   if (planWaitAtFieldFlag(plan, pass.idle)) return true;

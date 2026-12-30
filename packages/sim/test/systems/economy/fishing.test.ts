@@ -459,6 +459,83 @@ describe('fishing', () => {
     expect(terrain.coordsOf(goal)).toEqual({ x: 8, y: 3 });
   });
 
+  /** A grass strip west of open water, a swarm just off the bank, and `fishers` owned men on one inland
+   *  node, each with his flag there. */
+  function crowdedBank(
+    fishers: number,
+    height: number,
+  ): { sim: Simulation; men: Entity[]; at: (e: Entity) => string } {
+    const width = 16;
+    const bank = 8;
+    const kinds = Array.from({ length: width * height }, (_, n) => (n % width < bank ? 0 : 1));
+    const map = {
+      resolution: 'half-cell' as const,
+      width,
+      height,
+      typeIds: kinds,
+      groundKinds: kinds.map((water) => (water === 1 ? GROUND_WATER : GROUND_LAND)),
+      waterContinents: kinds,
+    };
+    const sim = new Simulation({ seed: 4, content: fishingContent(), map });
+    if (sim.terrain === undefined) throw new Error('test needs terrain');
+    addFishSwarms(sim.world, sim.terrain, [{ hx: bank + 2, hy: height >> 1, count: 30 }]);
+    const men = Array.from({ length: fishers }, () => {
+      const e = fisherAt(sim, 4, height >> 1);
+      sim.world.add(e, Owner, { player: OWNER });
+      syncWorkFlagToJob(sim.world, ctxOf(sim), e, FISHER);
+      return e;
+    });
+    const at = (e: Entity): string => {
+      const p = sim.world.get(e, Position);
+      const node = nodeOfPosition(p.x, p.y);
+      return `${node.hx},${node.hy}`;
+    };
+    return { sim, men, at };
+  }
+
+  const fishes = (sim: Simulation, e: Entity): boolean =>
+    sim.world.tryGet(e, CurrentAtomic)?.effect.kind === 'fish';
+
+  it('fishes one man to a shore node, the others beside him, through trip after trip', () => {
+    const { sim, men, at } = crowdedBank(3, 12);
+    let mostAtOnce = 0;
+    for (let tick = 0; tick < 1200; tick++) {
+      sim.step();
+      const stands = men.filter((man) => fishes(sim, man)).map(at);
+      expect(new Set(stands).size, `tick ${tick}: ${stands.join(' ')}`).toBe(stands.length);
+      mostAtOnce = Math.max(mostAtOnce, stands.length);
+    }
+    expect(mostAtOnce).toBe(men.length);
+  });
+
+  it('waits for the one shore node while another man fishes from it, then takes it over', () => {
+    const { sim, men, at } = crowdedBank(2, 1);
+    const turns: Entity[] = [];
+    for (let tick = 0; tick < 1200 && new Set(turns).size < men.length; tick++) {
+      sim.step();
+      const fishing = men.filter((man) => fishes(sim, man));
+      expect(fishing.length).toBeLessThanOrEqual(1);
+      for (const man of fishing) {
+        expect(at(man)).toBe('7,0');
+        if (turns.at(-1) !== man) turns.push(man);
+      }
+    }
+    expect(new Set(turns).size).toBe(men.length);
+  });
+
+  it('fishes where he stands when a shore nearer his flag is free as well', () => {
+    const {
+      sim,
+      men: [man],
+    } = crowdedBank(1, 12);
+    if (man === undefined) throw new Error('test needs a fisher');
+    const farther = positionOfNode(7, 9);
+    sim.world.add(man, Position, farther);
+    sim.step();
+    expect(sim.world.has(man, MoveGoal)).toBe(false);
+    expect(fishes(sim, man)).toBe(true);
+  });
+
   it('uses the selected water continent and excludes a swarm exactly 20 nodes from its edge', () => {
     const width = 30;
     const height = 6;

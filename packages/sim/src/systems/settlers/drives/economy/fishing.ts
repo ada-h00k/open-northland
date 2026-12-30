@@ -1,5 +1,5 @@
 import { footprintCellDx } from '@open-northland/data';
-import { FishSwarm, JobAssignment, Position } from '../../../../components/index.js';
+import { CurrentAtomic, FishSwarm, JobAssignment, Position } from '../../../../components/index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import {
   HEX_NEIGHBOUR_OFFSETS,
@@ -25,6 +25,7 @@ import { entityNode } from '../../../spatial/nodes.js';
 import { rankLength, rankWalk } from '../../../spatial/walk-rank.js';
 import { atOrWalk, startAtomic } from '../../atomics/start.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
+import type { PlannerSpacing } from '../../planner/spacing.js';
 import { unreachableWorkCell } from '../../targets/index.js';
 import { unreachableGoals } from '../../unreachable-goals.js';
 import { hasRoom, isStorageSink } from './store-policy.js';
@@ -38,9 +39,10 @@ interface FishingTarget {
 
 /**
  * Plan the land fisher onto a reachable shore near his {@link shoreSearchOrigin} from which an authored
- * swarm is in range, while its production counter for the raw fish lets it fish.
+ * swarm is in range, while its production counter for the raw fish lets it fish. One man fishes from a shore
+ * node ({@link shoreTaken}), so the next stands beside him, and one with no free shore left waits.
  */
-export function planFisher(plan: PlannerContext): boolean {
+export function planFisher(plan: PlannerContext, spacing: PlannerSpacing): boolean {
   const { world, ctx, terrain, entity: fisher, here } = plan;
   if (!isFisherJob(ctx.content, plan.jobType)) return false;
   const fishGood = fishGoodOf(ctx.content);
@@ -53,15 +55,21 @@ export function planFisher(plan: PlannerContext): boolean {
     memo: unreachableGoals(world, ctx, fisher),
   };
   const regions = routeRegions(world, ctx, terrain);
-  const candidates = nearbyFishingTargets(plan, gates, regions);
+  const candidates = nearbyFishingTargets(plan, spacing, gates, regions);
   let best: FishingTarget | null = null;
   for (const candidate of candidates) {
+    // He stays on a shore he reached: a nearer one a colleague just left is not worth another walk.
+    if (candidate.shore === here) {
+      best = candidate;
+      break;
+    }
     if (best === null || closer(candidate.dist, candidate.shore, best.dist, best.shore)) best = candidate;
   }
   if (best === null && terrain.waterContinents === undefined && terrain.groundKinds === undefined) {
-    best = syntheticFishingTarget(plan, gates, regions);
+    best = syntheticFishingTarget(plan, spacing, gates, regions);
   }
   if (best === null) return false;
+  spacing.claim(best.shore);
 
   atOrWalk(world, fisher, here, best.shore, () =>
     startAtomic(
@@ -96,13 +104,27 @@ function shoreSearchOrigin(plan: PlannerContext): NodeId {
 }
 
 /**
+ * Whether another settler has `shore`: he stands there, walks there or was given it this pass. The fisher's
+ * own spot is his unless a colleague already fishes from it, so a porter passing by moves nobody.
+ */
+function shoreTaken(plan: PlannerContext, spacing: PlannerSpacing, shore: NodeId): boolean {
+  const { world, terrain, entity, here } = plan;
+  if (shore !== here) return spacing.standTaken(shore, entity);
+  return spacing.occupancy
+    .at(terrain.xOf(here), terrain.yOf(here))
+    .some((other) => other !== entity && world.tryGet(other, CurrentAtomic)?.effect.kind === 'fish');
+}
+
+/**
  * The original's shore search for fishing searches outward from the fisher and retains at most eight
  * reachable land points beside water. We do that scan once per fisher, from his {@link shoreSearchOrigin},
- * then pick its canonical nearest result rather than the original's random candidate: nearest by the walk
- * his confinement measures from that origin, else by Manhattan distance.
+ * over the points no other settler has ({@link shoreTaken}), then pick its canonical nearest result rather
+ * than the original's random candidate: nearest by the walk his confinement measures from that origin, else
+ * by Manhattan distance.
  */
 function nearbyFishingTargets(
   plan: PlannerContext,
+  spacing: PlannerSpacing,
   gates: Parameters<typeof unreachableWorkCell>[0],
   regions: ReturnType<typeof routeRegions>,
 ): FishingTarget[] {
@@ -122,6 +144,7 @@ function nearbyFishingTargets(
       if (!terrain.isWalkable(shore)) continue;
       if (plan.limit !== null && !plan.limit.allowsNode(shore)) continue;
       if (unreachableWorkCell(gates, here, shore) || regions.unroutable(here, shore)) continue;
+      if (shoreTaken(plan, spacing, shore)) continue;
       const target = edge.at(x, y);
       if (target !== null) {
         found.push({ ...target, shore, dist: rankLength(walk, shore, manhattan(terrain, from, shore)) });
@@ -193,6 +216,7 @@ class WaterEdgeSwarm {
 /** Compatibility path for mapless/synthetic terrain fixtures which author swarms without water lanes. */
 function syntheticFishingTarget(
   plan: PlannerContext,
+  spacing: PlannerSpacing,
   gates: Parameters<typeof unreachableWorkCell>[0],
   regions: ReturnType<typeof routeRegions>,
 ): FishingTarget | null {
@@ -209,6 +233,7 @@ function syntheticFishingTarget(
     if (span > FISH_SHORE_SEARCH_RADIUS) continue;
     if (plan.limit !== null && !plan.limit.allowsNode(shore)) continue;
     if (unreachableWorkCell(gates, here, shore) || regions.unroutable(here, shore)) continue;
+    if (shoreTaken(plan, spacing, shore)) continue;
     const position = world.get(entity, Position);
     const point = nodeOfPosition(position.x, position.y);
     const water = terrain.nodeAtClamped(point.hx, point.hy);
