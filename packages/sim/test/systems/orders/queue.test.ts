@@ -214,6 +214,25 @@ describe('order queue', () => {
     expect(sim.world.get(e, OrderQueue).orders).toHaveLength(ORDER_QUEUE_LIMIT);
   });
 
+  it('keeps the orders queued behind one parked by a meal, and none from before it', () => {
+    const sim = freshSim();
+    const e = ownedSettler(sim, 2, 2, WOODCUTTER);
+    sim.enqueueSetup(walk(e, 20, 2));
+    sim.enqueueSetup(walk(e, 30, 2, true));
+    sim.step();
+    eat(sim, e);
+    sim.enqueueSetup(walk(e, 8, 2));
+    sim.enqueueSetup(walk(e, 8, 5, true));
+    sim.step();
+    expect(sim.world.has(e, DeferredOrder)).toBe(true);
+    expect(sim.world.get(e, OrderQueue).orders).toHaveLength(1);
+    stepUntil(sim, () => !sim.world.has(e, OrderQueue));
+    const at = sim.world.get(e, Position);
+    expect([fx.toInt(at.x), fx.toInt(at.y)]).toEqual([8, 2]);
+    stepUntil(sim, () => standsAt(sim, e, 8, 5));
+    expect(standsAt(sim, e, 8, 5)).toBe(true);
+  });
+
   it('parks the next leg behind a meal that took the settler off its walk', () => {
     const sim = freshSim();
     const e = ownedSettler(sim, 2, 2, WOODCUTTER);

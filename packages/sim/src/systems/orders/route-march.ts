@@ -32,8 +32,8 @@ import { attackMoveUnit, sendUnit } from './movement.js';
  *  Authored. */
 export const ROUTE_POINT_REACH = 6;
 
-/** The most points one patrol turns at, as many as a queue holds orders. */
-export const PATROL_POINT_LIMIT = ORDER_QUEUE_LIMIT;
+/** The most points one patrol turns at: where it set out, and as many as a queue holds orders. */
+export const PATROL_POINT_LIMIT = ORDER_QUEUE_LIMIT + 1;
 
 /** A march as a line orders it: the points in walking order, what to do at the last, whether he only
  *  walks, and the man's own place there. */
@@ -221,10 +221,10 @@ export function outOfPlayersHands(world: World, e: Entity, march: Legs): boolean
 }
 
 /** Put the patrol leg a meal or a drink broke off at the head of `e`'s queue, so it is walked out before
- *  the orders queued since. */
+ *  the orders queued since, unless those wait behind an order that replaces the patrol. */
 function requeueSuspendedLeg(world: World, terrain: TerrainGraph, e: Entity): void {
   const march = world.get(e, RouteMarch);
-  if (march.patrol !== true || world.has(e, PlayerOrder)) return;
+  if (march.patrol !== true || world.has(e, PlayerOrder) || world.has(e, DeferredOrder)) return;
   const { hx, hy } = legGoal(march);
   if (entityNode(world, terrain, e) === terrain.nodeAtClamped(hx, hy)) return; // eating where the leg ended
   world.mut(e, OrderQueue).orders.unshift({ kind: 'attackMoveUnit', entity: e, x: hx, y: hy });

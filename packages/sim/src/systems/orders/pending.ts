@@ -5,9 +5,10 @@ import type { World } from '../../ecs/world.js';
 import type { System, SystemContext } from '../context.js';
 import { atomicHoldsSettler } from '../settlers/atomics/busy.js';
 import { orderOpenChest } from './chests.js';
+import { keepingOrderQueue } from './guards.js';
 import { orderClaimAnimal } from './livestock.js';
 import { moveUnit, sendUnit } from './movement.js';
-import { orderAttackMove } from './patrol.js';
+import { joinQueuedPoints, orderAttackMove } from './patrol.js';
 import { placeSignpost } from './signposts.js';
 import { setJob } from './work/index.js';
 
@@ -17,7 +18,8 @@ import { setJob } from './work/index.js';
  * effect the same tick, before any drive could see the gap and re-task it.
  *
  * The command replays through its ordinary handler, which re-validates against the current world, so a
- * target that died while the order sat parked skips exactly like fresh bad input.
+ * target that died while the order sat parked skips exactly like fresh bad input. The orders queued behind
+ * it since stay queued.
  */
 export const deferredOrderSystem: System = (world, ctx) => {
   // Re-dispatch follows the DeferredOrder store's insertion order - park order, mirroring command FIFO.
@@ -26,9 +28,12 @@ export const deferredOrderSystem: System = (world, ctx) => {
     const origin = world.tryGet(e, AiOrder);
     const { command, scripted } = world.get(e, DeferredOrder);
     world.remove(e, DeferredOrder);
-    if (scripted === true && (command.kind === 'moveUnit' || command.kind === 'attackMoveUnit')) {
-      sendUnit(world, ctx, e, command.x, command.y, { attackMove: command.kind === 'attackMoveUnit' });
-    } else applyDeferredOrder(world, ctx, command, origin);
+    keepingOrderQueue(world, e, () => {
+      if (scripted === true && (command.kind === 'moveUnit' || command.kind === 'attackMoveUnit')) {
+        sendUnit(world, ctx, e, command.x, command.y, { attackMove: command.kind === 'attackMoveUnit' });
+      } else applyDeferredOrder(world, ctx, command, origin);
+    });
+    joinQueuedPoints(world, ctx, e);
   }
 };
 

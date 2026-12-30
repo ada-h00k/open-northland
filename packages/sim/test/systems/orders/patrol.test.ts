@@ -7,6 +7,7 @@ import {
   LostWay,
   MealBreak,
   MealBreakRetry,
+  ORDER_QUEUE_LIMIT,
   OrderQueue,
   ownerOf,
   PlayerOrder,
@@ -75,6 +76,17 @@ function patrol(entity: Entity, to: HalfCellNode, queued = false): PlayerCommand
   };
 }
 
+/** Put the fighter in the middle of a blow no order cuts short. */
+function swing(sim: Simulation, e: Entity): void {
+  addCurrentAtomic(sim.world, e, {
+    atomicId: ATTACK_ATOMIC,
+    duration: SWING_TICKS,
+    effect: { kind: 'idle' },
+    targetEntity: null,
+    targetTile: null,
+  });
+}
+
 function order(sim: Simulation, command: PlayerCommand): void {
   sim.enqueue(playerCommand(HUMAN_PLAYER, command));
   sim.step();
@@ -131,10 +143,10 @@ describe('a patrol', () => {
     const sim = freshSim();
     const e = soldier(sim);
     order(sim, { kind: 'moveUnit', entity: e, x: NEARBY.hx, y: NEARBY.hy });
-    order(sim, patrol(e, GATE, true));
-    order(sim, patrol(e, FORD, true));
+    const queued = Array.from({ length: ORDER_QUEUE_LIMIT }, (_, i) => (i % 2 === 0 ? GATE : FORD));
+    for (const point of queued) sim.enqueue(playerCommand(HUMAN_PLAYER, patrol(e, point, true)));
     for (let tick = 0; tick < WALK_BUDGET && !sim.world.has(e, RouteMarch); tick++) sim.step();
-    expect(sim.world.get(e, RouteMarch).points).toEqual([NEARBY, GATE, FORD]);
+    expect(sim.world.get(e, RouteMarch).points).toEqual([NEARBY, ...queued]);
     expect(sim.world.has(e, OrderQueue)).toBe(false);
   });
 
@@ -166,19 +178,27 @@ describe('a patrol', () => {
     expect(visits(sim, e, [POST, GATE], 2)).toEqual([GATE, POST]);
   });
 
-  it('waits for a blow under way and then sets out', () => {
+  it('waits for a blow under way and then sets out, with the points and orders queued meanwhile', () => {
     const sim = freshSim();
     const e = soldier(sim);
-    addCurrentAtomic(sim.world, e, {
-      atomicId: ATTACK_ATOMIC,
-      duration: SWING_TICKS,
-      effect: { kind: 'idle' },
-      targetEntity: null,
-      targetTile: null,
-    });
+    swing(sim, e);
     order(sim, patrol(e, GATE));
-    sim.run(SWING_TICKS + 1);
-    expect(sim.world.get(e, RouteMarch).points).toEqual([POST, GATE]);
+    order(sim, patrol(e, FORD, true));
+    sim.run(SWING_TICKS);
+    expect(sim.world.get(e, RouteMarch).points).toEqual([POST, GATE, FORD]);
+    expect(sim.world.has(e, OrderQueue)).toBe(false);
+  });
+
+  it('gives way to a new one ordered in the middle of a blow, whose points stay off the old round', () => {
+    const sim = freshSim();
+    const e = soldier(sim);
+    order(sim, patrol(e, NEARBY));
+    swing(sim, e);
+    order(sim, patrol(e, GATE));
+    order(sim, patrol(e, FORD, true));
+    sim.run(SWING_TICKS);
+    const [, ...ahead] = sim.world.get(e, RouteMarch).points;
+    expect(ahead).toEqual([GATE, FORD]);
   });
 
   it('only marches when ordered to its own spot', () => {

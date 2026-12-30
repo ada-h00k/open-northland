@@ -92,8 +92,8 @@ export function dropOrderQueue(world: World, e: Entity): void {
   world.remove(e, MealBreak);
 }
 
-/** Run `change`, the trade change a served drill or course ends in, keeping the orders queued behind it:
- *  a trade change drops them as a player's trade order does. */
+/** Run `change`, the trade change a served drill or course ends in or the replay of a parked order, keeping
+ *  the orders queued behind it, which it drops as any order taken at once does. */
 export function keepingOrderQueue<T>(world: World, e: Entity, change: () => T): T {
   const queue = world.tryGet(e, OrderQueue);
   const kept = queue === undefined ? undefined : { orders: [...queue.orders], owner: queue.owner };
@@ -114,7 +114,8 @@ function endBuildMode(world: World, e: Entity): void {
  * Park `command` behind a running non-interruptible atomic instead of cancelling it. Callers must run their
  * own refusal checks first, because a refused order must not park. Returns `true` when the order was parked,
  * for the deferred-order system to re-dispatch the tick the atomic completes; `false` when the settler is
- * free or its clip may be interrupted. Parking overwrites any earlier parked order: latest order wins.
+ * free or its clip may be interrupted. Parking overwrites any earlier parked order: latest order wins. It
+ * drops the orders queued before it too, so those in the queue when it replays were lined up behind it.
  */
 export function deferOrderDuringAtomic(
   world: World,
@@ -127,6 +128,7 @@ export function deferOrderDuringAtomic(
   // Copied, not aliased: the caller's command object also sits in the replay log, and a shared reference
   // would let a post-enqueue mutation silently rewrite hashed component state.
   world.remove(e, AiOrder);
+  world.remove(e, OrderQueue);
   world.add(e, DeferredOrder, { command: { ...command }, ...(scripted ? { scripted: true } : {}) });
   return true;
 }
