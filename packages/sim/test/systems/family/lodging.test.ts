@@ -59,7 +59,7 @@ const MEAL_WEAR = 7;
 const PIECE = 1000;
 const LARDER = 5;
 /** Food the child session takes from the larder. */
-const CHILD_FOOD = 2;
+const CHILD_FOOD = 1;
 
 function content(): ContentSet {
   return parseContentSet(

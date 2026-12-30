@@ -11,6 +11,7 @@ import { isFighter } from '../readviews/index.js';
 
 /** The good a home must hold more than {@link HOME_FOOD_FOR_CHILD} of before its wife has a child. */
 const HOME_FOOD_GOOD_ID = 'food_simple';
+/** The original script's own line, whatever the child then costs. */
 const HOME_FOOD_FOR_CHILD = 2;
 /** A daughter is ordered while the adult women number fewer than the civilian men over this. */
 const MEN_PER_WOMAN = 3;

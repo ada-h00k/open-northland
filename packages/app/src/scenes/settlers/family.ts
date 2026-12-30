@@ -152,7 +152,7 @@ export const familyScene: SceneDefinition = {
     {
       label: 'a daughter was born and grew to a child by the end of the run, living in the home',
       predicate: (sim) => {
-        // She is born around tick 855, so by tick 2500 she is deterministically past CHILD_AGE_TICKS (1441)
+        // She is born around tick 520, so by tick 2500 she is deterministically past CHILD_AGE_TICKS (1441)
         // and short of ADULT_AGE_TICKS (2881).
         const [daughter, ...others] = childrenIn(sim, HOME_ENTITY);
         return (

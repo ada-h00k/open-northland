@@ -146,6 +146,9 @@ function homePlaced(command: Command | undefined): boolean {
 
 /** What a child costs a settlement as small as the test seats. */
 const CHILD_FOOD = 1;
+/** What it costs from {@link TOWN_PEOPLE} on. */
+const TOWN_CHILD_FOOD = 2;
+const TOWN_PEOPLE = 50;
 
 /** A seat of `women` with `perSettler` edible units a settler in its HQ. */
 function seatWithWomen(women: number, perSettler: number, content: ContentSet = aiContent()): Simulation {
@@ -212,6 +215,26 @@ describe('the housing lane', () => {
     sim.step();
     expect(decide(sim, housing, content)).toBeUndefined();
     hireFisher(sim);
+    expect(homePlaced(decide(sim, housing, content))).toBe(true);
+  });
+
+  it('asks the store for the dearer children of a larger settlement', () => {
+    const content = bakingContent();
+    const sim = seatWithWomen(BASE_SLOTS, CHILD_FOOD, content);
+    sim.enqueueSetup({
+      kind: 'placeBuilding',
+      ...placing(sim.content, BAKERY_TYPE, VIKING),
+      x: HQ_X + 6,
+      y: HQ_Y,
+      owner: SEAT,
+    });
+    sim.step();
+    expect(homePlaced(decide(sim, housing, content))).toBe(true);
+
+    spawnMen(sim, TOWN_PEOPLE);
+    sim.step();
+    expect(decide(sim, housing, content)).toBeUndefined();
+    setStockAmount(sim.world, entityOfBuilding(sim, HQ_TYPE), FOOD_SIMPLE, BASE_SLOTS * TOWN_CHILD_FOOD);
     expect(homePlaced(decide(sim, housing, content))).toBe(true);
   });
 

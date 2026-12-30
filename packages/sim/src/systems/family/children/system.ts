@@ -16,6 +16,7 @@ import { isInside } from '../../settlers/indoors.js';
 import { wakeHumanIdler } from '../../settlers/planner/idle-replan.js';
 import { collectSupplyTally } from '../../stores/index.js';
 import { ExternalFoodIndex } from '../food-search.js';
+import { ExternalQualityIndex } from '../quality-search.js';
 import { type ChildOrderPass, DutyClaims, driveOrder, waitsOnWalk } from './order.js';
 
 /**
@@ -32,6 +33,7 @@ export function driveChildOrders(world: World, ctx: SystemContext, terrain: Terr
   const pass: ChildOrderPass = {
     dutyClaimed,
     externalFood: new ExternalFoodIndex(world, ctx, terrain, supply),
+    externalQuality: new ExternalQualityIndex(world, ctx, terrain, supply),
     supply,
     sessionsDriven: new Set(),
   };

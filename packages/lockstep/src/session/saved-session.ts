@@ -7,7 +7,7 @@ export interface SavedSessionSeat {
 }
 
 /** Bumped with any change to the recorded descriptor's layout. */
-const SAVED_SESSION_VERSION = 17;
+const SAVED_SESSION_VERSION = 18;
 /** The longest nick a player may take. */
 export const MAX_ROSTER_NICK_LENGTH = 24;
 

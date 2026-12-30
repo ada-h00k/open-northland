@@ -42,7 +42,7 @@ export const PROBLEMS: ArticleGroup = {
           faq: [
             [
               '不生孩子',
-              '夫妻需要共同的住所和存糧，依你的人口多少為{{childFood.tier1.food}}到{{childFood.tier5.food}}份。提示會說缺什麼：「沒有住所」「民居未完工」「分居」「沒有存糧」。「丈夫不在家」表示丈夫是商人、偵察兵、士兵或英雄，不回家。也可以用[[article:assistant|助手]]的「女兒」和「兒子」計數器預訂孩子。詳見[[article:family|家庭與住所]]。',
+              '夫妻需要共同的住所和存糧，依你的人口多少和家裡有無陶器為{{childFood.tier1.withCrockery}}到{{childFood.tier5.food}}份。提示會說缺什麼：「沒有住所」「民居未完工」「分居」「沒有存糧」。「丈夫不在家」表示丈夫是商人、偵察兵、士兵或英雄，不回家。也可以用[[article:assistant|助手]]的「女兒」和「兒子」計數器預訂孩子。詳見[[article:family|家庭與住所]]。',
             ],
             [
               '倉庫滿著卻挨餓',

@@ -31,7 +31,7 @@ import type { SystemContext } from '../../context.js';
 import { interactionNodeId } from '../../footprint/interaction.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { leavesWorkForMeal } from '../../orders/meal-break.js';
-import { isFood, jobIgnoresHomeHouse, settlerIdentity } from '../../readviews/index.js';
+import { cookingWareOf, isFood, jobIgnoresHomeHouse, settlerIdentity } from '../../readviews/index.js';
 import { atomicHoldsSettler } from '../../settlers/atomics/busy.js';
 import { startDrop } from '../../settlers/atomics/start.js';
 import { serveOnComingHome } from '../../settlers/drives/at-home.js';
@@ -45,8 +45,16 @@ import { heldMoverNode } from '../../spatial/node-moves.js';
 import type { SupplyTally } from '../../stores/index.js';
 import { deliverHome, fetchFrom, HAUL_LIFT_UNITS } from '../food-haul.js';
 import type { ExternalFoodIndex } from '../food-search.js';
+import {
+  demandedHomeQualityGoods,
+  homeQualityAllowed,
+  homeQualityRoom,
+  homeQualityUse,
+  homeQualityValue,
+} from '../home-quality.js';
 import { builtHomeType, isMinor, storedFoodUnits } from '../households.js';
 import { wearLodging } from '../lodging.js';
+import type { ExternalQualityIndex } from '../quality-search.js';
 import { childFoodCostAt, payChildFood } from './food-cost.js';
 import { birth, makeLoveDuration } from './make-love.js';
 import { populationFull } from './population-limit.js';
@@ -113,6 +121,7 @@ const LAPSED_CLAIMS_SLACK = 64;
 export type ChildOrderPass = {
   readonly dutyClaimed: DutyClaims;
   readonly externalFood: ExternalFoodIndex;
+  readonly externalQuality: ExternalQualityIndex;
   readonly supply: SupplyTally;
   /** The wives whose {@link MakingLove} session their order advanced this pass. */
   readonly sessionsDriven: Set<Entity>;
@@ -324,8 +333,8 @@ function standDown(world: World, woman: Entity, husband: Entity, home: Entity): 
   world.remove(woman, MakingLove);
 }
 
-/** Larder short of the child cost: the woman hauls food home; the husband keeps working until she waits
- *  inside. */
+/** Larder short of the child cost: the woman hauls food home, or with none in reach the crockery that
+ *  pays part of it; the husband keeps working until she waits inside. */
 function haulFood(
   world: World,
   ctx: SystemContext,
@@ -350,8 +359,8 @@ function haulFood(
   const p = world.get(woman, Position);
   const hereNode = nodeOfPosition(p.x, p.y);
   if (loaded) {
-    if (!isFood(ctx, load.goodType)) {
-      startDrop(world, ctx, woman); // free her hands of a non-food load first
+    if (!isFood(ctx, load.goodType) && !homeTakesCrockery(world, ctx, home, load.goodType)) {
+      startDrop(world, ctx, woman); // free her hands of a load that pays for no child first
       return;
     }
     removeCurrentAtomic(world, woman); // see enterHome
@@ -367,18 +376,20 @@ function haulFood(
         landReachAt(terrain, terrain.nodeAtClamped(hereNode.hx, hereNode.hy)))
       : null;
   const here = terrain?.nodeAtClamped(hereNode.hx, hereNode.hy);
-  const source = pass.externalFood.nearest(
-    hereNode,
-    ownerOf(world, woman),
-    home,
-    limit,
-    here === undefined ? undefined : rankFromSpot(limit, here),
+  const owner = ownerOf(world, woman);
+  const rank = here === undefined ? undefined : rankFromSpot(limit, here);
+  const avoid =
     terrain === undefined || here === undefined
       ? undefined
-      : unreachableCellVeto(world, ctx, terrain, woman, here),
-  );
+      : unreachableCellVeto(world, ctx, terrain, woman, here);
+  const crockery = cookingWareOf(ctx.content);
+  const source =
+    pass.externalFood.nearest(hereNode, owner, home, limit, rank, avoid) ??
+    (crockery !== undefined && demandedHomeQualityGoods(world, ctx, woman, home).has(crockery)
+      ? pass.externalQuality.nearest(hereNode, owner, new Set([crockery]), limit, rank, avoid)
+      : null);
   if (source === null) {
-    // No reachable food outside homes, so she waits and the order stands.
+    // Neither lies in reach outside homes, so she waits and the order stands.
     if (!missed) world.mut(woman, ChildOrder).foodSearchMissed = true;
     return;
   }
@@ -390,6 +401,18 @@ function haulFood(
   });
   removeCurrentAtomic(world, woman); // see enterHome
   fetchFrom(world, ctx, terrain, woman, womanView, source, hereNode);
+}
+
+/** Whether `good` is crockery that `home`, a finished one, may use and has room for. */
+function homeTakesCrockery(world: World, ctx: SystemContext, home: Entity, good: number): boolean {
+  const use = homeQualityUse(ctx, good);
+  const type = builtHomeType(world, ctx, home);
+  return (
+    use?.effect === 'cooking' &&
+    type !== undefined &&
+    homeQualityAllowed(world, home, 'cooking') &&
+    homeQualityRoom(use, type, homeQualityValue(world, home, 'cooking')) > 0
+  );
 }
 
 /** Release `e` from waiting inside `home`, but never mid-sleep, mid-prayer or mid-meal there: this system

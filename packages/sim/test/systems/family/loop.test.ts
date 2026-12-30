@@ -13,6 +13,7 @@ import {
   FamilyDuty,
   Female,
   Fleeing,
+  HomeQuality,
   MakingLove,
   Marriage,
   MoveGoal,
@@ -103,6 +104,9 @@ const DROP_AND_STEP_OFF_TICKS = 18;
 const PLAYER = 0;
 const FOOD = 16; // slug `food_simple` - the `food_` prefix is what makes it edible (isFood)
 const FOOD_EXTRA = 17;
+const CROCKERY = 28;
+const CROCKERY_PIECE = 80;
+const CROCKERY_USE = 10;
 /** What a child costs a settlement this small. */
 const CHILD_FOOD = 1;
 /** What a child costs a town of {@link TOWN_PEOPLE}. */
@@ -144,6 +148,18 @@ function familyContent(): ContentSet {
         { typeId: 0, id: 'none' },
         { typeId: FOOD, id: 'food_simple' },
         { typeId: FOOD_EXTRA, id: 'food_extra' },
+        {
+          typeId: CROCKERY,
+          id: 'crockery',
+          homeQuality: {
+            effect: 'cooking',
+            deliveryValue: CROCKERY_PIECE,
+            capacity: 5 * CROCKERY_PIECE,
+            useCost: CROCKERY_USE,
+            fetchBelow: CROCKERY_PIECE,
+            minimumHomeLevel: 0,
+          },
+        },
       ],
       jobs: [
         { typeId: 0, id: 'idle' },
@@ -1663,6 +1679,16 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     sim.step();
     expect(missed()).toBe(false);
     expect(sim.world.has(woman, MoveGoal)).toBe(true); // off to the warehouse
+  });
+
+  it('a wife with no food in reach fetches crockery, a use of which pays for the child', () => {
+    const { sim, woman, man, home } = familySim(3);
+    sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
+    for (const e of sim.world.query(Stockpile)) sim.world.mut(e, Stockpile).amounts.clear();
+    sim.enqueueSetup({ kind: 'dropGood', good: CROCKERY, x: 20, y: 2, amount: 1 });
+    orderChildOf(sim, woman(), man(), home());
+    runUntil(sim, () => sim.world.has(woman(), MakingLove), 1000, 'hearts paid by the crockery');
+    expect(sim.world.get(home(), HomeQuality).cooking).toBe(CROCKERY_PIECE - CROCKERY_USE);
   });
 
   it('a player meal order outranks the child errand, which resumes after the meal', () => {
