@@ -61,3 +61,22 @@ it("marks a house's own bonus beside the title and tells it in the tooltip, and 
   expect(told({ bonus: 'Premia budynku' })).toBe('Premia budynku');
   expect(told({})).toBeNull();
 });
+
+it("folds a workshop's long list to the batches in flight, but never a farm's species", () => {
+  const section = createProductionSection({ icons: () => {} });
+  const rows = [1, 2, 3, 4].map((goodType) => ({
+    goodType,
+    label: `${goodType}`,
+    effect: '',
+    pct: 0,
+    running: false,
+    inputs: [],
+  }));
+  const shownRows = (herd: { herd?: { held: number; limit: number } }): number => {
+    section.update({ ...warmBuildingModel([]), production: { kind: 'recipe', rows, ...herd } });
+    return [...section.element.querySelectorAll<HTMLElement>('.on-cargo-row')].filter((row) => !row.hidden)
+      .length;
+  };
+  expect(shownRows({})).toBe(0);
+  expect(shownRows({ herd: { held: 4, limit: 22 } })).toBe(rows.length);
+});

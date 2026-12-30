@@ -16,7 +16,8 @@ export const PRODUCTION_FOLD_FROM = 4;
  *  on the rule. A farm of several species also says how many animals share its room. A house with a bonus
  *  of its own has a mark beside the title that tells in its tooltip what it adds to a cycle. A long list
  *  shows only the batches in flight until unfolded, so Storage stays in view; the choice holds for the next
- *  house. What each worker makes is set in the worker's own panel. */
+ *  house. A farm's species always stand in full, beside the room they share. What each worker makes is set in
+ *  the worker's own panel. */
 export interface ProductionSection {
   readonly element: HTMLElement;
   update(model: BuildingPanelModel): void;
@@ -80,7 +81,7 @@ export function createProductionSection(deps: Pick<BuildingPanelDeps, 'icons'>):
       });
       return;
     }
-    const folded = paintToggle(production.rows.length);
+    const folded = paintToggle(shared === undefined ? production.rows.length : 0);
     const kept = syncLines(
       list,
       lines,
