@@ -116,9 +116,15 @@ export class PlannerSpacing {
   /** Whether `node` is taken for `self` to stand on: another stationary owned settler stands there,
    *  another walks there, or a drive claimed it this pass. */
   standTaken(node: NodeId, self: Entity): boolean {
-    if (this.claims.has(node) || this.inbound.heads(node, self)) return true;
+    if (this.standAwaited(node, self)) return true;
     const bucket = this.occupancy.at(this.terrain.xOf(node), this.terrain.yOf(node));
     return bucket.length > (bucket.includes(self) ? 1 : 0);
+  }
+
+  /** Whether another settler than `self` is on his way to `node`: he walks there or a drive claimed it this
+   *  pass. */
+  standAwaited(node: NodeId, self: Entity): boolean {
+    return this.claims.has(node) || this.inbound.heads(node, self);
   }
 
   /** Whether `self` parked on `node` would stand beside another settler: {@link standTaken} on a node

@@ -40,7 +40,7 @@ interface FishingTarget {
 /**
  * Plan the land fisher onto a reachable shore near his {@link shoreSearchOrigin} from which an authored
  * swarm is in range, while its production counter for the raw fish lets it fish. One man fishes from a shore
- * node ({@link shoreTaken}), so the next stands beside him, and one with no free shore left waits.
+ * node ({@link shoreUse}), so the next stands beside him, and one whose colleagues fish every shore waits.
  */
 export function planFisher(plan: PlannerContext, spacing: PlannerSpacing): boolean {
   const { world, ctx, terrain, entity: fisher, here } = plan;
@@ -58,7 +58,7 @@ export function planFisher(plan: PlannerContext, spacing: PlannerSpacing): boole
   const candidates = nearbyFishingTargets(plan, spacing, gates, regions);
   let best: FishingTarget | null = null;
   for (const candidate of candidates) {
-    // He stays on a shore he reached: a nearer one a colleague just left is not worth another walk.
+    // A nearer shore a colleague just left is not worth another walk from one of the candidates.
     if (candidate.shore === here) {
       best = candidate;
       break;
@@ -104,23 +104,32 @@ function shoreSearchOrigin(plan: PlannerContext): NodeId {
 }
 
 /**
- * Whether another settler has `shore`: he stands there, walks there or was given it this pass. The fisher's
- * own spot is his unless a colleague already fishes from it, so a porter passing by moves nobody.
+ * What other settlers make of `shore` for this fisher: `fished` when one fishes there or is on his way
+ * there, `stoodOn` when one only stands there, else `free`. A settler walking to the fisher's own spot, such
+ * as a porter, does not take it from him.
  */
-function shoreTaken(plan: PlannerContext, spacing: PlannerSpacing, shore: NodeId): boolean {
+function shoreUse(
+  plan: PlannerContext,
+  spacing: PlannerSpacing,
+  shore: NodeId,
+): 'free' | 'stoodOn' | 'fished' {
   const { world, terrain, entity, here } = plan;
-  if (shore !== here) return spacing.standTaken(shore, entity);
-  return spacing.occupancy
-    .at(terrain.xOf(here), terrain.yOf(here))
-    .some((other) => other !== entity && world.tryGet(other, CurrentAtomic)?.effect.kind === 'fish');
+  if (shore === here ? spacing.isClaimed(shore) : spacing.standAwaited(shore, entity)) return 'fished';
+  let use: 'free' | 'stoodOn' = 'free';
+  for (const other of spacing.occupancy.at(terrain.xOf(shore), terrain.yOf(shore))) {
+    if (other === entity) continue;
+    if (world.tryGet(other, CurrentAtomic)?.effect.kind === 'fish') return 'fished';
+    if (shore !== here) use = 'stoodOn';
+  }
+  return use;
 }
 
 /**
  * The original's shore search for fishing searches outward from the fisher and retains at most eight
  * reachable land points beside water. We do that scan once per fisher, from his {@link shoreSearchOrigin},
- * over the points no other settler has ({@link shoreTaken}), then pick its canonical nearest result rather
- * than the original's random candidate: nearest by the walk his confinement measures from that origin, else
- * by Manhattan distance.
+ * over the free points ({@link shoreUse}), or those somebody only stands on when none is free, then pick its
+ * canonical nearest result rather than the original's random candidate: nearest by the walk his confinement
+ * measures from that origin, else by Manhattan distance.
  */
 function nearbyFishingTargets(
   plan: PlannerContext,
@@ -133,6 +142,7 @@ function nearbyFishingTargets(
   const origin = terrain.coordsOf(from);
   const walk = rankWalk(planRank(plan, from));
   const found: FishingTarget[] = [];
+  const stoodOn: FishingTarget[] = [];
   const edge = new WaterEdgeSwarm(plan);
   for (let radius = 0; radius <= FISH_SHORE_SEARCH_RADIUS; radius++) {
     const count = ringOffsetCount(radius);
@@ -144,15 +154,17 @@ function nearbyFishingTargets(
       if (!terrain.isWalkable(shore)) continue;
       if (plan.limit !== null && !plan.limit.allowsNode(shore)) continue;
       if (unreachableWorkCell(gates, here, shore) || regions.unroutable(here, shore)) continue;
-      if (shoreTaken(plan, spacing, shore)) continue;
+      const use = shoreUse(plan, spacing, shore);
+      if (use === 'fished') continue;
       const target = edge.at(x, y);
       if (target !== null) {
-        found.push({ ...target, shore, dist: rankLength(walk, shore, manhattan(terrain, from, shore)) });
+        const candidates = use === 'free' ? found : stoodOn;
+        candidates.push({ ...target, shore, dist: rankLength(walk, shore, manhattan(terrain, from, shore)) });
         if (found.length === 8) return found;
       }
     }
   }
-  return found;
+  return found.length > 0 ? found : stoodOn;
 }
 
 /**
@@ -233,7 +245,7 @@ function syntheticFishingTarget(
     if (span > FISH_SHORE_SEARCH_RADIUS) continue;
     if (plan.limit !== null && !plan.limit.allowsNode(shore)) continue;
     if (unreachableWorkCell(gates, here, shore) || regions.unroutable(here, shore)) continue;
-    if (shoreTaken(plan, spacing, shore)) continue;
+    if (shoreUse(plan, spacing, shore) === 'fished') continue;
     const position = world.get(entity, Position);
     const point = nodeOfPosition(position.x, position.y);
     const water = terrain.nodeAtClamped(point.hx, point.hy);

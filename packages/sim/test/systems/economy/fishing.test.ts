@@ -523,6 +523,23 @@ describe('fishing', () => {
     expect(new Set(turns).size).toBe(men.length);
   });
 
+  it('fishes beside a man who only stands on the one shore node', () => {
+    const { sim, men, at } = crowdedBank(2, 1);
+    const [fisher, bystander] = men;
+    if (fisher === undefined || bystander === undefined) throw new Error('test needs two men');
+    sim.world.add(bystander, Position, positionOfNode(7, 0));
+    sim.enqueueSetup({ kind: 'setWorkFlag', entity: bystander, x: 7, y: 0 });
+    setProductionCount(sim.world, ctxOf(sim), {
+      kind: 'setProductionCount',
+      entity: bystander,
+      goodType: FISH,
+      count: 0,
+    });
+    for (let tick = 0; tick < 300 && !fishes(sim, fisher); tick++) sim.step();
+    expect(fishes(sim, fisher)).toBe(true);
+    expect([at(fisher), at(bystander)]).toEqual(['7,0', '7,0']);
+  });
+
   it('fishes where he stands when a shore nearer his flag is free as well', () => {
     const {
       sim,
