@@ -57,6 +57,7 @@ import { createOrderPaths } from './orders/order-paths.js';
 import { createOverviewOrders } from './orders/overview.js';
 import { createPendingGroundOrders } from './orders/pending-ground.js';
 import { issueRingCommand } from './orders/ring-commands.js';
+import { createShownOrderPaths } from './orders/shown-paths.js';
 import { createTargetFlashes } from './orders/target-flashes.js';
 import { tradeRefusal } from './orders/trade-refusal.js';
 import { createVehicleOrderController } from './orders/vehicle.js';
@@ -167,13 +168,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     (snapshot: WorldSnapshot) => orderPathsOf(snapshot, selection.ids(), pickableSeat(opts.viewer)),
     () => selection.version() + opts.viewer.version(),
   );
-  let shiftHeld = false;
-  /** Read while they are hidden too, since a queue's last leg is told from a lone order by the queue that
-   *  stood before it. */
-  const shownOrderPaths: UnitControls['orderPaths'] = () => {
-    const paths = orderPaths(opts.snapshot());
-    return shiftHeld ? paths : undefined;
-  };
+  const orderLines = createShownOrderPaths(() => orderPaths(opts.snapshot()));
   const orderMarkers = createOrderMarkers(() => performance.now());
   const targetFlashes = createTargetFlashes(() => performance.now());
   const markOrder: typeof orderMarkers.place = (node, kind) => {
@@ -673,7 +668,6 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
   };
 
   const onKeyDown = (e: KeyboardEvent): void => {
-    if (e.key === 'Shift') shiftHeld = true;
     const groupCommand = isFieldKey(e) ? null : controlGroupCommand(e, opts.bindings);
     if (groupCommand !== null) {
       e.preventDefault();
@@ -745,19 +739,16 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     }
   };
 
-  /** Letting Shift go hides the order lines and ends the chain of queued presses it kept a pick armed for. */
-  const releaseShift = (): void => {
-    shiftHeld = false;
-    pickMode.endShiftChain();
-  };
+  /** Letting Shift go ends the chain of queued presses it kept a pick armed for. */
+  const endShiftChain = (): void => pickMode.endShiftChain();
   const onKeyUp = (e: KeyboardEvent): void => {
-    if (e.key === 'Shift') releaseShift();
+    if (e.key === 'Shift') endShiftChain();
   };
 
   /** The button or the Shift key let go in another window never reports it here. */
   const onBlur = (): void => {
     marquee.cancel();
-    releaseShift();
+    endShiftChain();
   };
 
   canvas.addEventListener('mousedown', onMouseDown);
@@ -783,7 +774,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     groupNumbers: controlGroups.numbers,
     controlGroupMembers: controlGroups.members,
     rangeRings: () => rangeRings(opts.snapshot()),
-    orderPaths: shownOrderPaths,
+    orderPaths: orderLines.shown,
     orderMarkers: orderMarkers.live,
     targetFlashes: targetFlashes.live,
     lostGoals: () => lostGoals(opts.snapshot(), selection.ids(), pickableSeat(opts.viewer)),
@@ -853,6 +844,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     dispose: () => {
       selectionCursor.dispose();
       actionHint.dispose();
+      orderLines.dispose();
       orderLimitNotice.dispose();
       pickMode.cancel(); // an armed mode owns the canvas cursor, which teardown must not leave set
       canvas.removeEventListener('mousedown', onMouseDown);
