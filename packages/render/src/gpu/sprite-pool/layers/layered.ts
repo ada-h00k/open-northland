@@ -212,10 +212,11 @@ export function pushGroundedBody(
   kind: SpriteKind,
   draw: BuildingDraw,
   wrap: (part: ResolvedLayer) => ResolvedLayer = identity,
+  behind: readonly ResolvedLayer[] = [],
 ): boolean {
   const layer = sourceLayerFor(sheet, kind, draw);
   if (layer === undefined) return false;
-  return pushGroundedFrom(out, layer, draw.bob, layeredScale(sheet, kind, draw), wrap);
+  return pushGroundedFrom(out, layer, draw.bob, layeredScale(sheet, kind, draw), wrap, behind);
 }
 
 function identity(part: ResolvedLayer): ResolvedLayer {
@@ -229,6 +230,7 @@ export function pushGroundedFrom(
   bob: number,
   scale: number,
   wrap: (part: ResolvedLayer) => ResolvedLayer = identity,
+  behind: readonly ResolvedLayer[] = [],
 ): boolean {
   const body = resolveFromLayer(layer, bob, scale);
   if (body === null) return false;
@@ -236,6 +238,7 @@ export function pushGroundedFrom(
   for (const shade of shades) out.push(wrap(shade));
   const shadow = shadowLayerFor(layer, bob, scale);
   if (shadow !== null) out.push(wrap(shadow));
+  for (const part of behind) out.push(part);
   out.push(wrap(grounded));
   for (const cover of covers) out.push(wrap(cover));
   return true;

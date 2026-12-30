@@ -82,7 +82,13 @@ export interface ConstructionDraw extends BuildingDraw {
   readonly shadowBob?: number;
   readonly fromPct: number;
   readonly toPct: number;
+  /** The house's back walls, which stand behind the old body while an upgrade rises round it. */
+  readonly backWalls?: true;
 }
+
+/** The stages of a site drawn in three pictures, from the back: the back walls, the timber and the finished
+ *  body. A site of two has no walls of their own. */
+const STAGES_WITH_BACK_WALLS = 3;
 
 /**
  * The stage stack an under-construction building shows, or `null` when the normal body draw applies. A
@@ -149,7 +155,8 @@ function constructionStack(art: LookArt | undefined, ref: number, pct: number): 
     active.length > 0
       ? active
       : [layers.reduce((lo, l) => (l.fromPct < lo.fromPct ? l : lo), layers[0] as ConstructionLayerRef)];
-  return chosen.map(stageDraw);
+  const backWalls = layers.length >= STAGES_WITH_BACK_WALLS ? layers[0] : undefined;
+  return chosen.map((l) => (l === backWalls ? { ...stageDraw(l), backWalls: true } : stageDraw(l)));
 }
 
 /** The `exactOptionalPropertyTypes` split on `layer` that both stage resolvers share. */

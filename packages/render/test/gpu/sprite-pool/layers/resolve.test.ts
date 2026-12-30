@@ -330,7 +330,11 @@ describe('resolveLayers - the site of a wall piece', () => {
 });
 
 describe('resolveLayers - construction reveal: per-pixel with time data, crop fallback without', () => {
-  const atlas: SpriteAtlas = { width: 100, height: 10, frames: new Map([frame(70), frame(85)]) };
+  const atlas: SpriteAtlas = {
+    width: 100,
+    height: 10,
+    frames: new Map([frame(70), frame(85), frame(90), frame(91)]),
+  };
   const times = { width: 100, height: 10, values: new Uint8Array(100 * 10).fill(1) };
   const zeroTimes = { width: 100, height: 10, values: new Uint8Array(100 * 10) };
   // The stack reuses the finished body bob (70) as its top stage, as the house family does.
@@ -470,6 +474,33 @@ describe('resolveLayers - construction reveal: per-pixel with time data, crop fa
       [70, false],
       [85, true],
     ]);
+  });
+
+  it("raises an upgrade's back walls behind the old body, and its timber and next body before it", () => {
+    const stage = (bob: number) => ({ layer: 'houses', bob, fromPct: 0, toPct: 100 });
+    const upgrading = (stages: readonly number[]): SpriteSheet => ({
+      ...sheetWith(times),
+      bindings: {
+        settler: 1,
+        resource: 1,
+        building: lookBinding(
+          {
+            [HOUSE_LOOK]: { body: { layer: 'houses', bob: 70 }, upgrades: { [NEXT_TIER]: NEXT_LOOK } },
+            [NEXT_LOOK]: { body: { layer: 'houses', bob: 85 }, construction: [stages.map(stage)] },
+          },
+          { default: 70 },
+        ),
+      },
+    });
+    const { builtPct: _, ...built } = site;
+    const drawn = (stages: readonly number[]) =>
+      withoutGroundOverlays(
+        resolveLayers(upgrading(stages), { ...built, upgradePct: 50, upgradeTypeId: NEXT_TIER }, 0),
+      )
+        .filter((layer) => layer.outlineOnly !== true && layer.shadow !== true)
+        .map((layer) => layer.frame.x);
+    expect(drawn([90, 91, 85])).toEqual([90, 70, 91, 85]);
+    expect(drawn([91, 85])).toEqual([70, 91, 85]);
   });
 
   it('fades the old body only behind a next body that is drawn rising', () => {

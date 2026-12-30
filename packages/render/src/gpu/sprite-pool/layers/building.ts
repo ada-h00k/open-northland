@@ -44,6 +44,8 @@ const outlineRecords = new WeakMap<ResolvedLayer, ResolvedLayer>();
  */
 const OLD_BODY_FADE_FROM_PCT = 85;
 
+const NO_LAYERS: readonly ResolvedLayer[] = [];
+
 /** Construction's back walls and timber, sampled only inside damage cavities. Exclude finished-tier
  * bodies and incomplete sites so a hole cannot reveal a completed facade or unbuilt upper storey. */
 export function damageScaffoldLayers(
@@ -71,9 +73,9 @@ export function damageScaffoldLayers(
   return layers;
 }
 
-/** Which stages of a stack to append: all of them, only the next tier's finished body, or only the rest
- *  (foundations and scaffolds, whose art shows the back walls). */
-type StagePart = 'all' | 'body' | 'work';
+/** Which stages of a stack to append: all of them, only the next tier's finished body, only its back walls,
+ *  or only the rest (foundations and scaffolds). */
+type StagePart = 'all' | 'body' | 'backWalls' | 'work';
 
 /**
  * Append a building's atlas layers: an under-construction building's finished body for its outline alone,
@@ -100,9 +102,16 @@ export function pushBuildingLayers(
   if (!hasLoadedFamily(sheet, draw)) return draw.bob;
   const fade = raisesNextBody(sheet, item) ? fadingLayerFor : undefined;
   // A broken body never draws floating extras.
-  if (!pushGroundedBody(out, sheet, 'building', draw, fade)) return false;
+  if (!pushGroundedBody(out, sheet, 'building', draw, fade, upgradeBackWalls(sheet, item))) return false;
   pushBuildingExtras(out, sheet, item, tick);
   return true;
+}
+
+/** The next tier's back walls rising behind the old body of an upgrading building; none without an upgrade. */
+export function upgradeBackWalls(sheet: SpriteSheet, item: DrawItem): readonly ResolvedLayer[] {
+  const construction = resolveUpgradeConstructionDraws(sheet.bindings.building, item);
+  if (construction === null) return NO_LAYERS;
+  return revealingStages(sheet, construction, item.upgradePct, 'backWalls');
 }
 
 /**
@@ -146,7 +155,8 @@ export function pushBuildingExtras(out: LayerBuffer, sheet: SpriteSheet, item: D
     pushFrontPart(out, sheet, front, part, front.y);
   const target = resolveUpgradeTargetDraw(sheet.bindings.building, item);
   if (target !== null) pushOutlineOnly(out, sheet, target);
-  // The target's foundation and timber rise in front of the old body, then the next-tier body over them.
+  // The target's foundation and timber rise in front of the old body, then the next-tier body over them; its
+  // back walls stand behind ({@link upgradeBackWalls}).
   const construction = resolveUpgradeConstructionDraws(sheet.bindings.building, item);
   if (construction !== null) pushRevealingStages(out, sheet, construction, item.upgradePct, 'work');
   if (raisesUpgradeRows(sheet.bindings.building, item)) {
@@ -211,13 +221,7 @@ function boundsExemptLayerFor(of: ResolvedLayer): ResolvedLayer {
   return record;
 }
 
-/**
- * Append a stage stack's drawable layers at a rise progress (`builtPct` or `upgradePct`), true when any
- * drew: a stage with a time sheet reveals per-pixel in its own window, one without crop-rises, and a
- * finished-building sprite is dropped from the crop rise rather than creeping up as a half-built
- * cottage. An upgrade stack, whose bobs are the next tier's finished body, therefore shows nothing until
- * a time-mask atlas exists.
- */
+/** Append {@link revealingStages}, true when any drew. */
 function pushRevealingStages(
   out: LayerBuffer,
   sheet: SpriteSheet,
@@ -225,20 +229,42 @@ function pushRevealingStages(
   progressPct: number | undefined,
   part: StagePart,
 ): boolean {
+  const stages = revealingStages(sheet, stack, progressPct, part);
+  for (const stage of stages) out.push(stage);
+  return stages.length > 0;
+}
+
+/**
+ * A stage stack's drawable layers at a rise progress (`builtPct` or `upgradePct`): a stage with a time
+ * sheet reveals per-pixel in its own window, one without crop-rises, and a finished-building sprite is
+ * dropped from the crop rise rather than creeping up as a half-built cottage. An upgrade stack, whose bobs are the next tier's finished body, therefore shows nothing until
+ * a time-mask atlas exists.
+ */
+function revealingStages(
+  sheet: SpriteSheet,
+  stack: readonly ConstructionDraw[],
+  progressPct: number | undefined,
+  part: StagePart,
+): readonly ResolvedLayer[] {
   const { finishedKeys } = buildingArtOf(sheet);
   const reveal = clamp01((progressPct ?? 0) / 100);
-  const before = out.length;
+  const stages: ResolvedLayer[] = [];
   for (const draw of stack) {
-    if (part !== 'all' && finishedKeys.has(bobKey(draw)) !== (part === 'body')) continue;
+    if (part !== 'all' && part !== partOf(draw, finishedKeys)) continue;
     const resolved = layeredLayerFor(sheet, 'building', draw);
     if (resolved === null || !drawsStage(resolved, draw, finishedKeys)) continue;
-    out.push(
+    stages.push(
       resolved.times !== undefined
         ? { ...resolved, reveal, revealWindow: [draw.fromPct, draw.toPct] }
         : { ...resolved, reveal },
     );
   }
-  return out.length > before;
+  return stages;
+}
+
+function partOf(draw: ConstructionDraw, finishedKeys: ReadonlySet<string>): Exclude<StagePart, 'all'> {
+  if (finishedKeys.has(bobKey(draw))) return 'body';
+  return draw.backWalls === true ? 'backWalls' : 'work';
 }
 
 /**

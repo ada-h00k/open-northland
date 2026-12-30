@@ -88,7 +88,7 @@ describe('resolveConstructionDraws - construction-stage stack for an under-const
   // The viking-home shape: foundation 0-50, scaffold 10-70, body 20-100, stacked in list order.
   const binding = withStack([
     [
-      { bob: 102, fromPct: 0, toPct: 50 },
+      { bob: 102, fromPct: 0, toPct: 50, backWalls: true },
       { bob: 103, fromPct: 10, toPct: 70 },
       { bob: 101, layer: 'viking4', fromPct: 20, toPct: 100 },
     ],
@@ -97,10 +97,10 @@ describe('resolveConstructionDraws - construction-stage stack for an under-const
   it('shows only the grey foundation at 0% and the full overlap mid-build, in stacking order', () => {
     // Each draw carries its own [fromPct,toPct] window - the per-pixel reveal maps progress into it.
     expect(resolveConstructionDraws(binding, site(HOME_LOOK, 0))).toEqual([
-      { bob: 102, fromPct: 0, toPct: 50 },
+      { bob: 102, fromPct: 0, toPct: 50, backWalls: true },
     ]);
     expect(resolveConstructionDraws(binding, site(HOME_LOOK, 30))).toEqual([
-      { bob: 102, fromPct: 0, toPct: 50 },
+      { bob: 102, fromPct: 0, toPct: 50, backWalls: true },
       { bob: 103, fromPct: 10, toPct: 70 },
       { bob: 101, layer: 'viking4', fromPct: 20, toPct: 100 },
     ]);
@@ -108,7 +108,7 @@ describe('resolveConstructionDraws - construction-stage stack for an under-const
 
   it('keeps a scaffold past its own window while a higher-stack layer still reveals over it', () => {
     expect(resolveConstructionDraws(binding, site(HOME_LOOK, 99))).toEqual([
-      { bob: 102, fromPct: 0, toPct: 50 },
+      { bob: 102, fromPct: 0, toPct: 50, backWalls: true },
       { bob: 103, fromPct: 10, toPct: 70 },
       { bob: 101, layer: 'viking4', fromPct: 20, toPct: 100 },
     ]);
@@ -255,7 +255,7 @@ describe('finishedBuildingBobKeys - the finished-sprite set excluded from the co
       (d) => !finished.has(bobKey(d)),
     );
     expect(scaffold).toEqual([
-      { bob: 2, fromPct: 0, toPct: 100 },
+      { bob: 2, fromPct: 0, toPct: 100, backWalls: true },
       { bob: 3, fromPct: 0, toPct: 100 },
     ]);
   });

@@ -18,7 +18,7 @@ import {
 import type { WindSway } from '../../../data/weather/climate.js';
 import { vegetationShear } from '../../sway/vegetation.js';
 import type { SpriteSheet } from '../../textures/sprite-sheet.js';
-import { pushBuildingExtras, pushBuildingLayers } from './building.js';
+import { pushBuildingExtras, pushBuildingLayers, upgradeBackWalls } from './building.js';
 import { cartDriveLook, pushCartDriveLayers } from './cart-drive.js';
 import { pushCharacterLayers } from './character.js';
 import { pushFishSchool } from './fish.js';
@@ -222,7 +222,8 @@ function pushLayers(
   const kindLayer = sheet.kindLayers?.[item.kind];
   if (kindLayer !== undefined) {
     if (item.kind === 'building') {
-      if (!pushGroundedFrom(out, kindLayer, bobId, scale)) return false;
+      const behind = upgradeBackWalls(sheet, item);
+      if (!pushGroundedFrom(out, kindLayer, bobId, scale, undefined, behind)) return false;
       pushBuildingExtras(out, sheet, item, tick);
       return true;
     }
