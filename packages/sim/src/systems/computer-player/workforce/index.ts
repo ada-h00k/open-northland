@@ -47,6 +47,7 @@ import {
 } from '../build-order/steps/food-first.js';
 import { openingHomesStand } from '../build-order/steps/housing.js';
 import { type ComputerProfile, computerProfileOf } from '../difficulty.js';
+import { FOOD_GROWS_FROM_TICKS } from '../game-phase.js';
 import type { ComputerModule } from '../index.js';
 import {
   bothGates,
@@ -101,7 +102,7 @@ import {
   focusShortPosts,
   focusYieldPosts,
 } from './focus-crew.js';
-import { FOOD_FIRST_HUNTERS, foodHunters } from './food.js';
+import { FOOD_FIRST_HUNTERS, foodHunters, foodRunsShort } from './food.js';
 import { allocateFortBuilders } from './fort-builders.js';
 import {
   calledGatherers,
@@ -214,7 +215,13 @@ function runWorkforce(
   // the reserve.
   const focus = underAttack(world, player)
     ? null
-    : focusChainSite(world, ctx, owned, hurriedKinds(world, ctx, player, profile));
+    : focusChainSite(
+        world,
+        ctx,
+        owned,
+        hurriedKinds(world, ctx, player, profile),
+        ctx.tick >= FOOD_GROWS_FROM_TICKS && foodRunsShort(world, ctx, player, owned),
+      );
   const focusShort = focus === null ? NO_GOODS : focusShortGoods(world, ctx, focus, supply);
   const allWanted = focusShortPosts(
     wantedCollectorGoods(world, ctx, player, order, statuses, supply),

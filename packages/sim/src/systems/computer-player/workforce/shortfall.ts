@@ -4,16 +4,12 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { isEdibleFoodIn } from '../../readviews/index.js';
-import { SITES_GROW_FROM_TICKS } from '../game-phase.js';
+import { FOOD_GROWS_FROM_TICKS } from '../game-phase.js';
 import { seatNation } from '../herd.js';
 import { bagUseOf } from './bag-users.js';
 import { enabledProducts } from './craft-goods.js';
 import { foodRunsShort } from './food.js';
 import { shelvesTaking } from './supply.js';
-
-/** From when a seat adds hands and houses for want of food (authored), with its third construction site: before, the
- *  first house of each kind takes every man and every good, and four matches gave 5 people fewer by game minute 50. */
-const FOOD_GROWS_FROM_TICKS = SITES_GROW_FROM_TICKS;
 
 /** The minutes a good's stock is read over (authored): past the dip between two harvests or two rounds of a
  *  porter. */

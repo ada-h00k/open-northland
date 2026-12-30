@@ -42,6 +42,8 @@ const SHELF = 10;
 const SAMPLES = 5;
 /** Enough that their next children cost more than the food in store. */
 const WOMEN = 2;
+/** Food for more children than they bear while a house rises. */
+const PLENTY = 5 * WOMEN;
 
 const base = aiContent();
 /** The mill grinds iron into stone, the bakery bakes stone into food. */
@@ -145,6 +147,6 @@ describe('a further copy as needed', () => {
 
   it('is not wanted while the product lies in store or the seat has food enough', () => {
     expect(status(seat(FULL, new Map([...GRAIN_ONLY, [STONE, SHELF]])))).toBe('satisfied');
-    expect(status(seat(FULL, GRAIN_ONLY, WOMEN))).toBe('satisfied');
+    expect(status(seat(FULL, GRAIN_ONLY, PLENTY))).toBe('satisfied');
   });
 });

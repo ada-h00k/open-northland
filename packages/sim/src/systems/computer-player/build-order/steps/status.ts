@@ -154,7 +154,7 @@ function placeStatus(read: StatusRead, entry: PlaceEntry): EntryStatus {
       : tiersHeld(read, index, counted, entry.role);
   const handedOver = handedOverCount(index, world, player, counted, memo);
   if (have + handedOver >= placesWanted(read, type, entry)) return 'satisfied';
-  if (entry.asNeeded === true && have > 0 && !copyNeeded(world, ctx, player, owned, type, counted))
+  if (entry.asNeeded === true && (have === 0 || !copyNeeded(world, ctx, player, owned, type, counted)))
     return 'satisfied';
   if (!conditionMet(read, entry)) return 'skip';
   if (

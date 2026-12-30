@@ -41,13 +41,10 @@ const DEFAULT_WORKPLACE_STAFFING: BuildingStaffing = {
 
 /** A row's tiers plus the floor a product gate keeps. */
 interface StaffingTiers extends Partial<BuildingStaffing> {
-  /** The operators a product gate never cuts the crew below, the tiers permitting; default
-   *  {@link DEFAULT_GATE_FLOOR}. */
+  /** The operators a product gate never cuts the crew below, the tiers permitting; by default the first
+   *  craftsman of the seat's first house of the type and none of a later one. */
   readonly gateFloor?: number;
 }
-
-/** The product gate keeps at least the first craftsman. */
-const DEFAULT_GATE_FLOOR = 1;
 
 /** One {@link STAFFING_BY_BUILDING_ID} row. */
 export interface StaffingRow extends StaffingTiers {
@@ -360,7 +357,7 @@ type SettlementPlace = 'home' | 'colony';
 
 export interface RowPlan {
   readonly plan: BuildingStaffing;
-  readonly gateFloor: number;
+  readonly gateFloor: number | undefined;
 }
 
 /** A workplace type's row at the decision's tick, over the default plan. Shared, never edited. */
@@ -384,10 +381,7 @@ export function rowPlan(ctx: SystemContext, type: BuildingType, place: Settlemen
 
 /** The plan of `sources` laid over each other, the later over the earlier. */
 function deriveRowPlan(sources: readonly (StaffingTiers | undefined)[]): RowPlan {
-  const { gateFloor = DEFAULT_GATE_FLOOR, ...tiers }: StaffingTiers = Object.assign(
-    {},
-    ...sources.map(tiersOf),
-  );
+  const { gateFloor, ...tiers }: StaffingTiers = Object.assign({}, ...sources.map(tiersOf));
   return { plan: { ...DEFAULT_WORKPLACE_STAFFING, ...tiers }, gateFloor };
 }
 

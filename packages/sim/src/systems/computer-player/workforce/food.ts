@@ -75,9 +75,12 @@ export function nextChildrenCost(world: World, ctx: SystemContext, player: numbe
   return women * childFoodCost(world, player);
 }
 
-/** Whether the food in the seat's stores and its homes' larders (`owned`) falls under the {@link nextChildrenCost}
- *  and a ration for each soldier (authored). Measured on four maps, a seat stays over it until some 150 people
- *  and game minute 60 to 75, and falls under it 15 to 20 minutes before its people starve. */
+/** The children a woman bears while a further food house rises (authored): one in some five minutes, and the house
+ *  with its crew takes about ten. */
+const CHILDREN_PER_HOUSE_RISING = 2;
+
+/** Whether the food in the seat's stores and its homes' larders (`owned`) falls under what the women's next
+ *  {@link CHILDREN_PER_HOUSE_RISING} children cost ({@link nextChildrenCost}) and a ration for each soldier. */
 export function foodRunsShort(
   world: World,
   ctx: SystemContext,
@@ -96,7 +99,7 @@ export function foodRunsShort(
   for (let i = 0; i < settlers.length; i++) {
     if (isSoldier(world, ctx.content, settlers[i] as Entity)) soldiers++;
   }
-  return food < nextChildrenCost(world, ctx, player) + soldiers;
+  return food < CHILDREN_PER_HOUSE_RISING * nextChildrenCost(world, ctx, player) + soldiers;
 }
 
 /** Whether a workplace of `type` makes food: a recipe output, or a produced good such as the meat an

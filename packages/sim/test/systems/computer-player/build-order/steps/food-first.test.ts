@@ -1,6 +1,6 @@
 import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Stockpile } from '../../../../../src/components/index.js';
+import { Building, Stockpile } from '../../../../../src/components/index.js';
 import type { Simulation } from '../../../../../src/index.js';
 import { ownedBuildings } from '../../../../../src/systems/ai-shared/seat-roster.js';
 import {
@@ -108,8 +108,8 @@ function seatWithHomeSite(types: readonly number[]): Simulation {
   return sim;
 }
 
-const focusOf = (sim: Simulation, hurried?: ReadonlySet<string>) =>
-  focusChainSite(sim.world, { ...ctxOf(sim), content }, ownedBuildings(sim.world, SEAT), hurried);
+const focusOf = (sim: Simulation, hurried?: ReadonlySet<string>, hungry?: boolean) =>
+  focusChainSite(sim.world, { ...ctxOf(sim), content }, ownedBuildings(sim.world, SEAT), hurried, hungry);
 
 const finish = (sim: Simulation, buildingType: number): void => {
   sim.enqueueSetup({ kind: 'debugCompleteConstruction', target: entityOfBuilding(sim, buildingType) });
@@ -177,6 +177,24 @@ describe('focusChainSite', () => {
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, DRUID_TYPE));
     bring(2);
     expect(focusOf(sim)).toBe(brewery);
+  });
+
+  it('names the food house with the least left to bring on a hungry seat, behind its first barracks', () => {
+    const sim = seatWithSites([DRUID_TYPE, BREWERY_TYPE, BREWERY_TYPE, BARRACKS_TYPE]);
+    const [first, second] = ownedBuildings(sim.world, SEAT).filter(
+      (e) => sim.world.get(e, Building).buildingType === BREWERY_TYPE,
+    );
+    if (first === undefined || second === undefined) throw new Error('setup: two breweries');
+    sim.world.mut(second, Stockpile).amounts.set(STONE, 1);
+    const hungryFocus = () => focusOf(sim, undefined, true);
+    expect(hungryFocus()).toBe(entityOfBuilding(sim, BARRACKS_TYPE));
+    finish(sim, BARRACKS_TYPE);
+    expect(hungryFocus()).toBe(second);
+    // Another of a kind the seat has counts too.
+    sim.enqueueSetup({ kind: 'debugCompleteConstruction', target: second });
+    sim.step();
+    expect(hungryFocus()).toBe(first);
+    expect(focusOf(sim)).toBe(entityOfBuilding(sim, DRUID_TYPE));
   });
 });
 

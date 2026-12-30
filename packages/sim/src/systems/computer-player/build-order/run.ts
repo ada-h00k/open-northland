@@ -169,7 +169,8 @@ export function runBuildOrder(
   // ahead of the lanes too, so a tower ring or a home never takes it first; under attack the lines hold.
   const tried = new Set<BuildLineId>();
   const paced = ofLines.own > 0;
-  if (foodFailing && !siegeOf().attacked) {
+  const foodTurn = foodFailing || turns.some((next) => next.turn === TURN.food);
+  if (foodTurn && !siegeOf().attacked) {
     for (const next of turns) {
       if (next.turn > TURN.food) break;
       if (open.paceTaken && !(walk.takesExtraSite(next) && open.earnedOpen)) continue;

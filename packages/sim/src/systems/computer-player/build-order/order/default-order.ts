@@ -1,5 +1,18 @@
-import { LATE_GAME_FROM_TICKS, LATE_LATE_GAME_SETTLERS, minutesToTicks } from '../../game-phase.js';
-import type { BuildOrder, BuildOrderEntry, PlaceEntry, PlacementAffinity, StepHold } from './entries.js';
+import {
+  FOOD_GROWS_FROM_TICKS,
+  LATE_GAME_FROM_TICKS,
+  LATE_LATE_GAME_SETTLERS,
+  minutesToTicks,
+} from '../../game-phase.js';
+import type {
+  BuildLine,
+  BuildLineId,
+  BuildOrder,
+  BuildOrderEntry,
+  PlaceEntry,
+  PlacementAffinity,
+  StepHold,
+} from './entries.js';
 import { MILITARY_LINE } from './military-line.js';
 
 /** How near a water-drinking workshop (the bakery, the brewery, the animal farm) a well must stand to
@@ -103,24 +116,11 @@ const HERB_HUT: PlaceEntry = {
   ground: 'plantable',
 };
 
-/** The herb huts past the first, beside `building`. Owner ruling: one hut with its three herbalists first, a
- *  second once that one falls short. */
-function moreHerbHuts(building: string): PlaceEntry {
-  return { ...neededCopies('work_herb_hut', [{ kind: 'building', id: building }]), ground: 'plantable' };
-}
-
 /** Owner ruling: no more than three breweries, or drying houses in their place. */
 const DRINK_MAKERS_CAP = 3;
 
-/** The herb huts and the further copies of `building`, a brewery or a drying house, that the seat needs, each copy
- *  with a hive in reach. */
-function moreDrink(building: string): BuildOrderEntry[] {
-  return [
-    moreHerbHuts(building),
-    { ...neededCopies(building, [{ kind: 'building', id: building }]), count: DRINK_MAKERS_CAP },
-    hiveBeside(building, DRINK_MAKERS_CAP),
-  ];
-}
+/** The animal farms a seat raises for its food (authored): each eats two grain an animal. */
+const ANIMAL_FARMS_CAP = 3;
 
 /** The seat makes the big healing potion. */
 const BIG_POTION: StepHold = { kind: 'good', good: 'potion_heal_big' };
@@ -372,14 +372,13 @@ export const SECOND_ANIMAL_FARM: BuildOrderEntry = {
   onlyWhen: 'livestock',
 };
 
-/** The second animal farm of any other seat that keeps a herd, once its food runs short: two breeders and a porter
- *  make about as much meat of the grain that lies over as a bakery makes bread, without a mill (measured). */
-export const NEEDED_ANIMAL_FARM: BuildOrderEntry = {
+/** The further animal farms of a seat that keeps a herd, once its food runs short. */
+export const NEEDED_ANIMAL_FARMS: BuildOrderEntry = {
   ...neededCopies('work_animal_farm', [
     { kind: 'building', id: 'work_animal_farm' },
     { kind: 'building', id: 'work_farm_00' },
   ]),
-  count: 2,
+  count: ANIMAL_FARMS_CAP,
   onlyWhen: 'livestock',
 };
 
@@ -421,18 +420,40 @@ const GRAIN_FARM: BuildOrderEntry = {
   room: ['work_animal_farm', 'work_mill_00', 'work_bakery_00', 'work_bakery_00', 'work_well_00'],
 };
 
-/** More food houses as the town grows (owner ruling: bakeries are added in the late game as the population grows),
- *  the narrow link first: a farm while grain runs short, a mill while flour does, then what makes food of them, each
- *  further bakery with its well and its upper tier. */
-const MORE_FOOD: readonly BuildOrderEntry[] = [
-  { ...neededCopies('work_farm_00', [{ kind: 'building', id: 'work_mill_00' }]), ground: 'plantable' },
-  neededCopies('work_mill_00', [{ kind: 'building', id: 'work_farm_00' }]),
-  NEEDED_ANIMAL_FARM,
-  neededCopies('work_bakery_00', [{ kind: 'building', id: 'work_mill_00' }]),
-  // Counted after every other water drinker the order raises, the last druid well's 17 included.
-  wellBeside('work_bakery_00', 17 + NEEDED_COPIES_CAP),
-  { kind: 'upgrade', building: 'work_bakery_01', count: NEEDED_COPIES_CAP },
-];
+/** The line of the food houses a seat raises as its food runs short. */
+export const MORE_FOOD_LINE: BuildLineId = 'moreFood';
+
+const FOOD_GROWS: StepHold = { kind: 'tick', tick: FOOD_GROWS_FROM_TICKS };
+
+/** What feeds a man best for the hands it takes comes first (measured: a brewery or a drying house feeds two to four
+ *  times the people a bakery does, an animal farm twice), behind the herbs, the grain and the flour they are made
+ *  of. Owner rulings: the houses of food grow in number with the late town, one herb hut with its three
+ *  herbalists comes before a second, and the bakeries are upgraded before a further one goes up. */
+function moreFood(drink: 'work_brewery' | 'work_drying_house'): BuildLine {
+  const besideDrink = [{ kind: 'building', id: drink }] as const;
+  const wells = drink === 'work_brewery' ? [wellBeside(drink, BREWERY_WELLS_CAP + DRINK_MAKERS_CAP)] : [];
+  return {
+    id: MORE_FOOD_LINE,
+    steps: [
+      { ...neededCopies('work_herb_hut', besideDrink), ground: 'plantable' },
+      { ...neededCopies(drink, besideDrink), count: DRINK_MAKERS_CAP },
+      { ...hiveBeside(drink, DRINK_MAKERS_CAP), holdUntil: FOOD_GROWS },
+      ...wells.map((well) => ({ ...well, holdUntil: FOOD_GROWS })),
+      { ...neededCopies('work_farm_00', [{ kind: 'building', id: 'work_mill_00' }]), ground: 'plantable' },
+      neededCopies('work_mill_00', [{ kind: 'building', id: 'work_farm_00' }]),
+      NEEDED_ANIMAL_FARMS,
+      {
+        ...neededCopies('work_bakery_00', [{ kind: 'building', id: 'work_mill_00' }]),
+        holdUntil: { kind: 'built', building: 'work_bakery_01' },
+      },
+      // Counted after every other water drinker the order raises, the last druid well's 17 included.
+      { ...wellBeside('work_bakery_00', 17 + NEEDED_COPIES_CAP), holdUntil: FOOD_GROWS },
+    ],
+  };
+}
+
+/** {@link moreFood} of a seat that dries spices in the brewery's place. */
+export const MORE_FOOD_WITH_SPICE = moreFood('work_drying_house');
 
 /** Owner ruling: the iron gatherer who climbs the smithy tree starts in game minute 15-30, once the
  *  opening's clay and stone gatherers have earned the potter and the mason. */
@@ -500,7 +521,6 @@ export const SPICE_LINE_STEPS: readonly BuildOrderEntry[] = [
     near: [{ kind: 'building', id: 'work_drying_house' }],
     firstRank: true,
   },
-  ...moreDrink('work_drying_house'),
 ];
 
 /**
@@ -592,7 +612,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
         // Owner ruling: the seat upgrades the bakeries it has and fills their crews before it raises a third.
         { kind: 'upgrade', building: 'work_bakery_01', count: 1 },
         { kind: 'upgrade', building: 'work_bakery_01', count: 2 },
-        ...MORE_FOOD,
+        { kind: 'upgrade', building: 'work_bakery_01', count: NEEDED_COPIES_CAP },
       ],
     },
     {
@@ -651,11 +671,9 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
           firstRank: true,
         },
         { ...wellBeside('work_brewery', BREWERY_WELLS_CAP), firstRank: true },
-        // The further ones beside the first, sharing its hive and well when they stand in reach.
-        ...moreDrink('work_brewery'),
-        wellBeside('work_brewery', BREWERY_WELLS_CAP + DRINK_MAKERS_CAP),
       ],
     },
+    moreFood('work_brewery'),
     {
       id: 'clothing',
       steps: [
@@ -851,6 +869,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
   // The homes line holds only lanes.
   priority: [
     'opening',
+    'moreFood',
     'bread',
     'materials',
     'brewery',

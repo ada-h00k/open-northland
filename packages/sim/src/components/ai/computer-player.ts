@@ -11,6 +11,7 @@ export type BuildLineId =
   | 'materials'
   | 'bread'
   | 'brewery'
+  | 'moreFood'
   | 'clothing'
   | 'tools'
   | 'weapons'

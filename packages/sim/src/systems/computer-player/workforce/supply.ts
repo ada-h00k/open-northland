@@ -16,7 +16,7 @@ import {
 } from '../build-order/index.js';
 import { homeTiersOf } from '../build-order/steps/housing.js';
 import { sitesShortfalls } from '../build-order/supply/upgrade-supply.js';
-import { type GamePhase, gamePhase, HOARD_UNITS_BY_PHASE } from '../game-phase.js';
+import { FOOD_GROWS_FROM_TICKS, type GamePhase, gamePhase, HOARD_UNITS_BY_PHASE } from '../game-phase.js';
 import { homeStockOf } from '../home-stock.js';
 import { seatBillsOf } from '../seat-bills.js';
 import { COLLECTED_GOOD_IDS } from './collectors/index.js';
@@ -146,6 +146,7 @@ function byConsumers(
   owned: readonly Entity[],
   lines: ReadonlyMap<number, SupplyLines>,
 ): ReadonlyMap<number, SupplyLines> {
+  if (ctx.tick < FOOD_GROWS_FROM_TICKS) return lines;
   const lifted = new Map(lines);
   for (const id of STOCKED_PRODUCT_GOOD_IDS) {
     const good = contentIndex(ctx.content).goodTypeBySlug.get(id);

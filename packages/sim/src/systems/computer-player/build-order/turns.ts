@@ -6,8 +6,10 @@ import { buildingTypeByContentId, countedTiers } from '../../ai-shared/content-l
 import type { SystemContext } from '../../context.js';
 import { buildingEnabled, houseRaiseEnabled } from '../../progression/index.js';
 import { houseNationOf } from '../../readviews/index.js';
+import { FOOD_GROWS_FROM_TICKS } from '../game-phase.js';
 import { BARRACKS_STANDS_BEFORE_TICKS, beforeDeadlineLead } from '../military/deadline.js';
 import type { TechnologyTable } from '../technology/requirements.js';
+import { MORE_FOOD_LINE } from './order/default-order.js';
 import {
   type BuildLine,
   type BuildOrder,
@@ -40,13 +42,15 @@ export const TURN = {
   due: 1,
   /** On a seat whose food production is missing ({@link seatFoodFailing}), a step ready to raise the first of
    *  a food chain kind, a rising site of its line or not. It comes ahead of the lanes too, and takes the extra
-   *  site only as an earned workshop (owner ruling: food before the population, weapons and joiner). */
+   *  site only as an earned workshop (owner ruling: food before the population, weapons and joiner). So does a
+   *  step of the line that raises more food houses ({@link MORE_FOOD_LINE}), which takes the extra site as well:
+   *  it waited ten to twenty minutes behind half-built homes, a temple and a mint while the town went hungry. */
   food: 2,
   /** No rising site and a next step raising a workshop the seat lacks whose discovery it earned
    *  ({@link earnedWorkshop}), or a `core` step while no food turn waits: as a new kind the school never won a
    *  freed site from the earned workshops, and ahead of the food it beat the mill and bakery. */
   earned: 3,
-  /** No rising site and a next step raising a kind the seat lacks, a copy it needs, or one placed ahead of the crews (owner
+  /** No rising site and a next step raising a kind the seat lacks, or a copy placed ahead of the crews (owner
    *  ruling: a tunic seat's second tailor shop lost every freed site to new kinds until game minute 37-83 on
    *  krwawa_rzeka). */
   newKind: 4,
@@ -210,6 +214,7 @@ export function turnOrder(read: TurnRead): LineTurn[] {
     return { line, next, type, rising, feeds };
   });
   const foodWaits = heads.some((head) => head.feeds);
+  const growsFood = ctx.tick >= FOOD_GROWS_FROM_TICKS;
   const rank = (head: (typeof heads)[number]): Omit<LineTurn, 'line'> => {
     const { line, next, type, rising, feeds } = head;
     const plain = (turn: number): Omit<LineTurn, 'line'> => ({
@@ -223,17 +228,15 @@ export function turnOrder(read: TurnRead): LineTurn[] {
     if (next !== undefined && deadlineStep(next)) return plain(TURN.due);
     const earned = type !== undefined && earnedWorkshop(read.gated, type);
     if (feeds) return { turn: TURN.food, extraSite: earned };
+    if (growsFood && next !== undefined && line.id === MORE_FOOD_LINE)
+      return { turn: TURN.food, extraSite: true };
     const ranked =
       next !== undefined &&
       (firstRankStep(next) || (hungryStep(next) && flourLiesUnbaked(world, ctx, player)));
     if (rising && !ranked) return plain(TURN.rising);
     if (next === undefined || next.kind === 'collector' || type === undefined) return plain(TURN.newKind);
     if (!ranked && ownsKind(next, type))
-      return plain(
-        next.kind === 'place' && (next.aheadOfCrews === true || next.asNeeded === true)
-          ? TURN.newKind
-          : TURN.more,
-      );
+      return plain(next.kind === 'place' && next.aheadOfCrews === true ? TURN.newKind : TURN.more);
     if (earned || (next.kind === 'place' && next.core === true && !foodWaits)) return plain(TURN.earned);
     return plain(TURN.newKind);
   };

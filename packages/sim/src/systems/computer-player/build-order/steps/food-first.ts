@@ -253,13 +253,15 @@ export function fishFeedsWomen(world: World, ctx: SystemContext, player: number)
  * or standing. Null once each counted kind stands or while none has a site open; an upgrade site never
  * counts. Past the chain the {@link FOCUS_AFTER_CHAIN} kinds take their turn, the towers a hard
  * seat needs soon ({@link towerFocusSite}) behind the barracks. While no home of the seat stands, its
- * first home site comes ahead of them all ({@link firstHomeSite}). `hurried` are its {@link hurriedKinds}.
+ * first home site comes ahead of them all ({@link firstHomeSite}). `hurried` are its {@link hurriedKinds}. While
+ * the seat is `hungry` its food houses take their turn right behind the barracks ({@link foodHouseSite}).
  */
 export function focusChainSite(
   world: World,
   ctx: SystemContext,
   owned: readonly Entity[],
   hurried: ReadonlySet<string> = NOTHING_HURRIED,
+  hungry = false,
 ): Entity | null {
   const home = firstHomeSite(world, ctx, owned);
   if (home !== null) return home;
@@ -277,6 +279,9 @@ export function focusChainSite(
       continue;
     }
     const kind = siteOfKind(world, ctx, owned, id);
+    const food =
+      hungry && id === TOWERS_AFTER && kind?.site == null ? foodHouseSite(world, ctx, owned) : null;
+    if (food !== null) return food;
     if (id === TOWERS_AFTER && kind?.stands === true) {
       const tower = towerFocusSite(world, ctx, owned);
       if (tower !== null) return tower;
@@ -291,6 +296,25 @@ export function focusChainSite(
     return kind.site;
   }
   return null;
+}
+
+/** The open site of a food or drink house, new or rising a tier, with the fewest units of its bill to come: a town of
+ *  diamentowa_dolina starved from game minute 80 with its brewery, wells and hive open for ten minutes, each a
+ *  stone or two short while the stone went to smithies and towers. */
+function foodHouseSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
+  const { buildings } = contentIndex(ctx.content);
+  let site: Entity | null = null;
+  let fewest = Number.POSITIVE_INFINITY;
+  for (const e of owned) {
+    if (!isServedConstructionSite(world, ctx.content, e)) continue;
+    const type = buildings.get(world.get(e, Building).buildingType);
+    if (type === undefined || !(inFoodChain(ctx, type) || FIRST_DRINK_KINDS.has(type.id))) continue;
+    const missing = unitsMissing(world, ctx, e);
+    if (missing >= fewest) continue;
+    site = e;
+    fewest = missing;
+  }
+  return site;
 }
 
 /** The seat's first open home site while none of its homes stands. Authored: observed on

@@ -23,6 +23,8 @@ import {
   EARLY_SECOND_TAILOR,
   LATE_SMITHIES,
   LATER_MINTS,
+  MORE_FOOD_LINE,
+  MORE_FOOD_WITH_SPICE,
   RICH_STEPS,
   ROOMY_OPENING_HOMES,
   SECOND_ANIMAL_FARM,
@@ -88,6 +90,7 @@ const SHIP_JOINERY_FIRST_MINUTES = 50;
 const CRAMPED: ArchetypeTuning = {
   priority: [
     'opening',
+    'moreFood',
     'bread',
     'materials',
     'brewery',
@@ -634,9 +637,10 @@ export function driesSpices(world: World, ctx: SystemContext, player: number): b
 function spiceOrder(order: BuildOrder): BuildOrder {
   let swapped = spiceOrders.get(order);
   if (swapped === undefined) {
-    const lines = order.lines.map((line) =>
-      line.id === DRINK_LINE ? { ...line, steps: SPICE_LINE_STEPS } : line,
-    );
+    const lines = order.lines.map((line) => {
+      if (line.id === DRINK_LINE) return { ...line, steps: SPICE_LINE_STEPS };
+      return line.id === MORE_FOOD_LINE ? MORE_FOOD_WITH_SPICE : line;
+    });
     swapped = { ...order, lines };
     spiceOrders.set(order, swapped);
   }

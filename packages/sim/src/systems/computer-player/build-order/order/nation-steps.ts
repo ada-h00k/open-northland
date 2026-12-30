@@ -13,7 +13,7 @@ import {
   FOURTH_DRUID_HUTS,
   GOLD_GATHERER,
   HANDCART_JOINERY,
-  NEEDED_ANIMAL_FARM,
+  NEEDED_ANIMAL_FARMS,
   SECOND_ANIMAL_FARM,
   SECOND_ANIMAL_FARM_WELL,
   SECOND_BAKERY,
@@ -254,7 +254,7 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
       [ANIMAL_FARM, [HUNTERS_ON_THE_OUTSKIRTS, ANIMAL_FARM]],
       [SECOND_ANIMAL_FARM, []],
       [SECOND_ANIMAL_FARM_WELL, []],
-      [NEEDED_ANIMAL_FARM, []],
+      [NEEDED_ANIMAL_FARMS, []],
     ]),
   },
   // Its catapults and the Greek fire its druids brew; its coins drill its soldiers furthest. Its bakery

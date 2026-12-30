@@ -50,6 +50,11 @@ export const BUILDING_GOODS_FOLLOW_SITES_FROM_TICKS = minutesToTicks(30);
  *  building goods carry more than the opening's two sites. */
 export const SITES_GROW_FROM_TICKS = minutesToTicks(45);
 
+/** From when a seat adds hands and houses for want of food (authored), with its third construction site: before,
+ *  the first house of each kind takes every man and every good, and four matches gave 5 people fewer by game
+ *  minute 50. */
+export const FOOD_GROWS_FROM_TICKS = SITES_GROW_FROM_TICKS;
+
 /** When the opening hunter goes back to the pool even while game remains near the base (authored): by
  *  the mid game the farms feed the seat and the man is worth more as a builder. */
 export const OPENING_HUNT_UNTIL_TICKS = minutesToTicks(60);

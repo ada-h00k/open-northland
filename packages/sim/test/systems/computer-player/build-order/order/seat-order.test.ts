@@ -244,7 +244,7 @@ describe('the seat nation shapes the build order', () => {
       expect(counts('frank', 'work_hunter_hut')).toEqual([1, 2, 3]);
       expect(counts('frank', 'work_animal_farm')).toEqual([1]);
       expect(counts('viking', 'work_hunter_hut')).toEqual([]);
-      expect(Math.max(...counts('viking', 'work_animal_farm'))).toBe(2);
+      expect(Math.max(...counts('viking', 'work_animal_farm'))).toBe(3);
     },
   );
 

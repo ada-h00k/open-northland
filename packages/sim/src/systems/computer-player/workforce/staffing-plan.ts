@@ -17,6 +17,7 @@ import { breadChainSupplier } from '../build-order/steps/food-first.js';
 import type { ComputerProfile } from '../difficulty.js';
 import {
   CORE_CREW_FROM_TICKS,
+  FOOD_GROWS_FROM_TICKS,
   STORE_CARRIERS_FROM_TICKS,
   TRAINING_CARRIERS_FROM_TICKS,
 } from '../game-phase.js';
@@ -161,9 +162,12 @@ export function buildingStaffing(
     plan = capCarriers(capOperators(plan, crew.merchants), crew.carriers);
   }
   const opening = openingRunPending(world, ctx, building, type);
-  const gated = authored?.productGated === true ? gatedOperators(ctx, seat, type, held.operators) : null;
-  if (gated !== null) plan = wholeCrew(world, ctx, seat, type, held, plan);
-  const gate = gated === null ? null : Math.max(gated, gateFloor);
+  const before = authored?.productGated === true ? standingBefore(world, seat, building) : 0;
+  const gated =
+    authored?.productGated === true ? gatedOperators(ctx, seat, type, held.operators, before) : null;
+  const whole = gated === null ? null : wholeCrew(world, ctx, seat, type, held, plan);
+  if (whole !== null) plan = whole;
+  const gate = gated === null || whole !== null ? null : Math.max(gated, gateFloor ?? (before === 0 ? 1 : 0));
   const master = masterPending(world, ctx, seat.player, authored);
   if (opening || master || discoveryPending(world, ctx, seat.player, authored?.aloneUntil))
     plan = capOperators(plan, 1);
@@ -274,14 +278,17 @@ function capOperators(plan: BuildingStaffing, cap: number): BuildingStaffing {
  * is, one more per supply unit the shortest lacks to its comfort line. One man or none reads the comfort
  * line; a crew of more reads the glut line and holds at least one man over the first until every product
  * reaches it, so the men hired stay with their trade. A crew already `held` beyond the hire count keeps one
- * man over it, so the stock crossing a unit step does not release a man for the next unit to re-hire. Null
- * for a type none of whose products has supply lines: its row stands as authored.
+ * man over it, so the stock crossing a unit step does not release a man for the next unit to re-hire. Of
+ * several such houses, one with `before` others standing before it opens for the men their posts leave over and
+ * closes once nothing is short (owner ruling: one herb hut with its three herbalists rather than three with one
+ * each). Null for a type none of whose products has supply lines: its row stands as authored.
  */
 function gatedOperators(
   ctx: SystemContext,
   seat: SeatStaffing,
   type: BuildingType,
   held: number,
+  before: number,
 ): number | null {
   const engaged = held > 1;
   let managed = false;
@@ -295,13 +302,26 @@ function gatedOperators(
     extra = Math.max(extra, engaged ? Math.max(1, lacking) : lacking);
   }
   if (!managed) return null;
+  if (before > 0 && extra === 0) return 0;
+  if (before > 0 && held === 0) return Math.max(0, 1 + extra - before * operatorPosts(ctx, type));
   const hire = 1 + extra;
   return extra > 0 ? Math.max(hire, Math.min(held, hire + 1)) : hire;
 }
 
-/** `plan` with a man at every operator post at the target tier while a product-gated `type` makes too little, and,
- *  once they stand there, a porter, kept until its products reach their comfort lines: hands first, then the
- *  porter, and only then another house of it (`../build-order/steps/needed-copy.ts`). */
+/** The seat's standing houses of `building`'s type that come before it. */
+function standingBefore(world: World, seat: SeatStaffing, building: Entity): number {
+  const { buildingType } = world.get(building, Building);
+  let before = 0;
+  for (const e of seat.owned) {
+    if (e < building && world.get(e, Building).buildingType === buildingType && isBuilt(world, e)) before++;
+  }
+  return before;
+}
+
+/** `plan` with a man at every operator post at the minimum tier, ahead of the builders, while a product-gated
+ *  `type` makes too little. Once they stand there it asks for a porter too, kept until the products reach their
+ *  comfort lines: hands first, then the porter, and only then another house of it
+ *  (`../build-order/steps/needed-copy.ts`). Null while its row and gate stand. */
 function wholeCrew(
   world: World,
   ctx: SystemContext,
@@ -309,16 +329,19 @@ function wholeCrew(
   type: BuildingType,
   held: HeldStaff,
   plan: BuildingStaffing,
-): BuildingStaffing {
+): BuildingStaffing | null {
+  if (ctx.tick < FOOD_GROWS_FROM_TICKS) return null;
   const posts = operatorPosts(ctx, type);
   const manned = held.operators >= posts;
   const porterStays =
     manned && held.carriers > 0 && productsOf(ctx, type).some((good) => seat.supply.isUnder(good, 'comfort'));
-  if (!porterStays && !makesTooLittle(world, ctx, seat.player, seat.owned, type)) return plan;
+  if (!porterStays && !makesTooLittle(world, ctx, seat.player, seat.owned, type)) return null;
   return {
     ...plan,
-    operatorTarget: Math.max(plan.operatorTarget, posts),
-    carrierTarget: Math.max(plan.carrierTarget, manned ? 1 : 0),
+    operatorMin: posts,
+    operatorTarget: posts,
+    carrierMin: manned ? 1 : 0,
+    carrierTarget: manned ? 1 : 0,
   };
 }
 

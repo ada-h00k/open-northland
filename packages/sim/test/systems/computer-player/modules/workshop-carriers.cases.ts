@@ -371,40 +371,44 @@ const HERB = 62;
 /** The herb hut's herbalist seats, as the real hut's. */
 const HERB_HUT_SEATS = 3;
 
+function herbContent(): ContentSet {
+  const base = aiContent();
+  return parseContentSet(
+    withLooks({
+      ...base,
+      goods: [
+        ...base.goods,
+        // Field-farmed, as the real herb: the hut sows it.
+        {
+          typeId: HERB,
+          id: 'herb',
+          weight: 1,
+          atomics: { harvest: 31, cultivate: 35, plant: 34 },
+          farming: { stages: 5, yieldPerField: 1, fieldRadius: 8, maxFields: 6 },
+        },
+      ],
+      jobs: [...base.jobs, { typeId: HERBALIST, id: 'herbalist' }],
+      buildings: [
+        ...base.buildings,
+        {
+          typeId: HERB_HUT,
+          id: 'work_herb_hut',
+          kind: 'workplace',
+          workers: [
+            { jobType: HERBALIST, count: HERB_HUT_SEATS },
+            { jobType: CARRIER, count: 1 },
+          ],
+          produces: [HERB],
+          construction: [{ goodType: WOOD, amount: 1 }],
+        },
+      ],
+    }),
+  );
+}
+
 describe('workforce module - the herb hut crew', () => {
   it('staffs one herbalist while the herbs keep up and all three while they run short', () => {
-    const base = aiContent();
-    const content = parseContentSet(
-      withLooks({
-        ...base,
-        goods: [
-          ...base.goods,
-          // Field-farmed, as the real herb: the hut sows it.
-          {
-            typeId: HERB,
-            id: 'herb',
-            weight: 1,
-            atomics: { harvest: 31, cultivate: 35, plant: 34 },
-            farming: { stages: 5, yieldPerField: 1, fieldRadius: 8, maxFields: 6 },
-          },
-        ],
-        jobs: [...base.jobs, { typeId: HERBALIST, id: 'herbalist' }],
-        buildings: [
-          ...base.buildings,
-          {
-            typeId: HERB_HUT,
-            id: 'work_herb_hut',
-            kind: 'workplace',
-            workers: [
-              { jobType: HERBALIST, count: HERB_HUT_SEATS },
-              { jobType: CARRIER, count: 1 },
-            ],
-            produces: [HERB],
-            construction: [{ goodType: WOOD, amount: 1 }],
-          },
-        ],
-      }),
-    );
+    const content = herbContent();
     const seat = seatOn(content, [HERB_HUT], 1);
     const hut = entityOfBuilding(seat.sim, HERB_HUT);
     const { comfort, glut } = linesOf(content, HERB);
@@ -421,6 +425,24 @@ describe('workforce module - the herb hut crew', () => {
       surplus: HERB_HUT_SEATS,
     });
     expect(tiers(glut, crewOf(HERB_HUT_SEATS))).toEqual({ min: 1, target: 1, surplus: 1 });
+  });
+
+  it('leaves the second hut empty until the first one’s posts are too few', () => {
+    const content = herbContent();
+    const seat = seatOn(content, [HERB_HUT, HERB_HUT], 1);
+    const second = ownedBuildings(seat.sim.world, SEAT)
+      .filter((e) => seat.sim.world.get(e, Building).buildingType === HERB_HUT)
+      .at(-1);
+    if (second === undefined) throw new Error('setup: two huts');
+    const { comfort, unit } = linesOf(content, HERB);
+    const target = (herbs: number) => {
+      seat.stock(HERB, herbs);
+      return operatorTiers(seat, content, second, crewOf(0)).target;
+    };
+    expect(target(comfort)).toBe(0);
+    // Each unit short of the comfort line asks for one more man over the first.
+    expect(target(comfort - (HERB_HUT_SEATS - 1) * unit)).toBe(0);
+    expect(target(comfort - HERB_HUT_SEATS * unit)).toBe(1);
   });
 });
 
