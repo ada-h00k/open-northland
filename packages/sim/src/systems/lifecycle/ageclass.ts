@@ -18,18 +18,19 @@ import type { ChangeFeed, Entity, World } from '../../ecs/world.js';
 import type { System } from '../context.js';
 import { parentsByChild, releaseWidowedParentsOf, settleWidowhood } from '../family/widowhood.js';
 
+const BABY_MINUTES = 2;
 const GROWING_UP_MINUTES = 6;
 
 /** The age in years a child grows up at. Our balance; the original's panel showed about 10.7. */
 export const ADULT_AGE_YEARS = 13;
 
 /**
- * The age counter's stage lines, in ticks since birth: a baby turns child halfway to adulthood. Our balance;
- * the original's lines are 1441 and 2881 ticks. As in the original, the counter starts at 0, for a child the
+ * The age counter's stage lines, in ticks since birth: a baby turns child, a child adult. Our balance; the
+ * original's lines are 1441 and 2881 ticks. As in the original, the counter starts at 0, for a child the
  * map places too, and gains one per tick while the settler is not ageless, at most one stage per tick.
  */
+export const CHILD_AGE_TICKS = BABY_MINUTES * TICKS_PER_MINUTE;
 export const ADULT_AGE_TICKS = GROWING_UP_MINUTES * TICKS_PER_MINUTE;
-export const CHILD_AGE_TICKS = ADULT_AGE_TICKS / 2;
 
 /**
  * The age a stage line of the standard game (one of the two above) moves to under the host's growing-up

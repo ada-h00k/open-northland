@@ -795,7 +795,7 @@ describe('selection details panel model', () => {
 
   it('shows a minor its age in years off the sim rate, and shows an adult none', () => {
     const snapshot = snapshotOf([
-      // Exactly on the baby→child boundary, half of the 13 years: 6.5, shown whole.
+      // Exactly on the baby→child boundary, a third of the 13 years: 4.3, shown whole.
       {
         id: 1,
         components: {
@@ -819,7 +819,7 @@ describe('selection details panel model', () => {
 
     const boundary = buildUnitPanelModel(snapshot, new Set([1]), sandboxCtx());
     if (boundary.kind !== 'settler') throw new Error('expected a settler model');
-    expect(boundary.meta).toContain('Wiek: 6');
+    expect(boundary.meta).toContain('Wiek: 4');
 
     const oldest = buildUnitPanelModel(snapshot, new Set([2]), sandboxCtx());
     if (oldest.kind !== 'settler') throw new Error('expected a settler model');
