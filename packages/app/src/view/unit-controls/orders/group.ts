@@ -62,6 +62,7 @@ export function enqueueArmyOrder(
         x: destination.x,
         y: destination.y,
         ...(command.attackMove ? { attackMove: true } : {}),
+        ...(command.patrol ? { patrol: true } : {}),
         ...(command.queued ? { queued: true } : {}),
       });
       break;
@@ -81,6 +82,7 @@ export function enqueueArmyOrder(
       enqueue({
         kind: command.kind === 'moveUnitGroup' ? 'moveUnit' : 'attackMoveUnit',
         ...destination,
+        ...('patrol' in command && command.patrol ? { patrol: true } : {}),
         ...(command.queued ? { queued: true } : {}),
       });
       break;

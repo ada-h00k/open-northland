@@ -16,6 +16,7 @@ import {
   Vehicle,
   VehicleDrive,
   VehicleOrderQueue,
+  VehicleRouteMarch,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import {
@@ -156,6 +157,41 @@ describe('vehicle order queue', () => {
     ]);
     stepUntil(sim, () => sim.world.get(vehicle, Vehicle).march !== null);
     expect(isAt(sim, vehicle, FIRST)).toBe(true); // the march starts where the drive ahead arrived
+  });
+
+  it("patrols between its stand and the points queued on the round, a commander's patrol included", () => {
+    const sim = freshSim(withCatapult(testContent(), [CREW_JOB]));
+    const { vehicle, commander } = catapult(sim);
+    sim.enqueue(
+      playerCommand(HUMAN_PLAYER, {
+        kind: 'moveVehicle',
+        vehicle,
+        x: FIRST.hx,
+        y: FIRST.hy,
+        attackMove: true,
+        patrol: true,
+      }),
+    );
+    sim.enqueue(
+      playerCommand(HUMAN_PLAYER, {
+        kind: 'attackMoveUnit',
+        entity: commander,
+        x: SECOND.hx,
+        y: SECOND.hy,
+        patrol: true,
+        queued: true,
+      }),
+    );
+    sim.step();
+    expect(sim.world.has(vehicle, VehicleOrderQueue)).toBe(false);
+    expect(sim.world.get(vehicle, VehicleRouteMarch).points).toEqual([START, FIRST, SECOND]);
+    for (const point of [FIRST, SECOND, FIRST, START]) {
+      stepUntil(sim, () => isAt(sim, vehicle, point));
+      expect(isAt(sim, vehicle, point)).toBe(true);
+    }
+    sim.enqueue(playerCommand(HUMAN_PLAYER, drive(vehicle, FIRST)));
+    sim.step();
+    expect(sim.world.has(vehicle, VehicleRouteMarch)).toBe(false);
   });
 
   it('starts a drive queued behind an attack once a script makes the house indestructible', () => {

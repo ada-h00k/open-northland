@@ -5,9 +5,9 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { vehicleAnchor } from '../footprint/index.js';
 import { turnToVehicle } from './crew.js';
-import { moveVehicle } from './movement.js';
 import { queueVehicleOrder } from './order-queue.js';
 import type { VehicleOrderRoutes } from './order-routes.js';
+import { orderVehicleMove } from './route-march.js';
 
 // A vehicle's commander drives it: a walk order given to the commander goes to the vehicle, whether the
 // commander is aboard or stands beside it. A commander aboard a moored ship walks ashore instead.
@@ -54,10 +54,20 @@ export function driveCommandedVehicle(
   const vehicle = commandedVehicleOf(world, e);
   if (vehicle === null) return false;
   const attackMove = command.kind === 'attackMoveUnit';
-  const goto = { kind: 'moveVehicle', vehicle, x: command.x, y: command.y, attackMove } as const;
+  const patrol = command.kind === 'attackMoveUnit' && command.patrol === true;
+  const queued = command.queued === true;
+  const goto = {
+    kind: 'moveVehicle',
+    vehicle,
+    x: command.x,
+    y: command.y,
+    attackMove,
+    ...(patrol ? { patrol } : {}),
+    ...(queued ? { queued } : {}),
+  } as const;
   // A Shift-clicked walk waits behind the vehicle's current order, the commander's own doings untouched.
-  if (command.queued === true && queueVehicleOrder(world, { ...goto, queued: true }, origin)) return true;
-  if (!moveVehicle(world, ctx, goto, orders, origin)) {
+  if (queued && queueVehicleOrder(world, goto, origin)) return true;
+  if (!orderVehicleMove(world, ctx, goto, orders, origin)) {
     return true;
   }
   turnToVehicle(world, e);

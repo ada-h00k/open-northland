@@ -52,7 +52,6 @@ import {
   assignHouseGroup,
   assignWorker,
   assignWorkerGroup,
-  attackMoveUnit,
   attackUnit,
   cancelTraining,
   clearHaulFlag,
@@ -62,6 +61,7 @@ import {
   makeChild,
   marry,
   moveUnit,
+  orderAttackMove,
   orderClaimAnimal,
   orderCoinDrill,
   orderNeed,
@@ -119,8 +119,8 @@ import {
   isQueuedVehicleOrder,
   leaveCarrier,
   loadIntoVehicle,
-  moveVehicle,
   orderAttachToVehicle,
+  orderVehicleMove,
   queueVehicleOrder,
   releaseHaulingCart,
   releasesHaulingCart,
@@ -247,6 +247,7 @@ function applyCommand(
             x,
             y,
             ...(command.attackMove ? { attackMove: true } : {}),
+            ...(command.patrol ? { patrol: true } : {}),
             ...(command.queued ? { queued: true } : {}),
           },
           pass,
@@ -297,7 +298,12 @@ function applyCommand(
         applyCommand(
           world,
           ctx,
-          { kind, ...member, ...(command.queued ? { queued: true } : {}) },
+          {
+            kind,
+            ...member,
+            ...('patrol' in command && command.patrol ? { patrol: true } : {}),
+            ...(command.queued ? { queued: true } : {}),
+          },
           pass,
           seatIssued,
           origin,
@@ -386,7 +392,7 @@ function applyCommand(
       obeyDespiteHunger(world, ctx, command.entity, () => moveUnit(world, ctx, command, origin));
       return;
     case 'moveVehicle':
-      moveVehicle(world, ctx, command, pass.orders, origin);
+      orderVehicleMove(world, ctx, command, pass.orders, origin);
       return;
     case 'dockVehicle':
       dockVehicle(world, ctx, command, origin);
@@ -425,7 +431,7 @@ function applyCommand(
       leaveCarrier(world, ctx, command);
       return;
     case 'attackMoveUnit':
-      obeyDespiteHunger(world, ctx, command.entity, () => attackMoveUnit(world, ctx, command, origin));
+      obeyDespiteHunger(world, ctx, command.entity, () => orderAttackMove(world, ctx, command, origin));
       return;
     case 'setJob':
       setJob(world, ctx, command);

@@ -162,6 +162,18 @@ describe('army selection input', () => {
     ]);
   });
 
+  it('sends the whole mixed selection on a patrol, a Shift press adding a point to it', () => {
+    const h = harness(false, COUNT, false, 25);
+    h.ring('patrol');
+    expect(h.pickMode.handleMouseDown(click(0, true))).toBe('ordered');
+    expect(h.pickMode.isArmed()).toBe(true);
+    expectWholeArmy(h.issued[0], 'attackMoveUnitGroup');
+    expect(h.issued).toMatchObject([
+      { kind: 'attackMoveUnitGroup', patrol: true, queued: true },
+      { kind: 'moveVehicleGroup', attackMove: true, patrol: true, queued: true },
+    ]);
+  });
+
   it('leaves a commander out of a Shift walk its selected vehicle takes itself', () => {
     const h = harness(false, 2, false, 1, true);
     expect(h.rightClick(click(2, true))).toBe(true);

@@ -343,12 +343,13 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
   /** The hotkey obeys the ring's own gate for the settlers, so both ways of arming the order agree on
    *  which of them may take it; the selected siege vehicles, which the settler ring does not list,
    *  march along. */
-  const armAttackMove = (): void => {
-    const units = orderRecipients(opts.content, opts.snapshot(), [...selection.ids()], 'attackPosition');
+  const armMarch = (kind: 'attack-move' | 'patrol'): void => {
+    const order = kind === 'patrol' ? 'patrol' : 'attackPosition';
+    const units = orderRecipients(opts.content, opts.snapshot(), [...selection.ids()], order);
     const vehicles = vehicleOrders.selectedSiegeVehicles();
     if (units.length === 0 && vehicles.length === 0) return;
     chrome.actions().close();
-    pickMode.arm({ kind: 'attack-move', units, vehicles });
+    pickMode.arm({ kind, units, vehicles });
   };
 
   /** Arm the dock pick for the ships the selection docks: the one selected ship, or a group's; a group
@@ -702,7 +703,10 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
       toggleMapPing();
     } else if (isOrderHotkey(e, opts.bindings, 'attackMove')) {
       e.preventDefault();
-      armAttackMove();
+      armMarch('attack-move');
+    } else if (isOrderHotkey(e, opts.bindings, 'patrol')) {
+      e.preventDefault();
+      armMarch('patrol');
     } else if (isOrderHotkey(e, opts.bindings, 'dockShips')) {
       e.preventDefault();
       // A selection without a ship is told so; an empty one stays silent like the other order keys.

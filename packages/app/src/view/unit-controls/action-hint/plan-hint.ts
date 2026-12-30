@@ -34,6 +34,7 @@ export type HintAction =
   | 'moorAndLandAll'
   | 'attack'
   | 'attackMove'
+  | 'patrol'
   | 'hunt'
   | 'claim'
   | 'openChest'

@@ -122,6 +122,9 @@ export function issueRingCommand(
     case 'attackPosition':
       deps.pickMode.arm({ kind: 'attack-move', units: targets, vehicles: deps.siegeVehicles() });
       return true;
+    case 'patrol':
+      deps.pickMode.arm({ kind: 'patrol', units: targets, vehicles: deps.siegeVehicles() });
+      return true;
     case 'attackMode':
     case 'defenceMode':
     case 'ignorantMode':

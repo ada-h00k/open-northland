@@ -23,7 +23,7 @@ import { isBattleFighter } from '../readviews/index.js';
 import { entityNode } from '../spatial/nodes.js';
 import { atomicBlocksOrder } from './guards.js';
 import { breaksForMeal, startMealBreak } from './meal-break.js';
-import { sendUnit } from './movement.js';
+import { attackMoveUnit, sendUnit } from './movement.js';
 
 /** How near a point of its route a marching unit counts as past it, in map points, so a band turns
  *  towards the next point without closing into a pile on this one, and a vehicle without driving onto it.
@@ -72,6 +72,21 @@ export function startRouteMarch(world: World, e: Entity, order: RouteOrder): voi
 type Legs = DeepReadonly<RouteLegs>;
 type March = DeepReadonly<RouteMarchState>;
 
+/** A patrol between `from` and `to`, about to set out for `to`. */
+export function patrolLegs(from: MapNode, to: MapNode): Legs {
+  return {
+    points: [from, to],
+    next: 1,
+    step: 1,
+    atEnd: 'backAndForth',
+    peaceful: false,
+    patrol: true,
+    from: null,
+    blocked: false,
+    skipped: 0,
+  };
+}
+
 /** Whether `march` heads down its last leg: the one a march that stays ends on. */
 function onLastLeg(march: Legs): boolean {
   return march.atEnd === 'stay' && march.next === march.points.length - 1;
@@ -98,12 +113,12 @@ export function withinRouteReach(terrain: TerrainGraph, node: NodeId, point: Map
 
 /**
  * Whether a unit whose leg is under way at `here` turns to the next point: once within
- * {@link ROUTE_POINT_REACH} of this one, but never on the last leg of a march that stays, which goes out
- * to its end, nor on a leg ordered from within that reach, or points close together would turn it every
- * tick.
+ * {@link ROUTE_POINT_REACH} of this one, but never on a patrol or the last leg of a march that stays,
+ * which go out to their points, nor on a leg ordered from within that reach, or points close together
+ * would turn it every tick.
  */
 export function turnsOnTheWay(terrain: TerrainGraph, march: Legs, here: NodeId): boolean {
-  if (onLastLeg(march)) return false;
+  if (march.patrol === true || onLastLeg(march)) return false;
   const point = legPoint(march);
   if (!withinRouteReach(terrain, here, point)) return false;
   return march.from === null || !withinRouteReach(terrain, march.from, point);
@@ -204,17 +219,26 @@ function passPoint(world: World, ctx: SystemContext, e: Entity, march: March, he
 }
 
 /** Order the walk to the point `march` names and keep the march, which the walk order drops as it
- *  drops every standing order. A refused walk counts as one that found no way. */
-function orderLeg(world: World, ctx: SystemContext, e: Entity, march: March, here: NodeId): void {
+ *  drops every standing order. A refused walk counts as one that found no way. A patrol's leg is the
+ *  player's own attack-move, which hunger may break on the way. */
+export function orderLeg(world: World, ctx: SystemContext, e: Entity, march: March, here: NodeId): void {
   const goal = legGoal(march);
   const attackMove = !march.peaceful && isBattleFighter(world, ctx.content, e);
-  const taken = sendUnit(world, ctx, e, goal.hx, goal.hy, { attackMove });
+  const taken =
+    march.patrol === true
+      ? attackMoveUnit(world, ctx, { kind: 'attackMoveUnit', entity: e, x: goal.hx, y: goal.hy })
+      : sendUnit(world, ctx, e, goal.hx, goal.hy, { attackMove });
+  if (march.patrol === true && !taken) {
+    world.remove(e, RouteMarch);
+    return;
+  }
   world.add(e, RouteMarch, {
     points: march.points.map(({ hx, hy }) => ({ hx, hy })),
     next: march.next,
     step: march.step,
     atEnd: march.atEnd,
     peaceful: march.peaceful,
+    ...(march.patrol === true ? { patrol: true } : {}),
     ...(march.stand === undefined ? {} : { stand: { hx: march.stand.hx, hy: march.stand.hy } }),
     from: here,
     blocked: !taken,

@@ -610,6 +610,7 @@ export const chtSurfaces = {
         professionPicker: '居民職業清單',
         equipmentPicker: '居民裝備視窗',
         attackMove: '攻擊移動',
+        patrol: '巡邏',
         dockShips: '停靠所選船隻',
         hudToggle: '隱藏／顯示介面',
         revealToggle: '透視開關',

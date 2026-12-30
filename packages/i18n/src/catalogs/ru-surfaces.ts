@@ -662,6 +662,7 @@ export const ruSurfaces = {
         professionPicker: 'Список профессий поселенца',
         equipmentPicker: 'Окно снаряжения поселенцев',
         attackMove: 'Движение с атакой',
+        patrol: 'Патруль',
         dockShips: 'Причалить выбранные корабли',
         hudToggle: 'Скрыть/показать интерфейс',
         revealToggle: 'Переключение прозрачности',

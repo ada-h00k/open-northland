@@ -113,6 +113,8 @@ export interface VehicleOrderController {
   /** March `vehicles` to `target`, each to its own slot of a spaced formation around it, fighting
    *  whatever they meet on the way. */
   issueAttackMove(vehicles: readonly number[], target: Tile, queued?: boolean): boolean;
+  /** March `vehicles` back and forth between their stands and `target`, fighting on the way. */
+  issuePatrol(vehicles: readonly number[], target: Tile, queued?: boolean): boolean;
   /** Moor `ships` along the shore their mooring rules accept nearest `target`, each at its own berth,
    *  within the dock pick's loose aim; a spot with no such shore near it orders nothing. `landing` is
    *  whom each ship lands once it moors. */
@@ -319,7 +321,7 @@ export function createVehicleOrderController(deps: VehicleOrderDeps): VehicleOrd
   const driveInFormation = (
     vehicles: readonly number[],
     target: Tile,
-    attackMove: boolean,
+    order: 'move' | 'attackMove' | 'patrol',
     queued: boolean,
   ): boolean => {
     if (vehicles.length === 0) return false;
@@ -335,18 +337,22 @@ export function createVehicleOrderController(deps: VehicleOrderDeps): VehicleOrd
           const node = goals[i] ?? clampNode(target);
           return { entity: vehicle as Entity, x: node.col, y: node.row };
         }),
-        ...(attackMove ? { attackMove: true } : {}),
+        ...(order === 'move' ? {} : { attackMove: true }),
+        ...(order === 'patrol' ? { patrol: true } : {}),
         ...(queued ? { queued: true } : {}),
       },
       deps.enqueue,
       deps.onOrderLimit,
     );
-    if (accepted) deps.markOrder?.(clampNode(target), attackMove ? 'attack' : 'move');
+    if (accepted) deps.markOrder?.(clampNode(target), order === 'move' ? 'move' : 'attack');
     return accepted;
   };
 
   const issueAttackMove = (vehicles: readonly number[], target: Tile, queued = false): boolean =>
-    driveInFormation(vehicles, target, true, queued);
+    driveInFormation(vehicles, target, 'attackMove', queued);
+
+  const issuePatrol = (vehicles: readonly number[], target: Tile, queued = false): boolean =>
+    driveInFormation(vehicles, target, 'patrol', queued);
 
   /** `at`, a dock node of the point's ring, is where the hull lies; absent, the sim takes its ring's first.
    *  A `landing` other than none queues the ship's unload behind the dock, so the crew steps ashore once
@@ -588,12 +594,12 @@ export function createVehicleOrderController(deps: VehicleOrderDeps): VehicleOrd
         for (const vehicle of vehicles) driveTo(vehicle, intent.tile, queued, intent.landing);
         return;
       case 'driveFormation':
-        driveInFormation(vehicles, intent.tile, false, queued);
+        driveInFormation(vehicles, intent.tile, 'move', queued);
         return;
       case 'dock': {
         const ask = deps.askMooring;
         if (ask === undefined) {
-          driveInFormation(vehicles, intent.tile, false, queued);
+          driveInFormation(vehicles, intent.tile, 'move', queued);
           return;
         }
         // A ship the shore there has no berth for sails with the rest.
@@ -602,7 +608,7 @@ export function createVehicleOrderController(deps: VehicleOrderDeps): VehicleOrd
           const sailing = vehicles.filter(
             (ship) => current(ship) && !berths.some((berth) => berth.vehicle === ship),
           );
-          if (sailing.length > 0) driveInFormation(sailing, intent.tile, false, queued);
+          if (sailing.length > 0) driveInFormation(sailing, intent.tile, 'move', queued);
         });
         return;
       }
@@ -632,6 +638,7 @@ export function createVehicleOrderController(deps: VehicleOrderDeps): VehicleOrd
     issueVehiclePlan,
     issueMoveTo,
     issueAttackMove,
+    issuePatrol,
     issueDock,
     previewBerths,
     rightClickShips,

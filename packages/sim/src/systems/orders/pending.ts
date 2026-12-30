@@ -6,7 +6,8 @@ import type { System, SystemContext } from '../context.js';
 import { atomicHoldsSettler } from '../settlers/atomics/busy.js';
 import { orderOpenChest } from './chests.js';
 import { orderClaimAnimal } from './livestock.js';
-import { attackMoveUnit, moveUnit, sendUnit } from './movement.js';
+import { moveUnit, sendUnit } from './movement.js';
+import { orderAttackMove } from './patrol.js';
 import { placeSignpost } from './signposts.js';
 import { setJob } from './work/index.js';
 
@@ -42,7 +43,7 @@ function applyDeferredOrder(
       moveUnit(world, ctx, command, origin);
       return;
     case 'attackMoveUnit':
-      attackMoveUnit(world, ctx, command, origin);
+      orderAttackMove(world, ctx, command, origin);
       return;
     case 'setJob':
       setJob(world, ctx, command);

@@ -18,6 +18,7 @@ import {
   PlayerOrder,
   type QueueableOrderCommand,
   Rider,
+  RouteMarch,
   Settler,
   SettlerNeeds,
   StandIn,
@@ -140,8 +141,8 @@ export function startMealBreak(world: World, e: Entity): void {
 
 /**
  * Take `e`, on an order and standing on a node, off it for a meal: the order goes back to the head
- * of its queue, to start afresh once it has eaten, and an explore sweep keeps its own marker and picks
- * its next leg then. The route goes too, so the planner sees the settler free and plans the meal.
+ * of its queue, to start afresh once it has eaten, and an explore sweep or a patrol keeps its own marker
+ * and orders its next leg then. The route goes too, so the planner sees the settler free and plans the meal.
  */
 export function suspendWalkForMeal(world: World, terrain: TerrainGraph, e: Entity): void {
   suspendWalk(world, terrain, e);
@@ -185,9 +186,10 @@ function suspendWalk(world: World, terrain: TerrainGraph, e: Entity): void {
   clearNavState(world, e);
 }
 
-/** The command that starts `e`'s walking order over again, or null for an explore leg. */
+/** The command that starts `e`'s walking order over again, or null for a leg of a sweep or a patrol, which
+ *  order their next leg themselves. */
 function resumableOrder(world: World, terrain: TerrainGraph, e: Entity): QueueableOrderCommand | null {
-  if (world.has(e, ExploreOrder)) return null;
+  if (world.has(e, ExploreOrder) || world.has(e, RouteMarch)) return null;
   const chest = world.tryGet(e, OpenChestOrder);
   if (chest !== undefined) return { kind: 'openChest', entity: e, chest: chest.chest };
   const claim = world.tryGet(e, ClaimAnimalOrder);

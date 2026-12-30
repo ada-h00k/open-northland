@@ -38,8 +38,9 @@ import { explore } from './explore.js';
 import { dropOrderQueue, isOrderableSettler } from './guards.js';
 import { orderClaimAnimal } from './livestock.js';
 import { breaksForMeal, startMealBreak } from './meal-break.js';
-import { attackMoveUnit, moveUnit } from './movement.js';
+import { moveUnit } from './movement.js';
 import { orderNeed } from './needs.js';
+import { extendsPatrol, orderAttackMove } from './patrol.js';
 import { pushQueuedOrder, queueChangedHands, queuedOrderAuthorized, startQueuedOrders } from './queued.js';
 import { placeSignpost } from './signposts.js';
 import { trainSoldier } from './training.js';
@@ -89,8 +90,10 @@ function holdsCurrentOrder(world: World, e: Entity): boolean {
   return effect === 'erectSignpost' || effect === 'openChest' || effect === 'drink';
 }
 
-/** Whether `e` is held for `next`: by its current order, or by the pinned site `next` was queued behind. */
+/** Whether `e` is held for `next`: by its current order, or by the pinned site `next` was queued behind. A
+ *  patrol has no end to wait for, so a point that joins it is taken up at once. */
 function holdsFor(world: World, e: Entity, next: QueuedUnitOrder): boolean {
+  if (extendsPatrol(world, e, next)) return false;
   return (
     holdsCurrentOrder(world, e) ||
     (next.afterSite !== undefined && pinnedBuildSite(world, e) === next.afterSite)
@@ -186,7 +189,8 @@ function startQueuedOrder(world: World, ctx: SystemContext, queued: QueuedUnitOr
       moveUnit(world, ctx, command, origin);
       return;
     case 'attackMoveUnit':
-      attackMoveUnit(world, ctx, command, origin);
+      // Behind the patrol before it in the queue, a patrol's point joins that round.
+      orderAttackMove(world, ctx, command.patrol === true ? { ...command, queued: true } : command, origin);
       return;
     case 'attackUnit':
       attackUnit(world, ctx, command, origin);

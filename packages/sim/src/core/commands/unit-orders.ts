@@ -91,6 +91,8 @@ export type UnitOrderCommand =
       readonly kind: 'moveVehicleGroup';
       readonly members: readonly GroupDestination[];
       readonly attackMove?: boolean;
+      /** As `moveVehicle`'s. */
+      readonly patrol?: boolean;
       /** Shift lines each drive up behind its vehicle's current order (`VehicleOrderQueue`). */
       readonly queued?: boolean;
     }
@@ -119,6 +121,8 @@ export type UnitOrderCommand =
   | {
       readonly kind: 'attackMoveUnitGroup';
       readonly members: readonly GroupDestination[];
+      /** As `attackMoveUnit`'s, each member between its own stand and its own destination. */
+      readonly patrol?: boolean;
       readonly queued?: boolean;
     }
   | {
@@ -161,6 +165,10 @@ export type UnitOrderCommand =
       readonly entity: Entity;
       readonly x: number;
       readonly y: number;
+      /** March back and forth between where the fighter stands and (x,y) until another order takes it.
+       *  Queued behind its own patrol, the point joins the round. Named addition: the original has no
+       *  patrol order. */
+      readonly patrol?: boolean;
       /** As `moveUnit`'s. */
       readonly queued?: boolean;
     }
@@ -336,6 +344,8 @@ export type UnitOrderCommand =
       readonly x: number;
       readonly y: number;
       readonly attackMove?: boolean;
+      /** Beside `attackMove`: drive back and forth, as `attackMoveUnit`'s `patrol`. */
+      readonly patrol?: boolean;
       /** Wait behind the vehicle's current order instead of replacing it (`VehicleOrderQueue`). */
       readonly queued?: boolean;
     }

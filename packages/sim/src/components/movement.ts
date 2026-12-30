@@ -284,8 +284,8 @@ export const Obstructed = defineComponent<{
  * Where a unit stands on a route a map script sent it along: it heads for `points[next]`, then the one
  * `step` further, and at the last does `atEnd`; a `peaceful` march attacks nothing on the way. `from` is
  * the node the leg under way was ordered from, null before the first; `blocked` says that leg found no
- * way; `skipped` counts the points in a row it could not reach. Named addition: the original has no
- * route.
+ * way; `skipped` counts the points in a row it could not reach. A player's `patrol` walks every leg out
+ * to its point and ends where a leg finds no way. Named addition: the original has no route.
  */
 export interface RouteLegs {
   points: MapNode[];
@@ -293,6 +293,7 @@ export interface RouteLegs {
   step: 1 | -1;
   atEnd: RouteEnd;
   peaceful: boolean;
+  patrol?: true | undefined;
   from: NodeId | null;
   blocked: boolean;
   skipped: number;

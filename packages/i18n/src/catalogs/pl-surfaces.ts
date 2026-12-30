@@ -629,6 +629,7 @@ export const plSurfaces = {
         professionPicker: 'Lista zawodów osadnika',
         equipmentPicker: 'Okno ekwipunku osadników',
         attackMove: 'Atak w marszu',
+        patrol: 'Patrol',
         dockShips: 'Zacumuj zaznaczone statki',
         hudToggle: 'Ukryj/pokaż interfejs',
         revealToggle: 'Prześwitujące budynki i drzewa',

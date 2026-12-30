@@ -610,6 +610,7 @@ export const chsSurfaces = {
         professionPicker: '居民职业列表',
         equipmentPicker: '居民装备窗口',
         attackMove: '攻击移动',
+        patrol: '巡逻',
         dockShips: '停靠所选船只',
         hudToggle: '隐藏/显示界面',
         revealToggle: '透视开关',

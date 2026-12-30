@@ -82,7 +82,8 @@ describe('action-ring-layout - arm footprint', () => {
 });
 
 describe('action-ring-layout - hit-test (a click → the right order)', () => {
-  const everything = actionRingMenu(new Set(ACTION_COMMANDS.map((c) => c.id)));
+  /** The widest menu a selection opens: a group's. */
+  const everything = actionRingMenu(new Set(ACTION_COMMANDS.filter((c) => c.multi).map((c) => c.id)));
 
   it('returns the command under a click and null off the menu', () => {
     const l = layoutActionRing(everything, 500, 400, 1, 2000, 2000);

@@ -142,6 +142,13 @@ export interface UnitOrderController {
     queued?: boolean,
     vehicles?: readonly number[],
   ): boolean;
+  /** March back and forth between each unit's stand and `target`; a `queued` point joins the round. */
+  issuePatrol(
+    target: Tile,
+    units?: readonly number[],
+    queued?: boolean,
+    vehicles?: readonly number[],
+  ): boolean;
   /** Strike one enemy of an accepted kind under the cursor; a click that hits none orders nothing. A
    *  `queued` strike waits behind each settler's current order. */
   issueAttackTarget(
@@ -165,7 +172,7 @@ export interface UnitOrderController {
   dispose(): void;
 }
 
-type WalkOrderKind = Extract<Command, { kind: 'moveUnit' | 'attackMoveUnit' }>['kind'];
+type WalkOrderKind = Extract<Command, { kind: 'moveUnit' | 'attackMoveUnit' }>['kind'] | 'patrol';
 
 export function createUnitOrderController(deps: UnitOrderDeps): UnitOrderController {
   const pending = deps.pendingGroundOrders ?? createPendingGroundOrders();
@@ -257,13 +264,14 @@ export function createUnitOrderController(deps: UnitOrderDeps): UnitOrderControl
         {
           kind: kind === 'moveUnit' ? 'moveUnitGroup' : 'attackMoveUnitGroup',
           members,
+          ...(kind === 'patrol' ? { patrol: true } : {}),
           ...(queued ? { queued: true } : {}),
         },
         deps.enqueue,
         onOrderLimit,
       );
       if (!accepted) return false;
-      deps.markOrder?.(seat, kind === 'attackMoveUnit' ? 'attack' : 'move');
+      deps.markOrder?.(seat, kind === 'moveUnit' ? 'move' : 'attack');
       return true;
     };
     const request = deps.requestFormationSlots;
@@ -645,6 +653,13 @@ export function createUnitOrderController(deps: UnitOrderDeps): UnitOrderControl
     vehicles: readonly number[] = [],
   ): boolean => issueWalkOrder(target, commandedAmong(units), 'attackMoveUnit', queued, new Set(vehicles));
 
+  const issuePatrol = (
+    target: Tile,
+    units?: readonly number[],
+    queued?: boolean,
+    vehicles: readonly number[] = [],
+  ): boolean => issueWalkOrder(target, commandedAmong(units), 'patrol', queued, new Set(vehicles));
+
   const setWorkFlags = (
     movers: readonly FormationUnit[],
     target: Tile,
@@ -706,6 +721,7 @@ export function createUnitOrderController(deps: UnitOrderDeps): UnitOrderControl
     issueSetWorkFlag,
     issueMoveTo,
     issueAttackMove,
+    issuePatrol,
     issueAttackTarget,
     issueAttackAnimal,
     openSchool,

@@ -675,6 +675,7 @@ export const itSurfaces = {
         professionPicker: 'Elenco delle professioni del colono',
         equipmentPicker: "Finestra dell'equipaggiamento del colono",
         attackMove: 'Attacco in movimento',
+        patrol: 'Pattuglia',
         dockShips: 'Fai attraccare le navi selezionate',
         hudToggle: "Nascondi/mostra l'interfaccia",
         revealToggle: 'Trasparenza',

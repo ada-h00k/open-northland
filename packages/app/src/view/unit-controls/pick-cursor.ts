@@ -14,6 +14,7 @@ const PICK_CURSORS: Readonly<Record<PickMode['kind'], CursorState>> = {
   destination: 'move',
   signpost: 'build',
   'attack-move': 'attack-move',
+  patrol: 'attack-move',
   'attack-settler': 'attack',
   'attack-building': 'attack',
   'attack-animal': 'attack',

@@ -32,6 +32,8 @@ export function pickHint(snapshot: WorldSnapshot, aim: PickAim | null): PlanHint
       return action('attack', aim.creature ? aim.target : null);
     case 'attackMove':
       return action('attackMove');
+    case 'patrol':
+      return action('patrol');
     case 'walk':
       return action('walk');
     case 'workArea':

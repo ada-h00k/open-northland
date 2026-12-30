@@ -290,18 +290,21 @@ const COMMAND_PAYLOAD: { readonly [K in Command['kind']]: PayloadSpec<Extract<Co
   },
   attachToVehicle: { required: { entity: 'integer', vehicle: 'integer' }, optional: QUEUED },
   attachToVehicleGroup: { required: { members: UNIT_GROUP, vehicle: 'integer' } },
-  attackMoveUnit: { required: { entity: 'integer', ...NODE }, optional: QUEUED },
+  attackMoveUnit: { required: { entity: 'integer', ...NODE }, optional: { patrol: 'boolean', ...QUEUED } },
   setVehicleStanceGroup: { required: { members: UNIT_GROUP, stance: { oneOf: VEHICLE_STANCES } } },
   moveVehicleGroup: {
     required: { members: DESTINATION_GROUP },
-    optional: { attackMove: 'boolean', ...QUEUED },
+    optional: { attackMove: 'boolean', patrol: 'boolean', ...QUEUED },
   },
   attackWithVehicleGroup: {
     required: { members: UNIT_GROUP, target: VEHICLE_ATTACK_TARGET },
     optional: QUEUED,
   },
   moveUnitGroup: { required: { members: DESTINATION_GROUP }, optional: QUEUED },
-  attackMoveUnitGroup: { required: { members: DESTINATION_GROUP }, optional: QUEUED },
+  attackMoveUnitGroup: {
+    required: { members: DESTINATION_GROUP },
+    optional: { patrol: 'boolean', ...QUEUED },
+  },
   attackUnitGroup: {
     required: { members: UNIT_GROUP, target: 'integer' },
     optional: { ...QUEUED, assault: 'boolean' },
@@ -376,7 +379,10 @@ const COMMAND_PAYLOAD: { readonly [K in Command['kind']]: PayloadSpec<Extract<Co
   makeChild: { required: { entity: 'integer', child: { oneOf: CHILD_SEXES } } },
   marry: { required: { entity: 'integer' } },
   moveUnit: { required: { entity: 'integer', ...NODE }, optional: QUEUED },
-  moveVehicle: { required: { vehicle: 'integer', ...NODE }, optional: { attackMove: 'boolean', ...QUEUED } },
+  moveVehicle: {
+    required: { vehicle: 'integer', ...NODE },
+    optional: { attackMove: 'boolean', patrol: 'boolean', ...QUEUED },
+  },
   dockVehicle: {
     required: { vehicle: 'integer', ...NODE },
     optional: { ...QUEUED, dock: { fields: { required: NODE } } },

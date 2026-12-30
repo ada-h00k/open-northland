@@ -632,6 +632,7 @@ export const enSurfaces = {
         professionPicker: 'Settler profession list',
         equipmentPicker: 'Settler equipment window',
         attackMove: 'Attack-move',
+        patrol: 'Patrol',
         dockShips: 'Dock the selected ships',
         hudToggle: 'Hide/show interface',
         revealToggle: 'See through buildings and trees',

@@ -40,7 +40,7 @@ export type PickMode =
   | { readonly kind: SpotPickKind; readonly units: readonly number[] }
   /** A barracks' rally flag: the next click on the ground plants it there. */
   | { readonly kind: 'rally-point'; readonly building: number }
-  | { readonly kind: 'attack-move'; readonly units: readonly number[]; readonly vehicles: readonly number[] }
+  | { readonly kind: MarchPickKind; readonly units: readonly number[]; readonly vehicles: readonly number[] }
   | { readonly kind: StrikePickKind; readonly units: readonly number[] }
   | { readonly kind: 'vehicle'; readonly settler: number }
   /** The ship pinned to one trader's route. */
@@ -53,9 +53,11 @@ export type PickMode =
 /** The orders one scout resolves by clicking a spot on the map. */
 type ScoutPickKind = 'signpost';
 
-/** The selection-wide orders that resolve against a spot on the ground; the attack-move also marches the
- *  selected siege vehicles there. */
+/** The selection-wide orders that resolve against a spot on the ground. */
 type SpotPickKind = 'destination' | 'work-area';
+
+/** The fighting marches to a spot, which the selected siege vehicles join. */
+type MarchPickKind = 'attack-move' | 'patrol';
 
 /** The selection-wide orders that resolve against the unit or building drawn under the cursor. */
 type StrikePickKind = 'attack-settler' | 'attack-building' | 'attack-animal' | 'attack-vehicle';
@@ -82,7 +84,7 @@ type SpotMode = Extract<
     readonly kind:
       | SpotPickKind
       | 'rally-point'
-      | 'attack-move'
+      | MarchPickKind
       | ScoutPickKind
       | VehicleSpotPickKind
       | 'vehicle-dock';
@@ -106,12 +108,13 @@ const buildingPickOf = (mode: PickMode): BuildingPickKind | null => {
 };
 
 const SPOT_MODES: ReadonlySet<PickMode['kind']> = new Set<
-  SpotPickKind | 'rally-point' | 'attack-move' | ScoutPickKind | VehicleSpotPickKind | 'vehicle-dock'
+  SpotPickKind | 'rally-point' | MarchPickKind | ScoutPickKind | VehicleSpotPickKind | 'vehicle-dock'
 >([
   'destination',
   'work-area',
   'rally-point',
   'attack-move',
+  'patrol',
   'signpost',
   'vehicle-destination',
   'vehicle-dock',
@@ -143,6 +146,7 @@ const VEHICLE_STRIKE_KIND: Readonly<
 export type PickAim =
   | { readonly kind: 'strike'; readonly target: number; readonly creature: boolean }
   | { readonly kind: 'attackMove' }
+  | { readonly kind: 'patrol' }
   | { readonly kind: 'walk' }
   | { readonly kind: 'workArea' }
   | { readonly kind: 'rallyPoint' }
@@ -176,6 +180,7 @@ type QueueableKind = Exclude<
 const QUEUEABLE_MODES: ReadonlySet<PickMode['kind']> = new Set<QueueableKind>([
   'destination',
   'attack-move',
+  'patrol',
   'signpost',
   'building-site',
   'learning-place',
@@ -394,15 +399,17 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
         return deps.orders().issueSetWorkFlag(target, mode.units);
       case 'rally-point':
         return deps.orders().issueRallyPoint(mode.building, target);
-      case 'attack-move': {
+      case 'attack-move':
+      case 'patrol': {
         if (mode.units.length + mode.vehicles.length > MAX_UNIT_ORDER_MEMBERS) {
           deps.onOrderLimit?.();
           return false;
         }
+        const march = mode.kind === 'patrol' ? 'issuePatrol' : 'issueAttackMove';
         const marched =
-          mode.units.length > 0 && deps.orders().issueAttackMove(target, mode.units, queued, mode.vehicles);
+          mode.units.length > 0 && deps.orders()[march](target, mode.units, queued, mode.vehicles);
         const marchedVehicles =
-          mode.vehicles.length > 0 && deps.vehicleOrders().issueAttackMove(mode.vehicles, target, queued);
+          mode.vehicles.length > 0 && deps.vehicleOrders()[march](mode.vehicles, target, queued);
         return marched || marchedVehicles;
       }
       case 'vehicle-destination':
@@ -757,6 +764,8 @@ export function createPickModeController(deps: PickModeDeps): PickModeController
         const prey = mode.units.length > 0 ? strikeAim(preyAt(deps.targets, world), true) : null;
         return prey ?? { kind: 'attackMove' };
       }
+      case 'patrol':
+        return { kind: 'patrol' };
       case 'signpost': {
         const node = clampedNode(clientX, clientY);
         return { kind: 'signpost', fits: deps.signpostAnswerAt?.(node.col, node.row) !== false };

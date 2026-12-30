@@ -1,4 +1,5 @@
 import type { MapNode, RouteEnd } from '@open-northland/data';
+import type { AiOrderOrigin } from '../../components/ai/order.js';
 import {
   type RouteLegs,
   supersedeVehicleOrders,
@@ -9,22 +10,61 @@ import {
   VehicleRouteMarch,
   vehicleCommander,
 } from '../../components/index.js';
+import type { Command } from '../../core/commands/index.js';
 import type { DeepReadonly, Entity, World } from '../../ecs/world.js';
 import type { NodeId } from '../../nav/terrain/index.js';
 import type { System, SystemContext } from '../context.js';
 import { vehicleAnchor } from '../footprint/index.js';
+import { PATROL_POINT_LIMIT } from '../orders/patrol.js';
 import {
   afterPoint,
   gaveUpLeg,
   legPoint,
   noPointReachable,
+  patrolLegs,
   turnsOnTheWay,
   withinRouteReach,
 } from '../orders/route-march.js';
 import { pinnedTraderAshore } from './crew.js';
 import { moveVehicle } from './movement.js';
+import type { VehicleOrderRoutes } from './order-routes.js';
 
 type Legs = DeepReadonly<RouteLegs>;
+type MoveVehicleCommand = Extract<Command, { kind: 'moveVehicle' }>;
+
+/** Carry out a goto: the drive to its point, or the patrol it asks for. Returns whether the order now
+ *  stands. `orders` shares routes between the gotos of one command pass. */
+export function orderVehicleMove(
+  world: World,
+  ctx: SystemContext,
+  command: MoveVehicleCommand,
+  orders?: VehicleOrderRoutes,
+  origin?: AiOrderOrigin,
+): boolean {
+  const e = command.vehicle;
+  const anchor = command.patrol === true ? vehicleAnchor(world, e) : null;
+  // A vehicle aboard a ship stands nowhere it could come back to, so it only drives ashore.
+  if (anchor === null || ctx.terrain === undefined) return moveVehicle(world, ctx, command, orders, origin);
+  const to = { hx: command.x, hy: command.y };
+  if (command.queued === true && extendsVehiclePatrol(world, command)) {
+    const { points } = world.mut(e, VehicleRouteMarch);
+    if (points.length < PATROL_POINT_LIMIT) points.push(to);
+    return true;
+  }
+  const from = { hx: anchor.hx, hy: anchor.hy };
+  orderLeg(world, ctx, e, patrolLegs(from, to), ctx.terrain.nodeAtClamped(from.hx, from.hy), orders);
+  return world.has(e, VehicleRouteMarch);
+}
+
+/** Whether `command`, lined up behind its vehicle's current order, adds its point to the vehicle's patrol. */
+export function extendsVehiclePatrol(world: World, command: Command): boolean {
+  return (
+    command.kind === 'moveVehicle' &&
+    command.patrol === true &&
+    world.tryGet(command.vehicle, VehicleRouteMarch)?.patrol === true &&
+    !world.has(command.vehicle, VehicleOrderQueue)
+  );
+}
 
 /** Put `vehicle` on a march along `points`, in place of every standing order it held; the march system
  *  orders the first leg on its pass of the same tick. */
@@ -111,22 +151,34 @@ function passPoint(world: World, ctx: SystemContext, e: Entity, march: Legs, her
 /**
  * Order the goto to the point `march` heads for and keep the march, which the goto drops with every
  * standing order. The goto marches a siege vehicle on an attack-move, unless the march is peaceful, and
- * drives any other. A refused goto counts as a leg that found no way, and after the first leg it is
- * refused without its note.
+ * drives any other. A refused goto counts as a leg that found no way, which ends a patrol, and after the
+ * first leg it is refused without its note.
  */
-function orderLeg(world: World, ctx: SystemContext, e: Entity, march: Legs, here: NodeId): void {
+function orderLeg(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  march: Legs,
+  here: NodeId,
+  orders?: VehicleOrderRoutes,
+): void {
   const point = legPoint(march);
   const attackMove = !march.peaceful;
   const command = { kind: 'moveVehicle', vehicle: e, x: point.hx, y: point.hy, attackMove } as const;
   // Only the first leg says why it is refused: a march round a point no way leads to would say so on
   // every lap.
-  const taken = moveVehicle(world, ctx, command, undefined, undefined, march.from !== null);
+  const taken = moveVehicle(world, ctx, command, orders, undefined, march.from !== null);
+  if (march.patrol === true && !taken) {
+    world.remove(e, VehicleRouteMarch);
+    return;
+  }
   world.add(e, VehicleRouteMarch, {
     points: march.points.map(({ hx, hy }) => ({ hx, hy })),
     next: march.next,
     step: march.step,
     atEnd: march.atEnd,
     peaceful: march.peaceful,
+    ...(march.patrol === true ? { patrol: true } : {}),
     from: here,
     blocked: !taken,
     skipped: march.skipped,

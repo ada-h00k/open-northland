@@ -189,7 +189,10 @@ function seatPayloads(t: Targets): { readonly [K in PlayerCommand['kind']]: read
         ],
       },
     ],
-    attackMoveUnitGroup: [{ members: [{ entity: t.soldier, ...node }], queued: true }],
+    attackMoveUnitGroup: [
+      { members: [{ entity: t.soldier, ...node }], queued: true },
+      { members: [{ entity: t.soldier, ...node }], patrol: true },
+    ],
     attackUnitGroup: [
       { members: [{ entity: t.soldier }], target: t.rival },
       { members: [{ entity: t.soldier }], target: t.rival, queued: true },
@@ -206,6 +209,7 @@ function seatPayloads(t: Targets): { readonly [K in PlayerCommand['kind']]: read
         attackMove: true,
       },
       { members: [{ entity: t.cart, ...node }], queued: true },
+      { members: [{ entity: t.catapult, ...node }], attackMove: true, patrol: true },
     ],
     attackWithVehicleGroup: [
       { members: [{ entity: t.catapult }], target: { kind: 'entity', entity: t.rival } },
@@ -265,6 +269,7 @@ function seatPayloads(t: Targets): { readonly [K in PlayerCommand['kind']]: read
     attackMoveUnit: [
       { entity: t.soldier, ...node },
       { entity: t.soldier, ...node, queued: true },
+      { entity: t.soldier, ...node, patrol: true },
     ],
     boardVehicle: [{ entity: t.soldier }],
     detachFromVehicle: [{ entity: t.soldier }],
@@ -299,6 +304,7 @@ function seatPayloads(t: Targets): { readonly [K in PlayerCommand['kind']]: read
     moveVehicle: [
       { vehicle: t.cart, ...node },
       { vehicle: t.catapult, ...node, attackMove: true, queued: true },
+      { vehicle: t.catapult, ...node, attackMove: true, patrol: true },
     ],
     dockVehicle: [
       { vehicle: t.ship, ...node },

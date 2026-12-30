@@ -136,8 +136,8 @@ export const VehicleOrderQueue = defineComponent<{ orders: QueuedVehicleOrder[];
   'movement',
 );
 
-/** A vehicle's march along a route a map script sent it on ({@link RouteLegs}), each leg its goto to the
- *  next point. Any other order to the vehicle ends it ({@link supersedeVehicleOrders}). */
+/** A vehicle's march along a route a map script sent it on, or a player's patrol ({@link RouteLegs}), each
+ *  leg its goto to the next point. Any other order to the vehicle ends it ({@link supersedeVehicleOrders}). */
 export const VehicleRouteMarch = defineComponent<RouteLegs>('VehicleRouteMarch', 'movement', {
   simOnly: true,
 });

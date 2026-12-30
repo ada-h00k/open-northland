@@ -383,6 +383,7 @@ describe('allowedActions - several settlers', () => {
         'defenceMode',
         'eat',
         'ignorantMode',
+        'patrol',
         'prohibitRegeneration',
         'sleep',
       ].sort(),

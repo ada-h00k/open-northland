@@ -25,8 +25,9 @@ import {
 import { loadIntoVehicle } from './boarding.js';
 import { unloadPeople } from './crew.js';
 import { dockVehicle } from './dock.js';
-import { moveVehicle, neverFalls } from './movement.js';
+import { neverFalls } from './movement.js';
 import { attackWithVehicle } from './orders.js';
+import { extendsVehiclePatrol, orderVehicleMove } from './route-march.js';
 
 const QUEUEABLE_KINDS: ReadonlySet<Command['kind']> = new Set(QUEUEABLE_VEHICLE_ORDER_KINDS);
 
@@ -47,6 +48,11 @@ function holdsCurrentOrder(world: World, e: Entity): boolean {
   if (state.task === 'waitsForHuman' || state.task === 'docks' || state.task === 'boardsShip') return true;
   if (state.attack !== null) return state.attack.ordered && !neverFalls(world, state.attack.target);
   return world.has(e, VehicleDrive);
+}
+
+/** Whether `e` is held for `next`: a patrol has no end to wait for, so a point that joins it is not. */
+function holdsFor(world: World, e: Entity, next: QueuedVehicleOrder): boolean {
+  return !extendsVehiclePatrol(world, next) && holdsCurrentOrder(world, e);
 }
 
 /** Whether `e` may hold queued drives at all: someone commands it, it stands on the map, and no script
@@ -72,8 +78,8 @@ export function queueVehicleOrder(
 ): boolean {
   const e = command.vehicle;
   if (!world.isAlive(e) || !world.has(e, Vehicle) || !takesQueuedOrders(world, e)) return false;
-  return pushQueuedOrder(world, VehicleOrderQueue, e, unqueued(command, origin), () =>
-    holdsCurrentOrder(world, e),
+  return pushQueuedOrder(world, VehicleOrderQueue, e, unqueued(command, origin), (next) =>
+    holdsFor(world, e, next),
   );
 }
 
@@ -103,7 +109,7 @@ export const vehicleOrderQueueSystem: System = (world, ctx) => {
       world,
       VehicleOrderQueue,
       e,
-      () => holdsCurrentOrder(world, e),
+      (following) => holdsFor(world, e, following),
       (order, owner) => startQueuedOrder(world, ctx, order, owner),
     );
   }
@@ -114,7 +120,14 @@ function startQueuedOrder(world: World, ctx: SystemContext, queued: QueuedVehicl
   if (!queuedOrderAuthorized(world, ctx, command, origin, owner)) return;
   switch (command.kind) {
     case 'moveVehicle':
-      moveVehicle(world, ctx, command, undefined, origin);
+      // Behind the patrol before it in the queue, a patrol's point joins that round.
+      orderVehicleMove(
+        world,
+        ctx,
+        command.patrol === true ? { ...command, queued: true } : command,
+        undefined,
+        origin,
+      );
       return;
     case 'dockVehicle':
       dockVehicle(world, ctx, command, origin);

@@ -441,8 +441,9 @@ export interface AttackMoveMarch {
 }
 
 /**
- * A settler's march along a route a map script sent him on ({@link RouteLegs}). `stand` is his own place
- * of the band at the last point of a march that stays there. Any other order that takes him ends it.
+ * A settler's march along a route a map script sent him on, or a player's patrol ({@link RouteLegs}).
+ * `stand` is his own place of the band at the last point of a march that stays there. Any other order that
+ * takes him ends it.
  */
 export interface RouteMarchState extends RouteLegs {
   stand?: MapNode | undefined;

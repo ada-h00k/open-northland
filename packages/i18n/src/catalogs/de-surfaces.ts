@@ -674,6 +674,7 @@ export const deSurfaces = {
         professionPicker: 'Berufsliste des Siedlers',
         equipmentPicker: 'Ausrüstungsfenster der Siedler',
         attackMove: 'Angriffsbewegung',
+        patrol: 'Patrouille',
         dockShips: 'Ausgewählte Schiffe anlegen',
         hudToggle: 'Oberfläche aus-/einblenden',
         revealToggle: 'Durchsicht umschalten',

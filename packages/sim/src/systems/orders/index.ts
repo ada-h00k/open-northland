@@ -10,6 +10,7 @@ export * from './family.js';
 export * from './livestock.js';
 export * from './movement.js';
 export * from './needs.js';
+export * from './patrol.js';
 export * from './pending.js';
 export * from './queue.js';
 export { routeMarchSystem } from './route-march.js';
