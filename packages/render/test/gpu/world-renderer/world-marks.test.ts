@@ -49,6 +49,7 @@ function frameOf(over: Partial<WorldMarksFrame> = {}): WorldMarksFrame {
     flagged: new Set(),
     focused: new Set(),
     rangeRings: [],
+    orderPaths: [],
     orderMarkers: [],
     mapPings: [],
     rallyBanners: [],

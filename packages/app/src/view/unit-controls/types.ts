@@ -10,6 +10,7 @@ import type {
   EntityBounds,
   LostGoalMarker,
   OrderMarker,
+  OrderPath,
   RangeRing,
   SpriteSheet,
   TargetFlash,
@@ -142,8 +143,8 @@ export interface UnitControlsOptions {
   /** Whether the see-through view is on: presses and picks then go through the houses it fades to what
    *  stands behind them. Absent, it never is. */
   readonly seeThrough?: () => boolean;
-  /** Whether a resource's live tile is currently visible rather than only remembered through fog. */
-  readonly resourceVisible?: (tileX: number, tileY: number) => boolean;
+  /** Whether the ground at a tile is currently visible rather than only remembered through fog. */
+  readonly tileVisible?: (tileX: number, tileY: number) => boolean;
   /** The frame's fog-filtered door badges; absent or empty disables badge picking. */
   readonly doorBadges?: () => readonly DoorBadge[];
   /** The sim's equip pick-list (`SessionHost.equipPickList`), asked as a window opens or a goods heap is
@@ -260,6 +261,8 @@ export interface UnitControls {
   readonly controlGroupMembers: () => ControlGroupMembers;
   /** The range circles of the selection and of the settlers "Show Work Area" switched on. */
   readonly rangeRings: () => readonly RangeRing[];
+  /** The queued orders of the selected units, one path per band sent together. */
+  readonly orderPaths: () => readonly OrderPath[];
   /** The ground acknowledgements of the latest walk and march orders still playing. */
   readonly orderMarkers: () => readonly OrderMarker[];
   /** The order targets still playing their one-time flash. */

@@ -528,6 +528,7 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
         focused: controls.focusedIds(),
         groupNumbers: controls.groupNumbers(),
         rangeRings: controls.rangeRings(),
+        orderPaths: controls.orderPaths(),
         orderMarkers: controls.orderMarkers(),
         mapPings: loop.mapPings?.(),
         rallyBanners,

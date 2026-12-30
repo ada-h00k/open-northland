@@ -271,6 +271,8 @@ export {
   makeSignStack,
   type OrderMarker,
   type OrderMarkerKind,
+  type OrderPath,
+  type OrderStop,
   type RallyBanner,
   type SettlerBubble,
   type SettlerBubbleGfx,

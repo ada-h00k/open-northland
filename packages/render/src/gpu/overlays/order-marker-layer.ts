@@ -98,7 +98,10 @@ const LOST_DART_SCALE = 0.85;
 const LOST_ALPHA_LOW = 0.5;
 const LOST_ALPHA_HIGH = 0.9;
 
-const COLOURS: Readonly<Record<MarkerTint, { readonly fill: number; readonly outline: number }>> = {
+/** Shared with the lines between queued orders. */
+export const ORDER_COLOURS: Readonly<
+  Record<MarkerTint, { readonly fill: number; readonly outline: number }>
+> = {
   move: { fill: 0xa8e890, outline: 0x1c3a14 },
   attack: { fill: 0xe8604a, outline: 0x3a0e08 },
   lost: { fill: LOST_GOAL_COLOUR, outline: LOST_GOAL_OUTLINE },
@@ -141,7 +144,7 @@ interface MarkerNode {
 const DART = [0, 0, DART_LENGTH, -DART_HALF_SPAN, DART_NOTCH, 0, DART_LENGTH, DART_HALF_SPAN];
 
 function makeDart(kind: MarkerTint, rotation: number): Graphics {
-  const { fill, outline } = COLOURS[kind];
+  const { fill, outline } = ORDER_COLOURS[kind];
   // The shadow falls straight down the screen whichever way the dart points.
   const dx = SHADOW_OFFSET * Math.sin(rotation);
   const dy = SHADOW_OFFSET * Math.cos(rotation);
@@ -157,7 +160,7 @@ function makeDart(kind: MarkerTint, rotation: number): Graphics {
 }
 
 function makeMarker(kind: MarkerTint): MarkerNode {
-  const { fill, outline } = COLOURS[kind];
+  const { fill, outline } = ORDER_COLOURS[kind];
   const root = new Container();
   // The ring lies flat on the ground plane and squashes with it.
   const ring = new Graphics()

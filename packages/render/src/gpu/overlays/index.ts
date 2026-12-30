@@ -50,6 +50,7 @@ export {
   type OrderMarkerKind,
   OrderMarkerLayer,
 } from './order-marker-layer.js';
+export { type OrderPath, OrderPathLayer, type OrderStop } from './order-path-layer.js';
 export { type RallyBanner, RallyBannerLayer } from './rally-banner-layer.js';
 export { ShipWakeLayer } from './ship-wake-layer.js';
 export { ShotLayer } from './shot-layer.js';

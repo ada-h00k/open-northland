@@ -11,6 +11,7 @@ import type {
   LostGoalMarker,
   MapPing,
   OrderMarker,
+  OrderPath,
   RallyBanner,
   SettlerBubble,
 } from '../overlays/index.js';
@@ -123,6 +124,7 @@ export const NO_HEARTS: readonly LifeHeart[] = [];
 export const NO_STARS: readonly ExperienceStar[] = [];
 export const NO_GROUP_NUMBERS: ReadonlyMap<number, readonly string[]> = new Map();
 export const NO_RANGE_RINGS: readonly RangeRing[] = [];
+export const NO_ORDER_PATHS: readonly OrderPath[] = [];
 export const NO_ORDER_MARKERS: readonly OrderMarker[] = [];
 export const NO_MAP_PINGS: readonly MapPing[] = [];
 export const NO_RALLY_BANNERS: readonly RallyBanner[] = [];
@@ -163,6 +165,8 @@ export interface WorldFrame {
   readonly focused?: ReadonlySet<number> | undefined;
   /** Ground range circles: where a worker works, where a defence-mode building shoots (default none). */
   readonly rangeRings?: readonly RangeRing[] | undefined;
+  /** The queued orders of the selected units (default none). */
+  readonly orderPaths?: readonly OrderPath[] | undefined;
   /** The ground acknowledgements of the player's latest walk and march orders (default none). */
   readonly orderMarkers?: readonly OrderMarker[] | undefined;
   /** The map pings showing, the local player's and its allies' (default none). */

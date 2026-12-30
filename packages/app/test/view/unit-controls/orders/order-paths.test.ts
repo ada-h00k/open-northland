@@ -1,0 +1,123 @@
+import { halfCellToScreen } from '@open-northland/render';
+import { positionOfNode } from '@open-northland/sim';
+import { describe, expect, it } from 'vitest';
+import { type Ent, snapshotOf } from '../../../../../world/test/support/snapshot.js';
+import { orderPathsOf } from '../../../../src/view/unit-controls/orders/order-paths.js';
+
+const NODE_WIDTH = 200;
+const OWN_SEAT = 0;
+const OTHER_SEAT = 1;
+const DEPS = { nodeWidth: NODE_WIDTH };
+
+const node = (hx: number, hy: number): number => hy * NODE_WIDTH + hx;
+const move = (x: number, y: number) => ({ kind: 'moveUnit', x, y });
+const strike = (target: number) => ({ kind: 'attackUnit', target });
+
+/** A settler walking to `goal` with `orders` waiting behind the walk. */
+const walker = (id: number, goal: number, orders: readonly unknown[], owner = OWN_SEAT): Ent => ({
+  id,
+  components: {
+    Settler: { jobType: 1 },
+    Owner: { player: owner },
+    Position: positionOfNode(id, 0),
+    PlayerOrder: {},
+    MoveGoal: { cell: goal },
+    ...(orders.length > 0 ? { OrderQueue: { orders, owner } } : {}),
+  },
+});
+const enemy = (id: number, hx: number, hy: number): Ent => ({
+  id,
+  components: { Settler: { jobType: 1 }, Owner: { player: OTHER_SEAT }, Position: positionOfNode(hx, hy) },
+});
+
+const pathsOf = (
+  entities: readonly Ent[],
+  ids: readonly number[],
+  deps: Parameters<typeof orderPathsOf>[3] = DEPS,
+) => orderPathsOf(snapshotOf(entities), new Set(ids), OWN_SEAT, deps);
+
+describe('orderPathsOf', () => {
+  it('runs from the order under way down the queue, passing over an order without a place', () => {
+    const world = [
+      walker(1, node(20, 10), [move(40, 10), { kind: 'orderNeed', need: 'hunger' }, strike(9)]),
+      enemy(9, 60, 30),
+    ];
+    expect(pathsOf(world, [1])).toMatchObject([
+      {
+        unit: 1,
+        stops: [
+          { ...halfCellToScreen(20, 10), kind: 'move' },
+          { ...halfCellToScreen(40, 10), kind: 'move' },
+          { ...halfCellToScreen(60, 30), kind: 'attack' },
+        ],
+      },
+    ]);
+  });
+
+  it('draws nothing for a lone order or for the units of another seat', () => {
+    const world = [walker(1, node(20, 10), []), walker(2, node(20, 10), [move(40, 10)], OTHER_SEAT)];
+    expect(pathsOf(world, [1, 2])).toEqual([]);
+  });
+
+  it('gives units sent by the same clicks one path through the middle of their places', () => {
+    const world = [
+      walker(1, node(19, 10), [move(39, 10), move(39, 60)]),
+      walker(2, node(21, 10), [move(41, 10), move(41, 60)]),
+      // Already past the first point.
+      walker(3, node(40, 10), [move(40, 60)]),
+    ];
+    const paths = pathsOf(world, [1, 2, 3]);
+    expect(paths).toHaveLength(1);
+    expect(paths[0]?.stops).toEqual([
+      { ...halfCellToScreen(20, 10), kind: 'move' },
+      { ...halfCellToScreen(40, 10), kind: 'move' },
+      { ...halfCellToScreen(40, 60), kind: 'move' },
+    ]);
+  });
+
+  it('counts civilians who took no attack to the band they march with', () => {
+    const attack = { kind: 'attackMoveUnit', x: 40, y: 60 };
+    const world = [walker(1, node(19, 10), [move(39, 10)]), walker(2, node(21, 10), [move(41, 10), attack])];
+    expect(pathsOf(world, [1, 2]).map((path) => path.stops)).toEqual([
+      [
+        { ...halfCellToScreen(20, 10), kind: 'move' },
+        { ...halfCellToScreen(40, 10), kind: 'move' },
+        { ...halfCellToScreen(40, 60), kind: 'attack' },
+      ],
+    ]);
+  });
+
+  it('keeps units on different routes apart', () => {
+    const world = [walker(1, node(20, 10), [move(40, 60)]), walker(2, node(120, 10), [move(40, 60)])];
+    expect(pathsOf(world, [1, 2]).map((path) => path.unit)).toEqual([1, 2]);
+  });
+
+  it('follows a docking ship from its shore point to its queued strike', () => {
+    const ship: Ent = {
+      id: 3,
+      components: {
+        Vehicle: { task: 'docks', mooring: { hx: 20, hy: 10 }, heldGoal: null, attack: null, march: null },
+        VehicleDrive: { goal: { hx: 16, hy: 10 } },
+        Owner: { player: OWN_SEAT },
+        Position: positionOfNode(4, 4),
+        VehicleOrderQueue: {
+          orders: [
+            { kind: 'unloadPeople' },
+            { kind: 'attackWithVehicle', target: { kind: 'ground', hx: 40, hy: 10 } },
+          ],
+          owner: OWN_SEAT,
+        },
+      },
+    };
+    expect(pathsOf([ship], [3])[0]?.stops).toEqual([
+      { ...halfCellToScreen(20, 10), kind: 'move' },
+      { ...halfCellToScreen(40, 10), kind: 'attack' },
+    ]);
+  });
+
+  it('does not point at a moving target the fog hides', () => {
+    const world = [walker(1, node(20, 10), [strike(9)]), enemy(9, 60, 30)];
+    const hidden = pathsOf(world, [1], { ...DEPS, visibleTile: () => false });
+    expect(hidden[0]?.stops).toEqual([{ ...halfCellToScreen(20, 10), kind: 'move' }]);
+  });
+});

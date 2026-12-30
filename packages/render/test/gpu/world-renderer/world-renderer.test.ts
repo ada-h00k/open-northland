@@ -79,6 +79,7 @@ const SLOTS = [
   'sprites',
   'occlusionGhosts',
   'raisedOutlines',
+  'orderPaths',
   'orderMarkers',
   'constructionSigns',
   'bubbles',

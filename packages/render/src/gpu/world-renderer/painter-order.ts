@@ -29,6 +29,8 @@ export interface WorldSceneLayers {
   /** In the see-through view, the outlines of the houses and vehicles that are picked, hovered or
    *  selected: over the faded sprites that would cover them. */
   readonly raisedOutlines: Container;
+  /** The lines between queued orders: over the sprites, so a wood does not swallow them. */
+  readonly orderPaths: Container;
   /** Over the sprites: an order's acknowledgement or a refused goal must not hide behind the rock or tree
    *  it marks. */
   readonly orderMarkers: Container;
@@ -76,6 +78,7 @@ export function mountPainterOrder(world: Container, layers: WorldSceneLayers): v
     layers.sprites,
     layers.occlusionGhosts,
     layers.raisedOutlines,
+    layers.orderPaths,
     layers.orderMarkers,
     layers.constructionSigns,
     layers.bubbles,

@@ -38,6 +38,8 @@ import {
   MapPingLayer,
   type OrderMarker,
   OrderMarkerLayer,
+  type OrderPath,
+  OrderPathLayer,
   type RallyBanner,
   RallyBannerLayer,
   type SettlerBubble,
@@ -68,6 +70,7 @@ export type MarkSlots = Pick<
   | 'wakes'
   | 'templeGlow'
   | 'selection'
+  | 'orderPaths'
   | 'orderMarkers'
   | 'bones'
   | 'bloodGround'
@@ -113,6 +116,7 @@ export interface WorldMarksFrame {
   readonly flagged: ReadonlySet<number>;
   readonly focused: ReadonlySet<number>;
   readonly rangeRings: readonly RangeRing[];
+  readonly orderPaths: readonly OrderPath[];
   readonly orderMarkers: readonly OrderMarker[];
   readonly mapPings: readonly MapPing[];
   readonly rallyBanners: readonly RallyBanner[];
@@ -133,6 +137,7 @@ export class WorldMarks {
   private readonly wakes = new ShipWakeLayer();
   private readonly selection = new SelectionLayer();
   private readonly templeGlow = new TempleGlowLayer();
+  private readonly orderPaths = new OrderPathLayer();
   private readonly orderMarkers = new OrderMarkerLayer();
   private readonly mapPings: MapPingLayer;
   private readonly rallyBanners: RallyBannerLayer;
@@ -202,6 +207,7 @@ export class WorldMarks {
       wakes: this.wakes.container,
       templeGlow: this.templeGlow.container,
       selection: this.selection.container,
+      orderPaths: this.orderPaths.container,
       orderMarkers: this.orderMarkers.container,
       bones: this.effects.groundContainer,
       bloodGround: this.blood.groundContainer,
@@ -329,6 +335,7 @@ export class WorldMarks {
       frame.rangeRings,
       frame.focused,
     );
+    this.orderPaths.draw(frame.orderPaths, drawn, elevation, frame.zoom, viewport);
     this.orderMarkers.draw(frame.orderMarkers, frame.lostGoals, frame.lostGoalPulse, elevation, viewport);
     this.mapPings.draw(frame.mapPings, elevation, viewport);
     this.rallyBanners.draw(frame.rallyBanners, elevation, viewport, frame.clothSeconds);
@@ -404,6 +411,7 @@ export class WorldMarks {
     this.wakes.destroy();
     this.templeGlow.destroy();
     this.selection.destroy();
+    this.orderPaths.destroy();
     this.orderMarkers.destroy();
     this.mapPings.destroy();
     this.rallyBanners.destroy();

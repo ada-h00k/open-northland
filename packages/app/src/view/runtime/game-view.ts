@@ -1426,7 +1426,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       centerOn: jumps.toWorld,
       drawnItems: () => renderer.drawnItems(),
       seeThrough,
-      resourceVisible: (tileX, tileY) => {
+      tileVisible: (tileX, tileY) => {
         const fog = localSeat.fogView();
         return fog === null || fogTileVisible(fog, tileX, tileY);
       },
