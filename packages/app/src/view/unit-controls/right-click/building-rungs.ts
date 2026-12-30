@@ -131,13 +131,8 @@ export function atBuilding(
   const buildings = contentLookups(ctx.content).buildings;
   const def = definitionOf(ctx, building);
   const crew = crewAmong(ctx, units, building);
-  // A builder takes no post at a vehicle yard either: its hauler slots would make him a carrier there.
-  const yard = entity !== undefined && isVehicleYard(entity, buildings);
   const rest = units.filter(
-    (target) =>
-      !crew.includes(target) &&
-      takesBuilding(ctx, entityById(snapshot, target.ref)) &&
-      !(yard && isBuilder(ctx, target)),
+    (target) => !crew.includes(target) && takesBuilding(ctx, entityById(snapshot, target.ref)),
   );
   if (def !== undefined && systems.isSchoolType(def))
     return { kind: 'school', building, crew, learners: rest };

@@ -31,7 +31,6 @@ const VEHICLE_YARD = ((): number => {
   if (yard === undefined) throw new Error('the sandbox has no vehicle yard');
   return yard.typeId;
 })();
-const YARD_CARRIERS = 3;
 const BUILDING = 100;
 const SITE = 101;
 const TILE = { col: 6, row: 8 };
@@ -114,24 +113,17 @@ describe('the building rungs', () => {
     expect(crewOf('standing')).toEqual([]);
   });
 
-  it('give a builder neither the crew nor a post at a vehicle yard, and walk him there under Shift', () => {
-    const [builder] = units(1);
-    if (builder === undefined) throw new Error('setup: one builder');
-    // Real content's yards carry `logicworker 24 3`, a hauler post a builder would fall through to.
-    const content = {
-      ...CONTENT,
-      buildings: CONTENT.buildings.map((row) =>
-        row.typeId === VEHICLE_YARD
-          ? { ...row, workers: [{ jobType: JOB_CARRIER, count: YARD_CARRIERS }] }
-          : row,
-      ),
-    };
-    const ctx = {
-      snapshot: snapshotOf([settler(builder.ref, JOB_BUILDER), building(VEHICLE_YARD, 'foundation')]),
-      content,
-    };
-    expect(atBuilding(ctx, [builder], BUILDING)).toMatchObject({ kind: 'building', crew: [], workers: [] });
-    expect(queueAtBuilding(ctx, [builder], BUILDING, TILE)).toMatchObject({ crew: [], walkers: [builder] });
+  it('give a builder and a porter neither the crew nor a post at a vehicle yard, and walk them there under Shift', () => {
+    const [builder, porter] = units(2);
+    if (builder === undefined || porter === undefined) throw new Error('setup: two settlers');
+    const ctx = contextOf([
+      settler(builder.ref, JOB_BUILDER),
+      settler(porter.ref, JOB_CARRIER),
+      building(VEHICLE_YARD, 'foundation'),
+    ]);
+    const sent = [builder, porter];
+    expect(atBuilding(ctx, sent, BUILDING)).toMatchObject({ kind: 'building', crew: [], workers: [] });
+    expect(queueAtBuilding(ctx, sent, BUILDING, TILE)).toMatchObject({ crew: [], walkers: sent });
   });
 
   it('house the rest at a home, drill them at a barracks and offer them the lessons at a school', () => {

@@ -115,6 +115,7 @@ describe.runIf(hasRealIr())('real IR invariants', () => {
         yard.vehicleType !== undefined && vehicleTypes.has(yard.vehicleType),
         `${yard.id} spawns no vehicle`,
       ).toBe(true);
+      expect(yard.workers, `${yard.id} posts workers of its own`).toEqual([]);
       const goods = goodsByYard.get(yard.typeId) ?? [];
       expect(
         goods.map((g) => g.id),
