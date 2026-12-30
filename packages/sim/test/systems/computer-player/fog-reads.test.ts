@@ -222,6 +222,16 @@ describe('the army a seat reckons with', () => {
     expect(lookedAt).toBeLessThan(seen);
     expect(reckoned('medium', later, true)?.men).toBe(FIGHTERS);
   });
+
+  it('has nobody in a slot no player started in', () => {
+    const sim = fogSim(STOCK_TYPE);
+    spawnOwn(sim, SPEARMAN, 1);
+    spawnOwn(sim, CIVILIAN, CIVILIANS);
+    const ctx = { ...fogCtx(sim, fogOfWar(sim)), tick: PEACE_END };
+    expect(reckonedArmy(sim.world, ctx, SEAT, OTHER)).not.toBeNull();
+    expect(reckonedArmy(sim.world, ctx, SEAT, SEAT + 1)).toBeNull();
+    expect(strongestBelievedEnemy(sim.world, ctx, SEAT)).toEqual(reckonedArmy(sim.world, ctx, SEAT, OTHER));
+  });
 });
 
 function armyPoints(sim: Simulation, ctx: SystemContext): number {

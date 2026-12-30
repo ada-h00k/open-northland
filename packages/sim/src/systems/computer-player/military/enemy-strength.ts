@@ -2,6 +2,7 @@ import {
   diplomacyStance,
   isScriptedEconomySeat,
   MAX_PLAYERS,
+  mapBriefOf,
   NEVER_SEEN,
   Position,
   seatPeaceEndTick,
@@ -87,15 +88,18 @@ export function reckonedArmy(
 ): ArmyPoints | null {
   if (!fogHides(ctx.fog)) return armyPointsOf(world, ctx, owner, COUNTED_ONCE, NEVER_POSTED);
   const known = knownArmy(world, ctx, seat, owner, COUNTED_ONCE);
-  if (usual === null) return known;
-  // A map's own seat trains no army as the match goes on: what was seen of it is what it has.
-  if (known !== null && isScriptedEconomySeat(world, owner)) return known;
+  // A slot nobody started in trains no army, and neither does a map's own seat as the match goes on.
+  if (usual === null || !startedOnMap(world, owner) || isScriptedEconomySeat(world, owner)) return known;
   const { men, points } = known ?? NO_ARMY;
   const pct = unseenPct(world, ctx, seat, owner);
   return {
     men: men + Math.ceil((Math.max(0, usual.men - men) * pct) / PERCENT),
     points: points + Math.ceil((Math.max(0, usual.points - points) * pct) / PERCENT),
   };
+}
+
+function startedOnMap(world: World, player: number): boolean {
+  return mapBriefOf(world)?.seats.some((start) => start.player === player) ?? false;
 }
 
 /** The soldiers a seat has as the peace ends and how many more every ten minutes on (measured on hard seats of four
