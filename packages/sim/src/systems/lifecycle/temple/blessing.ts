@@ -22,6 +22,7 @@ import {
   setStockAmount,
   TempleFire,
 } from '../../../components/index.js';
+import { ONE } from '../../../core/fixed.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, nodeOfPosition, rowReachLeft, rowReachRight } from '../../../nav/halfcell.js';
@@ -33,13 +34,15 @@ import { grantPartialWork, tradeExperiencePercent, type WorkShare } from '../../
 import { isFighter, isMonster, isPriestJob, personJobOf } from '../../readviews/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
 import { carriesNeeds } from '../needs/drain-class.js';
+import { needLevel } from '../needs/levels.js';
 import { applyNeedUnits, NEED_SATED_THRESHOLD } from '../needs/scale.js';
 import { finishedTemples } from './finished.js';
 import { doesPriestTask } from './rites.js';
 
 // The priests' blessing. Our own rule (owner ruling), not the original's: a priest of a player's or a
 // computer player's temple takes its oil, walks to the soldiers around and heals a group at a time, a little
-// every second he kneels among them. A map-scripted seat keeps the original's aura instead (`aura.ts`).
+// every second he kneels among them. It never heals the starving, whom it would keep alive on oil without food
+// (owner ruling). A map-scripted seat keeps the original's aura instead (`aura.ts`).
 
 /** Map points (hex distance) from the temple's anchor its priests look for soldiers: the aura's reach. */
 export const BLESSING_SEARCH_RANGE = 50;
@@ -139,7 +142,18 @@ function blesses(world: World, player: number, other: number | undefined): boole
   return other !== undefined && (other === player || alliedPlayers(world, player, other));
 }
 
-/** Whether a blessing is for `e`, a soldier or a hero in the open, out of a fight. */
+/** Whether hunger costs `e` hitpoints now, so no blessing heals him: his Energy is spent. */
+function starves(world: World, ctx: SystemContext, e: Entity): boolean {
+  const needs = world.tryGet(e, SettlerNeeds);
+  return (
+    needs !== undefined &&
+    needLevel(needs, 'hunger', ctx.tick) === ONE &&
+    needsEnabled(world) &&
+    carriesNeeds(world, ctx.content, e)
+  );
+}
+
+/** Whether a blessing is for `e`, a soldier or a hero in the open, out of a fight and not starving. */
 function isSought(world: World, ctx: SystemContext, e: Entity): boolean {
   return (
     isFighter(world, ctx.content, e) &&
@@ -147,7 +161,8 @@ function isSought(world: World, ctx: SystemContext, e: Entity): boolean {
     !world.has(e, Engagement) &&
     !world.has(e, Garrison) &&
     !world.has(e, Resting) &&
-    !isAboardVehicle(world, e)
+    !isAboardVehicle(world, e) &&
+    !starves(world, ctx, e)
   );
 }
 
@@ -387,7 +402,7 @@ function* peopleWithin(world: World, here: HalfCellNode, range: number): Generat
 /**
  * One share of the blessing `priest` kneels at: every person of his player and its allies within
  * {@link blessingRadiusOf} him heals a little past the max and gains some religion, civilians among them (owner
- * ruling), and his oil pays for the hitpoints. A share that costs more than he holds is still given whole; the
+ * ruling), the starving the religion alone, and his oil pays for the hitpoints. A share that costs more than he holds is still given whole; the
  * next unit makes it up. Two priests in reach of a man heal him twice. The first share of a clip `shows`.
  */
 export function shareBlessing(world: World, ctx: SystemContext, priest: Entity, shows: boolean): void {
@@ -398,7 +413,7 @@ export function shareBlessing(world: World, ctx: SystemContext, priest: Entity, 
   let spent = 0;
   for (const e of peopleWithin(world, nodeOf(world, priest), radius)) {
     if (isMonster(world, e) || !blesses(world, player, ownerOf(world, e))) continue;
-    const healed = bless(world, ctx, e, hitpoints, BLESSING_PIETY_UNITS);
+    const healed = bless(world, ctx, e, starves(world, ctx, e) ? 0 : hitpoints, BLESSING_PIETY_UNITS);
     if (healed <= 0) continue;
     spent += healed;
     if (shows) ctx.events.emit({ kind: 'blessed', entity: e, priest, radius });

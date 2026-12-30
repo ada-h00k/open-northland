@@ -721,7 +721,7 @@ export const WORLD: ArticleGroup = {
           h: 'Der Segen der Priester',
         },
         {
-          p: 'Im Tempel arbeiten {{blessing.priests}} [[job:priest|Priester]] und ein [[job:carrier|Träger]]. Ein Priester nimmt [[good:holy_oil|Öl]] und geht zu den Soldaten. Solange er bei ihnen kniet, steigt ihre Gesundheit und die der Zivilisten daneben. An Kämpfenden und an Leuten in Gebäuden und auf Schiffen geht er vorbei.',
+          p: 'Im Tempel arbeiten {{blessing.priests}} [[job:priest|Priester]] und ein [[job:carrier|Träger]]. Ein Priester nimmt [[good:holy_oil|Öl]] und geht zu den Soldaten. Solange er bei ihnen kniet, steigt ihre Gesundheit und die der Zivilisten daneben. An Kämpfenden und an Leuten in Gebäuden und auf Schiffen geht er vorbei. Ausgehungerte heilt er nicht: Bei 0% Energie hilft nur Essen.',
         },
         {
           table: {

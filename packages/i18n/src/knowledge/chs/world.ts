@@ -642,7 +642,7 @@ export const WORLD: ArticleGroup = {
           h: '祭司的赐福',
         },
         {
-          p: '神庙里有{{blessing.priests}}名[[job:priest|祭司]]和一名[[job:carrier|搬运工]]工作。祭司取[[good:holy_oil|油]]后走到士兵身边。他跪在他们中间时，士兵和旁边平民的生命值都会上升。他不会去找正在战斗的人，也不会去找在建筑里或船上的人。',
+          p: '神庙里有{{blessing.priests}}名[[job:priest|祭司]]和一名[[job:carrier|搬运工]]工作。祭司取[[good:holy_oil|油]]后走到士兵身边。他跪在他们中间时，士兵和旁边平民的生命值都会上升。他不会去找正在战斗的人，也不会去找在建筑里或船上的人。他不能治疗挨饿的人：体力为0%时，只有食物有用。',
         },
         {
           table: {

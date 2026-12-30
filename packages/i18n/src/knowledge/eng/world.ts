@@ -701,7 +701,7 @@ export const WORLD: ArticleGroup = {
           h: "The Priests' blessing",
         },
         {
-          p: '{{blessing.priests}} [[job:priest|Priests]] and a [[job:carrier|Carrier]] work in the Temple. A Priest takes [[good:holy_oil|Oil]] and walks up to the soldiers. While the Priest kneels among them their health rises, and that of the civilians standing nearby too. He passes by people in a fight, in buildings and aboard ships.',
+          p: "{{blessing.priests}} [[job:priest|Priests]] and a [[job:carrier|Carrier]] work in the Temple. A Priest takes [[good:holy_oil|Oil]] and walks up to the soldiers. While the Priest kneels among them their health rises, and that of the civilians standing nearby too. He passes by people in a fight, in buildings and aboard ships. He can't heal the starving: at 0% Energy only food helps.",
         },
         {
           table: {

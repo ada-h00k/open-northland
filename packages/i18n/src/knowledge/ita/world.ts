@@ -729,7 +729,7 @@ export const WORLD: ArticleGroup = {
           h: 'La benedizione dei sacerdoti',
         },
         {
-          p: "Nel tempio lavorano {{blessing.priests}} [[job:priest|sacerdoti]] e un [[job:carrier|trasportatore]]. Un sacerdote prende l'[[good:holy_oil|olio]] e raggiunge i soldati. Finché resta in ginocchio tra loro, sale la loro salute e quella dei civili vicini. Salta chi combatte, chi è negli edifici e chi è a bordo delle navi.",
+          p: "Nel tempio lavorano {{blessing.priests}} [[job:priest|sacerdoti]] e un [[job:carrier|trasportatore]]. Un sacerdote prende l'[[good:holy_oil|olio]] e raggiunge i soldati. Finché resta in ginocchio tra loro, sale la loro salute e quella dei civili vicini. Salta chi combatte, chi è negli edifici e chi è a bordo delle navi. Non guarisce chi muore di fame: con l'Energia allo 0% aiuta solo il cibo.",
         },
         {
           table: {

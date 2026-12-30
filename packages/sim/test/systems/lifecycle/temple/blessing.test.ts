@@ -25,11 +25,12 @@ import {
   setNeedsEnabled,
   setStockAmount,
 } from '../../../../src/components/index.js';
-import { ONE } from '../../../../src/core/fixed.js';
+import { ONE, ZERO } from '../../../../src/core/fixed.js';
 import { TICKS_PER_SECOND } from '../../../../src/core/loop.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { type ScriptLandscapeType, Simulation, type TerrainMap } from '../../../../src/index.js';
 import { positionOfNode } from '../../../../src/nav/halfcell.js';
+import { mutNeeds, STARVATION_HITPOINTS_PER_TICK } from '../../../../src/systems/lifecycle/needs/index.js';
 import {
   BLESSING_BEAT_TICKS,
   BLESSING_HITPOINTS,
@@ -383,6 +384,32 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     for (let i = 0; i < 3 * TICKS_PER_SECOND; i++) sim.step();
     expect(sim.world.has(priest, BlessingOil)).toBe(false);
     expect(oilIn(sim, temple)).toBe(1);
+  });
+
+  it('heals the fed soldier and not the starving one beside him', () => {
+    const sim = fresh();
+    priestOf(sim, templeWith(sim, 1));
+    const fed = personAt(sim, SOLDIER, NEAR.hx, NEAR.hy);
+    const starving = personAt(sim, SOLDIER, NEAR.hx + 1, NEAR.hy);
+    setNeedsEnabled(sim.world, true);
+    mutNeeds(sim.world, starving, sim.tick).hunger = ONE;
+    const from = sim.tick;
+
+    expect(runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, fed) === CEILING)).not.toBeNull();
+    expect(hp(sim, starving)).toBe(HUMAN_HITPOINTS - STARVATION_HITPOINTS_PER_TICK * (sim.tick - from));
+  });
+
+  it('walks to no starving soldier, and blesses him once he has eaten', () => {
+    const sim = fresh();
+    const priest = priestOf(sim, templeWith(sim, 1));
+    const soldier = personAt(sim, SOLDIER, NEAR.hx, NEAR.hy);
+    setNeedsEnabled(sim.world, true);
+    mutNeeds(sim.world, soldier, sim.tick).hunger = ONE;
+    for (let i = 0; i < 5 * TICKS_PER_SECOND; i++) sim.step();
+    expect(sim.world.has(priest, BlessingOil)).toBe(false);
+
+    mutNeeds(sim.world, soldier, sim.tick).hunger = ZERO;
+    expect(runUntil(sim, ONE_BLESSING_SECONDS, () => hp(sim, soldier) === CEILING)).not.toBeNull();
   });
 
   it('leaves a man alone while he fights, and blesses him after', () => {

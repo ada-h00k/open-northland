@@ -698,7 +698,7 @@ export const WORLD: ArticleGroup = {
           h: 'Błogosławieństwo Kapłanów',
         },
         {
-          p: 'W Świątyni pracuje {{blessing.priests}} [[job:priest|Kapłanów]] i [[job:carrier|Tragarz]]. Kapłan bierze [[good:holy_oil|Oliwę]] i podchodzi do żołnierzy. Dopóki klęczy między nimi, rośnie zdrowie ich i stojących obok cywilów. Omija walczących oraz ludzi w budynkach i na statkach.',
+          p: 'W Świątyni pracuje {{blessing.priests}} [[job:priest|Kapłanów]] i [[job:carrier|Tragarz]]. Kapłan bierze [[good:holy_oil|Oliwę]] i podchodzi do żołnierzy. Dopóki klęczy między nimi, rośnie zdrowie ich i stojących obok cywilów. Omija walczących oraz ludzi w budynkach i na statkach. Nie leczy wygłodzonych: przy Energii 0% pomoże tylko jedzenie.',
         },
         {
           table: {
