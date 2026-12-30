@@ -11,21 +11,14 @@ import { type Fixed, fx, ONE } from '../../../core/fixed.js';
 export const NEED_RESERVE_UNITS = 10000;
 
 /**
- * Reserve units a settler's hunger, rest and company bars lose per tick on their own. Source basis:
- * observation of the running original, where an idle bar loses 10% per 80 s at 1x - one unit per 12 Hz
- * tick. The fixed-point quantum truncates a little under that, so the modelled bar outlasts the observed
- * one by about a tenth.
+ * The percent of a bar a game minute takes, standing and walking alike. Our balance: an army that stands idle
+ * still costs food, and a fighter eats as a civilian does, or changing his trade between fights would save
+ * it. The original drains each bar at one unit a tick, 7.2%.
  */
-export const NEED_DRAIN_UNITS_PER_TICK = 1;
+export const NEED_DRAIN_PCT_PER_MINUTE = { hunger: 10, fatigue: 7, enjoyment: 10 } as const;
 
-/** Reserve units hunger and fatigue each lose per hundred ticks of walking, on top of the drain over
- *  time, whoever walks and whatever he carries. Our rule. */
-export const WALK_DRAIN_UNITS_PER_HUNDRED_TICKS = 20;
-export const HUNDRED_TICKS = 100;
-/** The company bar falls at this ratio of the body bars' drain: three halves. Our rule, so that going
- *  without company costs a settlement working time a company draught can win back. */
-export const COMPANY_DRAIN_NUMERATOR = 3;
-export const COMPANY_DRAIN_DENOMINATOR = 2;
+/** A bar the passing time drains. */
+export type DrainedBar = keyof typeof NEED_DRAIN_PCT_PER_MINUTE;
 
 /**
  * The three levels the drives read off the reserve, below the maximum. Original behavior: a settler

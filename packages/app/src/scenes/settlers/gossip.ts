@@ -36,8 +36,10 @@ const LONELY_WHOLE: Fixed = ONE;
 /** Five percent of a bar under the seek threshold, so the woodcutter works for the run's first minute
  *  and crosses it with time left to walk over and chat. */
 const ALMOST_LONELY: Fixed = fx.sub(systems.NEED_DRIVE_THRESHOLD, fx.div(ONE, fx.fromInt(20)));
-/** Over the eat and sleep thresholds. */
-const PRESSING: Fixed = fx.div(fx.fromInt(19), fx.fromInt(20));
+/** Over the sleep threshold. */
+const SLEEPY: Fixed = fx.div(fx.fromInt(19), fx.fromInt(20));
+/** Just over the eat threshold, so one berry keeps the forager off it to the end of the run. */
+const HUNGRY: Fixed = fx.div(fx.fromInt(82), fx.fromInt(100));
 /** End-of-run bound proving a settler chatted: without a chat the bar would sit pinned at ONE, and one
  *  chat lifts it out of the drive band for the rest of the run. */
 const REFILLED: Fixed = systems.NEED_DRIVE_THRESHOLD;
@@ -77,8 +79,8 @@ function build(sim: Simulation): void {
   spawnActor(sim, CIVILIAN.woman, WOMAN.x, WOMAN.y, { enjoyment: fx.div(ONE, fx.fromInt(2)) });
 
   placeSandboxBerryBush(sim, BUSH.x, BUSH.y);
-  spawnActor(sim, JOB_CIVILIST, HUNGRY_SPOT.x, HUNGRY_SPOT.y, { hunger: PRESSING });
-  spawnActor(sim, JOB_CIVILIST, SLEEPY_SPOT.x, SLEEPY_SPOT.y, { fatigue: PRESSING });
+  spawnActor(sim, JOB_CIVILIST, HUNGRY_SPOT.x, HUNGRY_SPOT.y, { hunger: HUNGRY });
+  spawnActor(sim, JOB_CIVILIST, SLEEPY_SPOT.x, SLEEPY_SPOT.y, { fatigue: SLEEPY });
 }
 
 /** The need levels of every settler played as `who`: a woman as hers, not the civilian's. */

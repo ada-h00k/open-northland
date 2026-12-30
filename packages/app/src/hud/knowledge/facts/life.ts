@@ -1,24 +1,15 @@
-import { ATTACK_ATOMIC, WHEAT_HARVEST_ATOMIC } from '@open-northland/content/catalog/atomics';
+import { ATTACK_ATOMIC } from '@open-northland/content/catalog/atomics';
 import { CIVILIZATIONS } from '@open-northland/content/catalog/civilizations';
 import {
   JOB_BAKER,
   JOB_CIVILIST,
-  JOB_FARMER,
   JOB_PRIEST,
-  JOB_SMITH,
   JOB_SOLDIER_SWORD,
   JOB_SOLDIER_UNARMED,
   JOB_WOMAN,
 } from '@open-northland/content/catalog/jobs';
-import { type LodgingWear, ROAD_RESISTANCE } from '@open-northland/data';
-import {
-  components,
-  DEFAULT_NODE_ROUGHNESS,
-  ONE,
-  systems,
-  TICKS_PER_MINUTE,
-  TICKS_PER_SECOND,
-} from '@open-northland/sim';
+import type { LodgingWear } from '@open-northland/data';
+import { components, systems, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { CRITICAL_CHANCE_PCT, HUMAN_HITPOINTS, STRENGTH_PCT } from '../combat.js';
 import {
@@ -44,42 +35,53 @@ import {
 
 const PER_MILLE = 1000;
 
-/** The walk the needs article states a barefoot Energy cost over: a step alone costs a hundredth of a percent. */
-const BAREFOOT_SAMPLE_STEPS = 1000;
+const DRAIN = systems.NEED_DRAIN_PCT_PER_MINUTE;
+const TENTHS = 10;
 
-/** Percent of a bar the drain of time takes in a minute. */
-const timeDrainPerMinutePct = PERCENT / minutes(ONE / systems.DRAIN_RISE);
+const { HUNGER, REST } = systems.ATOMIC_EVENT_CHANNEL;
 
-/** Percent of Energy a minute of `tribe`'s `jobType` clip for `atomicId` takes: its food events over its
- *  length. Its rest events take as much of Stamina. */
+/** Percent of Energy, or of the bar `channel` names, a minute of `tribe`'s `jobType` clip for `atomicId`
+ *  takes on top of the time: its events over its length. */
 export function workDrainPerMinutePct(
   base: KnowledgeBase,
   atomicId: number | undefined,
   jobType: number,
   tribe?: number,
+  channel: number = HUNGER,
 ): FactValue {
   const clip = atomicId === undefined ? undefined : clipOf(base, atomicId, jobType, tribe);
   if (clip === undefined || clip.length <= 0) return undefined;
   // A drain only: a clip without food events reads 0, never -0.
-  const units = Math.max(
-    0,
-    -systems.atomicEventChannelDelta(base.content, clip.name, systems.ATOMIC_EVENT_CHANNEL.HUNGER),
-  );
+  const units = Math.max(0, -systems.atomicEventChannelDelta(base.content, clip.name, channel));
   return (needPct(units) * TICKS_PER_MINUTE) / clip.length;
 }
 
 /** What a minute of sword fighting takes, at the rate of the nations whose clips set it; a nation with a
  *  lighter clip is the article's exception. */
-export function combatDrainPerMinutePct(base: KnowledgeBase): FactValue {
+export function combatDrainPerMinutePct(base: KnowledgeBase, channel: number = HUNGER): FactValue {
   const rates = CIVILIZATIONS.flatMap(
-    (tribe) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe) ?? [],
+    (tribe) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe, channel) ?? [],
   );
   return rates.length === 0 ? undefined : Math.max(...rates);
 }
 
-/** {@link workDrainPerMinutePct} for the clip `jobType` makes `good` with. */
-const craftDrainPerMinutePct = (base: KnowledgeBase, good: string, jobType: number): FactValue =>
-  workDrainPerMinutePct(base, base.content.goods.find((row) => row.id === good)?.atomics.produce, jobType);
+/** What a minute at work takes of `channel`, the time's `timePct` included. Every trade's clip drains at
+ *  one rate, so the baker's stands for all. */
+const workPct =
+  (channel: number, timePct: number): FactReader =>
+  (base) => {
+    const bread = base.content.goods.find((row) => row.id === 'bread')?.atomics.produce;
+    const own = workDrainPerMinutePct(base, bread, JOB_BAKER, undefined, channel);
+    return own === undefined ? undefined : own + timePct;
+  };
+
+/** What a minute of fighting takes of `channel`, the time's `timePct` included. */
+const combatPct =
+  (channel: number, timePct: number): FactReader =>
+  (base) => {
+    const own = combatDrainPerMinutePct(base, channel);
+    return own === undefined ? undefined : own + timePct;
+  };
 
 const homeWare = (base: KnowledgeBase, good: string) => base.goodById.get(good)?.homeQuality ?? undefined;
 
@@ -139,26 +141,20 @@ export const NEED_FACTS: Readonly<Record<string, Fact>> = {
   'need.satedPct': whole(needPct(systems.NEED_SATED_UNITS)),
   'need.overfillPct': whole(needPct(systems.NEED_RESERVE_UNITS + systems.NEED_OVERFILL_UNITS)),
   'need.startMinPct': whole(needPct(systems.NEED_RESERVE_UNITS - systems.NEED_INIT_SPREAD_UNITS)),
-  'need.drainMinutes': whole(minutes(ONE / systems.DRAIN_RISE)),
-  'need.minutePct': oneDecimal(timeDrainPerMinutePct),
-  'need.walkMinutePct': oneDecimal(
-    (needPct(systems.WALK_DRAIN_UNITS_PER_HUNDRED_TICKS) * TICKS_PER_MINUTE) / systems.HUNDRED_TICKS,
-  ),
-  'work.simplePct': oneDecimal((base) => workDrainPerMinutePct(base, WHEAT_HARVEST_ATOMIC, JOB_FARMER)),
-  'work.craftPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'bread', JOB_BAKER)),
-  'work.advancedPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'sword_short', JOB_SMITH)),
-  'work.masterPct': oneDecimal((base) => craftDrainPerMinutePct(base, 'armor_plate', JOB_SMITH)),
-  'work.combatPct': oneDecimal(combatDrainPerMinutePct),
-  'need.companyDrainMinutes': whole(
-    minutes(
-      (ONE * systems.COMPANY_DRAIN_DENOMINATOR) / (systems.DRAIN_RISE * systems.COMPANY_DRAIN_NUMERATOR),
-    ),
-  ),
+  'need.energyMinutePct': whole(DRAIN.hunger),
+  'need.staminaMinutePct': whole(DRAIN.fatigue),
+  'need.companyMinutePct': whole(DRAIN.enjoyment),
+  'work.energyPct': whole(workPct(HUNGER, DRAIN.hunger)),
+  'work.staminaPct': whole(workPct(REST, DRAIN.fatigue)),
+  'combat.energyPct': whole(combatPct(HUNGER, DRAIN.hunger)),
+  'combat.staminaPct': whole(combatPct(REST, DRAIN.fatigue)),
   'need.companyDrinkPct': whole(needPct(systems.COMPANY_DRINK_UNITS)),
-  'need.barefootSampleSteps': whole(BAREFOOT_SAMPLE_STEPS),
-  'need.barefootRoadPct': whole(needPct(ROAD_RESISTANCE * BAREFOOT_SAMPLE_STEPS)),
-  'need.barefootLandPct': whole(needPct(DEFAULT_NODE_ROUGHNESS * BAREFOOT_SAMPLE_STEPS)),
-  'need.barefootMaxPct': whole(needPct(systems.ROUGHNESS_MAX_ON_MAPS * BAREFOOT_SAMPLE_STEPS)),
+  ...Object.fromEntries(
+    Object.entries(systems.BAREFOOT_DRAIN_TENTHS_PER_MINUTE).flatMap(([ground, { empty, laden }]) => [
+      [`barefoot.${ground}Pct`, oneDecimal(empty / TENTHS)],
+      [`barefoot.${ground}LadenPct`, oneDecimal(laden / TENTHS)],
+    ]),
+  ),
   'fatigue.tiredAttackPct': whole(components.TIRED_ATTACK_DRAG_PCT),
   'fatigue.spentAttackPct': whole(components.SPENT_ATTACK_DRAG_PCT),
   'fatigue.tiredAimPct': whole(systems.TIRED_AIM_MALUS_PCT),

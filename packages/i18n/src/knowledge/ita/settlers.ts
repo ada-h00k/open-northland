@@ -20,21 +20,21 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               [
                 'Energia',
-                '100% in {{need.drainMinutes}} min',
-                'sì, secondo il lavoro',
+                '{{need.energyMinutePct}}% al minuto',
+                'sì',
                 '[[article:food|un pasto]]',
                 '[[article:health|muore dopo {{health.starveTime}}]]',
               ],
               [
                 'Resistenza',
-                '100% in {{need.drainMinutes}} min',
-                'sì, secondo il lavoro',
+                '{{need.staminaMinutePct}}% al minuto',
+                'sì',
                 'il sonno',
                 'attacchi più lenti del {{fatigue.spentAttackPct}}% e probabilità di un tiro preciso più bassa di {{fatigue.spentAimPct}} punti percentuali; il passo rallenta già dal {{need.drivePct}}%',
               ],
               [
                 'Socialità',
-                '100% in {{need.companyDrainMinutes}} min',
+                '{{need.companyMinutePct}}% al minuto',
                 'no',
                 'la conversazione',
                 'nessuna penalità',
@@ -47,53 +47,31 @@ export const SETTLERS: ArticleGroup = {
                 'non fabbrica armi né armature',
               ],
             ],
-            foot: 'A inizio mappa ogni barra è casuale, {{need.startMinPct}}-100%. Camminare costa a energia e resistenza il {{need.walkMinutePct}}% al minuto oltre al calo col tempo, chiunque cammini e qualunque cosa porti. Senza [[good:shoes|Scarpe]], {{need.barefootSampleSteps}} passi costano il {{need.barefootRoadPct}}% di energia su strada, il {{need.barefootLandPct}}% su terreno aperto e fino al {{need.barefootMaxPct}}% sul terreno più difficile, il doppio sotto carico.',
+            foot: 'A inizio mappa ogni barra è casuale, {{need.startMinPct}}-100%.',
           },
         },
         {
-          h: 'Lavoro',
+          h: 'Lavoro, cammino e combattimento',
         },
         {
           table: {
-            head: ['Lavoro', 'Per esempio', 'Per minuto di lavoro'],
+            head: ['Che cosa fa', 'Energia al minuto', 'Resistenza al minuto'],
             rows: [
+              ['Sta fermo o cammina', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Lavora, uguale in ogni mestiere', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
               [
-                'Semplice: raccolta, agricoltura, erbe, pesca, caccia, acqua e miele, allevamento, giullare',
-                '[[good:wheat|Mietitura]]',
-                '{{work.simplePct}}%',
-              ],
-              [
-                'Artigianato: costruzione, mulino, panetteria, birreria, ceramica, scalpellino, falegnameria, scarpe e tuniche, salsicce, olio',
-                '[[good:bread|Pane]]',
-                '{{work.craftPct}}%',
-              ],
-              [
-                'Avanzato: attrezzi e lance di ferro, spada corta, arco corto, armatura di cuoio, monete, guarigione e benedizione',
-                '[[good:sword_short|Spada corta]]',
-                '{{work.advancedPct}}%',
-              ],
-              [
-                'Da maestro: spada lunga, cotta di maglia, armatura a piastre, arco lungo, catapulta, pozioni, amuleti',
-                '[[good:armor_plate|Armatura a piastre]]',
-                '{{work.masterPct}}%',
-              ],
-              [
-                'Combattimento: ogni colpo e tiro, chiunque colpisca e con qualsiasi arma, anche il tiro del cacciatore',
-                'Un colpo',
-                '{{work.combatPct}}%',
+                'Combatte: ogni colpo e tiro, anche il tiro del cacciatore',
+                '{{combat.energyPct}}%',
+                '{{combat.staminaPct}}%',
               ],
             ],
-            num: [2],
-            foot: 'Energia e Resistenza perdono entrambe tanto, oltre al calo col tempo ({{need.minutePct}}% al minuto).',
+            num: [1, 2],
+            foot: 'È la perdita intera, compreso il calo col tempo. Un carico non aggiunge nulla finché il colono porta le [[good:shoes|Scarpe]]. Scalzo perde più energia al minuto: il {{barefoot.roadPct}}% su strada, il {{barefoot.landPct}}% su terreno normale e il {{barefoot.roughPct}}% su sabbia, montagne e neve, e sotto carico il {{barefoot.roadLadenPct}}%, il {{barefoot.landLadenPct}}% e il {{barefoot.roughLadenPct}}%.',
           },
         },
         {
-          p: 'Ai [[tribe:1|Vichinghi]] il combattimento costa solo il {{nation.viking.combatPct}}% al minuto. Il tiro del cacciatore costa loro quanto agli altri.',
+          p: 'Ai [[tribe:1|Vichinghi]] il combattimento non costa nulla oltre al calo col tempo: perdono il {{nation.viking.combatPct}}% di energia al minuto. Il tiro del cacciatore costa loro quanto agli altri.',
           when: 'nation.viking.combatPct',
-        },
-        {
-          p: 'Un soldato saraceno in marcia perde solo il {{nation.saracen.soldierWalkDrainPct}}% dell’Energia e della Resistenza che gli altri perdono col tempo e camminando: [[tribe:4|Saraceni]].',
-          when: 'nation.saracen.soldierWalkDrainPct',
         },
         {
           h: 'Soglie',

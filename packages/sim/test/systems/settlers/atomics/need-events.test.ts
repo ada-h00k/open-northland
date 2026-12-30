@@ -122,14 +122,14 @@ function residentAt(
 }
 
 describe('atomic need events - away from home', () => {
-  it('halves the rest a work swing costs a trade that goes home, but not its food', () => {
+  it('costs a work swing what its clip says of rest and food', () => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(3, 1) });
     const settler = needsSettlerAt(sim, 0, 0, {});
 
     playClip(sim, settler, CHOP_ATOMIC, CHOP_CLIP_TICKS);
 
     const s = needsOf(sim, settler);
-    expect(s.fatigue).toBe(needBar(Math.trunc(SWING_DRAIN / 2)));
+    expect(s.fatigue).toBe(needBar(SWING_DRAIN));
     expect(s.hunger).toBe(needBar(SWING_DRAIN));
   });
 

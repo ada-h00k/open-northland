@@ -1,7 +1,7 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
 import type { Fixed, Simulation } from '@open-northland/sim';
-import { components, fx, systems } from '@open-northland/sim';
+import { components, fx, systems, TICKS_PER_MINUTE } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
   ARMED,
@@ -33,10 +33,10 @@ const DEFENDER_HEALTH_PCT = 55;
 const PERCENT = 100;
 const RUN_TICKS = 400;
 
-/** The need level that reaches the drive level `ticks` drain passes from now; a pass drains one of the
- *  bar's reserve units. */
-function pressingIn(ticks: number): Fixed {
-  const drained = fx.div(fx.fromInt(ticks), fx.fromInt(systems.NEED_RESERVE_UNITS));
+/** The level of the bar of `need` that reaches the drive level `ticks` drain passes from now. */
+function pressingIn(need: 'hunger' | 'fatigue', ticks: number): Fixed {
+  const drainPct = systems.NEED_DRAIN_PCT_PER_MINUTE[need] * ticks;
+  const drained = fx.div(fx.fromInt(drainPct), fx.fromInt(PERCENT * TICKS_PER_MINUTE));
   return fx.sub(systems.NEED_DRIVE_THRESHOLD, drained);
 }
 
@@ -47,7 +47,7 @@ function drinkerRow(sim: Simulation, y: number, potion: string, need: 'hunger' |
     const needs = systems.mutNeeds(sim.world, e, sim.tick);
     needs.hunger = fx.fromInt(0);
     needs.fatigue = fx.fromInt(0);
-    needs[need] = pressingIn(delay + (i + 1) * SIP_GAP_TICKS);
+    needs[need] = pressingIn(need, delay + (i + 1) * SIP_GAP_TICKS);
   }
 }
 

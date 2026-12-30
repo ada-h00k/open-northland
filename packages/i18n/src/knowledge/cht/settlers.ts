@@ -20,68 +20,42 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               [
                 '體力',
-                '{{need.drainMinutes}}分鐘掉100%',
-                '是，按工作而定',
+                '每分鐘{{need.energyMinutePct}}%',
+                '是',
                 '[[article:food|進餐]]',
                 '[[article:health|{{health.starveTime}}後死亡]]',
               ],
               [
                 '耐力',
-                '{{need.drainMinutes}}分鐘掉100%',
-                '是，按工作而定',
+                '每分鐘{{need.staminaMinutePct}}%',
+                '是',
                 '睡覺',
                 '攻擊慢{{fatigue.spentAttackPct}}%，射準的機率降低{{fatigue.spentAimPct}}個百分點；步子從{{need.drivePct}}%起就已變慢',
               ],
-              ['社交', '{{need.companyDrainMinutes}}分鐘掉100%', '否', '交談', '無懲罰'],
+              ['社交', '每分鐘{{need.companyMinutePct}}%', '否', '交談', '無懲罰'],
               ['信仰', '否', '僅武器和護甲', '[[article:religion|禱告]]', '不製作武器和護甲'],
             ],
-            foot: '開局時每條需求隨機為{{need.startMinPct}}-100%。走路時體力和耐力每分鐘另掉{{need.walkMinutePct}}%，在隨時間的下降之外，不論是誰在走、帶著什麼。沒有[[good:shoes|鞋子]]時，走{{need.barefootSampleSteps}}步在道路上扣{{need.barefootRoadPct}}%體力，在陸地上扣{{need.barefootLandPct}}%，在最難走的地形上最多扣{{need.barefootMaxPct}}%，負重時翻倍。',
+            foot: '開局時每條需求隨機為{{need.startMinPct}}-100%。',
           },
         },
         {
-          h: '工作',
+          h: '工作、走路與戰鬥',
         },
         {
           table: {
-            head: ['工作', '例如', '每分鐘工作'],
+            head: ['在做什麼', '體力每分鐘', '耐力每分鐘'],
             rows: [
-              [
-                '簡單：採集、耕種、草藥、捕魚、狩獵、水與蜂蜜、畜牧、弄臣',
-                '[[good:wheat|收割]]',
-                '{{work.simplePct}}%',
-              ],
-              [
-                '手藝：建造、磨坊、麵包房、釀酒、製陶、石匠、木工、鞋子與短袍、香腸、聖油',
-                '[[good:bread|麵包]]',
-                '{{work.craftPct}}%',
-              ],
-              [
-                '進階：鐵製工具與鐵矛、短劍、短弓、皮甲、錢幣、治療與祝福',
-                '[[good:sword_short|短劍]]',
-                '{{work.advancedPct}}%',
-              ],
-              [
-                '大師：長劍、鎖子甲、板甲、長弓、投石車、藥水、護符',
-                '[[good:armor_plate|板甲]]',
-                '{{work.masterPct}}%',
-              ],
-              [
-                '戰鬥：每一次攻擊和射擊，不論是誰、用什麼武器，獵人的射擊也算',
-                '一次攻擊',
-                '{{work.combatPct}}%',
-              ],
+              ['站著或走路', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['工作，各行各業都一樣', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
+              ['戰鬥：每一次攻擊和射擊，獵人的射擊也算', '{{combat.energyPct}}%', '{{combat.staminaPct}}%'],
             ],
-            num: [2],
-            foot: '體力和耐力各掉這麼多，另加隨時間的下降（每分鐘{{need.minutePct}}%）。',
+            num: [1, 2],
+            foot: '這是全部消耗，已包括隨時間的下降。穿著[[good:shoes|鞋子]]時，負重不會增加消耗。赤腳走路每分鐘多掉體力：道路上{{barefoot.roadPct}}%，普通地面{{barefoot.landPct}}%，沙地、山地和雪地{{barefoot.roughPct}}%；負重時為{{barefoot.roadLadenPct}}%、{{barefoot.landLadenPct}}%和{{barefoot.roughLadenPct}}%。',
           },
         },
         {
-          p: '戰鬥每分鐘只扣[[tribe:1|維京人]]{{nation.viking.combatPct}}%。獵人的射擊對他們的消耗和別人一樣。',
+          p: '戰鬥對[[tribe:1|維京人]]沒有額外消耗：他們戰鬥時每分鐘只掉{{nation.viking.combatPct}}%體力。獵人的射擊對他們的消耗和別人一樣。',
           when: 'nation.viking.combatPct',
-        },
-        {
-          p: '行軍中的撒拉遜士兵只損失別人隨時間和走路所失體力和耐力的{{nation.saracen.soldierWalkDrainPct}}%：[[tribe:4|撒拉遜人]]。',
-          when: 'nation.saracen.soldierWalkDrainPct',
         },
         {
           h: '閾值',

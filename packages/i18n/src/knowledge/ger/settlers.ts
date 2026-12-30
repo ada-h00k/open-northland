@@ -20,21 +20,21 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               [
                 'Energie',
-                '100% in {{need.drainMinutes}} Min.',
-                'ja, je nach Arbeit',
+                '{{need.energyMinutePct}}% pro Minute',
+                'ja',
                 '[[article:food|Mahlzeit]]',
                 '[[article:health|stirbt nach {{health.starveTime}}]]',
               ],
               [
                 'Kondition',
-                '100% in {{need.drainMinutes}} Min.',
-                'ja, je nach Arbeit',
+                '{{need.staminaMinutePct}}% pro Minute',
+                'ja',
                 'Schlaf',
                 'Angriffe {{fatigue.spentAttackPct}}% langsamer, die Chance auf einen genauen Schuss {{fatigue.spentAimPct}} Prozentpunkte geringer; der Schritt wird schon ab {{need.drivePct}}% langsamer',
               ],
               [
                 'Soziale Motivation',
-                '100% in {{need.companyDrainMinutes}} Min.',
+                '{{need.companyMinutePct}}% pro Minute',
                 'nein',
                 'Gespräch',
                 'keine Strafe',
@@ -47,53 +47,31 @@ export const SETTLERS: ArticleGroup = {
                 'stellt keine Waffen und Rüstungen her',
               ],
             ],
-            foot: 'Beim Kartenstart steht jeder Balken zufällig auf {{need.startMinPct}}-100%. Gehen kostet Energie und Kondition {{need.walkMinutePct}}% pro Minute zusätzlich zum Sinken mit der Zeit, wer auch geht und was er auch trägt. Ohne [[good:shoes|Schuhe]] kosten {{need.barefootSampleSteps}} Schritte {{need.barefootRoadPct}}% Energie auf der Straße, {{need.barefootLandPct}}% auf Land und bis zu {{need.barefootMaxPct}}% auf dem schwierigsten Gelände, mit Last doppelt so viel.',
+            foot: 'Beim Kartenstart steht jeder Balken zufällig auf {{need.startMinPct}}-100%.',
           },
         },
         {
-          h: 'Arbeit',
+          h: 'Arbeit, Gehen und Kampf',
         },
         {
           table: {
-            head: ['Arbeit', 'Zum Beispiel', 'Pro Minute Arbeit'],
+            head: ['Was er tut', 'Energie pro Minute', 'Kondition pro Minute'],
             rows: [
+              ['Steht oder geht', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Arbeitet, in jedem Beruf gleich viel', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
               [
-                'Einfach: Sammeln, Ackerbau, Kräuter, Fischfang, Jagd, Wasser und Honig, Viehzucht, Narr',
-                '[[good:wheat|Ernte]]',
-                '{{work.simplePct}}%',
-              ],
-              [
-                'Handwerk: Bauen, Mühle, Bäckerei, Brauerei, Töpferei, Steinmetz, Schreinerei, Schuhe und Tuniken, Wurst, Öl',
-                '[[good:bread|Brot]]',
-                '{{work.craftPct}}%',
-              ],
-              [
-                'Fortgeschritten: Eisenwerkzeug und Eisenspeer, Kurzschwert, Kurzbogen, Lederrüstung, Münzen, Heilen und Segnen',
-                '[[good:sword_short|Kurzschwert]]',
-                '{{work.advancedPct}}%',
-              ],
-              [
-                'Meisterlich: Langschwert, Kettenhemd, Plattenrüstung, Langbogen, Katapult, Tränke, Amulette',
-                '[[good:armor_plate|Plattenrüstung]]',
-                '{{work.masterPct}}%',
-              ],
-              [
-                'Kampf: jeder Hieb und Schuss, wer auch zuschlägt und mit welcher Waffe, auch der Schuss des Jägers',
-                'Ein Hieb',
-                '{{work.combatPct}}%',
+                'Kämpft: jeder Hieb und Schuss, auch der Schuss des Jägers',
+                '{{combat.energyPct}}%',
+                '{{combat.staminaPct}}%',
               ],
             ],
-            num: [2],
-            foot: 'So viel verlieren Energie und Kondition jeweils, zusätzlich zum Sinken mit der Zeit ({{need.minutePct}}% pro Minute).',
+            num: [1, 2],
+            foot: 'Das ist der ganze Verlust, das Sinken mit der Zeit inbegriffen. Eine Last kostet nichts zusätzlich, solange der Siedler [[good:shoes|Schuhe]] trägt. Barfuß verliert er pro Minute mehr Energie: {{barefoot.roadPct}}% auf der Straße, {{barefoot.landPct}}% auf normalem Boden und {{barefoot.roughPct}}% auf Sand, im Gebirge und auf Schnee, mit Last {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% und {{barefoot.roughLadenPct}}%.',
           },
         },
         {
-          p: 'Der Kampf kostet [[tribe:1|Wikinger]] nur {{nation.viking.combatPct}}% pro Minute. Der Schuss des Jägers kostet sie so viel wie alle anderen.',
+          p: 'Der Kampf kostet [[tribe:1|Wikinger]] nichts über das Sinken mit der Zeit hinaus: Sie verlieren dabei {{nation.viking.combatPct}}% Energie pro Minute. Der Schuss des Jägers kostet sie so viel wie alle anderen.',
           when: 'nation.viking.combatPct',
-        },
-        {
-          p: 'Ein marschierender sarazenischer Soldat verliert nur {{nation.saracen.soldierWalkDrainPct}}% der Energie und Kondition, die andere mit der Zeit und beim Gehen verlieren: [[tribe:4|Sarazenen]].',
-          when: 'nation.saracen.soldierWalkDrainPct',
         },
         {
           h: 'Schwellen',

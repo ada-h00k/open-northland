@@ -20,25 +20,19 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               [
                 'Energy',
-                '100% in {{need.drainMinutes}} min',
-                'yes, by the work',
+                '{{need.energyMinutePct}}% a minute',
+                'yes',
                 '[[article:food|a meal]]',
                 '[[article:health|dies after {{health.starveTime}}]]',
               ],
               [
                 'Stamina',
-                '100% in {{need.drainMinutes}} min',
-                'yes, by the work',
+                '{{need.staminaMinutePct}}% a minute',
+                'yes',
                 'sleep',
                 'attacks {{fatigue.spentAttackPct}}% slower and the chance of an accurate shot drops by {{fatigue.spentAimPct}} percentage points; the step already slows from {{need.drivePct}}%',
               ],
-              [
-                'Social Motivation',
-                '100% in {{need.companyDrainMinutes}} min',
-                'no',
-                'talking',
-                'no penalty',
-              ],
+              ['Social Motivation', '{{need.companyMinutePct}}% a minute', 'no', 'talking', 'no penalty'],
               [
                 'Religion',
                 'no',
@@ -47,53 +41,31 @@ export const SETTLERS: ArticleGroup = {
                 'makes no weapons or armour',
               ],
             ],
-            foot: 'At map start each bar is random, {{need.startMinPct}}-100%. Walking costs Energy and Stamina {{need.walkMinutePct}}% a minute on top of the drain over time, whoever walks and whatever he carries. Without [[good:shoes|Shoes]], {{need.barefootSampleSteps}} steps cost {{need.barefootRoadPct}}% Energy on a road, {{need.barefootLandPct}}% on land and up to {{need.barefootMaxPct}}% on the hardest ground, double that under load.',
+            foot: 'At map start each bar is random, {{need.startMinPct}}-100%.',
           },
         },
         {
-          h: 'Work',
+          h: 'Work, walking and fighting',
         },
         {
           table: {
-            head: ['Work', 'For example', 'Per minute of work'],
+            head: ['What he does', 'Energy a minute', 'Stamina a minute'],
             rows: [
+              ['Stands or walks', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Works, the same in every trade', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
               [
-                'Simple: gathering, farming, herbs, fishing, hunting, water and honey, breeding, the jester',
-                '[[good:wheat|Harvest]]',
-                '{{work.simplePct}}%',
-              ],
-              [
-                'Craft: building, mill, bakery, brewery, pottery, masonry, joinery, shoes and tunics, sausage, oil',
-                '[[good:bread|Bread]]',
-                '{{work.craftPct}}%',
-              ],
-              [
-                'Advanced: iron tools and spears, short sword, short bow, leather armour, coins, healing and blessing',
-                '[[good:sword_short|Short Sword]]',
-                '{{work.advancedPct}}%',
-              ],
-              [
-                'Master: long sword, chain mail, plate armour, long bow, catapult, potions, amulets',
-                '[[good:armor_plate|Plate Armour]]',
-                '{{work.masterPct}}%',
-              ],
-              [
-                "Fighting: every blow and shot, whoever strikes and with whatever weapon, the hunter's shot too",
-                'A blow',
-                '{{work.combatPct}}%',
+                "Fights: every blow and shot, the hunter's shot too",
+                '{{combat.energyPct}}%',
+                '{{combat.staminaPct}}%',
               ],
             ],
-            num: [2],
-            foot: 'Energy and Stamina both lose this much, on top of the drain over time ({{need.minutePct}}% a minute).',
+            num: [1, 2],
+            foot: 'This is the whole loss, the drain over time included. A load adds nothing while a settler wears [[good:shoes|Shoes]]. Barefoot he loses more Energy a minute: {{barefoot.roadPct}}% on a road, {{barefoot.landPct}}% on plain ground and {{barefoot.roughPct}}% on sand, mountains and snow, and under load {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% and {{barefoot.roughLadenPct}}%.',
           },
         },
         {
-          p: "Combat costs [[tribe:1|Vikings]] only {{nation.viking.combatPct}}% a minute. The Hunter's shot costs them as much as anyone else.",
+          p: "A fight costs [[tribe:1|Vikings]] nothing on top of the time: they lose {{nation.viking.combatPct}}% Energy a minute in it. The Hunter's shot costs them as much as anyone else.",
           when: 'nation.viking.combatPct',
-        },
-        {
-          p: 'A marching Saracen soldier loses only {{nation.saracen.soldierWalkDrainPct}}% of the Energy and Stamina others lose to time and walking: [[tribe:4|Saracens]].',
-          when: 'nation.saracen.soldierWalkDrainPct',
         },
         {
           h: 'Thresholds',

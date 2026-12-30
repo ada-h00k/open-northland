@@ -21,7 +21,6 @@ import {
   anchorOnlyFootprint,
   atomicSystem,
   CHILD_AGE_TICKS,
-  NEED_DRAIN_UNITS_PER_TICK,
   NEED_SATED_THRESHOLD,
   needBar,
   plannerSystem,
@@ -35,6 +34,7 @@ import { nextTickCtxOf } from '../../../fixtures/context.js';
 import {
   cellOf,
   ctxOf,
+  drainRise,
   grassMap,
   justAbove,
   NEED_DRIVE_THRESHOLD,
@@ -65,7 +65,7 @@ const EAT_ATOMIC = 10;
 /** The fixture eat clip's length, and the one `event 3 2 +4000` meal it pays out. */
 const EAT_CLIP_TICKS = 5;
 const MEAL: Fixed = needBar(4000);
-const DRAIN: Fixed = needBar(NEED_DRAIN_UNITS_PER_TICK);
+const DRAIN: Fixed = drainRise(1);
 // Just over the drive threshold - a settler this hungry seeks food before any work.
 const HUNGRY: Fixed = justAbove(NEED_DRIVE_THRESHOLD);
 

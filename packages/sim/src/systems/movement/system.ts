@@ -36,13 +36,13 @@ import { BattleFront } from '../conflict/battle-alert.js';
 import type { System, SystemContext } from '../context.js';
 import { wearWornBoots } from '../equipment/index.js';
 import {
+  barefootDrainTenths,
   beginDrink,
   drinkDueOnTheWay,
   drinkPressingDraughts,
   NEED_DRIVE_THRESHOLD,
   payWalkEnd,
-  walkBarefootStep,
-  walkLeg,
+  walkBarefootLeg,
 } from '../lifecycle/needs/index.js';
 import { leavesWorkForMeal } from '../orders/meal-break.js';
 import { learnFromStep } from '../progression/index.js';
@@ -308,8 +308,8 @@ function writableFollow(world: World, e: Entity, write: FollowWrite): FollowStat
 }
 
 /** The per-node charge: after pace is read at departure, and once at the terminal destination.
- *  Original behavior: pace updates before shoe/food points are spent, and the charge lands before a
- *  new step and when the destination is reached; a pressing need then reaches for a carried draught. */
+ *  Original behavior: pace updates before shoe points are spent, and the charge lands before a new step
+ *  and when the destination is reached; a pressing need then reaches for a carried draught. */
 function chargeNode(
   world: World,
   ctx: SystemContext,
@@ -319,7 +319,6 @@ function chargeNode(
   carrying: boolean,
 ): void {
   if (shoes) wearWornBoots(world, ctx, e, resistance, carrying);
-  else walkBarefootStep(world, ctx, e, resistance, carrying);
   drinkPressingDraughts(world, ctx, e);
 }
 
@@ -373,7 +372,10 @@ function walkHumanLeg(
     if (pf.legPace === undefined) follow.legCost = marchStepTicks(world, ctx, pass, e, follow, route, turn);
     if (pf.departureCharged !== true) {
       // Laying the leg and the turn out writes neither boots nor load, so the modifiers still hold.
-      walkLeg(world, ctx, e, follow.legCost);
+      if (!modifiers.shoes) {
+        const tenths = barefootDrainTenths(resistance, modifiers.carrying);
+        walkBarefootLeg(world, ctx, e, follow.legCost, tenths);
+      }
       if (modifiers.learnsWalking) learnFromStep(world, ctx, e, follow.legCost);
       chargeNode(world, ctx, e, resistance, modifiers.shoes, modifiers.carrying);
       follow.departureCharged = true;

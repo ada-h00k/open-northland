@@ -411,13 +411,13 @@ export const plKnowledge = {
           ],
         },
         saracen: {
-          lead: 'Saraceni to koczowniczy lud, który żyje z hodowli zwierząt i handlu. Ich wojsko mało męczy się w marszu i może atakować daleko od osady, za to budynki łatwo zburzyć.',
+          lead: 'Saraceni to koczowniczy lud, który żyje z hodowli zwierząt i handlu. Ich żołnierze maszerują lekko i mogą atakować daleko od osady, za to budynki łatwo zburzyć.',
           lines: [
             'Koczownicy utrzymywali się ze stad. U saraceńskiego Hodowcy Bydła po jednym karmieniu może rozmnożyć się kilka gatunków, a u innych narodów tylko jeden. Tylko Saraceni hodują też kozy i wielbłądy, które dają mięso i skóry, a wielbłąd nosi też towary Karawany.',
             'Tylko Saraceni mają [[building:work_tailor_02|Zakład krawiecki 3]], w którym z tej samej ilości surowców powstaje więcej Butów, lekkich pancerzy i Pergaminu.',
             'Zwiadowca widzi u nich dalej, więc szybciej odkryjesz mapę i wcześniej zauważysz przeciwnika.',
             'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
-            'Broń i pancerz spowalniają ich słabiej niż innych. W marszu wolniej tracą Energię i Wytrzymałość, dlatego nawet po długiej drodze są gotowi do walki.',
+            'Broń i pancerz spowalniają ich słabiej niż innych. Dlatego nawet żołnierz w ciężkim pancerzu maszeruje szybko.',
             'Krótkim Mieczem i Krótkim Łukiem zadają większe obrażenia niż inni. Krótkim Mieczem walczą jednak bez tarczy, więc nie wysyłaj mieczników prosto na wrogich łuczników. Przed starciem mogą rzucić Oszczepem, który rani bardzo mocno, ale starcza tylko na kilka rzutów.',
             'Ich budynki są średnio najtańsze, ale też najłatwiej je zburzyć. Atakuj pierwszy i walcz na terenie przeciwnika.',
             'Zamiast wieży obronnej z dwoma poziomami stawiają jedną [[building:tower|Wieżę]]. Mieści więcej łuczników niż pierwszy poziom u innych, a mniej niż drugi, i nie trzeba jej rozbudowywać.',
@@ -509,7 +509,6 @@ export const plKnowledge = {
         weightedHealth: 'Średnie zdrowie ważone',
         defenceHealth: 'Średnie zdrowie budynków obronnych',
         towerArchers: 'Łucznicy w wieży',
-        marchFatigue: 'Zmęczenie marszem',
         fightFatigue: 'Zmęczenie walką',
         damageTaken: 'Otrzymywane obrażenia',
         arrowBlock: 'Blok strzał bez tarczy',

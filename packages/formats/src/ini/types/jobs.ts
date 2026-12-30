@@ -297,7 +297,6 @@ function extractNationTraits(sec: RuleSection, src: SourceRef): NationTraits | u
     slaughterYieldPct: singleInt(sec, 'slaughterYieldPct', src),
     soldierDrillLimit: singleInt(sec, 'soldierDrillLimit', src),
     jobSightNodes: nationTable(sec, 'jobSightNodes', src),
-    soldierWalkDrainPct: singleInt(sec, 'soldierWalkDrainPct', src),
     houseAnyGround: houseList(sec, 'houseAnyGround', src),
   };
   const carriesAny = Object.values(traits).some(

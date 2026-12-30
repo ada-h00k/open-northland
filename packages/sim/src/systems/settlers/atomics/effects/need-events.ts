@@ -31,22 +31,22 @@ import { isAtOwnHome } from '../../indoors.js';
 
 const PERCENT = 100;
 
-/** How much more a food event counts at home. */
+/** How much more food served at home counts. */
 export const AT_HOME_FACTOR = 2;
-/** How much a rest event counts away from home, for a trade that goes home at all. */
+/** How much of the rest taken away from home counts, for a trade that goes home at all. */
 export const AWAY_REST_DIVISOR = 2;
 
 /**
  * Apply the need events the clip `e` is playing carries at its current frame, for a settler whose bars move
- * at all ({@link settlerCarriesNeeds}). Original behavior, for either sign of an event:
+ * at all ({@link settlerCarriesNeeds}). Original behavior for what an event gives:
  * - rest counts in full at home ({@link isAtOwnHome}) and half away from it, unless the trade is one
  *   `jobtypes.ini` marks `ignoresHomeHouseFlag`;
  * - food counts double at home;
  * - company and piety count as authored.
  *
- * Our rules: a carried good that holds hunger and fatigue still voids what the events take off rest and
- * food; otherwise, while a drain relief covers the tick (a sip of mead), that is cut by its percent,
- * truncated.
+ * Our rules: what an event takes off rest and food counts as authored wherever the settler stands, where
+ * the original scales it as it scales a gift; a carried good that holds hunger and fatigue still voids it;
+ * otherwise, while a drain relief covers the tick (a sip of mead), it is cut by its percent, truncated.
  */
 export function applyAtomicNeedEvents(
   world: World,
@@ -104,12 +104,20 @@ export function applyClipNeedEvents(
     const delta = Math.trunc(((event.value ?? 0) * sharePct) / PERCENT);
     if (delta === 0) continue;
     if (event.type === ATOMIC_EVENT_CHANNEL.REST) {
+      if (delta < 0) {
+        rest += delta;
+        continue;
+      }
       atHome ??= isAtOwnHome(world, ctx, e);
       rest +=
         atHome || jobIgnoresHomeHouse(ctx.content, settler.jobType)
           ? delta
           : Math.trunc(delta / AWAY_REST_DIVISOR);
     } else if (event.type === ATOMIC_EVENT_CHANNEL.HUNGER) {
+      if (delta < 0) {
+        food += delta;
+        continue;
+      }
       atHome ??= isAtOwnHome(world, ctx, e);
       food += atHome ? delta * AT_HOME_FACTOR : delta;
     } else if (event.type === ATOMIC_EVENT_CHANNEL.LEISURE) company += delta;

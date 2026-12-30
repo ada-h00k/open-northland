@@ -22,7 +22,7 @@ const ROWS = { spiced: 4, bare: 12 } as const;
 const FROM_X = 5;
 const MISC_SLOT = 0;
 const PINCHES_USED = 1;
-/** Need reserve units short of the critical level, drained at one a tick: a few seconds of walking first. */
+/** Need reserve units short of the critical level: a few seconds of walking first. */
 const UNITS_TO_CRITICAL = 48;
 /** Stamina starts this far down: below the level that sends a settler to sleep, so neither one rests during
  *  the run, and far enough that the pinch does not fill the bar to the top. */

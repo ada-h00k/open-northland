@@ -411,13 +411,13 @@ export const enKnowledge = {
           ],
         },
         saracen: {
-          lead: 'The Saracens are a nomadic people who live by animal breeding and trade. Their army tires little on the march and can attack far from the settlement, but their buildings are easy to tear down.',
+          lead: 'The Saracens are a nomadic people who live by animal breeding and trade. Their soldiers march light and can attack far from the settlement, but their buildings are easy to tear down.',
           lines: [
             'Nomads lived off their herds. With a Saracen Stock Farmer, one feeding can make several species breed, while in other nations only one does. Only the Saracens also breed goats and camels, which give meat and leather, and a camel also carries the goods of a Caravan.',
             "Only the Saracens have the [[building:work_tailor_02|Tailor's Workshop 3]], where the same amount of materials makes more Shoes, light armour and Parchment.",
             'Their Scout sees farther than in other nations, so you uncover the map faster and notice the enemy earlier.',
             'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
-            'Weapons and armour slow them down less than others. On the march they lose Energy and Stamina more slowly, so they are ready to fight even after a long march.',
+            'Weapons and armour slow them down less than others. Even an armoured soldier therefore marches quickly.',
             'They deal more damage than others with the Shortsword and the Short Bow. With the Shortsword, though, they fight without a shield, so do not send swordsmen straight at enemy archers. Before a clash they can throw a Javelin, which wounds very heavily but lasts only a few throws.',
             'Their buildings are on average the cheapest, but also the easiest to tear down. Strike first and fight on enemy ground.',
             'Instead of a Defence Tower with two levels they build one [[building:tower|Tower]]. It holds more archers than the first level elsewhere and fewer than the second, and it needs no upgrade.',
@@ -509,7 +509,6 @@ export const enKnowledge = {
         weightedHealth: 'Weighted average health',
         defenceHealth: 'Average health of defence buildings',
         towerArchers: 'Archers in the tower',
-        marchFatigue: 'March fatigue',
         fightFatigue: 'Combat fatigue',
         damageTaken: 'Damage taken',
         arrowBlock: 'Arrow block without a shield',

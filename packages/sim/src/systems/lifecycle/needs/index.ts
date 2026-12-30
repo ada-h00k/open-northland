@@ -24,19 +24,15 @@ export {
   NEED_BAND_THRESHOLDS,
   needLevel,
   needLevels,
-  walkLegRise,
 } from './levels.js';
 export {
   applyNeedUnits,
-  COMPANY_DRAIN_DENOMINATOR,
-  COMPANY_DRAIN_NUMERATOR,
   COMPANY_DRINK_THRESHOLD,
   COMPANY_DRINK_UNITS,
   clampNeed,
-  HUNDRED_TICKS,
   NEED_CRITICAL_THRESHOLD,
   NEED_CRITICAL_UNITS,
-  NEED_DRAIN_UNITS_PER_TICK,
+  NEED_DRAIN_PCT_PER_MINUTE,
   NEED_DRIVE_THRESHOLD,
   NEED_DRIVE_UNITS,
   NEED_OVERFILL_FLOOR,
@@ -45,7 +41,6 @@ export {
   NEED_SATED_THRESHOLD,
   NEED_SATED_UNITS,
   needBar,
-  WALK_DRAIN_UNITS_PER_HUNDRED_TICKS,
 } from './scale.js';
 export {
   AI_NEED_REFILL_TURNS,
@@ -57,4 +52,9 @@ export {
   STARVATION_HITPOINTS_PER_TICK,
   sateEveryNeed,
 } from './system.js';
-export { payWalkEnd, walkBarefootStep, walkLeg } from './walk-toll.js';
+export {
+  BAREFOOT_DRAIN_TENTHS_PER_MINUTE,
+  barefootDrainTenths,
+  payWalkEnd,
+  walkBarefootLeg,
+} from './walk-toll.js';

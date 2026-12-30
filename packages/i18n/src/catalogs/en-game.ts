@@ -2280,11 +2280,11 @@ export const enGame = {
       reasonTips: {
         time: 'Energy drops by itself, at rest too. Without the soldiers, who have rows of their own.',
         walking:
-          'Every step takes a little Energy, more without shoes. Without the soldiers, who have rows of their own.',
+          'Walking without shoes takes extra Energy. Without the soldiers, who have rows of their own.',
         deeds:
           'The Energy work takes, such as baking, forging or felling trees. Without the soldiers, who have rows of their own.',
         fighterTime: "Soldiers' Energy drops all the time, standing still too.",
-        fighterWalking: "Every step takes a little of a soldier's Energy, more without shoes.",
+        fighterWalking: 'Marching without shoes takes extra Energy off a soldier.',
         fighterDeeds: 'The Energy blows and shots take.',
         births: 'The food a couple spends on a child.',
         crafting: 'Food used as an ingredient in workshops.',

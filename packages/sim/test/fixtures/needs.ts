@@ -1,8 +1,10 @@
-import { Position, Resource } from '../../src/components/index.js';
+import { Position, Resource, STANDARD_RULE_PCT } from '../../src/components/index.js';
 import { ULP } from '../../src/core/fixed.js';
 import type { Entity } from '../../src/ecs/world.js';
 import { cellAnchorNode, type Fixed, fx, type NodeId, type Simulation } from '../../src/index.js';
 import { anchorOnlyFootprint, stampResourceFootprintData } from '../../src/systems/index.js';
+import { riseThrough } from '../../src/systems/lifecycle/needs/levels.js';
+import { NEED_DRAIN_PCT_PER_MINUTE } from '../../src/systems/lifecycle/needs/scale.js';
 import { ctxOf } from './context.js';
 import { settlerAt } from './settler.js';
 import { grassCellMap as grassMap } from './terrain.js';
@@ -19,6 +21,16 @@ export { NEED_DRIVE_THRESHOLD } from '../../src/systems/index.js';
  *  on it. */
 export function justAbove(v: Fixed): Fixed {
   return fx.add(v, ULP);
+}
+
+/** What the `ticks` drain passes after tick `from` add to a bar at the standard rate. */
+export function drainRise(
+  ticks: number,
+  bar: keyof typeof NEED_DRAIN_PCT_PER_MINUTE = 'hunger',
+  from = 0,
+): Fixed {
+  const rate = NEED_DRAIN_PCT_PER_MINUTE[bar] * STANDARD_RULE_PCT;
+  return fx.sub(riseThrough(from + ticks, rate), riseThrough(from, rate));
 }
 
 export interface NeedLevels {

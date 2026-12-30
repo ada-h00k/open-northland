@@ -24,8 +24,9 @@ const LONE_FLOWERING_BUSH = { x: 14, y: 1 } as const;
 const RUN_TICKS = 2400;
 /** Not 1, so `cameraFor` centres on the settlers instead of keeping the fixed origin offset. */
 const INITIAL_ZOOM = 1.2;
-/** Clearly over the drive threshold - these settlers seek food before anything else. */
-const HUNGRY = fx.div(fx.fromInt(9), fx.fromInt(10));
+/** Just over the drive threshold, so these settlers seek food before anything else and one berry keeps them
+ *  off it to the end of the run. */
+const HUNGRY = fx.div(fx.fromInt(82), fx.fromInt(100));
 
 const { SettlerNeeds, BerryBush, Settler } = components;
 

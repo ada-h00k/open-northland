@@ -90,13 +90,16 @@ const byzantineRites =
 const riteCostAt = (rite: components.Rite, people: number): FactReader =>
   byzantineRites((rites) => systems.riteCost(rites[rite].graceAtTen, rites.graceMax, people));
 
-/** What a minute of sword fighting takes the nation, where its clip is lighter than the common one. */
+/** What a minute of sword fighting takes the nation, the time's share included, where its clip is lighter
+ *  than the common one. */
 const combatDrain =
   (tribe: number): FactReader =>
   (base) => {
     const own = workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe);
     const common = combatDrainPerMinutePct(base);
-    return own === undefined || common === undefined || own >= common ? undefined : own;
+    return own === undefined || common === undefined || own >= common
+      ? undefined
+      : own + systems.NEED_DRAIN_PCT_PER_MINUTE.hunger;
   };
 
 /** The house of `id` placed by the nation may stand off grass: read as the house's type, never shown. */
@@ -157,9 +160,6 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
     const sight = systems.jobSightNodesOf(base.content, SARACEN, JOB_SCOUT);
     return sight === undefined ? undefined : sight + systems.SCOUT_SIGHT_AT_FULL_NODES;
   }),
-  'nation.saracen.soldierWalkDrainPct': whole((base) =>
-    bonus(systems.soldierWalkDrainPctOf(base.content, SARACEN), PERCENT),
-  ),
   'nation.saracen.wellAnyGround': whole(houseAnyGround(SARACEN, 'work_well_00')),
   'nation.egypt.buildPacePct': whole(paceGain(EGYPTIAN, JOB_BUILDER)),
   'nation.egypt.stonePacePct': whole(paceGain(EGYPTIAN, JOB_COLLECTOR, 'stone')),

@@ -55,7 +55,6 @@ import {
   KISS_ATOMIC_ID,
   KISSED_ATOMIC_ID,
   mayMarry,
-  NEED_DRAIN_UNITS_PER_TICK,
   navigationLimitFor,
   needBar,
   playedJobOf,
@@ -74,6 +73,7 @@ import { withLooks } from '../../fixtures/content/looks.js';
 import { TEST_MANIFEST } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { stepToIdleReplan } from '../../fixtures/idle-replan.js';
+import { drainRise } from '../../fixtures/needs.js';
 import { needsOf, personFields, type SpawnedPerson, setNeeds, WOMAN_FIELDS } from '../../fixtures/settler.js';
 import { grassNodeMap as grassMap, waterColumnMap } from '../../fixtures/terrain.js';
 
@@ -1590,9 +1590,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     );
     expect(sim.world.isAlive(woman)).toBe(true); // fed herself instead of starving in the loop
     // She ate at least one whole meal (the tick's own rise may land alongside it), not merely seeded < ONE.
-    expect(minHunger).toBeLessThanOrEqual(
-      fx.sub(peakHunger, fx.sub(MEAL, needBar(NEED_DRAIN_UNITS_PER_TICK))),
-    );
+    expect(minHunger).toBeLessThanOrEqual(fx.sub(peakHunger, fx.sub(MEAL, drainRise(1))));
     expect(playedJobOf(sim.world, sim.content, sim.world.get(woman, Marriage).child as Entity)).toBe(
       BABY_FEMALE,
     );

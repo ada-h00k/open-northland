@@ -12,15 +12,18 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { type Fixed, fx, ONE, Simulation } from '../../../../src/index.js';
 import { atomicSystem, needsSystem, plannerSystem } from '../../../../src/systems/index.js';
 import { COMPANY_DRINK_THRESHOLD } from '../../../../src/systems/lifecycle/needs/index.js';
-import { DRAIN_RISE, nextBandTick } from '../../../../src/systems/lifecycle/needs/levels.js';
-import {
-  COMPANY_DRAIN_DENOMINATOR,
-  COMPANY_DRAIN_NUMERATOR,
-} from '../../../../src/systems/lifecycle/needs/scale.js';
+import { nextBandTick } from '../../../../src/systems/lifecycle/needs/levels.js';
 import { wakeHumanIdler } from '../../../../src/systems/settlers/planner/idle-replan.js';
 import { testContent } from '../../../fixtures/content.js';
 import { fixtureTick, nextTickCtxOf } from '../../../fixtures/context.js';
-import { ctxOf, grassMap, justAbove, NEED_DRIVE_THRESHOLD, needsSettlerAt } from '../../../fixtures/needs.js';
+import {
+  ctxOf,
+  drainRise,
+  grassMap,
+  justAbove,
+  NEED_DRIVE_THRESHOLD,
+  needsSettlerAt,
+} from '../../../fixtures/needs.js';
 import { needsOf } from '../../../fixtures/settler.js';
 
 // A company draught (beer) restores nothing: its sip, taken on the eat clip once the company bar has
@@ -33,9 +36,6 @@ const HOLD_TICKS = HOLD_SECONDS * TICKS_PER_SECOND;
 const SOLDIER = 31;
 const DUE: Fixed = justAbove(COMPANY_DRINK_THRESHOLD);
 const ONE_SIP: Fixed = fx.div(ONE, fx.fromInt(BEER_SIPS));
-/** What `ticks` drain passes add to the company bar, to within the rounding of one pass. */
-const companyRise = (ticks: number): number =>
-  (DRAIN_RISE * ticks * COMPANY_DRAIN_NUMERATOR) / COMPANY_DRAIN_DENOMINATOR;
 
 function withBeer() {
   const base = testContent();
@@ -104,7 +104,9 @@ describe('company draught', () => {
 
     const after = 10;
     drain(sim, 1 + after);
-    expect(Math.abs(needsOf(sim, settler).enjoyment - held - companyRise(after))).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(needsOf(sim, settler).enjoyment - held - drainRise(after, 'enjoyment')),
+    ).toBeLessThanOrEqual(1);
     wakeHumanIdler(sim.world, settler); // as its next task's end would
     plannerSystem(sim.world, ctxOf(sim));
     expect(drinks(sim, settler)).toBe(true);

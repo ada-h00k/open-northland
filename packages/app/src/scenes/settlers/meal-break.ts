@@ -33,7 +33,7 @@ const MARCH_X = 60;
 const ARCHER = { x: 22, y: 14 } as const;
 const FOOD_POTION_PILE = { x: 27, y: 14 } as const;
 const MISC_SLOT = 0;
-/** Need reserve units short of the critical level, drained at one a tick: a few seconds of walking first. */
+/** Need reserve units short of the critical level: a few seconds of walking first. */
 const UNITS_TO_CRITICAL = 48;
 const NEED_RESERVE_UNITS = 10_000;
 const RUN_TICKS = 2400;

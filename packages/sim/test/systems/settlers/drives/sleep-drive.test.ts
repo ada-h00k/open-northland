@@ -2,9 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { Carrying, CurrentAtomic } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { type Fixed, fx, ONE, Simulation } from '../../../../src/index.js';
-import { NEED_DRAIN_UNITS_PER_TICK, needBar, plannerSystem } from '../../../../src/systems/index.js';
+import { needBar, plannerSystem } from '../../../../src/systems/index.js';
 import { testContent } from '../../../fixtures/content.js';
-import { ctxOf, grassMap, justAbove, NEED_DRIVE_THRESHOLD, needsSettlerAt } from '../../../fixtures/needs.js';
+import {
+  ctxOf,
+  drainRise,
+  grassMap,
+  justAbove,
+  NEED_DRIVE_THRESHOLD,
+  needsSettlerAt,
+} from '../../../fixtures/needs.js';
 import { needsOf } from '../../../fixtures/settler.js';
 
 /**
@@ -22,7 +29,6 @@ import { needsOf } from '../../../fixtures/settler.js';
  *  where a trade that goes home rests at half strength. */
 const SLEEP_CLIP_TICKS = 6;
 const SLEEP: Fixed = needBar(4000);
-const DRAIN: Fixed = needBar(NEED_DRAIN_UNITS_PER_TICK);
 // Just over the drive threshold - a settler this tired rests before any work.
 const TIRED: Fixed = justAbove(NEED_DRIVE_THRESHOLD);
 
@@ -62,7 +68,7 @@ describe('sleep drive - closing the rise→sleep→relief loop through the real 
 
     // The loop closed: fatigue rose to the threshold, the settler slept, and a sleep's worth came off
     // the bar, less the drain that keeps running through the clip's own ticks.
-    const clipDrain = fx.mul(DRAIN, fx.fromInt(SLEEP_CLIP_TICKS));
+    const clipDrain = drainRise(SLEEP_CLIP_TICKS, 'fatigue');
     const oneSleepBelowPeak = fx.sub(peakFatigue, fx.sub(SLEEP, clipDrain));
     expect(troughFatigue).toBeLessThanOrEqual(oneSleepBelowPeak);
     expect(troughFatigue).toBeGreaterThan(fx.fromInt(0)); // one sleep is a partial refill, never a reset

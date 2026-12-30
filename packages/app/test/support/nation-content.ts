@@ -58,7 +58,7 @@ const drillClip = (name: string, points: number) =>
 /** The thin Knowledge content with the five nations' bonus lines and the clips two of them live in. */
 export function nationContent(): ContentSet {
   const content = knowledgeContent();
-  const hunger = systems.ATOMIC_EVENT_CHANNEL.HUNGER;
+  const { HUNGER: hunger, REST: rest } = systems.ATOMIC_EVENT_CHANNEL;
   const binding = (jobType: number, atomicId: number, animation: string) => ({
     jobType,
     atomicId,
@@ -153,7 +153,6 @@ export function nationContent(): ContentSet {
           carryFreeGoods: {},
           experienceMaxPct: {},
           jobSightNodes: { [JOB_SCOUT]: 31 },
-          soldierWalkDrainPct: 50,
           houseAnyGround: [HOUSE.well],
         },
       },
@@ -177,7 +176,10 @@ export function nationContent(): ContentSet {
       ...content.atomicAnimations,
       clip('viking_sword_attack', []),
       { ...clip('frank_civilist_make_love', []), length: SLOW_COUPLE_TICKS },
-      clip('frank_sword_attack', [{ type: hunger, value: -SWORD_DRAIN_UNITS }]),
+      clip('frank_sword_attack', [
+        { type: hunger, value: -SWORD_DRAIN_UNITS },
+        { type: rest, value: -SWORD_DRAIN_UNITS },
+      ]),
       drillClip('viking_soldier_train', COMMON_DRILL_POINTS),
       drillClip('byzantine_soldier_train', BYZANTINE_DRILL_POINTS),
     ],

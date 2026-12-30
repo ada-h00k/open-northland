@@ -9,7 +9,6 @@ import {
   jobSightNodesOf,
   slaughterYieldPctOf,
   soldierDrillLimitOf,
-  soldierWalkDrainPctOf,
   workPacePctOf,
 } from '../../../../src/systems/readviews/index.js';
 import { TEST_MANIFEST } from '../../../fixtures/content.js';
@@ -51,7 +50,6 @@ function nationContent(): ContentSet {
           slaughterYieldPct: 60,
           soldierDrillLimit: 100,
           jobSightNodes: { [SCOUT]: 36 },
-          soldierWalkDrainPct: 50,
           houseAnyGround: [WELL],
         },
       },
@@ -79,7 +77,6 @@ describe('nation trait accessors', () => {
     expect(slaughterYieldPctOf(content, VIKING)).toBe(100);
     expect(soldierDrillLimitOf(content, VIKING)).toBeUndefined();
     expect(jobSightNodesOf(content, VIKING, SCOUT)).toBeUndefined();
-    expect(soldierWalkDrainPctOf(content, VIKING)).toBe(100);
     expect(houseOnAnyGround(content, VIKING, WELL)).toBe(false);
   });
 });

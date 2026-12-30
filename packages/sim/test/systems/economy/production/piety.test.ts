@@ -335,7 +335,7 @@ describe('production events share the batch clock with the displayed craft', () 
       const paid = tick >= FORGE_EVENT_TICK;
       expect(needsOf(sim, worker).piety).toBe(paid ? needBar(cost) : 0);
       expect(needsOf(sim, worker).hunger).toBe(paid ? needBar(100) : 0);
-      expect(needsOf(sim, worker).fatigue).toBe(paid ? needBar(50) : 0);
+      expect(needsOf(sim, worker).fatigue).toBe(paid ? needBar(100) : 0);
     }
     expect(sim.world.get(mill, Stockpile).amounts.get(PLANK)).toBe(1);
   });

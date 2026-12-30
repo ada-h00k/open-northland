@@ -1,21 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import * as components from '../../../../src/components/index.js';
 import { setSettlerJob } from '../../../../src/components/index.js';
+import { TICKS_PER_MINUTE } from '../../../../src/core/loop.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import { fx, ONE, Simulation } from '../../../../src/index.js';
-import {
-  CHILD_AGE_TICKS,
-  NEED_DRAIN_UNITS_PER_TICK,
-  needBar,
-  needsSystem,
-} from '../../../../src/systems/index.js';
+import { type Fixed, fx, ONE, Simulation } from '../../../../src/index.js';
+import { CHILD_AGE_TICKS, needsSystem } from '../../../../src/systems/index.js';
 import { testContent } from '../../../fixtures/content.js';
-import { nextTickCtxOf } from '../../../fixtures/context.js';
+import { fixtureTick, nextTickCtxOf } from '../../../fixtures/context.js';
+import { drainRise } from '../../../fixtures/needs.js';
 import { needsOf, setNeeds } from '../../../fixtures/settler.js';
 import { settlerWithHunger } from './support.js';
-
-/** What one tick of doing nothing costs a bar. */
-const DRAIN = needBar(NEED_DRAIN_UNITS_PER_TICK);
 
 /** A soldier job id (jobtypes.ini soldiers 31..41) - a fighter, whose company need is frozen. */
 const SOLDIER_JOB = 31;
@@ -29,16 +23,17 @@ const MONSTER_TRIBE = 16;
 const UNRECORDED_TRIBE = 99;
 
 describe('needsSystem - hunger rises over time', () => {
-  it('raises a civilian hunger and fatigue by exactly one drain unit each tick', () => {
+  it('raises each bar at its own rate, a fighter as hungry as a civilian', () => {
     const sim = new Simulation({ seed: 1, content: testContent() });
-    const e = settlerWithHunger(sim, fx.fromInt(0)); // a woodcutter with every bar at 0
+    const civilian = settlerWithHunger(sim, fx.fromInt(0));
+    const soldier = settlerWithHunger(sim, fx.fromInt(0), { jobType: SOLDIER_JOB });
+    for (let i = 0; i < TICKS_PER_MINUTE; i++) needsSystem(sim.world, nextTickCtxOf(sim));
 
-    needsSystem(sim.world, nextTickCtxOf(sim));
-    expect(needsOf(sim, e)).toMatchObject({ hunger: DRAIN, fatigue: DRAIN });
-
-    needsSystem(sim.world, nextTickCtxOf(sim));
-    const twice = fx.add(DRAIN, DRAIN);
-    expect(needsOf(sim, e)).toMatchObject({ hunger: twice, fatigue: twice });
+    // Percent of a bar a minute, as the balance states them; a fighter's company stands still.
+    const pct = (value: number): Fixed => fx.div(fx.fromInt(value), fx.fromInt(100));
+    const none = fx.fromInt(0);
+    expect(needsOf(sim, civilian)).toMatchObject({ hunger: pct(10), fatigue: pct(7), enjoyment: pct(10) });
+    expect(needsOf(sim, soldier)).toMatchObject({ hunger: pct(10), fatigue: pct(7), enjoyment: none });
   });
 });
 
@@ -69,17 +64,20 @@ describe("needsSystem: the wanderer's amulet", () => {
     carryInMisc(sim, worker, WANDERER_AMULET);
     carryInMisc(sim, soldier, WANDERER_AMULET);
     for (let i = 0; i < 3; i++) pass();
-    expect(needsOf(sim, worker)).toMatchObject({ hunger: DRAIN, fatigue: DRAIN });
+    const fatigue = drainRise(1, 'fatigue');
+    expect(needsOf(sim, worker)).toMatchObject({ hunger: drainRise(1), fatigue });
     expect(needsOf(sim, worker).enjoyment).toBeGreaterThan(company);
-    expect(needsOf(sim, soldier)).toMatchObject({ hunger: DRAIN, fatigue: DRAIN, enjoyment: fx.fromInt(0) });
+    const held = { hunger: drainRise(1), fatigue, enjoyment: fx.fromInt(0) };
+    expect(needsOf(sim, soldier)).toMatchObject(held);
 
     carryInMisc(sim, worker, null);
     pass();
+    const last = fixtureTick(sim) - 1;
     expect(needsOf(sim, worker)).toMatchObject({
-      hunger: fx.add(DRAIN, DRAIN),
-      fatigue: fx.add(DRAIN, DRAIN),
+      hunger: fx.add(drainRise(1), drainRise(1, 'hunger', last)),
+      fatigue: fx.add(fatigue, drainRise(1, 'fatigue', last)),
     });
-    expect(needsOf(sim, soldier).hunger).toBe(DRAIN);
+    expect(needsOf(sim, soldier).hunger).toBe(held.hunger);
   });
 });
 
@@ -101,7 +99,7 @@ describe('needsSystem: the wildlife exemption, and only wildlife', () => {
     setSettlerJob(sim.world, idle, null); // e.g. its workplace was just demolished
 
     needsSystem(sim.world, nextTickCtxOf(sim));
-    expect(needsOf(sim, idle).hunger).toBe(DRAIN);
+    expect(needsOf(sim, idle).hunger).toBe(drainRise(1));
   });
 });
 
@@ -151,7 +149,7 @@ describe('needsSystem: a person of a tribe that declares no trades', () => {
     const stranger = settlerWithHunger(sim, fx.fromInt(0), { tribe: UNRECORDED_TRIBE });
 
     needsSystem(sim.world, nextTickCtxOf(sim));
-    expect(needsOf(sim, stranger).hunger).toBe(DRAIN);
+    expect(needsOf(sim, stranger).hunger).toBe(drainRise(1));
   });
 });
 

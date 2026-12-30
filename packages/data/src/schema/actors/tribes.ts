@@ -170,8 +170,6 @@ export const NationTraits = z.strictObject({
   soldierDrillLimit: z.number().int().positive().optional(),
   /** `jobSightNodes <jobType> <nodes>`: vision radius in half-cell nodes of a grown settler of the job. */
   jobSightNodes: z.record(z.string(), z.number().int().positive()).default({}),
-  /** `soldierWalkDrainPct`: hunger and fatigue a walking soldier loses, in percent of the usual. */
-  soldierWalkDrainPct: z.number().int().nonnegative().optional(),
   /** `houseAnyGround <houseType>`: house types it may place on any buildable ground, not only grass. */
   houseAnyGround: z.array(TypeId).default([]),
 });

@@ -178,17 +178,16 @@ export { ADULT_AGE_TICKS, ageTicksAt, CHILD_AGE_TICKS, TICKS_PER_AGE_YEAR } from
 // The need levels the HUD marks its bars and bubbles against, so presentation cannot drift from the
 // level the drives fire at, the near-death line its warning reads, and the derivation of a stored bar.
 export {
-  COMPANY_DRAIN_DENOMINATOR,
-  COMPANY_DRAIN_NUMERATOR,
+  BAREFOOT_DRAIN_TENTHS_PER_MINUTE,
   COMPANY_DRINK_UNITS,
   DRAIN_RELIEF_DRINK_UNITS,
   drainReliefPctAt,
   drainReliefTicksLeft,
-  HUNDRED_TICKS,
   isNearDeath,
   mutNeeds,
   NEED_CRITICAL_THRESHOLD,
   NEED_CRITICAL_UNITS,
+  NEED_DRAIN_PCT_PER_MINUTE,
   NEED_DRIVE_THRESHOLD,
   NEED_DRIVE_UNITS,
   NEED_OVERFILL_UNITS,
@@ -197,9 +196,7 @@ export {
   needLevel,
   needLevels,
   reliefDrinkPct,
-  WALK_DRAIN_UNITS_PER_HUNDRED_TICKS,
 } from './lifecycle/needs/index.js';
-export { DRAIN_RISE } from './lifecycle/needs/levels.js';
 export {
   NEAR_DEATH_PER_MILLE,
   NEED_INIT_SPREAD_UNITS,
@@ -258,7 +255,6 @@ export {
   EQUIPMENT_WEIGHT_PER_STEP_TICK,
   FULL_STEP_PENALTY_PCT,
   MIN_STEP_TICKS,
-  ROUGHNESS_MAX_ON_MAPS,
   UNMODIFIED_STEP,
   walkStepTicks,
 } from './movement/walk-cost.js';
@@ -462,7 +458,6 @@ export {
   jobSightNodesOf,
   slaughterYieldPctOf,
   soldierDrillLimitOf,
-  soldierWalkDrainPctOf,
   workPacePctOf,
 } from './readviews/tribes/nation-traits.js';
 export {

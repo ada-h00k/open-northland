@@ -20,68 +20,42 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               [
                 '体力',
-                '{{need.drainMinutes}}分钟掉100%',
-                '是，按工作而定',
+                '每分钟{{need.energyMinutePct}}%',
+                '是',
                 '[[article:food|进餐]]',
                 '[[article:health|{{health.starveTime}}后死亡]]',
               ],
               [
                 '耐力',
-                '{{need.drainMinutes}}分钟掉100%',
-                '是，按工作而定',
+                '每分钟{{need.staminaMinutePct}}%',
+                '是',
                 '睡觉',
                 '攻击慢{{fatigue.spentAttackPct}}%，射准的几率降低{{fatigue.spentAimPct}}个百分点；步子从{{need.drivePct}}%起就已变慢',
               ],
-              ['社交', '{{need.companyDrainMinutes}}分钟掉100%', '否', '聊天', '无惩罚'],
+              ['社交', '每分钟{{need.companyMinutePct}}%', '否', '聊天', '无惩罚'],
               ['信仰', '否', '仅武器和护甲', '[[article:religion|祈祷]]', '不制作武器和护甲'],
             ],
-            foot: '地图开始时每条需求随机为{{need.startMinPct}}-100%。走路时体力和耐力每分钟另掉{{need.walkMinutePct}}%，在随时间的下降之外，不论是谁在走、带着什么。没有[[good:shoes|鞋子]]时，走{{need.barefootSampleSteps}}步在道路上扣{{need.barefootRoadPct}}%体力，在陆地上扣{{need.barefootLandPct}}%，在最难走的地形上最多扣{{need.barefootMaxPct}}%，负重时翻倍。',
+            foot: '地图开始时每条需求随机为{{need.startMinPct}}-100%。',
           },
         },
         {
-          h: '工作',
+          h: '工作、走路与战斗',
         },
         {
           table: {
-            head: ['工作', '例如', '每分钟工作'],
+            head: ['在做什么', '体力每分钟', '耐力每分钟'],
             rows: [
-              [
-                '简单：采集、耕种、草药、捕鱼、狩猎、水与蜂蜜、畜牧、弄臣',
-                '[[good:wheat|收割]]',
-                '{{work.simplePct}}%',
-              ],
-              [
-                '手艺：建造、磨坊、面包房、酿酒、制陶、石匠、木工、鞋子与短袍、香肠、圣油',
-                '[[good:bread|面包]]',
-                '{{work.craftPct}}%',
-              ],
-              [
-                '进阶：铁制工具与铁矛、短剑、短弓、皮甲、钱币、治疗与祝福',
-                '[[good:sword_short|短剑]]',
-                '{{work.advancedPct}}%',
-              ],
-              [
-                '大师：长剑、锁子甲、板甲、长弓、投石车、药水、护符',
-                '[[good:armor_plate|板甲]]',
-                '{{work.masterPct}}%',
-              ],
-              [
-                '战斗：每一次攻击和射击，不论是谁、用什么武器，猎人的射击也算',
-                '一次攻击',
-                '{{work.combatPct}}%',
-              ],
+              ['站着或走路', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['工作，各行各业都一样', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
+              ['战斗：每一次攻击和射击，猎人的射击也算', '{{combat.energyPct}}%', '{{combat.staminaPct}}%'],
             ],
-            num: [2],
-            foot: '体力和耐力各掉这么多，另加随时间的下降（每分钟{{need.minutePct}}%）。',
+            num: [1, 2],
+            foot: '这是全部消耗，已包括随时间的下降。穿着[[good:shoes|鞋子]]时，负重不会增加消耗。赤脚走路每分钟多掉体力：道路上{{barefoot.roadPct}}%，普通地面{{barefoot.landPct}}%，沙地、山地和雪地{{barefoot.roughPct}}%；负重时为{{barefoot.roadLadenPct}}%、{{barefoot.landLadenPct}}%和{{barefoot.roughLadenPct}}%。',
           },
         },
         {
-          p: '战斗每分钟只扣[[tribe:1|维京人]]{{nation.viking.combatPct}}%。猎人的射击对他们的消耗和别人一样。',
+          p: '战斗对[[tribe:1|维京人]]没有额外消耗：他们战斗时每分钟只掉{{nation.viking.combatPct}}%体力。猎人的射击对他们的消耗和别人一样。',
           when: 'nation.viking.combatPct',
-        },
-        {
-          p: '行军中的撒拉逊士兵只损失别人随时间和走路所失体力和耐力的{{nation.saracen.soldierWalkDrainPct}}%：[[tribe:4|撒拉逊人]]。',
-          when: 'nation.saracen.soldierWalkDrainPct',
         },
         {
           h: '阈值',

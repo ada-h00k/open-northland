@@ -25,7 +25,6 @@ import { startDrainRelief } from '../../../src/systems/lifecycle/needs/levels.js
 import { takeMealUnit } from '../../../src/systems/settlers/atomics/effects/goods/consume.js';
 import { playerSample } from '../../../src/systems/statistics/census.js';
 import { foodMadeByDish, foodUsed } from '../../../src/systems/statistics/food.js';
-import { withNationTraits } from '../../fixtures/content/nation.js';
 import { testContent } from '../../fixtures/content.js';
 import { fixtureTick } from '../../fixtures/context.js';
 import {
@@ -47,8 +46,7 @@ const CIVILIAN = 6;
 const SOLDIER = 31;
 const PROVISIONS = 30;
 const MEAD = 13;
-const VIKING = 1;
-const HALF_WALK_DRAIN_PCT = 50;
+const _VIKING = 1;
 /** A dish of the test's own, landed as plain food. */
 const FISH = 900;
 const STOCK = 20;
@@ -131,8 +129,7 @@ describe('food uses', () => {
 
 /** A mill at work, a soldier on the march and one standing, `sip` giving each a relief first. */
 function settlementAtWork(sip: boolean) {
-  const content = withNationTraits(testContent(), VIKING, { soldierWalkDrainPct: HALF_WALK_DRAIN_PCT });
-  const sim = new Simulation({ seed: 5, content, map: grassMap(24, 4) });
+  const sim = new Simulation({ seed: 5, content: testContent(), map: grassMap(24, 4) });
   const { world } = sim;
   owned(sim, buildingAt(sim, HEADQUARTERS, 1, 0, [[WOOD, STOCK]]));
   const mill = owned(sim, buildingAt(sim, SAWMILL, 12, 0));

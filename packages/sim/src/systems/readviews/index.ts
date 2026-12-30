@@ -192,7 +192,6 @@ export {
   slayAtomicOfSpecies,
   soldierDrillLimitOf,
   soldierTraitsOf,
-  soldierWalkDrainPctOf,
   speciesOf,
   stayPointRangeOf,
   workPacePctOf,

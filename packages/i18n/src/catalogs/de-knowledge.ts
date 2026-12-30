@@ -439,13 +439,13 @@ export const deKnowledge = {
           ],
         },
         saracen: {
-          lead: 'Die Sarazenen sind ein Nomadenvolk, das von Viehzucht und Handel lebt. Ihr Heer ermüdet auf dem Marsch wenig und kann weit von der Siedlung angreifen, ihre Gebäude sind aber leicht zu zerstören.',
+          lead: 'Die Sarazenen sind ein Nomadenvolk, das von Viehzucht und Handel lebt. Ihre Soldaten marschieren leicht und können weit von der Siedlung angreifen, ihre Gebäude sind aber leicht zu zerstören.',
           lines: [
             'Nomaden lebten von ihren Herden. Beim sarazenischen Viehzüchter können sich nach einer Fütterung mehrere Arten vermehren, bei anderen Völkern nur eine. Nur die Sarazenen züchten auch Ziegen und Kamele, die Fleisch und Leder geben, und ein Kamel trägt auch die Waren der Karawane.',
             'Nur die Sarazenen haben die [[building:work_tailor_02|Näherei 3]], in der aus derselben Menge Rohstoffe mehr Schuhe, leichte Rüstungen und Pergament entstehen.',
             'Ihr Kundschafter sieht weiter als bei anderen Völkern, so deckst du die Karte schneller auf und bemerkst den Gegner früher.',
             'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
-            'Waffen und Rüstung bremsen sie weniger als andere. Auf dem Marsch verlieren sie Energie und Kondition langsamer und sind darum auch nach einem langen Weg kampfbereit.',
+            'Waffen und Rüstung bremsen sie weniger als andere. Darum marschiert auch ein Soldat in schwerer Rüstung schnell.',
             'Mit Kurzschwert und Kurzbogen richten sie mehr Schaden an als andere. Mit dem Kurzschwert kämpfen sie aber ohne Schild, schicke Schwertkämpfer also nicht geradewegs auf feindliche Bogenschützen. Vor dem Zusammenstoß können sie einen Wurfspeer werfen, der sehr schwer verwundet, aber nur für wenige Würfe reicht.',
             'Ihre Gebäude sind im Schnitt die billigsten, aber auch am leichtesten zu zerstören. Greife zuerst an und kämpfe auf dem Gebiet des Gegners.',
             'Statt eines Wachturms mit zwei Stufen bauen sie einen einzigen [[building:tower|Turm]]. Er fasst mehr Schützen als die erste Stufe bei anderen und weniger als die zweite und braucht keinen Ausbau.',
@@ -537,7 +537,6 @@ export const deKnowledge = {
         weightedHealth: 'Gewichtete Durchschnittsgesundheit',
         defenceHealth: 'Durchschnittliche Gesundheit der Verteidigungsgebäude',
         towerArchers: 'Schützen im Turm',
-        marchFatigue: 'Ermüdung auf dem Marsch',
         fightFatigue: 'Ermüdung im Kampf',
         damageTaken: 'Erlittener Schaden',
         arrowBlock: 'Pfeilabwehr ohne Schild',

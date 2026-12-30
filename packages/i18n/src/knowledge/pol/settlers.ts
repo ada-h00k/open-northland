@@ -20,19 +20,19 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               [
                 'Energia',
-                '100% w {{need.drainMinutes}} min',
-                'tak, zależnie od pracy',
+                '{{need.energyMinutePct}}% na minutę',
+                'tak',
                 '[[article:food|posiłek]]',
                 '[[article:health|umiera po {{health.starveTime}}]]',
               ],
               [
                 'Wytrzymałość',
-                '100% w {{need.drainMinutes}} min',
-                'tak, zależnie od pracy',
+                '{{need.staminaMinutePct}}% na minutę',
+                'tak',
                 'sen',
                 'ataki o {{fatigue.spentAttackPct}}% wolniejsze, szansa na celny strzał niższa o {{fatigue.spentAimPct}} pkt proc.; krok zwalnia już od {{need.drivePct}}%',
               ],
-              ['Towarzystwo', '100% w {{need.companyDrainMinutes}} min', 'nie', 'rozmowa', 'bez kary'],
+              ['Towarzystwo', '{{need.companyMinutePct}}% na minutę', 'nie', 'rozmowa', 'bez kary'],
               [
                 'Religia',
                 'nie',
@@ -41,53 +41,31 @@ export const SETTLERS: ArticleGroup = {
                 'nie wytwarza broni ani zbroi',
               ],
             ],
-            foot: 'Na starcie mapy każdy pasek ma losowo {{need.startMinPct}}-100%. Chodzenie zabiera Energii i Wytrzymałości {{need.walkMinutePct}}% na minutę ponad spadek z czasem, ktokolwiek idzie i cokolwiek niesie. Bez [[good:shoes|Butów]] {{need.barefootSampleSteps}} kroków zabiera {{need.barefootRoadPct}}% Energii na drodze, {{need.barefootLandPct}}% na lądzie i do {{need.barefootMaxPct}}% na najtrudniejszym terenie, z ładunkiem dwa razy tyle.',
+            foot: 'Na starcie mapy każdy pasek ma losowo {{need.startMinPct}}-100%.',
           },
         },
         {
-          h: 'Praca',
+          h: 'Praca, marsz i walka',
         },
         {
           table: {
-            head: ['Praca', 'Na przykład', 'Na minutę pracy'],
+            head: ['Co robi', 'Energia na minutę', 'Wytrzymałość na minutę'],
             rows: [
+              ['Stoi albo idzie', '{{need.energyMinutePct}}%', '{{need.staminaMinutePct}}%'],
+              ['Pracuje, w każdym zawodzie tyle samo', '{{work.energyPct}}%', '{{work.staminaPct}}%'],
               [
-                'Prosta: zbieranie, rolnictwo, zioła, połów, myślistwo, woda i miód, hodowla, błazen',
-                '[[good:wheat|Żniwa]]',
-                '{{work.simplePct}}%',
-              ],
-              [
-                'Rzemiosło: budowa, młyn, piekarnia, browar, garncarstwo, kamieniarstwo, stolarstwo, buty i tuniki, kiełbasa, oliwa',
-                '[[good:bread|Chleb]]',
-                '{{work.craftPct}}%',
-              ],
-              [
-                'Zaawansowana: żelazne narzędzia i włócznie, krótki miecz, krótki łuk, skórzana zbroja, monety, leczenie i błogosławieństwo',
-                '[[good:sword_short|Krótki Miecz]]',
-                '{{work.advancedPct}}%',
-              ],
-              [
-                'Mistrzowska: długi miecz, kolczuga, zbroja płytowa, długi łuk, katapulta, mikstury, amulety',
-                '[[good:armor_plate|Zbroja Płytowa]]',
-                '{{work.masterPct}}%',
-              ],
-              [
-                'Walka: każdy cios i strzał, ktokolwiek walczy i czymkolwiek, także strzał myśliwego',
-                'Cios',
-                '{{work.combatPct}}%',
+                'Walczy: każdy cios i strzał, także strzał myśliwego',
+                '{{combat.energyPct}}%',
+                '{{combat.staminaPct}}%',
               ],
             ],
-            num: [2],
-            foot: 'Tyle traci i Energia, i Wytrzymałość, ponad spadek z czasem ({{need.minutePct}}% na minutę).',
+            num: [1, 2],
+            foot: 'To cały spadek, razem z tym z upływu czasu. Ładunek w ręku nic nie dodaje, gdy osadnik ma [[good:shoes|Buty]]. Boso traci co minutę więcej Energii: {{barefoot.roadPct}}% na drodze, {{barefoot.landPct}}% na zwykłym terenie i {{barefoot.roughPct}}% na piasku, w górach i na śniegu, a z ładunkiem {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% i {{barefoot.roughLadenPct}}%.',
           },
         },
         {
-          p: 'Walka zabiera [[tribe:1|Wikingom]] tylko {{nation.viking.combatPct}}% na minutę. Strzał Myśliwego kosztuje ich tyle co innych.',
+          p: '[[tribe:1|Wikingów]] walka nie kosztuje nic ponad upływ czasu: tracą w niej {{nation.viking.combatPct}}% Energii na minutę. Strzał Myśliwego kosztuje ich tyle co innych.',
           when: 'nation.viking.combatPct',
-        },
-        {
-          p: 'Saraceński żołnierz w marszu traci tylko {{nation.saracen.soldierWalkDrainPct}}% Energii i Wytrzymałości, które inni tracą z czasem i od chodzenia: [[tribe:4|Saraceni]].',
-          when: 'nation.saracen.soldierWalkDrainPct',
         },
         {
           h: 'Progi',

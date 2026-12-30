@@ -141,9 +141,8 @@ The pack's goods differ from the original's too:
   enter house events, which no in-house program draws, so the tailor works unseen. The mint no
   longer strikes the food and stamina amulets; their goods stay defined. The amulets are struck with
   action 92 (`<nation>_coiner_produce_amulet`).
-- A work clip's rest and food events drain at one of four rates per tick of the clip, by how demanding
-  the work is, and every attack clip that drains does so at one rate, whatever the weapon and whoever
-  strikes. Every Viking attack clip but the hunter's shot (`viking_hunter_attack`) drains no rest or
+- Every work clip's rest and food events drain at one rate per tick of the clip, whatever the trade, and
+  every attack clip that drains does so at one rate, whatever the weapon and whoever strikes. Every Viking attack clip but the hunter's shot (`viking_hunter_attack`) drains no rest or
   food, and the Byzantine coin drill (`byzantine_soldier_train`) gives 35 fight points instead of 25.
 - `Data/logic/humanjobexperiencetypes.ini` keeps every track's factor, and a trade learns on its general
   record whatever it makes: only the collector (job 8) keeps one record per material (wood, mud, stone,
@@ -338,7 +337,6 @@ original has none of them; without a key the nation plays the standard rule.
 | `slaughterYieldPct <percent>` | what a slaughter by its breeder gives, his experience and other bonuses included; each ware is rounded down to a tenth of a piece, and the tenths are banked |
 | `soldierDrillLimit <points>` | the personal fight points below which a soldier may still coin-drill |
 | `jobSightNodes <job> <nodes>` | the sight radius in half-cell nodes of a grown settler of the job, a scout's before his experience adds to it |
-| `soldierWalkDrainPct <percent>` | the share of the usual hunger and fatigue a walking soldier loses |
 | `houseAnyGround <house>` | a house type it may place on any buildable ground, not only on grass |
 | `templeGrace <good> <grace> <max>` | the good the priests of its temples burn, the grace a unit gives, and the most the owner's temples hold together |
 | `divineCareRite <seconds> <percent> <grace>` | how long each soldier may survive one deadly blow, the share of his hitpoints it leaves him, and what the rite costs up to ten people; the cost grows by the power of three quarters of the started tens |
@@ -355,7 +353,7 @@ good after its oil. The pack gives:
   workshop trade but the breeder's;
 - the Byzantines (3) `soldierDrillLimit 100`, `fightExperiencePct 50`, `templeGrace 8 25 2500`,
   `divineCareRite 120 10 80` and `goldenAgeRite 240 5 50`;
-- the Saracens (4) `jobSightNodes 27 31` (scout), `soldierWalkDrainPct 50` and `houseAnyGround 10` (well);
+- the Saracens (4) `jobSightNodes 27 31` (scout) and `houseAnyGround 10` (well);
 - the Egyptians (7) `workPacePct 7 125` (builder), `workPacePct 8 125 3 6 7` and `carryFreeGoods 8 3 6 7`
   (collector on stone, iron and gold) and `houseAnyGround 10`.
 

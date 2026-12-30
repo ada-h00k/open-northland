@@ -438,13 +438,13 @@ export const itKnowledge = {
           ],
         },
         saracen: {
-          lead: 'I Saraceni sono un popolo nomade che vive di allevamento e di commercio. Il loro esercito si stanca poco in marcia e può attaccare lontano dall’insediamento, ma gli edifici sono facili da abbattere.',
+          lead: 'I Saraceni sono un popolo nomade che vive di allevamento e di commercio. I loro soldati marciano leggeri e possono attaccare lontano dall’insediamento, ma gli edifici sono facili da abbattere.',
           lines: [
             'I nomadi vivevano delle loro greggi. Con un Allevatore saraceno, dopo un solo pasto possono riprodursi più specie, mentre presso gli altri popoli solo una. Solo i Saraceni allevano anche capre e cammelli, che danno carne e cuoio, e il cammello porta anche le merci della carovana.',
             'Solo i Saraceni hanno la [[building:work_tailor_02|Bottega del sarto 3]], dove dalla stessa quantità di materiali si ricavano più Scarpe, armature leggere e Pergamene.',
             'L’Esploratore vede più lontano che presso gli altri popoli, così scopri prima la mappa e noti prima l’avversario.',
             'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
-            'Armi e armature li rallentano meno degli altri. In marcia perdono Energia e Resistenza più lentamente, perciò sono pronti a combattere anche dopo una lunga marcia.',
+            'Armi e armature li rallentano meno degli altri. Perciò anche un soldato in armatura pesante marcia veloce.',
             'Con la Spada corta e l’Arco corto infliggono più danni degli altri. Con la Spada corta combattono però senza scudo, perciò non mandare gli spadaccini dritti contro gli arcieri nemici. Prima dello scontro possono lanciare un Giavellotto, che ferisce gravemente ma basta solo per pochi lanci.',
             'I loro edifici sono in media i più economici, ma anche i più facili da abbattere. Attacca per primo e combatti sul terreno dell’avversario.',
             'Al posto di una torre di difesa a due livelli costruiscono una sola [[building:tower|Torre]]. Contiene più arcieri del primo livello degli altri e meno del secondo, e non va migliorata.',
@@ -536,7 +536,6 @@ export const itKnowledge = {
         weightedHealth: 'Salute media ponderata',
         defenceHealth: 'Salute media degli edifici difensivi',
         towerArchers: 'Arcieri nella torre',
-        marchFatigue: 'Fatica di marcia',
         fightFatigue: 'Fatica in battaglia',
         damageTaken: 'Danni subiti',
         arrowBlock: 'Blocco delle frecce senza scudo',

@@ -109,7 +109,6 @@ huntCadaverPct 150
 slaughterYieldPct 60
 soldierDrillLimit 100
 jobSightNodes 27 36
-soldierWalkDrainPct 50
 houseAnyGround 10
 [tribetype]
 type 4

@@ -26,7 +26,6 @@ import {
   Settler,
   SettlerNeeds,
   Signpost,
-  STANDARD_RULE_PCT,
   Stance,
   setCustomRules,
   TradeRoute,
@@ -41,8 +40,9 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { ONE, playerCommand, type Simulation } from '../../../../src/index.js';
 import { hexDistance, nodeOfPosition } from '../../../../src/nav/halfcell.js';
 import { createSignpost, signpostNetwork } from '../../../../src/systems/index.js';
-import { uncountedHunger, walkLegRise } from '../../../../src/systems/lifecycle/needs/levels.js';
+import { barefootRise, uncountedHunger } from '../../../../src/systems/lifecycle/needs/levels.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../../src/systems/lifecycle/needs/system.js';
+import { BAREFOOT_DRAIN_TENTHS_PER_MINUTE } from '../../../../src/systems/lifecycle/needs/walk-toll.js';
 import { ANIMAL_ADULT_AGE_TICKS } from '../../../../src/systems/livestock/growth.js';
 import type { MissionResultOp } from '../../../../src/systems/missions/index.js';
 import { missionObjects, SUCCESSFUL_IF } from '../../../../src/systems/missions/index.js';
@@ -131,7 +131,8 @@ const SET_HUMAN: Extract<MissionResultOp, { opcode: 'SetHuman' }> = {
 
 /** Long enough for a bar to fall by more than its rounding. */
 const HUNGRY_TICKS = 100;
-const TOLL_TICKS = 60;
+/** Sixty ticks barefoot over plain land, unladen. */
+const TOLL_TENTHS = 60 * BAREFOOT_DRAIN_TENTHS_PER_MINUTE.land.empty;
 
 describe('the spawn results', () => {
   it('places one settler for the owner, id and behaviour mask the line names', () => {
@@ -383,12 +384,14 @@ describe('the ownership results', () => {
     const counted = lostBy(2);
     const uncounted = uncountedHunger(sim.world.get(moved, SettlerNeeds), sim.tick);
     expect(uncounted).toBeGreaterThan(0);
-    sim.world.add(moved, WalkToll, { ticks: TOLL_TICKS, barefootUnits: 0, keptPct: STANDARD_RULE_PCT });
+    sim.world.add(moved, WalkToll, {
+      barefootTenths: TOLL_TENTHS,
+    });
     runLoadPass(sim);
     expect(ownerOf(sim.world, moved)).toBe(4);
     expect(lostBy(2)).toBe(counted + uncounted);
     const walkedBy = (player: number): number => playerHunger(sim.world, player).lost.fighterWalking;
-    expect(walkedBy(2)).toBe(walkLegRise(STANDARD_RULE_PCT, 0, TOLL_TICKS));
+    expect(walkedBy(2)).toBe(barefootRise(TOLL_TENTHS));
     expect(walkedBy(4)).toBe(0);
   });
 

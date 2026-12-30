@@ -49,11 +49,10 @@ const FROM_X = 3;
 const TO_X = 22;
 /** Percent of Energy the squad starts with: by the end of the run it has fallen past the mead level, short
  *  of the level a portion fits at. */
-const SQUAD_ENERGY_PCT = 80;
+const SQUAD_ENERGY_PCT = 85;
 /** Percent of Energy the hungry soldier starts with, low enough for a whole portion. */
 const HUNGRY_ENERGY_PCT = 50;
-/** Need reserve units short of the drive level the walker starts at, drained at one a tick: a few steps
- *  of walking first. */
+/** Need reserve units short of the drive level the walker starts at: a few steps of walking first. */
 const WALKER_UNITS_TO_DRIVE = 60;
 const RUN_TICKS = 1500;
 const INITIAL_ZOOM = 0.7;

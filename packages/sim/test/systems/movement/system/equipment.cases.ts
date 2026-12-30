@@ -16,8 +16,10 @@ import {
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { fx, ONE, Simulation } from '../../../../src/index.js';
-import { NEED_DRIVE_THRESHOLD, needBar } from '../../../../src/systems/lifecycle/needs/index.js';
+import { barefootDrainTenths, NEED_DRIVE_THRESHOLD } from '../../../../src/systems/lifecycle/needs/index.js';
+import { barefootRise } from '../../../../src/systems/lifecycle/needs/levels.js';
 import { testContent } from '../../../fixtures/content.js';
+import { drainRise } from '../../../fixtures/needs.js';
 import { needsOf, settlerAt } from '../../../fixtures/settler.js';
 import { roughNodeMap } from '../../../fixtures/terrain.js';
 import {
@@ -35,7 +37,7 @@ import {
 
 // Worn boots take two ticks off every step until the pair is spent, and every node left spends its
 // roughness (doubled while hauling) of the pair's 10000 condition points. Departure charges happen after
-// reading the current step's pace; the terminal destination also charges. Barefoot, food pays instead.
+// reading the current step's pace; the terminal destination also charges. Barefoot, the time walked costs food.
 
 /** The fixture's wanderer's amulet: it holds its bearer's hunger and fatigue still. */
 const WANDERER_AMULET = 29;
@@ -105,7 +107,7 @@ describe('movementSystem - worn boots', () => {
     expect(spentPoints(laden, c)).toBe((WALK_STEPS + 1) * LAND_ROUGHNESS * 2);
   });
 
-  it('reads pace before spending the last shoe point and charges the destination as barefoot', () => {
+  it('reads pace and food before spending the last shoe point', () => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
     const e = settlerAt(sim, { jobType: 1, position: { x: fx.fromInt(0), y: fx.fromInt(0) } });
     sim.world.add(e, WalkFacing, { direction: 0, target: 0 });
@@ -116,9 +118,8 @@ describe('movementSystem - worn boots', () => {
     expect(sim.world.get(e, Equipment).boots).toBeNull();
     expect(sim.world.get(e, PathFollow).legCost).toBe(LAND_STEP_TICKS_SHOD);
     expect(ticksToArrive(sim, e)).toBe(LAND_STEP_TICKS_SHOD - 1);
-    // Fatigue pays the time and the leg alike, so the food above it is the destination's barefoot charge.
-    const bars = needsOf(sim, e);
-    expect(fx.sub(bars.hunger, bars.fatigue)).toBe(needBar(LAND_ROUGHNESS));
+    // The leg left shod, so it costs no food past the time's.
+    expect(needsOf(sim, e).hunger).toBe(drainRise(LAND_STEP_TICKS_SHOD));
   });
 
   it('honors the shoe-protection flag, including the terminal node', () => {
@@ -161,7 +162,8 @@ describe('movementSystem - worn boots', () => {
     expect(tired(true)).toBe(WALK_STEPS * (LAND_STEP_TICKS_SHOD + 2));
   });
 
-  it('barefoot, every node left costs its roughness in food instead, doubled while hauling', () => {
+  it('barefoot, a walk costs food by the ground and the load on top of the time, and no rest', () => {
+    /** What the walk takes off the food bar past the time. */
     const walked = (carrying: boolean, shod: boolean, flags = 0): number => {
       const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
       const e = settlerAt(sim, { jobType: 1, position: { x: fx.fromInt(0), y: fx.fromInt(0) } });
@@ -170,17 +172,31 @@ describe('movementSystem - worn boots', () => {
       if (carrying) sim.world.add(e, Carrying, { goodType: 1, amount: 1 });
       if (shod) wearBoots(sim, e, SHOES);
       if (flags !== 0) sim.world.add(e, MissionBehaviour, { flags });
-      ticksToArrive(sim, e);
-      // Net of what fatigue pays alike, the drain over time and the walk's legs.
+      const ticks = ticksToArrive(sim, e);
       const bars = needsOf(sim, e);
-      return fx.sub(bars.hunger, bars.fatigue);
+      expect(bars.fatigue).toBe(drainRise(ticks, 'fatigue'));
+      return fx.sub(bars.hunger, drainRise(ticks));
     };
     // The walk pays for its steps together, where it ends.
-    expect(walked(false, false)).toBe(needBar(LAND_ROUGHNESS * (WALK_STEPS + 1)));
-    expect(walked(true, false)).toBe(needBar(LAND_ROUGHNESS * 2 * (WALK_STEPS + 1)));
-    expect(walked(false, true)).toBe(fx.fromInt(0)); // shod: the pair pays, not the bar
+    expect(walked(false, false)).toBe(barefootRise(WALK_STEPS * LAND_STEP_TICKS * 15));
+    // A load adds a tick to the step.
+    expect(walked(true, false)).toBe(barefootRise(WALK_STEPS * (LAND_STEP_TICKS + 1) * 20));
+    expect(walked(false, true)).toBe(0); // shod: the pair pays, not the bar
     expect(walked(false, false, MISSION_BEHAVIOUR.SHOES_DO_NOT_WEAR)).toBe(walked(false, false));
   });
+
+  it.each([
+    [1, 10, 15],
+    [2, 15, 20],
+    [3, 20, 25],
+    [5, 20, 25],
+  ])(
+    'ground of roughness %i costs a barefoot walker %i tenths a minute, %i laden',
+    (roughness, empty, laden) => {
+      expect(barefootDrainTenths(roughness, false)).toBe(empty);
+      expect(barefootDrainTenths(roughness, true)).toBe(laden);
+    },
+  );
 
   it("spares a barefoot bearer of the wanderer's amulet the food his steps cost", () => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });

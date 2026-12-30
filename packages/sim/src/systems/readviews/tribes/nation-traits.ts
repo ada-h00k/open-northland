@@ -112,11 +112,6 @@ export function jobSightNodesOf(content: ContentSet, tribe: number, job: number)
   return nationLookupOf(content, tribe)?.jobSightNodes.get(job);
 }
 
-/** Hunger and fatigue a walking soldier loses, in percent of the usual; 100 without the trait. */
-export function soldierWalkDrainPctOf(content: ContentSet, tribe: number): number {
-  return nationLookupOf(content, tribe)?.traits.soldierWalkDrainPct ?? FULL_PCT;
-}
-
 /** Whether `house` placed by the tribe may stand on any buildable ground, not only grass. */
 export function houseOnAnyGround(content: ContentSet, tribe: number, house: number): boolean {
   return nationLookupOf(content, tribe)?.houseAnyGround.has(house) ?? false;

@@ -7,12 +7,11 @@ import {
   setCustomRules,
   setSettlerJob,
 } from '../../../src/components/index.js';
-import { fx, ONE, Simulation } from '../../../src/index.js';
+import { fx, Simulation } from '../../../src/index.js';
 import {
   applyNeedUnits,
   mutNeeds,
   NEED_BAND_THRESHOLDS,
-  NEED_DRAIN_UNITS_PER_TICK,
   NEED_DRIVE_THRESHOLD,
   NEED_SATED_THRESHOLD,
   needBar,
@@ -23,17 +22,10 @@ import {
   drainReachesBand,
   nextBandTick,
   startDrainRelief,
-  walkLegRise,
 } from '../../../src/systems/lifecycle/needs/levels.js';
-import {
-  COMPANY_DRAIN_DENOMINATOR,
-  COMPANY_DRAIN_NUMERATOR,
-  HUNDRED_TICKS,
-  NEED_RESERVE_UNITS,
-  WALK_DRAIN_UNITS_PER_HUNDRED_TICKS,
-} from '../../../src/systems/lifecycle/needs/scale.js';
 import { testContent } from '../../fixtures/content.js';
 import { fixtureTick, nextTickCtxOf } from '../../fixtures/context.js';
+import { drainRise } from '../../fixtures/needs.js';
 import { needsOf, settlerAt } from '../../fixtures/settler.js';
 
 // Needs are stored as a level at a tick and derived on read; these cases pin the derived bar where a
@@ -46,10 +38,6 @@ const SOLDIER = 31;
 const DRAINED_TICKS = 50;
 /** A meal's reserve units, the data's own sign: positive serves a bar. */
 const MEAL_UNITS = 4000;
-
-/** What one pass adds to a draining bar. */
-const RISE_PER_TICK = needBar(NEED_DRAIN_UNITS_PER_TICK);
-const drainedBy = (ticks: number) => fx.mul(RISE_PER_TICK, fx.fromInt(ticks));
 
 function drain(sim: Simulation, ticks: number): void {
   for (let i = 0; i < ticks; i++) needsSystem(sim.world, nextTickCtxOf(sim));
@@ -64,7 +52,7 @@ describe('needs stored as level-at-tick', () => {
     needs.hunger = applyNeedUnits(needs.hunger, MEAL_UNITS);
     const served = needsOf(sim, e).hunger;
     drain(sim, DRAINED_TICKS);
-    expect(needsOf(sim, e).hunger).toBe(fx.add(served, drainedBy(DRAINED_TICKS)));
+    expect(needsOf(sim, e).hunger).toBe(fx.add(served, drainRise(DRAINED_TICKS, 'hunger', DRAINED_TICKS)));
   });
 
   it('holds the company bar from the tick a civilian becomes a soldier, still draining hunger', () => {
@@ -75,7 +63,9 @@ describe('needs stored as level-at-tick', () => {
     setSettlerJob(sim.world, e, SOLDIER);
     drain(sim, DRAINED_TICKS);
     expect(needsOf(sim, e).enjoyment).toBe(before.enjoyment);
-    expect(needsOf(sim, e).hunger).toBe(fx.add(before.hunger, drainedBy(DRAINED_TICKS)));
+    expect(needsOf(sim, e).hunger).toBe(
+      fx.add(before.hunger, drainRise(DRAINED_TICKS, 'hunger', DRAINED_TICKS)),
+    );
   });
 
   it('holds a draining settler’s bars aboard a cart and drains them again once it steps off', () => {
@@ -91,7 +81,7 @@ describe('needs stored as level-at-tick', () => {
     sim.world.remove(e, Rider);
     sim.world.add(e, Position, { x: fx.fromInt(0), y: fx.fromInt(0) });
     needsSystem(sim.world, nextTickCtxOf(sim));
-    expect(needsOf(sim, e).hunger).toBe(fx.add(held.hunger, RISE_PER_TICK));
+    expect(needsOf(sim, e).hunger).toBe(fx.add(held.hunger, drainRise(1, 'hunger', 2 * DRAINED_TICKS)));
   });
 });
 
@@ -117,10 +107,12 @@ describe('needs rate rule', () => {
     const sim = simAtRate(pct);
     const e = settlerAt(sim, { jobType: WOODCUTTER });
     drain(sim, RATE_SPAN_TICKS);
-    const exact = (drainedBy(RATE_SPAN_TICKS) * pct) / STANDARD_RULE_PCT;
-    expect(Math.abs(needsOf(sim, e).hunger - exact)).toBeLessThanOrEqual(1);
-    const company = (exact * COMPANY_DRAIN_NUMERATOR) / COMPANY_DRAIN_DENOMINATOR;
-    expect(Math.abs(needsOf(sim, e).enjoyment - company)).toBeLessThanOrEqual(1);
+    // The standard rise is cut to a quantum before it is scaled, the bar after.
+    const tolerance = pct / STANDARD_RULE_PCT + 1;
+    for (const bar of ['hunger', 'enjoyment'] as const) {
+      const exact = (drainRise(RATE_SPAN_TICKS, bar) * pct) / STANDARD_RULE_PCT;
+      expect(Math.abs(needsOf(sim, e)[bar] - exact)).toBeLessThanOrEqual(tolerance);
+    }
   });
 
   it.each(OFF_STANDARD_RATES)(
@@ -183,15 +175,17 @@ describe('drain relief', () => {
     startDrainRelief(sim.world, e, fixtureTick(sim), { pct: RELIEF_PCT, ticks: RELIEF_TICKS });
 
     drain(sim, RELIEF_TICKS);
-    const relieved = drainedBy((RELIEF_TICKS * (STANDARD_RULE_PCT - RELIEF_PCT)) / STANDARD_RULE_PCT);
-    expect(Math.abs(needsOf(sim, e).hunger - fx.add(before.hunger, relieved))).toBeLessThanOrEqual(1);
-    expect(needsOf(sim, e).fatigue).toBe(needsOf(sim, e).hunger);
-    const company = drainedBy((RELIEF_TICKS * COMPANY_DRAIN_NUMERATOR) / COMPANY_DRAIN_DENOMINATOR);
+    const relievedTicks = (RELIEF_TICKS * (STANDARD_RULE_PCT - RELIEF_PCT)) / STANDARD_RULE_PCT;
+    for (const bar of ['hunger', 'fatigue'] as const) {
+      const relieved = fx.add(before[bar], drainRise(relievedTicks, bar));
+      expect(Math.abs(needsOf(sim, e)[bar] - relieved)).toBeLessThanOrEqual(1);
+    }
+    const company = drainRise(RELIEF_TICKS, 'enjoyment');
     expect(Math.abs(needsOf(sim, e).enjoyment - fx.add(before.enjoyment, company))).toBeLessThanOrEqual(1);
 
     const ended = needsOf(sim, e).hunger;
     drain(sim, DRAINED_TICKS);
-    expect(Math.abs(needsOf(sim, e).hunger - fx.add(ended, drainedBy(DRAINED_TICKS)))).toBeLessThanOrEqual(1);
+    expect(Math.abs(needsOf(sim, e).hunger - fx.add(ended, drainRise(DRAINED_TICKS)))).toBeLessThanOrEqual(1);
     mutNeeds(sim.world, e, fixtureTick(sim));
     expect(sim.world.get(e, SettlerNeeds).reliefUntil).toBeUndefined();
   });
@@ -232,26 +226,4 @@ describe('drain relief', () => {
     expect(crossedAt[0]).toBeLessThan(SHORT_RELIEF_TICKS);
     expect(crossedAt[1]).toBeGreaterThan(SHORT_RELIEF_TICKS);
   });
-});
-
-/** Step lengths from the shortest a walker takes to a slow one. */
-const LEG_TICKS = [3, 7, 8, 9, 40] as const;
-
-describe('walking leg drain', () => {
-  it.each([
-    [STANDARD_RULE_PCT, 0],
-    [OFF_STANDARD_RATES[1], 0],
-    [STANDARD_RULE_PCT, RELIEF_PCT],
-  ])(
-    'drains a leg at %i percent of the walk rate under a %i percent relief, to the nearest quantum',
-    (pct, relief) => {
-      const eased = Math.trunc((pct * (STANDARD_RULE_PCT - relief)) / STANDARD_RULE_PCT);
-      for (const ticks of LEG_TICKS) {
-        const units =
-          (ticks * WALK_DRAIN_UNITS_PER_HUNDRED_TICKS * eased) / (HUNDRED_TICKS * STANDARD_RULE_PCT);
-        const exact = (units * ONE) / NEED_RESERVE_UNITS;
-        expect(Math.abs(walkLegRise(pct, relief, ticks) - exact)).toBeLessThanOrEqual(1 / 2);
-      }
-    },
-  );
 });

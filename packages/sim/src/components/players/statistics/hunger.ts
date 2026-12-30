@@ -90,7 +90,7 @@ function hungerForWrite(world: World, player: number | undefined): PlayerHunger 
 
 /**
  * Count `lost` of a food bar that `source` took off one of `player`'s people, whose bars run under
- * `drain`. Negative for a loss counted ahead of its cause and given back. Nobody's people count nowhere.
+ * `drain`. Nobody's people count nowhere.
  */
 export function recordHunger(
   world: World,
@@ -114,7 +114,7 @@ export function recordMealEnergy(world: World, player: number | undefined, energ
 }
 
 /** Count `uses` of the carried `goodType` by one of `player`'s people and the `energy` of a food bar it gave
- *  or spared; negative energy takes back what was counted ahead. */
+ *  or spared. */
 export function recordEnergyAid(
   world: World,
   player: number | undefined,

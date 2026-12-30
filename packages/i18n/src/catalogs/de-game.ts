@@ -2406,12 +2406,11 @@ export const deGame = {
       },
       reasonTips: {
         time: 'Energie sinkt von selbst, auch beim Ausruhen. Ohne die Soldaten, die eigene Zeilen haben.',
-        walking:
-          'Jeder Schritt kostet etwas Energie, ohne Schuhe mehr. Ohne die Soldaten, die eigene Zeilen haben.',
+        walking: 'Gehen ohne Schuhe kostet zusätzliche Energie. Ohne die Soldaten, die eigene Zeilen haben.',
         deeds:
           'Die Energie, die Arbeit kostet, etwa Backen, Schmieden oder Bäumefällen. Ohne die Soldaten, die eigene Zeilen haben.',
         fighterTime: 'Die Energie der Soldaten sinkt ständig, auch im Stehen.',
-        fighterWalking: 'Jeder Schritt kostet einen Soldaten etwas Energie, ohne Schuhe mehr.',
+        fighterWalking: 'Der Marsch ohne Schuhe kostet einen Soldaten zusätzliche Energie.',
         fighterDeeds: 'Die Energie, die Hiebe und Schüsse kosten.',
         births: 'Die Nahrung, die ein Paar für ein Kind verbraucht.',
         crafting: 'Nahrung, die in Werkstätten als Zutat verbraucht wurde.',

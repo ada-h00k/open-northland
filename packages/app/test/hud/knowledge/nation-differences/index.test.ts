@@ -79,7 +79,6 @@ describe('the nations of the content', () => {
         'gearWeight: 100 > 50 better',
         `sight: 27 ${CIVILIAN_VISION_NODES} > 31 better`,
         'ground: work_well_00 0 > 1 better',
-        'marchFatigue: 100 > 50 better',
         'mixedHerd: 16 0 > 1 better',
       ],
       egypt: [

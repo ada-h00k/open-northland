@@ -26,8 +26,7 @@ const ENEMY = { x: 12, y: 27 } as const;
 const ENEMY_SEAT = 1;
 const FROM_X = 3;
 const TO_X = 20;
-/** Need reserve units short of the level mead is drunk at, drained at one a tick: a few steps of walking
- *  first. */
+/** Need reserve units short of the level mead is drunk at: a few steps of walking first. */
 const UNITS_TO_DRINK = 60;
 const RUN_TICKS = 1200;
 const INITIAL_ZOOM = 0.6;

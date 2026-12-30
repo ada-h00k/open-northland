@@ -179,15 +179,6 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
         write: (any) => (any > 0 ? copy().values.anyGround : copy().values.grass),
       }),
     ),
-  soldierWalkDrainPct: (base) =>
-    differencesOf(base, {
-      group: 'soldiers',
-      label: copy().rows.marchFatigue,
-      better: 'lower',
-      standard: PERCENT,
-      read: (tribe) => systems.soldierWalkDrainPctOf(base.content, tribe),
-      write: modifierText,
-    }),
   fightExperiencePct: (base) =>
     differencesOf(base, {
       group: 'experience',
@@ -355,7 +346,14 @@ const CLIP_ROWS: readonly RuleRows[] = [
       group: 'soldiers',
       label: copy().rows.fightFatigue,
       better: 'lower',
-      read: (tribe) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe),
+      read: (tribe) =>
+        workDrainPerMinutePct(
+          base,
+          ATTACK_ATOMIC,
+          JOB_SOLDIER_SWORD,
+          tribe,
+          systems.ATOMIC_EVENT_CHANNEL.REST,
+        ),
       write: (pct) =>
         pct === 0 ? copy().values.none : formatMessage(copy().values.perMinute, { value: pctText(pct) }),
       note: () => copy().notes.fightDrain,

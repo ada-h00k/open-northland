@@ -7,7 +7,6 @@ import {
   atomicSystem,
   BERRY_STAGE_TICKS,
   berryGrowthSystem,
-  NEED_DRAIN_UNITS_PER_TICK,
   needBar,
   plannerSystem,
 } from '../../../../src/systems/index.js';
@@ -17,6 +16,7 @@ import { nextTickCtxOf } from '../../../fixtures/context.js';
 import {
   cellOf,
   ctxOf,
+  drainRise,
   grassMap,
   justAbove,
   NEED_DRIVE_THRESHOLD,
@@ -28,7 +28,7 @@ import { grassNodeMap } from '../../../fixtures/terrain.js';
 /** The fixture eat clip's length, and the one `event 3 2 +4000` meal it pays out. */
 const EAT_CLIP_TICKS = 5;
 const MEAL: Fixed = needBar(4000);
-const DRAIN: Fixed = needBar(NEED_DRAIN_UNITS_PER_TICK);
+const DRAIN: Fixed = drainRise(1);
 // Just over the drive threshold - a settler this hungry seeks food before any work.
 const HUNGRY: Fixed = justAbove(NEED_DRIVE_THRESHOLD);
 /** Ticks between two runs of the landscape growth trigger, each over the next map section. */
