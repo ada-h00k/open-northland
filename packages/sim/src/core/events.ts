@@ -583,8 +583,7 @@ export type SimEvent =
       readonly notificationAlreadySent?: true;
     }
   | {
-      /** The player gave the match up this tick; its `playerDefeated` follows at once, or on the next
-       *  check of a multiplayer goal table. */
+      /** The player gave the match up this tick, on which its `playerDefeated` follows. */
       readonly kind: 'playerSurrendered';
       readonly player: number;
     }

@@ -3,6 +3,7 @@ import type { MatchOutcome } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import {
   hasEliminationGoal,
+  isContestedMatchSeat,
   matchParticipants,
   multiplayerMatchGoals,
   neverDiesSeats,
@@ -129,5 +130,21 @@ describe('multiplayerMatchGoals', () => {
       { kind: 'lostByMission' },
       { kind: 'lastStanding' },
     ]);
+  });
+});
+
+describe('isContestedMatchSeat', () => {
+  const rules = (victory: 'elimination' | 'script' | 'goals', participants: readonly number[]) => ({
+    victory,
+    participants,
+    lastStanding: false,
+  });
+
+  it('counts a seat with rivals in a skirmish or on a goal table, never one whose script ends the map', () => {
+    expect(isContestedMatchSeat(rules('elimination', [0, 1]), 0)).toBe(true);
+    expect(isContestedMatchSeat(rules('goals', [0, 1]), 0)).toBe(true);
+    expect(isContestedMatchSeat(rules('script', [0, 1]), 0)).toBe(false);
+    expect(isContestedMatchSeat(rules('goals', [0]), 0)).toBe(false);
+    expect(isContestedMatchSeat(rules('goals', [1, 2]), 0)).toBe(false);
   });
 });

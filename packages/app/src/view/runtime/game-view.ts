@@ -138,7 +138,6 @@ import { mountRankedMatch, type RankedMatch, type RankedMatchSource } from '../n
 import { watchReplay } from '../net/ranked/watch-replay.js';
 import type { NetReadout } from '../net/readout.js';
 import { mountReplayChat } from '../net/replay-chat.js';
-import { createSeatSurrender } from '../net/surrender.js';
 import { createPlacementGates } from '../placement/gates.js';
 import { isPlacing } from '../placement/held.js';
 import {
@@ -176,6 +175,7 @@ import { createHostAnswers } from './host-answers.js';
 import { createHoverModels } from './hover-models.js';
 import { createKnowledgeSource } from './knowledge-source.js';
 import { createMatchProgress } from './match/progress.js';
+import { createSeatSurrender } from './match/surrender.js';
 import { createMissionTexts } from './mission-texts.js';
 import { mountNetScreens, type NetScreens } from './net-screens.js';
 import { noticeContentOf } from './notice-content.js';
@@ -320,7 +320,7 @@ export interface GameViewDeps {
   /** A relayed session's ranked match: its rules own the clock, the ways out and the result, nothing is
    *  saved, and the map's opening briefing waits in the book. */
   readonly ranked?: RankedMatchSource;
-  /** Whether a shared session's seat is one its match can defeat, which the system menu then offers to
+  /** Whether the session's match can defeat the local seat, which the system menu then offers to
    *  surrender. */
   readonly seatMaySurrender?: boolean;
   /** The seats a spectator may watch one at a time, which mounts the seat picker and starts
@@ -1205,6 +1205,8 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       summary: summary.source,
       ...(rankedMatch === null ? {} : { ranked: rankedMatch.result }),
       chat: () => netScreens?.chat ?? null,
+      // Whoever gave a match on this machine up neither plays on nor sees the map.
+      worldBehind: () => sharedClock || surrender?.gaveUp() !== true,
       onContinue: () => {
         if (localWatcher) return;
         if (!sharedClock) orders.trusted({ kind: 'continueMatch', player: localPlayer });
@@ -1215,17 +1217,33 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
         }
       },
     });
+    const undecided = (seat: number): boolean => host.matchOutcome(seat) === 'undecided';
     const surrender =
-      sharedClock && deps.seatMaySurrender === true && rankedMatch === null
-        ? createSeatSurrender({
+      deps.seatMaySurrender !== true || rankedMatch !== null || waysOut.toEditor !== null
+        ? null
+        : createSeatSurrender({
             player: localPlayer,
-            outcome: () => host.matchOutcome(localPlayer),
-            watching,
             submit: orders.player,
-            watch: localSeat.startWatching,
-            release: () => deps.onWatchAfterResult?.(),
-          })
-        : null;
+            ...(sharedClock
+              ? {
+                  mayStart: () => !watching() && undecided(localPlayer),
+                  onStarted: localSeat.startWatching,
+                  // The relay names a command's seat as it arrives, so a seat handed back before the
+                  // verdict would leave the surrender unsent.
+                  onDecided: () => deps.onWatchAfterResult?.(),
+                }
+              : {
+                  mayStart: () =>
+                    undecided(localPlayer) &&
+                    match.seats().some((seat) => seat !== localPlayer && undecided(seat)),
+                  // The order takes a step to land, which a game the player had paused never makes.
+                  onStarted: () => {
+                    if (!pauseHolds.isHeld()) driver.setPaused(false);
+                  },
+                  // The match goes on without this seat, so nothing later would end it for the player.
+                  onDecided: (outcome) => verdict?.finish(outcome),
+                }),
+          });
     // Assembled below, once the controls and the camera it steers exist.
     const scriptTints = await mountScriptTints(host, renderer, {
       pinnedTint: tintParam(params),

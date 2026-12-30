@@ -48,6 +48,7 @@ function mount(
     restart?: ReplayOffer;
     returnToEditor?: () => void;
     surrender?: { available(): boolean; start(): void };
+    pauseStopsClock?: boolean;
     previewBus?: (bus: SoundBus) => void;
     onSettingsLeft?: (opened: MenuSettings, closed: MenuSettings) => void;
     rules?: ReturnType<typeof rulesReadout>;
@@ -249,30 +250,36 @@ describe('system menu navigation', () => {
     expect(document.querySelector('.on-system-menu')?.textContent).not.toContain(back);
   });
 
-  it('offers surrender beside leaving only while the seat may, and gives up only after its confirmation', async () => {
-    let available = true;
-    const start = vi.fn();
-    const { menu } = mount({ surrender: { available: () => available, start } });
-    const text = messages().hud.systemMenuDetails;
-    menu.toggle();
-    const surrender = button(text.surrender);
-    expect(surrender.parentElement).toBe(button(text.leaveGame).parentElement);
-    surrender.click();
-    button(text.cancel).click();
-    await Promise.resolve();
-    expect(start).not.toHaveBeenCalled();
-    surrender.click();
-    const question = document.querySelector('[role="alertdialog"]');
-    if (question === null) throw new Error('Missing confirmation');
-    expect(question.textContent).toContain(text.surrenderConfirm);
-    button(text.surrender, question).click();
-    await Promise.resolve();
-    expect(start).toHaveBeenCalledOnce();
-    expect(menu.isOpen()).toBe(false);
-    available = false;
-    menu.toggle();
-    expect(surrender.hidden).toBe(true);
-  });
+  it.each([
+    ['this machine alone', true, 'surrenderSoloConfirm'],
+    ['a shared game', false, 'surrenderConfirm'],
+  ] as const)(
+    'offers surrender in %s only while the seat may, after its confirmation',
+    async (_, pauseStopsClock, question) => {
+      let available = true;
+      const start = vi.fn();
+      const { menu } = mount({ surrender: { available: () => available, start }, pauseStopsClock });
+      const text = messages().hud.systemMenuDetails;
+      menu.toggle();
+      const surrender = button(text.surrender);
+      expect(surrender.parentElement).toBe(button(text.leaveGame).parentElement);
+      surrender.click();
+      button(text.cancel).click();
+      await Promise.resolve();
+      expect(start).not.toHaveBeenCalled();
+      surrender.click();
+      const dialog = document.querySelector('[role="alertdialog"]');
+      if (dialog === null) throw new Error('Missing confirmation');
+      expect(dialog.textContent).toContain(text[question]);
+      button(text.surrender, dialog).click();
+      await Promise.resolve();
+      expect(start).toHaveBeenCalledOnce();
+      expect(menu.isOpen()).toBe(false);
+      available = false;
+      menu.toggle();
+      expect(surrender.hidden).toBe(true);
+    },
+  );
 
   it('leaves by the session’s own way out, asking again when its cost moved under the question', async () => {
     let cost: string | null = 'free';

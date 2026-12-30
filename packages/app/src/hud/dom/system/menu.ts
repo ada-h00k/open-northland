@@ -50,7 +50,7 @@ export interface SystemMenuDeps {
   readonly wayOut?: WayOut;
   readonly pauseStopsClock?: boolean;
   readonly onNetwork?: () => void;
-  /** Giving a shared match up, offered beside leaving while the seat may still do so. */
+  /** Giving the match up, offered beside leaving while the seat may still do so. */
   readonly surrender?: { available(): boolean; start(): void };
   /** The settings page closed, with the settings it opened on and the ones it leaves. */
   readonly onSettingsLeft?: (opened: MenuSettings, closed: MenuSettings) => void;
@@ -236,7 +236,7 @@ export function createSystemMenu(deps: SystemMenuDeps): SystemMenu {
           void confirm
             .open({
               title: text.surrender,
-              message: text.surrenderConfirm,
+              message: deps.pauseStopsClock === false ? text.surrenderConfirm : text.surrenderSoloConfirm,
               cancel: text.cancel,
               confirm: text.surrender,
             })

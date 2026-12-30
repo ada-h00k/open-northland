@@ -45,21 +45,28 @@ export const matchSystem: System = (world, ctx) => {
   if (goalsMatchVictory(world)) {
     if (matchGoalTable(world).seats === 0) return;
     if (deathCheckDue(ctx.tick)) markDeaths(world, ctx, participants, false);
-    checkMatchGoals(world, ctx);
+    checkMatchGoals(world, ctx, surrenderedNow(ctx));
     return;
   }
   if (participants === 0) return;
   const scripted = scriptedMatchVictory(world);
   if (!scripted && (!hasTwoSeats(participants) || wonPlayerBits(world) !== 0)) return;
-  if (!deathCheckDue(ctx.tick)) return;
+  const deathsDue = deathCheckDue(ctx.tick);
+  if (!deathsDue && !surrenderedNow(ctx)) return;
 
-  const dead = markDeaths(world, ctx, participants, true);
+  const dead = deathsDue ? markDeaths(world, ctx, participants, true) : deadPlayerBits(world);
   if (scripted) return;
   const standing = participants & ~dead;
   if (dead === 0 || standing === 0 || !allMutualFriends(world, playersOfBits(standing))) return;
   markPlayersWon(world, standing);
   for (const player of playersOfBits(standing)) ctx.events.emit({ kind: 'playerWon', player });
 };
+
+/** A surrender is decided on its own tick, for the seats it leaves standing too, so a game that stops on
+ *  it already holds the result. */
+function surrenderedNow(ctx: SystemContext): boolean {
+  return ctx.events.current().some((event) => event.kind === 'playerSurrendered');
+}
 
 function deathCheckDue(tick: number): boolean {
   return tick >= MATCH_DEATH_GRACE_TICKS && tick % MATCH_DEATH_CHECK_INTERVAL_TICKS === 0;
@@ -80,7 +87,7 @@ function markDeaths(world: World, ctx: SystemContext, participants: number, anno
 }
 
 /** A participant still undecided that gives the match up is defeated as a seat whose people died out
- *  is; under a goal table the loss lands on the table's next check, a duel's still on this tick. */
+ *  is; the match system reads the verdicts it brings later in this tick. */
 export function surrenderSeat(world: World, ctx: SystemContext, player: number): void {
   if (!isMatchParticipant(world, player) || matchOutcome(world, player) !== 'undecided') return;
   ctx.events.emit({ kind: 'playerSurrendered', player });

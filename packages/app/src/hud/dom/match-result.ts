@@ -50,8 +50,8 @@ export interface MatchResultDeps {
   readonly ranked?: RankedResultSource;
   /** The chat of a shared game, asked each time the window opens; null where nobody talks. */
   readonly chat?: () => ResultChat | null;
-  /** False where the page holds no world to look on at: the window then stands until the player leaves. */
-  readonly worldBehind?: boolean;
+  /** False where the player has no world to go back to: the window then stands until the player leaves. */
+  readonly worldBehind?: () => boolean;
 }
 
 /** Where the chat stands while the result does. */
@@ -251,8 +251,10 @@ export function createMatchResultOverlay(deps: MatchResultDeps): MatchResultOver
         : verdict === 'defeat'
           ? copy.matchLostTitle
           : copy.matchFinishedTitle;
-    // A title without a verdict says by itself that the match is over.
-    const plainEnding = terminal && verdict !== 'undecided' ? copy.matchFinishedDetail : null;
+    const looksOn = deps.worldBehind?.() !== false;
+    // A title without a verdict says by itself that the match is over, and one the player walked out of may
+    // go on for the others.
+    const plainEnding = terminal && verdict !== 'undecided' && looksOn ? copy.matchFinishedDetail : null;
     const plainAside = watching && !peek ? copy.matchWatchHint : null;
     const previousFocus = document.activeElement;
     if (actions.pause) deps.pause();
@@ -310,7 +312,6 @@ export function createMatchResultOverlay(deps: MatchResultDeps): MatchResultOver
     );
     // A shared game runs on behind the window; its seat keeps playing, and only watching gives it up.
     const keepPlaying = ranked === null && watching && deps.holdsSeat?.() === true ? hide : null;
-    const looksOn = deps.worldBehind !== false;
     const ways: HTMLElement[] = [];
     if (ranked !== null) ways.push(quit, ...ranked.actions);
     if (keepPlaying !== null) ways.push(wayOf(copy.matchContinue, keepPlaying));

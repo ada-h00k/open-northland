@@ -46,7 +46,7 @@ function setup(
     recordReplay?: () => Promise<'saved' | 'failed'>;
     summary?: MatchSummarySource;
     ranked?: RankedResultSource;
-    worldBehind?: boolean;
+    worldBehind?: () => boolean;
     chat?: ResultChat;
   } = {},
 ) {
@@ -578,7 +578,7 @@ it('leaves the keys to a window opened over the result', () => {
 });
 
 it('stands until the player leaves where no world lies behind it', () => {
-  const h = setup(true, () => [], { ranked: rankedPart().ranked, worldBehind: false });
+  const h = setup(true, () => [], { ranked: rankedPart().ranked, worldBehind: () => false });
   h.overlay.finish('undecided');
   document.body.dispatchEvent(escapeKey());
   expect(h.overlay.isOpen()).toBe(true);

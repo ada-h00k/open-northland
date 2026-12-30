@@ -130,17 +130,18 @@ describe('multiplayer goal table', () => {
     expect(sim.matchOutcome(0)).toBe('undecided');
   });
 
-  it('tells a surrender at once and loses the seat on its next check, announcing the loss only there', () => {
-    const sim = goalsSim([0, 1], [{ kind: 'wonByMission' }]);
+  it.each([
+    { goal: 'wonByMission', rival: 'undecided' },
+    { goal: 'lastStanding', rival: 'victory' },
+  ] as const)('decides a surrender on its own tick, the last seat standing too: $goal', ({ goal, rival }) => {
+    const sim = goalsSim([0, 1], [{ kind: goal }]);
     man(sim, 0);
     man(sim, 1);
     sim.enqueue(playerCommand(1, { kind: 'surrender', player: 1 }));
     sim.step();
     expect(sim.events.current()).toContainEqual({ kind: 'playerSurrendered', player: 1 });
-    expect(verdicts(sim.events.current())).toEqual([]);
-    expect(verdicts(check(sim, FIRST_CHECK))).toEqual([{ kind: 'playerDefeated', player: 1 }]);
-    expect(sim.matchOutcome(1)).toBe('defeat');
-    expect(sim.matchOutcome(0)).toBe('undecided');
+    expect(verdicts(sim.events.current())).toContainEqual({ kind: 'playerDefeated', player: 1 });
+    expect([sim.matchOutcome(0), sim.matchOutcome(1)]).toEqual([rival, 'defeat']);
   });
 
   it('wins on goods the seat holds in its houses, every listed good at once', () => {

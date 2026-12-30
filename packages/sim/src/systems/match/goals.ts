@@ -43,10 +43,10 @@ type Verdict = 'won' | 'lost';
  * that won is never checked again, so a later death does not undo it. A seat that cannot die is
  * checked too. Each seat's verdict is its own: one seat winning ends nothing for the others, except in
  * a duel ({@link duelWinners}). The counts walk the buildings and the people once per check, and only
- * when a row reads them.
+ * when a row reads them. `due` asks for a check off the cadence.
  */
-export function checkMatchGoals(world: World, ctx: SystemContext): void {
-  if (ctx.tick % MATCH_GOAL_CHECK_TICKS !== 0 && !duelVerdictWaits(world)) return;
+export function checkMatchGoals(world: World, ctx: SystemContext, due: boolean): void {
+  if (!due && ctx.tick % MATCH_GOAL_CHECK_TICKS !== 0 && !duelVerdictWaits(world)) return;
   let table = matchGoalTable(world);
   // A loser's world goes on the check after its verdict, never on the verdict's own check.
   for (const player of playersOfBits(table.lost & ~table.tornDown)) {

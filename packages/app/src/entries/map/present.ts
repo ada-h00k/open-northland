@@ -48,7 +48,11 @@ import {
 import { playerTribe } from '@open-northland/world/game/map/roster';
 import { mapStartFocus } from '@open-northland/world/game/map/start';
 import { observerSeats } from '@open-northland/world/game/match/observer-seats';
-import { hasEliminationGoal, playersDecidedBeforeEnd } from '@open-northland/world/game/match/participants';
+import {
+  hasEliminationGoal,
+  isContestedMatchSeat,
+  playersDecidedBeforeEnd,
+} from '@open-northland/world/game/match/participants';
 import { seatNameMap } from '@open-northland/world/game/match/seat-names';
 import { sessionSearch, withSubMapParam } from '@open-northland/world/game/match/session-url';
 import { harvestablePlacementOrdinals } from '@open-northland/world/game/sandbox/index';
@@ -352,9 +356,12 @@ export async function presentMapWorld(
     ...(runtime.onWatchAfterResult === undefined ? {} : { onWatchAfterResult: runtime.onWatchAfterResult }),
     ...(runtime.ranked === undefined ? {} : { ranked: runtime.ranked }),
     seatMaySurrender:
-      runtime.sharedClock === true &&
       !isSpectator(session) &&
-      hosted.matchRules.participants.includes(localPlayer),
+      (runtime.sharedClock === true
+        ? hosted.matchRules.participants.includes(localPlayer)
+        : runtime.replayPlayback !== true &&
+          campaign === undefined &&
+          isContestedMatchSeat(hosted.matchRules, localPlayer)),
     ...(runtime.playerNickOf === undefined ? {} : { playerNickOf: runtime.playerNickOf }),
     ...(runtime.seatedNickOf === undefined ? {} : { seatedNickOf: runtime.seatedNickOf }),
     ...(runtime.sharedClock === true

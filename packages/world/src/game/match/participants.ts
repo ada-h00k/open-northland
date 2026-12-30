@@ -67,6 +67,14 @@ export function hasEliminationGoal(rules: MatchRulesView, player: number): boole
   return rules.lastStanding && matchIsContested(rules.participants) && rules.participants.includes(player);
 }
 
+/** Whether `player` plays a match against other seats: a skirmish or a multiplayer map's goal table. Any
+ *  other map ends by its script, whose end is a part of the story. */
+export function isContestedMatchSeat(rules: MatchRulesView, player: number): boolean {
+  return (
+    rules.victory !== 'script' && matchIsContested(rules.participants) && rules.participants.includes(player)
+  );
+}
+
 /**
  * The goal table a multiplayer map's match plays by: the authored `[misc_multiplayer_goals]` rows,
  * then the rows the map format promises where the table leaves the script's verdicts unread

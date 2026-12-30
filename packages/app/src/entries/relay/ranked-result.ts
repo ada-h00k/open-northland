@@ -87,7 +87,7 @@ export function showRankedResult(connection: NetworkConnection): void {
     onOpen: nothing,
     setCameraSuspended: nothing,
     onContinue: nothing,
-    worldBehind: false,
+    worldBehind: () => false,
     onQuit: () => {
       returnToHall(connection, (link) => {
         end();
