@@ -182,7 +182,7 @@ function closedChestStands(world: World, kind: ChestKind): boolean {
 }
 
 /** Whether a druid takes no chest errand now: on another order, parked or queued too, or answering a need,
- *  which a fresh order would cut short. A running work action does not count. */
+ *  which a fresh order would hold up. A running work action does not count. */
 function druidBusy(world: World, ctx: SystemContext, druid: Entity): boolean {
   return (
     world.has(druid, PlayerOrder) ||

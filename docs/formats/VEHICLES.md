@@ -619,7 +619,7 @@ catapult riding a ship lets nobody out, so there hunger stands still too. `siege
 (`systems/vehicles/crew-meals.ts`) asks each man once a second. Hungry, he first uses the food and draughts
 in his bag, unseen. At the critical level, where hunger takes a soldier on foot off his orders, he steps
 out on a meal break under the conditions of a man on foot (food in reach, the 20 s retry, regeneration not
-prohibited, no computer seat's fighter, whose hunger its seat refills), and while the battle alert holds
+prohibited, no map-scripted seat's fighter, whose hunger its seat refills), and while the battle alert holds
 the spot he stays seated until his hunger is spent and costs him hitpoints. One man is out at a time. The
 bars of a man a script controls stand still aboard, as he leaves his seat for nothing.
 

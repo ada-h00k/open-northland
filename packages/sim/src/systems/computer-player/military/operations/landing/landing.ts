@@ -26,7 +26,7 @@ import { crewInside } from '../../../../vehicles/movement.js';
 import { computerProfileOf } from '../../../difficulty.js';
 import { minutesToTicks } from '../../../game-phase.js';
 import { landOfPoint } from '../../../sea-route.js';
-import { freeShips, otherShore, SHIP_SAIL_TIMEOUT_TICKS } from '../../../sea-ships.js';
+import { fedForSea, freeShips, otherShore, SHIP_SAIL_TIMEOUT_TICKS } from '../../../sea-ships.js';
 import {
   LANDING_FLEET_MIN_SHIPS,
   landingFewestShips,
@@ -492,15 +492,18 @@ function reembark(
   return commands;
 }
 
-/** Send the waiting ships home with whoever is aboard, leaving behind a man still walking to one. */
+/** Send the waiting ships home with whoever is aboard, leaving behind a man still walking to one, but never
+ *  the commander, whom the dock order waits for: he may be ashore for a meal. */
 function sailWaitingHome(env: OperationEnv, op: SeaLanding, all: boolean): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
   for (const ship of op.ships) {
     const state = shipState(env.world, ship);
     if (ship.leg !== 'waiting' || state === undefined) continue;
     if (!all && !crewInside(state)) continue;
+    const commander = vehicleCommander(state);
     for (const seat of vehiclePassengers(state))
-      if (!seat.inside) commands.push({ kind: 'detachFromVehicle', entity: seat.entity });
+      if (!seat.inside && seat.entity !== commander)
+        commands.push({ kind: 'detachFromVehicle', entity: seat.entity });
     ship.leg = 'back';
     commands.push(dockAt(ship, ship.home));
   }
@@ -665,7 +668,7 @@ function crewsOf(
 }
 
 /** The ships and men a landing may take this decision: the free ships moored on home land, at most the
- *  landing fleet, and the free men on home land, strongest first. */
+ *  landing fleet, and the free men on home land fed for the voyage, strongest first. */
 interface Muster {
   readonly home: number;
   readonly moored: readonly Entity[];
@@ -688,7 +691,9 @@ function musterOf(env: OperationEnv, free: readonly Entity[]): Muster | null {
   if (moored.length === 0) return null;
   const men = free.filter((e) => {
     const node = standingNode(world, terrain, e);
-    return node !== null && terrain.componentOf(node) === home && !onErrand(world, e);
+    return (
+      node !== null && terrain.componentOf(node) === home && !onErrand(world, e) && fedForSea(world, ctx, e)
+    );
   });
   const ships = moored.map((ship) => seatsOf(world, ship));
   let least = 0;

@@ -11,6 +11,7 @@ import {
   Hero,
   JobAssignment,
   MapAiDefence,
+  NoRegeneration,
   PlayerOrder,
   Position,
   Settler,
@@ -497,12 +498,20 @@ describe('ai defence - the sortie', () => {
 describe('ai defence - the soldier list', () => {
   const HERO = 1;
 
+  /** The seat with its map script alone, whose handler lists its soldiers and refills their bars. */
+  function scriptedSim(): Simulation {
+    const sim = aiSim();
+    const scripted = { kind: 'setAiControl', player: SEAT, enabled: true, computerEnabled: false } as const;
+    setAiControl(sim.world, ctxOf(sim), scripted);
+    return sim;
+  }
+
   function enlistments(commands: readonly Command[]): Entity[] {
     return commands.flatMap((c) => (c.kind === 'setRegeneration' && !c.enabled ? [c.entity] : []));
   }
 
   it('forbids every fighter its regeneration once, the posted garrison included, and never a civilian or hero', () => {
-    const sim = aiSim();
+    const sim = scriptedSim();
     place(sim, BARRACKS_TYPE, BARRACKS);
     const tower = place(sim, TOWER_TYPE, { x: BARRACKS.x, y: BARRACKS.y + 10 });
     const band = spawn(sim, 2, { x: BARRACKS.x - 2, y: BARRACKS.y + 2 }, SPEARMAN);
@@ -521,12 +530,23 @@ describe('ai defence - the soldier list', () => {
   });
 
   it('leaves out a hero, who refuses the order', () => {
-    const sim = aiSim();
+    const sim = scriptedSim();
     place(sim, BARRACKS_TYPE, BARRACKS);
     const [hero, soldier] = spawn(sim, 2, { x: BARRACKS.x - 2, y: BARRACKS.y + 2 }, SPEARMAN);
     if (hero === undefined) throw new Error('setup: the hero spawn was refused');
     sim.world.add(hero, Hero, { hero: HERO });
     expect(enlistments(run(sim))).toEqual([soldier]);
+  });
+
+  it('lets the men of a computer player look for food, one a former player forbade included', () => {
+    const sim = aiSim();
+    place(sim, BARRACKS_TYPE, BARRACKS);
+    const [free, forbidden] = spawn(sim, 2, { x: BARRACKS.x - 2, y: BARRACKS.y + 2 }, SPEARMAN);
+    if (free === undefined || forbidden === undefined) throw new Error('setup: a spawn was refused');
+    sim.world.add(forbidden, NoRegeneration, { prohibited: true });
+
+    const orders = run(sim).filter((c) => c.kind === 'setRegeneration');
+    expect(orders).toEqual([{ kind: 'setRegeneration', entity: forbidden, enabled: true }]);
   });
 });
 

@@ -101,7 +101,7 @@ import {
   unequipGood,
 } from '../orders/index.js';
 import { obeyDespiteHunger } from '../orders/meal-break.js';
-import { isQueuedOrder, queueBehindCurrentOrder } from '../orders/queue.js';
+import { isQueuedOrder, orderAfterMeal, queueBehindCurrentOrder } from '../orders/queue.js';
 import { clearRallyPoint, setRallyPoint } from '../orders/rally-point.js';
 import { setStorageMinimum } from '../orders/storage-minimum.js';
 import { setStorePriority } from '../orders/store-priority.js';
@@ -234,6 +234,7 @@ function applyCommand(
   // A Shift-clicked order waits behind the settler's or vehicle's current one; an order that takes it at
   // once drops every order still waiting in its handler.
   if (isQueuedOrder(command) && queueBehindCurrentOrder(world, command, origin, march)) return;
+  if (orderAfterMeal(world, ctx, command, origin, march)) return;
   if (isQueuedVehicleOrder(command) && queueVehicleOrder(world, command, origin)) return;
   // A vehicle's commander hands a walk order to the vehicle. Any other settler crewing a vehicle is
   // taken off it before an order sends it elsewhere; one that may not leave (aboard a ship at sea)
@@ -329,7 +330,9 @@ function applyCommand(
       demolishSignpost(world, command);
       return;
     case 'moveUnit':
-      obeyDespiteHunger(world, ctx, command.entity, () => moveUnit(world, ctx, command, origin, march));
+      obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () =>
+        moveUnit(world, ctx, command, origin, march),
+      );
       return;
     case 'moveVehicle':
       orderVehicleMove(world, ctx, command, pass.orders, origin);
@@ -373,7 +376,7 @@ function applyCommand(
     case 'attackMoveUnit':
       // Ahead of the hunger rule: a point added to the round leaves the meal it is broken off for alone.
       if (command.queued === true && joinPatrol(world, ctx, command)) return;
-      obeyDespiteHunger(world, ctx, command.entity, () =>
+      obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () =>
         orderAttackMove(world, ctx, command, origin, march),
       );
       return;
@@ -381,7 +384,7 @@ function applyCommand(
       setJob(world, ctx, command);
       return;
     case 'attackUnit':
-      obeyDespiteHunger(world, ctx, command.entity, () => {
+      obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () => {
         attackUnit(world, ctx, command, origin, march);
         return world.tryGet(command.entity, AttackOrder)?.target === command.target;
       });
@@ -433,7 +436,7 @@ function applyCommand(
       setRegeneration(world, command);
       return;
     case 'explore':
-      obeyDespiteHunger(world, ctx, command.entity, () => explore(world, ctx, command));
+      obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () => explore(world, ctx, command));
       return;
     case 'setWorkFlag':
       setWorkFlag(world, ctx, command);
@@ -483,13 +486,19 @@ function applyCommand(
       callRite(world, ctx, command);
       return;
     case 'placeSignpost':
-      obeyDespiteHunger(world, ctx, command.entity, () => placeSignpost(world, ctx, command, origin));
+      obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () =>
+        placeSignpost(world, ctx, command, origin),
+      );
       return;
     case 'openChest':
-      obeyDespiteHunger(world, ctx, command.entity, () => orderOpenChest(world, ctx, command));
+      obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () =>
+        orderOpenChest(world, ctx, command),
+      );
       return;
     case 'claimAnimal':
-      obeyDespiteHunger(world, ctx, command.entity, () => orderClaimAnimal(world, ctx, command));
+      obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () =>
+        orderClaimAnimal(world, ctx, command),
+      );
       return;
     case 'grantPaper':
       addPaper(world, command.player, command.paper);
@@ -526,10 +535,14 @@ function applyCommand(
       makeChild(world, ctx, command);
       return;
     case 'equipGood':
-      obeyDespiteHunger(world, ctx, command.entity, () => equipGood(world, ctx, command));
+      obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () =>
+        equipGood(world, ctx, command),
+      );
       return;
     case 'unequipGood':
-      obeyDespiteHunger(world, ctx, command.entity, () => unequipGood(world, ctx, command));
+      obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () =>
+        unequipGood(world, ctx, command),
+      );
       return;
     case 'setAssistantGrant':
       setAssistantGrant(world, ctx, command);

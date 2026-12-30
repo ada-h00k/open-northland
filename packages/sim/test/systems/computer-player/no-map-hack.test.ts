@@ -214,13 +214,7 @@ describe('a computer seat under fog knows only what it sees', () => {
     expect(varied.world.nextEntityId).toBe(plain.world.nextEntityId);
     const sources = new Set(expected.commands.map((c) => (c as { source: string }).source));
     expect([...sources]).toEqual(
-      expect.arrayContaining([
-        'collectResources',
-        'houseBuild',
-        'guideBuild',
-        'military',
-        'settlement-defence',
-      ]),
+      expect.arrayContaining(['collectResources', 'houseBuild', 'guideBuild', 'military']),
     );
     expect(actual.commands).toEqual(expected.commands);
     expect(actual.memory).toEqual(expected.memory);

@@ -531,13 +531,13 @@ describe('where a devout settler takes Religion: its holy fire at home, then a t
     expect(sim.world.get(settler, MoveGoal).cell).toBe(prayerNode(sim, 5));
   });
 
-  it('warns a human seat whose settler has nowhere to pray, and settles a computer seat one instead', () => {
+  it('warns a human seat whose settler has nowhere to pray, and settles a map-scripted seat’s instead', () => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
     const human = settlerAt(sim, 2, 0, NEED_CRITICAL_THRESHOLD);
     sim.world.add(human, Owner, { player: PLAYER });
-    const computer = settlerAt(sim, 4, 0, DEVOUT);
-    sim.world.add(computer, Owner, { player: RIVAL });
-    sim.enqueueSetup({ kind: 'setAiControl', player: RIVAL, enabled: true });
+    const scripted = settlerAt(sim, 4, 0, DEVOUT);
+    sim.world.add(scripted, Owner, { player: RIVAL });
+    sim.enqueueSetup({ kind: 'setAiControl', player: RIVAL, enabled: true, computerEnabled: false });
 
     sim.step();
 
@@ -545,7 +545,7 @@ describe('where a devout settler takes Religion: its holy fire at home, then a t
       .snapshot()
       .events.flatMap((ev) => (ev.kind === 'prayerSiteMissing' ? [ev.entity] : []));
     expect(missing).toEqual([human]);
-    expect(needsOf(sim, computer).piety).toBe(NEED_SATED_THRESHOLD);
+    expect(needsOf(sim, scripted).piety).toBe(NEED_SATED_THRESHOLD);
   });
 
   it('warns no one while the bar searches below the level the HUD marks a need at', () => {

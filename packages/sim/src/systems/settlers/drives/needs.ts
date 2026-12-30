@@ -3,6 +3,7 @@ import {
   Carrying,
   Chat,
   isMachinePlayer,
+  isScriptedEconomySeat,
   type NeedKind,
   NeedOrder,
   NoRegeneration,
@@ -59,8 +60,9 @@ import { eatAtPost, eatOffShelf, sleepAtPost } from './tower-post.js';
 
 // The needs drives: the highest-priority rungs of the planner ladder. Eat outranks sleep outranks pray,
 // and an unsatisfiable need falls through to normal work rather than freezing the settler. Every rung
-// fires at the one shared NEED_DRIVE_THRESHOLD, the level a settler leaves its work at. On a computer
-// seat a seek that fails writes the sated level over its bar instead (`settleUnservedNeedForAi`).
+// fires at the one shared NEED_DRIVE_THRESHOLD, the level a settler leaves its work at. On a seat only a
+// map script runs, a seek that fails writes the sated level over its bar instead
+// (`settleUnservedNeedForScript`).
 // Only a settler whose bars move answers them at all ({@link carriesNeeds}): a hero, or a unit whose needs
 // a script froze (`MISSIONS.md`, behaviour bit 0), would otherwise spend what it eats on a bar that stays.
 
@@ -165,10 +167,10 @@ export function answerNeedInPlace(
     if (seek && eatCarried(world, ctx, e, settler, world.tryGet(e, Carrying))) return true;
     if (seek && eatAtPost(world, ctx, e, settler)) return true;
     if (seek && larder !== undefined && eatOffShelf(world, ctx, e, settler, larder)) return true;
-    if (seek) settleUnservedNeedForAi(world, ctx.tick, e, 'hunger');
+    if (seek) settleUnservedNeedForScript(world, ctx.tick, e, 'hunger');
   }
   if (pressing(fatigue, ordered, 'fatigue') && maySeek(world, e, ordered, 'fatigue')) {
-    settleUnservedNeedForAi(world, ctx.tick, e, 'fatigue');
+    settleUnservedNeedForScript(world, ctx.tick, e, 'fatigue');
   }
   return false;
 }
@@ -296,10 +298,10 @@ export function planNeeds(
       );
       return true;
     }
-    // Nowhere to pray: a human seat's settler falls through to work with its bar or its order standing,
-    // and its player hears of it once the bar reaches the level the HUD marks a need at, or at once for
-    // an ordered prayer.
-    settleUnservedNeedForAi(world, ctx.tick, e, 'piety');
+    // Nowhere to pray: the settler falls through to work with its bar or its order standing, and a human
+    // player hears of it once the bar reaches the level the HUD marks a need at, or at once for an ordered
+    // prayer.
+    settleUnservedNeedForScript(world, ctx.tick, e, 'piety');
     const player = ownerOf(world, e);
     const marked = ordered === 'piety' || piety >= NEED_CRITICAL_THRESHOLD;
     if (marked && player !== undefined && !isMachinePlayer(world, player)) {
@@ -374,10 +376,10 @@ function seekMeal(
     }
     if (served) return true;
   }
-  // Hungry with no reachable food, or forbidden to look: a human seat's settler falls through to
-  // work while hunger climbs to ONE and the starvation bite drains the pool until food appears. A
-  // settler holding its ground never looked, so nothing failed to settle.
-  if (walks) settleUnservedNeedForAi(world, ctx.tick, e, 'hunger');
+  // Hungry with no reachable food, or forbidden to look: the settler falls through to work while hunger
+  // climbs to ONE and the starvation bite drains the pool until food appears. A settler holding its
+  // ground never looked, so nothing failed to settle.
+  if (walks) settleUnservedNeedForScript(world, ctx.tick, e, 'hunger');
   return false;
 }
 
@@ -403,14 +405,13 @@ export function planMealBreak(
 }
 
 /**
- * A computer seat's answer to a need its settler went looking to serve and could not - nothing to eat
- * in reach, no bed, no temple: the bar goes back to the level a served need sits at instead of
- * pinning. Original behavior: a failed need seek sets the failed need's bar to the sated
- * level when the human's player is of the computer type, where a human player's settler gets the
- * warning message instead. A seek the seat
- * forbade starts no task there, so that bar falls to the seat's refill (`lifecycle/needs`).
+ * A map-scripted seat's answer to a need its settler went looking to serve and could not - nothing to eat
+ * in reach, no bed, no temple: the bar goes back to the level a served need sits at instead of pinning.
+ * The original does this for every computer player; here one whose economy the computer player runs lives
+ * by a human's rules (owner ruling). A seek the seat forbade starts no task, so that bar falls to the
+ * seat's refill (`lifecycle/needs`).
  */
-function settleUnservedNeedForAi(
+function settleUnservedNeedForScript(
   world: World,
   tick: number,
   e: Entity,
@@ -418,6 +419,6 @@ function settleUnservedNeedForAi(
 ): void {
   if (needLevel(world.get(e, SettlerNeeds), need, tick) <= NEED_SATED_THRESHOLD) return;
   const player = ownerOf(world, e);
-  if (player === undefined || !isMachinePlayer(world, player)) return;
+  if (player === undefined || !isScriptedEconomySeat(world, player)) return;
   mutNeeds(world, e, tick)[need] = NEED_SATED_THRESHOLD;
 }

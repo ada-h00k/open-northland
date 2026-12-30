@@ -2,7 +2,6 @@ import {
   AnimalRunning,
   actionPacePct,
   Engagement,
-  ForageClaim,
   Frightened,
   isHeldFast,
   isWildlife,
@@ -12,7 +11,6 @@ import {
   NoRegeneration,
   PathFollow,
   PathRoute,
-  PickupClaim,
   Position,
   pacedTicks,
   pathLegTicks,
@@ -44,9 +42,9 @@ import {
   payWalkEnd,
   walkBarefootLeg,
 } from '../lifecycle/needs/index.js';
-import { leavesWorkForMeal } from '../orders/meal-break.js';
+import { leavesWorkForMeal, walksToFood } from '../orders/meal-break.js';
 import { learnFromStep } from '../progression/index.js';
-import { isEdibleFoodIn, locomotionOf } from '../readviews/index.js';
+import { locomotionOf } from '../readviews/index.js';
 import { anotherSystemOwns, divertsErrand } from '../settlers/action-owner.js';
 import { mutFollowKeepingNode, mutWalkerPosition } from '../spatial/node-moves.js';
 import { type MarchTraffic, marchTrafficOf } from './march/traffic.js';
@@ -455,13 +453,6 @@ function stopsForMeal(world: World, ctx: SystemContext, e: Entity, pf: Readonly<
     return false;
   clearNavState(world, e);
   return true;
-}
-
-/** Whether `e` walks to a bush or to food it has claimed, which it eats once it lifts it hungry. */
-function walksToFood(world: World, ctx: SystemContext, e: Entity): boolean {
-  if (world.has(e, ForageClaim)) return true;
-  const claim = world.tryGet(e, PickupClaim);
-  return claim !== undefined && isEdibleFoodIn(ctx.content, claim.goodType);
 }
 
 function walkPeriodicLeg(

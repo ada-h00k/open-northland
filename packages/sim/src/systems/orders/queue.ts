@@ -36,7 +36,7 @@ import { orderOpenChest } from './chests.js';
 import { attackUnit } from './combat.js';
 import { equipGood } from './equipment.js';
 import { explore } from './explore.js';
-import { dropOrderQueue, isOrderableSettler } from './guards.js';
+import { dropOrderQueue, isOrderableSettler, supersedeStandingOrders } from './guards.js';
 import { orderClaimAnimal } from './livestock.js';
 import { breaksForMeal, startMealBreak } from './meal-break.js';
 import { moveUnit } from './movement.js';
@@ -116,6 +116,26 @@ export function queueBehindCurrentOrder(
   if (!isOrderableSettler(world, e) || world.has(e, Rider)) return false;
   const order = unqueued(command, origin, siteQueuedBehind(world, e), march);
   return pushQueuedOrder(world, OrderQueue, e, order, (next) => holdsFor(world, e, next));
+}
+
+/**
+ * Put an order of the computer's to a man on a meal break in place of whatever waits for its end, the walk
+ * or the round the meal broke off included, so he eats first and then carries out the newest one. False for any other
+ * man, a player's order, or a command that cannot wait.
+ */
+export function orderAfterMeal(
+  world: World,
+  ctx: SystemContext,
+  command: Command,
+  origin: AiOrderOrigin | undefined,
+  march?: March,
+): boolean {
+  if (origin === undefined || !isQueueableOrder(command)) return false;
+  const e = command.entity;
+  if (!world.has(e, MealBreak) || world.has(e, Rider)) return false;
+  supersedeStandingOrders(world, ctx, e);
+  startMealBreak(world, e);
+  return queueBehindCurrentOrder(world, command, origin, march);
 }
 
 /** The pinned site an order queued now waits behind: the one the queue's last order pins, or with no queue

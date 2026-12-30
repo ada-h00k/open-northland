@@ -1,7 +1,6 @@
 import { jobCanPray } from '@open-northland/data';
 import {
   AttackOrder,
-  CurrentAtomic,
   cutAtomicForOrder,
   MealBreakRetry,
   NeedOrder,
@@ -11,12 +10,13 @@ import {
   Settler,
 } from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
-import type { Entity, World } from '../../ecs/world.js';
+import type { World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { carriesNeeds } from '../lifecycle/needs/index.js';
 import { clearNavState } from '../movement/nav-state.js';
 import { isHero, personJobOf } from '../readviews/index.js';
 import { isPersonOrderable, supersedeStandingOrders } from './guards.js';
+import { eatsNow } from './meal-break.js';
 
 /**
  * Send one owned settler to answer a need now - see the command doc. The stamp is all the order does: the
@@ -48,11 +48,6 @@ export function orderNeed(
   // ladder breaks off for the errand, leaving the order looking ignored.
   world.remove(e, AttackOrder);
   clearNavState(world, e);
-}
-
-function eatsNow(world: World, e: Entity): boolean {
-  const kind = world.tryGet(e, CurrentAtomic)?.effect.kind;
-  return kind === 'eat' || kind === 'forage';
 }
 
 /** Allow or prohibit one owned settler's regeneration - see the command doc. */

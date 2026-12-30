@@ -724,11 +724,13 @@ and `aidata`) configures the two AI layers every existing player owns. Readings 
   [behaviour bit 0](#human-behaviour-flags) allows, and two rules of the human itself apply to every
   computer-type player, AI enabled or not: a need task that fails (nothing to eat within 40 nodes, no
   bed, no temple) writes the sated level over that need's bar, and no message the human raises
-  reaches the player, so a computer seat shows no need icons. This build keeps all four: the list
+  reaches the player, so a computer seat shows no need icons. This build keeps the silence in the HUD
+  for every seat carrying the `AiControl` marker, which `AI_Disable` leaves in place with both AI
+  layers off, and the other three for a seat whose economy the computer player does not run: the list
   (its flag written over a posted garrison again, since this build's posting order lifts it) and the
-  refill on the scripted AI's turn (`ai-shared/military/defence`, `systems/lifecycle/needs`),
-  the reset in the needs drives and the silence in the HUD, for every seat carrying the `AiControl`
-  marker, which `AI_Disable` leaves in place with both AI layers off.
+  refill on the scripted AI's turn (`ai-shared/military/defence`, `systems/lifecycle/needs`), and the
+  reset in the needs drives. Owner's ruling: a seat whose economy the computer player runs plays by a
+  human's rules, so its soldiers look for food like anyone's and an unserved need stays unserved.
 - The **computer player** (the source format's HAI) independently plans the economy and army.
   `HAI_Disable <player>` clears its master permission, preserved as `computerDisabled` in content;
   it is not expanded into the current list of modules. `AI_Disable` is preserved as `allDisabled`.

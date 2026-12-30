@@ -1,5 +1,6 @@
 import {
   Health,
+  isScriptedEconomySeat,
   type NeedDrain,
   type NeedKind,
   needsEnabled,
@@ -147,18 +148,21 @@ function stopDrain(world: World, e: Entity, drainedThrough: number): void {
 }
 
 /**
- * Handler turns between one computer seat's refills. Original behavior: the scripted AI handler
+ * Handler turns between one map-scripted seat's refills. Original behavior: the scripted AI handler
  * on every twelfth of its turns writes a full bar over every food and stamina bar of the seat's
  * soldiers and heroes that has dropped below the critical mark (it covers the seat's soldiers, heroes
  * and vehicle commanders). A civilian of the seat is left to its own seeking.
- * A bar sits below the critical mark for at most the minute before its seat's turn.
+ * A bar sits below the critical mark for at most the minute before its seat's turn. The original refills
+ * every computer player; here one whose economy the computer player runs feeds its men as a human does
+ * (owner ruling).
  */
 export const AI_NEED_REFILL_TURNS = 12;
 
-/** The computer seat whose refill lands on `tick`, or null on a tick that is no seat's. */
+/** The map-scripted seat whose refill lands on `tick`, or null on a tick that is no such seat's. */
 function seatRefillingAt(world: World, tick: number): number | null {
   if (handlerTurn(tick) % AI_NEED_REFILL_TURNS !== 0) return null;
-  return mapAiSeatOnTurn(world, tick);
+  const seat = mapAiSeatOnTurn(world, tick);
+  return seat !== null && isScriptedEconomySeat(world, seat) ? seat : null;
 }
 
 /** The refill itself: a fighter's hunger and fatigue only, written over whatever gate would otherwise

@@ -204,9 +204,8 @@ function retreat(
 /**
  * Whether `scout` is busy and takes no order: on an order, mid-action, or answering a need. CurrentAtomic
  * counts because the order markers are shed the moment a need drive starts an atomic. A hungry or tired
- * scout, on a meal break or with orders queued behind one, is left to the needs drive: a fresh order
- * would end his meal break (`orders/meal-break.ts`), and on battle_for_the_four_hills_multiplayer the
- * scout re-ordered every decision starved.
+ * scout, on a meal break or with orders queued behind one, is left to the needs drive, which a fresh order
+ * would hold up.
  */
 export function scoutBusy(world: World, ctx: SystemContext, scout: Entity): boolean {
   return (

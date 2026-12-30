@@ -1,5 +1,5 @@
 import { MISSION_BEHAVIOUR } from '@open-northland/data';
-import { hasMissionBehaviour, NoRegeneration } from '../../../../components/index.js';
+import { hasMissionBehaviour, isScriptedEconomySeat, NoRegeneration } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import type { World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
@@ -17,18 +17,22 @@ import { homeSettlers } from '../../home-roster.js';
  * flag outlives the walk into the tower. The stance is left at the fighter default (approximation:
  * the original's hold stance fires at what enters the weapon's reach without moving, which this
  * build's stances do not model).
+ *
+ * The men of a seat whose economy the computer player runs get no refill, so the flag is lifted from them,
+ * one a former player set included, and they look for food as a human's do.
  */
 export function enlistOrders(world: World, ctx: SystemContext, player: number): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
+  const refilled = isScriptedEconomySeat(world, player);
   const settlers = homeSettlers(world, ctx, player);
   for (let i = 0; i < settlers.length; i++) {
     const e = settlers[i];
     if (e === undefined) continue;
     // `setRegeneration` refuses a hero, so he would be ordered again on every turn.
     if (!isFighter(world, ctx.content, e) || isHero(world, e)) continue;
-    if (world.has(e, NoRegeneration) || hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.NOT_CONTROLLABLE))
-      continue;
-    commands.push({ kind: 'setRegeneration', entity: e, enabled: false });
+    if (world.has(e, NoRegeneration) === refilled) continue;
+    if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.NOT_CONTROLLABLE)) continue;
+    commands.push({ kind: 'setRegeneration', entity: e, enabled: !refilled });
   }
   return commands;
 }

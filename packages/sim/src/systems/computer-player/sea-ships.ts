@@ -1,11 +1,13 @@
-import { Position, Vehicle, VehicleDrive, vehiclePassengers } from '../../components/index.js';
+import { Position, SettlerNeeds, Vehicle, VehicleDrive, vehiclePassengers } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
+import { type Fixed, fx, ONE, ZERO } from '../../core/fixed.js';
 import type { DeepReadonly, Entity, World } from '../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../nav/halfcell.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../nav/terrain/index.js';
 import { colonyHeldShips } from '../ai-shared/home-roster.js';
 import { anchorNodeOf } from '../ai-shared/node-geometry.js';
 import type { SystemContext } from '../context.js';
+import { needLevel } from '../lifecycle/needs/index.js';
 import { isShipVehicle } from '../readviews/vehicles.js';
 import { mooringSpotsOf } from '../vehicles/dock.js';
 import { vehicleIndex } from '../vehicles/registry.js';
@@ -18,6 +20,21 @@ import { LANDING_SHORE_SPACING_NODES, landOfPoint } from './sea-route.js';
 /** The most a seat's ship sails out on a landing or a colony's errand before it turns back, and sails home
  *  before it lets the crew go (authored). */
 export const SHIP_SAIL_TIMEOUT_TICKS = minutesToTicks(12);
+
+/** The hunger past which a man stays off a ship (authored): half his Energy lasts five minutes at sea, where
+ *  he eats only what he carries. */
+const SEA_HUNGER_MOST: Fixed = fx.div(ONE, fx.fromInt(2));
+
+/** How hungry `e` is, nobody's bar reading as none. */
+export function hungerOf(world: World, ctx: SystemContext, e: Entity): Fixed {
+  const needs = world.tryGet(e, SettlerNeeds);
+  return needs === undefined ? ZERO : needLevel(needs, 'hunger', ctx.tick);
+}
+
+/** Whether `e` has the Energy for a voyage ({@link SEA_HUNGER_MOST}). */
+export function fedForSea(world: World, ctx: SystemContext, e: Entity): boolean {
+  return hungerOf(world, ctx, e) <= SEA_HUNGER_MOST;
+}
 
 /** What a read of a seat's ships takes, a landing's or a colony's. */
 export interface ShipEnv {

@@ -2,11 +2,13 @@ import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   AiOrder,
   ClaimAnimalOrder,
+  CurrentAtomic,
   EquipOrder,
   ErectSignpostOrder,
   ExploreOrder,
+  ForageClaim,
   hasMissionBehaviour,
-  isMachinePlayer,
+  isScriptedEconomySeat,
   MealBreak,
   MealBreakRetry,
   MoveGoal,
@@ -16,6 +18,7 @@ import {
   OpenChestOrder,
   OrderQueue,
   ownerOf,
+  PickupClaim,
   PlayerOrder,
   type QueueableOrderCommand,
   Rider,
@@ -40,7 +43,7 @@ import {
   needLevel,
 } from '../lifecycle/needs/index.js';
 import { clearNavState } from '../movement/nav-state.js';
-import { isFighterJob } from '../readviews/index.js';
+import { isEdibleFoodIn, isFighterJob } from '../readviews/index.js';
 import { crewsSiegeVehicle } from '../readviews/vehicles.js';
 import { runsPlayerEquipErrand } from '../settlers/action-owner.js';
 
@@ -104,10 +107,10 @@ function mealRetryPending(world: World, ctx: SystemContext, e: Entity): boolean 
 
 /**
  * Whether a hungry `e` may leave what it does to look for food. A soldier whose regeneration the player
- * prohibited keeps going, as it never leaves what it does to look for food; a computer seat's fighter is
- * left to its seat's refill, so a march holds together, but the crew of a siege engine eats where no refill
- * comes, as its seat's map AI is off; and a unit a script controls keeps to the script's walk. Drops a
- * {@link MealBreakRetry} that has run out.
+ * prohibited keeps going, as it never leaves what it does to look for food; a map-scripted seat's fighter
+ * is left to its seat's refill, so a march holds together, but the crew of a siege engine eats where no
+ * refill comes, as its seat's map AI is off; and a unit a script controls keeps to the script's walk. Drops
+ * a {@link MealBreakRetry} that has run out.
  */
 export function mayLeaveForMeal(world: World, ctx: SystemContext, e: Entity): boolean {
   const jobType = world.tryGet(e, Settler)?.jobType ?? null;
@@ -117,9 +120,22 @@ export function mayLeaveForMeal(world: World, ctx: SystemContext, e: Entity): bo
   if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.NOT_CONTROLLABLE)) return false;
   if (!carriesNeeds(world, ctx.content, e)) return false;
   const owner = ownerOf(world, e);
-  if (owner === undefined || !isMachinePlayer(world, owner) || !isFighterJob(ctx.content, jobType))
+  if (owner === undefined || !isScriptedEconomySeat(world, owner) || !isFighterJob(ctx.content, jobType))
     return true;
   return !mapAiRuns(world, owner) && crewsSiegeVehicle(world, ctx.content, e);
+}
+
+/** Whether `e` eats or forages this moment. */
+export function eatsNow(world: World, e: Entity): boolean {
+  const kind = world.tryGet(e, CurrentAtomic)?.effect.kind;
+  return kind === 'eat' || kind === 'forage';
+}
+
+/** Whether `e` walks to a bush or to food it has claimed, which it eats once it lifts it hungry. */
+export function walksToFood(world: World, ctx: SystemContext, e: Entity): boolean {
+  if (world.has(e, ForageClaim)) return true;
+  const claim = world.tryGet(e, PickupClaim);
+  return claim !== undefined && isEdibleFoodIn(ctx.content, claim.goodType);
 }
 
 /**
@@ -127,10 +143,22 @@ export function mayLeaveForMeal(world: World, ctx: SystemContext, e: Entity): bo
  * whether it was taken. One taken on a meal break, or with hunger already at the critical level, is
  * obeyed: hunger leaves the settler's orders alone for {@link MEAL_BREAK_RETRY_TICKS}, since the player
  * may be pulling it out of danger. A refused order leaves the break as it was, and an order the commander of
- * a siege engine hands to it leaves his meals alone: the engine waits for him. Run in the command system,
- * before this tick's drain.
+ * a siege engine hands to it leaves his meals alone: the engine waits for him. An order of the computer's
+ * (`byComputer`) leaves a meal under way alone, one to a man on a break waiting for its end
+ * (`orderAfterMeal`), and holds no hunger off: it is given again at the next decision, so it would starve
+ * the man. Run in the command system, before this tick's drain.
  */
-export function obeyDespiteHunger(world: World, ctx: SystemContext, e: Entity, apply: () => boolean): void {
+export function obeyDespiteHunger(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  byComputer: boolean,
+  apply: () => boolean,
+): void {
+  if (byComputer) {
+    if (!world.has(e, MealBreak) && !eatsNow(world, e) && !walksToFood(world, ctx, e)) apply();
+    return;
+  }
   const needs = world.tryGet(e, SettlerNeeds);
   const hungry =
     needs !== undefined &&

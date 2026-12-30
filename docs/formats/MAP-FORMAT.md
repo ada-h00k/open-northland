@@ -1348,7 +1348,7 @@ and has no switch. A `setParts` task turns switches on or off during the match, 
 
 | Switch | While off |
 | --- | --- |
-| `collectResources` | it only staffs standing buildings; the game refills the stores |
+| `collectResources` | it only staffs standing buildings; the game refills the stores and its soldiers' Energy and Stamina |
 | `guideBuild` | no signposts |
 | `homeExpansion` | the plan founds families, by `civilians` |
 | `houseBuild` | it only rebuilds razed buildings |

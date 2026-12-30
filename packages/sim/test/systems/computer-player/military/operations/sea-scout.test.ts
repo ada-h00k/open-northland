@@ -8,6 +8,7 @@ import {
   Vehicle,
   vehiclePassengers,
 } from '../../../../../src/components/index.js';
+import { fx, ZERO } from '../../../../../src/core/fixed.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { halfCellMapFromCells, Simulation, type TerrainMap } from '../../../../../src/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../../src/systems/ai-shared/cadence.js';
@@ -18,6 +19,7 @@ import {
   landingFewestShips,
   landingFleetShips,
 } from '../../../../../src/systems/computer-player/workforce/craft-fleet.js';
+import { mutNeeds } from '../../../../../src/systems/lifecycle/needs/index.js';
 import { spawnSettler } from '../../../../../src/systems/spawn/index.js';
 import { createVehicle } from '../../../../../src/systems/vehicles/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
@@ -49,6 +51,8 @@ const SHIP_SPACING = 10;
 /** Decisions enough for a scout to open with a free ship. */
 const DECISIONS_TO_OPEN = 4;
 const ARMY = 6;
+/** Too hungry for a voyage, short of the level that sends a man to eat. */
+const PAST_HALF = fx.div(fx.fromInt(3), fx.fromInt(5));
 const ARMY_RANK = 6;
 
 function scoutContent(): ContentSet {
@@ -162,6 +166,21 @@ describe('sea scouting', () => {
     expect(state.moored).toBe(true);
     expect(state.mooring).toEqual(home);
     expect(sim.world.get(ship, Owner).player).toBe(SEAT);
+  });
+
+  it('sends no hungry soldier to sea, and the fed one once there is one', () => {
+    const { sim, army } = scoutWorld();
+    const decide = () => {
+      for (let t = 0; t < DECISIONS_TO_OPEN * COMPUTER_DECISION_INTERVAL_TICKS; t++) sim.step();
+    };
+    for (const e of army) mutNeeds(sim.world, e, sim.tick).hunger = PAST_HALF;
+    decide();
+    expect(scouts(sim)).toEqual([]);
+    const fed = army.at(-1);
+    if (fed === undefined) throw new Error('setup: no army');
+    mutNeeds(sim.world, fed, sim.tick).hunger = ZERO;
+    decide();
+    expect(scouts(sim)[0]?.members).toEqual([fed]);
   });
 
   it('keeps home the ship that completes the landing fleet, and sails once one more lies free', () => {

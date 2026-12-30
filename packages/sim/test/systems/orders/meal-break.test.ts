@@ -19,10 +19,11 @@ import {
   Signpost,
   Stockpile,
 } from '../../../src/components/index.js';
-import type { Command } from '../../../src/core/commands/index.js';
+import { aiCommand, type Command } from '../../../src/core/commands/index.js';
 import { type Fixed, fx } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { cellAnchorNode, ONE, Simulation } from '../../../src/index.js';
+import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../src/systems/computer-player/index.js';
 import {
   NEED_CRITICAL_THRESHOLD,
   NEED_DRIVE_THRESHOLD,
@@ -144,6 +145,46 @@ describe('meal break', () => {
     expect(broke).toBe(false);
     expect(standsAt(sim, e, 60, 2)).toBe(true);
     expect(sim.world.get(larder, Stockpile).amounts.get(FOOD)).toBe(LARDER);
+  });
+
+  it('a computer player’s soldier finishes his meal before he obeys its next order', () => {
+    const sim = freshSim();
+    const larder = larderAt(sim, 20, 6);
+    const e = ownedSettler(sim, 2, 2, SOLDIER, { hunger: NEED_CRITICAL_THRESHOLD });
+    sim.enqueueSetup({ kind: 'setAiControl', player: HUMAN_PLAYER, enabled: true });
+    const n = cellAnchorNode(60, 2);
+    const order = aiCommand(HUMAN_PLAYER, { kind: 'moveUnit', entity: e, x: n.hx, y: n.hy }, 'map-ai');
+    const fed = (): boolean => hunger(sim, e) < NEED_DRIVE_THRESHOLD;
+    for (let t = 0; t < WALK_BUDGET && !fed(); t++) {
+      if (t % COMPUTER_DECISION_INTERVAL_TICKS === 0) sim.commands.enqueue(order);
+      sim.step();
+    }
+    expect(fed()).toBe(true);
+    expect(sim.world.get(larder, Stockpile).amounts.get(FOOD)).toBeLessThan(LARDER);
+  });
+
+  it('a computer player’s soldier called back during his meal eats, then goes where the last order sent him', () => {
+    const sim = freshSim();
+    larderAt(sim, 20, 6);
+    const e = ownedSettler(sim, 2, 2, SOLDIER, { hunger: NEARLY_CRITICAL });
+    sim.enqueueSetup({ kind: 'setAiControl', player: HUMAN_PLAYER, enabled: true });
+    const send = (cx: number): void => {
+      const n = cellAnchorNode(cx, 2);
+      sim.commands.enqueue(
+        aiCommand(HUMAN_PLAYER, { kind: 'moveUnit', entity: e, x: n.hx, y: n.hy }, 'map-ai'),
+      );
+    };
+    send(60);
+    stepUntil(sim, e, () => sim.world.has(e, MealBreak));
+    send(2);
+    let farthest = 0;
+    stepUntil(sim, e, () => {
+      farthest = Math.max(farthest, fx.toInt(sim.world.get(e, Position).x));
+      return standsAt(sim, e, 2, 2) && !sim.world.has(e, OrderQueue) && !sim.world.has(e, MealBreak);
+    });
+    expect(standsAt(sim, e, 2, 2)).toBe(true);
+    expect(farthest).toBeLessThan(30);
+    expect(hunger(sim, e)).toBeLessThan(NEED_DRIVE_THRESHOLD);
   });
 
   it('stops on the way to drink its mead, then walks its order and the one queued behind it', () => {

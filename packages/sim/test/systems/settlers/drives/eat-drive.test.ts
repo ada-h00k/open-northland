@@ -136,28 +136,39 @@ describe('eatDrive - the planner choosing to eat', () => {
     });
   });
 
-  it('settles a computer seat settler at the sated level when nothing can feed it, and a human seat one not at all', () => {
+  it('settles a map-scripted seat’s settler at the sated level when nothing can feed it, a computer player’s or a human’s not at all', () => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(5, 1) });
-    const AI_SEAT = 1;
+    const SCRIPTED_SEAT = 1;
     const IDLE_SEAT = 2;
+    const COMPUTER_SEAT = 3;
     const HUMAN_SEAT = 0;
-    const computer = settlerAt(sim, 0, 0, HUNGRY);
+    const scripted = settlerAt(sim, 0, 0, HUNGRY);
+    const computer = settlerAt(sim, 3, 0, HUNGRY);
     const idle = settlerAt(sim, 1, 0, HUNGRY);
     const human = settlerAt(sim, 2, 0, HUNGRY);
-    sim.world.add(computer, Owner, { player: AI_SEAT });
+    sim.world.add(scripted, Owner, { player: SCRIPTED_SEAT });
+    sim.world.add(computer, Owner, { player: COMPUTER_SEAT });
     sim.world.add(idle, Owner, { player: IDLE_SEAT });
     sim.world.add(human, Owner, { player: HUMAN_SEAT });
-    sim.enqueueSetup({ kind: 'setAiControl', player: AI_SEAT, enabled: true });
-    // `AI_Disable` leaves the seat a computer player, which is what the failed task reads.
-    sim.enqueueSetup({ kind: 'setAiControl', player: IDLE_SEAT, enabled: true, mapAiEnabled: false });
+    sim.enqueueSetup({ kind: 'setAiControl', player: SCRIPTED_SEAT, enabled: true, computerEnabled: false });
+    sim.enqueueSetup({ kind: 'setAiControl', player: COMPUTER_SEAT, enabled: true });
+    // `AI_Disable` switches both controllers off and leaves the seat a machine's.
+    sim.enqueueSetup({
+      kind: 'setAiControl',
+      player: IDLE_SEAT,
+      enabled: true,
+      computerEnabled: false,
+      mapAiEnabled: false,
+    });
     sim.step(); // the seat flags land, and the planner finds no food for anyone
 
-    expect(needsOf(sim, computer).hunger).toBe(NEED_SATED_THRESHOLD);
+    expect(needsOf(sim, scripted).hunger).toBe(NEED_SATED_THRESHOLD);
+    expect(needsOf(sim, computer).hunger).toBeGreaterThan(HUNGRY);
     expect(needsOf(sim, idle).hunger).toBe(NEED_SATED_THRESHOLD);
     expect(needsOf(sim, human).hunger).toBeGreaterThan(HUNGRY);
   });
 
-  it('leaves a computer seat soldier forbidden to regenerate hungry where he stands, for the seat’s refill', () => {
+  it('leaves a map-scripted seat’s soldier forbidden to regenerate hungry where he stands, for the seat’s refill', () => {
     // A forbidden seek starts no need task in the original, so nothing fails and nothing is settled.
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(5, 1) });
     const AI_SEAT = 1;
@@ -166,7 +177,7 @@ describe('eatDrive - the planner choosing to eat', () => {
     sim.world.add(soldier, NoRegeneration, { prohibited: true });
     const store = storeAt(sim, 3, 0, 2);
     sim.world.add(store, Owner, { player: AI_SEAT });
-    sim.enqueueSetup({ kind: 'setAiControl', player: AI_SEAT, enabled: true });
+    sim.enqueueSetup({ kind: 'setAiControl', player: AI_SEAT, enabled: true, computerEnabled: false });
     sim.step();
 
     expect(needsOf(sim, soldier).hunger).toBeGreaterThan(HUNGRY);

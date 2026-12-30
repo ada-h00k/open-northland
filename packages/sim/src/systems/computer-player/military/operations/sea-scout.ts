@@ -16,11 +16,12 @@ import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { onErrand } from '../../../ai-shared/military/errand.js';
+import { NEED_DRIVE_THRESHOLD } from '../../../lifecycle/needs/index.js';
 import { mooringSpotsOf } from '../../../vehicles/dock.js';
 import { vehicleIndex } from '../../../vehicles/registry.js';
 import { computerProfileOf } from '../../difficulty.js';
 import { LANDING_SHORE_SPACING_NODES, type SeaRoute, seaRouteOf } from '../../sea-route.js';
-import { freeShips } from '../../sea-ships.js';
+import { fedForSea, freeShips, hungerOf } from '../../sea-ships.js';
 import { landingFewestShips, landingFleetShips } from '../../workforce/craft-fleet.js';
 import { unitPoints } from '../points.js';
 import { LANDING_FORM_TIMEOUT_TICKS } from './landing/landing.js';
@@ -217,13 +218,15 @@ function forming(env: OperationEnv, op: SeaScoutOperation): PlayerCommand[] {
 }
 
 /** Sailing: each time the ship lies still it sails for the next waypoint, and past the last it docks at
- *  home. The rival turning friend or the trip running out of time sends it home at once. */
+ *  home. The rival turning friend, the soldier growing hungry or the trip running out of time sends it home
+ *  at once. */
 function sailing(env: OperationEnv, op: SeaScoutOperation): PlayerCommand[] {
   const { world, ctx, seat } = env;
   const owner = op.target.owner;
   if (owner === null || diplomacyStance(world, seat, owner) !== 'enemy')
     return turnHome(env, op, 'targetLost');
-  if (ctx.tick - op.since >= SEA_SCOUT_TRIP_TIMEOUT_TICKS) return turnHome(env, op, 'timedOut');
+  const hungry = op.members.some((e) => hungerOf(world, ctx, e) >= NEED_DRIVE_THRESHOLD);
+  if (hungry || ctx.tick - op.since >= SEA_SCOUT_TRIP_TIMEOUT_TICKS) return turnHome(env, op, 'timedOut');
   if (!lyingStill(world, op)) return [];
   op.leg++;
   const next = op.waypoints[op.leg];
@@ -287,15 +290,18 @@ function landingUnderWay(world: World, seat: number): boolean {
   );
 }
 
-/** The weakest of `men` by points, the lowest id on a tie (`men` ascend by id). */
-function weakest(env: OperationEnv, men: readonly Entity[]): Entity | null {
+/** The least hungry of `men`, the weakest by points on a tie, then the lowest id (`men` ascend by id). */
+function fittest(env: OperationEnv, men: readonly Entity[]): Entity | null {
   let pick: Entity | null = null;
-  let least = Number.POSITIVE_INFINITY;
+  let hunger = Number.POSITIVE_INFINITY;
+  let points = Number.POSITIVE_INFINITY;
   for (const e of men) {
-    const points = unitPoints(env.world, env.ctx, e);
-    if (points < least) {
+    const hungry = hungerOf(env.world, env.ctx, e);
+    const worth = unitPoints(env.world, env.ctx, e);
+    if (hungry < hunger || (hungry === hunger && worth < points)) {
       pick = e;
-      least = points;
+      hunger = hungry;
+      points = worth;
     }
   }
   return pick;
@@ -306,7 +312,7 @@ function weakest(env: OperationEnv, men: readonly Entity[]): Entity | null {
  * enemy whose headquarters it does not see now, no landing is under way and it has a free moored ship
  * ({@link freeShips}) the landing can spare, never the one that completes its fewest
  * ({@link landingFewestShips}): the highest-id one, so the landing keeps the ships it fills first. The
- * weakest free soldier on the home land and on no errand ({@link onErrand}) boards it and it sails the loop
+ * least hungry free soldier on the home land and on no errand ({@link onErrand}) boards it and it sails the loop
  * round the rival's island ({@link scoutLoop}).
  */
 function open(env: OperationEnv, free: readonly Entity[], id: number): Opened<SeaScoutOperation> | null {
@@ -329,12 +335,13 @@ function open(env: OperationEnv, free: readonly Entity[], id: number): Opened<Se
     const at = nodeOfEntity(world, e);
     return (
       !onErrand(world, e) &&
+      fedForSea(world, ctx, e) &&
       at !== null &&
       terrain.inBounds(at.hx, at.hy) &&
       terrain.componentOf(terrain.nodeAt(at.hx, at.hy)) === route.home
     );
   });
-  const soldier = weakest(env, men);
+  const soldier = fittest(env, men);
   if (soldier === null) return null;
   const waypoints = scoutLoop(terrain, rivalShore(env, ship, route), mooring);
   const first = waypoints[0];

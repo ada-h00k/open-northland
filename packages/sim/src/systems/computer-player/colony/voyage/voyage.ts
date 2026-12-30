@@ -6,7 +6,6 @@ import {
   Marriage,
   mapBriefOf,
   mooringOf,
-  SettlerNeeds,
   Vehicle,
   vehicleCommander,
   vehiclePassengers,
@@ -19,12 +18,11 @@ import { NO_COMPONENT } from '../../../../nav/terrain/index.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { civilianCount } from '../../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../../context.js';
-import { needLevel } from '../../../lifecycle/needs/index.js';
 import { mooringSpotsOf } from '../../../vehicles/dock.js';
 import { isCargoHand, isLoaderRider } from '../../../vehicles/stock.js';
 import { minutesToTicks } from '../../game-phase.js';
 import { SEA_SCOUT_TRIP_TIMEOUT_TICKS, scoutLoop } from '../../military/operations/sea-scout.js';
-import { freeShips, otherShore, SHIP_SAIL_TIMEOUT_TICKS } from '../../sea-ships.js';
+import { freeShips, hungerOf, otherShore, SHIP_SAIL_TIMEOUT_TICKS } from '../../sea-ships.js';
 import { type ColonyEnv, type ColonyView, homeLandOf, type SeatEnv } from '../env.js';
 import { boardOrders, PARTY_FROM_CIVILIANS, pickParty, spareMen } from '../party.js';
 import {
@@ -200,10 +198,7 @@ function rejectSite(env: ColonyEnv, colony: ColonyView): void {
  *  seat on a far shore. */
 function fedHelm(env: ColonyEnv, home: number): Entity | undefined {
   const { world, ctx, terrain, seat } = env;
-  const hunger = (e: Entity): number => {
-    const needs = world.tryGet(e, SettlerNeeds);
-    return needs === undefined ? 0 : needLevel(needs, 'hunger', ctx.tick);
-  };
+  const hunger = (e: Entity): number => hungerOf(world, ctx, e);
   const men = spareMen(world, ctx, seat).filter((e) => landOf(terrain, anchorNodeOf(world, e)) === home);
   return men.reduce<Entity | undefined>(
     (best, e) => (best === undefined || hunger(e) < hunger(best) ? e : best),
