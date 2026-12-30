@@ -175,6 +175,7 @@ export const enGame = {
     practiceNoTrade: 'This trade gains nothing at school',
     practiceProgress: 'Honing {target}: {seconds}s left',
     technologyForbidden: 'Unavailable in this mission',
+    technologyForeign: 'This nation does not take up this trade',
     technologyRequires: 'Required discoveries:',
     technologyExperience: 'Requires experience or training',
     technologyGoodProgress: '{good} ({jobs}, experience {current}/{required})',

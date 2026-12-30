@@ -24,6 +24,7 @@ export function technologyReason(
 ): string | null {
   if (!status.allowed && status.upgradeOnly !== true) return messages().hud.technologyForbidden;
   if (status.enabled) return null;
+  if (status.foreign === true) return messages().hud.technologyForeign;
   const missing = technologyMissing(content, status, progressOf).join(', ');
   const houses = (status.openedBy ?? []).flatMap((id) => technologyName(content, 'house', id) ?? []);
   return `${messages().hud.technologyRequires} ${orOpeningHouses(missing, houses)}`;

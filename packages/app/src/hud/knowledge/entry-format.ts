@@ -100,6 +100,7 @@ export function statusText(status: KnowledgeStatus): string | null {
   const text = copy().status;
   if (status.kind === 'available') return null;
   if (status.kind === 'mapForbidden') return text.mapForbidden;
+  if (status.kind === 'foreign') return messages().hud.technologyForeign;
   const names = status.missing.slice(0, STATUS_NAME_LIMIT).join(', ');
   const more = status.missing.length - STATUS_NAME_LIMIT;
   const missing =

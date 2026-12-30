@@ -9,7 +9,13 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { isAllocatableMan } from '../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../context.js';
-import { jobAwaitsDiscovery, jobEnabled, needSubjectOf, settlerMeetsNeed } from '../../progression/index.js';
+import {
+  isForeignTrade,
+  jobAwaitsDiscovery,
+  jobEnabled,
+  needSubjectOf,
+  settlerMeetsNeed,
+} from '../../progression/index.js';
 import { technologyTable } from './requirements.js';
 
 /**
@@ -50,6 +56,8 @@ export class Promotions {
       const settler = world.get(e, Settler);
       const current = settler.jobType;
       if (current === null || current === job) continue;
+      // Nobody could take the post of a man in a trade only other nations take up.
+      if (isForeignTrade(ctx, settler.tribe, current)) continue;
       const open = !jobAwaitsDiscovery(ctx, settler.tribe, current);
       if (!open) {
         if (!gate.enablingJobs.includes(current)) continue;

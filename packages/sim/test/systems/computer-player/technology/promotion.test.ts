@@ -36,6 +36,7 @@ import {
 /** The miller's own track in {@link bakerContent}; one repeat is one point. */
 const MILLER_TRACK = 46;
 const BAKER_GATE_REPEATS = 10;
+const OTHER_NATION = 90;
 
 /** {@link technologyContent} with the baker's trade earned at the mill. */
 function bakerContent(): ContentSet {
@@ -136,15 +137,32 @@ describe('technology promotion', () => {
     ['keeps a given miller at the mill while the seat has yet to discover his trade', 0, false],
     ['moves the miller on to the bakery once a farmer earned his trade', MILLER_GATE_XP, true],
   ])('%s', (_, farmerXp, moves) => {
+    expect(takenForBaker(farmerXp, bakerContent())).toBe(moves);
+  });
+
+  it('leaves a given miller at the mill when only another nation takes up his trade', () => {
     const content = bakerContent();
-    const { sim, farmer } = seat(farmerXp, content);
-    const miller = [...sim.world.query(Settler)].find((e) => e !== farmer);
-    if (miller === undefined) throw new Error('setup: no second man');
-    setSettlerJob(sim.world, miller, MILLER);
-    sim.world.mut(miller, SettlerProgress).experience.set(MILLER_TRACK, BAKER_GATE_REPEATS);
-    noteSettlerProgress(sim.world, miller);
-    sim.step();
-    const promotions = new Promotions(sim.world, { ...ctxOf(sim), content }, SEAT, new Set());
-    expect(promotions.take(BAKER)).toBe(moves ? miller : null);
+    const foreign = content.tribes.flatMap((t) =>
+      t.typeId !== VIKING
+        ? [t]
+        : [
+            { ...t, jobRequirements: t.jobRequirements.filter((r) => r.targetId !== MILLER) },
+            { ...t, typeId: OTHER_NATION, id: 'other_nation' },
+          ],
+    );
+    expect(takenForBaker(MILLER_GATE_XP, { ...content, tribes: foreign })).toBe(false);
   });
 });
+
+/** Whether the baker's post takes the seat's one skilled miller, whom the map gave. */
+function takenForBaker(farmerXp: number, content: ContentSet): boolean {
+  const { sim, farmer } = seat(farmerXp, content);
+  const miller = [...sim.world.query(Settler)].find((e) => e !== farmer);
+  if (miller === undefined) throw new Error('setup: no second man');
+  setSettlerJob(sim.world, miller, MILLER);
+  sim.world.mut(miller, SettlerProgress).experience.set(MILLER_TRACK, BAKER_GATE_REPEATS);
+  noteSettlerProgress(sim.world, miller);
+  sim.step();
+  const promotions = new Promotions(sim.world, { ...ctxOf(sim), content }, SEAT, new Set());
+  return promotions.take(BAKER) === miller;
+}

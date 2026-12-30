@@ -194,6 +194,7 @@ export const ruGame = {
     practiceNoTrade: 'Эта профессия ничего не получит в школе',
     practiceProgress: 'Оттачивает: {target} · осталось {seconds} с',
     technologyForbidden: 'Недоступно в этой миссии',
+    technologyForeign: 'Этот народ не осваивает эту профессию',
     technologyRequires: 'Необходимые открытия:',
     technologyExperience: 'Требуется опыт или обучение',
     technologyGoodProgress: '{good} ({jobs}, опыт {current}/{required})',

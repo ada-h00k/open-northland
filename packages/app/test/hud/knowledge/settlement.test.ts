@@ -3,6 +3,7 @@ import { messages } from '@open-northland/i18n';
 import type { UnlockKind, UnlockStatus } from '@open-northland/sim';
 import { describe, expect, it, vi } from 'vitest';
 import { GOOD, HOUSE, knowledgeContent, VIKING } from '../../../../content/test/support/knowledge-content.js';
+import { statusText } from '../../../src/hud/knowledge/entry-format.js';
 import { createKnowledgeSettlement, knowledgeStatusOf } from '../../../src/hud/knowledge/settlement.js';
 
 const OPEN: UnlockStatus = {
@@ -38,6 +39,11 @@ describe('the settlement Knowledge reads', () => {
     expect(knowledgeStatusOf(content, { ...LOCKED, openedBy: [HOUSE.druid] })).toMatchObject({
       houses: [{ id: HOUSE.druid }],
     });
+  });
+
+  it('says a trade only other nations take up is not theirs, instead of naming nothing it waits on', () => {
+    const status = knowledgeStatusOf(content, { ...OPEN, enabled: false, foreign: true });
+    expect(statusText(status)).toBe(messages().hud.technologyForeign);
   });
 
   it('says when a house waits for the works of one person', () => {

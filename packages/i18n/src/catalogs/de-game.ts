@@ -194,6 +194,7 @@ export const deGame = {
     practiceNoTrade: 'Dieser Beruf gewinnt in der Schule nichts',
     practiceProgress: 'Verfeinert {target} · noch {seconds} s',
     technologyForbidden: 'In dieser Mission nicht verfügbar',
+    technologyForeign: 'Dieses Volk erlernt diesen Beruf nicht',
     technologyRequires: 'Benötigte Entdeckungen:',
     technologyExperience: 'Erfordert Erfahrung oder Ausbildung',
     technologyGoodProgress: '{good} ({jobs}, Erfahrung {current}/{required})',

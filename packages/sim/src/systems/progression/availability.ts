@@ -439,7 +439,7 @@ function needsExperienceForJob(definition: TribeType, jobType: number): boolean 
  * people cannot take such a trade up. The `allowjob` line stays for the ones a map places, as the brewers of
  * the nations that dry spices. Our rule.
  */
-function isForeignTrade(ctx: ContentContext, tribe: number, jobType: number): boolean {
+export function isForeignTrade(ctx: ContentContext, tribe: number, jobType: number): boolean {
   const index = contentIndex(ctx.content);
   if (!index.discoveredTrades.has(jobType)) return false;
   const definition = index.tribes.get(tribe);
@@ -536,6 +536,8 @@ export interface UnlockStatus {
   /** An upgrade tier `allowed` refuses that a standing house still rises to ({@link keepsHouse}); `enabled`
    *  then says whether it may by now. */
   upgradeOnly?: true;
+  /** A trade only other nations take up ({@link isForeignTrade}): nothing the seat discovers opens it. */
+  foreign?: true;
   enablingJobs: number[];
   requiredJobs: number[];
   /** Each good the house still waits on, with the jobs whose work discovers it. */
@@ -589,6 +591,7 @@ export function unlockStatus(
     ...(openers.length > 0 ? { openedBy: openers } : {}),
     ...(kind === 'house' && seatAtHouseLimit(world, ctx, owner, typeId) ? { atLimit: true as const } : {}),
     ...(upgradeOnly ? { upgradeOnly } : {}),
+    ...(kind === 'job' && isForeignTrade(ctx, tribe, typeId) ? { foreign: true as const } : {}),
     enablingJobs: [...(enablers?.get(kind)?.get(typeId) ?? [])],
   };
 }

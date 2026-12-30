@@ -298,7 +298,9 @@ export type KnowledgeStatus =
       /** Nobody has done the works a house asks for. */
       readonly lacksWorks: boolean;
     }
-  | { readonly kind: 'mapForbidden' };
+  | { readonly kind: 'mapForbidden' }
+  /** A trade only other nations take up. */
+  | { readonly kind: 'foreign' };
 
 /** The running game, read when a tab renders, never per tick. Absent in the main menu. */
 export interface KnowledgeSettlement {

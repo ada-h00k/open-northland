@@ -171,6 +171,7 @@ export const plGame = {
     practiceNoTrade: 'Ten zawód nic nie zyska w szkole',
     practiceProgress: 'Doskonali fach: {target}, pozostało {seconds} s',
     technologyForbidden: 'Niedostępne w tej misji',
+    technologyForeign: 'Ten naród nie uczy się tego zawodu',
     technologyRequires: 'Wymagane odkrycia:',
     technologyExperience: 'Wymaga doświadczenia lub szkolenia',
     technologyGoodProgress: '{good} ({jobs}, doświadczenie {current}/{required})',

@@ -171,6 +171,7 @@ export const chtGame = {
     practiceNoTrade: '這個職業在學校裡得不到提升',
     practiceProgress: '正在精進{target}：剩餘 {seconds} 秒',
     technologyForbidden: '本任務中無法使用',
+    technologyForeign: '該民族不從事這一職業',
     technologyRequires: '需要的發現：',
     technologyExperience: '需要經驗或訓練',
     technologyGoodProgress: '{good}（{jobs}，經驗 {current}/{required}）',

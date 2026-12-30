@@ -172,6 +172,7 @@ export const itGame = {
     practiceNoTrade: 'Questo mestiere non guadagna nulla a scuola',
     practiceProgress: 'Affina {target}: mancano {seconds} s',
     technologyForbidden: 'Non disponibile in questa missione',
+    technologyForeign: 'Questa nazione non pratica questo mestiere',
     technologyRequires: 'Scoperte richieste:',
     technologyExperience: 'Richiede esperienza o addestramento',
     technologyGoodProgress: '{good} ({jobs}, esperienza {current}/{required})',

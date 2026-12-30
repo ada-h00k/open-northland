@@ -171,6 +171,7 @@ export const chsGame = {
     practiceNoTrade: '这个职业在学校里得不到提升',
     practiceProgress: '正在精进{target}：还剩 {seconds} 秒',
     technologyForbidden: '本任务中不可用',
+    technologyForeign: '该民族不从事这一职业',
     technologyRequires: '所需发现：',
     technologyExperience: '需要经验或培训',
     technologyGoodProgress: '{good}（{jobs}，经验 {current}/{required}）',

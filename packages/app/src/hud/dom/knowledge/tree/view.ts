@@ -152,6 +152,8 @@ function statusLook(
       return { kind: '', line: worker, long: '' };
     case 'mapForbidden':
       return { kind: ' kn-card--map', line: copy.mapForbidden, long: copy.mapForbiddenLong };
+    case 'foreign':
+      return { kind: ' kn-card--locked', line: worker, long: messages().hud.technologyForeign };
     case 'locked':
       return {
         kind: ' kn-card--locked',
