@@ -148,7 +148,7 @@ function homePlaced(command: Command | undefined): boolean {
 const CHILD_FOOD = 1;
 /** What it costs from {@link TOWN_PEOPLE} on. */
 const TOWN_CHILD_FOOD = 2;
-const TOWN_PEOPLE = 50;
+const TOWN_PEOPLE = 40;
 
 /** A seat of `women` with `perSettler` edible units a settler in its HQ. */
 function seatWithWomen(women: number, perSettler: number, content: ContentSet = aiContent()): Simulation {
