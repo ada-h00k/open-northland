@@ -408,7 +408,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:cared|Pod Boską Opieką]]',
                 'Raz przeżyje śmiertelny cios.',
-                '[[article:rites|Obrzędy Bizantyjczyków]]',
+                '[[article:rites|Błogosławieństwa Bizantyjczyków]]',
               ],
               [
                 '[[state:raging|W szale]]',

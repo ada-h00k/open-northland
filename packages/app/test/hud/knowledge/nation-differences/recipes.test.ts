@@ -12,10 +12,11 @@ import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
 import { recipeDifferences } from '../../../../src/hud/knowledge/nation-differences/recipes.js';
 
 const PROVISIONS = 167;
+const LARGER_DRUID = 168;
 const WORK_TICKS = 100;
 
 describe('the recipes of the nations', () => {
-  it('state one row per good, each nation by what its own recipe takes', () => {
+  it('state one row per good, however many houses make it, each nation by what its own recipe takes', () => {
     const content = nationScopedContent();
     const viking = content.tribes.find((tribe) => tribe.typeId === VIKING);
     if (viking === undefined) throw new Error('fixture lacks the nation');
@@ -38,10 +39,11 @@ describe('the recipes of the nations', () => {
         { nations: [EGYPTIAN], recipe: amuletOf(GOOD.flour, 3) },
       ],
     });
+    const larger = { ...druid, typeId: LARGER_DRUID, id: 'work_druid_01' };
     const base = createKnowledgeBase({
       ...content,
       tribes: [...content.tribes, { ...viking, typeId: EGYPTIAN, id: 'egypt' }],
-      buildings: content.buildings.map((house) => (house.typeId === HOUSE.druid ? druid : house)),
+      buildings: [...content.buildings.filter((house) => house.typeId !== HOUSE.druid), druid, larger],
     });
     const [row, ...others] = recipeDifferences(base);
     expect(others).toEqual([]);

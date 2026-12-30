@@ -726,7 +726,7 @@ export const WORLD: ArticleGroup = {
           p: 'Oliwę przynoszą do Świątyni jej Kapłani i Tragarz, może ją też przywieźć [[job:trader|Kupiec]]. Nowa Świątynia ma na start Oliwę z kosztu budowy. Ogień możesz wygasić w panelu Świątyni: Kapłani nie biorą wtedy Oliwy, dopóki go nie rozpalisz. Kapłanem zostaje doświadczony [[job:druid|Druid]], a pierwszy Kapłan odblokowuje budowę Świątyni.',
         },
         {
-          p: 'Kapłani Bizantyjczyków mogą też zbierać łaskę: [[article:rites|Obrzędy Bizantyjczyków]].',
+          p: 'Kapłani Bizantyjczyków mogą też zbierać łaskę: [[article:rites|Błogosławieństwa Bizantyjczyków]].',
         },
       ],
       see: [

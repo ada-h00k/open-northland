@@ -75,25 +75,25 @@ export const NATIONS: ArticleGroup = {
     },
     {
       id: 'rites',
-      name: 'Obrzędy Bizantyjczyków',
-      lead: 'Bizantyjscy Kapłani zamieniają w Świątyni Monety na łaskę. Za łaskę odprawiasz obrzędy, które chronią wojsko albo zwiększają produkcję.',
+      name: 'Błogosławieństwa Bizantyjczyków',
+      lead: 'Bizantyjscy Kapłani zamieniają w Świątyni Monety na łaskę. Za łaskę udzielasz błogosławieństw, które chronią wojsko albo zwiększają produkcję.',
       blocks: [
         { h: 'Jak działa' },
         {
           steps: [
             '[[job:priest|Kapłan]] składa w [[building:work_temple|Świątyni]] ofiarę z [[good:coin|Monety]]. Każda daje {{nation.byzantine.graceCoin}} łaski, a od Kapłana z pełnym doświadczeniem {{nation.byzantine.graceCoinFull}}.',
             'Łaska ze wszystkich twoich Świątyń trafia do wspólnego zapasu, najwyżej {{nation.byzantine.graceMax}}.',
-            'Gdy wystarczy jej na obrzęd, dostajesz powiadomienie. Obrzęd odprawiasz, kiedy chcesz, przyciskiem w Akcjach.',
+            'Gdy wystarczy jej na błogosławieństwo, dostajesz powiadomienie. Udzielasz go, kiedy chcesz, przyciskiem w Akcjach.',
           ],
         },
-        { h: 'Obrzędy' },
+        { h: 'Błogosławieństwa' },
         {
           table: {
-            head: ['Obrzęd', 'Działanie', 'Czas'],
+            head: ['Błogosławieństwo', 'Działanie', 'Czas'],
             rows: [
               [
                 'Boska Opieka',
-                'Każdy żołnierz i bohater, którego masz w chwili obrzędu, może raz przeżyć śmiertelny cios. Zostaje mu {{nation.byzantine.carePct}}% zdrowia',
+                'Każdy żołnierz i bohater, którego masz w chwili błogosławieństwa, może raz przeżyć śmiertelny cios. Zostaje mu {{nation.byzantine.carePct}}% zdrowia',
                 '{{nation.byzantine.careTime}}',
               ],
               [
@@ -102,7 +102,7 @@ export const NATIONS: ArticleGroup = {
                 '{{nation.byzantine.ageTime}}',
               ],
             ],
-            foot: 'Oba obrzędy mogą trwać naraz. Ten sam odprawisz znowu dopiero, gdy się skończy. Osoby, na które działa, otacza blask.',
+            foot: 'Oba błogosławieństwa mogą trwać naraz. Tego samego udzielisz znowu dopiero, gdy się skończy. Osoby, na które działa, otacza blask.',
           },
         },
         { h: 'Koszt w łasce' },
@@ -121,7 +121,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'Kapłani' },
         {
           list: [
-            'Każdemu Kapłanowi osobno wybierasz w jego panelu, w sekcji Produkcja, czy ma błogosławić żołnierzy, czy zbierać łaskę. Gdy ma robić jedno i drugie, najpierw błogosławi.',
+            'Każdemu Kapłanowi osobno wybierasz w jego panelu, w sekcji Produkcja, czy ma błogosławić żołnierzy Oliwą, czy zbierać łaskę. Gdy ma robić jedno i drugie, najpierw błogosławi.',
             'Monety przynoszą do Świątyni jej Kapłani i [[job:carrier|Tragarz]].',
             'Jak Kapłani leczą żołnierzy: [[article:religion|Religia i świątynia]].',
           ],

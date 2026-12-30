@@ -28,13 +28,16 @@ function formedDifferences(base: KnowledgeBase): readonly NationDifference[] {
   });
 }
 
-/** The goods some nations make from other ingredients, each told by those not every nation's recipe takes. */
+/** The goods some nations make from other ingredients, each told by those not every nation's recipe takes.
+ *  A good that several houses make is told once, by the first of them. */
 export function recipeDifferences(base: KnowledgeBase): readonly NationDifference[] {
+  const told = new Set<number>();
   const made = base.buildings.flatMap((house) => {
     const goods = new Set(house.nationRecipes.map(({ recipe }) => recipe.madeGood));
     return [...goods].flatMap((madeGood) => {
       const common = house.recipes.find((row) => row.madeGood === madeGood);
-      if (madeGood === null || common === undefined) return [];
+      if (madeGood === null || common === undefined || told.has(madeGood)) return [];
+      told.add(madeGood);
       const own = house.nationRecipes.filter(({ recipe }) => recipe.madeGood === madeGood);
       const bills = [common, ...own.map(({ recipe }) => recipe)].map((recipe) => recipe.namedInputs);
       return differencesOf(base, {
