@@ -736,7 +736,7 @@ export const enGame = {
       overUpgradeGroundHint:
         '{key} lets you build on room for building upgrades, which the upgrade then clears',
       skirtUpgradeGroundHint: '{key} skirts room for building upgrades again',
-      levelPlot: 'No room for upgrades',
+      levelPlot: 'Keep no room for upgrades',
       levelPlotTip:
         'The building takes only the ground of its own level and may stand on room other buildings keep for upgrades. You can upgrade it while the ground around it is free.',
       placePaperHint: 'from a paper: point at a place, the building stands finished',

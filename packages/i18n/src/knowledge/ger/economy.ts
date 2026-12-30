@@ -142,7 +142,7 @@ export const ECONOMY: ArticleGroup = {
             'Arbeiter und Bewohner gehen während des Ausbaus hinaus und kehren danach auf ihre Plätze zurück.',
             'Nach dem Ausbau hat das Gebäude die volle Gesundheit der neuen Stufe.',
             'Brichst du den Ausbau ab, bekommt das Gebäude seine Vorräte zurück, aber geliefertes Material geht verloren.',
-            'Ein Gebäude hält sonst den Platz für seine späteren Stufen frei. Schaltest du beim Platzieren „Ohne Platz für den Ausbau“ ein, nimmt es nur den Platz seiner eigenen Stufe ein und darf auf dem Ausbauplatz anderer stehen. Steht einem Gebäude etwas im Weg, lässt es sich erst ausbauen, wenn der Platz wieder frei ist.',
+            'Ein Gebäude hält sonst den Platz für seine späteren Stufen frei. Schaltest du beim Platzieren „Keinen Platz für den Ausbau freihalten“ ein, nimmt es nur den Platz seiner eigenen Stufe ein und darf auf dem Ausbauplatz anderer stehen. Steht einem Gebäude etwas im Weg, lässt es sich erst ausbauen, wenn der Platz wieder frei ist.',
           ],
         },
         {

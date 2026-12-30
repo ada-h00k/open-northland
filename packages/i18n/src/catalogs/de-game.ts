@@ -775,7 +775,7 @@ export const deGame = {
       overUpgradeGroundHint:
         '{key}: Auch auf Platz für den Gebäudeausbau bauen; der Ausbau entfernt es später',
       skirtUpgradeGroundHint: '{key}: Platz für den Gebäudeausbau wieder umgehen',
-      levelPlot: 'Ohne Platz für den Ausbau',
+      levelPlot: 'Keinen Platz für den Ausbau freihalten',
       levelPlotTip:
         'Das Gebäude nimmt nur den Platz seiner eigenen Stufe ein und darf auf dem Ausbauplatz anderer stehen. Ausbauen lässt es sich, solange ringsum Platz frei ist.',
       placePaperHint: 'Aus einem Brief: Zeige auf eine Stelle, das Gebäude ist sofort fertig',

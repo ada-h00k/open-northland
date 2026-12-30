@@ -739,7 +739,7 @@ export const itGame = {
       overUpgradeGroundHint:
         '{key} ti permette di costruire sullo spazio per i miglioramenti degli edifici, che il miglioramento poi libera',
       skirtUpgradeGroundHint: '{key} torna a evitare lo spazio per i miglioramenti degli edifici',
-      levelPlot: 'Senza spazio per i miglioramenti',
+      levelPlot: 'Non riservare spazio per i miglioramenti',
       levelPlotTip:
         "L'edificio occupa solo lo spazio del suo livello e può stare sullo spazio che altri tengono per i miglioramenti. Potrai migliorarlo finché attorno c'è spazio libero.",
       placePaperHint: "da un documento: indica un punto, l'edificio sorge già finito",

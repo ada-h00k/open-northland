@@ -720,7 +720,7 @@ export const plGame = {
       overUpgradeGroundHint:
         '{key} pozwala budować na miejscu pod rozbudowę budynków, rozbudowa to potem usunie',
       skirtUpgradeGroundHint: '{key} znów omija miejsce pod rozbudowę budynków',
-      levelPlot: 'Bez miejsca na rozbudowę',
+      levelPlot: 'Nie rezerwuj miejsca na rozbudowę',
       levelPlotTip:
         'Budynek zajmie tylko miejsce swojego poziomu, może też stać na miejscu pod rozbudowę innych. Rozbudujesz go, gdy wokół będzie wolne.',
       placePaperHint: 'z papierów: wskaż miejsce, budynek stanie gotowy',

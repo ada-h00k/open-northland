@@ -142,7 +142,7 @@ export const ECONOMY: ArticleGroup = {
             'Workers and residents move out during the upgrade and return to their places afterwards.',
             'On completion the building has the full health of the new level.',
             'If you cancel the upgrade, the building gets its stock back, but delivered material is lost.',
-            'A building normally keeps the ground of its later levels free. With "No room for upgrades" switched on while you place it, it takes only the ground of its own level and may stand on room other buildings keep for upgrades. A building with something in the way cannot be upgraded until that ground is free.',
+            'A building normally keeps the ground of its later levels free. With "Keep no room for upgrades" switched on while you place it, it takes only the ground of its own level and may stand on room other buildings keep for upgrades. A building with something in the way cannot be upgraded until that ground is free.',
           ],
         },
         {
