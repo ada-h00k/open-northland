@@ -18,6 +18,9 @@ import {
   workplaceOutputToHaul,
 } from './supply.js';
 
+/** What a recipe lacks of one cycle's inputs, whatever is on its way. */
+const CYCLE_SHORTFALL: InputShortfall = { restockToCapacity: false };
+
 /** The next lift of a cart's round: up to `units` of `goodType` off `from`. */
 export interface CartPickup {
   readonly from: Entity;
@@ -144,10 +147,11 @@ function lengthTo(plan: PlannerContext, cell: NodeId): number {
 /**
  * Whether a carrier with its cart in hand, about to fetch an input from `source`, loads the workshop's
  * finished output first (named addition): the trip out then carries the products and the trip back the
- * inputs, where the two errands apart each run one way empty. Only while the shelf funds a cycle of every
- * product the crew makes, so the operators never wait on the detour, and only from no farther off the
- * workshop's door than the source, so a carrier standing at the store fetches first. A market's carrier needs
- * no cart and no funded cycle: its shelves on sale are never full, so what it bought would wait for good.
+ * inputs, where the two errands apart each run one way empty. Not while a product of the crew waits for an
+ * input some store holds, so the operators never wait on the detour; an input to be had nowhere holds no
+ * output back. Only from no farther off the workshop's door than the source, so a carrier standing at the
+ * store fetches first. A market's carrier needs no cart and waits for no product: its shelves on sale are
+ * never full, so what it bought would wait for good.
  */
 export function loadsOutputBeforeFetch(
   plan: PlannerContext,
@@ -159,10 +163,12 @@ export function loadsOutputBeforeFetch(
   const { world, ctx, terrain, entity: e, here } = plan;
   if (marketOf(world, ctx, workplace) === undefined) {
     if (!pullsHaulingCart(world, e)) return false;
-    const stock = world.get(workplace, Stockpile).amounts;
-    const stocked = (goodType: number): number => stock.get(goodType) ?? 0;
-    if (!crewRecipes(plan, workplace, seatClaims, supply).every((recipe) => fundsCycle(recipe, stocked)))
-      return false;
+    const unsourced: number[] = [];
+    const awaited = crewRecipes(plan, workplace, seatClaims, supply).some(
+      (recipe) =>
+        nearestMissingInputSource(plan, workplace, recipe, CYCLE_SHORTFALL, undefined, unsourced) !== null,
+    );
+    if (awaited) return false;
   }
   const door = interactionCell(world, ctx, terrain, workplace, here);
   const sourceCell = interactionCell(world, ctx, terrain, source.store, here);
