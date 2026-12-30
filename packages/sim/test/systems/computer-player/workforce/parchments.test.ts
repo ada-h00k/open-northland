@@ -73,8 +73,8 @@ it('hands a parchment to the greenest craftsman, then to the other trades, and t
   };
   const takers = (units: number): Entity[] => {
     sim.world.mut(entityOfBuilding(sim, HQ_TYPE), Stockpile).amounts.set(PARCHMENT, units);
-    return parchmentOrders(sim.world, { ...ctxOf(sim), content }, SEAT).map((c) =>
-      c.kind === 'equipGood' ? c.entity : -1,
+    return parchmentOrders(sim.world, { ...ctxOf(sim), content }, SEAT).flatMap((c) =>
+      c.kind === 'equipGood' ? [c.entity] : [],
     );
   };
   learnt(practised, EXPERIENCE_MASTERY_XP / 10);

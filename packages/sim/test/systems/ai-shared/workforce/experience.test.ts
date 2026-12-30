@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { SettlerProgress } from '../../../../src/components/index.js';
+import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
 import {
   builderRank,
@@ -36,7 +37,7 @@ it('weighs what a man knows of a post against what he leaves in the trade he hol
   const master = builder([[BUILDER_TRACK, EXPERIENCE_MASTERY_XP]]);
   const smith = builder([[SMITH_TRACK, EXPERIENCE_MASTERY_XP / 2]]);
   const green = builder([]);
-  const byRank = (rank: (e: number) => number) => [master, smith, green].sort((a, b) => rank(b) - rank(a));
+  const byRank = (rank: (e: Entity) => number) => [master, smith, green].sort((a, b) => rank(b) - rank(a));
   expect(byRank(postingRank(sim.world, ctxOf(sim), SMITH))).toEqual([smith, green, master]);
   expect(byRank(builderRank(sim.world, ctxOf(sim), BUILDER))).toEqual([master, green, smith]);
   expect(greenestFirst(sim.world, ctxOf(sim), [master, smith, green])).toEqual([green, smith, master]);
