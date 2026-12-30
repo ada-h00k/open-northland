@@ -2,7 +2,10 @@ import { halfCellToScreen } from '@open-northland/render';
 import { positionOfNode } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import { type Ent, snapshotOf } from '../../../../../world/test/support/snapshot.js';
-import { orderPathsOf } from '../../../../src/view/unit-controls/orders/order-paths.js';
+import {
+  createOrderPaths,
+  type OrderPathDeps,
+} from '../../../../src/view/unit-controls/orders/order-paths.js';
 
 const NODE_WIDTH = 200;
 const OWN_SEAT = 0;
@@ -30,13 +33,10 @@ const enemy = (id: number, hx: number, hy: number): Ent => ({
   components: { Settler: { jobType: 1 }, Owner: { player: OTHER_SEAT }, Position: positionOfNode(hx, hy) },
 });
 
-const pathsOf = (
-  entities: readonly Ent[],
-  ids: readonly number[],
-  deps: Parameters<typeof orderPathsOf>[3] = DEPS,
-) => orderPathsOf(snapshotOf(entities), new Set(ids), OWN_SEAT, deps);
+const pathsOf = (entities: readonly Ent[], ids: readonly number[], deps: OrderPathDeps = DEPS) =>
+  createOrderPaths(deps)(snapshotOf(entities), new Set(ids), OWN_SEAT);
 
-describe('orderPathsOf', () => {
+describe('createOrderPaths', () => {
   it('runs from the order under way down the queue, passing over an order without a place', () => {
     const world = [
       walker(1, node(20, 10), [move(40, 10), { kind: 'orderNeed', need: 'hunger' }, strike(9)]),
@@ -57,6 +57,41 @@ describe('orderPathsOf', () => {
   it('draws nothing for a lone order or for the units of another seat', () => {
     const world = [walker(1, node(20, 10), []), walker(2, node(20, 10), [move(40, 10)], OTHER_SEAT)];
     expect(pathsOf(world, [1, 2])).toEqual([]);
+  });
+
+  it('keeps the last leg until its order is done, and drops it for a new lone order', () => {
+    const paths = createOrderPaths(DEPS);
+    const stopsNow = (unit: Ent) =>
+      paths(snapshotOf([unit]), new Set([1]), OWN_SEAT).map((path) => path.stops);
+    stopsNow(walker(1, node(20, 10), [move(40, 10)]));
+    expect(stopsNow(walker(1, node(40, 10), []))).toEqual([[{ ...halfCellToScreen(40, 10), kind: 'move' }]]);
+    expect(stopsNow(walker(1, node(90, 60), []))).toEqual([]);
+    expect(stopsNow(walker(1, node(40, 10), []))).toEqual([]);
+  });
+
+  it('marks what is done to a target apart from walks and strikes, up to a fetch that names no place', () => {
+    const COW = 9;
+    const cow: Ent = { id: COW, components: { Livestock: {}, Position: positionOfNode(60, 30) } };
+    const claim = { kind: 'claimAnimal', animal: COW };
+    const equip = { kind: 'equipGood' };
+    const paths = createOrderPaths(DEPS);
+    const stopsNow = (unit: Ent) =>
+      paths(snapshotOf([unit, cow]), new Set([1]), OWN_SEAT).flatMap((path) => path.stops);
+    expect(stopsNow(walker(1, node(20, 10), [claim, equip]))).toEqual([
+      { ...halfCellToScreen(20, 10), kind: 'move' },
+      { ...halfCellToScreen(60, 30), kind: 'task' },
+    ]);
+    const fetching: Ent = {
+      id: 1,
+      components: {
+        Settler: { jobType: 1 },
+        Owner: { player: OWN_SEAT },
+        Position: positionOfNode(60, 30),
+        EquipOrder: { issuer: 'player' },
+        MoveGoal: { cell: node(80, 30) },
+      },
+    };
+    expect(stopsNow(fetching)).toEqual([{ ...halfCellToScreen(80, 30), kind: 'task' }]);
   });
 
   it('gives units sent by the same clicks one path through the middle of their places', () => {

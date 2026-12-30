@@ -273,6 +273,7 @@ export {
   type OrderMarkerKind,
   type OrderPath,
   type OrderStop,
+  type OrderStopKind,
   type RallyBanner,
   type SettlerBubble,
   type SettlerBubbleGfx,

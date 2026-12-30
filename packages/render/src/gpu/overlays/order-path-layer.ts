@@ -10,13 +10,17 @@ import {
 import { type ElevationField, terrainLiftAt } from '../../data/terrain/index.js';
 import type { DrawnGeometry } from '../sprite-pool/index.js';
 import { feetAnchor } from './entity-anchor.js';
-import { ORDER_COLOURS, type OrderMarkerKind } from './order-marker-layer.js';
+import { ORDER_COLOURS } from './order-marker-layer.js';
+
+/** What an order does at its spot: `task` is anything done to what stands there, from a chest or a claimed
+ *  animal to a building site, a drill or a seat in a cart. */
+export type OrderStopKind = 'move' | 'attack' | 'patrol' | 'task';
 
 /** One queued order's spot, in world px on the flat map; the layer lifts it onto the slope. */
 export interface OrderStop {
   readonly x: number;
   readonly y: number;
-  readonly kind: OrderMarkerKind;
+  readonly kind: OrderStopKind;
 }
 
 /** The queued orders of a unit, or of a band sent by the same clicks, in the order they come. */
@@ -37,6 +41,12 @@ const RING_RADIUS = 6;
 const END_CLEARANCE = RING_RADIUS + 3;
 const FEET_CLEARANCE = 8;
 
+const LINE_COLOURS: Readonly<Record<OrderStopKind, number>> = {
+  move: ORDER_COLOURS.move.fill,
+  attack: ORDER_COLOURS.attack.fill,
+  patrol: 0x5ab4ff,
+  task: 0xf6e35a,
+};
 const LINE_ALPHA = 0.85;
 const RIM_ALPHA = 0.3;
 const RIM_COLOUR = 0x000000;
@@ -117,7 +127,7 @@ export class OrderPathLayer {
       this.dash(
         lifted(elevation, to.x + ux * along, to.y + uy * along),
         lifted(elevation, to.x + ux * until, to.y + uy * until),
-        ORDER_COLOURS[to.kind].fill,
+        LINE_COLOURS[to.kind],
         px,
       );
     }
@@ -151,7 +161,7 @@ export class OrderPathLayer {
     const ring = pooled(this.rings, this.stops++, makeRing);
     ring.position.set(spot.x, spot.y);
     ring.scale.set(px);
-    ring.tint = ORDER_COLOURS[stop.kind].fill;
+    ring.tint = LINE_COLOURS[stop.kind];
   }
 
   destroy(): void {

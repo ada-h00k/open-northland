@@ -53,7 +53,7 @@ import { createOrderFeedback } from './orders/feedback.js';
 import { createKeyboardOrders } from './orders/keyboard.js';
 import { createOrderLimitNotice } from './orders/limit-notice.js';
 import { createOrderMarkers } from './orders/markers.js';
-import { orderPathsOf } from './orders/order-paths.js';
+import { createOrderPaths } from './orders/order-paths.js';
 import { createOverviewOrders } from './orders/overview.js';
 import { createPendingGroundOrders } from './orders/pending-ground.js';
 import { issueRingCommand } from './orders/ring-commands.js';
@@ -158,12 +158,12 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
       rangeRingsOf(opts.content, snapshot, [...workArea.ids(), ...selection.ids()]),
     () => workArea.version() + selection.version(),
   );
+  const orderPathsOf = createOrderPaths({
+    nodeWidth: nodeBounds(opts.mapSize).width,
+    visibleTile: opts.tileVisible,
+  });
   const orderPaths = memoBySnapshot(
-    (snapshot: WorldSnapshot) =>
-      orderPathsOf(snapshot, selection.ids(), pickableSeat(opts.viewer), {
-        nodeWidth: nodeBounds(opts.mapSize).width,
-        visibleTile: opts.tileVisible,
-      }),
+    (snapshot: WorldSnapshot) => orderPathsOf(snapshot, selection.ids(), pickableSeat(opts.viewer)),
     () => selection.version() + opts.viewer.version(),
   );
   const orderMarkers = createOrderMarkers(() => performance.now());
