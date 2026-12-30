@@ -16,8 +16,7 @@ import { landscapePlacementRevision } from '../../../components/landscape.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Component, Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, nodeOfPosition } from '../../../nav/halfcell.js';
-import { type HouseKey, houseLookOf } from '../../readviews/house.js';
-import { buildingClaimOf, houseUpgradeFootprintOf } from '../geometry.js';
+import { buildingClaimOf, upgradeReserveCells } from '../geometry.js';
 import { footprintCellsOf } from '../resource-footprint-cells.js';
 import { vehicleAnchorRevision } from '../vehicle-anchors.js';
 import { hexDisc, vehicleAnchor } from '../vehicle-footprint.js';
@@ -167,42 +166,6 @@ export function buildingCellsKey(world: World, e: Entity): string | null {
   const b = world.tryGet(e, Building);
   if (b === undefined) return null;
   return `${b.buildingType}:${world.tryGet(e, Upgrading)?.target ?? ''}`;
-}
-
-const upgradeReserves = new WeakMap<ContentSet, Map<number, readonly FootprintCell[]>>();
-
-/** The `blocked` cells of every level above `house` in its chain, less its own, kept per content
- *  and house. A cell only a lower level stood on is no upgrade's ground. A footprint without walls,
- *  as the approximate catalog's, has no growth to tell from its body. */
-function upgradeReserveCells(content: ContentSet, house: HouseKey): readonly FootprintCell[] {
-  let byLook = upgradeReserves.get(content);
-  if (byLook === undefined) {
-    byLook = new Map();
-    upgradeReserves.set(content, byLook);
-  }
-  const held = byLook.get(house.look);
-  if (held !== undefined) return held;
-  const look = houseLookOf(content, house);
-  const standing = look?.footprint?.blocked ?? [];
-  const cells: FootprintCell[] = [];
-  if (look !== undefined && standing.length > 0) {
-    const buildingType = look.typeId;
-    const seen = new Set(standing.map((c) => `${c.dx},${c.dy}`));
-    const buildings = contentIndex(content).buildings;
-    const climbed = new Set([buildingType]);
-    for (let next = buildings.get(buildingType)?.upgradeTarget; next !== undefined && !climbed.has(next); ) {
-      climbed.add(next);
-      for (const c of houseUpgradeFootprintOf(content, house, next)?.blocked ?? []) {
-        const at = `${c.dx},${c.dy}`;
-        if (seen.has(at)) continue;
-        seen.add(at);
-        cells.push(c);
-      }
-      next = buildings.get(next)?.upgradeTarget;
-    }
-  }
-  byLook.set(house.look, cells);
-  return cells;
 }
 
 export function palisadeBodyCells(world: World, e: Entity, visit: BlockerVisit): void {

@@ -1,6 +1,13 @@
 import { footprintCellDx, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Building, Palisade, Position, RoadSite, Stockpile } from '../../../src/components/index.js';
+import {
+  Building,
+  Palisade,
+  Position,
+  RoadSite,
+  Stockpile,
+  Upgrading,
+} from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { nodeOfPosition, type ScriptLandscapeType, Simulation } from '../../../src/index.js';
 import { placing } from '../../fixtures/buildings.js';
@@ -186,6 +193,26 @@ describe('a line over upgrade ground', () => {
 
     orderWall(sim, growth, true);
     expect([...sim.world.query(Palisade)]).toHaveLength(1);
+  });
+
+  it('takes the ground only a lower level stood on without being told', () => {
+    const roads = (level: number): number => {
+      const sim = wallMapSim();
+      placed(sim, SHRINKING + level, GROWING_AT);
+      orderRoad(sim, cellNode(GROWING_AT, CELL_OLD));
+      return [...sim.world.query(RoadSite)].length;
+    };
+    expect([0, 1, 2].map(roads)).toEqual([0, 1, 1]);
+  });
+
+  it('keeps off the walls and the growth of a house while its upgrade is under way', () => {
+    const sim = wallMapSim();
+    const house = placed(sim, GROWING_HUT, GROWING_AT);
+    sim.enqueueSetup({ kind: 'upgradeBuilding', building: house });
+    sim.step();
+    expect(sim.world.has(house, Upgrading)).toBe(true);
+    for (const cell of HUT_FOOTPRINT.familyBody) orderRoad(sim, cellNode(GROWING_AT, cell));
+    expect([...sim.world.query(RoadSite)]).toHaveLength(0);
   });
 
   it('is razed again as the upgrade finishes, when it was ordered while the upgrade stood', () => {

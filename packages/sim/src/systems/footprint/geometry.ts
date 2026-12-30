@@ -145,9 +145,46 @@ export function levelBodyOf(footprint: BuildingFootprint): readonly FootprintCel
   return footprint.familyBody.length > 0 ? footprint.familyBody : ANCHOR_ONLY;
 }
 
+const upgradeReserves = new WeakMap<ContentSet, Map<number, readonly FootprintCell[]>>();
+
+/** The `blocked` cells of every level above `house` in its chain, less its own, kept per content
+ *  and house. A cell only a lower level stood on is no upgrade's ground. A footprint without walls,
+ *  as the approximate catalog's, has no growth to tell from its body. */
+export function upgradeReserveCells(content: ContentSet, house: HouseKey): readonly FootprintCell[] {
+  let byLook = upgradeReserves.get(content);
+  if (byLook === undefined) {
+    byLook = new Map();
+    upgradeReserves.set(content, byLook);
+  }
+  const held = byLook.get(house.look);
+  if (held !== undefined) return held;
+  const look = houseLookOf(content, house);
+  const standing = look?.footprint?.blocked ?? [];
+  const cells: FootprintCell[] = [];
+  if (look !== undefined && standing.length > 0) {
+    const buildingType = look.typeId;
+    const seen = new Set(standing.map((c) => `${c.dx},${c.dy}`));
+    const buildings = contentIndex(content).buildings;
+    const climbed = new Set([buildingType]);
+    for (let next = buildings.get(buildingType)?.upgradeTarget; next !== undefined && !climbed.has(next); ) {
+      climbed.add(next);
+      for (const c of houseUpgradeFootprintOf(content, house, next)?.blocked ?? []) {
+        const at = `${c.dx},${c.dy}`;
+        if (seen.has(at)) continue;
+        seen.add(at);
+        cells.push(c);
+      }
+      next = buildings.get(next)?.upgradeTarget;
+    }
+  }
+  byLook.set(house.look, cells);
+  return cells;
+}
+
 /** What a standing building claims against other placements, anchor-relative. */
 export interface BuildingClaim {
-  /** Ground for walls: its chain's largest body, or its own level's for a {@link LevelPlot}. */
+  /** Ground for walls: its own level's and, but for a {@link LevelPlot}, those of the levels above it. Ground
+   *  only a lower level stood on is let go, so a road reaches a door set back over it. */
   readonly body: readonly FootprintCell[];
   /** `body` with its margins. */
   readonly zone: readonly FootprintCell[];
@@ -163,7 +200,7 @@ const ANCHOR_CLAIM: BuildingClaim = {
   growthBody: NO_CELLS,
   growthZone: NO_CELLS,
 };
-const chainClaims = new WeakMap<BuildingFootprint, BuildingClaim>();
+const chainClaims = new WeakMap<ContentSet, Map<number, BuildingClaim>>();
 
 /** `e`'s {@link BuildingClaim}. One being upgraded stands on the ground of the level it rises to as well. */
 export function buildingClaimOf(world: World, content: ContentSet, e: Entity): BuildingClaim {
@@ -180,17 +217,38 @@ export function buildingClaimOf(world: World, content: ContentSet, e: Entity): B
       growthZone: NO_CELLS,
     };
   }
-  if (rising !== undefined) return chainClaimOf(footprint, rising);
-  let claim = chainClaims.get(footprint);
+  if (rising !== undefined) return chainClaimOf(footprint, chainBodyOf(content, house, footprint), rising);
+  let byLook = chainClaims.get(content);
+  if (byLook === undefined) {
+    byLook = new Map();
+    chainClaims.set(content, byLook);
+  }
+  let claim = byLook.get(house.look);
   if (claim === undefined) {
-    claim = chainClaimOf(footprint, undefined);
-    chainClaims.set(footprint, claim);
+    claim = chainClaimOf(footprint, chainBodyOf(content, house, footprint), undefined);
+    byLook.set(house.look, claim);
   }
   return claim;
 }
 
-function chainClaimOf(footprint: BuildingFootprint, rising: BuildingFootprint | undefined): BuildingClaim {
-  const body = footprint.familyBody.length > 0 ? footprint.familyBody : ANCHOR_ONLY;
+/** The walls of `house`'s level and of those above it: its family body less the cells only a level below
+ *  stood on. */
+function chainBodyOf(
+  content: ContentSet,
+  house: HouseKey,
+  { blocked, familyBody }: BuildingFootprint,
+): readonly FootprintCell[] {
+  const type = houseLookOf(content, house)?.typeId;
+  const hasLevelBelow = type !== undefined && contentIndex(content).buildingLevelBelow.has(type);
+  if (blocked.length > 0 && hasLevelBelow) return unionCells(blocked, upgradeReserveCells(content, house));
+  return familyBody.length > 0 ? familyBody : ANCHOR_ONLY;
+}
+
+function chainClaimOf(
+  footprint: BuildingFootprint,
+  body: readonly FootprintCell[],
+  rising: BuildingFootprint | undefined,
+): BuildingClaim {
   const zone = footprint.reserved.length > 0 ? footprint.reserved : ANCHOR_ONLY;
   const taken = new Set(
     unionCells(levelGroundOf(footprint), rising === undefined ? NO_CELLS : levelGroundOf(rising)).map(
