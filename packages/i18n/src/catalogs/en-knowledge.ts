@@ -379,7 +379,7 @@ export const enKnowledge = {
           lead: 'The Vikings are warriors and seafarers who sailed far overseas for plunder. Most of their bonuses go to fighting and sailing, so play them aggressively from the start.',
           lines: [
             'They lived by the sea and built in wood. Their Fisherman and wood Extractor work faster than in other nations and do not slow down when carrying goods.',
-            'They gathered experience on their raids, so they gain it in combat much faster than others. Blows and shots cost them no Energy or Stamina, which lets them fight longer.',
+            'They gathered experience on their raids, so they gain it in combat much faster than others. A fight takes only as much Energy and Stamina off them as a march, which lets them fight longer.',
             'They strike faster than others with the Shortsword, so build your early army around swordsmen. Against an enemy in Chain Mail or Plate Armour that sword is too weak. Men and women also deal more damage with their fists.',
             "Before a clash they can hurl a Throwing axe, which stuns the man it hits for a few seconds. After Berserker's Brew a hand-to-hand fighter goes into a rage: he strikes and walks faster, and enemies wound him less. Afterwards he is weakened for a moment.",
             'They built some of the best ships of their time. Their Ship is faster, tougher and carries more people, and more archers can shoot from its deck. On maps with water they have the edge in both transport and combat.',

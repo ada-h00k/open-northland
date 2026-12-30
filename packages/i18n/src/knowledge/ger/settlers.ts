@@ -71,7 +71,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Der Kampf kostet [[tribe:1|Wikinger]] nichts über das Sinken mit der Zeit hinaus: Sie verlieren dabei {{nation.viking.combatPct}}% Energie pro Minute. Der Schuss des Jägers kostet sie so viel wie alle anderen.',
+          p: '[[tribe:1|Wikinger]] verlieren im Kampf so viel wie beim Gehen in Schuhen: {{nation.viking.combatPct}}% Energie und {{need.staminaMinutePct}}% Kondition pro Minute. Der Schuss des Jägers kostet sie so viel wie alle anderen.',
           when: 'nation.viking.combatPct',
         },
         {

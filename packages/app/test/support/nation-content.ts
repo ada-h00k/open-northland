@@ -35,6 +35,8 @@ const CHANGE_GOLD_EVENT = 30;
 const COMMON_DRILL_POINTS = 25;
 export const BYZANTINE_DRILL_POINTS = 35;
 const SWORD_DRAIN_UNITS = 30;
+/** A percent of Energy a minute over {@link CLIP_TICKS}, rounded up as in the data pack. */
+const VIKING_SWORD_DRAIN_UNITS = 6;
 const CLIP_TICKS = 40;
 const MAKE_LOVE_ATOMIC = 78;
 /** Longer than the time of a tribe that binds no clip of its own. */
@@ -174,7 +176,7 @@ export function nationContent(): ContentSet {
     ],
     atomicAnimations: [
       ...content.atomicAnimations,
-      clip('viking_sword_attack', []),
+      clip('viking_sword_attack', [{ type: hunger, value: -VIKING_SWORD_DRAIN_UNITS }]),
       { ...clip('frank_civilist_make_love', []), length: SLOW_COUPLE_TICKS },
       clip('frank_sword_attack', [
         { type: hunger, value: -SWORD_DRAIN_UNITS },

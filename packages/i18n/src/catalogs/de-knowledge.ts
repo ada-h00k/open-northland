@@ -407,7 +407,7 @@ export const deKnowledge = {
           lead: 'Die Wikinger sind Krieger und Seefahrer, die weit übers Meer auf Beutezug fuhren. Die meisten Boni haben sie im Kampf und auf See, spiele sie also von Anfang an angriffslustig.',
           lines: [
             'Sie lebten am Meer und bauten mit Holz. Ihr Fischer und ihr Abbauer für Holz arbeiten schneller als bei anderen Völkern und werden nicht langsamer, wenn sie Waren tragen.',
-            'Erfahrung sammelten sie auf ihren Fahrten, darum wächst ihre Erfahrung im Kampf viel schneller als bei anderen. Hiebe und Schüsse kosten sie weder Energie noch Kondition, so können sie länger kämpfen.',
+            'Erfahrung sammelten sie auf ihren Fahrten, darum wächst ihre Erfahrung im Kampf viel schneller als bei anderen. Im Kampf verlieren sie nur so viel Energie und Kondition wie auf dem Marsch, so können sie länger kämpfen.',
             'Mit dem Kurzschwert schlagen sie schneller zu als andere, stütze dein Heer am Anfang also auf Schwertkämpfer. Gegen Feinde in Kettenhemd oder Plattenrüstung ist dieses Schwert zu schwach. Männer und Frauen richten auch mit den Fäusten mehr Schaden an.',
             'Vor dem Zusammenstoß können sie ein Wurfbeil werfen, das den Getroffenen einige Sekunden betäubt. Nach dem Berserkertrank gerät ein Nahkämpfer in Raserei: Er schlägt und geht schneller, und Feinde verwunden ihn weniger. Danach ist er kurz geschwächt.',
             'Sie bauten einige der besten Schiffe ihrer Zeit. Ihr Schiff ist schneller, hält mehr aus und nimmt mehr Leute mit, und mehr Bogenschützen können vom Deck schießen. Auf Karten mit Wasser sind sie beim Transport und im Kampf im Vorteil.',

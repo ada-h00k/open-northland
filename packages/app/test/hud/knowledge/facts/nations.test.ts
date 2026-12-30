@@ -45,7 +45,7 @@ describe('nation facts', () => {
       wood: '25',
       woodCarry: factText('step.carryExtra', base),
       vikingFight: '2',
-      vikingCombat: '9',
+      vikingCombat: '10',
       cadaver: '50',
       slaughterLoss: '40',
       workshopMax: '125',

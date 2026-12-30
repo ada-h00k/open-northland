@@ -406,7 +406,7 @@ export const itKnowledge = {
           lead: 'I Vichinghi sono guerrieri e navigatori che andavano a far bottino lontano, oltre il mare. Hanno la maggior parte dei bonus nel combattimento e nella navigazione, perciò giocali in modo aggressivo fin dall’inizio.',
           lines: [
             'Vivevano sul mare e costruivano in legno. Il loro Pescatore e il loro Estrattore di legno lavorano più in fretta che presso gli altri popoli e non rallentano quando portano merci.',
-            'Facevano esperienza nelle spedizioni, perciò in combattimento la guadagnano molto più in fretta degli altri. Colpi e tiri non costano loro né Energia né Resistenza, così possono combattere più a lungo.',
+            'Facevano esperienza nelle spedizioni, perciò in combattimento la guadagnano molto più in fretta degli altri. In combattimento perdono solo tanta Energia e Resistenza quanta in marcia, così possono combattere più a lungo.',
             'Con la Spada corta colpiscono più in fretta degli altri, perciò all’inizio basa l’esercito sugli spadaccini. Contro un nemico in Cotta di maglia o Armatura di piastre questa spada è troppo debole. Uomini e donne infliggono anche più danni con i pugni.',
             'Prima dello scontro possono scagliare un’Ascia da lancio, che stordisce per qualche secondo chi viene colpito. Dopo l’Infuso del berserker chi combatte corpo a corpo entra in furia: colpisce e cammina più in fretta e i nemici lo feriscono di meno. Poi resta indebolito per un momento.',
             'Costruivano alcune delle migliori navi del loro tempo. La loro Nave è più veloce, più resistente e porta più persone, e dal ponte possono tirare più arcieri. Sulle mappe con l’acqua sono in vantaggio sia nel trasporto sia in battaglia.',

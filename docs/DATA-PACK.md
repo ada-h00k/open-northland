@@ -142,8 +142,8 @@ The pack's goods differ from the original's too:
   longer strikes the food and stamina amulets; their goods stay defined. The amulets are struck with
   action 92 (`<nation>_coiner_produce_amulet`).
 - Every work clip's rest and food events drain at one rate per tick of the clip, whatever the trade, and
-  every attack clip that drains does so at one rate, whatever the weapon and whoever strikes. Every Viking attack clip but the hunter's shot (`viking_hunter_attack`) drains no rest or
-  food, and the Byzantine coin drill (`byzantine_soldier_train`) gives 35 fight points instead of 25.
+  every attack clip that drains does so at one rate, whatever the weapon and whoever strikes. Every Viking attack clip but the hunter's shot (`viking_hunter_attack`) drains what a
+  walk in shoes does (1% of food a minute, no rest), and the Byzantine coin drill (`byzantine_soldier_train`) gives 35 fight points instead of 25.
 - `Data/logic/humanjobexperiencetypes.ini` keeps every track's factor, and a trade learns on its general
   record whatever it makes: only the collector (job 8) keeps one record per material (wood, mud, stone,
   iron, gold, mushroom). The farmer's general record repeats the 2 reaping strokes of the dropped

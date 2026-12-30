@@ -116,7 +116,7 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
   'nation.viking.woodPacePct': whole(paceGain(VIKING, JOB_COLLECTOR, 'wood')),
   'nation.viking.woodCarrySaved': twoDecimals(carrySaved(VIKING, JOB_COLLECTOR, 'wood')),
   'nation.viking.fightXpFactor': oneDecimal(fightExperienceFactor(VIKING)),
-  'nation.viking.combatPct': oneDecimal(combatDrain(VIKING)),
+  'nation.viking.combatPct': whole(combatDrain(VIKING)),
   'nation.frank.cadaverPct': whole((base) => {
     const pct = bonus(systems.huntCadaverPctOf(base.content, FRANK), PERCENT);
     return pct === undefined ? undefined : pct - PERCENT;

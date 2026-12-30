@@ -55,7 +55,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '戰鬥對[[tribe:1|維京人]]沒有額外消耗：他們戰鬥時每分鐘只掉{{nation.viking.combatPct}}%體力。獵人的射擊對他們的消耗和別人一樣。',
+          p: '[[tribe:1|維京人]]戰鬥時的消耗和穿鞋走路一樣：每分鐘{{nation.viking.combatPct}}%體力和{{need.staminaMinutePct}}%耐力。獵人的射擊對他們的消耗和別人一樣。',
           when: 'nation.viking.combatPct',
         },
         {
