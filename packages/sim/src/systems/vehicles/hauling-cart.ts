@@ -350,7 +350,7 @@ export function endCartLift(world: World, settler: Entity): void {
 
 /**
  * Whether the lift with the standing cart has another unit to move: a load while units remain to lift,
- * the source will part with one of the good (now, or on its next refill) and the cart has room, an unload
+ * the source will part with one of the good and the cart has room, an unload
  * while the hold or the carrier's hands have a unit of its good and the store is there. The planner asks
  * before each clip; the effects below move the unit afterwards.
  */

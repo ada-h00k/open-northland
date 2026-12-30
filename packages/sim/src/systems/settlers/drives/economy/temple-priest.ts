@@ -188,7 +188,7 @@ function fetchForTemple(plan: PlannerContext, temple: Entity, goodType: number):
   if (store === null || store === temple) return false;
   supply.stampSupplyRun(e, { site: temple, goodType, amount: RUN_UNITS });
   stepOut(world, e);
-  walkFetchInput(plan, store, goodType, false, RUN_UNITS);
+  walkFetchInput(plan, store, goodType, RUN_UNITS);
   return true;
 }
 

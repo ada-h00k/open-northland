@@ -77,6 +77,13 @@ class TallySide<V extends { readonly goodType: number; readonly amount: number }
   }
 }
 
+/** A fetch as its settler's re-plan found it: where the good was wanted, and where he was to lift it. */
+export interface ReleasedFetch {
+  readonly entity: Entity;
+  readonly run: DeepReadonly<SupplyRunView>;
+  readonly claim: DeepReadonly<PickupClaimView>;
+}
+
 /** The side a logged pass delta folded into. */
 const INBOUND_SIDE = 0;
 const SOURCE_SIDE = 1;
@@ -105,6 +112,7 @@ export class SupplyTally {
    *  count so the backing store survives. */
   private readonly passDeltas: number[] = [];
   private passDeltaLength = 0;
+  private released: ReleasedFetch | null = null;
   private readonly recountEntity = (entity: Entity): void => {
     this.inboundSide.recount(entity);
     this.sourceSide.recount(entity);
@@ -180,14 +188,24 @@ export class SupplyTally {
     this.world.remove(entity, PickupClaim);
   }
 
-  /** Release both of a settler's errands at a re-plan; a drive that still wants one re-stamps it. */
+  /** Release both of a settler's errands at a re-plan; a drive that still wants one re-stamps it, or takes a
+   *  fetch up again through {@link releasedFetchOf}. */
   releaseErrands(entity: Entity): void {
+    const run = this.world.tryGet(entity, SupplyRun);
+    const claim = this.world.tryGet(entity, PickupClaim);
+    this.released = run === undefined || claim === undefined ? null : { entity, run, claim };
     this.releaseSupplyRun(entity);
     this.releasePickupClaim(entity);
   }
 
+  /** The fetch `entity` was on when this pass's re-plan released it; the last released settler's alone. */
+  releasedFetchOf(entity: Entity): ReleasedFetch | null {
+    return this.released?.entity === entity ? this.released : null;
+  }
+
   /** Bring the tally to what a full scan of the live errands would build now. */
   refresh(): void {
+    this.released = null;
     for (let at = this.passDeltaLength - PASS_DELTA_STRIDE; at >= 0; at -= PASS_DELTA_STRIDE) {
       addAmount(
         this.sideTotals(this.passDeltas[at] as Side),

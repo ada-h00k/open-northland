@@ -139,6 +139,8 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   // could re-task the freed settler, so a queued order starts the tick the one ahead of it ends.
   { name: 'orderQueue', system: orderQueueSystem },
   { name: 'signpostLinks', system: signpostLinksSystem },
+  // Before everybody who fetches, so a well or hive finished last tick is never seen empty.
+  { name: 'selfFillingStock', system: selfFillingStockSystem },
   // The assistant dispatches before family and the planner, so a fresh child order is driven and a
   // fresh drill routed the same tick it was booked.
   { name: 'assistant', system: assistantSystem },
@@ -191,7 +193,6 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'production', system: productionSystem },
   // After the atomics that strike the tick's deals, so a price moves back from where they left it.
   { name: 'marketRecovery', system: marketRecoverySystem },
-  { name: 'selfFillingStock', system: selfFillingStockSystem },
   { name: 'fieldReclaim', system: fieldReclaimSystem },
   { name: 'berryGrowth', system: berryGrowthSystem },
   { name: 'fieldGrowth', system: fieldGrowthSystem },

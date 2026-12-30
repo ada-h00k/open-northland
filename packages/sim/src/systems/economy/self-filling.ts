@@ -1,39 +1,25 @@
-import {
-  Building,
-  ownerOf,
-  recordBuildingOutput,
-  recordGoods,
-  Stockpile,
-  setStockAmount,
-  UnderConstruction,
-  Upgrading,
-} from '../../components/index.js';
-import { TICKS_PER_SECOND } from '../../core/loop.js';
+import { Building, Stockpile, setStockAmount, UnderConstruction, Upgrading } from '../../components/index.js';
 import { includesSortedId, insertSortedById, removeSortedById } from '../../core/sorted-id.js';
 import type { ChangeFeed, Entity, World } from '../../ecs/world.js';
 import type { System, SystemContext } from '../context.js';
-import { buildingProduces, refillingGoodsOf, stockCapacity } from '../stores/index.js';
-import { slowedTicks } from './work-slowdown.js';
+import { buildingProduces, recordSelfFilled, refillingGoodsOf, stockCapacity } from '../stores/index.js';
 
 const byId = (e: Entity): number => e;
 
 /**
- * Tops each self-filling house (the well, the hive) up by one unit of every good it produces once per
- * game second while it is below capacity, with no worker: original behavior. The work slowdown stretches
- * the second. The refill is no craft, so it emits no `goodProduced`.
+ * Fills the shelf of a self-filling house (the well, the hive) the tick it is finished; from then on every
+ * unit taken is made good on the spot (`takeOffShelf`), so the shelf never stands empty. Owner's rule. The
+ * fill is no craft, so it emits no `goodProduced`.
  */
 export const selfFillingStockSystem: System = (world, ctx) => {
-  // Caught up every tick, so a busy economy's stock writes never pile past the feed's limit.
-  const below = selfFillingStoresOf(world, ctx).belowCapacity();
-  if (ctx.tick % slowedTicks(world, TICKS_PER_SECOND) !== 0) return;
-  for (const e of below) {
+  // A copy: filling a shelf takes the house off the kept list.
+  for (const e of [...selfFillingStoresOf(world, ctx).belowCapacity()]) {
     const amounts = world.get(e, Stockpile).amounts;
     for (const good of buildingProduces(world, ctx, e)) {
-      const have = amounts.get(good) ?? 0;
-      if (have >= stockCapacity(world, ctx, e, good)) continue;
-      setStockAmount(world, e, good, have + 1);
-      recordGoods(world, ownerOf(world, e), 'goodsProduced', good, 1);
-      recordBuildingOutput(world, e, ctx.tick, good, 1);
+      const missing = stockCapacity(world, ctx, e, good) - (amounts.get(good) ?? 0);
+      if (missing <= 0) continue;
+      setStockAmount(world, e, good, (amounts.get(good) ?? 0) + missing);
+      recordSelfFilled(world, ctx, e, good, missing);
     }
   }
 };

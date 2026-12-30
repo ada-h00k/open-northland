@@ -32,7 +32,7 @@ import { edibleGoodFormOf } from '../readviews/food.js';
 import { addCarry, shrinkCarry } from '../settlers/atomics/effects/goods/carry.js';
 import { reapEmptyLoosePile } from '../settlers/atomics/effects/goods/piles.js';
 import { cappedByStorageMinimum } from '../settlers/targets/stores/storage-reserve.js';
-import { accessibleStockAmounts, bankedSlot, setAccessibleStockAmount } from '../stores/index.js';
+import { accessibleStockAmounts, bankedSlot, takeOffShelf } from '../stores/index.js';
 import { abandonCargoRun } from '../vehicles/cargo.js';
 import { pinnedTraderOf } from '../vehicles/crew.js';
 import { isCartType } from '../vehicles/drag.js';
@@ -433,7 +433,7 @@ export function loadTraderHold(
   const whole = have - openedUnitsAt(world, from, goodType);
   if (stock === undefined || cappedByStorageMinimum(world, ctx, from, goodType, whole) <= 0) return;
   if (!liftIntoHold(world, ctx, trader, from, edibleGoodFormOf(ctx.content, goodType))) return;
-  setAccessibleStockAmount(world, from, goodType, have - 1);
+  takeOffShelf(world, ctx, from, goodType, 1);
   recordGoodsShared(world, ownerOf(world, from), ownerOf(world, trader), goodType, 1);
   reapEmptyLoosePile(world, from);
 }

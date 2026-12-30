@@ -480,8 +480,6 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'field.radius': whole(FARM_FIELD_RADIUS),
   'field.diagonal': whole(diagonal(FARM_FIELD_RADIUS)),
   'field.reclaimSeconds': whole(seconds(systems.STRANDED_FIELD_RECLAIM_TICKS)),
-  'well.stock': whole((base) => stockOf(base, 'work_well_00', 'water')),
-  'hive.stock': whole((base) => stockOf(base, 'work_hive_00', 'honey')),
   'bush.regrowSeconds': whole(seconds(systems.BERRY_REGROW_TICKS)),
   'bush.stageSeconds': whole(seconds(systems.BERRY_STAGE_TICKS)),
   'fish.regrowSeconds': whole(seconds(systems.FISH_REPRODUCTION_TICKS)),

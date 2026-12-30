@@ -25,7 +25,7 @@ import { assignedWorkers } from './assigned-workers.js';
 import { bankedSlot, stockCapacity } from './capacity.js';
 import { accessibleStockAmounts } from './inventory.js';
 import { isWorkplaceOperator } from './operators.js';
-import { mergedRecipeOf, recipeConsumes, refillingGoodsOf } from './workplace.js';
+import { mergedRecipeOf, recipeConsumes } from './workplace.js';
 
 /** A recipe input an employed settler brings its workplace: carried (`source` null) or fetched. */
 interface BoundLoad {
@@ -206,7 +206,7 @@ function retakeSourceChecks(world: World, index: WorkforceIndex): void {
     index.loadsFrom.forEach((loads) => {
       for (let i = 0; i < loads.length; i++) {
         const load = loads[i] as BoundLoad;
-        load.holds = sourceHolds(world, index.ctx, load);
+        load.holds = sourceHolds(world, load);
       }
     });
   }
@@ -222,15 +222,10 @@ function sourceFeedOf(world: World): ChangeFeed {
 }
 
 /** Whether a pickup leg's source still holds the good, on its arrival tick too, before the planner
- *  starts the pickup there, or refills it, since its fetcher waits there for the unit; a carried load
- *  always passes. */
-function sourceHolds(world: World, ctx: SystemContext, load: BoundLoad): boolean {
+ *  starts the pickup there; a carried load always passes. */
+function sourceHolds(world: World, load: BoundLoad): boolean {
   const source = load.source;
-  return (
-    source === null ||
-    (accessibleStockAmounts(world, source)?.get(load.goodType) ?? 0) > 0 ||
-    refillingGoodsOf(world, ctx, source).includes(load.goodType)
-  );
+  return source === null || (accessibleStockAmounts(world, source)?.get(load.goodType) ?? 0) > 0;
 }
 
 /** Whether the workplace has shelf room for the load's good. */
@@ -258,7 +253,7 @@ function deriveBinding(world: World, ctx: SystemContext, e: Entity): Binding | n
     load = { goodType: carried.goodType, amount: carried.amount, source: null, holds: true };
   } else if (run !== undefined && run.site === workplace && claim !== undefined) {
     load = { goodType: run.goodType, amount: run.amount, source: claim.source, holds: false };
-    load.holds = sourceHolds(world, ctx, load);
+    load.holds = sourceHolds(world, load);
   }
   if (load !== null && !recipeConsumes(mergedRecipeOf(world, ctx, workplace)?.inputs, load.goodType)) {
     load = null;
@@ -347,7 +342,7 @@ function deriveIndex(world: World, ctx: SystemContext, epoch: number): Workforce
       if (loads === undefined) return;
       for (let i = 0; i < loads.length; i++) {
         const load = loads[i] as BoundLoad;
-        load.holds = sourceHolds(world, index.ctx, load);
+        load.holds = sourceHolds(world, load);
       }
     },
   };
@@ -460,7 +455,7 @@ function verifyIndex(world: World): string[] {
   for (const [e, binding] of held.bindings) {
     const load = binding.load;
     if (load === null || sourcesLost || (load.source !== null && pendingSources.has(load.source))) continue;
-    if (load.holds !== sourceHolds(world, held.ctx, load)) {
+    if (load.holds !== sourceHolds(world, load)) {
       return [`workshopWorkforce holds a stale source check for settler ${e}`];
     }
   }

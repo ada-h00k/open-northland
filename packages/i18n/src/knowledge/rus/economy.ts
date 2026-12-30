@@ -411,14 +411,10 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               [
                 '[[building:work_well_00|Колодец]]',
-                '+1 [[good:water|Вода]] в секунду, без работника',
-                '{{well.stock}} шт. в здании',
+                '[[good:water|Вода]] без работника, сколько берут',
+                'нет',
               ],
-              [
-                '[[building:work_hive_00|Пасека]]',
-                '+1 [[good:honey|Мед]] в секунду, без работника',
-                '{{hive.stock}} шт. в здании',
-              ],
+              ['[[building:work_hive_00|Пасека]]', '[[good:honey|Мед]] без работника, сколько берут', 'нет'],
               [
                 'Куст с плодами',
                 'Один этап каждые {{bush.stageSeconds}} с, цветение, затем плоды: до {{bush.regrowSeconds}} с',

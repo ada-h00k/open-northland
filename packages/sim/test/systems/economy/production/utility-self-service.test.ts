@@ -1,6 +1,7 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  BuildingOutput,
   Carrying,
   CurrentAtomic,
   MoveGoal,
@@ -9,13 +10,13 @@ import {
   Resting,
   Stockpile,
   SupplyRun,
-  setStockAmount,
 } from '../../../../src/components/index.js';
 import { TICKS_PER_SECOND } from '../../../../src/core/loop.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
 import { plannerSystem } from '../../../../src/systems/index.js';
-import { FetchableStock } from '../../../../src/systems/settlers/targets/index.js';
+import { workStatus } from '../../../../src/systems/readviews/work-status.js';
+import { pickupFromStore } from '../../../../src/systems/settlers/atomics/effects/goods/index.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import {
   buildingAt,
@@ -42,7 +43,7 @@ import {
   WELL_PUMP_ATOMIC,
 } from './utility-content.js';
 
-// Self-filling houses (the well, the hive) top their own stock up once per game second with no worker.
+// Self-filling houses (the well, the hive) keep their own shelf full with no worker, whoever takes from it.
 // Consumers lift the ready unit off the shelf like any store's, and a carrier posted there takes it to the
 // nearest recipe consumer with room before storage.
 
@@ -50,17 +51,28 @@ const waterIn = (sim: Simulation, store: Entity): number =>
   sim.world.get(store, Stockpile).amounts.get(WATER) ?? 0;
 
 describe('self-filling houses refill their own stock', () => {
-  it('adds one unit per game second up to capacity, with nobody posted', () => {
+  it('fills its shelf before anybody plans, with nobody posted', () => {
     const sim = new Simulation({ seed: 1, content: utilityContent(3), map: grassMap(4, 1) });
     const well = buildingAt(sim, WELL, 1, 0);
+    sim.step();
+    expect(waterIn(sim, well)).toBe(3);
+  });
 
-    const seen: number[] = [];
-    for (let second = 0; second < 5; second++) {
-      for (let t = 0; t < TICKS_PER_SECOND; t++) sim.step();
-      seen.push(waterIn(sim, well));
-    }
+  it('counts exactly the units taken as made, its shelf unchanged', () => {
+    const sim = new Simulation({ seed: 1, content: utilityContent(), map: grassMap(8, 1) });
+    const well = buildingAt(sim, WELL, 1, 0);
+    sim.world.add(well, Owner, { player: 0 });
+    const takers = [0, 1, 2].map((x) => settlerAt(sim, x, 0, OPERATOR));
+    sim.step();
+    const made = (): number =>
+      sim.world.get(well, BuildingOutput).goods.find((good) => good.goodType === WATER)?.total ?? 0;
+    const filled = made();
 
-    expect(seen).toEqual([1, 2, 3, 3, 3]);
+    for (const taker of takers) pickupFromStore(sim.world, ctxOf(sim), taker, well, WATER, 1);
+
+    expect(takers.map((taker) => sim.world.get(taker, Carrying).amount)).toEqual([1, 1, 1]);
+    expect(made() - filled).toBe(takers.length);
+    expect(waterIn(sim, well)).toBe(1);
   });
 
   it('does not fill a well still under construction', () => {
@@ -72,47 +84,6 @@ describe('self-filling houses refill their own stock', () => {
 });
 
 describe('consumers lift a self-filling house’s ready unit', () => {
-  it('lists an empty well among the refillers but not the holders other fetches sweep', () => {
-    const sim = new Simulation({ seed: 1, content: utilityContent(), map: grassMap(6, 1) });
-    const well = buildingAt(sim, WELL, 3, 0);
-    const stock = FetchableStock.of(sim.world, ctxOf(sim));
-    expect(stock.holders(WATER).has(well)).toBe(false);
-    expect(stock.refillers(WATER).has(well)).toBe(true);
-  });
-
-  it('walks to the nearest well even while it is empty', () => {
-    const sim = new Simulation({ seed: 1, content: utilityContent(), map: grassMap(12, 1) });
-    const bakery = buildingAt(sim, BAKERY, 0, 0);
-    buildingAt(sim, WELL, 3, 0);
-    buildingAt(sim, WAREHOUSE, 9, 0, [[WATER, 5]]);
-    const baker = settlerAt(sim, 0, 0, OPERATOR, bakery);
-
-    plannerSystem(sim.world, ctxOf(sim));
-
-    expect(sim.world.get(baker, MoveGoal).cell).toBe(cell(sim, 3, 0));
-  });
-
-  it('waits at an empty hive without playing the collect clip, and lifts the unit once it refills', () => {
-    const sim = new Simulation({ seed: 1, content: utilityContent(), map: grassMap(12, 1) });
-    const brewery = buildingAt(sim, BREWERY, 0, 0, [[WATER, 1]]);
-    const hive = buildingAt(sim, HIVE, 3, 0);
-    const warehouse = buildingAt(sim, WAREHOUSE, 9, 0, [[HONEY, 5]]);
-    const brewer = settlerAt(sim, 3, 0, OPERATOR, brewery); // already at the hive
-
-    plannerSystem(sim.world, ctxOf(sim));
-    expect(sim.world.get(brewer, CurrentAtomic).effect.kind).toBe('idle');
-    expect(sim.world.has(brewer, MoveGoal)).toBe(false);
-
-    let lifted = false;
-    for (let t = 0; t < 2 * TICKS_PER_SECOND && !lifted; t++) {
-      sim.step();
-      const atomic = sim.world.tryGet(brewer, CurrentAtomic);
-      lifted = atomic?.effect.kind === 'pickup' && atomic.effect.from === hive;
-    }
-    expect(lifted).toBe(true);
-    expect(sim.world.get(warehouse, Stockpile).amounts.get(HONEY)).toBe(5);
-  });
-
   it('ranks sources from the workplace, not from where the worker stands', () => {
     const sim = new Simulation({ seed: 1, content: utilityContent(), map: grassMap(16, 1) });
     const bakery = buildingAt(sim, BAKERY, 0, 0);
@@ -195,11 +166,11 @@ function twoBrewerContent(): ContentSet {
 }
 
 describe('claims at a self-filling house', () => {
-  it('a far carrier claiming the well’s unit keeps it from no baker beside it, nor holds the refill up', () => {
+  it('a far carrier claiming the well’s unit keeps it from no baker beside it', () => {
     const sim = new Simulation({ seed: 1, content: utilityContent(), map: grassMap(16, 1) });
     const well = buildingAt(sim, WELL, 2, 0, [[WATER, 1]]);
     const bakery = buildingAt(sim, BAKERY, 0, 0);
-    // Planned first: the well's own carrier, far off, sets out to haul the unit away.
+    // Planned first: the well's own carrier, far off, sets out to haul a unit away.
     const carrier = settlerAt(sim, 15, 0, CARRIER, well);
     const baker = settlerAt(sim, 2, 0, OPERATOR, bakery); // on the well
     for (const e of [well, bakery, carrier, baker]) sim.world.add(e, Owner, { player: 0 });
@@ -214,16 +185,6 @@ describe('claims at a self-filling house', () => {
       amount: 1,
       from: well,
     });
-
-    let refilled = false;
-    let emptied = false;
-    for (let t = 0; t < 4 * TICKS_PER_SECOND && !refilled; t++) {
-      sim.step();
-      if (waterIn(sim, well) === 0) emptied = true;
-      else if (emptied) refilled = true;
-    }
-    expect(refilled).toBe(true);
-    expect(sim.world.get(baker, Carrying).goodType).toBe(WATER);
   });
 
   it('two warehouse carriers in one pass: only the first claims the well’s one unit', () => {
@@ -242,81 +203,71 @@ describe('claims at a self-filling house', () => {
     expect(sim.world.tryGet(second, MoveGoal)?.cell).not.toBe(cell(sim, 2, 0));
   });
 
-  it('two brewers lifting the hive’s one unit at once: one takes it, the other waits there for the refill', () => {
+  it('two brewers lifting at one hive at once both carry honey away', () => {
     const sim = new Simulation({ seed: 1, content: twoBrewerContent(), map: grassMap(8, 1) });
     const brewery = buildingAt(sim, BREWERY, 0, 0, [[WATER, 1]]);
-    const hive = buildingAt(sim, HIVE, 3, 0, [[HONEY, 1]]);
-    const brewers = [settlerAt(sim, 3, 0, OPERATOR, brewery), settlerAt(sim, 3, 0, OPERATOR, brewery)];
-    const honeyIn = (): number => sim.world.get(hive, Stockpile).amounts.get(HONEY) ?? 0;
-    const liftsAtHive = (e: Entity): boolean => {
-      const atomic = sim.world.tryGet(e, CurrentAtomic);
-      return atomic?.effect.kind === 'pickup' && atomic.effect.from === hive;
-    };
-    const carriesHoney = (e: Entity): boolean => sim.world.tryGet(e, Carrying)?.goodType === HONEY;
-
-    plannerSystem(sim.world, ctxOf(sim));
-    expect(brewers.every(liftsAtHive)).toBe(true);
-
-    for (let t = 0; t < 2 * TICKS_PER_SECOND && brewers.some(liftsAtHive); t++) sim.step();
-    expect(brewers.filter(carriesHoney)).toHaveLength(1);
-    const loser = brewers.find((e) => !carriesHoney(e));
-    if (loser === undefined) throw new Error('one brewer ends empty-handed');
-    expect(sim.world.has(loser, Carrying)).toBe(false);
-    sim.step(); // its next planner pass
-    expect(sim.world.has(loser, MoveGoal)).toBe(false);
-    expect(sim.world.get(loser, CurrentAtomic).effect.kind).toBe('idle');
-    expect(sim.world.get(loser, PickupClaim)).toEqual({ source: hive, goodType: HONEY, amount: 0 });
-
-    let refills = 0;
-    let last = honeyIn();
-    for (let t = 0; t < 2 * TICKS_PER_SECOND && !carriesHoney(loser); t++) {
-      sim.step();
-      const now = honeyIn();
-      expect(now).toBeLessThanOrEqual(1);
-      if (now > last) refills++;
-      last = now;
-    }
-    expect(refills).toBe(1);
-    expect(carriesHoney(loser)).toBe(true);
-  });
-
-  it('a fetcher waiting at an empty hive keeps its errand untouched until the refill, then lifts', () => {
-    const sim = new Simulation({ seed: 1, content: utilityContent(), map: grassMap(12, 1) });
-    const brewery = buildingAt(sim, BREWERY, 0, 0, [[WATER, 1]]);
     const hive = buildingAt(sim, HIVE, 3, 0);
-    // Just past a refill beat, so the wait spans most of a game second.
-    while (sim.tick % TICKS_PER_SECOND !== 1) sim.step();
-    const { world } = sim;
-    setStockAmount(world, hive, HONEY, 0);
-    const brewer = settlerAt(sim, 3, 0, OPERATOR, brewery); // already at the hive
-    const errandGenerations = (): number[] =>
-      [SupplyRun, PickupClaim].flatMap((c) => [
-        world.componentGeneration(c),
-        world.componentValueGeneration(c),
-      ]);
+    const brewers = [settlerAt(sim, 3, 0, OPERATOR, brewery), settlerAt(sim, 3, 0, OPERATOR, brewery)];
 
     sim.step();
-    expect(world.get(brewer, CurrentAtomic).effect.kind).toBe('idle');
-    expect(world.get(brewer, SupplyRun)).toEqual({ site: brewery, goodType: HONEY, amount: 1 });
-    expect(world.get(brewer, PickupClaim)).toEqual({ source: hive, goodType: HONEY, amount: 0 });
-    const held = errandGenerations();
-
-    let waited = 0;
-    while (world.tryGet(brewer, CurrentAtomic)?.effect.kind === 'idle') {
-      expect(errandGenerations()).toEqual(held);
+    const clips = brewers.map((e) => sim.world.get(e, CurrentAtomic));
+    expect(clips.map((clip) => clip.effect.kind)).toEqual(['pickup', 'pickup']);
+    for (let t = 0; t < (clips[0]?.duration ?? 0); t++) {
       sim.step();
-      waited++;
+      expect(sim.world.get(hive, Stockpile).amounts.get(HONEY)).toBe(1);
     }
-    expect(waited).toBeLessThan(TICKS_PER_SECOND);
-    expect(errandGenerations()).toEqual(held);
-    expect(world.get(hive, Stockpile).amounts.get(HONEY)).toBe(1);
-    sim.step(); // the refill beat has passed: its next planner pass lifts the unit
-    expect(world.get(brewer, CurrentAtomic).effect).toEqual({
+
+    expect(brewers.map((e) => sim.world.tryGet(e, Carrying)?.goodType)).toEqual([HONEY, HONEY]);
+  });
+
+  it('a fetcher at the hive takes its honey though the brewery came to lack water more meanwhile', () => {
+    const sim = new Simulation({ seed: 1, content: twoBrewerContent(), map: grassMap(12, 1) });
+    // Honey is stocked and water is not, so a fresh pick at the hive's door would turn to the well.
+    const brewery = buildingAt(sim, BREWERY, 0, 0, [[HONEY, 1]]);
+    const hive = buildingAt(sim, HIVE, 6, 0, [[HONEY, 1]]);
+    buildingAt(sim, WELL, 2, 0, [[WATER, 1]]);
+    const brewer = settlerAt(sim, 6, 0, OPERATOR, brewery);
+    sim.world.add(brewer, SupplyRun, { site: brewery, goodType: HONEY, amount: 1 });
+    sim.world.add(brewer, PickupClaim, { source: hive, goodType: HONEY, amount: 0 });
+
+    plannerSystem(sim.world, ctxOf(sim));
+
+    expect(sim.world.get(brewer, CurrentAtomic).effect).toEqual({
       kind: 'pickup',
       goodType: HONEY,
       amount: 1,
       from: hive,
     });
+  });
+
+  it('a fetcher turned back on the way picks its errand afresh', () => {
+    const sim = new Simulation({ seed: 1, content: twoBrewerContent(), map: grassMap(12, 1) });
+    const brewery = buildingAt(sim, BREWERY, 0, 0, [[HONEY, 1]]);
+    const hive = buildingAt(sim, HIVE, 6, 0, [[HONEY, 1]]);
+    buildingAt(sim, WELL, 2, 0, [[WATER, 1]]);
+    const brewer = settlerAt(sim, 4, 0, OPERATOR, brewery);
+    sim.world.add(brewer, SupplyRun, { site: brewery, goodType: HONEY, amount: 1 });
+    sim.world.add(brewer, PickupClaim, { source: hive, goodType: HONEY, amount: 0 });
+
+    plannerSystem(sim.world, ctxOf(sim));
+
+    expect(sim.world.get(brewer, SupplyRun).goodType).toBe(WATER);
+  });
+
+  it('names no input as missing while a colleague is on his way for it', () => {
+    const sim = new Simulation({ seed: 1, content: twoBrewerContent(), map: grassMap(12, 1) });
+    const brewery = buildingAt(sim, BREWERY, 0, 0, [[WATER, 1]]);
+    const hive = buildingAt(sim, HIVE, 6, 0, [[HONEY, 1]]);
+    const brewer = settlerAt(sim, 0, 0, OPERATOR, brewery);
+    const colleague = settlerAt(sim, 3, 0, OPERATOR, brewery);
+    expect(workStatus(sim.world, ctxOf(sim), brewer)).toMatchObject({
+      kind: 'waitingInput',
+      missingInputs: [{ goodType: HONEY }],
+    });
+
+    sim.world.add(colleague, SupplyRun, { site: brewery, goodType: HONEY, amount: 1 });
+    sim.world.add(colleague, PickupClaim, { source: hive, goodType: HONEY, amount: 0 });
+    expect(workStatus(sim.world, ctxOf(sim), brewer)).toBeUndefined();
   });
 
   it('a brewer with no seat fetches even while a colleague brings the same input', () => {

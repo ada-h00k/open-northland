@@ -12,7 +12,7 @@ import type { SystemContext } from '../../context.js';
 import { collectStandOf } from '../../footprint/index.js';
 import { faceToward } from '../../movement/turning.js';
 import { atomicDuration } from '../../readviews/animations.js';
-import { accessibleStockAmounts, refillingGoodsOf } from '../../stores/index.js';
+import { givesWithoutEnd } from '../../stores/index.js';
 import {
   beginCartLift,
   carriesBetweenCartAndDoor,
@@ -55,7 +55,7 @@ const CART_HALT_TICKS = TICKS_PER_SECOND / 3;
 
 /** Halt at the cart's stand with the cart still in hand, then stand it down: for `lift`, or parked. */
 export function startCartHalt(world: World, e: Entity, lift: HaulingLift | null): void {
-  startAtomic(world, e, REFILL_WAIT_ATOMIC_ID, { kind: 'cartHalt', lift }, CART_HALT_TICKS, null);
+  startAtomic(world, e, SHORT_IDLE_ATOMIC_ID, { kind: 'cartHalt', lift }, CART_HALT_TICKS, null);
 }
 
 /**
@@ -184,26 +184,20 @@ export function walkPickupBatch(
   const lent = unclaimedStockOf(world, ctx, supply, from, goodType, opened ? ANY_UNITS : undefined);
   const claimed = Math.min(capacity, lent);
   if (claimed > 0) supply.stampPickupClaim(e, { source: from, goodType, amount: claimed });
-  walkThenLift(plan, from, goodType, capacity, undefined, cell, opened);
+  walkThenLift(plan, from, goodType, capacity, cell, opened);
 }
 
 /**
  * A workshop input fetch of up to `amount` units: {@link walkPickupBatch}, except a walk to a self-filling
- * house of the good (`refills`, the source search's verdict) claims nothing there, since the original's
- * reservation never stops a second fetcher and a far walker must not hold the refill up. The zero claim
- * still names the source for the workplace's inbound count.
+ * house of the good claims nothing there, so it keeps no porter from it. The zero claim still names the
+ * source for the workplace's inbound count.
  */
-export function walkFetchInput(
-  plan: PlannerContext,
-  from: Entity,
-  goodType: number,
-  refills: boolean,
-  amount: number,
-): void {
+export function walkFetchInput(plan: PlannerContext, from: Entity, goodType: number, amount: number): void {
   const { world, ctx, entity: e, supply } = plan;
+  const refills = givesWithoutEnd(world, ctx, from, goodType);
   const claimed = refills ? 0 : Math.min(amount, unclaimedStockOf(world, ctx, supply, from, goodType));
   if (claimed > 0 || refills) supply.stampPickupClaim(e, { source: from, goodType, amount: claimed });
-  walkThenLift(plan, from, goodType, amount, refills);
+  walkThenLift(plan, from, goodType, amount);
 }
 
 /**
@@ -217,34 +211,30 @@ export function cartStandOrCell(plan: PlannerContext, at: Entity, cell: NodeId):
   return cartStandNear(world, ctx, terrain, cell, here, unreachableGoalVeto(world, ctx, e)) ?? cell;
 }
 
-/** The first short idle slot (`setatomic <job> 2`), played by a fetcher waiting at an empty well or hive. */
-const REFILL_WAIT_ATOMIC_ID = 2;
+/** The first short idle slot (`setatomic <job> 2`), played by a settler standing for a moment. */
+const SHORT_IDLE_ATOMIC_ID = 2;
 
-/**
- * Walk to `from`, at the stand its own collect action plays from or else its door, then start the pickup.
- * Original behavior: at a self-filling house of the good the clip starts while the shelf holds a unit,
- * whatever is claimed, so parallel lifters may start; the first clip to finish takes it and the rest end
- * empty-handed. On an empty shelf the original idles a clip and searches
- * again; here the settler idles, keeping its errand, until the tick after the next refill beat.
- * `refills` is the caller's verdict on `from`, else judged on arrival at an empty shelf.
- */
+/** Where a settler bound to lift off `from` walks ({@link cartStandOrCell}): the stand of the house's own
+ *  collect action, else its door, or the `cell` it is given. */
+export function liftStandOf(plan: PlannerContext, from: Entity, cell?: NodeId): NodeId {
+  const { world, ctx, terrain, here } = plan;
+  const lifts =
+    cell ?? collectStandOf(world, ctx, terrain, from) ?? interactionCell(world, ctx, terrain, from, here);
+  return cartStandOrCell(plan, from, lifts);
+}
+
+/** Walk to `from`, at the stand its own collect action plays from or else its door, then start the pickup. */
 function walkThenLift(
   plan: PlannerContext,
   from: Entity,
   goodType: number,
   amount: number,
-  refills?: boolean,
   cell?: NodeId,
   opened = false,
 ): void {
-  const { world, ctx, terrain, entity: e, here } = plan;
-  const door =
-    cell ?? collectStandOf(world, ctx, terrain, from) ?? interactionCell(world, ctx, terrain, from, here);
-  atOrWalk(world, e, here, cartStandOrCell(plan, from, door), () => {
-    const empty = (accessibleStockAmounts(world, from)?.get(goodType) ?? 0) <= 0;
-    if (empty && (refills ?? refillingGoodsOf(world, ctx, from).includes(goodType))) {
-      startRefillWait(world, ctx, e);
-    } else if (liftsWithHaulingCart(world, e)) {
+  const { world, ctx, entity: e, here } = plan;
+  atOrWalk(world, e, here, liftStandOf(plan, from, cell), () => {
+    if (liftsWithHaulingCart(world, e)) {
       startCartLoad(world, ctx, e, plan.identity, from, goodType, amount, opened);
     } else {
       startPickup(world, ctx, e, plan.identity, from, goodType, amount, opened);
@@ -252,13 +242,7 @@ function walkThenLift(
   });
 }
 
-/** Idle at an empty well or hive until the tick after its next refill beat, keeping the errand. */
-export function startRefillWait(world: World, ctx: SystemContext, e: Entity): void {
-  startAtomic(world, e, REFILL_WAIT_ATOMIC_ID, { kind: 'idle' }, ticksPastNextRefill(ctx.tick), null);
-}
-
-/** The wait's length from `tick`, counted: it ends on the next refill beat, `tick` included, and the refill
- *  runs after the planner on its beat, so the waiter plans again on the tick after and finds the unit. */
-function ticksPastNextRefill(tick: number): number {
-  return ((TICKS_PER_SECOND - (tick % TICKS_PER_SECOND)) % TICKS_PER_SECOND) + 1;
+/** Stand for a second with what the hands hold kept in them. */
+export function startShortWait(world: World, e: Entity): void {
+  startAtomic(world, e, SHORT_IDLE_ATOMIC_ID, { kind: 'idle' }, TICKS_PER_SECOND, null);
 }

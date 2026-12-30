@@ -72,7 +72,7 @@ export function planCartRound(plan: PlannerContext, seatClaims: WorkSeatClaims):
     return true;
   }
   stampInputErrand(plan, seatClaims, next.supplies, next.goodType, next.units);
-  walkFetchInput(plan, next.from, next.goodType, next.refills, next.units);
+  walkFetchInput(plan, next.from, next.goodType, next.units);
   return true;
 }
 
@@ -183,7 +183,6 @@ function storeCartPickup(
   const pickup = (source: PorterPickup): CartPickup => ({
     ...source,
     units: Math.min(room, roomAtHome(source.goodType)),
-    refills: false,
     supplies: null,
   });
   const inArea = nearestLoosePickup(plan, wanted, here);

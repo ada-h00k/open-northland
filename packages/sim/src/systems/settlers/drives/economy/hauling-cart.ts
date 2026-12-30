@@ -3,7 +3,6 @@ import type { Entity } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
 import { collectStandOf } from '../../../footprint/index.js';
 import { isTrader } from '../../../readviews/jobs.js';
-import { refillingGoodsOf } from '../../../stores/index.js';
 import { boardingNode } from '../../../vehicles/crew.js';
 import {
   beginCartLift,
@@ -17,13 +16,7 @@ import {
   releaseHaulingCart,
   takeHaulingCart,
 } from '../../../vehicles/hauling-cart.js';
-import {
-  startCartFetch,
-  startCartLoad,
-  startCartStow,
-  startCartUnload,
-  startRefillWait,
-} from '../../atomics/lift.js';
+import { startCartFetch, startCartLoad, startCartStow, startCartUnload } from '../../atomics/lift.js';
 import { atOrWalk } from '../../atomics/start.js';
 import type { PlannerContext } from '../../planner/context.js';
 import { ANY_UNITS, interactionCell, unclaimedStockOf } from '../../targets/index.js';
@@ -128,8 +121,7 @@ export function fetchAtCart(plan: PlannerContext, goodType: number): boolean {
 
 /** The next clip of the lift, from the cell it works at; false once there is nothing left to move. A
  *  load claims the units it still means to lift again before each clip, since the clip's pick-up ends
- *  the claim, so another carrier planned meanwhile picks another heap. At a well or hive, whose shelf
- *  holds a unit or two, a load waits out each refill until the cart is full (named addition). At a house
+ *  the claim, so another carrier planned meanwhile picks another heap. At a house
  *  the carrier carries each unit between the cart and the door ({@link carriesBetweenCartAndDoor}). */
 function continueLift(plan: PlannerContext, lift: HaulingLift): boolean {
   const { world, ctx, terrain, entity: e, here, supply } = plan;
@@ -137,13 +129,12 @@ function continueLift(plan: PlannerContext, lift: HaulingLift): boolean {
   const opened = lift.kind === 'load' && lift.opened;
   const offers = (from: Entity, goodType: number): number =>
     unclaimedStockOf(world, ctx, supply, from, goodType, opened ? ANY_UNITS : undefined);
-  /** Claim again what the load still means to lift off the shelf, and say how much the shelf offers. */
-  const claimRest = (): number => {
-    if (lift.kind !== 'load') return 0;
+  /** Claim again what the load still means to lift off the shelf. */
+  const claimRest = (): void => {
+    if (lift.kind !== 'load') return;
     const shelved = offers(lift.from, lift.goodType);
     const amount = Math.min(lift.units, haulingCartRoom(world, ctx.content, e), shelved);
     if (amount > 0) supply.stampPickupClaim(e, { source: lift.from, goodType: lift.goodType, amount });
-    return shelved;
   };
   // A unit lifted inside goes into the cart before the next one, the lift's last unit included; the rest
   // stays claimed for the walk to the cart and back.
@@ -151,10 +142,9 @@ function continueLift(plan: PlannerContext, lift: HaulingLift): boolean {
     claimRest();
     if (stowAtCart(plan)) return true;
   }
-  const supplies = (from: Entity, goodType: number): boolean =>
-    offers(from, goodType) > 0 || refillingGoodsOf(world, ctx, from).includes(goodType);
+  const supplies = (from: Entity, goodType: number): boolean => offers(from, goodType) > 0;
   if (!cartLiftContinues(world, ctx, e, lift, supplies)) return false;
-  const shelved = claimRest();
+  claimRest();
   if (viaDoor && lift.kind === 'unload') {
     const inHand = world.tryGet(e, Carrying);
     if (inHand === undefined || inHand.amount <= 0) return fetchAtCart(plan, lift.goodType);
@@ -167,9 +157,7 @@ function continueLift(plan: PlannerContext, lift: HaulingLift): boolean {
       : interactionCell(world, ctx, terrain, lift.store, here);
   atOrWalk(world, e, here, cell, () => {
     if (lift.kind === 'unload') startCartUnload(world, ctx, e, plan.identity, lift.store, lift.goodType);
-    else if (shelved > 0) {
-      startCartLoad(world, ctx, e, plan.identity, lift.from, lift.goodType, lift.units, opened);
-    } else startRefillWait(world, ctx, e);
+    else startCartLoad(world, ctx, e, plan.identity, lift.from, lift.goodType, lift.units, opened);
   });
   return true;
 }

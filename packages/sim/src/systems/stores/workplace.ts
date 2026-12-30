@@ -171,15 +171,15 @@ export function buildingRowKeepsPriority(
   });
 }
 
-/** Whether `building` tops its own produced goods up with no worker: the well and the hive. It carries no
- *  recipe, yet its stock is output, not a passive store's reserve. */
+/** Whether `building` keeps its own shelf of produced goods full with no worker: the well and the hive. It
+ *  carries no recipe, yet its stock is output, not a passive store's reserve. */
 export function refillsOwnStock(world: World, ctx: ContentContext, building: Entity): boolean {
   const b = world.tryGet(building, Building);
   return b !== undefined && contentIndex(ctx.content).buildings.get(b.buildingType)?.refillsOwnStock === true;
 }
 
-/** The goods a finished self-filling house tops up: none for any other building, nor for one still going
- *  up or upgrading, which does not refill. */
+/** The goods a finished self-filling house gives without end ({@link takeOffShelf}): none for any other
+ *  building, nor for one still going up or upgrading. */
 export function refillingGoodsOf(world: World, ctx: ContentContext, building: Entity): readonly number[] {
   const b = world.tryGet(building, Building);
   if (b === undefined || b.built < ONE || !refillsOwnStock(world, ctx, building)) return EMPTY_PRODUCES;

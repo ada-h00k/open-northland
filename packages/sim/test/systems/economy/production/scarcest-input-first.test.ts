@@ -114,7 +114,6 @@ describe('a producer fetches the scarcest recipe input first', () => {
     expect(nearestMissingInputSource(plan, workplace, recipe, CARRIER_SHORTFALL)).toMatchObject({
       store: warehouse,
       goodType: WHEAT,
-      refills: false,
     });
   });
 
@@ -179,7 +178,6 @@ describe('a producer fetches the scarcest recipe input first', () => {
     expect(nearestMissingInputSource(plan, workplace, recipe, CARRIER_SHORTFALL)).toMatchObject({
       store: warehouse,
       goodType: WHEAT,
-      refills: false,
     });
 
     const pile = plan.world.create(); // unowned, so on the owned seeker's side too
@@ -188,7 +186,6 @@ describe('a producer fetches the scarcest recipe input first', () => {
     expect(nearestMissingInputSource(owned, workplace, recipe, CARRIER_SHORTFALL)).toMatchObject({
       store: pile,
       goodType: WHEAT,
-      refills: false,
     });
   });
 });

@@ -427,13 +427,13 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               [
                 '[[building:work_well_00|Pozzo]]',
-                '+1 [[good:water|acqua]] al secondo, senza lavoratori',
-                "{{well.stock}} nell'edificio",
+                '[[good:water|acqua]] senza lavoratori, quanto se ne preleva',
+                'nessuno',
               ],
               [
                 '[[building:work_hive_00|Alveare]]',
-                '+1 [[good:honey|miele]] al secondo, senza lavoratori',
-                "{{hive.stock}} nell'edificio",
+                '[[good:honey|miele]] senza lavoratori, quanto se ne preleva',
+                'nessuno',
               ],
               [
                 'Cespuglio da frutto',

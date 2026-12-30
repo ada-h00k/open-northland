@@ -26,6 +26,7 @@ import {
   accessibleStockAmounts,
   bankedSlot,
   buildingProduces,
+  givesWithoutEnd,
   isStorehouseType,
   isYardHeap,
   MAX_GROUND_STACK,
@@ -247,6 +248,19 @@ function unitsFor(world: World, store: Entity, goodType: number, openedBelow: Fi
   return opened !== ZERO && opened >= openedBelow ? units - 1 : units;
 }
 
+/** The units of `goodType` at `store` promised to settlers walking to it. None at a self-filling house, which
+ *  has a unit for everybody. */
+function claimedAt(
+  world: World,
+  ctx: ContentContext,
+  supply: SupplyTally | undefined,
+  store: Entity,
+  goodType: number,
+): number {
+  const claimed = supply?.reservedAt(store, goodType) ?? 0;
+  return claimed > 0 && givesWithoutEnd(world, ctx, store, goodType) ? 0 : claimed;
+}
+
 /** Units of `goodType` at `store` not yet promised to a settler walking to it, and no more than its
  *  owner's storage minimum lets go. The opened one counts when used less than `openedBelow`. */
 export function unclaimedStockOf(
@@ -258,7 +272,7 @@ export function unclaimedStockOf(
   openedBelow: Fixed = WHOLE_UNITS,
 ): number {
   const unclaimed =
-    unitsFor(world, store, goodType, openedBelow) - (supply?.reservedAt(store, goodType) ?? 0);
+    unitsFor(world, store, goodType, openedBelow) - claimedAt(world, ctx, supply, store, goodType);
   return Math.min(unclaimed, storageLendable(world, ctx, store, goodType, supply));
 }
 
@@ -701,7 +715,8 @@ function holdsUnclaimed(
 ): (store: Entity) => typeof QUALIFIES | null {
   let surplusByOwner: Map<number, number> | undefined;
   return (store) => {
-    const held = unitsFor(world, store, goodType, openedBelow) - supply.reservedAt(store, goodType);
+    const held =
+      unitsFor(world, store, goodType, openedBelow) - claimedAt(world, ctx, supply, store, goodType);
     if (held <= 0) return null;
     const owner = minimumBoundOwner(world, ctx, store, goodType);
     if (owner !== undefined) {

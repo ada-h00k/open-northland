@@ -64,6 +64,7 @@ export const WORLD: ArticleGroup = {
             'Wynik zapada raz i na stałe. Kto wygrał, nie przegra, nawet gdy potem straci ludzi.',
             'Wygrana jednego gracza nie kończy gry pozostałym, chyba że to gra rankingowa: [[article:ranked|Gry rankingowe]].',
             'W grze sieciowej możesz poddać się z menu gry. Twoje plemię przegrywa tak, jakby zginął jego ostatni mężczyzna, a ty oglądasz dalszą grę. Gra rankingowa kończy się wtedy od razu.',
+            'Na mapie wieloosobowej możesz też poddać się w grze z komputerem. Gra pokazuje wtedy podsumowanie z punktami wszystkich graczy i nie odkrywa mapy.',
           ],
         },
         {
@@ -861,7 +862,7 @@ export const WORLD: ArticleGroup = {
               ['Tempo potrzeb', 'Jak szybko same z siebie rosną głód, zmęczenie i potrzeba towarzystwa.'],
               [
                 'Spowolnienie pracy',
-                'Zbieranie, łowienie ryb, partie w warsztatach, wzrost pól, drzew i grzybów, studnie, ule i zwierzęta hodowlane trwają tyle razy dłużej. Chodzenie, noszenie, budowa, walka, szkoła i dzikie zwierzęta zachowują swoje tempo.',
+                'Zbieranie, łowienie ryb, partie w warsztatach, wzrost pól, drzew i grzybów oraz dorastanie zwierząt hodowlanych trwają tyle razy dłużej. Chodzenie, noszenie, budowa, walka, szkoła i dzikie zwierzęta zachowują swoje tempo.',
               ],
               [
                 'Limit ludności',

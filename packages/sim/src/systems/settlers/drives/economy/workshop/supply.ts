@@ -16,7 +16,6 @@ import {
   marketOf,
   mergedRecipeOf,
   recipesByProductOf,
-  refillingGoodsOf,
   type SupplyTally,
   stockCapacity,
 } from '../../../../stores/index.js';
@@ -25,7 +24,7 @@ import {
   FetchableStock,
   type InteractionCellIndex,
   interactionCell,
-  type Qualified,
+  QUALIFIES,
   unclaimedStockOf,
 } from '../../../targets/index.js';
 import { unreachableGoalVeto } from '../../../unreachable-goals.js';
@@ -88,20 +87,13 @@ export function workSeatCount(
   return startable;
 }
 
-/** The store a producer worker fetches one unit of a missing recipe input from; `refills` when it is a
- *  self-filling house of the good. */
+/** The store a producer worker fetches one unit of a missing recipe input from. */
 export interface MissingInputSource {
   readonly store: Entity;
   readonly goodType: number;
-  readonly refills: boolean;
   /** The units the input is short of its target, what is already on its way counted. */
   readonly shortfall: number;
 }
-
-/** A source verdict: `true` once the search judged it a self-filling house of the good, `false` when it
- *  qualified on an unclaimed unit before that was asked. */
-const LENDS: Qualified<boolean> = { payload: false };
-const REFILLS: Qualified<boolean> = { payload: true };
 
 /**
  * How far a fetch tops an input up. `restockToCapacity` raises the target from the recipe amount to the
@@ -123,8 +115,8 @@ export interface InputShortfall {
  * already walking to it, nor a pile under an enemy tower.
  *
  * Original behavior: the source search starts from the work centre, here the door, not the worker. A
- * self-filling house of the good qualifies even empty or claimed, so a fetcher always uses the nearest
- * well or hive (owner ruling; the original idles a clip at an empty one and searches again).
+ * self-filling house of the good qualifies whoever else walks to it, so a fetcher always uses the nearest
+ * well or hive (owner ruling).
  *
  * Approximation: the original's pick order between short inputs is unobserved; emptiest-first is authored.
  */
@@ -175,22 +167,21 @@ export function nearestMissingInputSource(
     const input = inputs[pick];
     if (input === undefined) return null;
     const goodType = input.goodType;
-    const supplying =
-      unsourced?.includes(goodType) === true || sideSuppliesNone(plan, goodType)
+    const holding =
+      unsourced?.includes(goodType) === true || sideLendsNone(plan, goodType)
         ? null
-        : targets.bands.supplying(goodType);
+        : targets.bands.holding(goodType);
     // An empty band finds nothing whatever the gate, so its goods limit is never asked.
-    const band = supplying?.hasCandidates() === true ? supplying : null;
+    const band = holding?.hasCandidates() === true ? holding : null;
     // Only the search inside the flag's area takes a pile under fire on the player's flag.
     const shy = area === undefined ? plan.owner : towerShyOwner(plan);
-    // The workplace never supplies itself; a self-filling house qualifies empty or claimed.
-    const source = (e: Entity): Qualified<boolean> | null => {
-      if (e === workplace) return null;
-      if (unclaimedStockOf(world, ctx, plan.supply, e, goodType) > 0) {
-        return pileUnderEnemyTowers(world, ctx, shy, e) ? null : LENDS;
-      }
-      return refillingGoodsOf(world, ctx, e).includes(goodType) ? REFILLS : null;
-    };
+    // The workplace never supplies itself.
+    const source = (e: Entity): typeof QUALIFIES | null =>
+      e !== workplace &&
+      unclaimedStockOf(world, ctx, plan.supply, e, goodType) > 0 &&
+      !pileUnderEnemyTowers(world, ctx, shy, e)
+        ? QUALIFIES
+        : null;
     const winner =
       band === null
         ? null
@@ -205,11 +196,9 @@ export function nearestMissingInputSource(
             )
           : nearestFromDoor(plan, workplace, band, source, avoid, onSide);
     if (winner !== null) {
-      const store = winner.entity;
-      const refills = winner.payload || refillingGoodsOf(world, ctx, store).includes(goodType);
-      return { store, goodType, refills, shortfall: pickTarget - pickHave };
+      return { store: winner.entity, goodType, shortfall: pickTarget - pickHave };
     }
-    if (supplying !== null) unsourced?.push(goodType);
+    if (holding !== null) unsourced?.push(goodType);
     lastIndex = pick;
     lastHave = pickHave;
     lastTarget = pickTarget;
@@ -221,7 +210,7 @@ function nearestFromDoor(
   plan: PlannerContext,
   workplace: Entity,
   band: InteractionCellIndex,
-  source: (e: Entity) => Qualified<boolean> | null,
+  source: (e: Entity) => typeof QUALIFIES | null,
   avoid: ((cell: NodeId) => boolean) | undefined,
   onSide: (store: Entity) => boolean,
 ) {
@@ -237,11 +226,11 @@ function nearestFromDoor(
   );
 }
 
-/** Whether no store on the seeker's side or unowned lends or refills `goodType`, so no source can pass the
+/** Whether no store on the seeker's side or unowned lends `goodType`, so no source can pass the
  *  side filter and the search would scan the whole band for nothing. An unowned seeker keeps the search. */
-function sideSuppliesNone(plan: PlannerContext, goodType: number): boolean {
+function sideLendsNone(plan: PlannerContext, goodType: number): boolean {
   return (
-    plan.owner !== undefined && !FetchableStock.of(plan.world, plan.ctx).sideSupplies(plan.owner, goodType)
+    plan.owner !== undefined && !FetchableStock.of(plan.world, plan.ctx).exceeds(plan.owner, goodType, 0)
   );
 }
 

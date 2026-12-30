@@ -369,16 +369,8 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['來源', '速度', '上限'],
             rows: [
-              [
-                '[[building:work_well_00|水井]]',
-                '每秒+1份[[good:water|水]]，無需工人',
-                '建築內{{well.stock}}份',
-              ],
-              [
-                '[[building:work_hive_00|蜂房]]',
-                '每秒+1份[[good:honey|蜂蜜]]，無需工人',
-                '建築內{{hive.stock}}份',
-              ],
+              ['[[building:work_well_00|水井]]', '[[good:water|水]]，無需工人，取多少有多少', '無'],
+              ['[[building:work_hive_00|蜂房]]', '[[good:honey|蜂蜜]]，無需工人，取多少有多少', '無'],
               [
                 '果灌木',
                 '每{{bush.stageSeconds}}秒長一個階段，先開花後結果：最多{{bush.regrowSeconds}}秒',

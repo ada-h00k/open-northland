@@ -35,7 +35,7 @@ import { countsAsOwnStock, roomFor, stockOf, typeStoresGood, wholeStockOf } from
 import { atomicDuration } from '../readviews/animations.js';
 import { edibleGoodFormOf } from '../readviews/food.js';
 import { isTrader } from '../readviews/jobs.js';
-import { cartStandOrCell, startCartHalt, startRefillWait } from '../settlers/atomics/lift.js';
+import { cartStandOrCell, startCartHalt, startShortWait } from '../settlers/atomics/lift.js';
 import { atOrWalk, collectAtomicOf, PILEUP_ATOMIC_ID, startAtomic } from '../settlers/atomics/start.js';
 import { fetchAtCart, fetchHaulingCart, stowAtCart } from '../settlers/drives/economy/hauling-cart.js';
 import type { PlannerContext } from '../settlers/planner/context.js';
@@ -357,7 +357,7 @@ function carryToDoor(plan: PlannerContext, hold: TraderHold, work: StopWork, hou
 function waitWithLoad(plan: PlannerContext, hold: TraderHold): boolean {
   if (hold.cart !== null) return stowAtCart(plan);
   if (hold.load <= 0) return false;
-  startRefillWait(plan.world, plan.ctx, plan.entity);
+  startShortWait(plan.world, plan.entity);
   return true;
 }
 

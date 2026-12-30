@@ -306,9 +306,8 @@ The cart is a work tool, not a harness:
   goes through the carrier's hands: lifted at the cart for the cart kind's ticks (`cartFetch`,
   `cartStow`), carried to the door and handed over inside at the plain clip. The cart
   draws as itself meanwhile and the carrier as a man lifting; thirty units take thirty lifts, the
-  trader's pace, whose cart lifts the same way. A break during a lift ends it (the cart is parked where it stands). At a well or a
-  hive, whose shelf holds a unit or two and refills one a game second, a load waits out each refill
-  beside the cart until its units are lifted (`startRefillWait`; named addition).
+  trader's pace, whose cart lifts the same way. A break during a lift ends it (the cart is parked where it stands). A well or a
+  hive gives every lift its unit (`takeOffShelf`).
 - **Drag.** Each step of a carrier pulling a laden cart takes the cart's speed loss longer (the
   "Movement" section, `drag.ts`), a `walkStepModifiers` term on the whole step
   (`haulingCartSpeedLossPercent`). The load is the cart's: a walk order moves the loaded cart along

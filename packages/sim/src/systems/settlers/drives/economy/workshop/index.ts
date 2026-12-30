@@ -35,11 +35,12 @@ import {
   mergedRecipeOf,
   presentOperatorsInto,
   type StaffedScratch,
+  stockCapacity,
 } from '../../../../stores/index.js';
 import { type WorkshopWorkforce, workshopWorkforce } from '../../../../stores/workshop-workforce.js';
 import { carryCapacityOf } from '../../../../vehicles/hauling-cart.js';
-import { walkFetchInput, walkPickupBatch } from '../../../atomics/lift.js';
-import { atOrWalk } from '../../../atomics/start.js';
+import { liftStandOf, walkFetchInput, walkPickupBatch } from '../../../atomics/lift.js';
+import { atOrWalk, standsAt } from '../../../atomics/start.js';
 import { enterBuilding } from '../../../enter-building.js';
 import type { PlannerContext } from '../../../planner/context.js';
 import {
@@ -49,7 +50,12 @@ import {
   standsStillForMachine,
 } from '../../../planner/idle-replan.js';
 import type { PlannerSpacing } from '../../../planner/spacing.js';
-import { boundWorkplaceTarget, interactionCell, storageAtMinimum } from '../../../targets/index.js';
+import {
+  boundWorkplaceTarget,
+  interactionCell,
+  storageAtMinimum,
+  unclaimedStockOf,
+} from '../../../targets/index.js';
 import { loiterCell } from '../../spacing.js';
 import { deliverableGoodProbe, sinkRoomFor } from '../delivery-targets.js';
 import { haulFlagArea, waitAtHaulFlag } from '../haul-flag-area.js';
@@ -258,6 +264,7 @@ export function planProducer(
     holdInsideWorkplace(plan, workplace, seats, idle);
     return;
   }
+  if (resumeInputFetch(plan, workplace, seatClaims.recipesFor(world, ctx, workplace), seatClaims)) return;
   // A vehicle turn is worked outside on a yard site, so it comes before any new seat is claimed.
   if (planVehicleYard(plan, workplace, spacing, idle)) return;
 
@@ -435,6 +442,7 @@ export function planWorkshopSupplier(
   const supply = seatClaims.carrierRecipe(world, ctx, workplace);
   const area = haulFlagArea(plan);
   if (supply !== undefined) {
+    if (resumeInputFetch(plan, workplace, [supply], seatClaims)) return;
     const source = carrierInputSource(plan, workplace, supply, CARRIER_SHORTFALL);
     if (source !== null) {
       if (
@@ -462,12 +470,38 @@ export function planWorkshopSupplier(
 }
 
 /**
+ * Lift what the worker came to `source` for: a fetch ends with the good in hand, whatever input the workshop
+ * has come to lack more on the way, since a fresh pick at the source's door turns him back empty-handed. Not
+ * once the source lends none, no recipe of `recipes` takes the good, or its shelf is full.
+ */
+function resumeInputFetch(
+  plan: PlannerContext,
+  workplace: Entity,
+  recipes: readonly Recipe[],
+  seatClaims: WorkSeatClaims,
+): boolean {
+  const { world, ctx, entity, here, supply } = plan;
+  const fetch = supply.releasedFetchOf(entity);
+  if (fetch === null || fetch.run.site !== workplace) return false;
+  const { goodType } = fetch.run;
+  const { source } = fetch.claim;
+  if (fetch.claim.goodType !== goodType || !world.isAlive(source)) return false;
+  if (!standsAt(world, entity, here, liftStandOf(plan, source))) return false;
+  const shortfall =
+    stockCapacity(world, ctx, workplace, goodType) -
+    (world.get(workplace, Stockpile).amounts.get(goodType) ?? 0);
+  if (shortfall <= 0 || unclaimedStockOf(world, ctx, supply, source, goodType) <= 0) return false;
+  if (!recipes.some((recipe) => recipe.inputs.some((input) => input.goodType === goodType))) return false;
+  routeToInputSource(plan, workplace, { store: source, goodType, shortfall: fetch.run.amount }, seatClaims);
+  return true;
+}
+
+/**
  * Send the worker to lift one carry-load of a missing input out of `source`'s store. A trip carries a
  * single unit whoever makes it, craftsman or bound carrier: the original reserves exactly one against both
  * ends of the walk before it sets off (+1 at the work house, -1 at the source), so a recipe wanting two of
  * a good is two walks. A bound carrier who has earned a pair brings that many, and one pulling its hauling
- * cart brings the input's whole shortfall up to the cart's room in one (named additions). The search keeps
- * choosing the nearest self-filling house even empty, so the worker waits by its door for the refill ({@link walkFetchInput}).
+ * cart brings the input's whole shortfall up to the cart's room in one (named additions).
  */
 export function routeToInputSource(
   plan: PlannerContext,
@@ -481,7 +515,7 @@ export function routeToInputSource(
     Math.min(carryCapacityOf(world, ctx.content, entity), source.shortfall),
   );
   stampInputErrand(plan, seatClaims, workplace, source.goodType, amount);
-  walkFetchInput(plan, source.store, source.goodType, source.refills, amount);
+  walkFetchInput(plan, source.store, source.goodType, amount);
 }
 
 /** Commit the settler to bringing `amount` of `goodType` to `workplace`, for the supply tally and for

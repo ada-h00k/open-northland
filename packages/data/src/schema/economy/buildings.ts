@@ -252,8 +252,8 @@ export const BuildingType = z.strictObject({
    */
   collectAtomic: AtomicId.optional(),
   /**
-   * The house tops each good it produces up by one unit per game second while below its stock capacity,
-   * with no worker: the well's water and the hive's honey. Engine behavior keyed on `logictype` 10 and 11,
+   * The house keeps its shelf of each good it produces full with no worker, however much is taken: the
+   * well's water and the hive's honey. Engine behavior keyed on `logictype` 10 and 11,
    * not an `.ini` key; such a house carries no recipe.
    */
   refillsOwnStock: z.boolean().default(false),

@@ -28,8 +28,9 @@ import { isFood } from '../../../../readviews/index.js';
 import {
   accessibleStockAmounts,
   bankedSlot,
-  setAccessibleStockAmount,
+  givesWithoutEnd,
   shelvesOpened,
+  takeOffShelf,
 } from '../../../../stores/index.js';
 import { carriedGoodForm } from '../../../drives/economy/delivery-targets.js';
 import { cappedByStorageMinimum } from '../../../targets/stores/storage-reserve.js';
@@ -67,9 +68,8 @@ export function pickupFromStore(
 /**
  * Resolve one bend of a completed `pickup`: {@link pickupFromStore} of at most {@link PICKUP_BEND_UNITS},
  * a sourceless pickup whole. Returns the units still to lift when `bendAgain` lets another bend follow, the
- * source can give it and the settler's claim still holds a unit there, else 0. A zero claim naming a
- * self-filling house holds none, so its next unit goes to whoever bends first, as its first one does. The
- * claim shrinks by the bend's units while another follows.
+ * source can give it and the settler's claim still holds a unit there, else 0. A zero claim names a
+ * self-filling house, which gives every bend its unit. The claim shrinks by the bend's units while another follows.
  */
 export function pickupBend(
   world: World,
@@ -88,9 +88,10 @@ export function pickupBend(
   const claim = world.tryGet(settler, PickupClaim);
   const claimed =
     claim !== undefined && claim.source === from && claim.goodType === goodType ? claim.amount : null;
-  const have =
-    (accessibleStockAmounts(world, from)?.get(goodType) ?? 0) -
-    (opened ? 0 : openedUnitsAt(world, from, goodType));
+  const have = givesWithoutEnd(world, ctx, from, goodType)
+    ? Number.POSITIVE_INFINITY
+    : (accessibleStockAmounts(world, from)?.get(goodType) ?? 0) -
+      (opened ? 0 : openedUnitsAt(world, from, goodType));
   const moved = liftOffStore(
     world,
     ctx,
@@ -132,12 +133,13 @@ function liftOffStore(
   }
   const stock = accessibleStockAmounts(world, from);
   if (stock === undefined) return 0;
-  const have = stock.get(goodType) ?? 0;
-  const offered = opened ? have : have - openedUnitsAt(world, from, goodType);
+  const endless = givesWithoutEnd(world, ctx, from, goodType);
+  const have = endless ? Number.POSITIVE_INFINITY : (stock.get(goodType) ?? 0);
+  const offered = endless || opened ? have : have - openedUnitsAt(world, from, goodType);
   const moved = cappedByStorageMinimum(world, ctx, from, goodType, Math.min(amount, offered));
   if (moved <= 0) return 0;
   const degreeOfUse = moved === have ? openedDegreeAt(world, from, goodType) : ZERO;
-  setAccessibleStockAmount(world, from, goodType, have - moved);
+  takeOffShelf(world, ctx, from, goodType, moved);
   recordGoodsShared(world, ownerOf(world, from), ownerOf(world, settler), goodType, moved);
   addCarry(world, settler, carried, moved, degreeOfUse);
   reapEmptyLoosePile(world, from);

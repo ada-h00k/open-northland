@@ -31,7 +31,7 @@ export interface VikingBuilding {
   readonly buildOnBioPattern?: true;
   /** The house-specific shelf pick-up action; absent, the generic pick-up. */
   readonly collectAtomic?: number;
-  /** The house tops its own produced goods up every game second with no worker. */
+  /** The house keeps its own shelf of produced goods full with no worker. */
   readonly refillsOwnStock?: true;
   /** Where a settler prays without holy oil at home. */
   readonly prayerSite?: PrayerSite;

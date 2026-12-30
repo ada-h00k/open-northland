@@ -72,6 +72,7 @@ export const WORLD: ArticleGroup = {
             'The result is settled once and for good. A winner stays a winner even if he loses his people later.',
             "One player's victory doesn't end the game for the others, except in a ranked game: [[article:ranked|Ranked Games]].",
             'In a network game you can surrender from the game menu. Your tribe is defeated as if its last man had died, and you watch the rest of the game. A ranked game ends right then.',
+            'On a multiplayer map you can also surrender in a game against the computer. The game then shows the summary with the points of every player and does not reveal the map.',
           ],
         },
         {
@@ -870,7 +871,7 @@ export const WORLD: ArticleGroup = {
               ['Needs rate', 'How fast hunger, fatigue and the need for company rise on their own.'],
               [
                 'Work slowdown',
-                'Gathering, fishing, workshop batches, growing fields, trees and mushrooms, wells, hives and farm animals take that many times longer. Walking, hauling, building, fighting, school and wild animals keep their pace.',
+                'Gathering, fishing, workshop batches, growing fields, trees and mushrooms, and farm animals take that many times longer. Walking, hauling, building, fighting, school and wild animals keep their pace.',
               ],
               [
                 'Population limit',

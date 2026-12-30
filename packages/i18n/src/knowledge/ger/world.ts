@@ -72,6 +72,7 @@ export const WORLD: ArticleGroup = {
             'Das Ergebnis steht einmal und endgültig fest. Wer gewonnen hat, verliert nicht mehr, auch wenn er danach seine Leute verliert.',
             'Der Sieg eines Spielers beendet das Spiel für die anderen nicht, außer in einem Ranglistenspiel: [[article:ranked|Ranglistenspiele]].',
             'In einem Netzwerkspiel kannst du im Spielmenü aufgeben. Dein Stamm verliert, als wäre sein letzter Mann gestorben, und du schaust dem Rest des Spiels zu. Ein Ranglistenspiel ist damit sofort zu Ende.',
+            'Auf einer Mehrspielerkarte kannst du auch in einem Spiel gegen den Computer aufgeben. Dann erscheint die Zusammenfassung mit den Punkten aller Spieler, und die Karte wird nicht aufgedeckt.',
           ],
         },
         {
@@ -899,7 +900,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Verlangsamte Arbeit',
-                'Abbau, Fischfang, Werkstattdurchgänge, das Wachsen von Feldern, Bäumen und Pilzen, Brunnen, Bienenstöcke und Nutztiere dauern so viel Mal länger. Gehen, Tragen, Bauen, Kämpfen, Schule und wilde Tiere behalten ihr Tempo.',
+                'Abbau, Fischfang, Werkstattdurchgänge, das Wachsen von Feldern, Bäumen und Pilzen sowie Nutztiere dauern so viel Mal länger. Gehen, Tragen, Bauen, Kämpfen, Schule und wilde Tiere behalten ihr Tempo.',
               ],
               [
                 'Bevölkerungsgrenze',

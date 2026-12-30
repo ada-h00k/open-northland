@@ -4,8 +4,8 @@ import type { World } from '../../ecs/world.js';
 // The host's work slowdown match rule, which the original does not have: at factor N, work takes N times
 // as long at the normal animation speed. A gatherer lands N times the strokes on a unit and a fisher N
 // times the casts on a catch, a workshop plays each batch's clip N times over, and the clocks that grow
-// fields, bushes and trees, regrow felled trees and picked mushrooms, breed fish, refill wells and hives
-// and raise owned young animals run N times slower. A unit still wears the tool and trains the worker as often
+// fields, bushes and trees, regrow felled trees and picked mushrooms, breed fish and raise owned
+// young animals run N times slower. A unit still wears the tool and trains the worker as often
 // as in the standard game. Walking, hauling, building, repair, eating, sleeping, fighting, school and
 // wild animals keep their pace.
 

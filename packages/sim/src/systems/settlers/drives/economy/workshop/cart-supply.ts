@@ -23,8 +23,6 @@ export interface CartPickup {
   readonly from: Entity;
   readonly goodType: number;
   readonly units: number;
-  /** `from` is a self-filling house of the good, which a fetch claims nothing at. */
-  readonly refills: boolean;
   /** The workplace whose input this is, null for a load bound for a store. */
   readonly supplies: Entity | null;
   /** It goes for the source's part-used unit. */
@@ -70,7 +68,7 @@ export function workshopCartPickup(
     const output = workplaceOutputToHaul(takes, world, ctx, plan.supply, workplace);
     if (output === null) return null;
     const units = Math.min(room, sinkRoomFor(plan, output));
-    return { from: workplace, goodType: output, units, refills: false, supplies: null };
+    return { from: workplace, goodType: output, units, supplies: null };
   };
   if (beside === workplace) return outputPickup();
   const supply = seatClaims.carrierRecipe(world, ctx, workplace);
@@ -95,7 +93,6 @@ export function workshopCartPickup(
     from: source.store,
     goodType: source.goodType,
     units: Math.min(room, source.shortfall),
-    refills: source.refills,
     supplies: workplace,
   };
 }

@@ -119,8 +119,7 @@ const ANY_FLIP = (): boolean => true;
 /**
  * The band of stores {@link storeYieldsGood} would strip of one good, kept off the holder ledger: a sync
  * judges again the holders the ledger recaptured since the last one, since a positioned stockpile never
- * moves, and only the piles' burial when the structure overlay that check reads moved. A `supplying`
- * band also admits the good's self-filling houses while they are empty.
+ * moves, and only the piles' burial when the structure overlay that check reads moved.
  *
  * A plain pile's verdict reads only the walls and the stance pools of its anchor, which the overlay epoch
  * versions, so a move of the standing resources alone re-judges just the ground drops. A pile on a
@@ -161,7 +160,6 @@ class HoldingBand implements SyncedBand {
     private readonly ctx: MapContext,
     private readonly terrain: TerrainGraph,
     private readonly goodType: number,
-    private readonly supplying: boolean,
   ) {
     this.band = new HeldBand(world, ctx, terrain, this.visitAdmitted);
     this.blockColumns = Math.ceil(terrain.width / OPEN_PILE_BLOCK);
@@ -188,7 +186,7 @@ class HoldingBand implements SyncedBand {
     this.maskVersion = mask.version;
     if (this.feed === null || ledger !== this.ledger || flippedSince === null) {
       this.ledger = ledger;
-      this.feed = this.supplying ? ledger.watchSuppliers(this.goodType) : ledger.watchHolders(this.goodType);
+      this.feed = ledger.watchHolders(this.goodType);
       this.rebuild();
       return;
     }
@@ -205,9 +203,7 @@ class HoldingBand implements SyncedBand {
    *  differs from a fresh build. */
   verify(): string[] {
     this.sync();
-    const members = new Set(this.holders());
-    for (const e of this.refillers()) members.add(e);
-    const cold = [...members].filter((e) => this.admitsCold(e)).sort((a, b) => a - b);
+    const cold = [...this.holders()].filter((e) => this.admitsCold(e)).sort((a, b) => a - b);
     const held = this.band.members();
     const problems = this.band.divergence();
     if (cold.length !== held.length || cold.some((e, i) => held[i] !== e)) {
@@ -222,14 +218,13 @@ class HoldingBand implements SyncedBand {
     this.coveredPiles.clear();
     this.drops.clear();
     for (const e of this.holders()) this.record(e, this.judge(e));
-    for (const e of this.refillers()) this.record(e, this.judge(e));
     this.band.sync();
   }
 
   private rejudge(e: Entity): void {
     const held = this.judged.get(e);
     if (held !== undefined) this.unfile(e, held);
-    if (!this.holders().has(e) && !this.refillers().has(e)) {
+    if (!this.holders().has(e)) {
       this.judged.delete(e);
       this.band.refile(e, false);
       return;
@@ -344,11 +339,6 @@ class HoldingBand implements SyncedBand {
   private holders(): ReadonlySet<Entity> {
     return this.ledger?.holders(this.goodType) ?? NO_HOLDERS;
   }
-
-  /** The self-filling houses a `supplying` band admits besides the holders; none for a holding band. */
-  private refillers(): ReadonlySet<Entity> {
-    return (this.supplying ? this.ledger?.refillers(this.goodType) : undefined) ?? NO_HOLDERS;
-  }
 }
 
 const NO_WALLS: ReadonlySet<NodeId> = new Set();
@@ -357,7 +347,6 @@ const NO_HOLDERS: ReadonlySet<Entity> = new Set();
 /** A world's held holding and sink bands, keyed by good, for one content set and terrain. */
 export class HeldBands {
   private readonly holdingByGood = new Map<number, HoldingBand>();
-  private readonly supplyingByGood = new Map<number, HoldingBand>();
   private readonly sinksByGood = new Map<number, HeldBand>();
   private readonly storageSinksByGood = new Map<number, HeldBand>();
   readonly ctx: MapContext;
@@ -371,19 +360,10 @@ export class HeldBands {
   }
 
   holding(goodType: number): HoldingBand {
-    return this.holdingBand(this.holdingByGood, goodType, false);
-  }
-
-  /** {@link holding} plus the good's self-filling houses, empty ones included. */
-  supplying(goodType: number): HoldingBand {
-    return this.holdingBand(this.supplyingByGood, goodType, true);
-  }
-
-  private holdingBand(memo: Map<number, HoldingBand>, goodType: number, supplying: boolean): HoldingBand {
-    let band = memo.get(goodType);
+    let band = this.holdingByGood.get(goodType);
     if (band === undefined) {
-      band = new HoldingBand(this.world, this.ctx, this.terrain, goodType, supplying);
-      memo.set(goodType, band);
+      band = new HoldingBand(this.world, this.ctx, this.terrain, goodType);
+      this.holdingByGood.set(goodType, band);
     }
     return band;
   }
@@ -412,9 +392,6 @@ export class HeldBands {
     const problems: string[] = [];
     for (const [good, band] of this.holdingByGood) {
       for (const m of band.verify()) problems.push(`targetBands holding ${good}: ${m}`);
-    }
-    for (const [good, band] of this.supplyingByGood) {
-      for (const m of band.verify()) problems.push(`targetBands supplying ${good}: ${m}`);
     }
     const check = (kind: string, bands: ReadonlyMap<number, HeldBand>): void => {
       for (const [good, band] of bands) {

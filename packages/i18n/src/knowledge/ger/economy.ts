@@ -417,13 +417,13 @@ export const ECONOMY: ArticleGroup = {
             rows: [
               [
                 '[[building:work_well_00|Brunnen]]',
-                '+1 [[good:water|Wasser]] pro Sekunde, ohne Arbeiter',
-                '{{well.stock}} Stück im Gebäude',
+                '[[good:water|Wasser]] ohne Arbeiter, so viel, wie entnommen wird',
+                'keine',
               ],
               [
                 '[[building:work_hive_00|Bienenstock]]',
-                '+1 [[good:honey|Honig]] pro Sekunde, ohne Arbeiter',
-                '{{hive.stock}} Stück im Gebäude',
+                '[[good:honey|Honig]] ohne Arbeiter, so viel, wie entnommen wird',
+                'keine',
               ],
               [
                 'Beerenstrauch',

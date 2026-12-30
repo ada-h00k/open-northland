@@ -44,6 +44,7 @@ import { isBoundToStorageSink } from '../settlers/drives/economy/store-policy.js
 import { StoreSinks } from '../settlers/targets/stores/sinks.js';
 import { navigationLimitFor } from '../signposts/index.js';
 import {
+  collectSupplyTally,
   isCarrierJob,
   isWorkplaceOperator,
   isWorkplaceOutput,
@@ -94,6 +95,7 @@ export type WorkStatus =
   | {
       readonly kind: 'waitingInput';
       readonly goodType: number;
+      /** The inputs short of the recipe that nobody is on his way to fetch or bringing. */
       readonly missingInputs: readonly MissingWorkInput[];
     }
   | { readonly kind: 'outputFull'; readonly outputs: readonly BlockedWorkOutput[] }
@@ -283,9 +285,14 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
     );
   if (waiting !== undefined) {
     const stock = world.get(workplace, Stockpile).amounts;
+    const supply = collectSupplyTally(world);
+    let onTheWay = false;
     const missingInputs = waiting.recipe.inputs.flatMap((input) => {
       const available = stock.get(input.goodType) ?? 0;
-      return available < input.amount
+      if (available >= input.amount) return [];
+      const covered = available + supply.inboundOf(workplace, input.goodType) >= input.amount;
+      onTheWay ||= covered;
+      return !covered
         ? [
             {
               goodType: input.goodType,
@@ -305,9 +312,8 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
           ]
         : [];
     });
-    return missingInputs.length > 0
-      ? { kind: 'waitingInput', goodType: waiting.good, missingInputs }
-      : { kind: 'unknown', reason: 'productionGate' };
+    if (missingInputs.length > 0) return { kind: 'waitingInput', goodType: waiting.good, missingInputs };
+    return onTheWay ? undefined : { kind: 'unknown', reason: 'productionGate' };
   }
   if (firstHold !== undefined) return { kind: 'herdNotReady', ...firstHold };
   const enabled = inRotation.filter((entry) =>
@@ -350,7 +356,7 @@ const NO_DESTINATION = { none: 'noStorage', outOfReach: 'outOfReach', undecided:
 
 /**
  * What leaves `workplace`'s carrier without an errand: a finished product no store takes, else nothing to
- * carry. Undefined while it runs one, the wait at a well for its refill included.
+ * carry. Undefined while it runs one.
  */
 function carrierWorkStatus(
   world: World,

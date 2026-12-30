@@ -10,7 +10,7 @@ import { FetchableStock } from '../settlers/targets/stores/fetchable-stock.js';
 import { unclaimedStockOf } from '../settlers/targets/stores/stock.js';
 import { interactionCell } from '../settlers/targets/workplaces.js';
 import { goodsSearchGate, navigationLimitFor } from '../signposts/index.js';
-import { accessibleStockAmounts, refillingGoodsOf } from '../stores/index.js';
+import { accessibleStockAmounts } from '../stores/index.js';
 
 /** Stores or sources of the worker's side one diagnosis weighs before it stops calling the case decided. */
 const MAX_DIAGNOSTIC_STORES = 128;
@@ -63,15 +63,12 @@ export function inputReach(
 ): StoreReach {
   const stock = FetchableStock.of(world, ctx);
   const owner = ownerOf(world, operator);
-  // A store the fetch lifts from: one lending a unit past its owner's storage minimum, or a self-filling
-  // house of the good, never the workplace's own shelf nor a pile under an enemy tower. Units other walkers
-  // claimed are not held back, as their claims come and go.
+  // A store the fetch lifts from: one lending a unit past its owner's storage minimum, never the
+  // workplace's own shelf nor a pile under an enemy tower. Units other walkers claimed are not held back,
+  // as their claims come and go.
   const stocks = (e: Entity): boolean =>
     e !== workplace && unclaimedStockOf(world, ctx, undefined, e, goodType) > 0;
-  const lends = (e: Entity): boolean =>
-    stocks(e)
-      ? !pileUnderEnemyTowers(world, ctx, owner, e)
-      : refillingGoodsOf(world, ctx, e).includes(goodType);
+  const lends = (e: Entity): boolean => stocks(e) && !pileUnderEnemyTowers(world, ctx, owner, e);
   // A pile that would lend but for an enemy tower's fire: no signpost brings it within the fetch, so the
   // side's stock proves nothing about the input and the case stays undecided.
   const covered = (e: Entity): boolean => stocks(e) && pileUnderEnemyTowers(world, ctx, owner, e);
@@ -88,7 +85,7 @@ export function inputReach(
   const door = interactionCell(world, ctx, terrain, workplace, here);
   const limit = navigationLimitFor(world, ctx.content, terrain, operator) ?? undefined;
   const gate = goodsSearchGate(world, ctx.content, terrain, owner, door, limit);
-  const band = heldBands(world, ctx, terrain).supplying(goodType);
+  const band = heldBands(world, ctx, terrain).holding(goodType);
   band.sync();
   const onSide = usableStoreFor(world, owner);
   const qualifies = (keep: (e: Entity) => boolean) => (e: Entity) => (keep(e) ? QUALIFIES : null);
@@ -100,8 +97,7 @@ export function inputReach(
   if (produced !== 'none') return produced;
   if (band.index.nearest(here, door, qualifies(covered), gate, undefined, onSide) !== null)
     return 'undecided';
-  const beyond =
-    anyOf(stock.refillers(goodType), onSide) || anyOf(stock.holders(goodType), (e) => onSide(e) && stocks(e));
+  const beyond = anyOf(stock.holders(goodType), (e) => onSide(e) && stocks(e));
   return beyond ? 'outOfReach' : unsourced(world, stock, owner, goodType);
 }
 

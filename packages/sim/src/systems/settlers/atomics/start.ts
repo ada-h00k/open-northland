@@ -192,11 +192,17 @@ export function startAtomic(
   addCurrentAtomic(world, settler, atomic);
 }
 
-/** Run `start` on `cell`, or walk there. A walker routing stood in beside an occupied `cell` acts from where
- *  it stands, since the node will not free up for it. */
-export function atOrWalk(world: World, e: Entity, here: NodeId, cell: NodeId, start: () => void): void {
+/** Whether `e` has come to `cell`. A walker routing stood in beside an occupied `cell` acts from where it
+ *  stands, since the node will not free up for it. */
+export function standsAt(world: World, e: Entity, here: NodeId, cell: NodeId): boolean {
+  if (cell === here) return true;
   const stood = world.tryGet(e, StandIn);
-  if (cell === here || (stood !== undefined && stood.goal === cell && stood.at === here)) {
+  return stood !== undefined && stood.goal === cell && stood.at === here;
+}
+
+/** Run `start` on `cell`, or walk there ({@link standsAt}). */
+export function atOrWalk(world: World, e: Entity, here: NodeId, cell: NodeId, start: () => void): void {
+  if (standsAt(world, e, here, cell)) {
     world.remove(e, StandIn);
     start();
   } else {

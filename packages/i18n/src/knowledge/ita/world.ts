@@ -76,6 +76,7 @@ export const WORLD: ArticleGroup = {
             'Il risultato si decide una volta per tutte. Chi ha vinto resta vincitore anche se poi perde la sua gente.',
             'La vittoria di un giocatore non chiude la partita per gli altri, tranne in una partita classificata: [[article:ranked|Partite classificate]].',
             'In una partita in rete puoi arrenderti dal menu di gioco. La tua tribù perde come se fosse morto il suo ultimo uomo, e osservi il resto della partita. Una partita classificata finisce invece subito.',
+            'Su una mappa multiplayer puoi arrenderti anche in una partita contro il computer. Il gioco mostra allora il riepilogo con i punti di tutti i giocatori e non rivela la mappa.',
           ],
         },
         {
@@ -910,7 +911,7 @@ export const WORLD: ArticleGroup = {
               ],
               [
                 'Lavoro rallentato',
-                "Raccolta, pesca, cicli d'officina, crescita di campi, alberi e funghi, pozzi, alveari e animali da allevamento durano quel numero di volte di più. Camminare, trasportare, costruire, combattere, la scuola e gli animali selvatici mantengono il loro ritmo.",
+                "Raccolta, pesca, cicli d'officina, crescita di campi, alberi e funghi, e animali da allevamento durano quel numero di volte di più. Camminare, trasportare, costruire, combattere, la scuola e gli animali selvatici mantengono il loro ritmo.",
               ],
               [
                 'Limite di popolazione',
