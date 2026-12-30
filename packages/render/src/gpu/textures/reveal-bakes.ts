@@ -31,12 +31,13 @@ export function quantisedThreshold(threshold: number): number {
   );
 }
 
-/** Destroys one frame's oldest bakes past the cap, sparing any bound this frame: a live sprite may hold it. */
+/** Destroys one frame's oldest bakes past the cap, sparing any bound in this frame or the last one: a live
+ *  sprite may hold it, or a site this pass has yet to reach, which would bake it again. */
 export function evictOldBakes(byThreshold: Map<number, RevealBake>, frameStamp: number): void {
   if (byThreshold.size <= REVEAL_BAKES_PER_ATLAS_FRAME) return;
   for (const [key, old] of byThreshold) {
     if (byThreshold.size <= REVEAL_BAKES_PER_ATLAS_FRAME) break;
-    if (old.stamp >= frameStamp) continue;
+    if (old.stamp >= frameStamp - 1) continue;
     old.texture.destroy(true);
     byThreshold.delete(key);
   }

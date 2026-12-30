@@ -111,7 +111,7 @@ function isGhostKind(kind: EntityKind | null): kind is FogGhostKind {
 
 /** A `stockpile` memory is a heap of goods; a delivery flag or an emptied pile names no good and is
  *  no static to remember. A wall keeps its posts and stagger as the snapshot's layout draws them, and a
- *  building site its foundation and sign as `sites` shows them. */
+ *  construction site its foundation and sign as `sites` shows them. */
 function capture(
   snapshot: WorldSnapshot,
   elevation: ElevationField | undefined,

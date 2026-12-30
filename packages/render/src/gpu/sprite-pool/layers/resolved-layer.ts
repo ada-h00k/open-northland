@@ -33,10 +33,10 @@ export interface ResolvedLayer {
   readonly cloth?: ClothWind;
   readonly atlasW?: number;
   readonly atlasH?: number;
-  /** Construction reveal fraction, 0..1 of `builtPct/100`, present only on an under-construction
-   *  building's stage stack. */
+  /** Construction reveal fraction, 0..1 of `builtPct/100`, present only on what is under construction: a
+   *  building's stage stack, a wall piece or a vehicle in its yard. */
   readonly reveal?: number;
-  /** The atlas's build-progress time sheet, when the loaded layer carries one; enables the per-pixel
+  /** The build-progress time sheet the loaded atlas carries, or a wall piece's own; enables the per-pixel
    *  reveal. */
   readonly times?: BuildTimeSheet;
   /** The construction stage's `[fromPct, toPct]` progress window, mapping eased progress into this

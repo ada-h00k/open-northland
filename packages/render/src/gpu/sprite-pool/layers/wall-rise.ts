@@ -15,6 +15,10 @@ const OPAQUE_ALPHA = 128;
 /** The foot's own time: past 0, so an untouched site shows bare earth. */
 const FIRST_TIME = 1;
 const LAST_TIME = 255;
+/** Further than this between neighbouring columns the foot leaves the ground: a post's cap overhangs, or a
+ *  corner's far arm stands behind the near one. Measured on the stone wall kit, whose feet step by 15 px
+ *  at most and whose overhangs by 65 px or more. */
+const FOOT_STEP_MAX_PX = 20;
 
 const sheets = new WeakMap<AtlasFrame, BuildTimeSheet>();
 
@@ -32,23 +36,26 @@ export function wallRiseTimes(source: TextureSource, frame: AtlasFrame): BuildTi
 }
 
 /**
- * Per pixel of a `width`×`height` straight-alpha RGBA frame, its build time by its height above the lowest
- * opaque pixel of its column, over the tallest column. So the top edge stays parallel to the ground, and
- * where a corner's far arm stands behind the near one, it follows once the near one is up.
+ * Per pixel of a `width`×`height` straight-alpha RGBA frame, its build time by its height above the foot
+ * of its column, over the tallest column. So the top edge stays parallel to the ground, and where a
+ * corner's far arm stands behind the near one, it follows once the near one is up.
  */
 export function riseTimes(pixels: Uint8ClampedArray, width: number, height: number): Uint8Array {
   const opaque = (x: number, y: number): boolean =>
     (pixels[(y * width + x) * RGBA + ALPHA] ?? 0) >= OPAQUE_ALPHA;
-  const foot = new Int32Array(width).fill(-1);
-  let tallest = 1;
+  const lowest = new Int32Array(width).fill(-1);
   for (let x = 0; x < width; x++) {
     let bottom = height - 1;
     while (bottom >= 0 && !opaque(x, bottom)) bottom--;
-    if (bottom < 0) continue;
+    lowest[x] = bottom;
+  }
+  const foot = footLine(lowest);
+  let tallest = 1;
+  for (let x = 0; x < width; x++) {
+    if ((lowest[x] ?? -1) < 0) continue;
     let top = 0;
     while (!opaque(x, top)) top++;
-    foot[x] = bottom;
-    tallest = Math.max(tallest, bottom - top);
+    tallest = Math.max(tallest, (foot[x] ?? 0) - top);
   }
   const times = new Uint8Array(width * height);
   for (let y = 0; y < height; y++) {
@@ -59,4 +66,28 @@ export function riseTimes(pixels: Uint8ClampedArray, width: number, height: numb
     }
   }
   return times;
+}
+
+/**
+ * The foot of each column from its lowest opaque row (-1 for a clear column), followed outwards from the
+ * lowest of all: over a step past {@link FOOT_STEP_MAX_PX} the line runs on level, so what hangs above it
+ * counts as high up the wall instead of standing on the ground.
+ */
+function footLine(lowest: Int32Array): Int32Array {
+  const foot = Int32Array.from(lowest);
+  let front = 0;
+  for (let x = 1; x < lowest.length; x++) if ((lowest[x] ?? -1) > (lowest[front] ?? -1)) front = x;
+  for (const side of [-1, 1]) {
+    let nearLowest = lowest[front] ?? -1;
+    let nearFoot = nearLowest;
+    for (let x = front + side; x >= 0 && x < lowest.length; x += side) {
+      const own = lowest[x] ?? -1;
+      if (own < 0) continue;
+      const step = own - nearLowest;
+      nearFoot += Math.abs(step) > FOOT_STEP_MAX_PX ? 0 : step;
+      nearLowest = own;
+      foot[x] = nearFoot;
+    }
+  }
+  return foot;
 }

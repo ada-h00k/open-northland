@@ -1,5 +1,5 @@
 import { clamp01 } from '../math.js';
-import type { AtlasFrame, BuildTimeSheet } from '../sprites/index.js';
+import { type AtlasFrame, type BuildTimeSheet, buildTimeRow } from '../sprites/index.js';
 import { frac } from './random.js';
 
 export interface DismantleSource {
@@ -37,7 +37,7 @@ export function dismantleMask(
       const grit = frac(seed, Math.floor(sx / 3) + Math.floor(sy / 3) * 173);
       const time =
         sx >= 0 && sy >= 0 && sx < frame.width && sy < frame.height
-          ? times?.values[(frame.y + sy) * times.width + frame.x + sx]
+          ? times?.values[buildTimeRow(times, frame, sy) + sx]
           : undefined;
       // Missing construction data erodes in place along a ragged roof-to-foundation front.
       const order = time ?? 255 * clamp01(1 - sy / Math.max(1, frame.height) + (grit - 0.5) * 0.12);

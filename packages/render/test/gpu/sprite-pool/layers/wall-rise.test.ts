@@ -28,6 +28,13 @@ describe('riseTimes', () => {
     expect(at(0, 2)).toBe(LAST_TIME);
   });
 
+  it('holds back a cap that overhangs the foot until the wall beside it is that high', () => {
+    const wallHeight = 30;
+    const { at } = timesOf(['##', ...Array.from({ length: wallHeight }, () => '.#')]);
+    expect(at(0, 0)).toBe(at(1, 0));
+    expect(at(0, 0)).toBe(LAST_TIME);
+  });
+
   it('counts through the holes of a gate and raises a far arm after the near one before it', () => {
     const { at } = timesOf(['#.', '#.', '.#', '##', '##']);
     expect(at(0, 3)).toBe(at(1, 3));
