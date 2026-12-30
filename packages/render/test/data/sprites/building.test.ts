@@ -88,7 +88,7 @@ describe('resolveConstructionDraws - construction-stage stack for an under-const
   // The viking-home shape: foundation 0-50, scaffold 10-70, body 20-100, stacked in list order.
   const binding = withStack([
     [
-      { bob: 102, fromPct: 0, toPct: 50, backWalls: true },
+      { bob: 102, fromPct: 0, toPct: 50 },
       { bob: 103, fromPct: 10, toPct: 70 },
       { bob: 101, layer: 'viking4', fromPct: 20, toPct: 100 },
     ],

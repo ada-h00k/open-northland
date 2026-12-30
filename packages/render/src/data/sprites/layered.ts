@@ -87,7 +87,7 @@ export interface ConstructionDraw extends BuildingDraw {
 }
 
 /** The stages of a site drawn in three pictures, from the back: the back walls, the timber and the finished
- *  body. A site of two has no walls of their own. */
+ *  body. A site of two has timber alone before the body. */
 const STAGES_WITH_BACK_WALLS = 3;
 
 /**
