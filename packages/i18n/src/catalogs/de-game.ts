@@ -2318,7 +2318,6 @@ export const deGame = {
     attackInhabitants: 'Greife Bewohner an',
     attackBuilding: 'Greife Haus an',
     attackPosition: 'Greife Position an',
-    patrol: 'Patrouillieren',
     attackMode: 'Soldatenmodus Angriff',
     defenceMode: 'Soldatenmodus Verteidigung',
     ignorantMode: 'Soldatenmodus Ignorant',

@@ -164,7 +164,8 @@ describe('army selection input', () => {
 
   it('sends the whole mixed selection on a patrol, a Shift press adding a point to it', () => {
     const h = harness(false, COUNT, false, 25);
-    h.ring('patrol');
+    const vehicles = h.vehicleOrders.selectedSiegeVehicles();
+    h.pickMode.arm({ kind: 'patrol', units: [...h.selected].slice(0, COUNT), vehicles });
     expect(h.pickMode.handleMouseDown(click(0, true))).toBe('ordered');
     expect(h.pickMode.isArmed()).toBe(true);
     expectWholeArmy(h.issued[0], 'attackMoveUnitGroup');

@@ -35,7 +35,6 @@ export type ActionOrderId =
   | 'attackAnimal'
   | 'attackVehicle'
   | 'attackPosition'
-  | 'patrol'
   | 'attackMode'
   | 'defenceMode'
   | 'ignorantMode'
@@ -88,9 +87,6 @@ export const ACTION_COMMANDS: readonly ActionCommand[] = [
   { id: 'removeHome', arm: RIGHT_ARM, icon: 'order_remove_home', multi: true },
   { id: 'assignHome', arm: RIGHT_ARM, icon: 'order_assign_home', multi: true },
 
-  // Named addition: the original has no patrol order. Its round of stops is the sheet's production-change
-  // button, which this ring does not draw.
-  { id: 'patrol', arm: LEFT_ARM, icon: 'order_change_production', multi: true },
   { id: 'attackInhabitants', arm: LEFT_ARM, icon: 'order_attack_inhabitants', multi: true },
   { id: 'attackBuilding', arm: LEFT_ARM, icon: 'order_attack_building', multi: true },
   { id: 'attackAnimal', arm: LEFT_ARM, icon: 'order_attack_animal', multi: true },

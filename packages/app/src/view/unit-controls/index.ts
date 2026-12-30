@@ -340,12 +340,11 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
       chrome.actions().claimsPointer(x, y),
   });
 
-  /** The hotkey obeys the ring's own gate for the settlers, so both ways of arming the order agree on
-   *  which of them may take it; the selected siege vehicles, which the settler ring does not list,
-   *  march along. */
+  /** Both hotkeys obey the ring's attack-position gate for the settlers, so every way of arming a march
+   *  agrees on which of them may take it; the selected siege vehicles, which the settler ring does not
+   *  list, march along. */
   const armMarch = (kind: 'attack-move' | 'patrol'): void => {
-    const order = kind === 'patrol' ? 'patrol' : 'attackPosition';
-    const units = orderRecipients(opts.content, opts.snapshot(), [...selection.ids()], order);
+    const units = orderRecipients(opts.content, opts.snapshot(), [...selection.ids()], 'attackPosition');
     const vehicles = vehicleOrders.selectedSiegeVehicles();
     if (units.length === 0 && vehicles.length === 0) return;
     chrome.actions().close();

@@ -2304,7 +2304,6 @@ export const ruGame = {
     attackInhabitants: 'Атаковать жителей',
     attackBuilding: 'Атаковать строение',
     attackPosition: 'Атаковать в указанном месте',
-    patrol: 'Патрулировать',
     attackMode: 'Режим атаки',
     defenceMode: 'Режим обороны',
     ignorantMode: 'Режим игнорирования',

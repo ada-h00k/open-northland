@@ -2138,7 +2138,6 @@ export const chsGame = {
     attackInhabitants: '攻击居民',
     attackBuilding: '攻击建筑',
     attackPosition: '攻击指定位置',
-    patrol: '巡逻',
     attackMode: '士兵进攻模式',
     defenceMode: '士兵防御模式',
     ignorantMode: '士兵无视模式',

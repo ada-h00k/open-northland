@@ -2139,7 +2139,6 @@ export const chtGame = {
     attackInhabitants: '攻擊居民',
     attackBuilding: '攻擊建築',
     attackPosition: '攻擊位置',
-    patrol: '巡邏',
     attackMode: '士兵進攻模式',
     defenceMode: '士兵防禦模式',
     ignorantMode: '士兵無視模式',

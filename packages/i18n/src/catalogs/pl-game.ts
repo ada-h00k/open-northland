@@ -2165,7 +2165,6 @@ export const plGame = {
     attackInhabitants: 'Atakuj osadnika',
     attackBuilding: 'Zaatakuj budowlę',
     attackPosition: 'Zaatakuj we wskazanym miejscu',
-    patrol: 'Patroluj',
     attackMode: 'Atakuj pobliskich wrogów',
     defenceMode: 'Tryb obrony żołnierza',
     ignorantMode: 'Ignoruj pobliskich wrogów',

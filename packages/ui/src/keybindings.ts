@@ -175,9 +175,9 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   // tree on F8), F8 the HUD, N the network panel of a relayed game (a letter: Mac keyboards give F9 to
   // media keys), O the diplomacy map, Q for the original's A (Assign Work Place), so A stays
   // attack-move, Tab the see-through view and U the shown site's build priority (the original has
-  // neither), J the patrol, the last free letter since P pauses, R the shown building's Upgrade, Alt+V the shown building's alarm beside the original's
-  // V, I the selection's equipment window (the common inventory key), Z the selected ships' dock
-  // order, Shift with F1 to F8 a map's pinned buttons,
+  // neither), J the patrol, the last free letter since P pauses, R the shown building's Upgrade, Alt+V
+  // the shown building's alarm beside the original's V, I the selection's equipment window (the common
+  // inventory key), Z the selected ships' dock order, Shift with F1 to F8 a map's pinned buttons,
   // ' the next free builder beside the original's . , and /; with those four, Shift adds the next
   // one the key picks, Alt selects all of them and Shift+Alt adds them all. Shift+F adds every hero as
   // the original's Shift+M adds the soldiers.

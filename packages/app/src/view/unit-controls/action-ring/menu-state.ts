@@ -183,7 +183,6 @@ function allows(
       case 'attackAnimal':
       case 'attackVehicle':
       case 'attackPosition':
-      case 'patrol':
         return true;
       case 'attackMode':
         return several || stanceModeOf(e) !== systems.MILITARY_MODE.ATTACK;
@@ -279,7 +278,6 @@ function allows(
     case 'attackVehicle':
       return isAdult(e) && strikesAnyTarget(content, e, job);
     case 'attackPosition':
-    case 'patrol':
       return isAdult(e) && strikesAnyTarget(content, e, job) && systems.isFighterJob(content, job);
     case 'attackMode':
       return offersMode(content, e, job, systems.MILITARY_MODE.ATTACK, several);

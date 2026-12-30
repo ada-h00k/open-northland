@@ -2196,7 +2196,6 @@ export const enGame = {
     attackInhabitants: 'Attack Inhabitants',
     attackBuilding: 'Attack Building',
     attackPosition: 'Attack Position',
-    patrol: 'Patrol',
     attackMode: 'Soldier Attack Mode',
     defenceMode: 'Soldier Defence Mode',
     ignorantMode: 'Soldier Ignorant Mode',

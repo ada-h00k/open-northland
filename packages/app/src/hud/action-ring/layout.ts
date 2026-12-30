@@ -59,10 +59,6 @@ export function actionRingScale(uiscale: number): number {
   return Math.max(MIN_UI_SCALE, uiscale) * ACTION_RING_UI_FACTOR;
 }
 
-/** The original's buttons on the left arm. An order added above them leaves them in place, where a longer
- *  centred column would run into the bottom row. */
-const LEFT_ARM_ORIGINALS = 5;
-
 /** Per arm: `base` is its offset from the menu centre in design px, `axis` the axis its buttons march
  *  along in drawing order, `nudge` the first/last corner bias. */
 interface ArmSpec {
@@ -95,8 +91,7 @@ function placeArm(group: ActionGroup, cx: number, cy: number, s: number): Placed
   const arm = ARMS[group.arm];
   const n = group.commands.length;
   const step = ACTION_STEP_PX * s;
-  const above = group.arm === LEFT_ARM ? Math.max(0, n - LEFT_ARM_ORIGINALS) : 0;
-  const halfSpan = (step / 2) * (n - 1 + above);
+  const halfSpan = (step / 2) * (n - 1);
   const out: PlacedActionCommand[] = [];
   for (const [i, command] of group.commands.entries()) {
     const along = -halfSpan + step * i;

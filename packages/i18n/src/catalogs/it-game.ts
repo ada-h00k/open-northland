@@ -2209,7 +2209,6 @@ export const itGame = {
     attackInhabitants: 'Attacca abitanti',
     attackBuilding: 'Attacca edificio',
     attackPosition: 'Attacca posizione',
-    patrol: 'Pattuglia',
     attackMode: "Modalità d'attacco del soldato",
     defenceMode: 'Modalità difensiva del soldato',
     ignorantMode: 'Modalità indifferente del soldato',

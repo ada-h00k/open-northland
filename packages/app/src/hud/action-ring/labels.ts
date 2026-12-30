@@ -2,9 +2,8 @@ import type { UiString } from '@open-northland/content/gui/gfx';
 import { messages } from '@open-northland/i18n';
 import type { ActionCommandId } from './commands.js';
 
-/** String ids in the mod's `ingameguimisclogic` table; text stays in generated content. Null for an order
- *  the original has no string for. */
-const ACTION_STRING_IDS: Readonly<Record<ActionCommandId, number | null>> = {
+/** String ids in the mod's `ingameguimisclogic` table; text stays in generated content. */
+const ACTION_STRING_IDS: Readonly<Record<ActionCommandId, number>> = {
   haveGirl: 16,
   haveBoy: 15,
   marry: 14,
@@ -21,7 +20,6 @@ const ACTION_STRING_IDS: Readonly<Record<ActionCommandId, number | null>> = {
   attackInhabitants: 44,
   attackBuilding: 45,
   attackPosition: 48,
-  patrol: null,
   attackMode: 38,
   defenceMode: 39,
   ignorantMode: 40,
@@ -43,7 +41,5 @@ const ACTION_STRING_IDS: Readonly<Record<ActionCommandId, number | null>> = {
 };
 
 export function actionLabel(id: ActionCommandId, uiString: UiString): string {
-  const own = messages().actionRing[id];
-  const original = ACTION_STRING_IDS[id];
-  return original === null ? own : uiString('misclogic', original, own);
+  return uiString('misclogic', ACTION_STRING_IDS[id], messages().actionRing[id]);
 }
