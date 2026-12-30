@@ -193,6 +193,7 @@ describe('a hunters’ house on the outskirts', () => {
     content: ContentSet,
     entry: BuildOrderEntry,
     placed: readonly { type: number; x: number; y: number }[] = [],
+    later?: { type: number; x: number; y: number; owner: number },
   ): { x: number; y: number } {
     const sim = new Simulation({ seed: 1, content, map: grassCellMap(MAP_CELLS, MAP_CELLS) });
     sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [VIKING] });
@@ -201,6 +202,11 @@ describe('a hunters’ house on the outskirts', () => {
     makeAiSeat(sim, SEAT, { houseBuild: false });
     seatEconomy(sim, 'standard', []);
     sim.step();
+    if (later !== undefined) {
+      const { type, ...at } = later;
+      sim.enqueueSetup({ kind: 'placeBuilding', ...placing(content, type, VIKING), ...at });
+      sim.step();
+    }
     const ctx = { ...contextOf(sim), content };
     const command = buildOrderModule(oneLine([entry])).run(sim.world, ctx, SEAT)[0];
     if (command?.kind !== 'placeBuilding') throw new Error('no spot found');
@@ -217,6 +223,17 @@ describe('a hunters’ house on the outskirts', () => {
     expect(gap(next(content, { ...mill, outskirts: true }), BASE)).toBeGreaterThanOrEqual(
       OUTSKIRTS_GAP_NODES,
     );
+  });
+
+  it('stands where it would without the houses of a rival the seat has not seen', () => {
+    const RIVAL = 1;
+    const content = millDrawsGame();
+    const mill: BuildOrderEntry = { kind: 'place', building: MILL, count: 1, outskirts: true };
+    const alone = next(content, mill);
+    const beside = { type: STOCK_TYPE, x: alone.x + OUTSKIRTS_GAP_NODES / 2, y: alone.y };
+    // Raised after the map's start, which every seat knows.
+    expect(next(content, mill, [], { ...beside, owner: RIVAL })).toEqual(alone);
+    expect(next(content, mill, [], { ...beside, owner: SEAT })).not.toEqual(alone);
   });
 
   it('keeps the seat’s later buildings off its ground', () => {

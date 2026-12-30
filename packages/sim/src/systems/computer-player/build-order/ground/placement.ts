@@ -14,16 +14,17 @@ import { HALF_ROW_PX, NODE_STEP_PX } from '../../../../nav/node-circle.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SpotAcceptor } from '../../../ai-shared/building-spot.js';
 import { buildingTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/content-lookup.js';
-import { colonyOverflow } from '../../../ai-shared/home-roster.js';
+import { colonyOverflow, everyBuildingOf } from '../../../ai-shared/home-roster.js';
 import { anchorCentroid, anchorNodeOf, bestRingNode, towardNode } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { houseFootprintOf } from '../../../footprint/geometry.js';
 import { placementBlockerGrid } from '../../../footprint/placement/blocker-grid.js';
 import { typeAllowed } from '../../../progression/index.js';
 import { placingHouse } from '../../../readviews/index.js';
-import { buildingSectors } from '../../../wildlife/building-sectors.js';
+import { SectorGrid } from '../../../wildlife/building-sectors.js';
 import { wildGroundPct } from '../../../wildlife/trail-survey.js';
 import { seatBaseLand } from '../../base.js';
+import { rememberedBuildings } from '../../knowledge/intel/index.js';
 import { technologyReach } from '../../technology/reach.js';
 import type { SiteSearch } from '../decision.js';
 import { FIRST_BAKERY } from '../order/default-order.js';
@@ -229,15 +230,24 @@ const HUNTERS_GROUND_PENALTY_RINGS = 16;
 const ENOUGH_WILD_PCT = 30;
 const TOWN_ROUND_MAX_RINGS = 60;
 
-/** The cost in rings of an `outskirts` entry's spot: what it lacks of {@link OUTSKIRTS_GAP_NODES}, and
+/** The buildings the seat knows of: its own, and those of others it has seen. */
+function knownBuildings({ world, terrain, player }: SiteSearch): SectorGrid {
+  const known = new SectorGrid(terrain);
+  for (const e of everyBuildingOf(world, player)) {
+    const node = anchorNodeOf(world, e);
+    if (node !== null) known.put(e, node.hx, node.hy);
+  }
+  for (const seen of rememberedBuildings(world, player)) known.put(seen.entity, seen.hx, seen.hy);
+  return known;
+}
+
+/** The cost in rings of an `outskirts` entry's spot in the `known` town: what it lacks of {@link OUTSKIRTS_GAP_NODES}, and
  *  {@link TOWN_ROUND_MAX_RINGS} by what it lacks of {@link ENOUGH_WILD_PCT}. More wild ground than that earns
- *  nothing, or a small town's middle, wild all round, would beat its edge. Null for any other entry. */
-function townPenalty({ world, terrain }: SiteSearch, entry: PlaceEntry): SpotCost | null {
-  if (entry.outskirts !== true) return null;
-  const sectors = buildingSectors(world, terrain);
+ *  nothing, or a small town's middle, wild all round, would beat its edge. */
+function townPenalty(terrain: TerrainGraph, known: SectorGrid): SpotCost {
   return (x, y) => {
-    const gap = sectors.nearestWithin(x, y, OUTSKIRTS_GAP_NODES) ?? OUTSKIRTS_GAP_NODES;
-    const lacks = Math.max(0, ENOUGH_WILD_PCT - wildGroundPct(world, terrain, x, y));
+    const gap = known.nearestWithin(x, y, OUTSKIRTS_GAP_NODES) ?? OUTSKIRTS_GAP_NODES;
+    const lacks = Math.max(0, ENOUGH_WILD_PCT - wildGroundPct(terrain, known, x, y));
     return (
       OUTSKIRTS_SHORTFALL_RINGS * (OUTSKIRTS_GAP_NODES - gap) +
       Math.ceil((TOWN_ROUND_MAX_RINGS * lacks) / ENOUGH_WILD_PCT)
@@ -402,11 +412,12 @@ function boundedSpot(
   const costs = [offAnchor, pullDistance(centre, target.pulls), huntersGroundPenalty(search, type)].filter(
     (cost) => cost !== null,
   );
+  const known = entry.outskirts === true ? knownBuildings(search) : null;
   const rules: SpotRules = {
     type,
     acceptor,
     pull: summed(costs),
-    room: roomPenalty(search, type, entry) ?? townPenalty(search, entry),
+    room: roomPenalty(search, type, entry) ?? (known === null ? null : townPenalty(terrain, known)),
     walkable: baseWalkTest(world, ctx, terrain, player),
   };
   const onHomeLand = (x: number, y: number) => terrain.componentOf(terrain.nodeAt(x, y)) === home;
@@ -434,9 +445,7 @@ function boundedSpot(
   };
   // Ground off the grass amid the houses is worth less to an `outskirts` entry than grass out of the town.
   const outOfTown: SpotBound =
-    entry.outskirts === true
-      ? (x, y) => !buildingSectors(world, terrain).anyWithin(x, y, OUTSKIRTS_GAP_NODES - 1)
-      : null;
+    known === null ? null : (x, y) => !known.anyWithin(x, y, OUTSKIRTS_GAP_NODES - 1);
   const offGrass =
     search.reserveGrass && !grassBound(ctx.content, type, tribe, entry)
       ? farFirst((land) => inReach(bothBounds(land, outOfTown), ground, true))

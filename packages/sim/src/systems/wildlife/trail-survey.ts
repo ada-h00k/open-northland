@@ -8,7 +8,7 @@ import type { SystemContext } from '../context.js';
 import { interactionCellOf } from '../footprint/interaction.js';
 import { walkLengthsFrom } from '../signposts/index.js';
 import { hexNodeDistance } from '../spatial/metric.js';
-import { buildingSectors } from './building-sectors.js';
+import { buildingSectors, type SectorGrid } from './building-sectors.js';
 
 // Where the hunters of a hunters' house set their signs (our rule): out past the town, a walk away that does
 // not wind round a river or a cliff. The numbers are authored.
@@ -73,9 +73,9 @@ export function onFirmGround(terrain: TerrainGraph, hx: number, hy: number): boo
 }
 
 /** How much of the ground a hunters' house at `(x, y)` would send its hunters to is wild, in percent, water,
- *  cliffs and other land left out: what its survey would find, but for the walks there. */
-export function wildGroundPct(world: World, terrain: TerrainGraph, x: number, y: number): number {
-  const sectors = buildingSectors(world, terrain);
+ *  cliffs and other land left out: what its survey would find were `buildings` all there are, but for the walks
+ *  there. */
+export function wildGroundPct(terrain: TerrainGraph, buildings: SectorGrid, x: number, y: number): number {
   const land = terrain.componentOf(terrain.nodeAt(x, y));
   let ground = 0;
   let wild = 0;
@@ -87,7 +87,7 @@ export function wildGroundPct(world: World, terrain: TerrainGraph, x: number, y:
       const hy = hexRingHy(y, range, step);
       if (!terrain.inBounds(hx, hy) || terrain.componentOf(terrain.nodeAt(hx, hy)) !== land) continue;
       ground++;
-      if (!sectors.anyWithin(hx, hy, WILD_GROUND_NODES)) wild++;
+      if (!buildings.anyWithin(hx, hy, WILD_GROUND_NODES)) wild++;
     }
   }
   return ground === 0 ? 0 : Math.floor((PERCENT * wild) / ground);
