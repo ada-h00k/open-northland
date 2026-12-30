@@ -297,27 +297,29 @@ describe('build-order placement - affinity and ground rules', () => {
   it('ranks spots between two goods by the walk from both, not from their middle', () => {
     const sim = aiSim();
     placeHq(sim);
-    // Clay north and stone south of a middle a well already takes.
-    const COLUMN = 44;
-    const NORTH = 6;
-    const SOUTH = 26;
+    // Clay west and stone east of a middle three wells already take, so a row off them is nearest to it.
+    const ROW = 16;
+    const WEST = 34;
+    const EAST = 54;
+    const WELLS = [43, 44, 45];
     placeResources(sim, [
-      { ...RESOURCE_SPOTS.mud, x: COLUMN, y: NORTH },
-      { ...RESOURCE_SPOTS.stone, x: COLUMN, y: SOUTH },
+      { ...RESOURCE_SPOTS.mud, x: WEST, y: ROW },
+      { ...RESOURCE_SPOTS.stone, x: EAST, y: ROW },
     ]);
-    sim.enqueueSetup({
-      kind: 'placeBuilding',
-      ...placing(sim.content, WELL_TYPE, VIKING),
-      x: COLUMN,
-      y: (NORTH + SOUTH) / 2,
-      owner: SEAT,
-    });
+    for (const x of WELLS)
+      sim.enqueueSetup({
+        kind: 'placeBuilding',
+        ...placing(sim.content, WELL_TYPE, VIKING),
+        x,
+        y: ROW,
+        owner: SEAT,
+      });
     sim.step();
     const spot = firstCommandOf(sim, [
       {
         kind: 'place',
         building: 'work_well_00',
-        count: 2,
+        count: WELLS.length + 1,
         near: [
           { kind: 'resource', good: 'mud' },
           { kind: 'resource', good: 'stone' },
@@ -326,7 +328,7 @@ describe('build-order placement - affinity and ground rules', () => {
       },
     ]);
     if (spot?.kind !== 'placeBuilding') throw new Error('expected a placement between the goods');
-    expect(spot.x).toBe(COLUMN);
+    expect(spot.y).toBe(ROW);
   });
 
   it('stands a home on the far side of the base from the field farm, off its fields', () => {

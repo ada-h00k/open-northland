@@ -2,6 +2,7 @@ import { type ContentSet, hexDistanceBetween, parseContentSet } from '@open-nort
 import { describe, expect, it } from 'vitest';
 import type { EconomicSide } from '../../../../../src/components/index.js';
 import { Simulation } from '../../../../../src/index.js';
+import { HALF_ROW_PX, NODE_STEP_PX } from '../../../../../src/nav/node-circle.js';
 import {
   HUNTERS_GROUND_NODES,
   OUTSKIRTS_GAP_NODES,
@@ -93,6 +94,38 @@ describe('the ground a nation keeps for its first bakery', () => {
 
   it('is the plot of the ground plan where the seat has one', () => {
     expect(homeSpot('byzantine', LONG_END, ['noRoom'])).toEqual(homeSpot('viking', LONG_END, ['noRoom']));
+  });
+});
+
+describe('the shape of a town', () => {
+  const MAP_CELLS = 100;
+  const BASE = { x: 100, y: 100 };
+  const HOMES = 9;
+  /** The most times its height a town on open ground is as wide. */
+  const ROUND = 1.5;
+
+  it('is as wide as it is high on open ground, measured on the ground rather than in nodes', () => {
+    const content = aiContent();
+    const sim = new Simulation({ seed: 1, content, map: grassCellMap(MAP_CELLS, MAP_CELLS) });
+    sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [VIKING] });
+    sim.enqueueSetup({ kind: 'placeBuilding', ...placing(content, HQ_TYPE, VIKING), ...BASE, owner: SEAT });
+    makeAiSeat(sim, SEAT, { houseBuild: false });
+    seatEconomy(sim, 'standard', []);
+    sim.step();
+    const homes = buildOrderModule(oneLine([{ ...HOME, count: HOMES }]));
+    const across: number[] = [];
+    const down: number[] = [];
+    for (let i = 0; i < HOMES; i++) {
+      const command = homes.run(sim.world, contextOf(sim), SEAT)[0];
+      if (command?.kind !== 'placeBuilding') throw new Error('no spot found');
+      sim.enqueueSetup({ ...command, underConstruction: false });
+      sim.step();
+      across.push(command.x * NODE_STEP_PX);
+      down.push(command.y * HALF_ROW_PX);
+    }
+    const span = (of: readonly number[]): number => Math.max(...of) - Math.min(...of);
+    expect(span(across)).toBeLessThan(ROUND * span(down));
+    expect(span(down)).toBeLessThan(ROUND * span(across));
   });
 });
 

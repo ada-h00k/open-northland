@@ -10,6 +10,7 @@ import type { PlayerCommand } from '../../../../core/commands/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
+import { HALF_ROW_PX, NODE_STEP_PX } from '../../../../nav/node-circle.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SpotAcceptor } from '../../../ai-shared/building-spot.js';
 import { buildingTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/content-lookup.js';
@@ -222,7 +223,7 @@ export const HUNTERS_GROUND_NODES = 20;
 const OUTSKIRTS_SHORTFALL_RINGS = 8;
 /** The rings any other building's spot pays inside {@link HUNTERS_GROUND_NODES} of one of the seat's hunters' houses (authored): the
  *  town grows to its other sides first, and round the house when they are full. */
-const HUNTERS_GROUND_PENALTY_RINGS = 12;
+const HUNTERS_GROUND_PENALTY_RINGS = 16;
 /** The share of the ground round an `outskirts` spot, in percent, that is wild where its hunters have all the
  *  room they need, and the rings a spot with none of it pays (authored). */
 const ENOUGH_WILD_PCT = 30;
@@ -288,8 +289,8 @@ export function footprintOnGrass(
 }
 
 /**
- * The legal node inside the seat's {@link BuildReach} of least ring radius from {@link searchCentre} (of least
- * mean distance to its affinities where it has several, {@link pullSpread}) plus the pull toward `anchor`, or
+ * The legal node inside the seat's {@link BuildReach} nearest over the ground to {@link searchCentre} (of least
+ * mean distance to its affinities where it has several, {@link pullDistance}) plus the pull toward `anchor`, or
  * null to stall the entry. The reach radius and the pull are the seat's
  * archetype's ({@link seatTuning}), `BUILD_SEARCH_MAX_RADIUS_NODES` and `HQ_PULL_DIVISOR_NODES` on the
  * standard one, and an archetype keeping to its own land bounds every search to the base's land
@@ -347,8 +348,8 @@ export function placementSpot(
 interface SpotRules {
   readonly type: BuildingType;
   readonly acceptor: SpotAcceptor;
-  /** The pull toward the anchor and off the ground beside a farm ({@link anchorPull}), between several
-   *  affinities ({@link pullSpread}) and off the hunters' ground ({@link huntersGroundPenalty}). */
+  /** The pull toward the anchor and off the ground beside a farm ({@link anchorPull}), toward the affinities
+   *  ({@link pullDistance}) and off the hunters' ground ({@link huntersGroundPenalty}). */
   readonly pull: SpotCost;
   /** The {@link roomPenalty} or {@link townPenalty}, which only an accepted spot may be asked for. */
   readonly room: SpotCost | null;
@@ -398,7 +399,7 @@ function boundedSpot(
   if (kept !== null && type.id === BAKERY_MILL)
     centre = { hx: (centre.hx + kept.spot.hx) >> 1, hy: (centre.hy + kept.spot.hy) >> 1 };
   const offAnchor = anchorPull(anchor, tuning.hqPullDivisorNodes, deposit ? farms : []);
-  const costs = [offAnchor, pullSpread(centre, target.pulls), huntersGroundPenalty(search, type)].filter(
+  const costs = [offAnchor, pullDistance(centre, target.pulls), huntersGroundPenalty(search, type)].filter(
     (cost) => cost !== null,
   );
   const rules: SpotRules = {
@@ -535,15 +536,20 @@ function bothBounds(a: SpotBound, b: SpotBound): SpotBound {
   return (x, y) => a(x, y) && b(x, y);
 }
 
-/** A ring a spot costs per `divisorNodes` it stands off `anchor`, and
+/** The way over the ground across `dx` columns and `dy` rows, in rows: a column is nearly two rows long, so a
+ *  search counting both alike raises a town about twice as long as it is wide. */
+function groundRows(dx: number, dy: number): number {
+  return Math.floor((Math.abs(dx) * NODE_STEP_PX) / HALF_ROW_PX) + Math.abs(dy);
+}
+
+/** A ring a spot costs per `divisorNodes` rows of ground it stands off `anchor`, and
  *  {@link FARM_ROOM_RESOURCE_PENALTY_RINGS} more beside one of `farms`. */
 function anchorPull(
   anchor: HalfCellNode,
   divisorNodes: number,
   farms: ReturnType<typeof fieldFarms>,
 ): SpotCost {
-  const offAnchor: SpotCost = (x, y) =>
-    Math.floor((Math.abs(x - anchor.hx) + Math.abs(y - anchor.hy)) / divisorNodes);
+  const offAnchor: SpotCost = (x, y) => Math.floor(groundRows(x - anchor.hx, y - anchor.hy) / divisorNodes);
   if (farms.length === 0) return offAnchor;
   return (x, y) => {
     const besideFarm = farms.some(
@@ -553,20 +559,16 @@ function anchorPull(
   };
 }
 
-/** The rings a spot's mean distance to `pulls` exceeds its distance from `centre`, their mean node, so that
- *  the ring walk ranks spots by that mean distance: a spot out to the side of two goods is as near to
- *  their middle as one between them, but a longer walk from both. The mean distance is never the shorter
- *  one but for the centre's rounding or clamping. Null for fewer than two pulls, where the two are one. */
-function pullSpread(centre: HalfCellNode, pulls: readonly HalfCellNode[]): SpotCost | null {
-  if (pulls.length < 2) return null;
+/** The rings a spot costs on top of the walk's own, so that the walk ranks spots by the ground between them and
+ *  `centre`, and between several `pulls`, whose mean node it is, by their mean distance: a spot out to the side
+ *  of two goods is as near to their middle as one between them, but a longer walk from both. */
+function pullDistance(centre: HalfCellNode, pulls: readonly HalfCellNode[]): SpotCost {
   return (x, y) => {
     let sum = 0;
-    for (let i = 0; i < pulls.length; i++) {
-      const pull = pulls[i];
-      if (pull !== undefined) sum += Math.abs(x - pull.hx) + Math.abs(y - pull.hy);
-    }
-    const offCentre = Math.abs(x - centre.hx) + Math.abs(y - centre.hy);
-    return Math.max(0, Math.floor(sum / pulls.length) - offCentre);
+    if (pulls.length > 1) for (const pull of pulls) sum += groundRows(x - pull.hx, y - pull.hy);
+    const offCentre = groundRows(x - centre.hx, y - centre.hy);
+    const ring = Math.abs(x - centre.hx) + Math.abs(y - centre.hy);
+    return Math.max(offCentre, Math.floor(sum / Math.max(1, pulls.length))) - ring;
   };
 }
 
