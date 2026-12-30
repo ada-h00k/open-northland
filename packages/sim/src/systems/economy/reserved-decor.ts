@@ -26,11 +26,10 @@ export function decorInReservedZone(
 ): Entity[] {
   const terrain = ctx.terrain;
   if (terrain === undefined) return [];
-  const b = world.tryGet(building, Building);
   const p = world.tryGet(building, Position);
-  if (b === undefined || p === undefined) return [];
+  if (!world.has(building, Building) || p === undefined) return [];
   const anchor = nodeOfPosition(p.x, p.y);
-  const rz = reservedZoneOf(ctx.content, terrain, b, anchor.hx, anchor.hy);
+  const rz = reservedZoneOf(world, ctx.content, terrain, building, anchor.hx, anchor.hy);
   if (rz === undefined) return [];
   return near(world, anchor.hx, anchor.hy, rz.reach).filter((e) =>
     rz.zone.has(entityNode(world, terrain, e)),

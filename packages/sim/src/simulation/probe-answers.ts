@@ -36,6 +36,7 @@ import {
   type PlacementGrid,
   placementBlockerGrid,
 } from '../systems/footprint/placement/blocker-grid.js';
+import { keepsWayRound, OPEN_GROUND_NODES } from '../systems/footprint/placement/door-room.js';
 import {
   chainShipHouse,
   SHIP_SITE_RINGS,
@@ -226,7 +227,11 @@ function footprintGrid(
     footprintGrids.set(world, grids);
   }
   const blockers = placementBlockerGrid(world, content, terrain);
-  const key = `${gridChangeKey(blockers, area, footprintReach(look.footprint))}.${bioGroundWaived(world) ? 1 : 0}`;
+  const { footprint } = look;
+  // The door check of a look that may stand against another floods past the footprint.
+  const flooded = overUpgradeGround && footprint !== undefined && !keepsWayRound(footprint);
+  const reach = footprintReach(footprint) + (flooded ? OPEN_GROUND_NODES : 0);
+  const key = `${gridChangeKey(blockers, area, reach)}.${bioGroundWaived(world) ? 1 : 0}`;
   const slot = `${look.id}:${overUpgradeGround}:${areaKey(area)}`;
   const held = grids.get(slot);
   if (held !== undefined && held.key === key) return held;

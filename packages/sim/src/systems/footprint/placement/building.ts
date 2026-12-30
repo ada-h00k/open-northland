@@ -15,6 +15,7 @@ import { type HouseKey, houseLookOf } from '../../readviews/house.js';
 import { houseOnAnyGround } from '../../readviews/tribes/nation-traits.js';
 import { levelBodyOf, levelGroundOf } from '../geometry.js';
 import { type PlacementGrid, placementBlockerGrid } from './blocker-grid.js';
+import { keepsWayRound, wallsInDoor } from './door-room.js';
 
 // Building placement evaluates the blocker channels of ./blockers.ts over the one incrementally maintained
 // count grid of ./blocker-grid.ts that the one-shot command gate and the per-frame overlay probe both read,
@@ -223,7 +224,8 @@ export function placementProbe(
 }
 
 /** {@link placementProbe} for a house standing as `look`, on the look's footprint; with `overUpgradeGround`,
- *  on the ground of its own level alone. */
+ *  on the ground of its own level alone. A look whose ground leaves out part of the ring round its walls may
+ *  then come up against another house, so it is also held to walling in no door ({@link wallsInDoor}). */
 export function lookPlacementProbe(
   world: World,
   content: ContentSet,
@@ -238,5 +240,11 @@ export function lookPlacementProbe(
     return { canPlace: (x, y) => canPlaceWithoutFootprint(world, terrain, buildOnBioPattern, x, y) };
   }
   const grid = placementBlockerGrid(world, content, terrain);
-  return { canPlace: (x, y) => canPlaceAnchor(grid, footprint, buildOnBioPattern, x, y, overUpgradeGround) };
+  const fits = (x: number, y: number): boolean =>
+    canPlaceAnchor(grid, footprint, buildOnBioPattern, x, y, overUpgradeGround);
+  if (!overUpgradeGround || keepsWayRound(footprint)) return { canPlace: fits };
+  return {
+    canPlace: (x, y) =>
+      fits(x, y) && !wallsInDoor(world, content, terrain, { footprint, at: { hx: x, hy: y } }),
+  };
 }

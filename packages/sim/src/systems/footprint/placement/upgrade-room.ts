@@ -1,4 +1,9 @@
-import { type ContentSet, type FootprintCell, footprintCellDx } from '@open-northland/data';
+import {
+  type BuildingFootprint,
+  type ContentSet,
+  type FootprintCell,
+  footprintCellDx,
+} from '@open-northland/data';
 import { Building, LevelPlot, Position, UpgradeLocked, Upgrading } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
@@ -6,6 +11,7 @@ import { nodeOfPosition } from '../../../nav/halfcell.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { buildingClaimOf, cellKey, houseFootprintOf, houseUpgradeFootprintOf } from '../geometry.js';
 import { type PlacementGrid, placementBlockerGrid } from './blocker-grid.js';
+import { wallsInDoor } from './door-room.js';
 
 /** What the check reads; without terrain every tier has room. */
 interface RoomContext {
@@ -19,7 +25,9 @@ interface RoomContext {
  * on closed ground, on a tree or stone, or on the plot of another building's present level; ground another
  * house only keeps for its own upgrade is free. The added margin is not asked about, since a map may author
  * houses closer than a placement allows. Walls, roads, vehicles and signposts never refuse: an upgrade
- * clears them. Cost: the cells of the chain's walls.
+ * clears them. A tier whose walls would cut a door off from open ground has no room either
+ * ({@link wallsInDoor}). Cost: the cells of the chain's walls and of the ring round them, and short floods
+ * for a tier that comes up against something.
  */
 export function tierWithoutRoom(world: World, ctx: RoomContext, building: Entity): number | undefined {
   const { content, terrain } = ctx;
@@ -31,11 +39,16 @@ export function tierWithoutRoom(world: World, ctx: RoomContext, building: Entity
   if (rises.length === 0) return undefined;
   const grid = placementBlockerGrid(world, content, terrain);
   const at = nodeOfPosition(p.x, p.y);
-  for (const { tier, walls } of rises) {
+  for (const { tier, footprint, walls } of rises) {
     for (const wall of walls) {
       const { cell } = wall;
       if (!wallFits(grid, at.hx + footprintCellDx(at.hy, cell), at.hy + cell.dy, wall)) return tier;
     }
+    if (
+      footprint !== undefined &&
+      wallsInDoor(world, content, terrain, { footprint, at, standing: building })
+    )
+      return tier;
   }
   return undefined;
 }
@@ -49,6 +62,7 @@ interface AddedWall {
 
 interface Rise {
   readonly tier: number;
+  readonly footprint: BuildingFootprint | undefined;
   readonly walls: readonly AddedWall[];
 }
 
@@ -91,13 +105,14 @@ function risesOf(
   ) {
     climbed.add(tier);
     const added: AddedWall[] = [];
-    for (const cell of houseUpgradeFootprintOf(content, house, tier)?.blocked ?? []) {
+    const footprint = houseUpgradeFootprintOf(content, house, tier);
+    for (const cell of footprint?.blocked ?? []) {
       const key = cellKey(cell);
       if (walls.has(key)) continue;
       walls.add(key);
       added.push({ cell, ownObstacle: body.has(key) ? 1 : 0, ownZone: zone.has(key) ? 1 : 0 });
     }
-    rises.push({ tier, walls: added });
+    rises.push({ tier, footprint, walls: added });
     tier = buildings.get(tier)?.upgradeTarget;
   }
   byLook.set(house.look, rises);

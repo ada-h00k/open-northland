@@ -108,7 +108,7 @@ export function sowNodeOccupied(world: World, hx: number, hy: number): boolean {
 /** Walkable ground under a building's art is still unavailable for crops. */
 function insideBuildingFieldZone(world: World, content: ContentSet, hx: number, hy: number): boolean {
   return someBuildingNear(world, hx, hy, fieldZoneReach(content), (entity) => {
-    const zone = buildingFieldZone(content, world.get(entity, Building));
+    const zone = buildingFieldZone(world, content, entity);
     const position = world.get(entity, Position);
     const anchorHx = nodeHxOfPosition(position.x, position.y);
     const anchorHy = nodeHyOfPosition(position.x, position.y);
@@ -287,10 +287,9 @@ export const fieldGrowthSystem: System = (world, ctx) => {
 export function destroyFieldsUnderBuilding(world: World, ctx: SystemContext, building: Entity): void {
   const terrain = ctx.terrain;
   if (terrain === undefined) return;
-  const b = world.tryGet(building, Building);
   const p = world.tryGet(building, Position);
-  if (b === undefined || p === undefined) return;
-  const zone = buildingFieldZone(ctx.content, b);
+  if (!world.has(building, Building) || p === undefined) return;
+  const zone = buildingFieldZone(world, ctx.content, building);
   const { hx, hy } = nodeOfPosition(p.x, p.y);
   for (const cell of translatedCells(terrain, zone, hx, hy)) {
     const at = terrain.coordsOf(cell);

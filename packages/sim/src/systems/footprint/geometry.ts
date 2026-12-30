@@ -85,9 +85,13 @@ export function doorNodeOf(
 /** The 1-cell footprint a footprint-less building presents to placement checks. */
 export const ANCHOR_ONLY: readonly FootprintCell[] = [{ dx: 0, dy: 0 }];
 
-/** Ground a standing building reserves against fields, including walkable margins under its art. */
-export function buildingFieldZone(content: ContentSet, house: HouseKey): readonly FootprintCell[] {
-  return fieldZoneOf(houseFootprintOf(content, house));
+/** Ground a standing building reserves against fields, including walkable margins under its art; for a
+ *  {@link LevelPlot} the ground it claims alone. */
+export function buildingFieldZone(world: World, content: ContentSet, e: Entity): readonly FootprintCell[] {
+  const house = world.tryGet(e, Building);
+  const footprint = house === undefined ? undefined : houseFootprintOf(content, house);
+  if (footprint?.reserved.length && world.has(e, LevelPlot)) return buildingClaimOf(world, content, e).zone;
+  return fieldZoneOf(footprint);
 }
 
 function fieldZoneOf(footprint: BuildingFootprint | undefined): readonly FootprintCell[] {
@@ -232,18 +236,24 @@ export interface ReservedZone {
 }
 
 /**
- * The reserved build-exclusion zone of a building anchored at half-cell `(anchorHx, anchorHy)`: its type's
- * `reserved` footprint cells, or the bare anchor for a footprint-less type, translated onto the anchor.
+ * The reserved build-exclusion zone of `building`, anchored at half-cell `(anchorHx, anchorHy)`: its type's
+ * `reserved` footprint cells, the ground a {@link LevelPlot} claims, or the bare anchor for a footprint-less
+ * type, translated onto the anchor.
  * Undefined when the zone is empty, which needs a fully off-grid anchor.
  */
 export function reservedZoneOf(
+  world: World,
   content: ContentSet,
   terrain: TerrainGraph,
-  house: HouseKey,
+  building: Entity,
   anchorHx: number,
   anchorHy: number,
 ): ReservedZone | undefined {
-  const cells = houseFootprintOf(content, house)?.reserved ?? ANCHOR_ONLY;
+  const house = world.tryGet(building, Building);
+  const reserved = house === undefined ? undefined : houseFootprintOf(content, house)?.reserved;
+  const cells = world.has(building, LevelPlot)
+    ? buildingClaimOf(world, content, building).zone
+    : (reserved ?? ANCHOR_ONLY);
   const zone = new Set<NodeId>(translatedCells(terrain, cells, anchorHx, anchorHy));
   if (zone.size === 0) return undefined;
   let reach = 0;

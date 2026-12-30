@@ -1,5 +1,5 @@
 import type { ContentSet } from '@open-northland/data';
-import { Building, Position } from '../../../components/index.js';
+import { Building, LevelPlot, Position, Upgrading } from '../../../components/index.js';
 import { JournaledCaptures } from '../../../ecs/journaled-captures.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
@@ -29,8 +29,8 @@ class FieldZones implements NodeMembership {
     this.counts = counts;
     this.captures = new JournaledCaptures<readonly NodeId[]>(
       world,
-      // A building never moves in place, and its zone reads only its type and anchor.
-      { membership: [Building, Position], values: [Building] },
+      // A building never moves in place, and the tier an upgrade rises to stands while it runs.
+      { membership: [Building, Position, LevelPlot, Upgrading], values: [Building] },
       () => world.canonicalQuery(Building, Position),
       {
         capture: (e) => zoneOf(world, content, terrain, e),
@@ -71,12 +71,11 @@ function zoneOf(
   terrain: TerrainGraph,
   e: Entity,
 ): readonly NodeId[] | null {
-  const building = world.tryGet(e, Building);
   const position = world.tryGet(e, Position);
-  if (building === undefined || position === undefined) return null;
+  if (!world.has(e, Building) || position === undefined) return null;
   return translatedCells(
     terrain,
-    buildingFieldZone(content, building),
+    buildingFieldZone(world, content, e),
     nodeHxOfPosition(position.x, position.y),
     nodeHyOfPosition(position.x, position.y),
   );
