@@ -451,10 +451,36 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'family',
       name: 'Семья и жилище',
-      lead: 'Для рождения ребёнка нужно {{family.childFood}} шт. еды.',
+      lead: 'Для рождения ребёнка нужна еда в кладовой. Чем больше у игрока людей, тем больше еды.',
       blocks: [
         {
-          p: 'Затем родители проводят вместе дома время из таблицы. Отец в это время не работает. В одном жилище могут зачать ребёнка сразу несколько пар.',
+          table: {
+            head: ['Людей у игрока', 'Еда на ребёнка', 'С Посудой в жилище'],
+            rows: [
+              ['до {{childFood.tier1.to}}', '{{childFood.tier1.food}}', '{{childFood.tier1.withCrockery}}'],
+              [
+                '{{childFood.tier2.from}}-{{childFood.tier2.to}}',
+                '{{childFood.tier2.food}}',
+                '{{childFood.tier2.withCrockery}}',
+              ],
+              [
+                '{{childFood.tier3.from}}-{{childFood.tier3.to}}',
+                '{{childFood.tier3.food}}',
+                '{{childFood.tier3.withCrockery}}',
+              ],
+              [
+                '{{childFood.tier4.from}}-{{childFood.tier4.to}}',
+                '{{childFood.tier4.food}}',
+                '{{childFood.tier4.withCrockery}}',
+              ],
+              ['от {{childFood.tier5.from}}', '{{childFood.tier5.food}}', '{{childFood.tier5.withCrockery}}'],
+            ],
+            num: [1, 2],
+            foot: 'Считаются все, включая детей и солдат. Если в жилище есть [[good:crockery|Посуда]], каждый ребёнок тратит и одно её использование.',
+          },
+        },
+        {
+          p: 'Затем родители проводят вместе дома время из таблицы ниже. Отец в это время не работает. В одном жилище могут зачать ребёнка сразу несколько пар.',
         },
         {
           table: {
@@ -534,8 +560,8 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:crockery|Посуда]]',
                 'Жилище 1',
-                'Доставка еды даёт {{haul.crockeryDelivery}} шт.',
-                'доставок: {{home.crockeryDeliveries}}',
+                'Доставка еды даёт {{haul.crockeryDelivery}} шт., а на ребёнка уходит на {{childFood.crockerySaving}} шт. еды меньше',
+                'доставок или детей: {{home.crockeryUses}}',
                 '{{home.crockeryFetchBelow}}',
               ],
               [

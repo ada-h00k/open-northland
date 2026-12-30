@@ -225,7 +225,6 @@ function parseCustomRules(raw: Record<string, unknown>, at: string): CustomSessi
     populationLimit: read('populationLimit'),
     learningSlowdown: read('learningSlowdown'),
     productionCost: read('productionCost'),
-    childFood: read('childFood'),
     childGrowth: read('childGrowth'),
     aiLoot: read('aiLoot'),
     playerLoot: read('playerLoot'),

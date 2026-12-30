@@ -443,10 +443,36 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'family',
       name: 'Rodzina i dom',
-      lead: 'Do narodzin dziecka potrzebne są {{family.childFood}} sztuki jedzenia.',
+      lead: 'Do narodzin dziecka potrzebne jest jedzenie w spiżarni. Im więcej masz ludzi, tym więcej go trzeba.',
       blocks: [
         {
-          p: 'Potem rodzice spędzają razem w domu czas podany w tabeli. Ojciec wtedy nie pracuje. W jednym domu może się starać o dziecko kilka par naraz.',
+          table: {
+            head: ['Twoi ludzie', 'Jedzenie na dziecko', 'Z Naczyniami w domu'],
+            rows: [
+              ['do {{childFood.tier1.to}}', '{{childFood.tier1.food}}', '{{childFood.tier1.withCrockery}}'],
+              [
+                '{{childFood.tier2.from}}-{{childFood.tier2.to}}',
+                '{{childFood.tier2.food}}',
+                '{{childFood.tier2.withCrockery}}',
+              ],
+              [
+                '{{childFood.tier3.from}}-{{childFood.tier3.to}}',
+                '{{childFood.tier3.food}}',
+                '{{childFood.tier3.withCrockery}}',
+              ],
+              [
+                '{{childFood.tier4.from}}-{{childFood.tier4.to}}',
+                '{{childFood.tier4.food}}',
+                '{{childFood.tier4.withCrockery}}',
+              ],
+              ['od {{childFood.tier5.from}}', '{{childFood.tier5.food}}', '{{childFood.tier5.withCrockery}}'],
+            ],
+            num: [1, 2],
+            foot: 'Liczą się wszyscy, także dzieci i żołnierze. Z [[good:crockery|Naczyniami]] w domu każde dziecko zużywa też jedno ich użycie.',
+          },
+        },
+        {
+          p: 'Potem rodzice spędzają razem w domu czas podany w tabeli niżej. Ojciec wtedy nie pracuje. W jednym domu może się starać o dziecko kilka par naraz.',
         },
         {
           table: {
@@ -526,8 +552,8 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:crockery|Naczynia]]',
                 'Dom 1',
-                'Dostawa jedzenia daje {{haul.crockeryDelivery}} sztuki',
-                '{{home.crockeryDeliveries}} dostaw',
+                'Dostawa jedzenia daje {{haul.crockeryDelivery}} sztuki, a dziecko zużywa o {{childFood.crockerySaving}} jedzenie mniej',
+                '{{home.crockeryUses}} dostaw lub dzieci',
                 '{{home.crockeryFetchBelow}}',
               ],
               [

@@ -448,10 +448,44 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'family',
       name: 'Family and Home',
-      lead: 'A child needs {{family.childFood}} pieces of food to be born.',
+      lead: 'A child needs food in the larder to be born. The more people you have, the more it takes.',
       blocks: [
         {
-          p: 'Then the parents stay at home together for the time in the table. The father does not work meanwhile. Several couples in one dwelling can make a child at once.',
+          table: {
+            head: ['Your people', 'Food per child', 'With Crockery in the dwelling'],
+            rows: [
+              [
+                'up to {{childFood.tier1.to}}',
+                '{{childFood.tier1.food}}',
+                '{{childFood.tier1.withCrockery}}',
+              ],
+              [
+                '{{childFood.tier2.from}}-{{childFood.tier2.to}}',
+                '{{childFood.tier2.food}}',
+                '{{childFood.tier2.withCrockery}}',
+              ],
+              [
+                '{{childFood.tier3.from}}-{{childFood.tier3.to}}',
+                '{{childFood.tier3.food}}',
+                '{{childFood.tier3.withCrockery}}',
+              ],
+              [
+                '{{childFood.tier4.from}}-{{childFood.tier4.to}}',
+                '{{childFood.tier4.food}}',
+                '{{childFood.tier4.withCrockery}}',
+              ],
+              [
+                'from {{childFood.tier5.from}}',
+                '{{childFood.tier5.food}}',
+                '{{childFood.tier5.withCrockery}}',
+              ],
+            ],
+            num: [1, 2],
+            foot: 'Everyone counts, children and soldiers too. With [[good:crockery|Crockery]] in the dwelling, each child also takes one use of it.',
+          },
+        },
+        {
+          p: 'Then the parents stay at home together for the time in the table below. The father does not work meanwhile. Several couples in one dwelling can make a child at once.',
         },
         {
           table: {
@@ -527,8 +561,8 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:crockery|Crockery]]',
                 'Dwelling 1',
-                'A food delivery gives {{haul.crockeryDelivery}} pieces',
-                '{{home.crockeryDeliveries}} deliveries',
+                'A food delivery gives {{haul.crockeryDelivery}} pieces, and a child takes {{childFood.crockerySaving}} food less',
+                '{{home.crockeryUses}} deliveries or children',
                 '{{home.crockeryFetchBelow}}',
               ],
               [

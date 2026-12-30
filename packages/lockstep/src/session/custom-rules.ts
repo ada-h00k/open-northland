@@ -1,9 +1,7 @@
 import { components } from '@open-northland/sim';
 
 const {
-  CHILD_FOOD_UNITS,
   MAX_BUILDING_COST_FACTOR,
-  MAX_CHILD_FOOD_UNITS,
   MAX_CHILD_GROWTH_PCT,
   MAX_DAMAGE_PCT,
   MAX_HITPOINTS_PCT,
@@ -12,7 +10,6 @@ const {
   MAX_POPULATION_LIMIT,
   MAX_PRODUCTION_COST_FACTOR,
   MAX_WORK_SLOWDOWN_FACTOR,
-  MIN_CHILD_FOOD_UNITS,
   MIN_CHILD_GROWTH_PCT,
   MIN_POPULATION_LIMIT,
   MIN_RULE_PCT,
@@ -55,15 +52,6 @@ export type LearningSlowdownFactor = (typeof LEARNING_SLOWDOWN_FACTORS)[number];
 export const PRODUCTION_COST_FACTORS = [2, MAX_PRODUCTION_COST_FACTOR] as const;
 export type ProductionCostFactor = (typeof PRODUCTION_COST_FACTORS)[number];
 
-/** The food a child costs in the standard game, which a session names as null. */
-export const STANDARD_CHILD_FOOD_UNITS = CHILD_FOOD_UNITS;
-
-/** The food units a child may cost: every whole number in the sim's range but the standard. */
-export const CHILD_FOOD_CHOICES: readonly number[] = Array.from(
-  { length: MAX_CHILD_FOOD_UNITS - MIN_CHILD_FOOD_UNITS + 1 },
-  (_, i) => MIN_CHILD_FOOD_UNITS + i,
-).filter((units) => units !== STANDARD_CHILD_FOOD_UNITS);
-
 /** How long a childhood may last, in percent of the standard. */
 export const CHILD_GROWTH_PERCENTS = [MIN_CHILD_GROWTH_PCT, 75, 200, MAX_CHILD_GROWTH_PCT] as const;
 export type ChildGrowthPercent = (typeof CHILD_GROWTH_PERCENTS)[number];
@@ -95,8 +83,6 @@ export interface CustomSessionRules {
   readonly populationLimit: number | null;
   readonly learningSlowdown: LearningSlowdownFactor | null;
   readonly productionCost: ProductionCostFactor | null;
-  /** The food units a child costs, one of {@link CHILD_FOOD_CHOICES}. */
-  readonly childFood: number | null;
   readonly childGrowth: ChildGrowthPercent | null;
   /** Whether fallen people of the machine seats drop carried goods and gear; null drops as standard. */
   readonly aiLoot: false | null;
@@ -119,7 +105,6 @@ export const CUSTOM_RULE_SIM_FIELDS: Readonly<Record<CustomRuleName, components.
   populationLimit: 'populationLimit',
   learningSlowdown: 'learningSlowdownFactor',
   productionCost: 'productionCostFactor',
-  childFood: 'childFoodUnits',
   childGrowth: 'childGrowthPct',
   aiLoot: 'aiLoot',
   playerLoot: 'playerLoot',
@@ -141,7 +126,6 @@ export const CUSTOM_RULE_CHOICES: Readonly<
   workSlowdown: WORK_SLOWDOWN_FACTORS,
   learningSlowdown: LEARNING_SLOWDOWN_FACTORS,
   productionCost: PRODUCTION_COST_FACTORS,
-  childFood: CHILD_FOOD_CHOICES,
   childGrowth: CHILD_GROWTH_PERCENTS,
 };
 
@@ -173,7 +157,6 @@ export const STANDARD_CUSTOM_RULES: CustomSessionRules = Object.freeze({
   populationLimit: null,
   learningSlowdown: null,
   productionCost: null,
-  childFood: null,
   childGrowth: null,
   aiLoot: null,
   playerLoot: null,
@@ -195,7 +178,6 @@ export function customRulesFrom(
     populationLimit: read('populationLimit'),
     learningSlowdown: read('learningSlowdown'),
     productionCost: read('productionCost'),
-    childFood: read('childFood'),
     childGrowth: read('childGrowth'),
     aiLoot: read('aiLoot'),
     playerLoot: read('playerLoot'),

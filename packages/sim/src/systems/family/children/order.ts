@@ -3,7 +3,6 @@ import {
   Carrying,
   ChildOrder,
   type ChildOrderBlocker,
-  childFoodUnits,
   Engagement,
   FamilyDuty,
   Fleeing,
@@ -46,8 +45,9 @@ import { heldMoverNode } from '../../spatial/node-moves.js';
 import type { SupplyTally } from '../../stores/index.js';
 import { deliverHome, fetchFrom, HAUL_LIFT_UNITS } from '../food-haul.js';
 import type { ExternalFoodIndex } from '../food-search.js';
-import { builtHomeType, consumeFoodUnits, isMinor, storedFoodUnits } from '../households.js';
+import { builtHomeType, isMinor, storedFoodUnits } from '../households.js';
 import { wearLodging } from '../lodging.js';
+import { childFoodCostAt, payChildFood } from './food-cost.js';
 import { birth, makeLoveDuration } from './make-love.js';
 import { populationFull } from './population-limit.js';
 
@@ -173,8 +173,8 @@ export function driveOrder(
 
   // Nothing is held back: residents eat the larder freely, so the cost is re-checked every tick and only
   // taken at the session start below.
-  const cost = childFoodUnits(world);
-  if (storedFoodUnits(world, ctx, home) < cost) {
+  const player = ownerOf(world, woman);
+  if (storedFoodUnits(world, ctx, home) < childFoodCostAt(world, ctx, player, home)) {
     haulFood(world, ctx, terrain, woman, home, order.foodSearchMissed === true, pass);
     return;
   }
@@ -189,7 +189,7 @@ export function driveOrder(
   claimDuty(world, husband, pass);
   if (!ensureInside(world, ctx, terrain, husband, home)) return;
   // Original behavior: the cost is taken once both spouses are home, as the hearts phase begins.
-  consumeFoodUnits(world, ctx, home, cost);
+  payChildFood(world, ctx, player, home);
   world.add(woman, MakingLove, {
     elapsed: 0,
     startedAt: undefined,

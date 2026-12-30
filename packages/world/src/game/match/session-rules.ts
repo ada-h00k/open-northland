@@ -129,7 +129,6 @@ export const CUSTOM_RULE_PARAMS: Readonly<Record<CustomRuleName, string>> = {
   populationLimit: 'poplimit',
   learningSlowdown: 'learnslowdown',
   productionCost: 'prodcost',
-  childFood: 'childfood',
   childGrowth: 'childgrowth',
   aiLoot: 'ailoot',
   playerLoot: 'playerloot',

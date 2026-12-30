@@ -1251,7 +1251,7 @@ export const itContent = {
     family: {
       title: 'Matrimonio e figli',
       summary:
-        "Una coppia si sposa con un bacio; una moglie sposata rifornisce di cibo l'abitazione e mette al mondo un figlio. In un'altra abitazione due coppie fanno un figlio nello stesso momento.",
+        "Una coppia si sposa con un bacio; una moglie sposata rifornisce di cibo l'abitazione e mette al mondo un figlio. In un'altra abitazione due coppie fanno un figlio nello stesso momento e consumano vasellame al posto del cibo.",
     },
     'player-colours': {
       title: 'Colori dei giocatori 1-20',

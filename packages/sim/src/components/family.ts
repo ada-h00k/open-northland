@@ -120,8 +120,3 @@ export const DEFAULT_HOUSEHOLD_GOOD_POLICY: Readonly<{ cooking: boolean; lodging
  * `workClockTicks >= duration` the baby is born.
  */
 export const MakingLove = defineComponent<WorkClock & { duration: number }>('MakingLove', 'settlers');
-
-/** How much food a home must stock, and the couple consumes, to conceive a child. Original behavior: the
- *  child task starts only while the home holds at least 2 food units and takes them as the make-love
- *  begins; nothing is held back before that, so residents may eat the larder empty meanwhile. */
-export const CHILD_FOOD_UNITS = 2;

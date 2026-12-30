@@ -40,7 +40,6 @@ const RULE_FIELDS = keysOf<keyof SessionRules>({
   populationLimit: true,
   learningSlowdown: true,
   productionCost: true,
-  childFood: true,
   childGrowth: true,
   aiLoot: true,
   playerLoot: true,

@@ -1,13 +1,12 @@
 import { STANDARD_PRESET_RULES } from '@open-northland/client-shell/match-rules/presets';
 import { formatMessage, formatNumber } from '@open-northland/i18n';
-import {
-  type CustomRuleName,
-  type DayNightMode,
-  type PeaceMinutes,
-  type ResourceYieldFactor,
-  type SessionRules,
-  STANDARD_CHILD_FOOD_UNITS,
-  type WeatherMode,
+import type {
+  CustomRuleName,
+  DayNightMode,
+  PeaceMinutes,
+  ResourceYieldFactor,
+  SessionRules,
+  WeatherMode,
 } from '@open-northland/lockstep';
 import { components, FOG_MODE, type FogSettings, fogSettings } from '@open-northland/sim';
 import { STANDARD_ALLIED_VISION } from '@open-northland/world/game/match/session-rules';
@@ -55,7 +54,7 @@ export interface RuleGroup<Rule extends MatchRuleName = MatchRuleName> {
 /** The advanced window's tabs and the rules each lists, in order. */
 export const ADVANCED_RULE_GROUPS: readonly RuleGroup<AdvancedRuleName>[] = [
   { name: 'settlers', rules: ['progression', 'learningSlowdown', 'needs', 'needsRate'] },
-  { name: 'families', rules: ['populationLimit', 'childFood', 'childGrowth'] },
+  { name: 'families', rules: ['populationLimit', 'childGrowth'] },
   { name: 'economy', rules: ['buildingCost', 'productionCost', 'workSlowdown', 'storage', 'papers'] },
   {
     name: 'combat',
@@ -154,7 +153,6 @@ interface CustomRuleTextKinds {
   readonly populationLimit: LimitRuleText;
   readonly learningSlowdown: FactorRuleText;
   readonly productionCost: FactorRuleText;
-  readonly childFood: { readonly label: string; readonly detail: string };
   readonly childGrowth: FactorRuleText;
   readonly aiLoot: BooleanRuleText;
   readonly playerLoot: BooleanRuleText;
@@ -214,8 +212,6 @@ export const childGrowthLabel = (text: FactorRuleText, percent: number | null): 
   formatMessage(text.factor, {
     factor: formatNumber((percent ?? STANDARD_PERCENT) / STANDARD_PERCENT, CHILD_GROWTH_FACTOR_DIGITS),
   });
-
-export const childFoodLabel = (units: number | null): string => String(units ?? STANDARD_CHILD_FOOD_UNITS);
 
 export const populationLimitLabel = (text: LimitRuleText, limit: number | null): string =>
   limit === null ? text.off : String(limit);
@@ -351,7 +347,6 @@ export function readMatchRules(
       populationLimitLabel(custom.populationLimit, rules.populationLimit),
       rules.populationLimit !== null,
     ),
-    childFood: read('childFood', custom.childFood, childFoodLabel(rules.childFood), rules.childFood !== null),
     childGrowth: read(
       'childGrowth',
       custom.childGrowth,

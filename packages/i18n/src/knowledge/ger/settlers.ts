@@ -463,10 +463,36 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'family',
       name: 'Familie und Wohnhaus',
-      lead: 'Für die Geburt eines Kindes braucht es {{family.childFood}} Stück Essen.',
+      lead: 'Für die Geburt eines Kindes braucht es Essen in der Speisekammer. Je mehr Leute du hast, desto mehr.',
       blocks: [
         {
-          p: 'Danach bleiben die Eltern so lange zusammen im Haus, wie die Tabelle angibt. Der Vater arbeitet in dieser Zeit nicht. In einem Wohnhaus können mehrere Paare gleichzeitig ein Kind zeugen.',
+          table: {
+            head: ['Deine Leute', 'Essen pro Kind', 'Mit Geschirr im Haus'],
+            rows: [
+              ['bis {{childFood.tier1.to}}', '{{childFood.tier1.food}}', '{{childFood.tier1.withCrockery}}'],
+              [
+                '{{childFood.tier2.from}}-{{childFood.tier2.to}}',
+                '{{childFood.tier2.food}}',
+                '{{childFood.tier2.withCrockery}}',
+              ],
+              [
+                '{{childFood.tier3.from}}-{{childFood.tier3.to}}',
+                '{{childFood.tier3.food}}',
+                '{{childFood.tier3.withCrockery}}',
+              ],
+              [
+                '{{childFood.tier4.from}}-{{childFood.tier4.to}}',
+                '{{childFood.tier4.food}}',
+                '{{childFood.tier4.withCrockery}}',
+              ],
+              ['ab {{childFood.tier5.from}}', '{{childFood.tier5.food}}', '{{childFood.tier5.withCrockery}}'],
+            ],
+            num: [1, 2],
+            foot: 'Alle zählen mit, auch Kinder und Soldaten. Mit [[good:crockery|Geschirr]] im Haus verbraucht jedes Kind auch eine Nutzung davon.',
+          },
+        },
+        {
+          p: 'Danach bleiben die Eltern so lange zusammen im Haus, wie die Tabelle unten angibt. Der Vater arbeitet in dieser Zeit nicht. In einem Wohnhaus können mehrere Paare gleichzeitig ein Kind zeugen.',
         },
         {
           table: {
@@ -542,8 +568,8 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:crockery|Geschirr]]',
                 'Wohnhaus 1',
-                'Essenslieferung bringt {{haul.crockeryDelivery}} Stück',
-                '{{home.crockeryDeliveries}} Lieferungen',
+                'Essenslieferung bringt {{haul.crockeryDelivery}} Stück, und ein Kind braucht {{childFood.crockerySaving}} Essen weniger',
+                '{{home.crockeryUses}} Lieferungen oder Kinder',
                 '{{home.crockeryFetchBelow}}',
               ],
               [

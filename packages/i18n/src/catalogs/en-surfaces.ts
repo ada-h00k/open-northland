@@ -277,10 +277,6 @@ export const enSurfaces = {
           detail: 'Multiplies the goods every workshop recipe takes.',
           factor: '×{factor}',
         },
-        childFood: {
-          label: 'Food per child',
-          detail: 'How much food a couple spends on a child.',
-        },
         childGrowth: {
           label: 'Childhood length',
           detail: 'How many times longer a child takes to grow up.',

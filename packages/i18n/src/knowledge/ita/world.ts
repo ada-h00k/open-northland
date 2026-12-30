@@ -921,10 +921,6 @@ export const WORLD: ArticleGroup = {
                 'Una professione richiede quel numero di volte più esperienza, e un corso a scuola dura quel numero di volte di più.',
               ],
               [
-                'Cibo per figlio',
-                'Quanto cibo una coppia spende per un figlio, per ogni giocatore. La partita standard ne prende {{family.childFood}}.',
-              ],
-              [
                 'Crescita dei bambini',
                 "Un neonato e un bambino crescono in un tempo moltiplicato per quel numero. L'età mostrata arriva comunque agli stessi anni.",
               ],

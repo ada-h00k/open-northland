@@ -16,7 +16,7 @@ const MAP_H = 20;
 /** The smallest home tier (`logichomesize` 3) with room for the couple plus their newborn. */
 const HOME_REF = 'home_level_02';
 const HOME = { x: 18, y: 5 } as const;
-/** A home whose larder holds the food of two children from the start, for the two couples living in it. */
+/** A home of two couples with no food in its larder and crockery in use, which pays for both children. */
 const SHARED_HOME = { x: 18, y: 13 } as const;
 const SHARED_HOME_ENTITY = 5 as Entity;
 const SHARED_COUPLES = [
@@ -32,14 +32,25 @@ const HUSBAND = { x: 15, y: 7 } as const;
 /** Far enough apart that the walk-together reads on screen. */
 const BRIDE = { x: 3, y: 3 } as const;
 const GROOM = { x: 9, y: 3 } as const;
-/** Exactly the sim's 2-unit child cost. */
-const FOOD_PILE = { x: 11, y: 8, amount: 2 } as const;
+/** Exactly the food a child costs so small a settlement. */
+const FOOD_PILE = { x: 11, y: 8, amount: 1 } as const;
 
-/** Walks + 2 food round-trips + the 180-tick hearts phase all finish well inside this. */
+/** Walks + the food round-trip + the 180-tick hearts phase all finish well inside this. */
 const RUN_TICKS = 2500;
 const INITIAL_ZOOM = 1.1;
 
-const { Age, Building, ChildOrder, Female, MakingLove, Marriage, Residence, Settler, Stockpile } = components;
+const {
+  Age,
+  Building,
+  ChildOrder,
+  Female,
+  HomeQuality,
+  MakingLove,
+  Marriage,
+  Residence,
+  Settler,
+  Stockpile,
+} = components;
 
 /** Resolved by slug: real content and the sandbox catalog give `food_simple` different typeIds (16 and
  *  116), so a hardcoded id would silently no-op one of the two. */
@@ -47,6 +58,13 @@ function foodGoodType(sim: Simulation): number {
   const good = sim.content.goods.find((g) => g.id === 'food_simple');
   if (good === undefined) throw new Error('family scene: content has no food_simple good');
   return good.typeId;
+}
+
+/** What a piece of crockery is worth to a home, in the content the scene runs on. */
+function crockeryOf(sim: Simulation) {
+  const use = sim.content.goods.find((g) => g.id === 'crockery')?.homeQuality;
+  if (use?.effect !== 'cooking') throw new Error('family scene: content has no crockery');
+  return use;
 }
 
 /** The children living in `home`. */
@@ -82,9 +100,7 @@ function build(sim: Simulation): void {
   spawnSettlerDirect(sim, JOB_CIVILIST, GROOM.x, GROOM.y);
 
   const shared = placeBuiltSandboxBuilding(sim, HOME_REF, SHARED_HOME.x, SHARED_HOME.y);
-  sim.world
-    .mut(shared, Stockpile)
-    .amounts.set(foodGoodType(sim), SHARED_COUPLES.length * components.CHILD_FOOD_UNITS);
+  sim.world.add(shared, HomeQuality, { cooking: crockeryOf(sim).deliveryValue, lodging: 0, piety: 0 });
   for (const { wife: at, husband, child } of SHARED_COUPLES) {
     const mother = marriedCouple(sim, at, husband);
     sim.enqueueSetup({ kind: 'assignHouse', entity: mother, house: shared });
@@ -155,6 +171,16 @@ export const familyScene: SceneDefinition = {
         );
         const inTurn = systems.makeLoveDuration(sim.content, VIKING);
         return ages.length === SHARED_COUPLES.length && Math.max(...ages) - Math.min(...ages) < inTurn;
+      },
+    },
+    {
+      label: 'each child of the shared home took a use of crockery and no food',
+      predicate: (sim) => {
+        const { deliveryValue, useCost } = crockeryOf(sim);
+        return (
+          sim.world.get(SHARED_HOME_ENTITY, HomeQuality).cooking ===
+          deliveryValue - SHARED_COUPLES.length * useCost
+        );
       },
     },
     {

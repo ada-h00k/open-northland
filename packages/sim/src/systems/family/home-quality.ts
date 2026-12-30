@@ -163,6 +163,17 @@ export function homeFamilyCapacity(
   return familyCapacity(type, serves ? slots : 0);
 }
 
+/** Whether `home`'s pool can pay `amount` in full and its owner allows the use. */
+export function canSpendHomeQuality(
+  world: World,
+  home: Entity,
+  effect: HomeQualityEffect,
+  amount: number,
+): boolean {
+  if (homeQualityValue(world, home, effect) < amount) return false;
+  return effect === 'piety' || homeQualityAllowed(world, home, effect);
+}
+
 /** Spend one use when the pool can pay it in full. A sub-cost remainder stays available, as in the
  * original house-quality fields. */
 export function spendHomeQuality(
@@ -171,9 +182,7 @@ export function spendHomeQuality(
   effect: HomeQualityEffect,
   amount: number,
 ): boolean {
-  if (effect !== 'piety' && !homeQualityAllowed(world, home, effect)) return false;
-  const quality = world.tryGet(home, HomeQuality);
-  if (quality === undefined || quality[effect] < amount) return false;
+  if (!world.has(home, HomeQuality) || !canSpendHomeQuality(world, home, effect, amount)) return false;
   world.mut(home, HomeQuality)[effect] -= amount;
   return true;
 }

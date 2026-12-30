@@ -7,7 +7,6 @@ import {
   addCurrentAtomic,
   Building,
   Carrying,
-  CHILD_FOOD_UNITS,
   ChildOrder,
   CurrentAtomic,
   EquipOrder,
@@ -17,6 +16,7 @@ import {
   MakingLove,
   Marriage,
   MoveGoal,
+  Owner,
   PathFollow,
   PickupClaim,
   PlayerOrder,
@@ -39,6 +39,7 @@ import {
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, ONE, playerCommand, type SimEvent, Simulation } from '../../../src/index.js';
 import { nodeOfPosition, nodesAdjacent, positionOfNode } from '../../../src/nav/halfcell.js';
+import { ownedSettlers } from '../../../src/systems/ai-shared/seat-roster.js';
 import { runFromBlow } from '../../../src/systems/conflict/flee.js';
 import {
   FOOD_SEARCH_RETRY_TICKS,
@@ -74,14 +75,21 @@ import { TEST_MANIFEST } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { stepToIdleReplan } from '../../fixtures/idle-replan.js';
 import { drainRise } from '../../fixtures/needs.js';
-import { needsOf, personFields, type SpawnedPerson, setNeeds, WOMAN_FIELDS } from '../../fixtures/settler.js';
+import {
+  needsOf,
+  personFields,
+  type SpawnedPerson,
+  setNeeds,
+  settlerAt,
+  WOMAN_FIELDS,
+} from '../../fixtures/settler.js';
 import { grassNodeMap as grassMap, waterColumnMap } from '../../fixtures/terrain.js';
 
 /**
  * GAME-LEVEL (e2e) - the marriage → household → child loop under the real `Simulation.step()`
  * schedule: a `marry` order pairs the woman with the nearest eligible man (walk together, kiss,
  * marry for life); `assignHouse` moves the family into a built home; `makeChild` has the wife stock
- * the home with {@link CHILD_FOOD_UNITS} food, wait inside for her husband, spend it as they
+ * the home with {@link CHILD_FOOD} food, wait inside for her husband, spend it as they
  * make love (hearts on the home), and bear a child of the ordered sex that joins the household.
  *
  * Built with `parseContentSet` so the sex-tagged job slugs and the home's food stock slots are
@@ -95,6 +103,11 @@ const DROP_AND_STEP_OFF_TICKS = 18;
 const PLAYER = 0;
 const FOOD = 16; // slug `food_simple` - the `food_` prefix is what makes it edible (isFood)
 const FOOD_EXTRA = 17;
+/** What a child costs a settlement this small. */
+const CHILD_FOOD = 1;
+/** What a child costs a town of {@link TOWN_PEOPLE}. */
+const TOWN_CHILD_FOOD = 2;
+const TOWN_PEOPLE = 50;
 const LARDER_SLOT = 5;
 /** The jobs the civilian's stage and sex fold into, as the pack numbers them. */
 const BABY_FEMALE = 1;
@@ -297,17 +310,25 @@ function orderChildOf(sim: Simulation, woman: Entity, man: Entity, home: Entity)
   sim.enqueueSetup({ kind: 'makeChild', entity: woman, child: 'female' });
 }
 
+/** Give the player people who stand nowhere until it has {@link TOWN_PEOPLE}: only their number matters. */
+function growToTown(sim: Simulation): void {
+  for (let count = ownedSettlers(sim.world, PLAYER).length; count < TOWN_PEOPLE; count++) {
+    sim.world.add(settlerAt(sim, { jobType: CIVILIST }), Owner, { player: PLAYER });
+  }
+}
+
 /** Marry and house the pair, issue a child order, leave one food unit short of its cost in the larder
  *  and none outside, and make the wife hungry. */
 function hungryWifeWithOrder(sim: Simulation, woman: Entity, man: Entity, home: Entity): void {
   for (const e of sim.world.query(Stockpile)) {
     if (e !== home) sim.world.mut(e, Stockpile).amounts.clear();
   }
+  growToTown(sim);
   wed(sim, woman, man);
   sim.enqueueSetup({ kind: 'assignHouse', entity: woman, house: home });
   sim.enqueueSetup({ kind: 'makeChild', entity: woman, child: 'female' });
   sim.step();
-  sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS - 1);
+  sim.world.mut(home, Stockpile).amounts.set(FOOD, TOWN_CHILD_FOOD - 1);
   sim.enqueueSetup({ kind: 'debugSetNeeds', target: woman, hunger: 100 });
 }
 
@@ -366,8 +387,7 @@ const OTHERS_PAST_LIMIT = SMALL_POPULATION_LIMIT + 1;
 /** Long enough for an unhindered order of {@link familySim}'s couple to end in a birth. */
 const BIRTH_WINDOW_TICKS = 4000;
 
-/** A child cost the lobby offers above the standard, and long enough for a stocked couple's hearts. */
-const DEAR_CHILD_FOOD = 4;
+/** Long enough for a stocked couple's hearts. */
 const SHORT_LARDER_TICKS = 600;
 
 /** A matched pair a few ticks into its approach on an open strip: the lower-id woman walks, the man waits. */
@@ -587,7 +607,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     orderChildOf(sim, woman(), man(), home());
     sim.step();
     sim.world.mut(woman(), ChildOrder).foodSearchMissed = true;
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
     sim.step();
     expect(sim.world.get(woman(), ChildOrder).foodSearchMissed).toBeUndefined();
   });
@@ -598,12 +618,13 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     for (const e of sim.world.query(Stockpile)) {
       if (e !== home()) sim.world.mut(e, Stockpile).amounts.clear();
     }
+    growToTown(sim);
     orderChildOf(sim, woman(), man(), home());
     sim.step();
 
     // Short of the cost, nothing is held back: the hungry husband eats the last unit.
     const larder = (): number => sim.world.get(home(), Stockpile).amounts.get(FOOD) ?? 0;
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS - 1);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, TOWN_CHILD_FOOD - 1);
     sim.enqueueSetup({ kind: 'debugSetNeeds', target: man(), hunger: 100 });
     runUntil(sim, () => needsOf(sim, man()).hunger < ONE, 600, 'husband eats the larder');
     expect(larder()).toBe(0);
@@ -613,7 +634,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     // At the cost, the session starts and takes exactly the cost on its first tick.
     sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
     sim.step();
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, TOWN_CHILD_FOOD);
     let foodBeforeSession = -1;
     runUntil(
       sim,
@@ -625,7 +646,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
       600,
       'hearts',
     );
-    expect(foodBeforeSession).toBe(CHILD_FOOD_UNITS);
+    expect(foodBeforeSession).toBe(TOWN_CHILD_FOOD);
     expect(larder()).toBe(0);
   });
 
@@ -636,7 +657,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     const { sim, woman, man, home } = family;
     orderChildOf(sim, woman(), man(), home());
     sim.step();
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
     runUntil(sim, () => sim.world.has(woman(), MakingLove), 600, 'hearts');
     expect(sim.world.get(home(), Stockpile).amounts.get(FOOD) ?? 0).toBe(0);
     return family;
@@ -688,24 +709,24 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     expect(sim.world.has(woman(), Resting)).toBe(false);
   });
 
-  it('waits for the child food the match sets and takes exactly that as the hearts start', () => {
+  it('asks for more food once the settlement outgrows its size and takes exactly that as the hearts start', () => {
     const { sim, woman, man, home } = familySim(3);
     for (const e of sim.world.query(Stockpile)) {
       if (e !== home()) sim.world.mut(e, Stockpile).amounts.clear();
     }
-    setCustomRules(sim.world, { childFoodUnits: DEAR_CHILD_FOOD });
+    growToTown(sim);
     orderChildOf(sim, woman(), man(), home());
     sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
     sim.step();
     const larder = (): number => sim.world.get(home(), Stockpile).amounts.get(FOOD) ?? 0;
 
-    // More than the standard cost but short of the match's: no session starts.
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, DEAR_CHILD_FOOD - 1);
+    // Enough for a small settlement's child but short of a town's: no session starts.
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, TOWN_CHILD_FOOD - 1);
     for (let i = 0; i < SHORT_LARDER_TICKS; i++) sim.step();
     expect(sim.world.has(woman(), MakingLove)).toBe(false);
-    expect(larder()).toBe(DEAR_CHILD_FOOD - 1);
+    expect(larder()).toBe(TOWN_CHILD_FOOD - 1);
 
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, DEAR_CHILD_FOOD);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, TOWN_CHILD_FOOD);
     runUntil(sim, () => sim.world.has(woman(), MakingLove), SHORT_LARDER_TICKS, 'hearts');
     expect(larder()).toBe(0);
   });
@@ -715,7 +736,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     orderChildOf(sim, woman(), man(), home());
     sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
     sim.step();
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
     runUntil(sim, () => sim.world.tryGet(woman(), Resting)?.at === home(), 600, 'wife waits inside');
     // A workshop's craft display holds nothing, so the family pass may take him off it.
     addCurrentAtomic(sim.world, man(), {
@@ -744,7 +765,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     const { sim, woman, man, home } = familySim(3);
     orderChildOf(sim, woman(), man(), home());
     sim.step();
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
     setNeeds(sim, man(), { enjoyment: ONE });
 
     runUntil(sim, () => sim.world.tryGet(man(), Resting)?.at === home(), 600, 'husband walks home');
@@ -757,7 +778,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     orderChildOf(sim, woman(), man(), home());
     sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
     sim.step();
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
     runUntil(sim, () => sim.world.tryGet(woman(), Resting)?.at === home(), 600, 'wife waits inside');
     // Aboard: seated off the map, as boarding leaves a rider. The family pass runs before the vehicle
     // systems, which set down a rider of this stand-in seat.
@@ -779,7 +800,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     sim.enqueueSetup({ kind: 'makeChild', entity: woman(), child: 'female' });
     sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
     sim.step();
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
     runUntil(sim, () => sim.world.tryGet(woman(), Resting)?.at === home(), 600, 'wife waits inside');
     return family;
   }
@@ -848,7 +869,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     (rehouse, order) => {
       const { sim, woman, home } = wifeWaitingAtHome();
       const next = secondHome(sim, home());
-      sim.world.mut(next, Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS); // so nothing there calls her out
+      sim.world.mut(next, Stockpile).amounts.set(FOOD, CHILD_FOOD); // so nothing there calls her out
       const rival = rivalFarOff(sim);
       expect(sim.world.tryGet(woman(), Resting)?.at).toBe(home());
 
@@ -921,7 +942,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     sim.enqueueSetup({ kind: 'assignHouse', entity: woman(), house: home() });
     sim.enqueueSetup({ kind: 'makeChild', entity: woman(), child: 'female' });
     sim.step();
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
     runUntil(sim, () => sim.world.tryGet(woman(), Resting)?.at === home(), 600, 'wife waits inside');
     // No temple, and his home serves no prayer: the bar presses with nothing to answer it.
     sim.enqueueSetup({ kind: 'debugSetNeeds', target: man(), piety: 100 });
@@ -957,7 +978,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     wed(sim, woman, man);
     sim.world.add(woman, Residence, { home, since: 0 });
     sim.world.add(man, Residence, { home, since: 0 });
-    sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD);
     sim.enqueueSetup({ kind: 'makeChild', entity: woman, child: 'female' });
 
     for (let t = 0; t < IDLE_REPLAN_PERIOD_TICKS; t++) sim.step();
@@ -974,8 +995,8 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     wed(sim, woman, man);
     sim.world.add(woman, Residence, { home, since: 0 });
     sim.world.add(man, Residence, { home, since: 0 });
-    sim.enqueueSetup({ kind: 'dropGood', good: FOOD, x: EAST_X, y: 0, amount: CHILD_FOOD_UNITS });
-    sim.enqueueSetup({ kind: 'dropGood', good: FOOD, x: 0, y: 0, amount: CHILD_FOOD_UNITS });
+    sim.enqueueSetup({ kind: 'dropGood', good: FOOD, x: EAST_X, y: 0, amount: CHILD_FOOD });
+    sim.enqueueSetup({ kind: 'dropGood', good: FOOD, x: 0, y: 0, amount: CHILD_FOOD });
     sim.enqueueSetup({ kind: 'makeChild', entity: woman, child: 'female' });
     sim.step();
 
@@ -990,7 +1011,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     sim.enqueueSetup({ kind: 'assignHouse', entity: woman(), house: home() });
     sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
     sim.step();
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
     const wall = sim.world.create();
     sim.world.add(wall, Position, positionOfNode(0, 0));
     const walk = [13, 14].flatMap((dx) => [0, 1, 2, 3].map((dy) => ({ dx, dy })));
@@ -1017,7 +1038,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     sim.enqueueSetup({ kind: 'assignHouse', entity: woman(), house: home() });
     sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
     sim.step();
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
     const wall = sim.world.create();
     sim.world.add(wall, Position, positionOfNode(0, 0));
     const walk = Array.from({ length: 48 }, (_, dy) => [13, 14].map((dx) => ({ dx, dy }))).flat();
@@ -1051,7 +1072,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     sim.enqueueSetup({ kind: 'assignHouse', entity: woman(), house: home() });
     sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
     sim.step();
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
     const wall = sim.world.create();
     sim.world.add(wall, Position, positionOfNode(0, 0));
     const walk = [13, 14].flatMap((dx) => [0, 1, 2, 3].map((dy) => ({ dx, dy })));
@@ -1568,7 +1589,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     sim.enqueueSetup({ kind: 'assignHouse', entity: woman, house: home });
     sim.step();
     sim.world.mut(warehouse, Stockpile).amounts.set(FOOD, 50);
-    sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS + 1); // the cost and one meal
+    sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD + 1); // the cost and one meal
     // Send her into the wait already hungry: without feeding first she loops home↔store and starves.
     sim.enqueueSetup({ kind: 'debugSetNeeds', target: woman, hunger: 80 });
     sim.enqueueSetup({ kind: 'makeChild', entity: woman, child: 'female' });
@@ -1634,7 +1655,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
       'retry tick',
     );
     expect(missed()).toBe(true);
-    sim.world.mut(warehouse, Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(warehouse, Stockpile).amounts.set(FOOD, CHILD_FOOD);
     for (let i = 1; i < FOOD_SEARCH_RETRY_TICKS; i++) {
       sim.step();
       expect(missed()).toBe(true);
@@ -1673,7 +1694,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     sim.enqueueSetup({ kind: 'assignHouse', entity: woman, house: home });
     sim.step();
     sim.world.mut(warehouse, Stockpile).amounts.set(FOOD, 50);
-    sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+    sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD);
     // She is not hungry: only the order sends her out, and the child errand would otherwise hold her home.
     sim.enqueueSetup({ kind: 'makeChild', entity: woman, child: 'female' });
     sim.enqueueSetup({ kind: 'orderNeed', entity: woman, need: 'hunger' });
@@ -1822,7 +1843,7 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     sim.step();
     // One child's cost: one couple starts, the other waits for food alone.
     const stockOneChild = (): void => {
-      sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS);
+      sim.world.mut(home, Stockpile).amounts.set(FOOD, CHILD_FOOD);
     };
     const making = (): Entity[] => women.filter((wife) => sim.world.has(wife, MakingLove));
     stockOneChild();
@@ -1875,8 +1896,8 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     const { sim, home, spawn } = islandsSim();
     const woman = spawn(WOMAN_FIELDS, WEST_SHORE_X);
     sim.world.add(woman, Residence, { home, since: 0 });
-    sim.enqueueSetup({ kind: 'dropGood', good: FOOD, x: EAST_X, y: 0, amount: CHILD_FOOD_UNITS });
-    sim.enqueueSetup({ kind: 'dropGood', good: FOOD, x: 0, y: 0, amount: CHILD_FOOD_UNITS });
+    sim.enqueueSetup({ kind: 'dropGood', good: FOOD, x: EAST_X, y: 0, amount: CHILD_FOOD });
+    sim.enqueueSetup({ kind: 'dropGood', good: FOOD, x: 0, y: 0, amount: CHILD_FOOD });
     sim.step();
 
     stepToIdleReplan(sim, woman);
@@ -2019,9 +2040,10 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     for (const e of sim.world.query(Stockpile)) sim.world.mut(e, Stockpile).amounts.clear();
     sim.enqueueSetup({ kind: 'dropGood', good: FOOD, x: 4, y: 2, amount: 1 });
     sim.enqueueSetup({ kind: 'dropGood', good: FOOD, x: 20, y: 2, amount: 1 });
+    growToTown(sim); // whose child takes a unit of each
     orderChildOf(sim, woman(), man(), home());
     sim.step();
-    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD_UNITS - 2);
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, 0);
     runUntil(sim, () => sim.world.has(woman(), MakingLove), 3000, 'larder stocked from both piles');
   });
 });

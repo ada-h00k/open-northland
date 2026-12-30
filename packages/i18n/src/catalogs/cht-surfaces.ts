@@ -272,10 +272,6 @@ export const chtSurfaces = {
           detail: '成倍提高每個作坊配方消耗的物資。',
           factor: '×{factor}',
         },
-        childFood: {
-          label: '每個孩子的食物',
-          detail: '一對夫婦生一個孩子所消耗的食物。',
-        },
         childGrowth: {
           label: '兒童成長時間',
           detail: '孩子長大成人所需時間的倍數。',

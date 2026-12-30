@@ -881,10 +881,6 @@ export const WORLD: ArticleGroup = {
                 'A profession needs that many times the experience, and a school course takes that many times longer.',
               ],
               [
-                'Food per child',
-                'The food a couple spends on a child, for every player. The standard game takes {{family.childFood}}.',
-              ],
-              [
                 'Childhood length',
                 'A baby and a child take that many times longer to grow up. The age shown still reaches the same years.',
               ],

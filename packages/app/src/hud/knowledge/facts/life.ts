@@ -307,18 +307,33 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'greekFire.structurePct': whole(components.BURNING_ARROW_VS_STRUCTURE_PCT - PERCENT),
 };
 
+/** What a child costs at each settlement size, `tier1` the smallest; the largest has no upper end. */
+const CHILD_FOOD_FACTS: Readonly<Record<string, Fact>> = Object.fromEntries(
+  systems.CHILD_FOOD_TIERS.flatMap(({ people, food }, i): [string, Fact][] => {
+    const next = systems.CHILD_FOOD_TIERS[i + 1];
+    const tier = `childFood.tier${i + 1}`;
+    return [
+      [`${tier}.from`, whole(people)],
+      ...(next === undefined ? [] : [[`${tier}.to`, whole(next.people - 1)] satisfies [string, Fact]]),
+      [`${tier}.food`, whole(food)],
+      [`${tier}.withCrockery`, whole(food - systems.CROCKERY_CHILD_FOOD_SAVING)],
+    ];
+  }),
+);
+
 export const LIFE_FACTS: Readonly<Record<string, Fact>> = {
   'age.yearSeconds': oneDecimal(seconds(systems.TICKS_PER_AGE_YEAR)),
   'age.childYears': oneDecimal(systems.CHILD_AGE_TICKS / systems.TICKS_PER_AGE_YEAR),
   'age.adultYears': oneDecimal(systems.ADULT_AGE_TICKS / systems.TICKS_PER_AGE_YEAR),
   'age.childTime': duration(seconds(systems.CHILD_AGE_TICKS)),
   'age.adultTime': duration(seconds(systems.ADULT_AGE_TICKS)),
-  'family.childFood': whole(components.CHILD_FOOD_UNITS),
+  ...CHILD_FOOD_FACTS,
+  'childFood.crockerySaving': whole(systems.CROCKERY_CHILD_FOOD_SAVING),
   'home.factor': whole(systems.AT_HOME_FACTOR),
   'home.larder': whole((base) => stockOf(base, 'home_level_00', 'food_simple')),
   'home.candyLarder': whole((base) => stockOf(base, 'home_level_00', 'food_extra')),
   'home.wareUnits': whole((base) => wareRatio(base, 'crockery', 'capacity')),
-  'home.crockeryDeliveries': whole((base) => {
+  'home.crockeryUses': whole((base) => {
     const ware = homeWare(base, 'crockery');
     return ware === undefined || ware.effect === 'lodging' ? undefined : ware.deliveryValue / ware.useCost;
   }),

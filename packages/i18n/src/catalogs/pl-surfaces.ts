@@ -272,10 +272,6 @@ export const plSurfaces = {
           detail: 'Mnoży towary zużywane przez każdy przepis warsztatu.',
           factor: '×{factor}',
         },
-        childFood: {
-          label: 'Jedzenie za dziecko',
-          detail: 'Ile jedzenia para zużywa na jedno dziecko.',
-        },
         childGrowth: {
           label: 'Dorastanie dzieci',
           detail: 'Ile razy dłużej dziecko dorasta do dorosłości.',

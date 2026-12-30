@@ -7,7 +7,6 @@ import {
 import { formatMessage } from '@open-northland/i18n';
 import {
   BUILDING_COST_FACTORS,
-  CHILD_FOOD_CHOICES,
   CHILD_GROWTH_PERCENTS,
   CUSTOM_RULE_NAMES,
   type CustomRuleName,
@@ -25,7 +24,6 @@ import {
   type ResourceYieldFactor,
   RULE_PERCENT_STEP,
   type SessionRules,
-  STANDARD_CHILD_FOOD_UNITS,
   STORAGE_CAPACITY_FACTORS,
   WEATHER_MODES,
   type WeatherMode,
@@ -34,7 +32,6 @@ import {
 import {
   ADVANCED_RULE_GROUPS,
   type AdvancedRuleName,
-  childFoodLabel,
   childGrowthLabel,
   isMapMode,
   MAP_MODES,
@@ -273,13 +270,6 @@ export function gameRuleControls(options: GameRuleControlOptions) {
       ),
       productionCost: factorRule(text.productionCost, PRODUCTION_COST_FACTORS, (productionCost) =>
         options.onChange({ productionCost }),
-      ),
-      childFood: stripRule(
-        text.childFood,
-        CHILD_FOOD_CHOICES,
-        STANDARD_CHILD_FOOD_UNITS,
-        childFoodLabel,
-        (childFood) => options.onChange({ childFood }),
       ),
       childGrowth: stripRule(
         text.childGrowth,

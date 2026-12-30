@@ -1,6 +1,6 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { CHILD_FOOD_UNITS, HomeQuality, setStockAmount } from '../../../../../src/components/index.js';
+import { HomeQuality, setStockAmount } from '../../../../../src/components/index.js';
 import type { Command } from '../../../../../src/core/commands/index.js';
 import type { Simulation } from '../../../../../src/index.js';
 import type { BuildOrderEntry } from '../../../../../src/systems/computer-player/build-order/order/entries.js';
@@ -144,6 +144,9 @@ function homePlaced(command: Command | undefined): boolean {
   return command?.kind === 'placeBuilding' && placedType(AI_CONTENT, command) === HOME_TYPE;
 }
 
+/** What a child costs a settlement as small as the test seats. */
+const CHILD_FOOD = 1;
+
 /** A seat of `women` with `perSettler` edible units a settler in its HQ. */
 function seatWithWomen(women: number, perSettler: number, content: ContentSet = aiContent()): Simulation {
   const sim = aiSim(1, content);
@@ -203,7 +206,7 @@ describe('the housing lane', () => {
 
   it('opens no home site while the store runs short of food and no staple source works', () => {
     const content = withFisher(huntingContent());
-    const sim = seatWithWomen(BASE_SLOTS, CHILD_FOOD_UNITS - 1, content);
+    const sim = seatWithWomen(BASE_SLOTS, CHILD_FOOD - 1, content);
     // The opening hunter alone does not feed the women past a short store.
     spawnMen(sim, 1, HUNTER);
     sim.step();
@@ -216,7 +219,7 @@ describe('the housing lane', () => {
     // A live iron node keeps the collector step before the lane unmet, as no man digs it.
     const order = buildOrderModule(oneLine([{ kind: 'collector', good: 'iron' }, HOUSING]));
     const content = bakingContent();
-    const sim = seatWithWomen(BASE_SLOTS, CHILD_FOOD_UNITS, content);
+    const sim = seatWithWomen(BASE_SLOTS, CHILD_FOOD, content);
     placeResources(sim, [RESOURCE_SPOTS.iron]);
     sim.enqueueSetup({
       kind: 'placeBuilding',
@@ -242,7 +245,7 @@ describe('the housing lane', () => {
           ),
         }),
       );
-      const sim = seatWithWomen(BASE_SLOTS, CHILD_FOOD_UNITS, toolTop);
+      const sim = seatWithWomen(BASE_SLOTS, CHILD_FOOD, toolTop);
       const place = (buildingType: number, x: number, y: number) =>
         sim.enqueueSetup({
           kind: 'placeBuilding',
@@ -268,7 +271,7 @@ describe('the housing lane', () => {
     /** A seat of one woman with its animal farm, wood for every upgrade in store, and `homes` built base
      *  homes, which hold her with the opening's free slots to spare. */
     function herdingSeat(homes: number, seatContent: ContentSet = content): Simulation {
-      const sim = seatWithWomen(1, CHILD_FOOD_UNITS, seatContent);
+      const sim = seatWithWomen(1, CHILD_FOOD, seatContent);
       const place = (buildingType: number, x: number, y: number) =>
         sim.enqueueSetup({
           kind: 'placeBuilding',

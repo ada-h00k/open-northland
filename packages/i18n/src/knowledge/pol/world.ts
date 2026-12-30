@@ -872,10 +872,6 @@ export const WORLD: ArticleGroup = {
                 'Zawód wymaga tyle razy więcej doświadczenia, a kurs w szkole trwa tyle razy dłużej.',
               ],
               [
-                'Jedzenie za dziecko',
-                'Ile jedzenia para zużywa na dziecko, u każdego gracza. Gra standardowa bierze {{family.childFood}}.',
-              ],
-              [
                 'Dorastanie dzieci',
                 'Niemowlę i dziecko dorastają tyle razy dłużej. Pokazywany wiek i tak dochodzi do tych samych lat.',
               ],

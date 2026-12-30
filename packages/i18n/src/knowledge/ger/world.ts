@@ -910,10 +910,6 @@ export const WORLD: ArticleGroup = {
                 'Ein Beruf braucht so viel Mal mehr Erfahrung, und ein Schulkurs dauert so viel Mal länger.',
               ],
               [
-                'Nahrung pro Kind',
-                'Wie viel Nahrung ein Paar für ein Kind ausgibt, bei jedem Spieler. Das Standardspiel nimmt {{family.childFood}}.',
-              ],
-              [
                 'Aufwachsen der Kinder',
                 'Ein Baby und ein Kind brauchen so viel Mal länger zum Aufwachsen. Das angezeigte Alter erreicht trotzdem dieselben Jahre.',
               ],

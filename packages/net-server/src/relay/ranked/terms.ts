@@ -35,7 +35,6 @@ const RANKED_RULES: Omit<SessionRules, 'peace'> = {
   populationLimit: null,
   learningSlowdown: null,
   productionCost: null,
-  childFood: null,
   childGrowth: null,
   aiLoot: null,
   playerLoot: null,

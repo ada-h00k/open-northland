@@ -42,7 +42,7 @@ export const PROBLEMS: ArticleGroup = {
           faq: [
             [
               'No children are being born',
-              'A couple needs a shared dwelling and {{family.childFood}} pieces of food in the larder. A message says what is missing: "No dwelling", "Dwelling unbuilt", "Living apart", "No food stock". "Husband away" means the husband is a Merchant, Scout, soldier or hero and does not come home. You can also order children with the "Daughters" and "Sons" counters in the [[article:assistant|Assistant]]. More: [[article:family|Family and Home]].',
+              'A couple needs a shared dwelling and food in the larder, {{childFood.tier1.food}} to {{childFood.tier5.food}} pieces depending on how many people you have. A message says what is missing: "No dwelling", "Dwelling unbuilt", "Living apart", "No food stock". "Husband away" means the husband is a Merchant, Scout, soldier or hero and does not come home. You can also order children with the "Daughters" and "Sons" counters in the [[article:assistant|Assistant]]. More: [[article:family|Family and Home]].',
             ],
             [
               'Hungry with a full store',

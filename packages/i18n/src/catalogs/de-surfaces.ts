@@ -304,10 +304,6 @@ export const deSurfaces = {
           detail: 'Vervielfacht die Waren, die jedes Werkstattrezept verbraucht.',
           factor: '×{factor}',
         },
-        childFood: {
-          label: 'Nahrung pro Kind',
-          detail: 'Wie viel Nahrung ein Paar für ein Kind aufwendet.',
-        },
         childGrowth: {
           label: 'Aufwachsen der Kinder',
           detail: 'Wie viel Mal länger ein Kind braucht, um erwachsen zu werden.',

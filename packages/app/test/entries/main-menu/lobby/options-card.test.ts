@@ -84,13 +84,12 @@ describe('lobbyOptionsCard', () => {
     expect(card.querySelector('.main-menu__advanced-summary')?.textContent).toContain(
       `${custom.needsRate.label}: 150%`,
     );
-    // The strips: a child's food by its units, the half childhood as the reader writes a fraction.
+    // The strips: the half childhood as the reader writes a fraction.
     const halfChildhood = formatMessage(custom.childGrowth.factor, { factor: formatNumber(0.5, 2) });
     stripChoice(
       custom.productionCost.label,
       formatMessage(custom.productionCost.factor, { factor: 3 }),
     )?.click();
-    stripChoice(custom.childFood.label, '4')?.click();
     stripChoice(custom.childGrowth.label, halfChildhood)?.click();
     document
       .querySelector<HTMLButtonElement>(`button[role="switch"][aria-label="${custom.aiLoot.label}"]`)
@@ -100,14 +99,13 @@ describe('lobbyOptionsCard', () => {
       ?.click();
     expect([
       held.custom.productionCost,
-      held.custom.childFood,
       held.custom.childGrowth,
       held.custom.aiLoot,
       held.custom.playerLoot,
-    ]).toEqual([3, 4, 50, false, false]);
+    ]).toEqual([3, 50, false, false]);
     // Past the summary's lines, the last one counts the rest and names them on hover.
     expect(card.querySelector<HTMLElement>('.main-menu__advanced-summary .is-count')?.dataset.tip).toContain(
-      `${custom.childGrowth.label}: ${halfChildhood}`,
+      `${custom.productionCost.label}: ${formatMessage(custom.productionCost.factor, { factor: 3 })}`,
     );
 
     windowButton(messages().mainMenu.lobby.presets.standard)?.click();

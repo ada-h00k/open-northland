@@ -410,10 +410,36 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'family',
       name: '家庭與住所',
-      lead: '生一個孩子需要{{family.childFood}}份食物。',
+      lead: '生孩子需要家中有存糧。你的人口越多，需要的食物越多。',
       blocks: [
         {
-          p: '之後父母一起待在家裡，時間見下表，父親這段時間不工作。同一住所裡可以有幾對夫妻同時生孩子。',
+          table: {
+            head: ['你的人口', '每個孩子的食物', '家裡有陶器時'],
+            rows: [
+              ['最多{{childFood.tier1.to}}', '{{childFood.tier1.food}}', '{{childFood.tier1.withCrockery}}'],
+              [
+                '{{childFood.tier2.from}}-{{childFood.tier2.to}}',
+                '{{childFood.tier2.food}}',
+                '{{childFood.tier2.withCrockery}}',
+              ],
+              [
+                '{{childFood.tier3.from}}-{{childFood.tier3.to}}',
+                '{{childFood.tier3.food}}',
+                '{{childFood.tier3.withCrockery}}',
+              ],
+              [
+                '{{childFood.tier4.from}}-{{childFood.tier4.to}}',
+                '{{childFood.tier4.food}}',
+                '{{childFood.tier4.withCrockery}}',
+              ],
+              ['{{childFood.tier5.from}}起', '{{childFood.tier5.food}}', '{{childFood.tier5.withCrockery}}'],
+            ],
+            num: [1, 2],
+            foot: '所有人都計入，包括孩子和士兵。家裡有[[good:crockery|陶器]]時，每個孩子還會用掉陶器的一次使用次數。',
+          },
+        },
+        {
+          p: '之後父母一起待在家裡，時間見下面的表，父親這段時間不工作。同一住所裡可以有幾對夫妻同時生孩子。',
         },
         {
           table: {
@@ -489,8 +515,8 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[good:crockery|陶器]]',
                 '1級民居',
-                '每次運糧算{{haul.crockeryDelivery}}份',
-                '{{home.crockeryDeliveries}}次運糧',
+                '每次運糧算{{haul.crockeryDelivery}}份，生孩子少用{{childFood.crockerySaving}}份食物',
+                '{{home.crockeryUses}}次運糧或生孩子',
                 '{{home.crockeryFetchBelow}}',
               ],
               [

@@ -1,6 +1,5 @@
 import type { DeepReadonly, World } from '../ecs/world.js';
 import { defineWorldSingleton } from '../ecs/world-singleton.js';
-import { CHILD_FOOD_UNITS } from './family.js';
 import { isValidPlayer } from './players/ownership.js';
 
 /** The percent a scaling rule plays the standard game at. */
@@ -16,8 +15,6 @@ export const MAX_BUILDING_COST_FACTOR = 10;
 export const MAX_WORK_SLOWDOWN_FACTOR = 5;
 export const MAX_LEARNING_SLOWDOWN_FACTOR = 10;
 export const MAX_PRODUCTION_COST_FACTOR = 3;
-export const MIN_CHILD_FOOD_UNITS = 1;
-export const MAX_CHILD_FOOD_UNITS = 5;
 /** The shortest childhood the growing-up rule takes, in percent of the standard. */
 export const MIN_CHILD_GROWTH_PCT = 50;
 export const MAX_CHILD_GROWTH_PCT = 300;
@@ -50,8 +47,6 @@ export interface CustomRuleValues {
   learningSlowdownFactor: number;
   /** What every input of a workshop recipe is multiplied by. */
   productionCostFactor: number;
-  /** The food units a couple spends on a child. */
-  childFoodUnits: number;
   /** How long a settler's childhood lasts, in percent of the standard. */
   childGrowthPct: number;
   /** Whether fallen people of the {@link aiSeats} drop their carried goods and gear. */
@@ -100,7 +95,6 @@ export const CUSTOM_RULE_BOUNDS: Readonly<Record<CustomRuleNumber, RuleBounds>> 
   populationLimit: { least: MIN_POPULATION_LIMIT, most: MAX_POPULATION_LIMIT },
   learningSlowdownFactor: { least: STANDARD_RULE_FACTOR, most: MAX_LEARNING_SLOWDOWN_FACTOR },
   productionCostFactor: { least: STANDARD_RULE_FACTOR, most: MAX_PRODUCTION_COST_FACTOR },
-  childFoodUnits: { least: MIN_CHILD_FOOD_UNITS, most: MAX_CHILD_FOOD_UNITS },
   childGrowthPct: { least: MIN_CHILD_GROWTH_PCT, most: MAX_CHILD_GROWTH_PCT },
 };
 
@@ -128,7 +122,6 @@ export function standardCustomRules(): CustomRuleValues {
     populationLimit: NO_POPULATION_LIMIT,
     learningSlowdownFactor: STANDARD_RULE_FACTOR,
     productionCostFactor: STANDARD_RULE_FACTOR,
-    childFoodUnits: CHILD_FOOD_UNITS,
     childGrowthPct: STANDARD_RULE_PCT,
     aiLoot: true,
     playerLoot: true,
@@ -226,11 +219,6 @@ export function learningSlowdownFactor(world: World): number {
 
 export function productionCostFactor(world: World): number {
   return customRules.read(world).productionCostFactor;
-}
-
-/** The food units a couple spends on a child, {@link CHILD_FOOD_UNITS} in the standard game. */
-export function childFoodUnits(world: World): number {
-  return customRules.read(world).childFoodUnits;
 }
 
 export function childGrowthPct(world: World): number {

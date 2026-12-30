@@ -1238,7 +1238,7 @@ export const plContent = {
     family: {
       title: 'Śluby i dzieci',
       summary:
-        'Para bierze ślub z pocałunkiem; żona znosi jedzenie do domu i rodzi dziecko. W drugim domu o dzieci starają się naraz dwie pary.',
+        'Para bierze ślub z pocałunkiem; żona znosi jedzenie do domu i rodzi dziecko. W drugim domu o dzieci starają się naraz dwie pary i zamiast jedzenia zużywają naczynia.',
     },
     'player-colours': {
       title: 'Kolory graczy 1-20',

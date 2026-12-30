@@ -1,6 +1,6 @@
 # Network protocol
 
-The wire contract between a game client and the relay server, version `PROTOCOL_VERSION = 104` in
+The wire contract between a game client and the relay server, version `PROTOCOL_VERSION = 105` in
 `packages/net-protocol`. A change one side of the current version could not honour (a message shape, or
 the value set of a validated field such as the fog mode ids) bumps the version; the relay refuses a
 `hello` that names another.
@@ -139,11 +139,10 @@ it with, and no chest, map or command hands one out; true and null keep them.
 The custom rules play the standard game at null: `aiDamage` and `playerDamage` (10 to 300 percent in steps of
 10), `buildingHitpoints`, `aiHitpoints` and `playerHitpoints` (10 to 500 percent in steps of 10), `needsRate`
 (10 to 300 percent in steps of 10), `buildingCost` (2, 3, 5 or 10), `workSlowdown` (2, 3 or 5),
-`learningSlowdown` (2, 3, 5 or 10), `productionCost` (2 or 3), `childFood` (1, 3, 4 or 5 food units),
-`childGrowth` (50, 75, 200 or 300 percent), `populationLimit` (a whole number from 1 to 9999), and
-`aiLoot` and `playerLoot` (false stops fallen people of the machine seats, or of every other seat, from
-dropping carried goods and gear). A percent of 100, a factor of 1, a child's standard 2 food units and
-enabled loot are the standard game and travel as null. Each
+`learningSlowdown` (2, 3, 5 or 10), `productionCost` (2 or 3), `childGrowth` (50, 75, 200 or 300 percent),
+`populationLimit` (a whole number from 1 to 9999), and `aiLoot` and `playerLoot` (false stops fallen people
+of the machine seats, or of every other seat, from dropping carried goods and gear). A percent of 100, a
+factor of 1 and enabled loot are the standard game and travel as null. Each
 client sets them in the sim's `CustomRules` before the map places its units. The AI rules cover the seats a
 computer or map AI controls now: a seat that changes hands, at a resumed save or a departed player's
 handover to the computer, takes the new side's damage and loot rule, and its units' pools are resized to the

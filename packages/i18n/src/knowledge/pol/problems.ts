@@ -42,7 +42,7 @@ export const PROBLEMS: ArticleGroup = {
           faq: [
             [
               'Nie rodzą się dzieci',
-              'Para potrzebuje wspólnego domu i {{family.childFood}} sztuk jedzenia w spiżarni. Komunikat mówi, czego brak: "Para bez domu", "Dom w budowie", "Osobne domy", "Brak jedzenia". "Mąż nie wraca" oznacza, że mąż jest Kupcem, Zwiadowcą, żołnierzem albo bohaterem i nie wraca do domu. Dzieci możesz też zamówić licznikami "Córki" i "Synowie" w [[article:assistant|Asystencie]]. Więcej: [[article:family|Rodzina i dom]].',
+              'Para potrzebuje wspólnego domu i jedzenia w spiżarni, od {{childFood.tier1.food}} do {{childFood.tier5.food}} sztuk zależnie od liczby twoich ludzi. Komunikat mówi, czego brak: "Para bez domu", "Dom w budowie", "Osobne domy", "Brak jedzenia". "Mąż nie wraca" oznacza, że mąż jest Kupcem, Zwiadowcą, żołnierzem albo bohaterem i nie wraca do domu. Dzieci możesz też zamówić licznikami "Córki" i "Synowie" w [[article:assistant|Asystencie]]. Więcej: [[article:family|Rodzina i dom]].',
             ],
             [
               'Głód przy pełnym magazynie',

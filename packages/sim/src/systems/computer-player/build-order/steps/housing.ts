@@ -1,7 +1,6 @@
 import { BUILDING_KIND, type BuildingType, type ContentSet } from '@open-northland/data';
 import {
   Building,
-  childFoodUnits,
   Female,
   type GoodsLine,
   UnderConstruction,
@@ -15,6 +14,7 @@ import { buildingTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/cont
 import { homeSettlers } from '../../../ai-shared/home-roster.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
+import { childFoodCost } from '../../../family/children/index.js';
 import { isAdultSettler } from '../../../family/eligibility.js';
 import { homeFamilyCapacity } from '../../../family/home-quality.js';
 import { buildingEnabled, houseBuildEnabled } from '../../../progression/index.js';
@@ -362,9 +362,9 @@ export function housingGate(
     if (world.has(e, Female) && isAdultSettler(world, e)) women++;
   }
   // Short while the store holds less than each woman's next child costs, since then its families cannot all
-  // stock a larder for it. Authored; a line a settler sat under it on magiczny_las from minute 20 to 50
-  // while children were born.
-  if (food < women * childFoodUnits(world) && !foodMadeCarriesWomen(world, ctx, player, owned))
+  // stock a larder for it, what crockery saves some of them left out. Authored; a line a settler sat under
+  // it on magiczny_las from minute 20 to 50 while children were born.
+  if (food < women * childFoodCost(world, player) && !foodMadeCarriesWomen(world, ctx, player, owned))
     return 'closed';
   if (seatFishes(world, ctx, player) || food >= settlers.length * FOOD_RICH_UNITS_PER_SETTLER) return 'early';
   return foodWorkshopBuilt(world, ctx, owned) ? 'inLine' : 'closed';

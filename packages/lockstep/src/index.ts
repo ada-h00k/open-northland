@@ -3,7 +3,6 @@ export { LOOPBACK_DELAY_TICKS, LoopbackTransport } from './loopback.js';
 export { ReplayDriver, type ReplayLogKind, type ReplaySource, ReplayTransport } from './replay.js';
 export {
   BUILDING_COST_FACTORS,
-  CHILD_FOOD_CHOICES,
   CHILD_GROWTH_PERCENTS,
   CUSTOM_RULE_CHOICES,
   CUSTOM_RULE_NAMES,
@@ -18,7 +17,6 @@ export {
   POPULATION_LIMIT_RANGE,
   PRODUCTION_COST_FACTORS,
   RULE_PERCENT_STEP,
-  STANDARD_CHILD_FOOD_UNITS,
   STANDARD_CUSTOM_RULES,
   WORK_SLOWDOWN_FACTORS,
 } from './session/custom-rules.js';

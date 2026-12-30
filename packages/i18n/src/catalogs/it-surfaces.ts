@@ -293,10 +293,6 @@ export const itSurfaces = {
           detail: 'Moltiplica le merci che consuma ogni ricetta di bottega.',
           factor: '×{factor}',
         },
-        childFood: {
-          label: 'Cibo per figlio',
-          detail: 'Quanto cibo una coppia spende per un figlio.',
-        },
         childGrowth: {
           label: 'Crescita dei bambini',
           detail: 'Quante volte più a lungo un bambino impiega a diventare adulto.',
