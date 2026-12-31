@@ -109,7 +109,6 @@ import {
   claimArmyFloor,
   garrisonArms,
   trainGarrison,
-  underAttack,
   upperReserve,
 } from './garrison.js';
 import { settlementGrantOrders } from './grants.js';
@@ -155,6 +154,8 @@ export {
   ROAD_CREW,
   roadCrewTarget,
 } from './road-crew.js';
+
+import { underAttack } from '../strategy/military.js';
 
 export { BUILDERS_PER_OPEN_SITE, CORE_BUILDERS, STALLED_BUILDER_CAP } from './staffing.js';
 export { LATE_GAME_CIVILIANS, SUPPLY_CARRIER_GOODS_BY_BUILDING_ID } from './staffing-plan.js';

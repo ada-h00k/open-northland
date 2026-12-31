@@ -29,6 +29,7 @@ import { goodsSearchLimitAt } from '../../signposts/reach.js';
 import { entityNode } from '../../spatial/nodes.js';
 import { keepsStorePriority, stockCapacity } from '../../stores/index.js';
 import { seatBarracksOf } from '../base.js';
+import { underAttack } from '../strategy/military.js';
 
 /** The misc goods the seat grants its soldiers through the assistant, one slot each as a store holds a
  *  unit. Owner ruling: food, the healing goods, every amulet, the battle draughts, the poison and the thrown
@@ -71,7 +72,8 @@ export function soldierOutfitGoods(ctx: SystemContext): number[] {
  * The commands putting the seat's soldier outfit on the assistant until it is there: each outfit good kept
  * for soldiers alone and granted, the limit before the grant so no civilian or worker is dressed in the
  * tick between. The same hand-out a player switches on; the assistant's own pass then dresses the seat's
- * fighters wherever they stand.
+ * fighters wherever they stand. While it is raided ({@link underAttack}) the seat switches it off: up to half
+ * of an army was seen out for draughts, food and shoes while the rest fought.
  */
 export function outfitGrantOrders(world: World, ctx: SystemContext, player: number): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
@@ -81,13 +83,14 @@ export function outfitGrantOrders(world: World, ctx: SystemContext, player: numb
   const granted = assistantGrantedGoods(world, player);
   // One unit a man, food included; a hand that played the seat before may have left it at two.
   const pairs = assistantPairGrants(world, player);
+  const enabled = !underAttack(world, player);
   for (const goodType of soldierOutfitGoods(ctx)) {
     const soldiersAlone =
       fromCivilians.includes(goodType) && fromWorkers.includes(goodType) && !fromSoldiers.includes(goodType);
     if (!soldiersAlone)
       commands.push({ kind: 'setAssistantGrantAudience', player, goodType, groups: ['soldiers'] });
-    if (!granted.includes(goodType) || pairs.includes(goodType))
-      commands.push({ kind: 'setAssistantGrant', player, goodType, enabled: true, units: 1 });
+    if (granted.includes(goodType) !== enabled || pairs.includes(goodType))
+      commands.push({ kind: 'setAssistantGrant', player, goodType, enabled, units: 1 });
   }
   return commands;
 }

@@ -28,6 +28,7 @@ import { computerProfileOf } from '../../../difficulty.js';
 import { minutesToTicks } from '../../../game-phase.js';
 import { landOfPoint } from '../../../sea-route.js';
 import { fedForSea, freeShips, otherShore, SHIP_SAIL_TIMEOUT_TICKS } from '../../../sea-ships.js';
+import { underAttack } from '../../../strategy/military.js';
 import {
   LANDING_FLEET_MIN_SHIPS,
   landingFewestShips,
@@ -36,7 +37,6 @@ import {
   plannedFleetShips,
   SOLDIERS_PER_SHIP,
 } from '../../../workforce/craft-fleet.js';
-import { underAttack } from '../../../workforce/garrison.js';
 import { ownArmyPoints } from '../../enemy-strength.js';
 import { marchOrders } from '../../muster.js';
 import { unitPoints } from '../../points.js';

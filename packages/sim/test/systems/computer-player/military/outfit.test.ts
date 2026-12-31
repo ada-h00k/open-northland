@@ -2,7 +2,10 @@ import { EQUIP_GOODS } from '@open-northland/content/catalog/ids/economy/goods';
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  AiControl,
   addPerson,
+  ComputerStrategy,
+  computerModuleEnables,
   Equipment,
   type EquipmentSlot,
   MISC_EQUIP_SLOTS,
@@ -338,5 +341,53 @@ describe('outfitGrantOrders - every shipped good for a soldier', () => {
     sim.step();
     expect(outfitGrantOrders(sim.world, ctxOf(sim), SEAT)).toEqual([]);
     expect(settlementGrantOrders(sim.world, ctxOf(sim), SEAT)).toEqual([]);
+
+    // While the seat is raided its fighters go for nothing, and the rest of it goes on.
+    const publish = (): void => {
+      for (const c of outfitGrantOrders(sim.world, ctxOf(sim), SEAT)) sim.enqueueSetup(c);
+      for (const c of settlementGrantOrders(sim.world, ctxOf(sim), SEAT)) sim.enqueueSetup(c);
+      sim.step();
+    };
+    const handedToFighters = () => {
+      const kept = sim.assistantWithheldGrants(SEAT).soldiers;
+      return sim
+        .assistantGrants(SEAT)
+        .filter((good) => !kept.includes(good))
+        .map((good) => ids.get(good));
+    };
+    const usual = handedToFighters();
+    expect(usual).toContain('shoes');
+    const carrier = sim.world.create();
+    // The seat's orders are published by hand here, so its own computer player stays off.
+    sim.world.add(carrier, AiControl, {
+      player: SEAT,
+      computerEnabled: false,
+      modules: computerModuleEnables(),
+      mapAiEnabled: false,
+      difficulty: 'hard',
+    });
+    sim.world.add(carrier, ComputerStrategy, {
+      economy: { archetype: 'standard', sides: [], evidence: [], decidedAt: 0 },
+      military: {
+        posture: 'defend',
+        evidence: ['underAttack'],
+        ownPoints: 0,
+        targetOwner: null,
+        targetPoints: null,
+        strongestPoints: null,
+        threatInTicks: null,
+        plan: 'balanced',
+        decidedAt: 0,
+        challenger: null,
+      },
+    });
+    publish();
+    expect(handedToFighters().sort()).toEqual(
+      ['parchment', 'tool_iron', 'tool_wooden'].filter((id) => usual.includes(id)),
+    );
+    expect(sim.assistantGrants(SEAT).map((good) => ids.get(good))).toContain('mead');
+    sim.world.remove(carrier, ComputerStrategy);
+    publish();
+    expect(handedToFighters()).toEqual(usual);
   });
 });

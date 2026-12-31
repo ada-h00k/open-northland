@@ -491,6 +491,19 @@ describe('ai defence - the sortie', () => {
     expect(plan().available).toHaveLength(band.length - 2);
   });
 
+  it('calls all men in for an army at the town, where the army belongs in an area to hold too', () => {
+    const sim = aiSim();
+    place(sim, BARRACKS_TYPE, BARRACKS);
+    const hq = place(sim, HQ_TYPE, SEAT_HQ);
+    spawn(sim, 12, { x: BARRACKS.x, y: BARRACKS.y + 6 }, SPEARMAN);
+    const at = nodeOf(sim, standOff(sim, hq, watchOf(sim), SPEARMAN));
+    spawn(sim, 9, { x: at.x, y: at.y + 2 }, SPEARMAN, FOE);
+    reviewedSeat(sim, ['holdAimed'], null);
+    const plan = planSettlementDefence(sim.world, ctxOf(sim), terrainOf(sim), SEAT, true);
+    expect(plan.armies).toHaveLength(1);
+    expect(attackMoves(plan.commands)).toEqual([]);
+  });
+
   it('answers a few raiders with a few men, a larger band with as many as meet an early wave', () => {
     const ARMY = 40;
     const FEW = 6;
@@ -516,12 +529,12 @@ describe('ai defence - the sortie', () => {
     const hq = place(sim, HQ_TYPE, SEAT_HQ);
     outmatchedSeat(sim);
     const at = nodeOf(sim, standOff(sim, hq, watchOf(sim), SPEARMAN));
-    spawn(sim, 7, { x: at.x, y: at.y + 2 }, SPEARMAN, FOE);
+    spawn(sim, 4, { x: at.x, y: at.y + 2 }, SPEARMAN, FOE);
     const answer = () =>
       attackMoves(planSettlementDefence(sim.world, ctxOf(sim), terrainOf(sim), SEAT, true).commands).length;
-    spawn(sim, 6, { x: BARRACKS.x, y: BARRACKS.y + 6 }, SPEARMAN);
+    spawn(sim, 3, { x: BARRACKS.x, y: BARRACKS.y + 6 }, SPEARMAN);
     expect(answer()).toBe(0);
-    spawn(sim, 6, { x: BARRACKS.x, y: BARRACKS.y + 10 }, SPEARMAN);
+    spawn(sim, 9, { x: BARRACKS.x, y: BARRACKS.y + 10 }, SPEARMAN);
     expect(answer()).toBe(12);
   });
 

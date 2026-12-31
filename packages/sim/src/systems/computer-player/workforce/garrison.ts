@@ -3,10 +3,8 @@ import {
   AssistantRecruit,
   type AssistantRecruitIntent,
   AssistantWeaponVetoes,
-  aiControlEntity,
   Building,
   Carrying,
-  ComputerStrategy,
   computerModuleRuns,
   Equipment,
   Female,
@@ -49,7 +47,7 @@ import { isFitSoldier, NO_ARMOUR_WAIT } from '../military/fit.js';
 import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
 import { type ReachableStockUnits, seatArmsStock } from '../military/outfit.js';
 import { isLiveFighter } from '../military/points.js';
-import { militaryOrdersOf } from '../strategy/military.js';
+import { militaryOrdersOf, underAttack } from '../strategy/military.js';
 import { type FieldClass, type NationLean, seatNationLean } from '../strategy/nation-lean.js';
 import { COLLECTED_GOOD_IDS, fedAhead } from './collectors/index.js';
 import { productsOf } from './craft-goods.js';
@@ -141,13 +139,6 @@ export function callsWorkers(world: World, ctx: SystemContext, player: number): 
  *  soldiers turned builders are not drafted straight back). */
 function floorWaits(world: World, ctx: SystemContext, player: number): boolean {
   return !underAttack(world, player) && beforeDeadlineLead(world, ctx, player, ARMY_FLOOR_LEAD_TICKS);
-}
-
-/** Whether the seat's last posture review found a raid on its settlement. */
-export function underAttack(world: World, player: number): boolean {
-  const carrier = aiControlEntity(world, player);
-  const military = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy)?.military;
-  return military?.posture === 'defend' && military.evidence.includes('underAttack');
 }
 
 const NO_INPUTS: ReadonlySet<number> = new Set();

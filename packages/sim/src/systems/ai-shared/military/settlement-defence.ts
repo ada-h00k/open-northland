@@ -45,12 +45,12 @@ import {
   mannedTowers,
   mobileGarrisonOrders,
   NO_ENEMY_GROUND,
-  outmatches,
   raidersOffEnemyGround,
   raidOnTheSettlement,
   seatRaiders,
   seatVehicleThreats,
   sortieOrders,
+  takeWholeArmy,
   towerPostOrders,
 } from './defence/index.js';
 import {
@@ -82,7 +82,7 @@ export interface SettlementDefence {
   readonly intruders: IntruderAnswers;
   /** Where the seat's home army does not go; none for a seat the map AI defends. */
   readonly enemyGround: EnemyGround;
-  /** The armies that come at the town of a seat a computer player defends and outmatch it ({@link outmatches}), the
+  /** The armies that come at the town of a seat a computer player defends and take all of its men ({@link takeWholeArmy}), the
    *  largest first. While there is one, its men get no sortie here: the military module calls them in under the
    *  towers (`computer-player/military/tactics/home-battle.ts`). */
   readonly armies: readonly EnemyArmy[];
@@ -193,11 +193,8 @@ function deriveSettlementDefence(
   const guarded = autonomous ? computerGuard(world, ctx, terrain, player, owned, answerable) : owned;
   const raid = raidOnTheSettlement(world, ctx, terrain, guarded, answerable);
   const coming = computerSeat ? armiesComing(world, ctx, terrain, player, owned, offGround) : [];
-  // A seat whose army belongs at the ground it holds answers with its party, whatever comes.
   const armies =
-    !holdsGround &&
-    coming.length > 0 &&
-    outmatches(world, ctx, coming, homeFighters(world, ctx, player, marching))
+    coming.length > 0 && takeWholeArmy(world, ctx, coming, homeFighters(world, ctx, player, marching))
       ? coming
       : [];
   const threat = autonomous

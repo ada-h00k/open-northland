@@ -3,6 +3,7 @@ import {
   AiControl,
   Building,
   computerModuleEnables,
+  EquipOrder,
   Owner,
   Settler,
 } from '../../../../../src/components/index.js';
@@ -116,7 +117,7 @@ function sent(commands: readonly PlayerCommand[]): { striking: Entity[]; gatheri
   return { striking, gathering };
 }
 
-describe('an army that outmatches a hard seat', () => {
+describe('an army at the town of a hard seat', () => {
   it('finds men scattered over the town called together, none of them sent at it', () => {
     const sim = seatSim();
     const near = spawn(sim, 5, { x: 30, y: 60 });
@@ -150,10 +151,39 @@ describe('an army that outmatches a hard seat', () => {
     expect(sent(battle?.commands ?? []).striking.sort((a, b) => a - b)).toEqual(band);
   });
 
-  it('is left to the common answer to a raid while the seat can meet it', () => {
+  it('takes all of the seat while it is a match for it, and is left to the common answer to a raid once far weaker', () => {
+    const answers = (own: number) => {
+      const sim = seatSim();
+      spawn(sim, own, { x: 34, y: 56 });
+      spawn(sim, 7, GATE, FOE);
+      return decide(sim)?.men.size ?? null;
+    };
+    expect(answers(14)).toBe(14);
+    expect(answers(24)).toBeNull();
+  });
+
+  it('calls in the men out for shoes, and not those out for arms', () => {
     const sim = seatSim();
-    spawn(sim, 14, { x: 34, y: 56 });
-    spawn(sim, 14, GATE, FOE);
-    expect(decide(sim)).toBeNull();
+    spawn(sim, 8, { x: 30, y: 60 });
+    const [shoes, arms] = spawn(sim, 2, { x: 30, y: 12 });
+    if (shoes === undefined || arms === undefined) throw new Error('setup: nobody spawned');
+    for (const [e, group] of [
+      [shoes, 'boots'],
+      [arms, 'armor'],
+    ] as const) {
+      sim.world.add(e, EquipOrder, {
+        group,
+        slot: 0,
+        goodType: null,
+        returnTo: null,
+        stage: 'acquire',
+        issuer: 'assistant-grant',
+        queued: [],
+      });
+    }
+    spawn(sim, 18, GATE, FOE);
+    const { gathering } = sent(decide(sim)?.commands ?? []);
+    expect(gathering).toContain(shoes);
+    expect(gathering).not.toContain(arms);
   });
 });

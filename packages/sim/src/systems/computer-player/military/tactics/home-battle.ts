@@ -222,6 +222,13 @@ function headsFor(world: World, terrain: TerrainGraph, e: Entity, enemy: HalfCel
   return hexDistanceBetween(terrain.xOf(node), terrain.yOf(node), enemy.hx, enemy.hy) <= AT_ENEMY_NODES;
 }
 
+/** Whether `e` is out for a weapon or armour, which a call to the battle waits for; one out for anything else drops
+ *  it. */
+function fetchesArms(world: World, e: Entity): boolean {
+  const group = world.tryGet(e, EquipOrder)?.group;
+  return group === 'weapon' || group === 'armor';
+}
+
 /** How far past the ring round the ground a man still counts as at it, in Manhattan nodes (authored): the ground
  *  shifts a little as the men come in, and nobody is sent after it step by step. */
 const GROUND_SLACK_NODES = 12;
@@ -246,7 +253,7 @@ function holdOrders(
     const at = entityNode(world, terrain, e);
     const { hx, hy } = nodeOf(terrain, at);
     const ready = stanceOrder(world, e, MILITARY_MODE.ATTACK);
-    if (world.has(e, EquipOrder) || manhattan(terrain, at, rally.door) <= close) {
+    if (fetchesArms(world, e) || manhattan(terrain, at, rally.door) <= close) {
       commands.push(...ready);
       continue;
     }
@@ -270,6 +277,6 @@ function strikeOrders(
   target: NodeId,
 ): PlayerCommand[] {
   const enemy = nodeOf(terrain, target);
-  const going = men.filter((e) => !world.has(e, EquipOrder) && !headsFor(world, terrain, e, enemy));
+  const going = men.filter((e) => !fetchesArms(world, e) && !headsFor(world, terrain, e, enemy));
   return asGroupOrder(marchOrders(world, terrain, going, target));
 }

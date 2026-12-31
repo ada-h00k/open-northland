@@ -20,9 +20,9 @@ const ARMY_MIN_MEN = LIGHT_RAID_MEN + 1;
  *  the band a house watches, about half a minute's walk past it. */
 const ARMY_COMING_NODES = 60;
 
-/** Under what {@link standing}, in permille, of a seat's men the armies outmatch them (authored, played against
- *  600): a fight in the open that costs the seat every man leaves nearly half of theirs. */
-const OUTMATCHED_UNDER = 800;
+/** Under what {@link standing}, in permille, of a seat's men the armies take all of them (authored): three times
+ *  their strength. Owner ruling: the whole army answers an army, and falls back while it gathers. */
+const WHOLE_ARMY_UNDER = 9000;
 
 /** One body of enemy fighters. */
 export type EnemyArmy = Body<Raider>;
@@ -59,9 +59,9 @@ function nearestOf(spots: readonly HalfCellNode[], at: HalfCellNode): number {
   return spots.reduce((nearest, spot) => Math.min(nearest, hexDistance(spot, at)), Number.POSITIVE_INFINITY);
 }
 
-/** Whether the `armies` together outmatch the seat's `men` in the open, its tower crews counted as men like the
- *  others. */
-export function outmatches(
+/** Whether the `armies` together are a match for the seat's `men` that takes them all, its tower crews counted as men
+ *  like the others. */
+export function takeWholeArmy(
   world: World,
   ctx: SystemContext,
   armies: readonly EnemyArmy[],
@@ -76,5 +76,5 @@ export function outmatches(
       ),
     ),
   );
-  return standing(strengthOf(world, ctx, men), theirs, 0) < OUTMATCHED_UNDER;
+  return standing(strengthOf(world, ctx, men), theirs, 0) < WHOLE_ARMY_UNDER;
 }

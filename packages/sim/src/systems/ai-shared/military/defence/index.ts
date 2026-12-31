@@ -3,7 +3,7 @@
 
 export { alarmOrders, LIGHT_RAID_MEN } from './alarm.js';
 export { unitDanger } from './danger.js';
-export { armiesComing, type EnemyArmy, outmatches } from './enemy-army.js';
+export { armiesComing, type EnemyArmy, takeWholeArmy } from './enemy-army.js';
 export {
   answerableRaid,
   type EnemyGround,
