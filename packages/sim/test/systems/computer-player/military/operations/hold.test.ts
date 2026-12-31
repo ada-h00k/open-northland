@@ -8,6 +8,8 @@ import {
   ComputerStrategy,
   computerModuleEnables,
   createMissionState,
+  EquipOrder,
+  Fleeing,
   MapAiState,
   type MilitaryPlan,
   type MilitaryPosture,
@@ -310,6 +312,44 @@ describe('hold operations', () => {
       for (let tick = LOOK; holds(sim).length === 0; tick += DECISION) decide(sim, tick);
       expect(onlyHold(sim).members).toHaveLength(ARMY);
     }
+  });
+
+  it('goes in against any odds once a rival is near his win', () => {
+    const { sim } = holdWorld();
+    rivalPaid(sim, CHECKS - 1);
+    campedHold(sim, () => band(sim, 3 * ARMY, AT_CENTRE, FOE));
+    expect(onlyHold(sim).state).toBe('acting');
+    decide(sim, AT_CAMP + DECISION);
+    expect(onlyHold(sim).state).toBe('acting');
+  });
+
+  it('strikes with half its army at once when a rival may win in minutes, the men out for gear called along', () => {
+    /** Rewards left to the rival: past the last call, but not the last of them. */
+    const LEFT = 3;
+    const bodies = (paid: number, errand: 'gear' | 'fight') => {
+      const { sim, door } = holdWorld();
+      rivalPaid(sim, paid);
+      const away = band(sim, 2 * ARMY, { x: door.x, y: door.y + 10 });
+      for (const e of away) {
+        if (errand === 'fight') sim.world.add(e, Fleeing, {});
+        else
+          sim.world.add(e, EquipOrder, {
+            group: 'armor',
+            slot: 0,
+            goodType: null,
+            returnTo: null,
+            stage: 'acquire',
+            issuer: 'assistant-grant',
+            queued: [],
+          });
+      }
+      decide(sim, LOOK);
+      return holds(sim).map((hold) => hold.members.length);
+    };
+    expect(bodies(CHECKS - LEFT, 'fight')).toEqual([]);
+    expect(bodies(CHECKS - LEFT, 'gear')).toEqual([3 * ARMY]);
+    // The next reward may be his last: whoever is at hand goes.
+    expect(bodies(CHECKS - 1, 'fight')).toEqual([ARMY]);
   });
 
   it('weighs a guardian starting in the area with his whole army, and never as a threat to the home', () => {

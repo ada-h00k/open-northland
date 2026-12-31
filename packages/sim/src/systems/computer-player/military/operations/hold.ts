@@ -17,6 +17,7 @@ import { holdAreaOf } from '../../../ai-shared/hold-ground.js';
 import { joinsBand, onErrand } from '../../../ai-shared/military/errand.js';
 import { seatPlaysForGround } from '../../../ai-shared/military/settlement-defence.js';
 import { stanceOrder } from '../../../ai-shared/military/stance.js';
+import { towerPostFor } from '../../../conflict/tower-post.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
 import { isTravelling } from '../../../movement/nav-state.js';
 import { MILITARY_MODE } from '../../../readviews/index.js';
@@ -118,8 +119,6 @@ const PERCENT = 100;
 
 /** How hard the seat goes for the area by how near a rival may be to winning. */
 interface HoldStage {
-  /** From this share, in percent, of the rewards a win takes paid to rivals. */
-  readonly fromPct: number;
   /** The share of the defence believed at the area a band sets out with, and is reinforced to. */
   readonly edge: Share;
   /** A band turns back once the believed defence reaches this share of its points; null for never. */
@@ -128,20 +127,31 @@ interface HoldStage {
   readonly homeFloor: number;
   /** Whether every spare man goes, whatever part of them the seat's plan would send. */
   readonly everyone: boolean;
+  /** The least part of its army, in percent, that goes in as one, and that follows a band as one. */
+  readonly body: { readonly goesInPct: number; readonly followsPct: number } | null;
 }
+
+/** A stage and the share, in percent, of the rewards a win takes paid to rivals it starts from. */
+interface StageFrom extends HoldStage {
+  readonly fromPct: number;
+}
+
+/** The edge of a band that weighs nothing: any band has it. */
+const ANY_ODDS: Share = { num: 0, den: 1 };
 
 /** Owner ruling: the closer a rival is to winning the harder the seat goes for him, and a near win is the
  *  one thing worth the whole army, home floor included. Early a band goes in only where it clearly wins:
- *  with seven rivals striking at even odds nobody held the area for the five minutes a reward takes. Even
- *  the last stage asks for three quarters of the defence, since a handful sent at a fortified band dies on
- *  its way in. The last stage that applies counts. */
-const HOLD_STAGES: readonly [HoldStage, ...HoldStage[]] = [
+ *  with seven rivals striking at even odds nobody held the area for the five minutes a reward takes. The last
+ *  stage that applies counts, and past them all {@link LAST_CALL}: there waiting for better odds loses the
+ *  match, so the army goes in whatever stands there. */
+const HOLD_STAGES: readonly [StageFrom, ...StageFrom[]] = [
   {
     fromPct: 0,
     edge: { num: 3, den: 2 },
     outmatched: { num: 3, den: 2 },
     homeFloor: HOLD_HOME_FLOOR_MEN,
     everyone: false,
+    body: null,
   },
   {
     fromPct: 40,
@@ -149,6 +159,7 @@ const HOLD_STAGES: readonly [HoldStage, ...HoldStage[]] = [
     outmatched: { num: 7, den: 4 },
     homeFloor: HOLD_HOME_FLOOR_MEN,
     everyone: false,
+    body: null,
   },
   {
     fromPct: 60,
@@ -156,9 +167,24 @@ const HOLD_STAGES: readonly [HoldStage, ...HoldStage[]] = [
     outmatched: { num: 5, den: 2 },
     homeFloor: HOLD_HOME_FLOOR_MEN,
     everyone: true,
+    body: null,
   },
-  { fromPct: 80, edge: { num: 3, den: 4 }, outmatched: null, homeFloor: 0, everyone: true },
 ];
+
+/** The stage of a rival who may win within {@link LAST_CALL_TICKS}, whatever share of the rewards that is. The
+ *  seat strikes with at least half of its army at once: bands of a dozen out of armies of 40 to 130 went in one
+ *  after another and never moved a strong holder (observed). */
+const LAST_CALL: HoldStage = {
+  edge: ANY_ODDS,
+  outmatched: null,
+  homeFloor: 0,
+  everyone: true,
+  body: { goesInPct: 50, followsPct: 20 },
+};
+/** {@link LAST_CALL} once the next reward may be his last: whoever is at hand goes. */
+const LAST_REWARD: HoldStage = { ...LAST_CALL, body: { goesInPct: 0, followsPct: 0 } };
+/** Time for two such attacks: the men gather, walk and fight, and the next body after them. */
+const LAST_CALL_TICKS = 20 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
 
 /** Whether a rival has been paid for the area already: whoever the map set to guard it no longer keeps
  *  people out. */
@@ -169,9 +195,13 @@ function rivalsPaid({ world, ctx, seat }: OperationEnv): boolean {
 function stageOf(env: OperationEnv): HoldStage {
   const race = holdRaceOf(env.world, env.ctx, env.seat);
   const rivals = race?.rivals ?? 0;
-  let stage = HOLD_STAGES[0];
+  let stage: HoldStage = HOLD_STAGES[0];
   for (const next of HOLD_STAGES)
     if (race !== null && rivals * PERCENT >= race.reward.checks * next.fromPct) stage = next;
+  if (race !== null && rivals > 0) {
+    const left = race.reward.checks - rivals;
+    if (left * race.reward.everyTicks <= LAST_CALL_TICKS) stage = left <= 1 ? LAST_REWARD : LAST_CALL;
+  }
   const { strikeEdge, sits } = seatNationLean(env.world, env.ctx, env.seat).hold;
   return {
     ...stage,
@@ -180,19 +210,34 @@ function stageOf(env: OperationEnv): HoldStage {
   };
 }
 
+/** Whether a rival may win within {@link LAST_CALL_TICKS} the area the seat plays for, so every man with a weapon
+ *  counts, dressed or not. */
+export function lastCall(env: OperationEnv): boolean {
+  return env.orders.hold !== null && stageOf(env).body !== null;
+}
+
+/** `pct` percent of the seat's living fighters off its towers, and no fewer than `least`. */
+function bodyOf({ world, ctx, seat }: OperationEnv, pct: number, least: number): number {
+  const field = ownedFightersOf(world, ctx.content, seat).filter(
+    (e) => isLiveFighter(world, e) && towerPostFor(world, ctx, e) === null,
+  );
+  return Math.max(least, Math.floor((field.length * pct) / PERCENT));
+}
+
 /** The free men on the door's land who may join a band ({@link joinsBand}), strongest first, then by id, less
  *  what the stage's floor, or the part of the army its level keeps at home, still wants once the seat's other
  *  soldiers at home are counted: the archers on its towers, the men out for gear and those answering a raid guard
- *  it as well. No level keeps a part back at a stage that sends `everyone`. */
+ *  it as well. No level keeps a part back at a stage that sends `everyone`, and one that strikes as one `body`
+ *  calls the men out for gear along. */
 function spareMen(
   env: OperationEnv,
   free: readonly Entity[],
-  { homeFloor, everyone }: Pick<HoldStage, 'homeFloor' | 'everyone'>,
+  { homeFloor, everyone, body }: Pick<HoldStage, 'homeFloor' | 'everyone' | 'body'>,
 ): Entity[] {
   const { world, ctx, terrain, seat } = env;
   const land = terrain.componentOf(env.home);
   const ready = free.filter(
-    (e) => joinsBand(world, e) && terrain.componentOf(entityNode(world, terrain, e)) === land,
+    (e) => joinsBand(world, e, body !== null) && terrain.componentOf(entityNode(world, terrain, e)) === land,
   );
   const army = ownedFightersOf(world, ctx.content, seat).filter((e) => isLiveFighter(world, e)).length;
   const staying = army - operationMembersOf(world, seat).size - ready.length;
@@ -238,14 +283,15 @@ function reinforceAndJudge(env: OperationEnv, op: HoldOperation, free: Entity[])
   if (area === null || area.point.hx !== op.target.hx || area.point.hy !== op.target.hy)
     return ends('targetLost');
   const stage = stageOf(env);
-  const { edge, outmatched } = stage;
+  const { edge, outmatched, body } = stage;
   const defence = believedAreaDefence(env.world, env.ctx, env.seat, area, rivalsPaid(env));
   let points =
     bandPoints(env, op.members) + fortPoints(env) + friendPointsIn(env.world, env.ctx, env.seat, area);
   const spare = spareMen(env, free, stage);
   const wanting = !reaches(points, defence, edge);
   const tips = wanting && reaches(points + bandPoints(env, spare), defence, edge);
-  if (spare.length > 0 && (tips || spare.length >= REINFORCE_MEN)) {
+  const least = body === null ? REINFORCE_MEN : bodyOf(env, body.followsPct, REINFORCE_MEN);
+  if (spare.length > 0 && (tips || spare.length >= least)) {
     const added = wanting ? draft(env, spare, points, defence, REINFORCE_MEN, edge) : spare;
     reinforceBand(op, free, added);
     points += bandPoints(env, added);
@@ -254,7 +300,9 @@ function reinforceAndJudge(env: OperationEnv, op: HoldOperation, free: Entity[])
   const beaten = outmatched !== null && faced > 0 && reaches(faced, points, outmatched);
   return {
     reason: beaten ? 'outmatched' : null,
-    strongEnough: reaches(points, defence, edge),
+    strongEnough:
+      reaches(points, defence, edge) &&
+      (body === null || op.members.length >= bodyOf(env, body.goesInPct, HOLD_BODY_MEN)),
     defence,
   };
 }
@@ -287,8 +335,8 @@ function step(env: OperationEnv, op: HoldOperation, free: Entity[]): readonly Pl
       // Too few left to take anything, while the band keeps the next one from forming.
       if (op.members.length < HOLD_SURE_MEN) return withdraw(env, op, 'losses');
       const peace = tick < seatPeaceEndTick(world, env.seat);
-      const formed = staged(world, op) || tick - op.since >= HOLD_MARCH_TIMEOUT_TICKS;
-      if (!peace && formed && judged.strongEnough) {
+      const waited = tick - op.since >= HOLD_MARCH_TIMEOUT_TICKS;
+      if (!peace && (waited || staged(world, op)) && (judged.strongEnough || (waited && lastCall(env)))) {
         const post = postOf(terrain, areaOf(op), terrain.componentOf(env.home));
         if (post === null) return withdraw(env, op, 'targetLost');
         op.post = post;
@@ -485,9 +533,10 @@ function seesEnemyAt({ world, ctx, seat }: OperationEnv, area: IntentArea): bool
  * men ({@link spareMen}), the plan's share and more until the band reaches its stage's edge over the defence
  * believed there, looked for on every {@link HOLD_LOOK_EVERY_DECISIONS}th decision. A band short of the edge
  * goes too where its nation camps early, to wait before the area until the men who follow make it up. None
- * with fewer than {@link HOLD_BODY_MEN}, {@link HOLD_SURE_MEN} that far outweigh the defence, or
- * up to {@link HOLD_BLIND_MEN} against an unknown guard, as its level minds him. A friend who holds the area is joined there: his reward
- * wins for both, and so does the seat's own.
+ * with fewer than {@link HOLD_BODY_MEN}, {@link HOLD_SURE_MEN} that far outweigh the defence, or up to
+ * {@link HOLD_BLIND_MEN} against an unknown guard, as its level minds him, nor at the {@link LAST_CALL} with
+ * less than its body of the army. A friend who holds the area is joined there: his reward wins for both, and so
+ * does the seat's own.
  */
 function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const { world, ctx, terrain, seat, home, orders } = env;
@@ -499,7 +548,7 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const area = holdAreaOf(world, ctx, seat);
   if (area === null) return null;
   const stage = stageOf(env);
-  const { edge, everyone } = stage;
+  const { edge, everyone, body } = stage;
   const spare = spareMen(env, free, stage);
   if (spare.length < HOLD_SURE_MEN) return null;
   const paid = rivalsPaid(env);
@@ -508,7 +557,14 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const sure = reaches(bandPoints(env, spare), defence, SURE_EDGE);
   // Against a guard it knows nothing of, a level that makes light of men it did not see goes with fewer.
   const blindMen = HOLD_BODY_MEN + shareOf(HOLD_BLIND_MEN - HOLD_BODY_MEN, watch.unseenShare);
-  const least = blind ? blindMen : sure ? HOLD_SURE_MEN : HOLD_BODY_MEN;
+  const least =
+    body !== null
+      ? bodyOf(env, body.goesInPct, HOLD_BODY_MEN)
+      : blind
+        ? blindMen
+        : sure
+          ? HOLD_SURE_MEN
+          : HOLD_BODY_MEN;
   if (spare.length < least) return null;
   const post = postOf(terrain, area, terrain.componentOf(home));
   if (post === null) return null;

@@ -15,9 +15,10 @@ import { computerProfileOf } from '../difficulty.js';
 import type { ComputerModule } from '../index.js';
 import { militaryOrdersOf } from '../strategy/military.js';
 import { coinDrillOrders, coinPriorityOrders } from './coin-drill.js';
-import { armourWaiters, isFitSoldier } from './fit.js';
+import { armourWaiters, isFitSoldier, NO_ARMOUR_WAIT } from './fit.js';
 import { marchingWave } from './march/index.js';
 import { armyDoorOf, armyStandOf, recallStands, runOffensive } from './offensive.js';
+import { lastCall } from './operations/hold.js';
 import { runOperations } from './operations/index.js';
 import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders, towerFireOrders } from './outfit.js';
 import { rallyOrders } from './rally-stand.js';
@@ -113,8 +114,12 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     wave?.catapults ?? NONE_MARCHING,
     raid,
   );
+  const env =
+    home === null
+      ? null
+      : { world, ctx, terrain, seat: player, home, orders: militaryOrdersOf(world, player) };
   // Only fit soldiers go out; the rest wait at the door to be armed and dressed (`fit.ts`), or to eat.
-  const waiting = armourWaiters(world, ctx, player);
+  const waiting = env !== null && lastCall(env) ? NO_ARMOUR_WAIT : armourWaiters(world, ctx, player);
   const fit: Entity[] = [];
   const unfit: Entity[] = [];
   for (let i = 0; i < available.length; i++) {
@@ -122,10 +127,6 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     if (siege.drafted.has(e)) continue;
     (isFitSoldier(world, ctx, e, waiting) && !tooHungry(world, ctx, e) ? fit : unfit).push(e);
   }
-  const env =
-    home === null
-      ? null
-      : { world, ctx, terrain, seat: player, home, orders: militaryOrdersOf(world, player) };
   // A raid takes its band before the muster sorts the rest, so no man is the muster's and a raid's.
   const raids = env === null ? null : runOperations(env, 'beforeCampaign', fit);
   const field = raids === null ? fit : fit.filter((e) => !raids.members.has(e));

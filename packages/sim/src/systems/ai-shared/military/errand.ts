@@ -30,13 +30,14 @@ export function onGearErrand(world: World, e: Entity): boolean {
 }
 
 /** Whether a band that gathers before it sets out may take `e`: a man merely walking, on an order of the
- *  seat's own as the muster gives, comes along; one who fights, rides, or runs an errand does not. */
-export function joinsBand(world: World, e: Entity): boolean {
+ *  seat's own as the muster gives, comes along; one who fights, rides, or runs an errand does not, unless
+ *  `leavingGear` calls him off a fetch of gear or a drill. */
+export function joinsBand(world: World, e: Entity, leavingGear = false): boolean {
   return !(
     world.has(e, Engagement) ||
     world.has(e, Fleeing) ||
     world.has(e, Rider) ||
-    onGearErrand(world, e) ||
+    (!leavingGear && onGearErrand(world, e)) ||
     atomicHoldsSettler(world, e)
   );
 }
