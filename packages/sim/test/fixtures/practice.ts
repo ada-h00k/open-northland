@@ -15,20 +15,17 @@ export const PRACTICE_TRIBE = 1;
 export const PLAIN_TRIBE = 2;
 export const WOODCUTTER = 1;
 export const CARPENTER = 2;
-export const HUNTER = 15;
-/** Ticks of one exercise repetition and the training points it earns. */
+/** Ticks of one exercise repetition. */
 export const EXERCISE_TICKS = 4;
-export const EXERCISE_POINTS = 1;
 
 const EXERCISE_CLIP = 'civilist_exercise';
-const GET_TRAINING_EVENT = 29;
 
-/** The test content with a school, an exercise clip earning `exercisePoints` for every trade of both
- *  tribes, and tribe 1 practising at the school. */
-export function practiceContent(exercisePoints = EXERCISE_POINTS): ContentSet {
+/** The test content with a school, an exercise clip for the trades of both tribes, and tribe 1 practising at the
+ *  school. */
+export function practiceContent(): ContentSet {
   const base = testContent();
   const exercise = (jobType: number) => ({ jobType, atomicId: EXERCISE_ATOMIC_ID, animation: EXERCISE_CLIP });
-  const bindings = [WOODCUTTER, CARPENTER, HUNTER].map(exercise);
+  const bindings = [WOODCUTTER, CARPENTER].map(exercise);
   return parseContentSet(
     withLooks({
       ...base,
@@ -38,12 +35,7 @@ export function practiceContent(exercisePoints = EXERCISE_POINTS): ContentSet {
       ],
       atomicAnimations: [
         ...base.atomicAnimations,
-        {
-          id: EXERCISE_CLIP,
-          name: EXERCISE_CLIP,
-          length: EXERCISE_TICKS,
-          events: [{ at: 2, type: GET_TRAINING_EVENT, value: exercisePoints }],
-        },
+        { id: EXERCISE_CLIP, name: EXERCISE_CLIP, length: EXERCISE_TICKS },
       ],
       tribes: base.tribes.map((t) => {
         if (t.typeId !== PRACTICE_TRIBE && t.typeId !== PLAIN_TRIBE) return t;

@@ -1,6 +1,7 @@
 import { type ContentSet, LEARNED_GOOD_INCLUDES, MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   AssistantRecruit,
+  assistantPractisesTrades,
   type CarriedLoad,
   consumeAssistantCounter,
   GraduateWait,
@@ -24,21 +25,26 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { postGraduate } from '../../assistant/graduates.js';
+import { practiceWorthwhile } from '../../assistant/practice.js';
 import type { SystemContext } from '../../context.js';
 import { heldGatherGood, holdToGatherGood, jobGathersGood } from '../../economy/gather-goods.js';
-import { isSchoolOrFoundation, schoolMethodJob } from '../../orders/education.js';
+import {
+  isSchoolOrFoundation,
+  mayPractiseAt,
+  practiceCourseTicks,
+  schoolMethodJob,
+} from '../../orders/education.js';
 import { keepingOrderQueue } from '../../orders/guards.js';
 import { takeRallyPost } from '../../orders/rally-point.js';
 import { takeSeat } from '../../orders/training-seats.js';
 import { reidleAsJob } from '../../orders/work/index.js';
-import { bankPractice, exercisePointsPerRepetition } from '../../progression/practice.js';
+import { bankPractice } from '../../progression/practice.js';
 import { typeAllowed } from '../../progression/unlocks.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import {
   isBarracksOrFoundation,
   isFighter,
   jobChangesProduction,
-  settlerIdentity,
   soldierProfession,
 } from '../../readviews/index.js';
 import type { NavigationLimit } from '../../signposts/index.js';
@@ -58,7 +64,7 @@ import { deliveryTargetFor } from './economy/delivery-targets.js';
 import { fetchNeededMaterial } from './economy/site-supply.js';
 import { loiterCell } from './spacing.js';
 
-/** A lesson that teaches a trade or a good, as opposed to a practice session. */
+/** A lesson that teaches a trade or a good, as opposed to practice. */
 type TradeLesson = DeepReadonly<Exclude<TrainingLesson, { kind: 'practice' }>>;
 
 /** The goods a school lesson in `good` teaches: the good and those {@link LEARNED_GOOD_INCLUDES} adds
@@ -105,7 +111,11 @@ export function planTraining(
   if (order.drillTicksLeft <= 0) {
     abandonDrill(world, e);
     if (order.lesson === undefined) settleEnlistment(plan, order.house);
-    else if (order.lesson.kind !== 'practice') settleLesson(plan, order.house, order.lesson);
+    else if (order.lesson.kind === 'practice') bankPractice(world, e, order.lesson.typeId);
+    else {
+      settleLesson(plan, order.house, order.lesson);
+      stayToPractise(world, ctx, e, order);
+    }
     return true;
   }
   const teaches = order.lesson === undefined ? isBarracksOrFoundation : isSchoolOrFoundation;
@@ -141,8 +151,7 @@ function errandStands(
   if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.JOB_LOCKED)) return false;
   const lesson = order.lesson;
   if (lesson === undefined) return true;
-  // Practice ends with its term or the trade it drills; it changes no trade, so nothing is left to settle.
-  if (lesson.kind === 'practice') return order.drillTicksLeft > 0 && settler.jobType === lesson.typeId;
+  if (lesson.kind === 'practice') return settler.jobType === lesson.typeId;
   // A course the seat may no longer teach is refused even when served.
   const owner = ownerOf(world, e);
   if (!typeAllowed(world, ctx, owner, settler.tribe, lesson.kind, lesson.typeId)) return false;
@@ -217,6 +226,27 @@ function settleLesson(plan: PlannerContext, school: Entity, lesson: TradeLesson)
   });
 }
 
+/** Keep a graduate whose owner's assistant sends people to practise in his seat for the practice course of the
+ *  trade he just learned. The workplace he was posted to waits for him, or his place by the school does. */
+function stayToPractise(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  { house, enrolled, seated }: DeepReadonly<{ house: Entity; enrolled: number; seated: boolean }>,
+): void {
+  const owner = ownerOf(world, e);
+  const { jobType } = world.get(e, Settler);
+  if (owner === undefined || jobType === null || !assistantPractisesTrades(world, owner)) return;
+  if (!practiceWorthwhile(world, ctx, e, jobType) || !mayPractiseAt(world, ctx, e, house)) return;
+  world.add(e, TrainingOrder, {
+    house,
+    drillTicksLeft: practiceCourseTicks(world),
+    lesson: { kind: 'practice', typeId: jobType },
+    enrolled,
+    seated,
+  });
+}
+
 /** Add `ids` to the ascending list `known`, each once. */
 function learn(known: number[], ids: readonly number[]): void {
   for (const id of ids) if (!known.includes(id)) known.push(id);
@@ -283,20 +313,13 @@ export function drillDoorOpen(
 }
 
 /**
- * One finished drill repetition charged against the errand's remaining time; no experience accrues, but a
- * practice session banks the repetition's points and ends once they reach its target. Called from the
- * atomic executor, so a repetition cut short costs the recruit no time and banks nothing, and the charge
- * floors at one tick so a zero-length clip cannot stall the drill forever.
+ * One finished drill repetition charged against the errand's remaining time; no experience accrues. Called from
+ * the atomic executor, so a repetition cut short costs the recruit no time, and the charge floors at one tick
+ * so a zero-length clip cannot stall the drill forever.
  */
-export function serveDrillRepetition(world: World, ctx: SystemContext, e: Entity, ticks: number): void {
-  const order = world.tryGet(e, TrainingOrder);
-  if (order === undefined) return;
-  const served = world.mut(e, TrainingOrder);
-  served.drillTicksLeft -= Math.max(1, ticks);
-  const lesson = order.lesson;
-  if (lesson?.kind !== 'practice') return;
-  const points = exercisePointsPerRepetition(ctx.content, settlerIdentity(world, ctx.content, e));
-  if (bankPractice(world, e, lesson.typeId, points, lesson.untilPoints, ctx.tick)) served.drillTicksLeft = 0;
+export function serveDrillRepetition(world: World, e: Entity, ticks: number): void {
+  if (!world.has(e, TrainingOrder)) return;
+  world.mut(e, TrainingOrder).drillTicksLeft -= Math.max(1, ticks);
 }
 
 /** Drop the errand and the inside-the-house marker, releasing the settler to the economy (`false`). */

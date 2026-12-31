@@ -56,7 +56,7 @@ import { dispatchPractice } from './practice.js';
  * The assistant's production dispatcher: turns the assistant window's `AssistantCounters` into standing child
  * orders, barracks drills and bare soldiers booked for arming. Each dispatch books itself with a marker, and
  * a counter pays only when the product exists, so a recruit lost mid-pipeline re-dispatches instead of
- * silently draining the queue. The same beat founds families (`./families.ts`) and sends idle workers to
+ * silently draining the queue. The same beat founds families (`./families.ts`) and sends workers to
  * practise (`./practice.ts`). Runs before the FamilySystem and the planner, so a fresh child order and a
  * fresh drill both start moving the same tick. Approximation: the counters window is a project
  * reconstruction, and the pacing and dispatch policies are authored, with each order passing the player

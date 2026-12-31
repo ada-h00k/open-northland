@@ -58,6 +58,7 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     tip: copy.earnedTip,
     sources: {
       worked: { label: copy.sources.worked, tip: copy.sourceTips.worked, always: true },
+      practised: { label: copy.sources.practised, tip: copy.sourceTips.practised },
       raised: { label: copy.sources.raised, tip: copy.sourceTips.raised, always: true },
     },
   });
@@ -67,7 +68,6 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     sources: {
       skill: { label: copy.sources.skill, tip: copy.sourceTips.skill, always: true },
       nationSkill: { label: copy.sources.nationSkill, tip: copy.sourceTips.nationSkill },
-      practice: { label: copy.sources.practice, tip: copy.sourceTips.practice },
     },
     format: oneDecimal,
     aside: toolFigure,

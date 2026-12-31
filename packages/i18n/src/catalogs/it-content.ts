@@ -855,9 +855,9 @@ export const itContent = {
         'Sette estrattori vengono mandati insieme a imparare la falegnameria. La scuola ha cinque posti: entrano, gli altri due aspettano nel cortile e cominciano appena i primi finiscono.',
     },
     'byzantine-practice': {
-      title: 'Affinare il mestiere alla scuola bizantina',
+      title: 'Il Corso da maestro alla scuola bizantina',
       summary:
-        'Un insediamento bizantino con una scuola, un fornaio al lavoro e un fabbro senza ferro. Seleziona il fornaio o il fabbro, fai clic destro sulla scuola e scegli "Affina il mestiere": va a esercitarsi nella sua professione e il pannello del colono mostra una riga della scuola.',
+        'Un insediamento bizantino con una scuola, un fornaio al lavoro e un fabbro senza ferro. Seleziona il fornaio o il fabbro, fai clic destro sulla scuola e scegli "Corso da maestro": va a imparare e dopo il corso il pannello del colono mostra un nuovo stato.',
     },
     'byzantine-rites': {
       title: 'Riti nel tempio bizantino',
@@ -1067,7 +1067,7 @@ export const itContent = {
     'settler-effects': {
       title: 'Stati dei coloni',
       summary:
-        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c'è un fabbro senza Religione. Nella seconda fila ci sono un uomo avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce. Chiude la fila un soldato sotto la Cura Divina.",
+        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c'è un fabbro senza Religione. Nella seconda fila ci sono un uomo avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce. Chiudono la fila un soldato sotto la Cura Divina e un fabbro che ha seguito il Corso da maestro.",
       stages: {
         row: 'La fila',
         chill: 'Raffredda di nuovo',

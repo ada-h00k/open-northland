@@ -15,7 +15,6 @@ import { buildingTitle, jobDisplayName } from '@open-northland/world/game/names'
 import {
   buildingTypeOf,
   childAgeYearsOf,
-  customRulesIn,
   isAdult,
   isBoundByMarriage,
   isFemale,
@@ -234,7 +233,6 @@ function experienceOf(
   ent: SnapshotEntity,
   kind: ResidentKind,
   jobType: number | null,
-  slowdown: number,
   rules: Pick<ExperienceStarInputs, 'tradeTracksOf' | 'maxPctOf'>,
 ): ResidentExperience | null {
   if (kind === 'soldier' || kind === 'hero') {
@@ -245,7 +243,7 @@ function experienceOf(
     };
   }
   if (kind !== 'worker' || jobType === null) return null;
-  const best = bestTradeSkill(ent, jobType, slowdown, rules);
+  const best = bestTradeSkill(ent, jobType, rules);
   if (best === undefined) return null;
   const track = content.jobExperience.find((row) => row.typeId === best.track);
   return { percent: best.percent, skill: experienceLabel(content, best.track, track) };
@@ -273,7 +271,6 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
   }
   const { offWeapons } = ctx;
   const off = new Map(offWeapons && WEAPON_LINE_SWITCH_IDS.map((id) => [id, offWeapons(id)]));
-  const { learningSlowdownFactor } = customRulesIn(snapshot);
   const rules = experienceStarRules(ctx.content);
   const rows: ResidentRow[] = [];
   for (const ent of settlersOwnedBy(snapshot, ctx.localPlayer)) {
@@ -291,7 +288,6 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
       jobType,
       (id) => off.get(id),
       ctx.experienceLimit,
-      learningSlowdownFactor,
     );
     const ageYears = childAgeYearsOf(snapshot, ent);
     rows.push({
@@ -301,7 +297,7 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
       female: isFemale(ent),
       jobType,
       profession: professionText(nameCtx, kind, jobType),
-      experience: experienceOf(ctx.content, ent, kind, jobType, learningSlowdownFactor, rules),
+      experience: experienceOf(ctx.content, ent, kind, jobType, rules),
       trade: jobDisplayName(nameCtx, jobType ?? undefined),
       weapon: kind === 'soldier' ? weaponFamilyOf(jobType) : null,
       armor: kind === 'soldier' ? armorOf(ctx.content, ent, worn) : null,

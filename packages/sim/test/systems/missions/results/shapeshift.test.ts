@@ -237,8 +237,7 @@ describe('turning people into animals by script', () => {
     startDrainRelief(sim.world, adult, sim.tick - 1, relief);
     const progress = sim.world.mut(adult, SettlerProgress);
     progress.skill = new Map([[EXPERIENCE, 7]]);
-    progress.practice = new Map([[WOODCUTTER, 2]]);
-    progress.practiceReadyAt = 900;
+    progress.practised = [WOODCUTTER];
 
     expect(turnPersonIntoAnimal(sim.world, ctxOf(sim), adult, WOLF)).toBe(true);
     sim.run(500);
@@ -249,8 +248,7 @@ describe('turning people into animals by script', () => {
     expect(needs.reliefUntil).toBe(needs.asOf + relief.ticks);
     const restored = sim.world.get(adult, SettlerProgress);
     expect(restored.skill?.get(EXPERIENCE)).toBe(7);
-    expect(restored.practice?.get(WOODCUTTER)).toBe(2);
-    expect(restored.practiceReadyAt).toBe(900);
+    expect(restored.practised).toEqual([WOODCUTTER]);
   });
 
   it('refuses a species without an adult hit point pool, such as a decorative butterfly', () => {

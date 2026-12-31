@@ -143,7 +143,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Agli esploratori insegnano il cammino e i cartelli indicatori che piantano, al massimo uno per minuto di cammino. Al mercante insegna la strada del suo percorso, qualunque cosa vi commerci, e al Bazar ogni affare.',
             "Al [[job:priest|sacerdote]] insegnano la benedizione, l'Olio che porta al suo Tempio e le offerte. Uno esperto ricava più grazia da un'offerta, e nella [[building:work_pyramid|Piramide di Seth]] più [[good:wrath_of_set|Ira di Seth]] dallo stesso Olio.",
             'Le [[job:woman|donne]] e i bambini non guadagnano esperienza.',
-            "Piantare, annaffiare, la [[building:school|scuola]] e l'addestramento in [[building:barracks|caserma]] non danno esperienza. L'esercitazione a monete dà esperienza di combattimento: [[article:exp-combat|Esperienza di combattimento]]. L'eccezione è affinare un mestiere alla Scuola dei Bizantini: [[article:trades|Professioni e scuola]].",
+            "Piantare, annaffiare, la [[building:school|scuola]] e l'addestramento in [[building:barracks|caserma]] non danno esperienza. L'esercitazione a monete dà esperienza di combattimento: [[article:exp-combat|Esperienza di combattimento]]. Il Corso da maestro alla Scuola dei Bizantini fa imparare prima un mestiere: [[article:trades|Professioni e scuola]].",
           ],
         },
       ],
@@ -296,15 +296,15 @@ export const EXPERIENCE: ArticleGroup = {
           h: 'La Scuola dei Bizantini',
         },
         {
-          p: 'Solo nella Scuola dei Bizantini un lavoratore affina la professione che ha. Selezionalo, fai clic destro sulla Scuola e scegli "Affina il mestiere". Affinare è gratuito.',
+          p: 'Chi segue il Corso da maestro impara la sua professione ×{{practice.factor}} da allora in poi. Lo tiene solo la Scuola dei Bizantini. Seleziona un lavoratore, fai clic destro sulla Scuola e scegli "Corso da maestro". Il corso è gratuito.',
         },
         {
           list: [
-            "Una sessione aggiunge alla professione fino a {{practice.session}} punti percentuali di esperienza. Poi il lavoratore torna al suo posto di lavoro, che lo aspetta, e per {{practice.cooldownMinutes}} min non può iniziare un'altra sessione.",
-            'La Scuola porta una professione al massimo al {{practice.cap}}%. Oltre si va solo lavorando. Chi tra lavoro e affinamento è già al 100% in ogni abilità della sua professione in cui ha lavorato non viene accolto.',
-            'Affinare aggiunge i suoi punti percentuali a quanto il lavoro ha dato a ogni metodo della professione, fino al 100%. Non sblocca nulla: nuove professioni e prodotti arrivano ancora solo dal lavoro e dal corso normale.',
-            '[[job:carrier|Trasportatori]], [[job:trader|mercanti]], [[job:hunter|cacciatori]], [[job:scout|esploratori]], [[job:priest|sacerdoti]], [[job:druid|druidi]] e soldati non affinano nulla a scuola.',
-            'L\'interruttore dell\'Assistente "I lavoratori inattivi affinano il mestiere a scuola" manda solo un lavoratore che non ha nulla da fare da {{practice.idleSeconds}} s e lascia libero {{practice.seatsKeptFree}} posto a Scuola per i tuoi ordini.',
+            'Il corso dura circa {{practice.courseMinutes}} min e si segue una volta in ogni professione. Il posto di lavoro aspetta il lavoratore.',
+            "L'esperienza cresce più in fretta e le scoperte arrivano prima. Con una [[good:parchment|Pergamena]] nella borsa si impara ×{{practice.withParchment}}.",
+            'Chi ha già il 100% in ogni abilità della sua professione in cui ha lavorato non guadagna nulla dal corso. Per i soldati non esiste.',
+            'L\'interruttore dell\'Assistente "Corso da maestro a scuola" manda i lavoratori con meno del {{practice.belowPct}}% di esperienza nella loro professione. Prima vanno quelli inattivi da {{practice.idleSeconds}} s, e di quelli al lavoro ne mancano al massimo {{practice.atOnce}} alla volta. {{practice.seatsKeptFree}} posto a Scuola resta libero per i tuoi ordini.',
+            "Con l'interruttore acceso, chi finisce un corso normale resta subito per il Corso da maestro.",
           ],
         },
         {

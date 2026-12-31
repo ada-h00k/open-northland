@@ -9,15 +9,14 @@ import { ensureLedgerCarrier, ledgerCarrier } from './ledger.js';
 export const EXPERIENCE_FLOWS = [
   /** Skill the work itself taught. */
   'skillWorked',
-  /** Skill a carried raise, the parchment, added on top. */
+  /** Skill a school's practice course added on top, then what a carried raise, the parchment, did. */
+  'skillPractised',
   'skillRaised',
   /** Units made before any bonus. */
   'unitsBase',
-  /** Bonus units the workers' skill gave, then what their nation's experience above 100 percent and their
-   *  school practice added. */
+  /** Bonus units the workers' skill gave, then what their nation's experience above 100 percent added. */
   'unitsSkill',
   'unitsNationSkill',
-  'unitsPractice',
   /** Bonus units beside them: what the workers' tools and a golden age added. */
   'unitsTool',
   'unitsGoldenAge',

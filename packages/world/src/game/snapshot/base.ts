@@ -285,7 +285,7 @@ export function settlerSkillOf(components: Readonly<Record<string, unknown>>): M
 
 function progressPairs(
   components: Readonly<Record<string, unknown>>,
-  field: 'experience' | 'skill' | 'practice',
+  field: 'experience' | 'skill',
 ): Map<number, number> {
   const points = new Map<number, number>();
   const pairs = (components.SettlerProgress as Record<string, unknown> | undefined)?.[field];
@@ -313,21 +313,14 @@ export function seatHomeTribeOf(snapshot: WorldSnapshot, player: number): number
   return undefined;
 }
 
-/** A settler's trade practice off `SettlerProgress`, in the shape the sim's practice readviews take:
- *  trade -> practice points, and the tick his next session may start. */
-export function settlerPracticeOf(components: Readonly<Record<string, unknown>>): {
-  readonly practice: ReadonlyMap<number, number>;
-  readonly practiceReadyAt: number | undefined;
-} {
-  const progress = components.SettlerProgress as { practiceReadyAt?: unknown } | undefined;
-  return {
-    practice: progressPairs(components, 'practice'),
-    practiceReadyAt: num(progress?.practiceReadyAt),
-  };
+/** The trades a settler served a school's practice course in, which he learns faster, off
+ *  `SettlerProgress`. */
+export function practisedTradesOf(components: Readonly<Record<string, unknown>>): readonly number[] {
+  const trades = (components.SettlerProgress as { practised?: unknown } | undefined)?.practised;
+  return Array.isArray(trades) ? trades.filter((trade) => typeof trade === 'number') : [];
 }
 
-/** Whether a settler is in a practice session now; each banked repetition restarts his break, so his
- *  `practiceReadyAt` reads as a break only once this is false. */
+/** Whether a settler is at a practice course now, or on his way there. */
 export function practisingNow(components: Readonly<Record<string, unknown>>): boolean {
   const order = components.TrainingOrder as { lesson?: { kind?: unknown } } | undefined;
   return order?.lesson?.kind === 'practice';

@@ -94,21 +94,24 @@ describe('experience statistics', () => {
     expect(workGoodOf(workGoodKey(CARPENTER, PLANK))).toEqual({ track: CARPENTER, goodType: PLANK });
   });
 
-  it('splits earned skill by the work and the carried raise, and by building', () => {
+  it('splits earned skill by the work, the practice course and the carried raise, and by building', () => {
     const { sim, mill, worker, track } = shop();
     const ctx = ctxOf(sim);
     grantWorkExperience(sim.world, ctx, worker, PLANK, 1);
     const whole = track.experienceFactor;
     expect(flows(sim).skillWorked.get(track.typeId)).toBe(whole);
     expect(flows(sim).skillRaised.size).toBe(0);
+    expect(flows(sim).skillPractised.size).toBe(0);
 
     carry(sim, worker, { misc: [{ goodType: PARCHMENT, degreeOfUse: fx.fromInt(0) }] });
+    sim.world.mut(worker, SettlerProgress).practised = [CARPENTER];
     grantWorkExperience(sim.world, ctx, worker, PLANK, 1);
     expect(flows(sim).skillWorked.get(track.typeId)).toBe(2 * whole);
+    expect(flows(sim).skillPractised.get(track.typeId)).toBe(whole);
     expect(flows(sim).skillRaised.get(track.typeId)).toBe(whole);
 
     const report = playerBuildings(sim.world, ctx, PLAYER, sim.tick).buildings.find((b) => b.entity === mill);
-    const counted = 3 * whole;
+    const counted = 4 * whole;
     expect(report?.skill).toEqual([
       { track: track.typeId, total: counted, recent: report?.skill[0]?.recent.map(() => counted) },
     ]);
@@ -139,11 +142,10 @@ describe('experience statistics', () => {
 
     const tenthsUpTo = (maxPct: number) => experienceBonusTenths(experiencePercent(xp, maxPct));
     const key = workGoodKey(track.typeId, PLANK);
-    const { unitsBase, unitsSkill, unitsNationSkill, unitsPractice, unitsTool } = flows(sim);
+    const { unitsBase, unitsSkill, unitsNationSkill, unitsTool } = flows(sim);
     expect(unitsBase.get(key)).toBe(OUTPUT_TENTHS_PER_UNIT);
     expect(unitsSkill.get(key)).toBe(tenthsUpTo(COMMON_MAX_PCT));
     expect(unitsNationSkill.get(key)).toBe(tenthsUpTo(RAISED_MAX_PCT) - tenthsUpTo(COMMON_MAX_PCT));
-    expect(unitsPractice.size).toBe(0);
     expect(unitsTool.get(key)).toBe(TOOL_TENTHS);
     const banked =
       OUTPUT_TENTHS_PER_UNIT * (sim.world.get(mill, Stockpile).amounts.get(PLANK) ?? 0) +

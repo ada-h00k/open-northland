@@ -270,8 +270,7 @@ function cloneProgress(progress: DeepReadonly<SettlerProgressState>): SettlerPro
   return {
     experience: new Map(progress.experience),
     ...(progress.skill === undefined ? {} : { skill: new Map(progress.skill) }),
-    ...(progress.practice === undefined ? {} : { practice: new Map(progress.practice) }),
-    ...(progress.practiceReadyAt === undefined ? {} : { practiceReadyAt: progress.practiceReadyAt }),
+    ...(progress.practised === undefined ? {} : { practised: [...progress.practised] }),
     ...(progress.learned === undefined
       ? {}
       : {

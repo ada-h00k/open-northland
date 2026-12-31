@@ -1,15 +1,18 @@
 import { hexDistanceBetween, MISSION_BEHAVIOUR } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { entitiesWith, systems, type WorldSnapshot } from '@open-northland/sim';
+import { jobDisplayName } from '@open-northland/world/game/names';
 import {
   hasMissionBehaviour,
   healthOf,
   heroOfComponents,
   ownerPlayerOf,
+  practisedTradesOf,
   type SnapshotEntity,
   settlerSkillOf,
   storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
+import { PRACTISED_LEARNING_TIMES } from '../../../experience-gain.js';
 import { type Comp, playedJobIn, type UnitPanelModelContext } from '../context.js';
 import { blessesUnfed, kneelsToBless } from '../temple-fire.js';
 import { bodyEffects } from './body.js';
@@ -41,7 +44,8 @@ export function activeEffects(
   }
   if (blessed !== null) effects.push(blessedEffect(blessed, options.needs && needsMove(ent)));
   else if (surplus !== null) effects.push(surplusEffect(surplus));
-  if (!options.foreign) effects.push(...mapEffects(ent, ent.components as Comp));
+  if (!options.foreign)
+    effects.push(...practisedEffects(ctx, ent), ...mapEffects(ent, ent.components as Comp));
   return effects.sort((a, b) => ACTIVE_EFFECT_ORDER.indexOf(a.kind) - ACTIVE_EFFECT_ORDER.indexOf(b.kind));
 }
 
@@ -118,6 +122,15 @@ function blessedEffect({ by, hp }: Blesser, religion: boolean): ActiveEffect {
     { title: copy.title, text: formatMessage(religion ? copy.textReligion : copy.text, values) },
     { until: by === 'temple' ? copy.until : copy.untilPriest },
   );
+}
+
+/** The practice course he served in the trade he holds now, which he learns faster for good. */
+function practisedEffects(ctx: UnitPanelModelContext, ent: SnapshotEntity): readonly ActiveEffect[] {
+  const jobType = playedJobIn(ctx, ent);
+  if (jobType === undefined || !practisedTradesOf(ent.components).includes(jobType)) return [];
+  const { title, text } = messages().hud.effects.practised;
+  const values = { trade: jobDisplayName(ctx, jobType), times: PRACTISED_LEARNING_TIMES };
+  return [effect('practised', { title, text: formatMessage(text, values) }, null)];
 }
 
 /** What the map set on the person that changes one of his numbers, an effect each. What every hero is

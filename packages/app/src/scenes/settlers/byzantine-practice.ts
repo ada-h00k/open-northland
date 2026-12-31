@@ -74,7 +74,7 @@ function bakeryOutput(sim: Simulation): number {
   return units;
 }
 
-/** Whether the scene's collector may start a practice session at the school now. */
+/** Whether the scene's collector may take the practice course at the school now. */
 function collectorMayPractise(sim: Simulation): boolean {
   const [collector] = settlersOfTrade(sim, JOB_COLLECTOR);
   if (collector === undefined) return false;
@@ -83,8 +83,6 @@ function collectorMayPractise(sim: Simulation): boolean {
     sim.world.get(collector, Settler),
     sim.world.get(collector, components.SettlerProgress),
     BUILDING_SCHOOL,
-    components.learningSlowdownFactor(sim.world),
-    sim.tick,
   );
   return refusal === undefined;
 }

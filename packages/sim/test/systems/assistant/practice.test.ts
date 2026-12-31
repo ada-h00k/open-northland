@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
   AssistantPractisesTrades,
+  Carrying,
   IdleSince,
   Owner,
   SettlerProgress,
@@ -14,17 +15,17 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { Simulation } from '../../../src/index.js';
 import {
   dispatchPractice,
+  PRACTICE_BELOW_PCT,
   PRACTICE_DISPATCH_EVERY_BEATS,
+  PRACTICE_FROM_WORK_AT_ONCE,
   PRACTICE_IDLE_TICKS,
   PRACTICE_SEATS_KEPT_FREE,
 } from '../../../src/systems/assistant/practice.js';
 import { setAssistantSwitch } from '../../../src/systems/orders/assistant.js';
-import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/experience.js';
-import { practiceSessionEnd } from '../../../src/systems/progression/practice.js';
+import { experiencePercent } from '../../../src/systems/progression/bonus.js';
 import { ctxOf } from '../../fixtures/context.js';
 import {
   CARPENTER,
-  EXERCISE_TICKS,
   PRACTICE_TRIBE,
   placeSchool,
   practiceContent,
@@ -34,11 +35,15 @@ import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
 
 const PLAYER = 0;
-const STANDARD_PACE = 1;
+/** The fixture carpenter's one track. */
+const CARPENTER_TRACK = 3;
 /** A tick late enough for every idle stamp below to count. */
 const NOW = 2 * PRACTICE_IDLE_TICKS;
+const AT_WORK = null;
+const LONG_IDLE = 0;
 
-function worker(sim: Simulation, idleSince: number | null): Entity {
+/** A carpenter who reads `percent`, idle since `idleSince` or at work. */
+function worker(sim: Simulation, idleSince: number | null, percent = 0): Entity {
   const e = settlerAt(sim, {
     jobType: CARPENTER,
     tribe: PRACTICE_TRIBE,
@@ -46,63 +51,69 @@ function worker(sim: Simulation, idleSince: number | null): Entity {
   });
   sim.world.add(e, Owner, { player: PLAYER });
   if (idleSince !== null) sim.world.add(e, IdleSince, { since: idleSince });
+  let xp = 0;
+  while (experiencePercent(xp) < percent) xp++;
+  if (xp > 0) sim.world.mut(e, SettlerProgress).skill = new Map([[CARPENTER_TRACK, xp]]);
   return e;
 }
 
-it('sends one long-idle worker out of his cooldown per dispatch and keeps the last free seat for the player', () => {
+function practiceSeat() {
   const sim = new Simulation({ seed: 4, content: practiceContent(), map: grassCellMap(12, 12) });
   setPlayerPlacementTribes(sim.world, sim.content, PLAYER, [PRACTICE_TRIBE]);
   setAssistantSwitch(sim.world, AssistantPractisesTrades, PLAYER, true);
   const school = placeSchool(sim, PLAYER, { x: 6, y: 6 });
-  const busy = worker(sim, null);
-  const justIdle = worker(sim, NOW - 1);
-  const cooling = worker(sim, 0);
-  sim.world.add(cooling, SettlerProgress, { experience: new Map(), practiceReadyAt: NOW + 1 });
-  const idle = Array.from({ length: SCHOOL_SEATS }, () => worker(sim, 0));
   const ctx = { ...ctxOf(sim), tick: NOW };
+  /** Every dispatch until nobody more is sent, and whom they sent, in order. */
+  const dispatchAll = (): Entity[] => {
+    const sent: Entity[] = [];
+    for (let beat = 0; ; beat += PRACTICE_DISPATCH_EVERY_BEATS) {
+      dispatchPractice(sim.world, ctx, beat);
+      const next = [...sim.world.query(TrainingOrder)].find((e) => !sent.includes(e));
+      if (next === undefined) return sent;
+      sent.push(next);
+    }
+  };
+  return { sim, school, dispatchAll };
+}
 
-  for (let beat = 0; beat < idle.length * PRACTICE_DISPATCH_EVERY_BEATS; beat++)
-    dispatchPractice(sim.world, ctx, beat);
-
-  const sent = [cooling, ...idle, busy, justIdle].filter((e) => sim.world.has(e, TrainingOrder));
+it('sends idle workers one by one and keeps the last free seat for the player', () => {
+  const { sim, school, dispatchAll } = practiceSeat();
+  const idle = Array.from({ length: SCHOOL_SEATS }, () => worker(sim, LONG_IDLE));
+  const sent = dispatchAll();
   expect(sent).toEqual(idle.slice(0, SCHOOL_SEATS - PRACTICE_SEATS_KEPT_FREE));
   expect(sim.world.get(sent[0] as Entity, TrainingOrder)).toMatchObject({
     house: school,
     lesson: { kind: 'practice', typeId: CARPENTER },
-    drillTicksLeft: practiceSessionEnd(0, STANDARD_PACE) * EXERCISE_TICKS,
   });
 });
 
-function practiceSeat(): { sim: Simulation; ctx: ReturnType<typeof ctxOf> } {
-  const sim = new Simulation({ seed: 4, content: practiceContent(), map: grassCellMap(12, 12) });
-  setPlayerPlacementTribes(sim.world, sim.content, PLAYER, [PRACTICE_TRIBE]);
-  setAssistantSwitch(sim.world, AssistantPractisesTrades, PLAYER, true);
-  placeSchool(sim, PLAYER, { x: 6, y: 6 });
-  return { sim, ctx: { ...ctxOf(sim), tick: NOW } };
-}
+it('takes a few men from their work, the least experienced first, never one with a load in his hands', () => {
+  const { sim, dispatchAll } = practiceSeat();
+  const loaded = worker(sim, AT_WORK);
+  sim.world.add(loaded, Carrying, { goodType: 1, amount: 1 });
+  const [seasoned, novice, apprentice] = [30, 0, 10].map((percent) => worker(sim, AT_WORK, percent));
+  const sent = dispatchAll();
+  expect(sent).toEqual([novice, apprentice]);
+  expect(sent).toHaveLength(PRACTICE_FROM_WORK_AT_ONCE);
+  expect(sim.world.has(seasoned as Entity, TrainingOrder)).toBe(false);
+});
 
-it('sends the worker a session raises most before a nearer or earlier one', () => {
-  const { sim, ctx } = practiceSeat();
-  const seasoned = worker(sim, 0);
-  const [track] = sim.content.jobExperience.filter((t) => t.jobType === CARPENTER);
-  if (track === undefined) throw new Error('the carpenter needs a track');
-  sim.world.add(seasoned, SettlerProgress, {
-    experience: new Map([[track.typeId, EXPERIENCE_MASTERY_XP - 1]]),
-    skill: new Map([[track.typeId, EXPERIENCE_MASTERY_XP - 1]]),
-  });
-  const novice = worker(sim, 0);
-  dispatchPractice(sim.world, ctx, 0);
-  expect(sim.world.has(novice, TrainingOrder)).toBe(true);
-  expect(sim.world.has(seasoned, TrainingOrder)).toBe(false);
+it('sends an idle man before one at work, and nobody who knows half his trade or served the course', () => {
+  const { sim, dispatchAll } = practiceSeat();
+  const working = worker(sim, AT_WORK);
+  const idle = worker(sim, LONG_IDLE, PRACTICE_BELOW_PCT - 1);
+  worker(sim, LONG_IDLE, PRACTICE_BELOW_PCT);
+  const practised = worker(sim, LONG_IDLE);
+  sim.world.mut(practised, SettlerProgress).practised = [CARPENTER];
+  expect(dispatchAll()).toEqual([idle, working]);
 });
 
 it('leaves an idle crew man of a stalled building site on its crew', () => {
-  const { sim, ctx } = practiceSeat();
+  const { sim, dispatchAll } = practiceSeat();
   const site = sim.world.create();
   sim.world.add(site, UnderConstruction, { labor: fx.fromInt(0) });
-  const builder = worker(sim, 0);
+  const builder = worker(sim, LONG_IDLE);
   sim.world.add(builder, SiteAssignment, { site, pinned: false });
-  for (let beat = 0; beat < 3 * PRACTICE_DISPATCH_EVERY_BEATS; beat++) dispatchPractice(sim.world, ctx, beat);
-  expect(sim.world.has(builder, TrainingOrder)).toBe(false);
+  expect(dispatchAll()).toEqual([]);
   expect(sim.world.get(builder, SiteAssignment).site).toBe(site);
 });

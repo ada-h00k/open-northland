@@ -616,11 +616,11 @@ export type UnitOrderCommand =
     }
   | {
       /**
-       * Send one owned settler to practise the trade he holds at `house`, a school his tribe lists as a
-       * `practiceHouse`: each exercise repetition banks its training points in that trade until the
-       * school's cap (`PRACTICE_CAP_PCT`), then he goes back to his workplace, which he keeps meanwhile. Free;
-       * refused for a trade practice buys nothing in, at the cap, or under the `learn` guards. Practice
-       * raises the trade's work efficiency, never an unlock. Re-issuing it is a no-op.
+       * Send one owned settler to the practice course of the trade he holds at `house`, a school his tribe
+       * lists as a `practiceHouse`: served once, it makes every later work in that trade teach more
+       * (`PRACTICE_GAIN_PCT`). He keeps his workplace meanwhile and goes back to it. Free; refused for a trade
+       * without experience, one mastered or already practised, or under the `learn` guards. Re-issuing it is
+       * a no-op.
        */
       readonly kind: 'practiseTrade';
       readonly entity: Entity;

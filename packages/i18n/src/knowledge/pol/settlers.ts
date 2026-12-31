@@ -419,6 +419,11 @@ export const SETTLERS: ArticleGroup = {
                 'Towarzystwo nie spada.',
                 '[[good:beer|Piwo]] na {{draught.beerHold}}',
               ],
+              [
+                '[[state:practised|Kurs mistrzowski]]',
+                'Uczy się obecnego zawodu ×{{practice.factor}}.',
+                '[[building:school|Szkoła]] Bizantyjczyków, na stałe',
+              ],
             ],
           },
         },
@@ -696,9 +701,9 @@ export const SETTLERS: ArticleGroup = {
                 'absolwent [[building:school|Szkoły]]',
               ],
               [
-                'Bezczynni pracownicy doskonalą fach w szkole (Bizantyjczycy)',
+                'Kurs mistrzowski w szkole (Bizantyjczycy)',
                 'wyłączony',
-                'bezczynny pracownik: [[article:trades|Zawody i szkoła]]',
+                'pracownik z małym doświadczeniem: [[article:trades|Zawody i szkoła]]',
               ],
               ['Zbieracze automatycznie przenoszą flagę', 'wyłączony', '[[job:collector|Zbieracz]] z flagą'],
               ['Zakładaj rodziny', 'wyłączony', 'bezdomna kobieta, kobieta z domem, wyprowadzona rodzina'],

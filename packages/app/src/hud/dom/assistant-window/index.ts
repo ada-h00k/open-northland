@@ -63,11 +63,14 @@ type ClassIntent = Exclude<components.AssistantRecruitIntent, 'trainSoldiers'>;
 type GearKind = 'weapons' | 'armor';
 
 const ROW_ICON_PX = 24;
-/** The numbers the switch tips name: the flag follow's band in hexes and the school seats practice leaves. */
+/** The numbers the switch tips name: the flag follow's band in hexes, and whom the practice course takes and how
+ *  many school seats it leaves. */
 const SWITCH_TIP_VALUES = {
   min: systems.FOLLOW_FLAG_BAND.min,
   max: systems.FOLLOW_FLAG_BAND.max,
   freeSeats: systems.PRACTICE_SEATS_KEPT_FREE,
+  belowPct: systems.PRACTICE_BELOW_PCT,
+  atOnce: systems.PRACTICE_FROM_WORK_AT_ONCE,
 };
 
 /** The sim's counter block for the watched seat, and the command that sets one counter. */

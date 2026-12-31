@@ -1,28 +1,30 @@
 import type { ContentSet } from '@open-northland/data';
-import { formatMessage, messages } from '@open-northland/i18n';
-import { entityById, systems, TICKS_PER_MINUTE, type WorldSnapshot } from '@open-northland/sim';
+import { messages } from '@open-northland/i18n';
+import { entityById, systems, type WorldSnapshot } from '@open-northland/sim';
 import {
   buildingTypeOf,
-  customRulesIn,
+  practisedTradesOf,
   practisingNow,
   settlerJobType,
-  settlerPracticeOf,
   settlerSkillOf,
   settlerTribeOf,
 } from '@open-northland/world/game/snapshot/index';
 
-/** The school dialog's "Hone craft" row: who may start a practice session at the house now, and why
- *  nobody may while that list is empty. */
+/** The school dialog's row of the practice course: who may take it at the house now, and why nobody may
+ *  while that list is empty. */
 export interface PracticeOffer {
   readonly pupils: readonly number[];
   readonly reason: string | undefined;
 }
 
+type Refusal = Exclude<systems.PracticeRefusal, 'house'> | 'underway';
+
+/** What a dialog with nobody able names first when its people are refused for different reasons. */
+const TOLD_FIRST: readonly Refusal[] = ['underway', 'practised', 'mastered', 'trade'];
+
 /**
- * The practice row `house` offers `students`, read through the sim's own gate at the snapshot's tick;
- * undefined when none of their nations practises in that house, so the dialog shows no row. With nobody
- * able, the reason names a session already under way first, then the soonest end of a break, then a trade
- * mastered by work, then a trade at the cap, then a trade the school cannot raise.
+ * The practice row `house` offers `students`, read through the sim's own gate; undefined when none of their
+ * nations practises in that house, so the dialog shows no row.
  */
 export function practiceOffer(
   content: ContentSet,
@@ -33,65 +35,36 @@ export function practiceOffer(
   const building = entityById(snapshot, house);
   const buildingType = building === undefined ? undefined : buildingTypeOf(building);
   if (buildingType === undefined) return undefined;
-  const slowdown = customRulesIn(snapshot).learningSlowdownFactor;
   const pupils: number[] = [];
-  let practises = false;
-  let capped = false;
-  let mastered = false;
-  let underway = false;
-  let readyAt: number | undefined;
+  const refused = new Set<Refusal>();
   for (const id of students) {
     const learner = entityById(snapshot, id);
     const tribe = learner === undefined ? undefined : settlerTribeOf(learner);
     if (learner === undefined || tribe === undefined) continue;
-    const progress = {
-      ...settlerPracticeOf(learner.components),
-      skill: settlerSkillOf(learner.components),
-    };
+    const { components } = learner;
+    const progress = { practised: practisedTradesOf(components), skill: settlerSkillOf(components) };
     const settler = { tribe, jobType: settlerJobType(learner) ?? null };
-    const refusal = systems.practiceRefusal(
-      content,
-      settler,
-      progress,
-      buildingType,
-      slowdown,
-      snapshot.tick,
-    );
+    const refusal = systems.practiceRefusal(content, settler, progress, buildingType);
     if (refusal === 'house') continue;
-    practises = true;
-    if (practisingNow(learner.components)) underway = true;
+    if (practisingNow(components)) refused.add('underway');
     else if (refusal === undefined) pupils.push(id);
-    else if (refusal === 'cap') capped = true;
-    else if (refusal === 'mastered') mastered = true;
-    else if (refusal === 'cooldown') {
-      const until = systems.practiceCoolingUntil(progress, snapshot.tick);
-      if (until !== undefined) readyAt = Math.min(readyAt ?? until, until);
-    }
+    else refused.add(refusal);
   }
-  if (!practises) return undefined;
-  return {
-    pupils,
-    reason: pupils.length > 0 ? undefined : refusalText(underway, readyAt, mastered, capped, snapshot.tick),
-  };
+  if (pupils.length > 0) return { pupils, reason: undefined };
+  const told = TOLD_FIRST.find((refusal) => refused.has(refusal));
+  return told === undefined ? undefined : { pupils, reason: refusalText(told) };
 }
 
-function refusalText(
-  underway: boolean,
-  readyAt: number | undefined,
-  mastered: boolean,
-  capped: boolean,
-  tick: number,
-): string {
+function refusalText(refusal: Refusal): string {
   const copy = messages().hud;
-  if (underway) return copy.practiceUnderway;
-  if (readyAt !== undefined)
-    return formatMessage(copy.practiceCooldown, { minutes: minutesUntil(readyAt, tick) });
-  if (mastered) return copy.practiceMastered;
-  if (capped) return formatMessage(copy.practiceCapped, { cap: systems.PRACTICE_CAP_PCT });
-  return copy.practiceNoTrade;
-}
-
-/** Whole game minutes from `tick` until `readyAt`, rounded up so a break never reads as over early. */
-export function minutesUntil(readyAt: number, tick: number): number {
-  return Math.ceil(Math.max(0, readyAt - tick) / TICKS_PER_MINUTE);
+  switch (refusal) {
+    case 'underway':
+      return copy.practiceUnderway;
+    case 'practised':
+      return copy.practiceTaken;
+    case 'mastered':
+      return copy.practiceMastered;
+    case 'trade':
+      return copy.practiceNoTrade;
+  }
 }

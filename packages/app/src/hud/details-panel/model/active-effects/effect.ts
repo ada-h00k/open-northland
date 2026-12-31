@@ -22,6 +22,7 @@ export const ACTIVE_EFFECT_ORDER = [
   'mending',
   'relief',
   'merry',
+  'practised',
   'frostBlows',
   'needsNothing',
   'unharmable',

@@ -138,7 +138,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Den Kundschafter lehren der Fußweg und aufgestellte Wegweiser, höchstens einer je Minute Fußweg. Den Händler lehrt der Weg auf seiner Route, womit er dort auch handelt, und im Basar jedes Geschäft.',
             'Den [[job:priest|Priester]] lehren der Segen, das Öl, das er in seinen Tempel bringt, und Opfer. Ein erfahrener bekommt aus einem Opfer mehr Gnade und holt in der [[building:work_pyramid|Pyramide des Seth]] aus demselben Öl mehr [[good:wrath_of_set|Zorn des Seth]] heraus.',
             '[[job:woman|Frauen]] und Kinder sammeln keine Erfahrung.',
-            'Säen, Gießen, [[building:school|Schule]] und die Ausbildung in der [[building:barracks|Kaserne]] bringen keine Erfahrung. Das Exerzieren für Münzen bringt Kampferfahrung: [[article:exp-combat|Kampferfahrung]]. Ausnahme ist das Verfeinern eines Berufs in der Schule der Byzantiner: [[article:trades|Berufe und Schule]].',
+            'Säen, Gießen, [[building:school|Schule]] und die Ausbildung in der [[building:barracks|Kaserne]] bringen keine Erfahrung. Das Exerzieren für Münzen bringt Kampferfahrung: [[article:exp-combat|Kampferfahrung]]. Der Meisterkurs in der Schule der Byzantiner lässt einen Beruf schneller lernen: [[article:trades|Berufe und Schule]].',
           ],
         },
       ],
@@ -296,15 +296,15 @@ export const EXPERIENCE: ArticleGroup = {
           h: 'Die Schule der Byzantiner',
         },
         {
-          p: 'Nur in der Schule der Byzantiner verfeinert ein Arbeiter seinen jetzigen Beruf. Wähle ihn, klicke mit der rechten Maustaste auf die Schule und wähle "Handwerk verfeinern". Das Verfeinern kostet nichts.',
+          p: 'Wer den Meisterkurs besucht, lernt seinen Beruf von da an ×{{practice.factor}}. Nur die Schule der Byzantiner hält ihn ab. Wähle einen Arbeiter, klicke mit der rechten Maustaste auf die Schule und wähle "Meisterkurs". Der Kurs kostet nichts.',
         },
         {
           list: [
-            'Eine Sitzung bringt dem Beruf bis zu {{practice.session}} Prozentpunkte Erfahrung. Danach kehrt der Arbeiter an seinen Arbeitsplatz zurück, der auf ihn wartet, und kann {{practice.cooldownMinutes}} min lang keine neue Sitzung beginnen.',
-            'Die Schule bringt einen Beruf höchstens auf {{practice.cap}}%. Weiter geht es nur durch Arbeit. Wer durch Arbeit und Verfeinern schon in jeder Fertigkeit seines Berufs, in der er gearbeitet hat, bei 100% steht, wird nicht aufgenommen.',
-            'Das Verfeinern legt seine Prozentpunkte auf das, was die Arbeit jeder Methode des Berufs gebracht hat, höchstens bis 100%. Es schaltet nichts frei: Neue Berufe und Waren kommen weiter nur durch Arbeit und den üblichen Kurs.',
-            '[[job:carrier|Träger]], [[job:trader|Händler]], [[job:hunter|Jäger]], [[job:scout|Kundschafter]], [[job:priest|Priester]], [[job:druid|Druiden]] und Soldaten verfeinern nichts in der Schule.',
-            'Der Assistenten-Schalter "Untätige Arbeiter verfeinern ihr Handwerk in der Schule" schickt nur einen Arbeiter, der seit {{practice.idleSeconds}} s nichts zu tun hat, und hält {{practice.seatsKeptFree}} Schulplatz für deine Befehle frei.',
+            'Der Kurs dauert etwa {{practice.courseMinutes}} min und wird in jedem Beruf einmal besucht. Der Arbeitsplatz wartet auf den Arbeiter.',
+            'Die Erfahrung wächst schneller, und Entdeckungen kommen früher. Mit einem [[good:parchment|Pergament]] in der Tasche geht das Lernen ×{{practice.withParchment}}.',
+            'Wer in jeder Fertigkeit seines Berufs, in der er gearbeitet hat, schon 100% hat, gewinnt durch den Kurs nichts. Für Soldaten gibt es ihn nicht.',
+            'Der Assistenten-Schalter "Meisterkurs in der Schule" schickt Arbeiter mit weniger als {{practice.belowPct}}% Erfahrung in ihrem Beruf. Zuerst gehen die, die seit {{practice.idleSeconds}} s untätig sind, und höchstens {{practice.atOnce}} arbeitende sind zugleich weg. {{practice.seatsKeptFree}} Schulplatz bleibt für deine Befehle frei.',
+            'Bei eingeschaltetem Schalter bleibt der Absolvent eines gewöhnlichen Kurses gleich für den Meisterkurs.',
           ],
         },
         {

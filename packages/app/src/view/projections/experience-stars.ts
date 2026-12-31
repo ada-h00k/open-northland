@@ -2,13 +2,11 @@ import type { ContentSet } from '@open-northland/data';
 import type { ExperienceStar } from '@open-northland/render';
 import { bucketedWhere, systems, type TileBox, type WorldSnapshot } from '@open-northland/sim';
 import {
-  customRulesIn,
   heldJobType,
   ownerPlayerOf,
   playedJobType,
   type SnapshotEntity,
   settlerExperienceOf,
-  settlerPracticeOf,
   settlerSkillOf,
   settlerTribeOf,
 } from '@open-northland/world/game/snapshot/index';
@@ -72,8 +70,8 @@ const NO_TRACKS: readonly number[] = [];
  * - every soldier, whoever owns him, wears a star for his personal fight experience (our rule: one
  *   counter for every weapon, full at a hundred points earned by blow time);
  * - the player's own selected people wear a second star for experience in their trade.
- * Approximation: the trade star reads the best of the trade's tracks with its school practice, as the panel
- * does, where the original reads its job-efficiency factor.
+ * Approximation: the trade star reads the best of the trade's tracks, as the panel does, where the original
+ * reads its job-efficiency factor.
  */
 export function computeExperienceStars(
   snapshot: WorldSnapshot,
@@ -81,7 +79,6 @@ export function computeExperienceStars(
   box?: TileBox,
 ): ExperienceStar[] {
   const candidates = { wearers: SEASONED_FIGHTERS, selected: inputs.selected };
-  const slowdown = customRulesIn(snapshot).learningSlowdownFactor;
   return overheadMarks(snapshot, candidates, box, (e, { x, y }): ExperienceStar | undefined => {
     if (e.components.Person === undefined) return undefined;
     const jobType = inputs.heldJobOf(e);
@@ -89,8 +86,7 @@ export function computeExperienceStars(
     const experience = settlerExperienceOf(e.components);
     const weaponTier = inputs.isSoldierJob(jobType) ? starTier(systems.personalFightPoints(experience)) : 0;
     const tradeJob = wearsTradeStar(e, inputs) ? inputs.playedJobOf(e) : undefined;
-    const jobTier =
-      tradeJob === undefined ? 0 : starTier(bestTradeSkill(e, tradeJob, slowdown, inputs)?.percent ?? 0);
+    const jobTier = tradeJob === undefined ? 0 : starTier(bestTradeSkill(e, tradeJob, inputs)?.percent ?? 0);
     if (weaponTier === 0 && jobTier === 0) return undefined;
     return { id: e.id, x, y, weaponTier, jobTier };
   });
@@ -111,21 +107,17 @@ export interface TradeSkill {
   readonly percent: number;
 }
 
-/** The track of `jobType` that `e` reads highest, school practice included; undefined for a trade that trains
- *  none. */
+/** The track of `jobType` that `e` reads highest; undefined for a trade that trains none. */
 export function bestTradeSkill(
   e: SnapshotEntity,
   jobType: number,
-  slowdown: number,
   inputs: Pick<ExperienceStarInputs, 'tradeTracksOf' | 'maxPctOf'>,
 ): TradeSkill | undefined {
   const maxPct = inputs.maxPctOf(e, jobType);
   const skill = settlerSkillOf(e.components);
-  const practised = systems.practisedPoints(settlerPracticeOf(e.components), jobType);
-  const practicePct = systems.practicePercent(practised, slowdown);
   let best: TradeSkill | undefined;
   for (const track of inputs.tradeTracksOf(jobType)) {
-    const percent = systems.experiencePercentWithPractice(skill.get(track) ?? 0, practicePct, maxPct);
+    const percent = systems.experiencePercent(skill.get(track) ?? 0, maxPct);
     if (best === undefined || percent > best.percent) best = { track, percent };
   }
   return best;

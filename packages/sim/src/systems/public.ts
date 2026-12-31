@@ -11,7 +11,12 @@ export { AI_HANDLER_ROUND_TICKS, COMPUTER_DECISION_INTERVAL_TICKS } from './ai-s
 export { SCOUT_CHASERS_PER_SCOUT } from './ai-shared/military/defence/militia.js';
 // The band the assistant's flag follow keeps a gatherer's flag in.
 export { FOLLOW_FLAG_BAND } from './assistant/flag-follow.js';
-export { PRACTICE_IDLE_TICKS, PRACTICE_SEATS_KEPT_FREE } from './assistant/practice.js';
+export {
+  PRACTICE_BELOW_PCT,
+  PRACTICE_FROM_WORK_AT_ONCE,
+  PRACTICE_IDLE_TICKS,
+  PRACTICE_SEATS_KEPT_FREE,
+} from './assistant/practice.js';
 export {
   CHEST_CONTENTS,
   type ChestReward,
@@ -274,7 +279,6 @@ export { createPalisade, GATE_MIN_HEALTH_PCT, GATE_SPAN_OFFSETS, palisadeType } 
 export {
   defencePoints,
   experiencePercent,
-  experiencePercentWithPractice,
   FIGHT_EXPERIENCE_DEALT_PCT_AT_FULL,
   FIGHT_EXPERIENCE_TAKEN_PCT_AT_FULL,
   FIRST_WORK_WEIGHT,
@@ -331,14 +335,11 @@ export { type FightExperienceEffects, fightExperienceEffects } from './progressi
 export { PAIR_UNITS } from './progression/pair-lift.js';
 // What the school dialog and the settler panel ask of trade practice.
 export {
-  PRACTICE_CAP_PCT,
-  PRACTICE_COOLDOWN_TICKS,
-  PRACTICE_POINTS_TO_MASTERY,
-  PRACTICE_SESSION_PCT,
-  practiceCoolingUntil,
-  practicePercent,
+  hasPractised,
+  PRACTICE_COURSE_TICKS,
+  PRACTICE_GAIN_PCT,
+  type PracticeRefusal,
   practiceRefusal,
-  practisedPoints,
   tribePractisesAt,
 } from './progression/practice.js';
 export { underExperienceLimit } from './progression/raise-limit.js';

@@ -1,14 +1,13 @@
 import { defineComponent, type Entity } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
 
-/** A school course: a new trade or good, or a practice session in the trade held. */
-export type TrainingLesson =
-  { kind: 'job' | 'good'; typeId: number } | { kind: 'practice'; typeId: number; untilPoints: number };
+/** A school course: a new trade or good, or practice in the trade held. */
+export type TrainingLesson = { kind: 'job' | 'good'; typeId: number } | { kind: 'practice'; typeId: number };
 
 /**
  * A settler's live training order: the barracks drill or, with a `lesson`, the school course it was sent
- * to, and the ticks it still owes. A `practice` lesson is one session in the trade `typeId` he holds: it
- * banks practice per repetition up to `untilPoints` and ends there or at its term, with no trade change.
+ * to, and the ticks it still owes. A `practice` lesson is the course in the trade `typeId` he holds, which
+ * leaves him that trade and his workplace.
  * A started repetition always plays out, so a drill overshoots `drillTicksLeft` by less than one exercise
  * clip. It survives a needs detour; a move order, a player equip order, a profession change, or a script
  * fixing the trade calls it off.

@@ -439,7 +439,7 @@ function graduateSwitch(world: World, player: number): PlayerCommand[] {
     : [{ kind: 'setAssistantPostGraduates', player, enabled: true }];
 }
 
-/** The command turning the seat's "send idle workers to practise" switch on, until it is, for a seat whose
+/** The command turning the seat's "send workers to practise" switch on, until it is, for a seat whose
  *  nation has a practice house. */
 function practiceSwitch(world: World, ctx: SystemContext, player: number): PlayerCommand[] {
   if (assistantPractisesTrades(world, player)) return [];

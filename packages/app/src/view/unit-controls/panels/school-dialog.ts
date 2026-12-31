@@ -26,12 +26,13 @@ import {
 import { technologyLabel } from '@open-northland/world/game/technology';
 import type { CameraGestures } from '@open-northland/world-view/camera/camera-gestures';
 import { createChoiceWindow } from '../../../hud/dom/choice-window.js';
+import { PRACTISED_LEARNING_TIMES } from '../../../hud/experience-gain.js';
 import { orderRecipients } from '../action-ring/menu-state.js';
 import { enqueueUnitSelection } from '../orders/group.js';
 import type { TechnologyStatusRead } from '../types.js';
 import { type PracticeOffer, practiceOffer } from './school-practice.js';
 
-/** The choice key of the "Hone craft" row, apart from every trade's numeric key. */
+/** The choice key of the practice course's row, apart from every trade's numeric key. */
 const PRACTICE_KEY = 'practice';
 
 export interface SchoolCourse {
@@ -343,8 +344,7 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
                   key: PRACTICE_KEY,
                   label: copy.schoolPractise,
                   tooltip: formatMessage(copy.schoolPractiseTip, {
-                    session: systems.PRACTICE_SESSION_PCT,
-                    cap: systems.PRACTICE_CAP_PCT,
+                    times: PRACTISED_LEARNING_TIMES,
                   }),
                   ...reasonProps(practice.reason),
                 },

@@ -351,7 +351,7 @@ function extraYields(
   const steps = jobExperienceSteps(world, ctx, worker, goodType);
   if (steps === null) return 0;
   const owed = creditOf(world, worker, 'extra');
-  const raised = steps.withPractice + raisedPct;
+  const raised = steps.withNation + raisedPct;
   const pct = raised + toolPct;
   const yields = takeExtraUnits(world, worker, pct);
   const tenths = units * OUTPUT_TENTHS_PER_UNIT;
@@ -365,9 +365,8 @@ function extraYields(
     return completed * tenths;
   };
   recordWorkUnits(world, worker, steps.track, goodType, tenths, 1, {
-    skill: within(0, steps.skill) + within(steps.withPractice, raised),
+    skill: within(0, steps.skill) + within(steps.withNation, raised),
     nationSkill: within(steps.skill, steps.withNation),
-    practice: within(steps.withNation, steps.withPractice),
     tool: within(raised, pct),
     goldenAge: 0,
   });

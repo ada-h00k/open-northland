@@ -13,20 +13,26 @@ interface WorkTrack {
   readonly typeId: number;
 }
 
-/** Count the skill one work of `settler` taught on `track`, `worked` by the work and `raised` by a carried
- *  raise, for his player and for the building he is posted at. */
+/** The skill one work taught, by what gave it: the work, the school's practice course, a carried raise. */
+export interface SkillEarned {
+  readonly worked: number;
+  readonly practised: number;
+  readonly raised: number;
+}
+
+/** Count the skill one work of `settler` taught on `track`, for his player and for the building he is posted at. */
 export function recordSkillEarned(
   world: World,
   ctx: SystemContext,
   settler: Entity,
   track: WorkTrack,
-  worked: number,
-  raised: number,
+  { worked, practised, raised }: SkillEarned,
 ): void {
-  const earned = worked + raised;
+  const earned = worked + practised + raised;
   if (earned <= 0) return;
   recordExperience(world, ownerOf(world, settler), track.typeId, {
     skillWorked: worked,
+    skillPractised: practised,
     skillRaised: raised,
   });
   const workplace = world.tryGet(settler, JobAssignment)?.workplace;
@@ -40,7 +46,6 @@ export interface WorkBonus {
   readonly skill: number;
   /** What his nation reads for the job above the common percent. */
   readonly nationSkill: number;
-  readonly practice: number;
   readonly tool: number;
   /** What a golden age gives every workshop of its player. */
   readonly goldenAge: number;
@@ -60,7 +65,6 @@ export function recordWorkUnits(
     unitsBase: baseTenths,
     unitsSkill: bonuses * bonus.skill,
     unitsNationSkill: bonuses * bonus.nationSkill,
-    unitsPractice: bonuses * bonus.practice,
     unitsTool: bonuses * bonus.tool,
     unitsGoldenAge: bonuses * bonus.goldenAge,
   });

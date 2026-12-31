@@ -137,7 +137,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Zwiadowcę uczy marsz i postawiony drogowskaz, najwyżej jeden na minutę marszu. Kupca uczy droga na trasie, czymkolwiek na niej handluje, a na Bazarze każda transakcja.',
             '[[job:priest|Kapłana]] uczy błogosławieństwo, Oliwa przyniesiona do jego Świątyni i ofiary. Doświadczony dostaje z ofiary więcej łaski, a w [[building:work_pyramid|Piramidzie Seta]] wydobywa z tej samej Oliwy więcej [[good:wrath_of_set|Gniewu Seta]].',
             '[[job:woman|Kobieta]] i dziecko nie zdobywają doświadczenia.',
-            'Sadzenie, podlewanie, [[building:school|Szkoła]] i szkolenie w [[building:barracks|Koszarach]] nie dają doświadczenia. Musztra za monety daje doświadczenie w walce: [[article:exp-combat|Doświadczenie w walce]]. Wyjątek to doskonalenie zawodu w Szkole Bizantyjczyków: [[article:trades|Zawody i szkoła]].',
+            'Sadzenie, podlewanie, [[building:school|Szkoła]] i szkolenie w [[building:barracks|Koszarach]] nie dają doświadczenia. Musztra za monety daje doświadczenie w walce: [[article:exp-combat|Doświadczenie w walce]]. Kurs mistrzowski w Szkole Bizantyjczyków przyspiesza naukę zawodu: [[article:trades|Zawody i szkoła]].',
           ],
         },
       ],
@@ -290,15 +290,15 @@ export const EXPERIENCE: ArticleGroup = {
           h: 'Szkoła Bizantyjczyków',
         },
         {
-          p: 'Tylko w Szkole Bizantyjczyków pracownik doskonali swój obecny zawód. Zaznacz go, kliknij Szkołę prawym przyciskiem i wybierz "Doskonal fach". Doskonalenie jest darmowe.',
+          p: 'Kto przejdzie Kurs mistrzowski, uczy się swojego zawodu ×{{practice.factor}}, i to na stałe. Prowadzi go tylko Szkoła Bizantyjczyków. Zaznacz pracownika, kliknij Szkołę prawym przyciskiem i wybierz "Kurs mistrzowski". Kurs jest darmowy.',
         },
         {
           list: [
-            'Jedna sesja dodaje zawodowi do {{practice.session}} punktów procentowych doświadczenia. Potem pracownik wraca na swoje miejsce pracy, które na niego czeka, i przez {{practice.cooldownMinutes}} min nie zacznie kolejnej sesji.',
-            'Szkoła podnosi zawód najwyżej do {{practice.cap}}%. Dalej tylko praca. Kto pracą i doskonaleniem ma już 100% w każdej umiejętności swojego zawodu, w której pracował, tego Szkoła nie przyjmie.',
-            'Doskonalenie dodaje swoje punkty procentowe do tego, co każdej metodzie zawodu dała praca, najwyżej do 100%. Niczego nie otwiera: nowe zawody i wyroby nadal dają tylko praca i zwykły kurs.',
-            '[[job:carrier|Tragarz]], [[job:trader|Kupiec]], [[job:hunter|Myśliwy]], [[job:scout|Zwiadowca]], [[job:priest|Kapłan]], [[job:druid|Druid]] i żołnierze nie doskonalą się w szkole.',
-            'Przełącznik Asystenta "Bezczynni pracownicy doskonalą fach w szkole" posyła tylko pracownika, który od {{practice.idleSeconds}} s nie ma nic do roboty, i zostawia w Szkole {{practice.seatsKeptFree}} miejsce wolne dla twoich rozkazów.',
+            'Kurs trwa około {{practice.courseMinutes}} min i w każdym zawodzie przechodzi się go raz. Miejsce pracy czeka na pracownika.',
+            'Szybciej rośnie doświadczenie i szybciej przychodzą odkrycia. Z [[good:parchment|Pergaminem]] w torbie nauka idzie ×{{practice.withParchment}}.',
+            'Kto ma już 100% w każdej umiejętności swojego zawodu, w której pracował, nic na kursie nie zyska. Nie ma go też dla żołnierzy.',
+            'Przełącznik Asystenta "Kurs mistrzowski w szkole" posyła pracowników, którzy mają mniej niż {{practice.belowPct}}% doświadczenia w zawodzie. Najpierw idą bezczynni od {{practice.idleSeconds}} s, a pracujących jest na kursie najwyżej {{practice.atOnce}} naraz. {{practice.seatsKeptFree}} miejsce w Szkole zostaje wolne dla twoich rozkazów.',
+            'Absolwent zwykłego kursu przy włączonym przełączniku od razu zostaje na Kursie mistrzowskim.',
           ],
         },
         {

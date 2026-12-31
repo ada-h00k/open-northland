@@ -38,6 +38,7 @@ import {
 import { recordSkillEarned } from '../statistics/experience.js';
 import { isCarrierJob, type WorkplaceOperators } from '../stores/index.js';
 import { readsMostOn } from './bonus.js';
+import { practiceGainPct } from './practice.js';
 
 /** Full fight experience, in points: a map's bounds read it as well. */
 export { FIGHT_EXPERIENCE_FULL };
@@ -169,7 +170,7 @@ export function grantWorkExperience(
 }
 
 /** One work's `units` repeats on its `track` and their `share` of skill, both at the percent a carried raise
- *  gives (the parchment's {@link carriedExperienceRaise}). */
+ *  gives (the parchment's {@link carriedExperienceRaise}) with the school's {@link practiceGainPct} added. */
 function accrueWork(
   world: World,
   ctx: SystemContext,
@@ -180,14 +181,14 @@ function accrueWork(
   raiseHelps: boolean,
 ): void {
   const pct = carriedExperienceRaise(world, ctx.content, settler)?.pct ?? PERCENT;
-  accrueTrack(world, settler, track, units, pct);
+  accrueTrack(world, settler, track, units, pct + practiceGainPct(world, settler, track.jobType));
   trainRaised(world, ctx, settler, track, sharedXp(track.experienceFactor * units, share), raiseHelps);
 }
 
 /**
- * Train the skill on `track` by `worked` raw XP at the percent a carried raise gives, which wears by the skill it
- * added. Once the settler reads the most he can, where the raise is a tool instead (`raisedToolPct`), a work it
- * helps (`raiseHelps`) wears it by the skill it would add below that, and any other neither gains nor wears.
+ * Train the skill on `track` by `worked` raw XP at the percent the school's practice and a carried raise give
+ * together; the raise wears by the skill it added. Once the settler reads the most he can, where the raise is a
+ * tool instead (`raisedToolPct`), a work it helps (`raiseHelps`) wears it by the skill it would add below that.
  */
 function trainRaised(
   world: World,
@@ -198,38 +199,37 @@ function trainRaised(
   raiseHelps: boolean,
 ): void {
   const raise = carriedExperienceRaise(world, ctx.content, settler);
-  if (raise === undefined) {
-    teachSkill(world, ctx, settler, track, worked, PERCENT);
-    return;
-  }
+  const adds = raise === undefined ? 0 : raisedExperience(worked, raise.pct) - worked;
   if (!readsMostOn(world, ctx, settler, track.jobType, track)) {
-    spendExperienceRaise(world, settler, raise, teachSkill(world, ctx, settler, track, worked, raise.pct));
-    return;
+    const raised = teachSkill(world, ctx, settler, track, worked, adds);
+    if (raise !== undefined) spendExperienceRaise(world, settler, raise, raised);
+  } else if (raise !== undefined && raiseHelps && raise.fullBonusPct > 0) {
+    spendExperienceRaise(world, settler, raise, adds);
   }
-  const asTool = raiseHelps && raise.fullBonusPct > 0;
-  teachSkill(world, ctx, settler, track, worked, asTool ? raise.pct : PERCENT);
-  if (asTool) spendExperienceRaise(world, settler, raise, raisedExperience(worked, raise.pct) - worked);
 }
 
 function skillOn(world: World, settler: Entity, track: HumanJobExperienceType): number {
   return world.get(settler, SettlerProgress).skill?.get(track.typeId) ?? 0;
 }
 
-/** Train the skill on `track` by `worked` raw XP at `pct` percent; returns what the percent above the
- *  whole added. */
+/** Train the skill on `track` by `worked` raw XP, what the school's practice makes of it and the `raise` a carried
+ *  good adds; returns what the raise really added. */
 function teachSkill(
   world: World,
   ctx: SystemContext,
   settler: Entity,
   track: HumanJobExperienceType,
   worked: number,
-  pct: number,
+  raise: number,
 ): number {
-  const learned = accrueSkill(world, settler, track, raisedExperience(worked, pct));
-  // Under a full track the raise is what the cap cuts first.
+  const practice = raisedExperience(worked, practiceGainPct(world, settler, track.jobType));
+  const learned = accrueSkill(world, settler, track, worked + practice + raise);
+  // Under a full track the cap cuts the raise first, then the practice.
   const byWork = Math.min(learned, worked);
-  recordSkillEarned(world, ctx, settler, track, byWork, learned - byWork);
-  return learned - byWork;
+  const practised = Math.min(learned - byWork, practice);
+  const raised = learned - byWork - practised;
+  recordSkillEarned(world, ctx, settler, track, { worked: byWork, practised, raised });
+  return raised;
 }
 
 function sharedXp(xp: number, share: WorkShare): number {

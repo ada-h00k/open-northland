@@ -165,15 +165,14 @@ export const enGame = {
     schoolClose: 'Close',
     schoolLearned: 'Already learned',
     schoolOwnTrade: 'Current trade',
-    schoolPractise: 'Hone craft',
+    schoolPractise: 'Master course',
     schoolPractiseTip:
-      'Each selected worker practises the trade he holds: one session adds up to {session} percentage points, and the school takes a trade to {cap}% at most. Then he goes back to work.',
-    practiceCooldown: 'Resting after practice: {minutes} min left',
-    practiceCapped: 'The school already gave {cap}%; only work goes further',
+      'The course takes about a minute and each worker takes it once in the trade he holds. From then on he learns that trade ×{times}, and he goes back to work.',
+    practiceTaken: 'Already took the Master course in this trade',
     practiceMastered: 'Already a master of the craft',
-    practiceUnderway: 'Already honing his craft',
+    practiceUnderway: 'Already at the Master course',
     practiceNoTrade: 'This trade gains nothing at school',
-    practiceProgress: 'Honing {target}: {seconds}s left',
+    practiceProgress: 'Master course: {target}, {seconds}s left',
     technologyForbidden: 'Unavailable in this mission',
     technologyForeign: 'This nation does not take up this trade',
     technologyRequires: 'Required discoveries:',
@@ -622,6 +621,10 @@ export const enGame = {
         title: 'Merry',
         text: 'After Beer, Social Motivation does not drop.',
       },
+      practised: {
+        title: 'Master course',
+        text: 'Learns his trade ×{times}: {trade}.',
+      },
       /** What a map or its script set on the person. */
       byMap: {
         frostBlows: {
@@ -990,11 +993,6 @@ export const enGame = {
       repeats: '{count} times',
       tradeShare: 'Experience: {pct}%',
       discoveryWorks: 'Works counted toward discoveries: {count}',
-      practiceRow: 'School: {trade}',
-      practiceTip:
-        'Practised at school: +{pct} percentage points on top of work for every method of this trade, up to 100%.',
-      practiceBreak: 'Next practice in {minutes} min',
-      practiceBreakShort: 'break {minutes} min',
       fightShare: 'Combat experience: {pct}%',
       fightDealt: 'Damage dealt: +{pct}%',
       fightTaken: 'Damage taken: -{pct}%',
@@ -1978,8 +1976,8 @@ export const enGame = {
           tip: 'When the resource by a flag runs out, the flag follows it, {min}-{max} hexes away.',
         },
         practiseTrades: {
-          label: 'Idle workers hone their craft at school',
-          tip: 'An idle worker goes to school to practise the trade he holds, one session at a time. School seats the assistant keeps free for your own orders: {freeSeats}.',
+          label: 'Master course at school',
+          tip: 'Workers with less than {belowPct}% experience in their trade go to the Master course: idle ones first, then working ones, {atOnce} at a time. A school graduate stays for it at once. School seats the assistant keeps free for your own orders: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Found families',
@@ -2490,16 +2488,16 @@ export const enGame = {
       sources: {
         worked: 'Work',
         nationSkill: 'Nation bonus',
+        practised: 'School',
         raised: 'Parchment',
         skill: 'Work and Parchment',
-        practice: 'School',
       },
       sourceTips: {
         worked: 'Experience from work alone.',
+        practised: 'Experience added by the Master course at the School.',
         raised: "Experience added by the Parchment in a worker's bag.",
         skill: 'From experience earned by work and from the Parchment.',
         nationSkill: 'From the experience the nation has in workshops above the usual level.',
-        practice: 'From perfecting a trade at the School.',
       },
       chart: 'Bonus from experience per minute',
       table: 'Experience by trade',
@@ -2520,7 +2518,6 @@ export const enGame = {
       gainUnits: '+{gain} units ({percent}%)',
       goodLine: '{good}: {made} in all, bonus +{gain}',
       gainNationSkill: 'Of it the nation bonus: +{gain}',
-      gainPractice: 'Of it the School: +{gain}',
       gainTools: 'Besides it the tools: +{gain}',
       gainGoldenAge: 'Besides it the Golden Age: +{gain}',
       made: '{units} units in all',

@@ -857,9 +857,9 @@ export const deContent = {
         'Sieben Sammler sollen gleichzeitig das Zimmerhandwerk lernen. Die Schule hat fünf Plätze: fünf gehen hinein, die anderen zwei warten im Hof und beginnen, sobald die ersten fertig sind.',
     },
     'byzantine-practice': {
-      title: 'Handwerk verfeinern in der byzantinischen Schule',
+      title: 'Der Meisterkurs in der byzantinischen Schule',
       summary:
-        'Eine byzantinische Siedlung mit einer Schule, einem Bäcker bei der Arbeit und einem Schmied ohne Eisen. Wähle den Bäcker oder den Schmied, klicke mit der rechten Maustaste auf die Schule und wähle "Handwerk verfeinern": Er übt seinen Beruf, und im Siedlerfenster erscheint eine Schulzeile.',
+        'Eine byzantinische Siedlung mit einer Schule, einem Bäcker bei der Arbeit und einem Schmied ohne Eisen. Wähle den Bäcker oder den Schmied, klicke mit der rechten Maustaste auf die Schule und wähle "Meisterkurs": Er geht lernen, und nach dem Kurs erscheint im Siedlerfenster ein neuer Zustand.',
     },
     'byzantine-rites': {
       title: 'Riten im byzantinischen Tempel',
@@ -1068,7 +1068,7 @@ export const deContent = {
     'settler-effects': {
       title: 'Zustände der Siedler',
       summary:
-        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: gestärkt, müde, erschöpft, ausgehungert, unterkühlt, eingefroren, unter den Regeln der Karte, in sechs Zuständen zugleich, in zwei Spalten, und betäubt. Am Ende steht ein Schmied ohne Religion. In der zweiten Reihe stehen ein Vergifteter und einer im Feuer, einer in Raserei und einer danach geschwächt, einer vor Pfeilen geschützt, einer, den ein Balsam heilt, einer vergnügt vom Bier, ein Soldat unter den übrigen Regeln der Karte und ein Kind, das nicht erwachsen wird. Ein Soldat unter Göttlicher Obhut schließt die Reihe.',
+        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: gestärkt, müde, erschöpft, ausgehungert, unterkühlt, eingefroren, unter den Regeln der Karte, in sechs Zuständen zugleich, in zwei Spalten, und betäubt. Am Ende steht ein Schmied ohne Religion. In der zweiten Reihe stehen ein Vergifteter und einer im Feuer, einer in Raserei und einer danach geschwächt, einer vor Pfeilen geschützt, einer, den ein Balsam heilt, einer vergnügt vom Bier, ein Soldat unter den übrigen Regeln der Karte und ein Kind, das nicht erwachsen wird. Ein Soldat unter Göttlicher Obhut und ein Schmied nach dem Meisterkurs schließen die Reihe.',
       stages: {
         row: 'Die Reihe',
         chill: 'Wieder unterkühlen',

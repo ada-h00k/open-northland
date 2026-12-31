@@ -433,6 +433,11 @@ export const SETTLERS: ArticleGroup = {
                 'Die Soziale Motivation sinkt nicht.',
                 '[[good:beer|Bier]] für {{draught.beerHold}}',
               ],
+              [
+                '[[state:practised|Meisterkurs]]',
+                'Er lernt seinen jetzigen Beruf ×{{practice.factor}}.',
+                '[[building:school|Schule]] der Byzantiner, dauerhaft',
+              ],
             ],
           },
         },
@@ -712,9 +717,9 @@ export const SETTLERS: ArticleGroup = {
                 'Absolventen der [[building:school|Schule]]',
               ],
               [
-                'Untätige Arbeiter verfeinern ihr Handwerk in der Schule (Byzantiner)',
+                'Meisterkurs in der Schule (Byzantiner)',
                 'aus',
-                'untätiger Arbeiter: [[article:trades|Berufe und Schule]]',
+                'Arbeiter mit wenig Erfahrung: [[article:trades|Berufe und Schule]]',
               ],
               ['Abbauer versetzen ihre Fahne automatisch', 'aus', '[[job:collector|Abbauer]] mit Fahne'],
               ['Familien gründen', 'aus', 'obdachlose Frau, Frau mit Wohnhaus, ausgezogene Familie'],

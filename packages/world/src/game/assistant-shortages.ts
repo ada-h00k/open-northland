@@ -10,7 +10,6 @@ import {
 } from '@open-northland/sim';
 import { GIVE_SWITCH_GOODS, GIVE_SWITCH_IDS, type GiveSwitchId } from './assistant-grant-ids.js';
 import {
-  customRulesIn,
   heldJobType,
   isAdult,
   isFemale,
@@ -19,7 +18,6 @@ import {
   ownerPlayerOf,
   settlerExperienceOf,
   settlerJobType,
-  settlerPracticeOf,
   settlerSkillOf,
   settlersOwnedBy,
   settlerTribeOf,
@@ -353,7 +351,6 @@ export function shortOfExperienceLimit(
   e: EntitySnapshot,
   job: number,
   limitPct: number,
-  learningSlowdown: number,
 ): boolean {
   const { components: c } = e;
   const taker = {
@@ -362,12 +359,11 @@ export function shortOfExperienceLimit(
     progress: {
       experience: settlerExperienceOf(c),
       skill: settlerSkillOf(c),
-      practice: settlerPracticeOf(c).practice,
     },
     counters: c.ProductionCounters as components.ProductionCountersView | undefined,
     workplaceType: workplaceTypeOf(snapshot, e),
   };
-  return systems.underExperienceLimit(content, taker, limitPct, learningSlowdown);
+  return systems.underExperienceLimit(content, taker, limitPct);
 }
 
 /** The men of `seat` past the experience limit who would otherwise lack the raise of `pool`, by group. A walk
@@ -381,7 +377,6 @@ function pastLimit(
   limitPct: number,
 ): Record<AssistantGrantGroup, number> {
   const past = { civilians: 0, workers: 0, soldiers: 0 };
-  const slowdown = customRulesIn(snapshot).learningSlowdownFactor;
   for (const e of settlersOwnedBy(snapshot, seat)) {
     if (dressedMan(e) === undefined) continue;
     const job = heldJobType(content, e);
@@ -389,7 +384,7 @@ function pastLimit(
     if (job === undefined || group === null) continue;
     const { open, heldOpen } = roomOf(e);
     if (!open[pool.slot] || heldOpen.some((good) => pool.goods.includes(good))) continue;
-    if (!shortOfExperienceLimit(snapshot, content, e, job, limitPct, slowdown)) past[group]++;
+    if (!shortOfExperienceLimit(snapshot, content, e, job, limitPct)) past[group]++;
   }
   return past;
 }
@@ -507,7 +502,6 @@ export function giveSwitchGearOf(
   job: number | null,
   offWeapons?: OffWeapons,
   experienceLimit: number = components.DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
-  learningSlowdown = 1,
 ): GiveSwitchGear {
   const pools = poolsOf(content);
   const carried = carriedGoodsOf(e);
@@ -526,8 +520,7 @@ export function giveSwitchGearOf(
       !carriesOf(pool.goods) &&
       (weapon === undefined || !(offWeapons?.(id) ?? pool.offByDefault).includes(weapon)) &&
       takerGroupOf(pools, pool, job, weapon) !== null &&
-      (!pool.raisesExperience ||
-        shortOfExperienceLimit(snapshot, content, e, job, experienceLimit, learningSlowdown))
+      (!pool.raisesExperience || shortOfExperienceLimit(snapshot, content, e, job, experienceLimit))
     )
       lacks.push(id);
   }

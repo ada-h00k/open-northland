@@ -70,6 +70,8 @@ export const EFFECT_GLYPH = {
   merry: glyph(
     '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.7 2.4 2.5 4 2.5s3-.8 4-2.5M9 9v.5M15 9v.5"/>',
   ),
+  /* A scholar's cap. */
+  practised: glyph('<path d="M2.5 9 12 4.5 21.5 9 12 13.5ZM6.5 11v5.5c2.5 2.3 8.5 2.3 11 0V11M21.5 9v6.5"/>'),
   /* A blade beside a snowflake. */
   frostBlows: glyph('<path d="M7 2.5 9.5 6v9h-5V6ZM2.5 15h9M7 15v6.5M18 8v8M14.5 10l7 4M21.5 10l-7 4"/>'),
   needsNothing: GLYPH.infinity,

@@ -856,9 +856,9 @@ export const enContent = {
         'Seven extractors are sent to learn carpentry at once. The school seats five: they go in, the other two wait in the yard and start as soon as the first ones finish.',
     },
     'byzantine-practice': {
-      title: 'Honing a craft at the Byzantine school',
+      title: 'The Master course at the Byzantine school',
       summary:
-        'A Byzantine settlement with a school, a baker at work and a smith with no iron. Select the baker or the smith, right-click the school and pick "Hone craft": he goes to practise his profession and the settler panel gains a school row.',
+        'A Byzantine settlement with a school, a baker at work and a smith with no iron. Select the baker or the smith, right-click the school and pick "Master course": he goes to learn, and after the course the settler panel shows a new state.',
     },
     'byzantine-rites': {
       title: 'Rites in the Byzantine temple',
@@ -1065,7 +1065,7 @@ export const enContent = {
     'settler-effects': {
       title: 'Settler states',
       summary:
-        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row. The second row holds a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up. A soldier under Divine Care closes the row.',
+        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row. The second row holds a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up. A soldier under Divine Care and a smith who took the Master course close the row.',
       stages: {
         row: 'The row',
         chill: 'Chill again',

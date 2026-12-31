@@ -6,7 +6,6 @@ import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/experien
 import {
   FIGHT_EXPERIENCE_TYPE,
   fightUnitsOfPoints,
-  PRACTICE_POINTS_TO_MASTERY,
   type RaiseTaker,
   underExperienceLimit,
 } from '../../../src/systems/progression/index.js';
@@ -34,7 +33,6 @@ const PICKUP_ATOMIC = 22;
 const VIKING = 1;
 const FULL_PCT = 100;
 const MASTER_NATION_PCT = 125;
-const NO_SLOWDOWN = 1;
 
 /** The least raw XP whose percent is at least `pct`. */
 function xpFor(pct: number): number {
@@ -51,7 +49,7 @@ function under(taker: Partial<RaiseTaker>, limit: number, content: ContentSet = 
     counters: undefined,
     workplaceType: undefined,
   };
-  return underExperienceLimit(content, { ...novice, ...taker }, limit, NO_SLOWDOWN);
+  return underExperienceLimit(content, { ...novice, ...taker }, limit);
 }
 
 const skilled = (track: number, xp: number) => ({ experience: new Map(), skill: new Map([[track, xp]]) });
@@ -63,13 +61,6 @@ describe("the assistant's experience limit", () => {
     expect(under({ progress: skilled(CARPENTER_TRACK, at - 1) }, 80)).toBe(true);
     expect(under({ progress: skilled(CARPENTER_TRACK, at) }, 80)).toBe(false);
     expect(under({ progress: skilled(CARPENTER_TRACK, at) }, 90)).toBe(true);
-  });
-
-  it('counts the practice his panel adds', () => {
-    const practice = new Map([[CARPENTER, PRACTICE_POINTS_TO_MASTERY / 2]]);
-    const progress = { ...skilled(CARPENTER_TRACK, xpFor(40)), practice };
-    expect(under({ progress }, 90)).toBe(false);
-    expect(under({ progress }, 91)).toBe(true);
   });
 
   it('leaves out the track of a good a gatherer is set not to gather', () => {

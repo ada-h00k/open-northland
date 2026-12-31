@@ -850,9 +850,9 @@ export const plContent = {
         'Siedmiu zbieraczy idzie naraz uczyć się ciesielstwa. Szkoła ma pięć miejsc: piątka wchodzi, dwóch czeka na podwórku i zaczyna, gdy pierwsi skończą.',
     },
     'byzantine-practice': {
-      title: 'Doskonalenie fachu w szkole bizantyjskiej',
+      title: 'Kurs mistrzowski w szkole bizantyjskiej',
       summary:
-        'Bizantyjska osada ze szkołą, piekarzem przy pracy i kowalem bez żelaza. Zaznacz piekarza lub kowala, kliknij szkołę prawym przyciskiem i wybierz "Doskonal fach": pójdzie ćwiczyć swój zawód, a w panelu osadnika pojawi się wiersz szkoły.',
+        'Bizantyjska osada ze szkołą, piekarzem przy pracy i kowalem bez żelaza. Zaznacz piekarza lub kowala, kliknij szkołę prawym przyciskiem i wybierz "Kurs mistrzowski": pójdzie się uczyć, a po kursie w panelu osadnika pojawi się nowy stan.',
     },
     'byzantine-rites': {
       title: 'Obrzędy w świątyni bizantyjskiej',
@@ -1058,7 +1058,7 @@ export const plContent = {
     'settler-effects': {
       title: 'Stany osadników',
       summary:
-        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamyka żołnierz pod Boską Opieką.',
+        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamykają żołnierz pod Boską Opieką i kowal po Kursie mistrzowskim.',
       stages: {
         row: 'Rząd',
         chill: 'Schłodź ponownie',

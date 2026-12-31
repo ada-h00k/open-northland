@@ -124,7 +124,7 @@ export const EXPERIENCE: ArticleGroup = {
             '侦察兵靠行走和竖立路标积累经验，每行走一分钟最多算一个路标。商人靠走自己的路线积累经验，不论在那里买卖什么；在集市则靠每一笔成交。',
             '[[job:priest|祭司]]靠赐福、把油送进自己的神庙和献祭积累经验。经验丰富的祭司每次献祭得到更多恩典，在[[building:work_pyramid|赛特金字塔]]里用同样的油能得到更多[[good:wrath_of_set|赛特之怒]]。',
             '[[job:woman|妇女]]和儿童不积累经验。',
-            '种植、浇水、[[building:school|学校]]和[[building:barracks|兵营]]的训练都不给经验。用金币操练会给战斗经验：[[article:exp-combat|战斗经验]]。例外是在拜占庭人的学校精进职业：[[article:trades|职业与学校]]。',
+            '种植、浇水、[[building:school|学校]]和[[building:barracks|兵营]]的训练都不给经验。用金币操练会给战斗经验：[[article:exp-combat|战斗经验]]。拜占庭人学校的大师课程能让职业学得更快：[[article:trades|职业与学校]]。',
           ],
         },
       ],
@@ -273,15 +273,15 @@ export const EXPERIENCE: ArticleGroup = {
           h: '拜占庭人的学校',
         },
         {
-          p: '只有在拜占庭人的学校里，工人才能精进他现在的职业。选中他，右键点击学校，选择“精进手艺”。精进是免费的。',
+          p: '上过大师课程的人，此后学习自己的职业×{{practice.factor}}。只有拜占庭人的学校开设这门课。选中工人，右键点击学校，选择“大师课程”。课程免费。',
         },
         {
           list: [
-            '一次课给职业最多增加 {{practice.session}} 个百分点的经验。之后工人回到等着他的工作岗位，{{practice.cooldownMinutes}} 分钟内不能开始下一次课。',
-            '学校最多把职业提升到 {{practice.cap}}%。再往上只能靠工作。工作加精进已让他做过的每项职业技能达到 100% 的工人，学校不再接收。',
-            '精进把它的百分点加在工作给这个职业每种方法带来的经验之上，最多到 100%。它不解锁任何东西：新职业和新产品仍然只来自工作和普通课程。',
-            '[[job:carrier|搬运工]]、[[job:trader|商人]]、[[job:hunter|猎人]]、[[job:scout|侦察兵]]、[[job:priest|祭司]]、[[job:druid|德鲁伊]]和士兵不能在学校精进。',
-            '助手的“空闲工人去学校精进手艺”开关只派已经 {{practice.idleSeconds}} 秒无事可做的工人，并在学校留 {{practice.seatsKeptFree}} 个名额给你的命令。',
+            '课程约 {{practice.courseMinutes}} 分钟，每个职业只上一次。工作岗位会等着他。',
+            '经验增长更快，发现也来得更早。包里有[[good:parchment|羊皮纸]]时，学习×{{practice.withParchment}}。',
+            '做过的每项职业技能都已达到 100% 的工人，上课没有收获。士兵没有这门课。',
+            '助手的“学校的大师课程”开关会派职业经验低于 {{practice.belowPct}}% 的工人去上课。先派已空闲 {{practice.idleSeconds}} 秒的，工作中的每次最多派 {{practice.atOnce}} 人。学校留 {{practice.seatsKeptFree}} 个名额给你的命令。',
+            '开关打开时，普通课程的毕业生会直接留下来上大师课程。',
           ],
         },
         {

@@ -424,6 +424,11 @@ export const SETTLERS: ArticleGroup = {
                 'Social Motivation does not drop.',
                 '[[good:beer|Beer]] for {{draught.beerHold}}',
               ],
+              [
+                '[[state:practised|Master course]]',
+                'He learns his present profession ×{{practice.factor}}.',
+                'The Byzantine [[building:school|School]], for good',
+              ],
             ],
           },
         },
@@ -705,9 +710,9 @@ export const SETTLERS: ArticleGroup = {
                 '[[building:school|School]] graduate',
               ],
               [
-                'Idle workers hone their craft at school (Byzantines)',
+                'Master course at school (Byzantines)',
                 'off',
-                'idle worker: [[article:trades|Professions and School]]',
+                'worker with little experience: [[article:trades|Professions and School]]',
               ],
               ['Extractors move their flag automatically', 'off', '[[job:collector|Extractor]] with a flag'],
               ['Found families', 'off', 'homeless Woman, Woman with a dwelling, family that moved out'],

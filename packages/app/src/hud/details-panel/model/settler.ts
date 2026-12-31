@@ -12,20 +12,16 @@ import {
 } from '@open-northland/sim';
 import { jobDisplayName } from '@open-northland/world/game/names';
 import {
-  customRulesIn,
   heldWeaponGood,
   learningGateOf,
   num,
-  practisingNow,
   ridesPinnedShip,
   type SnapshotEntity,
   settlerExperienceOf,
   settlerNeedsOf,
-  settlerPracticeOf,
   settlerSkillOf,
   storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
-import { minutesUntil } from '../../../view/unit-controls/panels/school-practice.js';
 import { experienceGainLines } from '../../experience-gain.js';
 import { healthBar, levelPct, type PanelBar } from './bars.js';
 import {
@@ -83,32 +79,23 @@ export function satisfactionBars(
 }
 
 /** One Experience row: a specialization's label and one reading of it, the others null. A trade's track reads
- *  its skill, a trade's school practice its percent, the fight and defence counters their share, and any other
- *  bucket, a catapult's hits, its count in `repeats`. `own` marks what trains the settler's current trade. */
+ *  its skill, the fight and defence counters their share, and any other bucket, a catapult's hits, its count in `repeats`. `own` marks what trains the settler's current trade. */
 export interface ExperienceRowModel {
   readonly label: string;
   readonly repeats: number;
   readonly trade: TradeRowModel | null;
   readonly fight: FightRowModel | null;
   readonly defence: DefenceRowModel | null;
-  readonly practice: PracticeRowModel | null;
   readonly own: boolean;
 }
 
-/** A trade's skill: the percent it reads with the school practice added, and what that gives. */
+/** A trade's skill: the percent it reads and what that gives. */
 export interface TradeRowModel {
   readonly percent: number;
   readonly gain: readonly string[];
   /** The works the track has counted toward discoveries; null for one that opens nothing in his nation, and
    *  while the match gates nothing by experience. */
   readonly discoveryWorks: number | null;
-}
-
-/** A trade's school practice: its percent, which counts toward every track of the trade, and the whole
- *  minutes until the settler may start another session, null while he may. */
-export interface PracticeRowModel {
-  readonly pct: number;
-  readonly breakMinutes: number | null;
 }
 
 /** The personal fight counter as a share of its full, and what it buys with the weapon in hand, each
@@ -154,12 +141,11 @@ function tradeRow(
   track: JobExperienceDef,
   skill: number,
   tribe: number | undefined,
-  practicePct: number,
   discoveryWorks: number | null,
 ): TradeRowModel {
   const row = ctx.tribes.find((t) => t.typeId === tribe);
   const maxPct = systems.experienceMaxPctIn(row?.nation, track.jobType);
-  const percent = systems.experiencePercentWithPractice(skill, practicePct, maxPct);
+  const percent = systems.experiencePercent(skill, maxPct);
   const discovers = row?.jobRequirements.some(
     ({ requirement, experienceTypes }) => requirement === 'need' && experienceTypes.includes(track.typeId),
   );
@@ -205,10 +191,9 @@ function defenceRow(experience: ReadonlyMap<number, number>): DefenceRowModel {
 }
 
 /**
- * The Experience rows: the current trade's first, each group led by its school practice and then
- * most-trained first, off the settler's `SettlerProgress` (`humanjobexperiencetypes` id → raw points) and its
- * practice. A track-less bucket shows its points, the fight and defence counters' whole, and a fight one belongs
- * to the fighter trades.
+ * The Experience rows: the current trade's first, each group most-trained first, off the settler's
+ * `SettlerProgress` (`humanjobexperiencetypes` id → raw points). A track-less bucket shows its points, the fight
+ * and defence counters' whole, and a fight one belongs to the fighter trades.
  */
 function experienceRows(
   ctx: UnitPanelModelContext,
@@ -224,27 +209,7 @@ function experienceRows(
   const experience = settlerExperienceOf(comps);
   const skill = settlerSkillOf(comps);
   const tribe = num(((comps.Settler ?? {}) as Comp).tribe);
-  const progress = settlerPracticeOf(comps);
-  const slowdown = customRulesIn(snapshot).learningSlowdownFactor;
   const gated = learningGateOf(snapshot) !== null;
-  const practicePct = (trade: number): number =>
-    systems.practicePercent(systems.practisedPoints(progress, trade), slowdown);
-  const readyAt = practisingNow(comps) ? undefined : systems.practiceCoolingUntil(progress, snapshot.tick);
-  const breakMinutes = readyAt === undefined ? null : minutesUntil(readyAt, snapshot.tick);
-  for (const trade of progress.practice.keys()) {
-    const pct = practicePct(trade);
-    if (pct <= 0) continue;
-    rows.push({
-      label: formatMessage(messages().hud.settlerPanel.practiceRow, { trade: jobDisplayName(ctx, trade) }),
-      repeats: 0,
-      trade: null,
-      fight: null,
-      defence: null,
-      practice: { pct, breakMinutes },
-      own: trade === jobType,
-      spec: trade,
-    });
-  }
   for (const [spec, points] of experience) {
     if (points <= 0) continue;
     const track = ctx.jobExperience.find((t) => t.typeId === spec);
@@ -266,17 +231,9 @@ function experienceRows(
       trade:
         track === undefined
           ? null
-          : tradeRow(
-              ctx,
-              track,
-              skill.get(spec) ?? 0,
-              tribe,
-              practicePct(track.jobType),
-              gated ? repeats : null,
-            ),
+          : tradeRow(ctx, track, skill.get(spec) ?? 0, tribe, gated ? repeats : null),
       fight: personal ? fightRow(ctx, comps, experience) : null,
       defence: defence ? defenceRow(experience) : null,
-      practice: null,
       own,
       spec,
     });
@@ -284,25 +241,11 @@ function experienceRows(
   rows.sort(
     (a, b) =>
       Number(b.own) - Number(a.own) ||
-      Number(b.practice !== null) - Number(a.practice !== null) ||
       (b.trade?.percent ?? 0) - (a.trade?.percent ?? 0) ||
       b.repeats - a.repeats ||
       a.spec - b.spec,
   );
-  // The break is the settler's, not a trade's: the first practice row tells it.
-  const first = rows.find((row) => row.practice !== null);
-  return rows.map(({ label, repeats, trade, fight, defence, practice, own }) => ({
-    label,
-    repeats,
-    trade,
-    fight,
-    defence,
-    practice:
-      practice === null || practice === first?.practice
-        ? practice
-        : { pct: practice.pct, breakMinutes: null },
-    own,
-  }));
+  return rows.map(({ spec: _, ...row }) => row);
 }
 
 /** The {@link experienceRows} a person of `role` shows: a woman and a child hold no trade to train in, but

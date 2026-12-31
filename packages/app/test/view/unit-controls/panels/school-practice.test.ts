@@ -1,8 +1,8 @@
 import { BYZANTINE } from '@open-northland/content/catalog/civilizations';
 import { BUILDING_SCHOOL } from '@open-northland/content/catalog/ids/index';
-import { JOB_CARRIER, JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
-import { formatMessage, messages } from '@open-northland/i18n';
-import { systems, TICKS_PER_MINUTE } from '@open-northland/sim';
+import { JOB_COLLECTOR, JOB_SOLDIER_UNARMED } from '@open-northland/content/catalog/jobs';
+import { messages } from '@open-northland/i18n';
+import { systems } from '@open-northland/sim';
 import { sandboxContent } from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
 import { snapshotOf } from '../../../../../world/test/support/snapshot.js';
@@ -10,19 +10,15 @@ import { practiceOffer } from '../../../../src/view/unit-controls/panels/school-
 
 const VIKING = 1;
 const SCHOOL = 100;
-const TICK = 1000;
-const PERCENT = 100;
-const CAP_POINTS = Math.ceil((systems.PRACTICE_CAP_PCT * systems.PRACTICE_POINTS_TO_MASTERY) / PERCENT);
 
-/** A school and one settler per entry, numbered from 1, each with the given trade, nation and practice. */
+/** A school and one settler per entry, numbered from 1, each with the given trade, nation and learning. */
 function offerFor(
   people: readonly {
     readonly tribe?: number;
     readonly jobType?: number;
-    readonly points?: number;
-    readonly readyAt?: number;
+    readonly practised?: boolean;
     readonly workXp?: number;
-    readonly inSession?: boolean;
+    readonly atCourse?: boolean;
   }[],
 ) {
   const content = sandboxContent();
@@ -35,15 +31,10 @@ function offerFor(
       Owner: { player: 0 },
       SettlerProgress: {
         skill: p.workXp === undefined ? [] : [[track.typeId, p.workXp]],
-        ...(p.points === undefined ? {} : { practice: [[p.jobType ?? JOB_COLLECTOR, p.points]] }),
-        ...(p.readyAt === undefined ? {} : { practiceReadyAt: p.readyAt }),
+        ...(p.practised === true ? { practised: [p.jobType ?? JOB_COLLECTOR] } : {}),
       },
-      ...(p.inSession === true
-        ? {
-            TrainingOrder: {
-              lesson: { kind: 'practice', typeId: p.jobType ?? JOB_COLLECTOR, untilPoints: 1 },
-            },
-          }
+      ...(p.atCourse === true
+        ? { TrainingOrder: { lesson: { kind: 'practice', typeId: p.jobType ?? JOB_COLLECTOR } } }
         : {}),
     },
   }));
@@ -51,7 +42,7 @@ function offerFor(
     id: SCHOOL,
     components: { Building: { buildingType: BUILDING_SCHOOL }, Owner: { player: 0 } },
   };
-  const snapshot = snapshotOf([...settlers, school], TICK);
+  const snapshot = snapshotOf([...settlers, school]);
   return practiceOffer(
     content,
     snapshot,
@@ -65,32 +56,24 @@ describe('the school dialog practice row', () => {
     expect(offerFor([{ tribe: VIKING }])).toBeUndefined();
   });
 
-  it('sends only the settlers who may practise now', () => {
-    expect(offerFor([{}, { points: CAP_POINTS }, { tribe: VIKING }])).toEqual({
+  it('sends only the settlers who may take the course', () => {
+    expect(offerFor([{}, { practised: true }, { tribe: VIKING }])).toEqual({
       pupils: [1],
       reason: undefined,
     });
   });
 
-  it('names a session under way, then the soonest end of a break, before a mastered, capped or practice-less trade', () => {
+  it('names a course under way first, then one already served, a mastered trade and one without experience', () => {
     const copy = messages().hud;
-    const inBreak = TICK + TICKS_PER_MINUTE;
-    expect(offerFor([{ readyAt: inBreak, inSession: true }, { readyAt: inBreak }])?.reason).toBe(
-      copy.practiceUnderway,
-    );
-    expect(
-      offerFor([
-        { readyAt: TICK + 2 * TICKS_PER_MINUTE + 1 },
-        { readyAt: TICK + TICKS_PER_MINUTE },
-        { points: CAP_POINTS },
-      ]),
-    ).toEqual({ pupils: [], reason: formatMessage(copy.practiceCooldown, { minutes: 1 }) });
-    expect(offerFor([{ points: CAP_POINTS }, { jobType: JOB_CARRIER }])?.reason).toBe(
-      formatMessage(copy.practiceCapped, { cap: systems.PRACTICE_CAP_PCT }),
-    );
-    expect(offerFor([{ jobType: JOB_CARRIER }])?.reason).toBe(copy.practiceNoTrade);
-    const master = systems.EXPERIENCE_MASTERY_XP;
-    expect(offerFor([{ workXp: master }, { points: CAP_POINTS }])?.reason).toBe(copy.practiceMastered);
-    expect(offerFor([{ workXp: master - 1 }])?.pupils).toEqual([1]);
+    const full = systems.EXPERIENCE_MASTERY_XP;
+    const soldier = { jobType: JOB_SOLDIER_UNARMED };
+    expect(offerFor([{ practised: true }, { atCourse: true }])?.reason).toBe(copy.practiceUnderway);
+    expect(offerFor([{ workXp: full }, { practised: true }])).toEqual({
+      pupils: [],
+      reason: copy.practiceTaken,
+    });
+    expect(offerFor([soldier, { workXp: full }])?.reason).toBe(copy.practiceMastered);
+    expect(offerFor([soldier])?.reason).toBe(copy.practiceNoTrade);
+    expect(offerFor([{ workXp: full - 1 }])?.pupils).toEqual([1]);
   });
 });

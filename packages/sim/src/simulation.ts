@@ -826,7 +826,7 @@ export class Simulation {
     return assistantFoundsFamilies(this.world, player);
   }
 
-  /** Whether `player`'s assistant sends idle workers to practise their trades. */
+  /** Whether `player`'s assistant sends workers to practise their trades. */
   assistantPractisesTrades(player: number): boolean {
     return assistantPractisesTrades(this.world, player);
   }

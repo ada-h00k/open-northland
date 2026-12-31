@@ -124,7 +124,7 @@ export const EXPERIENCE: ArticleGroup = {
             '偵察兵靠行走和豎立路標累積經驗，每行走一分鐘最多算一個路標。商人靠走自己的路線累積經驗，不論在那裡買賣什麼；在市集則靠每一筆成交。',
             '[[job:priest|祭司]]靠賜福、把油送進自己的神廟和獻祭累積經驗。經驗豐富的祭司每次獻祭得到更多恩典，在[[building:work_pyramid|賽特金字塔]]裡用同樣的油能得到更多[[good:wrath_of_set|賽特之怒]]。',
             '[[job:woman|婦女]]和兒童不累積經驗。',
-            '種植、澆水、[[building:school|學校]]和[[building:barracks|兵營]]的訓練都不給經驗。用金幣操練會給戰鬥經驗：[[article:exp-combat|戰鬥經驗]]。例外是在拜占庭人的學校精進職業：[[article:trades|職業與學校]]。',
+            '種植、澆水、[[building:school|學校]]和[[building:barracks|兵營]]的訓練都不給經驗。用金幣操練會給戰鬥經驗：[[article:exp-combat|戰鬥經驗]]。拜占庭人學校的大師課程能讓職業學得更快：[[article:trades|職業與學校]]。',
           ],
         },
       ],
@@ -273,15 +273,15 @@ export const EXPERIENCE: ArticleGroup = {
           h: '拜占庭人的學校',
         },
         {
-          p: '只有在拜占庭人的學校裡，工人才能精進他現在的職業。選中他，右鍵點擊學校，選擇「精進手藝」。精進是免費的。',
+          p: '上過大師課程的人，此後學習自己的職業×{{practice.factor}}。只有拜占庭人的學校開設這門課。選中工人，右鍵點擊學校，選擇「大師課程」。課程免費。',
         },
         {
           list: [
-            '一次課給職業最多增加 {{practice.session}} 個百分點的經驗。之後工人回到等著他的工作崗位，{{practice.cooldownMinutes}} 分鐘內不能開始下一次課。',
-            '學校最多把職業提升到 {{practice.cap}}%。再往上只能靠工作。工作加精進已讓他做過的每項職業技能達到 100% 的工人，學校不再接收。',
-            '精進把它的百分點加在工作給這個職業每種方法帶來的經驗之上，最多到 100%。它不解鎖任何東西：新職業和新產品仍然只來自工作和普通課程。',
-            '[[job:carrier|搬運工]]、[[job:trader|商人]]、[[job:hunter|獵人]]、[[job:scout|偵察兵]]、[[job:priest|祭司]]、[[job:druid|德魯伊]]和士兵不能在學校精進。',
-            '助手的「閒置工人去學校精進手藝」開關只派已經 {{practice.idleSeconds}} 秒無事可做的工人，並在學校留 {{practice.seatsKeptFree}} 個名額給你的命令。',
+            '課程約 {{practice.courseMinutes}} 分鐘，每個職業只上一次。工作崗位會等著他。',
+            '經驗增長更快，發現也來得更早。包裡有[[good:parchment|羊皮紙]]時，學習×{{practice.withParchment}}。',
+            '做過的每項職業技能都已達到 100% 的工人，上課沒有收穫。士兵沒有這門課。',
+            '助手的「學校的大師課程」開關會派職業經驗低於 {{practice.belowPct}}% 的工人去上課。先派已閒置 {{practice.idleSeconds}} 秒的，工作中的每次最多派 {{practice.atOnce}} 人。學校留 {{practice.seatsKeptFree}} 個名額給你的命令。',
+            '開關打開時，普通課程的畢業生會直接留下來上大師課程。',
           ],
         },
         {

@@ -12,12 +12,11 @@ import { goodName } from '../buildings/table.js';
 /** What the experience tab draws the range's figures from. */
 export type ExperienceStats = Pick<SeatStatistics, 'fromTick' | 'history'>;
 
-/** Where skill comes from, in the bar's order: work and the parchment. */
-export const EARNED_SOURCES = ['worked', 'raised'] as const;
+/** Where skill comes from, in the bar's order: work, the school's practice course and the parchment. */
+export const EARNED_SOURCES = ['worked', 'practised', 'raised'] as const;
 export type EarnedSource = (typeof EARNED_SOURCES)[number];
-/** What experience gives extra units by: the skill earned, what the nation learns past the others and school
- *  practice. */
-export const UNIT_SOURCES = ['skill', 'nationSkill', 'practice'] as const;
+/** What experience gives extra units by: the skill earned and what the nation learns past the others. */
+export const UNIT_SOURCES = ['skill', 'nationSkill'] as const;
 export type UnitSource = (typeof UNIT_SOURCES)[number];
 
 /** Each source's place in the chart's palette, no two sources in one. */
@@ -26,19 +25,19 @@ export const SOURCE_LAYER: Readonly<Record<EarnedSource | UnitSource, number>> =
   skill: 0,
   nationSkill: 1,
   raised: 2,
-  practice: 3,
+  practised: 3,
 };
 
 export type Split<K extends string> = Readonly<Record<K, number>>;
 
 const EARNED_FLOWS: Readonly<Record<EarnedSource, components.ExperienceFlow>> = {
   worked: 'skillWorked',
+  practised: 'skillPractised',
   raised: 'skillRaised',
 };
 const UNIT_FLOWS: Readonly<Record<UnitSource, components.ExperienceFlow>> = {
   skill: 'unitsSkill',
   nationSkill: 'unitsNationSkill',
-  practice: 'unitsPractice',
 };
 
 const UNIT_TENTHS = systems.OUTPUT_TENTHS_PER_UNIT;
@@ -107,12 +106,10 @@ export interface GoodGain {
   readonly goodType: number;
   /** Units made, every bonus included. */
   readonly made: number;
-  /** Of {@link made}, what the workers' experience gave, with what their nation learns past the others and
-   *  the practice. */
+  /** Of {@link made}, what the workers' experience gave, with what their nation learns past the others. */
   readonly gain: number;
-  /** Of {@link gain}, what the nation learns past the others and the practice. */
+  /** Of {@link gain}, what the nation learns past the others. */
   readonly nationSkill: number;
-  readonly practice: number;
   /** Of {@link made}, what came beside {@link gain}: the workers' tools and a golden age. */
   readonly tools: number;
   readonly goldenAge: number;
@@ -159,11 +156,7 @@ export interface ExperienceBuilding {
 
 /** The percent `person`'s skill reads on `track`, as his own panel shows it. */
 function levelOn(content: ContentSet, person: SeatPerson, track: HumanJobExperienceType): number {
-  return systems.experiencePercentWithPractice(
-    person.skill.get(track.typeId) ?? 0,
-    person.practicePct.get(track.jobType) ?? 0,
-    mostOn(content, person, track),
-  );
+  return systems.experiencePercent(person.skill.get(track.typeId) ?? 0, mostOn(content, person, track));
 }
 
 /** The most `person`'s nation reads on `track`, in percent. */
@@ -194,9 +187,8 @@ function goodsOf(stats: ExperienceStats, track: number): GoodGain[] {
     if (work.track !== track) continue;
     const base = at('unitsBase', key);
     const nationSkill = at('unitsNationSkill', key);
-    const practice = at('unitsPractice', key);
     if (base > 0) {
-      const gain = at('unitsSkill', key) + nationSkill + practice;
+      const gain = at('unitsSkill', key) + nationSkill;
       const tools = at('unitsTool', key);
       const goldenAge = at('unitsGoldenAge', key);
       const made = base + gain + tools + goldenAge;
@@ -205,7 +197,6 @@ function goodsOf(stats: ExperienceStats, track: number): GoodGain[] {
         made,
         gain,
         nationSkill,
-        practice,
         tools,
         goldenAge,
       });

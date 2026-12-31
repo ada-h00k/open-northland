@@ -1,98 +1,42 @@
 import type { ContentSet } from '@open-northland/data';
-import { type SettlerIdentity, SettlerProgress } from '../../components/index.js';
-import { EXERCISE_ATOMIC_ID } from '../../core/content-index/atomics.js';
+import { SettlerProgress } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { TICKS_PER_MINUTE } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
-import { ATOMIC_EVENT_TYPE_GET_TRAINING, atomicClip } from '../readviews/animations.js';
-import {
-  isDruidJob,
-  isFighterJob,
-  isHunterJob,
-  isPriestJob,
-  isScoutJob,
-  isTraderJob,
-} from '../readviews/jobs.js';
-import { playedIdentity } from '../readviews/people/played-identity.js';
-import { experienceMaxPctOf } from '../readviews/tribes/nation-traits.js';
-import { isCarrierJob } from '../stores/index.js';
-import { experiencePercentWithPractice } from './bonus.js';
+import { isFighterJob } from '../readviews/jobs.js';
+import { EXPERIENCE_MASTERY_XP } from './experience.js';
 
 /**
- * Trade practice: a tribe's `practiceHouse` lets its people drill the trade they hold, one session at a
- * time. Each exercise repetition banks its clip's `GET_TRAINING` points in that trade, and the points read
- * as a percent that counts toward the work-efficiency experience of every method of the trade, never
- * toward an unlock. Our rule; the three tuning constants below are the owner's.
+ * Trade practice: a tribe's `practiceHouse` holds a course in the trade a settler already has. Whoever served it
+ * learns that trade faster for good, by work alone as before. Our rule; both constants are the owner's.
  */
 
-/** Percentage points one practice session adds at most before the pupil goes back to work. */
-export const PRACTICE_SESSION_PCT = 25;
-/** Ticks after his last banked repetition before a settler may start another session: five game minutes. */
-export const PRACTICE_COOLDOWN_TICKS = 5 * TICKS_PER_MINUTE;
-/** The practice percent a school takes a trade to at most; the rest comes only by work. */
-export const PRACTICE_CAP_PCT = 75;
-/** Practice points that read as 100 % at the standard learning pace. */
-export const PRACTICE_POINTS_TO_MASTERY = 250;
+/** What the course adds to every work's lesson in the trade, in percent of what the work teaches; a carried
+ *  raise adds its own beside it. */
+export const PRACTICE_GAIN_PCT = 100;
+/** How long the course keeps its pupil inside, at the standard learning pace. */
+export const PRACTICE_COURSE_TICKS = TICKS_PER_MINUTE;
 
-const PERCENT = 100;
-
-/** A practice percent of `points` under the match's learning `slowdown`, in [0, 100]. */
-export function practicePercent(points: number, slowdown: number): number {
-  if (points <= 0) return 0;
-  return Math.min(PERCENT, Math.trunc((points * PERCENT) / (PRACTICE_POINTS_TO_MASTERY * slowdown)));
+/** The settler state the practice gate reads. */
+interface PracticeProgress {
+  readonly skill?: ReadonlyMap<number, number> | undefined;
+  readonly practised?: readonly number[] | undefined;
 }
 
-/** The fewest practice points that read as `pct` under `slowdown`. */
-function pointsForPercent(pct: number, slowdown: number): number {
-  return Math.ceil((pct * PRACTICE_POINTS_TO_MASTERY * slowdown) / PERCENT);
+/** Whether he served the course in `jobType`. */
+export function hasPractised(progress: PracticeProgress, jobType: number): boolean {
+  return progress.practised?.includes(jobType) === true;
 }
 
-/** The fewest practice points that read as {@link PRACTICE_CAP_PCT} under `slowdown`. */
-export function practiceCapPoints(slowdown: number): number {
-  return pointsForPercent(PRACTICE_CAP_PCT, slowdown);
-}
-
-/** The points a session starting at `held` ends on: {@link PRACTICE_SESSION_PCT} more, at most the cap. */
-export function practiceSessionEnd(held: number, slowdown: number): number {
-  return Math.min(practiceCapPoints(slowdown), held + pointsForPercent(PRACTICE_SESSION_PCT, slowdown));
-}
-
-/** The tick from which a settler may start another session; undefined when he may now or never practised. */
-export function practiceCoolingUntil(
-  progress: { readonly practiceReadyAt?: number | undefined },
-  tick: number,
-): number | undefined {
-  const ready = progress.practiceReadyAt;
-  return ready !== undefined && ready > tick ? ready : undefined;
-}
-
-/** The practice points banked in `jobType`, 0 for a trade never practised. */
-export function practisedPoints(
-  progress: { readonly practice?: ReadonlyMap<number, number> | undefined },
-  jobType: number,
-): number {
-  return progress.practice?.get(jobType) ?? 0;
+/** {@link PRACTICE_GAIN_PCT} for a settler who served the course in `jobType`, else 0. */
+export function practiceGainPct(world: World, e: Entity, jobType: number): number {
+  return hasPractised(world.get(e, SettlerProgress), jobType) ? PRACTICE_GAIN_PCT : 0;
 }
 
 /** Whether the experience percent of `jobType` gives its people anything: any trade with an experience track but
  *  a fighter's, whose experience is his fight counter. */
 export function experiencePaysIn(content: ContentSet, jobType: number): boolean {
   return !isFighterJob(content, jobType) && content.jobExperience.some((track) => track.jobType === jobType);
-}
-
-/** Whether a trade can be practised in a school: one that crafts, gathers, farms, fishes or builds. Carrying,
- *  trading, scouting, hunting and a priest's or a druid's calling are learned at work alone. Our rule. */
-export function isPractisableTrade(content: ContentSet, jobType: number | null): jobType is number {
-  return (
-    jobType !== null &&
-    experiencePaysIn(content, jobType) &&
-    !isCarrierJob({ content }, jobType) &&
-    !isHunterJob(content, jobType) &&
-    !isTraderJob(content, jobType) &&
-    !isScoutJob(content, jobType) &&
-    !isPriestJob(content, jobType) &&
-    !isDruidJob(content, jobType)
-  );
 }
 
 /** Whether `tribe`'s people practise their trade in a house of `buildingType`. */
@@ -105,116 +49,44 @@ export function isPracticeHouseType(content: ContentSet, buildingType: number): 
   return content.tribes.some((tribe) => tribe.practiceHouses.includes(buildingType));
 }
 
-/** Why a settler may not practise at a house, as a dialog states it; undefined when he may. A cooling
- *  settler's ready tick is {@link practiceCoolingUntil}. */
-export type PracticeRefusal = 'house' | 'trade' | 'mastered' | 'cap' | 'cooldown';
+/** Why a settler may not practise at a house, as a dialog states it; undefined when he may. */
+export type PracticeRefusal = 'house' | 'trade' | 'practised' | 'mastered';
 
-/**
- * The percentage points practice may still add to the work in `jobType` of a settler of `tribe`: the most
- * his nation reads for it minus the lowest reading, work skill plus practice, among the trade's tracks he
- * has skill in; that most without skill in it. At 0 every worked track reads full, so a session buys nothing. Our rule.
- */
-function practiceHeadroom(
-  content: ContentSet,
-  tribe: number,
-  jobType: number,
-  skill: ReadonlyMap<number, number> | undefined,
-  practicePct: number,
-): number {
-  const maxPct = experienceMaxPctOf(content, tribe, jobType);
-  let lowest: number | undefined;
+/** Whether every track of `jobType` he has skill in is full, so faster learning buys him nothing; false for a
+ *  trade he never worked in. */
+function mastered(content: ContentSet, jobType: number, skill: PracticeProgress['skill']): boolean {
+  let worked = false;
   for (const track of content.jobExperience) {
     if (track.jobType !== jobType) continue;
     const xp = skill?.get(track.typeId) ?? 0;
     if (xp <= 0) continue;
-    const reading = experiencePercentWithPractice(xp, practicePct, maxPct);
-    lowest = Math.min(lowest ?? maxPct, reading);
+    if (xp < EXPERIENCE_MASTERY_XP) return false;
+    worked = true;
   }
-  return lowest === undefined ? maxPct : maxPct - lowest;
-}
-
-/** The settler state the practice gate reads. */
-interface PracticeProgress {
-  readonly skill?: ReadonlyMap<number, number> | undefined;
-  readonly practice?: ReadonlyMap<number, number> | undefined;
-  readonly practiceReadyAt?: number | undefined;
-}
-
-/** The percentage points a session in `jobType` would really add to a settler of `tribe`:
- *  {@link PRACTICE_SESSION_PCT}, at most what the cap leaves and the {@link practiceHeadroom}. */
-export function practiceSessionGain(
-  content: ContentSet,
-  tribe: number,
-  jobType: number,
-  progress: PracticeProgress,
-  slowdown: number,
-): number {
-  const practised = practicePercent(practisedPoints(progress, jobType), slowdown);
-  return Math.max(
-    0,
-    Math.min(
-      PRACTICE_SESSION_PCT,
-      PRACTICE_CAP_PCT - practised,
-      practiceHeadroom(content, tribe, jobType, progress.skill, practised),
-    ),
-  );
+  return worked;
 }
 
 /**
- * The plain-state half of the practice gate, which a HUD reads off a snapshot at its `tick` as the order
- * handler does: his tribe practises in houses of `buildingType`, his trade is practisable, its exercise
- * clip earns points and it is not already mastered ({@link practiceHeadroom}), its practice is below the
- * cap, and his last session has cooled down. The handler adds ownership and the walk.
+ * The plain-state half of the practice gate, which a HUD reads off a snapshot as the order handler does: his
+ * tribe practises in houses of `buildingType`, experience pays in his trade, he has not served its course yet
+ * and has something left to learn. The handler adds ownership and the walk.
  */
 export function practiceRefusal(
   content: ContentSet,
   settler: { readonly tribe: number; readonly jobType: number | null },
   progress: PracticeProgress,
   buildingType: number,
-  slowdown: number,
-  tick: number,
 ): PracticeRefusal | undefined {
-  if (!tribePractisesAt(content, settler.tribe, buildingType)) return 'house';
-  if (!isPractisableTrade(content, settler.jobType)) return 'trade';
-  if (exercisePointsPerRepetition(content, playedIdentity(settler.tribe, settler.jobType)) <= 0)
-    return 'trade';
-  const points = practisedPoints(progress, settler.jobType);
-  const practised = practicePercent(points, slowdown);
-  if (practiceHeadroom(content, settler.tribe, settler.jobType, progress.skill, practised) <= 0)
-    return 'mastered';
-  if (points >= practiceCapPoints(slowdown)) return 'cap';
-  if (practiceCoolingUntil(progress, tick) !== undefined) return 'cooldown';
-  return undefined;
+  const { tribe, jobType } = settler;
+  if (!tribePractisesAt(content, tribe, buildingType)) return 'house';
+  if (jobType === null || !experiencePaysIn(content, jobType)) return 'trade';
+  if (hasPractised(progress, jobType)) return 'practised';
+  return mastered(content, jobType, progress.skill) ? 'mastered' : undefined;
 }
 
-/** The training points one exercise repetition earns `settler`: its clip's `GET_TRAINING` values. */
-export function exercisePointsPerRepetition(content: ContentSet, settler: SettlerIdentity): number {
-  let points = 0;
-  for (const event of atomicClip(content, settler, EXERCISE_ATOMIC_ID)?.events ?? [])
-    if (event.type === ATOMIC_EVENT_TYPE_GET_TRAINING) points += event.value ?? 0;
-  return Math.max(0, points);
-}
-
-/**
- * Bank a repetition's `points` of practice in `jobType` for `e` at `tick`, at most to the session's
- * `untilPoints`; true once he stands there, so the session may end. A repetition that banks anything
- * restarts the cooldown, so it runs from the session's last repetition however the session ends.
- */
-export function bankPractice(
-  world: World,
-  e: Entity,
-  jobType: number,
-  points: number,
-  untilPoints: number,
-  tick: number,
-): boolean {
-  const held = practisedPoints(world.get(e, SettlerProgress), jobType);
-  const next = Math.max(held, Math.min(untilPoints, held + Math.max(0, points)));
-  if (next !== held) {
-    const own = world.mut(e, SettlerProgress);
-    own.practice ??= new Map();
-    own.practice.set(jobType, next);
-    own.practiceReadyAt = tick + PRACTICE_COOLDOWN_TICKS;
-  }
-  return next >= untilPoints;
+/** Enter the served course in `jobType` on `e`, whose list stays ascending. */
+export function bankPractice(world: World, e: Entity, jobType: number): void {
+  if (hasPractised(world.get(e, SettlerProgress), jobType)) return;
+  const progress = world.mut(e, SettlerProgress);
+  progress.practised = [...(progress.practised ?? []), jobType].sort((a, b) => a - b);
 }

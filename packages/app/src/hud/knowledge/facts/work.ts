@@ -37,6 +37,7 @@ import {
 } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { STAR_FULL, STAR_TIER_STEP } from '../../../view/projections/experience-stars.js';
+import { PRACTISED_LEARNING_TIMES } from '../../experience-gain.js';
 import { buildingCost } from '../base.js';
 import {
   buildingOf,
@@ -592,9 +593,14 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   ),
   'parchment.leather': whole((base) => recipeAmountOf(base, PARCHMENT, 'leather')),
   'school.seats': whole((base) => buildingOf(base, 'school')?.schoolSize),
-  'practice.session': whole(systems.PRACTICE_SESSION_PCT),
-  'practice.cooldownMinutes': whole(minutes(systems.PRACTICE_COOLDOWN_TICKS)),
-  'practice.cap': whole(systems.PRACTICE_CAP_PCT),
+  'practice.factor': oneDecimal(PRACTISED_LEARNING_TIMES),
+  'practice.withParchment': oneDecimal((base) => {
+    const pct = equipOf(base, PARCHMENT)?.experienceGainPct;
+    return pct === undefined ? undefined : (pct + systems.PRACTICE_GAIN_PCT) / PERCENT;
+  }),
+  'practice.courseMinutes': whole(minutes(systems.PRACTICE_COURSE_TICKS)),
+  'practice.belowPct': whole(systems.PRACTICE_BELOW_PCT),
+  'practice.atOnce': whole(systems.PRACTICE_FROM_WORK_AT_ONCE),
   'practice.seatsKeptFree': whole(systems.PRACTICE_SEATS_KEPT_FREE),
   'practice.idleSeconds': whole(seconds(systems.PRACTICE_IDLE_TICKS)),
   'barracks.seats': whole((base) => buildingOf(base, 'barracks')?.schoolSize),

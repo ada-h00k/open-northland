@@ -2,7 +2,6 @@ import type { ContentSet, EquipCategory } from '@open-northland/data';
 import { ONE, systems, type WorldSnapshot } from '@open-northland/sim';
 import { shortOfExperienceLimit } from '@open-northland/world/game/assistant-shortages';
 import {
-  customRulesIn,
   isFemale,
   isMonster,
   isWildlife,
@@ -11,7 +10,6 @@ import {
   residenceHomeOf,
   type SnapshotEntity,
   settlerExperienceOf,
-  settlerPracticeOf,
   settlerSkillOf,
   settlersOwnedBy,
   settlerTribeOf,
@@ -49,8 +47,6 @@ export interface SeatPerson {
   readonly tribe: number | null;
   /** The skill earned at work, raw XP by experience track. */
   readonly skill: ReadonlyMap<number, number>;
-  /** The percent school practice adds to each trade practised, by trade. */
-  readonly practicePct: ReadonlyMap<number, number>;
   /** Whether the seat's assistant would still hand the person a good that raises experience: less
    *  experience than its limit. */
   readonly underExperienceLimit: boolean;
@@ -99,14 +95,6 @@ function heldGoods(ent: SnapshotEntity): HeldGood[] {
   return held;
 }
 
-const NO_PRACTICE: ReadonlyMap<number, number> = new Map();
-
-function practicePcts(ent: SnapshotEntity, slowdown: number): ReadonlyMap<number, number> {
-  const { practice } = settlerPracticeOf(ent.components);
-  if (practice.size === 0) return NO_PRACTICE;
-  return new Map([...practice].map(([job, points]) => [job, systems.practicePercent(points, slowdown)]));
-}
-
 /** The reader over the session's latest snapshot, by each seat's experience limit: one walk over the seat's
  *  settlers per call, so a caller asks only while it shows them and not every frame. */
 export function snapshotPeople(
@@ -118,7 +106,6 @@ export function snapshotPeople(
     people(seat) {
       const people: SeatPerson[] = [];
       const latest = snapshot();
-      const slowdown = customRulesIn(latest).learningSlowdownFactor;
       const limit = experienceLimitOf(seat);
       for (const ent of settlersOwnedBy(latest, seat)) {
         if (isWildlife(ent)) continue;
@@ -138,9 +125,8 @@ export function snapshotPeople(
           hunger: hungerOf(ent),
           tribe: settlerTribeOf(ent) ?? null,
           skill: settlerSkillOf(ent.components),
-          practicePct: practicePcts(ent, slowdown),
           underExperienceLimit:
-            jobType !== null && shortOfExperienceLimit(latest, content, ent, jobType, limit, slowdown),
+            jobType !== null && shortOfExperienceLimit(latest, content, ent, jobType, limit),
           workplace: workplaceOf(ent) ?? null,
         });
       }

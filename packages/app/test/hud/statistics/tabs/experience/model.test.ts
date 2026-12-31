@@ -56,6 +56,7 @@ const worked = stats({
     [JOINER.typeId, [2 * WORK, 6 * WORK]],
     [CARRIER.typeId, [0, 9 * WORK]],
   ],
+  skillPractised: [[JOINER.typeId, [WORK, 4 * WORK]]],
   skillRaised: [[JOINER.typeId, [0, 2 * WORK]]],
   unitsBase: [
     [components.workGoodKey(JOINER.typeId, PLANK), [100, 300]],
@@ -80,13 +81,13 @@ const rowsOf = (
 describe('the experience tab’s totals', () => {
   it('reads a whole game from its start and a later range from its first sample', () => {
     const whole = experienceTotals(worked);
-    expect(whole.earned).toEqual({ worked: 15 * WORK, raised: 2 * WORK });
+    expect(whole.earned).toEqual({ worked: 15 * WORK, practised: 4 * WORK, raised: 2 * WORK });
     expect(whole.made).toBe(54);
-    expect(whole.units).toEqual({ skill: 5, nationSkill: 3, practice: 0 });
+    expect(whole.units).toEqual({ skill: 5, nationSkill: 3 });
     expect(whole.toolUnits).toBe(2);
 
     const range = experienceTotals({ ...worked, fromTick: TICKS[0] ?? 0 });
-    expect(range.earned).toEqual({ worked: 13 * WORK, raised: 2 * WORK });
+    expect(range.earned).toEqual({ worked: 13 * WORK, practised: 3 * WORK, raised: 2 * WORK });
     expect(range.made).toBe(44);
   });
 
@@ -94,7 +95,6 @@ describe('the experience tab’s totals', () => {
     expect(unitSeries(worked.history)).toEqual([
       { id: 'skill', values: [0, 5] },
       { id: 'nationSkill', values: [0, 3] },
-      { id: 'practice', values: [0, 0] },
     ]);
   });
 });
@@ -106,7 +106,7 @@ describe('the experience tab’s rows', () => {
     expect(row).toMatchObject({
       name: `job ${JOINER.jobType}`,
       people: [1, 2],
-      earned: { worked: 6 * WORK, raised: 2 * WORK },
+      earned: { worked: 6 * WORK, practised: 4 * WORK, raised: 2 * WORK },
     });
     expect(row?.level).toEqual({
       percent: systems.experiencePercent(half) / 2,
@@ -119,7 +119,6 @@ describe('the experience tab’s rows', () => {
         made: 44,
         gain: 8,
         nationSkill: 3,
-        practice: 0,
         tools: 2,
         goldenAge: 4,
       },
@@ -128,7 +127,6 @@ describe('the experience tab’s rows', () => {
         made: 10,
         gain: 0,
         nationSkill: 0,
-        practice: 0,
         tools: 0,
         goldenAge: 0,
       },

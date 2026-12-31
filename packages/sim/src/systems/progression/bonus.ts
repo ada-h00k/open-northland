@@ -1,5 +1,5 @@
 import { DEFENCE_TRACK, type HumanJobExperienceType } from '@open-northland/data';
-import { learningSlowdownFactor, Settler, SettlerProgress } from '../../components/index.js';
+import { Settler, SettlerProgress } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { carriedExperienceRaise } from '../equipment/experience-raise.js';
@@ -17,7 +17,6 @@ import {
   generalTrackFor,
   trackFor,
 } from './experience.js';
-import { practicePercent, practisedPoints } from './practice.js';
 
 /**
  * The experience curve. A track accrues its `experienceFactor` per completed work and the curve reads that
@@ -48,22 +47,11 @@ export function experiencePercent(xp: number, maxPct: number = PERCENT): number 
   return Math.trunc((maxPct * done) / all);
 }
 
-/** The experience percent of raw work `xp` on a track with a trade's practice percent added on top, in
- *  [0, `maxPct`]: practice adds its percentage points to what work reads. Our rule. */
-export function experiencePercentWithPractice(
-  xp: number,
-  practicePct: number,
-  maxPct: number = PERCENT,
-): number {
-  return Math.min(maxPct, experiencePercent(xp, maxPct) + Math.max(0, practicePct));
-}
-
 /**
  * A worker's experience percent for working `goodType`, read off his skill on the track its work accrues
  * into ({@link trackFor}; the general track for a good-less work, `null`, the builder's), up to the most
- * his nation reads for the job. The trade's practice adds to every track of it
- * ({@link experiencePercentWithPractice}). 0 for a gone or jobless worker, a pairing with no track, or a
- * carrier: what he learned carrying pays there alone ({@link tradeExperiencePercent}).
+ * his nation reads for the job. 0 for a gone or jobless worker, a pairing with no track, or a carrier: what he
+ * learned carrying pays there alone ({@link tradeExperiencePercent}).
  */
 export function jobExperiencePercent(
   world: World,
@@ -72,14 +60,13 @@ export function jobExperiencePercent(
   goodType: number | null,
 ): number {
   const skill = workSkillOf(world, ctx, worker, goodType);
-  if (skill === null) return 0;
-  return experiencePercentWithPractice(skill.xp, skill.practicePct, skill.maxPct);
+  return skill === null ? 0 : experiencePercent(skill.xp, skill.maxPct);
 }
 
 /**
  * What the experience raise `worker` carries (the parchment) gives him as a tool, in whole percent, once he reads the
- * most his nation does for the work, his practice included; 0 below that. It adds to his tool's: to a workshop's
- * output, by half to a quick field's, and to the pace of strokes and build swings, so it helps where a tool does.
+ * most his nation does for the work; 0 below that. It adds to his tool's: to a workshop's output, by half to a
+ * quick field's, and to the pace of strokes and build swings, so it helps where a tool does.
  * `goodType` picks the track as for {@link jobExperiencePercent}. Our rule.
  */
 export function raisedToolPct(
@@ -94,11 +81,11 @@ export function raisedToolPct(
   return skill !== null && readsMost(skill) ? raise.fullBonusPct : 0;
 }
 
-function readsMost({ xp, practicePct, maxPct }: WorkSkill): boolean {
-  return experiencePercentWithPractice(xp, practicePct, maxPct) >= maxPct;
+function readsMost({ xp, maxPct }: WorkSkill): boolean {
+  return experiencePercent(xp, maxPct) >= maxPct;
 }
 
-/** Whether `worker` reads the most his nation does on `track` of the `job` he holds, his practice included. */
+/** Whether `worker` reads the most his nation does on `track` of the `job` he holds. */
 export function readsMostOn(
   world: World,
   ctx: SystemContext,
@@ -126,7 +113,6 @@ interface WorkSkill {
   readonly track: HumanJobExperienceType;
   readonly xp: number;
   readonly maxPct: number;
-  readonly practicePct: number;
 }
 
 function workSkillOf(
@@ -148,25 +134,19 @@ function skillOnTrack(
   job: number,
   track: HumanJobExperienceType,
 ): WorkSkill {
-  const progress = world.get(worker, SettlerProgress);
   return {
     track,
-    xp: progress.skill?.get(track.typeId) ?? 0,
+    xp: world.get(worker, SettlerProgress).skill?.get(track.typeId) ?? 0,
     maxPct: experienceMaxPctOf(ctx.content, world.get(worker, Settler).tribe, job),
-    practicePct:
-      progress.practice === undefined
-        ? 0
-        : practicePercent(practisedPoints(progress, job), learningSlowdownFactor(world)),
   };
 }
 
 /** A worker's {@link jobExperiencePercent} as it builds up: the percent of his skill alone, then with his
- *  nation's own learning, then with his practice. */
+ *  nation's own learning. */
 export interface ExperienceSteps {
   readonly track: HumanJobExperienceType;
   readonly skill: number;
   readonly withNation: number;
-  readonly withPractice: number;
 }
 
 /** Null where {@link jobExperiencePercent} reads no track. */
@@ -182,7 +162,6 @@ export function jobExperienceSteps(
     track: skill.track,
     skill: experiencePercent(skill.xp),
     withNation: experiencePercent(skill.xp, skill.maxPct),
-    withPractice: experiencePercentWithPractice(skill.xp, skill.practicePct, skill.maxPct),
   };
 }
 

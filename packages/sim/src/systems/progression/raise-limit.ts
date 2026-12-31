@@ -3,7 +3,6 @@ import {
   ASSISTANT_EXPERIENCE_LIMIT_MAX,
   Building,
   JobAssignment,
-  learningSlowdownFactor,
   ProductionCounters,
   type ProductionCountersView,
   productionCountOf,
@@ -25,9 +24,8 @@ import {
 } from '../readviews/index.js';
 import { classIdentity } from '../readviews/people/played-identity.js';
 import { isCarrierJob } from '../stores/index.js';
-import { experiencePercentWithPractice, personalFightUnits } from './bonus.js';
+import { experiencePercent, personalFightUnits } from './bonus.js';
 import { FIGHT_EXPERIENCE_FULL_UNITS } from './experience.js';
-import { practicePercent, practisedPoints } from './practice.js';
 
 const PERCENT = 100;
 
@@ -35,7 +33,7 @@ const PERCENT = 100;
 export interface RaiseTaker {
   readonly tribe: number;
   readonly jobType: number;
-  readonly progress: Pick<SettlerProgressView, 'experience' | 'skill' | 'practice'>;
+  readonly progress: Pick<SettlerProgressView, 'experience' | 'skill'>;
   /** The goods a gatherer is held to; absent leaves him every good of his trade. */
   readonly counters: ProductionCountersView | undefined;
   /** The building type of the workplace he is posted at. */
@@ -82,30 +80,30 @@ function picksUpAll(content: ContentSet, { tribe, jobType, counters }: RaiseTake
  * nothing any more: they read the most they can, and it does not help their trade as a tool. A man without a trade
  * has no limit, as his next trade is not known. Our rule.
  */
-export function underExperienceLimit(
-  content: ContentSet,
-  taker: RaiseTaker,
-  limitPct: number,
-  learningSlowdown: number,
-): boolean {
-  const { tribe, jobType, progress, counters } = taker;
+export function underExperienceLimit(content: ContentSet, taker: RaiseTaker, limitPct: number): boolean {
+  const { jobType, progress } = taker;
   if (jobType === CIVILIST_JOB) return true;
   if (isFighterJob(content, jobType)) {
     return personalFightUnits(progress.experience) * PERCENT < limitPct * FIGHT_EXPERIENCE_FULL_UNITS;
   }
   const unlimited = limitPct >= ASSISTANT_EXPERIENCE_LIMIT_MAX;
   if (unlimited && raiseServesAsTool(content, taker)) return true;
+  const limit = unlimited ? experienceMaxPctOf(content, taker.tribe, jobType) : limitPct;
+  return tradePercentOf(content, taker) < limit;
+}
+
+/** A worker's percent in his trade as his panel shows it: the best of its tracks, less those of goods he is set
+ *  not to gather. */
+function tradePercentOf(content: ContentSet, { tribe, jobType, progress, counters }: RaiseTaker): number {
   const most = experienceMaxPctOf(content, tribe, jobType);
-  const limit = unlimited ? most : limitPct;
-  const practicePct = practicePercent(practisedPoints(progress, jobType), learningSlowdown);
+  let best = 0;
   for (const track of content.jobExperience) {
     if (track.jobType !== jobType) continue;
     const { goodTypes } = track;
     if (goodTypes.length > 0 && goodTypes.every((good) => productionCountOf(counters, good) < 1)) continue;
-    const xp = progress.skill?.get(track.typeId) ?? 0;
-    if (experiencePercentWithPractice(xp, practicePct, most) >= limit) return false;
+    best = Math.max(best, experiencePercent(progress.skill?.get(track.typeId) ?? 0, most));
   }
-  return true;
+  return best;
 }
 
 /** {@link underExperienceLimit} of settler `e`, who holds `jobType`. */
@@ -116,12 +114,22 @@ export function settlerUnderExperienceLimit(
   jobType: number,
   limitPct: number,
 ): boolean {
+  const taker = takerOf(world, e, jobType);
+  return taker === undefined || underExperienceLimit(ctx.content, taker, limitPct);
+}
+
+/** {@link tradePercentOf} settler `e` in `jobType`, the trade he holds; 0 for one who learned nothing. */
+export function settlerTradePercent(world: World, ctx: SystemContext, e: Entity, jobType: number): number {
+  const taker = takerOf(world, e, jobType);
+  return taker === undefined ? 0 : tradePercentOf(ctx.content, taker);
+}
+
+function takerOf(world: World, e: Entity, jobType: number): RaiseTaker | undefined {
   const progress = world.tryGet(e, SettlerProgress);
-  if (progress === undefined) return true;
+  if (progress === undefined) return undefined;
   const { tribe } = world.get(e, Settler);
   const counters = world.tryGet(e, ProductionCounters);
   const workplace = world.tryGet(e, JobAssignment)?.workplace;
   const workplaceType = workplace === undefined ? undefined : world.tryGet(workplace, Building)?.buildingType;
-  const taker = { tribe, jobType, progress, counters, workplaceType };
-  return underExperienceLimit(ctx.content, taker, limitPct, learningSlowdownFactor(world));
+  return { tribe, jobType, progress, counters, workplaceType };
 }

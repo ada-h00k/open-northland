@@ -5,6 +5,7 @@ import { messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import { knowledgeContent, VIKING } from '../../../../../content/test/support/knowledge-content.js';
+import { PRACTISED_LEARNING_TIMES } from '../../../../src/hud/experience-gain.js';
 import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
 import {
   type NationDifference,
@@ -44,7 +45,7 @@ describe('the nations of the content', () => {
     );
     const of = (tribe: number) =>
       rows.filter((row) => verdictOf(row, tribe) !== 'same').map((row) => numbersOf(row, tribe));
-    const { CIVILIAN_VISION_NODES, COIN_DRILL_LIMIT, PRACTICE_CAP_PCT } = systems;
+    const { CIVILIAN_VISION_NODES, COIN_DRILL_LIMIT } = systems;
     const slowCouple = `childTime: ${systems.makeLoveDuration(nationContent(), VIKING)} > ${SLOW_COUPLE_TICKS} worse`;
     expect({
       viking: of(VIKING),
@@ -71,7 +72,7 @@ describe('the nations of the content', () => {
       byzantine: [
         'experience: fight 100 > 50 worse',
         `drillLimit: ${COIN_DRILL_LIMIT} > 100 better`,
-        `practice: 38 0 > ${PRACTICE_CAP_PCT} better`,
+        `practice: 38 1 > ${PRACTISED_LEARNING_TIMES} better`,
         'experience: drill 25 > 35 better',
       ],
       // The thin content has no scout trade, so job 27 sees as far as any civilian without the trait.

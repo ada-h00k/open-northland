@@ -136,7 +136,7 @@ export function setAssistantFoundFamilies(
   setAssistantSwitch(world, AssistantFoundsFamilies, command.player, command.enabled);
 }
 
-/** Switch whether `player`'s assistant sends idle workers to practise - see the command doc. */
+/** Switch whether `player`'s assistant sends workers to practise - see the command doc. */
 export function setAssistantPractice(
   world: World,
   command: Extract<Command, { kind: 'setAssistantPractice' }>,

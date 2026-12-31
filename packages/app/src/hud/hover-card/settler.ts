@@ -53,8 +53,8 @@ export function settlerHoverModel(
 const EXPERIENCE_FACTS_MAX = 5;
 
 /** What a row reads: a share of its full, or a count for a bucket without one. */
-function trainedText({ repeats, trade, fight, defence, practice }: ExperienceRowModel): string {
-  const pct = trade?.percent ?? fight?.sharePct ?? defence?.sharePct ?? practice?.pct;
+function trainedText({ repeats, trade, fight, defence }: ExperienceRowModel): string {
+  const pct = trade?.percent ?? fight?.sharePct ?? defence?.sharePct;
   return pct === undefined
     ? formatMessage(messages().hud.settlerPanel.repeats, { count: repeats })
     : `${pct}%`;

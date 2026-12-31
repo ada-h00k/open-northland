@@ -429,6 +429,11 @@ export const SETTLERS: ArticleGroup = {
                 'La socialità non cala.',
                 '[[good:beer|Birra]] per {{draught.beerHold}}',
               ],
+              [
+                '[[state:practised|Corso da maestro]]',
+                'Impara la professione attuale ×{{practice.factor}}.',
+                '[[building:school|Scuola]] dei Bizantini, per sempre',
+              ],
             ],
           },
         },
@@ -721,9 +726,9 @@ export const SETTLERS: ArticleGroup = {
                 'diplomato della [[building:school|Scuola]]',
               ],
               [
-                'I lavoratori inattivi affinano il mestiere a scuola (Bizantini)',
+                'Corso da maestro a scuola (Bizantini)',
                 'spento',
-                'lavoratore inattivo: [[article:trades|Professioni e scuola]]',
+                'lavoratore con poca esperienza: [[article:trades|Professioni e scuola]]',
               ],
               [
                 'Gli estrattori spostano la bandierina in automatico',

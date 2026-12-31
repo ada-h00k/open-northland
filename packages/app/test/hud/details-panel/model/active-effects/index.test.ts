@@ -461,6 +461,25 @@ describe('active effects', () => {
     expect(effectsOf(ruled, { needs: false, foreign: true })).toEqual([]);
   });
 
+  it('shows the practice course a person served in the trade he holds now, and in no other', () => {
+    const trained = (jobType: number, practised: readonly number[]): EntitySnapshot => ({
+      id: 1,
+      components: { Settler: { tribe: 1, jobType }, SettlerProgress: { experience: [], practised } },
+    });
+    const NEEDLESS = { needs: false, foreign: false };
+    expect(effectsOf(trained(JOB_SMITH, [JOB_PRIEST, JOB_SMITH]), NEEDLESS)).toEqual([
+      {
+        kind: 'practised',
+        title: 'Kurs mistrzowski',
+        text: 'Uczy się zawodu ×2: Kowal.',
+        secondsLeft: null,
+        until: null,
+      },
+    ]);
+    expect(effectsOf(trained(JOB_SMITH, [JOB_PRIEST]), NEEDLESS)).toEqual([]);
+    expect(effectsOf(trained(JOB_SMITH, [JOB_SMITH]), { needs: false, foreign: true })).toEqual([]);
+  });
+
   it('leaves out what every hero is created with, but not what the map adds to him', () => {
     const flags = systems.HERO_BEHAVIOUR | MISSION_BEHAVIOUR.INVULNERABLE;
     const hero = soldier(

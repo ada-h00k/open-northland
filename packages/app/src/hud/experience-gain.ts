@@ -19,6 +19,9 @@ const PERCENT = 100;
 /** Decimals of a cycle's extra pieces. */
 const TENTHS = 1;
 
+/** How many times over a work teaches whoever served the practice course in its trade. */
+export const PRACTISED_LEARNING_TIMES = (PERCENT + systems.PRACTICE_GAIN_PCT) / PERCENT;
+
 /** The collector's track whose work is picked in a single move. */
 const MUSHROOM_TRACK = 'collector_mushroom';
 

@@ -137,12 +137,11 @@ function landSecondFish(
   const units = takeExtraUnits(
     world,
     fisher,
-    Math.trunc((steps.withPractice * SECOND_FISH_PCT_AT_FULL) / PERCENT),
+    Math.trunc((steps.withNation * SECOND_FISH_PCT_AT_FULL) / PERCENT),
   );
   recordWorkUnits(world, fisher, steps.track, catchGood, CATCH_UNITS * OUTPUT_TENTHS_PER_UNIT, 1, {
     skill: units * OUTPUT_TENTHS_PER_UNIT,
     nationSkill: 0,
-    practice: 0,
     tool: 0,
     goldenAge: 0,
   });

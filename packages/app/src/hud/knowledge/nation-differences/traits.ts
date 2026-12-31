@@ -4,6 +4,7 @@ import { type NationTraits, PRAYER_SITE, type SoldierTraits, type TribeType } fr
 import { formatMessage, messages } from '@open-northland/i18n';
 import { components, systems } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
+import { PRACTISED_LEARNING_TIMES } from '../../experience-gain.js';
 import { riteWords } from '../../rite-words.js';
 import { CAP_POINTS, COMBAT_TARGETS, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
 import { numberText, preciseSecondsText, stepsText, ticksText } from '../entry-format.js';
@@ -255,14 +256,14 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'mixedHerd' | 'practiceHouses' | 
         group: 'experience',
         label: copy().rows.practice,
         holder: houseSubject(base, house),
-        standard: 0,
+        standard: 1,
         read: (tribe) =>
-          systems.tribePractisesAt(base.content, tribe, house) ? systems.PRACTICE_CAP_PCT : 0,
-        write: (pct) => (pct === 0 ? '' : formatMessage(copy().values.upTo, { value: pctText(pct) })),
+          systems.tribePractisesAt(base.content, tribe, house) ? PRACTISED_LEARNING_TIMES : 1,
+        write: (times) =>
+          times === 1 ? '' : formatMessage(copy().values.learning, { value: numberText(times) }),
         note: () =>
           formatMessage(copy().notes.practice, {
-            points: systems.PRACTICE_SESSION_PCT,
-            minutes: numberText(minutes(systems.PRACTICE_COOLDOWN_TICKS)),
+            minutes: numberText(minutes(systems.PRACTICE_COURSE_TICKS)),
           }),
       }),
     );

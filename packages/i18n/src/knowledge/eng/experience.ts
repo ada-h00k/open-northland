@@ -137,7 +137,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Scouts learn from walking and from the signposts they put up, at most one a minute of walking. Merchants learn from walking their route, whatever they trade there, and at a Bazaar from every deal.',
             '[[job:priest|Priests]] learn from blessing, from the Oil they bring to their Temple and from offerings. An experienced one gets more grace from an offering, and in the [[building:work_pyramid|Pyramid of Set]] more of the [[good:wrath_of_set|Wrath of Set]] out of the same Oil.',
             '[[job:woman|Women]] and children gain no experience.',
-            'Planting, watering, the [[building:school|School]] and training in the [[building:barracks|Barracks]] give no experience. The coin drill gives combat experience: [[article:exp-combat|Combat Experience]]. The exception is honing a trade at the Byzantine School: [[article:trades|Professions and School]].',
+            'Planting, watering, the [[building:school|School]] and training in the [[building:barracks|Barracks]] give no experience. The coin drill gives combat experience: [[article:exp-combat|Combat Experience]]. The Master course at the Byzantine School makes a trade quicker to learn: [[article:trades|Professions and School]].',
           ],
         },
       ],
@@ -290,15 +290,15 @@ export const EXPERIENCE: ArticleGroup = {
           h: 'The Byzantine School',
         },
         {
-          p: 'Only at the Byzantine School can a worker hone the profession he holds. Select him, right-click the School and pick "Hone craft". Honing is free.',
+          p: 'Whoever takes the Master course learns his profession ×{{practice.factor}} from then on. Only the Byzantine School holds it. Select a worker, right-click the School and pick "Master course". The course is free.',
         },
         {
           list: [
-            'One session adds up to {{practice.session}} percentage points of experience to the profession. Then the worker goes back to his workplace, which waits for him, and cannot start another session for {{practice.cooldownMinutes}} min.',
-            'The School takes a profession to {{practice.cap}}% at most. Only work goes further. A worker whose work and honing already read 100% in every skill of his profession that he has worked at is not taken in.',
-            'Honing adds its percentage points on top of what work gave each method of the profession, up to 100%. It unlocks nothing: new professions and products still come only from work and the usual course.',
-            '[[job:carrier|Carriers]], [[job:trader|Merchants]], [[job:hunter|Hunters]], [[job:scout|Scouts]], [[job:priest|Priests]], [[job:druid|Druids]] and soldiers do not hone at the School.',
-            'The Assistant switch "Idle workers hone their craft at school" sends only a worker who has had nothing to do for {{practice.idleSeconds}} s, and keeps {{practice.seatsKeptFree}} School place free for your own orders.',
+            'The course takes about {{practice.courseMinutes}} min and is taken once in each profession. His workplace waits for the worker.',
+            'Experience grows faster and discoveries come sooner. With a [[good:parchment|Parchment]] in the bag learning goes ×{{practice.withParchment}}.',
+            'Whoever already has 100% in every skill of his profession that he has worked at gains nothing from the course. There is none for soldiers.',
+            'The Assistant switch "Master course at school" sends workers with less than {{practice.belowPct}}% experience in their profession. Those idle for {{practice.idleSeconds}} s go first, and at most {{practice.atOnce}} working ones are away at a time. {{practice.seatsKeptFree}} School place stays free for your own orders.',
+            'With the switch on, a graduate of an ordinary course stays for the Master course at once.',
           ],
         },
         {

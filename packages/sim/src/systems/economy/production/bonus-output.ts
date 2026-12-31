@@ -87,7 +87,6 @@ function workBonusOf(
   const bonus: WorkBonus = {
     skill: skill + toolBonusTenths(raisedPct),
     nationSkill: withNation - skill,
-    practice: experienceBonusTenths(steps?.withPractice ?? 0) - withNation,
     tool: toolBonusTenths(toolProductionBonusPct(world, ctx, worker)),
     goldenAge: goldenAgeTenths(world, ctx, ownerOf(world, worker), goodType),
   };
@@ -119,7 +118,7 @@ function bankWorkBonus(
 }
 
 function totalTenths(bonus: WorkBonus): number {
-  return bonus.skill + bonus.nationSkill + bonus.practice + bonus.tool + bonus.goldenAge;
+  return bonus.skill + bonus.nationSkill + bonus.tool + bonus.goldenAge;
 }
 
 /**
@@ -179,7 +178,6 @@ export function shelveSlaughterWare(
     const earned: WorkBonus = {
       skill: yielded(bonus.skill),
       nationSkill: yielded(bonus.nationSkill),
-      practice: yielded(bonus.practice),
       tool: yielded(bonus.tool),
       goldenAge: yielded(bonus.goldenAge),
     };

@@ -17,11 +17,9 @@ import {
   atomicSystem,
   CARRIED_UNIT_WORK_TICKS,
   EXPERIENCE_MASTERY_XP,
-  experiencePercent,
   grantPartialWork,
   grantProfessionExperience,
   grantWorkExperience,
-  PRACTICE_POINTS_TO_MASTERY,
   stampResourceFootprintData,
   WHOLE_WORK,
 } from '../../../../src/systems/index.js';
@@ -132,22 +130,18 @@ describe('a carried parchment raises job experience', () => {
     expect(held()).toBeNull();
   });
 
-  it('counts practice toward full experience, below which every work wears it', () => {
-    const HALF_PCT = 50;
-    let halfway = 0;
-    while (experiencePercent(halfway) < HALF_PCT) halfway++;
-    const usedBy = (practicePoints: number, raiseHelps: boolean): number => {
-      const sim = parchmentSim(20);
-      const e = carrier(sim);
-      setTrackXp(sim.world, e, WOOD_TRACK, halfway);
-      sim.world.mut(e, SettlerProgress).practice = new Map([[WOODCUTTER, practicePoints]]);
-      grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1, WHOLE_WORK, raiseHelps);
-      return sim.world.get(e, Equipment).misc[0]?.degreeOfUse ?? 0;
-    };
-    const half = PRACTICE_POINTS_TO_MASTERY / 2;
-    expect(usedBy(half, false)).toBe(0);
-    expect(usedBy(half, true)).toBeGreaterThan(0);
-    expect(usedBy(half - PRACTICE_POINTS_TO_MASTERY / 10, false)).toBeGreaterThan(0);
+  it('adds to what the practice course gives, and wears by its own part alone', () => {
+    const sim = parchmentSim();
+    const e = carrier(sim);
+    sim.world.mut(e, SettlerProgress).practised = [WOODCUTTER];
+    grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
+    const { experience, skill } = sim.world.get(e, SettlerProgress);
+    const work = 10; // the wood track's factor
+    expect(experience.get(WOOD_TRACK)).toBe(3 * work);
+    expect(skill?.get(WOOD_TRACK)).toBe(3 * work);
+    expect(sim.world.get(e, Equipment).misc[0]?.degreeOfUse).toBe(
+      fx.divCeil(fx.fromInt(work), fx.fromInt(USES)),
+    );
   });
 });
 
