@@ -56,8 +56,20 @@ function stormContent(): ContentSet {
 
 const STORM_SIDES: readonly EconomicSide[] = ['ironArms', 'healingLine', 'goldLine'];
 
-function stormSeat(difficulty: ComputerDifficulty, sides: readonly EconomicSide[]) {
-  const content = stormContent();
+/** {@link stormContent} with a nation that brews the healing balm too. */
+function stormAndBalmContent(): ContentSet {
+  const base = stormContent();
+  const [first] = base.goods;
+  if (first === undefined) throw new Error('setup: no goods');
+  const typeId = Math.max(...base.goods.map((good) => good.typeId)) + 1;
+  return { ...base, goods: [...base.goods, { ...first, typeId, id: 'balm_heal' }] };
+}
+
+function stormSeat(
+  difficulty: ComputerDifficulty,
+  sides: readonly EconomicSide[],
+  content: ContentSet = stormContent(),
+) {
   const sim = aiSim(1, content);
   placeHq(sim);
   sim.step();
@@ -89,4 +101,12 @@ describe('the oil and the coins of a seat that may raise a storm house', () => {
       expect(coins?.target).toEqual(kept ? { kind: 'fuel', building: 'work_pyramid' } : undefined);
     },
   );
+
+  it('strikes the storm its coins although its druids have a balm to brew as well', () => {
+    const { sim, ctx } = stormSeat('hard', STORM_SIDES, stormAndBalmContent());
+    const plans = seatCraftPlans(sim.world, ctx, SEAT, computerProfileOf(sim.world, SEAT));
+    const wants = (plan: unknown) => (plan as StockCraftPlan).wants.flatMap((want) => want.goods);
+    expect(wants(plans.work_coin_mint)).toContain('coin');
+    expect(wants(plans.work_druid_01)).toEqual(expect.arrayContaining(['holy_oil', 'balm_heal']));
+  });
 });

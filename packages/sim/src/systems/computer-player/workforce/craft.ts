@@ -142,8 +142,8 @@ function nationCraftTraits(
   if (makes('beer')) traits.push('beer');
   if (makes('crossbow')) traits.push('crossbow');
   const storms = seatRaisesStormHouse(world, ctx, player, profile);
+  if (storms) traits.push('storm');
   if (makes('balm_heal')) traits.push(storms ? 'stormAndTwoBrews' : 'twoBrews');
-  else if (storms) traits.push('storm');
   if (seatLivesOffHuts(world, ctx, player)) traits.push('hunterHuts');
   return traits;
 }

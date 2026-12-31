@@ -720,7 +720,7 @@ export type NationCraftTrait =
   | 'storm'
   /** It brews a battle draught and a healing balm: the draught has druids of its own. */
   | 'twoBrews'
-  /** Both of the last two. */
+  /** Both of the last two: its druids' hut, over the storm's rows. */
   | 'stormAndTwoBrews'
   /** It lives off hunters' houses (`../herd.ts`). */
   | 'hunterHuts';
@@ -746,10 +746,7 @@ export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Reco
   // The poison has druids of its own: in turn with the balm, which takes water and herbs alone, seven balms
   // were made for a poison, as the turn passes over the brew whose crockery the hut still waits for.
   twoBrews: { work_druid_01: druidHut(TEMPLE_OIL, DRAUGHT_AND_BALM) },
-  stormAndTwoBrews: {
-    work_druid_00: { wants: [STORM_OIL], overflow: [LEARNING_DRUID] },
-    work_druid_01: druidHut(STORM_OIL, DRAUGHT_AND_BALM),
-  },
+  stormAndTwoBrews: { work_druid_01: druidHut(STORM_OIL, DRAUGHT_AND_BALM) },
   // Its leather comes from the huts, so its breeders raise sheep alone.
   hunterHuts: { work_animal_farm: { seats: [['sheep']] } },
 };
