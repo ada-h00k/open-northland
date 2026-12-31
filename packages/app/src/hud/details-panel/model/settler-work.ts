@@ -195,16 +195,19 @@ function buildingTypeAt(snapshot: WorldSnapshot, id: number | undefined): number
 }
 
 /** A `TrainingOrder` with its lesson under way. */
-interface LessonOrder {
+export interface LessonOrder {
   readonly house?: unknown;
   readonly drillTicksLeft?: number;
   readonly lesson: { readonly kind: 'job' | 'good' | 'practice'; readonly typeId: number };
 }
 
-function lessonOrderOf(comps: Comp): LessonOrder | undefined {
+export function lessonOrderOf(comps: Comp): LessonOrder | undefined {
   const order = comps.TrainingOrder as Partial<LessonOrder> | undefined;
   return order?.lesson === undefined ? undefined : { ...order, lesson: order.lesson };
 }
+
+export const lessonSecondsLeft = (drillTicksLeft: number | undefined): number =>
+  Math.ceil(Math.max(0, drillTicksLeft ?? 0) / TICKS_PER_SECOND);
 
 /** The work of a pupil: his school and the lesson, with how long it still takes. */
 function lessonWork(
@@ -218,7 +221,7 @@ function lessonWork(
   // Practice teaches no new trade, so it reads by its own name with the trade held.
   const lesson = formatMessage(practice ? messages().hud.practiceProgress : messages().hud.schoolProgress, {
     target: technologyLabel(ctx, practice ? 'job' : kind, typeId),
-    seconds: Math.ceil(Math.max(0, drillTicksLeft ?? 0) / TICKS_PER_SECOND),
+    seconds: lessonSecondsLeft(drillTicksLeft),
   });
   // A practising worker keeps his place of work and goes back to it, so the Work row stays there.
   if (practice)

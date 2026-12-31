@@ -7,12 +7,20 @@ import {
   isWildlife,
   learningGateOf,
   type SnapshotEntity,
+  settlerJobType,
+  settlerTribeOf,
 } from '@open-northland/world/game/snapshot/index';
+import { technologyLabel } from '@open-northland/world/game/technology';
 import { playedJobIn, type UnitPanelModelContext } from '../details-panel/model/context.js';
 import { type ExperienceRowModel, experienceRowsOf, holdsTrade } from '../details-panel/model/settler.js';
 import { settlerRole } from '../details-panel/model/settler-household.js';
 import { unlockProgress } from '../details-panel/model/settler-unlocks.js';
-import { productSelectionLabel, settlerProductSelection } from '../details-panel/model/settler-work.js';
+import {
+  lessonOrderOf,
+  lessonSecondsLeft,
+  productSelectionLabel,
+  settlerProductSelection,
+} from '../details-panel/model/settler-work.js';
 import type { HoverCardFact, SettlerHoverModel } from './model.js';
 import { foreignOwner, type HoverOwnerContext } from './owner.js';
 
@@ -44,8 +52,33 @@ export function settlerHoverModel(
     profession: jobDisplayName(ctx, playedJobIn(ctx, ent)),
     products: owner === null ? selectedProducts(ctx, snapshot, ent) : null,
     owner,
-    facts: owner === null ? trainingFacts(ctx, snapshot, ent) : [],
+    facts: owner === null ? [...lessonFacts(ctx, ent), ...trainingFacts(ctx, snapshot, ent)] : [],
   };
+}
+
+/** The course a school pupil sits or waits for and the time it still takes: the trade, the good with its
+ *  trade, or the trade a practice session hones. */
+function lessonFacts(ctx: SettlerHoverContext, ent: SnapshotEntity): HoverCardFact[] {
+  const order = lessonOrderOf(ent.components);
+  if (order === undefined) return [];
+  const { kind, typeId } = order.lesson;
+  const copy = messages().hud.hoverCard;
+  const tribe = settlerTribeOf(ent);
+  const trade =
+    kind !== 'good'
+      ? typeId
+      : tribe === undefined
+        ? undefined
+        : ctx.schoolMethodJob?.(tribe, typeId, settlerJobType(ent) ?? null);
+  const tradeName = trade === undefined ? '' : technologyLabel(ctx, 'job', trade);
+  const good = kind === 'good' ? technologyLabel(ctx, 'good', typeId) : '';
+  const lesson = good === '' ? tradeName : tradeName === '' ? good : `${good} (${tradeName})`;
+  return [
+    {
+      label: kind === 'practice' ? copy.practising : copy.learning,
+      value: formatMessage(copy.lessonLeft, { lesson, seconds: lessonSecondsLeft(order.drillTicksLeft) }),
+    },
+  ];
 }
 
 /** Experience lines the card lists before it counts the rest, so a veteran of many trades keeps a card

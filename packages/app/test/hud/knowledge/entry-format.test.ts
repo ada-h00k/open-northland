@@ -1,4 +1,5 @@
 import { setActiveLocale } from '@open-northland/i18n';
+import { components } from '@open-northland/sim';
 import type { KnowledgeWeapon } from '@open-northland/world-view/knowledge/model';
 import { describe, expect, it } from 'vitest';
 import { cadenceText, equipEffects, statusText } from '../../../src/hud/knowledge/entry-format.js';
@@ -51,6 +52,12 @@ describe('entry formatting', () => {
     );
     expect(effects).toHaveLength(2);
     expect(effects.every((line) => line.includes('50'))).toBe(true);
+  });
+
+  it('gives the damage Greek fire adds to a shot at a body and at a structure', () => {
+    const effects = equipEffects({ category: 'misc', wears: true, uses: 40, burningShots: true }, (t) => t);
+    const added = [components.BURNING_ARROW_VS_BODY_PCT, components.BURNING_ARROW_VS_STRUCTURE_PCT];
+    for (const pct of added) expect(effects.join()).toContain(`+${pct - 100}%`);
   });
 
   it('formats through the active locale', () => {

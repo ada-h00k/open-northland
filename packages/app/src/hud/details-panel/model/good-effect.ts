@@ -1,6 +1,6 @@
 import type { EquipAgility, EquipClass, EquipRage, WeaponType } from '@open-northland/data';
 import { currentLocale, formatMessage, formatNumber, type Locale, messages } from '@open-northland/i18n';
-import { TICKS_PER_MINUTE } from '@open-northland/sim';
+import { components, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
 
 const WHOLE_PCT = 100;
 const SINGLE_USE = 1;
@@ -103,6 +103,22 @@ export function agilityEffectClauses(agility: EquipAgility): readonly string[] {
   ];
 }
 
+/** What the arrows a burning-shots good sets alight add to their damage, by what they hit. */
+export function burningShotsClause(): string {
+  return formatMessage(messages().hud.goodEffect.burning, {
+    body: components.BURNING_ARROW_VS_BODY_PCT - WHOLE_PCT,
+    structure: components.BURNING_ARROW_VS_STRUCTURE_PCT - WHOLE_PCT,
+  });
+}
+
+/** What the frost of a bearer's blows does to the one they hit: the slowest pace, then the freeze. */
+export function frostClause(): string {
+  return formatMessage(messages().hud.goodEffect.frost, {
+    slow: components.FROST_DRAG_PCT,
+    seconds: components.FROZEN_TICKS / TICKS_PER_SECOND,
+  });
+}
+
 function effectLine(equip: EquipClass, counted: boolean): string {
   const copy = messages().hud.goodEffect;
   const parts: string[] = [];
@@ -134,8 +150,8 @@ function effectLine(equip: EquipClass, counted: boolean): string {
     parts.push(formatMessage(copy.damageTaken, { pct: WHOLE_PCT - equip.damageTakenPct }));
   }
   if (equip.walkStepTicksSaved !== undefined) parts.push(copy.walk);
-  if (equip.frostOnHitPct !== undefined) parts.push(copy.frost);
-  if (equip.burningShots === true) parts.push(copy.burning);
+  if (equip.frostOnHitPct !== undefined) parts.push(frostClause());
+  if (equip.burningShots === true) parts.push(burningShotsClause());
   if (equip.rage !== undefined) parts.push(...rageEffectClauses(equip.rage));
   if (equip.agility !== undefined) parts.push(...agilityEffectClauses(equip.agility));
   if (equip.thrown !== undefined) parts.push(copy.thrown);

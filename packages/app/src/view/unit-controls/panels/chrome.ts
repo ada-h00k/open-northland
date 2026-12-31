@@ -550,6 +550,8 @@ export async function createUnitChrome(
     livestockTribeOfGood: (goodType) => systems.livestockTribeOfGood(opts.content, goodType),
     edibleGoodForm: (goodType) => systems.edibleGoodFormOf(opts.content, goodType),
     isTraderJob: (jobType) => systems.isTraderJob(opts.content, jobType),
+    schoolMethodJob: (tribe, goodType, current) =>
+      systems.schoolMethodJob(opts.content, tribe, goodType, current),
     identityOf: (components) => settlerIdentityOf(opts.content, components),
     postJob: (post) => postPlayedJob(opts.content, post),
     fightEffects: (settler, held, experience, tiredness) =>

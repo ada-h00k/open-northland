@@ -5,16 +5,17 @@ import {
   GOOD_BREAD,
   GOOD_FLOUR,
   GOOD_GOLD,
+  GOOD_LEATHER,
   GOOD_MUD,
   GOOD_MUSHROOM,
   GOOD_STONE,
   GOOD_WATER,
   GOOD_WOOD,
 } from '@open-northland/content/catalog/ids/index';
-import { JOB_CIVILIST, JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
+import { JOB_CIVILIST, JOB_COLLECTOR, JOB_JOINER } from '@open-northland/content/catalog/jobs';
 import { playerSwatchHex } from '@open-northland/content/catalog/roster';
 import { DEFENCE_TRACK } from '@open-northland/data';
-import { ONE, systems } from '@open-northland/sim';
+import { ONE, systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import {
   fixedViewerSeat,
@@ -194,6 +195,26 @@ describe('settler hover card model', () => {
     expect(settlerHoverModel(snapshot, 6, ctx)?.products).toBe('Żelazo');
     expect(settlerHoverModel(snapshot, 7, ctx)?.products).toBe('wszystko');
     expect(settlerHoverModel(snapshot, 8, ctx)?.products).toBeNull();
+  });
+
+  it('names the lesson of a pupil and of one waiting for a seat, a good with the trade that makes it', () => {
+    const lessonOf = (lesson: Record<string, unknown>, seated: boolean) => ({
+      TrainingOrder: { house: 9, drillTicksLeft: 10 * TICKS_PER_SECOND, enrolled: 0, seated, lesson },
+    });
+    const snapshot = snapshotOf([
+      settlerEntity(1, JOB_COLLECTOR, lessonOf({ kind: 'job', typeId: JOB_JOINER }, true)),
+      settlerEntity(2, JOB_COLLECTOR, lessonOf({ kind: 'good', typeId: GOOD_LEATHER }, false)),
+      settlerEntity(
+        3,
+        JOB_JOINER,
+        lessonOf({ kind: 'practice', typeId: JOB_JOINER, untilPoints: 100 }, true),
+      ),
+    ]);
+    const lessonFact = (id: number) => settlerHoverModel(snapshot, id, hoverCtx())?.facts[0];
+
+    expect(lessonFact(1)).toEqual({ label: 'Nauka', value: 'Cieśla · 10 s' });
+    expect(lessonFact(2)).toEqual({ label: 'Nauka', value: 'Skóra (Myśliwy) · 10 s' });
+    expect(lessonFact(3)).toEqual({ label: 'Doskonalenie fachu', value: 'Cieśla · 10 s' });
   });
 
   it('shows how far a woman of the viewer learned to defend, and nothing of another seat', () => {

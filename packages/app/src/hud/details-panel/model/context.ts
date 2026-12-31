@@ -116,6 +116,11 @@ export interface UnitPanelModelContext {
   readonly holdInside?: InsideHold | undefined;
   /** The sim's land-trader test (`isTraderJob`); absent reads no trade as the trader. */
   readonly isTraderJob?: ((jobType: number) => boolean) | undefined;
+  /** The trade a school teaches a good with (`schoolMethodJob`), for a pupil who holds `current`; absent
+   *  names a lesson's good alone. */
+  readonly schoolMethodJob?:
+    | ((tribe: number, goodType: number, current: number | null) => number | undefined)
+    | undefined;
   /** The sim's trader read seam (`SessionHost.traderView`); absent hides the Trade section. */
   readonly traderView?: ((entity: number) => TraderView | undefined) | undefined;
   /** The sim's agreement read seam (`SessionHost.tradeOffersAt`); absent lists no offers on a house. */

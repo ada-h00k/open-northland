@@ -119,6 +119,9 @@ export const enGame = {
       route: 'Route',
       /** The profession a worker's experience unlocks next; {job} is its name. */
       discovery: 'Discovery: {job}',
+      learning: 'Learning',
+      practising: 'Honing craft',
+      lessonLeft: '{lesson} · {seconds} s',
     },
     workFlag: 'Work flag',
     specialization: 'Specialization {id}',
@@ -1253,8 +1256,9 @@ export const enGame = {
       criticalHit: '{chance}% chance of a ×{times} blow',
       damageTaken: '-{pct}% damage taken',
       walk: 'Faster march',
-      frost: 'Chills and freezes on hit',
-      burning: 'Sets arrows alight',
+      frost: 'The one hit slows by up to {slow}%, and further blows freeze them for {seconds} s',
+      burning:
+        'Sets arrows and bolts alight: +{body}% damage to people and animals, +{structure}% to buildings, walls and vehicles',
       rage: 'Rage {seconds} s: attack speed +{attack}%, walk +{walk}%, damage taken -{taken}%',
       rageSpent: 'then weakened for {seconds} s',
       rageMelee: 'hand-to-hand fighters only',

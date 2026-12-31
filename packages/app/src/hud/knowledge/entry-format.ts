@@ -9,7 +9,9 @@ import type {
 } from '@open-northland/world-view/knowledge/model';
 import {
   agilityEffectClauses,
+  burningShotsClause,
   eatenInPortions,
+  frostClause,
   rageEffectClauses,
 } from '../details-panel/model/good-effect.js';
 import { SECONDS_PER_TICK } from './base.js';
@@ -203,8 +205,8 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
     ...(walkStepTicksSaved === undefined
       ? []
       : [formatMessage(text.step, { time: preciseSecondsText(secondsOf(walkStepTicksSaved)) })]),
-    ...(equip.frostOnHitPct === undefined ? [] : [messages().hud.goodEffect.frost]),
-    ...(equip.burningShots === true ? [messages().hud.goodEffect.burning] : []),
+    ...(equip.frostOnHitPct === undefined ? [] : [frostClause()]),
+    ...(equip.burningShots === true ? [burningShotsClause()] : []),
     ...(equip.rage === undefined ? [] : rageEffectClauses(equip.rage)),
     ...(equip.agility === undefined ? [] : agilityEffectClauses(equip.agility)),
     ...(equip.thrown?.stunSeconds === undefined
