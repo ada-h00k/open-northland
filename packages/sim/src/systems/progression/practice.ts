@@ -15,7 +15,7 @@ import { EXPERIENCE_MASTERY_XP } from './experience.js';
  *  raise adds its own beside it. */
 export const PRACTICE_GAIN_PCT = 100;
 /** How long the course keeps its pupil inside, at the standard learning pace. */
-export const PRACTICE_COURSE_TICKS = 30 * TICKS_PER_SECOND;
+export const PRACTICE_COURSE_TICKS = 40 * TICKS_PER_SECOND;
 
 /** The settler state the practice gate reads. */
 interface PracticeProgress {
