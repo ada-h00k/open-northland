@@ -42,9 +42,9 @@ export function knowledgeStatusOf(
   status: UnlockStatus,
   progressOf?: DiscoveryProgressRead,
 ): KnowledgeStatus {
+  if (status.foreign === true && !status.enabled) return { kind: 'foreign' };
   if (!status.allowed && status.upgradeOnly !== true) return { kind: 'mapForbidden' };
   if (status.enabled) return AVAILABLE;
-  if (status.foreign === true) return { kind: 'foreign' };
   return {
     kind: 'locked',
     missing: technologyMissing(content, status, progressOf),

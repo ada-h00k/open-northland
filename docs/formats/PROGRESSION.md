@@ -35,7 +35,8 @@ profession-general and product-specific experience tracks. `DataCnmd/types/house
   announced as a discovery. A computer seat earns its discoveries and meets the experience gates like
   a human; with the match's progression toggle off everything is open for every seat. A job other
   nations discover and this nation's table has no `needforjob` row for, as the brewer of the nations that
-  dry spices, stays closed to its people either way, while one a map places keeps it (project rule). The
+  dry spices, stays closed to its people either way, unless a script enables it, while one a map places
+  keeps it (project rule). The
   discovery system records discoveries after each tick's commands and mission results, and again
   after its work.
 - A seat starts with only the nations it declares unlocked, its roster's and for some computer seats

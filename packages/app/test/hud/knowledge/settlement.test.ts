@@ -44,6 +44,7 @@ describe('the settlement Knowledge reads', () => {
   it('says a trade only other nations take up is not theirs, instead of naming nothing it waits on', () => {
     const status = knowledgeStatusOf(content, { ...OPEN, enabled: false, foreign: true });
     expect(statusText(status)).toBe(messages().hud.technologyForeign);
+    expect(knowledgeStatusOf(content, { ...BANNED, foreign: true })).toEqual(status);
   });
 
   it('says when a house waits for the works of one person', () => {

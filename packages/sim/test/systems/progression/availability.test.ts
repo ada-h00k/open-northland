@@ -24,6 +24,7 @@ import {
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
 const VIKING = 1;
+const OTHER_NATION = 90;
 const SEAT = 0;
 const CIVILIST = 6;
 const TOWER_AT = { x: 30, y: 16 };
@@ -96,6 +97,35 @@ const ordered = (buildingType: number, lines: (sim: Simulation) => void = () => 
   sim.step();
   return ownedBuildings(sim.world, SEAT).map((e) => sim.world.get(e, Building).buildingType);
 };
+
+describe('a trade only another nation discovers', () => {
+  it('stays closed with progression off, until a script line enables it', () => {
+    const base = singleTowerContent();
+    const need: ContentSet['tribes'][number]['jobRequirements'][number] = {
+      target: 'job',
+      targetId: UPPER_TOWER_JOB,
+      requirement: 'need',
+      amount: 1,
+      experienceTypes: [],
+    };
+    const tribes = base.tribes.flatMap((tribe) =>
+      tribe.typeId !== VIKING
+        ? [tribe]
+        : [
+            { ...tribe, jobRequirements: [] },
+            { ...tribe, typeId: OTHER_NATION, id: 'other_nation', jobRequirements: [need] },
+          ],
+    );
+    const { sim } = keptTower({ ...base, tribes });
+    sim.enqueueSetup({ kind: 'setProfessionProgression', enabled: false });
+    sim.step();
+    const status = () => sim.unlockStatus('job', UPPER_TOWER_JOB, VIKING, SEAT);
+    expect(status()).toMatchObject({ allowed: true, enabled: false, foreign: true });
+    expect(sim.unlockStatus('job', UPPER_TOWER_JOB, OTHER_NATION, SEAT).enabled).toBe(true);
+    grantScriptUnlock(sim.world, 'enabled', SEAT, VIKING, 'job', UPPER_TOWER_JOB);
+    expect(status().enabled).toBe(true);
+  });
+});
 
 describe('a tower raised in the place of one its nation only keeps', () => {
   const OWN = [LOWER_TOWER_TYPE, SINGLE_TOWER_TYPE];

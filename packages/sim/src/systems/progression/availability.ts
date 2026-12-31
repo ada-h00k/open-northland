@@ -332,13 +332,10 @@ export function jobEnabled(
   tribe: number,
   jobType: number,
 ): boolean {
-  if (!typeAllowed(world, ctx, owner, tribe, 'job', jobType) || isForeignTrade(ctx, tribe, jobType))
-    return false;
-  if (!professionProgressionEnabled(world)) return true;
-  return (
-    scriptEnables(world, owner, tribe, 'job', jobType) ||
-    tribeUnlockEnabled(world, ctx, tribe, 'job', jobType, owner)
-  );
+  if (!typeAllowed(world, ctx, owner, tribe, 'job', jobType)) return false;
+  if (scriptEnables(world, owner, tribe, 'job', jobType)) return true;
+  if (isForeignTrade(ctx, tribe, jobType)) return false;
+  return !professionProgressionEnabled(world) || tribeUnlockEnabled(world, ctx, tribe, 'job', jobType, owner);
 }
 
 /**
@@ -436,8 +433,8 @@ function needsExperienceForJob(definition: TribeType, jobType: number): boolean 
 
 /**
  * Whether other nations discover `jobType` while the technology table of `tribe` has no row for it: its own
- * people cannot take such a trade up. The `allowjob` line stays for the ones a map places, as the brewers of
- * the nations that dry spices. Our rule.
+ * people take such a trade up only where a map's script enables it. The `allowjob` line stays for the ones a
+ * map places, as the brewers of the nations that dry spices. Our rule.
  */
 export function isForeignTrade(ctx: ContentContext, tribe: number, jobType: number): boolean {
   const index = contentIndex(ctx.content);
@@ -536,7 +533,8 @@ export interface UnlockStatus {
   /** An upgrade tier `allowed` refuses that a standing house still rises to ({@link keepsHouse}); `enabled`
    *  then says whether it may by now. */
   upgradeOnly?: true;
-  /** A trade only other nations take up ({@link isForeignTrade}): nothing the seat discovers opens it. */
+  /** A trade only other nations take up ({@link isForeignTrade}): nothing the seat discovers opens it, though a
+   *  script's line may. */
   foreign?: true;
   enablingJobs: number[];
   requiredJobs: number[];
