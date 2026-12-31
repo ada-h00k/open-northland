@@ -450,6 +450,7 @@ function crewedWorkshop(content: ContentSet, crew: number) {
 
 describe('workforce module - the barracks and craft selections', () => {
   it('sizes the trainSoldiers counter to the free civilians left after the ladder', () => {
+    const men = ARMY_FLOOR_MIN + 5;
     const sim = aiSim();
     placeHq(sim);
     sim.enqueueSetup({
@@ -459,7 +460,7 @@ describe('workforce module - the barracks and craft selections', () => {
       y: 16,
       owner: SEAT,
     });
-    spawnMen(sim, 40); // civilians, well past every post, reserve and collector tier
+    spawnMen(sim, men); // civilians, a few past every post, reserve and collector tier
     makeAiSeat(sim, SEAT);
     sim.step();
 
@@ -477,7 +478,7 @@ describe('workforce module - the barracks and craft selections', () => {
         kind: 'setAssistantCounter',
         player: SEAT,
         counter: 'trainSoldiers',
-        value: 40 - claimed.size,
+        value: men - claimed.size,
         infinite: false,
       },
     ]);
@@ -670,10 +671,11 @@ describe('workforce module - the barracks and craft selections', () => {
     expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSword: SHOP_INPUT_RESERVE });
   });
 
-  it('falls back to fist-fighters only while the seat holds no arms at all', () => {
+  it('falls back to a few fist-fighters only while the seat holds no arms at all', () => {
     const seat = armedSeat([]);
     const total = sparePool(seat);
-    expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSoldiers: total });
+    expect(total).toBeGreaterThan(ARMY_FLOOR_MIN);
+    expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSoldiers: ARMY_FLOOR_MIN });
 
     // The fallback follows the STORE, not the content: delivered swords flip the whole order.
     setStockAmount(seat.sim.world, entityOfBuilding(seat.sim, HQ_TYPE), SWORD, ARMOURY);
@@ -685,7 +687,7 @@ describe('workforce module - the barracks and craft selections', () => {
     // arming pass would never fetch these swords, and a `trainSword` order would fill the barracks
     // with men who stand around bare-handed forever - and, being booked, never march either.
     const seat = armedSeat([{ good: SWORD, amount: ARMOURY }], { confined: true, barracks: FAR_BARRACKS });
-    expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSoldiers: sparePool(seat) });
+    expect(counterWants(seat.sim, seat.ctx)).toEqual({ trainSoldiers: ARMY_FLOOR_MIN });
 
     // One post between the two puts the store back inside the drill floor's own network.
     stampPost(seat.sim, BRIDGE_POST.x, BRIDGE_POST.y, SEAT);

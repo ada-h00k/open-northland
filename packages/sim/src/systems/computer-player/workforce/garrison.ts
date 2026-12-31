@@ -25,7 +25,6 @@ import { fighterWeaponClass, isRangedFighter } from '../../ai-shared/military/ce
 import { keepsMobileGarrison } from '../../ai-shared/military/defence/mobile-garrison.js';
 import { builtTowers, TOWER_GARRISON_ARCHERS } from '../../ai-shared/military/defence/posts.js';
 import { towersOnTheWay } from '../../ai-shared/military/defence/tower-watch.js';
-import { seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import { greenestFirst } from '../../ai-shared/workforce/experience.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
@@ -76,10 +75,9 @@ const GARRISON_INTENTS: readonly AssistantRecruitIntent[] = ['trainSoldiers', ..
  *  can march while another still holds the door. */
 export const ARMY_FLOOR_MIN = 2 * WAVE_MIN_SOLDIERS;
 
-/** The most men a seat that plays for ground, with no weapon to give and no shop to make one, keeps under
- *  arms bare-handed (authored): one floor's worth guards the doors, and every man past it is a worker the
- *  seat never gets back. The guard of the ground sets such a seat's floor high, and seats without a smithy
- *  turned 40 men into idle fists against it. */
+/** The most men a seat with no weapon to give and no shop to make one keeps under arms bare-handed (authored):
+ *  one floor's worth guards the doors, and every man past it is a worker the seat never gets back. Seats that
+ *  build slowly turned 50 men into idle fists while their first smithy waited for hands. */
 const BARE_ARMY_MAX = ARMY_FLOOR_MIN;
 
 /** The settlers at home per soldier of the {@link claimArmyCore}, up to {@link ARMY_FLOOR_MIN} soldiers
@@ -411,7 +409,7 @@ function claimSoldiers(
   const armed = classes.some(isWeaponIntent);
   const claim = Math.min(
     wanted,
-    (armed ? armsToSpare(arms, next, classes) : bareRoom(world, arms, player)) - claimed,
+    (armed ? armsToSpare(arms, next, classes) : bareRoom(world, arms)) - claimed,
   );
   if (claim <= 0) return NO_CLAIM;
   const men: Entity[] = [];
@@ -527,10 +525,9 @@ function armsToSpare(arms: GarrisonArms, next: Entity, classes: readonly Assista
   return Math.max(0, units - arms.bare().length);
 }
 
-/** How many more men a seat that arms nobody may drill: on a map won by holding ground {@link BARE_ARMY_MAX}
- *  less its bare soldiers and the recruits still in drill, elsewhere as many as it can spare. */
-function bareRoom(world: World, arms: GarrisonArms, player: number): number {
-  if (!seatPlaysForGround(world, player)) return Number.POSITIVE_INFINITY;
+/** How many more men a seat that arms nobody may drill: {@link BARE_ARMY_MAX} less its bare soldiers and the
+ *  recruits still in drill. */
+function bareRoom(world: World, arms: GarrisonArms): number {
   const drilling = bookedByIntent(world, arms.bookings()).get('trainSoldiers') ?? 0;
   return Math.max(0, BARE_ARMY_MAX - arms.bare().length - drilling);
 }
@@ -634,9 +631,7 @@ function standingOrder(
     room.set('trainBow', (room.get('trainBow') ?? 0) - towerBows);
   }
   const armless = classes.every((intent) => !isWeaponIntent(intent));
-  const drafted = armless
-    ? Math.min(allowance, bareRoom(world, arms, player))
-    : allowance - Math.max(0, towerBows);
+  const drafted = armless ? Math.min(allowance, bareRoom(world, arms)) : allowance - Math.max(0, towerBows);
   shareOut(drafted, classes, parts, fielded, wants, room);
   return wants;
 }

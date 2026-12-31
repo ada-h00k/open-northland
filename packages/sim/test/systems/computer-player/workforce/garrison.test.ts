@@ -103,7 +103,7 @@ describe('the army floor before its lead', () => {
 });
 
 describe('the draft of a seat with no weapon and no shop to make one', () => {
-  it('drills no more bare-handed men than the smallest army floor where the map is won by holding ground', () => {
+  it('drills no more bare-handed men than the smallest army floor, though it is raided', () => {
     const content = armedContent();
     const sim = new Simulation({ seed: 1, content, map: grassNodeMap(128, 32) });
     for (const [type, at] of [
@@ -120,7 +120,7 @@ describe('the draft of a seat with no weapon and no shop to make one', () => {
     spawnMen(sim, 4 * ARMY_FLOOR_MIN, CIVILIST);
     makeAiSeat(sim, SEAT);
     sim.step();
-    standDefending(sim, ['holdAimed']);
+    standDefending(sim, ['underAttack']);
     const drills = collectModule
       .run(sim.world, { ...ctxOf(sim, sim.tick), content }, SEAT)
       .flatMap((c) => (c.kind === 'setAssistantCounter' && c.counter === 'trainSoldiers' ? [c.value] : []));
