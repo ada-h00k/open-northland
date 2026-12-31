@@ -27,7 +27,6 @@ import {
   sheltersOnAlarm,
 } from '../../readviews/index.js';
 import { playerSeesEntity } from '../../vision/gates.js';
-import type { Share } from '../difficulty.js';
 import { believedBuildings, rememberedBuildings, rememberedFighterPeak } from '../knowledge/intel/index.js';
 import { ownArmyPoints, reckonedArmy } from './enemy-strength.js';
 import { meanBodyDamage, postedBowRate, razeRate, unitPoints } from './points.js';
@@ -67,6 +66,13 @@ export interface TownDefence {
 
 const PERMILLE = 1000;
 const PERCENT = 100;
+
+/** The dearest assault a wave sets out on, one of an army that grows no further by waiting, and the cost from which a
+ *  wave out turns back, in permille of {@link assaultCost} (authored). It sets out expecting to keep three men in
+ *  four, and turns back well past that, so a wave hardly launched is not called home at its first loss. */
+export const ASSAULT_COST_LIMIT = 400;
+export const FULL_ARMY_COST_LIMIT = 800;
+export const RETREAT_COST = 1000;
 
 /** The part of its nominal damage a house's fire lands: arrows miss, and mail stops some (fitted). */
 const FIRE_LANDED_PCT = 40;
@@ -234,7 +240,7 @@ export function shelterRate(content: ContentSet, nation: number | undefined, peo
  * permille: 1000 is a force spent to the last man as the last defender falls, and a force charged `c` keeps
  * about `sqrt(1 - c / 1000)` of its men.
  * The strongholds whose bows reach the target or the way there are what it storms once the field is won, the one
- * that shoots most first, and each shoots until it falls. `edge` scales the field army it has to be ready for.
+ * that shoots most first, and each shoots until it falls.
  * Infinite for a force of nobody.
  */
 export function assaultCost(
@@ -242,11 +248,9 @@ export function assaultCost(
   fieldPoints: number,
   strongholds: readonly Stronghold[],
   target: HalfCellNode,
-  edge: Share,
 ): number {
   if (force.points <= 0 || force.hitpoints <= 0) return Number.POSITIVE_INFINITY;
-  const field = Math.floor((fieldPoints * edge.num) / edge.den);
-  const outmatch = permilleOf(field, force.points);
+  const outmatch = permilleOf(fieldPoints, force.points);
   const onField = Math.floor((outmatch * outmatch) / PERMILLE);
   const stormed = strongholds
     .filter((house) => shootsOnTheWay(house, force.at ?? target, target))

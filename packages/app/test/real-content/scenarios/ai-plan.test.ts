@@ -275,25 +275,19 @@ describe.runIf(hasRealIr())('AI opening plan against real content', () => {
       }
       return ids;
     };
-    // Every difficulty's plans resolve. A lower one shares a hard plan and staffs only its first seats, so
-    // only a plan of its own must fit the buildings its trimmed order raises.
-    const plans = Object.values(AI_PROFILES).flatMap((profile) => {
-      const order = profileBuildOrder(DEFAULT_BUILD_ORDER, profile);
-      return [
-        ...Object.entries(profile.craftPlans).map(([id, plan]) => ({
-          id,
-          plan,
-          order,
-          own: profile.difficulty === 'hard' || plan !== CRAFT_PLANS_BY_BUILDING_ID[id],
-        })),
-        ...Object.entries(profile.joineryRolePlans).flatMap(([id, roles]) =>
-          Object.values(roles).map((plan) => ({ id, plan, order, own: true })),
-        ),
-      ];
-    });
-    for (const [id, plan] of Object.entries(NATURAL_ARMS_CRAFT_PLANS))
-      plans.push({ id, plan, order: DEFAULT_BUILD_ORDER, own: true });
-    for (const { id, plan, order, own } of plans) {
+    const plans = [
+      ...[CRAFT_PLANS_BY_BUILDING_ID, NATURAL_ARMS_CRAFT_PLANS].flatMap((table) =>
+        Object.entries(table).map(([id, plan]) => ({ id, plan, order: DEFAULT_BUILD_ORDER })),
+      ),
+      // Every difficulty's role plans fit the buildings its trimmed order raises.
+      ...Object.values(AI_PROFILES).flatMap((profile) => {
+        const order = profileBuildOrder(DEFAULT_BUILD_ORDER, profile);
+        return Object.entries(profile.joineryRolePlans).flatMap(([id, roles]) =>
+          Object.values(roles).map((plan) => ({ id, plan, order })),
+        );
+      }),
+    ];
+    for (const { id, plan, order } of plans) {
       const building = buildingById.get(id);
       expect(building, `craft restriction ${id}`).toBeDefined();
       const produced = new Set(building?.recipes.flatMap((r) => r.outputs.map((o) => o.goodType)));
@@ -338,12 +332,9 @@ describe.runIf(hasRealIr())('AI opening plan against real content', () => {
               : most,
           0,
         );
-      if (own) {
-        expect(
-          (operatorSeats ?? 0) * planned,
-          `operator seats of every planned ${id}`,
-        ).toBeGreaterThanOrEqual(plan.seats.length);
-      }
+      expect((operatorSeats ?? 0) * planned, `operator seats of every planned ${id}`).toBeGreaterThanOrEqual(
+        plan.seats.length,
+      );
       const listed: string[] = [...(plan.alone ?? []), ...(plan.sink ?? [])];
       if (plan.unfed !== undefined) listed.push(...seatGoods(plan.unfed));
       for (const seat of plan.seats) {

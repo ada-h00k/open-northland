@@ -1,6 +1,5 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import type { ComputerDifficulty } from '../../../../../src/components/index.js';
 import { contentIndex } from '../../../../../src/core/content-index.js';
 import type { Simulation } from '../../../../../src/index.js';
 import { ownedBuildings } from '../../../../../src/systems/ai-shared/seat-roster.js';
@@ -61,11 +60,10 @@ interface Seat {
   readonly towers: number;
   readonly archers: number;
   readonly wood: number;
-  readonly difficulty?: ComputerDifficulty;
 }
 
 /** A seat of `towers` lower towers standing, `archers` and a store of `wood`. */
-function seat({ towers, archers, wood, difficulty = 'hard' }: Seat): Simulation {
+function seat({ towers, archers, wood }: Seat): Simulation {
   const sim = aiSim(1, tieredTowers());
   sim.enqueueSetup({
     kind: 'placeBuilding',
@@ -84,7 +82,7 @@ function seat({ towers, archers, wood, difficulty = 'hard' }: Seat): Simulation 
     });
   spawnMen(sim, archers, BOWMAN);
   sim.step();
-  makeAiSeat(sim, SEAT, undefined, difficulty);
+  makeAiSeat(sim, SEAT);
   return sim;
 }
 
@@ -112,10 +110,6 @@ describe('upperTowerPays', () => {
     expect(raisesUpper(seat({ towers: 1, archers: 0, wood: BOTH_TIERS_WOOD }))).toBe(false);
     expect(raisesUpper(seat({ towers: 2, archers: 0, wood: BOTH_TIERS_WOOD }))).toBe(true);
     expect(raisesUpper(seat({ towers: 2, archers: 0, wood: BOTH_TIERS_WOOD - 1 }))).toBe(false);
-  });
-
-  it('leaves the levels below hard their upper tower', () => {
-    expect(raisesUpper(seat({ towers: 0, archers: 0, wood: 0, difficulty: 'medium' }))).toBe(true);
   });
 });
 

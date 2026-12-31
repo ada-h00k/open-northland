@@ -18,7 +18,6 @@ import { aiCommand, type PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
-import { computerProfileOf } from '../../computer-player/difficulty.js';
 import { unitPoints } from '../../computer-player/military/points.js';
 import { leashedAttack, strikeParty } from '../../conflict/leash.js';
 import { forgetOffenders, liveOffenders } from '../../conflict/offenders.js';
@@ -83,9 +82,9 @@ export interface SettlementDefence {
   readonly intruders: IntruderAnswers;
   /** Where the seat's home army does not go; none for a seat the map AI defends. */
   readonly enemyGround: EnemyGround;
-  /** The armies that come at the town of a `disciplined` seat (`computer-player/difficulty.ts`) and outmatch it
-   *  ({@link outmatches}), the largest first. While there is one, its men get no sortie here: the military module
-   *  calls them in under the towers (`computer-player/military/tactics/home-battle.ts`). */
+  /** The armies that come at the town of a seat a computer player defends and outmatch it ({@link outmatches}), the
+   *  largest first. While there is one, its men get no sortie here: the military module calls them in under the
+   *  towers (`computer-player/military/tactics/home-battle.ts`). */
   readonly armies: readonly EnemyArmy[];
   /** The archers this decision sends to a tower. Their posts apply only next tick, so a planner that orders men by
    *  what the world shows has to leave them out by name. */
@@ -146,9 +145,7 @@ function deriveSettlementDefence(
   autonomous: boolean,
 ): SettlementDefence {
   const owned = homeBuildings(world, ctx, player);
-  /** Null for a seat no computer player defends. */
-  const rules =
-    autonomous && aiControlEntity(world, player) !== null ? computerProfileOf(world, player).army : null;
+  const computerSeat = autonomous && aiControlEntity(world, player) !== null;
   const claimed = mapAiSoldierClaims(world, player);
   const census = takeCensus(world, ctx, player);
   const army = {
@@ -195,8 +192,7 @@ function deriveSettlementDefence(
   const answerable = holdsGround ? strikingBands(offGround, offenders) : offGround;
   const guarded = autonomous ? computerGuard(world, ctx, terrain, player, owned, answerable) : owned;
   const raid = raidOnTheSettlement(world, ctx, terrain, guarded, answerable);
-  const coming =
-    rules?.disciplined === true ? armiesComing(world, ctx, terrain, player, owned, offGround) : [];
+  const coming = computerSeat ? armiesComing(world, ctx, terrain, player, owned, offGround) : [];
   // A seat whose army belongs at the ground it holds answers with its party, whatever comes.
   const armies =
     !holdsGround &&
@@ -300,7 +296,7 @@ function deriveSettlementDefence(
         seatVehicleThreats(world, ctx, terrain, player),
         enemyGround,
         // The first men of an army are no light raid, however few have come close.
-        rules?.assault.leavesLightRaids === true && coming.length === 0,
+        computerSeat && coming.length === 0,
       ),
       ...posts.commands,
       ...sortie,
@@ -308,7 +304,7 @@ function deriveSettlementDefence(
   };
 }
 
-/** How many men a hard computer seat sends out per raider of a band about its settlement, and at the fewest at a
+/** How many men a computer seat sends out per raider of a band about its settlement, and at the fewest at a
  *  band of up to {@link LIGHT_RAID_MEN} and at a larger one. */
 interface AnswerSize {
   readonly perRaider: number;
@@ -331,11 +327,10 @@ const ANSWER_FIGHT_RADIUS_NODES = 30;
 const ANSWER_DEPTH_NODES = 30;
 
 /**
- * The men of `free` a computer seat sends at `raid`, the one of the `raiders` nearest its settlement: every
- * free man of a level that leaves no light raid. Else the nearest who can walk to it at once, as many as `size`
- * asks for less those fighting there already, and nobody until enough of them stand close together to match
- * the band he is of: those left are the campaign's, whose muster draws them together. Ascending id. Costs the
- * seat's fighters.
+ * The men of `free` a computer seat sends at `raid`, the one of the `raiders` nearest its settlement: the nearest who
+ * can walk to it at once, as many as `size` asks for less those fighting there already, and nobody until enough of
+ * them stand close together to match the band he is of: those left are the campaign's, whose muster draws them
+ * together. Ascending id. Costs the seat's fighters.
  */
 function raidAnswer(
   world: World,
@@ -347,7 +342,6 @@ function raidAnswer(
   raiders: readonly Raider[],
   size: AnswerSize,
 ): readonly Entity[] {
-  if (!computerProfileOf(world, player).army.assault.leavesLightRaids) return free;
   const band = raiders.filter(
     ({ x, y }) => hexDistanceBetween(x, y, raid.x, raid.y) <= ANSWER_FIGHT_RADIUS_NODES,
   );

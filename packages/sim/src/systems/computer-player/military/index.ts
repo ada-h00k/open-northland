@@ -2,6 +2,7 @@ import { mapBriefOf } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
+import { moduleBeatDue } from '../../ai-shared/cadence.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
 import type { EnemyGround } from '../../ai-shared/military/defence/index.js';
 import { planSettlementDefence, seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
@@ -77,6 +78,7 @@ export { crewedCatapults, PARK_RING_MAX_NODES } from './siege-crew.js';
 function runMilitary(world: World, ctx: SystemContext, player: number): readonly PlayerCommand[] {
   const terrain = ctx.terrain;
   if (terrain === undefined) return []; // mapless sim: no ground to march over
+  if (!moduleBeatDue(ctx.tick, player, computerProfileOf(world, player).army.ordersEveryDecisions)) return [];
   const owned = homeBuildings(world, ctx, player);
   const {
     army,
@@ -171,9 +173,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     ...coinPriorityOrders(world, ctx, player, owned),
     ...rallyOrders(world, ctx, terrain, player, owned, ground),
     ...armour,
-    ...(raid === null && computerProfileOf(world, player).army.disciplined
-      ? towerFireOrders(world, ctx, player, owned)
-      : []),
+    ...(raid === null ? towerFireOrders(world, ctx, player, owned) : []),
     // An army called in for a wave drills no further: a term keeps its man from forming up.
     ...(campaign.musters
       ? []

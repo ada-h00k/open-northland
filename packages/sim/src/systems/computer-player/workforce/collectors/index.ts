@@ -18,7 +18,6 @@ export {
   farGroundExtras,
   fedAhead,
   GENERIC_COLLECTOR_TARGET,
-  rowPosts,
   type WantedGood,
   wantedCollectorGoods,
   yieldedPosts,

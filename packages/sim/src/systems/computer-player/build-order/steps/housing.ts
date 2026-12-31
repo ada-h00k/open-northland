@@ -12,6 +12,7 @@ import { tierWithoutRoom, upgradeBarred } from '../../../footprint/index.js';
 import { buildingEnabled, houseBuildEnabled } from '../../../progression/index.js';
 import { houseLookOf, houseNationOf } from '../../../readviews/index.js';
 import { upgradeBillOf } from '../../../stores/index.js';
+import { computerProfileOf } from '../../difficulty.js';
 import { femaleDemand } from '../../female-stock.js';
 import { homeStockOf } from '../../home-stock.js';
 import { seatBillsOf } from '../../seat-bills.js';
@@ -165,9 +166,9 @@ function herdingUpgradeLeft(
 }
 
 /** The home sites the lane may hold beyond the clock's `siteCap` at `stage`: its pace's sites but the one
- *  that is the clock's own, and never more than the clock's sites but one, so a one-site difficulty keeps
- *  its single site and a two-site one at most doubles it (`../../difficulty.ts`). With `apart` every home
- *  site stands beyond the clock, never more than the clock's sites. */
+ *  that is the clock's own, and never more than the clock's sites but one, so a two-site difficulty at most
+ *  doubles it (`../../difficulty.ts`). With `apart` every home site stands beyond the clock, never more than
+ *  the clock's sites. */
 export function housingExtraSites(stage: HousingStage, siteCap: number, apart: boolean): number {
   const counted = apart ? 0 : 1;
   return Math.max(0, Math.min(HOUSING_PACE[stage].sites - counted, siteCap - counted));
@@ -446,7 +447,7 @@ function upgradeLeavesRoom(
  * with the slots not short only a home below the highest tier is upgraded. A new home with no spot yields
  * to the best upgrade, so a cramped seat grows its homes upward. A seat's ground plan cuts `entry.count`
  * further ({@link seatHomesCap}); once its homes reach that, the room its land still holds lifts it
- * ({@link roomHomesCap}). Null when nothing can be raised.
+ * ({@link roomHomesCap}), but never past the most its difficulty raises. Null when nothing can be raised.
  */
 export function housingPick(decision: BuildDecision, entry: HousingEntry): HousingPick | null {
   const { world, ctx, player, owned } = decision;
@@ -558,8 +559,9 @@ function cheapestNewHome(
   entry: HousingEntry,
   { short, homes, ceiling }: HousingRead,
 ): Option<BuildingType> | null {
-  if (!short || homes.length >= roomHomesCap(world, player, seatHomesCap(world, player, entry.count)))
-    return null;
+  const most = computerProfileOf(world, player).buildingCaps[entry.building] ?? Number.POSITIVE_INFINITY;
+  const cap = Math.min(most, roomHomesCap(world, player, seatHomesCap(world, player, entry.count)));
+  if (!short || homes.length >= cap) return null;
   const index = contentIndex(ctx.content);
   const types = [...homeTiersOf(ctx.content, entry)]
     .flatMap((id) => index.buildings.get(id) ?? [])

@@ -27,18 +27,16 @@ import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { MILITARY_MODE } from '../../readviews/index.js';
 import { manhattan } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
-import { computerProfileOf } from '../difficulty.js';
 
 /**
  * The home army's men whom a chase drew off its own ground ({@link homeGroundOf}) or onto the enemy town's
- * (`enemyGround`): out there they meet the enemy a man at a time, or die to his bows. Only a man who fights
- * or walks ready to is one, and in a `disciplined` seat (`../difficulty.ts`) none whose walk ends back on his
- * own ground: the way from the barracks to a far stand crosses open land, and a man called back from it would
- * walk to and fro and never form up. The marching wave, the other operations, posted men, vehicle crews, map
- * tasks, men on a map script's walk and those a map puts beyond control are not the home army's. A seat whose
- * army `keepsStand` (`muster.ts`) counts a man fighting in the DEFEND stance too, wherever he is: it gives nobody
- * at home that stance, so he is a fresh recruit an alarm drew off before his first order. `owned` holds the
- * seat's standing buildings. Costs the seat's fighters.
+ * (`enemyGround`): out there they meet the enemy a man at a time, or die to his bows. Only a man who fights or walks
+ * ready to is one, and none whose walk ends back on his own ground: the way from the barracks to a far stand crosses
+ * open land, and a man called back from it would walk to and fro and never form up. The marching wave, the other
+ * operations, posted men, vehicle crews, map tasks, men on a map script's walk and those a map puts beyond control
+ * are not the home army's. A seat whose army `keepsStand` (`muster.ts`) counts a man fighting in the DEFEND stance
+ * too, wherever he is: it gives nobody at home that stance, so he is a fresh recruit an alarm drew off before his
+ * first order. `owned` holds the seat's standing buildings. Costs the seat's fighters.
  */
 export function straysOf(
   world: World,
@@ -51,7 +49,6 @@ export function straysOf(
 ): readonly Entity[] {
   let away: ReadonlySet<Entity> | null = null;
   let homeGround: ((x: number, y: number) => boolean) | null = null;
-  const { disciplined } = computerProfileOf(world, player).army;
   const strays: Entity[] = [];
   for (const e of ownedFightersOf(world, ctx.content, player)) {
     if (!world.has(e, Position) || world.has(e, Rider) || !fightsOrSeeksOne(world, e)) continue;
@@ -62,7 +59,7 @@ export function straysOf(
     homeGround ??= homeGroundOf(world, ctx, terrain, owned);
     const drawnOff = keepsStand && fightsOnGuard(world, e);
     if (!drawnOff && homeGround(x, y) && !enemyGround.holds(x, y)) continue;
-    const goal = disciplined ? peacefulWalkGoal(world, terrain, e) : null;
+    const goal = peacefulWalkGoal(world, terrain, e);
     if (goal !== null && homeGround(goal.x, goal.y) && !enemyGround.holds(goal.x, goal.y)) continue;
     if (towerPostFor(world, ctx, e) !== null) continue;
     if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.NOT_CONTROLLABLE)) continue;

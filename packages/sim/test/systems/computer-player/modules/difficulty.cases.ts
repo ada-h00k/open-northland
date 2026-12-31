@@ -5,9 +5,11 @@ import {
   AI_PROFILES,
   type BuildOrder,
   type BuildOrderEntry,
+  type ComputerProfile,
   DEFAULT_BUILD_ORDER,
   orderSteps,
   profileBuildOrder,
+  type Share,
 } from '../../../../src/systems/computer-player/index.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { SEAT } from '../support.js';
@@ -28,8 +30,6 @@ function mostOf(order: BuildOrder, building: string): number {
 
 const catapultJoinery = (entry: BuildOrderEntry): boolean =>
   entry.kind === 'place' && entry.role === 'catapult';
-const denseTowerLane = (entry: BuildOrderEntry): boolean =>
-  entry.kind === 'towerCoverage' && entry.lane === true;
 
 describe('AI difficulty profiles', () => {
   it('stops the lower difficulties earlier and drops what they go without', () => {
@@ -37,7 +37,6 @@ describe('AI difficulty profiles', () => {
     expect(mostOf(medium, 'work_smithy_01')).toBe(AI_PROFILES.medium.buildingCaps.work_smithy_01);
     expect(mostOf(medium, 'home_level_00')).toBe(AI_PROFILES.medium.buildingCaps.home_level_00);
     expect(orderSteps(medium).some(catapultJoinery)).toBe(true);
-    expect(orderSteps(medium).some(denseTowerLane)).toBe(true);
 
     const easy = profileBuildOrder(DEFAULT_BUILD_ORDER, AI_PROFILES.easy);
     for (const [building, cap] of Object.entries(AI_PROFILES.easy.buildingCaps)) {
@@ -47,9 +46,42 @@ describe('AI difficulty profiles', () => {
     expect(mostOf(easy, 'work_druid_01')).toBe(1);
     expect(mostOf(easy, 'work_pottery_02')).toBe(1);
     expect(orderSteps(easy).some(catapultJoinery)).toBe(false);
-    expect(orderSteps(easy).some(denseTowerLane)).toBe(false);
     // The same order object every decision, so the caches keyed on it hold.
     expect(profileBuildOrder(DEFAULT_BUILD_ORDER, AI_PROFILES.easy)).toBe(easy);
+  });
+
+  it('gives no lower level more of anything than the one above it', () => {
+    const part = ({ num, den }: Share) => num / den;
+    /** Every figure by which a level is stronger, the slower or later one as a negative. */
+    const strength = ({
+      builders,
+      catapults,
+      fisherCap,
+      freeSitePauseTicks,
+      army,
+      watch,
+    }: ComputerProfile) => ({
+      builders: builders.late,
+      catapults: catapults.cap,
+      fisherCap,
+      pause: -freeSitePauseTicks,
+      cap: army.cap ?? Number.POSITIVE_INFINITY,
+      kept: part(army.keptShare),
+      firstWave: -army.firstWaveFromTick,
+      ground: -army.groundDelayTicks,
+      strike: part(army.strikeShare),
+      orders: -army.ordersEveryDecisions,
+      lookouts: watch.lookouts,
+      memory: watch.memoryTicks,
+      unseen: part(watch.unseenShare),
+    });
+    const [easy, medium, hard] = [AI_PROFILES.easy, AI_PROFILES.medium, AI_PROFILES.hard].map(strength);
+    for (const [dial, most] of Object.entries(hard ?? {})) {
+      const [low, mid] = [easy, medium].map((level) => level?.[dial as keyof typeof level] ?? Number.NaN);
+      expect(low, dial).toBeLessThanOrEqual(mid ?? Number.NaN);
+      expect(mid, dial).toBeLessThanOrEqual(most);
+      expect(low, dial).toBeLessThan(most);
+    }
   });
 
   it('sets the difficulty through setAiControl and keeps it when a later command omits it', () => {

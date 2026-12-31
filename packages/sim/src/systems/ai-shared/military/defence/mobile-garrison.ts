@@ -13,7 +13,6 @@ import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
-import { computerProfileOf } from '../../../computer-player/difficulty.js';
 import type { SystemContext } from '../../../context.js';
 import { interactionCell } from '../../../settlers/targets/index.js';
 import { hexNodeDistance } from '../../../spatial/metric.js';
@@ -27,7 +26,7 @@ import { garrisonSlots, type PostOrders, postedMen, postOfMan } from './posts.js
 import type { Raider } from './threat.js';
 import { COVERED_NODES, towersOnTheWay } from './tower-watch.js';
 
-// The garrison of a hard computer seat (owner ruling: by default nobody or one archer on a tower, and once an
+// The garrison of a computer seat (owner ruling: by default nobody or one archer on a tower, and once an
 // attack is seen coming as many as the seat has, on the towers it will meet, before it hits). An archer on a
 // tower is worth two on the ground and an empty tower falls to a pair of men, but a posted man marches with
 // no wave: so the archers stay with the army until an enemy walks in, and come out once he is gone.
@@ -86,10 +85,9 @@ interface Post {
   readonly enemyAway: number;
 }
 
-/** Whether `player` keeps its archers with the army and mans its towers as attacks come: a computer seat that
- *  `guardsRoads` (`../../../computer-player/difficulty.ts`). */
+/** Whether `player` keeps its archers with the army and mans its towers as attacks come: a computer seat. */
 export function keepsMobileGarrison(world: World, player: number): boolean {
-  return aiControlEntity(world, player) !== null && computerProfileOf(world, player).guardsRoads;
+  return aiControlEntity(world, player) !== null;
 }
 
 /**

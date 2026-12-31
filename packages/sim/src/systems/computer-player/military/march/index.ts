@@ -18,7 +18,6 @@ import { vehicleAnchor } from '../../../footprint/index.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { VEHICLE_TARGET_SNAP_RADIUS } from '../../../vehicles/movement.js';
 import { seatBarracksOf } from '../../base.js';
-import { computerProfileOf } from '../../difficulty.js';
 import { ASSAULT_RING_RADIUS_NODES, meleeCoreFor, waveWorthy } from '../muster.js';
 import { crewedCatapults, PARK_RING_MAX_NODES, PARK_SPACING_NODES } from '../siege-crew.js';
 import { nodeOf } from './geometry.js';
@@ -156,16 +155,15 @@ export function reinforceWave(
 }
 
 /**
- * One decision for the marching wave: while it gathers, the men not yet there walk to the gathering point
- * on an attack-move, so they fight what they meet; once {@link GATHER_QUORUM_PERCENT} of its men stand
- * there, or it has waited {@link GATHER_WAIT_TICKS} since the first arrived, or
- * {@link GATHER_MARCH_TIMEOUT_TICKS} since it set out, everybody goes in on `objective` as one group
- * attack-move, the catapults at its towers first (`siege.ts`). A `closedUp` seat (`../../difficulty.ts`)
- * waits for at least {@link GATHER_CORE_PERCENT} and sends the archers in {@link ARCHERS_FOLLOW_TICKS} later.
- * `field` holds the wave's men this decision may count on; a man in a fight still belongs to it, anyone else
- * has left it. A new `target` finds a new gathering point for a wave still gathering and sends a wave already
- * in at the new objective; a wave no longer {@link waveWorthy} is spent: its men fall back to the muster. The
- * cost is the wave's size.
+ * One decision for the marching wave: while it gathers, the men not yet there walk to the gathering point on an
+ * attack-move, so they fight what they meet; once {@link GATHER_QUORUM_PERCENT} of its men stand there, or it has
+ * waited {@link GATHER_WAIT_TICKS} since the first arrived, or {@link GATHER_MARCH_TIMEOUT_TICKS} since it set out,
+ * everybody goes in on `objective` as one group attack-move, the catapults at its towers first (`siege.ts`). It waits
+ * for at least {@link GATHER_CORE_PERCENT}, and the archers go in {@link ARCHERS_FOLLOW_TICKS} after the rest.
+ * `field` holds the wave's men this decision may count on; a man in a fight still belongs to it, anyone else has left
+ * it. A new `target` finds a new gathering point for a wave still gathering and sends a wave already in at the new
+ * objective; a wave no longer {@link waveWorthy} is spent: its men fall back to the muster. The cost is the wave's
+ * size.
  */
 export function advanceWave(
   world: World,
@@ -175,7 +173,6 @@ export function advanceWave(
   field: readonly Entity[],
 ): WaveDecision {
   const { barracks, player, target, objective } = aim;
-  const { closedUp } = computerProfileOf(world, player).army.assault;
   const held = world.tryGet(barracks, WaveMarch);
   if (held === undefined) return NO_WAVE;
   const inField = new Set(field);
@@ -195,7 +192,7 @@ export function advanceWave(
   const men = members.filter((e) => inField.has(e));
   const gatherAt = world.get(barracks, WaveMarch).gatherAt;
   if (gatherAt !== null) {
-    if (!gathered(world, ctx, terrain, barracks, members, gatherAt, closedUp ? GATHER_CORE_PERCENT : 0)) {
+    if (!gathered(world, ctx, terrain, barracks, members, gatherAt)) {
       const at = terrain.nodeAtClamped(gatherAt.hx, gatherAt.hy);
       return {
         commands: [
@@ -211,9 +208,7 @@ export function advanceWave(
   }
   const { since } = world.get(barracks, WaveMarch);
   const goingIn =
-    closedUp && ctx.tick - since < ARCHERS_FOLLOW_TICKS
-      ? men.filter((e) => !isRangedFighter(world, ctx, e))
-      : men;
+    ctx.tick - since < ARCHERS_FOLLOW_TICKS ? men.filter((e) => !isRangedFighter(world, ctx, e)) : men;
   return {
     commands: [
       ...asGroupOrder(ringOrders(world, terrain, goingIn, objective)),
@@ -224,8 +219,8 @@ export function advanceWave(
 }
 
 /**
- * Whether the gathering wave goes in: {@link GATHER_QUORUM_PERCENT} of `members` stand within the ring
- * around `gatherAt`, or a timeout has run out, the wait's only with `corePercent` of them there. Notes the
+ * Whether the gathering wave goes in: {@link GATHER_QUORUM_PERCENT} of `members` stand within the ring around
+ * `gatherAt`, or a timeout has run out, the wait's only with {@link GATHER_CORE_PERCENT} of them there. Notes the
  * first man's arrival, from which the wait runs.
  */
 function gathered(
@@ -235,7 +230,6 @@ function gathered(
   barracks: Entity,
   members: readonly Entity[],
   gatherAt: HalfCellNode,
-  corePercent: number,
 ): boolean {
   const reach = ASSAULT_RING_RADIUS_NODES + GATHERED_SLACK_NODES;
   let arrived = 0;
@@ -249,7 +243,7 @@ function gathered(
     arrived * PERCENT >= members.length * GATHER_QUORUM_PERCENT ||
     (firstArrival !== null &&
       ctx.tick - firstArrival >= GATHER_WAIT_TICKS &&
-      arrived * PERCENT >= members.length * corePercent) ||
+      arrived * PERCENT >= members.length * GATHER_CORE_PERCENT) ||
     ctx.tick - state.since >= GATHER_MARCH_TIMEOUT_TICKS
   );
 }

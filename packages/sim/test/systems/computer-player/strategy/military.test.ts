@@ -6,6 +6,7 @@ import {
   ComputerStrategy,
   MILITARY_PLANS,
   type MilitaryPlan,
+  type MilitaryPosture,
 } from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../src/systems/ai-shared/cadence.js';
@@ -33,7 +34,7 @@ function inputs(own: number, overrides: Partial<PostureInputs> = {}): PostureInp
   return {
     ownPoints: own,
     ownMen: 0,
-    fullArmy: null,
+    fullArmy: ARMY_CAP_SOLDIERS,
     targetOwner: TARGET,
     targetOverSea: false,
     targetPoints: ENEMY_POINTS,
@@ -41,7 +42,7 @@ function inputs(own: number, overrides: Partial<PostureInputs> = {}): PostureInp
     threatInTicks: null,
     underAttack: false,
     raidTargetKnown: false,
-    holdAim: null,
+    holdAimed: false,
     bides: false,
     ...overrides,
   };
@@ -93,9 +94,9 @@ describe('military plan', () => {
   });
 });
 
-describe('plans by level', () => {
-  /** The orders of a seat of `difficulty` drawn to `plan`. */
-  function orders(difficulty: ComputerDifficulty, plan: MilitaryPlan) {
+describe('plans and levels', () => {
+  /** The orders of a seat of `difficulty` drawn to `plan`, in `posture`. */
+  function orders(difficulty: ComputerDifficulty, plan: MilitaryPlan, posture: MilitaryPosture = 'attack') {
     const sim = new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(64, 32) });
     makeAiSeat(sim, SEAT);
     placeHq(sim);
@@ -103,15 +104,11 @@ describe('plans by level', () => {
     const seat = aiControlEntity(sim.world, SEAT);
     if (seat === null) throw new Error('setup: no computer seat');
     sim.world.mut(seat, AiControl).difficulty = difficulty;
-    sim.world.mut(seat, ComputerStrategy).military.plan = plan;
+    Object.assign(sim.world.mut(seat, ComputerStrategy).military, { plan, posture, evidence: [] });
     return militaryOrdersOf(sim.world, SEAT);
   }
   const cadence = (difficulty: ComputerDifficulty, plan: MilitaryPlan) =>
     orders(difficulty, plan).raidCadence;
-  const floor = (difficulty: ComputerDifficulty, plan: MilitaryPlan) => {
-    const { num, den } = orders(difficulty, plan).floorShare;
-    return num / den;
-  };
 
   it('sends a hard harasser out again and again, and no other plan or level as often', () => {
     const harasser = cadence('hard', 'harasser');
@@ -124,23 +121,21 @@ describe('plans by level', () => {
     expect(medium.delayMinTicks).toBeGreaterThan(harasser.delayMaxTicks);
   });
 
-  it('sends a hard aggressive seat out on dearer assaults than any other plan or level', () => {
-    const price = (difficulty: ComputerDifficulty, plan: MilitaryPlan) =>
-      shareOf(100, orders(difficulty, plan).assaultPrice);
-    expect(price('hard', 'aggressive')).toBeGreaterThan(price('hard', 'balanced'));
-    expect(price('medium', 'aggressive')).toBe(price('medium', 'balanced'));
+  it('raids of its own accord on the hard level, on medium only while it harasses, on easy never', () => {
+    const raids = (difficulty: ComputerDifficulty, posture: MilitaryPosture) =>
+      orders(difficulty, 'balanced', posture).raidsAllowed;
+    expect(raids('hard', 'attack')).toBe(true);
+    expect(raids('medium', 'attack')).toBe(false);
+    expect(raids('medium', 'harass')).toBe(true);
+    expect(raids('easy', 'harass')).toBe(false);
   });
 
-  it('sends a hard aggressive seat out early and a defensive one late and heavy, and the lower levels alike', () => {
-    const men = (difficulty: ComputerDifficulty, plan: MilitaryPlan) => orders(difficulty, plan).waveMen;
-    expect(men('hard', 'aggressive')).toBeLessThan(men('hard', 'balanced'));
-    expect(men('hard', 'balanced')).toBeLessThan(men('hard', 'defensive'));
-    expect(men('medium', 'aggressive')).toBe(men('medium', 'defensive'));
-  });
-
-  it('drafts no larger army floor for a hard aggressive seat, as the lower levels do', () => {
-    expect(floor('hard', 'aggressive')).toBe(floor('hard', 'balanced'));
-    expect(floor('medium', 'aggressive')).toBeGreaterThan(floor('medium', 'balanced'));
+  it('sends an aggressive seat out early on dearer assaults and a defensive one late and heavy', () => {
+    const price = (plan: MilitaryPlan) => shareOf(100, ordersFor(plan, 'attack').assaultPrice);
+    const men = (plan: MilitaryPlan) => ordersFor(plan, 'attack').waveMen;
+    expect(price('aggressive')).toBeGreaterThan(price('balanced'));
+    expect(men('aggressive')).toBeLessThan(men('balanced'));
+    expect(men('balanced')).toBeLessThan(men('defensive'));
   });
 });
 
@@ -172,22 +167,15 @@ describe('military posture', () => {
     expect(selectPosture('aggressive', inputs(ENEMY_POINTS / 2), null).posture).toBe('defend');
   });
 
-  it('plays for an area to hold above a stronger enemy at the hard level only', () => {
+  it('plays for an area to hold although an enemy is far the stronger', () => {
     const outmatched = { strongestPoints: 10 * ENEMY_POINTS };
-    const hard = selectPosture(
+    const { posture, evidence } = selectPosture(
       'balanced',
-      inputs(ENEMY_POINTS, { ...outmatched, holdAim: 'aboveAll' }),
+      inputs(ENEMY_POINTS, { ...outmatched, holdAimed: true }),
       null,
     );
-    expect(hard.posture).toBe('prepare');
-    expect(ordersFor('balanced', hard.posture, hard.evidence).hold).not.toBeNull();
-    const lower = selectPosture(
-      'balanced',
-      inputs(ENEMY_POINTS, { ...outmatched, holdAim: 'whenSafe' }),
-      null,
-    );
-    expect(lower.posture).toBe('defend');
-    expect(ordersFor('balanced', lower.posture, lower.evidence).hold).toBeNull();
+    expect(posture).toBe('prepare');
+    expect(ordersFor('balanced', posture, evidence).hold).not.toBeNull();
   });
 
   it('attacks from parity once the army is too big to keep at home, whatever edge its plan wants', () => {

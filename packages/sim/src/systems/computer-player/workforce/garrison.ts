@@ -106,12 +106,19 @@ const PERCENT = 100;
 /** The soldiers a seat of `civilians` calls up from {@link CALL_UP_LEAD_TICKS} before the end of its peace on,
  *  by its military plan (`callUpPct`); 0 before that, and while no shop of its makes weapons: such a seat would
  *  drill its people to fight with their fists. */
-function calledArmy(world: World, ctx: SystemContext, player: number, civilians: number): number {
+function calledArmy(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  profile: ComputerProfile,
+  civilians: number,
+): number {
   const { callUpPct } = militaryOrdersOf(world, player);
   if (callUpPct === null || !callsUp(world, ctx, player) || !weaponShopStands(world, ctx, player)) return 0;
   const past = Math.max(0, ctx.tick - peaceDeadlineTick(world, player));
   const grown = Math.floor((CALLED_PCT_PER_TEN_MINUTES * past) / minutesToTicks(10));
-  return Math.floor((civilians * Math.min(MOST_CALLED_PCT, callUpPct + grown)) / PERCENT);
+  const called = Math.floor((civilians * Math.min(MOST_CALLED_PCT, callUpPct + grown)) / PERCENT);
+  return shareOf(called, profile.army.keptShare);
 }
 
 function callsUp(world: World, ctx: SystemContext, player: number): boolean {
@@ -120,18 +127,12 @@ function callsUp(world: World, ctx: SystemContext, player: number): boolean {
 }
 
 /**
- * Whether the draft may take gatherers and the builders of open sites. On a profile of steady posts it does until the
- * peace ends, and past it only while the settlement is raided or an attack is forecast: called for the whole war, they
- * cost the seat a twentieth of its wood and iron and a tenth of its weapons by game minute 90, and it had as many
- * soldiers without them.
+ * Whether the draft may take gatherers and the builders of open sites. It does until the peace ends, and past it only
+ * while the settlement is raided or an attack is forecast: called for the whole war, they cost the seat a twentieth
+ * of its wood and iron and a tenth of its weapons by game minute 90, and it had as many soldiers without them.
  */
-export function callsWorkers(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  profile: ComputerProfile,
-): boolean {
-  if (!profile.steadyPosts || ctx.tick < peaceDeadlineTick(world, player)) return true;
+export function callsWorkers(world: World, ctx: SystemContext, player: number): boolean {
+  if (ctx.tick < peaceDeadlineTick(world, player)) return true;
   return underAttack(world, player) || militaryOrdersOf(world, player).callsGatherers;
 }
 
@@ -175,12 +176,7 @@ export interface GarrisonArms {
   bookings(): readonly Entity[];
 }
 
-export function garrisonArms(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  profile: ComputerProfile,
-): GarrisonArms {
+export function garrisonArms(world: World, ctx: SystemContext, player: number): GarrisonArms {
   const vetoed = playerGoodList(world, AssistantWeaponVetoes, player);
   const stock = armsStockOf(world, ctx, player);
   let unpaid: readonly Entity[] | undefined;
@@ -188,7 +184,7 @@ export function garrisonArms(
     unpaid ??= unpaidBookings(world, ctx, player);
     return unpaid;
   };
-  const vetoChanges = weaponVetoChanges(world, ctx, player, vetoed, profile, stock, () =>
+  const vetoChanges = weaponVetoChanges(world, ctx, player, vetoed, stock, () =>
     bookedByIntent(world, bookings()),
   );
   // The changes land a tick later, so this decision's draft already judges the arms as they will stand.
@@ -217,12 +213,12 @@ export function garrisonArms(
     inputs ??=
       underAttack(world, player) || bareSoldiers().length > 0 || !weaponShopStands(world, ctx, player)
         ? NO_INPUTS
-        : weaponsShopsTake(world, ctx, player, profile);
+        : weaponsShopsTake(world, ctx, player);
     return inputs;
   };
   return {
     vetoChanges,
-    orderChanges: () => weaponOrderChanges(world, ctx, player, profile, stock, shopInputs, field),
+    orderChanges: () => weaponOrderChanges(world, ctx, player, stock, shopInputs, field),
     field,
     classesFor: (barracks, next) => {
       classes ??= draftingClasses(world, ctx, player, barracks, next, judged);
@@ -349,7 +345,7 @@ export function claimArmyFloor(
     Math.max(
       ARMY_FLOOR_MIN,
       shareOf(
-        shareOf(enemyInOwnMen(world, ctx, player), profile.army.floorShare),
+        shareOf(enemyInOwnMen(world, ctx, player), profile.army.keptShare),
         militaryOrdersOf(world, player).floorShare,
       ),
     );
@@ -374,7 +370,7 @@ export function claimArmyCore(
 ): ArmyFloorClaim {
   const size = Math.max(
     Math.min(ARMY_FLOOR_MIN, Math.trunc(civilians / CIVILIANS_PER_CORE_SOLDIER)),
-    calledArmy(world, ctx, player, civilians),
+    calledArmy(world, ctx, player, profile, civilians),
   );
   return claimSoldiers(world, ctx, player, force, arms, profile, () => size, reserve, 0);
 }
@@ -547,10 +543,11 @@ function drillFloorOf(world: World, ctx: SystemContext, player: number): Entity 
   return seatBarracksOf(world, ctx, player);
 }
 
-/** The most fighters `profile`'s seat drafts toward: `wanted`, or where it drafts to its army cap, the
- *  `capShare` of that cap its plan drafts to. */
+/** The most fighters `profile`'s seat drafts toward: `wanted`, or where its army has a cap, the `capShare` of that
+ *  cap its plan drafts to. */
 function draftCeiling(profile: ComputerProfile, capShare: Share, wanted: number): number {
-  return profile.army.draftToCap ? Math.min(wanted, shareOf(profile.army.cap, capShare)) : wanted;
+  const { cap } = profile.army;
+  return cap === null ? wanted : Math.min(wanted, shareOf(cap, capShare));
 }
 
 /** The strongest believed enemy's army ({@link strongestBelievedEnemy}) in men of the seat's own average

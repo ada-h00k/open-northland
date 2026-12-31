@@ -2,7 +2,6 @@ import type { ContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import type { ComputerDifficulty, EconomicSide } from '../../../src/components/index.js';
 import { computerProfileOf } from '../../../src/systems/computer-player/difficulty.js';
-import { populationModule } from '../../../src/systems/computer-player/index.js';
 import { seatRaisesStormHouse } from '../../../src/systems/computer-player/storm-house.js';
 import { seatCraftPlans } from '../../../src/systems/computer-player/workforce/craft.js';
 import type { StockCraftPlan } from '../../../src/systems/computer-player/workforce/craft-stock.js';
@@ -69,21 +68,16 @@ function stormSeat(difficulty: ComputerDifficulty, sides: readonly EconomicSide[
 
 describe('the oil and the coins of a seat that may raise a storm house', () => {
   it.each([
-    ['hard', STORM_SIDES, true, false],
-    ['easy', STORM_SIDES, false, true],
-    ['hard', ['ironArms', 'healingLine'], false, false],
-    ['hard', [...STORM_SIDES, 'noRoom'], false, false],
+    ['hard', STORM_SIDES, true],
+    ['easy', STORM_SIDES, false],
+    ['hard', ['ironArms', 'healingLine'], false],
+    ['hard', [...STORM_SIDES, 'noRoom'], false],
   ] as const)(
-    'goes to its priests before the homes and the other brews, %s with %j: %s, burnt at home: %s',
-    (difficulty, sides, kept, burnt) => {
+    'goes to its priests before the homes and the other brews, %s with %j: %s',
+    (difficulty, sides, kept) => {
       const { sim, ctx } = stormSeat(difficulty, sides);
       const profile = computerProfileOf(sim.world, SEAT);
       expect(seatRaisesStormHouse(sim.world, ctx, SEAT, profile)).toBe(kept);
-      // Holy oil starts off, so only a seat whose homes burn it sends an order.
-      const orders = [...populationModule.run(sim.world, ctx, SEAT)];
-      expect(
-        orders.filter((order) => order.kind === 'setHouseholdGoodUse').map((order) => order.allowed),
-      ).toEqual(burnt ? [true] : []);
       const plans = seatCraftPlans(sim.world, ctx, SEAT, profile);
       const oil = (plans.work_druid_01 as StockCraftPlan).wants.find((want) =>
         want.goods.includes('holy_oil'),

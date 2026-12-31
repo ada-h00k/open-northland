@@ -53,11 +53,11 @@ const INTEL_EVERY_DECISIONS = 3;
 const INTEL_BEAT = INTEL_EVERY_DECISIONS - 1;
 
 /**
- * Update each running computer seat's memory of the others from its own sight: create it, seeded with the
- * map brief's start buildings, on the seat's first pass, then refresh it on the seat's intel beat
- * ({@link INTEL_EVERY_DECISIONS}). A seat that `guardsRoads` (`../../difficulty.ts`) also surveys its enemies' roads
- * on the first decisions ({@link surveyRoads}).
- * The cost is the other seats' buildings and fighters, the memory, and a few cell samples per zone.
+ * Update each running computer seat's memory of the others from its own sight: create it, seeded with the map brief's
+ * start buildings, on the seat's first pass, then refresh it on the seat's intel beat
+ * ({@link INTEL_EVERY_DECISIONS}). On its first decisions a seat also surveys its enemies' roads
+ * ({@link surveyRoads}). The cost is the other seats' buildings and fighters, the memory, and a few cell samples per
+ * zone.
  */
 export function updateComputerIntel(world: World, ctx: SystemContext, seats: readonly number[]): void {
   const brief = mapBriefOf(world);
@@ -66,7 +66,7 @@ export function updateComputerIntel(world: World, ctx: SystemContext, seats: rea
     const carrier = aiControlEntity(world, seat);
     if (carrier === null || !computerControllerRuns(world, seat) || isPlayerDead(world, seat)) continue;
     if (!world.has(carrier, ComputerIntel)) world.add(carrier, ComputerIntel, seededIntel(brief, seat));
-    if (computerDecisionDue(ctx.tick, seat) && computerProfileOf(world, seat).guardsRoads) {
+    if (computerDecisionDue(ctx.tick, seat)) {
       const held = holdAreaOf(world, ctx, seat);
       surveyRoads(world, ctx, seat, held === null ? [] : [held.point]);
     }
@@ -258,7 +258,7 @@ export function standingForces(
   tick: number,
 ): { readonly men: number; readonly points: number } {
   const { player, peak, peakAt, peakPoints, peakPointsAt } = forces;
-  const { memoryTicks } = computerProfileOf(world, seat).army;
+  const { memoryTicks } = computerProfileOf(world, seat).watch;
   const men = decayedPeak(peak, peakAt, tick, memoryTicks);
   const points = decayedPeak(peakPoints, peakPointsAt, tick, memoryTicks);
   return {

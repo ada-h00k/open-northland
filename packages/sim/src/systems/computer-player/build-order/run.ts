@@ -21,7 +21,7 @@ import { LineWalk } from './line-walk.js';
 import { countOpenSites, laneHasSite, lineSites } from './open-sites.js';
 import type { BuildOrder, LineStatuses } from './order/entries.js';
 import { seatBuildOrder } from './order/seat-order.js';
-import { constructionSites, waitsOnFreeSite } from './site-budget.js';
+import { constructionSites, homesAheadOfLine, waitsOnFreeSite } from './site-budget.js';
 import { seatFoodFailing } from './steps/food-first.js';
 import { daughtersBlocked, type HousingGate, housingGate } from './steps/housing.js';
 import { decisionMemo } from './steps/memo.js';
@@ -48,13 +48,12 @@ import { atUnlockPending, neverWithoutMissing, TURN } from './turns.js';
  * clock's are counted by {@link countOpenSites}. Builders are never pinned to a site; the builder drive picks
  * its own.
  *
- * Three rules keep a site from rising under the enemy's bows only to be knocked down again, and a razed
- * building from being re-placed into the same fire ({@link seatSiege}): nothing is placed or upgraded while
- * the seat is under attack; no spot inside an enemy fighter's reach is ever picked, a tower garrison's
- * included, since a garrison never raids; and a razed building's step waits `REBUILD_DELAY_TICKS`
- * from the last decision that saw the attack. Only a `disciplined` seat's lost barracks
- * (`../difficulty.ts`) is re-placed at once, still outside the enemy's reach. The engine's own
- * contested-ground rule, which every seat shares, is narrower than the second and adds nothing here.
+ * Three rules keep a site from rising under the enemy's bows only to be knocked down again, and a razed building from
+ * being re-placed into the same fire ({@link seatSiege}): nothing is placed or upgraded while the seat is under
+ * attack; no spot inside an enemy fighter's reach is ever picked, a tower garrison's included, since a garrison never
+ * raids; and a razed building's step waits `REBUILD_DELAY_TICKS` from the last decision that saw the attack. Only a
+ * lost barracks is re-placed at once, still outside the enemy's reach. The engine's own contested-ground rule, which
+ * every seat shares, is narrower than the second and adds nothing here.
  */
 export function runBuildOrder(
   world: World,
@@ -90,7 +89,7 @@ export function runBuildOrder(
   const open = countOpenSites(world, ctx, player, owned, sites, order, profile);
   // A step placed at its unlock goes up over the pace; a profile's free-site pause still holds it.
   const unlockDue = atUnlockPending(world, ctx, player, order, owned);
-  const drillMissing = profile.army.disciplined && neverWithoutMissing(world, ctx, player, order, owned);
+  const drillMissing = neverWithoutMissing(world, ctx, player, order, owned);
   const waits =
     (!unlockDue && open.full) || (!open.paceTaken && waitsOnFreeSite(world, carrier, profile, ctx.tick));
   if (waits && !drillMissing) return [];
@@ -151,7 +150,7 @@ export function runBuildOrder(
     statuses,
     sites,
     (line, step) => walk.passedOver(line, step),
-    () => gateOf() === 'early',
+    () => gateOf() === 'early' || homesAheadOfLine(profile),
   );
   const ofLines = lineSites(lanes, open, (lane) => walk.laneWorks(lane));
 

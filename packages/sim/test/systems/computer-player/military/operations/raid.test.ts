@@ -49,7 +49,6 @@ import {
   threatWatchNodes,
 } from '../../../../../src/systems/ai-shared/military/defence/threat.js';
 import { planSettlementDefence } from '../../../../../src/systems/ai-shared/military/settlement-defence.js';
-import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
 import {
   militaryModule,
   ordersFor,
@@ -57,7 +56,6 @@ import {
   RAID_LOOK_EVERY_DECISIONS,
   selectPosture,
 } from '../../../../../src/systems/computer-player/index.js';
-import { RAID_FIRE_REACH_HEX } from '../../../../../src/systems/computer-player/military/operations/plain-raid-target.js';
 import {
   RAID_HOME_STANCE,
   RAID_STANCE,
@@ -70,6 +68,7 @@ import {
   type FlankSide,
   raidRoute,
 } from '../../../../../src/systems/computer-player/military/operations/raid-route.js';
+import { ARMY_CAP_SOLDIERS } from '../../../../../src/systems/computer-player/military/plan.js';
 import type { SystemContext } from '../../../../../src/systems/index.js';
 import { interactionCell } from '../../../../../src/systems/settlers/targets/index.js';
 import { cellOfNode } from '../../../../../src/systems/vision/gates.js';
@@ -197,7 +196,7 @@ function holdPosture(
   const inputs = {
     ownPoints: 0,
     ownMen: 0,
-    fullArmy: null,
+    fullArmy: ARMY_CAP_SOLDIERS,
     targetOwner: null,
     targetOverSea: false,
     targetPoints: null,
@@ -205,7 +204,7 @@ function holdPosture(
     threatInTicks: null,
     underAttack: false,
     raidTargetKnown: false,
-    holdAim: null,
+    holdAimed: false,
     bides: false,
   };
   const military = { ...selectPosture(plan, inputs, null), posture, plan, decidedAt: 0, challenger: null };
@@ -218,6 +217,10 @@ function holdPosture(
   if (sim.world.has(carrier, ComputerStrategy)) sim.world.remove(carrier, ComputerStrategy);
   sim.world.add(carrier, ComputerStrategy, { economy, military });
 }
+
+/** How far a house in defence mode shoots over a raid, in map points from its anchor: its bow's 29, the walls and a
+ *  step to spare. */
+const HOUSE_FIRE_REACH_HEX = 33;
 
 /** A raid timer run out so long ago that the raid waits for no wave to go out with. */
 const LONG_DUE = -100_000;
@@ -537,7 +540,7 @@ describe('raid operations', () => {
     sim.world.add(house, DefenceMode, {});
     decide(sim, LOOK + 3 * DECISION);
     expect(onlyRaid(sim).state).toBe('acting');
-    expect(hexDistance(onlyRaid(sim).target, at)).toBeGreaterThan(RAID_FIRE_REACH_HEX);
+    expect(hexDistance(onlyRaid(sim).target, at)).toBeGreaterThan(HOUSE_FIRE_REACH_HEX);
   });
 
   it('hands its men back in the attacking stance once home', () => {
@@ -580,27 +583,6 @@ describe('raid operations', () => {
     fog.stampSight(SEAT, seen.cx, seen.cy, 2);
     decide(sim, lookFrom(LOOK + DECISION), fog);
     expect(onlyRaid(sim).target.entity).toBe(prey[0]);
-  });
-
-  it('below hard goes round the towers and sends each man at another of the people it meets', () => {
-    const { sim, door } = raidWorld([EXPOSED], ARMY, SPEARMAN);
-    const carrier = aiControlEntity(sim.world, SEAT);
-    if (carrier === null) throw new Error('setup: the seat has no computer carrier');
-    sim.world.mut(carrier, AiControl).difficulty = 'medium';
-    // On the straight way to the gatherer.
-    const tower = { x: 56, y: 32 };
-    place(sim, TOWER_TYPE, tower, FOE);
-    const look = lookFrom(AI_PROFILES.medium.army.firstWaveFromTick);
-    decide(sim, look);
-    decide(sim, look + DECISION);
-    const out = onlyRaid(sim);
-    expect(out.state).toBe('moving');
-    expect(out.raid?.waypoints.length).toBeGreaterThan(0);
-    for (const at of out.raid?.waypoints ?? [])
-      expect(hexDistance(at, { hx: tower.x, hy: tower.y })).toBeGreaterThan(RAID_FIRE_REACH_HEX);
-    const met = [8, 10, 12].map((off) => ({ x: door.x - off, y: door.y }));
-    const builders = spawnAt(sim, met, BUILDER, FOE);
-    expect(orderedAt(decide(sim, look + 2 * DECISION))).toEqual(new Set(builders));
   });
 
   describe('flank raids of a hard seat', () => {
@@ -693,7 +675,7 @@ describe('raid operations', () => {
     const HOME = { hx: 10, hy: 48 };
     const TARGET = { hx: 118, hy: 48 };
     const TOWER = { hx: 64, hy: 48 };
-    const COVER = [{ at: TOWER, reach: RAID_FIRE_REACH_HEX }];
+    const COVER = [{ at: TOWER, reach: HOUSE_FIRE_REACH_HEX }];
 
     function wayOf(cover: typeof COVER, side: FlankSide | null = null) {
       const way = raidRoute(terrainOf(aiSim()), HOME, TARGET, cover, null, side);
@@ -708,7 +690,7 @@ describe('raid operations', () => {
       const round = wayOf(COVER);
       expect(round.underFire).toBe(false);
       for (const at of round.waypoints)
-        expect(hexDistance(at, TOWER), JSON.stringify(at)).toBeGreaterThan(RAID_FIRE_REACH_HEX);
+        expect(hexDistance(at, TOWER), JSON.stringify(at)).toBeGreaterThan(HOUSE_FIRE_REACH_HEX);
     });
 
     it('swings out to the side it is given, clear of the straight road', () => {
@@ -730,8 +712,8 @@ describe('raid operations', () => {
 
     it('says so when every way leads through a reach', () => {
       const wall = Array.from({ length: 4 }, (_, i) => ({
-        at: { hx: 64, hy: i * RAID_FIRE_REACH_HEX },
-        reach: RAID_FIRE_REACH_HEX,
+        at: { hx: 64, hy: i * HOUSE_FIRE_REACH_HEX },
+        reach: HOUSE_FIRE_REACH_HEX,
       }));
       expect(raidRoute(terrainOf(aiSim()), HOME, TARGET, wall)?.underFire).toBe(true);
     });

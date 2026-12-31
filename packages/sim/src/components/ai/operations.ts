@@ -20,7 +20,6 @@ export type OperationState = (typeof OPERATION_STATES)[number];
 /** Why an operation turned back or ended, the evidence a debug view shows. */
 export const OPERATION_END_REASONS = [
   'defenceMode',
-  'towerInReach',
   'outmatched',
   'losses',
   'enoughStruck',

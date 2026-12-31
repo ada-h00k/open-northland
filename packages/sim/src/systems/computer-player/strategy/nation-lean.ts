@@ -24,9 +24,9 @@ export interface NationLean {
   readonly shortBowPct: number;
   /** Of the swords made for the army once the long one is earned, the percent that are short. */
   readonly shortSwordPct: number;
-  /** Of the wait between raids its plan draws, the percent a hard seat of the nation waits. */
+  /** Of the wait between raids its plan draws, the percent a seat of the nation waits. */
   readonly raidWaitPct: number;
-  /** Whether a hard seat of the nation sends a raid out although it is lightly raided itself. */
+  /** Whether a seat of the nation sends a raid out although it is lightly raided itself. */
   readonly raidsWhileRaided: boolean;
   readonly hold: HoldLean;
   /** How long past the end of its peace its army builds up at home before it marches out (`military.ts`). */

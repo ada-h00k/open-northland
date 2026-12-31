@@ -11,6 +11,7 @@ import { colonyFleetShips, colonySmallShips, colonyTradeShips } from '../colony/
 import { TRADE_SHIP_ID } from '../colony/sea/trade-ship.js';
 import { type ComputerProfile, shareOf } from '../difficulty.js';
 import { type JoineryRole, ROLE_JOINERY_ID, smallestShipHouse } from '../joinery-role.js';
+import { ARMY_CAP_SOLDIERS } from '../military/plan.js';
 import { strandedShip } from '../sea-route.js';
 import { seatBillsOf } from '../seat-bills.js';
 import { militaryOrdersOf } from '../strategy/military.js';
@@ -42,7 +43,8 @@ export const SEA_SCOUT_SHIPS = 1;
  *  plan's draft share (`strategy/military.ts`), in {@link SOLDIERS_PER_SHIP}, within the owner's fleet
  *  band. The pause between landings is measured against it. */
 export function plannedFleetShips(world: World, player: number, profile: ComputerProfile): number {
-  return fleetFor(shareOf(profile.army.cap, militaryOrdersOf(world, player).draftCapShare));
+  const army = profile.army.cap ?? ARMY_CAP_SOLDIERS;
+  return fleetFor(shareOf(army, militaryOrdersOf(world, player).draftCapShare));
 }
 
 /**

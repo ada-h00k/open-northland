@@ -5,6 +5,7 @@ import {
   AssistantRecruit,
   aiControlEntity,
   Building,
+  type ComputerDifficulty,
   type ComputerModuleEnables,
   ComputerStrategy,
   computerModuleEnables,
@@ -48,12 +49,15 @@ import {
   AI_PROFILES,
   ARMY_CAP_SOLDIERS,
   ASSAULT_RING_RADIUS_NODES,
+  COMPUTER_DECISION_INTERVAL_TICKS,
   campaignObjective,
   militaryModule,
+  moduleBeatDue,
   OPENING_WAVE,
   RALLY_HOLD_RADIUS_NODES,
   rallyAt,
   selectPosture,
+  shareOf,
   takeCensus,
   WAVE_GATHER_TICKS,
   WAVE_MIN_SOLDIERS,
@@ -285,7 +289,7 @@ function holdPosture(sim: Simulation, plan: MilitaryPlan, posture: MilitaryPostu
 const NO_POSTURE_INPUTS = {
   ownPoints: 0,
   ownMen: 0,
-  fullArmy: null,
+  fullArmy: ARMY_CAP_SOLDIERS,
   targetOwner: null,
   targetOverSea: false,
   targetPoints: null,
@@ -293,7 +297,7 @@ const NO_POSTURE_INPUTS = {
   threatInTicks: null,
   underAttack: false,
   raidTargetKnown: false,
-  holdAim: null,
+  holdAimed: false,
   bides: false,
 };
 
@@ -416,16 +420,27 @@ describe('military module - the campaign', () => {
     expect(assaulting(sim, run(sim, EAGER_SEED, PEACE_END), foeHq)).toHaveLength(WAVE_MIN_SOLDIERS);
   });
 
+  /** The first decision from `tick` on that gives the army of a seat of `difficulty` new orders. */
+  function ordersFrom(difficulty: ComputerDifficulty, tick: number): number {
+    const { ordersEveryDecisions } = AI_PROFILES[difficulty].army;
+    let at = tick;
+    while (!moduleBeatDue(at, SEAT, ordersEveryDecisions)) at += COMPUTER_DECISION_INTERVAL_TICKS;
+    return at;
+  }
+
   it('keeps the first wave at home until its difficulty lets it march, easy longer than medium', () => {
     for (const difficulty of ['medium', 'easy'] as const) {
-      const sim = bandSim(WAVE_MIN_SOLDIERS);
+      const sim = bandSim(2 * WAVE_MIN_SOLDIERS);
       sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: true, difficulty });
       sim.step();
       const foeHq = buildingOfType(sim, HQ_TYPE, FOE);
-      const firstWave = AI_PROFILES[difficulty].army.firstWaveFromTick;
+      const { firstWaveFromTick, strikeShare, ordersEveryDecisions } = AI_PROFILES[difficulty].army;
+      const due = ordersFrom(difficulty, firstWaveFromTick);
+      const before = due - ordersEveryDecisions * COMPUTER_DECISION_INTERVAL_TICKS;
 
-      expect(assaulting(sim, run(sim, EAGER_SEED, firstWave - 1), foeHq)).toEqual([]);
-      expect(assaulting(sim, run(sim, EAGER_SEED, firstWave), foeHq)).toHaveLength(WAVE_MIN_SOLDIERS);
+      expect(assaulting(sim, run(sim, EAGER_SEED, before), foeHq)).toEqual([]);
+      const wave = shareOf(2 * WAVE_MIN_SOLDIERS, strikeShare);
+      expect(assaulting(sim, run(sim, EAGER_SEED, due), foeHq)).toHaveLength(wave);
     }
     expect(AI_PROFILES.easy.army.firstWaveFromTick).toBeGreaterThan(
       AI_PROFILES.medium.army.firstWaveFromTick,
@@ -480,34 +495,31 @@ describe('military module - the campaign', () => {
     }
   });
 
-  function setDifficulty(sim: Simulation, difficulty: 'hard' | 'medium'): Entity {
+  function setDifficulty(sim: Simulation, difficulty: ComputerDifficulty): void {
     const carrier = aiControlEntity(sim.world, SEAT);
     if (carrier === null) throw new Error('setup: no seat');
     sim.world.mut(carrier, AiControl).difficulty = difficulty;
-    return carrier;
   }
 
-  it('counts the shooting houses into the price of a hard wave, and the field army alone into a medium one', () => {
+  it('counts the shooting houses into the price of a wave', () => {
     const base = aiContent();
     // A house bow that fells a man a shot, whatever he wears.
     const damage = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((material) => [String(material), 100_000]));
-    const content = parseContentSet({
+    const deadly = parseContentSet({
       ...base,
       weapons: base.weapons.map((w) => (w.id === 'house_bow' ? { ...w, damage } : w)),
     });
-    const setOut = (difficulty: 'hard' | 'medium'): number => {
+    const setOut = (content: ContentSet): number => {
       const sim = bandSim(WAVE_MIN_SOLDIERS, SPEARMAN, content);
       holdPosture(sim, 'balanced', 'attack');
-      setDifficulty(sim, difficulty);
       spawn(sim, 10, { x: FOE_HQ.x - 20, y: FOE_HQ.y + 4 }, CIVILIST, FOE);
-      const tick = AI_PROFILES[difficulty].army.firstWaveFromTick;
-      return assaulting(sim, run(sim, EAGER_SEED, tick), buildingOfType(sim, HQ_TYPE, FOE)).length;
+      return assaulting(sim, run(sim), buildingOfType(sim, HQ_TYPE, FOE)).length;
     };
-    expect(setOut('hard')).toBe(0);
-    expect(setOut('medium')).toBe(WAVE_MIN_SOLDIERS);
+    expect(setOut(deadly)).toBe(0);
+    expect(setOut(base)).toBe(WAVE_MIN_SOLDIERS);
   });
 
-  /** The fewest men a hard seat of the balanced plan sends out. */
+  /** The fewest men a seat of the balanced plan sends out. */
   const BALANCED_WAVE = ordersFor('balanced', 'attack').waveMen;
 
   /** A wave of {@link BALANCED_WAVE} out on the enemy seat, `raiders` then standing at the seat's barracks and
@@ -516,12 +528,10 @@ describe('military module - the campaign', () => {
     raiders: number,
     homeMen: number,
     {
-      difficulty = 'hard',
       edgePct = 100,
       nation = VIKING,
       missions,
     }: {
-      difficulty?: 'hard' | 'medium';
       edgePct?: number;
       nation?: number;
       missions?: MissionScript;
@@ -533,9 +543,9 @@ describe('military module - the campaign', () => {
     sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT, tribes: [nation] });
     sim.step();
     holdPosture(sim, 'balanced', 'attack');
-    const carrier = setDifficulty(sim, difficulty);
-    const tick = AI_PROFILES[difficulty].army.firstWaveFromTick;
-    run(sim, EAGER_SEED, tick);
+    const carrier = aiControlEntity(sim.world, SEAT);
+    if (carrier === null) throw new Error('setup: no seat');
+    run(sim);
     const barracks = buildingOfType(sim, BARRACKS_TYPE, SEAT);
     expect(sim.world.has(barracks, WaveMarch)).toBe(true);
 
@@ -546,7 +556,7 @@ describe('military module - the campaign', () => {
     military.evidence = ['underAttack'];
     military.ownPoints = edgePct;
     military.targetPoints = 100;
-    run(sim, EAGER_SEED, tick, missions);
+    run(sim, EAGER_SEED, 0, missions);
     return sim.world.has(barracks, WaveMarch);
   }
 
@@ -660,19 +670,21 @@ describe('military module - the campaign', () => {
     expect(waveOf(BALANCED_WAVE + 2)).toBe(BALANCED_WAVE);
   });
 
-  it('sends the whole army of a hard seat, and of a medium one the band that stands at the door', () => {
-    const waveOf = (difficulty: 'hard' | 'medium'): number => {
+  it('sends the whole army of a hard seat, and of a lower one no more than its share', () => {
+    const waveOf = (difficulty: ComputerDifficulty): number => {
       const sim = bandSim(BALANCED_WAVE);
       holdPosture(sim, 'balanced', 'attack');
       setDifficulty(sim, difficulty);
       spawn(sim, BALANCED_WAVE, SCATTERED);
-      const tick = AI_PROFILES[difficulty].army.firstWaveFromTick;
-      run(sim, EAGER_SEED, tick);
-      run(sim, EAGER_SEED, tick + WAVE_GATHER_TICKS);
+      const due = ordersFrom(difficulty, AI_PROFILES[difficulty].army.firstWaveFromTick);
+      run(sim, EAGER_SEED, due);
+      run(sim, EAGER_SEED, ordersFrom(difficulty, due + WAVE_GATHER_TICKS));
       return sim.world.get(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch).men.length;
     };
-    expect(waveOf('hard')).toBe(2 * BALANCED_WAVE);
-    expect(waveOf('medium')).toBe(BALANCED_WAVE);
+    const all = 2 * BALANCED_WAVE;
+    expect(waveOf('hard')).toBe(all);
+    expect(waveOf('medium')).toBe(shareOf(all, AI_PROFILES.medium.army.strikeShare));
+    expect(waveOf('easy')).toBe(shareOf(all, AI_PROFILES.easy.army.strikeShare));
   });
 
   it('leaves it out under a light raid only while the seat keeps the edge that holds an attack', () => {
@@ -682,10 +694,6 @@ describe('military module - the campaign', () => {
 
   it('leaves it out under a light raid though the map pays for an area, while the seat does not play for it', () => {
     expect(raidedWave(2, 4, { missions: HOLD_SCRIPT })).toBe(true);
-  });
-
-  it('calls a medium wave home for any raid', () => {
-    expect(raidedWave(2, 4, { difficulty: 'medium' })).toBe(false);
   });
 
   it("weighs the wave alone, since the seat's own tower garrison wins it nothing", () => {

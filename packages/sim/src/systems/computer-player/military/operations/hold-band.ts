@@ -8,8 +8,7 @@ import { WAVE_MIN_SOLDIERS } from '../muster.js';
 import { unitPoints } from '../points.js';
 import type { OperationEnv } from './lifecycle.js';
 
-// What the hard seat's hold (`hold.ts`) and the lower levels' plain one (`plain-hold.ts`) share. Every figure
-// is authored.
+// Who goes with a hold (`hold.ts`), and the bounds of its way there and back. Every figure is authored.
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -33,9 +32,12 @@ export function areaOf(op: HoldOperation): IntentArea {
 }
 
 /** `men` strongest first, then by id. */
-export function strongestFirst(env: OperationEnv, men: readonly Entity[]): Entity[] {
+export function strongestFirst(
+  { world, ctx }: Pick<OperationEnv, 'world' | 'ctx'>,
+  men: readonly Entity[],
+): Entity[] {
   return men
-    .map((e) => ({ e, points: unitPoints(env.world, env.ctx, e) }))
+    .map((e) => ({ e, points: unitPoints(world, ctx, e) }))
     .sort((a, b) => b.points - a.points || a.e - b.e)
     .map(({ e }) => e);
 }

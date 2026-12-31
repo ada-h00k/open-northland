@@ -218,15 +218,14 @@ function nextRallyPass(scratch: RallyScratch): number {
  * the band inside its fire.
  *
  * The walk is an attack-move because a plain move order benches the engage rung for its whole length
- * (`conflict/engage-combatant.ts`, `suppressedByMoveOrder`), leaving every man called in across contested
- * ground a free target. Skipped for a man already spoken for, and for ground the door cannot be walked to,
- * which would be re-ordered every decision. A man the rally has no free place for waits where he is.
- * A `disciplined` seat (`../difficulty.ts`) keeps a man without a weapon out of fights: he is called in on a
- * plain walk in the IGNORE stance, since the recruits on their way to fetch a weapon were most of the dead
- * of the seats fighting in their own town on wyspa_egejska.
- * Those at the rally wait in the stance `waitsIn`. In IGNORE they are called in on a plain walk too: in ATTACK
- * every man within reach of a blow on one of theirs ran after the striker into the neighbour's town, died under
- * its bows and raised the next alarm there. Those who answer a raid are the settlement defence's to send.
+ * (`conflict/engage-combatant.ts`, `suppressedByMoveOrder`), leaving every man called in across contested ground a
+ * free target. Skipped for a man already spoken for, and for ground the door cannot be walked to, which would be
+ * re-ordered every decision. A man the rally has no free place for waits where he is. A man without a weapon is kept
+ * out of fights: he is called in on a plain walk in the IGNORE stance, since the recruits on their way to fetch a
+ * weapon were most of the dead of the seats fighting in their own town on wyspa_egejska. Those at the rally wait in
+ * the stance `waitsIn`. In IGNORE they are called in on a plain walk too: in ATTACK every man within reach of a blow
+ * on one of theirs ran after the striker into the neighbour's town, died under its bows and raised the next alarm
+ * there. Those who answer a raid are the settlement defence's to send.
  */
 export function gatherAt(
   world: World,
@@ -234,7 +233,6 @@ export function gatherAt(
   terrain: TerrainGraph,
   units: readonly Entity[],
   rally: Rally,
-  disciplined: boolean,
   waitsIn: MilitaryMode,
 ): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
@@ -242,8 +240,7 @@ export function gatherAt(
   let placed = 0;
   for (const e of units) {
     if (terrain.componentOf(entityNode(world, terrain, e)) !== reachable) continue;
-    const quiet =
-      waitsIn === MILITARY_MODE.IGNORE || (disciplined && fighterWeaponClass(world, ctx, e) === null);
+    const quiet = waitsIn === MILITARY_MODE.IGNORE || fighterWeaponClass(world, ctx, e) === null;
     const restance = stanceOrder(world, e, quiet ? MILITARY_MODE.IGNORE : MILITARY_MODE.ATTACK);
     if (formedUpAt(world, terrain, e, rally)) {
       commands.push(...(quiet ? restance : stanceOrder(world, e, waitsIn)));

@@ -15,7 +15,6 @@ import { typeAllowed } from '../../../progression/index.js';
 import { soldierDrillLimitOf } from '../../../readviews/index.js';
 import { isServedConstructionSite } from '../../../settlers/targets/index.js';
 import { constructionBillOf } from '../../../stores/index.js';
-import type { ComputerProfile } from '../../difficulty.js';
 import { femaleDemand } from '../../female-stock.js';
 import { seatNation } from '../../herd.js';
 import { homeStockOf } from '../../home-stock.js';
@@ -148,28 +147,23 @@ const FOCUS_AFTER_CHAIN: readonly string[] = [
 /** The kinds of {@link FOCUS_AFTER_CHAIN} reached by an upgrade. */
 const UPGRADED_KINDS: ReadonlySet<string> = new Set([CROSSBOW_ARMORY, UPPER_DRUID_HUT, ...OWN_TOP_HOUSES]);
 
-/** The kinds of {@link FOCUS_AFTER_CHAIN} only a seat fond of its special goods hurries ({@link hurriedKinds}). */
+/** The kinds of {@link FOCUS_AFTER_CHAIN} a seat hurries for its nation's sake ({@link hurriedKinds}). */
 const HURRIED_KINDS: ReadonlySet<string> = new Set([...UPGRADED_KINDS, MINT]);
 
 const NOTHING_HURRIED: ReadonlySet<string> = new Set();
 
 /**
- * The {@link FOCUS_AFTER_CHAIN} kinds the seat hurries, none where it is not fond of its special goods
- * (`nationGoods`, `../../difficulty.ts`): the upgrades of the houses that make its goods, whose three or four units
- * were seen to take four to nine game minutes while nobody works there, the crossbow's armoury where it may make
- * one, the mint of a nation whose soldiers drill further on coins, since a mint's site was seen to stand open for
- * ten to forty, and the first drying house from the first unit of its bill on, unlike the other
- * {@link FIRST_DRINK_KINDS}: over 17 seats it stood seven game minutes sooner, the first spice came six sooner and
- * half as many spices more were dried by game minute 90, for as many births and people.
+ * The {@link FOCUS_AFTER_CHAIN} kinds the seat hurries, since every seat is fond of its special goods (owner ruling):
+ * the upgrades of the houses that make its goods, whose three or four units were seen to take four to nine game
+ * minutes while nobody works there, the crossbow's armoury where it may make one, the mint of a nation whose soldiers
+ * drill further on coins, since a mint's site was seen to stand open for ten to forty, and the first drying house
+ * from the first unit of its bill on, unlike the other {@link FIRST_DRINK_KINDS}: over 17 seats it stood seven game
+ * minutes sooner, the first spice came six sooner and half as many spices more were dried by game minute 90, for as
+ * many births and people.
  */
-export function hurriedKinds(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  profile: ComputerProfile,
-): ReadonlySet<string> {
+export function hurriedKinds(world: World, ctx: SystemContext, player: number): ReadonlySet<string> {
   const nation = seatNation(world, player);
-  if (!profile.nationGoods || nation === undefined) return NOTHING_HURRIED;
+  if (nation === undefined) return NOTHING_HURRIED;
   const hurried = new Set([UPPER_DRUID_HUT, DRYING_HOUSE, ...OWN_TOP_HOUSES]);
   if (soldierDrillLimitOf(ctx.content, nation) !== undefined) hurried.add(MINT);
   const crossbow = goodTypeByContentId(ctx.content, 'crossbow')?.typeId;
@@ -178,7 +172,7 @@ export function hurriedKinds(
   return hurried;
 }
 
-/** The kind of {@link FOCUS_AFTER_CHAIN} behind which a hard seat's towers take their turn. */
+/** The kind of {@link FOCUS_AFTER_CHAIN} behind which the towers take their turn. */
 const TOWERS_AFTER = 'barracks';
 
 /** The kinds of {@link FOCUS_AFTER_CHAIN} that make the seat's first drinks. Where the seat does not hurry them

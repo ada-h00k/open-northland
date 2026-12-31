@@ -26,7 +26,6 @@ import { seatBaseOf } from './base.js';
 import { type ComputerProfile, computerProfileOf, shareOf } from './difficulty.js';
 import { bookedBirths, femaleStockOf } from './female-stock.js';
 import type { ComputerModule } from './index.js';
-import { seatRaisesStormHouse } from './storm-house.js';
 import { builderCap } from './workforce/staffing.js';
 
 /** How many idle men beyond the builder reserve hold the sons counter at zero (authored). */
@@ -76,15 +75,10 @@ function runPopulation(world: World, ctx: SystemContext, player: number): readon
   if (daughters !== null) commands.push(daughters);
   const sons = assistantCounterCommand(world, player, 'extraMen', births.sons ?? 0, births.sons === null);
   if (sons !== null) commands.push(sons);
-  // The homes of a seat that may raise the pyramid leave the holy oil to its priests, as do those of any seat fond
-  // of its special goods: they burnt each unit as it was boiled, so half the druids went on boiling for the temple
-  // instead of brewing.
-  const burnsOil = !profile.nationGoods && !seatRaisesStormHouse(world, ctx, player, profile);
-  if (
-    homeQualityUseFor(ctx, 'piety') !== undefined &&
-    householdGoodAllowed(world, player, 'piety') !== burnsOil
-  ) {
-    commands.push({ kind: 'setHouseholdGoodUse', player, effect: 'piety', allowed: burnsOil });
+  // The homes leave the holy oil to the priests: they burnt each unit as it was boiled, so half the druids went on
+  // boiling for the temple instead of brewing.
+  if (homeQualityUseFor(ctx, 'piety') !== undefined && householdGoodAllowed(world, player, 'piety')) {
+    commands.push({ kind: 'setHouseholdGoodUse', player, effect: 'piety', allowed: false });
   }
   return commands;
 }

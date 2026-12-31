@@ -33,8 +33,6 @@ import { type ScoutDanger, scoutDanger } from './danger.js';
  *  man in forty is not missed. */
 const FIRST_LOOKOUT_PEOPLE = 60;
 const PEOPLE_PER_LOOKOUT = 30;
-/** The most lookouts of a seat (owner ruling: one or a few). */
-const MOST_LOOKOUTS = 4;
 /** How many people a seat may lose before it takes a lookout back (authored). */
 const LOOKOUT_PEOPLE_MARGIN = 10;
 
@@ -127,10 +125,11 @@ function findPost(terrain: TerrainGraph, { fromBase, fromEnemy }: EnemyRoad, dep
   return { post: place, place };
 }
 
-/** How many lookouts a seat of `people` posts, or keeps when it has posted them. */
-function lookoutsFor(people: number): number {
+/** How many lookouts `player`'s seat posts at `people`, or keeps when it has posted them. */
+function lookoutsFor(world: World, player: number, people: number): number {
   if (people < FIRST_LOOKOUT_PEOPLE) return 0;
-  return Math.min(MOST_LOOKOUTS, 1 + Math.floor((people - FIRST_LOOKOUT_PEOPLE) / PEOPLE_PER_LOOKOUT));
+  const { lookouts } = computerProfileOf(world, player).watch;
+  return Math.min(lookouts, 1 + Math.floor((people - FIRST_LOOKOUT_PEOPLE) / PEOPLE_PER_LOOKOUT));
 }
 
 /**
@@ -206,9 +205,8 @@ function fallenScouts(world: World, ctx: SystemContext, player: number): HalfCel
  *  plays for ground posts none: its own men there see the armies pass, and a lone man between so many of them falls
  *  (measured). */
 function postsLookouts(world: World, ctx: SystemContext, player: number): boolean {
-  if (!fogHides(ctx.fog) || !computerProfileOf(world, player).lookouts) return false;
-  if (seatPlaysForGround(world, player)) return false;
-  return lookoutsFor(homeSettlers(world, ctx, player).length + LOOKOUT_PEOPLE_MARGIN) > 0;
+  if (!fogHides(ctx.fog) || seatPlaysForGround(world, player)) return false;
+  return lookoutsFor(world, player, homeSettlers(world, ctx, player).length + LOOKOUT_PEOPLE_MARGIN) > 0;
 }
 
 /** How many of `player`'s `scouts` stand watch beside the one who runs its errands: as many as its people allow and
@@ -223,7 +221,8 @@ export function lookoutsWanted(
   if (terrain === undefined || !postsLookouts(world, ctx, player)) return 0;
   const people = homeSettlers(world, ctx, player).length;
   const held = Math.max(0, scouts.length - 1);
-  const wanted = Math.max(lookoutsFor(people), Math.min(held, lookoutsFor(people + LOOKOUT_PEOPLE_MARGIN)));
+  const kept = lookoutsFor(world, player, people + LOOKOUT_PEOPLE_MARGIN);
+  const wanted = Math.max(lookoutsFor(world, player, people), Math.min(held, kept));
   return wanted === 0 ? 0 : Math.min(wanted, lookoutPosts(world, ctx, terrain, player, scouts).length);
 }
 

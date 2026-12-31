@@ -11,7 +11,7 @@ import { isRangedFighter } from '../../../ai-shared/military/census.js';
 import { TOWER_GARRISON_ARCHERS } from '../../../ai-shared/military/defence/index.js';
 import type { SystemContext } from '../../../context.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
-import { computerProfileOf, type Share, shareOf } from '../../difficulty.js';
+import { type Share, shareOf } from '../../difficulty.js';
 import { minutesToTicks } from '../../game-phase.js';
 import { peaceDeadlineTick, TOWER_LEAD_TICKS } from '../../military/deadline.js';
 import { strongestBelievedEnemy } from '../../military/enemy-strength.js';
@@ -20,7 +20,7 @@ import { waveBandAt } from '../../military/plan.js';
 import { militaryWaits } from '../order/seat-order.js';
 import type { Entry } from './ways-in.js';
 
-// How many towers a hard computer seat wants (owner ruling: a seat that means to attack hard may play without
+// How many towers a computer seat wants (owner ruling: a seat that means to attack hard may play without
 // any, one that means to defend raises as many as it takes to hold the attack it has to expect).
 
 /** How a plan reckons with an attack on its home (authored): how many times the expected attackers its men and
@@ -44,7 +44,7 @@ const HOME_DEFENCE: Readonly<Record<MilitaryPlan, HomeDefence | null>> = {
   harasser: null,
 };
 
-/** How long before its military deadline a hard seat wants its first tower (authored): a lower one with every
+/** How long before its military deadline a seat wants its first tower (authored): a lower one with every
  *  builder on it stands in five to ten game minutes, so about as the peace ends and not much sooner (owner
  *  ruling), the stone going to the economy until then. */
 const FIRST_TOWER_LEAD_TICKS = minutesToTicks(14);
@@ -52,7 +52,7 @@ const FIRST_TOWER_LEAD_TICKS = minutesToTicks(14);
 /** The attackers a full tower makes up for: what one cost the band that felled it (measured). */
 const ATTACKERS_PER_TOWER = 17;
 
-/** The most towers a hard seat wants on all its ways in together, before those for the spots it keeps being
+/** The most towers a seat wants on all its ways in together, before those for the spots it keeps being
  *  attacked at (authored): past this many the archers and the stone do more elsewhere. */
 const MOST_TOWERS = 10;
 
@@ -67,14 +67,13 @@ const HURT_DEAD = 3;
 const HURT_MEMORY_TICKS = minutesToTicks(60);
 
 /**
- * How many towers `player`'s hard seat wants by now, its sites included, against `entries`, the ways its
- * enemies come in by ({@link import('./ways-in.js').waysIn}); null for no limit, on the levels below hard, before
- * its plan is drawn and while a scripted attack is still to come. By the time a tower opened now stands, on each
- * way as many as make up for the men by whom the expected attack outnumbers the seat's own at home
- * ({@link HomeDefence}), a less likely way counting less, as if by one way where no road by land is known, at least
- * one on the likeliest, and no more than its archers can man. A seat whose plan lives by
- * attacking wants none until it was hurt at home (`near`) or a clearly stronger enemy keeps it there, and then
- * defends as one that marches too.
+ * How many towers `player`'s seat wants by now, its sites included, against `entries`, the ways its enemies come in
+ * by ({@link import('./ways-in.js').waysIn}); null for no limit, before its plan is drawn and while a scripted attack
+ * is still to come. By the time a tower opened now stands, on each way as many as make up for the men by whom the
+ * expected attack outnumbers the seat's own at home ({@link HomeDefence}), a less likely way counting less, as if by
+ * one way where no road by land is known, at least one on the likeliest, and no more than its archers can man nor
+ * than {@link MOST_TOWERS}. A seat whose plan lives by attacking wants none until it was hurt at home (`near`) or a
+ * clearly stronger enemy keeps it there, and then defends as one that marches too.
  */
 export function towerWish(
   world: World,
@@ -83,7 +82,6 @@ export function towerWish(
   entries: readonly Entry[],
   near: (node: HalfCellNode) => boolean,
 ): number | null {
-  if (!computerProfileOf(world, player).guardsRoads) return null;
   const carrier = aiControlEntity(world, player);
   const military = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy)?.military;
   if (military === undefined || military.threatInTicks !== null) return null;

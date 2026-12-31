@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   aiControlEntity,
-  type ComputerDifficulty,
   ComputerStrategy,
   JobAssignment,
   Owner,
@@ -48,14 +47,14 @@ const FREE_ENEMY_MEN = 10;
 /** Well into the war. */
 const WAR = ASSUMED_PEACE_TICKS + minutesToTicks(60);
 
-function seat({ enemies = 1, tower = true, difficulty = 'hard' as ComputerDifficulty } = {}) {
+function seat({ enemies = 1, tower = true } = {}) {
   const sim = new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(260, 80) });
   const place = (type: number, at: { x: number; y: number }, owner: number): void =>
     sim.enqueueSetup({ kind: 'placeBuilding', ...placing(sim.content, type, VIKING), ...at, owner });
   place(HQ_TYPE, HOME, SEAT);
   for (const [owner, at] of HOMES.slice(0, enemies)) place(HQ_TYPE, at, owner);
   if (tower) place(TOWER_TYPE, TOWER, SEAT);
-  makeAiSeat(sim, SEAT, { military: false }, difficulty);
+  makeAiSeat(sim, SEAT, { military: false });
   // The computer's first decision scans the map brief every start is read from.
   for (let i = 0; i < COMPUTER_DECISION_INTERVAL_TICKS; i++) sim.step();
   for (let i = 0; i < ARCHERS; i++)
@@ -113,9 +112,8 @@ describe('homeGuardOf', () => {
     expect(guard()).toEqual([]);
   });
 
-  it('keeps nobody back without a tower or below hard', () => {
+  it('keeps nobody back without a tower', () => {
     expect(seat({ tower: false }).guard()).toEqual([]);
-    expect(seat({ difficulty: 'medium' }).guard()).toEqual([]);
   });
 
   it('keeps as many as the tower holds while no wave goes out, but for a seat that plays for ground', () => {

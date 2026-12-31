@@ -68,7 +68,6 @@ import {
   scoutHeldForBuilders,
   scoutingOpen,
 } from '../scout/index.js';
-import { militaryOrdersOf } from '../strategy/military.js';
 import { seatApprentices } from '../technology/apprentices.js';
 import { Promotions } from '../technology/promotion.js';
 import { Schooling } from '../technology/schooling.js';
@@ -84,7 +83,6 @@ import {
   emptiestFirst,
   farGroundExtras,
   GENERIC_COLLECTOR_TARGET,
-  rowPosts,
   SHORTAGE_BUILDER_FLOOR,
   topUpCollectors,
   type WantedGood,
@@ -196,8 +194,8 @@ function runWorkforce(
   const civilians = civilianCount(world, ctx, player);
   const clearing = clearingCollectors(world, player, civilians);
   // The open sites' builders come before every gatherer post past a good's row: while the seat has fewer,
-  // the extra posts and the far-ground posts go back to the sites, as many as it lacks builders on a
-  // profile of steady posts and all of them on another, and no shortage post takes a builder.
+  // the extra posts and the far-ground posts go back to the sites, as many as it lacks builders, so the others
+  // keep to their posts, and no shortage post takes a builder.
   // While a placement is stalled the reserve shrinks to the open sites' pairs, so the clearing posts get
   // the men the missing sites would have had.
   const reserveLimit = builderCap(profile, civilians, ctx.tick);
@@ -219,7 +217,7 @@ function runWorkforce(
         world,
         ctx,
         owned,
-        hurriedKinds(world, ctx, player, profile),
+        hurriedKinds(world, ctx, player),
         ctx.tick >= FOOD_GROWS_FROM_TICKS && foodRunsShort(world, ctx, player, owned),
       );
   const focusShort = focus === null ? NO_GOODS : focusShortGoods(world, ctx, focus, supply);
@@ -227,11 +225,9 @@ function runWorkforce(
     wantedCollectorGoods(world, ctx, player, order, statuses, supply),
     focusShort,
   );
-  const yieldsOne = shortOfBuilders && profile.steadyPosts;
-  const givesAll = shortOfBuilders && !profile.steadyPosts;
   const baseNode = anchorNodeOf(world, base);
   const farGround =
-    baseNode === null || givesAll
+    baseNode === null
       ? 0
       : farGroundExtras(world, ctx, owned, baseNode, seatTuning(world, player).clearGroundPct);
   // A seat short of its core builders keeps no optional post: its standing generic posts, its free scout
@@ -242,9 +238,9 @@ function runWorkforce(
   let genericTarget = genericBase + farGround;
   const classify = (posts: readonly WantedGood[]) =>
     classifyWorkforce(world, ctx, player, shortHanded ? posts.filter(buildsSites) : posts, genericTarget);
-  let wanted = givesAll ? rowPosts(allWanted) : allWanted;
+  let wanted: readonly WantedGood[] = allWanted;
   let classified = classify(wanted);
-  if (yieldsOne) {
+  if (shortOfBuilders) {
     // The far-ground gatherers go back ahead of the ones held to a good.
     const lacking = builderFloor - builders;
     const extras = Math.max(0, classified.genericCollectors.length - genericBase);
@@ -267,7 +263,7 @@ function runWorkforce(
     classified = classify(wanted);
   }
   const { collectorsByGood, genericCollectors, fishers, roadsters } = classified;
-  if (profile.steadyPosts) wanted = emptiestFirst(wanted, collectorsByGood);
+  wanted = emptiestFirst(wanted, collectorsByGood);
   const freedScouts = shortHanded ? classified.scouts.filter((e) => scoutFree(world, e)) : [];
   const scouts =
     freedScouts.length === 0 ? classified.scouts : classified.scouts.filter((e) => !freedScouts.includes(e));
@@ -394,8 +390,8 @@ function runWorkforce(
           focus,
           !isHome(world, ctx, focus) && fishFeedsWomen(world, ctx, player),
         );
-  const arms = garrisonArms(world, ctx, player, profile);
-  const callsHands = callsWorkers(world, ctx, player, profile);
+  const arms = garrisonArms(world, ctx, player);
+  const callsHands = callsWorkers(world, ctx, player);
   const gatherers = callsHands
     ? calledGatherers(world, ctx, player, collectorsByGood, supply, apprentices)
     : [];
@@ -403,7 +399,7 @@ function runWorkforce(
   const armyCore = claimArmyCore(world, ctx, player, force, arms, profile, civilians, {
     men: upperReserve(reserve.reserved, reserveCap, callsHands ? 0 : builderFloor),
     builderJob,
-    gatherers: militaryOrdersOf(world, player).callUpPct === null ? [] : gatherers,
+    gatherers,
   });
   // The standing buildings' target crews and the gatherers the reached entries count come before the rest of
   // the army floor (authored): both are bounded by what stands, so a seat staffs every building it raised

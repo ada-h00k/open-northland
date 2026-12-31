@@ -86,12 +86,20 @@ export function ringTowerSite(world: World, ctx: SystemContext, e: Entity): bool
   return !world.has(e, Upgrading) && isTowerBuilding(world, ctx, e);
 }
 
-/** Whether the housing lane's home sites all stand beyond the clock's sites (authored): on a profile that
- *  never pauses, once the clock has grown ({@link SITES_GROW_FROM_TICKS}). On magiczny_las, with the first
- *  home counted, two home sites and two tower sites held every site of the third quarter hour past the
- *  peace and the second smithy, mint and brewery waited with a spot found. */
+/** Whether the housing lane's home sites all stand beyond the clock's sites (authored): on a slower profile
+ *  ({@link homesAheadOfLine}), and on hard once the clock has grown ({@link SITES_GROW_FROM_TICKS}). On
+ *  magiczny_las, with the first home counted, two home sites and two tower sites held every site of the third
+ *  quarter hour past the peace and the second smithy, mint and brewery waited with a spot found. */
 export function homesApart(profile: ComputerProfile, tick: number): boolean {
-  return profile.freeSitePauseTicks === 0 && tick >= SITES_GROW_FROM_TICKS;
+  return homesAheadOfLine(profile) || tick >= SITES_GROW_FROM_TICKS;
+}
+
+/** Whether the few sites of a profile that pauses between them are its workshops' alone, so that its homes stand
+ *  beside them and wait for no place in their line. With the homes among them, every third such seat had no smithy
+ *  at minute 100; behind every new kind of workshop, eight seats of piramida_skarbow had three women each at
+ *  minute 60. */
+export function homesAheadOfLine(profile: ComputerProfile): boolean {
+  return profile.freeSitePauseTicks > 0;
 }
 
 /** Construction sites over the pace kept for a workshop whose discovery the seat earned (authored): owner

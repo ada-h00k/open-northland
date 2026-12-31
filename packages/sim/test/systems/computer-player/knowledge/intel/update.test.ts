@@ -223,11 +223,11 @@ describe('computer seat intel', () => {
     for (const e of ownedFightersOf(sim.world, sim.content, OTHER).slice(1)) sim.world.destroy(e);
     observeAt(sim, intelTick(first + 1));
     expect(believedFighterStrength(sim.world, SEAT, OTHER, first)).toBe(FIGHTERS);
-    expect(believedFighterStrength(sim.world, SEAT, OTHER, first + AI_PROFILES.hard.army.memoryTicks)).toBe(
+    expect(believedFighterStrength(sim.world, SEAT, OTHER, first + AI_PROFILES.hard.watch.memoryTicks)).toBe(
       FIGHTERS >> 1,
     );
     expect(
-      believedFighterStrength(sim.world, SEAT, OTHER, first + 2 * AI_PROFILES.hard.army.memoryTicks),
+      believedFighterStrength(sim.world, SEAT, OTHER, first + 2 * AI_PROFILES.hard.watch.memoryTicks),
     ).toBeNull();
   });
 

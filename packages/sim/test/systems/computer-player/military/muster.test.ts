@@ -23,7 +23,7 @@ describe('gatherAt', () => {
     const ctx = ctxOf(sim);
     for (const e of men) world.mut(e, Stance).mode = MILITARY_MODE.IGNORE;
     const rally = rallyAt(world, ctx, terrain, terrain.nodeAt(RALLY.x, RALLY.y), men);
-    const orders = gatherAt(world, ctx, terrain, men, rally, true, MILITARY_MODE.DEFEND);
+    const orders = gatherAt(world, ctx, terrain, men, rally, MILITARY_MODE.DEFEND);
     expect(orders).toEqual([
       { kind: 'setStance', entity: men[0], mode: MILITARY_MODE.DEFEND },
       { kind: 'setStance', entity: men[1], mode: MILITARY_MODE.ATTACK },

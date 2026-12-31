@@ -454,9 +454,6 @@ const TWO_DRINK_BREWERY: StockCraftPlan = {
   overflow: [],
 };
 
-/** The bows and wooden spears in stock at which the easy seat's first armourer drops that line (authored). */
-const ARMOURY_GLUT_UNITS = 20;
-
 /** Owner ruling: a druid boils holy oil, the cheapest brew, only to learn the potions: every brew trains
  *  his general track, which their discovery and his own right to brew them read. */
 const LEARNING_DRUID: CraftSeat = {
@@ -514,20 +511,15 @@ const DRAUGHT_AND_BALM: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [
   { goods: ['balm_heal'], oneIn: 4 },
 ];
 
-/** The upper hut's brews for `pct` percent of the soldiers each serves, or for all. Owner ruling: the
+/** The upper hut's brews for the soldiers each serves. Owner ruling: the
  *  nation's own come first and in volume, which is half the druids and the lone one, in turn where it has
  *  two or as `brews` lists them, then the big healing potion and the agility potion. Its `oil` goes ahead of
  *  them all. */
 function druidHut(
-  pct?: number,
   oil: StockWant = TEMPLE_OIL,
   brews: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [{ goods: NATIONAL_BREWS, oneIn: 2 }],
 ): StockCraftPlan {
-  const target: StockTarget = {
-    kind: 'bagged',
-    ...(pct === undefined ? {} : { pct }),
-    spare: BATTLE_GOOD_SPARE_UNITS,
-  };
+  const target: StockTarget = { kind: 'bagged', spare: BATTLE_GOOD_SPARE_UNITS };
   return {
     wants: [
       oil,
@@ -669,37 +661,8 @@ export const CRAFT_PLANS_BY_JOINERY_ROLE: JoineryRolePlans = joineryRolePlans(
   AI_CATAPULT_RESUME,
 );
 
-const EASY_BREWS_PCT = 33;
-
 /**
- * The easy seat's plans over {@link CRAFT_PLANS_BY_BUILDING_ID} (authored): its one mint strikes coins
- * only, and its smithies and armoury make each class's weaker weapon beside the best, since it arms its
- * recruits with either: the short sword takes less iron than the long one, the wooden spear and the short
- * bow only wood. Its nation's goods come in small numbers: the thrown weapon in turn with one smith's short
- * swords, the crossbow in turn with one armourer's long bows while iron can be spared, the druids' brews for
- * a third of the soldiers each serves.
- */
-export const EASY_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
-  work_coin_mint: { seats: [['coin']] },
-  work_druid_01: druidHut(EASY_BREWS_PCT),
-  work_smithy_01: {
-    seats: [['sword_short', ...THROWN_WEAPONS.goods], ['armor_chain'], ['sword_long'], ['spear_iron']],
-  },
-  work_armory_01: {
-    seats: [
-      {
-        goods: ['bow_short', 'spear_wooden'],
-        glut: { bow_short: ARMOURY_GLUT_UNITS, spear_wooden: ARMOURY_GLUT_UNITS },
-        otherwise: ['bow_long'],
-      },
-      ['bow_long', 'crossbow'],
-    ],
-    sparing: ['crossbow'],
-  },
-};
-
-/**
- * The plans of a seat dressing its army in tunics over its difficulty's (owner ruling): one breeder of each
+ * The plans of a seat dressing its army in tunics over {@link CRAFT_PLANS_BY_BUILDING_ID} (owner ruling): one breeder of each
  * farm raises sheep for the tunics' wool and the other cattle for the shoes' leather, and the tailors sew
  * tunics and shoes, never leather armour.
  */
@@ -710,7 +673,7 @@ export const NATURAL_ARMS_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
 };
 
 /**
- * The plans of a seat with little iron over its difficulty's (owner ruling on krwawa_rzeka): the tunic
+ * The plans of a seat with little iron over them (owner ruling on krwawa_rzeka): the tunic
  * seat's breeders and tailors, and smiths on weapons alone, since plate for the army is out of reach.
  */
 export const IRON_WEAPONS_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
@@ -755,8 +718,7 @@ export type NationCraftTrait =
   | 'crossbow'
   /** It may raise the pyramid (`seatRaisesStormHouse`). */
   | 'storm'
-  /** It brews a battle draught and a healing balm, on a seat fond of its special goods (`nationGoods`,
-   *  `../difficulty.ts`). */
+  /** It brews a battle draught and a healing balm: the draught has druids of its own. */
   | 'twoBrews'
   /** Both of the last two. */
   | 'stormAndTwoBrews'
@@ -778,15 +740,15 @@ export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Reco
   crossbow: { work_armory_01: CROSSBOW_ARMORY },
   storm: {
     work_druid_00: { wants: [STORM_OIL], overflow: [LEARNING_DRUID] },
-    work_druid_01: druidHut(undefined, STORM_OIL),
+    work_druid_01: druidHut(STORM_OIL),
     work_coin_mint: { ...MINT, wants: [STORM_COINS] },
   },
   // The poison has druids of its own: in turn with the balm, which takes water and herbs alone, seven balms
   // were made for a poison, as the turn passes over the brew whose crockery the hut still waits for.
-  twoBrews: { work_druid_01: druidHut(undefined, TEMPLE_OIL, DRAUGHT_AND_BALM) },
+  twoBrews: { work_druid_01: druidHut(TEMPLE_OIL, DRAUGHT_AND_BALM) },
   stormAndTwoBrews: {
     work_druid_00: { wants: [STORM_OIL], overflow: [LEARNING_DRUID] },
-    work_druid_01: druidHut(undefined, STORM_OIL, DRAUGHT_AND_BALM),
+    work_druid_01: druidHut(STORM_OIL, DRAUGHT_AND_BALM),
   },
   // Its leather comes from the huts, so its breeders raise sheep alone.
   hunterHuts: { work_animal_farm: { seats: [['sheep']] } },

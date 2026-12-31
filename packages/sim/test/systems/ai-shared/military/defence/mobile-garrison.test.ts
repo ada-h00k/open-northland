@@ -1,18 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import {
-  Building,
-  type ComputerDifficulty,
-  JobAssignment,
-  Owner,
-  Settler,
-} from '../../../../../src/components/index.js';
+import { Building, JobAssignment, Owner, Settler } from '../../../../../src/components/index.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { Simulation } from '../../../../../src/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../../src/systems/ai-shared/cadence.js';
 import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.js';
 import { ROADS_SURVEYED_TICKS } from '../../../../../src/systems/ai-shared/military/approach/enemy-roads.js';
 import {
-  keepsMobileGarrison,
   mobileGarrisonOrders,
   seatRaiders,
 } from '../../../../../src/systems/ai-shared/military/defence/index.js';
@@ -57,13 +50,7 @@ const AT_THE_TOWER = { x: 110, y: 46 };
 
 /** The seat between two towers of its own, its rival out east past the later one, `archers` standing at `stand`
  *  and `enemies` at `at`. */
-function town(
-  archers: number,
-  enemies = 0,
-  at = COMING_IN,
-  difficulty: ComputerDifficulty = 'hard',
-  stand = BY_THE_BASE,
-) {
+function town(archers: number, enemies = 0, at = COMING_IN, stand = BY_THE_BASE) {
   const sim = new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(260, 80) });
   const place = (type: number, spot: { x: number; y: number }, owner = SEAT): Entity => {
     const before = new Set(sim.world.query(Building));
@@ -77,7 +64,7 @@ function town(
   place(HQ_TYPE, RIVAL_HOME, RIVAL);
   const back = place(TOWER_TYPE, BACK);
   const front = place(TOWER_TYPE, FRONT);
-  makeAiSeat(sim, SEAT, { military: false }, difficulty);
+  makeAiSeat(sim, SEAT, { military: false });
   // The computer's first decision scans the map brief every start is read from.
   for (let i = 0; i < COMPUTER_DECISION_INTERVAL_TICKS; i++) sim.step();
   const band = (men: number, x: number, y: number, owner: number): void => {
@@ -119,7 +106,7 @@ describe('mobileGarrisonOrders', () => {
 
   it('sends the archers who have far to go early, and lets those by the tower wait', () => {
     const postedAgainst = (stand: { x: number; y: number }) => {
-      const { sim, front, men, orders } = town(3, 6, FAR_OUT, 'hard', stand);
+      const { sim, front, men, orders } = town(3, 6, FAR_OUT, stand);
       const at = { x: FAR_OUT.x - 10, y: FAR_OUT.y };
       sim.enqueueSetup({ kind: 'spawnSettler', jobType: SCOUT, ...at, tribe: VIKING, owner: SEAT });
       sim.step();
@@ -130,7 +117,7 @@ describe('mobileGarrisonOrders', () => {
   });
 
   it('gives the first tower a crew before the next, the watchman there among it', () => {
-    const { sim, back, front, men, orders } = town(4, 0, COMING_IN, 'hard', PAST_THE_TOWER);
+    const { sim, back, front, men, orders } = town(4, 0, COMING_IN, PAST_THE_TOWER);
     const watchman = men[0];
     if (watchman === undefined) throw new Error('setup: no archer');
     const second = { x: FRONT.x - 14, y: FRONT.y };
@@ -196,7 +183,7 @@ describe('mobileGarrisonOrders', () => {
   });
 
   it('mans the tower an army stands beside, though its road to the base passes that tower by', () => {
-    const { front, orders } = town(4, 6, PAST_THE_TOWER, 'hard', BY_THE_TOWER);
+    const { front, orders } = town(4, 6, PAST_THE_TOWER, BY_THE_TOWER);
     expect(orders().posted).toEqual([front, front, front, front]);
   });
 
@@ -205,7 +192,6 @@ describe('mobileGarrisonOrders', () => {
       slotsOfFront() + 2,
       6,
       FROM_THE_SOUTH,
-      'hard',
       SOUTH_OF_THE_BASE,
     );
     expect(orders([], men).posted).toEqual([...Array(slots).fill(back), front, front]);
@@ -234,18 +220,6 @@ describe('mobileGarrisonOrders', () => {
     const { sim, back, front, men, orders } = town(2, 6);
     for (const man of men) sim.world.add(man, JobAssignment, { workplace: back });
     expect(orders([])).toEqual({ posted: [front, front], out: men });
-  });
-});
-
-describe('keepsMobileGarrison', () => {
-  it('leaves the levels below hard their standing crews', () => {
-    const mobile = (difficulty: ComputerDifficulty) =>
-      keepsMobileGarrison(town(0, 0, COMING_IN, difficulty).sim.world, SEAT);
-    expect(['easy', 'medium', 'hard'].map((d) => mobile(d as ComputerDifficulty))).toEqual([
-      false,
-      false,
-      true,
-    ]);
   });
 });
 

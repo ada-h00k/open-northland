@@ -22,7 +22,6 @@ import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { anyNeedPressing } from '../../settlers/drives/needs.js';
-import { holdsAboveAll } from '../ground-play.js';
 import { type ChestBoost, chestBoostsOf } from '../knowledge/map-intent/index.js';
 import { militaryDeadlineTick } from '../military/deadline.js';
 import { scoutDanger } from './danger.js';
@@ -77,10 +76,10 @@ function boostsOf(world: World, ctx: SystemContext, player: number): readonly Ch
 }
 
 /** Whether the script watches the wooden chest at `at` to boost some seats, so `player`'s scout does not open
- *  it in passing, as one below hard does. A magical one the druid opens as he finds it (approximation: no map
+ *  it in passing. A magical one the druid opens as he finds it (approximation: no map
  *  ties a boost to one). */
 export function isBoostChest(world: World, ctx: SystemContext, player: number, at: HalfCellNode): boolean {
-  return holdsAboveAll(world, player) && boostsOf(world, ctx, player).some((boost) => watches(boost, at));
+  return boostsOf(world, ctx, player).some((boost) => watches(boost, at));
 }
 
 /** The seats of `player`'s side `boost` helps: what an enemy it helps too is up to, the seat could not know. */
@@ -100,7 +99,7 @@ function openerOf(
   let best: number | null = null;
   let bestDistance = Number.POSITIVE_INFINITY;
   for (const seat of side) {
-    if (isPlayerDead(world, seat) || !holdsAboveAll(world, seat)) continue;
+    if (isPlayerDead(world, seat)) continue;
     if (!computerModuleRuns(world, seat, 'guideBuild')) continue;
     const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
     if (start === undefined || landAt(start) !== landAt(boost.watch.point)) continue;

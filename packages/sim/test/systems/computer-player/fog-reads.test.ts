@@ -206,12 +206,11 @@ describe('the army a seat reckons with', () => {
     return reckonedArmy(sim.world, { ...fogCtx(sim, fog), tick }, SEAT, OTHER);
   }
 
-  it('grows with the time an unseen rival had, on the hard level alone', () => {
+  it('grows with the time an unseen rival had', () => {
     const early = reckoned('hard', PEACE_END)?.men ?? 0;
     expect(early).toBeGreaterThan(0);
     expect(reckoned('hard', PEACE_END + minutesToTicks(20))?.men).toBeGreaterThan(early);
     expect(reckoned('hard', PEACE_END - 1)).toBeNull();
-    expect(reckoned('medium', PEACE_END)).toBeNull();
   });
 
   it('is more than the men in sight, and less so once the seat has looked at all of his town', () => {
@@ -220,7 +219,6 @@ describe('the army a seat reckons with', () => {
     const lookedAt = reckoned('hard', later, true, true)?.men ?? 0;
     expect(lookedAt).toBeGreaterThan(FIGHTERS);
     expect(lookedAt).toBeLessThan(seen);
-    expect(reckoned('medium', later, true)?.men).toBe(FIGHTERS);
   });
 
   it('has nobody in a slot no player started in', () => {

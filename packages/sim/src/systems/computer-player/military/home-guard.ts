@@ -19,7 +19,7 @@ import { reckonedArmy } from './enemy-strength.js';
 import { RAID_BAND_MEN } from './operations/raid-band.js';
 import { waveBandAt } from './plan.js';
 
-// The archers a hard seat keeps by its towers (owner ruling: archers go into the towers as an attack comes unless
+// The archers a seat keeps by its towers (owner ruling: archers go into the towers as an attack comes unless
 // an attack of their own needs them; a wave that marches leaves the home what the threat there asks for).
 
 /** How many attackers one archer on a tower answers (authored): he is worth two on the ground. */
@@ -47,7 +47,7 @@ export interface HomeGuard {
 export const NO_HOME_GUARD: HomeGuard = { men: new Set(), stand: null };
 
 /**
- * The archers among `men` a hard seat keeps by the tower likeliest to be attacked, those already posted counted.
+ * The archers among `men` a seat keeps by the tower likeliest to be attacked, those already posted counted.
  * While its wave goes against `target`'s owner, enough to answer his raids, or an attack by the strongest of the
  * seat's other living enemies as it believes them, up to its plan's {@link MOST_LEFT} of its archers. With no
  * `target` no wave needs them, and as many wait there as the towers of that line hold, wherever the army stands:

@@ -13,7 +13,6 @@ import { nationLine } from '../../equipment/nation-line.js';
 import { heldWeaponGood, weaponGoodsByStrength } from '../../readviews/index.js';
 import { INTENT_WEAPON_CLASS } from '../../settlers/atomics/effects/goods/weapon-class.js';
 import { armingGoodPreference } from '../../settlers/planner/recruit-arming.js';
-import type { ComputerProfile } from '../difficulty.js';
 import type { ReachableStockUnits } from '../military/outfit.js';
 import { type FieldClass, type NationLean, seatNationLean } from '../strategy/nation-lean.js';
 
@@ -71,24 +70,22 @@ const WEAPON_VETO_LIFT_STOCK = 1;
  * the veto is lifted only when no best weapon above it is left ({@link WEAPON_VETO_LIFT_STOCK}), so the veto
  * does not flip with every weapon forged and taken. A seat whose smiths have yet to forge the iron spear arms
  * with the wooden one meanwhile. A mixed class's weapons are never vetoed. The changes from the seat's
- * `vetoed` goods; none while the military module is off, and an easy seat ({@link
- * ComputerProfile.weakerWeapons}) wants no veto.
+ * `vetoed` goods; none while the military module is off.
  */
 export function weaponVetoChanges(
   world: World,
   ctx: SystemContext,
   player: number,
   vetoed: readonly number[],
-  profile: ComputerProfile,
   stock: ReachableStockUnits,
   waiting: () => ReadonlyMap<AssistantRecruitIntent, number>,
 ): readonly WeaponVetoChange[] {
   if (!computerModuleRuns(world, player, 'military')) return [];
-  const marks = profile.weakerWeapons ? null : bestWeaponMarks(ctx, stock, waiting());
+  const marks = bestWeaponMarks(ctx, stock, waiting());
   const changes: WeaponVetoChange[] = [];
   for (const goodType of weakerWeaponGoods(ctx.content)) {
     const held = vetoed.includes(goodType);
-    const want = marks === null ? false : held ? !marks.lift.has(goodType) : marks.veto.has(goodType);
+    const want = held ? !marks.lift.has(goodType) : marks.veto.has(goodType);
     if (want !== held) changes.push({ goodType, vetoed: want });
   }
   return changes;
@@ -156,14 +153,12 @@ interface WeaponKind {
  * The weapon orders that keep each mixed class near the share of short weapons its nation leans to (owner
  * ruling, `strategy/nation-lean.ts`): the recruits shop first for the kind the men in the `field` are short
  * of ({@link shortKindFirst}). Without its own order a class shops the strongest first, which is the long
- * weapon, and an easy seat ({@link ComputerProfile.weakerWeapons}) keeps to that. The changes from the
- * seat's standing orders; none while the military module is off.
+ * weapon. The changes from the seat's standing orders; none while the military module is off.
  */
 export function weaponOrderChanges(
   world: World,
   ctx: SystemContext,
   player: number,
-  profile: ComputerProfile,
   stock: ReachableStockUnits,
   shopInputs: () => ReadonlySet<number>,
   field: () => readonly Entity[],
@@ -188,14 +183,11 @@ export function weaponOrderChanges(
     if (long.length === 0) continue;
     const standing = assistantWeaponOrder(world, player, intent);
     const isShortFirst = standing !== undefined && standing[0] === short[0];
-    let wantShortFirst = false;
-    if (!profile.weakerWeapons) {
-      const kinds = { long: kindOf(long), short: kindOf(short) };
-      // With one kind out of stock the recruits take the other, whatever the order.
-      if (kinds.long.units === 0 || kinds.short.units === 0) continue;
-      const lack = shortWeaponsLack(world, ctx, field(), long, short, SHORT_SHARE_PCT[intent](lean));
-      wantShortFirst = shortKindFirst(isShortFirst, lack, kinds);
-    }
+    const kinds = { long: kindOf(long), short: kindOf(short) };
+    // With one kind out of stock the recruits take the other, whatever the order.
+    if (kinds.long.units === 0 || kinds.short.units === 0) continue;
+    const lack = shortWeaponsLack(world, ctx, field(), long, short, SHORT_SHARE_PCT[intent](lean));
+    const wantShortFirst = shortKindFirst(isShortFirst, lack, kinds);
     if (wantShortFirst !== isShortFirst) {
       const line = nationLine(world, ctx.content, player, byStrength);
       const rest = line.filter((good) => !short.includes(good));
@@ -260,17 +252,11 @@ function weaponInputTypes(content: ContentSet): ReadonlyMap<number, readonly num
   return inputs;
 }
 
-/** The weapon goods the seat's finished workshops take as an input: none on a `profile` that arms its men
- *  with either kind, whose mint makes no amulets. */
-export function weaponsShopsTake(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  profile: ComputerProfile,
-): ReadonlySet<number> {
+/** The weapon goods the seat's finished workshops take as an input. */
+export function weaponsShopsTake(world: World, ctx: SystemContext, player: number): ReadonlySet<number> {
   const inputs = weaponInputTypes(ctx.content);
   const taken = new Set<number>();
-  if (inputs.size === 0 || profile.weakerWeapons) return taken;
+  if (inputs.size === 0) return taken;
   for (const b of homeBuildings(world, ctx, player)) {
     const goods = inputs.get(world.get(b, Building).buildingType);
     if (goods !== undefined && isBuilt(world, b)) for (const good of goods) taken.add(good);

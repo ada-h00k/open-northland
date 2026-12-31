@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Building, type ComputerDifficulty, Owner, Settler } from '../../../../src/components/index.js';
+import { Building, Owner, Settler } from '../../../../src/components/index.js';
 import { CommandQueue } from '../../../../src/core/command-queue.js';
 import type { Command } from '../../../../src/core/commands/index.js';
 import { PersonalNames } from '../../../../src/core/personal-names.js';
@@ -147,15 +147,11 @@ describe('towerStandToward - the stand under the tower line', () => {
     expect(Math.abs(at.y - towerAt.y)).toBeLessThanOrEqual(1);
   });
 
-  it('stands under an empty tower only where the crew comes from the men who wait', () => {
-    const standOfSeat = (difficulty: ComputerDifficulty) => {
-      const sim = aiSim();
-      place(sim, HQ_TYPE, STAND_BASE);
-      place(sim, TOWER_TYPE, STAND_TOWER);
-      makeAiSeat(sim, SEAT, undefined, difficulty);
-      return standOf(sim);
-    };
-    expect(standOfSeat('medium')).toBeNull();
-    expect(standOfSeat('hard')).not.toBeNull();
+  it('stands under an empty tower, whose crew comes from the men who wait', () => {
+    const sim = aiSim();
+    place(sim, HQ_TYPE, STAND_BASE);
+    place(sim, TOWER_TYPE, STAND_TOWER);
+    makeAiSeat(sim, SEAT);
+    expect(standOf(sim)).not.toBeNull();
   });
 });

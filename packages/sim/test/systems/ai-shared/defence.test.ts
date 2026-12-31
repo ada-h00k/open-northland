@@ -491,7 +491,7 @@ describe('ai defence - the sortie', () => {
     expect(plan().available).toHaveLength(band.length - 2);
   });
 
-  it('answers a few raiders of a hard seat with a few men, a larger band with as many as meet an early wave, and any of a medium one with every free man', () => {
+  it('answers a few raiders with a few men, a larger band with as many as meet an early wave', () => {
     const ARMY = 40;
     const FEW = 6;
     const MANY = 30;
@@ -508,16 +508,9 @@ describe('ai defence - the sortie', () => {
     spawn(sim, 5, { x: at.x, y: at.y + 2 }, SPEARMAN, FOE);
     expect(attackMoves(plan().commands)).toHaveLength(MANY);
     expect(plan().available).toHaveLength(ARMY - MANY);
-
-    const [carrier] = sim.world.query(AiControl);
-    if (carrier === undefined) throw new Error('setup: no seat');
-    sim.world.mut(carrier, AiControl).difficulty = 'medium';
-    const medium = plan();
-    expect(attackMoves(medium.commands)).toHaveLength(ARMY);
-    expect(medium.available).toEqual([]);
   });
 
-  it('sends no man of a hard seat at a band stronger than those who stand together, until they do', () => {
+  it('sends no man at a band stronger than those who stand together, until they do', () => {
     const sim = aiSim();
     place(sim, BARRACKS_TYPE, BARRACKS);
     const hq = place(sim, HQ_TYPE, SEAT_HQ);

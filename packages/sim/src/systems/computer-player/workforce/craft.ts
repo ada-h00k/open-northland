@@ -89,14 +89,10 @@ import type { SeatSupply, SupplyLine } from './supply.js';
  *  other lines keep a hand. */
 const SHORT_PRODUCT_SEATS = 2;
 
-/** `profile`'s plans with a side's and a herd's rows over them, per profile plan table and
- *  `side|herd` key. */
-const sidePlans = new WeakMap<
-  Readonly<Record<string, CraftPlan>>,
-  Map<string, Readonly<Record<string, CraftPlan>>>
->();
+/** The craft plans with a side's, a herd's and a nation's rows over them, by what the seat holds. */
+const sidePlans = new Map<string, Readonly<Record<string, CraftPlan>>>();
 
-/** The craft plans `player`'s seat works: its difficulty's, with its sides' rows and then the rows of the
+/** The craft plans `player`'s seat works: {@link CRAFT_PLANS_BY_BUILDING_ID}, with its sides' rows and then the rows of the
  *  livestock it keeps ({@link seatClothSource}) and of its nation over them. */
 export function seatCraftPlans(
   world: World,
@@ -109,24 +105,19 @@ export function seatCraftPlans(
   const island = seatArchetype(world, player) === 'islands';
   const traits = nationCraftTraits(world, ctx, player, profile);
   if (held === undefined && !island && traits.length === 0 && (herd === 'both' || herd === 'none'))
-    return profile.craftPlans;
+    return CRAFT_PLANS_BY_BUILDING_ID;
   const key = `${held?.[0] ?? ''}|${herd}|${island}|${traits.join()}`;
-  let byKey = sidePlans.get(profile.craftPlans);
-  if (byKey === undefined) {
-    byKey = new Map();
-    sidePlans.set(profile.craftPlans, byKey);
-  }
-  let plans = byKey.get(key);
+  let plans = sidePlans.get(key);
   if (plans === undefined) {
     const herdRows = (held === undefined ? HERD_CRAFT_PLANS : TUNIC_HERD_CRAFT_PLANS)[herd];
     plans = {
-      ...profile.craftPlans,
+      ...CRAFT_PLANS_BY_BUILDING_ID,
       ...held?.[1],
       ...herdRows,
-      ...nationRows(profile, traits),
+      ...nationRows(traits),
       ...(island ? ISLAND_CRAFT_PLANS : undefined),
     };
-    byKey.set(key, plans);
+    sidePlans.set(key, plans);
   }
   return plans;
 }
@@ -151,22 +142,15 @@ function nationCraftTraits(
   if (makes('beer')) traits.push('beer');
   if (makes('crossbow')) traits.push('crossbow');
   const storms = seatRaisesStormHouse(world, ctx, player, profile);
-  if (profile.nationGoods && makes('balm_heal')) traits.push(storms ? 'stormAndTwoBrews' : 'twoBrews');
+  if (makes('balm_heal')) traits.push(storms ? 'stormAndTwoBrews' : 'twoBrews');
   else if (storms) traits.push('storm');
   if (seatLivesOffHuts(world, ctx, player)) traits.push('hunterHuts');
   return traits;
 }
 
-/** The {@link NATION_CRAFT_PLANS} rows of `traits` but those `profile` has a plan of its own for. */
-function nationRows(
-  profile: ComputerProfile,
-  traits: readonly NationCraftTrait[],
-): Readonly<Record<string, CraftPlan>> {
-  const rows: Record<string, CraftPlan> = {};
-  for (const trait of traits)
-    for (const [id, plan] of Object.entries(NATION_CRAFT_PLANS[trait]))
-      if (profile.craftPlans[id] === CRAFT_PLANS_BY_BUILDING_ID[id]) rows[id] = plan;
-  return rows;
+/** The {@link NATION_CRAFT_PLANS} rows of `traits`, a later one's over an earlier one's. */
+function nationRows(traits: readonly NationCraftTrait[]): Readonly<Record<string, CraftPlan>> {
+  return Object.assign({}, ...traits.map((trait) => NATION_CRAFT_PLANS[trait]));
 }
 
 /** The operators of one restricted type working one plan. */

@@ -1,6 +1,11 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { HomeQuality, setStockAmount } from '../../../../../src/components/index.js';
+import {
+  COMPUTER_MODULE_IDS,
+  type ComputerDifficulty,
+  HomeQuality,
+  setStockAmount,
+} from '../../../../../src/components/index.js';
 import type { Command } from '../../../../../src/core/commands/index.js';
 import type { Simulation } from '../../../../../src/index.js';
 import type { BuildOrderEntry } from '../../../../../src/systems/computer-player/build-order/order/entries.js';
@@ -9,7 +14,7 @@ import {
   HERDING_TOP_HOMES,
   HOUSING_PACE,
 } from '../../../../../src/systems/computer-player/build-order/steps/housing.js';
-import { buildOrderModule } from '../../../../../src/systems/computer-player/index.js';
+import { AI_PROFILES, buildOrderModule } from '../../../../../src/systems/computer-player/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placedType, placing } from '../../../../fixtures/buildings.js';
 import { withLooks } from '../../../../fixtures/content/looks.js';
@@ -17,6 +22,7 @@ import { WOMAN_FIELDS } from '../../../../fixtures/settler.js';
 import {
   ANIMAL_FARM_TYPE,
   aiSim,
+  BAKERY_TOP_TYPE,
   BAKERY_TYPE,
   completeSites,
   ctxOf,
@@ -28,6 +34,7 @@ import {
   HQ_Y,
   HUNTER,
   huntingContent,
+  makeAiSeat,
   oneLine,
   placeHq,
   placeResources,
@@ -68,6 +75,9 @@ function bakingContent(): ContentSet {
     }),
   );
 }
+
+/** A computer seat whose modules a test runs itself. */
+const NO_MODULES = Object.fromEntries(COMPUTER_MODULE_IDS.map((id) => [id, false]));
 
 /** Extra families the fixture's base home takes while furnished. */
 const FURNISHED_FAMILIES = 1;
@@ -253,6 +263,56 @@ describe('the housing lane', () => {
     });
     sim.step();
     expect(homePlaced(decide(sim, order, content))).toBe(true);
+  });
+
+  it('takes the one site of an easy seat from no workshop', () => {
+    const { freeSitePauseTicks } = AI_PROFILES.easy;
+    const bakery: BuildOrderEntry = { kind: 'place', building: 'work_bakery_00', count: 1 };
+    const order = buildOrderModule(oneLine([HOUSING, bakery]));
+    const sim = seatWithWomen(HOMES_CAP * BASE_SLOTS, FOOD_RICH_UNITS_PER_SETTLER);
+    makeAiSeat(sim, SEAT, NO_MODULES, 'easy');
+    const decideAt = (tick: number) =>
+      [...order.run(sim.world, { ...ctxOf(sim, tick), content: aiContent() }, SEAT)][0];
+    const placed: (number | undefined)[] = [];
+    for (let i = 0; i < 3; i++) {
+      // The first look may find the site free and start the wait for it.
+      const next = decideAt(sim.tick) ?? decideAt(sim.tick + freeSitePauseTicks);
+      if (next?.kind !== 'placeBuilding') continue;
+      placed.push(placedType(sim.content, next));
+      sim.enqueueSetup(next);
+      sim.step();
+    }
+    expect(placed).toEqual([HOME_TYPE, BAKERY_TOP_TYPE]);
+  });
+
+  it('raises the homes of an easy seat beside the workshops its line still waits for', () => {
+    const held: BuildOrderEntry = {
+      kind: 'place',
+      building: 'work_joinery_00',
+      count: 1,
+      holdUntil: { kind: 'tick', tick: Number.MAX_SAFE_INTEGER },
+    };
+    const order = buildOrderModule(oneLine([held, HOUSING]));
+    const content = bakingContent();
+    const homeFor = (difficulty: ComputerDifficulty) => {
+      const sim = seatWithWomen(BASE_SLOTS, CHILD_FOOD, content);
+      makeAiSeat(sim, SEAT, NO_MODULES, difficulty);
+      sim.enqueueSetup({
+        kind: 'placeBuilding',
+        ...placing(sim.content, BAKERY_TYPE, VIKING),
+        x: HQ_X + 6,
+        y: HQ_Y,
+        owner: SEAT,
+      });
+      sim.step();
+      // The first look may find the site free and start the wait for it.
+      const looks = [sim.tick, sim.tick + AI_PROFILES[difficulty].freeSitePauseTicks];
+      return looks.some((tick) =>
+        homePlaced([...order.run(sim.world, { ...ctxOf(sim, tick), content }, SEAT)][0]),
+      );
+    };
+    expect(homeFor('hard')).toBe(false);
+    expect(homeFor('easy')).toBe(true);
   });
 
   describe('once a workshop makes food', () => {

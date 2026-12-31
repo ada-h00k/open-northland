@@ -1,5 +1,4 @@
 import {
-  AiControl,
   aiControlEntity,
   type ComputerDifficulty,
   ComputerStrategy,
@@ -21,25 +20,18 @@ import type { DeepReadonly, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { holdAreaOf } from '../../ai-shared/hold-ground.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
-import { TOWER_POST_STRENGTH } from '../../ai-shared/military/census.js';
 import { answerableRaid } from '../../ai-shared/military/defence/index.js';
 import type { SystemContext } from '../../context.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { seatBarracksOf } from '../base.js';
 import { AI_PROFILES, computerProfileOf, type Share, shareTimes } from '../difficulty.js';
-import { holdsAboveAll } from '../ground-play.js';
 import { believedEnemyBuildings } from '../knowledge/intel/index.js';
 import { type SeatThreat, seatThreatsOf } from '../knowledge/map-intent/index.js';
 import { campaignObjective } from '../military/campaign.js';
-import {
-  knownDefendingPoints,
-  ownArmyPoints,
-  reckonedArmy,
-  strongestBelievedEnemy,
-} from '../military/enemy-strength.js';
+import { ownArmyPoints, reckonedArmy, strongestBelievedEnemy } from '../military/enemy-strength.js';
 import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
-import { friendHoldsArea, postOf, stayingGuardians } from '../military/operations/hold-area.js';
-import { launchRatioReached, WAVE_GATHER_TICKS } from '../military/plan.js';
+import { postOf, stayingGuardians } from '../military/operations/hold-area.js';
+import { fullArmyMen, launchRatioReached, WAVE_GATHER_TICKS } from '../military/plan.js';
 import { seaRouteOf } from '../sea-route.js';
 import { type NationLean, seatNationLean } from './nation-lean.js';
 
@@ -57,8 +49,8 @@ export interface RaidCadence {
 const CERTAIN_PCT = 100;
 const minutes = (count: number): number => count * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
 
-/** Owner ruling for the levels below hard: raids are a rare distraction, one or two a game, and some seats
- *  never raid. The even chance is authored. */
+/** The raids of a seat that sends them `rarely` (`../difficulty.ts`; owner ruling): a distraction, one or two a
+ *  game, and some seats never raid, a harasser excepted. The even chance is authored. */
 const RARE_RAIDS: RaidCadence = {
   seatChancePct: 50,
   delayMinTicks: minutes(20),
@@ -70,12 +62,11 @@ export interface PlanTuning {
   /** The seat turns to the attack once own points reach this share of the target owner's believed points; the
    *  assault's cost scales his field army by it (`military/assault-cost.ts`). */
   readonly launchRatio: Share;
-  /** Multiplies the dearest assault a hard seat's wave sets out on (`AssaultRule.costLimit`); the lower
-   *  levels' stands. */
+  /** Multiplies the dearest assault its wave sets out on (`../military/assault-cost.ts`). */
   readonly assaultPrice: Share;
-  /** The fewest men a hard seat's wave sets out with; the lower levels' go from {@link WAVE_MIN_SOLDIERS}. */
+  /** The fewest men its wave sets out with. */
   readonly waveMen: number;
-  /** The soldiers a hard seat keeps per hundred of its civilians as its peace ends, while it has arms for them
+  /** The soldiers a seat keeps per hundred of its civilians as its peace ends, while it has arms for them
    *  (`workforce/garrison.ts`). Authored on what was measured: at the end of an hour's peace a seat of 75 grown men
    *  had 13 under arms. */
   readonly callUpPct: number;
@@ -84,8 +75,7 @@ export interface PlanTuning {
   /** What the tower ring's defence wants divide by, in percent: below 100 rings more towers
    *  (`build-order/towers/tower-defence.ts`). */
   readonly towerWantDivisorPct: number;
-  /** How often a hard seat raids, before its nation's lean ({@link NationLean.raidWaitPct}); the lower levels
-   *  keep to {@link RARE_RAIDS}. */
+  /** How often a seat that raids `freely` does, before its nation's lean ({@link NationLean.raidWaitPct}). */
   readonly raidCadence: RaidCadence;
 }
 
@@ -135,9 +125,6 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(8), delayMaxTicks: minutes(16) },
   },
 };
-
-/** What an aggressive seat below hard multiplies its army floor by (authored). */
-const LOWER_LEVEL_AGGRESSIVE_FLOOR: Share = { num: 3, den: 2 };
 
 /** How a plan holds an area the map rewards holding (`military/operations/hold.ts`). */
 export interface HoldTuning {
@@ -200,8 +187,8 @@ export interface PostureInputs {
   readonly ownPoints: number;
   /** The seat's fit soldiers, tower garrisons counted once. */
   readonly ownMen: number;
-  /** The army too big to keep at home: the cap of a `disciplined` seat (`../difficulty.ts`), null for another. */
-  readonly fullArmy: number | null;
+  /** The army too big to keep at home (`../military/plan.ts`). */
+  readonly fullArmy: number;
   readonly targetOwner: number | null;
   readonly targetPoints: number | null;
   /** Only a ship reaches the target's owner: his headquarters is the one the sea route sails for. */
@@ -210,25 +197,21 @@ export interface PostureInputs {
   readonly threatInTicks: number | null;
   readonly underAttack: boolean;
   readonly raidTargetKnown: boolean;
-  /** How the seat plays for an area the map rewards it for holding ({@link holdAimOf}); null for none. */
-  readonly holdAim: HoldAim | null;
+  /** The map rewards the seat for holding an area it can walk to ({@link aimsToHold}). */
+  readonly holdAimed: boolean;
   /** The seat's nation still builds its army up at home ({@link NationLean.bidesTicks}). */
   readonly bides: boolean;
 }
 
-/** Whether the area to hold comes before every rival, however strong, or only while none outmatches the
- *  seat. The hard computer plays it `aboveAll` (owner ruling: such a map is about taking the middle). */
-export type HoldAim = 'aboveAll' | 'whenSafe';
-
 /**
- * The posture the inputs argue for: defend under a raid, else prepare inside a forecast attack's lead
- * time, else with an area to hold `aboveAll` prepare: the army builds up for the hold and goes nowhere else,
- * whoever is the stronger, since what the hold meets is weighed at the area. Else defend against a clearly
- * stronger enemy, else with an area to hold `whenSafe` prepare, as while a nation of the late game bides its
- * time. Else attack once own points reach the plan's edge over the target's owner, or parity with an army of
- * `fullArmy` men ({@link DEFENSIVE_SEA_ARMY_MEN} for a defensive seat whose target lies over the sea) (harass
- * for the harasser), else harass a known raid target, else prepare while building up. `held` is the current
- * posture, which widens its own thresholds. Pure; `evidence` lists every rule that fired.
+ * The posture the inputs argue for: defend under a raid, else prepare inside a forecast attack's lead time, else with
+ * an area to hold prepare (owner ruling: such a map is about taking the middle): the army builds up for the hold and
+ * goes nowhere else, whoever is the stronger, since what the hold meets is weighed at the area. Else defend against a
+ * clearly stronger enemy, else prepare while a nation of the late game bides its time. Else attack once own points
+ * reach the plan's edge over the target's owner, or parity with an army of `fullArmy` men
+ * ({@link DEFENSIVE_SEA_ARMY_MEN} for a defensive seat whose target lies over the sea) (harass for the harasser),
+ * else harass a known raid target, else prepare while building up. `held` is the current posture, which widens its
+ * own thresholds. Pure; `evidence` lists every rule that fired.
  */
 export function selectPosture(
   plan: MilitaryPlan,
@@ -250,7 +233,7 @@ export function selectPosture(
       launchRatioReached(strongestPoints, ownPoints, defendRatio),
   );
   const threatened = fire('forecastThreat', threatInTicks !== null && threatInTicks <= PREPARE_LEAD_TICKS);
-  const holdAimed = fire('holdAimed', inputs.holdAim === 'aboveAll');
+  const holdAimed = fire('holdAimed', inputs.holdAimed);
   fire('noTarget', targetPoints === null);
   const edge = held === 'attack' ? heldAttackEdge(plan) : PLAN_TUNING[plan].launchRatio;
   // A seat with no army attacks nobody, whatever parity an unknown target is taken at.
@@ -264,7 +247,6 @@ export function selectPosture(
   const outgrown = fire(
     'armyOutgrown',
     !ratio &&
-      bigArmy !== null &&
       inputs.ownMen * hold.den >= bigArmy * hold.num &&
       targetPoints !== null &&
       launchRatioReached(ownPoints, targetPoints, hold),
@@ -278,7 +260,7 @@ export function selectPosture(
     fired.add('buildingUp');
     posture = 'prepare';
   } else if (outmatched) posture = 'defend';
-  else if (inputs.holdAim === 'whenSafe' || inputs.bides) {
+  else if (inputs.bides) {
     fired.add('buildingUp');
     posture = 'prepare';
   } else if (harasser) posture = 'harass';
@@ -299,10 +281,8 @@ export function selectPosture(
   };
 }
 
-/** Whether the seat's nation still builds its army up at home past the peace ({@link NationLean.bidesTicks}),
- *  which only a `disciplined` seat (`../difficulty.ts`) does. */
+/** Whether the seat's nation still builds its army up at home past the peace ({@link NationLean.bidesTicks}). */
 export function seatBides(world: World, ctx: SystemContext, seat: number): boolean {
-  if (!computerProfileOf(world, seat).army.disciplined) return false;
   return ctx.tick < seatPeaceEndTick(world, seat) + seatNationLean(world, ctx, seat).bidesTicks;
 }
 
@@ -387,7 +367,6 @@ function seaTargetOwner(world: World, ctx: SystemContext, seat: number): number 
 export function postureInputsOf(world: World, ctx: SystemContext, seat: number): PostureInputs {
   const army = ownArmyPoints(world, ctx, seat);
   const own = army.points;
-  const armyProfile = computerProfileOf(world, seat).army;
   const terrain = ctx.terrain;
   let targetOwner: number | null = null;
   let targetOverSea = false;
@@ -407,37 +386,30 @@ export function postureInputsOf(world: World, ctx: SystemContext, seat: number):
   return {
     ownPoints: own,
     ownMen: army.men,
-    fullArmy: armyProfile.disciplined ? armyProfile.cap : null,
+    fullArmy: fullArmyMen(
+      computerProfileOf(world, seat).army.cap,
+      militaryOrdersOf(world, seat).draftCapShare,
+    ),
     targetOwner,
     targetOverSea,
-    // A seat whose assaults count the houses weighs the enemy's tower posts there, not twice.
-    targetPoints:
-      targetOwner === null
-        ? null
-        : ((armyProfile.assault.countsHouses
-            ? reckonedArmy(world, ctx, seat, targetOwner)?.points
-            : knownDefendingPoints(world, ctx, seat, targetOwner, TOWER_POST_STRENGTH)) ?? own),
+    // The price of an assault weighs the enemy's tower posts, so they do not count here again.
+    targetPoints: targetOwner === null ? null : (reckonedArmy(world, ctx, seat, targetOwner)?.points ?? own),
     strongestPoints: strongestBelievedEnemy(world, ctx, seat, stayingGuardians(world, ctx, seat)).points,
     threatInTicks: nearestThreatIn(world, ctx, seat),
     underAttack,
     raidTargetKnown: believedEnemyBuildings(world, seat).some((b) => b.seenAt !== NEVER_SEEN),
-    holdAim: terrain === undefined ? null : holdAimOf(world, ctx, terrain, seat),
+    holdAimed: terrain !== undefined && aimsToHold(world, ctx, terrain, seat),
     bides: seatBides(world, ctx, seat),
   };
 }
 
-/** How `seat` builds up for a hold: the map rewards it for holding an area with a spot on its home's land.
- *  Null where it does not, and for a seat that plays it only `whenSafe` while a friend holds the area
- *  already. */
-function holdAimOf(world: World, ctx: SystemContext, terrain: TerrainGraph, seat: number): HoldAim | null {
+/** Whether the map rewards `seat` for holding an area with a spot on its home's land. */
+function aimsToHold(world: World, ctx: SystemContext, terrain: TerrainGraph, seat: number): boolean {
   const area = holdAreaOf(world, ctx, seat);
-  if (area === null) return null;
+  if (area === null) return false;
   const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
-  if (start === undefined) return null;
-  const land = terrain.componentOf(terrain.nodeAtClamped(start.hx, start.hy));
-  if (postOf(terrain, area, land) === null) return null;
-  if (holdsAboveAll(world, seat)) return 'aboveAll';
-  return friendHoldsArea(world, ctx, seat, area) ? null : 'whenSafe';
+  if (start === undefined) return false;
+  return postOf(terrain, area, terrain.componentOf(terrain.nodeAtClamped(start.hx, start.hy))) !== null;
 }
 
 /** Ticks until the nearest forecast scripted attack on `seat` by an enemy or an unknown owner: 0 inside a
@@ -473,7 +445,7 @@ export interface MilitaryOrders {
   /** Null: no wave marches. Else what an assault's cost scales the target owner's field army by
    *  (`PlanTuning`). */
   readonly launchRatio: Share | null;
-  /** Multiplies the difficulty's dearest assault. */
+  /** Multiplies the dearest assault. */
   readonly assaultPrice: Share;
   /** The fewest men a wave sets out with. */
   readonly waveMen: number;
@@ -524,34 +496,26 @@ export function militaryOrdersOf(world: World, seat: number): MilitaryOrders {
   const carrier = aiControlEntity(world, seat);
   const strategy = carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy);
   if (strategy === undefined) return UNDECIDED;
-  const { military } = strategy;
-  const difficulty = carrier === null ? 'hard' : world.get(carrier, AiControl).difficulty;
+  const { plan, posture, evidence } = strategy.military;
+  const { difficulty, army } = computerProfileOf(world, seat);
+  const { raids } = army;
   const flankSeat = sendsFlankRaids(difficulty, strategy.economy.archetype);
-  const orders = ordersFor(military.plan, military.posture, military.evidence, flankSeat);
-  return difficulty === 'hard' ? orders : lowerLevelOrders(military.plan, orders);
-}
-
-/** `orders` as the levels below hard follow them: raids stay rare, though a harasser always sends some, and
- *  an aggressive seat keeps the larger army floor that costs it more than it brings. */
-function lowerLevelOrders(plan: MilitaryPlan, orders: MilitaryOrders): MilitaryOrders {
+  const orders = ordersFor(plan, posture, evidence, flankSeat);
+  if (raids === 'freely') return orders;
   const seatChancePct = plan === 'harasser' ? CERTAIN_PCT : RARE_RAIDS.seatChancePct;
-  const floorShare =
-    plan === 'aggressive' ? shareTimes(orders.floorShare, LOWER_LEVEL_AGGRESSIVE_FLOOR) : orders.floorShare;
-  const raidCadence = { ...RARE_RAIDS, seatChancePct };
+  const raidsAllowed = orders.raidsAllowed && raids !== 'never';
   return {
     ...orders,
-    assaultPrice: WHOLE,
-    waveMen: WAVE_MIN_SOLDIERS,
-    raidCadence,
-    floorShare,
-    callUpPct: null,
+    raidsAllowed,
+    raidsRecalled: !raidsAllowed,
+    raidCadence: { ...RARE_RAIDS, seatChancePct },
   };
 }
 
-/** Whether a seat of `difficulty` playing `archetype` may send flank raids (owner ruling: the hard
- *  computer only, never from an island start). */
+/** Whether a seat of `difficulty` playing `archetype` may send flank raids (owner ruling: never from an island
+ *  start). */
 export function sendsFlankRaids(difficulty: ComputerDifficulty, archetype: EconomicArchetype): boolean {
-  return AI_PROFILES[difficulty].flankRaids && archetype !== 'islands';
+  return AI_PROFILES[difficulty].army.raids === 'freely' && archetype !== 'islands';
 }
 
 /** Whether a seat that flank-raids may send one in `posture` (owner ruling): not while it defends (under
@@ -594,7 +558,7 @@ export function ordersFor(
 }
 
 /** Whether `plan` holds an area in `posture`: never while a forecast attack keeps the army home, nor while a
- *  clearly stronger enemy does unless the area comes above all ({@link HoldAim}). A raid on the settlement
+ *  clearly stronger enemy does unless the army is there for the area (`holdAimed`). A raid on the settlement
  *  alone leaves a hold out there: the home defence takes the men at home. Every plan holds while it builds
  *  up, which on a map won by holding is building up for the hold; a defensive plan never while it
  *  harasses. */

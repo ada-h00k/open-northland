@@ -22,8 +22,7 @@ import { isTravelling } from '../../../movement/nav-state.js';
 import { MILITARY_MODE } from '../../../readviews/index.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { playerSeesNode } from '../../../vision/gates.js';
-import { computerProfileOf, type Share, shareTimes } from '../../difficulty.js';
-import { holdsAboveAll } from '../../ground-play.js';
+import { computerProfileOf, type Share, shareOf, shareTimes } from '../../difficulty.js';
 import type { IntentArea } from '../../knowledge/map-intent/index.js';
 import { seatNationLean } from '../../strategy/nation-lean.js';
 import { militaryDeadlineTick } from '../deadline.js';
@@ -62,14 +61,13 @@ import {
 import { fortCrew, fortPoints, fortTower } from './hold-fort.js';
 import { holdRaceOf } from './hold-race.js';
 import { enter, type OperationEnv, type OperationHandler } from './lifecycle.js';
-import { openPlainHold, PLAIN_HOLD_RETRY_TICKS, stepPlainHold } from './plain-hold.js';
 import { endPassiveStance } from './raid-band.js';
 import { nodeOfEntity, visibleEnemyFighters } from './raid-target.js';
 
-// The hard seat's hold, the lower levels' being `plain-hold.ts`: on a map won by standing in an area a band sets
-// out for it once the seat's military deadline has passed, camps short of it until it is strong enough for the
-// men who guard it, goes in together, keeps its men inside, fortifies the ground, is topped up from home in
-// bodies of men, and comes home when clearly outmatched, to go again once it is strong enough.
+// The hold: on a map won by standing in an area a band sets out for it once the seat's military deadline has passed,
+// camps short of it until it is strong enough for the men who guard it, goes in together, keeps its men inside,
+// fortifies the ground, is topped up from home in bodies of men, and comes home when clearly outmatched, to go
+// again once it is strong enough.
 // Owner rulings: such a map is about taking the middle and keeping it, not about razing a rival; nobody may
 // stand there for free; a rival close to winning is worth the whole army. Every figure below is authored.
 
@@ -183,8 +181,9 @@ function stageOf(env: OperationEnv): HoldStage {
 }
 
 /** The free men on the door's land who may join a band ({@link joinsBand}), strongest first, then by id, less
- *  what `floor` still wants once the seat's other soldiers at home are counted: the archers on its towers, the
- *  men out for gear and those answering a raid guard it as well. */
+ *  what `floor`, or the part of the army its level keeps at home, still wants once the seat's other soldiers at
+ *  home are counted: the archers on its towers, the men out for gear and those answering a raid guard it as
+ *  well. */
 function spareMen(env: OperationEnv, free: readonly Entity[], floor: number): Entity[] {
   const { world, ctx, terrain, seat } = env;
   const land = terrain.componentOf(env.home);
@@ -193,7 +192,8 @@ function spareMen(env: OperationEnv, free: readonly Entity[], floor: number): En
   );
   const army = ownedFightersOf(world, ctx.content, seat).filter((e) => isLiveFighter(world, e)).length;
   const staying = army - operationMembersOf(world, seat).size - ready.length;
-  return strongestFirst(env, ready).slice(0, Math.max(0, ready.length - Math.max(0, floor - staying)));
+  const kept = Math.max(floor, army - shareOf(army, computerProfileOf(world, seat).army.strikeShare));
+  return strongestFirst(env, ready).slice(0, Math.max(0, ready.length - Math.max(0, kept - staying)));
 }
 
 /** Turn the band home for `reason`. */
@@ -473,13 +473,14 @@ function seesEnemyAt({ world, ctx, seat }: OperationEnv, area: IntentArea): bool
 }
 
 /**
- * A new hold when the seat's posture allows one, its military deadline and any lobby peace are past or
- * within {@link HOLD_LEAD_TICKS}, and the map rewards it for holding an area it can walk to: from the spare
+ * A new hold when the seat's posture allows one, its military deadline and any lobby peace are past by its
+ * level's `groundDelayTicks`, or within {@link HOLD_LEAD_TICKS} of that,
+ * and the map rewards it for holding an area it can walk to: from the spare
  * men ({@link spareMen}), the plan's share and more until the band reaches its stage's edge over the defence
  * believed there, looked for on every {@link HOLD_LOOK_EVERY_DECISIONS}th decision. A band short of the edge
  * goes too where its nation camps early, to wait before the area until the men who follow make it up. None
  * with fewer than {@link HOLD_BODY_MEN}, {@link HOLD_SURE_MEN} that far outweigh the defence, or
- * {@link HOLD_BLIND_MEN} against an unknown guard. A friend who holds the area is joined there: his reward
+ * up to {@link HOLD_BLIND_MEN} against an unknown guard, as its level minds him. A friend who holds the area is joined there: his reward
  * wins for both, and so does the seat's own.
  */
 function open(env: OperationEnv, free: readonly Entity[], id: number) {
@@ -487,8 +488,8 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const tuning = orders.hold;
   if (tuning === null || !moduleBeatDue(ctx.tick, seat, HOLD_LOOK_EVERY_DECISIONS)) return null;
   const ready = Math.max(militaryDeadlineTick(world, ctx, seat), seatPeaceEndTick(world, seat));
-  if (ctx.tick < Math.max(ready - HOLD_LEAD_TICKS, computerProfileOf(world, seat).army.firstWaveFromTick))
-    return null;
+  const { army, watch } = computerProfileOf(world, seat);
+  if (ctx.tick < ready + army.groundDelayTicks - HOLD_LEAD_TICKS) return null;
   const area = holdAreaOf(world, ctx, seat);
   if (area === null) return null;
   const { edge, homeFloor, everyone } = stageOf(env);
@@ -498,7 +499,9 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const defence = believedAreaDefence(world, ctx, seat, area, paid);
   const blind = defence === 0 && !seesArea(env, area) && (paid || unseenGuardian(world, ctx, seat, area));
   const sure = reaches(bandPoints(env, spare), defence, SURE_EDGE);
-  const least = blind ? HOLD_BLIND_MEN : sure ? HOLD_SURE_MEN : HOLD_BODY_MEN;
+  // Against a guard it knows nothing of, a level that makes light of men it did not see goes with fewer.
+  const blindMen = HOLD_BODY_MEN + shareOf(HOLD_BLIND_MEN - HOLD_BODY_MEN, watch.unseenShare);
+  const least = blind ? blindMen : sure ? HOLD_SURE_MEN : HOLD_BODY_MEN;
   if (spare.length < least) return null;
   const post = postOf(terrain, area, terrain.componentOf(home));
   if (post === null) return null;
@@ -523,14 +526,11 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
   return { op, commands: [] };
 }
 
-/** The hold of either kind of level: this file's for a seat that plays for the area above all, else the plain
- *  one. */
 export const holdHandler: OperationHandler<HoldOperation> = {
   phase: 'beforeCampaign',
-  cooldownTicks: ({ world, seat }) =>
-    holdsAboveAll(world, seat) ? HOLD_RETRY_TICKS : PLAIN_HOLD_RETRY_TICKS,
+  cooldownTicks: () => HOLD_RETRY_TICKS,
   // A band walks past a town in the raid's passive stance.
   release: endPassiveStance,
-  step: (env, op, free) => (holdsAboveAll(env.world, env.seat) ? step : stepPlainHold)(env, op, free),
-  open: (env, free, id) => (holdsAboveAll(env.world, env.seat) ? open : openPlainHold)(env, free, id),
+  step,
+  open,
 };

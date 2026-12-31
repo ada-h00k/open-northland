@@ -322,12 +322,6 @@ export interface WantedGood {
   readonly row: number;
 }
 
-/** `wanted` cut to each good's {@link WantedGood.row}: what a seat short of builders keeps, its extra posts
- *  going back to the sites. */
-export function rowPosts(wanted: readonly WantedGood[]): WantedGood[] {
-  return wanted.map((w) => ({ ...w, target: Math.min(w.target, w.row), min: Math.min(w.min, w.row) }));
-}
-
 /**
  * What a seat lacking `count` builders keeps of `wanted`: no post past those held or the good's
  * {@link WantedGood.row}, and `count` of the held ones past their rows given back, one at a time off the good

@@ -1,28 +1,12 @@
-import {
-  AiControl,
-  aiControlEntity,
-  type BuildLineId,
-  type ComputerDifficulty,
-} from '../../components/index.js';
+import { AiControl, aiControlEntity, type ComputerDifficulty } from '../../components/index.js';
 import type { World } from '../../ecs/world.js';
-import type { BuildOrder, BuildOrderEntry, PlaceEntry } from './build-order/order/entries.js';
+import type { BuildOrder, BuildOrderEntry } from './build-order/order/entries.js';
 import { BUILD_ORDER_LOOKAHEAD_ENTRIES, SITE_PACE_STEPS, type SitePace } from './build-order/order/limits.js';
-import {
-  LATE_GAME_FROM_TICKS,
-  MID_GAME_FROM_TICKS,
-  minutesToTicks,
-  SITES_GROW_FROM_TICKS,
-  secondsToTicks,
-} from './game-phase.js';
-import { HUNTER_HUT } from './herd.js';
-import { ARMY_CAP_SOLDIERS } from './military/plan.js';
+import { LATE_GAME_FROM_TICKS, minutesToTicks, SITES_GROW_FROM_TICKS, secondsToTicks } from './game-phase.js';
 import {
   AI_CATAPULT_CAP,
   AI_CATAPULT_RESUME,
-  CRAFT_PLANS_BY_BUILDING_ID,
   CRAFT_PLANS_BY_JOINERY_ROLE,
-  type CraftPlan,
-  EASY_CRAFT_PLANS,
   type JoineryRolePlans,
   joineryRolePlans,
 } from './workforce/craft-plans.js';
@@ -42,63 +26,15 @@ export function shareTimes(a: Share, b: Share): Share {
   return { num: a.num * b.num, den: a.den * b.den };
 }
 
-/** How a seat weighs its assaults, in permille of `assaultCost` (`military/assault-cost.ts`): 1000 is a wave
- *  spent to its last man. */
-export interface AssaultRule {
-  /** Whether the cost counts the houses the enemy shelters in, their bows and their walls. */
-  readonly countsHouses: boolean;
-  /** The dearest assault a wave sets out on. */
-  readonly costLimit: number;
-  /** The same for an army at its cap. */
-  readonly fullArmyCostLimit: number;
-  /** From this cost on a wave out turns back. */
-  readonly retreatCost: number;
-  /** The part of the army at home that stands at the door before all of it sets out as one wave, the men out
-   *  for gear after it; null where whatever band stands at the door goes by itself (`military/plan.ts`). */
-  readonly musterShare: Share | null;
-  /** Whether a wave goes in as one body: not before half of it has gathered, unless the march's time runs
-   *  out, and its archers behind the front rank (`military/march/index.ts`). */
-  readonly closedUp: boolean;
-  /** Whether a few raiders are met by a few men (`ai-shared/military/settlement-defence.ts`) while the people
-   *  work on until they come close (`ai-shared/military/defence/alarm.ts`), and a wave out marches on, or one
-   *  gathers on, under a raid the men at home outweigh (`military/raid-hold.ts`). */
-  readonly leavesLightRaids: boolean;
-  /** Whether the army at home follows a wave storming a town it could take by itself (`military/offensive.ts`). */
-  readonly reinforces: boolean;
-}
-
-/** The hard seat's rule (authored). It sets out expecting to keep three men in four, and with most of its
- *  army, since one wave of all pays a fraction of what the same men pay in parts. It turns back well past
- *  the cost it sets out on, so a wave hardly launched is not called home at its first loss, and short of
- *  its last man. */
-const CAREFUL_ASSAULT: AssaultRule = {
-  countsHouses: true,
-  costLimit: 400,
-  fullArmyCostLimit: 800,
-  retreatCost: 1000,
-  musterShare: { num: 3, den: 5 },
-  closedUp: true,
-  leavesLightRaids: true,
-  reinforces: true,
-};
-
-/** The lower levels' rule (authored): whatever band stands at the door sets out against an army up to about
- *  three times its own, whatever houses shoot from behind it, and no wave turns back. */
-const CARELESS_ASSAULT: AssaultRule = {
-  countsHouses: false,
-  costLimit: 8000,
-  fullArmyCostLimit: 8000,
-  retreatCost: Number.POSITIVE_INFINITY,
-  musterShare: null,
-  closedUp: false,
-  leavesLightRaids: false,
-  reinforces: false,
-};
+/** Whether a seat sends raids, small bands apart from its waves (owner ruling). `freely`: on its own account,
+ *  whatever its war plan and posture, as often as plan and nation say; `rarely`: only while its posture is to
+ *  harass, one or two a match; `never`. */
+export type RaidHabit = 'freely' | 'rarely' | 'never';
 
 /**
- * Everything a difficulty changes about one computer seat (authored), save how it plays a map won by holding
- * an area (`ground-play.ts`). The modules are the same at every level: `hard` is the full strategy, the lower
- * levels build slower, breed slower and stop earlier.
+ * Everything a difficulty changes about one computer seat (authored). Every level plays by the same rules and
+ * differs only by these figures: a lower one builds and breeds slower, keeps a smaller army and brings less of it
+ * later, and sees and answers less (owner ruling: weaker, slower and more careless, never stupid).
  */
 export interface ComputerProfile {
   readonly difficulty: ComputerDifficulty;
@@ -123,66 +59,42 @@ export interface ComputerProfile {
   readonly fisherCap: number;
   /** The most of a building, by stable content id, that a `place`, `upgrade` or `housing` entry asks for
    *  (the housing lane's homes under the home chain's base tier): a higher count is cut to it, and an entry
-   *  capped at zero is dropped. */
+   *  capped at zero is dropped. No house of the food chains is capped: more of them go up only as the town runs
+   *  short, so a cap would starve it, and a lower level is smaller by its homes and births. */
   readonly buildingCaps: Readonly<Record<string, number>>;
-  /** Whether the late game's dense tower ring runs as a lane. */
-  readonly denseTowerRing: boolean;
-  /** Whether scouts stand watch on the enemies' roads once the seat has the people for them
-   *  (`scout/lookouts.ts`). */
-  readonly lookouts: boolean;
-  /** Whether the towers rise where the enemies' roads come in and at the spots attacked again and again
-   *  (`build-order/towers/tower-defence.ts`), as many as the war plan and the attack it expects ask for
-   *  (`build-order/towers/tower-wish.ts`), and the archers go into those an attack will meet and out
-   *  again (`ai-shared/military/defence/mobile-garrison.ts`). Else they ring the town toward the enemy,
-   *  evenly manned for good. */
-  readonly guardsRoads: boolean;
-  /** Whether the first tailor takes a site while the animal farm still rises, rather than after it, and a
-   *  hungry seat's second bakery one ahead of its other copies; and whether a hunters' hut goes up the moment
-   *  it unlocks and more follow as the seat grows. */
-  readonly eagerShops: boolean;
-  /** Whether men keep to their posts: a seat short of builders gives up only as many of its gatherers past the first
-   *  posts as it lacks builders, rather than all of them (`workforce/index.ts`), and past the peace the draft leaves
-   *  its gatherers and the builders of its open sites at work (`callsWorkers`, `workforce/garrison.ts`). */
-  readonly steadyPosts: boolean;
-  /** Whether the seat's special goods, its nation's own above all, are a goal beside its strength (owner ruling: a
-   *  seat is fond of them even where they pay little): its first upper druid's hut and the houses its nation alone
-   *  raises go up as soon as they open (`build-order/order/default-order.ts`, `build-order/order/nation-steps.ts`)
-   *  with the builders behind them (`build-order/steps/food-first.ts`), its draught has druids of its own
-   *  (`workforce/craft-plans.ts`), and its priests alone burn the holy oil (`population.ts`). */
-  readonly nationGoods: boolean;
   /** The catapult fleet the joinery builds up to, and falls back to before it builds again; a cap of zero
    *  drops the catapult joinery from the build order. */
   readonly catapults: { readonly cap: number; readonly resume: number };
-  readonly craftPlans: Readonly<Record<string, CraftPlan>>;
   readonly joineryRolePlans: JoineryRolePlans;
-  /** Whether recruits may be armed with a class's weaker weapons too, not only its best. */
-  readonly weakerWeapons: boolean;
-  /** Whether the seat sends a flank raid every so often after its peace, whatever its plan and posture
-   *  (owner ruling: only the hard computer harasses this way; `strategy/military.ts`). */
-  readonly flankRaids: boolean;
-  /** The army at which the barracks sends the whole band. With `draftToCap`, also the most fighters the
-   *  seat drafts. `floorShare` is the part of the strongest enemy's army the seat keeps as its floor.
-   *  No wave marches before `firstWaveFromTick`, nor before the seat's peace ends, and the wave band
-   *  grows from the later of the two (`military/plan.ts`). A `disciplined` seat raises a lost
-   *  barracks again at once, even under attack (`build-order/turns.ts`), keeps its men
-   *  without a weapon out of fights (`military/muster.ts`), calls its men in under the towers before an army they
-   *  cannot beat (`military/tactics/home-battle.ts`), leaves alone a man on his way to a far stand
-   *  (`military/strays.ts`), gives up a stand the enemy has overrun (`military/rally-stand.ts`), sends its
-   *  posted archers for what sets their shots alight (`military/outfit.ts`), sits out its nation's wait past the
-   *  peace and goes to war at parity once its army is at its cap, whatever edge its plan wants
-   *  (`strategy/military.ts`). Over
-   *  `memoryTicks` the enemy army it saw last and sees no more halves in its reckoning
-   *  (`knowledge/intel/update.ts`); a seat that `reckonsUnseen` men takes an enemy for stronger than what it sees
-   *  of him while that is less than a seat has by then (`military/enemy-strength.ts`). */
   readonly army: {
-    readonly cap: number;
-    readonly draftToCap: boolean;
-    readonly floorShare: Share;
+    /** The most fighters the seat drafts, before its war plan's part of that; null for no limit. */
+    readonly cap: number | null;
+    /** Of the soldiers its people and its strongest enemy ask for, the part the seat keeps
+     *  (`workforce/garrison.ts`). */
+    readonly keptShare: Share;
+    /** No wave, raid or landing sets out before this tick, nor before the seat's peace ends, and the wave band
+     *  grows from the later of the two (`military/plan.ts`). */
     readonly firstWaveFromTick: number;
-    readonly assault: AssaultRule;
-    readonly disciplined: boolean;
+    /** How long past its peace the seat first goes for an area the map is won by holding
+     *  (`military/operations/hold.ts`). */
+    readonly groundDelayTicks: number;
+    /** The most of its army that is out in a wave or a hold; the rest stays at home. */
+    readonly strikeShare: Share;
+    /** Owner ruling: only the hard computer raids on its own account (`strategy/military.ts`). */
+    readonly raids: RaidHabit;
+    /** Every how many of the seat's decisions its army gets new orders (`military/index.ts`); its towers, its alarm
+     *  and the men who go out at a raid answer on every one. */
+    readonly ordersEveryDecisions: number;
+  };
+  readonly watch: {
+    /** The most scouts who stand watch on the enemies' roads (`scout/lookouts.ts`). */
+    readonly lookouts: number;
+    /** Over how long the enemy army the seat saw last and sees no more halves in its reckoning
+     *  (`knowledge/intel/update.ts`). */
     readonly memoryTicks: number;
-    readonly reckonsUnseen: boolean;
+    /** The part of the army an enemy of his age may have beyond what it saw that the seat allows for
+     *  (`military/enemy-strength.ts`). */
+    readonly unseenShare: Share;
   };
 }
 
@@ -217,14 +129,14 @@ const LOWER_FISHER_CAP = 2;
 
 /** How long a hard seat's memory of an army takes to halve (authored): the men the seat kills come off it at
  *  once, and an army out of sight grows more often than it goes, so a memory that faded within minutes sent
- *  waves out at towns whose army was all there, to turn back as it came into sight. The lower levels' is
- *  about the time an army seen at the border can march off or be rebuilt. */
+ *  waves out at towns whose army was all there, to turn back as it came into sight. */
 const HARD_FORCE_MEMORY_TICKS = minutesToTicks(10);
-const LOWER_FORCE_MEMORY_TICKS = minutesToTicks(2);
 
 const WHOLE: Share = { num: 1, den: 1 };
 const HALF: Share = { num: 1, den: 2 };
 const THIRD: Share = { num: 1, den: 3 };
+const NONE: Share = { num: 0, den: 1 };
+const TWO_THIRDS: Share = { num: 2, den: 3 };
 const THREE_QUARTERS: Share = { num: 3, den: 4 };
 
 const HARD: ComputerProfile = {
@@ -240,33 +152,26 @@ const HARD: ComputerProfile = {
   birthShare: null,
   fisherCap: HARD_FISHER_CAP,
   buildingCaps: {},
-  denseTowerRing: true,
-  lookouts: true,
-  guardsRoads: true,
-  eagerShops: true,
-  steadyPosts: true,
-  nationGoods: true,
   catapults: { cap: AI_CATAPULT_CAP, resume: AI_CATAPULT_RESUME },
-  craftPlans: CRAFT_PLANS_BY_BUILDING_ID,
   joineryRolePlans: CRAFT_PLANS_BY_JOINERY_ROLE,
-  weakerWeapons: false,
-  flankRaids: true,
   army: {
-    cap: ARMY_CAP_SOLDIERS,
-    draftToCap: false,
-    floorShare: WHOLE,
+    cap: null,
+    keptShare: WHOLE,
     firstWaveFromTick: 0,
-    assault: CAREFUL_ASSAULT,
-    disciplined: true,
-    memoryTicks: HARD_FORCE_MEMORY_TICKS,
-    reckonsUnseen: true,
+    groundDelayTicks: 0,
+    strikeShare: WHOLE,
+    raids: 'freely',
+    ordersEveryDecisions: 1,
   },
+  watch: { lookouts: 4, memoryTicks: HARD_FORCE_MEMORY_TICKS, unseenShare: WHOLE },
 };
 
-/** The one construction site of the easy seat in every phase, and of the medium one in its opening hour. */
+/** The one construction site of the easy seat in every phase, and of the medium one in its opening. */
 const ONE_SITE = 1;
-/** The medium seat's construction sites from its second hour on. */
+/** The medium seat's construction sites once its opening is over, and when that is (authored): with one site for
+ *  the whole hour of peace its first smithy stood a quarter of an hour after the peace. */
 const MEDIUM_GROWN_SITES = 2;
+const MEDIUM_GROWS_FROM_TICKS = minutesToTicks(25);
 
 const MEDIUM_CATAPULT_CAP = 8;
 const MEDIUM_CATAPULT_RESUME = 6;
@@ -278,7 +183,7 @@ const MEDIUM: ComputerProfile = {
   sitePace: [
     { fromTick: 0, sites: ONE_SITE, lookahead: BUILD_ORDER_LOOKAHEAD_ENTRIES },
     {
-      fromTick: MID_GAME_FROM_TICKS,
+      fromTick: MEDIUM_GROWS_FROM_TICKS,
       sites: MEDIUM_GROWN_SITES,
       lookahead: BUILD_ORDER_LOOKAHEAD_ENTRIES + 1,
     },
@@ -290,39 +195,27 @@ const MEDIUM: ComputerProfile = {
   ],
   freeSitePauseTicks: MEDIUM_FREE_SITE_PAUSE_TICKS,
   builders: { opening: 7, grown: 9, late: 12, perCivilian: MEDIUM_BUILDERS_PER_CIVILIAN },
-  birthShare: HALF,
+  birthShare: TWO_THIRDS,
   fisherCap: LOWER_FISHER_CAP,
   buildingCaps: {
     home_level_00: 8,
     work_smithy_01: 4,
-    work_brewery: 2,
-    work_drying_house: 2,
-    work_hive_00: 2,
     work_druid_01: 4,
     work_armory_01: 2,
     work_coin_mint: 2,
   },
-  denseTowerRing: true,
-  lookouts: false,
-  guardsRoads: false,
-  eagerShops: false,
-  steadyPosts: false,
-  nationGoods: false,
   catapults: { cap: MEDIUM_CATAPULT_CAP, resume: MEDIUM_CATAPULT_RESUME },
-  craftPlans: CRAFT_PLANS_BY_BUILDING_ID,
   joineryRolePlans: joineryRolePlans(MEDIUM_CATAPULT_CAP, MEDIUM_CATAPULT_RESUME),
-  weakerWeapons: false,
-  flankRaids: false,
   army: {
     cap: 100,
-    draftToCap: true,
-    floorShare: THREE_QUARTERS,
+    keptShare: THREE_QUARTERS,
     firstWaveFromTick: MEDIUM_FIRST_WAVE_FROM_TICKS,
-    assault: CARELESS_ASSAULT,
-    disciplined: false,
-    memoryTicks: LOWER_FORCE_MEMORY_TICKS,
-    reckonsUnseen: false,
+    groundDelayTicks: minutesToTicks(12),
+    strikeShare: THREE_QUARTERS,
+    raids: 'rarely',
+    ordersEveryDecisions: 2,
   },
+  watch: { lookouts: 1, memoryTicks: minutesToTicks(5), unseenShare: THIRD },
 };
 
 const EASY_FIRST_WAVE_FROM_TICKS = minutesToTicks(120);
@@ -338,15 +231,11 @@ const EASY: ComputerProfile = {
   freeSitePauseTicks: EASY_FREE_SITE_PAUSE_TICKS,
   // One open site in every phase: a larger crew would stand idle.
   builders: { opening: 6, grown: 8, late: 8, perCivilian: null },
-  birthShare: THIRD,
+  birthShare: HALF,
   fisherCap: LOWER_FISHER_CAP,
   buildingCaps: {
     home_level_00: 5,
     work_smithy_01: 2,
-    work_brewery: 1,
-    work_drying_house: 1,
-    work_hive_00: 1,
-    work_herb_hut: 2,
     work_druid_01: 1,
     work_armory_01: 1,
     work_coin_mint: 1,
@@ -354,27 +243,18 @@ const EASY: ComputerProfile = {
     // Its bill would keep the seat's one site for most of an hour.
     work_pyramid: 0,
   },
-  denseTowerRing: false,
-  lookouts: false,
-  guardsRoads: false,
-  eagerShops: false,
-  steadyPosts: false,
-  nationGoods: false,
   catapults: { cap: 0, resume: 0 },
-  craftPlans: { ...CRAFT_PLANS_BY_BUILDING_ID, ...EASY_CRAFT_PLANS },
   joineryRolePlans: joineryRolePlans(0, 0),
-  weakerWeapons: true,
-  flankRaids: false,
   army: {
     cap: 60,
-    draftToCap: true,
-    floorShare: HALF,
+    keptShare: HALF,
     firstWaveFromTick: EASY_FIRST_WAVE_FROM_TICKS,
-    assault: CARELESS_ASSAULT,
-    disciplined: false,
-    memoryTicks: LOWER_FORCE_MEMORY_TICKS,
-    reckonsUnseen: false,
+    groundDelayTicks: minutesToTicks(25),
+    strikeShare: HALF,
+    raids: 'never',
+    ordersEveryDecisions: 3,
   },
+  watch: { lookouts: 0, memoryTicks: minutesToTicks(2), unseenShare: NONE },
 };
 
 export const AI_PROFILES: Readonly<Record<ComputerDifficulty, ComputerProfile>> = {
@@ -389,20 +269,13 @@ export function computerProfileOf(world: World, player: number): ComputerProfile
   return AI_PROFILES[carrier === null ? 'hard' : world.get(carrier, AiControl).difficulty];
 }
 
-/** The tailor of {@link ComputerProfile.eagerShops}. */
-const FIRST_TAILOR_ID = 'work_tailor_00';
-
-/** The lines only a seat fond of its special goods plays ({@link ComputerProfile.nationGoods}). */
-const SPECIAL_GOODS_LINES: readonly BuildLineId[] = ['ownHouse', 'ownBrewery', 'brews'];
-
 const trimmedOrders = new WeakMap<BuildOrder, Map<ComputerDifficulty, BuildOrder>>();
 
 /** `order` as `profile` plays it: counts cut to its {@link ComputerProfile.buildingCaps}, and the catapult
- *  joinery, the dense tower ring and the lines of further hunters' huts and of {@link SPECIAL_GOODS_LINES} dropped
- *  where it goes without them;
- *  the priority stays. The hard profile gets `order` itself, so the caches keyed on the order stay shared. */
+ *  joinery dropped where it goes without; the priority stays. A profile that cuts nothing gets `order` itself, so
+ *  the caches keyed on the order stay shared. */
 export function profileBuildOrder(order: BuildOrder, profile: ComputerProfile): BuildOrder {
-  if (profile.difficulty === 'hard') return order;
+  if (Object.keys(profile.buildingCaps).length === 0 && profile.catapults.cap > 0) return order;
   let byDifficulty = trimmedOrders.get(order);
   if (byDifficulty === undefined) {
     byDifficulty = new Map();
@@ -411,16 +284,13 @@ export function profileBuildOrder(order: BuildOrder, profile: ComputerProfile): 
   let trimmed = byDifficulty.get(profile.difficulty);
   if (trimmed === undefined) {
     trimmed = {
-      lines: order.lines
-        .filter((line) => line.id !== 'hunting' || profile.eagerShops)
-        .filter((line) => !SPECIAL_GOODS_LINES.includes(line.id) || profile.nationGoods)
-        .map((line) => ({
-          id: line.id,
-          steps: line.steps.flatMap((entry) => {
-            const kept = trimEntry(entry, profile);
-            return kept === null ? [] : [kept];
-          }),
-        })),
+      lines: order.lines.map((line) => ({
+        id: line.id,
+        steps: line.steps.flatMap((entry) => {
+          const kept = trimEntry(entry, profile);
+          return kept === null ? [] : [kept];
+        }),
+      })),
       priority: order.priority,
     };
     byDifficulty.set(profile.difficulty, trimmed);
@@ -430,30 +300,17 @@ export function profileBuildOrder(order: BuildOrder, profile: ComputerProfile): 
 
 function trimEntry(entry: BuildOrderEntry, profile: ComputerProfile): BuildOrderEntry | null {
   switch (entry.kind) {
-    case 'place': {
+    case 'place':
       if (entry.role === 'catapult' && profile.catapults.cap === 0) return null;
-      const eager =
-        entry.building === FIRST_TAILOR_ID ||
-        entry.building === HUNTER_HUT ||
-        entry.firstRankWhileHungry === true;
-      const step = eager && !profile.eagerShops ? inLineTurn(entry) : entry;
-      return cappedCount(step, profile.buildingCaps[entry.building]);
-    }
+      return cappedCount(entry, profile.buildingCaps[entry.building]);
     case 'upgrade':
     case 'housing':
       return cappedCount(entry, profile.buildingCaps[entry.building]);
     case 'towerCoverage':
-      return entry.lane === true && !profile.denseTowerRing ? null : entry;
     case 'collector':
     case 'storeCoverage':
       return entry;
   }
-}
-
-/** `entry` without its ranks and its place at its unlock: it waits while a site of its line still rises. */
-function inLineTurn(entry: PlaceEntry): PlaceEntry {
-  const { firstRank: _always, firstRankWhileHungry: _hungry, atUnlock: _unlock, ...step } = entry;
-  return step;
 }
 
 function cappedCount<E extends { readonly count: number }>(entry: E, cap: number | undefined): E | null {

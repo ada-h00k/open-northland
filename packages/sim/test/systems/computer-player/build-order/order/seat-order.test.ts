@@ -209,8 +209,6 @@ describe('the seat nation shapes the build order', () => {
       ['work_armory_01', 'work_smithy_02', 'work_smithy_02'],
       ['work_brewery_01', 'work_brewery_01'],
     ]);
-    for (const level of [AI_PROFILES.medium, AI_PROFILES.easy])
-      expect(special(profileBuildOrder(ordered('frank'), level))).toEqual([]);
   });
 
   it('raises no top house of a line the seat lacks the ore, the gold or the mushrooms for', () => {
@@ -221,17 +219,6 @@ describe('the seat nation shapes the build order', () => {
     expect(houses('frank', ['ironArms', 'goldLine'])).not.toContain('work_brewery_01');
     expect(houses('byzantine', ['ironArms', 'healingLine'])).not.toContain('work_coin_mint_01');
     expect(houses('egypt', ['ironArms', 'goldLine'])).not.toContain('work_druid_02');
-  });
-
-  it('gives a Frankish seat below hard one hunters’ hut, in its line’s own turn', () => {
-    const huts = (order: BuildOrder) =>
-      orderSteps(order).flatMap((e) => (e.kind === 'place' && e.building === 'work_hunter_hut' ? [e] : []));
-    const frank = ordered('frank');
-    expect(huts(frank).map((e) => e.atUnlock === true)).toEqual([true, false, false]);
-    for (const level of [AI_PROFILES.medium, AI_PROFILES.easy])
-      expect(huts(profileBuildOrder(frank, level)).map((e) => [e.count, e.atUnlock])).toEqual([
-        [1, undefined],
-      ]);
   });
 
   it.each(['ironArms', 'naturalArms'] as const)(
@@ -352,7 +339,7 @@ describe('the seat strategy shapes the build order', () => {
     expect(steps(['ironArms', 'goldLine'])).not.toContain(SECOND_TOP_POTTERY);
   });
 
-  it('raises the first tailor beside the rising animal farm on the hard level alone, ahead of the farm well', () => {
+  it('raises the first tailor beside the rising animal farm, ahead of the farm well', () => {
     const clothing = (profile: ComputerProfile) =>
       profileBuildOrder(DEFAULT_BUILD_ORDER, profile)
         .lines.find((line) => line.id === 'clothing')
@@ -362,8 +349,7 @@ describe('the seat strategy shapes the build order', () => {
       const at = (building: string) => steps.findIndex((entry) => entry.building === building);
       expect(at('work_tailor_00')).toBe(at('work_animal_farm') + 1);
       expect(at('work_well_00')).toBeGreaterThan(at('work_tailor_00'));
-      const beside = steps[at('work_tailor_00')]?.firstRank === true;
-      expect(beside).toBe(profile.difficulty === 'hard');
+      expect(steps[at('work_tailor_00')]?.firstRank).toBe(true);
     }
   });
 

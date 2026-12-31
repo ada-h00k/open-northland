@@ -27,7 +27,6 @@ import { isTravelling } from '../../../movement/nav-state.js';
 import { houseNationOf, shelterCapacityOf } from '../../../readviews/index.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import { seatBarracksOf } from '../../base.js';
-import { computerProfileOf } from '../../difficulty.js';
 import { believedBuildings } from '../../knowledge/intel/index.js';
 import type { RaidCadence } from '../../strategy/military.js';
 import { seatNationLean } from '../../strategy/nation-lean.js';
@@ -35,7 +34,6 @@ import { GATHER_TOWN_CLEARANCE_HEX } from '../march/route.js';
 import { lightlyRaided } from '../raid-hold.js';
 import { bandPoints, gatheredAt, homeOf, isAlive, leadNode, readyAtHome, walkTo } from './band.js';
 import { enter, NEVER_READY, type OperationEnv, type OperationHandler } from './lifecycle.js';
-import { openPlainRaid, stepPlainRaid } from './plain-raid.js';
 import {
   chooseRaiders,
   endPassiveStance,
@@ -68,11 +66,10 @@ import {
   raidSight,
 } from './raid-target.js';
 
-// The hard seat's raid (owner ruling), the lower levels' being `plain-raid.ts`: it puts an enemy town under
-// pressure, and a kill is a bonus. A small band of quick men swings out to the side of the base clear of its
-// bows, shows itself where the alarm stops the most people or falls on one worker or lone soldier together, and
-// runs before the answer reaches it, towards the seat's own men. A band that is still whole comes back at the
-// town from elsewhere. Every figure below is authored.
+// The raid (owner ruling): it puts an enemy town under pressure, and a kill is a bonus. A small band of quick men
+// swings out to the side of the base clear of its bows, shows itself where the alarm stops the most people or
+// falls on one worker or lone soldier together, and runs before the answer reaches it, towards the seat's own
+// men. A band that is still whole comes back at the town from elsewhere. Every figure below is authored.
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -507,11 +504,11 @@ function step(env: OperationEnv, op: RaidOperation): readonly PlayerCommand[] {
 }
 
 /**
- * A new raid when the seat may send one ({@link mayRaid}) and its peace is over: up to {@link RAID_BAND_MEN}
- * men ({@link bandOf}), at the best target with a clear way to it ({@link pickRaidTarget}), looked for on
- * every {@link RAID_LOOK_EVERY_DECISIONS}th decision. A hard seat's sets out with its wave when one marches
- * soon enough. It gathers where its middle man stands. None with fewer than {@link RAID_MIN_MEN} to spare,
- * nothing worth striking or no way to it.
+ * A new raid when the seat may send one ({@link mayRaid}) and its peace is over: up to {@link RAID_BAND_MEN} men
+ * ({@link bandOf}), at the best target with a clear way to it ({@link pickRaidTarget}), looked for on every
+ * {@link RAID_LOOK_EVERY_DECISIONS}th decision. It sets out with the seat's wave when one marches soon enough. It
+ * gathers where its middle man stands. None with fewer than {@link RAID_MIN_MEN} to spare, nothing worth striking or
+ * no way to it.
  */
 function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const { world, ctx, terrain, seat } = env;
@@ -623,10 +620,9 @@ function drawRaidDelay(roll: Rng, { delayMinTicks, delayMaxTicks }: RaidCadence)
   return delayMinTicks + roll.int(delayMaxTicks - delayMinTicks + 1);
 }
 
-/** The seat's wait for its next raid: its plan's draw, on hard at its nation's share. */
+/** The seat's wait for its next raid: its cadence's draw, at its nation's share. */
 function drawRaidWait({ world, ctx, seat, orders }: OperationEnv, roll: Rng): number {
   const wait = drawRaidDelay(roll, orders.raidCadence);
-  if (!computerProfileOf(world, seat).flankRaids) return wait;
   return Math.floor((wait * seatNationLean(world, ctx, seat).raidWaitPct) / PERCENT);
 }
 
@@ -640,16 +636,11 @@ function firstRaidAt(env: OperationEnv): number | null {
   return ctx.tick + drawRaidWait(env, roll);
 }
 
-/** The raid of either kind of level: this file's for a seat that sends flank raids, else the plain one. */
 export const raidHandler: OperationHandler<RaidOperation> = {
   phase: 'beforeCampaign',
   cooldownTicks: (env) => drawRaidWait(env, raidRoll(env.ctx, env.seat)),
   firstReadyAt: firstRaidAt,
-  step: (env, op) => (sendsFlanks(env) ? step : stepPlainRaid)(env, op),
+  step,
   release: endPassiveStance,
-  open: (env, free, id) => (sendsFlanks(env) ? open : openPlainRaid)(env, free, id),
+  open,
 };
-
-function sendsFlanks({ world, seat }: OperationEnv): boolean {
-  return computerProfileOf(world, seat).flankRaids;
-}

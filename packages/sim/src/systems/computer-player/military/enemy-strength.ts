@@ -16,7 +16,7 @@ import { isManningPost } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { fogHides, playerSeesNode } from '../../vision/gates.js';
-import { computerProfileOf } from '../difficulty.js';
+import { computerProfileOf, shareOf } from '../difficulty.js';
 import { minutesToTicks } from '../game-phase.js';
 import {
   believedEnemyBuildings,
@@ -109,17 +109,18 @@ const MEN_PER_TEN_MINUTES = 12;
 const MOST_ARMY_PCT = 50;
 const PERCENT = 100;
 
-/** The army a town has by now, with as many people as the seat's own at most, at the worth of the seat's own men.
- *  Null while nobody attacks yet, for a seat with no army to measure a man by, and on a level that does not
- *  `reckonsUnseen`. Costs the seat's fighters. */
+/** The army a town has by now, with as many people as the seat's own at most, at the worth of the seat's own men,
+ *  less what the seat's level makes light of (`watch.unseenShare`, `../difficulty.ts`). Null while nobody attacks
+ *  yet and for a seat with no army to measure a man by. Costs the seat's fighters. */
 function armyOfAge(world: World, ctx: SystemContext, seat: number): ArmyPoints | null {
   const sincePeace = ctx.tick - peaceDeadlineTick(world, seat);
-  if (sincePeace < 0 || !fogHides(ctx.fog) || !computerProfileOf(world, seat).army.reckonsUnseen) return null;
+  if (sincePeace < 0 || !fogHides(ctx.fog)) return null;
   const own = ownArmyPoints(world, ctx, seat);
   if (own.men === 0) return null;
   const grown = MEN_AT_PEACE_END + Math.floor((MEN_PER_TEN_MINUTES * sincePeace) / minutesToTicks(10));
   const civilians = everySettlerOf(world, seat).length - own.men;
-  const men = Math.min(grown, Math.floor((civilians * MOST_ARMY_PCT) / PERCENT));
+  const { unseenShare } = computerProfileOf(world, seat).watch;
+  const men = shareOf(Math.min(grown, Math.floor((civilians * MOST_ARMY_PCT) / PERCENT)), unseenShare);
   return { men, points: Math.floor((men * own.points) / own.men) };
 }
 

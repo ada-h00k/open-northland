@@ -4,7 +4,6 @@ import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { isTowerBuilding } from '../../../readviews/index.js';
 import { isServedConstructionSite } from '../../../settlers/targets/index.js';
-import { computerProfileOf } from '../../difficulty.js';
 import { peaceDeadlineTick } from '../../military/deadline.js';
 import { towersWanted } from './tower-defence.js';
 
@@ -13,7 +12,7 @@ import { towersWanted } from './tower-defence.js';
  *  that ten loads finish in five minutes stood unbuilt for half an hour with its stone in store (measured). */
 const FOCUS_TOWERS_UNDER_PEACE = 1;
 
-/** The tower site of a hard seat's among `owned` that all its builders go to, or null: a tower shut while it rises
+/** The tower site among a seat's `owned` buildings that all its builders go to, or null: a tower shut while it rises
  *  to its next tier, else the first open site while fewer stand than the seat needs soon. */
 export function towerFocusSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
   let site: Entity | null = null;
@@ -27,7 +26,7 @@ export function towerFocusSite(world: World, ctx: SystemContext, owned: readonly
   }
   const first = shut ?? site;
   const player = first === null ? undefined : ownerOf(world, first);
-  if (player === undefined || !computerProfileOf(world, player).guardsRoads) return null;
+  if (player === undefined) return null;
   if (shut !== null) return shut;
   if (standing < FOCUS_TOWERS_UNDER_PEACE) return site;
   if (ctx.tick < peaceDeadlineTick(world, player)) return null;

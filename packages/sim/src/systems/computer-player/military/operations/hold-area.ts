@@ -12,10 +12,9 @@ import type { World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import { NO_COMPONENT, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import { holdAreaOf, onFortGround } from '../../../ai-shared/hold-ground.js';
-import { everySettlerOf } from '../../../ai-shared/home-roster.js';
 import { TOWER_POST_STRENGTH } from '../../../ai-shared/military/census.js';
 import type { SystemContext } from '../../../context.js';
-import { fogHides, playerSeesNode } from '../../../vision/gates.js';
+import { fogHides } from '../../../vision/gates.js';
 import {
   believedFighterPoints,
   believedTowerPosts,
@@ -23,7 +22,7 @@ import {
 } from '../../knowledge/intel/index.js';
 import type { IntentArea } from '../../knowledge/map-intent/index.js';
 import { believedDefendingPoints, knownDefendingPoints } from '../enemy-strength.js';
-import { nodeOfEntity, visibleEnemyFighters, visibleFriendFighters } from './raid-target.js';
+import { visibleEnemyFighters, visibleFriendFighters } from './raid-target.js';
 
 // What a hold reads about its area: which area the map rewards the seat for holding, the reachable spot in
 // it, and the strength the seat believes holds it, from its own sight and memory only.
@@ -100,38 +99,6 @@ export function believedAreaDefence(
       sides.count(b.owner, b.postedPoints * TOWER_POST_STRENGTH);
   }
   return sides.strongest();
-}
-
-/**
- * The points a seat below hard believes hold `area`: every enemy fighter it sees within
- * {@link HOLD_WATCH_MARGIN_POINTS} of it added up, and for a guardian of the area his whole army as the seat
- * believes it. It reckons with nobody it sees no more. Costs the enemies' fighters.
- */
-export function sightedAreaDefence(world: World, ctx: SystemContext, seat: number, area: IntentArea): number {
-  const guardians = areaGuardians(world, area);
-  let points = 0;
-  for (const guardian of guardians)
-    if (guardian !== seat && diplomacyStance(world, seat, guardian) === 'enemy')
-      points += believedDefendingPoints(world, ctx, seat, guardian, 0);
-  const watched = { point: area.point, range: area.range + HOLD_WATCH_MARGIN_POINTS };
-  for (const [owner, seen] of pointsSeen(world, ctx, seat, watched))
-    if (!guardians.has(owner)) points += seen;
-  return points;
-}
-
-/** Whether a friend of `seat` holds `area` as far as the seat sees: one of his people inside it and no
- *  enemy fighter. Relations are read live. Costs the friends' people and the enemies' fighters. */
-export function friendHoldsArea(world: World, ctx: SystemContext, seat: number, area: IntentArea): boolean {
-  if (pointsSeen(world, ctx, seat, area).size > 0) return false;
-  for (let other = 0; other < MAX_PLAYERS; other++) {
-    if (other === seat || diplomacyStance(world, seat, other) !== 'friend') continue;
-    const inside = everySettlerOf(world, other).some((e) => {
-      const at = nodeOfEntity(world, e);
-      return at !== null && insideArea(area, at) && playerSeesNode(ctx.fog, seat, at.hx, at.hy);
-    });
-    if (inside) return true;
-  }
-  return false;
 }
 
 /** The points of the strongest side `seat` sees standing in `area`, allies counted together. */

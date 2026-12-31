@@ -1,6 +1,5 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import type { ComputerDifficulty } from '../../../../../src/components/index.js';
 import { Simulation, type TerrainMap } from '../../../../../src/index.js';
 import { ROADS_SURVEYED_TICKS } from '../../../../../src/systems/ai-shared/military/approach/enemy-roads.js';
 import { anchorNodeOf } from '../../../../../src/systems/ai-shared/node-geometry.js';
@@ -42,12 +41,7 @@ function walled(column: number, gaps: readonly (readonly [number, number])[]): T
 }
 
 /** The seat at `home`, one enemy headquarters per point of `enemies`. */
-function settled(
-  map: TerrainMap,
-  enemies: readonly Point[],
-  difficulty: ComputerDifficulty,
-  home: Point = HOME,
-): Simulation {
+function settled(map: TerrainMap, enemies: readonly Point[], home: Point = HOME): Simulation {
   const sim = new Simulation({ seed: 1, content: aiContent(), map });
   [home, ...enemies].forEach((at, i) => {
     sim.enqueueSetup({ kind: 'setPlayerPlacementTribes', player: SEAT + i, tribes: [VIKING] });
@@ -58,7 +52,7 @@ function settled(
       owner: SEAT + i,
     });
   });
-  makeAiSeat(sim, SEAT, undefined, difficulty);
+  makeAiSeat(sim, SEAT);
   sim.step();
   return sim;
 }
@@ -70,7 +64,7 @@ function ways(
   home?: Point,
   missions?: MissionScript,
 ): WaysIn | null {
-  const sim = settled(map, enemies, 'hard', home);
+  const sim = settled(map, enemies, home);
   const surveyed = ctxOf(sim, ROADS_SURVEYED_TICKS);
   const ctx = missions === undefined ? surveyed : { ...surveyed, missions };
   const base = seatBaseOf(sim.world, ctx, SEAT);
@@ -111,16 +105,12 @@ describe('ways in', () => {
     expect(straight?.entries.every((entry) => entry.node.hy < HOME.y)).toBe(true);
   });
 
-  it('sets the towers of a hard seat, and leaves those of a medium one on the straight line', () => {
-    const planned = (difficulty: ComputerDifficulty) => {
-      const sim = settled(walled(80, [[60, 74]]), [{ x: 170, y: 100 }], difficulty);
-      const coverage = { building: 'tower_01', wants: { village: 1, front: 1 } };
-      const ctx = ctxOf(sim, ROADS_SURVEYED_TICKS);
-      return towerPlan(sim.world, ctx, SEAT, ownedBuildings(sim.world, SEAT), coverage);
-    };
-    expect(planned('hard')?.ways?.entries.length).toBeGreaterThan(0);
-    expect(planned('medium')?.front.length).toBeGreaterThan(0);
-    expect(planned('medium')?.ways).toBeNull();
+  it('sets the towers of the seat', () => {
+    const sim = settled(walled(80, [[60, 74]]), [{ x: 170, y: 100 }]);
+    const coverage = { building: 'tower_01', wants: { village: 1, front: 1 } };
+    const ctx = ctxOf(sim, ROADS_SURVEYED_TICKS);
+    const planned = towerPlan(sim.world, ctx, SEAT, ownedBuildings(sim.world, SEAT), coverage);
+    expect(planned?.ways?.entries.length).toBeGreaterThan(0);
   });
 
   it('knows no way in while water parts the seat from its enemy', () => {

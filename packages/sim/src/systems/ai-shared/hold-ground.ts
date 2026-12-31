@@ -7,7 +7,6 @@ import {
 } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../nav/halfcell.js';
-import { holdsAboveAll } from '../computer-player/ground-play.js';
 import {
   type IntentArea,
   type Objective,
@@ -32,12 +31,9 @@ type HoldObjective = Extract<Objective, { kind: 'holdArea' }>;
 
 /** The area `seat` plays for: its first win objective, in mission order, that asks its own men to stand in
  *  an area, else the first another seat still in the match is paid for again and again, which it must not
- *  leave to him; null on a map that asks nobody. A computer seat knows the whole script (owner ruling). A
- *  seat below hard, which does not play such an area above all, leaves another's to him and misses an area
- *  whose stay must be unbroken. */
+ *  leave to him; null on a map that asks nobody. A computer seat knows the whole script (owner ruling). */
 export function holdAreaOf(world: World, ctx: SystemContext, seat: number): IntentArea | null {
   const own = wonByHolding(ctx, seat);
-  if (!holdsAboveAll(world, seat)) return own?.reward?.unbroken === true ? null : (own?.area ?? null);
   if (own !== null) return own.area;
   for (const [other, { area, reward }] of holdObjectives(ctx)) {
     if (reward !== null && playsOn(world, other)) return area;
@@ -120,10 +116,10 @@ function isFort(world: World, ctx: SystemContext, area: IntentArea, e: Entity): 
   return buildingCombatClass(ctx, world.get(e, Building).buildingType) === 'tower';
 }
 
-/** The area whose ground a computer seat raises forts on; null for a seat no computer player runs, one below
- *  hard, which raises none, and one that starts there, whose buildings on it are its settlement. */
+/** The area whose ground a computer seat raises forts on; null for a seat no computer player runs and one that
+ *  starts there, whose buildings on it are its settlement. */
 function fortAreaOf(world: World, ctx: SystemContext, seat: number): IntentArea | null {
-  if (!computerControllerRuns(world, seat) || !holdsAboveAll(world, seat)) return null;
+  if (!computerControllerRuns(world, seat)) return null;
   const area = holdAreaOf(world, ctx, seat);
   const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
   return area === null || (start !== undefined && onFortGround(area, start)) ? null : area;

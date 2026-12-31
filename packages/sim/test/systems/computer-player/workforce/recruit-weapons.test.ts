@@ -4,7 +4,6 @@ import { Equipment } from '../../../../src/components/index.js';
 import { ZERO } from '../../../../src/core/fixed.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import type { Simulation } from '../../../../src/index.js';
-import { AI_PROFILES } from '../../../../src/systems/computer-player/difficulty.js';
 import {
   SHOP_INPUT_RESERVE,
   WEAPON_ORDER_STOCK_MARGIN,
@@ -84,7 +83,6 @@ describe('the sword a recruit of a viking seat shops for first', () => {
       sim.world,
       { ...ctxOf(sim, sim.tick), content: sim.content },
       SEAT,
-      AI_PROFILES.hard,
       { units: (good) => stock.get(good) ?? 0 },
       () => new Set(taken),
       () => field,

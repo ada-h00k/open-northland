@@ -48,7 +48,8 @@ import {
 } from '../../../../../src/systems/ai-shared/hold-ground.js';
 import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.js';
 import { garrisonSlots } from '../../../../../src/systems/ai-shared/military/defence/posts.js';
-import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
+import { AI_PROFILES, shareOf } from '../../../../../src/systems/computer-player/difficulty.js';
+import { minutesToTicks } from '../../../../../src/systems/computer-player/game-phase.js';
 import { militaryModule, selectPosture } from '../../../../../src/systems/computer-player/index.js';
 import { ASSUMED_PEACE_TICKS } from '../../../../../src/systems/computer-player/military/deadline.js';
 import { stayingGuardians } from '../../../../../src/systems/computer-player/military/operations/hold-area.js';
@@ -58,6 +59,7 @@ import {
   HOLD_MARCH_TIMEOUT_TICKS,
 } from '../../../../../src/systems/computer-player/military/operations/hold-band.js';
 import { papersKeptForHold } from '../../../../../src/systems/computer-player/military/operations/hold-fort.js';
+import { ARMY_CAP_SOLDIERS } from '../../../../../src/systems/computer-player/military/plan.js';
 import type { SystemContext } from '../../../../../src/systems/index.js';
 import { type MissionScript, SUCCESSFUL_IF } from '../../../../../src/systems/missions/index.js';
 import { MILITARY_MODE } from '../../../../../src/systems/readviews/index.js';
@@ -178,7 +180,7 @@ function holdPosture(
   const inputs = {
     ownPoints: 0,
     ownMen: 0,
-    fullArmy: null,
+    fullArmy: ARMY_CAP_SOLDIERS,
     targetOwner: null,
     targetOverSea: false,
     targetPoints: null,
@@ -186,7 +188,7 @@ function holdPosture(
     threatInTicks: null,
     underAttack: false,
     raidTargetKnown: false,
-    holdAim: difficulty === 'hard' ? ('aboveAll' as const) : ('whenSafe' as const),
+    holdAimed: true,
     bides: false,
   };
   const chosen = selectPosture(plan, inputs, null);
@@ -420,20 +422,27 @@ describe('hold operations', () => {
     expect(commands).toContainEqual({ kind: 'setStance', entity: taken, mode: MILITARY_MODE.ATTACK });
   });
 
-  it('below hard walks straight in from the door and leaves an area only others are paid for alone', () => {
-    const { sim } = holdWorld(undefined, 'medium');
-    const look = lookFrom(AI_PROFILES.medium.army.firstWaveFromTick);
-    decide(sim, look);
-    const commands = decide(sim, look + DECISION);
-    const { state, hold, members } = onlyHold(sim);
-    expect(state).toBe('moving');
-    expect(hold?.post).toEqual(CENTRE);
-    for (const entity of members)
-      expect(commands).toContainEqual({ kind: 'attackMoveUnit', entity, x: CENTRE.hx, y: CENTRE.hy });
-
-    expect(holdAreaOf(sim.world, ctxOf(sim, look), FRIEND)).not.toBeNull();
-    mapAiSeat(sim, FRIEND, 'medium');
-    expect(holdAreaOf(sim.world, ctxOf(sim, look), FRIEND)).toBeNull();
+  it('goes later on a lower level, and leaves part of the army at home whatever it finds there', () => {
+    const sentBy = (difficulty: ComputerDifficulty) => {
+      const { groundDelayTicks, ordersEveryDecisions, strikeShare } = AI_PROFILES[difficulty].army;
+      const { sim } = holdWorld(undefined, difficulty);
+      let tick = LOOK;
+      while (holds(sim).length === 0) {
+        decide(sim, tick);
+        tick += DECISION;
+      }
+      expect(tick).toBeGreaterThanOrEqual(ASSUMED_PEACE_TICKS + groundDelayTicks - minutesToTicks(4));
+      // A guard so strong that the band asks for everybody.
+      band(sim, 2 * ARMY, { x: CENTRE.hx, y: CENTRE.hy }, FOE);
+      for (let i = 0; i < 4 * ordersEveryDecisions; i++) decide(sim, tick + i * DECISION);
+      return { from: tick, men: onlyHold(sim).members.length, most: shareOf(ARMY, strikeShare) };
+    };
+    const [hard, medium, easy] = (['hard', 'medium', 'easy'] as const).map(sentBy);
+    expect(medium?.from).toBeGreaterThan(hard?.from ?? 0);
+    expect(easy?.from).toBeGreaterThan(medium?.from ?? 0);
+    expect(medium?.men).toBeLessThanOrEqual(medium?.most ?? 0);
+    expect(easy?.men).toBeLessThanOrEqual(easy?.most ?? 0);
+    expect(easy?.men).toBeLessThan(medium?.men ?? 0);
   });
 
   it('keeps a hold under way through a save', () => {

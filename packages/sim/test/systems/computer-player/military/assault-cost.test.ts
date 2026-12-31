@@ -5,7 +5,6 @@ import {
   type TownDefence,
 } from '../../../../src/systems/computer-player/military/assault-cost.js';
 
-const PARITY = { num: 1, den: 1 };
 const TARGET = { hx: 50, hy: 50 };
 /** A draw between equals, in permille. */
 const DRAW = 1000;
@@ -21,8 +20,7 @@ const cost = (
   force: AssaultForce,
   fieldPoints: number,
   strongholds: TownDefence['strongholds'] = [],
-  edge = PARITY,
-): number => assaultCost(force, fieldPoints, strongholds, TARGET, edge);
+): number => assaultCost(force, fieldPoints, strongholds, TARGET);
 
 describe('computer assault - what it costs', () => {
   it('is nothing for an undefended target and a draw against a field army of equal points', () => {
@@ -57,8 +55,7 @@ describe('computer assault - what it costs', () => {
     expect(cost(men(40), 2000, held)).toBeGreaterThan(cost(men(40), 2000) + cost(men(40), 0, held));
   });
 
-  it("scales the field army by the plan's edge, and is out of the question for nobody at all", () => {
-    expect(cost(men(10), 1000, [], { num: 1, den: 2 })).toBe(DRAW / 4);
+  it('is out of the question for nobody at all', () => {
     expect(cost(men(0), 0)).toBe(Number.POSITIVE_INFINITY);
   });
 });

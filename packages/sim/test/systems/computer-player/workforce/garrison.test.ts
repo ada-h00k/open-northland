@@ -89,7 +89,7 @@ describe('the army floor before its lead', () => {
 
   function claimed(sim: Simulation, ctx: SystemContext): number {
     const men = ownedSettlers(sim.world, SEAT);
-    const arms = garrisonArms(sim.world, ctx, SEAT, AI_PROFILES.hard);
+    const arms = garrisonArms(sim.world, ctx, SEAT);
     return claimArmyFloor(sim.world, ctx, SEAT, new SpareForce(men), arms, AI_PROFILES.hard).men.length;
   }
 
@@ -128,19 +128,17 @@ describe('the draft of a seat with no weapon and no shop to make one', () => {
   });
 });
 
-it('takes men off their posts until the peace ends, then only against a raid; a lower level always', () => {
+it('takes men off their posts until the peace ends, then only against a raid', () => {
   const PEACE_UNTIL = 100;
   const sim = aiSim();
   placeHq(sim);
   sim.enqueueSetup({ kind: 'setPeaceTime', untilTick: PEACE_UNTIL, players: [SEAT] });
   makeAiSeat(sim, SEAT);
   sim.step();
-  const calls = (tick: number, profile = AI_PROFILES.hard) =>
-    callsWorkers(sim.world, ctxOf(sim, tick), SEAT, profile);
+  const calls = (tick: number) => callsWorkers(sim.world, ctxOf(sim, tick), SEAT);
   standDefending(sim, ['outmatched']);
   expect(calls(PEACE_UNTIL - 1)).toBe(true);
   expect(calls(PEACE_UNTIL)).toBe(false);
-  expect(calls(PEACE_UNTIL, AI_PROFILES.medium)).toBe(true);
   standDefending(sim, ['underAttack']);
   expect(calls(PEACE_UNTIL)).toBe(true);
 });
@@ -174,7 +172,7 @@ describe('the call-up as the peace ends', () => {
     const ctx = { ...ctxOf(sim, tick), content };
     const reserve = { men: [], builderJob: null };
     const force = new SpareForce(ownedSettlers(sim.world, SEAT));
-    const arms = garrisonArms(sim.world, ctx, SEAT, AI_PROFILES.hard);
+    const arms = garrisonArms(sim.world, ctx, SEAT);
     const { men } = claimArmyCore(sim.world, ctx, SEAT, force, arms, AI_PROFILES.hard, MEN, reserve);
     return { men: men.length, orders: militaryOrdersOf(sim.world, SEAT) };
   }
