@@ -78,7 +78,8 @@ export interface ComputerProfile {
     /** How long past its peace the seat first goes for an area the map is won by holding
      *  (`military/operations/hold.ts`). */
     readonly groundDelayTicks: number;
-    /** The most of its army that is out in a wave or a hold; the rest stays at home. */
+    /** The most of its army that is out in a wave or a hold; the rest stays at home. A landing takes as
+     *  many as its ships seat, whatever part that is. */
     readonly strikeShare: Share;
     /** Owner ruling: only the hard computer raids on its own account (`strategy/military.ts`). */
     readonly raids: RaidHabit;
