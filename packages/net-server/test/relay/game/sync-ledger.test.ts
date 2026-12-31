@@ -168,3 +168,12 @@ it('compares observers against players without giving observers majority votes',
   expect(verdict?.reference.token).toBe('player');
   expect(verdict?.outOfSync.map((entry) => entry.token)).toEqual(['observer-a', 'observer-b']);
 });
+
+it('measures no player against a tick only observers reported', () => {
+  const ledger = new SyncLedger();
+  const synced = new Set(['player', 'observer']);
+  ledger.report(1, { ...report('observer', 0, 2), observer: true });
+  expect(ledger.settle(1, synced, true)).toEqual([]);
+  expect(ledger.report(1, report('player', 10, 1))).toBeNull();
+  expect(ledger.settle(1, synced, true)).toEqual([]);
+});

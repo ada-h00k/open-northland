@@ -608,7 +608,7 @@ export class Game {
     }
     this.resync.release(furthestBehind);
     if (passed === Number.POSITIVE_INFINITY) return;
-    for (const verdict of this.ledger.settle(passed, synced)) this.apply(verdict, now);
+    for (const verdict of this.ledger.settle(passed, synced, hasPlayers)) this.apply(verdict, now);
     this.ledger.pruneBefore(lowest + 1);
   }
 

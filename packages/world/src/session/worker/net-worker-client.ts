@@ -57,7 +57,11 @@ export class RelayClientMirror implements RelayClientView {
   /** By seat, while its member is waited for or the vote on a member who is there is open. Kept here rather than
    *  in a HUD, which a world rebuild replaces: the relay replays the open tallies once to a member whose world
    *  loaded, maybe before the new HUD mounts, and otherwise sends a tally only when it moves. */
-  private readonly tallies = new Map<number, KickTally>();
+  /** By seat, the votes on players who are there and those on players the room waits for: a player who drops
+   *  during the first can come to have both. */
+  private readonly expulsions = new Map<number, KickTally>();
+  private readonly absences = new Map<number, KickTally>();
+  private tallies: ReadonlyMap<number, KickTally> = new Map();
 
   constructor(
     nick: string,
@@ -75,11 +79,14 @@ export class RelayClientMirror implements RelayClientView {
       case 'kickVote': {
         const { player, nick, yes, needed, closesInMs } = message;
         const closesAt = closesInMs === undefined ? null : this.now() + closesInMs;
-        this.tallies.set(player, { player, nick, yes, needed, closesAt });
+        const kind = closesAt === null ? this.absences : this.expulsions;
+        kind.set(player, { player, nick, yes, needed, closesAt });
+        this.mergeTallies();
         break;
       }
       case 'kickVoteClosed':
-        this.tallies.delete(message.player);
+        this.expulsions.delete(message.player);
+        this.mergeTallies();
         break;
       case 'waiting':
       case 'room':
@@ -95,16 +102,27 @@ export class RelayClientMirror implements RelayClientView {
   private dropTallies(): void {
     const waited = new Set(this.state.waitingFor.map((member) => member.nick));
     const seated = new Map(this.state.room?.members.map(({ seat, nick }) => [seat, nick]));
-    for (const [seat, { nick, closesAt }] of this.tallies)
-      if (seated.get(seat) !== nick || (closesAt === null && !waited.has(nick))) this.tallies.delete(seat);
+    for (const [seat, { nick }] of this.expulsions)
+      if (seated.get(seat) !== nick) this.expulsions.delete(seat);
+    for (const [seat, { nick }] of this.absences)
+      if (seated.get(seat) !== nick || !waited.has(nick)) this.absences.delete(seat);
+    this.mergeTallies();
+  }
+
+  private mergeTallies(): void {
+    this.tallies = new Map([...this.absences, ...this.expulsions]);
   }
 
   follow(facts: RelayFacts): void {
     this.facts = facts;
   }
 
-  /** The link dropped: not welcomed until the relay says so again, and out of a lobby room if `left`. */
+  /** The link dropped: not welcomed until the relay says so again, and out of a lobby room if `left`. A vote may
+   *  end meanwhile, and the relay tells of the open ones again. */
   reset(left: boolean): void {
+    this.expulsions.clear();
+    this.absences.clear();
+    this.mergeTallies();
     this.state.linkLost();
     if (left) this.state.apply({ kind: 'left' });
   }
@@ -160,7 +178,7 @@ export class RelayClientMirror implements RelayClientView {
   get waitingFor(): readonly WaitedMember[] {
     return this.state.waitingFor;
   }
-  /** The open votes to kick a member, by seat. */
+  /** The open votes to kick a member, by seat; of two on one player that on a player who is there. */
   get kickTallies(): ReadonlyMap<number, KickTally> {
     return this.tallies;
   }

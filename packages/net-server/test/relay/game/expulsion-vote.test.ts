@@ -6,6 +6,7 @@ import { ackThrough, type MessageStage, type Peer, SETTINGS, stage } from '../..
 
 /** Votes to put out a player who is there, in a running room driven message by message. */
 
+const SECOND_MS = 1000;
 const NICKS = ['Ania', 'Bartek', 'Cezary', 'Dorota', 'Edek', 'Troll'] as const;
 const tokenOf = (i: number): string => `token-${i}-0123456789abcdef`;
 
@@ -181,12 +182,20 @@ describe('a vote to put out a player who is there', () => {
     expect(refusal(s.member(1))).toEqual({ code: 'noVoteToWithdraw', nick: 'Dorota' });
   });
 
-  it('goes on against a player who drops, until the room may vote on the absence instead', () => {
+  it('runs its whole time against a player who drops, also one the room has waited out by then', () => {
     const s = runningRoom(4);
-    expel(s.member(0), 3);
-    s.run(KICK_COUNTDOWN_MS / 2);
     s.drop(s.member(3));
+    s.run(KICK_COUNTDOWN_MS - SECOND_MS);
+    const back = s.introduce(tokenOf(3), 'Dorota');
+    back.send({ kind: 'loaded', tick: back.handle.member?.ackedTick ?? 0, world: 0 });
     s.run(TICK_MS);
+    expel(s.member(0), 3);
+    s.relay.disconnect(back.handle);
+    // Long enough for the absence to be votable: what the player owed before is not forgiven yet.
+    s.run(3 * SECOND_MS);
+    s.member(1).send({ kind: 'kick', player: 3, yes: true });
+    expect(s.creator.last('kickVote')).toMatchObject({ yes: ['Bartek'], needed: 2 });
+    expect(s.creator.of('kickVoteClosed')).toEqual([]);
     expel(s.member(1), 3);
     expect(s.creator.last('kickVote')).toMatchObject({ yes: ['Ania', 'Bartek'], needed: 3 });
     expel(s.member(2), 3);

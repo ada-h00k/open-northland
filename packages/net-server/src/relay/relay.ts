@@ -65,7 +65,7 @@ export interface RelayOptions extends HallOptions {
 }
 
 /** A room with nobody connected is kept this long for reconnects, then dropped. */
-const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000;
+export const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000;
 export const DEFAULT_MAX_ROOMS = 64;
 /** A connection that has not introduced itself by then is closed, so an idle socket holds nothing. */
 export const HELLO_TIMEOUT_MS = 10_000;
@@ -531,13 +531,15 @@ export class Relay {
   private expireEmptyRooms(now: number): void {
     for (const room of this.rooms.values()) {
       this.guarded('expiry fault', { room: room.id }, () => {
-        if (room.connectedCount > 0) {
+        if (!room.isDeserted) {
           this.emptySince.delete(room);
           return;
         }
         const since = this.emptySince.get(room) ?? now;
         this.emptySince.set(room, since);
-        if (now - since >= EMPTY_ROOM_TTL_MS) this.dropRoom(room, undefined, { expired: true });
+        if (now - since < EMPTY_ROOM_TTL_MS) return;
+        const isWatched = room.connectedCount > 0;
+        this.dropRoom(room, isWatched ? { code: 'matchRoomClosed' } : undefined, { expired: true });
       });
     }
   }

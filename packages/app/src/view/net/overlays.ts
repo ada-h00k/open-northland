@@ -45,9 +45,10 @@ export interface NetOverlays {
 
 /** What a relayed game shows beside the network window, all read off the one panel model: the chat
  *  log above the navigation beam, the status line beside the top-right bar, the ballot of a vote on a player
- *  who is there, and the speed segments at the room's running speed. A hold (the relay's wait list, `clock.held`) opens the window by itself
- *  and its end closes it again, unless the player took the window over meanwhile. A hold that starts
- *  while the player types a chat line opens the window once the line is sent or dropped. */
+ *  who is there, and the speed segments at the room's running speed. A hold (the relay's wait list,
+ *  `clock.held`) opens the window by itself and its end closes it again, unless the player took the window over
+ *  meanwhile. A hold that starts while the player types a chat line opens the window once the line is sent or
+ *  dropped. */
 export function mountNetOverlays(deps: NetOverlaysDeps): NetOverlays {
   const { source } = deps;
   const chat = mountChatPanel({

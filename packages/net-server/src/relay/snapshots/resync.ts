@@ -357,14 +357,15 @@ export class Resync {
     this.deliver(donor, { kind: 'snapshotRequest' });
   }
 
-  /** While any seated player remains, only seated players donate. */
-  private donors(now: number): Member[] {
+  /** Whose worlds others may go on from: while any seated player remains, only seated players'. */
+  private sources(): Member[] {
     const members = [...this.members.values()];
-    const hasPlayers = members.some((member) => member.seat !== null);
-    return members.filter(
-      (member) =>
-        canDonate(member, now) && !this.returns?.wantsCopy(member) && (!hasPlayers || member.seat !== null),
-    );
+    const players = members.filter((member) => member.seat !== null);
+    return players.length > 0 ? players : members;
+  }
+
+  private donors(now: number): Member[] {
+    return this.sources().filter((member) => canDonate(member, now) && !this.returns?.wantsCopy(member));
   }
 
   /** A returning member that waited a retry window for a fresh snapshot, none of it arriving yet, or has
@@ -401,8 +402,7 @@ export class Resync {
   }
 
   private anySynced(): boolean {
-    for (const member of this.members.values()) if (isSynced(member)) return true;
-    return false;
+    return this.sources().some(isSynced);
   }
 
   private resetRequests(): void {

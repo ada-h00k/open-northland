@@ -330,8 +330,9 @@ export class RankedReferee implements Referee {
       matchId: this.matchId,
     } as const;
     this.broadcast(decided);
-    const observers = [...this.table.members.values()].filter(({ seat }) => seat === null);
-    this.decided({ players: this.players, observers: observers.map(({ token }) => token), verdict: decided });
+    const isPlayer = (token: string): boolean => this.players.some((player) => player.token === token);
+    const observers = [...this.table.members.keys()].filter((token) => !isPlayer(token));
+    this.decided({ players: this.players, observers, verdict: decided });
   }
 
   private handOver({ winner, reason, result, review }: Verdict): void {

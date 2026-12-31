@@ -361,7 +361,7 @@ reports and drops the choices no longer offered. While ranked games are closed n
 
 A new room lets nobody watch. Its creator gives up to `MAX_RANKED_OBSERVERS` slots, which asks both players for
 their readiness anew: whoever is ready has agreed to be watched. `joinRoom { roomId, password?, observe: true }`
-takes a slot of an open room, or is refused with `noObserverSlot`. It needs no ranked ticket but an account
+takes a slot of a room whose match has not started, or is refused with `noObserverSlot`. It needs no ranked ticket but an account
 (`ticketRequired`), and an account that plays or already watches in the room is refused (`accountInRoom`). The
 members who are none of the view's `players` watch. A creator who takes slots back puts the latest observers out
 (`error` with `noObserverSlot`, then `left`).
@@ -374,6 +374,8 @@ player should not know. What the relay sees to is that observers cost the player
   files, is put out with `incompatible` and the match starts.
 - The clock waits for no observer, and an observer's world decides nothing: not the tick the match starts from, no
   comparison of digests and no result.
+- An observer keeps no match going whose players are both gone: the room ends `EMPTY_ROOM_TTL_MS` after the last
+  of them, as it does with nobody connected, and tells the observer `matchRoomClosed`.
 - No player's client is asked for a snapshot because of an observer. One that comes back takes the cached
   snapshot or builds its own world, and one that diverged waits for the next refresh.
 - From the start until the match is decided, an observer's chat reaches the other observers alone. The players do
@@ -815,8 +817,8 @@ absence that crossed the player's return, which opens nothing.
   announced as `kickVoteClosed { player, nick }`.
 - Whoever opened one opens another only `EXPULSION_REST_MS` later (`voteTooSoon`), unless it passed.
 - None opens before the clock runs or on a member the room waits for: `expel` is then read as a yes to the
-  absence. A vote already open goes on when its target drops, and ends once the target's countdown has run out,
-  where fewer yeses do.
+  absence. A vote already open runs its whole time whatever its target does, so nobody escapes one by dropping
+  out. Clients show it before a vote on the absence of the same player.
 - A passed vote takes the seat as above, with the cause `vote`. A [ranked room](#what-a-ranked-room-refuses) has
   neither vote.
 
@@ -1314,7 +1316,7 @@ Each value verified against its constant; the owning package is in brackets.
 | `MATCH_ORDER_BYTES`, `MATCH_ORDER_BYTES_PER_SECOND`, `LEAST_RECORDED_PART` [server] | 24 MiB, 512 B, 1/4 | The same over the match, as recorded; the least part of its JSON an order counts for. |
 | `CHAT_LINES_AT_ONCE`, `CHAT_LINE_REFILL_MS`, `CHAT_BYTES_AT_ONCE`, `CHAT_BYTES_PER_SECOND` [server] | 10, 2 s, 8 KiB, 128 B | Chat of one ranked player. |
 | `MAX_HISTORY_BYTES`, `MAX_HISTORY_AGE_MS` [server] | 16 MiB, 10 min | Retained replay history; a refresh is asked at half of either. |
-| `EMPTY_ROOM_TTL_MS` [server] | 10 min | A started room with nobody connected and no retained frame. |
+| `EMPTY_ROOM_TTL_MS` [server] | 10 min | A started room with nobody connected and no retained frame, or a ranked match with only observers connected. |
 | `MAX_UNIT_ORDER_MEMBERS` [sim] | 4096 | Unique members in one army gesture. |
 | `HELLO_TIMEOUT_MS`, `SILENT_SOCKET_MS` [server] | 10 s, 30 s | Connection without `hello`; socket with no incoming transport data. |
 | `SILENT_AFTER_MS` [server] | 4 s | Nothing heard before a member is `silent`. |

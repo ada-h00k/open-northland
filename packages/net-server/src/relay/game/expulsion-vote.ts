@@ -70,7 +70,7 @@ export class ExpulsionVotes {
     readonly passed: PassedKick | null;
   } {
     const enough = canExpel(seatedCount(members));
-    const ended = this.endWhere(members, (_token, { voters }) => !enough || voters.size === 0);
+    const ended = this.endWhere(members, ({ voters }) => !enough || voters.size === 0);
     const tallies = this.tallies(members, now);
     const passed = tallies.find(passes);
     if (passed === undefined) return { tallies, ended, passed: null };
@@ -80,9 +80,9 @@ export class ExpulsionVotes {
     return { tallies, ended, passed: { target, player: passed.player } };
   }
 
-  /** End the votes whose time is up by `now`, and those on a player `givesWay` names. */
-  end(members: Members, now: number, givesWay: (token: string) => boolean): readonly EndedVote[] {
-    return this.endWhere(members, (token, { closesAt }) => now >= closesAt || givesWay(token));
+  /** End the votes whose time is up by `now`. Nothing the target does ends one, dropping out included. */
+  end(members: Members, now: number): readonly EndedVote[] {
+    return this.endWhere(members, ({ closesAt }) => now >= closesAt);
   }
 
   /** Every open vote, for a member that missed the broadcasts. */
@@ -106,13 +106,10 @@ export class ExpulsionVotes {
     if (vote !== undefined) this.rests.delete(vote.opener);
   }
 
-  private endWhere(
-    members: Members,
-    which: (token: string, vote: OpenVote) => boolean,
-  ): readonly EndedVote[] {
+  private endWhere(members: Members, which: (vote: OpenVote) => boolean): readonly EndedVote[] {
     const ended: EndedVote[] = [];
     for (const [token, vote] of this.votes) {
-      if (!which(token, vote)) continue;
+      if (!which(vote)) continue;
       this.votes.delete(token);
       const target = members.get(token);
       if (target !== undefined && target.seat !== null) ended.push(endedOn(target));

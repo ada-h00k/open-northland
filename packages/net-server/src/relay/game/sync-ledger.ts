@@ -61,9 +61,10 @@ export class SyncLedger {
   /**
    * Settle every held tick up to `passed`, the last tick every client in sync has acknowledged or
    * been moved past, from the reports of `synced` alone; a tick none of them reported is dropped.
-   * A minority at an earlier tick cannot influence later verdicts in the same batch.
+   * A minority at an earlier tick cannot influence later verdicts in the same batch. With `hasPlayers` a tick
+   * only observers reported is dropped as well, so no player is ever measured against one.
    */
-  settle(passed: number, synced: ReadonlySet<string>): Verdict[] {
+  settle(passed: number, synced: ReadonlySet<string>, hasPlayers = false): Verdict[] {
     const verdicts: Verdict[] = [];
     const eligible = new Set(synced);
     for (; this.head < this.order.length; this.head++) {
@@ -71,7 +72,7 @@ export class SyncLedger {
       if (tick === undefined || tick > passed) break;
       const reports = (this.pending.get(tick) ?? []).filter((report) => eligible.has(report.token));
       this.pending.delete(tick);
-      if (reports.length === 0) continue;
+      if (!reports.some(({ observer }) => !hasPlayers || observer !== true)) continue;
       const verdict = judge(tick, reports);
       this.references.set(tick, verdict.reference);
       this.earliestReference = Math.min(this.earliestReference, tick);

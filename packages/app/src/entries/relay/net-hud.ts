@@ -106,6 +106,9 @@ export function mountNetHud(deps: NetHudDeps): NetHud {
           return;
         }
         case 'room':
+          // A vote may have ended while the link was down.
+          for (const seat of votedOn)
+            if (client.kickTallies.get(seat)?.closesAt == null) votedOn.delete(seat);
           announceRoom(message.room);
           return;
         case 'kickVote': {

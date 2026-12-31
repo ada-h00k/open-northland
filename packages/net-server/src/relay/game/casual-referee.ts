@@ -42,10 +42,7 @@ export class CasualReferee implements Referee {
     const told = this.waiting.update(waited, now);
     if (told) this.broadcast(this.waiting.message(now));
     const { members } = this.table;
-    // Once a player who dropped can be voted out for that, fewer yeses do, and the room is asked anew.
-    const isOverdue = (token: string): boolean =>
-      this.waiting.isWaitedFor(token) && this.waiting.voteOpen(token, now);
-    this.tellEnded(this.expulsions.end(members, now, isOverdue));
+    this.tellEnded(this.expulsions.end(members, now));
     for (const tally of this.kickVotes.follow(members, this.waiting)) this.broadcast(tally);
     return { told, held: waited.length > 0 || this.pausedBy !== null };
   }

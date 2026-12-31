@@ -2,7 +2,8 @@ import { RANKED_COUNTDOWN_MS, TICK_MS } from '@open-northland/net-protocol';
 import { describe, expect, it } from 'vitest';
 import { HALL_REFRESH_MS } from '../../../src/relay/hall/board.js';
 import { RANKED_OBSERVER_GRACE_MS } from '../../../src/relay/ranked/lobby.js';
-import { SNAPSHOT_REFRESH_MS } from '../../../src/relay/snapshots/resync.js';
+import { EMPTY_ROOM_TTL_MS } from '../../../src/relay/relay.js';
+import { SNAPSHOT_REFRESH_MS, SNAPSHOT_RETRY_MS } from '../../../src/relay/snapshots/resync.js';
 import { ackThrough, type Peer, stage, TOKEN_A, TOKEN_B, TOKEN_C } from '../../support/message-stage.js';
 import { FakeOfficialHost } from '../../support/official-host.js';
 import { endWorld, play, tickOf } from '../../support/ranked-match.js';
@@ -246,6 +247,57 @@ describe('an observer of a ranked match', () => {
     expect(c.last('blob')).toMatchObject({ tick: copied, bytes: COPY });
   });
 
+  it('does not keep a returning player from the held-back copy, having none to give', () => {
+    const { a, b, c, ...s } = watchedMatch();
+    // Ania owes the first copy, so Bjorn is asked for it.
+    play(s, [a, b, c], SNAPSHOT_REFRESH_MS + SNAPSHOT_RETRY_MS + SECOND_MS);
+    expect(b.of('snapshotRequest')).toHaveLength(1);
+    const copied = tickOf(b);
+    b.send({ kind: 'blob', type: 'snapshot', world: 0, to: null, tick: copied, bytes: COPY });
+    s.advance(TICK_MS * 2);
+    const tick = tickOf(a);
+    const reached = (peer: Peer): number => peer.handle.member?.ackedTick ?? 0;
+    // Bjorn, whose copy it is, turns out to have diverged; Ania has to load anew right then.
+    for (const peer of [a, c]) ackThrough(peer, reached(peer) + 1, tick);
+    ackThrough(b, reached(b) + 1, tick, WRONG_WORD);
+    expect([a.of('desync').length, b.of('desync').length]).toEqual([0, 1]);
+    s.relay.disconnect(a.handle);
+    s.advance(TICK_MS);
+    const back = s.introduce(TOKEN_A, 'Ania');
+    back.send({ kind: 'loaded', tick: null });
+    expect(back.last('blob')).toMatchObject({ tick: copied, bytes: COPY });
+  });
+
+  it('is no measure for a player, not even while both are away', () => {
+    const { a, b, c, ...s } = watchedMatch();
+    s.advance(TICK_MS * 4);
+    const tick = tickOf(a);
+    const reached = a.handle.member?.ackedTick ?? 0;
+    ackThrough(b, (b.handle.member?.ackedTick ?? 0) + 1, tick);
+    ackThrough(c, (c.handle.member?.ackedTick ?? 0) + 1, tick, WRONG_WORD);
+    s.relay.disconnect(b.handle);
+    s.relay.disconnect(a.handle);
+    s.advance(TICK_MS);
+    s.introduce(TOKEN_B, 'Bjorn').send({ kind: 'loaded', tick, world: 0 });
+    const back = s.introduce(TOKEN_A, 'Ania');
+    back.send({ kind: 'loaded', tick: reached, world: 0 });
+    ackThrough(back, reached + 1, tick);
+    expect(back.of('desync')).toEqual([]);
+  });
+
+  it('keeps no paused match from ending once both players are gone for good', () => {
+    const { a, b, c, host, ...s } = watchedMatch();
+    a.send({ kind: 'clock', paused: true });
+    for (const peer of [a, b]) s.relay.disconnect(peer.handle);
+    play(s, [], EMPTY_ROOM_TTL_MS - SECOND_MS, [c]);
+    expect(host.outcomes).toEqual([]);
+    play(s, [], 2 * SECOND_MS, [c]);
+    expect(host.outcomes).toMatchObject([[expect.anything(), { winner: null, reason: 'absent' }]]);
+    expect(c.last('rankedDecided')).toMatchObject({ winner: null });
+    expect(c.last('error')?.reason).toEqual({ code: 'matchRoomClosed' });
+    expect(c.last('left')).toBeDefined();
+  });
+
   it('talks to other observers alone until the match is decided, and never into its recording', () => {
     const room = roomWithSlots(2);
     const { a, b, host, watch } = room;
@@ -271,14 +323,16 @@ describe('an observer of a ranked match', () => {
 
   it('hears how it ended and what it did to the points', () => {
     const { a, b, c, relay, advance, host } = watchedMatch();
-    b.send({ kind: 'resign' });
+    b.send({ kind: 'leaveRoom' });
     advance(TICK_MS);
     const { matchId } = a.last('rankedDecided') ?? { matchId: '' };
-    expect(c.last('rankedDecided')).toMatchObject({ winner: 'Ania', reason: 'resigned' });
+    expect(c.last('rankedDecided')).toMatchObject({ winner: 'Ania', reason: 'left' });
     c.send({ kind: 'leaveRoom' });
     relay.rankedResult(matchId, { state: 'unrated', changes: [] });
     expect(c.last('rankedResult')).toEqual({ kind: 'rankedResult', matchId, state: 'unrated' });
     expect(host.outcomes).toHaveLength(1);
+    // The player who gave up by leaving is told once, as a player.
+    expect(b.of('rankedResult')).toHaveLength(1);
   });
 
   it('does not take the opponent’s place for a player who stays alone', () => {

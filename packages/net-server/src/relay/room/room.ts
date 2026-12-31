@@ -160,6 +160,15 @@ export class Room {
     return count;
   }
 
+  /** Nobody is here for whom the room goes on: those who watch keep no ranked match from ending without its
+   *  players. */
+  get isDeserted(): boolean {
+    const { ranked } = this;
+    for (const member of this.members.values())
+      if (member.connected && (ranked === null || ranked.decided || ranked.isPlayer(member))) return false;
+    return true;
+  }
+
   memberTokens(): readonly string[] {
     return [...this.members.keys()];
   }
