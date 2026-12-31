@@ -1,4 +1,5 @@
 import { BufferImageSource, Rectangle, Texture } from 'pixi.js';
+import { markMagnifiedTexture, markPixelArtSource } from '../pixel-art/registry.js';
 
 /** Frames of one size painted by our own code, side by side in rows, as premultiplied RGBA bytes. */
 export interface SheetPainting {
@@ -9,8 +10,10 @@ export interface SheetPainting {
   /** 1 when absent, as is {@link rows}. */
   readonly columns?: number;
   readonly rows?: number;
-  /** `linear` when absent. */
+  /** `linear` when absent, `nearest` for {@link pixelArt}. */
   readonly scaleMode?: 'linear' | 'nearest';
+  /** Whether the frames are pixel art the world batch magnifies like the atlas sprites. */
+  readonly pixelArt?: boolean;
 }
 
 /**
@@ -38,7 +41,15 @@ export class PaintedSheet {
   }
 
   private build(): void {
-    const { pixels, frameWidth, frameHeight, columns = 1, rows = 1, scaleMode = 'linear' } = this.paint();
+    const {
+      pixels,
+      frameWidth,
+      frameHeight,
+      columns = 1,
+      rows = 1,
+      pixelArt = false,
+      scaleMode = pixelArt ? 'nearest' : 'linear',
+    } = this.paint();
     const source = new BufferImageSource({
       resource: pixels,
       width: frameWidth * columns,
@@ -46,14 +57,14 @@ export class PaintedSheet {
       alphaMode: 'premultiplied-alpha',
       scaleMode,
     });
+    if (pixelArt) markPixelArtSource(source);
     this.source = source;
     for (let row = 0; row < rows; row++)
-      for (let column = 0; column < columns; column++)
-        this.frames.push(
-          new Texture({
-            source,
-            frame: new Rectangle(column * frameWidth, row * frameHeight, frameWidth, frameHeight),
-          }),
-        );
+      for (let column = 0; column < columns; column++) {
+        const frame = new Rectangle(column * frameWidth, row * frameHeight, frameWidth, frameHeight);
+        const texture = new Texture({ source, frame });
+        markMagnifiedTexture(texture); // a no-op unless the sheet is pixel art
+        this.frames.push(texture);
+      }
   }
 }

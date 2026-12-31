@@ -312,9 +312,10 @@ export class WorldMarks {
     this.bubbles.setGfx(gfx === null ? undefined : { ...gfx, textures: this.textures });
   }
 
-  /** `null` leaves the star layer drawing nothing. */
+  /** The one star art draws experience and stuns; `null` leaves both layers drawing nothing. */
   setExperienceStarGfx(gfx: ExperienceStarGfx | null): void {
     this.experienceStars.setGfx(gfx === null ? undefined : { ...gfx, textures: this.textures });
+    this.stunStars.setGfx(gfx);
   }
 
   /** `null` leaves the import-marker layer drawing nothing. */
