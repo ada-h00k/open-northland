@@ -54,11 +54,10 @@ const NO_FACTS: RelayFacts = {
 export class RelayClientMirror implements RelayClientView {
   private readonly state: RelayState;
   private facts: RelayFacts = NO_FACTS;
-  /** By seat, while its member is waited for or the vote on a member who is there is open. Kept here rather than
-   *  in a HUD, which a world rebuild replaces: the relay replays the open tallies once to a member whose world
-   *  loaded, maybe before the new HUD mounts, and otherwise sends a tally only when it moves. */
   /** By seat, the votes on players who are there and those on players the room waits for: a player who drops
-   *  during the first can come to have both. */
+   *  during the first can come to have both. Kept here rather than in a HUD, which a world rebuild replaces: the
+   *  relay replays the open tallies once to a member whose world loaded, maybe before the new HUD mounts, and
+   *  otherwise sends a tally only when it moves. */
   private readonly expulsions = new Map<number, KickTally>();
   private readonly absences = new Map<number, KickTally>();
   private tallies: ReadonlyMap<number, KickTally> = new Map();

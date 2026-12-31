@@ -4,6 +4,7 @@ import type { RoomView, ServerMessage } from '@open-northland/net-protocol';
 import { diag } from '@open-northland/platform/log';
 import type { SimEvent } from '@open-northland/sim';
 import type { LinkReport } from '@open-northland/world/session/worker/net-protocol';
+import type { KickTally } from '@open-northland/world/session/worker/net-worker-client';
 import type { NetLineCue, NetPanelModel } from '../../hud/network/model.js';
 import { desyncNotice } from '../../hud/network/text.js';
 import { gameCloseText, relayReasonText } from '../../net/relay-reason.js';
@@ -49,9 +50,7 @@ export function mountNetHud(deps: NetHudDeps): NetHud {
   // The nicks a `kicked` line already saw off: its room view, which follows it, drops them silently.
   const farewelled = new Set<string>();
   /** The seats whose players the room votes on although they are there, once the chat said so. */
-  const votedOn = new Set(
-    [...client.kickTallies.values()].flatMap(({ player, closesAt }) => (closesAt === null ? [] : [player])),
-  );
+  const votedOn = new Set<number>();
   // A frame's readers all run in one animation-frame callback; its microtasks run after them.
   let built: NetPanelModel | null = null;
   const forget = (): void => {
@@ -65,6 +64,13 @@ export function mountNetHud(deps: NetHudDeps): NetHud {
     const key = deps.networkKey?.() ?? null;
     return key === null ? title : `${title} (${key})`;
   };
+  const tellOfVote = ({ player, nick, yes: [by] }: Pick<KickTally, 'player' | 'nick' | 'yes'>): void => {
+    if (by === undefined || votedOn.has(player)) return;
+    votedOn.add(player);
+    announce(formatMessage(copy.kickVoteOpened, { by, nick, window: networkWindow() }), 'chat');
+  };
+  // One can have opened while this client's world was built, before there was a HUD to say so.
+  for (const tally of client.kickTallies.values()) if (tally.closesAt !== null) tellOfVote(tally);
   if (isWatching(client.ranked) && client.ranked.decided === null)
     announce(messages().rankedGame.watcherChat);
   const announceRoom = (room: RoomView): void => {
@@ -114,21 +120,14 @@ export function mountNetHud(deps: NetHudDeps): NetHud {
           return;
         }
         case 'room':
-          // A vote may have ended while the link was down.
+          // A vote may have ended while the link was down; one still open is told of again.
           for (const seat of votedOn)
             if (client.kickTallies.get(seat)?.closesAt == null) votedOn.delete(seat);
           announceRoom(message.room);
           return;
-        case 'kickVote': {
-          const [by] = message.yes;
-          if (message.closesInMs === undefined || by === undefined || votedOn.has(message.player)) return;
-          votedOn.add(message.player);
-          announce(
-            formatMessage(copy.kickVoteOpened, { by, nick: message.nick, window: networkWindow() }),
-            'chat',
-          );
+        case 'kickVote':
+          if (message.closesInMs !== undefined) tellOfVote(message);
           return;
-        }
         case 'kickVoteClosed':
           votedOn.delete(message.player);
           announce(formatMessage(copy.kickVoteClosed, { nick: message.nick }));

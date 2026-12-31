@@ -289,13 +289,17 @@ describe('an observer of a ranked match', () => {
     const { a, b, c, host, ...s } = watchedMatch();
     a.send({ kind: 'clock', paused: true });
     for (const peer of [a, b]) s.relay.disconnect(peer.handle);
-    play(s, [], EMPTY_ROOM_TTL_MS - SECOND_MS, [c]);
+    play(s, [], EMPTY_ROOM_TTL_MS / 2, [c]);
+    // The observer's link breaks and comes back, which starts no new wait for the players.
+    s.relay.disconnect(c.handle);
+    const back = s.introduce(TOKEN_C, 'Cezary');
+    play(s, [], EMPTY_ROOM_TTL_MS / 2 - SECOND_MS, [back]);
     expect(host.outcomes).toEqual([]);
-    play(s, [], 2 * SECOND_MS, [c]);
+    play(s, [], 2 * SECOND_MS, [back]);
     expect(host.outcomes).toMatchObject([[expect.anything(), { winner: null, reason: 'absent' }]]);
-    expect(c.last('rankedDecided')).toMatchObject({ winner: null });
-    expect(c.last('error')?.reason).toEqual({ code: 'matchRoomClosed' });
-    expect(c.last('left')).toBeDefined();
+    expect(back.last('rankedDecided')).toMatchObject({ winner: null });
+    expect(back.last('error')?.reason).toEqual({ code: 'matchRoomClosed' });
+    expect(back.last('left')).toBeDefined();
   });
 
   it('talks to other observers alone until the match is decided, and never into its recording', () => {

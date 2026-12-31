@@ -294,8 +294,9 @@ its load neither holds the room nor runs out its loading time.
 ## Ranked rooms
 
 A ranked room is for exactly two accounts, and for [those who watch](#observers-of-a-ranked-match). Its creator
-decides the speed, whether the map is drawn or picked and how many may watch. Each player chooses the nations the relay may draw from and strikes maps from the draw. The relay sets the seats,
-colours and rules. What this section does not name works as in any room.
+decides the speed, whether the map is drawn or picked and how many may watch. Each player chooses the nations the
+relay may draw from and strikes maps from the draw. The relay sets the seats, colours and rules. What this section
+does not name works as in any room.
 
 The code is `packages/net-server/src/relay/ranked/`. It speaks to no other server: `OfficialHost`
 (`../official-host.ts`) brings it settings, tickets and random numbers and takes the recording and the outcome.
@@ -314,7 +315,8 @@ struck.
   count: entering another room takes the account out of it.
 
 `rooms` lists a ranked room with `seats` 2, its players alone as `members`, and `ranked: { choice, speed,
-observerSlots, observers, rating, account }`: how many may watch and do, and the creator's points and account. A drawn map is listed as `UNDRAWN_MAP_ID` until the match starts.
+observerSlots, observers, rating, account }`: how many may watch and do, and the creator's points and account. A
+drawn map is listed as `UNDRAWN_MAP_ID` until the match starts.
 
 While the accounts server does not answer, `welcome` and `rooms` stop offering ranked games, and nobody opens a
 ranked room, joins one or readies up in one (`rankedUnreachable`). Open rooms stay and running matches play on.

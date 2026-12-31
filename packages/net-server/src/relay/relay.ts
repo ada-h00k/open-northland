@@ -603,7 +603,7 @@ export class Relay {
       member.jitterMs = 0;
       room.reconnect(member, this.now());
       this.retimeRoom(room);
-      this.emptySince.delete(room);
+      if (!room.isDeserted) this.emptySince.delete(room);
     } else {
       this.sayFarewell(client, message.token);
     }

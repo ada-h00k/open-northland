@@ -349,4 +349,7 @@ it('tells everybody once of a vote on a player who is there, and where it is hel
     window: `${messages().hud.network.title} (N)`,
   });
   expect(hud.model().chat.map(({ text }) => text)).toEqual([said]);
+  // A world built anew brings a HUD that has said nothing yet.
+  const rebuilt = mountNetHud({ ...deps, networkKey: () => 'N' });
+  expect(rebuilt.model().chat.map(({ text }) => text)).toEqual([said]);
 });
