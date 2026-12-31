@@ -190,9 +190,7 @@ describe('military posture', () => {
   it('sends no wave and holds the army home while it defends or prepares', () => {
     for (const plan of MILITARY_PLANS) {
       for (const posture of ['defend', 'prepare'] as const) {
-        expect(ordersFor(plan, posture)).toEqual(
-          expect.objectContaining({ launchRatio: null, holdHome: true }),
-        );
+        expect(ordersFor(plan, posture)).toEqual(expect.objectContaining({ launchRatio: null }));
       }
     }
   });

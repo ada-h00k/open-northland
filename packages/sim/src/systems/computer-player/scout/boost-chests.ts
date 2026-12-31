@@ -95,10 +95,12 @@ function sideOf(world: World, player: number, boost: ChestBoost): number[] {
   return boost.players.filter((seat) => seat === player || diplomacyStance(world, player, seat) === 'friend');
 }
 
-/** The one of the seats `side` that opens `boost`'s chest: of those whose computer player sends a scout, the one
- *  that started nearest the chest on its land, ties to the lower seat, so allies sharing it do not both walk. */
+/** The one of the seats `side` that opens `boost`'s chest: of those that have seen it and whose computer player
+ *  sends a scout, the one that started nearest it on its land, ties to the lower seat, so allies sharing it do not
+ *  both walk. */
 function openerOf(
   world: World,
+  ctx: SystemContext,
   terrain: TerrainGraph,
   side: readonly number[],
   boost: ChestBoost,
@@ -112,7 +114,7 @@ function openerOf(
     const start = mapBriefOf(world)?.seats.find((s) => s.player === seat);
     if (start === undefined || landAt(start) !== landAt(boost.watch.point)) continue;
     const distance = hexDistance(start, boost.watch.point);
-    if (distance >= bestDistance) continue;
+    if (distance >= bestDistance || watchedChest(world, ctx, seat, boost) === null) continue;
     best = seat;
     bestDistance = distance;
   }
@@ -194,7 +196,7 @@ export function boostErrandOf(world: World, ctx: SystemContext, player: number):
   if (terrain === undefined) return null;
   for (const boost of boostsOf(world, ctx, player)) {
     const side = sideOf(world, player, boost);
-    if (openerOf(world, terrain, side, boost) !== player) continue;
+    if (openerOf(world, ctx, terrain, side, boost) !== player) continue;
     const found = watchedChest(world, ctx, player, boost);
     const moment = found === null ? 'far' : momentOf(world, ctx, side, boost);
     if (found === null || moment === 'far') continue;

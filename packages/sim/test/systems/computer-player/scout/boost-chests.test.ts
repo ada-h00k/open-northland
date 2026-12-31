@@ -9,6 +9,7 @@ import {
   type HoldOperation,
   NeedOrder,
   Settler,
+  setDiplomacyStance,
 } from '../../../../src/components/index.js';
 import type { PlayerCommand } from '../../../../src/core/commands/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
@@ -191,6 +192,24 @@ describe('a chest the map boosts a seat by', () => {
     sendHold(BIG_BAND, 'moving');
     expect(orders(fog)).not.toContainEqual(open);
     const { cx, cy } = cellOfNode(CHEST.hx, CHEST.hy);
+    fog.stampSight(SEAT, cx, cy, SIGHT_CELLS);
+    expect(orders(fog)).toContainEqual(open);
+  });
+
+  it('is opened by the ally that has seen it while a nearer one has not', () => {
+    const { sim, orders, sendHold, open } = boosted(MISSION_BEHAVIOUR.WALKS_FAST, [SEAT, RIVAL]);
+    for (const [a, b] of [
+      [SEAT, RIVAL],
+      [RIVAL, SEAT],
+    ] as const)
+      setDiplomacyStance(sim.world, a, b, 'friend');
+    const { fog } = sim;
+    if (fog === undefined) throw new Error('setup: a mapped sim has fog');
+    fog.activeMode = FOG_MODE.CLASSIC_FOG_OF_WAR;
+    sendHold(BIG_BAND, 'moving');
+    const { cx, cy } = cellOfNode(CHEST.hx, CHEST.hy);
+    fog.stampSight(RIVAL, cx, cy, SIGHT_CELLS);
+    expect(orders(fog)).not.toContainEqual(open);
     fog.stampSight(SEAT, cx, cy, SIGHT_CELLS);
     expect(orders(fog)).toContainEqual(open);
   });

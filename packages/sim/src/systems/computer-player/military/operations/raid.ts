@@ -27,6 +27,7 @@ import { isTravelling } from '../../../movement/nav-state.js';
 import { houseNationOf, shelterCapacityOf } from '../../../readviews/index.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import { seatBarracksOf } from '../../base.js';
+import { computerProfileOf } from '../../difficulty.js';
 import { believedBuildings } from '../../knowledge/intel/index.js';
 import type { RaidCadence } from '../../strategy/military.js';
 import { seatNationLean } from '../../strategy/nation-lean.js';
@@ -620,9 +621,10 @@ function drawRaidDelay(roll: Rng, { delayMinTicks, delayMaxTicks }: RaidCadence)
   return delayMinTicks + roll.int(delayMaxTicks - delayMinTicks + 1);
 }
 
-/** The seat's wait for its next raid: its cadence's draw, at its nation's share. */
+/** The seat's wait for its next raid: its cadence's draw, at its nation's share where it raids `freely`. */
 function drawRaidWait({ world, ctx, seat, orders }: OperationEnv, roll: Rng): number {
   const wait = drawRaidDelay(roll, orders.raidCadence);
+  if (computerProfileOf(world, seat).army.raids !== 'freely') return wait;
   return Math.floor((wait * seatNationLean(world, ctx, seat).raidWaitPct) / PERCENT);
 }
 

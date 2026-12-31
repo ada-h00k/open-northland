@@ -59,8 +59,7 @@ const RARE_RAIDS: RaidCadence = {
 
 /** What a plan changes about the army, owner ruling for the direction, authored for the figures. */
 export interface PlanTuning {
-  /** The seat turns to the attack once own points reach this share of the target owner's believed points; the
-   *  assault's cost scales his field army by it (`military/assault-cost.ts`). */
+  /** The seat turns to the attack once own points reach this share of the target owner's believed points. */
   readonly launchRatio: Share;
   /** Multiplies the dearest assault its wave sets out on (`../military/assault-cost.ts`). */
   readonly assaultPrice: Share;
@@ -70,7 +69,7 @@ export interface PlanTuning {
    *  (`workforce/garrison.ts`). Authored on what was measured: at the end of an hour's peace a seat of 75 grown men
    *  had 13 under arms. */
   readonly callUpPct: number;
-  /** Of the difficulty's army cap, the part a seat that drafts to its cap drafts to. */
+  /** Of the difficulty's army cap, the part the seat drafts to. */
   readonly draftCapShare: Share;
   /** What the tower ring's defence wants divide by, in percent: below 100 rings more towers
    *  (`build-order/towers/tower-defence.ts`). */
@@ -442,15 +441,12 @@ function threatInTicks(threat: SeatThreat, tick: number): number | null {
 export interface MilitaryOrders {
   readonly plan: MilitaryPlan | null;
   readonly posture: MilitaryPosture | null;
-  /** Null: no wave marches. Else what an assault's cost scales the target owner's field army by
-   *  (`PlanTuning`). */
+  /** Null: no wave marches. Else the edge a landing asks for over the points it meets (`PlanTuning`). */
   readonly launchRatio: Share | null;
   /** Multiplies the dearest assault. */
   readonly assaultPrice: Share;
   /** The fewest men a wave sets out with. */
   readonly waveMen: number;
-  /** The army stays at home: no wave out, a marching one called back. */
-  readonly holdHome: boolean;
   /** Raids on enemy workers may run (`military/operations/raid.ts`). */
   readonly raidsAllowed: boolean;
   /** A raid out comes home. A flank raid already out strikes on through a forecast attack and through a raid
@@ -463,7 +459,7 @@ export interface MilitaryOrders {
   readonly floorShare: Share;
   /** The soldiers the seat calls up per hundred civilians as its peace runs out; null calls nobody. */
   readonly callUpPct: number | null;
-  /** Of the difficulty's army cap, the part a seat that drafts to its cap drafts to. */
+  /** Of the difficulty's army cap, the part the seat drafts to. */
   readonly draftCapShare: Share;
   /** For the build order's tower lanes: what their defence wants divide by, in percent (`PlanTuning`). */
   readonly towerWantDivisorPct: number;
@@ -479,7 +475,6 @@ const UNDECIDED: MilitaryOrders = {
   launchRatio: WHOLE,
   assaultPrice: WHOLE,
   waveMen: WAVE_MIN_SOLDIERS,
-  holdHome: false,
   raidsAllowed: false,
   raidsRecalled: true,
   raidCadence: RARE_RAIDS,
@@ -544,7 +539,6 @@ export function ordersFor(
     launchRatio: holdHome ? null : evidence.includes('armyOutgrown') ? WHOLE : tuning.launchRatio,
     assaultPrice: tuning.assaultPrice,
     waveMen: tuning.waveMen,
-    holdHome,
     raidsAllowed,
     raidCadence: tuning.raidCadence,
     raidsRecalled: !raidsAllowed && !(flankSeat && !evidence.includes('outmatched')),

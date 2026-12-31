@@ -46,7 +46,7 @@ const GATHER_QUORUM_PERCENT = 75;
 /** How long the wave waits at the gathering point for its stragglers, from its first man's arrival. */
 export const GATHER_WAIT_TICKS = 45 * TICKS_PER_SECOND;
 
-/** The share of a closed-up wave (percent) without whom it goes in on no wait but the march's timeout: the
+/** The share of a wave (percent) without whom it goes in on no wait but the march's timeout: the
  *  men out for gear when it set out follow late, and would else die behind it a few at a time (authored). */
 const GATHER_CORE_PERCENT = 50;
 
