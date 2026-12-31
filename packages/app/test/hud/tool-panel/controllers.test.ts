@@ -770,7 +770,8 @@ describe('placement controller', () => {
       })),
     );
 
-    // Picking the tool up again starts with the switch off.
+    // The next line of the held tool keeps the switch; picking the tool up again starts with it off.
+    expect(strip.shown?.label).toBe(`${copy.road}: ${copy.overUpgradeGround}`);
     placement.enterRoad();
     expect(strip.shown?.label).toBe(copy.road);
   });
@@ -791,6 +792,21 @@ describe('placement controller', () => {
     placement.enter(pick);
     expect(placement.activeBuilding()?.overUpgradeGround).toBeUndefined();
     expect(switched).toEqual([false, true, null, false]);
+  });
+
+  it('keeps the upgrade ground switch through a Shift run of buildings, and drops it with the run', () => {
+    const { placement, commands } = mount(() => ({ col: 4, row: 2 }));
+    const pick = { look: 3, typeId: 7, topStage: 0, paper: null };
+    placement.enter(pick);
+    placement.toggleUpgradeGround();
+    placement.setShift(true);
+    placement.handleClick(0, 0);
+    placement.handleClick(0, 0);
+    expect(commands).toMatchObject([{ overUpgradeGround: true }, { overUpgradeGround: true }]);
+    placement.setShift(false);
+    expect(placement.isActive()).toBe(false);
+    placement.enter(pick);
+    expect(placement.activeBuilding()?.overUpgradeGround).toBeUndefined();
   });
 
   it('orders a wall line over upgrade ground once switched, but not a gate', () => {

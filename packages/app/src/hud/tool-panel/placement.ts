@@ -297,7 +297,8 @@ export interface PlacementController {
   /** Alt held: the road tool draws a line that cancels the seat's road sites under it. */
   setErase(on: boolean): void;
   /** Let a held wall or road line or building stand on the ground buildings keep for their upgrades, or
-   *  skirt it again; a building then keeps none for its own. False outside those tools. */
+   *  skirt it again; a building then keeps none for its own. It holds while the tool does, through a run of
+   *  buildings or lines, and the next pick starts without it. False outside those tools. */
   toggleUpgradeGround(): boolean;
   /** Route a left-click while placing; a rejecting or off-map tile still consumes it, so a mis-click
    *  cannot drop the mode. Returns true when consumed. */
