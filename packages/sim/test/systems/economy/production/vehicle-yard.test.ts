@@ -40,6 +40,7 @@ import { setBuildForbidden } from '../../../../src/systems/landscape/edits.js';
 import { setProductionGoods } from '../../../../src/systems/orders/index.js';
 import { BUILD_HOUSE_ATOMIC_ID } from '../../../../src/systems/settlers/atomics/start.js';
 import { UNREACHABLE_GOAL_MEMO_TICKS } from '../../../../src/systems/settlers/unreachable-goals.js';
+import { haulingCartGoods } from '../../../../src/systems/vehicles/hauling-cart.js';
 import { createVehicle } from '../../../../src/systems/vehicles/index.js';
 import { placing, standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
@@ -70,6 +71,8 @@ const SHIP_GOOD = 51;
 const HANDCART_YARD = 50;
 const SHIP_YARD = 51;
 const WAINWRIGHT = 52;
+/** The planks its shelf holds. */
+const WAINWRIGHT_SHELF = 20;
 const HEADQUARTERS = 1;
 const CARPENTER = 2;
 /** The carrier trade the fixture's workshops post. */
@@ -212,6 +215,32 @@ function yardContent(): ContentSet {
       ],
     }),
   );
+}
+
+/** {@link yardContent} with a carrier at the wainwright, which also turns wheat into food. */
+function carrierYardContent(): ContentSet {
+  const base = yardContent();
+  return parseContentSet({
+    ...base,
+    buildings: base.buildings.map((b) =>
+      b.typeId !== WAINWRIGHT
+        ? b
+        : {
+            ...b,
+            workers: [...b.workers, { jobType: WORKSHOP_CARRIER, count: 1 }],
+            stock: [...b.stock, { goodType: WHEAT, capacity: 20 }, { goodType: FOOD, capacity: 20 }],
+            produces: [...b.produces, FOOD],
+            recipes: [
+              ...b.recipes,
+              {
+                inputs: [{ goodType: WHEAT, amount: 1 }],
+                outputs: [{ goodType: FOOD, amount: 1 }],
+                ticks: 20,
+              },
+            ],
+          },
+    ),
+  });
 }
 
 function sim(map: TerrainMap = grassCellMap(MAP_CELLS, MAP_CELLS)): Simulation {
@@ -770,28 +799,7 @@ describe('building the vehicle', () => {
   });
 
   it('is restocked by its carrier with the vehicle’s bill, not with the inputs of a stopped product', () => {
-    const base = yardContent();
-    const content = parseContentSet({
-      ...base,
-      buildings: base.buildings.map((b) =>
-        b.typeId !== WAINWRIGHT
-          ? b
-          : {
-              ...b,
-              workers: [...b.workers, { jobType: WORKSHOP_CARRIER, count: 1 }],
-              stock: [...b.stock, { goodType: WHEAT, capacity: 20 }, { goodType: FOOD, capacity: 20 }],
-              produces: [...b.produces, FOOD],
-              recipes: [
-                ...b.recipes,
-                {
-                  inputs: [{ goodType: WHEAT, amount: 1 }],
-                  outputs: [{ goodType: FOOD, amount: 1 }],
-                  ticks: 20,
-                },
-              ],
-            },
-      ),
-    });
+    const content = carrierYardContent();
     const fetchedWith = (products: readonly number[]): Set<number> => {
       const s = new Simulation({ seed: 5, content, map: grassCellMap(MAP_CELLS, MAP_CELLS) });
       const { shop, store } = yardWorld(s, products);
@@ -808,6 +816,34 @@ describe('building the vehicle', () => {
     };
     expect(fetchedWith([HANDCART_GOOD])).toEqual(new Set([WOOD]));
     expect(fetchedWith([HANDCART_GOOD, FOOD])).toEqual(new Set([WOOD, WHEAT]));
+  });
+
+  it('has its vehicle’s wood brought by the cart before a full shelf of planks is cleared', () => {
+    const s = new Simulation({
+      seed: 5,
+      content: carrierYardContent(),
+      map: grassCellMap(MAP_CELLS, MAP_CELLS),
+    });
+    s.enqueueSetup({ kind: 'setProfessionProgression', enabled: false });
+    const { shop } = yardWorld(s, [PLANK, HANDCART_GOOD]);
+    const at = nodeOfPosition(fx.fromInt(10), fx.fromInt(15));
+    const vehicle = createVehicle(s.world, ctxOf(s), {
+      vehicleType: HANDCART,
+      x: at.hx,
+      y: at.hy,
+      tribe: VIKING,
+      owner: P0,
+    });
+    if (vehicle === null) throw new Error('no handcart');
+    const carrier = personAt(s, { x: fx.fromInt(10), y: fx.fromInt(14) }, WORKSHOP_CARRIER);
+    s.world.add(carrier, JobAssignment, { workplace: shop });
+    s.enqueue(playerCommand(P0, { kind: 'attachToVehicle', entity: carrier, vehicle }));
+    const first = (): number | undefined => haulingCartGoods(s.world, carrier)[0];
+    for (let i = 0; i < RESTOCK_BUDGET_TICKS && first() === undefined; i++) {
+      s.world.mut(shop, Stockpile).amounts.set(PLANK, WAINWRIGHT_SHELF).set(WOOD, 0);
+      s.step();
+    }
+    expect(first()).toBe(WOOD);
   });
 
   it('stands a yard house a map places finished as its cart, and one placed unfinished as a yard', () => {

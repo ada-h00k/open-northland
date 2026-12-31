@@ -1,6 +1,5 @@
 import type { Recipe } from '@open-northland/data';
 import {
-  Building,
   CARRY_CAPACITY,
   inPastimeChat,
   keepsStorageMinimums,
@@ -28,8 +27,6 @@ import {
   unitsInWayOfCycle,
 } from '../../../../economy/production.js';
 import { operatorRecipeEnabled } from '../../../../progression/index.js';
-import { houseNationOf } from '../../../../readviews/house.js';
-import { vehicleHouseOfGood } from '../../../../readviews/index.js';
 import { planGossipIdle } from '../../../../social/index.js';
 import { entityNode } from '../../../../spatial/nodes.js';
 import { assignedWorkers } from '../../../../stores/assigned-workers.js';
@@ -37,7 +34,6 @@ import {
   isWorkplaceOperator,
   marketOf,
   mergedRecipeOf,
-  nationBillsOf,
   presentOperatorsInto,
   type StaffedScratch,
   stockCapacity,
@@ -65,13 +61,14 @@ import { loiterCell } from '../../spacing.js';
 import { deliverableGoodProbe, sinkRoomFor } from '../delivery-targets.js';
 import { haulFlagArea, waitAtHaulFlag } from '../haul-flag-area.js';
 import { planVehicleYard, settleVehicleYard } from '../vehicle-yard.js';
-import { carrierInputSource, loadsOutputBeforeFetch } from './cart-supply.js';
+import { carrierInputSource, outputBeforeFetch } from './cart-supply.js';
 import { startCraftAtomic } from './craft.js';
 import {
   type InputShortfall,
   type MissingInputSource,
   nearestMissingInputSource,
   operatorRecipes,
+  suppliedInputs,
   workplaceOutputToHaul,
   workSeatCount,
 } from './supply.js';
@@ -221,11 +218,7 @@ const CARRIER_SHORTFALL: InputShortfall = { restockToCapacity: true };
 /** A crew that may make nothing here wants no input brought. */
 const NO_SUPPLY: Recipe = { inputs: [], outputs: [], ticks: 1 };
 
-/**
- * `whole`, the shop's merged recipe, without the inputs neither a recipe of `crew` nor the bill of a vehicle
- * it builds takes: a vehicle's recipe lists no inputs, its goods stand in its yard house's bill. A bill's good
- * that is no recipe input of the shop, as a ship's leather, is left to the vehicle's builder to fetch.
- */
+/** `whole`, the shop's merged recipe, without the inputs nothing `crew` makes takes ({@link suppliedInputs}). */
 function yardCrewSupply(
   world: World,
   ctx: SystemContext,
@@ -233,15 +226,9 @@ function yardCrewSupply(
   whole: Recipe,
   crew: readonly Recipe[],
 ): Recipe {
-  const bills = nationBillsOf(world, ctx.content, houseNationOf(ctx.content, world.get(workplace, Building)));
   const taken = new Set<number>();
-  for (const { inputs, outputs } of crew) {
-    for (const { goodType } of inputs) taken.add(goodType);
-    for (const { goodType } of outputs) {
-      const yard = vehicleHouseOfGood(ctx.content, goodType);
-      const bill = yard === undefined ? undefined : bills.get(yard);
-      for (const line of bill ?? []) taken.add(line.goodType);
-    }
+  for (const recipe of crew) {
+    for (const { goodType } of suppliedInputs(world, ctx, workplace, whole, recipe)) taken.add(goodType);
   }
   return { ...whole, inputs: whole.inputs.filter(({ goodType }) => taken.has(goodType)) };
 }
@@ -459,7 +446,7 @@ function mergedRotation(own: readonly Recipe[]): Recipe {
  * Ferry inputs and outputs for a carrier bound to a recipe workplace, or carry a self-filling house's
  * goods out. Input slots are topped up before output is removed so the operators do not starve
  * (original behavior), except by a carrier with a cart that takes the output along on its way to the
- * inputs ({@link loadsOutputBeforeFetch}). A carrier holding a pickup flag takes a missing input from the
+ * inputs ({@link outputBeforeFetch}). A carrier holding a pickup flag takes a missing input from the
  * piles and stores around it before those elsewhere (owner ruling) and waits at the flag when idle.
  */
 export function planWorkshopSupplier(
@@ -477,12 +464,9 @@ export function planWorkshopSupplier(
     if (resumeInputFetch(plan, workplace, [supply], seatClaims)) return;
     const source = carrierInputSource(plan, workplace, supply, CARRIER_SHORTFALL);
     if (source !== null) {
-      if (
-        loadsOutputBeforeFetch(plan, workplace, seatClaims, supply, source) &&
-        haulWorkplaceOutput(plan, workplace)
-      )
-        return;
-      routeToInputSource(plan, workplace, source, seatClaims);
+      const output = outputBeforeFetch(plan, workplace, seatClaims, supply, source);
+      if (output !== null) walkPickupBatch(plan, workplace, output, undefined, sinkRoomFor(plan, output));
+      else routeToInputSource(plan, workplace, source, seatClaims);
       return;
     }
   }

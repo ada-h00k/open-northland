@@ -5,7 +5,7 @@ import type { NodeId } from '../../../../../nav/terrain/index.js';
 import { outputRoomForCycles } from '../../../../economy/production.js';
 import { manhattan } from '../../../../spatial/metric.js';
 import { rankLength, rankWalk } from '../../../../spatial/walk-rank.js';
-import { marketOf } from '../../../../stores/index.js';
+import { marketOf, mergedRecipeOf } from '../../../../stores/index.js';
 import { haulingCartGoods, haulingCartUnits } from '../../../../vehicles/hauling-cart.js';
 import { type PlannerContext, planRank } from '../../../planner/context.js';
 import { interactionCell } from '../../../targets/index.js';
@@ -16,6 +16,7 @@ import {
   type InputShortfall,
   type MissingInputSource,
   nearestMissingInputSource,
+  suppliedInputs,
   workplaceOutputToHaul,
 } from './supply.js';
 
@@ -146,51 +147,57 @@ function lengthTo(plan: PlannerContext, cell: NodeId): number {
 }
 
 /**
- * Whether a carrier with its cart in hand, about to fetch an input from `source`, loads the workshop's
- * finished output first (named addition): the trip out then carries the products and the trip back the
- * inputs, where the two errands apart each run one way empty. While the shelf funds no cycle of some product
- * the crew makes, the inputs go first, so the operators never wait on the detour, unless a product's shelf is
- * full ({@link clearsFullShelf}). Only from no farther off the workshop's door than the source, so a carrier
- * standing at the store fetches first. A market's carrier needs no cart and no funded cycle: its shelves on
- * sale are never full, so what it bought would wait for good.
+ * The finished output a carrier with its cart in hand, about to fetch an input from `source`, loads first, or
+ * null to go straight for the input (named addition): the trip out then carries the products and the trip back
+ * the inputs, where the two errands apart each run one way empty. While the shelf funds no cycle of some
+ * product the crew makes, the inputs go first, so the operators never wait on the detour, unless a full shelf
+ * is to be cleared ({@link shelvesToClear}). Only from no farther off the workshop's door than the source, so a
+ * carrier standing at the store fetches first. A market's carrier needs no cart and no funded cycle: its
+ * shelves on sale are never full, so what it bought would wait for good.
  */
-export function loadsOutputBeforeFetch(
+export function outputBeforeFetch(
   plan: PlannerContext,
   workplace: Entity,
   seatClaims: WorkSeatClaims,
   supply: Recipe,
   source: MissingInputSource,
-): boolean {
+): number | null {
   const { world, ctx, terrain, entity: e, here } = plan;
+  let cleared: readonly number[] | null = null;
   if (marketOf(world, ctx, workplace) === undefined) {
-    if (!pullsHaulingCart(world, e)) return false;
+    if (!pullsHaulingCart(world, e)) return null;
     const stock = world.get(workplace, Stockpile).amounts;
     const stocked = (goodType: number): number => stock.get(goodType) ?? 0;
-    const recipes = crewRecipes(plan, workplace, seatClaims, supply);
-    if (!recipes.every((recipe) => fundsCycle(recipe, stocked)) && !clearsFullShelf(plan, workplace, recipes))
-      return false;
+    if (!crewRecipes(plan, workplace, seatClaims, supply).every((recipe) => fundsCycle(recipe, stocked))) {
+      cleared = shelvesToClear(plan, workplace, seatClaims.recipesFor(world, ctx, workplace));
+      if (cleared.length === 0) return null;
+    }
   }
   const door = interactionCell(world, ctx, terrain, workplace, here);
   const sourceCell = interactionCell(world, ctx, terrain, source.store, here);
-  return lengthTo(plan, door) <= lengthTo(plan, sourceCell);
+  if (lengthTo(plan, door) > lengthTo(plan, sourceCell)) return null;
+  const deliverable = deliverableGoodProbe(plan);
+  const takes = (goodType: number): boolean => cleared?.includes(goodType) !== false && deliverable(goodType);
+  return workplaceOutputToHaul(takes, world, ctx, plan.supply, workplace);
 }
 
 /**
- * Whether a carrier takes output out of a shop short of an input first: some product of `recipes` with a full
- * shelf has a store to go to, and no product with room on its shelf waits for an input some store holds. A
- * shelf with room left waits, since the settlers fetch their tools and furniture from the shop themselves
- * (owner ruling).
+ * The products of `crew` whose full shelves a carrier clears before it fetches an input the shop is short of;
+ * none while a product with room on its shelf waits for an input to be had ({@link suppliedInputs}). A full
+ * shelf alone sets it off, since the settlers fetch their tools and furniture from the shop themselves (owner
+ * ruling); once out for one, the cart is filled up from the others.
  */
-function clearsFullShelf(plan: PlannerContext, workplace: Entity, recipes: readonly Recipe[]): boolean {
+function shelvesToClear(plan: PlannerContext, workplace: Entity, crew: readonly Recipe[]): readonly number[] {
   const { world, ctx } = plan;
-  const full = recipes.filter((recipe) => outputRoomForCycles(world, ctx, workplace, recipe) <= 0);
-  if (full.length === 0) return false;
-  const deliverable = deliverableGoodProbe(plan);
-  if (!full.some(({ outputs }) => outputs.some(({ goodType }) => deliverable(goodType)))) return false;
-  const unsourced: number[] = [];
-  return recipes.every(
-    (recipe) =>
-      full.includes(recipe) ||
-      nearestMissingInputSource(plan, workplace, recipe, CYCLE_SHORTFALL, undefined, unsourced) === null,
-  );
+  const whole = mergedRecipeOf(world, ctx, workplace);
+  const full = crew.filter((recipe) => outputRoomForCycles(world, ctx, workplace, recipe) <= 0);
+  if (whole === undefined || full.length === 0) return NO_GOODS;
+  const waits = (recipe: Recipe): boolean => {
+    const inputs = suppliedInputs(world, ctx, workplace, whole, recipe);
+    return carrierInputSource(plan, workplace, { ...recipe, inputs }, CYCLE_SHORTFALL) !== null;
+  };
+  if (crew.some((recipe) => !full.includes(recipe) && waits(recipe))) return NO_GOODS;
+  return full.flatMap(({ outputs }) => outputs.map(({ goodType }) => goodType));
 }
+
+const NO_GOODS: readonly number[] = [];

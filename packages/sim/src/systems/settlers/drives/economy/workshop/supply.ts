@@ -8,13 +8,15 @@ import type { SystemContext } from '../../../../context.js';
 import { craftablePoolInto } from '../../../../economy/production/craftable-pool.js';
 import { startableCycleCount } from '../../../../economy/production.js';
 import { religionAllowsAtomic } from '../../../../lifecycle/needs/religion.js';
-import { settlerIdentity } from '../../../../readviews/index.js';
+import { houseNationOf, settlerIdentity, vehicleHouseOfGood } from '../../../../readviews/index.js';
 import { productionAtomic } from '../../../../readviews/production-atomic.js';
 import {
   buildingProduces,
   isWorkplaceOutput,
   marketOf,
   mergedRecipeOf,
+  nationBillsOf,
+  recipeConsumes,
   recipesByProductOf,
   type SupplyTally,
   stockCapacity,
@@ -85,6 +87,26 @@ export function workSeatCount(
     startable = Math.max(startable, startableCycleCount(world, ctx, workplace, recipe));
   }
   return startable;
+}
+
+/**
+ * What a carrier brings `workplace` for `recipe`, one of its crew's: its inputs, or for a vehicle, whose recipe
+ * lists none, the goods in its yard house's bill that `whole`, the shop's merged recipe, takes. A bill's other
+ * good, as a ship's leather, is left to the vehicle's builder to fetch.
+ */
+export function suppliedInputs(
+  world: World,
+  ctx: SystemContext,
+  workplace: Entity,
+  whole: Recipe,
+  recipe: Recipe,
+): Recipe['inputs'] {
+  const product = recipe.outputs[0]?.goodType;
+  const yard = product === undefined ? undefined : vehicleHouseOfGood(ctx.content, product);
+  if (yard === undefined) return recipe.inputs;
+  const nation = houseNationOf(ctx.content, world.get(workplace, Building));
+  const bill = nationBillsOf(world, ctx.content, nation).get(yard) ?? [];
+  return bill.filter(({ goodType }) => recipeConsumes(whole.inputs, goodType));
 }
 
 /** The store a producer worker fetches one unit of a missing recipe input from. */
