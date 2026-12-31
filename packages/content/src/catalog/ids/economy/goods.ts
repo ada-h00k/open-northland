@@ -180,11 +180,11 @@ const HEALING_BALM_MEND = { healthMaxPct: 60, seconds: 120 } as const;
 /** The parchment, our item and our balance: it doubles job and fight experience until it has added 5000 raw XP,
  *  half the work to full experience in a trade, or some 17 fight points, for one leather, so one teaches a
  *  whole trade. In matches between computer seats one lasted 49 minutes on average and 30 to 80 in most trades, less
- *  than a pair of shoes. At full experience it is a tool weaker than the wooden one: a fifth of a piece to each
- *  a workshop makes, and a fifth of the bare-handed pace to strokes. */
+ *  than a pair of shoes. At full experience it is a tool weaker than the wooden one: a tenth of a piece to each
+ *  a workshop makes, and a tenth of the bare-handed pace to strokes. */
 const PARCHMENT_EXPERIENCE_GAIN_PCT = 200;
 const PARCHMENT_EXPERIENCE_USES = 5000;
-const PARCHMENT_FULL_EXPERIENCE_BONUS_PCT = 20;
+const PARCHMENT_FULL_EXPERIENCE_BONUS_PCT = 10;
 /** Our balance, departing from the original's 20% for 200%. */
 const AMULET_CRITICAL_HIT = { chancePct: 35, damagePct: 150 } as const;
 /** Our balance, departing from the original's 50. */
