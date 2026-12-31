@@ -16,6 +16,7 @@ import {
 import type { World } from '../../ecs/world.js';
 import type { System, SystemContext } from '../context.js';
 import { checkMission } from './check.js';
+import { trackContest } from './contest.js';
 import { tallyBaselines } from './goals/casualties.js';
 import type { MissionPass } from './pass.js';
 import { expireTimedBehaviour } from './results/behaviour.js';
@@ -66,6 +67,7 @@ export const missionSystem: System = (world, ctx) => {
   writeMissionState(world, (records, counters, movedPlaces) => {
     runPass(world, ctx, script, { records, counters, movedPlaces }, clock);
   });
+  trackContest(world, ctx, script);
 };
 
 /** Whether a switched-on mission holds a goal of `act`; none does before the script loaded. */

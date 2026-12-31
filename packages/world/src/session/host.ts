@@ -7,6 +7,7 @@ import type {
   AssistantGrantGroup,
   ConstructionPlot,
   ConstructionSupply,
+  ContestStanding,
   DeathLogEntry,
   DiplomacyState,
   Entity,
@@ -287,6 +288,8 @@ export interface SessionHost {
   missionPresentation(): Promise<MissionPresentationView>;
   /** `null`: the lines every player shares, for a viewer of no seat. */
   infoLines(player: number | null): Promise<readonly InfoLineView[]>;
+  /** How every player stands in the map's contest for points; empty for a map without one. */
+  contestStandings(): Promise<readonly ContestStanding[]>;
   /** `player`'s standing on the goal table's goods and inhabitants rows as of the latest check. */
   matchGoalProgress(player: number): Promise<readonly MatchGoalProgress[]>;
   /** One seat's statistics, detached. The host answers for any seat: the statistics window decides

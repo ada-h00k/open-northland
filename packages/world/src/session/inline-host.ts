@@ -138,6 +138,7 @@ export function inlineSessionHost(sim: Simulation, options: InlineSessionHostOpt
     missionCentre: (kind, id) => Promise.resolve(sim.missionCentre(kind, id)),
     missionPresentation: () => Promise.resolve(sim.missionPresentation()),
     infoLines: (player) => Promise.resolve(sim.infoLines(player)),
+    contestStandings: () => Promise.resolve(sim.contestStandings()),
     matchGoalProgress: (player) => Promise.resolve(sim.matchGoalProgress(player)),
     playerLedger: (player) => Promise.resolve(sim.playerLedger(player)),
     playerHistory: (player, fromTick, toTick) => Promise.resolve(sim.playerHistory(player, fromTick, toTick)),

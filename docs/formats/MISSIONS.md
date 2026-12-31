@@ -1419,6 +1419,13 @@ behavior (a reading, the same in the owned 2001 copy; not timed against the runn
   animals turned wild; a winner keeps playing.
 - The goods and inhabitants rows also show their progress (`have/need`) in the on-screen info lines.
 
+Here: a map whose players contest points shows every playing seat's score in the goals and tells of each
+gained point in a centre-screen notice (`packages/sim/src/systems/missions/contest.ts`). The script sets such a
+contest when two seats or more each have an `InfoCountGoodsInArea` line of their own and a rule that names the
+seat in `MissionWon` once enough of that good lies in that area. Where the rule that lays the good, or the one
+that starts it, asks for the seat's unit in an area (`FindPosByPlayersMapMoveable`), the goals also show how long
+the seat has held it. Of the multiplayer corpus, `diamentowa_dolina` and `piramida_skarbow` set one.
+
 Here: the map format adds two defaults ([how a match ends](MAP-FORMAT.md#how-a-match-ends)), and in a
 duel (`GameSession.duel`) the first verdict of either player decides for both.
 

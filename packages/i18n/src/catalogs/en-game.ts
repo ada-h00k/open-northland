@@ -1562,6 +1562,20 @@ export const enGame = {
     missionBook: {
       progress: 'Progress',
       progressCounters: 'Counters: {count}',
+      contest: {
+        held: 'Time holding the ground',
+        notHeld: 'none',
+        relations: { self: 'you', ally: 'ally', rival: 'opponent' },
+        you: 'You',
+        scoreOf: '{player}: {score}',
+        pointGained: {
+          self: 'Point for you',
+          ally: 'Point for an ally',
+          rival: 'Point for the opponent',
+          watched: 'New point',
+        },
+        pointsGained: 'New points',
+      },
       title: 'Mission',
       tabsLabel: 'Mission book',
       tabs: { brief: 'Task', goals: 'Objectives', history: 'History' },

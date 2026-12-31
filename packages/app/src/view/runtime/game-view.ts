@@ -1,5 +1,5 @@
 import type { SceneryObject, SoundStatsView, UiCue, VoiceCall } from '@open-northland/audio';
-import { teamSwatch } from '@open-northland/client-shell/accessibility/team-colour';
+import { teamSwatch, teamSwatchHex } from '@open-northland/client-shell/accessibility/team-colour';
 import { clearCanvasCursors } from '@open-northland/client-shell/cursors/element';
 import { FrameStats } from '@open-northland/client-shell/diag/frame-stats';
 import { setReportGameView } from '@open-northland/client-shell/diag/report/view';
@@ -151,6 +151,7 @@ import {
   riteCrafts,
   windTrailGoods,
 } from '../projections/index.js';
+import type { ContestNaming } from '../script/contest.js';
 import { createScriptEffects } from '../script/effects.js';
 import { createScriptFilms, type ScriptFilms } from '../script/films.js';
 import { createGroundMarkers, type LoadMarkerObjects } from '../script/ground-markers.js';
@@ -1307,6 +1308,13 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       seat: ownSeat,
       submit: orders.player,
     });
+    const contest: ContestNaming = {
+      self: () => (watching() || deps.replayPlayback === true ? null : viewer.seat()),
+      seatName,
+      seatColour: (player) => teamSwatchHex(deps.playerColourOf?.(player) ?? player),
+      allied: (a, b) => host.diplomacyStance(a, b) === 'friend' && host.diplomacyStance(b, a) === 'friend',
+      mapText,
+    };
     const scriptHud = mountScriptHud({
       plane: hudDom.element,
       host,
@@ -1322,6 +1330,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       cue: uiCue,
       ownButtons: () => [...stormButton(), ...templeButtons()],
       seatName,
+      contest,
     });
     cleanup.push(...scriptHud.disposers);
     const modeTitle = deps.modeTitle ?? null;
@@ -1663,6 +1672,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       // The info lines print through their `%d` placeholders, and a machine answer scrambles itself
       // around them, so they stay the map's own words even while the book translates.
       mapText,
+      contest,
       goodLabel: (typeId) => goodLabelByType.get(typeId),
       now: () => performance.now(),
       keepPlayingAfterResult: () =>

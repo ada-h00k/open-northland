@@ -1543,6 +1543,20 @@ export const plGame = {
     missionBook: {
       progress: 'Postęp',
       progressCounters: 'Liczniki: {count}',
+      contest: {
+        held: 'Czas zajęcia terenu',
+        notHeld: 'brak',
+        relations: { self: 'ty', ally: 'sojusznik', rival: 'przeciwnik' },
+        you: 'Ty',
+        scoreOf: '{player}: {score}',
+        pointGained: {
+          self: 'Punkt dla ciebie',
+          ally: 'Punkt dla sojusznika',
+          rival: 'Punkt dla przeciwnika',
+          watched: 'Nowy punkt',
+        },
+        pointsGained: 'Nowe punkty',
+      },
       title: 'Misja',
       tabsLabel: 'Księga misji',
       tabs: { brief: 'Zadanie', goals: 'Cele', history: 'Kronika' },

@@ -3,6 +3,7 @@ import type { PlayerCommand, SimEvent } from '@open-northland/sim';
 import type { KeyBindings } from '@open-northland/ui/keybindings';
 import type { SessionHost } from '@open-northland/world/session/index';
 import { mountScriptButtons, type ScriptButtonsDeps } from '../script/buttons.js';
+import type { ContestNaming } from '../script/contest.js';
 import { mountScriptNotices } from '../script/notices.js';
 import { mountScriptQuestions } from '../script/questions.js';
 import type { LocalSeat } from './seat/local-seat.js';
@@ -36,6 +37,7 @@ export function mountScriptHud(deps: {
   readonly ownButtons: ScriptButtonsDeps['own'];
   /** What a seat is called on screen, a person's nick first. */
   readonly seatName: (player: number) => string;
+  readonly contest: ContestNaming;
 }): ScriptHud {
   const { plane, host, seat, lifetime, mapText, submit, cue } = deps;
   const { viewer } = seat;
@@ -47,6 +49,7 @@ export function mountScriptHud(deps: {
     now: () => performance.now(),
     seat: asked,
     seatName: deps.seatName,
+    contest: deps.contest,
   });
   const buttons = mountScriptButtons({
     plane,

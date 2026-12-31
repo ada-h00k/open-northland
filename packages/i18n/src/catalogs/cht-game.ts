@@ -1487,6 +1487,20 @@ export const chtGame = {
     missionBook: {
       progress: '進度',
       progressCounters: '計數器：{count}',
+      contest: {
+        held: '佔領時間',
+        notHeld: '無',
+        relations: { self: '你', ally: '盟友', rival: '對手' },
+        you: '你',
+        scoreOf: '{player}：{score}',
+        pointGained: {
+          self: '你獲得一分',
+          ally: '盟友獲得一分',
+          rival: '對手獲得一分',
+          watched: '新的得分',
+        },
+        pointsGained: '新的得分',
+      },
       title: '任務',
       tabsLabel: '任務之書',
       tabs: { brief: '簡報', goals: '目標', history: '紀事' },

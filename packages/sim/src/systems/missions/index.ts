@@ -1,4 +1,5 @@
 export { type ShownButton, shownButtons } from './buttons.js';
+export { contestStandings } from './contest.js';
 export { type InfoLineView, infoLines } from './info-lines.js';
 export { missionObjects } from './object-index.js';
 export { switchOnMissionOutsidePass } from './pass.js';

@@ -25,6 +25,7 @@ import {
   atPeace,
   Building,
   buildTribes,
+  type ContestStanding,
   DiplomacyRules,
   type DiplomacyState,
   type DuelCause,
@@ -142,6 +143,7 @@ import {
 import { type MatchGoalProgress, matchGoalProgress } from './systems/match/index.js';
 import { peaceGroundFor } from './systems/match/peace.js';
 import {
+  contestStandings,
   type InfoLineView,
   infoLines,
   type MissionGroupKind,
@@ -1124,6 +1126,12 @@ export class Simulation {
    *  the lines every player shares, for a viewer of no seat. */
   infoLines(player: number | null): readonly InfoLineView[] {
     return infoLines(this.world, { content: this.content }, player);
+  }
+
+  /** How every player stands in the contest for points the map's script sets, as of the last mission pass;
+   *  empty for a script without one. */
+  contestStandings(): readonly ContestStanding[] {
+    return contestStandings(this.world, this.missions);
   }
 
   /** Whether `viewer` has discovered `other`: true with fog off or absent (everything is in plain

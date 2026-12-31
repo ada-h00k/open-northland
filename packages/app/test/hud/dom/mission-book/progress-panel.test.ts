@@ -39,6 +39,26 @@ describe('mission progress on the goal slip', () => {
     expect(dock?.textContent).toContain('Next wave');
   });
 
+  it('shows every contestant with his score and time on the ground, open and folded', () => {
+    const seat = { colour: '#f00', need: 10 };
+    const contest: MissionInfoRow = {
+      kind: 'contest',
+      label: 'Diamonds',
+      seats: [
+        { ...seat, name: 'Ania', relation: 'self', score: '1/10', have: 1, held: null },
+        { ...seat, name: '<b>Olaf', relation: 'rival', score: '3/10', have: 3, held: '02:15' },
+      ],
+    };
+    const { panel, marks, dock } = slip();
+    panel.update([], marks, false, [contest], null);
+    const [own, rival] = dock?.querySelectorAll('.on-goal-info__row') ?? [];
+    expect(own?.textContent).toMatch(/Ania.*1\/10/);
+    expect(rival?.textContent).toMatch(/<b>Olaf.*3\/10.*02:15/);
+    dock?.querySelector<HTMLButtonElement>('[data-fold]')?.click();
+    panel.update([], marks, false, [contest], null);
+    expect(dock?.querySelector('.on-slip__progress')?.textContent).toMatch(/1\/10.*3\/10/);
+  });
+
   it('does not replace unchanged DOM on another read or reset the folded state', () => {
     const { panel, marks, dock } = slip();
     panel.update([], marks, false, count(3), null);

@@ -92,6 +92,7 @@ export const HOST_REQUESTS = [
   'missionCentre',
   'missionPresentation',
   'infoLines',
+  'contestStandings',
   'matchGoalProgress',
   'playerLedger',
   'playerHistory',

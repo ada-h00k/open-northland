@@ -5,6 +5,7 @@ import type { Camera, ElevationField } from '@open-northland/render';
 import { halfCellToScreen } from '@open-northland/render';
 import { sandstormsOf, stormInSight } from '@open-northland/render/data';
 import type {
+  ContestStanding,
   HalfCellNode,
   InfoLineView,
   MissionPresentationView,
@@ -27,6 +28,7 @@ import type { GameToolPanelHandle } from '../game-tool-panel.js';
 import { entityAnchor } from '../projections/entity-anchor.js';
 import type { UnitControls } from '../unit-controls/index.js';
 import { createScriptCamera } from './camera.js';
+import { type ContestNaming, contestRow } from './contest.js';
 import type { CameraJitter, ScriptEffects } from './effects.js';
 import type { GroundMarkers } from './ground-markers.js';
 import { createScriptHighlights } from './highlights.js';
@@ -44,12 +46,19 @@ const NO_LINES: readonly MissionInfoRow[] = [];
 interface InfoLineAnswer {
   readonly lines: readonly InfoLineView[];
   readonly progress: readonly MissionInfoRow[];
+  readonly standings: readonly ContestStanding[];
 }
 
 export interface ScriptPresentationDeps {
   readonly host: Pick<
     SessionHost,
-    'tick' | 'snapshot' | 'infoLines' | 'matchGoalProgress' | 'missionPresentation' | 'missionStatus'
+    | 'tick'
+    | 'snapshot'
+    | 'infoLines'
+    | 'contestStandings'
+    | 'matchGoalProgress'
+    | 'missionPresentation'
+    | 'missionStatus'
   >;
   readonly missionTrace?: boolean;
   /** False suppresses automatic briefing windows; the host still records their chapters. */
@@ -89,6 +98,8 @@ export interface ScriptPresentationDeps {
   readonly musicOnce?: (music: ScriptMusic) => void;
   /** The map's own string by id, for the info lines. */
   readonly mapText: (stringId: number) => string | undefined;
+  /** Who the players of the map's contest are to the viewer, for the goal panel. */
+  readonly contest: ContestNaming;
   /** A good's display name, for the goal table's progress lines. */
   readonly goodLabel: (typeId: number) => string | undefined;
   readonly now: () => number;
@@ -304,22 +315,30 @@ export function createScriptPresentation(deps: ScriptPresentationDeps): ScriptPr
         lineAnswers.read(
           `${seat}`,
           () =>
-            Promise.all([host.infoLines(seat), seat === null ? [] : host.matchGoalProgress(seat)]).then(
-              ([lines, progress]) => ({
-                lines,
+            Promise.all([
+              host.infoLines(seat),
+              seat === null ? [] : host.matchGoalProgress(seat),
+              host.contestStandings(),
+            ]).then(([lines, progress, standings]) => {
+              // The contest shows the seat's own score with the others', so its line does not repeat it.
+              const own = standings.find(({ player }) => player === seat);
+              return {
+                lines: own === undefined ? lines : lines.filter((line) => line.stringId !== own.stringId),
+                standings,
                 progress: goalProgressRows(progress, {
                   good: deps.goodLabel,
                   inhabitants: messages().hud.matchGoalInhabitants,
                   soldiers: messages().hud.matchGoalSoldiers,
                 }),
-              }),
-            ),
+              };
+            }),
           `${linesTick}`,
         ) ?? null;
       // A countdown line counts its time left on the frame's tick, between the answers.
       const lines = answer === null ? NO_LINES : infoRows(answer.lines, answer.progress, snapshot.tick);
       // Pushed every frame; the book keeps an unchanged list as it is.
-      toolPanel.controller.setInfoLines(lines);
+      const contest = answer === null ? null : contestRow(answer.standings, deps.contest, snapshot.tick);
+      toolPanel.controller.setInfoLines(contest === null ? lines : [contest, ...lines]);
       const screen = deps.screen();
       markers.update(camera, screen, nowMs, (entity) => highlights.seenAnchor(snapshot, entity));
       if (seat !== musicSeat) playMusic();

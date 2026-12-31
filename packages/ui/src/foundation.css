@@ -7470,6 +7470,35 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-goal-info__row--reached .on-goal-info__count {
   color: #4e6a3e;
 }
+.on-hud .on-goal-info__contest {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+.on-hud .on-goal-info__row--seat:nth-child(2) {
+  padding-top: 5px;
+  border-top: 0;
+}
+.on-hud .on-goal-info__row--seat small {
+  color: var(--ink-muted);
+}
+.on-hud .on-goal-info__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #3b2a1899;
+}
+.on-hud .on-goal-info__hold {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 5px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
 .on-hud .on-goal-info__notice {
   margin: 0;
   padding: 8px 0 10px;

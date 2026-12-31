@@ -1,5 +1,6 @@
 import type { ChestKind, ScriptMusic } from '@open-northland/data';
 import type { Rite } from '../components/economy/temple-rites.js';
+import type { ContestStanding } from '../components/missions/contest.js';
 import type { HighlightTarget } from '../components/missions/presentation.js';
 import type { Paper } from '../components/players/papers.js';
 import type { SettlerIdentity } from '../components/settler.js';
@@ -779,6 +780,11 @@ export type SimEvent =
       readonly kind: 'missionNotice';
       readonly seat: number | null;
       readonly notice: MapNotice;
+    }
+  | {
+      /** Players gained points in the contest the map's script sets: how each of them stands now. */
+      readonly kind: 'contestPoints';
+      readonly standings: readonly ContestStanding[];
     }
   | {
       /** A `HighlightControl`, `HighlightBuilding` or `HighlightHumans` result: `target` is highlighted

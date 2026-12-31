@@ -1650,6 +1650,20 @@ export const deGame = {
     missionBook: {
       progress: 'Fortschritt',
       progressCounters: 'Zähler: {count}',
+      contest: {
+        held: 'Haltezeit',
+        notHeld: 'keine',
+        relations: { self: 'du', ally: 'Verbündeter', rival: 'Gegner' },
+        you: 'Du',
+        scoreOf: '{player}: {score}',
+        pointGained: {
+          self: 'Punkt für dich',
+          ally: 'Punkt für einen Verbündeten',
+          rival: 'Punkt für den Gegner',
+          watched: 'Neuer Punkt',
+        },
+        pointsGained: 'Neue Punkte',
+      },
       title: 'Mission',
       tabsLabel: 'Missionsbuch',
       tabs: {

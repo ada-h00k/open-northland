@@ -1,6 +1,7 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { MapNotice, SimEvent } from '@open-northland/sim';
 import { type CentreNoticeText, createCentreNotice } from '../../hud/dom/centre-notice.js';
+import { type ContestNaming, contestNoticesOf } from './contest.js';
 
 /** The centre-screen notices a batch of sim events raises for a viewer of `seat`, in order: a rule's
  *  for that seat or every seat. A viewer of every seat (null) sees each. */
@@ -105,10 +106,12 @@ export interface ScriptNoticesDeps {
   readonly seat: () => number | null;
   /** What a seat is called on screen: a person's nick, else the seat's own name. */
   readonly seatName: (player: number) => string;
+  /** Who gained a point, in a map whose players contest them. */
+  readonly contest: ContestNaming;
 }
 
-/** The centre-screen notices a map's rules, the sandstorms and the players' rites raise, one at a time in that
- *  order. */
+/** The centre-screen notices a map's rules, its contest's points, the sandstorms and the players' rites raise,
+ *  one at a time in that order. */
 export interface ScriptNotices {
   onEvents(events: readonly SimEvent[]): void;
   /** Once a frame. */
@@ -128,6 +131,7 @@ export function mountScriptNotices(deps: ScriptNoticesDeps): ScriptNotices {
         const text = noticeText(notice, deps.mapText);
         if (text !== null) queue.push(text);
       }
+      for (const text of contestNoticesOf(events, deps.contest)) queue.push(text);
       for (const text of stormNoticesOf(events, seat, deps.seatName)) queue.push(text);
       for (const text of riteNoticesOf(events, deps.seatName)) queue.push(text);
     },

@@ -1,6 +1,11 @@
 import { COUNT_PLACEHOLDER, withFirstPlaceholder } from '@open-northland/content/map/strings';
-import type { InfoLineView, MatchGoalProgress } from '@open-northland/sim';
-import { secondsLeft, withCountdown } from './countdown.js';
+import {
+  type ContestStanding,
+  type InfoLineView,
+  type MatchGoalProgress,
+  TICKS_PER_SECOND,
+} from '@open-northland/sim';
+import { formatCountdown, secondsLeft, withCountdown } from './countdown.js';
 
 /**
  * One info line's text: the map's string with its first `%d` replaced by the live count and the
@@ -17,7 +22,55 @@ export function formatInfoLine(text: string | undefined, line: InfoLineView): st
 /** A map may publish free text without a target; only explicit counts get a progress bar. */
 export type MissionInfoRow =
   | { readonly kind: 'text'; readonly text: string }
-  | { readonly kind: 'progress'; readonly label: string; readonly have: number; readonly need: number };
+  | { readonly kind: 'progress'; readonly label: string; readonly have: number; readonly need: number }
+  | { readonly kind: 'contest'; readonly label: string; readonly seats: readonly ContestSeatRow[] };
+
+/** What a player of a contest is to the reader; null for a reader who plays none of its seats. */
+export type ContestRelation = 'self' | 'ally' | 'rival' | null;
+
+/** One player's line of a contest. */
+export interface ContestSeatRow {
+  readonly name: string;
+  readonly relation: ContestRelation;
+  /** His player colour as CSS. */
+  readonly colour: string;
+  /** His points in the map's own words. */
+  readonly score: string;
+  readonly have: number;
+  readonly need: number;
+  /** How long he has stood on the ground that earns points, null while he does not; absent for a contest
+   *  without such a ground. */
+  readonly held?: string | null;
+}
+
+/** A contest's score in the map's words, parted at its count: what is counted, and the count with what
+ *  follows it. A text without a count reads as `points/need`. */
+export function contestScore(
+  text: string | undefined,
+  { points, need, extra }: Pick<ContestStanding, 'points' | 'need' | 'extra'>,
+): { readonly label: string; readonly score: string } {
+  const at = text?.indexOf(COUNT_PLACEHOLDER) ?? -1;
+  if (text === undefined || at < 0) return { label: text ?? '', score: `${points}/${need}` };
+  const counted = withFirstPlaceholder(text.slice(at), COUNT_PLACEHOLDER, String(points));
+  return {
+    label: labelOf(text.slice(0, at)),
+    score: withFirstPlaceholder(counted, COUNT_PLACEHOLDER, String(extra))
+      .trim()
+      // A map that writes tens as `%d0` counts nothing as 0, not 00.
+      .replace(/^0+(?=\d)/u, ''),
+  };
+}
+
+const labelOf = (text: string): string =>
+  text
+    .trim()
+    .replace(/[:：]$/u, '')
+    .trim();
+
+/** How long a player has held the contest's ground at `tick`. */
+export function heldFor(sinceTick: number, tick: number): string {
+  return formatCountdown(Math.floor((tick - sinceTick) / TICKS_PER_SECOND));
+}
 
 export function goalProgressRows(
   rows: readonly MatchGoalProgress[],
@@ -56,10 +109,7 @@ export function infoLineRows(
     }
     const ratio = authored?.match(/^([^%]+?)\s*%d\s*\/\s*(\d+|%d)\s*$/u);
     if (ratio !== undefined && ratio !== null) {
-      const label = ratio[1]
-        ?.trim()
-        .replace(/[:：]$/u, '')
-        .trim();
+      const label = labelOf(ratio[1] ?? '');
       const need = ratio[2] === COUNT_PLACEHOLDER ? line.extra : Number(ratio[2]);
       if (label && Number.isSafeInteger(need) && need > 0 && line.count >= 0) {
         return { kind: 'progress', label, have: line.count, need };

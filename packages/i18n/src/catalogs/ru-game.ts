@@ -1630,6 +1630,20 @@ export const ruGame = {
     missionBook: {
       progress: 'Прогресс',
       progressCounters: 'Счётчики: {count}',
+      contest: {
+        held: 'Время удержания',
+        notHeld: 'нет',
+        relations: { self: 'вы', ally: 'союзник', rival: 'противник' },
+        you: 'Вы',
+        scoreOf: '{player}: {score}',
+        pointGained: {
+          self: 'Очко вам',
+          ally: 'Очко союзнику',
+          rival: 'Очко противнику',
+          watched: 'Новое очко',
+        },
+        pointsGained: 'Новые очки',
+      },
       title: 'Миссия',
       tabsLabel: 'Книга миссии',
       tabs: {

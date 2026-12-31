@@ -1,6 +1,7 @@
 import type { Camera } from '@open-northland/render';
 import { halfCellToScreen } from '@open-northland/render';
 import type {
+  ContestStanding,
   Entity,
   InfoLineView,
   MatchGoalProgress,
@@ -61,6 +62,7 @@ function harness(
   keepPlayingAfterResult = () => false,
   goalProgress: readonly MatchGoalProgress[] = [],
   quietBriefings?: ReadonlySet<number>,
+  standings: readonly ContestStanding[] = [],
 ) {
   const calls: string[] = [];
   const infoLines: (readonly MissionInfoRow[])[] = [];
@@ -75,6 +77,7 @@ function harness(
     },
     snapshot: () => snapshotAt(tick),
     infoLines: (player: number) => Promise.resolve(lines.filter((line) => line.index === player)),
+    contestStandings: () => Promise.resolve(standings),
     matchGoalProgress: () => Promise.resolve(goalProgress),
     missionPresentation: () => Promise.resolve(presented),
     missionStatus: () => [],
@@ -148,6 +151,13 @@ function harness(
     weather,
     darkness: (darknessPct, snap) => calls.push(`darkness:${darknessPct}${snap ? ':snap' : ''}`),
     mapText: (id) => (id === 7 ? 'Held: %d of %d' : undefined),
+    contest: {
+      self: seat,
+      seatName: (player) => `Player ${player}`,
+      seatColour: () => '#ffffff',
+      allied: () => false,
+      mapText: () => 'Held: %d of 4',
+    },
     goodLabel: (typeId) => (typeId === WOOD ? 'Wood' : undefined),
     now: () => 0,
     exit: () => calls.push('exit'),
@@ -330,6 +340,24 @@ describe('createScriptPresentation', () => {
     seat = null;
     presentation.frame(snapshotAt(0), CAMERA, 0);
     expect(infoLines.at(-1)).toEqual([]);
+  });
+
+  it("shows a contest once, in place of the seat's own score line", async () => {
+    const lines: InfoLineView[] = [{ index: 0, stringId: 7, count: 1, extra: 0 }];
+    const both = [0, 1].map((player) => ({
+      player,
+      stringId: 7,
+      extra: 0,
+      points: 1,
+      need: 4,
+      ground: false,
+    }));
+    const rest = [undefined, () => 0, true, () => false, [], undefined] as const;
+    const { presentation, infoLines } = harness(lines, ...rest, both);
+    presentation.frame(snapshotAt(0), CAMERA, 0);
+    await landed();
+    presentation.frame(snapshotAt(0), CAMERA, 0);
+    expect(infoLines.at(-1)).toMatchObject([{ kind: 'contest', label: 'Held', seats: [{}, {}] }]);
   });
 });
 

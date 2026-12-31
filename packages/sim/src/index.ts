@@ -19,6 +19,7 @@ export type {
   MatchRulesView,
   MatchVictory,
 } from './components/match.js';
+export type { ContestStanding } from './components/missions/contest.js';
 export { BRIEFING_HISTORY_LIMIT } from './components/missions/mission.js';
 export {
   cameraFixAt,

@@ -33,6 +33,7 @@ export * from './mending.js';
 export * from './missions/behaviour.js';
 export * from './missions/buttons.js';
 export * from './missions/campaign.js';
+export * from './missions/contest.js';
 export * from './missions/house-overlays.js';
 export * from './missions/info-lines.js';
 export * from './missions/mission.js';
