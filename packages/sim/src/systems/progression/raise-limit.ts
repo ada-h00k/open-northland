@@ -15,6 +15,7 @@ import { CIVILIST_JOB } from '../../core/content-index/jobs.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
+import { isStrokeCountedAtomic } from '../readviews/animations.js';
 import {
   experienceMaxPctOf,
   isFighterJob,
@@ -22,6 +23,7 @@ import {
   isPriestJob,
   isTraderJob,
 } from '../readviews/index.js';
+import { classIdentity } from '../readviews/people/played-identity.js';
 import { isCarrierJob } from '../stores/index.js';
 import { experiencePercentWithPractice, personalFightUnits } from './bonus.js';
 import { FIGHT_EXPERIENCE_FULL_UNITS } from './experience.js';
@@ -43,16 +45,34 @@ export interface RaiseTaker {
 /**
  * Whether a raise still helps `taker` in his trade once it can teach him no more, as a tool would (`raisedToolPct`):
  * a carrier's and a trader's work gains nothing from one, nor does a hunter's who plucks his kills where they fall
- * instead of dressing them in a hunters' house. A priest is passed over as with tools, though the pyramid's batches
- * would gain a little.
+ * instead of dressing them in a hunters' house, nor a gatherer's who is held to goods he picks up whole. A priest is
+ * passed over as with tools, though the pyramid's batches would gain a little.
  */
-function raiseServesAsTool(content: ContentSet, { jobType, workplaceType }: RaiseTaker): boolean {
+function raiseServesAsTool(content: ContentSet, taker: RaiseTaker): boolean {
+  const { jobType, workplaceType } = taker;
   if (isCarrierJob({ content }, jobType) || isTraderJob(content, jobType)) return false;
   if (isPriestJob(content, jobType)) return false;
-  if (!isHunterJob(content, jobType)) return true;
+  if (!isHunterJob(content, jobType)) return !picksUpAll(content, taker);
   return (
     workplaceType !== undefined && contentIndex(content).buildings.get(workplaceType)?.game !== undefined
   );
+}
+
+/** Whether every good `taker` is set to gather comes up whole, by a clip that counts no strokes. */
+function picksUpAll(content: ContentSet, { tribe, jobType, counters }: RaiseTaker): boolean {
+  const { harvestAtomicByGood } = contentIndex(content);
+  const identity = classIdentity(content, tribe, jobType);
+  let picks = false;
+  for (const track of content.jobExperience) {
+    if (track.jobType !== jobType) continue;
+    for (const good of track.goodTypes) {
+      if (productionCountOf(counters, good) < 1) continue;
+      const harvest = harvestAtomicByGood.get(good);
+      if (harvest === undefined || isStrokeCountedAtomic(content, identity, harvest)) return false;
+      picks = true;
+    }
+  }
+  return picks;
 }
 
 /**

@@ -154,7 +154,8 @@ A carried experience raise (the parchment) doubles what each work teaches and we
 rated uses are raw XP of skill, 5000 for 50 whole works, and a fight unit spends 6 of them. Where a trade
 already reads its most, a carried raise serves as a tool beside the one held, weaker than the wooden: a tenth of a
 piece to each a workshop makes, a twentieth of a wheat field's crop, and a tenth of the bare-handed pace to
-strokes, casts and build swings. It then wears by what the work would have taught, and work no tool helps leaves it unworn.
+strokes, casts and build swings. It then wears by what the work would have taught, and work no tool helps leaves
+it unworn.
 
 A tool wears one of its rated uses per workshop cycle, gathering stroke, cast, build swing or
 watering. A track record without `experiencefactor` loads as 100 and without `baserepeatcounter` as 10

@@ -23,11 +23,11 @@ import { ruledUnitPool, scaledByRulePct } from '../../match/strength-rules.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import {
   dealtDamageFactor,
-  FIGHT_EXPERIENCE_FACTOR_SCALE,
   fightExperienceTakenFactor,
   fightUnitsWith,
   settlerFightUnits,
 } from '../../progression/bonus.js';
+import { FIGHT_EXPERIENCE_FACTOR_SCALE } from '../../progression/experience.js';
 import {
   ARMOR_MATERIAL,
   isRangedWeapon,

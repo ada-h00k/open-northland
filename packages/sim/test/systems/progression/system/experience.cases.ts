@@ -17,9 +17,11 @@ import {
   atomicSystem,
   CARRIED_UNIT_WORK_TICKS,
   EXPERIENCE_MASTERY_XP,
+  experiencePercent,
   grantPartialWork,
   grantProfessionExperience,
   grantWorkExperience,
+  PRACTICE_POINTS_TO_MASTERY,
   stampResourceFootprintData,
   WHOLE_WORK,
 } from '../../../../src/systems/index.js';
@@ -117,15 +119,35 @@ describe('a carried parchment raises job experience', () => {
     const e = carrier(sim);
     for (const track of [WOOD_TRACK, GENERAL_TRACK]) setTrackXp(sim.world, e, track, EXPERIENCE_MASTERY_XP);
     const held = () => sim.world.get(e, Equipment).misc[0];
+    const used = () => held()?.degreeOfUse ?? 0;
     grantProfessionExperience(sim.world, ctxOf(sim), e);
     grantPartialWork(sim.world, ctxOf(sim), e, WHOLE_WORK);
-    expect(held()?.degreeOfUse).toBe(fx.fromInt(0));
-    for (let work = 0; work < 2; work++) grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
-    expect(held()).not.toBeNull();
+    expect(used()).toBe(fx.fromInt(0));
     grantProfessionExperience(sim.world, ctxOf(sim), e, true); // the woodcutter's general track, a tenth of it
-    expect(held()?.degreeOfUse).toBeGreaterThan(0);
+    const byGeneral = used();
+    expect(byGeneral).toBeGreaterThan(0);
     grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
+    expect(used()).toBeGreaterThan(byGeneral);
+    for (let work = 0; work < 2; work++) grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
     expect(held()).toBeNull();
+  });
+
+  it('counts practice toward full experience, below which every work wears it', () => {
+    const HALF_PCT = 50;
+    let halfway = 0;
+    while (experiencePercent(halfway) < HALF_PCT) halfway++;
+    const usedBy = (practicePoints: number, raiseHelps: boolean): number => {
+      const sim = parchmentSim(20);
+      const e = carrier(sim);
+      setTrackXp(sim.world, e, WOOD_TRACK, halfway);
+      sim.world.mut(e, SettlerProgress).practice = new Map([[WOODCUTTER, practicePoints]]);
+      grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1, WHOLE_WORK, raiseHelps);
+      return sim.world.get(e, Equipment).misc[0]?.degreeOfUse ?? 0;
+    };
+    const half = PRACTICE_POINTS_TO_MASTERY / 2;
+    expect(usedBy(half, false)).toBe(0);
+    expect(usedBy(half, true)).toBeGreaterThan(0);
+    expect(usedBy(half - PRACTICE_POINTS_TO_MASTERY / 10, false)).toBeGreaterThan(0);
   });
 });
 

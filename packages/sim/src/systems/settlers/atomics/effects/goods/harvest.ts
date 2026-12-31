@@ -80,8 +80,8 @@ export interface UnitCost {
 
 /**
  * What one unit of `goodType` costs `settler` on a stroke-counted clip: the trade's track count, cut by the
- * worker's experience and tool, and by a raise that works as one. Re-read at every stroke, so training or a tool picked up mid-unit counts at
- * once.
+ * worker's experience and tool, and by a raise that works as one. Re-read at every stroke, so training or a tool
+ * picked up mid-unit counts at once.
  */
 export function harvestUnitCost(
   world: World,

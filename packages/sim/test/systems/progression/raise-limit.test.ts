@@ -29,6 +29,8 @@ const CARRIER_TRACK = 6;
 const TRADER_TRACK = 63;
 const HEADQUARTERS = 1;
 const HUT = 2;
+/** An atomic whose clip counts no strokes. */
+const PICKUP_ATOMIC = 22;
 const VIKING = 1;
 const FULL_PCT = 100;
 const MASTER_NATION_PCT = 125;
@@ -115,6 +117,26 @@ describe("the assistant's experience limit", () => {
     });
     expect(under(fighter(FIGHT_EXPERIENCE_FULL - 1), FULL_PCT)).toBe(true);
     expect(under(fighter(FIGHT_EXPERIENCE_FULL), FULL_PCT)).toBe(false);
+  });
+
+  it('at 100 stops a full gatherer held to goods he picks up whole', () => {
+    const base = testContent();
+    const PICKED = 2;
+    const PICKED_TRACK = 170;
+    const wood = base.jobExperience.find((t) => t.typeId === WOOD_TRACK);
+    if (wood === undefined) throw new Error('expected the wood track');
+    const content: ContentSet = {
+      ...base,
+      goods: base.goods.map((g) =>
+        g.typeId === PICKED ? { ...g, atomics: { ...g.atomics, harvest: PICKUP_ATOMIC } } : g,
+      ),
+      jobExperience: [...base.jobExperience, { ...wood, typeId: PICKED_TRACK, goodTypes: [PICKED] }],
+    };
+    const gatherer = (xp: number) => ({ jobType: WOODCUTTER, progress: skilled(PICKED_TRACK, xp) });
+    const noWood = { counters: { counters: [[WOOD, 0]], cursor: 0 } } as const;
+    expect(under(gatherer(EXPERIENCE_MASTERY_XP), FULL_PCT, content)).toBe(true);
+    expect(under({ ...gatherer(EXPERIENCE_MASTERY_XP), ...noWood }, FULL_PCT, content)).toBe(false);
+    expect(under({ ...gatherer(EXPERIENCE_MASTERY_XP - 1), ...noWood }, FULL_PCT, content)).toBe(true);
   });
 
   it('reads a nation that learns past 100 by its own percent', () => {

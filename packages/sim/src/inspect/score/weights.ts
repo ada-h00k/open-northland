@@ -5,12 +5,11 @@ import { intSqrt } from '../../core/fixed.js';
 import { TICKS_PER_MINUTE } from '../../core/loop.js';
 import { attackClipTiming } from '../../systems/conflict/weapons.js';
 import { HUMAN_HITPOINTS } from '../../systems/lifecycle/unit-health.js';
+import { dealtDamageFactor, fightExperienceTakenFactor } from '../../systems/progression/bonus.js';
 import {
-  dealtDamageFactor,
   FIGHT_EXPERIENCE_FACTOR_SCALE,
-  fightExperienceTakenFactor,
-} from '../../systems/progression/bonus.js';
-import { FIGHT_EXPERIENCE_UNITS_PER_POINT } from '../../systems/progression/experience.js';
+  FIGHT_EXPERIENCE_UNITS_PER_POINT,
+} from '../../systems/progression/experience.js';
 import { resolvedAtomicLength } from '../../systems/readviews/animations.js';
 import {
   ARMOR_MATERIAL,

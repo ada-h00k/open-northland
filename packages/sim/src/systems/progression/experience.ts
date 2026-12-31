@@ -37,6 +37,7 @@ import {
 } from '../readviews/index.js';
 import { recordSkillEarned } from '../statistics/experience.js';
 import { isCarrierJob, type WorkplaceOperators } from '../stores/index.js';
+import { readsMostOn } from './bonus.js';
 
 /** Full fight experience, in points: a map's bounds read it as well. */
 export { FIGHT_EXPERIENCE_FULL };
@@ -185,8 +186,8 @@ function accrueWork(
 
 /**
  * Train the skill on `track` by `worked` raw XP at the percent a carried raise gives, which wears by the skill it
- * added. At full skill, where the raise is a tool instead (`raisedToolPct`), a work it helps (`raiseHelps`) wears
- * it by the skill it would have added.
+ * added. Once the settler reads the most he can, where the raise is a tool instead (`raisedToolPct`), a work it
+ * helps (`raiseHelps`) wears it by the skill it would add below that, and any other neither gains nor wears.
  */
 function trainRaised(
   world: World,
@@ -197,12 +198,17 @@ function trainRaised(
   raiseHelps: boolean,
 ): void {
   const raise = carriedExperienceRaise(world, ctx.content, settler);
-  const pct = raise?.pct ?? PERCENT;
-  const full = skillOn(world, settler, track) >= EXPERIENCE_MASTERY_XP;
-  const raised = teachSkill(world, ctx, settler, track, worked, pct);
-  if (raise === undefined) return;
-  const asTool = full && raiseHelps && raise.fullBonusPct > 0;
-  spendExperienceRaise(world, settler, raise, asTool ? raisedExperience(worked, pct) - worked : raised);
+  if (raise === undefined) {
+    teachSkill(world, ctx, settler, track, worked, PERCENT);
+    return;
+  }
+  if (!readsMostOn(world, ctx, settler, track.jobType, track)) {
+    spendExperienceRaise(world, settler, raise, teachSkill(world, ctx, settler, track, worked, raise.pct));
+    return;
+  }
+  const asTool = raiseHelps && raise.fullBonusPct > 0;
+  teachSkill(world, ctx, settler, track, worked, asTool ? raise.pct : PERCENT);
+  if (asTool) spendExperienceRaise(world, settler, raise, raisedExperience(worked, raise.pct) - worked);
 }
 
 function skillOn(world: World, settler: Entity, track: HumanJobExperienceType): number {
@@ -449,6 +455,9 @@ const CATAPULT_EXPERIENCE_MAX = 10_000;
 export const FIGHT_EXPERIENCE_UNITS_PER_POINT = 48;
 /** {@link FIGHT_EXPERIENCE_FULL} in the counter's stored units. */
 export const FIGHT_EXPERIENCE_FULL_UNITS = FIGHT_EXPERIENCE_FULL * FIGHT_EXPERIENCE_UNITS_PER_POINT;
+/** The scale of the fight-experience factors: full experience in units times percent, so each stored unit
+ *  is one step of a percent's effect and the bonus grows smoothly within a point. */
+export const FIGHT_EXPERIENCE_FACTOR_SCALE = FIGHT_EXPERIENCE_FULL_UNITS * PERCENT;
 
 /** `points` of the personal fight counter in its stored units. */
 export function fightUnitsOfPoints(points: number): number {

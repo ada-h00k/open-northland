@@ -9,6 +9,7 @@ import { isCarrierJob } from '../stores/index.js';
 import {
   DEFENCE_EXPERIENCE_FULL,
   EXPERIENCE_MASTERY_XP,
+  FIGHT_EXPERIENCE_FACTOR_SCALE,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
   FIGHT_EXPERIENCE_UNITS_PER_POINT,
@@ -90,9 +91,22 @@ export function raisedToolPct(
   const raise = carriedExperienceRaise(world, ctx.content, worker);
   if (raise === undefined || raise.fullBonusPct === 0) return 0;
   const skill = workSkillOf(world, ctx, worker, goodType);
-  if (skill === null) return 0;
-  const percent = experiencePercentWithPractice(skill.xp, skill.practicePct, skill.maxPct);
-  return percent >= skill.maxPct ? raise.fullBonusPct : 0;
+  return skill !== null && readsMost(skill) ? raise.fullBonusPct : 0;
+}
+
+function readsMost({ xp, practicePct, maxPct }: WorkSkill): boolean {
+  return experiencePercentWithPractice(xp, practicePct, maxPct) >= maxPct;
+}
+
+/** Whether `worker` reads the most his nation does on `track` of the `job` he holds, his practice included. */
+export function readsMostOn(
+  world: World,
+  ctx: SystemContext,
+  worker: Entity,
+  job: number,
+  track: HumanJobExperienceType,
+): boolean {
+  return readsMost(skillOnTrack(world, ctx, worker, job, track));
 }
 
 /** The experience percent of `person` in the trade he holds, off its general track: what a carrier's lifts, a
@@ -124,7 +138,16 @@ function workSkillOf(
   const job = personJobOf(world, ctx.content, worker);
   if (job === null || isCarrierJob(ctx, job)) return null;
   const track = goodType === null ? generalTrackFor(ctx, job) : trackFor(ctx, job, goodType);
-  if (track === undefined) return null;
+  return track === undefined ? null : skillOnTrack(world, ctx, worker, job, track);
+}
+
+function skillOnTrack(
+  world: World,
+  ctx: SystemContext,
+  worker: Entity,
+  job: number,
+  track: HumanJobExperienceType,
+): WorkSkill {
   const progress = world.get(worker, SettlerProgress);
   return {
     track,
@@ -205,9 +228,6 @@ export function fightUnitsWith(
     : 0;
 }
 
-/** The scale of the fight-experience factors: full experience in units times percent, so each stored unit
- *  is one step of a percent's effect and the bonus grows smoothly within a point. */
-export const FIGHT_EXPERIENCE_FACTOR_SCALE = FIGHT_EXPERIENCE_FULL_UNITS * PERCENT;
 /** The percent full fight experience adds to the damage a person deals. Our rule. */
 export const FIGHT_EXPERIENCE_DEALT_PCT_AT_FULL = 40;
 /** The percent full fight experience takes off the damage a person is dealt. Our rule. */

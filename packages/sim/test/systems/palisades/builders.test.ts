@@ -6,6 +6,7 @@ import {
   BuildMode,
   Carrying,
   Damaged,
+  Equipment,
   Health,
   LostWay,
   Owner,
@@ -31,11 +32,14 @@ import {
 import { advanceConstructionLabor, trainBySwing } from '../../../src/systems/economy/construction.js';
 import { WALL_REPAIR_CREW_LIMIT } from '../../../src/systems/economy/repair.js';
 import { claimSite, siteClaimHolder } from '../../../src/systems/economy/site-claim.js';
-import { CARRIED_UNIT_WORK_TICKS } from '../../../src/systems/progression/index.js';
+import { CARRIED_UNIT_WORK_TICKS, EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/index.js';
+import { applyEffect } from '../../../src/systems/settlers/atomics/effects/apply.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
+import { carryParchment, withParchment } from '../../fixtures/content/parchment.js';
 import { TEST_MANIFEST } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { setTrackXp } from '../../fixtures/skill.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
 const VIKING = 1;
@@ -52,13 +56,14 @@ const HOUSE = 2;
 const GRASS = 0;
 const ROW = 6;
 
+const WALL_MAX_HITPOINTS = 100;
 const WALL: ScriptLandscapeType = {
   typeId: 691,
   walk: [{ dx: 0, dy: 0 }],
   build: [],
   groups: [],
   wall: {
-    maxHitpoints: 100,
+    maxHitpoints: WALL_MAX_HITPOINTS,
     repairPerStrike: 3,
     construction: [{ goodType: WOOD, amount: 1 }],
   },
@@ -338,11 +343,11 @@ describe('palisade builders', () => {
   });
 });
 
-function wallSim(): Simulation {
+function wallSim(content = builderContent()): Simulation {
   const map = grassNodeMap(48, 12);
   const sim = new Simulation({
     seed: 5,
-    content: builderContent(),
+    content,
     map: { ...map, landscapes: { types: [WALL], placements: [] } },
   });
   buildingAt(sim, STORE, 4, false);
@@ -417,6 +422,37 @@ describe('wall claims', () => {
     const wallTicks = SWING_TICKS + CARRIED_UNIT_WORK_TICKS;
     expect(taught(house)).toBeGreaterThan(0);
     expect(taught(site)).toBe(Math.floor((taught(house) * wallTicks) / houseTicks));
+  });
+
+  it('leave a parchment at full experience unworn, while work on a house wears it', () => {
+    const PARCHMENT_USES = 1000;
+    const BONUS_PCT = 10;
+    const SWING_TICKS = 60;
+    const sim = wallSim(withParchment(builderContent(), PARCHMENT_USES, BONUS_PCT));
+    const usedBy = (work: (builder: Entity) => void): number => {
+      const builder = builderAt(sim, 24);
+      setTrackXp(sim.world, builder, BUILDER_TRACK, EXPERIENCE_MASTERY_XP);
+      carryParchment(sim, builder);
+      work(builder);
+      return sim.world.get(builder, Equipment).misc[0]?.degreeOfUse ?? 0;
+    };
+    const raise = (site: Entity) =>
+      usedBy((builder) => trainBySwing(sim.world, ctxOf(sim), builder, site, 1, SWING_TICKS));
+    const mend = (site: Entity) => {
+      sim.world.remove(site, Health);
+      sim.world.add(site, Health, { hitpoints: 1, max: WALL_MAX_HITPOINTS });
+      sim.world.add(site, Damaged, { lastHitTick: 0 });
+      const effect = { kind: 'repair', site } as const;
+      return usedBy((builder) =>
+        applyEffect(sim.world, ctxOf(sim), builder, { atomicId: BUILD_HOUSE_ATOMIC, duration: 1, effect }),
+      );
+    };
+    expect(raise(wallSite(sim, 24))).toBe(0);
+    expect(raise(buildingAt(sim, HOUSE, 40, true))).toBeGreaterThan(0);
+    const wall = wallSite(sim, 30, {});
+    expect(mend(wall)).toBe(0);
+    expect(sim.world.get(wall, Health).hitpoints).toBeGreaterThan(1);
+    expect(mend(buildingAt(sim, HOUSE, 34, false))).toBeGreaterThan(0);
   });
 
   it('drop the flag when the claim holder is pinned elsewhere or dies', () => {
