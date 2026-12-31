@@ -204,17 +204,13 @@ describe('settler hover card model', () => {
     const snapshot = snapshotOf([
       settlerEntity(1, JOB_COLLECTOR, lessonOf({ kind: 'job', typeId: JOB_JOINER }, true)),
       settlerEntity(2, JOB_COLLECTOR, lessonOf({ kind: 'good', typeId: GOOD_LEATHER }, false)),
-      settlerEntity(
-        3,
-        JOB_JOINER,
-        lessonOf({ kind: 'practice', typeId: JOB_JOINER, untilPoints: 100 }, true),
-      ),
+      settlerEntity(3, JOB_JOINER, lessonOf({ kind: 'practice', typeId: JOB_JOINER }, true)),
     ]);
     const lessonFact = (id: number) => settlerHoverModel(snapshot, id, hoverCtx())?.facts[0];
 
     expect(lessonFact(1)).toEqual({ label: 'Nauka', value: 'Cieśla · 10 s' });
     expect(lessonFact(2)).toEqual({ label: 'Nauka', value: 'Skóra (Myśliwy) · 10 s' });
-    expect(lessonFact(3)).toEqual({ label: 'Doskonalenie fachu', value: 'Cieśla · 10 s' });
+    expect(lessonFact(3)).toEqual({ label: 'Kurs mistrzowski', value: 'Cieśla · 10 s' });
   });
 
   it('shows how far a woman of the viewer learned to defend, and nothing of another seat', () => {

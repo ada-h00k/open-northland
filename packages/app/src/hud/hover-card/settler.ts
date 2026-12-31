@@ -57,7 +57,7 @@ export function settlerHoverModel(
 }
 
 /** The course a school pupil sits or waits for and the time it still takes: the trade, the good with its
- *  trade, or the trade a practice session hones. */
+ *  trade, or the trade a practice course is in. */
 function lessonFacts(ctx: SettlerHoverContext, ent: SnapshotEntity): HoverCardFact[] {
   const order = lessonOrderOf(ent.components);
   if (order === undefined) return [];
@@ -75,7 +75,7 @@ function lessonFacts(ctx: SettlerHoverContext, ent: SnapshotEntity): HoverCardFa
   const lesson = good === '' ? tradeName : tradeName === '' ? good : `${good} (${tradeName})`;
   return [
     {
-      label: kind === 'practice' ? copy.practising : copy.learning,
+      label: kind === 'practice' ? messages().hud.schoolPractise : copy.learning,
       value: formatMessage(copy.lessonLeft, { lesson, seconds: lessonSecondsLeft(order.drillTicksLeft) }),
     },
   ];

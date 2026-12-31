@@ -116,7 +116,6 @@ export const plGame = {
       route: 'Trasa',
       discovery: 'Odkrycie: {job}',
       learning: 'Nauka',
-      practising: 'Doskonalenie fachu',
       lessonLeft: '{lesson} · {seconds} s',
     },
     workFlag: 'Flaga robocza',

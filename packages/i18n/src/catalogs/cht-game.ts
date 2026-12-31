@@ -116,7 +116,6 @@ export const chtGame = {
       route: '路線',
       discovery: '發現：{job}',
       learning: '學習',
-      practising: '精進手藝',
       lessonLeft: '{lesson} · {seconds} 秒',
     },
     workFlag: '工作旗幟',

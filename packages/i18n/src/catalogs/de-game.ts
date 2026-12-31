@@ -139,7 +139,6 @@ export const deGame = {
       route: 'Route',
       discovery: 'Entdeckung: {job}',
       learning: 'Ausbildung',
-      practising: 'Verfeinert das Handwerk',
       lessonLeft: '{lesson} · {seconds} s',
     },
     workFlag: 'Arbeitsfahne',

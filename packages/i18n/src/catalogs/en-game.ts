@@ -120,7 +120,6 @@ export const enGame = {
       /** The profession a worker's experience unlocks next; {job} is its name. */
       discovery: 'Discovery: {job}',
       learning: 'Learning',
-      practising: 'Honing craft',
       lessonLeft: '{lesson} · {seconds} s',
     },
     workFlag: 'Work flag',

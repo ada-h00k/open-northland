@@ -116,7 +116,6 @@ export const chsGame = {
       route: '路线',
       discovery: '发现：{job}',
       learning: '学习',
-      practising: '精进手艺',
       lessonLeft: '{lesson} · {seconds} 秒',
     },
     workFlag: '工作旗帜',

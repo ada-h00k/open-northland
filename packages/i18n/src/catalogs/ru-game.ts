@@ -139,7 +139,6 @@ export const ruGame = {
       route: 'Маршрут',
       discovery: 'Открытие: {job}',
       learning: 'Обучение',
-      practising: 'Оттачивает ремесло',
       lessonLeft: '{lesson} · {seconds} с',
     },
     workFlag: 'Рабочий флажок',

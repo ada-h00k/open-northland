@@ -117,7 +117,6 @@ export const itGame = {
       route: 'Rotta',
       discovery: 'Scoperta: {job}',
       learning: 'Apprende',
-      practising: 'Affina il mestiere',
       lessonLeft: '{lesson} · {seconds} s',
     },
     workFlag: 'Bandierina di lavoro',
