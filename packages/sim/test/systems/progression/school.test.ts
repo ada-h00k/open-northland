@@ -17,11 +17,7 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { exportSaveGame, fx, ONE, restoreSimulation, Simulation } from '../../../src/index.js';
 import { heldGatherGood, holdToGatherGood } from '../../../src/systems/economy/gather-goods.js';
 import { learn } from '../../../src/systems/orders/education.js';
-import {
-  grantWorkExperience,
-  needSubjectOf,
-  settlerMeetsNeed,
-} from '../../../src/systems/progression/index.js';
+import { goodEnabled, needSubjectOf, settlerMeetsNeed } from '../../../src/systems/progression/index.js';
 import { settlerIdentity } from '../../../src/systems/readviews/index.js';
 import { planTraining } from '../../../src/systems/settlers/drives/training.js';
 import { retribeHouse, standingHouse } from '../../fixtures/buildings.js';
@@ -103,7 +99,7 @@ it('refuses a school course until the profession is discovered', () => {
   expect(sim.world.get(pupil, TrainingOrder).lesson).toEqual({ kind: 'job', typeId: CARPENTER });
 });
 
-it('a school lesson qualifies its chosen target and survives a saved in-progress lesson', () => {
+it('a school lesson qualifies only its chosen target and survives a saved in-progress lesson', () => {
   const base = testContent();
   const content = parseContentSet(
     withLooks({
@@ -134,6 +130,7 @@ it('a school lesson qualifies its chosen target and survives a saved in-progress
             amount: 1,
             experienceTypes: [TRAINING_EXPERIENCE_TYPE],
           },
+          { target: 'job', targetId: SMITH, requirement: 'need', amount: 50, experienceTypes: [WOOD_TRACK] },
         ],
       })),
     }),
@@ -195,6 +192,8 @@ it('a school lesson qualifies its chosen target and survives a saved in-progress
   });
   const subject = needSubjectOf(restored.world, pupil);
   expect(settlerMeetsNeed(restored.world, ctxOf(restored), subject, 'job', CARPENTER)).toBe(true);
+  expect(settlerMeetsNeed(restored.world, ctxOf(restored), subject, 'job', SMITH)).toBe(false);
+  expect(restored.world.get(pupil, SettlerProgress).experience.size).toBe(0);
 
   learn(restored.world, ctxOf(restored), {
     kind: 'learn',
@@ -301,93 +300,82 @@ const ORE = 4;
 /** The wares of the fixture's carpenter, by the works each waits for. */
 const BENCH = 61;
 const CART = 62;
-const TWIN_CART = 63;
+const HIDDEN_CART = 63;
 const SHIP = 64;
-/** The base content's general carpenter track. */
+/** The base content's general tracks of the carpenter and of the hunter. */
 const CARPENTER_TRACK = 3;
+const HUNTER_TRACK = 37;
 
-it.each([1, TRIPLE_LEARNING])(
-  'a lesson opens all that the works on the way to it open, and nothing past them (slowdown %i)',
-  (slowdown) => {
-    const base = testContent();
-    const need = (target: 'job' | 'good', targetId: number, amount: number, track: number) => ({
-      target,
-      targetId,
-      requirement: 'need' as const,
-      amount,
-      experienceTypes: [track],
-    });
-    const content = parseContentSet(
-      withLooks({
-        ...base,
-        goods: [
-          ...base.goods,
-          { typeId: BENCH, id: 'bench' },
-          { typeId: CART, id: 'cart' },
-          { typeId: TWIN_CART, id: 'twin_cart' },
-          { typeId: SHIP, id: 'ship' },
-        ],
-        buildings: [...base.buildings, { typeId: SCHOOL, id: 'school', kind: 'training', schoolSize: 1 }],
-        tribes: base.tribes.map((tribe) => ({
-          ...tribe,
-          jobEnables: [BENCH, CART, TWIN_CART, SHIP].map((targetId) => ({
-            jobType: CARPENTER,
-            kind: 'good' as const,
-            targetId,
-          })),
-          jobRequirements: [
-            need('job', CARPENTER, 10, WOOD_TRACK),
-            need('job', SMITH, 11, WOOD_TRACK),
-            need('good', BENCH, 5, CARPENTER_TRACK),
-            need('good', CART, 20, CARPENTER_TRACK),
-            need('good', TWIN_CART, 20, CARPENTER_TRACK),
-            need('good', SHIP, 21, CARPENTER_TRACK),
-            {
-              target: 'good' as const,
-              targetId: CART,
-              requirement: 'train' as const,
-              amount: 1,
-              experienceTypes: [TRAINING_EXPERIENCE_TYPE],
-            },
-          ],
+it('a lesson teaches the discovered wares that ask no more works and the trades on the way, and discovers none', () => {
+  const base = testContent();
+  const need = (target: 'job' | 'good', targetId: number, amount: number, track: number) => ({
+    target,
+    targetId,
+    requirement: 'need' as const,
+    amount,
+    experienceTypes: [track],
+  });
+  const content = parseContentSet(
+    withLooks({
+      ...base,
+      goods: [
+        ...base.goods,
+        { typeId: BENCH, id: 'bench' },
+        { typeId: CART, id: 'cart' },
+        { typeId: HIDDEN_CART, id: 'hidden_cart' },
+        { typeId: SHIP, id: 'ship' },
+      ],
+      buildings: [...base.buildings, { typeId: SCHOOL, id: 'school', kind: 'training', schoolSize: 1 }],
+      tribes: base.tribes.map((tribe) => ({
+        ...tribe,
+        technology: { houses: [] },
+        jobEnables: [BENCH, CART, HIDDEN_CART, SHIP].map((targetId) => ({
+          jobType: CARPENTER,
+          kind: 'good' as const,
+          targetId,
         })),
-      }),
-    );
-    const sim = new Simulation({ seed: 6, content, map: grassCellMap(12, 12) });
-    setCustomRules(sim.world, { learningSlowdownFactor: slowdown });
-    const pupil = settlerAt(sim, { jobType: COLLECTOR, tribe: TRIBE });
-    sim.world.add(pupil, Owner, { player: 0 });
-    const school = sim.world.create();
-    sim.world.add(school, Building, { ...standingHouse(sim.content, SCHOOL, TRIBE), built: ONE, level: 0 });
-    sim.world.add(school, Position, { x: fx.fromInt(SCHOOL_AT.x), y: fx.fromInt(SCHOOL_AT.y) });
-    sim.world.add(school, Owner, { player: 0 });
-    discoverTechnology(sim.world, 0, TRIBE, 'good', CART);
-    learn(sim.world, ctxOf(sim), {
-      kind: 'learn',
-      entity: pupil,
-      house: school,
-      target: 'good',
-      typeId: CART,
-    });
-    sim.world.mut(pupil, TrainingOrder).drillTicksLeft = 0;
-    planLessonStep(sim, pupil);
+        jobRequirements: [
+          need('job', WOODCUTTER, 10, HUNTER_TRACK),
+          need('job', CARPENTER, 10, WOOD_TRACK),
+          need('job', SMITH, 10, WOOD_TRACK),
+          need('good', BENCH, 5, CARPENTER_TRACK),
+          need('good', CART, 20, CARPENTER_TRACK),
+          need('good', HIDDEN_CART, 20, CARPENTER_TRACK),
+          need('good', SHIP, 21, CARPENTER_TRACK),
+          {
+            target: 'good' as const,
+            targetId: CART,
+            requirement: 'train' as const,
+            amount: 1,
+            experienceTypes: [TRAINING_EXPERIENCE_TYPE],
+          },
+        ],
+      })),
+    }),
+  );
+  const sim = new Simulation({ seed: 6, content, map: grassCellMap(12, 12) });
+  const pupil = settlerAt(sim, { jobType: COLLECTOR, tribe: TRIBE });
+  sim.world.add(pupil, Owner, { player: 0 });
+  const school = sim.world.create();
+  sim.world.add(school, Building, { ...standingHouse(sim.content, SCHOOL, TRIBE), built: ONE, level: 0 });
+  sim.world.add(school, Position, { x: fx.fromInt(SCHOOL_AT.x), y: fx.fromInt(SCHOOL_AT.y) });
+  sim.world.add(school, Owner, { player: 0 });
+  for (const good of [BENCH, CART, SHIP]) discoverTechnology(sim.world, 0, TRIBE, 'good', good);
+  for (const job of [WOODCUTTER, CARPENTER, SMITH]) discoverTechnology(sim.world, 0, TRIBE, 'job', job);
+  learn(sim.world, ctxOf(sim), { kind: 'learn', entity: pupil, house: school, target: 'good', typeId: CART });
+  sim.world.mut(pupil, TrainingOrder).drillTicksLeft = 0;
+  planLessonStep(sim, pupil);
 
-    const opens = (target: 'job' | 'good', id: number): boolean =>
-      settlerMeetsNeed(sim.world, ctxOf(sim), needSubjectOf(sim.world, pupil), target, id);
-    expect([BENCH, CART, TWIN_CART, SHIP].map((good) => opens('good', good))).toEqual([
-      true,
-      true,
-      true,
-      false,
-    ]);
-    expect([CARPENTER, SMITH].map((job) => opens('job', job))).toEqual([true, false]);
-    // He learned the way there, not the work: his skill stays a beginner's.
-    expect(sim.world.get(pupil, SettlerProgress).skill?.get(CARPENTER_TRACK) ?? 0).toBe(0);
-    // The next good takes the works between the two, as it does one who worked his way up.
-    grantWorkExperience(sim.world, ctxOf(sim), pupil, SHIP, slowdown);
-    expect(opens('good', SHIP)).toBe(true);
-  },
-);
+  const opens = (target: 'job' | 'good', id: number): boolean =>
+    settlerMeetsNeed(sim.world, ctxOf(sim), needSubjectOf(sim.world, pupil), target, id);
+  const wares = [BENCH, CART, HIDDEN_CART, SHIP].map((good) => opens('good', good));
+  expect(wares).toEqual([true, true, false, false]);
+  // The smith asks the same wood as the carpenter, but the way to the carpenter does not lead through him.
+  expect([CARPENTER, WOODCUTTER, SMITH].map((job) => opens('job', job))).toEqual([true, true, false]);
+  expect(sim.world.get(pupil, SettlerProgress).experience.size).toBe(0);
+  sim.step();
+  expect(goodEnabled(sim.world, ctxOf(sim), 0, TRIBE, HIDDEN_CART)).toBe(false);
+});
 
 it('keeps a served lesson when the school is razed before the pupil plans again', () => {
   const base = testContent();

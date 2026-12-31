@@ -284,7 +284,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Uczeń, który wyjdzie jeść albo spać, nie traci postępu. Odwołanie z kursu go kasuje.',
             'Uczeń wysłany do Szkoły w budowie donosi materiał i czeka, aż budowa się skończy.',
             'Ukończony kurs zostaje na stałe, także po zmianie zawodu.',
-            'Kurs liczy się do wymogów tak, jakby uczeń sam przepracował całą drogę do tego zawodu lub wyrobu, więc otwiera też wszystko, co otwiera ta sama praca. Po kursie na [[good:armor_plate|Zbroję Płytową]] Kowal zrobi każdy swój wyrób, a po kursie na [[good:sword_long|Długi Miecz]] tylko to, co wymaga najwyżej tyle samo pracy. Procent doświadczenia od kursu nie rośnie.',
+            'Kurs uczy też tego, co leży po drodze, jeśli osada już to odkryła: wcześniejszych zawodów i tych wyrobów tego samego zawodu, które nie wymagają więcej pracy. Po kursie na [[good:armor_plate|Zbroję Płytową]] Kowal zrobi też [[good:sword_long|Długi Miecz]], ale nie odwrotnie. Im więcej pracy wymaga wyrób, tym dłuższy kurs. Szkoła sama niczego nie odkrywa i nie daje doświadczenia.',
           ],
         },
         {
@@ -317,10 +317,19 @@ export const EXPERIENCE: ArticleGroup = {
                 '[[job:collector|Zbieracz]] z [[good:iron|Żelazem]] lub [[good:gold|Złotem]]',
                 '{{course.oreSeconds}} s',
               ],
-              ['[[good:armor_leather|Skórzana Zbroja]]', '{{course.shortSeconds}} s'],
+              [
+                '[[good:armor_leather|Skórzana Zbroja]], [[good:spear_iron|Żelazna Włócznia]], [[good:sword_long|Długi Miecz]], [[good:javelin|Oszczep]], [[good:throwing_axe|Toporek]]',
+                '{{course.shortSeconds}} s',
+              ],
               ['zawód z większością pozostałych wyrobów', '{{course.commonSeconds}} s'],
-              ['[[good:potion_heal_big|Mikstura Lecznicza]]', '{{course.healSeconds}} s'],
-              ['[[good:handcart|Wózek Ręczny]]', '{{course.handcartSeconds}} s'],
+              [
+                '[[good:potion_heal_big|Mikstura Lecznicza]], [[good:crockery|Naczynia]]',
+                '{{course.healSeconds}} s',
+              ],
+              [
+                '[[good:handcart|Wózek Ręczny]], [[good:crossbow|Kusza]], amulety',
+                '{{course.handcartSeconds}} s',
+              ],
               ['[[good:oxcart|Zaprzęg]], [[good:caravan|Karawana]]', '{{course.oxcartSeconds}} s'],
               [
                 '[[good:ship_small|Statek]], [[good:ship_big|Statek Handlowy]], [[good:catapult|Katapulta]]',

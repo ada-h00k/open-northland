@@ -290,7 +290,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Un allievo che esce per mangiare o dormire conserva i progressi. Se lo ritiri dal corso, li perde.',
             'Un allievo mandato a una scuola in costruzione porta i materiali e aspetta che sia finita.',
             'Un corso finito è permanente, anche dopo un cambio di professione.',
-            "Per i requisiti un corso conta come se l'allievo avesse fatto col lavoro tutta la strada fino a quella professione o merce, quindi apre anche tutto ciò che apre lo stesso lavoro. Dopo il corso per l'[[good:armor_plate|Armatura di piastre]] un Fabbro produce tutte le sue merci, dopo quello per la [[good:sword_long|Spada lunga]] solo quelle che non chiedono più lavoro. La percentuale di esperienza non sale con un corso.",
+            "Un corso insegna anche quello che sta lungo la strada, se l'insediamento l'ha già scoperto: le professioni precedenti e le merci della stessa professione che non chiedono più lavoro. Dopo il corso per l'[[good:armor_plate|Armatura di piastre]] un Fabbro produce anche la [[good:sword_long|Spada lunga]], ma non viceversa. Più lavoro chiede una merce, più lungo è il corso. La Scuola non scopre nulla da sola e non dà esperienza.",
           ],
         },
         {
@@ -323,10 +323,19 @@ export const EXPERIENCE: ArticleGroup = {
                 '[[job:collector|Estrattore]] con [[good:iron|ferro]] o [[good:gold|oro]]',
                 '{{course.oreSeconds}} s',
               ],
-              ['[[good:armor_leather|Armatura di cuoio]]', '{{course.shortSeconds}} s'],
+              [
+                '[[good:armor_leather|Armatura di cuoio]], [[good:spear_iron|Lancia di ferro]], [[good:sword_long|Spada lunga]], [[good:javelin|Giavellotto]], [[good:throwing_axe|Ascia da lancio]]',
+                '{{course.shortSeconds}} s',
+              ],
               ['professione con la maggior parte degli altri prodotti', '{{course.commonSeconds}} s'],
-              ['[[good:potion_heal_big|Pozione di guarigione]]', '{{course.healSeconds}} s'],
-              ['[[good:handcart|Carretto a mano]]', '{{course.handcartSeconds}} s'],
+              [
+                '[[good:potion_heal_big|Pozione di guarigione]], [[good:crockery|Vasellame]]',
+                '{{course.healSeconds}} s',
+              ],
+              [
+                '[[good:handcart|Carretto a mano]], [[good:crossbow|Balestra]], amuleti',
+                '{{course.handcartSeconds}} s',
+              ],
               ['[[good:oxcart|Carro di buoi]], [[good:caravan|Carovana]]', '{{course.oxcartSeconds}} s'],
               [
                 '[[good:ship_small|Nave]], [[good:ship_big|grande nave]], [[good:catapult|catapulta]]',

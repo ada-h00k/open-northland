@@ -38,9 +38,9 @@ import { keepingOrderQueue } from '../../orders/guards.js';
 import { takeRallyPost } from '../../orders/rally-point.js';
 import { takeSeat } from '../../orders/training-seats.js';
 import { reidleAsJob } from '../../orders/work/index.js';
-import { creditCourseWorks } from '../../progression/course-works.js';
+import { courseReach } from '../../progression/course-reach.js';
 import { bankPractice } from '../../progression/practice.js';
-import { typeAllowed } from '../../progression/unlocks.js';
+import { goodEnabled, jobEnabled, typeAllowed } from '../../progression/unlocks.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import {
   isBarracksOrFoundation,
@@ -172,28 +172,32 @@ function settleEnlistment(plan: PlannerContext, barracks: Entity): void {
   });
 }
 
-/** Bank the finished school `lesson` with the works on the way to it, and put the graduate into the trade it
- *  teaches. */
+/** Bank what the finished school `lesson` teaches and put the graduate into its trade. Of the {@link courseReach}
+ *  beside the lesson itself he learns only what his owner has discovered, as a school discovers nothing (owner's rule). */
 function settleLesson(plan: PlannerContext, school: Entity, lesson: TradeLesson): void {
   const { world, ctx, terrain, entity: e, here, limit } = plan;
   const s = world.get(e, Settler);
   const progress = world.mut(e, SettlerProgress);
   progress.learned ??= { job: [], good: [] };
-  learn(progress.learned[lesson.kind], lesson.typeId);
+  const good = lesson.kind === 'good' ? lesson.typeId : undefined;
+  const job = good === undefined ? lesson.typeId : schoolMethodJob(ctx.content, s.tribe, good, s.jobType);
+  const reach = courseReach(ctx.content, s.tribe, job, good);
+  const owner = ownerOf(world, e);
+  learn(progress.learned.job, reach.job, (id) => id === job || jobEnabled(world, ctx, owner, s.tribe, id));
+  learn(
+    progress.learned.good,
+    reach.good,
+    (id) => id === good || goodEnabled(world, ctx, owner, s.tribe, id),
+  );
   noteSettlerProgress(world, e);
-  creditCourseWorks(world, ctx, e, lesson.kind, lesson.typeId);
-  const job =
-    lesson.kind === 'job' ? lesson.typeId : schoolMethodJob(ctx.content, s.tribe, lesson.typeId, s.jobType);
   if (job !== undefined) {
-    learn(progress.learned.job, job);
-    creditCourseWorks(world, ctx, e, 'job', job);
     if (s.jobType !== job) {
       world.remove(e, JobAssignment);
       keepingOrderQueue(world, e, () => reidleAsJob(world, ctx, e, job));
     }
     // A graduate without a workplace takes a free one if the assistant posts graduates, else waits by
     // the school.
-    const goods = lesson.kind === 'good' ? [lesson.typeId] : [];
+    const goods = good === undefined ? [] : [good];
     if (!world.has(e, JobAssignment) && !postGraduate(world, ctx, terrain, e, here, limit, job, goods))
       world.add(e, GraduateWait, { school });
     // A gatherer taught a good (a collector's iron or gold) leaves school gathering only that good,
@@ -240,9 +244,9 @@ function stayToPractise(
   stepIn(world, e, house);
 }
 
-/** Add `id` to the ascending list `known`, once. */
-function learn(known: number[], id: number): void {
-  if (!known.includes(id)) known.push(id);
+/** Add the `ids` that are `open` to the ascending list `known`, each once. */
+function learn(known: number[], ids: ReadonlySet<number>, open: (id: number) => boolean): void {
+  for (const id of ids) if (!known.includes(id) && open(id)) known.push(id);
   known.sort((a, b) => a - b);
 }
 

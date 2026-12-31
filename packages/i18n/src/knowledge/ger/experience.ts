@@ -290,7 +290,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Geht ein Schüler essen oder schlafen, behält er seinen Fortschritt. Wer vom Kurs abberufen wird, verliert ihn.',
             'Ein Schüler, der zur Schule im Bau geschickt wird, trägt Material hin und wartet, bis sie fertig ist.',
             'Ein abgeschlossener Kurs bleibt für immer, auch nach einem Berufswechsel.',
-            'Ein Kurs zählt für Voraussetzungen so, als hätte der Schüler sich den ganzen Weg zu diesem Beruf oder dieser Ware erarbeitet, und öffnet damit auch alles, was dieselbe Arbeit öffnet. Nach dem Kurs für die [[good:armor_plate|Plattenrüstung]] fertigt ein Schmied alle seine Waren, nach dem für das [[good:sword_long|Langschwert]] nur, was höchstens so viel Arbeit verlangt. Der Erfahrungsprozentsatz steigt durch einen Kurs nicht.',
+            'Ein Kurs lehrt auch, was auf dem Weg liegt, sofern die Siedlung es schon entdeckt hat: die Berufe davor und die Waren desselben Berufs, die nicht mehr Arbeit verlangen. Nach dem Kurs für die [[good:armor_plate|Plattenrüstung]] fertigt ein Schmied auch das [[good:sword_long|Langschwert]], umgekehrt aber nicht. Je mehr Arbeit eine Ware verlangt, desto länger der Kurs. Die Schule selbst entdeckt nichts und bringt keine Erfahrung.',
           ],
         },
         {
@@ -323,10 +323,16 @@ export const EXPERIENCE: ArticleGroup = {
                 '[[job:collector|Abbauer]] mit [[good:iron|Eisen]] oder [[good:gold|Gold]]',
                 '{{course.oreSeconds}} s',
               ],
-              ['[[good:armor_leather|Lederrüstung]]', '{{course.shortSeconds}} s'],
+              [
+                '[[good:armor_leather|Lederrüstung]], [[good:spear_iron|Eisenspeer]], [[good:sword_long|Langschwert]], [[good:javelin|Wurfspeer]], [[good:throwing_axe|Wurfbeil]]',
+                '{{course.shortSeconds}} s',
+              ],
               ['Beruf mit den meisten anderen Produkten', '{{course.commonSeconds}} s'],
-              ['[[good:potion_heal_big|Heiltrank]]', '{{course.healSeconds}} s'],
-              ['[[good:handcart|Handkarren]]', '{{course.handcartSeconds}} s'],
+              ['[[good:potion_heal_big|Heiltrank]], [[good:crockery|Geschirr]]', '{{course.healSeconds}} s'],
+              [
+                '[[good:handcart|Handkarren]], [[good:crossbow|Armbrust]], Amulette',
+                '{{course.handcartSeconds}} s',
+              ],
               ['[[good:oxcart|Ochsenkarren]], [[good:caravan|Karawane]]', '{{course.oxcartSeconds}} s'],
               [
                 '[[good:ship_small|Schiff]], [[good:ship_big|Großes Schiff]], [[good:catapult|Katapult]]',

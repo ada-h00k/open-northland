@@ -284,7 +284,7 @@ export const EXPERIENCE: ArticleGroup = {
             'A pupil who leaves to eat or sleep keeps his progress. Calling him off the course wipes it.',
             'A pupil sent to a School under construction brings materials and waits until it is built.',
             'A finished course is permanent, even after a change of profession.',
-            'A course counts toward requirements as if the pupil had worked his whole way to that profession or good, so it also opens all that the same work opens. After a course in [[good:armor_plate|Plate Armour]] a Blacksmith makes all his goods, after one in the [[good:sword_long|Longsword]] only what takes no more work than that. The experience percent does not rise from a course.',
+            'A course also teaches what lies on the way, if the settlement has discovered it: the professions before it and the goods of the same profession that take no more work. After a course in [[good:armor_plate|Plate Armour]] a Blacksmith also makes the [[good:sword_long|Longsword]], but not the other way round. The more work a good requires, the longer its course. The School discovers nothing itself and gives no experience.',
           ],
         },
         {
@@ -317,10 +317,19 @@ export const EXPERIENCE: ArticleGroup = {
                 '[[job:collector|Extractor]] with [[good:iron|Iron]] or [[good:gold|Gold]]',
                 '{{course.oreSeconds}} s',
               ],
-              ['[[good:armor_leather|Leather Armour]]', '{{course.shortSeconds}} s'],
+              [
+                '[[good:armor_leather|Leather Armour]], [[good:spear_iron|Iron Spear]], [[good:sword_long|Longsword]], [[good:javelin|Javelin]], [[good:throwing_axe|Throwing axe]]',
+                '{{course.shortSeconds}} s',
+              ],
               ['profession with most other products', '{{course.commonSeconds}} s'],
-              ['[[good:potion_heal_big|Healing Potion]]', '{{course.healSeconds}} s'],
-              ['[[good:handcart|Handcart]]', '{{course.handcartSeconds}} s'],
+              [
+                '[[good:potion_heal_big|Healing Potion]], [[good:crockery|Crockery]]',
+                '{{course.healSeconds}} s',
+              ],
+              [
+                '[[good:handcart|Handcart]], [[good:crossbow|Crossbow]], amulets',
+                '{{course.handcartSeconds}} s',
+              ],
               ['[[good:oxcart|Ox Cart]], [[good:caravan|Caravan]]', '{{course.oxcartSeconds}} s'],
               [
                 '[[good:ship_small|Ship]], [[good:ship_big|Big Ship]], [[good:catapult|Catapult]]',

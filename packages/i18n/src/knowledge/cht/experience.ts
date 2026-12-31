@@ -267,7 +267,7 @@ export const EXPERIENCE: ArticleGroup = {
             '學員去吃飯或睡覺不會丟進度。把他從課程中撤下，進度就清零。',
             '派往在建學校的學員會運材料，然後等到學校建好。',
             '結業的課程永久有效，換職業也不丟。',
-            '對解鎖條件來說，結業等於學員自己一路工作走到這個職業或貨物，所以同樣工作量能解鎖的也一併解鎖。學完[[good:armor_plate|板甲]]的鐵匠能做自己的全部貨物，學完[[good:sword_long|長劍]]的只能做所需工作量不超過它的。課程不會提高經驗百分比。',
+            '課程也會教沿途的內容，只要聚落已經發現：之前的職業，以及同一職業中所需工作量不更多的貨物。學完[[good:armor_plate|板甲]]的鐵匠也會做[[good:sword_long|長劍]]，反過來不行。貨物所需的工作量越多，課程越長。學校本身不會帶來任何發現，也不給經驗。',
           ],
         },
         {
@@ -297,10 +297,13 @@ export const EXPERIENCE: ArticleGroup = {
             rows: [
               ['職業加一種基礎產品', '{{course.tradeSeconds}}秒'],
               ['[[job:collector|採集者]]加[[good:iron|鐵礦]]或[[good:gold|金礦]]', '{{course.oreSeconds}}秒'],
-              ['[[good:armor_leather|皮甲]]', '{{course.shortSeconds}}秒'],
+              [
+                '[[good:armor_leather|皮甲]]、[[good:spear_iron|鐵矛]]、[[good:sword_long|長劍]]、[[good:javelin|標槍]]、[[good:throwing_axe|飛斧]]',
+                '{{course.shortSeconds}}秒',
+              ],
               ['職業加大多數其他產品', '{{course.commonSeconds}}秒'],
-              ['[[good:potion_heal_big|治療藥水]]', '{{course.healSeconds}}秒'],
-              ['[[good:handcart|手推車]]', '{{course.handcartSeconds}}秒'],
+              ['[[good:potion_heal_big|治療藥水]]、[[good:crockery|陶器]]', '{{course.healSeconds}}秒'],
+              ['[[good:handcart|手推車]]、[[good:crossbow|弩]]、護身符', '{{course.handcartSeconds}}秒'],
               ['[[good:oxcart|牛車]]、[[good:caravan|駱駝商隊]]', '{{course.oxcartSeconds}}秒'],
               [
                 '[[good:ship_small|船]]、[[good:ship_big|大船]]、[[good:catapult|投石機]]',

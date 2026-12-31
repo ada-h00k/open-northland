@@ -1,5 +1,5 @@
 export * from './bonus.js';
-export * from './course-works.js';
+export * from './course-reach.js';
 export * from './credit.js';
 export * from './efficiency.js';
 export * from './experience.js';
