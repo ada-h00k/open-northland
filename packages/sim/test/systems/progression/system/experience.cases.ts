@@ -137,7 +137,8 @@ describe('a carried parchment raises job experience', () => {
     grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
     const { experience, skill } = sim.world.get(e, SettlerProgress);
     const work = 10; // the wood track's factor
-    expect(experience.get(WOOD_TRACK)).toBe(3 * work);
+    // The count toward unlocks takes the parchment's part alone.
+    expect(experience.get(WOOD_TRACK)).toBe(2 * work);
     expect(skill?.get(WOOD_TRACK)).toBe(3 * work);
     expect(sim.world.get(e, Equipment).misc[0]?.degreeOfUse).toBe(
       fx.divCeil(fx.fromInt(work), fx.fromInt(USES)),

@@ -278,7 +278,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             '课程约 {{practice.courseSeconds}} 秒，每个职业只上一次。工作岗位会等着他。',
-            '经验增长更快，发现也来得更早。包里有[[good:parchment|羊皮纸]]时，学习×{{practice.withParchment}}。',
+            '只有经验增长更快。发现仍按做出的每一件计算，和没上课时一样。包里有[[good:parchment|羊皮纸]]时，学习×{{practice.withParchment}}。',
             '做过的每项职业技能都已达到 100% 的工人，上课没有收获。士兵没有这门课。',
             '助手的“学校的大师课程”开关只派在建筑里制造货物（作坊、农场或草药屋）且职业经验低于 {{practice.belowPct}}% 的人去上课。先派已空闲 {{practice.idleSeconds}} 秒的，工作中的每次最多派 {{practice.atOnce}} 人。学校留 {{practice.seatsKeptFree}} 个名额给你的命令。采集者、搬运工和其他人可以由你自己派去。',
             '开关打开时，普通课程的毕业生会直接留下来上大师课程。',

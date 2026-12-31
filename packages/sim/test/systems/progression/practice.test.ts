@@ -169,11 +169,12 @@ describe('a work after the practice course', () => {
     return { skill: skill?.get(CARPENTER_TRACK) ?? 0, count: experience.get(CARPENTER_TRACK) ?? 0 };
   };
 
-  it('teaches more skill and counts for more toward unlocks, in that trade alone', () => {
+  it('teaches more skill in that trade alone, and counts toward unlocks as anyone’s', () => {
     const plain = taught([]);
     expect(plain.skill).toBeGreaterThan(0);
+    expect(plain.count).toBeGreaterThan(0);
     const factor = (PERCENT + PRACTICE_GAIN_PCT) / PERCENT;
-    expect(taught([CARPENTER])).toEqual({ skill: plain.skill * factor, count: plain.count * factor });
+    expect(taught([CARPENTER])).toEqual({ skill: plain.skill * factor, count: plain.count });
     expect(taught([WOODCUTTER])).toEqual(plain);
   });
 });

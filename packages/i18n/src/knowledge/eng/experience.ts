@@ -295,7 +295,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             'The course takes about {{practice.courseSeconds}} s and is taken once in each profession. His workplace waits for the worker.',
-            'Experience grows faster and discoveries come sooner. With a [[good:parchment|Parchment]] in the bag learning goes ×{{practice.withParchment}}.',
+            'Only experience grows faster. Discoveries count every piece made, as without the course. With a [[good:parchment|Parchment]] in the bag learning goes ×{{practice.withParchment}}.',
             'Whoever already has 100% in every skill of his profession that he has worked at gains nothing from the course. There is none for soldiers.',
             'The Assistant switch "Master course at school" sends only those who make goods in a building, be it a workshop, a Farm or a Herb Hut, and have less than {{practice.belowPct}}% experience in their profession. Those idle for {{practice.idleSeconds}} s go first, and at most {{practice.atOnce}} working ones are away at a time. {{practice.seatsKeptFree}} School place stays free for your own orders. Extractors, Carriers and the others you can send yourself.',
             'With the switch on, a graduate of an ordinary course stays for the Master course at once.',

@@ -170,7 +170,8 @@ export function grantWorkExperience(
 }
 
 /** One work's `units` repeats on its `track` and their `share` of skill, both at the percent a carried raise
- *  gives (the parchment's {@link carriedExperienceRaise}) with the school's {@link practiceGainPct} added. */
+ *  gives (the parchment's {@link carriedExperienceRaise}). The school's practice adds to the skill alone: an
+ *  unlock counts the goods made. Owner's ruling. */
 function accrueWork(
   world: World,
   ctx: SystemContext,
@@ -181,7 +182,7 @@ function accrueWork(
   raiseHelps: boolean,
 ): void {
   const pct = carriedExperienceRaise(world, ctx.content, settler)?.pct ?? PERCENT;
-  accrueTrack(world, settler, track, units, pct + practiceGainPct(world, settler, track.jobType));
+  accrueTrack(world, settler, track, units, pct);
   trainRaised(world, ctx, settler, track, sharedXp(track.experienceFactor * units, share), raiseHelps);
 }
 
