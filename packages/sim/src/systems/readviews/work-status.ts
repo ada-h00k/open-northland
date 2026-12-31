@@ -122,7 +122,7 @@ export type WorkStatus =
       readonly kind: 'unknown';
       readonly reason: 'unsupportedWorkplace' | 'productionGate' | 'gatherSearch' | 'constructionSearch';
     }
-  /** A market merchant whose house has no good set to sell or buy. */
+  /** A market merchant whose house has no good set to sell or buy and holds all the trade value it may. */
   | { readonly kind: 'marketNoOrders' }
   /** A market merchant with nothing to deal: no good on sale on the shelf at a price worth it, and too
    *  little trade value for a purchase. */
@@ -235,8 +235,8 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
   if (!world.has(workplace, Stockpile) || !isWorkplaceOperator(world, ctx, workplace, jobType))
     return { kind: 'unknown', reason: 'unsupportedWorkplace' };
   if (marketOf(world, ctx, workplace) !== undefined) {
-    if (marketDealsOf(world, workplace).length === 0) return { kind: 'marketNoOrders' };
     if (openMarketTalk(world, ctx, workplace) !== 'nothing') return undefined;
+    if (marketDealsOf(world, workplace).length === 0) return { kind: 'marketNoOrders' };
     return { kind: marketPurseFull(world, ctx, workplace) ? 'marketPurseFull' : 'marketQuiet' };
   }
   const recipes = recipesByProductOf(world, ctx, workplace);

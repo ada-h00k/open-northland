@@ -412,11 +412,13 @@ describe('a staffed market', () => {
     expect(unitsIn(sim, warehouse, WOOD)).toBe(60);
   });
 
-  it('does not trade without orders', () => {
+  it('trades nothing without orders and saves up the trade value of its talks', () => {
     const place = town({ merchants: 2, wood: 20 });
+    owned(place.sim, settlerAt(place.sim, MARKET_X + 3, MARKET_Y + 2, OPERATOR));
     place.sim.run(TRADING_TICKS);
     expect(unitsIn(place.sim, place.warehouse, WOOD)).toBe(20);
-    expect(tradeValueOf(place)).toBe(0);
+    expect(tradeValueOf(place)).toBeGreaterThanOrEqual(MARKET.talkValue);
+    expect(place.sim.world.get(place.bazaar, MarketTrade).deals).toEqual([]);
   });
 });
 
@@ -646,9 +648,10 @@ describe('a market with nothing to sell', () => {
     expect(sim.world.verifyCaches()).toEqual([]);
   });
 
-  it('calls no craftsman from his bench while it has nothing to save for, short of company as he may be', () => {
+  it('calls no craftsman from his bench once it holds all it may, short of company as he may be', () => {
     const place = town({ porter: false });
     const { sim } = place;
+    sim.world.add(place.bazaar, MarketTrade, { deals: [], value: MARKET.purse });
     const { craftsman } = benchWorker(place);
     sim.world.mut(craftsman, SettlerNeeds).enjoyment = fx.div(fx.fromInt(2), fx.fromInt(5));
     for (let t = 0; t < TRADING_TICKS / 10; t++) {
@@ -801,10 +804,10 @@ describe('the status of a merchant', () => {
     const place = town({ porter: false, shelf: SHELF });
     const { sim, bazaar, merchants } = place;
     const [merchant] = merchants as [Entity];
+    expect(sim.workStatus(merchant)).toBeUndefined();
+    sim.world.add(bazaar, MarketTrade, { deals: [], value: MARKET.purse });
     expect(sim.workStatus(merchant)).toEqual({ kind: 'marketNoOrders' });
     order(place, WOOD, 'sell');
-    expect(sim.workStatus(merchant)).toBeUndefined();
-    sim.world.mut(bazaar, MarketTrade).value = MARKET.purse;
     expect(sim.workStatus(merchant)).toEqual({ kind: 'marketPurseFull' });
     setStockAmount(sim.world, bazaar, WOOD, 0);
     expect(sim.workStatus(merchant)).toEqual({ kind: 'marketQuiet' });

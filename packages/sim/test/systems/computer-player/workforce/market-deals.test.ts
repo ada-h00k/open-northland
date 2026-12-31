@@ -259,7 +259,7 @@ describe('a computer seat at its market', () => {
     expect(plan(), 'one unit of iron to pay for').toMatchObject({ operatorSurplus: 2, carrierSurplus: 0 });
     t.store(LEATHER, PLENTY);
     t.decide();
-    expect(plan()).toMatchObject({ operatorSurplus: 5, carrierSurplus: 1 });
+    expect(plan()).toMatchObject({ operatorSurplus: 4, carrierSurplus: 3 });
     t.store(LEATHER, 25);
     expect(plan()).toMatchObject({ operatorSurplus: 2, carrierSurplus: 1 });
     t.store(LEATHER, 0);

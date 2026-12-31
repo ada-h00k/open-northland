@@ -40,7 +40,7 @@ const AT_STALLS_NODES = 6;
  * neighbourhood walk up to him one at a time, and each short talk strikes a deal at its end. With nothing left
  * to sell on the shelves he sees to them first, as any craftsman does: he clears a full one or fetches a good on
  * sale the house is out of. With nothing to fetch either he gossips on, for the little trade value a talk earns,
- * while the house saves for a purchase. Only after a long wait does he talk a deal over alone, so a market
+ * until the house holds all it may. Only after a long wait does he talk a deal over alone, so a market
  * nobody passes still trades, but slowly. With nothing to earn he keeps the neighbours company and calls nobody
  * off his work. Owner's design: life goes on all along the stalls, and it holds nobody long.
  */

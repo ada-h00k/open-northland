@@ -139,7 +139,7 @@ export const NATIONS: ArticleGroup = {
           steps: [
             'Nel pannello del Bazar scegli Vendita o Acquisto per le merci.',
             'I [[job:trader|mercanti]] passeggiano lungo le bancarelle e la gente dei dintorni viene da sola a parlare con loro. In ogni chiacchierata i mercanti vendono un pezzo dallo scaffale, e il guadagno va nel valore di scambio.',
-            'La chiacchierata da sola dà {{market.talk}} di valore di scambio, anche se non vendi nulla.',
+            'La chiacchierata da sola dà {{market.talk}} di valore di scambio, anche se nessuna merce è scelta per la vendita o l’acquisto.',
             'Con il valore di scambio i mercanti comprano da soli le merci scelte. Un [[job:carrier|trasportatore]] porta e ritira le merci, e i mercanti lo aiutano quando non resta nulla da vendere.',
           ],
         },

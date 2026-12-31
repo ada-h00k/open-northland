@@ -15,7 +15,7 @@ import { marketTypeOf, standBazaar, unitsHoused } from './bazaar.js';
 
 /**
  * A Saracen bazaar with nothing to sell, among workshops at work and a few people with nothing to do: both come
- * to its five merchants at the stalls, who buy iron with the trade value the talks alone earn. Only the extracted
+ * to its four merchants at the stalls, who buy iron with the trade value the talks alone earn. Only the extracted
  * content has the bazaar; the committed catalogue shows the workshops alone.
  */
 

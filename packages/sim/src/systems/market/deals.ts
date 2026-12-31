@@ -118,8 +118,8 @@ function inDeal(world: World, merchant: Entity): boolean {
 
 /**
  * What one more merchant of a house has to talk about beside his colleagues' running talks: a `deal`, a unit
- * on the shelves to sell or trade value for a purchase; else `gossip`, whose small earnings bring a purchase
- * the house cannot pay for nearer; else `nothing`.
+ * on the shelves to sell or trade value for a purchase; else `gossip` for the small earnings of a talk, which
+ * the house saves up whether or not a good is set to buy; else, with all the trade value it may hold, `nothing`.
  */
 export type MarketTalk = 'deal' | 'gossip' | 'nothing';
 
@@ -135,7 +135,7 @@ export function openMarketTalk(world: World, ctx: ContentContext, house: Entity)
   if (purchase !== null) open += Math.floor(tradeValueOf(world, house) / purchase.price);
   if (open > 0) for (const worker of assignedWorkers(world, house)) if (inDeal(world, worker)) open--;
   if (open > 0) return 'deal';
-  return purchase !== null && market.talkValue > 0 ? 'gossip' : 'nothing';
+  return market.talkValue > 0 && tradeValueOf(world, house) < market.purse ? 'gossip' : 'nothing';
 }
 
 /**
@@ -157,6 +157,11 @@ export function strikeMarketDeal(
   settleTrip(world, ctx, merchant, struck);
 }
 
+function earnTalkValue(world: World, house: Entity, earned: number): void {
+  if (world.has(house, MarketTrade)) world.mut(house, MarketTrade).value += earned;
+  else world.add(house, MarketTrade, { deals: [], value: earned });
+}
+
 /**
  * One deal of `merchant`: his house sells one unit, earns the value of the talk where this deal `earnsTalk`, then
  * buys one unit with the trade value it holds. Either half is left out when nothing is on offer for it, and a deal
@@ -165,7 +170,7 @@ export function strikeMarketDeal(
 function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity, earnsTalk: boolean): boolean {
   const house = world.tryGet(merchant, JobAssignment)?.workplace;
   const market = house === undefined ? undefined : marketOf(world, ctx, house);
-  if (house === undefined || market === undefined || !world.has(house, MarketTrade)) return false;
+  if (house === undefined || market === undefined) return false;
   const player = ownerOf(world, house);
   if (player === undefined) return false;
 
@@ -178,9 +183,8 @@ function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity, earns
     recordGoods(world, player, 'goodsTradedOut', goodType, DEAL_UNITS);
   }
   if (earnsTalk) {
-    const { value } = world.get(house, MarketTrade);
-    const earned = Math.min(market.talkValue, market.purse - value);
-    if (earned > 0) world.mut(house, MarketTrade).value += earned;
+    const earned = Math.min(market.talkValue, market.purse - tradeValueOf(world, house));
+    if (earned > 0) earnTalkValue(world, house, earned);
   }
   const purchase = nextPurchase(world, ctx, house, market);
   const bought = purchase !== null && purchase.price <= tradeValueOf(world, house);

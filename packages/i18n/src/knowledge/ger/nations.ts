@@ -139,7 +139,7 @@ export const NATIONS: ArticleGroup = {
           steps: [
             'Im Fenster des Basars wählst du für die Waren Verkauf oder Kauf.',
             '[[job:trader|Händler]] schlendern an den Ständen entlang, und Leute aus der Umgebung kommen von selbst zum Reden. In jedem Gespräch verkaufen die Händler ein Stück aus dem Regal, und der Erlös kommt zum Handelswert.',
-            'Das Gespräch selbst bringt {{market.talk}} Handelswert, auch wenn du nichts verkaufst.',
+            'Das Gespräch selbst bringt {{market.talk}} Handelswert, auch wenn keine Ware zum Verkauf oder Kauf gewählt ist.',
             'Mit dem Handelswert kaufen die Händler von selbst die gewählten Waren. Ein [[job:carrier|Träger]] bringt und holt die Waren, und die Händler helfen, wenn nichts mehr zum Verkaufen da ist.',
           ],
         },

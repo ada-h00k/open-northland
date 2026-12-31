@@ -139,7 +139,7 @@ export const NATIONS: ArticleGroup = {
           steps: [
             'W panelu Bazaru wybierasz przy towarach Sprzedaż albo Kupno.',
             '[[job:trader|Kupcy]] krążą wzdłuż straganów, a ludzie z okolicy sami przychodzą z nimi porozmawiać. W każdej rozmowie Kupcy sprzedają jedną sztukę towaru z półki, a zarobek trafia do wartości handlu.',
-            'Sama rozmowa daje {{market.talk}} wartości handlu, także wtedy, gdy nic nie sprzedajesz.',
+            'Sama rozmowa daje {{market.talk}} wartości handlu, także wtedy, gdy żaden towar nie jest wybrany do sprzedaży ani kupna.',
             'Za wartość handlu Kupcy sami kupują wybrane towary. Towar przywozi i wywozi [[job:carrier|Tragarz]], a Kupcy pomagają mu, gdy brakuje towaru do sprzedania.',
           ],
         },

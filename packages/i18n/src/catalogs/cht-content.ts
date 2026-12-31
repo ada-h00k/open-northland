@@ -1088,7 +1088,7 @@ export const chtContent = {
     },
     bazaar: {
       title: '撒拉遜市集',
-      summary: '五名商人把人帶到攤位前閒聊，出售木材、黏土、石頭、香料、陶器和鞋子，再用所得購買鐵和黃金。',
+      summary: '四名商人把人帶到攤位前閒聊，出售木材、黏土、石頭、香料、陶器和鞋子，再用所得購買鐵和黃金。',
     },
     'bazaar-computer': {
       title: '電腦的市集',

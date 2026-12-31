@@ -10,12 +10,13 @@ export interface MarketDealEntry {
 
 /**
  * The orders and the trade value of one market house. Our own mechanic, not the original's. Added with the
- * first good the player sets; the trade value stays with the house when every good is taken off.
+ * first good the player sets or the first talk that earns; the trade value stays with the house when every good
+ * is taken off.
  */
 export const MarketTrade = defineComponent<{
   /** The goods set to sell or buy, ascending by good; replaced as a whole, never edited in place. */
   deals: readonly MarketDealEntry[];
-  /** Points earned by sales and not yet spent on purchases. */
+  /** Points earned by sales and talks and not yet spent on purchases. */
   value: number;
 }>('MarketTrade', 'economy');
 

@@ -226,7 +226,7 @@ The pack's goods differ from the original's too:
   15% a full ox cart loses; the step time still rounds to whole ticks, so on a road and on plain ground a full
   caravan loses nothing and a full ox cart one tick a step. The numbers are this project's balance choice.
 - The bazaar (house type 62 `work bazaar`) is the Saracens' alone and none of the original's, one to a
-  player by its `logicmaxperplayer 1`. Five traders (job 25) and a carrier work in it; it needs the trader,
+  player by its `logicmaxperplayer 1`. Four traders (job 25) and three carriers work in it; it needs the trader,
   the collector, the potter and the mason, and the goods it is built from, roof tiles and ornaments among
   them. Two keys of a `[logichousetype]` record make a house a market: `logicmarket <purse> <buy %> <sell
   floor %> <buy ceiling %> <recovery seconds> <talk value>`, here `2000 125 40 250 600 15`, and a

@@ -1133,12 +1133,12 @@ export const deContent = {
     bazaar: {
       title: 'Basar der Sarazenen',
       summary:
-        'Fünf Händler holen die Leute an die Stände, plaudern mit ihnen, verkaufen Holz, Lehm, Stein, Gewürze, Geschirr und Schuhe und kaufen vom Erlös Eisen und Gold.',
+        'Vier Händler holen die Leute an die Stände, plaudern mit ihnen, verkaufen Holz, Lehm, Stein, Gewürze, Geschirr und Schuhe und kaufen vom Erlös Eisen und Gold.',
     },
     'bazaar-computer': {
       title: 'Der Basar des Computers',
       summary:
-        'Diese Siedlung der Sarazenen führt der Computer: Er schickt Händler und einen Träger in den Basar, verkauft überzähliges Leder und überzählige Wolle und kauft Lehm und Stein, die ihr fehlen.',
+        'Diese Siedlung der Sarazenen führt der Computer: Er schickt Händler und Träger in den Basar, verkauft überzähliges Leder und überzählige Wolle und kauft Lehm und Stein, die ihr fehlen.',
     },
     'bazaar-gossip': {
       title: 'Basar ohne Verkauf',

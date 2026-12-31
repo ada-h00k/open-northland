@@ -1086,7 +1086,7 @@ export const chsContent = {
     },
     bazaar: {
       title: '撒拉逊集市',
-      summary: '五名商人把人带到摊位前闲聊，出售木材、黏土、石头、香料、陶器和鞋子，再用所得购买铁和黄金。',
+      summary: '四名商人把人带到摊位前闲聊，出售木材、黏土、石头、香料、陶器和鞋子，再用所得购买铁和黄金。',
     },
     'bazaar-computer': {
       title: '电脑的集市',

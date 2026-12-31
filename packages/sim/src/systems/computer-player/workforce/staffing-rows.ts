@@ -239,9 +239,9 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   // Its first priest is a minimum post, so the charge grows from the day it stands; the other two and the
   // porter who brings the oil come out of spare men.
   work_pyramid: { operatorTarget: 3, carrierTarget: 1 },
-  // Owner ruling: the market runs up to five merchants and one carrier, the merchants past the second only out
-  // of surplus men, and as many as its open deals call for (`marketCrew`).
-  work_bazaar: { operatorTarget: 2, operatorSurplus: 5, carrierTarget: 1 },
+  // Owner ruling: the market runs up to four merchants and three carriers, those past the second merchant and the
+  // first carrier only out of surplus men, and as many as its open deals call for (`marketCrew`).
+  work_bazaar: { operatorTarget: 2, operatorSurplus: 4, carrierTarget: 1, carrierSurplus: 3 },
   // The well and the hive stay unstaffed: the brewery's carrier draws its water and honey himself, and
   // fetches its herbs off the herb hut's shelf.
 };

@@ -1129,12 +1129,12 @@ export const enContent = {
     bazaar: {
       title: 'Saracen bazaar',
       summary:
-        'Five merchants draw people to the stalls, gossip with them, sell wood, clay, stone, spices, crockery and shoes and buy iron and gold with the takings.',
+        'Four merchants draw people to the stalls, gossip with them, sell wood, clay, stone, spices, crockery and shoes and buy iron and gold with the takings.',
     },
     'bazaar-computer': {
       title: "The computer's bazaar",
       summary:
-        'The computer runs this Saracen settlement: it posts merchants and a carrier at the bazaar, sells the leather and wool it has too much of and buys the clay and stone it is out of.',
+        'The computer runs this Saracen settlement: it posts merchants and carriers at the bazaar, sells the leather and wool it has too much of and buys the clay and stone it is out of.',
     },
     'bazaar-gossip': {
       title: 'Bazaar with nothing to sell',

@@ -9,8 +9,8 @@ import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * A Saracen bazaar between a storehouse and a crowd at leisure: five merchants draw the people around to the
- * stalls to talk, sell wood, clay, stone, spices, crockery and shoes they and the carrier bring over, and buy
+ * A Saracen bazaar between a storehouse and a crowd at leisure: four merchants draw the people around to the
+ * stalls to talk, sell wood, clay, stone, spices, crockery and shoes they and the carriers bring over, and buy
  * iron and gold with what the sales and the talks earned. Only the extracted content has the bazaar; the committed catalogue shows the crowd alone.
  */
 
@@ -31,7 +31,7 @@ const CROWD_AT = [
 ] as const;
 /** Cells below the bazaar's anchor its crew starts on. */
 const CREW_BELOW = 4;
-const CREW = [JOB_TRADER, JOB_TRADER, JOB_TRADER, JOB_TRADER, JOB_TRADER, JOB_CARRIER] as const;
+const CREW = [JOB_TRADER, JOB_TRADER, JOB_TRADER, JOB_TRADER, JOB_CARRIER, JOB_CARRIER, JOB_CARRIER] as const;
 /** Good slug -> units the storehouse starts with. */
 const STORED = [
   ['wood', 100],
