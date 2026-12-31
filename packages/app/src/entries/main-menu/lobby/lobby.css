@@ -483,13 +483,12 @@
 }
 
 .main-menu__lobby-kinds .network-kinds > .network-choice {
-  padding: calc(var(--u) * 9) calc(var(--u) * 12);
+  gap: 0;
+  padding: calc(var(--u) * 6) calc(var(--u) * 11) calc(var(--u) * 7);
 }
 
-.main-menu__lobby-kinds .network-kinds .on-glyph {
-  width: calc(var(--u) * 22);
-  height: calc(var(--u) * 22);
-  margin-bottom: calc(var(--u) * 2);
+.main-menu__lobby-kinds .network-kinds strong {
+  font-size: calc(var(--u) * 16.5);
 }
 
 .main-menu__lobby-card-title {

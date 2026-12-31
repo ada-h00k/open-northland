@@ -19,7 +19,6 @@ import { createMapDetailsCard } from '../map-select/card.js';
 import type { RankedSource } from '../map-select/ranked-terms.js';
 import { menuMapTexts } from '../map-text.js';
 import type { MenuScreen, MountedScreen } from '../model.js';
-import { ICON } from '../network/icons.js';
 import { kindTiles } from '../network/kind-tiles.js';
 import { STORED_NATIONS } from '../network/ranked/nations.js';
 import { namedHead } from '../screen-head.js';
@@ -96,13 +95,8 @@ export function lobbyScreen(
   const words = messages().rankedGame.training;
   const { root: kinds, inputs: kindInputs } = kindTiles(
     [
-      {
-        id: 'ordinary',
-        icon: ICON.group,
-        name: messages().networkRanked.create.ordinary,
-        about: words.ordinaryAbout,
-      },
-      { id: 'training', icon: ICON.swords, name: words.title, about: words.about },
+      { id: 'ordinary', name: messages().networkRanked.create.ordinary, about: words.ordinaryAbout },
+      { id: 'training', name: words.title, about: words.about },
     ],
     (id) => train({ on: id === 'training' }),
   );

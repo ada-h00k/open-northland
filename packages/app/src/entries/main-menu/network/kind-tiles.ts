@@ -3,8 +3,8 @@ import { node } from '../dom.js';
 
 interface KindTile<Kind extends string> {
   readonly id: Kind;
-  /** The markup of its picture. */
-  readonly icon: string;
+  /** The markup of its picture, for tiles that have one. */
+  readonly icon?: string;
   readonly name: string;
   readonly about: string;
 }
@@ -30,7 +30,7 @@ export function kindTiles<Kind extends string>(
     inputs.set(id, input);
     const tile = node('label', 'network-choice');
     tile.append(input, node('strong', '', name), node('span', 'network-small network-muted', about));
-    input.insertAdjacentHTML('afterend', icon);
+    if (icon !== undefined) input.insertAdjacentHTML('afterend', icon);
     root.append(tile);
   }
   return { root, inputs };
