@@ -507,6 +507,10 @@ describe('tool panel Escape ladder', () => {
     const held = Object.assign(key(revealKey), { repeat: true });
     windowTarget.dispatchEvent(held);
     expect(held.defaultPrevented).toBe(true);
+    // The next-alike key adds Shift to the same Tab.
+    const heldShifted = Object.assign(key('Tab'), { repeat: true, shiftKey: true });
+    windowTarget.dispatchEvent(heldShifted);
+    expect(heldShifted.defaultPrevented).toBe(true);
     expect(ran).toEqual(['reveal']);
     input.dispose();
   });

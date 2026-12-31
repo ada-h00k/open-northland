@@ -251,8 +251,9 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
         return;
       }
     }
-    // A held see-through key stays the game's: its repeats must not walk the browser's focus away.
-    if (e.repeat && matchesKeyboardBinding(e, deps.bindings.revealToggle) && !keyboardOwned(e)) {
+    // A held see-through or next-alike key stays the game's: its repeats must not walk the browser's focus away.
+    const onTab = [deps.bindings.revealToggle, deps.bindings.nextAlike];
+    if (e.repeat && onTab.some((binding) => matchesKeyboardBinding(e, binding)) && !keyboardOwned(e)) {
       consume(e);
       return;
     }
