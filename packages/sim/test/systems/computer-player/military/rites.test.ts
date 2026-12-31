@@ -89,16 +89,16 @@ const orders = (sim: Simulation) => riteOrders(sim.world, ctxOf(sim), SEAT);
 const { divineCare, goldenAge } = RITES;
 
 describe('riteOrders', () => {
-  it('calls Divine Care in a clash of two bands or a dear assault, and in no smaller fight', () => {
-    const inFight = (men: number, foes: number, fallen = 0) => {
+  it('calls Divine Care in a clash of two bands once its first men fell, and in no smaller fight', () => {
+    const inFight = (men: number, foes: number, fallen: number) => {
       const sim = seatWith(divineCare.graceAtTen * 3);
       clash(sim, men, foes);
       loseMen(sim, fallen);
       return orders(sim);
     };
-    expect(inFight(CARE_MEN_ENGAGED, CARE_ENEMIES_ENGAGED)).toEqual([CARE]);
-    expect(inFight(CARE_MEN_ENGAGED, 1, CARE_MEN_FALLEN)).toEqual([CARE]);
-    expect(inFight(CARE_MEN_ENGAGED, CARE_ENEMIES_ENGAGED - 1, CARE_MEN_FALLEN - 1)).not.toContainEqual(CARE);
+    expect(inFight(CARE_MEN_ENGAGED, CARE_ENEMIES_ENGAGED, CARE_MEN_FALLEN)).toEqual([CARE]);
+    expect(inFight(CARE_MEN_ENGAGED, CARE_ENEMIES_ENGAGED, CARE_MEN_FALLEN - 1)).not.toContainEqual(CARE);
+    expect(inFight(CARE_MEN_ENGAGED, CARE_ENEMIES_ENGAGED - 1, CARE_MEN_FALLEN)).not.toContainEqual(CARE);
     expect(inFight(CARE_MEN_ENGAGED - 1, CARE_ENEMIES_ENGAGED, CARE_MEN_FALLEN)).not.toContainEqual(CARE);
   });
 
@@ -106,6 +106,7 @@ describe('riteOrders', () => {
     const withIdle = (idle: number) => {
       const sim = seatWith(divineCare.graceAtTen * 10);
       clash(sim, CARE_MEN_ENGAGED, CARE_ENEMIES_ENGAGED);
+      loseMen(sim, CARE_MEN_FALLEN);
       for (let i = 0; i < idle; i++) {
         const position = positionOfNode(20 + 2 * i, 80);
         sim.world.add(settlerAt(sim, { jobType: SOLDIER, position }), Owner, { player: SEAT });

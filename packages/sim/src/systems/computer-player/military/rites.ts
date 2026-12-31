@@ -21,9 +21,9 @@ import { minutesToTicks } from '../game-phase.js';
 // When a computer seat calls down the rites its grace pays for (`lifecycle/temple/rites.ts`), and who gathers it.
 
 /** The men a seat has locked with an enemy from which it calls Divine Care (authored), once they fight
- *  {@link CARE_ENEMIES_ENGAGED} enemy fighters at once or {@link CARE_MEN_FALLEN} of its soldiers fell within
- *  {@link CARE_FALLEN_WITHIN_TICKS}: a clash of two bands or a dear assault on towers, not a scout run down at
- *  the gate. */
+ *  {@link CARE_ENEMIES_ENGAGED} enemy fighters at once and {@link CARE_MEN_FALLEN} of its soldiers fell within
+ *  {@link CARE_FALLEN_WITHIN_TICKS}. Fifty men who ran a raid down lost nobody while the care lasted and met the
+ *  army behind it without (observed); in a battle in earnest the first men fall within seconds. */
 export const CARE_MEN_ENGAGED = 8;
 export const CARE_ENEMIES_ENGAGED = 6;
 export const CARE_MEN_FALLEN = 3;
@@ -99,7 +99,7 @@ function battleJoined(world: World, ctx: SystemContext, player: number): boolean
   }
   if (men < CARE_MEN_ENGAGED || men * CARE_ARMY_PART < army.length) return false;
   return (
-    enemies.size >= CARE_ENEMIES_ENGAGED ||
+    enemies.size >= CARE_ENEMIES_ENGAGED &&
     fallenSince(world, player, ctx.tick - CARE_FALLEN_WITHIN_TICKS) >= CARE_MEN_FALLEN
   );
 }
