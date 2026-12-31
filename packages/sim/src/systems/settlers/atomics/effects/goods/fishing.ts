@@ -10,6 +10,7 @@ import {
   recordFoodLanded,
   recordGoods,
   recordWorkerOutput,
+  seatBonusOf,
   spendProductionCount,
 } from '../../../../../components/index.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
@@ -28,7 +29,7 @@ import {
   grantWorkExperience,
   jobExperienceSteps,
   strokeWorkShare,
-  takeExtraUnits,
+  takeExtraParts,
   type WorkShare,
   workRepeatsFor,
 } from '../../../../progression/index.js';
@@ -122,8 +123,8 @@ export function advanceFishingAtomic(
  *  100. Our rule. */
 export const SECOND_FISH_PCT_AT_FULL = 50;
 
-/** Now and then a skilled `fisher` lands a second fish with the first: it lies on the shore by him, his to
- *  come back for, and the swarm loses only the one. */
+/** Now and then a `fisher` of some skill, or of a computer seat whose level gives more, lands a second fish with
+ *  the first: it lies on the shore by him, his to come back for, and the swarm loses only the one. */
 function landSecondFish(
   world: World,
   ctx: SystemContext,
@@ -134,16 +135,17 @@ function landSecondFish(
   const steps = jobExperienceSteps(world, ctx, fisher, fishGood);
   const at = world.tryGet(fisher, Position);
   if (steps === null || at === undefined) return;
-  const units = takeExtraUnits(
-    world,
-    fisher,
+  const [skill = 0, level = 0] = takeExtraParts(world, fisher, [
     Math.trunc((steps.withNation * SECOND_FISH_PCT_AT_FULL) / PERCENT),
-  );
+    seatBonusOf(world, ownerOf(world, fisher)).outputPct,
+  ]);
+  const units = skill + level;
   recordWorkUnits(world, fisher, steps.track, catchGood, CATCH_UNITS * OUTPUT_TENTHS_PER_UNIT, 1, {
-    skill: units * OUTPUT_TENTHS_PER_UNIT,
+    skill: skill * OUTPUT_TENTHS_PER_UNIT,
     nationSkill: 0,
     tool: 0,
     goldenAge: 0,
+    level: level * OUTPUT_TENTHS_PER_UNIT,
   });
   if (units <= 0) return;
   const pile = dropGroundPile(world, at.x, at.y, catchGood, units);

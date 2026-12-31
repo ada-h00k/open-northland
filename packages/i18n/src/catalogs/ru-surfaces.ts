@@ -188,6 +188,7 @@ export const ruSurfaces = {
         easy: 'Легко',
         medium: 'Средне',
         hard: 'Сложно',
+        extreme: 'Экстремально',
       },
       tribeMapDefault: 'задано картой',
       tribeMapChoice: 'Рекомендуемое племя: {tribe}',

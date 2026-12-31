@@ -182,7 +182,7 @@ export const itSurfaces = {
       teamColourTaken: 'preso dal giocatore {seat}',
       tribe: 'Tribù',
       difficultyHeader: 'Livello',
-      difficulty: { easy: 'Facile', medium: 'Medio', hard: 'Difficile' },
+      difficulty: { easy: 'Facile', medium: 'Medio', hard: 'Difficile', extreme: 'Estremo' },
       tribeMapDefault: 'predefinita della mappa',
       tribeMapChoice: 'La mappa consiglia: {tribe}',
       tribeTitle:

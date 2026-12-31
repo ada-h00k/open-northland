@@ -4,6 +4,7 @@ import {
   addPerson,
   Building,
   Carrying,
+  COMPUTER_BONUSES,
   CurrentAtomic,
   DeliveryFlag,
   Equipment,
@@ -18,6 +19,7 @@ import {
   Owner,
   Position,
   ProductionCounters,
+  playerLedger,
   productionCountOf,
   SettlerProgress,
   Stockpile,
@@ -43,6 +45,7 @@ import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/index.js';
 import { assignWorker, setProductionCount, unassignWorker } from '../../../src/systems/orders/index.js';
 import { CATCH_SIGHT_NODES, FogState } from '../../../src/systems/vision/index.js';
 import { placing, standingHouse } from '../../fixtures/buildings.js';
+import { computerSeat } from '../../fixtures/computer-seat.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
@@ -427,6 +430,17 @@ describe('fishing', () => {
     }
     expect(steps).toEqual(['caught, 0 on the shore', 'caught, 1 on the shore', 'fetched']);
     expect(landed()).toBe(CATCHES - 2);
+  });
+
+  it('lands a second fish for the novice of an extreme computer by its level', () => {
+    const CATCHES = 4;
+    const { sim, swarm, fisher } = fisherBySwarm(CATCHES);
+    computerSeat(sim, OWNER, 'extreme');
+    sim.world.add(fisher, Owner, { player: OWNER });
+    for (let tick = 0; tick < 8_000 && sim.world.get(swarm, FishSwarm).count > 0; tick++) sim.step();
+    expect(sim.world.get(swarm, FishSwarm).count).toBe(0);
+    const extra = Math.floor((CATCHES * COMPUTER_BONUSES.extreme.outputPct) / 100);
+    expect(playerLedger(sim.world, OWNER).goodsProduced.get(FOOD)).toBe(CATCHES + extra);
   });
 
   it('counts the second fish off his counter, and fetches it with the counter spent', () => {

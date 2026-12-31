@@ -966,15 +966,32 @@ export function storedNeedsOf(e: Pick<SnapshotEntity, 'components'>): SettlerNee
   };
 }
 
+/** What the level of `player`'s computer seat gives it, the sim's `seatBonusOf`: the lowest-id carrier decides. */
+function seatBonusIn(snapshot: WorldSnapshot, player: number | undefined): components.SeatBonus {
+  for (const carrier of entitiesWith(snapshot, 'AiControl')) {
+    const control = carrier.components.AiControl as
+      | { player?: unknown; computerEnabled?: unknown; difficulty?: unknown }
+      | undefined;
+    if (control === undefined || control.player !== player) continue;
+    const difficulty = components.COMPUTER_DIFFICULTIES.find((known) => known === control.difficulty);
+    if (difficulty === undefined) break;
+    return components.seatBonusUnder({ computerEnabled: control.computerEnabled === true, difficulty });
+  }
+  return components.seatBonusUnder(undefined);
+}
+
 /** A growing settler's age in whole years at the snapshot's tick; undefined for a grown one. Under the
- *  match's growing-up rule its years pass as much slower or faster as its childhood does, so a child
- *  comes of age at the same years as in the standard game. */
+ *  match's growing-up rule and the level of a computer seat its years pass as much slower or faster as its
+ *  childhood does, so a child comes of age at the same years as in the standard game. */
 export function childAgeYearsOf(snapshot: WorldSnapshot, e: SnapshotEntity): number | undefined {
   const age = e.components.Age as { ticks?: unknown; asOf?: unknown } | undefined;
   const ticks = num(age?.ticks);
   if (ticks === undefined) return undefined;
   const asOf = num(age?.asOf) ?? null;
-  const growthPct = customRulesIn(snapshot).childGrowthPct;
+  const growthPct = components.seatChildGrowthPct(
+    customRulesIn(snapshot).childGrowthPct,
+    seatBonusIn(snapshot, ownerPlayerOf(e)),
+  );
   return Math.floor(
     (systems.ageTicksAt({ ticks, asOf }, snapshot.tick) *
       systems.ADULT_AGE_YEARS *

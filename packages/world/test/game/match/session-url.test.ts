@@ -154,6 +154,9 @@ describe('sessionSearch', () => {
   it('gives a level only to a computer seat, and drops one it cannot read', () => {
     const parsed = session('map=zatoka&player=0&computer=2&difficulty=1:easy,2:hard,0:hard,2:brutal');
     expect(parsed.seats.map((seat) => seat.difficulty)).toEqual([undefined, undefined, 'hard']);
+    const extreme = session('map=zatoka&player=0&computer=2&difficulty=2:extreme');
+    expect(extreme.seats[2]?.difficulty).toBe('extreme');
+    expect(sessionSearch(extreme, ROSTER).get('difficulty')).toBe('2:extreme');
   });
 
   it('leaves the map’s own computer seats out of `?computer=`, which lists the person’s choices', () => {

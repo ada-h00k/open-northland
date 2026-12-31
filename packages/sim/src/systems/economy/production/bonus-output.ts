@@ -7,6 +7,7 @@ import {
   recordGoods,
   Settler,
   Stockpile,
+  seatBonusOf,
   setStockAmount,
 } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
@@ -25,8 +26,8 @@ import { addStormCharge, chargedBy } from './storm-charge.js';
  * experience percent buys {@link MASTERY_BONUS_TENTHS} at 100, its worn tool adds its own tenths, and the
  * two are summed, never multiplied. The workplace banks the tenths per good and shelves each whole unit
  * they add up to. The sum is original behavior; the tool's credit is its good's `productionBonusPct`.
- * Our rule: a golden age the owner's temple called adds its own on top, unscaled, and so does an experience
- * raise carried at full experience ({@link raisedToolPct}).
+ * Our rule: a golden age the owner's temple called adds its own on top, unscaled, and so do an experience
+ * raise carried at full experience ({@link raisedToolPct}) and the level of a computer seat.
  */
 
 /** Tenths of a unit in one whole unit, the granularity the bonus is banked in. */
@@ -42,7 +43,7 @@ export function experienceBonusTenths(experiencePct: number): number {
   return Math.trunc((experiencePct * MASTERY_BONUS_TENTHS) / PERCENT);
 }
 
-/** The tenths a carried good's whole-percent credit adds per cycle, truncated: a tool's or a raise's. */
+/** The tenths a whole-percent credit adds per cycle, truncated: a tool's, a raise's or a computer level's. */
 export function toolBonusTenths(toolPct: number): number {
   return Math.trunc((toolPct * OUTPUT_TENTHS_PER_UNIT) / PERCENT);
 }
@@ -65,7 +66,7 @@ export function raisedPctOf(
   });
 }
 
-/** What a worker's skill, tool and golden age add to one unit of his work, and the experience
+/** What a worker's skill, tool, golden age and seat add to one unit of his work, and the experience
  *  track the work reads, null for one that reads none. */
 interface EarnedBonus {
   readonly track: HumanJobExperienceType | null;
@@ -84,11 +85,13 @@ function workBonusOf(
   const steps = jobExperienceSteps(world, ctx, worker, goodType);
   const skill = experienceBonusTenths(steps?.skill ?? 0);
   const withNation = experienceBonusTenths(steps?.withNation ?? 0);
+  const owner = ownerOf(world, worker);
   const bonus: WorkBonus = {
     skill: skill + toolBonusTenths(raisedPct),
     nationSkill: withNation - skill,
     tool: toolBonusTenths(toolProductionBonusPct(world, ctx, worker)),
-    goldenAge: goldenAgeTenths(world, ctx, ownerOf(world, worker), goodType),
+    goldenAge: goldenAgeTenths(world, ctx, owner, goodType),
+    level: toolBonusTenths(seatBonusOf(world, owner).outputPct),
   };
   return { track: steps?.track ?? null, bonus };
 }
@@ -118,7 +121,7 @@ function bankWorkBonus(
 }
 
 function totalTenths(bonus: WorkBonus): number {
-  return bonus.skill + bonus.nationSkill + bonus.tool + bonus.goldenAge;
+  return bonus.skill + bonus.nationSkill + bonus.tool + bonus.goldenAge + bonus.level;
 }
 
 /**
@@ -180,6 +183,7 @@ export function shelveSlaughterWare(
       nationSkill: yielded(bonus.nationSkill),
       tool: yielded(bonus.tool),
       goldenAge: yielded(bonus.goldenAge),
+      level: yielded(bonus.level),
     };
     recordWorkUnits(world, breeder, track, goodType, tenths - totalTenths(earned), 1, earned);
   }

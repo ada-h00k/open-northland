@@ -110,7 +110,7 @@ export const LAB_USAGE = `usage: npm run bench:net-lab -- [flags]
                             the seats its computers held, and the map and seed are the save's
   --humans <n>              headless human clients (default ${DEFAULT_LAB_CONFIG.humans})
   --computers <n>           computer seats from the claimable seats left (default: all of them)
-  --difficulty <level>      easy | medium | hard (default ${DEFAULT_LAB_CONFIG.difficulty})
+  --difficulty <level>      easy | medium | hard | extreme (default ${DEFAULT_LAB_CONFIG.difficulty})
   --ticks <n>               ticks every client must run, from the start or the save (default ${DEFAULT_LAB_CONFIG.ticks})
   --speed <x>               room speed (default ${DEFAULT_LAB_CONFIG.speed})
   --seed <n>                session seed; also seeds jitter and orders (default ${DEFAULT_LAB_CONFIG.seed})

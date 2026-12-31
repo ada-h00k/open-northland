@@ -14,9 +14,30 @@ export const COMPUTER_MODULE_IDS: readonly DataComputerModuleId[] = ComputerModu
 export type ComputerModuleId = DataComputerModuleId;
 
 /** How hard a computer seat plays (authored): `hard` is the full strategy, `medium` and `easy` the same
- *  modules paced slower and stopped earlier (`systems/computer-player/difficulty.ts`). */
-export const COMPUTER_DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
+ *  modules paced slower and stopped earlier (`systems/computer-player/difficulty.ts`), and `extreme` the hard
+ *  one with a {@link SeatBonus}. */
+export const COMPUTER_DIFFICULTIES = ['easy', 'medium', 'hard', 'extreme'] as const;
 export type ComputerDifficulty = (typeof COMPUTER_DIFFICULTIES)[number];
+
+/** What a level gives its seat past what a player's has. */
+export interface SeatBonus {
+  /** Added to every unit its people make, gather, catch or hunt, in percent of a unit. */
+  readonly outputPct: number;
+  /** How long its children's childhood lasts, in percent of the match's. */
+  readonly childhoodPct: number;
+}
+
+const NO_BONUS: SeatBonus = { outputPct: 0, childhoodPct: 100 };
+
+/** Owner ruling: the computer plays by a player's rules, save that the extreme one has this declared edge, which
+ *  the lobby and the Knowledge window tell the player. Authored figures: measured against hard seats of the same
+ *  nations, they give 1.6 times the people as an hour of peace ends and twice a quarter of an hour later. */
+export const COMPUTER_BONUSES: Readonly<Record<ComputerDifficulty, SeatBonus>> = {
+  easy: NO_BONUS,
+  medium: NO_BONUS,
+  hard: NO_BONUS,
+  extreme: { outputPct: 50, childhoodPct: 67 },
+};
 
 /** Which modules run for one computer player - a full record (every id present), so it hashes canonically. */
 export type ComputerModuleEnables = Record<ComputerModuleId, boolean>;
@@ -90,6 +111,20 @@ export function mapAiRuns(world: World, player: number): boolean {
 export function computerControllerRuns(world: World, player: number): boolean {
   const carrier = aiControlEntity(world, player);
   return carrier !== null && world.get(carrier, AiControl).computerEnabled;
+}
+
+/** The {@link SeatBonus} of a seat with `control`: its level's while the computer player runs it, none for a
+ *  person's seat or one a map's script alone runs. */
+export function seatBonusUnder(
+  control: { readonly computerEnabled: boolean; readonly difficulty: ComputerDifficulty } | undefined,
+): SeatBonus {
+  return control?.computerEnabled ? COMPUTER_BONUSES[control.difficulty] : NO_BONUS;
+}
+
+/** `player`'s {@link SeatBonus}; none for an ownerless subject. */
+export function seatBonusOf(world: World, player: number | undefined): SeatBonus {
+  const carrier = player === undefined ? null : aiControlEntity(world, player);
+  return seatBonusUnder(carrier === null ? undefined : world.get(carrier, AiControl));
 }
 
 /** Whether `player` is a map-scripted machine seat: the computer player does not run its economy, so the

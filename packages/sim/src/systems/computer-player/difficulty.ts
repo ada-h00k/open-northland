@@ -172,6 +172,9 @@ const HARD: ComputerProfile = {
   watch: { lookouts: 4, memoryTicks: HARD_FORCE_MEMORY_TICKS, unseenShare: WHOLE },
 };
 
+/** The hard strategy whole: what makes it harder is the seat's bonus (`COMPUTER_BONUSES`). */
+const EXTREME: ComputerProfile = { ...HARD, difficulty: 'extreme' };
+
 /** The one construction site of the easy seat in every phase, and of the medium one in its opening. */
 const ONE_SITE = 1;
 /** The medium seat's construction sites once its opening is over, and when that is (authored): with one site for
@@ -267,6 +270,7 @@ export const AI_PROFILES: Readonly<Record<ComputerDifficulty, ComputerProfile>> 
   easy: EASY,
   medium: MEDIUM,
   hard: HARD,
+  extreme: EXTREME,
 };
 
 /** The profile `player`'s seat plays by; a seat with no computer player reads as hard. */

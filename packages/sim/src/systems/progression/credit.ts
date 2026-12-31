@@ -17,9 +17,20 @@ export function keepCredit(world: World, worker: Entity, kind: keyof WorkCreditS
 
 const PERCENT = 100;
 
+/** Add each of `pcts` percent of a unit in turn to what `worker` is owed, and answer for each the whole units
+ *  it completed. */
+export function takeExtraParts(world: World, worker: Entity, pcts: readonly number[]): readonly number[] {
+  let owed = creditOf(world, worker, 'extra');
+  const due = pcts.map((pct) => {
+    const before = Math.floor(owed / PERCENT);
+    owed += Math.max(0, pct);
+    return Math.floor(owed / PERCENT) - before;
+  });
+  keepCredit(world, worker, 'extra', owed % PERCENT);
+  return due;
+}
+
 /** Add `pct` percent of a unit to what `worker` is owed and answer the whole units that come due. */
 export function takeExtraUnits(world: World, worker: Entity, pct: number): number {
-  const owed = creditOf(world, worker, 'extra') + Math.max(0, pct);
-  keepCredit(world, worker, 'extra', owed % PERCENT);
-  return Math.floor(owed / PERCENT);
+  return takeExtraParts(world, worker, [pct])[0] ?? 0;
 }

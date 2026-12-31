@@ -164,7 +164,7 @@ export const chtSurfaces = {
       teamColourTaken: '已被玩家 {seat} 使用',
       tribe: '民族',
       difficultyHeader: '等級',
-      difficulty: { easy: '簡單', medium: '中等', hard: '困難' },
+      difficulty: { easy: '簡單', medium: '中等', hard: '困難', extreme: '極難' },
       tribeMapDefault: '地圖預設',
       tribeMapChoice: '地圖建議：{tribe}',
       tribeTitle: '這個席位所扮演的民族：其居民與建築都屬於該民族。這張地圖是為標有星號的民族所設計。',

@@ -17,7 +17,12 @@ export const VACANT_SEAT_MODES = keysOf<VacantSeatMode>({
   idle: true,
   absent: true,
 });
-export const COMPUTER_DIFFICULTIES = keysOf<ComputerDifficulty>({ easy: true, medium: true, hard: true });
+export const COMPUTER_DIFFICULTIES = keysOf<ComputerDifficulty>({
+  easy: true,
+  medium: true,
+  hard: true,
+  extreme: true,
+});
 
 /** Seats arrive in ascending order, the order the descriptor holds them to. */
 export function parseSeatSetups(value: unknown, at: string): readonly RoomSeatSetup[] {

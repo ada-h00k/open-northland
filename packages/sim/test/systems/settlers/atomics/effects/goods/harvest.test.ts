@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   addPerson,
+  Carrying,
+  COMPUTER_BONUSES,
   Crop,
   Equipment,
+  Felling,
   MineDeposit,
+  Owner,
   Position,
   Resource,
   Stockpile,
@@ -20,6 +24,7 @@ import {
   harvestUnitCost,
   landHarvestStroke,
 } from '../../../../../../src/systems/settlers/atomics/effects/goods/harvest.js';
+import { computerSeat } from '../../../../../fixtures/computer-seat.js';
 import { carryParchment, withParchment } from '../../../../../fixtures/content/parchment.js';
 import { testContent } from '../../../../../fixtures/content.js';
 import { ctxOf } from '../../../../../fixtures/context.js';
@@ -128,6 +133,65 @@ describe('a parchment at full experience, as a tool', () => {
       reaped += sim.world.get(pile, Stockpile).amounts.get(WHEAT) ?? 0;
     // Each field gives its sheaf and full experience's second one; ten tenths make one more.
     expect(reaped).toBe(2 * FIELDS + 1);
+  });
+});
+
+describe('a gatherer of an extreme computer', () => {
+  const COMPUTER = 1;
+  const PERSON = 2;
+  const WORKS = 20;
+
+  /** What a novice gatherer of `player` wins with {@link WORKS} works on nodes `lay` sets up, by his count and by
+   *  what lies on the ground or on his back. */
+  function won(player: number, trade: readonly [job: number, track: number, good: number], lay: Lay) {
+    const [job, track, good] = trade;
+    const { sim, person } = worker(job, track, 0);
+    computerSeat(sim, COMPUTER, 'extreme');
+    sim.world.add(person, Owner, { player });
+    let counted = 0;
+    for (let i = 0; i < WORKS; i++)
+      counted += harvestFromNode(sim.world, ctxOf(sim), person, lay(sim, good), good, ONE_STROKE);
+    let lying = 0;
+    for (const pile of sim.world.query(Stockpile))
+      lying += sim.world.get(pile, Stockpile).amounts.get(good) ?? 0;
+    return { counted, won: lying + (sim.world.tryGet(person, Carrying)?.amount ?? 0) };
+  }
+  type Lay = (sim: Simulation, good: number) => Entity;
+  const deposit: Lay = (sim, good) => {
+    const e = node(sim, good, 2);
+    sim.world.add(e, MineDeposit, { initial: 2, levels: 1, strikes: 0 });
+    return e;
+  };
+  const tree: Lay = (sim, good) => {
+    const e = node(sim, good, 1);
+    sim.world.add(e, Felling, { chops: 0 });
+    return e;
+  };
+  const field: Lay = (sim, good) => {
+    const e = node(sim, good, 1);
+    sim.world.add(e, Crop, { goodType: good, farm: sim.world.create(), stage: 5, stages: 5, yieldUnits: 1 });
+    return e;
+  };
+
+  it.each<[string, readonly [number, number, number], Lay]>([
+    ['deposit', [WOODCUTTER, WOOD_TRACK, WOOD], deposit],
+    ['tree', [WOODCUTTER, WOOD_TRACK, WOOD], tree],
+    ['field', [FARMER, WHEAT_TRACK, WHEAT], field],
+    ['bare node', [WOODCUTTER, WOOD_TRACK, WOOD], (sim, good) => node(sim, good, 1)],
+  ])('wins his level’s share past a person’s off a %s', (_name, trade, lay) => {
+    const extra = Math.floor((WORKS * COMPUTER_BONUSES.extreme.outputPct) / 100);
+    expect(won(PERSON, trade, lay)).toEqual({ counted: WORKS, won: WORKS });
+    expect(won(COMPUTER, trade, lay)).toEqual({ counted: WORKS + extra, won: WORKS + extra });
+  });
+
+  it('drains no more off a deposit by it', () => {
+    const { sim, person } = worker(WOODCUTTER, WOOD_TRACK, 0);
+    computerSeat(sim, COMPUTER, 'extreme');
+    sim.world.add(person, Owner, { player: COMPUTER });
+    const ore = node(sim, WOOD, WORKS);
+    sim.world.add(ore, MineDeposit, { initial: WORKS, levels: 1, strikes: 0 });
+    for (let i = 1; i < WORKS; i++) harvestFromNode(sim.world, ctxOf(sim), person, ore, WOOD, ONE_STROKE);
+    expect(sim.world.get(ore, Resource).remaining).toBe(1);
   });
 });
 

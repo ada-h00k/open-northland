@@ -47,7 +47,7 @@ function defaultOut(config: Omit<SaveWorldConfig, 'out'>): string {
 export const SAVE_WORLD_USAGE = `usage: npm run bench:net-lab -- build-save [flags]
   --map <id>          decoded map (default ${DEFAULT_SAVE_WORLD.mapId})
   --computers <n>     computer seats, the first claimable ones (default: every claimable seat)
-  --difficulty <lvl>  easy | medium | hard, for every computer seat (default ${DEFAULT_SAVE_WORLD.difficulty})
+  --difficulty <lvl>  easy | medium | hard | extreme, for every computer seat (default ${DEFAULT_SAVE_WORLD.difficulty})
   --ticks <n>         ticks to run before saving (default ${DEFAULT_SAVE_WORLD.ticks})
   --seed <n>          world seed (default ${DEFAULT_SAVE_WORLD.seed})
   --out <path>        the gzipped save (default bench-out/net-lab/<map>-<difficulty>-t<ticks>.save.gz)`;

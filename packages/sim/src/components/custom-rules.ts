@@ -1,5 +1,6 @@
 import type { DeepReadonly, World } from '../ecs/world.js';
 import { defineWorldSingleton } from '../ecs/world-singleton.js';
+import { type SeatBonus, seatBonusOf } from './ai/control.js';
 import { isValidPlayer } from './players/ownership.js';
 
 /** The percent a scaling rule plays the standard game at. */
@@ -221,8 +222,15 @@ export function productionCostFactor(world: World): number {
   return customRules.read(world).productionCostFactor;
 }
 
-export function childGrowthPct(world: World): number {
-  return customRules.read(world).childGrowthPct;
+/** How long a childhood lasts in a seat with `bonus`, in percent of the standard, where the match's rule asks
+ *  for `rulePct`. */
+export function seatChildGrowthPct(rulePct: number, bonus: SeatBonus): number {
+  return Math.round((rulePct * bonus.childhoodPct) / STANDARD_RULE_PCT);
+}
+
+/** How long the childhood of `player`'s children lasts, in percent of the standard. */
+export function childGrowthPct(world: World, player: number | undefined): number {
+  return seatChildGrowthPct(customRules.read(world).childGrowthPct, seatBonusOf(world, player));
 }
 
 /** Whether a fallen person of `owner` drops carried goods and gear under the match's custom rules;

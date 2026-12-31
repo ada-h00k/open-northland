@@ -1,6 +1,7 @@
 import { MISSION_BEHAVIOUR, type PersonStage } from '@open-northland/data';
 import {
   Age,
+  AiControl,
   CustomRules,
   childGrowthPct,
   Evicted,
@@ -9,6 +10,8 @@ import {
   MissionBehaviour,
   notePlayedJobChange,
   noteSettlerProgress,
+  Owner,
+  ownerOf,
   Person,
   Residence,
   STANDARD_RULE_PCT,
@@ -33,9 +36,9 @@ export const CHILD_AGE_TICKS = BABY_MINUTES * TICKS_PER_MINUTE;
 export const ADULT_AGE_TICKS = GROWING_UP_MINUTES * TICKS_PER_MINUTE;
 
 /**
- * The age a stage line of the standard game (one of the two above) moves to under the host's growing-up
- * match rule, which the original does not have: the line times `growthPct` percent, rounded to the
- * nearest tick, so at 200 a childhood lasts twice as long.
+ * The age a stage line of the standard game (one of the two above) moves to under a seat's growing-up percent
+ * ({@link childGrowthPct}), which the original does not have: the line times `growthPct` percent, rounded to
+ * the nearest tick, so at 200 a childhood lasts twice as long.
  */
 export function stageAgeTicks(line: number, growthPct: number): number {
   return growthPct === STANDARD_RULE_PCT ? line : Math.round((line * growthPct) / STANDARD_RULE_PCT);
@@ -85,7 +88,6 @@ function holdAge(world: World, e: Entity, tick: number): void {
 export const growthSystem: System = (world, ctx) => {
   const schedule = growthScheduleOf(world);
   const visits = schedule.take(world, ctx.tick);
-  const growthPct = childGrowthPct(world);
   const graduated: Entity[] = [];
   for (const e of visits ?? world.query(Age, Person)) {
     // Original behavior: a human with the ageless bit adds nothing to its age.
@@ -95,6 +97,7 @@ export const growthSystem: System = (world, ctx) => {
     }
     const ticks = countGrowthPass(world, e, ctx.tick);
     const stage = world.get(e, Age).stage;
+    const growthPct = childGrowthPct(world, ownerOf(world, e));
     const line = nextStageAge(stage, growthPct);
     if (ticks < line) {
       schedule.wakeAt(e, ctx.tick + (line - ticks));
@@ -132,16 +135,21 @@ function nextStageAge(stage: PersonStage, growthPct: number): number {
   return stageAgeTicks(stage === 'baby' ? CHILD_AGE_TICKS : ADULT_AGE_TICKS, growthPct);
 }
 
-/** Moves whenever the match rules do, whose growing-up percent places every stage line. */
+/** Moves whenever the match rules or a computer seat's level do, which place the stage lines. */
 function rulesGeneration(world: World): number {
-  return world.componentGeneration(CustomRules) + world.componentValueGeneration(CustomRules);
+  return (
+    world.componentGeneration(CustomRules) +
+    world.componentValueGeneration(CustomRules) +
+    world.componentGeneration(AiControl) +
+    world.componentValueGeneration(AiControl)
+  );
 }
 
 /**
- * The growing settlers a pass must read: those whose Age, Person or behaviour mask changed since the last
- * pass, and those reaching a stage line this tick; everyone after a match rule change, which may move the
- * lines. Between those a settler's age class holds and its stored Age needs no write, so the pass would
- * change nothing for it.
+ * The growing settlers a pass must read: those whose Age, Person, owner or behaviour mask changed since the
+ * last pass, and those reaching a stage line this tick; everyone after a change that may move the lines
+ * ({@link rulesGeneration}). Between those a settler's age class holds and its stored Age needs no write, so the
+ * pass would change nothing for it.
  */
 class GrowthSchedule {
   private readonly feed: ChangeFeed;
@@ -149,7 +157,7 @@ class GrowthSchedule {
   private readonly dueOf = new Map<Entity, number>();
   /** The tick of the last pass this schedule covers, or null when the next pass reads everyone. */
   private passedTick: number | null = null;
-  /** The match rules' generation the schedule's due ticks were placed under. */
+  /** The {@link rulesGeneration} the schedule's due ticks were placed under. */
   private rules = 0;
   private readonly visits: Entity[] = [];
   private readonly pending = new Set<Entity>();
@@ -158,7 +166,7 @@ class GrowthSchedule {
   };
 
   constructor(world: World) {
-    this.feed = world.watchChanges([Age, Person, MissionBehaviour], [Age, MissionBehaviour]);
+    this.feed = world.watchChanges([Age, Person, Owner, MissionBehaviour], [Age, Owner, MissionBehaviour]);
   }
 
   /** The settlers the pass of `tick` reads in the {@link Age} query's order, or null for all of them. */
@@ -204,7 +212,6 @@ class GrowthSchedule {
     const written = new Set<Entity>();
     if (this.feed.peek((e) => written.add(e))) return [];
     if (rulesGeneration(world) !== this.rules) return [];
-    const growthPct = childGrowthPct(world);
     let stale = 0;
     for (const e of world.query(Age, Person)) {
       if (written.has(e)) continue;
@@ -212,7 +219,7 @@ class GrowthSchedule {
         if (world.get(e, Age).asOf !== null) stale++;
         continue;
       }
-      const line = nextStageAge(world.get(e, Age).stage, growthPct);
+      const line = nextStageAge(world.get(e, Age).stage, childGrowthPct(world, ownerOf(world, e)));
       const ticks = ageTicksAt(world.get(e, Age), passed + 1);
       const due = this.dueOf.get(e);
       const expected = passed + Math.max(1, line - ticks + 1);

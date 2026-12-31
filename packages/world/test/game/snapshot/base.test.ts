@@ -1,7 +1,8 @@
 import type { PlayedJobRows } from '@open-northland/data';
-import { fx, type SettlerNeedsView, systems } from '@open-northland/sim';
+import { components, fx, type SettlerNeedsView, systems, type WorldSnapshot } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import {
+  childAgeYearsOf,
   heldJobType,
   isMonster,
   personJobResolver,
@@ -29,6 +30,29 @@ describe('settlerNeedsOf', () => {
     const hunger = systems.needLevel(stored, 'hunger', readAt);
     expect(hunger).toBeLessThan(systems.needLevel({ ...stored, drainPct: undefined }, 'hunger', readAt));
     expect(settlerNeedsOf(entity, readAt)?.hunger).toBe(hunger);
+  });
+});
+
+describe('childAgeYearsOf', () => {
+  it('reads a child on the eve of growing up as old in an extreme computer’s seat as in a person’s', () => {
+    const COMPUTER = 7;
+    const eve = (id: number, player: number, childhoodPct: number) => ({
+      id,
+      components: {
+        Owner: { player },
+        Age: { ticks: (systems.ADULT_AGE_TICKS * childhoodPct) / 100 - 1, asOf: null, stage: 'child' },
+      },
+    });
+    const theirs = eve(1, COMPUTER, components.COMPUTER_BONUSES.extreme.childhoodPct);
+    const ours = eve(2, 0, 100);
+    const control = { player: COMPUTER, computerEnabled: true, difficulty: 'extreme' };
+    const entities = [theirs, ours, { id: 3, components: { AiControl: control } }];
+    const snapshot = { tick: 0, entities, events: [] } as unknown as WorldSnapshot;
+    const eldest = systems.ADULT_AGE_YEARS - 1;
+    expect([theirs, ours].map((e) => childAgeYearsOf(snapshot, e as SnapshotEntity))).toEqual([
+      eldest,
+      eldest,
+    ]);
   });
 });
 

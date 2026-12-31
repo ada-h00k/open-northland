@@ -193,6 +193,7 @@ export const deSurfaces = {
         easy: 'Leicht',
         medium: 'Mittel',
         hard: 'Schwer',
+        extreme: 'Extrem',
       },
       tribeMapDefault: 'Kartenvorgabe',
       tribeMapChoice: 'Die Karte empfiehlt: {tribe}',

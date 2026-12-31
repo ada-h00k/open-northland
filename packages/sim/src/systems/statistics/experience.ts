@@ -49,6 +49,8 @@ export interface WorkBonus {
   readonly tool: number;
   /** What a golden age gives every workshop of its player. */
   readonly goldenAge: number;
+  /** What a computer seat's level gives every work of its people. */
+  readonly level: number;
 }
 
 /** Count the `baseTenths` of `goodType` a work on `track` made and the `bonus` it earned `bonuses` times. */
@@ -67,6 +69,7 @@ export function recordWorkUnits(
     unitsNationSkill: bonuses * bonus.nationSkill,
     unitsTool: bonuses * bonus.tool,
     unitsGoldenAge: bonuses * bonus.goldenAge,
+    unitsLevel: bonuses * bonus.level,
   });
 }
 

@@ -1,6 +1,6 @@
 # Network protocol
 
-The wire contract between a game client and the relay server, version `PROTOCOL_VERSION = 108` in
+The wire contract between a game client and the relay server, version `PROTOCOL_VERSION = 109` in
 `packages/net-protocol`. A change one side of the current version could not honour (a message shape, or
 the value set of a validated field such as the fog mode ids) bumps the version; the relay refuses a
 `hello` that names another.
@@ -158,7 +158,7 @@ new side's hitpoints, each keeping its health fraction.
 | `color` | Seat color. |
 | `authoredTribe?` | The tribe the map's roster names; a seat without it offers no tribe choice. |
 | `tribe?` | The tribe it starts as when that differs (a saved world's choice); needs `authoredTribe`. Ids run from 1 through `MAX_TRIBE_ID`; which name a civilization is the clients' content to say. |
-| `difficulty?` | `easy`, `medium` or `hard`: the computer may play the seat at a level, and this is the one it starts at. Clients give it to a civilization seat the computer player controls, never to a monster seat or a reserved map AI camp with autonomous control disabled. |
+| `difficulty?` | `easy`, `medium`, `hard` or `extreme`: the computer may play the seat at a level, and this is the one it starts at. Clients give it to a civilization seat the computer player controls, never to a monster seat or a reserved map AI camp with autonomous control disabled. |
 
 | Mode | Lobby | Offered | Effect |
 | --- | --- | --- | --- |

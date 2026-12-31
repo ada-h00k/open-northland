@@ -168,7 +168,7 @@ export const enSurfaces = {
       teamColourTaken: 'taken by player {seat}',
       tribe: 'Tribe',
       difficultyHeader: 'Level',
-      difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
+      difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard', extreme: 'Extreme' },
       tribeMapDefault: 'map default',
       tribeMapChoice: 'The map recommends: {tribe}',
       tribeTitle:

@@ -1,9 +1,11 @@
 import {
   AnimalForm,
   LeftCarcass,
+  ownerOf,
   Position,
   type ResourceLayer,
   Settler,
+  seatBonusOf,
   YoungAnimal,
 } from '../../../../../../components/index.js';
 import { contentIndex } from '../../../../../../core/content-index.js';
@@ -28,8 +30,8 @@ import { animalRecord, huntCadaverPctOf, isHunterJob } from '../../../../../read
  * index (`Resource.gfxIndex`, opaque to the sim), so the decal flips as the hunter works down the body. It
  * is player-neutral ground that names its killer through {@link KilledBy}, the claim that keeps a fellow
  * hunter off it. Our rule: after the young animal's halving the size is scaled by the hunter's nation, its
- * `huntCadaverPct`, and by his own skill ({@link skillCadaverShare}), the two raises added, and the part of a
- * unit left over goes toward his next kill.
+ * `huntCadaverPct`, and by his own skill and the level of a computer seat ({@link addedCadaverShare}), the raises
+ * added, and the part of a unit left over goes toward his next kill.
  */
 export function spawnCarcasses(world: World, ctx: SystemContext, attacker: Entity, target: Entity): void {
   const hunter = world.tryGet(attacker, Settler);
@@ -41,7 +43,7 @@ export function spawnCarcasses(world: World, ctx: SystemContext, attacker: Entit
   if (record === null) return; // not an animal - no carcass
   const natural = record.maximumCadaverSize >> (world.has(target, YoungAnimal) ? YOUNG_CADAVER_SHIFT : 0);
   const scale =
-    huntCadaverPctOf(ctx.content, hunter.tribe) * PERCENT + skillCadaverShare(world, ctx, attacker);
+    huntCadaverPctOf(ctx.content, hunter.tribe) * PERCENT + addedCadaverShare(world, ctx, attacker);
   const size = takeExtraUnits(world, attacker, Math.floor((natural * scale) / PERCENT));
   const terrain = ctx.terrain;
   const at = world.tryGet(target, Position);
@@ -82,11 +84,12 @@ const PERCENT = 100;
 /** What a hunter at full experience adds to the size of a body, in percent. Our rule. */
 export const SKILL_CADAVER_PCT = 50;
 
-/** What `hunter`'s experience adds to the size of his kill, in hundredths of a percent. One of a hunters' house
- *  has his skill counted when he dresses the body there instead. */
-function skillCadaverShare(world: World, ctx: SystemContext, hunter: Entity): number {
+/** What `hunter`'s experience and his seat's level add to the size of his kill, in hundredths of a percent. One of
+ *  a hunters' house has both counted when he dresses the body there instead. */
+function addedCadaverShare(world: World, ctx: SystemContext, hunter: Entity): number {
   if (hunterHouseOf(world, ctx, hunter) !== null) return 0;
-  return SKILL_CADAVER_PCT * jobExperiencePercent(world, ctx, hunter, null);
+  const { outputPct } = seatBonusOf(world, ownerOf(world, hunter));
+  return SKILL_CADAVER_PCT * jobExperiencePercent(world, ctx, hunter, null) + outputPct * PERCENT;
 }
 
 /** The body's extraction sequence: `size` plucks walking the cadaver good cycle, merged into same-good

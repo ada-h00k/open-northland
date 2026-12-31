@@ -163,7 +163,7 @@ export const plSurfaces = {
       teamColourTaken: 'ma go gracz {seat}',
       tribe: 'Plemię',
       difficultyHeader: 'Poziom',
-      difficulty: { easy: 'Łatwy', medium: 'Średni', hard: 'Trudny' },
+      difficulty: { easy: 'Łatwy', medium: 'Średni', hard: 'Trudny', extreme: 'Ekstremalny' },
       tribeMapDefault: 'ustawienia mapy',
       tribeMapChoice: 'Mapa zaleca: {tribe}',
       tribeTitle:
