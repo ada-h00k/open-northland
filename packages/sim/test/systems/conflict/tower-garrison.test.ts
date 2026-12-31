@@ -69,6 +69,8 @@ const SHOES_GOOD = 8;
 const MEAD_GOOD = 13;
 /** The fixture's small food potion, a draught of its own that takes no garrison down. */
 const POTION_GOOD = 14;
+/** A good that sets the shots of an archer alight. */
+const FIRE_GOOD = 201;
 /** Enough for a fetch across the map and the walk back up the tower. */
 const GEAR_ERRAND_TICKS = 800;
 /** The garrison bow: `maxRange 4` plain, so a target at 8 nodes is reachable only from the tower
@@ -102,11 +104,15 @@ const BOW_CLIP = {
   ],
 };
 
-function towerContent(body: TowerBody = ANCHOR_ONLY): ContentSet {
+function towerContent(body: TowerBody = ANCHOR_ONLY, posts = 1): ContentSet {
   const base = testContent();
   return parseContentSet(
     withLooks({
       ...base,
+      goods: [
+        ...base.goods,
+        { typeId: FIRE_GOOD, id: 'fire', equip: { category: 'misc', burningShots: true } },
+      ],
       tribes: base.tribes.map((tribe) =>
         tribe.typeId === VIKING
           ? {
@@ -127,7 +133,7 @@ function towerContent(body: TowerBody = ANCHOR_ONLY): ContentSet {
           kind: 'tower',
           // The real shape: the fighting-class posts plus the haulers that keep the tower stocked.
           workers: [
-            { jobType: SOLDIER_JOB, count: 1 },
+            { jobType: SOLDIER_JOB, count: posts },
             { jobType: CARRIER_JOB, count: 1 },
           ],
           stock: [{ goodType: FOOD_GOOD, capacity: 25, input: false }],
@@ -157,8 +163,8 @@ function towerContent(body: TowerBody = ANCHOR_ONLY): ContentSet {
   );
 }
 
-function simWithTower(body?: TowerBody): Simulation {
-  return new Simulation({ seed: 1, content: towerContent(body), map: grassMap(24, 8) });
+function simWithTower(body?: TowerBody, posts?: number): Simulation {
+  return new Simulation({ seed: 1, content: towerContent(body, posts), map: grassMap(24, 8) });
 }
 
 /** The tower's life pool - deep enough to outlast the exchanges below, so no test's tower is razed
@@ -497,6 +503,27 @@ describe('the tower garrison - fetching gear', () => {
     const carried = sim.world.get(soldier, Equipment).misc.flatMap((held) => held?.goodType ?? []);
     expect(carried).toEqual([MEAD_GOOD]);
     expect(sim.world.tryGet(soldier, Garrison)?.post).toBe(tower);
+  });
+
+  it('comes down for burning shots one man at a time, until every archer of the tower has them', () => {
+    const sim = simWithTower(SOLID_BODY, 2);
+    const tower = towerAt(sim, 6, 3);
+    const archers = [settlerAt(sim, SOLDIER_JOB, 2, 3), settlerAt(sim, SOLDIER_JOB, 2, 5)];
+    for (const archer of archers) manTheTower(sim, archer, tower);
+    pileAt(sim, FIRE_GOOD, 18, 3);
+    sim.enqueueSetup({ kind: 'setAssistantGrant', player: HUMAN, goodType: FIRE_GOOD, enabled: true });
+
+    let mostOut = 0;
+    for (let tick = 0; tick < archers.length * GEAR_ERRAND_TICKS; tick++) {
+      sim.step();
+      mostOut = Math.max(mostOut, archers.filter((e) => sim.world.has(e, EquipOrder)).length);
+    }
+
+    expect(mostOut).toBe(1);
+    for (const archer of archers) {
+      expect(sim.world.get(archer, Equipment).misc.some((held) => held?.goodType === FIRE_GOOD)).toBe(true);
+      expect(sim.world.tryGet(archer, Garrison)?.post).toBe(tower);
+    }
   });
 });
 

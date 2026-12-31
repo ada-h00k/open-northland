@@ -5,19 +5,14 @@ import {
   assistantWithheldGoods,
   Building,
   Equipment,
-  EquipOrder,
   storePriorityGoods,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
-import { mannedTowers } from '../../ai-shared/military/defence/index.js';
 import { spokenFor } from '../../ai-shared/military/errand.js';
-import { towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
-import { carriedGoodWith } from '../../equipment/effects.js';
-import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
 import {
   armorGoodsByProtection,
   houseNationOf,
@@ -29,7 +24,6 @@ import { equipFetchesHeld } from '../../settlers/drives/equip-fetches.js';
 import { type ReachableStock, reachableStock } from '../../settlers/planner/recruit-arming.js';
 import { FetchableStock, interactionCell } from '../../settlers/targets/index.js';
 import { networkLimitAt } from '../../signposts/index.js';
-import { assignedWorkers } from '../../stores/assigned-workers.js';
 import { keepsStorePriority, stockCapacity } from '../../stores/index.js';
 import { seatBarracksOf } from '../base.js';
 
@@ -127,10 +121,6 @@ export function stockReachedFrom(
  *  of men a game minute. */
 export const ARMOUR_FETCHES_PER_DECISION = 3;
 
-/** The bag slot a man who carries nothing yet fills, and `indexOf` finding no free one. */
-const FIRST_SLOT = 0;
-const NO_SLOT = -1;
-
 /**
  * Equip orders dressing the armed soldiers of `men` whose armour slot is empty, the best protection the
  * seat's errands can still fetch first ({@link seatArmsStock}), at most {@link ARMOUR_FETCHES_PER_DECISION}.
@@ -165,53 +155,6 @@ export function armourFetchOrders(
     commands.push({ kind: 'equipGood', entity: e, group: 'armor', slot: 0, goodType });
   }
   return commands;
-}
-
-/**
- * The equip order sending one posted archer down for a good that sets his shots alight, where the errands can
- * fetch a unit past those promised ({@link seatArmsStock}). The assistant's grants never call a garrison off its
- * wall for one, and a player who wants it there sends the man himself. One man a decision, and none from a tower
- * with a man out already, so no wall falls silent for it. Costs the seat's manned towers while such a good lies
- * in store.
- */
-export function towerFireOrders(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  owned: readonly Entity[],
-): PlayerCommand[] {
-  const fires = ctx.content.goods.filter((good) => good.equip?.burningShots === true);
-  if (fires.length === 0) return [];
-  const stock = seatArmsStock(world, ctx, player);
-  if (stock === null) return [];
-  const underway = equipFetchesHeld(world).get(player);
-  const fire = fires.find((good) => stock.units(good.typeId) > (underway?.get(good.typeId) ?? 0));
-  if (fire === undefined) return [];
-  for (const tower of mannedTowers(world, ctx, owned)) {
-    const men = assignedWorkers(world, tower);
-    if (men.some((e) => world.has(e, EquipOrder))) continue;
-    for (const e of men) {
-      if (towerPostFor(world, ctx, e) !== tower || spokenFor(world, e)) continue;
-      if (
-        !mayShootGreekFire(world, ctx, e) ||
-        carriedGoodWith(world, ctx.content, e, 'burningShots') !== null
-      )
-        continue;
-      const slot = world.tryGet(e, Equipment)?.misc.indexOf(null) ?? FIRST_SLOT;
-      if (slot === NO_SLOT || !mayChangeEquipSlot(world, e, 'misc')) continue;
-      return [
-        {
-          kind: 'equipGood',
-          entity: e,
-          group: 'misc',
-          slot,
-          goodType: fire.typeId,
-          skipReturn: true, // straight back up
-        },
-      ];
-    }
-  }
-  return [];
 }
 
 /** `player`'s whole lendable stock ({@link FetchableStock}), for a seat with no barracks door to reach

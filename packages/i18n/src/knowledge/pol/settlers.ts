@@ -750,7 +750,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Asystent nie wyposaża kobiet, dzieci ani [[article:heroes|bohaterów]]. Załodze wieży rozdaje tylko [[good:mead|Miód Pitny]] i [[good:spice|Przyprawy]].',
+            'Asystent nie wyposaża kobiet, dzieci ani [[article:heroes|bohaterów]]. Załodze wieży rozdaje tylko [[good:mead|Miód Pitny]], [[good:spice|Przyprawy]] i [[good:greek_fire|Ogień Grecki]].',
             'Zapasu poniżej [[article:hauling|minimum magazynu]] Asystent nie rozdaje.',
             'Przy włączonej Żywności żołnierz nosi jedną sztukę, a przy włączonej pod nią "Drugiej sztuce" dwie. Kto ma mniej, bierze [[good:food_simple|żywność]] z magazynu, zanim pójdzie po Miód Pitny albo Przyprawy, a potem uzupełnia to, co zjadł. Żołnierz z Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, ani Przypraw, a z Odżywczą Miksturą nie dostaje żywności.',
             'Wypełnia puste miejsca, a Żelazne Narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',

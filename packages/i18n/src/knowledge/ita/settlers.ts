@@ -782,7 +782,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            "L'assistente non equipaggia donne, bambini o [[article:heroes|eroi]]. Alla guarnigione di una torre dà solo l'[[good:mead|Idromele]] e le [[good:spice|Spezie]].",
+            "L'assistente non equipaggia donne, bambini o [[article:heroes|eroi]]. Alla guarnigione di una torre dà solo l'[[good:mead|Idromele]], le [[good:spice|Spezie]] e il [[good:greek_fire|Fuoco greco]].",
             "L'assistente non distribuisce scorte al di sotto della [[article:hauling|scorta minima]].",
             "Con Cibo acceso un soldato ne porta un pezzo, e due se sotto è acceso «Un secondo pezzo». Chi ne ha meno preleva [[good:food_simple|cibo]] da un magazzino prima di andare a prendere l'idromele o le spezie, e più tardi sostituisce quello che ha mangiato. Un soldato con un Amuleto del viandante non riceve né cibo né idromele né spezie, e uno con una pozione nutriente non riceve cibo.",
             "Riempie gli spazi vuoti, e gli attrezzi di ferro vengono prima di quelli di legno. Con «Sostituisci quelli di legno» manda anche un lavoratore con un attrezzo di legno a prenderne uno di ferro: [[article:tools|Attrezzi]]. Non sostituisce nient'altro con qualcosa di meglio.",

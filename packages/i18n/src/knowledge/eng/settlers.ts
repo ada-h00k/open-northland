@@ -762,7 +762,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            "The Assistant doesn't equip women, children or [[article:heroes|heroes]]. A tower crew gets only [[good:mead|Mead]] and [[good:spice|Spices]] from it.",
+            "The Assistant doesn't equip women, children or [[article:heroes|heroes]]. A tower crew gets only [[good:mead|Mead]], [[good:spice|Spices]] and [[good:greek_fire|Greek Fire]] from it.",
             "The Assistant doesn't hand out stock below the [[article:hauling|storage minimum]].",
             'With Food on, a soldier carries one piece. Turn on "A second piece" under it and he carries two. One who has fewer takes [[good:food_simple|Food]] from a store before he fetches Mead or Spices, and later replaces what he ate. A soldier with a Wanderer\'s Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food.',
             'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',

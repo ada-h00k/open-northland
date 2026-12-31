@@ -55,6 +55,7 @@ import {
   sourceFormsOf,
 } from '../../readviews/index.js';
 import { goodsSearchGate } from '../../signposts/index.js';
+import { assignedWorkers } from '../../stores/assigned-workers.js';
 import { anotherSystemOwns } from '../action-owner.js';
 import { equipFetchesHeld } from '../drives/equip-fetches.js';
 import {
@@ -165,9 +166,9 @@ interface GrantSpec {
    *  that do all it does, so a man with a small healing potion is not sent for the big one, and for a drink
    *  that only eases hunger and fatigue a good that holds those bars still. */
   readonly equivalents?: ReadonlySet<number>;
-  /** Whether a tower's garrison is sent for it: mead, the draught that only slows hunger and fatigue, and
-   *  spices, which season the meals it eats there. A garrison eats from its tower, so it comes down for no
-   *  food. */
+  /** Whether a tower's garrison is sent for it: mead, the draught that only slows hunger and fatigue,
+   *  spices, which season the meals it eats there, and burning shots, one man of a tower at a time
+   *  ({@link keepsPost}). A garrison eats from its tower, so it comes down for no food. */
   readonly leavesPost: boolean;
   /** A good kept to soldiers, which no other man is sent for. */
   readonly soldierOnly: boolean;
@@ -211,11 +212,19 @@ function awaitsLined(world: World, ctx: SystemContext, spec: GrantSpec, e: Entit
   if (spec.soldierOnly && !soldier) return false;
   if (freeSlotFor(ctx.content, world.tryGet(e, Equipment), spec, soldier) === null) return false;
   if (world.tryGet(e, EquipOrder)?.goodType === spec.goodType || world.has(e, Rider)) return false;
-  if (!spec.leavesPost && towerPostFor(world, ctx, e) !== null) return false;
+  if (keepsPost(world, spec, towerPostFor(world, ctx, e))) return false;
   if (ctx.terrain === undefined) return true;
   const here = nodeUnder(world, ctx.terrain, e);
   if (here === null) return false;
   return goodsSearchGate(world, ctx.content, ctx.terrain, ownerOf(world, e), here).allowsNode(source);
+}
+
+/** Whether a man of the tower `post` stays on it rather than fetch `spec`; false for one with no post. The
+ *  towers' burning shots are fetched one man at a time, so no wall falls silent for them. Owner's ruling. */
+function keepsPost(world: World, spec: GrantSpec, post: Entity | null): boolean {
+  if (post === null) return false;
+  if (!spec.leavesPost) return true;
+  return spec.burns && assignedWorkers(world, post).some((mate) => world.has(mate, EquipOrder));
 }
 
 /** The node `e` stands on; null for one off the map or a world without one. */
@@ -264,8 +273,9 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     // A builder holding a road or wall site lands its one strike first: the claim keeps every other
     // builder off that site while he is away.
     if (holdsSoloSite(world, e)) continue;
-    // A tower's garrison leaves the wall for mead or spices alone; the player sends him for the rest. Owner's ruling.
-    const posted = towerPostFor(world, ctx, e) !== null;
+    // A tower's garrison leaves the wall for mead, spices or burning shots alone; the player sends him for
+    // the rest. Owner's ruling.
+    const post = towerPostFor(world, ctx, e);
     const taker = grantTakerOf(ctx.content, jobType);
     const fighter = isFighterJob(ctx.content, jobType);
     const kept = reads.keptFrom(owner, assistantGrantGroupOf(ctx.content, jobType));
@@ -278,7 +288,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     let route: GrantRoute | undefined;
     for (let w = 0; w < wanted.length; w++) {
       const spec = wanted[w] as GrantSpec;
-      if (posted && !spec.leavesPost) continue;
+      if (keepsPost(world, spec, post)) continue;
       if (spec.lined && !bearsLined(world, ctx, spec, e)) continue;
       if (fighter && spec.forCompany) continue;
       const slot = grantSlotFor(ctx.content, spec, eq, taker, kept, upgrade);
@@ -307,7 +317,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
         goodType,
         // A spot on a delivery walk is no place to come back to: the economy re-tasks him at the store.
         // A posted man goes straight up his tower.
-        returnTo: posted || loaded ? null : here,
+        returnTo: post !== null || loaded ? null : here,
         stage: 'acquire',
         issuer: 'assistant-grant',
         queued: [],
@@ -525,7 +535,8 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
         toolRank: toolRankOf(equip),
         leavesPost:
           (equip.needDrainRelief !== undefined && equip.restorePct === undefined) ||
-          equip.mealBonusPct !== undefined,
+          equip.mealBonusPct !== undefined ||
+          equip.burningShots === true,
         soldierOnly: equip.soldierOnly === true,
         melee: isMeleeDraught(equip),
         burns: equip.burningShots === true,

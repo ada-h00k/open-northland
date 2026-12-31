@@ -20,7 +20,7 @@ import { marchingWave } from './march/index.js';
 import { armyDoorOf, armyStandOf, recallStands, runOffensive } from './offensive.js';
 import { lastCall } from './operations/hold.js';
 import { runOperations } from './operations/index.js';
-import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders, towerFireOrders } from './outfit.js';
+import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders } from './outfit.js';
 import { rallyOrders } from './rally-stand.js';
 import { tooHungry } from './rations.js';
 import { riteOrders } from './rites.js';
@@ -178,7 +178,6 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     ...coinPriorityOrders(world, ctx, player, owned),
     ...rallyOrders(world, ctx, terrain, player, owned, ground),
     ...armour,
-    ...(raid === null ? towerFireOrders(world, ctx, player, owned) : []),
     // An army called in for a wave drills no further: a term keeps its man from forming up.
     ...(campaign.musters
       ? []

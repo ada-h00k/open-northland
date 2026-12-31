@@ -769,7 +769,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Der Assistent rüstet Frauen, Kinder und [[article:heroes|Helden]] nicht aus. Der Turmbesatzung gibt er nur [[good:mead|Met]] und [[good:spice|Gewürze]].',
+            'Der Assistent rüstet Frauen, Kinder und [[article:heroes|Helden]] nicht aus. Der Turmbesatzung gibt er nur [[good:mead|Met]], [[good:spice|Gewürze]] und [[good:greek_fire|Griechisches Feuer]].',
             'Vorrat unter dem [[article:hauling|Lagerminimum]] verteilt der Assistent nicht.',
             'Ist Nahrung an, trägt ein Soldat ein Stück, mit „Ein zweites Stück“ darunter zwei. Wer weniger hat, holt sich [[good:food_simple|Nahrung]] aus einem Lager, bevor er Met oder Gewürze holt, und ersetzt später, was er gegessen hat. Ein Soldat mit einem Amulett des Wanderers bekommt weder Nahrung noch Met noch Gewürze, einer mit einem Nahrungstrank keine Nahrung.',
             'Er füllt leere Plätze, Eisenwerkzeug geht vor Holzwerkzeug. Mit „Holzwerkzeug ersetzen“ schickt er außerdem Berufstätige mit Holzwerkzeug nach Eisenwerkzeug: [[article:tools|Werkzeug]]. Sonst tauscht er nichts gegen Besseres.',
