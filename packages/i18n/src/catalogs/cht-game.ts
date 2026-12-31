@@ -1308,8 +1308,6 @@ export const chtGame = {
       productionFold: '收合',
       productionIdle: '目前沒有生產任何東西',
       herdTotal: '牲畜總數：{held}/{limit}',
-      houseBonus: '建築加成：每批多出{units}份',
-      houseBonusGoods: '建築加成：每批多出{units}份（{goods}）',
       rites: {
         title: '儀式',
         names: { divineCare: '神佑', goldenAge: '黃金時代' },
@@ -2406,7 +2404,6 @@ export const chtGame = {
       gainNationSkill: '其中民族加成：+{gain}',
       gainPractice: '其中學校：+{gain}',
       gainTools: '另有工具加成：+{gain}',
-      gainHouse: '另有建築加成：+{gain}',
       gainGoldenAge: '另有黃金時代加成：+{gain}',
       made: '共{units}件',
       madeTip: '所選時段內的全部產量，包括經驗、工具、民族、建築和黃金時代加成。',

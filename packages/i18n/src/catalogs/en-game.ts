@@ -1375,8 +1375,6 @@ export const enGame = {
       productionFold: 'fewer',
       productionIdle: 'Nothing is being made now',
       herdTotal: 'All animals: {held}/{limit}',
-      houseBonus: 'Building bonus: +{units} pieces from every cycle',
-      houseBonusGoods: 'Building bonus: +{units} pieces from every cycle ({goods})',
       rites: {
         title: 'Rites',
         names: { divineCare: 'Divine Care', goldenAge: 'Golden Age' },
@@ -2522,7 +2520,6 @@ export const enGame = {
       gainNationSkill: 'Of it the nation bonus: +{gain}',
       gainPractice: 'Of it the School: +{gain}',
       gainTools: 'Besides it the tools: +{gain}',
-      gainHouse: 'Besides it the building bonus: +{gain}',
       gainGoldenAge: 'Besides it the Golden Age: +{gain}',
       made: '{units} units in all',
       madeTip:

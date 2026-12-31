@@ -126,17 +126,17 @@ export const deContent = {
     work_pyramid:
       'Die Pyramide des Seth ist das letzte Gebäude der Ägypter, und jeder Spieler darf nur eine haben. Ihre Priester verbrennen Öl, opfern Münzen und laden den Zorn des Seth auf. Eine volle Ladung beschwört einen Sandsturm, der in einem großen Gebiet Gang und Angriffe der Kämpfer verlangsamt, Ägypter weniger als andere. Er trifft nur dort, wo einer unserer Kämpfer in der Nähe steht, und zieht um diese Stelle umher.',
     work_tailor_02:
-      'Nur die Sarazenen haben sie. Aus derselben Menge Rohstoffe entstehen hier mehr Schuhe, leichte Rüstungen und Pergament.',
+      'Nur die Sarazenen haben sie. Hier können mehr Näher arbeiten als auf den niedrigeren Stufen.',
     work_druid_02:
-      'Nur die Ägypter haben sie. Aus derselben Menge Rohstoffe entstehen hier mehr Tränke, Gift, Balsam und Öl.',
+      'Nur die Ägypter haben sie. Hier können mehr Druiden arbeiten als auf den niedrigeren Stufen.',
     work_smithy_02:
-      'Nur die Franken haben sie. Aus derselben Menge Rohstoffe entstehen hier mehr Waffen und Rüstungen.',
+      'Nur die Franken haben sie. Hier können mehr Schmiede arbeiten als auf den niedrigeren Stufen.',
     work_brewery_01:
-      'Nur die Franken haben sie. Aus derselben Menge Rohstoffe entsteht hier am meisten Bier.',
+      'Nur die Franken haben sie. Hier können mehr Braumeister arbeiten als auf der niedrigeren Stufe.',
     tower_02:
       'Nur die Byzantiner haben ihn. Er fasst die meisten Schützen aller Türme und ist am schwersten zu zerstören.',
     work_coin_mint_01:
-      'Nur die Byzantiner haben sie. Aus derselben Menge Rohstoffe entstehen hier mehr Münzen.',
+      'Nur die Byzantiner haben sie. Hier können mehr Münzmacher arbeiten als auf der niedrigeren Stufe.',
   },
   goodHelp: {
     provisions:

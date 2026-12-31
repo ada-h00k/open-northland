@@ -13,7 +13,6 @@ import {
 import { attachTipLayer } from '@open-northland/ui/parts/tip-layer';
 import type { BuildingPanelModel, UpgradeLevelModel } from '../../details-panel/model/index.js';
 import type { BuildingPanelDeps } from './actions.js';
-import { withEffect } from './good-line.js';
 
 /** Design px kept between the rail over a building and the screen's edges. */
 const EDGE_MARGIN_PX = 6;
@@ -125,7 +124,7 @@ export function createUpgradeLevels(
             ? level.control
             : cost === ''
               ? formatMessage(copy.upgradeTo, { level: level.level })
-              : withEffect(formatMessage(copy.upgradeToCost, { level: level.level, cost }), level.bonus),
+              : formatMessage(copy.upgradeToCost, { level: level.level, cost }),
         );
         setDisabled(chip, level.control !== true);
       });

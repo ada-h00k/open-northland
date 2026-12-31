@@ -29,22 +29,13 @@ import { settleHarvestUnit } from '../../../src/systems/settlers/atomics/effects
 import { playerBuildings } from '../../../src/systems/statistics/buildings.js';
 import { withNationTraits } from '../../fixtures/content/nation.js';
 import { testContent } from '../../fixtures/content.js';
-import {
-  CARPENTER,
-  CYCLE_TICKS,
-  ctxOf,
-  PLANK,
-  SAWMILL,
-  sawmill,
-} from '../economy/production/system/support.js';
+import { CARPENTER, CYCLE_TICKS, ctxOf, PLANK, sawmill } from '../economy/production/system/support.js';
 
 const PLAYER = 1;
 /** The tribe the sawmill fixture spawns its carpenter as, which reads more than the common most. */
 const TRIBE = 1;
 const COMMON_MAX_PCT = 100;
 const RAISED_MAX_PCT = 125;
-/** The flat tenths the sawmill itself adds to a cycle. */
-const HOUSE_TENTHS = 3;
 /** An experience raise this suite appends: works count double. */
 const PARCHMENT = 64;
 const RAISE_PCT = 200;
@@ -63,10 +54,7 @@ function content(): ContentSet {
     id: 'parchment',
     equip: { category: 'misc' as const, wears: true, uses: RAISE_USES, experienceGainPct: RAISE_PCT },
   };
-  const buildings = base.buildings.map((type) =>
-    type.typeId === SAWMILL ? { ...type, productionBonus: { tenths: HOUSE_TENTHS, goodTypes: [] } } : type,
-  );
-  return withNationTraits({ ...base, goods: [...base.goods, parchment], buildings }, TRIBE, {
+  return withNationTraits({ ...base, goods: [...base.goods, parchment] }, TRIBE, {
     experienceMaxPct: { [CARPENTER]: RAISED_MAX_PCT },
   });
 }
@@ -151,17 +139,16 @@ describe('experience statistics', () => {
 
     const tenthsUpTo = (maxPct: number) => experienceBonusTenths(experiencePercent(xp, maxPct));
     const key = workGoodKey(track.typeId, PLANK);
-    const { unitsBase, unitsSkill, unitsNationSkill, unitsPractice, unitsTool, unitsHouse } = flows(sim);
+    const { unitsBase, unitsSkill, unitsNationSkill, unitsPractice, unitsTool } = flows(sim);
     expect(unitsBase.get(key)).toBe(OUTPUT_TENTHS_PER_UNIT);
     expect(unitsSkill.get(key)).toBe(tenthsUpTo(COMMON_MAX_PCT));
     expect(unitsNationSkill.get(key)).toBe(tenthsUpTo(RAISED_MAX_PCT) - tenthsUpTo(COMMON_MAX_PCT));
     expect(unitsPractice.size).toBe(0);
     expect(unitsTool.get(key)).toBe(TOOL_TENTHS);
-    expect(unitsHouse.get(key)).toBe(HOUSE_TENTHS);
     const banked =
       OUTPUT_TENTHS_PER_UNIT * (sim.world.get(mill, Stockpile).amounts.get(PLANK) ?? 0) +
       (sim.world.tryGet(mill, ProductionBonus)?.remainders.get(PLANK) ?? 0);
-    const parts = [unitsSkill, unitsNationSkill, unitsTool, unitsHouse].map((flow) => flow.get(key) ?? 0);
+    const parts = [unitsSkill, unitsNationSkill, unitsTool].map((flow) => flow.get(key) ?? 0);
     expect(parts.reduce((sum, tenths) => sum + tenths, 0)).toBe(banked);
   });
 

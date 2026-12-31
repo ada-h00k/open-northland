@@ -1442,8 +1442,6 @@ export const ruGame = {
       productionFold: 'свернуть',
       productionIdle: 'Сейчас ничего не производится',
       herdTotal: 'Все животные: {held}/{limit}',
-      houseBonus: 'Прибавка здания: +{units} шт. с каждого цикла',
-      houseBonusGoods: 'Прибавка здания: +{units} шт. с каждого цикла ({goods})',
       rites: {
         title: 'Обряды',
         names: { divineCare: 'Божья защита', goldenAge: 'Золотой век' },
@@ -2626,7 +2624,6 @@ export const ruGame = {
       gainNationSkill: 'Из них бонус народа: +{gain}',
       gainPractice: 'Из них Школа: +{gain}',
       gainTools: 'Кроме того, инструменты: +{gain}',
-      gainHouse: 'Кроме того, прибавка здания: +{gain}',
       gainGoldenAge: 'Кроме того, Золотой век: +{gain}',
       made: 'всего {units} ед.',
       madeTip:

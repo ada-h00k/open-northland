@@ -33,7 +33,6 @@ import {
   storeSharedWithOf,
 } from '@open-northland/world/game/snapshot/index';
 import { ownedByAnotherSeat, pickableSeat } from '@open-northland/world/game/viewer-seat';
-import { houseBonusText } from '../../house-bonus-words.js';
 import { pct } from './bars.js';
 import {
   type ConstructionModel,
@@ -153,8 +152,6 @@ export interface UpgradeLevelModel {
   readonly control: SeatControl;
   /** Every raised tier's bill together. */
   readonly cost: readonly UpgradeCostRow[];
-  /** The tier's own bonus to each cycle in words; otherwise empty. */
-  readonly bonus: string;
 }
 
 /** The orders beside the portrait. A null order is not offered for this house. */
@@ -542,7 +539,6 @@ function upgradeLevels(
       level: own + i + 1,
       control: refusal,
       cost: upgradeCostRows(ctx, ent, typeId, costFactor),
-      bonus: houseBonusText(buildingDef(ctx, typeId), (good) => goodLabel(ctx, good)),
     };
   });
 }

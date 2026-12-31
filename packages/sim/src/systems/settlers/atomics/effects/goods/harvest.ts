@@ -369,7 +369,6 @@ function extraYields(
     nationSkill: within(steps.skill, steps.withNation),
     practice: within(steps.withNation, steps.withPractice),
     tool: within(raised, pct),
-    house: 0,
     goldenAge: 0,
   });
   return yields;

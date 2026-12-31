@@ -1,7 +1,6 @@
 import { formatMessage, messages } from '@open-northland/i18n';
-import { GLYPH } from '@open-northland/ui/icons';
 import { amountText } from '@open-northland/ui/parts/amount';
-import { button, element, setAttribute, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
+import { button, element, setAttribute, setHidden, write } from '@open-northland/ui/parts/dom';
 import { meterFill } from '@open-northland/ui/parts/meter-row';
 import { createSection } from '@open-northland/ui/parts/section';
 import type { BuildingPanelModel, ProductionRow } from '../../details-panel/model/index.js';
@@ -13,8 +12,7 @@ export const PRODUCTION_FOLD_FROM = 4;
 
 /** Production: one line per product (or bred species) with its ingredients as "have/need" beside the
  *  name and the running cycle's progress on its rule, or a farm's one line of fields with the ripe share
- *  on the rule. A farm of several species also says how many animals share its room. A house with a bonus
- *  of its own has a mark beside the title that tells in its tooltip what it adds to a cycle. A long list
+ *  on the rule. A farm of several species also says how many animals share its room. A long list
  *  shows only the batches in flight until unfolded, so Storage stays in view; the choice holds for the next
  *  house. A farm's species always stand in full, beside the room they share. What each worker makes is set in
  *  the worker's own panel. */
@@ -29,10 +27,6 @@ export function createProductionSection(deps: Pick<BuildingPanelDeps, 'icons'>):
   const list = element('ul', 'on-manifest');
   const idle = element('p', 'on-building-empty on-ledger--muted');
   const herd = element('p', 'on-building-empty on-ledger--muted');
-  const bonus = element('span', 'on-section__mark', GLYPH.bonus);
-  bonus.tabIndex = 0;
-  setAttribute(bonus, 'role', 'img');
-  title.element.append(bonus);
   const root = element('div', '');
   root.append(title.element, list, idle, herd);
   const lines = new Map<string, GoodLine>();
@@ -64,10 +58,6 @@ export function createProductionSection(deps: Pick<BuildingPanelDeps, 'icons'>):
     const shared = production.kind === 'recipe' ? production.herd : undefined;
     setHidden(herd, shared === undefined);
     write(herd, shared === undefined ? '' : formatMessage(copy.herdTotal, shared));
-    const added = production.kind === 'recipe' ? (production.bonus ?? '') : '';
-    setHidden(bonus, added === '');
-    setAttribute(bonus, 'aria-label', added);
-    setTip(bonus, added);
     if (production.kind === 'fields') {
       paintToggle(0);
       setHidden(idle, true);

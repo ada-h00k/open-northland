@@ -570,7 +570,6 @@ describe('building orders', () => {
       level: 2,
       control: true,
       cost: [{ goodType: 1, label: 'Drewno', amount: 4 }],
-      bonus: '',
       further: [],
     },
     cancelUpgrade: false,
@@ -583,7 +582,7 @@ describe('building orders', () => {
   it('fades a refused tile in its place with the reason, and sets Cancel where Upgrade stood', () => {
     const refused = orderViews({
       orders: orders({
-        upgrade: { typeId: 3, level: 2, control: copy.upgradeUnfinished, cost: [], bonus: '', further: [] },
+        upgrade: { typeId: 3, level: 2, control: copy.upgradeUnfinished, cost: [], further: [] },
         hire: null,
       }),
       name: 'Dom',

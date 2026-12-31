@@ -44,10 +44,9 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
         level: 2,
         control: 'warm',
         cost: [],
-        bonus: '',
         further: [
-          { typeId: -1, level: 3, control: true, cost: [], bonus: '' },
-          { typeId: -1, level: 4, control: 'warm', cost: [], bonus: '' },
+          { typeId: -1, level: 3, control: true, cost: [] },
+          { typeId: -1, level: 4, control: 'warm', cost: [] },
         ],
       },
       cancelUpgrade: false,

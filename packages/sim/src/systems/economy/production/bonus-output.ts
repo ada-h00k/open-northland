@@ -1,6 +1,5 @@
 import type { HumanJobExperienceType, Recipe } from '@open-northland/data';
 import {
-  Building,
   ownerOf,
   ProductionBonus,
   type ProductionCycle,
@@ -10,7 +9,6 @@ import {
   Stockpile,
   setStockAmount,
 } from '../../../components/index.js';
-import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { isCraftingOperator, toolProductionBonusPct, wearWornTool } from '../../equipment/index.js';
@@ -27,8 +25,8 @@ import { addStormCharge, chargedBy } from './storm-charge.js';
  * experience percent buys {@link MASTERY_BONUS_TENTHS} at 100, its worn tool adds its own tenths, and the
  * two are summed, never multiplied. The workplace banks the tenths per good and shelves each whole unit
  * they add up to. The sum is original behavior; the tool's credit is its good's `productionBonusPct`.
- * Our rule: the house adds its own `productionBonus` on top, unscaled, and so do a golden age the owner's
- * temple called and an experience raise carried at full experience ({@link raisedToolPct}).
+ * Our rule: a golden age the owner's temple called adds its own on top, unscaled, and so does an experience
+ * raise carried at full experience ({@link raisedToolPct}).
  */
 
 /** Tenths of a unit in one whole unit, the granularity the bonus is banked in. */
@@ -67,27 +65,18 @@ export function raisedPctOf(
   });
 }
 
-/** What a worker's skill, tool, house and golden age add to one unit of his work, and the experience
+/** What a worker's skill, tool and golden age add to one unit of his work, and the experience
  *  track the work reads, null for one that reads none. */
 interface EarnedBonus {
   readonly track: HumanJobExperienceType | null;
   readonly bonus: WorkBonus;
 }
 
-/** The flat tenths `building` itself adds to each finished work on `goodType` in it. */
-function houseBonusTenths(world: World, ctx: SystemContext, building: Entity, goodType: number): number {
-  const type = contentIndex(ctx.content).buildings.get(world.get(building, Building).buildingType);
-  const bonus = type?.productionBonus;
-  if (bonus === undefined) return 0;
-  return bonus.goodTypes.length === 0 || bonus.goodTypes.includes(goodType) ? bonus.tenths : 0;
-}
-
-/** The bonus of `worker` in a work on `goodType` in `building`, by the steps his experience percent builds
+/** The bonus of `worker` in a work on `goodType`, by the steps his experience percent builds
  *  up in. The `raisedPct` of his experience raise counts as his skill's. */
 function workBonusOf(
   world: World,
   ctx: SystemContext,
-  building: Entity,
   worker: Entity,
   goodType: number,
   raisedPct: number,
@@ -100,7 +89,6 @@ function workBonusOf(
     nationSkill: withNation - skill,
     practice: experienceBonusTenths(steps?.withPractice ?? 0) - withNation,
     tool: toolBonusTenths(toolProductionBonusPct(world, ctx, worker)),
-    house: houseBonusTenths(world, ctx, building, goodType),
     goldenAge: goldenAgeTenths(world, ctx, ownerOf(world, worker), goodType),
   };
   return { track: steps?.track ?? null, bonus };
@@ -131,7 +119,7 @@ function bankWorkBonus(
 }
 
 function totalTenths(bonus: WorkBonus): number {
-  return bonus.skill + bonus.nationSkill + bonus.practice + bonus.tool + bonus.house + bonus.goldenAge;
+  return bonus.skill + bonus.nationSkill + bonus.practice + bonus.tool + bonus.goldenAge;
 }
 
 /**
@@ -155,7 +143,7 @@ export function accrueBonusOutput(
     if (op === undefined) return;
     // Credit before wearing: the cycle that breaks the tool is still a cycle the tool worked, so a tool
     // rated `uses: N` credits N cycles, not N - 1.
-    const earned = workBonusOf(world, ctx, building, op, cycle.goodType, raisedPct[i] ?? NOT_RAISED_PCT);
+    const earned = workBonusOf(world, ctx, op, cycle.goodType, raisedPct[i] ?? NOT_RAISED_PCT);
     if (isCraftingOperator(world, ctx, op)) wearWornTool(world, ctx, op);
     for (const output of cycleOutputs(recipes, cycle.goodType)) {
       // A species good is not a ware on a shelf but the calf the herd bears, so there is no fraction
@@ -183,7 +171,7 @@ export function shelveSlaughterWare(
   goodType: number,
 ): void {
   const raisedPct = raisedToolPct(world, ctx, breeder, goodType);
-  const { track, bonus } = workBonusOf(world, ctx, farm, breeder, goodType, raisedPct);
+  const { track, bonus } = workBonusOf(world, ctx, breeder, goodType, raisedPct);
   const yieldPct = slaughterYieldPctOf(ctx.content, world.get(breeder, Settler).tribe);
   const yielded = (tenths: number): number => Math.trunc((tenths * yieldPct) / PERCENT);
   const tenths = yielded(OUTPUT_TENTHS_PER_UNIT + totalTenths(bonus));
@@ -193,7 +181,6 @@ export function shelveSlaughterWare(
       nationSkill: yielded(bonus.nationSkill),
       practice: yielded(bonus.practice),
       tool: yielded(bonus.tool),
-      house: yielded(bonus.house),
       goldenAge: yielded(bonus.goldenAge),
     };
     recordWorkUnits(world, breeder, track, goodType, tenths - totalTenths(earned), 1, earned);

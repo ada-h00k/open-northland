@@ -181,30 +181,6 @@ describe('extractBuildings', () => {
     expect(() => house('logicmarket 600 150 40 250 480 10\nlogicmarketgood 5 20 60 2')).toThrow(/0 or 1/);
   });
 
-  it('reads the bonus a workshop adds to each cycle of its own', () => {
-    const [plain, raised, mint] = extractBuildings(
-      parseIniSections(
-        '[logichousetype]\ndebugname "work smithy 01"\nlogictype 32\n' +
-          '[logichousetype]\ndebugname "work smithy 02"\nlogictype 65\nlogicproductionbonustenths 5\n' +
-          '[logichousetype]\ndebugname "work coin mint 01"\nlogictype 67\nlogicproductionbonustenths 5 8\n',
-      ),
-      { file: 'houses.ini', layer: 'mod' },
-    );
-    expect(plain?.productionBonus).toBeUndefined();
-    expect(raised?.productionBonus).toEqual({ tenths: 5, goodTypes: [] });
-    expect(mint?.productionBonus).toEqual({ tenths: 5, goodTypes: [8] });
-  });
-
-  it.each(['5 coin', 'x 8', '', '0', '5 8 8', '5 8\nlogicproductionbonustenths 5 52'])(
-    'refuses a house bonus line "%s"',
-    (line) => {
-      const house = `[logichousetype]\ndebugname "work coin mint 01"\nlogictype 67\nlogicproductionbonustenths ${line}\n`;
-      expect(() => extractBuildings(parseIniSections(house), { file: 'houses.ini', layer: 'mod' })).toThrow(
-        /logicproductionbonustenths/,
-      );
-    },
-  );
-
   it('reads the written-out recipe and the drawn game of a hunters` house', () => {
     const [hut] = extractBuildings(
       parseIniSections(

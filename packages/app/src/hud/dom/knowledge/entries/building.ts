@@ -5,7 +5,6 @@ import { systems } from '@open-northland/sim';
 import { button } from '@open-northland/ui/parts/dom';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeBuilding, KnowledgeTech } from '@open-northland/world-view/knowledge/model';
-import { houseBonusText } from '../../../house-bonus-words.js';
 import {
   buildingCost,
   buildingHitpoints,
@@ -80,7 +79,6 @@ function outputBlock(context: KnowledgeContext, building: KnowledgeBuilding): En
       (recipe.madeGood === null || nationMakes(base, context.tribe(), recipe.madeGood)),
   );
   if (made.length === 0) return null;
-  const bonus = houseBonusText(building.row, (type) => base.goodByType.get(type)?.name ?? `#${type}`);
   return {
     node: section(
       copy().building.output,
@@ -88,7 +86,6 @@ function outputBlock(context: KnowledgeContext, building: KnowledgeBuilding): En
         context,
         made.map((recipe) => ({ building, recipe })),
       ),
-      bonus === '' ? null : foot(bonus),
     ),
   };
 }

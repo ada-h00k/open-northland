@@ -9,7 +9,6 @@ import {
   BUILDING_HOME_03,
   BUILDING_HOME_04,
   BUILDING_JOINERY,
-  BUILDING_JOINERY_01,
   BUILDING_JOINERY_02,
   BUILDING_MILL,
   BUILDING_WAREHOUSE_00,
@@ -46,7 +45,7 @@ import {
   JOB_WOMAN,
 } from '@open-northland/content/catalog/jobs';
 import { DEFENCE_TRACK, NationTraits } from '@open-northland/data';
-import { formatMessage, messages } from '@open-northland/i18n';
+import { messages } from '@open-northland/i18n';
 import { components, fx, ONE, systems, TICKS_PER_MINUTE, type WorldSnapshot } from '@open-northland/sim';
 import { jobDisplayName } from '@open-northland/world/game/names';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
@@ -569,28 +568,6 @@ describe('selection details panel model', () => {
     );
     if (model.kind !== 'building') throw new Error('expected a building panel');
     expect(model.orders?.upgrade?.further.map((tier) => tier.typeId)).toEqual([BUILDING_HOME_02]);
-  });
-
-  it("tells a house's own bonus on the Upgrade that reaches it and then under Production", () => {
-    const base = sandboxCtx();
-    const panel = (type: number, goodTypes: number[] = []) => {
-      const ctx: UnitPanelModelContext = {
-        ...base,
-        buildings: base.buildings.map((def) =>
-          def.typeId === BUILDING_JOINERY_01 ? { ...def, productionBonus: { tenths: 5, goodTypes } } : def,
-        ),
-      };
-      const model = buildUnitPanelModel(snapshotOf([buildingEntity(1, type)], 1), new Set([1]), ctx);
-      if (model.kind !== 'building') throw new Error('expected a building panel');
-      return model;
-    };
-    const told = formatMessage(messages().hud.buildingPanel.houseBonus, { units: '0,5' });
-    expect(panel(BUILDING_JOINERY).orders?.upgrade?.bonus).toBe(told);
-    expect(panel(BUILDING_JOINERY).production).not.toHaveProperty('bonus');
-    expect(panel(BUILDING_JOINERY_01).production).toMatchObject({ kind: 'recipe', bonus: told });
-    expect(panel(BUILDING_JOINERY_01, [GOOD_PLANK]).production).toMatchObject({
-      bonus: `${told} (${messages().goods.plank})`,
-    });
   });
 
   it('refuses Upgrade, every tier with it, on a home its map holds to its tier', () => {

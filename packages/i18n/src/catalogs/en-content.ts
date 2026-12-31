@@ -128,17 +128,16 @@ export const enContent = {
     work_pyramid:
       'The Pyramid of Set is the last building of the Egyptians, and a player may have only one. Its priests burn oil, offer coins and charge the Wrath of Set. A full charge calls a sandstorm that slows the walk and the attacks of the fighters in a wide area, Egyptians less than others. It strikes only where one of our fighters stands nearby, and wanders about that spot.',
     work_tailor_02:
-      'Only the Saracens have this workshop. The same amount of materials makes more Shoes, light armour and Parchment in it.',
-    work_druid_02:
-      'Only the Egyptians have this hut. The same amount of materials makes more Potions, Poison, Balm and Oil in it.',
+      'Only the Saracens have this workshop. More tailors can work in it than at the lower levels.',
+    work_druid_02: 'Only the Egyptians have this hut. More druids can work in it than at the lower levels.',
     work_smithy_02:
-      'Only the Franks have this smithy. The same amount of materials makes more weapons and armour in it.',
+      'Only the Franks have this smithy. More blacksmiths can work in it than at the lower levels.',
     work_brewery_01:
-      'Only the Franks have this brewery. The same amount of materials makes the most Beer in it.',
+      'Only the Franks have this brewery. More brewers can work in it than at the lower level.',
     tower_02:
       'Only the Byzantines have this tower. It holds the most archers of all towers and is the hardest to tear down.',
     work_coin_mint_01:
-      'Only the Byzantines have this mint. The same amount of materials makes more Coins in it.',
+      'Only the Byzantines have this mint. More mint workers can work in it than at the lower level.',
   },
   /** The Knowledge description of each good the pack's help text does not cover, by good slug. */
   goodHelp: {

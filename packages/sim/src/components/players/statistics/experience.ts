@@ -18,9 +18,8 @@ export const EXPERIENCE_FLOWS = [
   'unitsSkill',
   'unitsNationSkill',
   'unitsPractice',
-  /** Bonus units beside them: what the workers' tools added, the house they work in, and a golden age. */
+  /** Bonus units beside them: what the workers' tools and a golden age added. */
   'unitsTool',
-  'unitsHouse',
   'unitsGoldenAge',
   /** Pace of stroke-counted work by track: what the work done was worth at a novice's pace with the same
    *  tool, and what it took. Their ratio is how much faster experience made it. */
