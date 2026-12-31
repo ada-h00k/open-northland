@@ -3,6 +3,7 @@ import {
   Building,
   Carrying,
   CurrentAtomic,
+  JobAssignment,
   MealBreakRetry,
   Owner,
   PathFollow,
@@ -16,7 +17,7 @@ import { NEED_CRITICAL_THRESHOLD, NEED_DRIVE_THRESHOLD, needBar } from '../../..
 import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
 import { needsOf, setNeeds, settlerAt } from '../../fixtures/settler.js';
-import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
+import { grassCellMap as grassMap, waterColumnMap } from '../../fixtures/terrain.js';
 
 /** A settler walking for its work with a load brings it home before it eats, unless its hunger is critical or the
  *  load is food. */
@@ -40,8 +41,9 @@ function hauler(
   good: number,
   hunger = NEARLY_HUNGRY,
   storeX = STORE_X,
+  map = grassMap(96, 8),
 ): { sim: Simulation; e: Entity; store: Entity } {
-  const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(96, 8) });
+  const sim = new Simulation({ seed: 1, content: testContent(), map });
   const store = sim.world.create();
   sim.world.add(store, Position, { x: fx.fromInt(storeX), y: fx.fromInt(4) });
   sim.world.add(store, Building, {
@@ -115,6 +117,14 @@ describe('hunger on a work walk', () => {
     foodPileAt(sim, 20);
     setNeeds(sim, e, { hunger: NEED_DRIVE_THRESHOLD });
     stepUntil(sim, () => eats(sim, e), 'meal');
+  });
+
+  it('stands down for a meal once the walk to the store it is posted to has failed', () => {
+    const { sim, e, store } = hauler(WOOD, NEED_DRIVE_THRESHOLD, STORE_X, waterColumnMap(96, 8, 50));
+    sim.world.add(e, JobAssignment, { workplace: store });
+    foodPileAt(sim, 6);
+    stepUntil(sim, () => eats(sim, e), 'meal');
+    expect(needsOf(sim, e).hunger).toBeLessThan(NEED_CRITICAL_THRESHOLD);
   });
 
   it('lays its load on the ground and eats once its hunger is critical', () => {

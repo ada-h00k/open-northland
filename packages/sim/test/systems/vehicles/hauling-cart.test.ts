@@ -30,6 +30,7 @@ import { checkInvariants } from '../../../src/harness/invariants.js';
 import { fx, nodeOfPosition, playerCommand, Simulation } from '../../../src/index.js';
 import { hexDistance } from '../../../src/nav/halfcell.js';
 import { vehicleBlockedCells } from '../../../src/systems/footprint/index.js';
+import { NEED_CRITICAL_THRESHOLD, NEED_DRIVE_THRESHOLD } from '../../../src/systems/index.js';
 import { reap } from '../../../src/systems/lifecycle/death.js';
 import { PAIR_UNITS } from '../../../src/systems/progression/index.js';
 import { atomicDuration } from '../../../src/systems/readviews/animations.js';
@@ -53,7 +54,7 @@ import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { practisedLifter } from '../../fixtures/pair-lift.js';
-import { personFields, WOMAN_FIELDS } from '../../fixtures/settler.js';
+import { needsOf, personFields, setNeeds, WOMAN_FIELDS } from '../../fixtures/settler.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 import { utilityContent, WAREHOUSE, WATER, WELL } from '../economy/production/utility-content.js';
 
@@ -932,6 +933,23 @@ describe("a workshop carrier's cart round", () => {
       expect(runUntil(s, TRIP_TICKS, isHome)).toBeGreaterThan(0);
       expect(delivered()).toBe(true);
     });
+  });
+
+  it('eats at a meal far from its parked cart while no store takes the load aboard', () => {
+    const s = sim(5, true);
+    const hq = placeHouse(s, HQ_AT);
+    const { porter } = postedPorterWithCart(s, hq);
+    expect(runUntil(s, TAKE_TICKS, () => s.world.get(porter, HaulingCart).taken)).toBeGreaterThan(0);
+    dropPile(s, WOOD, PILE_AT, PILE_UNITS);
+    expect(runUntil(s, TRIP_TICKS, () => s.world.has(porter, Carrying))).toBeGreaterThan(0);
+    s.world.mut(hq, Stockpile).amounts.set(WOOD, HQ_WOOD_CAPACITY);
+    // Hungry in the tick the food appears, or he would first set out to haul it.
+    setNeeds(s, porter, { hunger: NEED_DRIVE_THRESHOLD });
+    dropPile(s, FOOD, FAR_PILE_AT, PILE_UNITS);
+    const eating = () => s.world.tryGet(porter, CurrentAtomic)?.effect.kind === 'eat';
+    expect(runUntil(s, TRIP_TICKS, eating)).toBeGreaterThan(0);
+    expect(needsOf(s, porter).hunger).toBeLessThan(NEED_CRITICAL_THRESHOLD);
+    expect(s.world.get(porter, HaulingCart).parked).toBe(true);
   });
 
   it('eats a meal out of its own hands with the cart in hand, the food paid for', () => {

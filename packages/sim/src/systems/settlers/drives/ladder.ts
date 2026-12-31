@@ -8,6 +8,7 @@ import {
   Engagement,
   FamilyDuty,
   Female,
+  HaulingCart,
   HuntFocus,
   hasMissionBehaviour,
   isAwayForMeal,
@@ -48,7 +49,7 @@ import { planShipHelper, planTrader } from '../../trade/index.js';
 import { planRider } from '../../vehicles/boarding.js';
 import { abandonCargoRun } from '../../vehicles/cargo.js';
 import { pinnedTraderOf } from '../../vehicles/crew.js';
-import { parkHaulingCart, releaseHaulingCart } from '../../vehicles/hauling-cart.js';
+import { haulingCartGoods, parkHaulingCart, releaseHaulingCart } from '../../vehicles/hauling-cart.js';
 import { divertsErrand, heldOffEconomy, runsPlayerEquipErrand } from '../action-owner.js';
 import { jobCanBuild } from '../atomics/start.js';
 import { isInside, makesLove, stepOut } from '../indoors.js';
@@ -63,11 +64,13 @@ import {
 import type { PlannerPass } from '../planner/pass.js';
 import { combatOwnsFeet } from '../planner/replan.js';
 import { boundWorkplaceTarget } from '../targets/index.js';
+import { unreachableGoals } from '../unreachable-goals.js';
 import { planHomeTopUp } from './at-home.js';
 import { planCoinDrill } from './coin-drill.js';
 import { cutOffCheckDue, reconcileCutOff, strandedPost } from './cut-off.js';
 import {
   builderWorkBeyondReach,
+  deliveryTargetFor,
   planBuilder,
   planCarrierHaul,
   planCartRound,
@@ -229,7 +232,8 @@ function equipErrandHolds(world: World, e: Entity): boolean {
  * ({@link deliversBeforeNeeds}), and a husband called home (`family/children`) ends the lift at his hauling
  * cart or sets out with its load; the family system decides on that walk where the cart stays. It takes up
  * no new work. False, with the settler free for the rungs below, when nothing takes the load: the need is
- * then answered, or the cart parked for the way home.
+ * then answered, or the cart parked for the way home. So is the need of one whose last walk failed, which may
+ * have been the one to his store: he would try that store again until the need is critical.
  */
 function planLoadFirst(
   pass: PlannerPass,
@@ -244,7 +248,7 @@ function planLoadFirst(
     liftsWithHaulingCart(world, e);
   if (!calledHome && heldOffEconomy(world, e)) return false;
   if (doesNotWork(world, e) || !answersNeeds(world, e) || equipErrandHolds(world, e)) return false;
-  const delivers = deliversBeforeNeeds(world, ctx, e);
+  const delivers = deliversBeforeNeeds(world, ctx, e) && unreachableGoals(world, ctx, e) === null;
   if (!delivers && !calledHome) return false;
   if (anyNeedPressing(world, ctx, e) ? !delivers : !calledHome) return false;
   bringLoad(pass, plan, load);
@@ -261,6 +265,7 @@ function bringLoad(
 ): void {
   const { world, ctx, terrain, entity: e, limit } = plan;
   const loaded = load !== undefined && load.amount > 0;
+  if (!loaded && standsWithNothingToBring(plan)) return;
   if (planHaulingCart(plan, pass.seatClaims, loaded) || !loaded) return;
   if (planShipHelper(plan, load) || planVehicleCargo(plan, load)) return;
   if (
@@ -270,6 +275,15 @@ function bringLoad(
     return;
   if (planTrader(plan)) return;
   planPlacedDelivery(plan, pass.spacing, routableCartLoad(plan, load));
+}
+
+/** Whether the settler's hauling cart stands between lifts with no good aboard that a store takes now, so there is
+ *  nothing to go back to it for. */
+function standsWithNothingToBring(plan: PlannerContext): boolean {
+  const { world, entity: e } = plan;
+  const cart = world.tryGet(e, HaulingCart);
+  if (cart === undefined || cart.taken || cart.lift !== null) return false;
+  return haulingCartGoods(world, e).every((good) => deliveryTargetFor(plan, good) === null);
 }
 
 /**
