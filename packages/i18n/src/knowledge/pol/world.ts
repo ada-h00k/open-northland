@@ -908,6 +908,10 @@ export const WORLD: ArticleGroup = {
                 'Nacja',
                 'Jedna wybrana albo wylosowana z kilku zaznaczonych. Przeciwnik poznaje ją na starcie',
               ],
+              [
+                'Kolor',
+                'Wybrany, jeśli przeciwnik go nie ma, albo losowy. Plemię mapy w twoim kolorze dostaje inny',
+              ],
               ['Miejsce na mapie', 'Losowe'],
               ['Prędkość', 'Ustawia ją twórca pokoju. W trakcie meczu się nie zmienia'],
               [
@@ -918,7 +922,7 @@ export const WORLD: ArticleGroup = {
               ['Zapis gry', 'Nie ma'],
               [
                 'Obserwatorzy',
-                'Do {{ranked.observers}}, jeśli twórca pokoju da im miejsca. Widzą całą mapę, a do końca meczu gracze nie widzą ich czatu',
+                'Do {{ranked.observers}}, jeśli twórca pokoju ich wpuści. Widzą całą mapę, a do końca meczu gracze nie widzą ich czatu',
               ],
               ['Poddanie lub wyjście', 'Porażka, także podczas wczytywania'],
               ['Pozostałe ustawienia', 'Jak w grze standardowej: [[article:match-rules|Zasady rozgrywki]]'],

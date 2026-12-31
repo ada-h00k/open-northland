@@ -19,6 +19,7 @@ import type {
   RankedRules,
   RankedSeat,
 } from './ranked.js';
+import type { RankedColorChoice } from './ranked-match.js';
 import type { RelayReason } from './reasons.js';
 
 export type RoomState = 'lobby' | 'running';
@@ -401,6 +402,8 @@ export type ClientMessage =
   | { readonly kind: 'start' }
   /** A ranked player's own nations, while the room is open. */
   | { readonly kind: 'setNations'; readonly nations: readonly number[] }
+  /** A ranked player's own colour, while the room is open. */
+  | { readonly kind: 'setColor'; readonly color: RankedColorChoice }
   /** The creator's, while a ranked room is open: what it names changes, the rest stays as it is. */
   | ({ readonly kind: 'setRankedRules' } & Partial<RankedRules>)
   /** The maps the sender strikes, in place of those before; none included. */

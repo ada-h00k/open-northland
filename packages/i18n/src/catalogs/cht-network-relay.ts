@@ -110,6 +110,7 @@ export const chtNetworkRelay = {
     ticketUsed: '此登入已被使用，請重試',
     accountInRoom: '這個帳號已在此伺服器的一個排名房間中',
     nationUnavailable: '所選民族中有一個目前不能用於排名賽',
+    rankedColorTaken: '對手已使用該顏色',
     mapNotInPool: '該地圖不在排名賽地圖池中',
     speedUnavailable: '該速度目前不能用於排名賽',
     notRanked: '這個房間不是排名房間',

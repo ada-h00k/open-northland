@@ -20,7 +20,7 @@ import type { RankedSource } from '../map-select/ranked-terms.js';
 import { menuMapTexts } from '../map-text.js';
 import type { MenuScreen, MountedScreen } from '../model.js';
 import { kindTiles } from '../network/kind-tiles.js';
-import { STORED_NATIONS } from '../network/ranked/nations.js';
+import { STORED_SIDE } from '../network/ranked/kept-side.js';
 import { namedHead } from '../screen-head.js';
 import { localSeatElements, vacantId, vacantLabel } from './local-seats.js';
 import {
@@ -368,7 +368,7 @@ export function lobbyScreen(
     const entry =
       terms === null
         ? lobbyStartEntry(played.id, state, players, options, seed)
-        : trainingStartEntry(played, terms, memory.training, STORED_NATIONS.read(), seed);
+        : trainingStartEntry(played, terms, memory.training, STORED_SIDE.read(), seed);
     launch(targetSearch(startLeadingBack(entry, played.id, back)));
   });
 

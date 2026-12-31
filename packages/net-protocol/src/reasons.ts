@@ -116,6 +116,8 @@ export type RelayReason =
   | { readonly code: 'rankedFixed' }
   | { readonly code: 'rankedPhase' }
   | { readonly code: 'nationUnavailable'; readonly nation: number }
+  /** The other player chose it first. */
+  | { readonly code: 'rankedColorTaken' }
   | { readonly code: 'mapNotInPool'; readonly mapId: string }
   | { readonly code: 'speedUnavailable' }
   | { readonly code: 'opponentRequired' }

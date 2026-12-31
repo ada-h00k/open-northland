@@ -954,6 +954,10 @@ export const WORLD: ArticleGroup = {
                 'Popolo',
                 "Quello che scegli o uno a caso tra quelli che segni. L'avversario lo scopre all'inizio",
               ],
+              [
+                'Colore',
+                "Quello che scegli, se non è dell'avversario, o uno a caso. Una tribù della mappa con il tuo colore ne riceve un altro",
+              ],
               ['Posto sulla mappa', 'Casuale'],
               ['Velocità', 'La decide chi ha creato la stanza. Resta la stessa per tutta la partita'],
               [
@@ -964,7 +968,7 @@ export const WORLD: ArticleGroup = {
               ['Salvataggi', 'Non ci sono'],
               [
                 'Spettatori',
-                'Fino a {{ranked.observers}}, se chi ha creato la stanza dà loro dei posti. Vedono tutta la mappa e i giocatori non vedono la loro chat fino alla fine della partita',
+                'Fino a {{ranked.observers}}, se chi ha creato la stanza li ammette. Vedono tutta la mappa e i giocatori non vedono la loro chat fino alla fine della partita',
               ],
               ['Arrendersi o uscire', 'Sconfitta, anche durante il caricamento'],
               [

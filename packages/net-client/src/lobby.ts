@@ -8,6 +8,7 @@ import {
   type OnlinePlayer,
   type PlayerFlag,
   PROTOCOL_VERSION,
+  type RankedColorChoice,
   type RankedRules,
   type RecentPlayer,
   type RemoteRoom,
@@ -217,6 +218,11 @@ export class RelayLobby {
   /** The nations the relay may draw this player's from, while the ranked room is open. */
   setNations(nations: readonly number[]): void {
     this.send({ kind: 'setNations', nations });
+  }
+
+  /** What this player wears in the match, null for a random colour, while the ranked room is open. */
+  setColor(color: RankedColorChoice): void {
+    this.send({ kind: 'setColor', color });
   }
 
   /** The creator's, while the ranked room is open: only what changes, since the relay may know better of the

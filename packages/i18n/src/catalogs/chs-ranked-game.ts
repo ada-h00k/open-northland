@@ -87,6 +87,7 @@ export const chsRankedGame = {
     about: '与电脑 1 对 1',
     ordinaryAbout: '自选位置和规则',
     opponentNation: '电脑的民族',
+    opponentColor: '电脑的颜色',
     places: '地图位置',
     placesDrawn: '开局时抽取',
     countdown: '倒计时',

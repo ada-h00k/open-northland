@@ -43,7 +43,14 @@ describe('notices', () => {
     world: { kind: 'map', mapId: 'first' },
     locked: false,
     playedMs: null,
-    ranked: { choice: { kind: 'veto' }, speed: 2, observerSlots: 0, observers: 0, rating: 1500, account },
+    ranked: {
+      choice: { kind: 'veto' },
+      speed: 2,
+      observersAllowed: false,
+      observers: 0,
+      rating: 1500,
+      account,
+    },
     ...more,
   });
 

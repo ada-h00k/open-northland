@@ -87,6 +87,7 @@ export const ruRankedGame = {
     about: '1 на 1 с компьютером',
     ordinaryAbout: 'Свои места и правила',
     opponentNation: 'Цивилизация компьютера',
+    opponentColor: 'Цвет компьютера',
     places: 'Места на карте',
     placesDrawn: 'выбираются жребием на старте',
     countdown: 'Обратный отсчёт',

@@ -10,6 +10,7 @@ import {
   RANKED_AWAY_ALLOWANCE_MS,
   RANKED_PAUSES,
   RANKED_PLAYERS,
+  type RankedColorChoice,
   type RankedMapChoice,
   type RankedPhase,
   type RankedPlayerView,
@@ -21,6 +22,7 @@ import {
   type RoomSettings,
   type ServerMessage,
   type TicketAccount,
+  takesObserver,
 } from '@open-northland/net-protocol';
 import type { GameTable } from '../game/referee.js';
 import type { Lobby } from '../lobby/lobby.js';
@@ -70,6 +72,7 @@ interface Player {
   inside: boolean;
   /** What its nation is drawn from, never empty. */
   nations: readonly number[];
+  color: RankedColorChoice;
   /** The maps it strikes, shown to nobody else and never logged. */
   struck: readonly string[];
   setup: RankedSetup | null;
@@ -89,7 +92,7 @@ export class RankedLobby {
   /** The room's map, once picked or drawn. */
   private map: OfficialMap | null = null;
   private speed: number;
-  private observerSlots = 0;
+  private observersAllowed = false;
   /** As `RankedRoomView.rulesRevision`. */
   private rulesRevision = 0;
   /** When the setup runs out, or the room of a decided match closes. */
@@ -124,7 +127,8 @@ export class RankedLobby {
   }
 
   get hasObserverSlot(): boolean {
-    return this.observers.size < this.observerSlots;
+    const { observersAllowed, observers } = this;
+    return takesObserver({ observersAllowed, observers: observers.size });
   }
 
   /** Whether the match is over: the room only stays for the chat. */
@@ -163,7 +167,7 @@ export class RankedLobby {
   }
 
   /** `entrant` was checked at the relay's desk; the room shows itself to the newcomer. A player plays any nation
-   *  and strikes no map until it chooses; an observer changes nothing for the players, who knew of the slot. */
+   *  in a random colour and strikes no map until it chooses; an observer changes nothing for the players, who knew of the slot. */
   join(member: Member, entrant: RankedEntrant): void {
     if (entrant.as === 'observer') {
       this.observers.set(member, entrant.account);
@@ -171,7 +175,15 @@ export class RankedLobby {
     }
     const { standing } = entrant;
     const { nations } = this.terms;
-    this.players.set(member, { member, standing, nations, inside: true, struck: [], setup: null });
+    this.players.set(member, {
+      member,
+      standing,
+      nations,
+      color: null,
+      inside: true,
+      struck: [],
+      setup: null,
+    });
     this.unready();
     this.setback = null;
     if (this.full) this.askStakes();
@@ -212,6 +224,20 @@ export class RankedLobby {
     return null;
   }
 
+  /** What `member` wears in the match, of the colours the other player did not choose. Everybody in the room sees
+   *  it, and nobody's readiness goes with it: the match stays what it was. */
+  setColor(member: Member, color: RankedColorChoice): Refusal {
+    const player = this.players.get(member);
+    if (player === undefined) return OBSERVING;
+    if (this.phase !== 'open') return this.phaseRefusal();
+    if (color === player.color) return null;
+    if (color !== null && [...this.players.values()].some((other) => other.color === color))
+      return { code: 'rankedColorTaken' };
+    player.color = color;
+    this.lobby.changed();
+    return null;
+  }
+
   /** The maps `member` strikes from now on. A picked map leaves them kept and without effect. */
   veto(member: Member, maps: readonly string[]): Refusal {
     const player = this.players.get(member);
@@ -227,25 +253,25 @@ export class RankedLobby {
   }
 
   setRules(member: Member, change: Partial<RankedRules>): Refusal {
-    const { choice = this.choice, speed = this.speed, observerSlots = this.observerSlots } = change;
+    const { choice = this.choice, speed = this.speed, observersAllowed = this.observersAllowed } = change;
     if (this.phase !== 'open') return this.phaseRefusal();
     if (member !== this.lobby.creator()) return { code: 'creatorOnly' };
     const map = choice.kind === 'veto' ? null : poolMap(this.terms, choice.mapId);
     if (choice.kind === 'map' && map === null) return { code: 'mapNotInPool', mapId: choice.mapId };
     if (!this.terms.speeds.includes(speed)) return { code: 'speedUnavailable' };
     const sameMap = map?.mapId === this.map?.mapId;
-    if (sameMap && speed === this.speed && observerSlots === this.observerSlots) return null;
+    if (sameMap && speed === this.speed && observersAllowed === this.observersAllowed) return null;
     this.choice = choice;
     this.speed = speed;
-    this.observerSlots = observerSlots;
+    this.observersAllowed = observersAllowed;
     this.setback = null;
     if (sameMap) {
       this.unready();
       this.lobby.settle(this.settingsOn(map), []);
       this.lobby.changed();
     } else this.play(map);
-    for (const observer of [...this.observers.keys()].slice(observerSlots))
-      this.putOut(observer, { code: 'noObserverSlot' });
+    if (!observersAllowed)
+      for (const observer of [...this.observers.keys()]) this.putOut(observer, { code: 'noObserverSlot' });
     return null;
   }
 
@@ -326,12 +352,13 @@ export class RankedLobby {
       speeds: this.terms.speeds,
       nationPool: this.terms.nations,
       vetoes: mostVetoes(this.terms),
-      observerSlots: this.observerSlots,
-      players: [...this.players.values()].map(({ member, inside, standing, nations, struck }) => ({
+      observersAllowed: this.observersAllowed,
+      players: [...this.players.values()].map(({ member, inside, standing, nations, color, struck }) => ({
         nick: member.nick,
         inside,
         ...standing,
         ready: this.phase !== 'open' || member.ready,
+        color,
         ...this.matchStanding(member),
         ...(member === viewer ? { nations, struck } : {}),
       })),
@@ -377,9 +404,9 @@ export class RankedLobby {
     // The creator of a match under way may have left it to its observers.
     const player = (creator === null ? undefined : this.players.get(creator)) ?? first;
     if (player === undefined) return null;
-    const { choice, speed, observerSlots } = this;
+    const { choice, speed, observersAllowed } = this;
     const { rating, account } = player.standing;
-    return { choice, speed, observerSlots, observers: this.observers.size, rating, account };
+    return { choice, speed, observersAllowed, observers: this.observers.size, rating, account };
   }
 
   /** The room's world as the hall lists it: a drawn map is for the two players alone until they play on it. */
@@ -496,11 +523,7 @@ export class RankedLobby {
     this.startsAt = null;
     this.putOutUnfit();
     const players = [...this.players.values()];
-    const draw = drawMatch(
-      map,
-      players.map(({ nations }) => nations),
-      this.host.random,
-    );
+    const draw = drawMatch(map, setup.seats, players, this.host.random);
     this.seated = new Map(
       players.flatMap(({ member, standing: { account, name } }, i) => {
         const place = draw.seats[i];

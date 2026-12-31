@@ -21,7 +21,7 @@ import { fingerprint, parseCompatibility } from './compatibility.js';
 import {
   parseChosenNations,
   parseDuelEnd,
-  parseObserverSlots,
+  parseRankedColor,
   parseRankedMapChoice,
   parseRankedMaps,
   parseSpeed,
@@ -59,6 +59,7 @@ export const CLIENT_KINDS = keysOf<ClientMessageKind>({
   setCompatibility: true,
   start: true,
   setNations: true,
+  setColor: true,
   setRankedRules: true,
   veto: true,
   rankedSetup: true,
@@ -143,6 +144,8 @@ export function parseClientMessage(value: unknown): ClientMessage {
       };
     case 'setNations':
       return { kind, nations: parseChosenNations(raw.nations, 'setNations.nations') };
+    case 'setColor':
+      return { kind, color: parseRankedColor(raw.color, 'setColor.color') };
     case 'setRankedRules':
       return {
         kind,
@@ -150,9 +153,9 @@ export function parseClientMessage(value: unknown): ClientMessage {
           ? {}
           : { choice: parseRankedMapChoice(raw.choice, 'setRankedRules.choice') }),
         ...(raw.speed === undefined ? {} : { speed: parseSpeed(raw.speed, 'setRankedRules.speed') }),
-        ...(raw.observerSlots === undefined
+        ...(raw.observersAllowed === undefined
           ? {}
-          : { observerSlots: parseObserverSlots(raw.observerSlots, 'setRankedRules.observerSlots') }),
+          : { observersAllowed: asBoolean(raw.observersAllowed, 'setRankedRules.observersAllowed') }),
       };
     case 'veto':
       return { kind, maps: parseRankedMaps(raw.maps, 'veto.maps') };

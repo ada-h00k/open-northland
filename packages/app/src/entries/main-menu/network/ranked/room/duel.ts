@@ -1,5 +1,10 @@
 import { formatMessage, messages, tribeName } from '@open-northland/i18n';
-import type { PlayerFlag, RankedPhase, RankedPlayerView } from '@open-northland/net-protocol';
+import type {
+  PlayerFlag,
+  RankedColorChoice,
+  RankedPhase,
+  RankedPlayerView,
+} from '@open-northland/net-protocol';
 import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import type { RankedResultRow } from '../../../../../hud/ranked/result.js';
 import { node, textButton } from '../../../dom.js';
@@ -7,6 +12,7 @@ import { formatChange, formatPoints, formatRecord } from '../../../ranking/forma
 import { playerLabel } from '../../../ranking/player.js';
 import { flagBadge } from '../../flags/catalog.js';
 import { withIcon } from '../../icons.js';
+import { paintSwatch, playerColorName } from '../colors.js';
 
 export interface DuelSide {
   readonly player: RankedPlayerView;
@@ -18,6 +24,8 @@ export interface DuelSide {
   readonly place: number | null;
   /** The nation drawn for the match, once the start revealed it. */
   readonly nation: number | null;
+  /** What the player chose to wear, then what they wear in the match. */
+  readonly color: RankedColorChoice;
   /** What a decided match did to the points. */
   readonly result: RankedResultRow | null;
 }
@@ -65,7 +73,9 @@ function side(openProfile: (account: string) => void) {
   /** Each part is made anew only for other words, for the room is shown again for whatever changes in it. */
   let shown = { account: '', name: '', state: '' };
   const profile = textButton('network-link', '', () => openProfile(shown.account));
-  heading.append(profile);
+  const swatch = node('span', 'network-swatch');
+  swatch.setAttribute('role', 'img');
+  heading.append(swatch, profile);
   const points = node('strong', 'network-duel__points');
   const about = node('span', 'network-muted');
   const change = node('strong', 'network-duel__change');
@@ -82,8 +92,11 @@ function side(openProfile: (account: string) => void) {
   }
   return {
     root,
-    update({ player, own, flag, host, place, nation, result }: DuelSide, phase: RankedPhase): void {
+    update({ player, own, flag, host, place, nation, color, result }: DuelSide, phase: RankedPhase): void {
       root.classList.toggle('is-own', own);
+      paintSwatch(swatch, color);
+      swatch.title = color === null ? copy.colors.randomColor : playerColorName(color);
+      swatch.setAttribute('aria-label', swatch.title);
       const { account, name } = player;
       if (shown.account !== account || shown.name !== name) {
         shown = { ...shown, account, name };

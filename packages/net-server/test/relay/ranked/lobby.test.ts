@@ -15,6 +15,7 @@ import {
   openedRoom,
   pairedRoom,
   RANKED_SEATS,
+  type RankedPlan,
   rankedRoom,
   rankedStage,
   rankedView,
@@ -27,7 +28,7 @@ import {
   settingUpRoom,
 } from '../../support/ranked-room.js';
 
-const [FIRST_COLOR, SECOND_COLOR] = [0, 4];
+const [BLUE, RED, YELLOW, CYAN, PINK] = [0, 1, 2, 3, 15];
 const POOL = ['zatoka', 'wyspa', 'brody'];
 const NO_NATION = 9;
 const poolMap = (mapId: string): OfficialMap => ({ mapId, pairs: [[0, 1]], peace: 60 });
@@ -105,6 +106,26 @@ describe('an open ranked room', () => {
     for (const peer of [a, b]) report(peer);
     readyBoth(a, b);
     expect(rankedView(b).phase).toBe('setup');
+  });
+
+  it('shows everybody each player’s colour, the first to choose one keeping it, and nobody unready for it', () => {
+    const { a, b, introduce, host, roomId } = pairedRoom();
+    const colors = () => rankedView(b).players.map(({ color }) => color);
+    expect(colors()).toEqual([null, null]);
+    readyBoth(a);
+    a.send({ kind: 'setColor', color: PINK });
+    b.send({ kind: 'setColor', color: PINK });
+    expect(refusal(b)).toEqual({ code: 'rankedColorTaken' });
+    expect(colors()).toEqual([PINK, null]);
+    b.send({ kind: 'setColor', color: RED });
+    a.send({ kind: 'setColor', color: null });
+    b.send({ kind: 'setColor', color: PINK });
+    expect(colors()).toEqual([null, PINK]);
+    expect(ready(b)).toEqual([true, false]);
+    b.send({ kind: 'leaveRoom' });
+    const c = introduce(TOKEN_C, 'Cezary');
+    c.send({ kind: 'joinRoom', roomId, ticket: host.ticket('Cezary') });
+    expect(rankedView(c).players.map(({ color }) => color)).toEqual([null, null]);
   });
 
   it('takes nobody for ready who said so for the room as it was before', () => {
@@ -303,6 +324,7 @@ describe('the struck maps', () => {
       { kind: 'veto', maps: [] },
       { kind: 'setReady', ready: false },
       { kind: 'setNations', nations: [FRANK] },
+      { kind: 'setColor', color: RED },
       { kind: 'setRankedRules', choice: { kind: 'map', mapId: 'wyspa' }, speed: 3 },
     ]) {
       a.send(message);
@@ -525,13 +547,14 @@ describe('the setup of the drawn map', () => {
 
 describe('the ranked start', () => {
   const [ANIA_ON_THREE, SECOND_NATION, FIRST_NATION, SEED] = [1, 1, 0, 77];
-  const started = () => {
+  const started = (colors?: RankedPlan['colors']) => {
     const room = settingUpRoom({
       mapId: 'brody',
       nations: [
         [VIKING, EGYPT],
         [SARACEN, FRANK],
       ],
+      ...(colors === undefined ? {} : { colors }),
     });
     // The pair [2, 3], the side that gives Ania its second seat, a nation each, the seed.
     room.host.draws = [1, ANIA_ON_THREE, SECOND_NATION, FIRST_NATION, SEED];
@@ -539,9 +562,10 @@ describe('the ranked start', () => {
     return room;
   };
 
-  it('seats the players where the draw says, in fixed colours, with everyone else out', () => {
+  it('seats the players where the draw says, in colours of their own, with everyone else out', () => {
     const { a, b, host } = started();
-    expect(host.drawnBelow).toEqual([2, 2, 2, 2, MAX_SEED + 1]);
+    // Last come the two random colours, of the original's ten without the camp's.
+    expect(host.drawnBelow).toEqual([2, 2, 2, 2, MAX_SEED + 1, 9, 8]);
     const session = {
       world: { kind: 'map', mapId: 'brody' },
       seed: SEED,
@@ -550,8 +574,8 @@ describe('the ranked start', () => {
       seats: [
         { player: 0, mode: 'absent', color: 0 },
         { player: 1, mode: 'absent', color: 1 },
-        { player: 2, mode: 'human', color: FIRST_COLOR, tribe: SARACEN },
-        { player: 3, mode: 'human', color: SECOND_COLOR, tribe: EGYPT },
+        { player: 2, mode: 'human', color: YELLOW, tribe: SARACEN },
+        { player: 3, mode: 'human', color: BLUE, tribe: EGYPT },
         { player: 4, mode: 'map-ai', color: 1 },
       ],
     };
@@ -559,6 +583,16 @@ describe('the ranked start', () => {
     expect(b.last('start')?.session).toMatchObject({ ...session, localSeat: 2 });
     expect(rankedRoom(a)).toMatchObject({ state: 'running', ranked: { phase: 'playing' } });
     expect(rankedView(a).players.map((player) => player.pausesLeft)).toEqual([RANKED_PAUSES, RANKED_PAUSES]);
+  });
+
+  it('seats a player in the colour chosen, which a camp of the map then gives up', () => {
+    const { a } = started([RED, CYAN]);
+    const colors = a.last('start')?.session.seats.map(({ player, color }) => [player, color]);
+    expect(colors?.slice(2)).toEqual([
+      [2, CYAN],
+      [3, RED],
+      [4, BLUE],
+    ]);
   });
 
   it('reveals the seats and nations right before the start, again to a player who returns', () => {

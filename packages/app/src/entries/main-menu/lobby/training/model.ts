@@ -1,22 +1,19 @@
 import type { MapSelectItem } from '@open-northland/content/map-source/listing';
 import type { RankedSettings } from '@open-northland/data';
 import { DEFAULT_DAY_NIGHT_MODE, DEFAULT_WEATHER_MODE, type PeaceMinutes } from '@open-northland/lockstep';
-import { RANKED_COLORS, rankedRules } from '@open-northland/net-protocol';
+import { type RankedColorChoice, rankedColors, rankedRules } from '@open-northland/net-protocol';
 import { formatSearch } from '@open-northland/platform/url-params';
 import { initialMapOptions } from '@open-northland/world/game/match/map-options';
 import { DEFAULT_SESSION_SPEED, sessionSearch } from '@open-northland/world/game/match/session-url';
-import { type KeptNations, wantedNations } from '../../network/ranked/kept-nations.js';
+import { type KeptSide, wantedNations } from '../../network/ranked/kept-side.js';
 import { rosterSession } from '../model.js';
 import { initialRosterState, type MapPlayerSlot, type RosterState } from '../roster-state.js';
 import type { TrainingChoice } from './choice.js';
 
 /** Ranked training: a match against the computer player, on a map of the ranked pool and by its rules. */
 
-type Pair = readonly [number, number];
-
 /** One way a match may put the player and the computer on the map. */
 interface Placement {
-  readonly pair: Pair;
   readonly own: number;
   readonly opponent: number;
 }
@@ -46,13 +43,10 @@ export function trainingTerms(
     return null;
   const slots = new Map(map.players.map((slot) => [slot.player, slot]));
   const placements = listed.pairs
-    .flatMap((pair): Placement[] => {
-      const [first, second] = pair;
-      return [
-        { pair, own: first, opponent: second },
-        { pair, own: second, opponent: first },
-      ];
-    })
+    .flatMap(([first, second]): Placement[] => [
+      { own: first, opponent: second },
+      { own: second, opponent: first },
+    ])
     .filter(({ own, opponent }) => isOpen(slots.get(own)) && takesComputer(slots.get(opponent)));
   if (placements.length === 0) return null;
   return {
@@ -71,24 +65,42 @@ export function trainingSpeed({ speed }: TrainingChoice, { speeds }: TrainingTer
   return speeds.find((each) => each === speed) ?? speeds[0] ?? DEFAULT_SESSION_SPEED;
 }
 
-/** The `?map=` entry of a training match with the player's nations `kept`: the places are drawn here, and the
- *  nations where a side has several. */
+/** The computer's colour beside a player who wears `rankedColor`: a random one once both chose the same, as the
+ *  player may choose anew in a ranked room. */
+export function opponentColor(
+  { opponent }: TrainingChoice,
+  { rankedColor }: Pick<KeptSide, 'rankedColor'>,
+): RankedColorChoice {
+  return opponent.rankedColor === rankedColor ? null : opponent.rankedColor;
+}
+
+/** The `?map=` entry of a training match with the player's side as `kept`: the places are drawn here, and the
+ *  nations and colours a side leaves to chance. */
 export function trainingStartEntry(
   map: Pick<MapSelectItem, 'id' | 'players' | 'types' | 'options'>,
   terms: TrainingTerms,
   choice: TrainingChoice,
-  kept: KeptNations,
+  kept: KeptSide,
   seed: number,
   draw: Draw = drawAny,
 ): string {
-  const { pair, own, opponent } = drawn(terms.placements, draw);
-  const nationOf = (side: KeptNations): number => drawn(wantedNations(side, terms.nations), draw);
+  const { own, opponent } = drawn(terms.placements, draw);
+  const nationOf = (side: KeptSide): number => drawn(wantedNations(side, terms.nations), draw);
   const authored = initialRosterState(map.players, map.types);
+  const camps = map.players.filter(({ claimable }) => !claimable);
+  const colors = rankedColors(
+    [kept.rankedColor, opponentColor(choice, kept)],
+    camps.map(({ colorId }) => colorId),
+    draw,
+  );
+  const [ownColor = own, otherColor = opponent] = colors.players;
   const roster: RosterState = {
     seat: own,
     colors: new Map([
       ...authored.colors,
-      ...pair.map((seat, i) => [seat, RANKED_COLORS[i] ?? seat] as const),
+      ...camps.map(({ player, colorId }) => [player, colors.camps.get(colorId) ?? colorId] as const),
+      [own, ownColor],
+      [opponent, otherColor],
     ]),
     tribes: new Map([...authored.tribes, [own, nationOf(kept)], [opponent, nationOf(choice.opponent)]]),
     vacantModes: new Map([

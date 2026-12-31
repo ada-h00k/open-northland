@@ -133,7 +133,7 @@ export const MAX_REASON_LENGTH = 200;
 
 /** Accounts that play a ranked room, each on a seat of its own. */
 export const RANKED_PLAYERS = 2;
-/** The most observers the creator of a ranked room may let in. A design value. */
+/** How many may watch a ranked room whose creator lets observers in. A design value. */
 export const MAX_RANKED_OBSERVERS = 4;
 /** Pauses a player may call in one ranked match. */
 export const RANKED_PAUSES = 3;

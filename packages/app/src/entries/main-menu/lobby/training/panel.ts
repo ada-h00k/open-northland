@@ -4,10 +4,11 @@ import type { ComputerDifficulty } from '@open-northland/lockstep';
 import { RANKED_COUNTDOWN_MS } from '@open-northland/net-protocol';
 import { components } from '@open-northland/sim';
 import { node } from '../../dom.js';
-import { wantedNations } from '../../network/ranked/kept-nations.js';
-import { type NationMemory, nationCard, STORED_NATIONS } from '../../network/ranked/nations.js';
+import { colorCard } from '../../network/ranked/colors.js';
+import { type SideMemory, STORED_SIDE, wantedNations } from '../../network/ranked/kept-side.js';
+import { nationCard } from '../../network/ranked/nations.js';
 import type { TrainingChoice } from './choice.js';
-import { type TrainingTerms, trainingSpeed } from './model.js';
+import { opponentColor, type TrainingTerms, trainingSpeed } from './model.js';
 import '../../network/network.css';
 import '../../network/ranked/ranked.css';
 
@@ -22,11 +23,11 @@ export interface TrainingPanel {
   update(terms: TrainingTerms, choice: TrainingChoice): void;
 }
 
-/** A training match as the room of a ranked game shows one. `change` hears each pick; the player's nations are
- *  those of their ranked games, and `opponent` holds the computer's. */
+/** A training match as the room of a ranked game shows one. `change` hears each pick; the player's nations and
+ *  colour are those of their ranked games, and `opponent` holds the computer's. */
 export function trainingPanel(
   change: (pick: Partial<TrainingChoice>) => void,
-  opponent: NationMemory,
+  opponent: SideMemory,
 ): TrainingPanel {
   const { training } = messages().rankedGame;
   const { room, rules: words } = messages().networkRanked;
@@ -38,26 +39,36 @@ export function trainingPanel(
     title: training.opponentNation,
     group: 'computer-nation',
   });
+  const ownColor = colorCard(() => change({}));
+  const otherColor = colorCard(() => change({}), {
+    memory: opponent,
+    title: training.opponentColor,
+    group: 'computer-color',
+  });
   const difficulty = segControl<ComputerDifficulty>(
     COMPUTER_DIFFICULTIES.map((id) => ({ id, label: lobby.difficulty[id] })),
     'hard',
     (level) => change({ difficulty: level }),
     lobby.difficultyHeader,
   );
-  const side = (name: string, nations: HTMLElement, ...controls: readonly HTMLElement[]): HTMLElement => {
+  const side = (
+    name: string,
+    choices: readonly HTMLElement[],
+    ...controls: readonly HTMLElement[]
+  ): HTMLElement => {
     const head = node('header', 'main-menu__training-name');
     head.append(node('h3', '', name), ...controls);
     const root = node('div', 'main-menu__training-side');
-    root.append(head, nations);
+    root.append(head, ...choices);
     return root;
   };
   const versus = node('span', 'network-duel__versus', 'VS');
   versus.setAttribute('aria-hidden', 'true');
   const duel = node('section', 'menu-panel network-duel');
   duel.append(
-    side(messages().networkRoom.you, own.root),
+    side(messages().networkRoom.you, [own.root, ownColor.root]),
     versus,
-    side(lobby.vacantComputer, other.root, difficulty.root),
+    side(lobby.vacantComputer, [other.root, otherColor.root], difficulty.root),
   );
   const seats = node('div', 'network-menu');
   const title = node('div', 'main-menu__lobby-bar');
@@ -107,8 +118,13 @@ export function trainingPanel(
       laySpeeds(terms.speeds);
       speeds.setActive(String(trainingSpeed(choice, terms)));
       const view = { pool: terms.nations, settled: false, drawn: null, connected: true };
-      own.update({ ...view, chosen: wantedNations(STORED_NATIONS.read(), terms.nations) });
+      const kept = STORED_SIDE.read();
+      own.update({ ...view, chosen: wantedNations(kept, terms.nations) });
       other.update({ ...view, chosen: wantedNations(choice.opponent, terms.nations) });
+      const colors = { own: kept.rankedColor, other: opponentColor(choice, kept) };
+      const worn = { settled: false, worn: null, connected: true };
+      ownColor.update({ ...worn, chosen: colors.own, taken: colors.other });
+      otherColor.update({ ...worn, chosen: colors.other, taken: colors.own });
       difficulty.setActive(choice.difficulty);
       peace.textContent = formatMessage(words.minutes, { minutes: terms.peace });
     },

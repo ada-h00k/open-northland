@@ -85,6 +85,7 @@ export function fakeConnection(url = OWN_SERVER) {
     createRankedRoom: vi.fn(),
     requestMap: vi.fn(),
     setNations: vi.fn(),
+    setColor: vi.fn(),
     veto: vi.fn(),
   };
   const connection = {

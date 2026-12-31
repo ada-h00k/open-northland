@@ -4,7 +4,6 @@ import {
   MAX_RANKED_ID_LENGTH,
   MAX_RANKED_MAPS,
   MAX_RANKED_NATIONS,
-  MAX_RANKED_OBSERVERS,
   MAX_RANKED_SPEEDS,
   MAX_SPEED,
   MAX_TICKET_LENGTH,
@@ -27,6 +26,7 @@ import type {
   RankedStake,
   RankedStakes,
 } from '../ranked.js';
+import { RANKED_COLOR_COUNT, type RankedColorChoice } from '../ranked-match.js';
 import {
   asBoolean,
   asCount,
@@ -113,6 +113,13 @@ export function parseChosenNations(value: unknown, at: string): readonly number[
   return nations;
 }
 
+export function parseRankedColor(value: unknown, at: string): RankedColorChoice {
+  if (value === null) return null;
+  const color = asCount(value, at);
+  if (color >= RANKED_COLOR_COUNT) throw new Error(`${at}: no player colour`);
+  return color;
+}
+
 /** Distinct speeds, at least one; the first is where a new room starts. */
 export function parseRankedSpeeds(value: unknown, at: string): readonly [number, ...number[]] {
   const [first, ...rest] = distinct(value, at, MAX_RANKED_SPEEDS, parseSpeed);
@@ -122,12 +129,6 @@ export function parseRankedSpeeds(value: unknown, at: string): readonly [number,
 
 export function parseSpeed(value: unknown, at: string): number {
   return asPositiveNumber(value, at, MAX_SPEED);
-}
-
-export function parseObserverSlots(value: unknown, at: string): number {
-  const slots = asCount(value, at);
-  if (slots > MAX_RANKED_OBSERVERS) throw new Error(`${at}: more than ${MAX_RANKED_OBSERVERS}`);
-  return slots;
 }
 
 /** Distinct map ids, none included. */
@@ -154,7 +155,7 @@ export function parseRankedRoomView(value: unknown, at: string): RankedRoomView 
     speeds: parseRankedSpeeds(raw.speeds, `${at}.speeds`),
     nationPool: parseNations(raw.nationPool, `${at}.nationPool`),
     vetoes: asCount(raw.vetoes, `${at}.vetoes`),
-    observerSlots: parseObserverSlots(raw.observerSlots, `${at}.observerSlots`),
+    observersAllowed: asBoolean(raw.observersAllowed, `${at}.observersAllowed`),
     players: asList(raw.players, `${at}.players`, RANKED_PLAYERS, parseRankedPlayerView),
     stakes: raw.stakes === null ? null : parseRankedStakes(raw.stakes, `${at}.stakes`),
     setback: raw.setback === null ? null : parseRelayReason(raw.setback, `${at}.setback`),
@@ -166,7 +167,7 @@ export function parseRankedRoomSummary(value: unknown, at: string): RankedRoomSu
   return {
     choice: parseRankedMapChoice(raw.choice, `${at}.choice`),
     speed: parseSpeed(raw.speed, `${at}.speed`),
-    observerSlots: parseObserverSlots(raw.observerSlots, `${at}.observerSlots`),
+    observersAllowed: asBoolean(raw.observersAllowed, `${at}.observersAllowed`),
     observers: asCount(raw.observers, `${at}.observers`),
     rating: asInteger(raw.rating, `${at}.rating`),
     account: parseRankedId(raw.account, `${at}.account`),
@@ -223,6 +224,7 @@ function parseRankedPlayerView(value: unknown, at: string): RankedPlayerView {
     name: parseLine(raw.name, `${at}.name`, MAX_NICK_LENGTH),
     ...parseStanding(raw, at),
     ready: asBoolean(raw.ready, `${at}.ready`),
+    color: parseRankedColor(raw.color, `${at}.color`),
     pausesLeft: asCount(raw.pausesLeft, `${at}.pausesLeft`),
     awayLeftMs: asNonNegativeNumber(raw.awayLeftMs, `${at}.awayLeftMs`),
     ...(raw.nations === undefined ? {} : { nations: parseNations(raw.nations, `${at}.nations`) }),

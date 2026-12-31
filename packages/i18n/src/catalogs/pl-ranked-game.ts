@@ -87,6 +87,7 @@ export const plRankedGame = {
     about: '1 na 1 z komputerem',
     ordinaryAbout: 'Własne miejsca i zasady',
     opponentNation: 'Nacja komputera',
+    opponentColor: 'Kolor komputera',
     places: 'Miejsca na mapie',
     placesDrawn: 'losowane przy starcie',
     countdown: 'Odliczanie',

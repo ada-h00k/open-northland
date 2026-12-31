@@ -119,6 +119,7 @@ export const deNetworkRelay = {
     ticketUsed: 'diese Anmeldung wurde bereits verwendet; versuche es erneut',
     accountInRoom: 'dieses Konto ist bereits in einem Ranglistenraum auf diesem Server',
     nationUnavailable: 'eine der gewählten Nationen wird in Ranglistenspielen derzeit nicht gespielt',
+    rankedColorTaken: 'dein Gegner hat diese Farbe schon',
     mapNotInPool: 'diese Karte gehört nicht zum Kartenpool der Rangliste',
     speedUnavailable: 'dieses Tempo wird in Ranglistenspielen derzeit nicht gespielt',
     notRanked: 'dieser Raum ist kein Ranglistenraum',

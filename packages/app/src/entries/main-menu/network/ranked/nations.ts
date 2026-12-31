@@ -1,21 +1,12 @@
-import { patchStoredSettings, readStoredSettings } from '@open-northland/client-shell/settings/store';
 import { messages, tribeName } from '@open-northland/i18n';
 import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import { node } from '../../dom.js';
 import { switchRow } from '../../lobby-controls/switch-row.js';
-import { type KeptNations, wantedNations } from './kept-nations.js';
+import { type KeptSide, type SideMemory, STORED_SIDE, wantedNations } from './kept-side.js';
 import { ownChoice } from './own-choice.js';
 
-/** Where a side's nations are kept from one game to the next. */
-export interface NationMemory {
-  read(): KeptNations;
-  keep(next: Partial<KeptNations>): void;
-}
-/** The player's own, for every ranked game. */
-export const STORED_NATIONS: NationMemory = { read: readStoredSettings, keep: patchStoredSettings };
-
 interface NationCardOptions {
-  readonly memory?: NationMemory;
+  readonly memory?: SideMemory;
   readonly title?: string;
   /** The name of its radio buttons, another one for each card shown at a time. */
   readonly group?: string;
@@ -37,7 +28,7 @@ const nationsKey = (nations: readonly number[]): string => nations.join();
 export function nationCard(
   change: (nations: readonly number[]) => void,
   {
-    memory = STORED_NATIONS,
+    memory = STORED_SIDE,
     title = messages().networkRanked.nations.title,
     group = 'ranked-nation',
   }: NationCardOptions = {},
@@ -70,7 +61,7 @@ export function nationCard(
     // One always stays, and the click has just cleared it.
     else paint();
   }
-  function keep(next: Partial<KeptNations>): void {
+  function keep(next: Partial<KeptSide>): void {
     memory.keep(next);
     kept = { ...kept, ...next };
     ask(chosen);

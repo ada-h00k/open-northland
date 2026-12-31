@@ -76,6 +76,8 @@ export function dispatchRoomMessage(room: Room, member: Member, message: RoomMes
       return room.signal(member, message, now);
     case 'setNations':
       return ranked === null ? NOT_RANKED : ranked.setNations(member, message.nations);
+    case 'setColor':
+      return ranked === null ? NOT_RANKED : ranked.setColor(member, message.color);
     case 'setRankedRules':
       return ranked === null ? NOT_RANKED : ranked.setRules(member, message);
     case 'veto':

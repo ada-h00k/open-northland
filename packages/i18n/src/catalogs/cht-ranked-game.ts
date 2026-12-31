@@ -87,6 +87,7 @@ export const chtRankedGame = {
     about: '與電腦 1 對 1',
     ordinaryAbout: '自選位置和規則',
     opponentNation: '電腦的民族',
+    opponentColor: '電腦的顏色',
     places: '地圖位置',
     placesDrawn: '開局時抽取',
     countdown: '倒數計時',

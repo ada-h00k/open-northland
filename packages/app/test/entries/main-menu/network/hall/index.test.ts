@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { formatMessage, messages } from '@open-northland/i18n';
-import type { HallChatLine, OnlinePlayer, RemoteRoom, RoomSummary } from '@open-northland/net-protocol';
+import {
+  type HallChatLine,
+  MAX_RANKED_OBSERVERS,
+  type OnlinePlayer,
+  type RemoteRoom,
+  type RoomSummary,
+} from '@open-northland/net-protocol';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { networkHall } from '../../../../../src/entries/main-menu/network/hall/index.js';
 import type { HallClient, HallDeps } from '../../../../../src/entries/main-menu/network/hall/types.js';
@@ -65,7 +71,7 @@ const hallOf = (lines: readonly HallChatLine[]) => hallWith({ hallChat: lines })
 const RANKED = {
   choice: { kind: 'veto' },
   speed: 3,
-  observerSlots: 0,
+  observersAllowed: false,
   observers: 0,
   rating: 1500,
   account: 'a',
@@ -223,14 +229,18 @@ describe('the games of every region', () => {
     hall.dispose();
   });
 
-  it('let a player watch a ranked game where its creator gave a slot, beside playing it while a seat is free', () => {
-    const slots = { ...RANKED, observerSlots: 2, observers: 1 };
+  it('let a player watch a ranked game where its creator lets observers in, beside playing it while a seat is free', () => {
+    const watched = { ...RANKED, observersAllowed: true, observers: 1 };
     const two = { seats: 2, members: ['Dag', 'Egil'] };
     const { hall, join } = hallWith({
       rooms: [
-        roomSummary('r1', { seats: 2, members: ['Bjorn'], ranked: slots }),
-        roomSummary('r2', { ...two, ranked: slots }),
-        roomSummary('r3', { seats: 2, members: ['Frida', 'Geir'], ranked: { ...slots, observers: 2 } }),
+        roomSummary('r1', { seats: 2, members: ['Bjorn'], ranked: watched }),
+        roomSummary('r2', { ...two, ranked: watched }),
+        roomSummary('r3', {
+          seats: 2,
+          members: ['Frida', 'Geir'],
+          ranked: { ...watched, observers: MAX_RANKED_OBSERVERS },
+        }),
       ],
     });
     const labels = (name: string) => [...cardOf(name).querySelectorAll('button')].map((b) => b.textContent);
@@ -238,7 +248,7 @@ describe('the games of every region', () => {
     expect(labels('Dag - Egil')).toEqual([network.watch]);
     expect(labels('Frida - Geir')).toEqual([messages().networkRanked.full]);
     expect(cardOf('Bjorn').textContent).toContain(
-      formatMessage(messages().networkRanked.watchers, { count: 1, slots: 2 }),
+      formatMessage(messages().networkRanked.watchers, { count: 1, slots: MAX_RANKED_OBSERVERS }),
     );
     const [watch, play] = cardOf('Bjorn').querySelectorAll('button');
     watch?.click();

@@ -1,6 +1,6 @@
 # Network protocol
 
-The wire contract between a game client and the relay server, version `PROTOCOL_VERSION = 107` in
+The wire contract between a game client and the relay server, version `PROTOCOL_VERSION = 108` in
 `packages/net-protocol`. A change one side of the current version could not honour (a message shape, or
 the value set of a validated field such as the fog mode ids) bumps the version; the relay refuses a
 `hello` that names another.
@@ -294,9 +294,9 @@ its load neither holds the room nor runs out its loading time.
 ## Ranked rooms
 
 A ranked room is for exactly two accounts, and for [those who watch](#observers-of-a-ranked-match). Its creator
-decides the speed, whether the map is drawn or picked and how many may watch. Each player chooses the nations the
-relay may draw from and strikes maps from the draw. The relay sets the seats, colours and rules. What this section
-does not name works as in any room.
+decides the speed, whether the map is drawn or picked and whether others may watch. Each player chooses the nations the
+relay may draw from and a colour, and strikes maps from the draw. The relay sets the seats and rules. What this
+section does not name works as in any room.
 
 The code is `packages/net-server/src/relay/ranked/`. It speaks to no other server: `OfficialHost`
 (`../official-host.ts`) brings it settings, tickets and random numbers and takes the recording and the outcome.
@@ -304,8 +304,8 @@ The code is `packages/net-server/src/relay/ranked/`. It speaks to no other serve
 ### Entering
 
 `createRankedRoom { name, ticket, password? }` opens a room, and `joinRoom` takes a `ticket` for one. A new room
-draws its map and runs at the first of the `speeds`. A player starts with every nation of the pool and no map
-struck.
+draws its map and runs at the first of the `speeds`. A player starts with every nation of the pool, a
+random colour and no map struck.
 
 - The `ticket` is a ranked [ticket](#tickets), which carries the account's standing; the entry ticket of `hello` is
   not enough. The client asks for it by the address it connects to, never by the name in `welcome`, which any relay
@@ -315,7 +315,8 @@ struck.
   count: entering another room takes the account out of it.
 
 `rooms` lists a ranked room with `seats` 2, its players alone as `members`, and `ranked: { choice, speed,
-observerSlots, observers, rating, account }`: how many may watch and do, and the creator's points and account. A
+observersAllowed, observers, rating, account }`: whether others may watch, how many do, and the creator's points and
+account. A
 drawn map is listed as `UNDRAWN_MAP_ID` until the match starts.
 
 While the accounts server does not answer, `welcome` and `rooms` stop offering ranked games, and nobody opens a
@@ -328,14 +329,16 @@ goes to. Until the map is picked or drawn, `settings.world` names `UNDRAWN_MAP_I
 
 A player's `nations` and `struck` maps stand on their own view alone and never reach the opponent. No refusal, log
 line or later message names them, and a change sends the opponent a view only when a readiness went with it.
+A player's `color` stands on everybody's view, null for a random one.
 
 ### Phases
 
 | Message | Sender and phase | Effect |
 | --- | --- | --- |
 | `setNations { nations }` | Either, `open` | Replaces the player's nations, at least one of the pool, and withdraws their readiness. |
+| `setColor { color }` | Either, `open` | What the player wears, below `RANKED_COLOR_COUNT`, or null for a random colour. One the opponent chose is refused (`rankedColorTaken`). Nobody's readiness goes with it. |
 | `veto { maps }` | Either, `open` | The same for the struck maps, at most `vetoes` of them. A picked map leaves them without effect. |
-| `setRankedRules { choice?, speed?, observerSlots? }` | The creator, `open` | Changes what it names. Any change withdraws both players' readiness; only another map drops the reports. |
+| `setRankedRules { choice?, speed?, observersAllowed? }` | The creator, `open` | Changes what it names. Any change withdraws both players' readiness; only another map drops the reports. |
 | `setReady { ready, rulesRevision }` | Either, `open` | Needs an opponent and compatible reports. `rulesRevision` is that of the view the player saw; it goes up with every change that withdraws both players' readiness, and a click that crossed one is ignored. |
 | `rankedSetup { mapRevision, settings, seats }` | Both, `setup` | What the client read from the map (below). |
 
@@ -361,11 +364,11 @@ reports and drops the choices no longer offered. While ranked games are closed n
 
 ### Observers of a ranked match
 
-A new room lets nobody watch. Its creator gives up to `MAX_RANKED_OBSERVERS` slots, which asks both players for
+A new room lets nobody watch. Its creator may let in up to `MAX_RANKED_OBSERVERS`, which asks both players for
 their readiness anew: whoever is ready has agreed to be watched. `joinRoom { roomId, password?, observe: true }`
-takes a slot of a room whose match has not started, or is refused with `noObserverSlot`. It needs no ranked ticket but an account
+takes a place in a room whose match has not started, or is refused with `noObserverSlot`. It needs no ranked ticket but an account
 (`ticketRequired`), and an account that plays or already watches in the room is refused (`accountInRoom`). The
-members who are none of the view's `players` watch. A creator who takes slots back puts the latest observers out
+members who are none of the view's `players` watch. A creator who lets nobody watch any more puts them all out
 (`error` with `noObserverSlot`, then `left`).
 
 An observer sees the whole map as it is, so nothing but the players' consent keeps one from passing on what a
@@ -400,8 +403,10 @@ seconds stays within it for three hours. Reconnecting brings no fresh budget.
 
 ### The ranked start
 
-The relay draws the pair of seats, who takes which side, one nation of each player's choice and the seed. The two
-seats wear the ranked colours, every other claimable seat is `absent`, and reserved seats stay as authored.
+The relay draws the pair of seats, who takes which side, one nation of each player's choice and the seed, then a
+colour for whoever left it to chance. `rankedColors` (`packages/net-protocol/src/ranked-match.ts`) takes that one from
+the original's ten, without those worn by the opponent or by a reserved seat. Every other claimable seat is `absent`.
+Reserved seats stay as authored, but for one in a player's colour: it gets a colour nobody wears.
 
 Everybody gets `rankedStart { matchId, mapId, players: [{ nick, seat, nation }] }`, the reveal, right before the
 `start` it belongs to, on a return too. From the reveal on, giving up loses the match. The descriptor carries
@@ -1262,7 +1267,7 @@ closes or the room ends). `RelayReason` holds each code's values.
 | any | Closing: `messageTooLarge`, `malformed` (unknown kind or before `hello`), `trafficLimit`, `relayFault`, `serverRestart`. Refused: `malformed`, `alreadyIntroduced` (a second `hello`), `notInRoom` (a room message outside a room) |
 | `createRoom`, `joinRoom` | `alreadyInRoom`; `relayFull` to create; `noRoom`, `gameStarted`, `banned`, `retryTooSoon`, `wrongPassword` to join, in that order |
 | `createRankedRoom`, and `joinRoom` to a ranked room after the codes above | `alreadyInRoom`, `relayFull`, `rankedUnavailable` to create; `rankedFull`, `ticketRequired` to join, `noObserverSlot`, `ticketRequired`, `accountInRoom` to watch; then `rankedUnreachable`, `rankedClosed`, `ticketInvalid`, `ticketExpired`, `ticketUsed`, `accountInRoom` |
-| `setNations`, `setRankedRules`, `veto`, `rankedSetup` | `notRanked`, `gameStarted`, `rankedPhase`; `nationUnavailable`; `creatorOnly`, `mapNotInPool`, `speedUnavailable`; `tooManyVetoes` |
+| `setNations`, `setColor`, `setRankedRules`, `veto`, `rankedSetup` | `notRanked`, `gameStarted`, `rankedPhase`; `nationUnavailable`; `rankedColorTaken`; `creatorOnly`, `mapNotInPool`, `speedUnavailable`; `tooManyVetoes` |
 | `setReady` in a ranked room | `gameStarted`, `rankedPhase`, `opponentRequired`, `rankedUnreachable`, `rankedClosed`, `incompatible` |
 | `resign`, `claimWin`, `keepWaiting` | `notRanked`, `gameNotStarted`, `matchDecided`, `winNotOffered` |
 | a message a ranked room [does not take](#what-a-ranked-room-refuses) | `rankedFixed` |

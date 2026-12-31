@@ -5,6 +5,7 @@ import { formatMessage, messages, tribeName } from '@open-northland/i18n';
 import { NO_RULE_OVERRIDES } from '@open-northland/lockstep';
 import type { RankedSession } from '@open-northland/net-client';
 import {
+  MAX_RANKED_OBSERVERS,
   PROTOCOL_VERSION,
   type RankedPlayerView,
   type RankedRoomView,
@@ -41,7 +42,13 @@ const NO_NEWS: RoomNews = {
 let screens: RoomScreen[] = [];
 beforeEach(() => {
   vi.useFakeTimers();
-  patchStoredSettings({ rankedNation: null, rankedNationDraw: false, rankedNations: [], rankedStrikes: [] });
+  patchStoredSettings({
+    rankedNation: null,
+    rankedNationDraw: false,
+    rankedNations: [],
+    rankedColor: null,
+    rankedStrikes: [],
+  });
 });
 afterEach(() => {
   for (const screen of screens) screen.dispose();
@@ -63,6 +70,7 @@ function mount(more: Partial<RankedRoomDeps> = {}) {
     say: vi.fn(),
     setReady: vi.fn(),
     setNations: vi.fn(),
+    setColor: vi.fn(),
     setRankedRules: vi.fn(),
     veto: vi.fn(),
   };
@@ -102,7 +110,7 @@ function mount(more: Partial<RankedRoomDeps> = {}) {
       speeds: [3, 2],
       nationPool: [1, 2, 3],
       vetoes: 1,
-      observerSlots: 0,
+      observersAllowed: false,
       players,
       stakes: null,
       setback: null,
@@ -192,6 +200,10 @@ function nation(element: ParentNode, tribe: number): HTMLLabelElement {
 }
 const chosenNations = (element: ParentNode): (string | null | undefined)[] =>
   nationNames(nationTiles(element).filter((each) => each.control?.matches(':checked')));
+const colorInput = (element: ParentNode, name: string): HTMLInputElement =>
+  element.querySelector<HTMLInputElement>(`.network-colors__list [aria-label^="${name}"]`) ?? failed();
+const randomColor = (element: ParentNode): HTMLInputElement =>
+  element.querySelector<HTMLInputElement>('.network-colors__random input') ?? failed();
 const drawSwitch = (element: ParentNode): HTMLButtonElement =>
   element.querySelector<HTMLButtonElement>('.network-nations [role="switch"]') ?? failed();
 /** The room's last line, which says what is next. */
@@ -316,6 +328,50 @@ describe('an open ranked room', () => {
     expect(chosenNations(element)).toEqual([tribeName(1)]);
     expect(client.setNations).toHaveBeenCalledTimes(3);
     expect(readStoredSettings().rankedNation).toBe(2);
+  });
+
+  it('wears the colour that is clicked, but for the opponent’s, or a random one', () => {
+    const { element, show, client } = mount();
+    const [blue = '', red = ''] = messages().animation.playerColors;
+    show({});
+    expect(client.setColor).not.toHaveBeenCalled();
+    expect(randomColor(element).checked).toBe(true);
+    colorInput(element, blue).click();
+    expect(client.setColor).toHaveBeenLastCalledWith(0);
+    show({}, [
+      { ...ASTRID, color: 0 },
+      { ...BJORN, color: 1 },
+    ]);
+    expect(colorInput(element, blue).checked).toBe(true);
+    expect(colorInput(element, red).disabled).toBe(true);
+    const worn = [...element.querySelectorAll<HTMLElement>('.network-duel__name .network-swatch')];
+    expect(worn.map(({ title }) => title)).toEqual([blue, red]);
+    randomColor(element).click();
+    expect(client.setColor).toHaveBeenLastCalledWith(null);
+    show({}, [ASTRID, { ...BJORN, color: 1 }]);
+    expect(worn[0]?.title).toBe(copy.colors.randomColor);
+    expect(client.setColor).toHaveBeenCalledTimes(2);
+  });
+
+  it('brings the colour last chosen into a new room unless the opponent has it', () => {
+    patchStoredSettings({ rankedColor: 1 });
+    const free = mount();
+    free.show({});
+    expect(free.client.setColor.mock.calls).toEqual([[1]]);
+    const taken = mount();
+    taken.show({}, [ASTRID, { ...BJORN, color: 1 }]);
+    expect(taken.client.setColor).not.toHaveBeenCalled();
+    expect(randomColor(taken.element).checked).toBe(true);
+    expect(readStoredSettings().rankedColor).toBe(1);
+  });
+
+  it('goes back to the colour before when the relay refuses the one clicked', () => {
+    const { element, show, screen } = mount();
+    show({});
+    colorInput(element, messages().animation.playerColors[2] ?? '').click();
+    expect(randomColor(element).checked).toBe(false);
+    screen.rejected('setColor');
+    expect(randomColor(element).checked).toBe(true);
   });
 
   it('lets its creator alone change the map and the speed, each going out by itself', () => {
@@ -758,23 +814,24 @@ describe('a match met in its room', () => {
 });
 
 describe('the observers of a ranked room', () => {
-  const slotsOf = (element: ParentNode): HTMLElement =>
+  const watchersSee = formatMessage(copy.room.watchersSee, { most: MAX_RANKED_OBSERVERS });
+  const switchOf = (element: ParentNode): HTMLElement =>
     element.querySelector<HTMLElement>(`[aria-label="${copy.rules.observers}"]`) ?? failed();
   const showWatched = (
     show: ReturnType<typeof mount>['show'],
     watching: readonly string[],
     view: Partial<RankedRoomView> = {},
     match: Partial<RankedSession> = {},
-  ): void => show({ observerSlots: 2, ...view }, undefined, match, 3, 0, true, watching);
+  ): void => show({ observersAllowed: true, ...view }, undefined, match, 3, 0, true, watching);
 
-  it('come on the slots the creator gives, and both players read what that means', () => {
+  it('come in when the creator says yes, and both players read what that means', () => {
     const { element, show, client } = mount();
     show({});
-    expect(shown(element)).not.toContain(copy.room.watchersSee);
-    button(slotsOf(element), '2').click();
-    expect(client.setRankedRules).toHaveBeenCalledExactlyOnceWith({ observerSlots: 2 });
+    expect(shown(element)).not.toContain(watchersSee);
+    button(switchOf(element), copy.rules.yes).click();
+    expect(client.setRankedRules).toHaveBeenCalledExactlyOnceWith({ observersAllowed: true });
     showWatched(show, []);
-    expect(shown(element)).toContain(copy.room.watchersSee);
+    expect(shown(element)).toContain(watchersSee);
     showWatched(show, ['Celina']);
     expect(shown(element)).toContain('Celina');
     expect(element.textContent).toContain(said(copy.room.comesToWatch, 'Celina'));
@@ -797,17 +854,17 @@ describe('the observers of a ranked room', () => {
     const { element, show, screen, client } = mount();
     const asWatcher = { self: null, opponent: null };
     const players = [{ ...ASTRID, nick: 'Dag', name: 'Dag', account: 'account-dag' }, BJORN];
-    show({ observerSlots: 1 }, players, asWatcher, 3, 0, true, ['Astrid']);
+    show({ observersAllowed: true }, players, asWatcher, 3, 0, true, ['Astrid']);
     expect(shown(element)).toContain('Dag');
     expect(shown(element)).toContain('Bjorn');
     expect(bar(element)).toBe(messages().networkRoom.watching);
-    expect(shown(element)).not.toContain(copy.room.watchersSee);
+    expect(shown(element)).not.toContain(watchersSee);
     expect(visible(element, '.network-nations')).toEqual([]);
     expect(visible(element, '.network-bar__title ~ button, [role="switch"]')).toEqual([]);
     for (const each of visible(element, '.network-map button')) each.click();
     expect(client.veto).not.toHaveBeenCalled();
     expect(client.setRankedRules).not.toHaveBeenCalled();
-    show({ observerSlots: 1, phase: 'playing' }, players, asWatcher, 3, 0, true, ['Astrid']);
+    show({ observersAllowed: true, phase: 'playing' }, players, asWatcher, 3, 0, true, ['Astrid']);
     expect(screen.leavePrompt()).toBeNull();
   });
 });

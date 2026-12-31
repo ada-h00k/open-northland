@@ -943,6 +943,10 @@ export const WORLD: ArticleGroup = {
                 'Nation',
                 'Die gewählte oder eine zufällige aus mehreren markierten. Dein Gegner erfährt sie beim Start',
               ],
+              [
+                'Farbe',
+                'Die gewählte, wenn dein Gegner sie nicht hat, oder eine zufällige. Ein Stamm der Karte in deiner Farbe bekommt eine andere',
+              ],
               ['Platz auf der Karte', 'Zufällig'],
               ['Tempo', 'Bestimmt, wer den Raum erstellt hat. Es bleibt die ganze Partie gleich'],
               [
@@ -953,7 +957,7 @@ export const WORLD: ArticleGroup = {
               ['Spielstände', 'Gibt es nicht'],
               [
                 'Zuschauer',
-                'Bis zu {{ranked.observers}}, wenn der Ersteller des Raums ihnen Plätze gibt. Sie sehen die ganze Karte, und die Spieler sehen ihren Chat erst nach der Partie',
+                'Bis zu {{ranked.observers}}, wenn der Ersteller des Raums Zuschauer zulässt. Sie sehen die ganze Karte, und die Spieler sehen ihren Chat erst nach der Partie',
               ],
               ['Aufgeben oder Verlassen', 'Niederlage, auch während das Spiel lädt'],
               ['Andere Einstellungen', 'Wie im Standardspiel: [[article:match-rules|Spielregeln]]'],

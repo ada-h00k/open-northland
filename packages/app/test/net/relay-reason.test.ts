@@ -103,6 +103,7 @@ const SAMPLES: { readonly [C in RelayReasonCode]: Extract<RelayReason, { code: C
   ticketUsed: { code: 'ticketUsed' },
   accountInRoom: { code: 'accountInRoom' },
   nationUnavailable: { code: 'nationUnavailable', nation: 4 },
+  rankedColorTaken: { code: 'rankedColorTaken' },
   speedUnavailable: { code: 'speedUnavailable' },
   mapNotInPool: { code: 'mapNotInPool', mapId: 'zatoka' },
   notRanked: { code: 'notRanked' },

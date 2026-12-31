@@ -113,6 +113,7 @@ describe('parseStoredSettings', () => {
       rankedNation: 2,
       rankedNationDraw: true,
       rankedNations: [4, 7],
+      rankedColor: 12,
       rankedStrikes: ['forteca'],
       debugToolsEnabled: true,
       autoErrorReports: false,

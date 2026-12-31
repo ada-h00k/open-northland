@@ -289,6 +289,9 @@ export class RelayClientMirror implements RelayClientView {
   setNations(...args: Parameters<RelayLobby['setNations']>): void {
     this.lobby('setNations', args);
   }
+  setColor(...args: Parameters<RelayLobby['setColor']>): void {
+    this.lobby('setColor', args);
+  }
   setRankedRules(...args: Parameters<RelayLobby['setRankedRules']>): void {
     this.lobby('setRankedRules', args);
   }

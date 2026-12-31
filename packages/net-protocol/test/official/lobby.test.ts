@@ -46,7 +46,7 @@ const room = (id: string, more: Partial<RoomSummary> = {}): RoomSummary => ({
 const ranked = {
   choice: { kind: 'veto' },
   speed: 3,
-  observerSlots: 0,
+  observersAllowed: false,
   observers: 0,
   rating: 1500,
   account: 'ann',

@@ -115,6 +115,7 @@ export const enNetworkRelay = {
     ticketUsed: 'this sign-in was already used; try again',
     accountInRoom: 'this account is already in a ranked room on this server',
     nationUnavailable: 'one of the chosen nations is not in ranked games right now',
+    rankedColorTaken: 'your opponent already has that colour',
     mapNotInPool: 'that map is not in the ranked map pool',
     speedUnavailable: 'this speed is not in ranked games right now',
     notRanked: 'this room is not a ranked one',

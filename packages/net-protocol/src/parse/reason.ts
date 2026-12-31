@@ -140,6 +140,7 @@ const REASON_PARAMS: { readonly [C in RelayReasonCode]: ParamsOf<Extract<RelayRe
   rankedFixed: {},
   rankedPhase: {},
   nationUnavailable: { nation: 'count' },
+  rankedColorTaken: {},
   mapNotInPool: { mapId: 'mapId' },
   speedUnavailable: {},
   opponentRequired: {},

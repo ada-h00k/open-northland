@@ -91,6 +91,7 @@ export const enRankedGame = {
     about: '1 vs 1 against the computer',
     ordinaryAbout: 'Seats and rules of your own',
     opponentNation: "The computer's nation",
+    opponentColor: "The computer's colour",
     places: 'Places on the map',
     placesDrawn: 'drawn at the start',
     countdown: 'Countdown',

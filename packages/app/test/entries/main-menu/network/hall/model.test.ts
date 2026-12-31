@@ -29,7 +29,7 @@ describe('hall', () => {
     const ranked = {
       choice: { kind: 'veto' },
       speed: 3,
-      observerSlots: 0,
+      observersAllowed: false,
       observers: 0,
       rating: 1500,
       account: 'a',
@@ -49,7 +49,7 @@ describe('hall', () => {
     const ranked = {
       choice: { kind: 'veto' },
       speed: 3,
-      observerSlots: 0,
+      observersAllowed: false,
       observers: 0,
       rating: 1500,
       account: 'a',

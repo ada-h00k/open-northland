@@ -74,7 +74,7 @@ export function changedRule(before: RoomView, after: RoomView): RulesChange['wha
   // Without another choice the relay puts the map in anew only for other settings, whatever else they change.
   if (before.mapRevision !== after.mapRevision) return 'settings';
   if (before.settings.speed !== after.settings.speed) return 'speed';
-  return before.ranked.observerSlots === after.ranked.observerSlots ? null : 'observers';
+  return before.ranked.observersAllowed === after.ranked.observersAllowed ? null : 'observers';
 }
 
 /** What the room's bar offers beside its words, the main thing last. */
@@ -203,11 +203,11 @@ function openBar(at: RoomMoment, ranked: RankedRoomView, isReady: boolean): Room
   const nick = isolated(opponent.name);
   if (at.changed?.own === true && !opponent.ready) return say(copy.bothAgain);
   if (at.changed?.own === false && (at.changed.lost || !opponent.ready)) {
-    const { mapChanged, speedChanged, observersChanged, settingsChanged, readyAgain } = copy;
+    const { mapChanged, speedChanged, observersAllowed, observersBarred, settingsChanged, readyAgain } = copy;
     const said = {
       map: mapChanged,
       speed: speedChanged,
-      observers: observersChanged,
+      observers: ranked.observersAllowed ? observersAllowed : observersBarred,
       settings: settingsChanged,
     }[at.changed.what];
     return say(

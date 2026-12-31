@@ -1,4 +1,6 @@
 import type { DuelCause } from '@open-northland/sim';
+import { MAX_RANKED_OBSERVERS } from './limits.js';
+import type { RankedColorChoice } from './ranked-match.js';
 import type { RelayReason } from './reasons.js';
 
 /** The ranked part of the wire: a room of two accounts, and those the creator lets watch them, whose map, seats
@@ -16,8 +18,8 @@ export interface RankedRules {
   readonly choice: RankedMapChoice;
   /** One of the room's `speeds`. */
   readonly speed: number;
-  /** How many may watch, `MAX_RANKED_OBSERVERS` at most; nobody in a new room. */
-  readonly observerSlots: number;
+  /** Whether others may watch, `MAX_RANKED_OBSERVERS` at most; nobody may in a new room. */
+  readonly observersAllowed: boolean;
 }
 
 /** `open` until both players are ready, `setup` while both clients load the room's map and send the setup
@@ -66,6 +68,8 @@ export interface RankedPlayerView extends AccountStanding {
   readonly gaveUp: boolean;
   /** Ready to start. */
   readonly ready: boolean;
+  /** No two players choose the same. What a random one became stands in the seats of the start. */
+  readonly color: RankedColorChoice;
   readonly pausesLeft: number;
   /** What was left when the view was made of the time the match waits for the player while away. */
   readonly awayLeftMs: number;
@@ -79,8 +83,8 @@ export interface RankedPlayerView extends AccountStanding {
 export interface RankedRoomView {
   readonly phase: RankedPhase;
   readonly choice: RankedMapChoice;
-  /** Goes up with everything that withdraws the readiness of both: another map, speed, opponent or number of
-   *  observer slots, and other settings of the ranked games. */
+  /** Goes up with everything that withdraws the readiness of both: another map, speed or opponent, a word on
+   *  observers, and other settings of the ranked games. */
   readonly rulesRevision: number;
   /** The room's map, once picked or drawn. Until then the room's `settings.world` names
    *  `UNDRAWN_MAP_ID`. */
@@ -94,7 +98,7 @@ export interface RankedRoomView {
   /** The most maps one player may strike. */
   readonly vetoes: number;
   /** As in `RankedRules`. The members who are none of the `players` watch. */
-  readonly observerSlots: number;
+  readonly observersAllowed: boolean;
   /** In the order they came; the creator first. */
   readonly players: readonly RankedPlayerView[];
   /** Null until the ladder's server answered for these two players. */
@@ -110,6 +114,13 @@ export interface RankedRoomSummary extends RankedRules {
   readonly rating: number;
   readonly account: AccountId;
 }
+
+/** Whether one more may come to watch the room, before its match starts. */
+export const takesObserver = ({
+  observersAllowed,
+  observers,
+}: Pick<RankedRoomSummary, 'observersAllowed' | 'observers'>): boolean =>
+  observersAllowed && observers < MAX_RANKED_OBSERVERS;
 
 /** Who plays where and as which nation, as the start reveals it. */
 export interface RankedSeat {

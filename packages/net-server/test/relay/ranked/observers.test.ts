@@ -1,4 +1,9 @@
-import { RANKED_COUNTDOWN_MS, TICK_MS } from '@open-northland/net-protocol';
+import {
+  MAX_RANKED_OBSERVERS,
+  RANKED_COUNTDOWN_MS,
+  RANKED_PLAYERS,
+  TICK_MS,
+} from '@open-northland/net-protocol';
 import { describe, expect, it } from 'vitest';
 import { HALL_REFRESH_MS } from '../../../src/relay/hall/board.js';
 import { RANKED_OBSERVER_GRACE_MS } from '../../../src/relay/ranked/lobby.js';
@@ -28,12 +33,12 @@ const WRONG_WORD = 2;
 const OTHER_MAP = 'c'.repeat(64);
 
 /** Ania's room with Bjorn in it on a picked map, on a relay whose players all prove an account. */
-function roomWithSlots(observerSlots: number) {
+function observedRoom(observersAllowed = true) {
   const host = new FakeOfficialHost();
   host.accounts = true;
   const s = stage(false, undefined, { official: host }, (nick) => host.ticket(nick));
   const room = pairedRoom({ mapId: 'zatoka' }, { ...s, host });
-  room.a.send({ kind: 'setRankedRules', observerSlots });
+  room.a.send({ kind: 'setRankedRules', observersAllowed });
   const watch = (token: string, nick: string): Peer => {
     const peer = s.introduce(token, nick);
     peer.send({ kind: 'joinRoom', roomId: room.roomId, observe: true });
@@ -43,7 +48,7 @@ function roomWithSlots(observerSlots: number) {
 }
 
 function watchedRoom() {
-  const room = roomWithSlots(1);
+  const room = observedRoom();
   const c = room.watch(TOKEN_C, 'Cezary');
   report(c);
   return { ...room, c };
@@ -67,25 +72,27 @@ function watchedMatch() {
 const nicksIn = (peer: Peer): string[] => rankedRoom(peer).members.map(({ nick }) => nick);
 const texts = (peer: Peer): string[] => peer.of('chat').map(({ text }) => text);
 
-describe('the observer slots of a ranked room', () => {
-  it('are none until the creator gives some, which asks both players anew', () => {
-    const { a, b, watch, ...s } = roomWithSlots(0);
+describe('the observers of a ranked room', () => {
+  it('come in once its creator lets them, which asks both players anew, and are never more than fit', () => {
+    const { a, b, watch } = observedRoom(false);
     expect(refusal(watch(TOKEN_C, 'Cezary'))).toEqual({ code: 'noObserverSlot' });
     readyBoth(b);
-    b.send({ kind: 'setRankedRules', observerSlots: 1 });
+    b.send({ kind: 'setRankedRules', observersAllowed: true });
     expect(refusal(b)).toEqual({ code: 'creatorOnly' });
-    a.send({ kind: 'setRankedRules', observerSlots: 1 });
-    expect(rankedView(b)).toMatchObject({ observerSlots: 1, players: [{ ready: false }, { ready: false }] });
+    a.send({ kind: 'setRankedRules', observersAllowed: true });
+    expect(rankedView(b)).toMatchObject({
+      observersAllowed: true,
+      players: [{ ready: false }, { ready: false }],
+    });
     readyBoth(b);
     const c = watch(TOKEN_D, 'Dorota');
     expect(rankedView(c).players.map(({ nick, ready }) => [nick, ready])).toEqual([
       ['Ania', false],
       ['Bjorn', true],
     ]);
-    expect(nicksIn(a)).toEqual(['Ania', 'Bjorn', 'Dorota']);
-    const visitor = s.introduce(TOKEN_C, 'Cezary');
-    visitor.send({ kind: 'joinRoom', roomId: rankedRoom(a).id, observe: true });
-    expect(refusal(visitor)).toEqual({ code: 'noObserverSlot' });
+    const more = ['Egil', 'Frida', 'Geir', 'Helga'].map((nick) => watch(`token-${nick}-0123456789`, nick));
+    expect(nicksIn(a)).toHaveLength(RANKED_PLAYERS + MAX_RANKED_OBSERVERS);
+    expect(more.map(refusal)).toEqual([undefined, undefined, undefined, { code: 'noObserverSlot' }]);
   });
 
   it('are told in the hall beside the players', () => {
@@ -93,22 +100,24 @@ describe('the observer slots of a ranked room', () => {
     const visitor = introduce(TOKEN_D, 'Dorota');
     advance(HALL_REFRESH_MS);
     expect(visitor.last('rooms')?.rooms).toMatchObject([
-      { members: ['Ania', 'Bjorn'], seats: 2, ranked: { observerSlots: 1, observers: 1 } },
+      { members: ['Ania', 'Bjorn'], seats: 2, ranked: { observersAllowed: true, observers: 1 } },
     ]);
   });
 
-  it('put out who came last when the creator takes them back', () => {
-    const { a, watch } = roomWithSlots(2);
+  it('are all put out when the creator lets nobody watch any more', () => {
+    const { a, watch } = observedRoom();
     const c = watch(TOKEN_C, 'Cezary');
     const d = watch(TOKEN_D, 'Dorota');
-    a.send({ kind: 'setRankedRules', observerSlots: 1 });
-    expect(d.last('error')?.reason).toEqual({ code: 'noObserverSlot' });
-    expect([c.of('left').length, d.of('left').length]).toEqual([0, 1]);
-    expect(nicksIn(a)).toEqual(['Ania', 'Bjorn', 'Cezary']);
+    a.send({ kind: 'setRankedRules', observersAllowed: false });
+    for (const peer of [c, d]) {
+      expect(peer.last('error')?.reason).toEqual({ code: 'noObserverSlot' });
+      expect(peer.of('left')).toHaveLength(1);
+    }
+    expect(nicksIn(a)).toEqual(['Ania', 'Bjorn']);
   });
 
   it('take no account twice, playing or watching', () => {
-    const { host, roomId, watch } = roomWithSlots(2);
+    const { host, roomId, watch } = observedRoom();
     expect(refusal(watch(TOKEN_C, 'Bjorn'))).toEqual({ code: 'accountInRoom' });
     const c = watch(TOKEN_D, 'Cezary');
     expect(refusal(c)).toBeUndefined();
@@ -132,7 +141,7 @@ describe('an observer before the start', () => {
   });
 
   it('is waited for a moment to load the map, then stays behind', () => {
-    const room = roomWithSlots(1);
+    const room = observedRoom();
     const { a, b, advance } = room;
     const c = room.watch(TOKEN_C, 'Cezary');
     readyBoth(a, b);
@@ -148,7 +157,7 @@ describe('an observer before the start', () => {
 
   it('lets the match start as soon as its report is in, or it is gone', () => {
     for (const settle of [report, (peer: Peer) => peer.send({ kind: 'leaveRoom' })]) {
-      const { a, b, watch } = roomWithSlots(1);
+      const { a, b, watch } = observedRoom();
       const c = watch(TOKEN_C, 'Cezary');
       readyBoth(a, b);
       for (const peer of [a, b]) sendSetup(peer);
@@ -303,7 +312,7 @@ describe('an observer of a ranked match', () => {
   });
 
   it('talks to other observers alone until the match is decided, and never into its recording', () => {
-    const room = roomWithSlots(2);
+    const room = observedRoom();
     const { a, b, host, watch } = room;
     const c = watch(TOKEN_C, 'Cezary');
     const d = watch(TOKEN_D, 'Dorota');

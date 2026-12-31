@@ -88,6 +88,7 @@ export const itRankedGame = {
     about: '1 contro 1 con il computer',
     ordinaryAbout: 'Posti e regole a tua scelta',
     opponentNation: 'Il popolo del computer',
+    opponentColor: 'Il colore del computer',
     places: 'Posti sulla mappa',
     placesDrawn: "sorteggiati all'inizio",
     countdown: 'Conto alla rovescia',

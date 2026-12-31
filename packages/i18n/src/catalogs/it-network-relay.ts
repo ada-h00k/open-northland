@@ -114,6 +114,7 @@ export const itNetworkRelay = {
     ticketUsed: 'questo accesso è già stato usato; riprova',
     accountInRoom: 'questo account è già in una stanza classificata su questo server',
     nationUnavailable: 'uno dei popoli scelti ora non si gioca nelle partite classificate',
+    rankedColorTaken: "l'avversario ha già quel colore",
     mapNotInPool: 'quella mappa non è tra quelle delle partite classificate',
     speedUnavailable: 'questa velocità ora non si gioca nelle partite classificate',
     notRanked: 'questa stanza non è classificata',

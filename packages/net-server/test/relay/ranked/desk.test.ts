@@ -199,7 +199,7 @@ describe('ranked games in the hall', () => {
     const ranked = {
       choice: { kind: 'map', mapId: 'brody' },
       speed: 2,
-      observerSlots: 0,
+      observersAllowed: false,
       observers: 0,
       rating: 1612,
       account: 'account-ania',

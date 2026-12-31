@@ -11,6 +11,7 @@ import {
 } from '../../../../../src/entries/main-menu/lobby/training/choice.js';
 import {
   type Draw,
+  opponentColor,
   type TrainingTerms,
   trainingSpeed,
   trainingStartEntry,
@@ -18,6 +19,7 @@ import {
 } from '../../../../../src/entries/main-menu/lobby/training/model.js';
 
 const [VIKING, FRANK, EGYPTIAN] = [1, 2, 7];
+const [BLUE, GREEN, PINK] = [0, 4, 15];
 
 const slot = (player: number, over: Partial<MapsIndexPlayerSlot> = {}): MapsIndexPlayerSlot => ({
   player,
@@ -103,10 +105,15 @@ describe('the start of training', () => {
   const choice: TrainingChoice = {
     on: true,
     speed: 2,
-    opponent: { rankedNation: null, rankedNationDraw: true, rankedNations: [VIKING, EGYPTIAN] },
+    opponent: {
+      rankedNation: null,
+      rankedNationDraw: true,
+      rankedNations: [VIKING, EGYPTIAN],
+      rankedColor: null,
+    },
     difficulty: 'medium',
   };
-  const own = { rankedNation: FRANK, rankedNationDraw: false, rankedNations: [] };
+  const own = { rankedNation: FRANK, rankedNationDraw: false, rankedNations: [], rankedColor: GREEN };
   /** Started from a menu that still carries the rules of the last game. */
   const started = (draw: Draw) => {
     const menu = new URLSearchParams('weathermode=off&daynight=off&needs=off&fog=recon');
@@ -114,7 +121,7 @@ describe('the start of training', () => {
     return mapSession(new URLSearchParams(targetSearch(entry, menu)), VALLEY.players);
   };
 
-  it('plays the drawn pair alone, by the rules and in the colours of a ranked match', () => {
+  it('plays the drawn pair alone, by the rules and in the player’s colour, which a camp gives up', () => {
     const last: Draw = (count) => count - 1;
     expect(started(last)).toEqual({
       world: { kind: 'map', mapId: 'dolina' },
@@ -122,15 +129,26 @@ describe('the start of training', () => {
       localSeat: 3,
       seats: [
         { player: 0, mode: 'absent', color: 0 },
-        { player: 1, mode: 'computer', color: 0, tribe: EGYPTIAN, difficulty: 'medium' },
+        { player: 1, mode: 'computer', color: 9, tribe: EGYPTIAN, difficulty: 'medium' },
         { player: 2, mode: 'absent', color: 2 },
-        { player: 3, mode: 'human', color: 4, tribe: FRANK },
-        { player: 4, mode: 'map-ai', color: 4, difficulty: 'hard' },
+        { player: 3, mode: 'human', color: GREEN, tribe: FRANK },
+        { player: 4, mode: 'map-ai', color: BLUE, difficulty: 'hard' },
       ],
       rules: { ...rankedRules(45), weather: DEFAULT_WEATHER_MODE, dayNight: DEFAULT_DAY_NIGHT_MODE },
       speed: 2,
       duel: true,
     });
+  });
+
+  it('gives the computer the colour chosen for it, but for one the player took since', () => {
+    const wants = (rankedColor: number) => ({ ...choice, opponent: { ...choice.opponent, rankedColor } });
+    expect([BLUE, PINK, GREEN].map((color) => opponentColor(wants(color), own))).toEqual([BLUE, PINK, null]);
+    const entry = trainingStartEntry(VALLEY, termsOn(), wants(PINK), own, 7, (count) => count - 1);
+    const { seats } = mapSession(
+      new URLSearchParams(targetSearch(entry, new URLSearchParams())),
+      VALLEY.players,
+    );
+    expect(seats[1]).toMatchObject({ mode: 'computer', color: PINK });
   });
 
   it('keeps the speed chosen from one the menu still carries', () => {

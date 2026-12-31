@@ -4,13 +4,13 @@ import {
   type ClientMessage,
   MAX_RANKED_MAPS,
   MAX_RANKED_NATIONS,
-  MAX_RANKED_OBSERVERS,
   MAX_RANKED_SPEEDS,
   MAX_REMOTE_ROOMS,
   MAX_TICKET_LENGTH,
   PROTOCOL_VERSION,
   parseClientMessage,
   parseServerMessage,
+  RANKED_COLOR_COUNT,
   type RankedRoomView,
   type RoomSettings,
   type RoomSummary,
@@ -46,7 +46,7 @@ const ranked: RankedRoomView = {
   speeds: [3, 2],
   nationPool: [VIKING, SARACEN, EGYPT],
   vetoes: 1,
-  observerSlots: 0,
+  observersAllowed: false,
   players: [
     {
       ...ANIA,
@@ -54,6 +54,7 @@ const ranked: RankedRoomView = {
       inside: true,
       gaveUp: false,
       ready: true,
+      color: 5,
       pausesLeft: 3,
       awayLeftMs: 60_000,
       nations: [EGYPT, SARACEN],
@@ -65,6 +66,7 @@ const ranked: RankedRoomView = {
       inside: false,
       gaveUp: true,
       ready: true,
+      color: null,
       pausesLeft: 3,
       awayLeftMs: 60_000,
     },
@@ -95,7 +97,7 @@ const summary: RoomSummary = {
   ranked: {
     choice: { kind: 'map', mapId: 'wyspa' },
     speed: 2,
-    observerSlots: 3,
+    observersAllowed: true,
     observers: 1,
     rating: 1533,
     account: BJORN.account,
@@ -108,10 +110,12 @@ const CLIENT_MESSAGES: readonly ClientMessage[] = [
   { kind: 'joinRoom', roomId: 'a1b2c3d4', password: 'tajne hasło', ticket: TICKET },
   { kind: 'joinRoom', roomId: 'a1b2c3d4', observe: true },
   { kind: 'setNations', nations: [SARACEN] },
+  { kind: 'setColor', color: 0 },
+  { kind: 'setColor', color: null },
   { kind: 'setRankedRules', choice: { kind: 'map', mapId: 'dolina' }, speed: 2 },
   { kind: 'setRankedRules', choice: { kind: 'veto' } },
   { kind: 'setRankedRules', speed: 3 },
-  { kind: 'setRankedRules', observerSlots: 0 },
+  { kind: 'setRankedRules', observersAllowed: false },
   { kind: 'setReady', ready: true, rulesRevision: 4 },
   { kind: 'veto', maps: ['zatoka', 'wyspa'] },
   { kind: 'veto', maps: [] },
@@ -199,6 +203,11 @@ describe('ranked messages', () => {
       expect(() => parseClientMessage({ kind: 'setNations', nations })).toThrow(/setNations\.nations/);
   });
 
+  it('refuses a colour the game does not draw', () => {
+    for (const color of [RANKED_COLOR_COUNT, -1, 1.5, 'red', undefined])
+      expect(() => parseClientMessage({ kind: 'setColor', color })).toThrow(/setColor\.color/);
+  });
+
   it('refuses vetoes that repeat a map or name more than any pool holds', () => {
     const many = Array.from({ length: MAX_RANKED_MAPS + 1 }, (_, i) => `map${i}`);
     for (const maps of [['zatoka', 'zatoka'], many, [7], undefined])
@@ -210,8 +219,8 @@ describe('ranked messages', () => {
     for (const choice of [{ kind: 'map' }, { kind: 'any' }, null])
       expect(rules({ choice })).toThrow(/setRankedRules\.choice/);
     for (const speed of [0, '3', null]) expect(rules({ speed })).toThrow(/setRankedRules\.speed/);
-    for (const observerSlots of [-1, MAX_RANKED_OBSERVERS + 1, '1'])
-      expect(rules({ observerSlots })).toThrow(/setRankedRules\.observerSlots/);
+    for (const observersAllowed of [1, 'yes', null])
+      expect(rules({ observersAllowed })).toThrow(/setRankedRules\.observersAllowed/);
   });
 
   it('refuses a ranked view with no speed to choose, one named twice, or too many', () => {

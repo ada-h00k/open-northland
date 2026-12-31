@@ -44,7 +44,7 @@ const room: RoomSummary = {
   ranked: {
     choice: { kind: 'map', mapId: 'first' },
     speed: 3,
-    observerSlots: 0,
+    observersAllowed: false,
     observers: 0,
     rating: 1500,
     account: ANN,

@@ -17,7 +17,7 @@ import {
   TEAM_COLOR_STRENGTH_MAX,
   TEAM_COLOR_STRENGTH_MIN,
 } from '@open-northland/content/catalog/player-color';
-import { SOUND_QUALITIES, type SoundQuality } from '@open-northland/data';
+import { PLAYER_COLOR_NAMES, SOUND_QUALITIES, type SoundQuality } from '@open-northland/data';
 import { defaultLocale, isLocale, type Locale } from '@open-northland/i18n';
 import {
   type BackingDensity,
@@ -239,6 +239,8 @@ export interface MenuSettings {
   readonly rankedNationDraw: boolean;
   /** The nations, by tribe number, this player last let a ranked game draw theirs from; empty until then. */
   readonly rankedNations: readonly number[];
+  /** The colour this player last chose for a ranked game; null for a random one. */
+  readonly rankedColor: number | null;
   /** The maps, by id, this player last struck from a ranked game's draw. */
   readonly rankedStrikes: readonly string[];
   readonly debugToolsEnabled: boolean;
@@ -354,6 +356,7 @@ export function defaultSettings(): MenuSettings {
     rankedNation: null,
     rankedNationDraw: false,
     rankedNations: [],
+    rankedColor: null,
     rankedStrikes: [],
     debugToolsEnabled: import.meta.env?.DEV === true,
     autoErrorReports: true,
@@ -541,6 +544,7 @@ export function parseStoredSettings(raw: string | null): MenuSettings {
     netHostedMap: optionalText(record.netHostedMap),
     rankedNation: isTribe(record.rankedNation) ? record.rankedNation : null,
     rankedNations: tribeList(record.rankedNations),
+    rankedColor: isPlayerColor(record.rankedColor) ? record.rankedColor : null,
     rankedStrikes: mapList(record.rankedStrikes),
     originalGameLabel: optionalText(record.originalGameLabel),
     originalGameFolder: optionalText(record.originalGameFolder),
@@ -550,6 +554,10 @@ export function parseStoredSettings(raw: string | null): MenuSettings {
 
 function isTribe(value: unknown): value is number {
   return Number.isInteger(value);
+}
+
+function isPlayerColor(value: unknown): value is number {
+  return PLAYER_COLOR_NAMES.some((_, color) => color === value);
 }
 
 function tribeList(value: unknown): readonly number[] {

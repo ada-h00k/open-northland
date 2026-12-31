@@ -115,6 +115,7 @@ export const plNetworkRelay = {
     ticketUsed: 'to logowanie zostało już użyte, spróbuj ponownie',
     accountInRoom: 'to konto jest już w pokoju rankingowym na tym serwerze',
     nationUnavailable: 'jednej z wybranych nacji nie ma teraz w grach rankingowych',
+    rankedColorTaken: 'przeciwnik ma już ten kolor',
     mapNotInPool: 'tej mapy nie ma w puli rankingowej',
     speedUnavailable: 'tej prędkości nie ma teraz w grach rankingowych',
     notRanked: 'ten pokój nie jest rankingowy',

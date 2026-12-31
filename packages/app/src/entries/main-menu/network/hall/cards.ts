@@ -1,5 +1,10 @@
 import { bcp47Tag, formatMessage, messages, pluralForm } from '@open-northland/i18n';
-import type { RelayReason, RoomSummary } from '@open-northland/net-protocol';
+import {
+  MAX_RANKED_OBSERVERS,
+  type RelayReason,
+  type RoomSummary,
+  takesObserver,
+} from '@open-northland/net-protocol';
 import { node, textButton } from '../../dom.js';
 import { mapItemLineup } from '../../lineup/model.js';
 import { lineupLabel } from '../../lineup/view.js';
@@ -116,12 +121,14 @@ export function hallCards(deps: CardsDeps) {
   function aboutOf(room: RoomSummary): string {
     if (room.ranked !== undefined) {
       const place = deps.play.placeOf(room.ranked.account);
-      const slots = room.ranked.observerSlots;
+      const { observersAllowed, observers } = room.ranked;
       return [
         formatMessage(ranked.points, { points: formatPoints(room.ranked.rating) }),
         ...(place === null ? [] : [formatMessage(ranked.own.place, { place })]),
         `×${room.ranked.speed}`,
-        ...(slots === 0 ? [] : [formatMessage(ranked.watchers, { count: room.ranked.observers, slots })]),
+        ...(observersAllowed
+          ? [formatMessage(ranked.watchers, { count: observers, slots: MAX_RANKED_OBSERVERS })]
+          : []),
       ].join(' · ');
     }
     const item = room.world.kind === 'map' ? deps.mapItem(room.world.mapId) : null;
@@ -166,8 +173,8 @@ export function hallCards(deps: CardsDeps) {
     const { room } = entry;
     const seats = seatsOf(room);
     const full = isFull(room);
-    // An ordinary room can always be watched, a ranked one on the slots its creator gave.
-    const watchable = room.ranked === undefined || room.ranked.observers < room.ranked.observerSlots;
+    // An ordinary room can always be watched, a ranked one while its creator lets observers in.
+    const watchable = room.ranked === undefined || takesObserver(room.ranked);
     const closed = full && !watchable;
     const element = node('article', `network-card${closed ? ' is-closed' : ''}`);
     const picture = pictureOf(room);

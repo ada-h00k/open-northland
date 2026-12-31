@@ -12,17 +12,19 @@ import { node } from '../../../dom.js';
 import { formatShare } from '../../../ranking/format.js';
 import { stakeTexts } from './model.js';
 
+type ObserverChoice = 'no' | 'yes';
+
 interface RulesView {
   readonly speeds: readonly number[];
   readonly speed: number;
   /** Null while not known. */
   readonly peaceMinutes: number | null;
-  readonly observerSlots: number;
+  readonly observersAllowed: boolean;
   /** The names of those who watch. */
   readonly observers: readonly string[];
   /** The reader watches, and needs no word on what that means for the players. */
   readonly watches: boolean;
-  /** Null for whoever only reads the speed and the slots. */
+  /** Null for whoever only reads them. */
   readonly pick: { readonly disabled: boolean } | null;
   /** What the match is worth to the reader; null without an opponent. */
   readonly stake: RankedStake | null;
@@ -34,10 +36,10 @@ interface RulesView {
   readonly season: string | null;
 }
 
-const OBSERVER_CHOICES = Array.from({ length: MAX_RANKED_OBSERVERS + 1 }, (_, slots) => slots);
-
 /** What the match is played for and by, and who may watch. */
-export function rulesCard(onRules: (change: Pick<Partial<RankedRules>, 'speed' | 'observerSlots'>) => void) {
+export function rulesCard(
+  onRules: (change: Pick<Partial<RankedRules>, 'speed' | 'observersAllowed'>) => void,
+) {
   const { room, rules } = messages().networkRanked;
   const root = node('section', 'network-match-rules');
   const win = node('strong', 'network-ok');
@@ -71,14 +73,17 @@ export function rulesCard(onRules: (change: Pick<Partial<RankedRules>, 'speed' |
   const peace = fact(rules.peace, minutes);
   fact(rules.pauses, node('span', '', formatMessage(rules.pausesEach, { pauses: RANKED_PAUSES })));
   fact(rules.leaving, node('span', '', rules.leavingLoses));
-  const pickSlots = segControl(
-    OBSERVER_CHOICES.map((slots) => ({ id: String(slots), label: String(slots) })),
-    '',
-    (id) => onRules({ observerSlots: Number(id) }),
+  const pickObservers = segControl<ObserverChoice>(
+    [
+      { id: 'no', label: rules.no },
+      { id: 'yes', label: rules.yes },
+    ],
+    'no',
+    (id) => onRules({ observersAllowed: id === 'yes' }),
     rules.observers,
   );
-  const readSlots = node('strong');
-  const observers = fact(rules.observers, pickSlots.root, readSlots);
+  const readObservers = node('strong');
+  const observers = fact(rules.observers, pickObservers.root, readObservers);
   const watching = node('p', 'network-muted network-small');
   const terms = node('div');
   terms.append(node('h3', 'network-caption', rules.title), list, watching);
@@ -100,7 +105,7 @@ export function rulesCard(onRules: (change: Pick<Partial<RankedRules>, 'speed' |
   }
   return {
     root,
-    /** Show a change of the speed and of the slots. */
+    /** Show a change of the speed and of the observers. */
     speed,
     observers,
     update(view: RulesView): void {
@@ -110,18 +115,18 @@ export function rulesCard(onRules: (change: Pick<Partial<RankedRules>, 'speed' |
       pick.setDisabled(view.pick?.disabled !== false);
       read.hidden = view.pick !== null;
       read.textContent = `×${view.speed}`;
-      const { observerSlots: slots } = view;
-      pickSlots.setActive(String(slots));
-      pickSlots.root.hidden = view.pick === null;
-      pickSlots.setDisabled(view.pick?.disabled !== false);
-      readSlots.hidden = view.pick !== null;
-      readSlots.textContent = slots === 0 ? rules.noObservers : String(slots);
-      watching.hidden = slots === 0 || (view.watches && view.observers.length === 0);
+      const allowed: ObserverChoice = view.observersAllowed ? 'yes' : 'no';
+      pickObservers.setActive(allowed);
+      pickObservers.root.hidden = view.pick === null;
+      pickObservers.setDisabled(view.pick?.disabled !== false);
+      readObservers.hidden = view.pick !== null;
+      readObservers.textContent = rules[allowed];
+      watching.hidden = !view.observersAllowed || (view.watches && view.observers.length === 0);
       watching.textContent = [
         ...(view.observers.length === 0
           ? []
           : [formatMessage(room.watching, { nicks: view.observers.map(isolated).join(', ') })]),
-        ...(view.watches ? [] : [room.watchersSee]),
+        ...(view.watches ? [] : [formatMessage(room.watchersSee, { most: MAX_RANKED_OBSERVERS })]),
       ].join(' ');
       peace.hidden = view.peaceMinutes === null;
       if (view.peaceMinutes !== null)

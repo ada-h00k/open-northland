@@ -14,6 +14,7 @@ it('hands each ranked request to the worker’s client by the name it has there'
   const setup = { mapRevision: 2, settings: SETTINGS, seats: [] };
   mirror.createRankedRoom(creation);
   mirror.setNations([1, 4]);
+  mirror.setColor(null);
   mirror.setRankedRules(rules);
   mirror.veto(['wyspa']);
   mirror.sendRankedSetup(setup);
@@ -24,6 +25,7 @@ it('hands each ranked request to the worker’s client by the name it has there'
   expect(asked.map(({ name, args }) => [name, ...args])).toEqual([
     ['createRankedRoom', creation],
     ['setNations', [1, 4]],
+    ['setColor', null],
     ['setRankedRules', rules],
     ['veto', ['wyspa']],
     ['sendRankedSetup', setup],

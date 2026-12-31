@@ -73,6 +73,8 @@ export interface RankedPlan {
   readonly speed?: number;
   readonly password?: string;
   readonly nations?: readonly [creator: readonly number[], guest: readonly number[]];
+  /** What each wears; random without them. */
+  readonly colors?: readonly [creator: number, guest: number];
   readonly struck?: readonly [creator: readonly string[], guest: readonly string[]];
 }
 
@@ -94,6 +96,7 @@ export function openedRoom(plan: RankedPlan = {}, s = rankedStage()) {
     choice: plan.mapId === undefined ? { kind: 'veto' } : { kind: 'map', mapId: plan.mapId },
     speed: plan.speed ?? DEFAULT_SPEED,
   });
+  if (plan.colors !== undefined) a.send({ kind: 'setColor', color: plan.colors[0] });
   if (plan.struck !== undefined) a.send({ kind: 'veto', maps: plan.struck[0] });
   report(a);
   return { ...s, a, roomId: rankedRoom(a).id };
@@ -110,6 +113,7 @@ export function pairedRoom(plan: RankedPlan = {}, s = rankedStage()) {
     ...(plan.password === undefined ? {} : { password: plan.password }),
   });
   b.send({ kind: 'setNations', nations: (plan.nations ?? DEFAULT_NATIONS)[1] });
+  if (plan.colors !== undefined) b.send({ kind: 'setColor', color: plan.colors[1] });
   if (plan.struck !== undefined) b.send({ kind: 'veto', maps: plan.struck[1] });
   report(b);
   return { ...opened, b };

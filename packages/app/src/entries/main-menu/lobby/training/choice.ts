@@ -1,5 +1,5 @@
 import type { ComputerDifficulty } from '@open-northland/lockstep';
-import type { KeptNations } from '../../network/ranked/kept-nations.js';
+import type { KeptSide } from '../../network/ranked/kept-side.js';
 
 /** What the player set up for ranked training. */
 export interface TrainingChoice {
@@ -7,17 +7,17 @@ export interface TrainingChoice {
   readonly on: boolean;
   /** Null for the one the pool offers first. */
   readonly speed: number | null;
-  /** The computer's nations. The player's are those of their ranked games. */
-  readonly opponent: KeptNations;
+  /** The computer's nations and colour. The player's are those of their ranked games. */
+  readonly opponent: KeptSide;
   readonly difficulty: ComputerDifficulty;
 }
 
-/** What a lobby offers first: an ordinary game, and in training an opponent of any nation. */
+/** What a lobby offers first: an ordinary game, and in training an opponent of any nation and colour. */
 export function initialTrainingChoice(): TrainingChoice {
   return {
     on: false,
     speed: null,
-    opponent: { rankedNation: null, rankedNationDraw: true, rankedNations: [] },
+    opponent: { rankedNation: null, rankedNationDraw: true, rankedNations: [], rankedColor: null },
     difficulty: 'hard',
   };
 }

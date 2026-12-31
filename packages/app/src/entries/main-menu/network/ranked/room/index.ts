@@ -9,6 +9,7 @@ import type { MenuConfirmCopy } from '../../../confirm.js';
 import { roomChat } from '../../room/chat.js';
 import { type RoomRegion, roomFrame } from '../../room/frame.js';
 import type { RoomScreen } from '../../room/types.js';
+import { colorCard } from '../colors.js';
 import { nationCard } from '../nations.js';
 import { actionBar } from './bar.js';
 import { type DuelSide, duelCard } from './duel.js';
@@ -22,7 +23,7 @@ import '../ranked.css';
 
 export type RankedRoomClient = Pick<
   RelayClientView,
-  'nick' | 'ranked' | 'say' | 'setReady' | 'setNations' | 'setRankedRules' | 'veto'
+  'nick' | 'ranked' | 'say' | 'setReady' | 'setNations' | 'setColor' | 'setRankedRules' | 'veto'
 >;
 
 export interface RankedRoomDeps {
@@ -45,7 +46,8 @@ export interface RankedRoomDeps {
 }
 
 /** The room of a ranked match. Its parts keep their places from the opening to the start: who plays whom over the
- *  maps, the chat, and the panel with the player's nations, the rules and what is next. */
+ *  maps, the chat, and the panel with the player's nations and colour, the rules and what is
+ *  next. */
 export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
   const { client } = deps;
   const copy = messages().networkRanked;
@@ -77,10 +79,11 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
     },
   });
   const nations = nationCard((next) => client.setNations(next));
+  const colors = colorCard((next) => client.setColor(next));
   const rules = rulesCard((change) => client.setRankedRules(change));
   const match = matchCard(deps.desk);
   frame.main.append(duel.root, map.root, match.played);
-  frame.scroll.append(nations.root, rules.root, match.facts);
+  frame.scroll.append(nations.root, colors.root, rules.root, match.facts);
   const act = (action: () => void) => (): void => {
     showNotice('');
     action();
@@ -198,6 +201,11 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
     const revealed = over || (ranked.phase === 'playing' && session.decided === null) ? session.reveal : null;
     const nationOf = (player: RankedPlayerView): number | null =>
       revealed?.players.find(({ nick }) => nick === player.nick)?.nation ?? null;
+    /** What the player wears in the match, which the seats tell once it began. */
+    const wornBy = (player: RankedPlayerView): number | null => {
+      const place = revealed?.players.find(({ nick }) => nick === player.nick)?.seat;
+      return room.seats.find((seat) => seat.player === place)?.color ?? null;
+    };
     const sideOf = (player: RankedPlayerView): DuelSide => ({
       player,
       own: player === self,
@@ -205,6 +213,7 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
       host: player.nick === room.creator,
       place: news.placeOf(player.account),
       nation: nationOf(player),
+      color: wornBy(player) ?? player.color,
       result: result?.rows.find(({ nick }) => nick === player.nick) ?? null,
     });
     duel.update({
@@ -234,11 +243,18 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
       drawn: nationOf(first),
       connected,
     });
+    colors.update({
+      chosen: self?.color ?? null,
+      taken: session.opponent?.color ?? null,
+      settled: !open,
+      worn: wornBy(first),
+      connected,
+    });
     rules.update({
       speeds: ranked.speeds,
       speed: room.settings.speed,
       peaceMinutes: deps.peaceMinutes(told.mapId) ?? null,
-      observerSlots: ranked.observerSlots,
+      observersAllowed: ranked.observersAllowed,
       observers: room.members.flatMap(({ nick }) => (isPlayer(room, nick) ? [] : [nick])),
       watches,
       pick: open && host ? { disabled: !connected } : null,
@@ -249,6 +265,7 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
     });
     map.root.hidden = over;
     nations.root.hidden = over || watches;
+    colors.root.hidden = over || watches;
     rules.root.hidden = over;
     match.played.hidden = !over;
     match.facts.hidden = !over;
@@ -316,6 +333,7 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
     showChat: chat.show,
     rejected(of): void {
       if (of === 'setNations') nations.refused();
+      else if (of === 'setColor') colors.refused();
       else if (of === 'setRankedRules') map.choiceRefused();
       else if (of === 'veto') map.strikesRefused();
       else if (of === 'setReady') readyFor = null;

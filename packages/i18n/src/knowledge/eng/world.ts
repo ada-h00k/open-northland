@@ -914,6 +914,10 @@ export const WORLD: ArticleGroup = {
                 'Nation',
                 'The one you pick, or a random one of several you tick. Your opponent learns it at the start',
               ],
+              [
+                'Colour',
+                'The one you pick, unless your opponent has it, or a random one. A tribe of the map in your colour gets another',
+              ],
               ['Place on the map', 'Random'],
               ['Speed', "Set by the room's creator. It stays the same for the whole match"],
               [
@@ -924,7 +928,7 @@ export const WORLD: ArticleGroup = {
               ['Saves', 'None'],
               [
                 'Observers',
-                'Up to {{ranked.observers}}, if the room creator gives them places. They see the whole map, and the players do not see their chat until the match ends',
+                'Up to {{ranked.observers}}, if the room creator lets them in. They see the whole map, and the players do not see their chat until the match ends',
               ],
               ['Giving up or leaving', 'A loss, even while the game loads'],
               ['Other settings', 'As in the standard game: [[article:match-rules|Match Rules]]'],

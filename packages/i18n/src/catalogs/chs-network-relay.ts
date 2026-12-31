@@ -110,6 +110,7 @@ export const chsNetworkRelay = {
     ticketUsed: '此登录已被使用，请重试',
     accountInRoom: '该账号已在此服务器的一个排位房间中',
     nationUnavailable: '所选民族中有一个目前不能用于排位赛',
+    rankedColorTaken: '对手已使用该颜色',
     mapNotInPool: '该地图不在排位赛地图池中',
     speedUnavailable: '该速度目前不能用于排位赛',
     notRanked: '这个房间不是排位房间',
