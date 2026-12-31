@@ -12,6 +12,8 @@ import {
   Engagement,
   EquipOrder,
   endPeace,
+  FOG_MODE,
+  type FogMode,
   type MilitaryPlan,
   type MilitaryPosture,
   MusterPlan,
@@ -62,6 +64,8 @@ import {
   WAVE_GATHER_TICKS,
   WAVE_MIN_SOLDIERS,
 } from '../../../src/systems/computer-player/index.js';
+import { updateComputerIntel } from '../../../src/systems/computer-player/knowledge/intel/update.js';
+import { ensureMapBrief } from '../../../src/systems/computer-player/knowledge/map-brief/index.js';
 import { campaignOf } from '../../../src/systems/computer-player/military/campaign.js';
 import { endMarch } from '../../../src/systems/computer-player/military/march/index.js';
 import { ordersFor } from '../../../src/systems/computer-player/strategy/military.js';
@@ -72,6 +76,7 @@ import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
 import { interactionCell } from '../../../src/systems/settlers/targets/index.js';
 import { manhattan } from '../../../src/systems/spatial/metric.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
+import type { FogState } from '../../../src/systems/vision/state.js';
 import { aiContent } from '../../fixtures/ai-content.js';
 import { placing } from '../../fixtures/buildings.js';
 import { HOLD_SCRIPT } from '../../fixtures/hold-map.js';
@@ -1072,6 +1077,60 @@ describe('military module - the objective', () => {
 });
 
 // These drive the real tick schedule for a full march.
+describe('what a wave sets out with', () => {
+  /** The men the seat of `difficulty` has sent out once its gathering window has closed, `from` on at the earliest. */
+  function sentOut(
+    sim: Simulation,
+    difficulty: ComputerDifficulty,
+    from: number,
+    fog?: FogState,
+  ): readonly Entity[] {
+    holdPosture(sim, 'balanced', 'attack');
+    const carrier = aiControlEntity(sim.world, SEAT);
+    if (carrier === null) throw new Error('setup: the seat has no computer player');
+    sim.world.mut(carrier, AiControl).difficulty = difficulty;
+    const { ordersEveryDecisions } = AI_PROFILES[difficulty].army;
+    for (const earliest of [from, from + WAVE_GATHER_TICKS]) {
+      let tick = earliest;
+      while (!moduleBeatDue(tick, SEAT, ordersEveryDecisions)) tick += COMPUTER_DECISION_INTERVAL_TICKS;
+      const ctx = { ...ctxOf(sim, EAGER_SEED, tick), ...(fog === undefined ? {} : { fog }) };
+      if (fog !== undefined) updateComputerIntel(sim.world, ctx, [SEAT]);
+      militaryModule.run(sim.world, ctx, SEAT);
+    }
+    return sim.world.tryGet(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch)?.men ?? [];
+  }
+
+  it('keeps a front rank in the part of its army a lower level sends', () => {
+    const sim = aiSim();
+    place(sim, BARRACKS_TYPE, BARRACKS);
+    place(sim, HQ_TYPE, FOE_HQ, FOE);
+    const { x, y } = rallyOf(sim);
+    const bows = pack(sim, 12, { x, y }, BOWMAN);
+    const spears = spawn(sim, 10, { x: x - 8, y: y + 8 }, SPEARMAN);
+    const sent = sentOut(sim, 'easy', AI_PROFILES.easy.army.firstWaveFromTick);
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.length).toBeLessThan(bows.length + spears.length);
+    expect(sent.filter((e) => spears.includes(e)).length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('is no handful of men sent at a town whose army nobody has seen', () => {
+    const HANDFUL = 6;
+    const sentUnder = (mode: FogMode): number => {
+      const sim = aiSim();
+      place(sim, BARRACKS_TYPE, BARRACKS);
+      place(sim, HQ_TYPE, FOE_HQ, FOE);
+      pack(sim, HANDFUL, rallyOf(sim));
+      const { fog } = sim;
+      if (fog === undefined) throw new Error('setup: a mapped sim has fog');
+      fog.activeMode = mode;
+      ensureMapBrief(sim.world, ctxOf(sim));
+      return sentOut(sim, 'hard', 0, fog).length;
+    };
+    expect(sentUnder(FOG_MODE.CLASSIC_FOG_OF_WAR)).toBe(0);
+    expect(sentUnder(FOG_MODE.OFF)).toBe(HANDFUL);
+  });
+});
+
 describe('military module - the live seat', () => {
   /** Ticks to watch a wave: the seat calls its men in to the barracks door, holds them there for the size
    *  it drew or the patience window, and marches them the whole way from there. */

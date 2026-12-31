@@ -1,4 +1,5 @@
 import {
+  deathRecords,
   diplomacyStance,
   isScriptedEconomySeat,
   MAX_PLAYERS,
@@ -74,9 +75,9 @@ export function knownDefendingPoints(
 
 /**
  * `owner`'s army as `seat` reckons with it, his tower posts counted once: what it knows of him ({@link knownArmy}),
- * and a part of what that falls short of an army of that age ({@link armyOfAge}), the larger the less of his town
- * it has looked at lately ({@link unseenPct}): a seat sees a few of an army at a time. Measured under the fog, the
- * men it knows of are half of those he has, and this comes to all of them. Null for an enemy it knows nothing of
+ * and a part of what that falls short of an army of that age ({@link armyOfAge}) less the men it killed lately, the
+ * larger the less of his town it has looked at lately ({@link unseenPct}): a seat sees a few of an army at a time.
+ * Measured under the fog, the men it knows of are half of those he has, and this comes to all of them. Null for an enemy it knows nothing of
  * where no army of that age is reckoned. With nothing hidden the live army. Costs his fighters and the seat's.
  */
 export function reckonedArmy(
@@ -92,10 +93,23 @@ export function reckonedArmy(
   if (usual === null || !startedOnMap(world, owner) || isScriptedEconomySeat(world, owner)) return known;
   const { men, points } = known ?? NO_ARMY;
   const pct = unseenPct(world, ctx, seat, owner);
+  const left = Math.max(0, usual.men - killedLately(world, ctx, seat, owner));
+  const leftPoints = Math.floor((usual.points * left) / Math.max(1, usual.men));
   return {
-    men: men + Math.ceil((Math.max(0, usual.men - men) * pct) / PERCENT),
-    points: points + Math.ceil((Math.max(0, usual.points - points) * pct) / PERCENT),
+    men: men + Math.ceil((Math.max(0, left - men) * pct) / PERCENT),
+    points: points + Math.ceil((Math.max(0, leftPoints - points) * pct) / PERCENT),
   };
+}
+
+/** How long a dead soldier is missing from his town's army before another stands in his place (authored). */
+const REPLACED_AFTER_TICKS = minutesToTicks(10);
+
+/** The soldiers of `owner` the men of `seat` killed so lately that nobody replaced them yet. Costs his death log. */
+function killedLately(world: World, ctx: SystemContext, seat: number, owner: number): number {
+  let killed = 0;
+  for (const { tick, kind, killer } of deathRecords(world, owner))
+    if (killer === seat && kind === 'soldier' && ctx.tick - tick <= REPLACED_AFTER_TICKS) killed++;
+  return killed;
 }
 
 function startedOnMap(world: World, player: number): boolean {
@@ -112,7 +126,7 @@ const PERCENT = 100;
 /** The army a town has by now, with as many people as the seat's own at most, at the worth of the seat's own men,
  *  less what the seat's level makes light of (`watch.unseenShare`, `../difficulty.ts`). Null while nobody attacks
  *  yet and for a seat with no army to measure a man by. Costs the seat's fighters. */
-function armyOfAge(world: World, ctx: SystemContext, seat: number): ArmyPoints | null {
+export function armyOfAge(world: World, ctx: SystemContext, seat: number): ArmyPoints | null {
   const sincePeace = ctx.tick - peaceDeadlineTick(world, seat);
   if (sincePeace < 0 || !fogHides(ctx.fog)) return null;
   const own = ownArmyPoints(world, ctx, seat);
@@ -132,6 +146,20 @@ const LOOKED_AT_TICKS = minutesToTicks(10);
 
 /** The part of the men `owner` may have beyond those `seat` knows of that it reckons with, in percent. */
 function unseenPct(world: World, ctx: SystemContext, seat: number, owner: number): number {
+  const { houses, dark } = housesKnown(world, ctx, seat, owner);
+  if (houses === 0) return UNSEEN_PCT_IN_THE_DARK;
+  return UNSEEN_PCT_LOOKED_AT + Math.floor(((UNSEEN_PCT_IN_THE_DARK - UNSEEN_PCT_LOOKED_AT) * dark) / houses);
+}
+
+/** Whether `seat` has lately looked at most of the houses it knows `owner` to have. */
+export function townLookedAt(world: World, ctx: SystemContext, seat: number, owner: number): boolean {
+  if (!fogHides(ctx.fog)) return true;
+  const { houses, dark } = housesKnown(world, ctx, seat, owner);
+  return 2 * dark < houses;
+}
+
+/** How many houses of `owner` the `seat` knows of, and how many of them it has not looked at lately. */
+function housesKnown(world: World, ctx: SystemContext, seat: number, owner: number) {
   let houses = 0;
   let dark = 0;
   for (const b of rememberedBuildings(world, seat)) {
@@ -139,8 +167,7 @@ function unseenPct(world: World, ctx: SystemContext, seat: number, owner: number
     houses++;
     if (b.seenAt === NEVER_SEEN || ctx.tick - b.seenAt > LOOKED_AT_TICKS) dark++;
   }
-  if (houses === 0) return UNSEEN_PCT_IN_THE_DARK;
-  return UNSEEN_PCT_LOOKED_AT + Math.floor(((UNSEEN_PCT_IN_THE_DARK - UNSEEN_PCT_LOOKED_AT) * dark) / houses);
+  return { houses, dark };
 }
 
 /** The strongest enemy as the seat believes him: his men, and his points, null when it knows none. */
@@ -152,7 +179,7 @@ export interface BelievedArmy {
 /**
  * The strongest enemy the seat reckons with ({@link reckonedArmy}), by points; none with no live enemy. Where
  * that is null for every one of them, they count as the opening band of a wave sent at the seat's own phase of
- * the game, points unknown, so a blind seat still arms. Seats in `skip` are left out. Costs the enemies'
+ * the game, points unknown, so a blind seat still arms while its enemies' peace lasts. Seats in `skip` are left out. Costs the enemies'
  * fighters and the seat's.
  */
 export function strongestBelievedEnemy(

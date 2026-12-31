@@ -2,7 +2,7 @@ import { Building, Health, Position, seatPeaceEndTick, WaveMarch } from '../../.
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
-import { weaponMix } from '../../ai-shared/military/census.js';
+import { isRangedFighter, weaponMix } from '../../ai-shared/military/census.js';
 import type { EnemyGround } from '../../ai-shared/military/defence/index.js';
 import { onGearErrand, spokenFor } from '../../ai-shared/military/errand.js';
 import { seatOutmatched, seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
@@ -25,7 +25,7 @@ import {
   type TownDefence,
 } from './assault-cost.js';
 import { type Campaign, type CampaignObjective, campaignOf } from './campaign.js';
-import { ownArmyPoints } from './enemy-strength.js';
+import { armyOfAge, ownArmyPoints, townLookedAt } from './enemy-strength.js';
 import { type HomeGuard, homeGuardOf, NO_HOME_GUARD } from './home-guard.js';
 import { nodeOf } from './march/geometry.js';
 import {
@@ -75,7 +75,7 @@ export interface CampaignDecision {
 const NO_CAMPAIGN: CampaignDecision = { commands: [], musters: false };
 
 /** The part of its price limit under which a wave does not wait for the men its plan sends out at the least
- *  (authored): an enemy with a handful of men left needs no whole band. */
+ *  (authored): an enemy seen to have a handful of men left needs no whole band. */
 const SURE_PRICE: Share = { num: 1, den: 4 };
 
 /** `commands` of a campaign that gathers no wave. */
@@ -198,12 +198,18 @@ export function runOffensive(
   const newWave = (men: readonly Entity[], only?: Entity): CampaignObjective | null => {
     const going = strikers(men);
     if (going.length < WAVE_MIN_SOLDIERS) return null;
-    const most = going.length >= waveMen ? limit : shareOf(limit, SURE_PRICE);
+    const sure = shareOf(limit, SURE_PRICE);
+    const mostFor = ({ owner }: CampaignObjective): number => {
+      if (going.length >= waveMen) return limit;
+      return townLookedAt(world, ctx, player, owner) ? sure : 0;
+    };
     const cost = costFor(men, train);
     const costGoing = going === men ? cost : costFor(going, train);
     return campaign.objective(
       (o) =>
-        (only === undefined || o.entity === only) && cost(o) < most && costGoing(o) < FULL_ARMY_COST_LIMIT,
+        (only === undefined || o.entity === only) &&
+        cost(o) < mostFor(o) &&
+        costGoing(o) < FULL_ARMY_COST_LIMIT,
     );
   };
   const setsOut = (men: readonly Entity[]): boolean => newWave(men.filter(onDoorSide)) !== null;
@@ -279,7 +285,8 @@ export function runOffensive(
 }
 
 /** Of `men` at home in an army of `army` with `out` of them out, those who may go too while no more than `share` of
- *  it is out: all but the weakest who fill up what stays, the others at home counted. Ascending id. */
+ *  it is out, the others at home counted: the strongest of the archers and of the rest, as many of each as their
+ *  part of `men`, so what goes keeps its front rank. Ascending id. */
 function strikeForce(
   world: World,
   ctx: SystemContext,
@@ -291,9 +298,14 @@ function strikeForce(
   const others = Math.max(0, army - out - men.length);
   const staying = Math.max(0, army - shareOf(army, share) - others);
   if (staying === 0) return men;
-  return strongestFirst({ world, ctx }, men)
-    .slice(0, Math.max(0, men.length - staying))
-    .sort((a, b) => a - b);
+  const going = Math.max(0, men.length - staying);
+  const front = men.filter((e) => !isRangedFighter(world, ctx, e));
+  const frontGoing = Math.ceil((going * front.length) / Math.max(1, men.length));
+  const archers = men.filter((e) => isRangedFighter(world, ctx, e));
+  return [
+    ...strongestFirst({ world, ctx }, front).slice(0, frontGoing),
+    ...strongestFirst({ world, ctx }, archers).slice(0, going - frontGoing),
+  ].sort((a, b) => a - b);
 }
 
 /** How far off a wave goes on to its next objective at a price it can bear, in half-cell nodes (authored): a
@@ -418,11 +430,12 @@ function assaultCosts(
   barracks: Entity,
 ): (men: readonly Entity[], catapults: readonly Entity[]) => (objective: CampaignObjective) => number {
   const nation = houseNationOf(ctx.content, world.get(barracks, Building));
+  const usual = armyOfAge(world, ctx, player);
   const defences = new Map<number, TownDefence>();
   const defenceOf = (owner: number): TownDefence => {
     let defence = defences.get(owner);
     if (defence === undefined) {
-      defence = believedTownDefence(world, ctx, player, owner, nation, true);
+      defence = believedTownDefence(world, ctx, player, owner, nation, true, usual);
       defences.set(owner, defence);
     }
     return defence;

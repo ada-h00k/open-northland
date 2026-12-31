@@ -28,8 +28,8 @@ import {
 } from '../../readviews/index.js';
 import { playerSeesEntity } from '../../vision/gates.js';
 import { believedBuildings, rememberedBuildings, rememberedFighterPeak } from '../knowledge/intel/index.js';
-import { ownArmyPoints, reckonedArmy } from './enemy-strength.js';
-import { meanBodyDamage, postedBowRate, razeRate, unitPoints } from './points.js';
+import { armyOfAge, ownArmyPoints, reckonedArmy } from './enemy-strength.js';
+import { type ArmyPoints, meanBodyDamage, postedBowRate, razeRate, unitPoints } from './points.js';
 import { permilleOf } from './tactics/strength.js';
 
 // What storming a town costs a wave. Its soldiers fight by the square law the points are made for
@@ -121,7 +121,8 @@ export function assaultForceOf(
 
 /** The {@link TownDefence} `seat` believes `owner` has. A stronghold out of sight counts as the house of its
  *  type `nation` builds, since its look is unknown. `crewed` towers count the archers he posts on them as an army
- *  comes ({@link towerCrew}), others only those last seen there. Costs his fighters and his believed buildings. */
+ *  comes ({@link towerCrew}), others only those last seen there. `usual` is the army of that age the seat reckons
+ *  with. Costs his fighters and his believed buildings. */
 export function believedTownDefence(
   world: World,
   ctx: SystemContext,
@@ -129,6 +130,7 @@ export function believedTownDefence(
   owner: number,
   nation: number | undefined,
   crewed: boolean,
+  usual: ArmyPoints | null = armyOfAge(world, ctx, seat),
 ): TownDefence {
   const { content } = ctx;
   const posted = new Map<Entity, number>();
@@ -175,7 +177,8 @@ export function believedTownDefence(
         : houseHitpointsOf(content, placingHouse(content, b.buildingType, nation));
     add(b.entity, b.buildingType, nation, { hx: b.hx, hy: b.hy }, pool ?? 0);
   }
-  const army = reckonedArmy(world, ctx, seat, owner)?.points ?? 0;
+  // An army it knows nothing of counts for as much as its own, as in its posture (`../strategy/military.ts`).
+  const army = (reckonedArmy(world, ctx, seat, owner, usual) ?? ownArmyPoints(world, ctx, seat)).points;
   // The remembered posts do not age as the remembered army does, so they come off it as the part of its
   // unaged peak they were.
   const peak = Math.max(army, rememberedFighterPeak(world, seat, owner) ?? 0);
@@ -201,10 +204,10 @@ function towerCrew(world: World, ctx: SystemContext, seat: number, points: numbe
   return Math.min(TOWER_CREW, Math.floor(archers / towers));
 }
 
-/** How many of `owner`'s people of `kind` the seat's men have killed. */
-function killedBy(world: World, seat: number, owner: number, kind: 'civilian' | 'soldier'): number {
+/** How many of `owner`'s civilians the seat's men have killed. */
+function civiliansKilled(world: World, seat: number, owner: number): number {
   let killed = 0;
-  for (const men of playerCombatLedger(world, seat).kills.get(owner)?.[kind].values() ?? []) killed += men;
+  for (const men of playerCombatLedger(world, seat).kills.get(owner)?.civilian.values() ?? []) killed += men;
   return killed;
 }
 
@@ -221,7 +224,7 @@ function believedShelterers(world: World, ctx: SystemContext, seat: number, owne
     if (shelters(world, ctx, e) && world.has(e, Position) && playerSeesEntity(world, ctx.fog, seat, e))
       seen++;
   }
-  return Math.max(seen, own - killedBy(world, seat, owner, 'civilian'));
+  return Math.max(seen, own - civiliansKilled(world, seat, owner));
 }
 
 function shelters(world: World, ctx: SystemContext, e: Entity): boolean {

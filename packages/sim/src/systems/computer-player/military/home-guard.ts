@@ -15,7 +15,7 @@ import { entityNode } from '../../spatial/nodes.js';
 import type { Share } from '../difficulty.js';
 import { shareOf } from '../difficulty.js';
 import { militaryOrdersOf } from '../strategy/military.js';
-import { reckonedArmy } from './enemy-strength.js';
+import { armyOfAge, reckonedArmy } from './enemy-strength.js';
 import { RAID_BAND_MEN } from './operations/raid-band.js';
 import { waveBandAt } from './plan.js';
 
@@ -111,10 +111,11 @@ function crewOf(world: World, ctx: SystemContext, tower: Entity): number {
  *  ({@link reckonedArmy}), or the least a computer rival's wave musters by now while it knows nothing of him. */
 function freeEnemyMen(world: World, ctx: SystemContext, player: number, target: number): number {
   const unknown = waveBandAt(ctx.tick - seatPeaceEndTick(world, player)).min;
+  const usual = armyOfAge(world, ctx, player);
   let most = 0;
   for (const rival of rivalStarts(world, ctx, player)) {
     if (rival.player === target) continue;
-    most = Math.max(most, reckonedArmy(world, ctx, player, rival.player)?.men ?? unknown);
+    most = Math.max(most, reckonedArmy(world, ctx, player, rival.player, usual)?.men ?? unknown);
   }
   return most;
 }

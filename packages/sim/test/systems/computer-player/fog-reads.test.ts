@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AiControl,
   aiControlEntity,
+  appendDeathRecord,
   type ComputerDifficulty,
   ComputerIntel,
   FOG_MODE,
@@ -219,6 +220,30 @@ describe('the army a seat reckons with', () => {
     const lookedAt = reckoned('hard', later, true, true)?.men ?? 0;
     expect(lookedAt).toBeGreaterThan(FIGHTERS);
     expect(lookedAt).toBeLessThan(seen);
+  });
+
+  it('leaves out the men the seat has killed lately, until others stand in their place', () => {
+    const sim = fogSim(STOCK_TYPE);
+    spawnOwn(sim, SPEARMAN, 1);
+    spawnOwn(sim, CIVILIAN, CIVILIANS);
+    spawnFighters(sim);
+    const fog = fogOfWar(sim);
+    const menAt = (tick: number) => reckonedArmy(sim.world, { ...fogCtx(sim, fog), tick }, SEAT, OTHER)?.men;
+    const fought = PEACE_END + minutesToTicks(20);
+    const later = fought + minutesToTicks(20);
+    const [before, afterwards] = [menAt(fought) ?? 0, menAt(later)];
+    for (const settler of ownedFightersOf(sim.world, sim.content, OTHER))
+      appendDeathRecord(sim.world, OTHER, {
+        tick: fought,
+        settler,
+        tribe: VIKING,
+        jobType: UNARMED,
+        kind: 'soldier',
+        cause: 'combat',
+        killer: SEAT,
+      });
+    expect(menAt(fought)).toBeLessThan(before);
+    expect(menAt(later)).toBe(afterwards);
   });
 
   it('has nobody in a slot no player started in', () => {
