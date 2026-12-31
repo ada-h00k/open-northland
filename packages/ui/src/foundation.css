@@ -2758,21 +2758,49 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-hovercard__rows[hidden] {
   display: none;
 }
-/* Another seat's owner: its team swatch, then its name and the viewer's stance. */
+/* The owner: a band across the whole card, tinted with the seat's colour as its standings chip is, with
+   the seat's pennant hanging on it before the name and the viewer's stance. */
 .on-hud .on-hovercard__owner {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin: 0;
+  gap: 4px;
+  margin: 0 -7px;
+  padding: 2px 8px 2px 7px;
+  border-block: 1px solid color-mix(in srgb, var(--seat) 45%, #8d754966);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--seat) 36%, transparent),
+    color-mix(in srgb, var(--seat) 12%, transparent)
+  );
   font-size: 9px;
+  white-space: nowrap;
   color: var(--ink);
 }
-.on-hud .on-hovercard__swatch {
-  flex-shrink: 0;
-  background: var(--swatch);
-  width: 8px;
-  height: 8px;
-  border: 1px solid var(--wood-lo);
+.on-hud .on-hovercard__owner > span {
+  color: var(--ink-muted);
+}
+/* The band parts the title from the rest, so the title's own rule would only double its edge. */
+.on-hud .on-hovercard:has(> .on-hovercard__owner:not([hidden])) .on-tip__title {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+/* A swallow-tailed cloth in the seat's colour; the dark one behind it is its outline, which keeps a pale
+   seat apart from the parchment. */
+.on-hud .on-hovercard__pennant {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 12px;
+  margin-block: -1px;
+  background: var(--wood-lo);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+}
+.on-hud .on-hovercard__pennant::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 2px;
+  background: linear-gradient(90deg, #fff5, transparent 45%, #0003), var(--seat);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
 }
 /* The settler panel's health line, at the card's small type. */
 .on-hud .on-hovercard .on-meter-row {

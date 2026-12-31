@@ -95,7 +95,7 @@ describe('building hover card model', () => {
     expect(site?.state).toEqual({ kind: 'construction', pct: 50 });
   });
 
-  it('lists the own store beside its health, and every store on the whole map', () => {
+  it('lists the own store beside its health, and every store with its owner on the whole map', () => {
     const snapshot = snapshotOf([
       buildingEntity(8, BUILDING_WAREHOUSE_00, {
         components: { Health: { hitpoints: 30, max: 120 }, ...stockpile([[GOOD_WOOD, 4]]) },
@@ -115,7 +115,11 @@ describe('building hover card model', () => {
     expect(own?.owner).toBeNull();
     expect(own?.health).toEqual({ label: 'Zdrowie', pct: 25, hover: '30/120' });
     expect(own?.rows).toEqual([{ goodId: 'wood', label: 'Drewno', amount: 4 }]);
-    expect(watched?.owner).toBeNull();
+    expect(watched?.owner).toEqual({
+      player: OTHER_PLAYER,
+      stance: null,
+      colour: playerSwatchHex(OTHER_PLAYER),
+    });
     expect(watched?.health).toEqual({ label: 'Zdrowie', pct: 50, hover: '60/120' });
     expect(watched?.rows).toEqual([{ goodId: 'stone', label: 'Kamień', amount: 1 }]);
   });
@@ -149,16 +153,19 @@ describe('building hover card model', () => {
     expect(model?.rows).toEqual([{ goodId: 'wood', label: 'Drewno', amount: 3 }]);
   });
 
-  it("follows a spectator's seat switch: another seat's store hides, the watched seat's shows", () => {
+  it("follows a spectator's seat switch: another seat's store hides, the watched seat's shows, both named", () => {
     const viewer = switchableViewerSeat(OTHER_PLAYER);
     const snapshot = snapshotOf([
       buildingEntity(11, BUILDING_WAREHOUSE_00, { components: stockpile([[GOOD_WOOD, 2]]) }),
     ]);
 
-    const watchingOther = buildingHoverModel(snapshot, 11, hoverCtx(viewer));
+    const ctx = { ...hoverCtx(viewer), watching: () => true };
+    const watchingOther = buildingHoverModel(snapshot, 11, ctx);
     viewer.watch(HUMAN_PLAYER);
-    const watchingOwner = buildingHoverModel(snapshot, 11, hoverCtx(viewer));
+    const watchingOwner = buildingHoverModel(snapshot, 11, ctx);
 
+    expect(watchingOther?.owner?.stance).toBe('enemy');
+    expect(watchingOwner?.owner).toMatchObject({ player: HUMAN_PLAYER, stance: null });
     expect(watchingOther?.rows).toEqual([]);
     expect(watchingOwner?.rows).toEqual([{ goodId: 'wood', label: 'Drewno', amount: 2 }]);
   });

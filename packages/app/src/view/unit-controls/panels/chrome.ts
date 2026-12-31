@@ -239,6 +239,7 @@ export async function createUnitChrome(
     goods: opts.content.goods,
     houseCost,
     viewer: opts.viewer,
+    watching: opts.watching,
     seatNameOf: opts.seatNameOf,
     diplomacyStance: opts.diplomacyStance,
     playerColourOf: opts.playerColourOf,

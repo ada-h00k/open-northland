@@ -5,7 +5,7 @@ import { healthBar } from '../details-panel/model/bars.js';
 import type { TradeStopModel } from '../details-panel/model/trade.js';
 import { type VehiclePanelModel, vehiclePanelModel } from '../details-panel/model/vehicle.js';
 import type { HoverCardFact, HoverCardRow, VehicleHoverModel } from './model.js';
-import { foreignOwner } from './owner.js';
+import { namedOwner } from './owner.js';
 import type { SettlerHoverContext } from './settler.js';
 
 /**
@@ -33,7 +33,7 @@ export function vehicleHoverModel(
     entityId,
     title: panel.title,
     status: { label: panel.status.label, trouble: panel.status.tone === 'trouble' },
-    owner: foreignOwner(ent, ctx),
+    owner: namedOwner(ent, ctx),
     health: healthBar(ent),
     facts: facts(panel),
     rows: aboard(panel),

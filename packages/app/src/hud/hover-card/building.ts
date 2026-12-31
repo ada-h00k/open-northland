@@ -19,14 +19,14 @@ import {
   usesAndMakes,
 } from '../details-panel/model/building-materials.js';
 import type { BuildingDef, BuildingStockContext } from '../details-panel/model/context.js';
-import type { BuildingHoverModel, HoverCardRow, HoverOwner } from './model.js';
-import { foreignOwner, type HoverOwnerContext } from './owner.js';
+import type { BuildingHoverModel, HoverCardRow } from './model.js';
+import { type HoverOwnerContext, isForeign, namedOwner } from './owner.js';
 
 /**
  * What the cursor card over a building says. Original behavior: the house's name, its construction or
  * upgrade state as a percentage, and one line per good it holds, sorted by the localized name, goods at
  * zero left out. Ours: what a site's bill still needs, the health, a workshop's used goods apart from
- * those it makes, and another seat's owner in place of its goods.
+ * those it makes, the owner of another seat's house in place of its goods, and to a spectator every owner.
  */
 
 export interface BuildingHoverContext extends BuildingStockContext, HoverOwnerContext {}
@@ -42,19 +42,19 @@ export function buildingHoverModel(
   const typeId = buildingTypeOf(ent);
   const def = buildingDef(ctx, typeId);
   const site = ent.components.UnderConstruction !== undefined;
-  const foreign = foreignOwner(ent, ctx);
+  const foreign = isForeign(ent, ctx);
   const seat = pickableSeat(ctx.viewer);
-  const sharesStore = foreign !== null && seat !== null && (storeSharedWithOf(ent) & (1 << seat)) !== 0;
-  const owner: HoverOwner | null = sharesStore ? { ...foreign, sharesStore } : foreign;
+  const sharesStore = foreign && seat !== null && (storeSharedWithOf(ent) & (1 << seat)) !== 0;
+  const owner = namedOwner(ent, ctx);
   return {
     kind: 'building',
     entityId,
     title: buildingTitle(ctx, typeId),
     state: hoverState(ent),
-    owner,
+    owner: owner !== null && sharesStore ? { ...owner, sharesStore } : owner,
     health: healthBar(ent),
     rows:
-      owner !== null && !sharesStore
+      foreign && !sharesStore
         ? []
         : sortByLabel(
             site

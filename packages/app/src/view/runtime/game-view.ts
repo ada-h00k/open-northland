@@ -1515,6 +1515,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       mapSize: deps.mapSize,
       ...(deps.elevation !== undefined ? { elevation: deps.elevation } : {}),
       viewer,
+      watching,
       hostileToward: (owner) => host.diplomacyStance(viewerPlayer(), owner) === 'enemy',
       lang,
       bindings: keyBindings,
@@ -1747,6 +1748,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       card: hoverCard,
       ...createHoverModels(host.content, controls.panelModelContext, {
         viewer,
+        watching,
         seatNameOf: deps.seatNameOf,
         diplomacyStance: (owner) => host.diplomacyStance(viewerPlayer(), owner),
         playerColourOf: deps.playerColourOf,

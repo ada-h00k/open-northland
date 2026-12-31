@@ -5,15 +5,15 @@ import type { PanelBar } from '../details-panel/model/bars.js';
  * What the cursor card says about the thing under it. A settler, a building, a vehicle and another seat's
  * wall share one card: a title, one line under it, and the good rows only a store or a hold fills. A
  * building, a wall and a vehicle show their health; another seat's thing also names its owner and keeps
- * its goods to itself, but for a storehouse its owner opened to the viewer.
+ * its goods to itself, but for a storehouse its owner opened to the viewer. A spectator reads every owner.
  */
 
-/** The seat another seat's building or person belongs to. */
+/** The seat a building, a vehicle or a person belongs to, as the card names it. */
 export interface HoverOwner {
   readonly player: number;
   /** Authored roster name; absent renders the numbered fallback. */
   readonly name?: string;
-  /** The viewer's stance toward the owner, when the game has one to tell. */
+  /** The viewer's stance toward the owner; null toward the viewed seat itself and on the whole map. */
   readonly stance: DiplomacyState | null;
   /** The team swatch as a CSS colour. */
   readonly colour: string;
@@ -48,7 +48,7 @@ export interface BuildingHoverModel {
   readonly title: string;
   /** Null for a finished building; otherwise the state and how far it has come. */
   readonly state: { readonly kind: BuildingHoverState; readonly pct: number } | null;
-  /** Null for the viewer's own building, whose card lists its store instead. */
+  /** Null for a player's own building and an ownerless one. */
   readonly owner: HoverOwner | null;
   readonly health: PanelBar | null;
   readonly rows: readonly HoverCardRow[];
@@ -64,7 +64,7 @@ export interface SettlerHoverModel {
   /** What the viewer's own worker is set to make, after its trade: the products' names, or "everything".
    *  Null for a person without products to set, one with all of them stopped and another seat's person. */
   readonly products: string | null;
-  /** Another seat's person, on a second line under the name; null for the viewer's own. */
+  /** On a second line under the name; null for a player's own person. */
   readonly owner: HoverOwner | null;
   /** The viewer's own person's experience and its nearest profession unlock. */
   readonly facts: readonly HoverCardFact[];

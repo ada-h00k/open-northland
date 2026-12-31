@@ -9,7 +9,7 @@ import {
 import { pickableSeat } from '@open-northland/world/game/viewer-seat';
 import { healthBar, pct } from '../details-panel/model/bars.js';
 import type { BuildingHoverModel } from './model.js';
-import { foreignOwner, type HoverOwnerContext } from './owner.js';
+import { type HoverOwnerContext, namedOwner } from './owner.js';
 
 /**
  * Whether a wall or gate opens a card: any but the viewer's own. Project rule: the player's own walls open
@@ -38,7 +38,7 @@ export function palisadeHoverModel(
       ent.components.UnderConstruction === undefined
         ? null
         : { kind: 'construction', pct: pct(num(palisade.built)) },
-    owner: foreignOwner(ent, ctx),
+    owner: namedOwner(ent, ctx),
     health: healthBar(ent),
     rows: [],
   };

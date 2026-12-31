@@ -110,6 +110,8 @@ export interface UnitControlsOptions {
   /** Whose entities are pickable and orderable; while it names no seat, every player's are pickable as
    *  if owned and no unit reads as an enemy. */
   readonly viewer: ViewerSeat;
+  /** Whether the viewer only watches, for the cards that then name every owner; absent, it plays. */
+  readonly watching?: () => boolean;
   /** Whether the viewer's seat holds an `enemy` stance toward `owner`; gates the right-click attack set. */
   readonly hostileToward: (owner: number) => boolean;
   readonly lang: string;

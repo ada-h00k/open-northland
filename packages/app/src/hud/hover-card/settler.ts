@@ -22,14 +22,14 @@ import {
   settlerProductSelection,
 } from '../details-panel/model/settler-work.js';
 import type { HoverCardFact, SettlerHoverModel } from './model.js';
-import { foreignOwner, type HoverOwnerContext } from './owner.js';
+import { type HoverOwnerContext, isForeign, namedOwner } from './owner.js';
 
 /**
  * What the cursor card over a settler says: who it is and what it does, on one line. Short on purpose -
- * the details panel owns the rest, and the card has to stay readable over a
- * crowded settlement. Another seat's person adds a line naming its owner; the viewer's own
- * worker names the goods it is set to make after its trade, or "everything" while every open one runs,
- * and adds its trained tracks and the one profession it is nearest to unlocking.
+ * the details panel owns the rest, and the card has to stay readable over a crowded settlement. Another
+ * seat's person, and to a spectator every one, adds a line naming its owner; the viewer's own worker names
+ * the goods it is set to make after its trade, or "everything" while every open one runs, and adds its
+ * trained tracks and the one profession it is nearest to unlocking.
  */
 
 /** The details panel's reads, which the own worker's products come through, and whose the person is. */
@@ -44,15 +44,15 @@ export function settlerHoverModel(
 ): SettlerHoverModel | null {
   const ent = entityById(snapshot, entityId);
   if (ent === undefined || !isSettler(ent) || isWildlife(ent)) return null;
-  const owner = foreignOwner(ent, ctx);
+  const foreign = isForeign(ent, ctx);
   return {
     kind: 'settler',
     entityId,
     title: settlerName(ctx, ent),
     profession: jobDisplayName(ctx, playedJobIn(ctx, ent)),
-    products: owner === null ? selectedProducts(ctx, snapshot, ent) : null,
-    owner,
-    facts: owner === null ? [...lessonFacts(ctx, ent), ...trainingFacts(ctx, snapshot, ent)] : [],
+    products: foreign ? null : selectedProducts(ctx, snapshot, ent),
+    owner: namedOwner(ent, ctx),
+    facts: foreign ? [] : [...lessonFacts(ctx, ent), ...trainingFacts(ctx, snapshot, ent)],
   };
 }
 
