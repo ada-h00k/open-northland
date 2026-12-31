@@ -21,7 +21,6 @@ import {
   needRowsFor,
   PRACTICE_COURSE_TICKS,
   practiceRefusal,
-  typeAllowed,
 } from '../progression/index.js';
 import { ATOMIC_EVENT_TYPE_GET_TRAINING, atomicClip, atomicDuration } from '../readviews/animations.js';
 import { isFighterJob, isSchoolType, settlerIdentity } from '../readviews/index.js';
@@ -141,7 +140,8 @@ export function learn(world: World, ctx: SystemContext, command: Extract<Command
   if (points === undefined) return;
   if (target === 'good') {
     const job = schoolMethodJob(ctx.content, settler.tribe, typeId, settler.jobType);
-    if (job === undefined || !typeAllowed(world, ctx, owner, settler.tribe, 'job', job)) return;
+    // The course teaches the good's trade too, and a school discovers none.
+    if (job === undefined || !jobEnabled(world, ctx, owner, settler.tribe, job)) return;
   }
   const pending = world.tryGet(entity, TrainingOrder);
   if (pending?.house === house && pending.lesson?.kind === target && pending.lesson.typeId === typeId) return;

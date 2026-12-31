@@ -40,7 +40,7 @@ import { takeSeat } from '../../orders/training-seats.js';
 import { reidleAsJob } from '../../orders/work/index.js';
 import { courseReach } from '../../progression/course-reach.js';
 import { bankPractice } from '../../progression/practice.js';
-import { goodEnabled, jobEnabled, typeAllowed } from '../../progression/unlocks.js';
+import { goodEnabled, jobEnabled } from '../../progression/unlocks.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import {
   isBarracksOrFoundation,
@@ -141,12 +141,12 @@ function errandStands(
   const lesson = order.lesson;
   if (lesson === undefined) return true;
   if (lesson.kind === 'practice') return settler.jobType === lesson.typeId;
-  // A course the seat may no longer teach is refused even when served.
+  // A course the seat may no longer teach, or a new owner has yet to discover, is refused even when served.
   const owner = ownerOf(world, e);
-  if (!typeAllowed(world, ctx, owner, settler.tribe, lesson.kind, lesson.typeId)) return false;
-  if (lesson.kind === 'job') return true;
+  if (lesson.kind === 'job') return jobEnabled(world, ctx, owner, settler.tribe, lesson.typeId);
+  if (!goodEnabled(world, ctx, owner, settler.tribe, lesson.typeId)) return false;
   const job = schoolMethodJob(ctx.content, settler.tribe, lesson.typeId, settler.jobType);
-  return job !== undefined && typeAllowed(world, ctx, owner, settler.tribe, 'job', job);
+  return job !== undefined && jobEnabled(world, ctx, owner, settler.tribe, job);
 }
 
 /** Bring the recruit that served its term at `barracks` back out a soldier, armed from the stock as far

@@ -306,7 +306,8 @@ const SHIP = 64;
 const CARPENTER_TRACK = 3;
 const HUNTER_TRACK = 37;
 
-it('a lesson teaches the discovered wares that ask no more works and the trades on the way, and discovers none', () => {
+/** A collector beside a school that teaches CART, the carpenter's second tier, with nothing discovered. */
+function tierSchool() {
   const base = testContent();
   const need = (target: 'job' | 'good', targetId: number, amount: number, track: number) => ({
     target,
@@ -360,6 +361,11 @@ it('a lesson teaches the discovered wares that ask no more works and the trades 
   sim.world.add(school, Building, { ...standingHouse(sim.content, SCHOOL, TRIBE), built: ONE, level: 0 });
   sim.world.add(school, Position, { x: fx.fromInt(SCHOOL_AT.x), y: fx.fromInt(SCHOOL_AT.y) });
   sim.world.add(school, Owner, { player: 0 });
+  return { sim, pupil, school };
+}
+
+it('a lesson teaches the discovered wares that ask no more works and the trades on the way, and discovers none', () => {
+  const { sim, pupil, school } = tierSchool();
   for (const good of [BENCH, CART, SHIP]) discoverTechnology(sim.world, 0, TRIBE, 'good', good);
   for (const job of [WOODCUTTER, CARPENTER, SMITH]) discoverTechnology(sim.world, 0, TRIBE, 'job', job);
   learn(sim.world, ctxOf(sim), { kind: 'learn', entity: pupil, house: school, target: 'good', typeId: CART });
@@ -375,6 +381,29 @@ it('a lesson teaches the discovered wares that ask no more works and the trades 
   expect(sim.world.get(pupil, SettlerProgress).experience.size).toBe(0);
   sim.step();
   expect(goodEnabled(sim.world, ctxOf(sim), 0, TRIBE, HIDDEN_CART)).toBe(false);
+});
+
+it('a course in a discovered good waits for its trade, and ends where a new owner has not discovered it', () => {
+  const { sim, pupil, school } = tierSchool();
+  const enrol = (): void =>
+    learn(sim.world, ctxOf(sim), {
+      kind: 'learn',
+      entity: pupil,
+      house: school,
+      target: 'good',
+      typeId: CART,
+    });
+  discoverTechnology(sim.world, 0, TRIBE, 'good', CART);
+  enrol();
+  expect(sim.world.has(pupil, TrainingOrder)).toBe(false);
+
+  discoverTechnology(sim.world, 0, TRIBE, 'job', CARPENTER);
+  enrol();
+  sim.world.mut(pupil, TrainingOrder).drillTicksLeft = 0;
+  for (const entity of [pupil, school]) sim.world.mut(entity, Owner).player = 1;
+  planLessonStep(sim, pupil);
+  expect(sim.world.has(pupil, TrainingOrder)).toBe(false);
+  expect(sim.world.get(pupil, SettlerProgress).learned).toBeUndefined();
 });
 
 it('keeps a served lesson when the school is razed before the pupil plans again', () => {

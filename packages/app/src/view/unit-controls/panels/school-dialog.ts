@@ -300,7 +300,7 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
     const queued = trainingQueueOf(state, house);
     choices = schoolChoices(
       groups.filter(
-        (group) => status === undefined || status('job', group.jobType, tribeId, player)?.allowed === true,
+        (group) => status === undefined || status('job', group.jobType, tribeId, player)?.enabled === true,
       ),
       (course) =>
         status === undefined || status(course.target, course.typeId, tribeId, player)?.enabled === true,
