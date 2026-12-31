@@ -20,6 +20,8 @@ interface RulesView {
   readonly observerSlots: number;
   /** The names of those who watch. */
   readonly observers: readonly string[];
+  /** The reader watches, and needs no word on what that means for the players. */
+  readonly watches: boolean;
   /** Null for whoever only reads the speed and the slots. */
   readonly pick: { readonly disabled: boolean } | null;
   /** What the match is worth to the reader; null without an opponent. */
@@ -114,12 +116,12 @@ export function rulesCard(onRules: (change: Pick<Partial<RankedRules>, 'speed' |
       pickSlots.setDisabled(view.pick?.disabled !== false);
       readSlots.hidden = view.pick !== null;
       readSlots.textContent = slots === 0 ? rules.noObservers : String(slots);
-      watching.hidden = slots === 0;
+      watching.hidden = slots === 0 || (view.watches && view.observers.length === 0);
       watching.textContent = [
         ...(view.observers.length === 0
           ? []
           : [formatMessage(room.watching, { nicks: view.observers.map(isolated).join(', ') })]),
-        room.watchersSee,
+        ...(view.watches ? [] : [room.watchersSee]),
       ].join(' ');
       peace.hidden = view.peaceMinutes === null;
       if (view.peaceMinutes !== null)

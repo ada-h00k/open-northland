@@ -240,6 +240,7 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
       peaceMinutes: deps.peaceMinutes(told.mapId) ?? null,
       observerSlots: ranked.observerSlots,
       observers: room.members.flatMap(({ nick }) => (isPlayer(room, nick) ? [] : [nick])),
+      watches,
       pick: open && host ? { disabled: !connected } : null,
       stake: self === null ? null : (ranked.stakes?.[self.account] ?? null),
       share: news.share,

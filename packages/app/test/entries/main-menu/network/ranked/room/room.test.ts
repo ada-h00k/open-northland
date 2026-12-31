@@ -801,6 +801,7 @@ describe('the observers of a ranked room', () => {
     expect(shown(element)).toContain('Dag');
     expect(shown(element)).toContain('Bjorn');
     expect(bar(element)).toBe(messages().networkRoom.watching);
+    expect(shown(element)).not.toContain(copy.room.watchersSee);
     expect(visible(element, '.network-nations')).toEqual([]);
     expect(visible(element, '.network-bar__title ~ button, [role="switch"]')).toEqual([]);
     for (const each of visible(element, '.network-map button')) each.click();

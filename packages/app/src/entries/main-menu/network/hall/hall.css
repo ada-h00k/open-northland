@@ -194,6 +194,9 @@
   margin-top: auto;
   padding-top: calc(var(--u) * 6);
 }
+.network-card__watch {
+  margin-left: auto;
+}
 .network-heads {
   display: inline-flex;
   align-items: center;
