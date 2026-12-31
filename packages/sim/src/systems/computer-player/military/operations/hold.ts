@@ -181,10 +181,14 @@ function stageOf(env: OperationEnv): HoldStage {
 }
 
 /** The free men on the door's land who may join a band ({@link joinsBand}), strongest first, then by id, less
- *  what `floor`, or the part of the army its level keeps at home, still wants once the seat's other soldiers at
- *  home are counted: the archers on its towers, the men out for gear and those answering a raid guard it as
- *  well. */
-function spareMen(env: OperationEnv, free: readonly Entity[], floor: number): Entity[] {
+ *  what the stage's floor, or the part of the army its level keeps at home, still wants once the seat's other
+ *  soldiers at home are counted: the archers on its towers, the men out for gear and those answering a raid guard
+ *  it as well. No level keeps a part back at a stage that sends `everyone`. */
+function spareMen(
+  env: OperationEnv,
+  free: readonly Entity[],
+  { homeFloor, everyone }: Pick<HoldStage, 'homeFloor' | 'everyone'>,
+): Entity[] {
   const { world, ctx, terrain, seat } = env;
   const land = terrain.componentOf(env.home);
   const ready = free.filter(
@@ -192,7 +196,8 @@ function spareMen(env: OperationEnv, free: readonly Entity[], floor: number): En
   );
   const army = ownedFightersOf(world, ctx.content, seat).filter((e) => isLiveFighter(world, e)).length;
   const staying = army - operationMembersOf(world, seat).size - ready.length;
-  const kept = Math.max(floor, army - shareOf(army, computerProfileOf(world, seat).army.strikeShare));
+  const { strikeShare } = computerProfileOf(world, seat).army;
+  const kept = everyone ? homeFloor : Math.max(homeFloor, army - shareOf(army, strikeShare));
   return strongestFirst(env, ready).slice(0, Math.max(0, ready.length - Math.max(0, kept - staying)));
 }
 
@@ -232,11 +237,12 @@ function reinforceAndJudge(env: OperationEnv, op: HoldOperation, free: Entity[])
   const area = holdAreaOf(env.world, env.ctx, env.seat);
   if (area === null || area.point.hx !== op.target.hx || area.point.hy !== op.target.hy)
     return ends('targetLost');
-  const { edge, outmatched, homeFloor } = stageOf(env);
+  const stage = stageOf(env);
+  const { edge, outmatched } = stage;
   const defence = believedAreaDefence(env.world, env.ctx, env.seat, area, rivalsPaid(env));
   let points =
     bandPoints(env, op.members) + fortPoints(env) + friendPointsIn(env.world, env.ctx, env.seat, area);
-  const spare = spareMen(env, free, homeFloor);
+  const spare = spareMen(env, free, stage);
   const wanting = !reaches(points, defence, edge);
   const tips = wanting && reaches(points + bandPoints(env, spare), defence, edge);
   if (spare.length > 0 && (tips || spare.length >= REINFORCE_MEN)) {
@@ -492,8 +498,9 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
   if (ctx.tick < ready + army.groundDelayTicks - HOLD_LEAD_TICKS) return null;
   const area = holdAreaOf(world, ctx, seat);
   if (area === null) return null;
-  const { edge, homeFloor, everyone } = stageOf(env);
-  const spare = spareMen(env, free, homeFloor);
+  const stage = stageOf(env);
+  const { edge, everyone } = stage;
+  const spare = spareMen(env, free, stage);
   if (spare.length < HOLD_SURE_MEN) return null;
   const paid = rivalsPaid(env);
   const defence = believedAreaDefence(world, ctx, seat, area, paid);

@@ -303,11 +303,13 @@ describe('hold operations', () => {
     expect(onlyHold(sim).reason).toBe('outmatched');
   });
 
-  it('empties the home against a rival near his win', () => {
-    const { sim } = holdWorld();
-    rivalPaid(sim, CHECKS - 1);
-    decide(sim, LOOK);
-    expect(onlyHold(sim).members).toHaveLength(ARMY);
+  it('empties the home against a rival near his win, on every level', () => {
+    for (const difficulty of ['hard', 'medium', 'easy'] as const) {
+      const { sim } = holdWorld(undefined, difficulty);
+      rivalPaid(sim, CHECKS - 1);
+      for (let tick = LOOK; holds(sim).length === 0; tick += DECISION) decide(sim, tick);
+      expect(onlyHold(sim).members).toHaveLength(ARMY);
+    }
   });
 
   it('weighs a guardian starting in the area with his whole army, and never as a threat to the home', () => {
