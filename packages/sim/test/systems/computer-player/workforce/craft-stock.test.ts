@@ -186,6 +186,19 @@ describe('stock-driven craft seats', () => {
     expect(crew(2, true)).toEqual([['potion_agility'], ['potion_berserker']]);
   });
 
+  it('leaves the agility potion until every soldier has his healing potion, unless archers are the enemy', () => {
+    const brews: Readonly<Record<string, number>> = { potion_heal_big: 2, potion_agility: 3 };
+    const plan = CRAFT_PLANS_BY_BUILDING_ID.work_druid_01 as StockCraftPlan;
+    /** What the lone druid brews for 20 soldiers, `healed` of them with a healing potion and three more in store. */
+    const loneDruid = (healed: number) => {
+      const bag = (good: number) => ({ users: 20, carrying: good === 2 ? healed : 0 });
+      const r = reads({ 2: 3 }, {}, { typeOf: (id) => brews[id], bag });
+      return stockSeats(plan, r, Object.values(brews), fresh(1)).seats[0];
+    };
+    expect(loneDruid(12)).toEqual(['potion_heal_big']);
+    expect(loneDruid(20)).toEqual(['potion_agility']);
+  });
+
   it('gives the poison, the balm and the healing potion a druid each in a full hut of a hard seat', () => {
     const brews: Readonly<Record<string, number>> = { poison: 1, balm_heal: 2, potion_heal_big: 3 };
     const plan = NATION_CRAFT_PLANS.twoBrews.work_druid_01 as StockCraftPlan;

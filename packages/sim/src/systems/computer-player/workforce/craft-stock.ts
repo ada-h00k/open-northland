@@ -60,7 +60,7 @@ export interface StockWant {
    *  {@link OPERATOR_SHARE_UNITS} it lacks at most. A crew too small for one leaves it to its turn. */
   readonly oneIn?: number;
   /** The share {@link oneIn} gives, ahead of every other want's, while the seat's enemies are mostly archers
-   *  ({@link StockReads.facesArchers}). */
+   *  ({@link StockReads.facesArchers}). Against any others the good serves little, so the want ranks last. */
   readonly oneInAgainstArchers?: number;
 }
 
@@ -269,13 +269,14 @@ function liveWants(
     const lack = target - stock;
     const army = want.target.kind === 'army';
     const kept = held && want.target.kind !== 'bagged';
-    const counters = want.oneInAgainstArchers !== undefined && reads.facesArchers();
+    const answers = want.oneInAgainstArchers !== undefined;
+    const counters = answers && reads.facesArchers();
     live.push({
       want,
       goods,
       army,
       lack,
-      rank: lack + (kept ? OPERATOR_SHARE_UNITS : 0),
+      rank: answers && !counters ? 0 : lack + (kept ? OPERATOR_SHARE_UNITS : 0),
       oneIn: counters ? want.oneInAgainstArchers : want.oneIn,
       order: counters ? AHEAD_OF_PLAN : order,
     });
