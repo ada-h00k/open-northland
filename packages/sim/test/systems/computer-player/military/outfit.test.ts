@@ -44,6 +44,8 @@ const ARMOR_WOOL = 61;
 const ARMOR_CHAIN = 62;
 /** Soldiers enough to pass the per-decision bound. */
 const CROWD = ARMOUR_FETCHES_PER_DECISION + 2;
+/** Cells enough that a man at one end finds no goods at the other. */
+const WIDE_MAP = 80;
 
 function armourContent(): ContentSet {
   const base = testContent();
@@ -88,9 +90,9 @@ function soldierAt(sim: Simulation, x: number, armed = true): Entity {
   return e;
 }
 
-function stock(sim: Simulation, amounts: ReadonlyMap<number, number>): void {
+function stock(sim: Simulation, amounts: ReadonlyMap<number, number>, at = 12): void {
   const e = sim.world.create();
-  sim.world.add(e, Position, { x: fx.fromInt(12), y: fx.fromInt(2) });
+  sim.world.add(e, Position, { x: fx.fromInt(at), y: fx.fromInt(2) });
   sim.world.add(e, Stockpile, { amounts: new Map(amounts) });
   sim.world.add(e, Owner, { player: SEAT });
 }
@@ -125,6 +127,24 @@ describe('armourFetchOrders - dressing armed soldiers later', () => {
     expect([...sent.values()]).toEqual([
       best,
       ...new Array<number>(ARMOUR_FETCHES_PER_DECISION - 1).fill(next),
+    ]);
+  });
+
+  it('sends each man for the best he can fetch from where he stands, past the better pieces out of his reach', () => {
+    const sim = new Simulation({ seed: 1, content: armourContent(), map: grassCellMap(WIDE_MAP, 6) });
+    sim.enqueueSetup({ kind: 'setSignpostNavigation', enabled: true });
+    sim.step();
+    const [best, next] = armorGoodsByProtection(sim.content);
+    if (best === undefined || next === undefined) throw new Error('setup: two armour goods expected');
+    stock(sim, new Map([[best, CROWD]]), WIDE_MAP - 2);
+    stock(sim, new Map([[next, 1]]));
+    const here = soldierAt(sim, 1);
+    const without = soldierAt(sim, 2);
+    const there = soldierAt(sim, WIDE_MAP - 4);
+
+    expect([...ordered(sim, [here, without, there])]).toEqual([
+      [here, next],
+      [there, best],
     ]);
   });
 });

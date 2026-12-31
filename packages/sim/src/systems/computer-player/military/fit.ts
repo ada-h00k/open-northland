@@ -6,9 +6,10 @@ import { towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { armorGoodsByProtection, isFighter, mayChangeEquipSlot } from '../../readviews/index.js';
+import { seatBarracksOf } from '../base.js';
 import { seatHasSide } from '../seat-side.js';
 
-import { seatArmsStock } from './outfit.js';
+import { armourHandOut } from './outfit.js';
 import { isLiveFighter } from './points.js';
 
 /** The arms sides whose seat dresses its army: chain and plate on `ironArms`, tunics on the other two. */
@@ -22,7 +23,7 @@ export const NO_ARMOUR_WAIT: ReadonlySet<Entity> = new Set();
  * a decision. Owner ruling: a soldier without armour while his seat has armour to give him is no army.
  * While the seat's strategy dresses its army ({@link seatDressesArmy}), as many armed men without armour of
  * the seat's fighters at home outside every operation ({@link homeFighters}), the men a dressing errand may
- * send, as there are pieces of armour in the stock those errands can fetch ({@link seatArmsStock}) wait,
+ * send, wait as there are pieces of armour each can fetch from where he stands ({@link armourHandOut}),
  * the lowest ids first; the rest fight as they are, no piece being there for them. A man holding a tower
  * post and one whose trade wears no armour never wait, since no errand dresses either. Approximation: the
  * errands draw only on the men the settlement's defence leaves free this decision, while the strategy and
@@ -39,20 +40,12 @@ export function armourWaiters(world: World, ctx: SystemContext, player: number):
   const waits = (e: Entity): boolean => isLiveFighter(world, e) && waitsForArmour(world, ctx, e);
   const first = fighters.findIndex(waits);
   if (first < 0) return NO_ARMOUR_WAIT;
-  const stock = seatArmsStock(world, ctx, player);
-  if (stock === null) return NO_ARMOUR_WAIT;
-  // At most the men from `first` on can wait, so the pieces are counted only that far.
-  const most = fighters.length - first;
-  const goods = armorGoodsByProtection(ctx.content);
-  let pieces = 0;
-  for (let i = 0; i < goods.length && pieces < most; i++) {
-    pieces += stock.unitsUpTo(goods[i] as number, most - pieces);
-  }
-  if (pieces <= 0) return NO_ARMOUR_WAIT;
+  if (seatBarracksOf(world, ctx, player) === null) return NO_ARMOUR_WAIT;
+  const handOut = armourHandOut(world, ctx, player, new Map());
   const waiting = new Set<Entity>();
-  for (let i = first; i < fighters.length && waiting.size < pieces; i++) {
+  for (let i = first; i < fighters.length; i++) {
     const e = fighters[i];
-    if (e !== undefined && (i === first || waits(e))) waiting.add(e);
+    if (e !== undefined && (i === first || waits(e)) && handOut(e) !== null) waiting.add(e);
   }
   return waiting;
 }

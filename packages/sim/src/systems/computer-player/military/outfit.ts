@@ -10,6 +10,7 @@ import {
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
+import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import { spokenFor } from '../../ai-shared/military/errand.js';
 import type { SystemContext } from '../../context.js';
@@ -24,6 +25,8 @@ import { equipFetchesHeld } from '../../settlers/drives/equip-fetches.js';
 import { type ReachableStock, reachableStock } from '../../settlers/planner/recruit-arming.js';
 import { FetchableStock, interactionCell } from '../../settlers/targets/index.js';
 import { networkLimitAt } from '../../signposts/index.js';
+import { goodsSearchLimitAt } from '../../signposts/reach.js';
+import { entityNode } from '../../spatial/nodes.js';
 import { keepsStorePriority, stockCapacity } from '../../stores/index.js';
 import { seatBarracksOf } from '../base.js';
 
@@ -102,7 +105,8 @@ export function seatArmsStock(world: World, ctx: SystemContext, player: number):
   return barracks === null ? null : stockReachedFrom(world, ctx, player, barracks);
 }
 
-/** The stock an errand of `player`'s men about `building` can fetch ({@link reachableStock}); null without a map. */
+/** The stock the seat's network brings within an errand of `player`'s men about `building` ({@link reachableStock}):
+ *  its porters carry it to the door from farther off than a man there searches. Null without a map. */
 export function stockReachedFrom(
   world: World,
   ctx: SystemContext,
@@ -116,14 +120,59 @@ export function stockReachedFrom(
   return reachableStock(world, ctx, terrain, player, reach);
 }
 
+/** The stock an errand of `player`'s man standing on `node` can fetch: he searches for goods about his own feet,
+ *  a shorter reach than the network he may walk. */
+function stockReachedAt(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  player: number,
+  node: NodeId,
+): ReachableStock {
+  const { content } = ctx;
+  const reach = goodsSearchLimitAt(world, content, terrain, player, terrain.xOf(node), terrain.yOf(node));
+  return reachableStock(world, ctx, terrain, player, reach);
+}
+
+/**
+ * Hands `player`'s armour out man by man: each call books the man asked for the best protection his own errand can
+ * fetch from where he stands ({@link stockReachedAt}) past the units `booked` already, and gives the good, or null
+ * when no piece is left within his reach. Costs him the stores holding armour, and nothing while none lends any.
+ */
+export function armourHandOut(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  booked: Map<number, number>,
+): (e: Entity) => number | null {
+  const lendable = FetchableStock.of(world, ctx);
+  const goods = armorGoodsByProtection(ctx.content);
+  return (e) => {
+    let stock: ReachableStockUnits | undefined;
+    for (let i = 0; i < goods.length; i++) {
+      const good = goods[i] as number;
+      const promised = booked.get(good) ?? 0;
+      if (lendable.lendableUnits(player, good) <= promised) continue;
+      stock ??=
+        ctx.terrain === undefined
+          ? { units: (kind) => lendable.lendableUnits(player, kind) }
+          : stockReachedAt(world, ctx, ctx.terrain, player, entityNode(world, ctx.terrain, e));
+      if (stock.units(good) <= promised) continue;
+      booked.set(good, promised + EQUIP_FETCH_UNITS);
+      return good;
+    }
+    return null;
+  };
+}
+
 /** Armed soldiers the seat sends for armour per decision. Authored: a few at a time keep most of the band
  *  at the door while it dresses, and at one decision every 60 ticks a stocked village still dresses dozens
  *  of men a game minute. */
 export const ARMOUR_FETCHES_PER_DECISION = 3;
 
 /**
- * Equip orders dressing the armed soldiers of `men` whose armour slot is empty, the best protection the
- * seat's errands can still fetch first ({@link seatArmsStock}), at most {@link ARMOUR_FETCHES_PER_DECISION}.
+ * Equip orders dressing the armed soldiers of `men` whose armour slot is empty, each in the best protection he can
+ * still fetch ({@link armourHandOut}), at most {@link ARMOUR_FETCHES_PER_DECISION}.
  * The assistant's recruit arming dresses a man only when his weapon lands, so this is the player's own equip
  * order for the men armed before the armour was made. A man another drive holds or still under an arming
  * booking is left alone; the stock already promised to errands under way is spoken for.
@@ -135,33 +184,18 @@ export function armourFetchOrders(
   men: readonly Entity[],
 ): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
-  let stock: ReachableStockUnits | undefined;
-  let underway: Map<number, number> | undefined;
+  let handOut: ((e: Entity) => number | null) | undefined;
   for (const e of men) {
     if (commands.length >= ARMOUR_FETCHES_PER_DECISION) break;
     const eq = world.tryGet(e, Equipment);
     if (eq === undefined || eq.weapon === null || eq.armor !== null) continue;
     if (world.has(e, AssistantRecruit) || spokenFor(world, e)) continue;
     if (!mayChangeEquipSlot(world, e, 'armor')) continue;
-    stock ??= seatArmsStock(world, ctx, player) ?? lendableStockOf(world, ctx, player);
-    underway ??= new Map(equipFetchesHeld(world).get(player));
-    const held = underway;
-    const ledger = stock;
-    const goodType = armorGoodsByProtection(ctx.content).find(
-      (good) => ledger.units(good) > (held.get(good) ?? 0),
-    );
-    if (goodType === undefined) break; // the stock lends no armour
-    held.set(goodType, (held.get(goodType) ?? 0) + EQUIP_FETCH_UNITS);
-    commands.push({ kind: 'equipGood', entity: e, group: 'armor', slot: 0, goodType });
+    handOut ??= armourHandOut(world, ctx, player, new Map(equipFetchesHeld(world).get(player)));
+    const goodType = handOut(e);
+    if (goodType !== null) commands.push({ kind: 'equipGood', entity: e, group: 'armor', slot: 0, goodType });
   }
   return commands;
-}
-
-/** `player`'s whole lendable stock ({@link FetchableStock}), for a seat with no barracks door to reach
- *  from. */
-function lendableStockOf(world: World, ctx: SystemContext, player: number): ReachableStockUnits {
-  const ledger = FetchableStock.of(world, ctx);
-  return { units: (good) => ledger.lendableUnits(player, good) };
 }
 
 /** Mead, and the spices the nations without it carry in its place. */
