@@ -365,6 +365,21 @@ describe('workforce module - the farm and mill crews', () => {
   });
 });
 
+describe('workforce module - a second farm', () => {
+  it('keeps its first farmer however few the first one lacks, so its fields are tended', () => {
+    const content = grainContent();
+    const seat = seatOn(content, [FARM_TYPE, FARM_TYPE], BUILDER_CAP + SPARE_MEN);
+    const farms = ownedBuildings(seat.sim.world, SEAT).filter(
+      (e) => seat.sim.world.get(e, Building).buildingType === FARM_TYPE,
+    );
+    expect(farms).toHaveLength(2);
+    for (const wheat of [0, linesOf(content, WHEAT).glut]) {
+      seat.stock(WHEAT, wheat);
+      for (const farm of farms) expect(operatorTiers(seat, content, farm, crewOf(0)).min).toBe(1);
+    }
+  });
+});
+
 const HERB_HUT = 70;
 const HERBALIST = 29;
 const HERB = 62;

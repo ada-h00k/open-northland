@@ -17,27 +17,35 @@ import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
 import { mayChangeEquipment } from '../../readviews/index.js';
 import { equipFetchesHeld } from '../../settlers/drives/equip-fetches.js';
 import { learnsAtWork } from '../../settlers/planner/assistant-grants.js';
-import { FetchableStock } from '../../settlers/targets/index.js';
+import { seatBaseOf } from '../base.js';
+import { stockReachedFrom } from '../military/outfit.js';
 import { isOperatorSlot } from './operator-slot.js';
 
 /**
  * Equip orders handing the seat's parchments, the goods that raise experience, to the men they pay most
  * with: the workshops' craftsmen first, whose every percent is output while a gatherer's or a builder's only
  * quickens his strokes, and in either group the least experienced first, whom a work teaches most. The
- * assistant's own hand-out gives one to whoever asks first. A man on an errand, or with a load the order
- * would drop, waits for a later unit.
+ * assistant's own hand-out gives one to whoever asks first. A man on an errand, with a load the order would
+ * drop, or `commanded` otherwise this decision waits for a later unit.
  */
-export function parchmentOrders(world: World, ctx: SystemContext, player: number): PlayerCommand[] {
+export function parchmentOrders(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  commanded: ReadonlySet<Entity>,
+): PlayerCommand[] {
   const good = ctx.content.goods.find((g) => g.equip?.experienceGainPct !== undefined)?.typeId;
-  if (good === undefined) return [];
+  const base = seatBaseOf(world, ctx, player);
+  if (good === undefined || base === null) return [];
   const underway = equipFetchesHeld(world).get(player)?.get(good) ?? 0;
-  const units = FetchableStock.of(world, ctx).lendableUnits(player, good) - underway;
+  const units = (stockReachedFrom(world, ctx, player, base)?.units(good) ?? 0) - underway;
   if (units <= 0) return [];
   const limit = assistantExperienceLimit(world, player);
   const crafts: Entity[] = [];
   const others: Entity[] = [];
   for (const e of homeSettlers(world, ctx, player)) {
-    if (takesParchment(world, ctx, e, good, limit)) (worksHouse(world, ctx, e) ? crafts : others).push(e);
+    if (!commanded.has(e) && takesParchment(world, ctx, e, good, limit))
+      (worksHouse(world, ctx, e) ? crafts : others).push(e);
   }
   return [...greenestFirst(world, ctx, crafts), ...greenestFirst(world, ctx, others)]
     .slice(0, units)

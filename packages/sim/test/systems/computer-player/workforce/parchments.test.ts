@@ -44,7 +44,7 @@ function parchmentContent(): ContentSet {
   });
 }
 
-it('hands a parchment to the greenest craftsman, then to the other trades, and to no man near his mastery', () => {
+it('hands a parchment to the greenest craftsman, then to the masters of the workshops, then to the other trades', () => {
   const content = parchmentContent();
   const sim = aiSim(1, content);
   placeHq(sim);
@@ -71,15 +71,16 @@ it('hands a parchment to the greenest craftsman, then to the other trades, and t
     sim.world.mut(e, SettlerProgress).skill = new Map([[FARMER_TRACK, xp]]);
     noteSettlerProgress(sim.world, e);
   };
-  const takers = (units: number): Entity[] => {
+  const takers = (units: number, commanded: readonly Entity[] = []): Entity[] => {
     sim.world.mut(entityOfBuilding(sim, HQ_TYPE), Stockpile).amounts.set(PARCHMENT, units);
-    return parchmentOrders(sim.world, { ...ctxOf(sim), content }, SEAT).flatMap((c) =>
+    return parchmentOrders(sim.world, { ...ctxOf(sim), content }, SEAT, new Set(commanded)).flatMap((c) =>
       c.kind === 'equipGood' ? [c.entity] : [],
     );
   };
   learnt(practised, EXPERIENCE_MASTERY_XP / 10);
   expect(takers(1)).toEqual([green]);
   expect(takers(3)).toEqual([green, practised, builder]);
+  expect(takers(3, [green])).toEqual([practised, builder]);
   learnt(practised, EXPERIENCE_MASTERY_XP);
-  expect(takers(3)).toEqual([green, builder]);
+  expect(takers(2)).toEqual([green, practised]);
 });

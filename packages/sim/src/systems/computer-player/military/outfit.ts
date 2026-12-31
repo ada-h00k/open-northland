@@ -104,10 +104,20 @@ export type ReachableStockUnits = Pick<ReachableStock, 'units'>;
  * or a map. Errands reach only stores inside the barracks door's signpost network.
  */
 export function seatArmsStock(world: World, ctx: SystemContext, player: number): ReachableStock | null {
-  const terrain = ctx.terrain;
   const barracks = seatBarracksOf(world, ctx, player);
-  if (terrain === undefined || barracks === null) return null;
-  const door = interactionCell(world, ctx, terrain, barracks);
+  return barracks === null ? null : stockReachedFrom(world, ctx, player, barracks);
+}
+
+/** The stock an errand of `player`'s men about `building` can fetch ({@link reachableStock}); null without a map. */
+export function stockReachedFrom(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  building: Entity,
+): ReachableStock | null {
+  const terrain = ctx.terrain;
+  if (terrain === undefined) return null;
+  const door = interactionCell(world, ctx, terrain, building);
   const reach = networkLimitAt(world, terrain, player, terrain.xOf(door), terrain.yOf(door));
   return reachableStock(world, ctx, terrain, player, reach);
 }

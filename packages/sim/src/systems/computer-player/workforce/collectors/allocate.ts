@@ -182,8 +182,8 @@ function seatBuilders({ world, ctx, player, force, builderJob }: CollectorPostin
  * a good's first takes a builder from a seat down to `builderFloor` of them. A post beyond the first takes a
  * collect-anything gatherer before any spare man, dropping him from `genericCollectors` so the generic
  * upkeep leaves his flag to the post: the seat's least pointed man goes before a builder. Every other
- * post, here as in the top-ups and the generic posts, goes to the spare man most experienced on the
- * track it trains. An apprentice is never moved off his good. Only the goods `posts` picks are posted; a
+ * post, here as in the top-ups and the generic posts, goes to the spare man whose experience it uses
+ * best ({@link postingRank}). An apprentice is never moved off his good. Only the goods `posts` picks are posted; a
  * veteran may still be moved off any wanted good.
  */
 export function allocateCollectors(

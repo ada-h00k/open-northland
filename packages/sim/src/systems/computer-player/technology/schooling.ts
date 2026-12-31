@@ -1,6 +1,7 @@
 import {
   Building,
   Carrying,
+  EquipOrder,
   JobAssignment,
   learningSlowdownFactor,
   ProductionCounters,
@@ -95,9 +96,10 @@ export class Schooling {
     }
     const school = this.nearestWithSeat(building, standing);
     if (school === null) return WAIT;
-    // A man holding a load waits until he sets it down, since the trade change would drop it.
+    // A man holding a load waits until he sets it down, since the trade change would drop it, and one on his way to
+    // a piece of gear until he has it.
     const spare = force.take(
-      (e) => !world.has(e, Carrying),
+      (e) => !world.has(e, Carrying) && !world.has(e, EquipOrder),
       (e) => -bestPercent(world, ctx, e, () => true),
     );
     if (spare === null) return WAIT;

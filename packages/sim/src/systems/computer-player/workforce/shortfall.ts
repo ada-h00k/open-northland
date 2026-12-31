@@ -4,11 +4,9 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { isEdibleFoodIn } from '../../readviews/index.js';
-import { FOOD_GROWS_FROM_TICKS } from '../game-phase.js';
 import { seatNation } from '../herd.js';
 import { bagUseOf } from './bag-users.js';
 import { enabledProducts } from './craft-goods.js';
-import { foodRunsShort } from './food.js';
 import { shelvesTaking } from './supply.js';
 
 /** The minutes a good's stock is read over (authored): past the dip between two harvests or two rounds of a
@@ -16,8 +14,8 @@ import { shelvesTaking } from './supply.js';
 const STOCK_READ_MINUTES = 5;
 
 /**
- * Whether the seat's houses of a food or drink chain's `type` make too little: its food runs short
- * ({@link foodRunsShort}), nothing another house makes for them does, or more hands here would only share it out,
+ * Whether the houses of a food or drink chain's `type` make too little on a seat whose food runs short
+ * (`foodRunsShort`, `food.ts`): nothing another house makes for them runs short, or more hands here would only share it out,
  * and their own product does: a food at once, a good other houses work up once their shelves stand under half
  * full, and one for the bag while more men go without than lie in store.
  */
@@ -28,17 +26,15 @@ export function makesTooLittle(
   owned: readonly Entity[],
   type: BuildingType,
 ): boolean {
-  if (ctx.tick < FOOD_GROWS_FROM_TICKS) return false;
   const { mergedRecipeByBuilding, selfFilledGoods } = contentIndex(ctx.content);
   const held = (good: number): number => meanHeldLately(world, player, good, STOCK_READ_MINUTES);
   const shelvesBare = (good: number): boolean =>
     held(good) < Math.floor(shelvesTaking(world, ctx, owned, good) / 2);
   const inputs = mergedRecipeByBuilding.get(type.typeId)?.inputs ?? [];
   if (inputs.some(({ goodType }) => !selfFilledGoods.has(goodType) && shelvesBare(goodType))) return false;
-  const lacking = enabledProducts(world, ctx, player, seatNation(world, player), type).some((good) => {
+  return enabledProducts(world, ctx, player, seatNation(world, player), type).some((good) => {
     if (isEdibleFoodIn(ctx.content, good) || shelvesBare(good)) return true;
     const { users, carrying } = bagUseOf(world, ctx, player, good);
     return held(good) < users - carrying;
   });
-  return lacking && foodRunsShort(world, ctx, player, owned);
 }

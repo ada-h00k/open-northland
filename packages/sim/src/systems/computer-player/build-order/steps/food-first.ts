@@ -85,8 +85,8 @@ const FOCUS_CHAIN: readonly string[] = [
  *  one, site or standing, since a well rises for many lines; the ones before it count on their own. */
 const BREAD_CHAIN_OPENER = 'work_mill_00';
 
-/** Whether `type` is a workshop whose first post goes to the man who earned its trade, ahead of a school
- *  lesson and with the food chain's first hands (owner ruling): the pottery, whose bricks the school
+/** Whether `type` is a workshop whose first post goes to a man who earned its trade while the school takes nobody,
+ *  and with the food chain's first hands (owner ruling): the pottery, whose bricks the school
  *  waits on, the mason hut, the mill and the bakery, at any tier. */
 export function earnedTradeWorkshop(ctx: SystemContext, type: BuildingType): boolean {
   return EARNED_TRADE_WORKSHOPS.some((id) => ofKind(ctx, id, type));

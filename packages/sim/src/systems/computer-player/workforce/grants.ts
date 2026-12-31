@@ -43,6 +43,11 @@ export function settlementGrantOrders(world: World, ctx: SystemContext, player: 
     const percent = DEFAULT_ASSISTANT_EXPERIENCE_LIMIT;
     commands.push({ kind: 'setAssistantExperienceLimit', player, percent });
   }
+  // The seat hands its parchments out itself (`parchments.ts`).
+  for (const goodType of granted) {
+    if (ctx.content.goods.find((g) => g.typeId === goodType)?.equip?.experienceGainPct !== undefined)
+      commands.push({ kind: 'setAssistantGrant', player, goodType, enabled: false });
+  }
   for (const goodType of settlementGrantGoods(ctx)) {
     if (
       ASSISTANT_GRANT_GROUPS.some((group) => assistantWithheldGoods(world, player, group).includes(goodType))

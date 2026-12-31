@@ -42,7 +42,7 @@ const DEFAULT_WORKPLACE_STAFFING: BuildingStaffing = {
 /** A row's tiers plus the floor a product gate keeps. */
 interface StaffingTiers extends Partial<BuildingStaffing> {
   /** The operators a product gate never cuts the crew below, the tiers permitting; by default the first
-   *  craftsman of the seat's first house of the type and none of a later one. */
+   *  craftsman, but none of a later house of a type filled one after another ({@link StaffingRow.fullFirst}). */
   readonly gateFloor?: number;
 }
 
@@ -52,8 +52,12 @@ export interface StaffingRow extends StaffingTiers {
    *  products with supply lines (`SeatSupply`) is short: under its comfort line while one man or
    *  none works there, under its glut line while more do, one operator more per supply unit it lacks to
    *  its comfort line (`gatedOperators`). The surplus tier is gated the same way. While the seat makes too
-   *  little of its food the whole crew and a porter come at the target tier (`wholeCrew`). */
+   *  little of its food the whole crew and a porter come at the minimum tier (`wholeCrew`). */
   readonly productGated?: true;
+  /** Of a product-gated type, whether a further house employs nobody until those before it are full (owner ruling:
+   *  one herb hut with its three herbalists rather than three with one each). A farm is not, since one left to
+   *  itself loses its sown fields. */
+  readonly fullFirst?: true;
   /** The home settlement's tiers from {@link CORE_CREW_FROM_TICKS} on, over the rest of the row. Owner
    *  ruling: a colony keeps to the row itself, two farmers a farm. */
   readonly settled?: StaffingTiers;
@@ -220,7 +224,7 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   work_armory_01: { operatorMin: 2, operatorTarget: 2, carrierMin: 1, carrierTarget: 1 },
   // One herbalist while the herbs keep up with the breweries and druids; short of them, one more per supply
   // unit they lack, up to the hut's three, since an idle brewery stops the mead for the whole settlement.
-  work_herb_hut: { operatorTarget: 3, productGated: true },
+  work_herb_hut: { operatorTarget: 3, productGated: true, fullFirst: true },
   // Owner ruling: one druid earns the big healing potion alone, more brew once it is earned. Until then
   // both huts run a porter: the oil he trains on takes a mushroom a brew, and without one the druid
   // averaged a brew in 75 seconds against the recipe's 15, his mushroom shelf empty (magiczny_las).

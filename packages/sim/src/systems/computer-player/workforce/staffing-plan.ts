@@ -17,7 +17,6 @@ import { breadChainSupplier } from '../build-order/steps/food-first.js';
 import type { ComputerProfile } from '../difficulty.js';
 import {
   CORE_CREW_FROM_TICKS,
-  FOOD_GROWS_FROM_TICKS,
   STORE_CARRIERS_FROM_TICKS,
   TRAINING_CARRIERS_FROM_TICKS,
 } from '../game-phase.js';
@@ -110,6 +109,8 @@ export interface SeatStaffing {
   readonly apprentices?: ReadonlySet<Entity>;
   /** Whether the seat's bread chain is open and unfinished (`../build-order/steps/food-first.ts`). */
   readonly breadChainOpen?: boolean;
+  /** Whether the seat's food runs short in the grown town (`food.ts`). */
+  readonly foodShort?: boolean;
   /** The porters its barracks runs for the drill coins (`../military/coin-drill.ts`); none when absent. */
   readonly drillPorters?: number;
 }
@@ -162,7 +163,7 @@ export function buildingStaffing(
     plan = capCarriers(capOperators(plan, crew.merchants), crew.carriers);
   }
   const opening = openingRunPending(world, ctx, building, type);
-  const before = authored?.productGated === true ? standingBefore(world, seat, building) : 0;
+  const before = authored?.fullFirst === true ? standingBefore(world, seat, building) : 0;
   const gated =
     authored?.productGated === true ? gatedOperators(ctx, seat, type, held.operators, before) : null;
   const whole = gated === null ? null : wholeCrew(world, ctx, seat, type, held, plan);
@@ -279,9 +280,8 @@ function capOperators(plan: BuildingStaffing, cap: number): BuildingStaffing {
  * line; a crew of more reads the glut line and holds at least one man over the first until every product
  * reaches it, so the men hired stay with their trade. A crew already `held` beyond the hire count keeps one
  * man over it, so the stock crossing a unit step does not release a man for the next unit to re-hire. Of
- * several such houses, one with `before` others standing before it opens for the men their posts leave over and
- * closes once nothing is short (owner ruling: one herb hut with its three herbalists rather than three with one
- * each). Null for a type none of whose products has supply lines: its row stands as authored.
+ * houses filled one after another ({@link StaffingRow.fullFirst}), one with `before` others standing before it
+ * opens for the men their posts leave over and closes once nothing is short. Null for a type none of whose products has supply lines: its row stands as authored.
  */
 function gatedOperators(
   ctx: SystemContext,
@@ -330,12 +330,12 @@ function wholeCrew(
   held: HeldStaff,
   plan: BuildingStaffing,
 ): BuildingStaffing | null {
-  if (ctx.tick < FOOD_GROWS_FROM_TICKS) return null;
   const posts = operatorPosts(ctx, type);
   const manned = held.operators >= posts;
   const porterStays =
     manned && held.carriers > 0 && productsOf(ctx, type).some((good) => seat.supply.isUnder(good, 'comfort'));
-  if (!porterStays && !makesTooLittle(world, ctx, seat.player, seat.owned, type)) return null;
+  if (!porterStays && !(seat.foodShort && makesTooLittle(world, ctx, seat.player, seat.owned, type)))
+    return null;
   return {
     ...plan,
     operatorMin: posts,

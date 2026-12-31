@@ -61,7 +61,7 @@ export interface ArchetypeTuning {
   readonly extraSites: number;
   /** How far from the nearest of the seat's buildings a placement may land, in half-cell Manhattan nodes. */
   readonly reachNodes: number;
-  /** Manhattan nodes from the base that cost a spot one ring from its search centre: lower packs tighter. */
+  /** Rows of ground between the base and a spot that cost a spot one ring from its search centre: lower packs tighter. */
   readonly hqPullDivisorNodes: number;
   /** How far the farthest home stands before collect-anything gatherers clear room, in percent of the
    *  standard spread (`workforce/collectors/wanted-goods.ts`). */

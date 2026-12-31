@@ -35,8 +35,7 @@ const IDLE_MEN_HOLD_BIRTHS = 3;
  * The HomeExpansion module (authored): the settlement assistant houses and weds the seat's women
  * ({@link familiesSwitch}) and is held at the birth counters set here - daughters up to the housing
  * stock, sons unbounded unless idle men stand beyond the builder reserve ({@link idleMenHoldBirths}),
- * both capped together on a lower difficulty ({@link birthCounters}). It also lets its homes
- * burn the holy oil its druid boils, which a player's policy leaves off by default.
+ * both capped together on a lower difficulty ({@link birthCounters}).
  */
 
 function runPopulation(world: World, ctx: SystemContext, player: number): readonly PlayerCommand[] {

@@ -211,15 +211,10 @@ function runWorkforce(
   // The focus site (`../build-order/steps/food-first.ts`) takes the reserve's builders ahead of every other
   // site, unless the seat is under attack; the gatherers of a good it waits on take one more post ahead of
   // the reserve.
+  const foodShort = ctx.tick >= FOOD_GROWS_FROM_TICKS && foodRunsShort(world, ctx, player, owned);
   const focus = underAttack(world, player)
     ? null
-    : focusChainSite(
-        world,
-        ctx,
-        owned,
-        hurriedKinds(world, ctx, player),
-        ctx.tick >= FOOD_GROWS_FROM_TICKS && foodRunsShort(world, ctx, player, owned),
-      );
+    : focusChainSite(world, ctx, owned, hurriedKinds(world, ctx, player), foodShort);
   const focusShort = focus === null ? NO_GOODS : focusShortGoods(world, ctx, focus, supply);
   const allWanted = focusShortPosts(
     wantedCollectorGoods(world, ctx, player, order, statuses, supply),
@@ -289,6 +284,7 @@ function runWorkforce(
     profile,
     apprentices,
     breadChainOpen: breadChainUnfinished(world, ctx, owned),
+    foodShort,
     drillPorters: coinDrillPorters(world, ctx, player),
   };
   const fortBuilders = allocateFortBuilders(world, ctx, player, force, builderJob);
@@ -428,13 +424,12 @@ function runWorkforce(
   const soldiers = [...armyCore.men, ...armyFloor.men];
   const drafted = new Set(soldiers);
   const undrafted = (c: PlayerCommand): boolean => !('entity' in c && drafted.has(c.entity));
-  return [
+  const commands = [
     ...flagFollowSwitch(world, player),
     ...toolUpgradeSwitch(world, player),
     ...graduateSwitch(world, player),
     ...practiceSwitch(world, ctx, player),
     ...settlementGrantOrders(world, ctx, player),
-    ...parchmentOrders(world, ctx, player),
     ...wild.commands,
     ...fortBuilders,
     ...given,
@@ -457,6 +452,8 @@ function runWorkforce(
     ...releasedMerchants(world, ctx, player, builderJob),
     ...assignHaulingCarts(world, ctx, player),
   ];
+  const commanded = new Set(commands.flatMap((c) => ('entity' in c ? [c.entity] : [])));
+  return [...commands, ...parchmentOrders(world, ctx, player, commanded)];
 }
 
 /** The command turning the seat's "gatherers move their flags" switch on, until it is: the seat's worked-out
