@@ -159,8 +159,8 @@ export interface RankedBanner {
   dispose(): void;
 }
 
-export function createRankedBanner(plane: HTMLElement): RankedBanner {
-  const root = element('section', 'on-ranked-banner on-panel');
+export function createRankedBanner(plane: HTMLElement, className = ''): RankedBanner {
+  const root = element('section', `on-ranked-banner on-panel ${className}`.trim());
   root.hidden = true;
   const text = element('div', 'on-ranked-banner__text');
   const title = element('p', 'on-ranked-banner__title');

@@ -27,7 +27,7 @@ export interface ExpulsionBannerDeps {
 /** Asks this player for their vote on a player who is there, under the top bar, until they answer or the vote
  *  closes; and tells the player the vote is on. */
 export function createExpulsionBanner({ plane, kick, onPress }: ExpulsionBannerDeps) {
-  const banner = createRankedBanner(plane);
+  const banner = createRankedBanner(plane, 'is-ballot');
   /** The votes this player said no to, by seat, for as long as they are open. */
   const refused = new Set<number>();
   let shownPlayers: readonly NetPlayerRow[] | null = null;
