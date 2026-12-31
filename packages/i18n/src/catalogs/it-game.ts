@@ -2562,6 +2562,7 @@ export const itGame = {
       gainNationSkill: 'Di cui bonus nazione: +{gain}',
       gainTools: 'In più gli attrezzi: +{gain}',
       gainGoldenAge: 'In più l’Età dell’Oro: +{gain}',
+      gainLevel: 'In più il livello del giocatore computer: +{gain}',
       made: '{units} unità in tutto',
       madeTip:
         "Tutta la produzione nel periodo scelto, compresi i bonus dell'esperienza, degli attrezzi, della nazione, degli edifici e dell'Età dell'Oro.",

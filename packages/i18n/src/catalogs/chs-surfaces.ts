@@ -165,6 +165,7 @@ export const chsSurfaces = {
       tribe: '民族',
       difficultyHeader: '等级',
       difficulty: { easy: '简单', medium: '中等', hard: '困难', extreme: '极难' },
+      levelBonus: '每件产出 +{output}，孩子成长速度 {speed} 倍',
       tribeMapDefault: '地图默认',
       tribeMapChoice: '地图推荐：{tribe}',
       tribeTitle: '此席位所扮演的民族：其居民和建筑都属于该民族。地图是为标有星号的民族设计的。',

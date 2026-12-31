@@ -195,6 +195,7 @@ export const deSurfaces = {
         hard: 'Schwer',
         extreme: 'Extrem',
       },
+      levelBonus: '+{output} pro Stück, Kinder wachsen {speed}× so schnell auf',
       tribeMapDefault: 'Kartenvorgabe',
       tribeMapChoice: 'Die Karte empfiehlt: {tribe}',
       tribeTitle:

@@ -2,6 +2,7 @@ import { VIKING } from '@open-northland/content/catalog/buildings';
 import { JOB_ARMORER, JOB_HUNTER, JOB_SMITH } from '@open-northland/content/catalog/jobs';
 import { type GoodQuantity, ROAD_RESISTANCE } from '@open-northland/data';
 import { DEFAULT_NODE_ROUGHNESS, ECONOMY_WINDOW_TICKS, systems, TICKS_PER_SECOND } from '@open-northland/sim';
+import { levelBonusOf } from '@open-northland/world/game/match/level-bonus';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { SETTLEMENT_REACH_NODES } from '../../tool-panel/messages/fight-areas.js';
 import {
@@ -19,6 +20,7 @@ import {
   fixedOneDecimal,
   goodTypeOf,
   minutes,
+  oneDecimal,
   PERCENT,
   seconds,
   stockOf,
@@ -162,6 +164,8 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
   'deck.rangeLoss': whole(systems.DECK_RANGE_PENALTY_POINTS),
   // A shot interval scales linearly with the clip, so a 100-tick clip reads the slowdown as a percent.
   'deck.slowerPct': whole(systems.deckShotIntervalTicks(PERCENT) - PERCENT),
+  'level.output': oneDecimal(levelBonusOf('extreme').output),
+  'level.growth': oneDecimal(levelBonusOf('extreme').growth),
   'livestock.pair': whole(systems.BREEDING_PAIR),
   'draught.kept': whole(systems.DRAUGHT_BREEDING_PAIR),
   'draught.keptPlusOne': whole(systems.DRAUGHT_BREEDING_PAIR + 1),

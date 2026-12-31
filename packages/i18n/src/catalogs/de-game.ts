@@ -2670,6 +2670,7 @@ export const deGame = {
       gainNationSkill: 'Davon Volksbonus: +{gain}',
       gainTools: 'Dazu die Werkzeuge: +{gain}',
       gainGoldenAge: 'Dazu das Goldene Zeitalter: +{gain}',
+      gainLevel: 'Dazu die Stufe des Computerspielers: +{gain}',
       made: 'insgesamt {units} Stück',
       madeTip:
         'Gesamte Produktion im gewählten Zeitraum, mit den Boni aus Erfahrung, Werkzeug, Nation, Gebäuden und Goldenem Zeitalter.',

@@ -7,6 +7,7 @@ import {
   type RoomSeatView,
   type RoomView,
 } from '@open-northland/net-protocol';
+import { levelBonusText } from '@open-northland/world/game/match/level-bonus';
 import { compatibilityIssueText } from '../../../../net/relay-reason.js';
 import { memberLoadText } from '../../../../view/net/member-load.js';
 import { node, textButton } from '../../dom.js';
@@ -186,8 +187,10 @@ export function roomSeats(deps: NetworkRoomDeps) {
         vacant.root.hidden = !chooses;
         if (chooses) vacant.update(room, seat, false);
         state.hidden = chooses;
-        if (now !== null) showState(vacantLabel(now), 'muted');
-        else {
+        if (now !== null) {
+          state.title = levelBonusText(now.difficulty) ?? '';
+          showState(vacantLabel(now), 'muted');
+        } else {
           const issue = issues.find(({ nick }) => nick === seat.nick);
           state.title = issue === undefined ? '' : compatibilityIssueText(issue);
           if (member?.connected === false) showState(copy.disconnected, 'warn');

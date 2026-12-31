@@ -930,6 +930,24 @@ export const WORLD: ArticleGroup = {
             foot: 'La capacità dei magazzini è descritta in [[article:hauling|Trasportatori e magazzini]], le risorse di base e i giacimenti in [[article:gathering|Raccolta e coltivazione]].',
           },
         },
+        { h: 'Livello di un giocatore computer' },
+        {
+          table: {
+            head: ['Livello', 'Come gioca'],
+            rows: [
+              [
+                'Facile e Medio',
+                'Costruiscono e crescono più lentamente, tengono un esercito più piccolo e attaccano più tardi. Facile è il più debole dei due.',
+              ],
+              ['Difficile', 'Gioca meglio che può.'],
+              [
+                'Estremo',
+                'Gioca come Difficile e ha un bonus: +{{level.output}} per ogni pezzo che la sua gente produce, raccoglie, pesca o caccia, e i suoi bambini crescono {{level.growth}} volte più in fretta.',
+              ],
+            ],
+            foot: "Il livello si sceglie al posto del computer prima dell'inizio della partita. Solo Estremo ha un bonus. Gli altri livelli giocano con le tue stesse regole.",
+          },
+        },
       ],
       see: ['article:ranked', 'article:workshops', 'article:family', 'article:needs'],
     },

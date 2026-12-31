@@ -2541,6 +2541,7 @@ export const enGame = {
       gainNationSkill: 'Of it the nation bonus: +{gain}',
       gainTools: 'Besides it the tools: +{gain}',
       gainGoldenAge: 'Besides it the Golden Age: +{gain}',
+      gainLevel: 'Besides it the level of the computer player: +{gain}',
       made: '{units} units in all',
       madeTip:
         'Everything made over the chosen range, with the bonuses from experience, tools, the nation, buildings and the Golden Age.',

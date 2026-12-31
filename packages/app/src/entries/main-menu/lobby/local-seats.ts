@@ -2,6 +2,7 @@ import { localizedMapText } from '@open-northland/content/map/strings';
 import type { MapSelectItem } from '@open-northland/content/map-source/listing';
 import { currentLocale, formatMessage, messages, tribeName } from '@open-northland/i18n';
 import { dropdownControl } from '@open-northland/ui/parts/dropdown';
+import { levelBonusText } from '@open-northland/world/game/match/level-bonus';
 import { node } from '../dom.js';
 import { colorChip, colorPalette } from '../lobby-controls/color.js';
 import { seatRow } from '../lobby-controls/seat.js';
@@ -96,7 +97,9 @@ export function localSeatElements(
       },
     });
     control.root.classList.add('main-menu__lobby-control');
-    control.button.title = lobby.vacantToggleTitle;
+    control.button.title = [levelBonusText(current.difficulty), lobby.vacantToggleTitle]
+      .filter((line) => line !== undefined)
+      .join('\n');
     control.button.dataset.focus = `vacant:${player}`;
     return control.root;
   };

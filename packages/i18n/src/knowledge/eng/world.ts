@@ -890,6 +890,24 @@ export const WORLD: ArticleGroup = {
             foot: 'Storage capacity is described in [[article:hauling|Carriers and Warehouses]], basic resources and ore deposits in [[article:gathering|Gathering and Farming]].',
           },
         },
+        { h: 'Level of a computer player' },
+        {
+          table: {
+            head: ['Level', 'How it plays'],
+            rows: [
+              [
+                'Easy and Medium',
+                'They build and grow more slowly, keep a smaller army and attack later. Easy is the weaker of the two.',
+              ],
+              ['Hard', 'It plays as well as it can.'],
+              [
+                'Extreme',
+                'It plays like Hard and has a bonus: +{{level.output}} to every item its people make, gather, catch or hunt, and its children grow up {{level.growth}} times as fast.',
+              ],
+            ],
+            foot: "You pick the level at the computer's seat before the game starts. Only Extreme has a bonus. The other levels play by the same rules as you.",
+          },
+        },
       ],
       see: ['article:ranked', 'article:workshops', 'article:family', 'article:needs'],
     },

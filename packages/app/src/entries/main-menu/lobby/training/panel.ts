@@ -3,6 +3,7 @@ import { formatMessage, messages } from '@open-northland/i18n';
 import type { ComputerDifficulty } from '@open-northland/lockstep';
 import { RANKED_COUNTDOWN_MS } from '@open-northland/net-protocol';
 import { components } from '@open-northland/sim';
+import { levelBonusText } from '@open-northland/world/game/match/level-bonus';
 import { node } from '../../dom.js';
 import { colorCard } from '../../network/ranked/colors.js';
 import { type SideMemory, STORED_SIDE, wantedNations } from '../../network/ranked/kept-side.js';
@@ -46,7 +47,10 @@ export function trainingPanel(
     group: 'computer-color',
   });
   const difficulty = segControl<ComputerDifficulty>(
-    COMPUTER_DIFFICULTIES.map((id) => ({ id, label: lobby.difficulty[id] })),
+    COMPUTER_DIFFICULTIES.map((id) => {
+      const tip = levelBonusText(id);
+      return { id, label: lobby.difficulty[id], ...(tip === undefined ? {} : { tip }) };
+    }),
     'hard',
     (level) => change({ difficulty: level }),
     lobby.difficultyHeader,

@@ -881,6 +881,24 @@ export const WORLD: ArticleGroup = {
             foot: 'Pojemność magazynów opisuje [[article:hauling|Tragarze i magazyny]], surowce podstawowe i złoża [[article:gathering|Zbieranie i uprawa]].',
           },
         },
+        { h: 'Poziom gracza komputerowego' },
+        {
+          table: {
+            head: ['Poziom', 'Jak gra'],
+            rows: [
+              [
+                'Łatwy i średni',
+                'Rozbudowują się i rosną wolniej, mają mniejszą armię i atakują później. Łatwy jest z nich słabszy.',
+              ],
+              ['Trudny', 'Gra najlepiej, jak potrafi.'],
+              [
+                'Ekstremalny',
+                'Gra jak trudny i ma premię: +{{level.output}} do każdej sztuki, którą jego ludzie wytworzą, zbiorą, złowią lub upolują, a jego dzieci dorastają {{level.growth}} razy szybciej.',
+              ],
+            ],
+            foot: 'Poziom wybierasz przy miejscu komputera przed startem gry. Premię ma tylko ekstremalny. Pozostałe poziomy grają według tych samych zasad co Ty.',
+          },
+        },
       ],
       see: ['article:ranked', 'article:workshops', 'article:family', 'article:needs'],
     },

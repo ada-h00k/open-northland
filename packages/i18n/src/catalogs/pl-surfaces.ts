@@ -164,6 +164,7 @@ export const plSurfaces = {
       tribe: 'Plemię',
       difficultyHeader: 'Poziom',
       difficulty: { easy: 'Łatwy', medium: 'Średni', hard: 'Trudny', extreme: 'Ekstremalny' },
+      levelBonus: '+{output} do każdej sztuki, dzieci dorastają {speed}× szybciej',
       tribeMapDefault: 'ustawienia mapy',
       tribeMapChoice: 'Mapa zaleca: {tribe}',
       tribeTitle:

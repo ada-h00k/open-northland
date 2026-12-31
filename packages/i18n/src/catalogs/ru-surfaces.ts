@@ -190,6 +190,7 @@ export const ruSurfaces = {
         hard: 'Сложно',
         extreme: 'Экстремально',
       },
+      levelBonus: '+{output} к каждой единице товара, дети растут в {speed} раза быстрее',
       tribeMapDefault: 'задано картой',
       tribeMapChoice: 'Рекомендуемое племя: {tribe}',
       tribeTitle:

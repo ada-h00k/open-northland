@@ -169,6 +169,7 @@ export const enSurfaces = {
       tribe: 'Tribe',
       difficultyHeader: 'Level',
       difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard', extreme: 'Extreme' },
+      levelBonus: '+{output} to every item, children grow up {speed}× as fast',
       tribeMapDefault: 'map default',
       tribeMapChoice: 'The map recommends: {tribe}',
       tribeTitle:

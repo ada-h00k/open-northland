@@ -66,6 +66,7 @@ const worked = stats({
   unitsNationSkill: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 30]]],
   unitsTool: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 20]]],
   unitsGoldenAge: [[components.workGoodKey(JOINER.typeId, PLANK), [0, 40]]],
+  unitsLevel: [[components.workGoodKey(JOINER.typeId, TILE), [0, 50]]],
 });
 
 const half = Math.trunc(systems.EXPERIENCE_MASTERY_XP / 2);
@@ -82,13 +83,13 @@ describe('the experience tab’s totals', () => {
   it('reads a whole game from its start and a later range from its first sample', () => {
     const whole = experienceTotals(worked);
     expect(whole.earned).toEqual({ worked: 15 * WORK, practised: 4 * WORK, raised: 2 * WORK });
-    expect(whole.made).toBe(54);
+    expect(whole.made).toBe(59);
     expect(whole.units).toEqual({ skill: 5, nationSkill: 3 });
     expect(whole.toolUnits).toBe(2);
 
     const range = experienceTotals({ ...worked, fromTick: TICKS[0] ?? 0 });
     expect(range.earned).toEqual({ worked: 13 * WORK, practised: 3 * WORK, raised: 2 * WORK });
-    expect(range.made).toBe(44);
+    expect(range.made).toBe(49);
   });
 
   it('sums every key of a source for the chart', () => {
@@ -121,14 +122,16 @@ describe('the experience tab’s rows', () => {
         nationSkill: 3,
         tools: 2,
         goldenAge: 4,
+        level: 0,
       },
       {
         goodType: TILE,
-        made: 10,
+        made: 15,
         gain: 0,
         nationSkill: 0,
         tools: 0,
         goldenAge: 0,
+        level: 5,
       },
     ]);
   });

@@ -793,6 +793,21 @@ export const WORLD: ArticleGroup = {
             foot: '仓库容量见[[article:hauling|搬运工与仓库]]，基础资源和矿藏见[[article:gathering|采集与种植]]。',
           },
         },
+        { h: '电脑玩家的难度' },
+        {
+          table: {
+            head: ['难度', '打法'],
+            rows: [
+              ['简单和中等', '建造和发展较慢，军队较小，进攻较晚，其中简单更弱。'],
+              ['困难', '尽其所能地发挥。'],
+              [
+                '极难',
+                '打法与困难相同，并有加成：其居民制作、采集、捕捞或猎取的每件货物 +{{level.output}}，孩子的成长速度为 {{level.growth}} 倍。',
+              ],
+            ],
+            foot: '开局前在电脑的席位上选择难度。只有极难有加成，其他难度与你遵守同样的规则。',
+          },
+        },
       ],
       see: ['article:ranked', 'article:workshops', 'article:family', 'article:needs'],
     },

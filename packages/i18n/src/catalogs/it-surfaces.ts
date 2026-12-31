@@ -183,6 +183,7 @@ export const itSurfaces = {
       tribe: 'Tribù',
       difficultyHeader: 'Livello',
       difficulty: { easy: 'Facile', medium: 'Medio', hard: 'Difficile', extreme: 'Estremo' },
+      levelBonus: '+{output} per ogni pezzo, i bambini crescono {speed}× più in fretta',
       tribeMapDefault: 'predefinita della mappa',
       tribeMapChoice: 'La mappa consiglia: {tribe}',
       tribeTitle:

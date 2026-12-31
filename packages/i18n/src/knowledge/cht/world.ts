@@ -793,6 +793,21 @@ export const WORLD: ArticleGroup = {
             foot: '倉庫容量見[[article:hauling|搬運工與倉庫]]，基礎資源和礦藏見[[article:gathering|採集與種植]]。',
           },
         },
+        { h: '電腦玩家的難度' },
+        {
+          table: {
+            head: ['難度', '打法'],
+            rows: [
+              ['簡單和中等', '建造和發展較慢，軍隊較小，進攻較晚，其中簡單更弱。'],
+              ['困難', '盡其所能地發揮。'],
+              [
+                '極難',
+                '打法與困難相同，並有加成：其居民製作、採集、捕撈或獵取的每件貨物 +{{level.output}}，孩子的成長速度為 {{level.growth}} 倍。',
+              ],
+            ],
+            foot: '開局前在電腦的席位上選擇難度。只有極難有加成，其他難度與你遵守同樣的規則。',
+          },
+        },
       ],
       see: ['article:ranked', 'article:workshops', 'article:family', 'article:needs'],
     },

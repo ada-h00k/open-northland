@@ -58,8 +58,8 @@ function gainText(goods: readonly GoodGain[]): string {
   });
 }
 
-/** Each good on its own line, then what the nation's own learning had in it, and what the tools and a golden
- *  age gave beside it. */
+/** Each good on its own line, then what the nation's own learning had in it, and what the tools, a golden age
+ *  and a computer seat's level gave beside it. */
 function gainTip(naming: StatisticsNaming, goods: readonly GoodGain[]): string {
   const copy = messages().hud.statisticsExperience;
   const lines = goods.map((good) =>
@@ -76,6 +76,7 @@ function gainTip(naming: StatisticsNaming, goods: readonly GoodGain[]): string {
   line(copy.gainNationSkill, (good) => good.nationSkill);
   line(copy.gainTools, (good) => good.tools);
   line(copy.gainGoldenAge, (good) => good.goldenAge);
+  line(copy.gainLevel, (good) => good.level);
   return lines.join('\n');
 }
 

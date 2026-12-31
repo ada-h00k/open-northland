@@ -2513,6 +2513,7 @@ export const plGame = {
       gainNationSkill: 'W tym premia nacji: +{gain}',
       gainTools: 'Oprócz tego narzędzia: +{gain}',
       gainGoldenAge: 'Oprócz tego Złoty Wiek: +{gain}',
+      gainLevel: 'Oprócz tego poziom komputera: +{gain}',
       made: 'razem {units} szt.',
       madeTip:
         'Cała produkcja w wybranym okresie, z premiami z doświadczenia, narzędzi, nacji, budynków i Złotego Wieku.',

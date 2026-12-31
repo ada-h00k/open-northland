@@ -2,7 +2,8 @@
 
 import { type MapSelectItem, mapItem } from '@open-northland/content/map-source/listing';
 import { MAP_TYPE, type MapsIndexPlayerSlot, type RankedSettings } from '@open-northland/data';
-import { setActiveLocale } from '@open-northland/i18n';
+import { formatNumber, setActiveLocale } from '@open-northland/i18n';
+import { levelBonusOf, levelBonusText } from '@open-northland/world/game/match/level-bonus';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TINY_FINGERPRINT } from '../../../../../content/test/support/catalog-maps.js';
 import { lobbyScreen } from '../../../../src/entries/main-menu/lobby/index.js';
@@ -134,6 +135,18 @@ describe('the single-player lobby', () => {
   it("names a seat's dropdown by the seat and what is chosen for it", () => {
     const { q } = lobby(map('forteca', MAP_TYPE.MULTI_PLAYER_FREE, [slot(0, true), slot(1, true)]));
     expect(q('[data-focus="vacant:1"]').getAttribute('aria-label')).toBe('Wolny slot: Komputer · Trudny');
+  });
+
+  it('tells what the extreme level gives the computer, and starts the game at it', () => {
+    const { q, option, started } = lobby(
+      map('forteca', MAP_TYPE.MULTI_PLAYER_FREE, [slot(0, true), slot(1, true)]),
+    );
+    const bonus = levelBonusText('extreme') ?? '';
+    for (const figure of Object.values(levelBonusOf('extreme')))
+      expect(bonus).toContain(formatNumber(figure, 1));
+    option('Komputer · Ekstremalny').click();
+    expect(q('[data-focus="vacant:1"]').title).toContain(bonus);
+    expect(started().get('difficulty')).toBe('1:extreme');
   });
 
   it("closes the palette of a map's own seat when the seats fold", () => {

@@ -2426,6 +2426,7 @@ export const chtGame = {
       gainNationSkill: '其中民族加成：+{gain}',
       gainTools: '另有工具加成：+{gain}',
       gainGoldenAge: '另有黃金時代加成：+{gain}',
+      gainLevel: '另有電腦玩家難度加成：+{gain}',
       made: '共{units}件',
       madeTip: '所選時段內的全部產量，包括經驗、工具、民族、建築和黃金時代加成。',
       faster: '速度+{percent}%',

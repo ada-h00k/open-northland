@@ -919,6 +919,24 @@ export const WORLD: ArticleGroup = {
             foot: 'Die Lagerkapazität steht in [[article:hauling|Träger und Lager]], Grundrohstoffe und Erzvorkommen in [[article:gathering|Abbau und Anbau]].',
           },
         },
+        { h: 'Stufe eines Computerspielers' },
+        {
+          table: {
+            head: ['Stufe', 'Wie er spielt'],
+            rows: [
+              [
+                'Leicht und Mittel',
+                'Sie bauen und wachsen langsamer, halten eine kleinere Armee und greifen später an. Leicht ist die schwächere Stufe.',
+              ],
+              ['Schwer', 'Er spielt so gut, wie er kann.'],
+              [
+                'Extrem',
+                'Er spielt wie Schwer und hat einen Bonus: +{{level.output}} auf jedes Stück, das seine Leute herstellen, sammeln, fischen oder erjagen, und seine Kinder wachsen {{level.growth}}-mal so schnell auf.',
+              ],
+            ],
+            foot: 'Die Stufe wählst du vor Spielbeginn am Platz des Computers. Nur Extrem hat einen Bonus. Die anderen Stufen spielen nach denselben Regeln wie du.',
+          },
+        },
       ],
       see: ['article:ranked', 'article:workshops', 'article:family', 'article:needs'],
     },
