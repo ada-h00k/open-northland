@@ -26,6 +26,7 @@ import { riteOrders } from './rites.js';
 import { siegeCrewOrders } from './siege-crew.js';
 import { stormCallOrders } from './storm-call.js';
 import { strayRecallOrders, straysOf } from './strays.js';
+import { catapultAimOrders } from './tactics/catapult-aim.js';
 import { fallBack } from './tactics/index.js';
 import { standGroundOf } from './temple-station.js';
 
@@ -150,7 +151,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   // The men waiting for armour first, so the pieces go to the men held back for them.
   const armour = armourFetchOrders(world, ctx, player, idle);
   const dressing = orderedMen(armour);
-  return [
+  const commands = [
     ...riteOrders(world, ctx, player),
     ...stormCallOrders(world, ctx, player, owned),
     ...(home === null || barracks === null || strays.length === 0
@@ -185,6 +186,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
           idle.filter((e) => !dressing.has(e)),
         )),
   ];
+  return [...commands, ...catapultAimOrders(world, ctx, terrain, player, commands)];
 }
 
 /** Where the seat's men come home to: the door its army gathers at ({@link armyDoorOf}), else its base's, else

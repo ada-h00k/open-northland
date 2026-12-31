@@ -64,7 +64,12 @@ export interface ComputerProfile {
   readonly buildingCaps: Readonly<Record<string, number>>;
   /** The catapult fleet the joinery builds up to, and falls back to before it builds again; a cap of zero
    *  drops the catapult joinery from the build order. */
-  readonly catapults: { readonly cap: number; readonly resume: number };
+  readonly catapults: {
+    readonly cap: number;
+    readonly resume: number;
+    /** Whether the seat clicks each one's target itself (owner ruling, `military/tactics/catapult-aim.ts`). */
+    readonly aimed: boolean;
+  };
   readonly joineryRolePlans: JoineryRolePlans;
   readonly army: {
     /** The most fighters the seat drafts, before its war plan's part of that; null for no limit. */
@@ -153,7 +158,7 @@ const HARD: ComputerProfile = {
   birthShare: null,
   fisherCap: HARD_FISHER_CAP,
   buildingCaps: {},
-  catapults: { cap: AI_CATAPULT_CAP, resume: AI_CATAPULT_RESUME },
+  catapults: { cap: AI_CATAPULT_CAP, resume: AI_CATAPULT_RESUME, aimed: true },
   joineryRolePlans: CRAFT_PLANS_BY_JOINERY_ROLE,
   army: {
     cap: null,
@@ -205,7 +210,7 @@ const MEDIUM: ComputerProfile = {
     work_armory_01: 2,
     work_coin_mint: 2,
   },
-  catapults: { cap: MEDIUM_CATAPULT_CAP, resume: MEDIUM_CATAPULT_RESUME },
+  catapults: { cap: MEDIUM_CATAPULT_CAP, resume: MEDIUM_CATAPULT_RESUME, aimed: false },
   joineryRolePlans: joineryRolePlans(MEDIUM_CATAPULT_CAP, MEDIUM_CATAPULT_RESUME),
   army: {
     cap: 100,
@@ -244,7 +249,7 @@ const EASY: ComputerProfile = {
     // Its bill would keep the seat's one site for most of an hour.
     work_pyramid: 0,
   },
-  catapults: { cap: 0, resume: 0 },
+  catapults: { cap: 0, resume: 0, aimed: false },
   joineryRolePlans: joineryRolePlans(0, 0),
   army: {
     cap: 60,
