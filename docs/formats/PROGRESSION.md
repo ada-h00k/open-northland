@@ -22,8 +22,8 @@ profession-general and product-specific experience tracks. `DataCnmd/types/house
   the player has done that many works on the named tracks, whatever trade they hold by then. The match's
   learning slowdown multiplies the amount as it does a `needfor*` row's.
 - Our rule: `houseEnablesHouse <opener> <house>` opens a building with the discovery of another one as
-  well, whatever of its own list is missing. The drying house opens the hive this way for the nations that
-  dry spices, whose dryer comes from the herbalist and not from the baker.
+  well, whatever of its own list is missing. The brewery and the drying house open the hive this way, whose
+  own list waits for the baker, while the brewer and the dryer come from the herbalist.
 - Discoveries persist through retraining, ownership changes, death and save/load. A new owner retains
   its own discoveries and can gain discoveries from the worker it receives.
 - Existing buildings keep operating without requiring their construction technology again. A new

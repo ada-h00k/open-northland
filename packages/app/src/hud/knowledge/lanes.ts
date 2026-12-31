@@ -119,18 +119,7 @@ export const BUILDING_LANES: readonly Lane[] = [
   {
     id: 'food',
     roots: [
-      t(
-        'work_farm_00',
-        t(
-          'work_mill_00',
-          t(
-            'work_bakery_00',
-            t('work_bakery_01'),
-            t('work_brewery', t('work_brewery_01')),
-            t('work_hive_00'),
-          ),
-        ),
-      ),
+      t('work_farm_00', t('work_mill_00', t('work_bakery_00', t('work_bakery_01'), t('work_hive_00')))),
       t('work_well_00'),
     ],
   },
@@ -162,6 +151,7 @@ export const BUILDING_LANES: readonly Lane[] = [
         'work_herb_hut',
         t('work_druid_00', t('work_druid_01', t('work_druid_02'), t('work_pyramid'))),
         t('work_temple'),
+        t('work_brewery', t('work_brewery_01')),
         t('work_drying_house'),
       ),
       t('work_coin_mint', t('work_coin_mint_01')),

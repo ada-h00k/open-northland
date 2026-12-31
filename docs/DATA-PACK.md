@@ -165,13 +165,14 @@ The pack's goods differ from the original's too:
   yard, and the water of the slanted Hanging Gardens. The Byzantine library's building stage has no shadow,
   whose offset in the file is wrong.
 - Mead is brewed from water, honey and herbs, and the brewery (house type 16) stores herbs as it stores
-  its other inputs. Every nation's brewery technology row also needs the herbalist (job 29), whose
-  `jobEnablesHouse` rows lead to it.
+  its other inputs. The brewer comes from the herbalist (job 29) after 10 works of his trade, not from the
+  baker (`jobEnablesJob 29 21`, `needforjob 21 10 54`), and `houseEnablesHouse 16 11` opens the hive with
+  the brewery.
 - The Saracens (tribe 4) and Egyptians (7) build no brewery, and a brewer a map places stays theirs with
   no house to work in. Their dryer (job 56 `dryer`), whom the herbalist leads to, makes spice from honey
   and a herb in the drying house (house type 57 `work drying house`), a copy of their brewery's record drawn
-  with art of its own. `houseEnablesHouse 57 11` opens the hive with it, beside the hive's own
-  `toBuildHouseNeed*` rows, which wait for the baker's cookies.
+  with art of its own. `houseEnablesHouse 57 11` opens the hive with it, as the brewery does, beside the
+  hive's own `toBuildHouseNeed*` rows, which wait for the baker's cookies.
 - Every nation has a priest (job 59 `priest`), whose trade its druid opens after 5 works of alchemy
   (`needforjob 59 5 57`) and who blesses in the temple. In Egypt up to three also work in the pyramid (house
   type 60 `work pyramid`, the record `egypt pyramid`), each batch a holy oil and a coin turned into one
