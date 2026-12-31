@@ -23,7 +23,7 @@ import { runOperations } from './operations/index.js';
 import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders } from './outfit.js';
 import { rallyOrders } from './rally-stand.js';
 import { tooHungry } from './rations.js';
-import { riteOrders } from './rites.js';
+import { priestTaskOrders, riteOrders } from './rites.js';
 import { siegeCrewOrders } from './siege-crew.js';
 import { stormCallOrders } from './storm-call.js';
 import { strayRecallOrders, straysOf } from './strays.js';
@@ -157,6 +157,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   const dressing = orderedMen(armour);
   const commands = [
     ...riteOrders(world, ctx, player),
+    ...priestTaskOrders(world, ctx, owned),
     ...stormCallOrders(world, ctx, player, owned),
     ...(home === null || barracks === null || strays.length === 0
       ? []

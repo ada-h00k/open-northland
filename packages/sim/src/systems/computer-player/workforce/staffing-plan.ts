@@ -177,8 +177,7 @@ export function buildingStaffing(
   if (
     suppliesShort(ctx, seat, type, holdsCarrier) ||
     discoveryPending(world, ctx, seat.player, authored?.porterUntil) ||
-    master ||
-    burnsForRites(world, ctx, building)
+    master
   ) {
     plan = {
       ...plan,
@@ -186,6 +185,14 @@ export function buildingStaffing(
       carrierTarget: Math.max(plan.carrierTarget, 1),
     };
   }
+  if (burnsForRites(world, ctx, building))
+    plan = {
+      ...plan,
+      operatorMin: Math.max(plan.operatorMin, RITE_PRIESTS),
+      operatorTarget: Math.max(plan.operatorTarget, RITE_PRIESTS),
+      carrierMin: Math.max(plan.carrierMin, 1),
+      carrierTarget: Math.max(plan.carrierTarget, 1),
+    };
   if (rawGoodShort(ctx, seat, type, holdsCarrier)) plan = withoutCarriers(plan);
   if (breadSupplyPending(ctx, seat, type))
     plan = {
@@ -204,9 +211,13 @@ export function buildingStaffing(
   return plan;
 }
 
-/** Whether the priests of `building` burn a good for their nation's rites. Without a porter the one priest a young
- *  temple has fetches each unit himself between two blessings: ten to twenty coins lay at the mint and in the barracks
- *  while the seat had grace for no rite (observed). */
+/** The priests a temple whose nation has rites is never without (authored): one for the soldiers, one for the grace
+ *  (`../military/rites.ts`). */
+const RITE_PRIESTS = 2;
+
+/** Whether the priests of `building` burn a good for their nation's rites. It needs {@link RITE_PRIESTS} and a porter:
+ *  the one priest a young temple had fetched and burnt each unit himself between two blessings, so ten to twenty
+ *  coins lay at the mint and in the barracks while the seat had grace for no rite (observed). */
 function burnsForRites(world: World, ctx: SystemContext, building: Entity): boolean {
   return templeRitesOf(ctx.content, world.get(building, Building)) !== undefined;
 }

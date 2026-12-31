@@ -6,17 +6,19 @@ import {
   type Rite,
   seatGraceOf,
   seatPeaceEndTick,
+  TempleRites,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
-import { graceForBothRites, mayCallRite } from '../../lifecycle/temple/index.js';
+import { doesPriestTask, graceForBothRites, mayCallRite } from '../../lifecycle/temple/index.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
-import { isFighter } from '../../readviews/index.js';
+import { isFighter, isPriestJob, personJobOf } from '../../readviews/index.js';
+import { assignedWorkers } from '../../stores/assigned-workers.js';
 import { minutesToTicks } from '../game-phase.js';
 
-// When a computer seat calls down the rites its grace pays for (`lifecycle/temple/rites.ts`).
+// When a computer seat calls down the rites its grace pays for (`lifecycle/temple/rites.ts`), and who gathers it.
 
 /** The men a seat has locked with an enemy from which it calls Divine Care (authored), once they fight
  *  {@link CARE_ENEMIES_ENGAGED} enemy fighters at once or {@link CARE_MEN_FALLEN} of its soldiers fell within
@@ -51,6 +53,35 @@ export function riteOrders(world: World, ctx: SystemContext, player: number): re
   const covered = both !== undefined && grace.amount >= both;
   const deepInPeace = ctx.tick + AGE_REGAIN_TICKS < seatPeaceEndTick(world, player);
   return covered || deepInPeace ? [call('goldenAge')] : [];
+}
+
+/**
+ * The orders that share the work of each temple with rites among `owned`: with two priests or more the first gathers
+ * grace alone, and one left by himself does both. A priest blesses before he burns, and round a large army somebody
+ * always wants his blessing: up to a score of coins lay in the temple while none was burnt (observed).
+ */
+export function priestTaskOrders(
+  world: World,
+  ctx: SystemContext,
+  owned: readonly Entity[],
+): readonly PlayerCommand[] {
+  const commands: PlayerCommand[] = [];
+  for (const temple of owned) {
+    if (!world.has(temple, TempleRites)) continue;
+    const priests = assignedWorkers(world, temple).filter((e) =>
+      isPriestJob(ctx.content, personJobOf(world, ctx.content, e)),
+    );
+    const gatherer = priests.length > 1 ? priests[0] : undefined;
+    for (const entity of priests) {
+      if (doesPriestTask(world, entity, temple, 'bless') === (entity !== gatherer)) continue;
+      commands.push(
+        entity === gatherer
+          ? { kind: 'setPriestTask', entity, task: 'grace', order: 'only' }
+          : { kind: 'setPriestTask', entity, task: 'bless', order: 'on' },
+      );
+    }
+  }
+  return commands;
 }
 
 /** Whether enough of `player`'s fighters are locked with an enemy, and the fight is a dear one. */

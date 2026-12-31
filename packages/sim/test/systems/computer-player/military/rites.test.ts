@@ -3,31 +3,35 @@ import {
   appendDeathRecord,
   Building,
   Engagement,
+  JobAssignment,
   Owner,
   Position,
   seatGraceOf,
   setPeaceTime,
   setSeatGrace,
 } from '../../../../src/components/index.js';
+import type { PlayerCommand } from '../../../../src/core/commands/index.js';
 import { ONE } from '../../../../src/core/fixed.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
 import { positionOfNode } from '../../../../src/nav/halfcell.js';
+import { ownedBuildings } from '../../../../src/systems/ai-shared/seat-roster.js';
 import {
   AGE_REGAIN_TICKS,
   CARE_ARMY_PART,
   CARE_ENEMIES_ENGAGED,
   CARE_MEN_ENGAGED,
   CARE_MEN_FALLEN,
+  priestTaskOrders,
   riteOrders,
 } from '../../../../src/systems/computer-player/military/rites.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
-import { RITE_TEMPLE, RITES, riteContent } from '../../../fixtures/content/rites.js';
+import { PRIEST, RITE_TEMPLE, RITES, riteContent } from '../../../fixtures/content/rites.js';
 import { ctxOf } from '../../../fixtures/context.js';
 import { settlerAt } from '../../../fixtures/settler.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
 
-/** When a computer seat calls its rites: Divine Care in a battle, a golden age from grace no battle needs. */
+/** When a computer seat calls its rites and who gathers the grace: Divine Care in a battle, a golden age from grace no battle needs. */
 
 const VIKING = 1;
 const SEAT = 0;
@@ -135,5 +139,30 @@ describe('riteOrders', () => {
     const costs = { divineCare: RITES.graceMax - 10, goldenAge: RITES.graceMax };
     setSeatGrace(sim.world, { ...held, amount: RITES.graceMax, costs });
     expect(orders(sim)).toEqual([AGE]);
+  });
+});
+
+describe('priestTaskOrders', () => {
+  it('leaves one priest to the grace while another blesses, and gives the last one both tasks', () => {
+    const sim = seatWith(0);
+    const [temple] = ownedBuildings(sim.world, SEAT);
+    if (temple === undefined) throw new Error('setup: a temple');
+    const post = (): Entity => {
+      const e = settlerAt(sim, { jobType: PRIEST, position: positionOfNode(60, 60) });
+      sim.world.add(e, Owner, { player: SEAT });
+      sim.world.add(e, JobAssignment, { workplace: temple });
+      return e;
+    };
+    const tasks = () => priestTaskOrders(sim.world, ctxOf(sim), [temple]);
+    const first = post();
+    expect(tasks()).toEqual([]);
+    const second = post();
+    const alone: PlayerCommand = { kind: 'setPriestTask', entity: first, task: 'grace', order: 'only' };
+    expect(tasks()).toEqual([alone]);
+    sim.enqueueSetup(alone);
+    sim.step();
+    expect(tasks()).toEqual([]);
+    sim.world.remove(second, JobAssignment);
+    expect(tasks()).toEqual([{ kind: 'setPriestTask', entity: first, task: 'bless', order: 'on' }]);
   });
 });

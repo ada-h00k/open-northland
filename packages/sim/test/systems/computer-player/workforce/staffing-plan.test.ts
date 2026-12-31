@@ -166,9 +166,9 @@ function templePlan(held: boolean) {
 }
 
 describe('buildingStaffing', () => {
-  it('posts a porter at a temple whose priests burn a good for rites before any spare man', () => {
-    expect(templePlan(true)?.carrierMin).toBe(1);
-    expect(templePlan(false)?.carrierMin).toBe(0);
+  it('posts two priests and a porter at a temple that burns a good for rites before any spare man', () => {
+    expect(templePlan(true)).toMatchObject({ operatorMin: 2, carrierMin: 1 });
+    expect(templePlan(false)).toMatchObject({ operatorMin: 0, carrierMin: 0 });
   });
 
   it('makes the second farmer a first post once the mill stands, on a nation with food hands first', () => {
