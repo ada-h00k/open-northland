@@ -1,8 +1,8 @@
 import type { DuelCause } from '@open-northland/sim';
 import type { RelayReason } from './reasons.js';
 
-/** The ranked part of the wire: a room of exactly two accounts whose map, seats and nations the relay
- *  draws, and the verdict on their match. `docs/NETWORK.md`, "Ranked rooms", is the contract. */
+/** The ranked part of the wire: a room of two accounts, and those the creator lets watch them, whose map, seats
+ *  and nations the relay draws, and the verdict on their match. `docs/NETWORK.md`, "Ranked rooms", is the contract. */
 
 /** An account of the game's server, opaque here; the only name of a player that never changes. */
 export type AccountId = string;
@@ -16,6 +16,8 @@ export interface RankedRules {
   readonly choice: RankedMapChoice;
   /** One of the room's `speeds`. */
   readonly speed: number;
+  /** How many may watch, `MAX_RANKED_OBSERVERS` at most; nobody in a new room. */
+  readonly observerSlots: number;
 }
 
 /** `open` until both players are ready, `setup` while both clients load the room's map and send the setup
@@ -77,8 +79,8 @@ export interface RankedPlayerView extends AccountStanding {
 export interface RankedRoomView {
   readonly phase: RankedPhase;
   readonly choice: RankedMapChoice;
-  /** Goes up with everything that withdraws the readiness of both: another map, speed or opponent, and other
-   *  settings of the ranked games. */
+  /** Goes up with everything that withdraws the readiness of both: another map, speed, opponent or number of
+   *  observer slots, and other settings of the ranked games. */
   readonly rulesRevision: number;
   /** The room's map, once picked or drawn. Until then the room's `settings.world` names
    *  `UNDRAWN_MAP_ID`. */
@@ -91,6 +93,8 @@ export interface RankedRoomView {
   readonly nationPool: readonly number[];
   /** The most maps one player may strike. */
   readonly vetoes: number;
+  /** As in `RankedRules`. The members who are none of the `players` watch. */
+  readonly observerSlots: number;
   /** In the order they came; the creator first. */
   readonly players: readonly RankedPlayerView[];
   /** Null until the ladder's server answered for these two players. */
@@ -100,9 +104,9 @@ export interface RankedRoomView {
 }
 
 /** `RoomSummary.ranked`: what the room list says about a ranked room, its creator's rating included. */
-export interface RankedRoomSummary {
-  readonly choice: RankedMapChoice;
-  readonly speed: number;
+export interface RankedRoomSummary extends RankedRules {
+  /** How many watch. */
+  readonly observers: number;
   readonly rating: number;
   readonly account: AccountId;
 }

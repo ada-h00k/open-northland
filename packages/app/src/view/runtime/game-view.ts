@@ -848,7 +848,10 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
         plane: hudDom.element,
         cue: uiCue,
         linkLost: () => netScreens?.linkLost() === true,
-        worldEnded: () => host.matchOutcome(localPlayer) !== 'undecided',
+        worldEnded: () =>
+          (deps.observer === true ? match.seats() : [localPlayer]).some(
+            (seat) => host.matchOutcome(seat) !== 'undecided',
+          ),
         watchReplay: () =>
           watchReplay(recording, exit, (mapId) => {
             destroy();
@@ -1177,14 +1180,15 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
     // verdict to hear, and a local one sees the result when every seat has its verdict or the
     // recording it watches ends.
     const defeats = createDefeatLog();
+    /** Who looks at the map after a ranked match has played it all the same. */
+    const watchesOnly = (): boolean => watching() && (rankedMatch === null || deps.observer === true);
     const summary = createResultSummary({
       host,
       seats: match.seats,
       matchOver: match.over,
       observer: localWatcher,
-      // Who looks at the map after a ranked match has played it all the same.
-      viewerSeat: () => (watching() && rankedMatch === null ? viewer.seat() : localPlayer),
-      watching: () => watching() && rankedMatch === null,
+      viewerSeat: () => (watchesOnly() ? viewer.seat() : localPlayer),
+      watching: watchesOnly,
       livePopulation: (seat) => hudPeopleOf(host.snapshot(), seat).population,
       tick: () => host.tick,
       outcome: (seat) => rankedMatch?.outcomeOf(seat) ?? host.matchOutcome(seat),

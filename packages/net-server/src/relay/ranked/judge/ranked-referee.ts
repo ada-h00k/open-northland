@@ -44,7 +44,7 @@ export class RankedReferee implements Referee {
     private readonly wallClock: () => number,
     /** The room's chat so far, which opens the recording. */
     said: readonly ChatLine[],
-    /** The match is decided: its players in the room have just heard it, and the host is told next. */
+    /** The match is decided: everybody in the room has just heard it, and the host is told next. */
     private readonly decided: (match: DecidedMatch) => void,
   ) {
     const members = [...table.members.values()];
@@ -75,7 +75,7 @@ export class RankedReferee implements Referee {
       },
       table.log,
     );
-    for (const line of said) this.recording.lines.chat(line);
+    for (const line of said) this.chatted(line);
   }
 
   get result(): MatchResult | null {
@@ -127,9 +127,9 @@ export class RankedReferee implements Referee {
     return this.act(member, (seat) => this.judge.keepWaiting(seat));
   }
 
-  /** A line the room's chat took, for the recording. */
+  /** A line the room's chat took, for the recording, which is about the players alone. */
   chatted(line: ChatLine): void {
-    this.recording.lines.chat(line);
+    if (this.players.some(({ nick }) => nick === line.from)) this.recording.lines.chat(line);
   }
 
   settle(): Refusal {
@@ -186,7 +186,8 @@ export class RankedReferee implements Referee {
   }
 
   finish(member: Member, report: Extract<ClientMessage, { kind: 'finish' }>): Refusal {
-    if (this.over || isStaleReport(member, report)) return null;
+    // An observer's world reaches the end as well, and decides nothing.
+    if (this.over || member.seat === null || isStaleReport(member, report)) return null;
     const { tick, hash, duel } = report;
     const refusal = reportRefusal(member, report);
     if (refusal !== null) return refusal;
@@ -213,7 +214,7 @@ export class RankedReferee implements Referee {
   }
 
   builtApart(member: Member, tick: number): void {
-    const other = [...this.table.members.values()].find((each) => each !== member);
+    const other = [...this.table.members.values()].find((each) => each !== member && each.seat !== null);
     this.table.log('ranked worlds built apart', {
       match: this.matchId,
       nick: member.nick,
@@ -329,7 +330,8 @@ export class RankedReferee implements Referee {
       matchId: this.matchId,
     } as const;
     this.broadcast(decided);
-    this.decided({ players: this.players, verdict: decided });
+    const observers = [...this.table.members.values()].filter(({ seat }) => seat === null);
+    this.decided({ players: this.players, observers: observers.map(({ token }) => token), verdict: decided });
   }
 
   private handOver({ winner, reason, result, review }: Verdict): void {

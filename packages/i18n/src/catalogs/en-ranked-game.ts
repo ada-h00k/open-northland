@@ -37,6 +37,7 @@ export const enRankedGame = {
     ownTitle: 'The game waits for you',
     ownWaits: 'Your game is catching up. The wait lasts {time} at most.',
     ownOver: 'Your opponent can take the win now.',
+    watched: 'The opponent waits {time} at most.',
     ownSlowTitle: 'Your computer cannot keep up',
     ownSlow: 'The game slows down. In {time} your opponent can take the win.',
     behindTitle: 'Your game is catching up',
@@ -48,9 +49,12 @@ export const enRankedGame = {
     lostWin: 'The game waits this long before your opponent may take the win',
     opponentLeft: 'Your opponent has given up the match. If your game is back in time, you do not lose.',
     lostPaused: 'The match is paused, so your time away does not count.',
+    lostWatching: 'The match goes on. You are back watching as soon as the connection is.',
     lostOver: 'Your opponent may take the win now. If you return before that, the match goes on.',
     roomGone: 'The room ended while your connection was down. The ranking shows what became of the match.',
   },
+  /** What an observer reads once the match is on. */
+  watcherChat: 'Until the match ends only observers read what you write.',
   exit: {
     action: 'Give up the match',
     title: 'Leave the ranked game?',

@@ -14,7 +14,7 @@ import { actionBar } from './bar.js';
 import { type DuelSide, duelCard } from './duel.js';
 import { mapCard } from './map-card.js';
 import { type MatchDesk, matchCard, verdictText } from './match.js';
-import { changedRule, type RulesChange, roomBar } from './model.js';
+import { changedRule, isPlayer, type RulesChange, roomBar } from './model.js';
 import type { RoomNewsSource } from './news.js';
 import { rulesCard } from './rules.js';
 import { rememberedStrikes, rememberStrikes } from './strikes.js';
@@ -77,7 +77,7 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
     },
   });
   const nations = nationCard((next) => client.setNations(next));
-  const rules = rulesCard((next) => client.setRankedRules({ speed: next }));
+  const rules = rulesCard((change) => client.setRankedRules(change));
   const match = matchCard(deps.desk);
   frame.main.append(duel.root, map.root, match.played);
   frame.scroll.append(nations.root, rules.root, match.facts);
@@ -105,8 +105,10 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
   }
   /** The strikes the player last made, in another room or as the link to this one went. */
   function bringStrikes(ranked: RankedRoomView): void {
+    const { self } = client.ranked;
+    if (self === null) return;
     const struck = rememberedStrikes(ranked);
-    const told = client.ranked.self?.struck ?? [];
+    const told = self.struck ?? [];
     if (struck.length === told.length && struck.every((each) => told.includes(each))) return;
     client.veto(struck);
     map.struck(struck);
@@ -122,6 +124,20 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
     }
     opponent = next;
   }
+  /** Says in the chat who else came or went: the observers, and to one of them the players. */
+  function noteOthers(before: RoomView, after: RoomView): void {
+    const plays = client.ranked.self !== null;
+    const others = (room: RoomView): readonly string[] =>
+      room.members.flatMap(({ nick }) =>
+        nick === client.nick || (plays && isPlayer(room, nick)) ? [] : [nick],
+      );
+    const [were, are] = [others(before), others(after)];
+    const note = (template: string, nick: string): void =>
+      chat.note(formatMessage(template, { nick: isolated(nick) }));
+    for (const nick of were) if (!are.includes(nick)) note(ordinary.leaves, nick);
+    for (const nick of are)
+      if (!were.includes(nick)) note(isPlayer(after, nick) ? ordinary.joins : copy.room.comesToWatch, nick);
+  }
   /** Minds a change that took a readiness away, or that neither player made, until this one is ready. */
   function noteRules(before: RoomView, after: RoomView): void {
     const what = changedRule(before, after);
@@ -132,6 +148,7 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
     if (isReady) readyFor = null;
     if (!own && what === 'map') flash(map.root);
     else if (!own && what === 'speed') flash(rules.speed);
+    else if (!own && what === 'observers') flash(rules.observers);
     if (after.ranked?.phase !== 'open' || isReady) changed = null;
     else if (what !== null) {
       const lost =
@@ -167,9 +184,13 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
     const ranked = room?.ranked;
     const session = client.ranked;
     const { self } = session;
-    if (room === null || ranked === undefined || self === null) return;
+    if (room === null || ranked === undefined) return;
+    const watches = self === null;
+    const [first, second = null] = watches ? ranked.players : [self, session.opponent];
+    // Once the last player left, the relay ends the room.
+    if (first === undefined) return;
     const open = ranked.phase === 'open';
-    news.follow(open ? { self: self.account, opponent: session.opponent?.account ?? null } : null);
+    news.follow(open ? { self: first.account, opponent: second?.account ?? null } : null);
 
     const over = ranked.phase === 'decided';
     const result = over ? rankedResult(session, client.nick) : null;
@@ -179,6 +200,7 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
       revealed?.players.find(({ nick }) => nick === player.nick)?.nation ?? null;
     const sideOf = (player: RankedPlayerView): DuelSide => ({
       player,
+      own: player === self,
       flag: room.members.find(({ nick }) => nick === player.nick)?.flag,
       host: player.nick === room.creator,
       place: news.placeOf(player.account),
@@ -187,8 +209,8 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
     });
     duel.update({
       phase: ranked.phase,
-      self: sideOf(self),
-      opponent: session.opponent === null ? null : sideOf(session.opponent),
+      first: sideOf(first),
+      second: second === null ? null : sideOf(second),
       locked: room.locked,
     });
     frame.update(result === null ? copy.create.defaultName : verdictText(result.verdict), room.locked);
@@ -199,30 +221,33 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
     const told = drawing ? { ...ranked, mapId: null } : ranked;
     map.update({
       ranked: told,
-      struck: self.struck ?? [],
+      struck: self?.struck ?? [],
       drawing,
       host: host ? null : (ranked.players.find(({ nick }) => nick === room.creator)?.name ?? room.creator),
+      watches,
       connected,
     });
     nations.update({
       pool: ranked.nationPool,
-      chosen: self.nations ?? [],
+      chosen: self?.nations ?? [],
       settled: !open,
-      drawn: nationOf(self),
+      drawn: nationOf(first),
       connected,
     });
     rules.update({
       speeds: ranked.speeds,
       speed: room.settings.speed,
       peaceMinutes: deps.peaceMinutes(told.mapId) ?? null,
+      observerSlots: ranked.observerSlots,
+      observers: room.members.flatMap(({ nick }) => (isPlayer(room, nick) ? [] : [nick])),
       pick: open && host ? { disabled: !connected } : null,
-      stake: ranked.stakes?.[self.account] ?? null,
+      stake: self === null ? null : (ranked.stakes?.[self.account] ?? null),
       share: news.share,
-      bonus: { points: bonusOfNext(self), game: self.games + 1 },
+      bonus: self === null ? NO_BONUS : { points: bonusOfNext(self), game: self.games + 1 },
       season: open ? news.season : null,
     });
     map.root.hidden = over;
-    nations.root.hidden = over;
+    nations.root.hidden = over || watches;
     rules.root.hidden = over;
     match.played.hidden = !over;
     match.facts.hidden = !over;
@@ -275,6 +300,7 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
       if (before === null) opponent = client.ranked.opponent;
       else {
         noteRules(before, room);
+        noteOthers(before, room);
         noteOpponent(client.ranked.opponent);
       }
       if (ranked.phase === phase) sync();
@@ -293,7 +319,7 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
       else if (of === 'veto') map.strikesRefused();
       else if (of === 'setReady') readyFor = null;
     },
-    leavePrompt: () => (phase === 'playing' ? givingUp(client) : null),
+    leavePrompt: () => (phase === 'playing' && client.ranked.self !== null ? givingUp(client) : null),
     notice: showNotice,
     dispose(): void {
       news.dispose();
@@ -303,6 +329,9 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
     },
   };
 }
+
+/** An observer gains nothing by the match. */
+const NO_BONUS = { points: 0, game: 0 } as const;
 
 /** A light over a card the other player changed. */
 function flash(card: HTMLElement): void {

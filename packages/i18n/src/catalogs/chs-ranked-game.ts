@@ -34,6 +34,7 @@ export const chsRankedGame = {
     ownTitle: '比赛正在等你',
     ownWaits: '你的游戏正在追赶进度，最多等待 {time}。',
     ownOver: '对手现在可以领取胜利。',
+    watched: '对手最多等待 {time}。',
     ownSlowTitle: '你的电脑跟不上',
     ownSlow: '比赛变慢了。{time} 后对手可以领取胜利。',
     behindTitle: '你的游戏正在追赶',
@@ -44,9 +45,12 @@ export const chsRankedGame = {
     lostWin: '在对手可以领取胜利之前，比赛会等待这段时间',
     opponentLeft: '对手已放弃比赛。只要你的游戏及时恢复，你就不会输。',
     lostPaused: '比赛已暂停，你的离开时间不会减少。',
+    lostWatching: '比赛仍在继续。连接恢复后你会立即回到观战。',
     lostOver: '对手现在可以领取胜利。如果你在此之前回来，比赛会继续。',
     roomGone: '你断线期间房间已关闭。比赛的结果可在排行榜中查看。',
   },
+  /** What an observer reads once the match is on. */
+  watcherChat: '比赛结束前，只有观战者能看到你的消息。',
   exit: {
     action: '放弃比赛',
     title: '离开排位赛？',

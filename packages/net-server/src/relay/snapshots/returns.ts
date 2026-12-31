@@ -26,6 +26,8 @@ interface Wish {
  *
  * `follow` ends it once the player is back. Who pays for the time is the judge's matter (`JudgedPlayer`).
  *
+ * An observer comes back from what the relay has, or builds its own world: no player's computer works for it.
+ *
  * An ordinary room has no `Returns`: its clock runs on as soon as the player has a world.
  */
 export class Returns {
@@ -43,9 +45,9 @@ export class Returns {
   ) {}
 
   /** A connected player's world is still being built from a copy, or trails the standing clock by more than that of
-   *  a player who keeps up. In a room with nobody else, a loaded player is back. */
+   *  a player who keeps up. In a room with no other player, a loaded one is back. */
   isOnTheWay(member: Member): boolean {
-    if (this.members.size < 2) return false;
+    if (!this.hasOpponent(member)) return false;
     if (member.restoring) return true;
     const behind = this.clock.tick - member.ackedTick;
     return this.waitedFor.has(member) && behind > framesIn(GOVERN_RELEASE_MS, this.clock.speed);
@@ -79,6 +81,7 @@ export class Returns {
    *  relay's newest copy stands at `copyTick`. A fresher one is wanted when the player has far to run again and the
    *  newest is as old. */
   goesOn(member: Member, reached: number, copyTick = Number.NEGATIVE_INFINITY): void {
+    if (member.seat === null) return;
     const ranTo = this.furthest(member, reached);
     const isFar = ranTo - member.ackedTick > RETURN_SNAPSHOT_MAX_TICKS;
     if (isFar && ranTo - copyTick > RETURN_SNAPSHOT_MAX_TICKS)
@@ -88,6 +91,7 @@ export class Returns {
 
   /** The player was handed the copy and goes on from it, as in `goesOn`. */
   tookCopy(member: Member, reached: number, copy: CachedSnapshot): void {
+    if (member.seat === null) return;
     this.goesOn(member, reached, copy.tick);
     this.copyGiven(member, copy);
   }
@@ -123,6 +127,11 @@ export class Returns {
       else this.wishes.delete(member);
     }
     return helped;
+  }
+
+  private hasOpponent(member: Member): boolean {
+    for (const other of this.members.values()) if (other !== member && other.seat !== null) return true;
+    return false;
   }
 
   /** The last tick any world of the player ran since it fell behind, `reached` by the newest. */

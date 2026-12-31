@@ -4,7 +4,7 @@ import type { RankedSession } from '@open-northland/net-client';
 import type { RankedPlayerView } from '@open-northland/net-protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type RankedResultDeps, rankedResultSource } from '../../../../src/hud/dom/ranked/result.js';
-import { rankedPlayer, rankedSession } from '../../ranked/session.js';
+import { rankedPlayer, rankedSession, watchedSession } from '../../ranked/session.js';
 
 const decided = { matchId: 'm1', winner: 'Ania', reason: 'resigned' } as const;
 const rated = {
@@ -180,4 +180,16 @@ describe('the result of a ranked match', () => {
     part.refresh();
     expect(part.aside.map(({ hidden }) => hidden)).toEqual([false]);
   });
+});
+
+it('shows an observer how it ended, with nobody of the two to report', () => {
+  const { at, open } = window({ nick: 'Celina' });
+  at.session = watchedSession({ decided }, room());
+  const head = open().head(null);
+  expect(head).toMatchObject({ title: messages().rankedGame.result.over, outcome: 'undecided' });
+  expect(JSON.stringify(head.facts)).toContain('Bjorn');
+  const report = [...document.querySelectorAll('button')].find(
+    ({ textContent }) => textContent === messages().ranking.report.open,
+  );
+  expect(report?.hidden).toBe(true);
 });

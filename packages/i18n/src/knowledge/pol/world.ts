@@ -915,7 +915,11 @@ export const WORLD: ArticleGroup = {
                 '{{ranked.pauses}} na gracza, bez limitu długości. Wznowić może każdy, gra rusza po {{ranked.resumeSeconds}} s',
               ],
               ['[[article:chests|Papiery]]', 'Nie ma'],
-              ['Zapis gry i obserwatorzy', 'Nie ma'],
+              ['Zapis gry', 'Nie ma'],
+              [
+                'Obserwatorzy',
+                'Do {{ranked.observers}}, jeśli twórca pokoju da im miejsca. Widzą całą mapę, a do końca meczu gracze nie widzą ich czatu',
+              ],
               ['Poddanie lub wyjście', 'Porażka, także podczas wczytywania'],
               ['Pozostałe ustawienia', 'Jak w grze standardowej: [[article:match-rules|Zasady rozgrywki]]'],
             ],

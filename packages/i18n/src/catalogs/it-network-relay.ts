@@ -107,6 +107,7 @@ export const itNetworkRelay = {
     rankedUnreachable:
       'il server degli account non risponde: le partite classificate riprenderanno quando sarà di nuovo attivo',
     rankedFull: 'questa stanza classificata ha già due giocatori',
+    noObserverSlot: 'in questa stanza non ci sono posti liberi per gli spettatori',
     ticketRequired: 'accedi prima al tuo account',
     ticketInvalid: 'il server non ha accettato il tuo accesso; riprova',
     ticketExpired: "l'accesso a questo server è scaduto; riprova",

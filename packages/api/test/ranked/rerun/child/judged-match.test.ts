@@ -159,7 +159,7 @@ class JudgedIsland {
     client.attach((message) => this.hear(member, client, message));
     this.clients.set(member, client);
     const session = { ...this.header.session, localSeat: seat };
-    client.receive({ kind: 'start', session, snapshotTick: this.game.snapshotTick(this.now) });
+    client.receive({ kind: 'start', session, snapshotTick: this.game.snapshotTick(member, this.now) });
   }
 
   private hear(member: Member, client: RelayClient, message: ClientMessage): void {

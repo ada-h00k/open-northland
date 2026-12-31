@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { exitQuestion, rankedExit } from '../../../src/hud/ranked/exit.js';
 import { rankedPlayer, rankedSession } from './session.js';
 
-const absence = { endsAt: 42_000, claimable: false, autoClaimAt: null };
+const absence = { nick: 'Bjorn', endsAt: 42_000, claimable: false, autoClaimAt: null };
 
 describe('giving a ranked match up', () => {
   it('costs the player’s stake, and is safe once the opponent ran out of time', () => {

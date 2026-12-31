@@ -189,12 +189,12 @@ function openPart(
     aside: [report],
     head(caption) {
       const { matchWonTitle, matchLostTitle } = messages().hud;
-      const { noResult, checking } = copy;
+      const { noResult, checking, over } = copy;
       const model = read();
       const verdict = model?.verdict ?? 'noResult';
       const speed = deps.speed === null ? null : formatRoomSpeed(deps.speed);
       return {
-        title: { won: matchWonTitle, lost: matchLostTitle, noResult, checking }[verdict],
+        title: { won: matchWonTitle, lost: matchLostTitle, noResult, checking, watched: over }[verdict],
         outcome: verdict === 'won' ? 'victory' : verdict === 'lost' ? 'defeat' : 'undecided',
         facts: resultFacts([model?.sentence ?? null, caption, speed]),
         aside: deps.season(),
@@ -209,8 +209,9 @@ function openPart(
   };
 }
 
+/** Nobody is the opponent of one who watched. */
 const opponentOf = (model: RankedResultModel | null): RankedResultRow | undefined =>
-  model?.rows.find(({ self }) => !self);
+  model?.rows.some(({ self }) => self) === true ? model.rows.find(({ self }) => !self) : undefined;
 
 /** Points of a rating, which nobody groups. */
 const points = (value: number): string => formatNumber(value, 0, 0, false);

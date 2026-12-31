@@ -35,6 +35,7 @@ export function rankedSession(
       speeds: [3],
       nationPool: [1, 2],
       vetoes: 1,
+      observerSlots: 0,
       stakes: { 'account-Ania': { win: 14, loss: 16 }, 'account-Bjorn': { win: 16, loss: 13 } },
       setback: null,
       ...room,
@@ -53,3 +54,9 @@ export function rankedSession(
     ...change,
   };
 }
+
+/** The same match as Celina's client reads it, who only watches. */
+export const watchedSession = (
+  change: Partial<RankedSession> = {},
+  room: Partial<RankedRoomView> = {},
+): RankedSession => ({ ...rankedSession(change, room), self: null, opponent: null });

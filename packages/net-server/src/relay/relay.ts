@@ -29,7 +29,7 @@ import { HALL_CHAT_BURST, HALL_CHAT_REFILL_MS } from './hall/hall.js';
 import { createMember, type Member, type Refusal } from './member.js';
 import { sameNick, uniqueNick } from './nick.js';
 import type { OfficialHost } from './official-host.js';
-import { RankedDesk, type RankedOpening } from './ranked/desk.js';
+import { RankedDesk, type RankedEntrant, type RankedOpening } from './ranked/desk.js';
 import type { RankedSettlement } from './ranked/match.js';
 import { type DecidedMatch, RankedResults } from './ranked/results.js';
 import { faultFields, type RelayLog, wholeSeconds } from './relay-log.js';
@@ -566,7 +566,7 @@ export class Relay {
       // A room gives a member its place back whatever became of the account's proof.
       account = null;
     }
-    if (member !== null) account ??= room?.ranked?.standingOf(member) ?? null;
+    if (member !== null) account ??= room?.ranked?.accountOf(member) ?? null;
     const previous = this.byToken.get(message.token);
     if (previous !== undefined) {
       // The same identity on a newer connection: the old one loses its identity and its room, so a
@@ -671,12 +671,13 @@ export class Relay {
           this.now(),
         );
         if (entry !== null) return entry;
-        const standing = room.ranked === null ? null : this.rankedDesk.join(room.ranked, message);
-        if (standing !== null) {
-          if ('code' in standing) return standing;
-          this.leaveDecidedRoom(standing.account);
+        const entrant =
+          room.ranked === null ? null : this.rankedDesk.join(room.ranked, message, client.account);
+        if (entrant !== null) {
+          if ('code' in entrant) return entrant;
+          if (entrant.as === 'player') this.leaveDecidedRoom(entrant.standing.account);
         }
-        return this.join(client, room, standing);
+        return this.join(client, room, entrant);
       }
       case 'leaveRoom': {
         const { room, member } = client;
@@ -840,10 +841,10 @@ export class Relay {
     this.enter(client, room, member);
   }
 
-  /** `standing` as for `newMember`. */
-  private join(client: Client, room: Room, standing: AccountStanding | null): Refusal {
-    const member = this.newMember(client, standing);
-    const refusal = room.join(member, standing);
+  /** `entrant` as for `Room.join`. */
+  private join(client: Client, room: Room, entrant: RankedEntrant | null): Refusal {
+    const member = this.newMember(client, entrant?.as === 'player' ? entrant.standing : null);
+    const refusal = room.join(member, entrant);
     if (refusal === null) this.enter(client, room, member);
     return refusal;
   }
@@ -854,10 +855,10 @@ export class Relay {
     client.member = member;
     client.hadRoom = true;
     client.hallHeard.synced = false;
-    const standing = room.ranked?.standingOf(member) ?? null;
-    if (standing !== null) {
-      this.entrance.admit(member.token, standing);
-      this.goByAccount(client, standing);
+    const account = room.ranked?.accountOf(member) ?? null;
+    if (account !== null) {
+      this.entrance.admit(member.token, account);
+      this.goByAccount(client, account);
     }
     this.roomOfToken.set(member.token, room);
     this.farewells.delete(member.token);

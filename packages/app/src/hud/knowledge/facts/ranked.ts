@@ -12,6 +12,7 @@ import {
   skillAfterGame,
 } from '@open-northland/data';
 import {
+  MAX_RANKED_OBSERVERS,
   RANKED_ALLOWANCE_REFILL,
   RANKED_AUTO_CLAIM_MS,
   RANKED_AWAY_ALLOWANCE_MS,
@@ -59,6 +60,7 @@ export const RANKED_FACTS: Readonly<Record<string, Fact>> = {
   ...stakes('stronger', regular(0), regular(SMALL_GAP)),
   ...stakes('farStronger', regular(0), regular(LARGE_GAP)),
   ...stakes('first', RANKED_NEWCOMER, RANKED_NEWCOMER),
+  'ranked.observers': whole(MAX_RANKED_OBSERVERS),
   'ranked.pauses': whole(RANKED_PAUSES),
   'ranked.resumeSeconds': whole(RANKED_COUNTDOWN_MS / SECOND_MS),
   'ranked.awaySeconds': whole(RANKED_AWAY_ALLOWANCE_MS / SECOND_MS),

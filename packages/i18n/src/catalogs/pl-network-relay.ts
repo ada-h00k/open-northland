@@ -108,6 +108,7 @@ export const plNetworkRelay = {
     rankedClosed: 'gry rankingowe są teraz wyłączone',
     rankedUnreachable: 'serwer kont nie odpowiada, a bez niego gra rankingowa nie ruszy',
     rankedFull: 'w tym pokoju rankingowym jest już dwóch graczy',
+    noObserverSlot: 'w tym pokoju nie ma wolnego miejsca dla obserwatora',
     ticketRequired: 'najpierw zaloguj się na swoje konto',
     ticketInvalid: 'serwer nie przyjął twojego logowania, spróbuj ponownie',
     ticketExpired: 'logowanie na ten serwer wygasło, spróbuj ponownie',

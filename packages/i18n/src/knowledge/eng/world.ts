@@ -921,7 +921,11 @@ export const WORLD: ArticleGroup = {
                 '{{ranked.pauses}} per player, as long as you like. Either player can resume, and the game runs on after {{ranked.resumeSeconds}} s',
               ],
               ['[[article:chests|Papers]]', 'None'],
-              ['Saves and observers', 'None'],
+              ['Saves', 'None'],
+              [
+                'Observers',
+                'Up to {{ranked.observers}}, if the room creator gives them places. They see the whole map, and the players do not see their chat until the match ends',
+              ],
               ['Giving up or leaving', 'A loss, even while the game loads'],
               ['Other settings', 'As in the standard game: [[article:match-rules|Match Rules]]'],
             ],

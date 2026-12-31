@@ -125,5 +125,7 @@ export function verdictText(verdict: RankedVerdict): string {
       return rankedGame.result.noResult;
     case 'checking':
       return rankedGame.result.checking;
+    case 'watched':
+      return rankedGame.result.over;
   }
 }

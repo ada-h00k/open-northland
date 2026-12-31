@@ -1,5 +1,5 @@
 import { type GameSession, NO_RULE_OVERRIDES } from '@open-northland/lockstep';
-import { RelayState } from '@open-northland/net-client';
+import { isWatching, RelayState } from '@open-northland/net-client';
 import type { RankedPlayerView, RankedRoomView, RoomView, ServerMessage } from '@open-northland/net-protocol';
 import { describe, expect, it } from 'vitest';
 
@@ -28,6 +28,7 @@ const RANKED: RankedRoomView = {
   mapPool: ['wyspa', 'zatoka', 'brody'],
   nationPool: [1, 2],
   vetoes: 1,
+  observerSlots: 0,
   players: [player('Ania'), player('Bjorn')],
   stakes: null,
   setback: null,
@@ -94,9 +95,11 @@ const clock = (paused: boolean): ServerMessage => ({
 });
 
 /** Bjorn's client, on a clock that stands at `at`. */
-function bjorn(...messages: readonly ServerMessage[]) {
+const bjorn = (...messages: readonly ServerMessage[]) => clientOf('Bjorn', messages);
+
+function clientOf(nick: string, messages: readonly ServerMessage[]) {
   const time = { at: 1000 };
-  const state = new RelayState('Bjorn', () => time.at);
+  const state = new RelayState(nick, () => time.at);
   const hear = (...heard: readonly ServerMessage[]) => {
     for (const message of heard) state.apply(message);
     return state.ranked;
@@ -112,6 +115,18 @@ describe('the ranked session a client reads', () => {
     const { hear } = bjorn(room({ players: [player('Bjorn')] }));
     expect(hear().opponent).toBeNull();
     expect(hear(room())).toMatchObject({ self: { nick: 'Bjorn' }, opponent: { nick: 'Ania' } });
+  });
+
+  it('has neither a player of its own nor an opponent for one who watches, and names who is away', () => {
+    const { hear } = clientOf('Celina', [room(), reveal('m1'), room({ phase: 'playing' })]);
+    expect(hear()).toMatchObject({ self: null, opponent: null });
+    expect(isWatching(hear())).toBe(true);
+    hear(waiting('Ania', 'Bjorn'), absence('Ania'), absence('Bjorn'));
+    expect(hear()).toMatchObject({ absence: { nick: 'Bjorn' }, ownAbsence: null });
+    // Bjorn is back, and what was said of him says nothing of Ania.
+    expect(hear(waiting('Ania')).absence).toBeNull();
+    expect(isWatching(hear({ kind: 'left' }))).toBe(false);
+    expect(isWatching(matchUnderWay().hear())).toBe(false);
   });
 
   it('counts down until a pause or somebody’s absence stops it', () => {
@@ -164,6 +179,7 @@ describe('the ranked session a client reads', () => {
   it('shows whose absence the match waits out, until that player is back', () => {
     const { hear } = matchUnderWay();
     expect(hear(waiting('Ania'), absence('Ania')).absence).toEqual({
+      nick: 'Ania',
       endsAt: 41_000,
       claimable: false,
       autoClaimAt: null,

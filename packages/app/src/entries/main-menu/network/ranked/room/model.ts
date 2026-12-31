@@ -11,9 +11,14 @@ import {
 import { isolated, signedPoints } from '../../../../../hud/ranked/words.js';
 import { compatibilityIssueText, relayReasonText } from '../../../../../net/relay-reason.js';
 
+export const isPlayer = ({ ranked }: RoomView, nick: string): boolean =>
+  ranked?.players.some((player) => player.nick === nick) === true;
+
 /** What the two games differ in. While the map is not known, having none is no fault. */
 function rankedIssues(room: RoomView): readonly CompatibilityIssue[] {
-  const issues = compatibilityIssues(room.members, room.creator);
+  // An observer whose game differs stops nobody: the relay puts it out at the start.
+  const players = room.members.filter(({ nick }) => isPlayer(room, nick));
+  const issues = compatibilityIssues(players, room.creator);
   return room.ranked?.mapId === null ? issues.filter((issue) => issue.kind !== 'map') : issues;
 }
 
@@ -51,7 +56,7 @@ function setbackText({ setback }: RankedRoomView): string {
 /** A change the players are told of. */
 export interface RulesChange {
   /** The creator's choice, or the settings that every ranked game goes by. */
-  readonly what: 'map' | 'speed' | 'settings';
+  readonly what: 'map' | 'speed' | 'observers' | 'settings';
   /** This player changed it. */
   readonly own: boolean;
   /** A readiness went with it. */
@@ -68,7 +73,8 @@ export function changedRule(before: RoomView, after: RoomView): RulesChange['wha
   if (!leftPool && choiceKey(choice) !== choiceKey(after.ranked.choice)) return 'map';
   // Without another choice the relay puts the map in anew only for other settings, whatever else they change.
   if (before.mapRevision !== after.mapRevision) return 'settings';
-  return before.settings.speed === after.settings.speed ? null : 'speed';
+  if (before.settings.speed !== after.settings.speed) return 'speed';
+  return before.ranked.observerSlots === after.ranked.observerSlots ? null : 'observers';
 }
 
 /** What the room's bar offers beside its words, the main thing last. */
@@ -115,8 +121,9 @@ const offer = (action: BarAction, label: string, more: Partial<BarOffer> = {}): 
 export function roomBar(at: RoomMoment): RoomBar {
   const { ranked } = at.room;
   const copy = messages().networkRanked;
-  if (ranked === undefined || at.session.self === null) return NOTHING;
+  if (ranked === undefined) return NOTHING;
   if (!at.connected) return { ...NOTHING, title: messages().networkRoom.reconnecting, warns: true };
+  if (at.session.self === null) return watcherBar(at, ranked);
   switch (ranked.phase) {
     case 'open':
       return openBar(at, ranked, at.session.self.ready);
@@ -146,6 +153,22 @@ export function roomBar(at: RoomMoment): RoomBar {
     warns: false,
     offers: [],
   };
+}
+
+/** An observer has nothing to do but wait, come back into the match and leave at its end. */
+function watcherBar({ left }: RoomMoment, { phase }: RankedRoomView): RoomBar {
+  const { match } = messages().networkRanked;
+  const ordinary = messages().networkRoom;
+  if (phase === 'decided')
+    return { ...NOTHING, title: match.talk, offers: [offer('hall', match.toHall, { primary: true })] };
+  if (phase === 'playing' && left)
+    return {
+      ...NOTHING,
+      title: match.watched,
+      offers: [offer('return', ordinary.rejoin, { primary: true })],
+    };
+  const waits = phase === 'open' ? messages().rankedGame.start.waiting : '';
+  return { ...NOTHING, title: ordinary.watching, detail: waits };
 }
 
 function openBar(at: RoomMoment, ranked: RankedRoomView, isReady: boolean): RoomBar {
@@ -180,8 +203,13 @@ function openBar(at: RoomMoment, ranked: RankedRoomView, isReady: boolean): Room
   const nick = isolated(opponent.name);
   if (at.changed?.own === true && !opponent.ready) return say(copy.bothAgain);
   if (at.changed?.own === false && (at.changed.lost || !opponent.ready)) {
-    const { mapChanged, speedChanged, settingsChanged, readyAgain } = copy;
-    const said = { map: mapChanged, speed: speedChanged, settings: settingsChanged }[at.changed.what];
+    const { mapChanged, speedChanged, observersChanged, settingsChanged, readyAgain } = copy;
+    const said = {
+      map: mapChanged,
+      speed: speedChanged,
+      observers: observersChanged,
+      settings: settingsChanged,
+    }[at.changed.what];
     return say(
       formatMessage(said, { nick }),
       issues.length > 0 || !at.changed.lost ? next : readyAgain,

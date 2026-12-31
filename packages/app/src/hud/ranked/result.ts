@@ -21,8 +21,9 @@ export interface RankedResultRow {
   } | null;
 }
 
-/** How a decided match reads: `noResult` ended without one, `checking` waits for the recording's check. */
-export type RankedVerdict = 'won' | 'lost' | 'noResult' | 'checking';
+/** How a decided match reads: `noResult` ended without one, `checking` waits for the recording's check, and
+ *  `watched` was somebody else's. */
+export type RankedVerdict = 'won' | 'lost' | 'noResult' | 'checking' | 'watched';
 
 export interface RankedResultModel {
   readonly matchId: string;
@@ -93,10 +94,12 @@ export function rankedResult(
   return { matchId: decided.matchId, verdict, sentence: endingSentence(session), rows, note };
 }
 
-function verdictOf({ decided, result }: MatchSession, nick: string): RankedVerdict {
+function verdictOf({ decided, result, reveal }: MatchSession, nick: string): RankedVerdict {
   if (decided?.reason === 'review' || result?.state === 'review') return 'checking';
   if (decided === null || decided.winner === null) return 'noResult';
-  return decided.winner === nick ? 'won' : 'lost';
+  if (decided.winner === nick) return 'won';
+  // The room goes before the result does, and the reveal stays with it.
+  return reveal === null || reveal.players.some((player) => player.nick === nick) ? 'lost' : 'watched';
 }
 
 /** How the match ended for a seat of it; null while it is open, without a result or being checked. */

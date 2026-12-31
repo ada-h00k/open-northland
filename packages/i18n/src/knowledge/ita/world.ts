@@ -961,7 +961,11 @@ export const WORLD: ArticleGroup = {
                 '{{ranked.pauses}} a giocatore, lunghe quanto volete. Chiunque può riprendere, e la partita riparte dopo {{ranked.resumeSeconds}} s',
               ],
               ['[[article:chests|Documenti]]', 'Non ci sono'],
-              ['Salvataggi e osservatori', 'Non ci sono'],
+              ['Salvataggi', 'Non ci sono'],
+              [
+                'Spettatori',
+                'Fino a {{ranked.observers}}, se chi ha creato la stanza dà loro dei posti. Vedono tutta la mappa e i giocatori non vedono la loro chat fino alla fine della partita',
+              ],
               ['Arrendersi o uscire', 'Sconfitta, anche durante il caricamento'],
               [
                 'Altre impostazioni',

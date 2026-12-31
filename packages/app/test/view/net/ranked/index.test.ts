@@ -4,11 +4,11 @@ import type { ClockState, RankedSession } from '@open-northland/net-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isolated } from '../../../../src/hud/ranked/words.js';
 import { mountRankedMatch, type RankedMatchSource } from '../../../../src/view/net/ranked/index.js';
-import { rankedPlayer, rankedSession } from '../../../hud/ranked/session.js';
+import { rankedPlayer, rankedSession, watchedSession } from '../../../hud/ranked/session.js';
 
 afterEach(() => document.body.replaceChildren());
 
-function match(session: RankedSession = rankedSession()) {
+function match(session: RankedSession = rankedSession(), nick = 'Ania') {
   const at = {
     now: 10_000,
     session,
@@ -23,7 +23,7 @@ function match(session: RankedSession = rankedSession()) {
   };
   const none = vi.fn();
   const source: RankedMatchSource = {
-    nick: 'Ania',
+    nick,
     session: () => at.session,
     clock: () => at.clock,
     clockHeld: () => at.clockHeld,
@@ -154,7 +154,7 @@ describe('a ranked match in the running game', () => {
   });
 
   it('tells an opponent who lost the connection from one whose game is catching up', () => {
-    const absence = { endsAt: 60_000, claimable: false, autoClaimAt: null };
+    const absence = { nick: 'Bjorn', endsAt: 60_000, claimable: false, autoClaimAt: null };
     const { at, frame } = match(rankedSession({ absence }));
     const title = () => document.querySelector('.on-ranked-banner__title')?.textContent;
     const { away } = messages().rankedGame;
@@ -167,7 +167,7 @@ describe('a ranked match in the running game', () => {
   });
 
   it('offers an opponent who gave up no win any more', () => {
-    const ownAbsence = { endsAt: 60_000, claimable: false, autoClaimAt: null };
+    const ownAbsence = { nick: 'Ania', endsAt: 60_000, claimable: false, autoClaimAt: null };
     const players = [rankedPlayer('Ania'), rankedPlayer('Bjorn', { gaveUp: true })];
     const { at, ranked, frame } = match(rankedSession({ ownAbsence }, { players }));
     at.slowNick = 'Ania';
@@ -178,7 +178,7 @@ describe('a ranked match in the running game', () => {
   });
 
   it('leaves an absence before the start to the card of the start', () => {
-    const absence = { endsAt: 60_000, claimable: true, autoClaimAt: null };
+    const absence = { nick: 'Bjorn', endsAt: 60_000, claimable: true, autoClaimAt: null };
     const { at, frame } = match(rankedSession({ absence, countdownOwed: 'start' }));
     const banner = () => document.querySelector<HTMLElement>('.on-ranked-banner');
     frame();
@@ -199,7 +199,7 @@ describe('a ranked match in the running game', () => {
   });
 
   it('offers no win to a player who gave up while the opponent is away', () => {
-    const absence = { endsAt: 60_000, claimable: false, autoClaimAt: null };
+    const absence = { nick: 'Bjorn', endsAt: 60_000, claimable: false, autoClaimAt: null };
     const players = [rankedPlayer('Ania', { gaveUp: true }), rankedPlayer('Bjorn')];
     const { at, frame } = match(rankedSession({ absence }, { players }));
     const { waitsGivenUp } = messages().rankedGame.away;
@@ -214,7 +214,7 @@ describe('a ranked match in the running game', () => {
   it('says nothing of a return to a player whose slow computer was there all the time', () => {
     const { at, frame, notices } = match();
     at.slowNick = 'Ania';
-    const own = { endsAt: 60_000, claimable: false, autoClaimAt: null };
+    const own = { nick: 'Ania', endsAt: 60_000, claimable: false, autoClaimAt: null };
     at.session = rankedSession({ ownAbsence: own });
     frame();
     at.slowNick = null;
@@ -224,7 +224,7 @@ describe('a ranked match in the running game', () => {
   });
 
   it('says nothing of a return to a player who never left while their world was replaced', () => {
-    const own = { endsAt: 60_000, claimable: false, autoClaimAt: null };
+    const own = { nick: 'Ania', endsAt: 60_000, claimable: false, autoClaimAt: null };
     const { at, frame, notices } = match(rankedSession({ ownAbsence: own, resyncing: true }));
     frame();
     at.session = rankedSession();
@@ -272,5 +272,44 @@ describe('a ranked match in the running game', () => {
     expect(document.querySelector('.on-centre-notice')?.textContent).toContain(
       messages().rankedGame.away.ownNoneLeft,
     );
+  });
+});
+
+describe('a ranked match somebody watches', () => {
+  it('is left at once and without a question, and resigned by nobody', () => {
+    const { ranked, source, heard } = match(watchedSession(), 'Celina');
+    expect(ranked.wayOut.label()).toBe(messages().hud.systemMenuDetails.leaveGame);
+    expect(ranked.wayOut.ask()).toBeNull();
+    ranked.wayOut.go(() => undefined);
+    expect([source.resign, heard.toMenu].map((run) => vi.mocked(run).mock.calls.length)).toEqual([0, 1]);
+    expect(ranked.linkLostWait().waitMs).toBeNull();
+  });
+
+  it('offers no button while it is paused or waits for a player', () => {
+    const { at, frame } = match(watchedSession(), 'Celina');
+    const banner = () => document.querySelector<HTMLElement>('.on-ranked-banner');
+    at.clock = { ...at.clock, paused: true, by: 'Ania' };
+    frame();
+    expect(banner()?.hidden).toBe(false);
+    expect(banner()?.textContent).toContain('Ania');
+    expect(banner()?.querySelectorAll('button')).toHaveLength(0);
+    at.clock = { ...at.clock, paused: false };
+    const absence = { nick: 'Bjorn', endsAt: 60_000, claimable: false, autoClaimAt: null };
+    at.session = watchedSession({ absence });
+    frame();
+    expect(banner()?.textContent).toContain('Bjorn');
+    expect(banner()?.querySelectorAll('button')).toHaveLength(0);
+  });
+
+  it('ends without a win or a loss of the observer', () => {
+    const { frame, heard } = match(
+      watchedSession({
+        decided: { matchId: 'm1', winner: 'Bjorn', reason: 'resigned' },
+        result: { matchId: 'm1', state: 'pending' },
+      }),
+      'Celina',
+    );
+    frame();
+    expect(heard.decided.mock.calls).toEqual([['undecided']]);
   });
 });

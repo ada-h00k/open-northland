@@ -950,7 +950,11 @@ export const WORLD: ArticleGroup = {
                 '{{ranked.pauses}} pro Spieler, beliebig lang. Jeder kann weiterspielen lassen, das Spiel läuft nach {{ranked.resumeSeconds}} s weiter',
               ],
               ['[[article:chests|Briefe]]', 'Gibt es nicht'],
-              ['Spielstände und Zuschauer', 'Gibt es nicht'],
+              ['Spielstände', 'Gibt es nicht'],
+              [
+                'Zuschauer',
+                'Bis zu {{ranked.observers}}, wenn der Ersteller des Raums ihnen Plätze gibt. Sie sehen die ganze Karte, und die Spieler sehen ihren Chat erst nach der Partie',
+              ],
               ['Aufgeben oder Verlassen', 'Niederlage, auch während das Spiel lädt'],
               ['Andere Einstellungen', 'Wie im Standardspiel: [[article:match-rules|Spielregeln]]'],
             ],

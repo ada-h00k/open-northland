@@ -12,7 +12,7 @@ export type HallClient = Pick<
 
 export interface JoinHow {
   readonly password?: string;
-  /** The room was full as the player asked for it, so they come to watch. */
+  /** The player comes to watch: they asked for that, or the room was full. */
   readonly watch: boolean;
 }
 

@@ -4,7 +4,7 @@ import type { RoomSettings, RoomView } from '@open-northland/net-protocol';
 import { type PreparedRoomGame, prepareRoomGame } from '../creation.js';
 
 interface RankedSetupDeps {
-  readonly client: Pick<RelayClientView, 'sendRankedSetup'>;
+  readonly client: Pick<RelayClientView, 'sendRankedSetup' | 'ranked'>;
   /** The drawn map cannot be played here; the relay ends the wait for it. */
   readonly onFailed: (error: unknown) => void;
   readonly prepare?: typeof prepareRoomGame;
@@ -36,7 +36,8 @@ export function rankedSetup({ client, onFailed, prepare = prepareRoomGame }: Ran
   return {
     /** `map` is null until its files are checked. */
     update(room: RoomView | null, map: VerifiedMapDocuments | null): void {
-      if (room?.ranked?.phase !== 'setup') {
+      // An observer loads the map as well, and has no say in how it is set up.
+      if (room?.ranked?.phase !== 'setup' || client.ranked.self === null) {
         turn = null;
         return;
       }

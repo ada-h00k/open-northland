@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { messages } from '@open-northland/i18n';
+import { formatMessage, messages } from '@open-northland/i18n';
 import type { HallChatLine, OnlinePlayer, RemoteRoom, RoomSummary } from '@open-northland/net-protocol';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { networkHall } from '../../../../../src/entries/main-menu/network/hall/index.js';
@@ -62,7 +62,14 @@ function hallWith(
 }
 const hallOf = (lines: readonly HallChatLine[]) => hallWith({ hallChat: lines }).hall;
 
-const RANKED = { choice: { kind: 'veto' }, speed: 3, rating: 1500, account: 'a' } as const;
+const RANKED = {
+  choice: { kind: 'veto' },
+  speed: 3,
+  observerSlots: 0,
+  observers: 0,
+  rating: 1500,
+  account: 'a',
+} as const;
 const overThere = (one: RoomSummary): RemoteRoom => ({ relay: NA.id, url: NA.url, room: one });
 
 it('signs the lines of a deleted account as the ranking does, and marks a nick of the same words apart', () => {
@@ -213,6 +220,36 @@ describe('the games of every region', () => {
     expect(says('free')).toEqual(['1/3', network.join, false]);
     expect(says('full')).toEqual(['2/2', network.watch, false]);
     expect(says('Dag - Egil')).toEqual(['2/2', messages().networkRanked.full, true]);
+    hall.dispose();
+  });
+
+  it('let a player watch a ranked game where its creator gave a slot, beside playing it while a seat is free', () => {
+    const slots = { ...RANKED, observerSlots: 2, observers: 1 };
+    const two = { seats: 2, members: ['Dag', 'Egil'] };
+    const { hall, join } = hallWith({
+      rooms: [
+        roomSummary('r1', { seats: 2, members: ['Bjorn'], ranked: slots }),
+        roomSummary('r2', { ...two, ranked: slots }),
+        roomSummary('r3', { seats: 2, members: ['Frida', 'Geir'], ranked: { ...slots, observers: 2 } }),
+      ],
+    });
+    const labels = (name: string) => [...cardOf(name).querySelectorAll('button')].map((b) => b.textContent);
+    expect(labels('Bjorn')).toEqual([network.watch, network.play]);
+    expect(labels('Dag - Egil')).toEqual([network.watch]);
+    expect(labels('Frida - Geir')).toEqual([messages().networkRanked.full]);
+    expect(cardOf('Bjorn').textContent).toContain(
+      formatMessage(messages().networkRanked.watchers, { count: 1, slots: 2 }),
+    );
+    const [watch, play] = cardOf('Bjorn').querySelectorAll('button');
+    watch?.click();
+    play?.click();
+    cardOf('Dag - Egil').click();
+    cardOf('Frida - Geir').click();
+    expect(join.mock.calls.map(([target, how]) => [target.room.id, how.watch])).toEqual([
+      ['r1', true],
+      ['r1', false],
+      ['r2', true],
+    ]);
     hall.dispose();
   });
 

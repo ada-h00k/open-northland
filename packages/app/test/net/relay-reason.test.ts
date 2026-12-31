@@ -96,6 +96,7 @@ const SAMPLES: { readonly [C in RelayReasonCode]: Extract<RelayReason, { code: C
   rankedClosed: { code: 'rankedClosed' },
   rankedUnreachable: { code: 'rankedUnreachable' },
   rankedFull: { code: 'rankedFull' },
+  noObserverSlot: { code: 'noObserverSlot' },
   ticketRequired: { code: 'ticketRequired' },
   ticketInvalid: { code: 'ticketInvalid' },
   ticketExpired: { code: 'ticketExpired' },

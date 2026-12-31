@@ -34,6 +34,7 @@ export const plRankedGame = {
     ownTitle: 'Gra czeka na ciebie',
     ownWaits: 'Twoja gra nadrabia zaległości. Przeciwnik poczeka najwyżej {time}.',
     ownOver: 'Przeciwnik może już wziąć wygraną.',
+    watched: 'Przeciwnik poczeka najwyżej {time}.',
     ownSlowTitle: 'Twój komputer nie nadąża',
     ownSlow: 'Gra zwalnia. Za {time} przeciwnik może wziąć wygraną.',
     behindTitle: 'Twoja gra nadrabia zaległości',
@@ -44,9 +45,12 @@ export const plRankedGame = {
     lostWin: 'Tyle gra czeka, zanim przeciwnik będzie mógł wziąć wygraną',
     opponentLeft: 'Przeciwnik poddał mecz. Jeśli twoja gra wróci na czas, nie przegrasz.',
     lostPaused: 'Mecz jest wstrzymany, więc czas twojej nieobecności nie płynie.',
+    lostWatching: 'Mecz toczy się dalej. Wrócisz do oglądania, gdy tylko wróci połączenie.',
     lostOver: 'Przeciwnik może już wziąć wygraną. Jeśli wrócisz wcześniej, mecz potrwa dalej.',
     roomGone: 'Pokój został zamknięty, gdy nie było połączenia. Jak skończył się mecz, zobaczysz w rankingu.',
   },
+  /** What an observer reads once the match is on. */
+  watcherChat: 'Do końca meczu twoje wiadomości czytają tylko obserwatorzy.',
   exit: {
     action: 'Poddaj mecz',
     title: 'Wyjść z gry rankingowej?',

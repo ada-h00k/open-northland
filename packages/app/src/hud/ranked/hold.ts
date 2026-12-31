@@ -1,4 +1,4 @@
-import type { ClockState } from '@open-northland/net-client';
+import { type ClockState, isWatching } from '@open-northland/net-client';
 import { RANKED_PAUSES } from '@open-northland/net-protocol';
 import { TICKS_PER_SECOND } from '@open-northland/sim';
 import type { MatchSession } from './session.js';
@@ -41,6 +41,15 @@ export type RankedHold =
       readonly seconds: number | null;
       readonly slow: boolean;
     }
+  /** This client watches a match that waits for the player `nick`, whose opponent may take the win after
+   *  `seconds`, or now at 0. */
+  | {
+      readonly kind: 'watched';
+      readonly nick: string;
+      readonly seconds: number;
+      readonly slow: boolean;
+      readonly loads: boolean;
+    }
   /** The match waits for this client; `over` once the opponent may take the win for it. `alone`: the
    *  opponent gave the match up, and only this client's return is still open. */
   | {
@@ -57,7 +66,7 @@ export type RankedHold =
 const BEHIND_TICKS = 15 * TICKS_PER_SECOND;
 
 export function rankedHold(
-  { room, countdown, absence, ownAbsence, self, opponent, decided }: MatchSession,
+  session: MatchSession,
   clock: Pick<ClockState, 'paused' | 'by'> | null,
   now: number,
   /** Whom the clock waits for because of a slow computer, whether it waits for a player's world, and how
@@ -68,6 +77,7 @@ export function rankedHold(
     behindTicks = 0,
   }: { slowNick?: string | null; loads?: (nick: string) => boolean; behindTicks?: number } = {},
 ): RankedHold | null {
+  const { room, countdown, absence, ownAbsence, self, opponent, decided } = session;
   if (decided !== null || room?.phase !== 'playing') return null;
   if (countdown !== null && countdown.endsAt > now)
     return { kind: 'countdown', cause: countdown.cause, seconds: secondsUntil(countdown.endsAt, now) };
@@ -77,6 +87,11 @@ export function rankedHold(
       kind: 'paused',
       by: by === undefined ? null : { nick: by.nick, used: RANKED_PAUSES - by.pausesLeft },
     };
+  }
+  if (absence !== null && isWatching(session)) {
+    const { nick, endsAt } = absence;
+    const seconds = secondsUntil(endsAt, now);
+    return { kind: 'watched', nick, seconds, slow: slowNick === nick, loads: loads(nick) };
   }
   if (absence !== null && opponent !== null) {
     const { nick } = opponent;

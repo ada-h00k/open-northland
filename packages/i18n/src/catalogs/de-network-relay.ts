@@ -112,6 +112,7 @@ export const deNetworkRelay = {
     rankedUnreachable:
       'der Kontoserver antwortet nicht; Ranglistenspiele starten erst wieder, wenn er zurück ist',
     rankedFull: 'in diesem Ranglistenraum sind bereits zwei Spieler',
+    noObserverSlot: 'in diesem Raum ist kein Platz für Zuschauer frei',
     ticketRequired: 'melde dich zuerst bei deinem Konto an',
     ticketInvalid: 'der Server hat deine Anmeldung nicht angenommen; versuche es erneut',
     ticketExpired: 'deine Anmeldung für diesen Server ist abgelaufen; versuche es erneut',

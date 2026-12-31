@@ -5,6 +5,7 @@ import type {
   OfficialSettings,
   RelayReason,
   RoomSettings,
+  TicketAccount,
 } from '@open-northland/net-protocol';
 import type { OfficialHost } from '../official-host.js';
 import type { RankedLobby } from './lobby.js';
@@ -21,6 +22,11 @@ export interface RankedOpening {
   readonly settings: RoomSettings;
   readonly standing: AccountStanding;
 }
+
+/** As what somebody comes into a ranked room. */
+export type RankedEntrant =
+  | { readonly as: 'player'; readonly standing: AccountStanding }
+  | { readonly as: 'observer'; readonly account: TicketAccount };
 
 /** The way into a relay's ranked rooms: whether they take anyone now, and which account comes. A ticket
  *  is spent by reading it, so everything else is checked before it. */
@@ -49,12 +55,30 @@ export class RankedDesk {
     return { host, terms, settings: rankedRoomSettings(name, terms.speeds[0], null), standing };
   }
 
-  join(lobby: RankedLobby, { ticket }: Join): AccountStanding | RelayReason {
+  /** `account` is the one the client proved on coming to the relay. */
+  join(
+    lobby: RankedLobby,
+    { ticket, observe }: Join,
+    account: TicketAccount | null,
+  ): RankedEntrant | RelayReason {
+    if (lobby.abandoned) return { code: 'noRoom' };
+    if (observe === true) return this.watch(lobby, account);
     if (lobby.full) return { code: 'rankedFull' };
     if (ticket === undefined) return { code: 'ticketRequired' };
     if (this.host === null) return { code: 'rankedUnavailable' };
     const terms = openTerms(this.host, this.wallClock());
-    return 'code' in terms ? terms : this.enter(this.host, ticket);
+    if ('code' in terms) return terms;
+    const standing = this.enter(this.host, ticket);
+    if ('code' in standing) return standing;
+    return lobby.isWatchedBy(standing.account) ? { code: 'accountInRoom' } : { as: 'player', standing };
+  }
+
+  /** An observer stakes nothing and needs no ranked ticket, but the players see by its account who watches. */
+  private watch(lobby: RankedLobby, account: TicketAccount | null): RankedEntrant | RelayReason {
+    if (!lobby.hasObserverSlot) return { code: 'noObserverSlot' };
+    if (account === null) return { code: 'ticketRequired' };
+    const isInside = lobby.memberOf(account.account) !== null || lobby.isWatchedBy(account.account);
+    return isInside ? { code: 'accountInRoom' } : { as: 'observer', account };
   }
 
   private enter(host: OfficialHost, ticket: string): AccountStanding | RelayReason {

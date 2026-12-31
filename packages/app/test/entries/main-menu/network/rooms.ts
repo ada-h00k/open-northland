@@ -56,6 +56,7 @@ export const duel = (phase: RankedPhase): RoomView => ({
     speeds: [3],
     nationPool: [1],
     vetoes: 0,
+    observerSlots: 0,
     players: [],
     stakes: null,
     setback: null,
@@ -96,6 +97,13 @@ export const rankedSummary = (id: string, more: Partial<RoomSummary> = {}): Room
   roomSummary(id, {
     seats: 2,
     world: { kind: 'map', mapId: UNDRAWN_MAP_ID },
-    ranked: { choice: { kind: 'veto' }, speed: 2, rating: 1523, account: 'b' },
+    ranked: {
+      choice: { kind: 'veto' },
+      speed: 2,
+      observerSlots: 0,
+      observers: 0,
+      rating: 1523,
+      account: 'b',
+    },
     ...more,
   });

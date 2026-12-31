@@ -21,6 +21,7 @@ import { fingerprint, parseCompatibility } from './compatibility.js';
 import {
   parseChosenNations,
   parseDuelEnd,
+  parseObserverSlots,
   parseRankedMapChoice,
   parseRankedMaps,
   parseSpeed,
@@ -138,6 +139,7 @@ export function parseClientMessage(value: unknown): ClientMessage {
         roomId: asString(raw.roomId, 'joinRoom.roomId', MAX_ROOM_ID_LENGTH),
         ...parsePassword(raw, 'joinRoom.password'),
         ...(raw.ticket === undefined ? {} : { ticket: parseTicket(raw.ticket, 'joinRoom.ticket') }),
+        ...(isFlagged(raw.observe, 'joinRoom.observe') ? { observe: true } : {}),
       };
     case 'setNations':
       return { kind, nations: parseChosenNations(raw.nations, 'setNations.nations') };
@@ -148,6 +150,9 @@ export function parseClientMessage(value: unknown): ClientMessage {
           ? {}
           : { choice: parseRankedMapChoice(raw.choice, 'setRankedRules.choice') }),
         ...(raw.speed === undefined ? {} : { speed: parseSpeed(raw.speed, 'setRankedRules.speed') }),
+        ...(raw.observerSlots === undefined
+          ? {}
+          : { observerSlots: parseObserverSlots(raw.observerSlots, 'setRankedRules.observerSlots') }),
       };
     case 'veto':
       return { kind, maps: parseRankedMaps(raw.maps, 'veto.maps') };

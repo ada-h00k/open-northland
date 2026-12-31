@@ -25,6 +25,7 @@ export interface RankedCountdown {
 
 /** The match waits for a player. */
 export interface RankedAbsence {
+  readonly nick: string;
   /** When the time the player may stay away is spent. */
   readonly endsAt: number;
   /** It is spent: the opponent may claim the win or keep waiting. */
@@ -55,6 +56,7 @@ export interface RankedResult {
 export interface RankedSession {
   /** Null outside a ranked room. */
   readonly room: RankedRoomView | null;
+  /** Null for a client that watches, as is its `opponent`: `isWatching`. */
   readonly self: RankedPlayerView | null;
   /** Null until somebody joins; one who left after the start stays, `inside` false. */
   readonly opponent: RankedPlayerView | null;
@@ -62,7 +64,8 @@ export interface RankedSession {
   /** The countdown still due before the clock runs. Stays set after `endsAt` until the next message or tick, so
    *  read it through `countdownOwed(session, now)`. */
   readonly countdownOwed: RankedCountdown['cause'] | null;
-  /** The opponent's absence, which this client answers, and its own. Neither stands during a pause. */
+  /** The opponent's absence, which this client answers, and its own. Neither stands during a pause. A client that
+   *  watches has either player's under `absence`. */
   readonly absence: RankedAbsence | null;
   readonly ownAbsence: RankedAbsence | null;
   /** This client's world differed and is being replaced: the match waits for a player who never left. */
@@ -86,6 +89,10 @@ export const NO_RANKED_SESSION: RankedSession = {
   decided: null,
   result: null,
 };
+
+/** Whether this client is in a ranked room only to watch. */
+export const isWatching = ({ room, self }: Pick<RankedSession, 'room' | 'self'>): boolean =>
+  room !== null && self === null;
 
 /** What the relay says again to a client that comes back, and takes back in no other way. */
 const NO_WAIT = { countdown: null, absence: null, ownAbsence: null } as const;
@@ -125,6 +132,7 @@ export function rankedAfter(
       const { allowanceMs, claimable, autoClaimMs } = message;
       const at = now();
       const absence: RankedAbsence = {
+        nick: message.nick,
         endsAt: at + allowanceMs,
         claimable,
         autoClaimAt: autoClaimMs === null ? null : at + autoClaimMs,
@@ -142,7 +150,7 @@ export function rankedAfter(
         ...session,
         resyncing,
         countdown: message.for.length === 0 ? countdown : null,
-        absence: message.for.some((waited) => waited.nick !== nick) ? absence : null,
+        absence: message.for.some((waited) => waited.nick === absence?.nick) ? absence : null,
         ownAbsence: message.for.some((waited) => waited.nick === nick) ? ownAbsence : null,
       };
     }
@@ -205,10 +213,7 @@ function countedDown(session: RankedSession, now: () => number): RankedSession {
 
 function withRoom(session: RankedSession, { ranked: room }: RoomView, nick: string): RankedSession {
   if (room === undefined) return session.room === null ? session : outsideRoom(session);
-  return {
-    ...session,
-    room,
-    self: room.players.find((player) => player.nick === nick) ?? null,
-    opponent: room.players.find((player) => player.nick !== nick) ?? null,
-  };
+  const self = room.players.find((player) => player.nick === nick) ?? null;
+  const opponent = self === null ? undefined : room.players.find((player) => player !== self);
+  return { ...session, room, self, opponent: opponent ?? null };
 }

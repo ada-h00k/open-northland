@@ -818,7 +818,11 @@ export const WORLD: ArticleGroup = {
                 '每名玩家{{ranked.pauses}}次，时长不限。任何一方都能恢复，{{ranked.resumeSeconds}}秒后继续',
               ],
               ['[[article:chests|文书]]', '没有'],
-              ['存档与观战', '没有'],
+              ['存档', '没有'],
+              [
+                '观战',
+                '房主开放名额后最多{{ranked.observers}}人。观战者能看到整张地图，比赛结束前玩家看不到他们的聊天',
+              ],
               ['放弃或离开', '判负，载入时也一样'],
               ['其他设置', '与标准游戏相同：[[article:match-rules|对局规则]]'],
             ],

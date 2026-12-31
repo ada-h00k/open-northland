@@ -6,6 +6,7 @@ import { textButton } from '../dom.js';
 import { initialLobbyOptions, lobbyRules } from '../lobby/model.js';
 import { regionName } from '../region-name.js';
 import type { HallRoom } from './hall/model.js';
+import type { JoinHow } from './hall/types.js';
 import type { NewRoom } from './new-room.js';
 import type { ScreenNotice } from './notice.js';
 import { prepareOpeningGame } from './opening-game.js';
@@ -186,13 +187,17 @@ export function roomAsks(deps: RoomAsksDeps) {
         there?.client.createRoom(game.settings(name, rules), game.seats, password);
       });
     },
-    async join({ room, on }: HallRoom, password?: string): Promise<void> {
+    async join({ room, on }: HallRoom, { password, watch }: JoinHow): Promise<void> {
       if (wait.busy) return;
       const region = on === null ? null : regions.at(on.url);
       const away = region === null ? null : awayTo(region);
       if (away === null && !answers()) return;
       if (room.ranked === undefined) {
         await askOn(away, () => visit()?.client.joinRoom(room.id, password));
+        return;
+      }
+      if (watch) {
+        await askOn(away, () => visit()?.client.observeRoom(room.id, password));
         return;
       }
       // Before the move, so a refusal costs the player nothing.

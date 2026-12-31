@@ -102,7 +102,13 @@ export class Resync {
     if (member.outOfSync !== null && this.catchUp.snapshot?.from === member.nick) this.snapshotInvalid = true;
     this.awaiting.add(member);
     this.releaseUnfitDonor();
-    if (this.retryDue(now)) this.request(now);
+    if (this.asksDonorFor(member) && this.retryDue(now)) this.request(now);
+  }
+
+  /** A ranked match asks no player's computer for a copy an observer alone waits for: the observer takes the next
+   *  one that comes for another reason. */
+  private asksDonorFor(member: Member): boolean {
+    return this.returns === null || member.seat !== null;
   }
 
   /** The relay owes the member a snapshot. */
@@ -152,10 +158,10 @@ export class Resync {
     }
   }
 
-  /** Whether a member returning without a world is better served by a fresh snapshot than by `ticks` of
+  /** Whether `member`, returning without a world, is better served by a fresh snapshot than by `ticks` of
    *  replay, and a donor can send one. */
-  asksFresh(ticks: number, now: number): boolean {
-    return ticks > RETURN_SNAPSHOT_MAX_TICKS && this.donors(now).length > 0;
+  asksFresh(member: Member, ticks: number, now: number): boolean {
+    return this.asksDonorFor(member) && ticks > RETURN_SNAPSHOT_MAX_TICKS && this.donors(now).length > 0;
   }
 
   /** Bring a member that holds no world to the present: from the cache, or from a fresh snapshot when it
@@ -163,7 +169,7 @@ export class Resync {
    *  to build the world itself. Members returning together share the one request. */
   serveReturning(member: Member, startTick: number, clockTick: number, now: number): boolean {
     const cached = this.catchUp.snapshot;
-    if (this.asksFresh(clockTick - (cached?.tick ?? startTick), now)) {
+    if (this.asksFresh(member, clockTick - (cached?.tick ?? startTick), now)) {
       if (!this.freshSince.has(member)) this.freshSince.set(member, now);
       this.queue(member, now);
       return true;
@@ -256,9 +262,10 @@ export class Resync {
     return newer;
   }
 
-  /** Somebody waits for a snapshot, or would go on from one. */
+  /** Somebody for whom a donor is asked waits for a snapshot, or would go on from one. */
   private isAwaited(): boolean {
-    return this.awaiting.size > 0 || this.returns?.isCopyWanted === true;
+    for (const member of this.awaiting) if (this.asksDonorFor(member)) return true;
+    return this.returns?.isCopyWanted === true;
   }
 
   /** The round of requests still unanswered, for the room status: how long since its first request,

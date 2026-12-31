@@ -22,6 +22,8 @@ interface MapCardView {
   readonly drawing: boolean;
   /** The creator's name, where it is another player. */
   readonly host: string | null;
+  /** The reader watches, and strikes no map. */
+  readonly watches: boolean;
   readonly connected: boolean;
 }
 
@@ -106,7 +108,7 @@ export function mapCard({ maps, onChoice, onStrike }: MapCardDeps) {
   }
   function paint(): void {
     if (last === null) return;
-    const { ranked: told, host, connected, drawing } = last;
+    const { ranked: told, host, watches, connected, drawing } = last;
     const open = told.phase === 'open';
     const now = own.over(told.choice);
     ranked = open ? { ...told, choice: now, mapId: now.kind === 'map' ? now.mapId : null } : told;
@@ -116,7 +118,7 @@ export function mapCard({ maps, onChoice, onStrike }: MapCardDeps) {
       .filter((each) => mapPool.includes(each))
       .slice(0, vetoes);
     if (now.kind === 'map') picked = now.mapId;
-    const said = headline(ranked, drawing, host);
+    const said = headline(ranked, drawing, host, watches);
     if (title.textContent !== said.title) title.textContent = said.title;
     if (hint.textContent !== said.hint) hint.textContent = said.hint;
     hint.hidden = said.hint === '';
@@ -127,7 +129,7 @@ export function mapCard({ maps, onChoice, onStrike }: MapCardDeps) {
       ? { kind: 'draw' }
       : mapId !== null
         ? { kind: 'one', mapId, pick: open && host === null && connected }
-        : vetoes > 0
+        : vetoes > 0 && !watches
           ? { kind: 'strike', struck, full: struck.length >= vetoes, connected }
           : { kind: 'pool' };
     tiles.update(mapPool, shown, said.hint === '' ? said.title : said.hint);
@@ -137,6 +139,7 @@ export function mapCard({ maps, onChoice, onStrike }: MapCardDeps) {
     { phase, mapId, vetoes }: RankedRoomView,
     drawing: boolean,
     host: string | null,
+    watches: boolean,
   ): { title: string; hint: string } {
     const plain = messages().networkRoom.map;
     const { room, draw } = copy;
@@ -145,8 +148,9 @@ export function mapCard({ maps, onChoice, onStrike }: MapCardDeps) {
         if (mapId === null)
           return {
             title: plain,
-            hint:
-              vetoes === 0
+            hint: watches
+              ? ''
+              : vetoes === 0
                 ? room.noVetoes
                 : formatMessage(room.strike, { count: struck.length, most: vetoes }),
           };

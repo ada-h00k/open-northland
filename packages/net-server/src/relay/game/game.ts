@@ -49,6 +49,9 @@ export class Game {
   private readonly orders: SaveOrders;
   /** The tick the first built world reported; every other world of the room must stand there too. */
   private builtTick: number | null = null;
+  /** Observers of a ranked match whose worlds stood before any player's. The match begins where the players'
+   *  worlds do, and an observer that differs is alone to blame for it. */
+  private readonly early = new Map<Member, LoadedWorld>();
   private readonly initialSaveTick: number | null;
   private readonly departures: Departures;
   private readonly clockLog: ClockLog;
@@ -143,12 +146,12 @@ export class Game {
     return Math.max(0, this.clock.tick - member.ackedTick);
   }
 
-  /** The tick from which on a client holding no world gets a snapshot, the cached one's or the first of
+  /** The tick from which on `member`, holding no world, gets a snapshot, the cached one's or the first of
    *  the game while a fresh one can be had; null when it has to build the world itself. */
-  snapshotTick(now: number): number | null {
+  snapshotTick(member: Member, now: number): number | null {
     const { builtTick, clock, resync } = this;
     if (resync.snapshot !== null) return resync.snapshot.tick;
-    return builtTick !== null && resync.asksFresh(clock.tick - builtTick, now) ? builtTick : null;
+    return builtTick !== null && resync.asksFresh(member, clock.tick - builtTick, now) ? builtTick : null;
   }
 
   clockMessage(by: string | null): Extract<ServerMessage, { kind: 'clock' }> {
@@ -300,6 +303,7 @@ export class Game {
   /** A member leaving the room, kicked or not, holds no digest, donor role or snapshot wait. */
   forget(member: Member): void {
     this.referee.departed(member);
+    this.early.delete(member);
     this.ledger.forget(member.token);
     this.resync.forget(member);
     this.pacing.forget(member.token);
@@ -364,6 +368,7 @@ export class Game {
   dropWorld(member: Member, now: number): void {
     this.referee.worldDropped?.(member);
     this.referee.linkBroke?.(member);
+    this.early.delete(member);
     this.ledger.forget(member.token);
     this.resync.forget(member);
     member.loaded = false;
@@ -422,16 +427,31 @@ export class Game {
         ? { code: 'worldOutOfSync' }
         : { code: 'initialSaveGeneration', generation: this.initialSaveTick };
     }
+    const isWatching = this.referee.strict && member.seat === null;
     if (this.builtTick === null) {
+      if (isWatching) {
+        this.early.set(member, world);
+        return null;
+      }
       this.builtTick = world.tick;
       this.clock.startAt(world.tick);
       this.departures.flush((message) => this.broadcast(message));
     } else if (world.tick !== this.builtTick) {
-      this.referee.builtApart?.(member, world.tick);
+      if (!isWatching) this.referee.builtApart?.(member, world.tick);
       return { code: 'worldTickMismatch', tick: this.builtTick };
     }
     this.admit(member, world);
+    this.admitEarly();
     return null;
+  }
+
+  private admitEarly(): void {
+    const early = [...this.early];
+    this.early.clear();
+    for (const [observer, world] of early) {
+      const reason = this.admitBeforeStart(observer, world);
+      if (reason !== null) this.deliver(observer, { kind: 'rejected', of: 'loaded', reason });
+    }
   }
 
   /** Frames after the tick the world stands at, or the snapshot and the frames after that when the
@@ -596,6 +616,8 @@ export class Game {
    *  sides can keep that tick's digest inputs. */
   private apply(verdict: Verdict, now: number): void {
     const diverged: string[] = [];
+    /** Those whose divergence is the reference's matter too: no observer's is in a ranked match. */
+    let disputes = 0;
     const disputedDomains = new Set<SyncDomain>();
     for (const { token, domains, digest } of verdict.outOfSync) {
       const member = this.members.get(token);
@@ -613,6 +635,7 @@ export class Game {
       this.deliver(member, notice);
       this.resync.queue(member, now);
       diverged.push(member.nick);
+      if (!this.referee.strict || member.seat !== null) disputes++;
       for (const domain of domains) disputedDomains.add(domain);
     }
     if (diverged.length > 0) {
@@ -624,7 +647,7 @@ export class Game {
       });
     }
     const reference = this.members.get(verdict.reference.token);
-    if (diverged.length === 0 || reference === undefined || !reference.connected) return;
+    if (disputes === 0 || reference === undefined || !reference.connected) return;
     this.deliver(reference, {
       kind: 'disputed',
       tick: verdict.tick,

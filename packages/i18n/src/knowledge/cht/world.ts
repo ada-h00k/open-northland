@@ -818,7 +818,11 @@ export const WORLD: ArticleGroup = {
                 '每名玩家{{ranked.pauses}}次，時長不限。任何一方都能恢復，{{ranked.resumeSeconds}}秒後繼續',
               ],
               ['[[article:chests|文書]]', '沒有'],
-              ['存檔與觀戰', '沒有'],
+              ['存檔', '沒有'],
+              [
+                '觀戰',
+                '房主開放名額後最多{{ranked.observers}}人。觀戰者能看到整張地圖，比賽結束前玩家看不到他們的聊天',
+              ],
               ['放棄或離開', '判負，載入時也一樣'],
               ['其他設定', '與標準遊戲相同：[[article:match-rules|對局規則]]'],
             ],

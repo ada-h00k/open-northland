@@ -254,10 +254,10 @@ export class HallBoard {
     }
   }
 
-  /** The rooms the hall lists: not one whose ranked match is decided, where nobody plays and nobody can come in. */
+  /** The rooms the hall lists: not a ranked one where nobody plays any more and nobody can come in. */
   private listedRooms(): RoomSummary[] {
     const now = this.now();
-    const listed = [...this.rooms.values()].filter((room) => room.ranked?.decided !== true);
+    const listed = [...this.rooms.values()].filter((room) => room.ranked?.listed !== false);
     return listed.map((room) => room.summary(now));
   }
 

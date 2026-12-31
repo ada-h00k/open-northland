@@ -228,6 +228,10 @@ export class RelayClientMirror implements RelayClientView {
   joinRoom(...args: Parameters<RelayLobby['joinRoom']>): void {
     this.lobby('joinRoom', args);
   }
+
+  observeRoom(...args: Parameters<RelayLobby['observeRoom']>): void {
+    this.lobby('observeRoom', args);
+  }
   createRankedRoom(...args: Parameters<RelayLobby['createRankedRoom']>): void {
     this.lobby('createRankedRoom', args);
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rankedOutcome, rankedResult } from '../../../src/hud/ranked/result.js';
-import { rankedSession } from './session.js';
+import { rankedSession, watchedSession } from './session.js';
 
 describe('the result of a ranked match', () => {
   const decided = { matchId: 'm1', winner: 'Bjorn', reason: 'resigned' } as const;
@@ -32,6 +32,14 @@ describe('the result of a ranked match', () => {
     });
     // The room of the match is gone, its result is not.
     expect(rankedResult({ ...rated, room: null, self: null, opponent: null }, 'Ania')?.rows).toHaveLength(2);
+  });
+
+  it('is somebody else’s to an observer, also once the room is gone', () => {
+    const watched = watchedSession({ decided }, { phase: 'decided' });
+    const read = rankedResult(watched, 'Celina');
+    expect(read).toMatchObject({ verdict: 'watched', rows: [{ nick: 'Ania' }, { nick: 'Bjorn' }] });
+    expect(read?.rows.some(({ self }) => self)).toBe(false);
+    expect(rankedResult({ ...watched, room: null }, 'Celina')?.verdict).toBe('watched');
   });
 
   it('is nobody’s without a winner, and open while the recording is checked', () => {

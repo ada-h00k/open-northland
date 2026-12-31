@@ -1,7 +1,12 @@
 import { segControl } from '@open-northland/client-shell/settings/controls';
 import { RANKED_BONUS_GAMES } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
-import { RANKED_PAUSES, type RankedStake } from '@open-northland/net-protocol';
+import {
+  MAX_RANKED_OBSERVERS,
+  RANKED_PAUSES,
+  type RankedRules,
+  type RankedStake,
+} from '@open-northland/net-protocol';
 import { isolated, signedPoints } from '../../../../../hud/ranked/words.js';
 import { node } from '../../../dom.js';
 import { formatShare } from '../../../ranking/format.js';
@@ -12,7 +17,10 @@ interface RulesView {
   readonly speed: number;
   /** Null while not known. */
   readonly peaceMinutes: number | null;
-  /** Null for a player who only reads the speed. */
+  readonly observerSlots: number;
+  /** The names of those who watch. */
+  readonly observers: readonly string[];
+  /** Null for whoever only reads the speed and the slots. */
   readonly pick: { readonly disabled: boolean } | null;
   /** What the match is worth to the reader; null without an opponent. */
   readonly stake: RankedStake | null;
@@ -24,8 +32,10 @@ interface RulesView {
   readonly season: string | null;
 }
 
-/** What the match is played for and by. */
-export function rulesCard(onSpeed: (speed: number) => void) {
+const OBSERVER_CHOICES = Array.from({ length: MAX_RANKED_OBSERVERS + 1 }, (_, slots) => slots);
+
+/** What the match is played for and by, and who may watch. */
+export function rulesCard(onRules: (change: Pick<Partial<RankedRules>, 'speed' | 'observerSlots'>) => void) {
   const { room, rules } = messages().networkRanked;
   const root = node('section', 'network-match-rules');
   const win = node('strong', 'network-ok');
@@ -59,8 +69,17 @@ export function rulesCard(onSpeed: (speed: number) => void) {
   const peace = fact(rules.peace, minutes);
   fact(rules.pauses, node('span', '', formatMessage(rules.pausesEach, { pauses: RANKED_PAUSES })));
   fact(rules.leaving, node('span', '', rules.leavingLoses));
+  const pickSlots = segControl(
+    OBSERVER_CHOICES.map((slots) => ({ id: String(slots), label: String(slots) })),
+    '',
+    (id) => onRules({ observerSlots: Number(id) }),
+    rules.observers,
+  );
+  const readSlots = node('strong');
+  const observers = fact(rules.observers, pickSlots.root, readSlots);
+  const watching = node('p', 'network-muted network-small');
   const terms = node('div');
-  terms.append(node('h3', 'network-caption', rules.title), list);
+  terms.append(node('h3', 'network-caption', rules.title), list, watching);
   root.append(stake, note, terms);
 
   /** The slowest first. */
@@ -71,7 +90,7 @@ export function rulesCard(onSpeed: (speed: number) => void) {
     const next = segControl(
       [...speeds].sort((a, b) => a - b).map((speed) => ({ id: String(speed), label: `×${speed}` })),
       '',
-      (id) => onSpeed(Number(id)),
+      (id) => onRules({ speed: Number(id) }),
       room.speed,
     );
     pick.root.replaceWith(next.root);
@@ -79,8 +98,9 @@ export function rulesCard(onSpeed: (speed: number) => void) {
   }
   return {
     root,
-    /** Shows a change of the speed. */
+    /** Show a change of the speed and of the slots. */
     speed,
+    observers,
     update(view: RulesView): void {
       lay(view.speeds);
       pick.setActive(String(view.speed));
@@ -88,6 +108,19 @@ export function rulesCard(onSpeed: (speed: number) => void) {
       pick.setDisabled(view.pick?.disabled !== false);
       read.hidden = view.pick !== null;
       read.textContent = `×${view.speed}`;
+      const { observerSlots: slots } = view;
+      pickSlots.setActive(String(slots));
+      pickSlots.root.hidden = view.pick === null;
+      pickSlots.setDisabled(view.pick?.disabled !== false);
+      readSlots.hidden = view.pick !== null;
+      readSlots.textContent = slots === 0 ? rules.noObservers : String(slots);
+      watching.hidden = slots === 0;
+      watching.textContent = [
+        ...(view.observers.length === 0
+          ? []
+          : [formatMessage(room.watching, { nicks: view.observers.map(isolated).join(', ') })]),
+        room.watchersSee,
+      ].join(' ');
       peace.hidden = view.peaceMinutes === null;
       if (view.peaceMinutes !== null)
         minutes.textContent = formatMessage(rules.minutes, { minutes: view.peaceMinutes });

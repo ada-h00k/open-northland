@@ -108,6 +108,7 @@ export const enNetworkRelay = {
     rankedClosed: 'ranked games are closed right now',
     rankedUnreachable: 'the account server does not answer, so no ranked game can start until it is back',
     rankedFull: 'this ranked room already has two players',
+    noObserverSlot: 'this room has no free place for an observer',
     ticketRequired: 'sign in to your account first',
     ticketInvalid: 'the server did not accept your sign-in; try again',
     ticketExpired: 'your sign-in for this server ran out; try again',

@@ -102,6 +102,8 @@ export type RelayReason =
   /** The relay takes ranked games but has lost touch with the accounts server. */
   | { readonly code: 'rankedUnreachable' }
   | { readonly code: 'rankedFull' }
+  /** The room lets no more observers in, or let some go again. */
+  | { readonly code: 'noObserverSlot' }
   /** By `hello` on an official relay, or on the way into a ranked room. */
   | { readonly code: 'ticketRequired' }
   | { readonly code: 'ticketInvalid' }

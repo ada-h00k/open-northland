@@ -161,7 +161,8 @@ export interface RoomSummary {
   readonly id: string;
   readonly name: string;
   readonly state: RoomState;
-  /** The nicks of the members connected now; a room nobody is connected to waits for them to return. */
+  /** The nicks of the members connected now, of a ranked room those who play; a room nobody is connected to waits
+   *  for them to return. */
   readonly members: readonly string[];
   readonly seats: number;
   readonly world: SessionWorld;
@@ -365,12 +366,14 @@ export type ClientMessage =
       readonly ticket: string;
       readonly password?: string;
     }
-  /** A ranked room needs `ticket`; another room ignores it. */
+  /** A ranked room needs the `ticket` of whoever comes to play, and `observe` of whoever comes to watch. Another
+   *  room ignores both. */
   | {
       readonly kind: 'joinRoom';
       readonly roomId: string;
       readonly password?: string;
       readonly ticket?: string;
+      readonly observe?: true;
     }
   | { readonly kind: 'leaveRoom' }
   | { readonly kind: 'claimSeat'; readonly player: number | null }

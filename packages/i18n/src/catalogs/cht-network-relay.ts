@@ -103,6 +103,7 @@ export const chtNetworkRelay = {
     rankedClosed: '排名賽目前關閉',
     rankedUnreachable: '帳號伺服器沒有回應，恢復之前無法開始排名賽',
     rankedFull: '這個排名房間已有兩名玩家',
+    noObserverSlot: '這個房間沒有空餘的觀戰位',
     ticketRequired: '請先登入帳號',
     ticketInvalid: '伺服器不接受你的登入，請重試',
     ticketExpired: '登入此伺服器的憑證已過期，請重試',

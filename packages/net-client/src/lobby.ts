@@ -153,6 +153,16 @@ export class RelayLobby {
     });
   }
 
+  /** Come to a ranked room to watch, on one of its observer slots. */
+  observeRoom(roomId: string, password?: string): void {
+    this.send({
+      kind: 'joinRoom',
+      roomId,
+      ...(password === undefined ? {} : { password }),
+      observe: true,
+    });
+  }
+
   createRankedRoom(room: RankedCreation): void {
     this.send({ kind: 'createRankedRoom', ...room });
   }

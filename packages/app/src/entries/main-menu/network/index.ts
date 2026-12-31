@@ -161,9 +161,9 @@ export function networkScreen(
       },
     },
     pings: regions,
-    join(target, { password, watch }) {
-      watches = watch;
-      void asks.join(target, password);
+    join(target, how) {
+      watches = how.watch;
+      void asks.join(target, how);
     },
     asksPassword() {
       notice.settle();
@@ -656,7 +656,7 @@ export function networkScreen(
         if (message.reason.code === 'accountInRoom') void asks.offerMatch(refusal, region?.id);
         break;
       }
-      case 'error':
+      case 'error': {
         if (message.reason.code === 'banned') {
           room.expectLeft(copy.banned);
           notice.tell(copy.banned);
@@ -664,10 +664,14 @@ export function networkScreen(
         }
         // The relay closes the link right after, and what comes of that is told then.
         if (wantsTicket(message.reason.code)) break;
-        notice.tell(
-          formatMessage(messages().networkRelay.serverSays, { reason: relayReasonText(message.reason) }),
-        );
+        const said = formatMessage(messages().networkRelay.serverSays, {
+          reason: relayReasonText(message.reason),
+        });
+        // Mostly why the room ends, or goes on without this player.
+        room.expectLeft(said);
+        notice.tell(said);
         break;
+      }
       case 'start':
         // A token put back into a started room gets its `start` on connect; there the player
         // chooses between rejoining and leaving instead.

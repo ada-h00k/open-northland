@@ -7,6 +7,8 @@ export const RESULT_KEPT_MS = 10 * 60_000;
 
 export interface DecidedMatch {
   readonly players: readonly (Pick<Member, 'token'> & Pick<RankedMatchPlayer, 'account' | 'nick'>)[];
+  /** The tokens of those who watched it to its end. */
+  readonly observers: readonly string[];
   readonly verdict: Extract<ServerMessage, { kind: 'rankedDecided' }>;
 }
 
@@ -17,7 +19,7 @@ interface KeptMatch extends DecidedMatch {
 }
 
 /** The matches decided in the last minutes, for what the accounts server says of them later and for their
- *  players, who may have left the room or lost their link by then. */
+ *  players and observers, who may have left the room or lost their link by then. */
 export class RankedResults {
   private readonly matches = new Map<string, KeptMatch>();
 
@@ -40,15 +42,14 @@ export class RankedResults {
       state,
       ...(named.length === 0 ? {} : { changes: named }),
     };
-    for (const { token } of match.players) this.tell(token, match.result);
+    for (const token of audienceOf(match)) this.tell(token, match.result);
   }
 
-  /** Tell a player who is back on a new connection how its last match ended, unless it is in the middle of
-   *  another by now; `matchId` names the match of the room it came back to. */
+  /** Tell somebody who is back on a new connection how the last match they were in ended, unless they are in the
+   *  middle of another by now; `matchId` names the match of the room they came back to. */
   repeat(token: string, matchId: string | null): void {
     let last: KeptMatch | undefined;
-    for (const match of this.matches.values())
-      if (match.players.some((player) => player.token === token)) last = match;
+    for (const match of this.matches.values()) if (audienceOf(match).includes(token)) last = match;
     if (last === undefined || (matchId !== null && matchId !== last.verdict.matchId)) return;
     this.tell(token, last.verdict);
     if (last.result !== null) this.tell(token, last.result);
@@ -57,4 +58,8 @@ export class RankedResults {
   forgetOld(now: number): void {
     for (const [matchId, { until }] of this.matches) if (now >= until) this.matches.delete(matchId);
   }
+}
+
+function audienceOf({ players, observers }: DecidedMatch): readonly string[] {
+  return [...players.map(({ token }) => token), ...observers];
 }

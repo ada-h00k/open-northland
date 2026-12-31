@@ -4,6 +4,7 @@ import {
   type ClientMessage,
   MAX_RANKED_MAPS,
   MAX_RANKED_NATIONS,
+  MAX_RANKED_OBSERVERS,
   MAX_RANKED_SPEEDS,
   MAX_REMOTE_ROOMS,
   MAX_TICKET_LENGTH,
@@ -45,6 +46,7 @@ const ranked: RankedRoomView = {
   speeds: [3, 2],
   nationPool: [VIKING, SARACEN, EGYPT],
   vetoes: 1,
+  observerSlots: 0,
   players: [
     {
       ...ANIA,
@@ -93,6 +95,8 @@ const summary: RoomSummary = {
   ranked: {
     choice: { kind: 'map', mapId: 'wyspa' },
     speed: 2,
+    observerSlots: 3,
+    observers: 1,
     rating: 1533,
     account: BJORN.account,
   },
@@ -102,10 +106,12 @@ const CLIENT_MESSAGES: readonly ClientMessage[] = [
   { kind: 'createRankedRoom', name: 'Wieczorem', ticket: TICKET, password: 'tajne hasło' },
   { kind: 'createRankedRoom', name: 'Dolina', ticket: TICKET },
   { kind: 'joinRoom', roomId: 'a1b2c3d4', password: 'tajne hasło', ticket: TICKET },
+  { kind: 'joinRoom', roomId: 'a1b2c3d4', observe: true },
   { kind: 'setNations', nations: [SARACEN] },
   { kind: 'setRankedRules', choice: { kind: 'map', mapId: 'dolina' }, speed: 2 },
   { kind: 'setRankedRules', choice: { kind: 'veto' } },
   { kind: 'setRankedRules', speed: 3 },
+  { kind: 'setRankedRules', observerSlots: 0 },
   { kind: 'setReady', ready: true, rulesRevision: 4 },
   { kind: 'veto', maps: ['zatoka', 'wyspa'] },
   { kind: 'veto', maps: [] },
@@ -204,6 +210,8 @@ describe('ranked messages', () => {
     for (const choice of [{ kind: 'map' }, { kind: 'any' }, null])
       expect(rules({ choice })).toThrow(/setRankedRules\.choice/);
     for (const speed of [0, '3', null]) expect(rules({ speed })).toThrow(/setRankedRules\.speed/);
+    for (const observerSlots of [-1, MAX_RANKED_OBSERVERS + 1, '1'])
+      expect(rules({ observerSlots })).toThrow(/setRankedRules\.observerSlots/);
   });
 
   it('refuses a ranked view with no speed to choose, one named twice, or too many', () => {

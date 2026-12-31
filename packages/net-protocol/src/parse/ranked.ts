@@ -4,6 +4,7 @@ import {
   MAX_RANKED_ID_LENGTH,
   MAX_RANKED_MAPS,
   MAX_RANKED_NATIONS,
+  MAX_RANKED_OBSERVERS,
   MAX_RANKED_SPEEDS,
   MAX_SPEED,
   MAX_TICKET_LENGTH,
@@ -123,6 +124,12 @@ export function parseSpeed(value: unknown, at: string): number {
   return asPositiveNumber(value, at, MAX_SPEED);
 }
 
+export function parseObserverSlots(value: unknown, at: string): number {
+  const slots = asCount(value, at);
+  if (slots > MAX_RANKED_OBSERVERS) throw new Error(`${at}: more than ${MAX_RANKED_OBSERVERS}`);
+  return slots;
+}
+
 /** Distinct map ids, none included. */
 export function parseRankedMaps(value: unknown, at: string): readonly string[] {
   return distinct(value, at, MAX_RANKED_MAPS, parseRankedMapId);
@@ -147,6 +154,7 @@ export function parseRankedRoomView(value: unknown, at: string): RankedRoomView 
     speeds: parseRankedSpeeds(raw.speeds, `${at}.speeds`),
     nationPool: parseNations(raw.nationPool, `${at}.nationPool`),
     vetoes: asCount(raw.vetoes, `${at}.vetoes`),
+    observerSlots: parseObserverSlots(raw.observerSlots, `${at}.observerSlots`),
     players: asList(raw.players, `${at}.players`, RANKED_PLAYERS, parseRankedPlayerView),
     stakes: raw.stakes === null ? null : parseRankedStakes(raw.stakes, `${at}.stakes`),
     setback: raw.setback === null ? null : parseRelayReason(raw.setback, `${at}.setback`),
@@ -158,6 +166,8 @@ export function parseRankedRoomSummary(value: unknown, at: string): RankedRoomSu
   return {
     choice: parseRankedMapChoice(raw.choice, `${at}.choice`),
     speed: parseSpeed(raw.speed, `${at}.speed`),
+    observerSlots: parseObserverSlots(raw.observerSlots, `${at}.observerSlots`),
+    observers: asCount(raw.observers, `${at}.observers`),
     rating: asInteger(raw.rating, `${at}.rating`),
     account: parseRankedId(raw.account, `${at}.account`),
   };

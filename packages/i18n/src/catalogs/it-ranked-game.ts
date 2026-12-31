@@ -34,6 +34,7 @@ export const itRankedGame = {
     ownTitle: 'La partita ti aspetta',
     ownWaits: "La tua partita sta recuperando. L'attesa dura al massimo {time}.",
     ownOver: "L'avversario può già prendere la vittoria.",
+    watched: "L'avversario aspetta al massimo {time}.",
     ownSlowTitle: 'Il tuo computer non tiene il passo',
     ownSlow: "La partita rallenta. Tra {time} l'avversario può prendere la vittoria.",
     behindTitle: 'La tua partita sta recuperando',
@@ -44,10 +45,13 @@ export const itRankedGame = {
     lostWin: "La partita aspetta questo tempo prima che l'avversario possa prendersi la vittoria",
     opponentLeft: "L'avversario ha abbandonato la partita. Se la tua torna in tempo, non perdi.",
     lostPaused: 'La partita è in pausa, quindi il tempo della tua assenza non conta.',
+    lostWatching: 'La partita va avanti. Tornerai a guardarla appena torna la connessione.',
     lostOver: "L'avversario può già prendersi la vittoria. Se torni prima, la partita continua.",
     roomGone:
       'La stanza è stata chiusa mentre la tua connessione era interrotta. La classifica mostra com’è finita la partita.',
   },
+  /** What an observer reads once the match is on. */
+  watcherChat: 'Fino alla fine della partita i tuoi messaggi li leggono solo gli spettatori.',
   exit: {
     action: 'Abbandona la partita',
     title: 'Uscire dalla partita classificata?',

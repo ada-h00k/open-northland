@@ -91,6 +91,7 @@ function mount(more: Partial<RankedRoomDeps> = {}) {
     speed = 3,
     mapRevision = 0,
     connected = true,
+    watching: readonly string[] = [],
   ): void => {
     const ranked: RankedRoomView = {
       phase: 'open',
@@ -101,6 +102,7 @@ function mount(more: Partial<RankedRoomDeps> = {}) {
       speeds: [3, 2],
       nationPool: [1, 2, 3],
       vetoes: 1,
+      observerSlots: 0,
       players,
       stakes: null,
       setback: null,
@@ -113,7 +115,7 @@ function mount(more: Partial<RankedRoomDeps> = {}) {
       opponent: players.find(({ nick }) => nick !== 'Astrid') ?? null,
       ...match,
     };
-    screen.update(roomOf(ranked, speed, mapRevision), connected);
+    screen.update(roomOf(ranked, speed, mapRevision, watching), connected);
   };
   const offline = (players?: readonly RankedPlayerView[]): void => show({}, players, {}, 3, 0, false);
   return { screen, client, deps, show, offline, element: screen.element };
@@ -123,7 +125,12 @@ function failed(): never {
   throw new Error('no room was shown');
 }
 
-function roomOf(ranked: RankedRoomView, speed = 3, mapRevision = 0): RoomView {
+function roomOf(
+  ranked: RankedRoomView,
+  speed = 3,
+  mapRevision = 0,
+  watching: readonly string[] = [],
+): RoomView {
   return {
     id: 'r1',
     creator: ranked.players[0]?.nick ?? '',
@@ -138,7 +145,7 @@ function roomOf(ranked: RankedRoomView, speed = 3, mapRevision = 0): RoomView {
       speed,
     },
     seats: [],
-    members: ranked.players.map(({ nick }) => ({
+    members: [...ranked.players.map(({ nick }) => nick), ...watching].map((nick) => ({
       nick,
       seat: null,
       connected: true,
@@ -747,5 +754,59 @@ describe('a match met in its room', () => {
     expect(screen.leavePrompt()).toBeNull();
     show({ phase: 'decided', mapId: 'island' }, [ASTRID, { ...BJORN, inside: false }], { decided });
     expect(shown(element)).toContain(gone);
+  });
+});
+
+describe('the observers of a ranked room', () => {
+  const slotsOf = (element: ParentNode): HTMLElement =>
+    element.querySelector<HTMLElement>(`[aria-label="${copy.rules.observers}"]`) ?? failed();
+  const showWatched = (
+    show: ReturnType<typeof mount>['show'],
+    watching: readonly string[],
+    view: Partial<RankedRoomView> = {},
+    match: Partial<RankedSession> = {},
+  ): void => show({ observerSlots: 2, ...view }, undefined, match, 3, 0, true, watching);
+
+  it('come on the slots the creator gives, and both players read what that means', () => {
+    const { element, show, client } = mount();
+    show({});
+    expect(shown(element)).not.toContain(copy.room.watchersSee);
+    button(slotsOf(element), '2').click();
+    expect(client.setRankedRules).toHaveBeenCalledExactlyOnceWith({ observerSlots: 2 });
+    showWatched(show, []);
+    expect(shown(element)).toContain(copy.room.watchersSee);
+    showWatched(show, ['Celina']);
+    expect(shown(element)).toContain('Celina');
+    expect(element.textContent).toContain(said(copy.room.comesToWatch, 'Celina'));
+  });
+
+  it('do not keep the players from getting ready, whatever their games are like', () => {
+    const { element, show, client } = mount();
+    showWatched(show, ['Celina']);
+    const ranked = client.ranked.room ?? failed();
+    const room = roomOf(ranked, 3, 0, ['Celina']);
+    const members = room.members.map((member) =>
+      member.nick === 'Celina' ? { ...member, compatibility: null } : member,
+    );
+    const { screen } = { screen: screens.at(-1) ?? failed() };
+    screen.update({ ...room, members }, true);
+    expect(button(element, messages().networkRoom.ready).disabled).toBe(false);
+  });
+
+  it('see the room without a choice in it, wait for the players and leave without a question', () => {
+    const { element, show, screen, client } = mount();
+    const asWatcher = { self: null, opponent: null };
+    const players = [{ ...ASTRID, nick: 'Dag', name: 'Dag', account: 'account-dag' }, BJORN];
+    show({ observerSlots: 1 }, players, asWatcher, 3, 0, true, ['Astrid']);
+    expect(shown(element)).toContain('Dag');
+    expect(shown(element)).toContain('Bjorn');
+    expect(bar(element)).toBe(messages().networkRoom.watching);
+    expect(visible(element, '.network-nations')).toEqual([]);
+    expect(visible(element, '.network-bar__title ~ button, [role="switch"]')).toEqual([]);
+    for (const each of visible(element, '.network-map button')) each.click();
+    expect(client.veto).not.toHaveBeenCalled();
+    expect(client.setRankedRules).not.toHaveBeenCalled();
+    show({ observerSlots: 1, phase: 'playing' }, players, asWatcher, 3, 0, true, ['Astrid']);
+    expect(screen.leavePrompt()).toBeNull();
   });
 });

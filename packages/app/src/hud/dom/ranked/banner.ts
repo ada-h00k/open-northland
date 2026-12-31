@@ -25,8 +25,9 @@ export interface BannerContent {
   }[];
 }
 
-/** The banner of what holds the match up; none for the start, which has its own card. */
-export function holdBanner(hold: RankedHold, actions: RankedBannerActions): BannerContent | null {
+/** The banner of what holds the match up; none for the start, which has its own card. An observer has no
+ *  `actions`. */
+export function holdBanner(hold: RankedHold, actions: RankedBannerActions | null): BannerContent | null {
   const { pause, away } = messages().rankedGame;
   switch (hold.kind) {
     case 'countdown':
@@ -44,9 +45,9 @@ export function holdBanner(hold: RankedHold, actions: RankedBannerActions): Bann
                 used: hold.by.used,
                 all: RANKED_PAUSES,
               }),
-        detail: pause.either,
+        detail: actions === null ? null : pause.either,
         seconds: null,
-        actions: [{ label: pause.resume, primary: true, run: actions.resume }],
+        actions: actions === null ? [] : [{ label: pause.resume, primary: true, run: actions.resume }],
       };
     case 'away': {
       const time = shortTime(hold.seconds);
@@ -64,7 +65,23 @@ export function holdBanner(hold: RankedHold, actions: RankedBannerActions): Bann
         actions: [],
       };
     }
+    case 'watched': {
+      const [key, title] = hold.slow
+        ? (['slow', away.slowTitle] as const)
+        : hold.loads
+          ? (['loads', away.loadsTitle] as const)
+          : (['away', away.title] as const);
+      const over = hold.seconds === 0;
+      return {
+        key: `watched:${key}${over ? ':over' : ''}`,
+        title: formatMessage(title, { nick: isolated(hold.nick) }),
+        detail: over ? away.ownOver : formatMessage(away.watched, { time: shortTime(hold.seconds) }),
+        seconds: null,
+        actions: [],
+      };
+    }
     case 'claim': {
+      if (actions === null) return null;
       const takeWin = { label: away.takeWin, primary: true, run: actions.takeWin };
       const waits = hold.seconds === null;
       return {

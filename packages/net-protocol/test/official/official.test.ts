@@ -41,7 +41,14 @@ const room: RoomSummary = {
   world: { kind: 'map', mapId: 'first' },
   locked: false,
   playedMs: null,
-  ranked: { choice: { kind: 'map', mapId: 'first' }, speed: 3, rating: 1500, account: ANN },
+  ranked: {
+    choice: { kind: 'map', mapId: 'first' },
+    speed: 3,
+    observerSlots: 0,
+    observers: 0,
+    rating: 1500,
+    account: ANN,
+  },
 };
 const line = { id: 'l1', from: 'Ann', flag: 'PL', text: 'anyone?', at: TIME };
 const plainRoom: RoomSummary = {

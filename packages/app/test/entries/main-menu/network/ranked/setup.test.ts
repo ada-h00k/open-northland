@@ -4,6 +4,7 @@ import type { RankedPhase, RankedRoomView, RoomSettings, RoomView } from '@open-
 import { expect, it, vi } from 'vitest';
 import type { PreparedRoomGame } from '../../../../../src/entries/main-menu/network/creation.js';
 import { rankedSetup } from '../../../../../src/entries/main-menu/network/ranked/setup.js';
+import { rankedSession, watchedSession } from '../../../../hud/ranked/session.js';
 
 const MAP = { mapId: 'island' } as VerifiedMapDocuments;
 const SEATS = [{ player: 0 }] as unknown as PreparedRoomGame['seats'];
@@ -24,8 +25,8 @@ function room(phase: RankedPhase, mapRevision = 1): RoomView {
   const ranked = { phase, mapId: 'island' } as RankedRoomView;
   return { mapRevision, settings: OWN, ranked } as unknown as RoomView;
 }
-function player(prepare = vi.fn(async () => GAME)) {
-  const client = { sendRankedSetup: vi.fn() };
+function player(prepare = vi.fn(async () => GAME), ranked = rankedSession()) {
+  const client = { sendRankedSetup: vi.fn(), ranked };
   const onFailed = vi.fn();
   return { client, onFailed, prepare, setup: rankedSetup({ client, onFailed, prepare }) };
 }
@@ -71,4 +72,11 @@ it('says why the map cannot be played here, unless the room went on without it',
   setup.update(null, null);
   await turn();
   expect(onFailed).toHaveBeenCalledOnce();
+});
+
+it('sends nothing for an observer, who has no say in it', async () => {
+  const { setup, client, prepare } = player(undefined, watchedSession());
+  setup.update(room('setup'), MAP);
+  await turn();
+  expect([prepare.mock.calls.length, client.sendRankedSetup.mock.calls.length]).toEqual([0, 0]);
 });

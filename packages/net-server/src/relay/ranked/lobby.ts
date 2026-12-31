@@ -20,6 +20,7 @@ import {
   type RelayReason,
   type RoomSettings,
   type ServerMessage,
+  type TicketAccount,
 } from '@open-northland/net-protocol';
 import type { GameTable } from '../game/referee.js';
 import type { Lobby } from '../lobby/lobby.js';
@@ -27,6 +28,7 @@ import type { Member, Refusal } from '../member.js';
 import type { OfficialHost } from '../official-host.js';
 import type { RelayLog } from '../relay-log.js';
 import type { SharedSession } from '../room/view.js';
+import type { RankedEntrant } from './desk.js';
 import { RankedReferee } from './judge/ranked-referee.js';
 import type { RankedMatchPlayer } from './match.js';
 import type { DecidedMatch } from './results.js';
@@ -36,6 +38,9 @@ import { mostVetoes, openTerms, poolMap, rankedRoomSettings, sameTerms } from '.
 /** How long both clients have to load the room's map and send its setup. The files are the game's own
  *  and local, so this covers a slow machine, not a download. */
 export const RANKED_SETUP_MS = 60_000;
+/** How long two agreed setups wait for the reports of the observers, who load the same map. The players do not
+ *  wait for them longer. A design value. */
+export const RANKED_OBSERVER_GRACE_MS = 5000;
 /** How long the room of a decided match stays for its players' chat. */
 export const DECIDED_ROOM_MS = 5 * 60_000;
 
@@ -48,9 +53,14 @@ export interface RankedRoom {
   readonly begin: () => void;
   /** Show `member` alone where the room stands: the news is nothing the opponent may hear of. */
   readonly changedFor: (member: Member) => void;
+  /** Take an observer out of the room and tell it why. */
+  readonly putOut: (observer: Member, reason: RelayReason) => void;
   readonly decided: (match: DecidedMatch) => void;
   readonly log: RelayLog;
 }
+
+/** An observer has nothing to choose. */
+const OBSERVING: Refusal = { code: 'seatRequired' };
 
 interface Player {
   readonly member: Member;
@@ -65,22 +75,29 @@ interface Player {
   setup: RankedSetup | null;
 }
 
-/** A ranked room around its game: who came, what they chose, in secret or not, the draw and the setup
- *  both clients agree on. The members, their reports and the map stay the room's. */
+/** A ranked room around its game: who came to play and who to watch, what the players chose, in secret or not,
+ *  the draw and the setup both clients agree on. The members, their reports and the map stay the room's. */
 export class RankedLobby {
   private phase: RankedPhase = 'open';
   /** In the order they came. */
   private readonly players = new Map<Member, Player>();
+  /** In the order they came. */
+  private readonly observers = new Map<Member, TicketAccount>();
   /** The settings the room follows while it is open and keeps from then on. */
   private terms: OfficialSettings;
   private choice: RankedMapChoice = { kind: 'veto' };
   /** The room's map, once picked or drawn. */
   private map: OfficialMap | null = null;
   private speed: number;
+  private observerSlots = 0;
   /** As `RankedRoomView.rulesRevision`. */
   private rulesRevision = 0;
   /** When the setup runs out, or the room of a decided match closes. */
   private endsAt: number | null = null;
+  /** When two agreed setups start without the reports still missing from observers. */
+  private startsAt: number | null = null;
+  /** The last player to leave before the start, once nobody is left to play. */
+  private abandonedBy: string | null = null;
   /** Who plays where and as what, once started. */
   private seated: ReadonlyMap<Member, RankedMatchPlayer> = new Map();
   /** Who judges the match, once started. */
@@ -106,26 +123,53 @@ export class RankedLobby {
     return this.players.size >= RANKED_PLAYERS;
   }
 
+  get hasObserverSlot(): boolean {
+    return this.observers.size < this.observerSlots;
+  }
+
   /** Whether the match is over: the room only stays for the chat. */
   get decided(): boolean {
     return this.judging?.over === true;
   }
 
-  /** The member of `account`, while it is in the room. */
+  /** Whether every player left before the start: the room ends at its next poll. */
+  get abandoned(): boolean {
+    return this.abandonedBy !== null;
+  }
+
+  /** Whether the hall lists the room: not one where nobody plays any more. */
+  get listed(): boolean {
+    return !this.decided && !this.abandoned;
+  }
+
+  isPlayer(member: Member): boolean {
+    return this.players.has(member);
+  }
+
+  isWatchedBy(account: AccountId): boolean {
+    return [...this.observers.values()].some((observer) => observer.account === account);
+  }
+
+  /** The member who plays as `account`, while it is in the room. */
   memberOf(account: AccountId): Member | null {
     for (const { member, inside, standing } of this.players.values())
       if (inside && standing.account === account) return member;
     return null;
   }
 
-  /** The account `member` plays as, by the name its ticket gave. */
-  standingOf(member: Member): AccountStanding | null {
-    return this.players.get(member)?.standing ?? null;
+  /** The account `member` plays or watches as, by the name its ticket gave. */
+  accountOf(member: Member): TicketAccount | null {
+    return this.players.get(member)?.standing ?? this.observers.get(member) ?? null;
   }
 
-  /** `standing` was checked at the relay's desk; the room shows itself to the newcomer, who plays any nation
-   *  and strikes no map until it chooses. */
-  join(member: Member, standing: AccountStanding): void {
+  /** `entrant` was checked at the relay's desk; the room shows itself to the newcomer. A player plays any nation
+   *  and strikes no map until it chooses; an observer changes nothing for the players, who knew of the slot. */
+  join(member: Member, entrant: RankedEntrant): void {
+    if (entrant.as === 'observer') {
+      this.observers.set(member, entrant.account);
+      return;
+    }
+    const { standing } = entrant;
     const { nations } = this.terms;
     this.players.set(member, { member, standing, nations, inside: true, struck: [], setup: null });
     this.unready();
@@ -141,12 +185,15 @@ export class RankedLobby {
 
   /** The member is out of the room, whose creator is again somebody inside it. */
   left(member: Member): void {
+    // The players' setups may have waited for this observer alone.
+    if (this.observers.delete(member) && this.phase === 'setup') this.settle();
     const player = this.players.get(member);
     if (player === undefined) return;
     player.inside = false;
     if (this.started) return;
     this.players.delete(member);
     this.stakes = null;
+    if (this.players.size === 0) this.abandonedBy = member.nick;
     if (this.phase === 'open') {
       this.unready();
       this.setback = null;
@@ -156,7 +203,8 @@ export class RankedLobby {
 
   setNations(member: Member, nations: readonly number[]): Refusal {
     const player = this.players.get(member);
-    if (player === undefined || this.phase !== 'open') return this.phaseRefusal();
+    if (player === undefined) return OBSERVING;
+    if (this.phase !== 'open') return this.phaseRefusal();
     const stranger = nations.find((nation) => !this.terms.nations.includes(nation));
     if (stranger !== undefined) return { code: 'nationUnavailable', nation: stranger };
     player.nations = nations;
@@ -167,7 +215,8 @@ export class RankedLobby {
   /** The maps `member` strikes from now on. A picked map leaves them kept and without effect. */
   veto(member: Member, maps: readonly string[]): Refusal {
     const player = this.players.get(member);
-    if (player === undefined || this.phase !== 'open') return this.phaseRefusal();
+    if (player === undefined) return OBSERVING;
+    if (this.phase !== 'open') return this.phaseRefusal();
     const most = mostVetoes(this.terms);
     if (maps.length > most) return { code: 'tooManyVetoes', most };
     const stranger = maps.find((mapId) => poolMap(this.terms, mapId) === null);
@@ -177,29 +226,34 @@ export class RankedLobby {
     return null;
   }
 
-  setRules(member: Member, { choice = this.choice, speed = this.speed }: Partial<RankedRules>): Refusal {
+  setRules(member: Member, change: Partial<RankedRules>): Refusal {
+    const { choice = this.choice, speed = this.speed, observerSlots = this.observerSlots } = change;
     if (this.phase !== 'open') return this.phaseRefusal();
     if (member !== this.lobby.creator()) return { code: 'creatorOnly' };
     const map = choice.kind === 'veto' ? null : poolMap(this.terms, choice.mapId);
     if (choice.kind === 'map' && map === null) return { code: 'mapNotInPool', mapId: choice.mapId };
     if (!this.terms.speeds.includes(speed)) return { code: 'speedUnavailable' };
     const sameMap = map?.mapId === this.map?.mapId;
-    if (sameMap && speed === this.speed) return null;
+    if (sameMap && speed === this.speed && observerSlots === this.observerSlots) return null;
     this.choice = choice;
     this.speed = speed;
+    this.observerSlots = observerSlots;
     this.setback = null;
     if (sameMap) {
       this.unready();
       this.lobby.settle(this.settingsOn(map), []);
       this.lobby.changed();
     } else this.play(map);
+    for (const observer of [...this.observers.keys()].slice(observerSlots))
+      this.putOut(observer, { code: 'noObserverSlot' });
     return null;
   }
 
   /** Readiness for an earlier `rulesRevision` is ignored: the member has not seen yet what the room became. */
   setReady(member: Member, ready: boolean, rulesRevision: number | undefined): Refusal {
     const player = this.players.get(member);
-    if (player === undefined || this.phase !== 'open') return this.phaseRefusal();
+    if (player === undefined) return OBSERVING;
+    if (this.phase !== 'open') return this.phaseRefusal();
     if (ready) {
       if (rulesRevision !== this.rulesRevision) return null;
       if (!this.full) return { code: 'opponentRequired' };
@@ -220,7 +274,8 @@ export class RankedLobby {
   submitSetup(member: Member, mapRevision: number, setup: RankedSetup): Refusal {
     const player = this.players.get(member);
     if (mapRevision !== this.lobby.mapRevision) return null;
-    if (player === undefined || this.phase !== 'setup') return this.phaseRefusal();
+    if (player === undefined) return OBSERVING;
+    if (this.phase !== 'setup') return this.phaseRefusal();
     player.setup = { settings: setup.settings, seats: setup.seats };
     this.settle();
     return null;
@@ -246,7 +301,9 @@ export class RankedLobby {
 
   /** Why the room closes, or null while it stays. */
   advance(now: number): Refusal {
+    if (this.abandonedBy !== null) return { code: 'leftBeforeStart', nick: this.abandonedBy };
     if (this.phase === 'open') this.follow();
+    if (this.startsAt !== null && now >= this.startsAt) this.settle();
     if (this.phase === 'playing' && this.decided) {
       this.phase = 'decided';
       this.endsAt = now + DECIDED_ROOM_MS;
@@ -269,6 +326,7 @@ export class RankedLobby {
       speeds: this.terms.speeds,
       nationPool: this.terms.nations,
       vetoes: mostVetoes(this.terms),
+      observerSlots: this.observerSlots,
       players: [...this.players.values()].map(({ member, inside, standing, nations, struck }) => ({
         nick: member.nick,
         inside,
@@ -302,7 +360,7 @@ export class RankedLobby {
     return refusal;
   }
 
-  /** What the start reveals; a player hears it again on every return. */
+  /** What the start reveals; everybody hears it again on every return. */
   reveal(): Extract<ServerMessage, { kind: 'rankedStart' }> | null {
     if (this.map === null || this.judging === null) return null;
     return {
@@ -315,10 +373,13 @@ export class RankedLobby {
 
   summary(): RankedRoomSummary | null {
     const creator = this.lobby.creator();
-    const player = creator === null ? undefined : this.players.get(creator);
+    const [first] = this.players.values();
+    // The creator of a match under way may have left it to its observers.
+    const player = (creator === null ? undefined : this.players.get(creator)) ?? first;
     if (player === undefined) return null;
+    const { choice, speed, observerSlots } = this;
     const { rating, account } = player.standing;
-    return { choice: this.choice, speed: this.speed, rating, account };
+    return { choice, speed, observerSlots, observers: this.observers.size, rating, account };
   }
 
   /** The room's world as the hall lists it: a drawn map is for the two players alone until they play on it. */
@@ -419,11 +480,21 @@ export class RankedLobby {
       setup === null ? [] : [setup],
     );
     if (first === undefined || second === undefined) return;
-    if (sameSetup(first, second)) this.start(map, first);
-    else this.fallBack({ code: 'setupDiffers' });
+    if (!sameSetup(first, second)) this.fallBack({ code: 'setupDiffers' });
+    else if (!this.waitsForObservers()) this.start(map, first);
+  }
+
+  /** The setups agree, and an observer's report may still come in the time left for it. */
+  private waitsForObservers(): boolean {
+    if ([...this.observers.keys()].every(({ compatibility }) => compatibility !== null)) return false;
+    const now = this.room.now();
+    this.startsAt ??= now + RANKED_OBSERVER_GRACE_MS;
+    return now < this.startsAt;
   }
 
   private start(map: OfficialMap, setup: RankedSetup): void {
+    this.startsAt = null;
+    this.putOutUnfit();
     const players = [...this.players.values()];
     const draw = drawMatch(
       map,
@@ -443,10 +514,28 @@ export class RankedLobby {
     this.room.begin();
   }
 
+  /** An observer whose game differs from the creator's could not follow the match. */
+  private putOutUnfit(): void {
+    const creator = this.lobby.creator();
+    if (creator === null) return;
+    for (const observer of [...this.observers.keys()]) {
+      const issue = compatibilityIssues([creator, observer], creator.nick).find(
+        ({ nick }) => nick === observer.nick,
+      );
+      if (issue !== undefined) this.putOut(observer, { code: 'incompatible', ...issue });
+    }
+  }
+
+  private putOut(observer: Member, reason: RelayReason): void {
+    this.observers.delete(observer);
+    this.room.putOut(observer, reason);
+  }
+
   /** Back to `open` with every choice as it was and nobody ready; both players see why. */
   private fallBack(setback: RelayReason): void {
     this.phase = 'open';
     this.endsAt = null;
+    this.startsAt = null;
     this.setback = setback;
     this.room.log('ranked start failed', { reason: setback });
     for (const player of this.players.values()) player.setup = null;

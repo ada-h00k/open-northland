@@ -1,11 +1,11 @@
 import type { RankedSession } from '@open-northland/net-client';
 import { describe, expect, it } from 'vitest';
 import { ordersWait, rankedHold, shortTime } from '../../../src/hud/ranked/hold.js';
-import { rankedPlayer, rankedSession } from './session.js';
+import { rankedPlayer, rankedSession, watchedSession } from './session.js';
 
 const NOW = 1000;
 const RUNNING = { paused: false, by: null };
-const absence = { endsAt: 42_000, claimable: false, autoClaimAt: null };
+const absence = { nick: 'Bjorn', endsAt: 42_000, claimable: false, autoClaimAt: null };
 
 describe('what holds a ranked match up', () => {
   it('names the player who paused and which of the pauses it is', () => {
@@ -40,6 +40,14 @@ describe('what holds a ranked match up', () => {
     expect(holds('Bjorn')[0]).toMatchObject({ kind: 'away', slow: true });
     expect(holds('Ania')[1]).toMatchObject({ kind: 'awaited', slow: true, over: true });
     expect(holds(null)).toMatchObject([{ slow: false }, { slow: false }]);
+  });
+
+  it('tells an observer whom it waits for, and offers no win', () => {
+    const at = (change: object, slowNick: string | null = null) =>
+      rankedHold(watchedSession({ absence: { ...absence, ...change } }), RUNNING, NOW, { slowNick });
+    expect(at({})).toEqual({ kind: 'watched', nick: 'Bjorn', seconds: 41, slow: false, loads: false });
+    expect(at({ nick: 'Ania' }, 'Ania')).toMatchObject({ kind: 'watched', nick: 'Ania', slow: true });
+    expect(at({ endsAt: 0, claimable: true })).toMatchObject({ kind: 'watched', seconds: 0 });
   });
 
   it('takes no order while its clock stands, and orders again while it only crawls for a slow computer', () => {

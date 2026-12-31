@@ -1,5 +1,4 @@
 import {
-  type AccountStanding,
   type Allowance,
   type BlobUpload,
   type ChatLine,
@@ -32,7 +31,7 @@ import {
   noteRoundTrip,
   type Refusal,
 } from '../member.js';
-import type { RankedOpening } from '../ranked/desk.js';
+import type { RankedEntrant, RankedOpening } from '../ranked/desk.js';
 import { RankedLobby } from '../ranked/lobby.js';
 import type { DecidedMatch } from '../ranked/results.js';
 import { costOf, RankedTraffic } from '../ranked/traffic.js';
@@ -73,7 +72,7 @@ export interface RoomHooks {
 }
 
 /** Why a member's token stopped belonging to the room: a lobby socket loss counts as a departure. */
-type RemovalCause = DepartureCause | 'disconnected' | 'banned';
+type RemovalCause = DepartureCause | 'disconnected' | 'banned' | 'putOut';
 
 /**
  * One room: the people in it, what they are to play, and once started their game. The map and the
@@ -132,7 +131,7 @@ export class Room {
     );
     this.ranked = ranked === null ? null : this.openRanked(ranked);
     this.traffic = ranked === null ? null : new RankedTraffic();
-    this.admit(creator, ranked?.standing ?? null);
+    this.admit(creator, ranked === null ? null : { as: 'player', standing: ranked.standing });
     this.log('room created', {
       by: creator.nick,
       world: worldName(settings),
@@ -199,11 +198,15 @@ export class Room {
     return { code: 'wrongPassword' };
   }
 
-  /** `standing` is that of the account the member plays a ranked room as, null in any other. */
-  join(member: Member, standing: AccountStanding | null): Refusal {
+  /** `entrant` says as what the member comes into a ranked room, null in any other. */
+  join(member: Member, entrant: RankedEntrant | null): Refusal {
     if (this.game !== null) return { code: 'gameStarted' };
-    this.admit(member, standing);
-    this.log('room joined', { nick: member.nick, members: this.members.size });
+    this.admit(member, entrant);
+    this.log('room joined', {
+      nick: member.nick,
+      members: this.members.size,
+      ...(entrant?.as === 'observer' ? { observes: true } : {}),
+    });
     return null;
   }
 
@@ -385,6 +388,10 @@ export class Room {
       wallClock: this.hooks.wallClock,
       begin: () => this.begin(this.hooks.now()),
       changedFor: (member) => this.deliverView(member, this.view()),
+      putOut: (observer, reason) => {
+        this.deliver(observer, { kind: 'error', reason });
+        this.remove(observer, 'putOut');
+      },
       decided: (match) => this.hooks.matchDecided(this, match),
       log: (event, fields) => this.log(event, fields),
     });
@@ -502,6 +509,8 @@ export class Room {
     if (noteDelay(member, delayTicks) && this.game !== null) this.figuresMoved = true;
   }
 
+  /** What an observer says while a ranked match is on reaches the other observers alone: a player reads it neither
+   *  then nor later, nor does the recording keep it. */
   chat(member: Member, text: string): Refusal {
     if (this.traffic?.line(member.token, text, this.hooks.now()) === false) return { code: 'retryTooSoon' };
     const line: ChatLine = {
@@ -511,8 +520,14 @@ export class Room {
       at: this.hooks.wallClock(),
       tick: this.game?.chatTick ?? null,
     };
+    const { ranked } = this;
+    if (ranked !== null && this.game !== null && !ranked.decided && !ranked.isPlayer(member)) {
+      for (const other of this.members.values())
+        if (other.connected && !ranked.isPlayer(other)) this.deliver(other, { kind: 'chat', ...line });
+      return null;
+    }
     this.broadcast(this.chatLog.add(line));
-    this.ranked?.referee?.chatted(line);
+    ranked?.referee?.chatted(line);
     return null;
   }
 
@@ -560,7 +575,9 @@ export class Room {
       id: this.id,
       name: this.lobby.settings.name,
       state: this.state,
-      members: [...this.members.values()].flatMap((member) => (member.connected ? [member.nick] : [])),
+      members: [...this.members.values()].flatMap((member) =>
+        member.connected && this.ranked?.isPlayer(member) !== false ? [member.nick] : [],
+      ),
       seats: ranked === null ? this.lobby.seats.count : RANKED_PLAYERS,
       world: this.ranked?.listedWorld ?? this.lobby.settings.world,
       locked: this.gate.locked,
@@ -650,10 +667,10 @@ export class Room {
     }
   }
 
-  private admit(member: Member, standing: AccountStanding | null): void {
+  private admit(member: Member, entrant: RankedEntrant | null): void {
     member.joinOrder = this.joined++;
     this.members.set(member.token, member);
-    if (standing !== null) this.ranked?.join(member, standing);
+    if (entrant !== null) this.ranked?.join(member, entrant);
   }
 
   /** `seatTo` is what a departed player's seat became in the running game. */
@@ -668,8 +685,9 @@ export class Room {
     this.members.delete(member.token);
     this.signals.forget(member.token);
     if (member.token === this.creatorToken) {
-      const next = this.members.keys().next();
-      if (!next.done) this.creatorToken = next.value;
+      const others = [...this.members.values()];
+      const next = others.find((other) => this.ranked?.isPlayer(other)) ?? others[0];
+      if (next !== undefined) this.creatorToken = next.token;
     }
     this.log('room left', {
       nick: member.nick,
@@ -704,7 +722,7 @@ export class Room {
     this.deliver(member, {
       kind: 'start',
       session: { ...this.session, localSeat: member.seat ?? 'observer' },
-      snapshotTick: game.snapshotTick(now),
+      snapshotTick: game.snapshotTick(member, now),
     });
   }
 

@@ -22,7 +22,14 @@ const room = (id: string): RoomSummary => ({
   world: { kind: 'map', mapId: 'first' },
   locked: false,
   playedMs: null,
-  ranked: { choice: { kind: 'veto' }, speed: 3, rating: 1500, account: 'ann' },
+  ranked: {
+    choice: { kind: 'veto' },
+    speed: 3,
+    observerSlots: 0,
+    observers: 0,
+    rating: 1500,
+    account: 'ann',
+  },
 });
 
 describe('what a sync brings', () => {

@@ -1,5 +1,5 @@
 import { formatMessage, messages } from '@open-northland/i18n';
-import type { ClockState } from '@open-northland/net-client';
+import { type ClockState, isWatching } from '@open-northland/net-client';
 import type { RoomView, ServerMessage } from '@open-northland/net-protocol';
 import { diag } from '@open-northland/platform/log';
 import type { SimEvent } from '@open-northland/sim';
@@ -57,6 +57,8 @@ export function mountNetHud(deps: NetHudDeps): NetHud {
   };
 
   const announce = (text: string, cue?: NetLineCue): void => feed.announce(text, cue);
+  if (isWatching(client.ranked) && client.ranked.decided === null)
+    announce(messages().rankedGame.watcherChat);
   const announceRoom = (room: RoomView): void => {
     const before = new Map(previousRoom?.members.map((member) => [member.nick, member.connected]) ?? []);
     const present = new Set(room.members.map((member) => member.nick));

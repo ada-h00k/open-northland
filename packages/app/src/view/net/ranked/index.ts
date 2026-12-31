@@ -1,6 +1,6 @@
 import type { UiCue } from '@open-northland/audio';
 import { formatMessage, messages } from '@open-northland/i18n';
-import type { ClockState } from '@open-northland/net-client';
+import { type ClockState, isWatching } from '@open-northland/net-client';
 import { RANKED_PAUSES } from '@open-northland/net-protocol';
 import type { MatchOutcome } from '@open-northland/sim';
 import type { SystemConfirmCopy } from '@open-northland/ui/confirm';
@@ -122,6 +122,7 @@ export function mountRankedMatch(deps: RankedMatchDeps): RankedMatch {
       loads: source.loads,
       behindTicks: source.behindTicks(),
     });
+  const watches = (): boolean => isWatching(session());
   const waits = (): boolean => ordersWait(session(), source.clock(), source.clockHeld(), now());
   const decided = (): boolean => session().decided !== null;
   const tellRefusal = orderRefusal(notice, now);
@@ -190,9 +191,10 @@ export function mountRankedMatch(deps: RankedMatchDeps): RankedMatch {
       },
     }),
     wayOut: {
-      label: () => (decided() || resigned ? messages().hud.systemMenuDetails.leaveGame : copy.exit.action),
+      label: () =>
+        decided() || resigned || watches() ? messages().hud.systemMenuDetails.leaveGame : copy.exit.action,
       ask(): SystemConfirmCopy | null {
-        if (decided()) return null;
+        if (decided() || watches()) return null;
         return {
           title: copy.exit.title,
           cancel: copy.exit.stay,
@@ -202,7 +204,7 @@ export function mountRankedMatch(deps: RankedMatchDeps): RankedMatch {
       go(closeMenu) {
         closeMenu();
         // Given up while the opponent is away, the match is still open: a second time leaves the room.
-        if (decided() || resigned) {
+        if (decided() || resigned || watches()) {
           deps.toMenu();
           return;
         }
@@ -231,6 +233,7 @@ export function mountRankedMatch(deps: RankedMatchDeps): RankedMatch {
       return refused;
     },
     linkLostWait() {
+      if (watches()) return { waitMs: null, running: copy.away.lostWatching };
       const { self, opponent } = session();
       if (source.clock()?.paused === true) return { waitMs: null, running: copy.away.lostPaused };
       if (opponent?.gaveUp === true)
@@ -258,8 +261,8 @@ export function mountRankedMatch(deps: RankedMatchDeps): RankedMatch {
       tellReturn();
       // The start has its own card, which says what holds it up.
       const held = countdownOwed(heard, at) === 'start' ? null : hold();
-      banner.show(held === null ? null : holdBanner(held, actions));
-      deps.setPauseNote(pauseNote());
+      banner.show(held === null ? null : holdBanner(held, watches() ? null : actions));
+      if (!watches()) deps.setPauseNote(pauseNote());
     },
     dispose() {
       banner.dispose();

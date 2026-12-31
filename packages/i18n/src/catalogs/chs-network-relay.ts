@@ -103,6 +103,7 @@ export const chsNetworkRelay = {
     rankedClosed: '排位赛目前关闭',
     rankedUnreachable: '账号服务器没有响应，恢复之前无法开始排位赛',
     rankedFull: '这个排位房间已有两名玩家',
+    noObserverSlot: '这个房间没有空余的观战位',
     ticketRequired: '请先登录账号',
     ticketInvalid: '服务器不接受你的登录，请重试',
     ticketExpired: '登录此服务器的凭证已过期，请重试',

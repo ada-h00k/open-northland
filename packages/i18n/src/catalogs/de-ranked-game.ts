@@ -35,6 +35,7 @@ export const deRankedGame = {
     ownTitle: 'Das Spiel wartet auf dich',
     ownWaits: 'Dein Spiel holt auf. Gewartet wird höchstens {time}.',
     ownOver: 'Dein Gegner kann jetzt den Sieg nehmen.',
+    watched: 'Der Gegner wartet höchstens {time}.',
     ownSlowTitle: 'Dein Computer kommt nicht mit',
     ownSlow: 'Das Spiel wird langsamer. In {time} kann dein Gegner den Sieg nehmen.',
     behindTitle: 'Dein Spiel holt auf',
@@ -46,10 +47,13 @@ export const deRankedGame = {
     opponentLeft:
       'Dein Gegner hat die Partie aufgegeben. Ist dein Spiel rechtzeitig zurück, verlierst du nicht.',
     lostPaused: 'Die Partie ist pausiert, deine Abwesenheit zählt gerade nicht.',
+    lostWatching: 'Die Partie läuft weiter. Du schaust wieder zu, sobald die Verbindung zurück ist.',
     lostOver: 'Dein Gegner darf den Sieg jetzt nehmen. Kommst du vorher zurück, geht die Partie weiter.',
     roomGone:
       'Der Raum wurde geschlossen, während deine Verbindung unterbrochen war. Wie die Partie ausging, zeigt die Rangliste.',
   },
+  /** What an observer reads once the match is on. */
+  watcherChat: 'Bis zum Ende der Partie lesen nur Zuschauer, was du schreibst.',
   exit: {
     action: 'Partie aufgeben',
     title: 'Ranglistenspiel verlassen?',

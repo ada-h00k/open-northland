@@ -1,0 +1,294 @@
+import { RANKED_COUNTDOWN_MS, TICK_MS } from '@open-northland/net-protocol';
+import { describe, expect, it } from 'vitest';
+import { HALL_REFRESH_MS } from '../../../src/relay/hall/board.js';
+import { RANKED_OBSERVER_GRACE_MS } from '../../../src/relay/ranked/lobby.js';
+import { SNAPSHOT_REFRESH_MS } from '../../../src/relay/snapshots/resync.js';
+import { ackThrough, type Peer, stage, TOKEN_A, TOKEN_B, TOKEN_C } from '../../support/message-stage.js';
+import { FakeOfficialHost } from '../../support/official-host.js';
+import { endWorld, play, tickOf } from '../../support/ranked-match.js';
+import {
+  pairedRoom,
+  rankedRoom,
+  rankedView,
+  readyBoth,
+  refusal,
+  report,
+  sendSetup,
+} from '../../support/ranked-room.js';
+
+/** Those who watch a ranked match, message by message: the players let them in, and neither wait nor work for
+ *  them. */
+
+const TOKEN_D = 'token-d-0123456789ab';
+const SECOND_MS = 1000;
+const LOADED = { kind: 'loaded', tick: 0, world: 0 } as const;
+const COPY = Buffer.from('a world').toString('base64');
+const WRONG_WORD = 2;
+const OTHER_MAP = 'c'.repeat(64);
+
+/** Ania's room with Bjorn in it on a picked map, on a relay whose players all prove an account. */
+function roomWithSlots(observerSlots: number) {
+  const host = new FakeOfficialHost();
+  host.accounts = true;
+  const s = stage(false, undefined, { official: host }, (nick) => host.ticket(nick));
+  const room = pairedRoom({ mapId: 'zatoka' }, { ...s, host });
+  room.a.send({ kind: 'setRankedRules', observerSlots });
+  const watch = (token: string, nick: string): Peer => {
+    const peer = s.introduce(token, nick);
+    peer.send({ kind: 'joinRoom', roomId: room.roomId, observe: true });
+    return peer;
+  };
+  return { ...room, watch };
+}
+
+function watchedRoom() {
+  const room = roomWithSlots(1);
+  const c = room.watch(TOKEN_C, 'Cezary');
+  report(c);
+  return { ...room, c };
+}
+
+/** Both players' setups are in, and so is the observer's report. */
+function watchedStart() {
+  const room = watchedRoom();
+  readyBoth(room.a, room.b);
+  for (const peer of [room.a, room.b]) sendSetup(peer);
+  return room;
+}
+
+function watchedMatch() {
+  const room = watchedStart();
+  for (const peer of [room.a, room.b, room.c]) peer.send(LOADED);
+  play(room, [room.a, room.b, room.c], RANKED_COUNTDOWN_MS + TICK_MS);
+  return room;
+}
+
+const nicksIn = (peer: Peer): string[] => rankedRoom(peer).members.map(({ nick }) => nick);
+const texts = (peer: Peer): string[] => peer.of('chat').map(({ text }) => text);
+
+describe('the observer slots of a ranked room', () => {
+  it('are none until the creator gives some, which asks both players anew', () => {
+    const { a, b, watch, ...s } = roomWithSlots(0);
+    expect(refusal(watch(TOKEN_C, 'Cezary'))).toEqual({ code: 'noObserverSlot' });
+    readyBoth(b);
+    b.send({ kind: 'setRankedRules', observerSlots: 1 });
+    expect(refusal(b)).toEqual({ code: 'creatorOnly' });
+    a.send({ kind: 'setRankedRules', observerSlots: 1 });
+    expect(rankedView(b)).toMatchObject({ observerSlots: 1, players: [{ ready: false }, { ready: false }] });
+    readyBoth(b);
+    const c = watch(TOKEN_D, 'Dorota');
+    expect(rankedView(c).players.map(({ nick, ready }) => [nick, ready])).toEqual([
+      ['Ania', false],
+      ['Bjorn', true],
+    ]);
+    expect(nicksIn(a)).toEqual(['Ania', 'Bjorn', 'Dorota']);
+    const visitor = s.introduce(TOKEN_C, 'Cezary');
+    visitor.send({ kind: 'joinRoom', roomId: rankedRoom(a).id, observe: true });
+    expect(refusal(visitor)).toEqual({ code: 'noObserverSlot' });
+  });
+
+  it('are told in the hall beside the players', () => {
+    const { advance, introduce } = watchedRoom();
+    const visitor = introduce(TOKEN_D, 'Dorota');
+    advance(HALL_REFRESH_MS);
+    expect(visitor.last('rooms')?.rooms).toMatchObject([
+      { members: ['Ania', 'Bjorn'], seats: 2, ranked: { observerSlots: 1, observers: 1 } },
+    ]);
+  });
+
+  it('put out who came last when the creator takes them back', () => {
+    const { a, watch } = roomWithSlots(2);
+    const c = watch(TOKEN_C, 'Cezary');
+    const d = watch(TOKEN_D, 'Dorota');
+    a.send({ kind: 'setRankedRules', observerSlots: 1 });
+    expect(d.last('error')?.reason).toEqual({ code: 'noObserverSlot' });
+    expect([c.of('left').length, d.of('left').length]).toEqual([0, 1]);
+    expect(nicksIn(a)).toEqual(['Ania', 'Bjorn', 'Cezary']);
+  });
+
+  it('take no account twice, playing or watching', () => {
+    const { host, roomId, watch } = roomWithSlots(2);
+    expect(refusal(watch(TOKEN_C, 'Bjorn'))).toEqual({ code: 'accountInRoom' });
+    const c = watch(TOKEN_D, 'Cezary');
+    expect(refusal(c)).toBeUndefined();
+    expect(refusal(watch('token-e-0123456789ab', 'Cezary'))).toEqual({ code: 'accountInRoom' });
+    c.send({ kind: 'joinRoom', roomId, ticket: host.ticket('Cezary') });
+    expect(refusal(c)).toEqual({ code: 'alreadyInRoom' });
+  });
+});
+
+describe('an observer before the start', () => {
+  it('learns no choice of the players, and has none', () => {
+    const { a, c } = watchedRoom();
+    expect(rankedView(c).players.every((player) => !('nations' in player) && !('struck' in player))).toBe(
+      true,
+    );
+    expect(rankedView(a).players[0]).toHaveProperty('nations');
+    c.send({ kind: 'veto', maps: ['zatoka'] });
+    expect(refusal(c)).toEqual({ code: 'seatRequired' });
+    c.send({ kind: 'setRankedRules', speed: 2 });
+    expect(refusal(c)).toEqual({ code: 'creatorOnly' });
+  });
+
+  it('is waited for a moment to load the map, then stays behind', () => {
+    const room = roomWithSlots(1);
+    const { a, b, advance } = room;
+    const c = room.watch(TOKEN_C, 'Cezary');
+    readyBoth(a, b);
+    for (const peer of [a, b]) sendSetup(peer);
+    expect(rankedView(a).phase).toBe('setup');
+    advance(RANKED_OBSERVER_GRACE_MS - TICK_MS);
+    expect(a.of('start')).toEqual([]);
+    advance(TICK_MS);
+    expect(a.of('start')).toHaveLength(1);
+    expect(c.last('error')?.reason).toMatchObject({ code: 'incompatible', nick: 'Cezary', kind: 'report' });
+    expect(nicksIn(a)).toEqual(['Ania', 'Bjorn']);
+  });
+
+  it('lets the match start as soon as its report is in, or it is gone', () => {
+    for (const settle of [report, (peer: Peer) => peer.send({ kind: 'leaveRoom' })]) {
+      const { a, b, watch } = roomWithSlots(1);
+      const c = watch(TOKEN_C, 'Cezary');
+      readyBoth(a, b);
+      for (const peer of [a, b]) sendSetup(peer);
+      expect(a.of('start')).toEqual([]);
+      settle(c);
+      expect(a.of('start')).toHaveLength(1);
+    }
+  });
+
+  it('with other files cannot watch, and stops nobody from playing', () => {
+    const { a, b, c } = watchedRoom();
+    report(c, { map: OTHER_MAP });
+    readyBoth(a, b);
+    for (const peer of [a, b]) sendSetup(peer);
+    expect(a.of('start')).toHaveLength(1);
+    expect(c.last('error')?.reason).toMatchObject({ code: 'incompatible', nick: 'Cezary', kind: 'map' });
+    expect(c.of('start')).toEqual([]);
+  });
+
+  it('never becomes the creator, and loses the room with the last player', () => {
+    const { a, b, c, advance, relay } = watchedRoom();
+    a.send({ kind: 'leaveRoom' });
+    expect(rankedRoom(c).creator).toBe('Bjorn');
+    b.send({ kind: 'leaveRoom' });
+    advance(TICK_MS);
+    expect(c.last('error')?.reason).toEqual({ code: 'leftBeforeStart', nick: 'Bjorn' });
+    expect(relay.roomCount).toBe(0);
+  });
+});
+
+describe('an observer of a ranked match', () => {
+  it('gets the reveal, the match without a seat and every frame of it', () => {
+    const { a, c } = watchedMatch();
+    expect(c.last('rankedStart')).toEqual(a.last('rankedStart'));
+    expect(c.last('start')?.session.localSeat).toBe('observer');
+    expect(c.of('countdown')).toEqual(a.of('countdown'));
+    expect(tickOf(c)).toBe(tickOf(a));
+    expect(tickOf(c)).toBeGreaterThan(0);
+  });
+
+  it('holds up neither the start nor the match', () => {
+    const { a, b, c, ...s } = watchedStart();
+    for (const peer of [a, b]) peer.send(LOADED);
+    play(s, [a, b], RANKED_COUNTDOWN_MS + SECOND_MS, [c]);
+    const before = tickOf(a);
+    expect(before).toBeGreaterThan(0);
+    s.relay.disconnect(c.handle);
+    play(s, [a, b], SECOND_MS);
+    expect(tickOf(a)).toBeGreaterThan(before);
+    expect(a.of('waiting').every((waiting) => waiting.for.every(({ nick }) => nick !== 'Cezary'))).toBe(true);
+    const back = s.introduce(TOKEN_C, 'Cezary');
+    back.send(LOADED);
+    expect(back.of('frame')).toHaveLength(tickOf(a));
+  });
+
+  it('commands, pauses, resigns and ends nothing', () => {
+    const { a, c } = watchedMatch();
+    for (const deed of [{ kind: 'clock', paused: true }, { kind: 'resign' }, { kind: 'claimWin' }]) {
+      c.send(deed);
+      expect(refusal(c)).toEqual({ code: 'seatRequired' });
+    }
+    const refusals = c.of('rejected').length;
+    endWorld(c, 0);
+    expect(c.of('rejected')).toHaveLength(refusals);
+    expect(a.of('rankedDecided')).toEqual([]);
+  });
+
+  it('whose world stands first or elsewhere decides nothing about the players’', () => {
+    const { a, b, c } = watchedStart();
+    c.send({ kind: 'loaded', tick: 3, world: 0 });
+    for (const peer of [a, b]) peer.send(LOADED);
+    expect(a.of('rejected')).toEqual([]);
+    expect(a.of('rankedDecided')).toEqual([]);
+    expect(a.last('countdown')).toMatchObject({ cause: 'start' });
+    expect(refusal(c)).toEqual({ code: 'worldTickMismatch', tick: 0 });
+  });
+
+  it('whose world diverged waits for a copy the relay fetches anyway', () => {
+    const { a, b, c, ...s } = watchedMatch();
+    s.advance(TICK_MS * 2);
+    const tick = tickOf(a);
+    ackThrough(c, (c.handle.member?.ackedTick ?? 0) + 1, tick, WRONG_WORD);
+    play(s, [a, b], SECOND_MS, [c]);
+    expect(c.of('desync')).toHaveLength(1);
+    const asked = (): number => a.of('snapshotRequest').length + b.of('snapshotRequest').length;
+    expect([asked(), a.of('disputed').length, b.of('disputed').length]).toEqual([0, 0, 0]);
+    c.send({ kind: 'loaded', tick: null });
+    play(s, [a, b], SECOND_MS, [c]);
+    expect(asked()).toBe(0);
+
+    play(s, [a, b], SNAPSHOT_REFRESH_MS, [c]);
+    expect(asked()).toBe(1);
+    const donor = a.of('snapshotRequest').length > 0 ? a : b;
+    const copied = tickOf(donor);
+    donor.send({ kind: 'blob', type: 'snapshot', world: 0, to: null, tick: copied, bytes: COPY });
+    expect(c.last('blob')).toMatchObject({ tick: copied, bytes: COPY });
+  });
+
+  it('talks to other observers alone until the match is decided, and never into its recording', () => {
+    const room = roomWithSlots(2);
+    const { a, b, host, watch } = room;
+    const c = watch(TOKEN_C, 'Cezary');
+    const d = watch(TOKEN_D, 'Dorota');
+    for (const peer of [c, d]) report(peer);
+    c.send({ kind: 'chat', text: 'powodzenia' });
+    readyBoth(a, b);
+    for (const peer of [a, b]) sendSetup(peer);
+    c.send({ kind: 'chat', text: 'idzie od północy' });
+    a.send({ kind: 'chat', text: 'glhf' });
+    expect(texts(a)).toEqual(['powodzenia', 'glhf']);
+    expect(texts(d)).toEqual(['powodzenia', 'idzie od północy', 'glhf']);
+    b.send({ kind: 'resign' });
+    room.advance(TICK_MS);
+    c.send({ kind: 'chat', text: 'gg' });
+    expect(texts(a)).toEqual(['powodzenia', 'glhf', 'gg']);
+    const recorded = host.lines.map(([, line]) => line).join('\n');
+    expect(recorded).toContain('glhf');
+    expect(recorded).not.toContain('powodzenia');
+    expect(recorded).not.toContain('północy');
+  });
+
+  it('hears how it ended and what it did to the points', () => {
+    const { a, b, c, relay, advance, host } = watchedMatch();
+    b.send({ kind: 'resign' });
+    advance(TICK_MS);
+    const { matchId } = a.last('rankedDecided') ?? { matchId: '' };
+    expect(c.last('rankedDecided')).toMatchObject({ winner: 'Ania', reason: 'resigned' });
+    c.send({ kind: 'leaveRoom' });
+    relay.rankedResult(matchId, { state: 'unrated', changes: [] });
+    expect(c.last('rankedResult')).toEqual({ kind: 'rankedResult', matchId, state: 'unrated' });
+    expect(host.outcomes).toHaveLength(1);
+  });
+
+  it('does not take the opponent’s place for a player who stays alone', () => {
+    const { a, b, c, ...s } = watchedMatch();
+    s.relay.disconnect(b.handle);
+    play(s, [a, c], SECOND_MS);
+    a.send({ kind: 'leaveRoom' });
+    const back = s.introduce(TOKEN_B, 'Bjorn');
+    back.send({ kind: 'loaded', tick: 0, world: 0 });
+    expect(back.last('rankedDecided')).toMatchObject({ winner: 'Bjorn', reason: 'left' });
+    expect(s.introduce(TOKEN_A, 'Ania').last('rankedDecided')).toMatchObject({ winner: 'Bjorn' });
+  });
+});

@@ -80,7 +80,7 @@ it('offers the win over an opponent who stays away from the loading', () => {
   start.roster.update([
     { nick: 'Bjorn', color: 'red', self: false, observer: false, state: 'loading', progress: 40 },
   ]);
-  const absence = { endsAt: 60_000, claimable: false, autoClaimAt: null };
+  const absence = { nick: 'Bjorn', endsAt: 60_000, claimable: false, autoClaimAt: null };
   client.waitingFor = [{ nick: 'Bjorn', reason: 'gone', voteAfterMs: 0 }];
   client.ranked = rankedSession({ absence });
   start.observe({ kind: 'absence', nick: 'Bjorn', allowanceMs: 60_000, claimable: false, autoClaimMs: null });

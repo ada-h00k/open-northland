@@ -293,8 +293,8 @@ its load neither holds the room nor runs out its loading time.
 
 ## Ranked rooms
 
-A ranked room is for exactly two accounts. Its creator decides the speed and whether the map is drawn or picked.
-Each player chooses the nations the relay may draw from and strikes maps from the draw. The relay sets the seats,
+A ranked room is for exactly two accounts, and for [those who watch](#observers-of-a-ranked-match). Its creator
+decides the speed, whether the map is drawn or picked and how many may watch. Each player chooses the nations the relay may draw from and strikes maps from the draw. The relay sets the seats,
 colours and rules. What this section does not name works as in any room.
 
 The code is `packages/net-server/src/relay/ranked/`. It speaks to no other server: `OfficialHost`
@@ -313,8 +313,8 @@ struck.
 - An account sits in one ranked room of a relay at a time (`accountInRoom`). The room of a decided match does not
   count: entering another room takes the account out of it.
 
-`rooms` lists a ranked room with `seats` 2 and `ranked: { choice, speed, rating, account }`, the last two being the
-creator's. A drawn map is listed as `UNDRAWN_MAP_ID` until the match starts.
+`rooms` lists a ranked room with `seats` 2, its players alone as `members`, and `ranked: { choice, speed,
+observerSlots, observers, rating, account }`: how many may watch and do, and the creator's points and account. A drawn map is listed as `UNDRAWN_MAP_ID` until the match starts.
 
 While the accounts server does not answer, `welcome` and `rooms` stop offering ranked games, and nobody opens a
 ranked room, joins one or readies up in one (`rankedUnreachable`). Open rooms stay and running matches play on.
@@ -333,7 +333,7 @@ line or later message names them, and a change sends the opponent a view only wh
 | --- | --- | --- |
 | `setNations { nations }` | Either, `open` | Replaces the player's nations, at least one of the pool, and withdraws their readiness. |
 | `veto { maps }` | Either, `open` | The same for the struck maps, at most `vetoes` of them. A picked map leaves them without effect. |
-| `setRankedRules { choice?, speed? }` | The creator, `open` | Changes what it names. Any change withdraws both players' readiness; another speed alone keeps the reports. |
+| `setRankedRules { choice?, speed?, observerSlots? }` | The creator, `open` | Changes what it names. Any change withdraws both players' readiness; only another map drops the reports. |
 | `setReady { ready, rulesRevision }` | Either, `open` | Needs an opponent and compatible reports. `rulesRevision` is that of the view the player saw; it goes up with every change that withdraws both players' readiness, and a click that crossed one is ignored. |
 | `rankedSetup { mapRevision, settings, seats }` | Both, `setup` | What the client read from the map (below). |
 
@@ -357,6 +357,32 @@ An open room follows the settings of the ranked games. A change of them withdraw
 reports and drops the choices no longer offered. While ranked games are closed nobody can ready up
 (`rankedClosed`). A room past `open` starts under the settings it had.
 
+### Observers of a ranked match
+
+A new room lets nobody watch. Its creator gives up to `MAX_RANKED_OBSERVERS` slots, which asks both players for
+their readiness anew: whoever is ready has agreed to be watched. `joinRoom { roomId, password?, observe: true }`
+takes a slot of an open room, or is refused with `noObserverSlot`. It needs no ranked ticket but an account
+(`ticketRequired`), and an account that plays or already watches in the room is refused (`accountInRoom`). The
+members who are none of the view's `players` watch. A creator who takes slots back puts the latest observers out
+(`error` with `noObserverSlot`, then `left`).
+
+An observer sees the whole map as it is, so nothing but the players' consent keeps one from passing on what a
+player should not know. What the relay sees to is that observers cost the players nothing:
+
+- Before the start an observer loads the map and reports its compatibility as the players do. Two agreed setups
+  wait `RANKED_OBSERVER_GRACE_MS` at most for reports still missing. Then an observer without one, or with other
+  files, is put out with `incompatible` and the match starts.
+- The clock waits for no observer, and an observer's world decides nothing: not the tick the match starts from, no
+  comparison of digests and no result.
+- No player's client is asked for a snapshot because of an observer. One that comes back takes the cached
+  snapshot or builds its own world, and one that diverged waits for the next refresh.
+- From the start until the match is decided, an observer's chat reaches the other observers alone. The players do
+  not find it in the history later either, and the recording keeps no line of an observer.
+- Every message that takes a seat is refused with `seatRequired`.
+
+Observers get the reveal, the notices of the match, `rankedDecided` and `rankedResult` as the players do. The room
+ends with the last player who leaves before the start (`leftBeforeStart`).
+
 ### What a ranked room refuses
 
 `claimSeat`, `setSeat`, `moveMember`, `banMember`, `setSettings`, `changeMap`, `start`, `kick`,
@@ -373,7 +399,7 @@ seconds stays within it for three hours. Reconnecting brings no fresh budget.
 The relay draws the pair of seats, who takes which side, one nation of each player's choice and the seed. The two
 seats wear the ranked colours, every other claimable seat is `absent`, and reserved seats stay as authored.
 
-Each player gets `rankedStart { matchId, mapId, players: [{ nick, seat, nation }] }`, the reveal, right before the
+Everybody gets `rankedStart { matchId, mapId, players: [{ nick, seat, nation }] }`, the reveal, right before the
 `start` it belongs to, on a return too. From the reveal on, giving up loses the match. The descriptor carries
 `duel: true`: only the two players' seats count, and the first verdict on either decides both.
 
@@ -459,13 +485,13 @@ lone one names its sender the winner or nobody. The recording holds the evidence
 outcome says that the recording is not whole, so no re-run settles the match without the lines left out: the
 operator decides.
 
-The relay keeps a decided match for `RESULT_KEPT_MS`. Both players get each `rankedResult` wherever on the relay
-they are, and `rankedDecided` too if they had left before the end. A new connection of theirs hears both again,
-unless it returns to a later match.
+The relay keeps a decided match for `RESULT_KEPT_MS`. Both players, and whoever watched it to its end, get each
+`rankedResult` wherever on the relay they are, and a player `rankedDecided` too if they had left before the end. A
+new connection of theirs hears both again, unless it returns to a later match.
 
 ### The room of a decided match
 
-It stays for the two players' chat until both have left, `DECIDED_ROOM_MS` at most, and then ends with
+It stays for everybody's chat until all have left, `DECIDED_ROOM_MS` at most, and then ends with
 `error { reason: { code: "matchRoomClosed" } }` and `left`. The hall does not list it and nobody joins it. A player
 who left stays in its view with `inside` false.
 
@@ -1231,7 +1257,7 @@ closes or the room ends). `RelayReason` holds each code's values.
 | first message | `helloFirst` (not a `hello`), `helloOverdue`, `protocolUnsupported`; on an [official relay](#official-relays-and-accounts) `accountsUnreachable`, `ticketRequired`, `ticketInvalid`, `ticketExpired`, `ticketUsed`; `replaced` to the older connection |
 | any | Closing: `messageTooLarge`, `malformed` (unknown kind or before `hello`), `trafficLimit`, `relayFault`, `serverRestart`. Refused: `malformed`, `alreadyIntroduced` (a second `hello`), `notInRoom` (a room message outside a room) |
 | `createRoom`, `joinRoom` | `alreadyInRoom`; `relayFull` to create; `noRoom`, `gameStarted`, `banned`, `retryTooSoon`, `wrongPassword` to join, in that order |
-| `createRankedRoom`, and `joinRoom` to a ranked room after the codes above | `alreadyInRoom`, `relayFull`, `rankedUnavailable` to create; `rankedFull`, `ticketRequired` to join; then `rankedUnreachable`, `rankedClosed`, `ticketInvalid`, `ticketExpired`, `ticketUsed`, `accountInRoom` |
+| `createRankedRoom`, and `joinRoom` to a ranked room after the codes above | `alreadyInRoom`, `relayFull`, `rankedUnavailable` to create; `rankedFull`, `ticketRequired` to join, `noObserverSlot`, `ticketRequired`, `accountInRoom` to watch; then `rankedUnreachable`, `rankedClosed`, `ticketInvalid`, `ticketExpired`, `ticketUsed`, `accountInRoom` |
 | `setNations`, `setRankedRules`, `veto`, `rankedSetup` | `notRanked`, `gameStarted`, `rankedPhase`; `nationUnavailable`; `creatorOnly`, `mapNotInPool`, `speedUnavailable`; `tooManyVetoes` |
 | `setReady` in a ranked room | `gameStarted`, `rankedPhase`, `opponentRequired`, `rankedUnreachable`, `rankedClosed`, `incompatible` |
 | `resign`, `claimWin`, `keepWaiting` | `notRanked`, `gameNotStarted`, `matchDecided`, `winNotOffered` |
@@ -1328,6 +1354,7 @@ Each value verified against its constant; the owning package is in brackets.
 | `COMING_BACK_MS` [server] | 5 s | How long a player gone from an official relay stays online. |
 | `RANKED_PLAYERS`, `RANKED_PAUSES` [protocol] | 2, 3 | Accounts of a ranked room; pauses each may call in a match. |
 | `RANKED_SETUP_MS` [server] | 60 s | Time for both clients' `rankedSetup`. |
+| `MAX_RANKED_OBSERVERS`, `RANKED_OBSERVER_GRACE_MS` [protocol, server] | 4, 5 s | Observers of a ranked room; how long two agreed setups wait for their reports. |
 | `RANKED_COUNTDOWN_MS`, `BLINK_MS` [protocol, server] | 5 s, 1 s | Countdown of a ranked clock; the longest wait for a player that needs none. |
 | `RANKED_CRAWL_BELOW_SPEED` [protocol] | 1 | Governed speed below which a slow ranked player spends time away. |
 | `RANKED_AWAY_ALLOWANCE_MS`, `RANKED_LOADING_ALLOWANCE_MS`, `RANKED_ALLOWANCE_REFILL` [protocol] | 60 s, 3 min, 0.1 | A ranked player's time [away and loading](#time-away) in a match; ms given back per ms the clock runs. |

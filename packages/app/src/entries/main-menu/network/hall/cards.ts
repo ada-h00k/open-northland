@@ -74,26 +74,22 @@ export function hallCards(deps: CardsDeps) {
   element.append(head, cards, none, running);
   const skeleton = Array.from({ length: SKELETON_CARDS }, () => node('div', 'network-card is-skeleton'));
 
-  const join = (target: HallRoom, password?: string): void => {
-    const { room } = target;
-    joining = room.id;
-    deps.join(target, {
-      watch: room.ranked === undefined && isFull(room),
-      ...(password === undefined ? {} : { password }),
-    });
+  const join = (target: HallRoom, watch: boolean, password?: string): void => {
+    joining = target.room.id;
+    deps.join(target, { watch, ...(password === undefined ? {} : { password }) });
   };
-  /** Joins the room, or asks for its password first. */
-  const enter = (target: HallRoom): void => {
+  /** Joins the room, to watch where that is asked for or nobody else can play, or asks for its password first. */
+  const enter = (target: HallRoom, watch = isFull(target.room)): void => {
     if (!enabled) return;
     if (!target.room.locked) {
-      join(target);
+      join(target, watch);
       return;
     }
     asking = passwordDialog({
       anchor: element,
       target,
       about: aboutOf(target.room),
-      send: (now, password) => join(now, password),
+      send: (now, password) => join(now, watch, password),
       closed: () => {
         asking = null;
         deps.takeBack();
@@ -120,10 +116,12 @@ export function hallCards(deps: CardsDeps) {
   function aboutOf(room: RoomSummary): string {
     if (room.ranked !== undefined) {
       const place = deps.play.placeOf(room.ranked.account);
+      const slots = room.ranked.observerSlots;
       return [
         formatMessage(ranked.points, { points: formatPoints(room.ranked.rating) }),
         ...(place === null ? [] : [formatMessage(ranked.own.place, { place })]),
         `×${room.ranked.speed}`,
+        ...(slots === 0 ? [] : [formatMessage(ranked.watchers, { count: room.ranked.observers, slots })]),
       ].join(' · ');
     }
     const item = room.world.kind === 'map' ? deps.mapItem(room.world.mapId) : null;
@@ -168,8 +166,9 @@ export function hallCards(deps: CardsDeps) {
     const { room } = entry;
     const seats = seatsOf(room);
     const full = isFull(room);
-    // A ranked room has no place to watch from, so a full one is not to be joined.
-    const closed = room.ranked !== undefined && full;
+    // An ordinary room can always be watched, a ranked one on the slots its creator gave.
+    const watchable = room.ranked === undefined || room.ranked.observers < room.ranked.observerSlots;
+    const closed = full && !watchable;
     const element = node('article', `network-card${closed ? ' is-closed' : ''}`);
     const picture = pictureOf(room);
     const region = regionOf(entry);
@@ -193,17 +192,30 @@ export function hallCards(deps: CardsDeps) {
     });
     const label = closed
       ? ranked.full
-      : room.ranked !== undefined
-        ? copy.play
-        : full
-          ? copy.watch
-          : copy.join;
+      : full
+        ? copy.watch
+        : room.ranked === undefined
+          ? copy.join
+          : copy.play;
     // The press on the button comes to the card as any other on it does.
     const press = node('button', 'main-menu__ghost', label);
     press.type = 'button';
     press.disabled = closed || !enabled;
     const foot = node('footer', 'network-card__foot');
-    foot.append(heads, press);
+    foot.append(heads);
+    // A ranked room with places of both kinds asks which one; an ordinary one lets everybody in first.
+    let watch: HTMLButtonElement | null = null;
+    if (room.ranked !== undefined && !full && watchable) {
+      watch = node('button', 'main-menu__ghost network-card__watch', copy.watch);
+      watch.type = 'button';
+      watch.disabled = !enabled;
+      watch.addEventListener('click', (event) => {
+        event.stopPropagation();
+        enter(made.entry, true);
+      });
+      foot.append(watch);
+    }
+    foot.append(press);
     const body = node('div', 'network-card__body');
     body.append(
       title,
@@ -212,7 +224,8 @@ export function hallCards(deps: CardsDeps) {
       foot,
     );
     element.append(picture, body);
-    const made: RoomElement = { element, key, entry, mark, press: closed ? null : press, clock: null };
+    const presses = [...(closed ? [] : [press]), ...(watch === null ? [] : [watch])];
+    const made: RoomElement = { element, key, entry, mark, presses, clock: null };
     if (!closed) element.addEventListener('click', () => enter(made.entry));
     return made;
   }
@@ -229,7 +242,7 @@ export function hallCards(deps: CardsDeps) {
     const clock = node('time', 'network-running__clock', copy.gameLoading);
     element.append(what, node('span', '', players), clock);
     const counting = room.playedMs === null ? null : clock;
-    return { element, key, entry, mark: null, press: null, clock: counting };
+    return { element, key, entry, mark: null, presses: [], clock: counting };
   }
 
   const tick = (): void => {
@@ -254,7 +267,10 @@ export function hallCards(deps: CardsDeps) {
       roomsShown = client.rooms;
       roomsAt = performance.now();
     }
-    const held = [...shown].find(([, { press }]) => press !== null && press === document.activeElement);
+    const { activeElement } = document;
+    const held = [...shown].flatMap(([id, { presses }]) =>
+      presses.flatMap((press, at) => (press === activeElement ? [{ id, at }] : [])),
+    )[0];
     const next = new Map<string, RoomElement>();
     const elementOf =
       (make: (entry: HallRoom, key: string) => RoomElement) =>
@@ -287,7 +303,9 @@ export function hallCards(deps: CardsDeps) {
     // The room whose password was to be typed is gone or runs by now. One already asked for ends by the answer.
     if (enabled && asking !== null && !rooms.open.some(({ room }) => room.id === asking?.roomId))
       asking.close();
-    const holds = held === undefined ? null : shown.get(held[0])?.press;
+    if (held === undefined) return;
+    const presses = shown.get(held.id)?.presses ?? [];
+    const holds = presses[held.at] ?? presses[0];
     if (holds !== document.activeElement) holds?.focus();
   }
   function showParts(empty: boolean, runs: boolean): void {
@@ -323,7 +341,7 @@ export function hallCards(deps: CardsDeps) {
       enabled = on;
       create.disabled = !on;
       createFirst.disabled = !on;
-      for (const { press } of shown.values()) if (press !== null) press.disabled = !on;
+      for (const { presses } of shown.values()) for (const press of presses) press.disabled = !on;
       asking?.enable(on);
     },
     /** The relay refused the last join; true when the open password dialog shows why. Any refusal but that of
@@ -350,6 +368,7 @@ interface RoomElement {
   /** As last listed: whether it is one of the player's own relay changes with that relay. */
   entry: HallRoom;
   readonly mark: ReturnType<typeof regionMark> | null;
-  readonly press: HTMLButtonElement | null;
+  /** The ways in, the one the card itself stands for first; none into a room nobody can join. */
+  readonly presses: readonly HTMLButtonElement[];
   readonly clock: HTMLElement | null;
 }

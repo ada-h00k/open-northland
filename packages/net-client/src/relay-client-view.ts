@@ -23,6 +23,7 @@ const LOBBY_ACTIONS = [
   'createRoom',
   'changeMap',
   'joinRoom',
+  'observeRoom',
   'createRankedRoom',
   'leaveRoom',
   'claimSeat',

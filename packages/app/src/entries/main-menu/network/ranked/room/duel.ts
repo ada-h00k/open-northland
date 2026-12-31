@@ -10,6 +10,8 @@ import { withIcon } from '../../icons.js';
 
 export interface DuelSide {
   readonly player: RankedPlayerView;
+  /** The player is the one who looks at the room. */
+  readonly own: boolean;
   readonly flag: PlayerFlag | undefined;
   readonly host: boolean;
   /** In the season's table; null while there is none or it is not known. */
@@ -22,8 +24,9 @@ export interface DuelSide {
 
 interface DuelView {
   readonly phase: RankedPhase;
-  readonly self: DuelSide;
-  readonly opponent: DuelSide | null;
+  /** The player who looks at the room first, or for an observer in the order they came. */
+  readonly first: DuelSide;
+  readonly second: DuelSide | null;
   readonly locked: boolean;
 }
 
@@ -31,8 +34,8 @@ interface DuelView {
 export function duelCard(openProfile: (account: string) => void) {
   const copy = messages().networkRanked;
   const root = node('section', 'menu-panel network-duel');
-  const own = side(true, openProfile);
-  const other = side(false, openProfile);
+  const left = side(openProfile);
+  const right = side(openProfile);
   const empty = node('div', 'network-duel__side network-duel__free');
   const waiting = node('strong', '', copy.room.waiting);
   waiting.setAttribute('role', 'status');
@@ -40,24 +43,24 @@ export function duelCard(openProfile: (account: string) => void) {
   empty.append(waiting, invite);
   const versus = node('span', 'network-duel__versus', 'VS');
   versus.setAttribute('aria-hidden', 'true');
-  root.append(own.root, versus, other.root, empty);
+  root.append(left.root, versus, right.root, empty);
 
   return {
     root,
-    update({ phase, self, opponent, locked }: DuelView): void {
-      own.update(self, phase);
-      other.root.hidden = opponent === null;
-      empty.hidden = opponent !== null;
-      invite.textContent = locked ? copy.room.waitingLocked : copy.room.waitingHint;
-      if (opponent !== null) other.update(opponent, phase);
+    update({ phase, first, second, locked }: DuelView): void {
+      left.update(first, phase);
+      right.root.hidden = second === null;
+      empty.hidden = second !== null;
+      invite.textContent = !first.own ? '' : locked ? copy.room.waitingLocked : copy.room.waitingHint;
+      if (second !== null) right.update(second, phase);
     },
   };
 }
 
-function side(own: boolean, openProfile: (account: string) => void) {
+function side(openProfile: (account: string) => void) {
   const copy = messages().networkRanked;
   const ordinary = messages().networkRoom;
-  const root = node('div', `network-duel__side${own ? ' is-own' : ''}`);
+  const root = node('div', 'network-duel__side');
   const heading = node('h3', 'network-duel__name');
   /** Each part is made anew only for other words, for the room is shown again for whatever changes in it. */
   let shown = { account: '', name: '', state: '' };
@@ -79,7 +82,8 @@ function side(own: boolean, openProfile: (account: string) => void) {
   }
   return {
     root,
-    update({ player, flag, host, place, nation, result }: DuelSide, phase: RankedPhase): void {
+    update({ player, own, flag, host, place, nation, result }: DuelSide, phase: RankedPhase): void {
+      root.classList.toggle('is-own', own);
       const { account, name } = player;
       if (shown.account !== account || shown.name !== name) {
         shown = { ...shown, account, name };
@@ -119,7 +123,7 @@ function side(own: boolean, openProfile: (account: string) => void) {
           : node('span', 'network-muted', ordinary.notReady);
         const roles = [...(own ? [ordinary.you] : []), ...(host ? [ordinary.host] : [])];
         const who = roles.length === 0 ? [] : [node('span', 'network-muted', `${roles.join(' · ')} ·`)];
-        showState([...who, ready], `${host} ${player.ready}`);
+        showState([...who, ready], `${own} ${host} ${player.ready}`);
       } else showState([], '');
     },
   };

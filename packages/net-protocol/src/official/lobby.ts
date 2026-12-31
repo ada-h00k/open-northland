@@ -14,9 +14,10 @@ export function fittingRooms<Room>(
   return [...rooms.filter(open), ...rooms.filter((room) => !open(room))].slice(0, most);
 }
 
-/** An ordinary lobby always has a place to watch from, a ranked one has none. */
+/** An ordinary lobby always has a place to watch from, a ranked one only what its creator gives. */
 function isOpen({ state, ranked, members, seats }: RoomSummary): boolean {
-  return state === 'lobby' && (ranked === undefined || members.length < seats);
+  if (state !== 'lobby') return false;
+  return ranked === undefined || members.length < seats || ranked.observers < ranked.observerSlots;
 }
 
 /** The room `ms` later, as far as nobody touched it: its clock has run on. */
