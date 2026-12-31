@@ -30,9 +30,9 @@ import { hexDisc, vehicleAnchor } from '../vehicle-footprint.js';
  * What a standing entity contributes to a cell - merged across entity KIND within each channel, because
  * every rule treats resource and building the same within one:
  *  - **OBSTACLE** - resource WALK bodies, the walls of an existing building and of the levels above it
- *    ({@link buildingClaimOf}), signpost cells, parked vehicle discs. Rejects a building candidate's RESERVED zone (the "minimum distance from a node/wall"),
- *    less its MOVABLE_BODY part, a wall's body and any work flag. A door outside those
- *    walls is not stamped, so it stays open ground for a flag.
+ *    ({@link buildingClaimOf}), signpost cells, parked vehicle discs. Rejects a building candidate's
+ *    RESERVED zone (the "minimum distance from a node/wall"), less its MOVABLE_BODY part, a wall's body and
+ *    any work flag. A door outside those walls is not stamped, so it stays open ground for a flag.
  *  - **EXCLUSION** - resource BUILD zones. Rejects a building candidate's FAMILY BODY, whose walls may not
  *    sit in a resource's build margin; still open ground for a wall and a work flag.
  *  - **BUILDING_ZONE** - existing building RESERVED zones. Rejects a building candidate's RESERVED zone,

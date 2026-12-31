@@ -237,8 +237,8 @@ function pushRevealingStages(
 /**
  * A stage stack's drawable layers at a rise progress (`builtPct` or `upgradePct`): a stage with a time
  * sheet reveals per-pixel in its own window, one without crop-rises, and a finished-building sprite is
- * dropped from the crop rise rather than creeping up as a half-built cottage. An upgrade stack, whose bobs are the next tier's finished body, therefore shows nothing until
- * a time-mask atlas exists.
+ * dropped from the crop rise rather than creeping up as a half-built cottage. An upgrade stack, whose bobs
+ * are the next tier's finished body, therefore shows nothing until a time-mask atlas exists.
  */
 function revealingStages(
   sheet: SpriteSheet,
