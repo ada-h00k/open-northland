@@ -74,6 +74,7 @@ const WAREHOUSE_TYPE = 7;
 /** The fixture's two-product workshop: wood into planks and wheat into food, ten units an input slot. */
 const BAKEHOUSE = 20;
 const BAKEHOUSE_INPUT_CAPACITY = 10;
+const BAKEHOUSE_PLANK_CAPACITY = 20;
 /** The fixture's edible good, which a hungry settler eats out of its own hands first. */
 const FOOD = 3;
 const MAP_NODES = 120;
@@ -699,35 +700,40 @@ describe("a workshop carrier's cart round", () => {
     ).toBeGreaterThan(0);
   });
 
-  /** A bakehouse with planks to carry out and wood but no wheat on the shelf, a baker of both its products
-   *  at work and its carrier's cart standing by. */
-  function shortOfWheatScene(wheatInStore: number): { s: Simulation; hq: Entity; porter: Entity } {
+  /** The good a carrier's cart first holds at a bakehouse with wood but no wheat on its shelf, a baker of both
+   *  products at work: `planks` stay on the shelf whatever the baker carries out, `flagged` puts the carrier's
+   *  flag at a wood pile. */
+  function firstLoadShortOfWheat(planks: number, wheatInStore = 0, flagged = false): readonly number[] {
     const s = sim(5, false, wheatCartContent());
     s.enqueueSetup({ kind: 'setProfessionProgression', enabled: false });
-    const hq = placeHouse(s, HQ_AT);
+    placeHouse(s, HQ_AT);
     const granary = placeHouse(s, GRANARY_AT, WAREHOUSE_TYPE);
     s.world.mut(granary, Stockpile).amounts.set(WHEAT, wheatInStore);
     const bakehouse = placeHouse(s, { hx: 20, hy: 30 }, BAKEHOUSE);
-    s.world.mut(bakehouse, Stockpile).amounts.set(WOOD, 5).set(PLANK, MILL_PLANKS);
+    s.world.mut(bakehouse, Stockpile).amounts.set(WOOD, 5);
     const { porter } = postedPorterWithCart(s, bakehouse, WORKSHOP_CARRIER);
     const baker = spawnCarrier(s, { hx: 20, hy: 34 }, CARPENTER);
     s.world.add(baker, JobAssignment, { workplace: bakehouse });
-    return { s, hq, porter };
+    if (flagged) {
+      dropPile(s, WOOD, PILE_AT, PILE_UNITS);
+      s.enqueue(playerCommand(P0, { kind: 'setWorkFlag', entity: porter, x: PILE_AT.hx, y: PILE_AT.hy }));
+    }
+    const loaded = runUntil(s, TRIP_TICKS, () => {
+      if (haulingCartGoods(s.world, porter).length > 0) return true;
+      s.world.mut(bakehouse, Stockpile).amounts.set(PLANK, planks);
+      return false;
+    });
+    expect(loaded).toBeGreaterThan(0);
+    return haulingCartGoods(s.world, porter);
   }
 
-  it('takes the planks along while another product waits for an input no store holds', () => {
-    const { s, hq, porter } = shortOfWheatScene(0);
-    expect(runUntil(s, TRIP_TICKS, () => haulingCartGoods(s.world, porter).length > 0)).toBeGreaterThan(0);
-    expect(haulingCartGoods(s.world, porter)).toEqual([PLANK]);
-    expect(runUntil(s, TRIP_TICKS, () => stockOf(s, hq, PLANK) >= MILL_PLANKS)).toBeGreaterThan(0);
+  it('carries out a full shelf while another product waits for an input no store holds, not one with room', () => {
+    expect(firstLoadShortOfWheat(BAKEHOUSE_PLANK_CAPACITY)).toEqual([PLANK]);
+    expect(firstLoadShortOfWheat(MILL_PLANKS)).toEqual([WOOD]);
   });
 
-  it('leaves the planks while a product waits for an input a store holds, its flag showing it another', () => {
-    const { s, porter } = shortOfWheatScene(BAKEHOUSE_INPUT_CAPACITY);
-    dropPile(s, WOOD, PILE_AT, PILE_UNITS);
-    s.enqueue(playerCommand(P0, { kind: 'setWorkFlag', entity: porter, x: PILE_AT.hx, y: PILE_AT.hy }));
-    expect(runUntil(s, TRIP_TICKS, () => haulingCartGoods(s.world, porter).length > 0)).toBeGreaterThan(0);
-    expect(haulingCartGoods(s.world, porter)).toEqual([WOOD]);
+  it('leaves a full shelf while a product waits for an input a store holds, its flag showing it another', () => {
+    expect(firstLoadShortOfWheat(BAKEHOUSE_PLANK_CAPACITY, BAKEHOUSE_INPUT_CAPACITY, true)).toEqual([WOOD]);
   });
 
   it("fills the well porter's cart one refill at a time before the trip to the store", () => {

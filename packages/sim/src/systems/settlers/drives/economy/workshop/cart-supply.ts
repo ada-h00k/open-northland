@@ -2,6 +2,7 @@ import type { Recipe } from '@open-northland/data';
 import { pullsHaulingCart, Stockpile } from '../../../../../components/index.js';
 import type { Entity } from '../../../../../ecs/world.js';
 import type { NodeId } from '../../../../../nav/terrain/index.js';
+import { outputRoomForCycles } from '../../../../economy/production.js';
 import { manhattan } from '../../../../spatial/metric.js';
 import { rankLength, rankWalk } from '../../../../spatial/walk-rank.js';
 import { marketOf } from '../../../../stores/index.js';
@@ -147,11 +148,11 @@ function lengthTo(plan: PlannerContext, cell: NodeId): number {
 /**
  * Whether a carrier with its cart in hand, about to fetch an input from `source`, loads the workshop's
  * finished output first (named addition): the trip out then carries the products and the trip back the
- * inputs, where the two errands apart each run one way empty. Not while a product of the crew waits for an
- * input some store holds, so the operators never wait on the detour; an input to be had nowhere holds no
- * output back. Only from no farther off the workshop's door than the source, so a carrier standing at the
- * store fetches first. A market's carrier needs no cart and waits for no product: its shelves on sale are
- * never full, so what it bought would wait for good.
+ * inputs, where the two errands apart each run one way empty. While the shelf funds no cycle of some product
+ * the crew makes, the inputs go first, so the operators never wait on the detour, unless a product's shelf is
+ * full ({@link clearsFullShelf}). Only from no farther off the workshop's door than the source, so a carrier
+ * standing at the store fetches first. A market's carrier needs no cart and no funded cycle: its shelves on
+ * sale are never full, so what it bought would wait for good.
  */
 export function loadsOutputBeforeFetch(
   plan: PlannerContext,
@@ -163,14 +164,33 @@ export function loadsOutputBeforeFetch(
   const { world, ctx, terrain, entity: e, here } = plan;
   if (marketOf(world, ctx, workplace) === undefined) {
     if (!pullsHaulingCart(world, e)) return false;
-    const unsourced: number[] = [];
-    const awaited = crewRecipes(plan, workplace, seatClaims, supply).some(
-      (recipe) =>
-        nearestMissingInputSource(plan, workplace, recipe, CYCLE_SHORTFALL, undefined, unsourced) !== null,
-    );
-    if (awaited) return false;
+    const stock = world.get(workplace, Stockpile).amounts;
+    const stocked = (goodType: number): number => stock.get(goodType) ?? 0;
+    const recipes = crewRecipes(plan, workplace, seatClaims, supply);
+    if (!recipes.every((recipe) => fundsCycle(recipe, stocked)) && !clearsFullShelf(plan, workplace, recipes))
+      return false;
   }
   const door = interactionCell(world, ctx, terrain, workplace, here);
   const sourceCell = interactionCell(world, ctx, terrain, source.store, here);
   return lengthTo(plan, door) <= lengthTo(plan, sourceCell);
+}
+
+/**
+ * Whether a carrier takes output out of a shop short of an input first: some product of `recipes` with a full
+ * shelf has a store to go to, and no product with room on its shelf waits for an input some store holds. A
+ * shelf with room left waits, since the settlers fetch their tools and furniture from the shop themselves
+ * (owner ruling).
+ */
+function clearsFullShelf(plan: PlannerContext, workplace: Entity, recipes: readonly Recipe[]): boolean {
+  const { world, ctx } = plan;
+  const full = recipes.filter((recipe) => outputRoomForCycles(world, ctx, workplace, recipe) <= 0);
+  if (full.length === 0) return false;
+  const deliverable = deliverableGoodProbe(plan);
+  if (!full.some(({ outputs }) => outputs.some(({ goodType }) => deliverable(goodType)))) return false;
+  const unsourced: number[] = [];
+  return recipes.every(
+    (recipe) =>
+      full.includes(recipe) ||
+      nearestMissingInputSource(plan, workplace, recipe, CYCLE_SHORTFALL, undefined, unsourced) === null,
+  );
 }
