@@ -329,7 +329,7 @@ export const EXPERIENCE: ArticleGroup = {
               ],
               ['professione con la maggior parte degli altri prodotti', '{{course.commonSeconds}} s'],
               [
-                '[[good:potion_heal_big|Pozione di guarigione]], [[good:crockery|Vasellame]]',
+                '[[good:potion_heal_big|Pozione di guarigione]], [[good:crockery|Vasellame]], [[good:armor_chain|Cotta di maglia]], [[good:armor_plate|Armatura di piastre]]',
                 '{{course.healSeconds}} s',
               ],
               [

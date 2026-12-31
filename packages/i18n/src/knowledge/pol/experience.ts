@@ -323,7 +323,7 @@ export const EXPERIENCE: ArticleGroup = {
               ],
               ['zawód z większością pozostałych wyrobów', '{{course.commonSeconds}} s'],
               [
-                '[[good:potion_heal_big|Mikstura Lecznicza]], [[good:crockery|Naczynia]]',
+                '[[good:potion_heal_big|Mikstura Lecznicza]], [[good:crockery|Naczynia]], [[good:armor_chain|Kolczuga]], [[good:armor_plate|Zbroja Płytowa]]',
                 '{{course.healSeconds}} s',
               ],
               [

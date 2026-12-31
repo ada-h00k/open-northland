@@ -328,7 +328,10 @@ export const EXPERIENCE: ArticleGroup = {
                 '{{course.shortSeconds}} s',
               ],
               ['Beruf mit den meisten anderen Produkten', '{{course.commonSeconds}} s'],
-              ['[[good:potion_heal_big|Heiltrank]], [[good:crockery|Geschirr]]', '{{course.healSeconds}} s'],
+              [
+                '[[good:potion_heal_big|Heiltrank]], [[good:crockery|Geschirr]], [[good:armor_chain|Kettenhemd]], [[good:armor_plate|Plattenrüstung]]',
+                '{{course.healSeconds}} s',
+              ],
               [
                 '[[good:handcart|Handkarren]], [[good:crossbow|Armbrust]], Amulette',
                 '{{course.handcartSeconds}} s',

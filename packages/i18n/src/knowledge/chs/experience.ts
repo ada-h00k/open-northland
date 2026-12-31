@@ -302,7 +302,10 @@ export const EXPERIENCE: ArticleGroup = {
                 '{{course.shortSeconds}}秒',
               ],
               ['职业加大多数其他产品', '{{course.commonSeconds}}秒'],
-              ['[[good:potion_heal_big|治疗药水]]、[[good:crockery|陶器]]', '{{course.healSeconds}}秒'],
+              [
+                '[[good:potion_heal_big|治疗药水]]、[[good:crockery|陶器]]、[[good:armor_chain|锁甲]]、[[good:armor_plate|板甲]]',
+                '{{course.healSeconds}}秒',
+              ],
               ['[[good:handcart|手推车]]、[[good:crossbow|弩]]、护身符', '{{course.handcartSeconds}}秒'],
               ['[[good:oxcart|牛车]]、[[good:caravan|骆驼商队]]', '{{course.oxcartSeconds}}秒'],
               [

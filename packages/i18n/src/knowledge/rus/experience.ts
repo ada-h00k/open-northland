@@ -323,7 +323,7 @@ export const EXPERIENCE: ArticleGroup = {
               ],
               ['профессия с большинством остальных изделий', '{{course.commonSeconds}} с'],
               [
-                '[[good:potion_heal_big|Целебное Зелье]], [[good:crockery|Посуда]]',
+                '[[good:potion_heal_big|Целебное Зелье]], [[good:crockery|Посуда]], [[good:armor_chain|Кольчуга]], [[good:armor_plate|Пластинчатые доспехи]]',
                 '{{course.healSeconds}} с',
               ],
               [

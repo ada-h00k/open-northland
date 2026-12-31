@@ -323,7 +323,7 @@ export const EXPERIENCE: ArticleGroup = {
               ],
               ['profession with most other products', '{{course.commonSeconds}} s'],
               [
-                '[[good:potion_heal_big|Healing Potion]], [[good:crockery|Crockery]]',
+                '[[good:potion_heal_big|Healing Potion]], [[good:crockery|Crockery]], [[good:armor_chain|Chain Mail]], [[good:armor_plate|Plate Armour]]',
                 '{{course.healSeconds}} s',
               ],
               [
