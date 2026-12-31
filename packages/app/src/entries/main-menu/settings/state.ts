@@ -1,7 +1,7 @@
 import { replaceEntryUrl } from '@open-northland/client-shell/page/navigation-guard';
 import {
   type MenuSettings,
-  persistSettings,
+  patchStoredSettings,
   readStoredSettings,
 } from '@open-northland/client-shell/settings/store';
 import { installOriginalTribeNames } from '@open-northland/content/gui/original-names';
@@ -34,9 +34,7 @@ export function carriedSettingParams(settings: MenuSettings): readonly CarriedSe
   ];
 }
 
-/** What localStorage holds: only the user's own choices, never URL-adopted overrides. */
-let persisted: MenuSettings | null = null;
-/** The session's effective settings: `persisted` plus any explicit URL overrides. */
+/** The session's effective settings: the store plus any explicit URL overrides. */
 let current: MenuSettings | null = null;
 /** Live consumers of the settings the menu writes, such as the menu's own music. */
 const listeners = new Set<(settings: MenuSettings) => void>();
@@ -48,27 +46,21 @@ export function onSettingsChange(listener: (settings: MenuSettings) => void, sig
   signal.addEventListener('abort', () => listeners.delete(listener));
 }
 
-function persistedSettings(): MenuSettings {
-  persisted ??= readStoredSettings();
-  return persisted;
-}
-
 export function menuSettings(): MenuSettings {
-  current ??= persistedSettings();
+  current ??= readStoredSettings();
   return current;
 }
 
 /**
  * The store advances by the patch alone, so a shared link's URL overrides never leak into the stored
- * defaults. A new language's original tribe names are installed before the listeners hear of it and the
+ * defaults, and what other screens wrote there meanwhile stays. A new language's original tribe names are installed before the listeners hear of it and the
  * update resolves, so whatever re-renders on it shows them. A language change made during that install
  * takes over the notice: the earlier update resolves without notifying.
  */
 export async function updateSettings(patch: Partial<MenuSettings>): Promise<MenuSettings> {
   const next = { ...menuSettings(), ...patch };
   current = next;
-  persisted = { ...persistedSettings(), ...patch };
-  persistSettings(persisted);
+  patchStoredSettings(patch);
   syncCarriedParams(patch, next);
   if (patch.language !== undefined) {
     setActiveLocale(next.language);
@@ -112,8 +104,7 @@ export function adoptSettings(
  * store. Mutates `params` in place. Resolves once the adopted language's original tribe names are in.
  */
 export function adoptStoredSettings(params: URLSearchParams): Promise<void> {
-  persisted = readStoredSettings();
-  const { session, adopted } = adoptSettings(persistedSettings(), params);
+  const { session, adopted } = adoptSettings(readStoredSettings(), params);
   const url = new URL(window.location.href);
   for (const { param, value } of adopted) url.searchParams.set(param, value);
   replaceEntryUrl(url);

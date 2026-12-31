@@ -3,7 +3,7 @@ import { RANKED_COUNTDOWN_MS } from '@open-northland/net-protocol';
 import { secondsUntil } from '../../hud/ranked/hold.js';
 
 /** What holds a training match up. */
-export type TrainingHold =
+type TrainingHold =
   | { readonly kind: 'countdown'; readonly cause: 'start' | 'resume'; readonly seconds: number }
   | { readonly kind: 'paused' };
 

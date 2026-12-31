@@ -133,6 +133,12 @@ describe('the start of training', () => {
     });
   });
 
+  it('keeps the speed chosen from one the menu still carries', () => {
+    const slow = { ...termsOn(), speeds: [1] };
+    const entry = trainingStartEntry(VALLEY, slow, choice, own, 7);
+    expect(new URLSearchParams(targetSearch(entry, new URLSearchParams('speed=3'))).get('speed')).toBe('1');
+  });
+
   it('can put the player on every place of the pairs', () => {
     const places = [0, 1, 2, 3].map((at) => started((count) => at % count).localSeat);
     expect([...places].sort()).toEqual([0, 1, 2, 3]);

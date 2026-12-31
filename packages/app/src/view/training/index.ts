@@ -3,7 +3,7 @@ import { messages } from '@open-northland/i18n';
 import { createCentreNotice } from '../../hud/dom/centre-notice.js';
 import { type BannerContent, createRankedBanner } from '../../hud/dom/ranked/banner.js';
 import { mountStartCard, type StartCardContent } from '../../hud/dom/ranked/start-card.js';
-import { orderRefusal } from '../../hud/ranked/order-refusal.js';
+import { orderRefusal, RANKED_NOTICE_MS } from '../../hud/ranked/order-refusal.js';
 import {
   type GameSpeedControl,
   type GameSpeedStateSpec,
@@ -12,9 +12,6 @@ import {
 } from '../../hud/tool-panel/game-speed.js';
 import type { SpeedChange } from '../../hud/tool-panel/speed-control.js';
 import type { TrainingClock } from './clock.js';
-
-/** How long a short notice stands in the middle of the screen. */
-const NOTICE_MS = 3500;
 
 /** A training match, as the running game plays it. */
 export interface TrainingSource {
@@ -51,7 +48,7 @@ export function mountTraining(
   const { pause, training } = messages().rankedGame;
   const card = mountStartCard();
   const banner = createRankedBanner(deps.plane);
-  const notice = createCentreNotice(deps.plane, NOTICE_MS);
+  const notice = createCentreNotice(deps.plane, RANKED_NOTICE_MS);
   const tellRefusal = orderRefusal(notice, () => performance.now());
   const paused: BannerContent = {
     key: 'paused',

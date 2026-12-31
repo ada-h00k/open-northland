@@ -8,6 +8,7 @@ import { TINY_FINGERPRINT } from '../../../../../content/test/support/catalog-ma
 import { lobbyScreen } from '../../../../src/entries/main-menu/lobby/index.js';
 import { initialLobbyMemory, type LobbyMemory } from '../../../../src/entries/main-menu/lobby/model.js';
 import type { MountedScreen } from '../../../../src/entries/main-menu/model.js';
+import { menuSettings, updateSettings } from '../../../../src/entries/main-menu/settings/state.js';
 
 const VIKING = 1;
 const slot = (player: number, claimable: boolean): MapsIndexPlayerSlot => ({
@@ -196,6 +197,18 @@ describe('the single-player lobby', () => {
       expect(document.querySelector('.main-menu__lobby-picker')).not.toBeNull();
       kind('Trening rankingowy').click();
       expect(document.querySelector('.main-menu__lobby-picker')).toBeNull();
+    });
+
+    it('plays the nation picked, whatever setting the menu writes after it', async () => {
+      menuSettings();
+      const { kind, started, q } = lobby(base, initialLobbyMemory(), SETTINGS);
+      kind('Trening rankingowy').click();
+      const own = document.querySelector('.main-menu__training-side');
+      own?.querySelectorAll<HTMLElement>('.network-nations__nation')[1]?.click();
+      await updateSettings({ missionBookLanguage: 'pol' });
+      const training = started();
+      expect(training.get('tribes')).toContain(`${training.get('player')}:2`);
+      expect(q('.network-nations__nation input:checked').closest('label')?.textContent).toContain('Frank');
     });
 
     it('offers training on its map alone, not on another mode of it', () => {

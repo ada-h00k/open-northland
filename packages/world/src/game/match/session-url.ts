@@ -194,7 +194,9 @@ export function sessionSearch(
   if (session.duel === true) params.set(DUEL_PARAM, DUEL_ON);
   writeSessionRuleParams(params, session.rules);
   writeMapOptionsParam(params, session.options);
-  if (session.speed !== DEFAULT_SESSION_SPEED) params.set('speed', String(session.speed));
+  // A duel's speed is one of its rules, which a speed carried in the menu's address must not replace.
+  if (session.duel === true || session.speed !== DEFAULT_SESSION_SPEED)
+    params.set('speed', String(session.speed));
   return params;
 }
 

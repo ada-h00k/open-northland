@@ -1,6 +1,9 @@
 import { messages } from '@open-northland/i18n';
 import type { CentreNotice } from '../dom/centre-notice.js';
 
+/** How long a short notice of a ranked or training match stands in the middle of the screen. */
+export const RANKED_NOTICE_MS = 3500;
+
 /** A refused order says why at most this often. */
 const REFUSAL_EVERY_MS = 4000;
 
