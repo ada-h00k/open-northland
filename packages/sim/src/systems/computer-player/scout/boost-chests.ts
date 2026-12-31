@@ -22,6 +22,7 @@ import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { anyNeedPressing } from '../../settlers/drives/needs.js';
+import { playerSawNode } from '../../vision/gates.js';
 import { type ChestBoost, chestBoostsOf } from '../knowledge/map-intent/index.js';
 import { militaryDeadlineTick } from '../military/deadline.js';
 import { scoutDanger } from './danger.js';
@@ -59,12 +60,19 @@ function watches(boost: ChestBoost, at: HalfCellNode): boolean {
   return hexDistance(at, boost.watch.point) <= boost.watch.range;
 }
 
-/** The closed wooden chest standing where `boost`'s mission looks, the lowest id; null once it is opened. */
-function watchedChest(world: World, boost: ChestBoost): Pick<BoostErrand, 'chest' | 'at'> | null {
+/** The closed wooden chest `player` saw standing where `boost`'s mission looks, the lowest id; null once it is
+ *  opened and until the seat's own sight has reached it, as for any other chest (`chests.ts`). */
+function watchedChest(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  boost: ChestBoost,
+): Pick<BoostErrand, 'chest' | 'at'> | null {
   for (const chest of world.canonicalQuery(Chest, Position)) {
     if (world.get(chest, Chest).kind !== 'wooden') continue;
     const at = anchorNodeOf(world, chest);
-    if (at !== null && watches(boost, at)) return { chest, at };
+    if (at !== null && watches(boost, at) && playerSawNode(ctx.fog, player, at.hx, at.hy))
+      return { chest, at };
   }
   return null;
 }
@@ -187,7 +195,7 @@ export function boostErrandOf(world: World, ctx: SystemContext, player: number):
   for (const boost of boostsOf(world, ctx, player)) {
     const side = sideOf(world, player, boost);
     if (openerOf(world, terrain, side, boost) !== player) continue;
-    const found = watchedChest(world, boost);
+    const found = watchedChest(world, ctx, player, boost);
     const moment = found === null ? 'far' : momentOf(world, ctx, side, boost);
     if (found === null || moment === 'far') continue;
     if (scoutDanger(world, ctx, player).covers(found.at.hx, found.at.hy)) continue;

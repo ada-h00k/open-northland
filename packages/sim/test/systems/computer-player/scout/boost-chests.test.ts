@@ -5,6 +5,7 @@ import {
   ComputerOperations,
   Engagement,
   engagementRecord,
+  FOG_MODE,
   type HoldOperation,
   NeedOrder,
   Settler,
@@ -23,6 +24,8 @@ import {
   type MissionScript,
   SUCCESSFUL_IF,
 } from '../../../../src/systems/missions/index.js';
+import { cellOfNode } from '../../../../src/systems/vision/gates.js';
+import type { FogState } from '../../../../src/systems/vision/state.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
@@ -52,6 +55,7 @@ const BIG_BAND = 20;
 const SMALL_BAND = 5;
 /** Out of the scout's home ground, on the chest's far side. */
 const FAR_NODES = 40;
+const SIGHT_CELLS = 2;
 /** Any authored chest type: the errand never reads what is inside. */
 const CHEST_CONTENTS = 20;
 
@@ -104,8 +108,8 @@ interface Boosted {
   readonly sim: Simulation;
   /** The order that opens the chest. */
   readonly open: PlayerCommand;
-  /** What the scout is ordered at the end of the peace. */
-  readonly orders: () => readonly PlayerCommand[];
+  /** What the scout is ordered at the end of the peace, under `fog` when given. */
+  readonly orders: (fog?: FogState) => readonly PlayerCommand[];
   /** Sends out a hold of `men` men in `state` of `seat`'s, the scout's own seat unless named; the man they all are. */
   readonly sendHold: (men: number, state: HoldOperation['state'], seat?: number) => Entity;
 }
@@ -137,7 +141,8 @@ function boosted(bit: number, seats: readonly number[] = [SEAT]): Boosted {
   return {
     sim,
     open: { kind: 'openChest', entity: ofJob(SCOUT), chest },
-    orders: () => scoutModule(DEFAULT_BUILD_ORDER).run(sim.world, ctx, SEAT),
+    orders: (fog) =>
+      scoutModule(DEFAULT_BUILD_ORDER).run(sim.world, fog === undefined ? ctx : { ...ctx, fog }, SEAT),
     sendHold: (men, state, seat = SEAT) => {
       const carrier = aiControlEntity(sim.world, seat);
       if (carrier === null) throw new Error('setup: the seat has no computer player');
@@ -176,6 +181,18 @@ describe('a chest the map boosts a seat by', () => {
     expect(orders()).not.toContainEqual(open);
     sendHold(BIG_BAND, 'moving');
     expect(orders()).toEqual([open]);
+  });
+
+  it('is nothing the seat acts on before its own sight has reached it', () => {
+    const { sim, orders, sendHold, open } = boosted(MISSION_BEHAVIOUR.WALKS_FAST);
+    const { fog } = sim;
+    if (fog === undefined) throw new Error('setup: a mapped sim has fog');
+    fog.activeMode = FOG_MODE.CLASSIC_FOG_OF_WAR;
+    sendHold(BIG_BAND, 'moving');
+    expect(orders(fog)).not.toContainEqual(open);
+    const { cx, cy } = cellOfNode(CHEST.hx, CHEST.hy);
+    fog.stampSight(SEAT, cx, cy, SIGHT_CELLS);
+    expect(orders(fog)).toContainEqual(open);
   });
 
   it('is opened for its needs once the band in the area fights hungry', () => {

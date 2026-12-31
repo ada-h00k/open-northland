@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   aiControlEntity,
   Building,
+  COMPUTER_DIFFICULTIES,
+  type ComputerDifficulty,
   ComputerIntel,
   ComputerOperations,
   ComputerStrategy,
@@ -62,8 +64,9 @@ const DEPOSIT_AMOUNT = 5;
 /** The seat's own deposits outlast the run: the assistant's flag follow, on for a computer seat, re-plants a
  *  worked-out flag by the whole map's resources, which is not the seat's decision under test. */
 const SEAT_DEPOSIT_AMOUNT = 50;
-/** Enough decisions for several workforce, scout, intel and posture beats. */
-const DECISIONS = 12;
+/** Enough decisions for several workforce, scout, intel and posture beats, and for an easy seat to be past the wait
+ *  before its first site. */
+const DECISIONS = 20;
 const RUN_TICKS = DECISIONS * COMPUTER_DECISION_INTERVAL_TICKS;
 
 interface Run {
@@ -76,10 +79,10 @@ interface Run {
 
 /** A computer seat with a settlement, a barracks and fighters, and another seat's start headquarters,
  *  stepped once so the map brief has scanned the start. */
-function startWorld(fogMode: number): Simulation {
+function startWorld(fogMode: number, difficulty: ComputerDifficulty): Simulation {
   const sim = new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(MAP_W, MAP_H) });
   sim.enqueueSetup({ kind: 'setFogMode', mode: fogMode });
-  makeAiSeat(sim, SEAT);
+  makeAiSeat(sim, SEAT, undefined, difficulty);
   placeHq(sim);
   sim.enqueueSetup({
     kind: 'placeBuilding',
@@ -179,9 +182,9 @@ function run(sim: Simulation, unseen: readonly Entity[] = []): Run {
 /** The same start run as is (`plain`) and with the other seat's later world added around `at`
  *  (`varied`). `plain` burns as many ids on bare entities and takes over `varied`'s RNG stream, so the
  *  seat's own later entities and rolls match in both and only what it may learn differs. */
-function twins(fogMode: number, at: { x: number; y: number }) {
-  const plain = startWorld(fogMode);
-  const varied = startWorld(fogMode);
+function twins(fogMode: number, at: { x: number; y: number }, difficulty: ComputerDifficulty = 'hard') {
+  const plain = startWorld(fogMode, difficulty);
+  const varied = startWorld(fogMode, difficulty);
   const later = addLaterWorld(varied, at);
   const rolls = plain.rng.getState();
   const ids = plain.world.nextEntityId;
@@ -200,25 +203,32 @@ const HIDING_MODES = [
   ['recon', FOG_MODE.RECON],
 ] as const;
 
+const HIDDEN_FROM = HIDING_MODES.flatMap(([name, mode]) =>
+  COMPUTER_DIFFICULTIES.map((difficulty) => [name, difficulty, mode] as const),
+);
+
 describe('a computer seat under fog knows only what it sees', () => {
-  it.each(HIDING_MODES)('decides the same whatever the other seat does out of its sight (%s)', (_, mode) => {
-    const { plain, varied, later } = twins(mode, FAR);
-    const deposit = later.find((e) => varied.world.has(e, Resource));
-    if (deposit === undefined) throw new Error('setup: no later deposit');
-    const ctx = { ...ctxOf(varied, varied.tick), ...(varied.fog ? { fog: varied.fog } : {}) };
-    expect(knownResourceTest(varied.world, ctx, SEAT)?.(deposit)).toBe(false);
-    const expected = run(plain);
-    const actual = run(varied, later);
-    // The later world stayed out of reach: it drew no shared roll and caused no extra entity.
-    expect(varied.rng.getState()).toBe(plain.rng.getState());
-    expect(varied.world.nextEntityId).toBe(plain.world.nextEntityId);
-    const sources = new Set(expected.commands.map((c) => (c as { source: string }).source));
-    expect([...sources]).toEqual(
-      expect.arrayContaining(['collectResources', 'houseBuild', 'guideBuild', 'military']),
-    );
-    expect(actual.commands).toEqual(expected.commands);
-    expect(actual.memory).toEqual(expected.memory);
-  });
+  it.each(HIDDEN_FROM)(
+    'decides the same whatever the other seat does out of its sight (%s, %s)',
+    (_, difficulty, mode) => {
+      const { plain, varied, later } = twins(mode, FAR, difficulty);
+      const deposit = later.find((e) => varied.world.has(e, Resource));
+      if (deposit === undefined) throw new Error('setup: no later deposit');
+      const ctx = { ...ctxOf(varied, varied.tick), ...(varied.fog ? { fog: varied.fog } : {}) };
+      expect(knownResourceTest(varied.world, ctx, SEAT)?.(deposit)).toBe(false);
+      const expected = run(plain);
+      const actual = run(varied, later);
+      // The later world stayed out of reach: it drew no shared roll and caused no extra entity.
+      expect(varied.rng.getState()).toBe(plain.rng.getState());
+      expect(varied.world.nextEntityId).toBe(plain.world.nextEntityId);
+      const sources = new Set(expected.commands.map((c) => (c as { source: string }).source));
+      expect([...sources]).toEqual(
+        expect.arrayContaining(['collectResources', 'houseBuild', 'guideBuild', 'military']),
+      );
+      expect(actual.commands).toEqual(expected.commands);
+      expect(actual.memory).toEqual(expected.memory);
+    },
+  );
 
   it('turns to defence once the same later world stands in its sight', () => {
     const { plain, varied } = twins(FOG_MODE.CLASSIC_FOG_OF_WAR, NEAR);
