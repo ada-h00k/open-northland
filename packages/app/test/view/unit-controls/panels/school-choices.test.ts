@@ -26,9 +26,9 @@ it('treats the pupil trade and its learned courses as known, not other trades or
       SettlerProgress: { learned: { job: [9], good: [42] } },
     },
   };
-  expect(knowsCourse(content, learner, { target: 'job', typeId: 13, label: 'Kowal' })).toBe(true);
-  expect(knowsCourse(content, learner, { target: 'job', typeId: 9, label: 'Cieśla' })).toBe(true);
-  expect(knowsCourse(content, learner, { target: 'good', typeId: 42, label: 'Długi miecz' })).toBe(true);
-  expect(knowsCourse(content, learner, { target: 'job', typeId: 11, label: 'Garncarz' })).toBe(false);
-  expect(knowsCourse(content, learner, { target: 'good', typeId: 13, label: 'Kolczuga' })).toBe(false);
+  expect(knowsCourse(content, learner, { target: 'job', typeId: 13, label: 'Kowal' }, 1)).toBe(true);
+  expect(knowsCourse(content, learner, { target: 'job', typeId: 9, label: 'Cieśla' }, 1)).toBe(true);
+  expect(knowsCourse(content, learner, { target: 'good', typeId: 42, label: 'Długi miecz' }, 1)).toBe(true);
+  expect(knowsCourse(content, learner, { target: 'job', typeId: 11, label: 'Garncarz' }, 1)).toBe(false);
+  expect(knowsCourse(content, learner, { target: 'good', typeId: 13, label: 'Kolczuga' }, 1)).toBe(false);
 });

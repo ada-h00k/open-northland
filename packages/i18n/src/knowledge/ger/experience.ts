@@ -290,6 +290,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Geht ein Schüler essen oder schlafen, behält er seinen Fortschritt. Wer vom Kurs abberufen wird, verliert ihn.',
             'Ein Schüler, der zur Schule im Bau geschickt wird, trägt Material hin und wartet, bis sie fertig ist.',
             'Ein abgeschlossener Kurs bleibt für immer, auch nach einem Berufswechsel.',
+            'Ein Kurs zählt für Voraussetzungen so, als hätte der Schüler sich den ganzen Weg zu diesem Beruf oder dieser Ware erarbeitet, und öffnet damit auch alles, was dieselbe Arbeit öffnet. Nach dem Kurs für die [[good:armor_plate|Plattenrüstung]] fertigt ein Schmied alle seine Waren, nach dem für das [[good:sword_long|Langschwert]] nur, was höchstens so viel Arbeit verlangt. Der Erfahrungsprozentsatz steigt durch einen Kurs nicht.',
           ],
         },
         {

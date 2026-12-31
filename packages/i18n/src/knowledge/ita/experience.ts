@@ -290,6 +290,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Un allievo che esce per mangiare o dormire conserva i progressi. Se lo ritiri dal corso, li perde.',
             'Un allievo mandato a una scuola in costruzione porta i materiali e aspetta che sia finita.',
             'Un corso finito è permanente, anche dopo un cambio di professione.',
+            "Per i requisiti un corso conta come se l'allievo avesse fatto col lavoro tutta la strada fino a quella professione o merce, quindi apre anche tutto ciò che apre lo stesso lavoro. Dopo il corso per l'[[good:armor_plate|Armatura di piastre]] un Fabbro produce tutte le sue merci, dopo quello per la [[good:sword_long|Spada lunga]] solo quelle che non chiedono più lavoro. La percentuale di esperienza non sale con un corso.",
           ],
         },
         {

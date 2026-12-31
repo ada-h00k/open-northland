@@ -1,4 +1,4 @@
-import type { ContentSet, JobRequirement, JobRequirementTarget } from '@open-northland/data';
+import type { ContentSet, JobRequirement, JobRequirementTarget, TribeType } from '@open-northland/data';
 import { learningSlowdownFactor, professionProgressionEnabled } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { World } from '../../ecs/world.js';
@@ -51,13 +51,22 @@ export function settlerMeetsNeed(
   if (!professionProgressionEnabled(world)) return true;
   const tribeType = contentIndex(ctx.content).tribes.get(tribe);
   if (tribeType === undefined) return true;
-  const rows = needRowsOf(tribeType.jobRequirements)[target].get(targetId);
-  if (rows === undefined) return true;
   const slowdown = learningSlowdownFactor(world);
-  for (const req of rows) {
+  for (const req of needRowsFor(tribeType, target, targetId)) {
     if (!experienceRequirementMet(ctx, experience, req, slowdown)) return false;
   }
   return true;
+}
+
+const NO_ROWS: readonly JobRequirement[] = [];
+
+/** `tribe`'s `needfor*` rows gating `(target, targetId)`, in content order. */
+export function needRowsFor(
+  tribe: Pick<TribeType, 'jobRequirements'>,
+  target: JobRequirementTarget,
+  targetId: number,
+): readonly JobRequirement[] {
+  return needRowsOf(tribe.jobRequirements)[target].get(targetId) ?? NO_ROWS;
 }
 
 /**

@@ -14,9 +14,11 @@ import {
 import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import {
   buildingTypeOf,
+  customRulesIn,
   ownerPlayerOf,
   playedJobType,
   type SnapshotEntity,
+  settlerExperienceOf,
   settlerJobType,
   settlerLearnedOf,
   settlerTribeOf,
@@ -103,15 +105,22 @@ export function schoolGroups(content: ContentSet, tribeId: number): SchoolGroup[
     .sort((a, b) => compare(a.label, b.label) || a.jobType - b.jobType);
 }
 
-/** The sim's `learn` rule on a snapshot learner: the job it is played as counts as known. */
-export function knowsCourse(content: ContentSet, learner: SnapshotEntity, course: SchoolCourse): boolean {
-  const tribeId = settlerTribeOf(learner);
-  if (tribeId === undefined) return false;
+/** The sim's `learn` rule on a snapshot learner: the job it is played as counts as known. `slowdown` is the
+ *  match's learning slowdown. */
+export function knowsCourse(
+  content: ContentSet,
+  learner: SnapshotEntity,
+  course: SchoolCourse,
+  slowdown: number,
+): boolean {
+  const tribe = settlerTribeOf(learner);
+  if (tribe === undefined) return false;
   return systems.knowsCourse(
     content,
-    tribeId,
     {
+      tribe,
       jobType: playedJobType(content, learner) ?? null,
+      experience: settlerExperienceOf(learner.components),
       learned: {
         job: settlerLearnedOf(learner.components, 'job'),
         good: settlerLearnedOf(learner.components, 'good'),
@@ -119,6 +128,7 @@ export function knowsCourse(content: ContentSet, learner: SnapshotEntity, course
     },
     course.target,
     course.typeId,
+    slowdown,
   );
 }
 
@@ -232,10 +242,11 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
   const choose = (course: SchoolCourse): void => {
     if (reasons.get(courseKey(course)) !== undefined) return;
     const state = snapshot();
+    const slowdown = customRulesIn(state).learningSlowdownFactor;
     const commands: UnitSelectionCommand[] = [];
     for (const entity of students) {
       const learner = entityById(state, entity);
-      if (learner === undefined || knowsCourse(content, learner, course)) continue;
+      if (learner === undefined || knowsCourse(content, learner, course, slowdown)) continue;
       commands.push({
         kind: 'learn',
         entity: entity as Entity,
@@ -295,11 +306,12 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
         status === undefined || status(course.target, course.typeId, tribeId, player)?.enabled === true,
     );
     reasons = new Map();
+    const slowdown = customRulesIn(state).learningSlowdownFactor;
     for (const group of choices)
       for (const course of group.courses) {
         // A full school takes the rest into its queue, so seats never close a course.
         const learning = learners.some(
-          (learner) => learner !== undefined && !knowsCourse(content, learner, course),
+          (learner) => learner !== undefined && !knowsCourse(content, learner, course, slowdown),
         );
         const reason = invalid ? copy.schoolUnavailable : learning ? undefined : copy.schoolLearned;
         reasons.set(courseKey(course), reason);

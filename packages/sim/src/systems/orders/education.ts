@@ -14,9 +14,11 @@ import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import {
+  experienceRequirementMet,
   goodEnabled,
   jobEnabled,
   type NeedSubject,
+  needRowsFor,
   PRACTICE_COURSE_TICKS,
   practiceRefusal,
   typeAllowed,
@@ -130,8 +132,9 @@ export function learn(world: World, ctx: SystemContext, command: Extract<Command
   )
     return;
   const settler = settlerIdentity(world, ctx.content, entity);
-  const known = { jobType: settler.jobType, learned: world.get(entity, SettlerProgress).learned };
-  if (knowsCourse(ctx.content, settler.tribe, known, target, typeId)) return;
+  const { learned, experience } = world.get(entity, SettlerProgress);
+  const known = { tribe: settler.tribe, jobType: settler.jobType, learned, experience };
+  if (knowsCourse(ctx.content, known, target, typeId, learningSlowdownFactor(world))) return;
   const owner = ownerOf(world, entity);
   if (!(target === 'job' ? jobEnabled : goodEnabled)(world, ctx, owner, settler.tribe, typeId)) return;
   const points = schoolCoursePoints(ctx.content, settler.tribe, target, typeId, settler.jobType);
@@ -196,21 +199,30 @@ export function practiseTrade(
 
 /**
  * Whether a settler already holds a course, so a lesson in it would buy nothing: a trade it learned or
- * practises now, a good it learned, or a good without a lesson of its own whose trade it holds.
+ * practises now or whose works it has done, a good it learned, or a good of a trade it holds that has no lesson
+ * of its own or whose works it has done. `slowdown` is the match's learning slowdown.
  */
 export function knowsCourse(
   content: ContentSet,
-  tribeId: number,
-  settler: Pick<NeedSubject, 'learned'> & { readonly jobType: number | null },
+  settler: Omit<NeedSubject, 'owner'>,
   target: 'job' | 'good',
   typeId: number,
+  slowdown: number,
 ): boolean {
+  const { tribe, jobType, learned, experience } = settler;
+  const worksDone = (kind: 'job' | 'good', id: number): boolean => {
+    const tribeType = contentIndex(content).tribes.get(tribe);
+    const rows = tribeType === undefined ? [] : needRowsFor(tribeType, kind, id);
+    return (
+      rows.length > 0 && rows.every((row) => experienceRequirementMet({ content }, experience, row, slowdown))
+    );
+  };
   const holdsJob = (job: number): boolean =>
-    settler.jobType === job || settler.learned?.job.includes(job) === true;
+    jobType === job || learned?.job.includes(job) === true || worksDone('job', job);
   if (target === 'job') return holdsJob(typeId);
-  if (settler.learned?.good.includes(typeId) === true) return true;
-  if (trainPoints(content, tribeId, 'good', typeId) !== undefined) return false;
-  const job = schoolMethodJob(content, tribeId, typeId, settler.jobType);
+  if (learned?.good.includes(typeId) === true) return true;
+  if (trainPoints(content, tribe, 'good', typeId) !== undefined && !worksDone('good', typeId)) return false;
+  const job = schoolMethodJob(content, tribe, typeId, jobType);
   return job !== undefined && holdsJob(job);
 }
 

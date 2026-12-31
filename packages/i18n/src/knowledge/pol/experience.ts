@@ -284,6 +284,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Uczeń, który wyjdzie jeść albo spać, nie traci postępu. Odwołanie z kursu go kasuje.',
             'Uczeń wysłany do Szkoły w budowie donosi materiał i czeka, aż budowa się skończy.',
             'Ukończony kurs zostaje na stałe, także po zmianie zawodu.',
+            'Kurs liczy się do wymogów tak, jakby uczeń sam przepracował całą drogę do tego zawodu lub wyrobu, więc otwiera też wszystko, co otwiera ta sama praca. Po kursie na [[good:armor_plate|Zbroję Płytową]] Kowal zrobi każdy swój wyrób, a po kursie na [[good:sword_long|Długi Miecz]] tylko to, co wymaga najwyżej tyle samo pracy. Procent doświadczenia od kursu nie rośnie.',
           ],
         },
         {

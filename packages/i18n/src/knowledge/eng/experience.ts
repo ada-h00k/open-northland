@@ -284,6 +284,7 @@ export const EXPERIENCE: ArticleGroup = {
             'A pupil who leaves to eat or sleep keeps his progress. Calling him off the course wipes it.',
             'A pupil sent to a School under construction brings materials and waits until it is built.',
             'A finished course is permanent, even after a change of profession.',
+            'A course counts toward requirements as if the pupil had worked his whole way to that profession or good, so it also opens all that the same work opens. After a course in [[good:armor_plate|Plate Armour]] a Blacksmith makes all his goods, after one in the [[good:sword_long|Longsword]] only what takes no more work than that. The experience percent does not rise from a course.',
           ],
         },
         {

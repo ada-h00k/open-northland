@@ -21,6 +21,10 @@ const ORE_POINTS = 10;
 const GET_TRAINING = 29;
 const CLIP_TICKS = 28;
 const TRAINING_EXPERIENCE_TYPE = 77;
+const NO_SLOWDOWN = 1;
+const SHIP_WORKS = 30;
+/** A counter no track record backs, so its points are works. */
+const UNTRACKED_COUNTER = 98;
 
 function content() {
   const base = testContent();
@@ -97,15 +101,43 @@ it('ends a course on the repetition after its points are earned', () => {
 
 it('counts a good without a lesson as known with its trade, and a taught good only once learned', () => {
   const c = content();
-  const carpenter = { jobType: CARPENTER, learned: { job: [], good: [] } };
-  expect(knowsCourse(c, TRIBE, carpenter, 'good', PLANK)).toBe(true);
-  expect(knowsCourse(c, TRIBE, carpenter, 'good', SHIP)).toBe(false);
-  expect(knowsCourse(c, TRIBE, { jobType: WOODCUTTER, learned: { job: [], good: [] } }, 'good', PLANK)).toBe(
-    false,
-  );
-  expect(
-    knowsCourse(c, TRIBE, { jobType: CARPENTER, learned: { job: [], good: [SHIP] } }, 'good', SHIP),
-  ).toBe(true);
+  const knows = (jobType: number, taught: readonly number[], good: number): boolean => {
+    const pupil = { tribe: TRIBE, jobType, learned: { job: [], good: taught }, experience: new Map() };
+    return knowsCourse(c, pupil, 'good', good, NO_SLOWDOWN);
+  };
+  expect(knows(CARPENTER, [], PLANK)).toBe(true);
+  expect(knows(CARPENTER, [], SHIP)).toBe(false);
+  expect(knows(WOODCUTTER, [], PLANK)).toBe(false);
+  expect(knows(CARPENTER, [SHIP], SHIP)).toBe(true);
+});
+
+it('counts a course as known once its works are done', () => {
+  const base = content();
+  const c = {
+    ...base,
+    tribes: base.tribes.map((tribe) => ({
+      ...tribe,
+      jobRequirements: [
+        ...tribe.jobRequirements,
+        {
+          target: 'good' as const,
+          targetId: SHIP,
+          requirement: 'need' as const,
+          amount: SHIP_WORKS,
+          experienceTypes: [UNTRACKED_COUNTER],
+        },
+      ],
+    })),
+  };
+  const carpenterWith = (works: number) => ({
+    tribe: TRIBE,
+    jobType: CARPENTER,
+    learned: undefined,
+    experience: new Map([[UNTRACKED_COUNTER, works]]),
+  });
+  expect(knowsCourse(c, carpenterWith(SHIP_WORKS), 'good', SHIP, NO_SLOWDOWN)).toBe(true);
+  expect(knowsCourse(c, carpenterWith(SHIP_WORKS - 1), 'good', SHIP, NO_SLOWDOWN)).toBe(false);
+  expect(knowsCourse(c, carpenterWith(SHIP_WORKS), 'good', SHIP, 2 * NO_SLOWDOWN)).toBe(false);
 });
 
 it('teaches the breeder his trade alone where one feeding breeds every species', () => {

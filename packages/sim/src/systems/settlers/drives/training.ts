@@ -1,4 +1,4 @@
-import { type ContentSet, LEARNED_GOOD_INCLUDES, MISSION_BEHAVIOUR } from '@open-northland/data';
+import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   AssistantRecruit,
   assistantPractisesTrades,
@@ -22,7 +22,6 @@ import {
   TrainingOrder,
   UnderConstruction,
 } from '../../../components/index.js';
-import { contentIndex } from '../../../core/content-index.js';
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { postGraduate } from '../../assistant/graduates.js';
@@ -39,6 +38,7 @@ import { keepingOrderQueue } from '../../orders/guards.js';
 import { takeRallyPost } from '../../orders/rally-point.js';
 import { takeSeat } from '../../orders/training-seats.js';
 import { reidleAsJob } from '../../orders/work/index.js';
+import { creditCourseWorks } from '../../progression/course-works.js';
 import { bankPractice } from '../../progression/practice.js';
 import { typeAllowed } from '../../progression/unlocks.js';
 import { atomicDuration } from '../../readviews/animations.js';
@@ -67,18 +67,6 @@ import { loiterCell } from './spacing.js';
 
 /** A lesson that teaches a trade or a good, as opposed to practice. */
 type TradeLesson = DeepReadonly<Exclude<TrainingLesson, { kind: 'practice' }>>;
-
-/** The goods a school lesson in `good` teaches: the good and those {@link LEARNED_GOOD_INCLUDES} adds
- *  that the content defines. */
-function lessonGoods(content: ContentSet, good: number): number[] {
-  const goods = [good];
-  const slug = contentIndex(content).goods.get(good)?.id;
-  for (const included of (slug === undefined ? undefined : LEARNED_GOOD_INCLUDES.get(slug)) ?? []) {
-    const id = contentIndex(content).goodTypeBySlug.get(included);
-    if (id !== undefined) goods.push(id);
-  }
-  return goods;
-}
 
 /**
  * How long a recruit stays inside the barracks before it comes back out a soldier: one barracks term,
@@ -184,26 +172,28 @@ function settleEnlistment(plan: PlannerContext, barracks: Entity): void {
   });
 }
 
-/** Bank the finished school `lesson` and put the graduate into the trade it teaches. */
+/** Bank the finished school `lesson` with the works on the way to it, and put the graduate into the trade it
+ *  teaches. */
 function settleLesson(plan: PlannerContext, school: Entity, lesson: TradeLesson): void {
   const { world, ctx, terrain, entity: e, here, limit } = plan;
   const s = world.get(e, Settler);
   const progress = world.mut(e, SettlerProgress);
   progress.learned ??= { job: [], good: [] };
-  const taught = lesson.kind === 'good' ? lessonGoods(ctx.content, lesson.typeId) : [lesson.typeId];
-  learn(progress.learned[lesson.kind], taught);
+  learn(progress.learned[lesson.kind], lesson.typeId);
   noteSettlerProgress(world, e);
+  creditCourseWorks(world, ctx, e, lesson.kind, lesson.typeId);
   const job =
     lesson.kind === 'job' ? lesson.typeId : schoolMethodJob(ctx.content, s.tribe, lesson.typeId, s.jobType);
   if (job !== undefined) {
-    learn(progress.learned.job, [job]);
+    learn(progress.learned.job, job);
+    creditCourseWorks(world, ctx, e, 'job', job);
     if (s.jobType !== job) {
       world.remove(e, JobAssignment);
       keepingOrderQueue(world, e, () => reidleAsJob(world, ctx, e, job));
     }
     // A graduate without a workplace takes a free one if the assistant posts graduates, else waits by
     // the school.
-    const goods = lesson.kind === 'good' ? taught : [];
+    const goods = lesson.kind === 'good' ? [lesson.typeId] : [];
     if (!world.has(e, JobAssignment) && !postGraduate(world, ctx, terrain, e, here, limit, job, goods))
       world.add(e, GraduateWait, { school });
     // A gatherer taught a good (a collector's iron or gold) leaves school gathering only that good,
@@ -250,9 +240,9 @@ function stayToPractise(
   stepIn(world, e, house);
 }
 
-/** Add `ids` to the ascending list `known`, each once. */
-function learn(known: number[], ids: readonly number[]): void {
-  for (const id of ids) if (!known.includes(id)) known.push(id);
+/** Add `id` to the ascending list `known`, once. */
+function learn(known: number[], id: number): void {
+  if (!known.includes(id)) known.push(id);
   known.sort((a, b) => a - b);
 }
 
