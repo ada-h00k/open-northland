@@ -236,20 +236,23 @@ export function mountRankedRoom(deps: RankedRoomDeps): RoomScreen {
       watches,
       connected,
     });
-    nations.update({
-      pool: ranked.nationPool,
-      chosen: self?.nations ?? [],
-      settled: !open,
-      drawn: nationOf(first),
-      connected,
-    });
-    colors.update({
-      chosen: self?.color ?? null,
-      taken: session.opponent?.color ?? null,
-      settled: !open,
-      worn: wornBy(first),
-      connected,
-    });
+    // An observer has neither to choose, and the cards would ask for the ones it last chose.
+    if (self !== null) {
+      nations.update({
+        pool: ranked.nationPool,
+        chosen: self.nations ?? [],
+        settled: !open,
+        drawn: nationOf(first),
+        connected,
+      });
+      colors.update({
+        chosen: self.color,
+        taken: session.opponent?.color ?? null,
+        settled: !open,
+        worn: wornBy(first),
+        connected,
+      });
+    }
     rules.update({
       speeds: ranked.speeds,
       speed: room.settings.speed,

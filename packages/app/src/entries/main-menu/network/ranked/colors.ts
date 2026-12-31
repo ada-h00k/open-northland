@@ -55,8 +55,9 @@ export function colorCard(
     input.type = 'radio';
     input.name = group;
     input.addEventListener('change', () => {
+      const before = last === null ? null : own.over(last.chosen);
       memory.keep({ rankedColor: color });
-      ask();
+      ask(before);
     });
     const label = node('label', className);
     label.append(input);
@@ -77,13 +78,13 @@ export function colorCard(
   list.append(...swatches.map(({ label }) => label));
   root.append(head, list);
 
-  /** Asks for the colour last chosen, unless that is the side's already or the other one has it. */
-  function ask(): void {
+  /** Asks for the colour last chosen, unless the relay was already told so with `before` or the other side has
+   *  it. */
+  function ask(before: RankedColorChoice): void {
     if (last === null) return;
     const wanted = memory.read().rankedColor;
-    const { chosen, taken } = last;
-    if (wanted === null || wanted !== taken) {
-      const before = own.over(chosen);
+    if (wanted !== null && wanted === last.taken) own.refused();
+    else {
       own.make(wanted);
       if (wanted !== before) change(wanted);
     }
@@ -113,7 +114,8 @@ export function colorCard(
       const isLinked = view.connected && last?.connected !== true;
       last = view;
       own.seen(view.chosen, !view.settled);
-      if (isLinked && !view.settled) ask();
+      // A choice made as the last link broke may never have reached the relay.
+      if (isLinked && !view.settled) ask(view.chosen);
       else paint();
     },
     refused(): void {

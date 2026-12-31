@@ -348,6 +348,7 @@ describe('an open ranked room', () => {
     expect(worn.map(({ title }) => title)).toEqual([blue, red]);
     randomColor(element).click();
     expect(client.setColor).toHaveBeenLastCalledWith(null);
+    expect(randomColor(element).checked).toBe(true);
     show({}, [ASTRID, { ...BJORN, color: 1 }]);
     expect(worn[0]?.title).toBe(copy.colors.randomColor);
     expect(client.setColor).toHaveBeenCalledTimes(2);
@@ -363,6 +364,21 @@ describe('an open ranked room', () => {
     expect(taken.client.setColor).not.toHaveBeenCalled();
     expect(randomColor(taken.element).checked).toBe(true);
     expect(readStoredSettings().rankedColor).toBe(1);
+  });
+
+  it('asks again for a colour that was clicked as the link broke, unless the opponent took it since', () => {
+    const { element, offline, show, client } = mount();
+    const yellow = messages().animation.playerColors[2] ?? '';
+    show({});
+    colorInput(element, yellow).click();
+    offline();
+    show({});
+    expect(client.setColor.mock.calls).toEqual([[2], [2]]);
+    offline();
+    show({}, [ASTRID, { ...BJORN, color: 2 }]);
+    expect(client.setColor).toHaveBeenCalledTimes(2);
+    expect(randomColor(element).checked).toBe(true);
+    expect(colorInput(element, yellow).disabled).toBe(true);
   });
 
   it('goes back to the colour before when the relay refuses the one clicked', () => {
@@ -851,6 +867,7 @@ describe('the observers of a ranked room', () => {
   });
 
   it('see the room without a choice in it, wait for the players and leave without a question', () => {
+    patchStoredSettings({ rankedColor: 5, rankedStrikes: ['forest'] });
     const { element, show, screen, client } = mount();
     const asWatcher = { self: null, opponent: null };
     const players = [{ ...ASTRID, nick: 'Dag', name: 'Dag', account: 'account-dag' }, BJORN];
@@ -862,7 +879,7 @@ describe('the observers of a ranked room', () => {
     expect(visible(element, '.network-nations')).toEqual([]);
     expect(visible(element, '.network-bar__title ~ button, [role="switch"]')).toEqual([]);
     for (const each of visible(element, '.network-map button')) each.click();
-    expect(client.veto).not.toHaveBeenCalled();
+    for (const ask of [client.veto, client.setNations, client.setColor]) expect(ask).not.toHaveBeenCalled();
     expect(client.setRankedRules).not.toHaveBeenCalled();
     show({ observersAllowed: true, phase: 'playing' }, players, asWatcher, 3, 0, true, ['Astrid']);
     expect(screen.leavePrompt()).toBeNull();

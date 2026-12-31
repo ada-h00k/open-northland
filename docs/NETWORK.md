@@ -336,8 +336,8 @@ A player's `color` stands on everybody's view, null for a random one.
 | Message | Sender and phase | Effect |
 | --- | --- | --- |
 | `setNations { nations }` | Either, `open` | Replaces the player's nations, at least one of the pool, and withdraws their readiness. |
-| `setColor { color }` | Either, `open` | What the player wears, below `RANKED_COLOR_COUNT`, or null for a random colour. One the opponent chose is refused (`rankedColorTaken`). Nobody's readiness goes with it. |
 | `veto { maps }` | Either, `open` | The same for the struck maps, at most `vetoes` of them. A picked map leaves them without effect. |
+| `setColor { color }` | Either, `open` | What the player wears, below `RANKED_COLOR_COUNT`, or null for a random colour. One the opponent chose is refused (`rankedColorTaken`). Nobody's readiness goes with it. |
 | `setRankedRules { choice?, speed?, observersAllowed? }` | The creator, `open` | Changes what it names. Any change withdraws both players' readiness; only another map drops the reports. |
 | `setReady { ready, rulesRevision }` | Either, `open` | Needs an opponent and compatible reports. `rulesRevision` is that of the view the player saw; it goes up with every change that withdraws both players' readiness, and a click that crossed one is ignored. |
 | `rankedSetup { mapRevision, settings, seats }` | Both, `setup` | What the client read from the map (below). |
