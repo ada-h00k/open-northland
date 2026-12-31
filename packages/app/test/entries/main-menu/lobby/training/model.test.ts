@@ -6,11 +6,13 @@ import { rankedRules } from '@open-northland/net-protocol';
 import { mapSession } from '@open-northland/world/game/match/session-url';
 import { describe, expect, it } from 'vitest';
 import {
-  allowedChoice,
-  type Draw,
   initialTrainingChoice,
   type TrainingChoice,
+} from '../../../../../src/entries/main-menu/lobby/training/choice.js';
+import {
+  type Draw,
   type TrainingTerms,
+  trainingSpeed,
   trainingStartEntry,
   trainingTerms,
 } from '../../../../../src/entries/main-menu/lobby/training/model.js';
@@ -60,7 +62,6 @@ const SETTINGS: RankedSettings = {
     { map: 'inna', pairs: [[0, 1]] },
   ],
 };
-const NO_NATION = { rankedNation: null, rankedNationDraw: false };
 
 function termsOn(players: readonly MapsIndexPlayerSlot[] = VALLEY.players): TrainingTerms {
   const terms = trainingTerms({ ...VALLEY, players }, SETTINGS);
@@ -90,28 +91,11 @@ describe('the terms of training', () => {
   });
 });
 
-describe('the choice of training', () => {
-  it('starts with the nation of ranked games against a drawn one', () => {
-    const start = (kept: Parameters<typeof initialTrainingChoice>[1]) =>
-      initialTrainingChoice(termsOn(), kept);
-    expect(start(NO_NATION)).toMatchObject({ on: false, speed: 3, nation: VIKING, opponentNation: null });
-    expect(start({ rankedNation: FRANK, rankedNationDraw: false }).nation).toBe(FRANK);
-    expect(start({ rankedNation: FRANK, rankedNationDraw: true }).nation).toBeNull();
-  });
-
-  it('lets go of a speed and a nation the pool no longer has', () => {
-    const kept: TrainingChoice = {
-      on: true,
-      speed: 5,
-      nation: FRANK,
-      opponentNation: EGYPTIAN,
-      difficulty: 'easy',
-    };
-    expect(allowedChoice(kept, { ...termsOn(), nations: [VIKING, FRANK] })).toEqual({
-      ...kept,
-      speed: 3,
-      opponentNation: null,
-    });
+describe('the speed of training', () => {
+  it('is the first of the pool until chosen, and again once the pool lost the chosen one', () => {
+    const choice = initialTrainingChoice();
+    const played = [null, 2, 5].map((speed) => trainingSpeed({ ...choice, speed }, termsOn()));
+    expect(played).toEqual([3, 2, 3]);
   });
 });
 
@@ -119,14 +103,14 @@ describe('the start of training', () => {
   const choice: TrainingChoice = {
     on: true,
     speed: 2,
-    nation: FRANK,
-    opponentNation: null,
+    opponent: { rankedNation: null, rankedNationDraw: true, rankedNations: [VIKING, EGYPTIAN] },
     difficulty: 'medium',
   };
+  const own = { rankedNation: FRANK, rankedNationDraw: false, rankedNations: [] };
   /** Started from a menu that still carries the rules of the last game. */
   const started = (draw: Draw) => {
     const menu = new URLSearchParams('weathermode=off&daynight=off&needs=off&fog=recon');
-    const entry = trainingStartEntry(VALLEY, termsOn(), choice, 7, draw);
+    const entry = trainingStartEntry(VALLEY, termsOn(), choice, own, 7, draw);
     return mapSession(new URLSearchParams(targetSearch(entry, menu)), VALLEY.players);
   };
 

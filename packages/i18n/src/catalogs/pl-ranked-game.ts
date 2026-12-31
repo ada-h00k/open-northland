@@ -80,9 +80,9 @@ export const plRankedGame = {
   },
   training: {
     title: 'Trening rankingowy',
-    about: 'Gra z komputerem na zasadach gry rankingowej, bez punktów.',
-    opponent: 'Przeciwnik',
-    drawnNation: 'Losowa nacja',
+    about: '1 na 1 z komputerem',
+    ordinaryAbout: 'Własne miejsca i zasady',
+    opponentNation: 'Nacja komputera',
     places: 'Miejsca na mapie',
     placesDrawn: 'losowane przy starcie',
     countdown: 'Odliczanie',

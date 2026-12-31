@@ -57,7 +57,7 @@ import {
   slotDifficulty,
   type VacantMode,
 } from './roster-state.js';
-import type { TrainingChoice } from './training/model.js';
+import { initialTrainingChoice, type TrainingChoice } from './training/choice.js';
 
 export interface LobbyOptions {
   fog: LobbyFogModeName;
@@ -139,9 +139,8 @@ export function localLobbyOptions(params: URLSearchParams, mapTypes: readonly nu
 /** What the player set up in the lobbies of one visit to the menu, by the id of the map played: leaving a
  *  lobby keeps it for the way back in and for a start from the map list. */
 export interface LobbyMemory {
-  /** Ranked training, which every map of the pool opens on as it was last left; null until a lobby offered
-   *  it. */
-  training: TrainingChoice | null;
+  /** Ranked training, which every map of the pool opens on as it was last left. */
+  training: TrainingChoice;
   readonly rosters: Map<string, RosterState>;
   /** The rules, by the id of the map the lobby opened on: its modes share them. */
   readonly options: Map<string, LobbyOptions>;
@@ -157,7 +156,7 @@ export interface KeptMode {
 }
 
 export function initialLobbyMemory(): LobbyMemory {
-  return { training: null, rosters: new Map(), options: new Map(), modes: new Map() };
+  return { training: initialTrainingChoice(), rosters: new Map(), options: new Map(), modes: new Map() };
 }
 
 /** Whether `item` starts from the map list: a single-player map without modes, on the seat its lobby would

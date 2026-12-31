@@ -1,65 +1,70 @@
 import { segControl } from '@open-northland/client-shell/settings/controls';
-import { formatMessage, messages, tribeName } from '@open-northland/i18n';
+import { formatMessage, messages } from '@open-northland/i18n';
 import type { ComputerDifficulty } from '@open-northland/lockstep';
 import { RANKED_COUNTDOWN_MS } from '@open-northland/net-protocol';
 import { components } from '@open-northland/sim';
-import { dropdownControl } from '@open-northland/ui/parts/dropdown';
 import { node } from '../../dom.js';
-import type { NationChoice, TrainingChoice, TrainingTerms } from './model.js';
+import { wantedNations } from '../../network/ranked/kept-nations.js';
+import { type NationMemory, nationCard, STORED_NATIONS } from '../../network/ranked/nations.js';
+import type { TrainingChoice } from './choice.js';
+import { type TrainingTerms, trainingSpeed } from './model.js';
+import '../../network/network.css';
+import '../../network/ranked/ranked.css';
 
 const { COMPUTER_DIFFICULTIES } = components;
 const MS_PER_SECOND = 1000;
-/** The dropdown id of a nation drawn at the start. */
-const DRAWN = '';
-
-const nationId = (nation: NationChoice): string => (nation === null ? DRAWN : String(nation));
 
 export interface TrainingPanel {
-  readonly root: HTMLElement;
+  /** Who plays whom, in the place of an ordinary game's seats. */
+  readonly seats: HTMLElement;
+  /** What the match is played by, in the place of an ordinary game's settings. */
+  readonly rules: HTMLElement;
   update(terms: TrainingTerms, choice: TrainingChoice): void;
 }
 
-/** The two seats of a training match and what it is played by. `change` hears each pick. */
-export function trainingPanel(change: (pick: Partial<TrainingChoice>) => void): TrainingPanel {
+/** A training match as the room of a ranked game shows one. `change` hears each pick; the player's nations are
+ *  those of their ranked games, and `opponent` holds the computer's. */
+export function trainingPanel(
+  change: (pick: Partial<TrainingChoice>) => void,
+  opponent: NationMemory,
+): TrainingPanel {
   const { training } = messages().rankedGame;
-  const { room, rules } = messages().networkRanked;
-  const { lobby } = messages().mainMenu;
-  const root = node('section', 'main-menu__training');
+  const { room, rules: words } = messages().networkRanked;
+  const { lobby, mapSelect } = messages().mainMenu;
 
-  const nations = (label: string, pick: (nation: NationChoice) => void) =>
-    dropdownControl<string>({
-      label,
-      className: 'main-menu__dropdown',
-      entries: [],
-      active: DRAWN,
-      onPick: (id) => pick(id === DRAWN ? null : Number(id)),
-    });
-  const own = nations(`${messages().networkRoom.you}: ${lobby.tribe}`, (nation) => change({ nation }));
-  const opponents = nations(`${training.opponent}: ${lobby.tribe}`, (opponentNation) =>
-    change({ opponentNation }),
-  );
-  const difficulty = dropdownControl<ComputerDifficulty>({
-    label: `${training.opponent}: ${lobby.difficultyHeader}`,
-    className: 'main-menu__dropdown',
-    entries: COMPUTER_DIFFICULTIES.map((id) => ({
-      id,
-      label: `${lobby.vacantComputer} · ${lobby.difficulty[id]}`,
-    })),
-    active: 'hard',
-    onPick: (level) => change({ difficulty: level }),
+  const own = nationCard(() => change({}));
+  const other = nationCard(() => change({}), {
+    memory: opponent,
+    title: training.opponentNation,
+    group: 'computer-nation',
   });
-  const seat = (name: string, className: string, ...controls: readonly HTMLElement[]): HTMLElement => {
-    const row = node('div', `main-menu__lobby-row main-menu__training-seat ${className}`.trim());
-    row.append(node('span', 'main-menu__lobby-name', name), ...controls);
-    return row;
-  };
-  const seats = node('div', 'main-menu__lobby-list');
-  seats.append(
-    seat(messages().networkRoom.you, 'is-yours', own.root),
-    seat(training.opponent, '', opponents.root, difficulty.root),
+  const difficulty = segControl<ComputerDifficulty>(
+    COMPUTER_DIFFICULTIES.map((id) => ({ id, label: lobby.difficulty[id] })),
+    'hard',
+    (level) => change({ difficulty: level }),
+    lobby.difficultyHeader,
   );
+  const side = (name: string, nations: HTMLElement, ...controls: readonly HTMLElement[]): HTMLElement => {
+    const head = node('header', 'main-menu__training-name');
+    head.append(node('h3', '', name), ...controls);
+    const root = node('div', 'main-menu__training-side');
+    root.append(head, nations);
+    return root;
+  };
+  const versus = node('span', 'network-duel__versus', 'VS');
+  versus.setAttribute('aria-hidden', 'true');
+  const duel = node('section', 'menu-panel network-duel');
+  duel.append(
+    side(messages().networkRoom.you, own.root),
+    versus,
+    side(lobby.vacantComputer, other.root, difficulty.root),
+  );
+  const seats = node('div', 'network-menu');
+  const title = node('div', 'main-menu__lobby-bar');
+  title.append(node('h2', 'main-menu__lobby-heading', mapSelect.traitCaptions.players));
+  seats.append(title, duel);
 
-  const facts = node('ul', 'main-menu__training-facts');
+  const facts = node('ul', 'network-facts');
   const fact = (name: string, value: string | HTMLElement): HTMLElement => {
     const row = node('li');
     const held = node('span');
@@ -70,22 +75,17 @@ export function trainingPanel(change: (pick: Partial<TrainingChoice>) => void): 
   };
   let speeds = segControl<string>([], '', () => undefined);
   let listed = '';
-  fact(training.places, training.placesDrawn);
   const speed = fact(room.speed, speeds.root);
-  const peace = fact(rules.peace, '');
+  fact(training.places, training.placesDrawn);
+  const peace = fact(words.peace, '');
   fact(
     training.countdown,
     formatMessage(training.countdownWhen, { seconds: RANKED_COUNTDOWN_MS / MS_PER_SECOND }),
   );
-  fact(rules.pauses, training.pausesFree);
+  fact(words.pauses, training.pausesFree);
   fact(lobby.papers.label, lobby.papers.off);
-
-  root.append(
-    node('p', 'main-menu__training-about', training.about),
-    seats,
-    node('h2', 'main-menu__lobby-heading main-menu__training-rules', rules.title),
-    facts,
-  );
+  const rules = node('div', 'network-menu main-menu__lobby-card');
+  rules.append(node('div', 'main-menu__lobby-card-title', words.title), facts);
 
   /** The slowest first, as in a ranked room. */
   function laySpeeds(offered: readonly number[]): void {
@@ -101,23 +101,16 @@ export function trainingPanel(change: (pick: Partial<TrainingChoice>) => void): 
     speed.replaceChildren(speeds.root);
   }
   return {
-    root,
+    seats,
+    rules,
     update(terms, choice) {
       laySpeeds(terms.speeds);
-      speeds.setActive(String(choice.speed));
-      const entries = [
-        { id: DRAWN, label: training.drawnNation },
-        ...terms.nations.map((nation) => ({ id: String(nation), label: tribeName(nation) })),
-      ];
-      for (const [control, nation] of [
-        [own, choice.nation],
-        [opponents, choice.opponentNation],
-      ] as const) {
-        control.setEntries(entries);
-        control.setActive(nationId(nation));
-      }
+      speeds.setActive(String(trainingSpeed(choice, terms)));
+      const view = { pool: terms.nations, settled: false, drawn: null, connected: true };
+      own.update({ ...view, chosen: wantedNations(STORED_NATIONS.read(), terms.nations) });
+      other.update({ ...view, chosen: wantedNations(choice.opponent, terms.nations) });
       difficulty.setActive(choice.difficulty);
-      peace.textContent = formatMessage(rules.minutes, { minutes: terms.peace });
+      peace.textContent = formatMessage(words.minutes, { minutes: terms.peace });
     },
   };
 }

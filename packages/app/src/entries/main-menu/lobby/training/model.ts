@@ -1,18 +1,14 @@
-import type { MenuSettings } from '@open-northland/client-shell/settings/store';
 import type { MapSelectItem } from '@open-northland/content/map-source/listing';
 import type { RankedSettings } from '@open-northland/data';
-import {
-  type ComputerDifficulty,
-  DEFAULT_DAY_NIGHT_MODE,
-  DEFAULT_WEATHER_MODE,
-  type PeaceMinutes,
-} from '@open-northland/lockstep';
+import { DEFAULT_DAY_NIGHT_MODE, DEFAULT_WEATHER_MODE, type PeaceMinutes } from '@open-northland/lockstep';
 import { RANKED_COLORS, rankedRules } from '@open-northland/net-protocol';
 import { formatSearch } from '@open-northland/platform/url-params';
 import { initialMapOptions } from '@open-northland/world/game/match/map-options';
 import { DEFAULT_SESSION_SPEED, sessionSearch } from '@open-northland/world/game/match/session-url';
+import { type KeptNations, wantedNations } from '../../network/ranked/kept-nations.js';
 import { rosterSession } from '../model.js';
 import { initialRosterState, type MapPlayerSlot, type RosterState } from '../roster-state.js';
+import type { TrainingChoice } from './choice.js';
 
 /** Ranked training: a match against the computer player, on a map of the ranked pool and by its rules. */
 
@@ -32,18 +28,6 @@ export interface TrainingTerms {
   readonly speeds: readonly number[];
   readonly nations: readonly number[];
   readonly peace: PeaceMinutes;
-}
-
-/** A nation by tribe number, or null for one drawn at the start. */
-export type NationChoice = number | null;
-
-export interface TrainingChoice {
-  /** Whether Start begins a training match rather than an ordinary game. */
-  readonly on: boolean;
-  readonly speed: number;
-  readonly nation: NationChoice;
-  readonly opponentNation: NationChoice;
-  readonly difficulty: ComputerDifficulty;
 }
 
 /** Draws a whole number from 0 up to `count`, itself left out. */
@@ -82,43 +66,23 @@ export function trainingTerms(
 const isOpen = (slot: MapPlayerSlot | undefined): boolean => slot?.claimable === true && !slot.hidden;
 const takesComputer = (slot: MapPlayerSlot | undefined): boolean => isOpen(slot) && slot?.aiAllowed === true;
 
-/** What a lobby offers first: an ordinary game, and in training the nation of the player's ranked games
- *  against a drawn one. */
-export function initialTrainingChoice(
-  terms: TrainingTerms,
-  { rankedNation, rankedNationDraw }: Pick<MenuSettings, 'rankedNation' | 'rankedNationDraw'>,
-): TrainingChoice {
-  return {
-    on: false,
-    speed: terms.speeds[0] ?? DEFAULT_SESSION_SPEED,
-    nation: rankedNationDraw ? null : (rankedNation ?? terms.nations[0] ?? null),
-    opponentNation: null,
-    difficulty: 'hard',
-  };
+/** The speed of `choice` as far as the pool still offers it: its speeds change with a season. */
+export function trainingSpeed({ speed }: TrainingChoice, { speeds }: TrainingTerms): number {
+  return speeds.find((each) => each === speed) ?? speeds[0] ?? DEFAULT_SESSION_SPEED;
 }
 
-/** `choice` as far as `terms` still allow it: the pool's speeds and nations change with a season. */
-export function allowedChoice(choice: TrainingChoice, terms: TrainingTerms): TrainingChoice {
-  const nation = (wanted: NationChoice): NationChoice =>
-    wanted !== null && terms.nations.includes(wanted) ? wanted : null;
-  return {
-    ...choice,
-    speed: terms.speeds.includes(choice.speed) ? choice.speed : (terms.speeds[0] ?? choice.speed),
-    nation: nation(choice.nation),
-    opponentNation: nation(choice.opponentNation),
-  };
-}
-
-/** The `?map=` entry of a training match: the places, and the nations nobody chose, are drawn here. */
+/** The `?map=` entry of a training match with the player's nations `kept`: the places are drawn here, and the
+ *  nations where a side has several. */
 export function trainingStartEntry(
   map: Pick<MapSelectItem, 'id' | 'players' | 'types' | 'options'>,
   terms: TrainingTerms,
   choice: TrainingChoice,
+  kept: KeptNations,
   seed: number,
   draw: Draw = drawAny,
 ): string {
   const { pair, own, opponent } = drawn(terms.placements, draw);
-  const nationOf = (chosen: NationChoice): number => chosen ?? drawn(terms.nations, draw);
+  const nationOf = (side: KeptNations): number => drawn(wantedNations(side, terms.nations), draw);
   const authored = initialRosterState(map.players, map.types);
   const roster: RosterState = {
     seat: own,
@@ -126,11 +90,7 @@ export function trainingStartEntry(
       ...authored.colors,
       ...pair.map((seat, i) => [seat, RANKED_COLORS[i] ?? seat] as const),
     ]),
-    tribes: new Map([
-      ...authored.tribes,
-      [own, nationOf(choice.nation)],
-      [opponent, nationOf(choice.opponentNation)],
-    ]),
+    tribes: new Map([...authored.tribes, [own, nationOf(kept)], [opponent, nationOf(choice.opponent)]]),
     vacantModes: new Map([
       ...map.players.map(({ player }) => [player, 'absent'] as const),
       [opponent, 'computer'],
@@ -146,7 +106,7 @@ export function trainingStartEntry(
       dayNight: DEFAULT_DAY_NIGHT_MODE,
     },
     ...(options === undefined ? {} : { options }),
-    speed: choice.speed,
+    speed: trainingSpeed(choice, terms),
   });
   return formatSearch(sessionSearch({ ...session, duel: true }, map.players));
 }

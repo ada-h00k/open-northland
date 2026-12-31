@@ -81,9 +81,9 @@ export const itRankedGame = {
   },
   training: {
     title: 'Allenamento classificato',
-    about: 'Una partita contro il computer con le regole di una partita classificata, senza punti.',
-    opponent: 'Avversario',
-    drawnNation: 'Popolo casuale',
+    about: '1 contro 1 con il computer',
+    ordinaryAbout: 'Posti e regole a tua scelta',
+    opponentNation: 'Il popolo del computer',
     places: 'Posti sulla mappa',
     placesDrawn: "sorteggiati all'inizio",
     countdown: 'Conto alla rovescia',

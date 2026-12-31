@@ -84,9 +84,9 @@ export const enRankedGame = {
   },
   training: {
     title: 'Ranked training',
-    about: 'A game against the computer by the rules of a ranked game, without points.',
-    opponent: 'Opponent',
-    drawnNation: 'Random nation',
+    about: '1 vs 1 against the computer',
+    ordinaryAbout: 'Seats and rules of your own',
+    opponentNation: "The computer's nation",
     places: 'Places on the map',
     placesDrawn: 'drawn at the start',
     countdown: 'Countdown',

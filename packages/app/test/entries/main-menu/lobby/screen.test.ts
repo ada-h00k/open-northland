@@ -65,12 +65,19 @@ function lobby(
     if (found === undefined) throw new Error(`no choice ${label}`);
     return found;
   };
+  const kind = (label: string): HTMLElement => {
+    const found = [...screen.element.querySelectorAll<HTMLElement>('.main-menu__lobby-kinds label')].find(
+      ({ textContent }) => textContent?.includes(label),
+    );
+    if (found === undefined) throw new Error(`no kind ${label}`);
+    return found;
+  };
   const started = (): URLSearchParams => {
     q('.main-menu__lobby-start').click();
     return new URLSearchParams(launch.mock.lastCall?.[0]);
   };
   const startedAs = (): string | null => started().get('player');
-  return { q, option, started, startedAs };
+  return { q, option, kind, started, startedAs };
 }
 
 beforeEach(() => {
@@ -153,11 +160,17 @@ describe('the single-player lobby', () => {
 
     it('starts an ordinary game until training is chosen, and keeps that choice for the next visit', () => {
       const memory = initialLobbyMemory();
-      const { option, started, q } = lobby(base, memory, SETTINGS);
+      const { kind, started, q } = lobby(base, memory, SETTINGS);
       expect(started().get('duel')).toBeNull();
-      [...document.querySelectorAll<HTMLButtonElement>('.main-menu__lobby-kinds button')].at(-1)?.click();
+      kind('Trening rankingowy').click();
       expect(q('.main-menu__lobby-ordinary').hidden).toBe(true);
-      option('Komputer · Łatwy').click();
+      const [, computer] = document.querySelectorAll('.main-menu__training-side');
+      const button = (label: string) =>
+        [...(computer?.querySelectorAll('button') ?? [])].find(({ textContent }) => textContent === label);
+      button('Łatwy')?.click();
+      const nations = computer?.querySelectorAll<HTMLElement>('.network-nations__nation') ?? [];
+      // Any nation is ticked at first, so a click takes one out.
+      nations[0]?.click();
       const training = started();
       expect(['duel', 'speed', 'papers', 'peace'].map((name) => training.get(name))).toEqual([
         'on',
@@ -165,7 +178,9 @@ describe('the single-player lobby', () => {
         'off',
         '60',
       ]);
-      expect(training.get('difficulty')).toMatch(/^[01]:easy$/);
+      const at = training.get('computer');
+      expect(training.get('difficulty')).toBe(`${at}:easy`);
+      expect(training.get('tribes')).toContain(`${at}:2`);
       expect(lobby(base, memory, SETTINGS).started().get('duel')).toBe('on');
     });
 
@@ -176,10 +191,10 @@ describe('the single-player lobby', () => {
     });
 
     it('takes an open colour palette down with the ordinary seats', () => {
-      const { q } = lobby(base, initialLobbyMemory(), SETTINGS);
+      const { q, kind } = lobby(base, initialLobbyMemory(), SETTINGS);
       q('[data-focus="chip:0"]').click();
       expect(document.querySelector('.main-menu__lobby-picker')).not.toBeNull();
-      [...document.querySelectorAll<HTMLButtonElement>('.main-menu__lobby-kinds button')].at(-1)?.click();
+      kind('Trening rankingowy').click();
       expect(document.querySelector('.main-menu__lobby-picker')).toBeNull();
     });
 

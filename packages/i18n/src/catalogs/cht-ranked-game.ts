@@ -80,9 +80,9 @@ export const chtRankedGame = {
   },
   training: {
     title: '排名訓練',
-    about: '按排名賽規則與電腦對戰，不計積分。',
-    opponent: '對手',
-    drawnNation: '隨機民族',
+    about: '與電腦 1 對 1',
+    ordinaryAbout: '自選位置和規則',
+    opponentNation: '電腦的民族',
     places: '地圖位置',
     placesDrawn: '開局時抽取',
     countdown: '倒數計時',

@@ -4,6 +4,7 @@ import { quietPasswordField, quietTextField } from '@open-northland/ui/parts/tex
 import { node, textButton } from '../dom.js';
 import { menuDialog } from './dialog.js';
 import { ICON } from './icons.js';
+import { kindTiles } from './kind-tiles.js';
 import { regionChoice } from './region-choice.js';
 import type { RegionPings, RelayRegion } from './server/region-pings.js';
 
@@ -34,8 +35,6 @@ interface NewRoomDeps {
   readonly closed: () => void;
 }
 
-let groups = 0;
-
 /** The dialog that makes a room by its kind, name, region and password. What it plays is chosen inside. What the
  *  player typed stays for the next time. */
 export function newRoomDialog({
@@ -50,7 +49,6 @@ export function newRoomDialog({
 }: NewRoomDeps) {
   const copy = messages().network;
   const words = messages().networkRanked.create;
-  const group = `network-kind-${++groups}`;
   /** Changes as the dialog closes: what was asked for before is none of its business any more. */
   let turn = 0;
   let busy = false;
@@ -68,28 +66,18 @@ export function newRoomDialog({
 
   /** What the player chose, kept while no ranked room can be made. */
   let wanted: Kind = 'ordinary';
-  const inputs = new Map<Kind, HTMLInputElement>();
-  const kinds = node('div', 'network-kinds');
-  kinds.setAttribute('role', 'radiogroup');
-  kinds.setAttribute('aria-label', words.kind);
-  for (const kind of KINDS) {
-    const input = node('input');
-    input.type = 'radio';
-    input.name = group;
-    input.addEventListener('change', () => {
+  const { root: kinds, inputs } = kindTiles(
+    KINDS.map((id) => ({
+      id,
+      icon: id === 'ranked' ? ICON.swords : ICON.group,
+      name: words[id],
+      about: words.about[id],
+    })),
+    (kind) => {
       wanted = kind;
       paint();
-    });
-    inputs.set(kind, input);
-    const tile = node('label', 'network-choice');
-    tile.append(
-      input,
-      node('strong', '', words[kind]),
-      node('span', 'network-small network-muted', words.about[kind]),
-    );
-    input.insertAdjacentHTML('afterend', kind === 'ranked' ? ICON.swords : ICON.group);
-    kinds.append(tile);
-  }
+    },
+  );
   const name = quietTextField(node('input', 'network-input'));
   name.maxLength = MAX_ROOM_NAME_LENGTH;
   name.value = copy.defaultRoomName;

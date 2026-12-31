@@ -1,6 +1,4 @@
 import type { EditorReturn } from '@open-northland/client-shell/address/editor-address';
-import { segControl } from '@open-northland/client-shell/settings/controls';
-import { readStoredSettings } from '@open-northland/client-shell/settings/store';
 import { targetSearch } from '@open-northland/client-shell/target-search';
 import { playerSwatchHex } from '@open-northland/content/catalog/roster';
 import type { MapSelectItem } from '@open-northland/content/map-source/listing';
@@ -21,6 +19,9 @@ import { createMapDetailsCard } from '../map-select/card.js';
 import type { RankedSource } from '../map-select/ranked-terms.js';
 import { menuMapTexts } from '../map-text.js';
 import type { MenuScreen, MountedScreen } from '../model.js';
+import { ICON } from '../network/icons.js';
+import { kindTiles } from '../network/kind-tiles.js';
+import { STORED_NATIONS } from '../network/ranked/nations.js';
 import { namedHead } from '../screen-head.js';
 import { localSeatElements, vacantId, vacantLabel } from './local-seats.js';
 import {
@@ -47,18 +48,9 @@ import {
   type VacantChoice,
   vacantChoices,
 } from './roster-state.js';
-import {
-  allowedChoice,
-  initialTrainingChoice,
-  type TrainingChoice,
-  type TrainingTerms,
-  trainingStartEntry,
-  trainingTerms,
-} from './training/model.js';
+import type { TrainingChoice } from './training/choice.js';
+import { type TrainingTerms, trainingStartEntry, trainingTerms } from './training/model.js';
 import { trainingPanel } from './training/panel.js';
-
-const GAME_KINDS = ['ordinary', 'training'] as const;
-type GameKind = (typeof GAME_KINDS)[number];
 
 /** The choice of the set-everyone dropdown that names it and sets nothing. */
 const UNSET = '';
@@ -101,19 +93,28 @@ export function lobbyScreen(
   observer.row.title = lobby.observerDetail;
   const ordinary = node('div', 'main-menu__lobby-ordinary');
   ordinary.append(bar, list, tribesToggle, tribes, observer.row);
-  const kinds = segControl<GameKind>(
-    GAME_KINDS.map((id) => ({
-      id,
-      label:
-        id === 'ordinary' ? messages().networkRanked.create.ordinary : messages().rankedGame.training.title,
-    })),
-    'ordinary',
+  const words = messages().rankedGame.training;
+  const { root: kinds, inputs: kindInputs } = kindTiles(
+    [
+      {
+        id: 'ordinary',
+        icon: ICON.group,
+        name: messages().networkRanked.create.ordinary,
+        about: words.ordinaryAbout,
+      },
+      { id: 'training', icon: ICON.swords, name: words.title, about: words.about },
+    ],
     (id) => train({ on: id === 'training' }),
-    messages().networkRanked.create.kind,
   );
-  kinds.root.classList.add('main-menu__lobby-kinds');
-  const training = trainingPanel((pick) => train(pick));
-  main.append(kinds.root, training.root, ordinary);
+  const kindCard = node('div', 'network-menu main-menu__lobby-card main-menu__lobby-kinds');
+  kindCard.append(node('div', 'main-menu__lobby-card-title', messages().networkRanked.create.kind), kinds);
+  const training = trainingPanel((pick) => train(pick), {
+    read: () => memory.training.opponent,
+    keep(next) {
+      memory.training = { ...memory.training, opponent: { ...memory.training.opponent, ...next } };
+    },
+  });
+  main.append(training.seats, ordinary);
 
   // Swapping the map goes through the header back button or Esc, so the card carries no actions here.
   const keptMode = memory.modes.get(item.id);
@@ -176,7 +177,7 @@ export function lobbyScreen(
   });
   const rules = node('div', 'main-menu__lobby-rules');
   rules.append(mapOptions.root, optionsCard.element);
-  scroll.append(card.root, rules);
+  scroll.append(card.root, kindCard, training.rules, rules);
   const foot = node('div', 'main-menu__lobby-launch');
   foot.append(start);
   side.append(scroll, foot);
@@ -198,20 +199,11 @@ export function lobbyScreen(
   let refocus: string | null = null;
 
   let pool = ranked.settings;
-  /** Training on the map played, chosen and as far as it is offered; null where it is not. */
-  const trainingNow = (): { readonly terms: TrainingTerms; readonly choice: TrainingChoice } | null => {
-    const terms = trainingTerms(played, pool);
-    if (terms === null) return null;
-    memory.training = allowedChoice(
-      memory.training ?? initialTrainingChoice(terms, readStoredSettings()),
-      terms,
-    );
-    return { terms, choice: memory.training };
-  };
+  const termsNow = (): TrainingTerms | null => trainingTerms(played, pool);
+  /** What the next training match is played under; null while an ordinary game is chosen or on offer alone. */
+  const trainingNow = (): TrainingTerms | null => (memory.training.on ? termsNow() : null);
   const train = (pick: Partial<TrainingChoice>): void => {
-    const now = trainingNow();
-    if (now === null) return;
-    memory.training = { ...now.choice, ...pick };
+    memory.training = { ...memory.training, ...pick };
     if (pickerSlot !== null) {
       pickerSlot = null;
       renderSeats();
@@ -221,19 +213,20 @@ export function lobbyScreen(
   };
   /** Shows the ordinary lobby or training, whichever is chosen, and the choice where there is one. */
   const showKind = (): void => {
-    const now = trainingNow();
-    const trains = now?.choice.on === true;
-    kinds.root.hidden = now === null;
-    kinds.setActive(trains ? 'training' : 'ordinary');
-    training.root.hidden = !trains;
+    const terms = termsNow();
+    const trains = terms !== null && memory.training.on;
+    kindCard.hidden = terms === null;
+    for (const [id, input] of kindInputs) input.checked = (id === 'training') === trains;
+    training.seats.hidden = !trains;
+    training.rules.hidden = !trains;
     ordinary.hidden = trains;
     rules.hidden = trains;
     side.classList.toggle('has-mode-panel', modePanel !== null && !trains);
-    if (now !== null) training.update(now.terms, now.choice);
+    if (terms !== null) training.update(terms, memory.training);
   };
 
   const gateStart = (): void => {
-    const gated = trainingNow()?.choice.on !== true && hasClaimableSeat(players) && state.seat === null;
+    const gated = trainingNow() === null && hasClaimableSeat(players) && state.seat === null;
     start.disabled = gated;
     start.title = gated ? lobby.startNeedsSeat : '';
   };
@@ -376,12 +369,12 @@ export function lobbyScreen(
 
   start.addEventListener('click', () => {
     if (start.disabled) return;
-    const now = trainingNow();
+    const terms = trainingNow();
     const seed = drawSessionSeed();
     const entry =
-      now?.choice.on === true
-        ? trainingStartEntry(played, now.terms, now.choice, seed)
-        : lobbyStartEntry(played.id, state, players, options, seed);
+      terms === null
+        ? lobbyStartEntry(played.id, state, players, options, seed)
+        : trainingStartEntry(played, terms, memory.training, STORED_NATIONS.read(), seed);
     launch(targetSearch(startLeadingBack(entry, played.id, back)));
   });
 

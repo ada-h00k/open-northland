@@ -1,28 +1,24 @@
-import {
-  type MenuSettings,
-  patchStoredSettings,
-  readStoredSettings,
-} from '@open-northland/client-shell/settings/store';
+import { patchStoredSettings, readStoredSettings } from '@open-northland/client-shell/settings/store';
 import { messages, tribeName } from '@open-northland/i18n';
 import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import { node } from '../../dom.js';
 import { switchRow } from '../../lobby-controls/switch-row.js';
+import { type KeptNations, wantedNations } from './kept-nations.js';
 import { ownChoice } from './own-choice.js';
 
-/** The nations the player last chose, in this room or another. */
-type KeptNations = Pick<MenuSettings, 'rankedNation' | 'rankedNationDraw' | 'rankedNations'>;
+/** Where a side's nations are kept from one game to the next. */
+export interface NationMemory {
+  read(): KeptNations;
+  keep(next: Partial<KeptNations>): void;
+}
+/** The player's own, for every ranked game. */
+export const STORED_NATIONS: NationMemory = { read: readStoredSettings, keep: patchStoredSettings };
 
-/** What of `kept` the relay is asked for: the one nation or those to draw from, as far as `pool` has them.
- *  Without any that is the first nation, and all of them for a draw. */
-function wantedNations(
-  { rankedNation, rankedNationDraw, rankedNations }: KeptNations,
-  pool: readonly number[],
-): readonly number[] {
-  const wanted = pool.filter((nation) =>
-    rankedNationDraw ? rankedNations.includes(nation) : nation === rankedNation,
-  );
-  if (wanted.length > 0) return wanted;
-  return rankedNationDraw ? pool : pool.slice(0, 1);
+interface NationCardOptions {
+  readonly memory?: NationMemory;
+  readonly title?: string;
+  /** The name of its radio buttons, another one for each card shown at a time. */
+  readonly group?: string;
 }
 
 interface NationCardView {
@@ -36,23 +32,28 @@ interface NationCardView {
 }
 
 const nationsKey = (nations: readonly number[]): string => nations.join();
-const RADIO_GROUP = 'ranked-nation';
-
-/** The player's nation: one of the tiles, or with the switch on several for the match to draw from. `change`
- *  sends the relay the nations it may draw from, one for a player who chose it. */
-export function nationCard(change: (nations: readonly number[]) => void) {
+/** A side's nation: one of the tiles, or with the switch on several for the match to draw from. `change`
+ *  hears the nations it may draw from, one for a player who chose it. */
+export function nationCard(
+  change: (nations: readonly number[]) => void,
+  {
+    memory = STORED_NATIONS,
+    title = messages().networkRanked.nations.title,
+    group = 'ranked-nation',
+  }: NationCardOptions = {},
+) {
   const copy = messages().networkRanked.nations;
   const root = node('section', 'network-nations');
   const list = node('div', 'network-nations__list');
-  list.setAttribute('aria-label', copy.title);
+  list.setAttribute('aria-label', title);
   const several = switchRow(copy.draw, () => keep({ rankedNationDraw: !drawing }));
   several.label.addEventListener('click', () => several.pill.click());
   const head = node('header', 'network-nations__head');
-  head.append(node('h3', 'network-caption', copy.title), several.row);
+  head.append(node('h3', 'network-caption', title), several.row);
   root.append(head, list);
   const inputs = new Map<number, HTMLInputElement>();
   const own = ownChoice(nationsKey);
-  let kept: KeptNations = readStoredSettings();
+  let kept = memory.read();
   let last: NationCardView | null = null;
   /** As shown: the relay's or the player's own of a moment ago. */
   let chosen: readonly number[] = [];
@@ -70,7 +71,7 @@ export function nationCard(change: (nations: readonly number[]) => void) {
     else paint();
   }
   function keep(next: Partial<KeptNations>): void {
-    patchStoredSettings(next);
+    memory.keep(next);
     kept = { ...kept, ...next };
     ask(chosen);
   }
@@ -88,7 +89,7 @@ export function nationCard(change: (nations: readonly number[]) => void) {
     list.replaceChildren(
       ...pool.map((nation) => {
         const input = node('input');
-        input.name = RADIO_GROUP;
+        input.name = group;
         input.addEventListener('change', () => pick(nation));
         inputs.set(nation, input);
         const tile = node('label', 'network-choice network-nations__nation');

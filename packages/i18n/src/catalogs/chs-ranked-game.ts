@@ -80,9 +80,9 @@ export const chsRankedGame = {
   },
   training: {
     title: '排位训练',
-    about: '按排位赛规则与电脑对战，不计积分。',
-    opponent: '对手',
-    drawnNation: '随机民族',
+    about: '与电脑 1 对 1',
+    ordinaryAbout: '自选位置和规则',
+    opponentNation: '电脑的民族',
     places: '地图位置',
     placesDrawn: '开局时抽取',
     countdown: '倒计时',
