@@ -114,11 +114,14 @@ function idleChoiceFrame(
   if (fidgets !== undefined && fidgets.length > 0) {
     // Add gestures only between complete wait schedules. Restart the waits afterwards, so a
     // hidden clock cannot resume in the middle of a lie-down or head-lowering program.
-    const gap =
-      Math.ceil(Math.max(1, binding.idleFidgetGapTicks ?? IDLE_FIDGET_GAP_TICKS) / duration) * duration;
+    const schedules = Math.ceil(Math.max(1, binding.idleFidgetGapTicks ?? IDLE_FIDGET_GAP_TICKS) / duration);
+    const gap = schedules * duration;
     let period = gap * fidgets.length;
     for (const clip of fidgets) period += clipLength(clip, facing);
-    let remaining = wrap(clock, period);
+    // Neighbours by id wait a different number of schedules more before their first gap, so a squad that
+    // halts together does not gesture in step.
+    const sinceFirstGap = clock - wrap(ref, schedules) * duration;
+    let remaining = sinceFirstGap < 0 ? time : wrap(sinceFirstGap, period);
     for (let i = 0; i < fidgets.length; i++) {
       const clip = fidgets[(wrap(ref, fidgets.length) + i) % fidgets.length];
       if (clip === undefined) continue;

@@ -252,8 +252,8 @@ describe.runIf(hasRealIr())('every settler look draws its head', () => {
       expect(starts(look?.moving), `tribe ${tribe} walk`).toBe(clip('walk').start);
       expect(starts(look?.idle), `tribe ${tribe} wait`).toBe(clip('wait').start);
       expect(starts(look?.byAtomic?.[ATTACK_ATOMIC]), `tribe ${tribe} attack`).toBe(clip('attack').start);
-      // He has no gesture: his waits, all of one clip, play back to back.
-      expect(look?.idleFidgets, `tribe ${tribe} gestures`).toBeUndefined();
+      // He looks about in his waits, all of one clip, and now and then takes aim.
+      expect(look?.idleFidgets?.map(starts), `tribe ${tribe} gestures`).toEqual([clip('happy').start]);
       expect(new Set(look?.idleChoices?.map(starts)), `tribe ${tribe} waits`).toEqual(
         new Set([clip('wait').start]),
       );

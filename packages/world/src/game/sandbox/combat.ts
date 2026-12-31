@@ -97,7 +97,7 @@ export const SOLDIER_SWINGS: Readonly<Record<SwingClass, SoldierSwing>> = {
   broadsword: { length: 29, hit: 15 }, // sword_long
   bow: { length: 12, hit: 8 }, // bow_short
   bow_long: { length: 28, hit: 20 },
-  crossbow: { length: 60, hit: 9 },
+  crossbow: { length: 60, hit: 13 },
 };
 /** The civilizations whose soldiers swing the clips above. */
 export const SWING_NATIONS: readonly string[] = ['viking', 'frank', 'byzantine', 'saracen', 'egypt'];

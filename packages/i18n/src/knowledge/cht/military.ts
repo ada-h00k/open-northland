@@ -248,7 +248,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             '[[good:crossbow|弩]]比長弓高一級。只有法蘭克人能製作：他們的[[job:armorer|武器匠]]在[[building:work_armory_01|二級武器坊]]用{{crossbow.wood}}份[[good:wood|木材]]和{{crossbow.iron}}份[[good:iron|鐵礦]]做一把，所需經驗比長弓更多。任何民族都能存放並使用得到的弩。',
-            '弩威力大但射得慢：每{{crossbow.seconds}}秒一次，長弓每{{longBow.seconds}}秒一次。弩手平時帶著上好弦的弩，所以第一箭立刻射出。之後要用{{crossbow.reloadSeconds}}秒重新裝填：這時他毫無防備，行軍命令要等裝填完才執行。',
+            '弩威力大但射得慢：每{{crossbow.seconds}}秒一次，長弓每{{longBow.seconds}}秒一次。弩手平時帶著上好弦的弩，所以瞄準後第一箭立刻射出。之後要用{{crossbow.reloadSeconds}}秒重新裝填：這時他毫無防備，行軍命令要等裝填完才執行。',
             '弩最適合對付鋼甲。穿[[good:armor_chain|鎖甲]]的敵人中弩箭失去{{crossbow.chainDamage}}點生命，中長弓的箭失去{{longBow.chainDamage}}點；無甲敵人分別為{{crossbow.damage}}點和{{longBow.damage}}點。弩箭比箭飛得更快，而且幾乎筆直，命中率比弓高{{crossbow.aimPct}}個百分點。',
             '其餘方面弩手與弓箭手相同：可能射偏，攜帶[[good:greek_fire|希臘火]]時弩箭燃燒，攜帶[[good:poison|毒藥]]時使目標中毒；能防箭的也能防弩箭：盾牌、民族的擋箭和[[good:potion_agility|敏捷藥水]]。',
           ],

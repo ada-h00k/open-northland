@@ -68,9 +68,9 @@ const SOLDIER_SWING_CUES: Readonly<Record<SwingClass, readonly AuthoredSoundCue[
   ],
   // <nation>_soldier_attack_crossbow, our data pack's: the bolt leaving, then the string spanned
   crossbow: [
-    { at: 8, of: 60, soundType: SOUND.WEAPON_BOW_LONG_ARROW },
-    { at: 25, of: 60, soundType: SOUND.WEAPON_BOW_LONG },
-    { at: 42, of: 60, soundType: SOUND.WEAPON_BOW_LONG },
+    { at: 12, of: 60, soundType: SOUND.WEAPON_BOW_LONG_ARROW },
+    { at: 29, of: 60, soundType: SOUND.WEAPON_BOW_LONG },
+    { at: 44, of: 60, soundType: SOUND.WEAPON_BOW_LONG },
   ],
 };
 

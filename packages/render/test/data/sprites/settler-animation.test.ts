@@ -89,6 +89,34 @@ describe('idle gestures', () => {
     ]);
   });
 
+  it('gives neighbours in a squad that halted together different first gaps, none shorter than the gap', () => {
+    const GESTURE = 300;
+    const waits = [20, 40].map((length, i) => ({
+      start: 100 * (i + 1),
+      frameLists: [Array.from({ length }, (_, frame) => frame)],
+    }));
+    const SCHEDULE = 60;
+    const binding: SettlerStateBinding = {
+      idle: 10,
+      idleChoices: waits,
+      idleFidgets: [{ start: GESTURE, frameLists: [[0]] }],
+      idleFidgetGapTicks: 3 * SCHEDULE,
+    };
+    const at = (ref: number, tick: number) =>
+      resolveSettlerBobId(binding, { ...settlerItem('idle', { facing: 0 }), ref }, tick, tick, tick);
+    const firstGesture = (ref: number) => {
+      let tick = 0;
+      while (at(ref, tick) !== GESTURE) {
+        // Until then his waits play on, never held on a frame.
+        expect(at(ref, tick), `ref ${ref} tick ${tick}`).toBe(at(ref, tick % SCHEDULE));
+        tick++;
+      }
+      return tick / SCHEDULE;
+    };
+    expect([0, 1, 2, 3].map(firstGesture)).toEqual([3, 4, 5, 3]);
+    expect([0, 1, 19, 20, 59].map((tick) => at(1, tick))).toEqual([200, 201, 219, 220, 119]);
+  });
+
   it('plays each animal wait action for its authored length before the next choice', () => {
     const binding: SettlerStateBinding = {
       idle: 10,
