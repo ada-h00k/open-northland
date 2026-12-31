@@ -1,15 +1,9 @@
 import type { HumanJobExperienceType } from '@open-northland/data';
-import { learningSlowdownFactor, Settler, SettlerProgress } from '../../../components/index.js';
+import { Settler, SettlerProgress } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
-import {
-  experiencePercentWithPractice,
-  generalTrackFor,
-  practicePercent,
-  practisedPoints,
-  trackFor,
-} from '../../progression/index.js';
+import { experiencePercent, generalTrackFor, trackFor } from '../../progression/index.js';
 import { experienceMaxPctOf } from '../../readviews/index.js';
 
 /** The track a post of `jobType` trains: the `(job, good)` track when a good is given, else the job's
@@ -35,13 +29,10 @@ export function experienceRank(
   return (e) => percentOn(world, ctx, e, track);
 }
 
-/** The percent the settler's work on `track` reads, his practice and his nation's most included, whatever
- *  trade he holds now. */
+/** The percent the settler reads in `track`, his nation's most included, whatever trade he holds now. */
 function percentOn(world: World, ctx: SystemContext, e: Entity, track: HumanJobExperienceType): number {
-  const progress = world.get(e, SettlerProgress);
-  return experiencePercentWithPractice(
-    progress.skill?.get(track.typeId) ?? 0,
-    practicePercent(practisedPoints(progress, track.jobType), learningSlowdownFactor(world)),
+  return experiencePercent(
+    world.get(e, SettlerProgress).skill?.get(track.typeId) ?? 0,
     experienceMaxPctOf(ctx.content, world.get(e, Settler).tribe, track.jobType),
   );
 }
