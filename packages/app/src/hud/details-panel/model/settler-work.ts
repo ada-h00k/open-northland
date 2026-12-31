@@ -215,7 +215,7 @@ function lessonWork(
   { house, drillTicksLeft, lesson: { kind, typeId } }: LessonOrder,
 ): SettlerWorkModel {
   const practice = kind === 'practice';
-  // Practice drills the trade held, so it reads as honing that trade, not as a course.
+  // Practice teaches no new trade, so it reads by its own name with the trade held.
   const lesson = formatMessage(practice ? messages().hud.practiceProgress : messages().hud.schoolProgress, {
     target: technologyLabel(ctx, practice ? 'job' : kind, typeId),
     seconds: Math.ceil(Math.max(0, drillTicksLeft ?? 0) / TICKS_PER_SECOND),

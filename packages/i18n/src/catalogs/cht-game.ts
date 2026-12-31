@@ -163,7 +163,7 @@ export const chtGame = {
     schoolOwnTrade: '目前職業',
     schoolPractise: '大師課程',
     schoolPractiseTip:
-      '課程約一分鐘，每人在現在的職業中只上一次。此後他學習這個職業永久×{times}，並回去工作。',
+      '課程約{minutes}分鐘，每人在現在的職業中只上一次。此後他學習這個職業永久×{times}，並回去工作。',
     practiceTaken: '已上過這個職業的大師課程',
     practiceMastered: '已是這門手藝的大師',
     practiceUnderway: '正在上大師課程',

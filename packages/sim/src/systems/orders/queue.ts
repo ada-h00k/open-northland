@@ -67,7 +67,7 @@ export function isQueuedOrder(command: Command): command is QueueableOrderComman
  * assistant's errand. A need order nothing answers is dropped by the drive ladder while orders wait
  * (`dropUnservedNeedOrder`). A pinned site holds only the orders queued behind it ({@link holdsFor}).
  */
-function holdsCurrentOrder(world: World, e: Entity): boolean {
+export function holdsCurrentOrder(world: World, e: Entity): boolean {
   if (
     world.has(e, PlayerOrder) ||
     world.has(e, ErectSignpostOrder) ||

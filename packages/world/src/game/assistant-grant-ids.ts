@@ -46,7 +46,7 @@ const OTHER_GRANT_IDS = [
 /** The assistant's switch rows: the "give …" grants (gear, supplies and charms), one that swaps held tools
  *  for better granted ones, one that sends school graduates straight to a free workplace, one that lets
  *  gatherers move their flags after the resources, one that houses and weds the women and one that sends
- *  idle workers to practise their trade, offered only to a nation with a practice house. */
+ *  workers of little experience to practise their trade, offered only to a nation with a practice house. */
 export type AssistantGrantId = GiveSwitchId | (typeof OTHER_GRANT_IDS)[number];
 
 export const GRANT_IDS: readonly AssistantGrantId[] = [...GIVE_SWITCH_IDS, ...OTHER_GRANT_IDS];

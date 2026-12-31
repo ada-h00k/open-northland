@@ -15,6 +15,10 @@ export const PRACTICE_TRIBE = 1;
 export const PLAIN_TRIBE = 2;
 export const WOODCUTTER = 1;
 export const CARPENTER = 2;
+export const SCOUT = 27;
+const SCOUT_TRACK = 72;
+/** `erect_signpost`, the action that makes a trade the scout's. */
+const ERECT_SIGNPOST_ATOMIC = 43;
 /** Ticks of one exercise repetition. */
 export const EXERCISE_TICKS = 4;
 
@@ -25,10 +29,15 @@ const EXERCISE_CLIP = 'civilist_exercise';
 export function practiceContent(): ContentSet {
   const base = testContent();
   const exercise = (jobType: number) => ({ jobType, atomicId: EXERCISE_ATOMIC_ID, animation: EXERCISE_CLIP });
-  const bindings = [WOODCUTTER, CARPENTER].map(exercise);
+  const bindings = [WOODCUTTER, CARPENTER, SCOUT].map(exercise);
   return parseContentSet(
     withLooks({
       ...base,
+      jobs: [...base.jobs, { typeId: SCOUT, id: 'scout', allowedAtomics: [ERECT_SIGNPOST_ATOMIC] }],
+      jobExperience: [
+        ...base.jobExperience,
+        { typeId: SCOUT_TRACK, id: 'scout_general', jobType: SCOUT, goodTypes: [], experienceFactor: 100 },
+      ],
       buildings: [
         ...base.buildings,
         { typeId: SCHOOL, id: 'school', kind: 'training', schoolSize: SCHOOL_SEATS },

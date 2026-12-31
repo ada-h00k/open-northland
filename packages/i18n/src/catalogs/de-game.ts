@@ -186,7 +186,7 @@ export const deGame = {
     schoolOwnTrade: 'Aktueller Beruf',
     schoolPractise: 'Meisterkurs',
     schoolPractiseTip:
-      'Der Kurs dauert etwa eine Minute, und jeder besucht ihn einmal in seinem jetzigen Beruf. Danach lernt er diesen Beruf dauerhaft ×{times} und geht zurück an die Arbeit.',
+      'Der Kurs dauert etwa {minutes} min, und jeder besucht ihn einmal in seinem jetzigen Beruf. Danach lernt er diesen Beruf dauerhaft ×{times} und geht zurück an die Arbeit.',
     practiceTaken: 'Hat den Meisterkurs in diesem Beruf schon',
     practiceMastered: 'Schon Meister im Handwerk',
     practiceUnderway: 'Schon im Meisterkurs',

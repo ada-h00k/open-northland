@@ -164,7 +164,7 @@ export const itGame = {
     schoolOwnTrade: 'Mestiere attuale',
     schoolPractise: 'Corso da maestro',
     schoolPractiseTip:
-      'Il corso dura circa un minuto e ognuno lo segue una volta nel mestiere che ha. Da allora impara quel mestiere ×{times}, e torna al lavoro.',
+      'Il corso dura circa {minutes} min e ognuno lo segue una volta nel mestiere che ha. Da allora impara quel mestiere ×{times}, e torna al lavoro.',
     practiceTaken: 'Ha già seguito il Corso da maestro in questo mestiere',
     practiceMastered: 'Già maestro nel mestiere',
     practiceUnderway: 'È già al Corso da maestro',

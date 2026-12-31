@@ -595,9 +595,11 @@ function rebuildCrew(
 function rebuildHands(world: World, ctx: SystemContext, player: number): Entity[] {
   const { pool, genericCollectors, fishers, scouts } = classifyWorkforce(world, ctx, player, []);
   const posted = homeSettlers(world, ctx, player).filter(
-    (e) => world.has(e, JobAssignment) && !atomicHoldsSettler(world, e) && isAllocatableMan(world, ctx, e),
+    (e) => world.has(e, JobAssignment) && !atomicHoldsSettler(world, e),
   );
-  return [...pool, ...scouts, ...genericCollectors, ...fishers, ...posted];
+  return [...pool, ...scouts, ...genericCollectors, ...fishers, ...posted].filter((e) =>
+    isAllocatableMan(world, ctx, e),
+  );
 }
 
 /** The scout hire and retire: one scout exists while any of his duties has work (`scout/index.ts`), an

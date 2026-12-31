@@ -1,8 +1,9 @@
 import type { ContentSet } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
-import { entityById, systems, type WorldSnapshot } from '@open-northland/sim';
+import { entityById, systems, TICKS_PER_MINUTE, type WorldSnapshot } from '@open-northland/sim';
 import {
   buildingTypeOf,
+  customRulesIn,
   practisedTradesOf,
   practisingNow,
   settlerJobType,
@@ -15,6 +16,8 @@ import {
 export interface PracticeOffer {
   readonly pupils: readonly number[];
   readonly reason: string | undefined;
+  /** The minutes the course takes under the match's learning slowdown. */
+  readonly minutes: number;
 }
 
 type Refusal = Exclude<systems.PracticeRefusal, 'house'> | 'underway';
@@ -50,9 +53,11 @@ export function practiceOffer(
     else if (refusal === undefined) pupils.push(id);
     else refused.add(refusal);
   }
-  if (pupils.length > 0) return { pupils, reason: undefined };
+  const minutes =
+    (systems.PRACTICE_COURSE_TICKS * customRulesIn(snapshot).learningSlowdownFactor) / TICKS_PER_MINUTE;
+  if (pupils.length > 0) return { pupils, reason: undefined, minutes };
   const told = TOLD_FIRST.find((refusal) => refused.has(refusal));
-  return told === undefined ? undefined : { pupils, reason: refusalText(told) };
+  return told === undefined ? undefined : { pupils, reason: refusalText(told), minutes };
 }
 
 function refusalText(refusal: Refusal): string {

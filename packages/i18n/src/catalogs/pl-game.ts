@@ -163,7 +163,7 @@ export const plGame = {
     schoolOwnTrade: 'Obecny zawód',
     schoolPractise: 'Kurs mistrzowski',
     schoolPractiseTip:
-      'Kurs trwa około minuty i każdy przechodzi go raz w swoim obecnym zawodzie. Potem na stałe uczy się tego zawodu ×{times} i wraca do pracy.',
+      'Kurs trwa około {minutes} min i każdy przechodzi go raz w swoim obecnym zawodzie. Potem na stałe uczy się tego zawodu ×{times} i wraca do pracy.',
     practiceTaken: 'Ma już Kurs mistrzowski w tym zawodzie',
     practiceMastered: 'Już mistrz w fachu',
     practiceUnderway: 'Już jest na Kursie mistrzowskim',

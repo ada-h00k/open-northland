@@ -163,7 +163,7 @@ export const chsGame = {
     schoolOwnTrade: '当前职业',
     schoolPractise: '大师课程',
     schoolPractiseTip:
-      '课程约一分钟，每人在现在的职业中只上一次。此后他学习这个职业永久×{times}，并回去工作。',
+      '课程约{minutes}分钟，每人在现在的职业中只上一次。此后他学习这个职业永久×{times}，并回去工作。',
     practiceTaken: '已上过这个职业的大师课程',
     practiceMastered: '已是这门手艺的大师',
     practiceUnderway: '正在上大师课程',

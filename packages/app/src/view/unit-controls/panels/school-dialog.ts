@@ -1,7 +1,7 @@
 import type { UiCue } from '@open-northland/audio';
 import { professionDefForJob, professionGoods } from '@open-northland/content/catalog/professions';
 import type { ContentSet } from '@open-northland/data';
-import { compareLabels, formatMessage, messages } from '@open-northland/i18n';
+import { compareLabels, formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import {
   type Entity,
   entityById,
@@ -284,8 +284,7 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
     const type = content.buildings.find((row) => row.typeId === buildingTypeOf(building));
     const capacity = type?.schoolSize;
     const offer = practiceOffer(content, state, house, students);
-    practice =
-      offer === undefined || !invalid ? offer : { pupils: offer.pupils, reason: copy.schoolUnavailable };
+    practice = offer === undefined || !invalid ? offer : { ...offer, reason: copy.schoolUnavailable };
     const occupied = trainingOccupancyOf(state, house);
     const queued = trainingQueueOf(state, house);
     choices = schoolChoices(
@@ -345,6 +344,7 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
                   label: copy.schoolPractise,
                   tooltip: formatMessage(copy.schoolPractiseTip, {
                     times: PRACTISED_LEARNING_TIMES,
+                    minutes: formatNumber(practice.minutes),
                   }),
                   ...reasonProps(practice.reason),
                 },

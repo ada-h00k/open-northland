@@ -60,6 +60,7 @@ describe('the school dialog practice row', () => {
     expect(offerFor([{}, { practised: true }, { tribe: VIKING }])).toEqual({
       pupils: [1],
       reason: undefined,
+      minutes: 1,
     });
   });
 
@@ -71,6 +72,7 @@ describe('the school dialog practice row', () => {
     expect(offerFor([{ workXp: full }, { practised: true }])).toEqual({
       pupils: [],
       reason: copy.practiceTaken,
+      minutes: 1,
     });
     expect(offerFor([soldier, { workXp: full }])?.reason).toBe(copy.practiceMastered);
     expect(offerFor([soldier])?.reason).toBe(copy.practiceNoTrade);

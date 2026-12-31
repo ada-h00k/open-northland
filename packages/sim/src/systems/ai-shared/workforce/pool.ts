@@ -81,18 +81,27 @@ export function civilianCount(world: World, ctx: SystemContext, player: number):
  *  pinned trade ship's helper, and not committed to a drill or the militia. A monster is weighed as the
  *  job its species is played as; the trade change the allocator then orders is refused, as it holds none. */
 export function isAllocatableMan(world: World, ctx: SystemContext, e: Entity): boolean {
+  return isLabour(world, ctx, e) && !world.has(e, TrainingOrder) && !world.has(e, Militia);
+}
+
+/** Whether the man only serves his trade's practice course, which he leaves for the work he holds. */
+function isAtPractice(world: World, ctx: SystemContext, e: Entity): boolean {
+  return world.tryGet(e, TrainingOrder)?.lesson?.kind === 'practice' && isLabour(world, ctx, e);
+}
+
+/** {@link isAllocatableMan} without his commitments. */
+function isLabour(world: World, ctx: SystemContext, e: Entity): boolean {
   if (world.has(e, Female) || !isAdultSettler(world, e)) return false;
   const job = heldJobOf(world, ctx.content, e);
   if (isFighterJob(ctx.content, job) || isTraderJob(ctx.content, job)) return false;
   const ship = world.tryGet(e, Rider)?.vehicle;
-  if (ship !== undefined && pinnedTraderOf(world, ship) !== null) return false;
-  return !world.has(e, TrainingOrder) && !world.has(e, Militia);
+  return ship === undefined || pinnedTraderOf(world, ship) === null;
 }
 
 /**
  * Classify the seat's adult men: employed workers, builders on a road or wall run, the collectors of each
  * wanted good up to its target, the generic collectors, the fishers and the scouts are recognized in
- * place; everyone else lands in the spare pool.
+ * place, those at a practice course included; everyone else lands in the spare pool, bar a man at a course.
  * A good's holders are ranked most experienced first on its `(job, good)` track, ascending id on ties,
  * before the target caps them, so an over-target good hands back its greenest gatherers.
  */
@@ -115,7 +124,8 @@ export function classifyWorkforce(
   const settlers = homeSettlers(world, ctx, player);
   for (let i = 0; i < settlers.length; i++) {
     const e = settlers[i] as Entity;
-    if (!isAllocatableMan(world, ctx, e)) continue;
+    const atPractice = isAtPractice(world, ctx, e);
+    if (!atPractice && !isAllocatableMan(world, ctx, e)) continue;
     const job = heldJobOf(world, ctx.content, e);
     if (world.has(e, JobAssignment)) continue; // staffing a building - keep the post
     const mode = world.tryGet(e, BuildMode)?.kind;
@@ -143,7 +153,7 @@ export function classifyWorkforce(
       genericCollectors.push(e);
       continue;
     }
-    spares.push(e);
+    if (!atPractice) spares.push(e);
     if (job === null || goodType === undefined) continue;
     const want = wanted.find((w) => w.good.typeId === goodType && jobAtomics(ctx, job).has(w.harvestAtomic));
     if (want === undefined) continue;

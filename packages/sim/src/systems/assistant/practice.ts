@@ -3,8 +3,11 @@ import {
   AssistantPractisesTrades,
   Building,
   Carrying,
+  HaulingCart,
   IdleSince,
+  OrderQueue,
   Position,
+  Rider,
   Settler,
   SiteAssignment,
   TrainingOrder,
@@ -13,15 +16,15 @@ import {
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { type HalfCellNode, nodeOfPosition } from '../../nav/halfcell.js';
+import { onErrand } from '../ai-shared/military/errand.js';
 import { ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
 import { mayPractiseAt, startPractice } from '../orders/education.js';
+import { holdsCurrentOrder } from '../orders/queue.js';
 import { unclaimedSeats } from '../orders/training-seats.js';
 import { experiencePaysIn, isPracticeHouseType, tribePractisesAt } from '../progression/practice.js';
 import { settlerTradePercent } from '../progression/raise-limit.js';
 import { isScoutJob } from '../readviews/index.js';
-import { anotherSystemOwns } from '../settlers/action-owner.js';
-import { atomicHoldsSettler } from '../settlers/atomics/busy.js';
 
 /** Assistant decision beats between two practice dispatches of a seat, each sending at most one man, so a
  *  school fills over minutes. Our rule. */
@@ -42,8 +45,9 @@ export const PRACTICE_FROM_WORK_AT_ONCE = 2;
  * {@link PRACTICE_DISPATCH_EVERY_BEATS}th beat it sends one owned worker who is {@link practiceWorthwhile} to
  * the practice course of his trade, at an own standing practice house that keeps {@link PRACTICE_SEATS_KEPT_FREE}
  * seats unclaimed after him. A man idle for {@link PRACTICE_IDLE_TICKS} goes before one at work, then the least
- * experienced, the one nearest a house and the lowest id. Never taken: a crew man of a building site, and from
- * work a scout or a man with a load in his hands or an action under way. Our rule.
+ * experienced, the one nearest a house and the lowest id. Never taken: a scout, whose idling is his watch, a
+ * crew man of a building site, a man carrying out an order or on an errand, and from work a man with a load in
+ * his hands or a cart. Our rule.
  */
 export function dispatchPractice(world: World, ctx: SystemContext, beat: number): void {
   if (beat % PRACTICE_DISPATCH_EVERY_BEATS !== 0) return;
@@ -87,13 +91,14 @@ function dispatchPracticeOf(world: World, ctx: SystemContext, player: number): v
   let pick: PracticePick | null = null;
   for (let i = 0; i < people.length; i++) {
     const e = people[i] as Entity;
-    // A crew man waiting on a stalled site stays on its crew.
-    if (world.has(e, TrainingOrder) || world.has(e, SiteAssignment) || anotherSystemOwns(world, e)) continue;
+    // A crew man waiting on a stalled site stays on its crew. A course would throw away the orders and the errand.
+    if (world.has(e, SiteAssignment) || world.has(e, OrderQueue)) continue;
+    if (onErrand(world, e) || holdsCurrentOrder(world, e)) continue;
     const { tribe, jobType } = world.get(e, Settler);
-    if (jobType === null) continue;
+    if (jobType === null || isScoutJob(ctx.content, jobType)) continue;
     const since = world.tryGet(e, IdleSince)?.since;
     const idle = since !== undefined && ctx.tick - since >= PRACTICE_IDLE_TICKS;
-    if (!idle && !(mayLeaveWork && mayLeaveHisWork(world, ctx, e, jobType))) continue;
+    if (!idle && !(mayLeaveWork && handsFree(world, e))) continue;
     if (pick?.idle === true && !idle) continue;
     if (!practiceWorthwhile(world, ctx, e, jobType)) continue;
     const p = world.tryGet(e, Position);
@@ -117,8 +122,9 @@ function goesBefore(a: PracticePick, b: PracticePick): boolean {
   return a.percent === b.percent ? a.distance < b.distance : a.percent < b.percent;
 }
 
-function mayLeaveHisWork(world: World, ctx: SystemContext, e: Entity, jobType: number): boolean {
-  return !isScoutJob(ctx.content, jobType) && !world.has(e, Carrying) && !atomicHoldsSettler(world, e);
+/** Whether the man has no load to leave: none in his hands, and no cart or ship, whose hold may have one. */
+function handsFree(world: World, e: Entity): boolean {
+  return !world.has(e, Carrying) && !world.has(e, HaulingCart) && !world.has(e, Rider);
 }
 
 function practisingAmong(world: World, people: readonly Entity[]): number {

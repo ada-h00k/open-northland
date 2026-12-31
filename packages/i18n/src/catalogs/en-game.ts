@@ -167,7 +167,7 @@ export const enGame = {
     schoolOwnTrade: 'Current trade',
     schoolPractise: 'Master course',
     schoolPractiseTip:
-      'The course takes about a minute and each worker takes it once in the trade he holds. From then on he learns that trade ×{times}, and he goes back to work.',
+      'The course takes about {minutes} min and each worker takes it once in the trade he holds. From then on he learns that trade ×{times}, and he goes back to work.',
     practiceTaken: 'Already took the Master course in this trade',
     practiceMastered: 'Already a master of the craft',
     practiceUnderway: 'Already at the Master course',
