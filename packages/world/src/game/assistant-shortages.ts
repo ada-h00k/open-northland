@@ -24,6 +24,7 @@ import {
   settlersOwnedBy,
   settlerTribeOf,
   speciesOfComponents,
+  workplaceTypeOf,
 } from './snapshot/index.js';
 
 /** How many of a seat's men a give switch would still dress: those in the switch's pool with room for its
@@ -336,6 +337,7 @@ const NO_TRIBE = -1;
 
 /** Whether `e`, who holds `job`, is still short of the seat's experience limit (`systems.underExperienceLimit`). */
 export function shortOfExperienceLimit(
+  snapshot: WorldSnapshot,
   content: ContentSet,
   e: EntitySnapshot,
   job: number,
@@ -352,6 +354,7 @@ export function shortOfExperienceLimit(
       practice: settlerPracticeOf(c).practice,
     },
     counters: c.ProductionCounters as components.ProductionCountersView | undefined,
+    workplaceType: workplaceTypeOf(snapshot, e),
   };
   return systems.underExperienceLimit(content, taker, limitPct, learningSlowdown);
 }
@@ -375,7 +378,7 @@ function pastLimit(
     if (job === undefined || group === null) continue;
     const { open, heldOpen } = roomOf(e);
     if (!open[pool.slot] || heldOpen.some((good) => pool.goods.includes(good))) continue;
-    if (!shortOfExperienceLimit(content, e, job, limitPct, slowdown)) past[group]++;
+    if (!shortOfExperienceLimit(snapshot, content, e, job, limitPct, slowdown)) past[group]++;
   }
   return past;
 }
@@ -443,6 +446,7 @@ export interface GiveSwitchGear {
  *  `experienceLimit` as {@link assistantShortagesOf} reads them; nobody lacks what he is not dressed in: a
  *  woman, a child, a hero and a man without a job lack nothing. */
 export function giveSwitchGearOf(
+  snapshot: WorldSnapshot,
   content: ContentSet,
   e: EntitySnapshot,
   job: number | null,
@@ -471,7 +475,8 @@ export function giveSwitchGearOf(
       !carriesOf(pool.goods) &&
       (weapon === undefined || !(offWeapons?.(id) ?? pool.offByDefault).includes(weapon)) &&
       takerGroupOf(pools, pool, job, weapon) !== null &&
-      (!pool.raisesExperience || shortOfExperienceLimit(content, e, job, experienceLimit, learningSlowdown))
+      (!pool.raisesExperience ||
+        shortOfExperienceLimit(snapshot, content, e, job, experienceLimit, learningSlowdown))
     )
       lacks.push(id);
   }

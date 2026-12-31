@@ -180,6 +180,12 @@ const parchmentFightPoints = (base: KnowledgeBase): FactValue => {
     : uses / (systems.RAISE_USES_PER_FIGHT_UNIT * systems.FIGHT_EXPERIENCE_UNITS_PER_POINT);
 };
 
+/** What a parchment gives as a tool at full experience, `scale` of its whole percent. */
+const parchmentToolShare = (base: KnowledgeBase, scale: number): FactValue => {
+  const pct = equipOf(base, PARCHMENT)?.fullExperienceBonusPct;
+  return pct === undefined ? undefined : pct * scale;
+};
+
 const TOOLS = [
   ['bare', null],
   ['wooden', 'tool_wooden'],
@@ -579,10 +585,11 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   }),
   'parchment.works': whole(parchmentWorks),
   'parchment.fight': whole(parchmentFightPoints),
-  'parchment.pieces': oneDecimal((base) => {
-    const pct = equipOf(base, PARCHMENT)?.fullExperienceBonusPct;
-    return pct === undefined ? undefined : pct / PERCENT;
-  }),
+  'parchment.pieces': oneDecimal((base) => parchmentToolShare(base, 1 / PERCENT)),
+  'parchment.pacePct': whole((base) => parchmentToolShare(base, 1)),
+  'parchment.fieldPct': whole((base) =>
+    parchmentToolShare(base, systems.REAP_TOOL_BONUS_SHARE_PCT / PERCENT),
+  ),
   'parchment.leather': whole((base) => recipeAmountOf(base, PARCHMENT, 'leather')),
   'school.seats': whole((base) => buildingOf(base, 'school')?.schoolSize),
   'practice.session': whole(systems.PRACTICE_SESSION_PCT),

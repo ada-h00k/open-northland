@@ -17,9 +17,11 @@ import {
   atomicSystem,
   CARRIED_UNIT_WORK_TICKS,
   EXPERIENCE_MASTERY_XP,
+  grantPartialWork,
   grantProfessionExperience,
   grantWorkExperience,
   stampResourceFootprintData,
+  WHOLE_WORK,
 } from '../../../../src/systems/index.js';
 import { atomicDuration } from '../../../../src/systems/readviews/animations.js';
 import { settlerIdentity } from '../../../../src/systems/readviews/index.js';
@@ -110,15 +112,18 @@ describe('a carried parchment raises job experience', () => {
     );
   });
 
-  it('wears on past full experience when it adds pieces there, but not by a work that makes none', () => {
+  it('wears on past full experience by the work it helps as a tool, and by no other', () => {
     const sim = parchmentSim(20);
     const e = carrier(sim);
     for (const track of [WOOD_TRACK, GENERAL_TRACK]) setTrackXp(sim.world, e, track, EXPERIENCE_MASTERY_XP);
     const held = () => sim.world.get(e, Equipment).misc[0];
     grantProfessionExperience(sim.world, ctxOf(sim), e);
+    grantPartialWork(sim.world, ctxOf(sim), e, WHOLE_WORK);
     expect(held()?.degreeOfUse).toBe(fx.fromInt(0));
     for (let work = 0; work < 2; work++) grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
     expect(held()).not.toBeNull();
+    grantProfessionExperience(sim.world, ctxOf(sim), e, true); // the woodcutter's general track, a tenth of it
+    expect(held()?.degreeOfUse).toBeGreaterThan(0);
     grantWorkExperience(sim.world, ctxOf(sim), e, WOOD, 1);
     expect(held()).toBeNull();
   });

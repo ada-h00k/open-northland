@@ -495,7 +495,7 @@ export function remainingConstructionSteps(world: World, ctx: SystemContext, sit
 
 /**
  * Advance a site's builder-work `labor` by one hammer swing of `builder` - the `construct` atomic's
- * effect. A swing installs the whole steps the builder's experience and tool have come to. A free (empty-cost)
+ * effect. A swing installs the whole steps the swing's worth has come to (`swingWorthOf`). A free (empty-cost)
  * type has nothing to install, so a single swing completes it. A wall segment takes the swing only from
  * the one builder holding its claim. Returns the steps the swing was worth, 0 for one that installed
  * nothing.
@@ -541,7 +541,7 @@ export function trainBySwing(
 ): void {
   if (!isVehicleYard(world, ctx.content, site)) {
     if (!isSoloSite(world, site)) {
-      grantProfessionExperience(world, ctx, worker);
+      grantProfessionExperience(world, ctx, worker, true);
       return;
     }
     grantPartialWork(world, ctx, worker, {
@@ -551,8 +551,14 @@ export function trainBySwing(
     return;
   }
   const carryTicks = Math.trunc((steps * CARRIED_UNIT_WORK_TICKS) / STEPS_PER_UNIT);
-  grantPartialWork(world, ctx, worker, {
-    numerator: swingTicks + carryTicks,
-    denominator: STANDARD_WORK_TICKS,
-  });
+  grantPartialWork(
+    world,
+    ctx,
+    worker,
+    {
+      numerator: swingTicks + carryTicks,
+      denominator: STANDARD_WORK_TICKS,
+    },
+    true,
+  );
 }

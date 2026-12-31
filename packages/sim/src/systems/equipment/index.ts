@@ -22,6 +22,7 @@ export {
   scaledTakenDamage,
   spendBurningShotUse,
   spendPoisonUse,
+  strokeWorkFactorPct,
   toolProductionBonusPct,
   toolWorkFactorPct,
   wornToolBonusPct,

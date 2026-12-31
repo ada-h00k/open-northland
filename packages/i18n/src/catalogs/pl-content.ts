@@ -162,7 +162,7 @@ export const plContent = {
     catapult_byzantine:
       'Bizantyjczycy budują ją zamiast zwykłej Katapulty. Jeździ szybciej i bije mocniej, a jej płonące kamienie zostawiają na ziemi ogień.',
     parchment:
-      'Pergamin robi Krawiec ze skóry, tak jak buty: od pierwszego Zakładu krawieckiego i bez doświadczenia. Kto go nosi, zdobywa więcej doświadczenia z każdej pracy swojego zawodu i z każdej walki, aż pergamin się zużyje. Zużywa się od tego, ile nauczył, zwykle w pół godziny do ponad godziny pracy. Przy pełnym doświadczeniu dokłada za to ułamek sztuki do każdej zrobionej lub zebranej. Musztra za monety i nauka w szkole się nie liczą.',
+      'Pergamin robi Krawiec ze skóry, tak jak buty: od pierwszego Zakładu krawieckiego i bez doświadczenia. Kto go nosi, zdobywa więcej doświadczenia z każdej pracy swojego zawodu i z każdej walki, aż pergamin się zużyje. Zużywa się od tego, ile nauczył, zwykle w pół godziny do ponad godziny pracy. Przy pełnym doświadczeniu działa za to jak słabe narzędzie. Musztra za monety i nauka w szkole się nie liczą.',
     balm_heal:
       'Balsam Leczniczy uciera tylko egipski druid w dużej chatce alchemika, z wody i ziół. Kto go nosi, sam wciera porcję, gdy rana obniży jego zdrowie poniżej progu. Nie leczy od razu: zdrowie wraca powoli przez dłuższą chwilę, a Mikstura Lecznicza działa szybciej.',
     potion_berserker:

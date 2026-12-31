@@ -195,7 +195,8 @@ export const plKnowledge = {
       soldierOnly: 'Nosi go tylko żołnierz',
       mend: '+{pct}% zdrowia w ciągu {seconds} s',
       experienceGain: 'Doświadczenie z pracy i walki ×{factor}',
-      fullExperienceBonus: 'Przy pełnym doświadczeniu +{amount} sztuki do każdej zrobionej lub zebranej',
+      fullExperienceBonus:
+        'Przy pełnym doświadczeniu jak narzędzie: praca ×{factor}, +{amount} sztuki na cykl',
       dealt: 'Obrażenia ×{factor}',
       taken: 'Otrzymane obrażenia ×{factor}',
       critical: '{chance}% szans na cios ×{factor}',

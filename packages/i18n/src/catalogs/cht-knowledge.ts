@@ -194,7 +194,7 @@ export const chtKnowledge = {
       soldierOnly: '只有士兵可以攜帶',
       mend: '{seconds}秒內+{pct}%生命值',
       experienceGain: '工作和戰鬥經驗×{factor}',
-      fullExperienceBonus: '經驗滿時，每製作或採集一份多得{amount}份',
+      fullExperienceBonus: '經驗滿時相當於工具：工作×{factor}，每輪多得{amount}份',
       dealt: '傷害×{factor}',
       taken: '受到傷害×{factor}',
       critical: '{chance}%機率造成×{factor}傷害',

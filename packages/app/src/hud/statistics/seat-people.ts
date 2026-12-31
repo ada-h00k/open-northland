@@ -140,7 +140,7 @@ export function snapshotPeople(
           skill: settlerSkillOf(ent.components),
           practicePct: practicePcts(ent, slowdown),
           underExperienceLimit:
-            jobType !== null && shortOfExperienceLimit(content, ent, jobType, limit, slowdown),
+            jobType !== null && shortOfExperienceLimit(latest, content, ent, jobType, limit, slowdown),
           workplace: workplaceOf(ent) ?? null,
         });
       }

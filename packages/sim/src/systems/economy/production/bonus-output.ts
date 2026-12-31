@@ -15,7 +15,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { isCraftingOperator, toolProductionBonusPct, wearWornTool } from '../../equipment/index.js';
 import { goldenAgeTenths } from '../../lifecycle/temple/rites.js';
-import { jobExperienceSteps, raisedPiecesPct } from '../../progression/index.js';
+import { jobExperienceSteps, raisedToolPct } from '../../progression/index.js';
 import { livestockTribeOfGood, slaughterYieldPctOf } from '../../readviews/index.js';
 import { recordWorkUnits, type WorkBonus } from '../../statistics/experience.js';
 import type { WorkplaceOperators } from '../../stores/index.js';
@@ -28,7 +28,7 @@ import { addStormCharge, chargedBy } from './storm-charge.js';
  * two are summed, never multiplied. The workplace banks the tenths per good and shelves each whole unit
  * they add up to. The sum is original behavior; the tool's credit is its good's `productionBonusPct`.
  * Our rule: the house adds its own `productionBonus` on top, unscaled, and so do a golden age the owner's
- * temple called and an experience raise carried at full experience ({@link raisedPiecesPct}).
+ * temple called and an experience raise carried at full experience ({@link raisedToolPct}).
  */
 
 /** Tenths of a unit in one whole unit, the granularity the bonus is banked in. */
@@ -52,7 +52,7 @@ export function toolBonusTenths(toolPct: number): number {
 /** What a raise adds to a worker who carries none, or is short of full experience. */
 const NOT_RAISED_PCT = 0;
 
-/** What the experience raise of each cycle's operator adds to its pieces ({@link raisedPiecesPct}), index for
+/** What the experience raise of each cycle's operator adds to its pieces ({@link raisedToolPct}), index for
  *  index with `done`. */
 export function raisedPctOf(
   world: World,
@@ -63,7 +63,7 @@ export function raisedPctOf(
   if (operators.kind !== 'staffed') return [];
   return done.map((cycle, i) => {
     const op = operators.operators[i];
-    return op === undefined ? NOT_RAISED_PCT : raisedPiecesPct(world, ctx, op, cycle.goodType);
+    return op === undefined ? NOT_RAISED_PCT : raisedToolPct(world, ctx, op, cycle.goodType);
   });
 }
 
@@ -182,7 +182,7 @@ export function shelveSlaughterWare(
   breeder: Entity,
   goodType: number,
 ): void {
-  const raisedPct = raisedPiecesPct(world, ctx, breeder, goodType);
+  const raisedPct = raisedToolPct(world, ctx, breeder, goodType);
   const { track, bonus } = workBonusOf(world, ctx, farm, breeder, goodType, raisedPct);
   const yieldPct = slaughterYieldPctOf(ctx.content, world.get(breeder, Settler).tribe);
   const yielded = (tenths: number): number => Math.trunc((tenths * yieldPct) / PERCENT);

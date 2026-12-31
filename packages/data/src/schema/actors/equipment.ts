@@ -254,8 +254,9 @@ export const EquipClass = z
      *  fight, catapult and defence counters, but not of a coin drill or a lesson (the parchment). What it adds above the
      *  whole gain spends the good's rated uses, so it wears by what it taught. Our item. */
     experienceGainPct: z.number().int().min(101).optional(),
-    /** Whole percent of a piece a bearer whose trade already reads full experience adds to each piece he makes, on
-     *  top of what his experience adds. Its works wear the good as if it still taught. Our rule. */
+    /** Whole percent the good gives as a tool to a bearer whose trade already reads full experience, beside the
+     *  tool he holds: of a piece to each a workshop makes, by half to a quick field, and of the bare-handed
+     *  pace to strokes and build swings. Such work wears the good as if it still taught. Our rule. */
     fullExperienceBonusPct: z.number().int().positive().optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.

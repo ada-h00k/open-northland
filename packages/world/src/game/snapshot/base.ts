@@ -712,7 +712,7 @@ export function workplaceOf(e: SnapshotEntity): number | undefined {
 }
 
 /** The building type of the settler's workplace. */
-function workplaceTypeOf(snapshot: WorldSnapshot, e: SnapshotEntity): number | undefined {
+export function workplaceTypeOf(snapshot: WorldSnapshot, e: SnapshotEntity): number | undefined {
   const workplace = workplaceOf(e);
   const building = workplace === undefined ? undefined : entityById(snapshot, workplace);
   return building === undefined ? undefined : buildingTypeOf(building);

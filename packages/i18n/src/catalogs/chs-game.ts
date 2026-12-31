@@ -1208,7 +1208,7 @@ export const chsGame = {
       shots: '{count} 箭',
       mend: '{seconds}秒内恢复{pct}%生命值',
       experienceGain: '工作和战斗经验×{times}',
-      fullExperienceBonus: '经验满时，每制作或采集一份多得{amount}份',
+      fullExperienceBonus: '经验满时相当于工具：工作×{factor}，每轮多得{amount}份',
       applications: '可用{count}次',
       lasting: '永不损耗',
       portions: '{count} 份',
@@ -1750,7 +1750,7 @@ export const chsGame = {
       },
       experienceLimit: {
         label: '经验上限',
-        tip: '经验达到此值的工人或士兵不再领取羊皮纸。设为100时，人人都会领取。',
+        tip: '经验达到此值的工人或士兵不再领取羊皮纸。设为100时，凡是它仍有用处的人都会领取。',
       },
       draughtLine: {
         label: '武器',

@@ -139,8 +139,7 @@ export type SettlerProgressView = DeepReadonly<SettlerProgressState>;
 export const WorkCredit = defineComponent<{
   /** Work done past the last finished unit or building step, in hundredths of a stroke, below one. */
   strokes: number;
-  /** Percent of a unit toward the next extra one: a sheaf, a mushroom, a fish, a piece of game,
-   *  a deal, or with an experience raise a trunk or a piece of ore. */
+  /** Percent of a unit toward the next extra one: a sheaf, a mushroom, a fish, a piece of game, a deal. */
   extra: number;
   /** Percent of a trip toward the next one he may lift a pair on; from a whole one the next lift is a pair. */
   trips: number;

@@ -195,7 +195,7 @@ export const ruKnowledge = {
       soldierOnly: 'Носит только солдат',
       mend: '+{pct}% здоровья за {seconds} с',
       experienceGain: 'Опыт работы и боя ×{factor}',
-      fullExperienceBonus: 'При полном опыте +{amount} шт. к каждой сделанной или собранной',
+      fullExperienceBonus: 'При полном опыте как инструмент: работа ×{factor}, +{amount} шт. за цикл',
       dealt: 'Урон ×{factor}',
       taken: 'Получаемый урон ×{factor}',
       critical: 'Шанс {chance}% на удар ×{factor}',

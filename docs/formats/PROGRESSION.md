@@ -117,7 +117,7 @@ What the percent buys is our rule. Whatever a unit, a trip or a field leaves ove
 (`systems/progression/credit.ts`), so every percent counts and nothing is drawn at random:
 
 - a workshop cycle and a slaughter add `trunc(pct * 15 / 100)` tenths of a unit on top of the recipe
-  outputs, plus a worn tool's own tenths (wooden 2, iron 7), banked per good until a whole unit lands on
+  outputs, plus a worn tool's own tenths (wooden 3, iron 6), banked per good until a whole unit lands on
   the shelf;
 - a gatherer's or fisher's unit costs `count / (tool * (1 + pct / 100))` strokes, never below one, with the
   track's `baserepeatcounter` as the count (10 when the record omits it) and the tool factor 1 / 1.25 / 2
@@ -152,8 +152,9 @@ trains the personal fight counter up to 50 points only.
 
 A carried experience raise (the parchment) doubles what each work teaches and wears by what it added: its
 rated uses are raw XP of skill, 5000 for 50 whole works, and a fight unit spends 6 of them. Where a trade
-already reads its most, a carried raise adds a fifth of a piece to each one made or gathered instead, and wears
-by what the work would have taught. A work that makes no pieces then leaves it unworn.
+already reads its most, a carried raise serves as a tool beside the one held, weaker than the wooden: a fifth of a
+piece to each a workshop makes, a tenth of a wheat field's crop, and a fifth of the bare-handed pace to strokes,
+casts and build swings. It then wears by what the work would have taught, and work no tool helps leaves it unworn.
 
 A tool wears one of its rated uses per workshop cycle, gathering stroke, cast, build swing or
 watering. A track record without `experiencefactor` loads as 100 and without `baserepeatcounter` as 10

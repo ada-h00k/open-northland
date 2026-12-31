@@ -131,7 +131,7 @@ describe('assistantShortagesOf', () => {
       man(9, JOB_COLLECTOR, {}, { Age: { ticks: 0, asOf: null } }),
     ];
     const gear = men.map((e) =>
-      giveSwitchGearOf(content, e, (e.components.Settler as { jobType: number }).jobType),
+      giveSwitchGearOf(snapshotOf([e]), content, e, (e.components.Settler as { jobType: number }).jobType),
     );
     const lacking = (id: GiveSwitchId): number[] =>
       gear.flatMap(({ lacks }, at) => (lacks.includes(id) ? [men[at]?.id ?? 0] : []));
@@ -147,7 +147,7 @@ describe('assistantShortagesOf', () => {
 
   it('takes provisions for no food or mead a man holds, though he lacks neither', () => {
     const e = man(1, JOB_SOLDIER, { misc: [held(GOOD_PROVISIONS), null, null, null] });
-    const { lacks, holds } = giveSwitchGearOf(content, e, JOB_SOLDIER);
+    const { lacks, holds } = giveSwitchGearOf(snapshotOf([e]), content, e, JOB_SOLDIER);
     expect(holds).toEqual([]);
     expect(lacks).not.toContain('giveFood');
     expect(lacks).not.toContain('giveMead');
@@ -183,8 +183,12 @@ describe('assistantShortagesOf', () => {
     const served = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, () => [GOOD_SWORD_SHORT]);
     expect(served.giveJavelins.byGroup.soldiers).toBe(1); // the bowman, and no bare-handed soldier
     const bowman = man(1, JOB_SOLDIER, { weapon: held(GOOD_BOW_LONG) });
-    expect(giveSwitchGearOf(content, bowman, JOB_SOLDIER).lacks).not.toContain('giveJavelins');
-    expect(giveSwitchGearOf(content, bowman, JOB_SOLDIER, () => []).lacks).toContain('giveJavelins');
+    expect(giveSwitchGearOf(snapshotOf([bowman]), content, bowman, JOB_SOLDIER).lacks).not.toContain(
+      'giveJavelins',
+    );
+    expect(giveSwitchGearOf(snapshotOf([bowman]), content, bowman, JOB_SOLDIER, () => []).lacks).toContain(
+      'giveJavelins',
+    );
   });
 
   it('pools a tool switch over the working trades alone, all of them workers', () => {
@@ -213,17 +217,17 @@ describe('assistantShortagesOf', () => {
       man(6, JOB_SOLDIER),
       man(7, JOB_SCOUT),
       man(8, JOB_CIVILIST),
-      man(9, JOB_SOLDIER, {}, FULL_FIGHT),
-      man(10, JOB_COLLECTOR, {}, FULL_FIGHT),
+      man(9, JOB_SOLDIER, {}, FULL_FIGHT), // has learned all a fight teaches
+      man(10, JOB_COLLECTOR, {}, FULL_FIGHT), // still learns at work
     ]);
     const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER);
     expect(shortages.giveParchment).toEqual({
-      lacking: 7,
-      byGroup: { civilians: 1, workers: 4, soldiers: 2 },
+      lacking: 6,
+      byGroup: { civilians: 1, workers: 4, soldiers: 1 },
     });
-    const limited = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, undefined, 90);
-    // The veteran has learned all a fight teaches; the collector who has too still learns at work.
-    expect(limited.giveParchment.byGroup).toEqual({ civilians: 1, workers: 4, soldiers: 1 });
+    expect(shortages.giveMead.byGroup.soldiers).toBe(2);
+    const veteran = man(9, JOB_SOLDIER, {}, FULL_FIGHT);
+    expect(giveSwitchGearOf(snapshot, content, veteran, JOB_SOLDIER).lacks).not.toContain('giveParchment');
   });
 
   it('leaves the men past the experience limit out of the parchment, in the count and in their own gear', () => {
@@ -236,9 +240,14 @@ describe('assistantShortagesOf', () => {
     expect(workersLacking(90)).toBe(1);
     expect(workersLacking()).toBe(2);
     const lacks = (limit?: number): boolean =>
-      giveSwitchGearOf(content, skilled(2, SKILL_XP_AT_95_PCT), JOB_HUNTER, undefined, limit).lacks.includes(
-        'giveParchment',
-      );
+      giveSwitchGearOf(
+        snapshotOf(men),
+        content,
+        skilled(2, SKILL_XP_AT_95_PCT),
+        JOB_HUNTER,
+        undefined,
+        limit,
+      ).lacks.includes('giveParchment');
     expect(lacks(90)).toBe(false);
     expect(lacks()).toBe(true);
   });

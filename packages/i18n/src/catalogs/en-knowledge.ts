@@ -195,7 +195,7 @@ export const enKnowledge = {
       soldierOnly: 'Only a soldier carries it',
       mend: '+{pct}% health over {seconds} s',
       experienceGain: 'Work and combat experience ×{factor}',
-      fullExperienceBonus: 'At full experience +{amount} of a piece for each one made or gathered',
+      fullExperienceBonus: 'At full experience like a tool: work ×{factor}, +{amount} piece per cycle',
       dealt: 'Damage ×{factor}',
       taken: 'Damage taken ×{factor}',
       critical: '{chance}% chance of a ×{factor} blow',

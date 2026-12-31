@@ -14,7 +14,12 @@ import { contentIndex } from '../../core/content-index.js';
 import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
-import { settlerFightUnits, withDealtBonuses, withTakenBonuses } from '../progression/bonus.js';
+import {
+  raisedToolPct,
+  settlerFightUnits,
+  withDealtBonuses,
+  withTakenBonuses,
+} from '../progression/bonus.js';
 import { isCarrierJob } from '../stores/index.js';
 import { applyEquipWear, usesLeftOf, wearStepOf } from './wear.js';
 
@@ -282,4 +287,15 @@ export const BARE_HANDS_WORK_FACTOR_PCT = 100;
 export function toolWorkFactorPct(world: World, ctx: SystemContext, worker: Entity): number {
   const tool = world.tryGet(worker, Equipment)?.tool ?? null;
   return liveEquipOf(ctx.content, tool)?.workFactorPct ?? BARE_HANDS_WORK_FACTOR_PCT;
+}
+
+/** The factor `worker` does strokes at `goodType` or, for null, build swings by: his tool's, and beside it what an
+ *  experience raise adds once he reads full experience ({@link raisedToolPct}). */
+export function strokeWorkFactorPct(
+  world: World,
+  ctx: SystemContext,
+  worker: Entity,
+  goodType: number | null,
+): number {
+  return toolWorkFactorPct(world, ctx, worker) + raisedToolPct(world, ctx, worker, goodType);
 }

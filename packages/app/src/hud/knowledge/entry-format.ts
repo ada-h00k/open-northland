@@ -186,6 +186,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
       ? []
       : [
           formatMessage(text.fullExperienceBonus, {
+            factor: factorText(PERCENT + equip.fullExperienceBonusPct).slice(1),
             amount: numberTextOfFactor(equip.fullExperienceBonusPct / PERCENT),
           }),
         ]),

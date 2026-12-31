@@ -12,14 +12,23 @@ import {
 } from '../../../src/systems/progression/index.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
+import { HOUSE_GAME } from '../../fixtures/hunter-house.js';
 
-/** Fixture jobs and tracks: the woodcutter's wood track and general one, and the carpenter's general one. */
+/** Fixture jobs and tracks: the woodcutter's wood track, and the general one of the other trades. */
 const WOODCUTTER = 1;
 const CARPENTER = 2;
 const SOLDIER = 31;
+const HUNTER = 15;
+const CARRIER = 24;
+const TRADER = 25;
 const WOOD = 1;
 const WOOD_TRACK = 1;
 const CARPENTER_TRACK = 3;
+const HUNTER_TRACK = 37;
+const CARRIER_TRACK = 6;
+const TRADER_TRACK = 63;
+const HEADQUARTERS = 1;
+const HUT = 2;
 const VIKING = 1;
 const FULL_PCT = 100;
 const MASTER_NATION_PCT = 125;
@@ -38,6 +47,7 @@ function under(taker: Partial<RaiseTaker>, limit: number, content: ContentSet = 
     jobType: CARPENTER,
     progress: { experience: new Map() },
     counters: undefined,
+    workplaceType: undefined,
   };
   return underExperienceLimit(content, { ...novice, ...taker }, limit, NO_SLOWDOWN);
 }
@@ -78,12 +88,33 @@ describe("the assistant's experience limit", () => {
     expect(under(fighter(80), 80)).toBe(false);
   });
 
-  it('at 100 stops nobody, whatever he has learned', () => {
-    const veteran = new Map([[FIGHT_EXPERIENCE_TYPE.PERSONAL, fightUnitsOfPoints(FIGHT_EXPERIENCE_FULL)]]);
+  it('at 100 stops only those it can neither teach nor help as a tool', () => {
     const master = { progress: skilled(CARPENTER_TRACK, EXPERIENCE_MASTERY_XP) };
     expect(under(master, FULL_PCT)).toBe(true);
     expect(under(master, FULL_PCT - 1)).toBe(false);
-    expect(under({ jobType: SOLDIER, progress: { experience: veteran } }, FULL_PCT)).toBe(true);
+    for (const [jobType, track] of [
+      [CARRIER, CARRIER_TRACK],
+      [TRADER, TRADER_TRACK],
+      [HUNTER, HUNTER_TRACK],
+    ] as const) {
+      expect(under({ jobType, progress: skilled(track, EXPERIENCE_MASTERY_XP - 1) }, FULL_PCT)).toBe(true);
+      expect(under({ jobType, progress: skilled(track, EXPERIENCE_MASTERY_XP) }, FULL_PCT)).toBe(false);
+    }
+    // In a hunters' house he dresses his kills, as craftsmen work a recipe; elsewhere a post changes nothing.
+    const base = testContent();
+    const content: ContentSet = {
+      ...base,
+      buildings: base.buildings.map((b) => (b.typeId === HUT ? { ...b, game: HOUSE_GAME } : b)),
+    };
+    const hunter = { jobType: HUNTER, progress: skilled(HUNTER_TRACK, EXPERIENCE_MASTERY_XP) };
+    expect(under({ ...hunter, workplaceType: HUT }, FULL_PCT, content)).toBe(true);
+    expect(under({ ...hunter, workplaceType: HEADQUARTERS }, FULL_PCT, content)).toBe(false);
+    const fighter = (points: number): Partial<RaiseTaker> => ({
+      jobType: SOLDIER,
+      progress: { experience: new Map([[FIGHT_EXPERIENCE_TYPE.PERSONAL, fightUnitsOfPoints(points)]]) },
+    });
+    expect(under(fighter(FIGHT_EXPERIENCE_FULL - 1), FULL_PCT)).toBe(true);
+    expect(under(fighter(FIGHT_EXPERIENCE_FULL), FULL_PCT)).toBe(false);
   });
 
   it('reads a nation that learns past 100 by its own percent', () => {

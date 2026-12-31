@@ -163,7 +163,7 @@ export const deContent = {
     catapult_byzantine:
       'Die Byzantiner bauen es anstelle des gewöhnlichen Katapults. Es fährt schneller und trifft härter, und seine brennenden Steine hinterlassen Feuer am Boden.',
     parchment:
-      'Pergament fertigt der Näher aus Leder, genau wie Schuhe: schon in der ersten Näherei und ohne Erfahrung. Wer es trägt, sammelt bei jeder Arbeit seines Berufs und in jedem Kampf mehr Erfahrung, bis es verbraucht ist. Es nutzt sich nach dem ab, was es gelehrt hat, meist in einer halben bis gut einer Stunde Arbeit. Bei voller Erfahrung gibt es stattdessen zu jedem gefertigten oder gesammelten Stück einen Teil dazu. Münzdrill und Schulunterricht zählen nicht.',
+      'Pergament fertigt der Näher aus Leder, genau wie Schuhe: schon in der ersten Näherei und ohne Erfahrung. Wer es trägt, sammelt bei jeder Arbeit seines Berufs und in jedem Kampf mehr Erfahrung, bis es verbraucht ist. Es nutzt sich nach dem ab, was es gelehrt hat, meist in einer halben bis gut einer Stunde Arbeit. Bei voller Erfahrung wirkt es stattdessen wie ein schwaches Werkzeug. Münzdrill und Schulunterricht zählen nicht.',
     balm_heal:
       'Den Heilbalsam rührt nur der ägyptische Druide in der großen Alchemistenhütte an, aus Wasser und Kräutern. Wer ihn trägt, reibt sich von selbst etwas davon ein, sobald eine Wunde seine Gesundheit unter eine Schwelle drückt. Er heilt nicht sofort: Die Gesundheit kehrt über eine Weile langsam zurück, ein Heiltrank wirkt schneller.',
     potion_berserker:

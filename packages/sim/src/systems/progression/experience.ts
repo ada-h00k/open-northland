@@ -149,6 +149,8 @@ export function strokeWorkShare({ strokes, baseStrokes, strokeTicks, restTicks }
   };
 }
 
+/** Grant `settler` a work of `units` on `goodType`. `raiseHelps` tells whether a raise he carries at full experience
+ *  helps the work as a tool would, and so wears by it ({@link trainRaised}). */
 export function grantWorkExperience(
   world: World,
   ctx: SystemContext,
@@ -156,21 +158,17 @@ export function grantWorkExperience(
   goodType: number,
   units: number,
   share: WorkShare = WHOLE_WORK,
-  makesPieces = true,
+  raiseHelps = true,
 ): void {
   if (units <= 0) return;
   const job = personJobOf(world, ctx.content, settler);
   if (job === null) return;
   const track = trackFor(ctx, job, goodType);
-  if (track !== undefined) accrueWork(world, ctx, settler, track, units, share, makesPieces);
+  if (track !== undefined) accrueWork(world, ctx, settler, track, units, share, raiseHelps);
 }
 
-/**
- * One work's `units` repeats on its `track` and their `share` of skill, both at the percent a carried
- * raise gives (the parchment's {@link carriedExperienceRaise}), which wears by the skill it added. A work that
- * `makesPieces` at full skill, where the raise pays in pieces (`raisedPiecesPct`), wears it by the skill it would
- * have added.
- */
+/** One work's `units` repeats on its `track` and their `share` of skill, both at the percent a carried raise
+ *  gives (the parchment's {@link carriedExperienceRaise}). */
 function accrueWork(
   world: World,
   ctx: SystemContext,
@@ -178,17 +176,33 @@ function accrueWork(
   track: HumanJobExperienceType,
   units: number,
   share: WorkShare,
-  makesPieces: boolean,
+  raiseHelps: boolean,
+): void {
+  const pct = carriedExperienceRaise(world, ctx.content, settler)?.pct ?? PERCENT;
+  accrueTrack(world, settler, track, units, pct);
+  trainRaised(world, ctx, settler, track, sharedXp(track.experienceFactor * units, share), raiseHelps);
+}
+
+/**
+ * Train the skill on `track` by `worked` raw XP at the percent a carried raise gives, which wears by the skill it
+ * added. At full skill, where the raise is a tool instead (`raisedToolPct`), a work it helps (`raiseHelps`) wears
+ * it by the skill it would have added.
+ */
+function trainRaised(
+  world: World,
+  ctx: SystemContext,
+  settler: Entity,
+  track: HumanJobExperienceType,
+  worked: number,
+  raiseHelps: boolean,
 ): void {
   const raise = carriedExperienceRaise(world, ctx.content, settler);
   const pct = raise?.pct ?? PERCENT;
-  const paysPieces = makesPieces && raise !== undefined && raise.fullBonusPct > 0;
-  const full = paysPieces && skillOn(world, settler, track) >= EXPERIENCE_MASTERY_XP;
-  accrueTrack(world, settler, track, units, pct);
-  const worked = sharedXp(track.experienceFactor * units, share);
+  const full = skillOn(world, settler, track) >= EXPERIENCE_MASTERY_XP;
   const raised = teachSkill(world, ctx, settler, track, worked, pct);
   if (raise === undefined) return;
-  spendExperienceRaise(world, settler, raise, full ? raisedExperience(worked, pct) - worked : raised);
+  const asTool = full && raiseHelps && raise.fullBonusPct > 0;
+  spendExperienceRaise(world, settler, raise, asTool ? raisedExperience(worked, pct) - worked : raised);
 }
 
 function skillOn(world: World, settler: Entity, track: HumanJobExperienceType): number {
@@ -219,17 +233,20 @@ function sharedXp(xp: number, share: WorkShare): number {
 /**
  * A part of a work, on the general track of `settler`'s trade: a stroke of a ware that takes many, a stretch
  * of a scout's walk. It teaches its `share` of skill, while the unlocks count it as a work, which no carried
- * raise adds to, or a single ware would open what takes many.
+ * raise adds to, or a single ware would open what takes many. `raiseHelps` as in {@link grantWorkExperience}.
  */
-export function grantPartialWork(world: World, ctx: SystemContext, settler: Entity, share: WorkShare): void {
+export function grantPartialWork(
+  world: World,
+  ctx: SystemContext,
+  settler: Entity,
+  share: WorkShare,
+  raiseHelps = false,
+): void {
   const job = personJobOf(world, ctx.content, settler);
   const track = job === null ? undefined : generalTrackFor(ctx, job);
   if (track === undefined) return;
   accrueTrack(world, settler, track, 1, PERCENT);
-  const raise = carriedExperienceRaise(world, ctx.content, settler);
-  const worked = sharedXp(track.experienceFactor, share);
-  const raised = teachSkill(world, ctx, settler, track, worked, raise?.pct ?? PERCENT);
-  if (raise !== undefined) spendExperienceRaise(world, settler, raise, raised);
+  trainRaised(world, ctx, settler, track, sharedXp(track.experienceFactor, share), raiseHelps);
 }
 
 /** Add `amount` raw XP to the skill on `track`, up to full experience: past it a work teaches nothing. A script
@@ -338,14 +355,26 @@ export function generalTrackFor(ctx: ContentContext, jobType: number): HumanJobE
 }
 
 /** One repeat on the general track of `jobType`, when the job trains one. */
-function accrueGeneralTrack(world: World, ctx: SystemContext, settler: Entity, jobType: number): void {
+function accrueGeneralTrack(
+  world: World,
+  ctx: SystemContext,
+  settler: Entity,
+  jobType: number,
+  raiseHelps: boolean,
+): void {
   const track = generalTrackFor(ctx, jobType);
-  if (track !== undefined) accrueWork(world, ctx, settler, track, 1, WHOLE_WORK, false);
+  if (track !== undefined) accrueWork(world, ctx, settler, track, 1, WHOLE_WORK, raiseHelps);
 }
 
-export function grantProfessionExperience(world: World, ctx: SystemContext, entity: Entity): void {
+/** A whole work on the general track of `entity`'s trade; `raiseHelps` as in {@link grantWorkExperience}. */
+export function grantProfessionExperience(
+  world: World,
+  ctx: SystemContext,
+  entity: Entity,
+  raiseHelps = false,
+): void {
   const job = personJobOf(world, ctx.content, entity);
-  if (job !== null) accrueGeneralTrack(world, ctx, entity, job);
+  if (job !== null) accrueGeneralTrack(world, ctx, entity, job, raiseHelps);
 }
 
 /** One completed batch: the product it made and its share of a work ({@link craftWorkShare}). */
@@ -367,9 +396,9 @@ export function grantProductionExperience(
     const batch = batches[index];
     if (s === undefined || s.jobType === null || isCarrierJob(ctx, s.jobType) || batch === undefined)
       continue;
-    // A calf is no piece a raise can add to; the wares of its slaughter are.
-    const makesPieces = livestockTribeOfGood(ctx.content, batch.product) === null;
-    grantWorkExperience(world, ctx, op, batch.product, 1, batch.share, makesPieces);
+    // Nothing adds to a calf; the wares of its slaughter earn the bonus.
+    const raiseHelps = livestockTribeOfGood(ctx.content, batch.product) === null;
+    grantWorkExperience(world, ctx, op, batch.product, 1, batch.share, raiseHelps);
   }
 }
 
@@ -382,7 +411,7 @@ export function grantProductionExperience(
 export function grantCarryExperience(world: World, ctx: SystemContext, settler: Entity): void {
   const s = world.tryGet(settler, Settler);
   if (s !== undefined && s.jobType !== null && isCarrierJob(ctx, s.jobType))
-    accrueGeneralTrack(world, ctx, settler, s.jobType);
+    accrueGeneralTrack(world, ctx, settler, s.jobType, false);
 }
 
 /** What a deal struck at a market teaches its trader. */

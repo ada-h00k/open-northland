@@ -213,7 +213,7 @@ export const itKnowledge = {
       soldierOnly: 'lo porta solo un soldato',
       mend: '+{pct}% di salute in {seconds} s',
       experienceGain: 'Esperienza di lavoro e combattimento ×{factor}',
-      fullExperienceBonus: 'A piena esperienza +{amount} pezzi per ogni pezzo prodotto o raccolto',
+      fullExperienceBonus: 'A piena esperienza come un attrezzo: lavoro ×{factor}, +{amount} pezzi per ciclo',
       dealt: 'Danno ×{factor}',
       taken: 'Danno subito ×{factor}',
       critical: '{chance}% di probabilità di un colpo ×{factor}',

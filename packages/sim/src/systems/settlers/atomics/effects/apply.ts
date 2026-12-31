@@ -7,6 +7,7 @@ import {
   FROST_AFTER_THAW,
   Frost,
   ownerOf,
+  Palisade,
 } from '../../../../components/index.js';
 import { assertNever } from '../../../../core/brand.js';
 import type { Entity, World } from '../../../../ecs/world.js';
@@ -193,7 +194,8 @@ export function applyEffect(
     case 'repair': {
       const repaired = repairStructure(world, ctx, effect.site, settler);
       wearWornTool(world, ctx, settler);
-      if (repaired) grantProfessionExperience(world, ctx, settler);
+      // A wall mends by its own amount a strike, whatever the builder holds.
+      if (repaired) grantProfessionExperience(world, ctx, settler, !world.has(effect.site, Palisade));
       return;
     }
     case 'sow':

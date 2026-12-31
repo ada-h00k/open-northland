@@ -6,7 +6,7 @@ import {
   EXPERIENCE_MASTERY_XP,
   experiencePercent,
   jobExperiencePercent,
-  raisedPiecesPct,
+  raisedToolPct,
 } from '../../../src/systems/progression/index.js';
 import { withNationTraits } from '../../fixtures/content/nation.js';
 import { carryParchment, withParchment } from '../../fixtures/content/parchment.js';
@@ -59,13 +59,13 @@ describe('jobExperiencePercent', () => {
   });
 });
 
-describe('raisedPiecesPct', () => {
+describe('raisedToolPct', () => {
   it('pays only one who carries a parchment and reads the most of his nation', () => {
     const BONUS_PCT = 20;
     const sim = new Simulation({ seed: 1, content: withParchment(raisedCarpenterContent(), 100, BONUS_PCT) });
     const { worker } = sawmill(sim, []);
     if (worker === null) throw new Error('staffed sawmill should have a worker');
-    const paid = () => raisedPiecesPct(sim.world, ctxOf(sim), worker, PLANK);
+    const paid = () => raisedToolPct(sim.world, ctxOf(sim), worker, PLANK);
     setTrackXp(sim.world, worker, CARPENTER_GENERAL_TRACK, EXPERIENCE_MASTERY_XP);
     expect(paid()).toBe(0);
     carryParchment(sim, worker);

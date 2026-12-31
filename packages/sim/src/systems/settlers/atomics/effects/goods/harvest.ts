@@ -27,7 +27,12 @@ import { finishedHouseGame, hunterHouseOf, wholeBodyUnits } from '../../../../ec
 import { OUTPUT_TENTHS_PER_UNIT } from '../../../../economy/production/bonus-output.js';
 import { isMushroom, scheduleMushroomRegrowth, scheduleTreeRegrowth } from '../../../../economy/regrowth.js';
 import { slowedStrokes, strokeWearsTool } from '../../../../economy/work-slowdown.js';
-import { toolWorkFactorPct, wearWornTool, wornToolBonusPct } from '../../../../equipment/index.js';
+import {
+  strokeWorkFactorPct,
+  toolWorkFactorPct,
+  wearWornTool,
+  wornToolBonusPct,
+} from '../../../../equipment/index.js';
 import { stampResourceFootprintOrFallback, unstampResourceFootprint } from '../../../../footprint/index.js';
 import {
   CARRIED_UNIT_WORK_TICKS,
@@ -37,7 +42,7 @@ import {
   jobExperienceSteps,
   keepCredit,
   NOVICE_EXPERIENCE_PCT,
-  raisedPiecesPct,
+  raisedToolPct,
   STROKE_HUNDREDTHS,
   strokesPerUnit,
   strokeWorkShare,
@@ -55,8 +60,7 @@ import { addCarry } from './carry.js';
 import { dropGroundPile } from './piles.js';
 
 // Every mutation here conserves goods: what leaves a node is exactly what it drains, except what a worker's
-// skill and tool add to a field or a mushroom (`extraYields`) and what an experience raise adds to any of them
-// at full experience (`raisedYields`).
+// skill and tool add to a field or a mushroom (`extraYields`).
 
 /**
  * Units one completed `harvest` atomic yields. Approximation: a real per-good yield is not modeled yet.
@@ -76,7 +80,7 @@ export interface UnitCost {
 
 /**
  * What one unit of `goodType` costs `settler` on a stroke-counted clip: the trade's track count, cut by the
- * worker's experience and tool. Re-read at every stroke, so training or a tool picked up mid-unit counts at
+ * worker's experience and tool, and by a raise that works as one. Re-read at every stroke, so training or a tool picked up mid-unit counts at
  * once.
  */
 export function harvestUnitCost(
@@ -88,7 +92,7 @@ export function harvestUnitCost(
   const hundredths = unitStrokeHundredths(
     workRepeatsFor(ctx, personJobOf(world, ctx.content, settler), goodType),
     jobExperiencePercent(world, ctx, settler, goodType),
-    toolWorkFactorPct(world, ctx, settler),
+    strokeWorkFactorPct(world, ctx, settler, goodType),
   );
   return { hundredths, strokes: strokesPerUnit(hundredths, creditOf(world, settler, 'strokes')) };
 }
@@ -154,7 +158,7 @@ export function landHarvestStroke(
             restTicks: units * CARRIED_UNIT_WORK_TICKS,
           })
         : WHOLE_WORK;
-    grantWorkExperience(world, ctx, settler, goodType, 1, share);
+    grantWorkExperience(world, ctx, settler, goodType, 1, share, strokeCounted);
     spendProductionCount(world, settler, goodType, units);
     recordGoods(world, ownerOf(world, settler), 'goodsProduced', goodType, units);
     recordWorkerOutput(world, settler, ctx.tick, goodType, units);
@@ -178,7 +182,8 @@ function liftWholeBody(world: World, ctx: SystemContext, hunter: Entity, body: E
   addCarry(world, hunter, game.good, units);
   world.remove(body, ResourceLayers);
   depleteNode(world, ctx, hunter, body, res.goodType);
-  grantWorkExperience(world, ctx, hunter, game.good, plucks);
+  // The raise he carries helps him dress the body, not lift it.
+  grantWorkExperience(world, ctx, hunter, game.good, plucks, WHOLE_WORK, false);
   recordGoods(world, ownerOf(world, hunter), 'goodsProduced', game.good, units);
   recordWorkerOutput(world, hunter, ctx.tick, game.good, units);
   return units;
@@ -188,12 +193,11 @@ function liftWholeBody(world: World, ctx: SystemContext, hunter: Entity, body: E
  * Resolve one landed harvest stroke. The node's marker components decide the shape, never its goodType,
  * so the lifecycle stays content-declared: a `Crop` field is reaped whole to the ground, a `Felling` node
  * drops its whole yield as a trunk, a `MineDeposit` chips one ore pile until its last unit, and a bare node
- * goes straight onto the settler's back, a mushroom scheduling its regrowth. What the worker's skill or raise
- * adds to a bare node's unit lies on the ground. Each completes on the stroke that brings the node's landed count to `strokesNeeded`,
+ * goes straight onto the settler's back, a mushroom scheduling its regrowth and now and then leaving a second
+ * one on the ground. Each completes on the stroke that brings the node's landed count to `strokesNeeded`,
  * the count then starting again for the next unit.
  *
- * Returns the units gathered, those his skill or a raise added included; zero while the unit is still being
- * worked.
+ * Returns the units gathered, those his skill added included; zero while the unit is still being worked.
  */
 export function harvestFromNode(
   world: World,
@@ -220,9 +224,8 @@ export function harvestFromNode(
       world.mut(node, Felling).chops = felling.chops + 1;
       return 0;
     }
-    const trunk = res.remaining * (WHOLE_YIELD + raisedYields(world, ctx, settler, res.goodType));
-    fellNode(world, ctx, node, res.goodType, trunk, world.tryGet(settler, Position), settler);
-    return trunk;
+    fellNode(world, ctx, node, res.goodType, res.remaining, world.tryGet(settler, Position), settler);
+    return res.remaining;
   }
   // A competing collector took the last unit and its own drain already removed the node.
   if (res.remaining <= 0) return 0;
@@ -235,20 +238,16 @@ export function harvestFromNode(
       return 0;
     }
     if (deposit.strikes !== 0) world.mut(node, MineDeposit).strikes = 0;
-    bonus = took * raisedYields(world, ctx, settler, goodType);
-    dropAtNode(world, settler, node, res.goodType, took + bonus);
-    if (deposit.infinite === true) return took + bonus;
+    dropAtNode(world, settler, node, res.goodType, took);
+    if (deposit.infinite === true) return took;
   } else {
     if (!strokeCompletesUnit(world, node, res.strikes, strokesNeeded)) return 0;
     addCarry(world, settler, goodType, took);
     if (isMushroom(world, ctx, node)) {
       scheduleMushroomRegrowth(world, ctx, node);
-      bonus = took * extraYields(world, ctx, settler, goodType, took, NO_TOOL_BONUS);
-    } else if (!world.has(node, KilledBy)) {
-      // A body already lay larger for the raise (`carcass.ts`).
-      bonus = took * raisedYields(world, ctx, settler, goodType);
+      bonus = took * extraYields(world, ctx, settler, goodType, took, NO_TOOL_BONUS, NO_TOOL_BONUS);
+      if (bonus > 0) dropAtNode(world, settler, node, goodType, bonus);
     }
-    if (bonus > 0) dropAtNode(world, settler, node, goodType, bonus);
   }
   // Decrement only after the unit is dropped or carried, so a rejecting `addCarry` cannot lose it.
   const remaining = res.remaining - took;
@@ -331,16 +330,14 @@ function removeWorkedNode(
 }
 
 const PERCENT = 100;
-/** The yield a node gives whatever its worker adds. */
-const WHOLE_YIELD = 1;
-/** What a tool adds to a picking no tool speeds up. */
+/** What a tool, or a raise that works as one, adds to a picking no tool speeds up. */
 const NO_TOOL_BONUS = 0;
 
 /**
  * How many times over `worker`'s skill and tool add the `units` of the field he reaped or the mushroom he
- * picked, counted for the statistics either way. Our rule: his experience percent with what a raise adds to it at
- * full experience, and `toolPct` beside it, add up from one work to the next until they make a whole yield
- * (`credit.ts`).
+ * picked, counted for the statistics either way. Our rule: his experience percent, and beside it `raisedPct` of
+ * his experience raise, counted as his skill's, and `toolPct`, add up from one work to the next until they make a
+ * whole yield (`credit.ts`).
  */
 function extraYields(
   world: World,
@@ -348,13 +345,14 @@ function extraYields(
   worker: Entity,
   goodType: number,
   units: number,
+  raisedPct: number,
   toolPct: number,
 ): number {
   const steps = jobExperienceSteps(world, ctx, worker, goodType);
   if (steps === null) return 0;
   const owed = creditOf(world, worker, 'extra');
-  const learned = steps.withPractice + raisedPiecesPct(world, ctx, worker, goodType);
-  const pct = learned + toolPct;
+  const raised = steps.withPractice + raisedPct;
+  const pct = raised + toolPct;
   const yields = takeExtraUnits(world, worker, pct);
   const tenths = units * OUTPUT_TENTHS_PER_UNIT;
   // Each yield is credited to the part of his percent that completed it.
@@ -367,24 +365,14 @@ function extraYields(
     return completed * tenths;
   };
   recordWorkUnits(world, worker, steps.track, goodType, tenths, 1, {
-    skill: within(0, steps.skill) + within(steps.withPractice, learned),
+    skill: within(0, steps.skill) + within(steps.withPractice, raised),
     nationSkill: within(steps.skill, steps.withNation),
     practice: within(steps.withNation, steps.withPractice),
-    tool: within(learned, pct),
+    tool: within(raised, pct),
     house: 0,
     goldenAge: 0,
   });
   return yields;
-}
-
-/**
- * How many times over the experience raise `worker` carries adds the yield of a node whose work his skill only
- * speeds up, 0 below full experience ({@link raisedPiecesPct}). The statistics tell such work by its pace, so
- * they count these units among the goods alone.
- */
-function raisedYields(world: World, ctx: SystemContext, worker: Entity, goodType: number): number {
-  const pct = raisedPiecesPct(world, ctx, worker, goodType);
-  return pct === 0 ? 0 : takeExtraUnits(world, worker, pct);
 }
 
 /** A field a novice reaps in this many strokes or fewer leaves a tool next to nothing to speed up. */
@@ -392,11 +380,18 @@ const QUICK_REAP_STROKES = 2;
 /** The part of its workshop bonus a tool adds to such a field's yield, in percent. Owner's ruling: half. */
 export const REAP_TOOL_BONUS_SHARE_PCT = 50;
 
-/** What `reaper`'s tool adds to a field of `goodType`, in percent of its yield. */
-function reapToolBonusPct(world: World, ctx: SystemContext, reaper: Entity, goodType: number): number {
+/** What a workshop bonus of `bonusPct` that `reaper`'s tool or raise gives adds to a field of `goodType`, in percent
+ *  of its yield. */
+function reapBonusPct(
+  world: World,
+  ctx: SystemContext,
+  reaper: Entity,
+  goodType: number,
+  bonusPct: number,
+): number {
   const base = workRepeatsFor(ctx, personJobOf(world, ctx.content, reaper), goodType);
   if (base > QUICK_REAP_STROKES) return NO_TOOL_BONUS;
-  return Math.trunc((wornToolBonusPct(world, ctx, reaper) * REAP_TOOL_BONUS_SHARE_PCT) / PERCENT);
+  return Math.trunc((bonusPct * REAP_TOOL_BONUS_SHARE_PCT) / PERCENT);
 }
 
 /**
@@ -412,8 +407,10 @@ function reapField(
   res: { goodType: number; remaining: number },
 ): number {
   const { x, y } = world.get(node, Position);
-  const toolPct = reapToolBonusPct(world, ctx, reaper, res.goodType);
-  const units = res.remaining * (1 + extraYields(world, ctx, reaper, res.goodType, res.remaining, toolPct));
+  const { goodType, remaining } = res;
+  const toolPct = reapBonusPct(world, ctx, reaper, goodType, wornToolBonusPct(world, ctx, reaper));
+  const raisedPct = reapBonusPct(world, ctx, reaper, goodType, raisedToolPct(world, ctx, reaper, goodType));
+  const units = remaining * (1 + extraYields(world, ctx, reaper, goodType, remaining, raisedPct, toolPct));
   dropGroundPile(world, x, y, res.goodType, units);
   removeResourceNode(world, node);
   return units;

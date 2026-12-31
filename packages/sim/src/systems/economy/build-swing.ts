@@ -1,6 +1,6 @@
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
-import { toolWorkFactorPct } from '../equipment/index.js';
+import { strokeWorkFactorPct, toolWorkFactorPct } from '../equipment/index.js';
 import {
   creditOf,
   generalTrackFor,
@@ -13,7 +13,7 @@ import {
 import { personJobOf } from '../readviews/people/stage.js';
 import { recordWorkPace } from '../statistics/experience.js';
 
-/** What one hammer swing of `builder` is worth, on a site or a repair, by his experience and tool. */
+/** What one hammer swing of `builder` is worth, on a site or a repair, by his experience, raise and tool. */
 export interface SwingWorth {
   /** The whole steps it installs, what his last swings left over counted in. */
   readonly steps: number;
@@ -26,7 +26,7 @@ export interface SwingWorth {
 export function swingWorthOf(world: World, ctx: SystemContext, builder: Entity): SwingWorth {
   const hundredths = swingStepHundredths(
     jobExperiencePercent(world, ctx, builder, null),
-    toolWorkFactorPct(world, ctx, builder),
+    strokeWorkFactorPct(world, ctx, builder, null),
   );
   const done = hundredths + creditOf(world, builder, 'strokes');
   return {

@@ -798,7 +798,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(carried(scout)).toEqual([MEAD]);
   });
 
-  it('hands a fighter his parchment after the rest, one with full fight experience included', () => {
+  it('hands a fighter his parchment after the rest, and none to one with full fight experience', () => {
     const sim = new Simulation({ seed: 1, content: parchmentContent(), map: grassMap(16, 6) });
     setNeedsEnabled(sim.world, false);
     const veteran = ownedSettler(sim, 2, 2);
@@ -817,11 +817,11 @@ describe('assistant auto-equip - dispatch and reservation', () => {
 
     const carried = (e: Entity): number[] =>
       sim.world.get(e, Equipment).misc.flatMap((s) => (s === null ? [] : [s.goodType]));
-    expect(carried(veteran)).toEqual([MEAD, PARCHMENT]);
+    expect(carried(veteran)).toEqual([MEAD]);
     expect(carried(recruit)).toEqual([MEAD, PARCHMENT]);
   });
 
-  it("hands no parchment past the player's experience limit, and to everyone until he sets one", () => {
+  it("hands no parchment past the player's experience limit, and to a master craftsman until he sets one", () => {
     const sim = new Simulation({ seed: 1, content: parchmentContent(), map: grassMap(16, 6) });
     setNeedsEnabled(sim.world, false);
     const novice = ownedSettler(sim, 2, 2);

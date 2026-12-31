@@ -1342,7 +1342,7 @@ export const ruGame = {
       shots: 'Выстрелов: {count}',
       mend: 'Лечит {pct}% здоровья за {seconds} с',
       experienceGain: 'Опыт работы и боя ×{times}',
-      fullExperienceBonus: 'При полном опыте +{amount} шт. к каждой сделанной или собранной',
+      fullExperienceBonus: 'При полном опыте как инструмент: работа ×{factor}, +{amount} шт. за цикл',
       applications: 'Применений: {count}',
       lasting: 'Не изнашивается',
       portions: 'Порций: {count}',
@@ -1940,7 +1940,7 @@ export const ruGame = {
       },
       experienceLimit: {
         label: 'Предел опыта',
-        tip: 'Работник или солдат с таким опытом больше не получает Пергамент. При 100 его получает каждый.',
+        tip: 'Работник или солдат с таким опытом больше не получает Пергамент. При 100 его получает каждый, кому он ещё что-то даёт.',
       },
       draughtLine: {
         label: 'Оружие',

@@ -76,10 +76,12 @@ export function jobExperiencePercent(
 }
 
 /**
- * What the experience raise `worker` carries (the parchment) adds to each piece of `goodType` he makes, in whole
- * percent of the piece, once he reads the most his nation does for the work, his practice included; 0 below that. `goodType` picks the track as for {@link jobExperiencePercent}. Our rule.
+ * What the experience raise `worker` carries (the parchment) gives him as a tool, in whole percent, once he reads the
+ * most his nation does for the work, his practice included; 0 below that. It adds to his tool's: to a workshop's
+ * output, by half to a quick field's, and to the pace of strokes and build swings, so it helps where a tool does.
+ * `goodType` picks the track as for {@link jobExperiencePercent}. Our rule.
  */
-export function raisedPiecesPct(
+export function raisedToolPct(
   world: World,
   ctx: SystemContext,
   worker: Entity,

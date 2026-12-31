@@ -285,6 +285,7 @@ export function residentRows(snapshot: WorldSnapshot, ctx: ResidentsProjectionCo
     const vehicleEnt = riddenVehicleOf(snapshot, ent);
     const worn = wornSlots(ent);
     const gear = giveSwitchGearOf(
+      snapshot,
       ctx.content,
       ent,
       jobType,

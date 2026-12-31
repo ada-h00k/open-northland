@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   addPerson,
-  Felling,
+  Crop,
+  Equipment,
   MineDeposit,
   Position,
   Resource,
@@ -14,7 +15,11 @@ import {
   EXPERIENCE_MASTERY_XP,
   stampResourceFootprintData,
 } from '../../../../../../src/systems/index.js';
-import { harvestFromNode } from '../../../../../../src/systems/settlers/atomics/effects/goods/harvest.js';
+import {
+  harvestFromNode,
+  harvestUnitCost,
+  landHarvestStroke,
+} from '../../../../../../src/systems/settlers/atomics/effects/goods/harvest.js';
 import { carryParchment, withParchment } from '../../../../../fixtures/content/parchment.js';
 import { testContent } from '../../../../../fixtures/content.js';
 import { ctxOf } from '../../../../../fixtures/context.js';
@@ -23,72 +28,122 @@ import { setTrackXp } from '../../../../../fixtures/skill.js';
 const WOODCUTTER = 1;
 const WOOD = 1;
 const WOOD_TRACK = 1;
-const TREE_WOOD = 4;
-const HARVEST_WOOD = 24;
+const FARMER = 18;
+const WHEAT = 6;
+/** A track the fixture's farmer lacks; two strokes a field, as the original's wheat. */
+const WHEAT_TRACK = 170;
 const ONE_STROKE = 1;
-/** A fifth of a piece: the raise gives one more for every five worked. */
+/** The fixture woodcutter's stroke-counted chop, and an atomic whose clip counts none. */
+const CHOP_ATOMIC = 24;
+const PICKUP_ATOMIC = 22;
+const MOST_STROKES = 20;
+/** Fixture tool: wooden, a work factor of 125. */
+const TOOL_WOODEN = 11;
+/** What the parchment gives as a tool, in percent. */
 const BONUS_PCT = 20;
-const WORKS_PER_EXTRA = 5;
 
-function woodcutter(xp: number): { sim: Simulation; cutter: Entity } {
-  const sim = new Simulation({ seed: 1, content: withParchment(testContent(), 1000, BONUS_PCT) });
-  const cutter = sim.world.create();
-  sim.world.add(cutter, Position, { x: fx.fromInt(2), y: fx.fromInt(2) });
+function worker(jobType: number, track: number, xp: number): { sim: Simulation; person: Entity } {
+  const base = testContent();
+  const wheat = {
+    typeId: WHEAT_TRACK,
+    id: 'farmer_wheat',
+    name: 'farmer wheat',
+    jobType: FARMER,
+    goodTypes: [WHEAT],
+    experienceFactor: 100,
+    baseRepeatCounter: 2,
+  };
+  const content = withParchment(
+    { ...base, jobExperience: [...base.jobExperience, wheat] },
+    1_000_000,
+    BONUS_PCT,
+  );
+  const sim = new Simulation({ seed: 1, content });
+  const person = sim.world.create();
+  sim.world.add(person, Position, { x: fx.fromInt(2), y: fx.fromInt(2) });
   const rested = fx.fromInt(0);
-  addPerson(sim.world, cutter, {
+  addPerson(sim.world, person, {
     tribe: 1,
-    jobType: WOODCUTTER,
+    jobType,
     hunger: rested,
     fatigue: rested,
     piety: rested,
     enjoyment: rested,
   });
-  setTrackXp(sim.world, cutter, WOOD_TRACK, xp);
-  carryParchment(sim, cutter);
-  return { sim, cutter };
+  setTrackXp(sim.world, person, track, xp);
+  return { sim, person };
 }
 
-function node(sim: Simulation, remaining: number): Entity {
+function node(sim: Simulation, goodType: number, remaining: number): Entity {
   const e = sim.world.create();
   sim.world.add(e, Position, { x: fx.fromInt(1), y: fx.fromInt(1) });
-  sim.world.add(e, Resource, { goodType: WOOD, remaining, harvestAtomic: HARVEST_WOOD });
+  sim.world.add(e, Resource, { goodType, remaining, harvestAtomic: CHOP_ATOMIC });
   stampResourceFootprintData(sim.world, e, anchorOnlyFootprint());
   return e;
 }
 
-/** The wood lying on the ground. */
-function onGround(sim: Simulation): number {
-  let units = 0;
-  for (const pile of sim.world.query(Stockpile))
-    units += sim.world.get(pile, Stockpile).amounts.get(WOOD) ?? 0;
-  return units;
-}
-
-describe('harvestFromNode with a parchment at full experience', () => {
-  it('fells every fifth tree for twice its wood', () => {
-    const { sim, cutter } = woodcutter(EXPERIENCE_MASTERY_XP);
-    const felled = Array.from({ length: WORKS_PER_EXTRA }, () => {
-      const tree = node(sim, TREE_WOOD);
-      sim.world.add(tree, Felling, { chops: 0 });
-      return harvestFromNode(sim.world, ctxOf(sim), cutter, tree, WOOD, ONE_STROKE);
+describe('a parchment at full experience, as a tool', () => {
+  it('cuts the strokes of a unit beside the tool held, and only at full experience', () => {
+    const cost = (xp: number, equip: (sim: Simulation, e: Entity) => void): number => {
+      const { sim, person } = worker(WOODCUTTER, WOOD_TRACK, xp);
+      equip(sim, person);
+      return harvestUnitCost(sim.world, ctxOf(sim), person, WOOD).hundredths;
+    };
+    const bare = cost(EXPERIENCE_MASTERY_XP, () => {});
+    const faster = (factorPct: number): number => Math.floor((bare * 100) / factorPct);
+    expect(cost(EXPERIENCE_MASTERY_XP, carryParchment)).toBe(faster(100 + BONUS_PCT));
+    const both = cost(EXPERIENCE_MASTERY_XP, (sim, e) => {
+      carryParchment(sim, e);
+      sim.world.mut(e, Equipment).tool = { goodType: TOOL_WOODEN, degreeOfUse: fx.fromInt(0) };
     });
-    expect(felled).toEqual([TREE_WOOD, TREE_WOOD, TREE_WOOD, TREE_WOOD, 2 * TREE_WOOD]);
-    expect(onGround(sim)).toBe((WORKS_PER_EXTRA + 1) * TREE_WOOD);
+    expect(both).toBe(faster(125 + BONUS_PCT));
+    const learning = EXPERIENCE_MASTERY_XP - 1;
+    expect(cost(learning, carryParchment)).toBe(cost(learning, () => {}));
   });
 
-  it.each([
-    ['at full experience one more unit from every five', EXPERIENCE_MASTERY_XP, 1],
-    ['short of it none', EXPERIENCE_MASTERY_XP - 1, 0],
-  ])('chips a deposit for %s, which it does not drain', (_case, xp, extra) => {
-    const { sim, cutter } = woodcutter(xp);
-    const SIZE = 10;
-    const deposit = node(sim, SIZE);
-    sim.world.add(deposit, MineDeposit, { initial: SIZE, levels: 1, strikes: 0 });
-    let units = 0;
-    for (let i = 0; i < WORKS_PER_EXTRA; i++)
-      units += harvestFromNode(sim.world, ctxOf(sim), cutter, deposit, WOOD, ONE_STROKE);
-    expect(units).toBe(WORKS_PER_EXTRA + extra);
-    expect(onGround(sim)).toBe(WORKS_PER_EXTRA + extra);
-    expect(sim.world.get(deposit, Resource).remaining).toBe(SIZE - WORKS_PER_EXTRA);
+  it('adds no unit to a deposit, whose work it only speeds up', () => {
+    const { sim, person } = worker(WOODCUTTER, WOOD_TRACK, EXPERIENCE_MASTERY_XP);
+    carryParchment(sim, person);
+    const UNITS = 10;
+    const deposit = node(sim, WOOD, UNITS);
+    sim.world.add(deposit, MineDeposit, { initial: UNITS, levels: 1, strikes: 0 });
+    let chipped = 0;
+    for (let i = 0; i < UNITS; i++)
+      chipped += harvestFromNode(sim.world, ctxOf(sim), person, deposit, WOOD, ONE_STROKE);
+    expect(chipped).toBe(UNITS);
+  });
+
+  it('adds half its share to a field reaped in two strokes, as a tool does', () => {
+    const { sim, person } = worker(FARMER, WHEAT_TRACK, EXPERIENCE_MASTERY_XP);
+    carryParchment(sim, person);
+    const farm = sim.world.create();
+    const FIELDS = 10;
+    for (let i = 0; i < FIELDS; i++) {
+      const field = node(sim, WHEAT, 1);
+      sim.world.add(field, Crop, { goodType: WHEAT, farm, stage: 5, stages: 5, yieldUnits: 1 });
+      harvestFromNode(sim.world, ctxOf(sim), person, field, WHEAT, ONE_STROKE);
+    }
+    let reaped = 0;
+    for (const pile of sim.world.query(Stockpile))
+      reaped += sim.world.get(pile, Stockpile).amounts.get(WHEAT) ?? 0;
+    // Each field gives its sheaf and full experience's second one; ten tenths make one more.
+    expect(reaped).toBe(2 * FIELDS + 1);
+  });
+});
+
+describe('landHarvestStroke with a parchment at full experience', () => {
+  it('wears it by a unit worked off in strokes, not by one picked up', () => {
+    const used = (atomicId: number): number => {
+      const { sim, person } = worker(WOODCUTTER, WOOD_TRACK, EXPERIENCE_MASTERY_XP);
+      carryParchment(sim, person);
+      const resource = node(sim, WOOD, 1);
+      const effect = { kind: 'harvest', resource, goodType: WOOD } as const;
+      for (let i = 0; i < MOST_STROKES && sim.world.isAlive(resource); i++)
+        landHarvestStroke(sim.world, ctxOf(sim), person, effect, atomicId);
+      expect(sim.world.isAlive(resource)).toBe(false);
+      return sim.world.get(person, Equipment).misc[0]?.degreeOfUse ?? 0;
+    };
+    expect(used(CHOP_ATOMIC)).toBeGreaterThan(0);
+    expect(used(PICKUP_ATOMIC)).toBe(0);
   });
 });
