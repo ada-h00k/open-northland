@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { NATION_CRAFT_PLANS } from '../../../../src/systems/computer-player/workforce/craft-plans.js';
+import {
+  CRAFT_PLANS_BY_BUILDING_ID,
+  NATION_CRAFT_PLANS,
+} from '../../../../src/systems/computer-player/workforce/craft-plans.js';
 import {
   ARMY_RESERVE_UNITS,
   type ArmyNeed,
@@ -45,6 +48,7 @@ function reads(
     bareSoldiers: () => 0,
     earned: () => true,
     readying: () => false,
+    facesArchers: () => false,
     shortPct: () => 0,
     bag: () => ({ users: 0, carrying: 0 }),
     fuel: () => 0,
@@ -163,6 +167,23 @@ describe('stock-driven craft seats', () => {
     expect(seat({ [SWORD]: 50 })).toEqual(['spear']);
     expect(seat({ [SWORD]: 50 }, [SPEAR])).toEqual(['spear']);
     expect(seat({ [SWORD]: 20, [SPEAR]: 20 })).toBe(REST_SEAT);
+  });
+
+  it('puts half the druids on the agility potion ahead of all else against an army of archers', () => {
+    const brews: Readonly<Record<string, number>> = {
+      potion_berserker: 1,
+      potion_heal_big: 2,
+      potion_agility: 3,
+    };
+    const plan = CRAFT_PLANS_BY_BUILDING_ID.work_druid_01 as StockCraftPlan;
+    const crew = (men: number, facesArchers: boolean) => {
+      const bag = () => ({ users: 20, carrying: 0 });
+      const r = reads({}, {}, { typeOf: (id) => brews[id], bag, facesArchers: () => facesArchers });
+      return stockSeats(plan, r, Object.values(brews), fresh(men)).seats;
+    };
+    expect(crew(2, false)).toEqual([['potion_berserker'], ['potion_heal_big']]);
+    expect(crew(1, true)).toEqual([['potion_agility']]);
+    expect(crew(2, true)).toEqual([['potion_agility'], ['potion_berserker']]);
   });
 
   it('gives the poison, the balm and the healing potion a druid each in a full hut of a hard seat', () => {

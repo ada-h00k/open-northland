@@ -59,6 +59,9 @@ export interface StockWant {
   /** One operator in so many, rounded, works the want ahead of every other, in authored order, one per
    *  {@link OPERATOR_SHARE_UNITS} it lacks at most. A crew too small for one leaves it to its turn. */
   readonly oneIn?: number;
+  /** The share {@link oneIn} gives, ahead of every other want's, while the seat's enemies are mostly archers
+   *  ({@link StockReads.facesArchers}). */
+  readonly oneInAgainstArchers?: number;
 }
 
 /**
@@ -97,6 +100,8 @@ export interface StockReads {
   readying(): boolean;
   /** The percent of short weapons among the arms made for `need`: all while the long one is unearned. */
   shortPct(need: ArmyNeed): number;
+  /** Whether the enemies the seat knows of are mostly archers. */
+  facesArchers(): boolean;
   /** How the seat's men stand to the good in their bags. */
   bag(good: number): BagUse;
   /** The units of the good the seat's buildings of the type with this stable content id shelve, a site
@@ -140,7 +145,9 @@ interface LiveWant {
   readonly goods: readonly number[];
   readonly army: boolean;
   readonly lack: number;
-  /** Its place in the plan. */
+  /** The share of the crew it takes ahead of the others ({@link StockWant.oneIn}), if any. */
+  readonly oneIn: number | undefined;
+  /** Its place in the plan, or ahead of all of it. */
   readonly order: number;
 }
 
@@ -229,6 +236,9 @@ function superseded(reads: StockReads, want: StockWant, products: readonly numbe
   return want.insteadOf !== undefined && typesOf(reads, [want.insteadOf], products).length > 0;
 }
 
+/** The place of a want ahead of every one a plan lists. */
+const AHEAD_OF_PLAN = -1;
+
 /** The plan's wants the seat lacks this decision, in priority order: the army wants by lack, the most
  *  first, then the rest by lack, authored order on a tie. A want an operator already works (`current`)
  *  reads its target and ranks one share higher, any other its target less the band. A bagged want ranks by
@@ -259,18 +269,27 @@ function liveWants(
     const lack = target - stock;
     const army = want.target.kind === 'army';
     const kept = held && want.target.kind !== 'bagged';
-    live.push({ want, goods, army, lack, rank: lack + (kept ? OPERATOR_SHARE_UNITS : 0), order });
+    const counters = want.oneInAgainstArchers !== undefined && reads.facesArchers();
+    live.push({
+      want,
+      goods,
+      army,
+      lack,
+      rank: lack + (kept ? OPERATOR_SHARE_UNITS : 0),
+      oneIn: counters ? want.oneInAgainstArchers : want.oneIn,
+      order: counters ? AHEAD_OF_PLAN : order,
+    });
   }
   return live.sort((a, b) => Number(b.army) - Number(a.army) || b.rank - a.rank || a.order - b.order);
 }
 
-/** The wants with a share of a crew of `crew` ({@link StockWant.oneIn}) and the operators each gets, in
- *  authored order. */
+/** The wants with a share of a crew of `crew` ({@link LiveWant.oneIn}) and the operators each gets, in
+ *  order. */
 function sharedWants(wants: readonly LiveWant[], crew: number): Map<LiveWant, number> {
   const shares = new Map<LiveWant, number>();
   let left = crew;
   for (const want of [...wants].sort((a, b) => a.order - b.order)) {
-    const { oneIn } = want.want;
+    const { oneIn } = want;
     if (oneIn === undefined) continue;
     const share = Math.floor((2 * crew + oneIn) / (2 * oneIn)); // rounded to the nearest, a half up
     const men = Math.min(left, share, Math.ceil(want.lack / OPERATOR_SHARE_UNITS));

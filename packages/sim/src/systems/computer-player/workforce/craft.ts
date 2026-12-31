@@ -29,6 +29,7 @@ import type { ComputerProfile } from '../difficulty.js';
 import { type GamePhase, gamePhase } from '../game-phase.js';
 import { seatClothSource, seatLivesOffHuts, seatNation } from '../herd.js';
 import { type JoineryRole, joineryRoles } from '../joinery-role.js';
+import { believedArchers } from '../knowledge/intel/index.js';
 import { BARRACKS_LEAD_TICKS } from '../military/deadline.js';
 import { bareSoldiersOf } from '../military/fit.js';
 import { seatNeedsShips } from '../sea-route.js';
@@ -678,12 +679,27 @@ function onlyGood(goods: readonly number[] | null | undefined, good: number): bo
 /** The percent of short weapons a class is made in while its long one is unearned. */
 const ALL_SHORT_PCT = 100;
 
+/** From what percent of archers among the enemies' known fighters an agility potion does more for a man than the
+ *  big healing one (measured: 30 mixed men hold a fifth more rivals under it against an army half of archers and
+ *  two thirds more under the healing one, about as many against three quarters of archers). */
+const ARCHER_ARMY_PCT = 70;
+
+/** The fewest archers that make an army of them (authored): fewer are a scouting band or a tower's crew. */
+const ARCHER_ARMY_MEN = 10;
+
+/** Whether the enemies `player`'s seat remembers are mostly archers. */
+function facesArchers(world: World, ctx: SystemContext, player: number): boolean {
+  const { men, archers } = believedArchers(world, player, ctx.tick);
+  return archers >= ARCHER_ARMY_MEN && archers * 100 >= men * ARCHER_ARMY_PCT;
+}
+
 /** The seat's {@link StockReads} this decision, those that walk its people made once on first use. */
 function stockReads(world: World, ctx: SystemContext, player: number, reads: SeatReads): StockReads {
   const { supply, earned } = reads;
   let counters: AssistantCounterValues | null | undefined;
   let lean: NationLean | undefined;
   let bare: number | undefined;
+  let archers: boolean | undefined;
   const bags = new Map<number, BagUse>();
   return {
     typeOf: (id) => goodTypeByContentId(ctx.content, id)?.typeId,
@@ -697,6 +713,10 @@ function stockReads(world: World, ctx: SystemContext, player: number, reads: Sea
       if (need === 'sword') return earned('sword_long') ? lean.shortSwordPct : ALL_SHORT_PCT;
       if (need === 'bow') return earned('bow_long') ? lean.shortBowPct : ALL_SHORT_PCT;
       return 0;
+    },
+    facesArchers() {
+      archers ??= facesArchers(world, ctx, player);
+      return archers;
     },
     bag(good) {
       let use = bags.get(good);

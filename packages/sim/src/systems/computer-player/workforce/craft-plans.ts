@@ -514,7 +514,8 @@ const DRAUGHT_AND_BALM: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [
 /** The upper hut's brews for the soldiers each serves. Owner ruling: the
  *  nation's own come first and in volume, which is half the druids and the lone one, in turn where it has
  *  two or as `brews` lists them, then the big healing potion and the agility potion. Its `oil` goes ahead of
- *  them all. */
+ *  them all. Owner ruling: the agility potion is the answer to an army of archers, so against one it takes
+ *  half the druids first. */
 function druidHut(
   oil: StockWant = TEMPLE_OIL,
   brews: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [{ goods: NATIONAL_BREWS, oneIn: 2 }],
@@ -526,7 +527,7 @@ function druidHut(
       CATAPULT_FIRE,
       ...brews.map((brew): StockWant => ({ ...brew, target })),
       { goods: ['potion_heal_big'], target },
-      { goods: ['potion_agility'], target },
+      { goods: ['potion_agility'], target, oneInAgainstArchers: 2 },
     ],
     overflow: [LEARNING_DRUID],
   };

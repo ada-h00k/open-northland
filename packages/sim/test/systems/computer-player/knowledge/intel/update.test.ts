@@ -22,6 +22,7 @@ import { anchorNodeOf } from '../../../../../src/systems/ai-shared/node-geometry
 import { ownedBuildings, ownedSettlers } from '../../../../../src/systems/ai-shared/seat-roster.js';
 import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
 import {
+  believedArchers,
   believedEnemyBuildings,
   believedFighterStrength,
   intelDue,
@@ -61,6 +62,8 @@ const OTHER_START = { x: 100, y: 40 };
 const OTHER_LATER = { x: 100, y: 10 };
 const SIGHT_RADIUS = 2;
 const FIGHTERS = 3;
+/** The content's short bow class. */
+const BOWMAN = 40;
 
 function intelSim(computerEnabled = true): Simulation {
   const sim = new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(MAP_W, MAP_H) });
@@ -83,12 +86,18 @@ function placeOther(sim: Simulation, at: { x: number; y: number }): void {
   });
 }
 
-/** `count` unarmed fighters of `owner`'s in a row from `at`. */
-function spawnFighters(sim: Simulation, owner: number, count: number, at: { x: number; y: number }): void {
+/** `count` fighters of `owner`'s in a row from `at`, unarmed ones unless of another class. */
+function spawnFighters(
+  sim: Simulation,
+  owner: number,
+  count: number,
+  at: { x: number; y: number },
+  jobType: number = UNARMED,
+): void {
   for (let i = 0; i < count; i++) {
     sim.enqueueSetup({
       kind: 'spawnSettler',
-      jobType: UNARMED,
+      jobType,
       x: at.x + 2 * i,
       y: at.y,
       tribe: VIKING,
@@ -229,6 +238,15 @@ describe('computer seat intel', () => {
     expect(
       believedFighterStrength(sim.world, SEAT, OTHER, first + 2 * AI_PROFILES.hard.watch.memoryTicks),
     ).toBeNull();
+  });
+
+  it('remembers how many of the enemies it saw fought at range', () => {
+    const sim = intelSim();
+    spawnFighters(sim, OTHER, FIGHTERS, OTHER_START);
+    spawnFighters(sim, OTHER, 1, OTHER_LATER, BOWMAN);
+    const seen = intelTick(sim.tick);
+    observeAt(sim, seen);
+    expect(believedArchers(sim.world, SEAT, seen)).toEqual({ men: FIGHTERS + 1, archers: 1 });
   });
 
   it('takes the men its own soldiers killed off the army it remembers, and no other dead', () => {

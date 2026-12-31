@@ -28,6 +28,7 @@ import {
 import { holdAreaOf } from '../../../ai-shared/hold-ground.js';
 import { everyBuildingOf, everySettlerOf } from '../../../ai-shared/home-roster.js';
 import { surveyRoads } from '../../../ai-shared/military/approach/enemy-roads.js';
+import { isRangedFighter } from '../../../ai-shared/military/census.js';
 import { mannedPostOf } from '../../../conflict/tower-post.js';
 import type { SystemContext } from '../../../context.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
@@ -182,6 +183,7 @@ function observeForces(
   posted: Map<Entity, PostSighting>,
 ): void {
   let seen = 0;
+  let seenArchers = 0;
   let seenPoints = 0;
   const byZone = new Map<number, number>();
   const byLand = new Map<number, number>();
@@ -197,6 +199,7 @@ function observeForces(
     if (!playerSeesNode(ctx.fog, seat, hx, hy)) continue;
     const points = unitPoints(world, ctx, e);
     seen++;
+    if (isRangedFighter(world, ctx, e)) seenArchers++;
     seenPoints += points;
     const zone = zoneOfNode(brief, hx, hy);
     byZone.set(zone, (byZone.get(zone) ?? 0) + 1);
@@ -220,6 +223,7 @@ function observeForces(
       player: other,
       peak: 0,
       peakAt: ctx.tick,
+      peakArchers: 0,
       peakPoints: 0,
       peakPointsAt: ctx.tick,
       mostPoints: 0,
@@ -235,6 +239,7 @@ function observeForces(
   if (seen >= standing.men) {
     record.peak = seen;
     record.peakAt = ctx.tick;
+    record.peakArchers = seenArchers;
   }
   if (seenPoints >= standing.points) {
     record.peakPoints = seenPoints;

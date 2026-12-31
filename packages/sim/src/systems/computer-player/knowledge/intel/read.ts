@@ -6,6 +6,7 @@ import {
   type IntelBuilding,
   NEVER_SEEN,
 } from '../../../../components/index.js';
+import { isPlayerDead } from '../../../../components/match.js';
 import type { DeepReadonly, World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
 import { everyFighterPoints } from '../../military/points.js';
@@ -62,6 +63,25 @@ export function believedFighterPoints(
 ): number | null {
   const forces = intelOf(world, seat)?.forces.find((f) => f.player === owner);
   return forces === undefined ? null : knownOnly(standingForces(world, seat, forces, tick).points);
+}
+
+/** The living fighters of all its enemies `seat` remembers ({@link believedFighterStrength}), and how many of them
+ *  fight at range by the share it saw in each army. */
+export function believedArchers(
+  world: World,
+  seat: number,
+  tick: number,
+): { readonly men: number; readonly archers: number } {
+  let men = 0;
+  let archers = 0;
+  for (const forces of intelOf(world, seat)?.forces ?? []) {
+    if (diplomacyStance(world, seat, forces.player) !== 'enemy' || isPlayerDead(world, forces.player))
+      continue;
+    const standing = standingForces(world, seat, forces, tick).men;
+    men += standing;
+    archers += Math.floor((standing * forces.peakArchers) / Math.max(1, forces.peak));
+  }
+  return { men, archers };
 }
 
 /** The last tick `seat` saw any fighter of `owner`'s and the map-brief zone most of them stood in then; null

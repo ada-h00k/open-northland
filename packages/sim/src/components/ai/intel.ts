@@ -25,6 +25,8 @@ export interface IntelForces {
   /** The most fighters seen at once, as of {@link peakAt}; reads decay it with age. */
   peak: number;
   peakAt: number;
+  /** How many of those {@link peak} fighters fought at range. */
+  peakArchers: number;
   /** The most fighter points seen at once (`military/points.ts`), as of {@link peakPointsAt}; decays
    *  like {@link peak}. */
   peakPoints: number;
