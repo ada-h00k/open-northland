@@ -190,4 +190,13 @@ Mead sip (a settler drinking mead, audio/mead-sip.ogg)
   Source: https://freesound.org/s/368711/
   Modified: levelled to the game's eating sounds and encoded as Ogg FLAC from Freesound's MP3 preview.
 
+Crossbow (a crossbowman's shot, audio/crossbow-shot-1.flac to audio/crossbow-shot-3.flac, and his loading,
+audio/crossbow-load-1.flac and audio/crossbow-load-2.flac)
+  Recordings of the USC Cinema and Sunset Editorial sound effect collections, dedicated to the public
+  domain under Creative Commons CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/.
+  Sources:
+    https://archive.org/details/SSE_Library_WEAPONS ("Cross bow load and shot", "Five arrows whoosh by")
+    https://archive.org/details/Red_Library_Impacts ("Thumps on Large Hollow Wooden Surface")
+  Modified: cut, filtered, the shots layered and partly sped up, levelled and encoded as FLAC.
+
 The bundled fonts carry their own licenses beside them, under /fonts/ in the same bundle.

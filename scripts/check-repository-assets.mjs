@@ -114,6 +114,13 @@ const reviewedBinaryAssets = new Set([
   // A mead sip: "heavy_swallow.wav" by Mikes-MultiMedia, CC0, from https://freesound.org/s/368711/,
   // levelled as Ogg FLAC; notice as above.
   'packages/app/public/audio/mead-sip.ogg',
+  // A crossbow's shot and loading: cut and layered from CC0 recordings of the USC Cinema and Sunset
+  // Editorial collections on https://archive.org, as FLAC; each source is named in the notice as above.
+  'packages/app/public/audio/crossbow-shot-1.flac',
+  'packages/app/public/audio/crossbow-shot-2.flac',
+  'packages/app/public/audio/crossbow-shot-3.flac',
+  'packages/app/public/audio/crossbow-load-1.flac',
+  'packages/app/public/audio/crossbow-load-2.flac',
   // Original OpenNorthland branding (commissioned art, no original-game material). The masters live
   // in tools/brand/source; `npm run brand` derives the rest, including the README logo above. The
   // Open Graph image and the manifest screenshot also use docs/images/settlement.webp, a capture of
