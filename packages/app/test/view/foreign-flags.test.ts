@@ -1,5 +1,5 @@
 import type { WorldSnapshot } from '@open-northland/sim';
-import { fixedViewerSeat, switchableViewerSeat } from '@open-northland/world/game/viewer-seat';
+import { fixedViewerSeat, PLAYERS_SIGHT, switchableViewerSeat } from '@open-northland/world/game/viewer-seat';
 import { describe, expect, it } from 'vitest';
 import { createForeignFlags } from '../../src/view/foreign-flags.js';
 
@@ -38,8 +38,17 @@ function snapshot(): WorldSnapshot {
 
 describe('foreign work flags', () => {
   it("hides another seat's gatherer and carrier flags, never the viewer's own or an ownerless one", () => {
-    const hidden = createForeignFlags(fixedViewerSeat(OWN))(snapshot());
+    const hidden = createForeignFlags(fixedViewerSeat(OWN), [])(snapshot());
     expect(hidden).toEqual(new Set([OTHER_FLAG, CARRIER_FLAG]));
+  });
+
+  it("hides the flags of seats outside the players' sight, and shows every one on the uncovered map", () => {
+    const viewer = switchableViewerSeat(PLAYERS_SIGHT);
+    const hidden = createForeignFlags(viewer, [OWN]);
+    const world = snapshot();
+    expect(hidden(world)).toEqual(new Set([OTHER_FLAG, CARRIER_FLAG]));
+    viewer.watch(null);
+    expect(hidden(world)).toEqual(new Set());
   });
 
   it("never draws a barracks' rally flag as a sprite, its owner's included: the banner stands for it", () => {
@@ -52,7 +61,7 @@ describe('foreign work flags', () => {
         { id: 30, components: { Owner: { player: OWN }, RallyPoint: { flag: RALLY_FLAG } } },
       ],
     };
-    expect(createForeignFlags(fixedViewerSeat(OWN))(withRally).has(RALLY_FLAG)).toBe(true);
-    expect(createForeignFlags(switchableViewerSeat(null))(withRally).has(RALLY_FLAG)).toBe(true);
+    expect(createForeignFlags(fixedViewerSeat(OWN), [])(withRally).has(RALLY_FLAG)).toBe(true);
+    expect(createForeignFlags(switchableViewerSeat(null), [])(withRally).has(RALLY_FLAG)).toBe(true);
   });
 });

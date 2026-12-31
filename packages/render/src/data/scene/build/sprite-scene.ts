@@ -94,7 +94,8 @@ export interface SpriteSceneOptions {
   readonly openDoors?: ReadonlySet<number> | undefined;
   /** The fog-of-war cull; absent = no fog. An entity whose tile it rejects is treated like a
    *  viewport-culled one: no draw item, but kept live so its pooled sprite survives until the fog
-   *  lifts. */
+   *  lifts. A work flag draws through it, so the caller withholds the other seats'
+   *  ({@link withheldRefs}). */
   readonly fogVisible?: ((tileX: number, tileY: number) => boolean) | undefined;
   /** Version of {@link fogVisible}'s answers: a build may keep last build's self-contained items only
    *  under the same one. Absent with a fog cull, every build emits every entity. */
@@ -525,7 +526,8 @@ function collectScene(
     if (offscreen && !isPortrait) return;
     // After the viewport cull on purpose: the fog probe costs a mask lookup per call, so it runs for
     // the few on-screen entities, not the map.
-    const fogged = fogVisible !== undefined && !fogVisible(tileX, tileY);
+    // A work flag stands through the fog: its seat planted it and knows where, and another seat's is withheld.
+    const fogged = fogVisible !== undefined && !('DeliveryFlag' in components) && !fogVisible(tileX, tileY);
     if (fogged && !isPortrait) return;
 
     const inHouse = craft !== undefined ? inHouseDrawAt(craft, inHousePrograms) : undefined;

@@ -68,6 +68,8 @@ export interface FrameLoopDeps {
   readonly fogView: () => FogView | null;
   /** The other views whose memories advance while not drawn (`rememberedFog`). */
   readonly rememberedFog: () => readonly FogView[];
+  /** The seats whose sight a spectator's players' view joins. */
+  readonly sightSeats: readonly number[];
   /** The seat the music's mood and the life-event jingles follow; the whole map reads every seat as
    *  met, and no jingle rings for nobody's seat. */
   readonly viewer: ViewerSeat;
@@ -244,7 +246,7 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
     );
   const signpostOverlay = () => signpostOverlayFrame(cameraCtl.camera(), app.screen.width, app.screen.height);
   // The sprite pool withholds both the felling presenter's refs and the flags other seats' settlers hold.
-  const foreignFlags = createForeignFlags(loop.viewer);
+  const foreignFlags = createForeignFlags(loop.viewer, loop.sightSeats);
   // Every version only grows, so their sum moves when any does.
   const plantedBanners = memoBySnapshot(
     (snapshot: WorldSnapshot) =>

@@ -1877,6 +1877,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       withScriptSounds: scriptSounds.heard,
       fogView: localSeat.fogView,
       rememberedFog: localSeat.rememberedFog,
+      sightSeats,
       viewer,
       onMatchEnd: () => {
         // The relay's word ends a ranked match, which it also gives without the world's.

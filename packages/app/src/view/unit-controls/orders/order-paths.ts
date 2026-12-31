@@ -86,9 +86,10 @@ interface BandMember {
 /**
  * The queued orders of the selected units as paths: from the unit to the order it is on, then stop by stop
  * down its queue. The path stands until the last order is done, though the queue is empty by then. Only what
- * the player ordered is on it: a settler who goes off to eat keeps the path of his orders, and a lone order
- * he takes up again after shows none. A patrol under way of three points or more shows its whole round,
- * though nothing is queued; one between two points shows none. Units sent by the same clicks share one path
+ * the player queued is on it: a settler who goes off to eat keeps the path of his orders, while a lone order
+ * he takes up again after shows none, and neither does one a computer decision left waiting. A patrol under
+ * way of three points or more shows its whole round, though nothing is queued; one between two points shows
+ * none. Units sent by the same clicks share one path
  * through the middle of their formations. Another seat's units show none, and a target the viewer cannot
  * see now is passed over.
  */
@@ -102,7 +103,7 @@ export function createOrderPaths(deps: OrderPathDeps): OrderPathsOf {
   /** What each unit's queue last ended with, which tells its last order from a lone one. */
   const ends = new Map<number, Aim>();
   const aimsOf = (unit: SnapshotEntity): readonly Aim[] => {
-    const queue = queueOf(unit) ?? [];
+    const queue = (queueOf(unit) ?? []).filter((order) => order.aiOrder === undefined);
     // An order broken off for a meal or a drink is still the one under way, queued by nobody.
     const suspended = queue.find(isResumed);
     const waiting = queue.filter((order) => order !== suspended).map(aimOf);
@@ -132,6 +133,14 @@ export function createOrderPaths(deps: OrderPathDeps): OrderPathsOf {
         .filter((stop) => stop !== undefined);
       if (stops.length === 0) continue;
       routes.push({ unit, stops, round: round !== undefined, place: placeOf(deps.content, unit) });
+    }
+    // A queue that ran out while its unit was not selected ends here, or a later lone order could pass for
+    // its last one.
+    for (const id of ends.keys()) {
+      if (seen.has(id)) continue;
+      const unit = entityById(snapshot, id);
+      if (unit === undefined) ends.delete(id);
+      else aimsOf(unit);
     }
     return bandsOf(routes)
       .map((band) => pathOf(snapshot, band))

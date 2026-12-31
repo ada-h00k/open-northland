@@ -97,6 +97,16 @@ describe('collectSpriteScene over the position index', () => {
     ]);
   });
 
+  it("draws a work flag through the fog, unless it is withheld as another seat's", () => {
+    const snapshot = snapshotOf([
+      entity(1, 1, 1, { DeliveryFlag: {} }),
+      entity(2, 2, 1, { DeliveryFlag: {} }),
+    ]);
+    const viewport = { ...viewportAt(1, 1), maxX: viewportAt(2, 1).maxX };
+    const opts = { viewport, fogVisible: () => false, withheldRefs: new Set([2]) };
+    expect(collectSpriteScene(snapshot, opts).items.map((d) => d.ref)).toEqual([1]);
+  });
+
   it('keeps a vehicle whose drawn anchor is framed while its Position sits in the next tile bucket', () => {
     // Cell (8, 2) opens the second bucket column; the leg starts one cell west, at (7, 2), in the first.
     const at = positionOfNode(16, 4);

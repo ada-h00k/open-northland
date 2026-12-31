@@ -159,6 +159,41 @@ describe('createOrderPaths on a running simulation', () => {
     expect(ticks).toBeLessThan(DRIVE_BUDGET);
   });
 
+  it('draws no line for a lone order to where a queue ended while its unit was not selected', () => {
+    const { sim, order, run, pathsOf } = harness();
+    const entity = spawnSettlerDirect(sim, ARMED.shortSword, 4, 5);
+    order({ kind: 'moveUnit', entity, x: 14, y: 10 });
+    order({ kind: 'moveUnit', entity, x: 24, y: 10, queued: true });
+    run(2);
+    expect(pathsOf(entity)).toHaveLength(1);
+    let ticks = 0;
+    while (sim.world.has(entity, components.PlayerOrder) && ticks++ < DRIVE_BUDGET) {
+      run(1);
+      pathsOf();
+    }
+    order({ kind: 'moveUnit', entity, x: 4, y: 5 });
+    run(SET_OUT_TICKS);
+    order({ kind: 'moveUnit', entity, x: 24, y: 10 });
+    run(2);
+    expect(sim.world.has(entity, components.PlayerOrder)).toBe(true);
+    expect(pathsOf(entity)).toEqual([]);
+  });
+
+  it('draws no line for an order a computer decision queued', () => {
+    const { sim, order, run, pathsOf } = harness();
+    const entity = spawnSettlerDirect(sim, ARMED.shortSword, 4, 5);
+    order({ kind: 'moveUnit', entity, x: 30, y: 10 });
+    run(2);
+    const aiOrder = { player: HUMAN_PLAYER, source: 'settlement-defence' } as const;
+    sim.world.add(entity, components.OrderQueue, {
+      orders: [{ kind: 'moveUnit', entity, x: 40, y: 10, aiOrder }],
+      owner: HUMAN_PLAYER,
+    });
+    run(1);
+    expect(sim.world.get(entity, components.OrderQueue).orders).toHaveLength(1);
+    expect(pathsOf(entity)).toEqual([]);
+  });
+
   it('draws the round of two soldiers on patrol as one from the third point, lap after lap, until another order', () => {
     const { sim, order, run, pathsOf } = harness();
     const [first, second] = [4, 6].map((y) => spawnSettlerDirect(sim, ARMED.shortSword, 4, y));

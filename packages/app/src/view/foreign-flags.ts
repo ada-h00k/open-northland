@@ -57,26 +57,32 @@ export function flagHoldingsOf(snapshot: WorldSnapshot): FlagHoldings {
 
 /**
  * The flag sprites hidden from `viewer`: a gatherer's, hunter's, fisher's or carrier's flag shows only to
- * its own seat, and the whole map shows every such flag. A barracks' rally flag never
+ * its own seat, and the whole map shows every such flag. Under the players' sight, whose fog a flag would
+ * stand through, only those of `sightSeats` show. A barracks' rally flag never
  * draws as a sprite: its banner does (`projections/rally-banners.ts`). Answers the same set until a
  * holding or the viewer changes.
  */
-export function createForeignFlags(viewer: ViewerSeat): (snapshot: WorldSnapshot) => ReadonlySet<number> {
+export function createForeignFlags(
+  viewer: ViewerSeat,
+  sightSeats: readonly number[],
+): (snapshot: WorldSnapshot) => ReadonlySet<number> {
   let holdings: FlagHoldings | undefined;
   let version = -1;
-  let seat: number | null = null;
+  let viewed = -1;
   let hidden: ReadonlySet<number> = new Set();
   return (snapshot) => {
     const current = flagHoldingsOf(snapshot);
-    const currentSeat = pickableSeat(viewer);
-    if (current === holdings && current.version === version && currentSeat === seat) return hidden;
+    if (current === holdings && current.version === version && viewer.version() === viewed) return hidden;
+    const seat = pickableSeat(viewer);
+    const inSight = viewer.sharedSight() ? new Set(sightSeats) : null;
     holdings = current;
     version = current.version;
-    seat = currentSeat;
+    viewed = viewer.version();
     const foreign = new Set<number>();
     const own = new Set<number>();
     for (const { flag, owner, rally } of current.byHolder.values()) {
-      (rally || ownedByAnotherSeat(owner, currentSeat) ? foreign : own).add(flag);
+      const unseen = inSight !== null && owner !== undefined && !inSight.has(owner);
+      (rally || unseen || ownedByAnotherSeat(owner, seat) ? foreign : own).add(flag);
     }
     for (const flag of own) foreign.delete(flag);
     hidden = foreign;
