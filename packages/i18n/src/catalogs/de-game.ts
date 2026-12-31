@@ -1655,7 +1655,7 @@ export const deGame = {
       progressCounters: 'Zähler: {count}',
       contest: {
         held: 'Haltezeit',
-        notHeld: 'keine',
+        ground: 'Gebiet',
         relations: { self: 'du', ally: 'Verbündeter', rival: 'Gegner' },
         you: 'Du',
         scoreOf: '{player}: {score}',

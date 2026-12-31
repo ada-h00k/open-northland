@@ -1490,7 +1490,7 @@ export const chsGame = {
       progressCounters: '计数器：{count}',
       contest: {
         held: '占领时间',
-        notHeld: '无',
+        ground: '占领',
         relations: { self: '你', ally: '盟友', rival: '对手' },
         you: '你',
         scoreOf: '{player}：{score}',

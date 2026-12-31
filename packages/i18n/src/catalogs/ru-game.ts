@@ -1635,7 +1635,7 @@ export const ruGame = {
       progressCounters: 'Счётчики: {count}',
       contest: {
         held: 'Время удержания',
-        notHeld: 'нет',
+        ground: 'Место',
         relations: { self: 'вы', ally: 'союзник', rival: 'противник' },
         you: 'Вы',
         scoreOf: '{player}: {score}',

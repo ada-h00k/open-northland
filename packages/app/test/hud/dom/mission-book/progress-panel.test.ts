@@ -51,9 +51,9 @@ describe('mission progress on the goal slip', () => {
     };
     const { panel, marks, dock } = slip();
     panel.update([], marks, false, [contest], null);
-    const [own, rival] = dock?.querySelectorAll('.on-goal-info__row') ?? [];
+    const [own, rival] = dock?.querySelectorAll('.on-contest__seat') ?? [];
     expect(own?.textContent).toMatch(/Ania.*1\/10/);
-    expect(rival?.textContent).toMatch(/<b>Olaf.*3\/10.*02:15/);
+    expect(rival?.textContent).toMatch(/<b>Olaf.*02:15.*3\/10/);
     dock?.querySelector<HTMLButtonElement>('[data-fold]')?.click();
     panel.update([], marks, false, [contest], null);
     expect(dock?.querySelector('.on-slip__progress')?.textContent).toMatch(/1\/10.*3\/10/);

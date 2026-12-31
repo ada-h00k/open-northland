@@ -1567,7 +1567,7 @@ export const enGame = {
       progressCounters: 'Counters: {count}',
       contest: {
         held: 'Time holding the ground',
-        notHeld: 'none',
+        ground: 'Ground',
         relations: { self: 'you', ally: 'ally', rival: 'opponent' },
         you: 'You',
         scoreOf: '{player}: {score}',

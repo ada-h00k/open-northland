@@ -13,21 +13,25 @@ function trackMarkup(label: string, have: number, need: number): string {
   return `<div class="on-goal-info__track" role="progressbar" aria-label="${escapeHtml(label)}" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${bounded}"><div style="width:${(bounded / need) * 100}%"></div></div>`;
 }
 
-/** Every player's score, and how long each has held the ground that earns it. */
+/** One line a player: his colour and name, how long he has held the ground that earns points, his score. */
 function contestMarkup({ label, seats }: ContestRow): string {
   const copy = messages().hud.missionBook.contest;
-  const items = seats
+  const hasGround = seats.some(({ held }) => held !== undefined);
+  const lines = seats
     .map(({ name, relation, colour, score, have, need, held }) => {
-      const tag = relation === null ? '' : ` <small>${escapeHtml(copy.relations[relation])}</small>`;
-      const hold =
-        held === undefined
-          ? ''
-          : `<div class="on-goal-info__hold"><span>${escapeHtml(copy.held)}</span><span>${escapeHtml(held ?? copy.notHeld)}</span></div>`;
-      return `<div class="on-goal-info__row on-goal-info__row--seat${have >= need ? ' on-goal-info__row--reached' : ''}"><div class="on-goal-info__line"><span><i class="on-goal-info__swatch" style="background:${escapeHtml(colour)}"></i><b>${escapeHtml(name)}</b>${tag}</span><span class="on-goal-info__count">${escapeHtml(score)}</span></div>${trackMarkup(name, have, need)}${hold}</div>`;
+      // Rivals are the rest, so only the reader and his allies are named as such.
+      const tag =
+        relation === 'self' || relation === 'ally'
+          ? ` <small>${escapeHtml(copy.relations[relation])}</small>`
+          : '';
+      const time = hasGround ? `<td class="on-contest__held">${escapeHtml(held ?? '-')}</td>` : '';
+      return `<tr class="on-contest__seat${relation === 'self' ? ' on-contest__seat--self' : ''}${have >= need ? ' on-contest__seat--reached' : ''}"><th scope="row"><span class="on-contest__name"><i style="background:${escapeHtml(colour)}"></i><span>${escapeHtml(name)}${tag}</span></span></th>${time}<td class="on-contest__score">${escapeHtml(score)}</td></tr>`;
     })
     .join('');
-  const heading = label === '' ? '' : `<p class="on-goal-info__contest">${escapeHtml(label)}</p>`;
-  return `<div role="group" aria-label="${escapeHtml(label)}">${heading}${items}</div>`;
+  const ground = hasGround
+    ? `<th scope="col" title="${escapeHtml(copy.held)}">${escapeHtml(copy.ground)}</th>`
+    : '';
+  return `<table class="on-contest"><thead><tr><th scope="col">${escapeHtml(label)}</th>${ground}<td></td></tr></thead><tbody>${lines}</tbody></table>`;
 }
 
 /** The contest in a few words for the folded slip; empty where nothing short tells it. */

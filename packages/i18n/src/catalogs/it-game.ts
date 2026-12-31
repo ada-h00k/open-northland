@@ -1583,7 +1583,7 @@ export const itGame = {
       progressCounters: 'Contatori: {count}',
       contest: {
         held: 'Tempo di controllo',
-        notHeld: 'nessuno',
+        ground: 'Terreno',
         relations: { self: 'tu', ally: 'alleato', rival: 'avversario' },
         you: 'Tu',
         scoreOf: '{player}: {score}',

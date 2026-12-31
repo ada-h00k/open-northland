@@ -1491,7 +1491,7 @@ export const chtGame = {
       progressCounters: '計數器：{count}',
       contest: {
         held: '佔領時間',
-        notHeld: '無',
+        ground: '佔領',
         relations: { self: '你', ally: '盟友', rival: '對手' },
         you: '你',
         scoreOf: '{player}：{score}',

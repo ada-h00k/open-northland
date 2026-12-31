@@ -1548,7 +1548,7 @@ export const plGame = {
       progressCounters: 'Liczniki: {count}',
       contest: {
         held: 'Czas zajęcia terenu',
-        notHeld: 'brak',
+        ground: 'Teren',
         relations: { self: 'ty', ally: 'sojusznik', rival: 'przeciwnik' },
         you: 'Ty',
         scoreOf: '{player}: {score}',
