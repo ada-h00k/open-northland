@@ -8225,6 +8225,19 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-order-slot:is(:hover, :focus-within, .on-order-slot--open) > .on-levels:not([hidden]) {
   display: block;
 }
+/* Opened by key the rail stands on the building itself, over the map and the panels. */
+.on-hud .on-levels-spot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 5;
+  pointer-events: auto;
+}
+.on-hud .on-levels-spot > .on-levels {
+  position: static;
+  display: block;
+  padding-bottom: 0;
+}
 .on-hud .on-levels__bar {
   display: flex;
   align-items: center;

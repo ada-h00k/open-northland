@@ -2,7 +2,7 @@ import type { UiCue } from '@open-northland/audio';
 import { postPlayedJob } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
 import { diag } from '@open-northland/platform/log';
-import { projectNode } from '@open-northland/render';
+import { cameraScreenX, cameraScreenY, projectNode } from '@open-northland/render';
 import {
   type Entity,
   entityById,
@@ -198,6 +198,22 @@ export async function createUnitChrome(
     const at = entityAnchor(opts.snapshot(), id, opts.elevation);
     if (at !== null) opts.centerOn(at.x, at.y);
   };
+  const buildingSpot = (id: number): { x: number; y: number } | null => {
+    const box = opts.boundsOf?.(id);
+    const at =
+      box === undefined
+        ? entityAnchor(opts.snapshot(), id, opts.elevation)
+        : { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
+    if (at === null) return null;
+    const camera = opts.camera();
+    const x = cameraScreenX(camera, at.x);
+    const y = cameraScreenY(camera, at.y);
+    const { width, height } = opts.app.screen;
+    if (x < 0 || y < 0 || x > width || y > height) return null;
+    const { sx, sy, rect } = screenScale(opts.canvas, opts.app.renderer.resolution);
+    const hud = opts.domHud.scale();
+    return { x: (rect.left + x / sx) / hud, y: (rect.top + y / sy) / hud };
+  };
   const nodeWidth = nodeBounds(opts.mapSize).width;
   const centreNode = (node: number): void => {
     const { hx, hy } = nodeOfId(node, nodeWidth);
@@ -392,6 +408,7 @@ export async function createUnitChrome(
     },
     keyLabel,
     buildingPeers: (building) => buildingPeers(opts.snapshot(), building),
+    buildingSpot,
   });
   const order = ownedOrder(opts.snapshot, opts.viewer, callbacks.orderCue);
   tradeOfferWindow = createTradeOfferWindow({

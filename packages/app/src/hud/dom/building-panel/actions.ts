@@ -72,4 +72,6 @@ export interface BuildingPanelDeps {
   readonly keyLabel: (action: KeybindingAction) => string;
   /** The owner's buildings of the shown one's type, ascending; an index read. */
   readonly buildingPeers: (building: number) => readonly number[];
+  /** The plane's design-px point of the middle of `building` as the map draws it; null off the screen. */
+  readonly buildingSpot: (building: number) => { readonly x: number; readonly y: number } | null;
 }

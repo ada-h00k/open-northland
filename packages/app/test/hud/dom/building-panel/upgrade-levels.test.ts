@@ -23,17 +23,30 @@ function modelWith(next: UpgradeLevelModel, further: readonly UpgradeLevelModel[
 function setup(model: BuildingPanelModel) {
   const upgrade = vi.fn();
   let current = model;
-  const levels = createUpgradeLevels({ building: { upgrade } }, () => current);
+  let spot: { x: number; y: number } | null = null;
+  const plane = document.createElement('div');
+  const tooltip = { show: vi.fn(), hide: vi.fn() };
+  const levels = createUpgradeLevels(
+    { building: { upgrade }, plane, tooltip, buildingSpot: () => spot },
+    () => current,
+  );
   const slot = levels.slot(document.createElement('button'));
   const rail = slot.querySelector<HTMLElement>('.on-levels');
-  const chips = (): HTMLButtonElement[] => [...slot.querySelectorAll<HTMLButtonElement>('.on-levels__chip')];
+  const chips = (): HTMLButtonElement[] => [
+    ...(rail?.querySelectorAll<HTMLButtonElement>('.on-levels__chip') ?? []),
+  ];
+  const stand = (at: { x: number; y: number } | null): void => {
+    spot = at;
+    levels.refresh();
+  };
   const update = (next: BuildingPanelModel): void => {
     current = next;
     levels.update(next);
   };
   update(model);
   const isOpen = (): boolean => slot.classList.contains('on-order-slot--open');
-  return { upgrade, levels, rail, chips, isOpen, update };
+  const isOnMap = (): boolean => rail !== null && plane.contains(rail);
+  return { upgrade, levels, rail, chips, isOpen, isOnMap, stand, update };
 }
 
 it('raises the building straight to the pressed level, and a refused level sends nothing', () => {
@@ -65,6 +78,20 @@ it('holds the rail open by key with two levels to pick, until a pick, a second p
   levels.toggle();
   update({ ...several, entityId: BUILDING + 1 });
   expect(isOpen()).toBe(false);
+});
+
+it('stands the held rail on the building while it is on the screen, and over the tile while it is not', () => {
+  const { upgrade, levels, chips, isOpen, isOnMap, stand } = setup(modelWith(tier(3, 2), [tier(4, 3)]));
+  stand({ x: 200, y: 100 });
+  expect(isOnMap()).toBe(false);
+  levels.toggle();
+  expect([isOnMap(), isOpen()]).toEqual([true, false]);
+  stand(null);
+  expect([isOnMap(), isOpen()]).toEqual([false, true]);
+  stand({ x: 200, y: 100 });
+  chips()[1]?.click();
+  expect(upgrade.mock.calls).toEqual([[BUILDING, 4]]);
+  expect([isOnMap(), isOpen()]).toEqual([false, false]);
 });
 
 it('leaves the key to raise the building at once when only one level can be picked', () => {

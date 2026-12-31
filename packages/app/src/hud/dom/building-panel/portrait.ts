@@ -161,6 +161,11 @@ export interface PortraitSection {
   toggleLevels(): boolean;
   /** Close the rail {@link toggleLevels} opened; false when it was not open. */
   closeLevels(): boolean;
+  /** Once a frame: the open rail follows its building on the map. */
+  refresh(): void;
+  /** True when this client point is over the rail on the map. */
+  claims(clientX: number, clientY: number): boolean;
+  dispose(): void;
 }
 
 export function createPortraitSection(
@@ -304,6 +309,9 @@ export function createPortraitSection(
     press,
     toggleLevels: () => levels.toggle(),
     closeLevels: () => levels.close(),
+    refresh: () => levels.refresh(),
+    claims: (clientX, clientY) => levels.claims(clientX, clientY),
+    dispose: () => levels.dispose(),
     update(model): void {
       const copy = messages().hud;
       setTip(frame, copy.buildingPanel.centre);

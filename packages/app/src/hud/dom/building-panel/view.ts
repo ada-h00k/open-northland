@@ -33,7 +33,7 @@ export interface BuildingPanel {
   /** The next-alike key: show the next of the shown one's type; false when there is none. */
   browseNext(): boolean;
   /** The upgrade key: press the shown building's Upgrade tile, or with several levels to pick from open
-   *  or close their rail; false when none is shown or it refuses. */
+   *  or close their rail on the building; false when none is shown or it refuses. */
   upgrade(): boolean;
   /** Escape: close the level rail the upgrade key opened; false when it was not open. */
   closeLevels(): boolean;
@@ -43,8 +43,8 @@ export interface BuildingPanel {
   alarm(): boolean;
   /** The HUD scale changed: the portrait's box is measured again. */
   invalidate(): void;
-  /** Once a frame, after the paint: the stock list fits again after the plane changed size, and a shown
-   *  tip follows its control. */
+  /** Once a frame, after the paint: the stock list fits again after the plane changed size, a shown tip
+   *  follows its control and an open level rail its building. */
   refresh(): void;
   /** The person wells' figures, which the owner paints live every frame; none while hidden. */
   figureSlots(): readonly FigureSlot[];
@@ -210,6 +210,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     },
     refresh(): void {
       frame.refreshTip();
+      portrait.refresh();
       if (!refit || shown === null) return;
       refit = false;
       fit();
@@ -221,7 +222,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
       const rect = frame.holeClientRect();
       return rect === null ? null : { entityRef: shown.entityId, kind: 'building', rect };
     },
-    claims: (clientX, clientY) => frame.claims(clientX, clientY),
+    claims: (clientX, clientY) => frame.claims(clientX, clientY) || portrait.claims(clientX, clientY),
     browseNext: () => browse(1),
     upgrade: () => portrait.toggleLevels() || portrait.press('upgrade'),
     closeLevels: () => portrait.closeLevels(),
@@ -231,6 +232,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     dispose(): void {
       deps.hoverCard.hide();
       resizes.disconnect();
+      portrait.dispose();
       frame.dispose();
     },
   };
