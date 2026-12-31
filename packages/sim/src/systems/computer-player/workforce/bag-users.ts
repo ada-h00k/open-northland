@@ -78,7 +78,7 @@ function ofSoldiers(serves: Serves): Serves {
 
 function civilTest(world: World, ctx: SystemContext, player: number, equip: EquipClass): Serves {
   const { content } = ctx;
-  // The seat hands it to its workers alone (`parchments.ts`).
+  // The seat grants it to its workers alone (`grants.ts`).
   if (equip.experienceGainPct !== undefined) {
     const limit = assistantExperienceLimit(world, player);
     return (_world, _ctx, e) => {

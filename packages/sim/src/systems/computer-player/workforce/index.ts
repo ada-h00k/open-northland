@@ -116,7 +116,6 @@ import { settlementGrantOrders } from './grants.js';
 import { assignHaulingCarts } from './hauling-carts.js';
 import { allocateHunters, huntingPlan } from './hunter.js';
 import { marketDealOrders, releasedMerchants } from './market-deals.js';
-import { parchmentOrders } from './parchments.js';
 import { allocateRoadCrew, ROAD_CREW_EXTRA_BUILDERS } from './road-crew.js';
 import {
   builderCap,
@@ -424,7 +423,7 @@ function runWorkforce(
   const soldiers = [...armyCore.men, ...armyFloor.men];
   const drafted = new Set(soldiers);
   const undrafted = (c: PlayerCommand): boolean => !('entity' in c && drafted.has(c.entity));
-  const commands = [
+  return [
     ...flagFollowSwitch(world, player),
     ...toolUpgradeSwitch(world, player),
     ...graduateSwitch(world, player),
@@ -452,8 +451,6 @@ function runWorkforce(
     ...releasedMerchants(world, ctx, player, builderJob),
     ...assignHaulingCarts(world, ctx, player),
   ];
-  const commanded = new Set(commands.flatMap((c) => ('entity' in c ? [c.entity] : [])));
-  return [...commands, ...parchmentOrders(world, ctx, player, commanded)];
 }
 
 /** The command turning the seat's "gatherers move their flags" switch on, until it is: the seat's worked-out
