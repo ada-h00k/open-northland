@@ -1963,7 +1963,7 @@ export const plGame = {
         },
         practiseTrades: {
           label: 'Kurs mistrzowski w szkole',
-          tip: 'Ludzie z warsztatów i farm, którzy mają mniej niż {belowPct}% doświadczenia w zawodzie, idą na Kurs mistrzowski: najpierw bezczynni, potem po {atOnce} naraz pracujący. Absolwent szkoły zostaje na nim od razu. Miejsca w szkole, które asystent zostawia wolne dla twoich rozkazów: {freeSeats}.',
+          tip: 'Ludzie z warsztatów i farm, którzy mają mniej niż {belowPct}% doświadczenia w zawodzie, idą na Kurs mistrzowski: najpierw bezczynni, potem po {atOnce} naraz pracujący. Kto w szkole nauczył się takiego zawodu, zostaje na kursie od razu. Miejsca w szkole, które asystent zostawia wolne dla twoich rozkazów: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Zakładaj rodziny',
@@ -2462,13 +2462,13 @@ export const plGame = {
         nationSkill: 'Premia nacji',
         practised: 'Szkoła',
         raised: 'Pergamin',
-        skill: 'Praca i Pergamin',
+        skill: 'Praca, Szkoła i Pergamin',
       },
       sourceTips: {
         worked: 'Doświadczenie z samej pracy.',
         practised: 'Doświadczenie dodane przez Kurs mistrzowski w Szkole.',
         raised: 'Doświadczenie dodane przez Pergamin noszony w torbie.',
-        skill: 'Premia z doświadczenia zdobytego pracą i z Pergaminu.',
+        skill: 'Premia z doświadczenia zdobytego pracą, z Kursu mistrzowskiego i z Pergaminu.',
         nationSkill: 'Premia z doświadczenia, które nacja ma w warsztatach ponad zwykły poziom.',
       },
       chart: 'Premia z doświadczenia na minutę',

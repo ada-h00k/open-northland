@@ -304,7 +304,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Nur die Erfahrung wächst schneller. Für Entdeckungen zählt jedes gefertigte Stück, wie ohne den Kurs. Mit einem [[good:parchment|Pergament]] in der Tasche geht das Lernen ×{{practice.withParchment}}.',
             'Wer in jeder Fertigkeit seines Berufs, in der er gearbeitet hat, schon 100% hat, gewinnt durch den Kurs nichts. Für Soldaten gibt es ihn nicht.',
             'Der Assistenten-Schalter "Meisterkurs in der Schule" schickt nur Leute, die in einem Gebäude Waren herstellen, also in einer Werkstatt, auf einer Farm oder in einer Kräuterhütte, und weniger als {{practice.belowPct}}% Erfahrung in ihrem Beruf haben. Zuerst gehen die, die seit {{practice.idleSeconds}} s untätig sind, und höchstens {{practice.atOnce}} arbeitende sind zugleich weg. {{practice.seatsKeptFree}} Schulplatz bleibt für deine Befehle frei. Abbauer, Träger und andere kannst du selbst schicken.',
-            'Bei eingeschaltetem Schalter bleibt der Absolvent eines gewöhnlichen Kurses gleich für den Meisterkurs.',
+            'Bei eingeschaltetem Schalter bleibt, wer in der Schule gerade einen dieser Berufe gelernt hat, gleich für den Meisterkurs, es sei denn, deine Befehle warten auf ihn.',
           ],
         },
         {

@@ -11,6 +11,7 @@ import {
   PlayerOrder,
   Position,
   Settler,
+  TrainingOrder,
   zoneOfNode,
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
@@ -213,5 +214,22 @@ describe('scout staleness scouting', () => {
       x: zone.hx,
       y: zone.hy,
     });
+  });
+
+  it('leaves a scout at a school course to it', () => {
+    const sim = staleSim([DEPOSIT], true);
+    const { world } = sim;
+    const scout = ownedSettlers(world, SEAT).find((e) => world.get(e, Settler).jobType === SCOUT);
+    if (scout === undefined) throw new Error('setup: a scout');
+    const orders = () => scoutModule(DEFAULT_BUILD_ORDER).run(world, ctxAt(sim, NOW, fogOfWar(sim)), SEAT);
+    expect(orders()).not.toEqual([]);
+    world.add(scout, TrainingOrder, {
+      house: scout,
+      drillTicksLeft: 1,
+      enrolled: NOW,
+      seated: false,
+      lesson: { kind: 'practice', typeId: SCOUT },
+    });
+    expect(orders()).toEqual([]);
   });
 });

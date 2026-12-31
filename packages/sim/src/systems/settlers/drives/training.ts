@@ -10,6 +10,7 @@ import {
   JobAssignment,
   MoveGoal,
   noteSettlerProgress,
+  OrderQueue,
   ownerOf,
   recordSettlerTrained,
   recordSoldierEnlisted,
@@ -51,7 +52,7 @@ import type { NavigationLimit } from '../../signposts/index.js';
 import { entityNode } from '../../spatial/nodes.js';
 import { atOrWalk, EXERCISE_ATOMIC_ID, startAtomic } from '../atomics/start.js';
 import { enterBuilding } from '../enter-building.js';
-import { stepOut } from '../indoors.js';
+import { stepIn, stepOut } from '../indoors.js';
 import type { PlannerContext } from '../planner/context.js';
 import type { IdleStands } from '../planner/idle-replan.js';
 import { armRecruitInPlace } from '../planner/recruit-arming.js';
@@ -227,7 +228,7 @@ function settleLesson(plan: PlannerContext, school: Entity, lesson: TradeLesson)
 }
 
 /** Keep a graduate whose owner's assistant sends people to practise in his seat for the practice course of the
- *  trade he just learned. The workplace he was posted to waits for him, or his place by the school does. */
+ *  trade he just learned, unless orders wait for him. The workplace he was posted to waits for him, or his place by the school does. */
 function stayToPractise(
   world: World,
   ctx: SystemContext,
@@ -237,6 +238,7 @@ function stayToPractise(
   const owner = ownerOf(world, e);
   const { jobType } = world.get(e, Settler);
   if (owner === undefined || jobType === null || !assistantPractisesTrades(world, owner)) return;
+  if (world.has(e, OrderQueue)) return;
   if (!practiceWorthwhile(world, ctx, e, jobType) || !mayPractiseAt(world, ctx, e, house)) return;
   world.add(e, TrainingOrder, {
     house,
@@ -245,6 +247,7 @@ function stayToPractise(
     enrolled,
     seated,
   });
+  stepIn(world, e, house);
 }
 
 /** Add `ids` to the ascending list `known`, each once. */

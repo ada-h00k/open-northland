@@ -10,6 +10,7 @@ import {
   PlayerOrder,
   Position,
   playerPlacementTribes,
+  TrainingOrder,
   UnderConstruction,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
@@ -646,12 +647,13 @@ function allocateScout(
   return commands;
 }
 
-/** Whether a scout may change trade: not mid-action, which `setJob` would cancel, and on no order. */
+/** Whether a scout may change trade: not mid-action, which `setJob` would cancel, on no order and at no course. */
 function scoutFree(world: World, scout: Entity): boolean {
   return !(
     world.has(scout, CurrentAtomic) ||
     world.has(scout, ErectSignpostOrder) ||
-    world.has(scout, PlayerOrder)
+    world.has(scout, PlayerOrder) ||
+    world.has(scout, TrainingOrder)
   );
 }
 

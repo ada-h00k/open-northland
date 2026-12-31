@@ -3,7 +3,9 @@ import {
   AssistantPractisesTrades,
   JobAssignment,
   learningSlowdownFactor,
+  OrderQueue,
   Owner,
+  Resting,
   Settler,
   SettlerProgress,
   setPlayerPlacementTribes,
@@ -105,7 +107,7 @@ describe('the practice course', () => {
   });
 
   it('keeps a graduate in his seat for it when the assistant sends people, and only then', () => {
-    const lessonAfterCourse = (assistant: boolean) => {
+    const lessonAfterCourse = (assistant: boolean, walkQueued = false) => {
       const sim = practiceSim();
       setAssistantSwitch(sim.world, AssistantPractisesTrades, PLAYER, assistant);
       const school = placeSchool(sim, PLAYER, SCHOOL_AT);
@@ -118,12 +120,19 @@ describe('the practice course', () => {
         enrolled,
         seated: true,
       });
+      const walk = { kind: 'moveUnit', entity: pupil, x: 1, y: 1 } as const;
+      if (walkQueued) sim.world.add(pupil, OrderQueue, { orders: [walk], owner: PLAYER });
       settle(sim, pupil);
       expect(sim.world.get(pupil, Settler).jobType).toBe(CARPENTER);
+      // He leaves the house only when he leaves the school.
+      expect(sim.world.tryGet(pupil, Resting)?.at).toBe(
+        sim.world.has(pupil, TrainingOrder) ? school : undefined,
+      );
       expect(hasPractised(sim.world.get(pupil, SettlerProgress), CARPENTER)).toBe(false);
       return sim.world.tryGet(pupil, TrainingOrder);
     };
     expect(lessonAfterCourse(false)).toBeUndefined();
+    expect(lessonAfterCourse(true, true)).toBeUndefined();
     expect(lessonAfterCourse(true)).toMatchObject({
       lesson: { kind: 'practice', typeId: CARPENTER },
       drillTicksLeft: PRACTICE_COURSE_TICKS,

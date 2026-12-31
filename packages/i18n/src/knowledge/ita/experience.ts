@@ -304,7 +304,7 @@ export const EXPERIENCE: ArticleGroup = {
             "Solo l'esperienza cresce più in fretta. Per le scoperte conta ogni pezzo fatto, come senza il corso. Con una [[good:parchment|Pergamena]] nella borsa si impara ×{{practice.withParchment}}.",
             'Chi ha già il 100% in ogni abilità della sua professione in cui ha lavorato non guadagna nulla dal corso. Per i soldati non esiste.',
             'L\'interruttore dell\'Assistente "Corso da maestro a scuola" manda solo chi produce merci in un edificio, cioè in una bottega, in una Fattoria o in una Capanna delle erbe, e ha meno del {{practice.belowPct}}% di esperienza nella sua professione. Prima vanno quelli inattivi da {{practice.idleSeconds}} s, e di quelli al lavoro ne mancano al massimo {{practice.atOnce}} alla volta. {{practice.seatsKeptFree}} posto a Scuola resta libero per i tuoi ordini. Estrattori, trasportatori e altri puoi mandarli tu.',
-            "Con l'interruttore acceso, chi finisce un corso normale resta subito per il Corso da maestro.",
+            "Con l'interruttore acceso, chi ha appena imparato a Scuola una di queste professioni resta subito per il Corso da maestro, a meno che non lo aspettino i tuoi ordini.",
           ],
         },
         {

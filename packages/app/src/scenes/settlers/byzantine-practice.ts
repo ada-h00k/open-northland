@@ -18,8 +18,8 @@ import type { SceneDefinition } from '../types.js';
 
 /**
  * A Byzantine settlement with a standing school, a baker at work with full input shelves, a smith at a
- * smithy with nothing to forge and an idle collector, so the player can send any of them to hone his
- * craft at once. The fallback catalog gives only the collector's trade an experience track, so the
+ * smithy with nothing to forge and an idle collector, so the player can send any of them to the
+ * practice course at once. The fallback catalog gives only the collector's trade an experience track, so the
  * headless twin checks his.
  */
 
@@ -110,7 +110,7 @@ export const byzantinePracticeScene: SceneDefinition = {
       predicate: (sim) => bakeryOutput(sim) > 0,
     },
     {
-      label: 'the idle collector may hone his craft there',
+      label: 'the idle collector may take the practice course there',
       predicate: collectorMayPractise,
     },
   ],

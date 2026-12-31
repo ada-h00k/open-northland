@@ -1977,7 +1977,7 @@ export const enGame = {
         },
         practiseTrades: {
           label: 'Master course at school',
-          tip: 'Workshop and farm workers with less than {belowPct}% experience in their trade go to the Master course: idle ones first, then working ones, {atOnce} at a time. A school graduate stays for it at once. School seats the assistant keeps free for your own orders: {freeSeats}.',
+          tip: 'Workshop and farm workers with less than {belowPct}% experience in their trade go to the Master course: idle ones first, then working ones, {atOnce} at a time. Whoever has just learned such a trade at school stays for it at once. School seats the assistant keeps free for your own orders: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Found families',
@@ -2490,13 +2490,13 @@ export const enGame = {
         nationSkill: 'Nation bonus',
         practised: 'School',
         raised: 'Parchment',
-        skill: 'Work and Parchment',
+        skill: 'Work, School and Parchment',
       },
       sourceTips: {
         worked: 'Experience from work alone.',
         practised: 'Experience added by the Master course at the School.',
         raised: "Experience added by the Parchment in a worker's bag.",
-        skill: 'From experience earned by work and from the Parchment.',
+        skill: 'From experience earned by work, from the Master course and from the Parchment.',
         nationSkill: 'From the experience the nation has in workshops above the usual level.',
       },
       chart: 'Bonus from experience per minute',

@@ -1886,7 +1886,7 @@ export const chtGame = {
         },
         practiseTrades: {
           label: '學校的大師課程',
-          tip: '作坊和農場裡職業經驗低於 {belowPct}% 的工人去上大師課程：先是閒置的，然後是工作中的，每次最多 {atOnce} 人。學校畢業生會直接留下來上課。助手為你的命令在學校保留的空位：{freeSeats}。',
+          tip: '作坊和農場裡職業經驗低於 {belowPct}% 的工人去上大師課程：先是閒置的，然後是工作中的，每次最多 {atOnce} 人。剛在學校學會這類職業的人會直接留下來上課。助手為你的命令在學校保留的空位：{freeSeats}。',
         },
         foundFamilies: {
           label: '組建家庭',
@@ -2376,13 +2376,13 @@ export const chtGame = {
         nationSkill: '民族加成',
         practised: '學校',
         raised: '羊皮紙',
-        skill: '工作和羊皮紙',
+        skill: '工作、學校和羊皮紙',
       },
       sourceTips: {
         worked: '僅靠工作獲得的經驗。',
         practised: '學校的大師課程增加的經驗。',
         raised: '工人包裡的羊皮紙增加的經驗。',
-        skill: '來自工作獲得的經驗和羊皮紙。',
+        skill: '來自工作獲得的經驗、大師課程和羊皮紙。',
         nationSkill: '來自該民族在作坊中超出正常水準的經驗。',
       },
       chart: '每分鐘的經驗加成',

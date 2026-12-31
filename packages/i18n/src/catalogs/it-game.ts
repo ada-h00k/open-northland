@@ -2006,7 +2006,7 @@ export const itGame = {
         },
         practiseTrades: {
           label: 'Corso da maestro a scuola',
-          tip: "I lavoratori delle botteghe e delle fattorie con meno del {belowPct}% di esperienza nel loro mestiere vanno al Corso da maestro: prima gli inattivi, poi chi lavora, {atOnce} alla volta. Chi finisce la scuola resta subito per seguirlo. Posti a scuola che l'assistente lascia liberi per i tuoi ordini: {freeSeats}.",
+          tip: "I lavoratori delle botteghe e delle fattorie con meno del {belowPct}% di esperienza nel loro mestiere vanno al Corso da maestro: prima gli inattivi, poi chi lavora, {atOnce} alla volta. Chi ha appena imparato a scuola un mestiere simile resta subito per seguirlo. Posti a scuola che l'assistente lascia liberi per i tuoi ordini: {freeSeats}.",
         },
         foundFamilies: {
           label: 'Fonda famiglie',
@@ -2511,13 +2511,13 @@ export const itGame = {
         nationSkill: 'Bonus nazione',
         practised: 'Scuola',
         raised: 'Pergamena',
-        skill: 'Lavoro e Pergamena',
+        skill: 'Lavoro, Scuola e Pergamena',
       },
       sourceTips: {
         worked: 'Esperienza dal solo lavoro.',
         practised: 'Esperienza aggiunta dal Corso da maestro alla Scuola.',
         raised: 'Esperienza aggiunta dalla Pergamena nella borsa di un lavoratore.',
-        skill: "Dall'esperienza guadagnata lavorando e dalla Pergamena.",
+        skill: "Dall'esperienza guadagnata lavorando, dal Corso da maestro e dalla Pergamena.",
         nationSkill: "Dall'esperienza che la nazione ha in bottega oltre il livello normale.",
       },
       chart: "Bonus dall'esperienza al minuto",

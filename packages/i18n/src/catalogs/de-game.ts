@@ -2109,7 +2109,7 @@ export const deGame = {
         },
         practiseTrades: {
           label: 'Meisterkurs in der Schule',
-          tip: 'Arbeiter aus Werkstätten und von Farmen mit weniger als {belowPct}% Erfahrung in ihrem Beruf gehen in den Meisterkurs: zuerst untätige, dann arbeitende, {atOnce} zugleich. Ein Absolvent der Schule bleibt gleich dafür. Schulplätze, die der Assistent für deine Befehle frei hält: {freeSeats}.',
+          tip: 'Arbeiter aus Werkstätten und von Farmen mit weniger als {belowPct}% Erfahrung in ihrem Beruf gehen in den Meisterkurs: zuerst untätige, dann arbeitende, {atOnce} zugleich. Wer in der Schule gerade einen solchen Beruf gelernt hat, bleibt gleich dafür. Schulplätze, die der Assistent für deine Befehle frei hält: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Familien gründen',
@@ -2619,13 +2619,13 @@ export const deGame = {
         nationSkill: 'Volksbonus',
         practised: 'Schule',
         raised: 'Pergament',
-        skill: 'Arbeit und Pergament',
+        skill: 'Arbeit, Schule und Pergament',
       },
       sourceTips: {
         worked: 'Erfahrung allein aus der Arbeit.',
         practised: 'Erfahrung, die der Meisterkurs in der Schule hinzufügt.',
         raised: 'Erfahrung, die das Pergament in der Tasche eines Arbeiters hinzufügt.',
-        skill: 'Aus der durch Arbeit gesammelten Erfahrung und aus dem Pergament.',
+        skill: 'Aus der durch Arbeit gesammelten Erfahrung, aus dem Meisterkurs und aus dem Pergament.',
         nationSkill: 'Aus der Erfahrung, die das Volk in Werkstätten über das übliche Maß hinaus hat.',
       },
       chart: 'Bonus aus Erfahrung pro Minute',

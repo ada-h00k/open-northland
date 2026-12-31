@@ -1885,7 +1885,7 @@ export const chsGame = {
         },
         practiseTrades: {
           label: '学校的大师课程',
-          tip: '作坊和农场里职业经验低于 {belowPct}% 的工人去上大师课程：先是空闲的，然后是工作中的，每次最多 {atOnce} 人。学校毕业生会直接留下来上课。助手为你的命令在学校保留的空位：{freeSeats}。',
+          tip: '作坊和农场里职业经验低于 {belowPct}% 的工人去上大师课程：先是空闲的，然后是工作中的，每次最多 {atOnce} 人。刚在学校学会这类职业的人会直接留下来上课。助手为你的命令在学校保留的空位：{freeSeats}。',
         },
         foundFamilies: {
           label: '组建家庭',
@@ -2375,13 +2375,13 @@ export const chsGame = {
         nationSkill: '民族加成',
         practised: '学校',
         raised: '羊皮纸',
-        skill: '工作和羊皮纸',
+        skill: '工作、学校和羊皮纸',
       },
       sourceTips: {
         worked: '仅靠工作获得的经验。',
         practised: '学校的大师课程增加的经验。',
         raised: '工人包里的羊皮纸增加的经验。',
-        skill: '来自工作获得的经验和羊皮纸。',
+        skill: '来自工作获得的经验、大师课程和羊皮纸。',
         nationSkill: '来自该民族在作坊中超出正常水平的经验。',
       },
       chart: '每分钟的经验加成',

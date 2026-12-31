@@ -335,7 +335,6 @@ export { type FightExperienceEffects, fightExperienceEffects } from './progressi
 export { PAIR_UNITS } from './progression/pair-lift.js';
 // What the school dialog and the settler panel ask of trade practice.
 export {
-  hasPractised,
   PRACTICE_COURSE_TICKS,
   PRACTICE_GAIN_PCT,
   type PracticeRefusal,

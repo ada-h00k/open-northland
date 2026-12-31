@@ -11,6 +11,7 @@ import {
   OrderQueue,
   PlayerOrder,
   Settler,
+  TrainingOrder,
   zoneOfNode,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
@@ -202,7 +203,7 @@ function retreat(
 }
 
 /**
- * Whether `scout` is busy and takes no order: on an order, mid-action, or answering a need. CurrentAtomic
+ * Whether `scout` is busy and takes no order: on an order, at a course, mid-action, or answering a need. CurrentAtomic
  * counts because the order markers are shed the moment a need drive starts an atomic. A hungry or tired
  * scout, on a meal break or with orders queued behind one, is left to the needs drive, which a fresh order
  * would hold up.
@@ -215,6 +216,7 @@ export function scoutBusy(world: World, ctx: SystemContext, scout: Entity): bool
     world.has(scout, ClaimAnimalOrder) ||
     world.has(scout, OpenChestOrder) ||
     world.has(scout, MealBreak) ||
+    world.has(scout, TrainingOrder) ||
     (world.tryGet(scout, OrderQueue)?.orders.length ?? 0) > 0 ||
     anyNeedPressing(world, ctx, scout)
   );
