@@ -9814,13 +9814,15 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 }
 .on-hud .on-net-vote {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-end;
   min-width: 0;
   color: var(--ink-muted);
   font-size: 12px;
   text-align: right;
 }
 .on-hud .on-net-vote__note {
+  max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

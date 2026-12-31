@@ -395,8 +395,9 @@ export function createNetworkWindow(deps: NetworkWindowDeps): NetworkWindow {
     setHidden(view.kick, ballot === null);
     const note = view.vote.lastElementChild;
     if (note instanceof HTMLElement) {
-      setHidden(note, vote === null || ballot !== null);
-      write(note, vote === null ? '' : voteText(vote));
+      const said = vote === null ? '' : voteText(vote);
+      setHidden(note, said === '');
+      write(note, said);
       setTip(note, watching ? `${tipsCopy.vote}. ${copy.observerNoVote}` : tipsCopy.vote);
     }
     if (vote !== null && ballot !== null) {

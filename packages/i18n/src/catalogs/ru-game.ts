@@ -406,14 +406,6 @@ export const ruGame = {
       kickTitle: 'Проголосовать за исключение: {nick}',
       withdraw: 'Отозвать {yes}/{needed}',
       withdrawTitle: 'Отозвать свой голос за исключение: {nick}',
-      /** The vote on a player who is there, asked of everybody at once. */
-      ballot: {
-        title: 'Исключить из игры: {nick}?',
-        self: 'Игроки голосуют за ваше исключение',
-        tally: 'Голосов за: {yes} из {needed} нужных',
-        yes: 'Исключить',
-        no: 'Нет',
-      },
       clock: 'Часы',
       responsiveness: {
         title: 'Реакция на приказы',
@@ -3576,7 +3568,7 @@ export const ruGame = {
     memberReturned: '{nick}: снова в игре',
     memberLeft: '{nick}: выход из игры',
     surrendered: '{nick}: капитуляция',
-    kickVoteOpened: '{by} предлагает исключить из игры: {nick}. Идёт голосование',
+    kickVoteOpened: '{by} предлагает исключить из игры: {nick}. Голосование в окне {window}',
     kickVoteClosed: 'Голосов не хватило, {nick} остаётся в игре',
     desync: 'Рассинхронизация с такта {tick}, ожидание снимка состояния (источник: {nick})',
     desyncTip:

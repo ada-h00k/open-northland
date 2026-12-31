@@ -377,14 +377,6 @@ export const chtGame = {
       kickTitle: '投票踢出 {nick}',
       withdraw: '撤回 {yes}/{needed}',
       withdrawTitle: '撤回你踢出 {nick} 的投票',
-      /** The vote on a player who is there, asked of everybody at once. */
-      ballot: {
-        title: '將 {nick} 踢出遊戲？',
-        self: '玩家正在投票是否將你踢出',
-        tally: '贊成票：{yes}，需要 {needed}',
-        yes: '踢出',
-        no: '不',
-      },
       clock: '時鐘',
       responsiveness: {
         title: '命令反應速度',
@@ -3313,7 +3305,7 @@ export const chtGame = {
     memberReturned: '{nick} 回來了',
     memberLeft: '{nick} 已離開',
     surrendered: '{nick} 已投降',
-    kickVoteOpened: '{by} 想將 {nick} 踢出遊戲，投票進行中',
+    kickVoteOpened: '{by} 想將 {nick} 踢出遊戲，請在「{window}」視窗投票',
     kickVoteClosed: '票數不足，{nick} 留在遊戲中',
     desync: '自邏輯幀 {tick} 起不同步，正在等待快照（基準：{nick}）',
     desyncTip:

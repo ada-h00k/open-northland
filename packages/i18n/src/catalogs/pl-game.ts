@@ -382,14 +382,6 @@ export const plGame = {
       kickTitle: 'Głosuj za wyrzuceniem gracza {nick}',
       withdraw: 'Cofnij głos {yes}/{needed}',
       withdrawTitle: 'Cofnij głos za wyrzuceniem gracza {nick}',
-      /** The vote on a player who is there, asked of everybody at once. */
-      ballot: {
-        title: 'Wyrzucić z gry gracza {nick}?',
-        self: 'Gracze głosują nad wyrzuceniem cię z gry',
-        tally: 'Głosy za: {yes} z {needed} potrzebnych',
-        yes: 'Wyrzuć',
-        no: 'Nie',
-      },
       clock: 'Zegar',
       responsiveness: {
         title: 'Reakcja na rozkazy',
@@ -3434,7 +3426,7 @@ export const plGame = {
     memberReturned: '{nick} wraca',
     memberLeft: '{nick} wychodzi',
     surrendered: '{nick} poddaje się',
-    kickVoteOpened: '{by} chce wyrzucić z gry gracza {nick}, trwa głosowanie',
+    kickVoteOpened: '{by} chce wyrzucić z gry gracza {nick}, głosowanie w oknie {window}',
     kickVoteClosed: 'Za mało głosów, gracz {nick} zostaje w grze',
     desync: 'Rozjazd od kroku {tick}, czekamy na migawkę (wzorzec: {nick})',
     desyncTip:

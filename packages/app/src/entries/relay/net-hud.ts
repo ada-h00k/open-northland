@@ -18,6 +18,8 @@ export interface NetHudDeps {
   readonly relayUrl: string | null;
   /** Who played a seat, which a surrender's line names. */
   readonly nickOf: (player: number) => string | undefined;
+  /** The key that opens the network window, as the player reads it; null while it has none. */
+  readonly networkKey?: () => string | null;
 }
 
 export interface NetHud {
@@ -57,6 +59,12 @@ export function mountNetHud(deps: NetHudDeps): NetHud {
   };
 
   const announce = (text: string, cue?: NetLineCue): void => feed.announce(text, cue);
+  /** The network window by its title, with the key that opens it. */
+  const networkWindow = (): string => {
+    const { title } = messages().hud.network;
+    const key = deps.networkKey?.() ?? null;
+    return key === null ? title : `${title} (${key})`;
+  };
   if (isWatching(client.ranked) && client.ranked.decided === null)
     announce(messages().rankedGame.watcherChat);
   const announceRoom = (room: RoomView): void => {
@@ -115,7 +123,10 @@ export function mountNetHud(deps: NetHudDeps): NetHud {
           const [by] = message.yes;
           if (message.closesInMs === undefined || by === undefined || votedOn.has(message.player)) return;
           votedOn.add(message.player);
-          announce(formatMessage(copy.kickVoteOpened, { by, nick: message.nick }), 'chat');
+          announce(
+            formatMessage(copy.kickVoteOpened, { by, nick: message.nick, window: networkWindow() }),
+            'chat',
+          );
           return;
         }
         case 'kickVoteClosed':

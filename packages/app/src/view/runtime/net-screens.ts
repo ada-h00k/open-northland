@@ -14,7 +14,7 @@ export interface NetScreens extends Pick<NetOverlays, 'clockHeld' | 'chat'> {
 }
 
 export function mountNetScreens(
-  deps: Omit<NetOverlaysDeps, 'scale' | 'plane'> & {
+  deps: Omit<NetOverlaysDeps, 'scale'> & {
     readonly hud: HudDomRoot;
     readonly setCameraSuspended: (suspended: boolean) => void;
     readonly onLeave: () => void;
@@ -38,12 +38,7 @@ export function mountNetScreens(
     gameOver,
     ...overlayDeps
   } = deps;
-  const overlays = mountNetOverlays({
-    ...overlayDeps,
-    source,
-    plane: hud.element,
-    scale: hud.currentScale,
-  });
+  const overlays = mountNetOverlays({ ...overlayDeps, source, scale: hud.currentScale });
   const lost = createLinkLostScreen({ hud, setCameraSuspended, onLeave, wait: linkLostWait });
   return {
     clockHeld: () => overlays.clockHeld(),

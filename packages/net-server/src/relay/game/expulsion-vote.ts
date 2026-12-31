@@ -2,9 +2,10 @@ import { canExpel, expulsionVotesNeeded } from '@open-northland/net-protocol';
 import type { Member } from '../member.js';
 import type { EndedVote, KickOutcome, KickTally, PassedKick } from './kick-vote.js';
 
-/** How long a vote on a player who is there takes yeses. A design value. */
-export const EXPULSION_VOTE_MS = 60_000;
-/** How long after opening a vote a player may open the next, unless the first passes. Every vote asks the
+/** How long a vote on a player who is there takes yeses: time for the others to read of it in the chat and find
+ *  the window it is held in. A design value. */
+export const EXPULSION_VOTE_MS = 2 * 60_000;
+/** How long after opening a vote a player may open the next, unless the first passes. Every vote is told to the
  *  whole room, so nobody can keep asking. A design value. */
 export const EXPULSION_REST_MS = 3 * 60_000;
 

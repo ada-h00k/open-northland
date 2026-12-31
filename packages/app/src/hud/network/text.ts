@@ -1,6 +1,7 @@
 import { bcp47Tag, formatMessage, messages } from '@open-northland/i18n';
 import { TICKS_PER_SECOND } from '@open-northland/net-protocol';
 import type { SpeedBarLook } from '../dom/system/bar.js';
+import { shortTime } from '../ranked/hold.js';
 import { presetAtOrBelow } from '../tool-panel/game-speed.js';
 import {
   isHeldStatus,
@@ -49,12 +50,15 @@ export function statusText(row: Pick<NetPlayerRow, 'status' | 'loadingPercent'>)
   return copy.status[row.status];
 }
 
-/** The countdown to a kick vote, then its tally. */
-export function voteText(vote: NetPlayerVote): string {
+/** The countdown to a kick vote, then its tally unless the client's own button carries it, and the time left to
+ *  a vote that closes. */
+export function voteText({ voteInSeconds, yes, needed, ballot, closesInSeconds }: NetPlayerVote): string {
   const copy = messages().hud.network;
-  return vote.voteInSeconds > 0
-    ? formatMessage(copy.voteIn, { seconds: vote.voteInSeconds })
-    : formatMessage(copy.voteTally, { yes: vote.yes, needed: vote.needed });
+  if (voteInSeconds > 0) return formatMessage(copy.voteIn, { seconds: voteInSeconds });
+  return [
+    ...(ballot === null ? [formatMessage(copy.voteTally, { yes, needed })] : []),
+    ...(closesInSeconds === null ? [] : [shortTime(closesInSeconds)]),
+  ].join(' · ');
 }
 
 const selfNick = (players: readonly NetPlayerRow[]): string | null =>

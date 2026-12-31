@@ -1,4 +1,4 @@
-import { messages } from '@open-northland/i18n';
+import { formatMessage, messages } from '@open-northland/i18n';
 import { NO_RULE_OVERRIDES } from '@open-northland/lockstep';
 import {
   type ChatLine,
@@ -329,4 +329,24 @@ describe('the chat line cues', () => {
         .map((line) => line.cue ?? null),
     ).toEqual([null, 'chat', 'arrival', 'departure']);
   });
+});
+
+it('tells everybody once of a vote on a player who is there, and where it is held', () => {
+  const client = new RelayClientMirror('Ania', () => undefined);
+  for (const message of [{ kind: 'room', room: ROOM }, clock(null)] as const) client.apply(message);
+  const deps = { client, readout: () => READOUT, relayUrl: null, nickOf: () => undefined };
+  const hud = mountNetHud({ ...deps, networkKey: () => 'N' });
+  const send = (message: ServerMessage): void => {
+    client.apply(message);
+    hud.observe(message);
+  };
+  const vote = { kind: 'kickVote', player: 1, nick: 'Bartek', needed: 3, closesInMs: 60_000 } as const;
+  send({ ...vote, yes: ['Edek'] });
+  send({ ...vote, yes: ['Edek', 'Ania'] });
+  const said = formatMessage(messages().net.kickVoteOpened, {
+    by: 'Edek',
+    nick: 'Bartek',
+    window: `${messages().hud.network.title} (N)`,
+  });
+  expect(hud.model().chat.map(({ text }) => text)).toEqual([said]);
 });

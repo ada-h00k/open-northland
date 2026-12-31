@@ -12,7 +12,6 @@ import type {
 import { speedBarLook } from '../../hud/network/text.js';
 import type { ToolPanelController } from '../../hud/tool-panel/index.js';
 import { mountChatPanel, navBeamBox } from './chat-panel.js';
-import { createExpulsionBanner } from './expulsion-banner.js';
 import { speedControlFor } from './session-clock.js';
 
 /** The tool panel's speed bar and network window, as the overlays drive them. */
@@ -23,7 +22,6 @@ export type NetOverlaysController = Pick<
 
 export interface NetOverlaysDeps {
   readonly source: NetPanelSource;
-  readonly plane: HTMLElement;
   readonly scale: () => number;
   readonly controller: NetOverlaysController;
   readonly cue: (cue: UiCue) => void;
@@ -44,11 +42,10 @@ export interface NetOverlays {
 }
 
 /** What a relayed game shows beside the network window, all read off the one panel model: the chat
- *  log above the navigation beam, the status line beside the top-right bar, the ballot of a vote on a player
- *  who is there, and the speed segments at the room's running speed. A hold (the relay's wait list,
- *  `clock.held`) opens the window by itself and its end closes it again, unless the player took the window over
- *  meanwhile. A hold that starts while the player types a chat line opens the window once the line is sent or
- *  dropped. */
+ *  log above the navigation beam, the status line beside the top-right bar, and the speed segments at
+ *  the room's running speed. A hold (the relay's wait list, `clock.held`) opens the window by itself
+ *  and its end closes it again, unless the player took the window over meanwhile. A hold that starts
+ *  while the player types a chat line opens the window once the line is sent or dropped. */
 export function mountNetOverlays(deps: NetOverlaysDeps): NetOverlays {
   const { source } = deps;
   const chat = mountChatPanel({
@@ -68,11 +65,6 @@ export function mountNetOverlays(deps: NetOverlaysDeps): NetOverlays {
       deps.controller.openNetwork();
     },
     cue: deps.cue,
-  });
-  const expulsion = createExpulsionBanner({
-    plane: deps.plane,
-    kick: (seat) => source.kick(seat, true, true),
-    onPress: () => deps.cue('confirm'),
   });
   let waiting = false;
   let syncedClock: NetClockModel | null = null;
@@ -130,7 +122,6 @@ export function mountNetOverlays(deps: NetOverlaysDeps): NetOverlays {
         }
         syncedClock = model.clock;
         syncedPlayers = model.players;
-        expulsion.refresh(model.players);
         ringNew(model);
       }
       chat.setHidden(controller.networkOpen());
@@ -141,7 +132,6 @@ export function mountNetOverlays(deps: NetOverlaysDeps): NetOverlays {
     chat,
     dispose: () => {
       deps.controller.hangBesideBar(null);
-      expulsion.dispose();
       chat.dispose();
     },
   };

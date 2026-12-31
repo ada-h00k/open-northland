@@ -414,14 +414,6 @@ export const deGame = {
       kickTitle: 'Für den Ausschluss stimmen: {nick}',
       withdraw: 'Zurückziehen {yes}/{needed}',
       withdrawTitle: 'Deine Stimme für den Ausschluss zurückziehen: {nick}',
-      /** The vote on a player who is there, asked of everybody at once. */
-      ballot: {
-        title: '{nick} aus dem Spiel ausschließen?',
-        self: 'Die Spieler stimmen über deinen Ausschluss ab',
-        tally: 'Stimmen dafür: {yes} von {needed} nötigen',
-        yes: 'Ausschließen',
-        no: 'Nein',
-      },
       clock: 'Uhr',
       responsiveness: {
         title: 'Reaktion auf Befehle',
@@ -3617,7 +3609,7 @@ export const deGame = {
     memberReturned: '{nick} ist wieder da',
     memberLeft: '{nick} ist gegangen',
     surrendered: '{nick} hat aufgegeben',
-    kickVoteOpened: '{by} möchte {nick} aus dem Spiel ausschließen, die Abstimmung läuft',
+    kickVoteOpened: '{by} möchte {nick} aus dem Spiel ausschließen, Abstimmung im Fenster {window}',
     kickVoteClosed: 'Zu wenige Stimmen, {nick} bleibt im Spiel',
     desync: 'Seit Tick {tick} nicht synchron. Warten auf Zustandsabbild (Referenz: {nick})',
     desyncTip:

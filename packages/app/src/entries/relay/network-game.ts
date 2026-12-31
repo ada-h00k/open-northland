@@ -4,6 +4,7 @@ import { errorText } from '@open-northland/client-shell/diag/error-text';
 import { reportProblem } from '@open-northland/client-shell/diag/report/problem';
 import { bindDisplayMode } from '@open-northland/client-shell/page/fullscreen';
 import { releaseDocument } from '@open-northland/client-shell/page/navigation-guard';
+import { readStoredSettings } from '@open-northland/client-shell/settings/store';
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { GameSession } from '@open-northland/lockstep';
 import { verifyInitialSave } from '@open-northland/net-client';
@@ -11,6 +12,7 @@ import { MAX_LOADING_PROGRESS, type ServerMessage, type SignalNode } from '@open
 import { diag } from '@open-northland/platform/log';
 import { menuSearch } from '@open-northland/platform/url-params';
 import { serializeSaveGame } from '@open-northland/sim';
+import { keyDisplayLabel } from '@open-northland/ui/keybindings';
 import { currentDiagGameSession, setDiagGameSession } from '@open-northland/world/diag/session';
 import type { LinkReport } from '@open-northland/world/session/worker/net-protocol';
 import {
@@ -457,7 +459,16 @@ export function renderNetworkGame(
           return;
         }
         view = presented;
-        hud = mountNetHud({ client, readout, relayUrl: connection.url, nickOf: seatNicks.nickOf });
+        hud = mountNetHud({
+          client,
+          readout,
+          relayUrl: connection.url,
+          nickOf: seatNicks.nickOf,
+          networkKey: () => {
+            const { network } = readStoredSettings().keyBindings;
+            return network === null ? null : keyDisplayLabel(network);
+          },
+        });
         dismissPlaque();
         if (resyncing !== null) {
           hud.resynced(resyncing);

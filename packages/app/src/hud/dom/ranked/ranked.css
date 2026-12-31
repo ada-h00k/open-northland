@@ -164,11 +164,6 @@
   flex: none;
   gap: 8px;
 }
-/* A ballot runs out within a minute, so it stands over the windows and the mission book (z-index 250), and under
-   the dialogs (300). */
-.on-hud .on-ranked-banner.is-ballot {
-  z-index: 260;
-}
 /* A short notice keeps under the banner, whose place it otherwise shares. */
 .on-hud .on-ranked-banner:not([hidden]) ~ .on-centre-notice {
   top: max(15%, 172px);
