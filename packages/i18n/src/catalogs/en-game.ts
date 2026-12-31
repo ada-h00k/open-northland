@@ -1724,6 +1724,7 @@ export const enGame = {
       free: 'free',
       freeMen: 'Free civilians',
       soldiers: 'soldiers',
+      settlers: 'settlers',
       housedFamilies: 'families housed',
       children: 'Children',
       girls: 'girls',

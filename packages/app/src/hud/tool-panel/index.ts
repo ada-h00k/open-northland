@@ -68,6 +68,7 @@ import { createPlacementStrip } from '../dom/placement-strip.js';
 import type { ClientRect } from '../dom/portrait-hole.js';
 import { createResidentsWindow } from '../dom/residents-window.js';
 import { createHudSystemBar, type HudSystemBarDeps, type SpeedBarLook } from '../dom/system/bar.js';
+import type { HudSummaryDeps } from '../dom/system/summary.js';
 import type { CentralWindows } from '../dom/trade-window/window.js';
 import { createUpgradeGroundSwitch } from '../dom/upgrade-ground-switch.js';
 import { createWallPiecePalette } from '../dom/wall-piece-palette.js';
@@ -217,6 +218,8 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly civiliansOnCourse: (player: number) => number;
   /** The families in a seat's homes. */
   readonly housing: (player: number) => Housing;
+  /** Who of a seat's men carries the goods of each switch. */
+  readonly carriers: HudSummaryDeps['carriers'];
   /** Whether people grow hungry in this game. */
   readonly needsOn: () => boolean;
   /** The statistics window's seam: the session's statistics reads, the viewed seat and its idle men. */
@@ -948,6 +951,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
         shortages: shortages.read,
         civiliansOnCourse: opts.civiliansOnCourse,
         housing: opts.housing,
+        carriers: opts.carriers,
       },
       onPauseToggle: () => ctx.cue(speed.togglePause() ? 'confirm' : 'fail'),
       onSpeed: (running) => ctx.cue(speed.setRunning(running) ? 'confirm' : 'fail'),

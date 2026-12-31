@@ -1803,6 +1803,7 @@ export const ruGame = {
       free: 'свободные',
       freeMen: 'Свободные граждане',
       soldiers: 'солдаты',
+      settlers: 'поселенцы',
       housedFamilies: 'семьи в домах',
       children: 'Дети',
       girls: 'девочки',

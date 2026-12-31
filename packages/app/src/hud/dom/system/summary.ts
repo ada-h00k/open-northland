@@ -3,12 +3,15 @@ import type { HudModel } from '@open-northland/render';
 import { FIGURE } from '@open-northland/ui/icons';
 import { removeAttribute, setAttribute, setClass, setHidden, write } from '@open-northland/ui/parts/dom';
 import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
+import type { GiveSwitchId } from '@open-northland/world/game/assistant-grant-ids';
+import type { Carriers, SwitchCarriers } from '@open-northland/world/game/assistant-shortages';
 import { lastsText } from '../../statistics/tabs/economy/format.js';
 import type { Housing } from '../../summary/housing.js';
 import { summaryPopulation } from '../../summary/model.js';
 import { type Shortage, type StockShortages, shortGoods } from '../../summary/shortages.js';
 import {
   amountOf,
+  CARRIED_GOODS,
   counterColumns,
   groupTotals,
   isSoloGroup,
@@ -40,6 +43,12 @@ export interface HudSummaryDeps {
   readonly civiliansOnCourse: (player: number) => number;
   /** The families in the seat's homes, read only while the residents' breakdown is open. */
   readonly housing: (player: number) => Housing;
+  /** Who of the seat's men carries the goods of each switch, read only while a breakdown that tells it is
+   *  open. */
+  readonly carriers: (
+    player: number,
+    switches: readonly GiveSwitchId[],
+  ) => ReadonlyMap<GiveSwitchId, SwitchCarriers>;
 }
 
 /** The counters left of the clock: the men and women, then the stock, each with a breakdown that opens on
@@ -80,11 +89,20 @@ interface CountButton {
   readonly name: string;
 }
 
-interface TipRow {
-  readonly goodId: string;
+interface FigureRow {
   readonly row: HTMLElement;
   readonly figure: HTMLElement;
+}
+
+interface TipRow extends FigureRow {
+  readonly goodId: string;
   readonly note: HTMLElement;
+  /** Who carries the good, under its row; null for a good nobody is given. */
+  readonly carriers: {
+    readonly id: GiveSwitchId;
+    readonly soldiers: FigureRow;
+    readonly settlers: FigureRow;
+  } | null;
 }
 
 interface Group {
@@ -101,7 +119,7 @@ interface StockCounterView {
   readonly columnHost: HTMLElement;
   readonly picture: StockPictureView;
   /** How long the food lasts, under the food's breakdown. */
-  readonly foodRow: { readonly row: HTMLElement; readonly figure: HTMLElement } | null;
+  readonly foodRow: FigureRow | null;
   rows: readonly TipRow[];
   listed: string;
 }
@@ -166,6 +184,8 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
       keepTipOnScreen(group.tip);
       for (const { button } of group.buttons) button.setAttribute('aria-expanded', 'true');
       if (group === residents) showHousing();
+      const view = views.find((stock) => stock.group === group);
+      if (view !== undefined) showCarriers(view);
     }
   };
 
@@ -204,9 +224,13 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     const said = formatMessage(copy.count, { name, count: value });
     setAttribute(button, 'aria-label', note === '' ? said : `${said}. ${note}`);
   };
-  const setRow = (row: { row: HTMLElement; figure: HTMLElement }, value: number): void => {
+  const setRow = (row: FigureRow, value: number): void => {
     write(row.figure, String(value));
     row.row.classList.toggle('on-tip__row--zero', value === 0);
+  };
+  const setShareRow = ({ row, figure }: FigureRow, part: number, whole: number): void => {
+    write(figure, `${formatNumber(part)} / ${formatNumber(whole)}`);
+    setClass(row, 'on-tip__row--zero', part === 0);
   };
 
   // Residents: the two counters, each with the children of its sex, over one breakdown.
@@ -307,7 +331,13 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
             note.className = 'on-tip__short';
             tip.figure.before(note);
             host.append(tip.row);
-            rows.push({ goodId, ...tip, note });
+            const id = CARRIED_GOODS.get(goodId);
+            const carriers =
+              id === undefined
+                ? null
+                : { id, soldiers: tipRow(copy.soldiers, SUB), settlers: tipRow(copy.settlers, SUB) };
+            if (carriers !== null) host.append(carriers.soldiers.row, carriers.settlers.row);
+            rows.push({ goodId, ...tip, note, carriers });
           }
           return host;
         }),
@@ -399,17 +429,40 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
         totalOf(view.counter.members, totals),
         showPicture(view, tally, totals, shortages, model.tick),
       );
+      if (view.group === open) showCarriers(view);
     }
   };
 
   const showHousing = (): void => {
     const player = shown?.model.player ?? null;
-    const { row, figure } = housedFamiliesRow;
-    setHidden(row, player === null);
+    setHidden(housedFamiliesRow.row, player === null);
     if (player === null) return;
     const { families, places } = deps.housing(player);
-    write(figure, `${formatNumber(families)} / ${formatNumber(places)}`);
-    setClass(row, 'on-tip__row--zero', families === 0);
+    setShareRow(housedFamiliesRow, families, places);
+  };
+
+  /** Count who carries the goods the open breakdown lists. A side with nobody the good helps has no row. */
+  const showCarriers = ({ rows }: StockCounterView): void => {
+    const listed = rows.flatMap(({ carriers }) => carriers ?? []);
+    if (listed.length === 0) return;
+    const player = shown?.model.player ?? null;
+    const counts =
+      player === null
+        ? null
+        : deps.carriers(
+            player,
+            listed.map(({ id }) => id),
+          );
+    const showSide = (row: FigureRow, side: Carriers | undefined): void => {
+      const isEmpty = side === undefined || side.men === 0;
+      setHidden(row.row, isEmpty);
+      if (!isEmpty) setShareRow(row, side.carrying, side.men);
+    };
+    for (const { id, soldiers, settlers } of listed) {
+      const held = counts?.get(id);
+      showSide(soldiers, held?.soldiers);
+      showSide(settlers, held?.settlers);
+    }
   };
 
   const showPeople = (model: HudModel): number => {

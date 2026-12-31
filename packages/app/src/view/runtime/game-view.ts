@@ -57,6 +57,7 @@ import { colourHex } from '@open-northland/ui/parts/dom';
 import { createTooltip, TOOLTIP_Z_INDEX } from '@open-northland/ui/parts/tooltip';
 import { mountHudDomRoot } from '@open-northland/ui/root';
 import { currentDiagGameSession, setDiagGameSession } from '@open-northland/world/diag/session';
+import { switchCarriersOf } from '@open-northland/world/game/assistant-shortages';
 import { recordedName, settlerName } from '@open-northland/world/game/character-names/index';
 import {
   installPetNames,
@@ -931,6 +932,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       madeGoods: madeGoodsOf(host.content, () => answers.buildTribes(localSeat.viewerPlayer())),
       civiliansOnCourse: (player) => civiliansOnCourse(host.snapshot(), player),
       housing: (player) => housingOf(host.snapshot(), player, host.content.buildings, host.content.goods),
+      carriers: (player, switches) => switchCarriersOf(host.snapshot(), host.content, player, switches),
       needsOn: () => needsRuleEnabled(host.snapshot()),
       statistics: {
         host,

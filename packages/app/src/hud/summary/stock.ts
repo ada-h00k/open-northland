@@ -1,5 +1,10 @@
 import type { HudModel } from '@open-northland/render';
 import { systems } from '@open-northland/sim';
+import {
+  GIVE_SWITCH_GOODS,
+  GIVE_SWITCH_IDS,
+  type GiveSwitchId,
+} from '@open-northland/world/game/assistant-grant-ids';
 
 /**
  * The top bar's stock: the seat's goods folded into groups, and the layouts that join groups while the bar
@@ -85,6 +90,17 @@ export const groupGoods = (id: StockGroupId): readonly string[] => GROUP_GOODS[i
 
 const GROUPS = Object.keys(GROUP_GOODS) as StockGroupId[];
 export const LISTED_GOODS: ReadonlySet<string> = new Set(GROUPS.flatMap(groupGoods));
+
+/** The groups whose breakdown tells how many people carry each good: what a whole settlement is given. The
+ *  potions and amulets, a dozen goods few people get, stay at their one row each. */
+const CARRIED_GROUPS: readonly StockGroupId[] = ['drinks', 'equipment'];
+
+/** The goods whose carriers the breakdowns count, each with the assistant's switch that hands it out. */
+export const CARRIED_GOODS: ReadonlyMap<string, GiveSwitchId> = new Map(
+  GIVE_SWITCH_IDS.flatMap((id) => GIVE_SWITCH_GOODS[id].map((goodId) => [goodId, id] as const)).filter(
+    ([goodId]) => CARRIED_GROUPS.some((group) => groupGoods(group).includes(goodId)),
+  ),
+);
 
 /** A counter's name: a key of the bar's own words, or the one good it counts. */
 export type StockName =

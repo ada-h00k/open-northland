@@ -29,6 +29,7 @@ import {
   assistantShortagesOf,
   giveSwitchGearOf,
   heldWeaponsOf,
+  switchCarriersOf,
 } from '@open-northland/world/game/assistant-shortages';
 import { HUMAN_PLAYER, PRIMARY_TRIBE } from '@open-northland/world/game/rules';
 import { describe, expect, it } from 'vitest';
@@ -294,6 +295,35 @@ describe('assistantShortagesOf', () => {
     expect(shortages.giveMead).toEqual({
       lacking: 3,
       byGroup: { civilians: 1, workers: 1, soldiers: 1 },
+    });
+  });
+});
+
+describe('switchCarriersOf', () => {
+  it('counts who carries a good among the men it does something for, the soldiers apart', () => {
+    const bag = (...goods: number[]): Pick<Gear, 'misc'> => ({ misc: [...goods.map(held), null, null] });
+    const snapshot = snapshotOf([
+      man(1, JOB_SOLDIER, bag(GOOD_MEAD, GOOD_MEAD)),
+      man(2, JOB_SOLDIER, bag(GOOD_PROVISIONS, GOOD_MEAD)), // provisions are food and mead in one place
+      man(3, JOB_SOLDIER, bag(GOOD_PROVISIONS)),
+      man(4, JOB_SOLDIER),
+      man(5, JOB_COLLECTOR, { ...bag(GOOD_PARCHMENT), boots: held(GOOD_SHOES), tool: held(GOOD_TOOL_IRON) }),
+      man(6, JOB_CIVILIST, bag(GOOD_MEAD)),
+      man(7, JOB_SCOUT),
+      man(8, JOB_HERO),
+      man(9, JOB_CIVILIST, {}, { Female: { female: true } }),
+      man(10, JOB_COLLECTOR, {}, { Age: { ticks: 0, asOf: null } }),
+      man(11, JOB_COLLECTOR, bag(GOOD_MEAD), {}, RIVAL_PLAYER),
+    ]);
+    const switches = ['giveMead', 'giveBoots', 'giveIronTools', 'giveParchment'] as const;
+    const carriers = switchCarriersOf(snapshot, content, HUMAN_PLAYER, switches);
+    expect(Object.fromEntries(carriers)).toEqual({
+      giveMead: { soldiers: { carrying: 3, men: 4 }, settlers: { carrying: 1, men: 3 } },
+      giveBoots: { soldiers: { carrying: 0, men: 4 }, settlers: { carrying: 1, men: 3 } },
+      // Neither a soldier, a scout nor a man without a trade works with a tool.
+      giveIronTools: { soldiers: { carrying: 0, men: 0 }, settlers: { carrying: 1, men: 1 } },
+      // A scout learns nothing from a parchment.
+      giveParchment: { soldiers: { carrying: 0, men: 4 }, settlers: { carrying: 1, men: 2 } },
     });
   });
 });

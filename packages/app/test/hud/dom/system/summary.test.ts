@@ -101,6 +101,32 @@ describe('the summary counters', () => {
     expect(housed()).toEqual(['15 / 20']);
   });
 
+  it('tells who carries a good under its row, read only while its breakdown is open', () => {
+    let carrying = 5;
+    const carriers = vi.fn(
+      () =>
+        new Map([
+          ['giveSpice', { soldiers: { carrying, men: 20 }, settlers: { carrying: 0, men: 0 } }],
+        ] as const),
+    );
+    const { summary, all, counters } = mounted({ carriers });
+    const shares = (): (string | null)[] =>
+      all('.on-tip__row--sub:not([hidden]) b')
+        .map((figure) => figure.textContent)
+        .filter((text) => text?.includes('/') === true);
+    summary.update(model(1, { spice: 11, leather: 3 }));
+    expect(carriers).not.toHaveBeenCalled();
+    const spice = counters().find(
+      (group) => group.querySelector('.on-tip__row--good')?.textContent === 'spice11',
+    );
+    spice?.dispatchEvent(new MouseEvent('mouseenter'));
+    // A side with nobody to carry it has no row.
+    expect(shares()).toEqual(['5 / 20']);
+    carrying = 6;
+    summary.update(model(1, { spice: 10, leather: 3 }));
+    expect(shares()).toEqual(['6 / 20']);
+  });
+
   it('joins groups in a narrow room without losing a unit, and parts them when the room is back', () => {
     const { summary, counters } = mounted();
     summary.update(model(0, { wood: 40, brick: 7, leather: 3 }));

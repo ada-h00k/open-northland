@@ -1823,6 +1823,7 @@ export const deGame = {
       free: 'frei',
       freeMen: 'Freie Zivilisten',
       soldiers: 'Soldaten',
+      settlers: 'Siedler',
       housedFamilies: 'Familien in Häusern',
       children: 'Kinder',
       girls: 'Mädchen',

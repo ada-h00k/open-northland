@@ -1743,6 +1743,7 @@ export const itGame = {
       free: 'liberi',
       freeMen: 'Civili liberi',
       soldiers: 'soldati',
+      settlers: 'coloni',
       housedFamilies: 'famiglie in casa',
       children: 'Bambini',
       girls: 'bambine',

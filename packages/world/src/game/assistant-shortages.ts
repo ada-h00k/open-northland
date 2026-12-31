@@ -62,6 +62,17 @@ export const NO_SHORTAGES: AssistantShortages = Object.fromEntries(
 const slotGood = (slot: unknown): number | undefined =>
   num((slot as { goodType?: unknown } | null | undefined)?.goodType);
 
+/** The goods in a man's boots and tool slots and his misc row. */
+function carriedGoodsOf(e: EntitySnapshot): readonly number[] {
+  const eq = e.components.Equipment as { boots?: unknown; tool?: unknown; misc?: unknown } | undefined;
+  return [eq?.boots, eq?.tool, ...(Array.isArray(eq?.misc) ? eq.misc : [])].flatMap(
+    (slot) => slotGood(slot) ?? [],
+  );
+}
+
+const heldWeaponOf = (e: EntitySnapshot): number | undefined =>
+  slotGood((e.components.Equipment as { weapon?: unknown } | undefined)?.weapon);
+
 /** Which of a grown man's slots have room, and the misc goods he carries beside a free misc place. */
 function roomOf(e: EntitySnapshot): { open: Record<FilledSlot, boolean>; heldOpen: number[] } {
   const eq = e.components.Equipment as { boots?: unknown; tool?: unknown; misc?: unknown } | undefined;
@@ -117,7 +128,7 @@ function dressedMan(e: EntitySnapshot): { owner: number; job: number } | undefin
   const owner = ownerPlayerOf(e);
   const species = speciesOfComponents(e.components);
   const trade = species === undefined ? settlerJobType(e) : undefined;
-  const weapon = slotGood((e.components.Equipment as { weapon?: unknown } | undefined)?.weapon);
+  const weapon = heldWeaponOf(e);
   const job =
     species === undefined ? (trade === undefined ? undefined : tallyKey(trade, weapon)) : speciesKey(species);
   return owner === undefined || job === undefined ? undefined : { owner, job };
@@ -432,6 +443,50 @@ export function assistantShortagesOf(
   return shortages as AssistantShortages;
 }
 
+/** Of the men a good does something for, how many carry it. */
+export interface Carriers {
+  readonly carrying: number;
+  readonly men: number;
+}
+
+/** The {@link Carriers} of a switch's goods among a seat's soldiers and its other men. */
+export interface SwitchCarriers {
+  readonly soldiers: Carriers;
+  readonly settlers: Carriers;
+}
+
+/** Who of `seat` carries the goods of each of `switches`, out of the switch's pool as {@link assistantShortagesOf}
+ *  takes it. A good formed from them counts too: provisions are the mead or the spices in a soldier's bag. A
+ *  walk over the seat's people, so ask only while the answer is on show. */
+export function switchCarriersOf(
+  snapshot: WorldSnapshot,
+  content: ContentSet,
+  seat: number,
+  switches: readonly GiveSwitchId[],
+): ReadonlyMap<GiveSwitchId, SwitchCarriers> {
+  const pools = poolsOf(content);
+  const tallies = switches.flatMap((id) => {
+    const pool = pools.switches.get(id);
+    const nobody = () => ({ carrying: 0, men: 0 });
+    return pool === undefined ? [] : [{ id, pool, soldiers: nobody(), settlers: nobody() }];
+  });
+  for (const e of settlersOwnedBy(snapshot, seat)) {
+    if (dressedMan(e) === undefined) continue;
+    const job = heldJobType(content, e);
+    if (job === undefined) continue;
+    const carried = carriedGoodsOf(e);
+    const weapon = heldWeaponOf(e);
+    for (const { pool, soldiers, settlers } of tallies) {
+      const group = takerGroupOf(pools, pool, job, weapon);
+      if (group === null) continue;
+      const side = group === 'soldiers' ? soldiers : settlers;
+      side.men++;
+      if (carried.some((good) => pool.goods.includes(good))) side.carrying++;
+    }
+  }
+  return new Map(tallies.map(({ id, soldiers, settlers }) => [id, { soldiers, settlers }]));
+}
+
 /** One settler's gear against the give switches. */
 export interface GiveSwitchGear {
   /** The switches whose good he goes without though it would do something for him: he is in the switch's
@@ -455,17 +510,13 @@ export function giveSwitchGearOf(
   learningSlowdown = 1,
 ): GiveSwitchGear {
   const pools = poolsOf(content);
-  const eq = e.components.Equipment as
-    | { boots?: unknown; tool?: unknown; weapon?: unknown; misc?: unknown }
-    | undefined;
-  const carried = [eq?.boots, eq?.tool, ...(Array.isArray(eq?.misc) ? eq.misc : [])].map(slotGood);
-  const weapon = slotGood(eq?.weapon);
+  const carried = carriedGoodsOf(e);
+  const weapon = heldWeaponOf(e);
   const { open } = roomOf(e);
   const dressed = isAdult(e) && !isFemale(e);
   const lacks: GiveSwitchId[] = [];
   const holds: GiveSwitchId[] = [];
-  const carriesOf = (goods: readonly number[]): boolean =>
-    carried.some((good) => good !== undefined && goods.includes(good));
+  const carriesOf = (goods: readonly number[]): boolean => carried.some((good) => goods.includes(good));
   for (const [id, pool] of pools.switches) {
     if (carriesOf(pool.given)) holds.push(id);
     else if (
