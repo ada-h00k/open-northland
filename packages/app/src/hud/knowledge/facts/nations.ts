@@ -30,13 +30,21 @@ import {
 } from './reader.js';
 import { CARRY_STEP_EXTRA_SECONDS } from './work.js';
 
+/** What `tribe` adds to its soldier's step, in seconds, below zero where the step is shorter. */
+const soldierStepSeconds =
+  (tribe: number): FactReader =>
+  (base) => {
+    const ticks = soldierTraitsOfTribe(base, tribe)?.stepTicks;
+    return ticks === undefined ? undefined : seconds(ticks);
+  };
+
 /** The numbers the articles name for what sets each nation's fighters apart. */
 const FIGHTER_FACTS: Readonly<Record<string, Fact>> = {
-  'nation.frankStepExtra': twoDecimals((base) => {
-    const ticks = soldierTraitsOfTribe(base, FRANK)?.stepTicks;
-    return ticks === undefined ? undefined : seconds(ticks);
+  'nation.frankStepExtra': twoDecimals(soldierStepSeconds(FRANK)),
+  'nation.saracenStepSaved': twoDecimals((base) => {
+    const extra = soldierStepSeconds(SARACEN)(base);
+    return extra === undefined ? undefined : -extra;
   }),
-  'nation.saracenWeightPct': whole((base) => soldierTraitsOfTribe(base, SARACEN)?.equipmentWeightPct),
 };
 
 /** A nation's bonus fact reads undefined where the tribe carries no such trait, so its article block hides. */

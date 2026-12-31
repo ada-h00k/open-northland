@@ -46,6 +46,16 @@ describe('walkStepTicks', () => {
     expect(walkStepTicks(4, { ...WIND, shoes: false, equipmentWeight: 5 })).toBe(7); // 2 + ceil((6 + 2 + 2) / 2)
   });
 
+  it("adds a nation's ticks to the penalties and takes a swift nation's off the whole step", () => {
+    const SLOW = { ...SHOD, stepTicksAdded: 1 };
+    const QUICK = { ...SHOD, stepTicksAdded: -1 };
+    expect([1, 2, 3, 4, 5].map((r) => walkStepTicks(r, SLOW))).toEqual([5, 7, 9, 11, 13]);
+    expect([1, 2, 3, 4, 5].map((r) => walkStepTicks(r, QUICK))).toEqual([3, 5, 7, 9, 11]);
+    const WIND = { stepTicksSaved: 2, stepPenaltyPct: 50, equipmentWeight: 5 };
+    expect(walkStepTicks(2, { ...SLOW, ...WIND })).toBe(5); // 2 + ceil((2 + 1 + 2) / 2)
+    expect(walkStepTicks(2, { ...QUICK, ...WIND })).toBe(3); // 2 - 1 + ceil((2 + 2) / 2)
+  });
+
   it('scales the whole step by the walker’s own pace, above the floor of 3 only', () => {
     expect(walkStepTicks(2, { ...UNMODIFIED_STEP, pacePct: 200 })).toBe(4);
     expect(walkStepTicks(2, { ...UNMODIFIED_STEP, pacePct: 150 })).toBe(6); // 8 / 1.5, rounded up

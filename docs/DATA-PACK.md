@@ -87,6 +87,7 @@ The pack's combat rules differ from the original data in these ways:
   string let go, and every nation strikes and shoots a weapon at the same ticks. An event of tick N comes with
   the picture of tick N + 1. The mod's hits differ by nation and stray from the pictures by up to nine ticks.
   The catapult is the exception: its stone leaves at tick 1, and the renderer raises the arm with it.
+- The short sword weighs 1 and the crossbow 2, in every nation's row; the original's short sword weighs 0.
 - The basic weapons of every nation carry the same values, except:
   - the short sword: the Viking, Frankish, Byzantine and Egyptian rows carry a shield, deal 80% in
     every column, block 35% of arrows and take 85% of a blow; the Saracen row keeps the full values and
@@ -265,11 +266,10 @@ The pack's nations differ by what their trained soldiers have by nature. A `[tri
 - `soldierArrowBlockChance <percent>` with `soldierArrowBlockSound <logic sound type>`: the share of
   arrows from the front or a side he blocks himself, rolled after his weapon's own `arrowblockchance`, with
   a shield or without one;
-- `soldierStepTicks <ticks>`: ticks every step costs him on top;
-- `soldierEquipmentWeightPct <percent>`: the share of his gear's weight that slows his walk.
+- `soldierStepTicks <ticks>`: ticks every step costs him on top, or below zero the ticks it costs him less.
 
 The Franks take 92% in every armour and none, block 10% of arrows and take one tick more per step. The
-Saracens feel half the weight of their gear.
+Saracens take one tick less.
 
 The pack's vehicles differ from the original's too:
 

@@ -260,7 +260,6 @@ export {
   UNMODIFIED_STEP,
   walkStepTicks,
 } from './movement/walk-cost.js';
-export { countedEquipmentWeight } from './movement/walk-traits.js';
 // So the school dialog offers exactly the courses the `learn` command accepts.
 export {
   knowsCourse,

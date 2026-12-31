@@ -877,6 +877,7 @@ export const ECONOMY: ArticleGroup = {
                 '-{{step.amuletSaved}} s, kary tylko w {{step.amuletPenaltyPct}}%',
               ],
               ['Żołnierz Franków', '+{{nation.frankStepExtra}} s'],
+              ['Żołnierz Saracenów', '-{{nation.saracenStepSaved}} s'],
             ],
             foot: 'Krok nigdy nie trwa krócej niż {{step.shortest}} s. Karą jest wszystko ponad krok w butach po drodze: trudniejszy teren, bose stopy i dodatki z tej tabeli. Amulet Wiatru liczy ich sumę w {{step.amuletPenaltyPct}}%, w górę. Bohaterów ciężar nie spowalnia. Ile zwalnia wóz: [[article:vehicles|Pojazdy i statki]].',
           },
@@ -899,18 +900,18 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['Broń', 'Ciężar'],
             rows: [
-              ['[[good:sword_short|Krótki Miecz]], [[good:bow_short|Krótki Łuk]]', '{{weight.shortSword}}'],
+              ['[[good:bow_short|Krótki Łuk]]', '{{weight.shortBow}}'],
               [
-                '[[good:spear_wooden|Drewniana Włócznia]], [[good:bow_long|Długi Łuk]], [[good:crossbow|Kusza]]',
+                '[[good:sword_short|Krótki Miecz]], [[good:spear_wooden|Drewniana Włócznia]], [[good:bow_long|Długi Łuk]]',
                 '{{weight.woodenSpear}}',
               ],
               [
-                '[[good:spear_iron|Żelazna Włócznia]], [[good:sword_long|Długi Miecz]]',
+                '[[good:spear_iron|Żelazna Włócznia]], [[good:sword_long|Długi Miecz]], [[good:crossbow|Kusza]]',
                 '{{weight.ironSpear}}',
               ],
             ],
             num: [1],
-            foot: 'Tak samo u wszystkich plemion, ale żołnierz Saracenów liczy tylko {{nation.saracenWeightPct}}% ciężaru. Dodaj ciężar broni do ciężaru pancerza z tabeli Pancerze: [[article:damage|Kalkulator obrażeń]].',
+            foot: 'Tak samo u wszystkich plemion. Dodaj ciężar broni do ciężaru pancerza z tabeli Pancerze: [[article:damage|Kalkulator obrażeń]].',
           },
         },
         {

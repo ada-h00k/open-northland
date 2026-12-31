@@ -433,7 +433,7 @@ export const WALK_FACTS: Readonly<Record<string, Fact>> = {
   'step.traderFullCart': twoDecimals(
     stepAt(DEFAULT_NODE_ROUGHNESS, { cartSpeedLossPercent: systems.HANDCART_FULL_SPEED_LOSS_PERCENT }) ?? 0,
   ),
-  'weight.shortSword': whole((base) => weaponRow(base, VIKING, 'short_sword')?.weight),
+  'weight.shortBow': whole((base) => weaponRow(base, VIKING, 'short_bow')?.weight),
   'weight.woodenSpear': whole((base) => weaponRow(base, VIKING, 'wooden_spear')?.weight),
   'weight.ironSpear': whole((base) => weaponRow(base, VIKING, 'iron_spear')?.weight),
   'shoes.road': whole((base) => shoeSteps(base, ROAD_RESISTANCE)),

@@ -8,8 +8,8 @@ import {
   emptyWalkStepModifiers,
   MIN_STEP_TICKS,
   roughGroundTicks,
+  unflooredStepTicks,
   walkStepModifiersOf,
-  walkStepTicks,
 } from '../walk-cost.js';
 
 /** Men whose starts lie in the same or in neighbouring squares of this many nodes set out as one band.
@@ -83,7 +83,7 @@ function restedPace(world: World, ctx: SystemContext, e: Entity): BandPace {
   modifiers.pacePct = FULL_PACE_PCT;
   modifiers.carrying = false;
   return {
-    stepTicks: walkStepTicks(DEFAULT_NODE_ROUGHNESS, modifiers),
+    stepTicks: unflooredStepTicks(DEFAULT_NODE_ROUGHNESS, modifiers),
     roughPct: modifiers.stepPenaltyPct,
   };
 }

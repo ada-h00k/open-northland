@@ -913,6 +913,7 @@ export const ECONOMY: ArticleGroup = {
                 '-{{step.amuletSaved}} s, penalità solo al {{step.amuletPenaltyPct}}%',
               ],
               ['Soldato dei Franchi', '+{{nation.frankStepExtra}} s'],
+              ['Soldato dei Saraceni', '-{{nation.saracenStepSaved}} s'],
             ],
             foot: "Un passo non dura mai meno di {{step.shortest}} s. Penalità è tutto ciò che supera un passo con le scarpe su strada: terreno più difficile, piedi nudi e le aggiunte di questa tabella. L'Amuleto del vento ne conta la somma al {{step.amuletPenaltyPct}}%, arrotondata per eccesso. Il peso non rallenta gli eroi. Quanto rallenta un carretto: [[article:vehicles|Veicoli e navi]].",
           },
@@ -935,18 +936,18 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['Arma', 'Peso'],
             rows: [
-              ['[[good:sword_short|Spada corta]], [[good:bow_short|arco corto]]', '{{weight.shortSword}}'],
+              ['[[good:bow_short|Arco corto]]', '{{weight.shortBow}}'],
               [
-                '[[good:spear_wooden|Lancia di legno]], [[good:bow_long|arco lungo]], [[good:crossbow|balestra]]',
+                '[[good:sword_short|Spada corta]], [[good:spear_wooden|lancia di legno]], [[good:bow_long|arco lungo]]',
                 '{{weight.woodenSpear}}',
               ],
               [
-                '[[good:spear_iron|Lancia di ferro]], [[good:sword_long|spada lunga]]',
+                '[[good:spear_iron|Lancia di ferro]], [[good:sword_long|spada lunga]], [[good:crossbow|balestra]]',
                 '{{weight.ironSpear}}',
               ],
             ],
             num: [1],
-            foot: "Uguale per tutte le tribù, ma un soldato dei Saraceni conta solo il {{nation.saracenWeightPct}}% del peso. Somma il peso dell'arma a quello dell'armatura dalla tabella Armature: [[article:damage|Calcolatore dei danni]].",
+            foot: "Uguale per tutte le tribù. Somma il peso dell'arma a quello dell'armatura dalla tabella Armature: [[article:damage|Calcolatore dei danni]].",
           },
         },
         {

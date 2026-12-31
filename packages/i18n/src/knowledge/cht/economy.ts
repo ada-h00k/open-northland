@@ -804,6 +804,7 @@ export const ECONOMY: ArticleGroup = {
                 '-{{step.amuletSaved}}秒，懲罰僅計{{step.amuletPenaltyPct}}%',
               ],
               ['法蘭克士兵', '+{{nation.frankStepExtra}}秒'],
+              ['撒拉遜士兵', '-{{nation.saracenStepSaved}}秒'],
             ],
             foot: '每步至少{{step.shortest}}秒。懲罰指超出穿鞋走道路一步的部分：更難走的地形、赤腳及本表各項加成。疾風護符只計其總和的{{step.amuletPenaltyPct}}%，向上取整。英雄不受重量減速。車輛減速多少：[[article:vehicles|載具與船隻]]。',
           },
@@ -826,15 +827,18 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['武器', '重量'],
             rows: [
-              ['[[good:sword_short|短劍]]、[[good:bow_short|短弓]]', '{{weight.shortSword}}'],
+              ['[[good:bow_short|短弓]]', '{{weight.shortBow}}'],
               [
-                '[[good:spear_wooden|木矛]]、[[good:bow_long|長弓]]、[[good:crossbow|弩]]',
+                '[[good:sword_short|短劍]]、[[good:spear_wooden|木矛]]、[[good:bow_long|長弓]]',
                 '{{weight.woodenSpear}}',
               ],
-              ['[[good:spear_iron|鐵矛]]、[[good:sword_long|長劍]]', '{{weight.ironSpear}}'],
+              [
+                '[[good:spear_iron|鐵矛]]、[[good:sword_long|長劍]]、[[good:crossbow|弩]]',
+                '{{weight.ironSpear}}',
+              ],
             ],
             num: [1],
-            foot: '所有民族相同，但撒拉遜士兵只計{{nation.saracenWeightPct}}%的重量。把武器重量加上護甲表中的護甲重量：[[article:damage|傷害計算器]]。',
+            foot: '所有民族相同。把武器重量加上護甲表中的護甲重量：[[article:damage|傷害計算器]]。',
           },
         },
         {

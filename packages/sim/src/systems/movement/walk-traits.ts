@@ -1,4 +1,4 @@
-import { type ContentSet, MISSION_BEHAVIOUR, type SoldierTraits } from '@open-northland/data';
+import { type ContentSet, MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   Age,
   Armor,
@@ -23,7 +23,7 @@ import { isHeroJob, isScoutJob, isTraderJob } from '../readviews/jobs.js';
 export interface WalkTraits {
   stepTicksSaved: number;
   stepPenaltyPct: number;
-  /** Ticks his nation adds to a soldier's every step. */
+  /** Ticks his nation adds to a soldier's every step, or takes off it below zero. */
   stepTicksAdded: number;
   equipmentWeight: number;
   age: AgeClass;
@@ -46,7 +46,6 @@ const INPUTS: readonly Component<unknown>[] = [
   MissionBehaviour,
 ];
 
-const PERCENT = 100;
 /** What a cell's saved-ticks column holds while its entity's traits are not derived. */
 const UNDERIVED = -1;
 /** The flags column: the age class's index in {@link AGE_CLASSES} in the low bits, then the script bits and
@@ -58,16 +57,9 @@ const WALKS_SLOWLY = 4;
 const WALKS_FAST = 8;
 const LEARNS_WALKING = 16;
 
-/** The share of his gear's `weight` that slows a soldier whose nation names one (`equipmentWeightPct`),
- *  rounded down; all of it for anyone else. */
-export function countedEquipmentWeight(weight: number, soldier: SoldierTraits | undefined): number {
-  const pct = soldier?.equipmentWeightPct;
-  return pct === undefined ? weight : Math.floor((weight * pct) / PERCENT);
-}
-
 /**
  * Per world and content, each asked-about walker's step terms that outlast a step: carried amulets, the
- * ticks his nation adds to a soldier's step, equipment weight, age and the script's pace bits, held until
+ * ticks his nation gives a soldier's step, equipment weight, age and the script's pace bits, held until
  * a write to one of the {@link INPUTS} names the walker. Read at every leg start, while a settlement
  * rewrites them a few times a tick. Boots, load, fatigue and pace change with the steps themselves and are
  * read fresh by the caller.
@@ -171,7 +163,6 @@ function deriveTraits(world: World, content: ContentSet, e: Entity): WalkTraits 
   const settler = trySettlerIdentity(world, content, e);
   const equipment = world.tryGet(e, Equipment);
   const job = settler?.jobType ?? null;
-  const soldier = soldierTraitsOf(world, content, e);
   const weight =
     settler === undefined || isHeroJob(content, job)
       ? 0
@@ -179,8 +170,8 @@ function deriveTraits(world: World, content: ContentSet, e: Entity): WalkTraits 
   return {
     stepTicksSaved: equipment === undefined ? 0 : carriedStepTicksSaved(world, content, e, equipment),
     stepPenaltyPct: carriedStepPenaltyPct(world, content, e, equipment),
-    stepTicksAdded: soldier?.stepTicks ?? 0,
-    equipmentWeight: countedEquipmentWeight(weight, soldier),
+    stepTicksAdded: soldierTraitsOf(world, content, e)?.stepTicks ?? 0,
+    equipmentWeight: weight,
     age: stageOf(world, e) ?? 'adult',
     walksSlowly: (flags & MISSION_BEHAVIOUR.WALKS_SLOWLY) !== 0,
     walksFast: (flags & MISSION_BEHAVIOUR.WALKS_FAST) !== 0,

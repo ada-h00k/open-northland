@@ -870,6 +870,7 @@ export const ECONOMY: ArticleGroup = {
                 '-{{step.amuletSaved}} с, штрафы только {{step.amuletPenaltyPct}}%',
               ],
               ['Солдат франков', '+{{nation.frankStepExtra}} с'],
+              ['Солдат сарацинов', '-{{nation.saracenStepSaved}} с'],
             ],
             foot: 'Шаг никогда не бывает короче {{step.shortest}} с. Штраф: всё сверх шага в обуви по дороге, то есть более трудная местность, босые ноги и надбавки из этой таблицы. Амулет Ветра считает их сумму на {{step.amuletPenaltyPct}}%, с округлением вверх. Героев вес не замедляет. Насколько замедляется повозка: [[article:vehicles|Машины и корабли]].',
           },
@@ -892,15 +893,18 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['Оружие', 'Вес'],
             rows: [
-              ['[[good:sword_short|Короткий Меч]], [[good:bow_short|Короткий Лук]]', '{{weight.shortSword}}'],
+              ['[[good:bow_short|Короткий Лук]]', '{{weight.shortBow}}'],
               [
-                '[[good:spear_wooden|Деревянное Копье]], [[good:bow_long|Длинный Лук]], [[good:crossbow|Арбалет]]',
+                '[[good:sword_short|Короткий Меч]], [[good:spear_wooden|Деревянное Копье]], [[good:bow_long|Длинный Лук]]',
                 '{{weight.woodenSpear}}',
               ],
-              ['[[good:spear_iron|Железное Копье]], [[good:sword_long|Длинный Меч]]', '{{weight.ironSpear}}'],
+              [
+                '[[good:spear_iron|Железное Копье]], [[good:sword_long|Длинный Меч]], [[good:crossbow|Арбалет]]',
+                '{{weight.ironSpear}}',
+              ],
             ],
             num: [1],
-            foot: 'Одинаково для всех племён, но солдат сарацинов учитывает только {{nation.saracenWeightPct}}% веса. Прибавьте вес оружия к весу доспехов из таблицы Доспехи: [[article:damage|Калькулятор урона]].',
+            foot: 'Одинаково для всех племён. Прибавьте вес оружия к весу доспехов из таблицы Доспехи: [[article:damage|Калькулятор урона]].',
           },
         },
         {

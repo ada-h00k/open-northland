@@ -32,7 +32,7 @@ describe('human walk modifiers', () => {
         typeId: 203,
         id: 'tribe_c',
         kind: 'civilization',
-        soldier: { stepTicks: 1, equipmentWeightPct: 50 },
+        soldier: { stepTicks: -1 },
       }),
     ],
     weapons: [
@@ -43,21 +43,19 @@ describe('human walk modifiers', () => {
     armor: [ArmorType.parse({ typeId: 1, id: 'chain', goodType: 503, weight: 3 })],
   };
 
-  it("adds his nation's step ticks to a soldier and counts its share of his gear's weight, never a civilian", () => {
+  it("gives his nation's step ticks to a soldier, never a civilian", () => {
     // The soldier's profession, which job 103 descends from.
     const soldiers = {
       ...content,
       jobs: [...content.jobs, JobType.parse({ typeId: 31, id: 'soldier_unarmed' })],
     };
     const sim = new Simulation({ seed: 1, content: soldiers });
-    const terms = (jobType: number | null) => {
+    const ticksAdded = (jobType: number | null) => {
       const e = settlerAt(sim, { tribe: 203, jobType });
-      sim.world.add(e, Armor, { armorClass: 1 });
-      const { stepTicksAdded, equipmentWeight } = walkStepModifiersOf(sim.world, e, soldiers);
-      return { stepTicksAdded, equipmentWeight };
+      return walkStepModifiersOf(sim.world, e, soldiers).stepTicksAdded;
     };
-    expect(terms(103)).toEqual({ stepTicksAdded: 1, equipmentWeight: 1 }); // floor(3 * 50%)
-    expect(terms(null)).toEqual({ stepTicksAdded: 0, equipmentWeight: 3 });
+    expect(ticksAdded(103)).toBe(-1);
+    expect(ticksAdded(null)).toBe(0);
   });
 
   it('resolves combined worn weight, tribe-scoped weapons, class fallbacks and hero exemption', () => {

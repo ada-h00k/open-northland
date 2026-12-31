@@ -190,7 +190,7 @@ describe('extractTribes', () => {
       parseIniSections(
         '[tribetype]\ntype 2\nsoldierDamageTakenPct 0 92\nsoldierDamageTakenPct 3 92\n' +
           'soldierArrowBlockChance 10\nsoldierArrowBlockSound 77\nsoldierStepTicks 1\n' +
-          '[tribetype]\ntype 4\nsoldierEquipmentWeightPct 50\n[tribetype]\ntype 1\n',
+          '[tribetype]\ntype 4\nsoldierStepTicks -1\n[tribetype]\ntype 1\n',
       ),
       { file: 'synthetic.ini' },
     );
@@ -200,7 +200,7 @@ describe('extractTribes', () => {
         arrowBlock: { chancePct: 10, soundType: 77 },
         stepTicks: 1,
       },
-      { damageTakenPct: {}, equipmentWeightPct: 50 },
+      { damageTakenPct: {}, stepTicks: -1 },
       undefined,
     ]);
   });

@@ -242,15 +242,6 @@ const SOLDIER_ROWS: RowsPerTrait<SoldierTraits> = {
           usual: preciseSecondsText(stepSeconds(0)),
         }),
     }),
-  equipmentWeightPct: (base) =>
-    differencesOf(base, {
-      group: 'soldiers',
-      label: copy().rows.gearWeight,
-      better: 'lower',
-      standard: PERCENT,
-      read: (tribe) => soldierTraitsOfTribe(base, tribe)?.equipmentWeightPct ?? PERCENT,
-      write: modifierText,
-    }),
 };
 
 const mixedHerdOfTribe = (base: KnowledgeBase, tribe: number) =>

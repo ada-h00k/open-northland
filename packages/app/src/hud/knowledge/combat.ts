@@ -308,7 +308,7 @@ export function stepSeconds(
   const ticks = systems.walkStepTicks(DEFAULT_NODE_ROUGHNESS, {
     ...systems.UNMODIFIED_STEP,
     shoes,
-    equipmentWeight: systems.countedEquipmentWeight(equipmentWeight, soldier ?? undefined),
+    equipmentWeight,
     stepTicksAdded: soldier?.stepTicks ?? 0,
   });
   return ticks * SECONDS_PER_TICK;

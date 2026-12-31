@@ -96,10 +96,8 @@ export const SoldierTraits = z.strictObject({
   /** `soldierArrowBlockChance` with `soldierArrowBlockSound`: blocks an arrow from the front or a side as a
    *  shield does, rolled after his weapon's own block. */
   arrowBlock: WeaponArrowBlock.optional(),
-  /** `soldierStepTicks`: ticks every step takes on top. */
-  stepTicks: z.number().int().positive().optional(),
-  /** `soldierEquipmentWeightPct`: the share of his weapon and armor weight that slows his step. */
-  equipmentWeightPct: z.number().int().nonnegative().optional(),
+  /** `soldierStepTicks`: ticks every step takes on top, or below zero the ticks it takes less. */
+  stepTicks: z.number().int().optional(),
 });
 export type SoldierTraits = z.infer<typeof SoldierTraits>;
 

@@ -1,3 +1,4 @@
+import type { ContentSet } from '@open-northland/data';
 import {
   addPerson,
   Equipment,
@@ -35,6 +36,7 @@ export function field(
   height: number,
   blocked: (x: number, y: number) => boolean = () => false,
   roughness: (x: number, y: number) => number = () => DEFAULT_NODE_ROUGHNESS,
+  content: ContentSet = testContent(),
 ): Simulation {
   const everyNode = <T>(of: (x: number, y: number) => T): T[] =>
     Array.from({ length: width * height }, (_, i) => of(i % width, Math.floor(i / width)));
@@ -45,7 +47,7 @@ export function field(
     typeIds: everyNode((x, y) => (blocked(x, y) ? WATER : GRASS)),
     roughness: everyNode(roughness),
   };
-  const sim = new Simulation({ seed: 7, content: testContent(), map });
+  const sim = new Simulation({ seed: 7, content, map });
   sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
   sim.enqueueSetup({ kind: 'setSignpostNavigation', enabled: false });
   return sim;

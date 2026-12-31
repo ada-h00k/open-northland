@@ -193,19 +193,12 @@ function extractSoldierTraits(sec: RuleSection, src: SourceRef): SoldierTraits |
       `ini: \`soldierArrowBlockChance\` and \`soldierArrowBlockSound\` come together in ${src.file}`,
     );
   const stepTicks = strictInt(sec, 'soldierStepTicks', src);
-  const equipmentWeightPct = strictInt(sec, 'soldierEquipmentWeightPct', src);
-  if (
-    Object.keys(damageTakenPct).length === 0 &&
-    chancePct === undefined &&
-    stepTicks === undefined &&
-    equipmentWeightPct === undefined
-  )
+  if (Object.keys(damageTakenPct).length === 0 && chancePct === undefined && stepTicks === undefined)
     return undefined;
   return SoldierTraits.parse({
     damageTakenPct,
     arrowBlock: chancePct === undefined ? undefined : { chancePct, soundType },
     stepTicks,
-    equipmentWeightPct,
   });
 }
 

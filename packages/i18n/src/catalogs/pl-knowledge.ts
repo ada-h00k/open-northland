@@ -413,13 +413,13 @@ export const plKnowledge = {
           ],
         },
         saracen: {
-          lead: 'Saraceni to koczowniczy lud, który żyje z hodowli zwierząt i handlu. Ich żołnierze maszerują lekko i mogą atakować daleko od osady, za to budynki łatwo zburzyć.',
+          lead: 'Saraceni to koczowniczy lud, który żyje z hodowli zwierząt i handlu. Ich żołnierze maszerują szybko i mogą atakować daleko od osady, za to budynki łatwo zburzyć.',
           lines: [
             'Koczownicy utrzymywali się ze stad. U saraceńskiego Hodowcy Bydła po jednym karmieniu może rozmnożyć się kilka gatunków, a u innych narodów tylko jeden. Tylko Saraceni hodują też kozy i wielbłądy, które dają mięso i skóry, a wielbłąd nosi też towary Karawany.',
             'Tylko Saraceni mają [[building:work_tailor_02|Zakład krawiecki 3]], w którym może pracować więcej krawców niż na niższych poziomach.',
             'Zwiadowca widzi u nich dalej, więc szybciej odkryjesz mapę i wcześniej zauważysz przeciwnika.',
             'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
-            'Broń i pancerz spowalniają ich słabiej niż innych. Dlatego nawet żołnierz w ciężkim pancerzu maszeruje szybko.',
+            'Ich żołnierz maszeruje szybciej od innych, w każdej broni i pancerzu. W takim samym sprzęcie dogoni każdego i każdemu ucieknie.',
             'Krótkim Mieczem i Krótkim Łukiem zadają większe obrażenia niż inni. Krótkim Mieczem walczą jednak bez tarczy, więc nie wysyłaj mieczników prosto na wrogich łuczników. Przed starciem mogą rzucić Oszczepem, który rani bardzo mocno, ale starcza tylko na kilka rzutów.',
             'Ich budynki są średnio najtańsze, ale też najłatwiej je zburzyć. Atakuj pierwszy i walcz na terenie przeciwnika.',
             'Zamiast wieży obronnej z dwoma poziomami stawiają jedną [[building:tower|Wieżę]]. Mieści więcej łuczników niż pierwszy poziom u innych, a mniej niż drugi, i nie trzeba jej rozbudowywać.',
@@ -515,7 +515,6 @@ export const plKnowledge = {
         damageTaken: 'Otrzymywane obrażenia',
         arrowBlock: 'Blok strzał bez tarczy',
         marchPace: 'Tempo marszu',
-        gearWeight: 'Ciężar broni i pancerza',
         bareDamage: 'Obrażenia (bez pancerza)',
         damage: 'Obrażenia ({target})',
         blowsPerAttack: 'Ciosy na atak',

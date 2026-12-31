@@ -26,25 +26,34 @@ import { heldWalkTraits } from './walk-traits.js';
  * ticks, where
  *
  *   cost = 2 * roughness + (speed amulet ? 0 : 2) + (shoes ? 0 : 2) + (carrying a good ? 1 : 0)
- *        + (stamina <= 2000 ? 2 : 0) + (our rule: the ticks his nation adds to a soldier's step)
+ *        + (stamina <= 2000 ? 2 : 0) + (our rule: the ticks his nation adds to a soldier's step, or takes off)
  *   cost = cost * 2 when the script's slow bit is set, then cost - 2 when its fast bit is set
  *   cost = max(3, cost)
  *
  * Before script flags: double for a baby or add two for a child,
  * then add floor(combined equipment weight / 2), except for heroes. The original applies
- * them in that order. Our rules: a soldier's nation may add ticks to his every step and count only a share
- * of his equipment weight; the penalties (roughness past a road's, then the nation, shoes, load, stamina,
- * age and weight terms) cost only the share a carried item leaves of their sum, rounded up; and the
- * walker's own pace scales the cost last, ahead of the floor, so no pace walks faster than the original's
- * fastest step and a slow one has no ceiling. Turning is paced separately; navigation still chooses this
- * sim's routes, not the original's paths.
+ * them in that order. Our rules: the penalties (roughness past a road's, then the nation's added ticks,
+ * shoes, load, stamina, age and weight terms) cost only the share a carried item leaves of their sum,
+ * rounded up, while the ticks a nation takes off count whole; and the walker's own pace scales the cost
+ * last, ahead of the floor, so no pace walks faster than the original's fastest step and a slow one has no
+ * ceiling. Turning is paced separately; navigation still chooses this sim's routes, not the original's paths.
  */
 export function walkStepTicks(roughness: number, m: WalkStepModifiers): number {
+  return Math.max(unflooredStepTicks(roughness, m), MIN_STEP_TICKS);
+}
+
+/** {@link walkStepTicks} ahead of its floor of {@link MIN_STEP_TICKS}, so that what rougher ground adds can
+ *  still be put on top. */
+export function unflooredStepTicks(roughness: number, m: WalkStepModifiers): number {
   const roadRoughness = Math.min(roughness, ROAD_RESISTANCE);
-  let cost = ROUGHNESS_TICKS_PER_LEVEL * roadRoughness + BASE_STEP_TICKS - m.stepTicksSaved;
+  let cost =
+    ROUGHNESS_TICKS_PER_LEVEL * roadRoughness +
+    BASE_STEP_TICKS -
+    m.stepTicksSaved +
+    Math.min(m.stepTicksAdded, 0);
   let penalty =
     ROUGHNESS_TICKS_PER_LEVEL * (roughness - roadRoughness) +
-    m.stepTicksAdded +
+    Math.max(m.stepTicksAdded, 0) +
     (m.shoes ? 0 : BAREFOOT_STEP_TICKS) +
     (m.carrying && !m.carriesFree ? CARRYING_STEP_TICKS : 0) +
     (m.tired ? TIRED_STEP_TICKS : 0);
@@ -57,8 +66,7 @@ export function walkStepTicks(roughness: number, m: WalkStepModifiers): number {
   if (m.walksSlowly) cost *= SCRIPT_SLOW_FACTOR;
   if (m.walksFast) cost -= SCRIPT_FAST_TICKS;
   cost += cartDragTicks(cost, m.cartSpeedLossPercent);
-  cost = pacedTicks(cost, m.pacePct);
-  return Math.max(cost, MIN_STEP_TICKS);
+  return pacedTicks(cost, m.pacePct);
 }
 
 /** The ticks ground of `roughness` adds to a step on a road, for a walker who pays `penaltyPct` percent of a
@@ -76,7 +84,7 @@ export interface WalkStepModifiers {
   readonly stepTicksSaved: number;
   /** Percent of the step's penalties the walker pays: the speed amulet's 50, else all. */
   readonly stepPenaltyPct: number;
-  /** Ticks his nation adds to a soldier's step (`soldierStepTicks`). */
+  /** Ticks his nation adds to a soldier's step, or takes off it below zero (`soldierStepTicks`). */
   readonly stepTicksAdded: number;
   /** Hauling a good. */
   readonly carrying: boolean;
@@ -93,7 +101,7 @@ export interface WalkStepModifiers {
   /** Costs the step nothing: his trade learns from it (`progression/walk-learning.ts`). */
   readonly learnsWalking: boolean;
   readonly age: AgeClass;
-  /** Combined weapon/armor weight, the share his nation counts for a soldier; zero for a hero. */
+  /** Combined weapon/armor weight; zero for a hero. */
   readonly equipmentWeight: number;
   /** The walker's own walking pace in percent (`ActionPace`). */
   readonly pacePct: number;

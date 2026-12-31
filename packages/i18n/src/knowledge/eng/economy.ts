@@ -880,6 +880,7 @@ export const ECONOMY: ArticleGroup = {
                 '-{{step.amuletSaved}} s, penalties only {{step.amuletPenaltyPct}}%',
               ],
               ['Frankish soldier', '+{{nation.frankStepExtra}} s'],
+              ['Saracen soldier', '-{{nation.saracenStepSaved}} s'],
             ],
             foot: 'A step never takes less than {{step.shortest}} s. A penalty is anything over a step in shoes on a road: rougher ground, bare feet and the additions in this table. The Wind Amulet counts their sum at {{step.amuletPenaltyPct}}%, rounded up. Weight does not slow heroes. How much a cart slows: [[article:vehicles|Vehicles and Ships]].',
           },
@@ -902,15 +903,18 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['Weapon', 'Weight'],
             rows: [
-              ['[[good:sword_short|Shortsword]], [[good:bow_short|Short Bow]]', '{{weight.shortSword}}'],
+              ['[[good:bow_short|Short Bow]]', '{{weight.shortBow}}'],
               [
-                '[[good:spear_wooden|Wooden Spear]], [[good:bow_long|Longbow]], [[good:crossbow|Crossbow]]',
+                '[[good:sword_short|Shortsword]], [[good:spear_wooden|Wooden Spear]], [[good:bow_long|Longbow]]',
                 '{{weight.woodenSpear}}',
               ],
-              ['[[good:spear_iron|Iron Spear]], [[good:sword_long|Longsword]]', '{{weight.ironSpear}}'],
+              [
+                '[[good:spear_iron|Iron Spear]], [[good:sword_long|Longsword]], [[good:crossbow|Crossbow]]',
+                '{{weight.ironSpear}}',
+              ],
             ],
             num: [1],
-            foot: 'The same for all tribes, but a Saracen soldier counts only {{nation.saracenWeightPct}}% of the weight. Add the weapon weight to the armour weight from the Armour table: [[article:damage|Damage calculator]].',
+            foot: 'The same for all tribes. Add the weapon weight to the armour weight from the Armour table: [[article:damage|Damage calculator]].',
           },
         },
         {

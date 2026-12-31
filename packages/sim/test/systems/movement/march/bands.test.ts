@@ -15,6 +15,7 @@ import {
   START_SQUARE_NODES,
 } from '../../../../src/systems/movement/march/bands.js';
 import { walkStepModifiersOf, walkStepTicks } from '../../../../src/systems/movement/walk-cost.js';
+import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
 import { blockOf, field, giveBoots, makeSwift, orderShift, soldierAt, terrainOf } from './support.js';
 
@@ -68,6 +69,19 @@ describe('the bands of one order', () => {
         expect(asked(e, ground)).toBe(walkStepTicks(ground, walkStepModifiersOf(sim.world, e, sim.content)));
       expect(asked(tired, ground)).toBe(0);
     }
+  });
+
+  it('keeps a swift nation whose step on plain ground meets the floor at its own pace on rough ground', () => {
+    const base = testContent();
+    const quick = { damageTakenPct: {}, stepTicks: -1 };
+    const content = { ...base, tribes: base.tribes.map((t) => ({ ...t, soldier: quick })) };
+    const sim = field(60, 40, undefined, undefined, content);
+    const men = blockOf(sim, 4, 2, 10, 10);
+    makeSwift(sim, men);
+    const e = men[0] as Entity;
+    const pace = marchBands(sim.world, ctxOf(sim), men).get(e) as March;
+    const steps = [ROAD, PLAIN, SNOW].map((ground) => bandStepTicks(pace, ground));
+    expect(steps).toEqual([3, 3, 5]); // on snow 2 + 2 - 2 - 1 + ceil(8 / 2)
   });
 
   it('does not slow a band for the frost on one of its men or the load he is about to set down', () => {

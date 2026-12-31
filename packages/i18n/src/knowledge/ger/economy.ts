@@ -880,6 +880,7 @@ export const ECONOMY: ArticleGroup = {
                 '-{{step.amuletSaved}} s, Aufschläge nur zu {{step.amuletPenaltyPct}}%',
               ],
               ['Soldat der Franken', '+{{nation.frankStepExtra}} s'],
+              ['Soldat der Sarazenen', '-{{nation.saracenStepSaved}} s'],
             ],
             foot: 'Ein Schritt dauert nie weniger als {{step.shortest}} s. Aufschlag ist alles über einem Schritt mit Schuhen auf der Straße: schwereres Gelände, nackte Füße und die Zuschläge dieser Tabelle. Das Windamulett zählt ihre Summe zu {{step.amuletPenaltyPct}}%, aufgerundet. Helden bremst das Gewicht nicht. Wie stark ein Karren bremst: [[article:vehicles|Fahrzeuge und Schiffe]].',
           },
@@ -902,15 +903,18 @@ export const ECONOMY: ArticleGroup = {
           table: {
             head: ['Waffe', 'Gewicht'],
             rows: [
-              ['[[good:sword_short|Kurzschwert]], [[good:bow_short|Kurzbogen]]', '{{weight.shortSword}}'],
+              ['[[good:bow_short|Kurzbogen]]', '{{weight.shortBow}}'],
               [
-                '[[good:spear_wooden|Holzspeer]], [[good:bow_long|Langbogen]], [[good:crossbow|Armbrust]]',
+                '[[good:sword_short|Kurzschwert]], [[good:spear_wooden|Holzspeer]], [[good:bow_long|Langbogen]]',
                 '{{weight.woodenSpear}}',
               ],
-              ['[[good:spear_iron|Eisenspeer]], [[good:sword_long|Langschwert]]', '{{weight.ironSpear}}'],
+              [
+                '[[good:spear_iron|Eisenspeer]], [[good:sword_long|Langschwert]], [[good:crossbow|Armbrust]]',
+                '{{weight.ironSpear}}',
+              ],
             ],
             num: [1],
-            foot: 'Bei allen Stämmen gleich, aber ein Soldat der Sarazenen zählt nur {{nation.saracenWeightPct}}% des Gewichts. Rechne das Waffengewicht zum Rüstungsgewicht aus der Tabelle Rüstungen hinzu: [[article:damage|Schadensrechner]].',
+            foot: 'Bei allen Stämmen gleich. Rechne das Waffengewicht zum Rüstungsgewicht aus der Tabelle Rüstungen hinzu: [[article:damage|Schadensrechner]].',
           },
         },
         {
