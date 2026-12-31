@@ -3663,9 +3663,10 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   gap: 8px;
   padding: 10px 12px 8px;
 }
-/* Centred between the two medallions: the trade over the name, both read from the middle. */
+/* Centred between the medallions: the trade over the name, both read from the middle. It asks for the
+   width of its trade line before the twin below takes any. */
 .on-hud .on-selection__heading {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   text-align: center;
 }
@@ -3692,6 +3693,12 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 }
 .on-hud .on-selection__medallion[hidden] {
   display: none;
+}
+/* Room kept only for the heading's centre: it takes what a long trade and its count leave over, up to a
+   medallion's width. Growing from nothing, it never costs the heading the part of a pixel that wraps it. */
+.on-hud .on-selection__twin {
+  flex: 1000 0 0;
+  max-width: 26px;
 }
 .on-hud .on-selection__medallion .on-glyph {
   width: 14px;
@@ -3749,6 +3756,7 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   font-weight: 400;
   letter-spacing: 0;
   color: var(--muted);
+  white-space: nowrap;
 }
 .on-hud .on-browse {
   width: 16px;
@@ -3796,8 +3804,10 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-rename:focus-visible .on-glyph {
   opacity: 1;
 }
+/* As wide as the heading without asking for width, so opening it does not move the trade above. */
 .on-hud .on-rename-field {
-  width: 100%;
+  width: 0;
+  min-width: 100%;
   padding: 1px 4px;
   border: 1px solid var(--bronze-lo);
   border-radius: 2px;

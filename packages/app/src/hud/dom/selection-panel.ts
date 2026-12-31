@@ -132,7 +132,7 @@ export interface SelectionPanel {
 }
 
 /** The change-profession medallion and a blank twin that goes before the close, so the heading stays
- *  centred while the medallion shows. */
+ *  centred while the medallion shows. The twin gives up its room to a long trade. */
 function professionMedallion(onPress: () => void): {
   readonly button: HTMLButtonElement;
   readonly twin: HTMLElement;
@@ -141,7 +141,10 @@ function professionMedallion(onPress: () => void): {
   medallion.addEventListener('click', () => {
     if (!isDisabled(medallion)) onPress();
   });
-  return { button: medallion, twin: element('span', 'on-selection__medallion on-medallion--void') };
+  return {
+    button: medallion,
+    twin: element('span', 'on-selection__medallion on-selection__twin on-medallion--void'),
+  };
 }
 
 function paintOrder(medallion: HTMLElement, order: HeadOrder): void {
