@@ -6,7 +6,9 @@ import {
   Engagement,
   FamilyDuty,
   Fleeing,
+  HaulingCart,
   isAboardVehicle,
+  JobAssignment,
   MakingLove,
   Marriage,
   MoveGoal,
@@ -18,6 +20,7 @@ import {
   Residence,
   removeCurrentAtomic,
   Settler,
+  Stranded,
   startWorkClock,
   Upgrading,
   Wedding,
@@ -29,7 +32,7 @@ import { nodeOfPosition } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { interactionNodeId } from '../../footprint/interaction.js';
-import { isTravelling } from '../../movement/nav-state.js';
+import { isTravelling, redirectRoute } from '../../movement/nav-state.js';
 import { leavesWorkForMeal } from '../../orders/meal-break.js';
 import { cookingWareOf, isFood, jobIgnoresHomeHouse, settlerIdentity } from '../../readviews/index.js';
 import { atomicHoldsSettler } from '../../settlers/atomics/busy.js';
@@ -41,8 +44,10 @@ import { enterBuilding } from '../../settlers/enter-building.js';
 import { isInside, stepIn, stepOut } from '../../settlers/indoors.js';
 import { interactionCell, releaseBushClaim, unreachableCellVeto } from '../../settlers/targets/index.js';
 import { landReachAt, navigationLimitFor, rankFromSpot } from '../../signposts/index.js';
+import { manhattan } from '../../spatial/metric.js';
 import { heldMoverNode } from '../../spatial/node-moves.js';
 import type { SupplyTally } from '../../stores/index.js';
+import { parkHaulingCart } from '../../vehicles/hauling-cart.js';
 import { deliverHome, fetchFrom, HAUL_LIFT_UNITS } from '../food-haul.js';
 import type { ExternalFoodIndex } from '../food-search.js';
 import {
@@ -196,6 +201,7 @@ export function driveOrder(
   // can, his trade keeps him rather than the duty fence standing him idle. He is called once it passes.
   if (anyNeedPressing(world, ctx, husband)) return;
   claimDuty(world, husband, pass);
+  if (terrain !== undefined && settlesCartFirst(world, ctx, terrain, husband, home)) return;
   if (!ensureInside(world, ctx, terrain, husband, home)) return;
   // Original behavior: the cost is taken once both spouses are home, as the hearts phase begins.
   payChildFood(world, ctx, player, home);
@@ -433,13 +439,58 @@ function claimDuty(world: World, e: Entity, pass: ChildOrderPass): void {
   pass.dutyClaimed.claim(e);
 }
 
-/** Whether the pass may issue actions on `e` right now: the planner's idle test, plus the marks of the
- *  drives that outrank family duty. A rider seated aboard is off the map until its vehicle sets it down. */
+/**
+ * What a husband called home does with his hauling cart (owner's rule). On the road he turns for home at
+ * once: with the cart when the home lies nearer to where he was driving than he does, else on foot, the
+ * cart parked where he left it, his own and loaded until he is back. A lift, or a load he stands with, he
+ * works on first (the planner's load-first rung), which unloads him at the door he has reached. True while
+ * he does either, or is on his way with it.
+ */
+function settlesCartFirst(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  husband: Entity,
+  home: Entity,
+): boolean {
+  const cart = world.tryGet(husband, HaulingCart);
+  if (cart === undefined || isInside(world, husband, home) || !isUnclaimed(world, husband)) return false;
+  const door = interactionNodeId(world, ctx, terrain, home);
+  if (door === null) return false;
+  const here = nodeUnder(world, terrain, husband);
+  if (isTravelling(world, husband)) {
+    const goal = world.tryGet(husband, MoveGoal)?.cell;
+    if (!cart.taken || goal === undefined || goal === door) return false;
+    if (!liesOnTheWay(terrain, here, door, goal)) parkHaulingCart(world, ctx, husband);
+    redirectRoute(world, husband, door);
+    world.remove(husband, Stranded);
+    return true;
+  }
+  if (here === door) return false;
+  if (cart.lift !== null || (cart.taken && world.has(husband, Carrying))) return true;
+  const post = world.tryGet(husband, JobAssignment)?.workplace;
+  const postDoor = post === undefined ? null : interactionNodeId(world, ctx, terrain, post);
+  if (cart.taken && (postDoor === null || !liesOnTheWay(terrain, here, door, postDoor)))
+    parkHaulingCart(world, ctx, husband);
+  return false;
+}
+
+/** Whether `stop` lies nearer to `goal` than `here` does. */
+function liesOnTheWay(terrain: TerrainGraph, here: NodeId, stop: NodeId, goal: NodeId): boolean {
+  return manhattan(terrain, stop, goal) < manhattan(terrain, here, goal);
+}
+
+/** Whether the pass may issue actions on `e` right now: {@link isUnclaimed} and at rest. */
 function isDrivable(world: World, e: Entity): boolean {
+  return isUnclaimed(world, e) && !isTravelling(world, e);
+}
+
+/** Whether no clip and no drive that outranks family duty holds `e`. A rider seated aboard is off the map
+ *  until its vehicle sets it down. */
+function isUnclaimed(world: World, e: Entity): boolean {
   return (
     !isAboardVehicle(world, e) &&
     !atomicHoldsSettler(world, e) &&
-    !isTravelling(world, e) &&
     !world.has(e, PlayerOrder) &&
     !world.has(e, Engagement) &&
     !world.has(e, Fleeing) &&

@@ -11,7 +11,6 @@ import {
 } from '../../../../src/systems/index.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { testContent } from '../../../fixtures/content.js';
-import { setNeeds } from '../../../fixtures/settler.js';
 import {
   Carrying,
   Crop,
@@ -238,7 +237,7 @@ it('opens the finished farm doorway and banks a carried sheaf inside', () => {
   expect(sim.world.has(farmer, Carrying)).toBe(false);
 });
 
-it('keeps a carried sheaf through berry foraging and deposits it before harvesting again', () => {
+it('keeps a carried sheaf through an ordered berry meal and deposits it before harvesting again', () => {
   const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(9, 9) });
   const farm = farmAt(sim, 4, 4);
   const farmer = farmerAt(sim, 2, 4, farm);
@@ -247,7 +246,7 @@ it('keeps a carried sheaf through berry foraging and deposits it before harvesti
   sim.world.add(bush, Position, { x: fx.fromInt(2), y: fx.fromInt(4) });
   sim.world.add(bush, components.BerryBush, { stage: 'ripe' });
   sim.world.add(farmer, Carrying, { goodType: WHEAT, amount: 1 });
-  setNeeds(sim, farmer, { hunger: fx.fromInt(1) });
+  sim.world.add(farmer, components.NeedOrder, { need: 'hunger' });
 
   plannerSystem(sim.world, ctxOf(sim));
   expect(sim.world.get(farmer, components.CurrentAtomic).effect).toEqual({ kind: 'forage' });

@@ -12,13 +12,14 @@ import {
 import { type Fixed, fx } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { ONE, Simulation } from '../../../src/index.js';
-import { NEED_DRIVE_THRESHOLD, needBar } from '../../../src/systems/index.js';
+import { NEED_CRITICAL_THRESHOLD, NEED_DRIVE_THRESHOLD, needBar } from '../../../src/systems/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
-import { needsOf, settlerAt } from '../../fixtures/settler.js';
+import { needsOf, setNeeds, settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
 
-/** A settler walking for its work leaves the walk to eat once it is hungry, its own load first. */
+/** A settler walking for its work with a load brings it home before it eats, unless its hunger is critical or the
+ *  load is food. */
 
 const VIKING = 1;
 const PLAYER = 0;
@@ -28,15 +29,21 @@ const WOOD = 1;
 const FOOD = 3;
 const START_X = 2;
 const STORE_X = 90;
+/** Near enough to reach before the hunger that starts on the way turns critical. */
+const NEAR_STORE_X = 30;
 const WALK_BUDGET = 4000;
 /** Hungry a few steps into a walk that is far from its end. */
 const NEARLY_HUNGRY: Fixed = fx.sub(NEED_DRIVE_THRESHOLD, needBar(40));
 
-/** A settler at {@link START_X} with one unit of `good` to deliver to the only store, {@link STORE_X}. */
-function hauler(good: number): { sim: Simulation; e: Entity; store: Entity } {
+/** A settler at {@link START_X} with one unit of `good` to deliver to the only store, at `storeX`. */
+function hauler(
+  good: number,
+  hunger = NEARLY_HUNGRY,
+  storeX = STORE_X,
+): { sim: Simulation; e: Entity; store: Entity } {
   const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(96, 8) });
   const store = sim.world.create();
-  sim.world.add(store, Position, { x: fx.fromInt(STORE_X), y: fx.fromInt(4) });
+  sim.world.add(store, Position, { x: fx.fromInt(storeX), y: fx.fromInt(4) });
   sim.world.add(store, Building, {
     ...standingHouse(sim.content, HEADQUARTERS, VIKING),
     built: ONE,
@@ -46,12 +53,18 @@ function hauler(good: number): { sim: Simulation; e: Entity; store: Entity } {
   sim.world.add(store, Stockpile, { amounts: new Map() });
   const e = settlerAt(sim, {
     jobType: WOODCUTTER,
-    needs: { hunger: NEARLY_HUNGRY },
+    needs: { hunger },
     position: { x: fx.fromInt(START_X), y: fx.fromInt(4) },
   });
   sim.world.add(e, Owner, { player: PLAYER });
   sim.world.add(e, Carrying, { goodType: good, amount: 1 });
   return { sim, e, store };
+}
+
+function foodPileAt(sim: Simulation, x: number): void {
+  const pile = sim.world.create();
+  sim.world.add(pile, Position, { x: fx.fromInt(x), y: fx.fromInt(6) });
+  sim.world.add(pile, Stockpile, { amounts: new Map([[FOOD, 1]]) });
 }
 
 /** Counts the walks `e` ended, by arrival or by breaking off, each time it is asked after a step. */
@@ -87,20 +100,35 @@ describe('hunger on a work walk', () => {
     expect(sim.world.get(store, Stockpile).amounts.get(FOOD) ?? 0).toBe(0);
   });
 
-  it('turns off a haul to food in reach, then delivers its load', () => {
-    const { sim, e, store } = hauler(WOOD);
-    const pile = sim.world.create();
-    sim.world.add(pile, Position, { x: fx.fromInt(20), y: fx.fromInt(6) });
-    sim.world.add(pile, Stockpile, { amounts: new Map([[FOOD, 1]]) });
+  it('delivers its load before it goes to food it passed on the way', () => {
+    const { sim, e, store } = hauler(WOOD, NEARLY_HUNGRY, NEAR_STORE_X);
+    foodPileAt(sim, 20);
     const ends = walkEnds(sim, e);
     stepUntil(sim, () => ends() >= 0 && eats(sim, e), 'meal');
-    expect(ends()).toBe(2); // off the haul, and at the food: the walk to it is not broken off
-    expect(sim.world.get(e, Carrying).goodType).toBe(WOOD);
-    stepUntil(sim, () => sim.world.get(store, Stockpile).amounts.get(WOOD) === 1, 'delivery');
+    expect(ends()).toBe(2); // at the store's door, and at the food
+    expect(sim.world.get(store, Stockpile).amounts.get(WOOD)).toBe(1);
   });
 
-  it('with nothing to eat breaks its walk once per retry period, and still delivers', () => {
+  it('stands down for a meal at once with a load nothing takes', () => {
     const { sim, e, store } = hauler(WOOD);
+    sim.world.remove(store, Stockpile);
+    foodPileAt(sim, 20);
+    setNeeds(sim, e, { hunger: NEED_DRIVE_THRESHOLD });
+    stepUntil(sim, () => eats(sim, e), 'meal');
+  });
+
+  it('lays its load on the ground and eats once its hunger is critical', () => {
+    const { sim, e, store } = hauler(WOOD, fx.sub(NEED_CRITICAL_THRESHOLD, needBar(40)));
+    foodPileAt(sim, 20);
+    stepUntil(sim, () => eats(sim, e), 'meal');
+    expect(sim.world.has(e, Carrying)).toBe(false);
+    expect(sim.world.get(store, Stockpile).amounts.get(WOOD) ?? 0).toBe(0);
+    const heaps = [...sim.world.query(Stockpile)].filter((s) => s !== store);
+    expect(heaps.some((heap) => sim.world.get(heap, Stockpile).amounts.get(WOOD) === 1)).toBe(true);
+  });
+
+  it('with critical hunger and nothing to eat breaks its walk once per retry period, and still delivers', () => {
+    const { sim, e, store } = hauler(WOOD, fx.sub(NEED_CRITICAL_THRESHOLD, needBar(40)));
     const retries = new Set<number>();
     const ends = walkEnds(sim, e);
     stepUntil(

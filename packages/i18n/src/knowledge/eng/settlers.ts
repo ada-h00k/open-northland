@@ -81,10 +81,13 @@ export const SETTLERS: ArticleGroup = {
           table: {
             head: ['Level', 'What happens'],
             rows: [
-              ['{{need.criticalPct}}%', 'Notice for Energy, Stamina or Religion.'],
+              [
+                '{{need.criticalPct}}%',
+                'Notice for Energy, Stamina or Religion. For Energy and Stamina a load no longer waits: it goes on the ground or stays in the parked cart.',
+              ],
               [
                 '{{need.drivePct}}%',
-                'Finishes his task and drops work. On Energy he breaks off a work walk too, and eats the food he carries first. On Stamina, each step takes {{step.tiredExtra}} s longer, attacks are {{fatigue.tiredAttackPct}}% slower and the chance of an accurate shot drops by {{fatigue.tiredAimPct}} percentage points.',
+                'Finishes his task, delivers the load he carries and drops work. On Energy he breaks off a walk with empty hands too, and eats food he carries on the spot. On Stamina, each step takes {{step.tiredExtra}} s longer, attacks are {{fatigue.tiredAttackPct}}% slower and the chance of an accurate shot drops by {{fatigue.tiredAimPct}} percentage points.',
               ],
               ['{{need.satedPct}}%', 'At home he tops up Stamina, then Energy, to this level and leaves.'],
               [

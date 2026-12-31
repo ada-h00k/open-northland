@@ -2,6 +2,8 @@ import { jobCanPray } from '@open-northland/data';
 import {
   Carrying,
   Chat,
+  CurrentAtomic,
+  HaulingCart,
   isMachinePlayer,
   isScriptedEconomySeat,
   type NeedKind,
@@ -31,10 +33,11 @@ import {
 } from '../../lifecycle/needs/index.js';
 import { noteMealUnserved } from '../../orders/meal-break.js';
 import { atomicDuration } from '../../readviews/animations.js';
-import { isEdibleFoodIn, jobNeedsReligion, personJobOf } from '../../readviews/index.js';
+import { isEdibleFoodIn, isFighterJob, jobNeedsReligion, personJobOf } from '../../readviews/index.js';
+import { isTrader } from '../../readviews/jobs.js';
 import { type NavigationLimit, rankFromSpot } from '../../signposts/index.js';
 import type { SupplyTally } from '../../stores/index.js';
-import { MEAL_UNITS } from '../atomics/effects/goods/index.js';
+import { dropCarryAtOwnTile, MEAL_UNITS } from '../atomics/effects/goods/index.js';
 import {
   atOrWalk,
   PRAY_ATOMIC_ID,
@@ -233,12 +236,16 @@ export function planNeeds(
   const fatigue = needLevel(needs, 'fatigue', ctx.tick);
   if (pressing(hunger, ordered, 'hunger')) {
     const search = { terrain, settler, here, load, targets, supply, limit, onAlert };
-    if (seekMeal(world, ctx, e, search, hunger, ordered)) return true;
+    if (seekMeal(world, ctx, e, search, hunger, ordered)) {
+      if (hunger >= NEED_CRITICAL_THRESHOLD) setLoadDown(world, ctx, e, settler);
+      return true;
+    }
     noteMealUnserved(world, ctx, e);
   }
 
   if (pressing(fatigue, ordered, 'fatigue')) {
     if (maySeek(world, e, ordered, 'fatigue') && !onAlert()) {
+      if (fatigue >= NEED_CRITICAL_THRESHOLD) setLoadDown(world, ctx, e, settler);
       if (sleepAtPost(world, ctx, e, settler)) return true;
       if (sleepAtHome(world, ctx, terrain, e, settler, here, limit)) return true;
       atOrWalk(world, e, here, restingCell(world, ctx, terrain, e, here, spacing, limit), () =>
@@ -310,6 +317,19 @@ export function planNeeds(
   }
 
   return false;
+}
+
+/**
+ * A settler a critical need takes off its work lays the load in its hands on the ground where it stands, for
+ * anyone to pick up; what the tile will not take stays in hand (owner's rule). One with a hauling cart parks
+ * its load in the cart instead, a trader keeps the unit its route counts, and food being eaten stays in hand.
+ */
+function setLoadDown(world: World, ctx: SystemContext, e: Entity, settler: SettlerIdentity): void {
+  if (world.has(e, HaulingCart) || isTrader(world, ctx.content, e)) return;
+  if (settler.jobType !== null && isFighterJob(ctx.content, settler.jobType)) return;
+  const effect = world.tryGet(e, CurrentAtomic)?.effect;
+  if (effect?.kind === 'eat' && effect.from === null) return;
+  dropCarryAtOwnTile(world, ctx, e);
 }
 
 /** What the hunger rung reads about the settler and the planner pass. */

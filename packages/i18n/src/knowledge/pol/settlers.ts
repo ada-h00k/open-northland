@@ -81,10 +81,13 @@ export const SETTLERS: ArticleGroup = {
           table: {
             head: ['Poziom', 'Co się dzieje'],
             rows: [
-              ['{{need.criticalPct}}%', 'Powiadomienie o Energii, Wytrzymałości lub Religii.'],
+              [
+                '{{need.criticalPct}}%',
+                'Powiadomienie o Energii, Wytrzymałości lub Religii. Przy Energii i Wytrzymałości ładunek już nie czeka: trafia na ziemię albo zostaje w odstawionym wózku.',
+              ],
               [
                 '{{need.drivePct}}%',
-                'Kończy czynność i rzuca pracę. Przy Energii przerywa też marsz przy pracy i najpierw zjada jedzenie, które niesie. Przy Wytrzymałości krok jest wolniejszy o {{step.tiredExtra}} s, ataki o {{fatigue.tiredAttackPct}}% wolniejsze, a szansa na celny strzał niższa o {{fatigue.tiredAimPct}} pkt proc.',
+                'Kończy czynność, odnosi niesiony ładunek i rzuca pracę. Przy Energii przerywa też marsz z pustymi rękami, a niesione jedzenie zjada na miejscu. Przy Wytrzymałości krok jest wolniejszy o {{step.tiredExtra}} s, ataki o {{fatigue.tiredAttackPct}}% wolniejsze, a szansa na celny strzał niższa o {{fatigue.tiredAimPct}} pkt proc.',
               ],
               [
                 '{{need.satedPct}}%',

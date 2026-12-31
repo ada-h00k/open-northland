@@ -6,7 +6,7 @@ export { planBuilder } from './builder.js';
 export { builderWorkBeyondReach } from './builder-sites.js';
 export { planCartRound, routableCartLoad } from './cart-round.js';
 export { ConstructionTaskClaims } from './construction-task-claims.js';
-export { planDelivery, reconcileYardRoute, yardRouteSettled } from './delivery.js';
+export { planDelivery, planPlacedDelivery, reconcileYardRoute, yardRouteSettled } from './delivery.js';
 export { planFisher } from './fishing.js';
 export { WallFoundationSafety } from './foundation-safety.js';
 export { planGameTrail } from './game-trail.js';

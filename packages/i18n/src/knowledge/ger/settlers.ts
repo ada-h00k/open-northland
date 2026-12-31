@@ -87,10 +87,13 @@ export const SETTLERS: ArticleGroup = {
           table: {
             head: ['Stand', 'Was passiert'],
             rows: [
-              ['{{need.criticalPct}}%', 'Meldung zu Energie, Kondition oder Religion.'],
+              [
+                '{{need.criticalPct}}%',
+                'Meldung zu Energie, Kondition oder Religion. Bei Energie und Kondition wartet eine Last nicht mehr: Sie kommt auf den Boden oder bleibt im abgestellten Karren.',
+              ],
               [
                 '{{need.drivePct}}%',
-                'Beendet den Handgriff und lässt die Arbeit liegen. Bei Energie bricht er auch einen Arbeitsweg ab und isst zuerst das Essen, das er trägt. Bei Kondition dauert jeder Schritt {{step.tiredExtra}} s länger, Angriffe sind {{fatigue.tiredAttackPct}}% langsamer und die Chance auf einen genauen Schuss sinkt um {{fatigue.tiredAimPct}} Prozentpunkte.',
+                'Beendet den Handgriff, liefert die getragene Last ab und lässt die Arbeit liegen. Bei Energie bricht er auch einen Weg mit leeren Händen ab, und getragenes Essen isst er an Ort und Stelle. Bei Kondition dauert jeder Schritt {{step.tiredExtra}} s länger, Angriffe sind {{fatigue.tiredAttackPct}}% langsamer und die Chance auf einen genauen Schuss sinkt um {{fatigue.tiredAimPct}} Prozentpunkte.',
               ],
               [
                 '{{need.satedPct}}%',

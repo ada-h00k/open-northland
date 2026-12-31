@@ -92,7 +92,7 @@ export function planDelivery(
   spacing: PlannerSpacing,
   load: DeepReadonly<CarriedLoad>,
 ): void {
-  const { world, ctx, terrain, entity, here, targets } = plan;
+  const { world, ctx, terrain, entity, here } = plan;
   const store = deliveryTargetFor(plan, load.goodType, isOpenedLoad(load));
 
   if (store === null) {
@@ -136,7 +136,30 @@ export function planDelivery(
     if (workplace === undefined || !world.isAlive(workplace)) startDrop(world, ctx, entity);
     return;
   }
+  deliverTo(plan, spacing, load, store);
+}
 
+/** {@link planDelivery} for a load that has somewhere to go; false, with nothing planned, for one no store
+ *  takes, so the caller may do something else with the settler. */
+export function planPlacedDelivery(
+  plan: PlannerContext,
+  spacing: PlannerSpacing,
+  load: DeepReadonly<CarriedLoad>,
+): boolean {
+  const store = deliveryTargetFor(plan, load.goodType, isOpenedLoad(load));
+  if (store === null) return false;
+  deliverTo(plan, spacing, load, store);
+  return true;
+}
+
+/** Carry `load` to `store` and set it down there, topping it up on the way. */
+function deliverTo(
+  plan: PlannerContext,
+  spacing: PlannerSpacing,
+  load: DeepReadonly<CarriedLoad>,
+  store: Entity,
+): void {
+  const { world, ctx, terrain, entity, here, targets } = plan;
   const topUp = pairTopUp(plan, load, store);
   if (topUp !== null) {
     world.remove(entity, YardDeliveryRoute);

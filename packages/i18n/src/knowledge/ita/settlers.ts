@@ -87,10 +87,13 @@ export const SETTLERS: ArticleGroup = {
           table: {
             head: ['Livello', 'Cosa succede'],
             rows: [
-              ['{{need.criticalPct}}%', 'Avviso per energia, resistenza o religione.'],
+              [
+                '{{need.criticalPct}}%',
+                'Avviso per energia, resistenza o religione. Con energia o resistenza a questo livello il carico non aspetta più: finisce a terra o resta nel carretto parcheggiato.',
+              ],
               [
                 '{{need.drivePct}}%',
-                "Finisce il compito e lascia il lavoro. Con l'energia bassa interrompe anche un tragitto di lavoro e mangia prima il cibo che porta. Con la resistenza bassa, ogni passo dura {{step.tiredExtra}} s in più, gli attacchi sono più lenti del {{fatigue.tiredAttackPct}}% e la probabilità di un tiro preciso scende di {{fatigue.tiredAimPct}} punti percentuali.",
+                "Finisce il compito, consegna il carico che porta e lascia il lavoro. Con l'energia bassa interrompe anche un tragitto a mani vuote e mangia sul posto il cibo che porta. Con la resistenza bassa, ogni passo dura {{step.tiredExtra}} s in più, gli attacchi sono più lenti del {{fatigue.tiredAttackPct}}% e la probabilità di un tiro preciso scende di {{fatigue.tiredAimPct}} punti percentuali.",
               ],
               [
                 '{{need.satedPct}}%',

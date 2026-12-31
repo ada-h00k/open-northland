@@ -1,12 +1,14 @@
 import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   AiOrder,
+  Carrying,
   ClaimAnimalOrder,
   CurrentAtomic,
   EquipOrder,
   ErectSignpostOrder,
   ExploreOrder,
   ForageClaim,
+  HaulingCart,
   hasMissionBehaviour,
   isScriptedEconomySeat,
   MealBreak,
@@ -26,6 +28,8 @@ import {
   Settler,
   SettlerNeeds,
   StandIn,
+  VehicleStock,
+  vehicleLoad,
 } from '../../components/index.js';
 import type { QueuedUnitOrder } from '../../components/settler.js';
 import { contentIndex } from '../../core/content-index.js';
@@ -44,6 +48,7 @@ import {
 } from '../lifecycle/needs/index.js';
 import { clearNavState } from '../movement/nav-state.js';
 import { isEdibleFoodIn, isFighterJob } from '../readviews/index.js';
+import { isTrader } from '../readviews/jobs.js';
 import { crewsSiegeVehicle } from '../readviews/vehicles.js';
 import { runsPlayerEquipErrand } from '../settlers/action-owner.js';
 
@@ -81,7 +86,8 @@ export function fetchesHungerDraught(world: World, ctx: SystemContext, e: Entity
 /**
  * Whether hunger at the drive level, or a meal the player ordered, comes before the work `e` does now; on
  * an equip errand of the player's only hunger at the critical level does. False wherever the planner does
- * not take the settler to a meal, so the work goes on meanwhile: it talks first when ordered to, fetches
+ * not take the settler to a meal, so the work goes on meanwhile: it brings a load home first
+ * ({@link deliversBeforeNeeds}), talks first when ordered to, fetches
  * a draught for its hunger, or a {@link MealBreakRetry} runs.
  */
 export function leavesWorkForMeal(world: World, ctx: SystemContext, e: Entity): boolean {
@@ -93,7 +99,36 @@ export function leavesWorkForMeal(world: World, ctx: SystemContext, e: Entity): 
   }
   const needs = world.tryGet(e, SettlerNeeds);
   if (needs === undefined || needLevel(needs, 'hunger', ctx.tick) < NEED_DRIVE_THRESHOLD) return false;
-  return mayLeaveForMeal(world, ctx, e);
+  return !deliversBeforeNeeds(world, ctx, e) && mayLeaveForMeal(world, ctx, e);
+}
+
+/**
+ * Whether `e` brings the load it carries to its place before it answers a need of its own accord (owner's
+ * rule): a unit in its hands, or a carrier's goods in its hauling cart. Not once hunger or fatigue is
+ * critical, not for a hungry settler whose load is food, which it eats on the spot, and not for a fighter.
+ */
+export function deliversBeforeNeeds(world: World, ctx: SystemContext, e: Entity): boolean {
+  const inHand = world.tryGet(e, Carrying);
+  const loaded = inHand !== undefined && inHand.amount > 0;
+  if (!loaded && !haulsInCart(world, ctx, e)) return false;
+  if (world.has(e, NeedOrder)) return false;
+  const needs = world.tryGet(e, SettlerNeeds);
+  if (needs === undefined) return true;
+  const hunger = needLevel(needs, 'hunger', ctx.tick);
+  if (hunger >= NEED_CRITICAL_THRESHOLD) return false;
+  if (needLevel(needs, 'fatigue', ctx.tick) >= NEED_CRITICAL_THRESHOLD) return false;
+  if (loaded && hunger >= NEED_DRIVE_THRESHOLD && isEdibleFoodIn(ctx.content, inHand.goodType)) return false;
+  const jobType = world.tryGet(e, Settler)?.jobType ?? null;
+  return jobType === null || !isFighterJob(ctx.content, jobType);
+}
+
+/** Whether `e` is a carrier with goods in the hold of its hauling cart. A trader's hold is its stock, which
+ *  it carries for good. */
+function haulsInCart(world: World, ctx: SystemContext, e: Entity): boolean {
+  const cart = world.tryGet(e, HaulingCart)?.vehicle;
+  if (cart === undefined || isTrader(world, ctx.content, e)) return false;
+  const stock = world.tryGet(cart, VehicleStock);
+  return stock !== undefined && vehicleLoad(stock) > 0;
 }
 
 /** Whether a {@link MealBreakRetry} still holds hunger off `e`; one that has run out is dropped. */

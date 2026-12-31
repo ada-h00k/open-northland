@@ -4,16 +4,20 @@ import {
   Carrying,
   Chat,
   CurrentAtomic,
+  chatAtomicRunning,
   Engagement,
+  FamilyDuty,
   Female,
   HuntFocus,
   hasMissionBehaviour,
   isAwayForMeal,
   LostWay,
+  liftsWithHaulingCart,
   MealBreak,
   MoveGoal,
   ownerOf,
   Position,
+  Resting,
   Rider,
   type SettlerIdentity,
   SettlerProgress,
@@ -31,6 +35,7 @@ import { planChildWander } from '../../family/wander.js';
 import { drinkPressingDraughts, stopForCompanyDraught, stopToDrink } from '../../lifecycle/needs/index.js';
 import {
   breaksForMeal,
+  deliversBeforeNeeds,
   endMealBreak,
   fetchesHungerDraught,
   startMealBreak,
@@ -44,7 +49,7 @@ import { planRider } from '../../vehicles/boarding.js';
 import { abandonCargoRun } from '../../vehicles/cargo.js';
 import { pinnedTraderOf } from '../../vehicles/crew.js';
 import { parkHaulingCart, releaseHaulingCart } from '../../vehicles/hauling-cart.js';
-import { heldOffEconomy, runsPlayerEquipErrand } from '../action-owner.js';
+import { divertsErrand, heldOffEconomy, runsPlayerEquipErrand } from '../action-owner.js';
 import { jobCanBuild } from '../atomics/start.js';
 import { isInside, makesLove, stepOut } from '../indoors.js';
 import { forgetWorkTried, noteWorkTaken } from '../lost-way.js';
@@ -73,6 +78,7 @@ import {
   planHaulingCart,
   planHunterHouse,
   planMerchant,
+  planPlacedDelivery,
   planPorter,
   planPriest,
   planProducer,
@@ -88,7 +94,14 @@ import { planGraduateWait } from './graduate-wait.js';
 import { isServedAtHome } from './home-errands.js';
 import { planBreeder } from './husbandry/index.js';
 import { guideLostSettler } from './lost-guide.js';
-import { answerNeedInPlace, dropUnservedNeedOrder, orderedNeed, planMealBreak, planNeeds } from './needs.js';
+import {
+  answerNeedInPlace,
+  anyNeedPressing,
+  dropUnservedNeedOrder,
+  orderedNeed,
+  planMealBreak,
+  planNeeds,
+} from './needs.js';
 import { planShelter } from './shelter.js';
 import { deStackGuard, deStackIdle, stepOffHomeDoor } from './spacing.js';
 import { holdsPostThroughNeed, planTowerPost } from './tower-post.js';
@@ -160,7 +173,9 @@ export function planAdult(pass: PlannerPass, e: Entity, settler: SettlerIdentity
   // its own cheap refusals - the presence sweep behind it is the pass's one expensive read.
   const alert = pass.alert.of(e);
   dropEmptyHandedShipRun(world, e, load);
-  if (planBreak(pass, plan, settler, load, hx, hy, alert)) {
+  const urgent = planUrgent(pass, plan, settler, load, hx, hy, alert);
+  if (!urgent && planLoadFirst(pass, plan, load)) return;
+  if (urgent || planBreak(pass, plan, settler, load, hx, hy, alert)) {
     // Whatever took the carrier off its trade parks its hauling cart where it stands; the rung below
     // takes the cart up again once the trade is back on. A meal from its own hands is eaten on the spot
     // with the cart in hand, and a drink touches neither the hands nor the cart.
@@ -197,12 +212,72 @@ function eatsFromHands(world: World, e: Entity): boolean {
   return atomic !== undefined && atomic.effect.kind === 'eat' && atomic.effect.from === null;
 }
 
+/** Whether `e` may answer its needs now. Original behavior: the clip a couple makes love in cannot be broken
+ *  off, so their needs wait for its end. A need the player ordered still ends the session. */
+function answersNeeds(world: World, e: Entity): boolean {
+  return orderedNeed(world, e) !== undefined || !makesLove(world, e);
+}
+
+/** Whether a player's equip errand holds the needs rungs off `e`. A need the player ordered still runs first,
+ *  and a rider, whom the vehicle rungs keep from the errand, keeps its needs rungs. */
+function equipErrandHolds(world: World, e: Entity): boolean {
+  return runsPlayerEquipErrand(world, e) && orderedNeed(world, e) === undefined && !world.has(e, Rider);
+}
+
 /**
- * Everything above an adult's trade, most pressing first: the alarm, the needs and their orders, the
- * ownership gate, a vehicle's crew work, the player's drill and equip errands, a soldier's standing
- * orders, company and the housewife's larder. True when a rung took the settler for the tick.
+ * LOAD FIRST - a settler brings what it carries to its place before a need below the critical level
+ * ({@link deliversBeforeNeeds}), and a husband called home (`family/children`) ends the lift at his hauling
+ * cart or sets out with its load; the family system decides on that walk where the cart stays. It takes up
+ * no new work. False, with the settler free for the rungs below, when nothing takes the load: the need is
+ * then answered, or the cart parked for the way home.
  */
-function planBreak(
+function planLoadFirst(
+  pass: PlannerPass,
+  plan: PlannerContext,
+  load: DeepReadonly<CarriedLoad> | undefined,
+): boolean {
+  const { world, ctx, entity: e } = plan;
+  const calledHome =
+    world.has(e, FamilyDuty) &&
+    !divertsErrand(world, e) &&
+    !world.has(e, Resting) &&
+    liftsWithHaulingCart(world, e);
+  if (!calledHome && heldOffEconomy(world, e)) return false;
+  if (doesNotWork(world, e) || !answersNeeds(world, e) || equipErrandHolds(world, e)) return false;
+  const delivers = deliversBeforeNeeds(world, ctx, e);
+  if (!delivers && !calledHome) return false;
+  if (anyNeedPressing(world, ctx, e) ? !delivers : !calledHome) return false;
+  bringLoad(pass, plan, load);
+  if (!world.has(e, MoveGoal) && (!world.has(e, CurrentAtomic) || chatAtomicRunning(world, e))) return false;
+  noteWorkTaken(world, e);
+  return true;
+}
+
+/** The next step of the load `plan`'s settler carries, by the rung that owns that load. */
+function bringLoad(
+  pass: PlannerPass,
+  plan: PlannerContext,
+  load: DeepReadonly<CarriedLoad> | undefined,
+): void {
+  const { world, ctx, terrain, entity: e, limit } = plan;
+  const loaded = load !== undefined && load.amount > 0;
+  if (planHaulingCart(plan, pass.seatClaims, loaded) || !loaded) return;
+  if (planShipHelper(plan, load) || planVehicleCargo(plan, load)) return;
+  if (
+    world.has(e, Female) &&
+    planWomanHoard(world, ctx, terrain, e, pass.externalFood, pass.externalQuality, pass.supply, limit)
+  )
+    return;
+  if (planTrader(plan)) return;
+  planPlacedDelivery(plan, pass.spacing, routableCartLoad(plan, load));
+}
+
+/**
+ * The rungs a carried load never waits for or on: the alarm, the fight, a talk the player ordered, a
+ * vehicle calling its crew, a meal break and the at-home top-up. True when one took the settler for the
+ * tick.
+ */
+function planUrgent(
   pass: PlannerPass,
   plan: PlannerContext,
   settler: SettlerIdentity,
@@ -270,17 +345,11 @@ function planBreak(
     }
   }
 
-  // Original behavior: the clip a couple makes love in cannot be broken off, so their needs wait for its
-  // end. A need the player ordered still ends the session.
-  const answersNeeds = orderedNeed(world, e) !== undefined || !makesLove(world, e);
-
   // A player's equip errand holds the needs rungs off as a player's walk does: the settler drinks what it
   // carries, and only hunger at the critical level takes it off the errand, on a meal break, unless the
-  // errand is fetching a draught that answers hunger, its meal. A need the player ordered still runs first,
-  // and a rider, whom the vehicle rungs keep from the errand, keeps its needs rungs.
-  const errand =
-    runsPlayerEquipErrand(world, e) && orderedNeed(world, e) === undefined && !world.has(e, Rider);
-  if (errand && answersNeeds) {
+  // errand is fetching a draught that answers hunger, its meal.
+  const errand = equipErrandHolds(world, e);
+  if (errand && answersNeeds(world, e)) {
     drinkPressingDraughts(world, ctx, e);
     if (stopToDrink(world, ctx, pass.front, e, 'late')) return true;
     if (!fetchesHungerDraught(world, ctx, e) && breaksForMeal(world, ctx, e)) startMealBreak(world, e);
@@ -306,11 +375,27 @@ function planBreak(
 
   // Already home for one need: top the others up before stepping back out, rather than walking the whole
   // errand again for each bar.
-  if (!errand && answersNeeds && planHomeTopUp(world, ctx, e, settler, pass.supply)) return true;
+  return !errand && answersNeeds(world, e) && planHomeTopUp(world, ctx, e, settler, pass.supply);
+}
 
+/**
+ * Everything between {@link planUrgent} and an adult's trade, most pressing first: the needs and their
+ * orders, the ownership gate, a vehicle's crew work, the player's drill and equip errands, a soldier's
+ * standing orders, company and the housewife's larder. True when a rung took the settler for the tick.
+ */
+function planBreak(
+  pass: PlannerPass,
+  plan: PlannerContext,
+  settler: SettlerIdentity,
+  load: DeepReadonly<CarriedLoad> | undefined,
+  hx: number,
+  hy: number,
+  alert: () => boolean,
+): boolean {
+  const { world, ctx, terrain, entity: e, here, limit } = plan;
   if (
-    !errand &&
-    answersNeeds &&
+    !equipErrandHolds(world, e) &&
+    answersNeeds(world, e) &&
     planNeeds(
       world,
       ctx,

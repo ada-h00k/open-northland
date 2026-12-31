@@ -3,13 +3,19 @@ import { describe, expect, it } from 'vitest';
 import {
   Building,
   Carrying,
+  ChildOrder,
   CurrentAtomic,
+  Female,
   HaulingCart,
+  type HaulingLift,
   JobAssignment,
+  Marriage,
   MoveGoal,
   openedDegreeAt,
   PickupClaim,
   Position,
+  Residence,
+  Resting,
   Rider,
   Settler,
   Stockpile,
@@ -43,9 +49,11 @@ import {
 } from '../../../src/systems/vehicles/hauling-cart.js';
 import { createVehicle, removeVehicle } from '../../../src/systems/vehicles/index.js';
 import { placing } from '../../fixtures/buildings.js';
+import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { practisedLifter } from '../../fixtures/pair-lift.js';
+import { personFields, WOMAN_FIELDS } from '../../fixtures/settler.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 import { utilityContent, WAREHOUSE, WATER, WELL } from '../economy/production/utility-content.js';
 
@@ -822,6 +830,108 @@ describe("a workshop carrier's cart round", () => {
       runUntil(s, TRIP_TICKS, () => stockOf(s, hq, WOOD) === HQ_INITIAL_WOOD + PILE_UNITS),
     ).toBeGreaterThan(0);
     expect(checkInvariants(s.world, s.content)).toEqual([]);
+  });
+
+  describe('called home for a child', () => {
+    const HOME = 90;
+    /** Between the far pile and the headquarters, and on the far side of the pile. */
+    const HOME_ON_THE_WAY = { hx: 40, hy: 26 };
+    const HOME_BEYOND = { hx: 66, hy: 40 };
+    const CHILD_TICKS = 3_000;
+    /** Further from a door than a cart is ever stood beside it. */
+    const PAST_THE_YARD = 5;
+
+    function homeContent(): ContentSet {
+      const base = testContent();
+      return parseContentSet(
+        withLooks({
+          ...base,
+          buildings: [
+            ...base.buildings,
+            {
+              typeId: HOME,
+              id: 'home_level_00',
+              kind: 'home',
+              homeSize: 1,
+              stock: [{ goodType: FOOD, capacity: PILE_UNITS }],
+            },
+          ],
+        }),
+      );
+    }
+
+    /** A porter whose cart is on the road with the far pile, and his wife waiting at home for a child. */
+    function calledPorter(homeAt: { hx: number; hy: number }, when: (held: HeldCart) => boolean) {
+      const s = sim(5, false, homeContent());
+      const hq = placeHouse(s, HQ_AT);
+      const home = placeHouse(s, homeAt, HOME);
+      s.world.mut(home, Stockpile).amounts.set(FOOD, PILE_UNITS);
+      const { porter, cart } = postedPorterWithCart(s, hq);
+      expect(runUntil(s, TAKE_TICKS, () => s.world.get(porter, HaulingCart).taken)).toBeGreaterThan(0);
+      dropPile(s, WOOD, FAR_PILE_AT, PILE_UNITS);
+      const held = (): boolean =>
+        when({ ...s.world.get(porter, HaulingCart), loaded: s.world.has(porter, Carrying) });
+      expect(runUntil(s, TRIP_TICKS, held)).toBeGreaterThan(0);
+      s.enqueueSetup({
+        kind: 'spawnSettler',
+        ...personFields(WOMAN_FIELDS),
+        x: homeAt.hx,
+        y: homeAt.hy + 4,
+        tribe: VIKING,
+        owner: P0,
+      });
+      s.step();
+      const wife = [...s.world.query(Female)][0];
+      if (wife === undefined) throw new Error('wife missing');
+      s.world.add(wife, Marriage, { spouse: porter, child: null });
+      s.world.add(porter, Marriage, { spouse: wife, child: null });
+      for (const e of [wife, porter]) s.world.add(e, Residence, { home, since: s.tick });
+      s.world.add(wife, Resting, { at: home });
+      s.world.add(wife, ChildOrder, { child: 'female' });
+      const isHome = (): boolean => s.world.tryGet(porter, Resting)?.at === home;
+      const delivered = (): boolean => stockOf(s, hq, WOOD) === HQ_INITIAL_WOOD + PILE_UNITS;
+      return { s, porter, cart, wife, isHome, delivered };
+    }
+    type HeldCart = { taken: boolean; lift: HaulingLift | null; loaded: boolean };
+
+    const onTheRoad = (held: HeldCart): boolean => held.taken && held.loaded;
+
+    it('drives there with the cart when the home lies on his way, then finishes the delivery', () => {
+      const { s, porter, wife, isHome, delivered } = calledPorter(HOME_ON_THE_WAY, onTheRoad);
+      let furthest = nodeOf(s, porter).hx;
+      const comesHome = (): boolean => {
+        furthest = Math.min(furthest, nodeOf(s, porter).hx);
+        return isHome();
+      };
+      expect(runUntil(s, TRIP_TICKS, comesHome)).toBeGreaterThan(0);
+      expect(furthest).toBeGreaterThan(HOME_ON_THE_WAY.hx - PAST_THE_YARD); // never on to the store and back
+      expect(delivered()).toBe(false);
+      expect(
+        hexDistance(nodeOf(s, s.world.get(porter, HaulingCart).vehicle), nodeOf(s, porter)),
+      ).toBeLessThan(PAST_THE_YARD);
+      expect(runUntil(s, CHILD_TICKS, () => s.world.get(wife, Marriage).child !== null)).toBeGreaterThan(0);
+      expect(runUntil(s, TRIP_TICKS, delivered)).toBeGreaterThan(0);
+    });
+
+    it('leaves the loaded cart where it is for a home the other way, and comes back to it', () => {
+      const { s, porter, cart, wife, isHome, delivered } = calledPorter(HOME_BEYOND, onTheRoad);
+      expect(runUntil(s, TAKE_TICKS, () => s.world.has(cart, Position))).toBeGreaterThan(-1);
+      const left = nodeOf(s, cart);
+      expect(runUntil(s, TRIP_TICKS, isHome)).toBeGreaterThan(0);
+      expect(nodeOf(s, cart)).toEqual(left);
+      expect(s.world.get(cart, Vehicle).hauler).toBe(porter);
+      expect(s.world.get(cart, VehicleStock).lines.get(WOOD)?.current).toBe(PILE_UNITS);
+      expect(checkInvariants(s.world, s.content)).toEqual([]);
+      expect(runUntil(s, CHILD_TICKS, () => s.world.get(wife, Marriage).child !== null)).toBeGreaterThan(0);
+      expect(runUntil(s, TRIP_TICKS, delivered)).toBeGreaterThan(0);
+    });
+
+    it('unloads first at the door he has reached', () => {
+      const { s, isHome, delivered } = calledPorter(HOME_BEYOND, (held) => held.lift?.kind === 'unload');
+      expect(delivered()).toBe(false);
+      expect(runUntil(s, TRIP_TICKS, isHome)).toBeGreaterThan(0);
+      expect(delivered()).toBe(true);
+    });
   });
 
   it('eats a meal out of its own hands with the cart in hand, the food paid for', () => {
