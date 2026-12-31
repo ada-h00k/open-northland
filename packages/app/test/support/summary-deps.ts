@@ -11,5 +11,6 @@ export const emptySummaryDeps = (over: Partial<HudSummaryDeps> = {}): HudSummary
   madeGoods: () => NOTHING_MADE,
   shortages: () => NO_SHORTAGES,
   civiliansOnCourse: () => 0,
+  housing: () => ({ families: 0, places: 0 }),
   ...over,
 });

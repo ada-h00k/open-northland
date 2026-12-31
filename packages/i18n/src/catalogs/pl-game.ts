@@ -1708,6 +1708,7 @@ export const plGame = {
       free: 'wolni',
       freeMen: 'Wolni cywile',
       soldiers: 'żołnierze',
+      housedFamilies: 'rodziny w domach',
       children: 'Dzieci',
       girls: 'dziewczynki',
       boys: 'chłopcy',

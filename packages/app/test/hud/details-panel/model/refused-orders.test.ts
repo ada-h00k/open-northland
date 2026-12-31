@@ -94,6 +94,7 @@ function mountPanels() {
     keyLabel: () => '',
     residents: () => [],
     buildingPeers: () => [],
+    buildingSpot: () => null,
     vehiclePeers: () => [],
     buildingHover: () => null,
     settlerHover: () => null,

@@ -116,6 +116,7 @@ import { createResultSummary } from '../../hud/statistics/result/summary.js';
 import { snapshotPeople } from '../../hud/statistics/seat-people.js';
 import type { ScreenPoint } from '../../hud/statistics/window.js';
 import { civiliansOnCourse } from '../../hud/summary/free-civilians.js';
+import { housingOf } from '../../hud/summary/housing.js';
 import { seatArmy, seatStandings } from '../../hud/summary/standings.js';
 import { NOTICE_GALLERY_DEBUG_FLAG } from '../../hud/tool-panel/messages/index.js';
 import { soundShownNote } from '../../hud/tool-panel/messages/sounds.js';
@@ -909,6 +910,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       },
       madeGoods: madeGoodsOf(host.content, () => answers.buildTribes(localSeat.viewerPlayer())),
       civiliansOnCourse: (player) => civiliansOnCourse(host.snapshot(), player),
+      housing: (player) => housingOf(host.snapshot(), player, host.content.buildings, host.content.goods),
       needsOn: () => needsRuleEnabled(host.snapshot()),
       statistics: {
         host,

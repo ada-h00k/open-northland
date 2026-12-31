@@ -1636,6 +1636,7 @@ export const chtGame = {
       free: '空閒',
       freeMen: '空閒平民',
       soldiers: '士兵',
+      housedFamilies: '住房家庭',
       children: '兒童',
       girls: '女孩',
       boys: '男孩',

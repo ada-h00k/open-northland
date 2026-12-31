@@ -16,6 +16,9 @@ function setup(model: BuildingPanelModel, takes = true) {
   const setConstructionPriority = vi.fn(() => takes);
   const section = createPortraitSection(
     {
+      plane: document.createElement('div'),
+      tooltip: { show: vi.fn(), hide: vi.fn() },
+      buildingSpot: () => null,
       building: {
         upgrade: vi.fn(),
         cancelUpgrade: vi.fn(),

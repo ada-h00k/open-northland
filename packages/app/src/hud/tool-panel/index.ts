@@ -76,6 +76,7 @@ import { LiveFigures } from '../figures/live-figures.js';
 import type { HudControls } from '../highlights.js';
 import type { NetPanelSource } from '../network/model.js';
 import { createStatisticsWindow, type StatisticsSeam } from '../statistics/window.js';
+import type { Housing } from '../summary/housing.js';
 import { createShortageWatch } from '../summary/shortages.js';
 import type { SeatArmy, SeatStanding } from '../summary/standings.js';
 import type { MadeGoods } from '../summary/stock.js';
@@ -214,6 +215,8 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly madeGoods: () => MadeGoods;
   /** A seat's men without a trade that a course the player sent them to already claims. */
   readonly civiliansOnCourse: (player: number) => number;
+  /** The families in a seat's homes. */
+  readonly housing: (player: number) => Housing;
   /** Whether people grow hungry in this game. */
   readonly needsOn: () => boolean;
   /** The statistics window's seam: the session's statistics reads, the viewed seat and its idle men. */
@@ -944,6 +947,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
         madeGoods: opts.madeGoods,
         shortages: shortages.read,
         civiliansOnCourse: opts.civiliansOnCourse,
+        housing: opts.housing,
       },
       onPauseToggle: () => ctx.cue(speed.togglePause() ? 'confirm' : 'fail'),
       onSpeed: (running) => ctx.cue(speed.setRunning(running) ? 'confirm' : 'fail'),

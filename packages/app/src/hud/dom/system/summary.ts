@@ -1,9 +1,10 @@
-import { formatMessage, messages } from '@open-northland/i18n';
+import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import type { HudModel } from '@open-northland/render';
 import { FIGURE } from '@open-northland/ui/icons';
-import { removeAttribute, setAttribute, setHidden, write } from '@open-northland/ui/parts/dom';
+import { removeAttribute, setAttribute, setClass, setHidden, write } from '@open-northland/ui/parts/dom';
 import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import { lastsText } from '../../statistics/tabs/economy/format.js';
+import type { Housing } from '../../summary/housing.js';
 import { summaryPopulation } from '../../summary/model.js';
 import { type Shortage, type StockShortages, shortGoods } from '../../summary/shortages.js';
 import {
@@ -37,6 +38,8 @@ export interface HudSummaryDeps {
   readonly shortages: (model: HudModel, tally: StockTally) => StockShortages;
   /** The seat's men without a trade that a course already claims. */
   readonly civiliansOnCourse: (player: number) => number;
+  /** The families in the seat's homes, read only while the residents' breakdown is open. */
+  readonly housing: (player: number) => Housing;
 }
 
 /** The counters left of the clock: the men and women, then the stock, each with a breakdown that opens on
@@ -162,6 +165,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
       group.tip.hidden = false;
       keepTipOnScreen(group.tip);
       for (const { button } of group.buttons) button.setAttribute('aria-expanded', 'true');
+      if (group === residents) showHousing();
     }
   };
 
@@ -205,7 +209,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     row.row.classList.toggle('on-tip__row--zero', value === 0);
   };
 
-  // Residents: the two grown counters over one breakdown; the children live in the breakdown only.
+  // Residents: the two counters, each with the children of its sex, over one breakdown.
   const men = countButton(copy.men, FIGURE.man);
   const freeMen = document.createElement('i');
   freeMen.className = 'on-bar__free';
@@ -221,7 +225,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
   const civiliansRow = tipRow(copy.civilians, SUB);
   const freeRow = tipRow(copy.free, NESTED);
   const soldiersRow = tipRow(copy.soldiers, SUB);
-  const childrenRow = tipRow(copy.children);
+  const housedFamiliesRow = tipRow(copy.housedFamilies, SUB);
   const girlsRow = tipRow(copy.girls, SUB);
   const boysRow = tipRow(copy.boys, SUB);
   const totalRow = tipRow(copy.total, 'on-tip__row--total');
@@ -232,10 +236,10 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     civiliansRow.row,
     freeRow.row,
     soldiersRow.row,
-    womenRow.row,
-    childrenRow.row,
-    girlsRow.row,
     boysRow.row,
+    womenRow.row,
+    housedFamiliesRow.row,
+    girlsRow.row,
     totalRow.row,
   );
   element.append(residents.root);
@@ -398,29 +402,36 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     }
   };
 
+  const showHousing = (): void => {
+    const player = shown?.model.player ?? null;
+    const { row, figure } = housedFamiliesRow;
+    setHidden(row, player === null);
+    if (player === null) return;
+    const { families, places } = deps.housing(player);
+    write(figure, `${formatNumber(families)} / ${formatNumber(places)}`);
+    setClass(row, 'on-tip__row--zero', families === 0);
+  };
+
   const showPeople = (model: HudModel): number => {
     const population = summaryPopulation(model);
+    const allMen = population.men + population.boys;
+    const allWomen = population.women + population.girls;
     const free =
       model.player === null ? 0 : Math.max(0, population.civilians - deps.civiliansOnCourse(model.player));
     write(freeMen, free === 0 ? '' : free > FREE_MOST ? `${FREE_MOST}+` : String(free));
-    setCount(women, population.women);
-    setCount(
-      men,
-      population.men,
-      free === 0 ? '' : formatMessage(copy.count, { name: copy.freeMen, count: free }),
-    );
-    setRow(womenRow, population.women);
-    setRow(menRow, population.men);
+    setCount(women, allWomen);
+    setCount(men, allMen, free === 0 ? '' : formatMessage(copy.count, { name: copy.freeMen, count: free }));
+    setRow(womenRow, allWomen);
+    setRow(menRow, allMen);
     setRow(workersRow, population.workers);
     setRow(buildersRow, population.builders);
     setRow(civiliansRow, population.civilians);
     setRow(freeRow, free);
     setRow(soldiersRow, population.soldiers);
-    setRow(childrenRow, population.children);
     setRow(girlsRow, population.girls);
     setRow(boysRow, population.boys);
     setRow(totalRow, population.total);
-    return personCounterWidth(population.men) + personCounterWidth(population.women);
+    return personCounterWidth(allMen) + personCounterWidth(allWomen);
   };
 
   const update = (model: HudModel): void => {
@@ -435,6 +446,7 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     if (last !== null && last.model.player !== model.player) mountLayout(layout);
     shown = { model, tally, shortages, made };
     if (isNew) peopleWidth = showPeople(model);
+    if (isNew && open === residents) showHousing();
     showStock(shown);
   };
 

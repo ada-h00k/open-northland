@@ -1,8 +1,14 @@
 // @vitest-environment jsdom
 
-import { JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
+import {
+  JOB_BABY_FEMALE,
+  JOB_CHILD_MALE,
+  JOB_CIVILIST,
+  JOB_WOMAN,
+} from '@open-northland/content/catalog/jobs';
+import { messages } from '@open-northland/i18n';
 import type { HudModel } from '@open-northland/render';
-import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createHudSummary, type HudSummaryDeps } from '../../../../src/hud/dom/system/summary.js';
 import type { StockShortages } from '../../../../src/hud/summary/shortages.js';
 import { emptySummaryDeps } from '../../../support/summary-deps.js';
@@ -48,6 +54,51 @@ describe('the summary counters', () => {
       return all('.on-bar__free')[0]?.textContent ?? null;
     };
     expect([2, 5, 11, 12].map(free)).toEqual(['', '3', '9', '9+']);
+  });
+
+  it('counts the children with the grown of their sex, on the counters and as the last row under each', () => {
+    const { summary, all } = mounted();
+    const jobs = [
+      { jobType: JOB_CIVILIST, count: 3, female: 0 },
+      { jobType: JOB_WOMAN, count: 4, female: 4 },
+      { jobType: JOB_CHILD_MALE, count: 2, female: 0 },
+      { jobType: JOB_BABY_FEMALE, count: 1, female: 1 },
+    ];
+    summary.update({ ...model(0), population: 10, jobs });
+    const counters = all('.on-resource:first-child .on-bar__count > b').map((figure) => figure.textContent);
+    expect(counters).toEqual(['5', '5']);
+    const copy = messages().hud.summary;
+    const rows = all('.on-resource:first-child .on-tip__row').map((row) => row.textContent);
+    expect(rows).toEqual([
+      `${copy.men}5`,
+      `${copy.workers}0`,
+      `${copy.builders}0`,
+      `${copy.civilians}3`,
+      `${copy.free}3`,
+      `${copy.soldiers}0`,
+      `${copy.boys}2`,
+      `${copy.women}5`,
+      copy.housedFamilies,
+      `${copy.girls}1`,
+      `${copy.total}10`,
+    ]);
+  });
+
+  it('tells the families housed, read only while the breakdown is open', () => {
+    let families = 14;
+    const housing = vi.fn(() => ({ families, places: 20 }));
+    const { summary, all } = mounted({ housing });
+    const housed = (): (string | null)[] =>
+      all('.on-tip__row b')
+        .map((figure) => figure.textContent)
+        .filter((text) => text?.includes('/') === true);
+    summary.update(model(1));
+    expect(housing).not.toHaveBeenCalled();
+    all('.on-resource')[0]?.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(housed()).toEqual(['14 / 20']);
+    families = 15;
+    summary.update(model(1));
+    expect(housed()).toEqual(['15 / 20']);
   });
 
   it('joins groups in a narrow room without losing a unit, and parts them when the room is back', () => {
