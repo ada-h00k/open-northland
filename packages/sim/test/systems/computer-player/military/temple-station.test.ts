@@ -108,6 +108,8 @@ describe('military module - the army waits inside its temple aura', () => {
   function templeSim(): { sim: Simulation; content: ContentSet; door: { x: number; y: number } } {
     const content = templeContent();
     const sim = new Simulation({ seed: 1, content, map: grassNodeMap(128, 96) });
+    // A man spawned tired or hungry would be sent to rest or eat.
+    sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
     for (const [buildingType, at] of [
       [BARRACKS_TYPE, BARRACKS],
       [TEMPLE_TYPE, FAR_TEMPLE],

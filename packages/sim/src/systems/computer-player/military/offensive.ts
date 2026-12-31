@@ -42,6 +42,7 @@ import {
 import { leadNode } from './operations/band.js';
 import { abandonWave, decideDoorWave, decideWave, type WaveCall, type WaveReview } from './plan.js';
 import { raidedWaveRatio } from './raid-hold.js';
+import { bandStarves } from './rations.js';
 import { strayRecallOrders } from './strays.js';
 import { type StandGround, templeStationToward } from './temple-station.js';
 import { towerStandOf } from './tower-stand.js';
@@ -87,7 +88,8 @@ function noMuster(commands: readonly PlayerCommand[]): CampaignDecision {
  * army at home (`assault-cost.ts`) the army is called in, and once enough of it stands at the door, or
  * nearer the objective where a last fight left them, all of it sets out as a wave; a level that calls no army in
  * weighs and sends the men who stand there ({@link decideDoorWave}). A wave whose target fell or grew too
- * dear takes one near it that it can bear ({@link nextNear}), one it can still afford, or comes home. A few
+ * dear takes one near it that it can bear ({@link nextNear}), one it can still afford, or comes home, as does one
+ * whose men starve ({@link bandStarves}) unless little is left of its enemy. A few
  * archers stay by the towers whoever marches ({@link homeGuardOf}), unless the wave cannot set out without them.
  * The army's stands are picked on `ground`.
  */
@@ -174,7 +176,9 @@ export function runOffensive(
       campaign.objective((o) => o.entity === target && bearable(o)) ??
       (musterShare === null ? null : nextNear(world, ctx, terrain, player, marchers, bearable)) ??
       affordable(marchers, catapults);
-    if (pursued === null) {
+    // A hungry army turns back to eat, but not a step before it wins.
+    const pressesOn = (o: CampaignObjective): boolean => cost(o) < shareOf(limit, SURE_PRICE);
+    if (pursued === null || (bandStarves(world, ctx, marchers) && !pressesOn(pursued))) {
       endMarch(world, barracks);
       const recalled = marchers.filter((e) => !onGearErrand(world, e));
       return noMuster(

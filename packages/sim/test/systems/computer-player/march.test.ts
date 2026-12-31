@@ -11,6 +11,7 @@ import {
 } from '../../../src/components/index.js';
 import { CommandQueue } from '../../../src/core/command-queue.js';
 import type { Command, PlayerCommand } from '../../../src/core/commands/index.js';
+import { ZERO } from '../../../src/core/fixed.js';
 import { PersonalNames } from '../../../src/core/personal-names.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import {
@@ -39,12 +40,14 @@ import {
 } from '../../../src/systems/computer-player/index.js';
 import { ordersFor } from '../../../src/systems/computer-player/strategy/military.js';
 import type { SystemContext } from '../../../src/systems/index.js';
+import { NEED_DRIVE_THRESHOLD } from '../../../src/systems/lifecycle/needs/index.js';
 import { interactionCell } from '../../../src/systems/settlers/targets/index.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import { boardRider, createVehicle } from '../../../src/systems/vehicles/index.js';
 import { aiContent } from '../../fixtures/ai-content.js';
 import { placing } from '../../fixtures/buildings.js';
 import { CATAPULT, withCatapult } from '../../fixtures/content/catapult.js';
+import { setNeeds } from '../../fixtures/settler.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
 // A launched wave gathers short of the enemy base, goes in as one group attack-move once most of it has
@@ -67,6 +70,8 @@ const FOE_HQ = { x: 110, y: 70 };
 /** An enemy tower beside the objective, inside the siege radius. */
 const FOE_TOWER = { x: 96, y: 70 };
 const BAND = 5;
+/** Enough men before the objective to give the wave a fight it may not win soon. */
+const DEFENDERS = 3;
 /** Where a catapult fires at the tower from, inside its band, and how far apart several stand there. */
 const FIRING_NODES = 16;
 const CATAPULT_SPACING_NODES = 4;
@@ -320,6 +325,36 @@ describe('military module - the wave gathers, then goes in', () => {
     const assault = run(sim);
     expect(march(sim).gatherAt).toBeNull();
     expect(sentIn(sim, assault)).toEqual(band);
+  });
+
+  it('leaves a hungry man at home', () => {
+    const sim = marchSim();
+    sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: true });
+    const band = pack(sim, BAND + 1, SPEARMAN);
+    for (const e of band) setNeeds(sim, e, { hunger: ZERO, fatigue: ZERO });
+    const [hungry] = band;
+    if (hungry === undefined) throw new Error('setup: no band');
+    setNeeds(sim, hungry, { hunger: NEED_DRIVE_THRESHOLD });
+    run(sim);
+    expect(march(sim).men).toEqual(band.slice(1));
+  });
+
+  it('calls a starving wave home to eat, but not a step before it wins', () => {
+    const turnsBack = (defenders: number): boolean => {
+      const sim = marchSim();
+      sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: true });
+      const band = pack(sim, BAND, SPEARMAN);
+      for (const e of band) setNeeds(sim, e, { hunger: ZERO, fatigue: ZERO });
+      const line = Array.from({ length: defenders }, (_, i) => ({ x: FOE_HQ.x + 2 * i, y: FOE_HQ.y + 8 }));
+      spawnAt(sim, line, SPEARMAN, FOE);
+      run(sim);
+      expect(march(sim).men).toEqual(band);
+      for (const e of band) setNeeds(sim, e, { hunger: NEED_DRIVE_THRESHOLD });
+      run(sim);
+      return !sim.world.has(barracksOf(sim), WaveMarch);
+    };
+    expect(turnsBack(0)).toBe(false);
+    expect(turnsBack(DEFENDERS)).toBe(true);
   });
 
   it('sends the front rank in first and its archers shortly behind', () => {

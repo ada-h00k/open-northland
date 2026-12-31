@@ -109,7 +109,10 @@ const EAGER_SEED = 7;
 const PATIENT_SEED = 43;
 
 function aiSim(map: TerrainMap = grassNodeMap(128, 96), content: ContentSet = aiContent()): Simulation {
-  return new Simulation({ seed: 1, content, map });
+  const sim = new Simulation({ seed: 1, content, map });
+  // A man spawned tired or hungry would be sent to rest or eat.
+  sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
+  return sim;
 }
 
 function ctxOf(sim: Simulation, seed = EAGER_SEED, tick = 0): SystemContext {

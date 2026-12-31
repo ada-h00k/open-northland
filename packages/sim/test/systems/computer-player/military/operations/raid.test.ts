@@ -115,7 +115,10 @@ const ARMY = 16;
 const DECISION = COMPUTER_DECISION_INTERVAL_TICKS;
 
 function aiSim(): Simulation {
-  return new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(128, 96) });
+  const sim = new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(128, 96) });
+  // A man spawned tired or hungry would be sent to rest or eat.
+  sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
+  return sim;
 }
 
 function ctxOf(sim: Simulation, tick: number, fog?: FogState, seed = SEED): SystemContext {

@@ -20,6 +20,7 @@ import { armyDoorOf, armyStandOf, recallStands, runOffensive } from './offensive
 import { runOperations } from './operations/index.js';
 import { armourFetchOrders, barracksPriorityOrders, outfitGrantOrders, towerFireOrders } from './outfit.js';
 import { rallyOrders } from './rally-stand.js';
+import { tooHungry } from './rations.js';
 import { riteOrders } from './rites.js';
 import { siegeCrewOrders } from './siege-crew.js';
 import { stormCallOrders } from './storm-call.js';
@@ -109,14 +110,14 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     wave?.catapults ?? NONE_MARCHING,
     raid,
   );
-  // Only fit soldiers go out; the rest wait at the door to be armed and dressed (`fit.ts`).
+  // Only fit soldiers go out; the rest wait at the door to be armed and dressed (`fit.ts`), or to eat.
   const waiting = armourWaiters(world, ctx, player);
   const fit: Entity[] = [];
   const unfit: Entity[] = [];
   for (let i = 0; i < available.length; i++) {
     const e = available[i] as Entity;
     if (siege.drafted.has(e)) continue;
-    (isFitSoldier(world, ctx, e, waiting) ? fit : unfit).push(e);
+    (isFitSoldier(world, ctx, e, waiting) && !tooHungry(world, ctx, e) ? fit : unfit).push(e);
   }
   const env =
     home === null
