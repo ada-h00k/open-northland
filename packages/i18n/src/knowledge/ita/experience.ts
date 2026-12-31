@@ -300,10 +300,10 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Il corso dura circa {{practice.courseMinutes}} min e si segue una volta in ogni professione. Il posto di lavoro aspetta il lavoratore.',
+            'Il corso dura circa {{practice.courseSeconds}} s e si segue una volta in ogni professione. Il posto di lavoro aspetta il lavoratore.',
             "L'esperienza cresce più in fretta e le scoperte arrivano prima. Con una [[good:parchment|Pergamena]] nella borsa si impara ×{{practice.withParchment}}.",
             'Chi ha già il 100% in ogni abilità della sua professione in cui ha lavorato non guadagna nulla dal corso. Per i soldati non esiste.',
-            'L\'interruttore dell\'Assistente "Corso da maestro a scuola" manda i lavoratori con meno del {{practice.belowPct}}% di esperienza nella loro professione. Prima vanno quelli inattivi da {{practice.idleSeconds}} s, e di quelli al lavoro ne mancano al massimo {{practice.atOnce}} alla volta. {{practice.seatsKeptFree}} posto a Scuola resta libero per i tuoi ordini.',
+            'L\'interruttore dell\'Assistente "Corso da maestro a scuola" manda solo chi produce merci in un edificio, cioè in una bottega, in una Fattoria o in una Capanna delle erbe, e ha meno del {{practice.belowPct}}% di esperienza nella sua professione. Prima vanno quelli inattivi da {{practice.idleSeconds}} s, e di quelli al lavoro ne mancano al massimo {{practice.atOnce}} alla volta. {{practice.seatsKeptFree}} posto a Scuola resta libero per i tuoi ordini. Estrattori, trasportatori e altri puoi mandarli tu.',
             "Con l'interruttore acceso, chi finisce un corso normale resta subito per il Corso da maestro.",
           ],
         },

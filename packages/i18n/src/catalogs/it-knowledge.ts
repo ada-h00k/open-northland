@@ -584,7 +584,7 @@ export const itKnowledge = {
           'Imparano più in fretta: arrivano a tanto con il lavoro che agli altri dà il 100%. Professioni e merci si sbloccano al ritmo normale.',
         huntYield: 'Arrotondato per difetto.',
         rawCost: 'In materie prime: un Mattone conta come l’Argilla e il Legno da cui nasce.',
-        practice: 'Un corso in ogni mestiere, circa {minutes} min. Vale per sempre.',
+        practice: 'Un corso in ogni mestiere, circa {seconds} s. Vale per sempre.',
         mixedHerd: 'Probabilità delle altre specie: {chances}. Limite di animali dell’allevamento: {limit}.',
         arrowBlock: 'Davanti e ai lati. Lo scudo conta a parte.',
         noShield: 'Combatte senza scudo.',

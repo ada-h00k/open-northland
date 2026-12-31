@@ -300,10 +300,10 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Der Kurs dauert etwa {{practice.courseMinutes}} min und wird in jedem Beruf einmal besucht. Der Arbeitsplatz wartet auf den Arbeiter.',
+            'Der Kurs dauert etwa {{practice.courseSeconds}} s und wird in jedem Beruf einmal besucht. Der Arbeitsplatz wartet auf den Arbeiter.',
             'Die Erfahrung wächst schneller, und Entdeckungen kommen früher. Mit einem [[good:parchment|Pergament]] in der Tasche geht das Lernen ×{{practice.withParchment}}.',
             'Wer in jeder Fertigkeit seines Berufs, in der er gearbeitet hat, schon 100% hat, gewinnt durch den Kurs nichts. Für Soldaten gibt es ihn nicht.',
-            'Der Assistenten-Schalter "Meisterkurs in der Schule" schickt Arbeiter mit weniger als {{practice.belowPct}}% Erfahrung in ihrem Beruf. Zuerst gehen die, die seit {{practice.idleSeconds}} s untätig sind, und höchstens {{practice.atOnce}} arbeitende sind zugleich weg. {{practice.seatsKeptFree}} Schulplatz bleibt für deine Befehle frei.',
+            'Der Assistenten-Schalter "Meisterkurs in der Schule" schickt nur Leute, die in einem Gebäude Waren herstellen, also in einer Werkstatt, auf einer Farm oder in einer Kräuterhütte, und weniger als {{practice.belowPct}}% Erfahrung in ihrem Beruf haben. Zuerst gehen die, die seit {{practice.idleSeconds}} s untätig sind, und höchstens {{practice.atOnce}} arbeitende sind zugleich weg. {{practice.seatsKeptFree}} Schulplatz bleibt für deine Befehle frei. Abbauer, Träger und andere kannst du selbst schicken.',
             'Bei eingeschaltetem Schalter bleibt der Absolvent eines gewöhnlichen Kurses gleich für den Meisterkurs.',
           ],
         },

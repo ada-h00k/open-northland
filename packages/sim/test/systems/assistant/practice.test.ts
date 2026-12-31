@@ -4,7 +4,6 @@ import {
   BuildMode,
   Carrying,
   EquipOrder,
-  HaulingCart,
   IdleSince,
   OrderQueue,
   Owner,
@@ -35,6 +34,7 @@ import {
   practiceContent,
   SCHOOL_SEATS,
   SCOUT,
+  WOODCUTTER,
 } from '../../fixtures/practice.js';
 import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
@@ -113,10 +113,9 @@ it('sends an idle man before one at work, and nobody who knows half his trade or
   expect(dispatchAll()).toEqual([idle, working]);
 });
 
-it('leaves alone a man with a cart or on an errand, and one with orders to carry out, idle or not', () => {
+it('leaves alone a man on an errand and one with orders to carry out, idle or not', () => {
   const { sim, dispatchAll } = practiceSeat();
-  const [carter, shopper] = [worker(sim, AT_WORK), worker(sim, AT_WORK)];
-  sim.world.add(carter, HaulingCart, { vehicle: sim.world.create(), taken: true, parked: false, lift: null });
+  const shopper = worker(sim, AT_WORK);
   sim.world.add(shopper, EquipOrder, {
     group: 'boots',
     slot: 0,
@@ -132,10 +131,11 @@ it('leaves alone a man with a cart or on an errand, and one with orders to carry
   expect(sim.world.has(shopper, EquipOrder)).toBe(true);
 });
 
-it('never sends a scout, whose idling is his watch', () => {
+it('sends the workshop trades alone, whoever else stands idle', () => {
   const { sim, dispatchAll } = practiceSeat();
-  worker(sim, LONG_IDLE, 0, SCOUT);
-  expect(dispatchAll()).toEqual([]);
+  for (const trade of [WOODCUTTER, SCOUT]) worker(sim, LONG_IDLE, 0, trade);
+  const carpenter = worker(sim, AT_WORK);
+  expect(dispatchAll()).toEqual([carpenter]);
 });
 
 it('leaves an idle crew man of a stalled building site on its crew', () => {

@@ -2,7 +2,7 @@ import { BYZANTINE } from '@open-northland/content/catalog/civilizations';
 import { BUILDING_SCHOOL } from '@open-northland/content/catalog/ids/index';
 import { JOB_COLLECTOR, JOB_SOLDIER_UNARMED } from '@open-northland/content/catalog/jobs';
 import { messages } from '@open-northland/i18n';
-import { systems } from '@open-northland/sim';
+import { systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import { sandboxContent } from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
 import { snapshotOf } from '../../../../../world/test/support/snapshot.js';
@@ -10,6 +10,7 @@ import { practiceOffer } from '../../../../src/view/unit-controls/panels/school-
 
 const VIKING = 1;
 const SCHOOL = 100;
+const COURSE_SECONDS = systems.PRACTICE_COURSE_TICKS / TICKS_PER_SECOND;
 
 /** A school and one settler per entry, numbered from 1, each with the given trade, nation and learning. */
 function offerFor(
@@ -60,7 +61,7 @@ describe('the school dialog practice row', () => {
     expect(offerFor([{}, { practised: true }, { tribe: VIKING }])).toEqual({
       pupils: [1],
       reason: undefined,
-      minutes: 1,
+      seconds: COURSE_SECONDS,
     });
   });
 
@@ -72,7 +73,7 @@ describe('the school dialog practice row', () => {
     expect(offerFor([{ workXp: full }, { practised: true }])).toEqual({
       pupils: [],
       reason: copy.practiceTaken,
-      minutes: 1,
+      seconds: COURSE_SECONDS,
     });
     expect(offerFor([soldier, { workXp: full }])?.reason).toBe(copy.practiceMastered);
     expect(offerFor([soldier])?.reason).toBe(copy.practiceNoTrade);

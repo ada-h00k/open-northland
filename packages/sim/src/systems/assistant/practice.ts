@@ -3,11 +3,9 @@ import {
   AssistantPractisesTrades,
   Building,
   Carrying,
-  HaulingCart,
   IdleSince,
   OrderQueue,
   Position,
-  Rider,
   Settler,
   SiteAssignment,
   TrainingOrder,
@@ -22,9 +20,9 @@ import type { SystemContext } from '../context.js';
 import { mayPractiseAt, startPractice } from '../orders/education.js';
 import { holdsCurrentOrder } from '../orders/queue.js';
 import { unclaimedSeats } from '../orders/training-seats.js';
-import { experiencePaysIn, isPracticeHouseType, tribePractisesAt } from '../progression/practice.js';
+import { isPracticeHouseType, tribePractisesAt } from '../progression/practice.js';
 import { settlerTradePercent } from '../progression/raise-limit.js';
-import { isScoutJob } from '../readviews/index.js';
+import { workshopTradesOf } from '../stores/workshop-trades.js';
 
 /** Assistant decision beats between two practice dispatches of a seat, each sending at most one man, so a
  *  school fills over minutes. Our rule. */
@@ -45,9 +43,8 @@ export const PRACTICE_FROM_WORK_AT_ONCE = 2;
  * {@link PRACTICE_DISPATCH_EVERY_BEATS}th beat it sends one owned worker who is {@link practiceWorthwhile} to
  * the practice course of his trade, at an own standing practice house that keeps {@link PRACTICE_SEATS_KEPT_FREE}
  * seats unclaimed after him. A man idle for {@link PRACTICE_IDLE_TICKS} goes before one at work, then the least
- * experienced, the one nearest a house and the lowest id. Never taken: a scout, whose idling is his watch, a
- * crew man of a building site, a man carrying out an order or on an errand, and from work a man with a load in
- * his hands or a cart. Our rule.
+ * experienced, the one nearest a house and the lowest id. Never taken: a crew man of a building site, a man
+ * carrying out an order or on an errand, and from work a man with a load in his hands. Our rule.
  */
 export function dispatchPractice(world: World, ctx: SystemContext, beat: number): void {
   if (beat % PRACTICE_DISPATCH_EVERY_BEATS !== 0) return;
@@ -61,11 +58,13 @@ export function dispatchPractice(world: World, ctx: SystemContext, beat: number)
   }
 }
 
-/** Whether the assistant holds the course worth `e`'s time: he reads below {@link PRACTICE_BELOW_PCT} in the
- *  `jobType` he holds. */
+/** Whether the assistant holds the course worth `e`'s time: the `jobType` he holds is a workshop trade of his
+ *  nation ({@link workshopTradesOf}) and he reads below {@link PRACTICE_BELOW_PCT} in it. The player may send
+ *  the others himself. Owner's ruling: an extractor's course hardly pays for the time it takes. */
 export function practiceWorthwhile(world: World, ctx: SystemContext, e: Entity, jobType: number): boolean {
   return (
-    experiencePaysIn(ctx.content, jobType) && settlerTradePercent(world, ctx, e, jobType) < PRACTICE_BELOW_PCT
+    workshopTradesOf(ctx.content, world.get(e, Settler).tribe).has(jobType) &&
+    settlerTradePercent(world, ctx, e, jobType) < PRACTICE_BELOW_PCT
   );
 }
 
@@ -95,10 +94,10 @@ function dispatchPracticeOf(world: World, ctx: SystemContext, player: number): v
     if (world.has(e, SiteAssignment) || world.has(e, OrderQueue)) continue;
     if (onErrand(world, e) || holdsCurrentOrder(world, e)) continue;
     const { tribe, jobType } = world.get(e, Settler);
-    if (jobType === null || isScoutJob(ctx.content, jobType)) continue;
+    if (jobType === null) continue;
     const since = world.tryGet(e, IdleSince)?.since;
     const idle = since !== undefined && ctx.tick - since >= PRACTICE_IDLE_TICKS;
-    if (!idle && !(mayLeaveWork && handsFree(world, e))) continue;
+    if (!idle && !(mayLeaveWork && !world.has(e, Carrying))) continue;
     if (pick?.idle === true && !idle) continue;
     if (!practiceWorthwhile(world, ctx, e, jobType)) continue;
     const p = world.tryGet(e, Position);
@@ -120,11 +119,6 @@ function dispatchPracticeOf(world: World, ctx: SystemContext, player: number): v
 function goesBefore(a: PracticePick, b: PracticePick): boolean {
   if (a.idle !== b.idle) return a.idle;
   return a.percent === b.percent ? a.distance < b.distance : a.percent < b.percent;
-}
-
-/** Whether the man has no load to leave: none in his hands, and no cart or ship, whose hold may have one. */
-function handsFree(world: World, e: Entity): boolean {
-  return !world.has(e, Carrying) && !world.has(e, HaulingCart) && !world.has(e, Rider);
 }
 
 function practisingAmong(world: World, people: readonly Entity[]): number {

@@ -9,7 +9,7 @@ import { riteWords } from '../../rite-words.js';
 import { CAP_POINTS, COMBAT_TARGETS, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
 import { numberText, preciseSecondsText, stepsText, ticksText } from '../entry-format.js';
 import { workDrainPerMinutePct } from '../facts/life.js';
-import { minutes, PERCENT } from '../facts/reader.js';
+import { PERCENT, seconds } from '../facts/reader.js';
 import { CARRY_STEP_EXTRA_SECONDS } from '../facts/work.js';
 import { differencesOf, mergeAlike, modifierText, type NationDifference } from './model.js';
 import { armourSubject, goodSubject, houseSubject, jobSubject, plainSubject } from './subjects.js';
@@ -263,7 +263,7 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'mixedHerd' | 'practiceHouses' | 
           times === 1 ? '' : formatMessage(copy().values.learning, { value: numberText(times) }),
         note: () =>
           formatMessage(copy().notes.practice, {
-            minutes: numberText(minutes(systems.PRACTICE_COURSE_TICKS)),
+            seconds: numberText(seconds(systems.PRACTICE_COURSE_TICKS)),
           }),
       }),
     );

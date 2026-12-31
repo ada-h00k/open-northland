@@ -548,7 +548,7 @@ export const chsKnowledge = {
         workshops: '他们学得更快：别人做到100%的工作量，他们就有这么多。职业和物资的解锁速度照常。',
         huntYield: '向下取整。',
         rawCost: '按原料计：砖按制作它的黏土和木材计算。',
-        practice: '每个职业一次，约{minutes}分钟。永久有效。',
+        practice: '每个职业一次，约{seconds}秒。永久有效。',
         mixedHerd: '其他物种的几率：{chances}。畜牧场的牲畜上限：{limit}。',
         arrowBlock: '正面和侧面。盾牌另外计算。',
         noShield: '不带盾牌作战。',

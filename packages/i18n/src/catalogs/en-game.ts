@@ -167,7 +167,7 @@ export const enGame = {
     schoolOwnTrade: 'Current trade',
     schoolPractise: 'Master course',
     schoolPractiseTip:
-      'The course takes about {minutes} min and each worker takes it once in the trade he holds. From then on he learns that trade ×{times}, and he goes back to work.',
+      'The course takes about {seconds} s and each worker takes it once in the trade he holds. From then on he learns that trade ×{times}, and he goes back to work.',
     practiceTaken: 'Already took the Master course in this trade',
     practiceMastered: 'Already a master of the craft',
     practiceUnderway: 'Already at the Master course',
@@ -1977,7 +1977,7 @@ export const enGame = {
         },
         practiseTrades: {
           label: 'Master course at school',
-          tip: 'Workers with less than {belowPct}% experience in their trade go to the Master course: idle ones first, then working ones, {atOnce} at a time. A school graduate stays for it at once. School seats the assistant keeps free for your own orders: {freeSeats}.',
+          tip: 'Workshop and farm workers with less than {belowPct}% experience in their trade go to the Master course: idle ones first, then working ones, {atOnce} at a time. A school graduate stays for it at once. School seats the assistant keeps free for your own orders: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Found families',

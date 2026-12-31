@@ -164,7 +164,7 @@ export const itGame = {
     schoolOwnTrade: 'Mestiere attuale',
     schoolPractise: 'Corso da maestro',
     schoolPractiseTip:
-      'Il corso dura circa {minutes} min e ognuno lo segue una volta nel mestiere che ha. Da allora impara quel mestiere ×{times}, e torna al lavoro.',
+      'Il corso dura circa {seconds} s e ognuno lo segue una volta nel mestiere che ha. Da allora impara quel mestiere ×{times}, e torna al lavoro.',
     practiceTaken: 'Ha già seguito il Corso da maestro in questo mestiere',
     practiceMastered: 'Già maestro nel mestiere',
     practiceUnderway: 'È già al Corso da maestro',
@@ -2006,7 +2006,7 @@ export const itGame = {
         },
         practiseTrades: {
           label: 'Corso da maestro a scuola',
-          tip: "I lavoratori con meno del {belowPct}% di esperienza nel loro mestiere vanno al Corso da maestro: prima gli inattivi, poi chi lavora, {atOnce} alla volta. Chi finisce la scuola resta subito per seguirlo. Posti a scuola che l'assistente lascia liberi per i tuoi ordini: {freeSeats}.",
+          tip: "I lavoratori delle botteghe e delle fattorie con meno del {belowPct}% di esperienza nel loro mestiere vanno al Corso da maestro: prima gli inattivi, poi chi lavora, {atOnce} alla volta. Chi finisce la scuola resta subito per seguirlo. Posti a scuola che l'assistente lascia liberi per i tuoi ordini: {freeSeats}.",
         },
         foundFamilies: {
           label: 'Fonda famiglie',

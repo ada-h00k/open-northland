@@ -344,7 +344,7 @@ export function openSchoolDialog(opts: SchoolDialogOptions): SchoolDialog | unde
                   label: copy.schoolPractise,
                   tooltip: formatMessage(copy.schoolPractiseTip, {
                     times: PRACTISED_LEARNING_TIMES,
-                    minutes: formatNumber(practice.minutes),
+                    seconds: formatNumber(practice.seconds),
                   }),
                   ...reasonProps(practice.reason),
                 },

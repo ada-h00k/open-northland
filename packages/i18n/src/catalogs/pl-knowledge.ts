@@ -558,7 +558,7 @@ export const plKnowledge = {
           'Uczą się szybciej: mają tyle po pracy, która innym daje 100%. Zawody i towary odblokowują się w zwykłym tempie.',
         huntYield: 'Zaokrąglane w dół.',
         rawCost: 'W surowcach: Cegła liczy się jako Glina i Drewno, z których powstaje.',
-        practice: 'Jeden kurs w każdym zawodzie, około {minutes} min. Działa na stałe.',
+        practice: 'Jeden kurs w każdym zawodzie, około {seconds} s. Działa na stałe.',
         mixedHerd: 'Szanse kolejnych gatunków: {chances}. Limit zwierząt na Fermie: {limit}.',
         arrowBlock: 'Z przodu i z boków. Tarcza liczy się osobno.',
         noShield: 'Walczy bez tarczy.',

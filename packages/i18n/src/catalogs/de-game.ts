@@ -186,7 +186,7 @@ export const deGame = {
     schoolOwnTrade: 'Aktueller Beruf',
     schoolPractise: 'Meisterkurs',
     schoolPractiseTip:
-      'Der Kurs dauert etwa {minutes} min, und jeder besucht ihn einmal in seinem jetzigen Beruf. Danach lernt er diesen Beruf dauerhaft ×{times} und geht zurück an die Arbeit.',
+      'Der Kurs dauert etwa {seconds} s, und jeder besucht ihn einmal in seinem jetzigen Beruf. Danach lernt er diesen Beruf dauerhaft ×{times} und geht zurück an die Arbeit.',
     practiceTaken: 'Hat den Meisterkurs in diesem Beruf schon',
     practiceMastered: 'Schon Meister im Handwerk',
     practiceUnderway: 'Schon im Meisterkurs',
@@ -2109,7 +2109,7 @@ export const deGame = {
         },
         practiseTrades: {
           label: 'Meisterkurs in der Schule',
-          tip: 'Arbeiter mit weniger als {belowPct}% Erfahrung in ihrem Beruf gehen in den Meisterkurs: zuerst untätige, dann arbeitende, {atOnce} zugleich. Ein Absolvent der Schule bleibt gleich dafür. Schulplätze, die der Assistent für deine Befehle frei hält: {freeSeats}.',
+          tip: 'Arbeiter aus Werkstätten und von Farmen mit weniger als {belowPct}% Erfahrung in ihrem Beruf gehen in den Meisterkurs: zuerst untätige, dann arbeitende, {atOnce} zugleich. Ein Absolvent der Schule bleibt gleich dafür. Schulplätze, die der Assistent für deine Befehle frei hält: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Familien gründen',

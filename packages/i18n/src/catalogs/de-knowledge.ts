@@ -586,7 +586,7 @@ export const deKnowledge = {
           'Sie lernen schneller: So viel haben sie nach der Arbeit, die anderen 100% bringt. Berufe und Waren werden im üblichen Tempo freigeschaltet.',
         huntYield: 'Abgerundet.',
         rawCost: 'In Rohstoffen: Ein Ziegel zählt als der Lehm und das Holz, aus denen er entsteht.',
-        practice: 'Ein Kurs in jedem Beruf, etwa {minutes} min. Er wirkt dauerhaft.',
+        practice: 'Ein Kurs in jedem Beruf, etwa {seconds} s. Er wirkt dauerhaft.',
         mixedHerd: 'Chancen der weiteren Arten: {chances}. Tierlimit der Viehzüchterei: {limit}.',
         arrowBlock: 'Von vorn und von der Seite. Ein Schild zählt getrennt.',
         noShield: 'Kämpft ohne Schild.',

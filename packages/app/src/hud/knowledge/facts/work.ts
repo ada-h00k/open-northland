@@ -598,7 +598,7 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
     const pct = equipOf(base, PARCHMENT)?.experienceGainPct;
     return pct === undefined ? undefined : (pct + systems.PRACTICE_GAIN_PCT) / PERCENT;
   }),
-  'practice.courseMinutes': whole(minutes(systems.PRACTICE_COURSE_TICKS)),
+  'practice.courseSeconds': whole(seconds(systems.PRACTICE_COURSE_TICKS)),
   'practice.belowPct': whole(systems.PRACTICE_BELOW_PCT),
   'practice.atOnce': whole(systems.PRACTICE_FROM_WORK_AT_ONCE),
   'practice.seatsKeptFree': whole(systems.PRACTICE_SEATS_KEPT_FREE),

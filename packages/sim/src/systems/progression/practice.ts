@@ -1,7 +1,7 @@
 import type { ContentSet } from '@open-northland/data';
 import { SettlerProgress } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
-import { TICKS_PER_MINUTE } from '../../core/loop.js';
+import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { isFighterJob } from '../readviews/jobs.js';
 import { EXPERIENCE_MASTERY_XP } from './experience.js';
@@ -15,7 +15,7 @@ import { EXPERIENCE_MASTERY_XP } from './experience.js';
  *  raise adds its own beside it. */
 export const PRACTICE_GAIN_PCT = 100;
 /** How long the course keeps its pupil inside, at the standard learning pace. */
-export const PRACTICE_COURSE_TICKS = TICKS_PER_MINUTE;
+export const PRACTICE_COURSE_TICKS = 30 * TICKS_PER_SECOND;
 
 /** The settler state the practice gate reads. */
 interface PracticeProgress {

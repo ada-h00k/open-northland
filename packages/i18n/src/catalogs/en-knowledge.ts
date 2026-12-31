@@ -557,7 +557,7 @@ export const enKnowledge = {
           'They learn faster: they have this much after the work that gives others 100%. Trades and goods unlock at the usual pace.',
         huntYield: 'Rounded down.',
         rawCost: 'In raw materials: a Brick counts as the Mud and Wood it is made of.',
-        practice: 'One course in each trade, about {minutes} min. It lasts for good.',
+        practice: 'One course in each trade, about {seconds} s. It lasts for good.',
         mixedHerd: 'Chances of the further species: {chances}. Animal limit of the farm: {limit}.',
         arrowBlock: 'From the front and the sides. A shield counts separately.',
         noShield: 'Fights without a shield.',

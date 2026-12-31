@@ -548,7 +548,7 @@ export const chtKnowledge = {
         workshops: '他們學得更快：別人做到100%的工作量，他們就有這麼多。職業和貨物的解鎖速度照常。',
         huntYield: '向下取整。',
         rawCost: '按原料計：磚按製作它的黏土和木材計算。',
-        practice: '每個職業一次，約{minutes}分鐘。永久有效。',
+        practice: '每個職業一次，約{seconds}秒。永久有效。',
         mixedHerd: '其他物種的機率：{chances}。畜牧場的牲畜上限：{limit}。',
         arrowBlock: '正面和側面。盾牌另外計算。',
         noShield: '不帶盾牌作戰。',

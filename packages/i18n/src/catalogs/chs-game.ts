@@ -163,7 +163,7 @@ export const chsGame = {
     schoolOwnTrade: '当前职业',
     schoolPractise: '大师课程',
     schoolPractiseTip:
-      '课程约{minutes}分钟，每人在现在的职业中只上一次。此后他学习这个职业永久×{times}，并回去工作。',
+      '课程约{seconds}秒，每人在现在的职业中只上一次。此后他学习这个职业永久×{times}，并回去工作。',
     practiceTaken: '已上过这个职业的大师课程',
     practiceMastered: '已是这门手艺的大师',
     practiceUnderway: '正在上大师课程',
@@ -1885,7 +1885,7 @@ export const chsGame = {
         },
         practiseTrades: {
           label: '学校的大师课程',
-          tip: '职业经验低于 {belowPct}% 的工人去上大师课程：先是空闲的，然后是工作中的，每次最多 {atOnce} 人。学校毕业生会直接留下来上课。助手为你的命令在学校保留的空位：{freeSeats}。',
+          tip: '作坊和农场里职业经验低于 {belowPct}% 的工人去上大师课程：先是空闲的，然后是工作中的，每次最多 {atOnce} 人。学校毕业生会直接留下来上课。助手为你的命令在学校保留的空位：{freeSeats}。',
         },
         foundFamilies: {
           label: '组建家庭',

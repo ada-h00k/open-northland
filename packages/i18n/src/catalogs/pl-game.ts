@@ -163,7 +163,7 @@ export const plGame = {
     schoolOwnTrade: 'Obecny zawód',
     schoolPractise: 'Kurs mistrzowski',
     schoolPractiseTip:
-      'Kurs trwa około {minutes} min i każdy przechodzi go raz w swoim obecnym zawodzie. Potem na stałe uczy się tego zawodu ×{times} i wraca do pracy.',
+      'Kurs trwa około {seconds} s i każdy przechodzi go raz w swoim obecnym zawodzie. Potem na stałe uczy się tego zawodu ×{times} i wraca do pracy.',
     practiceTaken: 'Ma już Kurs mistrzowski w tym zawodzie',
     practiceMastered: 'Już mistrz w fachu',
     practiceUnderway: 'Już jest na Kursie mistrzowskim',
@@ -1963,7 +1963,7 @@ export const plGame = {
         },
         practiseTrades: {
           label: 'Kurs mistrzowski w szkole',
-          tip: 'Pracownicy, którzy mają mniej niż {belowPct}% doświadczenia w zawodzie, idą na Kurs mistrzowski: najpierw bezczynni, potem po {atOnce} naraz pracujący. Absolwent szkoły zostaje na nim od razu. Miejsca w szkole, które asystent zostawia wolne dla twoich rozkazów: {freeSeats}.',
+          tip: 'Ludzie z warsztatów i farm, którzy mają mniej niż {belowPct}% doświadczenia w zawodzie, idą na Kurs mistrzowski: najpierw bezczynni, potem po {atOnce} naraz pracujący. Absolwent szkoły zostaje na nim od razu. Miejsca w szkole, które asystent zostawia wolne dla twoich rozkazów: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Zakładaj rodziny',
