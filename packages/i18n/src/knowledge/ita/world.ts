@@ -974,6 +974,7 @@ export const WORLD: ArticleGroup = {
           list: [
             'Per giocare con una persona precisa, usa una stanza con password.',
             'La chat e la lista delle partite sono comuni a tutte le regioni. Più basso è il ping verso una regione, prima si eseguono gli ordini.',
+            `Puoi allenarti senza account e senza punti: in "Nuova partita" scegli una mappa classificata, poi "Allenamento classificato". L'avversario è il computer e le pause non hanno limite.`,
           ],
         },
         { h: 'Punti' },

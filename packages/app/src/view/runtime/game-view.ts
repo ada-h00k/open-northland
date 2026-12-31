@@ -161,6 +161,7 @@ import { sandstormButton } from '../script/sandstorm-button.js';
 import { createScriptSounds } from '../script/sounds.js';
 import { installSpectatorKeys } from '../spectator-keys.js';
 import { createShortfallLook } from '../speed-shortfall.js';
+import { mountTraining, type TrainingMatch, type TrainingSource } from '../training/index.js';
 import { type ControlGroupMembers, isControlGroupMember } from '../unit-controls/control-groups.js';
 import { createUnitControls, type UnitControls } from '../unit-controls/index.js';
 import { createWorldHover } from '../world-hover.js';
@@ -321,6 +322,9 @@ export interface GameViewDeps {
   /** A relayed session's ranked match: its rules own the clock, the ways out and the result, nothing is
    *  saved, and the map's opening briefing waits in the book. */
   readonly ranked?: RankedMatchSource;
+  /** A local match by the rules of a ranked one, against the computer player: its clock knows one speed, a
+   *  pause and a countdown, and no window stops it. */
+  readonly training?: TrainingSource;
   /** Whether the session's match can defeat the local seat, which the system menu then offers to
    *  surrender. */
   readonly seatMaySurrender?: boolean;
@@ -449,7 +453,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
   const seatTribeOf = deps.seatTribeOf ?? ((): number => PRIMARY_TRIBE);
   const sharedClock = deps.sharedClock === true;
   // A relay refuses a tempo past its cap, so a shared clock keeps the original's three.
-  const devSpeeds = import.meta.env.DEV && !sharedClock;
+  const devSpeeds = import.meta.env.DEV && !sharedClock && deps.training === undefined;
   // No state of a ranked match may be tried out on the side.
   const savesOffered = deps.ranked === undefined;
   const netReadout = deps.netReadout ?? ((): null => null);
@@ -461,6 +465,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
   let systemMenu: ReturnType<typeof createSystemMenu> | null = null;
   let netScreens: NetScreens | null = null;
   let ranked: RankedMatch | null = null;
+  let training: TrainingMatch | null = null;
   const cleanup: (() => void)[] = [];
   cleanup.push(() => clearCanvasCursors(canvas));
   let verdict: MatchResultOverlay | null = null;
@@ -537,12 +542,18 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
   });
   // Each overlay that holds the sim paused holds under its own key, so none can release another's.
   const pauseHolds = createPauseHolds(saveLoad, !sharedClock);
+  // An open window stops a local game, but as little a training match as the ranked one it stands for.
+  const windowsStopClock = !sharedClock && deps.training === undefined;
   const holdPause =
     (owner: string) =>
     (held: boolean): void => {
+      if (deps.training !== undefined) return;
       if (held) pauseHolds.hold(owner);
       else pauseHolds.release(owner);
     };
+  const holdForMenu = holdPause(PAUSE_HOLDER_MENU);
+  const holdForMission = holdPause(PAUSE_HOLDER_MISSION);
+  const holdForQuickLoad = holdPause(PAUSE_HOLDER_QUICKLOAD);
   const destroy = (): void => {
     if (destroyed) return;
     destroyed = true;
@@ -683,7 +694,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       sharedClock,
       replayPlayback: deps.replayPlayback === true,
       sound: soundDriver,
-      refusesOrder: () => ranked?.refusesOrder() === true,
+      refusesOrder: () => (ranked ?? training)?.refusesOrder() === true,
     });
     const playtest = createPlaytest({
       params,
@@ -785,8 +796,8 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
     cleanup.push(() => hudDom.dispose());
     const quickSave = mountQuickSave(hudDom.element, {
       ...saveLoad,
-      forcePause: () => pauseHolds.hold(PAUSE_HOLDER_QUICKLOAD),
-      releaseForcedPause: () => pauseHolds.release(PAUSE_HOLDER_QUICKLOAD),
+      forcePause: () => holdForQuickLoad(true),
+      releaseForcedPause: () => holdForQuickLoad(false),
     });
     cleanup.push(() => quickSave.dispose());
     // The script's highlights: the HUD parts mark their controls here, the script presentation shows them.
@@ -854,11 +865,17 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       cleanup.push(ranked.dispose);
     }
     const rankedMatch = ranked;
+    if (deps.training !== undefined) {
+      training = mountTraining(deps.training, { plane: hudDom.element, cue: uiCue });
+      cleanup.push(training.dispose);
+    }
+    const trainingMatch = training;
+    const clockRules = rankedMatch ?? trainingMatch;
     const match = createMatchProgress({
       host,
       localPlayer,
       participants: deps.matchParticipants,
-      sharedClock,
+      hidesRivals: sharedClock || trainingMatch !== null,
       playersDecided: rankedMatch?.decided ?? deps.playersDecided,
       localWatcher,
       replayUntilTick: deps.replayUntilTick,
@@ -1043,16 +1060,17 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
           }
         : {}),
       onSpeed: (spec, cause) => {
-        if (!sharedClock || !watching()) applyGameSpeed(driver, spec, cause);
+        if (trainingMatch !== null) trainingMatch.setSpeed(spec);
+        else if (!sharedClock || !watching()) applyGameSpeed(driver, spec, cause);
       },
       ...(deps.replayUntilTick !== undefined ? { replay: { untilTick: deps.replayUntilTick } } : {}),
       devSpeeds,
       clockRules:
-        rankedMatch === null
+        clockRules === null
           ? undefined
-          : { fixedSpeed: rankedMatch.fixedSpeed, refuses: rankedMatch.refusesSpeed },
-      refusesOrder: rankedMatch?.refusesOrder,
-      clockPaused: () => driver.paused,
+          : { fixedSpeed: clockRules.fixedSpeed, refuses: clockRules.refusesSpeed },
+      refusesOrder: clockRules?.refusesOrder,
+      clockPaused: trainingMatch?.clockPaused ?? (() => driver.paused),
       pauseHeld: pauseHolds.isHeld,
       deferToOverlay: (clientX, clientY) => minimap?.claimsPointer(clientX, clientY) ?? false,
       onSystemMenu: () => systemMenu?.toggle(),
@@ -1078,11 +1096,10 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       missionAnswersVersion: () => answers.versions.mission() + missionTexts.version() + films.version(),
       ...(missionTexts.book !== undefined ? { missionTranslation: missionTexts.book } : {}),
       onMissionHold: (held) => {
-        if (held) pauseHolds.hold(PAUSE_HOLDER_MISSION);
-        else pauseHolds.release(PAUSE_HOLDER_MISSION);
+        holdForMission(held);
         verdict?.setSuspended('missionBook', held);
       },
-      pauseStopsClock: !sharedClock,
+      pauseStopsClock: windowsStopClock,
       onShowOnMap: (target) => {
         if (target.kind === 'node') jumps.toNode(target);
         else jumps.toEntity(target.ref);
@@ -1198,7 +1215,18 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       pause: () => pauseHolds.hold(PAUSE_HOLDER_VERDICT),
       resume: () => pauseHolds.release(PAUSE_HOLDER_VERDICT),
       onQuit: waysOut.toMenu,
-      ...(sharedClock ? {} : { onLoad: (back) => systemMenu?.openPage('load', back) }),
+      ...(sharedClock
+        ? {}
+        : {
+            // The page stands in for the result, which holds the clock.
+            onLoad: (back) => {
+              pauseHolds.hold(PAUSE_HOLDER_VERDICT);
+              systemMenu?.openPage('load', () => {
+                pauseHolds.release(PAUSE_HOLDER_VERDICT);
+                back();
+              });
+            },
+          }),
       ...(waysOut.replay !== null ? { playAgain: waysOut.replay } : {}),
       ...(recording.available && rankedMatch === null
         ? { recordReplay: () => recording.save().then((outcome) => outcome.kind) }
@@ -1225,7 +1253,11 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
         ? null
         : createSeatSurrender({
             player: localPlayer,
-            submit: orders.player,
+            submit: (command) => {
+              // Given up in a pause, too, which takes no other order.
+              trainingMatch?.runNow();
+              orders.player(command);
+            },
             ...(sharedClock
               ? {
                   mayStart: () => !watching() && undecided(localPlayer),
@@ -1479,7 +1511,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       ...(deps.playerColourOf !== undefined ? { playerColourOf: deps.playerColourOf } : {}),
       enqueue: orders.player,
       ordersRefusal: localSeat.ordersRefusal,
-      ordersWait: rankedMatch?.ordersWait,
+      ordersWait: clockRules?.ordersWait,
       ...(host.missions !== undefined ? { missions: host.missions } : {}),
       centerOn: jumps.toWorld,
       drawnItems: () => renderer.drawnItems(),
@@ -1587,9 +1619,10 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       camera: cameraCtl.camera,
       missionTrace: hasDebugFlag(params, 'missions'),
       showBriefings: introParam(params),
-      // A recording's briefing was read before the match; it waits in the book, as in a ranked match.
+      // A recording's briefing was read before the match; it waits in the book, as in a ranked match and in
+      // training for one.
       quietBriefings:
-        rankedMatch === null && deps.replayPlayback !== true ? undefined : openingBriefings(host.missions),
+        clockRules === null && deps.replayPlayback !== true ? undefined : openingBriefings(host.missions),
       seat: viewer.seat,
       toolPanel,
       controls,
@@ -1779,8 +1812,8 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       ...(waysOut.toEditor === null ? {} : { returnToEditor: waysOut.toEditor }),
       saveLoad: {
         ...saveLoad,
-        forcePause: () => pauseHolds.hold(PAUSE_HOLDER_MENU),
-        releaseForcedPause: () => pauseHolds.release(PAUSE_HOLDER_MENU),
+        forcePause: () => holdForMenu(true),
+        releaseForcedPause: () => holdForMenu(false),
       },
       settings: liveSettings.settings,
       hud: hudDom,
@@ -1788,9 +1821,9 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       canLoad: !sharedClock,
       canSave: savesOffered,
       ...(rankedMatch === null ? {} : { wayOut: rankedMatch.wayOut }),
-      pauseStopsClock: !sharedClock,
+      pauseStopsClock: windowsStopClock,
       ...(deps.netPanel !== undefined ? { onNetwork: () => toolPanel.controller.openNetwork() } : {}),
-      ...(surrender !== null ? { surrender } : {}),
+      ...(surrender !== null ? { surrender: { ...surrender, thenWatches: sharedClock } } : {}),
       onSettingsLeft: noteRestartOnLeave(liveSettings.settings.current(), (labels) =>
         toolPanel.controller.noteSettingsRestart(labels),
       ),
@@ -1863,6 +1896,11 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
           scriptTints.frame(snapshot.tick);
           mountedNetScreens?.frame();
           rankedMatch?.frame();
+          if (trainingMatch !== null) {
+            trainingMatch.frame(pauseHolds.isHeld());
+            // Its banner resumes as well as the bar.
+            toolPanel.controller.syncSpeed(trainingMatch.shownSpeed());
+          }
           verdict?.refresh();
           replayChat?.frame(snapshot.tick);
           // A spectator's seat switch or a rebinding changes what the ping button says.

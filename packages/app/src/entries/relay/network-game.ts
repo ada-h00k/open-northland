@@ -36,7 +36,7 @@ import { mountResyncPlaque, type ResyncPlaque } from '../../view/net/resync-plaq
 import type { GameViewHandle } from '../../view/runtime/game-view.js';
 import { worldTitle } from '../main-menu/network/model.js';
 import { type AssembledMapWorld, assembleMapWorld, presentMapWorld, type RestoredSave } from '../map/boot.js';
-import { duelGoalText } from './duel-goal-text.js';
+import { duelGoalText } from '../map/duel-goal-text.js';
 import { keptView } from './kept-view.js';
 import { mountHaltNotice } from './menu-notice.js';
 import { mountNetHud, type NetHud } from './net-hud.js';

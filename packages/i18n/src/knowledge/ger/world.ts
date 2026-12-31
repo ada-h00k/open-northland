@@ -960,6 +960,7 @@ export const WORLD: ArticleGroup = {
           list: [
             'Gegen eine bestimmte Person spielst du in einem Raum mit Passwort.',
             'Chat und Spieleliste sind für alle Regionen gemeinsam. Je niedriger dein Ping zu einer Region, desto schneller wirken Befehle.',
+            'Üben kannst du ohne Konto und ohne Punkte: Wähle unter "Neues Spiel" eine Ranglistenkarte und dann "Ranglistentraining". Dein Gegner ist der Computer, und Pausen sind unbegrenzt.',
           ],
         },
         { h: 'Punkte' },

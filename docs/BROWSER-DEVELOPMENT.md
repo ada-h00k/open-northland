@@ -39,6 +39,7 @@ Common options:
 | `peace=30\|45\|60\|75\|90\|120\|180` | Minutes of peace from the match start among the human, idle and lobby computer seats; default none |
 | `storage=2\|3\|5\|10` | Multiply the headquarters' and storehouses' slots; default the content's sizes |
 | `basicyield=2\|3\|5\|10`, `oreyield=2\|3\|5\|10` | Multiply the stock of the map-placed wood, mushrooms, clay and stone, or iron and gold; default the authored stock |
+| `duel=on` | The match counts its two players alone, a person and the only computer player, and plays as ranked training: a fixed speed, a countdown at the start and after a pause, orders only while it runs |
 | `papers=on\|off` | `off` bans papers for every player but a starting headquarters paper; default on |
 | `aidamage=<pct>`, `playerdamage=<pct>` | Damage of the computer and map AI seats' units, or of everyone else's, 10 to 300 in steps of 10; default 100 |
 | `aihp=<pct>`, `playerhp=<pct>`, `buildinghp=<pct>` | Hitpoints of those units or of every building, 10 to 500 in steps of 10; default 100 |

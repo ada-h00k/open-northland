@@ -278,7 +278,7 @@ export const enGame = {
       backToEditorHint: "This game's progress is not kept.",
       resume: 'Return to game',
       paused: 'Game paused',
-      multiplayer: 'Multiplayer game continues',
+      running: 'The game goes on',
       support: 'Technical support',
       back: 'Game menu',
       matchRules: 'Match rules',

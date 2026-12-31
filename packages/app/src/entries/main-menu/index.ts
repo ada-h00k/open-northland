@@ -12,6 +12,7 @@ import {
   mapCategory,
   mapSourceItem,
 } from '@open-northland/content/map-source/listing';
+import type { RankedSettings } from '@open-northland/data';
 import { diag } from '@open-northland/platform/log';
 import { warmGraphicsInBackground } from '@open-northland/world-view/graphics/shader-warmup';
 import { type LaunchEntry, swapToEntry } from '../../launch.js';
@@ -27,6 +28,7 @@ import { knowledgeScreen } from './knowledge.js';
 import { lobbyScreen } from './lobby/index.js';
 import { initialLobbyMemory } from './lobby/model.js';
 import { initialMapSelectMemory } from './map-select/model.js';
+import { rankedTerms } from './map-select/ranked-terms.js';
 import { mapSelectScreen } from './map-select/screen.js';
 import { backTarget, deepLinkScreen, type MenuScreen, type MountedScreen, RANKING_LINK } from './model.js';
 import { startMenuMusic } from './music.js';
@@ -117,6 +119,11 @@ export async function renderMainMenu(canvas: HTMLCanvasElement, params: URLSearc
   const settingsMemory = initialSettingsMemory();
   const lobbies = initialLobbyMemory();
   let lobbyMap: MapSelectItem | null = null;
+  const askRanked = async (): Promise<RankedSettings | null> => {
+    const terms = await rankedTerms();
+    if (terms !== null) mapSelectMemory.ranked = terms.settings;
+    return mapSelectMemory.ranked;
+  };
   /** New Game shows the tab of `item` with it selected and nothing filtering it out, for the way back from a
    *  lobby opened elsewhere. */
   const showInNewGame = (item: MapSelectItem): void => {
@@ -171,7 +178,10 @@ export async function renderMainMenu(canvas: HTMLCanvasElement, params: URLSearc
         // Only `openLobby` leads here, with its map already set.
         return lobbyMap === null
           ? screenFor('newGame')
-          : lobbyScreen(lobbyMap, show, lobbies, launch, editorReturn);
+          : lobbyScreen(lobbyMap, show, lobbies, launch, editorReturn, {
+              settings: mapSelectMemory.ranked,
+              ask: askRanked,
+            });
       case 'settings':
         return settingsScreen(show, settingsMemory, scope.signal, sound);
       case 'credits':

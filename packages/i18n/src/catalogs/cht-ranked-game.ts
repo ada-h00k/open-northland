@@ -78,4 +78,17 @@ export const chtRankedGame = {
     map: '查看地圖',
     noReplay: '此裝置上還沒有這場遊戲的錄影。',
   },
+  training: {
+    title: '排名訓練',
+    about: '按排名賽規則與電腦對戰，不計積分。',
+    opponent: '對手',
+    drawnNation: '隨機民族',
+    places: '地圖位置',
+    placesDrawn: '開局時抽取',
+    countdown: '倒數計時',
+    countdownWhen: '{seconds} 秒，開局時和暫停後',
+    pausesFree: '不限次數',
+    paused: '遊戲繼續後才能下達命令。繼續前會有短暫倒數。',
+    fixedSpeed: '排名訓練的速度不可更改',
+  },
 } as const;

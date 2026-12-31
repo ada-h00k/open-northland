@@ -78,4 +78,17 @@ export const chsRankedGame = {
     map: '查看地图',
     noReplay: '此设备上还没有这场游戏的录像。',
   },
+  training: {
+    title: '排位训练',
+    about: '按排位赛规则与电脑对战，不计积分。',
+    opponent: '对手',
+    drawnNation: '随机民族',
+    places: '地图位置',
+    placesDrawn: '开局时抽取',
+    countdown: '倒计时',
+    countdownWhen: '{seconds} 秒，开局时和暂停后',
+    pausesFree: '不限次数',
+    paused: '游戏继续后才能下达命令。继续前会有短暂倒计时。',
+    fixedSpeed: '排位训练的速度不可更改',
+  },
 } as const;

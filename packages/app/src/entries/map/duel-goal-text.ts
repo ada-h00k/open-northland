@@ -2,7 +2,7 @@ import { mapStringLookup } from '@open-northland/content/map/strings';
 import { currentLocale, mapTextLanguage, messages } from '@open-northland/i18n';
 import { ownWinMission } from '@open-northland/world/game/map/duel-goal';
 import { missionGoals } from '@open-northland/world/game/map/mission-brief';
-import type { AssembledMapWorld } from '../map/boot.js';
+import type { AssembledMapWorld } from './boot.js';
 
 const SENTENCE_END = /[.!?。！？]$/u;
 

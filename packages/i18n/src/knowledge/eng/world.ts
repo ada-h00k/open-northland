@@ -931,6 +931,7 @@ export const WORLD: ArticleGroup = {
           list: [
             'To play a particular person, set a room password.',
             'All regions share one chat and one list of games. The lower your ping to a region, the sooner orders take effect.',
+            'You can train without an account and without points: in "New game" pick a ranked map, then "Ranked training". You play against the computer, and pauses have no limit.',
           ],
         },
         { h: 'Points' },

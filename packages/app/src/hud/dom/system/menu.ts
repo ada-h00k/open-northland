@@ -48,10 +48,16 @@ export interface SystemMenuDeps {
   readonly canSave?: boolean;
   /** A session whose way out has its own cost, in place of the plain one. */
   readonly wayOut?: WayOut;
+  /** False where the game runs on behind the menu. */
   readonly pauseStopsClock?: boolean;
   readonly onNetwork?: () => void;
   /** Giving the match up, offered beside leaving while the seat may still do so. */
-  readonly surrender?: { available(): boolean; start(): void };
+  readonly surrender?: {
+    available(): boolean;
+    start(): void;
+    /** Whether the seat then watches the others play on, or sees the match's summary. */
+    readonly thenWatches: boolean;
+  };
   /** The settings page closed, with the settings it opened on and the ones it leaves. */
   readonly onSettingsLeft?: (opened: MenuSettings, closed: MenuSettings) => void;
   /** The rules the match plays by, read-only; absent for a world no lobby set up, such as a scene. */
@@ -87,7 +93,7 @@ export function createSystemMenu(deps: SystemMenuDeps): SystemMenu {
   const { plane } = modal;
   const frame = createHudWindow(plane.element, {
     title: copy.systemMenu,
-    subtitle: deps.pauseStopsClock === false ? text.multiplayer : text.paused,
+    subtitle: deps.pauseStopsClock === false ? text.running : text.paused,
     closeLabel: text.resume,
     width: 300,
     compact: true,
@@ -236,7 +242,7 @@ export function createSystemMenu(deps: SystemMenuDeps): SystemMenu {
           void confirm
             .open({
               title: text.surrender,
-              message: deps.pauseStopsClock === false ? text.surrenderConfirm : text.surrenderSoloConfirm,
+              message: giveUp.thenWatches ? text.surrenderConfirm : text.surrenderSoloConfirm,
               cancel: text.cancel,
               confirm: text.surrender,
             })

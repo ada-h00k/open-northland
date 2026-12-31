@@ -27,7 +27,9 @@ import {
   type MapSelectMemory,
   type MapSort,
   markRanked,
+  rankedMapIds,
 } from './model.js';
+import type { RankedTerms } from './ranked-terms.js';
 import { mapTile } from './tile.js';
 
 export interface MapPickerOptions {
@@ -35,8 +37,8 @@ export interface MapPickerOptions {
   readonly listing: MapListing;
   /** The filter bar offered; test scenes are listed only when their tab is among them. */
   readonly tabs: readonly MapFilterTab[];
-  /** Asks which maps ranked games are played on, to mark them; null without an answer. */
-  readonly rankedPool?: () => Promise<readonly string[] | null>;
+  /** Asks what ranked games are played under, to mark their maps; null without an answer. */
+  readonly rankedTerms?: () => Promise<RankedTerms | null>;
   /** Maps kept out of the list altogether, such as those a room cannot seat anyone on. */
   readonly include?: (item: MapSelectItem) => boolean;
   readonly primaryLabel: (item: MapSelectItem) => string;
@@ -323,13 +325,14 @@ export function mapPicker(options: MapPickerOptions): MapPicker {
   renderList();
   let marked: readonly string[] = [];
   const showMaps = (): void => {
-    marked = memory.rankedIds;
+    marked = rankedMapIds(memory.ranked);
     items = [...markRanked(maps, marked), ...scenes];
     renderList();
   };
-  void options.rankedPool?.().then((ids) => {
-    if (ids === null) return;
-    memory.rankedIds = ids;
+  void options.rankedTerms?.().then((terms) => {
+    if (terms === null) return;
+    memory.ranked = terms.settings;
+    const ids = rankedMapIds(terms.settings);
     // Compared with what this list shows: the answer to an earlier visit may have set the memory meanwhile.
     if (!body.isConnected || !mapsLoaded || ids.join() === marked.join()) return;
     // The rows are drawn anew, so the keyboard goes back to the one it was on.

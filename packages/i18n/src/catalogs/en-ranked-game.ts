@@ -82,4 +82,17 @@ export const enRankedGame = {
     map: 'Show the map',
     noReplay: 'There is no replay of this game on this device yet.',
   },
+  training: {
+    title: 'Ranked training',
+    about: 'A game against the computer by the rules of a ranked game, without points.',
+    opponent: 'Opponent',
+    drawnNation: 'Random nation',
+    places: 'Places on the map',
+    placesDrawn: 'drawn at the start',
+    countdown: 'Countdown',
+    countdownWhen: '{seconds} s, at the start and after a pause',
+    pausesFree: 'without a limit',
+    paused: 'You can give orders once the game runs. A short countdown comes first.',
+    fixedSpeed: 'The speed of ranked training does not change',
+  },
 } as const;

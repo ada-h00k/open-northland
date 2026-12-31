@@ -78,4 +78,17 @@ export const plRankedGame = {
     map: 'Pokaż mapę',
     noReplay: 'Na tym urządzeniu nie ma jeszcze powtórki tej gry.',
   },
+  training: {
+    title: 'Trening rankingowy',
+    about: 'Gra z komputerem na zasadach gry rankingowej, bez punktów.',
+    opponent: 'Przeciwnik',
+    drawnNation: 'Losowa nacja',
+    places: 'Miejsca na mapie',
+    placesDrawn: 'losowane przy starcie',
+    countdown: 'Odliczanie',
+    countdownWhen: '{seconds} s, na starcie i po pauzie',
+    pausesFree: 'bez limitu',
+    paused: 'Rozkazy wydasz, gdy gra ruszy. Najpierw będzie krótkie odliczanie.',
+    fixedSpeed: 'Prędkość treningu rankingowego się nie zmienia',
+  },
 } as const;

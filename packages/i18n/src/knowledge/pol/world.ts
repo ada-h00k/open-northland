@@ -925,6 +925,7 @@ export const WORLD: ArticleGroup = {
           list: [
             'Z konkretną osobą zagrasz w pokoju z hasłem.',
             'Czat i lista gier są wspólne dla wszystkich regionów. Im niższy ping do regionu, tym szybciej działają rozkazy.',
+            'Potrenujesz bez konta i bez punktów: w "Nowej grze" wybierz mapę rankingową, a potem "Trening rankingowy". Przeciwnikiem jest komputer, a pauzy nie mają limitu.',
           ],
         },
         { h: 'Punkty' },

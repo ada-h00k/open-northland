@@ -13,7 +13,7 @@ function match(over: Partial<Deps> = {}) {
     },
     localPlayer: 0,
     participants: [0, 1],
-    sharedClock: false,
+    hidesRivals: false,
     playersDecided: undefined,
     localWatcher: false,
     replayUntilTick: undefined,
@@ -25,7 +25,7 @@ function match(over: Partial<Deps> = {}) {
 describe('createMatchProgress', () => {
   it("keeps a room's figures back until every seat is decided, and shows them for good after", () => {
     expect(match().progress.over()).toBe(true);
-    const { progress, outcomes } = match({ sharedClock: true });
+    const { progress, outcomes } = match({ hidesRivals: true });
     outcomes.set(0, 'defeat');
     expect(progress.over()).toBe(false);
     outcomes.set(1, 'victory');
@@ -36,7 +36,7 @@ describe('createMatchProgress', () => {
 
   it("shows a room's figures once its people are decided while machines play on", () => {
     let decided = false;
-    const { progress } = match({ sharedClock: true, playersDecided: () => decided });
+    const { progress } = match({ hidesRivals: true, playersDecided: () => decided });
     expect(progress.over()).toBe(false);
     decided = true;
     expect(progress.over()).toBe(true);

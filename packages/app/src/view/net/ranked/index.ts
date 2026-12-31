@@ -21,6 +21,7 @@ import {
   rankedHold,
   shortTime,
 } from '../../../hud/ranked/hold.js';
+import { orderRefusal } from '../../../hud/ranked/order-refusal.js';
 import { rankedOutcome, rankedResult } from '../../../hud/ranked/result.js';
 import type { MatchSession } from '../../../hud/ranked/session.js';
 import { presetAtOrBelow, type RunningGameSpeed } from '../../../hud/tool-panel/game-speed.js';
@@ -29,8 +30,6 @@ import type { SpeedChange } from '../../../hud/tool-panel/speed-control.js';
 const MS_PER_SECOND = 1000;
 /** How long a short notice stands in the middle of the screen. */
 const NOTICE_MS = 3500;
-/** A refused order says why at most this often. */
-const REFUSAL_EVERY_MS = 4000;
 /** A world a few ticks behind reaches the end the relay already named; the result waits this long for it. */
 const WORLD_END_WAIT_MS = 3000;
 /** Right after its verdict the relay says whether that is still to be checked, or what it did to the points.
@@ -127,7 +126,7 @@ export function mountRankedMatch(deps: RankedMatchDeps): RankedMatch {
     });
   const waits = (): boolean => ordersWait(session(), source.clock(), source.clockHeld(), now());
   const decided = (): boolean => session().decided !== null;
-  let refusedAt = Number.NEGATIVE_INFINITY;
+  const tellRefusal = orderRefusal(notice, now);
   let resigned = false;
   let shownResult = false;
   let decidedAt: number | null = null;
@@ -216,11 +215,7 @@ export function mountRankedMatch(deps: RankedMatchDeps): RankedMatch {
     ordersWait: () => waits(),
     refusesOrder() {
       if (!waits()) return false;
-      const at = now();
-      if (at - refusedAt >= REFUSAL_EVERY_MS) {
-        refusedAt = at;
-        notice.show({ title: copy.pause.ordersWait });
-      }
+      tellRefusal();
       return true;
     },
     refusesSpeed(change) {

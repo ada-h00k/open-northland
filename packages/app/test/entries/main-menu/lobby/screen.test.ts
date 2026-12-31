@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { type MapSelectItem, mapItem } from '@open-northland/content/map-source/listing';
-import { MAP_TYPE, type MapsIndexPlayerSlot } from '@open-northland/data';
+import { MAP_TYPE, type MapsIndexPlayerSlot, type RankedSettings } from '@open-northland/data';
 import { setActiveLocale } from '@open-northland/i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TINY_FINGERPRINT } from '../../../../../content/test/support/catalog-maps.js';
@@ -43,9 +43,14 @@ function map(
 }
 
 const mounted: MountedScreen[] = [];
-function lobby(item: MapSelectItem, memory: LobbyMemory = initialLobbyMemory()) {
+function lobby(
+  item: MapSelectItem,
+  memory: LobbyMemory = initialLobbyMemory(),
+  ranked: RankedSettings | null = null,
+  ask: () => Promise<RankedSettings | null> = async () => null,
+) {
   const launch = vi.fn<(search: string) => void>();
-  const screen = lobbyScreen(item, vi.fn(), memory, launch, null);
+  const screen = lobbyScreen(item, vi.fn(), memory, launch, null, { settings: ranked, ask });
   mounted.push(screen);
   document.body.append(screen.element);
   const q = (selector: string): HTMLElement => {
@@ -132,5 +137,59 @@ describe('the single-player lobby', () => {
     window.addEventListener('keydown', escaped, { once: true });
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(escaped).toHaveBeenCalledOnce();
+  });
+
+  describe('on a map of the ranked pool', () => {
+    const SETTINGS: RankedSettings = {
+      closesAt: null,
+      vetoes: 0,
+      peaceMinutes: 60,
+      speeds: [3, 2],
+      nations: [VIKING, 2],
+      pool: [{ map: 'forteca', pairs: [[0, 1]] }],
+    };
+    const seats = [slot(0, true), slot(1, true)];
+    const base = map('forteca', MAP_TYPE.MULTI_PLAYER_FREE, seats);
+
+    it('starts an ordinary game until training is chosen, and keeps that choice for the next visit', () => {
+      const memory = initialLobbyMemory();
+      const { option, started, q } = lobby(base, memory, SETTINGS);
+      expect(started().get('duel')).toBeNull();
+      [...document.querySelectorAll<HTMLButtonElement>('.main-menu__lobby-kinds button')].at(-1)?.click();
+      expect(q('.main-menu__lobby-ordinary').hidden).toBe(true);
+      option('Komputer · Łatwy').click();
+      const training = started();
+      expect(['duel', 'speed', 'papers', 'peace'].map((name) => training.get(name))).toEqual([
+        'on',
+        '3',
+        'off',
+        '60',
+      ]);
+      expect(training.get('difficulty')).toMatch(/^[01]:easy$/);
+      expect(lobby(base, memory, SETTINGS).started().get('duel')).toBe('on');
+    });
+
+    it('offers training once the pool is told, which may be after the lobby opened', async () => {
+      const { q } = lobby(base, initialLobbyMemory(), null, async () => SETTINGS);
+      expect(q('.main-menu__lobby-kinds').hidden).toBe(true);
+      await vi.waitFor(() => expect(q('.main-menu__lobby-kinds').hidden).toBe(false));
+    });
+
+    it('takes an open colour palette down with the ordinary seats', () => {
+      const { q } = lobby(base, initialLobbyMemory(), SETTINGS);
+      q('[data-focus="chip:0"]').click();
+      expect(document.querySelector('.main-menu__lobby-picker')).not.toBeNull();
+      [...document.querySelectorAll<HTMLButtonElement>('.main-menu__lobby-kinds button')].at(-1)?.click();
+      expect(document.querySelector('.main-menu__lobby-picker')).toBeNull();
+    });
+
+    it('offers training on its map alone, not on another mode of it', () => {
+      const siege = map('forteca_siege', MAP_TYPE.MULTI_PLAYER_FREE, seats, 'Oblężenie');
+      const { q, option, started } = lobby({ ...base, modes: [siege] }, initialLobbyMemory(), SETTINGS);
+      expect(q('.main-menu__lobby-kinds').hidden).toBe(false);
+      option('Oblężenie').click();
+      expect(q('.main-menu__lobby-kinds').hidden).toBe(true);
+      expect(started().get('duel')).toBeNull();
+    });
   });
 });

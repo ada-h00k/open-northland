@@ -79,4 +79,17 @@ export const itRankedGame = {
     map: 'Mostra la mappa',
     noReplay: "Su questo dispositivo non c'è ancora il replay di questa partita.",
   },
+  training: {
+    title: 'Allenamento classificato',
+    about: 'Una partita contro il computer con le regole di una partita classificata, senza punti.',
+    opponent: 'Avversario',
+    drawnNation: 'Popolo casuale',
+    places: 'Posti sulla mappa',
+    placesDrawn: "sorteggiati all'inizio",
+    countdown: 'Conto alla rovescia',
+    countdownWhen: "{seconds} s, all'inizio e dopo una pausa",
+    pausesFree: 'senza limite',
+    paused: 'Potrai dare ordini quando la partita riparte. Prima ci sarà un breve conto alla rovescia.',
+    fixedSpeed: "La velocità dell'allenamento classificato non cambia",
+  },
 } as const;

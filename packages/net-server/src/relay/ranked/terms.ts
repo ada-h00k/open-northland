@@ -1,44 +1,12 @@
-import type { SessionRules } from '@open-northland/lockstep';
 import {
   type OfficialMap,
   type OfficialSettings,
   type RelayReason,
   type RoomSettings,
+  rankedRules,
   UNDRAWN_MAP_ID,
 } from '@open-northland/net-protocol';
 import type { OfficialHost } from '../official-host.js';
-
-/** The sim's `FOG_MODE.CLASSIC_FOG_OF_WAR`, the fog a fresh room starts with; a test pins it. */
-export const RANKED_FOG = 2;
-
-/** The rules every ranked match plays, its peace aside: those of a fresh room, null being the standard
- *  game, but without papers. */
-const RANKED_RULES: Omit<SessionRules, 'peace'> = {
-  fog: RANKED_FOG,
-  progression: true,
-  needs: true,
-  weather: null,
-  dayNight: null,
-  alliedVision: true,
-  storageCapacity: null,
-  basicYield: null,
-  oreYield: null,
-  papers: false,
-  aiDamage: null,
-  playerDamage: null,
-  buildingCost: null,
-  buildingHitpoints: null,
-  aiHitpoints: null,
-  playerHitpoints: null,
-  needsRate: null,
-  workSlowdown: null,
-  populationLimit: null,
-  learningSlowdown: null,
-  productionCost: null,
-  childGrowth: null,
-  aiLoot: null,
-  playerLoot: null,
-};
 
 /** The seed a ranked room shows until its start draws one. */
 const UNDRAWN_SEED = 0;
@@ -49,7 +17,7 @@ export function rankedRoomSettings(name: string, speed: number, map: OfficialMap
     name,
     world: { kind: 'map', mapId: map?.mapId ?? UNDRAWN_MAP_ID },
     seed: UNDRAWN_SEED,
-    rules: { ...RANKED_RULES, peace: map?.peace ?? null },
+    rules: rankedRules(map?.peace ?? null),
     speed,
     kickedSeatMode: 'idle',
   };

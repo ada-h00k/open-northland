@@ -1,9 +1,5 @@
-import { type CarriedParam, carriedParams, formatSearch } from '@open-northland/platform/url-params';
+import { carriedParams, formatSearch, WORLD_RULE_PARAMS } from '@open-northland/platform/url-params';
 import { DEFAULT_FOG_MODE, LOBBY_FOG_MODES } from '@open-northland/world/game/fog';
-
-/** World rules a scene authors for itself and a campaign mission takes from the campaign card, so a
- *  carried menu choice never reaches either. */
-const WORLD_RULE_PARAMS: readonly CarriedParam[] = ['fog', 'progression', 'needs', 'weathermode', 'daynight'];
 
 /**
  * Builds a launch URL's search: the entry's params layered over the menu's carried settings.
@@ -28,6 +24,8 @@ function entrySearchParams(entry: string): URLSearchParams {
   return new URLSearchParams(entry.startsWith('?') ? entry.slice(1) : entry);
 }
 
+/** `ownRules` for a world whose rules a carried menu choice never reaches: a scene authors them itself, and a
+ *  campaign mission takes them from the campaign card. */
 function layeredSearch(entryParams: URLSearchParams, current: URLSearchParams, ownRules: boolean): string {
   const target = carriedParams(current);
   if (ownRules) for (const key of WORLD_RULE_PARAMS) target.delete(key);

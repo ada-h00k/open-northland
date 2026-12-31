@@ -275,7 +275,7 @@ export const itGame = {
       backToEditorHint: 'I progressi di questa partita non vengono conservati.',
       resume: 'Torna al gioco',
       paused: 'Gioco in pausa',
-      multiplayer: 'La partita multiplayer continua',
+      running: 'La partita continua',
       support: 'Supporto tecnico',
       back: 'Menu di gioco',
       matchRules: 'Regole della partita',

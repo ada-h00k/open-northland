@@ -4,6 +4,7 @@ import {
   type ComputerDifficulty,
   CUSTOM_RULE_NAMES,
   DEFAULT_LOCAL_PLAYER,
+  duelSeatsOf,
   type GameSession,
   type LocalSeat,
   OBSERVER_SEAT,
@@ -13,6 +14,8 @@ import {
   type SessionSeat,
 } from '@open-northland/lockstep';
 import {
+  DUEL_ON,
+  DUEL_PARAM,
   floatParam,
   formatSearch,
   HUMAN_TRIBE_PARAM,
@@ -103,19 +106,22 @@ export function withSubMapParam(params: URLSearchParams, subMap: string | null):
 /** The session a `?map=` search describes. The roster
  *  supplies each seat's authored colour, which `?colors=` then overrides; `?tribes=` names the seats
  *  played as another civilization, `?tribe=` the person's own seat's civilization unless `?tribes=`
- *  names that seat, and `?difficulty=` how hard each computer seat plays. A search naming no seed
- *  draws one. */
+ *  names that seat, and `?difficulty=` how hard each computer seat plays. `?duel=on` counts only with a
+ *  roster that can play one. A search naming no seed draws one. */
 export function mapSession(params: URLSearchParams, roster: readonly SessionRosterSlot[]): GameSession {
   const localSeat = claimableLocalSeat(localSeatParam(params), roster);
   const options = mapOptionsParam(params);
+  const seats = rosterSeats(params, roster, localSeat);
+  const duel = params.get(DUEL_PARAM) === DUEL_ON && duelSeatsOf(seats) !== null;
   return {
     world: { kind: 'map', mapId: mapIdParam(params) ?? '' },
     seed: seedParam(params) ?? drawSessionSeed(),
-    seats: rosterSeats(params, roster, localSeat),
+    seats,
     localSeat,
     rules: sessionRuleOverrides(params),
     ...(options === undefined ? {} : { options }),
     speed: floatParam(params, 'speed', DEFAULT_SESSION_SPEED),
+    ...(duel ? { duel } : {}),
   };
 }
 
@@ -185,6 +191,7 @@ export function sessionSearch(
     // Only a map takes its seed from the search; a scene's is its own, so writing one would lie.
     params.set('seed', String(session.seed));
   }
+  if (session.duel === true) params.set(DUEL_PARAM, DUEL_ON);
   writeSessionRuleParams(params, session.rules);
   writeMapOptionsParam(params, session.options);
   if (session.speed !== DEFAULT_SESSION_SPEED) params.set('speed', String(session.speed));

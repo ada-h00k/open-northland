@@ -273,7 +273,7 @@ export const chsGame = {
       backToEditorHint: '本局游戏的进度不会保留。',
       resume: '返回游戏',
       paused: '游戏已暂停',
-      multiplayer: '多人游戏仍在进行',
+      running: '游戏仍在进行',
       support: '技术支持',
       back: '游戏菜单',
       matchRules: '对局规则',

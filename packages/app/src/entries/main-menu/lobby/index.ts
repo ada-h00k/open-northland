@@ -1,4 +1,6 @@
 import type { EditorReturn } from '@open-northland/client-shell/address/editor-address';
+import { segControl } from '@open-northland/client-shell/settings/controls';
+import { readStoredSettings } from '@open-northland/client-shell/settings/store';
 import { targetSearch } from '@open-northland/client-shell/target-search';
 import { playerSwatchHex } from '@open-northland/content/catalog/roster';
 import type { MapSelectItem } from '@open-northland/content/map-source/listing';
@@ -16,6 +18,7 @@ import { mapOptionsPanel } from '../lobby-controls/map-options.js';
 import { mapModePanel } from '../lobby-controls/mode.js';
 import { switchRow } from '../lobby-controls/switch-row.js';
 import { createMapDetailsCard } from '../map-select/card.js';
+import type { RankedSource } from '../map-select/ranked-terms.js';
 import { menuMapTexts } from '../map-text.js';
 import type { MenuScreen, MountedScreen } from '../model.js';
 import { namedHead } from '../screen-head.js';
@@ -44,19 +47,33 @@ import {
   type VacantChoice,
   vacantChoices,
 } from './roster-state.js';
+import {
+  allowedChoice,
+  initialTrainingChoice,
+  type TrainingChoice,
+  type TrainingTerms,
+  trainingStartEntry,
+  trainingTerms,
+} from './training/model.js';
+import { trainingPanel } from './training/panel.js';
+
+const GAME_KINDS = ['ordinary', 'training'] as const;
+type GameKind = (typeof GAME_KINDS)[number];
 
 /** The choice of the set-everyone dropdown that names it and sets nothing. */
 const UNSET = '';
 
 /** The lobby of `item`, a base map whose modes it offers to choose from; the chosen mode or the base is the
- *  played map the roster, the details card and the launch read. A start on the map `back` names leads
- *  back to the editor. */
+ *  played map the roster, the details card and the launch read. A map of the pool `ranked` names offers
+ *  training by the rules of ranked games in place of all that. A start on the map `back` names leads back
+ *  to the editor. */
 export function lobbyScreen(
   item: MapSelectItem,
   open: (screen: MenuScreen) => void,
   memory: LobbyMemory,
   launch: LaunchEntry,
   back: EditorReturn | null,
+  ranked: RankedSource,
 ): MountedScreen {
   const copy = messages().mainMenu;
   const lobby = copy.lobby;
@@ -82,7 +99,21 @@ export function lobbyScreen(
   });
   observer.row.classList.add('main-menu__lobby-observer');
   observer.row.title = lobby.observerDetail;
-  main.append(bar, list, tribesToggle, tribes, observer.row);
+  const ordinary = node('div', 'main-menu__lobby-ordinary');
+  ordinary.append(bar, list, tribesToggle, tribes, observer.row);
+  const kinds = segControl<GameKind>(
+    GAME_KINDS.map((id) => ({
+      id,
+      label:
+        id === 'ordinary' ? messages().networkRanked.create.ordinary : messages().rankedGame.training.title,
+    })),
+    'ordinary',
+    (id) => train({ on: id === 'training' }),
+    messages().networkRanked.create.kind,
+  );
+  kinds.root.classList.add('main-menu__lobby-kinds');
+  const training = trainingPanel((pick) => train(pick));
+  main.append(kinds.root, training.root, ordinary);
 
   // Swapping the map goes through the header back button or Esc, so the card carries no actions here.
   const keptMode = memory.modes.get(item.id);
@@ -137,15 +168,17 @@ export function lobbyScreen(
     const roster = rosters.get(rosterKey()) ?? initialLobbyState(players, played.types);
     seatBefore = playedSeat(roster);
     update(roster);
+    showKind();
   });
   const optionsCard = lobbyOptionsCard(options, isMultiplayerMapType(item.types), {
     modePanel,
     standardOreYield: () => mapOreYield(played.roomDefaults),
   });
-  scroll.append(card.root, mapOptions.root, optionsCard.element);
+  const rules = node('div', 'main-menu__lobby-rules');
+  rules.append(mapOptions.root, optionsCard.element);
+  scroll.append(card.root, rules);
   const foot = node('div', 'main-menu__lobby-launch');
   foot.append(start);
-  side.classList.toggle('has-mode-panel', modePanel !== null);
   side.append(scroll, foot);
 
   body.append(main, side);
@@ -164,8 +197,43 @@ export function lobbyScreen(
   /** Focus key restored after the next re-render when the focused control goes away. */
   let refocus: string | null = null;
 
+  let pool = ranked.settings;
+  /** Training on the map played, chosen and as far as it is offered; null where it is not. */
+  const trainingNow = (): { readonly terms: TrainingTerms; readonly choice: TrainingChoice } | null => {
+    const terms = trainingTerms(played, pool);
+    if (terms === null) return null;
+    memory.training = allowedChoice(
+      memory.training ?? initialTrainingChoice(terms, readStoredSettings()),
+      terms,
+    );
+    return { terms, choice: memory.training };
+  };
+  const train = (pick: Partial<TrainingChoice>): void => {
+    const now = trainingNow();
+    if (now === null) return;
+    memory.training = { ...now.choice, ...pick };
+    if (pickerSlot !== null) {
+      pickerSlot = null;
+      renderSeats();
+    }
+    showKind();
+    gateStart();
+  };
+  /** Shows the ordinary lobby or training, whichever is chosen, and the choice where there is one. */
+  const showKind = (): void => {
+    const now = trainingNow();
+    const trains = now?.choice.on === true;
+    kinds.root.hidden = now === null;
+    kinds.setActive(trains ? 'training' : 'ordinary');
+    training.root.hidden = !trains;
+    ordinary.hidden = trains;
+    rules.hidden = trains;
+    side.classList.toggle('has-mode-panel', modePanel !== null && !trains);
+    if (now !== null) training.update(now.terms, now.choice);
+  };
+
   const gateStart = (): void => {
-    const gated = hasClaimableSeat(players) && state.seat === null;
+    const gated = trainingNow()?.choice.on !== true && hasClaimableSeat(players) && state.seat === null;
     start.disabled = gated;
     start.title = gated ? lobby.startNeedsSeat : '';
   };
@@ -283,7 +351,15 @@ export function lobbyScreen(
     }
   };
   renderSeats();
+  showKind();
   gateStart();
+  if (pool === null && isMultiplayerMapType(item.types))
+    void ranked.ask().then((settings) => {
+      if (!section.isConnected) return;
+      pool = settings;
+      showKind();
+      gateStart();
+    });
 
   // Capture phase: Esc closes an open colour picker before the menu shell reads it as
   // back-navigation. A window open over the seats takes its own Esc.
@@ -300,7 +376,12 @@ export function lobbyScreen(
 
   start.addEventListener('click', () => {
     if (start.disabled) return;
-    const entry = lobbyStartEntry(played.id, state, players, options, drawSessionSeed());
+    const now = trainingNow();
+    const seed = drawSessionSeed();
+    const entry =
+      now?.choice.on === true
+        ? trainingStartEntry(played, now.terms, now.choice, seed)
+        : lobbyStartEntry(played.id, state, players, options, seed);
     launch(targetSearch(startLeadingBack(entry, played.id, back)));
   });
 

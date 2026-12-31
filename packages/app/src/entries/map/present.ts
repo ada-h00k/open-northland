@@ -103,6 +103,8 @@ export interface MapRuntime {
   readonly onWatchAfterResult?: () => void;
   /** Present for a ranked match. */
   readonly ranked?: GameViewDeps['ranked'];
+  /** Present for a training match. */
+  readonly training?: GameViewDeps['training'];
   /** Present for a relayed session and a playback of one: the nick of the person who played a seat. */
   readonly playerNickOf?: GameViewDeps['playerNickOf'];
   /** Present for a relayed session: the nick of the person sitting a seat now; for a playback of one, of
@@ -291,6 +293,7 @@ export async function presentMapWorld(
     () => boot.begin('nightShaders'),
   );
   await boot.begin('hud');
+  const startsOnScreen = runtime.untilStart !== undefined || runtime.training !== undefined;
   let markShown: () => void = () => undefined;
   const shown = new Promise<true>((resolve) => {
     markShown = () => resolve(true);
@@ -355,6 +358,7 @@ export async function presentMapWorld(
     ...(runtime.sharedClock !== undefined ? { sharedClock: runtime.sharedClock } : {}),
     ...(runtime.onWatchAfterResult === undefined ? {} : { onWatchAfterResult: runtime.onWatchAfterResult }),
     ...(runtime.ranked === undefined ? {} : { ranked: runtime.ranked }),
+    ...(runtime.training === undefined ? {} : { training: runtime.training }),
     seatMaySurrender:
       !isSpectator(session) &&
       (runtime.sharedClock === true
@@ -379,7 +383,7 @@ export async function presentMapWorld(
     ...(runtime.netReadout !== undefined ? { netReadout: runtime.netReadout } : {}),
     ...(runtime.netPanel !== undefined ? { netPanel: runtime.netPanel } : {}),
     ...(runtime.netSignals !== undefined ? { netSignals: runtime.netSignals } : {}),
-    ...(runtime.untilStart === undefined ? {} : { onFirstFrameShown: () => markShown() }),
+    ...(startsOnScreen ? { onFirstFrameShown: () => markShown() } : {}),
     cameraCtl,
     terrainGrid,
     localPlayer,
@@ -493,12 +497,15 @@ export async function presentMapWorld(
     throw error;
   });
   view.lifetime.addEventListener('abort', () => held.abort(), { once: true });
-  if (runtime.untilStart !== undefined) {
+  if (startsOnScreen) {
     // Under the card the world's first frame may block for long on first-use graphics work; the room
     // counts this client loaded only once that frame has been shown, so its clock cannot run meanwhile.
+    // Neither can a training match's countdown.
     const wasShown = await Promise.race([shown, ended(view.lifetime)]);
-    await boot.begin('players');
-    await runtime.untilStart(wasShown);
+    if (runtime.untilStart !== undefined) {
+      await boot.begin('players');
+      await runtime.untilStart(wasShown);
+    }
   }
   await boot.finish();
   return view;

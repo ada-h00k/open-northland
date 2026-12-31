@@ -72,6 +72,7 @@ export {
   type RankedStakes,
   UNDRAWN_MAP_ID,
 } from './ranked.js';
+export { RANKED_COLORS, rankedRules } from './ranked-match.js';
 export type { ClosingCode, ClosingReason, RelayReason, RelayReasonCode } from './reasons.js';
 export * from './recording/index.js';
 export { RelayTransport } from './relay-transport.js';

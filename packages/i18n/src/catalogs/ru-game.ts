@@ -300,7 +300,7 @@ export const ruGame = {
       backToEditorHint: 'Прогресс этой игры не сохранится.',
       resume: 'Вернуться в игру',
       paused: 'Игра приостановлена',
-      multiplayer: 'Сетевая игра продолжается',
+      running: 'Игра продолжается',
       support: 'Техническая поддержка',
       back: 'Меню игры',
       matchRules: 'Правила партии',

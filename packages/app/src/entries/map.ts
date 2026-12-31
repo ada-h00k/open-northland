@@ -32,6 +32,7 @@ import { type StagedSession, takeStagedSession } from '../view/runtime/save-load
 import { playbackRoomOf } from '../view/runtime/save-load/replay-room.js';
 import { worldTokenOf } from '../view/runtime/save-load/world-names.js';
 import { assembleMapWorld, type HostedMapWorld, presentMapWorld } from './map/boot.js';
+import { trainingOf } from './map/training.js';
 import { workerReports } from './map/worker-reports.js';
 
 export { MAP_BOOT_PHASES, RELAYED_MAP_BOOT_PHASES } from './map/boot.js';
@@ -144,7 +145,9 @@ export async function renderMap(canvas: HTMLCanvasElement, params: URLSearchPara
       { ...inputs, saveText: staged.text, replayText: replay?.text ?? null },
       {
         speed: inputs.session.speed,
-        paused: replayDocument === null && stagedSave !== null && !staged.resume,
+        // A training match stands until its countdown runs out.
+        paused:
+          replayDocument === null && (stagedSave === null ? inputs.session.duel === true : !staged.resume),
         // A spectator sees the whole map; its seat pick asks for its masks. A replayed session plays
         // back as one: its recording decides every command.
         fogSeat: isSpectator(inputs.session) ? null : localPlayerOf(inputs.session),
@@ -183,6 +186,7 @@ export async function renderMap(canvas: HTMLCanvasElement, params: URLSearchPara
     return;
   }
   const { worker } = world.hosted;
+  const training = replayDocument === null ? trainingOf(world, worker.driver) : null;
   const view = await presentMapWorld(world, {
     driver: worker.driver,
     offThreadTickCost: worker.offThreadTickCost,
@@ -197,11 +201,13 @@ export async function renderMap(canvas: HTMLCanvasElement, params: URLSearchPara
     replayPlayback: replayDocument !== null,
     ...(replayDocument !== null ? { replayUntilTick: replayDocument.untilTick } : {}),
     ...(room !== null ? { replayChat: room.chat, playerNickOf: room.nickOf, seatedNickOf: room.nickOf } : {}),
-    introAtStart: replayDocument === null && stagedSave === null && introParam(params),
+    ...(training === null ? {} : { training }),
+    introAtStart: replayDocument === null && stagedSave === null && training === null && introParam(params),
   }).catch((err: unknown) => {
     worker.dispose();
     throw err;
   });
+  training?.clock.begin();
   const end = (): void => {
     worker.dispose();
     scope.abort();

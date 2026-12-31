@@ -301,7 +301,7 @@ export const deGame = {
       backToEditorHint: 'Der Fortschritt dieses Spiels wird nicht gespeichert.',
       resume: 'Zurück zum Spiel',
       paused: 'Spiel pausiert',
-      multiplayer: 'Mehrspielerspiel läuft weiter',
+      running: 'Das Spiel läuft weiter',
       support: 'Technische Unterstützung',
       back: 'Spielmenü',
       matchRules: 'Spielregeln',

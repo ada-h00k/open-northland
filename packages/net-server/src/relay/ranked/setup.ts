@@ -2,16 +2,13 @@ import { isDeepStrictEqual } from 'node:util';
 import {
   MAX_SEED,
   type OfficialMap,
+  RANKED_COLORS,
   type RankedSeat,
   type RoomSeatSetup,
   type RoomSettings,
   sameLobbySettings,
 } from '@open-northland/net-protocol';
 import type { OfficialHost } from '../official-host.js';
-
-/** The colours of the first and the second seat of a pair, blue and green. Red, the usual second colour,
- *  is also worn by maps' own scripted camps, which would pass for the second player's. */
-const RANKED_COLORS = [0, 4] as const;
 
 /** What one client read from the room's map. */
 export interface RankedSetup {

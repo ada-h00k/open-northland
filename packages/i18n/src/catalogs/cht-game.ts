@@ -273,7 +273,7 @@ export const chtGame = {
       backToEditorHint: '本局遊戲的進度不會保留。',
       resume: '返回遊戲',
       paused: '遊戲已暫停',
-      multiplayer: '多人遊戲持續進行中',
+      running: '遊戲持續進行中',
       support: '技術支援',
       back: '遊戲選單',
       matchRules: '對局規則',

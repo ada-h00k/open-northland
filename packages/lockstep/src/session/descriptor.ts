@@ -146,8 +146,8 @@ export interface GameSession {
   readonly options?: MapOptionChoices;
   /** Wall-clock multiplier the session starts at. */
   readonly speed: number;
-  /** The match is a duel of the session's two human seats ({@link isDuelRoster}): it counts them alone,
-   *  and the first verdict of either decides both. */
+  /** The match is a duel of the session's {@link duelSeatsOf}: it counts them alone, and the first verdict
+   *  of either decides both. */
   readonly duel?: true;
 }
 
@@ -176,9 +176,13 @@ export function humanSeatsOf(session: GameSession): number[] {
   return seatsInMode(session, 'human');
 }
 
-/** Whether `seats` can play a duel: exactly two of them are people's. */
-export function isDuelRoster(seats: readonly SessionSeat[]): boolean {
-  return seats.filter((seat) => seat.mode === 'human').length === DUEL_SEATS;
+/** The two seats of `seats` that can play a duel: two people, or one person and the only computer player.
+ *  Null for any other roster. */
+export function duelSeatsOf(seats: readonly SessionSeat[]): readonly number[] | null {
+  const played = (mode: SeatMode) => seats.flatMap((seat) => (seat.mode === mode ? [seat.player] : []));
+  const people = played('human');
+  const duelists = people.length === DUEL_SEATS ? people : [...people, ...played('computer')];
+  return people.length > 0 && duelists.length === DUEL_SEATS ? duelists : null;
 }
 
 /** Seats a fresh world leaves empty of their authored placements. */
@@ -226,7 +230,8 @@ export function parseGameSession(value: unknown): GameSession {
 
 function parseDuel(value: unknown, seats: readonly SessionSeat[]): true {
   if (value !== true) throw new Error('session.duel must be true or absent');
-  if (!isDuelRoster(seats)) throw new Error('session.duel needs exactly two human seats');
+  if (duelSeatsOf(seats) === null)
+    throw new Error('session.duel needs two people, or one person and one computer player');
   return true;
 }
 

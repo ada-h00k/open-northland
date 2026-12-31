@@ -106,17 +106,23 @@ describe('game session descriptor', () => {
     ).toThrow(/difficulty/);
   });
 
-  it('carries a duel of exactly two human seats and refuses any other', () => {
+  it('carries a duel of two people, or of one person and the only computer, and refuses any other', () => {
     const human = (player: number) => ({ player, mode: 'human' as const, color: player });
     const guard = { player: 2, mode: 'map-ai' as const, color: 2 };
     const duel = session({ seats: [human(0), human(1), guard], duel: true });
     expect(roundTrip(duel)).toEqual(duel);
+    const computer = (player: number) => ({ player, mode: 'computer' as const, color: player });
+    const training = session({ seats: [computer(0), human(1), guard], localSeat: 1, duel: true });
+    expect(roundTrip(training)).toEqual(training);
     expect(roundTrip(session())).not.toHaveProperty('duel');
     expect(() => parseGameSession({ ...duel, duel: false })).toThrow(/duel/);
-    expect(() => parseGameSession({ ...duel, seats: [human(0), guard] })).toThrow(/two human seats/);
-    expect(() => parseGameSession({ ...duel, seats: [human(0), human(1), human(2)] })).toThrow(
-      /two human seats/,
-    );
+    for (const seats of [
+      [human(0), guard],
+      [human(0), human(1), human(2)],
+      [human(0), computer(1), computer(2)],
+      [computer(0), computer(1)],
+    ])
+      expect(() => parseGameSession({ ...duel, seats })).toThrow(/two people/);
   });
 
   it('refuses a payload that would assemble a different world', () => {

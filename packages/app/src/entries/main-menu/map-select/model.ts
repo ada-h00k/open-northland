@@ -8,7 +8,7 @@ import {
   type MapSelectItem,
   mapCategory,
 } from '@open-northland/content/map-source/listing';
-import { isMultiplayerMapType, MAP_TYPE } from '@open-northland/data';
+import { isMultiplayerMapType, MAP_TYPE, type RankedSettings } from '@open-northland/data';
 import { compareLabels } from '@open-northland/i18n';
 import { hasWords, searchWords } from '@open-northland/ui/parts/name-search';
 import { type FacetFilter, hasFacets } from './facets.js';
@@ -81,8 +81,9 @@ export interface MapSelectMemory {
   moreFacets: boolean;
   sort: MapSort;
   selectedId: string | null;
-  /** The ids of the maps ranked games are played on, as the accounts server last named them. */
-  rankedIds: readonly string[];
+  /** What ranked games are played under, their maps among it, as the accounts server last said; null while it
+   *  did not. */
+  ranked: RankedSettings | null;
 }
 
 /** New Game opens on free play; a room shows no tab bar, so it keeps every map under `all`. */
@@ -95,9 +96,13 @@ export function initialMapSelectMemory(filter: MapFilter): MapSelectMemory {
     moreFacets: false,
     sort: 'title',
     selectedId: null,
-    rankedIds: [],
+    ranked: null,
   };
 }
+
+/** The ids of the maps ranked games are played on. */
+export const rankedMapIds = (settings: RankedSettings | null): readonly string[] =>
+  settings?.pool.map(({ map }) => map) ?? [];
 
 /** The rows with the maps of `ids` marked as ranked, the modes they offer too. */
 export function markRanked(

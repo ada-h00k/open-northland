@@ -21,12 +21,28 @@ const CARRIED_PARAMS = [
 ] as const;
 export type CarriedParam = (typeof CARRIED_PARAMS)[number];
 
+/** The rules of a world among the carried settings. */
+export const WORLD_RULE_PARAMS: readonly CarriedParam[] = [
+  'fog',
+  'progression',
+  'needs',
+  'weathermode',
+  'daynight',
+];
+
+/** `?duel=on`: the match is a duel, which on this machine alone is ranked training. */
+export const DUEL_PARAM = 'duel';
+export const DUEL_ON = 'on';
+
+/** The settings `current` hands on. Training sets its speed and rules itself, so they end with it. */
 export function carriedParams(current = new URLSearchParams(window.location.search)): URLSearchParams {
   const target = new URLSearchParams();
   for (const key of CARRIED_PARAMS) {
     const value = current.get(key);
     if (value !== null) target.set(key, value);
   }
+  if (current.get(DUEL_PARAM) === DUEL_ON)
+    for (const key of ['speed', ...WORLD_RULE_PARAMS]) target.delete(key);
   return target;
 }
 

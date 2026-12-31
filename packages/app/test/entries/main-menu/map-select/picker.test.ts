@@ -3,11 +3,11 @@
 import type { MapSource } from '@open-northland/content/map-source/index';
 import * as sources from '@open-northland/content/map-source/index';
 import type { MapSelectItem } from '@open-northland/content/map-source/listing';
-import type { MapsIndexEntry, MapTraits } from '@open-northland/data';
+import type { MapsIndexEntry, MapTraits, RankedSettings } from '@open-northland/data';
 import { setActiveLocale } from '@open-northland/i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TINY_FINGERPRINT } from '../../../../../content/test/support/catalog-maps.js';
-import { initialMapSelectMemory } from '../../../../src/entries/main-menu/map-select/model.js';
+import { initialMapSelectMemory, rankedMapIds } from '../../../../src/entries/main-menu/map-select/model.js';
 import { mapPicker } from '../../../../src/entries/main-menu/map-select/picker.js';
 
 /** The sources the picker lists. A spy, not `vi.mock`: another file may have loaded the module first. */
@@ -215,6 +215,14 @@ describe('the ranked maps', () => {
     });
     return { promise, resolve: (ids: readonly string[]) => resolve(ids) };
   };
+  const settingsOf = (ids: readonly string[]): RankedSettings => ({
+    closesAt: null,
+    vetoes: 0,
+    peaceMinutes: 60,
+    speeds: [3],
+    nations: [1],
+    pool: ids.map((map) => ({ map, pairs: [[0, 1]] })),
+  });
   const marked = (body: HTMLElement) =>
     [...body.querySelectorAll('.main-menu__map-row')]
       .filter((row) => row.querySelector('.main-menu__ranked-mark') !== null)
@@ -228,7 +236,10 @@ describe('the ranked maps', () => {
       memory,
       listing: 'single',
       tabs: [],
-      rankedPool: async () => ids,
+      rankedTerms: async () => {
+        const named = await ids;
+        return named === null ? null : { settings: settingsOf(named) };
+      },
       primaryLabel: () => 'Dalej',
       onPrimary: () => undefined,
     });
@@ -278,7 +289,7 @@ describe('the ranked maps', () => {
     const body = show(second.promise, memory);
     await vi.waitFor(() => expect(titles(body)).toHaveLength(4));
     first.resolve(['wyspa']);
-    await vi.waitFor(() => expect(memory.rankedIds).toEqual(['wyspa']));
+    await vi.waitFor(() => expect(rankedMapIds(memory.ranked)).toEqual(['wyspa']));
     second.resolve(['wyspa']);
     await vi.waitFor(() => expect(marked(body)).toEqual(['Wyspa']));
   });

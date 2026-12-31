@@ -57,6 +57,7 @@ import {
   slotDifficulty,
   type VacantMode,
 } from './roster-state.js';
+import type { TrainingChoice } from './training/model.js';
 
 export interface LobbyOptions {
   fog: LobbyFogModeName;
@@ -138,6 +139,9 @@ export function localLobbyOptions(params: URLSearchParams, mapTypes: readonly nu
 /** What the player set up in the lobbies of one visit to the menu, by the id of the map played: leaving a
  *  lobby keeps it for the way back in and for a start from the map list. */
 export interface LobbyMemory {
+  /** Ranked training, which every map of the pool opens on as it was last left; null until a lobby offered
+   *  it. */
+  training: TrainingChoice | null;
   readonly rosters: Map<string, RosterState>;
   /** The rules, by the id of the map the lobby opened on: its modes share them. */
   readonly options: Map<string, LobbyOptions>;
@@ -153,7 +157,7 @@ export interface KeptMode {
 }
 
 export function initialLobbyMemory(): LobbyMemory {
-  return { rosters: new Map(), options: new Map(), modes: new Map() };
+  return { training: null, rosters: new Map(), options: new Map(), modes: new Map() };
 }
 
 /** Whether `item` starts from the map list: a single-player map without modes, on the seat its lobby would
@@ -236,10 +240,12 @@ function playsAtDifficulty(slot: MapPlayerSlot, state: RosterState): boolean {
   );
 }
 
+/** What a session plays by besides its seats. */
+type SessionTerms = Pick<GameSession, 'rules' | 'options' | 'speed'>;
+
 /**
  * The session Start launches. Every rule is set rather than left to the world, so a stale carried param
- * cannot leak into the next map. A roster with no claimable seat starts seatless: nothing is claimed
- * and no offered seat auto-plays or leaves the map; the map's own computer seats play either way.
+ * cannot leak into the next map.
  */
 export function lobbySession(
   mapId: string,
@@ -247,6 +253,24 @@ export function lobbySession(
   players: readonly MapPlayerSlot[],
   options: LobbyOptions,
   seed: number,
+): GameSession {
+  return rosterSession(mapId, state, players, seed, {
+    rules: lobbyRules(options),
+    ...(options.mapOptions === undefined ? {} : { options: options.mapOptions }),
+    speed: DEFAULT_SESSION_SPEED,
+  });
+}
+
+/**
+ * The session `state` plays under `terms`. A roster with no claimable seat starts seatless: nothing is claimed
+ * and no offered seat auto-plays or leaves the map; the map's own computer seats play either way.
+ */
+export function rosterSession(
+  mapId: string,
+  state: RosterState,
+  players: readonly MapPlayerSlot[],
+  seed: number,
+  terms: SessionTerms,
 ): GameSession {
   const lists = {
     computer: new Set(state.seat === null ? [] : computerSeats(state, players)),
@@ -284,9 +308,7 @@ export function lobbySession(
     seed,
     seats: orderedSeats(seats),
     localSeat,
-    rules: lobbyRules(options),
-    ...(options.mapOptions === undefined ? {} : { options: options.mapOptions }),
-    speed: DEFAULT_SESSION_SPEED,
+    ...terms,
   };
 }
 

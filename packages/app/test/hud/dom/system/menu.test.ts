@@ -47,7 +47,7 @@ function mount(
     onNetwork?: () => void;
     restart?: ReplayOffer;
     returnToEditor?: () => void;
-    surrender?: { available(): boolean; start(): void };
+    surrender?: { available(): boolean; start(): void; readonly thenWatches: boolean };
     pauseStopsClock?: boolean;
     previewBus?: (bus: SoundBus) => void;
     onSettingsLeft?: (opened: MenuSettings, closed: MenuSettings) => void;
@@ -251,14 +251,14 @@ describe('system menu navigation', () => {
   });
 
   it.each([
-    ['this machine alone', true, 'surrenderSoloConfirm'],
-    ['a shared game', false, 'surrenderConfirm'],
+    ['this machine alone', false, 'surrenderSoloConfirm'],
+    ['a shared game', true, 'surrenderConfirm'],
   ] as const)(
     'offers surrender in %s only while the seat may, after its confirmation',
-    async (_, pauseStopsClock, question) => {
+    async (_, thenWatches, question) => {
       let available = true;
       const start = vi.fn();
-      const { menu } = mount({ surrender: { available: () => available, start }, pauseStopsClock });
+      const { menu } = mount({ surrender: { available: () => available, start, thenWatches } });
       const text = messages().hud.systemMenuDetails;
       menu.toggle();
       const surrender = button(text.surrender);

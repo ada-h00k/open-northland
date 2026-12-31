@@ -28,6 +28,7 @@ export {
   DEFAULT_DAY_NIGHT_MODE,
   DEFAULT_LOCAL_PLAYER,
   DEFAULT_WEATHER_MODE,
+  duelSeatsOf,
   type GameSession,
   humanSeatsOf,
   isSpectator,

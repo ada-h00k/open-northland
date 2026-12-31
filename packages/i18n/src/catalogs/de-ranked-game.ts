@@ -81,4 +81,17 @@ export const deRankedGame = {
     map: 'Karte zeigen',
     noReplay: 'Auf diesem Gerät gibt es noch kein Replay dieses Spiels.',
   },
+  training: {
+    title: 'Ranglistentraining',
+    about: 'Ein Spiel gegen den Computer nach den Regeln einer Ranglistenpartie, ohne Punkte.',
+    opponent: 'Gegner',
+    drawnNation: 'Zufällige Nation',
+    places: 'Plätze auf der Karte',
+    placesDrawn: 'beim Start ausgelost',
+    countdown: 'Countdown',
+    countdownWhen: '{seconds} s, beim Start und nach einer Pause',
+    pausesFree: 'unbegrenzt',
+    paused: 'Befehle gibst du, sobald das Spiel läuft. Vorher kommt ein kurzer Countdown.',
+    fixedSpeed: 'Das Tempo des Ranglistentrainings ändert sich nicht',
+  },
 } as const;

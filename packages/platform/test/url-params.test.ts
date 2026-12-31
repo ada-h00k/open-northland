@@ -7,3 +7,9 @@ it('carries the player settings to the menu, and no world, seat, way back to the
   );
   expect(menuSearch(current)).toBe('?lang=pol&speed=3');
 });
+
+it('leaves the speed and rules of a training match behind with it', () => {
+  const training =
+    'map=twierdza&duel=on&lang=pol&speed=3&fog=classic-fow&progression=on&needs=on&weathermode=map';
+  expect(menuSearch(new URLSearchParams(training))).toBe('?lang=pol');
+});
