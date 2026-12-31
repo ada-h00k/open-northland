@@ -66,17 +66,19 @@ export function believedFighterPoints(
 }
 
 /** The living fighters of all its enemies `seat` remembers ({@link believedFighterStrength}), and how many of them
- *  fight at range by the share it saw in each army. */
-export function believedArchers(
+ *  fight at range by the share it saw in each army; of the enemies `counts` accepts alone when given. */
+export function believedEnemyArmy(
   world: World,
   seat: number,
   tick: number,
+  counts: (enemy: number) => boolean = () => true,
 ): { readonly men: number; readonly archers: number } {
   let men = 0;
   let archers = 0;
   for (const forces of intelOf(world, seat)?.forces ?? []) {
     if (diplomacyStance(world, seat, forces.player) !== 'enemy' || isPlayerDead(world, forces.player))
       continue;
+    if (!counts(forces.player)) continue;
     const standing = standingForces(world, seat, forces, tick).men;
     men += standing;
     archers += Math.floor((standing * forces.peakArchers) / Math.max(1, forces.peak));

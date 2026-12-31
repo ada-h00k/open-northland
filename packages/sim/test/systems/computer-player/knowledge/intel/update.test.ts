@@ -22,7 +22,7 @@ import { anchorNodeOf } from '../../../../../src/systems/ai-shared/node-geometry
 import { ownedBuildings, ownedSettlers } from '../../../../../src/systems/ai-shared/seat-roster.js';
 import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
 import {
-  believedArchers,
+  believedEnemyArmy,
   believedEnemyBuildings,
   believedFighterStrength,
   intelDue,
@@ -246,7 +246,7 @@ describe('computer seat intel', () => {
     spawnFighters(sim, OTHER, 1, OTHER_LATER, BOWMAN);
     const seen = intelTick(sim.tick);
     observeAt(sim, seen);
-    expect(believedArchers(sim.world, SEAT, seen)).toEqual({ men: FIGHTERS + 1, archers: 1 });
+    expect(believedEnemyArmy(sim.world, SEAT, seen)).toEqual({ men: FIGHTERS + 1, archers: 1 });
   });
 
   it('takes the men its own soldiers killed off the army it remembers, and no other dead', () => {

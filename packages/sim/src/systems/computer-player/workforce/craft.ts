@@ -29,7 +29,7 @@ import type { ComputerProfile } from '../difficulty.js';
 import { type GamePhase, gamePhase } from '../game-phase.js';
 import { seatClothSource, seatLivesOffHuts, seatNation } from '../herd.js';
 import { type JoineryRole, joineryRoles } from '../joinery-role.js';
-import { believedArchers } from '../knowledge/intel/index.js';
+import { believedEnemyArmy } from '../knowledge/intel/index.js';
 import { BARRACKS_LEAD_TICKS } from '../military/deadline.js';
 import { bareSoldiersOf } from '../military/fit.js';
 import { seatNeedsShips } from '../sea-route.js';
@@ -689,7 +689,7 @@ const ARCHER_ARMY_MEN = 10;
 
 /** Whether the enemies `player`'s seat remembers are mostly archers. */
 function facesArchers(world: World, ctx: SystemContext, player: number): boolean {
-  const { men, archers } = believedArchers(world, player, ctx.tick);
+  const { men, archers } = believedEnemyArmy(world, player, ctx.tick);
   return archers >= ARCHER_ARMY_MEN && archers * 100 >= men * ARCHER_ARMY_PCT;
 }
 

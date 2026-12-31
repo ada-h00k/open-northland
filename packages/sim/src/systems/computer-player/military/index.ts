@@ -27,6 +27,7 @@ import { riteOrders } from './rites.js';
 import { siegeCrewOrders } from './siege-crew.js';
 import { stormCallOrders } from './storm-call.js';
 import { strayRecallOrders, straysOf } from './strays.js';
+import { givesUp, SURRENDER_LOOK_EVERY_DECISIONS } from './surrender.js';
 import { catapultAimOrders } from './tactics/catapult-aim.js';
 import { fallBack } from './tactics/index.js';
 import { standGroundOf } from './temple-station.js';
@@ -80,6 +81,8 @@ export { crewedCatapults, PARK_RING_MAX_NODES } from './siege-crew.js';
 function runMilitary(world: World, ctx: SystemContext, player: number): readonly PlayerCommand[] {
   const terrain = ctx.terrain;
   if (terrain === undefined) return []; // mapless sim: no ground to march over
+  if (moduleBeatDue(ctx.tick, player, SURRENDER_LOOK_EVERY_DECISIONS) && givesUp(world, ctx, player))
+    return [{ kind: 'surrender', player }];
   if (!moduleBeatDue(ctx.tick, player, computerProfileOf(world, player).army.ordersEveryDecisions)) return [];
   const owned = homeBuildings(world, ctx, player);
   const {
