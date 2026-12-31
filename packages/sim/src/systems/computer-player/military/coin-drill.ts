@@ -1,6 +1,12 @@
 import type { ContentSet } from '@open-northland/data';
 import { computerModuleRuns } from '../../../components/ai/control.js';
-import { Building, type SettlerIdentity, storePriorityGoods } from '../../../components/index.js';
+import {
+  Building,
+  type SettlerIdentity,
+  Stockpile,
+  seatGraceOf,
+  storePriorityGoods,
+} from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
@@ -57,6 +63,11 @@ function courseCoins(content: ContentSet, soldier: SettlerIdentity): number {
   return Math.ceil(coinDrillLimitOf(content, soldier.tribe) / points) * coinDrillCoinsOf(clip);
 }
 
+/** The coins a barracks keeps at hand while the seat's priests burn them too (authored), two men's course of the
+ *  nation that drills furthest: its porters else bring every coin struck to a shelf the drill may not touch for half an
+ *  hour, its men standing too far off, while the temple goes without (observed). */
+export const SHARED_DRILL_COINS = 6;
+
 /** The course coins ({@link courseCoins}) of `player`'s home soldiers who may still coin-drill
  *  ({@link soldierMayCoinDrill}). Work scales with the seat's settlers, as the census's does. */
 function seatCourseCoins(world: World, ctx: SystemContext, player: number): number {
@@ -87,7 +98,8 @@ export function coinDrillPorters(world: World, ctx: SystemContext, player: numbe
 
 /**
  * The store-priority commands keeping coin a priority good at each finished barracks among `owned` while
- * the seat posts drill porters ({@link coinDrillPorters}), and taking the mark off while it posts none, so
+ * the seat posts drill porters ({@link coinDrillPorters}), and taking the mark off while it posts none, or
+ * while the shelf of a seat that gathers grace holds {@link SHARED_DRILL_COINS}, so
  * no coin is pulled there for nothing. A mark already in the wanted state is never sent again.
  */
 export function coinPriorityOrders(
@@ -98,13 +110,16 @@ export function coinPriorityOrders(
 ): PlayerCommand[] {
   const coin = drillCoinGood(ctx.content);
   if (coin === undefined) return [];
-  const wanted = coinDrillPorters(world, ctx, player) > 0;
+  const drills = coinDrillPorters(world, ctx, player) > 0;
+  const shares = seatGraceOf(world, player) !== undefined;
   const commands: PlayerCommand[] = [];
   for (let i = 0; i < owned.length; i++) {
     const barracks = owned[i] as Entity;
     if (!isBarracks(world, ctx, barracks)) continue;
     if (!keepsStorePriority(ctx.content, world.get(barracks, Building).buildingType)) continue;
     if (stockCapacity(world, ctx, barracks, coin) <= 0) continue;
+    const shelf = world.tryGet(barracks, Stockpile)?.amounts.get(coin) ?? 0;
+    const wanted = drills && !(shares && shelf >= SHARED_DRILL_COINS);
     if (storePriorityGoods(world, barracks).includes(coin) === wanted) continue;
     commands.push({ kind: 'setStorePriority', building: barracks, goodType: coin, priority: wanted });
   }

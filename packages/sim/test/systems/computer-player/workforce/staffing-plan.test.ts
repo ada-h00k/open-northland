@@ -11,6 +11,7 @@ import { SeatSupply } from '../../../../src/systems/computer-player/workforce/su
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
+import { COIN_SHELF, RITE_OIL, RITES } from '../../../fixtures/content/rites.js';
 import {
   aiSim,
   ctxOf,
@@ -134,7 +135,42 @@ function farmerPlan(nation: string, millStands: boolean, farmers = 1, foodShort 
   return buildingStaffing(sim.world, ctx, seat, farm, type, { operators: farmers, carriers: 0 });
 }
 
+/** The plan of a temple with its first priest, of a nation with rites or without. */
+function templePlan(held: boolean) {
+  const base = aiContent();
+  const stock = [RITE_OIL, RITES.goodType].map((goodType) => ({
+    goodType,
+    capacity: COIN_SHELF,
+    input: true,
+  }));
+  const content = parseContentSet({
+    ...base,
+    buildings: base.buildings.map((b) =>
+      b.typeId === FARM_TYPE ? { ...b, id: 'work_temple', prayerSite: 'temple' as const, stock } : b,
+    ),
+    tribes: base.tribes.map((t) => (held && t.typeId === VIKING ? { ...t, templeRites: RITES } : t)),
+  });
+  const sim = aiSim(1, content);
+  placeHq(sim);
+  const place = placing(content, FARM_TYPE, VIKING);
+  sim.enqueueSetup({ kind: 'placeBuilding', ...place, x: 40, y: HQ_Y, owner: SEAT });
+  sim.step();
+  const ctx = { ...ctxOf(sim), content };
+  const owned = ownedBuildings(sim.world, SEAT);
+  const supply = SeatSupply.of(sim.world, ctx, SEAT, owned, DEFAULT_BUILD_ORDER);
+  const seat = { player: SEAT, owned, supply, profile: AI_PROFILES.hard };
+  const type = contentIndex(content).buildings.get(FARM_TYPE);
+  if (type === undefined) throw new Error('setup: no temple type');
+  const temple = entityOfBuilding(sim, FARM_TYPE);
+  return buildingStaffing(sim.world, ctx, seat, temple, type, { operators: 1, carriers: 0 });
+}
+
 describe('buildingStaffing', () => {
+  it('posts a porter at a temple whose priests burn a good for rites before any spare man', () => {
+    expect(templePlan(true)?.carrierMin).toBe(1);
+    expect(templePlan(false)?.carrierMin).toBe(0);
+  });
+
   it('makes the second farmer a first post once the mill stands, on a nation with food hands first', () => {
     expect(farmerPlan('byzantine', true)?.operatorMin).toBe(2);
     expect(farmerPlan('byzantine', false)?.operatorMin).toBe(1);

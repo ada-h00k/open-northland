@@ -11,7 +11,7 @@ import {
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
 import { farmWorkGood } from '../../economy/fields.js';
-import { isBarracksType } from '../../readviews/index.js';
+import { isBarracksType, templeRitesOf } from '../../readviews/index.js';
 import { seatArchetype, seatDressesFromHerd, seatNationPlay } from '../build-order/order/seat-order.js';
 import { breadChainSupplier } from '../build-order/steps/food-first.js';
 import type { ComputerProfile } from '../difficulty.js';
@@ -177,7 +177,8 @@ export function buildingStaffing(
   if (
     suppliesShort(ctx, seat, type, holdsCarrier) ||
     discoveryPending(world, ctx, seat.player, authored?.porterUntil) ||
-    master
+    master ||
+    burnsForRites(world, ctx, building)
   ) {
     plan = {
       ...plan,
@@ -201,6 +202,13 @@ export function buildingStaffing(
     plan = withoutCarriers(capOperators(plan, 0));
   if (held.operators === 0 && hasCraftPost(ctx, type)) plan = withoutCarriers(plan);
   return plan;
+}
+
+/** Whether the priests of `building` burn a good for their nation's rites. Without a porter the one priest a young
+ *  temple has fetches each unit himself between two blessings: ten to twenty coins lay at the mint and in the barracks
+ *  while the seat had grace for no rite (observed). */
+function burnsForRites(world: World, ctx: SystemContext, building: Entity): boolean {
+  return templeRitesOf(ctx.content, world.get(building, Building)) !== undefined;
 }
 
 /** Whether `type` is the grain farm of a seat putting its hands on food first (`foodHandsFirst`) whose mill

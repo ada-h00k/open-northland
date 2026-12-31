@@ -9,6 +9,7 @@ import {
   Position,
   SettlerProgress,
   Stockpile,
+  setSeatGrace,
 } from '../../../../src/components/index.js';
 import type { PlayerCommand } from '../../../../src/core/commands/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
@@ -19,6 +20,7 @@ import {
   coinDrillPorters,
   coinPriorityOrders,
   SECOND_DRILL_PORTER_DRILLERS,
+  SHARED_DRILL_COINS,
   THIRD_DRILL_PORTER_DRILLERS,
 } from '../../../../src/systems/computer-player/military/coin-drill.js';
 import { COIN_DRILL_LIMIT } from '../../../../src/systems/progression/coin-drill.js';
@@ -205,6 +207,19 @@ describe('the computer seat coin drill', () => {
       .mut(man, SettlerProgress)
       .experience.set(FIGHT_EXPERIENCE_TYPE.PERSONAL, fightUnitsOfPoints(COIN_DRILL_LIMIT));
     expect(orders()).toEqual([{ ...mark, priority: false }]);
+  });
+
+  it('takes no more coins than a few to a barracks while the temple burns them too', () => {
+    const sim = seatSim();
+    const barracks = barracksAt(sim, SHARED_DRILL_COINS);
+    swordsmen(sim, 1);
+    const orders = () => coinPriorityOrders(sim.world, ctxOf(sim), SEAT, ownedBuildings(sim.world, SEAT));
+    const mark = { kind: 'setStorePriority', building: barracks, goodType: COIN_GOOD, priority: true };
+    expect(orders()).toEqual([mark]);
+    setSeatGrace(sim.world, { player: SEAT, amount: 0, costs: { divineCare: 1, goldenAge: 1 } });
+    expect(orders()).toEqual([]);
+    sim.world.mut(barracks, Stockpile).amounts.set(COIN_GOOD, SHARED_DRILL_COINS - 1);
+    expect(orders()).toEqual([mark]);
   });
 
   it('sends the idle soldiers near the barracks nearest first, then by id, one per free coin', () => {
