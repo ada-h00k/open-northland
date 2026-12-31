@@ -356,7 +356,7 @@ export const plGame = {
         delay: 'O ile kroków później wykonuje się rozkaz; wynika z pingu i jego wahań',
         cost: 'Ile budżetu jednego kroku przy obecnym tempie zużywa ta maszyna; ponad 100% znaczy, że nie nadąża',
         behind: 'O ile sekund gracz jest za zegarem pokoju',
-        vote: 'Głosowanie otwiera się po minucie wstrzymania gry; wyrzuca ponad połowa pozostałych połączonych graczy',
+        vote: 'Z gry wyrzuca ponad połowa grających; gdy gra czeka na gracza od minuty, wystarczy ponad połowa pozostałych połączonych',
         requested: 'Tempo wybrane w pokoju',
         running: 'Tempo, w jakim naprawdę idzie zegar pokoju; niższe od ustawionego, gdy ktoś spowalnia grę',
         history:
@@ -382,6 +382,14 @@ export const plGame = {
       kickTitle: 'Głosuj za wyrzuceniem gracza {nick}',
       withdraw: 'Cofnij głos {yes}/{needed}',
       withdrawTitle: 'Cofnij głos za wyrzuceniem gracza {nick}',
+      /** The vote on a player who is there, asked of everybody at once. */
+      ballot: {
+        title: 'Wyrzucić z gry gracza {nick}?',
+        self: 'Gracze głosują nad wyrzuceniem cię z gry',
+        tally: 'Głosy za: {yes} z {needed} potrzebnych',
+        yes: 'Wyrzuć',
+        no: 'Nie',
+      },
       clock: 'Zegar',
       responsiveness: {
         title: 'Reakcja na rozkazy',
@@ -3426,6 +3434,8 @@ export const plGame = {
     memberReturned: '{nick} wraca',
     memberLeft: '{nick} wychodzi',
     surrendered: '{nick} poddaje się',
+    kickVoteOpened: '{by} chce wyrzucić z gry gracza {nick}, trwa głosowanie',
+    kickVoteClosed: 'Za mało głosów, gracz {nick} zostaje w grze',
     desync: 'Rozjazd od kroku {tick}, czekamy na migawkę (wzorzec: {nick})',
     desyncTip:
       'Od kroku {tick} ten świat nie zgadza się z resztą pokoju. Czeka na migawkę świata wzorcowego (gracz: {nick}), z której się odbuduje; gra przeładuje się, gdy dotrze.',

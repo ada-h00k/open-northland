@@ -359,7 +359,7 @@ export const itGame = {
         delay: 'Quanti tick dopo viene eseguito un ordine; segue il ping e quanto varia',
         cost: 'Quanta parte del budget di un tick, al ritmo attuale, usa questo computer; oltre il 100% non riesce a stare al passo',
         behind: "Di quanti secondi il giocatore è indietro rispetto all'orologio della stanza",
-        vote: 'Il voto si apre dopo un minuto di partita bloccata; più della metà degli altri giocatori connessi espelle',
+        vote: 'Espelle più della metà di tutti i giocatori; se la partita aspetta un giocatore da un minuto, basta più della metà degli altri connessi',
         requested: 'Il ritmo scelto dalla stanza',
         running:
           "Il ritmo a cui va davvero l'orologio della stanza; inferiore a quello richiesto mentre qualcuno rallenta la partita",
@@ -386,6 +386,14 @@ export const itGame = {
       kickTitle: 'Vota per espellere {nick}',
       withdraw: 'Ritira {yes}/{needed}',
       withdrawTitle: 'Ritira il tuo voto per espellere {nick}',
+      /** The vote on a player who is there, asked of everybody at once. */
+      ballot: {
+        title: 'Espellere {nick} dalla partita?',
+        self: 'I giocatori votano se espellerti',
+        tally: 'Voti a favore: {yes} di {needed} necessari',
+        yes: 'Espelli',
+        no: 'No',
+      },
       clock: 'Orologio',
       responsiveness: {
         title: 'Reattività degli ordini',
@@ -3479,6 +3487,8 @@ export const itGame = {
     memberReturned: '{nick} è tornato',
     memberLeft: '{nick} è uscito',
     surrendered: '{nick} si è arreso',
+    kickVoteOpened: '{by} vuole espellere {nick} dalla partita, si vota',
+    kickVoteClosed: 'Voti insufficienti, {nick} resta in partita',
     desync: "Fuori sincronia dal tick {tick}, in attesa di un'istantanea (riferimento: {nick})",
     desyncTip:
       "Dal tick {tick} questo mondo non corrisponde più alla stanza. Attende un'istantanea del mondo di riferimento, conservato da {nick}, per ricostruirlo; la partita si ricarica quando arriva.",

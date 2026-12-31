@@ -46,6 +46,10 @@ export function mountNetHud(deps: NetHudDeps): NetHud {
   let previousResponsiveness = client.responsiveness;
   // The nicks a `kicked` line already saw off: its room view, which follows it, drops them silently.
   const farewelled = new Set<string>();
+  /** The seats whose players the room votes on although they are there, once the chat said so. */
+  const votedOn = new Set(
+    [...client.kickTallies.values()].flatMap(({ player, closesAt }) => (closesAt === null ? [] : [player])),
+  );
   // A frame's readers all run in one animation-frame callback; its microtasks run after them.
   let built: NetPanelModel | null = null;
   const forget = (): void => {
@@ -102,7 +106,19 @@ export function mountNetHud(deps: NetHudDeps): NetHud {
         case 'room':
           announceRoom(message.room);
           return;
+        case 'kickVote': {
+          const [by] = message.yes;
+          if (message.closesInMs === undefined || by === undefined || votedOn.has(message.player)) return;
+          votedOn.add(message.player);
+          announce(formatMessage(copy.kickVoteOpened, { by, nick: message.nick }), 'chat');
+          return;
+        }
+        case 'kickVoteClosed':
+          votedOn.delete(message.player);
+          announce(formatMessage(copy.kickVoteClosed, { nick: message.nick }));
+          return;
         case 'kicked':
+          votedOn.delete(message.player);
           farewelled.add(message.nick);
           announce(
             formatMessage(copy.departed[message.cause][message.mode], { nick: message.nick }),

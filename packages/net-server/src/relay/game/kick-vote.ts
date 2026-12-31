@@ -1,13 +1,28 @@
-import { kickVotesNeeded, type RelayReason, type ServerMessage } from '@open-northland/net-protocol';
+import {
+  type ClientMessage,
+  kickVotesNeeded,
+  type RelayReason,
+  type ServerMessage,
+} from '@open-northland/net-protocol';
 import type { Member } from '../member.js';
 import type { Waiting } from './waiting.js';
 
 const MS_PER_SECOND = 1000;
 
+export type KickMessage = Extract<ClientMessage, { kind: 'kick' }>;
 export type KickTally = Extract<ServerMessage, { kind: 'kickVote' }>;
 
+/** Whom a vote that came to nothing was on. */
+export interface EndedVote {
+  readonly player: number;
+  readonly nick: string;
+}
+
 export type KickOutcome =
-  { readonly refused: RelayReason } | { readonly tally: KickTally; readonly kicked: Member | null };
+  | { readonly refused: RelayReason }
+  /** The last yes was withdrawn. */
+  | { readonly ended: EndedVote }
+  | { readonly tally: KickTally; readonly kicked: Member | null };
 
 /** A vote that passed: the member it removes and the seat it held. */
 export interface PassedKick {

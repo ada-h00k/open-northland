@@ -74,6 +74,8 @@ export type RelayReason =
   | { readonly code: 'voteSelf' }
   | { readonly code: 'notWaitedFor'; readonly nick: string }
   | { readonly code: 'voteNotOpen'; readonly seconds: number }
+  /** The sender opened a vote on a player who is there a moment ago. */
+  | { readonly code: 'voteTooSoon'; readonly seconds: number }
   | { readonly code: 'noVoteToWithdraw'; readonly nick: string }
   | { readonly code: 'snapshotUnsynced' }
   | { readonly code: 'noSnapshot' }

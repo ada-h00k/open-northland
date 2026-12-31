@@ -82,6 +82,7 @@ export const itNetworkRelay = {
     voteSelf: 'non puoi votare per espellere te stesso',
     notWaitedFor: 'la partita non sta aspettando {nick}',
     voteNotOpen: 'la votazione si apre tra {seconds} s',
+    voteTooSoon: 'puoi avviare un altro voto tra {seconds} s',
     noVoteToWithdraw: 'non hai un voto per espellere {nick} da ritirare',
     snapshotUnsynced: "solo un mondo sincronizzato può condividere un'istantanea",
     noSnapshot: "il server non ha ancora un'istantanea",

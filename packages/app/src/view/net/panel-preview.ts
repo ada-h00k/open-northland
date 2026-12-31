@@ -225,6 +225,8 @@ function previewPlayers(
     const seat = SEATS[nick]?.seat ?? null;
     const voted = seat !== null && cast.has(seat);
     return {
+      expels: false,
+      closesInSeconds: null,
       voteInSeconds,
       yes: seat === null ? 0 : OTHERS_YES + (voted ? 1 : 0),
       needed: VOTES_NEEDED,

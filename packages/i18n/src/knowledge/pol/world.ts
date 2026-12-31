@@ -64,6 +64,7 @@ export const WORLD: ArticleGroup = {
             'Wynik zapada raz i na stałe. Kto wygrał, nie przegra, nawet gdy potem straci ludzi.',
             'Wygrana jednego gracza nie kończy gry pozostałym, chyba że to gra rankingowa: [[article:ranked|Gry rankingowe]].',
             'W grze sieciowej możesz poddać się z menu gry. Twoje plemię przegrywa tak, jakby zginął jego ostatni mężczyzna, a ty oglądasz dalszą grę. Gra rankingowa kończy się wtedy od razu.',
+            'W grze sieciowej od trzech osób ponad połowa wszystkich grających może wyrzucić gracza głosowaniem w oknie "Sieć". Nie dotyczy to gier rankingowych.',
             'Na mapie wieloosobowej możesz też poddać się w grze z komputerem. Gra pokazuje wtedy podsumowanie z punktami wszystkich graczy i nie odkrywa mapy.',
           ],
         },

@@ -58,6 +58,12 @@ export function asBoolean(value: unknown, at: string): boolean {
   return value;
 }
 
+/** Whether an optional field that is only ever `true` is there. */
+export function isFlagged(value: unknown, at: string): boolean {
+  if (value !== undefined && value !== true) throw new Error(`${at}: expected true or nothing`);
+  return value === true;
+}
+
 export function asString(value: unknown, at: string, maxLength: number): string {
   if (typeof value !== 'string') throw new Error(`${at}: expected a string, got ${typeName(value)}`);
   if (value.length > maxLength) throw new Error(`${at}: longer than ${maxLength} characters`);

@@ -352,7 +352,7 @@ export const chsGame = {
         delay: '命令延后多少逻辑帧执行；取决于 Ping 值及其波动',
         cost: '按当前速度，这台机器占用单个逻辑帧预算的比例；超过 100% 即无法跟上',
         behind: '该玩家落后房间时钟的秒数',
-        vote: '游戏挂起满一分钟后开放投票；其他在线玩家中超过半数同意即可踢出',
+        vote: '全体玩家中超过半数同意即可踢出；游戏等待某位玩家满一分钟后，其他在线玩家中超过半数同意即可',
         requested: '房间选定的速度',
         running: '房间时钟的实际运行速度；有人拖慢游戏时会低于设定速度',
         history: '过去两分钟内房间时钟（实线）与你自己世界（虚线）的速度',
@@ -377,6 +377,14 @@ export const chsGame = {
       kickTitle: '投票踢出 {nick}',
       withdraw: '撤回 {yes}/{needed}',
       withdrawTitle: '撤回踢出 {nick} 的投票',
+      /** The vote on a player who is there, asked of everybody at once. */
+      ballot: {
+        title: '将 {nick} 踢出游戏？',
+        self: '玩家正在投票是否将你踢出',
+        tally: '赞成票：{yes}，需要 {needed}',
+        yes: '踢出',
+        no: '不',
+      },
       clock: '时钟',
       responsiveness: {
         title: '命令响应',
@@ -3300,6 +3308,8 @@ export const chsGame = {
     memberReturned: '{nick} 回来了',
     memberLeft: '{nick} 离开了',
     surrendered: '{nick} 投降了',
+    kickVoteOpened: '{by} 想将 {nick} 踢出游戏，投票进行中',
+    kickVoteClosed: '票数不足，{nick} 留在游戏中',
     desync: '自逻辑帧 {tick} 起不同步，正在等待快照（参照：{nick}）',
     desyncTip:
       '从逻辑帧 {tick} 起，这个世界与房间不再一致。它正在等待由 {nick} 保存的参照世界快照，以便据此重建；快照送达后游戏将重新载入。',

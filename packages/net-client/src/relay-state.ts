@@ -176,6 +176,7 @@ export class RelayState {
       case 'frame':
       case 'mapRequest':
       case 'kickVote':
+      case 'kickVoteClosed':
       case 'kicked':
       case 'ended':
       case 'error':

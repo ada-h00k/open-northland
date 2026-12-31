@@ -3,7 +3,7 @@ import type { Deliver, Member, Refusal } from '../member.js';
 import type { RelayLog } from '../relay-log.js';
 import type { CachedSnapshot } from '../snapshots/catch-up.js';
 import type { RoomClock } from '../timing/room-clock.js';
-import type { KickOutcome, PassedKick } from './kick-vote.js';
+import type { KickMessage, KickOutcome, PassedKick } from './kick-vote.js';
 import type { Waited } from './waiting.js';
 
 /** The tick and the full state hash a match ended on. */
@@ -69,7 +69,7 @@ export interface Referee {
   /** The member pauses the clock or ends a pause. */
   setPaused(member: Member, paused: boolean): Refusal;
   finish(member: Member, report: Extract<ClientMessage, { kind: 'finish' }>): Refusal;
-  kick(voter: Member, player: number, yes: boolean, now: number): KickOutcome;
+  kick(voter: Member, message: KickMessage, now: number): KickOutcome;
   /** Count the votes again after the members changed; a vote that passes now is the room's to carry out. */
   recountKickVotes(now: number): PassedKick | null;
 

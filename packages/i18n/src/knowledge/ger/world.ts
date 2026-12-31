@@ -72,6 +72,7 @@ export const WORLD: ArticleGroup = {
             'Das Ergebnis steht einmal und endgültig fest. Wer gewonnen hat, verliert nicht mehr, auch wenn er danach seine Leute verliert.',
             'Der Sieg eines Spielers beendet das Spiel für die anderen nicht, außer in einem Ranglistenspiel: [[article:ranked|Ranglistenspiele]].',
             'In einem Netzwerkspiel kannst du im Spielmenü aufgeben. Dein Stamm verliert, als wäre sein letzter Mann gestorben, und du schaust dem Rest des Spiels zu. Ein Ranglistenspiel ist damit sofort zu Ende.',
+            'In einem Netzwerkspiel ab drei Spielern kann mehr als die Hälfte aller Spieler einen von ihnen im Fenster "Netzwerk" per Abstimmung ausschließen. In Ranglistenspielen gibt es das nicht.',
             'Auf einer Mehrspielerkarte kannst du auch in einem Spiel gegen den Computer aufgeben. Dann erscheint die Zusammenfassung mit den Punkten aller Spieler, und die Karte wird nicht aufgedeckt.',
           ],
         },

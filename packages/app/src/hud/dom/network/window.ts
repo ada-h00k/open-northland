@@ -96,6 +96,8 @@ interface PlayerView {
   seat: number | null;
   /** What a click on `kick` sends: a yes while `open`, the withdrawal while `cast`. */
   ballot: NetBallot | null;
+  /** The vote is on a player who is there. */
+  expels: boolean;
 }
 
 const cell = (className: string): HTMLElement => element('span', className);
@@ -348,11 +350,12 @@ export function createNetworkWindow(deps: NetworkWindowDeps): NetworkWindow {
       kick,
       seat: null,
       ballot: null,
+      expels: false,
     };
     kick.addEventListener('click', () => {
       if (view.seat === null || view.ballot === null) return;
       deps.cue('confirm');
-      deps.source.kick(view.seat, view.ballot === 'open');
+      deps.source.kick(view.seat, view.ballot === 'open', view.expels);
     });
     const voteNote = element('span', 'on-net-vote__note');
     setTip(voteNote, tipsCopy.vote);
@@ -388,6 +391,7 @@ export function createNetworkWindow(deps: NetworkWindowDeps): NetworkWindow {
     const vote = player.vote;
     const ballot = player.seat === null ? null : (vote?.ballot ?? null);
     view.ballot = ballot;
+    view.expels = vote?.expels === true;
     setHidden(view.kick, ballot === null);
     const note = view.vote.lastElementChild;
     if (note instanceof HTMLElement) {

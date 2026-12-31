@@ -7,7 +7,16 @@ import {
 } from '../limits.js';
 import type { ClientMessage, ClientMessageKind } from '../messages.js';
 import { ROOM_MAP_FIELDS } from '../settings.js';
-import { asBoolean, asCount, asOneOf, asPositiveNumber, asRecord, asString, keysOf } from '../untrusted.js';
+import {
+  asBoolean,
+  asCount,
+  asOneOf,
+  asPositiveNumber,
+  asRecord,
+  asString,
+  isFlagged,
+  keysOf,
+} from '../untrusted.js';
 import { fingerprint, parseCompatibility } from './compatibility.js';
 import {
   parseChosenNations,
@@ -248,6 +257,7 @@ export function parseClientMessage(value: unknown): ClientMessage {
         kind,
         player: parseSeatIndex(raw.player, 'kick.player'),
         yes: asBoolean(raw.yes, 'kick.yes'),
+        ...(isFlagged(raw.expel, 'kick.expel') ? { expel: true } : {}),
       };
     case 'blob': {
       const type = asOneOf(raw.type, BLOB_TYPES, 'blob.type');

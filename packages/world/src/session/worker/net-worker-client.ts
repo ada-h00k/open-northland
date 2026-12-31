@@ -26,7 +26,12 @@ import type { CommandEnvelope } from '@open-northland/sim';
 import type { RelayFacts, ToNetWorker } from './net-protocol.js';
 
 /** The relay's last tally of the vote to kick a seat. */
-export type KickTally = Extract<ServerMessage, { kind: 'kickVote' }>;
+export interface KickTally
+  extends Pick<Extract<ServerMessage, { kind: 'kickVote' }>, 'player' | 'nick' | 'yes' | 'needed'> {
+  /** When a vote on a player who is there closes, on the mirror's clock; null for a vote on one
+   *  the room waits for. */
+  readonly closesAt: number | null;
+}
 
 const NO_FACTS: RelayFacts = {
   tick: null,
@@ -49,29 +54,49 @@ const NO_FACTS: RelayFacts = {
 export class RelayClientMirror implements RelayClientView {
   private readonly state: RelayState;
   private facts: RelayFacts = NO_FACTS;
-  /** By seat, while its member is waited for. Kept here rather than in a HUD, which a world rebuild
-   *  replaces: the relay replays the open tallies once to a member whose world loaded, maybe before the
-   *  new HUD mounts, and otherwise sends a tally only when it moves. */
+  /** By seat, while its member is waited for or the vote on a member who is there is open. Kept here rather than
+   *  in a HUD, which a world rebuild replaces: the relay replays the open tallies once to a member whose world
+   *  loaded, maybe before the new HUD mounts, and otherwise sends a tally only when it moves. */
   private readonly tallies = new Map<number, KickTally>();
 
   constructor(
     nick: string,
     private readonly post: (message: ToNetWorker<never>) => void,
+    /** Monotonic milliseconds. */
+    private readonly now: () => number = () => performance.now(),
   ) {
-    this.state = new RelayState(nick);
+    this.state = new RelayState(nick, now);
   }
 
   /** A relay message the worker's client acted on. */
   apply(message: ServerMessage): void {
     this.state.apply(message);
-    if (message.kind === 'kickVote') this.tallies.set(message.player, message);
-    else if (message.kind === 'waiting' || message.kind === 'left') {
-      const waited = new Set(this.state.waitingFor.map((member) => member.nick));
-      const seats = new Set(
-        this.state.room?.members.flatMap((member) => (waited.has(member.nick) ? (member.seat ?? []) : [])),
-      );
-      for (const seat of this.tallies.keys()) if (!seats.has(seat)) this.tallies.delete(seat);
+    switch (message.kind) {
+      case 'kickVote': {
+        const { player, nick, yes, needed, closesInMs } = message;
+        const closesAt = closesInMs === undefined ? null : this.now() + closesInMs;
+        this.tallies.set(player, { player, nick, yes, needed, closesAt });
+        break;
+      }
+      case 'kickVoteClosed':
+        this.tallies.delete(message.player);
+        break;
+      case 'waiting':
+      case 'room':
+      case 'left':
+        this.dropTallies();
+        break;
+      default:
+        break;
     }
+  }
+
+  /** Drop the tallies on members who are out of their seat, or whom the room waits for no longer. */
+  private dropTallies(): void {
+    const waited = new Set(this.state.waitingFor.map((member) => member.nick));
+    const seated = new Map(this.state.room?.members.map(({ seat, nick }) => [seat, nick]));
+    for (const [seat, { nick, closesAt }] of this.tallies)
+      if (seated.get(seat) !== nick || (closesAt === null && !waited.has(nick))) this.tallies.delete(seat);
   }
 
   follow(facts: RelayFacts): void {
@@ -135,7 +160,7 @@ export class RelayClientMirror implements RelayClientView {
   get waitingFor(): readonly WaitedMember[] {
     return this.state.waitingFor;
   }
-  /** The open votes to kick a waited member, by seat. */
+  /** The open votes to kick a member, by seat. */
   get kickTallies(): ReadonlyMap<number, KickTally> {
     return this.tallies;
   }

@@ -1,6 +1,6 @@
 # Network protocol
 
-The wire contract between a game client and the relay server, version `PROTOCOL_VERSION = 105` in
+The wire contract between a game client and the relay server, version `PROTOCOL_VERSION = 107` in
 `packages/net-protocol`. A change one side of the current version could not honour (a message shape, or
 the value set of a validated field such as the fog mode ids) bumps the version; the relay refuses a
 `hello` that names another.
@@ -723,6 +723,9 @@ the others decide whether to wait for it or vote it out.
 
 ## Kick votes
 
+There are two votes: one on a member the room waits for, below, and one on
+[a player who is there](#a-player-who-is-there).
+
 Once a member's countdown has passed, any other member sends `kick { player, yes: true }` for its seat; a
 repeat counts once. `kick { player, yes: false }` withdraws the sender's yes, refused with
 `noVoteToWithdraw` when it has none. Each yes and withdrawal is broadcast as
@@ -770,6 +773,26 @@ When the yeses reach `needed`:
 
 `cause` is `vote`, `loadingTimedOut` for a boot that stalled before the clock ran, or `left` for a member
 that left the started game itself.
+
+### A player who is there
+
+The players can also put out one who ruins the game for them. `kick { player, yes: true, expel: true }` opens a
+vote on that seat, or adds a yes to the open one, and `yes: false` withdraws it. `expel` tells it from a yes to an
+absence that crossed the player's return, which opens nothing.
+
+- `needed` is a strict majority of all the seated players, the target and the disconnected included,
+  `floor(players / 2) + 1` (`expulsionVotesNeeded`): 2 of 3, 3 of 4, 3 of 5, 4 of 6. The target's seat stands as
+  a no, so one of two equal teams never reaches it alone and a game of two has no such vote (`canExpel`,
+  `notWaitedFor`). The relay knows no alliances: the larger of two unequal teams can reach it.
+- The first yes opens the vote for `EXPULSION_VOTE_MS`. `kickVote` carries `closesInMs`, and its first `yes` is
+  whoever opened it. A vote that ends without passing (its time, its last yes withdrawn, too few players left) is
+  announced as `kickVoteClosed { player, nick }`.
+- Whoever opened one opens another only `EXPULSION_REST_MS` later (`voteTooSoon`), unless it passed.
+- None opens before the clock runs or on a member the room waits for: `expel` is then read as a yes to the
+  absence. A vote already open goes on when its target drops, and ends once the target's countdown has run out,
+  where fewer yeses do.
+- A passed vote takes the seat as above, with the cause `vote`. A [ranked room](#what-a-ranked-room-refuses) has
+  neither vote.
 
 ## Manual save order capture
 
@@ -1234,7 +1257,7 @@ closes or the room ends). `RelayReason` holds each code's values.
 | `ack` | `gameNotStarted`, `notLoaded`, `ackOutOfOrder`, `tickNotEmitted` |
 | `command` | `envelopeTooLarge`, `gameNotStarted`, `noWorldYet`, `seatRequired`, `commandBudget`; a non-player origin is `malformed` |
 | `clock` | `gameNotStarted`, `seatRequired` |
-| `kick` | `gameNotStarted`, `seatRequired`, `seatEmpty`, `voteSelf`, `notWaitedFor`, `voteNotOpen`, `noVoteToWithdraw` |
+| `kick` | `gameNotStarted`, `seatRequired`, `seatEmpty`, `voteSelf`, `notWaitedFor`, `voteNotOpen`, `voteTooSoon`, `noVoteToWithdraw` |
 | `saveOrders` | `gameNotStarted`, `saveUnsynced`, `saveOtherWorld`, `saveBeforeStart`, `saveUnacknowledged`, `saveExpired`, `saveTooLarge`, `retryTooSoon` |
 | `finish` | `gameNotStarted`, `notLoaded`, `resultTickUnacknowledged`, `resultAlreadyReported` |
 | room ended (`error`, `left`) | `historyBytes`, `historyAge`, `loadingTimedOut`, `leftBeforeStart`, `resultDisagreement`, `matchRoomClosed`, `relayFault` |
@@ -1271,6 +1294,7 @@ Each value verified against its constant; the owning package is in brackets.
 | `SILENT_AFTER_MS` [server] | 4 s | Nothing heard before a member is `silent`. |
 | `LOAD_VIEW_INTERVAL_MS`, `LOADING_STALL_MS` [server] | 1 s, 2 min | Views for moved figures alone; unmoved boot before the clock runs. |
 | `KICK_COUNTDOWN_MS`, `WAIT_FORGIVENESS` [server] | 60 s, 0.1 | Waited time before a vote opens, and the most a member owes; waited ms forgiven per ms not waited for. |
+| `EXPULSION_VOTE_MS`, `EXPULSION_REST_MS` [server] | 60 s, 3 min | How long a vote on a player who is there takes yeses; least time between two votes one player opens. |
 | `INITIAL_INPUT_DELAY_TICKS`, `MAX_INPUT_DELAY_TICKS` [server] | 2, 12 | Input delay at the start, and its cap in ticks at any speed. |
 | `AUTO_INITIAL_BUFFER_TICKS`, `MAX_RESPONSIVENESS_BUFFER_TICKS` [protocol] | 2, 6 | Auto reserve before measurement, and its cap; manual reserves are 1, 2, 3. |
 | `LAG_BEHIND_MS`, `SLOW_GRACE_MS`, `SLOW_AT_ONCE_MS` [server] | 1 s, 4 s, 5 s | Backlog that lags; lag before slow; backlog slow at once (the sum of the two). |

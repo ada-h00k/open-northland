@@ -24,7 +24,7 @@ import { RoomClock } from '../timing/room-clock.js';
 import { CasualReferee } from './casual-referee.js';
 import { ClockLog } from './clock-log.js';
 import { Departures } from './departures.js';
-import type { KickOutcome, PassedKick } from './kick-vote.js';
+import type { KickMessage, KickOutcome, PassedKick } from './kick-vote.js';
 import type { LoadedWorld, Officiate, Referee } from './referee.js';
 import { SaveOrders } from './save-orders.js';
 import { SyncLedger, type Verdict } from './sync-ledger.js';
@@ -280,8 +280,8 @@ export class Game {
     this.broadcast(this.clockMessage(by));
   }
 
-  kick(voter: Member, player: number, yes: boolean, now: number): KickOutcome {
-    return this.referee.kick(voter, player, yes, now);
+  kick(voter: Member, message: KickMessage, now: number): KickOutcome {
+    return this.referee.kick(voter, message, now);
   }
 
   /** Count the kick votes again after a member dropped, returned or left; a vote that now passes is the

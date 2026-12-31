@@ -72,6 +72,7 @@ export const WORLD: ArticleGroup = {
             'The result is settled once and for good. A winner stays a winner even if he loses his people later.',
             "One player's victory doesn't end the game for the others, except in a ranked game: [[article:ranked|Ranked Games]].",
             'In a network game you can surrender from the game menu. Your tribe is defeated as if its last man had died, and you watch the rest of the game. A ranked game ends right then.',
+            'In a network game of three or more, more than half of all the players can vote one of them out in the "Network" window. Ranked games have no such vote.',
             'On a multiplayer map you can also surrender in a game against the computer. The game then shows the summary with the points of every player and does not reveal the map.',
           ],
         },

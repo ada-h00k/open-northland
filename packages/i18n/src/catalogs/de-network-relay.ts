@@ -85,6 +85,7 @@ export const deNetworkRelay = {
     voteSelf: 'du kannst nicht für deinen eigenen Ausschluss stimmen',
     notWaitedFor: 'das Spiel wartet nicht auf {nick}',
     voteNotOpen: 'die Abstimmung beginnt in {seconds} s',
+    voteTooSoon: 'die nächste Abstimmung kannst du in {seconds} s beginnen',
     noVoteToWithdraw:
       'du kannst keine Stimme zum Ausschluss von {nick} zurückziehen, da du keine abgegeben hast',
     snapshotUnsynced: 'nur eine synchronisierte Welt kann ein Zustandsabbild übermitteln',

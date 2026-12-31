@@ -76,6 +76,7 @@ export const WORLD: ArticleGroup = {
             'Il risultato si decide una volta per tutte. Chi ha vinto resta vincitore anche se poi perde la sua gente.',
             'La vittoria di un giocatore non chiude la partita per gli altri, tranne in una partita classificata: [[article:ranked|Partite classificate]].',
             'In una partita in rete puoi arrenderti dal menu di gioco. La tua tribù perde come se fosse morto il suo ultimo uomo, e osservi il resto della partita. Una partita classificata finisce invece subito.',
+            'In una partita in rete con almeno tre giocatori, più della metà di tutti può espellerne uno con un voto nella finestra "Rete". Nelle partite classificate non si vota.',
             'Su una mappa multiplayer puoi arrenderti anche in una partita contro il computer. Il gioco mostra allora il riepilogo con i punti di tutti i giocatori e non rivela la mappa.',
           ],
         },

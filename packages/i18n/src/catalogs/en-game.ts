@@ -359,7 +359,7 @@ export const enGame = {
         delay: 'How many ticks later an order runs; it follows the ping and how much it varies',
         cost: "How much of one tick's budget at the current pace this machine uses; over 100% it cannot keep up",
         behind: 'How many seconds the player trails the room clock',
-        vote: 'The vote opens after a minute of a held game; more than half of the other connected players kick',
+        vote: 'More than half of all the players kick; once the game has waited a minute for a player, more than half of the other connected ones do',
         requested: 'The pace the room picked',
         running:
           'The pace the room clock really runs at; below the requested one while someone slows the game',
@@ -385,6 +385,14 @@ export const enGame = {
       kickTitle: 'Vote to kick {nick}',
       withdraw: 'Withdraw {yes}/{needed}',
       withdrawTitle: 'Withdraw your vote to kick {nick}',
+      /** The vote on a player who is there, asked of everybody at once. */
+      ballot: {
+        title: 'Kick {nick} from the game?',
+        self: 'The players are voting on kicking you',
+        tally: 'Votes for it: {yes} of {needed} needed',
+        yes: 'Kick',
+        no: 'No',
+      },
       clock: 'Clock',
       responsiveness: {
         title: 'Order responsiveness',
@@ -3454,6 +3462,8 @@ export const enGame = {
     memberReturned: '{nick} is back',
     memberLeft: '{nick} left',
     surrendered: '{nick} surrendered',
+    kickVoteOpened: '{by} wants to kick {nick} from the game, the vote is on',
+    kickVoteClosed: 'Too few votes, {nick} stays in the game',
     desync: 'Out of sync since tick {tick}, waiting for a snapshot (reference: {nick})',
     desyncTip:
       'From tick {tick} this world no longer matches the room. It waits for a snapshot of the reference world, kept by {nick}, to rebuild from; the game reloads once it arrives.',

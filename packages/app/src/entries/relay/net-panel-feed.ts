@@ -2,8 +2,11 @@ import { playerSwatchHex } from '@open-northland/content/catalog/roster';
 import { messages, tribeName } from '@open-northland/i18n';
 import type { ClockState, RelayClientView } from '@open-northland/net-client';
 import {
+  canExpel,
+  expulsionVotesNeeded,
   kickVotesNeeded,
   MAX_CHAT_HISTORY_LINES,
+  type RoomMemberView,
   type RoomView,
   type ServerMessage,
   TICK_MS,
@@ -21,6 +24,7 @@ import type {
   NetPanelModel,
   NetPlayerRow,
   NetPlayerStatus,
+  NetPlayerVote,
   SpeedSample,
 } from '../../hud/network/model.js';
 import { seatColorOf } from '../../net/nick-color.js';
@@ -70,6 +74,8 @@ interface RelayRoomFacts {
   readonly waiting: readonly WaitedMember[];
   /** Milliseconds since the wait list arrived, which its countdowns run from. */
   readonly waitingAgeMs: number;
+  /** Now, on the clock of the tallies' `closesAt`. */
+  readonly nowMs: number;
   readonly tallies: ReadonlyMap<number, KickTally>;
   readonly clock: ClockState | null;
   readonly selfNick: string;
@@ -78,9 +84,47 @@ interface RelayRoomFacts {
 const runningSpeedOf = (clock: ClockState | null): number =>
   clock?.governed?.speed ?? clock?.speed ?? DEFAULT_SPEED;
 
+const wholeSeconds = (ms: number): number => Math.ceil(Math.max(0, ms) / MS_PER_SECOND);
+
 /** Whole seconds until a waited member's vote opens. */
-const voteInSeconds = (wait: WaitedMember, ageMs: number): number =>
-  Math.ceil(Math.max(0, wait.voteAfterMs - ageMs) / MS_PER_SECOND);
+const voteInSeconds = (wait: WaitedMember, ageMs: number): number => wholeSeconds(wait.voteAfterMs - ageMs);
+
+/** The vote on `member`, open or this client's to open; null where there is none. */
+function voteOn(member: RoomMemberView, facts: RelayRoomFacts): NetPlayerVote | null {
+  const { room, clock, selfNick } = facts;
+  if (room === null || room.ranked !== undefined || member.seat === null) return null;
+  const isSeated = ({ seat }: RoomMemberView): boolean => seat !== null;
+  const players = room.members.filter(isSeated);
+  const wait = facts.waiting.find(({ nick }) => nick === member.nick);
+  const tally = facts.tallies.get(member.seat);
+  const closesAt = tally?.closesAt ?? null;
+  // The relay refuses an observer's vote, so an observer is offered no ballot.
+  const votes = member.nick !== selfNick && players.some(({ nick }) => nick === selfNick);
+  const ballot = !votes ? null : tally?.yes.includes(selfNick) === true ? 'cast' : 'open';
+  if (closesAt === null && wait !== undefined) {
+    const seconds = voteInSeconds(wait, facts.waitingAgeMs);
+    // The relay's electorate before its first tally: every other connected player.
+    const others = players.filter(({ connected, nick }) => connected && nick !== member.nick).length;
+    return {
+      expels: false,
+      voteInSeconds: seconds,
+      yes: tally?.yes.length ?? 0,
+      needed: tally?.needed ?? kickVotesNeeded(others),
+      ballot: seconds > 0 ? null : ballot,
+      closesInSeconds: null,
+    };
+  }
+  const mayOpen = clock !== null && ballot !== null && canExpel(players.length);
+  if (closesAt === null && !mayOpen) return null;
+  return {
+    expels: true,
+    voteInSeconds: 0,
+    yes: closesAt === null ? 0 : (tally?.yes.length ?? 0),
+    needed: closesAt === null ? expulsionVotesNeeded(players.length) : (tally?.needed ?? 0),
+    ballot,
+    closesInSeconds: closesAt === null ? null : wholeSeconds(closesAt - facts.nowMs),
+  };
+}
 
 /** One row per room member, in the room's order. A waited member reads as why it is waited for, the
  *  governor as slowing the room, a disconnected member the relay does not wait for as offline, a
@@ -92,10 +136,6 @@ function relayPlayerRows(facts: RelayRoomFacts): readonly NetPlayerRow[] {
   const governor = clock?.governed?.nick ?? null;
   const tickBudgetMs = TICK_MS / runningSpeedOf(clock);
   const lagTicks = Math.ceil((CATCHING_UP_BEHIND_MS / TICK_MS) * (clock?.speed ?? DEFAULT_SPEED));
-  // The relay's electorate before its first tally: every other connected member.
-  const connected = room.members.filter((member) => member.connected).length;
-  // The relay refuses an observer's vote, so an observer is offered no ballot.
-  const voting = room.members.some((member) => member.nick === facts.selfNick && member.seat !== null);
   return room.members.map((member): NetPlayerRow => {
     const self = member.nick === facts.selfNick;
     const wait = waited.get(member.nick);
@@ -110,9 +150,6 @@ function relayPlayerRows(facts: RelayRoomFacts): readonly NetPlayerRow[] {
               ? 'catchingUp'
               : 'ok';
     const seat = member.seat === null ? undefined : room.seats.find((row) => row.player === member.seat);
-    const tally = member.seat === null ? undefined : facts.tallies.get(member.seat);
-    const electorate = connected - (member.connected ? 1 : 0);
-    const seconds = wait === undefined ? 0 : voteInSeconds(wait, facts.waitingAgeMs);
     return {
       nick: member.nick,
       seat: member.seat,
@@ -125,20 +162,7 @@ function relayPlayerRows(facts: RelayRoomFacts): readonly NetPlayerRow[] {
       tickCostPct: member.load === null ? null : (member.load.tickMs / tickBudgetMs) * PERCENT,
       behindTicks: member.behindTicks,
       loadingPercent: member.loading,
-      vote:
-        wait === undefined || room.ranked !== undefined
-          ? null
-          : {
-              voteInSeconds: seconds,
-              yes: tally?.yes.length ?? 0,
-              needed: tally?.needed ?? kickVotesNeeded(electorate),
-              ballot:
-                self || !voting || member.seat === null || seconds > 0
-                  ? null
-                  : tally?.yes.includes(facts.selfNick) === true
-                    ? 'cast'
-                    : 'open',
-            },
+      vote: voteOn(member, facts),
     };
   });
 }
@@ -259,7 +283,12 @@ export function createRelayPanelFeed(deps: RelayPanelFeedDeps): RelayPanelFeed {
         roomSpeed: held || (clockState?.paused ?? false) ? 0 : runningSpeedOf(clockState),
       });
       // The countdowns move by the second; nothing else in a row moves without a message.
-      const nextPlayersKey = waiting.map((member) => voteInSeconds(member, waitingAgeMs)).join(',');
+      const nextPlayersKey = [
+        ...waiting.map((member) => voteInSeconds(member, waitingAgeMs)),
+        ...[...client.kickTallies.values()].flatMap(({ closesAt }) =>
+          closesAt === null ? [] : wholeSeconds(closesAt - nowMs),
+        ),
+      ].join(',');
       if (roomDirty || nextPlayersKey !== playersKey) {
         roomDirty = false;
         playersKey = nextPlayersKey;
@@ -267,6 +296,7 @@ export function createRelayPanelFeed(deps: RelayPanelFeedDeps): RelayPanelFeed {
           room: client.room,
           waiting,
           waitingAgeMs,
+          nowMs,
           tallies: client.kickTallies,
           clock: clockState,
           selfNick: client.nick,
@@ -331,6 +361,7 @@ export function createRelayPanelFeed(deps: RelayPanelFeedDeps): RelayPanelFeed {
           roomDirty = true;
           return;
         case 'kickVote':
+        case 'kickVoteClosed':
           roomDirty = true;
           return;
         case 'rejected':

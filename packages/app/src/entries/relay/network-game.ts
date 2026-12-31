@@ -108,7 +108,7 @@ export function renderNetworkGame(
   const netPanel: NetPanelSource = {
     ranked,
     model: () => hud?.model() ?? null,
-    kick: (seat, yes) => client.kick(seat, yes),
+    kick: (seat, yes, expels) => client.kick(seat, yes, expels),
     say: (text) => client.say(text),
     heard: () => connection.connected && client.room !== null,
     setResponsiveness: (mode) => client.setResponsiveness(mode),

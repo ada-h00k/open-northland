@@ -387,7 +387,7 @@ export const deGame = {
           'Nach wie vielen Ticks ein Befehl ausgeführt wird; richtet sich nach dem Ping und dessen Schwankungen',
         cost: 'Wie viel der verfügbaren Zeit pro Tick bei aktuellem Tempo dieser Rechner nutzt; über 100% hält er nicht mehr Schritt',
         behind: 'Um wie viele Sekunden der Spieler hinter der Uhr des Raums zurückliegt',
-        vote: 'Die Abstimmung beginnt, nachdem das Spiel eine Minute aufgehalten wurde; stimmt mehr als die Hälfte der anderen verbundenen Spieler zu, wird der Spieler ausgeschlossen',
+        vote: 'Mehr als die Hälfte aller Spieler schließt aus; wartet das Spiel seit einer Minute auf einen Spieler, genügt mehr als die Hälfte der anderen verbundenen',
         requested: 'Das im Raum gewählte Tempo',
         running:
           'Das tatsächliche Tempo der Raumuhr; niedriger als angefordert, solange jemand das Spiel bremst',
@@ -414,6 +414,14 @@ export const deGame = {
       kickTitle: 'Für den Ausschluss stimmen: {nick}',
       withdraw: 'Zurückziehen {yes}/{needed}',
       withdrawTitle: 'Deine Stimme für den Ausschluss zurückziehen: {nick}',
+      /** The vote on a player who is there, asked of everybody at once. */
+      ballot: {
+        title: '{nick} aus dem Spiel ausschließen?',
+        self: 'Die Spieler stimmen über deinen Ausschluss ab',
+        tally: 'Stimmen dafür: {yes} von {needed} nötigen',
+        yes: 'Ausschließen',
+        no: 'Nein',
+      },
       clock: 'Uhr',
       responsiveness: {
         title: 'Reaktion auf Befehle',
@@ -3609,6 +3617,8 @@ export const deGame = {
     memberReturned: '{nick} ist wieder da',
     memberLeft: '{nick} ist gegangen',
     surrendered: '{nick} hat aufgegeben',
+    kickVoteOpened: '{by} möchte {nick} aus dem Spiel ausschließen, die Abstimmung läuft',
+    kickVoteClosed: 'Zu wenige Stimmen, {nick} bleibt im Spiel',
     desync: 'Seit Tick {tick} nicht synchron. Warten auf Zustandsabbild (Referenz: {nick})',
     desyncTip:
       'Seit Tick {tick} stimmt diese Welt nicht mehr mit dem Raum überein. Sie wartet auf ein Zustandsabbild der Referenzwelt von {nick}, um sich daraus neu aufzubauen. Sobald es eintrifft, lädt das Spiel neu.',

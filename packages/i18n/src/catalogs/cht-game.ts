@@ -352,7 +352,7 @@ export const chtGame = {
         delay: '命令會延後幾個邏輯幀執行；取決於延遲及其波動程度',
         cost: '以目前步調，這台電腦使用了單個邏輯幀預算的多少；超過 100% 就表示跟不上',
         behind: '該玩家落後房間時鐘幾秒',
-        vote: '遊戲暫停等待一分鐘後開放投票；其他已連線玩家中超過半數同意即可踢出',
+        vote: '全體玩家中超過半數同意即可踢出；遊戲等待某位玩家滿一分鐘後，其他已連線玩家中超過半數同意即可',
         requested: '房間選定的步調',
         running: '房間時鐘實際的步調；有人拖慢遊戲時會低於所要求的步調',
         history: '過去兩分鐘內房間時鐘（實線）與你自己世界（虛線）的步調',
@@ -377,6 +377,14 @@ export const chtGame = {
       kickTitle: '投票踢出 {nick}',
       withdraw: '撤回 {yes}/{needed}',
       withdrawTitle: '撤回你踢出 {nick} 的投票',
+      /** The vote on a player who is there, asked of everybody at once. */
+      ballot: {
+        title: '將 {nick} 踢出遊戲？',
+        self: '玩家正在投票是否將你踢出',
+        tally: '贊成票：{yes}，需要 {needed}',
+        yes: '踢出',
+        no: '不',
+      },
       clock: '時鐘',
       responsiveness: {
         title: '命令反應速度',
@@ -3305,6 +3313,8 @@ export const chtGame = {
     memberReturned: '{nick} 回來了',
     memberLeft: '{nick} 已離開',
     surrendered: '{nick} 已投降',
+    kickVoteOpened: '{by} 想將 {nick} 踢出遊戲，投票進行中',
+    kickVoteClosed: '票數不足，{nick} 留在遊戲中',
     desync: '自邏輯幀 {tick} 起不同步，正在等待快照（基準：{nick}）',
     desyncTip:
       '從邏輯幀 {tick} 起，這個世界已與房間不一致。它正在等待由 {nick} 保存的基準世界快照以重建；快照抵達後遊戲會重新載入。',

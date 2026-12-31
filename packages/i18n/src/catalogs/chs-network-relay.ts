@@ -80,6 +80,7 @@ export const chsNetworkRelay = {
     voteSelf: '你不能投票踢出自己',
     notWaitedFor: '游戏并未在等待 {nick}',
     voteNotOpen: '投票将在 {seconds} 秒后开放',
+    voteTooSoon: '{seconds} 秒后才能再次发起投票',
     noVoteToWithdraw: '你没有投过踢出 {nick} 的票，无法撤回',
     snapshotUnsynced: '只有保持同步的世界才能共享快照',
     noSnapshot: '服务器还没有快照',

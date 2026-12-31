@@ -31,6 +31,7 @@ import {
   asPositiveNumber,
   asRecord,
   asString,
+  isFlagged,
   keysOf,
 } from '../untrusted.js';
 import { CLIENT_KINDS } from './client.js';
@@ -80,6 +81,7 @@ const SERVER_KINDS = keysOf<ServerMessage['kind']>({
   delay: true,
   waiting: true,
   kickVote: true,
+  kickVoteClosed: true,
   kicked: true,
   desync: true,
   disputed: true,
@@ -239,6 +241,15 @@ export function parseServerMessage(
         nick: parseNick(raw.nick, 'kickVote.nick'),
         yes: asArray(raw.yes, 'kickVote.yes').map((nick, i) => parseNick(nick, `kickVote.yes[${i}]`)),
         needed: asCount(raw.needed, 'kickVote.needed'),
+        ...(raw.closesInMs === undefined
+          ? {}
+          : { closesInMs: asNonNegativeNumber(raw.closesInMs, 'kickVote.closesInMs') }),
+      };
+    case 'kickVoteClosed':
+      return {
+        kind,
+        player: parseSeatIndex(raw.player, 'kickVoteClosed.player'),
+        nick: parseNick(raw.nick, 'kickVoteClosed.nick'),
       };
     case 'kicked':
       return {
@@ -315,11 +326,6 @@ export function parseServerMessage(
 
 function parseOffersRanked(value: unknown, at: string): { readonly ranked?: true } {
   return isFlagged(value, at) ? { ranked: true } : {};
-}
-
-function isFlagged(value: unknown, at: string): boolean {
-  if (value !== undefined && value !== true) throw new Error(`${at}: expected true or nothing`);
-  return value === true;
 }
 
 function parseGovernedClock(value: unknown, at: string): GovernedClock {

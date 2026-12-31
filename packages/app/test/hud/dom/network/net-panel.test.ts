@@ -13,6 +13,7 @@ import type {
   NetPanelModel,
   NetPanelSource,
   NetPlayerRow,
+  NetPlayerVote,
 } from '../../../../src/hud/network/model.js';
 import type { GameSpeedState } from '../../../../src/hud/tool-panel/game-speed.js';
 import { createSpeedControl } from '../../../../src/hud/tool-panel/speed-control.js';
@@ -145,7 +146,7 @@ it('keeps an observer from response modes the relay would refuse it, and says wh
     seat: 1,
     self: false,
     status: 'gone',
-    vote: { voteInSeconds: 0, yes: 0, needed: 1, ballot: null },
+    vote: { expels: false, voteInSeconds: 0, yes: 0, needed: 1, ballot: null, closesInSeconds: null },
   };
   const feed = source(panelModel({ players: [watcher, waited] }));
   const requested: string[] = [];
@@ -248,15 +249,17 @@ function fakeController() {
 }
 
 function mountOverlays(feed: NetPanelSource, now: () => number = () => 0) {
+  const plane = document.createElement('div');
   const { state, controller } = fakeController();
   const overlays = mountNetOverlays({
     source: feed,
+    plane,
     scale: () => 1,
     controller,
     cue: () => undefined,
     now,
   });
-  return { state, overlays };
+  return { state, overlays, plane };
 }
 
 describe('the network window over a hold', () => {
@@ -483,6 +486,7 @@ describe('the speed bar', () => {
     const paced: NetClockModel = { ...GOVERNED, runningSpeed: PACED_SPEED };
     const overlays = mountNetOverlays({
       source: source(panelModel({ clock: paced })),
+      plane: document.createElement('div'),
       scale: () => 1,
       controller,
       cue: () => undefined,
@@ -529,7 +533,11 @@ describe('the kick cell', () => {
   const held = (ballot: NetBallot | null): NetPanelModel =>
     panelModel({
       players: [
-        { ...row('Bartek', 'gone'), seat: SEAT, vote: { voteInSeconds: 0, yes: 1, needed: 2, ballot } },
+        {
+          ...row('Bartek', 'gone'),
+          seat: SEAT,
+          vote: { expels: false, voteInSeconds: 0, yes: 1, needed: 2, ballot, closesInSeconds: null },
+        },
       ],
       clock: { ...CLOCK, held: true },
     });
@@ -560,6 +568,71 @@ describe('the kick cell', () => {
   });
 });
 
+describe('the ballot of a vote on a player who is there', () => {
+  const copy = messages().hud.network.ballot;
+  const vote = (over: Partial<NetPlayerVote> = {}): NetPlayerVote => ({
+    expels: true,
+    voteInSeconds: 0,
+    yes: 1,
+    needed: 3,
+    ballot: 'open',
+    closesInSeconds: 42,
+    ...over,
+  });
+  const against = (over: Partial<NetPlayerVote> | null, self = false): NetPanelModel =>
+    panelModel({
+      players: [{ ...row('Troll', 'ok'), seat: 2, self, vote: over === null ? null : vote(over) }],
+    });
+  const mounted = (first: NetPanelModel) => {
+    const sent: unknown[] = [];
+    const feed = { ...source(first), kick: (...args: unknown[]) => sent.push(args) };
+    const { overlays, plane } = mountOverlays(feed);
+    const show = (model: NetPanelModel): void => {
+      feed.current = model;
+      overlays.refresh();
+    };
+    show(first);
+    const banner = plane.querySelector<HTMLElement>('.on-ranked-banner');
+    const press = (label: string): void =>
+      [...plane.querySelectorAll('button')].find(({ textContent }) => textContent === label)?.click();
+    return { banner, press, sent, show, dispose: overlays.dispose };
+  };
+
+  it('asks until this player says yes, with the tally and the time left', () => {
+    const s = mounted(against({}));
+    expect(s.banner?.hidden).toBe(false);
+    expect(s.banner?.textContent).toContain('Troll');
+    expect(s.banner?.textContent).toContain(formatMessage(copy.tally, { yes: 1, needed: 3 }));
+    expect(s.banner?.textContent).toContain('42');
+    s.press(copy.yes);
+    expect(s.sent).toEqual([[2, true, true]]);
+    s.show(against({ yes: 2, ballot: 'cast' }));
+    expect(s.banner?.hidden).toBe(true);
+    s.dispose();
+  });
+
+  it('asks no more after a no, but again in the next vote', () => {
+    const s = mounted(against({}));
+    s.press(copy.no);
+    s.show(against({ yes: 2 }));
+    expect(s.banner?.hidden).toBe(true);
+    expect(s.sent).toEqual([]);
+    s.show(against({ closesInSeconds: null, yes: 0 }));
+    s.show(against({}));
+    expect(s.banner?.hidden).toBe(false);
+    s.dispose();
+  });
+
+  it('tells the player it is on, and asks nobody without an open vote', () => {
+    const s = mounted(against({ ballot: null }, true));
+    expect(s.banner?.textContent).toContain(copy.self);
+    expect(s.banner?.querySelectorAll('button')).toHaveLength(0);
+    s.show(against(null));
+    expect(s.banner?.hidden).toBe(true);
+    s.dispose();
+  });
+});
+
 describe('the chat cues', () => {
   it('rings each new line’s cue once, and the out-of-sync notice, never the lines already shown', () => {
     const shown: NetChatLine = { ...said(0), cue: 'chat' };
@@ -568,6 +641,7 @@ describe('the chat cues', () => {
     const rung: string[] = [];
     const overlays = mountNetOverlays({
       source: feed,
+      plane: document.createElement('div'),
       scale: () => 1,
       controller,
       cue: () => undefined,

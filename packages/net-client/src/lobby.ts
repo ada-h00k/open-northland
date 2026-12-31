@@ -262,9 +262,10 @@ export class RelayLobby {
     this.send({ kind: 'loading', progress });
   }
 
-  /** A yes towards kicking the member in seat `player`, or with `yes` false the withdrawal of one. */
-  kick(player: number, yes: boolean): void {
-    this.send({ kind: 'kick', player, yes });
+  /** A yes towards kicking the member in seat `player`, or with `yes` false the withdrawal of one; `expel` for
+   *  a member who is there. */
+  kick(player: number, yes: boolean, expel = false): void {
+    this.send({ kind: 'kick', player, yes, ...(expel ? { expel } : {}) });
   }
 
   sendBlob(upload: BlobUpload): void {

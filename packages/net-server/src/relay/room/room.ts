@@ -20,6 +20,7 @@ import {
   withFlag,
 } from '@open-northland/net-protocol';
 import { Game } from '../game/game.js';
+import type { KickMessage } from '../game/kick-vote.js';
 import { Lobby } from '../lobby/lobby.js';
 import type { SeatChange } from '../lobby/seats.js';
 import {
@@ -456,14 +457,13 @@ export class Room {
     return refusal;
   }
 
-  /** One yes towards kicking the member in seat `player`, or its withdrawal; a passing vote empties
-   *  the seat. */
-  kick(member: Member, player: number, yes: boolean, now: number): Refusal {
+  /** One yes towards kicking a member, or its withdrawal; a passing vote empties the seat. */
+  kick(member: Member, message: KickMessage, now: number): Refusal {
     if (this.game === null) return { code: 'gameNotStarted' };
-    const outcome = this.game.kick(member, player, yes, now);
+    const outcome = this.game.kick(member, message, now);
     if ('refused' in outcome) return outcome.refused;
-    if (outcome.kicked !== null) {
-      this.kickOut(outcome.kicked, player, now, 'vote');
+    if ('tally' in outcome && outcome.kicked !== null) {
+      this.kickOut(outcome.kicked, message.player, now, 'vote');
       this.carryOutKickVotes(now);
     }
     return null;

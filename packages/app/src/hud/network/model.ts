@@ -14,15 +14,19 @@ export function isHeldStatus(status: NetPlayerStatus): boolean {
   return HELD_STATUSES.includes(status);
 }
 
-/** The kick vote against a held member: its countdown, then its tally. */
+/** The kick vote against a member: one the room waits for, whose vote opens after a countdown, or one who is
+ *  there (`expels`), whom it takes more players to put out. */
 export interface NetPlayerVote {
-  /** Whole seconds until the vote opens; 0 once it is open. */
+  readonly expels: boolean;
+  /** Whole seconds until a vote on somebody the room waits for opens; 0 once it is open. */
   readonly voteInSeconds: number;
   readonly yes: number;
   readonly needed: number;
   /** This client's part once the vote is open, on another seated member's row: `open` before it
    *  voted, `cast` after, when it may withdraw; null while it has none. */
   readonly ballot: NetBallot | null;
+  /** Whole seconds until an open vote on a player who is there closes; null outside one. */
+  readonly closesInSeconds: number | null;
 }
 
 export type NetBallot = 'open' | 'cast';
@@ -141,8 +145,9 @@ export interface NetNotice {
 
 export interface NetPanelActions {
   setResponsiveness(mode: ResponsivenessMode): void;
-  /** A yes towards kicking the member in `seat`, or with `yes` false its withdrawal. */
-  kick(seat: number, yes: boolean): void;
+  /** A yes towards kicking the member in `seat`, or with `yes` false its withdrawal; `expels` as in
+   *  {@link NetPlayerVote}. */
+  kick(seat: number, yes: boolean, expels: boolean): void;
   say(text: string): void;
 }
 

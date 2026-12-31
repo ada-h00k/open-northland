@@ -80,6 +80,7 @@ export const chtNetworkRelay = {
     voteSelf: '你不能投票踢出自己',
     notWaitedFor: '遊戲並未在等待 {nick}',
     voteNotOpen: '投票將在 {seconds} 秒後開放',
+    voteTooSoon: '{seconds} 秒後才能再次發起投票',
     noVoteToWithdraw: '你沒有可撤回的踢出 {nick} 投票',
     snapshotUnsynced: '只有同步中的世界才能分享快照',
     noSnapshot: '伺服器尚未持有任何快照',

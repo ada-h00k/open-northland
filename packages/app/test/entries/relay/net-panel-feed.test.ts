@@ -13,6 +13,7 @@ import { RelayClientMirror } from '@open-northland/world/session/worker/net-work
 import { describe, expect, it } from 'vitest';
 import { mountNetHud } from '../../../src/entries/relay/net-hud.js';
 import { createRelayPanelFeed, RELAY_SILENT_AFTER_MS } from '../../../src/entries/relay/net-panel-feed.js';
+import type { NetBallot } from '../../../src/hud/network/model.js';
 import type { NetReadout } from '../../../src/view/net/readout.js';
 
 const REQUESTED_SPEED = 3;
@@ -95,8 +96,12 @@ const clock = (governed: Extract<ServerMessage, { kind: 'clock' }>['governed']):
 
 /** A feed over a mirror of the client, fed the messages a test sends, on a clock the test moves. */
 function setup(messages: readonly ServerMessage[] = []) {
-  const client = new RelayClientMirror('Ania', () => undefined);
   const time = { ms: 0 };
+  const client = new RelayClientMirror(
+    'Ania',
+    () => undefined,
+    () => time.ms,
+  );
   const wall = { ms: 0 };
   const opening: readonly ServerMessage[] = [
     { kind: 'welcome', protocol: PROTOCOL_VERSION, nick: 'Ania', build: 'relay-7' },
@@ -196,18 +201,60 @@ describe('the relayed network panel feed', () => {
     expect(rows[2]?.behindTicks).toBe(LAG_TICKS + 1);
   });
 
+  const waitVote = (voteInSeconds: number, yes: number, ballot: NetBallot | null) => ({
+    expels: false,
+    voteInSeconds,
+    yes,
+    needed: 3,
+    ballot,
+    closesInSeconds: null,
+  });
+
+  it('offers a vote on every player who is there, and counts an open one down', () => {
+    const { feed, send, time } = setup();
+    // Five are seated: three of them put one out.
+    const offered = {
+      expels: true,
+      voteInSeconds: 0,
+      yes: 0,
+      needed: 3,
+      ballot: 'open',
+      closesInSeconds: null,
+    };
+    expect(rowOf(feed, 'Bartek')?.vote).toEqual(offered);
+    expect(rowOf(feed, 'Ania')?.vote).toBeNull();
+    expect(rowOf(feed, 'Franek')?.vote).toBeNull();
+    const tally = { kind: 'kickVote', player: 2, nick: 'Bartek', needed: 3 } as const;
+    send({ ...tally, yes: ['Celina'], closesInMs: 60_000 });
+    expect(rowOf(feed, 'Bartek')?.vote).toEqual({ ...offered, yes: 1, closesInSeconds: 60 });
+    time.ms = SECOND_MS * 18;
+    send({ kind: 'waiting', for: [] });
+    expect(rowOf(feed, 'Bartek')?.vote).toMatchObject({ yes: 1, closesInSeconds: 42 });
+    send({ ...tally, yes: ['Celina', 'Ania'], closesInMs: 42_000 });
+    expect(rowOf(feed, 'Bartek')?.vote).toMatchObject({ yes: 2, ballot: 'cast' });
+    send({ kind: 'kickVoteClosed', player: 2, nick: 'Bartek' });
+    expect(rowOf(feed, 'Bartek')?.vote).toEqual(offered);
+  });
+
+  it('offers no vote on the only other player', () => {
+    const { feed, send } = setup();
+    const members = ROOM.members.filter(({ nick }) => nick === 'Ania' || nick === 'Bartek');
+    send({ kind: 'room', room: { ...ROOM, members } });
+    expect(rowOf(feed, 'Bartek')?.vote).toBeNull();
+  });
+
   it('counts a held member down to its vote, then offers a yes, then its withdrawal', () => {
     const { feed, send, time } = setup();
     send({ kind: 'waiting', for: [{ nick: 'Bartek', reason: 'gone', voteAfterMs: VOTE_AFTER_MS }] });
     time.ms = SECOND_MS + SECOND_MS / 5;
     // Four connected others besides Bartek (Franek is away): a strict majority of them.
-    expect(rowOf(feed, 'Bartek')?.vote).toEqual({ voteInSeconds: 4, yes: 0, needed: 3, ballot: null });
+    expect(rowOf(feed, 'Bartek')?.vote).toEqual(waitVote(4, 0, null));
     time.ms = VOTE_AFTER_MS;
-    expect(rowOf(feed, 'Bartek')?.vote).toEqual({ voteInSeconds: 0, yes: 0, needed: 3, ballot: 'open' });
+    expect(rowOf(feed, 'Bartek')?.vote).toEqual(waitVote(0, 0, 'open'));
     send({ kind: 'kickVote', player: 2, nick: 'Bartek', yes: ['Ania'], needed: 3 });
-    expect(rowOf(feed, 'Bartek')?.vote).toEqual({ voteInSeconds: 0, yes: 1, needed: 3, ballot: 'cast' });
+    expect(rowOf(feed, 'Bartek')?.vote).toEqual(waitVote(0, 1, 'cast'));
     send({ kind: 'kickVote', player: 2, nick: 'Bartek', yes: ['Celina'], needed: 3 });
-    expect(rowOf(feed, 'Bartek')?.vote).toEqual({ voteInSeconds: 0, yes: 1, needed: 3, ballot: 'open' });
+    expect(rowOf(feed, 'Bartek')?.vote).toEqual(waitVote(0, 1, 'open'));
     expect(feed.model().clock.held).toBe(true);
 
     send({ kind: 'waiting', for: [{ nick: 'Ania', reason: 'loading', voteAfterMs: 0 }] });

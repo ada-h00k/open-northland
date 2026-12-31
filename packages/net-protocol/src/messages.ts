@@ -445,8 +445,10 @@ export type ClientMessage =
   | { readonly kind: 'command'; readonly envelope: PlayerWireEnvelope; readonly fromTick: number }
   | { readonly kind: 'clock'; readonly speed?: number; readonly paused?: boolean }
   | { readonly kind: 'responsiveness'; readonly mode: ResponsivenessMode }
-  /** A yes towards kicking the member in seat `player`, or with `yes: false` the withdrawal of one. */
-  | { readonly kind: 'kick'; readonly player: number; readonly yes: boolean }
+  /** A yes towards kicking the member in seat `player`, or with `yes: false` the withdrawal of one. `expel` is
+   *  for a vote on a player who is there; without it the vote is on one the room waits for, so a yes that
+   *  crossed the player's return opens no other. */
+  | { readonly kind: 'kick'; readonly player: number; readonly yes: boolean; readonly expel?: true }
   /** `to` names one member's nick, or null for everyone else in the room. `tick` is required for a
    *  snapshot or a save, since the relay serves the frames after it. */
   | ({ readonly kind: 'blob' } & BlobUpload)
@@ -555,9 +557,14 @@ export type ServerMessage =
       readonly kind: 'kickVote';
       readonly player: number;
       readonly nick: string;
+      /** In the order they said it, so the first is whoever opened the vote. */
       readonly yes: readonly string[];
       readonly needed: number;
+      /** How long a vote on a player who is there still takes yeses; absent for one the room waits for. */
+      readonly closesInMs?: number;
     }
+  /** The vote on a player who is there came to nothing. */
+  | { readonly kind: 'kickVoteClosed'; readonly player: number; readonly nick: string }
   | {
       readonly kind: 'kicked';
       readonly player: number;
