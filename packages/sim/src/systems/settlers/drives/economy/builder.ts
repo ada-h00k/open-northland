@@ -63,7 +63,8 @@ import { ConstructionMaterialResolver, type SiteSupplyReach } from './site-suppl
  * machine seat's builder waiting there re-plans on the short idle beat, as does one waiting for material at
  * the site of a run. A road or wall run the player started ({@link BuildMode}) goes before all of that. New
  * wall segments wait while a building site holds a task the builder can do, and road sites wait while a
- * building or a wall site holds one. Player pins and unfinished workplace bindings are strict: their builders
+ * building or a wall site holds one, but a builder whose own segment or road site has its material strikes it
+ * before he leaves. Player pins and unfinished workplace bindings are strict: their builders
  * stay with that site even while another has work.
  *
  * Source basis: builders recruited to a damaged building and repair ahead of an upgrade are original

@@ -77,6 +77,8 @@ function finishDirectly(sim: Simulation, site: Entity): Entity {
 }
 
 const CENTRE = { hx: 20, hy: ROW };
+/** Between the store and {@link CENTRE}, so a house here is the nearer work. */
+const NEAR_STORE_HX = 8;
 const SAPLING = { hx: 24, hy: ROW };
 const BUSH = { hx: 26, hy: ROW };
 const HEAP = { hx: 28, hy: ROW };
@@ -456,6 +458,45 @@ describe('road site construction', () => {
       expect(sim.world.has(house, UnderConstruction), `wood ${wood}`).toBe(wood === 0);
     }
   });
+
+  it.each(['road', 'wall'] as const)(
+    'a builder strikes the %s site he has supplied before he leaves for a new house',
+    (kind) => {
+      const sim = roadSim();
+      storeAt(sim, STORE_HX);
+      const builder = builderAt(sim, 8);
+      if (kind === 'road') {
+        orderRoads(sim, [CENTRE]);
+      } else {
+        sim.enqueueSetup({
+          kind: 'placePalisade',
+          gfxIndex: WALL.typeId,
+          x: CENTRE.hx,
+          y: CENTRE.hy,
+          tribe: VIKING,
+          owner: HUMAN,
+          underConstruction: true,
+        });
+        sim.step();
+      }
+      const [site] = [...sim.world.query(UnderConstruction)];
+      if (site === undefined) throw new Error(`expected a ${kind} site`);
+
+      for (let tick = 0; tick < BUILD_TICKS && !sim.world.has(builder, Carrying); tick++) sim.step();
+      expect(sim.world.get(builder, SupplyRun).site).toBe(site);
+      const house = houseSiteAt(sim, NEAR_STORE_HX);
+
+      const unfinished = () => sim.world.has(site, UnderConstruction);
+      for (let tick = 0; tick < BUILD_TICKS && unfinished(); tick++) {
+        expect(sim.world.tryGet(builder, SiteAssignment)?.site, `tick ${tick}`).toBe(site);
+        sim.step();
+      }
+      expect(unfinished()).toBe(false);
+      expect(sim.world.has(house, UnderConstruction)).toBe(true);
+      for (let tick = 0; tick < BUILD_TICKS && sim.world.has(house, UnderConstruction); tick++) sim.step();
+      expect(sim.world.has(house, UnderConstruction)).toBe(false);
+    },
+  );
 
   it('cancelled while its stone is on the way, strands no errand and loses no stone', () => {
     const sim = roadSim();

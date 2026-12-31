@@ -86,12 +86,15 @@ export class BuilderSiteSearch {
       : this.nearestSite(targets.wallSiteCells, standable, null);
   }
 
-  /** The site with a task for this builder: its own one-builder site while it has one and its turn, the
-   *  best building site, else a wall, else a road. */
+  /** The site with a task for this builder: its own one-builder site while its material waits there for the
+   *  strike, or while it has another task and its turn, else the best building site, else a wall, else a
+   *  road. */
   nextSite(): Entity | null {
     const { crewSite, crewBuilding, claims, materials, plan } = this;
-    if (crewSite !== null && crewBuilding === null && this.hasTask(crewSite) && this.inTurn(crewSite)) {
-      return crewSite;
+    if (crewSite !== null && crewBuilding === null && this.hasTask(crewSite)) {
+      // The material is on site and one strike uses it up, so the builder lands it before he turns to a
+      // house (owner ruling).
+      if (claims.hasHammerWork(crewSite) || this.inTurn(crewSite)) return crewSite;
     }
     return (
       this.nextBuilding() ??
