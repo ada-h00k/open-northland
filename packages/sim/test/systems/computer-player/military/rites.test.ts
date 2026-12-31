@@ -14,11 +14,11 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
 import { positionOfNode } from '../../../../src/nav/halfcell.js';
 import {
+  AGE_REGAIN_TICKS,
   CARE_ARMY_PART,
   CARE_ENEMIES_ENGAGED,
   CARE_MEN_ENGAGED,
   CARE_MEN_FALLEN,
-  QUIET_TICKS,
   riteOrders,
 } from '../../../../src/systems/computer-player/military/rites.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
@@ -27,7 +27,7 @@ import { ctxOf } from '../../../fixtures/context.js';
 import { settlerAt } from '../../../fixtures/settler.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
 
-/** When a computer seat calls its rites: Divine Care in a battle, a golden age in quiet times. */
+/** When a computer seat calls its rites: Divine Care in a battle, a golden age from grace no battle needs. */
 
 const VIKING = 1;
 const SEAT = 0;
@@ -113,22 +113,19 @@ describe('riteOrders', () => {
     expect(withIdle(mostIdle + 1)).not.toContainEqual(CARE);
   });
 
-  it('spends its grace on a golden age while no battle is near, else only once it covers both rites', () => {
+  it('spends its grace on a golden age deep in the peace, else only once it covers both rites', () => {
     const { graceAtTen } = goldenAge;
-    const peaceful = seatWith(graceAtTen);
-    setPeaceTime(peaceful.world, peaceful.tick, peaceful.tick + 2 * QUIET_TICKS, [SEAT, RIVAL]);
-    expect(orders(peaceful)).toEqual([AGE]);
+    const inPeace = (left: number) => {
+      const sim = seatWith(graceAtTen);
+      setPeaceTime(sim.world, sim.tick, sim.tick + left, [SEAT, RIVAL]);
+      return orders(sim);
+    };
+    expect(inPeace(AGE_REGAIN_TICKS + 1)).toEqual([AGE]);
+    expect(inPeace(AGE_REGAIN_TICKS)).toEqual([]);
 
-    const later = (sim: Simulation) =>
-      riteOrders(sim.world, { ...ctxOf(sim), tick: sim.tick + QUIET_TICKS }, SEAT);
-    expect(later(seatWith(graceAtTen))).toEqual([AGE]);
-
-    const warring = seatWith(graceAtTen);
-    loseMen(warring, 1, warring.tick + 1);
-    expect(later(warring)).toEqual([]);
-    const both = seatWith(graceAtTen + divineCare.graceAtTen);
-    loseMen(both, 1, both.tick + 1);
-    expect(later(both)).toEqual([AGE]);
+    // However quiet it is, the grace waits for the next battle.
+    expect(orders(seatWith(graceAtTen + divineCare.graceAtTen - 1))).toEqual([]);
+    expect(orders(seatWith(graceAtTen + divineCare.graceAtTen))).toEqual([AGE]);
   });
 
   it('calls a golden age from a full pool even where both rites cost more than it holds', () => {

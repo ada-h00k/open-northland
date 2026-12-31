@@ -29,14 +29,16 @@ export const CARE_FALLEN_WITHIN_TICKS = 30 * TICKS_PER_SECOND;
 /** One in this many of its soldiers must be locked too (authored): the price follows the whole settlement, and
  *  the care of a man who does not fight is lost. */
 export const CARE_ARMY_PART = 4;
-/** How far off the end of its peace, and how long past the last soldier it lost, a seat spends the grace Divine
- *  Care would cost on a golden age (authored). */
-export const QUIET_TICKS = minutesToTicks(10);
+/** How far off the end of its peace a seat still spends the grace Divine Care would cost on a golden age
+ *  (authored): about what its priests take to gather an age's price again, at the coin a minute they were seen to
+ *  burn. */
+export const AGE_REGAIN_TICKS = minutesToTicks(20);
 
 /**
  * The rites `player` calls this decision. Divine Care as a battle joins, since a man's care answers only the
- * blow that would kill him while it lasts. A golden age while no battle is near ({@link seatQuiet}),
- * and otherwise only once the grace covers both, or the pool is full.
+ * blow that would kill him while it lasts. Owner ruling: the grace is kept for it, so a golden age comes only deep in
+ * the peace ({@link AGE_REGAIN_TICKS}), and otherwise once the grace covers both, or the pool is full. An age called
+ * between two battles, however quiet the minutes before, left the next one without the care (observed).
  */
 export function riteOrders(world: World, ctx: SystemContext, player: number): readonly PlayerCommand[] {
   const grace = seatGraceOf(world, player);
@@ -47,15 +49,8 @@ export function riteOrders(world: World, ctx: SystemContext, player: number): re
   if (!mayCallRite(world, ctx, player, 'goldenAge')) return [];
   const both = graceForBothRites(world, ctx, player);
   const covered = both !== undefined && grace.amount >= both;
-  return covered || seatQuiet(world, ctx, player) ? [call('goldenAge')] : [];
-}
-
-/** Whether `player`'s peace holds for {@link QUIET_TICKS} more, or he lost no soldier for as long, his peace
- *  over that long ago too: the first armies march as it ends. */
-function seatQuiet(world: World, ctx: SystemContext, player: number): boolean {
-  const peaceEnd = seatPeaceEndTick(world, player);
-  if (ctx.tick + QUIET_TICKS < peaceEnd) return true;
-  return ctx.tick >= peaceEnd + QUIET_TICKS && fallenSince(world, player, ctx.tick - QUIET_TICKS) === 0;
+  const deepInPeace = ctx.tick + AGE_REGAIN_TICKS < seatPeaceEndTick(world, player);
+  return covered || deepInPeace ? [call('goldenAge')] : [];
 }
 
 /** Whether enough of `player`'s fighters are locked with an enemy, and the fight is a dear one. */
