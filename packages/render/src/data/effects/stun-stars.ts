@@ -20,7 +20,7 @@ export const STUN_RING_LIFT = -4;
 const TURN = Math.PI * 2;
 
 /** The art's sizes a star shows, as experience tiers: the small one on the far side of the ring, the next
- *  one on the rest. A star is never scaled or turned, as the original draws a sprite at its own pixels. */
+ *  one on the rest. A star never grows or turns on its way, as the original animates by whole sprites. */
 export const STUN_STAR_TIERS = [1, 2] as const;
 export type StunStarTier = (typeof STUN_STAR_TIERS)[number];
 /** How near the camera, from -1 at the back of the ring to 1, a star takes the larger size. */
@@ -59,33 +59,71 @@ const GOLD_RAMP = [
 const RGBA = 4;
 const BYTE_MAX = 255;
 
-/** Gild the straight RGBA `silver`, `width` px a row, into the premultiplied `out`, whose rows are
- *  `outWidth` px, from its column `left`. */
-export function gildStar(
-  silver: Uint8ClampedArray,
-  width: number,
-  out: Uint8Array,
-  outWidth: number,
-  left: number,
-): void {
-  for (let from = 0; from < silver.length; from += RGBA) {
-    const px = from / RGBA;
-    const to = (Math.floor(px / width) * outWidth + left + (px % width)) * RGBA;
-    const alpha = silver[from + 3] ?? 0;
-    // The star is grey, so one channel is its brightness.
-    const bright = silver[from + 1] ?? 0;
-    for (let c = 0; c < 3; c++) out[to + c] = Math.round((goldChannel(bright, c) * alpha) / BYTE_MAX);
-    out[to + 3] = alpha;
+/** The side of a painted star's frame, px: odd, so the star's middle and its tip take a whole pixel. */
+export const STUN_STAR_FRAME_PX = 13;
+/** Painted px per art px: the art's own size hides too much of the face, its next smaller one is half as
+ *  large. */
+const STAR_SCALE = 0.88;
+/** What shrinking takes from the dark rim and the glint, given back: the gain on the coverage, and the one
+ *  on a shade's distance from the middle grey. */
+const COVERAGE_GAIN = 1.6;
+const CONTRAST = 1.3;
+const MIDDLE_GREY = 128;
+
+/** The art of one star size as straight RGBA, and the star's middle in it, art px. */
+export interface SilverStar {
+  readonly pixels: Uint8ClampedArray;
+  readonly width: number;
+  readonly middleX: number;
+  readonly middleY: number;
+}
+
+/**
+ * Paint `silver` gilded and shrunk into frame `index` of the premultiplied `out`, a strip of `frames`
+ * frames of {@link STUN_STAR_FRAME_PX}. A painted pixel averages the art it covers.
+ */
+export function paintStunStar(silver: SilverStar, out: Uint8Array, frames: number, index: number): void {
+  const reach = 1 / STAR_SCALE;
+  const half = STUN_STAR_FRAME_PX / 2;
+  const height = silver.pixels.length / RGBA / silver.width;
+  for (let y = 0; y < STUN_STAR_FRAME_PX; y++) {
+    const top = silver.middleY + (y - half) * reach;
+    for (let x = 0; x < STUN_STAR_FRAME_PX; x++) {
+      const left = silver.middleX + (x - half) * reach;
+      const at = ((y * frames + index) * STUN_STAR_FRAME_PX + x) * RGBA;
+      let coverage = 0;
+      let shade = 0;
+      for (let sy = Math.max(0, Math.floor(top)); sy < Math.min(height, top + reach); sy++) {
+        for (let sx = Math.max(0, Math.floor(left)); sx < Math.min(silver.width, left + reach); sx++) {
+          const from = (sy * silver.width + sx) * RGBA;
+          const share = (overlap(sx, left, reach) * overlap(sy, top, reach)) / (reach * reach);
+          const covered = (silver.pixels[from + 3] ?? 0) * share;
+          coverage += covered;
+          // The star is grey, so one channel is its brightness.
+          shade += (silver.pixels[from + 1] ?? 0) * covered;
+        }
+      }
+      if (coverage === 0) continue;
+      const bright = MIDDLE_GREY + (shade / coverage - MIDDLE_GREY) * CONTRAST;
+      const alpha = Math.min(BYTE_MAX, Math.round(coverage * COVERAGE_GAIN));
+      for (let c = 0; c < 3; c++) out[at + c] = Math.round((goldChannel(bright, c) * alpha) / BYTE_MAX);
+      out[at + 3] = alpha;
+    }
   }
+}
+
+/** How much of the art pixel at `px` lies in the span of `reach` from `start`. */
+function overlap(px: number, start: number, reach: number): number {
+  return Math.min(px + 1, start + reach) - Math.max(px, start);
 }
 
 function goldChannel(bright: number, channel: number): number {
   let below: (typeof GOLD_RAMP)[number] = GOLD_RAMP[0];
+  if (bright <= below.at) return below.colour[channel] ?? 0;
   for (const stop of GOLD_RAMP) {
     const value = stop.colour[channel] ?? 0;
     if (bright <= stop.at) {
-      const span = stop.at - below.at;
-      return span === 0 ? value : lerp(below.colour[channel] ?? 0, value, (bright - below.at) / span);
+      return lerp(below.colour[channel] ?? 0, value, (bright - below.at) / (stop.at - below.at));
     }
     below = stop;
   }

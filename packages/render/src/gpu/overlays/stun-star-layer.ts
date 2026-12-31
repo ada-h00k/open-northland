@@ -1,8 +1,9 @@
 import { entityById, type WorldSnapshot } from '@open-northland/sim';
 import { type Container, Sprite } from 'pixi.js';
 import {
-  gildStar,
+  paintStunStar,
   STUN_RING_LIFT,
+  STUN_STAR_FRAME_PX,
   STUN_STAR_TIERS,
   STUN_STARS,
   type StunStar,
@@ -23,10 +24,11 @@ import { WalkerHits } from './walker-hits.js';
 /** A star owns a sprite under its body and one over, and shows the one on its side of the ring. */
 const STAR_SIDES = 2;
 
-/** Each size's middle in its frame, art px: the art's hot spot sits off it, differently in either size. */
+/** The middle of each size in its frame, art px, measured on the art: its hot spot sits off it, differently
+ *  in either size. */
 const STAR_MIDDLE: Readonly<Record<StunStarTier, { readonly x: number; readonly y: number }>> = {
-  1: { x: 31, y: 19 },
-  2: { x: 31.5, y: 17 },
+  1: { x: 30.5, y: 18.5 },
+  2: { x: 31.5, y: 17.2 },
 };
 const RGBA = 4;
 
@@ -119,11 +121,13 @@ export class StunStarLayer {
       const front = node[i * STAR_SIDES + 1];
       if (back === undefined || front === undefined) continue;
       stunStar(renderTime, ref, i, star);
-      const middle = STAR_MIDDLE[star.tier];
       const shown = star.front ? front : back;
       shown.texture = sheet.frame(STUN_STAR_TIERS.indexOf(star.tier));
       // On whole px, or the camera's own zoom would blur a star between two of them.
-      shown.position.set(Math.round(x + star.x - middle.x), Math.round(y + star.y - middle.y));
+      shown.position.set(
+        Math.round(x + star.x - STUN_STAR_FRAME_PX / 2),
+        Math.round(y + star.y - STUN_STAR_FRAME_PX / 2),
+      );
       shown.alpha = 1;
       (star.front ? back : front).alpha = 0;
       back.zIndex = depth - SHADOW_DEPTH_EPS;
@@ -134,17 +138,22 @@ export class StunStarLayer {
 
 /** The gilded sizes side by side; a size whose pixels cannot be read stays clear. */
 function paintStars({ source, frameByTier }: ExperienceStarGfx): SheetPainting {
-  const frames = STUN_STAR_TIERS.map((tier) => frameByTier[tier - 1]);
-  const frameWidth = Math.max(1, ...frames.map((frame) => frame?.width ?? 0));
-  const frameHeight = Math.max(1, ...frames.map((frame) => frame?.height ?? 0));
-  const columns = frames.length;
-  const pixels = new Uint8Array(frameWidth * columns * frameHeight * RGBA);
-  frames.forEach((frame, column) => {
+  const columns = STUN_STAR_TIERS.length;
+  const pixels = new Uint8Array(STUN_STAR_FRAME_PX * STUN_STAR_FRAME_PX * columns * RGBA);
+  STUN_STAR_TIERS.forEach((tier, column) => {
+    const frame = frameByTier[tier - 1];
     const silver = frame === undefined ? null : readFrameRgba(source, frame);
     if (frame === undefined || silver === null) return;
-    gildStar(silver, frame.width, pixels, frameWidth * columns, column * frameWidth);
+    const { x: middleX, y: middleY } = STAR_MIDDLE[tier];
+    paintStunStar({ pixels: silver, width: frame.width, middleX, middleY }, pixels, columns, column);
   });
-  return { pixels, frameWidth, frameHeight, columns, pixelArt: true };
+  return {
+    pixels,
+    frameWidth: STUN_STAR_FRAME_PX,
+    frameHeight: STUN_STAR_FRAME_PX,
+    columns,
+    pixelArt: true,
+  };
 }
 
 function destroyNode(node: readonly Sprite[]): void {
