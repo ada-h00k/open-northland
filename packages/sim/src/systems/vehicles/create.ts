@@ -57,23 +57,24 @@ function nearestShore(
 
 /**
  * The shore node a ship lying at `anchor` is moored to: the nearest walkable node out to the door
- * distance, on one of `crewLands` when any lies there. Null when open water surrounds the ship.
+ * distance that `admits`, on one of `crewLands` when any lies there. Null when open water surrounds the ship.
  * Approximation: the original searches the ring at exactly the door distance for land of any continent
  * (`docs/formats/VEHICLES.md`, "Ships and docking"); the crew's land first is an owner ruling, so a hull
  * nearer an islet than its crew's shore moors where that crew can board it.
  */
-function spawnMooring(
+export function shoreMooring(
   terrain: TerrainGraph,
   type: VehicleType,
   anchor: HalfCellNode,
   crewLands: ReadonlySet<number>,
+  admits: (node: NodeId) => boolean = ANY_SHORE,
 ): HalfCellNode | null {
   const vector = type.passengerVector;
   if (vector === undefined) return null;
-  const onCrewLand = (node: NodeId): boolean => crewLands.has(terrain.componentOf(node));
+  const onCrewLand = (node: NodeId): boolean => crewLands.has(terrain.componentOf(node)) && admits(node);
   const shore =
     (crewLands.size > 0 ? nearestShore(terrain, anchor, vector.distance, onCrewLand) : null) ??
-    nearestShore(terrain, anchor, vector.distance);
+    nearestShore(terrain, anchor, vector.distance, admits);
   return shore?.point ?? null;
 }
 
@@ -131,7 +132,7 @@ export function createVehicle(
   const anchor =
     spec.berth === true && terrain !== undefined ? berthNode(world, ctx, terrain, type, clicked) : clicked;
   if (anchor === null) return null;
-  const mooring = terrain !== undefined ? spawnMooring(terrain, type, anchor, crewLands) : null;
+  const mooring = terrain !== undefined ? shoreMooring(terrain, type, anchor, crewLands) : null;
   const e = world.create();
   world.add(e, Position, positionOfNode(anchor.hx, anchor.hy));
   world.add(e, Vehicle, {

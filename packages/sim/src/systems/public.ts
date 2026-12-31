@@ -560,6 +560,7 @@ export {
   loadSpeedLossPercent,
 } from './vehicles/drag.js';
 export { DRAUGHT_BREEDING_PAIR } from './vehicles/draught.js';
+export { evictVehiclesFromBuildings } from './vehicles/evict.js';
 export { SHIP_FIRE_DAMAGE_PER_SECOND, SHIP_FIRE_HEALTH_PERCENT } from './vehicles/hull-fire.js';
 // createVehicle stands a vehicle in pre-tick assembly the way the command does, boardRider seats a crew
 // inside it there, and stockVehicleGoods books and stows its cargo as a loaded spawn does.

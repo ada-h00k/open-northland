@@ -1,7 +1,10 @@
+import { VEHICLE_HANDCART } from '@open-northland/content/catalog/ids/index';
+import { JOB_CARRIER } from '@open-northland/content/catalog/jobs';
 import type { ContentIr } from '@open-northland/content/ir/rows';
 import { lowerMapTerrain } from '@open-northland/content/map/ground';
+import { footprintCellDx } from '@open-northland/data';
 import { NO_RULE_OVERRIDES } from '@open-northland/lockstep';
-import { type Command, components, FOG_MODE, FOG_STATE, systems } from '@open-northland/sim';
+import { type Command, components, FOG_MODE, FOG_STATE, nodeOfPosition, systems } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import {
   AUTHORED_MAP_SIDE,
@@ -13,6 +16,7 @@ import { buildMapWorld, startAssistantSwitches } from '../../../src/game/world/m
 import {
   AUTHORED_ENTITIES,
   AUTHORED_ROWS,
+  BARRACKS,
   scriptEntities,
   UNKNOWN_HOUSE,
 } from '../../support/authored-entities.js';
@@ -34,6 +38,8 @@ const NO_SESSION_FLAGS = {
 /** The authored join rows as a served IR document. Sound for these fixtures: the assembly reads the
  *  join lanes below plus the harvestable lanes, and this map places no objects. */
 const AUTHORED_IR = AUTHORED_ROWS as ContentIr;
+/** The type of the {@link BARRACKS} house in {@link AUTHORED_ROWS}. */
+const BARRACKS_TYPE = 30;
 
 /** The sandbox catalog's headquarters and another house a starting paper names. */
 const HEADQUARTERS = 1;
@@ -319,6 +325,65 @@ describe('buildMapWorld', () => {
     });
     expect(sim.papers(0)).toEqual([{ kind: 'placeHouse', param: HEADQUARTERS }]);
     expect(sim.papers(1)).toEqual([]);
+  });
+});
+
+describe('authored vehicles on ground a house covers', () => {
+  const HOUSE = { hx: 16, hy: 16 };
+  /** How far the house's body reaches from its anchor, past where the map's author stood the first cart. */
+  const BODY_REACH = 4;
+  const COVERED = { hx: HOUSE.hx + 2, hy: HOUSE.hy + 3 };
+  const OUTSIDE = { hx: HOUSE.hx + BODY_REACH + 3, hy: HOUSE.hy };
+  const MAP_SIDE = 20;
+  const across = Array.from({ length: 2 * BODY_REACH + 1 }, (_, i) => i - BODY_REACH);
+  const blocked = across.flatMap((dy) => across.map((dx) => ({ dx, dy })));
+  const body = blocked.map((c) => ({ hx: HOUSE.hx + footprintCellDx(HOUSE.hy, c), hy: HOUSE.hy + c.dy }));
+  const cart = { tribe: 'viking', type: 'handcart', player: 0 } as const;
+
+  it('stands one off the house with its crew kept, and leaves one on open ground in place', () => {
+    const { Position, Vehicle, vehicleCommander } = components;
+    const { sim } = buildMapWorld({
+      ...NO_SESSION_FLAGS,
+      content: {
+        footprints: new Map([
+          [BARRACKS_TYPE, { blocked, familyBody: blocked, reserved: blocked, workArea: [] }],
+        ]),
+      },
+      map: meadowMap(MAP_SIDE, MAP_SIDE),
+      entities: scriptEntities({
+        buildings: [{ ...BARRACKS, player: 0, ...HOUSE }],
+        vehicles: [
+          { ...cart, ...COVERED },
+          { ...cart, ...OUTSIDE },
+        ],
+        humans: [
+          {
+            tribe: 'viking',
+            role: 'carrier',
+            player: 0,
+            hx: OUTSIDE.hx,
+            hy: OUTSIDE.hy + 4,
+            boardVehicleAt: { ...COVERED, inside: false },
+          },
+        ],
+        animals: [],
+      }),
+      ir: {
+        ...AUTHORED_IR,
+        jobs: [{ typeId: JOB_CARRIER, id: 'carrier', name: 'carrier' }],
+        vehicles: [{ typeId: VEHICLE_HANDCART, id: 'handcart', name: 'handcart' }],
+      },
+    });
+    const carts = [...sim.world.query(Vehicle, Position)].map((e) => {
+      const { x, y } = sim.world.get(e, Position);
+      return { at: nodeOfPosition(x, y), crewed: vehicleCommander(sim.world.get(e, Vehicle)) !== null };
+    });
+    expect(body).toContainEqual(COVERED);
+    expect(carts).toEqual([
+      { at: expect.anything(), crewed: true },
+      { at: OUTSIDE, crewed: false },
+    ]);
+    expect(body).not.toContainEqual(carts[0]?.at);
   });
 });
 

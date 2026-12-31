@@ -1,5 +1,5 @@
 import type { VehicleType } from '@open-northland/data';
-import { Position, Vehicle, VehicleDrive } from '../../components/index.js';
+import { Building, Position, Vehicle, VehicleDrive } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { BlockOverlay } from '../../nav/block-overlay.js';
@@ -14,7 +14,8 @@ import { hexDisc, vehicleAnchor, vehicleFootprintNodes } from '../footprint/vehi
 import { settlersByNode } from '../movement/settler-nodes.js';
 import { vehicleTraversal } from '../readviews/vehicles.js';
 import type { NodeBuckets } from '../spatial/nodes.js';
-import { endDrive, startVehicleDrive, vehicleGroundBlocks, vehicleWalkBlocks } from './movement.js';
+import { shoreMooring } from './create.js';
+import { endDrive, nodeOf, startVehicleDrive, vehicleGroundBlocks, vehicleWalkBlocks } from './movement.js';
 import { vehicleIndex } from './registry.js';
 
 /** Project rule: placing or enlarging a house pushes overlapping vehicles and vehicles it walls in onto free
@@ -25,6 +26,13 @@ export function evictVehiclesFromFootprint(world: World, ctx: SystemContext, bui
   if (terrain === undefined) return;
   const body = clearedGroundOf(world, ctx, terrain, building);
   if (body !== null) evictVehicles(world, ctx, terrain, body, 'push');
+}
+
+/** {@link evictVehiclesFromFootprint} for every standing house, once a map has placed everything. A map names
+ *  its vehicles' points on trust and stands them after its houses, and a seat played as another nation gets
+ *  houses of other sizes than the map was drawn with. */
+export function evictVehiclesFromBuildings(world: World, ctx: SystemContext): void {
+  for (const building of world.query(Building, Position)) evictVehiclesFromFootprint(world, ctx, building);
 }
 
 /** Move the vehicles that cells which just began to block, such as a finished wall's body, would hold: one
@@ -69,26 +77,22 @@ function evictVehicles(
   for (const { e, type, from, crosses } of evictees) {
     const previous = vehicleFootprintNodes(world, ctx.content, terrain, e);
     cover(previous, -1);
-    // The side it stands on first: past the body may lie the far side of a wall.
-    const beside = body.has(from) ? null : vehicleLanding(terrain, type, from, ground, open);
+    const search = (landings: LandingGround): NodeId | null => {
+      // The side it stands on first: past the body may lie the far side of a wall.
+      const beside = body.has(from) ? null : vehicleLanding(terrain, type, from, landings, open);
+      if (beside !== null || !crosses) return beside;
+      const across = (node: NodeId): boolean => open(node) || body.has(node);
+      return vehicleLanding(terrain, type, from, landings, across, STAND_SEARCH_CAP + body.size);
+    };
+    const berth = berthOf(world, terrain, type, e, open);
     const landing =
-      beside ??
-      (crosses
-        ? vehicleLanding(
-            terrain,
-            type,
-            from,
-            ground,
-            (node) => open(node) || body.has(node),
-            STAND_SEARCH_CAP + body.size,
-          )
-        : null);
+      (berth === null ? null : search({ ...ground, admits: berth.keepsLand })) ?? search(ground);
     if (landing === null) {
       cover(previous, 1);
       continue;
     }
     const goal = world.tryGet(e, VehicleDrive)?.goal;
-    const next = { hx: terrain.xOf(landing), hy: terrain.yOf(landing) };
+    const next = nodeOf(terrain, landing);
     const at = positionOfNode(next.hx, next.hy);
     const pos = world.mut(e, Position);
     pos.x = at.x;
@@ -96,14 +100,45 @@ function evictVehicles(
     // Vehicle writes invalidate the footprint caches, even for a parked cart whose task stays the same.
     const live = world.mut(e, Vehicle);
     live.guard = next;
-    live.moored = false;
-    if (live.task !== 'docks') live.mooring = null;
+    if (berth !== null) live.mooring = berth.mooringAt(landing);
+    else if (live.task !== 'docks') live.mooring = null;
+    live.moored = berth !== null && live.mooring !== null;
     endDrive(world, e); // discard a held boarding route too: its start moved
     if (goal !== undefined) {
       startVehicleDrive(world, ctx, terrain, e, terrain.nodeAtClamped(goal.hx, goal.hy));
     }
     cover(vehicleFootprintNodes(world, ctx.content, terrain, e), 1);
   }
+}
+
+/** Where a moored ship may moor again. Left at sea it would have no door for a crew ashore. */
+interface Berth {
+  /** The shore point the ship would moor to from `node`, on the land it lies at first. */
+  readonly mooringAt: (node: NodeId) => HalfCellNode | null;
+  /** Whether that point is on the land it lies at now. */
+  readonly keepsLand: (node: NodeId) => boolean;
+}
+
+/** `e`'s {@link Berth} on ground `open` admits, or null for a vehicle that lies at no shore. */
+function berthOf(
+  world: World,
+  terrain: TerrainGraph,
+  type: VehicleType,
+  e: Entity,
+  open: (node: NodeId) => boolean,
+): Berth | null {
+  const { moored, mooring } = world.get(e, Vehicle);
+  if (!moored || mooring === null) return null;
+  const landOf = ({ hx, hy }: HalfCellNode): number => terrain.componentOf(terrain.nodeAt(hx, hy));
+  const land = landOf(mooring);
+  const lands = new Set([land]);
+  const mooringAt = (node: NodeId): HalfCellNode | null =>
+    shoreMooring(terrain, type, nodeOf(terrain, node), lands, open);
+  const keepsLand = (node: NodeId): boolean => {
+    const point = mooringAt(node);
+    return point !== null && landOf(point) === land;
+  };
+  return { mooringAt, keepsLand };
 }
 
 /** A vehicle to move off closed ground. */
@@ -170,6 +205,8 @@ interface LandingGround {
   /** Nodes under other vehicles' discs, by how many cover each. */
   readonly occupied: ReadonlyMap<NodeId, number>;
   readonly settlers: NodeBuckets;
+  /** What else a landing must meet. */
+  readonly admits?: (node: NodeId) => boolean;
 }
 
 /** The nearest node, searched through `traverse`, where the type's whole disc stands on its own ground
@@ -199,7 +236,7 @@ function vehicleLanding(
       )
         return false;
     }
-    return hasOpenSide(terrain, node, ground.blocked, traversal);
+    return hasOpenSide(terrain, node, ground.blocked, traversal) && ground.admits?.(node) !== false;
   };
   return ringSearch(
     terrain,

@@ -4,6 +4,7 @@ import {
   Palisade,
   PalisadeBlocking,
   Position,
+  Vehicle,
   VehicleDrive,
   VehicleRoute,
 } from '../../../src/components/index.js';
@@ -25,10 +26,12 @@ import { createVehicle } from '../../../src/systems/vehicles/index.js';
 import { placing } from '../../fixtures/buildings.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { settlerAt } from '../../fixtures/settler.js';
+import { shoreMap } from '../../fixtures/terrain.js';
 import { HUT, mappedSim, terrainOf, VIKING } from '../footprint/building-placement/support.js';
 
 const OWNER = 0;
 const HANDCART = 1;
+const SHIP_SMALL = 3;
 const CATAPULT = 5;
 const PLOT = { hx: 12, hy: 12 };
 
@@ -44,15 +47,16 @@ function cart(sim: ReturnType<typeof mappedSim>, type = HANDCART, hx = PLOT.hx, 
   return e;
 }
 
-function place(sim: ReturnType<typeof mappedSim>): void {
+function place(sim: ReturnType<typeof mappedSim>, at = PLOT, force = false): void {
   sim.enqueue(
     adminCommand({
       kind: 'placeBuilding',
       ...placing(sim.content, HUT, VIKING),
       ignoreTechnology: true,
+      force,
       owner: OWNER,
-      x: PLOT.hx,
-      y: PLOT.hy,
+      x: at.hx,
+      y: at.hy,
     }),
   );
   sim.step();
@@ -177,6 +181,29 @@ describe('buildings displace vehicles', () => {
         expectClear(sim, [e]);
       }
     }
+  });
+
+  it('sets a moored ship down within reach of its shore, so a crew ashore still has a door', () => {
+    const cells = 16;
+    const sim = mappedSim(shoreMap(cells));
+    const terrain = terrainOf(sim);
+    // The house stands on the last land column and reaches one node over the water. A wall closes the rest of
+    // that column, so the ship reaches open land only from a landing no farther out.
+    const quay = { hx: cells - 1, hy: PLOT.hy };
+    const ship = cart(sim, SHIP_SMALL, quay.hx + 3, quay.hy);
+    for (let hy = 0; hy < terrain.height; hy++) if (hy !== quay.hy) wallPost(sim, quay.hx, hy);
+    const before = anchor(sim, ship);
+    expect(sim.world.get(ship, Vehicle).moored).toBe(true);
+    place(sim, quay, true);
+    expect([...sim.world.query(Building)]).toHaveLength(1);
+    expect(anchor(sim, ship)).not.toEqual(before);
+    expectClear(sim, [ship]);
+    const { moored, mooring } = sim.world.get(ship, Vehicle);
+    expect(moored).toBe(true);
+    if (mooring === null) throw new Error('the ship lies moored to nothing');
+    const door = terrain.nodeAt(mooring.hx, mooring.hy);
+    expect(terrain.isWalkable(door)).toBe(true);
+    expect(dynamicBlockOverlay(sim.world, ctxOf(sim), terrain).has(door)).toBe(false);
   });
 
   it('starts a moving cart route again from its landing instead of interpolating through the house', () => {

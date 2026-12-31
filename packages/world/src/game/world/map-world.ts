@@ -18,6 +18,7 @@ import {
   restoreSimulation,
   type SaveGame,
   type Simulation,
+  systems,
   type TerrainGraph,
   type TerrainMap,
   TICKS_PER_MINUTE,
@@ -38,6 +39,7 @@ import {
   spawnMapResources,
   type WorldContentOptions,
 } from '../sandbox/index.js';
+import { directSpawnContext } from '../sandbox/place/context.js';
 import {
   authoredCatalogExtras,
   demoWorldBase,
@@ -177,6 +179,9 @@ export function buildMapWorld(options: MapWorldOptions): MapWorld {
   const { harvestablePlacements, pooledPlacements } = sim.world.deferChangeFeeds(() =>
     spawnHarvestables(sim, options),
   );
+  // After the trees and walls, which a landing must clear, and the crews, who find a vehicle by its
+  // authored node.
+  systems.evictVehiclesFromBuildings(sim.world, directSpawnContext(sim));
   sim.step();
   if (options.stepped !== false) warmWorldIndexes(sim);
   enableScript(sim, options);

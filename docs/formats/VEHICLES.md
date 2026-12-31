@@ -100,7 +100,7 @@ counts as reason 9 only when its disc overlaps the vehicle-site body;
 regular houses instead push vehicles off their body and out of newly sealed nooks, leaving vehicles in
 open reserved margins in place (project rule); a finished wall, a shut gate, a grown tree or a script's
 landscape moves only a vehicle whose anchor it covers or that it leaves no way out; a vehicle pushed off lands
-on the side it stood on while that side has room; a failed search skips the turn, so the rotation moves on to the
+on the side it stood on while that side has room, a moored ship where it can still moor to its land; a failed search skips the turn, so the rotation moves on to the
 workshop's other products, and the worker searches again only after the failed-goal memo's span; past its own workshop the fetch takes the nearest store
 the settler may reach, with no radius-40 cap; the finished site leaves without a collapse event and
 heaps any surplus delivered past the bill. The chest catapult takes the opener's tribe.
@@ -728,6 +728,9 @@ a `setvehicle` row becomes a `createVehicle` before any human, its cargo through
 crewman's `boardVehicleAt` rides on its `spawnSettler` as `vehicle` and goes through `attachToVehicle`
 at the spawn, which also walks him to the door, where a passenger steps in and a carrier waits for
 the vehicle's ask as under "Crew"; `inside` boards him at once through `boardRider`.
+Once the map's units, trees and walls stand, `evictVehiclesFromBuildings` pushes each vehicle a house
+covers or walls in onto the nearest free ground, as a house built in play does (project rule): a seat
+played as another nation starts with houses of other sizes than the map was drawn with.
 
 Results: `SetVehicle` adds a vehicle for the player, tribe, type and id; with the captain flag set it
 also adds a human of the type's `logiccommander` job (`vehicletypes.ini`: 25 trader for the carts, 24
