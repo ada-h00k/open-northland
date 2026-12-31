@@ -24,7 +24,7 @@ import type { SourceAssetIndex } from './source-files.js';
 
 /** Directory holding the creature `.pcx` palettes, the `playerNN.pcx` player colours among them. */
 const CREATURES_DIR = 'Data/engine2d/bin/palettes/creatures';
-/** The reference palette the synthetic (no-original) player colours are toned from. */
+/** The reference palette the synthetic player colours are toned from. */
 const SYNTHETIC_REFERENCE_PCX = 'player01.pcx';
 /** Human character bobs get the recolourable indexed atlas; everything else keeps its baked RGB atlas. */
 const CHARACTER_BMD_RE = /(^|\/)cr_hum_/i;
@@ -139,8 +139,9 @@ async function bakeRecolours(
 
 /**
  * Writes the sign atlas of each synthetic player colour under the stem the original's own palettes
- * would give it (`ls_temp.human_playerNN`, one-based), toned from player 0's palette. The app reads
- * it with player 0's sign records, the frames every player's records share.
+ * give it (`ls_temp.human_playerNN`, one-based), toned from player 0's palette; it takes the place of
+ * one already served there. A colour without sign records of its own reads it with player 0's, whose
+ * frames every player's records share.
  */
 export async function convertSignPlayerAtlases(
   atlases: BobAtlasCatalog,

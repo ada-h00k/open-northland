@@ -38,8 +38,8 @@ export const PLAYER_SWATCH_COLORS: readonly number[] = [
 ];
 
 /** The `ls_temp` atlas a player colour's signs, flags and markers draw from: the original's own
- *  `human_playerNN` (one-based) for 0-9, after that the one the pipeline's `convertSignPlayerAtlases`
- *  tones under the same name. */
+ *  `human_playerNN` (one-based), or for a colour this game tones the one the pipeline's
+ *  `convertSignPlayerAtlases` writes under the same name. */
 export function playerSignAtlasStem(colorId: number): string {
   return `ls_temp.human_player${String(colorId + 1).padStart(2, '0')}`;
 }

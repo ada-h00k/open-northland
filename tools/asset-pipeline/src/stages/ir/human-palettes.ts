@@ -151,8 +151,8 @@ const syntheticRampName = (ramp: string, color: string): string => `${ramp} as $
  * good recipes, the ramps the recipes name resolved to their 16 colours, and the base palettes the looks
  * name. Throws on a player, armor or cart recipe, a ramp or a base palette that does not resolve.
  *
- * Player colours from 10 on have no original. Approximation: their recipes copy colour 0's with every
- * ramp toned to the colour's {@link PLAYER_COLORS} tone.
+ * A colour {@link PLAYER_COLORS} tones, one past the original's ten or its redrawn neon, copies colour
+ * 0's recipes with every ramp in that tone.
  */
 export async function buildHumanPalettes(sources: HumanPaletteSources): Promise<HumanPalettes> {
   const recipeByName = new Map(sources.recipes.map((r) => [r.name, r]));

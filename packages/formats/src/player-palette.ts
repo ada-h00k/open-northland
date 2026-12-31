@@ -1,8 +1,8 @@
 /**
  * Player (team) colours. The original gives a player's humans the `player_NN` (male) or `woman_NN`
  * (female) `randompalette.ini` recipe of its colour, which patch the `Player NN` ramps (colour ranges
- * of a `playerNN.pcx`) onto clothing bands. The original ships 10 player colours; the other 14 are
- * toned approximations of player 0's with no original equivalent.
+ * of a `playerNN.pcx`) onto clothing bands. The original ships 10 player colours; the other 14, and
+ * this game's neon, are player 0's in another tone.
  */
 
 import { type MAP_PLAYER_COLORS, PLAYER_COLOR_NAMES } from '@open-northland/data';
@@ -43,8 +43,8 @@ export interface PlayerColorDef {
   readonly id: number;
   readonly name: string;
   /**
-   * `pcx` reads the band from a shipped `playerNN.pcx`; `synthetic` tones the reference ramps, an
-   * approximation with no original equivalent.
+   * `pcx` reads the band from a shipped `playerNN.pcx`; `synthetic` tones the reference ramps, a
+   * choice of this game's.
    */
   readonly source:
     | { readonly kind: 'pcx'; readonly file: string }
@@ -55,10 +55,14 @@ export interface PlayerColorDef {
 const PALE_YELLOW: PlayerTone = { hue: 55, shade: 0.45 };
 const LIGHT_GOLD: PlayerTone = { hue: 48, shade: 0.45 };
 
-type ExtraPlayerColor = Exclude<(typeof PLAYER_COLOR_NAMES)[number], (typeof MAP_PLAYER_COLORS)[number]>;
+type TonedPlayerColor =
+  Exclude<(typeof PLAYER_COLOR_NAMES)[number], (typeof MAP_PLAYER_COLORS)[number]> | 'neon';
 
-/** The tone of each colour past the original's ten. */
-const EXTRA_TONES: Readonly<Record<ExtraPlayerColor, SyntheticPlayerTone>> = {
+/** The tone of each colour past the original's ten, and of the one of the ten drawn in another. */
+const TONES: Readonly<Record<TonedPlayerColor, SyntheticPlayerTone>> = {
+  // Project choice: the original's neon is an olive that passes for its yellow on the map, so two sides in
+  // them could not be told apart. This one stands between its green and spring.
+  neon: { hue: 95, saturation: 1.3, shade: 0.15 },
   // Hue-rotated to fill the gaps between the shipped hues.
   spring: { hue: 140 },
   teal: { hue: 168 },
@@ -77,15 +81,15 @@ const EXTRA_TONES: Readonly<Record<ExtraPlayerColor, SyntheticPlayerTone>> = {
   lavender: { hue: 265, saturation: 0.45, shade: 0.35, emblem: { hue: 275, shade: -0.45 } },
 };
 
-const isExtraColor = (name: string): name is ExtraPlayerColor => Object.hasOwn(EXTRA_TONES, name);
+const isTonedColor = (name: string): name is TonedPlayerColor => Object.hasOwn(TONES, name);
 
 /**
  * The player colours of `PLAYER_COLOR_NAMES`, slot order = player id. Ids 0–9 follow the original's
- * `TPlayerColorId` order (`logicdefines.inc`) and read their `pcx` files from
+ * `TPlayerColorId` order (`logicdefines.inc`) and, all but the toned neon, read their `pcx` files from
  * `Data/engine2d/bin/palettes/creatures/`; the shipped files number the colours from 01.
  */
 export const PLAYER_COLORS: readonly PlayerColorDef[] = PLAYER_COLOR_NAMES.map((name, id): PlayerColorDef => {
-  if (isExtraColor(name)) return { id, name, source: { kind: 'synthetic', ...EXTRA_TONES[name] } };
+  if (isTonedColor(name)) return { id, name, source: { kind: 'synthetic', ...TONES[name] } };
   const number = String(id + 1).padStart(PCX_NUMBER_DIGITS, '0');
   return { id, name, source: { kind: 'pcx', file: `player${number}.pcx` } };
 });
