@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Building, Settler, seatPassenger } from '../../../../../src/components/index.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { Simulation, type TerrainMap } from '../../../../../src/index.js';
+import { LIGHT_RAID_DEPTH_NODES } from '../../../../../src/systems/ai-shared/military/defence/alarm.js';
 import {
   ALARM_MARGIN_NODES,
   ALARM_STAND_DOWN_MARGIN_NODES,
@@ -224,8 +225,8 @@ describe('ai defence alarm - margin', () => {
     }
   });
 
-  it("rings for a man in his own town only from the bow's plain reach, since nobody goes out at him", () => {
-    const watch = threatWatchNodes(ctxOf(setup().sim), VIKING);
+  it("rings for a lone man in his own town only a light raid's depth inside the bow's plain reach", () => {
+    const watch = threatWatchNodes(ctxOf(setup().sim), VIKING) - LIGHT_RAID_DEPTH_NODES;
     for (const [lo, rings] of [
       [watch - 1, true],
       [watch, false],

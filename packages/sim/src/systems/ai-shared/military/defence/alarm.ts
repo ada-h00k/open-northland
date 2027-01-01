@@ -28,7 +28,7 @@ const LIGHT_RAID_MEN_MARGIN = 1;
 /** How much deeper than the alarm's own band a light raid stands before a seat that keeps `working` under it
  *  rings, in map points (authored): within the bow the people indoors shoot with, so a few men who only show
  *  themselves at its edge empty no workshop. */
-const LIGHT_RAID_DEPTH_NODES = 3;
+export const LIGHT_RAID_DEPTH_NODES = 3;
 
 /** Ring and unring the seat's shelters: defence mode goes up on every standing shelter a raider has closed
  *  inside its {@link watchBandOf} ({@link closedOn}), an armed ship inside its plain watch or a crewed
