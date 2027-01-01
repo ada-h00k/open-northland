@@ -5,7 +5,7 @@ import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/w
 import { carry, toughen, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Equipment, Health, Stance, WOUND_STEP_PER_MILLE } = components;
+const { Equipment, Health, POISON_STEP_PER_MILLE, Stance } = components;
 const POISON = 'poison';
 const UNUSED = fx.fromInt(0);
 const VIEW = { focus: { x: 19, y: 8 }, zoom: 0.9 };
@@ -83,7 +83,7 @@ function build(sim: Simulation): void {
     );
     toughen(sim, body, ENDURANCE);
     // The poison that takes exactly `strength` marks a second for the whole of the ladder's time.
-    const perSecond = (strength * ENDURANCE * WOUND_STEP_PER_MILLE) / PER_MILLE;
+    const perSecond = (strength * ENDURANCE * POISON_STEP_PER_MILLE) / PER_MILLE;
     const dose = { seconds: LADDER_SECONDS, healingPct: LADDER_HEALING_PCT };
     systems.poison(sim.world, body, perSecond * LADDER_SECONDS, dose, null, null);
     return body;

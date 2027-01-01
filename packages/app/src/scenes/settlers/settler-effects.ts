@@ -173,7 +173,12 @@ function buildSecondRow(sim: Simulation): SecondRow {
   const dose = { seconds: LASTING_SECONDS, healingPct: POISON_HEALING_PCT };
   systems.poison(world, poisoned, POISON_PER_SECOND * LASTING_SECONDS, dose, null, null);
   const ablaze = man(ARMED.shortSword, 'ablaze');
-  systems.setAblaze(world, ablaze, BURN_PER_SECOND * LASTING_SECONDS, LASTING_SECONDS, null, null);
+  const fire = {
+    size: 'small',
+    hitpoints: BURN_PER_SECOND * LASTING_SECONDS,
+    seconds: LASTING_SECONDS,
+  } as const;
+  systems.setAblaze(world, ablaze, fire, null, null);
   const burning = man(ARMED.shortSword, 'burning');
   const at = cellAnchorNode(columnOf(SECOND_SLOT.burning), SECOND_ROW_Y);
   world.add(world.create(), GroundFire, {

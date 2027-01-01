@@ -553,7 +553,8 @@ export const enGame = {
         text: 'Loses {hp} Health a second. Potions and balms heal him {pct}% less.',
       },
       ablaze: {
-        title: 'Ablaze',
+        title: 'Burning lightly',
+        titleBig: 'Burning fiercely',
         text: 'Loses {hp} Health a second until the fire burns out.',
       },
       burning: {
@@ -1281,8 +1282,10 @@ export const enGame = {
       companyHold: 'Holds the company need for {minutes} min',
       uses: '{count} sips',
       throws: '{count} throws',
-      fire: 'Sets people and animals alight: +{hit}% of the blow at once and {burn}% over {seconds} s',
-      fireUnmailed: 'Against no armour, tunic and leather: +{hit}% at once and {burn}% from burning',
+      fire: 'Burns people and animals: +{hit} damage at once',
+      fireIgnites:
+        'May set them alight, a heavy blow more often: a small fire takes {small} Health in {smallSeconds} s, a big one {big} in {bigSeconds} s',
+      fireUnmailed: 'Against no armour, tunic and leather: +{hit} at once, {small} or {big} from burning',
       poison: 'Poisons: {pct}% of the blow again over {seconds} s',
       poisonHealing: 'Potions and balms heal the poisoned {pct}% less',
       doses: 'Poisoned blows: {count}',

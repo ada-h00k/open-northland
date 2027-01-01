@@ -18,6 +18,7 @@ import type { Fixed } from '../../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, positionOfNode } from '../../../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../../../nav/terrain/index.js';
+import { ownFire } from '../../../../../conflict/ablaze.js';
 import type { FallenMark } from '../../../../../conflict/fallen-mark.js';
 import {
   isLiveMark,
@@ -71,6 +72,8 @@ export interface LooseShot {
   /** The dose the shooter spent on this shot. */
   readonly poison?: EquipPoison;
   readonly burning?: boolean;
+  /** Alight from the shooter's fire amulet alone (`Projectile.amuletLit`). */
+  readonly amuletLit?: boolean;
 }
 
 /**
@@ -139,6 +142,8 @@ export function looseSettlerShot(
   // A thrown good never flies alight, so it leaves the bearer's Greek fire unspent. The owner's ruling.
   const thrown = weapon.thrown === true;
   const lit = !thrown && target !== null && spendBurningShotUse(world, ctx, shooter);
+  const fuelled = lit || (!thrown && world.has(shooter, BurningShots));
+  const amuletLit = !fuelled && !thrown && fireOnHit !== undefined;
   const post = standsAtPost(world, shooter);
   const clipTicks = settler === undefined ? 0 : attackClipTiming(ctx.content, settler).length;
   looseProjectile(world, ctx, {
@@ -155,7 +160,8 @@ export function looseSettlerShot(
     ...(frostOnHitPct > 0 ? { frostOnHitPct } : {}),
     ...(fireOnHit !== undefined ? { fireOnHit } : {}),
     ...(poison !== undefined ? { poison } : {}),
-    burning: lit || (!thrown && world.has(shooter, BurningShots)),
+    burning: fuelled || amuletLit,
+    amuletLit,
   });
 }
 
@@ -235,9 +241,10 @@ export function looseProjectile(world: World, ctx: SystemContext, shot: LooseSho
     blowTicks: shot.blowTicks,
     ...(shot.blowShare !== undefined ? { blowShare: shot.blowShare } : {}),
     ...(shot.frostOnHitPct !== undefined ? { frostOnHitPct: shot.frostOnHitPct } : {}),
-    ...(shot.fireOnHit !== undefined ? { fireOnHit: { ...shot.fireOnHit } } : {}),
+    ...(shot.fireOnHit !== undefined ? { fireOnHit: ownFire(shot.fireOnHit) } : {}),
     ...(shot.poison !== undefined ? { poison: { ...shot.poison } } : {}),
     ...(shot.burning === true ? { burning: true as const } : {}),
+    ...(shot.amuletLit === true ? { amuletLit: true as const } : {}),
     missSounds: { ...shot.weapon.missSounds },
     munitionType: shot.weapon.munitionType,
     ...(shot.weapon.thrown === true ? { thrown: true } : {}),

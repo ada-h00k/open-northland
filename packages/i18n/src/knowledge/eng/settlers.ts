@@ -345,8 +345,8 @@ export const SETTLERS: ArticleGroup = {
                 'Egyptian [[good:poison|Poison]]',
               ],
               [
-                '[[state:ablaze|Ablaze]]',
-                'Within {{fire.seconds}} s he loses another {{fire.burnPct}}% of the blow’s damage, or {{fire.unmailedBurnPct}}% in no armour, a tunic or leather.',
+                '[[state:ablaze|Burning lightly or fiercely]]',
+                'A small fire takes {{fire.small}} health in {{fire.smallSeconds}} s, a big one {{fire.big}} in {{fire.bigSeconds}} s, or {{fire.unmailedSmall}} and {{fire.unmailedBig}} in no armour, a tunic or leather. The more health the blow took, the more often it lights the big one.',
                 '[[good:amulet_fire|Amulet of Fire]]',
               ],
               [

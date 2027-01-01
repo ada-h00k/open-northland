@@ -128,6 +128,8 @@ const SHOT_LAND_TICKS = 15;
 /** A carried good that sets its bearer's shots alight, two shots a pot. */
 const FIRE_POT = 9;
 const FIRE_POT_USES = 2;
+/** A carried good that strikes with fire, which lights its bearer's arrows too. */
+const FIRE_AMULET = 10;
 /** Long enough for a bowman to loose three arrows. */
 const SHOTS_WATCH_TICKS = 400;
 
@@ -142,6 +144,21 @@ function content(): ContentSet {
           typeId: FIRE_POT,
           id: 'fire_pot',
           equip: { category: 'misc', wears: true, uses: FIRE_POT_USES, burningShots: true },
+        },
+        {
+          typeId: FIRE_AMULET,
+          id: 'fire_amulet',
+          equip: {
+            category: 'misc',
+            wears: false,
+            fireOnHit: {
+              damage: 5,
+              smallPct: 15,
+              small: { burn: 8, seconds: 4 },
+              big: { burn: 40, seconds: 4 },
+              unmailedPct: 200,
+            },
+          },
         },
       ],
       jobs: [
@@ -411,24 +428,33 @@ describe('projectiles - frozen flight chord + on-contact damage', () => {
     expect(sim.world.get(archer, Equipment).misc[0]).toBeNull();
   });
 
-  it('a burning arrow deals its own share more to a house it comes down on', () => {
+  it.each([
+    ['its own share more when Greek fire lit it', null, BURNING_ARROW_VS_STRUCTURE_PCT],
+    ['a plain blow when only the fire amulet did', FIRE_AMULET, 100],
+  ])('a burning arrow deals a house it comes down on %s', (_, amulet, sharePct) => {
     const sim = new Simulation({ seed: 1, content: content(), map: grassMap(28, 3) });
-    setBurningShots(sim.world, marksmanAt(sim, 0, 1), true);
+    const archer = marksmanAt(sim, 0, 1);
+    if (amulet === null) setBurningShots(sim.world, archer, true);
+    else {
+      const misc = [{ goodType: amulet, degreeOfUse: fx.fromInt(0) }, null, null, null];
+      sim.world.add(archer, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
+    }
     const target = fighterAt(sim, 8, 1, FRANK, IDLE);
 
     stepToLaunch(sim);
     const shot = shotInFlight(sim);
     sim.world.mut(target, Position).x = fx.fromInt(11);
     const house = sim.world.create();
-    const { aimX, aimY } = sim.world.get(shot, Projectile);
+    const { aimX, aimY, burning } = sim.world.get(shot, Projectile);
+    expect(burning).toBe(true);
     sim.world.add(house, Position, { x: aimX, y: aimY });
     sim.world.add(house, Building, { ...standingHouse(sim.content, HUT, FRANK), built: ONE, level: 0 });
     sim.world.add(house, Health, { hitpoints: TARGET_HP, max: TARGET_HP });
     sim.world.add(house, Owner, { player: 1 });
     for (let i = 0; i < 20 && sim.world.isAlive(shot); i++) sim.step();
 
-    const burning = Math.floor((BOW_DAMAGE_VS_HOUSE * BURNING_ARROW_VS_STRUCTURE_PCT) / 100);
-    expect(sim.world.get(house, Health).hitpoints).toBe(TARGET_HP - burning);
+    const dealt = Math.floor((BOW_DAMAGE_VS_HOUSE * sharePct) / 100);
+    expect(sim.world.get(house, Health).hitpoints).toBe(TARGET_HP - dealt);
   });
 
   it('strikes another enemy standing where it comes down, against its own armor', () => {

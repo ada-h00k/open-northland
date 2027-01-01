@@ -1,4 +1,6 @@
 import {
+  BLAZE_SIZES,
+  type BlazeSize,
   isPersonStage,
   MISSION_BEHAVIOUR,
   type PersonJobView,
@@ -7,7 +9,6 @@ import {
   PLACED_SCALE_FULL_PCT,
 } from '@open-northland/data';
 import { ONE, components as simComponents } from '@open-northland/sim';
-import { burnHeat } from '../../effects/burning-bodies.js';
 import { readNumField, readNumFieldOrNull } from '../../snapshot/index.js';
 import type { SpriteState } from '../draw-item.js';
 
@@ -112,15 +113,14 @@ export function readRagePhase(components: Readonly<Record<string, unknown>>): 'r
   return phase === 'raging' || phase === 'spent' ? phase : null;
 }
 
-/** How hot the fire on a body is (`Ablaze`), 0..1, or `null`. */
-export function readAblazeHeat(components: Readonly<Record<string, unknown>>): number | null {
-  const fire = components.Ablaze as
-    | { strength?: unknown; pending?: unknown; perSecond?: unknown }
-    | undefined;
-  return typeof fire?.strength === 'number' &&
-    typeof fire.pending === 'number' &&
-    typeof fire.perSecond === 'number'
-    ? burnHeat(fire.strength, fire.pending, fire.perSecond)
+/** The fire on a body (`Ablaze`), or `null`. */
+export function readAblaze(
+  components: Readonly<Record<string, unknown>>,
+): { readonly size: BlazeSize; readonly pending: number; readonly perSecond: number } | null {
+  const fire = components.Ablaze as { size?: unknown; pending?: unknown; perSecond?: unknown } | undefined;
+  const size = BLAZE_SIZES.find((known) => known === fire?.size);
+  return size !== undefined && typeof fire?.pending === 'number' && typeof fire.perSecond === 'number'
+    ? { size, pending: fire.pending, perSecond: fire.perSecond }
     : null;
 }
 

@@ -141,7 +141,7 @@ describe('BurningShotLayer', () => {
 
   it('burns on a body alight as long as the pool draws it, wrapped round it, and dies down after', () => {
     const { draw } = fire();
-    const man = { id: MAN, components: { Ablaze: { pending: 100, perSecond: 25, strength: 5 } } };
+    const man = { id: MAN, components: { Ablaze: { size: 'big', pending: 100, perSecond: 25 } } };
     const standing = drawnGeometry({
       anchorOf: () => FEET,
       boundsOf: () => ({ minX: FEET.x - 10, maxX: FEET.x + 10, minY: FEET.y - 38, maxY: FEET.y }),

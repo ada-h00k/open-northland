@@ -185,15 +185,27 @@ export const EquipPoison = z.strictObject({
 });
 export type EquipPoison = z.infer<typeof EquipPoison>;
 
+/** What one size of fire takes from a body alight: `burn` hitpoints over `seconds`. */
+const EquipBlaze = z.strictObject({
+  burn: z.number().int().positive(),
+  seconds: z.number().int().positive(),
+});
+
+/** The sizes of fire a fiery blow can light on a body. */
+export const BLAZE_SIZES = ['small', 'big'] as const;
+export type BlazeSize = (typeof BLAZE_SIZES)[number];
+
 /**
- * The fire a bearer's blow or shot strikes a living victim with, our rule: `damagePct` percent of the
- * blow's damage at once on top of it, and `burnPct` percent of it over the `seconds` after the latest fiery
- * blow. Those are the shares against mail and plate; anyone else takes `unmailedPct` percent of both.
+ * The fire a bearer's blow or shot strikes a living victim with, our rule: `damage` hitpoints at once on top
+ * of a wounding blow, whatever the weapon, and a chance to set him alight. The share of his full hitpoints
+ * the blow took is the chance in percent of the `big` fire, and `smallPct` more that of the `small` one. The
+ * amounts are those against mail and plate; anyone else takes `unmailedPct` percent of them.
  */
 export const EquipFire = z.strictObject({
-  damagePct: z.number().int().positive(),
-  burnPct: z.number().int().positive(),
-  seconds: z.number().int().positive(),
+  damage: z.number().int().positive(),
+  smallPct: z.number().int().min(0).max(100),
+  small: EquipBlaze,
+  big: EquipBlaze,
   unmailedPct: z.number().int().min(100),
 });
 export type EquipFire = z.infer<typeof EquipFire>;

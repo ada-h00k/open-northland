@@ -1,5 +1,6 @@
 import { ANIMAL_TRIBE_CATTLE, ANIMAL_TRIBE_STAGS } from '@open-northland/content/catalog/animal-tribes';
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
+import type { BlazeSize } from '@open-northland/data';
 import { cellAnchorNode, components, type Entity, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
@@ -11,27 +12,32 @@ import {
 import { carry, toughen, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Ablaze, Health, Stance, WOUND_STEP_PER_MILLE } = components;
+const { Ablaze, Health, Stance } = components;
 const FIRE_AMULET = 'amulet_fire';
 const STRENGTH_AMULET = 'amulet_strength';
 const VIEW = { focus: { x: 20, y: 9 }, zoom: 0.85 };
 const BODIES_VIEW = { focus: { x: 17, y: 39 }, zoom: 1.6 };
 const RUN_TICKS = 120;
-/** The ladder: one body per mark of a fire's strength, none first, on a pool the fire cannot empty. */
-const LADDER = { x: 12, y: 38, step: 2, strengths: [0, 1, 2, 3, 4, 5] } as const;
+/** The bodies that burn for show, on a pool the fire cannot empty: one without fire, then the small fire and
+ *  the big one. */
+const LADDER = {
+  x: 12,
+  y: 38,
+  step: 2,
+  fires: [null, 'small', 'small', 'small', 'big', 'big', 'big'],
+} as const;
 /** Beasts alight beside the ladder, whose fire spreads along their longer bodies. */
 const BEASTS = {
   y: 42,
-  strength: 4,
   herds: [
-    { tribe: ANIMAL_TRIBE_CATTLE, x: 14 },
-    { tribe: ANIMAL_TRIBE_STAGS, x: 19 },
+    { tribe: ANIMAL_TRIBE_STAGS, x: 15, fire: 'small' },
+    { tribe: ANIMAL_TRIBE_CATTLE, x: 20, fire: 'big' },
   ],
 } as const;
 const ENDURANCE = 1_000_000;
 /** Long enough for the ladder's fire to outlast any look at it. */
 const LADDER_SECONDS = 3600;
-const PER_MILLE = 1000;
+const BURNS_PER_SECOND: Readonly<Record<BlazeSize, number>> = { small: 40, big: 250 };
 
 interface Skirmish {
   readonly x: number;
@@ -56,11 +62,12 @@ interface Cast {
 }
 const casts = new WeakMap<Simulation, Cast>();
 
-/** Set `body` on a fire that takes exactly `strength` marks a second for the whole of the ladder's time. */
-function setLastingFire(sim: Simulation, body: Entity, strength: number): void {
+/** Set `body` on a fire that lasts for the whole of the ladder's time, or on none. */
+function setLastingFire(sim: Simulation, body: Entity, size: BlazeSize | null): void {
   toughen(sim, body, ENDURANCE);
-  const perSecond = (strength * ENDURANCE * WOUND_STEP_PER_MILLE) / PER_MILLE;
-  systems.setAblaze(sim.world, body, perSecond * LADDER_SECONDS, LADDER_SECONDS, null, null);
+  if (size === null) return;
+  const hitpoints = BURNS_PER_SECOND[size] * LADDER_SECONDS;
+  systems.setAblaze(sim.world, body, { size, hitpoints, seconds: LADDER_SECONDS }, null, null);
 }
 
 function build(sim: Simulation): void {
@@ -78,15 +85,15 @@ function build(sim: Simulation): void {
       struck.push(fighter(skirmish, skirmish.x + skirmish.gap, row, ENEMY_PLAYER, STRENGTH_AMULET));
     }
   }
-  const ladder = LADDER.strengths.map((strength, i) => {
+  const ladder = LADDER.fires.map((fire, i) => {
     const at = cellAnchorNode(LADDER.x + i * LADDER.step, LADDER.y);
     const body = spawnSettlerAtNode(sim, ARMED.shortSword, at, HUMAN_PLAYER);
-    setLastingFire(sim, body, strength);
+    setLastingFire(sim, body, fire);
     return body;
   });
-  for (const { tribe, x } of BEASTS.herds)
+  for (const { tribe, x, fire } of BEASTS.herds)
     for (const beast of spawnAnimalHerdDirect(sim, tribe, x, BEASTS.y, { count: 1 }))
-      setLastingFire(sim, beast, BEASTS.strength);
+      setLastingFire(sim, beast, fire);
   casts.set(sim, { struck, ladder });
 }
 
@@ -108,11 +115,16 @@ export const fireScene: SceneDefinition = {
   ],
   checks: [
     {
-      label: 'a stronger fire takes more hitpoints, and a body not alight loses none',
+      label: 'the big fire takes more hitpoints than the small one, and a body not alight loses none',
       predicate: (sim) => {
-        const lost = (casts.get(sim)?.ladder ?? []).map((body) => lostHitpoints(sim, body));
+        const ladder = casts.get(sim)?.ladder ?? [];
+        const lostIn = (fire: BlazeSize | null): number[] =>
+          ladder.filter((_, i) => LADDER.fires[i] === fire).map((body) => lostHitpoints(sim, body));
+        const small = lostIn('small');
         return (
-          lost.length > 1 && lost[0] === 0 && lost.every((value, i) => i === 0 || value > (lost[i - 1] ?? 0))
+          lostIn(null).every((lost) => lost === 0) &&
+          small.every((lost) => lost > 0) &&
+          Math.min(...lostIn('big')) > Math.max(...small)
         );
       },
     },

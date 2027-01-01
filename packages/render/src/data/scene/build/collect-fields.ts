@@ -1,4 +1,5 @@
 import { components as simComponents, type WorldSnapshot } from '@open-northland/sim';
+import { burnHeat } from '../../effects/burning-bodies.js';
 import type { FogGhost, GhostSource } from '../../fog/index.js';
 import { isVisible, ONE, tileToScreen, type Viewport } from '../../projection/index.js';
 import { readNumField } from '../../snapshot/index.js';
@@ -14,7 +15,7 @@ import {
   assignStaticFields,
   copyStaticFields,
   type PlayedJobOf,
-  readAblazeHeat,
+  readAblaze,
   readAtomicClipTicks,
   readAtomicDuration,
   readAtomicElapsed,
@@ -93,8 +94,8 @@ export function assignSettlerFields(
   }
   const rage = readRagePhase(components);
   if (rage !== null) item.rage = rage;
-  const ablaze = readAblazeHeat(components);
-  if (ablaze !== null) item.ablaze = ablaze;
+  const fire = readAblaze(components);
+  if (fire !== null) item.ablaze = burnHeat(fire.size, fire.pending, fire.perSecond);
   const poison = readPoisonStrength(components);
   if (poison !== null) item.poison = poison;
   if (venomGoods !== undefined && readCarriesLiveGood(components, venomGoods)) item.venom = true;

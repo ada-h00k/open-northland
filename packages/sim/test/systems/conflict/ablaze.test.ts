@@ -1,4 +1,4 @@
-import type { EquipFire, EquipPoison } from '@open-northland/data';
+import type { BlazeSize, EquipFire, EquipPoison } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   Ablaze,
@@ -12,11 +12,19 @@ import {
   Position,
   Projectile,
   playerTally,
+  setCustomRules,
 } from '../../../src/components/index.js';
 import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { fx, Simulation } from '../../../src/index.js';
-import { setAblaze } from '../../../src/systems/conflict/ablaze.js';
+import {
+  exportSaveGame,
+  fx,
+  parseSaveGame,
+  restoreSimulation,
+  Simulation,
+  serializeSaveGame,
+} from '../../../src/index.js';
+import { type Blaze, ignitionChances, setAblaze } from '../../../src/systems/conflict/ablaze.js';
 import { poison } from '../../../src/systems/conflict/poison.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/index.js';
 import { ARMOR_MATERIAL } from '../../../src/systems/readviews/index.js';
@@ -32,8 +40,21 @@ const WOODCUTTER = 1;
 const STRIKER_PLAYER = 0;
 const VICTIM_PLAYER = 1;
 const AMULET = 999;
+/** A defence amulet, and the percents it and the damage rule let through. */
+const GUARD = 998;
+const GUARDED_PCT = 50;
+const RULED_PCT = 150;
+const MAP = grassCellMap(12, 4);
 const DOSE: EquipPoison = { damagePct: 50, seconds: 4, healingPct: 50 };
-const FIRE: EquipFire = { damagePct: 10, burnPct: 20, seconds: 4, unmailedPct: 200 };
+const SECONDS = 4;
+/** Lights a small fire with every blow that lights no big one. */
+const FIRE: EquipFire = {
+  damage: 20,
+  smallPct: 100,
+  small: { burn: 40, seconds: SECONDS },
+  big: { burn: 400, seconds: SECONDS },
+  unmailedPct: 200,
+};
 const POOL = 10_000;
 const BLOW = 200;
 const ARROW = {
@@ -58,7 +79,13 @@ function fireContent() {
     atomics: {},
     equip: { category: 'misc' as const, wears: false, fireOnHit: FIRE },
   };
-  return { ...base, goods: [...base.goods, amulet] };
+  const guard = {
+    ...amulet,
+    typeId: GUARD,
+    id: 'amulet_defense',
+    equip: { category: 'misc' as const, wears: false, damageTakenPct: GUARDED_PCT },
+  };
+  return { ...base, goods: [...base.goods, amulet, guard] };
 }
 
 function personAt(sim: Simulation, x: number, player: number): Entity {
@@ -78,38 +105,64 @@ function personAt(sim: Simulation, x: number, player: number): Entity {
   return e;
 }
 
-function carryAmulet(sim: Simulation, e: Entity): void {
+function carry(sim: Simulation, e: Entity, goodType: number): void {
   sim.world.add(e, Equipment, {
     tool: null,
     weapon: null,
     armor: null,
     boots: null,
-    misc: [{ goodType: AMULET, degreeOfUse: fx.fromInt(0) }, null, null, null],
+    misc: [{ goodType, degreeOfUse: fx.fromInt(0) }, null, null, null],
   });
 }
 
 function duel() {
-  const sim = new Simulation({ seed: 1, content: fireContent(), map: grassCellMap(12, 4) });
+  const sim = new Simulation({ seed: 1, content: fireContent(), map: MAP });
   const striker = personAt(sim, 3, STRIKER_PLAYER);
   const victim = personAt(sim, 4, VICTIM_PLAYER);
-  carryAmulet(sim, striker);
+  carry(sim, striker, AMULET);
   const lost = () => POOL - sim.world.get(victim, Health).hitpoints;
   return { sim, striker, victim, lost };
 }
 
+const blaze = (size: BlazeSize, hitpoints: number): Blaze => ({ size, hitpoints, seconds: SECONDS });
+
 describe('a fiery blow', () => {
   it.each([
-    ['chain', ARMOR_MATERIAL.CHAIN, 20, 40],
-    ['plate', ARMOR_MATERIAL.PLATE, 20, 40],
-    ['leather', ARMOR_MATERIAL.LEATHER, 40, 80],
-    ['a tunic', ARMOR_MATERIAL.WOOL, 40, 80],
-    ['no armor', ARMOR_MATERIAL.NONE, 40, 80],
-  ])('adds its share at once and leaves the rest burning on a man in %s', (_, armorClass, hit, burn) => {
-    const { sim, striker, victim, lost } = duel();
-    if (armorClass !== ARMOR_MATERIAL.NONE) sim.world.add(victim, Armor, { armorClass });
-    resolveCombatHit(sim.world, ctxOf(sim), striker, victim, { damage: BLOW }, [], 'melee');
-    expect(lost()).toBe(BLOW + hit);
-    expect(sim.world.get(victim, Ablaze)).toMatchObject({ pending: burn, perSecond: burn / FIRE.seconds });
+    ['chain', ARMOR_MATERIAL.CHAIN, 1],
+    ['plate', ARMOR_MATERIAL.PLATE, 1],
+    ['leather', ARMOR_MATERIAL.LEATHER, 2],
+    ['a tunic', ARMOR_MATERIAL.WOOL, 2],
+    ['no armor', ARMOR_MATERIAL.NONE, 2],
+  ])('burns a man in %s for the same amounts whatever the blow deals', (_, armorClass, times) => {
+    for (const damage of [1, BLOW / 2]) {
+      const { sim, striker, victim, lost } = duel();
+      if (armorClass !== ARMOR_MATERIAL.NONE) sim.world.add(victim, Armor, { armorClass });
+      resolveCombatHit(sim.world, ctxOf(sim), striker, victim, { damage }, [], 'melee');
+      expect(lost()).toBe(damage + times * FIRE.damage);
+      const burn = times * FIRE.small.burn;
+      expect(sim.world.get(victim, Ablaze)).toMatchObject({
+        size: 'small',
+        pending: burn,
+        perSecond: burn / SECONDS,
+      });
+    }
+  });
+
+  it('lights the big fire by the share of health the blow took, and the small one by its own chance', () => {
+    const fire = { ...FIRE, smallPct: 15 };
+    expect(ignitionChances(fire, POOL / 10, POOL)).toEqual({ big: 10, small: 15 });
+    expect(ignitionChances(fire, (POOL * 9) / 10, POOL)).toEqual({ big: 90, small: 10 });
+    expect(ignitionChances(fire, 2 * POOL, POOL)).toEqual({ big: 100, small: 0 });
+
+    const sizes = new Set<string>();
+    const { sim, striker, victim } = duel();
+    for (let i = 0; i < 40; i++) {
+      sim.world.mut(victim, Health).hitpoints = POOL;
+      sim.world.remove(victim, Ablaze);
+      resolveCombatHit(sim.world, ctxOf(sim), striker, victim, { damage: POOL / 2 }, [], 'melee');
+      sizes.add(sim.world.get(victim, Ablaze).size);
+    }
+    expect(sizes).toEqual(new Set(['small', 'big']));
   });
 
   it('adds nothing to a blow at a wall', () => {
@@ -127,8 +180,47 @@ describe('a fiery blow', () => {
     looseSettlerShot(sim.world, ctxOf(sim), striker, striker, victim, ARROW, null, 0);
     sim.world.destroy(striker);
     while ([...sim.world.query(Projectile)].length > 0) sim.step();
-    expect(lost()).toBeGreaterThanOrEqual(BLOW);
-    expect(sim.world.get(victim, Ablaze).pending).toBe(80);
+    expect(lost()).toBeGreaterThanOrEqual(BLOW + 2 * FIRE.damage);
+    expect(sim.world.has(victim, Ablaze)).toBe(true);
+  });
+
+  it('saves with two such arrows in flight', () => {
+    const { sim, striker, victim } = duel();
+    for (let i = 0; i < 2; i++)
+      looseSettlerShot(sim.world, ctxOf(sim), striker, striker, victim, ARROW, null, 0);
+    const save = parseSaveGame(JSON.parse(serializeSaveGame(exportSaveGame(sim))));
+    const restored = restoreSimulation(save, { content: sim.content, map: MAP });
+    const fires = [...restored.world.query(Projectile)].map(
+      (p) => restored.world.get(p, Projectile).fireOnHit,
+    );
+    expect(fires).toEqual([FIRE, FIRE]);
+  });
+
+  it.each([
+    ['an arrow flies alight', ARROW, true],
+    ['a thrown good does not', { ...ARROW, thrown: true as const }, undefined],
+  ])('%s, and either deals a man the blow and its fire alone', (_, weapon, alight) => {
+    const { sim, striker, victim } = duel();
+    looseSettlerShot(sim.world, ctxOf(sim), striker, striker, victim, weapon, null, 0);
+    const [shot] = [...sim.world.query(Projectile)];
+    if (shot === undefined) throw new Error('no shot in flight');
+    expect(sim.world.get(shot, Projectile).burning).toBe(alight);
+    const dealt: number[] = [];
+    while (sim.world.isAlive(shot)) {
+      sim.step();
+      for (const ev of sim.snapshot().events) if (ev.kind === 'projectileHit') dealt.push(ev.damage);
+    }
+    expect(dealt).toEqual([BLOW + 2 * FIRE.damage]);
+  });
+
+  it("is cut once by the victim's defence amulet and scaled once by the damage rule of its side", () => {
+    const { sim, striker, victim, lost } = duel();
+    carry(sim, victim, GUARD);
+    setCustomRules(sim.world, { playerDamagePct: RULED_PCT });
+    resolveCombatHit(sim.world, ctxOf(sim), striker, victim, { damage: BLOW }, [], 'melee');
+    const share = (GUARDED_PCT / 100) * (RULED_PCT / 100);
+    expect(lost()).toBe((BLOW + 2 * FIRE.damage) * share);
+    expect(sim.world.get(victim, Ablaze).pending).toBe(2 * FIRE.small.burn * share);
   });
 
   it('chills and poisons no more for its fire', () => {
@@ -154,7 +246,7 @@ describe('a fiery blow', () => {
 
   it('leaves a man Divine Care saved from it unburnt', () => {
     const { sim, striker, victim } = duel();
-    setAblaze(sim.world, victim, BLOW, FIRE.seconds, striker, STRIKER_PLAYER);
+    setAblaze(sim.world, victim, blaze('small', BLOW), striker, STRIKER_PLAYER);
     sim.world.mut(victim, Health).hitpoints = 1;
     sim.world.add(victim, DivineCare, { until: sim.tick + TICKS_PER_SECOND, leftPct: 10 });
     resolveCombatHit(sim.world, ctxOf(sim), striker, victim, { damage: BLOW }, [], 'melee');
@@ -164,6 +256,21 @@ describe('a fiery blow', () => {
 });
 
 describe('a body alight', () => {
+  it('bears one fire: a bigger one takes its place, and a smaller one only what has almost burned out', () => {
+    const { sim, victim } = duel();
+    const light = (size: BlazeSize, hitpoints: number) => {
+      setAblaze(sim.world, victim, blaze(size, hitpoints), null, null);
+      const { size: burning, pending } = sim.world.get(victim, Ablaze);
+      return [burning, pending];
+    };
+    expect(light('small', 40)).toEqual(['small', 40]);
+    expect(light('small', 40), 'no hotter').toEqual(['small', 40]);
+    expect(light('big', 400)).toEqual(['big', 400]);
+    expect(light('small', 40)).toEqual(['big', 400]);
+    sim.world.mut(victim, Ablaze).pending = 10;
+    expect(light('small', 40)).toEqual(['small', 40]);
+  });
+
   it('burns beside the poison in it and dies as the kill of the side that lit it', () => {
     const { sim, striker, victim: survivor } = duel();
     const doomed = personAt(sim, 6, VICTIM_PLAYER);
@@ -172,14 +279,14 @@ describe('a body alight', () => {
     // Lit a tick after a beat, as most fires are.
     sim.step();
     const before = sim.world.get(survivor, Health).hitpoints;
-    setAblaze(sim.world, survivor, 400, FIRE.seconds, striker, STRIKER_PLAYER);
+    setAblaze(sim.world, survivor, blaze('big', 400), striker, STRIKER_PLAYER);
     poison(sim.world, survivor, 100, DOSE, striker, STRIKER_PLAYER);
-    setAblaze(sim.world, doomed, 400, FIRE.seconds, striker, STRIKER_PLAYER);
+    setAblaze(sim.world, doomed, blaze('big', 400), striker, STRIKER_PLAYER);
 
-    for (let i = 0; i < FIRE.seconds * TICKS_PER_SECOND; i++) sim.step();
+    for (let i = 0; i < SECONDS * TICKS_PER_SECOND; i++) sim.step();
 
     // A body heals by itself meanwhile.
-    const healed = FIRE.seconds * TICKS_PER_SECOND * REGENERATION_HITPOINTS_PER_TICK;
+    const healed = SECONDS * TICKS_PER_SECOND * REGENERATION_HITPOINTS_PER_TICK;
     expect(sim.world.get(survivor, Health).hitpoints).toBe(before - 500 + healed);
     expect(sim.world.has(survivor, Ablaze)).toBe(false);
     expect(sim.world.isAlive(doomed)).toBe(false);

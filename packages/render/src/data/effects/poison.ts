@@ -1,7 +1,7 @@
 import { components } from '@open-northland/sim';
 
 /** The strengths of poison the look tells apart, the sim's own marks. */
-export const POISON_STRENGTH_STEPS = components.WOUND_STRENGTH_STEPS;
+export const POISON_STRENGTH_STEPS = components.POISON_STRENGTH_STEPS;
 
 /** The share of the sick green a poisoned layer takes: its floor, and what the strongest poison adds. Authored. */
 const CAST_SHARE_MIN = 0.14;

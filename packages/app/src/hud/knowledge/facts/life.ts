@@ -9,7 +9,7 @@ import {
   JOB_SOLDIER_UNARMED,
   JOB_WOMAN,
 } from '@open-northland/content/catalog/jobs';
-import type { LodgingWear } from '@open-northland/data';
+import type { BlazeSize, LodgingWear } from '@open-northland/data';
 import { components, systems, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { CRITICAL_CHANCE_PCT, HUMAN_HITPOINTS, STRENGTH_PCT } from '../combat.js';
@@ -112,10 +112,11 @@ const rageOf = (base: KnowledgeBase) => equipOf(base, 'potion_berserker')?.rage;
 const agilityPotionOf = (base: KnowledgeBase) => equipOf(base, 'potion_agility');
 /** What a pace or damage percent adds to, or takes off, the whole. */
 const gainPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : pct - PERCENT);
-/** What the fire amulet's burning takes from a man of armor `material`, percent of the blow. */
-const fireBurnPct = (base: KnowledgeBase, material: number): FactValue => {
-  const fire = equipOf(base, 'amulet_fire')?.fireOnHit;
-  return fire === undefined ? undefined : systems.fireSharesVs(fire, material).burn;
+const fireOf = (base: KnowledgeBase) => equipOf(base, 'amulet_fire')?.fireOnHit;
+/** What a fire of `size` lit by the fire amulet takes from a man of armor `material`. */
+const burnOf = (base: KnowledgeBase, size: BlazeSize, material: number): FactValue => {
+  const fire = fireOf(base);
+  return fire === undefined ? undefined : systems.fireVs(fire, material)[size];
 };
 const lossPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : PERCENT - pct);
 
@@ -247,9 +248,12 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'draught.cakeWalk': whole(() => systems.CANDY_INSTEAD_OF_BAG_NODES),
   'draught.foodPotionPct': whole((base) => equipOf(base, 'potion_food_small')?.restorePct?.hunger),
   'draught.staminaPotionPct': whole((base) => equipOf(base, 'potion_stamina_small')?.restorePct?.fatigue),
-  'fire.seconds': whole((base) => equipOf(base, 'amulet_fire')?.fireOnHit?.seconds),
-  'fire.burnPct': whole((base) => fireBurnPct(base, systems.ARMOR_MATERIAL.PLATE)),
-  'fire.unmailedBurnPct': whole((base) => fireBurnPct(base, systems.ARMOR_MATERIAL.NONE)),
+  'fire.small': whole((base) => burnOf(base, 'small', systems.ARMOR_MATERIAL.PLATE)),
+  'fire.smallSeconds': whole((base) => fireOf(base)?.small.seconds),
+  'fire.unmailedSmall': whole((base) => burnOf(base, 'small', systems.ARMOR_MATERIAL.NONE)),
+  'fire.big': whole((base) => burnOf(base, 'big', systems.ARMOR_MATERIAL.PLATE)),
+  'fire.bigSeconds': whole((base) => fireOf(base)?.big.seconds),
+  'fire.unmailedBig': whole((base) => burnOf(base, 'big', systems.ARMOR_MATERIAL.NONE)),
   'poison.uses': whole((base) => equipOf(base, 'poison')?.uses),
   'poison.pct': whole((base) => equipOf(base, 'poison')?.poisonOnHit?.damagePct),
   'poison.seconds': whole((base) => equipOf(base, 'poison')?.poisonOnHit?.seconds),

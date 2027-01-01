@@ -119,14 +119,13 @@ function woundEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): ActiveEffec
       ),
     );
   }
-  const fire = comps.Ablaze as { pending?: unknown; perSecond?: unknown } | undefined;
+  const fire = comps.Ablaze as { size?: unknown; pending?: unknown; perSecond?: unknown } | undefined;
   const toBurn = num(fire?.pending);
   const burnt = num(fire?.perSecond);
   if (toBurn !== undefined && burnt !== undefined && burnt > 0) {
     const text = formatMessage(copy.ablaze.text, { hp: burnt });
-    effects.push(
-      effect('ablaze', { title: copy.ablaze.title, text }, { secondsLeft: Math.ceil(toBurn / burnt) }),
-    );
+    const title = fire?.size === 'big' ? copy.ablaze.titleBig : copy.ablaze.title;
+    effects.push(effect('ablaze', { title, text }, { secondsLeft: Math.ceil(toBurn / burnt) }));
   }
   const outTick = groundFireOutTick(snapshot, ent);
   if (outTick > tick) {

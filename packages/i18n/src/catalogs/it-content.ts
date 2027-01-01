@@ -390,10 +390,10 @@ export const itContent = {
     fire: {
       title: 'Amuleto del fuoco',
       summary:
-        'Il lato sinistro porta Amuleti del fuoco, il destro Amuleti della forza. Ogni colpo e freccia che ferisce brucia subito e incendia chi è colpito: di più senza armatura, con tunica o cuoio, di meno con cotta di maglia e piastre.',
+        'Il lato sinistro porta Amuleti del fuoco, il destro Amuleti della forza. Ogni colpo e freccia che ferisce brucia subito e può incendiare chi è colpito, con un fuoco piccolo o grande: di più senza armatura, con tunica o cuoio, di meno con cotta di maglia e piastre.',
       stages: {
         skirmishes: 'Scontri col fuoco',
-        bodies: 'Forza del fuoco sui corpi',
+        bodies: 'Fuoco piccolo e grande',
       },
     },
     thunder: {

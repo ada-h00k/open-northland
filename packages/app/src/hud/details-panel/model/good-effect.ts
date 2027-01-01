@@ -126,14 +126,16 @@ export function frostClause(): string {
   });
 }
 
-/** What the fire of a bearer's blows takes: from a man in metal armor, then from everyone else. */
+/** What the fire of a bearer's blows takes at once and by burning, from a man in metal armor, then from
+ *  everyone else. */
 export function fireClauses(fire: EquipFire): string[] {
   const copy = messages().hud.goodEffect;
-  const metal = systems.fireSharesVs(fire, systems.ARMOR_MATERIAL.PLATE);
-  const unmailed = systems.fireSharesVs(fire, systems.ARMOR_MATERIAL.NONE);
+  const { hit, small, big } = systems.fireVs(fire, systems.ARMOR_MATERIAL.PLATE);
+  const burning = { small, smallSeconds: fire.small.seconds, big, bigSeconds: fire.big.seconds };
   return [
-    formatMessage(copy.fire, { ...metal, seconds: fire.seconds }),
-    formatMessage(copy.fireUnmailed, { ...unmailed }),
+    formatMessage(copy.fire, { hit }),
+    formatMessage(copy.fireIgnites, burning),
+    formatMessage(copy.fireUnmailed, { ...systems.fireVs(fire, systems.ARMOR_MATERIAL.NONE) }),
   ];
 }
 

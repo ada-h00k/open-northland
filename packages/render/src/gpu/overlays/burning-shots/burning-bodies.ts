@@ -20,7 +20,7 @@ import {
   poseBlaze,
 } from '../../../data/effects/index.js';
 import { bodiesAblazeOf } from '../../../data/scene/index.js';
-import { readPersonView } from '../../../data/scene/snapshot-readers/index.js';
+import { readAblaze, readPersonView } from '../../../data/scene/snapshot-readers/index.js';
 import type { BodyFireArt } from './body-fire-art.js';
 import { EMBER_ALPHA, type FireBrush, FLAME_DEPTH_EPS, type SheetStand } from './fire-brush.js';
 import type { BurningShotFrame } from './frame.js';
@@ -53,13 +53,14 @@ const PUFF_DRIFT_PX = 8;
 const PUFF_PX = 21;
 const PUFF_ALPHA = 0.15;
 
-const EMBERS = 5;
+/** The steady embers of each fire; only a big one smokes. */
+const EMBERS = { small: 2, big: 7 } as const;
 const EMBER_RISE_TICKS = 18;
 const EMBER_RISE_PX = 58;
 const EMBER_SPREAD_PX = 22;
 const EMBER_SWAY_PX = 3;
 const EMBER_PX = 1.3;
-/** Embers a fiery blow throws on top of the steady ones. */
+/** Embers a fire throws as it catches, on top of the steady ones. */
 const FLARE_EMBERS = 6;
 
 /** The random draws of a body's embers and smoke, apart from the flames' own. */
@@ -76,7 +77,7 @@ export class BurningBodies {
   /** The bodies whose drawn bounds a weapon stretches; the fire outlives the components this is read from. */
   private readonly armed = new Set<number>();
   private readonly pose: BlazePose = {
-    fire: 'faint',
+    fire: 'small',
     size: 1,
     fires: 1,
     gap: 0,
@@ -102,7 +103,7 @@ export class BurningBodies {
     for (const entity of bodiesAblazeOf(frame.snapshot)) this.keepAlight(entity, frame.renderTime);
     let shown = 0;
     for (const [id, blaze] of this.blazes) {
-      if (!this.alight.has(id)) easeBlaze(blaze, 0, 0, frame.renderTime);
+      if (!this.alight.has(id)) easeBlaze(blaze, null, 0, frame.renderTime);
       const out = !this.alight.has(id) && blaze.level <= 0;
       if (!out && this.drawBody(frame, id, blaze, shown < MAX_FULL_BODIES)) shown++;
       else if (!this.alight.has(id)) this.forget(id);
@@ -121,19 +122,16 @@ export class BurningBodies {
   }
 
   private keepAlight(entity: EntitySnapshot, renderTime: number): void {
-    const { strength, pending } = (entity.components.Ablaze ?? {}) as {
-      strength?: unknown;
-      pending?: unknown;
-    };
-    if (typeof strength !== 'number' || typeof pending !== 'number') return;
+    const fire = readAblaze(entity.components);
+    if (fire === null) return;
     this.alight.add(entity.id);
     let blaze = this.blazes.get(entity.id);
     if (blaze === undefined) {
-      blaze = caughtBlaze(pending, renderTime);
+      blaze = caughtBlaze(fire.size, fire.pending, renderTime);
       this.blazes.set(entity.id, blaze);
       if (holdsWeapon(entity.components)) this.armed.add(entity.id);
     }
-    easeBlaze(blaze, strength, pending, renderTime);
+    easeBlaze(blaze, fire.size, fire.pending, renderTime);
   }
 
   /** Whether the body is drawn, so its fire shows. */
@@ -161,8 +159,9 @@ export class BurningBodies {
     }
     brush.light('burningArrow', id, feet.x, feet.y);
     if (full && frame.detail.fireEmbers) {
-      this.drawSmoke(frame.renderTime, id, feet, depth + FLAME_DEPTH_EPS);
-      this.drawEmbers(frame.renderTime, id, blaze, feet);
+      const big = pose.fire === 'big';
+      if (big) this.drawSmoke(frame.renderTime, id, feet, depth + FLAME_DEPTH_EPS);
+      this.drawEmbers(frame.renderTime, id, big ? EMBERS.big : EMBERS.small, blaze, feet);
     }
     return true;
   }
@@ -198,10 +197,10 @@ export class BurningBodies {
     }
   }
 
-  private drawEmbers(time: number, id: number, blaze: BodyBlaze, feet: Point): void {
+  private drawEmbers(time: number, id: number, steady: number, blaze: BodyBlaze, feet: Point): void {
     const { brush, pose } = this;
     const flare = blazeFlare(blaze);
-    const count = EMBERS + (flare > 0 ? FLARE_EMBERS : 0);
+    const count = steady + (flare > 0 ? FLARE_EMBERS : 0);
     for (let i = 0; i < count; i++) {
       const turn = time / EMBER_RISE_TICKS + frac(id, EMBER_DRAW + i);
       const t = cycle(turn);
@@ -216,7 +215,7 @@ export class BurningBodies {
         x,
         y,
         EMBER_PX * (1.2 - 0.5 * t),
-        fading * EMBER_ALPHA * pose.alpha * (i < EMBERS ? 1 : flare),
+        fading * EMBER_ALPHA * pose.alpha * (i < steady ? 1 : flare),
       );
     }
   }

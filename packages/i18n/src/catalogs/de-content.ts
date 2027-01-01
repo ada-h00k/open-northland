@@ -393,10 +393,10 @@ export const deContent = {
     fire: {
       title: 'Feueramulett',
       summary:
-        'Die linke Seite trägt Feueramulette, die rechte Stärkeamulette. Jeder verwundende Hieb und Pfeil verbrennt sofort und setzt den Getroffenen in Brand: am stärksten ohne Rüstung, in Tunika und Leder, schwächer in Kettenhemd und Plattenrüstung.',
+        'Die linke Seite trägt Feueramulette, die rechte Stärkeamulette. Jeder verwundende Hieb und Pfeil verbrennt sofort und kann den Getroffenen in Brand setzen, mit kleinem oder großem Feuer: am stärksten ohne Rüstung, in Tunika und Leder, schwächer in Kettenhemd und Plattenrüstung.',
       stages: {
         skirmishes: 'Feuergefechte',
-        bodies: 'Feuerstärke an Körpern',
+        bodies: 'Kleines und großes Feuer',
       },
     },
     thunder: {

@@ -1,4 +1,5 @@
-import { components, TICKS_PER_SECOND } from '@open-northland/sim';
+import type { BlazeSize } from '@open-northland/data';
+import { TICKS_PER_SECOND } from '@open-northland/sim';
 import { clamp, clamp01, lerp } from '../math.js';
 import { BODY_FIRE_FRAMES, BODY_FIRE_MAN, type BodyFire } from './body-fire.js';
 import { frac } from './random.js';
@@ -7,11 +8,9 @@ import { SHOCK_COAT, SHOCK_UNIT, type ShockSource } from './shock.js';
 // How fire on a living body (`Ablaze`) stands, moves and dies down. Our own presentation, every number tuned
 // by eye; `body-fire.ts` bakes the flames themselves.
 
-const { WOUND_STRENGTH_STEPS } = components;
-
 /** How a body burns between frames: what the sim says of it, eased, so a fire flares up and dies down. */
 export interface BodyBlaze {
-  /** 0..1, towards the fire's strength. */
+  /** 0..1, towards the {@link LEVEL_OF} the fire's size. */
   level: number;
   /** The hitpoints still to burn off as last seen: more of them is another fiery blow. */
   pending: number;
@@ -29,20 +28,33 @@ export interface BodyBlaze {
 const EASE_TICKS = 8;
 const FLARE_TICKS = 8;
 const FLARE_GROWTH = 0.28;
-/** What the weakest fire shows of the strongest. */
-const LEVEL_MIN = 0.3;
-/** The level from which the strong fire burns. */
-const STRONG_FROM = 0.6;
+/** Where each size of fire settles, and the level from which the flames of the big one burn. */
+const LEVEL_OF: Readonly<Record<BlazeSize, number>> = { small: 0.4, big: 1 };
+const BIG_FROM = 0.6;
 
-/** The fire that has just caught on a body, out of the blow that lit it. */
-export function caughtBlaze(pending: number, renderTime: number): BodyBlaze {
-  return { level: 0, pending, at: renderTime, flaredAt: renderTime, step: 0, body: undefined };
+/** The level each fire catches with, so a body first seen in a paused game shows the flames of its size. */
+const CAUGHT_LEVEL_OF: Readonly<Record<BlazeSize, number>> = { small: 0.2, big: BIG_FROM };
+
+/** The fire of `size` that has just caught on a body, out of the blow that lit it. */
+export function caughtBlaze(size: BlazeSize, pending: number, renderTime: number): BodyBlaze {
+  return {
+    level: CAUGHT_LEVEL_OF[size],
+    pending,
+    at: renderTime,
+    flaredAt: renderTime,
+    step: 0,
+    body: undefined,
+  };
 }
 
-/** Bring `blaze` to `renderTime`; `strength` and `pending` are the sim's, both 0 once the fire is out. */
-export function easeBlaze(blaze: BodyBlaze, strength: number, pending: number, renderTime: number): void {
-  const target =
-    strength <= 0 ? 0 : LEVEL_MIN + (1 - LEVEL_MIN) * clamp01((strength - 1) / (WOUND_STRENGTH_STEPS - 1));
+/** Bring `blaze` to `renderTime`; `size` and `pending` are the sim's, null and 0 once the fire is out. */
+export function easeBlaze(
+  blaze: BodyBlaze,
+  size: BlazeSize | null,
+  pending: number,
+  renderTime: number,
+): void {
+  const target = size === null ? 0 : LEVEL_OF[size];
   blaze.step = Math.max(0, renderTime - blaze.at);
   const most = blaze.step / EASE_TICKS;
   blaze.level += clamp(target - blaze.level, -most, most);
@@ -88,8 +100,9 @@ const FIRES_SPREAD = 0.6;
 /** A fire just catching or nearly out, against a standing one. */
 const CATCHING_HEIGHT = 0.3;
 const CATCHING_WIDTH = 0.75;
-/** How much higher a fire stands at the top of its strengths than at their foot. */
-const STRENGTH_GROWTH = 0.14;
+/** How much higher and wider the big fire stands than it was baked. */
+const BIG_HEIGHT = 1.08;
+const BIG_WIDTH = 1.05;
 /** Radians the flames trail a body per px it drifts in a tick, and at most. */
 const LEAN_PER_DRIFT = 0.045;
 const LEAN_MAX = 0.17;
@@ -116,18 +129,15 @@ export function poseBlaze(blaze: BodyBlaze, armed: boolean, out: BlazePose): voi
   const height = body?.height ?? BODY_FIRE_MAN;
   const width = body?.width ?? 0;
   const size = clamp(height / BODY_FIRE_MAN, SIZE_MIN, armed ? ARMED_SIZE_MAX : BEAST_SIZE_MAX);
-  const strong = level >= STRONG_FROM;
-  const within = strong
-    ? (level - STRONG_FROM) / (1 - STRONG_FROM)
-    : clamp01((level - LEVEL_MIN) / (STRONG_FROM - LEVEL_MIN));
-  const caught = clamp01(level / LEVEL_MIN);
+  const big = level >= BIG_FROM;
+  const caught = clamp01(level / LEVEL_OF.small);
   const flare = 1 + FLARE_GROWTH * blazeFlare(blaze);
-  out.fire = strong ? 'strong' : 'faint';
+  out.fire = big ? 'big' : 'small';
   out.size = size;
   out.fires = armed ? 1 : clamp(Math.round(width / (FIRE_COVERS_PX * size)), 1, MOST_FIRES);
   out.gap = out.fires > 1 ? (width * FIRES_SPREAD) / (out.fires - 1) : 0;
-  out.scaleX = size * lerp(CATCHING_WIDTH, 1, caught);
-  out.scaleY = size * lerp(CATCHING_HEIGHT, 1, caught) * (1 + STRENGTH_GROWTH * (within - 0.5)) * flare;
+  out.scaleX = size * lerp(CATCHING_WIDTH, 1, caught) * (big ? BIG_WIDTH : 1);
+  out.scaleY = size * lerp(CATCHING_HEIGHT, 1, caught) * (big ? BIG_HEIGHT : 1) * flare;
   out.lean = clamp((body?.drift ?? 0) * LEAN_PER_DRIFT, -LEAN_MAX, LEAN_MAX);
   out.alpha = clamp01(2 * caught);
   out.frontAlpha = out.alpha * lerp(FRONT_ALPHA_MIN, 1, level);
@@ -147,14 +157,13 @@ export interface BurnSource extends ShockSource {
   readonly ablaze?: number;
 }
 
-/** What a faint fire lights a body to, and the seconds over which the light dies with the fire. */
-const HEAT_MIN = 0.55;
+/** How hot each size of fire burns, and the seconds over which its light dies with it. */
+const HEAT_OF: Readonly<Record<BlazeSize, number>> = { small: 0.5, big: 1 };
 const COOLING_SECONDS = 0.75;
 
-/** How hot a fire of `strength` with `pending` of its hitpoints left is, 0..1. */
-export function burnHeat(strength: number, pending: number, perSecond: number): number {
-  const full = lerp(HEAT_MIN, 1, clamp01((strength - 1) / (WOUND_STRENGTH_STEPS - 1)));
-  return perSecond > 0 ? full * clamp01(pending / (perSecond * COOLING_SECONDS)) : full;
+/** How hot a fire of `size` with `pending` of its hitpoints left is, 0..1. */
+export function burnHeat(size: BlazeSize, pending: number, perSecond: number): number {
+  return perSecond > 0 ? HEAT_OF[size] * clamp01(pending / (perSecond * COOLING_SECONDS)) : HEAT_OF[size];
 }
 
 /** The steps of a fire's light: what a 32-bit float leaves exact past a shock's coats. */

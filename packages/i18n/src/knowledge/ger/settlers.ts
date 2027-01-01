@@ -354,8 +354,8 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:poison|Gift]] der Ägypter',
               ],
               [
-                '[[state:ablaze|Brennt]]',
-                'Er verliert in {{fire.seconds}} s noch einmal {{fire.burnPct}}% des Schadens dieses Hiebs, ohne Rüstung, in Tunika oder Leder {{fire.unmailedBurnPct}}%.',
+                '[[state:ablaze|Brennt leicht oder heftig]]',
+                'Kleines Feuer nimmt ihm {{fire.small}} Gesundheit in {{fire.smallSeconds}} s, großes {{fire.big}} in {{fire.bigSeconds}} s, ohne Rüstung, in Tunika oder Leder {{fire.unmailedSmall}} und {{fire.unmailedBig}}. Je mehr Gesundheit der Hieb nahm, desto öfter entfacht er das große.',
                 '[[good:amulet_fire|Feueramulett]]',
               ],
               [

@@ -241,7 +241,7 @@ function strike(
 ): ReturnType<typeof resolveCombatHit> {
   const material = targetMaterial(world, ctx, victim);
   const column = weaponDamageVsTarget(world, ctx.content, proj, victim, material);
-  const alight = proj.burning === true && proj.impact === null;
+  const alight = proj.burning === true && proj.amuletLit !== true && proj.impact === null;
   const burningPct = isStructureTarget(world, victim)
     ? BURNING_ARROW_VS_STRUCTURE_PCT
     : BURNING_ARROW_VS_BODY_PCT;

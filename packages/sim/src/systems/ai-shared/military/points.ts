@@ -21,7 +21,7 @@ import { contentIndex } from '../../../core/content-index.js';
 import { ONE } from '../../../core/fixed.js';
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { fireSharesVs } from '../../conflict/ablaze.js';
+import { fireVs, ignitionChances } from '../../conflict/ablaze.js';
 import { TOWER_SHOT_PACE_PCT } from '../../conflict/tower-post.js';
 import { armedWith, attackClipTiming, targetMaterial } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
@@ -316,14 +316,20 @@ function overRage(rage: EquipRage, raging: number, spent: number): number {
   return Math.floor((raging * rage.seconds + spent * rage.spentSeconds) / (rage.seconds + rage.spentSeconds));
 }
 
-/** Percent `fire` adds to what a blow takes, averaged over {@link REFERENCE_ARMOUR_MATERIALS}. */
-function fireGainPct(fire: EquipFire): number {
-  let sum = 0;
+/** Percent `fire` adds to what a blow of `weapon` takes, averaged over {@link REFERENCE_ARMOUR_MATERIALS}.
+ *  Approximation: each blow that lights a man counts his whole burning, though one alight burns no hotter,
+ *  and the strength amulet raises the fire with the blow, though it does not. */
+function fireGainPct(fire: EquipFire, weapon: WeaponType): number {
+  let plain = 0;
+  let fiery = 0;
   for (const material of REFERENCE_ARMOUR_MATERIALS) {
-    const { hit, burn } = fireSharesVs(fire, material);
-    sum += hit + pctOf(burn, LINGERING_LANDED_PCT);
+    const blow = weaponDamageVsMaterial(weapon, material);
+    const { hit, small, big } = fireVs(fire, material);
+    const chances = ignitionChances(fire, blow + hit, HUMAN_HITPOINTS);
+    plain += blow;
+    fiery += hit + pctOf(pctOf(small, chances.small) + pctOf(big, chances.big), LINGERING_LANDED_PCT);
   }
-  return Math.floor(sum / REFERENCE_ARMOUR_MATERIALS.length);
+  return plain <= 0 ? 0 : Math.floor((PERCENT * fiery) / plain);
 }
 
 /** Percent the opening throw of `thrown` adds to what `weapon` deals in a fight: its damage, and the blows
@@ -390,7 +396,9 @@ function fighterBuffsOf(
   if (goods.poison !== undefined) {
     dealtPct = pctOf(dealtPct, PERCENT + pctOf(goods.poison.damagePct, LINGERING_LANDED_PCT));
   }
-  if (goods.fire !== undefined) dealtPct = pctOf(dealtPct, PERCENT + fireGainPct(goods.fire));
+  if (goods.fire !== undefined && weapon !== null) {
+    dealtPct = pctOf(dealtPct, PERCENT + fireGainPct(goods.fire, weapon));
+  }
   if (goods.burningShots === true && !melee) dealtPct = pctOf(dealtPct, BURNING_ARROW_VS_BODY_PCT);
   if (rage !== undefined) {
     dealtPct = pctOf(dealtPct, overRage(rage, rage.attackPacePct, rage.spentAttackPacePct));

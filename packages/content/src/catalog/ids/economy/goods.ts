@@ -168,11 +168,19 @@ const AMULET_SHOCK_ON_HIT = {
   bolt: { chancePctPerTenth: 4, damagePct: 30, holdSeconds: 1 },
 } as const;
 /**
- * The fire amulet, our item and our balance. Measured in fights of eight a side with five weapons: it wins
- * about 63% of them against the strength amulet in no armor, a tunic and leather, and about 20% in chain and
- * plate. With 20 and 20 it would match that amulet in metal too and leave it nothing.
+ * The fire amulet, our item and our balance. Its set amounts tell most with the many light hits of a bow, and
+ * its big fire with a heavy blow. Measured in fights of eight a side with five weapons against the strength
+ * amulet: in no armor, a tunic and leather it wins about 70% with bows and 25% with hand weapons, in chain
+ * and plate about 55% and 5%. The frost amulet stands the other way round: strong with hand weapons, nearly
+ * nothing with bows.
  */
-const AMULET_FIRE_ON_HIT = { damagePct: 15, burnPct: 15, seconds: 4, unmailedPct: 200 } as const;
+const AMULET_FIRE_ON_HIT = {
+  damage: 20,
+  smallPct: 15,
+  small: { burn: 150, seconds: 4 },
+  big: { burn: 1000, seconds: 4 },
+  unmailedPct: 200,
+} as const;
 /**
  * The poison vial, our item and our balance: a blow's poison adds a little damage late, and halves what the
  * victim's potions and balms give while it works. A survivor of an even field battle strikes 2 to 7 blows with

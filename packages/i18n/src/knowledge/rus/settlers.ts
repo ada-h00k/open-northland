@@ -345,8 +345,8 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:poison|Яд]] египтян',
               ],
               [
-                '[[state:ablaze|Горит]]',
-                'За {{fire.seconds}} с теряет ещё {{fire.burnPct}}% урона от удара, а без брони, в тунике и в коже {{fire.unmailedBurnPct}}%.',
+                '[[state:ablaze|Слабо или сильно горит]]',
+                'Слабый огонь отнимает {{fire.small}} здоровья за {{fire.smallSeconds}} с, сильный {{fire.big}} за {{fire.bigSeconds}} с, а без брони, в тунике и в коже {{fire.unmailedSmall}} и {{fire.unmailedBig}}. Чем больше здоровья отнял удар, тем чаще вспыхивает сильный.',
                 '[[good:amulet_fire|Амулет Огня]]',
               ],
               [

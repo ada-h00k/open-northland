@@ -552,7 +552,8 @@ export const itGame = {
         text: 'Perde {hp} di Salute al secondo. Pozioni e balsamo lo curano il {pct}% in meno.',
       },
       ablaze: {
-        title: 'In fiamme',
+        title: 'Brucia appena',
+        titleBig: 'Brucia forte',
         text: 'Perde {hp} di Salute al secondo finché il fuoco non si spegne.',
       },
       burning: {
@@ -1296,8 +1297,10 @@ export const itGame = {
       companyHold: 'Blocca il bisogno di compagnia per {minutes} min',
       uses: '{count} sorsi',
       throws: '{count} lanci',
-      fire: 'Incendia persone e animali: +{hit}% del colpo subito e {burn}% in {seconds} s',
-      fireUnmailed: 'Senza armatura, con tunica o cuoio: +{hit}% subito e {burn}% dalle fiamme',
+      fire: 'Brucia persone e animali: +{hit} danni subito',
+      fireIgnites:
+        'Può incendiarli, un colpo forte più spesso: un fuoco piccolo toglie {small} di Salute in {smallSeconds} s, uno grande {big} in {bigSeconds} s',
+      fireUnmailed: 'Senza armatura, con tunica o cuoio: +{hit} subito, {small} o {big} dalle fiamme',
       poison: 'Avvelena: {pct}% del colpo di nuovo in {seconds} s',
       poisonHealing: 'Pozioni e balsamo curano l’avvelenato il {pct}% in meno',
       doses: 'Colpi avvelenati: {count}',

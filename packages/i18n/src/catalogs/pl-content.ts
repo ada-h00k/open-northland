@@ -387,10 +387,10 @@ export const plContent = {
     fire: {
       title: 'Amulet Ognia',
       summary:
-        'Lewa strona nosi Amulety Ognia, prawa Amulety Siły. Każdy raniący cios i strzała parzy od razu i podpala trafionego: najmocniej bez zbroi, w tunicy i w skórze, słabiej w kolczudze i zbroi płytowej.',
+        'Lewa strona nosi Amulety Ognia, prawa Amulety Siły. Każdy raniący cios i strzała parzy od razu i może podpalić trafionego lekkim lub dużym ogniem: najmocniej bez zbroi, w tunicy i w skórze, słabiej w kolczudze i zbroi płytowej.',
       stages: {
         skirmishes: 'Potyczki ogniowe',
-        bodies: 'Siła ognia na ciałach',
+        bodies: 'Lekki i duży ogień',
       },
     },
     thunder: {

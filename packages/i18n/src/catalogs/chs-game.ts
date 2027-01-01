@@ -539,7 +539,8 @@ export const chsGame = {
         text: '每秒失去 {hp} 点生命值。药水和药膏的治疗减少 {pct}%。',
       },
       ablaze: {
-        title: '燃烧',
+        title: '轻微燃烧',
+        titleBig: '猛烈燃烧',
         text: '每秒失去 {hp} 点生命值，直到火焰熄灭。',
       },
       burning: {
@@ -1214,8 +1215,10 @@ export const chsGame = {
       companyHold: '{minutes} 分钟内社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
-      fire: '点燃人和动物：立即追加该次攻击 {hit}% 的伤害，并在 {seconds} 秒内再造成 {burn}%',
-      fireUnmailed: '对无甲、束腰外衣和皮甲：立即 +{hit}%，燃烧 {burn}%',
+      fire: '灼烧人和动物：立即 +{hit} 伤害',
+      fireIgnites:
+        '可能点燃对方，攻击越重越容易：小火在 {smallSeconds} 秒内夺去 {small} 点生命值，大火在 {bigSeconds} 秒内夺去 {big} 点',
+      fireUnmailed: '对无甲、束腰外衣和皮甲：立即 +{hit}，燃烧 {small} 或 {big}',
       poison: '下毒：{seconds} 秒内再造成该次攻击 {pct}% 的伤害',
       poisonHealing: '药水和药膏对中毒者的治疗减少 {pct}%',
       doses: '带毒攻击次数：{count}',

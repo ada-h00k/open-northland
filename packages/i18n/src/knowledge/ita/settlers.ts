@@ -350,8 +350,8 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:poison|Veleno]] degli Egizi',
               ],
               [
-                '[[state:ablaze|In fiamme]]',
-                'In {{fire.seconds}} s perde un altro {{fire.burnPct}}% del danno del colpo, {{fire.unmailedBurnPct}}% senza armatura, con tunica o cuoio.',
+                '[[state:ablaze|Brucia appena o forte]]',
+                'Un fuoco piccolo toglie {{fire.small}} di salute in {{fire.smallSeconds}} s, uno grande {{fire.big}} in {{fire.bigSeconds}} s; senza armatura, con tunica o cuoio {{fire.unmailedSmall}} e {{fire.unmailedBig}}. Più salute ha tolto il colpo, più spesso divampa quello grande.',
                 '[[good:amulet_fire|Amuleto del fuoco]]',
               ],
               [

@@ -8,8 +8,8 @@ import { frac } from './random.js';
  * burning body shares. Extents in world px at zoom 1, one solver cell each; every number is tuned by eye.
  */
 
-/** A faint and a strong fire behind the body, and the tongues that lick over its front. */
-export const BODY_FIRES = ['faint', 'strong', 'front'] as const;
+/** A small and a big fire behind the body, and the tongues that lick over its front. */
+export const BODY_FIRES = ['small', 'big', 'front'] as const;
 export type BodyFire = (typeof BODY_FIRES)[number];
 
 export const BODY_FIRE_W = 52;
@@ -45,7 +45,7 @@ interface FireRecipe {
 }
 
 const RECIPES: Readonly<Record<BodyFire, FireRecipe>> = {
-  faint: {
+  small: {
     seats: [
       [-1, 0.08, 2.9, 0.32, 0.06],
       [1, 0.12, 2.9, 0.32, 0.06],
@@ -60,7 +60,7 @@ const RECIPES: Readonly<Record<BodyFire, FireRecipe>> = {
     gain: 0.95,
     solid: 0.85,
   },
-  strong: {
+  big: {
     seats: [
       [-1, 0.08, 3.1, 0.3, 0.1],
       [1, 0.1, 3.1, 0.3, 0.1],

@@ -319,8 +319,8 @@ export const SETTLERS: ArticleGroup = {
                 '埃及人的[[good:poison|毒藥]]',
               ],
               [
-                '[[state:ablaze|燃燒]]',
-                '在{{fire.seconds}}秒內，再失去該次攻擊傷害的{{fire.burnPct}}%；無甲、穿束腰外衣或皮甲時為{{fire.unmailedBurnPct}}%。',
+                '[[state:ablaze|輕微或猛烈燃燒]]',
+                '小火在{{fire.smallSeconds}}秒內奪去{{fire.small}}點生命，大火在{{fire.bigSeconds}}秒內奪去{{fire.big}}點；無甲、穿束腰外衣或皮甲時為{{fire.unmailedSmall}}和{{fire.unmailedBig}}點。攻擊奪去的生命越多，越容易燃起大火。',
                 '[[good:amulet_fire|火焰護符]]',
               ],
               [

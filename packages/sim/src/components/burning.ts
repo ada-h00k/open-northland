@@ -1,3 +1,4 @@
+import type { BlazeSize } from '@open-northland/data';
 import { TICKS_PER_SECOND } from '../core/loop.js';
 import { defineComponent, type Entity, type World } from '../ecs/world.js';
 import type { LingeringWound } from './lingering-wound.js';
@@ -5,8 +6,8 @@ import type { LingeringWound } from './lingering-wound.js';
 // Fire in a fight, a named addition with no counterpart in the original. Every number here is an
 // approximation awaiting balance.
 
-/** Fire on a living body, which a fiery blow (`EquipClass.fireOnHit`) set alight. */
-export const Ablaze = defineComponent<LingeringWound>('Ablaze', 'combat', {
+/** Fire on a living body, which a fiery blow (`EquipClass.fireOnHit`) set alight, small or big. */
+export const Ablaze = defineComponent<LingeringWound & { size: BlazeSize }>('Ablaze', 'combat', {
   simOnlyFields: ['by', 'player'],
 });
 

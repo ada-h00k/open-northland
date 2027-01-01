@@ -75,15 +75,43 @@ export function landedDamage(
   const conductor = METAL_ARMOR_MATERIALS.has(targetMaterial(world, ctx, target)) ? 'metal' : 'body';
   const dealt = dealtBy(directed, fightUnits, conductor);
   const atShield = !siege && bin !== HIT_DIRECTION_BIN.BEHIND;
-  const guardPct = guardedTakenPct(world, ctx, target, atShield);
-  const takenOf = (raw: number): number =>
-    damageTakenBy(world, ctx, target, scaledTakenDamage(raw, guardPct));
+  const takenOf = (raw: number): number => takenByPerson(world, ctx, target, raw, atShield);
   const { charge } = dealt;
   return {
     ...dealt,
     damage: takenOf(dealt.damage),
     ...(charge === undefined ? {} : { charge: { ...charge, boltDamage: takenOf(charge.boltDamage) } }),
   };
+}
+
+/** What person `target` takes of `damage` through what guards him and his own amulet, rage and experience. */
+function takenByPerson(
+  world: World,
+  ctx: SystemContext,
+  target: Entity,
+  damage: number,
+  atShield: boolean,
+): number {
+  return damageTakenBy(
+    world,
+    ctx,
+    target,
+    scaledTakenDamage(damage, guardedTakenPct(world, ctx, target, atShield)),
+  );
+}
+
+/** What living body `target` takes of `damage` from a fiery blow's fire: its amount is set, so neither the
+ *  side it comes from nor the striker's raises count, but what guards him from the blow guards him from it. */
+export function fireTakenBy(
+  world: World,
+  ctx: SystemContext,
+  target: Entity,
+  damage: number,
+  from: { readonly x: Fixed; readonly y: Fixed } | undefined,
+): number {
+  if (isWildlife(world, target)) return damage;
+  const atShield = hitDirectionBinOf(world, target, from) !== HIT_DIRECTION_BIN.BEHIND;
+  return takenByPerson(world, ctx, target, damage, atShield);
 }
 
 /** The {@link HIT_DIRECTION_PCT} bins by name. */

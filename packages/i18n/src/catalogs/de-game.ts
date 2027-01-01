@@ -586,7 +586,8 @@ export const deGame = {
         text: 'Verliert {hp} Gesundheit pro Sekunde. Tränke und Balsam heilen ihn um {pct}% weniger.',
       },
       ablaze: {
-        title: 'Brennt',
+        title: 'Brennt leicht',
+        titleBig: 'Brennt heftig',
         text: 'Verliert {hp} Gesundheit pro Sekunde, bis das Feuer erlischt.',
       },
       burning: {
@@ -1365,8 +1366,10 @@ export const deGame = {
       companyHold: 'Hält das Geselligkeitsbedürfnis {minutes} min an',
       uses: 'Schlucke: {count}',
       throws: 'Würfe: {count}',
-      fire: 'Setzt Menschen und Tiere in Brand: +{hit}% des Hiebs sofort und {burn}% über {seconds} s',
-      fireUnmailed: 'Ohne Rüstung, in Tunika und Leder: +{hit}% sofort und {burn}% durch Brennen',
+      fire: 'Verbrennt Menschen und Tiere: +{hit} Schaden sofort',
+      fireIgnites:
+        'Kann sie in Brand setzen, ein schwerer Hieb eher: kleines Feuer nimmt {small} Gesundheit in {smallSeconds} s, großes {big} in {bigSeconds} s',
+      fireUnmailed: 'Ohne Rüstung, in Tunika und Leder: +{hit} sofort, {small} oder {big} durch Brennen',
       poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
       poisonHealing: 'Tränke und Balsam heilen den Vergifteten um {pct}% weniger',
       doses: 'Vergiftete Hiebe: {count}',

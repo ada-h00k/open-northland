@@ -547,7 +547,8 @@ export const plGame = {
         text: 'Traci {hp} Zdrowia na sekundę. Mikstury i balsam leczą go o {pct}% słabiej.',
       },
       ablaze: {
-        title: 'Płonie',
+        title: 'Lekko płonie',
+        titleBig: 'Mocno płonie',
         text: 'Traci {hp} Zdrowia na sekundę, dopóki ogień nie zgaśnie.',
       },
       burning: {
@@ -1261,8 +1262,10 @@ export const plGame = {
       companyHold: 'Wstrzymuje spadek towarzystwa na {minutes} min',
       uses: 'Łyków: {count}',
       throws: 'Rzutów: {count}',
-      fire: 'Podpala ludzi i zwierzęta: +{hit}% obrażeń ciosu od razu i {burn}% w ciągu {seconds} s',
-      fireUnmailed: 'Bez zbroi, w tunice i w skórze: +{hit}% od razu i {burn}% z płonięcia',
+      fire: 'Pali ludzi i zwierzęta: +{hit} obrażeń od razu',
+      fireIgnites:
+        'Może podpalić, mocny cios łatwiej: lekki ogień zabiera {small} Zdrowia w {smallSeconds} s, duży {big} w {bigSeconds} s',
+      fireUnmailed: 'Bez zbroi, w tunice i w skórze: +{hit} od razu, {small} albo {big} z płonięcia',
       poison: 'Zatruwa: {pct}% obrażeń ciosu jeszcze raz w ciągu {seconds} s',
       poisonHealing: 'Mikstury i balsam leczą zatrutego o {pct}% słabiej',
       doses: 'Zatrutych ciosów: {count}',

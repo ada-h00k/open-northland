@@ -340,8 +340,8 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:poison|Trucizna]] Egipcjan',
               ],
               [
-                '[[state:ablaze|Płonie]]',
-                'W ciągu {{fire.seconds}} s traci jeszcze {{fire.burnPct}}% obrażeń ciosu, a bez zbroi, w tunice i w skórze {{fire.unmailedBurnPct}}%.',
+                '[[state:ablaze|Lekko lub mocno płonie]]',
+                'Lekki ogień zabiera mu {{fire.small}} zdrowia w {{fire.smallSeconds}} s, duży {{fire.big}} w {{fire.bigSeconds}} s, a bez zbroi, w tunice i w skórze {{fire.unmailedSmall}} albo {{fire.unmailedBig}}. Im więcej zdrowia zabrał cios, tym częściej wybucha duży.',
                 '[[good:amulet_fire|Amulet Ognia]]',
               ],
               [

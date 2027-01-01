@@ -198,15 +198,17 @@ export const Projectile = defineComponent<{
   blowShare?: BlowShare | undefined;
   /** Frost-on-hit scaling carried from the shooter at release (`FrostBlows` or a frost amulet). */
   frostOnHitPct?: number | undefined;
-  /** The fire the shot strikes with, from the shooter's amulet at release. Apart from {@link burning}, which
-   *  sets the shot itself alight. */
+  /** The fire the shot strikes with, from the shooter's amulet at release. */
   fireOnHit?: EquipFire | undefined;
   /** The poison the shot carries from the shooter's vial, whose dose was spent at release. */
   poison?: EquipPoison | undefined;
-  /** The shot flies alight (its shooter's `BurningShots` or carried good at release): an arrow deals
+  /** The shot flies alight (its shooter's `BurningShots` or carried goods at release): an arrow deals
    *  `BURNING_ARROW_VS_BODY_PCT` or `BURNING_ARROW_VS_STRUCTURE_PCT`, a siege shot lights a `GroundFire`
    *  where it comes down. */
   burning?: true | undefined;
+  /** A {@link burning} arrow that only its shooter's fire amulet lit: it looks the same, but its fire is
+   *  {@link fireOnHit} alone, so a house, a wall or a vehicle takes a plain arrow from it. */
+  amuletLit?: true | undefined;
   /** The weapon's `soundtype_NoHit` table by ground logic type: what a shot that strikes nothing plays
    *  where it comes down. Carried whole and handed on with the miss event, because the sim navigates
    *  terrain classes and never sees the landscape under the landing node. */
@@ -249,6 +251,7 @@ export const Projectile = defineComponent<{
     'blowShare',
     'frostOnHitPct',
     'fireOnHit',
+    'amuletLit',
     'missSounds',
     'stunTicks',
   ],
