@@ -152,8 +152,10 @@ function advanceAtomic(
     removeCurrentAtomic(world, e);
     return;
   }
-  // A drink borrows the eat clip, and the draught pays instead of the clip's food events.
-  if (needsOn && !workshopDisplay && running.effect.kind !== 'drink' && settler !== undefined) {
+  // A drink borrows the eat clip, and the draught pays instead of the clip's food events. A merchant's work inside
+  // borrows the talk clip and is no company.
+  const borrowsClip = running.effect.kind === 'drink' || running.effect.kind === 'marketDeal';
+  if (needsOn && !workshopDisplay && !borrowsClip && settler !== undefined) {
     const meal = running.effect.kind === 'eat';
     const posted = running.effect.kind === 'attack' && standsAtPost(world, e) !== null;
     const sharePct = posted ? POSTED_SWING_SHARE_PCT : undefined;

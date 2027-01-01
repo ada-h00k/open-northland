@@ -124,6 +124,11 @@ const MARKET = {
 };
 const [WOOD_TRADE, DEAR_TRADE] = MARKET.goods as [(typeof MARKET.goods)[0], (typeof MARKET.goods)[0]];
 const MERCHANTS = 3;
+/** Neighbours enough for every merchant to have his next customer at once. */
+const CROWD = 30;
+/** Units that come to the shelf one at a time, and the longest one of them may wait for a merchant. */
+const UNITS_ONE_BY_ONE = 10;
+const ONE_DEAL_TICKS = 40 * TICKS_PER_SECOND;
 /** A minute, below which a merchant with no customer is not waiting long. */
 const LONG_WAIT_TICKS = 60 * TICKS_PER_SECOND;
 /** A loaf of the fixture's bakery, long enough that its craftsman is at his bench whenever a merchant comes. */
@@ -500,6 +505,19 @@ describe('a merchant', () => {
     }
     expect(alone).toBe(true);
     expect(tradeValueOf(place)).toBe(WOOD_TRADE.value);
+  });
+
+  it('does not wait for colleagues who talk in turn to sell the only unit on the shelf', () => {
+    const place = town({ merchants: MERCHANTS, porter: false, shelf: 1 });
+    const { sim, bazaar } = place;
+    for (let i = 0; i < CROWD; i++) owned(sim, settlerAt(sim, i % MAP_WIDTH, MARKET_Y + 1, OPERATOR));
+    order(place, WOOD, 'sell');
+    for (let sold = 0; sold < UNITS_ONE_BY_ONE; sold++) {
+      const from = sim.tick;
+      while (unitsIn(sim, bazaar, WOOD) > 0 && sim.tick - from < ONE_DEAL_TICKS) sim.step();
+      expect(unitsIn(sim, bazaar, WOOD), `unit ${sold}`).toBe(0);
+      setStockAmount(sim.world, bazaar, WOOD, 1);
+    }
   });
 
   it('strikes two deals at once when practised, and keeps the right to the second while it finds none', () => {

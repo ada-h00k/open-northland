@@ -4,6 +4,7 @@ import {
   Chat,
   CurrentAtomic,
   GLUT_PER_UNIT,
+  hasTalkedToCustomer,
   isMerchantChat,
   JobAssignment,
   MarketTrade,
@@ -107,25 +108,35 @@ export function marketPurseFull(world: World, ctx: ContentContext, house: Entity
   });
 }
 
-/** Whether `merchant` is taken up with a deal: with the customer he agrees it with, or at it inside. */
+const worksOverDeal = (world: World, merchant: Entity): boolean =>
+  world.tryGet(merchant, CurrentAtomic)?.effect.kind === 'marketDeal';
+
+/** Whether `merchant` is taken up with a deal: with the customer he talks to first, on his way in, or at it. */
 function inDeal(world: World, merchant: Entity): boolean {
   const chat = world.tryGet(merchant, Chat);
   return (
     (chat !== undefined && isMerchantChat(chat.kind) && chat.seeker) ||
-    world.tryGet(merchant, CurrentAtomic)?.effect.kind === 'marketDeal'
+    hasTalkedToCustomer(world, merchant) ||
+    worksOverDeal(world, merchant)
   );
 }
 
 /**
- * What one more merchant of a house has to talk about beside his colleagues' running talks: a `deal`, a unit
- * on the shelves to sell or trade value for a purchase; else `gossip` for the small earnings of a talk, which
- * the house saves up whether or not a good is set to buy; else, with all the trade value it may hold, `nothing`.
+ * What `merchant`, or one more of a house, has to do beside his colleagues' running deals: a `deal`, a unit on the
+ * shelves to sell or trade value for a purchase; else `gossip` for the small earnings of a talk, which the house
+ * saves up whether or not a good is set to buy; else, with all the trade value it may hold, `nothing`.
  */
 export type MarketTalk = 'deal' | 'gossip' | 'nothing';
 
-/** The {@link MarketTalk} open at `house`. An estimate that spares idle talk, not a reservation: each deal
- *  takes what it finds at its end. */
-export function openMarketTalk(world: World, ctx: ContentContext, house: Entity): MarketTalk {
+/** The {@link MarketTalk} open at `house`. An estimate that spares idle talk, not a reservation: each deal takes
+ *  what it finds at its end. A merchant who had his talk gives way only to those inside, or colleagues talking in
+ *  turn would keep one another from the last unit for good. */
+export function openMarketTalk(
+  world: World,
+  ctx: ContentContext,
+  house: Entity,
+  merchant?: Entity,
+): MarketTalk {
   const market = marketOf(world, ctx, house);
   if (market === undefined || world.get(house, Building).built < ONE) return 'nothing';
   let open = 0;
@@ -133,7 +144,11 @@ export function openMarketTalk(world: World, ctx: ContentContext, house: Entity)
   if (sale !== null) open += sale.stocked;
   const purchase = nextPurchase(world, ctx, house, market);
   if (purchase !== null) open += Math.floor(tradeValueOf(world, house) / purchase.price);
-  if (open > 0) for (const worker of assignedWorkers(world, house)) if (inDeal(world, worker)) open--;
+  if (open > 0) {
+    const takes = merchant !== undefined && hasTalkedToCustomer(world, merchant) ? worksOverDeal : inDeal;
+    for (const worker of assignedWorkers(world, house))
+      if (worker !== merchant && takes(world, worker)) open--;
+  }
   if (open > 0) return 'deal';
   return market.talkValue > 0 && purseRoom(world, house, market) > 0 ? 'gossip' : 'nothing';
 }

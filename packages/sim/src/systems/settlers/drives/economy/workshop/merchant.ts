@@ -63,7 +63,7 @@ export function planMerchant(
     loiterByDoor(plan, house, spacing, false, idle);
     return;
   }
-  const talk = openMarketTalk(world, ctx, house);
+  const talk = openMarketTalk(world, ctx, house, e);
   // Idle chatter gives way to trade, as it does to any work.
   if (talk !== 'nothing' && world.has(e, Chat)) endChat(world, ctx.tick, e);
   const door = interactionCell(world, ctx, terrain, house, here);
