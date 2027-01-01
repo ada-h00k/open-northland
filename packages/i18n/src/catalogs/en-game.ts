@@ -1990,7 +1990,7 @@ export const enGame = {
         },
         giveDesertCloak: {
           label: 'Desert Cloak',
-          tip: 'Every man without one fetches one from the store. Whoever stands still in it is hidden from enemies.',
+          tip: 'Every soldier without one fetches one from the store, in the order of the weapons below, bowmen first. Whoever stands still in it is hidden from enemies.',
         },
         giveJavelins: {
           label: 'Javelins',

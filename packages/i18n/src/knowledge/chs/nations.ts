@@ -151,7 +151,7 @@ export const NATIONS: ArticleGroup = {
             '购买价格是出售价格的{{market.buyPct}}%，所以倒卖赚不到钱。',
             '每售出一件，该物资的价格就下降；每买入一件，价格就上升。停止交易后，价格会恢复平常：{{market.recovery}}后差距约剩三分之一。',
             '价格低于平常的{{market.floorPct}}%时商人不出售，高于{{market.ceilingPct}}%时不购买。他们会等价格好转。',
-            '[[good:desert_cloak|沙漠斗篷]]只能在集市买到。它是最贵的货物，而且没有人回购。',
+            '在你的[[building:work_tailor_02|三级裁缝铺]]能制作之前，可以在这里买到[[good:desert_cloak|沙漠斗篷]]。它是最贵的货物，而且没有人回购。',
           ],
         },
         { h: '战利品' },

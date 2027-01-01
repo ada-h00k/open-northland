@@ -263,16 +263,15 @@ export function assistantWeaponOrder(
   return carrier === null ? undefined : world.get(carrier, AssistantWeaponOrders)[intent];
 }
 
-/** The weapon line of one battle draught or thrown good: the weapon goods in the order their bearers are
- *  served, and the goods whose bearers never take it. */
+/** The weapon line of one good the assistant hands out by weapon: the weapon goods in the order their bearers
+ *  are served, and the goods whose bearers never take it. */
 export interface AssistantDraughtOrder extends AssistantArmorOrder {
   goodType: number;
 }
 
 /**
- * The per-player weapon lines of the battle draughts and thrown goods the assistant hands its fighters. A
- * good without an entry serves its default line, the strongest weapon first; the carrier lives while any
- * good has one.
+ * The per-player weapon lines of the goods the assistant hands its fighters by weapon. A good without an entry
+ * serves its default line; the carrier lives while any good has one.
  */
 export const AssistantDraughtOrders = defineComponent<{
   /** The player slot the lines belong to (`[0, MAX_PLAYERS)`). */

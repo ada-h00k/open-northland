@@ -437,7 +437,7 @@ export const itKnowledge = {
           lead: 'I Saraceni sono un popolo nomade che vive di allevamento e di commercio. I loro soldati marciano veloci e possono attaccare lontano dall’insediamento, ma gli edifici sono facili da abbattere.',
           lines: [
             'I nomadi vivevano delle loro greggi. Con un Allevatore saraceno, dopo un solo pasto possono riprodursi più specie, mentre presso gli altri popoli solo una. Solo i Saraceni allevano anche capre e cammelli, che danno carne e cuoio, e il cammello porta anche le merci della carovana.',
-            'Solo i Saraceni hanno la [[building:work_tailor_02|Bottega del sarto 3]], dove possono lavorare più sarti che ai livelli inferiori.',
+            'Solo i Saraceni hanno la [[building:work_tailor_02|Bottega del sarto 3]], dove possono lavorare più sarti che ai livelli inferiori e dove si cuce il [[good:desert_cloak|Mantello del deserto]]. Chi lo indossa e sta fermo è invisibile al nemico.',
             'L’Esploratore vede più lontano che presso gli altri popoli, così scopri prima la mappa e noti prima l’avversario.',
             'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
             'Il loro soldato marcia più veloce degli altri, con qualsiasi arma e armatura. A parità di equipaggiamento raggiunge chiunque e sfugge a chiunque. Per produrre Cotta di maglia e Armatura di piastre, però, impiegano più tempo e ne ricevono meno protezione.',

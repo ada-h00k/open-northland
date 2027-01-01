@@ -439,7 +439,7 @@ export const deKnowledge = {
           lead: 'Die Sarazenen sind ein Nomadenvolk, das von Viehzucht und Handel lebt. Ihre Soldaten marschieren schnell und können weit von der Siedlung angreifen, ihre Gebäude sind aber leicht zu zerstören.',
           lines: [
             'Nomaden lebten von ihren Herden. Beim sarazenischen Viehzüchter können sich nach einer Fütterung mehrere Arten vermehren, bei anderen Völkern nur eine. Nur die Sarazenen züchten auch Ziegen und Kamele, die Fleisch und Leder geben, und ein Kamel trägt auch die Waren der Karawane.',
-            'Nur die Sarazenen haben die [[building:work_tailor_02|Näherei 3]], in der mehr Näher arbeiten können als auf den niedrigeren Stufen.',
+            'Nur die Sarazenen haben die [[building:work_tailor_02|Näherei 3]], in der mehr Näher arbeiten können als auf den niedrigeren Stufen und in der allein der [[good:desert_cloak|Wüstenumhang]] entsteht. Wer darin stillsteht, ist für den Feind unsichtbar.',
             'Ihr Kundschafter sieht weiter als bei anderen Völkern, so deckst du die Karte schneller auf und bemerkst den Gegner früher.',
             'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
             'Ihr Soldat marschiert schneller als andere, mit jeder Waffe und Rüstung. In gleicher Ausrüstung holt er jeden ein und entkommt jedem. Dafür brauchen sie länger, um Kettenhemd und Plattenrüstung herzustellen, und sind darin schlechter geschützt.',

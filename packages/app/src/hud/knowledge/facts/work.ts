@@ -620,6 +620,8 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
     parchmentToolShare(base, systems.REAP_TOOL_BONUS_SHARE_PCT / PERCENT),
   ),
   'parchment.leather': whole((base) => recipeAmountOf(base, PARCHMENT, 'leather')),
+  'cloak.wool': whole((base) => recipeAmountOf(base, 'desert_cloak', 'wool')),
+  'cloak.works': whole((base) => goodNeed(base, 'desert_cloak')),
   'school.seats': whole((base) => buildingOf(base, 'school')?.schoolSize),
   'practice.factor': oneDecimal(PRACTISED_LEARNING_TIMES),
   'practice.withParchment': oneDecimal((base) => {

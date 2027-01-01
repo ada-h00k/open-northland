@@ -1898,7 +1898,7 @@ export const chtGame = {
         },
         giveDesertCloak: {
           label: '沙漠斗篷',
-          tip: '每位沒有的男性都會去倉庫領一件。穿著它站立不動的人，敵人看不見。',
+          tip: '每位沒有的士兵都會去倉庫領一件，依下方的武器順序，弓箭手優先。穿著它站立不動的人，敵人看不見。',
         },
         giveJavelins: {
           label: '標槍',

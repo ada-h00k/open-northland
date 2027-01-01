@@ -1976,7 +1976,7 @@ export const plGame = {
         },
         giveDesertCloak: {
           label: 'Płaszcz Pustyni',
-          tip: 'Każdy bez niego pójdzie po niego do magazynu. Kto stoi w nim bez ruchu, jest niewidoczny dla wrogów.',
+          tip: 'Każdy żołnierz bez niego pójdzie po niego do magazynu, w kolejności broni poniżej, najpierw łucznicy. Kto stoi w nim bez ruchu, jest niewidoczny dla wrogów.',
         },
         giveJavelins: {
           label: 'Oszczepy',

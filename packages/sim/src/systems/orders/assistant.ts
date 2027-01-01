@@ -231,8 +231,8 @@ export function clearAssistantWeaponOrders(world: World, player: number): void {
   if (carrier !== null) world.destroy(carrier);
 }
 
-/** Set the weapon line of one battle draught or thrown good for `player` - see the command doc. The default
- *  line drops the good's entry, and the carrier goes with the last entry. */
+/** Set the weapon line of one good that has one for `player` - see the command doc. The default line drops
+ *  the good's entry, and the carrier goes with the last entry. */
 export function setAssistantDraughtOrder(
   world: World,
   ctx: SystemContext,

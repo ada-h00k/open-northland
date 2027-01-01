@@ -411,7 +411,7 @@ export const plKnowledge = {
           lead: 'Saraceni to koczowniczy lud, który żyje z hodowli zwierząt i handlu. Ich żołnierze maszerują szybko i mogą atakować daleko od osady, za to budynki łatwo zburzyć.',
           lines: [
             'Koczownicy utrzymywali się ze stad. U saraceńskiego Hodowcy Bydła po jednym karmieniu może rozmnożyć się kilka gatunków, a u innych narodów tylko jeden. Tylko Saraceni hodują też kozy i wielbłądy, które dają mięso i skóry, a wielbłąd nosi też towary Karawany.',
-            'Tylko Saraceni mają [[building:work_tailor_02|Zakład krawiecki 3]], w którym może pracować więcej krawców niż na niższych poziomach.',
+            'Tylko Saraceni mają [[building:work_tailor_02|Zakład krawiecki 3]], w którym może pracować więcej krawców niż na niższych poziomach i w którym powstaje [[good:desert_cloak|Płaszcz Pustyni]]. Kto stoi w nim bez ruchu, jest niewidoczny dla wroga.',
             'Zwiadowca widzi u nich dalej, więc szybciej odkryjesz mapę i wcześniej zauważysz przeciwnika.',
             'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
             'Ich żołnierz maszeruje szybciej od innych, w każdej broni i pancerzu. W takim samym sprzęcie dogoni każdego i każdemu ucieknie. Za to Kolczuga i Zbroja Płytowa powstają u nich dłużej i słabiej chronią.',

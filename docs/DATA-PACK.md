@@ -235,8 +235,7 @@ The pack's goods differ from the original's too:
   <buy %> <sell floor %> <buy ceiling %> <recovery seconds> <talk value> <deal seconds>`, here
   `1000 10 125 40 250 600 15 4`, and a `logicmarketgood <good> <value> <depth> <sellable>` for each good it
   trades, which also needs a `logicstock` line; a good with 0 for `sellable`, here iron, gold, mushrooms and
-  the desert cloak, which nobody makes, may only be bought. The
-  house holds the purse and the purse a person for each of its owner's people. A third key,
+  the desert cloak, may only be bought. The house holds the purse and the purse a person for each of its owner's people. A third key,
   `logicmarketspoils <soldier> <civilian> <building> <depth>`, here `60 30 35 600`, pays it trade value for
   each enemy person killed and standing building razed, the building by each 10000 of its hit points: `depth` points of spoils at the full rate halve the
   rate of the next ones, and the recovery seconds give it back as they do the prices. Its

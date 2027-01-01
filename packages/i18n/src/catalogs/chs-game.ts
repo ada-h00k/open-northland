@@ -1897,7 +1897,7 @@ export const chsGame = {
         },
         giveDesertCloak: {
           label: '沙漠斗篷',
-          tip: '每个没有的男人都会去仓库领一件。穿着它站立不动的人，敌人看不见。',
+          tip: '每个没有的士兵都会去仓库领一件，按下方的武器顺序，弓箭手优先。穿着它站立不动的人，敌人看不见。',
         },
         giveJavelins: {
           label: '标枪',

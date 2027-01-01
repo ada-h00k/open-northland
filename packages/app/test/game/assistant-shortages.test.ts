@@ -109,6 +109,7 @@ describe('assistantShortagesOf', () => {
     expect(shortages.giveBerserkerBrew).toEqual(soldiersAlone);
     expect(shortages.giveAgility).toEqual(soldiersAlone);
     expect(shortages.givePoison).toEqual(soldiersAlone);
+    expect(shortages.giveDesertCloak).toEqual(soldiersAlone);
     expect(shortages.giveGreekFire.lacking).toBe(0); // no use without a bow
     // No soldier is sent for beer: a soldier's company bar does not fall.
     expect(shortages.giveBeer).toEqual({ lacking: 3, byGroup: { civilians: 1, workers: 2, soldiers: 0 } });

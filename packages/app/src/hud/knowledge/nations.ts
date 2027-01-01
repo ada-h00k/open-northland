@@ -163,6 +163,7 @@ const GOODS_IN_ORDER: readonly string[] = [
   'poison',
   'greek_fire',
   'balm_heal',
+  'desert_cloak',
 ];
 
 const goodRank = ({ ref }: ScopedEntry): number => {

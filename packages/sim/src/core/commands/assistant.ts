@@ -113,7 +113,7 @@ type AssistantWeaponOrderCommand = {
 
 type AssistantDraughtOrderCommand = {
   /**
-   * Set the weapon line of one battle draught or thrown good in `player`'s assistant hand-out, held on the
+   * Set the weapon line of one good that has one in `player`'s assistant hand-out, held on the
    * per-player `AssistantDraughtOrders` carrier: a fighter holding an earlier weapon of `order` is served
    * before one holding a later, and one holding an `off` weapon never takes the good.
    */

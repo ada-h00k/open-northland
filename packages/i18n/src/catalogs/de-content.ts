@@ -126,7 +126,7 @@ export const deContent = {
     work_pyramid:
       'Die Pyramide des Seth ist das letzte Gebäude der Ägypter, und jeder Spieler darf nur eine haben. Ihre Priester verbrennen Öl, opfern Münzen und laden den Zorn des Seth auf. Eine volle Ladung beschwört einen Sandsturm, der in einem großen Gebiet Gang und Angriffe der Kämpfer verlangsamt, Ägypter weniger als andere. Er trifft nur dort, wo einer unserer Kämpfer in der Nähe steht, und zieht um diese Stelle umher.',
     work_tailor_02:
-      'Nur die Sarazenen haben sie. Hier können mehr Näher arbeiten als auf den niedrigeren Stufen.',
+      'Nur die Sarazenen haben sie. Hier können mehr Näher arbeiten als auf den niedrigeren Stufen, und nur hier entsteht der Wüstenumhang.',
     work_druid_02:
       'Nur die Ägypter haben sie. Hier können mehr Druiden arbeiten als auf den niedrigeren Stufen.',
     work_smithy_02:
@@ -144,7 +144,7 @@ export const deContent = {
     amulet_wanderer:
       'Wer es trägt, wird weder hungrig noch müde, auch nicht bei der Arbeit und unterwegs. Der Münzmacher stellt es in der Münzpräge her. Es nutzt sich nie ab.',
     desert_cloak:
-      'Wer darin stillsteht, ist nur noch für die eigene Seite und ihre Verbündeten zu sehen. Sonst sieht ihn nur, wer direkt neben ihm steht. Gehen, Arbeiten, ein Schlag oder ein Treffer verraten ihn sofort. Die Sarazenen kaufen ihn in ihrem Basar. Er nutzt sich nie ab.',
+      'Wer darin stillsteht, ist nur noch für die eigene Seite und ihre Verbündeten zu sehen. Sonst sieht ihn nur, wer direkt neben ihm steht. Gehen, Arbeiten, ein Schlag oder ein Treffer verraten ihn sofort. Nur der sarazenische Näher fertigt ihn, in der Näherei 3, und im Basar gibt es ihn auch zu kaufen. Er nutzt sich nie ab.',
     poison:
       'Nur der ägyptische Druide braut es. Jeder Hieb und Schuss des Trägers, der trifft, vergiftet: Der Getroffene verliert noch einige Sekunden lang Gesundheit, und Tränke und Balsam heilen ihn so lange weniger. Gebäuden und Fahrzeugen schadet es nicht.',
     beer: 'Nur die Franken brauen es. Nach einem Schluck sinkt die Soziale Motivation eine ganze Weile nicht, der Siedler verlässt also seltener die Arbeit, um mit jemandem zu reden. Soldaten trinken es nicht.',
@@ -1169,6 +1169,11 @@ export const deContent = {
       title: 'Basar der Sarazenen',
       summary:
         'Vier Händler holen die Leute an die Stände, plaudern mit ihnen, verkaufen Holz, Lehm, Stein, Gewürze, Geschirr und Schuhe und kaufen vom Erlös Eisen und Gold.',
+    },
+    'cloak-tailor': {
+      title: 'Der Umhangnäher',
+      summary:
+        'Sarazenische Näher fertigen in der dritten Näherei Wüstenumhänge aus Wolle. Der Assistent gibt sie zuerst den Bogenschützen, dann den Schwertkämpfern.',
     },
     'bazaar-computer': {
       title: 'Der Basar des Computers',

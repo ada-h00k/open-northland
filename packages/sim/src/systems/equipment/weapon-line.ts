@@ -4,9 +4,9 @@ import { isRangedWeapon, WEAPON_MAIN_TYPE, weaponGoodsByStrength } from '../read
 import { isBattleDraught, isMeleeDraught } from './battle-draught.js';
 
 /** Whether the assistant hands `equip` out by a weapon line, in the turn of the weapon its bearer holds: a
- *  battle draught or a thrown good. */
+ *  battle draught, a thrown good or a good that hides who keeps still. */
 export function hasWeaponLine(equip: EquipClass | undefined): boolean {
-  return isBattleDraught(equip) || equip?.thrown !== undefined;
+  return isBattleDraught(equip) || equip?.thrown !== undefined || equip?.hidesAfterSeconds !== undefined;
 }
 
 const linedGoods = new WeakMap<ContentSet, readonly number[]>();
@@ -34,6 +34,9 @@ export interface DefaultWeaponLine {
 
 /** The weapon classes in the order a default line lists them. Authored. */
 const LINE_CLASSES = [WEAPON_MAIN_TYPE.SWORD, WEAPON_MAIN_TYPE.SPEAR, WEAPON_MAIN_TYPE.BOW] as const;
+/** The same for a good that hides who keeps still: those who shoot from where they stand come first. Owner's
+ *  ruling. */
+const HIDING_LINE_CLASSES = [WEAPON_MAIN_TYPE.BOW, WEAPON_MAIN_TYPE.SWORD, WEAPON_MAIN_TYPE.SPEAR] as const;
 
 const lines = new WeakMap<ContentSet, Map<number, DefaultWeaponLine>>();
 const NO_LINE: DefaultWeaponLine = { order: [], off: [] };
@@ -67,9 +70,10 @@ function buildLine(content: ContentSet, equip: EquipClass | undefined): DefaultW
   }
   const melee = isMeleeDraught(equip);
   const ranged = equip?.burningShots === true;
-  const order = LINE_CLASSES.flatMap((mainType) => weaponGoodsByStrength(content, mainType)).filter((good) =>
-    shoots.has(good) ? !melee : !ranged,
-  );
+  const classes = equip?.hidesAfterSeconds === undefined ? LINE_CLASSES : HIDING_LINE_CLASSES;
+  const order = classes
+    .flatMap((mainType) => weaponGoodsByStrength(content, mainType))
+    .filter((good) => (shoots.has(good) ? !melee : !ranged));
   const off =
     equip?.thrown === undefined ? [] : order.filter((good) => shoots.has(good)).sort((a, b) => a - b);
   return { order, off };

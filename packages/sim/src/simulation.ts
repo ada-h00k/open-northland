@@ -800,8 +800,8 @@ export class Simulation {
     return [...nationLine(this.world, this.content, player, byStrength)];
   }
 
-  /** The weapon line of each battle draught and thrown good of the content for `player`, as detached copies:
-   *  the default line while the seat has not set one. */
+  /** The weapon line of each good of the content that has one for `player`, as detached copies: the default
+   *  line while the seat has not set one. */
   assistantDraughtOrders(player: number): readonly AssistantDraughtOrder[] {
     return weaponLineGoods(this.content).map((goodType) => {
       const line = assistantDraughtOrder(this.world, player, goodType);

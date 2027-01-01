@@ -176,7 +176,7 @@ interface GrantSpec {
   readonly melee: boolean;
   /** Burning shots, which go only to one armed at range ({@link mayShootGreekFire}). */
   readonly burns: boolean;
-  /** A battle draught or a thrown good ({@link hasWeaponLine}): fighters alone take it, in the turn of their
+  /** A good with a weapon line ({@link hasWeaponLine}): fighters alone take it, in the turn of their
    *  weapon. */
   readonly lined: boolean;
   /** A thrown good, which only {@link mayTakeThrow} soldiers are handed. */
@@ -732,7 +732,7 @@ export interface OwedGrant {
 
 /**
  * The grants `e`'s owner still owes him, strongest first: each good his trade, group and arms may take, in
- * the turn of his weapon for a battle draught or a thrown good, with a free slot for it (or a weaker tool,
+ * the turn of his weapon for a good with a weapon line, with a free slot for it (or a weaker tool,
  * while the upgrade switch is on) and a unit of his side's stock that no errand underway holds, wherever it
  * lies. The dispatch's rules without its beat and its walk-off gates, for an errand out at a store to chain
  * its next fetch; a tower's garrison chains none.

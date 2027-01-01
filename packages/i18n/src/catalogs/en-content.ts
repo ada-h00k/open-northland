@@ -128,7 +128,7 @@ export const enContent = {
     work_pyramid:
       'The Pyramid of Set is the last building of the Egyptians, and a player may have only one. Its priests burn oil, offer coins and charge the Wrath of Set. A full charge calls a sandstorm that slows the walk and the attacks of the fighters in a wide area, Egyptians less than others. It strikes only where one of our fighters stands nearby, and wanders about that spot.',
     work_tailor_02:
-      'Only the Saracens have this workshop. More tailors can work in it than at the lower levels.',
+      'Only the Saracens have this workshop. More tailors can work in it than at the lower levels, and only here the Desert Cloak is made.',
     work_druid_02: 'Only the Egyptians have this hut. More druids can work in it than at the lower levels.',
     work_smithy_02:
       'Only the Franks have this smithy. More blacksmiths can work in it than at the lower levels.',
@@ -146,7 +146,7 @@ export const enContent = {
     amulet_wanderer:
       'Whoever wears it grows neither hungry nor tired, at work and on the road too. The Coiner makes it in the Mint. It never wears out.',
     desert_cloak:
-      'Whoever stands still in it vanishes from the eyes of everyone but his own side and his allies. Only somebody right beside him sees him. Walking, working, striking or being struck gives him away at once. The Saracens buy it at their Bazaar. It never wears out.',
+      "Whoever stands still in it vanishes from the eyes of everyone but his own side and his allies. Only somebody right beside him sees him. Walking, working, striking or being struck gives him away at once. Only the Saracen Tailor makes it, in the Tailor's Workshop 3, and it can be bought at the Bazaar too. It never wears out.",
     poison:
       'Only the Egyptian Druid brews it. Every blow and shot its bearer lands poisons: the victim goes on losing health for a few seconds, and potions and balms heal him less meanwhile. It does nothing to buildings and vehicles.',
     beer: "Only the Franks brew it. After a sip a settler's company does not drop for a good while, so he leaves his work for a talk less often. Soldiers do not drink it.",
@@ -1165,6 +1165,11 @@ export const enContent = {
       title: 'Saracen bazaar',
       summary:
         'Four merchants draw people to the stalls, gossip with them, sell wood, clay, stone, spices, crockery and shoes and buy iron and gold with the takings.',
+    },
+    'cloak-tailor': {
+      title: 'The cloak tailor',
+      summary:
+        'Saracen tailors sew Desert Cloaks of wool in the third workshop. The Assistant hands them to the bowmen first, then to the swordsmen.',
     },
     'bazaar-computer': {
       title: "The computer's bazaar",

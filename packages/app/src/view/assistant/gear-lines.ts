@@ -68,8 +68,8 @@ type GoodsById = { readonly goods: ReadonlyArray<{ readonly typeId: number; read
 const switchGoodOf = (content: GoodsById, id: GiveSwitchId): number | undefined =>
   content.goods.find((good) => GIVE_SWITCH_GOODS[id].includes(good.id))?.typeId;
 
-/** `seat`'s weapon line of a battle draught's or thrown good's give switch, by the switch's first good the
- *  content has; empty for any other switch. */
+/** `seat`'s weapon line of a give switch whose good has one, by the switch's first good the content has;
+ *  empty for any other switch. */
 export function switchWeaponLine(
   host: DraughtOrdersHost,
   content: GoodsById,

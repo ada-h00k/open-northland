@@ -107,8 +107,8 @@ export interface AssistantGearSeam {
   set(intent: ClassIntent, choice: GearLine): boolean;
 }
 
-/** The weapon line of each battle draught's and thrown good's give switch for the watched seat, and the
- *  command that sets it; an empty line for any other switch. */
+/** The weapon line of each of {@link WEAPON_LINE_SWITCH_IDS} for the watched seat, and the command that sets
+ *  it; an empty line for any other switch. */
 export interface AssistantDraughtSeam {
   read(id: GiveSwitchId): GearLine;
   /** False when the write was rejected, which the window must not echo. */
@@ -202,7 +202,7 @@ const GEAR_ORDER: readonly GiveSwitchId[] = [
   'giveThrowingAxes',
 ];
 /** The supplies: a soldier's food and mead, as the assistant hands them out, then beer, the healing potions,
- *  the balm and the parchment, and last the fighters' draughts, the archers' fire and the poison. */
+ *  the balm and the parchment, and last the fighters' draughts, the archers' fire, the poison and the cloak. */
 const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveFood',
   'giveMead',
@@ -215,15 +215,15 @@ const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveAgility',
   'giveGreekFire',
   'givePoison',
+  'giveDesertCloak',
 ];
-/** The amulets: the one that holds the body's needs, then the four for a fight and the road; and the cloak. */
+/** The amulets: the one that holds the body's needs, then the four for a fight and the road. */
 const CHARM_ORDER: readonly GiveSwitchId[] = [
   'giveWandererAmulet',
   'giveStrengthAmulet',
   'giveDefenseAmulet',
   'giveCriticalHitAmulet',
   'giveSpeedAmulet',
-  'giveDesertCloak',
 ];
 export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindow {
   const copy = messages().hud.assistant;
@@ -647,7 +647,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
   /** A give row: the first good's icon with the stock of every good the switch grants and the men its
    *  current choice would still dress (nobody while it is off, its chosen groups alone for a good of
    *  {@link AUDIENCE_SWITCH_IDS}), and an on/off switch, one switch per group for such a good.
-   *  The row of a battle draught and of a thrown good carries its weapon line. */
+   *  The row of a switch of {@link WEAPON_LINE_SWITCH_IDS} carries its weapon line. */
   const giveRow = (id: GiveSwitchId): HTMLElement => {
     const { art, count, lack } = goodArt(GIVE_SWITCH_GOODS[id][0], ROW_ICON_PX);
     const audience = AUDIENCE_SWITCH_IDS.includes(id);

@@ -410,7 +410,7 @@ export const enKnowledge = {
           lead: 'The Saracens are a nomadic people who live by animal breeding and trade. Their soldiers march fast and can attack far from the settlement, but their buildings are easy to tear down.',
           lines: [
             'Nomads lived off their herds. With a Saracen Stock Farmer, one feeding can make several species breed, while in other nations only one does. Only the Saracens also breed goats and camels, which give meat and leather, and a camel also carries the goods of a Caravan.',
-            "Only the Saracens have the [[building:work_tailor_02|Tailor's Workshop 3]], where more tailors can work than at the lower levels.",
+            "Only the Saracens have the [[building:work_tailor_02|Tailor's Workshop 3]], where more tailors can work than at the lower levels and which alone makes the [[good:desert_cloak|Desert Cloak]]. Whoever stands still in it is hidden from the enemy.",
             'Their Scout sees farther than in other nations, so you uncover the map faster and notice the enemy earlier.',
             'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
             'Their soldier marches faster than others, with any weapon and armour. In the same gear he catches anyone and escapes from anyone. Chain Mail and Plate Armour take them longer to make and protect them less, though.',

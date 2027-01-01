@@ -125,7 +125,8 @@ export const plContent = {
       'Unikalny budynek Franków, którzy byli świetnymi myśliwymi. Zapewnia im nieskończoną ilość zwierzyny, a z niej mięso i skórę, więc mogą grać bez Fermy bydła.',
     work_pyramid:
       'Piramida Seta to ostatni budynek Egipcjan i każdy gracz może mieć tylko jedną. Kapłani spalają w niej oliwę, składają w ofierze monety i ładują Gniew Seta. Pełny ładunek przywołuje burzę piaskową, która na dużym obszarze spowalnia chód i ataki wojowników, Egipcjan mniej niż innych. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik, i krąży wokół tego miejsca.',
-    work_tailor_02: 'Mają go tylko Saraceni. Może w nim pracować więcej krawców niż na niższych poziomach.',
+    work_tailor_02:
+      'Mają go tylko Saraceni. Może w nim pracować więcej krawców niż na niższych poziomach i tylko tu powstaje Płaszcz Pustyni.',
     work_druid_02: 'Mają ją tylko Egipcjanie. Może w niej pracować więcej druidów niż na niższych poziomach.',
     work_smithy_02: 'Mają ją tylko Frankowie. Może w niej pracować więcej kowali niż na niższych poziomach.',
     work_brewery_01: 'Mają go tylko Frankowie. Może w nim pracować więcej piwowarów niż na niższym poziomie.',
@@ -140,7 +141,7 @@ export const plContent = {
     amulet_wanderer:
       'Kto go nosi, nie głodnieje i nie męczy się, także w pracy i w drodze. Amulet robi Mincerz w Mennicy. Nigdy się nie zużywa.',
     desert_cloak:
-      'Kto stoi w nim bez ruchu, znika z oczu wszystkim oprócz swoich i sojuszników. Widzi go tylko ten, kto podejdzie tuż obok. Marsz, praca, zadany albo otrzymany cios od razu go zdradzają. Saraceni kupują go na swoim Bazarze. Nigdy się nie zużywa.',
+      'Kto stoi w nim bez ruchu, znika z oczu wszystkim oprócz swoich i sojuszników. Widzi go tylko ten, kto podejdzie tuż obok. Marsz, praca, zadany albo otrzymany cios od razu go zdradzają. Szyje go tylko saraceński Krawiec w Zakładzie krawieckim 3, można go też kupić na Bazarze. Nigdy się nie zużywa.',
     poison:
       'Warzy ją tylko egipski Druid. Każdy celny cios i strzał noszącego zatruwa: trafiony jeszcze przez kilka sekund traci zdrowie, a mikstury i balsam leczą go wtedy słabiej. Na budynki i pojazdy nie działa.',
     beer: 'Warzą je tylko Frankowie. Po łyku Towarzystwo przez dłuższy czas nie spada, więc osadnik rzadziej odchodzi od pracy, żeby porozmawiać. Żołnierze go nie piją.',
@@ -1158,6 +1159,11 @@ export const plContent = {
       title: 'Bazar Saracenów',
       summary:
         'Czterech kupców ściąga ludzi pod stragany, plotkuje z nimi, sprzedaje drewno, glinę, kamień, przyprawy, naczynia i buty i za zysk kupuje żelazo i złoto.',
+    },
+    'cloak-tailor': {
+      title: 'Krawiec od płaszczy',
+      summary:
+        'Saraceńscy krawcy szyją z wełny Płaszcze Pustyni w trzecim zakładzie. Asystent daje je najpierw łucznikom, potem miecznikom.',
     },
     'bazaar-computer': {
       title: 'Bazar komputera',

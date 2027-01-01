@@ -2122,7 +2122,7 @@ export const deGame = {
         },
         giveDesertCloak: {
           label: 'Wüstenumhang',
-          tip: 'Jeder Mann ohne einen holt sich einen aus dem Lager. Wer darin stillsteht, ist für Feinde unsichtbar.',
+          tip: 'Jeder Soldat ohne einen holt sich einen aus dem Lager, in der Reihenfolge der Waffen unten, Bogenschützen zuerst. Wer darin stillsteht, ist für Feinde unsichtbar.',
         },
         giveJavelins: {
           label: 'Wurfspeere',

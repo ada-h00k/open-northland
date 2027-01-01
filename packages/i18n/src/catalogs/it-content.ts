@@ -126,7 +126,8 @@ export const itContent = {
       'Un edificio che hanno solo i Franchi. Erano ottimi cacciatori, e la capanna dà loro selvaggina senza fine per carne e cuoio, quindi possono giocare senza Allevamento.',
     work_pyramid:
       "La Piramide di Seth è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. I suoi sacerdoti bruciano olio, offrono monete e caricano l'Ira di Seth. Una carica piena evoca una tempesta di sabbia che in una vasta area rallenta il passo e gli attacchi dei combattenti, gli Egizi meno degli altri. Colpisce solo dove c'è un nostro combattente nei paraggi e vaga attorno a quel punto.",
-    work_tailor_02: 'Ce l’hanno solo i Saraceni. Vi possono lavorare più sarti che ai livelli inferiori.',
+    work_tailor_02:
+      'Ce l’hanno solo i Saraceni. Vi possono lavorare più sarti che ai livelli inferiori, e solo qui si cuce il Mantello del deserto.',
     work_druid_02: 'Ce l’hanno solo gli Egizi. Vi possono lavorare più druidi che ai livelli inferiori.',
     work_smithy_02: 'Ce l’hanno solo i Franchi. Vi possono lavorare più fabbri che ai livelli inferiori.',
     work_brewery_01: 'Ce l’hanno solo i Franchi. Vi possono lavorare più birrai che al livello inferiore.',
@@ -141,7 +142,7 @@ export const itContent = {
     amulet_wanderer:
       'Chi lo porta non ha mai fame né si stanca, nemmeno al lavoro e in viaggio. Lo fa il coniatore nella Zecca. Non si consuma mai.',
     desert_cloak:
-      'Chi lo indossa e sta fermo sparisce agli occhi di tutti, tranne i suoi e gli alleati. Lo vede solo chi gli arriva accanto. Camminare, lavorare, colpire o essere colpito lo tradisce subito. I Saraceni lo comprano nel loro Bazar. Non si consuma mai.',
+      'Chi lo indossa e sta fermo sparisce agli occhi di tutti, tranne i suoi e gli alleati. Lo vede solo chi gli arriva accanto. Camminare, lavorare, colpire o essere colpito lo tradisce subito. Lo cuce solo il Sarto saraceno nella Bottega del sarto 3, e si compra anche al Bazar. Non si consuma mai.',
     poison:
       'Lo prepara solo il druido egizio. Ogni colpo e ogni tiro andato a segno di chi lo porta avvelena: la vittima continua a perdere salute per qualche secondo, e intanto pozioni e balsamo la curano di meno. A edifici e veicoli non fa nulla.',
     beer: 'La producono solo i Franchi. Dopo un sorso la socialità non cala per un bel po’, così il colono lascia meno spesso il lavoro per parlare con qualcuno. I soldati non la bevono.',
@@ -1168,6 +1169,11 @@ export const itContent = {
       title: 'Bazar dei Saraceni',
       summary:
         'Quattro mercanti portano la gente alle bancarelle, chiacchierano, vendono legno, argilla, pietra, spezie, vasellame e scarpe e con il guadagno comprano ferro e oro.',
+    },
+    'cloak-tailor': {
+      title: 'Il sarto dei mantelli',
+      summary:
+        'I sarti saraceni cuciono Mantelli del deserto con la lana nella terza bottega. L’Assistente li dà prima agli arcieri, poi agli spadaccini.',
     },
     'bazaar-computer': {
       title: 'Il bazar del computer',

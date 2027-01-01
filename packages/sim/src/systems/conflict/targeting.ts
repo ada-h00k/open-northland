@@ -233,7 +233,8 @@ export function isValidTarget(
   attacker: SettlerIdentity,
   t: Entity,
 ): boolean {
-  if (t === self) return false;
+  // First, as a fighter with hidden men about asks it of each of them on every scan.
+  if (t === self || hiddenFrom(world, ownerOf(world, self), t)) return false;
   if (!world.has(t, Health) || !world.has(t, Position)) return false;
   if (world.get(t, Health).hitpoints <= 0) return false;
   // A wall is never picked on sight: only a player's order, or a walk the walls bar, takes one on
@@ -259,7 +260,6 @@ export function isValidTarget(
   if (!mayTarget(world, ctx, self, attacker.tribe, attacker.jobType, t, world.get(t, Settler).tribe)) {
     return false;
   }
-  if (hiddenFrom(world, ownerOf(world, self), t)) return false;
   return !isManningShelter(world, t);
 }
 

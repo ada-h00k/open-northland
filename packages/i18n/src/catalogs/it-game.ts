@@ -2019,7 +2019,7 @@ export const itGame = {
         },
         giveDesertCloak: {
           label: 'Mantello del deserto',
-          tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Chi lo indossa e sta fermo è invisibile ai nemici.',
+          tip: "Ogni soldato che ne è privo ne preleva uno dal magazzino, nell'ordine delle armi qui sotto, prima gli arcieri. Chi lo indossa e sta fermo è invisibile ai nemici.",
         },
         giveJavelins: {
           label: 'Giavellotti',

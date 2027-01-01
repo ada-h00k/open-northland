@@ -12,12 +12,14 @@ const BOW = 71;
 const SWORD_WEAPON = 70;
 const BOW_WEAPON = 71;
 const ARROW = 1;
-/** A rage draught, an agility draught, a burning-shots good, a poison and a thrown good this suite appends. */
+/** A rage draught, an agility draught, a burning-shots good, a poison, a thrown good and a hiding cloak this suite
+ *  appends. */
 const RAGE = 72;
 const AGILITY = 73;
 const FIRE = 74;
 const POISON = 75;
 const JAVELIN = 76;
+const CLOAK = 77;
 const DAMAGE = 40;
 const USES = 2;
 
@@ -72,6 +74,12 @@ function lineContent() {
             damage: { '0': DAMAGE },
           },
         }),
+        {
+          typeId: CLOAK,
+          id: 'test_cloak',
+          weight: 0,
+          equip: { category: 'misc', wears: false, hidesAfterSeconds: 10 },
+        },
       ],
       weapons: [
         ...base.weapons,
@@ -94,4 +102,8 @@ it('lists every weapon for a thrown good, those that shoot off, and none for a g
   const content = lineContent();
   expect(defaultWeaponLine(content, JAVELIN)).toEqual({ order: [SWORD, BOW], off: [BOW] });
   expect(defaultWeaponLine(content, SWORD)).toEqual({ order: [], off: [] });
+});
+
+it('serves those who shoot before the rest with a good that hides who keeps still', () => {
+  expect(defaultWeaponLine(lineContent(), CLOAK)).toEqual({ order: [BOW, SWORD], off: [] });
 });

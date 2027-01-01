@@ -30,7 +30,7 @@ export const GOOD_LANES: readonly Lane[] = [
     id: 'animals',
     roots: [
       t('cattle', t('leather', t('shoes'), t('armor_leather'), t('parchment'))),
-      t('sheep', t('wool', t('armor_wool'))),
+      t('sheep', t('wool', t('armor_wool'), t('desert_cloak'))),
       t('goats'),
       t('camels'),
       t('prey', t('meat')),
