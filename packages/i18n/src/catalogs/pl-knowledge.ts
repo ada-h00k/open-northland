@@ -452,7 +452,6 @@ export const plKnowledge = {
       has: 'ma',
       hasNot: 'nie ma',
       ownAlso: 'Mają też: {names}',
-      forAll: 'Mają wszystkie narody',
       lacks: 'Niedostępne',
       compare: 'Porównaj wszystkie narody',
       howItWorks: 'Jak działa',

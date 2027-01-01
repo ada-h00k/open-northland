@@ -478,7 +478,6 @@ export const itKnowledge = {
       has: 'presente',
       hasNot: 'assente',
       ownAlso: 'Li hanno anche: {names}',
-      forAll: 'Li hanno tutti i popoli',
       lacks: 'Non disponibili',
       compare: 'Confronta tutti i popoli',
       howItWorks: 'Come funziona',

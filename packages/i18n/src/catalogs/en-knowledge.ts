@@ -451,7 +451,6 @@ export const enKnowledge = {
       has: 'has it',
       hasNot: 'does not have it',
       ownAlso: 'Shared with: {names}',
-      forAll: 'Every nation has it',
       lacks: 'Unavailable',
       compare: 'Compare all nations',
       howItWorks: 'How it works',

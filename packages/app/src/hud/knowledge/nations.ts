@@ -149,9 +149,6 @@ const isCommon = (base: KnowledgeBase, { nations }: ScopedEntry): boolean =>
 const holds = ({ nations }: ScopedEntry, tribe: number): boolean =>
   nations.some((nation) => nation.typeId === tribe);
 
-/** The goods the original game lacks that every nation makes. */
-const NEW_FOR_ALL: readonly string[] = ['parchment'];
-
 /** What a settlement eats, drinks and breeds, then what a soldier carries; a good not named here follows. */
 const GOODS_IN_ORDER: readonly string[] = [
   'mead',
@@ -173,18 +170,11 @@ const goodRank = ({ ref }: ScopedEntry): number => {
   return place === -1 ? GOODS_IN_ORDER.length : place;
 };
 
-/** The goods that tell the nations apart, then the new ones they all share. */
+/** The goods that tell the nations apart. */
 export function nationGoods(base: KnowledgeBase): readonly ScopedEntry[] {
-  return [
-    ...scopedEntries(base)
-      .filter((entry) => entry.ref.kind === 'good')
-      .sort((a, b) => goodRank(a) - goodRank(b)),
-    ...NEW_FOR_ALL.flatMap((id) =>
-      base.goodById.has(id) && entryNations(base, { kind: 'good', id }) === null
-        ? [{ ref: { kind: 'good', id } as const, nations: base.tribes }]
-        : [],
-    ),
-  ];
+  return scopedEntries(base)
+    .filter((entry) => entry.ref.kind === 'good')
+    .sort((a, b) => goodRank(a) - goodRank(b));
 }
 
 /** `entries` with each house followed by the trades that work in it and the goods it makes. */

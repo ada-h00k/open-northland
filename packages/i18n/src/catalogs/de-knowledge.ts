@@ -480,7 +480,6 @@ export const deKnowledge = {
       has: 'vorhanden',
       hasNot: 'nicht vorhanden',
       ownAlso: 'Das haben auch: {names}',
-      forAll: 'Bei allen Völkern',
       lacks: 'Nicht verfügbar',
       compare: 'Alle Völker vergleichen',
       howItWorks: 'So funktioniert es',

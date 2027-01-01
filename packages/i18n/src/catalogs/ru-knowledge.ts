@@ -451,7 +451,6 @@ export const ruKnowledge = {
       has: 'есть',
       hasNot: 'нет',
       ownAlso: 'Также имеют: {names}',
-      forAll: 'Есть у всех народов',
       lacks: 'Недоступно',
       compare: 'Сравнить все народы',
       howItWorks: 'Как это работает',

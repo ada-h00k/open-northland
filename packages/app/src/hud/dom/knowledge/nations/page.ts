@@ -120,10 +120,7 @@ function holdingNotes({ base }: KnowledgeContext, { ref, nations }: ScopedEntry,
   const good = ref.kind === 'good' ? base.goodById.get(ref.id) : undefined;
   const effects = good === undefined ? [] : goodEffects(base, good);
   const others = nations.filter((nation) => nation.typeId !== tribe).map((nation) => nation.name);
-  const shared =
-    nations.length === base.tribes.length
-      ? text.forAll
-      : formatMessage(text.ownAlso, { names: others.join(', ') });
+  const shared = formatMessage(text.ownAlso, { names: others.join(', ') });
   return [...(effects.length === 0 ? [] : [effects.join(' · ')]), ...(others.length === 0 ? [] : [shared])];
 }
 

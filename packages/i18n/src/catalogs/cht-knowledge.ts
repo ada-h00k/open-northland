@@ -443,7 +443,6 @@ export const chtKnowledge = {
       has: '有',
       hasNot: '沒有',
       ownAlso: '同樣擁有：{names}',
-      forAll: '所有民族都有',
       lacks: '無法使用',
       compare: '比較所有民族',
       howItWorks: '運作方式',
