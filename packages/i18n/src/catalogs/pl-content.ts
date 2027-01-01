@@ -1053,7 +1053,7 @@ export const plContent = {
     'spice-meal': {
       title: 'Posiłek z przyprawami',
       summary:
-        'Dwóch głodnych i zmęczonych osadników idzie do siedziby i je. Północny ma w ekwipunku Przyprawy i zużywa do posiłku jedną z pięciu szczypt, więc odchodzi z 15% więcej Energii i 15% więcej Wytrzymałości niż południowy, który przypraw nie ma. Poniżej leżą stosy od jednej do pięciu Przypraw.',
+        'Dwóch głodnych i zmęczonych osadników idzie do siedziby i je. Północny ma w ekwipunku Przyprawy i zużywa do posiłku jedną z pięciu szczypt, więc odchodzi z 20% więcej Energii i 15% więcej Wytrzymałości niż południowy, który przypraw nie ma. Poniżej leżą stosy od jednej do pięciu Przypraw.',
     },
     'settler-effects': {
       title: 'Stany osadników',

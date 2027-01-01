@@ -1063,7 +1063,7 @@ export const deContent = {
     'spice-meal': {
       title: 'Gewürzte Mahlzeit',
       summary:
-        'Zwei hungrige, müde Siedler gehen zum Hauptquartier und essen. Der nördliche trägt Gewürze und verbraucht für die Mahlzeit eine ihrer fünf Prisen, deshalb geht er mit 15% mehr Energie und 15% mehr Kondition weiter als der südliche, der keine trägt. Darunter liegen Haufen von einem bis fünf Gewürzen.',
+        'Zwei hungrige, müde Siedler gehen zum Hauptquartier und essen. Der nördliche trägt Gewürze und verbraucht für die Mahlzeit eine ihrer fünf Prisen, deshalb geht er mit 20% mehr Energie und 15% mehr Kondition weiter als der südliche, der keine trägt. Darunter liegen Haufen von einem bis fünf Gewürzen.',
     },
     'settler-effects': {
       title: 'Zustände der Siedler',

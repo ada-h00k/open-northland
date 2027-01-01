@@ -1062,7 +1062,7 @@ export const itContent = {
     'spice-meal': {
       title: 'Pasto speziato',
       summary:
-        'Due coloni affamati e stanchi vanno al quartier generale e mangiano. Quello a nord porta delle Spezie e ne usa uno dei cinque pizzichi per il pasto, così riparte con il 15% di Energia e il 15% di Resistenza in più di quello a sud, che non ne porta. Sotto di loro ci sono mucchi da una a cinque Spezie.',
+        'Due coloni affamati e stanchi vanno al quartier generale e mangiano. Quello a nord porta delle Spezie e ne usa uno dei cinque pizzichi per il pasto, così riparte con il 20% di Energia e il 15% di Resistenza in più di quello a sud, che non ne porta. Sotto di loro ci sono mucchi da una a cinque Spezie.',
     },
     'settler-effects': {
       title: 'Stati dei coloni',

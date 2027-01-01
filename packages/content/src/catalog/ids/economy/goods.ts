@@ -118,10 +118,9 @@ const TICKS_PER_MINUTE = 60 * 12;
 const MEAD_SIPS = 4;
 /** What a sip of mead or a portion of provisions starts: hunger and fatigue falling this many percent slower
  *  for this many minutes. Our balance, departing from the original's half of each bar restored. Measured
- *  headless on a computer seat alone on one map, 8 seeds to game minute 80: an adult drinks about 1.15
- *  bottles an hour, eats and sleeps about 27% less often than with mead of no effect, and a bottle spares
- *  about 7800 Energy and 7400 Stamina of a bar's 10000; crafted output is about 5% over the same
- *  settlement without a brewery, inside the seed spread. */
+ *  headless on farmers never short of it, 4 seeds of 4 game hours: a bottle lasts 32 to 35 minutes and
+ *  spares about 12500 Energy and 9200 Stamina of a bar's 10000, and they eat and sleep 35% to 40% less
+ *  often than without. */
 const MEAD_RELIEF_PCT = 40;
 const MEAD_RELIEF_MINUTES = 8;
 const MEAD_DRAIN_RELIEF = { pct: MEAD_RELIEF_PCT, ticks: MEAD_RELIEF_MINUTES * TICKS_PER_MINUTE } as const;
@@ -133,11 +132,11 @@ const CARRIED_FOOD_USES = 1;
  *  mead or spices, they keep the share of the part left, rounded up. Our balance. */
 const PROVISIONS_USES = 2;
 const PROVISIONS_RESTORE_PCT = 40;
-/** Pinches of a unit of spices, and what each adds to the meal it seasons on top of the meal's own. Our
- *  balance, set to match a bottle of mead: five meals of 15% of each bar spare 150% of a bar a unit against
- *  mead's 152%. */
+/** Pinches of a unit of spices, and the percent of each bar one adds to the meal it seasons on top of the
+ *  meal's own. Our balance: a unit gives about a fifth less than a bottle of mead, and a drying house,
+ *  needing no water, makes about a quarter more units than a brewery. */
 const SPICE_PINCHES = 5;
-const SPICE_MEAL_BONUS_PCT = 15;
+const SPICE_MEAL_BONUS_PCT = { hunger: 20, fatigue: 15 } as const;
 /** One sip's restore in percent of a need bar or of max hitpoints. The original's value for a food or
  *  stamina potion: a whole bar. */
 const NEED_POTION_RESTORE_PCT = 100;
@@ -569,7 +568,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: true,
     uses: SPICE_PINCHES,
-    mealBonusPct: { hunger: SPICE_MEAL_BONUS_PCT, fatigue: SPICE_MEAL_BONUS_PCT },
+    mealBonusPct: SPICE_MEAL_BONUS_PCT,
   },
 ];
 

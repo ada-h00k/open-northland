@@ -1060,7 +1060,7 @@ export const enContent = {
     'spice-meal': {
       title: 'Spiced meal',
       summary:
-        'Two hungry, tired settlers walk to the headquarters and eat. The north one carries Spices and uses one of their five pinches on the meal, so he leaves with 15% more Energy and 15% more Stamina than the south one, who carries none. Below them lie heaps of one to five Spices.',
+        'Two hungry, tired settlers walk to the headquarters and eat. The north one carries Spices and uses one of their five pinches on the meal, so he leaves with 20% more Energy and 15% more Stamina than the south one, who carries none. Below them lie heaps of one to five Spices.',
     },
     'settler-effects': {
       title: 'Settler states',
