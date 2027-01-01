@@ -1218,7 +1218,7 @@ export const chsGame = {
       fire: '灼烧人和动物：立即 +{hit} 伤害',
       fireIgnites:
         '可能点燃对方，攻击越重越容易：小火在 {smallSeconds} 秒内夺去 {small} 点生命值，大火在 {bigSeconds} 秒内夺去 {big} 点',
-      fireUnmailed: '对无甲、束腰外衣和皮甲：立即 +{hit}，燃烧 {small} 或 {big}',
+      fireUnmailed: '对动物、无甲、束腰外衣和皮甲：立即 +{hit}，燃烧 {small} 或 {big}',
       poison: '下毒：{seconds} 秒内再造成该次攻击 {pct}% 的伤害',
       poisonHealing: '药水和药膏对中毒者的治疗减少 {pct}%',
       doses: '带毒攻击次数：{count}',

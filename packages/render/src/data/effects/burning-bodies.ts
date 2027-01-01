@@ -20,7 +20,7 @@ export interface BodyBlaze {
   /** Ticks between the last two frames. */
   step: number;
   /** The body as it was last drawn, eased, so a raised weapon does not pump its fire: its feet's x, its
-   *  drift in px per tick, its height and width. All absent before the first sight of it. */
+   *  drift in px per tick, its height and width. All absent until it is seen, and again once out of sight. */
   body: { x: number; drift: number; height: number; width: number } | undefined;
 }
 
@@ -55,6 +55,7 @@ export function easeBlaze(
   renderTime: number,
 ): void {
   const target = size === null ? 0 : LEVEL_OF[size];
+  if (renderTime < blaze.at) loseBody(blaze);
   blaze.step = Math.max(0, renderTime - blaze.at);
   const most = blaze.step / EASE_TICKS;
   blaze.level += clamp(target - blaze.level, -most, most);
@@ -81,6 +82,11 @@ export function followBody(blaze: BodyBlaze, x: number, height: number, width: n
   body.width = lerp(body.width, width, resized);
   body.drift = lerp(body.drift, (x - body.x) / step, clamp01(step / DRIFT_TICKS));
   body.x = x;
+}
+
+/** Forget where the body of `blaze` stood, so the way it goes unseen does not count as its pace. */
+export function loseBody(blaze: BodyBlaze): void {
+  blaze.body = undefined;
 }
 
 /** 1 just after a fiery blow, falling to 0. */

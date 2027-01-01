@@ -387,7 +387,7 @@ export const plContent = {
     fire: {
       title: 'Amulet Ognia',
       summary:
-        'Lewa strona nosi Amulety Ognia, prawa Amulety Siły. Każdy raniący cios i strzała parzy od razu i może podpalić trafionego lekkim lub dużym ogniem: najmocniej bez zbroi, w tunicy i w skórze, słabiej w kolczudze i zbroi płytowej.',
+        'Lewa strona nosi Amulety Ognia, prawa Amulety Siły. Każdy raniący cios i strzała parzy od razu i może podpalić trafionego lekkim lub dużym ogniem: najmocniej bez zbroi, w tunice i w skórze, słabiej w kolczudze i zbroi płytowej.',
       stages: {
         skirmishes: 'Potyczki ogniowe',
         bodies: 'Lekki i duży ogień',
@@ -1079,7 +1079,7 @@ export const plContent = {
     'settler-effects': {
       title: 'Stany osadników',
       summary:
-        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamykają żołnierz pod Boską Opieką i kowal po Kursie mistrzowskim.',
+        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamykają żołnierz pod Boską Opieką, kowal po Kursie mistrzowskim i żołnierz podpalony Amuletem Ognia.',
       stages: {
         row: 'Rząd',
         chill: 'Schłodź ponownie',

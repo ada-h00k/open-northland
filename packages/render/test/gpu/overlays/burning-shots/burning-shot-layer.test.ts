@@ -156,4 +156,21 @@ describe('BurningShotLayer', () => {
     expect(draw([], { drawn: standing, renderTime: 4 * TICK })).toMatchObject({ shown: [], lights: [] });
     expect(draw([man], { drawn: drawnGeometry() })).toMatchObject({ shown: [], lights: [] });
   });
+
+  it('stands straight on a body that walked on unseen and stopped', () => {
+    const { draw } = fire();
+    const man = { id: MAN, components: { Ablaze: { size: 'big', pending: 100, perSecond: 25 } } };
+    const at = (x: number) =>
+      drawnGeometry({
+        anchorOf: () => ({ x, y: FEET.y }),
+        boundsOf: () => ({ minX: x - 10, maxX: x + 10, minY: FEET.y - 38, maxY: FEET.y }),
+        depthOf: () => HOUSE_DEPTH,
+      });
+    draw([man], { drawn: at(FEET.x) });
+    draw([man], { drawn: drawnGeometry(), renderTime: 2 * TICK });
+    draw([man], { drawn: at(2 * FEET.x), renderTime: 2 * TICK + 1 });
+    const { shown } = draw([man], { drawn: at(2 * FEET.x), renderTime: 2 * TICK + 2 });
+    expect(shown.length).toBeGreaterThan(0);
+    for (const sprite of shown) expect(sprite.skew.x).toBe(0);
+  });
 });

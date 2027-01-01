@@ -4,6 +4,7 @@ import {
   Ablaze,
   Armor,
   addPerson,
+  addWildlife,
   DivineCare,
   Equipment,
   Health,
@@ -39,9 +40,14 @@ const VIKING = 1;
 const WOODCUTTER = 1;
 const STRIKER_PLAYER = 0;
 const VICTIM_PLAYER = 1;
+const WOLF = 2;
 const AMULET = 999;
 /** A defence amulet, and the percents it and the damage rule let through. */
 const GUARD = 998;
+/** A thunder amulet whose bolt never fails to come, and the percents it adds to a blow. */
+const THUNDER = 997;
+const SHOCK_PCT = 20;
+const BOLT_PCT = 30;
 const GUARDED_PCT = 50;
 const RULED_PCT = 150;
 const MAP = grassCellMap(12, 4);
@@ -85,7 +91,21 @@ function fireContent() {
     id: 'amulet_defense',
     equip: { category: 'misc' as const, wears: false, damageTakenPct: GUARDED_PCT },
   };
-  return { ...base, goods: [...base.goods, amulet, guard] };
+  const thunder = {
+    ...amulet,
+    typeId: THUNDER,
+    id: 'amulet_thunder',
+    equip: {
+      category: 'misc' as const,
+      wears: false,
+      shockOnHit: {
+        damagePct: SHOCK_PCT,
+        metalFactor: 2,
+        bolt: { chancePctPerTenth: POOL, damagePct: BOLT_PCT, holdSeconds: 1 },
+      },
+    },
+  };
+  return { ...base, goods: [...base.goods, amulet, guard, thunder] };
 }
 
 function personAt(sim: Simulation, x: number, player: number): Entity {
@@ -105,13 +125,13 @@ function personAt(sim: Simulation, x: number, player: number): Entity {
   return e;
 }
 
-function carry(sim: Simulation, e: Entity, goodType: number): void {
+function carry(sim: Simulation, e: Entity, ...goodTypes: readonly number[]): void {
   sim.world.add(e, Equipment, {
     tool: null,
     weapon: null,
     armor: null,
     boots: null,
-    misc: [{ goodType, degreeOfUse: fx.fromInt(0) }, null, null, null],
+    misc: goodTypes.map((goodType) => ({ goodType, degreeOfUse: fx.fromInt(0) })),
   });
 }
 
@@ -183,6 +203,25 @@ describe('a fiery blow', () => {
     while ([...sim.world.query(Projectile)].length > 0) sim.step();
     expect(lost()).toBeGreaterThanOrEqual(BLOW + 2 * FIRE.damage);
     expect(sim.world.has(victim, Ablaze)).toBe(true);
+  });
+
+  it('adds its set amounts to a blow lightning comes down with', () => {
+    const { sim, striker, victim, lost } = duel();
+    carry(sim, striker, AMULET, THUNDER);
+    resolveCombatHit(sim.world, ctxOf(sim), striker, victim, { damage: BLOW }, [], 'melee');
+    expect(lost()).toBe((BLOW * (100 + SHOCK_PCT + BOLT_PCT)) / 100 + 2 * FIRE.damage);
+    expect(sim.world.has(victim, Ablaze)).toBe(true);
+  });
+
+  it('burns an animal as it burns a man without mail', () => {
+    const { sim, striker } = duel();
+    const beast = sim.world.create();
+    sim.world.add(beast, Position, { x: fx.fromInt(5), y: fx.fromInt(1) });
+    addWildlife(sim.world, beast, WOLF);
+    sim.world.add(beast, Health, { hitpoints: POOL, max: POOL });
+    resolveCombatHit(sim.world, ctxOf(sim), striker, beast, { damage: BLOW }, [], 'melee');
+    expect(POOL - sim.world.get(beast, Health).hitpoints).toBe(BLOW + 2 * FIRE.damage);
+    expect(sim.world.get(beast, Ablaze).pending).toBe(2 * FIRE.small.burn);
   });
 
   it('saves with two such arrows in flight', () => {

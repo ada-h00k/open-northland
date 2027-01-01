@@ -1300,7 +1300,8 @@ export const itGame = {
       fire: 'Brucia persone e animali: +{hit} danni subito',
       fireIgnites:
         'Può incendiarli, un colpo forte più spesso: un fuoco piccolo toglie {small} di Salute in {smallSeconds} s, uno grande {big} in {bigSeconds} s',
-      fireUnmailed: 'Senza armatura, con tunica o cuoio: +{hit} subito, {small} o {big} dalle fiamme',
+      fireUnmailed:
+        'Animali e persone senza armatura, con tunica o cuoio: +{hit} subito, {small} o {big} dalle fiamme',
       poison: 'Avvelena: {pct}% del colpo di nuovo in {seconds} s',
       poisonHealing: 'Pozioni e balsamo curano l’avvelenato il {pct}% in meno',
       doses: 'Colpi avvelenati: {count}',

@@ -1265,7 +1265,8 @@ export const plGame = {
       fire: 'Pali ludzi i zwierzęta: +{hit} obrażeń od razu',
       fireIgnites:
         'Może podpalić, mocny cios łatwiej: lekki ogień zabiera {small} Zdrowia w {smallSeconds} s, duży {big} w {bigSeconds} s',
-      fireUnmailed: 'Bez zbroi, w tunice i w skórze: +{hit} od razu, {small} albo {big} z płonięcia',
+      fireUnmailed:
+        'Zwierzęta i ludzie bez zbroi, w tunice i w skórze: +{hit} od razu, {small} albo {big} z płonięcia',
       poison: 'Zatruwa: {pct}% obrażeń ciosu jeszcze raz w ciągu {seconds} s',
       poisonHealing: 'Mikstury i balsam leczą zatrutego o {pct}% słabiej',
       doses: 'Zatrutych ciosów: {count}',

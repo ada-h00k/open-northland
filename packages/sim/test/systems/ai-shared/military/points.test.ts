@@ -23,6 +23,7 @@ const BERSERKER_BREW = 52;
 const AGILITY = 53;
 const JAVELIN = 54;
 const BALM = 55;
+const FIRE_AMULET = 56;
 
 /** The viking sword, spear and bow rows with the real columns (material 0 bare, 1 wool, 2 leather, 3 chain,
  *  4 plate) and the ticks of their trades' attack clips. */
@@ -118,6 +119,15 @@ function soldierContent(): ContentSet {
           },
         }),
         misc(BALM, { mend: { healthMaxPct: 60, seconds: 120 } }),
+        misc(FIRE_AMULET, {
+          fireOnHit: {
+            damage: 15,
+            ignitePct: 30,
+            small: { burn: 150, seconds: 4 },
+            big: { burn: 1500, seconds: 4 },
+            unmailedPct: 200,
+          },
+        }),
       ],
       jobs: [
         { typeId: 31, id: 'soldier_unarmed' },
@@ -197,11 +207,11 @@ describe('fighter points', () => {
     };
     const gains = (jobType: number): number[] => {
       const plain = pointsOf(jobType, null);
-      return [POISON, GREEK_FIRE, BERSERKER_BREW, AGILITY, JAVELIN, BALM].filter(
+      return [POISON, GREEK_FIRE, BERSERKER_BREW, AGILITY, JAVELIN, BALM, FIRE_AMULET].filter(
         (good) => pointsOf(jobType, good) > plain,
       );
     };
-    expect(gains(SHORT_SWORDSMAN)).toEqual([POISON, BERSERKER_BREW, AGILITY, JAVELIN, BALM]);
-    expect(gains(SHORT_BOWMAN)).toEqual([POISON, GREEK_FIRE, BALM]);
+    expect(gains(SHORT_SWORDSMAN)).toEqual([POISON, BERSERKER_BREW, AGILITY, JAVELIN, BALM, FIRE_AMULET]);
+    expect(gains(SHORT_BOWMAN)).toEqual([POISON, GREEK_FIRE, BALM, FIRE_AMULET]);
   });
 });

@@ -12,6 +12,8 @@ import {
   poseBlaze,
 } from '../../../src/data/effects/burning-bodies.js';
 import { SHOCK_COAT, SHOCK_UNIT } from '../../../src/data/effects/shock.js';
+import { assignSettlerFields } from '../../../src/data/scene/build/collect-fields.js';
+import { newDrawItem } from '../../../src/data/scene/draw-item.js';
 
 const MAN = { height: 38, width: 24 };
 const LONG = 100;
@@ -66,6 +68,16 @@ describe('fire on a body', () => {
     poseBlaze(blaze, true, pose);
     expect(pose.lean, 'to the left of one running right').toBeGreaterThan(0);
     expect(settled('small').lean).toBe(0);
+  });
+
+  it('catches on a body the scene draws, and leaves the one it is gone from', () => {
+    const heatOf = (components: Record<string, unknown>) => {
+      const item = newDrawItem('settler', 7, 0, 0, 0, 'idle');
+      assignSettlerFields(item, components, null, undefined, 0, undefined, undefined);
+      return item.ablaze;
+    };
+    expect(heatOf({ Ablaze: { size: 'big', pending: 100, perSecond: 25 } })).toBe(burnHeat('big', 100, 25));
+    expect(heatOf({})).toBeUndefined();
   });
 
   it('flares up at a further fiery blow, not as it burns off, and dies down once out', () => {

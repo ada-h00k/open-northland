@@ -21,6 +21,7 @@ export {
   caughtBlaze,
   easeBlaze,
   followBody,
+  loseBody,
   poseBlaze,
 } from './burning-bodies.js';
 export {

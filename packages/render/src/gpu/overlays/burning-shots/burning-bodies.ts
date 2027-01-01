@@ -17,6 +17,7 @@ import {
   easeBlaze,
   followBody,
   frac,
+  loseBody,
   poseBlaze,
 } from '../../../data/effects/index.js';
 import { bodiesAblazeOf } from '../../../data/scene/index.js';
@@ -139,7 +140,10 @@ export class BurningBodies {
     const feet = frame.drawn.anchorOf(id);
     const bounds = frame.drawn.boundsOf(id);
     const depth = frame.drawn.depthOf?.(id);
-    if (feet === undefined || bounds === undefined || depth === undefined) return false;
+    if (feet === undefined || bounds === undefined || depth === undefined) {
+      loseBody(blaze);
+      return false;
+    }
     followBody(blaze, feet.x, Math.max(1, feet.y - bounds.minY), bounds.maxX - bounds.minX);
     const { brush, art, pose } = this;
     poseBlaze(blaze, this.armed.has(id), pose);

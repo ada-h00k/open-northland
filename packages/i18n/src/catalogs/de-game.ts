@@ -1369,7 +1369,8 @@ export const deGame = {
       fire: 'Verbrennt Menschen und Tiere: +{hit} Schaden sofort',
       fireIgnites:
         'Kann sie in Brand setzen, ein schwerer Hieb eher: kleines Feuer nimmt {small} Gesundheit in {smallSeconds} s, großes {big} in {bigSeconds} s',
-      fireUnmailed: 'Ohne Rüstung, in Tunika und Leder: +{hit} sofort, {small} oder {big} durch Brennen',
+      fireUnmailed:
+        'Tiere und Menschen ohne Rüstung, in Tunika und Leder: +{hit} sofort, {small} oder {big} durch Brennen',
       poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
       poisonHealing: 'Tränke und Balsam heilen den Vergifteten um {pct}% weniger',
       doses: 'Vergiftete Hiebe: {count}',
