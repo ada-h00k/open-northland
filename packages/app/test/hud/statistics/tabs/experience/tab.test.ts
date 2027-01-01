@@ -60,7 +60,7 @@ describe('the experience tab', () => {
     expect(textOf(root, '.on-stats-split__key')).toEqual([
       'Work75%',
       'Parchment25%',
-      'Work and Parchment5(100%)',
+      'Work, School and Parchment5(100%)',
     ]);
   });
 
