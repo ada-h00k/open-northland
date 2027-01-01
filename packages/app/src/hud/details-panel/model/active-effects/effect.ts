@@ -7,6 +7,7 @@ export const ACTIVE_EFFECT_ORDER = [
   'shocked',
   'stunned',
   'poisoned',
+  'ablaze',
   'burning',
   'starving',
   'spent',

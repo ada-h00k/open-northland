@@ -20,6 +20,7 @@ interface EngineAmulet {
 
 export const ENGINE_AMULETS: readonly EngineAmulet[] = [
   { id: 'amulet_frost', goodType: 66, landscapeType: 103, editName: 'amulett frost' },
+  { id: 'amulet_fire', goodType: 90, landscapeType: 110, editName: 'amulett fire' },
   { id: 'amulet_thunder', goodType: 91, landscapeType: 111, editName: 'amulett thunder' },
 ];
 

@@ -1,4 +1,4 @@
-import type { EquipPoison } from '@open-northland/data';
+import type { EquipFire, EquipPoison } from '@open-northland/data';
 import type { Fixed } from '../core/fixed.js';
 import { defineComponent, type Entity } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
@@ -198,6 +198,9 @@ export const Projectile = defineComponent<{
   blowShare?: BlowShare | undefined;
   /** Frost-on-hit scaling carried from the shooter at release (`FrostBlows` or a frost amulet). */
   frostOnHitPct?: number | undefined;
+  /** The fire the shot strikes with, from the shooter's amulet at release. Apart from {@link burning}, which
+   *  sets the shot itself alight. */
+  fireOnHit?: EquipFire | undefined;
   /** The poison the shot carries from the shooter's vial, whose dose was spent at release. */
   poison?: EquipPoison | undefined;
   /** The shot flies alight (its shooter's `BurningShots` or carried good at release): an arrow deals
@@ -245,6 +248,7 @@ export const Projectile = defineComponent<{
     'blowTicks',
     'blowShare',
     'frostOnHitPct',
+    'fireOnHit',
     'missSounds',
     'stunTicks',
   ],

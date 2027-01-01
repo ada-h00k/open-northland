@@ -4,6 +4,7 @@ import { flagFollowSystem } from './assistant/flag-follow.js';
 import { assistantSystem } from './assistant/index.js';
 import { commandSystem } from './command/index.js';
 import { computerDiplomacySystem, computerPlayerSystem } from './computer-player/index.js';
+import { ablazeSystem } from './conflict/ablaze.js';
 import { agilitySystem } from './conflict/agility.js';
 import { combatSystem } from './conflict/combat.js';
 import { animalFrightSystem } from './conflict/fright.js';
@@ -217,8 +218,9 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'hullFire', system: hullFireSystem },
   // After this tick's wounds, so a balm a blow starts on a beat gives its first share that tick.
   { name: 'mending', system: mendingSystem },
-  // Before cleanup reaps its dead.
+  // Before cleanup reaps their dead.
   { name: 'poison', system: poisonSystem },
+  { name: 'ablaze', system: ablazeSystem },
   // After this tick's blows, so an arrow in the temple stops its blessing at once.
   { name: 'templeAura', system: templeAuraSystem },
   { name: 'templeRites', system: templeRiteSystem },

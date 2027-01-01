@@ -533,6 +533,7 @@ export const enGame = {
     age: 'Age: {years}',
     health: 'Health',
     poisonedHealth: '{points} · poison -{damage}/s',
+    burningHealth: '{points} · fire -{damage}/s',
     mendingHealth: '{points} · balm +{healing}/s',
     hunger: 'Energy',
     sleep: 'Stamina',
@@ -550,6 +551,10 @@ export const enGame = {
       poisoned: {
         title: 'Poisoned',
         text: 'Loses {hp} Health a second. Potions and balms heal him {pct}% less.',
+      },
+      ablaze: {
+        title: 'Ablaze',
+        text: 'Loses {hp} Health a second until the fire burns out.',
       },
       burning: {
         title: 'On fire',
@@ -1276,6 +1281,8 @@ export const enGame = {
       companyHold: 'Holds the company need for {minutes} min',
       uses: '{count} sips',
       throws: '{count} throws',
+      fire: 'Sets people and animals alight: +{hit}% of the blow at once and {burn}% over {seconds} s',
+      fireUnmailed: 'Against no armour, tunic and leather: +{hit}% at once and {burn}% from burning',
       poison: 'Poisons: {pct}% of the blow again over {seconds} s',
       poisonHealing: 'Potions and balms heal the poisoned {pct}% less',
       doses: 'Poisoned blows: {count}',

@@ -5,8 +5,16 @@ import { goodBySlug } from './sandbox-queries.js';
 
 // Set-up steps several scenes share, for a scene's `build`.
 
-const { ensureEquipment, Health, setMissionBehaviour, Settler, SettlerProgress, Stance, writeEquipSlot } =
-  components;
+const {
+  Armor,
+  ensureEquipment,
+  Health,
+  setMissionBehaviour,
+  Settler,
+  SettlerProgress,
+  Stance,
+  writeEquipSlot,
+} = components;
 
 const FULL_PCT = 100;
 
@@ -32,6 +40,14 @@ export function provisionsOf(sim: Simulation, units: readonly PackedUnit[]): com
       degreeOfUse: fx.div(fx.fromInt(usedPct), fx.fromInt(FULL_PCT)),
     })),
   };
+}
+
+/** Dress `e` in an unused armor. */
+export function wearArmor(sim: Simulation, e: Entity, slug: string): void {
+  const goodType = goodBySlug(sim, slug);
+  writeEquipSlot(sim.world, e, 'armor', 0, { goodType, degreeOfUse: fx.fromInt(0) });
+  const worn = sim.content.armor.find((armor) => armor.goodType === goodType);
+  if (worn !== undefined) sim.world.add(e, Armor, { armorClass: worn.materialType });
 }
 
 /** Give `e` a full pool of `hitpoints`, so it can outlast the blows of a run. */

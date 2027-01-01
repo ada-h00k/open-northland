@@ -94,7 +94,7 @@ function sandEffect(comps: Comp): ActiveEffect | null {
   );
 }
 
-/** What poison or a fire does to the body: Health lost every second. */
+/** What poison, a fire on the body or one under it does: Health lost every second. */
 function woundEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): ActiveEffect[] {
   const { tick } = snapshot;
   const copy = messages().hud.effects;
@@ -117,6 +117,15 @@ function woundEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): ActiveEffec
         },
         { secondsLeft: Math.ceil(pending / perSecond) },
       ),
+    );
+  }
+  const fire = comps.Ablaze as { pending?: unknown; perSecond?: unknown } | undefined;
+  const toBurn = num(fire?.pending);
+  const burnt = num(fire?.perSecond);
+  if (toBurn !== undefined && burnt !== undefined && burnt > 0) {
+    const text = formatMessage(copy.ablaze.text, { hp: burnt });
+    effects.push(
+      effect('ablaze', { title: copy.ablaze.title, text }, { secondsLeft: Math.ceil(toBurn / burnt) }),
     );
   }
   const outTick = groundFireOutTick(snapshot, ent);

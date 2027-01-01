@@ -350,6 +350,11 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:poison|Veleno]] degli Egizi',
               ],
               [
+                '[[state:ablaze|In fiamme]]',
+                'In {{fire.seconds}} s perde un altro {{fire.burnPct}}% del danno del colpo, {{fire.unmailedBurnPct}}% senza armatura, con tunica o cuoio.',
+                '[[good:amulet_fire|Amuleto del fuoco]]',
+              ],
+              [
                 '[[state:burning|Tra le fiamme]]',
                 'Perde fino a {{groundFire.perSecond}} di salute al secondo finché non esce dal fuoco.',
                 'Una pietra della [[building:catapult_byzantine|Catapulta bizantina]]: il terreno brucia per {{groundFire.seconds}} s',

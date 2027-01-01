@@ -319,6 +319,11 @@ export const SETTLERS: ArticleGroup = {
                 '埃及人的[[good:poison|毒药]]',
               ],
               [
+                '[[state:ablaze|燃烧]]',
+                '在{{fire.seconds}}秒内，再失去该次攻击伤害的{{fire.burnPct}}%；无甲、穿束腰外衣或皮甲时为{{fire.unmailedBurnPct}}%。',
+                '[[good:amulet_fire|火焰护符]]',
+              ],
+              [
                 '[[state:burning|身处火中]]',
                 '每秒最多失去{{groundFire.perSecond}}点生命值，直到离开火焰。',
                 '[[building:catapult_byzantine|拜占庭投石机]]的石弹：地面燃烧{{groundFire.seconds}}秒',

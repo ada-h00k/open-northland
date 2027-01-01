@@ -237,6 +237,7 @@ export const enContent = {
     amulet_crithit: 'Amulet of Precision',
     amulet_speed: 'Wind Amulet',
     amulet_frost: 'Amulet of Frost',
+    amulet_fire: 'Amulet of Fire',
     amulet_thunder: 'Amulet of Thunder',
     amulet_wanderer: "Wanderer's Amulet",
     provisions: 'Provisions',
@@ -388,6 +389,15 @@ export const enContent = {
         chill: 'Chill everyone a quarter',
         freeze: 'Freeze everyone',
         shatter: 'Shatter the frozen',
+      },
+    },
+    fire: {
+      title: 'Amulet of Fire',
+      summary:
+        'The left side carries Amulets of Fire, the right Amulets of Strength. Every wounding blow and arrow burns at once and sets the one hit alight: hardest without armour, in a tunic and in leather, less in chain and plate.',
+      stages: {
+        skirmishes: 'Fire skirmishes',
+        bodies: 'Fire strength on bodies',
       },
     },
     thunder: {

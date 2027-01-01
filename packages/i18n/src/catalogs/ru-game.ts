@@ -563,6 +563,7 @@ export const ruGame = {
     age: 'Возраст: {years}',
     health: 'Здоровье',
     poisonedHealth: '{points} · яд -{damage}/с',
+    burningHealth: '{points} · огонь -{damage}/с',
     mendingHealth: '{points} · бальзам +{healing}/с',
     hunger: 'Энергия',
     sleep: 'Стамина',
@@ -580,6 +581,10 @@ export const ruGame = {
       poisoned: {
         title: 'Отравлен',
         text: 'Теряет {hp} Здоровья в секунду. Зелья и бальзам лечат его на {pct}% слабее.',
+      },
+      ablaze: {
+        title: 'Горит',
+        text: 'Теряет {hp} Здоровья в секунду, пока огонь не погаснет.',
       },
       burning: {
         title: 'В огне',
@@ -1343,6 +1348,8 @@ export const ruGame = {
       companyHold: 'Останавливает потребность в общении на {minutes} мин',
       uses: 'Глотков: {count}',
       throws: 'Бросков: {count}',
+      fire: 'Поджигает людей и животных: +{hit}% урона удара сразу и {burn}% за {seconds} с',
+      fireUnmailed: 'Без брони, в тунике и в коже: +{hit}% сразу и {burn}% от горения',
       poison: 'Отравляет: {pct}% урона удара ещё раз за {seconds} с',
       poisonHealing: 'Зелья и бальзам лечат отравленного на {pct}% слабее',
       doses: 'Отравленных ударов: {count}',

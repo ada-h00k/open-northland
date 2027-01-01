@@ -1,5 +1,15 @@
 export { BONES_LIFETIME_TICKS, boneAlpha, bonePileOf, collectBonePiles } from './bones.js';
 export {
+  BODY_FLAMES,
+  type BodyBlaze,
+  type BodyFlamePose,
+  blazeFlare,
+  bodyFlame,
+  CROWD_BODY_FLAMES,
+  caughtBlaze,
+  easeBlaze,
+} from './burning-bodies.js';
+export {
   ARROW_GROUND_FLAME_TICKS,
   ARROW_HIT_FLASH_TICKS,
   BURST_SPARKS,

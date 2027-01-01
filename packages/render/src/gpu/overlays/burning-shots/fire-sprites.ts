@@ -3,7 +3,7 @@ import { drawRenderGroup } from '../../pixi-app/inherited-group-uniforms.js';
 import { worldBatched } from '../../world-batch/batcher.js';
 
 /** What burns. With its id it names the sprites it keeps from frame to frame. */
-export type FireSource = 'arrow' | 'stone' | 'groundFire' | 'burst' | 'mark';
+export type FireSource = 'arrow' | 'stone' | 'groundFire' | 'burst' | 'mark' | 'body';
 
 interface SpriteGroup {
   readonly sprites: Sprite[];
@@ -32,6 +32,7 @@ export class FireSprites {
     groundFire: newGroups(),
     burst: newGroups(),
     mark: newGroups(),
+    body: newGroups(),
   };
   private readonly everyKind = Object.values(this.kinds);
   /** The fire {@link from} named last, and its group once it drew a sprite. */

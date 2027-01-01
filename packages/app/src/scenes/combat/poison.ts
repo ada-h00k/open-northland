@@ -2,11 +2,10 @@ import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { cellAnchorNode, components, type Entity, fx, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
-import { goodBySlug } from '../sandbox-queries.js';
-import { carry, toughen } from '../staging.js';
+import { carry, toughen, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Armor, Equipment, Health, POISON_STEP_PER_MILLE, Stance, writeEquipSlot } = components;
+const { Equipment, Health, Stance, WOUND_STEP_PER_MILLE } = components;
 const POISON = 'poison';
 const UNUSED = fx.fromInt(0);
 const VIEW = { focus: { x: 19, y: 8 }, zoom: 0.9 };
@@ -45,14 +44,6 @@ const SKIRMISHES: readonly Skirmish[] = [
   { x: 14, y: 13, gap: 10, person: ARMED.longBow, armor: 'armor_leather', count: 5 },
 ];
 
-function equip(sim: Simulation, entity: Entity, armor: string, carried: string | undefined): void {
-  const armorGood = goodBySlug(sim, armor);
-  writeEquipSlot(sim.world, entity, 'armor', 0, { goodType: armorGood, degreeOfUse: UNUSED });
-  const worn = sim.content.armor.find((a) => a.goodType === armorGood);
-  if (worn !== undefined) sim.world.add(entity, Armor, { armorClass: worn.materialType });
-  if (carried !== undefined) carry(sim, entity, [carried]);
-}
-
 interface Cast {
   readonly poisoners: readonly Entity[];
   readonly ladder: readonly Entity[];
@@ -69,7 +60,8 @@ function build(sim: Simulation): void {
         cellAnchorNode(skirmish.x, skirmish.y + i),
         HUMAN_PLAYER,
       );
-      equip(sim, left, skirmish.armor, POISON);
+      wearArmor(sim, left, skirmish.armor);
+      carry(sim, left, [POISON]);
       poisoners.push(left);
       const right = spawnSettlerAtNode(
         sim,
@@ -77,7 +69,8 @@ function build(sim: Simulation): void {
         cellAnchorNode(skirmish.x + skirmish.gap, skirmish.y + i),
         ENEMY_PLAYER,
       );
-      equip(sim, right, skirmish.armor, skirmish.answer);
+      wearArmor(sim, right, skirmish.armor);
+      if (skirmish.answer !== undefined) carry(sim, right, [skirmish.answer]);
       for (const fighter of [left, right]) sim.world.mut(fighter, Stance).mode = systems.MILITARY_MODE.ATTACK;
     }
   }
@@ -90,7 +83,7 @@ function build(sim: Simulation): void {
     );
     toughen(sim, body, ENDURANCE);
     // The poison that takes exactly `strength` marks a second for the whole of the ladder's time.
-    const perSecond = (strength * ENDURANCE * POISON_STEP_PER_MILLE) / PER_MILLE;
+    const perSecond = (strength * ENDURANCE * WOUND_STEP_PER_MILLE) / PER_MILLE;
     const dose = { seconds: LADDER_SECONDS, healingPct: LADDER_HEALING_PCT };
     systems.poison(sim.world, body, perSecond * LADDER_SECONDS, dose, null, null);
     return body;

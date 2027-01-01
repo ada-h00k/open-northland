@@ -60,6 +60,7 @@ export {
 } from './projectiles/shot-flight.js';
 export { type RoadChanges, RoadShardTracker } from './road-shards.js';
 export {
+  bodiesAblazeOf,
   burningArrowsOf,
   groundFiresOf,
   indoorHouseOf,

@@ -1,10 +1,11 @@
-import type { EquipPoison, WeaponArrowBlock } from '@open-northland/data';
+import type { EquipFire, EquipPoison, WeaponArrowBlock } from '@open-northland/data';
 import {
   Age,
   AnimalForm,
   frostFromDamage,
   Health,
   isFrozen,
+  isLivingBody,
   ownerOf,
   Person,
   Position,
@@ -19,24 +20,27 @@ import { eventAt } from '../../../../../../core/events.js';
 import type { Fixed } from '../../../../../../core/fixed.js';
 import { TICKS_PER_SECOND } from '../../../../../../core/loop.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
+import { fireSharesVs, setAblaze } from '../../../../../conflict/ablaze.js';
 import { quickenByArrow, rolledDodge } from '../../../../../conflict/agility.js';
 import { deckShipOf } from '../../../../../conflict/deck-archers.js';
 import { raiseHitAlarm } from '../../../../../conflict/hit-alarm.js';
 import { isUnharmable } from '../../../../../conflict/invulnerable.js';
 import { creditKill } from '../../../../../conflict/kill.js';
+import { lingeringShare } from '../../../../../conflict/lingering-wound.js';
 import { noteOffence } from '../../../../../conflict/offenders.js';
-import { poison, poisonOfBlow } from '../../../../../conflict/poison.js';
+import { poison } from '../../../../../conflict/poison.js';
 import { stirRage } from '../../../../../conflict/rage.js';
 import { announceLightning } from '../../../../../conflict/shock.js';
 import { combatTargetNode } from '../../../../../conflict/target-node.js';
 import { isStructureTarget } from '../../../../../conflict/targeting.js';
 import { standsAtPost } from '../../../../../conflict/tower-post.js';
-import { attackClipTiming } from '../../../../../conflict/weapons.js';
+import { attackClipTiming, targetMaterial } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
 import { markStructureDamaged } from '../../../../../economy/repair.js';
 import {
   boltStrikes,
   type DealtBlow,
+  fireOnHitOf,
   frostOnHitPctOf,
   spendPoisonUse,
   woundBearer,
@@ -122,6 +126,8 @@ export interface LandingBlow {
   /** The blow comes from no side, so it lands as one from the front wherever its attacker stands. */
   readonly undirected?: true;
   readonly frostOnHitPct?: number;
+  /** The fire a shot strikes with; a melee blow reads its striker's amulet as it lands. */
+  readonly fireOnHit?: EquipFire;
   /** The poison a shot carries; a melee blow reads its striker's vial as it lands. */
   readonly poison?: EquipPoison;
   /** Ticks the blow stuns a person or an animal it leaves alive (a thrown good's stun). */
@@ -237,12 +243,14 @@ export function resolveCombatHit(
   // damage rule scales what the blow takes after armor, amulets and the critical roll.
   const side = blow.side === undefined ? ownerOf(world, attacker) : (blow.side ?? undefined);
   const { charge } = landed;
-  let damage = ruledBlowDamage(world, side, landed.damage);
+  let struck = ruledBlowDamage(world, side, landed.damage);
   const bolt =
-    charge !== undefined && damage > 0 && boltStrikes(ctx, charge.bolt, damage, pool.max)
+    charge !== undefined && struck > 0 && boltStrikes(ctx, charge.bolt, struck, pool.max)
       ? charge.bolt
       : undefined;
-  if (bolt !== undefined && charge !== undefined) damage = ruledBlowDamage(world, side, charge.boltDamage);
+  if (bolt !== undefined && charge !== undefined) struck = ruledBlowDamage(world, side, charge.boltDamage);
+  const fire = fireOfBlow(world, ctx, attacker, target, blow, source, struck);
+  const damage = struck + fire.hit;
   // A blow counts as damaging by its damage value, before a script's shield. Original behavior: a blow that
   // does no damage is silent, earns nothing and is no attack on the victim's side.
   const dealtDamage = damage > 0;
@@ -293,7 +301,7 @@ export function resolveCombatHit(
     // body is not held.
     if (bolt !== undefined && dealt > 0)
       pendingReactions.push({ kind: 'shock', victim: target, ticks: bolt.holdSeconds * TICKS_PER_SECOND });
-    markSurvivor(world, ctx, attacker, target, blow, source, { dealt, wound, saved }, pendingReactions);
+    markSurvivor(world, ctx, attacker, target, blow, source, { dealt, wound, saved, fire }, pendingReactions);
   } else creditKill(world, ctx, attacker, side, target);
   if (blocked !== undefined) return { blocked };
   return dealtDamage ? wound : null;
@@ -349,7 +357,15 @@ function teachByBlow(
   }
 }
 
-/** What a blow leaves on a target it did not kill: frost and poison where it took hitpoints, a critical
+/** What a wounding blow leaves behind on a target it did not kill. */
+interface SurvivedBlow {
+  readonly dealt: number;
+  readonly wound: HitDamage;
+  readonly saved: boolean;
+  readonly fire: BlowFire;
+}
+
+/** What a blow leaves on a target it did not kill: frost, poison and fire where it took hitpoints, a critical
  *  hit's break, a stun and the flinch. The reactions are applied after the caller's loop. */
 function markSurvivor(
   world: World,
@@ -358,15 +374,18 @@ function markSurvivor(
   target: Entity,
   blow: LandingBlow,
   source: BlowSource,
-  { dealt, wound, saved }: { readonly dealt: number; readonly wound: HitDamage; readonly saved: boolean },
+  { dealt, wound, saved, fire }: SurvivedBlow,
   pendingReactions: PendingHitReaction[],
 ): void {
   const maxHealth = wound.targetMaxHealth;
   if (dealt > 0) {
     const frostPoints = frostFromDamage(dealt, maxHealth, frostPctOf(world, ctx, attacker, blow, source));
     if (frostPoints > 0) pendingReactions.push({ kind: 'chill', victim: target, points: frostPoints });
-    // A blow Divine Care took leaves no poison, which would kill him after all.
-    if (!saved) poisonStruck(world, ctx, attacker, target, blow, source, dealt);
+    // A blow Divine Care took leaves no poison and no fire, which would kill him after all.
+    if (!saved) {
+      poisonStruck(world, ctx, attacker, target, blow, source, dealt);
+      setAblaze(world, target, fire.burn, fire.seconds, attacker, sideOfBlow(world, attacker, blow, source));
+    }
   }
   if (wound.critical)
     collectCriticalSwingBreak(world, ctx, target, wound.damage, maxHealth, pendingReactions);
@@ -406,8 +425,47 @@ function poisonStruck(
   if (source === 'collateral' || blow.vehicleShot === true) return;
   const dose = source === 'projectile' ? blow.poison : spendPoisonUse(world, ctx, attacker, target);
   if (dose === undefined) return;
-  const side = source === 'projectile' ? blow.side : ownerOf(world, attacker);
-  poison(world, target, poisonOfBlow(dealt, dose), dose, attacker, side ?? null);
+  const side = sideOfBlow(world, attacker, blow, source);
+  poison(world, target, lingeringShare(dealt, dose.damagePct), dose, attacker, side);
+}
+
+/** The side a lingering wound of the blow is on the account of: a shot's recorded one, a striker's owner. */
+function sideOfBlow(world: World, attacker: Entity, blow: LandingBlow, source: BlowSource): number | null {
+  return (source === 'projectile' ? blow.side : ownerOf(world, attacker)) ?? null;
+}
+
+/** The fire of one blow: the hitpoints it adds at once, and those it leaves burning over `seconds`. */
+interface BlowFire {
+  readonly hit: number;
+  readonly burn: number;
+  readonly seconds: number;
+}
+
+const NO_FIRE: BlowFire = { hit: 0, burn: 0, seconds: 0 };
+
+/**
+ * The fire a blow of `struck` damage strikes a living body with: its melee striker's, or what a shot
+ * carries. A vehicle's stone and a siege burst carry none. It is a share of what the blow itself deals, so
+ * whatever guards against the blow guards against its fire.
+ */
+function fireOfBlow(
+  world: World,
+  ctx: SystemContext,
+  attacker: Entity,
+  target: Entity,
+  blow: LandingBlow,
+  source: BlowSource,
+  struck: number,
+): BlowFire {
+  if (struck <= 0 || source === 'collateral' || blow.vehicleShot === true) return NO_FIRE;
+  const fire = source === 'projectile' ? blow.fireOnHit : fireOnHitOf(world, ctx.content, attacker);
+  if (fire === undefined || !isLivingBody(world, target)) return NO_FIRE;
+  const shares = fireSharesVs(fire, targetMaterial(world, ctx, target));
+  return {
+    hit: lingeringShare(struck, shares.hit),
+    burn: lingeringShare(struck, shares.burn),
+    seconds: fire.seconds,
+  };
 }
 
 /** The length in ticks of a melee striker's attack clip, man or beast; 0 for a striker with no identity. */

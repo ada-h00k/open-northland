@@ -92,6 +92,7 @@ export const GOOD_SHIP_SMALL = 161;
 export const GOOD_CATAPULT = 163;
 /** The catapult Byzantines build in its place, which the pipeline adds after the shipped goods. */
 export const GOOD_CATAPULT_BYZANTINE = 184;
+export const GOOD_AMULET_FIRE = 190;
 
 /** The classification only; the good itself, with its name and icon, lives once in the global catalog. */
 export type EquipGoodSpec = EquipClass & {
@@ -166,6 +167,12 @@ const AMULET_SHOCK_ON_HIT = {
   metalFactor: 2,
   bolt: { chancePctPerTenth: 4, damagePct: 30, holdSeconds: 1 },
 } as const;
+/**
+ * The fire amulet, our item and our balance. Measured in fights of eight a side with five weapons: it wins
+ * about 63% of them against the strength amulet in no armor, a tunic and leather, and about 20% in chain and
+ * plate. With 20 and 20 it would match that amulet in metal too and leave it nothing.
+ */
+const AMULET_FIRE_ON_HIT = { damagePct: 15, burnPct: 15, seconds: 4, unmailedPct: 200 } as const;
 /**
  * The poison vial, our item and our balance: a blow's poison adds a little damage late, and halves what the
  * victim's potions and balms give while it works. A survivor of an even field battle strikes 2 to 7 blows with
@@ -482,6 +489,13 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: false,
     frostOnHitPct: AMULET_FROST_ON_HIT_PCT,
+  },
+  {
+    typeId: GOOD_AMULET_FIRE,
+    id: 'amulet_fire',
+    category: 'misc',
+    wears: false,
+    fireOnHit: AMULET_FIRE_ON_HIT,
   },
   {
     typeId: GOOD_AMULET_THUNDER,

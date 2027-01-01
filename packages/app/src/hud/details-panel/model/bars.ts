@@ -1,6 +1,7 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import { type NeedKind, ONE } from '@open-northland/sim';
 import {
+  ablazeOf,
   healthOf,
   mendingOf,
   poisonOf,
@@ -32,15 +33,20 @@ export function healthBar(ent: SnapshotEntity): PanelBar | null {
   const hud = messages().hud;
   const points = `${health.hitpoints}/${health.max}`;
   const poison = poisonOf(ent);
-  // A balm gives nothing to a full pool; a poisoned body can mend at the same time.
+  const fire = ablazeOf(ent);
+  // A balm gives nothing to a full pool; a poisoned or burning body can mend at the same time.
   const mended = healthHover(points, health.hitpoints < health.max ? mendingOf(ent) : undefined);
+  const burnt =
+    fire === undefined
+      ? mended
+      : formatMessage(hud.burningHealth, { points: mended, damage: fire.perSecond });
   return {
     label: hud.health,
     pct: levelPct(health.hitpoints / health.max),
     hover:
       poison === undefined
-        ? mended
-        : formatMessage(hud.poisonedHealth, { points: mended, damage: poison.perSecond }),
+        ? burnt
+        : formatMessage(hud.poisonedHealth, { points: burnt, damage: poison.perSecond }),
     ...(poison === undefined ? {} : { poisoned: true as const }),
   };
 }

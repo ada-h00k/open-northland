@@ -73,6 +73,7 @@ export {
   SUPPLY_CARRIER_GOODS_BY_BUILDING_ID,
   supplyLines,
 } from './computer-player/workforce/index.js';
+export { fireSharesVs, setAblaze } from './conflict/ablaze.js';
 // The battle alert's rest clearance, so the details panel captions a unit standing to on the same radius
 // the drive ladder holds it at.
 export { REST_CLEARANCE_NODES, STAND_TO_RADIUS_NODES } from './conflict/battle-alert.js';

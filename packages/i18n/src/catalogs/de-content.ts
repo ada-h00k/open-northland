@@ -235,6 +235,7 @@ export const deContent = {
     amulet_crithit: 'Trefferamulett',
     amulet_speed: 'Windamulett',
     amulet_frost: 'Frostamulett',
+    amulet_fire: 'Feueramulett',
     amulet_thunder: 'Donneramulett',
     amulet_wanderer: 'Amulett des Wanderers',
     provisions: 'Proviant',
@@ -387,6 +388,15 @@ export const deContent = {
         chill: 'Alle um ein Viertel abkühlen',
         freeze: 'Alle einfrieren',
         shatter: 'Die Gefrorenen zerschlagen',
+      },
+    },
+    fire: {
+      title: 'Feueramulett',
+      summary:
+        'Die linke Seite trägt Feueramulette, die rechte Stärkeamulette. Jeder verwundende Hieb und Pfeil verbrennt sofort und setzt den Getroffenen in Brand: am stärksten ohne Rüstung, in Tunika und Leder, schwächer in Kettenhemd und Plattenrüstung.',
+      stages: {
+        skirmishes: 'Feuergefechte',
+        bodies: 'Feuerstärke an Körpern',
       },
     },
     thunder: {

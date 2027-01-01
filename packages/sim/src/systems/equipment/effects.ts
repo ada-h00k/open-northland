@@ -1,4 +1,4 @@
-import type { ContentSet, EquipClass, EquipPoison, EquipShock } from '@open-northland/data';
+import type { ContentSet, EquipClass, EquipFire, EquipPoison, EquipShock } from '@open-northland/data';
 import {
   Equipment,
   type EquipmentData,
@@ -6,7 +6,7 @@ import {
   FROST_BLOW_PCT,
   FrostBlows,
   Health,
-  isPoisonable,
+  isLivingBody,
   rageDamageTakenPct,
   Settler,
 } from '../../components/index.js';
@@ -49,6 +49,7 @@ type CarriedEffect =
   | 'walkStepTicksSaved'
   | 'walkStepPenaltyPct'
   | 'frostOnHitPct'
+  | 'fireOnHit'
   | 'shockOnHit'
   | 'holdsBodyNeeds';
 
@@ -186,6 +187,11 @@ export function frostOnHitPctOf(world: World, content: ContentSet, attacker: Ent
   return Math.max(traitPct, amuletPct);
 }
 
+/** The fire `attacker`'s blows strike with, from a carried fire amulet; a dead attacker's strike with none. */
+export function fireOnHitOf(world: World, content: ContentSet, attacker: Entity): EquipFire | undefined {
+  return isFallen(world, attacker) ? undefined : carriedEffect(world, content, attacker, 'fireOnHit');
+}
+
 /**
  * Spend one use of the poison `attacker` carries on a blow or shot at `victim` and answer it, or
  * undefined when he carries none live, is dead, or poison does not take in the victim. The lowest live
@@ -197,7 +203,7 @@ export function spendPoisonUse(
   attacker: Entity,
   victim: Entity,
 ): EquipPoison | undefined {
-  if (!isPoisonable(world, victim) || isFallen(world, attacker)) return undefined;
+  if (!isLivingBody(world, victim) || isFallen(world, attacker)) return undefined;
   const vial = carriedGoodWith(world, ctx.content, attacker, 'poisonOnHit');
   if (vial === null) return undefined;
   applyEquipWear(world, attacker, 'misc', vial.slot, wearStepOf(ctx, vial.goodType));

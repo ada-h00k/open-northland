@@ -118,8 +118,8 @@ The pack's goods differ from the original's too:
   `potion_berserker`, good 70 `potion_agility`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
   good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment`, good 78 `spice`, good 79 `throwing_axe`
   and good 83 `crossbow`, with pile landscape types 91 to 102 and 104 and their piles appended to
-  `ls_goods.bmd` (from bob 155 on). Goods 66 and 91 and landscape types 103 and 111 stay free: the engine adds
-  its frost and thunder amulets there. Landscape types 88 to 90 belong to the stone wall. The bob a piece's record names for its
+  `ls_goods.bmd` (from bob 155 on). Goods 66, 90 and 91 and landscape types 103, 110 and 111 stay free: the engine adds
+  its frost, fire and thunder amulets there. Landscape types 88 to 90 belong to the stone wall. The bob a piece's record names for its
   lowest state is its building site, not a damaged look, and the pieces' second byte is a build time as a
   house's is. No house stock or vehicle cargo holds good 67, which lives only in a soldier's bag.
 - The crossbow (weapon type 22) makes a class of its own, job 60 `soldier_crossbow`, for every nation; its

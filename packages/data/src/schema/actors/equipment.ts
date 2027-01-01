@@ -186,6 +186,19 @@ export const EquipPoison = z.strictObject({
 export type EquipPoison = z.infer<typeof EquipPoison>;
 
 /**
+ * The fire a bearer's blow or shot strikes a living victim with, our rule: `damagePct` percent of the
+ * blow's damage at once on top of it, and `burnPct` percent of it over the `seconds` after the latest fiery
+ * blow. Those are the shares against mail and plate; anyone else takes `unmailedPct` percent of both.
+ */
+export const EquipFire = z.strictObject({
+  damagePct: z.number().int().positive(),
+  burnPct: z.number().int().positive(),
+  seconds: z.number().int().positive(),
+  unmailedPct: z.number().int().min(100),
+});
+export type EquipFire = z.infer<typeof EquipFire>;
+
+/**
  * The slow healing one use of a carried good starts in its bearer, our rule: `healthMaxPct` percent of
  * the bearer's max hitpoints, given back evenly over `seconds`.
  */
@@ -203,8 +216,8 @@ export type EquipMend = z.infer<typeof EquipMend>;
  * fixed values where known and authored balance otherwise. What boots do for the walk is not a field: the
  * original's step cost drops by a fixed two ticks while a live pair is worn (`sim` `walkStepTicks`).
  *
- * The carried effects (`damageDealtPct`, `criticalHit`, `damageTakenPct`, `walkStepTicksSaved`,
- * `walkStepPenaltyPct`, `shockOnHit`, `holdsBodyNeeds`, and the draught stop `needDrainRelief` / `stopsToDrink`) act while
+ * The carried effects (`damageDealtPct`, `criticalHit`, `damageTakenPct`, `fireOnHit`, `shockOnHit`,
+ * `walkStepTicksSaved`, `walkStepPenaltyPct`, `holdsBodyNeeds`, and the draught stop `needDrainRelief` / `stopsToDrink`) act while
  * the good sits live in a misc slot. A second copy adds nothing: the original asks only whether one is
  * carried. A second `poisonOnHit` good is opened once the first is spent.
  */
@@ -254,6 +267,8 @@ export const EquipClass = z
     walkStepPenaltyPct: z.number().int().min(0).max(100).optional(),
     /** Percent of full frost applied to a surviving target per 100% of its max hit points dealt (frost amulet). */
     frostOnHitPct: z.number().int().positive().optional(),
+    /** The fire a landed blow or shot of the bearer adds (the fire amulet). */
+    fireOnHit: EquipFire.optional(),
     /** The electricity in the bearer's blows and shots (the thunder amulet). */
     shockOnHit: EquipShock.optional(),
     /** The bearer's hunger and fatigue stand still: time, work and a barefoot step add nothing to them, while
@@ -298,6 +313,7 @@ export const EquipClass = z
         e.walkStepTicksSaved === undefined &&
         e.walkStepPenaltyPct === undefined &&
         e.frostOnHitPct === undefined &&
+        e.fireOnHit === undefined &&
         e.shockOnHit === undefined &&
         e.holdsBodyNeeds === undefined &&
         e.companyHoldSeconds === undefined &&

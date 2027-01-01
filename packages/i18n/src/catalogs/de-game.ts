@@ -566,6 +566,7 @@ export const deGame = {
     age: 'Alter: {years}',
     health: 'Gesundheit',
     poisonedHealth: '{points} · Gift -{damage}/s',
+    burningHealth: '{points} · Feuer -{damage}/s',
     mendingHealth: '{points} · Balsam +{healing}/s',
     hunger: 'Energie',
     sleep: 'Kondition',
@@ -583,6 +584,10 @@ export const deGame = {
       poisoned: {
         title: 'Vergiftet',
         text: 'Verliert {hp} Gesundheit pro Sekunde. Tränke und Balsam heilen ihn um {pct}% weniger.',
+      },
+      ablaze: {
+        title: 'Brennt',
+        text: 'Verliert {hp} Gesundheit pro Sekunde, bis das Feuer erlischt.',
       },
       burning: {
         title: 'Im Feuer',
@@ -1360,6 +1365,8 @@ export const deGame = {
       companyHold: 'Hält das Geselligkeitsbedürfnis {minutes} min an',
       uses: 'Schlucke: {count}',
       throws: 'Würfe: {count}',
+      fire: 'Setzt Menschen und Tiere in Brand: +{hit}% des Hiebs sofort und {burn}% über {seconds} s',
+      fireUnmailed: 'Ohne Rüstung, in Tunika und Leder: +{hit}% sofort und {burn}% durch Brennen',
       poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
       poisonHealing: 'Tränke und Balsam heilen den Vergifteten um {pct}% weniger',
       doses: 'Vergiftete Hiebe: {count}',

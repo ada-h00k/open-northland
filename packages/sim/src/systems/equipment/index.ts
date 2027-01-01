@@ -30,6 +30,7 @@ export {
   type DealtBlow,
   damageDealtBy,
   damageTakenBy,
+  fireOnHitOf,
   frostOnHitPctOf,
   holdsBodyNeeds,
   isCraftingOperator,

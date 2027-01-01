@@ -1,8 +1,14 @@
 import { TICKS_PER_SECOND } from '../core/loop.js';
 import { defineComponent, type Entity, type World } from '../ecs/world.js';
+import type { LingeringWound } from './lingering-wound.js';
 
-// Burning shots, a named addition with no counterpart in the original. Every number here is an
+// Fire in a fight, a named addition with no counterpart in the original. Every number here is an
 // approximation awaiting balance.
+
+/** Fire on a living body, which a fiery blow (`EquipClass.fireOnHit`) set alight. */
+export const Ablaze = defineComponent<LingeringWound>('Ablaze', 'combat', {
+  simOnlyFields: ['by', 'player'],
+});
 
 /** A shooter whose shots fly alight: a bowman, a building that shoots, or a war vehicle. */
 export const BurningShots = defineComponent<Record<string, never>>('BurningShots', 'combat', {

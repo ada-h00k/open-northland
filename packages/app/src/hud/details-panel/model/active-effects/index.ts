@@ -24,7 +24,7 @@ export { ACTIVE_EFFECT_ORDER, type ActiveEffect, type ActiveEffectKind } from '.
 
 const PERCENT = 100;
 /** The states of the body that take Health or give it back. */
-const HEALTH_MOVERS: readonly ActiveEffectKind[] = ['poisoned', 'burning', 'mending'];
+const HEALTH_MOVERS: readonly ActiveEffectKind[] = ['poisoned', 'ablaze', 'burning', 'mending'];
 
 /** The effects acting on a person at the snapshot's tick: what is at work in his body, his needs' effects
  *  when `needs` (the panel shows its need bars), and, unless he is another seat's, a blessing and what the

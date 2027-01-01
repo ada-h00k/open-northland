@@ -1,4 +1,11 @@
-import type { ContentSet, EquipClass, EquipRage, EquipThrown, WeaponType } from '@open-northland/data';
+import type {
+  ContentSet,
+  EquipClass,
+  EquipFire,
+  EquipRage,
+  EquipThrown,
+  WeaponType,
+} from '@open-northland/data';
 import {
   BURNING_ARROW_VS_BODY_PCT,
   Equipment,
@@ -14,6 +21,7 @@ import { contentIndex } from '../../../core/content-index.js';
 import { ONE } from '../../../core/fixed.js';
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
+import { fireSharesVs } from '../../conflict/ablaze.js';
 import { TOWER_SHOT_PACE_PCT } from '../../conflict/tower-post.js';
 import { armedWith, attackClipTiming, targetMaterial } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
@@ -62,7 +70,7 @@ const REFERENCE_ARMOUR_MATERIALS: readonly number[] = [
 /** Chain and plate are a counter pair in the content (spears hit plate as hard as swords hit chain), and
  *  the owner ranks them equal: a man in either is weighed against both columns averaged, as if the
  *  reference mix held every weapon and its mirror with the two columns swapped. */
-const HEAVY_ARMOUR_PAIR: ReadonlySet<number> = new Set([ARMOR_MATERIAL.CHAIN, ARMOR_MATERIAL.PLATE]);
+const HEAVY_ARMOUR_PAIR: ReadonlySet<number> = METAL_ARMOR_MATERIALS;
 
 /** Weapon classes left out of the reference mix a man's survival is weighed against: fists and siege. */
 const NON_SOLDIER_CLASSES: ReadonlySet<number> = new Set([
@@ -82,9 +90,10 @@ const SECONDS_PER_MINUTE = TICKS_PER_MINUTE / TICKS_PER_SECOND;
  *  do. Approximation. */
 const FIGHT_SECONDS = 30;
 
-/** Percent of a poison's damage that lands before its victim is dead: measured in even fights, from half
- *  under long swords to four fifths under long bows. Approximation. */
-const POISON_LANDED_PCT = 65;
+/** Percent of a lingering wound's damage, a poison's or a fire's, that lands before its victim is dead:
+ *  measured for the poison in even fights, from half under long swords to four fifths under long bows.
+ *  Approximation. */
+const LINGERING_LANDED_PCT = 65;
 
 /** What a fighter carries beyond his weapon and armour, each read off the unit where the sim exposes it. */
 export interface FighterBuffs {
@@ -270,6 +279,7 @@ function pctOf(value: number, pct: number): number {
 /** The first of each battle good in a man's bag that still has a use left. */
 interface BattleGoods {
   poison?: EquipClass['poisonOnHit'];
+  fire?: EquipClass['fireOnHit'];
   burningShots?: boolean | undefined;
   rage?: EquipClass['rage'];
   agility?: EquipClass['agility'];
@@ -290,6 +300,7 @@ function battleGoodsOf(world: World, content: ContentSet, e: Entity): Readonly<B
     if (equip === undefined) continue;
     goods ??= {};
     goods.poison ??= equip.poisonOnHit;
+    goods.fire ??= equip.fireOnHit;
     goods.burningShots ??= equip.burningShots;
     goods.rage ??= equip.rage;
     goods.agility ??= equip.agility;
@@ -303,6 +314,16 @@ function battleGoodsOf(world: World, content: ContentSet, e: Entity): Readonly<B
  *  and `spent` for the rest. */
 function overRage(rage: EquipRage, raging: number, spent: number): number {
   return Math.floor((raging * rage.seconds + spent * rage.spentSeconds) / (rage.seconds + rage.spentSeconds));
+}
+
+/** Percent `fire` adds to what a blow takes, averaged over {@link REFERENCE_ARMOUR_MATERIALS}. */
+function fireGainPct(fire: EquipFire): number {
+  let sum = 0;
+  for (const material of REFERENCE_ARMOUR_MATERIALS) {
+    const { hit, burn } = fireSharesVs(fire, material);
+    sum += hit + pctOf(burn, LINGERING_LANDED_PCT);
+  }
+  return Math.floor(sum / REFERENCE_ARMOUR_MATERIALS.length);
 }
 
 /** Percent the opening throw of `thrown` adds to what `weapon` deals in a fight: its damage, and the blows
@@ -367,8 +388,9 @@ function fighterBuffsOf(
   const melee = weapon !== null && !armedAtRange;
   const rage = melee ? goods.rage : undefined;
   if (goods.poison !== undefined) {
-    dealtPct = pctOf(dealtPct, PERCENT + pctOf(goods.poison.damagePct, POISON_LANDED_PCT));
+    dealtPct = pctOf(dealtPct, PERCENT + pctOf(goods.poison.damagePct, LINGERING_LANDED_PCT));
   }
+  if (goods.fire !== undefined) dealtPct = pctOf(dealtPct, PERCENT + fireGainPct(goods.fire));
   if (goods.burningShots === true && !melee) dealtPct = pctOf(dealtPct, BURNING_ARROW_VS_BODY_PCT);
   if (rage !== undefined) {
     dealtPct = pctOf(dealtPct, overRage(rage, rage.attackPacePct, rage.spentAttackPacePct));

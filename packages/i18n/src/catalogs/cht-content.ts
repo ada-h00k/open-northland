@@ -224,6 +224,7 @@ export const chtContent = {
     amulet_crithit: '精準護符',
     amulet_speed: '疾風護符',
     amulet_frost: '寒霜護符',
+    amulet_fire: '火焰護符',
     amulet_thunder: '雷霆護符',
     amulet_wanderer: '旅者護符',
     provisions: '乾糧',
@@ -369,6 +370,15 @@ export const chtContent = {
         chill: '所有人降溫四分之一',
         freeze: '凍結所有人',
         shatter: '擊碎被凍結者',
+      },
+    },
+    fire: {
+      title: '火焰護符',
+      summary:
+        '左側攜帶火焰護符，右側攜帶力量護符。每次造成傷害的攻擊和箭矢都會立即灼傷並點燃目標：對無甲、束腰外衣和皮甲最強，對鎖甲和板甲較弱。',
+      stages: {
+        skirmishes: '火焰戰鬥',
+        bodies: '身上的火勢強度',
       },
     },
     thunder: {

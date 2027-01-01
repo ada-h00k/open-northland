@@ -56,6 +56,7 @@ export const SOLDIER_OUTFIT_GOOD_IDS: readonly string[] = [
   'amulet_speed',
   'amulet_wanderer',
   'amulet_frost',
+  'amulet_fire',
   'amulet_thunder',
 ];
 

@@ -124,6 +124,12 @@ export function poisonOf(e: SnapshotEntity): { perSecond: number } | undefined {
   return perSecond !== undefined ? { perSecond } : undefined;
 }
 
+/** The hitpoints a second the fire on a body takes (`Ablaze`). */
+export function ablazeOf(e: SnapshotEntity): { perSecond: number } | undefined {
+  const perSecond = num((e.components.Ablaze as { perSecond?: unknown } | undefined)?.perSecond);
+  return perSecond !== undefined ? { perSecond } : undefined;
+}
+
 /** The hitpoints a second a healing balm gives back to a body (`Mending`), less in a poisoned one. */
 export function mendingOf(e: SnapshotEntity): { perSecond: number } | undefined {
   const held = e.components.Mending as { pending?: unknown; secondsLeft?: unknown } | undefined;

@@ -1,5 +1,14 @@
 import type { EquipClass, EquipRestorePct } from '@open-northland/data';
-import { DivineCare, Equipment, Health, healedOf, Mending, Poison, unitsAt } from '../../components/index.js';
+import {
+  Ablaze,
+  DivineCare,
+  Equipment,
+  Health,
+  healedOf,
+  Mending,
+  Poison,
+  unitsAt,
+} from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -151,13 +160,14 @@ export function woundBearer(
 }
 
 /** What Divine Care leaves `e` of a blow that would kill it, spending the care; none without it. It clears the
- *  poison in the body too, which would finish him with no further blow. */
+ *  poison in the body and the fire on it too, which would finish him with no further blow. */
 function hitpointsSaved(world: World, ctx: SystemContext, e: Entity, max: number): number {
   const care = world.tryGet(e, DivineCare);
   if (care === undefined || care.until <= ctx.tick) return 0;
   const left = Math.max(1, Math.trunc((max * care.leftPct) / 100));
   world.remove(e, DivineCare);
   world.remove(e, Poison);
+  world.remove(e, Ablaze);
   ctx.events.emit({ kind: 'savedByCare', entity: e });
   return left;
 }

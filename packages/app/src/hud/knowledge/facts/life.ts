@@ -112,6 +112,11 @@ const rageOf = (base: KnowledgeBase) => equipOf(base, 'potion_berserker')?.rage;
 const agilityPotionOf = (base: KnowledgeBase) => equipOf(base, 'potion_agility');
 /** What a pace or damage percent adds to, or takes off, the whole. */
 const gainPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : pct - PERCENT);
+/** What the fire amulet's burning takes from a man of armor `material`, percent of the blow. */
+const fireBurnPct = (base: KnowledgeBase, material: number): FactValue => {
+  const fire = equipOf(base, 'amulet_fire')?.fireOnHit;
+  return fire === undefined ? undefined : systems.fireSharesVs(fire, material).burn;
+};
 const lossPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : PERCENT - pct);
 
 const healSip: FactReader = (base) => {
@@ -242,6 +247,9 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'draught.cakeWalk': whole(() => systems.CANDY_INSTEAD_OF_BAG_NODES),
   'draught.foodPotionPct': whole((base) => equipOf(base, 'potion_food_small')?.restorePct?.hunger),
   'draught.staminaPotionPct': whole((base) => equipOf(base, 'potion_stamina_small')?.restorePct?.fatigue),
+  'fire.seconds': whole((base) => equipOf(base, 'amulet_fire')?.fireOnHit?.seconds),
+  'fire.burnPct': whole((base) => fireBurnPct(base, systems.ARMOR_MATERIAL.PLATE)),
+  'fire.unmailedBurnPct': whole((base) => fireBurnPct(base, systems.ARMOR_MATERIAL.NONE)),
   'poison.uses': whole((base) => equipOf(base, 'poison')?.uses),
   'poison.pct': whole((base) => equipOf(base, 'poison')?.poisonOnHit?.damagePct),
   'poison.seconds': whole((base) => equipOf(base, 'poison')?.poisonOnHit?.seconds),

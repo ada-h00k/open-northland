@@ -54,6 +54,7 @@ import { crossbowScene } from './combat/crossbow.js';
 import { deathLootScene } from './combat/death-loot.js';
 import { equipmentScene } from './combat/equipment.js';
 import { equipmentEffectsScene } from './combat/equipment-effects.js';
+import { fireScene } from './combat/fire.js';
 import { frostScene } from './combat/frost.js';
 import { healingBalmScene } from './combat/healing-balm.js';
 import { javelinScene } from './combat/javelin.js';
@@ -244,6 +245,7 @@ export const SCENES: readonly SceneDefinition[] = [
   combatBloodScene,
   creatureBloodScene,
   frostScene,
+  fireScene,
   thunderScene,
   berserkerBrewScene,
   agilityScene,

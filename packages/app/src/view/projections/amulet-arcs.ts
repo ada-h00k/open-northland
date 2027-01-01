@@ -7,6 +7,7 @@ const CRITICAL_GOLD = 0xffd23f;
 const PLENTY_LIME = 0xa6ff5c;
 const STAMINA_VIOLET = 0xc790ff;
 const FROST_ICE = 0x9cf4ff;
+const FIRE_ORANGE = 0xff9a1f;
 const THUNDER_INDIGO = 0x7f74ff;
 
 /** The amulets whose carrier shows an arc of light round the feet, by good slug. The speed amulet
@@ -18,6 +19,7 @@ const AMULET_ARC_COLOUR: Readonly<Record<string, number>> = {
   amulet_food: PLENTY_LIME,
   amulet_stamina: STAMINA_VIOLET,
   amulet_frost: FROST_ICE,
+  amulet_fire: FIRE_ORANGE,
   amulet_thunder: THUNDER_INDIGO,
 };
 

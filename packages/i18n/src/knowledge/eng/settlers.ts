@@ -345,6 +345,11 @@ export const SETTLERS: ArticleGroup = {
                 'Egyptian [[good:poison|Poison]]',
               ],
               [
+                '[[state:ablaze|Ablaze]]',
+                'Within {{fire.seconds}} s he loses another {{fire.burnPct}}% of the blow’s damage, or {{fire.unmailedBurnPct}}% in no armour, a tunic or leather.',
+                '[[good:amulet_fire|Amulet of Fire]]',
+              ],
+              [
                 '[[state:burning|On fire]]',
                 'He loses up to {{groundFire.perSecond}} health a second until he leaves the fire.',
                 'A stone of the [[building:catapult_byzantine|Byzantine Catapult]]: the ground burns for {{groundFire.seconds}} s',

@@ -1,6 +1,13 @@
-import type { EquipAgility, EquipClass, EquipRage, EquipShock, WeaponType } from '@open-northland/data';
+import type {
+  EquipAgility,
+  EquipClass,
+  EquipFire,
+  EquipRage,
+  EquipShock,
+  WeaponType,
+} from '@open-northland/data';
 import { currentLocale, formatMessage, formatNumber, type Locale, messages } from '@open-northland/i18n';
-import { components, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
+import { components, systems, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
 
 const WHOLE_PCT = 100;
 const SINGLE_USE = 1;
@@ -119,6 +126,17 @@ export function frostClause(): string {
   });
 }
 
+/** What the fire of a bearer's blows takes: from a man in metal armor, then from everyone else. */
+export function fireClauses(fire: EquipFire): string[] {
+  const copy = messages().hud.goodEffect;
+  const metal = systems.fireSharesVs(fire, systems.ARMOR_MATERIAL.PLATE);
+  const unmailed = systems.fireSharesVs(fire, systems.ARMOR_MATERIAL.NONE);
+  return [
+    formatMessage(copy.fire, { ...metal, seconds: fire.seconds }),
+    formatMessage(copy.fireUnmailed, { ...unmailed }),
+  ];
+}
+
 /** What the electricity of a bearer's blows adds, then what its lightning does. */
 export function shockClauses(shock: EquipShock): readonly string[] {
   const copy = messages().hud.goodEffect;
@@ -166,6 +184,7 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   }
   if (equip.walkStepTicksSaved !== undefined) parts.push(copy.walk);
   if (equip.frostOnHitPct !== undefined) parts.push(frostClause());
+  if (equip.fireOnHit !== undefined) parts.push(...fireClauses(equip.fireOnHit));
   if (equip.shockOnHit !== undefined) parts.push(...shockClauses(equip.shockOnHit));
   if (equip.burningShots === true) parts.push(burningShotsClause());
   if (equip.rage !== undefined) parts.push(...rageEffectClauses(equip.rage));

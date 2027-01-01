@@ -231,6 +231,7 @@ export const plContent = {
     amulet_crithit: 'Amulet Precyzji',
     amulet_speed: 'Amulet Wiatru',
     amulet_frost: 'Amulet Mrozu',
+    amulet_fire: 'Amulet Ognia',
     amulet_thunder: 'Amulet Gromu',
     amulet_wanderer: 'Amulet Wędrowca',
     provisions: 'Prowiant',
@@ -381,6 +382,15 @@ export const plContent = {
         chill: 'Schłodź wszystkich o ćwierć',
         freeze: 'Zamroź wszystkich',
         shatter: 'Rozbij zamrożonych',
+      },
+    },
+    fire: {
+      title: 'Amulet Ognia',
+      summary:
+        'Lewa strona nosi Amulety Ognia, prawa Amulety Siły. Każdy raniący cios i strzała parzy od razu i podpala trafionego: najmocniej bez zbroi, w tunicy i w skórze, słabiej w kolczudze i zbroi płytowej.',
+      stages: {
+        skirmishes: 'Potyczki ogniowe',
+        bodies: 'Siła ognia na ciałach',
       },
     },
     thunder: {

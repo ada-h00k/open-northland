@@ -1,4 +1,4 @@
-import { type EquipPoison, hexDistanceBetween } from '@open-northland/data';
+import { type EquipFire, type EquipPoison, hexDistanceBetween } from '@open-northland/data';
 import {
   Building,
   BurningShots,
@@ -35,7 +35,12 @@ import { spendThrow } from '../../../../../conflict/thrown.js';
 import { POSTED_SWING_SHARE_PCT, standsAtPost } from '../../../../../conflict/tower-post.js';
 import { attackClipTiming, type MissileShot } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
-import { frostOnHitPctOf, spendBurningShotUse, spendPoisonUse } from '../../../../../equipment/index.js';
+import {
+  fireOnHitOf,
+  frostOnHitPctOf,
+  spendBurningShotUse,
+  spendPoisonUse,
+} from '../../../../../equipment/index.js';
 import { type BlowShare, personalFightPoints } from '../../../../../progression/index.js';
 import { isHero, trySettlerIdentity } from '../../../../../readviews/index.js';
 import { entityNode } from '../../../../../spatial/nodes.js';
@@ -61,6 +66,8 @@ export interface LooseShot {
   /** Where the shot leaves from when its source stands nowhere on the map: the ship a deck bowman rides. */
   readonly from?: { readonly x: Fixed; readonly y: Fixed };
   readonly frostOnHitPct?: number;
+  /** The fire the shooter's amulet gives this shot. */
+  readonly fireOnHit?: EquipFire;
   /** The dose the shooter spent on this shot. */
   readonly poison?: EquipPoison;
   readonly burning?: boolean;
@@ -125,6 +132,7 @@ export function looseSettlerShot(
   const experience = world.tryGet(shooter, SettlerProgress)?.experience ?? new Map<number, number>();
   const settler = trySettlerIdentity(world, ctx.content, shooter);
   const frostOnHitPct = frostOnHitPctOf(world, ctx.content, shooter);
+  const fireOnHit = fireOnHitOf(world, ctx.content, shooter);
   // An arrow or a javelin is poisoned as it leaves the hand, so a miss wastes the use.
   const target = typeof mark === 'object' ? null : mark;
   const poison = target === null ? undefined : spendPoisonUse(world, ctx, shooter, target);
@@ -145,6 +153,7 @@ export function looseSettlerShot(
     aim: settlerAim(world, ctx, shooter, body, mark, weapon, experience, extraSpread),
     ...(body !== shooter ? { from: release } : {}),
     ...(frostOnHitPct > 0 ? { frostOnHitPct } : {}),
+    ...(fireOnHit !== undefined ? { fireOnHit } : {}),
     ...(poison !== undefined ? { poison } : {}),
     burning: lit || (!thrown && world.has(shooter, BurningShots)),
   });
@@ -226,6 +235,7 @@ export function looseProjectile(world: World, ctx: SystemContext, shot: LooseSho
     blowTicks: shot.blowTicks,
     ...(shot.blowShare !== undefined ? { blowShare: shot.blowShare } : {}),
     ...(shot.frostOnHitPct !== undefined ? { frostOnHitPct: shot.frostOnHitPct } : {}),
+    ...(shot.fireOnHit !== undefined ? { fireOnHit: { ...shot.fireOnHit } } : {}),
     ...(shot.poison !== undefined ? { poison: { ...shot.poison } } : {}),
     ...(shot.burning === true ? { burning: true as const } : {}),
     missSounds: { ...shot.weapon.missSounds },

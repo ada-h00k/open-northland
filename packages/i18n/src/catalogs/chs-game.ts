@@ -522,6 +522,7 @@ export const chsGame = {
     age: '年龄：{years}',
     health: '生命值',
     poisonedHealth: '{points} · 中毒 -{damage}/秒',
+    burningHealth: '{points} · 火焰 -{damage}/秒',
     mendingHealth: '{points} · 药膏 +{healing}/秒',
     hunger: '体力',
     sleep: '耐力',
@@ -536,6 +537,10 @@ export const chsGame = {
       poisoned: {
         title: '中毒',
         text: '每秒失去 {hp} 点生命值。药水和药膏的治疗减少 {pct}%。',
+      },
+      ablaze: {
+        title: '燃烧',
+        text: '每秒失去 {hp} 点生命值，直到火焰熄灭。',
       },
       burning: {
         title: '身处火中',
@@ -1209,6 +1214,8 @@ export const chsGame = {
       companyHold: '{minutes} 分钟内社交需求不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
+      fire: '点燃人和动物：立即追加该次攻击 {hit}% 的伤害，并在 {seconds} 秒内再造成 {burn}%',
+      fireUnmailed: '对无甲、束腰外衣和皮甲：立即 +{hit}%，燃烧 {burn}%',
       poison: '下毒：{seconds} 秒内再造成该次攻击 {pct}% 的伤害',
       poisonHealing: '药水和药膏对中毒者的治疗减少 {pct}%',
       doses: '带毒攻击次数：{count}',

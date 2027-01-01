@@ -14,6 +14,7 @@ const ARROW = 7;
 const STONE = 8;
 const FIRE = 9;
 const HOUSE = 20;
+const MAN = 30;
 const HOUSE_DEPTH = 5000;
 const TICK = 10;
 const FEET = { x: 300, y: 200 };
@@ -130,5 +131,23 @@ describe('BurningShotLayer', () => {
     layer.ingest([{ kind: 'groundBurst', ...landing }], TICK);
     expect(draw([], { renderTime: TICK + BURST_TICKS - 1 }).lights).toEqual([['fire', STONE]]);
     expect(draw([], { renderTime: TICK + BURST_TICKS })).toMatchObject({ shown: [], lights: [] });
+  });
+
+  it('burns on a body alight as long as the pool draws it, wrapped round it, and dies down after', () => {
+    const { draw } = fire();
+    const man = { id: MAN, components: { Ablaze: { pending: 100, perSecond: 25, strength: 5 } } };
+    const standing = drawnGeometry({
+      anchorOf: () => FEET,
+      boundsOf: () => ({ minX: FEET.x - 10, maxX: FEET.x + 10, minY: FEET.y - 38, maxY: FEET.y }),
+      depthOf: () => HOUSE_DEPTH,
+    });
+    draw([man], { drawn: standing });
+    const { shown, lights } = draw([man], { drawn: standing, renderTime: 2 * TICK });
+    expect(lights).toEqual([['burningArrow', MAN]]);
+    expect(shown.some((sprite) => sprite.zIndex > HOUSE_DEPTH)).toBe(true);
+    expect(shown.some((sprite) => sprite.zIndex < HOUSE_DEPTH)).toBe(true);
+    expect(draw([], { drawn: standing, renderTime: 2 * TICK + 1 }).shown.length).toBeGreaterThan(0);
+    expect(draw([], { drawn: standing, renderTime: 4 * TICK })).toMatchObject({ shown: [], lights: [] });
+    expect(draw([man], { drawn: drawnGeometry() })).toMatchObject({ shown: [], lights: [] });
   });
 });

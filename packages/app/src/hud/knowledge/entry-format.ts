@@ -11,6 +11,7 @@ import {
   agilityEffectClauses,
   burningShotsClause,
   eatenInPortions,
+  fireClauses,
   frostClause,
   rageEffectClauses,
   shockClauses,
@@ -207,6 +208,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
       ? []
       : [formatMessage(text.step, { time: preciseSecondsText(secondsOf(walkStepTicksSaved)) })]),
     ...(equip.frostOnHitPct === undefined ? [] : [frostClause()]),
+    ...(equip.fireOnHit === undefined ? [] : fireClauses(equip.fireOnHit)),
     ...(equip.shockOnHit === undefined ? [] : shockClauses(equip.shockOnHit)),
     ...(equip.burningShots === true ? [burningShotsClause()] : []),
     ...(equip.rage === undefined ? [] : rageEffectClauses(equip.rage)),

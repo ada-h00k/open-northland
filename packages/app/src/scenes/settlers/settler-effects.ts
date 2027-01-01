@@ -66,9 +66,10 @@ const SECOND_SLOT = {
   blown: 9,
   cared: 10,
   practised: 11,
+  ablaze: 12,
 } as const;
 const VIEW = {
-  focus: { x: FIRST_X + STEP_X * (SECOND_SLOT.practised / 2), y: (ROW_Y + SECOND_ROW_Y) / 2 },
+  focus: { x: FIRST_X + STEP_X * (SECOND_SLOT.ablaze / 2), y: (ROW_Y + SECOND_ROW_Y) / 2 },
   zoom: 1,
 } as const;
 const RUN_TICKS = 60;
@@ -78,6 +79,7 @@ const LASTING_SECONDS = 600;
 const LASTING_TICKS = LASTING_SECONDS * TICKS_PER_SECOND;
 /** Poison and fire weak enough for their men to live through the scene. */
 const POISON_PER_SECOND = 2;
+const BURN_PER_SECOND = 2;
 const POISON_HEALING_PCT = 50;
 const FIRE_DAMAGE = 100;
 const MENDING_PER_SECOND = 2;
@@ -111,6 +113,7 @@ const CROWDING_RULES = MISSION_BEHAVIOUR.WALKS_SLOWLY | MISSION_BEHAVIOUR.NO_JOB
 const GIFTS = MISSION_BEHAVIOUR.WALKS_FAST | MISSION_BEHAVIOUR.SHOES_DO_NOT_WEAR;
 
 const {
+  Ablaze,
   addCurrentAtomic,
   Age,
   Agility,
@@ -169,6 +172,8 @@ function buildSecondRow(sim: Simulation): SecondRow {
   const poisoned = man(ARMED.shortSword, 'poisoned');
   const dose = { seconds: LASTING_SECONDS, healingPct: POISON_HEALING_PCT };
   systems.poison(world, poisoned, POISON_PER_SECOND * LASTING_SECONDS, dose, null, null);
+  const ablaze = man(ARMED.shortSword, 'ablaze');
+  systems.setAblaze(world, ablaze, BURN_PER_SECOND * LASTING_SECONDS, LASTING_SECONDS, null, null);
   const burning = man(ARMED.shortSword, 'burning');
   const at = cellAnchorNode(columnOf(SECOND_SLOT.burning), SECOND_ROW_Y);
   world.add(world.create(), GroundFire, {
@@ -250,6 +255,7 @@ function buildSecondRow(sim: Simulation): SecondRow {
   world.mut(practised, SettlerProgress).practised = [JOB_SMITH];
   return {
     poisoned,
+    ablaze,
     burning,
     raging,
     weakened,
@@ -434,6 +440,7 @@ export const settlerEffectsScene: SceneDefinition = {
         const { world } = sim;
         return (
           world.has(row.poisoned, Poison) &&
+          world.has(row.ablaze, Ablaze) &&
           world.get(row.burning, Health).hitpoints < world.get(row.burning, Health).max &&
           world.tryGet(row.raging, Rage)?.phase === 'raging' &&
           world.tryGet(row.weakened, Rage)?.phase === 'spent' &&

@@ -232,6 +232,7 @@ export const itContent = {
     amulet_crithit: 'Amuleto della precisione',
     amulet_speed: 'Amuleto del vento',
     amulet_frost: 'Amuleto del gelo',
+    amulet_fire: 'Amuleto del fuoco',
     amulet_thunder: 'Amuleto del tuono',
     amulet_wanderer: 'Amuleto del viandante',
     provisions: 'Provviste',
@@ -384,6 +385,15 @@ export const itContent = {
         chill: 'Raffredda tutti di un quarto',
         freeze: 'Congela tutti',
         shatter: 'Frantuma i congelati',
+      },
+    },
+    fire: {
+      title: 'Amuleto del fuoco',
+      summary:
+        'Il lato sinistro porta Amuleti del fuoco, il destro Amuleti della forza. Ogni colpo e freccia che ferisce brucia subito e incendia chi è colpito: di più senza armatura, con tunica o cuoio, di meno con cotta di maglia e piastre.',
+      stages: {
+        skirmishes: 'Scontri col fuoco',
+        bodies: 'Forza del fuoco sui corpi',
       },
     },
     thunder: {

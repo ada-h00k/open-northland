@@ -340,6 +340,11 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:poison|Trucizna]] Egipcjan',
               ],
               [
+                '[[state:ablaze|Płonie]]',
+                'W ciągu {{fire.seconds}} s traci jeszcze {{fire.burnPct}}% obrażeń ciosu, a bez zbroi, w tunice i w skórze {{fire.unmailedBurnPct}}%.',
+                '[[good:amulet_fire|Amulet Ognia]]',
+              ],
+              [
                 '[[state:burning|W ogniu]]',
                 'Co sekundę traci do {{groundFire.perSecond}} zdrowia, dopóki nie wyjdzie z ognia.',
                 'Kamień [[building:catapult_byzantine|Bizantyjskiej Katapulty]]: ziemia pali się {{groundFire.seconds}} s',

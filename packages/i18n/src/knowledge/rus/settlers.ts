@@ -345,6 +345,11 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:poison|Яд]] египтян',
               ],
               [
+                '[[state:ablaze|Горит]]',
+                'За {{fire.seconds}} с теряет ещё {{fire.burnPct}}% урона от удара, а без брони, в тунике и в коже {{fire.unmailedBurnPct}}%.',
+                '[[good:amulet_fire|Амулет Огня]]',
+              ],
+              [
                 '[[state:burning|В огне]]',
                 'Теряет до {{groundFire.perSecond}} здоровья в секунду, пока не выйдет из огня.',
                 'Камень [[building:catapult_byzantine|Византийской катапульты]]: земля горит {{groundFire.seconds}} с',

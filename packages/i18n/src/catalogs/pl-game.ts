@@ -527,6 +527,7 @@ export const plGame = {
     age: 'Wiek: {years}',
     health: 'Zdrowie',
     poisonedHealth: '{points} · trucizna -{damage}/s',
+    burningHealth: '{points} · ogień -{damage}/s',
     mendingHealth: '{points} · balsam +{healing}/s',
     hunger: 'Energia',
     sleep: 'Wytrzymałość',
@@ -544,6 +545,10 @@ export const plGame = {
       poisoned: {
         title: 'Zatruty',
         text: 'Traci {hp} Zdrowia na sekundę. Mikstury i balsam leczą go o {pct}% słabiej.',
+      },
+      ablaze: {
+        title: 'Płonie',
+        text: 'Traci {hp} Zdrowia na sekundę, dopóki ogień nie zgaśnie.',
       },
       burning: {
         title: 'W ogniu',
@@ -1256,6 +1261,8 @@ export const plGame = {
       companyHold: 'Wstrzymuje spadek towarzystwa na {minutes} min',
       uses: 'Łyków: {count}',
       throws: 'Rzutów: {count}',
+      fire: 'Podpala ludzi i zwierzęta: +{hit}% obrażeń ciosu od razu i {burn}% w ciągu {seconds} s',
+      fireUnmailed: 'Bez zbroi, w tunice i w skórze: +{hit}% od razu i {burn}% z płonięcia',
       poison: 'Zatruwa: {pct}% obrażeń ciosu jeszcze raz w ciągu {seconds} s',
       poisonHealing: 'Mikstury i balsam leczą zatrutego o {pct}% słabiej',
       doses: 'Zatrutych ciosów: {count}',

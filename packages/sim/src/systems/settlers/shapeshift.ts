@@ -1,4 +1,5 @@
 import {
+  Ablaze,
   Age,
   Agility,
   AnimalForm,
@@ -129,6 +130,7 @@ import { entityNode } from '../spatial/nodes.js';
  *  Durable bindings (job, home, marriage, flag, training, equip errand) stay. */
 const DROPPED_IN_FORM: readonly Component<unknown>[] = [
   VisitRest,
+  Ablaze,
   Agility,
   Armor,
   AssistantChildOrder,

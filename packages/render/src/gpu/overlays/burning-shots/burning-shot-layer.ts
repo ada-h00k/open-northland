@@ -2,20 +2,23 @@ import type { SimEvent } from '@open-northland/sim';
 import type { Container } from 'pixi.js';
 import type { LightSiteList } from '../../../data/lighting/light-sites.js';
 import type { DamageEffectTextures } from '../../building-damage/effect-textures.js';
+import { BurningBodies } from './burning-bodies.js';
 import { FireBrush } from './fire-brush.js';
 import { FlyingFire } from './flying-fire.js';
 import type { BurningShotFrame } from './frame.js';
 import { LandedFire } from './landed-fire.js';
 
 /**
- * Everything a burning shot shows beyond the shot itself: the flame an arrow and a stone carry and the
- * embers behind them, the fireball a burning stone bursts into, the fire it leaves on the ground while the
- * sim's `GroundFire` burns, and the flame an arrow leaves where it lands. All of it Open Northland's own.
+ * The fire of a fight. What a burning shot shows beyond the shot itself: the flame an arrow and a stone carry
+ * and the embers behind them, the fireball a burning stone bursts into, the fire it leaves on the ground while
+ * the sim's `GroundFire` burns, and the flame an arrow leaves where it lands; and the fire on bodies set
+ * alight (`Ablaze`). All of it Open Northland's own.
  */
 export class BurningShotLayer {
   private readonly brush: FireBrush;
   private readonly flying: FlyingFire;
   private readonly landed: LandedFire;
+  private readonly bodies: BurningBodies;
 
   constructor(
     spriteLayer: Container,
@@ -25,6 +28,7 @@ export class BurningShotLayer {
     this.brush = new FireBrush(spriteLayer, art);
     this.flying = new FlyingFire(this.brush);
     this.landed = new LandedFire(this.brush);
+    this.bodies = new BurningBodies(this.brush);
   }
 
   /** The layer of the embers, sparks and arrow heads, for the painter's order over the sprites. */
@@ -41,8 +45,11 @@ export class BurningShotLayer {
     this.brush.begin(frame.renderTime);
     this.landed.retireSpent(frame.renderTime);
     this.flying.sync(frame);
-    if ((this.flying.burns() || this.landed.burns(frame.snapshot)) && this.brush.ready()) {
+    const { snapshot } = frame;
+    const burns = this.flying.burns() || this.landed.burns(snapshot) || this.bodies.burns(snapshot);
+    if (burns && this.brush.ready()) {
       this.flying.draw(frame);
+      this.bodies.draw(frame);
       this.landed.draw(frame);
     }
     this.brush.end();
@@ -56,5 +63,6 @@ export class BurningShotLayer {
   destroy(): void {
     this.brush.destroy();
     this.flying.destroy();
+    this.bodies.destroy();
   }
 }

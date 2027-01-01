@@ -18,6 +18,15 @@ export const ENGINE_AMULET_PALETTES = {
       [236, 250, 255],
     ],
   },
+  /** Dying ember to the yellow heart of a flame. */
+  amulet_fire: {
+    name: 'goods_amulet_fire',
+    ramp: [
+      [84, 10, 6],
+      [244, 96, 18],
+      [255, 238, 150],
+    ],
+  },
   /** A storm cloud's indigo to the pale yellow of a bolt. */
   amulet_thunder: {
     name: 'goods_amulet_thunder',

@@ -354,6 +354,11 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:poison|Gift]] der Ägypter',
               ],
               [
+                '[[state:ablaze|Brennt]]',
+                'Er verliert in {{fire.seconds}} s noch einmal {{fire.burnPct}}% des Schadens dieses Hiebs, ohne Rüstung, in Tunika oder Leder {{fire.unmailedBurnPct}}%.',
+                '[[good:amulet_fire|Feueramulett]]',
+              ],
+              [
                 '[[state:burning|Im Feuer]]',
                 'Er verliert bis zu {{groundFire.perSecond}} Gesundheit pro Sekunde, bis er das Feuer verlässt.',
                 'Ein Stein des [[building:catapult_byzantine|Byzantinischen Katapults]]: Der Boden brennt {{groundFire.seconds}} s lang',
