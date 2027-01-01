@@ -186,8 +186,8 @@ The pack's goods differ from the original's too:
   altar until its blue fire is lit.
 - Five workshop levels belong to one nation each: the Saracen tailor's third (house type 63), the Egyptian
   druid's hut's third (64), the Frankish smithy's third (65) and brewery's second (66), and the Byzantine
-  mint's second (67). Each has three craftsmen where the level below has two, and makes no more from a cycle than any
-  other level. The pictures and numbers are this project's own.
+  mint's second (67). Each has three craftsmen and two carriers where the level below has two and one, and makes no
+  more from a cycle than any other level. The pictures and numbers are this project's own.
 - The Byzantines alone raise a tower to a third level, house type 69 `tower 02`, with ten archers and five
   carriers. The other nations' towers stop at types 40 and 41 with four and eight archers, the Vikings' with
   three and six ([looks](#building-sets) with posts of their own).
