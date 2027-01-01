@@ -98,6 +98,21 @@ export function ambushPctOf(world: World, ctx: SystemContext, e: Entity, drawn: 
   return ambushOf(world, ctx.content, e)?.damagePct;
 }
 
+/** How near (map points) an enemy has to come before the hidden `e` starts a fight with `weapon` on his own, so
+ *  that his first blow still comes from hiding; undefined for one who does not hide. Our rule. */
+export function ambushReachOf(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  weapon: { readonly maxRange: number },
+  drawn: boolean,
+): number | undefined {
+  if (world.tryGet(e, Hiding)?.seenBy === undefined) return undefined;
+  const ambush = ambushOf(world, ctx.content, e);
+  if (ambush === undefined) return undefined;
+  return drawn ? weapon.maxRange : Math.max(ambush.springsWithin, weapon.maxRange);
+}
+
 /** The raise `begun` ({@link ambushPctOf}) of a blow of `e` that lands now, a shot's or a throw's as it is
  *  loosed: undefined when an earlier one has taken it, and this one leaves none to the next. */
 export function takeAmbush(world: World, e: Entity, begun: number | undefined): number | undefined {

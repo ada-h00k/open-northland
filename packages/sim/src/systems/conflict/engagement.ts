@@ -37,6 +37,7 @@ import { entityNode } from '../spatial/nodes.js';
 import { onStride, REPATH_CADENCE } from './chase.js';
 import type { BandGround, SearchMetric } from './combat-grid.js';
 import type { CombatIndex } from './combat-index.js';
+import { ambushReachOf } from './hiding.js';
 import { hunterEngageSpec } from './hunting/index.js';
 import { isInvulnerableHuman } from './invulnerable.js';
 import type { Crowding, OwnClaims, Side } from './melee-slots.js';
@@ -352,6 +353,11 @@ export class EngagementSpecs {
         this.guarded.radius = guardReach;
         spec.narrow = this.guarded;
       } else spec.narrow = null;
+      const ambush =
+        ordered || stance.post !== null
+          ? undefined
+          : ambushReachOf(world, ctx, e, weapon, isRangedWeapon(weapon.weapon));
+      if (ambush !== undefined) spec.searchRadius = Math.min(spec.searchRadius, ambush);
       spec.player = isHunterJob(ctx.content, attacker.jobType) ? null : (viewer ?? null);
       spec.hold.band = kind === 'post' ? postSearchBand(weapon, span) : weapon;
       // A step past the band takes the enemy about to step into it; a garrison never steps.

@@ -37,6 +37,7 @@ const ARROW = 1;
 /** Longer than the while after it, or he would have hidden again. */
 const HIDE_SECONDS = 5;
 const MELEE_SECONDS = 3;
+const SPRINGS_WITHIN = 4;
 const DAMAGE = 100;
 const RAISED = 150;
 const HITPOINTS = 100_000;
@@ -47,6 +48,7 @@ const BOW_LEN = 20;
 const BOW_FRAME = 12;
 const AT = { hx: 20, hy: 10 };
 const BOW_RANGE = 12;
+const BOW_REACH = 15;
 const JAVELIN_RANGE = 5;
 /** Long enough for three blows of any weapon here to come down. */
 const WATCH_TICKS = 120;
@@ -78,7 +80,7 @@ function content(): ContentSet {
         { typeId: 0, id: 'none' },
         misc(CLOAK, 'desert_cloak', {
           hidesAfterSeconds: HIDE_SECONDS,
-          ambush: { damagePct: RAISED, meleeSeconds: MELEE_SECONDS },
+          ambush: { damagePct: RAISED, meleeSeconds: MELEE_SECONDS, springsWithin: SPRINGS_WITHIN },
         }),
         misc(AMULET, 'amulet_crithit', { criticalHit: { chancePct: 100, damagePct: RAISED } }),
         misc(JAVELIN, 'javelin', {
@@ -104,7 +106,7 @@ function content(): ContentSet {
       landscape: [{ typeId: 0, id: 'grass', walkable: true, buildable: true }],
       weapons: [
         weapon(7, SWORDSMAN, { mainType: 3, minRange: 1, maxRange: 1 }),
-        weapon(16, BOWMAN, { mainType: 6, munitionType: ARROW, speed: 20, minRange: 2, maxRange: 15 }),
+        weapon(16, BOWMAN, { mainType: 6, munitionType: ARROW, speed: 20, minRange: 2, maxRange: BOW_REACH }),
       ],
       tribes: [
         {
@@ -261,5 +263,23 @@ describe('the first blow out of hiding', () => {
     sim.world.destroy(first);
     run(sim, SWORD_LEN + HIDE_SECONDS * TICKS_PER_SECOND + 2);
     expect(blowsOn(sim, markAt(sim, 1)).raised[0]).toBe(true);
+  });
+
+  it('is worth waiting for: on guard he springs at whoever comes near enough, and at nobody farther off', () => {
+    const { sim, man } = ambusher(SWORDSMAN);
+    sim.world.mut(man, Stance).mode = MILITARY_MODE.DEFEND;
+    const far = markAt(sim, SPRINGS_WITHIN + 1);
+    run(sim, WATCH_TICKS);
+    expect(sim.world.get(man, Hiding).seenBy).toBeDefined();
+    sim.world.destroy(far);
+    expect(blowsOn(sim, markAt(sim, SPRINGS_WITHIN)).raised[0]).toBe(true);
+  });
+
+  it('is shot from where he hides: on guard he does not walk out to whom his bow does not reach', () => {
+    const { sim, man } = ambusher(BOWMAN);
+    sim.world.mut(man, Stance).mode = MILITARY_MODE.DEFEND;
+    markAt(sim, BOW_REACH + 1);
+    run(sim, WATCH_TICKS);
+    expect(sim.world.get(man, Hiding).seenBy).toBeDefined();
   });
 });
