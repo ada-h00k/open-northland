@@ -12,7 +12,15 @@ export {
   qualifiedGood,
 } from './cell-index.js';
 export { isServedConstructionSite } from './construction-site-cells.js';
-export { BUSH_AT_HAND_NODES, chooseMeal, homeErrandDoor, storedFoodGood } from './food.js';
+export {
+  BUSH_AT_HAND_NODES,
+  CANDY_INSTEAD_OF_BAG_NODES,
+  chooseMeal,
+  homeErrandDoor,
+  type MealTarget,
+  nearestCandyMeal,
+  storedFoodGood,
+} from './food.js';
 export { bushClaimed, claimBush, releaseBushClaim } from './forage-claims.js';
 export {
   unreachableCellVeto,

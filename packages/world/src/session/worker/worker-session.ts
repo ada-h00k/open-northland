@@ -564,6 +564,7 @@ class WorkerClient<E> {
       },
       assistantCounters: (player) => assistantFacts(facts(), player).counters,
       assistantGrants: (player) => assistantFacts(facts(), player).grants,
+      assistantPairGrants: (player) => assistantFacts(facts(), player).pairGrants,
       assistantWeaponVetoes: (player) => assistantFacts(facts(), player).weaponVetoes,
       assistantWithheldGrants: (player) => assistantFacts(facts(), player).withheldGrants,
       assistantExperienceLimit: (player) => assistantFacts(facts(), player).experienceLimit,
@@ -658,6 +659,7 @@ function assistantFacts(facts: WorldFacts, player: number): AssistantFacts {
     facts.assistants[player] ?? {
       counters: components.defaultAssistantCounters(),
       grants: [],
+      pairGrants: [],
       weaponVetoes: [],
       withheldGrants: { civilians: [], workers: [], soldiers: [] },
       experienceLimit: components.DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,

@@ -1,6 +1,7 @@
 import { type ContentSet, type EquipCategory, MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   bootsDegreeOfUse,
+  type CarriedUnit,
   Equipment,
   type EquipmentSlot,
   hasMissionBehaviour,
@@ -8,6 +9,7 @@ import {
   ownerOf,
   PathFollow,
   recordGearDiscarded,
+  unitsAt,
   wornSlot,
   writeEquipSlot,
 } from '../../components/index.js';
@@ -37,7 +39,7 @@ export { KEPT_USES_PCT };
 
 /** Whether a unit is worth keeping once it leaves its bearer: unused, or with {@link KEPT_USES_PCT} of its
  *  rated uses left. */
-export function outlastsBearer(content: ContentSet, unit: EquipmentSlot): boolean {
+export function outlastsBearer(content: ContentSet, unit: CarriedUnit): boolean {
   return keepsUses(contentIndex(content).goods.get(unit.goodType)?.equip?.uses, unit.degreeOfUse);
 }
 
@@ -59,7 +61,7 @@ function degreeToUses(degreeOfUse: Fixed, uses: number): number {
 /** Whether a worn unit has spent at most `1/divisor` of its rated uses. Counted in whole uses, since the
  *  rounded-up steps of {@link wearStepOf} put an exact fraction of uses just past the same fraction of
  *  ONE; a rating past the lossless range compares the degree itself. */
-export function isWornAtMost(content: ContentSet, slot: EquipmentSlot, divisor: number): boolean {
+export function isWornAtMost(content: ContentSet, slot: CarriedUnit, divisor: number): boolean {
   const equip = contentIndex(content).goods.get(slot.goodType)?.equip;
   if (equip === undefined || !equip.wears || equip.uses === undefined || equip.uses > ONE / 2) {
     return slot.degreeOfUse <= fx.div(ONE, fx.fromInt(divisor));
@@ -87,6 +89,44 @@ export function applyEquipWear(
   const worn = wornSlot(world, entity, group, slot);
   if (worn === null || worn.degreeOfUse >= ONE) return;
   wearSlotTo(world, entity, group, slot, worn.goodType, fx.add(worn.degreeOfUse, step));
+}
+
+/** The unit of `goodType` a use in misc `slot` spends: an opened one first. Undefined when none is there. */
+export function liveUnitAt(
+  slot: EquipmentSlot | null | undefined,
+  goodType: number,
+): CarriedUnit | undefined {
+  if (slot == null) return undefined;
+  let found: CarriedUnit | undefined;
+  for (const unit of unitsAt(slot)) {
+    if (unit.goodType !== goodType || unit.degreeOfUse >= ONE) continue;
+    if (found === undefined || unit.degreeOfUse > found.degreeOfUse) found = unit;
+  }
+  return found;
+}
+
+/** Spend one rated use of the unit of `goodType` in misc `slot` ({@link liveUnitAt}), loose or in a bundle
+ *  there; the last one breaks the unit, and a bundle is gone with its last unit. */
+export function wearCarried(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  slot: number,
+  goodType: number,
+): void {
+  const held = wornSlot(world, e, 'misc', slot);
+  const step = wearStepOf(ctx, goodType);
+  if (held?.holds === undefined) {
+    applyEquipWear(world, e, 'misc', slot, step);
+    return;
+  }
+  const unit = liveUnitAt(held, goodType);
+  if (unit === undefined || step <= ZERO) return;
+  const degreeOfUse = fx.add(unit.degreeOfUse, step);
+  const worn = degreeOfUse >= ONE ? [] : [{ goodType, degreeOfUse }];
+  const holds = held.holds.flatMap((each) => (each === unit ? worn : [each]));
+  writeEquipSlot(world, e, 'misc', slot, holds.length === 0 ? null : { ...held, holds });
+  if (worn.length === 0) recordGearDiscarded(world, ownerOf(world, e), goodType);
 }
 
 /** Store a worn slot's new degree of use, breaking the item at ONE. A walking pair keeps its step wear

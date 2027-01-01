@@ -650,7 +650,7 @@ export const deGame = {
       },
       relief: {
         title: 'Gestärkt',
-        text: 'Nach Met oder Proviant sinken Energie und Kondition {pct}% langsamer.',
+        text: 'Nach Met sinken Energie und Kondition {pct}% langsamer.',
       },
       merry: {
         title: 'Vergnügt',
@@ -859,7 +859,9 @@ export const deGame = {
         few: '{left} von {count} Würfen',
         many: '{left} von {count} Würfen',
       },
-      takeOffLeaves: 'Abgelegt wird es zu: {good}.',
+      packed: '{good}: {left}',
+      packedNone: 'nichts',
+      takeOffUnpacks: 'Abgelegt zerfällt er: Jedes Stück liegt einzeln auf dem Boden.',
       carrying: 'trägt',
       towards: 'Ziel: {place}',
       tracking: 'Fährtensuche: {pct}%',
@@ -1951,7 +1953,15 @@ export const deGame = {
       workTip: 'Hilfe beim Verteilen der Arbeit.',
       supplies: 'Vorräte',
       suppliesTip:
-        'Nahrung, Met, Tränke und Pergament. Eines jeder Art pro Mann; wer einen kleinen Trank hat, holt keinen großen. Nahrung bekommen nur Soldaten, und zusammen mit Met wird sie in ihrem Gepäck zu Proviant.',
+        'Nahrung, Met, Tränke und Pergament. Eines jeder Art pro Mann, Nahrung bis zu zwei; wer einen kleinen Trank hat, holt keinen großen. Nahrung bekommen nur Soldaten. Zusammen mit Met und Gewürzen belegt sie in ihrem Gepäck als Proviant einen Platz.',
+      units: {
+        label: 'Stück pro Soldat',
+        tips: {
+          0: 'Soldaten bekommen keine Nahrung.',
+          1: 'Jeder Soldat trägt ein Stück Nahrung.',
+          2: 'Jeder Soldat trägt zwei Stück Nahrung. Beide passen als Proviant auf einen Platz.',
+        },
+      },
       charms: 'Amulette',
       charmsTip: 'Eines jeder Art pro Mann. Ein Amulett nutzt sich nie ab.',
       shortage: {
@@ -2042,7 +2052,7 @@ export const deGame = {
         },
         giveFood: {
           label: 'Nahrung',
-          tip: 'Jeder Soldat ohne Nahrung holt sich welche aus dem Lager, bevor er Met holt. Zusammen mit Met wird sie in seinem Gepäck zu Proviant. Zivilisten und Arbeiter bekommen keine.',
+          tip: 'Ein Soldat mit weniger Nahrung als hier gewählt holt sich welche aus dem Lager, bevor er Met holt. Zwei Stück Nahrung oder Nahrung mit Met oder Gewürzen sind Proviant und belegen einen Platz. Zivilisten und Arbeiter bekommen keine Nahrung.',
         },
         giveMead: {
           label: 'Met',
@@ -2376,12 +2386,10 @@ export const deGame = {
       saverIdle: 'Im gewählten Zeitraum nicht genutzt. Eine Einheit spart {each} Nahrung.',
       saversTip:
         'Wie viel weniger Nahrung dank dieser Waren verbraucht wird. Eine Schätzung: die Energie, die sie gegeben oder gespart haben, umgerechnet in durchschnittliche Mahlzeiten. Kondition zählt hier nicht.',
-      saversEmpty: 'Met, Gewürze oder Proviant wurden noch nicht verbraucht.',
+      saversEmpty: 'Met oder Gewürze wurden noch nicht verbraucht.',
       saverTips: {
         relief: 'Ein Schluck verlangsamt den Energieverlust für einige Minuten.',
         meal: 'Eine Prise gibt einer Mahlzeit zusätzliche Energie.',
-        formed:
-          'Gibt mehr Energie als die Nahrung allein und verlangsamt den Energieverlust. Es zählt nur, was über die enthaltene Nahrung hinausgeht.',
       },
       columns: {
         kind: 'Art',
@@ -2413,7 +2421,7 @@ export const deGame = {
         men: 'Die Mahlzeiten der Männer, die nicht kämpfen.',
         women: 'Die Mahlzeiten der Frauen.',
         fighters: 'Die Mahlzeiten der Soldaten aus Lagern, Türmen und Schiffen.',
-        bags: 'Nahrung und Proviant, die Soldaten aus ihrer Ausrüstung verbraucht haben. Proviant zählt als eine Einheit Nahrung.',
+        bags: 'Nahrung, die Soldaten aus ihrer Ausrüstung gegessen haben, auch aus dem Proviant.',
         births: 'Die Nahrung, die ein Paar für ein Kind verbraucht.',
         crafting: 'Nahrung, die in Werkstätten als Zutat verbraucht wurde.',
         tribute: 'Als Tribut abgegebene Nahrung.',

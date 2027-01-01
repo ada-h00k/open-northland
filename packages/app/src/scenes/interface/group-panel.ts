@@ -12,6 +12,7 @@ import {
   spawnVehicleDirect,
 } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
+import { type PackedUnit, provisionsOf } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 const MAP_W = 30;
@@ -110,6 +111,9 @@ const PERCENT = 100;
 
 const { Equipment, Health } = components;
 
+/** Provisions with all they have room for. */
+const FULL_PROVISIONS: readonly PackedUnit[] = [['food_simple'], ['food_simple'], ['spice'], ['mead']];
+
 function outfit(sim: Simulation, e: Entity, rank: Rank, index: number): void {
   // A woman wears nothing; a builder spawned outside the command path has no inventory until given one.
   if (rank.who === CIVILIAN.woman) return;
@@ -129,7 +133,8 @@ function outfit(sim: Simulation, e: Entity, rank: Rank, index: number): void {
   if (rank.armor !== undefined) equipment.armor = slot(rank.armor);
   if (rank.who === JOB_BUILDER) equipment.tool = slot('tool_iron');
   const bag = rank.bags?.[index % rank.bags.length] ?? [];
-  if (bag.length > 0) equipment.misc = [...bag.map(slot), ...equipment.misc.slice(bag.length)];
+  const place = (slug: string) => (slug === 'provisions' ? provisionsOf(sim, FULL_PROVISIONS) : slot(slug));
+  if (bag.length > 0) equipment.misc = [...bag.map(place), ...equipment.misc.slice(bag.length)];
 }
 
 function wound(sim: Simulation, e: Entity, rank: Rank, index: number): void {

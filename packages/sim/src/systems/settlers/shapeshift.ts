@@ -237,8 +237,12 @@ const ANIMAL_COMPONENTS: readonly Component<unknown>[] = [
   Person,
 ];
 
-const cloneSlot = (slot: DeepReadonly<EquipmentSlot> | null): EquipmentSlot | null =>
-  slot === null ? null : { goodType: slot.goodType, degreeOfUse: slot.degreeOfUse };
+const cloneSlot = (slot: DeepReadonly<EquipmentSlot> | null): EquipmentSlot | null => {
+  if (slot === null) return null;
+  const { goodType, degreeOfUse, holds } = slot;
+  if (holds === undefined) return { goodType, degreeOfUse };
+  return { goodType, degreeOfUse, holds: holds.map((unit) => ({ ...unit })) };
+};
 
 function cloneEquipment(eq: DeepReadonly<EquipmentData>): EquipmentData {
   return {

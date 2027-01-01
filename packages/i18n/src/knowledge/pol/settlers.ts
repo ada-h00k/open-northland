@@ -169,7 +169,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Samotny osadnik wybiera rozmówcę tak, żeby osada straciła jak najmniej pracy: najchętniej kogoś blisko, kto stoi bezczynnie albo sam potrzebuje rozmowy. Im niższe Towarzystwo, tym dalej pójdzie i tym chętniej oderwie od pracy kogoś, komu rozmowa nie jest potrzebna. Wcześniej, gdy Towarzystwo spadnie poniżej {{need.passingChatPct}}%, zagaduje między zadaniami sąsiada, który stoi bezczynnie albo sam chce pogadać: to jedna krótka wymiana, najwyżej parę kroków od pracy.',
         },
         {
-          p: 'Żołnierz z żywnością albo Prowiantem w ekwipunku zjada je na miejscu, zanim pójdzie gdziekolwiek na posiłek: [[article:draughts|Napoje i amulety]].',
+          p: 'Żołnierz z żywnością w ekwipunku, także w Prowiancie, zjada ją na miejscu, zanim pójdzie gdziekolwiek na posiłek. Wyjątkiem jest [[good:candy|Ciastko]] w pobliżu: [[article:draughts|Napoje i amulety]].',
         },
       ],
       see: [
@@ -415,7 +415,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:relief|Pokrzepiony]]',
                 'Energia i Wytrzymałość spadają o {{draught.meadReliefPct}}% wolniej.',
-                '[[good:mead|Miód Pitny]] albo [[good:provisions|Prowiant]]',
+                '[[good:mead|Miód Pitny]]',
               ],
               [
                 '[[state:merry|Rozweselony]]',
@@ -765,7 +765,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Asystent nie wyposaża kobiet, dzieci ani [[article:heroes|bohaterów]]. Załodze wieży rozdaje tylko [[good:mead|Miód Pitny]] i [[good:spice|Przyprawy]].',
             'Zapasu poniżej [[article:hauling|minimum magazynu]] Asystent nie rozdaje.',
-            'Przy włączonej Żywności żołnierz bez niej bierze z magazynu [[good:food_simple|żywność]], zanim pójdzie po Miód Pitny albo Przyprawy, więc oba od razu stają się w jego ekwipunku [[good:provisions|Prowiantem]]. Żołnierz z Prowiantem albo Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, ani Przypraw, a z Odżywczą Miksturą nie dostaje żywności.',
+            'Przy Żywności wybierasz, ile jej sztuk ma nosić żołnierz: 0, 1 albo 2. Kto ma mniej, bierze [[good:food_simple|żywność]] z magazynu, zanim pójdzie po Miód Pitny albo Przyprawy, a potem uzupełnia to, co zjadł. Żołnierz z Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, ani Przypraw, a z Odżywczą Miksturą nie dostaje żywności.',
             'Wypełnia puste miejsca, a Żelazne Narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
             'Osadnik ma {{amulet.slots}} miejsca na napoje i amulety: [[article:draughts|Napoje i amulety]].',
             '[[good:potion_berserker|Wywar Berserkera]], [[good:potion_agility|Miksturę Zwinności]], [[good:greek_fire|Ogień Grecki]], [[good:poison|Truciznę]], [[good:javelin|Oszczepy]] i [[good:throwing_axe|Toporki]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
@@ -849,11 +849,11 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Żołnierz może nosić żywność w ekwipunku, po jednej sztuce na miejsce. Bierze ją z magazynu tak jak Miód Pitny: wydaj rozkaz w jego panelu albo włącz Żywność w oknie [[article:assistant|Asystent]]. Gdy Energia spadnie do {{need.drivePct}}%, zatrzymuje się i zjada ją na miejscu: +{{draught.foodPct}}% Energii, tyle co [[article:food|posiłek poza domem]].',
-            'Sztuka żywności i Miód Pitny albo [[good:spice|Przyprawy]] w ekwipunku żołnierza od razu stają się [[good:provisions|Prowiantem]], który zajmuje jedno miejsce. Żołnierz, który ma jedno z nich, weźmie drugie nawet przy pełnym ekwipunku: Prowiant powstaje na miejscu pierwszego. Napoczęty Miód Pitny albo napoczęte Przyprawy też dają Prowiant, ale z jego {{draught.provisionsUses}} porcji zostaje taka część, jaka część łyków lub szczypt została, zaokrąglona w górę.',
-            'Prowiant ma {{draught.provisionsUses}} porcje. Porcja daje +{{draught.provisionsEnergyPct}}% Energii i +{{draught.provisionsStaminaPct}}% Wytrzymałości i spowalnia ich spadek jak łyk Miodu Pitnego. Żołnierz zjada ją, gdy Energia lub Wytrzymałość spadnie do {{draught.provisionsEatPct}}%, tak by cała porcja się zmieściła, a poprzedni łyk lub porcja już nie działa, albo zawsze, gdy któraś spadnie do {{need.drivePct}}%. Wcześniej prowiant zostaje nietknięty, a żołnierz pije inny Miód Pitny, jeśli go ma.',
-            'Żywność i Prowiant noszą tylko żołnierze. Żołnierz, który zmienia zawód, odkłada nienapoczętą żywność na ziemię.',
-            'Prowiant nie trafia do magazynu ani na ziemię. Gdy żołnierz go odkłada, zmienia zawód albo ginie, nienapoczęty Prowiant zostaje na ziemi jako żywność, z czegokolwiek powstał, a napoczęty przepada.',
+            'Żołnierz może nosić żywność w ekwipunku. Bierze ją z magazynu tak jak Miód Pitny: wydaj rozkaz w jego panelu albo wybierz liczbę sztuk przy Żywności w oknie [[article:assistant|Asystent]]. Gdy Energia spadnie do {{need.drivePct}}%, zatrzymuje się i zjada sztukę na miejscu: +{{draught.foodPct}}% Energii, tyle co [[article:food|posiłek poza domem]].',
+            'Dwie sztuki żywności albo żywność z Miodem Pitnym lub [[good:spice|Przyprawami]] stają się [[good:provisions|Prowiantem]], który zajmuje jedno miejsce. Mieści on {{draught.provisionsMeals}} sztuki żywności, jeden Miód Pitny i jedne Przyprawy. Żołnierz nosi najwyżej jeden Prowiant; co się w nim nie zmieści, zajmuje zwykłe miejsca.',
+            'Każda rzecz w Prowiancie działa i zużywa się osobno, tak samo jak noszona luzem. To, co się skończyło, żołnierz dobiera nawet przy pełnym ekwipunku. Prowiant znika dopiero, gdy nic w nim nie zostało.',
+            'Głodny żołnierz oszczędza żywność z ekwipunku, gdy nie dalej niż {{draught.cakeWalk}} hexów od niego leży [[good:candy|Ciastko]]: idzie je zjeść, a żywność zostaje na wyprawę. Załoga wieży i żołnierz, który ma wroga w pobliżu, jedzą z ekwipunku.',
+            'Żywność i Prowiant noszą tylko żołnierze. Gdy żołnierz odkłada Prowiant, zmienia zawód albo ginie, każda rzecz z Prowiantu leży na ziemi osobno. Napoczęte pozostają napoczęte, a prawie puste przepadają.',
           ],
         },
         {

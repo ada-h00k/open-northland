@@ -617,7 +617,7 @@ export const enGame = {
       },
       relief: {
         title: 'Refreshed',
-        text: 'After Mead or Provisions, Energy and Stamina drop {pct}% slower.',
+        text: 'After Mead, Energy and Stamina drop {pct}% slower.',
       },
       merry: {
         title: 'Merry',
@@ -820,7 +820,9 @@ export const enGame = {
         few: '{left} of {count} throws',
         many: '{left} of {count} throws',
       },
-      takeOffLeaves: 'Set down, it becomes {good}.',
+      packed: '{good}: {left}',
+      packedNone: 'none',
+      takeOffUnpacks: 'Set down, it comes apart: each thing lies on the ground by itself.',
       carrying: 'carrying',
       towards: 'to {place}',
       tracking: 'tracking game: {pct}%',
@@ -1831,7 +1833,15 @@ export const enGame = {
       workTip: 'Help with sharing out the work.',
       supplies: 'Supplies',
       suppliesTip:
-        'Food, mead, potions and parchments. One of each kind per man; a man with a small potion is not sent for the big one. Only soldiers get food, and together with mead it becomes provisions in their bag.',
+        'Food, mead, potions and parchments. One of each kind per man, up to two of food; a man with a small potion is not sent for the big one. Only soldiers get food. Together with mead and spices it takes one slot in their bag, as provisions.',
+      units: {
+        label: 'Pieces per soldier',
+        tips: {
+          0: 'Soldiers get no food.',
+          1: 'Every soldier carries one piece of food.',
+          2: 'Every soldier carries two pieces of food. Both fit in one slot, as provisions.',
+        },
+      },
       charms: 'Amulets',
       charmsTip: 'One of each kind per man. An amulet is never used up.',
       shortage: {
@@ -1913,7 +1923,7 @@ export const enGame = {
         giveWoodenTools: { label: 'Wooden tools', tip: 'Anyone working in a profession gets wooden tools.' },
         giveFood: {
           label: 'Food',
-          tip: 'Every soldier without food fetches some from the store before he fetches mead. Together with mead it becomes provisions in his bag. Civilians and Workers never get it.',
+          tip: 'A soldier with less food than chosen here fetches some from the store before he fetches mead. Two pieces of food, or food with mead or spices, are provisions and take one slot. Civilians and Workers never get food.',
         },
         giveMead: { label: 'Mead', tip: 'Every adult man without mead fetches some from the store.' },
         giveBeer: {
@@ -2247,12 +2257,10 @@ export const enGame = {
       saverIdle: 'Not used in the chosen period. One unit saves {each} food.',
       saversTip:
         'How much less food is used thanks to these goods. An estimate: the Energy they gave or kept from being lost, counted in average meals. Stamina is not counted.',
-      saversEmpty: 'No mead, spices or provisions have been used yet.',
+      saversEmpty: 'No mead or spices have been used yet.',
       saverTips: {
         relief: 'A sip slows the loss of Energy for a few minutes.',
         meal: 'A pinch adds Energy to a meal.',
-        formed:
-          'Gives more Energy than the food alone and slows its loss. Only what it adds to the food it was made from is counted.',
       },
       columns: {
         kind: 'Kind',
@@ -2284,7 +2292,7 @@ export const enGame = {
         men: 'The meals of men who do not fight.',
         women: "Women's meals.",
         fighters: "Soldiers' meals from stores, towers and ships.",
-        bags: 'Food and Provisions soldiers used up out of their equipment. Provisions count as one unit of food.',
+        bags: 'Food that soldiers ate out of their equipment, Provisions included.',
         births: 'The food a couple spends on a child.',
         crafting: 'Food used as an ingredient in workshops.',
         tribute: 'Food handed over as tribute.',

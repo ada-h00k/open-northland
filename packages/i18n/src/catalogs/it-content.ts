@@ -137,7 +137,7 @@ export const itContent = {
   },
   goodHelp: {
     provisions:
-      'Si formano nella bisaccia di un soldato quando contiene cibo e Idromele o Spezie. Una porzione lo sazia, gli ridà le forze e rallenta fame e stanchezza, così torna meno spesso all’insediamento. Nessun magazzino le accetta.',
+      'Cibo, Idromele e Spezie di un soldato raccolti in un solo spazio. Contengono due pezzi di cibo, un idromele e una dose di spezie, e ognuno si consuma per conto suo. Un soldato porta al massimo una dose di provviste. Nessun magazzino le accetta.',
     amulet_wanderer:
       'Chi lo porta non ha mai fame né si stanca, nemmeno al lavoro e in viaggio. Lo fa il coniatore nella Zecca. Non si consuma mai.',
     poison:
@@ -1077,12 +1077,12 @@ export const itContent = {
     'soldier-provisions': {
       title: 'Il cibo del soldato',
       summary:
-        "Con Cibo e Idromele attivi nell'Assistente, tre soldati prelevano prima il cibo, cioè il pane del forno, e poi l'idromele dal quartier generale. Nella bisaccia di ciascuno diventano provviste. La loro energia scende sotto il livello dell'idromele, ma una porzione intera non ci starebbe ancora, quindi le provviste restano intatte. Un quarto soldato affamato mangia una porzione appena le provviste si formano. Due soldati riposati con un idromele già iniziato prelevano solo il cibo: l'idromele con un sorso bevuto dà provviste intere, quello con due dà provviste di una porzione. L'ultimo cammina verso est con del cibo nella bisaccia e lo mangia per strada quando l'energia scarseggia.",
+        "Nell'Assistente sono scelti 2 pezzi di Cibo e l'Idromele è attivo. Tre soldati prelevano due pani a testa dal forno e l'idromele dal quartier generale, e tutto sta in un solo spazio come provviste. Un quarto ha un pezzo di cibo e un idromele già iniziato: preleva il secondo pezzo, e l'idromele resta iniziato. Un quinto soldato affamato va al quartier generale a mangiare una torta e non tocca le provviste. L'ultimo marcia verso est, lontano da ogni torta: quando ha fame mangia per strada un pezzo di cibo con un pizzico di spezie.",
     },
     'provisions-set-down': {
       title: 'Posare le provviste',
       summary:
-        'Due soldati portano provviste, uno intere e uno con una porzione già mangiata. Entrambi le posano: le provviste intere diventano cibo ai piedi del soldato, quelle già iniziate vanno perse.',
+        'Due soldati posano le provviste. Accanto al primo restano, ognuno per conto suo, due pezzi di cibo, un idromele e le spezie. Accanto al secondo restano un pezzo di cibo e un idromele già iniziato, che resta iniziato.',
     },
     'scout-claim': {
       title: 'Un esploratore reclama un animale',

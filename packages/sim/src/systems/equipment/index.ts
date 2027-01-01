@@ -2,8 +2,20 @@
 // production, and the settler drives can all read worn bonuses and spend items without an import cycle.
 
 export {
+  displacedFrom,
+  freshSlot,
+  isBundleGood,
+  isCarriedOff,
+  packBag,
+  packingPlaceIn,
+  packUnit,
+  replaceInBag,
+  unitsPerPlace,
+} from './bundle.js';
+export {
   type CarriedDraught,
   draughtFor,
+  isCarriedMeal,
   spendSip,
   startMending,
   woundBearer,
@@ -28,12 +40,11 @@ export {
   wornToolBonusPct,
 } from './effects.js';
 export {
-  foldFormedGoods,
-  formCarriedGoods,
-  formingPlaceIn,
-  formsInBag,
-  formWithHeldPart,
-  isCarriedOff,
-  unitSetDownFrom,
-} from './forming.js';
-export { applyEquipWear, isWornAtMost, wearStepOf, wearWornBoots, wearWornTool } from './wear.js';
+  applyEquipWear,
+  isWornAtMost,
+  liveUnitAt,
+  outlastsBearer,
+  wearStepOf,
+  wearWornBoots,
+  wearWornTool,
+} from './wear.js';

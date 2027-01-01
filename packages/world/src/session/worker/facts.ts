@@ -28,6 +28,7 @@ function readAssistants(sim: Simulation): readonly AssistantFacts[] {
     (player): AssistantFacts => ({
       counters: sim.assistantCounters(player),
       grants: sim.assistantGrants(player),
+      pairGrants: sim.assistantPairGrants(player),
       weaponVetoes: sim.assistantWeaponVetoes(player),
       withheldGrants: sim.assistantWithheldGrants(player),
       experienceLimit: sim.assistantExperienceLimit(player),

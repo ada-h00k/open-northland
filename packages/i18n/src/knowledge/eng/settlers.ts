@@ -174,7 +174,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'A lonely settler picks the partner that costs the settlement the least work: best someone close who stands idle or needs a talk too. The lower his Social Motivation, the further he walks and the more readily he pulls someone who needs no talk away from work. Before that, once Social Motivation drops below {{need.passingChatPct}}%, he chats between tasks with a neighbour who stands idle or wants a talk too: one short exchange, a few steps from his work at most.',
         },
         {
-          p: 'A soldier with Food or Provisions in his bag eats them where he stands before he walks anywhere for a meal: [[article:draughts|Potions and Amulets]].',
+          p: 'A soldier with Food in his bag, in Provisions too, eats it where he stands before he walks anywhere for a meal. The exception is a [[good:candy|Cake]] close by: [[article:draughts|Potions and Amulets]].',
         },
       ],
       see: [
@@ -420,7 +420,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:relief|Refreshed]]',
                 'Energy and Stamina drop {{draught.meadReliefPct}}% more slowly.',
-                '[[good:mead|Mead]] or [[good:provisions|Provisions]]',
+                '[[good:mead|Mead]]',
               ],
               [
                 '[[state:merry|Merry]]',
@@ -777,7 +777,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             "The Assistant doesn't equip women, children or [[article:heroes|heroes]]. A tower crew gets only [[good:mead|Mead]] and [[good:spice|Spices]] from it.",
             "The Assistant doesn't hand out stock below the [[article:hauling|storage minimum]].",
-            "With Food on, a soldier without it takes [[good:food_simple|Food]] from a store before he fetches Mead or Spices, so the two turn at once into [[good:provisions|Provisions]] in his bag. A soldier with Provisions or a Wanderer's Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food.",
+            "With Food you choose how many pieces a soldier carries: 0, 1 or 2. One who has fewer takes [[good:food_simple|Food]] from a store before he fetches Mead or Spices, and later replaces what he ate. A soldier with a Wanderer's Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food.",
             'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',
             'A settler has {{amulet.slots}} slots for potions and amulets: [[article:draughts|Potions and Amulets]].',
             "The Assistant hands [[good:potion_berserker|Berserker's Brew]], the [[good:potion_agility|Agility Potion]], [[good:greek_fire|Greek Fire]], [[good:poison|Poison]], [[good:javelin|Javelins]] and [[good:throwing_axe|Throwing axes]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
@@ -861,11 +861,11 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'A soldier can carry Food in his bag, one piece per slot. He fetches it from a store like Mead: order it in his panel or switch on Food in the [[article:assistant|Assistant]]. When his Energy drops to {{need.drivePct}}% he stops and eats it where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
-            "A piece of Food and a Mead or [[good:spice|Spices]] in a soldier's bag turn at once into [[good:provisions|Provisions]], which take one slot. A soldier holding one of the two takes the other even with a full bag: the Provisions form in the slot of the first. Opened Mead or opened Spices make Provisions too, but of their {{draught.provisionsUses}} portions they keep only the share of sips or pinches left, rounded up.",
-            'Provisions hold {{draught.provisionsUses}} portions. A portion gives +{{draught.provisionsEnergyPct}}% Energy and +{{draught.provisionsStaminaPct}}% Stamina and slows their drop like a sip of Mead. A soldier eats one when Energy or Stamina drops to {{draught.provisionsEatPct}}%, so the whole portion fits, and no earlier sip or portion still works, or whenever either drops to {{need.drivePct}}%. Above that he keeps them whole and drinks any other Mead he carries.',
-            'Only soldiers carry Food and Provisions. A soldier who takes another profession puts unopened Food on the ground.',
-            'Provisions never go into a store or onto the ground. When a soldier puts them down, takes another profession or dies, unopened Provisions stay on the ground as Food, whatever they formed from, and opened ones are lost.',
+            'A soldier can carry Food in his bag. He fetches it from a store like Mead: order it in his panel or choose the number of pieces at Food in the [[article:assistant|Assistant]]. When his Energy drops to {{need.drivePct}}% he stops and eats a piece where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
+            'Two pieces of Food, or Food with Mead or [[good:spice|Spices]], become [[good:provisions|Provisions]], which take one slot. They hold {{draught.provisionsMeals}} pieces of Food, one Mead and one Spices. A soldier carries one Provisions at most; what does not fit takes ordinary slots.',
+            'Each thing in the Provisions works and is used up by itself, just as it does when carried loose. A soldier replaces what ran out even with a full bag. The Provisions are gone only when nothing is left in them.',
+            'A hungry soldier spares the Food in his bag when a [[good:candy|Cake]] lies no more than {{draught.cakeWalk}} hexes away: he goes to eat it and keeps the Food for the march. A tower garrison and a soldier with an enemy near eat from the bag.',
+            'Only soldiers carry Food and Provisions. When a soldier puts Provisions down, takes another profession or dies, each thing in them lies on the ground by itself. Opened ones stay opened, and nearly empty ones are lost.',
           ],
         },
         {

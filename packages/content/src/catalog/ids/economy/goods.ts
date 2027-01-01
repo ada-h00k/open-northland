@@ -116,7 +116,7 @@ const HEALING_POTION_USES = 4;
 const TICKS_PER_MINUTE = 60 * 12;
 /** Mead's sips. Our balance, departing from the original's two of a small bottle. */
 const MEAD_SIPS = 4;
-/** What a sip of mead or a portion of provisions starts: hunger and fatigue falling this many percent slower
+/** What a sip of mead starts: hunger and fatigue falling this many percent slower
  *  for this many minutes. Our balance, departing from the original's half of each bar restored. Measured
  *  headless on farmers never short of it, 4 seeds of 4 game hours: a bottle lasts 32 to 35 minutes and
  *  spares about 12500 Energy and 9200 Stamina of a bar's 10000, and they eat and sleep 35% to 40% less
@@ -128,10 +128,8 @@ const MEAD_DRAIN_RELIEF = { pct: MEAD_RELIEF_PCT, ticks: MEAD_RELIEF_MINUTES * T
  *  units the eat clip pays (`atomicanimations.ini`). */
 const CARRIED_FOOD_RESTORE_PCT = 40;
 const CARRIED_FOOD_USES = 1;
-/** Provisions hold two portions, each a carried meal that also rests and a sip of mead; formed with opened
- *  mead or spices, they keep the share of the part left, rounded up. Our balance. */
-const PROVISIONS_USES = 2;
-const PROVISIONS_RESTORE_PCT = 40;
+/** Meals of food one bundle of provisions packs beside its spices and its mead. Our balance. */
+const PROVISIONS_MEALS = 2;
 /** Pinches of a unit of spices, and the percent of each bar one adds to the meal it seasons on top of the
  *  meal's own. Our balance: a unit gives about a fifth less than a bottle of mead, and a drying house,
  *  needing no water, makes about a quarter more units than a brewery. */
@@ -369,17 +367,15 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     id: 'provisions',
     category: 'misc',
     wears: true,
-    uses: PROVISIONS_USES,
-    restorePct: { hunger: PROVISIONS_RESTORE_PCT, fatigue: PROVISIONS_RESTORE_PCT },
-    needDrainRelief: MEAD_DRAIN_RELIEF,
-    stopsToDrink: true,
     soldierOnly: true,
-    formedFrom: [
-      ['food_simple', 'mead'],
-      ['food_simple', 'spice'],
-    ],
-    setsDownAs: 'food_simple',
-    formsFromOpened: true,
+    bundle: {
+      base: 'food_simple',
+      holds: [
+        { good: 'food_simple', units: PROVISIONS_MEALS },
+        { good: 'spice', units: 1 },
+        { good: 'mead', units: 1 },
+      ],
+    },
   },
   {
     typeId: GOOD_POTION_FOOD_SMALL,

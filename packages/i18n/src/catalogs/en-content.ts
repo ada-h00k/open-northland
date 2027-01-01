@@ -142,7 +142,7 @@ export const enContent = {
   /** The Knowledge description of each good the pack's help text does not cover, by good slug. */
   goodHelp: {
     provisions:
-      "They form in a soldier's bag once it holds food and Mead or Spices. One portion feeds him, restores his strength and slows hunger and fatigue, so he returns to the settlement less often. No store takes them.",
+      "A soldier's food, Mead and Spices packed into one slot. They hold two pieces of food, one Mead and one Spices, and each of these is used up by itself. A soldier carries one Provisions at most. No store takes them.",
     amulet_wanderer:
       'Whoever wears it grows neither hungry nor tired, at work and on the road too. The Coiner makes it in the Mint. It never wears out.',
     poison:
@@ -1075,12 +1075,12 @@ export const enContent = {
     'soldier-provisions': {
       title: "A soldier's food",
       summary:
-        "With the Assistant's Food and Mead switches on, three soldiers fetch food first, bread from the bakery, and then mead from the headquarters. The two become provisions in each bag. Their Energy drops below the mead level, but a whole portion would not fit yet, so they keep the provisions whole. A hungry fourth soldier eats a portion as soon as his provisions form. Two rested soldiers with opened mead fetch food alone: mead with one sip drunk makes whole provisions, mead with two makes provisions of one portion. The last one walks east with food in his bag and eats it on the road when his Energy runs low.",
+        'The Assistant is set to 2 pieces of Food, with Mead switched on. Three soldiers fetch two loaves each from the bakery and mead from the headquarters, and it all fits in one slot as provisions. A fourth has one piece of food and opened mead: he fetches the second piece, and the mead stays opened. A hungry fifth soldier walks to the headquarters for a cake and leaves his provisions alone. The last one marches east, far from any cake: when he gets hungry he eats one piece of food on the road, with a pinch of spices.',
     },
     'provisions-set-down': {
       title: 'Putting provisions down',
       summary:
-        "Two soldiers carry provisions, one whole and one with a portion eaten. Both take them off: the whole provisions turn into food at the soldier's feet, and the part-eaten ones are lost.",
+        'Two soldiers put their provisions down. Beside the first lie two pieces of food, a mead and spices, each by itself. Beside the second lie a piece of food and an opened mead, which stays opened.',
     },
     'scout-claim': {
       title: 'A scout claims an animal',

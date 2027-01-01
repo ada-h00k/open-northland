@@ -178,12 +178,7 @@ export const deKnowledge = {
       trade: 'Beruf',
       experience: 'Erfahrung',
       noExperience: 'Nicht nötig',
-      formed: 'Entsteht im Gepäck eines Soldaten aus je einer Einheit:',
-      formedOpened: {
-        one: 'Ist eine davon angebrochen, hat er von {count} Portion denselben Anteil, der ihr an Nutzungen bleibt, aufgerundet.',
-        few: 'Ist eine davon angebrochen, hat er von {count} Portionen denselben Anteil, der ihr an Nutzungen bleibt, aufgerundet.',
-        many: 'Ist eine davon angebrochen, hat er von {count} Portionen denselben Anteil, der ihr an Nutzungen bleibt, aufgerundet.',
-      },
+      packed: 'Ein Soldat packt höchstens hinein:',
       uses: 'Wofür man sie braucht',
       ingredient: 'Zutat für:',
       material: 'Baustoff für:',

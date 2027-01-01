@@ -596,7 +596,7 @@ export const chsGame = {
         title: '治疗中',
         text: '治疗药膏每秒恢复 {hp} 点生命值。',
       },
-      relief: { title: '精神振奋', text: '喝过蜂蜜酒或吃过干粮后，体力和耐力下降减慢 {pct}%。' },
+      relief: { title: '精神振奋', text: '喝过蜂蜜酒后，体力和耐力下降减慢 {pct}%。' },
       merry: {
         title: '愉快',
         text: '喝过啤酒后，社交不会下降。',
@@ -762,7 +762,9 @@ export const chsGame = {
         few: '剩{left}/{count}次投掷',
         many: '剩{left}/{count}次投掷',
       },
-      takeOffLeaves: '放下后变为：{good}。',
+      packed: '{good}：{left}',
+      packedNone: '无',
+      takeOffUnpacks: '放下后会拆开：每样东西分别留在地上。',
       carrying: '携带',
       towards: '前往{place}',
       tracking: '正在追踪猎物：{pct}%',
@@ -1740,7 +1742,15 @@ export const chsGame = {
       workTip: '协助分配工作。',
       supplies: '补给',
       suppliesTip:
-        '食物、蜂蜜酒、药水和羊皮纸。每人每种一份；已有小瓶药水的人不会被派去领大瓶。食物只发给士兵，它和蜂蜜酒会在士兵的行囊里合成干粮。',
+        '食物、蜂蜜酒、药水和羊皮纸。每人每种一份，食物最多两份；已有小瓶药水的人不会被派去领大瓶。食物只发给士兵。它和蜂蜜酒、香料一起作为干粮，在士兵的行囊里只占一个栏位。',
+      units: {
+        label: '每名士兵的份数',
+        tips: {
+          0: '士兵不领食物。',
+          1: '每名士兵携带一份食物。',
+          2: '每名士兵携带两份食物。两份合成干粮，只占一个栏位。',
+        },
+      },
       charms: '护符',
       charmsTip: '每人每种一个。护符永不消耗。',
       shortage: {
@@ -1820,7 +1830,7 @@ export const chsGame = {
         giveWoodenTools: { label: '木质工具', tip: '从事职业工作的人获得木质工具。' },
         giveFood: {
           label: '食物',
-          tip: '每个没有食物的士兵都会先去仓库领取食物，再去领蜂蜜酒。食物和蜂蜜酒会在他的行囊里合成干粮。平民和工人领不到食物。',
+          tip: '食物少于此处所选份数的士兵会先去仓库领取食物，再去领蜂蜜酒。两份食物，或食物加上蜂蜜酒或香料，就是干粮，只占一个栏位。平民和工人领不到食物。',
         },
         giveMead: { label: '蜂蜜酒', tip: '每个没有蜂蜜酒的成年男人都会去仓库领取。' },
         giveBeer: {
@@ -2141,11 +2151,10 @@ export const chsGame = {
       saverDetail: '食物消耗减少 {percent}。每份节省 {each} 份食物。',
       saverIdle: '所选时段内未使用。每份节省 {each} 份食物。',
       saversTip: '这些货物让食物少消耗了多少。估算：把它们提供或省下的体力折算成平均一餐。此处不计耐力。',
-      saversEmpty: '还没有人用过蜂蜜酒、香料或干粮。',
+      saversEmpty: '还没有人用过蜂蜜酒或香料。',
       saverTips: {
         relief: '喝一口，几分钟内体力下降得更慢。',
         meal: '一撮香料为一餐增加体力。',
-        formed: '比单纯的食物提供更多体力，并减缓体力下降。只计算超出其所含食物的部分。',
       },
       columns: {
         kind: '种类',
@@ -2177,7 +2186,7 @@ export const chsGame = {
         men: '不参战男子的进食。',
         women: '女子的进食。',
         fighters: '士兵从仓库、塔楼和船上取食。',
-        bags: '士兵从装备中用掉的食物和干粮。一份干粮算作一份食物。',
+        bags: '士兵从装备中吃掉的食物，包括干粮里的。',
         births: '夫妻为生育孩子花费的食物。',
         crafting: '在工坊中用作原料的食物。',
         tribute: '作为贡品交出的食物。',

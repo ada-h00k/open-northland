@@ -264,7 +264,7 @@ describe('barracksPriorityOrders - the barracks fetches the army gear', () => {
   });
 });
 
-/** What forms in the bag, and the draughts nobody brews any more: never granted. */
+/** What is packed in the bag, and the draughts nobody brews any more: never granted. */
 const UNGRANTED = [
   'provisions',
   'potion_food_small',

@@ -3,6 +3,7 @@ import {
   AnimalForm,
   type AssistantGrantGroup,
   AssistantGrants,
+  AssistantPairGrants,
   AssistantRecruit,
   assistantExperienceLimit,
   assistantUpgradesTools,
@@ -14,11 +15,14 @@ import {
   EquipOrder,
   equipSlotValue,
   ownerOf,
+  PAIR_GRANT_UNITS,
   PickupClaim,
   Position,
+  playerGoodList,
   Rider,
   Settler,
   SiteAssignment,
+  unitsCarried,
 } from '../../../components/index.js';
 import { CIVILIST_JOB } from '../../../core/content-index/jobs.js';
 import { contentIndex } from '../../../core/content-index.js';
@@ -34,7 +38,7 @@ import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
 import { isMeleeDraught } from '../../equipment/battle-draught.js';
 import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
-import { formingPlaceIn, isWornAtMost } from '../../equipment/index.js';
+import { isWornAtMost, packingPlaceIn } from '../../equipment/index.js';
 import { isMeleeFighter } from '../../equipment/melee-fighter.js';
 import { hasWeaponLine } from '../../equipment/weapon-line.js';
 import { isTravelling } from '../../movement/nav-state.js';
@@ -72,8 +76,7 @@ import type { PlannerPass } from './pass.js';
 // the original's grant switches (shoes, wooden tools, iron tools and mead for civilians; shoes and mead for
 // soldiers) sends at most six random takers every thirty seconds, whatever their stance, and passes over a
 // man it sent for that good in the last three minutes. Potions, amulets and a soldier's food are this
-// project's additions; his food and mead form provisions in his bag, which the provisions then stand in for,
-// and a place holding one of the two is a place for the other.
+// project's additions, as is handing one man two units of the food he packs as provisions.
 // Departure: this pass visits every settler on a short stride and brakes on the stock alone, so every unit
 // in store has at most one fetcher after it and a village is dressed in one round of errands.
 // Project addition: with the player's upgrade switch on, a worker whose tool is weaker than a granted one
@@ -156,10 +159,11 @@ interface GrantSpec {
   readonly category: EquipCategory;
   /** The tool rank ({@link toolRankOf}) a held tool must stay below to be upgraded to this good. */
   readonly toolRank: number;
-  /** The misc goods whose presence in a row already satisfies the grant besides the good itself: the
-   *  drinks that do all it does, so a man with a small healing potion is not sent for the big one nor one
-   *  with provisions for food or mead, and for a drink that only eases hunger and fatigue a good that holds
-   *  those bars still. */
+  /** The units of a misc good a man is handed: two of one his player grants in pairs, else one. */
+  readonly units: number;
+  /** The misc goods whose presence in a row already satisfies the grant besides the good itself: the drinks
+   *  that do all it does, so a man with a small healing potion is not sent for the big one, and for a drink
+   *  that only eases hunger and fatigue a good that holds those bars still. */
   readonly equivalents?: ReadonlySet<number>;
   /** Whether a tower's garrison is sent for it: mead, the draught that only slows hunger and fatigue, and
    *  spices, which season the meals it eats there. A garrison eats from its tower, so it comes down for no
@@ -488,8 +492,10 @@ function holdsSoloSite(world: World, e: Entity): boolean {
  *  then by rated uses (the big potion before the small one), then ascending good id (boots carry neither
  *  and sort by id). A granted id whose content lost its `equip` class is dropped. */
 function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number, readonly GrantSpec[]> {
-  const membership = world.componentGeneration(AssistantGrants);
-  const values = world.componentValueGeneration(AssistantGrants);
+  const membership =
+    world.componentGeneration(AssistantGrants) + world.componentGeneration(AssistantPairGrants);
+  const values =
+    world.componentValueGeneration(AssistantGrants) + world.componentValueGeneration(AssistantPairGrants);
   const held = grantSpecMemo.get(world);
   if (
     held !== undefined &&
@@ -504,6 +510,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
   for (const e of world.canonicalQuery(AssistantGrants)) {
     const { player, goods: granted } = world.get(e, AssistantGrants);
     if (byPlayer.has(player)) continue; // lowest-id carrier wins (the rules-singleton convention)
+    const pairs = playerGoodList(world, AssistantPairGrants, player);
     const specs: (GrantSpec & { readonly uses: number })[] = [];
     for (const goodType of granted) {
       const equip = goods.get(goodType)?.equip;
@@ -513,6 +520,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
         goodType,
         sources: sourceFormsOf(ctx.content, goodType),
         category: equip.category,
+        units: pairs.includes(goodType) ? PAIR_GRANT_UNITS : 1,
         ...(equivalents === null ? {} : { equivalents }),
         toolRank: toolRankOf(equip),
         leavesPost:
@@ -540,8 +548,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
   return byPlayer;
 }
 
-/** A good kept to soldiers before the rest: a soldier's food is in his bag before the mead it forms
- *  provisions with arrives, so the two form before he drinks a sip. */
+/** A good kept to soldiers before the rest: a soldier's food is in his bag before his mead. */
 function soldierFirst(a: GrantSpec, b: GrantSpec): number {
   return (b.soldierOnly ? 1 : 0) - (a.soldierOnly ? 1 : 0);
 }
@@ -564,7 +571,7 @@ const grantSpecMemo = new WeakMap<
   }
 >();
 
-/** The effects of a drink (a misc good that wears: mead, a potion, provisions, spices), as the keys of its
+/** The effects of a drink (a misc good that wears: mead, a potion, food, spices), as the keys of its
  *  `restorePct`, its drain relief and its meal bonus, or null for any other wearable. */
 function drinkEffects(equip: EquipClass): ReadonlySet<string> | null {
   if (equip.category !== 'misc' || !equip.wears) return null;
@@ -578,9 +585,8 @@ function drinkEffects(equip: EquipClass): ReadonlySet<string> | null {
 const BODY_NEED_EFFECTS: ReadonlySet<string> = new Set(['drainRelief', 'fatigue', 'hunger', 'mealBonus']);
 
 /** The other goods that meet the want `equip`'s drink meets: a drink doing all it does (the small and big
- *  potion of one kind, provisions for mead), a good formed from it (provisions for mead and spices), and
- *  for mead, spices or a food or stamina draught the goods holding those bars still. Null when `equip` is
- *  no drink or nothing else meets its want. */
+ *  potion of one kind), and for mead, spices or a food or stamina draught the goods holding those bars still.
+ *  Null when `equip` is no drink or nothing else meets its want. */
 export function drinkEquivalents(
   content: ContentSet,
   goodType: number,
@@ -590,23 +596,21 @@ export function drinkEquivalents(
   if (effects === null) return null;
   const wanted = [...effects];
   const servesBodyOnly = wanted.every((key) => BODY_NEED_EFFECTS.has(key));
-  const id = contentIndex(content).goods.get(goodType)?.id;
   const same = new Set<number>();
   for (const good of content.goods) {
     if (good.typeId === goodType || good.equip === undefined) continue;
     const other = drinkEffects(good.equip);
     const doesAll = other !== null && wanted.every((key) => other.has(key));
-    const formed = good.equip.formedFrom?.some((pair) => id !== undefined && pair.includes(id)) === true;
-    if (doesAll || formed || (servesBodyOnly && good.equip.holdsBodyNeeds === true)) same.add(good.typeId);
+    if (doesAll || (servesBodyOnly && good.equip.holdsBodyNeeds === true)) same.add(good.typeId);
   }
   return same.size === 0 ? null : same;
 }
 
 /**
  * The slot a grant of `spec` would fill, or null when the settler is already covered: a named group
- * takes slot 0 when empty, a misc grant the first empty row, else the row of a held part it forms a good
- * with ({@link formingPlaceIn}), unless some row already holds the same good or one of its equivalents,
- * so a mead grant is one bottle each. Empty slots only: a tool upgrade is {@link grantSlotFor}'s.
+ * takes slot 0 when empty, a misc grant the first empty row, else the row it is packed in
+ * ({@link packingPlaceIn}), unless the bag already carries the spec's units of the good or one of its
+ * equivalents, so a mead grant is one bottle each. Empty slots only: a tool upgrade is {@link grantSlotFor}'s.
  */
 function freeSlotFor(
   content: ContentSet,
@@ -618,19 +622,16 @@ function freeSlotFor(
     return eq === undefined || equipSlotValue(eq, spec.category, 0) === null ? 0 : null;
   }
   if (eq === undefined) return 0;
+  if (unitsCarried(eq.misc, spec.goodType) >= spec.units) return null;
   let free: number | null = null;
   for (let i = 0; i < eq.misc.length; i++) {
     const held = eq.misc[i];
-    if (held === null) {
-      free ??= i;
-      continue;
-    }
-    if (held === undefined) continue;
-    if (held.goodType === spec.goodType || spec.equivalents?.has(held.goodType) === true) return null;
+    if (held == null) free ??= i;
+    else if (spec.equivalents?.has(held.goodType) === true) return null; // no bundle holds one
   }
   if (free !== null) return free;
-  const forming = formingPlaceIn(content, eq.misc, spec.goodType, soldier);
-  return forming < 0 ? null : forming;
+  const packs = packingPlaceIn(content, eq.misc, spec.goodType, soldier);
+  return packs < 0 ? null : packs;
 }
 
 /** The slot `spec` fills for a settler wearing `eq`, or null when it is not his: a tool for a `toolless`

@@ -15,6 +15,7 @@ import type { SystemContext } from '../../context.js';
 import { stockedMealGood } from '../../family/food-sources.js';
 import { builtHomeType, HOME_ERRAND_RANGE_NODES, homeUsedBy, isHome } from '../../family/households.js';
 import { routeRegions } from '../../footprint/index.js';
+import { isCandyMeal } from '../../readviews/food.js';
 import { goodsSearchLimitAt } from '../../signposts/reach.js';
 import { hexNodeDistance } from '../../spatial/metric.js';
 import type { RankFrom } from '../../spatial/walk-rank.js';
@@ -78,6 +79,11 @@ export function homeErrandDoor(
  */
 export const BUSH_AT_HAND_NODES = 10;
 
+/** How far in map points, in a straight line, a soldier with food in his bag goes for a cake, so the bag is
+ *  kept for the march without sending him across a large town. Owner's rule; approximation: the original's
+ *  goods search radius, with no signpost leg. */
+export const CANDY_INSTEAD_OF_BAG_NODES = GOODS_SEARCH_RANGE_NODES;
+
 /** The nodes strictly inside `range` map points of `here`: the original's search ranges as a plain disc,
  *  with no terrain flood. Hex distance never exceeds Manhattan distance, so the disc widened by the asked
  *  radius bounds `mayAllowNear`. */
@@ -103,6 +109,65 @@ export type MealTarget = (
   | { readonly kind: 'store'; readonly store: Entity; readonly goodType: number; readonly atHome: boolean }
   | { readonly kind: 'bush'; readonly bush: Entity }
 ) & { readonly cell: NodeId };
+
+/** Whether a walk from `here` cannot end at a node. */
+function blockedFrom(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  here: NodeId,
+): (cell: NodeId) => boolean {
+  const component = terrain.componentOf(here);
+  const regions = routeRegions(world, ctx, terrain);
+  return (cell) =>
+    terrain.componentOf(cell) !== component || !regions.standable(cell) || regions.unroutable(here, cell);
+}
+
+/** The meal `source` serves an eater of `owner` away from home; null for a home, a store with no unclaimed
+ *  food and a pile under an enemy tower. */
+function stockedMealAt(
+  world: World,
+  ctx: SystemContext,
+  supply: SupplyTally,
+  owner: number | undefined,
+  source: Entity,
+): { readonly payload: Extract<Meal, { kind: 'store' }> } | null {
+  if (isHome(world, ctx, source)) return null;
+  const goodType = storedFoodGood(world, ctx, source, supply);
+  if (goodType === null) return null;
+  if (pileUnderEnemyTowers(world, ctx, owner, source)) return null;
+  return { payload: { kind: 'store', goodType, atHome: false } };
+}
+
+/** The nearest cake of the eater's side it may walk to inside {@link CANDY_INSTEAD_OF_BAG_NODES} and its
+ *  walking area, ranked and gated as {@link chooseMeal} does; null when none lies there. */
+export function nearestCandyMeal(
+  targets: TargetCandidates,
+  world: World,
+  ctx: SystemContext,
+  supply: SupplyTally,
+  terrain: TerrainGraph,
+  here: NodeId,
+  rank: RankFrom,
+  eater: Entity,
+  gate?: SpatialGate,
+): MealTarget | null {
+  const memo = unreachableGoals(world, ctx, eater);
+  const blocked = blockedFrom(world, ctx, terrain, here);
+  const owner = ownerOf(world, eater);
+  const winner = targets.mealCells.nearest(
+    here,
+    rank,
+    (source: Entity) => {
+      const meal = stockedMealAt(world, ctx, supply, owner, source);
+      return meal !== null && isCandyMeal(ctx.content, meal.payload.goodType) ? meal : null;
+    },
+    intersectReach(gate, hexDisc(terrain, here, CANDY_INSTEAD_OF_BAG_NODES)),
+    (cell) => blocked(cell) || isUnreachableGoal(memo, cell),
+    usableStoreFor(world, owner),
+  );
+  return winner === null ? null : { ...winner.payload, store: winner.entity, cell: winner.cell };
+}
 
 /**
  * The meal a hungry settler heads for, in the order the original serves the need, or null when nothing
@@ -146,10 +211,7 @@ export function chooseMeal(
   gate?: SpatialGate,
 ): MealTarget | null {
   const memo = unreachableGoals(world, ctx, eater);
-  const component = terrain.componentOf(here);
-  const regions = routeRegions(world, ctx, terrain);
-  const blocked = (cell: NodeId): boolean =>
-    terrain.componentOf(cell) !== component || !regions.standable(cell) || regions.unroutable(here, cell);
+  const blocked = blockedFrom(world, ctx, terrain, here);
   const avoid = (cell: NodeId): boolean => blocked(cell) || isUnreachableGoal(memo, cell);
   const home = homeUsedBy(world, ctx, eater);
   /** The unclaimed edible the eater's own built larder serves, or null. */
@@ -170,13 +232,8 @@ export function chooseMeal(
   }
 
   const owner = ownerOf(world, eater);
-  const stocked = (source: Entity): Qualified<Meal> | null => {
-    if (isHome(world, ctx, source)) return null;
-    const goodType = storedFoodGood(world, ctx, source, supply);
-    if (goodType === null) return null;
-    if (pileUnderEnemyTowers(world, ctx, owner, source)) return null;
-    return { payload: { kind: 'store', goodType, atHome: false } };
-  };
+  const stocked = (source: Entity): Qualified<Meal> | null =>
+    stockedMealAt(world, ctx, supply, owner, source);
   const ripe = (source: Entity): Qualified<Meal> | null =>
     world.tryGet(source, BerryBush)?.stage === 'ripe' && !bushClaimed(world, source) ? RIPE_BUSH : null;
   const anyMeal = (source: Entity): Qualified<Meal> | null =>

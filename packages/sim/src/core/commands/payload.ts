@@ -463,7 +463,10 @@ const COMMAND_PAYLOAD: { readonly [K in Command['kind']]: PayloadSpec<Extract<Co
       infinite: 'boolean',
     },
   },
-  setAssistantGrant: { required: { player: 'integer', goodType: 'integer', enabled: 'boolean' } },
+  setAssistantGrant: {
+    required: { player: 'integer', goodType: 'integer', enabled: 'boolean' },
+    optional: { units: 'integer' },
+  },
   setAssistantGrantAudience: {
     required: {
       player: 'integer',

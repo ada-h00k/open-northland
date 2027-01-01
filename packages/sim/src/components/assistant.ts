@@ -50,6 +50,16 @@ export const AssistantGrants = defineComponent<{
   goods: readonly number[];
 }>('AssistantGrants', 'players');
 
+/**
+ * The goods of {@link AssistantGrants} a man is handed {@link PAIR_GRANT_UNITS} of instead of one: a
+ * soldier's food, which his provisions pack two of. The carrier lives while its list is non-empty, and a
+ * revoked grant leaves it. Our rule.
+ */
+export const AssistantPairGrants = defineComponent<GoodListData>('AssistantPairGrants', 'players');
+
+/** The units of a pair grant one man carries. */
+export const PAIR_GRANT_UNITS = 2;
+
 /** The groups of men a carried (`misc`) grant can go to, one switch each: the men without a trade, the
  *  men with one, and the fighters. */
 export const ASSISTANT_GRANT_GROUPS = ['civilians', 'workers', 'soldiers'] as const;
@@ -80,7 +90,7 @@ export const AssistantWithheldFromSoldiers = defineComponent<GoodListData>(
   'players',
 );
 
-/** A per-player good list carrier: {@link AssistantGrants}, its audience limits and
+/** A per-player good list carrier: {@link AssistantGrants}, its pairs, its audience limits and
  *  {@link AssistantWeaponVetoes}. */
 export type PlayerGoodList = Component<GoodListData>;
 
@@ -113,6 +123,11 @@ export function playerGoodList(world: World, list: PlayerGoodList, player: numbe
 /** The good types granted to `player`'s settlers, ascending; empty when nothing is granted. */
 export function assistantGrantedGoods(world: World, player: number): readonly number[] {
   return playerGoodList(world, AssistantGrants, player);
+}
+
+/** The good types `player`'s assistant hands a man {@link PAIR_GRANT_UNITS} of, ascending; empty by default. */
+export function assistantPairGrants(world: World, player: number): readonly number[] {
+  return playerGoodList(world, AssistantPairGrants, player);
 }
 
 /** The good types `player`'s assistant withholds from `group`, ascending; empty by default. */
@@ -471,6 +486,7 @@ export function assistantPractisesTrades(world: World, player: number): boolean 
 /** Every per-player carrier the assistant views read: its lists, orders, counters and switches. */
 const ASSISTANT_SETTING_COMPONENTS: readonly Component<unknown>[] = [
   AssistantGrants,
+  AssistantPairGrants,
   AssistantWithheldFromCivilians,
   AssistantWithheldFromWorkers,
   AssistantWithheldFromSoldiers,

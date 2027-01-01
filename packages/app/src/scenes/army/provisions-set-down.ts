@@ -1,35 +1,44 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
-import { components, type Entity, fx, nodeOfPosition, type Simulation } from '@open-northland/sim';
+import { components, type Entity, fx, type Simulation } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, spawnSandboxSettlerDirect } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
+import { type PackedUnit, provisionsOf } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * Provisions never leave a bag whole. Two soldiers carry provisions, one whole and one with a portion
- * eaten, and both are ordered to take them off: the whole provisions lie as food alone at the soldier's
- * feet, and the part-eaten ones are lost.
+ * Provisions come apart when they are put down. One soldier sets down whole provisions: two pieces of food,
+ * mead and spices lie by themselves at his feet. Another sets down a piece of food with opened mead, which
+ * keeps its wear on the ground.
  */
 
 const MAP_W = 16;
 const MAP_H = 10;
 const WHOLE_AT = { x: 5, y: 3 } as const;
-const EATEN_AT = { x: 9, y: 6 } as const;
-/** Provisions with one portion of two eaten. */
-const HALF_EATEN_PCT = 50;
+const OPENED_AT = { x: 9, y: 6 } as const;
+const HALF_DRUNK_PCT = 50;
 const RUN_TICKS = 240;
 const INITIAL_ZOOM = 1.2;
+/** What the two soldiers put down between them. */
+const SET_DOWN: readonly (readonly [slug: string, units: number])[] = [
+  ['food_simple', 3],
+  ['mead', 2],
+  ['spice', 1],
+];
 
-const { Equipment, Position, Settler, Stockpile } = components;
+const { Equipment, OpenedStock, Position, Settler, Stockpile, writeEquipSlot } = components;
 
 function build(sim: Simulation): void {
-  const carrying = (at: { readonly x: number; readonly y: number }, degreeOfUsePct: number): Entity =>
-    spawnSandboxSettlerDirect(sim, ARMED.shortSword, at.x, at.y, HUMAN_PLAYER, {
-      equipment: { misc: [{ goodType: goodBySlug(sim, 'provisions'), degreeOfUsePct }, null, null, null] },
-    });
-  for (const entity of [carrying(WHOLE_AT, 0), carrying(EATEN_AT, HALF_EATEN_PCT)]) {
-    sim.enqueueSetup({ kind: 'unequipGood', entity, group: 'misc', slot: 0 });
-  }
+  const carrying = (at: { readonly x: number; readonly y: number }, units: readonly PackedUnit[]): Entity => {
+    const e = spawnSandboxSettlerDirect(sim, ARMED.shortSword, at.x, at.y, HUMAN_PLAYER);
+    writeEquipSlot(sim.world, e, 'misc', 0, provisionsOf(sim, units));
+    return e;
+  };
+  const soldiers = [
+    carrying(WHOLE_AT, [['food_simple'], ['food_simple'], ['spice'], ['mead']]),
+    carrying(OPENED_AT, [['food_simple'], ['mead', HALF_DRUNK_PCT]]),
+  ];
+  for (const entity of soldiers) sim.enqueueSetup({ kind: 'unequipGood', entity, group: 'misc', slot: 0 });
 }
 
 /** The soldier standing at cell (x, y). */
@@ -49,22 +58,15 @@ function bagOf(sim: Simulation, e: Entity | undefined): number[] {
   );
 }
 
-/** Every ground pile, as the node it lies on and its goods. */
-function piles(sim: Simulation): { node: string; goods: [number, number][] }[] {
-  return [...sim.world.query(Stockpile, Position)].map((pile) => {
-    const p = sim.world.get(pile, Position);
-    const node = nodeOfPosition(p.x, p.y);
-    return { node: `${node.hx},${node.hy}`, goods: [...sim.world.get(pile, Stockpile).amounts] };
-  });
-}
-
-/** The node the soldier at cell (x, y) stands on, as {@link piles} names it. */
-function nodeOf(sim: Simulation, at: { readonly x: number; readonly y: number }): string | undefined {
-  const e = soldierAt(sim, at);
-  if (e === undefined) return undefined;
-  const p = sim.world.get(e, Position);
-  const node = nodeOfPosition(p.x, p.y);
-  return `${node.hx},${node.hy}`;
+/** The units of each good on the ground. */
+function onGround(sim: Simulation): Map<number, number> {
+  const units = new Map<number, number>();
+  for (const pile of sim.world.query(Stockpile)) {
+    for (const [good, amount] of sim.world.get(pile, Stockpile).amounts) {
+      units.set(good, (units.get(good) ?? 0) + amount);
+    }
+  }
+  return units;
 }
 
 export const provisionsSetDownScene: SceneDefinition = {
@@ -77,28 +79,29 @@ export const provisionsSetDownScene: SceneDefinition = {
   checks: [
     {
       label: 'both soldiers took their provisions off',
+      predicate: (sim) =>
+        [WHOLE_AT, OPENED_AT].every((at) => {
+          const soldier = soldierAt(sim, at);
+          return soldier !== undefined && bagOf(sim, soldier).length === 0;
+        }),
+    },
+    {
+      label: 'every piece of food, mead and spices lies on the ground by itself',
       predicate: (sim) => {
-        const whole = soldierAt(sim, WHOLE_AT);
-        const eaten = soldierAt(sim, EATEN_AT);
+        const ground = onGround(sim);
         return (
-          whole !== undefined &&
-          eaten !== undefined &&
-          bagOf(sim, whole).length + bagOf(sim, eaten).length === 0
+          ground.size === SET_DOWN.length &&
+          SET_DOWN.every(([slug, units]) => ground.get(goodBySlug(sim, slug)) === units)
         );
       },
     },
     {
-      label: 'the whole provisions lie as food alone at the feet, the part-eaten ones are lost',
+      label: 'the opened mead stays opened',
       predicate: (sim) => {
-        const [food, ...rest] = piles(sim);
-        return (
-          rest.length === 0 &&
-          food !== undefined &&
-          food.node === nodeOf(sim, WHOLE_AT) &&
-          food.goods.length === 1 &&
-          food.goods[0]?.[0] === goodBySlug(sim, 'food_simple') &&
-          food.goods[0]?.[1] === 1
-        );
+        const opened = [...sim.world.query(OpenedStock)].flatMap((e) => [
+          ...sim.world.get(e, OpenedStock).degrees.keys(),
+        ]);
+        return opened.length === 1 && opened[0] === goodBySlug(sim, 'mead');
       },
     },
   ],

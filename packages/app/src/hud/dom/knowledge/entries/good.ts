@@ -1,4 +1,4 @@
-import { countText, formatMessage, messages } from '@open-northland/i18n';
+import { formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type {
@@ -158,29 +158,28 @@ export function obtainBlock(
   const recipes = recipesOf(context.base, good.typeId);
   const sources = ownHouses(context.base, recipes, ({ building }) => building, context.tribe());
   const making = makingFacts(context, good);
-  const parts = formedFrom(context, good);
-  // An opened part forms it too, holding the share of the good's rated uses that part has left, rounded up.
-  const openedUses = good.equip?.formsFromOpened === true ? good.equip.uses : undefined;
-  if (making === null && parts.length === 0) return null;
+  const packed = packedGoods(context, good);
+  if (making === null && packed.length === 0) return null;
   return {
     node: section(
       title,
       making,
       sources.length === 0 ? null : recipeTable(context, distinctSources(context, sources)),
-      ...parts.map((pair) => paragraph(text.formed, ' ', links(pair.map((p) => goodLink(context, p))))),
-      parts.length === 0 || openedUses === undefined
-        ? null
-        : paragraph(countText(text.formedOpened, openedUses)),
+      packed.length === 0 ? null : paragraph(text.packed, ' ', links(packed)),
     ),
   };
 }
 
-/** The pairs of goods a carried good forms from in a soldier's bag (`formedFrom`), each pair whole. */
-function formedFrom(context: KnowledgeContext, good: KnowledgeGood): readonly (readonly KnowledgeGood[])[] {
-  return (good.equip?.formedFrom ?? []).flatMap((pair) => {
-    const parts = pair.flatMap((id) => context.base.goodById.get(id) ?? []);
-    return parts.length === pair.length ? [parts] : [];
-  });
+/** The goods a soldier packs into the bundle `good`, each with the units it has room for. */
+function packedGoods(context: KnowledgeContext, good: KnowledgeGood): readonly HTMLElement[] {
+  const typeOf = new Map(context.base.content.goods.map((row) => [row.id, row.typeId]));
+  return goodLinks(
+    context,
+    (good.equip?.bundle?.holds ?? []).flatMap(({ good: id, units }) => {
+      const goodType = typeOf.get(id);
+      return goodType === undefined ? [] : [{ goodType, amount: units }];
+    }),
+  );
 }
 
 /** The barracks whose coin drill `good` pays for: every barracks when it is the drill coin. */

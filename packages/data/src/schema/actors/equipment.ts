@@ -59,6 +59,21 @@ export const EquipNeedDrainRelief = z.strictObject({
 });
 export type EquipNeedDrainRelief = z.infer<typeof EquipNeedDrainRelief>;
 
+/**
+ * The carried goods a bundle packs into one place of the bag, by id, with the units of each it has room for
+ * (provisions: two of food, one of spices, one of mead). A bearer who may carry it starts one the moment he
+ * holds a unit of `base` and any second unit it has room for, and carries one at most; a further unit it has
+ * room for joins it. Each unit in it is used, wears and is set down as if it lay loose. No store keeps a
+ * bundle. Our rule.
+ */
+export const EquipBundle = z
+  .strictObject({
+    base: z.string(),
+    holds: z.array(z.strictObject({ good: z.string(), units: z.number().int().positive() })).min(1),
+  })
+  .refine((b) => b.holds.some(({ good }) => good === b.base), { message: 'a bundle holds its base good' });
+export type EquipBundle = z.infer<typeof EquipBundle>;
+
 /** A carried item's chance to multiply a landed blow's damage. Such a blow can also break the swing its
  *  victim has in flight and stun the victim. */
 export const EquipCriticalHit = z.strictObject({
@@ -194,30 +209,18 @@ export const EquipClass = z
     /** What one use restores: a sip of a potion, a portion of carried food, or an amulet's top-up of its
      *  need. */
     restorePct: EquipRestorePct.optional(),
-    /** What one use starts: a spell of slower hunger and fatigue (mead, provisions). */
+    /** What one use starts: a spell of slower hunger and fatigue (mead). */
     needDrainRelief: EquipNeedDrainRelief.optional(),
     /** The bearer stops and plays the eat clip for each use, where every other draught acts on the spot;
-     *  whatever the good restores lands as the clip ends. One with a drain relief is taken for it (mead,
-     *  provisions), one without when a bar it restores is at the drive level (carried food). Our rule,
-     *  departing from the original's clipless sip. */
+     *  whatever the good restores lands as the clip ends. One with a drain relief is taken for it (mead),
+     *  one that restores hunger when that bar is at the drive level (carried food). Our rule, departing from
+     *  the original's clipless sip. */
     stopsToDrink: z.boolean().optional(),
     /** Only a soldier carries and uses it, and a man leaving the soldier's trade sets it down (carried food,
      *  provisions). Our rule. */
     soldierOnly: z.boolean().optional(),
-    /** Pairs of carried goods, by id, each of which becomes one unit of this good the moment a bearer who may
-     *  carry it holds a unit of both (provisions, of food and mead or of food and spices); a place holding one
-     *  part takes the other. Such a good lives only in a bag: no store keeps it. Our rule. */
-    formedFrom: z
-      .array(z.tuple([z.string(), z.string()]))
-      .min(1)
-      .optional(),
-    /** The good, by id, an unused unit of a formed good becomes when set down, whatever formed it
-     *  (provisions leave their food); a part-used one is lost. Our rule. */
-    setsDownAs: z.string().optional(),
-    /** An opened part forms it too: the unit holds the share of its rated uses that the part has left of its
-     *  own, rounded up, the fewer when both are opened (provisions of a 4-sip mead with 3 sips left are whole,
-     *  with 2 or 1 they hold one portion). Without it only unused parts form. Our rule. */
-    formsFromOpened: z.boolean().optional(),
+    /** The carried goods this one packs into a single place (provisions). Our rule. */
+    bundle: EquipBundle.optional(),
     /** Percent of its damage a landed blow of the bearer deals (the strength amulet). */
     damageDealtPct: z.number().int().positive().optional(),
     /** Rolled per landed blow of the bearer, after `damageDealtPct` (the critical-hit amulet). */
@@ -260,7 +263,7 @@ export const EquipClass = z
     fullExperienceBonusPct: z.number().int().positive().optional(),
   })
   // Wear steps are ONE/uses, so a wearing item with no rated uses would never break.
-  .refine((e) => !e.wears || e.uses !== undefined, {
+  .refine((e) => !e.wears || e.uses !== undefined || e.bundle !== undefined, {
     message: 'a wearing equip good must rate its uses',
   })
   // The sim reads the carried effects off the misc row alone; on another slot they would do nothing.
@@ -332,14 +335,12 @@ export const EquipClass = z
   .refine((e) => e.stopsToDrink !== true || e.restorePct?.healthMax === undefined, {
     message: 'a good its bearer stops for does not heal',
   })
-  .refine((e) => e.category === 'misc' || (e.soldierOnly === undefined && e.formedFrom === undefined), {
-    message: 'only a misc good is kept to soldiers or formed from carried goods',
+  .refine((e) => e.category === 'misc' || (e.soldierOnly === undefined && e.bundle === undefined), {
+    message: 'only a misc good is kept to soldiers or bundles carried goods',
   })
-  .refine((e) => (e.formedFrom === undefined) === (e.setsDownAs === undefined), {
-    message: 'a good formed from carried goods names what it becomes when set down',
-  })
-  .refine((e) => e.formsFromOpened === undefined || (e.formedFrom !== undefined && e.uses !== undefined), {
-    message: 'a good formed from an opened part is formed from carried goods and rates its uses',
+  // What a bundle holds wears and acts by itself, so a figure of the bundle's own would do nothing.
+  .refine((e) => e.bundle === undefined || (e.wears && e.uses === undefined && e.restorePct === undefined), {
+    message: 'a bundle is used up by what it holds, with no uses or restore of its own',
   });
 export type EquipClass = z.infer<typeof EquipClass>;
 

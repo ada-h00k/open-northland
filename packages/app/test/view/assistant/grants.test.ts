@@ -9,6 +9,7 @@ import { assistantGrantsSeam, giveSwitchMadeBy } from '../../../src/view/assista
 const NONE_WITHHELD = { civilians: [], workers: [], soldiers: [] };
 
 const BEER = 67;
+const FOOD = 68;
 const CONTENT = {
   goods: [
     { typeId: 30, id: 'shoes' },
@@ -18,6 +19,7 @@ const CONTENT = {
     { typeId: 48, id: 'potion_heal_small' },
     { typeId: 49, id: 'potion_heal_big' },
     { typeId: 53, id: 'amulet_defense' },
+    { typeId: FOOD, id: 'food_simple' },
     { typeId: BEER, id: 'beer', equip: { companyHoldSeconds: 900 } },
   ],
   tribes: [
@@ -40,8 +42,10 @@ const simGranting = (
   movesFlags = false,
   withheld: Readonly<Record<AssistantGrantGroup, readonly number[]>> = NONE_WITHHELD,
   practises = false,
+  pairs: readonly number[] = [],
 ): {
   assistantGrants: () => readonly number[];
+  assistantPairGrants: () => readonly number[];
   assistantWithheldGrants: () => Readonly<Record<AssistantGrantGroup, readonly number[]>>;
   assistantPostsGraduates: () => boolean;
   assistantMovesFlags: () => boolean;
@@ -50,6 +54,7 @@ const simGranting = (
   assistantPractisesTrades: () => boolean;
 } => ({
   assistantGrants: () => granted,
+  assistantPairGrants: () => pairs,
   assistantWithheldGrants: () => withheld,
   assistantPostsGraduates: () => posts,
   assistantMovesFlags: () => movesFlags,
@@ -94,6 +99,30 @@ describe('giveSwitchMadeBy', () => {
 });
 
 describe('assistantGrantsSeam', () => {
+  it('reads and sets how many pieces of food a soldier is handed, none turning it off', () => {
+    const sent: Command[] = [];
+    const seamOf = (pairs: readonly number[]) =>
+      assistantGrantsSeam(
+        simGranting([FOOD], false, false, NONE_WITHHELD, false, pairs),
+        CONTENT,
+        () => 0,
+        tribeOf,
+        (command) => sent.push(command),
+      );
+    expect(seamOf([]).readUnits('giveFood')).toBe(1);
+    const seam = seamOf([FOOD]);
+    expect(seam.readUnits('giveFood')).toBe(2);
+    expect(seam.readUnits('giveMead')).toBe(1);
+
+    for (const units of [2, 1, 0]) expect(seam.setUnits('giveFood', units)).toBe(true);
+    const grant = { kind: 'setAssistantGrant', player: 0, goodType: FOOD };
+    expect(sent).toEqual([
+      { ...grant, enabled: true, units: 2 },
+      { ...grant, enabled: true, units: 1 },
+      { ...grant, enabled: false },
+    ]);
+  });
+
   it('reads a switch as ON exactly when its content-resolved goods are all granted', () => {
     const seam = assistantGrantsSeam(
       simGranting([SHOES, MEAD, HEAL_BIG, DEFENSE_AMULET]),

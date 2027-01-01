@@ -12,7 +12,7 @@ import { type Fixed, ZERO } from '../../../core/fixed.js';
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
-import { isCarriedOff } from '../../equipment/index.js';
+import { displacedFrom, isCarriedOff } from '../../equipment/index.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import { heroMayCarry, heroMayChangeSlot, tradeMayCarry } from '../../readviews/equip-pick.js';
@@ -131,8 +131,8 @@ function playerIntentAllowed(
 
 /**
  * The `acquire` stage of a take-off order. Authored: the item stays visibly worn for the walk, so the
- * `unequip` atomic runs at the store the unit will land in. Only a nearly spent unit, one formed in a bag, or
- * one no store can take, comes off in place.
+ * `unequip` atomic runs at the store the unit will land in. Only a nearly spent unit, a bundle, or a unit no
+ * store can take, comes off in place.
  */
 function planTakeOff(errand: EquipErrand): boolean {
   const { world, ctx, entity, order } = errand;
@@ -152,15 +152,19 @@ function planTakeOff(errand: EquipErrand): boolean {
 }
 
 /**
- * The `acquire` stage of a wear order: fetch `goodType`, or for food a dish that becomes it, from the
- * nearest reachable store or pile. Nothing reachable to fetch ends the errand rather than parking the
- * settler. A worn unit is swapped for the nearest whole one of the same good, else for the nearest less used
- * one. Only a human seat's own order takes a pile under an enemy tower (owner ruling); a computer seat's
- * order passes over it as the assistant's errands do.
+ * The `acquire` stage of a wear order: fetch `goodType`, or for food a dish that becomes it, from the nearest
+ * reachable store or pile. Nothing reachable to fetch ends the errand rather than parking the settler. A worn
+ * unit is swapped for the nearest whole one of the same good, else for the nearest less used one; a carried
+ * one that packs with the bag swaps nothing ({@link displacedFrom}). Only a human seat's own order takes a
+ * pile under an enemy tower (owner ruling); a computer seat's order passes over it as the assistant's errands
+ * do.
  */
 function planFetch(errand: EquipErrand, goodType: number): boolean {
   const { world, ctx, entity, order, here, owner, gate, rank, avoid, targets, supply } = errand;
-  const held = wornSlot(world, entity, order.group, order.slot);
+  const held =
+    order.group === 'misc'
+      ? displacedFrom(world, ctx, entity, order.slot, goodType)
+      : wornSlot(world, entity, order.group, order.slot);
   // A part-used unit is still replaced: refetching a worn pair is the swap the menu offers.
   const swaps = held !== null && held.goodType === goodType;
   if (swaps && held.degreeOfUse === ZERO) return endErrand(errand);

@@ -204,6 +204,7 @@ export interface WorldFacts {
 export interface AssistantFacts {
   readonly counters: Readonly<AssistantCounterValues>;
   readonly grants: readonly number[];
+  readonly pairGrants: readonly number[];
   readonly weaponVetoes: readonly number[];
   readonly withheldGrants: Readonly<Record<AssistantGrantGroup, readonly number[]>>;
   readonly experienceLimit: number;

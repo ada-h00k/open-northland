@@ -616,7 +616,7 @@ export const itGame = {
       },
       relief: {
         title: 'Rinvigorito',
-        text: 'Dopo Idromele o Provviste, Energia e Resistenza calano il {pct}% più lentamente.',
+        text: "Dopo l'Idromele, Energia e Resistenza calano il {pct}% più lentamente.",
       },
       merry: {
         title: 'Allegro',
@@ -823,7 +823,9 @@ export const itGame = {
         few: '{left} di {count} lanci',
         many: '{left} di {count} lanci',
       },
-      takeOffLeaves: 'Posato, diventa: {good}.',
+      packed: '{good}: {left}',
+      packedNone: 'niente',
+      takeOffUnpacks: 'Posate, si dividono: ogni cosa resta a terra per conto suo.',
       carrying: 'trasporta',
       towards: 'verso {place}',
       tracking: 'sulle tracce della selvaggina: {pct}%',
@@ -1851,7 +1853,15 @@ export const itGame = {
       workTip: 'Aiuto nella distribuzione del lavoro.',
       supplies: 'Scorte',
       suppliesTip:
-        "Cibo, idromele, pozioni e pergamene. Uno di ogni tipo per uomo; chi ha una pozione piccola non viene mandato a prendere quella grande. Il cibo va solo ai soldati e, insieme all'idromele, nella loro bisaccia diventa provviste.",
+        "Cibo, idromele, pozioni e pergamene. Uno di ogni tipo per uomo, fino a due di cibo; chi ha una pozione piccola non viene mandato a prendere quella grande. Il cibo va solo ai soldati. Insieme all'idromele e alle spezie occupa un solo spazio nella loro bisaccia, come provviste.",
+      units: {
+        label: 'Pezzi per soldato',
+        tips: {
+          0: 'I soldati non ricevono cibo.',
+          1: 'Ogni soldato porta un pezzo di cibo.',
+          2: 'Ogni soldato porta due pezzi di cibo. Stanno entrambi in un solo spazio, come provviste.',
+        },
+      },
       charms: 'Amuleti',
       charmsTip: 'Uno di ogni tipo per uomo. Un amuleto non si consuma mai.',
       shortage: {
@@ -1942,7 +1952,7 @@ export const itGame = {
         },
         giveFood: {
           label: 'Cibo',
-          tip: "Ogni soldato senza cibo ne preleva dal magazzino prima di andare a prendere l'idromele. Insieme all'idromele, nella sua bisaccia diventa provviste. Civili e Lavoratori non lo ricevono.",
+          tip: "Un soldato con meno cibo di quanto scelto qui ne preleva dal magazzino prima di andare a prendere l'idromele. Due pezzi di cibo, o cibo con idromele o spezie, sono provviste e occupano uno spazio. Civili e Lavoratori non ricevono cibo.",
         },
         giveMead: { label: 'Idromele', tip: 'Ogni uomo adulto senza idromele ne preleva dal magazzino.' },
         giveBeer: {
@@ -2269,12 +2279,10 @@ export const itGame = {
       saverIdle: "Non usato nel periodo scelto. Un'unità fa risparmiare {each} cibo.",
       saversTip:
         "Quanto cibo in meno si consuma grazie a queste merci. Una stima: l'energia che hanno dato o risparmiato, convertita in pasti medi. La resistenza qui non conta.",
-      saversEmpty: 'Idromele, spezie e provviste non sono ancora stati usati.',
+      saversEmpty: 'Idromele e spezie non sono ancora stati usati.',
       saverTips: {
         relief: "Un sorso rallenta per qualche minuto il calo dell'energia.",
         meal: 'Un pizzico aggiunge energia a un pasto.',
-        formed:
-          'Dà più energia del solo cibo e ne rallenta il calo. Conta soltanto ciò che aggiunge al cibo con cui è fatto.',
       },
       columns: {
         kind: 'Tipo',
@@ -2306,7 +2314,7 @@ export const itGame = {
         men: 'I pasti degli uomini che non combattono.',
         women: 'I pasti delle donne.',
         fighters: 'I pasti dei soldati da magazzini, torri e navi.',
-        bags: "Cibo e provviste che i soldati hanno consumato dall'equipaggiamento. Le provviste contano come un'unità di cibo.",
+        bags: "Cibo che i soldati hanno mangiato dall'equipaggiamento, anche dalle provviste.",
         births: 'Il cibo che una coppia spende per un figlio.',
         crafting: 'Cibo usato come ingrediente nelle officine.',
         tribute: 'Cibo ceduto come tributo.',

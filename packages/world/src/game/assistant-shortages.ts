@@ -10,6 +10,7 @@ import {
 } from '@open-northland/sim';
 import { GIVE_SWITCH_GOODS, GIVE_SWITCH_IDS, type GiveSwitchId } from './assistant-grant-ids.js';
 import {
+  bagUnitsOf,
   heldJobType,
   isAdult,
   isFemale,
@@ -25,13 +26,14 @@ import {
   workplaceTypeOf,
 } from './snapshot/index.js';
 
-/** How many of a seat's men a give switch would still dress: those in the switch's pool with room for its
- *  good and none of its goods, nor a good formed from them, carried, in all and by group. The pool is the
+/** How many of a seat's men a give switch would still dress: those in the switch's pool with a free place for
+ *  its good who carry fewer units of its goods than it hands a man, in all and by group. The pool is the
  *  working trades for a tool; all but the trades that learn nothing and the men past the seat's experience
- *  limit for an experience raise; the soldiers for a soldier's good, a battle draught or a thrown good; every grown man
- *  otherwise. A good with a weapon line leaves out the soldiers whose weapon it does nothing for or its line
- *  turns off. Approximation of the assistant's pass, which also leaves a posted guard (for all but mead), a
- *  man on an errand and a rider where they are: a count that stays above zero may hold such men. */
+ *  limit for an experience raise; the soldiers for a soldier's good, a battle draught or a thrown good; every
+ *  grown man otherwise. A good with a weapon line leaves out the soldiers whose weapon it does nothing for or
+ *  its line turns off. Approximation of the assistant's pass, which also leaves a posted guard (for all but
+ *  mead), a man on an errand and a rider where they are: a count that stays above zero may hold such men; and
+ *  a man whose bag is full but for room in his provisions counts as needing nothing. */
 export interface AssistantShortage {
   readonly lacking: number;
   readonly byGroup: Readonly<Record<AssistantGrantGroup, number>>;
@@ -43,9 +45,9 @@ type FilledSlot = 'boots' | 'tool' | 'misc';
 const FILLED_SLOTS: readonly FilledSlot[] = ['boots', 'tool', 'misc'];
 
 /** Per job and held weapon ({@link tallyKey}), the grown men of one seat with room in each slot, and per
- *  misc good, how many of those with room in the misc row carry it (a man whose row is full needs nothing
- *  more, carrier or not). A man carrying two goods of one switch (both bottle sizes) is counted under
- *  each. */
+ *  {@link heldKey}, how many of those with room in the misc row carry that many units of that misc good or
+ *  more (a man whose row is full needs nothing more, carrier or not). A man carrying two goods of one switch
+ *  (both bottle sizes) is counted under each. */
 interface SeatTally {
   readonly open: Map<number, Record<FilledSlot, number>>;
   readonly heldOpen: Map<number, Map<number, number>>;
@@ -60,27 +62,36 @@ export const NO_SHORTAGES: AssistantShortages = Object.fromEntries(
 const slotGood = (slot: unknown): number | undefined =>
   num((slot as { goodType?: unknown } | null | undefined)?.goodType);
 
-/** The goods in a man's boots and tool slots and his misc row. */
+/** The goods in a man's boots and tool slots and his misc row, one entry a unit. */
 function carriedGoodsOf(e: EntitySnapshot): readonly number[] {
   const eq = e.components.Equipment as { boots?: unknown; tool?: unknown; misc?: unknown } | undefined;
-  return [eq?.boots, eq?.tool, ...(Array.isArray(eq?.misc) ? eq.misc : [])].flatMap(
-    (slot) => slotGood(slot) ?? [],
-  );
+  return [
+    ...[eq?.boots, eq?.tool].flatMap((slot) => slotGood(slot) ?? []),
+    ...bagUnitsOf(eq?.misc).map(({ goodType }) => goodType),
+  ];
 }
+
+/** The key of the men who carry at least `units` of `good`. */
+const heldKey = (good: number, units: number): number => good * components.PAIR_GRANT_UNITS + units - 1;
 
 const heldWeaponOf = (e: EntitySnapshot): number | undefined =>
   slotGood((e.components.Equipment as { weapon?: unknown } | undefined)?.weapon);
 
-/** Which of a grown man's slots have room, and the misc goods he carries beside a free misc place. */
+/** Which of a grown man's slots have room, and the {@link heldKey}s of the misc goods he carries beside a free
+ *  misc place, up to the units of a pair. */
 function roomOf(e: EntitySnapshot): { open: Record<FilledSlot, boolean>; heldOpen: number[] } {
   const eq = e.components.Equipment as { boots?: unknown; tool?: unknown; misc?: unknown } | undefined;
   const misc = Array.isArray(eq?.misc) ? eq.misc : [];
   const miscOpen = eq === undefined || misc.some((slot) => slotGood(slot) === undefined);
   const heldOpen: number[] = [];
   if (miscOpen) {
-    for (const slot of misc) {
-      const good = slotGood(slot);
-      if (good !== undefined) heldOpen.push(good);
+    for (const { goodType } of bagUnitsOf(misc)) {
+      for (let units = 1; units <= components.PAIR_GRANT_UNITS; units++) {
+        const key = heldKey(goodType, units);
+        if (heldOpen.includes(key)) continue;
+        heldOpen.push(key);
+        break;
+      }
     }
   }
   return {
@@ -147,10 +158,10 @@ function withSpeciesFolded(tally: SeatTally, content: ContentSet): SeatTally {
     open.set(job, held);
   }
   const heldOpen = new Map<number, Map<number, number>>();
-  for (const [good, holders] of tally.heldOpen) {
+  for (const [held, holders] of tally.heldOpen) {
     const folded = new Map<number, number>();
     for (const [key, count] of holders) bump(folded, jobOf(key), count);
-    heldOpen.set(good, folded);
+    heldOpen.set(held, folded);
   }
   return { open, heldOpen };
 }
@@ -177,14 +188,14 @@ function tally(state: GearTallies, e: EntitySnapshot, by: number): void {
   }
   for (const slot of FILLED_SLOTS) if (room.open[slot]) open[slot] += by;
   if (open.boots === 0 && open.tool === 0 && open.misc === 0) seat.open.delete(man.job);
-  for (const good of room.heldOpen) {
-    let holders = seat.heldOpen.get(good);
+  for (const held of room.heldOpen) {
+    let holders = seat.heldOpen.get(held);
     if (holders === undefined) {
       holders = new Map();
-      seat.heldOpen.set(good, holders);
+      seat.heldOpen.set(held, holders);
     }
     bump(holders, man.job, by);
-    if (holders.size === 0) seat.heldOpen.delete(good);
+    if (holders.size === 0) seat.heldOpen.delete(held);
   }
   if (seat.open.size === 0 && seat.heldOpen.size === 0) state.delete(man.owner);
 }
@@ -219,7 +230,7 @@ function sameTally(a: EntitySnapshot, b: EntitySnapshot): boolean {
   return (
     FILLED_SLOTS.every((slot) => roomA.open[slot] === roomB.open[slot]) &&
     roomA.heldOpen.length === roomB.heldOpen.length &&
-    roomA.heldOpen.every((good, i) => good === roomB.heldOpen[i])
+    roomA.heldOpen.every((held, i) => held === roomB.heldOpen[i])
   );
 }
 
@@ -248,14 +259,11 @@ interface ContentPools {
   readonly trades: ReadonlySet<number>;
   /** The jobs an experience raise helps ({@link systems.experienceRaiseHelpsJob}). */
   readonly learners: ReadonlySet<number>;
-  /** Each give switch's goods the content has, with the goods formed from them (provisions stand in for
-   *  food and mead), and the slot they fill. */
+  /** Each give switch's goods the content has, and the slot they fill. */
   readonly switches: ReadonlyMap<GiveSwitchId, SwitchPool>;
 }
 
 interface SwitchPool {
-  /** The switch's own goods, without the ones formed from them. */
-  readonly given: readonly number[];
   readonly goods: readonly number[];
   readonly slot: FilledSlot;
   /** A good only a soldier carries, throws or, for a battle draught, drinks, so the other groups lack none. */
@@ -298,12 +306,8 @@ function poolsOf(content: ContentSet): ContentPools {
       const thrown = equip?.thrown !== undefined;
       const lined = systems.hasWeaponLine(equip);
       const line = systems.defaultWeaponLine(content, first.typeId);
-      const formed = content.goods.filter((good) =>
-        good.equip?.formedFrom?.some((pair) => pair.some((part) => GIVE_SWITCH_GOODS[id].includes(part))),
-      );
       switches.set(id, {
-        given: goods.map((good) => good.typeId),
-        goods: [...goods, ...formed].map((good) => good.typeId),
+        goods: goods.map((good) => good.typeId),
         slot: category,
         soldierOnly: equip?.soldierOnly === true || lined,
         weapons: lined ? new Set(line.order) : null,
@@ -383,23 +387,24 @@ function pastLimit(
     const group = job === undefined ? null : takerGroupOf(pools, pool, job, undefined);
     if (job === undefined || group === null) continue;
     const { open, heldOpen } = roomOf(e);
-    if (!open[pool.slot] || heldOpen.some((good) => pool.goods.includes(good))) continue;
+    if (!open[pool.slot] || pool.goods.some((good) => heldOpen.includes(heldKey(good, 1)))) continue;
     if (!shortOfExperienceLimit(snapshot, content, e, job, limitPct)) past[group]++;
   }
   return past;
 }
 
-/** What each give switch of `seat` would still dress, off the gear tallies; nothing for no seat. A
- *  boots or tool switch dresses the men with that slot empty; a misc switch the men with a free misc
- *  place who carry none of its goods, less those holding a weapon `offWeapons` names for the switch, by
- *  default the ones its default line turns off, and for an experience raise less those with `experienceLimit`
- *  percent or more. */
+/** What each give switch of `seat` would still dress, off the gear tallies; nothing for no seat. A boots or
+ *  tool switch dresses the men with that slot empty; a misc switch the men with a free misc place who carry
+ *  fewer units of its goods than `unitsOf` it says it hands out, less those holding a weapon `offWeapons`
+ *  names for the switch, by default the ones its default line turns off, and for an experience raise less
+ *  those with `experienceLimit` percent or more. */
 export function assistantShortagesOf(
   snapshot: WorldSnapshot,
   content: ContentSet,
   seat: number | null,
   offWeapons?: OffWeapons,
   experienceLimit: number = components.DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
+  unitsOf: (id: GiveSwitchId) => number = () => 1,
 ): AssistantShortages {
   const held = seat === null ? undefined : gearTalliesOf(snapshot).get(seat);
   if (seat === null || held === undefined) return NO_SHORTAGES;
@@ -423,7 +428,8 @@ export function assistantShortagesOf(
     for (const [key, room] of tallies.open) count(key, room[pool.slot]);
     if (pool.slot === 'misc') {
       for (const good of pool.goods) {
-        for (const [key, carriers] of tallies.heldOpen.get(good) ?? []) count(key, -carriers);
+        for (const [key, carriers] of tallies.heldOpen.get(heldKey(good, unitsOf(id))) ?? [])
+          count(key, -carriers);
       }
     }
     if (pool.raisesExperience) {
@@ -450,9 +456,9 @@ export interface SwitchCarriers {
   readonly settlers: Carriers;
 }
 
-/** Who of `seat` carries the goods of each of `switches`, out of the switch's pool as {@link assistantShortagesOf}
- *  takes it. A good formed from them counts too: provisions are the mead or the spices in a soldier's bag. A
- *  walk over the seat's people, so ask only while the answer is on show. */
+/** Who of `seat` carries the goods of each of `switches`, out of the switch's pool as
+ *  {@link assistantShortagesOf} takes it, a unit in a soldier's provisions included. A walk over the seat's people,
+ *  so ask only while the answer is on show. */
 export function switchCarriersOf(
   snapshot: WorldSnapshot,
   content: ContentSet,
@@ -487,8 +493,7 @@ export interface GiveSwitchGear {
   /** The switches whose good he goes without though it would do something for him: he is in the switch's
    *  pool and has room for the good, the rule {@link assistantShortagesOf} counts by. */
   readonly lacks: readonly GiveSwitchId[];
-  /** The switches one of whose own goods he carries: provisions are no food or mead here, though they stand in
-   *  for both and leave him lacking neither. */
+  /** The switches one of whose goods he carries, loose or in his provisions. */
   readonly holds: readonly GiveSwitchId[];
 }
 
@@ -512,12 +517,11 @@ export function giveSwitchGearOf(
   const holds: GiveSwitchId[] = [];
   const carriesOf = (goods: readonly number[]): boolean => carried.some((good) => goods.includes(good));
   for (const [id, pool] of pools.switches) {
-    if (carriesOf(pool.given)) holds.push(id);
+    if (carriesOf(pool.goods)) holds.push(id);
     else if (
       dressed &&
       job !== null &&
       open[pool.slot] &&
-      !carriesOf(pool.goods) &&
       (weapon === undefined || !(offWeapons?.(id) ?? pool.offByDefault).includes(weapon)) &&
       takerGroupOf(pools, pool, job, weapon) !== null &&
       (!pool.raisesExperience || shortOfExperienceLimit(snapshot, content, e, job, experienceLimit))

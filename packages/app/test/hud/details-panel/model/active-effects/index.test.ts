@@ -110,7 +110,7 @@ describe('active effects', () => {
       {
         kind: 'relief',
         title: 'Pokrzepiony',
-        text: 'Po Miodzie pitnym lub Prowiancie Energia i Wytrzymałość spadają o 40% wolniej.',
+        text: 'Po Miodzie pitnym Energia i Wytrzymałość spadają o 40% wolniej.',
         secondsLeft: RELIEF_SECONDS,
         until: null,
       },

@@ -1,6 +1,7 @@
 import {
   GOOD_AMULET_STRENGTH,
   GOOD_BOW_LONG,
+  GOOD_FOOD_SIMPLE,
   GOOD_JAVELIN,
   GOOD_MEAD,
   GOOD_PARCHMENT,
@@ -42,10 +43,16 @@ import { snapshotOf } from '../support/sandbox.js';
  *  in all and by group. */
 
 const RIVAL_PLAYER = 1;
-type Slot = { goodType: number; degreeOfUse: number } | null;
+type Slot = { goodType: number; degreeOfUse: number; holds?: Slot[] } | null;
 type Gear = { boots: Slot; tool: Slot; weapon: Slot; armor: Slot; misc: Slot[] };
 const NO_GEAR: Gear = { boots: null, tool: null, weapon: null, armor: null, misc: [null, null, null, null] };
 const held = (goodType: number): Slot => ({ goodType, degreeOfUse: 0 });
+/** Provisions packed of `goods`. */
+const packed = (...goods: number[]): Slot => ({
+  goodType: GOOD_PROVISIONS,
+  degreeOfUse: 0,
+  holds: goods.map(held),
+});
 
 function man(
   id: number,
@@ -146,12 +153,12 @@ describe('assistantShortagesOf', () => {
     for (const id of GIVE_SWITCH_IDS) expect(lacking(id), id).toHaveLength(shortages[id].lacking);
   });
 
-  it('takes provisions for no food or mead a man holds, though he lacks neither', () => {
-    const e = man(1, JOB_SOLDIER, { misc: [held(GOOD_PROVISIONS), null, null, null] });
+  it('takes what his provisions hold for the goods a man carries', () => {
+    const e = man(1, JOB_SOLDIER, { misc: [packed(GOOD_FOOD_SIMPLE), null, null, null] });
     const { lacks, holds } = giveSwitchGearOf(snapshotOf([e]), content, e, JOB_SOLDIER);
-    expect(holds).toEqual([]);
+    expect(holds).toEqual(['giveFood']);
     expect(lacks).not.toContain('giveFood');
-    expect(lacks).not.toContain('giveMead');
+    expect(lacks).toContain('giveMead');
   });
 
   it('names the weapons the men of the seat hold', () => {
@@ -280,22 +287,29 @@ describe('assistantShortagesOf', () => {
     expect(shortages.giveStrengthAmulet.lacking).toBe(2);
   });
 
-  it('counts soldiers alone for food, and provisions as carrying both food and mead', () => {
+  it('counts soldiers alone for food, by what their provisions hold', () => {
     const snapshot = snapshotOf([
       man(1, JOB_COLLECTOR),
       man(2, JOB_CIVILIST),
       man(3, JOB_SOLDIER),
-      man(4, JOB_SOLDIER, { misc: [held(GOOD_PROVISIONS), null, null, null] }),
+      man(4, JOB_SOLDIER, { misc: [packed(GOOD_FOOD_SIMPLE, GOOD_MEAD), null, null, null] }),
+      man(5, JOB_SOLDIER, { misc: [packed(GOOD_FOOD_SIMPLE, GOOD_FOOD_SIMPLE), null, null, null] }),
     ]);
+    const soldiersLacking = (soldiers: number) => ({
+      lacking: soldiers,
+      byGroup: { civilians: 0, workers: 0, soldiers },
+    });
     const shortages = assistantShortagesOf(snapshot, content, HUMAN_PLAYER);
-    expect(shortages.giveFood).toEqual({
-      lacking: 1,
-      byGroup: { civilians: 0, workers: 0, soldiers: 1 },
-    });
+    expect(shortages.giveFood).toEqual(soldiersLacking(1));
     expect(shortages.giveMead).toEqual({
-      lacking: 3,
-      byGroup: { civilians: 1, workers: 1, soldiers: 1 },
+      lacking: 4,
+      byGroup: { civilians: 1, workers: 1, soldiers: 2 },
     });
+    // With two pieces to a man, the one who has a single piece lacks the other.
+    const unitsOf = (id: GiveSwitchId): number => (id === 'giveFood' ? 2 : 1);
+    const pairs = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, undefined, undefined, unitsOf);
+    expect(pairs.giveFood).toEqual(soldiersLacking(2));
+    expect(pairs.giveMead).toEqual(shortages.giveMead);
   });
 });
 
@@ -304,8 +318,8 @@ describe('switchCarriersOf', () => {
     const bag = (...goods: number[]): Pick<Gear, 'misc'> => ({ misc: [...goods.map(held), null, null] });
     const snapshot = snapshotOf([
       man(1, JOB_SOLDIER, bag(GOOD_MEAD, GOOD_MEAD)),
-      man(2, JOB_SOLDIER, bag(GOOD_PROVISIONS, GOOD_MEAD)), // provisions are food and mead in one place
-      man(3, JOB_SOLDIER, bag(GOOD_PROVISIONS)),
+      man(2, JOB_SOLDIER, { misc: [packed(GOOD_FOOD_SIMPLE, GOOD_MEAD), held(GOOD_MEAD), null, null] }),
+      man(3, JOB_SOLDIER, { misc: [packed(GOOD_FOOD_SIMPLE, GOOD_MEAD), null, null, null] }),
       man(4, JOB_SOLDIER),
       man(5, JOB_COLLECTOR, { ...bag(GOOD_PARCHMENT), boots: held(GOOD_SHOES), tool: held(GOOD_TOOL_IRON) }),
       man(6, JOB_CIVILIST, bag(GOOD_MEAD)),

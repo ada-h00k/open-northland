@@ -1,6 +1,7 @@
 export { carriesNeeds, settlerCarriesNeeds } from './drain-class.js';
 export {
   beginDrink,
+  carriedMeal,
   DRAIN_RELIEF_DRINK_LEVEL,
   DRAIN_RELIEF_DRINK_UNITS,
   DRINK_IN_PLACE_LEVEL,
@@ -9,7 +10,6 @@ export {
   drinkPressingDraughts,
   drinkPressingDraughtsUnseen,
   drinkSip,
-  reliefDrinkPct,
   seasonMeal,
   stopForCompanyDraught,
   stoppingDrinkMayBeDue,

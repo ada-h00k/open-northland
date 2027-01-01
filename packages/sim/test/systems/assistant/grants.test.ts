@@ -32,6 +32,7 @@ import { CIVILIST_JOB } from '../../../src/core/content-index/jobs.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { type Fixed, fx, nodeHxOfPosition, nodeHyOfPosition, Simulation } from '../../../src/index.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
+import { spendSip } from '../../../src/systems/equipment/index.js';
 import {
   EXPERIENCE_MASTERY_XP,
   FIGHT_EXPERIENCE_FULL_UNITS,
@@ -41,6 +42,7 @@ import { defaultStance } from '../../../src/systems/readviews/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
+import { ctxOf } from '../../fixtures/context.js';
 import { makeHeroOf } from '../../fixtures/settler.js';
 import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
 
@@ -228,8 +230,8 @@ function headquartersAt(sim: Simulation, x: number, y: number): Entity {
   return hq;
 }
 
-function grant(sim: Simulation, goodType: number, enabled = true, player = HUMAN_PLAYER): void {
-  sim.enqueueSetup({ kind: 'setAssistantGrant', player, goodType, enabled });
+function grant(sim: Simulation, goodType: number, enabled = true, player = HUMAN_PLAYER, units = 1): void {
+  sim.enqueueSetup({ kind: 'setAssistantGrant', player, goodType, enabled, units });
 }
 
 function setAudience(
@@ -1062,7 +1064,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(sim.world.tryGet(walker, Equipment)?.boots ?? null).toBeNull();
   });
 
-  it('sends a soldier for food before mead, which form provisions he is sent for neither again, and no worker for food', () => {
+  it('sends a soldier for food before mead, which he packs as provisions and is sent for neither again, and no worker for food', () => {
     const sim = freshSim();
     const soldier = ownedSettler(sim, 2, 2);
     enlist(sim, soldier);
@@ -1081,6 +1083,36 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(carried(worker)).toEqual([MEAD]); // food is a soldier's alone
     expect(sim.world.get(food, Stockpile).amounts.get(FOOD)).toBe(2);
     expect(sim.world.get(mead, Stockpile).amounts.get(MEAD)).toBe(1);
+  });
+
+  it('hands a soldier two of food while his player grants it in pairs, one outing for both, and one again after', () => {
+    const sim = freshSim();
+    const soldier = ownedSettler(sim, 2, 2);
+    enlist(sim, soldier);
+    const food = pileAt(sim, 12, 1, FOOD, 5);
+    grant(sim, FOOD, true, HUMAN_PLAYER, 2);
+    const meals = (): number =>
+      (sim.world.tryGet(soldier, Equipment)?.misc ?? []).flatMap((slot) => slot?.holds ?? []).length;
+    while (!sim.world.has(soldier, EquipOrder) && sim.tick < ERRAND_TICKS) sim.step();
+    while (sim.world.has(soldier, EquipOrder) && sim.tick < 2 * ERRAND_TICKS) sim.step();
+    expect(meals()).toBe(2);
+    sim.run(ERRAND_TICKS);
+    expect(sim.world.get(food, Stockpile).amounts.get(FOOD)).toBe(3);
+    expect(sim.assistantPairGrants(HUMAN_PLAYER)).toEqual([FOOD]);
+
+    // The second unit comes back once eaten, unless the player has gone down to one.
+    spendSip(sim.world, ctxOf(sim), soldier, { slot: 0, goodType: FOOD });
+    sim.run(2 * ERRAND_TICKS);
+    expect(meals()).toBe(2);
+    grant(sim, FOOD);
+    sim.step();
+    spendSip(sim.world, ctxOf(sim), soldier, { slot: 0, goodType: FOOD });
+    sim.run(2 * ERRAND_TICKS);
+    expect(meals()).toBe(1);
+    expect(sim.assistantPairGrants(HUMAN_PLAYER)).toEqual([]);
+    grant(sim, MEAD, true, HUMAN_PLAYER, 2); // no bundle has room for two
+    sim.step();
+    expect(sim.assistantPairGrants(HUMAN_PLAYER)).toEqual([]);
   });
 
   it('hands out bread off the bakery shelf and meat off the ground as food, one man for each unit', () => {

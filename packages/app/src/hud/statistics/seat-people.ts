@@ -2,6 +2,7 @@ import type { ContentSet, EquipCategory } from '@open-northland/data';
 import { ONE, systems, type WorldSnapshot } from '@open-northland/sim';
 import { shortOfExperienceLimit } from '@open-northland/world/game/assistant-shortages';
 import {
+  bagUnitsOf,
   isFemale,
   isMonster,
   isWildlife,
@@ -87,11 +88,7 @@ function heldGoods(ent: SnapshotEntity): HeldGood[] {
     const goodType = goodOf(eq[slot]);
     if (goodType !== undefined) held.push({ goodType, slot });
   }
-  const misc = Array.isArray(eq.misc) ? (eq.misc as unknown[]) : [];
-  for (const entry of misc) {
-    const goodType = goodOf(entry);
-    if (goodType !== undefined) held.push({ goodType, slot: 'misc' });
-  }
+  for (const { goodType } of bagUnitsOf(eq.misc)) held.push({ goodType, slot: 'misc' });
   return held;
 }
 

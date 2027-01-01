@@ -183,7 +183,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Ein einsamer Siedler wählt den Gesprächspartner, der die Siedlung am wenigsten Arbeit kostet: am liebsten jemanden in der Nähe, der untätig steht oder selbst ein Gespräch braucht. Je niedriger seine Soziale Motivation, desto weiter geht er und desto eher holt er jemanden von der Arbeit, der kein Gespräch braucht. Schon vorher, sobald die Soziale Motivation unter {{need.passingChatPct}}% fällt, spricht er zwischen zwei Aufgaben einen Nachbarn an, der untätig steht oder selbst reden möchte: ein kurzer Wortwechsel, höchstens ein paar Schritte von der Arbeit entfernt.',
         },
         {
-          p: 'Ein Soldat mit Nahrung oder Proviant im Gepäck isst sie an Ort und Stelle, bevor er irgendwohin zum Essen geht: [[article:draughts|Getränke und Amulette]].',
+          p: 'Ein Soldat mit Nahrung im Gepäck, auch im Proviant, isst sie an Ort und Stelle, bevor er irgendwohin zum Essen geht. Die Ausnahme ist ein [[good:candy|Kuchen]] in der Nähe: [[article:draughts|Getränke und Amulette]].',
         },
       ],
       see: [
@@ -429,7 +429,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:relief|Gestärkt]]',
                 'Energie und Kondition sinken {{draught.meadReliefPct}}% langsamer.',
-                '[[good:mead|Met]] oder [[good:provisions|Proviant]]',
+                '[[good:mead|Met]]',
               ],
               [
                 '[[state:merry|Vergnügt]]',
@@ -784,7 +784,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Der Assistent rüstet Frauen, Kinder und [[article:heroes|Helden]] nicht aus. Der Turmbesatzung gibt er nur [[good:mead|Met]] und [[good:spice|Gewürze]].',
             'Vorrat unter dem [[article:hauling|Lagerminimum]] verteilt der Assistent nicht.',
-            'Ist Nahrung eingeschaltet, holt sich ein Soldat ohne Nahrung [[good:food_simple|Nahrung]] aus einem Lager, bevor er Met oder Gewürze holt, sodass beides in seinem Gepäck sofort zu [[good:provisions|Proviant]] wird. Ein Soldat mit Proviant oder einem Amulett des Wanderers bekommt weder Nahrung noch Met noch Gewürze, einer mit einem Nahrungstrank keine Nahrung.',
+            'Bei Nahrung wählst du, wie viele Stück ein Soldat trägt: 0, 1 oder 2. Wer weniger hat, holt sich [[good:food_simple|Nahrung]] aus einem Lager, bevor er Met oder Gewürze holt, und ersetzt später, was er gegessen hat. Ein Soldat mit einem Amulett des Wanderers bekommt weder Nahrung noch Met noch Gewürze, einer mit einem Nahrungstrank keine Nahrung.',
             'Er füllt leere Plätze, Eisenwerkzeug geht vor Holzwerkzeug. Mit „Holzwerkzeug ersetzen“ schickt er außerdem Berufstätige mit Holzwerkzeug nach Eisenwerkzeug: [[article:tools|Werkzeug]]. Sonst tauscht er nichts gegen Besseres.',
             'Ein Siedler hat {{amulet.slots}} Plätze für Getränke und Amulette: [[article:draughts|Getränke und Amulette]].',
             '[[good:potion_berserker|Berserkertrank]], [[good:potion_agility|Trank der Gewandtheit]], [[good:greek_fire|Griechisches Feuer]], [[good:poison|Gift]], [[good:javelin|Wurfspeere]] und [[good:throwing_axe|Wurfbeile]] gibt der Assistent nur Soldaten, in der Reihenfolge ihrer Waffen unter dem Schalter: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst, und wer eine durchgestrichene Waffe trägt, bekommt keinen.',
@@ -868,11 +868,11 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Ein Soldat kann Nahrung im Gepäck tragen, ein Stück pro Platz. Er holt sie wie Met aus einem Lager: Gib den Befehl in seinem Fenster oder schalte Nahrung im Fenster [[article:assistant|Assistent]] ein. Sinkt seine Energie auf {{need.drivePct}}%, hält er an und isst sie an Ort und Stelle: +{{draught.foodPct}}% Energie, so viel wie eine [[article:food|Mahlzeit außer Haus]].',
-            'Ein Stück Nahrung und ein Met oder [[good:spice|Gewürze]] im Gepäck eines Soldaten werden sofort zu [[good:provisions|Proviant]], der einen Platz belegt. Ein Soldat mit einem der beiden nimmt das andere auch bei vollem Gepäck: Der Proviant entsteht auf dessen Platz. Auch angebrochener Met oder angebrochene Gewürze werden zu Proviant, der von seinen {{draught.provisionsUses}} Portionen nur den Anteil behält, der an Schlucken oder Prisen übrig ist, aufgerundet.',
-            'Proviant hat {{draught.provisionsUses}} Portionen. Eine Portion gibt +{{draught.provisionsEnergyPct}}% Energie und +{{draught.provisionsStaminaPct}}% Kondition und bremst ihr Sinken wie ein Schluck Met. Ein Soldat isst sie, wenn Energie oder Kondition auf {{draught.provisionsEatPct}}% sinkt, sodass die ganze Portion Platz hat, und kein früherer Schluck und keine frühere Portion mehr wirkt, oder immer, wenn eine davon auf {{need.drivePct}}% sinkt. Vorher bleibt der Proviant unangetastet, und er trinkt anderen Met, den er dabeihat.',
-            'Nahrung und Proviant tragen nur Soldaten. Ein Soldat, der den Beruf wechselt, legt unangebrochene Nahrung auf den Boden.',
-            'Proviant kommt nie ins Lager oder auf den Boden. Legt ein Soldat ihn ab, wechselt er den Beruf oder stirbt er, bleibt unangebrochener Proviant als Nahrung auf dem Boden, gleich woraus er entstand; angebrochener geht verloren.',
+            'Ein Soldat kann Nahrung im Gepäck tragen. Er holt sie wie Met aus einem Lager: Gib den Befehl in seinem Fenster oder wähle bei Nahrung im Fenster [[article:assistant|Assistent]] die Stückzahl. Sinkt seine Energie auf {{need.drivePct}}%, hält er an und isst ein Stück an Ort und Stelle: +{{draught.foodPct}}% Energie, so viel wie eine [[article:food|Mahlzeit außer Haus]].',
+            'Zwei Stück Nahrung oder Nahrung mit Met oder [[good:spice|Gewürzen]] werden zu [[good:provisions|Proviant]], der einen Platz belegt. Er fasst {{draught.provisionsMeals}} Stück Nahrung, einen Met und einmal Gewürze. Ein Soldat trägt höchstens einen Proviant; was nicht hineinpasst, belegt gewöhnliche Plätze.',
+            'Jedes Stück im Proviant wirkt und verbraucht sich für sich, genau wie einzeln getragen. Was ausgegangen ist, ersetzt der Soldat auch bei vollem Gepäck. Der Proviant verschwindet erst, wenn nichts mehr darin ist.',
+            'Ein hungriger Soldat schont die Nahrung im Gepäck, wenn höchstens {{draught.cakeWalk}} Hexfelder entfernt ein [[good:candy|Kuchen]] liegt: Er geht ihn essen und behält die Nahrung für den Marsch. Eine Turmbesatzung und ein Soldat mit einem Feind in der Nähe essen aus dem Gepäck.',
+            'Nahrung und Proviant tragen nur Soldaten. Legt ein Soldat Proviant ab, wechselt er den Beruf oder stirbt er, liegt jedes Stück daraus einzeln auf dem Boden. Angebrochenes bleibt angebrochen, fast Leeres geht verloren.',
           ],
         },
         {

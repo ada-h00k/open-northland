@@ -19,6 +19,21 @@ export function carry(sim: Simulation, e: Entity, slugs: readonly string[]): voi
   });
 }
 
+/** A unit a scene packs: its good, and the percent of it already used. */
+export type PackedUnit = readonly [slug: string, usedPct?: number];
+
+/** A bag place of provisions holding `units`. */
+export function provisionsOf(sim: Simulation, units: readonly PackedUnit[]): components.EquipmentSlot {
+  return {
+    goodType: goodBySlug(sim, 'provisions'),
+    degreeOfUse: fx.fromInt(0),
+    holds: units.map(([slug, usedPct = 0]) => ({
+      goodType: goodBySlug(sim, slug),
+      degreeOfUse: fx.div(fx.fromInt(usedPct), fx.fromInt(FULL_PCT)),
+    })),
+  };
+}
+
 /** Give `e` a full pool of `hitpoints`, so it can outlast the blows of a run. */
 export function toughen(sim: Simulation, e: Entity, hitpoints: number): void {
   const health = sim.world.mut(e, Health);

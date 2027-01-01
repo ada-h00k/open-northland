@@ -43,7 +43,7 @@ import { positionOfNode } from '../../nav/halfcell.js';
 import type { SystemContext } from '../context.js';
 import { holdToGatherGood } from '../economy/gather-goods.js';
 import { jobCanHarvestGood, syncWorkFlagToJob } from '../economy/work-flag.js';
-import { formCarriedGoods } from '../equipment/index.js';
+import { freshSlot, isBundleGood, packBag } from '../equipment/index.js';
 import { rollInitialNeed } from '../lifecycle/needs/index.js';
 import { unitHitpoints } from '../lifecycle/unit-health.js';
 import { ruledUnitPool } from '../match/strength-rules.js';
@@ -238,11 +238,11 @@ export function createSettler(
   }
   const heroGear = hero === undefined ? undefined : heroEquipment(content, spec, hero);
   if (heroGear !== undefined) {
-    world.add(e, Equipment, equipmentFromCommand(heroGear));
+    world.add(e, Equipment, equipmentFromCommand(content, heroGear));
   } else if (mayChangeEquipment(world, e)) {
     // A woman and a child wear nothing, so a payload's equipment for them is dropped.
     const equipment = fittingEquipment(content, spec.equipment);
-    if (equipment !== undefined) world.add(e, Equipment, equipmentFromCommand(equipment));
+    if (equipment !== undefined) world.add(e, Equipment, equipmentFromCommand(content, equipment));
   }
   if (spec.moveSpeed !== undefined && spec.moveSpeed > 0) {
     world.add(e, MoveSpeed, { perTick: fx.div(ONE, fx.fromInt(spec.moveSpeed)) });
@@ -273,8 +273,8 @@ export function spawnSettler(
 ): Entity | null {
   const e = createSettler(world, ctx.content, ctx.rng, command, ctx.names);
   if (e === null) return null;
-  // A bag the spawn filled forms what it holds the pair of, as a bag filled in play does.
-  formCarriedGoods(world, ctx, e);
+  // A bag the spawn filled packs its loose units, as a bag filled in play does.
+  packBag(world, ctx, e);
   // A commanded spawn takes its (x,y) on trust and authored maps routinely name a cell inside a house body,
   // so the eviction must run before anything reads the position, including the work flag planted below.
   evictSettlerFromBlockedSpawn(world, ctx, e);
@@ -322,9 +322,13 @@ function heroCarries(content: ContentSet, slot: SettlerEquipmentSlot | null): sl
 }
 
 /** One command equipment slot → the component's {@link EquipmentSlot} (or null for an empty slot). The raw
- *  `degreeOfUsePct` (0..100) becomes the `Fixed` fraction `degreeOfUse`. */
-function toEquipmentSlot(input: SettlerEquipmentSlot | null | undefined): EquipmentSlot | null {
+ *  `degreeOfUsePct` (0..100) becomes the `Fixed` fraction `degreeOfUse`; a bundle comes full. */
+function toEquipmentSlot(
+  content: ContentSet,
+  input: SettlerEquipmentSlot | null | undefined,
+): EquipmentSlot | null {
   if (input === null || input === undefined) return null;
+  if (isBundleGood(content, input.goodType)) return freshSlot(content, input.goodType);
   const pct = Math.max(0, Math.min(100, Math.trunc(input.degreeOfUsePct ?? 0)));
   return { goodType: input.goodType, degreeOfUse: fx.div(fx.fromInt(pct), fx.fromInt(100)) };
 }
@@ -356,8 +360,12 @@ function fittingEquipment(
 }
 
 /** Build the {@link Equipment} component value from a command payload - the `misc` list is normalised to
- *  the fixed {@link MISC_EQUIP_SLOTS} length (excess dropped, short padded with empty slots). */
-function equipmentFromCommand(equipment: SettlerEquipment): {
+ *  the fixed {@link MISC_EQUIP_SLOTS} length (excess dropped, short padded with empty slots), a second bundle
+ *  of a kind left out. */
+function equipmentFromCommand(
+  content: ContentSet,
+  equipment: SettlerEquipment,
+): {
   boots: EquipmentSlot | null;
   tool: EquipmentSlot | null;
   weapon: EquipmentSlot | null;
@@ -365,12 +373,16 @@ function equipmentFromCommand(equipment: SettlerEquipment): {
   misc: ReadonlyArray<EquipmentSlot | null>;
 } {
   const misc: (EquipmentSlot | null)[] = [];
-  for (let i = 0; i < MISC_EQUIP_SLOTS; i++) misc.push(toEquipmentSlot(equipment.misc?.[i]));
+  for (let i = 0; i < MISC_EQUIP_SLOTS; i++) {
+    const slot = toEquipmentSlot(content, equipment.misc?.[i]);
+    const second = slot?.holds !== undefined && misc.some((held) => held?.goodType === slot.goodType);
+    misc.push(second ? null : slot);
+  }
   return {
-    boots: toEquipmentSlot(equipment.boots),
-    tool: toEquipmentSlot(equipment.tool),
-    weapon: toEquipmentSlot(equipment.weapon),
-    armor: toEquipmentSlot(equipment.armor),
+    boots: toEquipmentSlot(content, equipment.boots),
+    tool: toEquipmentSlot(content, equipment.tool),
+    weapon: toEquipmentSlot(content, equipment.weapon),
+    armor: toEquipmentSlot(content, equipment.armor),
     misc,
   };
 }

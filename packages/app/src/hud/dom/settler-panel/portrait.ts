@@ -1,5 +1,6 @@
 import { messages } from '@open-northland/i18n';
 import { GLYPH } from '@open-northland/ui/icons';
+import { createBundleCard } from '@open-northland/ui/parts/bundle-card';
 import {
   button,
   element,
@@ -52,7 +53,12 @@ export interface PortraitSection {
   update(model: SettlerPanelModel): void;
 }
 
-export function createPortraitSection(deps: SettlerPanelDeps, entity: () => number): PortraitSection {
+/** `panel` is the whole panel, which the card of a soldier's provisions stands beside. */
+export function createPortraitSection(
+  deps: SettlerPanelDeps,
+  entity: () => number,
+  panel: HTMLElement,
+): PortraitSection {
   const { actions } = deps;
   const row = element('div', 'on-portrait');
   const frame = button('on-portrait__frame');
@@ -93,6 +99,7 @@ export function createPortraitSection(deps: SettlerPanelDeps, entity: () => numb
   beside.append(equipment, effects.element, status);
   row.append(frame, beside);
 
+  const bundleCard = createBundleCard(panel, deps.icons);
   let shownSockets = '';
   let sockets: Socket[] = [];
   let specs: SocketSpec[] = [];
@@ -106,11 +113,13 @@ export function createPortraitSection(deps: SettlerPanelDeps, entity: () => numb
     const key = socketsKey(rows);
     if (key !== shownSockets) {
       shownSockets = key;
+      bundleCard.close();
       const make = (spec: SocketSpec): Socket =>
         createSocket({
           fixed: spec.fixed,
           bag: spec.bag,
           icons: deps.icons,
+          card: bundleCard,
           onPress: () => {
             if (pressable(spec)) actions.equip(entity(), spec.ref);
           },

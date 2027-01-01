@@ -32,6 +32,9 @@ type AssistantGrantCommand = {
   /** The content good type id; a good with no `equip` class is skipped (only wearables are grantable). */
   readonly goodType: number;
   readonly enabled: boolean;
+  /** The units one man is handed, one when left out: `PAIR_GRANT_UNITS` of a good a bundle has room for two
+   *  of (a soldier's food), held on the per-player `AssistantPairGrants` carrier. */
+  readonly units?: number;
 };
 
 type AssistantGrantAudienceCommand = {

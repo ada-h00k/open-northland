@@ -160,13 +160,13 @@ export { insideBuildingReservedZone } from './economy/reserved-decor.js';
 export { startTreeGrowth, TREE_GROWTH_PERIOD_TICKS } from './economy/tree-growth.js';
 // The harvest gate a spawn's `gatherGood` passes.
 export { jobCanHarvestGood, jobUsesWorkFlag } from './economy/work-flag.js';
+export { isBundleGood, unitsPerPlace } from './equipment/bundle.js';
 export {
   HEALING_DRAUGHT_BELOW_PCT,
   HEALING_DRAUGHT_MENDING_BELOW_PCT,
   MENDING_BELOW_PCT,
 } from './equipment/draughts.js';
 export { BARE_HANDS_WORK_FACTOR_PCT, scaledTakenDamage } from './equipment/effects.js';
-export { formsInBag } from './equipment/forming.js';
 export { defaultWeaponLine, hasWeaponLine } from './equipment/weapon-line.js';
 export { CARRYING_WEAR_FACTOR, KEPT_USES_PCT, keepsUses, usesLeftOf } from './equipment/wear.js';
 // What a child costs and how long a couple of a nation makes it, for the Knowledge.
@@ -201,7 +201,6 @@ export {
   NEED_SATED_UNITS,
   needLevel,
   needLevels,
-  reliefDrinkPct,
   WALK_DRAIN_TENTHS_PER_MINUTE,
 } from './lifecycle/needs/index.js';
 export {
@@ -523,7 +522,7 @@ export {
 } from './settlers/planner/assistant-grants.js';
 // The idle re-plan period, so a real-content probe can wait out an idle settler's reaction to new work.
 export { IDLE_REPLAN_PERIOD_TICKS } from './settlers/planner/idle-replan.js';
-export { BUSH_AT_HAND_NODES } from './settlers/targets/food.js';
+export { BUSH_AT_HAND_NODES, CANDY_INSTEAD_OF_BAG_NODES } from './settlers/targets/food.js';
 export { UNREACHABLE_GOAL_MEMO_TICKS } from './settlers/unreachable-goals.js';
 // createSignpost lets pre-tick assembly and a scene stand a post the way the erect does, links included.
 export { createSignpost } from './signposts/index.js';

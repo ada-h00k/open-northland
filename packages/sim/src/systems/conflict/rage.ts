@@ -27,7 +27,7 @@ export function stirRage(world: World, ctx: SystemContext, e: Entity): void {
   if (draught === null || world.has(e, Age) || !isMeleeFighter(world, ctx, e)) return;
   const health = world.tryGet(e, Health);
   if (health === undefined || health.hitpoints <= 0) return;
-  spendSip(world, ctx, e, draught.slot);
+  spendSip(world, ctx, e, draught);
   const rage = draught.value;
   world.add(e, Rage, {
     phase: 'raging',

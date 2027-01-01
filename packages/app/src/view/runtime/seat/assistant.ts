@@ -39,6 +39,15 @@ export function createSeatAssistant(
   );
   const draughts = assistantDraughtSeam(host, host.content, viewer.seat, submit, writable);
   const experienceLimit = assistantExperienceLimitSeam(host, viewer.seat, submit, writable);
+  const switches = assistantGrantsSeam(
+    host,
+    host.content,
+    viewer.seat,
+    // The home nation the sim holds, which a scene sets without a roster.
+    (player) => seatHomeTribeOf(host.snapshot(), player) ?? tribeOf(player),
+    submit,
+    writable,
+  );
   const shortagesFor = memoBySnapshot(
     (snapshot) =>
       assistantShortagesOf(
@@ -47,20 +56,13 @@ export function createSeatAssistant(
         viewer.seat(),
         (id) => draughts.read(id).off,
         experienceLimit.read(),
+        switches.readUnits,
       ),
     () => viewer.version(),
   );
   return {
     counters: assistantCountersSeam(host, viewer.seat, submit, writable),
-    switches: assistantGrantsSeam(
-      host,
-      host.content,
-      viewer.seat,
-      // The home nation the sim holds, which a scene sets without a roster.
-      (player) => seatHomeTribeOf(host.snapshot(), player) ?? tribeOf(player),
-      submit,
-      writable,
-    ),
+    switches,
     weapons: assistantWeaponSeam(host, viewer.seat, submit, writable),
     armor: assistantArmorSeam(host, viewer.seat, submit, writable),
     draughts,

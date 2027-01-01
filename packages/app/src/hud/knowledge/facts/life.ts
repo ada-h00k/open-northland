@@ -235,13 +235,10 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'draught.foodPct': whole(
     (base) => base.content.goods.find((good) => good.id === 'food_simple')?.equip?.restorePct?.hunger,
   ),
-  'draught.provisionsUses': whole((base) => equipOf(base, 'provisions')?.uses),
-  'draught.provisionsEatPct': whole((base) => {
-    const equip = equipOf(base, 'provisions');
-    return equip === undefined ? undefined : systems.reliefDrinkPct(equip, 'hunger');
-  }),
-  'draught.provisionsEnergyPct': whole((base) => equipOf(base, 'provisions')?.restorePct?.hunger),
-  'draught.provisionsStaminaPct': whole((base) => equipOf(base, 'provisions')?.restorePct?.fatigue),
+  'draught.provisionsMeals': whole(
+    (base) => equipOf(base, 'provisions')?.bundle?.holds.find(({ good }) => good === 'food_simple')?.units,
+  ),
+  'draught.cakeWalk': whole(() => systems.CANDY_INSTEAD_OF_BAG_NODES),
   'draught.foodPotionPct': whole((base) => equipOf(base, 'potion_food_small')?.restorePct?.hunger),
   'draught.staminaPotionPct': whole((base) => equipOf(base, 'potion_stamina_small')?.restorePct?.fatigue),
   'poison.uses': whole((base) => equipOf(base, 'poison')?.uses),

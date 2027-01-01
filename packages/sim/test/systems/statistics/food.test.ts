@@ -18,7 +18,7 @@ import {
 import { ONE, ZERO } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { Simulation } from '../../../src/index.js';
-import { applyEquipWear, formCarriedGoods } from '../../../src/systems/equipment/index.js';
+import { packBag } from '../../../src/systems/equipment/index.js';
 import { consumeFoodUnits } from '../../../src/systems/family/households.js';
 import { drinkSip, mutNeeds, needLevel } from '../../../src/systems/lifecycle/needs/index.js';
 import { startDrainRelief } from '../../../src/systems/lifecycle/needs/levels.js';
@@ -56,8 +56,6 @@ const RELIEF_PCT = 50;
 const RELIEF_TICKS = 500;
 /** What rounding each step and leg may add up to over a run, in parts of a bar. */
 const SAMPLE_SLACK_PARTS = 0.1;
-/** What a portion of the fixture's provisions gives the food bar, in parts of it. */
-const PORTION_PARTS = 40;
 
 function owned(sim: Simulation, e: Entity): Entity {
   sim.world.add(e, Owner, { player: PLAYER });
@@ -86,9 +84,14 @@ describe('food uses', () => {
     ensureEquipment(world, soldier);
     writeEquipSlot(world, soldier, 'misc', 0, { goodType: FOOD_SIMPLE, degreeOfUse: ZERO });
     writeEquipSlot(world, soldier, 'misc', 1, { goodType: MEAD, degreeOfUse: ZERO });
-    formCarriedGoods(world, ctx, soldier);
-    expect(playerLedger(world, PLAYER).goodsConsumed.get(MEAD)).toBe(1);
-    applyEquipWear(world, soldier, 'misc', 0, ONE);
+    packBag(world, ctx, soldier);
+    expect(playerSample(world, ctx, PLAYER, 0).worn).toEqual(
+      new Map([
+        [FOOD_SIMPLE, 1],
+        [MEAD, 1],
+      ]),
+    );
+    drinkSip(world, ctx, soldier, 0, FOOD_SIMPLE);
     consumeFoodUnits(world, ctx, store, 5);
 
     const ledger = playerLedger(world, PLAYER);
@@ -96,10 +99,10 @@ describe('food uses', () => {
     const byUse = Object.fromEntries([...used].map(([key, units]) => [foodUseOf(key).use, units]));
     expect(byUse).toEqual({ men: 1, women: 2, fighters: 1, bags: 1, births: 5 });
     expect(used.get(foodUseKey('births', FOOD_SIMPLE))).toBe(5);
-    // The provisions count as the food and the mead they were formed from, never as a good of their own.
+    // The provisions count as what they hold, never as a good of their own, and the mead is still unused.
     const { consumed } = playerSample(world, ctx, PLAYER, 0);
     expect([...used.values()].reduce((sum, units) => sum + units, 0)).toBe(consumed.get(FOOD_SIMPLE));
-    expect(consumed.get(MEAD)).toBe(1);
+    expect(consumed.has(MEAD)).toBe(false);
     expect(consumed.has(PROVISIONS)).toBe(false);
   });
 
@@ -197,32 +200,5 @@ describe('energy aids', () => {
     expect(sober.lost - sipped.lost - spared).toBeGreaterThanOrEqual(-SAMPLE_SLACK_PARTS);
     expect(sober.lost - sipped.lost - spared).toBeLessThanOrEqual(1 + SAMPLE_SLACK_PARTS);
     expect(spared).toBeGreaterThan(1);
-  });
-
-  it('count what provisions give beyond the food formed into them, none of it as a meal', () => {
-    const sim = newSim();
-    const { world } = sim;
-    const ctx = ctxOf(sim);
-    const soldier = owned(sim, settlerAt(sim, 6, 0, SOLDIER));
-    mutNeeds(world, soldier, sim.tick).hunger = ONE;
-    ensureEquipment(world, soldier);
-    writeEquipSlot(world, soldier, 'misc', 0, { goodType: FOOD_SIMPLE, degreeOfUse: ZERO });
-    writeEquipSlot(world, soldier, 'misc', 1, { goodType: MEAD, degreeOfUse: ZERO });
-    formCarriedGoods(world, ctx, soldier);
-
-    drinkSip(world, ctx, soldier, 0, PROVISIONS);
-    // One portion of two, less half the meal the food would have been; the bag still holds the food.
-    const opened = playerSample(world, ctx, PLAYER, 0);
-    expect(opened.aidEnergy.get(PROVISIONS)).toBeGreaterThanOrEqual(PORTION_PARTS / 2 - 1);
-    expect(opened.aidEnergy.get(PROVISIONS)).toBeLessThanOrEqual(PORTION_PARTS / 2);
-    expect(opened.worn).toEqual(new Map([[FOOD_SIMPLE, 1]]));
-    drinkSip(world, ctx, soldier, 0, PROVISIONS);
-
-    const { aidUses, aidEnergy, totals } = playerSample(world, ctx, PLAYER, 0);
-    expect(aidUses).toEqual(new Map([[PROVISIONS, 2]]));
-    // Two portions less the one the food alone would have given, cut to a whole part.
-    expect(aidEnergy.get(PROVISIONS)).toBeGreaterThanOrEqual(PORTION_PARTS - 1);
-    expect(aidEnergy.get(PROVISIONS)).toBeLessThanOrEqual(PORTION_PARTS);
-    expect(totals.mealEnergy).toBe(0);
   });
 });

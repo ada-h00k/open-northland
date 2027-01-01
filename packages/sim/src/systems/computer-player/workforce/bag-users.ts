@@ -1,13 +1,13 @@
 import type { EquipClass } from '@open-northland/data';
-import { assistantExperienceLimit, Equipment } from '../../../components/index.js';
+import { assistantExperienceLimit, Equipment, unitsCarried } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { takesGrantedThrow } from '../../conflict/thrown.js';
 import type { SystemContext } from '../../context.js';
 import { isMeleeDraught } from '../../equipment/battle-draught.js';
+import { packingPlaceIn } from '../../equipment/bundle.js';
 import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
-import { formingPlaceIn } from '../../equipment/forming.js';
 import { isMeleeFighter } from '../../equipment/melee-fighter.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
@@ -16,7 +16,7 @@ import { drinkEquivalents, learnsAtWork } from '../../settlers/planner/assistant
 
 /** How the seat's men stand to a good they carry in the bag. */
 export interface BagUse {
-  /** The men it serves who carry one or have a place for it, free or holding what it forms a good with. */
+  /** The men it serves who carry one or have room for it, in a free place or a bundle. */
   readonly users: number;
   /** Those of them who carry one, or another good that does all it does. */
   readonly carrying: number;
@@ -47,12 +47,14 @@ export function bagUseOf(world: World, ctx: SystemContext, player: number, good:
     const e = men[i] as Entity;
     if (!mayChangeEquipment(world, e) || !serves(world, ctx, e)) continue;
     const bag = world.tryGet(e, Equipment)?.misc;
-    const held = bag?.some((slot) => slot != null && (slot.goodType === good || same?.has(slot.goodType)));
-    if (held === true) carrying++;
+    const held =
+      bag !== undefined &&
+      (unitsCarried(bag, good) > 0 || bag.some((slot) => slot !== null && same?.has(slot.goodType) === true));
+    if (held) carrying++;
     else if (
       bag !== undefined &&
       !bag.includes(null) &&
-      formingPlaceIn(ctx.content, bag, good, isSoldier(world, ctx.content, e)) < 0
+      packingPlaceIn(ctx.content, bag, good, isSoldier(world, ctx.content, e)) < 0
     )
       continue;
     users++;

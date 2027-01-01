@@ -14,6 +14,7 @@ import {
   AssistantFoundsFamilies,
   AssistantGrants,
   AssistantMovesFlags,
+  AssistantPairGrants,
   AssistantPostsGraduates,
   AssistantPractisesTrades,
   type AssistantSwitch,
@@ -30,6 +31,7 @@ import {
   DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
   defaultAssistantCounters,
   INFINITE_COUNTER_KINDS,
+  PAIR_GRANT_UNITS,
   type PlayerGoodList,
   playerGoodListEntity,
 } from '../../components/index.js';
@@ -37,6 +39,7 @@ import type { Command } from '../../core/commands/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
+import { unitsPerPlace } from '../equipment/index.js';
 import { nationLine } from '../equipment/nation-line.js';
 import { defaultWeaponLine } from '../equipment/weapon-line.js';
 import { armorGoodsByProtection, weaponGoodsByStrength } from '../readviews/index.js';
@@ -53,12 +56,19 @@ export function setAssistantGrant(
 ): void {
   const good = contentIndex(ctx.content).goods.get(command.goodType);
   if (good?.equip === undefined) return; // only a wearable good is grantable
-  setListed(world, AssistantGrants, command.player, command.goodType, command.enabled);
+  const { player, goodType, enabled, units = 1 } = command;
+  const pair =
+    enabled && units >= PAIR_GRANT_UNITS && unitsPerPlace(ctx.content, goodType) >= PAIR_GRANT_UNITS;
+  setListed(world, AssistantGrants, player, goodType, enabled);
+  setListed(world, AssistantPairGrants, player, goodType, pair);
 }
 
 /** Revoke `goods` from `player`'s grant list, the strategic AI's teardown seam for the goods it published. */
 export function revokeAssistantGrants(world: World, player: number, goods: readonly number[]): void {
-  for (const good of goods) setListed(world, AssistantGrants, player, good, false);
+  for (const good of goods) {
+    setListed(world, AssistantGrants, player, good, false);
+    setListed(world, AssistantPairGrants, player, good, false);
+  }
 }
 
 /** Hand one carried good to the named groups of `player`'s men alone - see the command doc. The carrier

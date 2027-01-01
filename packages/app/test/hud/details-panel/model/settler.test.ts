@@ -786,7 +786,7 @@ describe('the settler panel model', () => {
     expect(whole?.find((row) => row.goodType === GOOD_WOOD)?.amount).toBe(WOOD_ABOARD - 1);
   });
 
-  it('says a worn item is lost when taken off only once it is nearly spent, a bag-formed one once it is used', () => {
+  it('says a worn item is lost when taken off only once it is nearly spent', () => {
     const ctx = sandboxCtx();
     const typeOf = (id: string): number => {
       const good = ctx.goods.find((row) => row.id === id);
@@ -807,8 +807,35 @@ describe('the settler panel model', () => {
     expect(lost('shoes', 50, 'boots')).toBe(false);
     expect(lost('shoes', systems.KEPT_USES_PCT, 'boots')).toBe(false);
     expect(lost('shoes', systems.KEPT_USES_PCT - 5, 'boots')).toBe(true);
-    expect(lost('provisions', 100, 'misc')).toBe(false);
-    expect(lost('provisions', 50, 'misc')).toBe(true);
+  });
+
+  it('shows provisions good by good, with what is left in each of their places', () => {
+    const ctx = sandboxCtx();
+    const typeOf = (id: string): number => ctx.goods.find((row) => row.id === id)?.typeId ?? -1;
+    const unused = { degreeOfUse: 0 };
+    const provisions = {
+      goodType: typeOf('provisions'),
+      ...unused,
+      holds: [
+        { goodType: typeOf('food_simple'), ...unused },
+        { goodType: typeOf('mead'), degreeOfUse: ONE / 2 },
+      ],
+    };
+    const Equipment = { boots: null, tool: null, weapon: null, armor: null, misc: [provisions] };
+    const world = [
+      { id: SETTLER, components: owned({ Settler: { tribe: 1, jobType: JOB_SOLDIER }, Equipment }) },
+    ];
+    const slot = settlerModel(world, ctx).equipmentRows.find((row) => row.group === 'misc')?.slots[0];
+    expect(slot).toMatchObject({ goodId: 'provisions', conditionPct: null });
+    expect(slot?.lostWhenTakenOff).toBeUndefined();
+    const sips = ctx.goods.find((row) => row.id === 'mead')?.equip?.uses ?? 0;
+    expect(
+      slot?.packs?.map(({ goodId, uses, leftPcts }) => [goodId, uses.left, uses.rated, leftPcts]),
+    ).toEqual([
+      ['food_simple', 1, 2, [100, 0]],
+      ['spice', 0, ctx.goods.find((row) => row.id === 'spice')?.equip?.uses, [0]],
+      ['mead', sips / 2, sips, [50]],
+    ]);
   });
 });
 

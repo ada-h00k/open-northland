@@ -247,9 +247,9 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
     update(update) {
       panelFollows = latest === null;
       latest = update;
-      // A good formed in a bag is never stocked: what it was made of stands for it.
+      // A bundle is never stocked: what it holds stands for it.
       rows = goodRows(update.stats, deps.naming, asStockedForms(deps.content, deps.liveStock())).filter(
-        (row) => !systems.formsInBag(deps.content, row.goodType),
+        (row) => !systems.isBundleGood(deps.content, row.goodType),
       );
       range.update(update.shown, update.nowTick);
       draw();

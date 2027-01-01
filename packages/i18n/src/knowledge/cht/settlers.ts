@@ -148,7 +148,7 @@ export const SETTLERS: ArticleGroup = {
           p: '孤單的居民會挑讓村子少耽誤工作的人交談：最好是附近閒著的人，或同樣想交談的人。社交越低，他走得越遠，也越會把不需要交談的人從工作中叫走。在那之前，社交一旦低於{{need.passingChatPct}}%，他會在兩件工作之間和身邊閒著或同樣想交談的人聊上一小段，最多走開幾步。',
         },
         {
-          p: '行囊裡有食物或乾糧的士兵會先就地吃掉，然後才會走去別處用餐：[[article:draughts|飲品與護符]]。',
+          p: '行囊裡有食物（包括乾糧裡的）的士兵會先就地吃掉，然後才會走去別處用餐。附近有[[good:candy|蛋糕]]時例外：[[article:draughts|飲品與護符]]。',
         },
       ],
       see: [
@@ -386,7 +386,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:relief|精神振奮]]',
                 '體力和耐力下降減慢{{draught.meadReliefPct}}%。',
-                '[[good:mead|蜂蜜酒]]或[[good:provisions|乾糧]]',
+                '[[good:mead|蜂蜜酒]]',
               ],
               ['[[state:merry|愉快]]', '社交不會下降。', '[[good:beer|啤酒]]，持續{{draught.beerHold}}'],
               [
@@ -688,7 +688,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             '助手不給婦女、兒童和[[article:heroes|英雄]]發裝備。箭塔駐軍只發[[good:mead|蜂蜜酒]]和[[good:spice|香料]]。',
             '低於[[article:hauling|最低庫存]]的貨物助手不會發放。',
-            '開啟「食物」後，沒有食物的士兵會先從倉庫領取[[good:food_simple|食物]]，再去領蜂蜜酒或香料，兩者在他的行囊裡立刻合成[[good:provisions|乾糧]]。帶著乾糧或旅者護符的士兵不會再領食物、蜂蜜酒或香料；帶著營養藥水的士兵不會再領食物。',
+            '在「食物」一欄選擇每名士兵攜帶幾份：0、1 或 2。不夠的士兵會先從倉庫領取[[good:food_simple|食物]]，再去領蜂蜜酒或香料，吃掉後還會補上。帶著旅者護符的士兵不會領食物、蜂蜜酒或香料；帶著營養藥水的士兵不會領食物。',
             '它會補空位，鐵質工具先於木質工具。開了「替換木質工具」後，它還會讓拿著木質工具的在職者去換鐵質工具：[[article:tools|工具]]。其他東西它不會換成更好的。',
             '每個居民有{{amulet.slots}}個飲品和護符欄位：[[article:draughts|飲品與護符]]。',
             '[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_agility|敏捷藥水]]、[[good:greek_fire|希臘火]]、[[good:poison|毒藥]]、[[good:javelin|標槍]]和[[good:throwing_axe|飛斧]]只發給士兵，依開關下方設定的武器順序：庫存不足時，武器排在前面的先領，持有劃掉武器的士兵不會領到。',
@@ -772,11 +772,11 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '士兵可以在行囊裡攜帶食物，每個欄位一份。他像取蜂蜜酒一樣從倉庫領取：在他的面板裡下令，或在[[article:assistant|助手]]視窗中開啟「食物」。體力降到{{need.drivePct}}%時，他會停下來就地吃掉：體力+{{draught.foodPct}}%，與[[article:food|在外用餐]]相同。',
-            '士兵行囊裡的一份食物和一瓶蜂蜜酒或一份[[good:spice|香料]]會立刻合成[[good:provisions|乾糧]]，只佔一個欄位。士兵帶著其中一樣時，即使行囊已滿也會拿另一樣，乾糧就在它的欄位裡合成。已開封的蜂蜜酒或香料也能合成乾糧，但{{draught.provisionsUses}}份中只保留與剩餘口數或撮數相同比例的份數，向上取整。',
-            '乾糧有{{draught.provisionsUses}}份。每份體力+{{draught.provisionsEnergyPct}}%、耐力+{{draught.provisionsStaminaPct}}%，並像一口蜂蜜酒那樣減緩兩者的下降。體力或耐力降到{{draught.provisionsEatPct}}%、整份能補滿且上一口或上一份的效果已過時，士兵吃一份；體力或耐力降到{{need.drivePct}}%時也總會吃一份。在此之前乾糧原封不動，他會先喝身上別的蜂蜜酒。',
-            '只有士兵攜帶食物和乾糧。士兵轉行時會把未動過的食物放在地上。',
-            '乾糧不會進倉庫，也不會放在地上。士兵卸下乾糧、轉行或陣亡時，未動過的乾糧不論由什麼合成，都會變成食物留在地上，吃過的則會遺失。',
+            '士兵可以在行囊裡攜帶食物。他像取蜂蜜酒一樣從倉庫領取：在他的面板裡下令，或在[[article:assistant|助手]]視窗的「食物」一欄選擇份數。體力降到{{need.drivePct}}%時，他會停下來就地吃掉一份：體力+{{draught.foodPct}}%，與[[article:food|在外用餐]]相同。',
+            '兩份食物，或食物加上蜂蜜酒或[[good:spice|香料]]，會合成[[good:provisions|乾糧]]，只佔一個欄位。乾糧最多裝{{draught.provisionsMeals}}份食物、一瓶蜂蜜酒和一份香料。每名士兵最多帶一份乾糧，裝不下的佔用普通欄位。',
+            '乾糧裡的每樣東西分別生效、分別消耗，和單獨攜帶時一樣。用完的東西，即使行囊已滿，士兵也會補上。裡面什麼都不剩時，乾糧才會消失。',
+            '如果{{draught.cakeWalk}}格以內有[[good:candy|蛋糕]]，飢餓的士兵會省下行囊裡的食物：他走過去吃蛋糕，把食物留給行軍。箭塔守軍和附近有敵人的士兵則吃行囊裡的。',
+            '只有士兵攜帶食物和乾糧。士兵放下乾糧、轉行或陣亡時，裡面的每樣東西分別留在地上。已開封的仍是已開封的，快用完的則會遺失。',
           ],
         },
         {

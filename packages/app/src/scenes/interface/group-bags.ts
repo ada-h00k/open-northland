@@ -50,7 +50,7 @@ const RANKS: readonly Rank[] = [
     x: 16,
     y: COMPANY_Y,
     width: COMPANY_ABREAST,
-    bags: [['javelin', 'mead'], [], ['provisions', 'provisions', 'potion_heal_big']],
+    bags: [['javelin', 'mead'], [], ['provisions', 'food_simple', 'potion_heal_big']],
   },
   {
     who: JOB_BUILDER,

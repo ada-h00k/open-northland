@@ -19,9 +19,11 @@ import type { Fixed } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { BattleFront } from '../../conflict/battle-alert.js';
+import { towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { wearLodging } from '../../family/lodging.js';
 import {
+  carriedMeal,
   carriesNeeds,
   drinkPressingDraughts,
   mutNeeds,
@@ -51,6 +53,8 @@ import type { PlannerSpacing } from '../planner/spacing.js';
 import {
   chooseMeal,
   claimBush,
+  type MealTarget,
+  nearestCandyMeal,
   nearestPrayerSite,
   releaseBushClaim,
   type TargetCandidates,
@@ -191,10 +195,10 @@ function eatCarried(
 }
 
 /**
- * Run the needs ladder for one idle settler: carried draughts, carried food among them, then eat, sleep
- * and pray. Returns true when a rung acted and the settler is spoken for this tick, false when every need
- * is below its threshold or unsatisfiable, in which case the caller falls through to work with the
- * unsatisfied bar clamped at ONE.
+ * Run the needs ladder for one idle settler: carried draughts, carried food among them unless a cake lies
+ * close by, then eat, sleep and pray. Returns true when a rung acted and the settler is spoken for this tick,
+ * false when every need is below its threshold or unsatisfiable, in which case the caller falls through to
+ * work with the unsatisfied bar clamped at ONE.
  *
  * A settler on alert answers a need in place, as {@link answerNeedInPlace} does, except that it walks to
  * food once its hunger turns critical: hunger alone costs hitpoints, so a standoff that never comes to
@@ -231,12 +235,14 @@ export function planNeeds(
     world.remove(e, NeedOrder);
   const ordered = orderedNeed(world, e);
   const needs = needsAfterDraughts(world, ctx, e);
-  if (stopToDrink(world, ctx, front, e, 'late')) return true;
   const hunger = needLevel(needs, 'hunger', ctx.tick);
   const fatigue = needLevel(needs, 'fatigue', ctx.tick);
-  if (pressing(hunger, ordered, 'hunger')) {
-    const search = { terrain, settler, here, load, targets, supply, limit, onAlert };
-    if (seekMeal(world, ctx, e, search, hunger, ordered)) {
+  const hungry = pressing(hunger, ordered, 'hunger');
+  const search = { terrain, settler, here, load, targets, supply, limit, onAlert };
+  const candy = hungry ? candyInsteadOfBag(world, ctx, e, search, ordered) : null;
+  if (stopToDrink(world, ctx, front, e, 'late', candy !== null)) return true;
+  if (hungry) {
+    if (seekMeal(world, ctx, e, search, hunger, ordered, candy)) {
       if (hunger >= NEED_CRITICAL_THRESHOLD) setLoadDown(world, ctx, e, settler);
       return true;
     }
@@ -349,8 +355,26 @@ export interface MealSearch {
 }
 
 /**
+ * The cake a hungry soldier goes for while the food in his bag waits for the march ({@link nearestCandyMeal}),
+ * or null: he carries none, holds a tower, stands on alert or may not go looking, or no cake lies close by.
+ * Owner's rule.
+ */
+function candyInsteadOfBag(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  { terrain, here, targets, supply, limit, onAlert }: MealSearch,
+  ordered: NeedKind | undefined,
+): MealTarget | null {
+  if (carriedMeal(world, ctx, e) === null || !maySeek(world, e, ordered, 'hunger')) return null;
+  if (towerPostFor(world, ctx, e) !== null || onAlert()) return null;
+  const rank = rankFromSpot(limit, here);
+  return nearestCandyMeal(targets, world, ctx, supply, terrain, here, rank, e, limit ?? undefined);
+}
+
+/**
  * The hunger rung for a settler whose `hunger` presses: carried food, its post's larder, then a walk to
- * the meal {@link chooseMeal} picks. False when nothing in reach feeds it.
+ * `chosen`, or else to the meal {@link chooseMeal} picks. False when nothing in reach feeds it.
  */
 function seekMeal(
   world: World,
@@ -359,13 +383,25 @@ function seekMeal(
   { terrain, settler, here, load, targets, supply, limit, onAlert }: MealSearch,
   hunger: Fixed,
   ordered: NeedKind | undefined,
+  chosen: MealTarget | null = null,
 ): boolean {
   const seek = maySeek(world, e, ordered, 'hunger');
   if (seek && eatCarried(world, ctx, e, settler, load)) return true;
   if (seek && eatAtPost(world, ctx, e, settler)) return true;
   const walks = seek && (hunger >= NEED_CRITICAL_THRESHOLD || !onAlert());
   const food = walks
-    ? chooseMeal(targets, world, ctx, supply, terrain, here, rankFromSpot(limit, here), e, limit ?? undefined)
+    ? (chosen ??
+      chooseMeal(
+        targets,
+        world,
+        ctx,
+        supply,
+        terrain,
+        here,
+        rankFromSpot(limit, here),
+        e,
+        limit ?? undefined,
+      ))
     : null;
   if (food !== null) {
     // The claim covers the walk: an eater that has arrived takes the serving itself.

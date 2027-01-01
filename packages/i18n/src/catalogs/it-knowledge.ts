@@ -178,12 +178,7 @@ export const itKnowledge = {
       trade: 'Professione',
       experience: 'Esperienza',
       noExperience: 'Non richiesta',
-      formed: "Si formano nella bisaccia di un soldato da un'unità di ciascuno:",
-      formedOpened: {
-        one: 'Se uno dei due è già iniziato, contengono la quota di {count} porzione pari agli usi che gli restano, arrotondata per eccesso.',
-        few: 'Se uno dei due è già iniziato, contengono la quota delle {count} porzioni pari agli usi che gli restano, arrotondata per eccesso.',
-        many: 'Se uno dei due è già iniziato, contengono la quota delle {count} porzioni pari agli usi che gli restano, arrotondata per eccesso.',
-      },
+      packed: 'Un soldato vi mette al massimo:',
       uses: 'A cosa serve',
       ingredient: 'Ingrediente di:',
       material: 'Materiale per:',

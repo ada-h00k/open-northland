@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createBundleCard } from '../../src/parts/bundle-card.js';
+import { createSocket, type SocketModel } from '../../src/parts/socket.js';
+import { TIP_DELAY_MS } from '../../src/parts/tip-layer.js';
+
+const bundled = (meadPct: number): SocketModel => ({
+  kind: 'item',
+  goodId: 'provisions',
+  wearPct: null,
+  inert: false,
+  label: 'Provisions',
+  tooltip: 'Food: 1 of 2',
+  removeLabel: null,
+  bundle: {
+    foodPct: 50,
+    besidePcts: meadPct === 0 ? [] : [meadPct],
+    card: {
+      title: 'Provisions',
+      cells: [
+        { goodId: 'food_simple', label: 'Food', left: '', leftPct: 100 },
+        { goodId: 'mead', label: 'Mead', left: `${meadPct}`, leftPct: meadPct },
+      ],
+    },
+  },
+});
+const EMPTY: SocketModel = { kind: 'empty', ghost: null, inert: false, label: 'Bag', tooltip: 'Bag' };
+
+function panelWithSocket() {
+  const panel = document.createElement('aside');
+  document.body.append(panel);
+  const socket = createSocket({ bag: true, card: createBundleCard(panel, undefined) });
+  panel.append(socket.element);
+  const face = socket.element.querySelector('button');
+  const card = panel.querySelector<HTMLElement>('.on-bundle-card');
+  if (face === null || card === null) throw new Error('no socket or card');
+  let over = false;
+  vi.spyOn(face, 'matches').mockImplementation(() => over);
+  const hover = (on: boolean): void => {
+    over = on;
+    face.dispatchEvent(new MouseEvent(on ? 'mouseenter' : 'mouseleave'));
+  };
+  return { socket, face, card, hover };
+}
+
+describe('the card of a bundle', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.replaceChildren();
+  });
+
+  it('opens over a resting cursor in the stead of the tooltip, follows the bundle and goes on leave', () => {
+    const { socket, face, card, hover } = panelWithSocket();
+    socket.update(bundled(75));
+    expect(face.hasAttribute('data-tip')).toBe(false);
+    expect(face.getAttribute('aria-description')).toBe('Food: 1 of 2');
+    hover(true);
+    expect(card.hidden).toBe(true);
+    vi.advanceTimersByTime(TIP_DELAY_MS);
+    expect(card.hidden).toBe(false);
+    const left = (): (string | null)[] => [...card.querySelectorAll('small')].map((node) => node.textContent);
+    expect(left()).toEqual(['', '75']);
+    socket.update(bundled(25));
+    expect(left()).toEqual(['', '25']);
+    hover(false);
+    expect(card.hidden).toBe(true);
+  });
+
+  it('goes with the bundle, and when the panel is repainted with no cursor over it', () => {
+    const { socket, face, card, hover } = panelWithSocket();
+    const open = (): void => {
+      socket.update(bundled(75));
+      hover(true);
+      vi.advanceTimersByTime(TIP_DELAY_MS);
+      expect(card.hidden).toBe(false);
+    };
+    open();
+    socket.update(EMPTY);
+    expect(card.hidden).toBe(true);
+    expect(face.getAttribute('data-tip')).toBe('Bag');
+    open();
+    vi.mocked(face.matches).mockReturnValue(false);
+    socket.update(bundled(75));
+    expect(card.hidden).toBe(true);
+  });
+
+  it('fills the food over one half and a column beside it for each good packed with it', () => {
+    const { socket, face } = panelWithSocket();
+    const fills = (): string[] =>
+      [...face.querySelectorAll<HTMLElement>('.on-socket__halves > i')].map((fill) =>
+        fill.style.getPropertyValue('--value'),
+      );
+    socket.update(bundled(75));
+    expect(fills()).toEqual(['75%', '50%']);
+    socket.update(bundled(0));
+    expect(fills()).toEqual(['50%']);
+    expect(face.querySelector('.on-socket__half--food')).not.toBeNull();
+  });
+});

@@ -8,6 +8,8 @@ import { components, systems, type WorldSnapshot } from '@open-northland/sim';
 import { settlerName } from '@open-northland/world/game/character-names/index';
 import { jobDisplayName, vehicleTitle } from '@open-northland/world/game/names';
 import {
+  type BagUnit,
+  bagUnitsOf,
   isAnimalForm,
   isPlayerControllable,
   isSettler,
@@ -212,6 +214,8 @@ interface MemberFacts {
   readonly boots: number | null;
   readonly tool: number | null;
   readonly misc: readonly { readonly goodType: number; readonly used: number | undefined }[];
+  /** Every unit in the bag, those a bundle holds in its stead. */
+  readonly units: readonly BagUnit[];
   readonly stance: GroupStance | null;
   readonly regenerates: boolean;
   readonly vehicle: {
@@ -343,6 +347,7 @@ function settlerFacts(
     boots: slotGood(eq?.boots),
     tool: slotGood(eq?.tool),
     misc,
+    units: bagUnitsOf(eq?.misc),
     stance: mode === undefined ? null : (STANCE_OF_MODE.get(mode) ?? null),
     regenerates: regeneratesInWorld(ent),
     vehicle: null,
@@ -398,6 +403,7 @@ function vehicleFacts(ctx: UnitPanelModelContext, ent: SnapshotEntity, owned: bo
     boots: null,
     tool: null,
     misc: [],
+    units: [],
     stance: null,
     regenerates: false,
     vehicle: {
@@ -490,7 +496,9 @@ function gearRows(
       gear: 'misc',
       items: gearItems(
         ctx,
-        settlers.flatMap((f) => f.misc.map((item) => ({ ...item, id: f.id }))),
+        settlers.flatMap((f) =>
+          f.units.map(({ goodType, degreeOfUse }) => ({ goodType, used: degreeOfUse, id: f.id })),
+        ),
       ),
       bare: settlers.filter((f) => f.misc.length === 0).map((f) => f.id),
     });

@@ -182,7 +182,7 @@ export const economyContent = {
       equip: { category: 'misc', walkStepTicksSaved: 2, walkStepPenaltyPct: 50 },
     },
     { typeId: 29, id: 'amulet_wanderer', weight: 0, equip: { category: 'misc', holdsBodyNeeds: true } },
-    // A soldier's food and mead form it in his bag, opened mead the share of its sips left, rounded up.
+    // What a soldier packs his food and mead in; spices, which a test adds to the goods, have a place too.
     {
       typeId: 30,
       id: 'provisions',
@@ -190,14 +190,15 @@ export const economyContent = {
       equip: {
         category: 'misc',
         wears: true,
-        uses: 2,
-        restorePct: { hunger: 40, fatigue: 40 },
-        needDrainRelief: { pct: 50, ticks: 2160 },
-        stopsToDrink: true,
         soldierOnly: true,
-        formedFrom: [['food_simple', 'mead']],
-        setsDownAs: 'food_simple',
-        formsFromOpened: true,
+        bundle: {
+          base: 'food_simple',
+          holds: [
+            { good: 'food_simple', units: 2 },
+            { good: 'spice', units: 1 },
+            { good: 'mead', units: 1 },
+          ],
+        },
       },
     },
   ],

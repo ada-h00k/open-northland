@@ -119,6 +119,7 @@ export function assistantGrantsSeam(
   host: Pick<
     SessionHost,
     | 'assistantGrants'
+    | 'assistantPairGrants'
     | 'assistantWithheldGrants'
     | 'assistantUpgradesTools'
     | 'assistantPostsGraduates'
@@ -163,6 +164,30 @@ export function assistantGrantsSeam(
       const goods = grantGoods.get(id);
       if (goods === undefined) return false;
       for (const goodType of goods) enqueue({ kind: 'setAssistantGrant', player: seat, goodType, enabled });
+      return true;
+    },
+    readUnits: (id) => {
+      const seat = player();
+      const pairs = seat === null ? [] : host.assistantPairGrants(seat);
+      return grantGoods.get(id)?.every((goodType) => pairs.includes(goodType)) === true
+        ? components.PAIR_GRANT_UNITS
+        : 1;
+    },
+    setUnits: (id, units) => {
+      const seat = player();
+      if (!writable() || seat === null) return false;
+      const goods = grantGoods.get(id);
+      if (goods === undefined) return false;
+      const enabled = units > 0;
+      for (const goodType of goods) {
+        enqueue({
+          kind: 'setAssistantGrant',
+          player: seat,
+          goodType,
+          enabled,
+          ...(enabled ? { units } : {}),
+        });
+      }
       return true;
     },
     offered: (id) => {

@@ -13,6 +13,7 @@ import { type GiveSwitchGear, giveSwitchGearOf } from '@open-northland/world/gam
 import { settlerName } from '@open-northland/world/game/character-names/index';
 import { buildingTitle, jobDisplayName } from '@open-northland/world/game/names';
 import {
+  bagUnitsAt,
   buildingTypeOf,
   childAgeYearsOf,
   isAdult,
@@ -84,14 +85,16 @@ function wornSlots(ent: SnapshotEntity): WornSlots {
   };
 }
 
-/** The entries of `itemOfGood` (by good type) in the bag of `ent`. */
+/** The entries of `itemOfGood` (by good type) in the bag of `ent`, a bundle and what it holds alike. */
 function bagItems<T>(ent: SnapshotEntity, itemOfGood: ReadonlyMap<number, T>): readonly T[] {
   const { misc } = (ent.components.Equipment ?? {}) as { misc?: unknown };
   if (!Array.isArray(misc)) return [];
   const held = new Set<T>();
   for (const slot of misc as readonly ({ goodType?: unknown } | null)[]) {
-    const item = itemOfGood.get(num(slot?.goodType) ?? -1);
-    if (item !== undefined) held.add(item);
+    for (const goodType of [num(slot?.goodType), ...bagUnitsAt(slot).map((unit) => unit.goodType)]) {
+      const item = goodType === undefined ? undefined : itemOfGood.get(goodType);
+      if (item !== undefined) held.add(item);
+    }
   }
   return [...held];
 }

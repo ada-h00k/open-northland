@@ -49,29 +49,13 @@ describe('EquipClass', () => {
     ).toThrow();
   });
 
-  it('keeps the soldier-only and formed-from marks to misc goods, forming from an opened part only with both', () => {
-    const pairs = [
-      ['food_simple', 'mead'],
-      ['food_simple', 'spice'],
-    ] as const;
-    const ration = {
-      wears: true,
-      uses: 2,
-      soldierOnly: true,
-      formedFrom: pairs,
-      setsDownAs: 'food_simple',
-    } as const;
-    expect(EquipClass.parse({ category: 'misc', ...ration }).formedFrom).toEqual(pairs);
-    expect(() => EquipClass.parse({ category: 'boots', ...ration })).toThrow(/only a misc good/);
-    expect(EquipClass.parse({ category: 'misc', ...ration, formsFromOpened: true }).formsFromOpened).toBe(
-      true,
-    );
-    const { formedFrom: _parts, setsDownAs: _leaves, ...unformed } = ration;
-    expect(() => EquipClass.parse({ category: 'misc', ...unformed, formsFromOpened: true })).toThrow(
-      /opened part/,
-    );
-    const { setsDownAs: _alone, ...noLeftover } = ration;
-    expect(() => EquipClass.parse({ category: 'misc', ...noLeftover })).toThrow();
+  it('takes a bundle only on a misc good with no uses of its own, one that holds its base good', () => {
+    const bundle = { base: 'food_simple', holds: [{ good: 'food_simple', units: 2 }] } as const;
+    const ration = { category: 'misc', wears: true, soldierOnly: true, bundle } as const;
+    expect(EquipClass.parse(ration).bundle).toEqual(bundle);
+    expect(() => EquipClass.parse({ ...ration, category: 'boots' })).toThrow(/only a misc good/);
+    expect(() => EquipClass.parse({ ...ration, uses: 2 })).toThrow(/used up by what it holds/);
+    expect(() => EquipClass.parse({ ...ration, bundle: { ...bundle, base: 'mead' } })).toThrow(/base good/);
   });
 
   it('takes a meal bonus only on a misc good that wears down', () => {

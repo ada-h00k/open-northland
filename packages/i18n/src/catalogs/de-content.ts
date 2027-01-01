@@ -140,7 +140,7 @@ export const deContent = {
   },
   goodHelp: {
     provisions:
-      'Proviant entsteht im Gepäck eines Soldaten, sobald er Nahrung und dazu Met oder Gewürze dabeihat. Eine Portion macht ihn satt, gibt ihm Kraft zurück und bremst Hunger und Müdigkeit, er kehrt also seltener in die Siedlung zurück. Kein Lager nimmt ihn an.',
+      'Nahrung, Met und Gewürze eines Soldaten, auf einen Platz gepackt. Proviant fasst zwei Stück Nahrung, einen Met und einmal Gewürze, und jedes davon wird für sich verbraucht. Ein Soldat trägt höchstens einen Proviant. Kein Lager nimmt ihn an.',
     amulet_wanderer:
       'Wer es trägt, wird weder hungrig noch müde, auch nicht bei der Arbeit und unterwegs. Der Münzmacher stellt es in der Münzpräge her. Es nutzt sich nie ab.',
     poison:
@@ -1078,12 +1078,12 @@ export const deContent = {
     'soldier-provisions': {
       title: 'Essen des Soldaten',
       summary:
-        'Mit eingeschalteter Nahrung und eingeschaltetem Met im Assistenten holen drei Soldaten zuerst Nahrung, nämlich Brot aus der Bäckerei, und dann Met im Hauptquartier. Im Gepäck wird beides zu Proviant. Ihre Energie sinkt unter die Met-Stufe, aber eine ganze Portion hätte noch keinen Platz, also bleibt der Proviant unangetastet. Ein hungriger vierter Soldat isst eine Portion, sobald sein Proviant entsteht. Zwei ausgeruhte Soldaten mit angebrochenem Met holen nur Nahrung: Met mit einem getrunkenen Schluck ergibt ganzen Proviant, mit zweien Proviant mit einer Portion. Der letzte geht mit Nahrung im Gepäck nach Osten und isst sie unterwegs, wenn seine Energie knapp wird.',
+        'Im Assistenten sind 2 Stück Nahrung gewählt, und Met ist eingeschaltet. Drei Soldaten holen je zwei Brote aus der Bäckerei und Met im Hauptquartier, und alles passt als Proviant auf einen Platz. Ein vierter hat ein Stück Nahrung und angebrochenen Met: Er holt das zweite Stück, und der Met bleibt angebrochen. Ein hungriger fünfter Soldat geht für einen Kuchen ins Hauptquartier und lässt seinen Proviant unangetastet. Der letzte marschiert nach Osten, weit weg von jedem Kuchen: Wird er hungrig, isst er unterwegs ein Stück Nahrung mit einer Prise Gewürze.',
     },
     'provisions-set-down': {
       title: 'Proviant ablegen',
       summary:
-        'Zwei Soldaten tragen Proviant, einer ganz, einer mit einer gegessenen Portion. Beide legen ihn ab: Der ganze Proviant wird zu Nahrung zu Füßen des Soldaten, der angebrochene geht verloren.',
+        'Zwei Soldaten legen ihren Proviant ab. Neben dem ersten liegen einzeln zwei Stück Nahrung, ein Met und Gewürze. Neben dem zweiten liegen ein Stück Nahrung und ein angebrochener Met, der angebrochen bleibt.',
     },
     'scout-claim': {
       title: 'Ein Kundschafter fängt ein Tier',

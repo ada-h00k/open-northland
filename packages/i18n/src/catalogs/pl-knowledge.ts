@@ -160,12 +160,7 @@ export const plKnowledge = {
       trade: 'Zawód',
       experience: 'Doświadczenie',
       noExperience: 'Nie wymaga',
-      formed: 'Powstaje w ekwipunku żołnierza z jednej sztuki każdego:',
-      formedOpened: {
-        one: 'Gdy któraś z nich jest napoczęta, ma taką część z {count} porcji, jaka część użyć jej została, zaokrągloną w górę.',
-        few: 'Gdy któraś z nich jest napoczęta, ma taką część z {count} porcji, jaka część użyć jej została, zaokrągloną w górę.',
-        many: 'Gdy któraś z nich jest napoczęta, ma taką część z {count} porcji, jaka część użyć jej została, zaokrągloną w górę.',
-      },
+      packed: 'Żołnierz pakuje do niego najwyżej:',
       uses: 'Do czego służy',
       ingredient: 'Składnik:',
       material: 'Materiał na:',

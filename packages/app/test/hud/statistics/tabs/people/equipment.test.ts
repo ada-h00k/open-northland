@@ -53,9 +53,12 @@ describe('gearRows', () => {
     expect(rowOf(rows, 'armor')?.lacking).toEqual([soldier.id]);
   });
 
-  it("keeps a soldier's food to soldiers and takes his provisions for the food and mead they hold", () => {
+  it("keeps a soldier's food to soldiers", () => {
     const worker = person('worker', job('joiner'));
-    const fed = person('soldier', job('soldier_spear'), [['misc', 'provisions']]);
+    const fed = person('soldier', job('soldier_spear'), [
+      ['misc', 'food_simple'],
+      ['misc', 'mead'],
+    ]);
     const hungry = person('soldier', job('soldier_spear'));
     const stock = new Set([good('mead'), good('food_simple')]);
     const rows = gearRows(content, index, [worker, fed, hungry], (goodType) => stock.has(goodType));

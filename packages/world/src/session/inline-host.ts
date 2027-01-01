@@ -61,6 +61,7 @@ export function inlineSessionHost(sim: Simulation, options: InlineSessionHostOpt
     hasMetPlayer: (viewer, other) => sim.hasMetPlayer(viewer, other),
     assistantCounters: (player) => sim.assistantCounters(player),
     assistantGrants: (player) => sim.assistantGrants(player),
+    assistantPairGrants: (player) => sim.assistantPairGrants(player),
     assistantWeaponVetoes: (player) => sim.assistantWeaponVetoes(player),
     assistantWithheldGrants: (player) => sim.assistantWithheldGrants(player),
     assistantExperienceLimit: (player) => sim.assistantExperienceLimit(player),

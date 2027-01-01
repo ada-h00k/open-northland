@@ -11,6 +11,7 @@ import {
   type WorldSnapshot,
 } from '@open-northland/sim';
 import {
+  bagUnitsOf,
   isFinishedBuilding,
   num,
   ownerPlayerOf,
@@ -164,12 +165,7 @@ function countSoldier(tally: ArmyTally, e: EntitySnapshot, by: number): void {
     const stamped = num((e.components.Armor as { armorClass?: unknown } | undefined)?.armorClass);
     if (stamped !== undefined) bump(tally.stampedArmour, stamped, by);
   }
-  if (Array.isArray(eq?.misc)) {
-    for (const slot of eq.misc as RawSlot[]) {
-      const good = slotGood(slot);
-      if (good !== undefined) bump(tally.carried, good, by);
-    }
-  }
+  for (const { goodType } of bagUnitsOf(eq?.misc)) bump(tally.carried, goodType, by);
 }
 
 function tally(state: ArmyTallies, e: EntitySnapshot, by: number): void {

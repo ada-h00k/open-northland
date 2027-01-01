@@ -56,8 +56,9 @@ describe('group panel model', () => {
         .map((m) => m.bag.map((good) => [good.goodId, good.count]));
     expect(bagsOf('Miecznik (długi miecz)', 2)).toEqual([[['mead', 1]], [['food_simple', 1]]]);
     expect(bagsOf('Włócznik', 3)[2]).toEqual([
+      ['food_simple', 1],
       ['potion_heal_big', 1],
-      ['provisions', 2],
+      ['provisions', 1],
     ]);
     expect(bagsOf('Cywil', 3)).toEqual([
       [['spice', 1]],

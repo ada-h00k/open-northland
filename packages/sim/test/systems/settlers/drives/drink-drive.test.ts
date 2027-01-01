@@ -62,9 +62,11 @@ const ATTACK_SWING = { atomicId: 81, elapsed: 4, duration: 4 } as const;
 
 const FOOD = 3;
 const MEAD = 13;
-/** The fixture's provisions: two portions, each 40% of both bars and mead's relief; a soldier's alone. */
+/** The fixture's provisions, which pack a soldier's food and mead. */
 const PROVISIONS = 30;
-/** What a unit of carried food and a portion of provisions restore: 40% of a bar. */
+/** Spices, added by the test that carries them. */
+const SPICE = 31;
+/** What a unit of carried food restores: 40% of a bar. */
 const PORTION: Fixed = fx.div(fx.fromInt(2), fx.fromInt(5));
 /** The fixture's soldier trade (`soldier_unarmed`). */
 const SOLDIER = 31;
@@ -241,43 +243,56 @@ describe('drink drive - hunger and fatigue draughts', () => {
     expect(eats(PRESSING, WOODCUTTER)).toBe(false);
   });
 
-  it('provisions wait until a whole portion fits, then go before mead: both bars restored and the relief started', () => {
-    const eatsAt = (level: Fixed) => {
+  it('the food and the mead in provisions each serve as if loose: a sip at the mead level, a meal at the drive level', () => {
+    const takes = (level: Fixed, goodType: number, left: readonly number[]): void => {
       const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
       const soldier = needsSettlerAt(sim, 0, 0, { hunger: level, fatigue: level }, SOLDIER);
-      carryDraughts(sim, soldier, [fresh(MEAD), fresh(PROVISIONS)]);
+      const packed = { ...fresh(PROVISIONS), holds: [fresh(FOOD), fresh(MEAD)] };
+      carryDraughts(sim, soldier, [null, packed]);
+      if (goodType === FOOD)
+        startDrainRelief(sim.world, soldier, fixtureTick(sim), { pct: 50, ticks: MEAD_RELIEF_TICKS });
       plannerSystem(sim.world, ctxOf(sim));
-      return { sim, soldier };
+      expect(sim.world.get(soldier, CurrentAtomic).effect).toMatchObject({
+        kind: 'drink',
+        slot: 1,
+        goodType,
+      });
+      finishClip(sim, soldier);
+      const held = sim.world.get(soldier, Equipment).misc[1];
+      expect(held?.holds?.map((unit) => unit.goodType)).toEqual(left);
+      // The meal fills Energy alone; mead restores neither bar.
+      const eaten = goodType === FOOD ? PORTION : fx.fromInt(0);
+      expect(needsOf(sim, soldier)).toMatchObject({ hunger: fx.sub(level, eaten), fatigue: level });
     };
-    // At the mead level a portion would overfill both bars: the mead is drunk for the relief instead.
-    const early = eatsAt(DRINK_IN_PLACE_LEVEL);
-    expect(drinkingSlot(early.sim, early.soldier)).toBe(0);
-
-    const { sim, soldier } = eatsAt(HALF);
-    expect(drinkingSlot(sim, soldier)).toBe(1);
-    finishClip(sim, soldier);
-    const after = fx.sub(HALF, PORTION);
-    expect(needsOf(sim, soldier)).toMatchObject({ hunger: after, fatigue: after });
-    expect(sim.world.get(soldier, SettlerNeeds).reliefUntil).toBe(fixtureTick(sim) + MEAD_RELIEF_TICKS);
-    expect(sim.world.get(soldier, Equipment).misc[1]).toEqual({ goodType: PROVISIONS, degreeOfUse: HALF });
+    takes(DRINK_IN_PLACE_LEVEL, MEAD, [FOOD, MEAD]);
+    takes(PRESSING, FOOD, [MEAD]);
   });
 
-  it('under a running relief the last portion of provisions waits for the drive level, then empties the place', () => {
-    const opened = (hunger: Fixed) => {
-      const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(8, 1) });
-      const soldier = needsSettlerAt(sim, 0, 0, { hunger }, SOLDIER);
-      carryDraughts(sim, soldier, [{ goodType: PROVISIONS, degreeOfUse: HALF }]);
-      startDrainRelief(sim.world, soldier, fixtureTick(sim), { pct: 50, ticks: MEAD_RELIEF_TICKS });
-      plannerSystem(sim.world, ctxOf(sim));
-      return { sim, soldier };
-    };
-    const early = opened(DRINK_IN_PLACE_LEVEL);
-    expect(drinkingSlot(early.sim, early.soldier)).toBeNull();
-
-    const { sim, soldier } = opened(PRESSING);
-    expect(drinkingSlot(sim, soldier)).toBe(0);
+  it('a meal out of the bag takes a pinch of the spices packed beside it', () => {
+    const base = testContent();
+    const equip = {
+      category: 'misc',
+      wears: true,
+      uses: 5,
+      mealBonusPct: { hunger: 15, fatigue: 15 },
+    } as const;
+    const content = parseContentSet({
+      ...base,
+      goods: [...base.goods, { typeId: SPICE, id: 'spice', weight: 1, equip }],
+    });
+    const sim = new Simulation({ seed: 1, content, map: grassMap(8, 1) });
+    const soldier = needsSettlerAt(sim, 0, 0, { hunger: PRESSING, fatigue: HALF }, SOLDIER);
+    carryDraughts(sim, soldier, [{ ...fresh(PROVISIONS), holds: [fresh(FOOD), fresh(SPICE)] }]);
+    plannerSystem(sim.world, ctxOf(sim));
     finishClip(sim, soldier);
-    expect(sim.world.get(soldier, Equipment).misc[0]).toBeNull();
+
+    const { hunger, fatigue } = needsOf(sim, soldier);
+    expect(hunger).toBeLessThan(fx.sub(PRESSING, PORTION));
+    expect(fatigue).toBeLessThan(HALF);
+    const [spice, ...rest] = sim.world.get(soldier, Equipment).misc[0]?.holds ?? [];
+    expect(rest).toEqual([]);
+    expect(spice).toMatchObject({ goodType: SPICE });
+    expect(spice?.degreeOfUse).toBeGreaterThan(fx.fromInt(0));
   });
 
   it('a walker half through a bar stops on the way to drink its mead, clear of both ends; a loaded one later', () => {

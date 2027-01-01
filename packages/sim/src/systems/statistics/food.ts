@@ -8,7 +8,6 @@ import {
   recordFoodUse,
 } from '../../components/index.js';
 import type { DeepReadonly, Entity, World } from '../../ecs/world.js';
-import { foldFormedGoods } from '../equipment/forming.js';
 import { cookingWareOf, edibleGoodFormOf, isEdibleFoodIn, isFighter } from '../readviews/index.js';
 
 /** Count `units` of `goodType` gone to `use` when it is food, under the food a dish becomes. */
@@ -61,7 +60,6 @@ export function foodMadeByDish(
 
 /**
  * {@link foodUseKey} -> units of food gone to each use, summing to the food `ledger` counted consumed.
- * Provisions count as the one unit of food formed into them.
  */
 export function foodUsed(
   content: ContentSet,
@@ -69,7 +67,7 @@ export function foodUsed(
   food: DeepReadonly<PlayerFood>,
 ): Map<number, number> {
   const used = new Map(food.used);
-  for (const [good, units] of foldFormedGoods(content, ledger.gearSpent)) {
+  for (const [good, units] of ledger.gearSpent) {
     if (isEdibleFoodIn(content, good)) add(used, foodUseKey('bags', edibleGoodFormOf(content, good)), units);
   }
   return used;

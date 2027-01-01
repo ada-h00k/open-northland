@@ -16,6 +16,7 @@ import {
   assistantFoundsFamilies,
   assistantGrantedGoods,
   assistantMovesFlags,
+  assistantPairGrants,
   assistantPostsGraduatesEntity,
   assistantPractisesTrades,
   assistantSettingsVersion,
@@ -755,6 +756,11 @@ export class Simulation {
   /** The good types `player`'s assistant may hand out, as a detached copy of the command's state. */
   assistantGrants(player: number): readonly number[] {
     return [...assistantGrantedGoods(this.world, player)];
+  }
+
+  /** The good types `player`'s assistant hands a man two units of, as a detached copy. */
+  assistantPairGrants(player: number): readonly number[] {
+    return [...assistantPairGrants(this.world, player)];
   }
 
   /** The good types `player`'s assistant withholds from each group, as detached copies. */

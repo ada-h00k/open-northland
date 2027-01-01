@@ -130,6 +130,12 @@ export function setTip(node: HTMLElement, text: string): void {
   else setAttribute(node, DESCRIPTION_ATTRIBUTE, text);
 }
 
+/** The words of a control whose tip is a card of its own, for assistive tech alone: no chip shows. */
+export function setCardTip(node: HTMLElement, text: string): void {
+  removeAttribute(node, TIP_ATTRIBUTE);
+  setAttribute(node, DESCRIPTION_ATTRIBUTE, text);
+}
+
 /** The tip of a readout: `title` heads it, and the tip layer shows it at once and through a press. */
 export function setReadout(node: HTMLElement, title: string, lines: readonly string[]): void {
   setAttribute(node, READOUT_ATTRIBUTE, '');

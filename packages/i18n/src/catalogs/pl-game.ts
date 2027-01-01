@@ -609,7 +609,7 @@ export const plGame = {
       },
       relief: {
         title: 'Pokrzepiony',
-        text: 'Po Miodzie pitnym lub Prowiancie Energia i Wytrzymałość spadają o {pct}% wolniej.',
+        text: 'Po Miodzie pitnym Energia i Wytrzymałość spadają o {pct}% wolniej.',
       },
       merry: {
         title: 'Rozweselony',
@@ -804,7 +804,9 @@ export const plGame = {
         few: '{left} z {count} rzutów',
         many: '{left} z {count} rzutów',
       },
-      takeOffLeaves: 'Odłożony zostaje jako: {good}.',
+      packed: '{good}: {left}',
+      packedNone: 'brak',
+      takeOffUnpacks: 'Odłożony rozkłada się: każda rzecz leży na ziemi osobno.',
       carrying: 'niesie',
       towards: 'do {place}',
       tracking: 'tropi zwierzynę: {pct}%',
@@ -1811,7 +1813,15 @@ export const plGame = {
       workTip: 'Pomoc w rozdzielaniu pracy.',
       supplies: 'Zapasy',
       suppliesTip:
-        'Żywność, miód pitny, mikstury i pergamin. Po jednej sztuce każdego rodzaju na osobę; kto ma małą miksturę, nie idzie po dużą. Żywność dostają tylko żołnierze, a razem z miodem pitnym staje się w ich ekwipunku prowiantem.',
+        'Żywność, miód pitny, mikstury i pergamin. Po jednej sztuce każdego rodzaju na osobę, żywności do dwóch; kto ma małą miksturę, nie idzie po dużą. Żywność dostają tylko żołnierze. Razem z miodem pitnym i przyprawami zajmuje w ich ekwipunku jedno miejsce jako prowiant.',
+      units: {
+        label: 'Ile sztuk na żołnierza',
+        tips: {
+          0: 'Żołnierze nie dostają żywności.',
+          1: 'Każdy żołnierz ma jedną sztukę żywności.',
+          2: 'Każdy żołnierz ma dwie sztuki żywności. Obie mieszczą się w jednym miejscu, w prowiancie.',
+        },
+      },
       charms: 'Amulety',
       charmsTip: 'Po jednym każdego rodzaju na osobę. Amulet się nie zużywa.',
       shortage: {
@@ -1896,7 +1906,7 @@ export const plGame = {
         },
         giveFood: {
           label: 'Żywność',
-          tip: 'Każdy żołnierz bez żywności pójdzie po nią do magazynu, zanim pójdzie po miód pitny. Razem z miodem pitnym staje się w jego ekwipunku prowiantem. Cywile i Pracownicy jej nie dostają.',
+          tip: 'Żołnierz, który ma mniej żywności niż tu wybrano, idzie po nią do magazynu, zanim pójdzie po miód pitny. Dwie sztuki żywności albo żywność z miodem pitnym lub przyprawami to prowiant i zajmują jedno miejsce. Cywile i Pracownicy żywności nie dostają.',
         },
         giveMead: {
           label: 'Miód Pitny',
@@ -2220,12 +2230,10 @@ export const plGame = {
       saverIdle: 'W wybranym okresie nieużywane. Jedna sztuka oszczędza {each} żywności.',
       saversTip:
         'Żywność zaoszczędzona dzięki tym towarom. Szacunek: Energia z nich i Energia oszczędzona, przeliczone na średni posiłek. Bez Wytrzymałości.',
-      saversEmpty: 'Brak użytego miodu pitnego, przypraw i prowiantu.',
+      saversEmpty: 'Brak użytego miodu pitnego i przypraw.',
       saverTips: {
         relief: 'Łyk na kilka minut spowalnia spadek Energii.',
         meal: 'Szczypta dodaje Energię do posiłku.',
-        formed:
-          'Daje więcej Energii niż sama żywność i spowalnia jej spadek. Liczy się tylko nadwyżka ponad żywność, z której powstał.',
       },
       columns: {
         kind: 'Rodzaj',
@@ -2257,7 +2265,7 @@ export const plGame = {
         men: 'Posiłki mężczyzn, którzy nie walczą.',
         women: 'Posiłki kobiet.',
         fighters: 'Posiłki żołnierzy z magazynów, wież i statków.',
-        bags: 'Żywność i Prowiant, które żołnierze zużyli z ekwipunku. Prowiant liczy się jako jedna sztuka żywności.',
+        bags: 'Żywność, którą żołnierze zjedli z ekwipunku, także z Prowiantu.',
         births: 'Żywność, którą para zużywa na dziecko.',
         crafting: 'Żywność zużyta jako składnik w warsztatach.',
         tribute: 'Żywność oddana jako danina.',

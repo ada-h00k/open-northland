@@ -1,4 +1,3 @@
-import type { ContentSet } from '@open-northland/data';
 import {
   Age,
   Building,
@@ -25,14 +24,13 @@ import {
   SettlerProgress,
   type SoldierKitCount,
   soldierKitKey,
+  unitsAt,
   zeroHistoryTotals,
 } from '../../components/index.js';
-import { contentIndex } from '../../core/content-index.js';
 import { type Fixed, fx, ONE, ZERO } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
-import { carriedMealPct, foldFormedGoods } from '../equipment/forming.js';
 import { homeFamilyCapacity } from '../family/home-quality.js';
 import { builtHomeType, familyCountOf } from '../family/households.js';
 import { reliefSpares, uncountedHunger } from '../lifecycle/needs/levels.js';
@@ -47,8 +45,6 @@ import {
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { seatStockOf, workerPostsOf } from '../stores/index.js';
 import { foodMadeByDish, foodUsed } from './food.js';
-
-const FULL_PCT = 100;
 
 /** A house's posts, every slot's head count summed. */
 function postsOfHouse(ctx: SystemContext, house: StandingHouseFields): number {
@@ -83,14 +79,16 @@ function addWornSlot(worn: Map<number, number>, slot: { readonly goodType: numbe
   if (slot !== null) worn.set(slot.goodType, (worn.get(slot.goodType) ?? 0) + GEAR_SLOT_UNITS);
 }
 
-/** Add the goods `equipment`'s slots hold to `worn`, one unit a slot. */
+/** Add the goods `equipment`'s slots hold to `worn`, each unit of a bundle as its own good. */
 function addWorn(worn: Map<number, number>, equipment: Readonly<EquipmentData> | undefined): void {
   if (equipment === undefined) return;
   addWornSlot(worn, equipment.boots);
   addWornSlot(worn, equipment.tool);
   addWornSlot(worn, equipment.weapon);
   addWornSlot(worn, equipment.armor);
-  for (const slot of equipment.misc) addWornSlot(worn, slot);
+  for (const slot of equipment.misc) {
+    if (slot !== null) for (const unit of unitsAt(slot)) addWornSlot(worn, unit);
+  }
 }
 
 /** What the time since the living's bars were stored took off their food bars by cause, and what each good's
@@ -193,13 +191,9 @@ function sampleParts(energy: Fixed): number {
   return fx.toInt(fx.mulInt(energy, HUNGER_SAMPLE_PARTS));
 }
 
-/** The uses of the carried goods that spare `player`'s food and what each good gave the food bars, less the
- *  meal the food in a formed good would have been by itself: what is left of it is the drink's or the
- *  spices' doing. Each use pays its share of that meal, so a unit opened and lost pays for what it gave. An
- *  approximation for a unit formed from an opened part, whose fewer uses hold the whole meal. */
+/** The uses of the carried goods that spare `player`'s food and what each good gave the food bars. */
 function aidSample(
   world: World,
-  content: ContentSet,
   player: number,
   uncounted: UncountedHunger,
 ): Pick<PlayerSample, 'aidUses' | 'aidEnergy'> {
@@ -207,10 +201,7 @@ function aidSample(
   const aidEnergy = new Map<number, number>();
   for (const [good, { uses, energy }] of playerHunger(world, player).aids) {
     aidUses.set(good, uses);
-    const parts = sampleParts(fx.add(energy, uncounted.spared.get(good) ?? ZERO));
-    const ratedUses = contentIndex(content).goods.get(good)?.equip?.uses ?? 1;
-    const ownMeals = (uses * carriedMealPct(content, good)) / ratedUses;
-    aidEnergy.set(good, Math.max(0, parts - Math.trunc((ownMeals * HUNGER_SAMPLE_PARTS) / FULL_PCT)));
+    aidEnergy.set(good, sampleParts(fx.add(energy, uncounted.spared.get(good) ?? ZERO)));
   }
   return { aidUses, aidEnergy };
 }
@@ -260,13 +251,13 @@ export function playerSample(
   return {
     totals,
     stock,
-    worn: foldFormedGoods(ctx.content, worn),
+    worn,
     produced: foldDishes(ctx.content, ledger.goodsProduced),
-    consumed: foldDishes(ctx.content, foldFormedGoods(ctx.content, ledger.goodsConsumed)),
+    consumed: foldDishes(ctx.content, ledger.goodsConsumed),
     foodMade: foodMadeByDish(ctx.content, ledger, food),
     foodUsed: foodUsed(ctx.content, ledger, food),
     hunger: hungerSample(world, player, uncounted),
-    ...aidSample(world, ctx.content, player, uncounted),
+    ...aidSample(world, player, uncounted),
     soldiersKilled,
     buildingsRazed,
     ...experience.flows,

@@ -98,6 +98,7 @@ export {
   type EquipSlotModel,
   type EquipSlotRef,
   equipmentRows,
+  type PackedGood,
 } from './settler-equipment.js';
 export type {
   SeatControl,

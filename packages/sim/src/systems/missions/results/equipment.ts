@@ -6,11 +6,10 @@ import {
   writeEquipSlot,
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
-import { ZERO } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { towerPostFor } from '../../conflict/tower-post.js';
 import type { ContentContext, SystemContext } from '../../context.js';
-import { formingPlaceIn, formWithHeldPart } from '../../equipment/index.js';
+import { freshSlot, isBundleGood, packBag, packingPlaceIn, packUnit } from '../../equipment/index.js';
 import {
   heroMayCarry,
   isHero,
@@ -32,14 +31,14 @@ const WEAPON_SLOT: EquipCategory = 'weapon';
 const FIRST_MISC_PLACE = 0;
 
 /**
- * Our line, not the original's: give every living member of group `humanId` a fresh `good` in the slot
- * its equip class names, by the rules a person takes goods by. The good in a slot goes, as a gear step
- * replaces it; a carried good forms a good with a held part in its place, else takes the first free place,
- * and is lost on a person with neither. A weapon is taken up as at a store, so a soldier's class follows
- * it, but he keeps his stance and post. A member who may not hold the good, a woman, a child or a hero
- * outside his bag, is left as he is, and so is one the map marks with the hero glow, who keeps what he was
- * placed with. A good no slot takes acts on nobody. With `sharePct` each member who could take the good draws once, in member order,
- * whether he gets it; without it nobody draws.
+ * Our line, not the original's: give every living member of group `humanId` a fresh `good` in the slot its
+ * equip class names, by the rules a person takes goods by. The good in a slot goes, as a gear step replaces
+ * it; a carried good is packed with what the bag holds, else takes the first free place, and is lost on a
+ * person with room for neither. A bundle comes full, and fills the one he carries. A weapon is taken up as at
+ * a store, so a soldier's class follows it, but he keeps his stance and post. A member who may not hold the
+ * good, a woman, a child or a hero outside his bag, is left as he is, and so is one the map marks with the
+ * hero glow, who keeps what he was placed with. A good no slot takes acts on nobody. With `sharePct` each
+ * member who could take the good draws once, in member order, whether he gets it; without it nobody draws.
  */
 export function equipScriptedHumans(
   pass: MissionPass,
@@ -60,20 +59,24 @@ export function equipScriptedHumans(
     if (place < 0) continue;
     if (sharePct !== undefined && !chanceHolds(ctx.rng, sharePct)) continue;
     ensureEquipment(world, e);
-    const unit = { goodType: good, degreeOfUse: ZERO };
+    const unit = freshSlot(ctx.content, good);
     if (category === 'weapon') wieldWeaponGoodInPlace(world, ctx, e, good);
-    else if (category !== 'misc' || !formWithHeldPart(world, ctx, e, unit))
+    else if (category !== 'misc' || !packUnit(world, ctx, e, unit)) {
       writeEquipSlot(world, e, category, place, unit);
+      if (unit.holds !== undefined) packBag(world, ctx, e);
+    }
   }
 }
 
-/** The misc place `e` takes a unit of `good` in: the first free one, else that of a held part it forms a
- *  good with; -1 when he has neither. */
+/** The misc place `e` takes a unit of `good` in: a bundle that of the one he carries, as a bag holds one at
+ *  most, any other good the first free one, else the one it is packed in; -1 when he has none. */
 function miscPlaceFor(world: World, ctx: SystemContext, e: Entity, good: number): number {
   const misc = world.tryGet(e, Equipment)?.misc;
   if (misc === undefined) return FIRST_MISC_PLACE;
+  const carried = isBundleGood(ctx.content, good) ? misc.findIndex((slot) => slot?.goodType === good) : -1;
+  if (carried >= 0) return carried;
   const free = misc.indexOf(null);
-  return free >= 0 ? free : formingPlaceIn(ctx.content, misc, good, isSoldier(world, ctx.content, e));
+  return free >= 0 ? free : packingPlaceIn(ctx.content, misc, good, isSoldier(world, ctx.content, e));
 }
 
 /**

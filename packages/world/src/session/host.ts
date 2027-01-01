@@ -149,6 +149,8 @@ export interface SessionHost {
   assistantCounters(player: number): Readonly<AssistantCounterValues>;
   /** The good types `player`'s assistant may hand out. */
   assistantGrants(player: number): readonly number[];
+  /** The granted goods `player`'s assistant hands a man two units of. */
+  assistantPairGrants(player: number): readonly number[];
   /** The weapon goods `player`'s assistant never arms a recruit with. */
   assistantWeaponVetoes(player: number): readonly number[];
   /** The good types `player`'s assistant withholds from each group of men. */

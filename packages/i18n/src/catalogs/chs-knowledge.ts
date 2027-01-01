@@ -159,12 +159,7 @@ export const chsKnowledge = {
       trade: '职业',
       experience: '经验',
       noExperience: '无需',
-      formed: '士兵同时携带以下物品各一份时，自动合成：',
-      formedOpened: {
-        one: '其中一件已开封时，按它剩余用量的比例保留{count}份中的相应份数，向上取整。',
-        few: '其中一件已开封时，按它剩余用量的比例保留{count}份中的相应份数，向上取整。',
-        many: '其中一件已开封时，按它剩余用量的比例保留{count}份中的相应份数，向上取整。',
-      },
+      packed: '士兵最多可装入：',
       uses: '用途',
       ingredient: '原料：',
       material: '材料：',

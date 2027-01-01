@@ -218,8 +218,8 @@ export function edibleStock(rows: readonly GoodRow[], edible: (goodType: number)
   return stocks.length === 0 ? null : stocks.reduce((sum, stock) => sum + stock, 0);
 }
 
-/** `stock` units of food read as one good. What was used counts the provisions soldiers used up, which left
- *  the stock as food. */
+/** `stock` units of food read as one good. What was used counts the food soldiers ate out of their bags, which
+ *  left the stock earlier. */
 export function foodTotal(stock: number | null, stats: FlowStats): FoodTotal {
   const { history } = stats;
   const rate = recentRate(stats);

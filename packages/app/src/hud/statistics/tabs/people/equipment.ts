@@ -48,13 +48,11 @@ type Helps = (person: SeatPerson) => boolean;
  *  fills. */
 type CarriedEffect = Exclude<
   keyof EquipClass,
+  | 'bundle'
   | 'category'
-  | 'formedFrom'
-  | 'formsFromOpened'
   | 'fullExperienceBonusPct'
   | 'productionBonusPct'
   | 'restorePct'
-  | 'setsDownAs'
   | 'soldierOnly'
   | 'stopsToDrink'
   | 'uses'
@@ -144,7 +142,7 @@ interface CarriedGood {
   /** Whether it does something for a person. */
   readonly helps: Helps;
   /** The goods the assistant takes as meeting its want, whose holder does not lack it: the other bottle
-   *  size, provisions for mead. */
+   *  size, the wanderer's amulet for mead. */
   readonly standIns: ReadonlySet<number> | null;
 }
 

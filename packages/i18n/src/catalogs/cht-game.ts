@@ -596,7 +596,7 @@ export const chtGame = {
         title: '治療中',
         text: '治療藥膏每秒恢復 {hp} 點生命值。',
       },
-      relief: { title: '精神振奮', text: '喝過蜂蜜酒或吃過乾糧後，體力和耐力下降減慢 {pct}%。' },
+      relief: { title: '精神振奮', text: '喝過蜂蜜酒後，體力和耐力下降減慢 {pct}%。' },
       merry: {
         title: '愉快',
         text: '喝過啤酒後，社交不會下降。',
@@ -762,7 +762,9 @@ export const chtGame = {
         few: '剩{left}/{count}次投擲',
         many: '剩{left}/{count}次投擲',
       },
-      takeOffLeaves: '放下後變為：{good}。',
+      packed: '{good}：{left}',
+      packedNone: '無',
+      takeOffUnpacks: '放下後會拆開：每樣東西分別留在地上。',
       carrying: '搬運中',
       towards: '前往{place}',
       tracking: '正在追蹤獵物：{pct}%',
@@ -1741,7 +1743,15 @@ export const chtGame = {
       workTip: '協助分配工作。',
       supplies: '補給',
       suppliesTip:
-        '食物、蜂蜜酒、藥水與羊皮紙。每人每種各一份；已有小瓶藥水的人不會再去拿大瓶。食物只發給士兵，它與蜂蜜酒會在士兵的行囊裡合成乾糧。',
+        '食物、蜂蜜酒、藥水與羊皮紙。每人每種各一份，食物最多兩份；已有小瓶藥水的人不會再去拿大瓶。食物只發給士兵。它與蜂蜜酒、香料一起作為乾糧，在士兵的行囊裡只佔一個欄位。',
+      units: {
+        label: '每名士兵的份數',
+        tips: {
+          0: '士兵不領食物。',
+          1: '每名士兵攜帶一份食物。',
+          2: '每名士兵攜帶兩份食物。兩份合成乾糧，只佔一個欄位。',
+        },
+      },
       charms: '護符',
       charmsTip: '每人每種各一個。護符永遠不會用完。',
       shortage: {
@@ -1821,7 +1831,7 @@ export const chtGame = {
         giveWoodenTools: { label: '木質工具', tip: '從事某項職業的人會拿到木質工具。' },
         giveFood: {
           label: '食物',
-          tip: '每位沒有食物的士兵都會先去倉庫領取食物，再去領蜂蜜酒。食物與蜂蜜酒會在他的行囊裡合成乾糧。平民和工人領不到食物。',
+          tip: '食物少於此處所選份數的士兵會先去倉庫領取食物，再去領蜂蜜酒。兩份食物，或食物加上蜂蜜酒或香料，就是乾糧，只佔一個欄位。平民和工人領不到食物。',
         },
         giveMead: { label: '蜂蜜酒', tip: '每位沒有蜂蜜酒的成年男性都會去倉庫領一些。' },
         giveBeer: {
@@ -2142,11 +2152,10 @@ export const chtGame = {
       saverDetail: '食物消耗減少 {percent}。每份節省 {each} 份食物。',
       saverIdle: '所選時段內未使用。每份節省 {each} 份食物。',
       saversTip: '這些貨物讓食物少消耗了多少。估算：把它們提供或省下的體力折算成平均一餐。此處不計耐力。',
-      saversEmpty: '還沒有人用過蜂蜜酒、香料或乾糧。',
+      saversEmpty: '還沒有人用過蜂蜜酒或香料。',
       saverTips: {
         relief: '喝一口，幾分鐘內體力下降得更慢。',
         meal: '一撮香料為一餐增加體力。',
-        formed: '比單純的食物提供更多體力，並減緩體力下降。只計算超出其所含食物的部分。',
       },
       columns: {
         kind: '種類',
@@ -2178,7 +2187,7 @@ export const chtGame = {
         men: '不參戰男子的進食。',
         women: '女子的進食。',
         fighters: '士兵從倉庫、塔樓和船上取食。',
-        bags: '士兵從裝備中用掉的食物和乾糧。一份乾糧算作一份食物。',
+        bags: '士兵從裝備中吃掉的食物，包括乾糧裡的。',
         births: '夫妻為生育孩子花費的食物。',
         crafting: '在工坊中用作原料的食物。',
         tribute: '作為貢品交出的食物。',

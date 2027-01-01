@@ -157,7 +157,6 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     .find((pct) => pct !== undefined);
   const saverTip = (goodType: number): string => {
     const equip = equipOf.get(goodType);
-    if (equip?.formedFrom !== undefined) return copy.saverTips.formed;
     return equip?.mealBonusPct === undefined ? copy.saverTips.relief : copy.saverTips.meal;
   };
 

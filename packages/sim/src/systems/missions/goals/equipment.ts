@@ -1,4 +1,4 @@
-import { Equipment, StashedPerson } from '../../../components/index.js';
+import { Equipment, StashedPerson, unitsCarried } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity } from '../../../ecs/world.js';
 import type { MissionPass } from '../pass.js';
@@ -8,10 +8,10 @@ import { isLiving, someMissionMember } from '../targets.js';
 type CarryGoal = Extract<MissionGoalOp, { opcode: 'HumansCarryEquipment' }>;
 
 /**
- * Our condition: some living member of group `humanId` carries `good` in the slot its equip class names,
- * any of his misc places for a carried good, or with `every` each living member does. A group with no
- * living member does not hold, and nobody carries a good no slot takes. Stops at the first member that
- * settles it, through the id index.
+ * Our condition: some living member of group `humanId` carries `good` in the slot its equip class names, any
+ * of his misc places for a carried good, one packed in a bundle and the bundle itself included, or with
+ * `every` each living member does. A group with no living member does not hold, and nobody carries a good no
+ * slot takes. Stops at the first member that settles it, through the id index.
  */
 export function groupCarriesEquipment(pass: MissionPass, op: CarryGoal): boolean {
   const { world } = pass;
@@ -21,7 +21,10 @@ export function groupCarriesEquipment(pass: MissionPass, op: CarryGoal): boolean
     // What a person in another body carries waits with him.
     const equipment = world.tryGet(e, StashedPerson)?.equipment ?? world.tryGet(e, Equipment);
     if (equipment === undefined) return false;
-    if (category === 'misc') return equipment.misc.some((slot) => slot?.goodType === op.good);
+    if (category === 'misc')
+      return (
+        unitsCarried(equipment.misc, op.good) > 0 || equipment.misc.some((slot) => slot?.goodType === op.good)
+      );
     return equipment[category]?.goodType === op.good;
   };
   if (op.every !== true)

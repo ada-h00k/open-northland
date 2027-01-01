@@ -160,12 +160,7 @@ export const enKnowledge = {
       trade: 'Profession',
       experience: 'Experience',
       noExperience: 'None needed',
-      formed: "Forms in a soldier's bag from one unit of each:",
-      formedOpened: {
-        one: 'An opened one forms it too, holding the same share of its {count} portion as the opened one has uses left, rounded up.',
-        few: 'An opened one forms it too, holding the same share of its {count} portions as the opened one has uses left, rounded up.',
-        many: 'An opened one forms it too, holding the same share of its {count} portions as the opened one has uses left, rounded up.',
-      },
+      packed: 'A soldier packs in them at most:',
       uses: 'What it is for',
       ingredient: 'Ingredient of:',
       material: 'Material for:',

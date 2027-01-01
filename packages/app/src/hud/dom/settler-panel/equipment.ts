@@ -1,7 +1,13 @@
 import { bcp47Tag, countText, formatMessage, messages } from '@open-northland/i18n';
 import { GLYPH } from '@open-northland/ui/icons';
-import type { SocketModel } from '@open-northland/ui/parts/socket';
-import type { CarriedUses, EquipGroup, EquipRow, EquipSlotRef } from '../../details-panel/model/index.js';
+import type { SocketBundle, SocketModel } from '@open-northland/ui/parts/socket';
+import type {
+  CarriedUses,
+  EquipGroup,
+  EquipRow,
+  EquipSlotRef,
+  PackedGood,
+} from '../../details-panel/model/index.js';
 
 /** The worn slots in their fixed order; a person shows only the ones it has, a hero only the arms it
  *  carries. */
@@ -46,6 +52,45 @@ function usesText(uses: CarriedUses | undefined): string {
   });
 }
 
+/** What is left of a packed good: "3 of 4 sips", or that there is none. */
+const packedLeft = ({ uses }: PackedGood): string =>
+  uses.left === 0 ? messages().hud.settlerPanel.packedNone : usesText(uses);
+
+/** What a bundle holds, a line a good: "Mead: 3 of 4 sips". */
+function packedText(packs: readonly PackedGood[]): string {
+  const line = messages().hud.settlerPanel.packed;
+  return packs.map((pack) => formatMessage(line, { good: pack.label, left: packedLeft(pack) })).join('\n');
+}
+
+const SINGLE_PLACE = 1;
+
+/** A bundle in a socket: its food over the right half, what is packed with it over the left, and its card of
+ *  places. A place of a good it takes several of says only whether it is taken. */
+function bundleOf(packs: readonly PackedGood[], title: string): SocketBundle {
+  const mean = (pcts: readonly number[]): number => pcts.reduce((sum, pct) => sum + pct, 0) / pcts.length;
+  const food = packs.find((pack) => pack.base);
+  return {
+    foodPct: food === undefined ? 0 : mean(food.leftPcts),
+    besidePcts: packs.flatMap((pack) => (pack.base ? [] : pack.leftPcts.filter((pct) => pct > 0))),
+    card: {
+      title,
+      cells: packs.flatMap((pack) =>
+        pack.leftPcts.map((leftPct) => ({
+          goodId: pack.goodId,
+          label: pack.label,
+          left:
+            leftPct === 0
+              ? messages().hud.settlerPanel.packedNone
+              : pack.leftPcts.length > SINGLE_PLACE
+                ? ''
+                : usesText(pack.uses),
+          leftPct,
+        })),
+      ),
+    },
+  };
+}
+
 function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): SocketSpec {
   const copy = messages().hud;
   const ref = { group: row.group, slot };
@@ -77,7 +122,7 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
       : cell.conditionPct === null
         ? formatMessage(copy.settlerPanel.swap, values)
         : formatMessage(copy.settlerPanel.swapWorn, values);
-  const effect = cell.effect ?? '';
+  const effect = cell.packs === undefined ? (cell.effect ?? '') : packedText(cell.packs);
   const described = effect === '' ? head : `${head}\n${effect}`;
   const tooltip =
     cell.cooldown === undefined
@@ -86,9 +131,9 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
   const takeOff = formatMessage(copy.settlerPanel.takeOff, { good });
   const fate = cell.lostWhenTakenOff
     ? copy.usedItemDiscardHint
-    : cell.setsDownAs === undefined
+    : cell.packs === undefined
       ? null
-      : formatMessage(copy.settlerPanel.takeOffLeaves, { good: cell.setsDownAs });
+      : copy.settlerPanel.takeOffUnpacks;
   return {
     ref,
     fixed,
@@ -98,6 +143,7 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
       inert: !row.wearable,
       goodId: cell.goodId,
       wearPct: cell.conditionPct,
+      bundle: cell.packs === undefined ? undefined : bundleOf(cell.packs, head),
       cooldownPct: cell.cooldown?.leftPct ?? null,
       label: formatMessage(copy.settlerPanel.swapLabel, { good }),
       tooltip,
@@ -108,10 +154,15 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
 
 /** A socket while the seat's orders are refused: it opens no picker and its item stays on. */
 function refusedSocket(model: SocketModel, reason: string): SocketModel {
-  const tooltip = model.kind === 'item' ? `${model.tooltip} · ${reason}` : reason;
-  return model.kind === 'item'
-    ? { ...model, inert: true, tooltip, removeLabel: null }
-    : { ...model, inert: true, tooltip };
+  if (model.kind !== 'item') return { ...model, inert: true, tooltip: reason };
+  const { bundle } = model;
+  return {
+    ...model,
+    inert: true,
+    tooltip: `${model.tooltip} · ${reason}`,
+    removeLabel: null,
+    bundle: bundle && { ...bundle, card: { ...bundle.card, title: `${bundle.card.title} · ${reason}` } },
+  };
 }
 
 /** The sockets a person's equipment rows show: a hero's arms are locked and inert, a worn slot its class

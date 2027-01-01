@@ -14,7 +14,7 @@ export function quickenByArrow(world: World, ctx: SystemContext, e: Entity): voi
   if (world.has(e, Agility)) return;
   const draught = carriedGoodWith(world, ctx.content, e, 'agility');
   if (draught === null || armedAtRange(world, ctx, e)) return;
-  spendSip(world, ctx, e, draught.slot);
+  spendSip(world, ctx, e, draught);
   const agility = draught.value;
   world.add(e, Agility, {
     until: ctx.tick + agility.seconds * TICKS_PER_SECOND,

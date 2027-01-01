@@ -30,7 +30,7 @@ const FIGHTER_CAUSES: Readonly<Record<HungerSource, HungerCause>> = {
 
 /** What the uses of one carried good did for its bearers' food bars. */
 export interface EnergyAid {
-  /** Sips, pinches or portions taken. */
+  /** Sips or pinches taken. */
   uses: number;
   /** Food bars it gave back or kept from being lost. */
   energy: Fixed;
@@ -43,7 +43,7 @@ export interface PlayerHunger {
   /** Bars the meals off a store, a heap, a ship's hold or the eater's own load gave back: neither the
    *  berries off a bush nor the food of a soldier's bag. */
   meals: Fixed;
-  /** Good type -> what its uses did, for a carried good that spares food: mead, spices, provisions. */
+  /** Good type -> what its uses did, for a carried good that spares food: mead and spices. */
   aids: Map<number, EnergyAid>;
 }
 

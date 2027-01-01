@@ -73,6 +73,10 @@ export const WEAPON_LINE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveThrowingAxes',
 ];
 
+/** The give switches that choose how many units a man is handed, off being none: food, two of which a soldier
+ *  packs in one place. */
+export const UNITS_SWITCH_IDS: readonly GiveSwitchId[] = ['giveFood'];
+
 /** The give switches that choose their audience as well: any set of the three groups, none being off.
  *  Gear has no audience, since a tool already goes only to the trades it helps, and nor has
  *  food, which only a soldier carries, or a battle draught, which only a soldier takes. */

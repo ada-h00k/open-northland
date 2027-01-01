@@ -9,14 +9,38 @@ import { PathFollow } from './movement.js';
 export const MISC_EQUIP_SLOTS = EQUIP_MISC_PLACES;
 
 /**
- * One occupied equipment slot. `goodType` is the equip good's `typeId` (the original's equippable ids
+ * One unit of a worn or carried good. `goodType` is the equip good's `typeId` (the original's equippable ids
  * 30-55); `degreeOfUse` is the original's "degree of use" as a {@link Fixed} fraction in `[0, ONE]`, `ONE`
  * meaning spent, held at `0` for a good whose `equip.wears` is false (manual: "Unused items ... can be
  * used again").
  */
-export interface EquipmentSlot {
+export interface CarriedUnit {
   readonly goodType: number;
   readonly degreeOfUse: Fixed;
+}
+
+/** One occupied equipment slot: a unit, or a bundle with the units it `holds`, never none, whose own degree
+ *  stays at `0`. */
+export interface EquipmentSlot extends CarriedUnit {
+  readonly holds?: readonly CarriedUnit[] | undefined;
+}
+
+/** The units a slot carries: those of a bundle, else its own. */
+export function unitsAt(slot: EquipmentSlot): readonly CarriedUnit[] {
+  return slot.holds ?? [slot];
+}
+
+/** How many units of `goodType` a misc row carries, loose or in a bundle. */
+export function unitsCarried(misc: readonly (EquipmentSlot | null)[], goodType: number): number {
+  let units = 0;
+  for (let i = 0; i < misc.length; i++) {
+    const slot = misc[i];
+    if (slot == null) continue;
+    if (slot.holds === undefined) {
+      if (slot.goodType === goodType) units++;
+    } else for (const unit of slot.holds) if (unit.goodType === goodType) units++;
+  }
+  return units;
 }
 
 /**

@@ -136,7 +136,7 @@ export const plContent = {
   },
   goodHelp: {
     provisions:
-      'Powstaje w torbie żołnierza, gdy ma w niej żywność i Miód Pitny albo Przyprawy. Jedna porcja syci, przywraca siły i spowalnia głód i zmęczenie, więc żołnierz rzadziej wraca do osady. Nie trafia do magazynu.',
+      'Żywność, Miód Pitny i Przyprawy żołnierza spakowane w jedno miejsce. Mieści dwie sztuki żywności, jeden miód i jedne przyprawy, a każda z tych rzeczy zużywa się osobno. Żołnierz nosi najwyżej jeden Prowiant. Nie trafia do magazynu.',
     amulet_wanderer:
       'Kto go nosi, nie głodnieje i nie męczy się, także w pracy i w drodze. Amulet robi Mincerz w Mennicy. Nigdy się nie zużywa.',
     poison:
@@ -1068,12 +1068,12 @@ export const plContent = {
     'soldier-provisions': {
       title: 'Jedzenie żołnierza',
       summary:
-        'Gdy w Asystencie włączone są Żywność i Miód Pitny, trzech żołnierzy bierze najpierw żywność, czyli chleb z piekarni, a potem miód pitny z siedziby. W ekwipunku każdego stają się one prowiantem. Ich Energia spada poniżej poziomu picia miodu, ale cała porcja jeszcze by się nie zmieściła, więc prowiant zostaje nietknięty. Głodny czwarty żołnierz zjada porcję, gdy tylko prowiant powstanie. Dwóch wypoczętych żołnierzy z napoczętym miodem idzie tylko po żywność: miód z jednym wypitym łykiem daje cały prowiant, a z dwoma prowiant z jedną porcją. Ostatni idzie na wschód z żywnością w ekwipunku i zjada ją w drodze, gdy Energii zaczyna brakować.',
+        'W Asystencie ustawione są 2 sztuki Żywności i włączony Miód Pitny. Trzech żołnierzy bierze po dwa chleby z piekarni i miód pitny z siedziby, a wszystko mieści się w jednym miejscu jako prowiant. Czwarty ma jedną sztukę żywności i napoczęty miód: dobiera drugą sztukę, a miód zostaje napoczęty. Głodny piąty żołnierz idzie po ciastko do siedziby i nie rusza prowiantu. Ostatni maszeruje na wschód daleko od ciastek: gdy zgłodnieje, zjada w drodze jedną sztukę żywności ze szczyptą przypraw.',
     },
     'provisions-set-down': {
       title: 'Odkładanie prowiantu',
       summary:
-        'Dwóch żołnierzy ma w ekwipunku prowiant: jeden cały, drugi z jedną zjedzoną porcją. Obaj go zdejmują. Cały prowiant zamienia się w żywność pod nogami żołnierza, a napoczęty przepada.',
+        'Dwóch żołnierzy odkłada prowiant. Obok pierwszego leżą osobno dwie sztuki żywności, miód pitny i przyprawy. Obok drugiego sztuka żywności i napoczęty miód pitny, który pozostaje napoczęty.',
     },
     'scout-claim': {
       title: 'Zwiadowca zajmuje zwierzę',

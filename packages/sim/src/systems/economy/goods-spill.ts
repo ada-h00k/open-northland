@@ -14,6 +14,7 @@ import {
   StashedPerson,
   Stockpile,
   Upgrading,
+  unitsAt,
   wornSlot,
 } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
@@ -24,7 +25,7 @@ import { NEAREST_NODE_SEARCH_CAP } from '../../nav/nearest.js';
 import { ringSearch } from '../../nav/ring-search.js';
 import type { NodeId } from '../../nav/terrain/index.js';
 import type { ContentContext, SystemContext } from '../context.js';
-import { unitSetDownFrom } from '../equipment/index.js';
+import { outlastsBearer } from '../equipment/index.js';
 import { dynamicBlockOverlay } from '../footprint/index.js';
 import { isSoldier, isSoldierJob } from '../readviews/index.js';
 import { spillOverRings } from '../settlers/atomics/effects/goods/piles.js';
@@ -134,9 +135,10 @@ function addTo(held: HeldGoods, goodType: number, amount: number, degreeOfUse: F
 }
 
 /**
- * What a fallen character leaves beside its bones: its carried load and, one unit per slot, what it wore and
- * carried, a part-used unit with its wear ({@link unitSetDownFrom}). Original behavior: only a soldier drops his
- * weapon, so a hero's class weapon dies with him. Call it before the destroy.
+ * What a fallen character leaves beside its bones: its carried load and every unit it wore and carried, those
+ * of a bundle each by itself, a part-used one with its wear while it {@link outlastsBearer}. Original
+ * behavior: only a soldier drops his weapon, so a hero's class weapon dies with him. Call it before the
+ * destroy.
  *
  * Approximation: `misc.ini` `[tribelandscapeLinkData]` leaves a human death only the `skeleton` decal
  * and keeps the goods-bearing cadaver for the animal tribes.
@@ -161,8 +163,9 @@ export function droppedOnDeathOf(world: World, content: ContentSet, character: E
           : isSoldierJob(content, stash.settler.jobType);
     const weapon = soldier ? equipment.weapon : null;
     for (const slot of [boots, equipment.tool, weapon, equipment.armor, ...equipment.misc]) {
-      const unit = slot === null ? null : unitSetDownFrom(content, slot);
-      if (unit !== null) addTo(held, unit.goodType, 1, unit.degreeOfUse);
+      for (const unit of slot === null ? [] : unitsAt(slot)) {
+        if (outlastsBearer(content, unit)) addTo(held, unit.goodType, 1, unit.degreeOfUse);
+      }
     }
   }
   return spillOf(pos, held);

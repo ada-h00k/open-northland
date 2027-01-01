@@ -83,7 +83,7 @@ export function createSettlerPanel(deps: SettlerPanelDeps): SettlerPanel {
   frame.element.addEventListener('mousedown', (event) => {
     if (event.button === 0) actions.closeOrders();
   });
-  const portrait = createPortraitSection(deps, entity);
+  const portrait = createPortraitSection(deps, entity, frame.element);
   const needs = createNeedsSection(deps, entity);
   const work = createWorkSection(deps, current);
   const production = createProductionSection(deps, current);

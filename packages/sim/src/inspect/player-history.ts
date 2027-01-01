@@ -32,7 +32,6 @@ export interface PlayerHistoryView extends Readonly<Record<ExperienceFlow, Reado
   readonly stock: ReadonlyMap<number, Series>;
   readonly worn: ReadonlyMap<number, Series>;
   readonly produced: ReadonlyMap<number, Series>;
-  /** A good formed in a bag counts as the one it is set down as: provisions as food. */
   readonly consumed: ReadonlyMap<number, Series>;
   /** Good -> units of food counted produced as it since the game began: a dish, a catch under the raw fish,
    *  what a home's crockery added under the crockery, food made as none of them under itself. Together they

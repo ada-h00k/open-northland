@@ -86,7 +86,7 @@ describe('equipment sockets', () => {
     expect(socket?.model).toMatchObject({ kind: 'item', inert: true });
   });
 
-  it('says a bag good’s uses left and effect, and what unused provisions split into', () => {
+  it('says a bag good’s uses left and effect, and what provisions hold', () => {
     const previous = currentLocale();
     try {
       setActiveLocale('eng');
@@ -98,29 +98,60 @@ describe('equipment sockets', () => {
         uses: { left: 2, rated: 3, unit: 'sips' },
         effect: 'Energy and Stamina drop slower',
       } as const;
-      const provisions = (conditionPct: number, left: number) =>
-        ({
-          occupied: true,
-          goodId: 'provisions',
-          label: 'Provisions',
-          conditionPct,
-          uses: { left, rated: 2, unit: 'portions' },
-          setsDownAs: 'Food',
-          ...(left < 2 ? { lostWhenTakenOff: true as const } : {}),
-        }) as const;
-      const [drink, whole, eaten] = equipmentSockets(
-        [row('misc', [mead, provisions(100, 2), provisions(50, 1)])],
-        false,
-      ).bag.map((spec) => spec.model);
+      const provisions = {
+        occupied: true,
+        goodId: 'provisions',
+        label: 'Provisions',
+        conditionPct: null,
+        packs: [
+          {
+            goodId: 'food_simple',
+            label: 'Food',
+            base: true,
+            uses: { left: 1, rated: 2, unit: 'portions' },
+            leftPcts: [100, 0],
+          },
+          {
+            goodId: 'spice',
+            label: 'Spices',
+            base: false,
+            uses: { left: 0, rated: 5, unit: 'pinches' },
+            leftPcts: [0],
+          },
+          {
+            goodId: 'mead',
+            label: 'Mead',
+            base: false,
+            uses: { left: 2, rated: 4, unit: 'sips' },
+            leftPcts: [50],
+          },
+        ],
+      } as const;
+      const [drink, packed] = equipmentSockets([row('misc', [mead, provisions])], false).bag.map(
+        (spec) => spec.model,
+      );
       expect(drink?.tooltip).toBe('Bag: Mead · 2 of 3 sips · Swap\nEnergy and Stamina drop slower');
-      expect(whole?.tooltip).toBe('Bag: Provisions · 2 of 2 portions · Swap');
-      expect(whole?.kind === 'item' ? whole.removeLabel : null).toBe(
-        'Take off: Provisions\nSet down, it becomes Food.',
+      expect(packed?.tooltip).toBe(
+        'Bag: Provisions · Swap\nFood: 1 of 2 portions\nSpices: none\nMead: 2 of 4 sips',
       );
-      // Part-eaten provisions are lost, unlike other part-used items.
-      expect(eaten?.kind === 'item' ? eaten.removeLabel : null).toBe(
-        `Take off: Provisions\n${messages().hud.usedItemDiscardHint}`,
-      );
+      const item = packed?.kind === 'item' ? packed : null;
+      expect(item?.removeLabel).toBe(`Take off: Provisions\n${messages().hud.settlerPanel.takeOffUnpacks}`);
+      expect(item?.bundle).toEqual({
+        foodPct: 50,
+        besidePcts: [50],
+        card: {
+          title: 'Bag: Provisions · Swap',
+          cells: [
+            { goodId: 'food_simple', label: 'Food', left: '', leftPct: 100 },
+            { goodId: 'food_simple', label: 'Food', left: 'none', leftPct: 0 },
+            { goodId: 'spice', label: 'Spices', left: 'none', leftPct: 0 },
+            { goodId: 'mead', label: 'Mead', left: '2 of 4 sips', leftPct: 50 },
+          ],
+        },
+      });
+      const [refused] = equipmentSockets([row('misc', [provisions])], false, 'Not yours').bag;
+      const shown = refused?.model.kind === 'item' ? refused.model.bundle : undefined;
+      expect(shown?.card.title).toBe('Bag: Provisions · Swap · Not yours');
     } finally {
       setActiveLocale(previous);
     }

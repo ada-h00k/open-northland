@@ -39,13 +39,14 @@ import {
   setSettlerJob,
   TrainingOrder,
   Unloaded,
+  unitsAt,
   writeEquipSlot,
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
 import type { MapContext, SystemContext } from '../../context.js';
-import { formCarriedGoods, isCarriedOff, unitSetDownFrom } from '../../equipment/index.js';
+import { isCarriedOff, outlastsBearer, packBag } from '../../equipment/index.js';
 // Deliberately the module, not `orders/index.js`: that barrel re-exports `orders/work/employment.js`, which
 // imports this package's barrel, so a barrel import would close an import cycle.
 import { anchorAtFeet, moveAnchor, stampDefaultStance } from '../../orders/combat.js';
@@ -151,7 +152,7 @@ function retireTradeState(
     world.remove(e, AssistantRecruit); // leaving the fighter band cancels the assistant's booking
   }
   if (!isSoldierJob(ctx.content, jobType)) shedSoldierGoods(world, ctx, e);
-  else formCarriedGoods(world, ctx, e); // the bag of a new soldier forms what only a soldier may hold
+  else packBag(world, ctx, e); // a new soldier's bag packs what only a soldier's may
   syncWorkFlagToJob(world, ctx, e, jobType);
   // The counters name the old trade's goods; a re-order into the same trade keeps them.
   if (tradeChanged) {
@@ -227,19 +228,19 @@ function callOffErrand(
   if (order !== undefined && order.issuer !== 'player' && forbidden(order)) world.remove(e, EquipOrder);
 }
 
-/** Set what a shed unit leaves ({@link unitSetDownFrom}) down at `e`'s feet. With nothing left of it or no
- *  position the unit is lost and counted consumed. */
-function setDownOrDiscard(world: World, ctx: MapContext, e: Entity, unit: EquipmentSlot): void {
-  const left = unitSetDownFrom(ctx.content, unit);
-  if (left === null || !world.has(e, Position)) recordGearDiscarded(world, ownerOf(world, e), unit.goodType);
-  else setDownAtFeet(world, e, left);
+/** Set each unit a slot carried down at `e`'s feet; one nearly spent, or any without a position to lie at, is
+ *  lost and counted consumed. */
+function setDownOrDiscard(world: World, ctx: MapContext, e: Entity, slot: EquipmentSlot): void {
+  for (const unit of unitsAt(slot)) {
+    if (outlastsBearer(ctx.content, unit) && world.has(e, Position)) setDownAtFeet(world, e, unit);
+    else recordGearDiscarded(world, ownerOf(world, e), unit.goodType);
+  }
 }
 
 /**
  * Our rule: a man leaving the soldier's trade sets down every carried good kept to soldiers (carried food,
- * provisions) and calls off an errand fetching one. A unit goes to the ground where he stands, unused
- * provisions as the food alone, and a nearly spent one is destroyed, as with any gear the new trade may not
- * hold.
+ * provisions with the mead and spices in them) and calls off an errand fetching one. Each unit goes to the
+ * ground where he stands, and a nearly spent one is destroyed, as with any gear the new trade may not hold.
  */
 function shedSoldierGoods(world: World, ctx: SystemContext, e: Entity): void {
   const goods = contentIndex(ctx.content).goods;

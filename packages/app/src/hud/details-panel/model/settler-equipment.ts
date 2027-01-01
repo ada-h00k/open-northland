@@ -1,7 +1,7 @@
-import type { EquipCategory, EquipClass } from '@open-northland/data';
-import { goodName, messages } from '@open-northland/i18n';
+import type { EquipBundle, EquipCategory, EquipClass } from '@open-northland/data';
+import { messages } from '@open-northland/i18n';
 import { components, type Fixed, systems, TICKS_PER_SECOND } from '@open-northland/sim';
-import { heldJobType, num } from '@open-northland/world/game/snapshot/index';
+import { type BagUnit, bagUnitsAt, heldJobType, num } from '@open-northland/world/game/snapshot/index';
 import { remainingPct } from './bars.js';
 import { type Comp, goodDef, goodLabel, type UnitPanelModelContext } from './context.js';
 import { countedUsesOf, eatenInPortions, goodEffectText, weaponEffectText } from './good-effect.js';
@@ -36,12 +36,24 @@ export interface EquipSlotModel {
   readonly uses?: CarriedUses;
   /** A carried good's one-line effect without its rated count; empty when it has none. */
   readonly effect?: string;
-  /** What an unused unit formed in a bag becomes when taken off, by name. */
-  readonly setsDownAs?: string;
-  /** Taking the unit off destroys it: it is nearly spent, or a part-used one formed in a bag. */
+  /** What a bundle in the slot holds, good by good; absent for any other good. */
+  readonly packs?: readonly PackedGood[];
+  /** Taking the unit off destroys it: it is nearly spent. */
   readonly lostWhenTakenOff?: true;
   /** A thrown good still waiting out its bearer's pause between throws; absent when it is ready. */
   readonly cooldown?: SlotCooldown;
+}
+
+/** One good a bundle has room for. */
+export interface PackedGood {
+  readonly goodId: string;
+  readonly label: string;
+  /** The good the bundle starts with: a soldier's food. */
+  readonly base: boolean;
+  /** What is left of it: the units of a good it takes several of, else the uses of the one; 0 for none. */
+  readonly uses: CarriedUses;
+  /** The percent left of the unit in each of its places, 0 for an empty one. */
+  readonly leftPcts: readonly number[];
 }
 
 export interface SlotCooldown {
@@ -78,8 +90,11 @@ export interface EquipRow {
   readonly wearable: boolean;
 }
 
-/** A cloned `Equipment` slot as it appears in the snapshot (`{ degreeOfUse, goodType }`), or empty. */
-type RawEquipSlot = { readonly goodType?: unknown; readonly degreeOfUse?: unknown } | null | undefined;
+/** A cloned `Equipment` slot as it appears in the snapshot (`{ degreeOfUse, goodType, holds }`), or empty. */
+type RawEquipSlot =
+  | { readonly goodType?: unknown; readonly degreeOfUse?: unknown; readonly holds?: unknown }
+  | null
+  | undefined;
 
 /** The `Equipment` component as the snapshot serializes it (slots + the misc array). */
 interface RawEquipment {
@@ -111,11 +126,11 @@ function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot, throwWaitTick
   const pauseTicks = (equip?.thrown?.cooldownSeconds ?? 0) * TICKS_PER_SECOND;
   const degreeOfUse = num(slot.degreeOfUse);
   const used = (degreeOfUse ?? 0) as Fixed;
-  const lost = equip?.formedFrom === undefined ? !systems.keepsUses(equip?.uses, used) : used > 0;
+  const lost = equip?.bundle === undefined && !systems.keepsUses(equip?.uses, used);
   const weaponEffect = equip?.category === 'weapon' ? weaponEffectText(ctx.weapons, goodType) : '';
   return {
     occupied: true,
-    conditionPct: wears ? remainingPct(degreeOfUse) : null,
+    conditionPct: wears && equip?.bundle === undefined ? remainingPct(degreeOfUse) : null,
     ...(throwWaitTicks > 0 && pauseTicks > 0
       ? {
           cooldown: {
@@ -128,19 +143,42 @@ function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot, throwWaitTick
     label: goodLabel(ctx, goodType),
     ...(weaponEffect === '' ? {} : { effect: weaponEffect }),
     ...(lost ? { lostWhenTakenOff: true } : {}),
-    ...(equip?.category === 'misc' ? carriedFacts(ctx, equip, used) : {}),
+    ...(equip?.category === 'misc' ? carriedFacts(equip, used) : {}),
+    ...(equip?.bundle === undefined ? {} : { packs: packedGoods(ctx, equip.bundle, bagUnitsAt(slot)) }),
   };
 }
 
-/** What a bag good's slot says beyond its name: the uses left, its effect and the good it is set down as. */
-function carriedFacts(
+/** What a bundle holding `units` has of each good it has room for. */
+function packedGoods(
   ctx: UnitPanelModelContext,
-  equip: EquipClass,
-  degreeOfUse: Fixed,
-): Pick<EquipSlotModel, 'uses' | 'effect' | 'setsDownAs'> {
+  bundle: EquipBundle,
+  units: readonly BagUnit[],
+): PackedGood[] {
+  return bundle.holds.flatMap(({ good: goodId, units: room }) => {
+    const def = ctx.goods.find((good) => good.id === goodId);
+    if (def === undefined) return [];
+    const held = units.filter((unit) => unit.goodType === def.typeId);
+    const leftPcts = Array.from({ length: room }, (_, i) => {
+      const unit = held[i];
+      return unit === undefined ? 0 : remainingPct(unit.degreeOfUse);
+    });
+    const [only] = held;
+    const rated = def.equip?.uses ?? SINGLE_USE;
+    const uses: CarriedUses =
+      room > SINGLE_USE || def.equip === undefined
+        ? { left: held.length, rated: room, unit: 'portions' }
+        : {
+            left: only === undefined ? 0 : systems.usesLeftOf(rated, (only.degreeOfUse ?? 0) as Fixed),
+            rated,
+            unit: useUnitOf(def.equip),
+          };
+    return [{ goodId, label: goodLabel(ctx, def.typeId), base: goodId === bundle.base, uses, leftPcts }];
+  });
+}
+
+/** What a bag good's slot says beyond its name: the uses left and its effect. */
+function carriedFacts(equip: EquipClass, degreeOfUse: Fixed): Pick<EquipSlotModel, 'uses' | 'effect'> {
   const rated = equip.wears ? countedUsesOf(equip) : undefined;
-  const leaves =
-    equip.setsDownAs === undefined ? undefined : ctx.goods.find((good) => good.id === equip.setsDownAs);
   return {
     effect: goodEffectText(equip, false),
     ...(rated !== undefined && rated > SINGLE_USE
@@ -152,7 +190,6 @@ function carriedFacts(
           },
         }
       : {}),
-    ...(leaves === undefined ? {} : { setsDownAs: goodName(leaves) }),
   };
 }
 

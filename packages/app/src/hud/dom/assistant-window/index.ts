@@ -7,6 +7,7 @@ import { COUNTER_TENS_STEP, createCounter } from '@open-northland/ui/parts/count
 import { element, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
 import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { createSection } from '@open-northland/ui/parts/section';
+import { createSegmented } from '@open-northland/ui/parts/segmented';
 import { createSwitch } from '@open-northland/ui/parts/switch';
 import { attachTipLayer, type TipChip } from '@open-northland/ui/parts/tip-layer';
 import { centralWindowPlacer, createHudWindow } from '@open-northland/ui/window';
@@ -16,6 +17,7 @@ import {
   GIVE_SWITCH_GOODS,
   type GiveSwitchId,
   giveSwitchStock,
+  UNITS_SWITCH_IDS,
   WEAPON_LINE_SWITCH_IDS,
 } from '@open-northland/world/game/assistant-grant-ids';
 import {
@@ -88,6 +90,10 @@ export interface AssistantSwitchesSeam {
   set(id: AssistantGrantId, enabled: boolean): boolean;
   /** Whether the watched seat's nation has the switch at all; a hidden row is never shown. */
   offered(id: AssistantGrantId): boolean;
+  /** The units a man is handed of the switch's goods while it is on. */
+  readUnits(id: GiveSwitchId): number;
+  /** Hand a man `units` of the switch's goods, 0 turning it off; false when the write was rejected. */
+  setUnits(id: GiveSwitchId, units: number): boolean;
   readAudiences(): Readonly<Record<GiveSwitchId, RowAudience>>;
   setAudience(id: GiveSwitchId, groups: RowAudience): boolean;
   /** False for a switch whose goods no soldier takes whatever its audience: a company draught. */
@@ -177,6 +183,9 @@ const CLASS_SPECS: readonly ClassSpec[] = [
 ];
 /** The gear lines under a class row, weapons first. */
 const GEAR_KINDS: readonly GearKind[] = ['weapons', 'armor'];
+/** The units a row of {@link UNITS_SWITCH_IDS} offers, none being off. */
+const UNIT_CHOICES = ['0', '1', '2'] as const;
+type UnitChoice = (typeof UNIT_CHOICES)[number];
 /** The glyph each status mark carries. */
 const NOTE_GLYPH: Readonly<Record<StatusNoteKey, string>> = {
   expected: GLYPH.cradle,
@@ -196,9 +205,8 @@ const GEAR_ORDER: readonly GiveSwitchId[] = [
   'giveJavelins',
   'giveThrowingAxes',
 ];
-/** The supplies: a soldier's food and the mead that makes it provisions, as the assistant hands them out,
- *  then beer, the healing potions, the balm and the parchment, and last the fighters' draughts, the archers'
- *  fire and the poison. */
+/** The supplies: a soldier's food and mead, as the assistant hands them out, then beer, the healing potions,
+ *  the balm and the parchment, and last the fighters' draughts, the archers' fire and the poison. */
 const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveFood',
   'giveMead',
@@ -254,11 +262,14 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
   // A press shows at once; the live value takes over when it arrives or the hold runs out.
   const pendingCounters = new PressHold<CounterKind, CounterState>(sameCounter);
   const pendingSwitches = new PressHold<AssistantGrantId, boolean>((a, b) => a === b);
+  const pendingUnits = new PressHold<GiveSwitchId, number>((a, b) => a === b);
   const pendingAudiences = new PressHold<GiveSwitchId, RowAudience>(sameAudience);
   const pendingGear = new PressHold<`${GearKind}:${ClassIntent}`, GearLine>(sameGear);
   const counterNow = (kind: CounterKind): CounterState =>
     pendingCounters.shown(kind, liveCounters[kind], tick);
   const switchNow = (id: AssistantGrantId): boolean => pendingSwitches.shown(id, liveSwitches[id], tick);
+  const liveUnits = (id: GiveSwitchId): number => (liveSwitches[id] ? deps.switches.readUnits(id) : 0);
+  const unitsNow = (id: GiveSwitchId): number => pendingUnits.shown(id, liveUnits(id), tick);
   /** Whether the assistant hands the row's good to `group` at all: no soldier takes a company draught. */
   const served = (id: GiveSwitchId, group: AudienceGroup): boolean =>
     group !== 'soldiers' || deps.switches.servesSoldiers(id);
@@ -325,6 +336,15 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     }
     deps.cue('confirm');
     pendingSwitches.hold(id, next, liveSwitches[id], tick);
+    show();
+  };
+  const pressUnits = (id: GiveSwitchId, next: number): void => {
+    if (!deps.switches.setUnits(id, next)) {
+      deps.cue('fail');
+      return;
+    }
+    deps.cue('confirm');
+    pendingUnits.hold(id, next, liveUnits(id), tick);
     show();
   };
   /** The limit goes first, so no man outside the chosen groups is dressed in the tick between it and
@@ -481,6 +501,29 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     return { row, on: () => switchNow(id) };
   };
 
+  /** A row that picks how many units a man is handed in place of its switch, none being off. */
+  const unitsRow = (id: GiveSwitchId, art: HTMLElement): { row: HTMLElement; on: () => boolean } => {
+    const row = element('div', 'on-asst-row');
+    const text = copy.switches[id];
+    const strip = createSegmented(UNIT_CHOICES, `${text.label}: ${copy.units.label}`, (choice) =>
+      pressUnits(id, Number(choice)),
+    );
+    strip.element.classList.add('on-segmented--auto');
+    row.append(art, label(text.label, text.tip, element('span', 'on-asst-marks')), strip.element);
+    const option = (choice: UnitChoice) => ({
+      label: choice,
+      enabled: writable,
+      tooltip: copy.units.tips[choice],
+    });
+    updates.push(() => {
+      const units = unitsNow(id);
+      const chosen = UNIT_CHOICES.find((choice) => Number(choice) === units) ?? null;
+      strip.update({ 0: option('0'), 1: option('1'), 2: option('2') }, chosen);
+      row.classList.toggle('on-asst-row--off', units === 0);
+    });
+    return { row, on: () => unitsNow(id) > 0 };
+  };
+
   /** A switch that refines `parent`'s row, indented under it: it keeps its own state but greys out and
    *  locks while the parent is off, since it acts only through the parent's grant. */
   const subSwitchRow = (id: AssistantGrantId, parent: GiveSwitchId): HTMLElement => {
@@ -607,12 +650,17 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
   };
   /** A give row: the first good's icon with the stock of every good the switch grants and the men its
    *  current choice would still dress (nobody while it is off, its chosen groups alone for a good of
-   *  {@link AUDIENCE_SWITCH_IDS}), and either an on/off switch or, for such a good, one switch per group.
+   *  {@link AUDIENCE_SWITCH_IDS}), and an on/off switch, one switch per group for such a good, or the units of
+   *  a good of {@link UNITS_SWITCH_IDS}.
    *  The row of a battle draught and of a thrown good carries its weapon line. */
   const giveRow = (id: GiveSwitchId): HTMLElement => {
     const { art, count, lack } = goodArt(GIVE_SWITCH_GOODS[id][0], ROW_ICON_PX);
     const audience = AUDIENCE_SWITCH_IDS.includes(id);
-    const gear = audience ? audienceRow(id, art) : switchRow(id, art);
+    const gear = audience
+      ? audienceRow(id, art)
+      : UNITS_SWITCH_IDS.includes(id)
+        ? unitsRow(id, art)
+        : switchRow(id, art);
     const rowAudience = (): RowAudience => {
       if (audience) return audienceNow(id);
       return gear.on() ? AUDIENCE_GROUPS : NOBODY;

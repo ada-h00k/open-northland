@@ -1,5 +1,11 @@
 import { BUILDING_KIND, type EquipCategory } from '@open-northland/data';
-import { Building, Equipment, type EquipmentData, Settler } from '../../../../components/index.js';
+import {
+  Building,
+  Equipment,
+  type EquipmentData,
+  Settler,
+  unitsCarried,
+} from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import { goodTypeByContentId } from '../../../ai-shared/content-lookup.js';
@@ -216,7 +222,7 @@ function addUp(into: Map<number, number>, units: Units): void {
 /** Whether `eq` holds a unit of `good` in its slot group. */
 function wears(eq: EquipmentData | undefined, group: EquipCategory, good: number): boolean {
   if (eq === undefined) return false;
-  if (group === 'misc') return eq.misc.some((slot) => slot !== null && slot.goodType === good);
+  if (group === 'misc') return unitsCarried(eq.misc, good) > 0;
   return eq[group] !== null;
 }
 
