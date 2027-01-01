@@ -3,6 +3,7 @@ import {
   addCurrentAtomic,
   CurrentAtomic,
   ErectSignpostOrder,
+  isHeldFast,
   Owner,
   PlayerOrder,
   Position,
@@ -88,6 +89,7 @@ export const signpostOrderSystem: System = (world, ctx) => {
     if (atomic !== undefined) {
       if (atomic.effect.kind === 'erectSignpost') continue; // swinging the hammer - wait for the effect
       if (world.has(e, PlayerOrder)) continue; // the walk's own preamble (setting a carried load down)
+      if (isHeldFast(world, e)) continue; // a swing it broke starts over once the hold has run out
       world.remove(e, ErectSignpostOrder); // a need drive took over - the order is abandoned
       continue;
     }

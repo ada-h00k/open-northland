@@ -2,6 +2,7 @@ import { hexDistanceBetween } from '@open-northland/data';
 import {
   ClaimAnimalOrder,
   CurrentAtomic,
+  isHeldFast,
   LivestockSweep,
   Owner,
   PathRequest,
@@ -100,6 +101,7 @@ export const claimAnimalOrderSystem: System = (world, ctx) => {
       continue;
     }
     if (walk.pendingGoal !== undefined) continue; // still setting a load down
+    if (isHeldFast(world, e)) continue; // the walk goes on once the hold has run out
     // A need took the scout, or the route failed: the player-order system ends the walk, the order goes.
     if (world.has(e, CurrentAtomic) || world.tryGet(e, PathRequest)?.failed === true) {
       world.remove(e, ClaimAnimalOrder);

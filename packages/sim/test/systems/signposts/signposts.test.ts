@@ -4,6 +4,7 @@ import {
   addPerson,
   CurrentAtomic,
   ErectSignpostOrder,
+  isHeldFast,
   Owner,
   PathFollow,
   PathRequest,
@@ -37,6 +38,7 @@ import { stampPost } from './support.js';
 const VIKING = 1;
 const SCOUT = 27; // fixture job 27 - allowatomic 43 only, like the original scout
 const P0 = 0;
+const SHOCK_TICKS = 12;
 
 function makeUnit(sim: Simulation, x: number, y: number, jobType: number, player = P0): Entity {
   const e = sim.world.create();
@@ -87,6 +89,20 @@ describe('placeSignpost - the scout erects a guidepost', () => {
     expect(sim.world.get(post, Owner).player).toBe(P0);
     expect(sim.world.get(post, Signpost).links).toEqual([]); // the first post of a network
     expect(sim.world.has(scout, ErectSignpostOrder)).toBe(false); // the order retired with the swing
+  });
+
+  it('a scout lightning strikes mid-swing starts the swing over and the signpost still appears', () => {
+    const sim = freshSim();
+    const scout = makeUnit(sim, 4, 2, SCOUT);
+    sim.enqueueSetup({ kind: 'placeSignpost', entity: scout, x: 8, y: 4 });
+    const swings = () => sim.world.tryGet(scout, CurrentAtomic)?.atomicId === BUILD_GUIDE_ATOMIC_ID;
+    for (let t = 0; t < 60 && !swings(); t++) sim.step();
+    sim.enqueueSetup({ kind: 'debugShock', target: scout, ticks: SHOCK_TICKS });
+    sim.step();
+    expect(isHeldFast(sim.world, scout)).toBe(true);
+    for (let t = 0; t < 60 && signposts(sim).length === 0; t++) sim.step();
+    expect(signposts(sim)).toHaveLength(1);
+    expect(sim.world.has(scout, ErectSignpostOrder)).toBe(false);
   });
 
   it('the placement answer keeps the spacing around the spot for the whole hammer swing', () => {

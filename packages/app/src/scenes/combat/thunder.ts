@@ -1,3 +1,4 @@
+import { ANIMAL_TRIBE_CATTLE } from '@open-northland/content/catalog/animal-tribes';
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { JOB_BUILDER, JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
 import { MISSION_BEHAVIOUR } from '@open-northland/data';
@@ -15,6 +16,7 @@ import {
   ARMED,
   CIVILIAN,
   type SandboxPerson,
+  spawnAnimalHerdDirect,
   spawnSettlerAtNode,
 } from '@open-northland/world/game/sandbox/index';
 import type { SceneDefinition, StageOrder } from '../types.js';
@@ -29,6 +31,8 @@ const ROW_PEOPLE: readonly SandboxPerson[] = [
   ARMED.longBow,
 ];
 const ROW = { x: 4, y: 6, step: 2 } as const;
+/** An animal shows no bones when lightning holds it. */
+const COW = { x: 7, y: 8 } as const;
 /** Bearers of the amulet who strike men in plate that never fall, for the sparks and the bolts to come on. */
 const ANVILS = [
   { x: 4, y: 10, striker: ARMED.longSword },
@@ -49,6 +53,7 @@ function build(sim: Simulation): void {
     spawnSettlerAtNode(sim, person, cellAnchorNode(ROW.x + i * ROW.step, ROW.y), HUMAN_PLAYER),
   );
   rows.set(sim, row);
+  spawnAnimalHerdDirect(sim, ANIMAL_TRIBE_CATTLE, COW.x, COW.y, { count: 1 });
   for (const target of row) sim.enqueueSetup({ kind: 'debugShock', target, ticks: HOLD_TICKS });
   for (const { x, y, striker } of ANVILS) {
     const node = cellAnchorNode(x, y);

@@ -3,6 +3,7 @@ import {
   addCurrentAtomic,
   Chest,
   CurrentAtomic,
+  isHeldFast,
   OpenChestOrder,
   Owner,
   Person,
@@ -78,13 +79,18 @@ export const chestOrderSystem: System = (world, ctx) => {
       continue;
     }
     if (world.has(e, PlayerOrder)) continue; // still walking the order out, or setting a load down first
-    if (world.has(e, CurrentAtomic)) {
+    const atomic = world.tryGet(e, CurrentAtomic);
+    if (atomic !== undefined) {
+      if (atomic.effect.kind === 'openChest') continue; // bending down - wait for the effect
+      if (isHeldFast(world, e)) continue; // a clip it broke starts over once the hold has run out
       world.remove(e, OpenChestOrder); // a need drive took over - the order is abandoned
       continue;
     }
-    world.remove(e, OpenChestOrder);
     const here = entityNode(world, terrain, e);
-    if (resourceWorkCell(world, ctx, terrain, chest, here) !== here) continue; // the walk ended elsewhere
+    if (resourceWorkCell(world, ctx, terrain, chest, here) !== here) {
+      world.remove(e, OpenChestOrder); // the walk ended elsewhere
+      continue;
+    }
     const settler = settlerIdentity(world, ctx.content, e);
     const p = world.get(chest, Position);
     const target = nodeOfPosition(p.x, p.y);

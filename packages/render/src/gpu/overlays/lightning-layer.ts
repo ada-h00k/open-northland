@@ -69,6 +69,12 @@ interface Bolt {
   readonly tick: number;
 }
 
+interface Spark {
+  readonly hx: number;
+  readonly hy: number;
+  readonly tick: number;
+}
+
 interface BoltNode {
   readonly bolt: Sprite;
   readonly light: Sprite;
@@ -81,7 +87,7 @@ interface BodyNode {
 
 export interface LightningFrame {
   readonly snapshot: WorldSnapshot;
-  /** The drawn humans on the map ground, off the pool's culled draw list. */
+  /** The drawn people and animals on the map ground, off the pool's culled draw list. */
   readonly walkers: readonly DrawnWalker[];
   readonly drawn: DrawnGeometry;
   readonly elevation: ElevationField;
@@ -96,7 +102,8 @@ export interface LightningFrame {
 /**
  * The thunder amulet at work: the bolts that come down from the sky, the sparks of an electric blow and the
  * arcs that run over a body lightning holds (`data/effects/shock.ts`). The sprites sit in the depth-sorted
- * sprite layer over the struck body and draw through the world batch.
+ * sprite layer over the struck body and draw through the world batch. A bolt draws at every zoom: it tells of
+ * a fight to a view too wide for its bodies, and few stand at once.
  */
 export class LightningLayer {
   private readonly boltSheet = new PaintedSheet(() => ({
@@ -117,15 +124,16 @@ export class LightningLayer {
   private readonly bolts: Bolt[] = [];
   private readonly boltNodes = new Map<Bolt, BoltNode>();
   private readonly drawnBolts = new Set<Bolt>();
-  /** Struck body → the tick of its latest electric blow. */
-  private readonly sparks = new Map<number, number>();
+  /** Struck body → its latest electric blow. */
+  private readonly sparks = new Map<number, Spark>();
   private readonly bodyNodes = new Map<number, BodyNode>();
   private readonly drawnBodies = new Set<number>();
   private readonly arc: ArcPose = { x: 0, y: 0, variant: 0, mirrored: false, light: 0 };
   private skeleton: { readonly gfx: FallingBonesGfx; readonly scale: number } | undefined;
-  private readonly shocked = new WalkerHits((snapshot, ref) => {
+  private readonly shocked = new WalkerHits<'person' | 'animal'>((snapshot, ref) => {
     const components = entityById(snapshot, ref)?.components;
-    return components !== undefined && readCaughtPose(components)?.by === 'shocked' ? true : undefined;
+    if (components === undefined || readCaughtPose(components)?.by !== 'shocked') return undefined;
+    return 'Person' in components ? 'person' : 'animal';
   });
 
   constructor(
@@ -143,7 +151,7 @@ export class LightningLayer {
       if (event.kind === 'lightningStruck') {
         this.bolts.push({ target: event.target, hx: event.at.hx, hy: event.at.hy, tick });
       } else if ((event.kind === 'combatHit' || event.kind === 'projectileHit') && event.charged === true) {
-        this.sparks.set(event.target, tick);
+        this.sparks.set(event.target, { hx: event.at.hx, hy: event.at.hy, tick });
       }
     }
   }
@@ -217,12 +225,18 @@ export class LightningLayer {
 
   private drawBodies(frame: LightningFrame): void {
     this.drawnBodies.clear();
-    for (const { ref } of this.shocked.of(frame.snapshot, frame.walkers)) {
-      this.drawBody(ref, frame, frame.arcs ? SHOCK_ARCS : 0, showsSkeleton(ref, frame.renderTime));
+    for (const { ref, value } of this.shocked.of(frame.snapshot, frame.walkers)) {
+      const bones = value === 'person' && showsSkeleton(ref, frame.renderTime);
+      this.drawBody(ref, frame, frame.arcs ? SHOCK_ARCS : 0, bones);
     }
-    for (const [ref, tick] of this.sparks) {
-      if (frame.renderTime - tick >= SPARK_TICKS) this.sparks.delete(ref);
-      else if (frame.arcs && !this.drawnBodies.has(ref)) this.drawBody(ref, frame, SPARK_ARCS, false);
+    for (const [ref, { hx, hy, tick }] of this.sparks) {
+      if (frame.renderTime - tick >= SPARK_TICKS) {
+        this.sparks.delete(ref);
+        continue;
+      }
+      // The pool also answers for a selected body that stands in the fog, drawn for its portrait alone.
+      if (!frame.arcs || this.drawnBodies.has(ref) || !fogOpenAtNode(frame.fogVisible, hx, hy)) continue;
+      this.drawBody(ref, frame, SPARK_ARCS, false);
     }
     retireUndrawn(this.bodyNodes, this.drawnBodies, destroyBody);
   }

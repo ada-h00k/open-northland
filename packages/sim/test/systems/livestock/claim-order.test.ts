@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ClaimAnimalOrder,
+  isHeldFast,
   OrderQueue,
   Owner,
   PlayerOrder,
@@ -16,6 +17,7 @@ import { cowAt, livestockSim, scoutAt } from './support.js';
 
 const P0 = 0;
 const P1 = 1;
+const SHOCK_TICKS = 12;
 /** The economy fixture's woodcutter - an owned civilian the order refuses. */
 const WOODCUTTER = 1;
 /** Ticks a chase across the test map may take before the test calls it stuck. */
@@ -62,6 +64,19 @@ describe('claimAnimal - a scout sent after an animal follows it until it is clai
     expect(at.hx).toBeGreaterThan(40); // went to where the cow is now, not where it was ordered
     sim.step();
     expect(sim.world.has(scout, ClaimAnimalOrder)).toBe(false);
+  });
+
+  it('follows the animal on after lightning held the scout mid-walk', () => {
+    const sim = livestockSim();
+    const scout = scoutAt(sim, 10, 10, P0);
+    const cow = cowAt(sim, 30, 30);
+    sim.enqueue(playerCommand(P0, { kind: 'claimAnimal', entity: scout, animal: cow }));
+    for (let i = 0; i < 10; i++) sim.step();
+    sim.enqueueSetup({ kind: 'debugShock', target: scout, ticks: SHOCK_TICKS });
+    sim.step();
+    expect(isHeldFast(sim.world, scout)).toBe(true);
+    relocate(sim, cow, 55, 10);
+    stepUntilOwned(sim, cow);
   });
 
   it('claims an animal that came into reach of the scout after its last step', () => {

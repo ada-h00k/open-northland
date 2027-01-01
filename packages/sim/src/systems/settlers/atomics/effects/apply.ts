@@ -6,6 +6,7 @@ import {
   ErectSignpostOrder,
   FROST_AFTER_THAW,
   Frost,
+  OpenChestOrder,
   ownerOf,
   Palisade,
 } from '../../../../components/index.js';
@@ -179,6 +180,7 @@ export function applyEffect(
       return;
     }
     case 'openChest':
+      world.remove(settler, OpenChestOrder);
       openChest(world, ctx, settler, effect.chest);
       return;
     // A swing wears the tool whether or not it installed anything, after the tool counted for it; only an

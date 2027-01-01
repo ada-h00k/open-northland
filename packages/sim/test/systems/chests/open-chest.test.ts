@@ -8,6 +8,7 @@ import {
   CurrentAtomic,
   DeferredOrder,
   Equipment,
+  isHeldFast,
   OpenChestOrder,
   OpenedChest,
   OrderQueue,
@@ -39,6 +40,7 @@ import { grassCellMap } from '../../fixtures/terrain.js';
  * contents table is keyed by the chest type a map authors on the placement.
  */
 
+const SHOCK_TICKS = 12;
 const P0 = 0;
 const VIKING = 1;
 const WOODCUTTER = 1;
@@ -517,6 +519,27 @@ describe('the openChest order', () => {
     sim.step();
     expect(sim.world.has(woodcutter, OpenChestOrder)).toBe(false);
     expect(sim.world.isAlive(chest)).toBe(true);
+  });
+
+  it('an opener lightning strikes as he bends down bends down again and opens the chest', () => {
+    const sim = fresh();
+    const chest = createChest(sim.world, sim.content, {
+      kind: 'wooden',
+      contents: SHOES_CHEST,
+      x: 10,
+      y: 10,
+    });
+    const opener = spawn(sim, WOODCUTTER, 6, 8);
+    sim.enqueue(playerCommand(P0, { kind: 'openChest', entity: opener, chest }));
+    const bends = () => sim.world.tryGet(opener, CurrentAtomic)?.atomicId === OPEN_CHEST_ATOMIC_ID;
+    for (let t = 0; t < 200 && !bends(); t++) sim.step();
+    sim.enqueueSetup({ kind: 'debugShock', target: opener, ticks: SHOCK_TICKS });
+    sim.step();
+    expect(isHeldFast(sim.world, opener)).toBe(true);
+    expect(sim.world.has(chest, Chest)).toBe(true);
+    for (let t = 0; t < 100 && sim.world.has(chest, Chest); t++) sim.step();
+    expect(sim.world.has(chest, Chest)).toBe(false);
+    expect(sim.world.has(opener, OpenChestOrder)).toBe(false);
   });
 
   it('two settlers sent to one chest: the second finds it gone and returns to autonomy', () => {
