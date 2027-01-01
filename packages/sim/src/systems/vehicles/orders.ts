@@ -2,6 +2,8 @@ import type { AiOrderOrigin } from '../../components/ai/order.js';
 import {
   Building,
   Health,
+  hiddenFrom,
+  ownerOf,
   Palisade,
   Position,
   Settler,
@@ -61,12 +63,14 @@ export function attackWithVehicle(
   const e = command.vehicle;
   const state = world.tryGet(e, Vehicle);
   if (state === undefined || state.carrier !== null || vehicleWeapon(ctx, state) === null) return;
+  const target = command.target;
+  // As `attackUnit` refuses a man his side does not see; whatever the vehicle is about goes on.
+  if (target.kind === 'entity' && hiddenFrom(world, ownerOf(world, e), target.entity)) return;
   supersedeVehicleOrders(world, e);
   if (vehicleCommander(state) === null) {
     refuseMove(world, ctx, e, 'noCommander');
     return;
   }
-  const target = command.target;
   // The payload check admits either shape's fields as optional, so a wire target is re-checked here.
   if (target.kind === 'ground') {
     if (!Number.isInteger(target.hx) || !Number.isInteger(target.hy)) return;

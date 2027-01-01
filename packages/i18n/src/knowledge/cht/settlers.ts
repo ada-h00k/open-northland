@@ -830,7 +830,7 @@ export const SETTLERS: ArticleGroup = {
             '細心的玩家仍能找到他：他站立之處的空氣會極輕微地晃動。士兵察覺不到，小地圖也不顯示。',
             '邁步、工作、出手和每次被擊中都會立刻暴露，{{cloak.seconds}}秒重新計算。進食和睡覺不受影響。',
             '己方和盟友始終看得見他，只是顏色變淡。',
-            '隱身後的第一次打擊、射擊或投擲造成×{{cloak.ambushFactor}}傷害，不會使人暈眩。弓必須在隱身時拉開。劍、矛、[[good:javelin|標槍]]或[[good:throwing_axe|飛斧]]在現身後{{cloak.ambushSeconds}}秒內出手仍算。在此期間，持近戰武器的戰士移動還快{{cloak.rushPct}}%。再次隱身後才有下一次。[[good:amulet_crithit|精準護符]]的暴擊不會再提高它。',
+            '隱身後的第一次打擊、射擊或投擲造成×{{cloak.ambushFactor}}傷害。弓必須在隱身時拉開。劍、矛、[[good:javelin|標槍]]或[[good:throwing_axe|飛斧]]在現身後{{cloak.ambushSeconds}}秒內出手仍算。在此期間，持近戰武器的戰士移動還快{{cloak.rushPct}}%。再次隱身後才有下一次。[[good:amulet_crithit|精準護符]]的暴擊不會再提高它。斗篷本身不會使人暈眩，但護符和飛斧仍可以。',
             '處於防守或進攻姿態的隱身者不會從遠處衝向敵人。持劍或矛時，他等敵人走到{{cloak.springs}}格以內；持弓時，等敵人進入射程。附近的自己人被打，他會立刻現身。',
             '只有撒拉遜[[job:sewer|裁縫]]能在[[building:work_tailor_02|三級裁縫鋪]]用{{cloak.wool}}份[[good:wool|羊毛]]製作。所需經驗與建造該裁縫鋪相同：本行工作{{cloak.works}}次。',
             '也可以在[[article:bazaar|市集]]購買。任何民族得到斗篷後都能穿。',

@@ -292,6 +292,25 @@ describe('deck fire', () => {
     expect(sounds.every((t) => shots.includes(t + lead) || t + lead >= SHOT_TICKS)).toBe(true);
   });
 
+  it('neither shoots nor sounds a bowman who holds his fire', () => {
+    const s = sim();
+    const { bowmen } = shipWith(s, WARSHIP, SHIP_X, P1, 2);
+    const shore = shoreAt(DECK_REACH);
+    personAt(s, shore.hx, shore.hy, P2, SOLDIER);
+    const [held, free] = bowmen;
+    if (held === undefined) throw new Error('setup: no bowman');
+    s.world.add(held, Stance, { mode: MILITARY_MODE.HOLD_FIRE, anchorCell: null });
+    const acting = new Set<Entity>();
+    for (let i = 0; i < SHOT_TICKS; i++) {
+      s.step();
+      for (const ev of s.events.current()) {
+        if (ev.kind === 'projectileLaunched') acting.add(ev.shooter);
+        if (ev.kind === 'atomicSound') acting.add(ev.entity);
+      }
+    }
+    expect(acting).toEqual(new Set([free]));
+  });
+
   it('never shoots from a merchant ship', () => {
     const s = sim();
     shipWith(s, MERCHANT, SHIP_X, P1, 1);

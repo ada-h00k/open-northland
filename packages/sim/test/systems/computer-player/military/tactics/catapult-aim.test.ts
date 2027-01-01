@@ -4,6 +4,7 @@ import {
   AiControl,
   type ComputerDifficulty,
   computerModuleEnables,
+  Hiding,
   Settler,
   setDiplomacyStance,
   Vehicle,
@@ -17,6 +18,7 @@ import type { SystemContext } from '../../../../../src/systems/context.js';
 import { boardRider, createVehicle } from '../../../../../src/systems/vehicles/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { CATAPULT, withCatapult } from '../../../../fixtures/content/catapult.js';
+import { hide } from '../../../../fixtures/hiding.js';
 import { grassNodeMap } from '../../../../fixtures/terrain.js';
 
 /** Where a seat that aims its catapults by hand puts their stones. */
@@ -128,6 +130,24 @@ describe('catapults aimed by hand', () => {
     const on = clicks(sim);
     const groups = vehicles.map((v) => Math.floor(targets.indexOf(on.get(v) as Entity) / BESIDE.length));
     expect(groups.sort()).toEqual([0, 1]);
+  });
+
+  it('see nobody who hides, and no order turns one from its way onto him', () => {
+    const sim = field();
+    const vehicle = catapult(sim, YARD);
+    const archers = group(sim, FAR, BESIDE.length);
+    const [middle] = archers;
+    if (middle === undefined) throw new Error('setup: no archers');
+    const aim = { kind: 'attackWithVehicle', vehicle, target: { kind: 'entity', entity: middle } } as const;
+    for (const e of archers) hide(sim.world, e, FOE);
+    expect(clicks(sim).size).toBe(0);
+    sim.enqueue(playerCommand(SEAT, aim));
+    sim.step();
+    expect(sim.world.get(vehicle, Vehicle).attack).toBeNull();
+    for (const e of archers) sim.world.remove(e, Hiding);
+    sim.enqueue(playerCommand(SEAT, aim));
+    sim.step();
+    expect(sim.world.get(vehicle, Vehicle).attack?.target).toEqual(aim.target);
   });
 
   it('spare a group a man of their own or of an ally stands among', () => {

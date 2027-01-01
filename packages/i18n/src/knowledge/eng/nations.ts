@@ -153,7 +153,7 @@ export const NATIONS: ArticleGroup = {
             'Buying costs {{market.buyPct}}% of the selling price, so you earn nothing by reselling.',
             'Every piece sold lowers the price of the good, and every piece bought raises it. Once you stop trading in it, the price returns to the usual one: after {{market.recovery}} the difference is about a third.',
             'The Merchants do not sell below {{market.floorPct}}% of the usual price or buy above {{market.ceilingPct}}%. They wait until the price improves.',
-            "The [[good:desert_cloak|Desert Cloak]] can be bought here before your [[building:work_tailor_02|Tailor's Workshop 3]] makes it. It is the dearest good, and nobody buys it back.",
+            "The [[good:desert_cloak|Desert Cloak]] can be bought here before your [[building:work_tailor_02|Tailor's Workshop 3]] makes it. Nobody buys it back.",
           ],
         },
         { h: 'Spoils of war' },

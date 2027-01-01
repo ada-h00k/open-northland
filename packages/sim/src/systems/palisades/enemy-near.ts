@@ -1,4 +1,12 @@
-import { diplomacyStance, Health, ownerOf, Position, Settler, Vehicle } from '../../components/index.js';
+import {
+  diplomacyStance,
+  Health,
+  hiddenFrom,
+  ownerOf,
+  Position,
+  Settler,
+  Vehicle,
+} from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeOfPosition } from '../../nav/halfcell.js';
 import type { TerrainGraph } from '../../nav/terrain/index.js';
@@ -7,7 +15,7 @@ import type { SystemContext } from '../context.js';
 
 /** Gameplay tuning: 12 map points (six visual cells along either map axis). Automatic gates close and
  * wall foundations pause rebuilding while a living enemy settler (civilians included) or vehicle of a
- * player at war stands that near; buildings and wildlife do not count. */
+ * player at war stands that near; buildings, wildlife and a man hidden from the owner do not count. */
 export const GATE_ENEMY_NEAR_POINTS = 12;
 
 /**
@@ -44,7 +52,8 @@ export class EnemyProximity {
             enemy !== owner &&
             diplomacyStance(this.world, enemy, owner) === 'enemy' &&
             (this.world.has(candidate, Settler) || this.world.has(candidate, Vehicle)) &&
-            (this.world.tryGet(candidate, Health)?.hitpoints ?? 0) > 0
+            (this.world.tryGet(candidate, Health)?.hitpoints ?? 0) > 0 &&
+            !hiddenFrom(this.world, owner, candidate)
           );
         },
         owner,

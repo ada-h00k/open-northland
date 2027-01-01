@@ -3,7 +3,13 @@ import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
-import { isShipVehicle, settlerIdentity, WEAPON_MAIN_TYPE } from '../readviews/index.js';
+import {
+  isShipVehicle,
+  MILITARY_MODE,
+  settlerIdentity,
+  stanceMode,
+  WEAPON_MAIN_TYPE,
+} from '../readviews/index.js';
 import { looseSettlerShot } from '../settlers/atomics/effects/combat/index.js';
 import { entityNode } from '../spatial/nodes.js';
 import { playerSeesEntity } from '../vision/index.js';
@@ -89,6 +95,7 @@ class DeckVolley {
   }
 
   private readonly visit = (archer: Entity, seat: number, bow: MissileWeapon): boolean => {
+    if (stanceMode(this.world, this.ctx.content, archer) === MILITARY_MODE.HOLD_FIRE) return false;
     const settler = settlerIdentity(this.world, this.ctx.content, archer);
     const clip = attackClipTiming(this.ctx.content, settler);
     const interval = deckShotIntervalTicks(Math.max(1, clip.length));

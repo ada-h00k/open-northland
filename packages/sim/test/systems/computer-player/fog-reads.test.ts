@@ -6,8 +6,6 @@ import {
   type ComputerDifficulty,
   ComputerIntel,
   FOG_MODE,
-  Hiding,
-  playerBit,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { Simulation } from '../../../src/index.js';
@@ -31,6 +29,7 @@ import { cellOfNode } from '../../../src/systems/vision/gates.js';
 import type { FogState } from '../../../src/systems/vision/state.js';
 import { aiContent } from '../../fixtures/ai-content.js';
 import { placing } from '../../fixtures/buildings.js';
+import { hide } from '../../fixtures/hiding.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 import {
   ctxOf,
@@ -294,13 +293,7 @@ describe('shared enemy reads by controller', () => {
     const believedMen = () => strongestBelievedEnemy(sim.world, ctx, SEAT)?.men;
     expect(raiders()).toBe(FIGHTERS);
     const fighters = ownedFightersOf(sim.world, sim.content, OTHER);
-    for (const e of fighters)
-      sim.world.add(e, Hiding, {
-        stillSince: 0,
-        seenBy: playerBit(OTHER),
-        ambushUntil: undefined,
-        rushPacePct: undefined,
-      });
+    for (const e of fighters) hide(sim.world, e, OTHER);
     expect(raiders()).toBe(0);
     expect(believedMen()).toBe(waveBandAt(sim.tick).min);
     for (const e of fighters) stirHiding(sim.world, ctx, e);

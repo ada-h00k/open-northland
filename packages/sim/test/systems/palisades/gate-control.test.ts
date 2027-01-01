@@ -4,6 +4,7 @@ import {
   COMPUTER_MODULE_IDS,
   GateControl,
   Health,
+  Hiding,
   MoveGoal,
   Palisade,
   PathFollow,
@@ -26,6 +27,7 @@ import {
 import { nodeWorldX, positionXOfWorld } from '../../../src/nav/halfcell.js';
 import { aiContent } from '../../fixtures/ai-content.js';
 import { placing } from '../../fixtures/buildings.js';
+import { hide } from '../../fixtures/hiding.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
 /** Human and AI gates share one policy and the same spatial threat check. */
@@ -182,6 +184,19 @@ describe('shared gate control', () => {
     sim.world.add(enemy, Position, positionOfNode(GATE.x + 13, GATE.y));
     sim.step();
     expect(isOpen(sim, gate)).toBe(true);
+  });
+
+  it('stays open for a man hidden from its owner, and shuts once he shows himself', () => {
+    const sim = gateSim(false);
+    const gate = placeGate(sim, GATE, false);
+    const enemy = spawn(sim, { x: 43, y: 44 }, SPEARMAN);
+    expect(isOpen(sim, gate)).toBe(false);
+    hide(sim.world, enemy, FOE);
+    sim.step();
+    expect(isOpen(sim, gate)).toBe(true);
+    sim.world.remove(enemy, Hiding);
+    sim.step();
+    expect(isOpen(sim, gate)).toBe(false);
   });
 
   it('gives a human the same automatic policy, and keeps manual overrides', () => {

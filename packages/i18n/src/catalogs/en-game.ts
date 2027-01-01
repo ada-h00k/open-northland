@@ -593,7 +593,6 @@ export const enGame = {
         text: 'Makes no weapons or armour, since they cost Religion.',
         until: 'Ends with a prayer.',
       },
-      /** `textReligion` for a person whose Religion bar moves. */
       hidden: {
         title: 'Hidden',
         text: 'Enemies do not see him.',
@@ -605,6 +604,7 @@ export const enGame = {
         text: 'His next hand-to-hand blow or throw deals ×{factor} damage.',
         rush: 'Walks {walk}% faster until then.',
       },
+      /** `textReligion` for a person whose Religion bar moves. */
       blessed: {
         title: 'Blessed',
         text: 'Health rises by {hp} a second, up to {max}%.',

@@ -6,6 +6,7 @@ import {
   Garrison,
   Health,
   hasMissionBehaviour,
+  hiddenFrom,
   JobAssignment,
   Militia,
   Owner,
@@ -98,7 +99,7 @@ export function musterMilitia(
   }
 }
 
-/** Keep scout chaser `e` on his quarry while the scout stands alive and hostile inside his leash, or stand him
+/** Keep scout chaser `e` on his quarry while the scout stands alive, hostile and unhidden inside his leash, or stand him
  *  down once the hold has run out since; answers whether he is still armed. */
 function keepChasing(world: World, ctx: SystemContext, terrain: TerrainGraph, e: Entity): boolean {
   const member = world.get(e, Militia);
@@ -108,6 +109,7 @@ function keepChasing(world: World, ctx: SystemContext, terrain: TerrainGraph, e:
     (world.tryGet(quarry, Health)?.hitpoints ?? 0) > 0 &&
     stillEnemy(world, e, quarry) &&
     world.has(quarry, Position) &&
+    !hiddenFrom(world, world.tryGet(e, Owner)?.player, quarry) &&
     !strayedPastLeash(world, terrain, member.leash, quarry);
   if (near) {
     world.mut(e, Militia).releaseTick = ctx.tick + SCOUT_CHASE_HOLD_TICKS;

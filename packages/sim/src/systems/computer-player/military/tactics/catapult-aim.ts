@@ -19,7 +19,7 @@ import { vehicleWeapon } from '../../../conflict/weapons.js';
 import type { SystemContext } from '../../../context.js';
 import { vehicleAnchor } from '../../../footprint/index.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
-import { playerSeesNode } from '../../../vision/gates.js';
+import { playerSeesEntity } from '../../../vision/gates.js';
 import { computerProfileOf } from '../../difficulty.js';
 
 // A catapult left to itself shoots the nearest archer. A player who watches it clicks the thick of them, as the
@@ -111,7 +111,7 @@ function aimsOf(world: World, ctx: SystemContext, terrain: TerrainGraph, player:
       if (!isLiveFighter(world, man)) continue;
       const at = anchorNodeOf(world, man);
       if (at === null || !terrain.inBounds(at.hx, at.hy) || mannedPostOf(world, ctx, man) !== null) continue;
-      if (!own && !playerSeesNode(ctx.fog, player, at.hx, at.hy)) continue;
+      if (!own && !playerSeesEntity(world, ctx.fog, player, man)) continue;
       const node = terrain.nodeAt(at.hx, at.hy);
       const archer = stance === 'enemy' && isRangedFighter(world, ctx, man);
       const worth = stance === 'friend' ? FRIEND_WORTH : archer ? ARCHER_WORTH : ENEMY_WORTH;

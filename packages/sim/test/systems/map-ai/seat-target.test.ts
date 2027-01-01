@@ -4,6 +4,7 @@ import { AttackOrder, setHouseBehaviour } from '../../../src/components/index.js
 import { halfCellMapFromCells, type TerrainMap } from '../../../src/index.js';
 import { AI_HANDLER_ROUND_TICKS } from '../../../src/systems/ai-shared/cadence.js';
 import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
+import { hide } from '../../fixtures/hiding.js';
 import {
   CONDITION_ALWAYS,
   FOE,
@@ -100,6 +101,18 @@ describe('ai program - attackPlayer', () => {
     sim.run(TWO_TURNS);
     expect(programOf(sim).tasks[0]?.target).toBeUndefined();
     expect(aims()).toEqual([undefined, undefined]);
+  });
+
+  it('passes over a person who hides for one it sees', () => {
+    const sim = planSim(grassNodeMap(MAP, MAP), seatRow([attackFoe]));
+    const [near, far] = [NEAR_RALLY, NEAR_BAND].flatMap((at) => spawnMen(sim, 1, at, FOE));
+    if (near === undefined || far === undefined) throw new Error('setup: no foes');
+    spawnMen(sim, 2, BAND_AT);
+    sim.run(TWO_TURNS);
+    expect(programOf(sim).tasks[0]?.target?.entity).toBe(near);
+    hide(sim.world, near, FOE);
+    sim.run(AI_HANDLER_ROUND_TICKS);
+    expect(programOf(sim).tasks[0]?.target?.entity).toBe(far);
   });
 
   it("strikes only what stands on the rally point's land, and takes nobody for a seat across water", () => {
