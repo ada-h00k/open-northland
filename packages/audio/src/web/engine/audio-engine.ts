@@ -25,8 +25,9 @@ import {
   zoomDistance,
 } from '../../data/perspective.js';
 import type { AudioFrame, OneShot } from '../../data/types.js';
+import type { BoltCrack } from '../../data/weather/bolt-crack.js';
+import { BOLT_SOUND_RATE, paintBoltSound } from '../../data/weather/bolt-sound.js';
 import type { WeatherSoundInput } from '../../data/weather/mix.js';
-import type { ThunderPlan } from '../../data/weather/thunder.js';
 import {
   type ContextFactory,
   type FetchBytes,
@@ -263,6 +264,8 @@ export class WebAudioEngine {
   private mixer: AmbientMixer | null = null;
   private music: MusicPlayer | null = null;
   private weather: WeatherSoundscape | null = null;
+  /** Synthesized when first heard. */
+  private boltSound: AudioBuffer | null = null;
   private narration: Narration | null = null;
   /** The map's recordings the rules play, once a context exists; the loader may come before it. */
   private recordings: MapRecordings | null = null;
@@ -512,9 +515,24 @@ export class WebAudioEngine {
     this.weather?.update(conditions, gameSeconds);
   }
 
-  /** Play the crack of a bolt an amulet called down. */
-  crack(plan: ThunderPlan): void {
-    if (this.canPlay()) this.weather?.crack(plan);
+  /** Play the crack of a bolt an amulet called down, among the world's impacts. */
+  crack({ rate, gain: level, pan }: BoltCrack): void {
+    const { ctx, layers } = this;
+    if (ctx === null || layers === null || !this.canPlay()) return;
+    if (this.boltSound === null) {
+      const samples = paintBoltSound();
+      this.boltSound = ctx.createBuffer(1, samples.length, BOLT_SOUND_RATE);
+      this.boltSound.copyToChannel(samples, 0);
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = this.boltSound;
+    source.playbackRate.value = rate;
+    const gain = ctx.createGain();
+    gain.gain.value = level;
+    const head = this.pannerFor(ctx, pan) ?? source;
+    if (head !== source) source.connect(head);
+    head.connect(gain).connect(layers.shots.impact);
+    source.start();
   }
 
   /** The graphics "Weather" switch: off silences the weather and forgets its pending thunder. */

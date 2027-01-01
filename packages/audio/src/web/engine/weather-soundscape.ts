@@ -182,11 +182,6 @@ export class WeatherSoundscape {
     for (const plan of this.thunder.advance(input?.strikes ?? [], gameSeconds)) this.playThunder(plan);
   }
 
-  /** Crack once now, whatever the weather and its switch say: a bolt an amulet called down. */
-  crack(plan: ThunderPlan): void {
-    this.playThunder(plan);
-  }
-
   /** Fade out and release everything now: mute, weather off, or the engine closing. */
   stop(): void {
     this.thunder.clear();

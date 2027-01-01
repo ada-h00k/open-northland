@@ -7,12 +7,6 @@ import { frac } from './random.js';
  * Northland addition. Times in sim ticks, tuned by eye.
  */
 
-/** TEMPORARY: the looks the owner chooses between; the two he leaves go with `?shock=`. */
-export const SHOCK_LOOKS = ['flash', 'negative', 'skeleton'] as const;
-export type ShockLook = (typeof SHOCK_LOOKS)[number];
-const asked = new URLSearchParams(globalThis.location?.search ?? '').get('shock');
-const shockLook: ShockLook = SHOCK_LOOKS.find((look) => look === asked) ?? 'skeleton';
-
 /** A drawn body as the shock reads it (`DrawItem.shocked`). */
 export interface ShockSource {
   readonly ref: number;
@@ -21,23 +15,18 @@ export interface ShockSource {
 
 /** A shock rides above the rage in the packed `aFrost` slot; the sum stays exact in a 32-bit float. */
 export const SHOCK_UNIT = RAGE_UNIT * 32;
-/** What one beat of a shock makes of the body: white light all over it, a dark figure, or its own picture
- *  with light and dark turned round; 0 leaves it as it is. `bones` is the glow of the skeleton in it. */
-export const SHOCK_COAT = { lit: 1, dark: 2, negative: 3, bones: 4 } as const;
+/** What one beat of a shock makes of the body: white light all over it, or a dark figure; 0 leaves it as it
+ *  is. `bones` is the glow of the skeleton that shows through the dark one. */
+export const SHOCK_COAT = { lit: 1, dark: 2, bones: 3 } as const;
 type ShockCoat = 0 | (typeof SHOCK_COAT)[keyof typeof SHOCK_COAT];
 
-/** The beats a shocked body runs through, one a tick, by look. */
-const SHOCK_BEATS: Readonly<Record<ShockLook, readonly ShockCoat[]>> = {
-  flash: [SHOCK_COAT.lit, SHOCK_COAT.dark, SHOCK_COAT.lit, 0],
-  negative: [SHOCK_COAT.negative, SHOCK_COAT.negative, SHOCK_COAT.lit, 0],
-  skeleton: [SHOCK_COAT.dark, SHOCK_COAT.dark, SHOCK_COAT.lit],
-};
+/** The beats a shocked body runs through, one a tick. */
+const SHOCK_BEATS: readonly ShockCoat[] = [SHOCK_COAT.dark, SHOCK_COAT.dark, SHOCK_COAT.lit];
 
 /** The coat `source` wears at `time`; each body runs its beats from a place of its own. */
 function shockCoat(source: ShockSource, time: number): ShockCoat {
   if (source.shocked !== true) return 0;
-  const beats = SHOCK_BEATS[shockLook];
-  return beats[(Math.floor(time) + source.ref) % beats.length] ?? 0;
+  return SHOCK_BEATS[(Math.floor(time) + source.ref) % SHOCK_BEATS.length] ?? 0;
 }
 
 /** The shock part of a body's `aFrost` value at `time`, or 0 for none. */
@@ -47,7 +36,7 @@ export function packedShock(source: ShockSource, time: number): number {
 
 /** Whether the skeleton shows through the body `ref` at `time`. */
 export function showsSkeleton(ref: number, time: number): boolean {
-  return shockLook === 'skeleton' && shockCoat({ ref, shocked: true }, time) === SHOCK_COAT.dark;
+  return shockCoat({ ref, shocked: true }, time) === SHOCK_COAT.dark;
 }
 
 /** World px a shocked body shakes to either side of where it stands, a side a tick. */
