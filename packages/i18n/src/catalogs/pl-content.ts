@@ -1155,6 +1155,11 @@ export const plContent = {
       summary:
         'Ten bazar niczego nie sprzedaje. Wolni ludzie i rzemieślnicy z warsztatów sami przychodzą pogadać z kupcami pod stragany, a kupcy kupują żelazo za same plotki.',
     },
+    'bazaar-spoils': {
+      title: 'Łup wojenny Bazaru',
+      summary:
+        'Saraceni napadają na mały obóz wikingów. Każdy zabity żołnierz i osadnik oraz zburzony dom zasila wartość handlu Bazaru, za każdym razem trochę mniej. Kliknij Bazar, żeby zobaczyć łup.',
+    },
     'store-priority': {
       title: 'Priorytet magazynu',
       summary:

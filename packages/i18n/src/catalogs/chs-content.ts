@@ -1117,6 +1117,11 @@ export const chsContent = {
       title: '不卖东西的集市',
       summary: '这座集市什么都不卖。空闲的人和工坊里的工匠会自己来到摊位前和商人聊天，商人只靠闲聊购买铁。',
     },
+    'bazaar-spoils': {
+      title: '集市的战利品',
+      summary:
+        '撒拉逊人袭击一处小型维京营地。每击杀一名士兵或居民、摧毁房屋，都会增加集市的贸易价值，每次略少一些。点击集市查看战利品。',
+    },
     'store-priority': {
       title: '仓库优先',
       summary:

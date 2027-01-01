@@ -67,7 +67,7 @@ function createSpoilsLine(): { element: HTMLElement; update(spoils: MarketSpoils
       write(label, copy.marketSpoils);
       setHidden(rate, spoils.pct >= FULL_RATE_PCT);
       write(rate, formatMessage(copy.marketSpoilsRate, { pct: spoils.pct }));
-      write(earned, `+${spoils.earned}`);
+      write(earned, spoils.earned > 0 ? `+${spoils.earned}` : '0');
       setTip(line, formatMessage(copy.marketSpoilsTooltip, { ...spoils.next }));
     },
   };

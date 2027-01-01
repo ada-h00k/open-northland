@@ -1166,6 +1166,11 @@ export const deContent = {
       summary:
         'Dieser Basar verkauft nichts. Unbeschäftigte und Handwerker aus den Werkstätten kommen zum Plaudern an die Stände, und die Händler kaufen allein davon Eisen.',
     },
+    'bazaar-spoils': {
+      title: 'Kriegsbeute für den Basar',
+      summary:
+        'Sarazenen überfallen ein kleines Lager der Wikinger. Jeder getötete Soldat und Siedler und das zerstörte Haus erhöhen den Handelswert des Basars, jedes Mal etwas weniger. Klicke den Basar an, um die Beute zu sehen.',
+    },
     'store-priority': {
       title: 'Lagervorrang',
       summary:

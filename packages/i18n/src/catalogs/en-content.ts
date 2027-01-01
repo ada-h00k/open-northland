@@ -1162,6 +1162,11 @@ export const enContent = {
       summary:
         'This bazaar sells nothing. Idle people and craftsmen from the workshops come to its stalls to talk to the merchants, who buy iron with gossip alone.',
     },
+    'bazaar-spoils': {
+      title: 'Spoils of war for the bazaar',
+      summary:
+        'Saracens raid a small Viking camp. Each soldier and settler killed and the home they raze add to the bazaar’s trade value, a little less every time. Click the bazaar to see the spoils.',
+    },
     'store-priority': {
       title: 'Store priority',
       summary:

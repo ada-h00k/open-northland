@@ -91,6 +91,7 @@ import { alchemyScene } from './economy/alchemy.js';
 import { bazaarScene } from './economy/bazaar.js';
 import { bazaarComputerScene } from './economy/bazaar-computer.js';
 import { bazaarGossipScene } from './economy/bazaar-gossip.js';
+import { bazaarSpoilsScene } from './economy/bazaar-spoils.js';
 import { chainScene } from './economy/chain.js';
 import { chestQueueScene } from './economy/chest-queue.js';
 import { chestsScene } from './economy/chests.js';
@@ -325,6 +326,7 @@ export const SCENES: readonly SceneDefinition[] = [
   bazaarScene,
   bazaarComputerScene,
   bazaarGossipScene,
+  bazaarSpoilsScene,
   storeSharingScene,
   templePriestsScene,
   idleWorkScene,

@@ -1165,6 +1165,11 @@ export const itContent = {
       summary:
         'Questo bazar non vende nulla. Chi è libero e gli artigiani delle botteghe vengono alle bancarelle a parlare con i mercanti, che comprano ferro con le sole chiacchiere.',
     },
+    'bazaar-spoils': {
+      title: 'Bottino di guerra per il bazar',
+      summary:
+        'I Saraceni assaltano un piccolo accampamento vichingo. Ogni soldato e colono ucciso e la casa distrutta aumentano il valore di scambio del bazar, ogni volta un po’ meno. Fai clic sul bazar per vedere il bottino.',
+    },
     'store-priority': {
       title: 'Priorità del magazzino',
       summary:

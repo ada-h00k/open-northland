@@ -1119,6 +1119,11 @@ export const chtContent = {
       title: '不賣東西的市集',
       summary: '這座市集什麼都不賣。空閒的人和工坊裡的工匠會自己來到攤位前和商人聊天，商人只靠閒聊購買鐵。',
     },
+    'bazaar-spoils': {
+      title: '市集的戰利品',
+      summary:
+        '撒拉遜人襲擊一處小型維京營地。每擊殺一名士兵或居民、摧毀房屋，都會增加市集的貿易價值，每次略少一些。點擊市集查看戰利品。',
+    },
     'store-priority': {
       title: '倉庫優先',
       summary:
