@@ -115,8 +115,8 @@ describe('equipment sockets', () => {
             goodId: 'spice',
             label: 'Spices',
             base: false,
-            uses: { left: 0, rated: 5, unit: 'pinches' },
-            leftPcts: [0],
+            uses: { left: 1, rated: 5, unit: 'pinches' },
+            leftPcts: [20],
           },
           {
             goodId: 'mead',
@@ -132,26 +132,26 @@ describe('equipment sockets', () => {
       );
       expect(drink?.tooltip).toBe('Bag: Mead · 2 of 3 sips · Swap\nEnergy and Stamina drop slower');
       expect(packed?.tooltip).toBe(
-        'Bag: Provisions · Swap\nFood: 1 of 2 portions\nSpices: none\nMead: 2 of 4 sips',
+        'Bag: Provisions · Swap\nFood: 1 of 2 portions\nSpices: 1 of 5 pinches\nMead: 2 of 4 sips',
       );
       const item = packed?.kind === 'item' ? packed : null;
       expect(item?.removeLabel).toBe(`Take off: Provisions\n${messages().hud.settlerPanel.takeOffUnpacks}`);
       expect(item?.bundle).toEqual({
         foodPct: 50,
-        besidePcts: [50],
+        besidePct: 50,
         card: {
-          title: 'Bag: Provisions · Swap',
+          note: '',
           cells: [
-            { goodId: 'food_simple', label: 'Food', left: '', leftPct: 100 },
-            { goodId: 'food_simple', label: 'Food', left: 'none', leftPct: 0 },
-            { goodId: 'spice', label: 'Spices', left: 'none', leftPct: 0 },
-            { goodId: 'mead', label: 'Mead', left: '2 of 4 sips', leftPct: 50 },
+            { goodId: 'food_simple', leftPct: 100 },
+            { goodId: 'food_simple', leftPct: 0 },
+            { goodId: 'spice', leftPct: 20 },
+            { goodId: 'mead', leftPct: 50 },
           ],
         },
       });
       const [refused] = equipmentSockets([row('misc', [provisions])], false, 'Not yours').bag;
       const shown = refused?.model.kind === 'item' ? refused.model.bundle : undefined;
-      expect(shown?.card.title).toBe('Bag: Provisions · Swap · Not yours');
+      expect(shown?.card.note).toBe('Not yours');
     } finally {
       setActiveLocale(previous);
     }

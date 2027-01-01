@@ -156,7 +156,7 @@ describe('carried food and provisions', () => {
     ]);
     const all = [fresh(FOOD), opened(MEAD), fresh(SPICE), fresh(FOOD)];
     expect(packed(all)).toEqual([
-      provisions(fresh(FOOD), fresh(FOOD), fresh(SPICE), opened(MEAD)),
+      provisions(fresh(FOOD), fresh(FOOD), opened(MEAD), fresh(SPICE)),
       null,
       null,
       null,
@@ -165,7 +165,7 @@ describe('carried food and provisions', () => {
   });
 
   it('a bag holds one provisions: what it has no room for lies loose and moves in as room comes up', () => {
-    const full = provisions(fresh(FOOD), fresh(FOOD), fresh(SPICE), opened(MEAD));
+    const full = provisions(fresh(FOOD), fresh(FOOD), opened(MEAD), fresh(SPICE));
     const loose = [fresh(FOOD), fresh(MEAD), fresh(FOOD)];
     expect(packed([full, ...loose])).toEqual([full, ...loose]);
 
@@ -176,7 +176,7 @@ describe('carried food and provisions', () => {
     spend(MEAD); // its last sip
     const misc = () => sim.world.get(soldier, Equipment).misc;
     expect(misc()).toEqual([
-      provisions(fresh(FOOD), fresh(FOOD), fresh(SPICE), fresh(MEAD)),
+      provisions(fresh(FOOD), fresh(FOOD), fresh(MEAD), fresh(SPICE)),
       fresh(FOOD),
       null,
       fresh(FOOD),
@@ -263,7 +263,7 @@ describe('carried food and provisions', () => {
     const { misc } = sim.world.get(soldier, Equipment);
     expect(misc.flatMap((slot) => slot ?? [])).toEqual([
       fresh(POTION),
-      provisions(fresh(FOOD), fresh(SPICE), fresh(MEAD)),
+      provisions(fresh(FOOD), fresh(MEAD), fresh(SPICE)),
     ]);
     const ground = piles(sim).flatMap((pile) => pile.goods);
     expect(ground.toString()).toBe(
@@ -291,7 +291,7 @@ describe('carried food and provisions', () => {
     const bags = [...sim.world.query(Equipment)].map((e) => [...sim.world.get(e, Equipment).misc]);
     expect(bags).toEqual([
       [provisions(fresh(FOOD), fresh(MEAD)), null, null, null],
-      [provisions(fresh(FOOD), fresh(FOOD), fresh(SPICE), fresh(MEAD)), null, null, null],
+      [provisions(fresh(FOOD), fresh(FOOD), fresh(MEAD), fresh(SPICE)), null, null, null],
     ]);
 
     const recruit = manAt(sim, 2, 4, WOODCUTTER);
@@ -303,7 +303,7 @@ describe('carried food and provisions', () => {
   it('a soldier taking another trade sets all his provisions hold down, and keeps his loose mead', () => {
     const sim = freshSim();
     const soldier = manAt(sim, 4, 2, SOLDIER);
-    const full = provisions(fresh(FOOD), fresh(FOOD), fresh(SPICE), opened(MEAD));
+    const full = provisions(fresh(FOOD), fresh(FOOD), opened(MEAD), fresh(SPICE));
     carry(sim, soldier, [fresh(FOOD), fresh(MEAD), full]);
     const pos = sim.world.get(soldier, Position);
     const feet = nodeOfPosition(pos.x, pos.y);

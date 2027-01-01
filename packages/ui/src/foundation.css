@@ -4192,81 +4192,53 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   position: relative;
 }
 /* A bundle's icon stands over two halves of the well, each filled from the floor: the food left in green at
-   the right, what is packed with it in blue at the left, a column each. */
-.on-hud .on-socket__halves {
+   the left, what is packed with it in blue at the right. */
+.on-hud .on-socket__half {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  border-radius: 4px;
-  overflow: hidden;
+  bottom: 0;
+  width: 50%;
+  height: var(--value);
   pointer-events: none;
 }
-.on-hud .on-socket__halves > i {
-  flex: 1;
-  height: var(--value);
-  background: linear-gradient(180deg, #6fa8dc77, #3f78b4bb);
-}
-.on-hud .on-socket__halves > i + i {
-  border-left: 1px solid #0008;
-}
-.on-hud .on-socket__halves > .on-socket__half--food {
-  flex: none;
-  width: 50%;
-  margin-left: auto;
+.on-hud .on-socket__half--food {
+  left: 0;
+  border-radius: 0 0 0 4px;
   background: linear-gradient(180deg, #b5cf6f77, #6f9440bb);
 }
-/* The card beside a panel that lists what the bundle under the cursor holds, a socket to each place. */
+.on-hud .on-socket__half--beside {
+  right: 0;
+  border-radius: 0 0 4px;
+  background: linear-gradient(180deg, #6fa8dc77, #3f78b4bb);
+}
+/* The card at the cursor that shows what the bundle under it holds, a socket to each place. */
 .on-hud .on-bundle-card {
   position: absolute;
-  right: var(--card-right);
-  top: var(--card-y);
-  transform: translateY(-50%);
+  left: 0;
+  top: 0;
+  z-index: 300;
   width: max-content;
-  padding: 9px 12px 10px;
+  padding: 5px;
   border: 1px solid var(--bronze-lo);
   border-radius: 3px;
-  background:
-    linear-gradient(125deg, color-mix(in srgb, var(--fill) 92%, transparent), var(--deep) 80%), var(--deep);
-  box-shadow:
-    0 10px 24px #000a,
-    inset 0 0 0 1px #c9a26233;
+  background: #14100aeb;
+  box-shadow: 0 1px 4px #0008;
   pointer-events: none;
-}
-.on-hud .on-bundle-card__title {
-  margin: 0 0 8px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid #c9a26244;
-  color: var(--text-hi);
-  font: 700 13px var(--font-body);
 }
 .on-hud .on-bundle-card__cells {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
-.on-hud .on-bundle-card__cell {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 2px;
-  width: 78px;
-  text-align: center;
-  color: var(--text);
-  font: 12px / 1.2 var(--font-body);
-}
-.on-hud .on-bundle-card__cell > .on-socket {
-  margin-bottom: 3px;
-}
-.on-hud .on-bundle-card__cell > small {
-  color: var(--muted);
-  font-size: 11px;
-}
-.on-hud .on-bundle-card__cell--none > .on-socket > .on-good {
+.on-hud .on-bundle-card__cell--none > .on-good {
   opacity: 0.25;
   filter: grayscale(1);
 }
-.on-hud .on-bundle-card__cell--none > b {
+.on-hud .on-bundle-card__note {
+  margin: 4px 0 0;
+  /* As wide as the places above it, however long the words. */
+  width: 0;
+  min-width: 100%;
   color: var(--muted);
+  font: 11px / 1.2 var(--font-body);
 }
 /* A pause before the next use: a pale veil over the whole socket that a clock hand sweeps away, the
    icon dimmed under it until the item is ready. */

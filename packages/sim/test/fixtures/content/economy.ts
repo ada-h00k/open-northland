@@ -195,8 +195,8 @@ export const economyContent = {
           base: 'food_simple',
           holds: [
             { good: 'food_simple', units: 2 },
-            { good: 'spice', units: 1 },
             { good: 'mead', units: 1 },
+            { good: 'spice', units: 1 },
           ],
         },
       },

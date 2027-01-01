@@ -372,8 +372,8 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
       base: 'food_simple',
       holds: [
         { good: 'food_simple', units: PROVISIONS_MEALS },
-        { good: 'spice', units: 1 },
         { good: 'mead', units: 1 },
+        { good: 'spice', units: 1 },
       ],
     },
   },

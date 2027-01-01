@@ -14,17 +14,19 @@ const bundled = (meadPct: number): SocketModel => ({
   removeLabel: null,
   bundle: {
     foodPct: 50,
-    besidePcts: meadPct === 0 ? [] : [meadPct],
+    besidePct: meadPct,
     card: {
-      title: 'Provisions',
+      note: '',
       cells: [
-        { goodId: 'food_simple', label: 'Food', left: '', leftPct: 100 },
-        { goodId: 'mead', label: 'Mead', left: `${meadPct}`, leftPct: meadPct },
+        { goodId: 'food_simple', leftPct: 100 },
+        { goodId: 'mead', leftPct: meadPct },
       ],
     },
   },
 });
 const EMPTY: SocketModel = { kind: 'empty', ghost: null, inert: false, label: 'Bag', tooltip: 'Bag' };
+
+const CURSOR = { clientX: 100, clientY: 60 };
 
 function panelWithSocket() {
   const panel = document.createElement('aside');
@@ -38,7 +40,7 @@ function panelWithSocket() {
   vi.spyOn(face, 'matches').mockImplementation(() => over);
   const hover = (on: boolean): void => {
     over = on;
-    face.dispatchEvent(new MouseEvent(on ? 'mouseenter' : 'mouseleave'));
+    face.dispatchEvent(new MouseEvent(on ? 'mouseenter' : 'mouseleave', CURSOR));
   };
   return { socket, face, card, hover };
 }
@@ -61,10 +63,13 @@ describe('the card of a bundle', () => {
     expect(card.hidden).toBe(true);
     vi.advanceTimersByTime(TIP_DELAY_MS);
     expect(card.hidden).toBe(false);
-    const left = (): (string | null)[] => [...card.querySelectorAll('small')].map((node) => node.textContent);
-    expect(left()).toEqual(['', '75']);
+    const left = (): string[] =>
+      [...card.querySelectorAll<HTMLElement>('.on-socket__wear')].map((wear) =>
+        wear.style.getPropertyValue('--value'),
+      );
+    expect(left()).toEqual(['100%', '75%']);
     socket.update(bundled(25));
-    expect(left()).toEqual(['', '25']);
+    expect(left()).toEqual(['100%', '25%']);
     hover(false);
     expect(card.hidden).toBe(true);
   });
@@ -87,16 +92,28 @@ describe('the card of a bundle', () => {
     expect(card.hidden).toBe(true);
   });
 
-  it('fills the food over one half and a column beside it for each good packed with it', () => {
-    const { socket, face } = panelWithSocket();
-    const fills = (): string[] =>
-      [...face.querySelectorAll<HTMLElement>('.on-socket__halves > i')].map((fill) =>
-        fill.style.getPropertyValue('--value'),
-      );
+  it('follows the cursor as a tooltip does', () => {
+    const { socket, face, card, hover } = panelWithSocket();
+    const at = (): number[] => [Number.parseFloat(card.style.left), Number.parseFloat(card.style.top)];
     socket.update(bundled(75));
-    expect(fills()).toEqual(['75%', '50%']);
+    hover(true);
+    vi.advanceTimersByTime(TIP_DELAY_MS);
+    const [x = 0, y = 0] = at();
+    expect(x).toBeGreaterThan(CURSOR.clientX);
+    expect(y).toBeGreaterThan(CURSOR.clientY);
+    face.dispatchEvent(
+      new MouseEvent('mousemove', { clientX: CURSOR.clientX + 5, clientY: CURSOR.clientY + 3 }),
+    );
+    expect(at()).toEqual([x + 5, y + 3]);
+  });
+
+  it('fills one half for the food and one for what is packed with it', () => {
+    const { socket, face } = panelWithSocket();
+    const half = (name: string): string | undefined =>
+      face.querySelector<HTMLElement>(`.on-socket__half--${name}`)?.style.getPropertyValue('--value');
+    socket.update(bundled(75));
+    expect([half('food'), half('beside')]).toEqual(['50%', '75%']);
     socket.update(bundled(0));
-    expect(fills()).toEqual(['50%']);
-    expect(face.querySelector('.on-socket__half--food')).not.toBeNull();
+    expect([half('food'), half('beside')]).toEqual(['50%', '0%']);
   });
 });

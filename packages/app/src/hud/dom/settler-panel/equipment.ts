@@ -62,31 +62,16 @@ function packedText(packs: readonly PackedGood[]): string {
   return packs.map((pack) => formatMessage(line, { good: pack.label, left: packedLeft(pack) })).join('\n');
 }
 
-const SINGLE_PLACE = 1;
-
-/** A bundle in a socket: its food over the right half, what is packed with it over the left, and its card of
- *  places. A place of a good it takes several of says only whether it is taken. */
-function bundleOf(packs: readonly PackedGood[], title: string): SocketBundle {
+/** A bundle in a socket: its food, the good beside it that has the most left, and its card of places. */
+function bundleOf(packs: readonly PackedGood[]): SocketBundle {
   const mean = (pcts: readonly number[]): number => pcts.reduce((sum, pct) => sum + pct, 0) / pcts.length;
   const food = packs.find((pack) => pack.base);
   return {
     foodPct: food === undefined ? 0 : mean(food.leftPcts),
-    besidePcts: packs.flatMap((pack) => (pack.base ? [] : pack.leftPcts.filter((pct) => pct > 0))),
+    besidePct: Math.max(0, ...packs.flatMap((pack) => (pack.base ? [] : pack.leftPcts))),
     card: {
-      title,
-      cells: packs.flatMap((pack) =>
-        pack.leftPcts.map((leftPct) => ({
-          goodId: pack.goodId,
-          label: pack.label,
-          left:
-            leftPct === 0
-              ? messages().hud.settlerPanel.packedNone
-              : pack.leftPcts.length > SINGLE_PLACE
-                ? ''
-                : usesText(pack.uses),
-          leftPct,
-        })),
-      ),
+      note: '',
+      cells: packs.flatMap(({ goodId, leftPcts }) => leftPcts.map((leftPct) => ({ goodId, leftPct }))),
     },
   };
 }
@@ -143,7 +128,7 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
       inert: !row.wearable,
       goodId: cell.goodId,
       wearPct: cell.conditionPct,
-      bundle: cell.packs === undefined ? undefined : bundleOf(cell.packs, head),
+      bundle: cell.packs === undefined ? undefined : bundleOf(cell.packs),
       cooldownPct: cell.cooldown?.leftPct ?? null,
       label: formatMessage(copy.settlerPanel.swapLabel, { good }),
       tooltip,
@@ -161,7 +146,7 @@ function refusedSocket(model: SocketModel, reason: string): SocketModel {
     inert: true,
     tooltip: `${model.tooltip} · ${reason}`,
     removeLabel: null,
-    bundle: bundle && { ...bundle, card: { ...bundle.card, title: `${bundle.card.title} · ${reason}` } },
+    bundle: bundle && { ...bundle, card: { ...bundle.card, note: reason } },
   };
 }
 

@@ -37,11 +37,11 @@ export function setSocketWear(face: HTMLElement, wear: HTMLElement | null, wearP
   setClass(face, 'on-socket--worn', tone === 'worn');
 }
 
-/** How a socket shows a bundle behind its icon: its food fills the right half of the well, the goods packed
- *  with it the left, a column each, and a card beside the panel lists its places. */
+/** How a socket shows a bundle: its food fills the left half of the well, the good packed with it that has
+ *  the most left fills the right, and a card at the cursor shows its places. */
 export interface SocketBundle {
   readonly foodPct: number;
-  readonly besidePcts: readonly number[];
+  readonly besidePct: number;
   readonly card: BundleCardModel;
 }
 
@@ -110,21 +110,17 @@ export function createSocket(options: SocketOptions): Socket {
   let shown = '';
   let wear: HTMLElement | null = null;
   let cooldown: HTMLElement | null = null;
-  let halves: HTMLElement | null = null;
-  const paintHalves = ({ besidePcts, foodPct }: SocketBundle): void => {
+  let halves: { readonly food: HTMLElement; readonly beside: HTMLElement } | null = null;
+  const paintHalves = ({ foodPct, besidePct }: SocketBundle): void => {
     if (halves === null) {
-      halves = element('span', 'on-socket__halves');
-      face.prepend(halves);
+      halves = {
+        food: element('i', 'on-socket__half on-socket__half--food'),
+        beside: element('i', 'on-socket__half on-socket__half--beside'),
+      };
+      face.prepend(halves.food, halves.beside);
     }
-    const count = besidePcts.length + 1;
-    while (halves.childElementCount < count) halves.append(element('i', ''));
-    while (halves.childElementCount > count) halves.firstElementChild?.remove();
-    [...besidePcts, foodPct].forEach((pct, i) => {
-      const fill = halves?.children[i];
-      if (!(fill instanceof HTMLElement)) return;
-      setStyleVar(fill, '--value', `${pct}%`);
-      setClass(fill, 'on-socket__half--food', i === count - 1);
-    });
+    setStyleVar(halves.food, '--value', `${foodPct}%`);
+    setStyleVar(halves.beside, '--value', `${besidePct}%`);
   };
   const paint = (model: SocketModel): void => {
     const key = model.kind === 'empty' ? `empty:${model.ghost ?? ''}` : `item:${model.goodId ?? ''}`;

@@ -53,7 +53,7 @@ export interface PortraitSection {
   update(model: SettlerPanelModel): void;
 }
 
-/** `panel` is the whole panel, which the card of a soldier's provisions stands beside. */
+/** `panel` is the whole panel, which holds the card of a soldier's provisions. */
 export function createPortraitSection(
   deps: SettlerPanelDeps,
   entity: () => number,

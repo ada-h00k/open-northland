@@ -833,8 +833,8 @@ describe('the settler panel model', () => {
       slot?.packs?.map(({ goodId, uses, leftPcts }) => [goodId, uses.left, uses.rated, leftPcts]),
     ).toEqual([
       ['food_simple', 1, 2, [100, 0]],
-      ['spice', 0, ctx.goods.find((row) => row.id === 'spice')?.equip?.uses, [0]],
       ['mead', sips / 2, sips, [50]],
+      ['spice', 0, ctx.goods.find((row) => row.id === 'spice')?.equip?.uses, [0]],
     ]);
   });
 });
