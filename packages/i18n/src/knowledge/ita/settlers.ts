@@ -941,6 +941,7 @@ export const SETTLERS: ArticleGroup = {
             'Un passo, il lavoro, un colpo dato e ogni colpo ricevuto lo tradiscono subito, e i {{cloak.seconds}} s ripartono da capo. Mangiare e dormire non contano.',
             'I suoi e gli alleati lo vedono sempre, solo più sbiadito.',
             'Il primo colpo, tiro o lancio dal nascondiglio infligge danni ×{{cloak.ambushFactor}} e non stordisce nessuno. L’arco va teso quando è ancora nascosto. Con spada, lancia, [[good:javelin|Giavellotto]] o [[good:throwing_axe|Ascia da lancio]] può colpire fino a {{cloak.ambushSeconds}} s dopo esserne uscito. Il prossimo colpo del genere arriva solo dopo essersi nascosto di nuovo. Il critico dell’[[good:amulet_crithit|Amuleto della precisione]] non lo aumenta oltre.',
+            'Chi è nascosto in difesa o in attacco non corre incontro al nemico da lontano. Con la spada o la lancia aspetta che qualcuno arrivi a {{cloak.springs}} esagoni, con l’arco che sia a tiro. Un colpo a uno dei suoi lì vicino lo fa uscire subito.',
             'Lo cuce solo il [[job:sewer|Sarto]] saraceno con {{cloak.wool}} [[good:wool|Lana]] nella [[building:work_tailor_02|Bottega del sarto 3]]. Chiede tanta esperienza quanto costruire quella bottega: {{cloak.works}} lavori nel mestiere.',
             'Si compra anche al [[article:bazaar|Bazar]]. Ogni nazione può indossare un mantello che ha ottenuto.',
             "L'[[article:assistant|Assistente]] manda a prenderlo solo i soldati, prima gli arcieri. L'ordine delle armi si imposta sotto l'interruttore.",
