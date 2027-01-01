@@ -286,6 +286,7 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
     return critical === undefined ? undefined : (critical * STRENGTH_PCT) / PERCENT;
   }),
   'amulet.defenseFactor': oneDecimal((base) => pctFactor(equipOf(base, 'amulet_defense')?.damageTakenPct)),
+  'thunder.holdSeconds': whole((base) => equipOf(base, 'amulet_thunder')?.shockOnHit?.bolt.holdSeconds),
   'amulet.slots': whole(components.MISC_EQUIP_SLOTS),
   'brew.uses': whole((base) => equipOf(base, 'potion_berserker')?.uses),
   'brew.rageSeconds': whole((base) => rageOf(base)?.seconds),

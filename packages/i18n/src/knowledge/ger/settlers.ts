@@ -339,6 +339,11 @@ export const SETTLERS: ArticleGroup = {
                 'Wiederholte frostige Hiebe: das [[good:amulet_frost|Frostamulett]] oder ein von der Karte festgelegter Feind',
               ],
               [
+                '[[state:shocked|Vom Blitz getroffen]]',
+                'Er bewegt sich nicht und kämpft nicht.',
+                'Ein Blitz durch das [[good:amulet_thunder|Donneramulett]], für {{thunder.holdSeconds}} s',
+              ],
+              [
                 '[[state:stunned|Betäubt]]',
                 'Er bewegt sich nicht und kämpft nicht.',
                 'Ein [[good:throwing_axe|Wurfbeil]] für {{throwingAxe.stun}} s, ein kritischer Treffer mit dem [[good:amulet_crithit|Trefferamulett]] für {{amulet.stunSeconds}} s',

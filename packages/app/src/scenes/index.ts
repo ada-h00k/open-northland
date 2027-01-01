@@ -64,6 +64,7 @@ import { poisonScene } from './combat/poison.js';
 import { potionSipsScene } from './combat/potion-sips.js';
 import { sandstormScene } from './combat/sandstorm.js';
 import { throwingAxeScene } from './combat/throwing-axe.js';
+import { thunderScene } from './combat/thunder.js';
 import { weaponFacingsScene } from './combat/weapon-facings.js';
 import { buildingDamageScene, buildingDamageVariantsScene } from './construction/building-damage.js';
 import { buildingDemolitionScene } from './construction/building-demolition.js';
@@ -243,6 +244,7 @@ export const SCENES: readonly SceneDefinition[] = [
   combatBloodScene,
   creatureBloodScene,
   frostScene,
+  thunderScene,
   berserkerBrewScene,
   agilityScene,
   javelinScene,

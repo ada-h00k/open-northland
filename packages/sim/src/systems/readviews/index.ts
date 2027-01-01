@@ -49,6 +49,7 @@ export {
   armorGoodsByProtection,
   armorMaterialForClass,
   armorMaterialForGood,
+  METAL_ARMOR_MATERIALS,
   MONSTER_DAMAGE_COLUMN,
   WEAPON_MAIN_TYPE,
   WILDLIFE_DAMAGE_COLUMN,

@@ -27,7 +27,7 @@ import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import {
   readAtomicDuration,
   readAtomicElapsed,
-  readFrozenPose,
+  readCaughtPose,
 } from '../../data/scene/snapshot-readers/index.js';
 import { retireUndrawn } from '../overlays/retained-pool.js';
 import { WalkerHits } from '../overlays/walker-hits.js';
@@ -111,7 +111,7 @@ export class IceLayer {
   private readonly dustPose: IceDustPose = { scale: 1, alpha: 1 };
   private readonly frozen = new WalkerHits<Freeze>((snapshot, ref) => {
     const components = entityById(snapshot, ref)?.components;
-    if (components === undefined || readFrozenPose(components) === null) return undefined;
+    if (components === undefined || readCaughtPose(components)?.by !== 'frozen') return undefined;
     const elapsed = readAtomicElapsed(components, snapshot.tick) ?? 0;
     return { start: snapshot.tick - elapsed, duration: readAtomicDuration(components) ?? 0 };
   });

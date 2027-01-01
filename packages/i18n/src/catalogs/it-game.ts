@@ -541,6 +541,7 @@ export const itGame = {
       timeLeft: 'Ancora {time}.',
       more: 'Altri stati: {count}',
       frozen: { title: 'Congelato', text: 'Non può muoversi, combattere né lavorare.' },
+      shocked: { title: 'Folgorato', text: 'Non può muoversi né combattere.' },
       stunned: {
         title: 'Stordito',
         text: 'Non può muoversi né combattere.',
@@ -1272,6 +1273,9 @@ export const itGame = {
       damageTaken: '-{pct}% di danno subito',
       walk: 'Marcia più veloce',
       frost: 'Chi è colpito rallenta fino al {slow}%, e altri colpi lo congelano per {seconds} s',
+      shock: 'L’elettricità aggiunge il {pct}% di danni, il {metal}% contro maglia e piastre',
+      lightning:
+        '{chance}% di probabilità di un fulmine: un altro {pct}% di danni, {metal}% contro maglia e piastre, e {seconds} s di paralisi',
       burning:
         'Incendia frecce e dardi: +{body}% danni a persone e animali, +{structure}% a edifici, mura e veicoli',
       rage: 'Furia {seconds} s: velocità di attacco +{attack}%, marcia +{walk}%, danno subito -{taken}%',
@@ -2953,6 +2957,7 @@ export const itGame = {
       starve: 'Esaurisci tutti i bisogni',
       chill: 'Raffredda',
       freeze: 'Congela',
+      shock: 'Colpisci con un fulmine',
       ignite: 'Proiettili incendiari',
       fill: 'Riempi le scorte',
       finish: 'Completa la costruzione',
@@ -2966,6 +2971,7 @@ export const itGame = {
       starve: 'Fai clic su un colono: ogni bisogno diventa subito urgente',
       chill: 'Clicca un colono: un quarto di brina piena, che poi si scioglie',
       freeze: 'Clicca un colono: un blocco di ghiaccio lo trattiene per 30 secondi',
+      shock: 'Clicca un colono: un fulmine lo colpisce e lo trattiene per 1 secondo',
       ignite:
         'Clicca un arciere, una torre o una catapulta: i suoi colpi bruciano, un secondo clic li spegne',
       fill: 'Fai clic su un edificio: ne riempie il magazzino',

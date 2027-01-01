@@ -136,7 +136,8 @@ Set health accepts 1–100% and applies on the next tick. It keeps at least one 
 uses the built pool and upgrades use the standing building's pool. Normal repair/regeneration continues.
 
 Chill adds a quarter of a full frost to a person, which melts again; Freeze adds a whole one, which
-holds the person in a block of ice for 10 seconds. `?scene=frost` shows both beside a fight.
+holds the person in a block of ice for 10 seconds. `?scene=frost` shows both beside a fight. Strike with
+lightning brings a bolt down without a wound, which holds the person for a second (`?scene=thunder`).
 
 ## Browser automation
 
@@ -181,7 +182,7 @@ await test.checkpoint('before conversation'); // Inspect { kind: 'saved' } or { 
 ```
 
 `prepare` accepts `debugTeleport`, `debugKill`, `debugSetHealth`, `debugSetNeeds`, `debugChill`,
-`debugToggleBurningShots`, `debugFillStockpile`, `debugCompleteConstruction` and `spawnSettler`. It
+`debugShock`, `debugToggleBurningShots`, `debugFillStockpile`, `debugCompleteConstruction` and `spawnSettler`. It
 validates payloads and returns `{ status: 'submitted', kind, tick }`; inspect the resulting state to
 establish application. Coordinates are half-cell nodes. Spawn accepts `jobType`, `x`, `y`, `tribe`,
 `owner`, `hitpoints`, `armorClass`, `equipment` (a soldier's weapon good in `equipment.weapon`) and

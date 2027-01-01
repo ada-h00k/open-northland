@@ -231,6 +231,7 @@ export const ruContent = {
     amulet_crithit: 'Амулет точности',
     amulet_speed: 'Амулет ветра',
     amulet_frost: 'Амулет мороза',
+    amulet_thunder: 'Амулет грома',
     amulet_wanderer: 'Амулет странника',
     provisions: 'Провиант',
     potion_berserker: 'Отвар берсерка',
@@ -380,6 +381,16 @@ export const ruContent = {
         chill: 'Охладить всех на четверть',
         freeze: 'Заморозить всех',
         shatter: 'Разбить замороженных',
+      },
+    },
+    thunder: {
+      title: 'Гром',
+      summary:
+        'Левая сторона несёт Амулет грома: каждый удар сыплет искрами, а некоторые вызывают с неба молнию, которая на секунду сковывает поражённого.',
+      stages: {
+        skirmishes: 'Стычки с громом',
+        bodies: 'Поражённые молнией',
+        strike: 'Ударить молнией во всех',
       },
     },
     poison: {

@@ -14,6 +14,7 @@ import {
 import { TICKS_PER_SECOND } from '../../../../../../core/loop.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
 import { chill } from '../../../../../conflict/frost.js';
+import { shock } from '../../../../../conflict/shock.js';
 import type { SystemContext } from '../../../../../context.js';
 import { clearNavState, isTravelling } from '../../../../../movement/nav-state.js';
 import {
@@ -42,21 +43,29 @@ export const ATTACKED_ATOMIC_ID = 82;
  * binds, or - for a class with no flinch of its own - the end of what the blow interrupted. A sleeper
  * wakes; a fighting unit walking an errand of its own drops the errand, so the next planner tick leaves it
  * standing where the CombatSystem can fight back with it. A critical hit can break the victim's own swing
- * and stun it, and a thrown good that stuns stuns it, for `ticks`.
+ * and stun it, and a thrown good that stuns stuns it, for `ticks`. Lightning holds it for `ticks`.
  */
 export type PendingHitReaction =
   | { readonly kind: 'flinch'; readonly victim: Entity; readonly duration: number }
   | { readonly kind: 'wake'; readonly victim: Entity }
   | { readonly kind: 'stun'; readonly victim: Entity; readonly ticks: number }
+  | { readonly kind: 'shock'; readonly victim: Entity; readonly ticks: number }
   | { readonly kind: 'halt'; readonly victim: Entity }
   | { readonly kind: 'chill'; readonly victim: Entity; readonly points: number };
+
+/** A reaction that holds the victim where he stands for its ticks. */
+type Hold = Extract<PendingHitReaction, { kind: 'stun' | 'shock' }>;
+
+function isHold(reaction: PendingHitReaction): reaction is Hold {
+  return reaction.kind === 'stun' || reaction.kind === 'shock';
+}
 
 /**
  * Apply each struck survivor's reaction, deferred past the hit pass's own loop. Touching the atomic store
  * that pass iterates would let a victim visited later advance its own fresh clip the same tick, coupling
  * the result to iteration order; deferring makes the flinch begin advancing the next tick. Chill runs
  * first so a freezing blow captures the victim's pre-hit pose and takes precedence over flinch or stun. A
- * stun takes precedence over a flinch, the longest of a victim's stuns stands, and a stun on a stunned
+ * stun or a shock takes precedence over a flinch, the longest of a victim's stands, and a stun on a stunned
  * body starts its full time again.
  */
 export function applyPendingHitReactions(
@@ -64,34 +73,38 @@ export function applyPendingHitReactions(
   ctx: SystemContext,
   pending: readonly PendingHitReaction[],
 ): void {
-  let stuns: Map<Entity, number> | undefined;
+  let holds: Map<Entity, Hold> | undefined;
   for (const reaction of pending) {
     if (reaction.kind === 'chill') chill(world, ctx, reaction.victim, reaction.points);
-    else if (reaction.kind === 'stun') {
-      stuns ??= new Map();
-      stuns.set(reaction.victim, Math.max(stuns.get(reaction.victim) ?? 0, reaction.ticks));
+    else if (isHold(reaction)) {
+      holds ??= new Map();
+      const longest = holds.get(reaction.victim);
+      if (longest === undefined || reaction.ticks > longest.ticks) holds.set(reaction.victim, reaction);
     }
   }
   for (const reaction of pending) {
     if (reaction.kind === 'chill') continue;
     if (isFrozen(world, reaction.victim)) continue;
-    const stunTicks = stuns?.get(reaction.victim);
-    if (stunTicks !== undefined) {
-      // The victim's one stun stands in for every other reaction to this tick's blows, except that a halt
-      // still ends his errand, so he stands to fight once the stun is over.
+    const hold = holds?.get(reaction.victim);
+    if (hold !== undefined) {
+      // The victim's one hold stands in for every other reaction to this tick's blows, except that a halt
+      // still ends his errand, so he stands to fight once the hold is over.
       if (reaction.kind === 'halt') clearNavState(world, reaction.victim);
-      if (reaction.kind !== 'stun') continue;
-      stuns?.delete(reaction.victim);
-      addCurrentAtomic(world, reaction.victim, {
+      if (reaction !== hold) continue;
+      if (hold.kind === 'shock') {
+        shock(world, ctx, hold.victim, hold.ticks);
+        continue;
+      }
+      addCurrentAtomic(world, hold.victim, {
         atomicId: ATTACKED_ATOMIC_ID,
-        duration: stunTicks,
+        duration: hold.ticks,
         effect: { kind: 'stunned' },
         targetEntity: null,
         targetTile: null,
       });
       continue;
     }
-    if (reaction.kind === 'stun') continue; // already applied for an earlier blow of this tick
+    if (isHold(reaction)) continue; // narrows the type alone: a victim with one never comes this far
     if (reaction.kind === 'wake') {
       removeCurrentAtomic(world, reaction.victim);
       continue;
@@ -130,8 +143,8 @@ export function collectHitReaction(
   const victim = trySettlerIdentity(world, ctx.content, target);
   if (victim === undefined) return;
   const current = world.tryGet(target, CurrentAtomic);
-  // A stunned body stands its stun out, flinching at nothing, yet a blow still ends its errand.
-  if (current?.effect.kind === 'stunned') {
+  // A stunned or shocked body stands its time out, flinching at nothing, yet a blow still ends its errand.
+  if (current?.effect.kind === 'stunned' || current?.effect.kind === 'shocked') {
     if (walksItsOwnErrand(world, ctx, target)) pending.push({ kind: 'halt', victim: target });
     return;
   }

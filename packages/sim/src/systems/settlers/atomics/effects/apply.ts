@@ -242,6 +242,7 @@ export function applyEffect(
     case 'move':
     case 'idle':
     case 'stunned':
+    case 'shocked':
     case 'attack':
     case 'produce':
       return;

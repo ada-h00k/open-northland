@@ -325,6 +325,11 @@ export const SETTLERS: ArticleGroup = {
                 'Kolejne mroźne ciosy: [[good:amulet_frost|Amulet Mrozu]] albo wróg z mapy',
               ],
               [
+                '[[state:shocked|Porażony]]',
+                'Nie rusza się i nie walczy.',
+                'Piorun z [[good:amulet_thunder|Amuletu Gromu]], na {{thunder.holdSeconds}} s',
+              ],
+              [
                 '[[state:stunned|Ogłuszony]]',
                 'Nie rusza się i nie walczy.',
                 '[[good:throwing_axe|Toporek]] na {{throwingAxe.stun}} s, cios krytyczny z [[good:amulet_crithit|Amuletem Precyzji]] na {{amulet.stunSeconds}} s',

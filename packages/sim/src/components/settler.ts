@@ -404,15 +404,15 @@ export function isFrozen(world: World, settler: Entity): boolean {
   return world.tryGet(settler, CurrentAtomic)?.effect.kind === 'frozen';
 }
 
-/** Whether a critical hit has `settler` stunned or ice holds it frozen. No order ends either: it runs
- *  its ticks out. */
+/** Whether a critical hit has `settler` stunned, ice holds it frozen or lightning shocks it. No order ends
+ *  any of them: it runs its ticks out. */
 export function isHeldFast(world: World, settler: Entity): boolean {
   const kind = world.tryGet(settler, CurrentAtomic)?.effect.kind;
-  return kind === 'stunned' || kind === 'frozen';
+  return kind === 'stunned' || kind === 'frozen' || kind === 'shocked';
 }
 
-/** End the atomic `settler` runs for an order that takes its place. A stun or a freeze stays: the order
- *  takes hold once it has run out. */
+/** End the atomic `settler` runs for an order that takes its place. A stun, a freeze or a shock stays: the
+ *  order takes hold once it has run out. */
 export function cutAtomicForOrder(world: World, settler: Entity): void {
   if (!isHeldFast(world, settler)) removeCurrentAtomic(world, settler);
 }

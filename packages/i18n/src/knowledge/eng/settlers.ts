@@ -330,6 +330,11 @@ export const SETTLERS: ArticleGroup = {
                 'Repeated frosty blows: the [[good:amulet_frost|Amulet of Frost]] or an enemy set by the map',
               ],
               [
+                '[[state:shocked|Shocked]]',
+                'He does not move or fight.',
+                'Lightning from the [[good:amulet_thunder|Amulet of Thunder]], for {{thunder.holdSeconds}} s',
+              ],
+              [
                 '[[state:stunned|Stunned]]',
                 'He does not move or fight.',
                 'A [[good:throwing_axe|Throwing Axe]] for {{throwingAxe.stun}} s, a critical hit with the [[good:amulet_crithit|Amulet of Precision]] for {{amulet.stunSeconds}} s',

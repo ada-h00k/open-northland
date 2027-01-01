@@ -53,6 +53,7 @@ import {
   stepReplaying,
   systems,
   type TerrainMap,
+  TICKS_PER_SECOND,
 } from '../../src/index.js';
 import { type ChestSpec, createChest } from '../../src/systems/chests/index.js';
 import { placing } from '../fixtures/buildings.js';
@@ -606,7 +607,7 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
   const y = rng.int(NODE_H);
   // Every roll is an explicit case, so a modulus that drifts past the case list throws below instead
   // of silently dropping a command kind from the stream.
-  const roll = rng.int(92);
+  const roll = rng.int(93);
   switch (roll) {
     case 31:
       // An AI-seat flip: valid players (the AiControl carrier created/updated/destroyed - the
@@ -1369,6 +1370,14 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
         kind: 'setAssistantExperienceLimit',
         player: pick(rng, OWNERS),
         percent: rng.int(ASSISTANT_EXPERIENCE_LIMIT_MAX + 2),
+      };
+    case 92:
+      // A bolt at a random id: it holds a body mid-errand, mid-clip or mid-stun, and non-body / dead ids and
+      // a zero are skipped.
+      return {
+        kind: 'debugShock',
+        target: (rng.int(TARGET_ID_RANGE) + 1) as Entity,
+        ticks: pick(rng, [0, 1, TICKS_PER_SECOND]),
       };
     default:
       throw new Error(`fuzz roll ${roll} has no case: widen the switch or the modulus above`);

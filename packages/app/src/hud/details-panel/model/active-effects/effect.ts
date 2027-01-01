@@ -4,6 +4,7 @@ import type { EffectIcon } from '@open-northland/ui/parts/effect-icon';
  *  gravest ahead, then the helpful ones, then what the map set on the person. */
 export const ACTIVE_EFFECT_ORDER = [
   'frozen',
+  'shocked',
   'stunned',
   'poisoned',
   'burning',

@@ -20,6 +20,7 @@ interface EngineAmulet {
 
 export const ENGINE_AMULETS: readonly EngineAmulet[] = [
   { id: 'amulet_frost', goodType: 66, landscapeType: 103, editName: 'amulett frost' },
+  { id: 'amulet_thunder', goodType: 91, landscapeType: 111, editName: 'amulett thunder' },
 ];
 
 /** The pack's amulet whose stores, cargo room and pile the added ones copy. */

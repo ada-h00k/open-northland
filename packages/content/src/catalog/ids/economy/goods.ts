@@ -68,6 +68,7 @@ export const GOOD_AMULET_DEFENSE = 153;
 export const GOOD_AMULET_CRITICAL_HIT = 154;
 export const GOOD_AMULET_SPEED = 155;
 export const GOOD_AMULET_FROST = 166;
+export const GOOD_AMULET_THUNDER = 191;
 export const GOOD_PROVISIONS = 167;
 export const GOOD_AMULET_WANDERER = 168;
 export const GOOD_POTION_BERSERKER = 169;
@@ -158,6 +159,13 @@ const AMULET_RESTORE_PCT = 40;
 const AMULET_STRENGTH_DAMAGE_PCT = 140;
 /** Percent of full frost applied per 100% of target max hit points dealt (frost amulet, approximation). */
 const AMULET_FROST_ON_HIT_PCT = 150;
+/** The thunder amulet, our item and our balance: the amulet against metal. In even fights of five in chain or
+ *  plate it beats the strength amulet 6 times in 10, in any other armor 1 in 4. */
+const AMULET_SHOCK_ON_HIT = {
+  damagePct: 15,
+  metalFactor: 2,
+  bolt: { chancePct: 10, damagePct: 50, holdSeconds: 1 },
+} as const;
 /**
  * The poison vial, our item and our balance: a blow's poison adds a little damage late, and halves what the
  * victim's potions and balms give while it works. A survivor of an even field battle strikes 2 to 7 blows with
@@ -474,6 +482,13 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: false,
     frostOnHitPct: AMULET_FROST_ON_HIT_PCT,
+  },
+  {
+    typeId: GOOD_AMULET_THUNDER,
+    id: 'amulet_thunder',
+    category: 'misc',
+    wears: false,
+    shockOnHit: AMULET_SHOCK_ON_HIT,
   },
   {
     typeId: GOOD_AMULET_WANDERER,

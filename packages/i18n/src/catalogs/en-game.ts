@@ -545,6 +545,7 @@ export const enGame = {
       /** The name of the cell standing for the states that did not fit. */
       more: 'More states: {count}',
       frozen: { title: 'Frozen', text: 'Cannot move, fight or work.' },
+      shocked: { title: 'Shocked', text: 'Cannot move or fight.' },
       stunned: { title: 'Stunned', text: 'Cannot move or fight.' },
       poisoned: {
         title: 'Poisoned',
@@ -1258,6 +1259,9 @@ export const enGame = {
       damageTaken: '-{pct}% damage taken',
       walk: 'Faster march',
       frost: 'The one hit slows by up to {slow}%, and further blows freeze them for {seconds} s',
+      shock: 'Electricity adds {pct}% damage, {metal}% against mail and plate',
+      lightning:
+        '{chance}% chance of lightning: another {pct}% damage, {metal}% against mail and plate, and a shock for {seconds} s',
       burning:
         'Sets arrows and bolts alight: +{body}% damage to people and animals, +{structure}% to buildings, walls and vehicles',
       rage: 'Rage {seconds} s: attack speed +{attack}%, walk +{walk}%, damage taken -{taken}%',
@@ -2926,6 +2930,7 @@ export const enGame = {
       starve: 'Exhaust all needs',
       chill: 'Chill',
       freeze: 'Freeze solid',
+      shock: 'Strike with lightning',
       ignite: 'Burning shots',
       fill: 'Fill stockpile',
       finish: 'Finish construction',
@@ -2939,6 +2944,7 @@ export const enGame = {
       starve: 'Click a settler: every need turns urgent at once',
       chill: 'Click a settler: a quarter of a full frost, which melts again',
       freeze: 'Click a settler: a block of ice holds it for 30 seconds',
+      shock: 'Click a settler: lightning strikes and holds it for 1 second',
       ignite: 'Click an archer, a tower or a catapult: its shots burn, a second click puts them out',
       fill: 'Click a building: fills its storage',
       finish: 'Click a construction site: the building stands finished',

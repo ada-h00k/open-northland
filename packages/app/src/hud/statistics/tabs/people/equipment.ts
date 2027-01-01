@@ -95,6 +95,7 @@ function carriedHelp(content: ContentSet): CarriedHelp {
     criticalHit: fighter,
     damageTakenPct: fighter,
     frostOnHitPct: fighter,
+    shockOnHit: fighter,
     poisonOnHit: fighter,
     agility: meleeFighter,
     rage: meleeFighter,

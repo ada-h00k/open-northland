@@ -25,6 +25,12 @@ export const ARMOR_MATERIAL = {
   HOUSE: 7,
 } as const;
 
+/** The armor of metal, chain and plate. */
+export const METAL_ARMOR_MATERIALS: ReadonlySet<number> = new Set([
+  ARMOR_MATERIAL.CHAIN,
+  ARMOR_MATERIAL.PLATE,
+]);
+
 /**
  * The coarse weapon class a `WeaponType.mainType` carries (`logicdefines.inc` `WEAPON_MAIN_TYPE_*`, l.892) -
  * the axis the fight-experience buckets key on.

@@ -1,3 +1,4 @@
+import { shockTremble } from '../../../data/effects/shock.js';
 import { clamp01 } from '../../../data/math.js';
 import type { DrawItem } from '../../../data/scene/index.js';
 import {
@@ -205,6 +206,7 @@ export function presentItem(
     anchor.lift = item.lift ?? 0;
   }
   let { x, y } = anchor;
+  if (item.shocked === true) x += shockTremble(item, tick);
   if (track.kind === 'vehicle' && !held && (item.way !== undefined || track.glide !== undefined)) {
     if (sighted || track.glide === undefined) track.glide = startGlide(tick, x, y);
     else glideTo(track.glide, tick, x, y);

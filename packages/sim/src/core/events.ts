@@ -291,6 +291,8 @@ export type SimEvent =
       readonly targetMaxHealth: number;
       /** The striker's critical hit came up for this blow. */
       readonly critical?: true;
+      /** The blow carried electricity. */
+      readonly charged?: true;
       /** Identity at impact survives death and subsequent transformations. */
       readonly targetIdentity?: SettlerIdentity;
       /** The blow landed on a body frozen solid. */
@@ -381,10 +383,11 @@ export type SimEvent =
        * included.
        */
       readonly kind: 'projectileHit';
-      /** Wounding hitpoints, pool size and critical mark, with the same semantics as combatHit. */
+      /** Wounding hitpoints, pool size, critical and electric marks, with the same semantics as combatHit. */
       readonly damage: number;
       readonly targetMaxHealth: number;
       readonly critical?: true;
+      readonly charged?: true;
       /** Identity at impact survives death and subsequent transformations. */
       readonly targetIdentity?: SettlerIdentity;
       /** The blow landed on a body frozen solid. */
@@ -496,6 +499,13 @@ export type SimEvent =
       readonly kind: 'groundCleared';
       readonly nodes: readonly HalfCellNode[];
       readonly razed: readonly Entity[];
+    }
+  | {
+      /** Lightning came down on `target`, a living body at `at`, with a blow or for a debug order; the blow
+       *  may have killed it. */
+      readonly kind: 'lightningStruck';
+      readonly target: Entity;
+      readonly at: HalfCellNode;
     }
   | {
       /** A settler spent one use of a carried draught: a sip of mead or a potion, an amulet's top-up of

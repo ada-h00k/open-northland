@@ -1,4 +1,4 @@
-import { type Command, components, type Entity } from '@open-northland/sim';
+import { type Command, components, type Entity, TICKS_PER_SECOND } from '@open-northland/sim';
 
 /** `any` picks a building, settler or vehicle; `erasable` a resource node, berry bush or ground pile. */
 export type DebugTargetKind = 'settler' | 'building' | 'any' | 'erasable';
@@ -10,6 +10,7 @@ export interface DebugAction {
     | 'starve'
     | 'chill'
     | 'freeze'
+    | 'shock'
     | 'ignite'
     | 'fill'
     | 'finish'
@@ -64,6 +65,11 @@ export const DEBUG_ACTIONS: readonly DebugAction[] = [
     id: 'freeze',
     targetKind: 'settler',
     command: (target) => ({ kind: 'debugChill', target, points: FROST_FULL }),
+  },
+  {
+    id: 'shock',
+    targetKind: 'settler',
+    command: (target) => ({ kind: 'debugShock', target, ticks: TICKS_PER_SECOND }),
   },
   {
     id: 'ignite',

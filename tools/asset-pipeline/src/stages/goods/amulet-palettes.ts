@@ -18,6 +18,15 @@ export const ENGINE_AMULET_PALETTES = {
       [236, 250, 255],
     ],
   },
+  /** A storm cloud's indigo to the pale yellow of a bolt. */
+  amulet_thunder: {
+    name: 'goods_amulet_thunder',
+    ramp: [
+      [24, 20, 74],
+      [98, 92, 236],
+      [255, 250, 186],
+    ],
+  },
 } as const satisfies Readonly<Record<string, AmuletPalette>>;
 
 /** The shipped palette whose brightness the added ones keep. */

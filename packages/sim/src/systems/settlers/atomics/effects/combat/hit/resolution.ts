@@ -26,6 +26,7 @@ import { creditKill } from '../../../../../conflict/kill.js';
 import { noteOffence } from '../../../../../conflict/offenders.js';
 import { poison, poisonOfBlow } from '../../../../../conflict/poison.js';
 import { stirRage } from '../../../../../conflict/rage.js';
+import { announceLightning } from '../../../../../conflict/shock.js';
 import { combatTargetNode } from '../../../../../conflict/target-node.js';
 import { isStructureTarget } from '../../../../../conflict/targeting.js';
 import { standsAtPost } from '../../../../../conflict/tower-post.js';
@@ -163,6 +164,8 @@ export interface HitDamage {
   readonly targetMaxHealth: number;
   /** The striker's critical hit came up for this blow. */
   readonly critical?: true;
+  /** The blow carried electricity. */
+  readonly charged?: true;
   readonly targetIdentity?: SettlerIdentity;
   readonly frozen?: true;
 }
@@ -241,11 +244,14 @@ export function resolveCombatHit(
     damage: Math.min(pool.hitpoints, dealt),
     targetMaxHealth: pool.max,
     ...(landed.critical ? { critical: true as const } : {}),
+    ...(landed.charged === true && dealtDamage ? { charged: true as const } : {}),
     ...(identity === undefined ? {} : { targetIdentity: { ...identity } }),
     ...(isFrozen(world, target) ? { frozen: true as const } : {}),
   };
   // Ranged hits do not emit this, because `projectileSystem` announces its own `projectileHit`.
   if (source === 'melee' && dealtDamage) announceMeleeHit(world, ctx, attacker, target, blow, wound);
+  const boltHoldTicks = dealtDamage ? landed.boltHoldTicks : undefined;
+  if (boltHoldTicks !== undefined) announceLightning(world, ctx, target);
   // A script-shielded target still hears the blow and still turns on its attacker; only its pool is
   // spared here, as starvation spares it in the needs pass.
   let saved = false;
@@ -275,9 +281,13 @@ export function resolveCombatHit(
     if (survives && arrow) quickenByArrow(world, ctx, target);
     teachByBlow(world, ctx, attacker, target, blow, source, survives);
   }
-  if (survives)
+  if (survives) {
+    // Ahead of the blow's other marks, none of which needs the clip the bolt caught him in. A script-shielded
+    // body is not held.
+    if (boltHoldTicks !== undefined && dealt > 0)
+      pendingReactions.push({ kind: 'shock', victim: target, ticks: boltHoldTicks });
     markSurvivor(world, ctx, attacker, target, blow, source, { dealt, wound, saved }, pendingReactions);
-  else creditKill(world, ctx, attacker, side, target);
+  } else creditKill(world, ctx, attacker, side, target);
   if (blocked !== undefined) return { blocked };
   return dealtDamage ? wound : null;
 }

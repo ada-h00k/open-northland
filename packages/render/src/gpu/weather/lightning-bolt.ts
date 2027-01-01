@@ -1,4 +1,5 @@
 import { type Container, Graphics } from 'pixi.js';
+import { type LightningPath, lightningPaths } from '../../data/effects/lightning-channel.js';
 import { frac } from '../../data/effects/random.js';
 import { LIGHTNING_FLASH_SECONDS } from '../../data/weather/climate.js';
 import type { LightningStrike } from '../../data/weather/types.js';
@@ -14,19 +15,9 @@ import type { LightningStrike } from '../../data/weather/types.js';
 /** Strikes farther than this (0..1) flash the sky without a visible bolt: about one strike in ten. */
 const BOLT_MAX_DISTANCE = 0.3;
 /** Halvings of the main channel (2^levels segments), and its first sideways displacement as a share of
- *  its length; each halving keeps this share of the previous displacement. */
+ *  its length. */
 const MAIN_LEVELS = 7;
 const MAIN_DISPLACEMENT_SHARE = 0.18;
-const ROUGHNESS = 0.55;
-/** Branches fork at halving levels in this range with this chance per new midpoint and generation, and
- *  run this share of their parent's length at this angle (radians) off its heading; each level deeper
- *  halves the length. */
-const BRANCH_LEVELS = { from: 1, to: 4 } as const;
-const BRANCH_CHANCE: readonly number[] = [0.2, 0.16];
-const BRANCH_LENGTH_SHARE = { min: 0.25, max: 0.6 } as const;
-const BRANCH_ANGLE = { min: 0.35, max: 1 } as const;
-/** A branch has this many fewer halvings than its parent. */
-const BRANCH_LEVEL_DROP = 2;
 /** A branch fades out along its length over this many strokes. */
 const BRANCH_FADE_STEPS = 4;
 /** The bolt starts this far above the screen top, in screen heights, and leans at most this share of
@@ -47,57 +38,8 @@ const BOLT_FAR_SHARE = 0.5;
 const BOLT_SALT = 0x3b0a57;
 const BOLT_ID_MIX = 0x2c1b3c6d;
 
-type Point = readonly [number, number];
-
-interface BoltPath {
-  readonly points: readonly Point[];
-  readonly generation: number;
-}
-
-/** Midpoint displacement of `from`..`to` over `levels` halvings, pushing the path and its branches. */
-function growChannel(
-  from: Point,
-  to: Point,
-  displacement: number,
-  levels: number,
-  generation: number,
-  draw: () => number,
-  out: BoltPath[],
-): void {
-  let points: Point[] = [from, to];
-  let offset = displacement;
-  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-  const branchChance = BRANCH_CHANCE[generation] ?? 0;
-  for (let level = 0; level < levels; level++) {
-    const next: Point[] = [from];
-    for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1] ?? from;
-      const b = points[i] ?? to;
-      const dx = b[0] - a[0];
-      const dy = b[1] - a[1];
-      const span = Math.hypot(dx, dy) || 1;
-      const shift = (draw() - 0.5) * 2 * offset;
-      const mid: Point = [(a[0] + b[0]) / 2 - (dy / span) * shift, (a[1] + b[1]) / 2 + (dx / span) * shift];
-      next.push(mid, b);
-      const forks = level >= BRANCH_LEVELS.from && level <= BRANCH_LEVELS.to && draw() < branchChance;
-      if (!forks) continue;
-      const side = draw() < 0.5 ? -1 : 1;
-      const angle =
-        Math.atan2(dy, dx) + side * (BRANCH_ANGLE.min + draw() * (BRANCH_ANGLE.max - BRANCH_ANGLE.min));
-      const share = BRANCH_LENGTH_SHARE.min + draw() * (BRANCH_LENGTH_SHARE.max - BRANCH_LENGTH_SHARE.min);
-      const reach = (length * share) / 2 ** (level - BRANCH_LEVELS.from);
-      const end: Point = [mid[0] + Math.cos(angle) * reach, mid[1] + Math.sin(angle) * reach];
-      const branchLevels = Math.max(1, levels - BRANCH_LEVEL_DROP);
-      growChannel(mid, end, reach * MAIN_DISPLACEMENT_SHARE, branchLevels, generation + 1, draw, out);
-    }
-    points = next;
-    offset *= ROUGHNESS;
-  }
-  out.push({ points, generation });
-}
-
 /** The main channel and its branches for `strike` on a `screenW` by `screenH` screen; pure in its input. */
-export function boltPaths(strike: LightningStrike, screenW: number, screenH: number): BoltPath[] {
+export function boltPaths(strike: LightningStrike, screenW: number, screenH: number): LightningPath[] {
   const seed = BOLT_SALT ^ Math.imul(strike.id, BOLT_ID_MIX);
   let k = 0;
   const draw = (): number => frac(seed, k++);
@@ -106,9 +48,12 @@ export function boltPaths(strike: LightningStrike, screenW: number, screenH: num
   const startY = BOLT_TOP * screenH;
   const length = endY - startY;
   const startX = endX + (draw() - 0.5) * 2 * BOLT_LEAN * length;
-  const paths: BoltPath[] = [];
-  growChannel([startX, startY], [endX, endY], MAIN_DISPLACEMENT_SHARE * length, MAIN_LEVELS, 0, draw, paths);
-  return paths;
+  return lightningPaths([startX, startY], [endX, endY], {
+    displacement: MAIN_DISPLACEMENT_SHARE,
+    levels: MAIN_LEVELS,
+    branchReach: 1,
+    draw,
+  });
 }
 
 export class LightningBolt {

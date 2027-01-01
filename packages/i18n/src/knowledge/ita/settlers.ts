@@ -335,6 +335,11 @@ export const SETTLERS: ArticleGroup = {
                 'Colpi gelidi ripetuti: l’[[good:amulet_frost|Amuleto del gelo]] o un nemico impostato dalla mappa',
               ],
               [
+                '[[state:shocked|Folgorato]]',
+                'Non si muove e non combatte.',
+                'Un fulmine dell’[[good:amulet_thunder|Amuleto del tuono]], per {{thunder.holdSeconds}} s',
+              ],
+              [
                 '[[state:stunned|Stordito]]',
                 'Non si muove e non combatte.',
                 'Un’[[good:throwing_axe|Ascia da lancio]] per {{throwingAxe.stun}} s, un colpo critico con l’[[good:amulet_crithit|Amuleto della precisione]] per {{amulet.stunSeconds}} s',

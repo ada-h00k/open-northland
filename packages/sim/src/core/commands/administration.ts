@@ -191,6 +191,9 @@ export type DebugCommand =
   /** Chill `target`, a living body on the map, by `points` of frost (`FROST_FULL` freezes it solid),
    *  as an ice attack would. */
   | { readonly kind: 'debugChill'; readonly target: Entity; readonly points: number }
+  /** Bring lightning down on `target`, a living body on the map: it deals no damage and holds the body for
+   *  `ticks`, as a thunder amulet's bolt would. */
+  | { readonly kind: 'debugShock'; readonly target: Entity; readonly ticks: number }
   /** Set the shots of `target` alight, or put them out when they already burn: a living person, a
    *  building or a vehicle. */
   | { readonly kind: 'debugToggleBurningShots'; readonly target: Entity };

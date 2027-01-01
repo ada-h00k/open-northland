@@ -6,21 +6,16 @@ import {
   cellAnchorNode,
   components,
   type Entity,
-  fx,
   type Simulation,
   systems,
   type WorldSnapshot,
 } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
-import {
-  ARMED,
-  CIVILIAN,
-  type SandboxPerson,
-  spawnSettlerAtNode,
-} from '@open-northland/world/game/sandbox/index';
+import { ARMED, CIVILIAN, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
 import type { SceneDefinition, StageOrder } from '../types.js';
+import { equipFighter, spawnAmuletSkirmishes } from './amulet-skirmishes.js';
 
-const { Armor, FROST_FULL, Health, Position, Stance, frostAt, isFrozen, writeEquipSlot } = components;
+const { FROST_FULL, Health, Position, Stance, frostAt, isFrozen } = components;
 const ROW_JOBS = [JOB_CIVILIST, CIVILIAN.woman, JOB_BUILDER, ARMED.shortSword, ARMED.shortBow];
 const FROZEN_IN_ROW = ROW_JOBS.indexOf(ARMED.shortSword);
 const ROW_Y = 6;
@@ -38,82 +33,6 @@ const RUN_TICKS = 90;
 const WALK = { fromX: 2, toX: 14, y: 13, besideY: 14 };
 const HEAVY_FROST = FROST_FULL - CHILL_STEP / 2;
 
-interface SquadMemberSpec {
-  readonly person: SandboxPerson;
-  readonly armor?: string;
-  readonly rightAmulet?: string;
-  readonly dx: number;
-  readonly dy: number;
-}
-
-interface SkirmishSpec {
-  readonly x: number;
-  readonly y: number;
-  readonly gap: number;
-  readonly rightAmulet: string;
-  readonly members: readonly SquadMemberSpec[];
-}
-
-const SKIRMISHES: readonly SkirmishSpec[] = [
-  // Frost Amulet vs Strength Amulet (long swords + chain)
-  {
-    x: 28,
-    y: 8,
-    gap: 5,
-    rightAmulet: 'amulet_strength',
-    members: [
-      { person: ARMED.longSword, armor: 'armor_chain', dx: 0, dy: 0 },
-      { person: ARMED.longSword, armor: 'armor_chain', dx: 0, dy: 1 },
-      { person: ARMED.longSword, armor: 'armor_chain', dx: 0, dy: 2 },
-      { person: ARMED.longSword, armor: 'armor_chain', dx: 0, dy: 3 },
-      { person: ARMED.longSword, armor: 'armor_chain', dx: 0, dy: 4 },
-    ],
-  },
-  // Frost Amulet vs Defense Amulet (long swords + plate)
-  {
-    x: 54,
-    y: 8,
-    gap: 5,
-    rightAmulet: 'amulet_defense',
-    members: [
-      { person: ARMED.longSword, armor: 'armor_plate', dx: 0, dy: 0 },
-      { person: ARMED.longSword, armor: 'armor_plate', dx: 0, dy: 1 },
-      { person: ARMED.longSword, armor: 'armor_plate', dx: 0, dy: 2 },
-      { person: ARMED.longSword, armor: 'armor_plate', dx: 0, dy: 3 },
-      { person: ARMED.longSword, armor: 'armor_plate', dx: 0, dy: 4 },
-    ],
-  },
-  // Frost Amulet vs Precision/Crit Amulet (iron spears + chain)
-  {
-    x: 28,
-    y: 28,
-    gap: 5,
-    rightAmulet: 'amulet_crithit',
-    members: [
-      { person: ARMED.ironSpear, armor: 'armor_chain', dx: 0, dy: 0 },
-      { person: ARMED.ironSpear, armor: 'armor_chain', dx: 0, dy: 1 },
-      { person: ARMED.ironSpear, armor: 'armor_chain', dx: 0, dy: 2 },
-      { person: ARMED.ironSpear, armor: 'armor_chain', dx: 0, dy: 3 },
-      { person: ARMED.ironSpear, armor: 'armor_chain', dx: 0, dy: 4 },
-    ],
-  },
-  // Combined arms: Frost Amulet vs Defense frontline + Strength archers
-  {
-    x: 54,
-    y: 28,
-    gap: 6,
-    rightAmulet: 'amulet_strength',
-    members: [
-      { person: ARMED.shortSword, armor: 'armor_chain', rightAmulet: 'amulet_defense', dx: 1, dy: 0 },
-      { person: ARMED.shortSword, armor: 'armor_chain', rightAmulet: 'amulet_defense', dx: 1, dy: 2 },
-      { person: ARMED.shortSword, armor: 'armor_chain', rightAmulet: 'amulet_defense', dx: 1, dy: 4 },
-      { person: ARMED.longBow, armor: 'armor_leather', rightAmulet: 'amulet_strength', dx: 0, dy: 0 },
-      { person: ARMED.longBow, armor: 'armor_leather', rightAmulet: 'amulet_strength', dx: 0, dy: 2 },
-      { person: ARMED.longBow, armor: 'armor_leather', rightAmulet: 'amulet_strength', dx: 0, dy: 4 },
-    ],
-  },
-];
-
 /** Two parallel chase lanes: a frost short-swordsman vs a plain one pursuing retreating longbowmen. */
 const CHASE_LANES = [
   { y: 48, chaserAmulet: 'amulet_frost' as const },
@@ -121,53 +40,8 @@ const CHASE_LANES = [
 ] as const;
 const CHASE = { chaserX: 20, archerX: 21, retreatX: 68 } as const;
 
-function equipSkirmishUnit(
-  sim: Simulation,
-  entity: Entity,
-  armorSlug: string | undefined,
-  amuletSlug: string | undefined,
-): void {
-  if (armorSlug !== undefined) {
-    const armorGood = sim.content.goods.find((g) => g.id === armorSlug);
-    if (armorGood !== undefined) {
-      writeEquipSlot(sim.world, entity, 'armor', 0, {
-        goodType: armorGood.typeId,
-        degreeOfUse: fx.fromInt(0),
-      });
-      const armorDef = sim.content.armor.find((a) => a.goodType === armorGood.typeId);
-      if (armorDef !== undefined) sim.world.add(entity, Armor, { armorClass: armorDef.materialType });
-    }
-  }
-  if (amuletSlug !== undefined) {
-    const amulet = sim.content.goods.find((g) => g.id === amuletSlug);
-    if (amulet !== undefined) {
-      writeEquipSlot(sim.world, entity, 'misc', 0, { goodType: amulet.typeId, degreeOfUse: fx.fromInt(0) });
-    }
-  }
-}
-
 function spawnSkirmishes(sim: Simulation): void {
-  for (const skirmish of SKIRMISHES) {
-    for (const member of skirmish.members) {
-      const left = spawnSettlerAtNode(
-        sim,
-        member.person,
-        cellAnchorNode(skirmish.x + member.dx, skirmish.y + member.dy),
-        HUMAN_PLAYER,
-      );
-      equipSkirmishUnit(sim, left, member.armor, 'amulet_frost');
-      sim.world.mut(left, Stance).mode = systems.MILITARY_MODE.ATTACK;
-
-      const right = spawnSettlerAtNode(
-        sim,
-        member.person,
-        cellAnchorNode(skirmish.x + skirmish.gap - member.dx, skirmish.y + member.dy),
-        ENEMY_PLAYER,
-      );
-      equipSkirmishUnit(sim, right, member.armor, member.rightAmulet ?? skirmish.rightAmulet);
-      sim.world.mut(right, Stance).mode = systems.MILITARY_MODE.ATTACK;
-    }
-  }
+  spawnAmuletSkirmishes(sim, 'amulet_frost');
   for (const lane of CHASE_LANES) {
     const chaser = spawnSettlerAtNode(
       sim,
@@ -175,7 +49,7 @@ function spawnSkirmishes(sim: Simulation): void {
       cellAnchorNode(CHASE.chaserX, lane.y),
       HUMAN_PLAYER,
     );
-    equipSkirmishUnit(sim, chaser, 'armor_leather', lane.chaserAmulet);
+    equipFighter(sim, chaser, 'armor_leather', lane.chaserAmulet);
     sim.world.mut(chaser, Stance).mode = systems.MILITARY_MODE.ATTACK;
 
     const archer = spawnSettlerAtNode(
@@ -184,7 +58,7 @@ function spawnSkirmishes(sim: Simulation): void {
       cellAnchorNode(CHASE.archerX, lane.y),
       ENEMY_PLAYER,
     );
-    equipSkirmishUnit(sim, archer, 'armor_leather', undefined);
+    equipFighter(sim, archer, 'armor_leather', undefined);
     sim.world.mut(archer, Stance).mode = systems.MILITARY_MODE.IGNORE;
 
     const retreatGoal = cellAnchorNode(CHASE.retreatX, lane.y);

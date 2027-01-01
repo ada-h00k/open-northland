@@ -54,6 +54,7 @@ export const UNGIVEN_ITEMS = [
   'amulet_food',
   'amulet_stamina',
   'amulet_frost',
+  'amulet_thunder',
 ] as const;
 export type UngivenItemId = (typeof UNGIVEN_ITEMS)[number];
 
@@ -88,6 +89,7 @@ const ITEM_GROUP_OF: Readonly<Record<ResidentItemId, ResidentItemGroup>> = {
   giveSpeedAmulet: 'amulets',
   giveWandererAmulet: 'amulets',
   amulet_frost: 'amulets',
+  amulet_thunder: 'amulets',
   amulet_food: 'amulets',
   amulet_stamina: 'amulets',
 };

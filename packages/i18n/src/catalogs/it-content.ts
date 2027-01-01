@@ -232,6 +232,7 @@ export const itContent = {
     amulet_crithit: 'Amuleto della precisione',
     amulet_speed: 'Amuleto del vento',
     amulet_frost: 'Amuleto del gelo',
+    amulet_thunder: 'Amuleto del tuono',
     amulet_wanderer: 'Amuleto del viandante',
     provisions: 'Provviste',
     potion_berserker: 'Infuso del berserker',
@@ -383,6 +384,16 @@ export const itContent = {
         chill: 'Raffredda tutti di un quarto',
         freeze: 'Congela tutti',
         shatter: 'Frantuma i congelati',
+      },
+    },
+    thunder: {
+      title: 'Tuono',
+      summary:
+        'Il lato sinistro porta l’Amuleto del tuono: ogni colpo fa scintille, e alcuni chiamano dal cielo un fulmine che trattiene per un secondo chi è colpito.',
+      stages: {
+        skirmishes: 'Schermaglie col tuono',
+        bodies: 'Corpi folgorati',
+        strike: 'Colpisci tutti con un fulmine',
       },
     },
     poison: {

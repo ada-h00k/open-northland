@@ -5,6 +5,7 @@ import { marksGround } from '../../data/effects/footfall.js';
 import { frostMelts, packedFrost } from '../../data/effects/frost.js';
 import { poisonedTint } from '../../data/effects/poison.js';
 import { packedRage } from '../../data/effects/rage.js';
+import { packedShock } from '../../data/effects/shock.js';
 import type { GhostSource } from '../../data/fog/index.js';
 import { BEARER_GLOW, HOUSE_GLOW, type LightSiteList, lightOn } from '../../data/lighting/light-sites.js';
 import { type WorkHouse, WorkLights } from '../../data/lighting/work-light.js';
@@ -1005,7 +1006,7 @@ export class SpritePool {
 
   private coat(pe: PooledEntity, item: DrawItem, frame: PoolFrame): void {
     const time = frame.tick + frame.alpha;
-    const coats = packedFrost(item, time) + packedRage(item, time);
+    const coats = packedFrost(item, time) + packedRage(item, time) + packedShock(item, time);
     const plainTint = entityTint(item);
     const tint = item.ghost === true ? plainTint : poisonedTint(item, plainTint);
     coatBody(pe, this.bloodCoats.packed(item.ref, time), coats, tint, plainTint);

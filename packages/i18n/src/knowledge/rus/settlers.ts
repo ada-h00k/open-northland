@@ -330,6 +330,11 @@ export const SETTLERS: ArticleGroup = {
                 'Повторные морозные удары: [[good:amulet_frost|Амулет Мороза]] или враг, заданный картой',
               ],
               [
+                '[[state:shocked|Поражён молнией]]',
+                'Не двигается и не сражается.',
+                'Молния от [[good:amulet_thunder|Амулета грома]], на {{thunder.holdSeconds}} с',
+              ],
+              [
                 '[[state:stunned|Оглушён]]',
                 'Не двигается и не сражается.',
                 '[[good:throwing_axe|Метательный топорик]] на {{throwingAxe.stun}} с, критический удар с [[good:amulet_crithit|Амулетом Точности]] на {{amulet.stunSeconds}} с',

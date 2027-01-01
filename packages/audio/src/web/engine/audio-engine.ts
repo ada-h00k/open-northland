@@ -26,6 +26,7 @@ import {
 } from '../../data/perspective.js';
 import type { AudioFrame, OneShot } from '../../data/types.js';
 import type { WeatherSoundInput } from '../../data/weather/mix.js';
+import type { ThunderPlan } from '../../data/weather/thunder.js';
 import {
   type ContextFactory,
   type FetchBytes,
@@ -509,6 +510,11 @@ export class WebAudioEngine {
   applyWeather(conditions: WeatherSoundInput | null, gameSeconds: number): void {
     if (!this.canPlay()) return;
     this.weather?.update(conditions, gameSeconds);
+  }
+
+  /** Play the crack of a bolt an amulet called down. */
+  crack(plan: ThunderPlan): void {
+    if (this.canPlay()) this.weather?.crack(plan);
   }
 
   /** The graphics "Weather" switch: off silences the weather and forgets its pending thunder. */

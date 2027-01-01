@@ -536,6 +536,7 @@ export const plGame = {
       timeLeft: 'Jeszcze {time}.',
       more: 'Pozostałe stany: {count}',
       frozen: { title: 'Zamrożony', text: 'Nie może się ruszać, walczyć ani pracować.' },
+      shocked: { title: 'Porażony', text: 'Nie może się ruszać ani walczyć.' },
       stunned: {
         title: 'Ogłuszony',
         text: 'Nie może się ruszać ani walczyć.',
@@ -1238,6 +1239,9 @@ export const plGame = {
       damageTaken: '-{pct}% otrzymanych obrażeń',
       walk: 'Szybszy marsz',
       frost: 'Trafiony zwalnia nawet o {slow}%, a kolejne ciosy zamrażają go na {seconds} s',
+      shock: 'Prąd dodaje {pct}% obrażeń, a przeciw kolczudze i płycie {metal}%',
+      lightning:
+        '{chance}% szans na piorun: kolejne {pct}% obrażeń, przeciw kolczudze i płycie {metal}%, i porażenie na {seconds} s',
       burning:
         'Podpala strzały i bełty: +{body}% obrażeń ludziom i zwierzętom, +{structure}% budynkom, murom i pojazdom',
       rage: 'Szał {seconds} s: prędkość ataku +{attack}%, marsz +{walk}%, otrzymywane obrażenia -{taken}%',
@@ -2909,6 +2913,7 @@ export const plGame = {
       starve: 'Wyczerp wszystkie potrzeby',
       chill: 'Schłodź',
       freeze: 'Zamroź',
+      shock: 'Uderz piorunem',
       ignite: 'Płonące pociski',
       fill: 'Napełnij magazyn',
       finish: 'Dokończ budowę',
@@ -2922,6 +2927,7 @@ export const plGame = {
       starve: 'Kliknij osadnika: każda potrzeba od razu pilna',
       chill: 'Kliknij osadnika: ćwierć pełnego szronu, który z czasem topnieje',
       freeze: 'Kliknij osadnika: bryła lodu trzyma go przez 30 sekund',
+      shock: 'Kliknij osadnika: uderza w niego piorun i trzyma go przez 1 sekundę',
       ignite: 'Kliknij łucznika, wieżę lub katapultę: jej pociski płoną, drugie kliknięcie je gasi',
       fill: 'Kliknij budynek: zapełnia jego magazyn',
       finish: 'Kliknij plac budowy: budynek od razu gotowy',

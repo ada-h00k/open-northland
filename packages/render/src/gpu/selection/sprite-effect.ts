@@ -44,7 +44,8 @@ export class SelectionSprite extends BloodSurfaceSprite {
     this.onViewUpdate();
   }
 
-  /** The packed `aFrost` value of `world-batch/shader.ts` (`packedFrost` plus `packedRage`). */
+  /** The packed `aFrost` value of `world-batch/shader.ts` (`packedFrost` plus `packedRage`
+   *  and `packedShock`). */
   get frostEffect(): number {
     return this.frost;
   }

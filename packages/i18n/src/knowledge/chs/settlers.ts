@@ -304,6 +304,11 @@ export const SETTLERS: ArticleGroup = {
                 '多次受到寒霜攻击：来自[[good:amulet_frost|寒霜护符]]或地图设定的敌人',
               ],
               [
+                '[[state:shocked|触电]]',
+                '无法移动或战斗。',
+                '[[good:amulet_thunder|雷霆护符]]召来的闪电，持续 {{thunder.holdSeconds}} 秒',
+              ],
+              [
                 '[[state:stunned|眩晕]]',
                 '无法移动或战斗。',
                 '[[good:throwing_axe|飞斧]]，持续{{throwingAxe.stun}}秒；[[good:amulet_crithit|精准护符]]的暴击，持续{{amulet.stunSeconds}}秒',

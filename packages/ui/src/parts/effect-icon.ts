@@ -8,6 +8,8 @@ function glyph(shapes: string): string {
 export const EFFECT_GLYPH = {
   /* Icicles. */
   frozen: glyph('<path d="M2.5 4h19M4.5 4 7 13 9.5 4M9.5 4 12 21l2.5-17M14.5 4 17 15l2.5-11"/>'),
+  /* A lightning bolt. */
+  shocked: glyph('<path d="M13.5 2.5 5 13.5h6l-1.5 8L19 10h-6.5Z"/>'),
   /* A dizzy spiral under a star. */
   stunned: glyph(
     '<path d="M10.5 13a2 2 0 0 1 4 0 4.2 4.2 0 0 1-8.4 0 6.5 6.5 0 0 1 13 0 8.5 8.5 0 0 1-8.5 8.5M5 2.5v5M2.5 5h5"/>',

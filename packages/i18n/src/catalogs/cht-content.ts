@@ -224,6 +224,7 @@ export const chtContent = {
     amulet_crithit: '精準護符',
     amulet_speed: '疾風護符',
     amulet_frost: '寒霜護符',
+    amulet_thunder: '雷霆護符',
     amulet_wanderer: '旅者護符',
     provisions: '乾糧',
     potion_berserker: '狂戰士藥劑',
@@ -368,6 +369,15 @@ export const chtContent = {
         chill: '所有人降溫四分之一',
         freeze: '凍結所有人',
         shatter: '擊碎被凍結者',
+      },
+    },
+    thunder: {
+      title: '雷霆',
+      summary: '左側攜帶雷霆護符：每次攻擊都迸出電火花，有時還會從天上召來閃電，將被擊中者定住一秒。',
+      stages: {
+        skirmishes: '雷霆戰鬥',
+        bodies: '觸電的身體',
+        strike: '用閃電擊中所有人',
       },
     },
     poison: {

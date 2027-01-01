@@ -13,6 +13,7 @@ import {
   eatenInPortions,
   frostClause,
   rageEffectClauses,
+  shockClauses,
 } from '../details-panel/model/good-effect.js';
 import { SECONDS_PER_TICK } from './base.js';
 import { clipSeconds, isRanged, perSecond } from './combat.js';
@@ -206,6 +207,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
       ? []
       : [formatMessage(text.step, { time: preciseSecondsText(secondsOf(walkStepTicksSaved)) })]),
     ...(equip.frostOnHitPct === undefined ? [] : [frostClause()]),
+    ...(equip.shockOnHit === undefined ? [] : shockClauses(equip.shockOnHit)),
     ...(equip.burningShots === true ? [burningShotsClause()] : []),
     ...(equip.rage === undefined ? [] : rageEffectClauses(equip.rage)),
     ...(equip.agility === undefined ? [] : agilityEffectClauses(equip.agility)),

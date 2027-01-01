@@ -153,6 +153,7 @@ const MOMENTARY_EVENTS: ReadonlySet<SimEvent['kind']> = new Set([
   'arrowBlocked',
   'groundBurst',
   'draughtDrunk',
+  'lightningStruck',
   'blessed',
   'savedByCare',
 ]);

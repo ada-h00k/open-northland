@@ -235,6 +235,7 @@ export const deContent = {
     amulet_crithit: 'Trefferamulett',
     amulet_speed: 'Windamulett',
     amulet_frost: 'Frostamulett',
+    amulet_thunder: 'Donneramulett',
     amulet_wanderer: 'Amulett des Wanderers',
     provisions: 'Proviant',
     potion_berserker: 'Berserkertrank',
@@ -386,6 +387,16 @@ export const deContent = {
         chill: 'Alle um ein Viertel abkühlen',
         freeze: 'Alle einfrieren',
         shatter: 'Die Gefrorenen zerschlagen',
+      },
+    },
+    thunder: {
+      title: 'Donner',
+      summary:
+        'Die linke Seite trägt das Donneramulett: Jeder Hieb sprüht Funken, und manche holen einen Blitz vom Himmel, der den Getroffenen eine Sekunde festhält.',
+      stages: {
+        skirmishes: 'Donnergefechte',
+        bodies: 'Vom Blitz Getroffene',
+        strike: 'Alle mit Blitzen treffen',
       },
     },
     poison: {

@@ -57,6 +57,7 @@ import {
   StunStarLayer,
   WindTrailLayer,
 } from '../overlays/index.js';
+import { LightningLayer } from '../overlays/lightning-layer.js';
 import { SelectionLayer } from '../selection/layer.js';
 import type { RangeRing } from '../selection/range-ring.js';
 import type { SelectionStyle } from '../selection/style.js';
@@ -169,6 +170,7 @@ export class WorldMarks {
   private readonly stunStars: StunStarLayer;
   private readonly mendingGlows: MendingGlowLayer;
   private readonly ice: IceLayer;
+  private readonly lightning: LightningLayer;
   private equipmentEffects = true;
   private readonly windTrails: WindTrailLayer;
   /** Prints in their own ground slot, dust in the depth-sorted sprite layer. */
@@ -215,6 +217,7 @@ export class WorldMarks {
     this.stunStars = new StunStarLayer(spriteLayer);
     this.mendingGlows = new MendingGlowLayer(spriteLayer);
     this.ice = new IceLayer(spriteLayer);
+    this.lightning = new LightningLayer(spriteLayer, textures);
     this.windTrails = new WindTrailLayer(spriteLayer);
     this.footfall = new FootfallLayer(spriteLayer, textures, sheet);
     this.badges = new BadgeLayer(spriteLayer, playerColourOf);
@@ -255,6 +258,7 @@ export class WorldMarks {
     this.blessings.ingest(events, tick);
     this.riteLights.ingest(events, tick);
     this.ice.ingest(events, tick);
+    this.lightning.ingest(events, tick);
   }
 
   /** Call once per map; `null` leaves every step without a mark. */
@@ -295,6 +299,7 @@ export class WorldMarks {
   }
 
   setBonesGfx(gfx: CombatBonesGfx | null): void {
+    this.lightning.setSkeleton(gfx?.falling, gfx?.scale);
     this.effects.setBonesGfx(
       gfx === null ? undefined : { ...gfx, scale: gfx.scale ?? 1, textures: this.textures },
     );
@@ -392,6 +397,16 @@ export class WorldMarks {
     });
     // Drawn in every detail tier: the ice is what shows a frozen body cannot act, however far out.
     this.ice.draw({ snapshot: frame.snapshot, walkers: frame.walkers, drawn, viewport, renderTime });
+    this.lightning.draw({
+      snapshot: frame.snapshot,
+      walkers: frame.walkers,
+      drawn,
+      elevation,
+      viewport,
+      fogVisible: frame.fogVisible,
+      arcs: detail.overheadIcons,
+      renderTime,
+    });
     this.stunStars.draw({
       snapshot: frame.snapshot,
       walkers: detail.overheadIcons ? frame.walkers : NO_WALKERS,
@@ -476,6 +491,7 @@ export class WorldMarks {
     this.stunStars.destroy();
     this.mendingGlows.destroy();
     this.ice.destroy();
+    this.lightning.destroy();
     this.windTrails.destroy();
     this.footfall.destroy();
     this.constructionSigns.destroy();

@@ -1,4 +1,4 @@
-import type { EquipAgility, EquipClass, EquipRage, WeaponType } from '@open-northland/data';
+import type { EquipAgility, EquipClass, EquipRage, EquipShock, WeaponType } from '@open-northland/data';
 import { currentLocale, formatMessage, formatNumber, type Locale, messages } from '@open-northland/i18n';
 import { components, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
 
@@ -119,6 +119,21 @@ export function frostClause(): string {
   });
 }
 
+/** What the electricity of a bearer's blows adds, then what its lightning does. */
+export function shockClauses(shock: EquipShock): readonly string[] {
+  const copy = messages().hud.goodEffect;
+  const { damagePct, metalFactor, bolt } = shock;
+  return [
+    formatMessage(copy.shock, { pct: damagePct, metal: damagePct * metalFactor }),
+    formatMessage(copy.lightning, {
+      chance: bolt.chancePct,
+      pct: bolt.damagePct,
+      metal: bolt.damagePct * metalFactor,
+      seconds: bolt.holdSeconds,
+    }),
+  ];
+}
+
 function effectLine(equip: EquipClass, counted: boolean): string {
   const copy = messages().hud.goodEffect;
   const parts: string[] = [];
@@ -151,6 +166,7 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   }
   if (equip.walkStepTicksSaved !== undefined) parts.push(copy.walk);
   if (equip.frostOnHitPct !== undefined) parts.push(frostClause());
+  if (equip.shockOnHit !== undefined) parts.push(...shockClauses(equip.shockOnHit));
   if (equip.burningShots === true) parts.push(burningShotsClause());
   if (equip.rage !== undefined) parts.push(...rageEffectClauses(equip.rage));
   if (equip.agility !== undefined) parts.push(...agilityEffectClauses(equip.agility));

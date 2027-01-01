@@ -29,6 +29,7 @@ import type { World } from '../../ecs/world.js';
 import { setPaperRule } from '../chests/index.js';
 import { chill } from '../conflict/frost.js';
 import { callSandstorm } from '../conflict/sandstorm.js';
+import { debugShock } from '../conflict/shock.js';
 import type { System, SystemContext } from '../context.js';
 import { forceFinishConstruction } from '../economy/construction.js';
 import { carriesFoodAmulet } from '../equipment/effects.js';
@@ -702,6 +703,9 @@ function applyCommand(
       return;
     case 'debugChill':
       chill(world, ctx, command.target, command.points);
+      return;
+    case 'debugShock':
+      debugShock(world, ctx, command.target, command.ticks);
       return;
     case 'debugToggleBurningShots':
       debugToggleBurningShots(world, command.target);

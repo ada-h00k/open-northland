@@ -34,8 +34,8 @@ export function bodyEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): reado
   return effects;
 }
 
-/** A body that cannot act: frozen solid until the ice lets go, or stunned by a critical hit until the stun
- *  has run. */
+/** A body that cannot act: frozen solid until the ice lets go, or stunned by a critical hit or shocked by
+ *  lightning until that has run. */
 function heldEffect(comps: Comp, tick: number): ActiveEffect | null {
   const copy = messages().hud.effects;
   const atomic = comps.CurrentAtomic as { effect?: { kind?: unknown }; duration?: unknown } | undefined;
@@ -44,11 +44,13 @@ function heldEffect(comps: Comp, tick: number): ActiveEffect | null {
       const until = num((comps.Frost as { tick?: unknown } | undefined)?.tick) ?? tick;
       return effect('frozen', copy.frozen, { secondsLeft: Math.max(0, until - tick) / TICKS_PER_SECOND });
     }
+    case 'shocked':
     case 'stunned': {
       const clock = comps.AtomicClock as components.AtomicClockState | undefined;
       const elapsed = clock === undefined ? 0 : components.atomicElapsed(clock, tick);
       const left = Math.max(0, (num(atomic?.duration) ?? 0) - elapsed);
-      return effect('stunned', copy.stunned, { secondsLeft: left / TICKS_PER_SECOND });
+      const { kind } = atomic.effect;
+      return effect(kind, copy[kind], { secondsLeft: left / TICKS_PER_SECOND });
     }
     default:
       return null;

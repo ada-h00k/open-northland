@@ -12,6 +12,7 @@ import {
 } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { ONE } from '../../core/fixed.js';
+import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import {
@@ -49,6 +50,7 @@ type CarriedEffect =
   | 'walkStepTicksSaved'
   | 'walkStepPenaltyPct'
   | 'frostOnHitPct'
+  | 'shockOnHit'
   | 'holdsBodyNeeds';
 
 /** A carried effect of `e`'s misc row: the first live slot's value, so a second copy adds nothing. */
@@ -99,18 +101,26 @@ function isFallen(world: World, striker: Entity): boolean {
   return health !== undefined && health.hitpoints <= 0;
 }
 
-/** A blow's damage after its striker's carried effects, and whether the critical hit came up for it. */
+/** A blow's damage after its striker's carried effects, and what came up for it. */
 export interface DealtBlow {
   readonly damage: number;
   readonly critical: boolean;
+  /** The blow carries electricity. */
+  readonly charged?: true;
+  /** Lightning strikes with the blow and holds a survivor this long. */
+  readonly boltHoldTicks?: number;
 }
+
+/** What a blow's electricity runs into: a body, or the metal armour on it. */
+export type Conductor = 'body' | 'metal';
 
 /**
  * A landed blow's damage after the striker's own raises. Original behavior, for a blow on any target: the
  * strength amulet scales it to its `damageDealtPct`, then the critical-hit amulet rolls, drawn only while
  * it is carried. Our rule: the striker's `fightUnits` (a melee blow's fight counter in stored units, else
  * 0) add their raise to the amulet's, and the sum applies once, truncating. A striker already dead carries
- * none.
+ * none. Our rule: into a `conductor` the thunder amulet adds its electricity to the same sum, and its bolt's
+ * when that comes up, drawn before the critical hit and only while it is carried.
  */
 export function damageDealtBy(
   world: World,
@@ -118,15 +128,30 @@ export function damageDealtBy(
   attacker: Entity,
   damage: number,
   fightUnits = 0,
+  conductor?: Conductor,
 ): DealtBlow {
   if (isFallen(world, attacker)) return { damage, critical: false };
-  const dealtPct = carriedEffect(world, ctx.content, attacker, 'damageDealtPct');
+  let dealtPct = carriedEffect(world, ctx.content, attacker, 'damageDealtPct');
+  const shock =
+    conductor === undefined || damage <= 0
+      ? undefined
+      : carriedEffect(world, ctx.content, attacker, 'shockOnHit');
+  const bolt = shock !== undefined && ctx.rng.int(PERCENT) < shock.bolt.chancePct ? shock.bolt : undefined;
+  if (shock !== undefined) {
+    const factor = conductor === 'metal' ? shock.metalFactor : 1;
+    dealtPct = (dealtPct ?? PERCENT) + (shock.damagePct + (bolt?.damagePct ?? 0)) * factor;
+  }
   let dealt =
     dealtPct === undefined && fightUnits === 0 ? damage : withDealtBonuses(damage, fightUnits, dealtPct);
   const criticalHit = carriedEffect(world, ctx.content, attacker, 'criticalHit');
   const critical = criticalHit !== undefined && ctx.rng.int(PERCENT) < criticalHit.chancePct;
   if (critical) dealt = Math.floor((dealt * criticalHit.damagePct) / PERCENT);
-  return { damage: dealt, critical };
+  return {
+    damage: dealt,
+    critical,
+    ...(shock === undefined ? {} : { charged: true as const }),
+    ...(bolt === undefined ? {} : { boltHoldTicks: bolt.holdSeconds * TICKS_PER_SECOND }),
+  };
 }
 
 /** `damage` cut by a target's `damageTakenPct`, truncating. */
@@ -190,6 +215,7 @@ export interface CarriedCombatEffects {
   readonly damageDealtPct: number | undefined;
   readonly criticalHit: EquipClass['criticalHit'];
   readonly damageTakenPct: number | undefined;
+  readonly shockOnHit: EquipClass['shockOnHit'];
 }
 
 /** What a bearer of no live fight item carries, shared by every such answer. */
@@ -197,6 +223,7 @@ const NO_COMBAT_EFFECTS: CarriedCombatEffects = {
   damageDealtPct: undefined,
   criticalHit: undefined,
   damageTakenPct: undefined,
+  shockOnHit: undefined,
 };
 
 export function carriedCombatEffects(world: World, content: ContentSet, e: Entity): CarriedCombatEffects {
@@ -205,17 +232,24 @@ export function carriedCombatEffects(world: World, content: ContentSet, e: Entit
   let damageDealtPct: number | undefined;
   let criticalHit: EquipClass['criticalHit'];
   let damageTakenPct: number | undefined;
+  let shockOnHit: EquipClass['shockOnHit'];
   for (let i = 0; i < misc.length; i++) {
     const equip = liveEquipOf(content, misc[i]);
     if (equip === undefined) continue;
     damageDealtPct ??= equip.damageDealtPct;
     criticalHit ??= equip.criticalHit;
     damageTakenPct ??= equip.damageTakenPct;
+    shockOnHit ??= equip.shockOnHit;
   }
-  if (damageDealtPct === undefined && criticalHit === undefined && damageTakenPct === undefined) {
+  if (
+    damageDealtPct === undefined &&
+    criticalHit === undefined &&
+    damageTakenPct === undefined &&
+    shockOnHit === undefined
+  ) {
     return NO_COMBAT_EFFECTS;
   }
-  return { damageDealtPct, criticalHit, damageTakenPct };
+  return { damageDealtPct, criticalHit, damageTakenPct, shockOnHit };
 }
 
 /** The hitpoints the healing potions in `e`'s misc row still hold: each live slot's sip of its bearer's

@@ -14,14 +14,17 @@ import {
   nodeHxOfPosition,
   nodeHyOfPosition,
 } from '../../../../../../nav/halfcell.js';
+import { targetMaterial } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
 import {
+  type Conductor,
   type DealtBlow,
   damageDealtBy,
   damageTakenBy,
   scaledTakenDamage,
 } from '../../../../../equipment/index.js';
 import { hexHeadingOfWalk, INITIAL_WALK_DIRECTION } from '../../../../../movement/turning.js';
+import { METAL_ARMOR_MATERIALS } from '../../../../../readviews/index.js';
 import { guardedTakenPct } from './guard.js';
 
 const PERCENT = 100;
@@ -46,9 +49,9 @@ export const HIT_DIRECTION_PCT: readonly number[] = [PERCENT, PERCENT, BACK_SIDE
  * - a building or a wall: nothing for a zero base, then the striker's raises;
  * - an animal or a vehicle: the striker's raises.
  * The striker's raises are his amulets and, our rule, the `fightUnits` of a melee blow, summed
- * ({@link damageDealtBy}); original behavior, a wall and a vehicle take no experience. A `siege` blow, a war
- * vehicle's stone, carries no raise and no shield guards against it. A result of zero does
- * nothing: no damage and no fight experience. `critical` tells whether the striker's critical hit came up.
+ * ({@link damageDealtBy}); original behavior, a wall and a vehicle take no experience. Only a person or an
+ * animal takes his electricity. A `siege` blow, a war vehicle's stone, carries no raise and no shield guards
+ * against it. A result of zero does nothing: no damage and no fight experience.
  */
 export function landedDamage(
   world: World,
@@ -61,18 +64,19 @@ export function landedDamage(
   fightUnits = 0,
 ): DealtBlow {
   const none: DealtBlow = { damage: 0, critical: false };
-  const dealtBy = (raw: number, units = fightUnits): DealtBlow =>
-    siege ? { damage: raw, critical: false } : damageDealtBy(world, ctx, attacker, raw, units);
+  const dealtBy = (raw: number, units = fightUnits, conductor?: Conductor): DealtBlow =>
+    siege ? { damage: raw, critical: false } : damageDealtBy(world, ctx, attacker, raw, units, conductor);
   if (world.has(target, Palisade)) return base === 0 ? none : dealtBy(base, 0);
   if (world.has(target, Building)) return base === 0 ? none : dealtBy(base);
   if (world.has(target, Vehicle)) return dealtBy(base, 0);
-  if (isWildlife(world, target)) return dealtBy(base);
+  if (isWildlife(world, target)) return dealtBy(base, fightUnits, 'body');
   const bin = hitDirectionBinOf(world, target, from);
   const directed = directedDamage(base, HIT_DIRECTION_PCT[bin] ?? PERCENT);
-  const dealt = dealtBy(directed);
+  const conductor = METAL_ARMOR_MATERIALS.has(targetMaterial(world, ctx, target)) ? 'metal' : 'body';
+  const dealt = dealtBy(directed, fightUnits, conductor);
   const atShield = !siege && bin !== HIT_DIRECTION_BIN.BEHIND;
   const guarded = scaledTakenDamage(dealt.damage, guardedTakenPct(world, ctx, target, atShield));
-  return { damage: damageTakenBy(world, ctx, target, guarded), critical: dealt.critical };
+  return { ...dealt, damage: damageTakenBy(world, ctx, target, guarded) };
 }
 
 /** The {@link HIT_DIRECTION_PCT} bins by name. */

@@ -455,7 +455,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            '英雄的背包只能裝：[[good:amulet_strength|力量護符]]、[[good:amulet_defense|防禦護符]]、[[good:amulet_crithit|精準護符]]、[[good:amulet_speed|疾風護符]]、[[good:amulet_frost|寒霜護符]]、[[good:balm_heal|治療藥膏]]、[[good:poison|毒藥]]、[[good:potion_heal_small|小型治療藥水]]、[[good:potion_heal_big|治療藥水]]、[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_agility|敏捷藥水]]、[[good:javelin|標槍]]、[[good:throwing_axe|飛斧]]。',
+            '英雄的背包只能裝：[[good:amulet_strength|力量護符]]、[[good:amulet_defense|防禦護符]]、[[good:amulet_crithit|精準護符]]、[[good:amulet_speed|疾風護符]]、[[good:amulet_frost|寒霜護符]]、[[good:amulet_thunder|雷霆護符]]、[[good:balm_heal|治療藥膏]]、[[good:poison|毒藥]]、[[good:potion_heal_small|小型治療藥水]]、[[good:potion_heal_big|治療藥水]]、[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_agility|敏捷藥水]]、[[good:javelin|標槍]]、[[good:throwing_axe|飛斧]]。',
           ],
         },
       ],

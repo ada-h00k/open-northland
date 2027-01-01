@@ -64,9 +64,10 @@ export function readAtomicClipTicks(components: Readonly<Record<string, unknown>
   return readNumFieldOrNull(components, 'CurrentAtomic', 'clipTicks');
 }
 
-/** The clip a body frozen solid was caught in, or `null` for one that is not frozen; a body that ran no
- *  clip holds the first frame of the one it stands in. */
-export function readFrozenPose(components: Readonly<Record<string, unknown>>): {
+/** The clip ice or lightning caught a body in, or `null` for one neither holds; a body that ran no clip
+ *  holds the first frame of the one it stands in. */
+export function readCaughtPose(components: Readonly<Record<string, unknown>>): {
+  readonly by: 'frozen' | 'shocked';
   readonly atomicId?: number;
   readonly elapsed: number;
   readonly duration?: number;
@@ -74,8 +75,9 @@ export function readFrozenPose(components: Readonly<Record<string, unknown>>): {
 } | null {
   const effect = (components.CurrentAtomic as { effect?: { kind?: unknown; pose?: unknown } } | undefined)
     ?.effect;
-  if (effect?.kind !== 'frozen') return null;
-  const pose = effect.pose as
+  const by = effect?.kind;
+  if (by !== 'frozen' && by !== 'shocked') return null;
+  const pose = effect?.pose as
     | { atomicId?: unknown; elapsed?: unknown; duration?: unknown; clipTicks?: unknown }
     | undefined;
   if (
@@ -83,15 +85,15 @@ export function readFrozenPose(components: Readonly<Record<string, unknown>>): {
     typeof pose.elapsed !== 'number' ||
     typeof pose.duration !== 'number'
   )
-    return UNPOSED;
+    return { by, elapsed: 0 };
   return {
+    by,
     atomicId: pose.atomicId,
     elapsed: pose.elapsed,
     duration: pose.duration,
     ...(typeof pose.clipTicks === 'number' ? { clipTicks: pose.clipTicks } : {}),
   };
 }
-const UNPOSED = { elapsed: 0 } as const;
 
 /** The frost points recorded on a body and the tick they were recorded at (`Frost`), or `null`. */
 export function readFrost(

@@ -1,9 +1,5 @@
 import {
-  AtomicClock,
   addCurrentAtomic,
-  atomicElapsed,
-  atomicPoseElapsed,
-  CurrentAtomic,
   FROST_AFTER_THAW,
   FROST_FULL,
   FROST_THAW_PER_TICK,
@@ -18,6 +14,7 @@ import {
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { ATTACKED_ATOMIC_ID } from '../settlers/atomics/effects/combat/hit/reaction.js';
+import { caughtPose } from './caught-pose.js';
 
 /**
  * Add `points` of frost to `e`, a living body with a place on the map; one inside a vehicle has none
@@ -36,24 +33,10 @@ export function chill(world: World, ctx: SystemContext, e: Entity, points: numbe
     return;
   }
   world.add(e, Frost, { amount, tick: ctx.tick + FROZEN_TICKS });
-  const running = world.tryGet(e, CurrentAtomic);
-  const clock = world.tryGet(e, AtomicClock);
   addCurrentAtomic(world, e, {
     atomicId: ATTACKED_ATOMIC_ID,
     duration: FROZEN_TICKS,
-    effect: {
-      kind: 'frozen',
-      ...(running !== undefined && clock !== undefined
-        ? {
-            pose: {
-              atomicId: running.atomicId,
-              elapsed: atomicPoseElapsed(running, atomicElapsed(clock, ctx.tick)),
-              duration: running.duration,
-              ...(running.clipTicks !== undefined ? { clipTicks: running.clipTicks } : {}),
-            },
-          }
-        : {}),
-    },
+    effect: { kind: 'frozen', ...caughtPose(world, ctx, e) },
     targetEntity: null,
     targetTile: null,
   });

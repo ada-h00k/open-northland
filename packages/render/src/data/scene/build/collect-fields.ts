@@ -24,12 +24,12 @@ import {
   readBerryBushLevel,
   readCarriesLiveGood,
   readCarrying,
+  readCaughtPose,
   readEngaged,
   readEquipmentArmorGood,
   readEquipmentWeaponGood,
   readFacing,
   readFrost,
-  readFrozenPose,
   readOwnerPlayer,
   readPlayedJob,
   readPoisonStrength,
@@ -74,14 +74,15 @@ export function assignSettlerFields(
     if (duration !== null) item.atomicDuration = duration;
     const clipTicks = readAtomicClipTicks(components);
     if (clipTicks !== null) item.atomicClipTicks = clipTicks;
-    const pose = readFrozenPose(components);
+    const pose = readCaughtPose(components);
     if (pose !== null) {
       item.clipStart = tick - (elapsed ?? 0) - pose.elapsed;
       item.elapsed = pose.elapsed;
       if (pose.atomicId !== undefined) item.atomicId = pose.atomicId;
       if (pose.duration !== undefined) item.atomicDuration = pose.duration;
       if (pose.clipTicks !== undefined) item.atomicClipTicks = pose.clipTicks;
-      item.frost = FROST_FULL;
+      if (pose.by === 'frozen') item.frost = FROST_FULL;
+      else item.shocked = true;
     }
   }
   const frost = item.frost === undefined ? readFrost(components) : null;

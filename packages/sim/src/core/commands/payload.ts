@@ -364,6 +364,7 @@ const COMMAND_PAYLOAD: { readonly [K in Command['kind']]: PayloadSpec<Extract<Co
   debugTeleport: { required: { target: 'integer', ...NODE } },
   debugSetInvulnerable: { required: { player: 'integer', enabled: 'boolean' } },
   debugChill: { required: { target: 'integer', points: 'integer' } },
+  debugShock: { required: { target: 'integer', ticks: 'integer' } },
   debugToggleBurningShots: { required: { target: 'integer' } },
   demolish: { required: { building: 'integer' } },
   demolishPalisade: { required: { palisade: 'integer' } },

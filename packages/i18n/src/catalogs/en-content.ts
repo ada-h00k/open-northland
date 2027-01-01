@@ -237,6 +237,7 @@ export const enContent = {
     amulet_crithit: 'Amulet of Precision',
     amulet_speed: 'Wind Amulet',
     amulet_frost: 'Amulet of Frost',
+    amulet_thunder: 'Amulet of Thunder',
     amulet_wanderer: "Wanderer's Amulet",
     provisions: 'Provisions',
     potion_berserker: "Berserker's Brew",
@@ -387,6 +388,16 @@ export const enContent = {
         chill: 'Chill everyone a quarter',
         freeze: 'Freeze everyone',
         shatter: 'Shatter the frozen',
+      },
+    },
+    thunder: {
+      title: 'Thunder',
+      summary:
+        'The left side carries the Amulet of Thunder: every blow gives off sparks, and some bring lightning down that holds the one struck for a second.',
+      stages: {
+        skirmishes: 'Thunder skirmishes',
+        bodies: 'Shocked bodies',
+        strike: 'Strike everyone with lightning',
       },
     },
     poison: {

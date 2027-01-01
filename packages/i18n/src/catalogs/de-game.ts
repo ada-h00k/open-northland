@@ -575,6 +575,7 @@ export const deGame = {
       timeLeft: 'Noch {time}.',
       more: 'Weitere Zustände: {count}',
       frozen: { title: 'Eingefroren', text: 'Kann sich nicht bewegen, nicht kämpfen und nicht arbeiten.' },
+      shocked: { title: 'Vom Blitz getroffen', text: 'Kann sich nicht bewegen und nicht kämpfen.' },
       stunned: {
         title: 'Betäubt',
         text: 'Kann sich nicht bewegen und nicht kämpfen.',
@@ -1342,6 +1343,9 @@ export const deGame = {
       damageTaken: '-{pct}% erlittener Schaden',
       walk: 'Schnelleres Marschtempo',
       frost: 'Der Getroffene wird bis zu {slow}% langsamer, weitere Hiebe frieren ihn für {seconds} s ein',
+      shock: 'Strom gibt {pct}% mehr Schaden, gegen Kette und Platte {metal}%',
+      lightning:
+        '{chance}% Chance auf einen Blitz: weitere {pct}% Schaden, gegen Kette und Platte {metal}%, und {seconds} s Lähmung',
       burning:
         'Setzt Pfeile und Bolzen in Brand: +{body}% Schaden an Menschen und Tieren, +{structure}% an Gebäuden, Mauern und Fahrzeugen',
       rage: 'Raserei {seconds} s: Angriffstempo +{attack}%, Marsch +{walk}%, erlittener Schaden -{taken}%',
@@ -3061,6 +3065,7 @@ export const deGame = {
       starve: 'Alle Bedürfnisse erschöpfen',
       chill: 'Abkühlen',
       freeze: 'Einfrieren',
+      shock: 'Blitz einschlagen lassen',
       ignite: 'Brennende Geschosse',
       fill: 'Vorräte auffüllen',
       finish: 'Bau abschließen',
@@ -3074,6 +3079,7 @@ export const deGame = {
       starve: 'Siedler anklicken: jedes Bedürfnis wird sofort dringend',
       chill: 'Siedler anklicken: ein Viertel eines vollen Frosts, der wieder taut',
       freeze: 'Siedler anklicken: ein Eisblock hält ihn 30 Sekunden fest',
+      shock: 'Siedler anklicken: ein Blitz schlägt ein und hält ihn 1 Sekunde fest',
       ignite:
         'Bogenschützen, Turm oder Katapult anklicken: die Geschosse brennen, ein zweiter Klick löscht sie',
       fill: 'Gebäude anklicken: füllt sein Lager',

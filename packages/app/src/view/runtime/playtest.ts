@@ -8,6 +8,7 @@ const PREPARATION_KINDS = new Set([
   'debugSetHealth',
   'debugSetNeeds',
   'debugChill',
+  'debugShock',
   'debugToggleBurningShots',
   'debugFillStockpile',
   'debugCompleteConstruction',

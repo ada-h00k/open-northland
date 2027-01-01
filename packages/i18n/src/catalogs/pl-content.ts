@@ -231,6 +231,7 @@ export const plContent = {
     amulet_crithit: 'Amulet Precyzji',
     amulet_speed: 'Amulet Wiatru',
     amulet_frost: 'Amulet Mrozu',
+    amulet_thunder: 'Amulet Gromu',
     amulet_wanderer: 'Amulet Wędrowca',
     provisions: 'Prowiant',
     potion_berserker: 'Wywar Berserkera',
@@ -380,6 +381,16 @@ export const plContent = {
         chill: 'Schłodź wszystkich o ćwierć',
         freeze: 'Zamroź wszystkich',
         shatter: 'Rozbij zamrożonych',
+      },
+    },
+    thunder: {
+      title: 'Grom',
+      summary:
+        'Lewa strona niesie Amulet Gromu: każdy jej cios sypie iskrami, a niektóre ściągają z nieba piorun, który na sekundę trzyma trafionego.',
+      stages: {
+        skirmishes: 'Potyczki z Amuletem Gromu',
+        bodies: 'Porażeni',
+        strike: 'Uderz piorunem we wszystkich',
       },
     },
     poison: {

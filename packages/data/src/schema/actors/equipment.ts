@@ -83,6 +83,24 @@ export const EquipCriticalHit = z.strictObject({
 export type EquipCriticalHit = z.infer<typeof EquipCriticalHit>;
 
 /**
+ * The electricity in a bearer's landed blows and shots at people, animals and monsters, our rule. A victim in
+ * metal armour (`ArmorType.mainType` heavy) takes `metalFactor` times each share.
+ */
+export const EquipShock = z.strictObject({
+  /** Percent of its damage a blow deals on top as electricity, summed with the bearer's other raises. */
+  damagePct: z.number().int().positive(),
+  metalFactor: z.number().int().positive(),
+  /** Lightning that strikes the victim with the blow: its chance, what it deals on top in percent of the
+   *  blow's damage, and how long it holds a survivor in the pose it caught him in, his own blow lost. */
+  bolt: z.strictObject({
+    chancePct: z.number().int().min(1).max(100),
+    damagePct: z.number().int().positive(),
+    holdSeconds: z.number().int().positive(),
+  }),
+});
+export type EquipShock = z.infer<typeof EquipShock>;
+
+/**
  * A draught its bearer drinks by itself as a blow of his lands or one lands on him, while he fights hand
  * to hand: it sends him into a rage for `seconds`, then leaves him spent for `spentSeconds`. A blow near
  * the end of the rage drinks the next sip and extends it; a rage no longer than that closing window (the
@@ -184,7 +202,7 @@ export type EquipMend = z.infer<typeof EquipMend>;
  * original's step cost drops by a fixed two ticks while a live pair is worn (`sim` `walkStepTicks`).
  *
  * The carried effects (`damageDealtPct`, `criticalHit`, `damageTakenPct`, `walkStepTicksSaved`,
- * `walkStepPenaltyPct`, `holdsBodyNeeds`, and the draught stop `needDrainRelief` / `stopsToDrink`) act while
+ * `walkStepPenaltyPct`, `shockOnHit`, `holdsBodyNeeds`, and the draught stop `needDrainRelief` / `stopsToDrink`) act while
  * the good sits live in a misc slot. A second copy adds nothing: the original asks only whether one is
  * carried. A second `poisonOnHit` good is opened once the first is spent.
  */
@@ -234,6 +252,8 @@ export const EquipClass = z
     walkStepPenaltyPct: z.number().int().min(0).max(100).optional(),
     /** Percent of full frost applied to a surviving target per 100% of its max hit points dealt (frost amulet). */
     frostOnHitPct: z.number().int().positive().optional(),
+    /** The electricity in the bearer's blows and shots (the thunder amulet). */
+    shockOnHit: EquipShock.optional(),
     /** The bearer's hunger and fatigue stand still: time, work and a barefoot step add nothing to them, while
      *  a meal, sleep or a draught still eases them (the wanderer's amulet). Our rule. */
     holdsBodyNeeds: z.boolean().optional(),
@@ -276,6 +296,7 @@ export const EquipClass = z
         e.walkStepTicksSaved === undefined &&
         e.walkStepPenaltyPct === undefined &&
         e.frostOnHitPct === undefined &&
+        e.shockOnHit === undefined &&
         e.holdsBodyNeeds === undefined &&
         e.companyHoldSeconds === undefined &&
         e.mealBonusPct === undefined &&
