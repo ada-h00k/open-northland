@@ -10,7 +10,7 @@ import {
 } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
-import { carry } from '../staging.js';
+import { carry, dropPileRow } from '../staging.js';
 import type { SceneDefinition, StageOrder } from '../types.js';
 
 const { Health, hiddenFrom, Stance } = components;
@@ -25,6 +25,8 @@ const CLOAKED = [
   { x: 6, y: 10 },
 ] as const;
 const PLAIN = { x: 11, y: 13 };
+/** The cloak's piles of one to five, above them all. */
+const PILES = { from: { x: 8, y: 3 }, step: 2 } as const;
 /** The patrol sets off out of sight and stops a few cells short of the cloaked row. */
 const PATROL = { fromX: 40, toX: 11, rows: [5, 7, 9] } as const;
 /** Far below, two cloaked enemies and, too far off to see them before they hide, the viewer's men to find
@@ -77,6 +79,7 @@ function standing(
 }
 
 function build(sim: Simulation): void {
+  dropPileRow(sim, CLOAK, PILES.from, PILES.step);
   const cloakedAt = (player: number) => (at: { readonly x: number; readonly y: number }) => {
     const e = standing(sim, at, player);
     carry(sim, e, [CLOAK]);
