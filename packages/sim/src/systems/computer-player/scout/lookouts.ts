@@ -236,7 +236,7 @@ export interface Watch {
  * The watch `player`'s `scouts` keep. One always runs the errands ({@link errandsMan}). Each of the others goes to the
  * place nearest him ({@link lookoutPosts}), unless an enemy in sight stands on the way, and stands there with no further
  * order; he steps aside before a fighter who comes near and turns back once he sees none. One without a place goes
- * `home`. Those not `free` are left to what they do.
+ * `home`. Those not `free` are left to what they do. Nobody takes the place of one who eats or stepped aside.
  */
 export function keepWatch(
   world: World,
@@ -254,10 +254,16 @@ export function keepWatch(
   const commands: PlayerCommand[] = [];
   const raiders = seatRaiders(world, ctx, terrain, player);
   const waiting: { readonly scout: Entity; readonly at: HalfCellNode }[] = [];
+  const held = new Set<HalfCellNode>();
   for (const scout of scouts) {
     const at = anchorNodeOf(world, scout);
-    if (scout === errands || at === null || !free(scout)) continue;
+    if (scout === errands || at === null) continue;
     const near = raidersWithin(raiders, at, CLEAR_NODES);
+    if (!free(scout) || near.length > 0) {
+      const own = nearestTo(at, posts, (post) => !held.has(post));
+      if (own !== undefined) held.add(own);
+      if (!free(scout)) continue;
+    }
     if (near.some((r) => hexDistanceBetween(r.x, r.y, at.hx, at.hy) <= LEAVE_NODES)) {
       const away = stepAside(world, ctx, terrain, at, near);
       if (away !== null && !headsAway(world, terrain, scout, near)) {
@@ -266,6 +272,7 @@ export function keepWatch(
     } else if (near.length === 0) waiting.push({ scout, at });
   }
   for (const post of posts) {
+    if (held.has(post)) continue;
     let best = -1;
     for (const [i, { at }] of waiting.entries())
       if (best < 0 || hexDistance(at, post) < hexDistance(waiting[best]?.at ?? at, post)) best = i;
@@ -281,6 +288,18 @@ export function keepWatch(
     commands.push({ kind: 'moveUnit', entity: scout, x: home.hx, y: home.hy });
   }
   return { errands, commands };
+}
+
+/** The one of `spots` that `counts` nearest `at`, the first on a tie. */
+function nearestTo(
+  at: HalfCellNode,
+  spots: readonly HalfCellNode[],
+  counts: (spot: HalfCellNode) => boolean,
+): HalfCellNode | undefined {
+  let best: HalfCellNode | undefined;
+  for (const spot of spots)
+    if (counts(spot) && (best === undefined || hexDistance(at, spot) < hexDistance(at, best))) best = spot;
+  return best;
 }
 
 /** Where `scout` stands and where an order takes him, null while none does. */

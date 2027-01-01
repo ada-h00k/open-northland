@@ -1,5 +1,5 @@
 import type { BuildingType, ContentSet } from '@open-northland/data';
-import { Building, Female, JobAssignment, Settler, Stockpile } from '../../../components/index.js';
+import { Building, Female, JobAssignment, Settler } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
@@ -57,7 +57,7 @@ export function foodHunters(
     : 0;
 }
 
-/** The edible units in `stock`, the summary bar's figure, so food a home already holds does not count. */
+/** The edible units in `stock`. */
 export function storedFoodUnits(content: ContentSet, stock: Pick<SeatStock, 'units'>): number {
   let food = 0;
   for (const good of edibleGoods(content)) food += stock.units(good);
@@ -79,21 +79,10 @@ export function nextChildrenCost(world: World, ctx: SystemContext, player: numbe
  *  with its crew takes about ten. */
 const CHILDREN_PER_HOUSE_RISING = 2;
 
-/** Whether the food in the seat's stores and its homes' larders (`owned`) falls under what the women's next
+/** Whether the food in the seat's stores and its homes' larders falls under what the women's next
  *  {@link CHILDREN_PER_HOUSE_RISING} children cost ({@link nextChildrenCost}) and a ration for each soldier. */
-export function foodRunsShort(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  owned: readonly Entity[],
-): boolean {
-  let food = storedFoodUnits(ctx.content, homeStockOf(world, ctx, player));
-  const { buildings } = contentIndex(ctx.content);
-  for (let i = 0; i < owned.length; i++) {
-    const e = owned[i] as Entity;
-    if (buildings.get(world.get(e, Building).buildingType)?.kind !== 'home') continue;
-    for (const good of edibleGoods(ctx.content)) food += world.tryGet(e, Stockpile)?.amounts.get(good) ?? 0;
-  }
+export function foodRunsShort(world: World, ctx: SystemContext, player: number): boolean {
+  const food = storedFoodUnits(ctx.content, homeStockOf(world, ctx, player));
   let soldiers = 0;
   const settlers = homeSettlers(world, ctx, player);
   for (let i = 0; i < settlers.length; i++) {

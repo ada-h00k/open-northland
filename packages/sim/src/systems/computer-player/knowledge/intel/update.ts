@@ -112,7 +112,7 @@ function seededIntel(brief: MapBriefView, seat: number): ComputerIntelState {
     buildings,
     forces: [],
     zoneSeenAt: new Array<number>(brief.zonesWide * brief.zonesHigh).fill(NEVER_SEEN),
-    scout: null,
+    scouts: [],
     scoutLostAt: new Array<number>(brief.zonesWide * brief.zonesHigh).fill(NEVER_SEEN),
     scoutTurnedBackAt: new Array<number>(brief.zonesWide * brief.zonesHigh).fill(NEVER_SEEN),
   };
@@ -133,36 +133,32 @@ function observe(
   }
   forgetVanished(world, ctx.fog, seat, intel.buildings);
   sampleZones(ctx.fog, brief, seat, ctx.tick, intel.zoneSeenAt);
-  trackScout(world, ctx, brief, seat, intel);
+  trackScouts(world, ctx, brief, seat, intel);
 }
 
-/** Record the zone the seat's scout of the last observation stood in as a loss when he is gone now, then
- *  remember the scout of this one; one out of sight inside a building or ship keeps his last zone. A scout
+/** Record the zone each of the seat's scouts of the last observation stood in as a loss when he is gone now, then
+ *  remember the scouts of this one; one out of sight inside a building or ship keeps his last zone. A scout
  *  who changed trade is alive and lost nowhere, and a zone holding one of the seat's buildings is its
  *  settlement, never avoided. */
-function trackScout(
+function trackScouts(
   world: World,
   ctx: SystemContext,
   brief: MapBriefView,
   seat: number,
   intel: ComputerIntelState,
 ): void {
-  const last = intel.scout;
-  const gone =
-    last !== null && (!world.has(last.entity, Settler) || world.tryGet(last.entity, Owner)?.player !== seat);
-  if (gone && !settledZone(world, brief, seat, last.zone)) intel.scoutLostAt[last.zone] = ctx.tick;
-  const scout = everySettlerOf(world, seat).find((e) =>
-    isScoutJob(ctx.content, world.get(e, Settler).jobType),
-  );
-  if (scout === undefined) {
-    intel.scout = null;
-    return;
+  const before = intel.scouts;
+  for (const { entity, zone } of before) {
+    const gone = !world.has(entity, Settler) || world.tryGet(entity, Owner)?.player !== seat;
+    if (gone && !settledZone(world, brief, seat, zone)) intel.scoutLostAt[zone] = ctx.tick;
   }
-  const pos = world.tryGet(scout, Position);
-  if (pos !== undefined) {
+  intel.scouts = everySettlerOf(world, seat).flatMap((entity) => {
+    if (!isScoutJob(ctx.content, world.get(entity, Settler).jobType)) return [];
+    const pos = world.tryGet(entity, Position);
+    if (pos === undefined) return before.filter((scout) => scout.entity === entity);
     const zone = zoneOfNode(brief, nodeHxOfPosition(pos.x, pos.y), nodeHyOfPosition(pos.x, pos.y));
-    intel.scout = { entity: scout, zone };
-  } else if (last?.entity !== scout) intel.scout = null;
+    return [{ entity, zone }];
+  });
 }
 
 /** The men seen holding one post and their points. */

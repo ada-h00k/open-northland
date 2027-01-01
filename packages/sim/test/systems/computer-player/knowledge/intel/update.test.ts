@@ -165,11 +165,11 @@ function seenThenFogged(): { sim: Simulation; fog: FogState; later: Entity; tick
   return { sim, fog, later, tick };
 }
 
-/** The seat's scout spawned at `at`, observed once there. */
+/** The seat's newest scout, spawned at `at` and observed once there. */
 function scoutObservedAt(sim: Simulation, at: { x: number; y: number }): { scout: Entity; tick: number } {
   sim.enqueueSetup({ kind: 'spawnSettler', jobType: SCOUT, ...at, tribe: VIKING, owner: SEAT });
   sim.step();
-  const scout = ownedSettlers(sim.world, SEAT).find((e) => sim.world.get(e, Settler).jobType === SCOUT);
+  const scout = ownedSettlers(sim.world, SEAT).findLast((e) => sim.world.get(e, Settler).jobType === SCOUT);
   if (scout === undefined) throw new Error('setup: the seat has a scout');
   const tick = intelTick(sim.tick);
   observeAt(sim, tick);
@@ -295,8 +295,9 @@ describe('computer seat intel', () => {
 });
 
 describe('computer seat intel - lost scouts', () => {
-  it('remembers the zone a scout was lost in for the loss memory', () => {
+  it('remembers the zone any of its scouts was lost in for the loss memory', () => {
     const sim = intelSim();
+    scoutObservedAt(sim, { x: HQ_X + 6, y: HQ_Y + 6 });
     const { scout, tick } = scoutObservedAt(sim, OTHER_LATER);
     removeSettlerSilently(sim.world, scout);
     const next = intelTick(tick + 1);

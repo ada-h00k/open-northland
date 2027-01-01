@@ -4,9 +4,9 @@ import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
 import { FOOD_GROWS_FROM_TICKS } from '../../game-phase.js';
-import { foodRunsShort } from '../../workforce/food.js';
 import { makesTooLittle } from '../../workforce/shortfall.js';
 import { postsFilled } from '../../workforce/staffing-rows.js';
+import { type DecisionMemo, memoFoodShort } from './memo.js';
 
 /**
  * Whether the seat needs one more house of `type` beside those of its `counted` tiers it owns. Owner ruling:
@@ -21,8 +21,9 @@ export function copyNeeded(
   owned: readonly Entity[],
   type: BuildingType,
   counted: ReadonlySet<number>,
+  memo: DecisionMemo,
 ): boolean {
-  if (ctx.tick < FOOD_GROWS_FROM_TICKS || !foodRunsShort(world, ctx, player, owned)) return false;
+  if (ctx.tick < FOOD_GROWS_FROM_TICKS || !memoFoodShort(world, ctx, player, memo)) return false;
   const { buildings } = contentIndex(ctx.content);
   for (let i = 0; i < owned.length; i++) {
     const e = owned[i] as Entity;

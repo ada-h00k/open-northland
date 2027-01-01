@@ -6,7 +6,7 @@ import type { SystemContext } from '../../context.js';
 import { isEdibleFoodIn } from '../../readviews/index.js';
 import { seatNation } from '../herd.js';
 import { bagUseOf } from './bag-users.js';
-import { enabledProducts } from './craft-goods.js';
+import { enabledProducts, recipeAt } from './craft-goods.js';
 import { shelvesTaking } from './supply.js';
 
 /** The minutes a good's stock is read over (authored): past the dip between two harvests or two rounds of a
@@ -15,9 +15,9 @@ const STOCK_READ_MINUTES = 5;
 
 /**
  * Whether the houses of a food or drink chain's `type` make too little on a seat whose food runs short
- * (`foodRunsShort`, `food.ts`): nothing another house makes for them runs short, or more hands here would only share it out,
- * and their own product does: a food at once, a good other houses work up once their shelves stand under half
- * full, and one for the bag while more men go without than lie in store.
+ * (`foodRunsShort`, `food.ts`): one of their products the seat may make runs short, and nothing another house makes
+ * for it does, or more hands here would only share that out. A food is short at once, a good other houses work up once
+ * their shelves stand under half full, and one for the bag while more men go without than lie in store.
  */
 export function makesTooLittle(
   world: World,
@@ -30,9 +30,15 @@ export function makesTooLittle(
   const held = (good: number): number => meanHeldLately(world, player, good, STOCK_READ_MINUTES);
   const shelvesBare = (good: number): boolean =>
     held(good) < Math.floor(shelvesTaking(world, ctx, owned, good) / 2);
-  const inputs = mergedRecipeByBuilding.get(type.typeId)?.inputs ?? [];
-  if (inputs.some(({ goodType }) => !selfFilledGoods.has(goodType) && shelvesBare(goodType))) return false;
-  return enabledProducts(world, ctx, player, seatNation(world, player), type).some((good) => {
+  const tribe = seatNation(world, player);
+  // A good made without a recipe of its own, as the meat of an animal farm, takes what the whole house does.
+  const wholeHouse = mergedRecipeByBuilding.get(type.typeId)?.inputs ?? [];
+  const fed = (good: number): boolean =>
+    (recipeAt({ world, ctx, tribe }, type, good)?.inputs ?? wholeHouse).every(
+      ({ goodType }) => selfFilledGoods.has(goodType) || !shelvesBare(goodType),
+    );
+  return enabledProducts(world, ctx, player, tribe, type).some((good) => {
+    if (!fed(good)) return false;
     if (isEdibleFoodIn(ctx.content, good) || shelvesBare(good)) return true;
     const { users, carrying } = bagUseOf(world, ctx, player, good);
     return held(good) < users - carrying;

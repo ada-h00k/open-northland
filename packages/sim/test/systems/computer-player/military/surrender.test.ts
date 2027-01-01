@@ -100,7 +100,7 @@ function addTown(sim: Simulation, player: number, { soldiers, razed, enemies }: 
       },
     ],
     zoneSeenAt: [],
-    scout: null,
+    scouts: [],
     scoutLostAt: [],
     scoutTurnedBackAt: [],
   });

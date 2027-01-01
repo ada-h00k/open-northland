@@ -450,14 +450,16 @@ describe('workforce module - the herb hut crew', () => {
       .at(-1);
     if (second === undefined) throw new Error('setup: two huts');
     const { comfort, unit } = linesOf(content, HERB);
-    const target = (herbs: number) => {
+    const asked = (herbs: number) => {
       seat.stock(HERB, herbs);
-      return operatorTiers(seat, content, second, crewOf(0)).target;
+      const { min, target } = operatorTiers(seat, content, second, crewOf(0));
+      return { min, target };
     };
-    expect(target(comfort)).toBe(0);
+    expect(asked(comfort).target).toBe(0);
     // Each unit short of the comfort line asks for one more man over the first.
-    expect(target(comfort - (HERB_HUT_SEATS - 1) * unit)).toBe(0);
-    expect(target(comfort - HERB_HUT_SEATS * unit)).toBe(1);
+    expect(asked(comfort - (HERB_HUT_SEATS - 1) * unit).target).toBe(0);
+    // He comes behind the whole crew of the first.
+    expect(asked(comfort - HERB_HUT_SEATS * unit)).toEqual({ min: 0, target: 1 });
   });
 });
 

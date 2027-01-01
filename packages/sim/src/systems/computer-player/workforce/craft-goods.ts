@@ -101,7 +101,7 @@ export interface InputStock {
 
 /** The recipe of `good` at a `type` house of the seat's nation, at the match's production cost. */
 export function recipeAt(
-  { world, ctx, tribe }: InputStock,
+  { world, ctx, tribe }: Pick<InputStock, 'world' | 'ctx' | 'tribe'>,
   type: BuildingType,
   good: number,
 ): Recipe | undefined {

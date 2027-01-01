@@ -210,7 +210,7 @@ function runWorkforce(
   // The focus site (`../build-order/steps/food-first.ts`) takes the reserve's builders ahead of every other
   // site, unless the seat is under attack; the gatherers of a good it waits on take one more post ahead of
   // the reserve.
-  const foodShort = ctx.tick >= FOOD_GROWS_FROM_TICKS && foodRunsShort(world, ctx, player, owned);
+  const foodShort = ctx.tick >= FOOD_GROWS_FROM_TICKS && foodRunsShort(world, ctx, player);
   const focus = underAttack(world, player)
     ? null
     : focusChainSite(world, ctx, owned, hurriedKinds(world, ctx, player), foodShort);

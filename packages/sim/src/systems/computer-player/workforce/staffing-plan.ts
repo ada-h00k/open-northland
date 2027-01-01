@@ -172,7 +172,11 @@ export function buildingStaffing(
   const master = masterPending(world, ctx, seat.player, authored);
   if (opening || master || discoveryPending(world, ctx, seat.player, authored?.aloneUntil))
     plan = capOperators(plan, 1);
-  else if (gate !== null) plan = capOperators(plan, gate);
+  else if (gate !== null) {
+    plan = capOperators(plan, gate);
+    // The houses before it get their whole crews first.
+    if (before > 0) plan = { ...plan, operatorMin: 0 };
+  }
   const holdsCarrier = held.carriers > 0;
   if (
     suppliesShort(ctx, seat, type, holdsCarrier) ||

@@ -143,6 +143,42 @@ describe('lookouts', () => {
     expect(hexDistance({ hx: away.x, hy: away.y }, near)).toBeGreaterThan(hexDistance(post, near));
   });
 
+  it('keep their posts while they eat or an enemy passes by, and nobody takes them meanwhile', () => {
+    const { sim, ctx } = watchSim(100);
+    const post = postOf(sim, ctx);
+    sim.enqueueSetup({
+      kind: 'spawnSettler',
+      jobType: SCOUT,
+      x: HOME.x,
+      y: HOME.y + 8,
+      tribe: VIKING,
+      owner: SEAT,
+    });
+    sim.step();
+    const scouts = scoutsOf(sim);
+    const [posted, away, spare] = scouts;
+    if (posted === undefined || away === undefined || spare === undefined)
+      throw new Error('setup: three scouts');
+    placeAt(sim, posted, post);
+    placeAt(sim, away, { hx: HOME.x - 2 * FIGHTER_SIGHT_NODES, hy: HOME.y });
+    const sent = (at: SystemContext, eats: boolean) => {
+      const home = { hx: HOME.x, hy: HOME.y };
+      const { commands } = keepWatch(sim.world, at, SEAT, scouts, home, (e) => !(eats && e === posted));
+      return commands.flatMap((c) => ('entity' in c ? [c.entity] : []));
+    };
+    expect(sent(ctx, true)).not.toContain(spare);
+    sim.enqueueSetup({
+      kind: 'spawnSettler',
+      jobType: SPEARMAN,
+      x: post.hx + FIGHTER_SIGHT_NODES + 6,
+      y: post.hy,
+      tribe: VIKING,
+      owner: RIVAL,
+    });
+    look(sim);
+    expect(sent(ctxNow(sim), false)).not.toContain(spare);
+  });
+
   it('leave a man for the errands however few the scouts are and however near a post they stand', () => {
     const { sim, ctx } = watchSim(100);
     const post = postOf(sim, ctx);

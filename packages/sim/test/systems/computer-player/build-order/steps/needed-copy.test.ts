@@ -6,6 +6,7 @@ import {
   HISTORY_SAMPLE_TICKS,
   JobAssignment,
   Settler,
+  Stockpile,
   zeroHistoryTotals,
 } from '../../../../../src/components/index.js';
 import type { Simulation } from '../../../../../src/index.js';
@@ -14,6 +15,7 @@ import type { BuildOrderEntry } from '../../../../../src/systems/computer-player
 import { decisionMemo } from '../../../../../src/systems/computer-player/build-order/steps/memo.js';
 import { entryStatus } from '../../../../../src/systems/computer-player/build-order/steps/status.js';
 import { SITES_GROW_FROM_TICKS } from '../../../../../src/systems/computer-player/game-phase.js';
+import { nextChildrenCost } from '../../../../../src/systems/computer-player/workforce/food.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import { withLooks } from '../../../../fixtures/content/looks.js';
@@ -23,6 +25,7 @@ import {
   BAKERY_TYPE,
   ctxOf,
   entityOfBuilding,
+  HOME_TYPE,
   HQ_X,
   HQ_Y,
   IRON,
@@ -31,11 +34,14 @@ import {
   SEAT,
   STONE,
   spawnMen,
+  TOOL_IRON,
   VIKING,
+  WOOD,
 } from '../../support.js';
 
 const FOOD = 3;
 const MILLER_JOB = 19;
+const BAKER_JOB = 20;
 const CARRIER_JOB = 24;
 const SHELF = 10;
 /** As many as a stock is read over. */
@@ -46,7 +52,14 @@ const WOMEN = 2;
 const PLENTY = 5 * WOMEN;
 
 const base = aiContent();
-/** The mill grinds iron into stone, the bakery bakes stone into food. */
+/** Behind a trade nobody of the seat holds. */
+const UNEARNED_RECIPE = {
+  inputs: [{ goodType: WOOD, amount: 1 }],
+  outputs: [{ goodType: TOOL_IRON, amount: 1 }],
+  ticks: 180,
+};
+/** The mill grinds iron into stone, and wood into a tool the seat may not make yet; the bakery bakes stone into
+ *  food. */
 const content = parseContentSet(
   withLooks({
     ...base,
@@ -54,21 +67,31 @@ const content = parseContentSet(
       const recipe = { [MILL_TYPE]: [IRON, STONE], [BAKERY_TYPE]: [STONE, FOOD] }[b.typeId];
       if (recipe === undefined) return b;
       const [input, output] = recipe as [number, number];
+      const own = [
+        {
+          inputs: [{ goodType: input, amount: 1 }],
+          outputs: [{ goodType: output, amount: 1 }],
+          ticks: 180,
+        },
+      ];
       return {
         ...b,
         stock: [
           { goodType: input, capacity: SHELF, input: true },
           { goodType: output, capacity: SHELF, input: false },
+          ...(b.typeId === MILL_TYPE ? [{ goodType: WOOD, capacity: SHELF, input: true }] : []),
         ],
-        recipes: [
-          {
-            inputs: [{ goodType: input, amount: 1 }],
-            outputs: [{ goodType: output, amount: 1 }],
-            ticks: 180,
-          },
-        ],
+        recipes: b.typeId === MILL_TYPE ? [...own, UNEARNED_RECIPE] : own,
       };
     }),
+    tribes: base.tribes.map((t) =>
+      t.typeId === VIKING
+        ? {
+            ...t,
+            jobEnables: [...t.jobEnables, { jobType: BAKER_JOB, kind: 'good' as const, targetId: TOOL_IRON }],
+          }
+        : t,
+    ),
   }),
 );
 
@@ -148,5 +171,24 @@ describe('a further copy as needed', () => {
   it('is not wanted while the product lies in store or the seat has food enough', () => {
     expect(status(seat(FULL, new Map([...GRAIN_ONLY, [STONE, SHELF]])))).toBe('satisfied');
     expect(status(seat(FULL, GRAIN_ONLY, PLENTY))).toBe('satisfied');
+  });
+
+  it('counts the food in a larder once', () => {
+    const sim = seat(FULL, GRAIN_ONLY);
+    sim.enqueueSetup({
+      kind: 'placeBuilding',
+      ...placing(sim.content, HOME_TYPE, VIKING),
+      x: HQ_X - 12,
+      y: HQ_Y - 12,
+      owner: SEAT,
+    });
+    sim.step();
+    const cost = nextChildrenCost(sim.world, { ...ctxOf(sim), content }, SEAT);
+    const statusWith = (food: number) => {
+      sim.world.mut(entityOfBuilding(sim, HOME_TYPE), Stockpile).amounts.set(FOOD, food);
+      return status(sim);
+    };
+    expect(statusWith(2 * cost - 1)).toBe('unmet');
+    expect(statusWith(2 * cost)).toBe('satisfied');
   });
 });

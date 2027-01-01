@@ -10,6 +10,7 @@ import { seatBaseOf } from '../../base.js';
 import { seatHerdKept } from '../../herd.js';
 import { type JoineryRole, joineryRoles } from '../../joinery-role.js';
 import { seatNeedsShips } from '../../sea-route.js';
+import { foodRunsShort } from '../../workforce/food.js';
 import { grassScarce } from '../ground/grass-reserve.js';
 
 /** One decision's answers, so the entries that ask the same question work it out once: whether the map
@@ -21,6 +22,8 @@ export interface DecisionMemo {
   grassScarce: boolean | undefined;
   /** Whether the seat keeps no pair of either livestock species (`../../herd.ts`). */
   herdless: boolean | undefined;
+  /** Whether the seat's food runs short (`../../workforce/food.ts`). */
+  foodShort: boolean | undefined;
   roleOf: ((joinery: Entity) => JoineryRole) | undefined;
   /** The seat's live flags by the one good each holder gathers. */
   flagsByGood: ReadonlyMap<number, number> | undefined;
@@ -69,6 +72,7 @@ export function decisionMemo(): DecisionMemo {
     needsShips: undefined,
     grassScarce: undefined,
     herdless: undefined,
+    foodShort: undefined,
     roleOf: undefined,
     flagsByGood: undefined,
     tallies: new Map(),
@@ -98,6 +102,12 @@ export function memoFlagsByGood(
 export function memoHerdless(world: World, ctx: SystemContext, player: number, memo: DecisionMemo): boolean {
   memo.herdless ??= seatHerdKept(world, ctx, player) === 'none';
   return memo.herdless;
+}
+
+/** {@link foodRunsShort}, asked once a decision. */
+export function memoFoodShort(world: World, ctx: SystemContext, player: number, memo: DecisionMemo): boolean {
+  memo.foodShort ??= foodRunsShort(world, ctx, player);
+  return memo.foodShort;
 }
 
 /** {@link grassScarce} around the seat's base; false with no base or terrain. */

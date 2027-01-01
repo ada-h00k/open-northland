@@ -57,8 +57,8 @@ export interface ComputerIntelState {
   forces: IntelForces[];
   /** Per map-brief zone, row-major, the last tick the seat saw into it, else {@link NEVER_SEEN}. */
   zoneSeenAt: number[];
-  /** The seat's scout at the last observation and the zone he stood in, or null with none. */
-  scout: IntelScout | null;
+  /** The seat's scouts at the last observation and the zone each stood in, ascending entity id. */
+  scouts: IntelScout[];
   /** Per map-brief zone, row-major, the last tick the seat lost a scout there, else {@link NEVER_SEEN}. */
   scoutLostAt: number[];
   /** Per map-brief zone, row-major, the last tick the seat's scout turned back from a goal there, else
@@ -66,7 +66,7 @@ export interface ComputerIntelState {
   scoutTurnedBackAt: number[];
 }
 
-/** The scout as the seat last saw him: gone by the next observation, he died in {@link zone}. */
+/** A scout as the seat last saw him: gone by the next observation, he died in {@link zone}. */
 export interface IntelScout {
   entity: Entity;
   zone: number;
