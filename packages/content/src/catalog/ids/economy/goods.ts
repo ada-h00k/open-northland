@@ -160,11 +160,11 @@ const AMULET_STRENGTH_DAMAGE_PCT = 140;
 /** Percent of full frost applied per 100% of target max hit points dealt (frost amulet, approximation). */
 const AMULET_FROST_ON_HIT_PCT = 150;
 /** The thunder amulet, our item and our balance: the amulet against metal. In even fights of five in chain or
- *  plate it beats the strength amulet 6 times in 10, in any other armor 1 in 4. */
+ *  plate it wins 47 to 60 of 100 against the strength amulet, by the weapon, in any other armor 18 to 34. */
 const AMULET_SHOCK_ON_HIT = {
-  damagePct: 15,
+  damagePct: 19,
   metalFactor: 2,
-  bolt: { chancePct: 10, damagePct: 50, holdSeconds: 1 },
+  bolt: { chancePctPerTenth: 4, damagePct: 30, holdSeconds: 1 },
 } as const;
 /**
  * The poison vial, our item and our balance: a blow's poison adds a little damage late, and halves what the

@@ -126,7 +126,7 @@ export function shockClauses(shock: EquipShock): readonly string[] {
   return [
     formatMessage(copy.shock, { pct: damagePct, metal: damagePct * metalFactor }),
     formatMessage(copy.lightning, {
-      chance: bolt.chancePct,
+      chance: bolt.chancePctPerTenth,
       pct: bolt.damagePct,
       metal: bolt.damagePct * metalFactor,
       seconds: bolt.holdSeconds,

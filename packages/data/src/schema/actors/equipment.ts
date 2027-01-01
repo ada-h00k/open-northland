@@ -90,10 +90,12 @@ export const EquipShock = z.strictObject({
   /** Percent of its damage a blow deals on top as electricity, summed with the bearer's other raises. */
   damagePct: z.number().int().positive(),
   metalFactor: z.number().int().positive(),
-  /** Lightning that strikes the victim with the blow: its chance, what it deals on top in percent of the
-   *  blow's damage, and how long it holds a survivor in the pose it caught him in, his own blow lost. */
+  /** Lightning that strikes the victim with the blow: its chance in percent for a blow that takes a tenth of
+   *  the victim's full hitpoints, rising and falling with that share, so that a quick weak weapon calls no
+   *  more of it than a slow strong one; what it deals on top in percent of the blow's damage; and how long
+   *  it holds a survivor in the pose it caught him in, his own blow lost. */
   bolt: z.strictObject({
-    chancePct: z.number().int().min(1).max(100),
+    chancePctPerTenth: z.number().int().positive(),
     damagePct: z.number().int().positive(),
     holdSeconds: z.number().int().positive(),
   }),

@@ -75,8 +75,15 @@ export function landedDamage(
   const conductor = METAL_ARMOR_MATERIALS.has(targetMaterial(world, ctx, target)) ? 'metal' : 'body';
   const dealt = dealtBy(directed, fightUnits, conductor);
   const atShield = !siege && bin !== HIT_DIRECTION_BIN.BEHIND;
-  const guarded = scaledTakenDamage(dealt.damage, guardedTakenPct(world, ctx, target, atShield));
-  return { ...dealt, damage: damageTakenBy(world, ctx, target, guarded) };
+  const guardPct = guardedTakenPct(world, ctx, target, atShield);
+  const takenOf = (raw: number): number =>
+    damageTakenBy(world, ctx, target, scaledTakenDamage(raw, guardPct));
+  const { charge } = dealt;
+  return {
+    ...dealt,
+    damage: takenOf(dealt.damage),
+    ...(charge === undefined ? {} : { charge: { ...charge, boltDamage: takenOf(charge.boltDamage) } }),
+  };
 }
 
 /** The {@link HIT_DIRECTION_PCT} bins by name. */

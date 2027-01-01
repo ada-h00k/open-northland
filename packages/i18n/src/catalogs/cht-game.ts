@@ -1195,7 +1195,8 @@ export const chtGame = {
       walk: '行軍更快',
       frost: '被擊中者最多減速 {slow}%，繼續受擊會凍結 {seconds} 秒',
       shock: '電擊使傷害 +{pct}%，對鎖子甲和板甲 +{metal}%',
-      lightning: '{chance}% 機率召來閃電：傷害再 +{pct}%，對鎖子甲和板甲 +{metal}%，並使其麻痺 {seconds} 秒',
+      lightning:
+        '攻擊每奪去 10% 生命值，就有 {chance}% 機率召來閃電：傷害再 +{pct}%，對鎖子甲和板甲 +{metal}%，並使其麻痺 {seconds} 秒',
       burning: '點燃箭矢和弩箭：對人和動物的傷害 +{body}%，對建築、城牆和載具 +{structure}%',
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行軍 +{walk}%，承受傷害 -{taken}%',
       rageSpent: '之後虛弱 {seconds} 秒',

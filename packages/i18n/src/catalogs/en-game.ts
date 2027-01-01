@@ -1261,7 +1261,7 @@ export const enGame = {
       frost: 'The one hit slows by up to {slow}%, and further blows freeze them for {seconds} s',
       shock: 'Electricity adds {pct}% damage, {metal}% against mail and plate',
       lightning:
-        '{chance}% chance of lightning: another {pct}% damage, {metal}% against mail and plate, and a shock for {seconds} s',
+        '{chance}% chance of lightning for every 10% of health the blow takes: another {pct}% damage, {metal}% against mail and plate, and a shock for {seconds} s',
       burning:
         'Sets arrows and bolts alight: +{body}% damage to people and animals, +{structure}% to buildings, walls and vehicles',
       rage: 'Rage {seconds} s: attack speed +{attack}%, walk +{walk}%, damage taken -{taken}%',

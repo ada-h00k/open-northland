@@ -17,7 +17,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { TOWER_SHOT_PACE_PCT } from '../../conflict/tower-post.js';
 import { armedWith, attackClipTiming, targetMaterial } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
-import { carriedCombatEffects, healingReserveOf } from '../../equipment/effects.js';
+import { carriedCombatEffects, HEALTH_TENTHS, healingReserveOf } from '../../equipment/effects.js';
 import { HUMAN_HITPOINTS } from '../../lifecycle/unit-health.js';
 import { ruledUnitPool, scaledByRulePct } from '../../match/strength-rules.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
@@ -316,16 +316,22 @@ function thrownGainPct(content: ContentSet, weapon: WeaponType, thrown: EquipThr
   return Math.floor((PERCENT * gained) / (rate * FIGHT_SECONDS));
 }
 
-/** Percent the electricity of `shock` adds to a blow, its bolt at the bolt's chance, averaged over
- *  {@link REFERENCE_ARMOUR_MATERIALS}. Blind to the blows a bolt breaks. */
-function shockRaisePct(shock: EquipClass['shockOnHit']): number {
-  if (shock === undefined) return 0;
-  let factors = 0;
+/** Percent the electricity of `shock` adds to a blow of `weapon` at a grown person, its bolt at the bolt's
+ *  chance, averaged over {@link REFERENCE_ARMOUR_MATERIALS}. Blind to the blows a bolt breaks. */
+function shockRaisePct(shock: EquipClass['shockOnHit'], weapon: WeaponType | null): number {
+  if (shock === undefined || weapon === null) return 0;
+  const { damagePct, metalFactor, bolt } = shock;
+  let sum = 0;
   for (const material of REFERENCE_ARMOUR_MATERIALS) {
-    factors += METAL_ARMOR_MATERIALS.has(material) ? shock.metalFactor : 1;
+    const factor = METAL_ARMOR_MATERIALS.has(material) ? metalFactor : 1;
+    const blow = pctOf(weaponDamageVsMaterial(weapon, material), PERCENT + damagePct * factor);
+    const chancePct = Math.min(
+      PERCENT,
+      Math.floor((bolt.chancePctPerTenth * HEALTH_TENTHS * blow) / HUMAN_HITPOINTS),
+    );
+    sum += factor * (damagePct + pctOf(bolt.damagePct, chancePct));
   }
-  const raise = shock.damagePct + pctOf(shock.bolt.damagePct, shock.bolt.chancePct);
-  return Math.floor((raise * factors) / REFERENCE_ARMOUR_MATERIALS.length);
+  return Math.floor(sum / REFERENCE_ARMOUR_MATERIALS.length);
 }
 
 /** What `e` of armour `material` brings into a fight beyond his `weapon`: his amulets and battle goods, his
@@ -345,7 +351,7 @@ function fighterBuffsOf(
       ? 0
       : fightUnitsWith(experience, weapon.mainType);
   // Our rule, as a blow lands: the experience and the amulet raises add.
-  const amuletPct = (effects.damageDealtPct ?? PERCENT) + shockRaisePct(effects.shockOnHit);
+  const amuletPct = (effects.damageDealtPct ?? PERCENT) + shockRaisePct(effects.shockOnHit, weapon);
   let dealtPct = Math.trunc(
     (PERCENT * dealtDamageFactor(dealtUnits, amuletPct)) / FIGHT_EXPERIENCE_FACTOR_SCALE,
   );

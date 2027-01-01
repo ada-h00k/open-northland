@@ -1345,7 +1345,7 @@ export const deGame = {
       frost: 'Der Getroffene wird bis zu {slow}% langsamer, weitere Hiebe frieren ihn für {seconds} s ein',
       shock: 'Strom gibt {pct}% mehr Schaden, gegen Kette und Platte {metal}%',
       lightning:
-        '{chance}% Chance auf einen Blitz: weitere {pct}% Schaden, gegen Kette und Platte {metal}%, und {seconds} s Lähmung',
+        '{chance}% Chance auf einen Blitz je 10% der Lebenspunkte, die der Hieb nimmt: weitere {pct}% Schaden, gegen Kette und Platte {metal}%, und {seconds} s Lähmung',
       burning:
         'Setzt Pfeile und Bolzen in Brand: +{body}% Schaden an Menschen und Tieren, +{structure}% an Gebäuden, Mauern und Fahrzeugen',
       rage: 'Raserei {seconds} s: Angriffstempo +{attack}%, Marsch +{walk}%, erlittener Schaden -{taken}%',

@@ -1194,7 +1194,8 @@ export const chsGame = {
       walk: '行军更快',
       frost: '被击中者最多减速 {slow}%，继续受击会冻结 {seconds} 秒',
       shock: '电击使伤害 +{pct}%，对锁子甲和板甲 +{metal}%',
-      lightning: '{chance}% 几率召来闪电：伤害再 +{pct}%，对锁子甲和板甲 +{metal}%，并使其麻痹 {seconds} 秒',
+      lightning:
+        '攻击每夺去 10% 生命值，就有 {chance}% 几率召来闪电：伤害再 +{pct}%，对锁子甲和板甲 +{metal}%，并使其麻痹 {seconds} 秒',
       burning: '点燃箭矢和弩箭：对人和动物的伤害 +{body}%，对建筑、城墙和载具 +{structure}%',
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行军 +{walk}%，所受伤害 -{taken}%',
       rageSpent: '之后虚弱 {seconds} 秒',

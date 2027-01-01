@@ -1,4 +1,4 @@
-import type { ContentSet, EquipClass, EquipPoison } from '@open-northland/data';
+import type { ContentSet, EquipClass, EquipPoison, EquipShock } from '@open-northland/data';
 import {
   Equipment,
   type EquipmentData,
@@ -12,7 +12,6 @@ import {
 } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { ONE } from '../../core/fixed.js';
-import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import {
@@ -105,10 +104,8 @@ function isFallen(world: World, striker: Entity): boolean {
 export interface DealtBlow {
   readonly damage: number;
   readonly critical: boolean;
-  /** The blow carries electricity. */
-  readonly charged?: true;
-  /** Lightning strikes with the blow and holds a survivor this long. */
-  readonly boltHoldTicks?: number;
+  /** The blow carries electricity: the bolt that may come down with it, and its `damage` if one does. */
+  readonly charge?: { readonly bolt: EquipShock['bolt']; readonly boltDamage: number };
 }
 
 /** What a blow's electricity runs into: a body, or the metal armour on it. */
@@ -120,7 +117,7 @@ export type Conductor = 'body' | 'metal';
  * it is carried. Our rule: the striker's `fightUnits` (a melee blow's fight counter in stored units, else
  * 0) add their raise to the amulet's, and the sum applies once, truncating. A striker already dead carries
  * none. Our rule: into a `conductor` the thunder amulet adds its electricity to the same sum, and its bolt's
- * when that comes up, drawn before the critical hit and only while it is carried.
+ * if one comes, which {@link boltStrikes} draws once the target's own cuts are known.
  */
 export function damageDealtBy(
   world: World,
@@ -131,27 +128,35 @@ export function damageDealtBy(
   conductor?: Conductor,
 ): DealtBlow {
   if (isFallen(world, attacker)) return { damage, critical: false };
-  let dealtPct = carriedEffect(world, ctx.content, attacker, 'damageDealtPct');
+  const dealtPct = carriedEffect(world, ctx.content, attacker, 'damageDealtPct');
   const shock =
     conductor === undefined || damage <= 0
       ? undefined
       : carriedEffect(world, ctx.content, attacker, 'shockOnHit');
-  const bolt = shock !== undefined && ctx.rng.int(PERCENT) < shock.bolt.chancePct ? shock.bolt : undefined;
-  if (shock !== undefined) {
-    const factor = conductor === 'metal' ? shock.metalFactor : 1;
-    dealtPct = (dealtPct ?? PERCENT) + (shock.damagePct + (bolt?.damagePct ?? 0)) * factor;
-  }
-  let dealt =
-    dealtPct === undefined && fightUnits === 0 ? damage : withDealtBonuses(damage, fightUnits, dealtPct);
   const criticalHit = carriedEffect(world, ctx.content, attacker, 'criticalHit');
   const critical = criticalHit !== undefined && ctx.rng.int(PERCENT) < criticalHit.chancePct;
-  if (critical) dealt = Math.floor((dealt * criticalHit.damagePct) / PERCENT);
-  return {
-    damage: dealt,
-    critical,
-    ...(shock === undefined ? {} : { charged: true as const }),
-    ...(bolt === undefined ? {} : { boltHoldTicks: bolt.holdSeconds * TICKS_PER_SECOND }),
+  const raisedTo = (pct: number | undefined): number => {
+    const raised = pct === undefined && fightUnits === 0 ? damage : withDealtBonuses(damage, fightUnits, pct);
+    return critical ? Math.floor((raised * criticalHit.damagePct) / PERCENT) : raised;
   };
+  if (shock === undefined) return { damage: raisedTo(dealtPct), critical };
+  const factor = conductor === 'metal' ? shock.metalFactor : 1;
+  const chargedPct = (dealtPct ?? PERCENT) + shock.damagePct * factor;
+  const boltDamage = raisedTo(chargedPct + shock.bolt.damagePct * factor);
+  return { damage: raisedTo(chargedPct), critical, charge: { bolt: shock.bolt, boltDamage } };
+}
+
+/** The tenths in a victim's full hitpoints, which a bolt's chance is counted by. */
+export const HEALTH_TENTHS = 10;
+
+/** Whether `bolt` comes down with a blow that takes `damage` of a victim's `fullHitpoints`. One draw. */
+export function boltStrikes(
+  ctx: SystemContext,
+  bolt: EquipShock['bolt'],
+  damage: number,
+  fullHitpoints: number,
+): boolean {
+  return ctx.rng.int(fullHitpoints * PERCENT) < damage * HEALTH_TENTHS * bolt.chancePctPerTenth;
 }
 
 /** `damage` cut by a target's `damageTakenPct`, truncating. */

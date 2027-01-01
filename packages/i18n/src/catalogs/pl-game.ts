@@ -1241,7 +1241,7 @@ export const plGame = {
       frost: 'Trafiony zwalnia nawet o {slow}%, a kolejne ciosy zamrażają go na {seconds} s',
       shock: 'Prąd dodaje {pct}% obrażeń, a przeciw kolczudze i płycie {metal}%',
       lightning:
-        '{chance}% szans na piorun: kolejne {pct}% obrażeń, przeciw kolczudze i płycie {metal}%, i porażenie na {seconds} s',
+        '{chance}% szans na piorun za każde 10% zdrowia, które zabiera cios: kolejne {pct}% obrażeń, przeciw kolczudze i płycie {metal}%, i porażenie na {seconds} s',
       burning:
         'Podpala strzały i bełty: +{body}% obrażeń ludziom i zwierzętom, +{structure}% budynkom, murom i pojazdom',
       rage: 'Szał {seconds} s: prędkość ataku +{attack}%, marsz +{walk}%, otrzymywane obrażenia -{taken}%',

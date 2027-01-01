@@ -18,6 +18,7 @@ import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { cellAnchorNode, fx, Simulation } from '../../../src/index.js';
 import { shock } from '../../../src/systems/conflict/shock.js';
+import { boltStrikes } from '../../../src/systems/equipment/index.js';
 import { ARMOR_MATERIAL } from '../../../src/systems/readviews/index.js';
 import {
   applyPendingHitReactions,
@@ -34,13 +35,15 @@ const WOODCUTTER = 1;
 const SWING_ATOMIC = 81;
 const HP = 10_000;
 const BLOW = 100;
+const SHARED_BOLT = { chancePctPerTenth: 4, damagePct: 50, holdSeconds: 1 };
 const LONG_STUN = 3 * TICKS_PER_SECOND;
 const SHOCK: EquipShock = {
   damagePct: 15,
   metalFactor: 2,
-  bolt: { chancePct: 100, damagePct: 50, holdSeconds: 1 },
+  // A blow of the tests takes a hundredth of the full hitpoints: certain here, one in a thousand below.
+  bolt: { chancePctPerTenth: 1000, damagePct: 50, holdSeconds: 1 },
 };
-const NO_BOLT: EquipShock = { ...SHOCK, bolt: { ...SHOCK.bolt, chancePct: 1 } };
+const NO_BOLT: EquipShock = { ...SHOCK, bolt: { ...SHOCK.bolt, chancePctPerTenth: 1 } };
 
 const woodcutterAt = (sim: Simulation, x: number): Entity =>
   settlerAt(sim, { jobType: WOODCUTTER, position: { x: fx.fromInt(x), y: fx.fromInt(1) } });
@@ -111,6 +114,19 @@ describe('electric blows', () => {
     strike(sim, attacker, target); // a second bolt keeps the pose of the first
     expect(heldBy(sim, target)).toMatchObject(caught);
     expect(sim.world.get(target, CurrentAtomic).duration).toBe(TICKS_PER_SECOND);
+  });
+
+  it('call a bolt in step with the share of full hitpoints a blow takes', () => {
+    const bolts = (damage: number, blows: number): number => {
+      const { sim } = fight(null);
+      let struck = 0;
+      for (let i = 0; i < blows; i++) if (boltStrikes(ctxOf(sim), SHARED_BOLT, damage, HP)) struck++;
+      return struck;
+    };
+    // The same hitpoints in 4000 quick blows or 400 slow ones: some 80 bolts either way.
+    const quick = bolts(HP / 20, 4000);
+    const slow = bolts(HP / 2, 400);
+    for (const struck of [quick, slow]) expect(Math.abs(struck - 80)).toBeLessThan(25);
   });
 
   it('spare a vehicle', () => {

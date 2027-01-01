@@ -1275,7 +1275,7 @@ export const itGame = {
       frost: 'Chi è colpito rallenta fino al {slow}%, e altri colpi lo congelano per {seconds} s',
       shock: 'L’elettricità aggiunge il {pct}% di danni, il {metal}% contro maglia e piastre',
       lightning:
-        '{chance}% di probabilità di un fulmine: un altro {pct}% di danni, {metal}% contro maglia e piastre, e {seconds} s di paralisi',
+        '{chance}% di probabilità di un fulmine per ogni 10% di salute tolto dal colpo: un altro {pct}% di danni, {metal}% contro maglia e piastre, e {seconds} s di paralisi',
       burning:
         'Incendia frecce e dardi: +{body}% danni a persone e animali, +{structure}% a edifici, mura e veicoli',
       rage: 'Furia {seconds} s: velocità di attacco +{attack}%, marcia +{walk}%, danno subito -{taken}%',

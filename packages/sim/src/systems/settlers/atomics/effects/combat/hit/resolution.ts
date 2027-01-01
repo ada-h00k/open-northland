@@ -17,6 +17,7 @@ import {
 import type { AtomicEffect } from '../../../../../../core/atomic-effect.js';
 import { eventAt } from '../../../../../../core/events.js';
 import type { Fixed } from '../../../../../../core/fixed.js';
+import { TICKS_PER_SECOND } from '../../../../../../core/loop.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
 import { quickenByArrow, rolledDodge } from '../../../../../conflict/agility.js';
 import { deckShipOf } from '../../../../../conflict/deck-archers.js';
@@ -34,6 +35,7 @@ import { attackClipTiming } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
 import { markStructureDamaged } from '../../../../../economy/repair.js';
 import {
+  boltStrikes,
   type DealtBlow,
   frostOnHitPctOf,
   spendPoisonUse,
@@ -234,7 +236,13 @@ export function resolveCombatHit(
   // The side that struck, which a shot recorded as it was loosed, so it stands when the shooter is gone. Its
   // damage rule scales what the blow takes after armor, amulets and the critical roll.
   const side = blow.side === undefined ? ownerOf(world, attacker) : (blow.side ?? undefined);
-  const damage = ruledBlowDamage(world, side, landed.damage);
+  const { charge } = landed;
+  let damage = ruledBlowDamage(world, side, landed.damage);
+  const bolt =
+    charge !== undefined && damage > 0 && boltStrikes(ctx, charge.bolt, damage, pool.max)
+      ? charge.bolt
+      : undefined;
+  if (bolt !== undefined && charge !== undefined) damage = ruledBlowDamage(world, side, charge.boltDamage);
   // A blow counts as damaging by its damage value, before a script's shield. Original behavior: a blow that
   // does no damage is silent, earns nothing and is no attack on the victim's side.
   const dealtDamage = damage > 0;
@@ -244,14 +252,13 @@ export function resolveCombatHit(
     damage: Math.min(pool.hitpoints, dealt),
     targetMaxHealth: pool.max,
     ...(landed.critical ? { critical: true as const } : {}),
-    ...(landed.charged === true && dealtDamage ? { charged: true as const } : {}),
+    ...(charge !== undefined && dealtDamage ? { charged: true as const } : {}),
     ...(identity === undefined ? {} : { targetIdentity: { ...identity } }),
     ...(isFrozen(world, target) ? { frozen: true as const } : {}),
   };
   // Ranged hits do not emit this, because `projectileSystem` announces its own `projectileHit`.
   if (source === 'melee' && dealtDamage) announceMeleeHit(world, ctx, attacker, target, blow, wound);
-  const boltHoldTicks = dealtDamage ? landed.boltHoldTicks : undefined;
-  if (boltHoldTicks !== undefined) announceLightning(world, ctx, target);
+  if (bolt !== undefined) announceLightning(world, ctx, target);
   // A script-shielded target still hears the blow and still turns on its attacker; only its pool is
   // spared here, as starvation spares it in the needs pass.
   let saved = false;
@@ -284,8 +291,8 @@ export function resolveCombatHit(
   if (survives) {
     // Ahead of the blow's other marks, none of which needs the clip the bolt caught him in. A script-shielded
     // body is not held.
-    if (boltHoldTicks !== undefined && dealt > 0)
-      pendingReactions.push({ kind: 'shock', victim: target, ticks: boltHoldTicks });
+    if (bolt !== undefined && dealt > 0)
+      pendingReactions.push({ kind: 'shock', victim: target, ticks: bolt.holdSeconds * TICKS_PER_SECOND });
     markSurvivor(world, ctx, attacker, target, blow, source, { dealt, wound, saved }, pendingReactions);
   } else creditKill(world, ctx, attacker, side, target);
   if (blocked !== undefined) return { blocked };
