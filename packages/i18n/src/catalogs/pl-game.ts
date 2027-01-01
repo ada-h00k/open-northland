@@ -1242,7 +1242,7 @@ export const plGame = {
       holdsNeeds: 'Energia i Wytrzymałość nie spadają',
       hides: 'Niewidoczny dla wrogów po {seconds} s bez ruchu',
       damageDealt: '+{pct}% obrażeń',
-      criticalHit: '{chance}% szans na cios ×{times}',
+      criticalHit: '{chance}% szans na cios ×{times}, który ogłusza na {seconds} s',
       damageTaken: '-{pct}% otrzymanych obrażeń',
       walk: 'Szybszy marsz',
       frost: 'Trafiony zwalnia nawet o {slow}%, a kolejne ciosy zamrażają go na {seconds} s',

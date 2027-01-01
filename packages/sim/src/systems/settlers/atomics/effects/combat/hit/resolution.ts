@@ -62,7 +62,7 @@ import { atomicClipSounds, type SoundingAtomic } from '../../../sound-cue.js';
 import { rolledArrowBlock } from './arrow-block.js';
 import { fireTakenBy, landedDamage } from './damage.js';
 import { launchProjectile } from './projectile-launch.js';
-import { collectCriticalSwingBreak, collectHitReaction, type PendingHitReaction } from './reaction.js';
+import { CRITICAL_STUN_TICKS, collectHitReaction, type PendingHitReaction } from './reaction.js';
 import { provokeHostility, reactToBlowOnAnimal, turnOnAttacker } from './reactions.js';
 
 /**
@@ -371,7 +371,7 @@ interface SurvivedBlow {
 }
 
 /** What a blow leaves on a target it did not kill: frost, poison and, by chance, a fire where it took
- *  hitpoints, a critical hit's break, a stun and the flinch. The reactions are applied after the caller's loop. */
+ *  hitpoints, a stun and the flinch. The reactions are applied after the caller's loop. */
 function markSurvivor(
   world: World,
   ctx: SystemContext,
@@ -396,11 +396,12 @@ function markSurvivor(
       }
     }
   }
-  if (wound.critical)
-    collectCriticalSwingBreak(world, ctx, target, wound.damage, maxHealth, pendingReactions);
-  // Every such blow stuns, a vehicle never (owner ruling).
-  if (blow.stunTicks !== undefined && wound.targetIdentity !== undefined && !world.has(target, Vehicle)) {
-    pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
+  // Every blow of a good that stuns and every critical hit that wounds, a vehicle never (owner ruling).
+  if (wound.targetIdentity !== undefined && !world.has(target, Vehicle)) {
+    if (blow.stunTicks !== undefined)
+      pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
+    if (wound.critical && dealt > 0)
+      pendingReactions.push({ kind: 'stun', victim: target, ticks: CRITICAL_STUN_TICKS });
   }
   collectHitReaction(world, ctx, target, pendingReactions);
 }

@@ -1197,7 +1197,7 @@ export const chtGame = {
       holdsNeeds: '體力和耐力不再下降',
       hides: '靜止 {seconds} 秒後敵人看不見',
       damageDealt: '+{pct}% 傷害',
-      criticalHit: '{chance}% 機率打出 ×{times} 重擊',
+      criticalHit: '{chance}% 機率打出 ×{times} 重擊，並使目標暈眩 {seconds} 秒',
       damageTaken: '承受傷害 -{pct}%',
       walk: '行軍更快',
       frost: '被擊中者最多減速 {slow}%，繼續受擊會凍結 {seconds} 秒',

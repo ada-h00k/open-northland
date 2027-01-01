@@ -1329,7 +1329,7 @@ export const ruGame = {
       holdsNeeds: 'Энергия и Стамина не убывают',
       hides: 'Невидим для врагов через {seconds} с без движения',
       damageDealt: '+{pct}% к урону',
-      criticalHit: 'Шанс {chance}% нанести удар с уроном ×{times}',
+      criticalHit: 'Шанс {chance}% нанести удар с уроном ×{times}, который оглушает на {seconds} с',
       damageTaken: '-{pct}% получаемого урона',
       walk: 'Ускоряет передвижение',
       frost: 'Поражённый замедляется до {slow}%, а новые удары замораживают его на {seconds} с',

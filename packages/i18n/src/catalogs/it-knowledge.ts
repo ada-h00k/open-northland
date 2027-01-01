@@ -212,7 +212,7 @@ export const itKnowledge = {
       fullExperienceBonus: 'A piena esperienza come un attrezzo: lavoro ×{factor}, +{amount} pezzi per ciclo',
       dealt: 'Danno ×{factor}',
       taken: 'Danno subito ×{factor}',
-      critical: '{chance}% di probabilità di un colpo ×{factor}',
+      critical: '{chance}% di probabilità di un colpo ×{factor} che stordisce per {seconds} s',
       step: 'Passo più breve di {time}',
       stepPenalty: 'Penalità del passo ×{factor}',
       companyHold: 'Blocca il bisogno di compagnia per {minutes} min',

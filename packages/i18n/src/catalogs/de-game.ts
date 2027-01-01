@@ -1346,7 +1346,7 @@ export const deGame = {
       holdsNeeds: 'Energie und Kondition sinken nicht',
       hides: 'Nach {seconds} s ohne Bewegung für Feinde unsichtbar',
       damageDealt: '+{pct}% Schaden',
-      criticalHit: '{chance}% Chance auf einen Treffer mit ×{times} Schaden',
+      criticalHit: '{chance}% Chance auf einen Treffer mit ×{times} Schaden, der {seconds} s betäubt',
       damageTaken: '-{pct}% erlittener Schaden',
       walk: 'Schnelleres Marschtempo',
       frost: 'Der Getroffene wird bis zu {slow}% langsamer, weitere Hiebe frieren ihn für {seconds} s ein',

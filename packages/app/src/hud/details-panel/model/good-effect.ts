@@ -181,6 +181,7 @@ function effectLine(equip: EquipClass, counted: boolean): string {
       formatMessage(copy.criticalHit, {
         chance: equip.criticalHit.chancePct,
         times: equip.criticalHit.damagePct / WHOLE_PCT,
+        seconds: systems.CRITICAL_STUN_TICKS / TICKS_PER_SECOND,
       }),
     );
   }

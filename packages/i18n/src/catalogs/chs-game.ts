@@ -1196,7 +1196,7 @@ export const chsGame = {
       holdsNeeds: '体力和耐力不再下降',
       hides: '静止 {seconds} 秒后敌人看不见',
       damageDealt: '+{pct}% 伤害',
-      criticalHit: '{chance}% 几率打出 ×{times} 重击',
+      criticalHit: '{chance}% 几率打出 ×{times} 重击，并使目标眩晕 {seconds} 秒',
       damageTaken: '所受伤害 -{pct}%',
       walk: '行军更快',
       frost: '被击中者最多减速 {slow}%，继续受击会冻结 {seconds} 秒',

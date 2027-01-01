@@ -193,7 +193,7 @@ export const chsKnowledge = {
       fullExperienceBonus: '经验满时相当于工具：工作×{factor}，每轮多得{amount}份',
       dealt: '伤害×{factor}',
       taken: '受到伤害×{factor}',
-      critical: '{chance}%几率造成×{factor}伤害',
+      critical: '{chance}%几率造成×{factor}伤害并眩晕{seconds}秒',
       step: '每步缩短{time}',
       stepPenalty: '步行惩罚×{factor}',
       companyHold: '{minutes} 分钟内社交需求不下降',

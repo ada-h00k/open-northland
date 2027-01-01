@@ -949,7 +949,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Ein zweites gleiches Amulett bringt nichts.',
             'Verschiedene Amulette wirken zusammen: Stärke und Treffer ergeben bei erfolgreichem Wurf ×{{amulet.comboFactor}}.',
-            'Ein kritischer Treffer kann den Schlag des getroffenen Gegners abbrechen, bevor er trifft, und ihn {{amulet.stunSeconds}} s lang betäuben. Die Chance beträgt {{amulet.stunBasePct}}% plus den Prozentsatz der Lebenspunkte, den der Treffer gekostet hat. Fahrzeuge sind nicht betroffen.',
+            'Jeder kritische Treffer, der verwundet, betäubt den Getroffenen {{amulet.stunSeconds}} s lang und bricht ab, was er gerade tut, auch einen Schlag. Fahrzeuge sind nicht betroffen.',
             'Mit Nahrungsamulett geht der Siedler nie essen, mit Wachbleibamulett nie schlafen.',
             'Mit dem Amulett des Wanderers trinkt der Siedler keinen Met, und der Assistent schickt ihn weder nach Met noch nach Gewürzen.',
           ],

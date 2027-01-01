@@ -1,5 +1,6 @@
 import type { EquipClass } from '@open-northland/data';
 import { bcp47Tag, countText, formatMessage, formatNumber, messages, pluralForm } from '@open-northland/i18n';
+import { systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import { orOpeningHouses } from '@open-northland/world/game/technology';
 import type {
   KnowledgeMeal,
@@ -205,6 +206,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
           formatMessage(text.critical, {
             chance: criticalHit.chancePct,
             factor: factorText(criticalHit.damagePct).slice(1),
+            seconds: systems.CRITICAL_STUN_TICKS / TICKS_PER_SECOND,
           }),
         ]),
     ...(walkStepTicksSaved === undefined

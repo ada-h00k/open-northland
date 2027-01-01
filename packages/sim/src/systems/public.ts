@@ -490,7 +490,6 @@ export {
 export { guardedPct } from './settlers/atomics/effects/combat/hit/guard.js';
 export {
   ATTACKED_ATOMIC_ID,
-  CRITICAL_STUN_BASE_PCT,
   CRITICAL_STUN_TICKS,
 } from './settlers/atomics/effects/combat/hit/reaction.js';
 export { KIN_ALARM_RADIUS_NODES } from './settlers/atomics/effects/combat/hit/reactions.js';

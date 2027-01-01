@@ -194,7 +194,7 @@ export const enKnowledge = {
       fullExperienceBonus: 'At full experience like a tool: work ×{factor}, +{amount} piece per cycle',
       dealt: 'Damage ×{factor}',
       taken: 'Damage taken ×{factor}',
-      critical: '{chance}% chance of a ×{factor} blow',
+      critical: '{chance}% chance of a ×{factor} blow that stuns for {seconds} s',
       step: 'Step shorter by {time}',
       stepPenalty: 'Step penalties ×{factor}',
       companyHold: 'Holds the company need for {minutes} min',

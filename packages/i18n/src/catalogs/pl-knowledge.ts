@@ -195,7 +195,7 @@ export const plKnowledge = {
         'Przy pełnym doświadczeniu jak narzędzie: praca ×{factor}, +{amount} sztuki na cykl',
       dealt: 'Obrażenia ×{factor}',
       taken: 'Otrzymane obrażenia ×{factor}',
-      critical: '{chance}% szans na cios ×{factor}',
+      critical: '{chance}% szans na cios ×{factor}, który ogłusza na {seconds} s',
       step: 'Krok krótszy o {time}',
       stepPenalty: 'Kary kroku ×{factor}',
       companyHold: 'Wstrzymuje spadek towarzystwa na {minutes} min',

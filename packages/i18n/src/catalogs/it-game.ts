@@ -1276,7 +1276,7 @@ export const itGame = {
       holdsNeeds: 'Energia e resistenza non calano',
       hides: 'Invisibile ai nemici dopo {seconds} s senza muoversi',
       damageDealt: '+{pct}% di danno',
-      criticalHit: '{chance}% di probabilità di un colpo ×{times}',
+      criticalHit: '{chance}% di probabilità di un colpo ×{times} che stordisce per {seconds} s',
       damageTaken: '-{pct}% di danno subito',
       walk: 'Marcia più veloce',
       frost: 'Chi è colpito rallenta fino al {slow}%, e altri colpi lo congelano per {seconds} s',

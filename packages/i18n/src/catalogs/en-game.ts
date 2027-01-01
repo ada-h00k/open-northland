@@ -1262,7 +1262,7 @@ export const enGame = {
       holdsNeeds: 'Energy and Stamina do not drop',
       hides: 'Hidden from enemies after {seconds} s without moving',
       damageDealt: '+{pct}% damage',
-      criticalHit: '{chance}% chance of a ×{times} blow',
+      criticalHit: '{chance}% chance of a ×{times} blow that stuns for {seconds} s',
       damageTaken: '-{pct}% damage taken',
       walk: 'Faster march',
       frost: 'The one hit slows by up to {slow}%, and further blows freeze them for {seconds} s',

@@ -1,5 +1,4 @@
 import {
-  AtomicClock,
   addCurrentAtomic,
   CurrentAtomic,
   Engagement,
@@ -9,7 +8,6 @@ import {
   PlayerOrder,
   removeCurrentAtomic,
   type SettlerIdentity,
-  Vehicle,
 } from '../../../../../../components/index.js';
 import { TICKS_PER_SECOND } from '../../../../../../core/loop.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
@@ -17,12 +15,7 @@ import { chill } from '../../../../../conflict/frost.js';
 import { shock } from '../../../../../conflict/shock.js';
 import type { SystemContext } from '../../../../../context.js';
 import { clearNavState, isTravelling } from '../../../../../movement/nav-state.js';
-import {
-  atomicDuration,
-  boundAtomicAnimation,
-  clipClockAt,
-  eventTickWithin,
-} from '../../../../../readviews/animations.js';
+import { atomicDuration, boundAtomicAnimation } from '../../../../../readviews/animations.js';
 import {
   isInterruptibleAtomic,
   stanceFights,
@@ -42,8 +35,9 @@ export const ATTACKED_ATOMIC_ID = 82;
  * One deferred reaction of a struck survivor, applied only after the hit loop: the flinch clip its class
  * binds, or - for a class with no flinch of its own - the end of what the blow interrupted. A sleeper
  * wakes; a fighting unit walking an errand of its own drops the errand, so the next planner tick leaves it
- * standing where the CombatSystem can fight back with it. A critical hit can break the victim's own swing
- * and stun it, and a thrown good that stuns stuns it, for `ticks`. Lightning holds it for `ticks`.
+ * standing where the CombatSystem can fight back with it. A critical hit and a thrown good that stuns end
+ * whatever the victim is doing, a swing included, and stun it for `ticks`. Lightning holds it
+ * for `ticks`.
  */
 export type PendingHitReaction =
   | { readonly kind: 'flinch'; readonly victim: Entity; readonly duration: number }
@@ -164,53 +158,8 @@ export function collectHitReaction(
   if (walksItsOwnErrand(world, ctx, target)) pending.push({ kind: 'halt', victim: target });
 }
 
-const PERCENT = 100;
-/** How long a victim whose swing a critical hit broke stands stunned: three seconds (owner ruling). */
+/** How long a critical hit of the amulet stuns whom it wounds: three seconds, every time (owner ruling). */
 export const CRITICAL_STUN_TICKS = 3 * TICKS_PER_SECOND;
-/** The stun's chance in percent before the blow's share of hitpoints is added. */
-export const CRITICAL_STUN_BASE_PCT = 30;
-
-/**
- * A critical hit's chance to break the swing its surviving victim has in flight, which then never lands,
- * and stun the victim for {@link CRITICAL_STUN_TICKS}. Our rule, not the original's: the chance in percent
- * is {@link CRITICAL_STUN_BASE_PCT} plus the share of the victim's full hitpoints the blow took, rounded
- * down, and it is drawn only for a victim whose swing still has a blow ahead, so a stunned victim is not
- * stunned again. A swing landing this very tick still lands. A person or a beast can lose its swing, a
- * vehicle never (owner ruling).
- */
-export function collectCriticalSwingBreak(
-  world: World,
-  ctx: SystemContext,
-  target: Entity,
-  damage: number,
-  maxHealth: number,
-  pending: PendingHitReaction[],
-): void {
-  if (damage <= 0 || maxHealth <= 0 || world.has(target, Vehicle)) return;
-  if (!swingHasBlowAhead(world, ctx, target)) return;
-  const share = Math.floor((damage * PERCENT) / maxHealth);
-  if (ctx.rng.int(PERCENT) < CRITICAL_STUN_BASE_PCT + share) {
-    pending.push({ kind: 'stun', victim: target, ticks: CRITICAL_STUN_TICKS });
-  }
-}
-
-function swingHasBlowAhead(world: World, ctx: SystemContext, target: Entity): boolean {
-  const swing = world.tryGet(target, CurrentAtomic);
-  const clock = world.tryGet(target, AtomicClock);
-  if (swing === undefined || clock === undefined || swing.effect.kind !== 'attack') return false;
-  // A pending clock may or may not have met this tick's executor yet; counting the tick as run errs toward
-  // leaving the swing alone.
-  const elapsed = 'startedAt' in clock ? ctx.tick - clock.startedAt : clock.pendingElapsed + 1;
-  const duration = Math.max(1, swing.duration);
-  const frames = swing.effect.hitFrames;
-  if (frames === undefined) return elapsed < duration;
-  const played = clipClockAt(swing, elapsed);
-  const clipSpan = swing.clipTicks ?? duration;
-  for (let i = 0; i < frames.length; i++) {
-    if (eventTickWithin(frames[i] as number, clipSpan) > played) return true;
-  }
-  return false;
-}
 
 /**
  * Whether the struck victim is walking an errand of its own that being attacked should end. A fleeing or

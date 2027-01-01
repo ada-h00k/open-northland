@@ -165,55 +165,38 @@ describe('combat amulets', () => {
     expect(strike(s, shielded.attacker, shielded.target)).toBe(30); // trunc(101 * 0.5 * 0.6), one truncation
   });
 
-  it('a critical hit breaks a swing with its blow still ahead and stuns, likelier the more hitpoints it took', () => {
+  it('every critical hit that wounds stuns for three seconds and ends what its victim was doing, and no other blow does', () => {
     const s = sim();
     const { attacker, target } = duel(s, [worn(AMULET_CRITICAL_HIT)]);
-    const swing = (hitFrames: readonly number[]): void =>
+    const doing = [
+      { kind: 'idle' },
+      { kind: 'attack', target: attacker, damage: BLOW, hitFrames: [2] },
+      { kind: 'stunned' },
+    ] as const;
+    let critical = 0;
+    for (let i = 0; i < 300; i++) {
+      s.world.add(target, Health, { hitpoints: HP, max: HP });
+      const effect = doing[i % doing.length] ?? doing[0];
       addCurrentAtomic(
         s.world,
         target,
-        {
-          atomicId: ATTACK_SWING.atomicId,
-          duration: 10,
-          effect: { kind: 'attack', target: attacker, damage: BLOW, hitFrames },
-          targetEntity: attacker,
-          targetTile: null,
-        },
+        { atomicId: ATTACK_SWING.atomicId, duration: 10, effect, targetEntity: null, targetTile: null },
         5,
       );
-    // A critical blow takes 4000 of 10000 hitpoints, a plain one 2000.
-    const blow = { kind: 'attack', target, damage: 2000 } as const;
-    const breaksOver = (
-      blows: number,
-      hitFrames: readonly number[],
-    ): { critical: number; broken: number } => {
-      let critical = 0;
-      let broken = 0;
-      for (let i = 0; i < blows; i++) {
-        s.world.add(target, Health, { hitpoints: HP, max: HP });
-        swing(hitFrames);
-        const reactions: PendingHitReaction[] = [];
-        resolveAttackHit(s.world, ctxOf(s), attacker, ATTACK_SWING, blow, reactions, WHOLE_CLIP);
-        const wasCritical = s.world.get(target, Health).hitpoints === HP - 4000;
-        if (wasCritical) critical++;
-        if (reactions.some((r) => r.kind === 'stun')) {
-          expect(wasCritical).toBe(true);
-          broken++;
-          applyPendingHitReactions(s.world, ctxOf(s), reactions);
-          // The swing gives way to a three-second stun.
-          expect(s.world.get(target, CurrentAtomic)).toMatchObject({
-            duration: 36,
-            effect: { kind: 'stunned' },
-          });
-        }
-      }
-      return { critical, broken };
-    };
-    const ahead = breaksOver(1500, [8]);
-    // 30% and the 40% of hitpoints the blow took.
-    expect(ahead.broken).toBeGreaterThan(ahead.critical * 0.6);
-    expect(ahead.broken).toBeLessThan(ahead.critical * 0.8);
-    expect(breaksOver(300, [2]).broken).toBe(0); // the blow has landed: nothing left to break
+      const reactions: PendingHitReaction[] = [];
+      const blow = { kind: 'attack', target, damage: BLOW } as const;
+      resolveAttackHit(s.world, ctxOf(s), attacker, ATTACK_SWING, blow, reactions, WHOLE_CLIP);
+      const wasCritical = s.world.get(target, Health).hitpoints === HP - 2 * BLOW;
+      expect(reactions.some((r) => r.kind === 'stun')).toBe(wasCritical);
+      if (!wasCritical) continue;
+      critical++;
+      applyPendingHitReactions(s.world, ctxOf(s), reactions);
+      expect(s.world.get(target, CurrentAtomic)).toMatchObject({
+        duration: 36,
+        effect: { kind: 'stunned' },
+      });
+    }
+    expect(critical).toBeGreaterThan(0);
   });
 
   it('a critical hit doubles about one blow in five, after strength, drawn only while carried', () => {

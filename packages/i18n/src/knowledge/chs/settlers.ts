@@ -837,7 +837,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             '相同护符第二枚无效。',
             '不同护符同时生效：力量加精准，触发时×{{amulet.comboFactor}}。',
-            '暴击可以在被击中的敌人出手前打断其攻击，并使其眩晕{{amulet.stunSeconds}}秒。几率为{{amulet.stunBasePct}}%加上这一击夺走的生命值百分比。对载具无效。',
+            '每次造成伤害的暴击都会使目标眩晕{{amulet.stunSeconds}}秒，并打断其正在做的事，包括攻击。对载具无效。',
             '有营养护符的居民从不去吃饭，有耐力护符的从不去睡觉。',
             '有旅者护符的居民不喝蜂蜜酒，助手也不派他去领蜂蜜酒或香料。',
           ],

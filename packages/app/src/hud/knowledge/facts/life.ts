@@ -291,7 +291,6 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'amulet.critFactor': oneDecimal((base) =>
     pctFactor(equipOf(base, 'amulet_crithit')?.criticalHit?.damagePct),
   ),
-  'amulet.stunBasePct': whole(systems.CRITICAL_STUN_BASE_PCT),
   'amulet.stunSeconds': whole(seconds(systems.CRITICAL_STUN_TICKS)),
   'amulet.comboFactor': twoDecimals((base) => {
     const critical = pctFactor(equipOf(base, 'amulet_crithit')?.criticalHit?.damagePct);
