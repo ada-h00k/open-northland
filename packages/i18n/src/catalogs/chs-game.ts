@@ -575,6 +575,13 @@ export const chsGame = {
         text: '无法制作武器和护甲，因为它们要花信仰。',
         until: '祈祷后消失。',
       },
+      hidden: {
+        title: '隐身',
+        text: '敌人看不见他。',
+        blow: '他隐身后的第一击造成×{factor}伤害。',
+        until: '移动、出手或被击中后结束。',
+      },
+      ambush: { title: '隐身一击', text: '他的下一次近战攻击或投掷造成×{factor}伤害。' },
       blessed: {
         title: '受到祝福',
         text: '生命值每秒增加 {hp} 点，最高可达 {max}%。',

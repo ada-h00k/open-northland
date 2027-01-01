@@ -594,6 +594,16 @@ export const enGame = {
         until: 'Ends with a prayer.',
       },
       /** `textReligion` for a person whose Religion bar moves. */
+      hidden: {
+        title: 'Hidden',
+        text: 'Enemies do not see him.',
+        blow: 'His first blow from hiding deals ×{factor} damage.',
+        until: 'Ends once he moves, strikes or is hit.',
+      },
+      ambush: {
+        title: 'Blow from hiding',
+        text: 'His next hand-to-hand blow or throw deals ×{factor} damage.',
+      },
       blessed: {
         title: 'Blessed',
         text: 'Health rises by {hp} a second, up to {max}%.',

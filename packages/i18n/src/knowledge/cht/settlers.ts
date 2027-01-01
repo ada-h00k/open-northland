@@ -368,6 +368,16 @@ export const SETTLERS: ArticleGroup = {
             head: ['狀態', '效果', '來源'],
             rows: [
               [
+                '[[state:hidden|隱身]]',
+                '敵人看不見也不會攻擊他。',
+                '[[good:desert_cloak|沙漠斗篷]]，靜止{{cloak.seconds}}秒後',
+              ],
+              [
+                '[[state:ambush|隱身一擊]]',
+                '他的下一次近戰攻擊或投擲造成×{{cloak.ambushFactor}}傷害。',
+                '[[good:desert_cloak|沙漠斗篷]]，現身後{{cloak.ambushSeconds}}秒內',
+              ],
+              [
                 '[[state:blessed|受到祝福]]',
                 '生命值每秒+{{blessing.health}}到{{blessing.healthFull}}，上限{{blessing.ceiling}}。',
                 '祭司在附近跪禱：[[article:religion|信仰與神廟]]',

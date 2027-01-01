@@ -592,6 +592,16 @@ export const itGame = {
         text: 'Non produce armi né armature, perché costano Religione.',
         until: 'Finisce con una preghiera.',
       },
+      hidden: {
+        title: 'Nascosto',
+        text: 'I nemici non lo vedono.',
+        blow: 'Il suo primo colpo dal nascondiglio infligge danni ×{factor}.',
+        until: 'Finisce quando si muove, colpisce o viene colpito.',
+      },
+      ambush: {
+        title: 'Colpo dal nascondiglio',
+        text: 'Il suo prossimo colpo in mischia o lancio infligge danni ×{factor}.',
+      },
       blessed: {
         title: 'Benedetto',
         text: 'La Salute sale di {hp} al secondo, fino al {max}%.',

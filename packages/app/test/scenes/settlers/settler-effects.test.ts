@@ -10,7 +10,7 @@ import { sceneAcceptance } from '../scene-case.js';
 
 sceneAcceptance(settlerEffectsScene, import.meta.url);
 
-it('settler-effects shows every state but the blessing of a temple', () => {
+it('settler-effects shows every state but hiding, the desert-cloak scene’s, and the blessing of a temple', () => {
   const sim = createSceneSim(settlerEffectsScene);
   sim.run(settlerEffectsScene.runTicks);
   const snapshot = sim.snapshot();
@@ -21,5 +21,5 @@ it('settler-effects shows every state but the blessing of a temple', () => {
       .flatMap((ent) => activeEffects(ctx, snapshot, ent, { needs: true, foreign: false }))
       .map((effect) => effect.kind),
   );
-  expect(ACTIVE_EFFECT_ORDER.filter((kind) => !shown.has(kind))).toEqual(['blessed']);
+  expect(ACTIVE_EFFECT_ORDER.filter((kind) => !shown.has(kind))).toEqual(['hidden', 'ambush', 'blessed']);
 });

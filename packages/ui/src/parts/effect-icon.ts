@@ -48,6 +48,14 @@ export const EFFECT_GLYPH = {
   ),
   /* A candle gone out. */
   faithless: glyph('<path d="M8.5 12.5h7V21h-7ZM5 21h14M12 12.5V10M12 7.5c-2.5-1.7 2.5-3 0-5"/>'),
+  /* A hooded cloak with nobody's face in it. */
+  hidden: glyph(
+    '<path d="M12 2.5c-3.7 0-6 2.8-6 6.5 0 3-1.5 7-3.5 12h19c-2-5-3.5-9-3.5-12 0-3.7-2.3-6.5-6-6.5ZM12 6c-2 0-3.3 1.5-3.3 3.7S10.2 14 12 14s3.3-2.1 3.3-4.3S14 6 12 6ZM12 14v7"/>',
+  ),
+  /* A blade and the flash of its blow. */
+  ambush: glyph(
+    '<path d="M7 2.5 9.5 6v9h-5V6ZM2.5 15h9M7 15v6.5M17.5 4v3.5M17.5 13v3.5M12.8 10.2h2.5M19.7 10.2h2M14.3 7l1.5 1.5M20.7 7l-1.5 1.5M14.3 13.5l1.5-1.5M20.7 13.5l-1.5-1.5"/>',
+  ),
   /* A sun. */
   blessed: glyph(
     '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>',

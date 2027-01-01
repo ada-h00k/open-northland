@@ -30,7 +30,8 @@ import type { SceneDefinition, StageOrder } from '../types.js';
  * six states at once, which the strip sets in two columns, and one stunned for the whole scene. A smith with
  * no Religion left ends the row. The stage's buttons chill and freeze the cold ones again once their frost
  * has melted. The second row holds what thrown goods, poison, fire, draughts and a sandstorm do, each
- * lasting the whole scene, the rest of the map's rules and a smith who served the school's practice course. The temple's blessing has a scene of its own (`temple-priests`).
+ * lasting the whole scene, the rest of the map's rules and a smith who served the school's practice course. The temple's blessing and a cloak's hiding have scenes of their own (`temple-priests`,
+ * `desert-cloak`).
  */
 
 const MAP_W = 30;

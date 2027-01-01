@@ -626,6 +626,16 @@ export const deGame = {
         text: 'Stellt keine Waffen und Rüstungen her, denn sie kosten Religion.',
         until: 'Endet mit einem Gebet.',
       },
+      hidden: {
+        title: 'Verborgen',
+        text: 'Feinde sehen ihn nicht.',
+        blow: 'Sein erster Schlag aus dem Versteck richtet ×{factor} Schaden an.',
+        until: 'Endet, sobald er sich bewegt, zuschlägt oder getroffen wird.',
+      },
+      ambush: {
+        title: 'Schlag aus dem Versteck',
+        text: 'Sein nächster Nahkampfschlag oder Wurf richtet ×{factor} Schaden an.',
+      },
       blessed: {
         title: 'Gesegnet',
         text: 'Die Gesundheit steigt um {hp} pro Sekunde, bis auf {max}%.',

@@ -1,6 +1,8 @@
 import {
   GOOD_BOW_SHORT,
+  GOOD_DESERT_CLOAK,
   GOOD_HOLY_OIL,
+  GOOD_JAVELIN,
   GOOD_POTION_HEAL_BIG,
   GOOD_SHOES,
   GOOD_SWORD_SHORT,
@@ -103,6 +105,40 @@ describe('active effects', () => {
     setActiveLocale('pol');
   });
   afterEach(() => setActiveLocale(previous));
+
+  describe('of the good that hides its bearer', () => {
+    const SECONDS = 3;
+    const cloaked = (weapon: number, hiding: Record<string, unknown>, ...bag: number[]): EntitySnapshot => {
+      const misc = [GOOD_DESERT_CLOAK, ...bag].map((goodType) => ({ goodType, degreeOfUse: 0 }));
+      return soldier(
+        weapon,
+        0,
+        {},
+        { Equipment: { weapon: { goodType: weapon, degreeOfUse: 0 }, misc }, Hiding: hiding },
+      );
+    };
+    const comingOut = { ambushUntil: SECONDS * TICKS_PER_SECOND };
+
+    it('say he is hidden, with what his first blow deals', () => {
+      const [hidden, ...rest] = effectsOf(cloaked(GOOD_BOW_SHORT, { seenBy: 1 }));
+      expect(hidden).toMatchObject({ kind: 'hidden', title: 'Ukryty', secondsLeft: null });
+      expect(hidden?.text).toContain('×1,5');
+      expect(rest).toEqual([]);
+    });
+
+    it('count down the blow he may still land after it, which a drawn bow is not', () => {
+      expect(effectsOf(cloaked(GOOD_SWORD_SHORT, comingOut))).toMatchObject([
+        { kind: 'ambush', secondsLeft: SECONDS },
+      ]);
+      expect(effectsOf(cloaked(GOOD_SWORD_SHORT, comingOut), OWN, comingOut.ambushUntil)).toEqual([]);
+      expect(effectsOf(cloaked(GOOD_BOW_SHORT, comingOut))).toEqual([]);
+      expect(kindsOf(effectsOf(cloaked(GOOD_BOW_SHORT, comingOut, GOOD_JAVELIN)))).toEqual(['ambush']);
+    });
+
+    it('are kept from another seat', () => {
+      expect(effectsOf(cloaked(GOOD_SWORD_SHORT, comingOut), { needs: false, foreign: true })).toEqual([]);
+    });
+  });
 
   it('lists a running drain relief with the seconds it still lasts, and nothing once it ran out', () => {
     const relieved = soldier(GOOD_SWORD_SHORT, 0, RELIEF);

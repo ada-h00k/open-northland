@@ -411,6 +411,16 @@ export const SETTLERS: ArticleGroup = {
             head: ['Zustand', 'Was er bewirkt', 'Woher er kommt'],
             rows: [
               [
+                '[[state:hidden|Verborgen]]',
+                'Feinde sehen ihn nicht und greifen ihn nicht an.',
+                '[[good:desert_cloak|Wüstenumhang]], nach {{cloak.seconds}} s Stillstehen',
+              ],
+              [
+                '[[state:ambush|Schlag aus dem Versteck]]',
+                'Sein nächster Nahkampfschlag oder Wurf richtet ×{{cloak.ambushFactor}} Schaden an.',
+                '[[good:desert_cloak|Wüstenumhang]], bis {{cloak.ambushSeconds}} s nach dem Versteck',
+              ],
+              [
                 '[[state:blessed|Gesegnet]]',
                 'Er gewinnt {{blessing.health}}-{{blessing.healthFull}} Gesundheit pro Sekunde, bis {{blessing.ceiling}}.',
                 'Ein Priester kniet in der Nähe: [[article:religion|Religion und Tempel]]',

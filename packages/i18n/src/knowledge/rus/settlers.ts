@@ -402,6 +402,16 @@ export const SETTLERS: ArticleGroup = {
             head: ['Состояние', 'Что делает', 'Откуда берётся'],
             rows: [
               [
+                '[[state:hidden|Скрыт]]',
+                'Враги его не видят и не атакуют.',
+                '[[good:desert_cloak|Плащ пустыни]], через {{cloak.seconds}} с неподвижности',
+              ],
+              [
+                '[[state:ambush|Удар из укрытия]]',
+                'Его следующий удар в ближнем бою или бросок наносит урон ×{{cloak.ambushFactor}}.',
+                '[[good:desert_cloak|Плащ пустыни]], до {{cloak.ambushSeconds}} с после выхода из укрытия',
+              ],
+              [
                 '[[state:blessed|Благословлён]]',
                 'Получает {{blessing.health}}-{{blessing.healthFull}} здоровья в секунду, но не выше {{blessing.ceiling}}.',
                 'Рядом стоит на коленях Жрец: [[article:religion|Религия и храм]]',

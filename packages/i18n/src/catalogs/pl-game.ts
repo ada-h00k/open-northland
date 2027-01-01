@@ -586,6 +586,13 @@ export const plGame = {
         text: 'Nie wytwarza broni ani zbroi, bo kosztują Religię.',
         until: 'Mija po modlitwie.',
       },
+      hidden: {
+        title: 'Ukryty',
+        text: 'Wrogowie go nie widzą.',
+        blow: 'Jego pierwszy cios z ukrycia zada ×{factor} obrażeń.',
+        until: 'Mija, gdy się ruszy, uderzy albo oberwie.',
+      },
+      ambush: { title: 'Cios z ukrycia', text: 'Jego następny cios wręcz albo rzut zada ×{factor} obrażeń.' },
       blessed: {
         title: 'Pobłogosławiony',
         text: 'Zdrowie rośnie o {hp} na sekundę, nawet do {max}%.',

@@ -174,7 +174,9 @@ function effectLine(equip: EquipClass, counted: boolean): string {
     parts.push(formatMessage(copy.hides, { seconds: equip.hidesAfterSeconds }));
   }
   if (equip.ambush !== undefined)
-    parts.push(formatMessage(copy.ambush, { factor: equip.ambush.damagePct / WHOLE_PCT }));
+    parts.push(
+      formatMessage(copy.ambush, { factor: formatNumber(equip.ambush.damagePct / WHOLE_PCT, PIECE_DIGITS) }),
+    );
   if (equip.damageDealtPct !== undefined) {
     parts.push(formatMessage(copy.damageDealt, { pct: equip.damageDealtPct - WHOLE_PCT }));
   }

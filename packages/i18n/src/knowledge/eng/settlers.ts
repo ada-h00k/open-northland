@@ -398,6 +398,16 @@ export const SETTLERS: ArticleGroup = {
             head: ['State', 'What it does', 'Where it comes from'],
             rows: [
               [
+                '[[state:hidden|Hidden]]',
+                'Enemies do not see or attack him.',
+                '[[good:desert_cloak|Desert Cloak]], after {{cloak.seconds}} s of keeping still',
+              ],
+              [
+                '[[state:ambush|Blow from hiding]]',
+                'His next hand-to-hand blow or throw deals ×{{cloak.ambushFactor}} damage.',
+                '[[good:desert_cloak|Desert Cloak]], up to {{cloak.ambushSeconds}} s after he comes out of hiding',
+              ],
+              [
                 '[[state:blessed|Blessed]]',
                 'He gains {{blessing.health}}-{{blessing.healthFull}} health a second, up to {{blessing.ceiling}}.',
                 'A Priest kneels nearby: [[article:religion|Religion and the Temple]]',

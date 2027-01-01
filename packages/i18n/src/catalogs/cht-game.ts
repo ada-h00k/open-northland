@@ -575,6 +575,13 @@ export const chtGame = {
         text: '無法製作武器和護甲，因為它們要花信仰。',
         until: '祈禱後消失。',
       },
+      hidden: {
+        title: '隱身',
+        text: '敵人看不見他。',
+        blow: '他隱身後的第一擊造成×{factor}傷害。',
+        until: '移動、出手或被擊中後結束。',
+      },
+      ambush: { title: '隱身一擊', text: '他的下一次近戰攻擊或投擲造成×{factor}傷害。' },
       blessed: {
         title: '受到祝福',
         text: '生命值每秒增加 {hp} 點，最高可達 {max}%。',

@@ -17,6 +17,7 @@ import { type Comp, playedJobIn, type UnitPanelModelContext } from '../context.j
 import { blessesUnfed, kneelsToBless } from '../temple-fire.js';
 import { bodyEffects } from './body.js';
 import { ACTIVE_EFFECT_ORDER, type ActiveEffect, type ActiveEffectKind, effect } from './effect.js';
+import { hidingEffect } from './hiding.js';
 import { needEffects } from './needs.js';
 import { nodeOf, walkSpeedChangePct } from './person.js';
 
@@ -27,7 +28,7 @@ const PERCENT = 100;
 const HEALTH_MOVERS: readonly ActiveEffectKind[] = ['poisoned', 'ablaze', 'burning', 'mending'];
 
 /** The effects acting on a person at the snapshot's tick: what is at work in his body, his needs' effects
- *  when `needs` (the panel shows its need bars), and, unless he is another seat's, a blessing and what the
+ *  when `needs` (the panel shows its need bars), and, unless he is another seat's, his hiding, a blessing and what the
  *  map set on him. */
 export function activeEffects(
   ctx: UnitPanelModelContext,
@@ -36,6 +37,8 @@ export function activeEffects(
   options: { readonly needs: boolean; readonly foreign: boolean },
 ): readonly ActiveEffect[] {
   const effects: ActiveEffect[] = [...bodyEffects(snapshot, ent)];
+  const hiding = options.foreign ? null : hidingEffect(ctx, ent, snapshot.tick);
+  if (hiding !== null) effects.push(hiding);
   const surplus = options.foreign ? null : surplusPct(ent);
   const blessed = options.foreign ? null : blesserOf(ctx, snapshot, ent);
   if (options.needs) {

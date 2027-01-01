@@ -403,6 +403,16 @@ export const SETTLERS: ArticleGroup = {
             head: ['Stato', 'Cosa fa', 'Da dove viene'],
             rows: [
               [
+                '[[state:hidden|Nascosto]]',
+                'I nemici non lo vedono e non lo attaccano.',
+                '[[good:desert_cloak|Mantello del deserto]], dopo {{cloak.seconds}} s senza muoversi',
+              ],
+              [
+                '[[state:ambush|Colpo dal nascondiglio]]',
+                'Il suo prossimo colpo in mischia o lancio infligge danni ×{{cloak.ambushFactor}}.',
+                '[[good:desert_cloak|Mantello del deserto]], fino a {{cloak.ambushSeconds}} s dopo il nascondiglio',
+              ],
+              [
                 '[[state:blessed|Benedetto]]',
                 'Guadagna {{blessing.health}}-{{blessing.healthFull}} di salute al secondo, fino a {{blessing.ceiling}}.',
                 'Un sacerdote è in ginocchio lì vicino: [[article:religion|Religione e tempio]]',

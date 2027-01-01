@@ -120,7 +120,7 @@ export function takeAmbush(world: World, e: Entity, begun: number | undefined): 
   if (hiding === undefined || (hiding.seenBy === undefined && hiding.ambushUntil === undefined)) {
     return undefined;
   }
-  const spent = hiding.seenBy === undefined ? world.mutUnseen(e, Hiding) : world.mut(e, Hiding);
+  const spent = world.mut(e, Hiding);
   spent.stillSince = undefined;
   spent.seenBy = undefined;
   spent.ambushUntil = undefined;

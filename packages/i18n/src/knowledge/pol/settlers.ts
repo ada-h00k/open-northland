@@ -393,6 +393,16 @@ export const SETTLERS: ArticleGroup = {
             head: ['Stan', 'Co robi', 'Skąd się bierze'],
             rows: [
               [
+                '[[state:hidden|Ukryty]]',
+                'Wrogowie go nie widzą i nie atakują.',
+                '[[good:desert_cloak|Płaszcz Pustyni]], po {{cloak.seconds}} s bez ruchu',
+              ],
+              [
+                '[[state:ambush|Cios z ukrycia]]',
+                'Jego następny cios wręcz albo rzut zadaje ×{{cloak.ambushFactor}} obrażeń.',
+                '[[good:desert_cloak|Płaszcz Pustyni]], do {{cloak.ambushSeconds}} s po wyjściu z ukrycia',
+              ],
+              [
                 '[[state:blessed|Pobłogosławiony]]',
                 'Co sekundę zyskuje {{blessing.health}}-{{blessing.healthFull}} zdrowia, najwyżej do {{blessing.ceiling}}.',
                 'Kapłan klęczy w pobliżu: [[article:religion|Religia i świątynia]]',
