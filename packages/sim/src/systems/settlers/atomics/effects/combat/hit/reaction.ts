@@ -35,9 +35,9 @@ export const ATTACKED_ATOMIC_ID = 82;
  * One deferred reaction of a struck survivor, applied only after the hit loop: the flinch clip its class
  * binds, or - for a class with no flinch of its own - the end of what the blow interrupted. A sleeper
  * wakes; a fighting unit walking an errand of its own drops the errand, so the next planner tick leaves it
- * standing where the CombatSystem can fight back with it. A critical hit and a thrown good that stuns end
- * whatever the victim is doing, a swing included, and stun it for `ticks`. Lightning holds it
- * for `ticks`.
+ * standing where the CombatSystem can fight back with it. A stun, a critical hit's or a thrown good's,
+ * ends whatever the victim is doing, a swing included, and holds it for `ticks`, as
+ * lightning does.
  */
 export type PendingHitReaction =
   | { readonly kind: 'flinch'; readonly victim: Entity; readonly duration: number }
@@ -158,8 +158,22 @@ export function collectHitReaction(
   if (walksItsOwnErrand(world, ctx, target)) pending.push({ kind: 'halt', victim: target });
 }
 
-/** How long a critical hit of the amulet stuns whom it wounds: three seconds, every time (owner ruling). */
+const PERCENT = 100;
+/** How long a critical hit of the amulet stuns its victim: three seconds (owner ruling). */
 export const CRITICAL_STUN_TICKS = 3 * TICKS_PER_SECOND;
+/** The stun's chance in percent before the blow's share of hitpoints is added. */
+export const CRITICAL_STUN_BASE_PCT = 30;
+
+/**
+ * Whether a critical hit that took `damage` of its victim's `maxHealth` stuns it, whatever it is doing. Our
+ * rule, not the original's: the chance in percent is {@link CRITICAL_STUN_BASE_PCT} plus the share of the
+ * victim's full hitpoints the blow took, rounded down, so a fast light weapon stuns less often a blow.
+ */
+export function criticalStuns(ctx: SystemContext, damage: number, maxHealth: number): boolean {
+  if (damage <= 0 || maxHealth <= 0) return false;
+  const share = Math.floor((damage * PERCENT) / maxHealth);
+  return ctx.rng.int(PERCENT) < CRITICAL_STUN_BASE_PCT + share;
+}
 
 /**
  * Whether the struck victim is walking an errand of its own that being attacked should end. A fleeing or

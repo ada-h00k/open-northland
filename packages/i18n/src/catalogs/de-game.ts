@@ -1366,7 +1366,7 @@ export const deGame = {
       ambush: 'Erster Schlag aus dem Versteck ×{factor}',
       ambushRush: 'Mit Nahkampfwaffe {seconds} s lang {walk}% schneller aus dem Versteck',
       damageDealt: '+{pct}% Schaden',
-      criticalHit: '{chance}% Chance auf einen Treffer mit ×{times} Schaden, der {seconds} s betäubt',
+      criticalHit: '{chance}% Chance auf einen Treffer mit ×{times} Schaden, der {seconds} s betäuben kann',
       damageTaken: '-{pct}% erlittener Schaden',
       walk: 'Schnelleres Marschtempo',
       frost: 'Der Getroffene wird bis zu {slow}% langsamer, weitere Hiebe frieren ihn für {seconds} s ein',

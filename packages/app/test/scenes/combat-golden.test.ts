@@ -206,20 +206,17 @@ describe('golden: a seeded fight over the extracted weapon and armor rows', () =
     '43:hit:1>2:4219',
     '43:hit:7>8:4217',
     '46:hit:9>10:4219',
-    '46:hit:16>15:1813',
-    '47:hit:15>16:1661',
+    '47:hit:15>16:1658',
     '50:hit:2>1:2626',
     '50:hit:6>5:3827',
     '51:shot:12>11:3825',
     '54:hit:10>9:849',
     '58:hit:3>4:3834',
     '58:hit:5>6:3834',
-    '58:hit:16>15:226',
     '58:miss:14',
     '59:hit:1>2:3836',
     '59:hit:7>8:3834',
-    '59:hit:15>16:gone',
-    '59:died:16',
+    '59:hit:15>16:329',
     '61:shot:12>11:3438',
     '62:hit:8>7:2945',
     '62:hit:2>1:1840',
@@ -227,6 +224,8 @@ describe('golden: a seeded fight over the extracted weapon and armor rows', () =
     '62:hit:9>10:3837',
     '63:hit:4>3:gone',
     '63:died:3',
+    '71:hit:15>16:gone',
+    '71:died:16',
     '72:shot:12>11:3053',
     '74:hit:2>1:1054',
     '74:hit:5>6:3452',
@@ -289,7 +288,7 @@ describe('golden: a seeded fight over the extracted weapon and armor rows', () =
   it('matches the golden final state hash', () => {
     // Moves on any intentional combat change, including a new shape of the stored swing that leaves the
     // hit trace alone; name the change in the commit that moves it.
-    expect(combat().hash).toBe('3452130e');
+    expect(combat().hash).toBe('1986c9c3');
   });
 
   it('matches the golden hit trace', () => {

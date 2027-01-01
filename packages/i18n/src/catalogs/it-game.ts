@@ -1296,7 +1296,7 @@ export const itGame = {
       ambush: 'Primo colpo dal nascondiglio ×{factor}',
       ambushRush: 'Con un’arma da mischia esce dal nascondiglio più veloce del {walk}% per {seconds} s',
       damageDealt: '+{pct}% di danno',
-      criticalHit: '{chance}% di probabilità di un colpo ×{times} che stordisce per {seconds} s',
+      criticalHit: '{chance}% di probabilità di un colpo ×{times} che può stordire per {seconds} s',
       damageTaken: '-{pct}% di danno subito',
       walk: 'Marcia più veloce',
       frost: 'Chi è colpito rallenta fino al {slow}%, e altri colpi lo congelano per {seconds} s',

@@ -63,7 +63,12 @@ import { atomicClipSounds, type SoundingAtomic } from '../../../sound-cue.js';
 import { rolledArrowBlock } from './arrow-block.js';
 import { fireTakenBy, landedDamage } from './damage.js';
 import { launchProjectile } from './projectile-launch.js';
-import { CRITICAL_STUN_TICKS, collectHitReaction, type PendingHitReaction } from './reaction.js';
+import {
+  CRITICAL_STUN_TICKS,
+  collectHitReaction,
+  criticalStuns,
+  type PendingHitReaction,
+} from './reaction.js';
 import { provokeHostility, reactToBlowOnAnimal, turnOnAttacker } from './reactions.js';
 
 /**
@@ -413,11 +418,12 @@ function markSurvivor(
       }
     }
   }
-  // Every blow of a good that stuns and every critical hit of the amulet that wounds, a vehicle never (owner ruling).
+  // A good that stuns does so every time, a critical hit of the amulet by chance, a vehicle never is (owner
+  // ruling).
   if (wound.targetIdentity !== undefined && !world.has(target, Vehicle)) {
     if (blow.stunTicks !== undefined)
       pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
-    if (stuns && dealt > 0)
+    if (stuns && criticalStuns(ctx, wound.damage, maxHealth))
       pendingReactions.push({ kind: 'stun', victim: target, ticks: CRITICAL_STUN_TICKS });
   }
   collectHitReaction(world, ctx, target, pendingReactions);

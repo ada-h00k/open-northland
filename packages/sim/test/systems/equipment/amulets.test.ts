@@ -165,7 +165,7 @@ describe('combat amulets', () => {
     expect(strike(s, shielded.attacker, shielded.target)).toBe(30); // trunc(101 * 0.5 * 0.6), one truncation
   });
 
-  it('every critical hit that wounds stuns for three seconds and ends what its victim was doing, and no other blow does', () => {
+  it('a critical hit stuns whatever its victim is doing, likelier the more hitpoints it took, and no other blow does', () => {
     const s = sim();
     const { attacker, target } = duel(s, [worn(AMULET_CRITICAL_HIT)]);
     const doing = [
@@ -173,30 +173,38 @@ describe('combat amulets', () => {
       { kind: 'attack', target: attacker, damage: BLOW, hitFrames: [2] },
       { kind: 'stunned' },
     ] as const;
-    let critical = 0;
-    for (let i = 0; i < 300; i++) {
-      s.world.add(target, Health, { hitpoints: HP, max: HP });
-      const effect = doing[i % doing.length] ?? doing[0];
-      addCurrentAtomic(
-        s.world,
-        target,
-        { atomicId: ATTACK_SWING.atomicId, duration: 10, effect, targetEntity: null, targetTile: null },
-        5,
-      );
-      const reactions: PendingHitReaction[] = [];
-      const blow = { kind: 'attack', target, damage: BLOW } as const;
-      resolveAttackHit(s.world, ctxOf(s), attacker, ATTACK_SWING, blow, reactions, WHOLE_CLIP);
-      const wasCritical = s.world.get(target, Health).hitpoints === HP - 2 * BLOW;
-      expect(reactions.some((r) => r.kind === 'stun')).toBe(wasCritical);
-      if (!wasCritical) continue;
-      critical++;
-      applyPendingHitReactions(s.world, ctxOf(s), reactions);
-      expect(s.world.get(target, CurrentAtomic)).toMatchObject({
-        duration: 36,
-        effect: { kind: 'stunned' },
-      });
-    }
-    expect(critical).toBeGreaterThan(0);
+    /** The share of critical hits of `damage`, doubled, that stunned. */
+    const stunShare = (damage: number): number => {
+      let critical = 0;
+      let stunned = 0;
+      for (let i = 0; i < 4500; i++) {
+        s.world.add(target, Health, { hitpoints: HP, max: HP });
+        const effect = doing[i % doing.length] ?? doing[0];
+        addCurrentAtomic(
+          s.world,
+          target,
+          { atomicId: ATTACK_SWING.atomicId, duration: 10, effect, targetEntity: null, targetTile: null },
+          5,
+        );
+        const reactions: PendingHitReaction[] = [];
+        const blow = { kind: 'attack', target, damage } as const;
+        resolveAttackHit(s.world, ctxOf(s), attacker, ATTACK_SWING, blow, reactions, WHOLE_CLIP);
+        const wasCritical = s.world.get(target, Health).hitpoints === HP - 2 * damage;
+        if (wasCritical) critical++;
+        if (!reactions.some((r) => r.kind === 'stun')) continue;
+        expect(wasCritical).toBe(true);
+        stunned++;
+        applyPendingHitReactions(s.world, ctxOf(s), reactions);
+        expect(s.world.get(target, CurrentAtomic)).toMatchObject({
+          duration: 36,
+          effect: { kind: 'stunned' },
+        });
+      }
+      return stunned / critical;
+    };
+    // 30% and the share of hitpoints the blow took: 2% and 40%.
+    expect(Math.abs(stunShare(BLOW) - 0.32)).toBeLessThan(0.07);
+    expect(Math.abs(stunShare(2000) - 0.7)).toBeLessThan(0.07);
   });
 
   it('a critical hit doubles about one blow in five, after strength, drawn only while carried', () => {

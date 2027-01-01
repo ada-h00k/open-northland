@@ -1282,7 +1282,7 @@ export const enGame = {
       ambush: 'First blow from hiding ×{factor}',
       ambushRush: 'Out of hiding {walk}% faster for {seconds} s, with a hand-to-hand weapon',
       damageDealt: '+{pct}% damage',
-      criticalHit: '{chance}% chance of a ×{times} blow that stuns for {seconds} s',
+      criticalHit: '{chance}% chance of a ×{times} blow that may stun for {seconds} s',
       damageTaken: '-{pct}% damage taken',
       walk: 'Faster march',
       frost: 'The one hit slows by up to {slow}%, and further blows freeze them for {seconds} s',

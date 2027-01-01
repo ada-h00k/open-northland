@@ -939,7 +939,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Drugi taki sam amulet nic nie daje.',
             'Różne amulety działają razem: Siła i Precyzja dają ×{{amulet.comboFactor}} przy udanym losowaniu.',
-            'Każdy cios krytyczny, który rani, ogłusza trafionego na {{amulet.stunSeconds}} s i przerywa to, co właśnie robił, także zamach. Pojazdów to nie dotyczy.',
+            'Cios krytyczny może ogłuszyć trafionego na {{amulet.stunSeconds}} s i przerywa wtedy to, co właśnie robił, także zamach. Szansa to {{amulet.stunBasePct}}% plus procent życia, który cios zabrał. Pojazdów to nie dotyczy.',
             'Z Odżywczym Amuletem osadnik nie chodzi jeść, a z Amuletem Wytrzymałości nie chodzi spać.',
             'Z Amuletem Wędrowca osadnik nie pije Miodu Pitnego, a Asystent nie posyła go po miód ani po Przyprawy.',
           ],

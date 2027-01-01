@@ -1262,7 +1262,7 @@ export const plGame = {
       ambush: 'Pierwszy cios z ukrycia ×{factor}',
       ambushRush: 'Z bronią białą wychodzi z ukrycia o {walk}% szybciej przez {seconds} s',
       damageDealt: '+{pct}% obrażeń',
-      criticalHit: '{chance}% szans na cios ×{times}, który ogłusza na {seconds} s',
+      criticalHit: '{chance}% szans na cios ×{times}, który może ogłuszyć na {seconds} s',
       damageTaken: '-{pct}% otrzymanych obrażeń',
       walk: 'Szybszy marsz',
       frost: 'Trafiony zwalnia nawet o {slow}%, a kolejne ciosy zamrażają go na {seconds} s',

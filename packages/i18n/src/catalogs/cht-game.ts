@@ -1217,7 +1217,7 @@ export const chtGame = {
       ambush: '隱身後首次攻擊 ×{factor}',
       ambushRush: '持近戰武器現身後{seconds}秒內移動快{walk}%',
       damageDealt: '+{pct}% 傷害',
-      criticalHit: '{chance}% 機率打出 ×{times} 重擊，並使目標暈眩 {seconds} 秒',
+      criticalHit: '{chance}% 機率打出 ×{times} 重擊，可能使目標暈眩 {seconds} 秒',
       damageTaken: '承受傷害 -{pct}%',
       walk: '行軍更快',
       frost: '被擊中者最多減速 {slow}%，繼續受擊會凍結 {seconds} 秒',

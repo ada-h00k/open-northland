@@ -214,7 +214,7 @@ export const deKnowledge = {
         'Bei voller Erfahrung wie Werkzeug: Arbeit ×{factor}, +{amount} Stück je Durchlauf',
       dealt: 'Schaden ×{factor}',
       taken: 'Erlittener Schaden ×{factor}',
-      critical: '{chance}% Chance auf ×{factor} und {seconds} s Betäubung',
+      critical: '{chance}% Chance auf ×{factor}, kann {seconds} s betäuben',
       step: 'Schritt {time} kürzer',
       stepPenalty: 'Schrittaufschläge ×{factor}',
       companyHold: 'Hält das Geselligkeitsbedürfnis {minutes} min an',

@@ -1216,7 +1216,7 @@ export const chsGame = {
       ambush: '隐身后首次攻击 ×{factor}',
       ambushRush: '持近战武器现身后{seconds}秒内移动快{walk}%',
       damageDealt: '+{pct}% 伤害',
-      criticalHit: '{chance}% 几率打出 ×{times} 重击，并使目标眩晕 {seconds} 秒',
+      criticalHit: '{chance}% 几率打出 ×{times} 重击，可能使目标眩晕 {seconds} 秒',
       damageTaken: '所受伤害 -{pct}%',
       walk: '行军更快',
       frost: '被击中者最多减速 {slow}%，继续受击会冻结 {seconds} 秒',

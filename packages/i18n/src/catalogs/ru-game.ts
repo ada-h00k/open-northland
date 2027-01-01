@@ -1349,7 +1349,7 @@ export const ruGame = {
       ambush: 'Первый удар из укрытия ×{factor}',
       ambushRush: 'С оружием ближнего боя выходит из укрытия на {walk}% быстрее в течение {seconds} с',
       damageDealt: '+{pct}% к урону',
-      criticalHit: 'Шанс {chance}% нанести удар с уроном ×{times}, который оглушает на {seconds} с',
+      criticalHit: 'Шанс {chance}% нанести удар с уроном ×{times}, который может оглушить на {seconds} с',
       damageTaken: '-{pct}% получаемого урона',
       walk: 'Ускоряет передвижение',
       frost: 'Поражённый замедляется до {slow}%, а новые удары замораживают его на {seconds} с',

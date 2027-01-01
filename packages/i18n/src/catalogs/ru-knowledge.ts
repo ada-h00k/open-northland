@@ -195,7 +195,7 @@ export const ruKnowledge = {
       fullExperienceBonus: 'При полном опыте как инструмент: работа ×{factor}, +{amount} шт. за цикл',
       dealt: 'Урон ×{factor}',
       taken: 'Получаемый урон ×{factor}',
-      critical: 'Шанс {chance}% на удар ×{factor}, который оглушает на {seconds} с',
+      critical: 'Шанс {chance}% на удар ×{factor}, который может оглушить на {seconds} с',
       step: 'Шаг быстрее на {time}',
       stepPenalty: 'Штрафы к шагу ×{factor}',
       companyHold: 'Останавливает потребность в общении на {minutes} мин',

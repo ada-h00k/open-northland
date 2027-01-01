@@ -270,6 +270,8 @@ describe('the first blow out of hiding', () => {
   it('is not raised a second time by the critical hit of the amulet, which still stuns', () => {
     const { sim } = ambusher(SWORDSMAN, [AMULET]);
     const mark = markAt(sim, 1);
+    // A blow that takes three quarters of his hitpoints stuns for certain.
+    sim.world.add(mark, Health, { hitpoints: 2 * DAMAGE, max: 2 * DAMAGE });
     const before = sim.world.get(mark, Health).hitpoints;
     const { raised, stunned } = blowsOn(sim, mark, SWORD_FRAMES[0] + 2);
     expect(raised).toEqual([true]);

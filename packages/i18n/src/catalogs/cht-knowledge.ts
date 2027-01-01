@@ -194,7 +194,7 @@ export const chtKnowledge = {
       fullExperienceBonus: '經驗滿時相當於工具：工作×{factor}，每輪多得{amount}份',
       dealt: '傷害×{factor}',
       taken: '受到傷害×{factor}',
-      critical: '{chance}%機率造成×{factor}傷害並暈眩{seconds}秒',
+      critical: '{chance}%機率造成×{factor}傷害，可能暈眩{seconds}秒',
       step: '每步縮短{time}',
       stepPenalty: '步行懲罰×{factor}',
       companyHold: '{minutes} 分鐘內社交需求不下降',

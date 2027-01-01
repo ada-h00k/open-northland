@@ -971,7 +971,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Una seconda copia dello stesso amuleto non fa nulla.',
             'Amuleti diversi agiscono insieme: forza e precisione danno ×{{amulet.comboFactor}} con un colpo fortunato.',
-            'Ogni colpo critico che ferisce stordisce il colpito per {{amulet.stunSeconds}} s e interrompe ciò che stava facendo, anche un attacco. I veicoli non ne risentono.',
+            'Un colpo critico può stordire il colpito per {{amulet.stunSeconds}} s e allora interrompe ciò che stava facendo, anche un attacco. La probabilità è {{amulet.stunBasePct}}% più la percentuale di salute tolta dal colpo. I veicoli non ne risentono.',
             'Con un amuleto del nutrimento un colono non va mai a mangiare, e con un amuleto della resistenza non va mai a dormire.',
             "Con l'amuleto del viandante un colono non beve idromele, e l'assistente non lo manda a prendere né idromele né spezie.",
           ],
