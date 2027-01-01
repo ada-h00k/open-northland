@@ -66,6 +66,7 @@ import type { SystemContext } from '../../../../../src/systems/index.js';
 import { type MissionScript, SUCCESSFUL_IF } from '../../../../../src/systems/missions/index.js';
 import { MILITARY_MODE } from '../../../../../src/systems/readviews/index.js';
 import { interactionCell } from '../../../../../src/systems/settlers/targets/index.js';
+import { assignedWorkers } from '../../../../../src/systems/stores/assigned-workers.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import {
@@ -352,16 +353,42 @@ describe('hold operations', () => {
     expect(bodies(CHECKS - 1, 'fight')).toEqual([ARMY]);
   });
 
-  it('weighs a guardian starting in the area with his whole army, and never as a threat to the home', () => {
-    const { sim } = holdWorld((at) => {
-      mapAiSeat(at, FOE);
-      place(at, HQ_TYPE, { x: CENTRE.hx, y: CENTRE.hy + RANGE }, FOE);
-    });
-    // His army stands far from the area, out of the watch margin.
-    band(sim, ARMY, { x: 110, y: 88 }, FOE);
-    expect([...stayingGuardians(sim.world, ctxOf(sim, LOOK), SEAT)]).toEqual([FOE]);
-    campedHold(sim);
-    expect(onlyHold(sim).state).toBe('moving');
+  it('weighs a guardian starting in the area with his whole army until he has lost, and never as a threat to the home', () => {
+    const guarded = () => {
+      const { sim } = holdWorld((at) => {
+        mapAiSeat(at, FOE);
+        place(at, HQ_TYPE, { x: CENTRE.hx, y: CENTRE.hy + RANGE }, FOE);
+      });
+      // His army stands far from the area, out of the watch margin.
+      band(sim, ARMY, { x: 110, y: 88 }, FOE);
+      return sim;
+    };
+    const alive = guarded();
+    expect([...stayingGuardians(alive.world, ctxOf(alive, LOOK), SEAT)]).toEqual([FOE]);
+    campedHold(alive);
+    expect(onlyHold(alive).state).toBe('moving');
+
+    const beaten = guarded();
+    setMatchParticipants(beaten.world, [SEAT, FOE]);
+    markPlayerDead(beaten.world, FOE);
+    campedHold(beaten);
+    expect(onlyHold(beaten).state).toBe('acting');
+  });
+
+  it('counts the crew of its tower out there as no guard of the home', () => {
+    const { sim } = holdWorld();
+    const fort = place(sim, TOWER_TYPE, { x: CENTRE.hx, y: CENTRE.hy + 8 }, SEAT);
+    const crew = band(sim, 2, { x: CENTRE.hx, y: CENTRE.hy + 14 });
+    for (const e of crew) {
+      setSettlerJob(sim.world, e, BOWMAN);
+      sim.enqueueSetup({ kind: 'assignWorker', entity: e, building: fort, jobPriority: [BOWMAN] });
+    }
+    sim.step();
+    expect(assignedWorkers(sim.world, fort)).toEqual(crew);
+    decide(sim, LOOK);
+    const sent = onlyHold(sim).members.length;
+    campedHold(sim, () => band(sim, sent - 1, AT_CENTRE, FOE));
+    expect(onlyHold(sim).members).toHaveLength(ARMY - HOLD_HOME_FLOOR_MEN);
   });
 
   it('stands with a friend who holds the area', () => {

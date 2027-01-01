@@ -5,6 +5,7 @@ import {
   diplomacyStance,
   Garrison,
   Health,
+  isPlayerDead,
   isScriptedEconomySeat,
   MAX_PLAYERS,
   Militia,
@@ -124,7 +125,6 @@ export interface EnemyDefence {
 
 export interface RaidPick {
   readonly target: OperationTarget;
-  readonly score: number;
   /** The way there ({@link raidRoute}). */
   readonly waypoints: HalfCellNode[];
 }
@@ -308,7 +308,9 @@ export interface RaidSight {
 
 export function raidSight(world: World, ctx: SystemContext, seat: number): RaidSight {
   return {
-    shooters: enemiesOf(world, seat).flatMap((owner) => alarmHousesOf(world, ctx, seat, owner)),
+    shooters: enemiesOf(world, seat)
+      .filter((owner) => !isPlayerDead(world, owner))
+      .flatMap((owner) => alarmHousesOf(world, ctx, seat, owner)),
     fighters: visibleEnemyFighters(world, ctx, seat),
   };
 }
@@ -423,7 +425,7 @@ export interface RaidHunt {
 }
 
 /**
- * The best target for the `seat`'s band and the way to it: of an enemy player seat (no map-scripted one), a
+ * The best target for the `seat`'s band and the way to it: of an enemy player still in the match (no map-scripted one), a
  * person it sees out in the open or an enemy economy building it believes stands, on the band's land, on
  * {@link fairGround}, or a spot to show itself at ({@link showSpots}), with a way clear of every
  * {@link raidCovers}. Scored by value, more where more people work, less by trip length, at the heart of a
@@ -445,7 +447,7 @@ export function pickRaidTarget(
   const candidates: { entity: Entity; owner: number; at: HalfCellNode; value: number; show: boolean }[] = [];
   for (const owner of enemiesOf(world, seat)) {
     // Owner ruling: a raid hurts a player's production, never a map-scripted seat's camps.
-    if (isScriptedEconomySeat(world, owner)) continue;
+    if (isScriptedEconomySeat(world, owner) || isPlayerDead(world, owner)) continue;
     const pinned = owner === hunt.pinned ? RAID_PINNED_BONUS : 0;
     const crowds = new Map<number, number>();
     const prey = preyOfOwner(world, ctx, seat, owner, sight);
@@ -486,14 +488,14 @@ export function pickRaidTarget(
     );
   const covers = raidCovers(sight, band.points);
   const closed: HalfCellNode[] = [];
-  for (const { entity, owner, at, score, show } of ranked) {
+  for (const { entity, owner, at, show } of ranked) {
     if (closed.length >= RAID_ROUTE_TRIES) return null;
     if (terrain.componentOf(terrain.nodeAtClamped(at.hx, at.hy)) !== land) continue;
     if (closed.some((c) => nodeManhattan(c, at) <= RAID_CROWD_NODES)) continue;
     if (!(show ? weaklyGuarded(sight, at, band.points) : fairGround(sight, at, band.points))) continue;
     const way = raidRoute(terrain, band.at, at, covers, baseOf(world, owner), hunt.side);
     if (way !== null && !way.underFire)
-      return { target: { hx: at.hx, hy: at.hy, entity, owner }, score, waypoints: way.waypoints };
+      return { target: { hx: at.hx, hy: at.hy, entity, owner }, waypoints: way.waypoints };
     closed.push(at);
   }
   return null;

@@ -80,10 +80,9 @@ export interface HoldOperation extends OperationBase {
   kind: 'hold';
   /** The area's radius in map points, as the script measures presence. */
   range: number;
-  /** The node on the band's land the men walk to: the reachable node nearest the centre. */
+  /** The node on the band's land the men walk to: the reachable node nearest the centre, or while the band waits for
+   *  more men its gathering place short of the area. */
   post: HalfCellNode;
-  /** The men it set out with plus every reinforcement, for its losses. */
-  sentMen: number;
 }
 
 /** Where one ship of a landing is on its voyage: sailing out to its shore, lying at its shore with its men

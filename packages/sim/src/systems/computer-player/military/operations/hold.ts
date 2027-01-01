@@ -59,7 +59,7 @@ import {
   sharedMen,
   strongestFirst,
 } from './hold-band.js';
-import { fortCrew, fortPoints, fortTower } from './hold-fort.js';
+import { fortCrew, fortMen, fortPoints, fortTower } from './hold-fort.js';
 import { holdRaceOf } from './hold-race.js';
 import { enter, type OperationEnv, type OperationHandler } from './lifecycle.js';
 import { endPassiveStance } from './raid-band.js';
@@ -226,7 +226,7 @@ function bodyOf({ world, ctx, seat }: OperationEnv, pct: number, least: number):
 
 /** The free men on the door's land who may join a band ({@link joinsBand}), strongest first, then by id, less
  *  what the stage's floor, or the part of the army its level keeps at home, still wants once the seat's other
- *  soldiers at home are counted: the archers on its towers, the men out for gear and those answering a raid guard
+ *  soldiers at home are counted: the archers on the town's towers, the men out for gear and those answering a raid guard
  *  it as well. No level keeps a part back at a stage that sends `everyone`, and one that strikes as one `body`
  *  calls the men out for gear along. */
 function spareMen(
@@ -240,7 +240,7 @@ function spareMen(
     (e) => joinsBand(world, e, body !== null) && terrain.componentOf(entityNode(world, terrain, e)) === land,
   );
   const army = ownedFightersOf(world, ctx.content, seat).filter((e) => isLiveFighter(world, e)).length;
-  const staying = army - operationMembersOf(world, seat).size - ready.length;
+  const staying = army - operationMembersOf(world, seat).size - fortMen(env).length - ready.length;
   const { strikeShare } = computerProfileOf(world, seat).army;
   const kept = everyone ? homeFloor : Math.max(homeFloor, army - shareOf(army, strikeShare));
   return strongestFirst(env, ready).slice(0, Math.max(0, ready.length - Math.max(0, kept - staying)));
@@ -584,7 +584,6 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
     reason: null,
     range: area.range,
     post,
-    sentMen: members.length,
   };
   return { op, commands: [] };
 }

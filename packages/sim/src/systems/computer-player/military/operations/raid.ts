@@ -176,21 +176,21 @@ function wayHome(
   return raidRoute(env.terrain, from, homeOf(env), raidCovers(sight, bandPoints(env, men)))?.waypoints ?? [];
 }
 
-/** Why the band goes home whatever it finds, or null: its seat calls its raids home, a man of it fell, it
- *  struck enough down, or it has been out long enough. */
-function recallReason({ ctx, orders }: OperationEnv, op: RaidOperation): OperationEndReason | null {
+/** Why the band goes home whatever it finds, or null: its seat calls its raids home, a man of it fell or too few of
+ *  it are whole, it struck enough down, or it has been out, or after the same target, long enough. */
+function recallReason({ world, ctx, orders }: OperationEnv, op: RaidOperation): OperationEndReason | null {
   if (orders.raidsRecalled) return 'postureChanged';
-  if (op.members.length < op.startMen) return 'losses';
+  const whole = op.members.filter((e) => !hurtOnRaid(world, e)).length;
+  if (op.members.length < op.startMen || whole < Math.min(op.members.length, RAID_STAY_MEN)) return 'losses';
   if (op.killed >= RAID_KILLS_ENOUGH) return 'enoughStruck';
-  if (op.state === 'acting' && ctx.tick - op.since >= RAID_OUT_TIMEOUT_TICKS) return 'timedOut';
-  return null;
+  const timed = op.state === 'acting' || op.leg >= op.waypoints.length;
+  return timed && ctx.tick - op.since >= RAID_OUT_TIMEOUT_TICKS ? 'timedOut' : null;
 }
 
-/** What drives the band off where it stands, or null: enemy fighters near it who outweigh it
- *  ({@link outweighed}), or an alarmed enemy house it sees with the band in its reach. */
-function answerTo(env: OperationEnv, sight: RaidSight, band: RaidBand): OperationEndReason | null {
-  if (outweighed(sight, band, RAID_ANSWER_RADIUS_HEX)) return 'outmatched';
-  return alarmedHouseNear(env, band.at) ? 'defenceMode' : null;
+/** Whether the band is driven off where it stands: by enemy fighters near it who outweigh it ({@link outweighed}),
+ *  or an alarmed enemy house it sees with the band in its reach. */
+function answered(env: OperationEnv, sight: RaidSight, band: RaidBand): boolean {
+  return outweighed(sight, band, RAID_ANSWER_RADIUS_HEX) || alarmedHouseNear(env, band.at);
 }
 
 /** Whether the enemy fighters it sees within `radius` map points of the band come to more than
@@ -365,12 +365,11 @@ function nextMove(env: OperationEnv, op: RaidOperation, band: RaidBand, sight: R
   const moved = followTarget(env, op);
   const lastLeg = op.leg >= op.waypoints.length;
   const there = lastLeg && arrived(env.world, op.members, targetNode(op));
-  const answer = answerTo(env, sight, band);
   const close = outweighed(sight, band, RAID_HEEL_RADIUS_HEX);
   // One already struck at is finished off first, unless the answer is upon the band.
   const held = close ? null : heldVictim(env, op, sight, band);
   if (held !== null) return strike(env, op, held);
-  if (answer !== null) {
+  if (answered(env, sight, band)) {
     // A band on its way out slips past men it meets; one the town comes out at gets clear of them first.
     const slipsBy = op.state === 'moving' && !close && !lastLeg;
     if (running && (there || wayClear(op, sight, band))) return runOn(env, op, band, sight, there);
@@ -444,12 +443,12 @@ function wayClear(op: RaidOperation, sight: RaidSight, band: RaidBand): boolean 
   return ![...op.waypoints.slice(op.leg), targetNode(op)].some((at) => covered(covers, at));
 }
 
-/** The men hurt too badly go home on their own, round the enemy's bows, while enough whole ones are left to
- *  stay out; they no longer count as the raid's. */
+/** The men hurt too badly go home on their own, round the enemy's bows, and no longer count as the raid's: enough
+ *  whole ones are left to stay out, or the band went home ({@link recallReason}). */
 function sendHurtHome(env: OperationEnv, op: RaidOperation): PlayerCommand[] {
   const { world } = env;
   const hurt = op.members.filter((e) => hurtOnRaid(world, e));
-  if (hurt.length === 0 || op.members.length - hurt.length < RAID_STAY_MEN) return [];
+  if (hurt.length === 0) return [];
   op.members = op.members.filter((e) => !hurt.includes(e));
   op.startMen -= hurt.length;
   return hurt.flatMap((e): PlayerCommand[] => {

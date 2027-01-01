@@ -13,12 +13,14 @@ import {
   Health,
   type MilitaryPlan,
   type MilitaryPosture,
+  markPlayerDead,
   OPERATION_KINDS,
   type OperationKind,
   Owner,
   Position,
   Settler,
   Stance,
+  setMatchParticipants,
   WaveMarch,
 } from '../../../../../src/components/index.js';
 import { CommandQueue } from '../../../../../src/core/command-queue.js';
@@ -305,6 +307,14 @@ describe('raid operations', () => {
     for (const e of raid.members) expect(defence.available).not.toContain(e);
   });
 
+  it('never goes out at a player who lost, whatever of his town still stands', () => {
+    const { sim } = raidWorld([EXPOSED]);
+    setMatchParticipants(sim.world, [SEAT, FOE]);
+    markPlayerDead(sim.world, FOE);
+    decide(sim, LOOK);
+    expect(raids(sim)).toEqual([]);
+  });
+
   it('strikes an exposed gatherer over a nearer one under a tower', () => {
     const { sim, prey } = raidWorld([EXPOSED, GUARDED], ARMY, BOWMAN, false);
     place(sim, TOWER_TYPE, FOE_TOWER, FOE);
@@ -494,6 +504,16 @@ describe('raid operations', () => {
     expect(commands).toContainEqual({ kind: 'setStance', entity: hurt, mode: RAID_HOME_STANCE });
     sim.world.mut(fallen, Health).hitpoints = 0;
     decide(sim, LOOK + 3 * DECISION);
+    expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'losses' });
+  });
+
+  it('goes home whole once most of it is hurt badly', () => {
+    const { sim } = onItsWay();
+    for (const e of onlyRaid(sim).members.slice(1)) {
+      const health = sim.world.mut(e, Health);
+      health.hitpoints = Math.floor(health.max / 4);
+    }
+    decide(sim, LOOK + 2 * DECISION);
     expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'losses' });
   });
 

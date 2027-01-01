@@ -26,7 +26,6 @@ export interface OperationView {
   readonly hold: {
     readonly range: number;
     readonly post: { readonly hx: number; readonly hy: number };
-    readonly sentMen: number;
   } | null;
   /** A raid's flank waypoints and leg, head count at the start, people struck and killed. */
   readonly raid: {
@@ -62,10 +61,7 @@ export function seatOperationsOf(world: World, seat: number): readonly Operation
     members: [...op.members],
     target: { ...op.target },
     reason: op.reason,
-    hold:
-      op.kind === 'hold'
-        ? { range: op.range, post: { hx: op.post.hx, hy: op.post.hy }, sentMen: op.sentMen }
-        : null,
+    hold: op.kind === 'hold' ? { range: op.range, post: { hx: op.post.hx, hy: op.post.hy } } : null,
     raid:
       op.kind === 'raid'
         ? {

@@ -162,7 +162,6 @@ function boosted(bit: number, seats: readonly number[] = [SEAT]): Boosted {
             reason: null,
             range: HILL.range,
             post: { ...HILL.point },
-            sentMen: men,
           },
         ],
         readyAt: { assault: 0, hold: 0, raid: 0, rescue: 0, landing: 0, seaScout: 0 },

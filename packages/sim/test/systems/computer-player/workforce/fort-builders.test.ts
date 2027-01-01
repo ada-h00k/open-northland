@@ -56,7 +56,6 @@ function seatWithFortSite(state: 'acting' | 'withdrawing') {
         reason: null,
         range: RANGE,
         post: CENTRE,
-        sentMen: 0,
       },
     ],
     readyAt: { assault: 0, hold: 0, landing: 0, raid: 0, rescue: 0, seaScout: 0 },

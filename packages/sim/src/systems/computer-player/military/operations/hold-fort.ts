@@ -64,13 +64,17 @@ export function papersKeptForHold(world: World, ctx: SystemContext, player: numb
   return Math.max(0, Math.min(HOLD_FORT_PAPERS, HOLD_FORT_TOWERS - holdForts(world, ctx, player).length));
 }
 
-/** The points of the men who man the seat's towers on the ground it holds, weighed as a tower's men are. */
-export function fortPoints({ world, ctx, seat }: OperationEnv): number {
+/** The men posted in the seat's towers on the ground it holds, on their way there too. */
+export function fortMen({ world, ctx, seat }: OperationEnv): Entity[] {
+  return holdForts(world, ctx, seat).flatMap((tower) => assignedWorkers(world, tower));
+}
+
+/** The points of the men who man those towers, weighed as a tower's men are. */
+export function fortPoints(env: OperationEnv): number {
+  const { world, ctx } = env;
   let points = 0;
-  for (const tower of holdForts(world, ctx, seat)) {
-    for (const e of assignedWorkers(world, tower))
-      if (isManningPost(world, ctx, e)) points += unitPoints(world, ctx, e) * TOWER_POST_STRENGTH;
-  }
+  for (const e of fortMen(env))
+    if (isManningPost(world, ctx, e)) points += unitPoints(world, ctx, e) * TOWER_POST_STRENGTH;
   return points;
 }
 

@@ -69,7 +69,6 @@ export function reinforceBand(op: HoldOperation, free: Entity[], added: readonly
   free.length = 0;
   free.push(...kept);
   op.members = [...op.members, ...added].sort((a, b) => a - b);
-  op.sentMen += added.length;
 }
 
 /** The plan's share of `spare` men, rounded up. */

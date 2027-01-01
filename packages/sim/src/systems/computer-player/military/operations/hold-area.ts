@@ -91,11 +91,13 @@ export function believedAreaDefence(
   const seen = pointsSeen(world, ctx, seat, reach);
   for (let other = 0; other < MAX_PLAYERS; other++) {
     if (other === seat || diplomacyStance(world, seat, other) !== 'enemy') continue;
-    if (guardians.has(other)) sides.count(other, believedDefendingPoints(world, ctx, seat, other, 0));
+    // Of a player out of the match only the men it sees still fight.
+    if (isPlayerDead(world, other)) sides.count(other, seen.get(other) ?? 0);
+    else if (guardians.has(other)) sides.count(other, believedDefendingPoints(world, ctx, seat, other, 0));
     else sides.count(other, seen.get(other) ?? rememberedAtArea(world, ctx, seat, other, area));
   }
   for (const b of believedTowerPosts(world, seat)) {
-    if (!guardians.has(b.owner) && onFortGround(area, b))
+    if (!guardians.has(b.owner) && !isPlayerDead(world, b.owner) && onFortGround(area, b))
       sides.count(b.owner, b.postedPoints * TOWER_POST_STRENGTH);
   }
   return sides.strongest();
