@@ -115,7 +115,12 @@ export interface Casualty {
 /** Whether `striker`'s blow on a unit of `victimOwner` is a war deed: the victim belongs to no player, or
  *  either side holds the other an enemy now. */
 function warDeed(world: World, striker: number, victimOwner: number): boolean {
-  if (!isValidPlayer(victimOwner)) return true;
+  return !isValidPlayer(victimOwner) || struckEnemy(world, striker, victimOwner);
+}
+
+/** Whether `striker`'s blow on a unit of `victimOwner` fell on a player either side holds an enemy now. */
+export function struckEnemy(world: World, striker: number, victimOwner: number | undefined): boolean {
+  if (victimOwner === undefined || victimOwner === striker || !isValidPlayer(victimOwner)) return false;
   return (hostileMaskOf(hostilePlayerMasks(world), striker) & (1 << victimOwner)) !== 0;
 }
 

@@ -230,10 +230,14 @@ The pack's goods differ from the original's too:
 - The bazaar (house type 62 `work bazaar`) is the Saracens' alone and none of the original's, one to a
   player by its `logicmaxperplayer 1`. Four traders (job 25) and three carriers work in it; it needs the trader,
   the collector, the potter and the mason, and the goods it is built from, roof tiles and ornaments among
-  them. Two keys of a `[logichousetype]` record make a house a market: `logicmarket <purse> <buy %> <sell
-  floor %> <buy ceiling %> <recovery seconds> <talk value>`, here `2000 125 40 250 600 15`, and a
-  `logicmarketgood <good> <value> <depth> <sellable>` for each good it trades, which also needs a
-  `logicstock` line; a good with 0 for `sellable`, here iron, gold and mushrooms, may only be bought. Its
+  them. Two keys of a `[logichousetype]` record make a house a market: `logicmarket <purse> <purse a person>
+  <buy %> <sell floor %> <buy ceiling %> <recovery seconds> <talk value>`, here `1000 10 125 40 250 600 15`,
+  and a `logicmarketgood <good> <value> <depth> <sellable>` for each good it trades, which also needs a
+  `logicstock` line; a good with 0 for `sellable`, here iron, gold and mushrooms, may only be bought. The
+  house holds the purse and the purse a person for each of its owner's people. A third key,
+  `logicmarketspoils <soldier> <civilian> <building> <depth>`, here `60 30 180 600`, pays it trade value for
+  each enemy person killed and standing building razed: `depth` points of spoils at the full rate halve the
+  rate of the next ones, and the recovery seconds give it back as they do the prices. Its
   traders stand on the house's `LogicConstructionWorkArea` in front of the door, along its walls and behind its
   stalls. A stall is a part of the walk block at most three rows deep with open ground above and below it; the
   customer talks across it. A `[GfxHouse]` line `GfxFrontBob <level> <bob> <y>`, a key of our own for any house,

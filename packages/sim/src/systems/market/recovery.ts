@@ -1,5 +1,5 @@
 import type { ContentSet } from '@open-northland/data';
-import { MarketGluts } from '../../components/index.js';
+import { dropRestedGluts, MarketGluts } from '../../components/index.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { System } from '../context.js';
 
@@ -20,22 +20,28 @@ function recoverySecondsOf(content: ContentSet): number | undefined {
   return recoveryByContent.get(content);
 }
 
+/** What is left of `glut` after one step. */
+function recovered(glut: number, seconds: number): number {
+  const step = Math.max(1, Math.floor((Math.abs(glut) * RECOVERY_STEP_SECONDS) / seconds));
+  return glut > 0 ? Math.max(0, glut - step) : Math.min(0, glut + step);
+}
+
 /**
- * Every {@link RECOVERY_STEP_SECONDS} each good's glut loses the same share of itself, at least the smallest
- * part it is counted in, so prices drift back to rest: fast far from it, slowly near it.
+ * Every {@link RECOVERY_STEP_SECONDS} each good's glut, and the spoils', loses the same share of itself, at
+ * least the smallest part it is counted in, so prices drift back to rest: fast far from it, slowly near it.
  */
 export const marketRecoverySystem: System = (world, ctx) => {
   if (ctx.tick % RECOVERY_STEP_TICKS !== 0) return;
   const seconds = recoverySecondsOf(ctx.content);
   if (seconds === undefined) return;
   for (const carrier of [...world.canonicalQuery(MarketGluts)]) {
-    const { gluts } = world.mut(carrier, MarketGluts);
-    for (const [good, glut] of [...gluts]) {
-      const step = Math.max(1, Math.floor((Math.abs(glut) * RECOVERY_STEP_SECONDS) / seconds));
-      const left = glut > 0 ? Math.max(0, glut - step) : Math.min(0, glut + step);
-      if (left === 0) gluts.delete(good);
-      else gluts.set(good, left);
+    const held = world.mut(carrier, MarketGluts);
+    for (const [good, glut] of [...held.gluts]) {
+      const left = recovered(glut, seconds);
+      if (left === 0) held.gluts.delete(good);
+      else held.gluts.set(good, left);
     }
-    if (gluts.size === 0) world.destroy(carrier);
+    held.spoils = recovered(held.spoils, seconds);
+    dropRestedGluts(world, carrier);
   }
 };

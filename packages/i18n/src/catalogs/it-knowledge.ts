@@ -445,6 +445,7 @@ export const itKnowledge = {
             'Al posto di una torre di difesa a due livelli costruiscono una sola [[building:tower|Torre]]. Contiene più arcieri del primo livello degli altri e meno del secondo, e non va migliorata.',
             'I Saraceni commerciavano in spezie, perciò al posto dell’Idromele della Distilleria hanno le Spezie dell’Essiccatoio. A ogni pasto danno a un colono Energia e Resistenza in più.',
             'I loro mercanti gestiscono un [[article:bazaar|Bazar]], dove trasformi le merci in eccesso in quelle che ti mancano, e intanto tengono compagnia ai vicini.',
+            'Ogni nemico ucciso e ogni edificio distrutto dà al loro Bazar un [[article:bazaar|bottino di guerra]], cioè altro valore di scambio. Attacchi frequenti rendono più di una sola enorme battaglia.',
           ],
         },
         egypt: {
@@ -522,6 +523,7 @@ export const itKnowledge = {
         fullExperience: 'Esperienza piena',
         drillLimit: 'Limite di esercitazione',
         practice: 'Corso da maestro',
+        spoils: 'Bottino di guerra',
         rites: 'Riti in cambio di monete',
         ground: 'Terreno edificabile',
         averageCost: 'Costo medio',
@@ -571,6 +573,7 @@ export const itKnowledge = {
         learning: 'apprende ×{value}',
         perMinute: '{value}/min',
         perStep: '{value} per passo',
+        perSoldier: 'fino a {value} a soldato',
         freeLoad: 'nessuna penalità di carico',
       },
       notes: {
@@ -584,6 +587,8 @@ export const itKnowledge = {
         noShield: 'Combatte senza scudo.',
         marchPace: 'Con le scarpe, senza carico: {own} invece di {usual} per passo.',
         drillLimit: 'L’esperienza piena è di {full} punti.',
+        spoils:
+          'Valore di scambio per il Bazar: soldato {soldier}, colono {civilian}, edificio {building}. Ogni bottino abbassa la resa del successivo.',
         fightDrain: 'Oltre al calo dovuto al tempo. Non vale per i tiri del Cacciatore.',
       },
     },

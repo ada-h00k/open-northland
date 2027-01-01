@@ -1,0 +1,150 @@
+import { parseContentSet } from '@open-northland/data';
+import { expect, it } from 'vitest';
+import {
+  Age,
+  FatalBlow,
+  Health,
+  MarketTrade,
+  Owner,
+  setDiplomacyStance,
+  UnderConstruction,
+} from '../../../src/components/index.js';
+import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
+import type { Entity } from '../../../src/ecs/world.js';
+import { Simulation } from '../../../src/index.js';
+import { purseRoom } from '../../../src/systems/market/index.js';
+import { armedContent } from '../../fixtures/content/armed.js';
+import { withLooks } from '../../fixtures/content/looks.js';
+import {
+  buildingAt,
+  grassMap,
+  HEADQUARTERS,
+  settlerAt,
+  WOOD,
+  WOODCUTTER,
+} from '../economy/production/producer-supply/support.js';
+
+// The spoils of war: a market takes trade value for the enemies its owner's side brings down.
+
+const SARACEN_SEAT = 0;
+const ENEMY = 1;
+const BAZAAR = 95;
+/** The fixture's `soldier_unarmed`. */
+const SOLDIER = 31;
+const FULL_POOL = 100;
+const MARKET = {
+  purse: 2000,
+  pursePerPerson: 10,
+  buyPct: 150,
+  sellFloorPct: 40,
+  buyCeilingPct: 200,
+  recoverySeconds: 600,
+  talkValue: 5,
+  spoils: { soldier: 60, civilian: 30, building: 180, depth: 600 },
+  goods: [{ goodType: WOOD, value: 20, depth: 10, sellable: true }],
+};
+
+interface War {
+  readonly sim: Simulation;
+  readonly bazaar: Entity;
+}
+
+function war(): War {
+  const base = armedContent();
+  const content = parseContentSet(
+    withLooks({
+      ...base,
+      buildings: [
+        ...base.buildings,
+        {
+          typeId: BAZAAR,
+          id: 'work_bazaar',
+          kind: 'workplace',
+          stock: [{ goodType: WOOD, capacity: 10, input: true }],
+          market: MARKET,
+        },
+      ],
+    }),
+  );
+  const sim = new Simulation({ seed: 1, content, map: grassMap(24, 6) });
+  const bazaar = buildingAt(sim, BAZAAR, 2, 2);
+  sim.world.add(bazaar, Owner, { player: SARACEN_SEAT });
+  return { sim, bazaar };
+}
+
+/** Strike `victim` of `owner` dead by a blow of the market's owner, reaped with the next step. */
+function strike({ sim }: War, victim: Entity, owner: number | null = ENEMY): void {
+  const { world } = sim;
+  if (owner !== null) world.add(victim, Owner, { player: owner });
+  if (world.has(victim, Health)) world.mut(victim, Health).hitpoints = 0;
+  else world.add(victim, Health, { hitpoints: 0, max: FULL_POOL });
+  world.add(victim, FatalBlow, { player: SARACEN_SEAT });
+}
+
+const soldier = ({ sim }: War): Entity => settlerAt(sim, 12, 2, SOLDIER);
+const settler = ({ sim }: War): Entity => settlerAt(sim, 14, 2, WOODCUTTER);
+const earned = ({ sim, bazaar }: War) => {
+  const trade = sim.world.tryGet(bazaar, MarketTrade);
+  return { value: trade?.value ?? 0, spoils: trade?.spoils ?? 0 };
+};
+
+it('pays for an enemy soldier, settler and house, each at the rate the spoils before it leave', () => {
+  const field = war();
+  strike(field, soldier(field));
+  field.sim.step();
+  expect(earned(field)).toEqual({ value: 60, spoils: 60 });
+  // 30 x 600 / 660, then 180 x 600 / 690.
+  strike(field, settler(field));
+  field.sim.step();
+  strike(field, buildingAt(field.sim, HEADQUARTERS, 18, 2));
+  field.sim.step();
+  expect(earned(field).spoils).toBe(60 + 27 + 156);
+});
+
+it('pays nothing for a child, an unfinished site, an ally or a man of no player', () => {
+  const field = war();
+  const { world } = field.sim;
+  const child = settler(field);
+  world.add(child, Age, { ticks: 0, asOf: null, stage: 'child' });
+  strike(field, child);
+  const site = buildingAt(field.sim, HEADQUARTERS, 18, 2);
+  world.add(site, UnderConstruction, { underConstruction: true });
+  strike(field, site);
+  strike(field, soldier(field), null);
+  field.sim.step();
+  setDiplomacyStance(world, SARACEN_SEAT, ENEMY, 'friend');
+  setDiplomacyStance(world, ENEMY, SARACEN_SEAT, 'friend');
+  strike(field, soldier(field));
+  field.sim.step();
+  expect(earned(field)).toEqual({ value: 0, spoils: 0 });
+});
+
+it('recovers the rate in quiet minutes', () => {
+  const field = war();
+  for (let i = 0; i < 10; i++) strike(field, soldier(field));
+  field.sim.step();
+  const atOnce = earned(field).spoils;
+  field.sim.run(MARKET.recoverySeconds * TICKS_PER_SECOND);
+  strike(field, soldier(field));
+  field.sim.step();
+  // Ten soldiers halve the rate to 30; a third of them is still remembered, so 60 x 600 / (600 + 220).
+  const later = earned(field).spoils - atOnce;
+  expect(later).toBeGreaterThan(40);
+  expect(later).toBeLessThan(50);
+});
+
+it('holds more for a larger settlement, loses spoils past that and keeps what it holds', () => {
+  const field = war();
+  const { sim, bazaar } = field;
+  const people = Array.from({ length: 4 }, (_, i) => settlerAt(sim, 4 + i, 4, WOODCUTTER));
+  for (const e of people) sim.world.add(e, Owner, { player: SARACEN_SEAT });
+  const limit = MARKET.purse + people.length * MARKET.pursePerPerson;
+  sim.world.add(bazaar, MarketTrade, { deals: [], value: limit - 5, spoils: 0 });
+  expect(purseRoom(sim.world, bazaar, MARKET)).toBe(5);
+  strike(field, soldier(field));
+  sim.step();
+  expect(earned(field)).toEqual({ value: limit, spoils: 5 });
+  for (const e of people) sim.world.destroy(e);
+  expect(purseRoom(sim.world, bazaar, MARKET)).toBe(0);
+  expect(earned(field).value).toBe(limit);
+});

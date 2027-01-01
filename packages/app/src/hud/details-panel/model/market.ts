@@ -1,4 +1,5 @@
-import type { MarketGood } from '@open-northland/data';
+import type { MarketGood, MarketSpoils } from '@open-northland/data';
+import { hudPeopleOf } from '@open-northland/render';
 import {
   components,
   marketGlutsView,
@@ -41,11 +42,22 @@ export interface MarketRow {
   readonly buy: MarketSideModel;
 }
 
+/** What the owner's war brought a market, and what it pays for the next enemy of each kind. */
+export interface MarketSpoilsModel {
+  readonly earned: number;
+  /** The rate now over the full one, in whole percent. */
+  readonly pct: number;
+  readonly next: Readonly<Record<systems.SpoilsKind, number>>;
+}
+
 /** A market's trade: the value it holds for purchases and every good it may sell or buy. */
 export interface MarketModel {
   readonly building: number;
   readonly value: number;
+  /** The most it may hold now, which grows with the owner's people. */
   readonly purse: number;
+  /** Null for a market no war pays. */
+  readonly spoils: MarketSpoilsModel | null;
   readonly sellFloorPct: number;
   readonly buyCeilingPct: number;
   readonly rows: readonly MarketRow[];
@@ -63,6 +75,15 @@ export function dealUnderway(snapshot: WorldSnapshot, house: number): boolean {
   });
 }
 
+function spoilsModel(spoils: MarketSpoils, earned: number, glut: number): MarketSpoilsModel {
+  const next = (kind: systems.SpoilsKind): number => systems.spoilsValue(spoils, kind, glut);
+  return {
+    earned,
+    pct: systems.spoilsPct(spoils, glut),
+    next: { soldier: next('soldier'), civilian: next('civilian'), building: next('building') },
+  };
+}
+
 /** The trade of a house that runs a market, null for any other. */
 export function marketModel(
   ctx: UnitPanelModelContext,
@@ -74,12 +95,12 @@ export function marketModel(
   const { market } = def;
   const player = ownerPlayerOf(ent);
   if (market === undefined || player === undefined) return null;
-  const { value, deals } = marketTradeView(ent);
+  const { value, spoils: earned, deals } = marketTradeView(ent);
   const gluts = marketGlutsView(snapshot, player);
   const amounts = liveAmounts(ent.components.Stockpile);
   const rowOf = (good: MarketGood): MarketRow => {
     const { goodType } = good;
-    const glut = gluts.get(goodType) ?? 0;
+    const glut = gluts.goods.get(goodType) ?? 0;
     const deal = deals.get(goodType);
     const goodId = goodDef(ctx, goodType)?.id;
     return {
@@ -107,7 +128,8 @@ export function marketModel(
   return {
     building: ent.id,
     value,
-    purse: market.purse,
+    purse: systems.marketPurse(market, hudPeopleOf(snapshot, player).population),
+    spoils: market.spoils === undefined ? null : spoilsModel(market.spoils, earned, gluts.spoils),
     sellFloorPct: market.sellFloorPct,
     buyCeilingPct: market.buyCeilingPct,
     rows: market.goods.map(rowOf),

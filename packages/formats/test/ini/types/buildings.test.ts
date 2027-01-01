@@ -161,24 +161,33 @@ describe('extractBuildings', () => {
       )[0]?.market;
     expect(house('logicstock 5 10 1')).toBeUndefined();
     expect(
-      house('logicmarket 600 150 40 250 480 10\nlogicmarketgood 5 20 60 1\nlogicmarketgood 7 120 20 0'),
+      house(
+        'logicmarket 600 10 150 40 250 480 10\nlogicmarketspoils 60 30 180 600\nlogicmarketgood 5 20 60 1\nlogicmarketgood 7 120 20 0',
+      ),
     ).toEqual({
       purse: 600,
+      pursePerPerson: 10,
       buyPct: 150,
       sellFloorPct: 40,
       buyCeilingPct: 250,
       recoverySeconds: 480,
       talkValue: 10,
+      spoils: { soldier: 60, civilian: 30, building: 180, depth: 600 },
       goods: [
         { goodType: 5, value: 20, depth: 60, sellable: true },
         { goodType: 7, value: 120, depth: 20, sellable: false },
       ],
     });
-    expect(() => house('logicmarket 600 150 40 250 480\nlogicmarketgood 5 20 60 1')).toThrow(/logicmarket/);
-    expect(() => house('logicmarket 600 150 40 250 480 10\nlogicmarketgood 5 20 60')).toThrow(
+    expect(() => house('logicmarket 600 10 150 40 250 480\nlogicmarketgood 5 20 60 1')).toThrow(
+      /logicmarket/,
+    );
+    expect(() => house('logicmarket 600 10 150 40 250 480 10\nlogicmarketgood 5 20 60')).toThrow(
       /logicmarketgood/,
     );
-    expect(() => house('logicmarket 600 150 40 250 480 10\nlogicmarketgood 5 20 60 2')).toThrow(/0 or 1/);
+    expect(() => house('logicmarket 600 10 150 40 250 480 10\nlogicmarketgood 5 20 60 2')).toThrow(/0 or 1/);
+    expect(() =>
+      house('logicmarket 600 10 150 40 250 480 10\nlogicmarketspoils 60 30 180\nlogicmarketgood 5 20 60 1'),
+    ).toThrow(/logicmarketspoils/);
   });
 
   it('reads the written-out recipe and the drawn game of a hunters` house', () => {

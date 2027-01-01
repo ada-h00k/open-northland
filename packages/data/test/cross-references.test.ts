@@ -37,6 +37,7 @@ const UNKNOWN = 99;
 /** A bazaar selling wood, with room in its purse for one unit at the ceiling price beside a last sale. */
 const MARKET = {
   purse: 79,
+  pursePerPerson: 10,
   buyPct: 150,
   sellFloorPct: 40,
   buyCeilingPct: 200,

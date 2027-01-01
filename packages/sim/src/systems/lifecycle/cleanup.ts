@@ -7,6 +7,7 @@ import {
   Palisade,
   Position,
   recordBuildingRazed,
+  struckEnemy,
   UnderConstruction,
   Upgrading,
   Vehicle,
@@ -20,6 +21,7 @@ import { razedStockOf, scatterSpilledStock, spilledStockOf } from '../economy/go
 import { unbindWorkersOf } from '../economy/jobs/index.js';
 import { evictResidentsOf } from '../family/households.js';
 import { retryFailedRoutes } from '../landscape/routes.js';
+import { takeSpoils } from '../market/spoils.js';
 import { dropRallyPoint } from '../orders/rally-point.js';
 import { releaseWallBreaches } from '../palisades/breach.js';
 import { replacePalisadeWithFoundation } from '../palisades/foundation.js';
@@ -59,7 +61,10 @@ export const cleanupSystem: System = (world, ctx) => {
       // A site that never stood is no lost building; a standing house re-opened for an upgrade is.
       if (!world.has(e, UnderConstruction) || world.has(e, Upgrading)) {
         const razer = world.tryGet(e, FatalBlow)?.player;
-        recordBuildingRazed(world, ownerOf(world, e), world.get(e, Building).buildingType, razer);
+        const owner = ownerOf(world, e);
+        recordBuildingRazed(world, owner, world.get(e, Building).buildingType, razer);
+        if (razer !== undefined && struckEnemy(world, razer, owner))
+          takeSpoils(world, ctx, razer, 'building');
       }
       razeBuilding(world, ctx, e);
     } else if (world.has(e, Palisade)) {

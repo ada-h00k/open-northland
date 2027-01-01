@@ -38,7 +38,7 @@ export interface DeathCircumstances {
 
 const NO_KIT = soldierKitKey(undefined, undefined);
 
-function personKind(world: World, ctx: SystemContext, e: Entity): PersonKind {
+export function personKind(world: World, ctx: SystemContext, e: Entity): PersonKind {
   const stash = world.tryGet(e, StashedPerson);
   if (stash !== undefined) {
     if (stash.monster !== undefined) return 'monster';

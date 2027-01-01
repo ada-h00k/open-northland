@@ -144,7 +144,7 @@ export const NATIONS: ArticleGroup = {
           ],
         },
         {
-          p: 'The Bazaar holds {{market.purse}} trade value at most. Then the sale stops until the Merchants buy something.',
+          p: 'The Bazaar holds {{market.purse}} trade value and {{market.pursePerPerson}} more for each of your people. Once it is full, the sale stops until the Merchants buy something.',
         },
         { h: 'Prices' },
         { data: 'market' },
@@ -153,6 +153,18 @@ export const NATIONS: ArticleGroup = {
             'Buying costs {{market.buyPct}}% of the selling price, so you earn nothing by reselling.',
             'Every piece sold lowers the price of the good, and every piece bought raises it. Once you stop trading in it, the price returns to the usual one: after {{market.recovery}} the difference is about a third.',
             'The Merchants do not sell below {{market.floorPct}}% of the usual price or buy above {{market.ceilingPct}}%. They wait until the price improves.',
+          ],
+        },
+        { h: 'Spoils of war' },
+        {
+          p: 'The Bazaar earns from war too. Enemies killed and buildings razed bring trade value at once, wherever your army fights.',
+        },
+        {
+          list: [
+            'A soldier or hero: {{market.spoilsSoldier}}. A grown settler: {{market.spoilsCivilian}}. A building: {{market.spoilsBuilding}}. Children, monsters, palisades and unfinished sites bring nothing.',
+            'All spoils lower the rate of the next ones. {{market.spoilsHalf}} soldiers killed at once halve it. After {{market.recovery}} of quiet about a third of that drop is left.',
+            'Several smaller attacks with pauses bring more than one huge battle.',
+            'Spoils go only to a finished Bazaar, and what it has no room for is lost. Build it before the war and keep spending the trade value.',
           ],
         },
         { h: 'How to earn the most' },

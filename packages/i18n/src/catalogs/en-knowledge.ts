@@ -418,6 +418,7 @@ export const enKnowledge = {
             'Instead of a Defence Tower with two levels they build one [[building:tower|Tower]]. It holds more archers than the first level elsewhere and fewer than the second, and it needs no upgrade.',
             'The Saracens traded in spices, so instead of Mead from the Brewery they have Spices from the Drying House. With every meal these give a settler extra Energy and Stamina.',
             'Their Merchants run a [[article:bazaar|Bazaar]], where you turn surplus goods into those you lack, and they keep the neighbours company besides.',
+            'Every enemy killed and building razed brings their Bazaar [[article:bazaar|spoils of war]], more trade value. Frequent attacks pay better than one huge battle.',
           ],
         },
         egypt: {
@@ -495,6 +496,7 @@ export const enKnowledge = {
         fullExperience: 'Full experience',
         drillLimit: 'Drill limit',
         practice: 'Master course',
+        spoils: 'Spoils of war',
         rites: 'Rites for Coins',
         ground: 'Building ground',
         averageCost: 'Average cost',
@@ -544,6 +546,7 @@ export const enKnowledge = {
         learning: 'learning ×{value}',
         perMinute: '{value}/min',
         perStep: '{value} per step',
+        perSoldier: 'up to {value} a soldier',
         freeLoad: 'no load penalty',
       },
       notes: {
@@ -557,6 +560,8 @@ export const enKnowledge = {
         noShield: 'Fights without a shield.',
         marchPace: 'In shoes, without a load: {own} instead of {usual} per step.',
         drillLimit: 'Full experience is {full} points.',
+        spoils:
+          'Trade value for the Bazaar: soldier {soldier}, settler {civilian}, building {building}. All spoils lower the rate of the next ones.',
         fightDrain: 'On top of the loss over time. Not for a Hunter’s shots.',
       },
     },

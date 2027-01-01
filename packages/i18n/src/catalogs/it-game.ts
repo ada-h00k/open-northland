@@ -1479,7 +1479,11 @@ export const itGame = {
       market: 'Commercio',
       marketValue: 'Valore di scambio',
       marketValueTooltip:
-        'Guadagno delle vendite e delle chiacchierate dei mercanti. I mercanti lo spendono per comprare merci. Il bazar ne contiene al massimo {purse}.',
+        'Guadagno delle vendite, delle chiacchierate dei mercanti e del bottino. I mercanti lo spendono per comprare merci. Il bazar ora ne contiene al massimo {purse}, di più in un insediamento più grande.',
+      marketSpoils: 'Bottino di guerra',
+      marketSpoilsRate: 'resa {pct}%',
+      marketSpoilsTooltip:
+        'Per i nemici uccisi e gli edifici distrutti da quando esiste il bazar.\nOra: soldato {soldier}, colono {civilian}, edificio {building}.\nOgni bottino abbassa la resa del successivo. Nei periodi di calma torna al 100%.',
       marketGood: 'Merce',
       marketStock: 'Scorta',
       marketSell: 'Vendita',

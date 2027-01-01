@@ -144,7 +144,7 @@ export const NATIONS: ArticleGroup = {
           ],
         },
         {
-          p: 'Der Basar fasst höchstens {{market.purse}} Handelswert. Dann ruht der Verkauf, bis die Händler etwas kaufen.',
+          p: 'Der Basar fasst {{market.purse}} Handelswert und {{market.pursePerPerson}} mehr für jeden deiner Leute. Ist er voll, ruht der Verkauf, bis die Händler etwas kaufen.',
         },
         { h: 'Preise' },
         { data: 'market' },
@@ -153,6 +153,18 @@ export const NATIONS: ArticleGroup = {
             'Ein Kauf kostet {{market.buyPct}}% des Verkaufspreises, am Weiterverkauf verdienst du also nichts.',
             'Jedes verkaufte Stück senkt den Preis der Ware, jedes gekaufte hebt ihn. Handelst du nicht mehr damit, kehrt der Preis zum üblichen zurück: Nach {{market.recovery}} ist noch etwa ein Drittel des Unterschieds übrig.',
             'Die Händler verkaufen nicht unter {{market.floorPct}}% des üblichen Preises und kaufen nicht über {{market.ceilingPct}}%. Sie warten, bis der Preis besser wird.',
+          ],
+        },
+        { h: 'Kriegsbeute' },
+        {
+          p: 'Der Basar verdient auch am Krieg. Getötete Feinde und zerstörte Gebäude bringen sofort Handelswert, wo auch immer deine Armee kämpft.',
+        },
+        {
+          list: [
+            'Ein Soldat oder Held: {{market.spoilsSoldier}}. Ein erwachsener Siedler: {{market.spoilsCivilian}}. Ein Gebäude: {{market.spoilsBuilding}}. Kinder, Monster, Palisaden und unfertige Baustellen bringen nichts.',
+            'Jede Beute senkt den Satz der nächsten. {{market.spoilsHalf}} Soldaten, die auf einmal fallen, halbieren ihn. Nach {{market.recovery}} Ruhe ist noch etwa ein Drittel dieser Senkung übrig.',
+            'Mehrere kleinere Angriffe mit Pausen bringen mehr als eine riesige Schlacht.',
+            'Beute bekommt nur ein fertiger Basar, und was nicht hineinpasst, geht verloren. Baue ihn vor dem Krieg und gib den Handelswert laufend aus.',
           ],
         },
         { h: 'So verdienst du am meisten' },

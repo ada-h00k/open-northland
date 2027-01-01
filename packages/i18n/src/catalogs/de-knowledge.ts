@@ -447,6 +447,7 @@ export const deKnowledge = {
             'Statt eines Wachturms mit zwei Stufen bauen sie einen einzigen [[building:tower|Turm]]. Er fasst mehr Schützen als die erste Stufe bei anderen und weniger als die zweite und braucht keinen Ausbau.',
             'Die Sarazenen handelten mit Gewürzen, darum haben sie statt Met aus der Brauerei Gewürze aus dem Dörrhaus. Mit jeder Mahlzeit geben sie einem Siedler zusätzlich Energie und Kondition.',
             'Ihre Händler führen einen [[article:bazaar|Basar]], in dem du überschüssige Waren gegen fehlende tauschst, und leisten nebenbei den Nachbarn Gesellschaft.',
+            'Jeder getötete Feind und jedes zerstörte Gebäude bringt ihrem Basar [[article:bazaar|Kriegsbeute]], also zusätzlichen Handelswert. Häufige Angriffe lohnen sich mehr als eine riesige Schlacht.',
           ],
         },
         egypt: {
@@ -524,6 +525,7 @@ export const deKnowledge = {
         fullExperience: 'Volle Erfahrung',
         drillLimit: 'Grenze beim Exerzieren',
         practice: 'Meisterkurs',
+        spoils: 'Kriegsbeute',
         rites: 'Riten für Münzen',
         ground: 'Baugrund',
         averageCost: 'Durchschnittliche Kosten',
@@ -573,6 +575,7 @@ export const deKnowledge = {
         learning: 'Lernen ×{value}',
         perMinute: '{value}/min',
         perStep: '{value} pro Schritt',
+        perSoldier: 'bis {value} pro Soldat',
         freeLoad: 'kein Abzug mit Last',
       },
       notes: {
@@ -586,6 +589,8 @@ export const deKnowledge = {
         noShield: 'Kämpft ohne Schild.',
         marchPace: 'In Schuhen, ohne Last: {own} statt {usual} pro Schritt.',
         drillLimit: 'Volle Erfahrung sind {full} Punkte.',
+        spoils:
+          'Handelswert für den Basar: Soldat {soldier}, Siedler {civilian}, Gebäude {building}. Jede Beute senkt den Satz der nächsten.',
         fightDrain: 'Zusätzlich zum Verlust über die Zeit. Gilt nicht für Schüsse des Jägers.',
       },
     },

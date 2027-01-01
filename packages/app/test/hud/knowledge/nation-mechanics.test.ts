@@ -31,6 +31,7 @@ describe('the article on how a house works', () => {
     const { base, smithy } = withSmithy({
       market: {
         purse: 100,
+        pursePerPerson: 0,
         buyPct: 300,
         sellFloorPct: 40,
         buyCeilingPct: 250,

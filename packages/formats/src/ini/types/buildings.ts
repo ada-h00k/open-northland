@@ -5,6 +5,7 @@ import {
   type GoodQuantity,
   HouseGame,
   type Market,
+  type MarketSpoils,
   PRAYER_SITE,
   type PrayerSite,
   SandstormPower,
@@ -84,18 +85,26 @@ function sandstormOf(sec: RuleSection, src: SourceRef): SandstormPower | undefin
   return parsed.data;
 }
 
-/** Fields of a `logicmarket` line and of a `logicmarketgood` line, both the pack's own keys. */
-const MARKET_FIELDS = 6;
+/** Fields of a `logicmarket`, a `logicmarketgood` and a `logicmarketspoils` line, all the pack's own keys. */
+const MARKET_FIELDS = 7;
 const MARKET_GOOD_FIELDS = 4;
+const MARKET_SPOILS_FIELDS = 4;
 
-/** `logicmarket <purse> <buyPct> <sellFloorPct> <buyCeilingPct> <recoverySeconds> <talkValue>` with one
- *  `logicmarketgood <good> <value> <depth> <sellable 0|1>` a traded good; undefined for a house with no
- *  market. */
+/** `logicmarketspoils <soldier> <civilian> <building> <depth>`; undefined for a market without the line. */
+function marketSpoilsOf(sec: RuleSection, src: SourceRef): MarketSpoils | undefined {
+  const [soldier, civilian, building, depth, ...rest] = getIntValues(sec, 'logicmarketspoils');
+  if (soldier === undefined) return undefined;
+  if (civilian === undefined || building === undefined || depth === undefined || rest.length > 0)
+    throw new Error(`ini: \`logicmarketspoils\` needs ${MARKET_SPOILS_FIELDS} numbers in ${src.file}`);
+  return { soldier, civilian, building, depth };
+}
+
+/** `logicmarket <purse> <pursePerPerson> <buyPct> <sellFloorPct> <buyCeilingPct> <recoverySeconds>
+ *  <talkValue>` with one `logicmarketgood <good> <value> <depth> <sellable 0|1>` a traded good and at most one
+ *  {@link marketSpoilsOf} line; undefined for a house with no market. */
 function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
-  const [purse, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, talkValue, ...rest] = getIntValues(
-    sec,
-    'logicmarket',
-  );
+  const [purse, pursePerPerson, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, talkValue, ...rest] =
+    getIntValues(sec, 'logicmarket');
   const goods = findProps(sec, 'logicmarketgood').map((prop) => {
     const [goodType, value, depth, sellable] = prop.values.map((field) => Number.parseInt(field, 10));
     if (
@@ -110,9 +119,11 @@ function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
       );
     return { goodType, value, depth, sellable: sellable === 1 };
   });
-  if (purse === undefined && goods.length === 0) return undefined;
+  const spoils = marketSpoilsOf(sec, src);
+  if (purse === undefined && goods.length === 0 && spoils === undefined) return undefined;
   if (
     purse === undefined ||
+    pursePerPerson === undefined ||
     buyPct === undefined ||
     sellFloorPct === undefined ||
     buyCeilingPct === undefined ||
@@ -121,7 +132,17 @@ function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
     rest.length > 0
   )
     throw new Error(`ini: \`logicmarket\` needs ${MARKET_FIELDS} numbers in ${src.file}`);
-  return { purse, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, talkValue, goods };
+  return {
+    purse,
+    pursePerPerson,
+    buyPct,
+    sellFloorPct,
+    buyCeilingPct,
+    recoverySeconds,
+    talkValue,
+    ...(spoils === undefined ? {} : { spoils }),
+    goods,
+  };
 }
 
 /** The goods the `key` lines of a house list with their amounts (`<key> <good> <amount>`). */

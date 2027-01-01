@@ -1463,7 +1463,11 @@ export const enGame = {
       market: 'Trade',
       marketValue: 'Trade value',
       marketValueTooltip:
-        'Earned by sales and by the merchants’ talks. The merchants buy goods for it. The bazaar holds {purse} at most.',
+        'Earned by sales, by the merchants’ talks and by spoils. The merchants buy goods for it. The bazaar holds {purse} at most now, and more in a larger settlement.',
+      marketSpoils: 'Spoils of war',
+      marketSpoilsRate: 'rate {pct}%',
+      marketSpoilsTooltip:
+        'For enemies killed and buildings razed since the bazaar stands.\nNow: soldier {soldier}, settler {civilian}, building {building}.\nAll spoils lower the rate of the next ones. In quiet times it returns to 100%.',
       marketGood: 'Good',
       marketStock: 'Stock',
       marketSell: 'Sell',

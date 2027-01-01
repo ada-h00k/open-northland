@@ -419,6 +419,7 @@ export const plKnowledge = {
             'Zamiast wieży obronnej z dwoma poziomami stawiają jedną [[building:tower|Wieżę]]. Mieści więcej łuczników niż pierwszy poziom u innych, a mniej niż drugi, i nie trzeba jej rozbudowywać.',
             'Saraceni handlowali przyprawami, dlatego zamiast Miodu Pitnego z Browaru mają Przyprawy z Suszarni. Z każdym posiłkiem dodają one osadnikowi Energii i Wytrzymałości.',
             'Ich Kupcy prowadzą [[article:bazaar|Bazar]], w którym zamienisz nadmiar towarów na te, których brakuje, a przy okazji poprawią sąsiadom Towarzystwo.',
+            'Każdy zabity wróg i zburzony budynek daje ich Bazarowi [[article:bazaar|łup z walki]], czyli dodatkową wartość handlu. Częste ataki opłacają się bardziej niż jedna wielka bitwa.',
           ],
         },
         egypt: {
@@ -496,6 +497,7 @@ export const plKnowledge = {
         fullExperience: 'Pełne doświadczenie',
         drillLimit: 'Limit musztry',
         practice: 'Kurs mistrzowski',
+        spoils: 'Łup z walki',
         rites: 'Błogosławieństwa za Monety',
         ground: 'Teren pod budowę',
         averageCost: 'Średni koszt',
@@ -545,6 +547,7 @@ export const plKnowledge = {
         learning: 'nauka ×{value}',
         perMinute: '{value}/min',
         perStep: '{value} na krok',
+        perSoldier: 'do {value} za żołnierza',
         freeLoad: 'bez kary za ładunek',
       },
       notes: {
@@ -558,6 +561,8 @@ export const plKnowledge = {
         noShield: 'Walczy bez tarczy.',
         marchPace: 'W butach, bez obciążenia: {own} zamiast {usual} na krok.',
         drillLimit: 'Pełne doświadczenie to {full} pkt.',
+        spoils:
+          'Wartość handlu dla Bazaru: żołnierz {soldier}, osadnik {civilian}, budynek {building}. Każdy łup obniża stawkę za następne.',
         fightDrain: 'Ponad spadek z upływu czasu. Nie dotyczy strzałów Myśliwego.',
       },
     },

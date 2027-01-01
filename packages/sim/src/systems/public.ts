@@ -243,8 +243,12 @@ export {
   marketBuyPrice,
   marketBuys,
   marketPricePct,
+  marketPurse,
   marketSellPrice,
   marketSells,
+  type SpoilsKind,
+  spoilsPct,
+  spoilsValue,
 } from './market/index.js';
 // The match cadence, so an acceptance scene can run past the first verdict without restating it.
 export {

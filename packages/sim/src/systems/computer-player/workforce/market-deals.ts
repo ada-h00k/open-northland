@@ -15,7 +15,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers, seatColonies } from '../../ai-shared/home-roster.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
-import { marketBuyPrice, marketSellPrice } from '../../market/index.js';
+import { marketBuyPrice, marketSellPrice, purseRoom } from '../../market/index.js';
 import { mayChangeTrade } from '../../orders/guards.js';
 import { jobEnabled, typeAllowed } from '../../progression/index.js';
 import { isEdibleFoodIn, isTraderJob } from '../../readviews/index.js';
@@ -199,9 +199,10 @@ export function marketCrew(
   const deals = marketDealsOf(world, house);
   const value = world.tryGet(house, MarketTrade)?.value ?? 0;
   const glut = (good: MarketGood): number => marketGlutOf(world, seat.player, good.goodType);
+  const room = purseRoom(world, house, market);
   let onSale = 0;
   for (const good of dealtGoods(market, deals, 'sell'))
-    if (value + marketSellPrice(good, glut(good)) <= market.purse)
+    if (marketSellPrice(good, glut(good)) <= room)
       onSale += Math.max(0, spareUnits(reads, good.goodType) ?? 0);
   let payable = 0;
   const bought = dealtGoods(market, deals, 'buy');

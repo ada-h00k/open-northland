@@ -410,6 +410,7 @@ export const chsKnowledge = {
             '他们不建两级的箭塔，只建一种[[building:tower|箭塔]]。它能容纳的弓手比别人的一级箭塔多，比二级箭塔少，而且不用升级。',
             '撒拉逊人曾做香料生意，所以他们没有酿酒坊的蜂蜜酒，而有晾晒房的香料。每次用餐时，香料会额外增加居民的体力和耐力。',
             '他们的商人经营[[article:bazaar|集市]]，你可以在那里把多余的物资换成缺少的，商人还会陪伴邻居。',
+            '每击杀一名敌人、摧毁一座建筑，他们的集市就得到[[article:bazaar|战利品]]，也就是额外的贸易价值。经常进攻比一场大战更划算。',
           ],
         },
         egypt: {
@@ -487,6 +488,7 @@ export const chsKnowledge = {
         fullExperience: '满经验',
         drillLimit: '操练上限',
         practice: '大师课程',
+        spoils: '战利品',
         rites: '用金币举行仪式',
         ground: '建造地面',
         averageCost: '平均造价',
@@ -536,6 +538,7 @@ export const chsKnowledge = {
         learning: '学习×{value}',
         perMinute: '{value}/分钟',
         perStep: '每步{value}',
+        perSoldier: '每名士兵最多{value}',
         freeLoad: '负重不减速',
       },
       notes: {
@@ -548,6 +551,8 @@ export const chsKnowledge = {
         noShield: '不带盾牌作战。',
         marchPace: '穿鞋、无负重：每步{own}，而不是{usual}。',
         drillLimit: '满经验是{full}点。',
+        spoils:
+          '集市得到的贸易价值：士兵{soldier}，居民{civilian}，建筑{building}。每次战利品都会降低下一次的比率。',
         fightDrain: '不含随时间的消耗。不适用于猎人的射击。',
       },
     },

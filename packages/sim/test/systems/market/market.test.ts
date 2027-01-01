@@ -108,6 +108,7 @@ const DEAR_AT_HOME = {
 } as const;
 const MARKET = {
   purse: 400,
+  pursePerPerson: 0,
   buyPct: 150,
   sellFloorPct: 40,
   buyCeilingPct: 200,
@@ -651,7 +652,7 @@ describe('a market with nothing to sell', () => {
   it('calls no craftsman from his bench once it holds all it may, short of company as he may be', () => {
     const place = town({ porter: false });
     const { sim } = place;
-    sim.world.add(place.bazaar, MarketTrade, { deals: [], value: MARKET.purse });
+    sim.world.add(place.bazaar, MarketTrade, { deals: [], value: MARKET.purse, spoils: 0 });
     const { craftsman } = benchWorker(place);
     sim.world.mut(craftsman, SettlerNeeds).enjoyment = fx.div(fx.fromInt(2), fx.fromInt(5));
     for (let t = 0; t < TRADING_TICKS / 10; t++) {
@@ -805,7 +806,7 @@ describe('the status of a merchant', () => {
     const { sim, bazaar, merchants } = place;
     const [merchant] = merchants as [Entity];
     expect(sim.workStatus(merchant)).toBeUndefined();
-    sim.world.add(bazaar, MarketTrade, { deals: [], value: MARKET.purse });
+    sim.world.add(bazaar, MarketTrade, { deals: [], value: MARKET.purse, spoils: 0 });
     expect(sim.workStatus(merchant)).toEqual({ kind: 'marketNoOrders' });
     order(place, WOOD, 'sell');
     expect(sim.workStatus(merchant)).toEqual({ kind: 'marketPurseFull' });

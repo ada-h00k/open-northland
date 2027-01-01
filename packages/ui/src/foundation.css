@@ -8820,6 +8820,23 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   color: var(--text-hi);
   font-variant-numeric: tabular-nums;
 }
+/* What war brought the market, with the rate the next spoils are paid at. */
+.on-hud .on-market-spoils {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  font-size: 13px;
+}
+.on-hud .on-market-spoils small {
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.on-hud .on-market-spoils b {
+  margin-left: auto;
+  color: var(--text-hi);
+  font-variant-numeric: tabular-nums;
+}
 /* The goods on sale and the goods being bought, a line of icons each, in view whatever tab is open. */
 .on-hud .on-market-orders {
   margin-top: 4px;

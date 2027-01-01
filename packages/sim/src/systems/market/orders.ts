@@ -1,4 +1,4 @@
-import { MarketTrade, marketDealOf, marketDealsOf } from '../../components/index.js';
+import { marketDealOf, marketDealsOf, writeMarketTrade } from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
 import type { World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
@@ -18,6 +18,5 @@ export function setMarketDeal(
   const deals = marketDealsOf(world, house).filter((entry) => entry.goodType !== goodType);
   if (deal !== 'none') deals.push({ goodType, deal });
   deals.sort((a, b) => a.goodType - b.goodType);
-  if (world.has(house, MarketTrade)) world.mut(house, MarketTrade).deals = deals;
-  else world.add(house, MarketTrade, { deals, value: 0 });
+  writeMarketTrade(world, house, { deals });
 }

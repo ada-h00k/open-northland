@@ -52,6 +52,7 @@ describe('what a trade’s experience gives', () => {
     const BAZAAR = 62;
     const market = {
       purse: 1,
+      pursePerPerson: 0,
       buyPct: 100,
       sellFloorPct: 1,
       buyCeilingPct: 100,

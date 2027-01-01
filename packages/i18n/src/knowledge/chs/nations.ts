@@ -142,7 +142,7 @@ export const NATIONS: ArticleGroup = {
           ],
         },
         {
-          p: '集市最多容纳{{market.purse}}点贸易价值。满了以后停止出售，直到商人买入物资。',
+          p: '集市容纳{{market.purse}}点贸易价值，你每有一名居民再多{{market.pursePerPerson}}点。满了以后停止出售，直到商人买入物资。',
         },
         { h: '价格' },
         { data: 'market' },
@@ -151,6 +151,18 @@ export const NATIONS: ArticleGroup = {
             '购买价格是出售价格的{{market.buyPct}}%，所以倒卖赚不到钱。',
             '每售出一件，该物资的价格就下降；每买入一件，价格就上升。停止交易后，价格会恢复平常：{{market.recovery}}后差距约剩三分之一。',
             '价格低于平常的{{market.floorPct}}%时商人不出售，高于{{market.ceilingPct}}%时不购买。他们会等价格好转。',
+          ],
+        },
+        { h: '战利品' },
+        {
+          p: '集市也能从战争中获利。无论你的军队在哪里作战，击杀敌人和摧毁建筑都会立刻带来贸易价值。',
+        },
+        {
+          list: [
+            '士兵或英雄：{{market.spoilsSoldier}}。成年居民：{{market.spoilsCivilian}}。建筑：{{market.spoilsBuilding}}。儿童、怪物、栅栏和未完工的建筑不带来任何东西。',
+            '每次战利品都会降低下一次的比率。一次击杀{{market.spoilsHalf}}名士兵会让它减半。平静{{market.recovery}}后，降低的部分约剩三分之一。',
+            '分几次进行较小的进攻，比一场大战得到的更多。',
+            '只有建成的集市才能得到战利品，装不下的部分会丢失。在开战前建好集市，并及时花掉贸易价值。',
           ],
         },
         { h: '怎样赚得最多' },

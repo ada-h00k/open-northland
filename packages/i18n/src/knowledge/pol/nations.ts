@@ -144,7 +144,7 @@ export const NATIONS: ArticleGroup = {
           ],
         },
         {
-          p: 'Bazar mieści najwyżej {{market.purse}} wartości handlu. Potem sprzedaż stoi, dopóki Kupcy czegoś nie kupią.',
+          p: 'Bazar mieści {{market.purse}} wartości handlu i po {{market.pursePerPerson}} więcej za każdego mieszkańca osady. Gdy jest pełny, sprzedaż stoi, dopóki Kupcy czegoś nie kupią.',
         },
         { h: 'Ceny' },
         { data: 'market' },
@@ -153,6 +153,18 @@ export const NATIONS: ArticleGroup = {
             'Kupno kosztuje {{market.buyPct}}% ceny sprzedaży, więc nie zarobisz na odsprzedawaniu.',
             'Każda sprzedana sztuka obniża cenę towaru, a każda kupiona ją podnosi. Gdy przestajesz nim handlować, cena wraca do zwykłej: po {{market.recovery}} różnica jest około trzy razy mniejsza.',
             'Kupcy nie sprzedają poniżej {{market.floorPct}}% zwykłej ceny i nie kupują powyżej {{market.ceilingPct}}%. Czekają, aż cena się poprawi.',
+          ],
+        },
+        { h: 'Łup z walki' },
+        {
+          p: 'Bazar zarabia też na wojnie. Za zabitych wrogów i zburzone budynki od razu dostajesz wartość handlu, gdziekolwiek walczy twoje wojsko.',
+        },
+        {
+          list: [
+            'Żołnierz lub bohater: {{market.spoilsSoldier}}. Dorosły osadnik: {{market.spoilsCivilian}}. Budynek: {{market.spoilsBuilding}}. Za dzieci, potwory, palisady i nieskończone budowy nie dostajesz nic.',
+            'Każdy łup obniża stawkę za następne. {{market.spoilsHalf}} żołnierzy zabitych naraz obniża ją o połowę. Po {{market.recovery}} spokoju zostaje około jednej trzeciej tej obniżki.',
+            'Kilka mniejszych ataków z przerwami daje więcej niż jedna wielka bitwa.',
+            'Łup trafia tylko do gotowego Bazaru, a co się w nim nie zmieści, przepada. Postaw go przed wojną i wydawaj wartość handlu na bieżąco.',
           ],
         },
         { h: 'Jak zarobić najwięcej' },

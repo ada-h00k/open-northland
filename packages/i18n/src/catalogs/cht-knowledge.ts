@@ -410,6 +410,7 @@ export const chtKnowledge = {
             '他們不建兩級的箭塔，只建一種[[building:tower|箭塔]]。它能容納的弓手比別人的一級箭塔多，比二級箭塔少，而且不用升級。',
             '撒拉遜人曾做香料生意，所以他們沒有釀酒坊的蜂蜜酒，而有晾曬房的香料。每次用餐時，香料會額外增加居民的體力和耐力。',
             '他們的商人經營[[article:bazaar|市集]]，你可以在那裡把多餘的貨物換成缺少的，商人還會陪伴鄰居。',
+            '每擊殺一名敵人、摧毀一座建築，他們的市集就得到[[article:bazaar|戰利品]]，也就是額外的貿易價值。經常進攻比一場大戰更划算。',
           ],
         },
         egypt: {
@@ -487,6 +488,7 @@ export const chtKnowledge = {
         fullExperience: '滿經驗',
         drillLimit: '操練上限',
         practice: '大師課程',
+        spoils: '戰利品',
         rites: '用金幣舉行儀式',
         ground: '建造地面',
         averageCost: '平均造價',
@@ -536,6 +538,7 @@ export const chtKnowledge = {
         learning: '學習×{value}',
         perMinute: '{value}/分鐘',
         perStep: '每步{value}',
+        perSoldier: '每名士兵最多{value}',
         freeLoad: '負重不減速',
       },
       notes: {
@@ -548,6 +551,8 @@ export const chtKnowledge = {
         noShield: '不帶盾牌作戰。',
         marchPace: '穿鞋、無負重：每步{own}，而不是{usual}。',
         drillLimit: '滿經驗是{full}點。',
+        spoils:
+          '市集得到的貿易價值：士兵{soldier}，居民{civilian}，建築{building}。每次戰利品都會降低下一次的比率。',
         fightDrain: '不含隨時間的消耗。不適用於獵人的射擊。',
       },
     },

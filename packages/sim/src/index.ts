@@ -132,7 +132,12 @@ export { MirrorTruth } from './inspect/entity-digest.js';
 export { HashTrace } from './inspect/hashtrace.js';
 export { homeFamilyCapacityView, homeWareStock, lodgingPiecesView } from './inspect/home-capacity.js';
 export { householdGoodPolicyView } from './inspect/household-policy.js';
-export { type MarketTradeView, marketGlutsView, marketTradeView } from './inspect/market.js';
+export {
+  type MarketGlutsView,
+  type MarketTradeView,
+  marketGlutsView,
+  marketTradeView,
+} from './inspect/market.js';
 export { cloneReadView } from './inspect/plain-clone.js';
 export {
   type DeathLogEntry,

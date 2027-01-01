@@ -2,12 +2,14 @@ import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   AnimalForm,
   BonePile,
+  FatalBlow,
   hasMissionBehaviour,
   isFrozen,
   isWildlife,
   LeftCarcass,
   Marriage,
   Owner,
+  ownerOf,
   Position,
   Rider,
   recordHumanDeath,
@@ -16,6 +18,7 @@ import {
   type SettlerNeedsView,
   StashedPerson,
   seatLootless,
+  struckEnemy,
   unitDropsLoot,
   Vehicle,
   Wedding,
@@ -33,8 +36,14 @@ import { isMinor } from '../family/households.js';
 import { releaseWidowedParentsOf, settleWidowhood } from '../family/widowhood.js';
 import { setLandscape } from '../landscape/edits.js';
 import { releaseFromHerd } from '../livestock/herd.js';
+import { takeSpoils } from '../market/spoils.js';
 import { animalRecord, firstLandscapeGfxOf, isSoldier, MEAT_LANDSCAPE_SLUG } from '../readviews/index.js';
-import { type DeathCircumstances, isStashedSoldier, recordPersonDeath } from '../statistics/casualties.js';
+import {
+  type DeathCircumstances,
+  isStashedSoldier,
+  personKind,
+  recordPersonDeath,
+} from '../statistics/casualties.js';
 import { abandonCargoRun } from '../vehicles/cargo.js';
 import { abandonHaulingCart, releaseHaulingCart, releaseTradeShip } from '../vehicles/hauling-cart.js';
 import { vacateSeat } from '../vehicles/movement.js';
@@ -76,6 +85,7 @@ export function reap(
     if (world.has(e, SettlerNeeds)) mutNeeds(world, e, ctx.tick);
     const starved = cause === DEATH_CAUSE_STARVATION;
     recordPersonDeath(world, ctx, e, sinking === undefined ? { starved } : { starved, sinking });
+    payForKill(world, ctx, e);
   }
   if (!animal && pos !== undefined && !hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.GHOST)) {
     layBonePile(world, ctx.tick, eventAt(pos.x, pos.y));
@@ -89,6 +99,16 @@ export function reap(
   releaseFromHerd(world, ctx, e);
   removeSettlerSilently(world, e);
   scatterSpilledStock(world, ctx, loot);
+}
+
+/** The spoils of an enemy struck dead, for the market of the side that struck him. A hero counts as any
+ *  soldier; a child and a monster bring none. */
+function payForKill(world: World, ctx: SystemContext, e: Entity): void {
+  const killer = world.tryGet(e, FatalBlow)?.player;
+  if (killer === undefined || !struckEnemy(world, killer, ownerOf(world, e))) return;
+  const kind = personKind(world, ctx, e);
+  if (kind === 'monster' || isMinor(world, e) || world.tryGet(e, StashedPerson)?.age !== undefined) return;
+  takeSpoils(world, ctx, killer, kind === 'civilian' ? 'civilian' : 'soldier');
 }
 
 /**

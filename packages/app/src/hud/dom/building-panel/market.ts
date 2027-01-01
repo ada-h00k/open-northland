@@ -20,6 +20,7 @@ import type {
   MarketDealKind,
   MarketModel,
   MarketRow,
+  MarketSpoilsModel,
 } from '../../details-panel/model/index.js';
 import { MARKET_CATEGORIES, stockTabLabels } from '../../good-categories.js';
 import type { BuildingPanelDeps } from './actions.js';
@@ -49,11 +50,35 @@ interface MarketLine {
   update(model: MarketModel, row: MarketRow, picked: boolean): void;
 }
 
+const FULL_RATE_PCT = 100;
+
+/** What war brought the market since it stands, with the rate of the next spoils while it is down. */
+function createSpoilsLine(): { element: HTMLElement; update(spoils: MarketSpoilsModel | null): void } {
+  const line = element('div', 'on-market-spoils', '<span></span><small></small><b></b>');
+  const [label, rate, earned] = line.children;
+  if (label === undefined || !(rate instanceof HTMLElement) || earned === undefined)
+    throw new Error('building panel: spoils of war');
+  return {
+    element: line,
+    update(spoils): void {
+      setHidden(line, spoils === null);
+      if (spoils === null) return;
+      const copy = messages().hud.buildingPanel;
+      write(label, copy.marketSpoils);
+      setHidden(rate, spoils.pct >= FULL_RATE_PCT);
+      write(rate, formatMessage(copy.marketSpoilsRate, { pct: spoils.pct }));
+      write(earned, `+${spoils.earned}`);
+      setTip(line, formatMessage(copy.marketSpoilsTooltip, { ...spoils.next }));
+    },
+  };
+}
+
 export function createMarketSection(deps: BuildingPanelDeps): MarketSection {
   const title = createSection();
   const value = element('div', 'on-market-value', '<span></span><b></b>');
   const [valueLabel, valueFigure] = [value.children[0], value.children[1]];
   if (valueLabel === undefined || valueFigure === undefined) throw new Error('building panel: trade value');
+  const spoils = createSpoilsLine();
   const orders = createMarketOrders(deps, (goodType) => pick(goodType, true));
   let open: number | undefined;
   const strip = textTabStrip();
@@ -72,7 +97,7 @@ export function createMarketSection(deps: BuildingPanelDeps): MarketSection {
   const list = element('ul', 'on-manifest on-manifest--lines on-market-list');
   const minimum = createMinimumRow(deps, () => messages().hud.buildingPanel.marketPick);
   const root = element('div', 'on-building-market');
-  root.append(title.element, value, orders.element, strip, head, list, minimum.element);
+  root.append(title.element, value, spoils.element, orders.element, strip, head, list, minimum.element);
 
   let shown: BuildingPanelModel | null = null;
   let picked: number | null = null;
@@ -98,6 +123,7 @@ export function createMarketSection(deps: BuildingPanelDeps): MarketSection {
     write(valueFigure, `${market.value}/${market.purse}`);
     setStyleVar(value, '--fill', meterFill(market.value, market.purse));
     setTip(value, formatMessage(copy.marketValueTooltip, { purse: market.purse }));
+    spoils.update(market.spoils);
     [copy.marketGood, copy.marketStock, copy.marketSell, copy.marketBuy].forEach((text, index) => {
       const cell = head.children[index];
       if (cell !== undefined) write(cell, text);

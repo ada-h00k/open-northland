@@ -15,6 +15,7 @@ import {
   Stockpile,
   setStockAmount,
   writeMarketGlut,
+  writeMarketTrade,
 } from '../../components/index.js';
 import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -23,6 +24,7 @@ import { grantDealExperience, handsUnitsOf, settleTrip } from '../progression/in
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { DEAL_UNITS, dealtGoods, marketOf, stockCapacity } from '../stores/index.js';
 import { marketBuyPrice, marketBuys, marketPricePct, marketSellPrice, marketSells } from './prices.js';
+import { purseRoom, tradeValueOf } from './purse.js';
 
 /** A good a merchant would trade now, at what price, and the glut it stands at. */
 interface Offer {
@@ -37,8 +39,6 @@ function stockedAt(world: World, house: Entity, goodType: number): number {
   return world.tryGet(house, Stockpile)?.amounts.get(goodType) ?? 0;
 }
 
-const tradeValueOf = (world: World, house: Entity): number => world.tryGet(house, MarketTrade)?.value ?? 0;
-
 /**
  * The unit the house sells next: of the goods set to sell that lie on its shelf at a price not below the
  * floor, the one selling best against its value, so several goods on offer go out by turns. The fuller
@@ -47,13 +47,13 @@ const tradeValueOf = (world: World, house: Entity): number => world.tryGet(house
  */
 function nextSale(world: World, house: Entity, market: Market): Offer | null {
   const player = ownerOf(world, house);
-  const value = tradeValueOf(world, house);
+  const room = purseRoom(world, house, market);
   let best: Offer | null = null;
   for (const good of dealtGoods(market, marketDealsOf(world, house), 'sell')) {
     const stocked = stockedAt(world, house, good.goodType);
     const glut = marketGlutOf(world, player, good.goodType);
     const price = marketSellPrice(good, glut);
-    if (stocked < DEAL_UNITS || !marketSells(market, good, glut) || value + price > market.purse) continue;
+    if (stocked < DEAL_UNITS || !marketSells(market, good, glut) || price > room) continue;
     const pct = marketPricePct(good, glut);
     if (best === null || pct > best.pct || (pct === best.pct && stocked > best.stocked))
       best = { good, glut, pct, price, stocked };
@@ -96,7 +96,7 @@ export function marketPurseFull(world: World, ctx: ContentContext, house: Entity
   const market = marketOf(world, ctx, house);
   if (market === undefined) return false;
   const player = ownerOf(world, house);
-  const room = market.purse - tradeValueOf(world, house);
+  const room = purseRoom(world, house, market);
   return dealtGoods(market, marketDealsOf(world, house), 'sell').some((good) => {
     const glut = marketGlutOf(world, player, good.goodType);
     return (
@@ -135,10 +135,9 @@ export function openMarketTalk(world: World, ctx: ContentContext, house: Entity)
   if (purchase !== null) open += Math.floor(tradeValueOf(world, house) / purchase.price);
   if (open > 0) for (const worker of assignedWorkers(world, house)) if (inDeal(world, worker)) open--;
   if (open > 0) return 'deal';
-  return market.talkValue > 0 && tradeValueOf(world, house) < market.purse ? 'gossip' : 'nothing';
+  return market.talkValue > 0 && purseRoom(world, house, market) > 0 ? 'gossip' : 'nothing';
 }
 
-/**
 /**
  * Strike `merchant`'s deals at the end of his `talk` with a customer, or `alone`: one, or two where his hands
  * would lift a pair, a talk counting as a trip ({@link settleTrip}). Our rule: the second is as good a deal as the
@@ -155,11 +154,6 @@ export function strikeMarketDeal(
   let struck = 0;
   while (struck < most && strikeOneDeal(world, ctx, merchant, held === 'talk' && struck === 0)) struck++;
   settleTrip(world, ctx, merchant, struck);
-}
-
-function earnTalkValue(world: World, house: Entity, earned: number): void {
-  if (world.has(house, MarketTrade)) world.mut(house, MarketTrade).value += earned;
-  else world.add(house, MarketTrade, { deals: [], value: earned });
 }
 
 /**
@@ -183,8 +177,8 @@ function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity, earns
     recordGoods(world, player, 'goodsTradedOut', goodType, DEAL_UNITS);
   }
   if (earnsTalk) {
-    const earned = Math.min(market.talkValue, market.purse - tradeValueOf(world, house));
-    if (earned > 0) earnTalkValue(world, house, earned);
+    const earned = Math.min(market.talkValue, purseRoom(world, house, market));
+    if (earned > 0) writeMarketTrade(world, house, { value: tradeValueOf(world, house) + earned });
   }
   const purchase = nextPurchase(world, ctx, house, market);
   const bought = purchase !== null && purchase.price <= tradeValueOf(world, house);

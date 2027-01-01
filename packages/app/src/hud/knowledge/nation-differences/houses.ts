@@ -1,7 +1,7 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
 import { isMilitaryJob } from '@open-northland/content/catalog/jobs';
 import type { GoodQuantity } from '@open-northland/data';
-import { messages } from '@open-northland/i18n';
+import { formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import type { KnowledgeBase, KnowledgeBuilding } from '@open-northland/world-view/knowledge/model';
 import { buildingHitpoints } from '../base.js';
@@ -79,6 +79,31 @@ export function towerArchers(base: KnowledgeBase): readonly NationDifference[] {
         return tower === undefined ? undefined : houseArchers(tower, tribe);
       },
       write: wholeText,
+    });
+  });
+}
+
+/** A row per market that takes spoils of war: what an enemy soldier brings the nation that raises it. */
+export function spoilsOfWar(base: KnowledgeBase): readonly NationDifference[] {
+  const { notes, rows, values } = messages().knowledge.entry.nation;
+  return base.buildings.flatMap((house) => {
+    const spoils = house.row.market?.spoils;
+    if (spoils === undefined) return [];
+    return differencesOf(base, {
+      group: 'soldiers',
+      label: rows.spoils,
+      article: 'bazaar',
+      holder: houseSubject(base, house.typeId),
+      standard: 0,
+      read: (tribe) => (nationHas(base, { kind: 'building', id: house.id }, tribe) ? spoils.soldier : 0),
+      write: (value) =>
+        value === 0 ? values.none : formatMessage(values.perSoldier, { value: wholeText(value) }),
+      note: () =>
+        formatMessage(notes.spoils, {
+          soldier: wholeText(spoils.soldier),
+          civilian: wholeText(spoils.civilian),
+          building: wholeText(spoils.building),
+        }),
     });
   });
 }

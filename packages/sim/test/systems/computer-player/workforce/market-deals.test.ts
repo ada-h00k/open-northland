@@ -84,6 +84,7 @@ function marketContent(): ContentSet {
           stock: traded.map(({ goodType }) => ({ goodType, capacity: 10, input: true })),
           market: {
             purse: 2000,
+            pursePerPerson: 0,
             buyPct: 300,
             sellFloorPct: 40,
             buyCeilingPct: 250,

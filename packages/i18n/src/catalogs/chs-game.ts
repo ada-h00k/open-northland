@@ -1387,7 +1387,12 @@ export const chsGame = {
       sharedWithYou: '已与你共享',
       market: '贸易',
       marketValue: '贸易价值',
-      marketValueTooltip: '出售和商人交谈所得。商人用它购买物资。集市最多容纳 {purse}。',
+      marketValueTooltip:
+        '出售、商人交谈和战利品所得。商人用它购买物资。集市现在最多容纳 {purse}，聚落越大容纳越多。',
+      marketSpoils: '战利品',
+      marketSpoilsRate: '比率 {pct}%',
+      marketSpoilsTooltip:
+        '自集市建成以来，击杀敌人和摧毁建筑所得。\n现在：士兵 {soldier}，居民 {civilian}，建筑 {building}。\n每次战利品都会降低下一次的比率。平静一段时间后恢复到 100%。',
       marketGood: '物资',
       marketStock: '存量',
       marketSell: '出售',

@@ -48,13 +48,18 @@ const SHOES: MarketRow = {
 const setMarketDeal = vi.fn();
 const setStorageMinimum = vi.fn();
 
-function sectionOf(control: MarketModel['control'] = true, rows: readonly MarketRow[] = [WOOD, GOLD, IRON]) {
+function sectionOf(
+  control: MarketModel['control'] = true,
+  rows: readonly MarketRow[] = [WOOD, GOLD, IRON],
+  spoils: MarketModel['spoils'] = null,
+) {
   const deps = { icons: () => {}, building: { setMarketDeal, setStorageMinimum } };
   const section = createMarketSection(deps as unknown as BuildingPanelDeps);
   const market: MarketModel = {
     building: BAZAAR,
     value: 120,
     purse: 600,
+    spoils,
     sellFloorPct: 40,
     buyCeilingPct: 250,
     rows,
@@ -140,4 +145,18 @@ it('gives no orders in a house of another seat', () => {
   const { price } = sectionOf('Zasady ustala właściciel');
   price(0, 1).click();
   expect(setMarketDeal).not.toHaveBeenCalled();
+});
+
+it('tells what war brought the market and what the next enemy is worth', () => {
+  const { element } = sectionOf(true, [WOOD], {
+    earned: 1240,
+    pct: 72,
+    next: { soldier: 43, civilian: 21, building: 129 },
+  });
+  const line = element.querySelector<HTMLElement>('.on-market-spoils');
+  expect(line?.hidden).toBe(false);
+  expect(line?.textContent).toContain('72%');
+  expect(line?.querySelector('b')?.textContent).toBe('+1240');
+  expect(line?.dataset.tip).toContain('43');
+  expect(sectionOf().element.querySelector<HTMLElement>('.on-market-spoils')?.hidden).toBe(true);
 });

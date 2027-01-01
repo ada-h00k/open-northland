@@ -1,4 +1,4 @@
-import type { Market, MarketGood } from '@open-northland/data';
+import type { Market, MarketGood, MarketSpoils } from '@open-northland/data';
 import { GLUT_PER_UNIT } from '../../components/index.js';
 
 const PERCENT = 100;
@@ -37,4 +37,25 @@ export function marketSells(market: Market, good: MarketGood, glut: number): boo
 /** Whether the merchants buy `good` at `glut`: not above the ceiling price. */
 export function marketBuys(market: Market, good: MarketGood, glut: number): boolean {
   return marketPricePct(good, glut) <= market.buyCeilingPct;
+}
+
+/** The trade value a market may hold for an owner of `people`: a larger settlement saves up more. */
+export function marketPurse(market: Market, people: number): number {
+  return market.purse + market.pursePerPerson * people;
+}
+
+/** What a war pays for: a fighter or a grown settler killed, a standing house razed. */
+export type SpoilsKind = 'soldier' | 'civilian' | 'building';
+
+/** The rate the next spoils are paid at, in whole percent of the full one, at a spoils `glut`. Our rule, the
+ *  prices' own curve: a massacre pays little more than a raid, and a raid now and then pays best. */
+export function spoilsPct(spoils: MarketSpoils, glut: number): number {
+  const depth = spoils.depth * GLUT_PER_UNIT;
+  return Math.floor((PERCENT * depth) / (depth + glut));
+}
+
+/** The trade value the next spoils of `kind` bring at a spoils `glut`. */
+export function spoilsValue(spoils: MarketSpoils, kind: SpoilsKind, glut: number): number {
+  const depth = spoils.depth * GLUT_PER_UNIT;
+  return Math.floor((spoils[kind] * depth) / (depth + glut));
 }

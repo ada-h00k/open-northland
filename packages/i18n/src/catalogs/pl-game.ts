@@ -1444,7 +1444,11 @@ export const plGame = {
       market: 'Handel',
       marketValue: 'Wartość handlu',
       marketValueTooltip:
-        'Zysk ze sprzedaży i z rozmów kupców. Za niego kupcy kupują towary. Bazar mieści najwyżej {purse}.',
+        'Zysk ze sprzedaży, z rozmów kupców i z łupów. Za niego kupcy kupują towary. Bazar mieści teraz najwyżej {purse}, tym więcej, im większa osada.',
+      marketSpoils: 'Łup z walki',
+      marketSpoilsRate: 'stawka {pct}%',
+      marketSpoilsTooltip:
+        'Za zabitych wrogów i zburzone budynki, od kiedy stoi Bazar.\nTeraz: żołnierz {soldier}, osadnik {civilian}, budynek {building}.\nKażdy łup obniża stawkę za następne. W czasie spokoju wraca do 100%.',
       marketGood: 'Towar',
       marketStock: 'Zapas',
       marketSell: 'Sprzedaż',

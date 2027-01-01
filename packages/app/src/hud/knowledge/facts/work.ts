@@ -536,6 +536,14 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'market.merchants': whole((base) => bazaarCrewOf(base, JOB_TRADER)),
   'market.carriers': whole((base) => bazaarCrewOf(base, JOB_CARRIER)),
   'market.purse': whole((base) => bazaarOf(base)?.market?.purse),
+  'market.pursePerPerson': whole((base) => bazaarOf(base)?.market?.pursePerPerson),
+  'market.spoilsSoldier': whole((base) => bazaarOf(base)?.market?.spoils?.soldier),
+  'market.spoilsCivilian': whole((base) => bazaarOf(base)?.market?.spoils?.civilian),
+  'market.spoilsBuilding': whole((base) => bazaarOf(base)?.market?.spoils?.building),
+  'market.spoilsHalf': whole((base) => {
+    const spoils = bazaarOf(base)?.market?.spoils;
+    return spoils === undefined ? undefined : spoils.depth / spoils.soldier;
+  }),
   'market.buyPct': whole((base) => bazaarOf(base)?.market?.buyPct),
   'market.floorPct': whole((base) => bazaarOf(base)?.market?.sellFloorPct),
   'market.ceilingPct': whole((base) => bazaarOf(base)?.market?.buyCeilingPct),

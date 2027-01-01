@@ -1,6 +1,6 @@
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { gearDifferences } from './gear.js';
-import { averageHouse, defenceHealth, towerArchers, weightedHouse } from './houses.js';
+import { averageHouse, defenceHealth, spoilsOfWar, towerArchers, weightedHouse } from './houses.js';
 import { type DifferenceGroup, mergeAlike, type NationDifference } from './model.js';
 import { craftTimeDifferences, recipeDifferences } from './recipes.js';
 import { traitDifferences } from './traits.js';
@@ -53,6 +53,7 @@ export function nationDifferences(base: KnowledgeBase): readonly NationDifferenc
         defenceHealth(base),
       ].filter((row) => row !== null),
       ...towerArchers(base),
+      ...spoilsOfWar(base),
       ...gearDifferences(base),
     ]),
     ...recipeDifferences(base),

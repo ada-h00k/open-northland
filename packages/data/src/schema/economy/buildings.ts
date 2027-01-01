@@ -62,14 +62,30 @@ export const MarketGood = z.strictObject({
 export type MarketGood = z.infer<typeof MarketGood>;
 
 /**
+ * What a market earns from its owner's war (`logicmarketspoils`): trade value for each enemy person killed and
+ * each enemy house razed, at a rate that falls with the spoils taken lately and recovers as the prices do.
+ */
+export const MarketSpoils = z.strictObject({
+  /** Trade value of a soldier, of a grown settler in any other trade and of a standing house at the full rate. */
+  soldier: z.number().int().nonnegative(),
+  civilian: z.number().int().nonnegative(),
+  building: z.number().int().nonnegative(),
+  /** The spoils, counted at the full rate, that halve the rate. */
+  depth: z.number().int().positive(),
+});
+export type MarketSpoils = z.infer<typeof MarketSpoils>;
+
+/**
  * A house whose merchants sell the owner's goods for trade value, gossip with his people for a little more
  * of it, and buy other goods for it (`logicmarket`).
  * Our own mechanic, none of the original's; every number is the pack's. Percentages are of a good's value
  * at rest.
  */
 export const Market = z.strictObject({
-  /** Trade value the house may hold; its merchants stop selling at this mark. */
+  /** Trade value the house may hold whatever the settlement's size; its merchants stop selling at the whole
+   *  limit, `purse` and {@link pursePerPerson} for each of the owner's people. */
   purse: z.number().int().positive(),
+  pursePerPerson: z.number().int().nonnegative(),
   /** What a bought unit costs of its price, over 100: the merchants' cut, which no round trip earns back. */
   buyPct: z.number().int().min(100),
   /** The lowest price the merchants still sell at. */
@@ -80,6 +96,8 @@ export const Market = z.strictObject({
   recoverySeconds: z.number().int().positive(),
   /** Trade value every talk with a settler earns the house, whether it sells a unit or not. */
   talkValue: z.number().int().nonnegative(),
+  /** Absent for a market no war pays. */
+  spoils: MarketSpoils.optional(),
   goods: z.array(MarketGood).min(1),
 });
 export type Market = z.infer<typeof Market>;

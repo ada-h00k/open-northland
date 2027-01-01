@@ -144,7 +144,7 @@ export const NATIONS: ArticleGroup = {
           ],
         },
         {
-          p: 'Il Bazar contiene al massimo {{market.purse}} di valore di scambio. Poi la vendita si ferma finché i mercanti non comprano qualcosa.',
+          p: 'Il Bazar contiene {{market.purse}} di valore di scambio, più {{market.pursePerPerson}} per ogni tuo abitante. Quando è pieno, la vendita si ferma finché i mercanti non comprano qualcosa.',
         },
         { h: 'Prezzi' },
         { data: 'market' },
@@ -153,6 +153,18 @@ export const NATIONS: ArticleGroup = {
             'Un acquisto costa il {{market.buyPct}}% del prezzo di vendita, quindi rivendendo non guadagni nulla.',
             'Ogni pezzo venduto abbassa il prezzo della merce, ogni pezzo comprato lo alza. Quando smetti di commerciarla, il prezzo torna normale: dopo {{market.recovery}} resta circa un terzo della differenza.',
             'I mercanti non vendono sotto il {{market.floorPct}}% del prezzo normale e non comprano sopra il {{market.ceilingPct}}%. Aspettano che il prezzo migliori.',
+          ],
+        },
+        { h: 'Bottino di guerra' },
+        {
+          p: 'Il Bazar guadagna anche dalla guerra. I nemici uccisi e gli edifici distrutti danno subito valore di scambio, ovunque combatta il tuo esercito.',
+        },
+        {
+          list: [
+            'Un soldato o un eroe: {{market.spoilsSoldier}}. Un colono adulto: {{market.spoilsCivilian}}. Un edificio: {{market.spoilsBuilding}}. Bambini, mostri, palizzate e cantieri non finiti non danno nulla.',
+            'Ogni bottino abbassa la resa del successivo. {{market.spoilsHalf}} soldati uccisi insieme la dimezzano. Dopo {{market.recovery}} di calma resta circa un terzo di questo calo.',
+            'Più attacchi piccoli, con pause, rendono più di una sola enorme battaglia.',
+            'Il bottino va solo a un Bazar finito, e ciò che non ci sta va perso. Costruiscilo prima della guerra e spendi via via il valore di scambio.',
           ],
         },
         { h: 'Come guadagnare di più' },

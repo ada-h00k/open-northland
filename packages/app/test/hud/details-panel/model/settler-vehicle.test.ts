@@ -54,6 +54,7 @@ it('offers a trader a vehicle until he is posted at a market', () => {
   if (house === undefined) throw new Error('no building in the sandbox content');
   const market = {
     purse: 100,
+    pursePerPerson: 0,
     buyPct: 125,
     sellFloorPct: 40,
     buyCeilingPct: 250,

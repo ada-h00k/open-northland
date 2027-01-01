@@ -1551,7 +1551,11 @@ export const deGame = {
       market: 'Handel',
       marketValue: 'Handelswert',
       marketValueTooltip:
-        'Erlös aus Verkäufen und Gesprächen der Händler. Dafür kaufen die Händler Waren ein. Der Basar fasst höchstens {purse}.',
+        'Erlös aus Verkäufen, Gesprächen der Händler und Kriegsbeute. Dafür kaufen die Händler Waren ein. Der Basar fasst jetzt höchstens {purse}, in einer größeren Siedlung mehr.',
+      marketSpoils: 'Kriegsbeute',
+      marketSpoilsRate: 'Satz {pct} %',
+      marketSpoilsTooltip:
+        'Für getötete Feinde und zerstörte Gebäude, seit der Basar steht.\nJetzt: Soldat {soldier}, Siedler {civilian}, Gebäude {building}.\nJede Beute senkt den Satz der nächsten. In ruhigen Zeiten steigt er wieder auf 100 %.',
       marketGood: 'Ware',
       marketStock: 'Vorrat',
       marketSell: 'Verkauf',

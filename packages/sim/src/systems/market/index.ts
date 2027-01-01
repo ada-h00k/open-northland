@@ -6,5 +6,17 @@ export {
   strikeMarketDeal,
 } from './deals.js';
 export { setMarketDeal } from './orders.js';
-export { marketBuyPrice, marketBuys, marketPricePct, marketSellPrice, marketSells } from './prices.js';
+export {
+  marketBuyPrice,
+  marketBuys,
+  marketPricePct,
+  marketPurse,
+  marketSellPrice,
+  marketSells,
+  type SpoilsKind,
+  spoilsPct,
+  spoilsValue,
+} from './prices.js';
+export { purseRoom } from './purse.js';
 export { marketRecoverySystem } from './recovery.js';
+export { takeSpoils } from './spoils.js';

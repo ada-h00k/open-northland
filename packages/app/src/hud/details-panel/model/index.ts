@@ -45,6 +45,7 @@ export {
   type MarketDealKind,
   type MarketModel,
   type MarketRow,
+  type MarketSpoilsModel,
   ownedBuildingsOfType,
   type PersonLook,
   type ProductionModel,

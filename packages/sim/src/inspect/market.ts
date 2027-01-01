@@ -3,14 +3,15 @@ import { isPlainRecord } from '../core/plain-value.js';
 import type { EntitySnapshot, WorldSnapshot } from './snapshot.js';
 import { entitiesWith } from './snapshot-indexes.js';
 
-/** A market house's orders and the trade value it holds. */
+/** A market house's orders, the trade value it holds and what its owner's spoils ever brought it. */
 export interface MarketTradeView {
   readonly value: number;
+  readonly spoils: number;
   readonly deals: ReadonlyMap<number, MarketDeal>;
 }
 
-const NO_TRADE: MarketTradeView = { value: 0, deals: new Map() };
-const NO_GLUTS: ReadonlyMap<number, number> = new Map();
+const NO_TRADE: MarketTradeView = { value: 0, spoils: 0, deals: new Map() };
+const NO_GLUTS: MarketGlutsView = { goods: new Map(), spoils: 0 };
 
 /** Decode a house's `MarketTrade`; one without orders yet holds nothing and trades nothing. */
 export function marketTradeView(house: EntitySnapshot): MarketTradeView {
@@ -21,22 +22,32 @@ export function marketTradeView(house: EntitySnapshot): MarketTradeView {
     if (!isPlainRecord(entry) || typeof entry.goodType !== 'number') continue;
     if (entry.deal === 'sell' || entry.deal === 'buy') deals.set(entry.goodType, entry.deal);
   }
-  return { value: typeof raw.value === 'number' ? raw.value : 0, deals };
+  return {
+    value: typeof raw.value === 'number' ? raw.value : 0,
+    spoils: typeof raw.spoils === 'number' ? raw.spoils : 0,
+    deals,
+  };
 }
 
-/** Decode how far `player`'s trade has moved each good's market, good type -> glut; a good at rest is
- *  absent. The snapshot carries the map as `[good, glut]` pairs. */
-export function marketGlutsView(snapshot: WorldSnapshot, player: number): ReadonlyMap<number, number> {
+/** How far one player has moved his market: good type -> glut, a good at rest absent, and the glut of his
+ *  spoils of war. */
+export interface MarketGlutsView {
+  readonly goods: ReadonlyMap<number, number>;
+  readonly spoils: number;
+}
+
+/** Decode `player`'s gluts. The snapshot carries the map as `[good, glut]` pairs. */
+export function marketGlutsView(snapshot: WorldSnapshot, player: number): MarketGlutsView {
   for (const entity of entitiesWith(snapshot, 'MarketGluts')) {
     const raw = entity.components.MarketGluts;
     if (!isPlainRecord(raw) || raw.player !== player || !Array.isArray(raw.gluts)) continue;
-    const gluts = new Map<number, number>();
+    const goods = new Map<number, number>();
     for (const pair of raw.gluts) {
       if (!Array.isArray(pair)) continue;
       const [good, glut] = pair;
-      if (typeof good === 'number' && typeof glut === 'number') gluts.set(good, glut);
+      if (typeof good === 'number' && typeof glut === 'number') goods.set(good, glut);
     }
-    return gluts;
+    return { goods, spoils: typeof raw.spoils === 'number' ? raw.spoils : 0 };
   }
   return NO_GLUTS;
 }

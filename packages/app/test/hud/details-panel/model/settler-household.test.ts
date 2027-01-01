@@ -16,6 +16,7 @@ it('offers a trader a workplace only once his seat has a market', () => {
     workers: [{ jobType: JOB_TRADER, count: 3 }],
     market: {
       purse: 100,
+      pursePerPerson: 0,
       buyPct: 125,
       sellFloorPct: 40,
       buyCeilingPct: 250,
