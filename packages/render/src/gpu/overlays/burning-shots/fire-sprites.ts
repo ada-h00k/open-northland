@@ -1,12 +1,13 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import { drawRenderGroup } from '../../pixi-app/inherited-group-uniforms.js';
+import { SelectionSprite } from '../../selection/sprite-effect.js';
 import { worldBatched } from '../../world-batch/batcher.js';
 
 /** What burns. With its id it names the sprites it keeps from frame to frame. */
 export type FireSource = 'arrow' | 'stone' | 'groundFire' | 'burst' | 'mark' | 'body';
 
 interface SpriteGroup {
-  readonly sprites: Sprite[];
+  readonly sprites: SelectionSprite[];
   used: number;
   shown: number;
 }
@@ -59,11 +60,11 @@ export class FireSprites {
     this.group = this.groups.burning.get(id);
   }
 
-  next(): Sprite {
+  next(): SelectionSprite {
     const group = this.group ?? this.open();
     let sprite = group.sprites[group.used];
     if (sprite === undefined) {
-      sprite = worldBatched(new Sprite());
+      sprite = worldBatched(new SelectionSprite());
       sprite.anchor.set(this.anchorX, this.anchorY);
       this.parent.addChild(sprite);
       group.sprites.push(sprite);

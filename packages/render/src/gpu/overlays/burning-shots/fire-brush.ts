@@ -28,6 +28,13 @@ const MAX_LIGHTS = 40;
 /** Arrows are drawn first and stop here, so the fires and fireballs after them keep a share. */
 const MAX_ARROW_LIGHTS = 28;
 
+/** How a sprite of a fire's own art stands: the point of its height set on its place, and the share of its
+ *  daylight colours it keeps at night. */
+export interface SheetStand {
+  readonly footY: number;
+  readonly nightLit: number;
+}
+
 /**
  * Paints one frame's fire: flames and smoke at a point (world px) and a depth in the depth-sorted sprite
  * layer, embers, sparks and arrow heads, dots of a few pixels, over every sprite in {@link embers}, and the
@@ -117,6 +124,30 @@ export class FireBrush {
     puff.alpha = alpha;
     puff.tint = tint;
     puff.zIndex = depth;
+  }
+
+  /** One sprite of a fire's own art; `lean` slants it about its foot, radians, to the left when positive. */
+  sheetSprite(
+    texture: Texture,
+    { footY, nightLit }: SheetStand,
+    x: number,
+    y: number,
+    depth: number,
+    scaleX: number,
+    scaleY: number,
+    alpha: number,
+    lean = 0,
+  ): void {
+    if (alpha <= 0) return;
+    const sprite = this.flames.next();
+    sprite.texture = texture;
+    sprite.anchor.set(0.5, footY);
+    sprite.position.set(x, y);
+    sprite.scale.set(scaleX, scaleY);
+    sprite.skew.set(lean, 0);
+    sprite.nightLit = nightLit;
+    sprite.alpha = alpha;
+    sprite.zIndex = depth;
   }
 
   dot(x: number, y: number, size: number, alpha: number, tint: number): void {

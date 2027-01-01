@@ -34,6 +34,7 @@ export {
   type CraftPerformance,
   type PersonJobOf,
   type PlayedJobOf,
+  readAblazeHeat,
   readActingAtomic,
   readAtomicClipTicks,
   readAtomicDuration,

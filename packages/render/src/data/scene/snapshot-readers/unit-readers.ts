@@ -7,6 +7,7 @@ import {
   PLACED_SCALE_FULL_PCT,
 } from '@open-northland/data';
 import { ONE, components as simComponents } from '@open-northland/sim';
+import { burnHeat } from '../../effects/burning-bodies.js';
 import { readNumField, readNumFieldOrNull } from '../../snapshot/index.js';
 import type { SpriteState } from '../draw-item.js';
 
@@ -109,6 +110,18 @@ export function readFrost(
 export function readRagePhase(components: Readonly<Record<string, unknown>>): 'raging' | 'spent' | null {
   const phase = (components.Rage as { phase?: unknown } | undefined)?.phase;
   return phase === 'raging' || phase === 'spent' ? phase : null;
+}
+
+/** How hot the fire on a body is (`Ablaze`), 0..1, or `null`. */
+export function readAblazeHeat(components: Readonly<Record<string, unknown>>): number | null {
+  const fire = components.Ablaze as
+    | { strength?: unknown; pending?: unknown; perSecond?: unknown }
+    | undefined;
+  return typeof fire?.strength === 'number' &&
+    typeof fire.pending === 'number' &&
+    typeof fire.perSecond === 'number'
+    ? burnHeat(fire.strength, fire.pending, fire.perSecond)
+    : null;
 }
 
 /** How strong the poison in a body is (`Poison.strength`), or `null`. */

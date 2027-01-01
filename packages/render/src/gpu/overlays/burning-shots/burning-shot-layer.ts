@@ -2,6 +2,7 @@ import type { SimEvent } from '@open-northland/sim';
 import type { Container } from 'pixi.js';
 import type { LightSiteList } from '../../../data/lighting/light-sites.js';
 import type { DamageEffectTextures } from '../../building-damage/effect-textures.js';
+import { BodyFireArt } from './body-fire-art.js';
 import { BurningBodies } from './burning-bodies.js';
 import { FireBrush } from './fire-brush.js';
 import { FlyingFire } from './flying-fire.js';
@@ -24,11 +25,12 @@ export class BurningShotLayer {
     spriteLayer: Container,
     /** The shared smoke and fire art, asked for only once something burns; without it nothing draws. */
     art: (() => DamageEffectTextures) | undefined,
+    bodyArt: BodyFireArt = new BodyFireArt(),
   ) {
     this.brush = new FireBrush(spriteLayer, art);
     this.flying = new FlyingFire(this.brush);
     this.landed = new LandedFire(this.brush);
-    this.bodies = new BurningBodies(this.brush);
+    this.bodies = new BurningBodies(this.brush, bodyArt);
   }
 
   /** The layer of the embers, sparks and arrow heads, for the painter's order over the sprites. */
@@ -46,12 +48,10 @@ export class BurningShotLayer {
     this.landed.retireSpent(frame.renderTime);
     this.flying.sync(frame);
     const { snapshot } = frame;
-    const burns = this.flying.burns() || this.landed.burns(snapshot) || this.bodies.burns(snapshot);
-    if (burns && this.brush.ready()) {
-      this.flying.draw(frame);
-      this.bodies.draw(frame);
-      this.landed.draw(frame);
-    }
+    const shots = (this.flying.burns() || this.landed.burns(snapshot)) && this.brush.ready();
+    if (shots) this.flying.draw(frame);
+    this.bodies.draw(frame);
+    if (shots) this.landed.draw(frame);
     this.brush.end();
   }
 

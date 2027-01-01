@@ -1,7 +1,13 @@
+import { ANIMAL_TRIBE_CATTLE, ANIMAL_TRIBE_STAGS } from '@open-northland/content/catalog/animal-tribes';
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { cellAnchorNode, components, type Entity, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
-import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
+import {
+  ARMED,
+  type SandboxPerson,
+  spawnAnimalHerdDirect,
+  spawnSettlerAtNode,
+} from '@open-northland/world/game/sandbox/index';
 import { carry, toughen, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
@@ -9,10 +15,19 @@ const { Ablaze, Health, Stance, WOUND_STEP_PER_MILLE } = components;
 const FIRE_AMULET = 'amulet_fire';
 const STRENGTH_AMULET = 'amulet_strength';
 const VIEW = { focus: { x: 20, y: 9 }, zoom: 0.85 };
-const BODIES_VIEW = { focus: { x: 17, y: 38 }, zoom: 1.6 };
+const BODIES_VIEW = { focus: { x: 17, y: 39 }, zoom: 1.6 };
 const RUN_TICKS = 120;
 /** The ladder: one body per mark of a fire's strength, none first, on a pool the fire cannot empty. */
 const LADDER = { x: 12, y: 38, step: 2, strengths: [0, 1, 2, 3, 4, 5] } as const;
+/** Beasts alight beside the ladder, whose fire spreads along their longer bodies. */
+const BEASTS = {
+  y: 42,
+  strength: 4,
+  herds: [
+    { tribe: ANIMAL_TRIBE_CATTLE, x: 14 },
+    { tribe: ANIMAL_TRIBE_STAGS, x: 19 },
+  ],
+} as const;
 const ENDURANCE = 1_000_000;
 /** Long enough for the ladder's fire to outlast any look at it. */
 const LADDER_SECONDS = 3600;
@@ -41,6 +56,13 @@ interface Cast {
 }
 const casts = new WeakMap<Simulation, Cast>();
 
+/** Set `body` on a fire that takes exactly `strength` marks a second for the whole of the ladder's time. */
+function setLastingFire(sim: Simulation, body: Entity, strength: number): void {
+  toughen(sim, body, ENDURANCE);
+  const perSecond = (strength * ENDURANCE * WOUND_STEP_PER_MILLE) / PER_MILLE;
+  systems.setAblaze(sim.world, body, perSecond * LADDER_SECONDS, LADDER_SECONDS, null, null);
+}
+
 function build(sim: Simulation): void {
   const struck: Entity[] = [];
   const fighter = (skirmish: Skirmish, x: number, row: number, player: number, amulet: string): Entity => {
@@ -59,12 +81,12 @@ function build(sim: Simulation): void {
   const ladder = LADDER.strengths.map((strength, i) => {
     const at = cellAnchorNode(LADDER.x + i * LADDER.step, LADDER.y);
     const body = spawnSettlerAtNode(sim, ARMED.shortSword, at, HUMAN_PLAYER);
-    toughen(sim, body, ENDURANCE);
-    // The fire that takes exactly `strength` marks a second for the whole of the ladder's time.
-    const perSecond = (strength * ENDURANCE * WOUND_STEP_PER_MILLE) / PER_MILLE;
-    systems.setAblaze(sim.world, body, perSecond * LADDER_SECONDS, LADDER_SECONDS, null, null);
+    setLastingFire(sim, body, strength);
     return body;
   });
+  for (const { tribe, x } of BEASTS.herds)
+    for (const beast of spawnAnimalHerdDirect(sim, tribe, x, BEASTS.y, { count: 1 }))
+      setLastingFire(sim, beast, BEASTS.strength);
   casts.set(sim, { struck, ladder });
 }
 

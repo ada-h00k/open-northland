@@ -1,13 +1,27 @@
+export {
+  BODY_FIRE_COLUMNS,
+  BODY_FIRE_FEET,
+  BODY_FIRE_FRAME_H,
+  BODY_FIRE_FRAME_W,
+  BODY_FIRE_H,
+  BODY_FIRE_MAN,
+  BODY_FIRE_ROWS,
+  BODY_FIRE_TEXELS,
+  BODY_GLOW_CELL,
+  BODY_SMOKE_CELL,
+  bakeBodyFires,
+  bodyFireCell,
+} from './body-fire.js';
 export { BONES_LIFETIME_TICKS, boneAlpha, bonePileOf, collectBonePiles } from './bones.js';
 export {
-  BODY_FLAMES,
+  type BlazePose,
   type BodyBlaze,
-  type BodyFlamePose,
   blazeFlare,
-  bodyFlame,
-  CROWD_BODY_FLAMES,
+  bodyFireFrame,
   caughtBlaze,
   easeBlaze,
+  followBody,
+  poseBlaze,
 } from './burning-bodies.js';
 export {
   ARROW_GROUND_FLAME_TICKS,

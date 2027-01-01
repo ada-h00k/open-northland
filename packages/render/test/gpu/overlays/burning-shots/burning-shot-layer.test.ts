@@ -6,6 +6,7 @@ import { LightSiteList } from '../../../../src/data/lighting/light-sites.js';
 import { ONE } from '../../../../src/data/projection/index.js';
 import { VIEW_DETAILS } from '../../../../src/data/view-detail.js';
 import type { DamageEffectTextures } from '../../../../src/gpu/building-damage/effect-textures.js';
+import type { BodyFireArt } from '../../../../src/gpu/overlays/burning-shots/body-fire-art.js';
 import { BurningShotLayer } from '../../../../src/gpu/overlays/burning-shots/burning-shot-layer.js';
 import type { BurningShotFrame } from '../../../../src/gpu/overlays/burning-shots/frame.js';
 import { drawnGeometry, snapshotOf } from '../../../support/fixtures.js';
@@ -19,6 +20,11 @@ const HOUSE_DEPTH = 5000;
 const TICK = 10;
 const FEET = { x: 300, y: 200 };
 const art = { flames: [Texture.EMPTY], smoke: [Texture.EMPTY] } as unknown as DamageEffectTextures;
+const bodyArt = {
+  ready: () => true,
+  cell: () => Texture.EMPTY,
+  destroy: () => {},
+} as unknown as BodyFireArt;
 
 const shot = (id: number, fields: Record<string, unknown> = {}) => ({
   id,
@@ -49,7 +55,7 @@ const landing = {
 
 function fire() {
   const parent = new Container();
-  const layer = new BurningShotLayer(parent, () => art);
+  const layer = new BurningShotLayer(parent, () => art, bodyArt);
   const draw = (entities: Parameters<typeof snapshotOf>[0], over: Partial<BurningShotFrame> = {}) => {
     layer.draw({
       snapshot: snapshotOf(entities, TICK),

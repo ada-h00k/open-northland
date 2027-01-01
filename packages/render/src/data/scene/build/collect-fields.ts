@@ -14,6 +14,7 @@ import {
   assignStaticFields,
   copyStaticFields,
   type PlayedJobOf,
+  readAblazeHeat,
   readAtomicClipTicks,
   readAtomicDuration,
   readAtomicElapsed,
@@ -92,6 +93,8 @@ export function assignSettlerFields(
   }
   const rage = readRagePhase(components);
   if (rage !== null) item.rage = rage;
+  const ablaze = readAblazeHeat(components);
+  if (ablaze !== null) item.ablaze = ablaze;
   const poison = readPoisonStrength(components);
   if (poison !== null) item.poison = poison;
   if (venomGoods !== undefined && readCarriesLiveGood(components, venomGoods)) item.venom = true;
