@@ -79,7 +79,7 @@ function differencesBlock(context: KnowledgeContext, { name, typeId }: Knowledge
     columns: TABLE_COLUMNS,
     cells: (row: NationDifference) => [
       plainCell(viking === undefined ? row.standard : row.values.get(VIKING)),
-      valueCell(row, typeId),
+      valueCell(context, row, typeId),
     ],
     note: (row: NationDifference) => row.notes.get(typeId),
     folded: (row: NationDifference) => targetsFold(row, typeId),

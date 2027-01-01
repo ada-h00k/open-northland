@@ -19,6 +19,8 @@ export interface DifferenceValue {
   readonly even?: true;
   /** What else the nation does otherwise in the same act, told under the value. */
   readonly extra?: string;
+  /** The good type the value counts, shown as its icon after the text. */
+  readonly unit?: number;
 }
 
 /** A trade, good or house a rule is about; null for one without a page. */
@@ -62,6 +64,8 @@ export interface NationRule {
   /** The rule without any nation's trait; absent, what {@link usualAmount} takes for it. */
   readonly standard?: number;
   readonly extra?: (tribe: number) => string | undefined;
+  /** The good type the amounts count. */
+  readonly unit?: number;
   readonly note?: (tribe: number, amount: number) => string | undefined;
   readonly gloss?: string;
   /** The nations differ in what the amounts leave out, so the row stands even where those are all alike. */
@@ -111,7 +115,7 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
   const standard = rule.standard ?? usualAmount(amounts, better);
   if (standard === undefined) return [];
   if (rule.stands !== true && amounts.every(([, amount]) => amount === standard)) return [];
-  const { extra, note, relative } = rule;
+  const { extra, note, relative, unit } = rule;
   const changeOf = (amount: number): Pick<DifferenceValue, 'change' | 'even'> => {
     if (relative === undefined || amount === standard || standard === 0) return {};
     const change = relative === 'time' ? changeText(standard, amount) : changeText(amount, standard);
@@ -122,6 +126,7 @@ export function differencesOf(base: KnowledgeBase, rule: NationRule): readonly N
     text: rule.write(amount),
     ...changeOf(amount),
     ...(more === undefined ? {} : { extra: more }),
+    ...(unit === undefined ? {} : { unit }),
   });
   return [
     {
@@ -153,6 +158,7 @@ const keyOf = (row: NationDifference): string =>
     row.better,
     row.gloss,
     row.standard.text,
+    row.standard.unit,
     [...row.values].map(([tribe, value]) => [tribe, value.text, value.extra]),
     [...row.notes],
     row.folded.map(keyOf),

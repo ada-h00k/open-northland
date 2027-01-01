@@ -1,5 +1,4 @@
 import { BuildingFootprint, type GoodQuantity } from '@open-northland/data';
-import { messages } from '@open-northland/i18n';
 import { describe, expect, it } from 'vitest';
 import {
   FRANK,
@@ -161,7 +160,5 @@ describe('the houses that differ by nation', () => {
     const levels = towerArchers(base);
     // The second level, which the Vikings alone have here, sets nobody apart from them.
     expect(levels.map((row) => amounts(row))).toEqual([[ARCHERS.vikingLower, ARCHERS.frankSingle]]);
-    expect(levels[0]?.values.get(FRANK)?.extra).toBe(messages().knowledge.entry.nation.values.oneTower);
-    expect(levels[0]?.values.get(VIKING)?.extra).toBeUndefined();
   });
 });

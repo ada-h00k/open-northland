@@ -64,8 +64,8 @@ function uniqueRows(context: KnowledgeContext, columns: number): readonly HTMLEl
 }
 
 /** A nation's value with what its own page notes under the row as the tip. */
-function notedCell(row: NationDifference, tribe: number): HTMLElement {
-  const cell = valueCell(row, tribe);
+function notedCell(context: KnowledgeContext, row: NationDifference, tribe: number): HTMLElement {
+  const cell = valueCell(context, row, tribe);
   setTip(cell, row.notes.get(tribe) ?? '');
   return cell;
 }
@@ -78,7 +78,7 @@ export function nationsBlock(context: KnowledgeContext): HTMLElement {
   const table = {
     columns,
     compact: true,
-    cells: (row: NationDifference) => base.tribes.map(({ typeId }) => notedCell(row, typeId)),
+    cells: (row: NationDifference) => base.tribes.map(({ typeId }) => notedCell(context, row, typeId)),
   };
   const rows = nationDifferences(base);
   const body = DIFFERENCE_GROUPS.flatMap((group) => {

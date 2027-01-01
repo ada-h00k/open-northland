@@ -46,6 +46,7 @@ describe('the nations of the content', () => {
     const of = (tribe: number) =>
       rows.filter((row) => verdictOf(row, tribe) !== 'same').map((row) => numbersOf(row, tribe));
     const { CIVILIAN_VISION_NODES, COIN_DRILL_LIMIT } = systems;
+    const { hunger, sleep } = messages().hud;
     const slowCouple = `childTime: ${systems.makeLoveDuration(nationContent(), VIKING)} > ${SLOW_COUPLE_TICKS} worse`;
     expect({
       viking: of(VIKING),
@@ -67,7 +68,8 @@ describe('the nations of the content', () => {
         'huntYield: 100 > 150 better',
         'slaughterYield: 16 100 > 60 worse',
         slowCouple,
-        'fightFatigue: 0 > 5.4 worse',
+        `fightFatigue: ${hunger} 1.08 > 5.4 worse`,
+        `fightFatigue: ${sleep} 0 > 5.4 worse`,
       ],
       byzantine: [
         'experience: fight 100 > 50 worse',

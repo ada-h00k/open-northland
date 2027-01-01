@@ -154,6 +154,15 @@
 .on-hud .kn-nation-mark--worse {
   background: var(--nation-minus);
 }
+.on-hud .kn-nation-unit {
+  display: inline-flex;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.on-hud .kn-nations .kn-nation-unit .kn-link {
+  margin: 0;
+  gap: 0;
+}
 .on-hud .kn-nation-targets {
   display: grid;
   grid-template-columns: minmax(min-content, max-content) max-content;

@@ -459,7 +459,7 @@ export const deKnowledge = {
           lead: 'Ägypten ist eine uralte Zivilisation, bekannt für monumentale Bauten und eine hoch entwickelte Medizin. Die Ägypter bauen ihre Siedlung schnell aus und verwenden im Krieg Gift und Heilbalsam, die kein anderes Volk hat.',
           lines: [
             'Pyramiden und Tempel verschlangen riesige Mengen Stein, darum baut der ägyptische Abbauer Stein schneller ab, ebenso Eisen und Gold. Er wird auch nicht langsamer, wenn er sie trägt.',
-            'Der Bauarbeiter arbeitet schneller als bei anderen Völkern, und Träger und alle, die Baumaterial bringen, nehmen mehr Waren auf einmal. Neue Gebäude stehen schnell, und nach einem Angriff ist die Siedlung leichter wieder aufgebaut.',
+            'Der Bauarbeiter arbeitet schneller als bei anderen Völkern. Neue Gebäude stehen schnell, und nach einem Angriff ist die Siedlung leichter wieder aufgebaut.',
             'Nur die Ägypter haben die [[building:work_druid_02|Alchemistenhütte 3]], in der mehr Druiden arbeiten können als auf den niedrigeren Stufen.',
             'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
             'Gewöhnliche Häuser baute man in Ägypten aus getrockneten Ziegeln, nicht aus Stein, darum halten ägyptische Gebäude und Türme etwas weniger aus als bei den meisten Völkern. Lass einen Teil des Heeres zur Verteidigung der Siedlung zurück.',
@@ -559,7 +559,7 @@ export const deKnowledge = {
         deckArchers: 'Bogenschützen, die vom Deck schießen',
         shotDamage: 'Schaden des Geschosses',
         burningShots: 'Brennende Geschosse',
-        buildCost: 'Baukosten ({good})',
+        buildCost: 'Baukosten',
       },
       aspects: {
         workshops: 'Werkstätten',
@@ -571,7 +571,7 @@ export const deKnowledge = {
         none: 'entfällt',
         oneSpecies: 'eine',
         severalSpecies: 'mehrere',
-        oneTower: 'ein Turm ohne Ausbaustufen',
+        pieces: '{amount} Stück',
         anyGround: 'jeder',
         grass: 'nur Gras',
         points: '{points} Punkte',
@@ -585,14 +585,13 @@ export const deKnowledge = {
         workshops:
           'Sie lernen schneller: So viel haben sie nach der Arbeit, die anderen 100% bringt. Berufe und Waren werden im üblichen Tempo freigeschaltet.',
         huntYield: 'Abgerundet.',
-        rawCost: 'In Rohstoffen: Ein Ziegel zählt als der Lehm und das Holz, aus denen er entsteht.',
         practice: 'Ein Kurs in jedem Beruf, etwa {seconds} s. Er wirkt dauerhaft.',
         mixedHerd: 'Chancen der weiteren Arten: {chances}. Tierlimit der Viehzüchterei: {limit}.',
         arrowBlock: 'Von vorn und von der Seite. Ein Schild zählt getrennt.',
         noShield: 'Kämpft ohne Schild.',
         marchPace: 'In Schuhen, ohne Last: {own} statt {usual} pro Schritt.',
         drillLimit: 'Volle Erfahrung sind {full} Punkte.',
-        fightDrain: 'Gilt nicht für Schüsse des Jägers.',
+        fightDrain: 'Zusätzlich zum Verlust über die Zeit. Gilt nicht für Schüsse des Jägers.',
       },
     },
     wonder: {

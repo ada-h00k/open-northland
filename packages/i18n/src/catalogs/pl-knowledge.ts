@@ -531,7 +531,7 @@ export const plKnowledge = {
         deckArchers: 'Łucznicy strzelający z pokładu',
         shotDamage: 'Obrażenia pocisku',
         burningShots: 'Płonące pociski',
-        buildCost: 'Koszt budowy ({good})',
+        buildCost: 'Koszt budowy',
       },
       aspects: {
         workshops: 'Warsztaty',
@@ -543,7 +543,7 @@ export const plKnowledge = {
         none: 'brak',
         oneSpecies: 'jeden',
         severalSpecies: 'kilka',
-        oneTower: 'jedna wieża, bez poziomów',
+        pieces: '{amount} szt.',
         anyGround: 'każdy',
         grass: 'tylko trawa',
         points: '{points} pkt',
@@ -557,14 +557,13 @@ export const plKnowledge = {
         workshops:
           'Uczą się szybciej: mają tyle po pracy, która innym daje 100%. Zawody i towary odblokowują się w zwykłym tempie.',
         huntYield: 'Zaokrąglane w dół.',
-        rawCost: 'W surowcach: Cegła liczy się jako Glina i Drewno, z których powstaje.',
         practice: 'Jeden kurs w każdym zawodzie, około {seconds} s. Działa na stałe.',
         mixedHerd: 'Szanse kolejnych gatunków: {chances}. Limit zwierząt na Fermie: {limit}.',
         arrowBlock: 'Z przodu i z boków. Tarcza liczy się osobno.',
         noShield: 'Walczy bez tarczy.',
         marchPace: 'W butach, bez obciążenia: {own} zamiast {usual} na krok.',
         drillLimit: 'Pełne doświadczenie to {full} pkt.',
-        fightDrain: 'Nie dotyczy strzałów Myśliwego.',
+        fightDrain: 'Ponad spadek z upływu czasu. Nie dotyczy strzałów Myśliwego.',
       },
     },
     wonder: {

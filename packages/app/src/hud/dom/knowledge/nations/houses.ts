@@ -16,7 +16,7 @@ import {
   raisedTowers,
   verdictOf,
 } from '../../../knowledge/nation-differences/index.js';
-import { buildingLink, type Child, fold, foot, goodIconLink, node, section } from '../entries/parts.js';
+import { buildingLink, type Child, fold, goodIconLink, node, section } from '../entries/parts.js';
 import { groupRow, plainCell, subjectLink, tableOf, valueCell } from './table.js';
 
 /** A bill in one cell: each good's count beside its picture. */
@@ -68,10 +68,10 @@ export function houseFold(
     title.scope = 'row';
     const cells =
       nation === undefined
-        ? base.tribes.map(({ typeId }) => billed(valueCell(row, typeId, false), row, typeId))
+        ? base.tribes.map(({ typeId }) => billed(valueCell(context, row, typeId, false), row, typeId))
         : [
             billed(plainCell(row.values.get(VIKING)), row, VIKING),
-            billed(valueCell(row, nation.typeId), row, nation.typeId),
+            billed(valueCell(context, row, nation.typeId), row, nation.typeId),
           ];
     return node('tr', className, title, ...cells);
   };
@@ -89,7 +89,7 @@ export function houseFold(
       ),
     ],
   );
-  return fold(text.houses[measure], table, measure === 'cost' ? foot(text.notes.rawCost) : null);
+  return fold(text.houses[measure], table);
 }
 
 /** What the towers each of `nations` raises hold and cost, one row a tower under its nation. */

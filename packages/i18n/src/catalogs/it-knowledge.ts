@@ -457,7 +457,7 @@ export const itKnowledge = {
           lead: 'L’Egitto è un’antica civiltà nota per gli edifici monumentali e la medicina progredita. Gli Egizi ampliano in fretta l’insediamento, e in guerra usano Veleno e Balsamo curativo, che nessun altro popolo ha.',
           lines: [
             'Piramidi e templi richiedevano enormi quantità di pietra, perciò l’Estrattore egizio cava più in fretta la pietra, e anche ferro e oro. E non rallenta quando li trasporta.',
-            'Il Costruttore lavora più in fretta che presso gli altri popoli, e i Trasportatori e chiunque porti materiale da costruzione prendono più merci alla volta. I nuovi edifici sorgono in fretta, e dopo un attacco è più facile ricostruire l’insediamento.',
+            'Il Costruttore lavora più in fretta che presso gli altri popoli. I nuovi edifici sorgono in fretta, e dopo un attacco è più facile ricostruire l’insediamento.',
             "Solo gli Egizi hanno la [[building:work_druid_02|Capanna dell'alchimista 3]], dove possono lavorare più druidi che ai livelli inferiori.",
             'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
             'Le case comuni in Egitto erano di mattoni essiccati, non di pietra, perciò gli edifici e le torri egizi resistono un po’ meno che presso la maggior parte dei popoli. Lascia una parte dell’esercito a difendere l’insediamento.',
@@ -557,7 +557,7 @@ export const itKnowledge = {
         deckArchers: 'Arcieri che tirano dal ponte',
         shotDamage: 'Danno del proiettile',
         burningShots: 'Proiettili infuocati',
-        buildCost: 'Costo di costruzione ({good})',
+        buildCost: 'Costo di costruzione',
       },
       aspects: {
         workshops: 'Botteghe',
@@ -569,7 +569,7 @@ export const itKnowledge = {
         none: 'nessuna',
         oneSpecies: 'una',
         severalSpecies: 'più di una',
-        oneTower: 'una sola torre, senza livelli',
+        pieces: '{amount} unità',
         anyGround: 'qualsiasi',
         grass: 'solo erba',
         points: '{points} punti',
@@ -583,14 +583,13 @@ export const itKnowledge = {
         workshops:
           'Imparano più in fretta: arrivano a tanto con il lavoro che agli altri dà il 100%. Professioni e merci si sbloccano al ritmo normale.',
         huntYield: 'Arrotondato per difetto.',
-        rawCost: 'In materie prime: un Mattone conta come l’Argilla e il Legno da cui nasce.',
         practice: 'Un corso in ogni mestiere, circa {seconds} s. Vale per sempre.',
         mixedHerd: 'Probabilità delle altre specie: {chances}. Limite di animali dell’allevamento: {limit}.',
         arrowBlock: 'Davanti e ai lati. Lo scudo conta a parte.',
         noShield: 'Combatte senza scudo.',
         marchPace: 'Con le scarpe, senza carico: {own} invece di {usual} per passo.',
         drillLimit: 'L’esperienza piena è di {full} punti.',
-        fightDrain: 'Non vale per i tiri del Cacciatore.',
+        fightDrain: 'Oltre al calo dovuto al tempo. Non vale per i tiri del Cacciatore.',
       },
     },
     wonder: {

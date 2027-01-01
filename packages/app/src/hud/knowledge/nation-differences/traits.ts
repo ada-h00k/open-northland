@@ -333,23 +333,25 @@ const CLIP_ROWS: readonly RuleRows[] = [
       relative: 'amount',
       write: pointsText,
     }),
-  (base) =>
-    differencesOf(base, {
-      group: 'soldiers',
-      label: copy().rows.fightFatigue,
-      better: 'lower',
-      read: (tribe) =>
-        workDrainPerMinutePct(
-          base,
-          ATTACK_ATOMIC,
-          JOB_SOLDIER_SWORD,
-          tribe,
-          systems.ATOMIC_EVENT_CHANNEL.REST,
-        ),
-      write: (pct) =>
-        pct === 0 ? copy().values.none : formatMessage(copy().values.perMinute, { value: pctText(pct) }),
-      note: () => copy().notes.fightDrain,
-    }),
+  (base) => {
+    const { HUNGER, REST } = systems.ATOMIC_EVENT_CHANNEL;
+    const { hunger, sleep } = messages().hud;
+    return [
+      { channel: HUNGER, bar: hunger },
+      { channel: REST, bar: sleep },
+    ].flatMap(({ channel, bar }) =>
+      differencesOf(base, {
+        group: 'soldiers',
+        label: copy().rows.fightFatigue,
+        subjects: [plainSubject(bar)],
+        better: 'lower',
+        read: (tribe) => workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe, channel),
+        write: (pct) =>
+          pct === 0 ? copy().values.none : formatMessage(copy().values.perMinute, { value: pctText(pct) }),
+        note: () => copy().notes.fightDrain,
+      }),
+    );
+  },
 ];
 
 export function traitDifferences(base: KnowledgeBase): readonly NationDifference[] {

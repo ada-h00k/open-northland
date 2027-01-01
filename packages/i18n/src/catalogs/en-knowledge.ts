@@ -430,7 +430,7 @@ export const enKnowledge = {
           lead: 'Egypt is an ancient civilisation known for monumental buildings and advanced medicine. The Egyptians expand their settlement quickly, and in war they use Poison and Healing Balm, which no other nation has.',
           lines: [
             'Pyramids and temples took enormous amounts of stone, so the Egyptian Extractor digs stone faster, and iron and gold too. He does not slow down when carrying them either.',
-            'The Builder works faster than in other nations, and Carriers and everyone bringing building material take more goods at once. New buildings go up quickly, and the settlement is easier to rebuild after an attack.',
+            'The Builder works faster than in other nations. New buildings go up quickly, and the settlement is easier to rebuild after an attack.',
             "Only the Egyptians have the [[building:work_druid_02|Alchemist's Hut 3]], where more druids can work than at the lower levels.",
             'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
             'Ordinary houses in Egypt were built of dried brick, not stone, so Egyptian buildings and towers withstand a little less than those of most nations. Leave part of the army to defend the settlement.',
@@ -530,7 +530,7 @@ export const enKnowledge = {
         deckArchers: 'Archers shooting from the deck',
         shotDamage: 'Shot damage',
         burningShots: 'Burning shots',
-        buildCost: 'Building cost ({good})',
+        buildCost: 'Building cost',
       },
       aspects: {
         workshops: 'Workshops',
@@ -542,7 +542,7 @@ export const enKnowledge = {
         none: 'none',
         oneSpecies: 'one',
         severalSpecies: 'several',
-        oneTower: 'one tower, without levels',
+        pieces: '{amount} units',
         anyGround: 'any',
         grass: 'grass only',
         points: '{points} points',
@@ -556,14 +556,13 @@ export const enKnowledge = {
         workshops:
           'They learn faster: they have this much after the work that gives others 100%. Trades and goods unlock at the usual pace.',
         huntYield: 'Rounded down.',
-        rawCost: 'In raw materials: a Brick counts as the Mud and Wood it is made of.',
         practice: 'One course in each trade, about {seconds} s. It lasts for good.',
         mixedHerd: 'Chances of the further species: {chances}. Animal limit of the farm: {limit}.',
         arrowBlock: 'From the front and the sides. A shield counts separately.',
         noShield: 'Fights without a shield.',
         marchPace: 'In shoes, without a load: {own} instead of {usual} per step.',
         drillLimit: 'Full experience is {full} points.',
-        fightDrain: 'Not for a Hunter’s shots.',
+        fightDrain: 'On top of the loss over time. Not for a Hunter’s shots.',
       },
     },
     wonder: {

@@ -151,10 +151,9 @@ describe('the gear of the nations', () => {
 
   it('sets a vehicle and its cost beside the common one, a dearer build as a drawback', () => {
     const { rows: names } = messages().knowledge.entry.nation;
-    const base = createKnowledgeBase(vehicles());
-    const iron = base.goodByType.get(GOOD.iron)?.name ?? '';
-    const told = gearDifferences(base).map((row) => ({
+    const told = gearDifferences(createKnowledgeBase(vehicles())).map((row) => ({
       label: row.label,
+      unit: row.standard.unit,
       amounts: NATIONS.map((tribe) => row.values.get(tribe)?.amount),
       verdicts: NATIONS.map((tribe) => verdictOf(row, tribe)),
     }));
@@ -162,7 +161,8 @@ describe('the gear of the nations', () => {
       { label: names.vehicleSeats, amounts: [15, 10, 10], verdicts: ['better', 'same', 'same'] },
       { label: names.shotDamage, amounts: [100, 100, OWN_SHOT_PCT], verdicts: ['same', 'same', 'better'] },
       {
-        label: names.buildCost.replace('{good}', iron),
+        label: names.buildCost,
+        unit: GOOD.iron,
         amounts: [0, 0, 2],
         verdicts: ['same', 'same', 'worse'],
       },
@@ -190,10 +190,8 @@ describe('the gear of the nations', () => {
       ),
     };
     const ironOf = (set: ContentSet) => {
-      const base = createKnowledgeBase(set);
-      const iron = base.goodByType.get(GOOD.iron)?.name ?? '';
-      const row = gearDifferences(base).find(
-        ({ group, label }) => group === 'vehicles' && label.includes(iron),
+      const row = gearDifferences(createKnowledgeBase(set)).find(
+        ({ group, standard }) => group === 'vehicles' && standard.unit === GOOD.iron,
       );
       return row?.values.get(BYZANTINE)?.amount;
     };

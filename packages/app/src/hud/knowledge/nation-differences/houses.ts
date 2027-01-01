@@ -61,7 +61,7 @@ export const raisedTowers = (base: KnowledgeBase, tribe: number): readonly Knowl
 /** A row per tower level: the archers each nation's tower of that level posts. A nation whose one tower has no
  *  levels stands on the first. */
 export function towerArchers(base: KnowledgeBase): readonly NationDifference[] {
-  const { rows, values } = messages().knowledge.entry.nation;
+  const { rows } = messages().knowledge.entry.nation;
   const towers = new Map(base.tribes.map(({ typeId }) => [typeId, raisedTowers(base, typeId)]));
   const levels = Math.max(0, ...[...towers.values()].map((raised) => raised.length));
   return Array.from({ length: levels }, (_, level) => level).flatMap((level) => {
@@ -79,8 +79,6 @@ export function towerArchers(base: KnowledgeBase): readonly NationDifference[] {
         return tower === undefined ? undefined : houseArchers(tower, tribe);
       },
       write: wholeText,
-      extra: (tribe) =>
-        levels > 1 && towers.get(tribe)?.length === 1 && level === 0 ? values.oneTower : undefined,
     });
   });
 }
@@ -125,7 +123,7 @@ export function houseDifferences(base: KnowledgeBase, measure: HouseMeasure): re
 function averageRow(
   base: KnowledgeBase,
   measure: HouseMeasure,
-  text: Pick<NationRule, 'gloss' | 'label' | 'write'>,
+  text: Pick<NationRule, 'label' | 'write'>,
   times: (house: KnowledgeBuilding, differ: boolean) => number,
 ): NationDifference | null {
   const counted = base.buildings.flatMap((house) => {
@@ -159,10 +157,9 @@ export function averageHouse(
   measure: HouseMeasure,
   write: (amount: number) => string = WRITE_AVERAGE[measure],
 ): NationDifference | null {
-  const { notes, rows } = messages().knowledge.entry.nation;
+  const { rows } = messages().knowledge.entry.nation;
   const label = { cost: rows.averageCost, ground: rows.averageGround, health: rows.averageHealth }[measure];
-  const text = { label, write, ...(measure === 'cost' ? { gloss: notes.rawCost } : {}) };
-  return averageRow(base, measure, text, (_house, differ) => (differ ? 1 : 0));
+  return averageRow(base, measure, { label, write }, (_house, differ) => (differ ? 1 : 0));
 }
 
 /** {@link averageHouse} with each house counted as often as a computer player's town has it standing. */

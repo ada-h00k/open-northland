@@ -1,5 +1,5 @@
 import type { GoodQuantity, VehicleTribeTraits } from '@open-northland/data';
-import { formatMessage, messages } from '@open-northland/i18n';
+import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import type {
   KnowledgeBase,
@@ -16,7 +16,7 @@ import {
   WEAPON_TABLE_TARGETS,
   weaponsOf,
 } from '../combat.js';
-import { amountText, numberText, preciseSecondsText, stepsText, wholeText } from '../entry-format.js';
+import { numberText, preciseSecondsText, stepsText, wholeText } from '../entry-format.js';
 import { PERCENT } from '../facts/reader.js';
 import { nationHas } from '../nations.js';
 import {
@@ -32,6 +32,11 @@ import { armourSubject, goodSubject } from './subjects.js';
 
 const copy = () => messages().knowledge.entry.nation;
 const pctText = (pct: number): string => `${numberText(pct)}%`;
+/** How many pieces more or fewer than the standard, left blank for as many. */
+const addedPieces = (pieces: number): string =>
+  pieces === 0
+    ? ''
+    : formatMessage(copy().values.pieces, { amount: formatNumber(pieces, 0, 0, true, 'exceptZero') });
 
 function weaponSubject(base: KnowledgeBase, weapon: KnowledgeWeapon): DifferenceSubject {
   if (weapon.goodType !== null) return goodSubject(base, weapon.goodType);
@@ -223,7 +228,7 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
     standard: number,
     read: (engine: KnowledgeVehicle, tribe: number) => number,
     write: (amount: number) => string,
-    more: Pick<NationRule, 'better' | 'relative'> = {},
+    more: Pick<NationRule, 'better' | 'relative' | 'unit'> = {},
   ): readonly NationDifference[] =>
     differencesOf(base, {
       group: 'vehicles',
@@ -269,11 +274,11 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
     ...stat(text.rows.burningShots, 0, burns, (amount) => (amount > 0 ? text.values.yes : '')),
     ...[...goods].flatMap((good) =>
       stat(
-        formatMessage(text.rows.buildCost, { good: goodSubject(base, good).text }),
-        amountOf(yardOf(common)?.cost, good),
-        (engine, tribe) => costOf(engine, tribe, good),
-        (amount) => (amount > 0 ? amountText(amount) : ''),
-        { better: 'lower' },
+        text.rows.buildCost,
+        0,
+        (engine, tribe) => costOf(engine, tribe, good) - amountOf(yardOf(common)?.cost, good),
+        addedPieces,
+        { better: 'lower', unit: good },
       ),
     ),
   ];

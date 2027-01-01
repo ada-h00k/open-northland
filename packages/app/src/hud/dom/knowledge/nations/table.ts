@@ -192,14 +192,21 @@ export const plainCell = (value: DifferenceValue | undefined): HTMLElement =>
   node('td', 'kn-num kn-nation-same', value === undefined ? '-' : value.text || NOTHING);
 
 /** A nation's value: marked, coloured and said aloud where it leaves the standard. */
-export function valueCell(row: NationDifference, tribe: number, change = true): HTMLElement {
+export function valueCell(
+  context: KnowledgeContext,
+  row: NationDifference,
+  tribe: number,
+  change = true,
+): HTMLElement {
   const value = row.values.get(tribe);
   const verdict = verdictOf(row, tribe);
   if (value === undefined || verdict === 'same') return plainCell(value);
+  const unit = value.unit === undefined ? undefined : context.base.goodByType.get(value.unit);
   return node(
     'td',
     `kn-num kn-nation-${verdict}`,
     value.text,
+    unit === undefined ? null : node('span', 'kn-nation-unit', goodIconLink(context, unit)),
     value.change === undefined || !change ? null : node('small', '', ` (${value.change})`),
     ...(verdict === 'other' ? [] : [verdictMark(verdict), node('span', 'on-sr', copy()[verdict])]),
     value.extra === undefined ? null : node('p', 'kn-nation-note', value.extra),
