@@ -412,7 +412,7 @@ export const enKnowledge = {
             "Only the Saracens have the [[building:work_tailor_02|Tailor's Workshop 3]], where more tailors can work than at the lower levels.",
             'Their Scout sees farther than in other nations, so you uncover the map faster and notice the enemy earlier.',
             'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
-            'Their soldier marches faster than others, with any weapon and armour. In the same gear he catches anyone and escapes from anyone. Chain Mail and Plate Armour take them longer to make, though.',
+            'Their soldier marches faster than others, with any weapon and armour. In the same gear he catches anyone and escapes from anyone. Chain Mail and Plate Armour take them longer to make and protect them less, though.',
             'They deal more damage than others with the Shortsword and the Short Bow. With the Shortsword, though, they fight without a shield, so do not send swordsmen straight at enemy archers. Before a clash they can throw a Javelin, which wounds very heavily but lasts only a few throws.',
             'Their buildings are on average the cheapest, but also the easiest to tear down. Strike first and fight on enemy ground.',
             'Instead of a Defence Tower with two levels they build one [[building:tower|Tower]]. It holds more archers than the first level elsewhere and fewer than the second, and it needs no upgrade.',

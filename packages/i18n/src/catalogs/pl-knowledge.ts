@@ -413,7 +413,7 @@ export const plKnowledge = {
             'Tylko Saraceni mają [[building:work_tailor_02|Zakład krawiecki 3]], w którym może pracować więcej krawców niż na niższych poziomach.',
             'Zwiadowca widzi u nich dalej, więc szybciej odkryjesz mapę i wcześniej zauważysz przeciwnika.',
             'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
-            'Ich żołnierz maszeruje szybciej od innych, w każdej broni i pancerzu. W takim samym sprzęcie dogoni każdego i każdemu ucieknie. Za to Kolczuga i Zbroja Płytowa powstają u nich dłużej.',
+            'Ich żołnierz maszeruje szybciej od innych, w każdej broni i pancerzu. W takim samym sprzęcie dogoni każdego i każdemu ucieknie. Za to Kolczuga i Zbroja Płytowa powstają u nich dłużej i słabiej chronią.',
             'Krótkim Mieczem i Krótkim Łukiem zadają większe obrażenia niż inni. Krótkim Mieczem walczą jednak bez tarczy, więc nie wysyłaj mieczników prosto na wrogich łuczników. Przed starciem mogą rzucić Oszczepem, który rani bardzo mocno, ale starcza tylko na kilka rzutów.',
             'Ich budynki są średnio najtańsze, ale też najłatwiej je zburzyć. Atakuj pierwszy i walcz na terenie przeciwnika.',
             'Zamiast wieży obronnej z dwoma poziomami stawiają jedną [[building:tower|Wieżę]]. Mieści więcej łuczników niż pierwszy poziom u innych, a mniej niż drugi, i nie trzeba jej rozbudowywać.',

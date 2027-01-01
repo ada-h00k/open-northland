@@ -90,9 +90,9 @@ export type BloodColor = z.infer<typeof BloodColor>;
 /** What a tribe's trained soldiers have by nature. Our rule. */
 export const SoldierTraits = z.strictObject({
   /** `soldierDamageTakenPct <armor material> <pct>`: the share of a blow a soldier wearing that material
-   *  takes, keyed like a weapon's `damage` by the material in string form (0 none); a material it
-   *  does not name he takes whole. */
-  damageTakenPct: z.record(z.string(), z.number().int().min(1).max(100)).default({}),
+   *  takes, keyed like a weapon's `damage` by the material in string form (0 none), above 100 where it
+   *  guards him worse than others; a material it does not name he takes whole. */
+  damageTakenPct: z.record(z.string(), z.number().int().positive()).default({}),
   /** `soldierArrowBlockChance` with `soldierArrowBlockSound`: blocks an arrow from the front or a side as a
    *  shield does, rolled after his weapon's own block. */
   arrowBlock: WeaponArrowBlock.optional(),

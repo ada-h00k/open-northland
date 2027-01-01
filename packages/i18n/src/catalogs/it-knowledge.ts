@@ -439,7 +439,7 @@ export const itKnowledge = {
             'Solo i Saraceni hanno la [[building:work_tailor_02|Bottega del sarto 3]], dove possono lavorare più sarti che ai livelli inferiori.',
             'L’Esploratore vede più lontano che presso gli altri popoli, così scopri prima la mappa e noti prima l’avversario.',
             'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
-            'Il loro soldato marcia più veloce degli altri, con qualsiasi arma e armatura. A parità di equipaggiamento raggiunge chiunque e sfugge a chiunque. Per produrre Cotta di maglia e Armatura di piastre, però, impiegano più tempo.',
+            'Il loro soldato marcia più veloce degli altri, con qualsiasi arma e armatura. A parità di equipaggiamento raggiunge chiunque e sfugge a chiunque. Per produrre Cotta di maglia e Armatura di piastre, però, impiegano più tempo e ne ricevono meno protezione.',
             'Con la Spada corta e l’Arco corto infliggono più danni degli altri. Con la Spada corta combattono però senza scudo, perciò non mandare gli spadaccini dritti contro gli arcieri nemici. Prima dello scontro possono lanciare un Giavellotto, che ferisce gravemente ma basta solo per pochi lanci.',
             'I loro edifici sono in media i più economici, ma anche i più facili da abbattere. Attacca per primo e combatti sul terreno dell’avversario.',
             'Al posto di una torre di difesa a due livelli costruiscono una sola [[building:tower|Torre]]. Contiene più arcieri del primo livello degli altri e meno del secondo, e non va migliorata.',

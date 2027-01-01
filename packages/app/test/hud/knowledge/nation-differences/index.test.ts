@@ -61,7 +61,8 @@ describe('the nations of the content', () => {
         'experience: fight 100 > 200 better',
       ],
       frank: [
-        'damageTaken: 100 > 92 better',
+        'damageTaken: Bez pancerza Tunika armor_leather 100 > 92 better',
+        'damageTaken: armor_chain armor_plate 100 > 92 better',
         'arrowBlock: 0 > 10 better',
         'marchPace: 100 > 86 worse',
         'fullExperience: workshops smith 100 > 125 better',
@@ -79,6 +80,7 @@ describe('the nations of the content', () => {
       ],
       // The thin content has no scout trade, so job 27 sees as far as any civilian without the trait.
       saracen: [
+        'damageTaken: armor_chain armor_plate 100 > 110 worse',
         'marchPace: 100 > 120 better',
         `sight: 27 ${CIVILIAN_VISION_NODES} > 31 better`,
         'ground: work_well_00 0 > 1 better',

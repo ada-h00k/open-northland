@@ -441,7 +441,7 @@ export const deKnowledge = {
             'Nur die Sarazenen haben die [[building:work_tailor_02|Näherei 3]], in der mehr Näher arbeiten können als auf den niedrigeren Stufen.',
             'Ihr Kundschafter sieht weiter als bei anderen Völkern, so deckst du die Karte schneller auf und bemerkst den Gegner früher.',
             'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
-            'Ihr Soldat marschiert schneller als andere, mit jeder Waffe und Rüstung. In gleicher Ausrüstung holt er jeden ein und entkommt jedem. Dafür brauchen sie länger, um Kettenhemd und Plattenrüstung herzustellen.',
+            'Ihr Soldat marschiert schneller als andere, mit jeder Waffe und Rüstung. In gleicher Ausrüstung holt er jeden ein und entkommt jedem. Dafür brauchen sie länger, um Kettenhemd und Plattenrüstung herzustellen, und sind darin schlechter geschützt.',
             'Mit Kurzschwert und Kurzbogen richten sie mehr Schaden an als andere. Mit dem Kurzschwert kämpfen sie aber ohne Schild, schicke Schwertkämpfer also nicht geradewegs auf feindliche Bogenschützen. Vor dem Zusammenstoß können sie einen Wurfspeer werfen, der sehr schwer verwundet, aber nur für wenige Würfe reicht.',
             'Ihre Gebäude sind im Schnitt die billigsten, aber auch am leichtesten zu zerstören. Greife zuerst an und kämpfe auf dem Gebiet des Gegners.',
             'Statt eines Wachturms mit zwei Stufen bauen sie einen einzigen [[building:tower|Turm]]. Er fasst mehr Schützen als die erste Stufe bei anderen und weniger als die zweite und braucht keinen Ausbau.',

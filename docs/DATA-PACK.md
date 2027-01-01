@@ -263,14 +263,14 @@ The pack's nations differ by what their trained soldiers have by nature. A `[tri
 `rules/tribes/tribetypes.ini` may carry these keys after its `name`, read for a trained soldier only:
 
 - `soldierDamageTakenPct <armour material> <percent>`: the share of a blow he takes in that armour
-  (material 0 is none);
+  (material 0 is none), above 100 where it guards him worse;
 - `soldierArrowBlockChance <percent>` with `soldierArrowBlockSound <logic sound type>`: the share of
   arrows from the front or a side he blocks himself, rolled after his weapon's own `arrowblockchance`, with
   a shield or without one;
 - `soldierStepTicks <ticks>`: ticks every step costs him on top, or below zero the ticks it costs him less.
 
 The Franks take 92% in every armour and none, block 10% of arrows and take one tick more per step. The
-Saracens take one tick less.
+Saracens take one tick less, and 110% in chain and plate.
 
 The pack's vehicles differ from the original's too:
 

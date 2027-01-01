@@ -106,10 +106,11 @@ describe('landedDamage - a person struck from each side', () => {
 describe('landedDamage - what guards a person', () => {
   const SHIELD_TAKEN_PCT = 85;
   const CHAIN_TAKEN_PCT = 90;
+  const WORSE_CHAIN_TAKEN_PCT = 110;
   const SHORT_SWORD = 7;
 
-  /** The cadence content with a shield on the Saxon short sword, and Saxon soldiers taking less in chain. */
-  function guarded(): { sim: Simulation; striker: Entity } {
+  /** The cadence content with a shield on the Saxon short sword, and Saxon soldiers taking `chainPct` in chain. */
+  function guarded(chainPct = CHAIN_TAKEN_PCT): { sim: Simulation; striker: Entity } {
     const base = combatCadenceContent();
     const content = parseContentSet(
       withLooks({
@@ -119,7 +120,7 @@ describe('landedDamage - what guards a person', () => {
         ),
         tribes: base.tribes.map((t) =>
           t.typeId === SAXON
-            ? { ...t, soldier: { damageTakenPct: { [String(ARMOR_MATERIAL.CHAIN)]: CHAIN_TAKEN_PCT } } }
+            ? { ...t, soldier: { damageTakenPct: { [String(ARMOR_MATERIAL.CHAIN)]: chainPct } } }
             : t,
         ),
       }),
@@ -152,6 +153,14 @@ describe('landedDamage - what guards a person', () => {
     expect(blowFrom(sim, striker, bearer, EAST)).toBe(Math.trunc((BASE * both) / 100));
     expect(blowFrom(sim, striker, civilian, EAST)).toBe(BASE);
     expect(blowFrom(sim, striker, unarmored, EAST)).toBe(BASE);
+  });
+
+  it('a nation whose chain guards worse takes more than the blow in it', () => {
+    const { sim, striker } = guarded(WORSE_CHAIN_TAKEN_PCT);
+    const chain = { armorClass: CHAIN_CLASS };
+    const soldier = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, SAXON, SOLDIER_SWORD_LONG, chain);
+    facing(sim, soldier, WALK_DIRECTION.E);
+    expect(blowFrom(sim, striker, soldier, EAST)).toBe((BASE * WORSE_CHAIN_TAKEN_PCT) / 100);
   });
 });
 
