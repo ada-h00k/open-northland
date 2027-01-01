@@ -1260,6 +1260,7 @@ export const enGame = {
       mealBonus: 'Each meal also restores {hunger}% Energy and {fatigue}% Stamina',
       drainRelief: 'Energy and Stamina drop {pct}% slower for {minutes} min',
       holdsNeeds: 'Energy and Stamina do not drop',
+      hides: 'Hidden from enemies after {seconds} s without moving',
       damageDealt: '+{pct}% damage',
       criticalHit: '{chance}% chance of a ×{times} blow',
       damageTaken: '-{pct}% damage taken',
@@ -1986,6 +1987,10 @@ export const enGame = {
         giveWandererAmulet: {
           label: "Wanderer's Amulet",
           tip: 'Every man without one fetches one from the store. Its bearer never loses Energy or Stamina.',
+        },
+        giveDesertCloak: {
+          label: 'Desert Cloak',
+          tip: 'Every man without one fetches one from the store. Whoever stands still in it is hidden from enemies.',
         },
         giveJavelins: {
           label: 'Javelins',

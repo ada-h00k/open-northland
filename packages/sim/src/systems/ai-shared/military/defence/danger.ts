@@ -1,6 +1,7 @@
 import {
   fightsPlayer,
   Health,
+  hiddenFrom,
   MAX_PLAYERS,
   Owner,
   Person,
@@ -194,7 +195,7 @@ function intrudersOf(
     const e = ownedUnits[i] as Entity;
     if (!world.has(e, Person) || !isCivilian(world, ctx, e) || !isAdultSettler(world, e)) continue;
     const at = boxedNode(world, terrain, box, e);
-    if (at === null || !seen(sight, player, at) || unitDanger(world, ctx, e) === 0) continue;
+    if (at === null || !seen(world, sight, player, e, at) || unitDanger(world, ctx, e) === 0) continue;
     listed.add(e);
     intruders.push(intruderOf(world, ctx, e, at.x, at.y, at.component, remembered.has(e), false));
   }
@@ -206,16 +207,22 @@ function intrudersOf(
     const side = world.tryGet(e, Owner)?.player;
     if (side === undefined || !fightsPlayer(world, side, player)) continue;
     const at = boxedNode(world, terrain, box, e);
-    if (at === null || !seen(sight, player, at)) continue;
+    if (at === null || !seen(world, sight, player, e, at)) continue;
     const civilian = isCivilian(world, ctx, e);
     intruders.push(intruderOf(world, ctx, e, at.x, at.y, at.component, true, !civilian));
   }
   return intruders.sort((a, b) => a.entity - b.entity);
 }
 
-/** Whether `player` sees the node `at`, always when no `sight` gates it. */
-function seen(sight: FogState | null, player: number, at: { x: number; y: number }): boolean {
-  return sight === null || playerSeesNode(sight, player, at.x, at.y);
+/** Whether `player` sees `e` standing on `at`, in any fog when no `sight` gates it. */
+function seen(
+  world: World,
+  sight: FogState | null,
+  player: number,
+  e: Entity,
+  at: { x: number; y: number },
+): boolean {
+  return !hiddenFrom(world, player, e) && (sight === null || playerSeesNode(sight, player, at.x, at.y));
 }
 
 /** The node `e` stands on with its walkable component, or null when it has no place inside `box`. */

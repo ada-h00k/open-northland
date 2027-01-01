@@ -1,4 +1,5 @@
 import { entityById, type WorldSnapshot } from '@open-northland/sim';
+import { hiddenFromSeat } from '@open-northland/world/game/snapshot/index';
 import { memoBySnapshot, selectedFlags } from '../projections/index.js';
 
 /** Shared empty id set, so an empty selection allocates nothing per call. */
@@ -47,14 +48,15 @@ export interface UnitSelection {
   /** Replaces the set, or extends it when `add`, under {@link selectionAfter}; true when the set
    *  actually changed. */
   readonly apply: (ids: Iterable<number>, add: boolean) => boolean;
-  /** Drops the members `snapshot` no longer holds; true when any went. Looks up only the selected ids,
+  /** Drops the members `snapshot` no longer holds or the viewer no longer sees; true when any went. Looks up only the selected ids,
    *  once per snapshot and selection change. */
   readonly dropGone: (snapshot: WorldSnapshot) => boolean;
   /** Memoized per tick and change: the renderer reads these every frame. */
   readonly flagIds: (snapshot: WorldSnapshot) => ReadonlySet<number>;
 }
 
-export function createUnitSelection(isUnit: IsUnit): UnitSelection {
+/** `seat` is the seat the viewer picks for, null on the whole map. */
+export function createUnitSelection(isUnit: IsUnit, seat: () => number | null): UnitSelection {
   const selected = new Set<number>();
   let version = 0;
   /** The selection version each snapshot was last checked for gone members under. */
@@ -81,7 +83,8 @@ export function createUnitSelection(isUnit: IsUnit): UnitSelection {
       if (checkedAt.get(snapshot) === version) return false;
       let gone = false;
       for (const id of selected) {
-        if (entityById(snapshot, id) !== undefined) continue;
+        const entity = entityById(snapshot, id);
+        if (entity !== undefined && !hiddenFromSeat(entity, seat())) continue;
         selected.delete(id);
         gone = true;
       }

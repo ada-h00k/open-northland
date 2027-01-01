@@ -51,7 +51,8 @@ type CarriedEffect =
   | 'frostOnHitPct'
   | 'fireOnHit'
   | 'shockOnHit'
-  | 'holdsBodyNeeds';
+  | 'holdsBodyNeeds'
+  | 'hidesAfterSeconds';
 
 /** A carried effect of `e`'s misc row: the first live slot's value, so a second copy adds nothing. */
 function carriedEffect<K extends CarriedEffect>(
@@ -303,6 +304,11 @@ export function carriedStepPenaltyPct(
 /** Whether `e` carries a good that holds its hunger and fatigue still (the wanderer's amulet). */
 export function holdsBodyNeeds(world: World, content: ContentSet, e: Entity): boolean {
   return carriedEffect(world, content, e, 'holdsBodyNeeds') === true;
+}
+
+/** How many seconds `e` keeps still before a carried good hides him (the desert cloak), undefined without one. */
+export function hidesAfterSeconds(world: World, content: ContentSet, e: Entity): number | undefined {
+  return carriedEffect(world, content, e, 'hidesAfterSeconds');
 }
 
 /** Whether `operator` crafts for itself: a non-carrier with a trade. The shared gate for the tool credit

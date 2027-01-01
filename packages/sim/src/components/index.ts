@@ -26,6 +26,7 @@ export * from './economy/index.js';
 export * from './equipment.js';
 export * from './family.js';
 export * from './frost.js';
+export * from './hiding.js';
 export * from './landscape.js';
 export * from './lingering-wound.js';
 export * from './livestock.js';

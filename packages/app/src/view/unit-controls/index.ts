@@ -114,7 +114,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     const entity = entityById(opts.snapshot(), id);
     return entity !== undefined && (isSettler(entity) || isVehicle(entity));
   };
-  const selection = createUnitSelection(isUnit);
+  const selection = createUnitSelection(isUnit, () => pickableSeat(opts.viewer));
   const orderLimitNotice = createOrderLimitNotice(opts.domHud.plane);
   const refuseOrderLimit = (): void => {
     orderLimitNotice.show();

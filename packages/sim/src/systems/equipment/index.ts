@@ -32,6 +32,7 @@ export {
   damageTakenBy,
   fireOnHitOf,
   frostOnHitPctOf,
+  hidesAfterSeconds,
   holdsBodyNeeds,
   isCraftingOperator,
   scaledTakenDamage,

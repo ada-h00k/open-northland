@@ -1195,6 +1195,7 @@ export const chtGame = {
       mealBonus: '每餐額外恢復 {hunger}% 體力和 {fatigue}% 耐力',
       drainRelief: '{minutes} 分鐘內體力和耐力下降減慢 {pct}%',
       holdsNeeds: '體力和耐力不再下降',
+      hides: '靜止 {seconds} 秒後敵人看不見',
       damageDealt: '+{pct}% 傷害',
       criticalHit: '{chance}% 機率打出 ×{times} 重擊',
       damageTaken: '承受傷害 -{pct}%',
@@ -1894,6 +1895,10 @@ export const chtGame = {
         giveWandererAmulet: {
           label: '旅者護符',
           tip: '每位沒有的男性都會去倉庫領一個。配戴者的體力和耐力不再下降。',
+        },
+        giveDesertCloak: {
+          label: '沙漠斗篷',
+          tip: '每位沒有的男性都會去倉庫領一件。穿著它站立不動的人，敵人看不見。',
         },
         giveJavelins: {
           label: '標槍',

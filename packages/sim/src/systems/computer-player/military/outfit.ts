@@ -58,6 +58,7 @@ export const SOLDIER_OUTFIT_GOOD_IDS: readonly string[] = [
   'amulet_frost',
   'amulet_fire',
   'amulet_thunder',
+  'desert_cloak',
 ];
 
 /** The good types of {@link SOLDIER_OUTFIT_GOOD_IDS} that are wearables in this content set. */

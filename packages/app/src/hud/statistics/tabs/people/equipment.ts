@@ -86,6 +86,7 @@ function carriedHelp(content: ContentSet): CarriedHelp {
   const byEffect: Readonly<Record<CarriedEffect, Helps>> = {
     needDrainRelief: man,
     holdsBodyNeeds: man,
+    hidesAfterSeconds: carrier,
     mealBonusPct: man,
     companyHoldSeconds: (person) => SOCIABLE.has(person.kind),
     mend: carrier,

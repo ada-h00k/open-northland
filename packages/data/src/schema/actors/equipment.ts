@@ -229,7 +229,8 @@ export type EquipMend = z.infer<typeof EquipMend>;
  * original's step cost drops by a fixed two ticks while a live pair is worn (`sim` `walkStepTicks`).
  *
  * The carried effects (`damageDealtPct`, `criticalHit`, `damageTakenPct`, `fireOnHit`, `shockOnHit`,
- * `walkStepTicksSaved`, `walkStepPenaltyPct`, `holdsBodyNeeds`, and the draught stop `needDrainRelief` / `stopsToDrink`) act while
+ * `walkStepTicksSaved`, `walkStepPenaltyPct`, `holdsBodyNeeds`, `hidesAfterSeconds`, and the draught stop
+ * `needDrainRelief` / `stopsToDrink`) act while
  * the good sits live in a misc slot. A second copy adds nothing: the original asks only whether one is
  * carried. A second `poisonOnHit` good is opened once the first is spent.
  */
@@ -286,6 +287,9 @@ export const EquipClass = z
     /** The bearer's hunger and fatigue stand still: time, work and a barefoot step add nothing to them, while
      *  a meal, sleep or a draught still eases them (the wanderer's amulet). Our rule. */
     holdsBodyNeeds: z.boolean().optional(),
+    /** Seconds the bearer keeps still, neither walking, working nor fighting, before he is hidden from everybody
+     *  but his own side and whoever stands beside him (the desert cloak). Our rule. */
+    hidesAfterSeconds: z.number().int().positive().optional(),
     /** The rage one sip sends a hand-to-hand fighter into (the berserker's brew). */
     rage: EquipRage.optional(),
     /** The agility one sip gives its bearer as an arrow wounds him (the agility potion). */
@@ -328,6 +332,7 @@ export const EquipClass = z
         e.fireOnHit === undefined &&
         e.shockOnHit === undefined &&
         e.holdsBodyNeeds === undefined &&
+        e.hidesAfterSeconds === undefined &&
         e.companyHoldSeconds === undefined &&
         e.mealBonusPct === undefined &&
         e.needDrainRelief === undefined &&

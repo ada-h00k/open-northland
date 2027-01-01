@@ -23,6 +23,7 @@ import type { Entity, World } from '../../../../../../ecs/world.js';
 import { type Blaze, fireVs, ignitionChances, setAblaze } from '../../../../../conflict/ablaze.js';
 import { quickenByArrow, rolledDodge } from '../../../../../conflict/agility.js';
 import { deckShipOf } from '../../../../../conflict/deck-archers.js';
+import { stirHiding } from '../../../../../conflict/hiding.js';
 import { raiseHitAlarm } from '../../../../../conflict/hit-alarm.js';
 import { isUnharmable } from '../../../../../conflict/invulnerable.js';
 import { creditKill } from '../../../../../conflict/kill.js';
@@ -275,6 +276,7 @@ export function resolveCombatHit(
     saved = woundBearer(world, ctx, target, dealt, 'combat');
     markStructureDamaged(world, ctx, target);
   }
+  stirHiding(world, target);
   // Original behavior: a struck beast turns angry and a struck person reacts whatever the damage. The
   // struck side answers a deck bowman's shot at his ship, the only body of him on the map.
   const striker = deckShipOf(world, ctx, attacker) ?? attacker;

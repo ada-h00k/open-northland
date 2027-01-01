@@ -472,7 +472,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            "Un eroe mette nella borsa solo questi oggetti: [[good:amulet_strength|Amuleto della forza]], [[good:amulet_defense|Amuleto della difesa]], [[good:amulet_crithit|Amuleto della precisione]], [[good:amulet_speed|Amuleto del vento]], [[good:amulet_frost|Amuleto del gelo]], [[good:amulet_fire|Amuleto del fuoco]], [[good:amulet_thunder|Amuleto del tuono]], [[good:balm_heal|Balsamo curativo]], [[good:poison|Veleno]], [[good:potion_heal_small|Pozione di guarigione piccola]], [[good:potion_heal_big|Pozione di guarigione]], [[good:potion_berserker|Infuso del berserker]], [[good:potion_agility|Pozione dell'agilità]], [[good:javelin|Giavellotto]], [[good:throwing_axe|Ascia da lancio]].",
+            "Un eroe mette nella borsa solo questi oggetti: [[good:amulet_strength|Amuleto della forza]], [[good:amulet_defense|Amuleto della difesa]], [[good:amulet_crithit|Amuleto della precisione]], [[good:amulet_speed|Amuleto del vento]], [[good:amulet_frost|Amuleto del gelo]], [[good:amulet_fire|Amuleto del fuoco]], [[good:amulet_thunder|Amuleto del tuono]], [[good:desert_cloak|Mantello del deserto]], [[good:balm_heal|Balsamo curativo]], [[good:poison|Veleno]], [[good:potion_heal_small|Pozione di guarigione piccola]], [[good:potion_heal_big|Pozione di guarigione]], [[good:potion_berserker|Infuso del berserker]], [[good:potion_agility|Pozione dell'agilità]], [[good:javelin|Giavellotto]], [[good:throwing_axe|Ascia da lancio]].",
           ],
         },
       ],

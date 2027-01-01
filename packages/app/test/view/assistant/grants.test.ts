@@ -148,6 +148,7 @@ describe('assistantGrantsSeam', () => {
       giveCriticalHitAmulet: false,
       giveSpeedAmulet: false,
       giveWandererAmulet: false,
+      giveDesertCloak: false,
       giveJavelins: false,
       giveThrowingAxes: false,
       givePoison: false,

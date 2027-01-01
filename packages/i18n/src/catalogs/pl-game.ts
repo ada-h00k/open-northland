@@ -1240,6 +1240,7 @@ export const plGame = {
       mealBonus: 'Każdy posiłek przywraca dodatkowo {hunger}% Energii i {fatigue}% Wytrzymałości',
       drainRelief: 'Energia i Wytrzymałość spadają o {pct}% wolniej przez {minutes} min',
       holdsNeeds: 'Energia i Wytrzymałość nie spadają',
+      hides: 'Niewidoczny dla wrogów po {seconds} s bez ruchu',
       damageDealt: '+{pct}% obrażeń',
       criticalHit: '{chance}% szans na cios ×{times}',
       damageTaken: '-{pct}% otrzymanych obrażeń',
@@ -1972,6 +1973,10 @@ export const plGame = {
         giveWandererAmulet: {
           label: 'Amulet Wędrowca',
           tip: 'Każdy bez niego pójdzie po niego do magazynu. Energia i Wytrzymałość noszącego nie spadają.',
+        },
+        giveDesertCloak: {
+          label: 'Płaszcz Pustyni',
+          tip: 'Każdy bez niego pójdzie po niego do magazynu. Kto stoi w nim bez ruchu, jest niewidoczny dla wrogów.',
         },
         giveJavelins: {
           label: 'Oszczepy',

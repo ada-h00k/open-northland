@@ -139,6 +139,8 @@ export const plContent = {
       'Żywność, Miód Pitny i Przyprawy żołnierza spakowane w jedno miejsce. Mieści dwie sztuki żywności, jeden miód i jedne przyprawy, a każda z tych rzeczy zużywa się osobno. Żołnierz nosi najwyżej jeden Prowiant. Nie trafia do magazynu.',
     amulet_wanderer:
       'Kto go nosi, nie głodnieje i nie męczy się, także w pracy i w drodze. Amulet robi Mincerz w Mennicy. Nigdy się nie zużywa.',
+    desert_cloak:
+      'Kto stoi w nim bez ruchu, znika z oczu wszystkim oprócz swoich i sojuszników. Widzi go tylko ten, kto podejdzie tuż obok. Marsz, praca, zadany albo otrzymany cios od razu go zdradzają. Saraceni kupują go na swoim Bazarze. Nigdy się nie zużywa.',
     poison:
       'Warzy ją tylko egipski Druid. Każdy celny cios i strzał noszącego zatruwa: trafiony jeszcze przez kilka sekund traci zdrowie, a mikstury i balsam leczą go wtedy słabiej. Na budynki i pojazdy nie działa.',
     beer: 'Warzą je tylko Frankowie. Po łyku Towarzystwo przez dłuższy czas nie spada, więc osadnik rzadziej odchodzi od pracy, żeby porozmawiać. Żołnierze go nie piją.',
@@ -234,6 +236,7 @@ export const plContent = {
     amulet_fire: 'Amulet Ognia',
     amulet_thunder: 'Amulet Gromu',
     amulet_wanderer: 'Amulet Wędrowca',
+    desert_cloak: 'Płaszcz Pustyni',
     provisions: 'Prowiant',
     potion_berserker: 'Wywar Berserkera',
     potion_agility: 'Mikstura Zwinności',
@@ -335,6 +338,17 @@ export const plContent = {
         'Dwóch mieczników stoi pod ostrzałem łuczników, a niżej dwóch kolejnych idzie obok siebie na wschód. Noszących miksturę po pierwszej ranie większość strzał nie trafia i wbija się w ziemię u ich stóp, a idący na chwilę wyprzedza towarzysza. Zwykli przyjmują każdą strzałę.',
       stages: {
         volley: 'Pod ostrzałem',
+      },
+    },
+    'desert-cloak': {
+      title: 'Płaszcz Pustyni',
+      summary:
+        'Czterej twoi żołnierze stoją bez ruchu w Płaszczach Pustyni: po 10 sekundach dla ciebie bledną, a wrogowi znikają z oczu i jego patrol atakuje tylko tego bez płaszcza. Niżej dwaj wrogowie w takich samych płaszczach znikają tobie, dopóki twój człowiek nie podejdzie tuż obok.',
+      stages: {
+        hide: 'Ludzie w płaszczach znikają',
+        approach: 'Wyślij wroga tuż obok nich',
+        foes: 'Dwaj wrogowie znikają tobie',
+        find: 'Wyślij swojego człowieka tuż obok nich',
       },
     },
     'berserker-brew': {

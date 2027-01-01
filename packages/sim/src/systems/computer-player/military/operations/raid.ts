@@ -25,7 +25,7 @@ import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { isTravelling } from '../../../movement/nav-state.js';
 import { houseNationOf, shelterCapacityOf } from '../../../readviews/index.js';
-import { playerSeesNode } from '../../../vision/gates.js';
+import { playerSeesEntity, playerSeesNode } from '../../../vision/gates.js';
 import { seatBarracksOf } from '../../base.js';
 import { computerProfileOf } from '../../difficulty.js';
 import { believedBuildings } from '../../knowledge/intel/index.js';
@@ -430,7 +430,7 @@ function followTarget({ world, ctx, seat }: OperationEnv, op: RaidOperation): bo
   const { entity, hx, hy } = op.target;
   if (entity === null || !isAlive(world, entity)) return false;
   const at = nodeOfEntity(world, entity);
-  if (at === null || !playerSeesNode(ctx.fog, seat, at.hx, at.hy)) return false;
+  if (at === null || !playerSeesEntity(world, ctx.fog, seat, entity)) return false;
   op.target.hx = at.hx;
   op.target.hy = at.hy;
   return at.hx !== hx || at.hy !== hy;

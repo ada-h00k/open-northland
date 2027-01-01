@@ -153,6 +153,7 @@ export const NATIONS: ArticleGroup = {
             'Ein Kauf kostet {{market.buyPct}}% des Verkaufspreises, am Weiterverkauf verdienst du also nichts.',
             'Jedes verkaufte Stück senkt den Preis der Ware, jedes gekaufte hebt ihn. Handelst du nicht mehr damit, kehrt der Preis zum üblichen zurück: Nach {{market.recovery}} ist noch etwa ein Drittel des Unterschieds übrig.',
             'Die Händler verkaufen nicht unter {{market.floorPct}}% des üblichen Preises und kaufen nicht über {{market.ceilingPct}}%. Sie warten, bis der Preis besser wird.',
+            'Den [[good:desert_cloak|Wüstenumhang]] gibt es nur im Basar. Er ist die teuerste Ware, und niemand kauft ihn zurück.',
           ],
         },
         { h: 'Kriegsbeute' },

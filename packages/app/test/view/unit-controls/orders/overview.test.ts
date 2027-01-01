@@ -115,7 +115,10 @@ function harness(
 } {
   const issued: Command[] = [];
   const cues: UiCue[] = [];
-  const selection = createUnitSelection(() => true);
+  const selection = createUnitSelection(
+    () => true,
+    () => null,
+  );
   selection.apply([SCOUT.id], false);
   const viewer = fixedViewerSeat(HUMAN_PLAYER);
   const shared = {

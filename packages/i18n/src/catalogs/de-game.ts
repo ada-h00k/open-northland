@@ -1344,6 +1344,7 @@ export const deGame = {
       mealBonus: 'Jede Mahlzeit stellt zusätzlich {hunger}% Energie und {fatigue}% Kondition wieder her',
       drainRelief: 'Energie und Kondition sinken {minutes} Min. lang {pct}% langsamer',
       holdsNeeds: 'Energie und Kondition sinken nicht',
+      hides: 'Nach {seconds} s ohne Bewegung für Feinde unsichtbar',
       damageDealt: '+{pct}% Schaden',
       criticalHit: '{chance}% Chance auf einen Treffer mit ×{times} Schaden',
       damageTaken: '-{pct}% erlittener Schaden',
@@ -2118,6 +2119,10 @@ export const deGame = {
         giveWandererAmulet: {
           label: 'Amulett des Wanderers',
           tip: 'Jeder Mann ohne eines holt sich eines aus dem Lager. Energie und Kondition seines Trägers sinken nicht.',
+        },
+        giveDesertCloak: {
+          label: 'Wüstenumhang',
+          tip: 'Jeder Mann ohne einen holt sich einen aus dem Lager. Wer darin stillsteht, ist für Feinde unsichtbar.',
         },
         giveJavelins: {
           label: 'Wurfspeere',

@@ -20,6 +20,7 @@ const GIVE_SWITCHES = {
   giveCriticalHitAmulet: ['amulet_crithit'],
   giveSpeedAmulet: ['amulet_speed'],
   giveWandererAmulet: ['amulet_wanderer'],
+  giveDesertCloak: ['desert_cloak'],
   giveJavelins: ['javelin'],
   giveThrowingAxes: ['throwing_axe'],
   givePoison: ['poison'],
@@ -88,4 +89,5 @@ export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = [
   'giveCriticalHitAmulet',
   'giveSpeedAmulet',
   'giveWandererAmulet',
+  'giveDesertCloak',
 ];

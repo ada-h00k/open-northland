@@ -923,6 +923,18 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: 'Wüstenumhang',
+        },
+        {
+          list: [
+            'Der [[good:desert_cloak|Wüstenumhang]] belegt einen Platz in der Tasche wie ein Amulett. Wer darin {{cloak.seconds}} s stillsteht, ohne zu gehen, zu arbeiten oder zu kämpfen, ist verborgen: Feinde sehen ihn nicht und greifen ihn nicht an, wilde Tiere auch nicht.',
+            'Wer auf dem Nachbarhex steht, sieht ihn, und mit ihm dessen ganze Seite. Geht er weg, verbirgt der Umhang wieder.',
+            'Ein Schritt, Arbeit, ein eigener Schlag und jeder Treffer verraten ihn sofort, und die {{cloak.seconds}} s beginnen von vorn. Essen und Schlafen stören nicht.',
+            'Die eigene Seite und ihre Verbündeten sehen ihn immer, nur blasser.',
+            'Die Sarazenen kaufen ihn im [[article:bazaar|Basar]]. Jede Nation kann einen erbeuteten Umhang tragen.',
+          ],
+        },
+        {
           h: 'Gift',
         },
         {

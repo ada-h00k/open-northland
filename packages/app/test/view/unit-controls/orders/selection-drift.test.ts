@@ -93,7 +93,10 @@ function harness(
 } {
   const issued: Command[] = [];
   const marked: [Tile, OrderMarkerKind][] = [];
-  const selection = createUnitSelection(() => true);
+  const selection = createUnitSelection(
+    () => true,
+    () => null,
+  );
   selection.apply(initiallySelected, false);
   const deps = {
     answered: createAnsweredOrders(),

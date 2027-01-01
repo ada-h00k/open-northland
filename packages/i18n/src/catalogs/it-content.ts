@@ -140,6 +140,8 @@ export const itContent = {
       'Cibo, Idromele e Spezie di un soldato raccolti in un solo spazio. Contengono due pezzi di cibo, un idromele e una dose di spezie, e ognuno si consuma per conto suo. Un soldato porta al massimo una dose di provviste. Nessun magazzino le accetta.',
     amulet_wanderer:
       'Chi lo porta non ha mai fame né si stanca, nemmeno al lavoro e in viaggio. Lo fa il coniatore nella Zecca. Non si consuma mai.',
+    desert_cloak:
+      'Chi lo indossa e sta fermo sparisce agli occhi di tutti, tranne i suoi e gli alleati. Lo vede solo chi gli arriva accanto. Camminare, lavorare, colpire o essere colpito lo tradisce subito. I Saraceni lo comprano nel loro Bazar. Non si consuma mai.',
     poison:
       'Lo prepara solo il druido egizio. Ogni colpo e ogni tiro andato a segno di chi lo porta avvelena: la vittima continua a perdere salute per qualche secondo, e intanto pozioni e balsamo la curano di meno. A edifici e veicoli non fa nulla.',
     beer: 'La producono solo i Franchi. Dopo un sorso la socialità non cala per un bel po’, così il colono lascia meno spesso il lavoro per parlare con qualcuno. I soldati non la bevono.',
@@ -235,6 +237,7 @@ export const itContent = {
     amulet_fire: 'Amuleto del fuoco',
     amulet_thunder: 'Amuleto del tuono',
     amulet_wanderer: 'Amuleto del viandante',
+    desert_cloak: 'Mantello del deserto',
     provisions: 'Provviste',
     potion_berserker: 'Infuso del berserker',
     potion_agility: "Pozione dell'agilità",
@@ -338,6 +341,17 @@ export const itContent = {
         'Due spadaccini stanno sotto le frecce degli arcieri e più in basso altri due camminano fianco a fianco verso est. Dopo la prima ferita la maggior parte delle frecce manca chi porta la pozione e si pianta nel terreno ai suoi piedi, e quello che cammina prende vantaggio per un momento. Gli altri incassano ogni freccia.',
       stages: {
         volley: 'Sotto tiro',
+      },
+    },
+    'desert-cloak': {
+      title: 'Mantello del deserto',
+      summary:
+        'Quattro tuoi soldati stanno fermi nei Mantelli del deserto: dopo 10 secondi per te sbiadiscono e per il nemico spariscono, e la sua pattuglia attacca solo chi non ha il mantello. Più in basso due nemici con gli stessi mantelli spariscono per te finché il tuo uomo non arriva proprio accanto a loro.',
+      stages: {
+        hide: 'Gli uomini col mantello spariscono',
+        approach: 'Manda il nemico proprio accanto a loro',
+        foes: 'Due nemici spariscono per te',
+        find: 'Manda il tuo uomo proprio accanto a loro',
       },
     },
     'berserker-brew': {

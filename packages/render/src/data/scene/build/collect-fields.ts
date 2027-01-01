@@ -32,6 +32,7 @@ import {
   readEquipmentWeaponGood,
   readFacing,
   readFrost,
+  readHiding,
   readOwnerPlayer,
   readPlayedJob,
   readPoisonStrength,
@@ -128,7 +129,7 @@ export function assignSettlerFields(
   if (player !== undefined) item.player = player;
   if ('Age' in components) item.young = true;
   if (readBehaviourGlow(components)) item.glow = true;
-  if (readBehaviourGhost(components)) item.translucent = true;
+  if (readBehaviourGhost(components) || readHiding(components)) item.translucent = true;
   const visualScale = readVisualScale(components);
   if (visualScale !== undefined) item.visualScale = visualScale;
   if ('Female' in components) item.female = true;

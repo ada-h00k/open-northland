@@ -8,6 +8,8 @@ import {
   fightsPlayer,
   Garrison,
   Health,
+  Hiding,
+  hiddenFrom,
   MAX_PLAYERS,
   Owner,
   PeaceRules,
@@ -137,15 +139,17 @@ export function seatRaiders(
   }
   const sight = sightOf(world, ctx, player);
   const view = sight === null ? UNGATED_VIEW : sight.viewGeneration(player);
+  const hiding = world.componentValueGeneration(Hiding) + world.componentGeneration(Hiding);
   let held = scans.get(player);
   if (held === undefined) {
-    held = { stamp: fighters.stamp - 1, view, raiders: [] };
+    held = { stamp: fighters.stamp - 1, view, hiding, raiders: [] };
     scans.set(player, held);
   }
-  if (held.stamp !== fighters.stamp || held.view !== view) {
+  if (held.stamp !== fighters.stamp || held.view !== view || held.hiding !== hiding) {
     enemiesAmong(world, fighters.fighters, player, sight, held.raiders);
     held.stamp = fighters.stamp;
     held.view = view;
+    held.hiding = hiding;
   }
   return held.raiders;
 }
@@ -158,6 +162,8 @@ interface RaiderScan {
   /** The fog's {@link FogState.viewGeneration} for the seat when its scan is gated, else
    *  {@link UNGATED_VIEW}. */
   view: number;
+  /** The sum of the {@link Hiding} store's generations, which only grow: who hides from the seat. */
+  hiding: number;
   readonly raiders: Raider[];
 }
 
@@ -485,7 +491,7 @@ function enemiesAmong(
   stanceOf.fill(UNREAD);
   let count = 0;
   for (const fighter of fighters) {
-    if (!engages(world, fighter.owner, player)) continue;
+    if (!engages(world, fighter.owner, player) || hiddenFrom(world, player, fighter.entity)) continue;
     if (sight !== null && !playerSeesNode(sight, player, fighter.x, fighter.y)) continue;
     raiders[count++] = fighter;
   }

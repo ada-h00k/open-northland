@@ -900,6 +900,18 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: 'Płaszcz Pustyni',
+        },
+        {
+          list: [
+            '[[good:desert_cloak|Płaszcz Pustyni]] zajmuje miejsce w torbie jak amulet. Kto stoi w nim przez {{cloak.seconds}} s bez marszu, pracy i walki, znika: wrogowie go nie widzą i nie atakują, dzikie zwierzęta też nie.',
+            'Widzi go ten, kto stanie na sąsiednim hexie, a razem z nim cała jego strona. Gdy odejdzie, płaszcz znów ukrywa.',
+            'Krok, praca, zadany cios i każdy otrzymany cios zdradzają go od razu, a {{cloak.seconds}} s liczy się od nowa. Jedzenie i sen nie przeszkadzają.',
+            'Swoi i sojusznicy widzą go zawsze, tylko bledszego.',
+            'Saraceni kupują go na [[article:bazaar|Bazarze]]. Płaszcz, który zdobyła, może nosić każda nacja.',
+          ],
+        },
+        {
           h: 'Trucizna',
         },
         {

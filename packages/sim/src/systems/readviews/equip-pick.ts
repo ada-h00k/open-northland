@@ -61,7 +61,7 @@ export function heroMayChangeSlot(group: EquipCategory): boolean {
 }
 
 /** Whether a hero may put `goodType` in its bag: only a good with an effect that works without needs,
- *  which a hero does not have - a heal, a combat effect or a faster walk. */
+ *  which a hero does not have - a heal, a combat effect, a faster walk or a hiding cloak. */
 export function heroMayCarry(content: ContentSet, goodType: number): boolean {
   const equip = contentIndex(content).goods.get(goodType)?.equip;
   return equip !== undefined && heroMayCarryClass(equip);
@@ -81,6 +81,7 @@ export function heroMayCarryClass(equip: EquipClass): boolean {
     equip.frostOnHitPct !== undefined ||
     equip.fireOnHit !== undefined ||
     equip.shockOnHit !== undefined ||
+    equip.hidesAfterSeconds !== undefined ||
     equip.rage !== undefined ||
     equip.agility !== undefined ||
     equip.thrown !== undefined ||

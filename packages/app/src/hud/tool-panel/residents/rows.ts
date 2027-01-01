@@ -89,6 +89,7 @@ const ITEM_GROUP_OF: Readonly<Record<ResidentItemId, ResidentItemGroup>> = {
   giveCriticalHitAmulet: 'amulets',
   giveSpeedAmulet: 'amulets',
   giveWandererAmulet: 'amulets',
+  giveDesertCloak: 'fight',
   amulet_frost: 'amulets',
   amulet_fire: 'amulets',
   amulet_thunder: 'amulets',

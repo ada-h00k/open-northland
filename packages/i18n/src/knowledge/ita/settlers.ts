@@ -932,6 +932,18 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: 'Mantello del deserto',
+        },
+        {
+          list: [
+            'Il [[good:desert_cloak|Mantello del deserto]] occupa un posto nella borsa come un amuleto. Chi lo indossa e resta fermo per {{cloak.seconds}} s, senza camminare, lavorare o combattere, è nascosto: i nemici non lo vedono e non lo attaccano, e nemmeno gli animali selvatici.',
+            'Lo vede chi si trova sull’esagono accanto, e con lui tutta la sua parte. Quando si allontana, il mantello nasconde di nuovo.',
+            'Un passo, il lavoro, un colpo dato e ogni colpo ricevuto lo tradiscono subito, e i {{cloak.seconds}} s ripartono da capo. Mangiare e dormire non contano.',
+            'I suoi e gli alleati lo vedono sempre, solo più sbiadito.',
+            'I Saraceni lo comprano nel [[article:bazaar|Bazar]]. Ogni nazione può indossare un mantello che ha ottenuto.',
+          ],
+        },
+        {
           h: 'Veleno',
         },
         {

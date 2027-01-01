@@ -195,4 +195,18 @@ describe('a shelf lift over a real Simulation snapshot', () => {
     expect(drawn?.inHouse).toBeUndefined();
     expect(drawn?.x).toBeLessThan(house?.x ?? 0);
   });
+
+  it('draws whoever hides translucent for those who still see him', () => {
+    const sim = new Simulation({ seed: 7, content: testContent(), map: grassMap(4, 1) });
+    for (const x of [0, 2])
+      sim.enqueueSetup({ kind: 'spawnSettler', jobType: CARRIER, x, y: 0, tribe: VIKING });
+    sim.step();
+    const snapshot = sim.snapshot();
+    const hider = snapshot.entities.find((e) => e.components.Settler !== undefined);
+    const entities = snapshot.entities.map((e) =>
+      e === hider ? { ...e, components: { ...e.components, Hiding: { seenBy: 1 } } } : e,
+    );
+    const settlers = collectSpriteScene({ ...snapshot, entities }).items.filter((i) => i.kind === 'settler');
+    expect(settlers.map((i) => i.translucent === true)).toEqual([true, false]);
+  });
 });

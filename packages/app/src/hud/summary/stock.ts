@@ -61,7 +61,14 @@ const GROUP_GOODS: Readonly<Record<StockGroupId, GoodColumns>> = {
   holy_oil: [['holy_oil']],
   other: [
     ['potion_heal_big', 'potion_agility', 'potion_berserker', 'balm_heal', 'poison', 'greek_fire'],
-    ['amulet_strength', 'amulet_defense', 'amulet_crithit', 'amulet_speed', 'amulet_wanderer'],
+    [
+      'amulet_strength',
+      'amulet_defense',
+      'amulet_crithit',
+      'amulet_speed',
+      'amulet_wanderer',
+      'desert_cloak',
+    ],
   ],
 };
 

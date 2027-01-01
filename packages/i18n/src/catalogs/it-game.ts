@@ -1274,6 +1274,7 @@ export const itGame = {
       mealBonus: 'Ogni pasto ripristina in più il {hunger}% di energia e il {fatigue}% di resistenza',
       drainRelief: 'Energia e resistenza calano il {pct}% più lentamente per {minutes} min',
       holdsNeeds: 'Energia e resistenza non calano',
+      hides: 'Invisibile ai nemici dopo {seconds} s senza muoversi',
       damageDealt: '+{pct}% di danno',
       criticalHit: '{chance}% di probabilità di un colpo ×{times}',
       damageTaken: '-{pct}% di danno subito',
@@ -2015,6 +2016,10 @@ export const itGame = {
         giveWandererAmulet: {
           label: 'Amuleto del viandante',
           tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Energia e resistenza di chi lo porta non calano.',
+        },
+        giveDesertCloak: {
+          label: 'Mantello del deserto',
+          tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Chi lo indossa e sta fermo è invisibile ai nemici.',
         },
         giveJavelins: {
           label: 'Giavellotti',

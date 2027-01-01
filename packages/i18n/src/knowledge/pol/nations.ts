@@ -153,6 +153,7 @@ export const NATIONS: ArticleGroup = {
             'Kupno kosztuje {{market.buyPct}}% ceny sprzedaży, więc nie zarobisz na odsprzedawaniu.',
             'Każda sprzedana sztuka obniża cenę towaru, a każda kupiona ją podnosi. Gdy przestajesz nim handlować, cena wraca do zwykłej: po {{market.recovery}} różnica jest około trzy razy mniejsza.',
             'Kupcy nie sprzedają poniżej {{market.floorPct}}% zwykłej ceny i nie kupują powyżej {{market.ceilingPct}}%. Czekają, aż cena się poprawi.',
+            '[[good:desert_cloak|Płaszcz Pustyni]] zdobędziesz tylko na Bazarze. To najdroższy towar i nikt go nie odkupi.',
           ],
         },
         { h: 'Łup z walki' },

@@ -8,7 +8,7 @@ import { readySandstorm } from '../../conflict/sandstorm.js';
 import { stormCentreAt } from '../../conflict/storm-hold.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFighters } from '../../movement/collision/owned-fighters.js';
-import { playerSeesNode } from '../../vision/gates.js';
+import { playerSeesEntity } from '../../vision/gates.js';
 import { nodeOfEntity } from './operations/raid-target.js';
 
 /** The enemy fighters in sight under the storm's full force that make a fight worth the whole charge
@@ -66,7 +66,7 @@ function bestCentre(world: World, ctx: SystemContext, player: number, reach: num
     } else if (
       owner !== undefined &&
       diplomacyStance(world, player, owner) === 'enemy' &&
-      playerSeesNode(ctx.fog, player, at.hx, at.hy)
+      playerSeesEntity(world, ctx.fog, player, e)
     )
       foes.push(at);
   }

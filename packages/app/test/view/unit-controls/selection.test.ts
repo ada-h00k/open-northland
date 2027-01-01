@@ -1,3 +1,4 @@
+import { components } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import { type Ent, snapshotOf } from '../../../../world/test/support/snapshot.js';
 import { pickedGroup } from '../../../src/hud/tool-panel/residents/rows.js';
@@ -5,6 +6,10 @@ import { createUnitSelection, selectionAfter } from '../../../src/view/unit-cont
 
 /** Classifies every id as a unit, for tests about the set rather than the units-only rule. */
 const ALL_UNITS = (): boolean => true;
+/** A viewer of the whole map, from whom nobody hides. */
+const WHOLE_MAP = (): null => null;
+const VIEWER = 0;
+const OTHER = 1;
 /** Ids 100 and up stand for buildings in the units-only rule's tests. */
 const FIRST_BUILDING = 100;
 const BARRACKS = FIRST_BUILDING;
@@ -13,7 +18,7 @@ const isUnit = (id: number): boolean => id < FIRST_BUILDING;
 
 describe('unit selection set', () => {
   it('replaces the set, or extends it when adding', () => {
-    const selection = createUnitSelection(ALL_UNITS);
+    const selection = createUnitSelection(ALL_UNITS, WHOLE_MAP);
     selection.apply([1, 2], false);
     expect([...selection.ids()]).toEqual([1, 2]);
     selection.apply([3], true);
@@ -50,7 +55,7 @@ describe('unit selection gone members', () => {
   const unit = (id: number): Ent => ({ id, components: { Settler: {} } });
 
   it('drops only the members the snapshot no longer holds, and clears when all went', () => {
-    const selection = createUnitSelection(ALL_UNITS);
+    const selection = createUnitSelection(ALL_UNITS, WHOLE_MAP);
     selection.apply([1, 2, 3], false);
     const before = selection.version();
 
@@ -60,5 +65,14 @@ describe('unit selection gone members', () => {
 
     expect(selection.dropGone(snapshotOf([], 2))).toBe(true);
     expect(selection.ids().size).toBe(0);
+  });
+
+  it('drops a member who hides from the viewer', () => {
+    const selection = createUnitSelection(ALL_UNITS, () => VIEWER);
+    selection.apply([1, 2], false);
+    const shown = { id: 1, components: { Settler: {}, Hiding: {} } };
+    const hidden = { id: 2, components: { Settler: {}, Hiding: { seenBy: components.playerBit(OTHER) } } };
+    expect(selection.dropGone(snapshotOf([shown, hidden], 1))).toBe(true);
+    expect([...selection.ids()]).toEqual([1]);
   });
 });

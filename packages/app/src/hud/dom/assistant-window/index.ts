@@ -216,13 +216,14 @@ const SUPPLY_ORDER: readonly GiveSwitchId[] = [
   'giveGreekFire',
   'givePoison',
 ];
-/** The amulets: the one that holds the body's needs, then the four for a fight and the road. */
+/** The amulets: the one that holds the body's needs, then the four for a fight and the road; and the cloak. */
 const CHARM_ORDER: readonly GiveSwitchId[] = [
   'giveWandererAmulet',
   'giveStrengthAmulet',
   'giveDefenseAmulet',
   'giveCriticalHitAmulet',
   'giveSpeedAmulet',
+  'giveDesertCloak',
 ];
 export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindow {
   const copy = messages().hud.assistant;

@@ -116,10 +116,11 @@ The pack's goods differ from the original's too:
 
 - `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer`, good 69
   `potion_berserker`, good 70 `potion_agility`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
-  good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment`, good 78 `spice`, good 79 `throwing_axe`
-  and good 83 `crossbow`, with pile landscape types 91 to 102 and 104 and their piles appended to
-  `ls_goods.bmd` (from bob 155 on). Goods 66, 90 and 91 and landscape types 103, 110 and 111 stay free: the engine adds
-  its frost, fire and thunder amulets there. Landscape types 88 to 90 belong to the stone wall. The bob a piece's record names for its
+  good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment`, good 78 `spice`, good 79 `throwing_axe`,
+  good 83 `crossbow` and good 92 `desert_cloak`, with pile landscape types 91 to 102, 104 and 112 and
+  their piles appended to `ls_goods.bmd` (from bob 155 on). Goods 66, 90 and 91 and landscape types 103, 110
+  and 111 stay free: the engine adds its frost, fire and thunder amulets there. Landscape types 88 to 90
+  belong to the stone wall. The bob a piece's record names for its
   lowest state is its building site, not a damaged look, and the pieces' second byte is a build time as a
   house's is. No house stock or vehicle cargo holds good 67, which lives only in a soldier's bag.
 - The crossbow (weapon type 22) makes a class of its own, job 60 `soldier_crossbow`, for every nation; its
@@ -233,7 +234,8 @@ The pack's goods differ from the original's too:
   them. Two keys of a `[logichousetype]` record make a house a market: `logicmarket <purse> <purse a person>
   <buy %> <sell floor %> <buy ceiling %> <recovery seconds> <talk value> <deal seconds>`, here
   `1000 10 125 40 250 600 15 4`, and a `logicmarketgood <good> <value> <depth> <sellable>` for each good it
-  trades, which also needs a `logicstock` line; a good with 0 for `sellable`, here iron, gold and mushrooms, may only be bought. The
+  trades, which also needs a `logicstock` line; a good with 0 for `sellable`, here iron, gold, mushrooms and
+  the desert cloak, which nobody makes, may only be bought. The
   house holds the purse and the purse a person for each of its owner's people. A third key,
   `logicmarketspoils <soldier> <civilian> <building> <depth>`, here `60 30 35 600`, pays it trade value for
   each enemy person killed and standing building razed, the building by each 10000 of its hit points: `depth` points of spoils at the full rate halve the

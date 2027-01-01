@@ -33,7 +33,7 @@ import { isTravelling } from '../../../movement/nav-state.js';
 import { peopleNear } from '../../../movement/settler-nodes.js';
 import { combatClassOfType } from '../../../readviews/buildings.js';
 import { buildingCombatClass, isFighterJob, isScoutJob, personJobOf } from '../../../readviews/index.js';
-import { playerSeesNode } from '../../../vision/gates.js';
+import { playerSeesEntity } from '../../../vision/gates.js';
 import {
   type BelievedBuildings,
   believedBuildings,
@@ -246,7 +246,7 @@ function eachSeenFighter(
 ): boolean {
   const sight = (e: Entity, owner: number): boolean => {
     const at = nodeOfEntity(world, e);
-    return at !== null && playerSeesNode(ctx.fog, seat, at.hx, at.hy) && visit(e, owner, at);
+    return at !== null && playerSeesEntity(world, ctx.fog, seat, e) && visit(e, owner, at);
   };
   for (let i = 0; i < owners.length; i++) {
     const owner = owners[i] as number;
@@ -328,7 +328,7 @@ function preyOfOwner(
   for (const entity of everySettlerOf(world, owner)) {
     if (!isOpenWorker(world, ctx, entity)) continue;
     const at = nodeOfEntity(world, entity);
-    if (at !== null && playerSeesNode(ctx.fog, seat, at.hx, at.hy)) prey.push({ entity, owner, at });
+    if (at !== null && playerSeesEntity(world, ctx.fog, seat, entity)) prey.push({ entity, owner, at });
   }
   for (const f of fighters) if (f.owner === owner) prey.push({ entity: f.entity, owner, at: f.at });
   return prey;
@@ -352,7 +352,7 @@ export function preyNear(
     for (const entity of peopleNear(world, terrain, owner, centre, nodes)) {
       if (!isOpenWorker(world, ctx, entity)) continue;
       const node = nodeOfEntity(world, entity);
-      if (node !== null && playerSeesNode(ctx.fog, seat, node.hx, node.hy))
+      if (node !== null && playerSeesEntity(world, ctx.fog, seat, entity))
         prey.push({ entity, owner, at: node });
     }
     for (const f of fighters)

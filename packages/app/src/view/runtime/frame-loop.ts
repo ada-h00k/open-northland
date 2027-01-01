@@ -37,6 +37,7 @@ import {
 } from '../../hud/tool-panel/placement.js';
 import { createForeignFlags } from '../foreign-flags.js';
 import type { GameToolPanelHandle } from '../game-tool-panel.js';
+import { createHiddenPeople } from '../hidden-people.js';
 import { createFellingPresenter } from '../map-objects/felling-presenter.js';
 import { placementCursor } from '../placement/cursor.js';
 import { isPlacing } from '../placement/held.js';
@@ -245,8 +246,10 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
       pick.overUpgradeGround === true,
     );
   const signpostOverlay = () => signpostOverlayFrame(cameraCtl.camera(), app.screen.width, app.screen.height);
-  // The sprite pool withholds both the felling presenter's refs and the flags other seats' settlers hold.
+  // The sprite pool withholds the felling presenter's refs, the flags other seats' settlers hold and whoever
+  // hides from the viewer.
   const foreignFlags = createForeignFlags(loop.viewer, loop.sightSeats);
+  const hiddenPeople = createHiddenPeople(loop.viewer);
   // Every version only grows, so their sum moves when any does.
   const plantedBanners = memoBySnapshot(
     (snapshot: WorldSnapshot) =>
@@ -255,14 +258,9 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
   );
   let fellingRefs: ReadonlySet<number> = new Set();
   let hiddenFlags: ReadonlySet<number> = new Set();
+  let hiding: ReadonlySet<number> = new Set();
   const withhold = (): void => {
-    renderer.setWithheldRefs(
-      fellingRefs.size === 0
-        ? hiddenFlags
-        : hiddenFlags.size === 0
-          ? fellingRefs
-          : new Set([...fellingRefs, ...hiddenFlags]),
-    );
+    renderer.setWithheldRefs(new Set([...fellingRefs, ...hiddenFlags, ...hiding]));
   };
   const presentFellings =
     deps.fellingClips === undefined
@@ -479,8 +477,10 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
     // Every frame, stepped or not: a playing clip ends on the tick, and its trunk shows with that frame.
     presentFellings?.(presentEvents, snap.tick);
     const flags = foreignFlags(snap);
-    if (flags !== hiddenFlags) {
+    const people = hiddenPeople(snap);
+    if (flags !== hiddenFlags || people !== hiding) {
       hiddenFlags = flags;
+      hiding = people;
       withhold();
     }
     // A script's earthquake shakes the drawn world alone; picking and the HUD keep the steady frame.

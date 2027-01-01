@@ -23,6 +23,7 @@ import {
 import { entityIdsWith } from '@open-northland/world/game/snapshot/id-index';
 import {
   heldJobType,
+  hiddenFromSeat,
   isWildlife,
   ownerPlayerOf,
   type SnapshotEntity,
@@ -444,7 +445,7 @@ export class MinimapDotPlot {
             this.place(ctx, e, 'animal', ANIMAL_DOT_COLOUR, this.plain);
           return;
         }
-        if (owner === undefined || !this.admits(ctx, owner)) return;
+        if (owner === undefined || !this.admits(ctx, owner) || hiddenFromSeat(e, ctx.viewer)) return;
         const role = this.roleOf(ctx, heldJobType(ctx.people, e));
         if (role === 'hero') {
           if (!layers.heroes) return;

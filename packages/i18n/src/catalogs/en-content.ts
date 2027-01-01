@@ -145,6 +145,8 @@ export const enContent = {
       "A soldier's food, Mead and Spices packed into one slot. They hold two pieces of food, one Mead and one Spices, and each of these is used up by itself. A soldier carries one Provisions at most. No store takes them.",
     amulet_wanderer:
       'Whoever wears it grows neither hungry nor tired, at work and on the road too. The Coiner makes it in the Mint. It never wears out.',
+    desert_cloak:
+      'Whoever stands still in it vanishes from the eyes of everyone but his own side and his allies. Only somebody right beside him sees him. Walking, working, striking or being struck gives him away at once. The Saracens buy it at their Bazaar. It never wears out.',
     poison:
       'Only the Egyptian Druid brews it. Every blow and shot its bearer lands poisons: the victim goes on losing health for a few seconds, and potions and balms heal him less meanwhile. It does nothing to buildings and vehicles.',
     beer: "Only the Franks brew it. After a sip a settler's company does not drop for a good while, so he leaves his work for a talk less often. Soldiers do not drink it.",
@@ -240,6 +242,7 @@ export const enContent = {
     amulet_fire: 'Amulet of Fire',
     amulet_thunder: 'Amulet of Thunder',
     amulet_wanderer: "Wanderer's Amulet",
+    desert_cloak: 'Desert Cloak',
     provisions: 'Provisions',
     potion_berserker: "Berserker's Brew",
     potion_agility: 'Agility Potion',
@@ -342,6 +345,17 @@ export const enContent = {
         "Two swordsmen stand under bowmen's arrows and below them two more walk east side by side. After the first wound most arrows miss those who carry the potion and stick in the ground at their feet, and the walking one pulls ahead for a moment. The plain ones take every arrow.",
       stages: {
         volley: 'Under fire',
+      },
+    },
+    'desert-cloak': {
+      title: 'Desert Cloak',
+      summary:
+        'Four of your soldiers keep still in Desert Cloaks: after 10 seconds they turn faint for you and vanish for the enemy, whose patrol attacks only the man without a cloak. Further down two enemies in the same cloaks vanish for you until your man comes right up to them.',
+      stages: {
+        hide: 'The cloaked men vanish',
+        approach: 'Send the enemy right up to them',
+        foes: 'Two enemies vanish for you',
+        find: 'Send your man right up to them',
       },
     },
     'berserker-brew': {

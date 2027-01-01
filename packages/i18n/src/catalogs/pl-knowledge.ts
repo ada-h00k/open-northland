@@ -187,6 +187,7 @@ export const plKnowledge = {
       health: '+{pct}% zdrowia',
       drainRelief: 'Energia i Wytrzymałość spadają o {pct}% wolniej przez {time}',
       holdsNeeds: 'Energia i Wytrzymałość nie spadają',
+      hides: 'Niewidoczny dla wrogów po {seconds} s bez ruchu',
       soldierOnly: 'Nosi go tylko żołnierz',
       mend: '+{pct}% zdrowia w ciągu {seconds} s',
       experienceGain: 'Doświadczenie z pracy i walki ×{factor}',

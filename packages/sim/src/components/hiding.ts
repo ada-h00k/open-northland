@@ -1,0 +1,26 @@
+import { defineComponent, type Entity, type World } from '../ecs/world.js';
+import { playerBit } from './match.js';
+import { isValidPlayer, MAX_PLAYERS } from './players/ownership.js';
+
+/** The bit of {@link Hiding} `seenBy` the animals of nobody share, past every player's. */
+export const WILD_SIGHT_BIT = 1 << MAX_PLAYERS;
+
+/**
+ * A person who carries a good that hides its bearer while he keeps still (`equip.hidesAfterSeconds`).
+ * `systems/conflict/hiding.ts` keeps it on exactly those people.
+ */
+export const Hiding = defineComponent<{
+  /** The tick he has kept still since; undefined while he walks, works or fights. */
+  stillSince: number | undefined;
+  /** The players who see him while he is hidden, as slot bits with {@link WILD_SIGHT_BIT}; undefined while he
+   *  is not hidden and everybody does. */
+  seenBy: number | undefined;
+}>('Hiding', 'settlers', { simOnlyFields: ['stillSince'] });
+
+/** Whether `e` is hidden from `player`, or from the animals of nobody when that is undefined. */
+export function hiddenFrom(world: World, player: number | undefined, e: Entity): boolean {
+  const seenBy = world.tryGet(e, Hiding)?.seenBy;
+  if (seenBy === undefined) return false;
+  if (player === undefined) return (seenBy & WILD_SIGHT_BIT) === 0;
+  return isValidPlayer(player) && (seenBy & playerBit(player)) === 0;
+}

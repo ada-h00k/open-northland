@@ -11,8 +11,10 @@ import {
   Health,
   hasAnimalFlag,
   hasHouseBehaviour,
+  hiddenFrom,
   isWildlife,
   Owner,
+  ownerOf,
   Palisade,
   Person,
   Position,
@@ -128,11 +130,12 @@ export function pressesWildAttack(world: World, e: Entity): boolean {
 }
 
 /** Whether an unowned animal's attack on `t` goes on. Original behavior: until the target is dead or gone
- *  from the open map, whatever the animal's anger. */
+ *  from the open map, whatever the animal's anger. Our rule: one that hides is gone too. */
 export function keepsWildTarget(world: World, self: Entity, t: Entity): boolean {
   if (t === self || !world.isAlive(t) || !world.has(t, Settler) || !world.has(t, Position)) return false;
   if ((world.tryGet(t, Health)?.hitpoints ?? 0) <= 0) return false;
   if (world.has(t, Resting) || standsAtPost(world, t) !== null) return false;
+  if (hiddenFrom(world, ownerOf(world, self), t)) return false;
   return !isManningShelter(world, t);
 }
 
@@ -256,6 +259,7 @@ export function isValidTarget(
   if (!mayTarget(world, ctx, self, attacker.tribe, attacker.jobType, t, world.get(t, Settler).tribe)) {
     return false;
   }
+  if (hiddenFrom(world, ownerOf(world, self), t)) return false;
   return !isManningShelter(world, t);
 }
 
@@ -416,7 +420,7 @@ export function isFleeThreat(
   if (!world.has(t, Health) || !world.has(t, Position)) return false;
   if (world.get(t, Health).hitpoints <= 0) return false;
   if (building) return true;
-  if (!world.has(t, Settler)) return false;
+  if (!world.has(t, Settler) || hiddenFrom(world, selfOwner.player, t)) return false;
   if (standsAtPost(world, t) !== null) return false;
   return !isManningShelter(world, t);
 }

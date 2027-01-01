@@ -3,6 +3,7 @@ import type { ExperienceStar } from '@open-northland/render';
 import { bucketedWhere, systems, type TileBox, type WorldSnapshot } from '@open-northland/sim';
 import {
   heldJobType,
+  hiddenFromSeat,
   ownerPlayerOf,
   playedJobType,
   type SnapshotEntity,
@@ -70,6 +71,7 @@ const NO_TRACKS: readonly number[] = [];
  * - every soldier, whoever owns him, wears a star for his personal fight experience (our rule: one
  *   counter for every weapon, full at a hundred points earned by blow time);
  * - the player's own selected people wear a second star for experience in their trade.
+ * Whoever hides from the viewer wears none.
  * Approximation: the trade star reads the best of the trade's tracks, as the panel does, where the original
  * reads its job-efficiency factor.
  */
@@ -80,7 +82,7 @@ export function computeExperienceStars(
 ): ExperienceStar[] {
   const candidates = { wearers: SEASONED_FIGHTERS, selected: inputs.selected };
   return overheadMarks(snapshot, candidates, box, (e, { x, y }): ExperienceStar | undefined => {
-    if (e.components.Person === undefined) return undefined;
+    if (e.components.Person === undefined || hiddenFromSeat(e, inputs.viewer)) return undefined;
     const jobType = inputs.heldJobOf(e);
     if (jobType === undefined) return undefined;
     const experience = settlerExperienceOf(e.components);

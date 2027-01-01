@@ -10,7 +10,6 @@ import {
 } from '../../../components/index.js';
 import { isPlayerDead } from '../../../components/match.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import { everySettlerOf } from '../../ai-shared/home-roster.js';
 import { TOWER_POST_STRENGTH } from '../../ai-shared/military/census.js';
 import {
@@ -23,7 +22,7 @@ import {
 import { isManningPost } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
-import { fogHides, playerSeesNode } from '../../vision/gates.js';
+import { fogHides, playerSeesEntity } from '../../vision/gates.js';
 import { computerProfileOf, shareOf } from '../difficulty.js';
 import { minutesToTicks } from '../game-phase.js';
 import {
@@ -233,10 +232,7 @@ function knownArmy(
   for (let i = 0; i < ownedFighters.length; i++) {
     const e = ownedFighters[i] as Entity;
     if (!isLiveFighter(world, e)) continue;
-    const pos = world.tryGet(e, Position);
-    if (pos === undefined) continue;
-    if (!playerSeesNode(ctx.fog, seat, nodeHxOfPosition(pos.x, pos.y), nodeHyOfPosition(pos.x, pos.y)))
-      continue;
+    if (!world.has(e, Position) || !playerSeesEntity(world, ctx.fog, seat, e)) continue;
     men++;
     const value = unitPoints(world, ctx, e);
     points += postedWeight !== COUNTED_ONCE && isManningPost(world, ctx, e) ? value * postedWeight : value;

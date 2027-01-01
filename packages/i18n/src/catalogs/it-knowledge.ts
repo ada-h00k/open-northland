@@ -205,6 +205,7 @@ export const itKnowledge = {
       health: '+{pct}% salute',
       drainRelief: 'energia e resistenza calano il {pct}% più lentamente per {time}',
       holdsNeeds: 'energia e resistenza non calano',
+      hides: 'invisibile ai nemici dopo {seconds} s senza muoversi',
       soldierOnly: 'lo porta solo un soldato',
       mend: '+{pct}% di salute in {seconds} s',
       experienceGain: 'Esperienza di lavoro e combattimento ×{factor}',

@@ -16,6 +16,7 @@ import {
   GOOD_BEER,
   GOOD_CATAPULT_BYZANTINE,
   GOOD_CROSSBOW,
+  GOOD_DESERT_CLOAK,
   GOOD_GREEK_FIRE,
   GOOD_JAVELIN,
   GOOD_PARCHMENT,
@@ -186,6 +187,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   // Formed in a soldier's bag and kept only there.
   { typeId: GOOD_PROVISIONS, id: 'provisions', name: 'Provisions', storable: false },
   { typeId: GOOD_AMULET_WANDERER, id: 'amulet_wanderer', name: "Wanderer's Amulet", storable: true },
+  { typeId: GOOD_DESERT_CLOAK, id: 'desert_cloak', name: 'Desert Cloak', storable: true },
   { typeId: GOOD_POTION_BERSERKER, id: 'potion_berserker', name: "Berserker's Brew", storable: true },
   { typeId: GOOD_POTION_AGILITY, id: 'potion_agility', name: 'Agility Potion', storable: true },
   { typeId: GOOD_JAVELIN, id: 'javelin', name: 'Javelin', storable: true },

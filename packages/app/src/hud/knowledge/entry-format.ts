@@ -181,6 +181,9 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
           }),
         ]),
     ...(equip.holdsBodyNeeds === true ? [text.holdsNeeds] : []),
+    ...(equip.hidesAfterSeconds === undefined
+      ? []
+      : [formatMessage(text.hides, { seconds: equip.hidesAfterSeconds })]),
     ...(equip.soldierOnly === true ? [text.soldierOnly] : []),
     ...(equip.mend === undefined
       ? []

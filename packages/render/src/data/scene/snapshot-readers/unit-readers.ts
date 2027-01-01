@@ -455,6 +455,11 @@ export function readBehaviourGhost(components: Readonly<Record<string, unknown>>
   return (flags & MISSION_BEHAVIOUR.GHOST) !== 0;
 }
 
+/** Whether a person hides (`Hiding`): who still sees him draws him half transparent. */
+export function readHiding(components: Readonly<Record<string, unknown>>): boolean {
+  return readNumField(components, 'Hiding', 'seenBy') !== undefined;
+}
+
 /** The factor a unit draws at about its feet (`VisualScale.pct` / 100), or undefined at full size. */
 export function readVisualScale(components: Readonly<Record<string, unknown>>): number | undefined {
   const pct = readNumField(components, 'VisualScale', 'pct');

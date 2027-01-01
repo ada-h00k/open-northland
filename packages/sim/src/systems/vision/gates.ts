@@ -1,4 +1,11 @@
-import { FOG_MODE, type FogMode, fogSettings, hasMetContact, Position } from '../../components/index.js';
+import {
+  FOG_MODE,
+  type FogMode,
+  fogSettings,
+  hasMetContact,
+  hiddenFrom,
+  Position,
+} from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
 import { FOG_STATE, type FogState } from './state.js';
@@ -92,8 +99,9 @@ export function playerHasMet(
 
 /**
  * Whether `player` currently sees the entity `target`. Authored rule: a unit in fog can be neither
- * auto-engaged nor fled from, while a position-less target has no cell to hide in and is seen. A pure read
- * of the mask frozen this tick, so nearest-search winners stay deterministic.
+ * auto-engaged nor fled from, while a position-less target has no cell to hide in and is seen. A man who
+ * hides ({@link hiddenFrom}) is unseen whatever the fog. A pure read of state frozen this tick, so
+ * nearest-search winners stay deterministic.
  */
 export function playerSeesEntity(
   world: World,
@@ -101,6 +109,7 @@ export function playerSeesEntity(
   player: number,
   target: Entity,
 ): boolean {
+  if (hiddenFrom(world, player, target)) return false;
   if (fog === undefined || fog.activeMode === FOG_MODE.OFF) return true;
   const p = world.tryGet(target, Position);
   if (p === undefined) return true;

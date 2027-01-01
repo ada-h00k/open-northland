@@ -34,7 +34,7 @@ import { mannedPostOf } from '../../../conflict/tower-post.js';
 import type { SystemContext } from '../../../context.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
 import { isScoutJob } from '../../../readviews/index.js';
-import { playerSeesNode } from '../../../vision/gates.js';
+import { playerSeesEntity, playerSeesNode } from '../../../vision/gates.js';
 import type { FogState } from '../../../vision/state.js';
 import { computerProfileOf } from '../../difficulty.js';
 import { minutesToTicks } from '../../game-phase.js';
@@ -192,7 +192,7 @@ function observeForces(
     if (pos === undefined) continue;
     const hx = nodeHxOfPosition(pos.x, pos.y);
     const hy = nodeHyOfPosition(pos.x, pos.y);
-    if (!playerSeesNode(ctx.fog, seat, hx, hy)) continue;
+    if (!playerSeesEntity(world, ctx.fog, seat, e)) continue;
     const points = unitPoints(world, ctx, e);
     seen++;
     if (isRangedFighter(world, ctx, e)) seenArchers++;

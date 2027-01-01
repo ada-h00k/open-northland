@@ -71,6 +71,7 @@ export const GOOD_AMULET_FROST = 166;
 export const GOOD_AMULET_THUNDER = 191;
 export const GOOD_PROVISIONS = 167;
 export const GOOD_AMULET_WANDERER = 168;
+export const GOOD_DESERT_CLOAK = 192;
 export const GOOD_POTION_BERSERKER = 169;
 export const GOOD_POTION_AGILITY = 170;
 export const GOOD_JAVELIN = 171;
@@ -212,6 +213,9 @@ const AMULET_DEFENSE_DAMAGE_TAKEN_PCT = 60;
 const AMULET_SPEED_STEP_TICKS_SAVED = 2;
 /** Our balance: the original's speed amulet only saves its ticks. */
 const AMULET_SPEED_STEP_PENALTY_PCT = 50;
+/** The desert cloak, our item and our balance: long enough that no fighter slips out of a running fight, short
+ *  enough to lay an ambush with. */
+const DESERT_CLOAK_HIDES_AFTER_SECONDS = 10;
 /** The berserker's brew, our balance. Measured at half this length, at 130 percent paces and 75 percent damage,
  *  in even and outnumbered fights of chain-clad long swords, a rage is worth about one strength or defence
  *  amulet while it lasts, and the spent spell after it leaves the drinker weaker than an undrugged one. */
@@ -520,6 +524,13 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: false,
     holdsBodyNeeds: true,
+  },
+  {
+    typeId: GOOD_DESERT_CLOAK,
+    id: 'desert_cloak',
+    category: 'misc',
+    wears: false,
+    hidesAfterSeconds: DESERT_CLOAK_HIDES_AFTER_SECONDS,
   },
   {
     typeId: GOOD_BALM_HEAL,

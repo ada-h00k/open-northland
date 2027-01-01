@@ -54,6 +54,7 @@ export {
   readEquipmentMisc,
   readEquipmentWeaponGood,
   readFrost,
+  readHiding,
   readOwnerPlayer,
   readPersonView,
   readPlayedJob,

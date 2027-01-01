@@ -151,6 +151,8 @@ export const FRAME_INDEX_READERS: readonly AppFrameIndexReader[] = [
   { name: 'flag holders', read: (snapshot) => flagHolderOf(snapshot, NO_ENTITY, NO_SEAT) },
   // The sprite pool hides other seats' work flags, read every frame.
   { name: 'flag holdings', read: (snapshot) => flagHoldingsOf(snapshot) },
+  // Nor does it draw whoever hides from the viewer.
+  { name: 'hiding people', read: (snapshot) => entitiesWith(snapshot, 'Hiding') },
   // The assistant window reads it per frame while it is open.
   { name: 'assistant bookings', read: (snapshot) => assistantBookingsOf(snapshot, NO_SEAT) },
   {

@@ -52,6 +52,7 @@ import { combatGesturesScene } from './combat/combat-gestures.js';
 import { creatureBloodScene } from './combat/creature-blood.js';
 import { crossbowScene } from './combat/crossbow.js';
 import { deathLootScene } from './combat/death-loot.js';
+import { desertCloakScene } from './combat/desert-cloak.js';
 import { equipmentScene } from './combat/equipment.js';
 import { equipmentEffectsScene } from './combat/equipment-effects.js';
 import { fireScene } from './combat/fire.js';
@@ -250,6 +251,7 @@ export const SCENES: readonly SceneDefinition[] = [
   thunderScene,
   berserkerBrewScene,
   agilityScene,
+  desertCloakScene,
   javelinScene,
   throwingAxeScene,
   meleeChaseScene,

@@ -63,7 +63,10 @@ function harness(
   > = {},
 ) {
   const issued: Command[] = [];
-  const selection = createUnitSelection(() => true);
+  const selection = createUnitSelection(
+    () => true,
+    () => null,
+  );
   selection.apply([SOLDIER], false);
   const targets = {
     ...NO_TARGETS,

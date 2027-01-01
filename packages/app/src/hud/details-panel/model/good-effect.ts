@@ -170,6 +170,9 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   if (meal !== undefined)
     parts.push(formatMessage(copy.mealBonus, { hunger: meal.hunger, fatigue: meal.fatigue }));
   if (equip.holdsBodyNeeds === true) parts.push(copy.holdsNeeds);
+  if (equip.hidesAfterSeconds !== undefined) {
+    parts.push(formatMessage(copy.hides, { seconds: equip.hidesAfterSeconds }));
+  }
   if (equip.damageDealtPct !== undefined) {
     parts.push(formatMessage(copy.damageDealt, { pct: equip.damageDealtPct - WHOLE_PCT }));
   }

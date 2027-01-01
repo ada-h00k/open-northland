@@ -10,6 +10,7 @@ import { combatSystem } from './conflict/combat.js';
 import { animalFrightSystem } from './conflict/fright.js';
 import { frostSystem } from './conflict/frost.js';
 import { groundFireSystem } from './conflict/ground-fire.js';
+import { hidingSystem } from './conflict/hiding.js';
 import { poisonSystem } from './conflict/poison.js';
 import { projectileSystem } from './conflict/projectile.js';
 import { rageSystem } from './conflict/rage.js';
@@ -203,6 +204,8 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'construction', system: constructionSystem },
   // Vision rebuilds after movement and before combat, so a fresh fog mode is honoured this tick.
   { name: 'vision', system: visionSystem },
+  // After everyone walked and before combat, so nobody takes aim at a man who is hidden this tick.
+  { name: 'hiding', system: hidingSystem },
   // Reads and writes frost alone, so its place among the others is free.
   { name: 'frost', system: frostSystem },
   // Before combat, so a phase that ends this tick no longer paces the swings and shots started this tick.

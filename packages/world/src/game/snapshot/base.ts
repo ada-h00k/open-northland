@@ -50,6 +50,20 @@ export function ownerPlayerOf(e: SnapshotEntity): number | undefined {
   return num(owner?.player);
 }
 
+const hidingSeenBy = (e: SnapshotEntity): number | undefined =>
+  num((e.components.Hiding as { seenBy?: unknown } | undefined)?.seenBy);
+
+/** Whether `e` hides, whoever still sees him. */
+export function isHiding(e: SnapshotEntity): boolean {
+  return hidingSeenBy(e) !== undefined;
+}
+
+/** Whether `e` hides from `seat` (`Hiding`); from nobody on the whole map (null). */
+export function hiddenFromSeat(e: SnapshotEntity, seat: number | null): boolean {
+  const seenBy = hidingSeenBy(e);
+  return seat !== null && seenBy !== undefined && (seenBy & components.playerBit(seat)) === 0;
+}
+
 /** Bitmask of the players a storehouse's owner opened it to; zero for a store nobody shares. */
 export function storeSharedWithOf(e: SnapshotEntity): number {
   return num((e.components.StoreSharing as { players?: unknown } | undefined)?.players) ?? 0;

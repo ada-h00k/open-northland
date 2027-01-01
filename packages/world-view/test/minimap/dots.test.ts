@@ -10,7 +10,7 @@ import {
   terrainWorldBounds,
   tileToScreen,
 } from '@open-northland/render';
-import { type DiplomacyState, FOG_MODE, FOG_STATE, type FogView, fx } from '@open-northland/sim';
+import { components, type DiplomacyState, FOG_MODE, FOG_STATE, type FogView, fx } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import { type Ent, snapshotOf } from '../../../world/test/support/snapshot.js';
 import {
@@ -203,6 +203,15 @@ describe('forEachMinimapDot', () => {
     ]);
     expect(dotsOf(world, { fog, filters: only('buildings') })).toHaveLength(1);
     expect(dotsOf(world)).toHaveLength(4); // no fog view: everything shows
+  });
+
+  it('leaves out whoever hides from the viewer, and shows him to his own side and on the whole map', () => {
+    const cloaked = person(1, FOE, 2, 2);
+    const hiding = { ...cloaked.components, Hiding: { seenBy: components.playerBit(FOE) } };
+    const world = [{ ...cloaked, components: hiding }, person(2, FOE, 6, 6)];
+    expect(dotsOf(world, { viewer: VIEWER })).toHaveLength(1);
+    expect(dotsOf(world, { viewer: FOE })).toHaveLength(2);
+    expect(dotsOf(world, { viewer: null })).toHaveLength(2);
   });
 
   it("plots the world view's remembered buildings and vehicles on explored ground, owner and layer filtered", () => {
