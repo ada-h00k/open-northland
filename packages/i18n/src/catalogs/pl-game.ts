@@ -2516,7 +2516,7 @@ export const plGame = {
       gainLevel: 'Oprócz tego poziom komputera: +{gain}',
       made: 'razem {units} szt.',
       madeTip:
-        'Cała produkcja w wybranym okresie, z premiami z doświadczenia, narzędzi, nacji, budynków i Złotego Wieku.',
+        'Cała produkcja w wybranym okresie, z premiami z doświadczenia, narzędzi, nacji, budynków, Złotego Wieku i poziomu komputera.',
       faster: 'tempo +{percent}%',
       fasterTip: 'Tempo uderzeń i połowu względem nowicjusza z tym samym narzędziem. Bez czasu chodzenia.',
       fasterToo: 'Tempo pracy narzędziem: +{percent}%',

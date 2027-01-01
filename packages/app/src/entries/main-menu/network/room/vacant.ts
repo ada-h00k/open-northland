@@ -1,6 +1,7 @@
 import type { RoomSeatView, RoomView, VacantSeatMode } from '@open-northland/net-protocol';
 import { components } from '@open-northland/sim';
 import { type DropdownChoice, dropdownControl } from '@open-northland/ui/parts/dropdown';
+import { levelBonusText } from '@open-northland/world/game/match/level-bonus';
 import { vacantId, vacantLabel } from '../../lobby/local-seats.js';
 import type { VacantChoice } from '../../lobby/roster-state.js';
 import type { NetworkRoomDeps } from './types.js';
@@ -68,6 +69,7 @@ export function vacantControl({ client, copy }: Pick<NetworkRoomDeps, 'client' |
       dropdown.setEntries(entriesOf(choices, isResumed(room)));
       dropdown.setActive(vacantId(now));
       dropdown.setDisabled(disabled);
+      dropdown.root.title = levelBonusText(now.difficulty) ?? '';
     },
     /** Whether there is anything to choose. */
     offers: (room: RoomView, seat: RoomSeatView): boolean => choicesOf(room, seat).length > 1,

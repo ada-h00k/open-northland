@@ -2544,7 +2544,7 @@ export const enGame = {
       gainLevel: 'Besides it the level of the computer player: +{gain}',
       made: '{units} units in all',
       madeTip:
-        'Everything made over the chosen range, with the bonuses from experience, tools, the nation, buildings and the Golden Age.',
+        'Everything made over the chosen range, with the bonuses from experience, tools, the nation, buildings, the Golden Age and the level of a computer player.',
       faster: 'pace +{percent}%',
       fasterTip: 'Pace of strokes and fishing against a novice with the same tool. Walking not counted.',
       fasterToo: 'Pace of work with the tool: +{percent}%',

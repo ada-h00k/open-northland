@@ -2428,7 +2428,7 @@ export const chtGame = {
       gainGoldenAge: '另有黃金時代加成：+{gain}',
       gainLevel: '另有電腦玩家難度加成：+{gain}',
       made: '共{units}件',
-      madeTip: '所選時段內的全部產量，包括經驗、工具、民族、建築和黃金時代加成。',
+      madeTip: '所選時段內的全部產量，包括經驗、工具、民族、建築、黃金時代和電腦玩家難度加成。',
       faster: '速度+{percent}%',
       fasterTip: '敲打和捕魚的速度，與拿同樣工具的新手相比。不計走路時間。',
       fasterToo: '使用工具的工作速度：+{percent}%',

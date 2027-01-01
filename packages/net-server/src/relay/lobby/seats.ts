@@ -7,6 +7,9 @@ import type {
 } from '@open-northland/net-protocol';
 import type { Member, Refusal } from '../member.js';
 
+/** The level of a computer that takes over a person's seat: what the sim plays a seat at when nobody names one. */
+const HANDED_OVER_DIFFICULTY: ComputerDifficulty = 'hard';
+
 interface Seat {
   readonly player: number;
   /** What the seat is while nobody sits in it. */
@@ -77,10 +80,13 @@ export class SeatTable {
     return seat.vacantMode === 'computer' ? 'computer' : 'idle';
   }
 
-  /** A departure's handover, which stands whatever the lobby offered. */
+  /** A departure's handover, which stands whatever the lobby offered. The computer plays it at
+   *  {@link HANDED_OVER_DIFFICULTY}, not at the level the lobby chose before a person sat down. */
   vacate(player: number, mode: DepartedSeatMode): void {
     const seat = this.at(player);
-    if (seat !== null) seat.vacantMode = mode;
+    if (seat === null) return;
+    seat.vacantMode = mode;
+    if (mode === 'computer' && seat.difficulty !== undefined) seat.difficulty = HANDED_OVER_DIFFICULTY;
   }
 
   claim(member: Member, player: number): Refusal {

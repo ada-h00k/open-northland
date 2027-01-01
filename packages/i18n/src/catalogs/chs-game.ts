@@ -2427,7 +2427,7 @@ export const chsGame = {
       gainGoldenAge: '另有黄金时代加成：+{gain}',
       gainLevel: '另有电脑玩家难度加成：+{gain}',
       made: '共{units}件',
-      madeTip: '所选时段内的全部产量，包括经验、工具、民族、建筑和黄金时代加成。',
+      madeTip: '所选时段内的全部产量，包括经验、工具、民族、建筑、黄金时代和电脑玩家难度加成。',
       faster: '速度+{percent}%',
       fasterTip: '敲打和捕鱼的速度，与拿同样工具的新手相比。不计走路时间。',
       fasterToo: '使用工具的工作速度：+{percent}%',

@@ -1,6 +1,9 @@
-import type { RoomSeatSetup } from '@open-northland/net-protocol';
+import { type RoomSeatSetup, TICK_MS } from '@open-northland/net-protocol';
 import { describe, expect, it } from 'vitest';
 import { SETTINGS, stage, TOKEN_A, TOKEN_B } from '../../support/message-stage.js';
+
+/** How many ticks after everybody loaded the match surely runs. */
+const STARTED_AFTER_TICKS = 4;
 
 /** A seat a person may take, a free seat the computer plays at a level, and the map's own camp. */
 const LEVEL_SEATS: readonly RoomSeatSetup[] = [
@@ -78,6 +81,28 @@ describe('computer seat levels in the lobby', () => {
       { player: 1, mode: 'computer', color: 1, difficulty: 'easy' },
       { player: 2, mode: 'map-ai', color: 2 },
     ]);
+  });
+});
+
+it('shows the level the computer takes a left seat over at, not the one chosen before', () => {
+  const s = stage();
+  const a = s.introduce(TOKEN_A, 'Ania');
+  const b = s.introduce(TOKEN_B, 'Bartek');
+  const settings = { ...SETTINGS, kickedSeatMode: 'computer' as const };
+  a.send({ kind: 'createRoom', settings, seats: LEVEL_SEATS });
+  b.send({ kind: 'joinRoom', roomId: a.last('room')?.room.id });
+  a.send({ kind: 'claimSeat', player: 0 });
+  a.send({ kind: 'setSeat', player: 1, difficulty: 'extreme' });
+  b.send({ kind: 'claimSeat', player: 1 });
+  a.send({ kind: 'setReady', ready: true });
+  b.send({ kind: 'setReady', ready: true });
+  a.send({ kind: 'start' });
+  for (const peer of [a, b]) peer.send({ kind: 'loaded', tick: 0, world: 0 });
+  for (let i = 0; i < STARTED_AFTER_TICKS; i++) s.advance(TICK_MS);
+  b.send({ kind: 'leaveRoom' });
+  expect(a.last('room')?.room.seats.find((row) => row.player === 1)).toMatchObject({
+    mode: 'computer',
+    difficulty: 'hard',
   });
 });
 

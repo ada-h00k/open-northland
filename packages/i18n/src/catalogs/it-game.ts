@@ -2565,7 +2565,7 @@ export const itGame = {
       gainLevel: 'In più il livello del giocatore computer: +{gain}',
       made: '{units} unità in tutto',
       madeTip:
-        "Tutta la produzione nel periodo scelto, compresi i bonus dell'esperienza, degli attrezzi, della nazione, degli edifici e dell'Età dell'Oro.",
+        "Tutta la produzione nel periodo scelto, compresi i bonus dell'esperienza, degli attrezzi, della nazione, degli edifici, dell'Età dell'Oro e del livello del giocatore computer.",
       faster: 'ritmo +{percent}%',
       fasterTip:
         'Ritmo dei colpi e della pesca rispetto a un novizio con lo stesso attrezzo. Cammino escluso.',

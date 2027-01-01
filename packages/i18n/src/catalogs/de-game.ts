@@ -2673,7 +2673,7 @@ export const deGame = {
       gainLevel: 'Dazu die Stufe des Computerspielers: +{gain}',
       made: 'insgesamt {units} Stück',
       madeTip:
-        'Gesamte Produktion im gewählten Zeitraum, mit den Boni aus Erfahrung, Werkzeug, Nation, Gebäuden und Goldenem Zeitalter.',
+        'Gesamte Produktion im gewählten Zeitraum, mit den Boni aus Erfahrung, Werkzeug, Nation, Gebäuden, Goldenem Zeitalter und der Stufe des Computerspielers.',
       faster: 'Tempo +{percent}%',
       fasterTip:
         'Tempo der Schläge und des Fischfangs gegenüber einem Neuling mit demselben Werkzeug. Ohne Gehzeit.',

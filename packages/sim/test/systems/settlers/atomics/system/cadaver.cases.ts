@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   Carrying,
   Health,
+  Owner,
   Position,
   Resource,
   ResourceLayers,
@@ -18,6 +19,7 @@ import {
   PICKUP_STROKES_PER_UNIT,
 } from '../../../../../src/systems/settlers/atomics/effects/goods/harvest.js';
 import { resourceOfGoodAtNode } from '../../../../../src/systems/spatial/resources.js';
+import { computerSeat } from '../../../../fixtures/computer-seat.js';
 import { withNationTraits } from '../../../../fixtures/content/nation.js';
 import { testContent } from '../../../../fixtures/content.js';
 import { nextTickCtxOf } from '../../../../fixtures/context.js';
@@ -27,6 +29,7 @@ import { ctxOf, startAtomic } from './support.js';
 
 describe('atomicSystem - hunter kill leaves a harvestable carcass (spawnCarcasses follow-up)', () => {
   const VIKING = 1;
+  const COMPUTER = 2;
   const HUNTER = 15; // job 15 - JOB_TYPE_HUMAN_HUNTER
   const WOODCUTTER = 1; // a non-hunter trade
   const COW = 13; // fixture `maximumcadaversize` 4: leather, meat, leather, meat
@@ -150,6 +153,17 @@ describe('atomicSystem - hunter kill leaves a harvestable carcass (spawnCarcasse
     const sim = simWithMap();
     const hunter = combatant(sim, VIKING, HUNTER, 0, 0);
     sim.world.mut(hunter, SettlerProgress).skill = new Map([[HUNTER_GENERAL_TRACK, EXPERIENCE_MASTERY_XP]]);
+    const cow = prey(sim, COW, 3, 0, 20);
+    startAtomic(sim, hunter, { kind: 'attack', target: cow, damage: 100 }, 1, 81);
+    atomicSystem(sim.world, nextTickCtxOf(sim));
+    expect(plucks(sim)).toHaveLength(6);
+  });
+
+  it("the extreme computer's hunter gets half as much again out of a body", () => {
+    const sim = simWithMap();
+    computerSeat(sim, COMPUTER, 'extreme');
+    const hunter = combatant(sim, VIKING, HUNTER, 0, 0);
+    sim.world.add(hunter, Owner, { player: COMPUTER });
     const cow = prey(sim, COW, 3, 0, 20);
     startAtomic(sim, hunter, { kind: 'attack', target: cow, damage: 100 }, 1, 81);
     atomicSystem(sim.world, nextTickCtxOf(sim));
