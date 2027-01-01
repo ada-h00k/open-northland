@@ -13,7 +13,7 @@ const SWELL_LOW = 0.5;
 const float = (value: number): string => value.toFixed(3);
 
 /**
- * The air over a hidden man a viewer's people are near enough to notice: nothing of him is drawn, only what
+ * The air over a man hidden from the viewer: nothing of him is drawn, only what
  * lies behind his outline, thrown a little off its place by waves that run through him, with the faintest
  * rim. Our own look, tuned by eye to be missed by whoever is not looking.
  */

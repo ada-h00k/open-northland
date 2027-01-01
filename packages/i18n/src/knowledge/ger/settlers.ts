@@ -929,7 +929,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Der [[good:desert_cloak|Wüstenumhang]] belegt einen Platz in der Tasche wie ein Amulett. Wer darin {{cloak.seconds}} s stillsteht, ohne zu gehen, zu arbeiten oder zu kämpfen, ist verborgen: Feinde sehen ihn nicht und greifen ihn nicht an, wilde Tiere auch nicht.',
             'Wer auf dem Nachbarhex steht, sieht ihn, und mit ihm dessen ganze Seite. Geht er weg, verbirgt der Umhang wieder.',
-            'Ein aufmerksamer Spieler kann ihn trotzdem finden: Ist einer seiner Leute höchstens {{cloak.glimpse}} Hexfelder entfernt, flimmert dort ganz schwach die Luft. Seine Soldaten bemerken es nicht, und die Minikarte zeigt es nicht.',
+            'Ein aufmerksamer Spieler kann ihn trotzdem finden: Wo er steht, flimmert ganz schwach die Luft. Seine Soldaten bemerken es nicht, und die Minikarte zeigt es nicht.',
             'Ein Schritt, Arbeit, ein eigener Schlag und jeder Treffer verraten ihn sofort, und die {{cloak.seconds}} s beginnen von vorn. Essen und Schlafen stören nicht.',
             'Die eigene Seite und ihre Verbündeten sehen ihn immer, nur blasser.',
             'Der erste Schlag, Schuss oder Wurf aus dem Versteck richtet ×{{cloak.ambushFactor}} Schaden an und betäubt niemanden. Ein Bogen muss noch im Versteck gespannt werden. Mit Schwert, Speer, [[good:javelin|Wurfspeer]] oder [[good:throwing_axe|Wurfbeil]] kann er noch bis {{cloak.ambushSeconds}} s danach zuschlagen. Der nächste solche Schlag kommt erst, wenn er sich wieder verborgen hat. Ein kritischer Treffer des [[good:amulet_crithit|Trefferamuletts]] erhöht ihn nicht weiter.',

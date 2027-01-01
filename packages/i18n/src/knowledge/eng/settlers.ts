@@ -918,7 +918,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'The [[good:desert_cloak|Desert Cloak]] takes a place in the bag like an amulet. Whoever keeps still in it for {{cloak.seconds}} s, without walking, working or fighting, is hidden: enemies do not see or attack him, and neither do wild animals.',
             'Somebody on the next hex sees him, and so does that player’s whole side. Once they leave, the cloak hides him again.',
-            'An attentive player can find him all the same: within {{cloak.glimpse}} hexes of one of his own people, the air wavers very faintly where he stands. His soldiers do not notice it, and the minimap does not show it.',
+            'An attentive player can find him all the same: the air wavers very faintly where he stands. His soldiers do not notice it, and the minimap does not show it.',
             'A step, work, a blow he strikes and every blow that hits him give him away at once, and the {{cloak.seconds}} s start anew. Eating and sleeping do not.',
             'His own side and its allies always see him, only fainter.',
             'His first blow, shot or throw from hiding deals ×{{cloak.ambushFactor}} damage and stuns nobody. A bow has to be drawn while he is still hidden. A sword, a spear, a [[good:javelin|Javelin]] or a [[good:throwing_axe|Throwing Axe]] may follow up to {{cloak.ambushSeconds}} s after he comes out. The next such blow comes once he has hidden again. A critical hit of the [[good:amulet_crithit|Amulet of Precision]] does not raise it further.',

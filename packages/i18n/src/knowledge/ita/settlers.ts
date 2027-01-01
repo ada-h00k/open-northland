@@ -938,7 +938,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Il [[good:desert_cloak|Mantello del deserto]] occupa un posto nella borsa come un amuleto. Chi lo indossa e resta fermo per {{cloak.seconds}} s, senza camminare, lavorare o combattere, è nascosto: i nemici non lo vedono e non lo attaccano, e nemmeno gli animali selvatici.',
             'Lo vede chi si trova sull’esagono accanto, e con lui tutta la sua parte. Quando si allontana, il mantello nasconde di nuovo.',
-            'Un giocatore attento può scovarlo lo stesso: se uno dei suoi è entro {{cloak.glimpse}} esagoni, in quel punto l’aria tremola appena. I soldati non se ne accorgono e la minimappa non lo mostra.',
+            'Un giocatore attento può scovarlo lo stesso: dove si trova l’aria tremola appena. I soldati non se ne accorgono e la minimappa non lo mostra.',
             'Un passo, il lavoro, un colpo dato e ogni colpo ricevuto lo tradiscono subito, e i {{cloak.seconds}} s ripartono da capo. Mangiare e dormire non contano.',
             'I suoi e gli alleati lo vedono sempre, solo più sbiadito.',
             'Il primo colpo, tiro o lancio dal nascondiglio infligge danni ×{{cloak.ambushFactor}} e non stordisce nessuno. L’arco va teso quando è ancora nascosto. Con spada, lancia, [[good:javelin|Giavellotto]] o [[good:throwing_axe|Ascia da lancio]] può colpire fino a {{cloak.ambushSeconds}} s dopo esserne uscito. Il prossimo colpo del genere arriva solo dopo essersi nascosto di nuovo. Il critico dell’[[good:amulet_crithit|Amuleto della precisione]] non lo aumenta oltre.',

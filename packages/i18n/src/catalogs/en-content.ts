@@ -350,7 +350,7 @@ export const enContent = {
     'desert-cloak': {
       title: 'Desert Cloak',
       summary:
-        'Four of your soldiers keep still in Desert Cloaks: after 15 seconds they turn faint for you and vanish for the enemy, whose patrol attacks only the man without a cloak. Further down two enemies in the same cloaks vanish for you until one of your men comes right up to them and the fight begins. One of your men stands near enough for you to make out a faint waver of the air over them.',
+        'Four of your soldiers keep still in Desert Cloaks: after 15 seconds they turn faint for you and vanish for the enemy, whose patrol attacks only the man without a cloak. Further down two enemies in the same cloaks vanish for you until one of your men comes right up to them and the fight begins. Look closely: the air over them wavers faintly.',
       stages: {
         hide: 'The cloaked men vanish',
         approach: 'Send the enemy right up to them',

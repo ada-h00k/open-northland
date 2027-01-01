@@ -115,8 +115,8 @@ export interface WorldMarksFrame {
   readonly ships: readonly ShipAfloat[];
   /** The drawn humans on the map ground, off the pool's culled draw list. */
   readonly walkers: readonly DrawnWalker[];
-  /** The hidden people the viewer may notice, whom the pool withholds. */
-  readonly glimpsed: ReadonlySet<number>;
+  /** The people hidden from the viewer, whom the pool withholds. */
+  readonly hidden: ReadonlySet<number>;
   /** Whether a road runs over a node. */
   readonly roadAt: (hx: number, hy: number) => boolean;
   /** The rain wetness 0..1 the ground shows at a node. */

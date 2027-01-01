@@ -28,16 +28,16 @@ const person = (id: number) => ({
 const snapshot = snapshotOf([person(MAN), person(BYSTANDER)]);
 const frame = { snapshot, elevation: FLAT, viewport: VIEW_ALL, renderTime: 0 };
 
-describe('the light over a hidden man the viewer may notice', () => {
-  it('stands among the sprites at his own depth, and goes once he is no longer near', () => {
+describe('the light over a man hidden from the viewer', () => {
+  it('stands among the sprites at his own depth, and goes once he shows himself', () => {
     const sprites = new Container();
     const layer = new GlimpseLayer(sprites, sheet);
-    layer.draw({ ...frame, glimpsed: new Set([MAN]) });
+    layer.draw({ ...frame, hidden: new Set([MAN]) });
     expect(sprites.children).toHaveLength(1);
     const [light] = sprites.children;
-    layer.draw({ ...frame, glimpsed: new Set([MAN]), renderTime: 1 });
+    layer.draw({ ...frame, hidden: new Set([MAN]), renderTime: 1 });
     expect(sprites.children).toEqual([light]);
-    layer.draw({ ...frame, glimpsed: new Set<number>() });
+    layer.draw({ ...frame, hidden: new Set<number>() });
     expect(sprites.children).toHaveLength(0);
     layer.destroy();
   });
@@ -47,9 +47,9 @@ describe('the light over a hidden man the viewer may notice', () => {
     const layer = new GlimpseLayer(sprites, sheet);
     const feet = tileToScreen(AT.x, AT.y);
     const beyond = { ...VIEW_ALL, minX: feet.x + 1 };
-    layer.draw({ ...frame, glimpsed: new Set([MAN]), viewport: beyond });
+    layer.draw({ ...frame, hidden: new Set([MAN]), viewport: beyond });
     expect(sprites.children).toHaveLength(0);
-    layer.draw({ ...frame, glimpsed: new Set([MAN]), fogVisible: () => false });
+    layer.draw({ ...frame, hidden: new Set([MAN]), fogVisible: () => false });
     expect(sprites.children).toHaveLength(0);
     layer.destroy();
   });

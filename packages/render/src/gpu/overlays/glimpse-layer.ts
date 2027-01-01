@@ -23,9 +23,9 @@ import { retireUndrawn } from './retained-pool.js';
 
 export interface GlimpseFrame {
   readonly snapshot: WorldSnapshot;
-  /** The hidden people the viewer may notice. The sprite pool withholds them, so nothing picks them, marks
+  /** The people hidden from the viewer. The sprite pool withholds them, so nothing picks them, marks
    *  them or casts their shadow. Pass a new set on every change. */
-  readonly glimpsed: ReadonlySet<number>;
+  readonly hidden: ReadonlySet<number>;
   readonly elevation: ElevationField;
   readonly viewport: Viewport;
   readonly fogVisible?: ((x: number, y: number) => boolean) | undefined;
@@ -63,15 +63,14 @@ interface Glimpse {
 }
 
 /**
- * The bent light over each hidden man a viewer's people are close enough to notice ({@link GLIMPSE_SOURCE}),
- * in the depth-sorted sprite layer, so whoever stands before him covers it. Each man costs a copy of the
+ * The bent light over each man hidden from the viewer ({@link GLIMPSE_SOURCE}), in the depth-sorted sprite layer, so whoever stands before him covers it. Each man costs a copy of the
  * few pixels behind him and one quad.
  */
 export class GlimpseLayer {
   private readonly glimpses = new Map<number, Glimpse>();
   private readonly seen = new Set<number>();
   private items: readonly DrawItem[] = [];
-  private itemsOf: { readonly snapshot: WorldSnapshot; readonly glimpsed: ReadonlySet<number> } | undefined;
+  private itemsOf: { readonly snapshot: WorldSnapshot; readonly hidden: ReadonlySet<number> } | undefined;
   private readonly geometry = new Geometry({
     attributes: { aPosition: { buffer: new Float32Array(QUAD.corners), format: 'float32x2' } },
     indexBuffer: new Uint32Array(QUAD.indices),
@@ -97,7 +96,7 @@ export class GlimpseLayer {
   ) {}
 
   draw(frame: GlimpseFrame): void {
-    if (frame.glimpsed.size === 0 && this.glimpses.size === 0) return;
+    if (frame.hidden.size === 0 && this.glimpses.size === 0) return;
     this.seen.clear();
     for (const item of this.itemsIn(frame)) {
       const y = item.y - (item.lift ?? 0);
@@ -119,14 +118,14 @@ export class GlimpseLayer {
     retireUndrawn(this.glimpses, this.seen, retire);
   }
 
-  private itemsIn({ snapshot, glimpsed, elevation, fogVisible }: GlimpseFrame): readonly DrawItem[] {
-    if (this.itemsOf?.snapshot === snapshot && this.itemsOf.glimpsed === glimpsed) return this.items;
-    this.itemsOf = { snapshot, glimpsed };
+  private itemsIn({ snapshot, hidden, elevation, fogVisible }: GlimpseFrame): readonly DrawItem[] {
+    if (this.itemsOf?.snapshot === snapshot && this.itemsOf.hidden === hidden) return this.items;
+    this.itemsOf = { snapshot, hidden };
     this.items =
-      glimpsed.size === 0
+      hidden.size === 0
         ? []
         : buildSpriteScene(snapshot, {
-            onlyRefs: glimpsed,
+            onlyRefs: hidden,
             elevation,
             fogVisible,
             playedJobOf: this.sheet?.playedJobOf,

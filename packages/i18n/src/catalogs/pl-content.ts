@@ -344,7 +344,7 @@ export const plContent = {
     'desert-cloak': {
       title: 'Płaszcz Pustyni',
       summary:
-        'Czterej twoi żołnierze stoją bez ruchu w Płaszczach Pustyni: po 15 sekundach dla ciebie bledną, a wrogowi znikają z oczu i jego patrol atakuje tylko tego bez płaszcza. Niżej dwaj wrogowie w takich samych płaszczach znikają tobie, dopóki któryś z twoich ludzi na nich nie trafi i nie zacznie walki. Jeden z twoich ludzi stoi dość blisko, żebyś dostrzegł nad nimi lekkie falowanie powietrza.',
+        'Czterej twoi żołnierze stoją bez ruchu w Płaszczach Pustyni: po 15 sekundach dla ciebie bledną, a wrogowi znikają z oczu i jego patrol atakuje tylko tego bez płaszcza. Niżej dwaj wrogowie w takich samych płaszczach znikają tobie, dopóki któryś z twoich ludzi na nich nie trafi i nie zacznie walki. Przyjrzyj się: powietrze nad nimi lekko faluje.',
       stages: {
         hide: 'Ludzie w płaszczach znikają',
         approach: 'Wyślij wroga tuż obok nich',
