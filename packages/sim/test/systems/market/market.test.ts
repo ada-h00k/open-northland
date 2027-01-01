@@ -19,6 +19,7 @@ import {
   marketGlutOf,
   needsEnabled,
   Owner,
+  PickupClaim,
   Position,
   playerBit,
   Resting,
@@ -569,12 +570,25 @@ describe('a merchant', () => {
     const isNext = (e: Entity, overdue = false) =>
       isNextAtDeals(sim.world, terrain, bazaar, e, door, overdue);
     expect([isNext(near), isNext(far)]).toEqual([true, false]);
-    expect(isNext(far, true)).toBe(true);
+    expect(isNext(far, true)).toBe(false);
+    const customer = owned(sim, settlerAt(sim, 0, 0, OPERATOR));
+    sim.world.add(near, Chat, {
+      partner: customer,
+      seeker: true,
+      talking: false,
+      speaks: true,
+      kind: 'visit',
+    });
+    expect([isNext(far), isNext(far, true)]).toEqual([false, true]);
+    sim.world.remove(near, Chat);
     sim.world.add(near, Carrying, { goodType: WOOD, amount: 1 });
     expect(isNext(far)).toBe(true);
     sim.world.remove(near, Carrying);
     sim.world.add(near, MoveGoal, { cell: door });
     expect(isNext(far, true)).toBe(false);
+    // On his way to carry goods out of the house he is at other work.
+    sim.world.add(near, PickupClaim, { source: bazaar, goodType: WOOD, amount: 1 });
+    expect(isNext(far)).toBe(true);
   });
 
   it('trades on with a merchant cut off from the door by water', () => {

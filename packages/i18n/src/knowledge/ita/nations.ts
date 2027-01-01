@@ -139,7 +139,7 @@ export const NATIONS: ArticleGroup = {
           steps: [
             'Nel pannello del Bazar scegli Vendita o Acquisto per le merci.',
             'I [[job:trader|mercanti]] passeggiano lungo le bancarelle e la gente dei dintorni viene da sola a parlare con loro. Una chiacchierata dà {{market.talk}} di valore di scambio, anche se nessuna merce è scelta per la vendita o l’acquisto.',
-            'Degli affari concordati si occupa il mercante più vicino alla porta. Entra nell’edificio, di solito per più affari insieme, e per ognuno impiega {{market.dealTime}}: vende un pezzo dallo scaffale e compra un pezzo di una merce scelta, se il valore di scambio basta. Gli altri continuano a parlare. Se a lungo non viene nessuno, gli affari arrivano anche senza chiacchierata, ma più di rado.',
+            'Degli affari concordati si occupa il mercante più vicino alla porta. Entra nell’edificio, spesso per più affari insieme, e per ognuno impiega {{market.dealTime}}: vende un pezzo dallo scaffale e compra un pezzo di una merce scelta, se il valore di scambio basta. Gli altri continuano a parlare. Se a lungo non viene nessuno, gli affari arrivano anche senza chiacchierata, ma più di rado.',
             'Un [[job:carrier|trasportatore]] porta e ritira le merci, e i mercanti lo aiutano quando non resta nulla da vendere.',
           ],
         },

@@ -26,7 +26,6 @@ import { dropRallyPoint } from '../orders/rally-point.js';
 import { releaseWallBreaches } from '../palisades/breach.js';
 import { replacePalisadeWithFoundation } from '../palisades/foundation.js';
 import { removePalisade } from '../palisades/index.js';
-import { houseHitpointsOf } from '../readviews/index.js';
 import { razeSalvageOf } from '../stores/index.js';
 import { removeVehicle } from '../vehicles/remove.js';
 import { reap } from './death.js';
@@ -63,10 +62,9 @@ export const cleanupSystem: System = (world, ctx) => {
       if (!world.has(e, UnderConstruction) || world.has(e, Upgrading)) {
         const razer = world.tryGet(e, FatalBlow)?.player;
         const owner = ownerOf(world, e);
-        const house = world.get(e, Building);
-        recordBuildingRazed(world, owner, house.buildingType, razer);
+        recordBuildingRazed(world, owner, world.get(e, Building).buildingType, razer);
         if (razer !== undefined && struckEnemy(world, razer, owner))
-          takeSpoils(world, ctx, razer, { hitpoints: houseHitpointsOf(ctx.content, house) ?? 0 });
+          takeSpoils(world, ctx, razer, { hitpoints: world.get(e, Health).max });
       }
       razeBuilding(world, ctx, e);
     } else if (world.has(e, Palisade)) {

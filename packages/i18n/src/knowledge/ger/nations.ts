@@ -139,7 +139,7 @@ export const NATIONS: ArticleGroup = {
           steps: [
             'Im Fenster des Basars wählst du für die Waren Verkauf oder Kauf.',
             '[[job:trader|Händler]] schlendern an den Ständen entlang, und Leute aus der Umgebung kommen von selbst zum Reden. Ein Gespräch bringt {{market.talk}} Handelswert, auch wenn keine Ware zum Verkauf oder Kauf gewählt ist.',
-            'Um die vereinbarten Geschäfte kümmert sich der Händler, der der Tür am nächsten steht. Er geht hinein, meist für mehrere auf einmal, und braucht für jedes {{market.dealTime}}: Er verkauft ein Stück aus dem Regal und kauft ein Stück einer gewählten Ware, wenn der Handelswert reicht. Die anderen reden weiter. Kommt lange niemand, gibt es Geschäfte auch ohne Gespräch, aber seltener.',
+            'Um die vereinbarten Geschäfte kümmert sich der Händler, der der Tür am nächsten steht. Er geht hinein, oft für mehrere auf einmal, und braucht für jedes {{market.dealTime}}: Er verkauft ein Stück aus dem Regal und kauft ein Stück einer gewählten Ware, wenn der Handelswert reicht. Die anderen reden weiter. Kommt lange niemand, gibt es Geschäfte auch ohne Gespräch, aber seltener.',
             'Ein [[job:carrier|Träger]] bringt und holt die Waren, und die Händler helfen, wenn nichts mehr zum Verkaufen da ist.',
           ],
         },

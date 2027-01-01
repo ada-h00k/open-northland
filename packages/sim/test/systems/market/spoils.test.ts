@@ -109,7 +109,9 @@ it('pays for an enemy soldier, settler and house, each at the rate the spoils be
   // 30 x 600 / 660, then 210 x 600 / 690, to the nearest point.
   strike(field, settler(field));
   field.sim.step();
-  strike(field, buildingAt(field.sim, KEEP, 18, 2));
+  const keep = buildingAt(field.sim, KEEP, 18, 2);
+  field.sim.world.add(keep, Health, { hitpoints: KEEP_HITPOINTS, max: KEEP_HITPOINTS });
+  strike(field, keep);
   field.sim.step();
   expect(earned(field).spoils).toBe(60 + 27 + 183);
 });

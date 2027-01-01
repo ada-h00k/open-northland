@@ -139,7 +139,7 @@ export const NATIONS: ArticleGroup = {
           steps: [
             'In the Bazaar’s panel you set goods to Sell or Buy.',
             '[[job:trader|Merchants]] stroll along the stalls, and people from around come to talk to them. A talk earns {{market.talk}} trade value, even when no good is set to sell or buy.',
-            'The Merchant nearest to the door sees to the deals they agree on. He goes inside, usually for a few at once, and spends {{market.dealTime}} on each: he sells one piece off the shelf and buys one piece of a chosen good if the trade value is enough. The others talk on. When nobody comes for long, deals come without a talk, but less often.',
+            'The Merchant nearest to the door sees to the deals they agree on. He goes inside, often for a few at once, and spends {{market.dealTime}} on each: he sells one piece off the shelf and buys one piece of a chosen good if the trade value is enough. The others talk on. When nobody comes for long, deals come without a talk, but less often.',
             'A [[job:carrier|Carrier]] brings and takes the goods, and the Merchants help when there is nothing left to sell.',
           ],
         },

@@ -9,6 +9,7 @@ import {
   JobAssignment,
   MarketTrade,
   MoveGoal,
+  PickupClaim,
   PlayerOrder,
   Position,
   Resting,
@@ -61,7 +62,7 @@ const talksToCustomer = (world: World, merchant: Entity): boolean => {
 export interface MarketWork {
   /** Deals agreed on with a unit to sell or trade value for a purchase there: work inside. */
   readonly agreed: number;
-  /** True once more deals are agreed on than the house may keep: whoever is free sees to them. */
+  /** True once the house keeps as many deals agreed on as it may: whoever is free and nearest sees to them. */
   readonly overdue: boolean;
   /**
    * What one more merchant talks to people about beside his colleagues' talks: a further `deal`; else `gossip` for
@@ -99,6 +100,7 @@ function seesToDeal(world: World, merchant: Entity, door: NodeId): boolean {
 /** Whether `merchant` is at something else, or cut off from where he was going. */
 const isAway = (world: World, merchant: Entity): boolean =>
   world.has(merchant, Carrying) ||
+  world.has(merchant, PickupClaim) ||
   world.has(merchant, SupplyRun) ||
   world.has(merchant, PlayerOrder) ||
   world.has(merchant, Stranded);
@@ -112,7 +114,7 @@ function isAtStalls(world: World, merchant: Entity): boolean {
 /**
  * Whether the deals `house` has agreed on are `merchant`'s to see to: nobody else is at them, and of the merchants
  * by the stalls he is the nearest to the `door`, so the others talk on and nobody walks far for one unit. With the
- * deals `overdue` he does not wait for a nearer one.
+ * deals `overdue` he does not wait for a nearer one to finish his talk.
  */
 export function isNextAtDeals(
   world: World,
@@ -133,7 +135,7 @@ export function isNextAtDeals(
   return assignedWorkers(world, house).every((other) => {
     if (other === merchant || world.get(other, Settler).jobType !== jobType) return true;
     if (seesToDeal(world, other, door)) return false;
-    if (overdue || !isAtStalls(world, other)) return true;
+    if (!isAtStalls(world, other) || (overdue && world.has(other, Chat))) return true;
     const theirs = wayOf(other);
     return theirs > way || (theirs === way && other > merchant);
   });
