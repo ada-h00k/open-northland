@@ -523,18 +523,25 @@ export const COMBAT_FACTS: Readonly<Record<string, Fact>> = {
   'stone.tower': killedBy(catapultStone('building'), (base) => buildingHp(base, SINGLE_TOWER, SARACEN)),
   'stone.hq': killedBy(catapultStone('building'), (base) => buildingHp(base, 'headquarters')),
   'stone.frankHq': killedBy(catapultStone('building'), (base) => buildingHp(base, 'headquarters', FRANK)),
+  'stone.byzantineHq': killedBy(catapultStone('building'), (base) =>
+    buildingHp(base, 'headquarters', BYZANTINE),
+  ),
   'stone.tower1Seconds': duration((base) => stoneSeconds(base, buildingHp(base, 'tower_00'))),
   'stone.tower2Seconds': duration((base) => stoneSeconds(base, buildingHp(base, 'tower_01'))),
   'stone.tower3Seconds': duration((base) => stoneSeconds(base, buildingHp(base, TOP_TOWER, BYZANTINE))),
   'stone.towerSeconds': duration((base) => stoneSeconds(base, buildingHp(base, SINGLE_TOWER, SARACEN))),
   'stone.hqSeconds': duration((base) => stoneSeconds(base, buildingHp(base, 'headquarters'))),
   'stone.frankHqSeconds': duration((base) => stoneSeconds(base, buildingHp(base, 'headquarters', FRANK))),
+  'stone.byzantineHqSeconds': duration((base) =>
+    stoneSeconds(base, buildingHp(base, 'headquarters', BYZANTINE)),
+  ),
   'hp.tower1': whole((base) => buildingHp(base, 'tower_00')),
   'hp.tower2': whole((base) => buildingHp(base, 'tower_01')),
   'hp.tower3': whole((base) => buildingHp(base, TOP_TOWER, BYZANTINE)),
   'hp.tower': whole((base) => buildingHp(base, SINGLE_TOWER, SARACEN)),
   'hp.hq': whole((base) => buildingHp(base, 'headquarters')),
   'hp.frankHq': whole((base) => buildingHp(base, 'headquarters', FRANK)),
+  'hp.byzantineHq': whole((base) => buildingHp(base, 'headquarters', BYZANTINE)),
   ...Object.fromEntries(
     CATAPULT_FOES.flatMap(([name, tribe, id]) => [
       [`vs.catapult.${name}`, hit(tribe, id, 'vehicle')],

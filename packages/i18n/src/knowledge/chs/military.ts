@@ -843,7 +843,7 @@ export const MILITARY: ArticleGroup = {
               ],
             ],
             num: [1, 2, 3],
-            foot: '法兰克人大本营：{{hp.frankHq}}点生命值，{{stone.frankHq}}发石弹，{{stone.frankHqSeconds}}。',
+            foot: '法兰克人大本营：{{hp.frankHq}}点生命值，{{stone.frankHq}}发石弹，{{stone.frankHqSeconds}}。拜占庭人大本营：{{hp.byzantineHq}}点生命值，{{stone.byzantineHq}}发石弹，{{stone.byzantineHqSeconds}}。',
           },
         },
         {

@@ -10,6 +10,8 @@ const [BRISK, SLOW, UNBOUND] = [101, 102, 103];
 const HER_TICKS = 50;
 const BRISK_TICKS = 180;
 const SLOW_TICKS = 480;
+/** The Viking clip's length in our pack. */
+const PINNED_TICKS = 240;
 
 describe('makeLoveDuration', () => {
   it("takes the nation's own clip, the longer of hers and his, and the pinned time without one", () => {
@@ -37,7 +39,7 @@ describe('makeLoveDuration', () => {
     expect([BRISK, SLOW, UNBOUND].map((nation) => makeLoveDuration(content, nation))).toEqual([
       BRISK_TICKS,
       SLOW_TICKS,
-      BRISK_TICKS,
+      PINNED_TICKS,
     ]);
   });
 });

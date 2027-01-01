@@ -498,20 +498,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Poi i genitori restano insieme in casa per il tempo indicato nella tabella qui sotto. Intanto il padre non lavora. Nella stessa abitazione più coppie possono fare un figlio nello stesso momento.',
-        },
-        {
-          table: {
-            head: ['Popolo', 'Tempo per un figlio'],
-            rows: [
-              ['[[tribe:1|Vichinghi]]', '{{nation.viking.childTime}}'],
-              ['[[tribe:2|Franchi]]', '{{nation.frank.childTime}}'],
-              ['[[tribe:3|Bizantini]]', '{{nation.byzantine.childTime}}'],
-              ['[[tribe:4|Saraceni]]', '{{nation.saracen.childTime}}'],
-              ['[[tribe:7|Egizi]]', '{{nation.egypt.childTime}}'],
-            ],
-            num: [1],
-          },
+          p: 'Poi i genitori restano insieme in casa per {{family.coupleTime}}. Intanto il padre non lavora. Nella stessa abitazione più coppie possono fare un figlio nello stesso momento.',
         },
         {
           h: "Assegnare un'abitazione",

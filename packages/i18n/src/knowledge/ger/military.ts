@@ -872,7 +872,7 @@ export const MILITARY: ArticleGroup = {
               ],
             ],
             num: [1, 2, 3],
-            foot: 'Hauptquartier der Franken: {{hp.frankHq}} Gesundheit, {{stone.frankHq}} Steine, {{stone.frankHqSeconds}}.',
+            foot: 'Hauptquartier der Franken: {{hp.frankHq}} Gesundheit, {{stone.frankHq}} Steine, {{stone.frankHqSeconds}}. Hauptquartier der Byzantiner: {{hp.byzantineHq}} Gesundheit, {{stone.byzantineHq}} Steine, {{stone.byzantineHqSeconds}}.',
           },
         },
         {

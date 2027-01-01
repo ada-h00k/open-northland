@@ -1,4 +1,5 @@
 import { ATTACK_ATOMIC } from '@open-northland/content/catalog/atomics';
+import { VIKING } from '@open-northland/content/catalog/buildings';
 import { CIVILIZATIONS } from '@open-northland/content/catalog/civilizations';
 import {
   JOB_BAKER,
@@ -326,6 +327,8 @@ export const LIFE_FACTS: Readonly<Record<string, Fact>> = {
   'age.childTime': duration(seconds(systems.CHILD_AGE_TICKS)),
   'age.adultTime': duration(seconds(systems.ADULT_AGE_TICKS)),
   ...CHILD_FOOD_FACTS,
+  // Every nation's couple takes as long, so the Vikings' clip stands for all.
+  'family.coupleTime': duration((base) => seconds(systems.makeLoveDuration(base.content, VIKING))),
   'childFood.crockerySaving': whole(systems.CROCKERY_CHILD_FOOD_SAVING),
   'home.factor': whole(systems.AT_HOME_FACTOR),
   'home.larder': whole((base) => stockOf(base, 'home_level_00', 'food_simple')),

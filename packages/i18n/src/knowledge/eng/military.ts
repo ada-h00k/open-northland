@@ -874,7 +874,7 @@ export const MILITARY: ArticleGroup = {
               ],
             ],
             num: [1, 2, 3],
-            foot: 'Frankish Headquarters: {{hp.frankHq}} health, {{stone.frankHq}} stones, {{stone.frankHqSeconds}}.',
+            foot: 'Frankish Headquarters: {{hp.frankHq}} health, {{stone.frankHq}} stones, {{stone.frankHqSeconds}}. Byzantine Headquarters: {{hp.byzantineHq}} health, {{stone.byzantineHq}} stones, {{stone.byzantineHqSeconds}}.',
           },
         },
         {

@@ -494,20 +494,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Then the parents stay at home together for the time in the table below. The father does not work meanwhile. Several couples in one dwelling can make a child at once.',
-        },
-        {
-          table: {
-            head: ['Nation', 'Time to make a child'],
-            rows: [
-              ['[[tribe:1|Vikings]]', '{{nation.viking.childTime}}'],
-              ['[[tribe:2|Franks]]', '{{nation.frank.childTime}}'],
-              ['[[tribe:3|Byzantines]]', '{{nation.byzantine.childTime}}'],
-              ['[[tribe:4|Saracens]]', '{{nation.saracen.childTime}}'],
-              ['[[tribe:7|Egyptians]]', '{{nation.egypt.childTime}}'],
-            ],
-            num: [1],
-          },
+          p: 'Then the parents stay at home together for {{family.coupleTime}}. The father does not work meanwhile. Several couples in one dwelling can make a child at once.',
         },
         {
           h: 'Assigning a dwelling',

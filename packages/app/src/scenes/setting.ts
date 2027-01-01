@@ -52,11 +52,12 @@ export function standPalisade(
   hy: number,
   owner: number = HUMAN_PLAYER,
   gfxIndex: number = PALISADE_WALL_GFX_INDEX,
+  hitpoints?: number,
 ): Entity {
   const type = sim.terrain === undefined ? undefined : systems.palisadeType(sim.terrain, gfxIndex);
   if (type === undefined) throw new Error(`the scene's terrain has no wall record ${gfxIndex}`);
   const at = { x: hx, y: hy, tribe: PRIMARY_TRIBE, owner, underConstruction: false };
-  const wall = systems.createPalisade(sim.world, type, at);
+  const wall = systems.createPalisade(sim.world, type, hitpoints === undefined ? at : { ...at, hitpoints });
   if (wall === null) throw new Error(`no wall ${gfxIndex} fits at ${hx},${hy}`);
   return wall;
 }

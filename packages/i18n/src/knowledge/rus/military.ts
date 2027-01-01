@@ -873,7 +873,7 @@ export const MILITARY: ArticleGroup = {
               ['[[building:headquarters|Центр]], Викинг', '{{hp.hq}}', '{{stone.hq}}', '{{stone.hqSeconds}}'],
             ],
             num: [1, 2, 3],
-            foot: 'Центр Франков: здоровье {{hp.frankHq}}, камней {{stone.frankHq}}, время {{stone.frankHqSeconds}}.',
+            foot: 'Центр Франков: здоровье {{hp.frankHq}}, камней {{stone.frankHq}}, время {{stone.frankHqSeconds}}. Центр Византийцев: здоровье {{hp.byzantineHq}}, камней {{stone.byzantineHq}}, время {{stone.byzantineHqSeconds}}.',
           },
         },
         {

@@ -870,7 +870,7 @@ export const MILITARY: ArticleGroup = {
               ],
             ],
             num: [1, 2, 3],
-            foot: 'Kwatera główna Franków: {{hp.frankHq}} zdrowia, {{stone.frankHq}} kamieni, {{stone.frankHqSeconds}}.',
+            foot: 'Kwatera główna Franków: {{hp.frankHq}} zdrowia, kamieni: {{stone.frankHq}}, {{stone.frankHqSeconds}}. Kwatera główna Bizantyjczyków: {{hp.byzantineHq}} zdrowia, kamieni: {{stone.byzantineHq}}, {{stone.byzantineHqSeconds}}.',
           },
         },
         {

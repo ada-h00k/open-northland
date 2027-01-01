@@ -481,20 +481,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Potem rodzice spędzają razem w domu czas podany w tabeli niżej. Ojciec wtedy nie pracuje. W jednym domu może się starać o dziecko kilka par naraz.',
-        },
-        {
-          table: {
-            head: ['Naród', 'Czas starania o dziecko'],
-            rows: [
-              ['[[tribe:1|Wikingowie]]', '{{nation.viking.childTime}}'],
-              ['[[tribe:2|Frankowie]]', '{{nation.frank.childTime}}'],
-              ['[[tribe:3|Bizantyjczycy]]', '{{nation.byzantine.childTime}}'],
-              ['[[tribe:4|Saraceni]]', '{{nation.saracen.childTime}}'],
-              ['[[tribe:7|Egipcjanie]]', '{{nation.egypt.childTime}}'],
-            ],
-            num: [1],
-          },
+          p: 'Potem rodzice spędzają razem w domu {{family.coupleTime}}. Ojciec wtedy nie pracuje. W jednym domu może się starać o dziecko kilka par naraz.',
         },
         {
           h: 'Przydział domu',

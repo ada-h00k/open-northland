@@ -22,7 +22,7 @@ const MAKE_LOVE_ATOMIC_ID = 78;
 
 /** Hearts-phase length (ticks) when no make_love animation resolves from content: the `length` our pack
  *  gives `viking_civilist_make_love` (`atomicanimations.ini`), pinned as the fallback. */
-const MAKE_LOVE_DURATION_FALLBACK = 180;
+const MAKE_LOVE_DURATION_FALLBACK = 240;
 
 /** The wife and the husband, by sex, whose make_love clips {@link makeLoveDuration} reads. */
 const COUPLE_SEXES = [true, false] as const;

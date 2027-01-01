@@ -35,12 +35,12 @@ const COMMON: NationLean = {
 /**
  * The lean per nation, by the tribe's stable content id. Owner ruling: the short bow serves as well as the
  * long one, half and half, the Saracens' stronger one more often; the shielded short sword is worth making
- * for the army, the Vikings' quicker one most. Owner ruling for the plans: Vikings and Saracens play the
+ * for the army, the Vikings' most. Owner ruling for the plans: Vikings and Saracens play the
  * more aggressive game and harass, Byzantines and Franks the more defensive one, about four matches in five;
  * no nation is barred from any plan, so a match still surprises. The figures are authored.
  */
 const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
-  // The quicker short sword, the berserker's brew and the throwing axe all serve men in close combat.
+  // The berserker's brew and the throwing axe both serve men in close combat.
   viking: {
     plans: { aggressive: 5, defensive: 1, harasser: 3, balanced: 1 },
     field: { trainSword: 5, trainBow: 3, trainSpear: 2 },

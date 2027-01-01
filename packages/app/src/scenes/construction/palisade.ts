@@ -47,7 +47,8 @@ const MAP_H = 22;
 const BARRIER_HY = 22;
 export const PALISADE_GATE = { hx: 18, hy: BARRIER_HY } as const;
 const GATE = PALISADE_GATE;
-const BREACH = { hx: 50, hy: BARRIER_HY } as const;
+/** Authored at 130 of 150 valency points, so the raider is through before {@link RAIDER_HOLD_FIRE_TICK}. */
+const BREACH = { hx: 50, hy: BARRIER_HY, hitpoints: 130 * WALL_HITPOINTS_PER_VALENCY } as const;
 const CONNECTION_HUB = { hx: 38, hy: 8 } as const;
 export const PALISADE_WORK_SITES = {
   owned: [
@@ -126,7 +127,8 @@ function build(sim: Simulation): void {
   let breach: Entity | null = null;
   let gate: Entity | null = null;
   for (let hx = 0; hx < MAP_W * 2; hx++) {
-    const wall = standPalisade(sim, hx, BARRIER_HY);
+    const hitpoints = hx === BREACH.hx ? BREACH.hitpoints : undefined;
+    const wall = standPalisade(sim, hx, BARRIER_HY, HUMAN_PLAYER, PALISADE_WALL_GFX_INDEX, hitpoints);
     if (hx === BREACH.hx) breach = wall;
     if (hx === GATE.hx) gate = wall;
   }
@@ -211,8 +213,8 @@ function build(sim: Simulation): void {
   at(900, { kind: 'setPalisadeGate', palisade: gate, open: false });
 
   at(1, { kind: 'attackUnit', entity: raider, target: breach });
-  // Real content's short sword takes its house column off per blow, so the wall needs 75 swings there
-  // (the sandbox catalog only 15). Hold fire after the last real-content blow, then move after the gate's
+  // Real content's short sword takes its house column off per blow, so the wall needs 65 swings there
+  // (the sandbox catalog only 13). Hold fire after the last real-content blow, then move after the gate's
   // final close so the soldier can only cross through the destroyed segment.
   at(RAIDER_HOLD_FIRE_TICK, { kind: 'setStance', entity: raider, mode: systems.MILITARY_MODE.IGNORE });
   at(RAIDER_MOVE_TICK, { kind: 'moveUnit', entity: raider, x: RAIDER_GOAL.hx, y: RAIDER_GOAL.hy });

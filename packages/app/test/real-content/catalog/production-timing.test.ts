@@ -5,13 +5,19 @@ import { hasRealIr, rawIrUnderTest } from '../helpers.js';
 /**
  * A batch lasts one playthrough of the produce clip the crafter's tribe binds, so the pack's ruling that
  * every nation crafts a good in the viking's time is a join over the real IR: each tribe's clip for a
- * good's produce atomic runs as long as the viking's clip for the same trade.
+ * good's produce atomic runs as long as the viking's clip for the same trade, but for the crafts the owner
+ * gave a time of their own.
  */
 
 const VIKING = 'viking';
+/** The Saracen smith's 30 seconds over steel armour, by clip, in ticks. */
+const OWN_TICKS: ReadonlyMap<string, number> = new Map([
+  ['saracen_smith_produce_armor_chain', 360],
+  ['saracen_smith_produce_armor_plate', 360],
+]);
 
 describe.runIf(hasRealIr())('production timing over real content', () => {
-  it('gives every nation the viking crafting time for each trade and good', () => {
+  it('gives every nation the viking crafting time for each trade and good, or the one of its own', () => {
     const ir = rawIrUnderTest() as Omit<ContentIr, 'goods'> & {
       readonly goods?: readonly { id: string; atomics?: { produce?: number } }[];
     };
@@ -29,10 +35,10 @@ describe.runIf(hasRealIr())('production timing over real content', () => {
     for (const tribe of ir.tribes ?? []) {
       for (const b of tribe.atomicBindings ?? []) {
         const reference = viking.get(key(b.jobType, b.atomicId));
-        if (reference === undefined || lengths.get(b.animation) === lengths.get(reference)) continue;
-        mismatches.push(
-          `${tribe.id} ${b.animation} ${lengths.get(b.animation)} vs ${reference} ${lengths.get(reference)}`,
-        );
+        if (reference === undefined) continue;
+        const wanted = OWN_TICKS.get(b.animation) ?? lengths.get(reference);
+        const ticks = lengths.get(b.animation);
+        if (ticks !== wanted) mismatches.push(`${tribe.id} ${b.animation} ${ticks}, not ${wanted}`);
       }
     }
     expect(mismatches).toEqual([]);

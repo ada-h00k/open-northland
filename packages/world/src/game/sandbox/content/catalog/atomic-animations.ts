@@ -168,7 +168,7 @@ export function buildSandboxAtomicAnimations(): readonly object[] {
     needClip('viking_woman_enjoy', 100, SOCIAL, [20, 40, 60, 80, 95], 800),
     clip('viking_civilist_kissed', 50),
     clip('viking_woman_make_love', 50),
-    clip('viking_civilist_make_love', 180),
+    clip('viking_civilist_make_love', 240),
     // Extracted lengths and channel-3 pulse rows. The woman restores little while listening because she
     // recovers on her talking turn, the pair alternating roles.
     needClip(

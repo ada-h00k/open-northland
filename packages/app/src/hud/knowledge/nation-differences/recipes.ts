@@ -1,7 +1,9 @@
 import type { GoodQuantity } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
-import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
-import { amountText } from '../entry-format.js';
+import type { EntryRef, KnowledgeBase, KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
+import { recipeTicks } from '../chains.js';
+import { amountText, ticksText } from '../entry-format.js';
+import { entryNations } from '../nations.js';
 import { differencesOf, type NationDifference } from './model.js';
 import { goodSubject } from './subjects.js';
 
@@ -32,6 +34,35 @@ export function recipeDifferences(base: KnowledgeBase): readonly NationDifferenc
             .filter((row) => !bills.every((bill) => holds(bill, row)))
             .map((row) => `${goodSubject(base, row.goodType).text} ${amountText(row.amount)}`)
             .join(', '),
+      });
+    });
+  });
+}
+
+/** The goods some nation's craftsman takes longer or shorter over, each timed in the first house that several
+ *  nations make it in: a house of one nation alone works its own way, and has no other to be told against. */
+export function craftTimeDifferences(base: KnowledgeBase): readonly NationDifference[] {
+  const told = new Set<number>();
+  const admitted = (ref: EntryRef): readonly KnowledgeTribe[] => entryNations(base, ref) ?? base.tribes;
+  return base.buildings.flatMap((house) => {
+    const builders = new Set(admitted({ kind: 'building', id: house.id }));
+    return house.recipes.flatMap((recipe) => {
+      const good = recipe.madeGood === null ? undefined : base.goodByType.get(recipe.madeGood);
+      if (good === undefined || told.has(good.typeId)) return [];
+      const makers = admitted({ kind: 'good', id: good.id }).filter((tribe) => builders.has(tribe));
+      if (makers.length < 2) return [];
+      told.add(good.typeId);
+      return differencesOf(base, {
+        group: 'economy',
+        label: messages().knowledge.entry.nation.rows.craftTime,
+        subjects: [goodSubject(base, good.typeId)],
+        better: 'lower',
+        relative: 'amount',
+        read: (tribe) =>
+          makers.some((maker) => maker.typeId === tribe)
+            ? recipeTicks(base, house, recipe, tribe)
+            : undefined,
+        write: ticksText,
       });
     });
   });

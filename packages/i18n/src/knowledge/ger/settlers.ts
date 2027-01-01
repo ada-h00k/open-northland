@@ -501,20 +501,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Danach bleiben die Eltern so lange zusammen im Haus, wie die Tabelle unten angibt. Der Vater arbeitet in dieser Zeit nicht. In einem Wohnhaus können mehrere Paare gleichzeitig ein Kind zeugen.',
-        },
-        {
-          table: {
-            head: ['Volk', 'Zeit für ein Kind'],
-            rows: [
-              ['[[tribe:1|Wikinger]]', '{{nation.viking.childTime}}'],
-              ['[[tribe:2|Franken]]', '{{nation.frank.childTime}}'],
-              ['[[tribe:3|Byzantiner]]', '{{nation.byzantine.childTime}}'],
-              ['[[tribe:4|Sarazenen]]', '{{nation.saracen.childTime}}'],
-              ['[[tribe:7|Ägypter]]', '{{nation.egypt.childTime}}'],
-            ],
-            num: [1],
-          },
+          p: 'Danach bleiben die Eltern {{family.coupleTime}} zusammen im Haus. Der Vater arbeitet in dieser Zeit nicht. In einem Wohnhaus können mehrere Paare gleichzeitig ein Kind zeugen.',
         },
         {
           h: 'Wohnhaus zuweisen',

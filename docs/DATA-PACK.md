@@ -93,7 +93,7 @@ The pack's combat rules differ from the original data in these ways:
     every column, block 35% of arrows and take 85% of a blow; the Saracen row keeps the full values and
     blocks nothing;
   - the Viking fists, of the man (type 1) and of the woman (type 2), deal 150% in every column a person,
-    an animal or a monster takes, and the Viking short sword swings at 110%;
+    an animal or a monster takes;
   - the Byzantine long sword deals 110% against chain and 120% against plate;
   - the Saracen short bow deals 110% in every column a person, an animal or a monster takes;
   - the Egyptian wooden and iron spears swing at 110%.
@@ -346,7 +346,7 @@ fails the content build. The three rite lines come together, and the temple need
 good after its oil. The pack gives:
 
 - the Vikings (1) `workPacePct 22 125` (fisher), `workPacePct 8 125 5` (collector on wood),
-  `carryFreeGoods 22 16` (the catch), `carryFreeGoods 8 5` and `fightExperiencePct 200`;
+  `carryFreeGoods 22 16` (the catch), `carryFreeGoods 8 5` and `fightExperiencePct 150`;
 - the Franks (2) `huntCadaverPct 150`, `slaughterYieldPct 60` and `experienceMaxPct <job> 125` for every
   workshop trade but the breeder's;
 - the Byzantines (3) `soldierDrillLimit 100`, `fightExperiencePct 50`, `templeGrace 8 25 2500`,

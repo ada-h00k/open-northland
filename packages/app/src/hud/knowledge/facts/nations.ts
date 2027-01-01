@@ -177,23 +177,9 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
   'nation.egypt.wellAnyGround': whole(houseAnyGround(EGYPTIAN, 'work_well_00')),
 };
 
-/** How long a couple of `tribe` makes a child. */
-const childTime = (tribe: number): Fact =>
-  duration((base) => seconds(systems.makeLoveDuration(base.content, tribe)));
-
-const FAMILY_FACTS: Readonly<Record<string, Fact>> = {
-  'nation.viking.childTime': childTime(VIKING),
-  'nation.frank.childTime': childTime(FRANK),
-  'nation.byzantine.childTime': childTime(BYZANTINE),
-  'nation.saracen.childTime': childTime(SARACEN),
-  'nation.egypt.childTime': childTime(EGYPTIAN),
-};
-
-/** {@link FIGHTER_FACTS} and {@link FAMILY_FACTS}, and {@link BONUS_FACTS} each optional: a tribe without
- *  the trait reads nothing. */
+/** {@link FIGHTER_FACTS}, and {@link BONUS_FACTS} each optional: a tribe without the trait reads nothing. */
 export const NATION_FACTS: Readonly<Record<string, Fact>> = {
   ...FIGHTER_FACTS,
-  ...FAMILY_FACTS,
   ...Object.fromEntries(
     Object.entries(BONUS_FACTS).map(([name, fact]) => [name, { ...fact, optional: true }]),
   ),

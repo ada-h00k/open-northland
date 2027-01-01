@@ -889,7 +889,7 @@ export const MILITARY: ArticleGroup = {
               ],
             ],
             num: [1, 2, 3],
-            foot: 'Quartier generale dei Franchi: {{hp.frankHq}} punti di salute, {{stone.frankHq}} pietre, {{stone.frankHqSeconds}}.',
+            foot: 'Quartier generale dei Franchi: {{hp.frankHq}} punti di salute, {{stone.frankHq}} pietre, {{stone.frankHqSeconds}}. Quartier generale dei Bizantini: {{hp.byzantineHq}} punti di salute, {{stone.byzantineHq}} pietre, {{stone.byzantineHqSeconds}}.',
           },
         },
         {

@@ -189,14 +189,14 @@ const AMULET_DEFENSE_DAMAGE_TAKEN_PCT = 60;
 const AMULET_SPEED_STEP_TICKS_SAVED = 2;
 /** Our balance: the original's speed amulet only saves its ticks. */
 const AMULET_SPEED_STEP_PENALTY_PCT = 50;
-/** The berserker's brew, our balance. Measured at half this length in even and outnumbered fights of
- *  chain-clad long swords, a rage is worth about one strength or defence amulet while it lasts, and the spent
- *  spell after it leaves the drinker weaker than an undrugged one. */
+/** The berserker's brew, our balance. Measured at half this length, at 130 percent paces and 75 percent damage,
+ *  in even and outnumbered fights of chain-clad long swords, a rage is worth about one strength or defence
+ *  amulet while it lasts, and the spent spell after it leaves the drinker weaker than an undrugged one. */
 const BERSERKER_RAGE = {
   seconds: 60,
-  attackPacePct: 130,
-  walkPacePct: 130,
-  damageTakenPct: 75,
+  attackPacePct: 125,
+  walkPacePct: 125,
+  damageTakenPct: 80,
   spentSeconds: 15,
   spentAttackPacePct: 75,
   spentWalkPacePct: 75,
