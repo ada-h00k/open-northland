@@ -197,13 +197,13 @@ export type BlazeSize = (typeof BLAZE_SIZES)[number];
 
 /**
  * The fire a bearer's blow or shot strikes a living victim with, our rule: `damage` hitpoints at once on top
- * of a wounding blow, whatever the weapon, and a chance to set him alight. The share of his full hitpoints
- * the blow took is the chance in percent of the `big` fire, and `smallPct` more that of the `small` one. The
- * amounts are those against mail and plate; anyone else takes `unmailedPct` percent of them.
+ * of a wounding blow, whatever the weapon, and a chance to set him alight: `ignitePct` percent plus the share
+ * of his full hitpoints the blow took. The same share is the chance that the fire is the `big` one, not the
+ * `small`. The amounts are those against mail and plate; anyone else takes `unmailedPct` percent of them.
  */
 export const EquipFire = z.strictObject({
   damage: z.number().int().positive(),
-  smallPct: z.number().int().min(0).max(100),
+  ignitePct: z.number().int().min(0).max(100),
   small: EquipBlaze,
   big: EquipBlaze,
   unmailedPct: z.number().int().min(100),

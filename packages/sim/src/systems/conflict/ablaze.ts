@@ -24,14 +24,17 @@ export function fireVs(
 }
 
 /** The chances in percent that a fiery blow which took `damage` of a victim's `maxHealth` lights each size of
- *  fire on him: the big one by the share it took, rounded down, as a critical hit's stun is drawn. */
+ *  fire on him. The share it took, rounded down, raises the chance of any fire, as it does a critical hit's
+ *  stun, and is the big one's part of it, so a heavier blow lights both more often and the big one ever more. */
 export function ignitionChances(
   fire: EquipFire,
   damage: number,
   maxHealth: number,
 ): Readonly<Record<BlazeSize, number>> {
-  const big = Math.min(PERCENT, Math.floor((damage * PERCENT) / maxHealth));
-  return { big, small: Math.min(PERCENT - big, fire.smallPct) };
+  const share = Math.min(PERCENT, Math.floor((damage * PERCENT) / maxHealth));
+  const any = Math.min(PERCENT, fire.ignitePct + share);
+  const big = Math.floor((any * share) / PERCENT);
+  return { big, small: any - big };
 }
 
 /** A fire of `hitpoints` to be taken over `seconds`. */

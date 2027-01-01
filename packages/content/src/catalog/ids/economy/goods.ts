@@ -169,16 +169,16 @@ const AMULET_SHOCK_ON_HIT = {
 } as const;
 /**
  * The fire amulet, our item and our balance. Its set amounts tell most with the many light hits of a bow, and
- * its big fire with a heavy blow. Measured in fights of eight a side with five weapons against the strength
- * amulet: in no armor, a tunic and leather it wins about 70% with bows and 25% with hand weapons, in chain
- * and plate about 55% and 5%. The frost amulet stands the other way round: strong with hand weapons, nearly
+ * its big fire with a heavy blow; it ignites from the same base chance as a critical hit stuns. Measured in
+ * fights of eight a side with five weapons against the strength amulet: in no armor, a tunic and leather it
+ * wins about 65% with bows and 20% with hand weapons, in chain and plate about 40% and nearly none. The frost amulet stands the other way round: strong with hand weapons, nearly
  * nothing with bows.
  */
 const AMULET_FIRE_ON_HIT = {
-  damage: 20,
-  smallPct: 15,
+  damage: 15,
+  ignitePct: 30,
   small: { burn: 150, seconds: 4 },
-  big: { burn: 1000, seconds: 4 },
+  big: { burn: 1500, seconds: 4 },
   unmailedPct: 200,
 } as const;
 /**

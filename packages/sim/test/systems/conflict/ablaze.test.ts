@@ -47,10 +47,10 @@ const RULED_PCT = 150;
 const MAP = grassCellMap(12, 4);
 const DOSE: EquipPoison = { damagePct: 50, seconds: 4, healingPct: 50 };
 const SECONDS = 4;
-/** Lights a small fire with every blow that lights no big one. */
+/** Lights a fire with every blow. */
 const FIRE: EquipFire = {
   damage: 20,
-  smallPct: 100,
+  ignitePct: 100,
   small: { burn: 40, seconds: SECONDS },
   big: { burn: 400, seconds: SECONDS },
   unmailedPct: 200,
@@ -148,9 +148,10 @@ describe('a fiery blow', () => {
     }
   });
 
-  it('lights the big fire by the share of health the blow took, and the small one by its own chance', () => {
-    const fire = { ...FIRE, smallPct: 15 };
-    expect(ignitionChances(fire, POOL / 10, POOL)).toEqual({ big: 10, small: 15 });
+  it('lights more often the more health the blow took, and more of those fires are big', () => {
+    const fire = { ...FIRE, ignitePct: 30 };
+    expect(ignitionChances(fire, POOL / 10, POOL)).toEqual({ big: 4, small: 36 });
+    expect(ignitionChances(fire, POOL / 2, POOL)).toEqual({ big: 40, small: 40 });
     expect(ignitionChances(fire, (POOL * 9) / 10, POOL)).toEqual({ big: 90, small: 10 });
     expect(ignitionChances(fire, 2 * POOL, POOL)).toEqual({ big: 100, small: 0 });
 

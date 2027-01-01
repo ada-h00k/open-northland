@@ -153,7 +153,7 @@ function content(): ContentSet {
             wears: false,
             fireOnHit: {
               damage: 5,
-              smallPct: 15,
+              ignitePct: 15,
               small: { burn: 8, seconds: 4 },
               big: { burn: 40, seconds: 4 },
               unmailedPct: 200,
