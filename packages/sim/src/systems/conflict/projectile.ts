@@ -71,11 +71,23 @@ export const projectileSystem: System = (world, ctx) => {
     const p = shots[i] as Entity;
     const proj = world.get(p, Projectile);
     // A shot loosed this tick never lands on it, whatever its flight time.
-    if (proj.launchTick === ctx.tick || ctx.tick < proj.landTick) continue;
+    if (proj.launchTick === ctx.tick) continue;
+    if (proj.thrown === true) keepToTarget(world, p, proj);
+    if (ctx.tick < proj.landTick) continue;
     land(world, ctx, p, proj, pendingReactions);
   }
   applyPendingHitReactions(world, ctx, pendingReactions);
 };
+
+/** Move the aim of thrown good `p` to where its target stands now, so it comes down on him wherever he walks. */
+function keepToTarget(world: World, p: Entity, proj: Flight): void {
+  if (proj.target === null || !strikeable(world, proj.target)) return;
+  const at = world.get(proj.target, Position);
+  if (at.x === proj.aimX && at.y === proj.aimY) return;
+  const flight = world.mut(p, Projectile);
+  flight.aimX = at.x;
+  flight.aimY = at.y;
+}
 
 /** The bodies a shot may wound, the one that teaches its shooter most the highest. */
 const BODY_WORTH: Readonly<Record<FightBlowTarget, number>> = { structure: 0, animal: 1, living: 2 };
@@ -271,7 +283,8 @@ export function blowSourceOn(
  * where it lands, men and beasts before a house or a wall, and an area shot strikes everything on the
  * landing point and its six neighbours: the men and beasts out in the open, and the vehicles, houses and
  * walls whose bodies cover a node. A shot passes over its own side's, and also, as an approximation, over
- * those of friends and neutrals; a `hitSelf` weapon passes over nobody.
+ * those of friends and neutrals; a `hitSelf` weapon passes over nobody. Our rule: a thrown good never misses
+ * the one it was thrown at while he lives and stands in the open.
  *
  * Approximation, differing on any shared node: the original takes the first entry of the node's own list
  * of standing units, then the house there, and never prefers the victim it was loosed at. Here the first
@@ -285,6 +298,7 @@ function struckVictims(world: World, ctx: SystemContext, proj: Flight): readonly
   const terrain = ctx.terrain;
   const target = proj.target !== null && strikeable(world, proj.target) ? proj.target : null;
   if (terrain === undefined) return target === null ? [] : [target];
+  if (proj.thrown === true && target !== null) return [target];
   const landing = landingNode(terrain, proj);
   const nodes = proj.area ? [landing, ...inBoundsNeighbours(terrain, landing)] : [landing];
   const targetThere = target !== null && nodes.some((node) => stands(world, ctx, terrain, target, node));

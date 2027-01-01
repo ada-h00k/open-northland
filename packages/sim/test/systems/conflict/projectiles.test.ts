@@ -534,6 +534,8 @@ describe('projectiles - frozen flight chord + on-contact damage', () => {
       sim.world.add(house, Building, { ...standingHouse(sim.content, HUT, FRANK), built: ONE, level: 0 });
       sim.world.add(house, Health, { hitpoints: TARGET_HP, max: TARGET_HP });
       sim.world.add(house, Owner, { player: 1 });
+      // A thrown good keeps to its target while he lives.
+      if (thrown) sim.world.destroy(target);
       const bystander = bystanding ? fighterAt(sim, 0, 0, FRANK, IDLE) : null;
       if (bystander !== null) {
         const at = sim.world.mut(bystander, Position);

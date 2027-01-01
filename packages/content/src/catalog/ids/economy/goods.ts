@@ -218,7 +218,7 @@ const BEER_COMPANY_HOLD_SECONDS = 600;
 const GREEK_FIRE_SHOTS = 60;
 
 /**
- * The throwing javelin, our item and our balance. A soldier who carries it throws at an enemy 3 to 7 map
+ * The throwing javelin, our item and our balance. A soldier who carries it throws at an enemy 3 to 9 map
  * points off, outside his own weapon's reach, then waits before the next throw. One javelin in a slot is
  * three throws. Its blow sits between the wooden and the iron spear on cloth, leather and plate and above
  * both on chain, though one javelin does not kill a man in metal alone; the sounds are the spear's on a body
@@ -228,11 +228,11 @@ const JAVELIN_THROWS = 3;
 const JAVELIN_THROWN = {
   clip: 'spear',
   minRange: 3,
-  maxRange: 7,
+  maxRange: 9,
   speed: 6,
   munitionType: MUNITION_JAVELIN,
   cooldownSeconds: 10,
-  damage: { 0: 3300, 1: 1650, 2: 2100, 3: 1400, 4: 1400, 6: 125, 7: 400, 8: 2475, 9: 3300 },
+  damage: { 0: 3300, 1: 1650, 2: 2100, 3: 1500, 4: 1500, 6: 125, 7: 400, 8: 2475, 9: 3300 },
   hitSounds: { 0: 68, 1: 68, 2: 68, 3: 68, 4: 68, 6: 70, 7: 72 },
   missSounds: { 1: 78, 2: 79, 3: 77, 4: 79, 5: 77, 6: 79, 7: 79, 8: 79, 9: 77, 10: 77 },
 } as const;

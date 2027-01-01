@@ -283,6 +283,21 @@ describe('a thrown good', () => {
     expect(sim.world.get(target, Health).hitpoints).toBe(TARGET_HP - JAVELIN_DAMAGE);
   });
 
+  it('strikes a man who turns back while it flies', () => {
+    const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(40, 1) });
+    throwerAt(sim, 0);
+    const target = walkerAt(sim, IN_BAND_CELLS, FAR_CELLS);
+    expect(stepUntilLoosed(sim, 1, THROW_LEN)).toBe(1);
+    const [shot] = [...sim.world.query(Projectile)];
+    if (shot === undefined) throw new Error('no javelin in flight');
+    const { x } = sim.world.get(target, Position);
+
+    sim.world.add(target, MoveGoal, { cell: terrainOf(sim).nodeAt(0, 0) });
+    while (sim.world.isAlive(shot)) sim.step();
+    expect(sim.world.get(target, Position).x).toBeLessThan(x);
+    expect(sim.world.get(target, Health).hitpoints).toBe(TARGET_HP - JAVELIN_DAMAGE);
+  });
+
   it('spends one use a throw, waits between throws and is gone after the last', () => {
     const sim = new Simulation({ seed: 1, content: content(), map: grassCellMap(40, 1) });
     // Unowned and out of every reach, both stand still while the rule is asked directly.

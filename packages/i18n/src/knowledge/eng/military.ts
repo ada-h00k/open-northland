@@ -266,7 +266,7 @@ export const MILITARY: ArticleGroup = {
             'Only the Saracens make it: their smith forges one in the Smithy from {{javelin.wood}} [[good:wood|Wood]] and {{javelin.iron}} [[good:iron|Iron]]. Every nation can store, carry and throw a Javelin it has got hold of.',
             "The Assistant's Javelins switch sends each soldier with a sword or a spear for one, and bowmen and crossbowmen only once you turn their weapon on in the line under it. A man with a [[good:bow_short|Short Bow]] shoots at close range too, so he never throws. A nation that does not make Javelins sees the switch once it has one in its stores.",
             'It is thrown at people and animals, never at buildings, stockades or vehicles. An archer whose bow reaches the enemy shoots instead, and a soldier on a tower does not throw.',
-            "A soldier's throw can stray like an arrow, a hero's never does. A throw earns no combat experience.",
+            'A throw always hits, even in a [[article:pyramid|sandstorm]], unless its target falls or slips into a building first. It earns no combat experience.',
             "A throw poisons its victim when the thrower carries [[good:poison|Poison]], but it never burns from [[good:greek_fire|Greek Fire]], which it leaves unspent. No shield, nation's arrow block or [[good:potion_agility|Agility Potion]] protects from a throw.",
           ],
         },
@@ -280,7 +280,7 @@ export const MILITARY: ArticleGroup = {
             'Every hit on a person or an animal it leaves alive stuns it for {{throwingAxe.stun}} s: it neither walks nor fights, and the thrower closes in meanwhile. One who was fleeing or walking under orders goes on when he comes round. Every hit starts the stun again, but the wait between throws is longer, so one thrower cannot hold anyone without end. Nothing stuns a vehicle, and a frozen body stays frozen.',
             'Only the Vikings make it: their smith forges one in the Smithy from {{throwingAxe.wood}} [[good:wood|Wood]] and {{throwingAxe.iron}} [[good:iron|Iron]]. Every nation can store, carry and throw a Throwing axe it has got hold of.',
             "The Assistant's Throwing axes switch sends each soldier with a sword or a spear for one, and bowmen and crossbowmen only once you turn their weapon on in the line under it. A man with a [[good:bow_short|Short Bow]] shoots at close range too, so he never throws. A nation that does not make Throwing axes sees the switch once it has one in its stores.",
-            "Otherwise it is thrown like the Javelin: at people and animals, never from a tower; it can stray, earns no combat experience, poisons when the thrower carries [[good:poison|Poison]], never burns from [[good:greek_fire|Greek Fire]], and no shield, nation's arrow block or [[good:potion_agility|Agility Potion]] protects from it.",
+            "Otherwise it is thrown like the Javelin: at people and animals, never from a tower; it always hits, earns no combat experience, poisons when the thrower carries [[good:poison|Poison]], never burns from [[good:greek_fire|Greek Fire]], and no shield, nation's arrow block or [[good:potion_agility|Agility Potion]] protects from it.",
           ],
         },
         {

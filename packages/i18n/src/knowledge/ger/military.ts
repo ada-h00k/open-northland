@@ -266,7 +266,7 @@ export const MILITARY: ArticleGroup = {
             'Nur die Sarazenen stellen ihn her: Ihr Schmied schmiedet einen in der Schmiede aus {{javelin.wood}} [[good:wood|Holz]] und {{javelin.iron}} [[good:iron|Eisen]]. Jedes Volk kann einen erbeuteten Wurfspeer lagern, tragen und werfen.',
             'Der Schalter Wurfspeere des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem, Bogen- und Armbrustschützen erst, wenn du ihre Waffe in der Liste darunter einschaltest. Wer einen [[good:bow_short|Kurzbogen]] trägt, schießt auch aus der Nähe und wirft deshalb nie. Ein Volk, das keine Wurfspeere herstellt, sieht den Schalter, sobald es einen im Lager hat.',
             'Geworfen wird auf Menschen und Tiere, nie auf Gebäude, Palisaden oder Fahrzeuge. Ein Bogenschütze, dessen Bogen den Feind erreicht, schießt stattdessen, und ein Soldat auf einem Turm wirft nicht.',
-            'Der Wurf eines Soldaten kann wie ein Pfeil danebengehen, der eines Helden nie. Ein Wurf bringt keine Kampferfahrung.',
+            'Ein Wurf trifft immer, auch im [[article:pyramid|Sandsturm]], außer das Ziel fällt vorher oder verschwindet in einem Gebäude. Er bringt keine Kampferfahrung.',
             'Ein Wurf vergiftet das Opfer, wenn der Werfer [[good:poison|Gift]] trägt, brennt aber nie durch [[good:greek_fire|Griechisches Feuer]], das dabei unverbraucht bleibt. Weder ein Schild noch der Pfeilblock eines Volkes noch ein [[good:potion_agility|Trank der Gewandtheit]] schützt vor einem Wurf.',
           ],
         },
@@ -280,7 +280,7 @@ export const MILITARY: ArticleGroup = {
             'Jeder Treffer betäubt einen Menschen oder ein Tier, das ihn überlebt, für {{throwingAxe.stun}} s: Es geht nicht und kämpft nicht, und der Werfer kommt inzwischen näher. Wer floh oder auf Befehl ging, geht weiter, sobald er zu sich kommt. Jeder Treffer beginnt die Betäubung von vorn, aber die Pause zwischen zwei Würfen ist länger, ein einzelner Werfer hält also niemanden endlos fest. Ein Fahrzeug wird nie betäubt, ein Gefrorener bleibt gefroren.',
             'Nur die Wikinger stellen es her: Ihr Schmied schmiedet eines in der Schmiede aus {{throwingAxe.wood}} [[good:wood|Holz]] und {{throwingAxe.iron}} [[good:iron|Eisen]]. Jedes Volk kann ein erbeutetes Wurfbeil lagern, tragen und werfen.',
             'Der Schalter Wurfbeile des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem, Bogen- und Armbrustschützen erst, wenn du ihre Waffe in der Liste darunter einschaltest. Wer einen [[good:bow_short|Kurzbogen]] trägt, schießt auch aus der Nähe und wirft deshalb nie. Ein Volk, das keine Wurfbeile herstellt, sieht den Schalter, sobald es eines im Lager hat.',
-            'Sonst wird es wie der Wurfspeer geworfen: auf Menschen und Tiere, nie von einem Turm; es kann danebengehen, bringt keine Kampferfahrung, vergiftet, wenn der Werfer [[good:poison|Gift]] trägt, brennt nie durch [[good:greek_fire|Griechisches Feuer]], und weder Schild noch Pfeilblock eines Volkes noch [[good:potion_agility|Trank der Gewandtheit]] schützt davor.',
+            'Sonst wird es wie der Wurfspeer geworfen: auf Menschen und Tiere, nie von einem Turm; es trifft immer, bringt keine Kampferfahrung, vergiftet, wenn der Werfer [[good:poison|Gift]] trägt, brennt nie durch [[good:greek_fire|Griechisches Feuer]], und weder Schild noch Pfeilblock eines Volkes noch [[good:potion_agility|Trank der Gewandtheit]] schützt davor.',
           ],
         },
         {

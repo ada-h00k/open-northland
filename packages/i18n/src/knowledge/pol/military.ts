@@ -266,7 +266,7 @@ export const MILITARY: ArticleGroup = {
             'Wytwarzają go tylko Saraceni: ich kowal wykuwa jeden w Kuźni z {{javelin.wood}} [[good:wood|Drewna]] i {{javelin.iron}} [[good:iron|Żelaza]]. Każda nacja może magazynować, nosić i rzucać Oszczep, który zdobyła.',
             'Przełącznik Oszczepy u Asystenta wysyła po jeden każdego żołnierza z mieczem lub włócznią, a łuczników i Kuszników dopiero, gdy włączysz ich broń na liście pod nim. Łucznik z [[good:bow_short|Krótkim Łukiem]] strzela także z bliska, więc nie rzuci nigdy. Nacja, która nie wytwarza Oszczepów, widzi przełącznik, gdy ma choć jeden w magazynach.',
             'Rzuca się nim w ludzi i zwierzęta, nigdy w budynki, palisady ani pojazdy. Łucznik, którego łuk sięga wroga, strzela zamiast rzucać, a żołnierz na wieży nie rzuca.',
-            'Rzut żołnierza może chybić tak jak strzała, rzut bohatera nigdy. Rzut nie daje doświadczenia bojowego.',
+            'Rzut zawsze trafia, także w [[article:pyramid|Burzy piaskowej]], chyba że cel wcześniej zginie albo schowa się w budynku. Nie daje doświadczenia bojowego.',
             'Rzut zatruwa trafionego, gdy rzucający nosi [[good:poison|Truciznę]], ale nigdy nie płonie od [[good:greek_fire|Ognia Greckiego]], który zostaje wtedy nietknięty. Przed rzutem nie chroni tarcza, blokada strzał nacji ani [[good:potion_agility|Mikstura Zwinności]].',
           ],
         },
@@ -280,7 +280,7 @@ export const MILITARY: ArticleGroup = {
             'Każde trafienie ogłusza człowieka albo zwierzę, które przeżyje, na {{throwingAxe.stun}} s: nie chodzi i nie walczy, a rzucający w tym czasie się zbliża. Kto uciekał albo szedł na rozkaz, rusza dalej, gdy oprzytomnieje. Każde trafienie liczy ogłuszenie od nowa, ale przerwa między rzutami jest dłuższa, więc jeden rzucający nikogo nie utrzyma bez końca. Pojazdu nic nie ogłusza, a zamrożony pozostaje zamrożony.',
             'Wytwarzają go tylko Wikingowie: ich kowal wykuwa jeden w Kuźni z {{throwingAxe.wood}} [[good:wood|Drewna]] i {{throwingAxe.iron}} [[good:iron|Żelaza]]. Każda nacja może magazynować, nosić i rzucać Toporek, który zdobyła.',
             'Przełącznik Toporki u Asystenta wysyła po jeden każdego żołnierza z mieczem lub włócznią, a łuczników i Kuszników dopiero, gdy włączysz ich broń na liście pod nim. Łucznik z [[good:bow_short|Krótkim Łukiem]] strzela także z bliska, więc nie rzuci nigdy. Nacja, która nie wytwarza Toporków, widzi przełącznik, gdy ma choć jeden w magazynach.',
-            'Poza tym rzuca się nim jak Oszczepem: w ludzi i zwierzęta, nigdy z wieży; może chybić, nie daje doświadczenia bojowego, zatruwa, gdy rzucający nosi [[good:poison|Truciznę]], nigdy nie płonie od [[good:greek_fire|Ognia Greckiego]] i nie chroni przed nim tarcza, blokada strzał nacji ani [[good:potion_agility|Mikstura Zwinności]].',
+            'Poza tym rzuca się nim jak Oszczepem: w ludzi i zwierzęta, nigdy z wieży; zawsze trafia, nie daje doświadczenia bojowego, zatruwa, gdy rzucający nosi [[good:poison|Truciznę]], nigdy nie płonie od [[good:greek_fire|Ognia Greckiego]] i nie chroni przed nim tarcza, blokada strzał nacji ani [[good:potion_agility|Mikstura Zwinności]].',
           ],
         },
         {

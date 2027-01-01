@@ -164,7 +164,8 @@ export interface AttackLeash {
  * A projectile in flight, an entity without a `Position`: no rule reads where it is before it lands, so
  * only the presentation places it on its chord, by its launch and land ticks. Original behavior: a shot is
  * aimed at a point, not at a victim, and on landing it strikes whatever stands there, its damage resolved
- * then against that victim's armor. A shooter that died meanwhile still lands its arrow.
+ * then against that victim's armor. A shooter that died meanwhile still lands its arrow. Our rule: a thrown
+ * good is bound for its victim and always strikes him in the open.
  */
 export const Projectile = defineComponent<{
   source: Entity;
@@ -208,7 +209,8 @@ export const Projectile = defineComponent<{
    *  terrain classes and never sees the landscape under the landing node. */
   missSounds: Readonly<Record<string, number>>;
   munitionType: number;
-  /** A carried good thrown, not an arrow: nobody blocks or dodges it, and it draws from the hand. */
+  /** A carried good thrown, not an arrow: it never misses, nobody blocks or dodges it, and it draws from the
+   *  hand. */
   thrown?: true | undefined;
   /** Ticks a person or an animal the shot strikes and leaves alive stands stunned. */
   stunTicks?: number | undefined;
@@ -216,7 +218,7 @@ export const Projectile = defineComponent<{
    *  comes from. */
   originX: Fixed;
   originY: Fixed;
-  /** Where the shot comes down, frozen at release. */
+  /** Where the shot comes down, frozen at release; a thrown good's follows its target. */
   aimX: Fixed;
   aimY: Fixed;
   /** The building the shot left from, a defence-mode one or its archer's tower, read only by the render. */

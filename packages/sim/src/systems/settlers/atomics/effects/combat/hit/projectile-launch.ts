@@ -153,7 +153,8 @@ export function looseSettlerShot(
 /**
  * Where a settler's shot at `shotAt` comes down: the point it aims at, scattered by how practised a bowman
  * it is over the range, how tired, and how well his weapon aims, or by the sandstorm it flies through.
- * Original behavior but for the tiredness, the weapon and the storm; a hero shoots true outside one.
+ * Original behavior but for the tiredness, the weapon and the storm; a hero shoots true outside one. A thrown
+ * good is aimed at the man himself and keeps to him in flight (`projectileSystem`).
  */
 function settlerAim(
   world: World,
@@ -166,7 +167,9 @@ function settlerAim(
   extraSpread: number,
 ): { x: Fixed; y: Fixed } {
   const terrain = ctx.terrain;
-  if (terrain === undefined) return typeof shotAt === 'object' ? shotAt : world.get(shotAt, Position);
+  if (terrain === undefined || weapon.thrown === true) {
+    return typeof shotAt === 'object' ? shotAt : world.get(shotAt, Position);
+  }
   let aim: { x: Fixed; y: Fixed };
   let mark: NodeId;
   if (typeof shotAt === 'object') {
@@ -232,7 +235,7 @@ export function looseProjectile(world: World, ctx: SystemContext, shot: LooseSho
     // Frozen at release: the flight's start and the landing blow's direction.
     originX: from.x,
     originY: from.y,
-    // The release-time chord the drawn flight follows; a runner cannot bend an arrow in flight.
+    // The release-time chord the drawn flight follows; a runner bends a thrown good's alone.
     aimX: shot.aim.x,
     aimY: shot.aim.y,
     cover: shot.cover,

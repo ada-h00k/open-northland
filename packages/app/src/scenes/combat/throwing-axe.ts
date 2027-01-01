@@ -26,8 +26,7 @@ const LANES: readonly Lane[] = [
 ];
 const THROWER_X = 3;
 /** Three cells east is six map points, the far end of the axe's band. A bowman who walks away starts a
- *  cell nearer: a chaser walks no faster than he does, so one who starts at the band's end stays out of
- *  it after a miss. */
+ *  cell nearer: a chaser walks no faster than he does, so one who starts at the band's end walks out of it. */
 const TARGET_AHEAD_CELLS = 3;
 const FLEEING_AHEAD_CELLS = 2;
 /** Where a fleeing bowman walks to, at the map's far side, and the cell he never gets past while the stuns

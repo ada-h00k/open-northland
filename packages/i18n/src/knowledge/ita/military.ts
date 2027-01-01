@@ -272,7 +272,7 @@ export const MILITARY: ArticleGroup = {
             'Lo producono solo i Saraceni: il loro fabbro ne forgia uno nella Fucina con {{javelin.wood}} [[good:wood|legno]] e {{javelin.iron}} [[good:iron|ferro]]. Ogni nazione può immagazzinare, portare e lanciare un Giavellotto di cui è entrata in possesso.',
             "L'interruttore Giavellotti dell'Assistente manda a prenderne uno ogni soldato con spada o lancia, e arcieri e balestrieri solo se attivi la loro arma nella lista sotto di esso. Chi porta un [[good:bow_short|Arco corto]] tira anche da vicino, quindi non lancia mai. Una nazione che non produce Giavellotti vede l'interruttore quando ne ha uno nei magazzini.",
             "Si lancia contro persone e animali, mai contro edifici, palizzate o veicoli. Un arciere il cui arco raggiunge il nemico tira con l'arco, e un soldato su una torre non lancia.",
-            'Il lancio di un soldato può deviare come una freccia, quello di un eroe mai. Un lancio non dà esperienza di combattimento.',
+            'Un lancio colpisce sempre, anche in una [[article:pyramid|tempesta di sabbia]], a meno che il bersaglio non cada o entri prima in un edificio. Non dà esperienza di combattimento.',
             "Un lancio avvelena il bersaglio quando chi lancia porta il [[good:poison|Veleno]], ma non brucia mai con il [[good:greek_fire|Fuoco greco]], che resta intatto. Né uno scudo, né il blocco delle frecce di una nazione, né la [[good:potion_agility|Pozione dell'agilità]] proteggono da un lancio.",
           ],
         },
@@ -286,7 +286,7 @@ export const MILITARY: ArticleGroup = {
             'Ogni colpo stordisce per {{throwingAxe.stun}} s una persona o un animale che sopravvive: non cammina e non combatte, e intanto chi lancia si avvicina. Chi fuggiva o camminava per un ordine riprende la strada appena si riprende. Ogni colpo fa ripartire lo stordimento, ma la pausa fra due lanci è più lunga, quindi un solo lanciatore non può trattenere nessuno all’infinito. Un veicolo non viene mai stordito, e un corpo congelato resta congelato.',
             "La producono solo i Vichinghi: il loro fabbro ne forgia una nella Fucina con {{throwingAxe.wood}} [[good:wood|legno]] e {{throwingAxe.iron}} [[good:iron|ferro]]. Ogni nazione può immagazzinare, portare e lanciare un'Ascia da lancio di cui è entrata in possesso.",
             "L'interruttore Asce da lancio dell'Assistente manda a prenderne una ogni soldato con spada o lancia, e arcieri e balestrieri solo se attivi la loro arma nella lista sotto di esso. Chi porta un [[good:bow_short|Arco corto]] tira anche da vicino, quindi non lancia mai. Una nazione che non produce Asce da lancio vede l'interruttore quando ne ha una nei magazzini.",
-            "Per il resto si lancia come il Giavellotto: contro persone e animali, mai da una torre; può deviare, non dà esperienza di combattimento, avvelena quando chi lancia porta il [[good:poison|Veleno]], non brucia mai con il [[good:greek_fire|Fuoco greco]], e né uno scudo, né il blocco delle frecce di una nazione, né la [[good:potion_agility|Pozione dell'agilità]] proteggono da essa.",
+            "Per il resto si lancia come il Giavellotto: contro persone e animali, mai da una torre; colpisce sempre, non dà esperienza di combattimento, avvelena quando chi lancia porta il [[good:poison|Veleno]], non brucia mai con il [[good:greek_fire|Fuoco greco]], e né uno scudo, né il blocco delle frecce di una nazione, né la [[good:potion_agility|Pozione dell'agilità]] proteggono da essa.",
           ],
         },
         {
