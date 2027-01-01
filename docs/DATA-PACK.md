@@ -92,14 +92,15 @@ The pack's combat rules differ from the original data in these ways:
   - the short sword: the Viking, Frankish, Byzantine and Egyptian rows carry a shield, deal 80% in
     every column, block 35% of arrows and take 85% of a blow; the Saracen row keeps the full values and
     blocks nothing;
-  - the Viking fists, of the man (type 1) and of the woman (type 2), deal 150% in every column a person,
-    an animal or a monster takes;
-  - the Byzantine long sword deals 110% against chain and 120% against plate;
+  - the Viking fists, of the man (type 1), of the woman (type 2) and of the unarmed hero (type 3), deal
+    150% in every column a person, an animal or a monster takes;
+  - the Byzantine long sword deals 110% against the tunic and chain and 120% against plate;
   - the Saracen short bow deals 110% in every column a person, an animal or a monster takes;
   - the Egyptian wooden and iron spears swing at 110%.
 
-  Hero rows keep their own values.
-- A row's leather column is never below its tunic column. The wooden spear does 360 against chain
+  The other hero rows keep their own values.
+- Metal guards at least as well as the tunic and the tunic as leather, a nation's `soldierDamageTakenPct`
+  counted in. The wooden spear does 360 against chain
   and plate, the long bow 700 against no armour and 200 against a building, the short bow 100 against
   chain and plate and 80 against a building. The house bow (type 20), a building's arrow in defence mode,
   deals three quarters of the original's damage, and 190 instead of 300 against leather.
