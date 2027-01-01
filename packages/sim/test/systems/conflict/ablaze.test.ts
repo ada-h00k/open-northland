@@ -1,4 +1,4 @@
-import type { EquipFire } from '@open-northland/data';
+import type { EquipFire, EquipPoison } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   Ablaze,
@@ -8,6 +8,7 @@ import {
   Equipment,
   Health,
   Owner,
+  Poison,
   Position,
   Projectile,
   playerTally,
@@ -20,6 +21,7 @@ import { poison } from '../../../src/systems/conflict/poison.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/index.js';
 import { ARMOR_MATERIAL } from '../../../src/systems/readviews/index.js';
 import { looseSettlerShot } from '../../../src/systems/settlers/atomics/effects/combat/hit/projectile-launch.js';
+import type { PendingHitReaction } from '../../../src/systems/settlers/atomics/effects/combat/hit/reaction.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
@@ -30,6 +32,7 @@ const WOODCUTTER = 1;
 const STRIKER_PLAYER = 0;
 const VICTIM_PLAYER = 1;
 const AMULET = 999;
+const DOSE: EquipPoison = { damagePct: 50, seconds: 4, healingPct: 50 };
 const FIRE: EquipFire = { damagePct: 10, burnPct: 20, seconds: 4, unmailedPct: 200 };
 const POOL = 10_000;
 const BLOW = 200;
@@ -38,7 +41,7 @@ const ARROW = {
   speed: 4,
   hitSelf: false,
   area: false,
-  damage: {},
+  damage: { '0': BLOW },
   hitSounds: {},
   missSounds: {},
 };
@@ -119,19 +122,26 @@ describe('a fiery blow', () => {
     expect(sim.world.has(wall, Ablaze)).toBe(false);
   });
 
-  it('flies with an arrow as it was loosed, though its shooter has since died', () => {
+  it('flies with an arrow and lights the man it lands on, though its shooter has since died', () => {
     const { sim, striker, victim, lost } = duel();
-    const ctx = ctxOf(sim);
-    looseSettlerShot(sim.world, ctx, striker, striker, victim, ARROW, null, 0);
-    const [shot] = sim.world.canonicalQuery(Projectile);
-    if (shot === undefined) throw new Error('expected a shot in flight');
-    const { fireOnHit } = sim.world.get(shot, Projectile);
-    expect(fireOnHit).toEqual(FIRE);
-    sim.world.mut(striker, Health).hitpoints = 0;
-    const blow = { damage: BLOW, side: STRIKER_PLAYER, ...(fireOnHit === undefined ? {} : { fireOnHit }) };
-    resolveCombatHit(sim.world, ctx, striker, victim, blow, [], 'projectile');
-    expect(lost()).toBe(BLOW + 40);
-    expect(sim.world.has(victim, Ablaze)).toBe(true);
+    looseSettlerShot(sim.world, ctxOf(sim), striker, striker, victim, ARROW, null, 0);
+    sim.world.destroy(striker);
+    while ([...sim.world.query(Projectile)].length > 0) sim.step();
+    expect(lost()).toBeGreaterThanOrEqual(BLOW);
+    expect(sim.world.get(victim, Ablaze).pending).toBe(80);
+  });
+
+  it('chills and poisons no more for its fire', () => {
+    const marks = (fiery: boolean) => {
+      const { sim, striker, victim } = duel();
+      if (!fiery) sim.world.remove(striker, Equipment);
+      const pending: PendingHitReaction[] = [];
+      const poisoned = { damage: BLOW, side: STRIKER_PLAYER, frostOnHitPct: 100, poison: DOSE };
+      const shot = { ...poisoned, ...(fiery ? { fireOnHit: FIRE } : {}) };
+      resolveCombatHit(sim.world, ctxOf(sim), striker, victim, shot, pending, 'projectile');
+      return [pending.find(({ kind }) => kind === 'chill'), sim.world.get(victim, Poison).pending];
+    };
+    expect(marks(true)).toEqual(marks(false));
   });
 
   it('burns no one with a siege stone its bearer commands', () => {
@@ -162,9 +172,8 @@ describe('a body alight', () => {
     // Lit a tick after a beat, as most fires are.
     sim.step();
     const before = sim.world.get(survivor, Health).hitpoints;
-    const dose = { seconds: FIRE.seconds, healingPct: 50 };
     setAblaze(sim.world, survivor, 400, FIRE.seconds, striker, STRIKER_PLAYER);
-    poison(sim.world, survivor, 100, dose, striker, STRIKER_PLAYER);
+    poison(sim.world, survivor, 100, DOSE, striker, STRIKER_PLAYER);
     setAblaze(sim.world, doomed, 400, FIRE.seconds, striker, STRIKER_PLAYER);
 
     for (let i = 0; i < FIRE.seconds * TICKS_PER_SECOND; i++) sim.step();

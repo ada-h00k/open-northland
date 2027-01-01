@@ -39,6 +39,9 @@ describe('fire on a body', () => {
     expect(blazeFlare(blaze)).toBe(1);
     easeBlaze(blaze, 3, 120, LONG + 1);
     expect(blazeFlare(blaze)).toBeGreaterThan(1);
+    easeBlaze(blaze, 3, 110, 1);
+    easeBlaze(blaze, 3, 110, LONG);
+    expect(blazeFlare(blaze), 'after the clock was set back').toBe(1);
     easeBlaze(blaze, 0, 0, LONG + 2);
     expect(blaze.level).toBeGreaterThan(0);
     easeBlaze(blaze, 0, 0, 2 * LONG);

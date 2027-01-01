@@ -34,7 +34,8 @@ export function easeBlaze(blaze: BodyBlaze, strength: number, pending: number, r
     strength <= 0 ? 0 : LEVEL_MIN + (1 - LEVEL_MIN) * clamp01((strength - 1) / (WOUND_STRENGTH_STEPS - 1));
   const step = Math.max(0, renderTime - blaze.at) / EASE_TICKS;
   blaze.level += Math.max(-step, Math.min(step, target - blaze.level));
-  if (pending > blaze.pending) blaze.flaredAt = renderTime;
+  // A clock set back leaves the last blow ahead of it.
+  blaze.flaredAt = pending > blaze.pending ? renderTime : Math.min(blaze.flaredAt, renderTime);
   blaze.pending = pending;
   blaze.at = renderTime;
 }

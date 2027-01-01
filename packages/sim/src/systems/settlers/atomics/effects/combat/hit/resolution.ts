@@ -301,7 +301,8 @@ export function resolveCombatHit(
     // body is not held.
     if (bolt !== undefined && dealt > 0)
       pendingReactions.push({ kind: 'shock', victim: target, ticks: bolt.holdSeconds * TICKS_PER_SECOND });
-    markSurvivor(world, ctx, attacker, target, blow, source, { dealt, wound, saved, fire }, pendingReactions);
+    const left = { dealt: dealt > 0 ? struck : 0, wound, saved, fire };
+    markSurvivor(world, ctx, attacker, target, blow, source, left, pendingReactions);
   } else creditKill(world, ctx, attacker, side, target);
   if (blocked !== undefined) return { blocked };
   return dealtDamage ? wound : null;
@@ -359,6 +360,7 @@ function teachByBlow(
 
 /** What a wounding blow leaves behind on a target it did not kill. */
 interface SurvivedBlow {
+  /** What the blow took without its fire, which raises neither its frost nor its poison. */
   readonly dealt: number;
   readonly wound: HitDamage;
   readonly saved: boolean;
