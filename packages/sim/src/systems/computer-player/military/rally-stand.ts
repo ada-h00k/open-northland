@@ -31,8 +31,8 @@ const RALLY_MOVE_SLACK_NODES = 16;
  * attacks set out from, else for a seat that plays for an area that area, where its army goes next and comes
  * home from, else its nearest believed enemy building when that stands on the barracks' own land: a rival
  * only ships reach names no side, and the army stays by the door its landings sail from.
- * The stand is the one under the manned towers facing the side ({@link towerStandToward}), and the
- * settlement's edge toward it while no tower is manned and the edge is open ground of that land, off the
+ * The stand is the one under the standing towers facing the side ({@link towerStandToward}), and the
+ * settlement's edge toward it while no tower stands and the edge is open ground of that land, off the
  * enemy's ground: a rival living next door leaves the army by the door. A seat that plays for an area stands
  * out of every enemy house's bows besides. A seat with a temple keeps the flag inside its reach, on the spot
  * of it nearest that stand (owner ruling: the waiting army stands blessed, its hitpoints past their max),

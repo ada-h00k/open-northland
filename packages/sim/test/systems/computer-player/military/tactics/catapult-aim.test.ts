@@ -5,6 +5,7 @@ import {
   type ComputerDifficulty,
   computerModuleEnables,
   Settler,
+  setDiplomacyStance,
   Vehicle,
 } from '../../../../../src/components/index.js';
 import { CommandQueue } from '../../../../../src/core/command-queue.js';
@@ -23,6 +24,7 @@ import { grassNodeMap } from '../../../../fixtures/terrain.js';
 const VIKING = 1;
 const SEAT = 2;
 const FOE = 3;
+const ALLY = 4;
 const FIST = 31;
 const SPEARMAN = 32;
 const BOWMAN = 40;
@@ -128,12 +130,15 @@ describe('catapults aimed by hand', () => {
     expect(groups.sort()).toEqual([0, 1]);
   });
 
-  it('spare a group their own men stand among', () => {
-    const sim = field();
-    catapult(sim, YARD);
-    group(sim, FAR, 2);
-    spawn(sim, [{ x: FAR.x, y: FAR.y + 1 }], SPEARMAN, SEAT);
-    expect(clicks(sim).size).toBe(0);
+  it('spare a group a man of their own or of an ally stands among', () => {
+    for (const owner of [SEAT, ALLY]) {
+      const sim = field();
+      setDiplomacyStance(sim.world, SEAT, ALLY, 'friend');
+      catapult(sim, YARD);
+      group(sim, FAR, 2);
+      spawn(sim, [{ x: FAR.x, y: FAR.y + 1 }], SPEARMAN, owner);
+      expect(clicks(sim).size).toBe(0);
+    }
   });
 
   it('are left to a target already clicked, and to themselves below the hard level', () => {

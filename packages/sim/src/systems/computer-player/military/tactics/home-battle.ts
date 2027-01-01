@@ -100,12 +100,18 @@ export function homeBattle(
   const bodies = bodiesOf(placesOf(world, terrain, men));
   const main = strongestOf(world, ctx, bodies);
   let target: HalfCellNode | null = null;
-  for (const { army } of foes) {
+  // The army most of the men are already at comes first, so a band between two never turns from one to the other.
+  const choices = armies.map((army) => {
+    const going = men.filter((e) => headsFor(world, terrain, e, army.centre));
+    return { army, going, striking: going.length * 2 >= men.length };
+  });
+  for (const { army, going, striking } of [
+    ...choices.filter((c) => c.striking),
+    ...choices.filter((c) => !c.striking),
+  ]) {
     const near = foes.filter((f) => hexDistance(f.army.centre, army.centre) <= AT_ENEMY_NODES * 2);
     const theirs = sumOf(near.map((f) => f.strength));
-    const at = men.filter((e) => headsFor(world, terrain, e, army.centre));
-    const striking = at.length * 2 >= men.length;
-    const able = strengthOf(world, ctx, striking ? at : [...new Set([...main, ...at])]);
+    const able = strengthOf(world, ctx, striking ? going : [...new Set([...main, ...going])]);
     const atTown = onHomeGround(army.centre.hx, army.centre.hy);
     const need = striking ? STRIKE_WHILE : atTown ? STRIKE_FROM : SALLY_FROM;
     const cover = fire.at(army.centre);

@@ -20,7 +20,6 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
 import { fighterWeaponClass, isRangedFighter } from '../../ai-shared/military/census.js';
-import { keepsMobileGarrison } from '../../ai-shared/military/defence/mobile-garrison.js';
 import { builtTowers, TOWER_GARRISON_ARCHERS } from '../../ai-shared/military/defence/posts.js';
 import { towersOnTheWay } from '../../ai-shared/military/defence/tower-watch.js';
 import { isLiveFighter } from '../../ai-shared/military/points.js';
@@ -28,7 +27,6 @@ import { isBuilt } from '../../ai-shared/seat-roster.js';
 import { greenestFirst } from '../../ai-shared/workforce/experience.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
 import { isBareSoldier } from '../../assistant/index.js';
-import { towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { isMarried, mayMarry } from '../../family/eligibility.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
@@ -628,31 +626,22 @@ function standingOrder(
 }
 
 /**
- * The seat's standing towers no archer holds yet, each owed one bowman ahead of the field army; with a mobile
- * garrison, whose archers come and go, as many as its archers are too few to hold where an enemy is likely to
- * come by ({@link towersOnTheWay}). Owner ruling: until the army floor opens the seat defends through its towers,
- * hunters and the defensive mode, so the few men it drafts meanwhile man the walls first.
+ * How many archers the seat lacks to put one on each standing tower an enemy is likely to come by
+ * ({@link towersOnTheWay}), drafted ahead of the field army. Owner ruling: until the army floor opens the seat
+ * defends through its towers, hunters and the defensive mode, so the few men it drafts meanwhile man the walls
+ * first.
  */
 function emptyTowers(world: World, ctx: SystemContext, player: number): number {
   const towers = builtTowers(world, ctx, homeBuildings(world, ctx, player));
-  if (towers.length === 0) return 0;
+  if (towers.length === 0 || ctx.terrain === undefined) return 0;
+  const met = towersOnTheWay(world, ctx, ctx.terrain, player, towers).length;
   const settlers = homeSettlers(world, ctx, player);
-  if (ctx.terrain !== undefined && keepsMobileGarrison(world, player)) {
-    const met = towersOnTheWay(world, ctx, ctx.terrain, player, towers).length;
-    let archers = 0;
-    for (let i = 0; i < settlers.length && archers < met; i++) {
-      const e = settlers[i] as Entity;
-      if (isFighter(world, ctx.content, e) && isRangedFighter(world, ctx, e)) archers++;
-    }
-    return met - archers;
-  }
-  const held = new Set<Entity>();
-  for (let i = 0; i < settlers.length; i++) {
+  let archers = 0;
+  for (let i = 0; i < settlers.length && archers < met; i++) {
     const e = settlers[i] as Entity;
-    const post = towerPostFor(world, ctx, e);
-    if (post !== null) held.add(post);
+    if (isFighter(world, ctx.content, e) && isRangedFighter(world, ctx, e)) archers++;
   }
-  return towers.filter((t) => !held.has(t)).length;
+  return met - archers;
 }
 
 /** Add `count` men to `wants`, each to the class of `classes` furthest below its part of the field (`parts`)
@@ -691,20 +680,16 @@ function shareOut(
 
 /**
  * The seat's fighters, less the booked men still waiting for a weapon and the archers its towers need, whom the
- * field's mix of weapons is not to miss: those who stand on them, and with a mobile garrison, whose archers come
- * and go, {@link TOWER_GARRISON_ARCHERS} a standing tower wherever they are.
+ * field's mix of weapons is not to miss: {@link TOWER_GARRISON_ARCHERS} a standing tower wherever they are.
  */
 function fieldFighters(world: World, ctx: SystemContext, player: number): readonly Entity[] {
   const field: Entity[] = [];
   const settlers = homeSettlers(world, ctx, player);
-  const mobile = keepsMobileGarrison(world, player);
-  let forTowers = mobile
-    ? builtTowers(world, ctx, homeBuildings(world, ctx, player)).length * TOWER_GARRISON_ARCHERS
-    : 0;
+  const towers = builtTowers(world, ctx, homeBuildings(world, ctx, player));
+  let forTowers = towers.length * TOWER_GARRISON_ARCHERS;
   for (let j = 0; j < settlers.length; j++) {
     const e = settlers[j] as Entity;
     if (!isFighter(world, ctx.content, e)) continue;
-    if (!mobile && towerPostFor(world, ctx, e) !== null) continue;
     if (world.tryGet(e, AssistantRecruit)?.armed === false) continue;
     if (forTowers > 0 && isRangedFighter(world, ctx, e)) {
       forTowers--;

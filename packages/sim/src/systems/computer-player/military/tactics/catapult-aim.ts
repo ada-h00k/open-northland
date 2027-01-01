@@ -26,10 +26,11 @@ import { computerProfileOf } from '../../difficulty.js';
 // stone strikes everyone on its landing node and the six around it, his own men too.
 
 /** What a man under the stone is worth (authored): an archer stands still while he shoots, another enemy is
- *  likely to have walked on, and an own man is an archer's loss. */
+ *  likely to have walked on, and a man of the seat's or an ally's, whom a stone spares no more, is an archer's
+ *  loss. */
 const ARCHER_WORTH = 2;
 const ENEMY_WORTH = 1;
-const OWN_WORTH = -2;
+const FRIEND_WORTH = -2;
 
 /** The least a stone has to be worth for a click (authored): two archers. */
 const LEAST_WORTH = 2 * ARCHER_WORTH;
@@ -104,15 +105,17 @@ function aimsOf(world: World, ctx: SystemContext, terrain: TerrainGraph, player:
   const archers: { readonly man: Entity; readonly at: HalfCellNode; readonly node: NodeId }[] = [];
   for (let other = 0; other < MAX_PLAYERS; other++) {
     const own = other === player;
-    if (!own && diplomacyStance(world, player, other) !== 'enemy') continue;
+    const stance = own ? 'friend' : diplomacyStance(world, player, other);
+    if (stance === 'neutral') continue;
     for (const man of ownedFightersOf(world, ctx.content, other)) {
       if (!isLiveFighter(world, man)) continue;
       const at = anchorNodeOf(world, man);
       if (at === null || !terrain.inBounds(at.hx, at.hy) || mannedPostOf(world, ctx, man) !== null) continue;
       if (!own && !playerSeesNode(ctx.fog, player, at.hx, at.hy)) continue;
       const node = terrain.nodeAt(at.hx, at.hy);
-      const archer = !own && isRangedFighter(world, ctx, man);
-      worthAt.set(node, (worthAt.get(node) ?? 0) + (own ? OWN_WORTH : archer ? ARCHER_WORTH : ENEMY_WORTH));
+      const archer = stance === 'enemy' && isRangedFighter(world, ctx, man);
+      const worth = stance === 'friend' ? FRIEND_WORTH : archer ? ARCHER_WORTH : ENEMY_WORTH;
+      worthAt.set(node, (worthAt.get(node) ?? 0) + worth);
       if (archer) archers.push({ man, at, node });
     }
   }

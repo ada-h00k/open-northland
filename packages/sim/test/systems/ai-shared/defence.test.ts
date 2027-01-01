@@ -53,7 +53,6 @@ import {
   MAP_AI_SEAT_SLOT_STEP_TICKS,
   MILITARY_DECISION_PHASE,
   militaryModule,
-  TOWER_GARRISON_ARCHERS,
   threatWatchNodes,
   WAVE_MIN_SOLDIERS,
 } from '../../../src/systems/computer-player/index.js';
@@ -101,6 +100,8 @@ const SEAT_TOWER = { x: 24, y: 84 };
 const BARRACKS = { x: 16, y: 20 };
 /** The enemy seat - outside every watch band of the seat's own buildings. */
 const FOE_HQ = { x: 112, y: 20 };
+/** How far past the edge of a house's bows a lone raider rings the alarm of a computer seat. */
+const DEEP = 3;
 /** A seed whose first launch roll is 0, so a formed band always leaves (mirrors the muster suite). */
 const EAGER_SEED = 7;
 /** Long enough for a posted archer to walk the few nodes to his tower and step inside. */
@@ -269,6 +270,11 @@ function run(sim: Simulation, seed = EAGER_SEED): Command[] {
   ];
 }
 
+/** The defence of a seat the map AI runs, which rings for every raider alike. */
+function mapRun(sim: Simulation): readonly Command[] {
+  return planSettlementDefence(sim.world, ctxOf(sim), terrainOf(sim), SEAT, false).commands;
+}
+
 function apply(sim: Simulation, commands: readonly Command[]): void {
   for (const command of commands) sim.enqueueSetup(command);
   sim.step();
@@ -296,7 +302,7 @@ describe('ai defence - the alarm', () => {
     const hq = place(sim, HQ_TYPE, SEAT_HQ);
     standOff(sim, hq, watchOf(sim), SPEARMAN);
 
-    expect(alarms(run(sim))).toEqual([{ building: hq, enabled: true }]);
+    expect(alarms(mapRun(sim))).toEqual([{ building: hq, enabled: true }]);
   });
 
   it('ignores a fighter whose player is not hostile toward the seat', () => {
@@ -307,10 +313,10 @@ describe('ai defence - the alarm', () => {
 
     // The threat scan keys on the fighter's directed stance toward the seat - the same axis the
     // CombatSystem engages on - so an allied army walking the town is never read as a raid.
-    expect(alarms(run(sim))).toEqual([]);
+    expect(alarms(mapRun(sim))).toEqual([]);
 
     setDiplomacyStance(sim.world, FOE, SEAT, 'enemy');
-    expect(alarms(run(sim))).toEqual([{ building: hq, enabled: true }]);
+    expect(alarms(mapRun(sim))).toEqual([{ building: hq, enabled: true }]);
   });
 
   it('goes out at a raider whose alarm it is still holding, though he stands past its fire', () => {
@@ -323,14 +329,14 @@ describe('ai defence - the alarm', () => {
     // of the second one.
     apply(
       sim,
-      run(sim).filter((c) => c.kind === 'setDefenceMode'),
+      mapRun(sim).filter((c) => c.kind === 'setDefenceMode'),
     );
     expect(sim.world.has(hq, DefenceMode)).toBe(true);
 
     // Inside the margin, outside the reach a sheltering civilian answers with. Held there he shuts the
     // town down for nothing, so the band that answers has to reach as far as the alarm holds.
     drawOff(sim, raider, ALARM_STAND_DOWN_MARGIN_NODES);
-    const commands = run(sim);
+    const commands = mapRun(sim);
     const at = nodeOf(sim, raider);
     expect(alarms(commands)).toEqual([]);
     expect(attackMoves(commands)).toEqual(band.map((e) => ({ entity: e, x: at.x, y: at.y })));
@@ -340,15 +346,14 @@ describe('ai defence - the alarm', () => {
     const sim = aiSim();
     const hq = place(sim, HQ_TYPE, SEAT_HQ);
     const raider = standOff(sim, hq, watchOf(sim), SPEARMAN);
-    apply(sim, run(sim));
+    apply(sim, mapRun(sim));
 
     drawOff(sim, raider, ALARM_STAND_DOWN_MARGIN_NODES + 1);
-    expect(alarms(run(sim))).toEqual([{ building: hq, enabled: false }]);
+    expect(alarms(mapRun(sim))).toEqual([{ building: hq, enabled: false }]);
   });
 
   it('keeps a hard seat at work under a light raid at the edge of its bows, and rings for a deeper or a larger one', () => {
     const LIGHT_RAID = 5;
-    const DEEP = 3;
     const BESIDE = 34;
     const rings = (men: number, deeper: number, up = false, following = 0) => {
       const sim = aiSim();
@@ -389,7 +394,7 @@ describe('ai defence - the alarm', () => {
   it('lowers the alarms it is standing on when the seat stops deciding', () => {
     const sim = aiSim();
     const hq = place(sim, HQ_TYPE, SEAT_HQ);
-    standOff(sim, hq, watchOf(sim), SPEARMAN);
+    standOff(sim, hq, watchOf(sim) - DEEP, SPEARMAN);
     sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: true });
     apply(sim, run(sim));
     expect(sim.world.has(hq, DefenceMode)).toBe(true);
@@ -437,7 +442,7 @@ describe('ai defence - the alarm', () => {
     // Across the water, inside the watch band: he can shoot into the street, so the town takes cover -
     // but nobody can walk out at him, and benching the army for a siege it can never join would hand a
     // human the same permanent freeze from the far bank.
-    const raider = standOff(sim, hq, watchOf(sim) - 2, SPEARMAN);
+    const raider = standOff(sim, hq, watchOf(sim) - DEEP, SPEARMAN);
 
     const commands = run(sim);
     const at = nodeOf(sim, raider);
@@ -446,19 +451,6 @@ describe('ai defence - the alarm', () => {
     // Benched, the campaign would issue nothing at all and these five would stand idle for the rest of
     // the game.
     expect(commands.some((c) => 'entity' in c && band.includes(c.entity))).toBe(true);
-  });
-});
-
-describe('ai defence - the tower garrison', () => {
-  it('walls three archers into a standing tower', () => {
-    const sim = aiSim();
-    const tower = place(sim, TOWER_TYPE, SEAT_TOWER);
-    spawn(sim, 5, { x: SEAT_TOWER.x + 6, y: SEAT_TOWER.y }, BOWMAN);
-
-    const posted = postings(run(sim));
-    expect(posted).toHaveLength(TOWER_GARRISON_ARCHERS);
-    expect(posted.every((p) => p.building === tower)).toBe(true);
-    expect(new Set(posted.map((p) => p.entity)).size).toBe(TOWER_GARRISON_ARCHERS);
   });
 });
 

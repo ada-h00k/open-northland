@@ -11,7 +11,7 @@ import { towerStandToward } from '../tower-stand.js';
 
 /** The places at the seat's town where its men take a fight. */
 export interface Stands {
-  /** Under the manned towers on the side `enemy` comes from ({@link towerStandToward}), or null. */
+  /** Under the standing towers on the side `enemy` comes from ({@link towerStandToward}), or null. */
   toward(enemy: HalfCellNode): NodeId | null;
   /** Behind that line: under the towers nearest the base, the base's door and the men's `door`. */
   readonly behind: readonly NodeId[];

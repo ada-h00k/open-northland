@@ -16,6 +16,7 @@ import { everyBuildingOf } from '../../ai-shared/home-roster.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { believedEnemyArmy } from '../knowledge/intel/read.js';
+import { underAttack } from '../strategy/military.js';
 
 // When a computer seat gives the match up (owner ruling: with no chance left and its town being razed, so nobody
 // has to hunt its last settlers).
@@ -37,12 +38,13 @@ const LOST_CAUSE_ODDS = 3;
 const PERCENT = 100;
 
 /**
- * Whether `seat` gives up now: it and every ally still in the match have lost their cause ({@link lostCause}). An
- * ally who fights on may win for both, and a person at his side is never left alone. Never in a match that a
- * map script decides, nor for a seat whose economy the script runs: the script may wait for its people.
+ * Whether `seat` gives up now: its town is under attack, and it and every ally still in the match have lost their
+ * cause ({@link lostCause}). An ally who fights on may win for both, and a person at his side is never left alone.
+ * Never in a match whose victory the map script alone decides, nor for a seat whose economy the script runs: the
+ * script may wait for its people.
  */
 export function givesUp(world: World, ctx: SystemContext, seat: number): boolean {
-  if (scriptedMatchVictory(world)) return false;
+  if (scriptedMatchVictory(world) || !underAttack(world, seat)) return false;
   const standing = playersOfBits(matchParticipantBits(world)).filter(
     (player) => !isPlayerDead(world, player) && matchOutcome(world, player) === 'undecided',
   );

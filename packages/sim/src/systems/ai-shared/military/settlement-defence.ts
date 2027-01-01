@@ -38,7 +38,6 @@ import {
   type EnemyGround,
   enemyGroundOf,
   enlistOrders,
-  keepsMobileGarrison,
   LIGHT_RAID_MEN,
   MAP_AI_DEFENCE_REACH_POINTS,
   mannedTowers,
@@ -145,7 +144,6 @@ function deriveSettlementDefence(
   autonomous: boolean,
 ): SettlementDefence {
   const owned = homeBuildings(world, ctx, player);
-  const computerSeat = autonomous && aiControlEntity(world, player) !== null;
   const claimed = mapAiSoldierClaims(world, player);
   const census = takeCensus(world, ctx, player);
   const army = {
@@ -159,7 +157,7 @@ function deriveSettlementDefence(
   const enemyGround = autonomous ? enemyGroundOf(world, ctx, terrain, player, owned) : NO_ENEMY_GROUND;
   const planned = plannedTowerCrew(world, ctx, player);
   const posts =
-    autonomous && planned === null && keepsMobileGarrison(world, player)
+    autonomous && planned === null
       ? mobileGarrisonOrders(
           world,
           ctx,
@@ -192,7 +190,7 @@ function deriveSettlementDefence(
   const answerable = holdsGround ? strikingBands(offGround, offenders) : offGround;
   const guarded = autonomous ? computerGuard(world, ctx, terrain, player, owned, answerable) : owned;
   const raid = raidOnTheSettlement(world, ctx, terrain, guarded, answerable);
-  const coming = computerSeat ? armiesComing(world, ctx, terrain, player, owned, offGround) : [];
+  const coming = autonomous ? armiesComing(world, ctx, terrain, player, owned, offGround) : [];
   const armies =
     coming.length > 0 && takeWholeArmy(world, ctx, coming, homeFighters(world, ctx, player, marching))
       ? coming
@@ -200,7 +198,7 @@ function deriveSettlementDefence(
   const threat = autonomous
     ? assessSeatThreat(world, ctx, terrain, player, owned, raiders, offenders, enemyGround)
     : NO_THREAT;
-  // A raid sends the whole free band, intruders among the raiders' targets, and an army calls it in.
+  // While a raid or an army is answered, nobody goes after intruders.
   const answered =
     raid === null && armies.length === 0 && threat.zones.length > 0
       ? intruderAnswers(world, ctx, terrain, player, threat, free, holdsGround)
@@ -293,7 +291,7 @@ function deriveSettlementDefence(
         seatVehicleThreats(world, ctx, terrain, player),
         enemyGround,
         // The first men of an army are no light raid, however few have come close.
-        computerSeat && coming.length === 0,
+        autonomous && coming.length === 0,
       ),
       ...posts.commands,
       ...sortie,

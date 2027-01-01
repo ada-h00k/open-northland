@@ -4,7 +4,7 @@ import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
 import { rivalStarts } from '../../ai-shared/military/approach/enemy-roads.js';
 import { isRangedFighter } from '../../ai-shared/military/census.js';
-import { type EnemyGround, keepsMobileGarrison } from '../../ai-shared/military/defence/index.js';
+import type { EnemyGround } from '../../ai-shared/military/defence/index.js';
 import { builtTowers, garrisonSlots, postedMen } from '../../ai-shared/military/defence/posts.js';
 import { towersOnTheWay } from '../../ai-shared/military/defence/tower-watch.js';
 import { seatAwaitsScriptedAttack, seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
@@ -65,8 +65,7 @@ export function homeGuardOf(
   men: readonly Entity[],
   enemyGround: EnemyGround,
 ): HomeGuard {
-  if (!keepsMobileGarrison(world, player) || seatPlaysForGround(world, player)) return NO_HOME_GUARD;
-  if (seatAwaitsScriptedAttack(world, player)) return NO_HOME_GUARD;
+  if (seatPlaysForGround(world, player) || seatAwaitsScriptedAttack(world, player)) return NO_HOME_GUARD;
   const archers = men.filter((e) => isRangedFighter(world, ctx, e));
   if (archers.length === 0) return NO_HOME_GUARD;
   const towers = builtTowers(world, ctx, homeBuildings(world, ctx, player));

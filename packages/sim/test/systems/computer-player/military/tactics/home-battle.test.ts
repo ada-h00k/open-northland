@@ -11,7 +11,7 @@ import { CommandQueue } from '../../../../../src/core/command-queue.js';
 import type { PlayerCommand } from '../../../../../src/core/commands/index.js';
 import { PersonalNames } from '../../../../../src/core/personal-names.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
-import { EventBuffer, Rng, Simulation } from '../../../../../src/index.js';
+import { EventBuffer, playerCommand, Rng, Simulation } from '../../../../../src/index.js';
 import type { TerrainGraph } from '../../../../../src/nav/terrain/index.js';
 import { NO_ENEMY_GROUND } from '../../../../../src/systems/ai-shared/military/defence/index.js';
 import { planSettlementDefence } from '../../../../../src/systems/ai-shared/military/settlement-defence.js';
@@ -149,6 +149,17 @@ describe('an army at the town of a hard seat', () => {
     const battle = decide(sim);
     expect(battle?.target).not.toBeNull();
     expect(sent(battle?.commands ?? []).striking.sort((a, b) => a - b)).toEqual(band);
+  });
+
+  it('keeps them at the part they are already at, however large another is', () => {
+    const sim = seatSim();
+    const band = spawn(sim, 20, { x: 34, y: 56 });
+    spawn(sim, 7, GATE, FOE);
+    spawn(sim, 8, { x: 4, y: 20 }, FOE);
+    for (const entity of band)
+      sim.enqueue(playerCommand(SEAT, { kind: 'attackMoveUnit', entity, x: GATE.x, y: GATE.y }));
+    sim.step();
+    expect(decide(sim)?.target?.hx).toBeGreaterThan(HQ.x);
   });
 
   it('takes all of the seat while it is a match for it, and is left to the common answer to a raid once far weaker', () => {

@@ -68,6 +68,7 @@ import {
   scoutHeldForBuilders,
   scoutingOpen,
 } from '../scout/index.js';
+import { underAttack } from '../strategy/military.js';
 import { seatApprentices } from '../technology/apprentices.js';
 import { Promotions } from '../technology/promotion.js';
 import { Schooling } from '../technology/schooling.js';
@@ -154,8 +155,6 @@ export {
   ROAD_CREW,
   roadCrewTarget,
 } from './road-crew.js';
-
-import { underAttack } from '../strategy/military.js';
 
 export { BUILDERS_PER_OPEN_SITE, CORE_BUILDERS, STALLED_BUILDER_CAP } from './staffing.js';
 export { LATE_GAME_CIVILIANS, SUPPLY_CARRIER_GOODS_BY_BUILDING_ID } from './staffing-plan.js';

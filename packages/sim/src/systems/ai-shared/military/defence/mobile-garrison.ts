@@ -85,11 +85,6 @@ interface Post {
   readonly enemyAway: number;
 }
 
-/** Whether `player` keeps its archers with the army and mans its towers as attacks come: a computer seat. */
-export function keepsMobileGarrison(world: World, player: number): boolean {
-  return aiControlEntity(world, player) !== null;
-}
-
 /**
  * The posts of `player`'s towers among `owned` as the attack in sight asks for. The archers of `ready` go to
  * the towers each body of the `raiders` meets on its road to the base, the first met first, up to

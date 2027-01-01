@@ -20,9 +20,9 @@ import {
 } from './threat.js';
 
 /**
- * How many archers the strategic seat walls into each tower it raises. A posted man leaves the field army
- * for good ({@link import('../census.js').takeCensus} drops him), so a seat with five soldiers and a
- * standing tower holds its wave back rather than leave the wall silent.
+ * How many archers a computer seat reckons with for each tower it raises, and keeps in each tower of a colony for
+ * good: at home they come and go with the attacks ({@link import('./mobile-garrison.js').mobileGarrisonOrders}). A
+ * posted man counts in no field army ({@link import('../census.js').takeCensus} drops him).
  */
 export const TOWER_GARRISON_ARCHERS = 3;
 
@@ -36,8 +36,8 @@ export const MAP_AI_PEACE_ARCHERS_PER_POST = 2;
 export const MAP_AI_DEFENCE_REACH_POINTS = 20;
 
 /**
- * Who decides how many archers a tower holds: the strategic seat ({@link TOWER_GARRISON_ARCHERS} in all),
- * or the scripted handler ({@link MAP_AI_PEACE_ARCHERS_PER_POST} per post, every slot while a raider
+ * Who decides how many archers a tower holds: the computer seat in a colony, on ground it holds or by its plan
+ * ({@link TOWER_GARRISON_ARCHERS} in all unless planned), or the scripted handler ({@link MAP_AI_PEACE_ARCHERS_PER_POST} per post, every slot while a raider
  * is near, the extra men sent back out once he is gone).
  */
 export type TowerCrewRule = 'computer-player' | 'map-ai';

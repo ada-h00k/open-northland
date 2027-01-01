@@ -4,6 +4,7 @@ import {
   aiControlEntity,
   Building,
   ComputerIntel,
+  ComputerStrategy,
   computerModuleEnables,
   Owner,
   Position,
@@ -66,6 +67,21 @@ function addTown(sim: Simulation, player: number, { soldiers, razed, enemies }: 
   for (let i = 0; i < razed; i++) recordBuildingRazed(sim.world, player, HOME_TYPE, ENEMY);
   const carrier = aiControlEntity(sim.world, player);
   if (carrier === null) throw new Error('setup: no computer carrier');
+  sim.world.add(carrier, ComputerStrategy, {
+    economy: { archetype: 'standard', sides: [], evidence: [], decidedAt: 0 },
+    military: {
+      posture: 'defend',
+      evidence: ['underAttack'],
+      ownPoints: 0,
+      targetOwner: null,
+      targetPoints: null,
+      strongestPoints: null,
+      threatInTicks: null,
+      plan: 'balanced',
+      decidedAt: 0,
+      challenger: null,
+    },
+  });
   sim.world.add(carrier, ComputerIntel, {
     buildings: [],
     forces: [
@@ -113,6 +129,14 @@ describe('a computer seat gives the match up', () => {
     expect(asks(match({ ...BEATEN, soldiers: LOST_CAUSE_SOLDIERS + 1 }))).toBe(false);
     expect(asks(match({ ...BEATEN, razed: LOST_CAUSE_RAZED - 1 }))).toBe(false);
     expect(asks(match({ ...BEATEN, enemies: LOST_CAUSE_SOLDIERS }))).toBe(false);
+  });
+
+  it('not while nobody is at its town', () => {
+    const sim = match(BEATEN);
+    const carrier = aiControlEntity(sim.world, SEAT);
+    if (carrier === null) throw new Error('setup: no computer carrier');
+    sim.world.mut(carrier, ComputerStrategy).military.evidence = [];
+    expect(asks(sim)).toBe(false);
   });
 
   it('never to the army of the map itself', () => {

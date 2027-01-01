@@ -1,16 +1,11 @@
 import { hexDistanceBetween } from '@open-northland/data';
-import { Building, ownerOf } from '../../../components/index.js';
+import { Building } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
 import type { IntentPoint } from '../../ai-shared/map-intent/index.js';
-import {
-  builtTowers,
-  keepsMobileGarrison,
-  mannedTowers,
-  threatWatchNodes,
-} from '../../ai-shared/military/defence/index.js';
+import { builtTowers, threatWatchNodes } from '../../ai-shared/military/defence/index.js';
 import { seatAwaitsScriptedAttack } from '../../ai-shared/military/settlement-defence.js';
 import { anchorCentroid, anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
@@ -28,9 +23,9 @@ export const STAND_BEHIND_TOWERS_NODES = 10;
 
 /**
  * Where `player`'s army stands while it awaits a scripted or map-AI attack ({@link seatAwaitsScriptedAttack})
- * and no wave of its own marches: behind its manned towers facing where the attacks set out from
+ * and no wave of its own marches: behind its standing towers facing where the attacks set out from
  * ({@link forecastAttackOrigin}). Null for a seat with no such attack, no named origin, no base or no
- * manned tower, and when no open ground of the stand lies on `door`'s side.
+ * standing tower, and when no open ground of the stand lies on `door`'s side.
  */
 export function towerStandOf(
   world: World,
@@ -58,8 +53,8 @@ export function towerStandOf(
 }
 
 /**
- * The stand under the towers of `owned` facing `origin`: the one of {@link towersToStandBy} nearest `origin` and those
- * within its reach ({@link threatWatchNodes}) make the line; the stand lies
+ * The stand under the standing towers of `owned`, whose crews come from the men who wait there, facing `origin`: the
+ * one nearest `origin` and those within its reach ({@link threatWatchNodes}) make the line; the stand lies
  * {@link STAND_BEHIND_TOWERS_NODES} from the line's centre toward `base`, never past it, on the first open
  * node of `door`'s side walking back toward the line that the front tower still reaches, off `ground`'s
  * blocked nodes and the enemy's ground. With the seat's temples in `ground`, the stand moves to the nearest
@@ -78,7 +73,7 @@ export function towerStandToward(
   door: NodeId,
   ground: StandGround,
 ): NodeId | null {
-  const towers = towersToStandBy(world, ctx, owned);
+  const towers = builtTowers(world, ctx, owned);
   let front: { e: Entity; at: HalfCellNode; distance: number } | null = null;
   for (const e of towers) {
     const at = anchorNodeOf(world, e);
@@ -108,15 +103,6 @@ export function towerStandToward(
       return blessedStand(terrain, ground, node, frontAt, reach);
   }
   return null;
-}
-
-/** The towers of `owned` an army waits under: the manned ones, and with a mobile garrison every standing one, whose
- *  crews come from the men who wait there. */
-function towersToStandBy(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity[] {
-  const player = owned[0] === undefined ? undefined : ownerOf(world, owned[0]);
-  return player !== undefined && keepsMobileGarrison(world, player)
-    ? builtTowers(world, ctx, owned)
-    : mannedTowers(world, ctx, owned);
 }
 
 /** The blessed spot nearest `stand` when the front tower at `frontAt` still reaches it, else `stand`. */
