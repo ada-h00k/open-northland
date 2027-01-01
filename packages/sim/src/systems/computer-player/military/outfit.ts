@@ -84,7 +84,7 @@ export function outfitGrantOrders(world: World, ctx: SystemContext, player: numb
     if (!soldiersAlone)
       commands.push({ kind: 'setAssistantGrantAudience', player, goodType, groups: ['soldiers'] });
     if (!granted.includes(goodType) || pairs.includes(goodType))
-      commands.push({ kind: 'setAssistantGrant', player, goodType, enabled: true });
+      commands.push({ kind: 'setAssistantGrant', player, goodType, enabled: true, units: 1 });
   }
   return commands;
 }

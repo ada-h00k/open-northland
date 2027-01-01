@@ -36,13 +36,16 @@ function panelWithSocket() {
   const face = socket.element.querySelector('button');
   const card = panel.querySelector<HTMLElement>('.on-bundle-card');
   if (face === null || card === null) throw new Error('no socket or card');
-  let over = false;
-  vi.spyOn(face, 'matches').mockImplementation(() => over);
+  const state = { ':hover': false, ':focus-visible': false };
+  vi.spyOn(face, 'matches').mockImplementation((selector) => state[selector as keyof typeof state]);
   const hover = (on: boolean): void => {
-    over = on;
+    state[':hover'] = on;
     face.dispatchEvent(new MouseEvent(on ? 'mouseenter' : 'mouseleave', CURSOR));
   };
-  return { socket, face, card, hover };
+  const press = (type: 'keydown' | 'keyup', key = 'Alt'): void => {
+    window.dispatchEvent(new KeyboardEvent(type, { key }));
+  };
+  return { panel, socket, face, card, state, hover, press };
 }
 
 describe('the card of a bundle', () => {
@@ -75,20 +78,35 @@ describe('the card of a bundle', () => {
   });
 
   it('goes with the bundle, and when the panel is repainted with no cursor over it', () => {
-    const { socket, face, card, hover } = panelWithSocket();
-    const open = (): void => {
-      socket.update(bundled(75));
-      hover(true);
-      vi.advanceTimersByTime(TIP_DELAY_MS);
-      expect(card.hidden).toBe(false);
-    };
-    open();
+    const { socket, face, card, state, hover } = panelWithSocket();
+    socket.update(bundled(75));
+    hover(true);
+    vi.advanceTimersByTime(TIP_DELAY_MS);
+    expect(card.hidden).toBe(false);
     socket.update(EMPTY);
     expect(card.hidden).toBe(true);
     expect(face.getAttribute('data-tip')).toBe('Bag');
-    open();
-    vi.mocked(face.matches).mockReturnValue(false);
+    socket.update(bundled(75)); // packed anew under the resting cursor
+    expect(card.hidden).toBe(false);
+    state[':hover'] = false;
     socket.update(bundled(75));
+    expect(card.hidden).toBe(true);
+    state[':hover'] = true;
+    socket.update(bundled(75));
+    expect(card.hidden).toBe(true);
+  });
+
+  it('opens at once on keyboard focus, and goes when the cursor comes onto another part of the panel', () => {
+    const { panel, socket, face, card, state } = panelWithSocket();
+    const other = document.createElement('button');
+    panel.append(other);
+    socket.update(bundled(75));
+    state[':focus-visible'] = true;
+    face.dispatchEvent(new FocusEvent('focus'));
+    expect(card.hidden).toBe(false);
+    other.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect(card.hidden).toBe(true);
+    socket.update(bundled(50));
     expect(card.hidden).toBe(true);
   });
 
@@ -108,10 +126,7 @@ describe('the card of a bundle', () => {
   });
 
   it('stays where it is while Alt is down, with a tip on each place, and goes when it is let go', () => {
-    const { socket, face, card, hover } = panelWithSocket();
-    const press = (type: 'keydown' | 'keyup', key = 'Alt'): void => {
-      window.dispatchEvent(new KeyboardEvent(type, { key }));
-    };
+    const { socket, face, card, state, hover, press } = panelWithSocket();
     const open = (): void => {
       socket.update(bundled(75));
       hover(true);
@@ -128,6 +143,7 @@ describe('the card of a bundle', () => {
     expect(card.querySelector('.on-socket:last-child')?.getAttribute('data-tip')).toBe('Mead\n50%');
     press('keyup', 'Shift');
     expect(card.hidden).toBe(false);
+    state[':focus-visible'] = true; // a focus left on the socket does not keep what the cursor opened
     press('keyup');
     expect(card.hidden).toBe(true);
 

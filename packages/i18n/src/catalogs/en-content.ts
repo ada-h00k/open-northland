@@ -1075,7 +1075,7 @@ export const enContent = {
     'soldier-provisions': {
       title: "A soldier's food",
       summary:
-        'The Assistant is set to 2 pieces of Food, with Mead switched on. Three soldiers fetch two loaves each from the bakery and mead from the headquarters, and it all fits in one slot as provisions. A fourth has one piece of food and opened mead: he fetches the second piece, and the mead stays opened. A hungry fifth soldier walks to the headquarters for a cake and leaves his provisions alone. The last one marches east, far from any cake: when he gets hungry he eats one piece of food on the road, with a pinch of spices.',
+        'The Assistant hands out Food, with a second piece, and Mead. Three soldiers fetch two loaves each from the bakery and mead from the headquarters, and it all fits in one slot as provisions. A fourth has one piece of food and opened mead: he fetches the second piece, and the mead stays opened. A hungry fifth soldier walks to the headquarters for a cake and leaves his provisions alone. The last one marches east, far from any cake: when he gets hungry he eats one piece of food on the road, with a pinch of spices.',
     },
     'provisions-set-down': {
       title: 'Putting provisions down',

@@ -88,7 +88,8 @@ export interface AssistantSwitchesSeam {
   set(id: AssistantGrantId, enabled: boolean): boolean;
   /** Whether the watched seat's nation has the switch at all; a hidden row is never shown. */
   offered(id: AssistantGrantId): boolean;
-  /** Whether a man is handed two units of the switch's goods while it is on, rather than one. */
+  /** Whether a man is handed two units of the switch's goods while it is on, rather than one; kept while it
+   *  is off. */
   readPair(id: GiveSwitchId): boolean;
   /** Turn the switch on for two units a man or for one; false when the write was rejected. */
   setPair(id: GiveSwitchId, pair: boolean): boolean;
@@ -518,7 +519,8 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     return row;
   };
 
-  /** The switch that hands a man a second unit of `parent`'s good, indented under its row and off with it. */
+  /** The switch that hands a man a second unit of `parent`'s good, indented under its row and greyed while
+   *  that row is off. */
   const pairRow = (parent: GiveSwitchId): HTMLElement => {
     const row = element('div', 'on-asst-row on-asst-row--sub');
     const { label: text, tip } = copy.secondPiece;
@@ -532,9 +534,9 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     );
     updates.push(() => {
       const live = switchNow(parent);
-      const on = live && pairNow(parent);
+      const on = pairNow(parent);
       control.update(on, writable && live);
-      row.classList.toggle('on-asst-row--off', !on);
+      row.classList.toggle('on-asst-row--off', !on || !live);
     });
     return row;
   };

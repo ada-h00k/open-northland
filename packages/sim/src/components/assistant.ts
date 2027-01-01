@@ -52,8 +52,8 @@ export const AssistantGrants = defineComponent<{
 
 /**
  * The goods of {@link AssistantGrants} a man is handed {@link PAIR_GRANT_UNITS} of instead of one: a
- * soldier's food, which his provisions pack two of. The carrier lives while its list is non-empty, and a
- * revoked grant leaves it. Our rule.
+ * soldier's food, which his provisions pack two of. The carrier lives while its list is non-empty. A good
+ * whose grant is switched off stays listed, so the choice is back with the grant. Our rule.
  */
 export const AssistantPairGrants = defineComponent<GoodListData>('AssistantPairGrants', 'players');
 
@@ -125,7 +125,8 @@ export function assistantGrantedGoods(world: World, player: number): readonly nu
   return playerGoodList(world, AssistantGrants, player);
 }
 
-/** The good types `player`'s assistant hands a man {@link PAIR_GRANT_UNITS} of, ascending; empty by default. */
+/** The good types `player`'s assistant hands a man {@link PAIR_GRANT_UNITS} of while they are granted,
+ *  ascending; empty by default. */
 export function assistantPairGrants(world: World, player: number): readonly number[] {
   return playerGoodList(world, AssistantPairGrants, player);
 }

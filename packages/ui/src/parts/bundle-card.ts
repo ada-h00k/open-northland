@@ -36,6 +36,14 @@ export interface BundleCard {
 
 const HOLD_KEY = 'Alt';
 
+/** The socket the card is for, and the state that keeps it open there. */
+interface Attended {
+  readonly socket: HTMLElement;
+  readonly by: ':hover' | ':focus-visible';
+  /** The delay before opening has passed. */
+  rested: boolean;
+}
+
 interface DrawnCell {
   readonly well: HTMLElement;
   readonly wear: HTMLElement;
@@ -52,7 +60,7 @@ export function createBundleCard(panel: HTMLElement, icons: GoodIconPainter | un
   panel.append(root);
 
   const models = new WeakMap<HTMLElement, BundleCardModel>();
-  let over: HTMLElement | null = null;
+  let attended: Attended | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let drawnGoods = '';
   let cells: readonly DrawnCell[] = [];
@@ -110,46 +118,55 @@ export function createBundleCard(panel: HTMLElement, icons: GoodIconPainter | un
     held = next;
     setClass(root, 'on-bundle-card--held', next);
   };
-  const isPointedAt = (socket: HTMLElement): boolean => socket.matches(':hover, :focus-visible');
+  const isAttended = (): boolean => attended?.socket.matches(attended.by) === true;
+  const conceal = (): void => {
+    setHeld(false);
+    setHidden(root, true);
+  };
+  let listeners: AbortController | null = null;
+  const close = (): void => {
+    clearTimer();
+    listeners?.abort();
+    attended = null;
+    conceal();
+  };
   const pressHold = (event: KeyboardEvent): void => {
     if (event.key !== HOLD_KEY) return;
     event.preventDefault(); // alone it would open the browser's menu
     holdKeyDown = true;
-    if (over !== null) setHeld(true);
+    if (!root.hidden) setHeld(true);
   };
   const release = (): void => {
     holdKeyDown = false;
     if (!held) return;
     setHeld(false);
-    if (over !== null && !isPointedAt(over)) close();
+    if (!isAttended()) close();
   };
   const releaseHold = (event: KeyboardEvent): void => {
     if (event.key !== HOLD_KEY) return;
     event.preventDefault();
     release();
   };
-  let keys: AbortController | null = null;
-  /** The key counts from the moment the cursor or the focus is on a socket until the card closes. */
-  const listen = (): void => {
-    keys?.abort();
-    keys = new AbortController();
-    const { signal } = keys;
+  /** The cursor going elsewhere on the panel ends what the focus opened, as it does a tooltip. */
+  const leaveFocused = ({ target }: MouseEvent): void => {
+    if (held || attended?.by !== ':focus-visible') return;
+    if (!(target instanceof Node && attended.socket.contains(target))) close();
+  };
+  const attend = (socket: HTMLElement, by: Attended['by']): void => {
+    close();
+    attended = { socket, by, rested: false };
+    listeners = new AbortController();
+    const { signal } = listeners;
     window.addEventListener('keydown', pressHold, { capture: true, signal });
     window.addEventListener('keyup', releaseHold, { capture: true, signal });
     window.addEventListener('blur', release, { signal });
+    panel.addEventListener('mouseover', leaveFocused, { signal });
   };
-  const close = (): void => {
-    clearTimer();
-    keys?.abort();
-    over = null;
-    setHeld(false);
-    setHidden(root, true);
-  };
-  const open = (socket: HTMLElement): void => {
-    clearTimer();
-    const model = models.get(socket);
+  const open = (): void => {
+    if (attended === null) return;
+    attended.rested = true;
+    const model = models.get(attended.socket);
     if (model === undefined) return;
-    over = socket;
     paint(model);
     setHidden(root, false);
     place();
@@ -159,23 +176,24 @@ export function createBundleCard(panel: HTMLElement, icons: GoodIconPainter | un
     update(socket, model): void {
       if (model === null) models.delete(socket);
       else models.set(socket, model);
-      if (over !== socket) return;
+      if (attended?.socket !== socket) return;
       // A panel hidden or repainted under a still cursor sends no leave.
-      if (model === null || !(held || isPointedAt(socket))) close();
-      else paint(model);
+      if (!held && !isAttended()) close();
+      else if (model === null) conceal();
+      else if (!root.hidden) paint(model);
+      else if (attended.rested) open();
     },
     watch(socket): void {
       const follow = (event: MouseEvent): void => {
         at = { x: event.clientX, y: event.clientY };
         holdKeyDown = event.altKey;
-        if (over === socket) place();
+        if (attended?.socket === socket && !root.hidden) place();
       };
       socket.addEventListener('mouseenter', (event) => {
         if (held) return;
-        close();
+        attend(socket, ':hover');
         follow(event);
-        listen();
-        timer = setTimeout(() => open(socket), TIP_DELAY_MS);
+        timer = setTimeout(open, TIP_DELAY_MS);
       });
       socket.addEventListener('mousemove', (event) => {
         if (!held) follow(event);
@@ -185,15 +203,15 @@ export function createBundleCard(panel: HTMLElement, icons: GoodIconPainter | un
       });
       socket.addEventListener('mousedown', close);
       socket.addEventListener('focus', () => {
-        if (!socket.matches(':focus-visible')) return;
+        if (held || !socket.matches(':focus-visible')) return;
+        attend(socket, ':focus-visible');
         const box = socket.getBoundingClientRect();
         at = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
         holdKeyDown = false;
-        listen();
-        open(socket);
+        open();
       });
       socket.addEventListener('blur', () => {
-        if (!held) close();
+        if (!held && attended?.by === ':focus-visible') close();
       });
     },
     close,

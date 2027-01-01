@@ -51,6 +51,8 @@ export interface PortraitSection {
   /** The frame the renderer paints the live figure through. */
   readonly frame: HTMLElement;
   update(model: SettlerPanelModel): void;
+  /** The panel is going away or hiding: no card stays open. */
+  hide(): void;
 }
 
 /** `panel` is the whole panel, which holds the card of a soldier's provisions. */
@@ -142,6 +144,7 @@ export function createPortraitSection(
   return {
     element: row,
     frame,
+    hide: () => bundleCard.close(),
     update(model): void {
       const copy = messages().hud.settlerPanel;
       setTip(frame, copy.centre);

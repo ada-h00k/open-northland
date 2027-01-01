@@ -56,10 +56,10 @@ export function setAssistantGrant(
 ): void {
   const good = contentIndex(ctx.content).goods.get(command.goodType);
   if (good?.equip === undefined) return; // only a wearable good is grantable
-  const { player, goodType, enabled, units = 1 } = command;
-  const pair =
-    enabled && units >= PAIR_GRANT_UNITS && unitsPerPlace(ctx.content, goodType) >= PAIR_GRANT_UNITS;
+  const { player, goodType, enabled, units } = command;
   setListed(world, AssistantGrants, player, goodType, enabled);
+  if (units === undefined) return;
+  const pair = units >= PAIR_GRANT_UNITS && unitsPerPlace(ctx.content, goodType) >= PAIR_GRANT_UNITS;
   setListed(world, AssistantPairGrants, player, goodType, pair);
 }
 

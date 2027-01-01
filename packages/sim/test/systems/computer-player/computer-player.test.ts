@@ -145,7 +145,7 @@ describe('setAiControl - the AI seat flag', () => {
     expect(published).toEqual(
       outfit.flatMap((goodType) => [
         { kind: 'setAssistantGrantAudience', player: AI_SEAT, goodType, groups: ['soldiers'] },
-        { kind: 'setAssistantGrant', player: AI_SEAT, goodType, enabled: true },
+        { kind: 'setAssistantGrant', player: AI_SEAT, goodType, enabled: true, units: 1 },
       ]),
     );
     const standing = [...outfit].sort((a, b) => a - b);
@@ -158,6 +158,13 @@ describe('setAiControl - the AI seat flag', () => {
       workers: standing,
       soldiers: [],
     });
+    // A hand that chose two pieces of food is set back to one.
+    const food = { kind: 'setAssistantGrant', player: AI_SEAT, goodType: FOOD, enabled: true } as const;
+    sim.enqueueSetup({ ...food, units: 2 });
+    sim.step();
+    expect(outfitGrantOrders(sim.world, ctxOf(sim), AI_SEAT)).toEqual([{ ...food, units: 1 }]);
+    sim.run(DECISION_ROUND_TICKS);
+    expect(sim.assistantPairGrants(AI_SEAT)).toEqual([]);
     // A hand that opens one outfit good to the workers is closed again on the next round.
     sim.enqueueSetup({
       kind: 'setAssistantGrantAudience',

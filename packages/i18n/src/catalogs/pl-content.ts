@@ -1068,7 +1068,7 @@ export const plContent = {
     'soldier-provisions': {
       title: 'Jedzenie żołnierza',
       summary:
-        'W Asystencie ustawione są 2 sztuki Żywności i włączony Miód Pitny. Trzech żołnierzy bierze po dwa chleby z piekarni i miód pitny z siedziby, a wszystko mieści się w jednym miejscu jako prowiant. Czwarty ma jedną sztukę żywności i napoczęty miód: dobiera drugą sztukę, a miód zostaje napoczęty. Głodny piąty żołnierz idzie po ciastko do siedziby i nie rusza prowiantu. Ostatni maszeruje na wschód daleko od ciastek: gdy zgłodnieje, zjada w drodze jedną sztukę żywności ze szczyptą przypraw.',
+        'W Asystencie włączone są Żywność z Drugą sztuką i Miód Pitny. Trzech żołnierzy bierze po dwa chleby z piekarni i miód pitny z siedziby, a wszystko mieści się w jednym miejscu jako prowiant. Czwarty ma jedną sztukę żywności i napoczęty miód: dobiera drugą sztukę, a miód zostaje napoczęty. Głodny piąty żołnierz idzie po ciastko do siedziby i nie rusza prowiantu. Ostatni maszeruje na wschód daleko od ciastek: gdy zgłodnieje, zjada w drodze jedną sztukę żywności ze szczyptą przypraw.',
     },
     'provisions-set-down': {
       title: 'Odkładanie prowiantu',

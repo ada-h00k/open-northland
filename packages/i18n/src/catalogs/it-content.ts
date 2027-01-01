@@ -1077,7 +1077,7 @@ export const itContent = {
     'soldier-provisions': {
       title: 'Il cibo del soldato',
       summary:
-        "Nell'Assistente sono scelti 2 pezzi di Cibo e l'Idromele è attivo. Tre soldati prelevano due pani a testa dal forno e l'idromele dal quartier generale, e tutto sta in un solo spazio come provviste. Un quarto ha un pezzo di cibo e un idromele già iniziato: preleva il secondo pezzo, e l'idromele resta iniziato. Un quinto soldato affamato va al quartier generale a mangiare una torta e non tocca le provviste. L'ultimo marcia verso est, lontano da ogni torta: quando ha fame mangia per strada un pezzo di cibo con un pizzico di spezie.",
+        "Nell'Assistente sono attivi il Cibo, con un secondo pezzo, e l'Idromele. Tre soldati prelevano due pani a testa dal forno e l'idromele dal quartier generale, e tutto sta in un solo spazio come provviste. Un quarto ha un pezzo di cibo e un idromele già iniziato: preleva il secondo pezzo, e l'idromele resta iniziato. Un quinto soldato affamato va al quartier generale a mangiare una torta e non tocca le provviste. L'ultimo marcia verso est, lontano da ogni torta: quando ha fame mangia per strada un pezzo di cibo con un pizzico di spezie.",
     },
     'provisions-set-down': {
       title: 'Posare le provviste',

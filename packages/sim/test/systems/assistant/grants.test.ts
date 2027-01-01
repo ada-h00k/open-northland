@@ -398,6 +398,20 @@ function runTrackingFetches(sim: Simulation, ticks: number, player?: number): nu
 }
 
 describe('setAssistantGrant - the per-player grant list', () => {
+  it('keeps the two units chosen for a good while its grant is off, until one is chosen', () => {
+    const sim = freshSim();
+    grant(sim, FOOD, true, HUMAN_PLAYER, 2);
+    for (const enabled of [false, true]) {
+      sim.enqueueSetup({ kind: 'setAssistantGrant', player: HUMAN_PLAYER, goodType: FOOD, enabled });
+      sim.step();
+      expect(sim.assistantGrants(HUMAN_PLAYER)).toEqual(enabled ? [FOOD] : []);
+      expect(sim.assistantPairGrants(HUMAN_PLAYER)).toEqual([FOOD]);
+    }
+    grant(sim, FOOD);
+    sim.step();
+    expect(sim.assistantPairGrants(HUMAN_PLAYER)).toEqual([]);
+  });
+
   it('refuses a non-wearable good and an out-of-range player', () => {
     const sim = freshSim();
     grant(sim, WOOD);

@@ -160,6 +160,7 @@ export function createSettlerPanel(deps: SettlerPanelDeps): SettlerPanel {
     shown = null;
     tradeWindow.close();
     peers = NO_PEERS;
+    portrait.hide();
     deps.hoverCard.hide();
     deps.tooltip.hide();
     frame.hide();
@@ -221,6 +222,7 @@ export function createSettlerPanel(deps: SettlerPanelDeps): SettlerPanel {
     browseNext: () => browse(1),
     invalidate: () => frame.invalidate(),
     dispose(): void {
+      portrait.hide();
       deps.hoverCard.hide();
       deps.tooltip.hide();
       resizes.disconnect();

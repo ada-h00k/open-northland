@@ -1078,7 +1078,7 @@ export const deContent = {
     'soldier-provisions': {
       title: 'Essen des Soldaten',
       summary:
-        'Im Assistenten sind 2 Stück Nahrung gewählt, und Met ist eingeschaltet. Drei Soldaten holen je zwei Brote aus der Bäckerei und Met im Hauptquartier, und alles passt als Proviant auf einen Platz. Ein vierter hat ein Stück Nahrung und angebrochenen Met: Er holt das zweite Stück, und der Met bleibt angebrochen. Ein hungriger fünfter Soldat geht für einen Kuchen ins Hauptquartier und lässt seinen Proviant unangetastet. Der letzte marschiert nach Osten, weit weg von jedem Kuchen: Wird er hungrig, isst er unterwegs ein Stück Nahrung mit einer Prise Gewürze.',
+        'Im Assistenten sind Nahrung mit einem zweiten Stück und Met eingeschaltet. Drei Soldaten holen je zwei Brote aus der Bäckerei und Met im Hauptquartier, und alles passt als Proviant auf einen Platz. Ein vierter hat ein Stück Nahrung und angebrochenen Met: Er holt das zweite Stück, und der Met bleibt angebrochen. Ein hungriger fünfter Soldat geht für einen Kuchen ins Hauptquartier und lässt seinen Proviant unangetastet. Der letzte marschiert nach Osten, weit weg von jedem Kuchen: Wird er hungrig, isst er unterwegs ein Stück Nahrung mit einer Prise Gewürze.',
     },
     'provisions-set-down': {
       title: 'Proviant ablegen',
