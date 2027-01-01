@@ -1,6 +1,6 @@
 import { VIKING } from '@open-northland/content/catalog/buildings';
 import { isMilitaryJob } from '@open-northland/content/catalog/jobs';
-import type { GoodQuantity } from '@open-northland/data';
+import { type GoodQuantity, SPOILS_HITPOINTS } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import type { KnowledgeBase, KnowledgeBuilding } from '@open-northland/world-view/knowledge/model';
@@ -103,6 +103,7 @@ export function spoilsOfWar(base: KnowledgeBase): readonly NationDifference[] {
           soldier: wholeText(spoils.soldier),
           civilian: wholeText(spoils.civilian),
           building: wholeText(spoils.building),
+          hitpoints: wholeText(SPOILS_HITPOINTS),
         }),
     });
   });

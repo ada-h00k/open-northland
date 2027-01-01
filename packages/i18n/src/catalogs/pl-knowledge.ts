@@ -562,7 +562,7 @@ export const plKnowledge = {
         marchPace: 'W butach, bez obciążenia: {own} zamiast {usual} na krok.',
         drillLimit: 'Pełne doświadczenie to {full} pkt.',
         spoils:
-          'Wartość handlu dla Bazaru: żołnierz {soldier}, osadnik {civilian}, budynek {building}. Każdy łup obniża stawkę za następne.',
+          'Wartość handlu dla Bazaru: żołnierz {soldier}, osadnik {civilian}, budynek {building} za każde {hitpoints} zdrowia. Każdy łup obniża stawkę za następne.',
         fightDrain: 'Ponad spadek z upływu czasu. Nie dotyczy strzałów Myśliwego.',
       },
     },

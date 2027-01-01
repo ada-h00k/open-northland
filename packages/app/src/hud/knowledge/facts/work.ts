@@ -18,7 +18,9 @@ import {
   JOB_TRADER,
 } from '@open-northland/content/catalog/jobs';
 import {
+  BUILDING_KIND,
   ROAD_RESISTANCE,
+  SPOILS_HITPOINTS,
   TRADE_OFFER_MAX_AMOUNT,
   TRADE_OFFER_MAX_COUNT,
   TRADE_OFFER_MAX_OPEN,
@@ -74,6 +76,20 @@ import {
 
 /** The one house that runs a market, the Saracens' bazaar. */
 const bazaarOf = (base: KnowledgeBase) => base.content.buildings.find((row) => row.market !== undefined);
+/** What no army razes as a nation's house: a vehicle leaves its yard, and a wonder stands only on authored maps. */
+const UNRAZED_KINDS: ReadonlySet<string> = new Set([BUILDING_KIND.vehicle, BUILDING_KIND.wonder]);
+/** What razing each house a playable nation raises brings at the full rate. */
+function houseSpoils(base: KnowledgeBase): readonly number[] {
+  const spoils = bazaarOf(base)?.market?.spoils;
+  if (spoils === undefined) return [];
+  return base.buildings.flatMap((house) =>
+    UNRAZED_KINDS.has(house.row.kind)
+      ? []
+      : [...house.houses.values()].flatMap(({ hitpoints }) =>
+          hitpoints === null || hitpoints === undefined ? [] : systems.spoilsWorth(spoils, { hitpoints }),
+        ),
+  );
+}
 const bazaarCrewOf = (base: KnowledgeBase, jobType: number): FactValue =>
   bazaarOf(base)?.workers.find((slot) => slot.jobType === jobType)?.count;
 
@@ -540,6 +556,9 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'market.spoilsSoldier': whole((base) => bazaarOf(base)?.market?.spoils?.soldier),
   'market.spoilsCivilian': whole((base) => bazaarOf(base)?.market?.spoils?.civilian),
   'market.spoilsBuilding': whole((base) => bazaarOf(base)?.market?.spoils?.building),
+  'market.spoilsHitpoints': whole(SPOILS_HITPOINTS),
+  'market.spoilsWeakest': whole((base) => Math.min(...houseSpoils(base))),
+  'market.spoilsStrongest': whole((base) => Math.max(...houseSpoils(base))),
   'market.spoilsHalf': whole((base) => {
     const spoils = bazaarOf(base)?.market?.spoils;
     return spoils === undefined ? undefined : spoils.depth / spoils.soldier;

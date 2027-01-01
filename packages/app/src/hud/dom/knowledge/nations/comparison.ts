@@ -1,4 +1,4 @@
-import { messages } from '@open-northland/i18n';
+import { compareLabels, messages } from '@open-northland/i18n';
 import { button, setReadout, setTip } from '@open-northland/ui/parts/dom';
 import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
@@ -35,7 +35,7 @@ function headLink(tribe: KnowledgeTribe): HTMLElement {
   return node('th', 'kn-num', link);
 }
 
-/** The goods that tell the nations apart, then the houses, trades and vehicles that do. */
+/** The goods that tell the nations apart, then the houses, trades and vehicles that do, by name. */
 function uniqueRows(context: KnowledgeContext, columns: number): readonly HTMLElement[] {
   const { base } = context;
   const text = messages().knowledge.entry.nation;
@@ -60,7 +60,13 @@ function uniqueRows(context: KnowledgeContext, columns: number): readonly HTMLEl
   };
   const titled = (title: string, entries: readonly ScopedEntry[]): readonly HTMLElement[] =>
     entries.length === 0 ? [] : [groupRow(title, columns), ...entries.map(rowOf)];
-  return [...titled(text.unique.goods, nationGoods(base)), ...titled(text.unique.works, scopedWorks(base))];
+  const compare = compareLabels();
+  const nameOf = ({ ref }: ScopedEntry): string => entryLink(context, ref)?.textContent ?? '';
+  const works = scopedWorks(base)
+    .map((entry) => ({ entry, name: nameOf(entry) }))
+    .sort((a, b) => compare(a.name, b.name))
+    .map(({ entry }) => entry);
+  return [...titled(text.unique.goods, nationGoods(base)), ...titled(text.unique.works, works)];
 }
 
 /** A nation's value with what its own page notes under the row as the tip. */

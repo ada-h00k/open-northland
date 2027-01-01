@@ -205,7 +205,7 @@ export const byNumber = (a: BuildingReport, b: BuildingReport): number =>
   stageRank(a.stage) - stageRank(b.stage) || a.entity - b.entity;
 
 /** The seat's buildings by type over the range, in the list's default order: by kind, production first,
- *  then by type. */
+ *  then as the content lists them. */
 export function buildingGroups(
   view: PlayerBuildingsView,
   range: StatisticsRange,
@@ -248,7 +248,11 @@ export function buildingGroups(
       warnings,
     };
   });
-  return groups.sort((a, b) => kindRank(a.kind) - kindRank(b.kind) || a.type - b.type);
+  const place = new Map(content.buildings.map(({ typeId }, index) => [typeId, index]));
+  const placeOf = (group: BuildingGroup): number => place.get(group.type) ?? place.size;
+  return groups.sort(
+    (a, b) => kindRank(a.kind) - kindRank(b.kind) || placeOf(a) - placeOf(b) || a.type - b.type,
+  );
 }
 
 /** A kind's place in the default order; an unknown kind last. */

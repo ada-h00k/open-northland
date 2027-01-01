@@ -1395,7 +1395,7 @@ export const chtGame = {
       marketSpoilsMinute: '/分',
       marketSpoilsGame: '/全局',
       marketSpoilsTooltip:
-        '擊殺敵人和摧毀建築所得的貿易價值：最近一分鐘和整局遊戲。只有市集建成時才計算。\n現在：士兵 {soldier}，居民 {civilian}，建築 {building}。\n每次戰利品都會降低下一次的比率。平靜一段時間後恢復到 100%。',
+        '擊殺敵人和摧毀建築所得的貿易價值：最近一分鐘和整局遊戲。只有市集建成時才計算。\n現在：士兵 {soldier}，居民 {civilian}，建築每 {hitpoints} 耐久度 {building}。\n每次戰利品都會降低下一次的比率。平靜一段時間後恢復到 100%。',
       marketGood: '貨物',
       marketStock: '存量',
       marketSell: '出售',

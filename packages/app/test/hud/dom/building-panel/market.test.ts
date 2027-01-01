@@ -160,5 +160,6 @@ it('tells what war brought the market and what the next enemy is worth', () => {
   const figures = [...(line?.querySelectorAll('b') ?? [])].map((figure) => figure.textContent);
   expect(figures).toEqual(['+242/min', expect.stringMatching(/^12.340\/gra$/)]);
   expect(line?.dataset.tip).toContain('43');
+  expect(line?.dataset.tip).toMatch(/129 za każde 10.000/);
   expect(sectionOf().element.querySelector<HTMLElement>('.on-market-spoils')?.hidden).toBe(true);
 });

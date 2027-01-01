@@ -159,7 +159,7 @@ export const NATIONS: ArticleGroup = {
         },
         {
           list: [
-            '士兵或英雄：{{market.spoilsSoldier}}。成年居民：{{market.spoilsCivilian}}。建築：{{market.spoilsBuilding}}。兒童、怪物、柵欄和未完工的建築不帶來任何東西。',
+            '士兵或英雄：{{market.spoilsSoldier}}。成年居民：{{market.spoilsCivilian}}。建築：每{{market.spoilsHitpoints}}生命值{{market.spoilsBuilding}}，即{{market.spoilsWeakest}}到{{market.spoilsStrongest}}。兒童、怪物、柵欄和未完工的建築不帶來任何東西。',
             '每次戰利品都會降低下一次的比率。一次擊殺{{market.spoilsHalf}}名士兵會讓它減半。平靜{{market.recovery}}後，只有約三分之一仍計算在內，之後比率恢復到最高。',
             '分幾次進行較小的進攻，比一場大戰得到的更多。',
             '只有建成的市集才能得到戰利品，裝不下的部分會丟失。在開戰前建好市集，並及時花掉貿易價值。',

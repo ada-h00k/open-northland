@@ -1469,7 +1469,7 @@ export const enGame = {
       marketSpoilsMinute: '/min',
       marketSpoilsGame: '/game',
       marketSpoilsTooltip:
-        'Trade value for enemies killed and buildings razed: in the last minute and over the whole game. They count only while a finished bazaar stands.\nNow: soldier {soldier}, settler {civilian}, building {building}.\nAll spoils lower the rate of the next ones. In quiet times it returns to 100%.',
+        'Trade value for enemies killed and buildings razed: in the last minute and over the whole game. They count only while a finished bazaar stands.\nNow: soldier {soldier}, settler {civilian}, building {building} per {hitpoints} durability.\nAll spoils lower the rate of the next ones. In quiet times it returns to 100%.',
       marketGood: 'Good',
       marketStock: 'Stock',
       marketSell: 'Sell',

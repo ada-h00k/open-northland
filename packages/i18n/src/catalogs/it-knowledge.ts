@@ -588,7 +588,7 @@ export const itKnowledge = {
         marchPace: 'Con le scarpe, senza carico: {own} invece di {usual} per passo.',
         drillLimit: 'L’esperienza piena è di {full} punti.',
         spoils:
-          'Valore di scambio per il Bazar: soldato {soldier}, colono {civilian}, edificio {building}. Ogni bottino abbassa la resa del successivo.',
+          'Valore di scambio per il Bazar: soldato {soldier}, colono {civilian}, edificio {building} ogni {hitpoints} di salute. Ogni bottino abbassa la resa del successivo.',
         fightDrain: 'Oltre al calo dovuto al tempo. Non vale per i tiri del Cacciatore.',
       },
     },

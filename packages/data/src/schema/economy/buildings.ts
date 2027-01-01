@@ -61,14 +61,18 @@ export const MarketGood = z.strictObject({
 });
 export type MarketGood = z.infer<typeof MarketGood>;
 
+/** The hit points a {@link MarketSpoils} building line counts a house by. */
+export const SPOILS_HITPOINTS = 10_000;
+
 /**
  * What a market earns from its owner's war (`logicmarketspoils`): trade value for each enemy person killed and
  * each enemy house razed, at a rate that falls with the spoils taken lately and recovers as the prices do.
  */
 export const MarketSpoils = z.strictObject({
-  /** Trade value of a soldier, of a grown settler in any other trade and of a standing house at the full rate. */
+  /** Trade value of a soldier and of a grown settler in any other trade at the full rate. */
   soldier: z.number().int().nonnegative(),
   civilian: z.number().int().nonnegative(),
+  /** Trade value of a standing house at the full rate, for each {@link SPOILS_HITPOINTS} it has when whole. */
   building: z.number().int().nonnegative(),
   /** The spoils, counted at the full rate, that halve the rate. */
   depth: z.number().int().positive(),

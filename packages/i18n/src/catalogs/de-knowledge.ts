@@ -590,7 +590,7 @@ export const deKnowledge = {
         marchPace: 'In Schuhen, ohne Last: {own} statt {usual} pro Schritt.',
         drillLimit: 'Volle Erfahrung sind {full} Punkte.',
         spoils:
-          'Handelswert für den Basar: Soldat {soldier}, Siedler {civilian}, Gebäude {building}. Jede Beute senkt den Satz der nächsten.',
+          'Handelswert für den Basar: Soldat {soldier}, Siedler {civilian}, Gebäude {building} je {hitpoints} Gesundheit. Jede Beute senkt den Satz der nächsten.',
         fightDrain: 'Zusätzlich zum Verlust über die Zeit. Gilt nicht für Schüsse des Jägers.',
       },
     },

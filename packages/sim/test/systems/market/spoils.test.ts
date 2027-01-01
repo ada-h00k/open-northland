@@ -22,7 +22,6 @@ import { ctxOf } from '../../fixtures/context.js';
 import {
   buildingAt,
   grassMap,
-  HEADQUARTERS,
   settlerAt,
   WOOD,
   WOODCUTTER,
@@ -36,6 +35,9 @@ const BAZAAR = 95;
 /** The fixture's `soldier_unarmed`. */
 const SOLDIER = 31;
 const FULL_POOL = 100;
+/** An enemy house and its full hit points: 35 points of spoils for each 10000. */
+const KEEP = 96;
+const KEEP_HITPOINTS = 60_000;
 const MARKET = {
   purse: 2000,
   pursePerPerson: 10,
@@ -45,7 +47,7 @@ const MARKET = {
   recoverySeconds: 600,
   talkValue: 5,
   dealSeconds: 2,
-  spoils: { soldier: 60, civilian: 30, building: 180, depth: 600 },
+  spoils: { soldier: 60, civilian: 30, building: 35, depth: 600 },
   goods: [{ goodType: WOOD, value: 20, depth: 10, sellable: true }],
 };
 
@@ -68,6 +70,7 @@ function war(): War {
           stock: [{ goodType: WOOD, capacity: 10, input: true }],
           market: MARKET,
         },
+        { typeId: KEEP, id: 'keep', kind: 'storage', hitpoints: KEEP_HITPOINTS },
       ],
     }),
   );
@@ -103,12 +106,12 @@ it('pays for an enemy soldier, settler and house, each at the rate the spoils be
   strike(field, soldier(field));
   field.sim.step();
   expect(earned(field)).toEqual({ value: 60, spoils: 60 });
-  // 30 x 600 / 660, then 180 x 600 / 690, to the nearest point.
+  // 30 x 600 / 660, then 210 x 600 / 690, to the nearest point.
   strike(field, settler(field));
   field.sim.step();
-  strike(field, buildingAt(field.sim, HEADQUARTERS, 18, 2));
+  strike(field, buildingAt(field.sim, KEEP, 18, 2));
   field.sim.step();
-  expect(earned(field).spoils).toBe(60 + 27 + 157);
+  expect(earned(field).spoils).toBe(60 + 27 + 183);
 });
 
 it('pays nothing for a child, an unfinished site, an ally or a man of no player', () => {
@@ -117,7 +120,7 @@ it('pays nothing for a child, an unfinished site, an ally or a man of no player'
   const child = settler(field);
   world.add(child, Age, { ticks: 0, asOf: null, stage: 'child' });
   strike(field, child);
-  const site = buildingAt(field.sim, HEADQUARTERS, 18, 2);
+  const site = buildingAt(field.sim, KEEP, 18, 2);
   world.add(site, UnderConstruction, { labor: ZERO });
   strike(field, site);
   strike(field, soldier(field), null);

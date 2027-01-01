@@ -1450,7 +1450,7 @@ export const plGame = {
       marketSpoilsMinute: '/min',
       marketSpoilsGame: '/gra',
       marketSpoilsTooltip:
-        'Wartość handlu za zabitych wrogów i zburzone budynki: z ostatniej minuty i z całej gry. Liczą się, tylko gdy stoi gotowy Bazar.\nTeraz: żołnierz {soldier}, osadnik {civilian}, budynek {building}.\nKażdy łup obniża stawkę za następne. W czasie spokoju wraca do 100%.',
+        'Wartość handlu za zabitych wrogów i zburzone budynki: z ostatniej minuty i z całej gry. Liczą się, tylko gdy stoi gotowy Bazar.\nTeraz: żołnierz {soldier}, osadnik {civilian}, budynek {building} za każde {hitpoints} wytrzymałości.\nKażdy łup obniża stawkę za następne. W czasie spokoju wraca do 100%.',
       marketGood: 'Towar',
       marketStock: 'Zapas',
       marketSell: 'Sprzedaż',

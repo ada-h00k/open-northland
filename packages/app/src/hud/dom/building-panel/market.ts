@@ -1,3 +1,4 @@
+import { SPOILS_HITPOINTS } from '@open-northland/data';
 import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import {
   button,
@@ -87,7 +88,13 @@ function createSpoilsLine(): { element: HTMLElement; update(spoils: MarketSpoils
       setClass(lastMinute, 'on-gain', spoils.lastMinute > 0);
       write(totalFigure, formatNumber(spoils.total));
       write(totalUnit, copy.marketSpoilsGame);
-      setTip(line, formatMessage(copy.marketSpoilsTooltip, { ...spoils.next }));
+      setTip(
+        line,
+        formatMessage(copy.marketSpoilsTooltip, {
+          ...spoils.next,
+          hitpoints: formatNumber(SPOILS_HITPOINTS),
+        }),
+      );
     },
   };
 }

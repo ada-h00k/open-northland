@@ -552,7 +552,7 @@ export const chsKnowledge = {
         marchPace: '穿鞋、无负重：每步{own}，而不是{usual}。',
         drillLimit: '满经验是{full}点。',
         spoils:
-          '集市得到的贸易价值：士兵{soldier}，居民{civilian}，建筑{building}。每次战利品都会降低下一次的比率。',
+          '集市得到的贸易价值：士兵{soldier}，居民{civilian}，建筑每{hitpoints}生命值{building}。每次战利品都会降低下一次的比率。',
         fightDrain: '不含随时间的消耗。不适用于猎人的射击。',
       },
     },

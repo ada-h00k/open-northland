@@ -1,4 +1,4 @@
-import type { MarketGood, MarketSpoils } from '@open-northland/data';
+import { type MarketGood, type MarketSpoils, SPOILS_HITPOINTS } from '@open-northland/data';
 import { hudPeopleOf } from '@open-northland/render';
 import {
   components,
@@ -51,7 +51,7 @@ export interface MarketSpoilsModel {
   readonly total: number;
   /** The rate now over the full one, in whole percent. */
   readonly pct: number;
-  readonly next: Readonly<Record<systems.SpoilsKind, number>>;
+  readonly next: Readonly<Record<'soldier' | 'civilian' | 'building', number>>;
 }
 
 /** A market's trade: the value it holds for purchases and every good it may sell or buy. */
@@ -80,11 +80,15 @@ export function dealUnderway(snapshot: WorldSnapshot, house: number): boolean {
 }
 
 function spoilsModel(spoils: MarketSpoils, earned: WarSpoilsView, glut: number): MarketSpoilsModel {
-  const next = (kind: systems.SpoilsKind): number => systems.spoilsValue(spoils, kind, glut);
+  const next = (fallen: systems.Fallen): number => systems.spoilsValue(spoils, fallen, glut);
   return {
     ...earned,
     pct: systems.spoilsPct(spoils, glut),
-    next: { soldier: next('soldier'), civilian: next('civilian'), building: next('building') },
+    next: {
+      soldier: next('soldier'),
+      civilian: next('civilian'),
+      building: next({ hitpoints: SPOILS_HITPOINTS }),
+    },
   };
 }
 

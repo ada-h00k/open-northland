@@ -552,7 +552,7 @@ export const chtKnowledge = {
         marchPace: '穿鞋、無負重：每步{own}，而不是{usual}。',
         drillLimit: '滿經驗是{full}點。',
         spoils:
-          '市集得到的貿易價值：士兵{soldier}，居民{civilian}，建築{building}。每次戰利品都會降低下一次的比率。',
+          '市集得到的貿易價值：士兵{soldier}，居民{civilian}，建築每{hitpoints}生命值{building}。每次戰利品都會降低下一次的比率。',
         fightDrain: '不含隨時間的消耗。不適用於獵人的射擊。',
       },
     },

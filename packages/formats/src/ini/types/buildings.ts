@@ -90,7 +90,7 @@ const MARKET_FIELDS = 8;
 const MARKET_GOOD_FIELDS = 4;
 const MARKET_SPOILS_FIELDS = 4;
 
-/** `logicmarketspoils <soldier> <civilian> <building> <depth>`; undefined for a market without the line. */
+/** `logicmarketspoils <soldier> <civilian> <building per 10000 hit points> <depth>`; undefined for a market without the line. */
 function marketSpoilsOf(sec: RuleSection, src: SourceRef): MarketSpoils | undefined {
   const [soldier, civilian, building, depth, ...rest] = getIntValues(sec, 'logicmarketspoils');
   if (soldier === undefined) return undefined;

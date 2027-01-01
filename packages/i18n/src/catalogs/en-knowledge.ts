@@ -561,7 +561,7 @@ export const enKnowledge = {
         marchPace: 'In shoes, without a load: {own} instead of {usual} per step.',
         drillLimit: 'Full experience is {full} points.',
         spoils:
-          'Trade value for the Bazaar: soldier {soldier}, settler {civilian}, building {building}. All spoils lower the rate of the next ones.',
+          'Trade value for the Bazaar: soldier {soldier}, settler {civilian}, building {building} per {hitpoints} health. All spoils lower the rate of the next ones.',
         fightDrain: 'On top of the loss over time. Not for a Hunter’s shots.',
       },
     },

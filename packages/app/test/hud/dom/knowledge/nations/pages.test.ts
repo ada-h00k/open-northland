@@ -1,12 +1,19 @@
 // @vitest-environment jsdom
 
+import { compareLabels } from '@open-northland/i18n';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import { describe, expect, it, vi } from 'vitest';
-import { FRANK } from '../../../../../../content/test/support/knowledge-content.js';
+import {
+  FRANK,
+  HOUSE,
+  nationScopedContent,
+  VIKING,
+} from '../../../../../../content/test/support/knowledge-content.js';
 import { nationsBlock } from '../../../../../src/hud/dom/knowledge/nations/comparison.js';
 import { towersTable } from '../../../../../src/hud/dom/knowledge/nations/houses.js';
 import { renderNation } from '../../../../../src/hud/dom/knowledge/nations/page.js';
 import { createKnowledgeBase } from '../../../../../src/hud/knowledge/base.js';
+import { scopedWorks } from '../../../../../src/hud/knowledge/nations.js';
 import { nationContent } from '../../../../support/nation-content.js';
 import {
   ARCHERS,
@@ -52,6 +59,35 @@ describe('the nation pages', () => {
     expect(marked.map((cell) => nations.indexOf(cell))).toEqual([
       base.tribes.findIndex((tribe) => tribe.typeId === FRANK),
     ]);
+  });
+
+  it('list the houses, trades and vehicles that not every nation has by name', () => {
+    const content = nationScopedContent();
+    const scoped = createKnowledgeBase({
+      ...content,
+      tribes: content.tribes.map((tribe) =>
+        tribe.typeId === VIKING && tribe.permissions !== undefined
+          ? {
+              ...tribe,
+              permissions: {
+                ...tribe.permissions,
+                house: tribe.permissions.house.filter((typeId) => typeId !== HOUSE.smithy),
+              },
+            }
+          : tribe,
+      ),
+    });
+    const block = nationsBlock({ ...context, base: scoped });
+    const listed = [...block.querySelectorAll<HTMLElement>('.kn-nation-entry th [data-go]')].filter(
+      (link) => !link.dataset.go?.startsWith('good:'),
+    );
+    const names = listed.map((link) => link.textContent ?? '');
+    expect(names.length).toBeGreaterThan(2);
+    expect(names).toEqual([...names].sort(compareLabels()));
+    // By the house and its trade they would stand side by side.
+    expect(listed.map((link) => link.dataset.go)).not.toEqual(
+      scopedWorks(scoped).map(({ ref }) => `${ref.kind}:${ref.id}`),
+    );
   });
 });
 

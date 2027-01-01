@@ -55,6 +55,15 @@ const viewOf = (buildings: readonly BuildingReport[]): PlayerBuildingsView => ({
 });
 
 describe('building groups', () => {
+  it('list the houses of a kind as the content does, whatever their type numbers', () => {
+    const mill = typeOf('work_mill_00');
+    const reports = [bakery(1, 0), bakery(2, 0, { buildingType: mill })];
+    const typesBy = (buildings: typeof content.buildings) =>
+      buildingGroups(viewOf(reports), null, { buildings }).map((group) => group.type);
+    const backwards = [...content.buildings].reverse();
+    expect(typesBy(backwards)).toEqual([...typesBy(content.buildings)].reverse());
+  });
+
   it('reads a building’s rate since it stood within the range, and its type’s over the whole range', () => {
     const late = NOW - 16 * MINUTE;
     const [group] = buildingGroups(

@@ -1485,7 +1485,7 @@ export const itGame = {
       marketSpoilsMinute: '/min',
       marketSpoilsGame: '/partita',
       marketSpoilsTooltip:
-        'Valore di scambio per i nemici uccisi e gli edifici distrutti: nell’ultimo minuto e in tutta la partita. Contano solo finché c’è un bazar finito.\nOra: soldato {soldier}, colono {civilian}, edificio {building}.\nOgni bottino abbassa la resa del successivo. Nei periodi di calma torna al 100%.',
+        'Valore di scambio per i nemici uccisi e gli edifici distrutti: nell’ultimo minuto e in tutta la partita. Contano solo finché c’è un bazar finito.\nOra: soldato {soldier}, colono {civilian}, edificio {building} ogni {hitpoints} di integrità.\nOgni bottino abbassa la resa del successivo. Nei periodi di calma torna al 100%.',
       marketGood: 'Merce',
       marketStock: 'Scorta',
       marketSell: 'Vendita',
