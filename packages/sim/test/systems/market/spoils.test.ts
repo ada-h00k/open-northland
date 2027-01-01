@@ -201,7 +201,7 @@ it('holds more for a larger settlement, loses spoils past that and keeps what it
   const people = Array.from({ length: 4 }, (_, i) => settlerAt(sim, 4 + i, 4, WOODCUTTER));
   for (const e of people) sim.world.add(e, Owner, { player: SARACEN_SEAT });
   const limit = MARKET.purse + people.length * MARKET.pursePerPerson;
-  sim.world.add(bazaar, MarketTrade, { deals: [], value: limit - 5 });
+  sim.world.add(bazaar, MarketTrade, { deals: [], value: limit - 5, agreed: 0 });
   expect(purseRoom(sim.world, bazaar, MARKET)).toBe(5);
   strike(field, soldier(field));
   sim.step();

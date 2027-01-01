@@ -232,8 +232,8 @@ The pack's goods differ from the original's too:
   the collector, the potter and the mason, and the goods it is built from, roof tiles and ornaments among
   them. Two keys of a `[logichousetype]` record make a house a market: `logicmarket <purse> <purse a person>
   <buy %> <sell floor %> <buy ceiling %> <recovery seconds> <talk value> <deal seconds>`, here
-  `1000 10 125 40 250 600 15 4`, and a `logicmarketgood <good> <value> <depth> <sellable>` for each good it trades, which also needs a
-  `logicstock` line; a good with 0 for `sellable`, here iron, gold and mushrooms, may only be bought. The
+  `1000 10 125 40 250 600 15 4`, and a `logicmarketgood <good> <value> <depth> <sellable>` for each good it
+  trades, which also needs a `logicstock` line; a good with 0 for `sellable`, here iron, gold and mushrooms, may only be bought. The
   house holds the purse and the purse a person for each of its owner's people. A third key,
   `logicmarketspoils <soldier> <civilian> <building> <depth>`, here `60 30 180 600`, pays it trade value for
   each enemy person killed and standing building razed: `depth` points of spoils at the full rate halve the
@@ -244,8 +244,8 @@ The pack's goods differ from the original's too:
   names a bob that repeats a part of the body standing apart in front: it is drawn once more as if it stood
   `y` pixels below the anchor, so it hides whoever is behind it. Cookies are traded as good 17, the form
   they have outside the bakery. A sale earns the good's trade value and every talk with a settler the talk
-  value, and a purchase spends them; after the talk the trader works the deal seconds inside over one sale and
-  one purchase; `depth` units sold past the balance halve the price. The numbers and the
+  value, and a purchase spends them; the trader nearest to the door works the deal seconds inside over each sale
+  and purchase the talks agree on; `depth` units sold past the balance halve the price. The numbers and the
   picture are this project's own.
 - The hunter's hut is the Franks' own workshop (house type 61 `work hunter hut`, two hunters and a carrier),
   drawn with art of its own. By its `logicgame 84 <signs> <skill %>` line each of its hunters walks out past

@@ -19,6 +19,8 @@ export const MarketTrade = defineComponent<{
   deals: readonly MarketDealEntry[];
   /** Points earned by sales, talks and spoils and not yet spent on purchases. */
   value: number;
+  /** Deals its merchants agreed on and none has seen to inside yet. */
+  agreed: number;
 }>('MarketTrade', 'economy');
 
 const NO_DEALS: readonly MarketDealEntry[] = [];
@@ -27,10 +29,10 @@ const NO_DEALS: readonly MarketDealEntry[] = [];
 export function writeMarketTrade(
   world: World,
   house: Entity,
-  change: Partial<{ deals: readonly MarketDealEntry[]; value: number }>,
+  change: Partial<{ deals: readonly MarketDealEntry[]; value: number; agreed: number }>,
 ): void {
   if (world.has(house, MarketTrade)) Object.assign(world.mut(house, MarketTrade), change);
-  else world.add(house, MarketTrade, { deals: [], value: 0, ...change });
+  else world.add(house, MarketTrade, { deals: [], value: 0, agreed: 0, ...change });
 }
 
 /** The goods `house` is set to trade, ascending; none for a house without orders. */

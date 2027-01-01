@@ -70,20 +70,14 @@ export const VisitRest = defineComponent<{ until: number; from?: NodeId }>('Visi
   simOnly: true,
 });
 
-/** Set on a market merchant as he calls a customer or takes up a deal inside: until tick `until` he waits for his
- *  next customer before he sees to another, and idle neighbours do not draw him into chatter. `talked` once he had
- *  the talk: a deal the house has open is his to see to. */
-export const CustomerWait = defineComponent<{ until: number; talked?: true }>('CustomerWait', 'settlers', {
+/** Set on a market merchant as he calls a customer or agrees on a deal without one: until tick `until` he waits for his
+ *  next customer before he agrees on one without, and idle neighbours do not draw him into chatter. */
+export const CustomerWait = defineComponent<{ until: number }>('CustomerWait', 'settlers', {
   simOnly: true,
 });
 
 export function waitsForCustomer(world: World, tick: number, e: Entity): boolean {
   return (world.tryGet(e, CustomerWait)?.until ?? 0) > tick;
-}
-
-/** Whether a market merchant has talked to a customer since his last deal. */
-export function hasTalkedToCustomer(world: World, e: Entity): boolean {
-  return world.tryGet(e, CustomerWait)?.talked === true;
 }
 
 /**

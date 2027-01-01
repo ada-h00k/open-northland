@@ -76,18 +76,13 @@ const BUSY_WORKER_NODES = 20;
 export const VISIT_IDLE_REST_TICKS = 180 * TICKS_PER_SECOND;
 export const VISIT_WORK_REST_TICKS = 300 * TICKS_PER_SECOND;
 
-/** Ticks from one deal of a merchant to the next he sees to without having talked to a customer, for want of one.
+/** Ticks from one deal of a merchant to the next he agrees on without a customer, for want of one.
  *  Authored value, two and a half minutes: merchants nobody visits trade at about half the pace of a busy market. */
 const CUSTOMER_WAIT_TICKS = 150 * TICKS_PER_SECOND;
 
-/** `merchant` takes up a deal: his wait for the next customer starts over. */
+/** `merchant` agrees on a deal: his wait for the next customer starts over. */
 export function awaitNextCustomer(world: World, tick: number, merchant: Entity): void {
   world.add(merchant, CustomerWait, { until: tick + CUSTOMER_WAIT_TICKS });
-}
-
-/** `merchant` has talked to his customer: a deal the house has open is his to see to now. */
-export function noteCustomerTalk(world: World, tick: number, merchant: Entity): void {
-  world.add(merchant, CustomerWait, { until: tick + CUSTOMER_WAIT_TICKS, talked: true });
 }
 
 /** Whom a merchant calls: anybody for the sake of `trade`, and for mere `company` one with nothing to do or one

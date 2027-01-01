@@ -6,6 +6,7 @@ import {
 } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  Carrying,
   Chat,
   CurrentAtomic,
   GLUT_PER_UNIT,
@@ -18,6 +19,7 @@ import {
   marketGlutOf,
   needsEnabled,
   Owner,
+  Position,
   playerBit,
   Resting,
   Rider,
@@ -44,11 +46,13 @@ import {
   Simulation,
   serializeSaveGame,
 } from '../../../src/index.js';
+import { positionOfNode } from '../../../src/nav/halfcell.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { bindEmployment } from '../../../src/systems/economy/jobs/index.js';
 import { foodSourcesOf } from '../../../src/systems/family/food-sources.js';
 import { qualitySources } from '../../../src/systems/family/quality-search.js';
 import {
+  isNextAtDeals,
   marketBuyPrice,
   marketBuys,
   marketPricePct,
@@ -56,6 +60,7 @@ import {
   setMarketDeal,
 } from '../../../src/systems/market/index.js';
 import { keepCredit } from '../../../src/systems/progression/index.js';
+import { interactionCell } from '../../../src/systems/settlers/targets/index.js';
 import { DEAL_TALK_TICKS, VISIT_IDLE_REST_TICKS } from '../../../src/systems/social/index.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import { workshopWorkforce } from '../../../src/systems/stores/workshop-workforce.js';
@@ -520,6 +525,76 @@ describe('a merchant', () => {
     }
   });
 
+  it('sees to several deals at a visit while his colleagues talk on, one merchant at a time', () => {
+    const place = town({ merchants: MERCHANTS, porter: false, shelf: SHELF });
+    const { sim, bazaar, merchants } = place;
+    for (let i = 0; i < CROWD; i++) owned(sim, settlerAt(sim, i % MAP_WIDTH, MARKET_Y + 1, OPERATOR));
+    order(place, WOOD, 'sell');
+    const inside = new Set<Entity>();
+    let visits = 0;
+    let sold = 0;
+    for (let t = 0; t < TRADING_TICKS; t++) {
+      sim.step();
+      const working = merchants.filter(
+        (e) => sim.world.tryGet(e, CurrentAtomic)?.effect.kind === 'marketDeal',
+      );
+      expect(working.length).toBeLessThanOrEqual(1);
+      for (const e of working) if (!inside.has(e)) visits++;
+      for (const e of merchants) if (!sim.world.has(e, Resting)) inside.delete(e);
+      for (const e of working) inside.add(e);
+      sold += SHELF - unitsIn(sim, bazaar, WOOD);
+      setStockAmount(sim.world, bazaar, WOOD, SHELF);
+      writeMarketGlut(sim.world, PLAYER, WOOD, 0);
+      sim.world.mut(bazaar, MarketTrade).value = 0;
+    }
+    expect(visits).toBeGreaterThan(1);
+    expect(sold).toBeGreaterThan(2 * visits);
+  });
+
+  it('leaves the deals to the colleague by the stalls who is nearest to the door, unless they pile up', () => {
+    const { sim, bazaar } = town({ merchants: 0, porter: false });
+    const ctx = ctxOf(sim);
+    const { terrain } = ctx;
+    if (terrain === undefined) throw new Error('no terrain in the fixture');
+    const door = interactionCell(sim.world, ctx, terrain, bazaar);
+    const at = terrain.coordsOf(door);
+    const postAt = (nodes: number) => {
+      const e = owned(sim, settlerAt(sim, 0, 0, TRADER, bazaar));
+      const p = sim.world.mut(e, Position);
+      Object.assign(p, positionOfNode(at.x + nodes, at.y));
+      return e;
+    };
+    const near = postAt(2);
+    const far = postAt(12);
+    const isNext = (e: Entity, overdue = false) =>
+      isNextAtDeals(sim.world, terrain, bazaar, e, door, overdue);
+    expect([isNext(near), isNext(far)]).toEqual([true, false]);
+    expect(isNext(far, true)).toBe(true);
+    sim.world.add(near, Carrying, { goodType: WOOD, amount: 1 });
+    expect(isNext(far)).toBe(true);
+    sim.world.remove(near, Carrying);
+    sim.world.add(near, MoveGoal, { cell: door });
+    expect(isNext(far, true)).toBe(false);
+  });
+
+  it('trades on with a merchant cut off from the door by water', () => {
+    const WATER_COLUMN = MARKET_X + 2;
+    const place = town({
+      porter: false,
+      shelf: SHELF,
+      map: waterColumnMap(MAP_WIDTH, MAP_HEIGHT, WATER_COLUMN),
+    });
+    const { sim, bazaar, merchants } = place;
+    const [free] = merchants as [Entity];
+    const cutOff = owned(sim, settlerAt(sim, WATER_COLUMN + 1, MARKET_Y, TRADER, bazaar));
+    Object.assign(sim.world.mut(free, Position), positionOfNode(0, 2 * MARKET_Y));
+    for (let i = 0; i < 4; i++) owned(sim, settlerAt(sim, i, 0, OPERATOR));
+    order(place, WOOD, 'sell');
+    sim.run(2 * TRADING_TICKS);
+    expect(sim.world.has(cutOff, Stranded)).toBe(true);
+    expect(unitsIn(sim, bazaar, WOOD)).toBeLessThan(SHELF / 2);
+  });
+
   it('strikes two deals at once when practised, and keeps the right to the second while it finds none', () => {
     const place = town({ porter: false, shelf: 1 });
     const { sim, bazaar } = place;
@@ -683,7 +758,7 @@ describe('a market with nothing to sell', () => {
   it('calls no craftsman from his bench once it holds all it may, short of company as he may be', () => {
     const place = town({ porter: false });
     const { sim } = place;
-    sim.world.add(place.bazaar, MarketTrade, { deals: [], value: MARKET.purse });
+    sim.world.add(place.bazaar, MarketTrade, { deals: [], value: MARKET.purse, agreed: 0 });
     const { craftsman } = benchWorker(place);
     sim.world.mut(craftsman, SettlerNeeds).enjoyment = fx.div(fx.fromInt(2), fx.fromInt(5));
     for (let t = 0; t < TRADING_TICKS / 10; t++) {
@@ -837,7 +912,7 @@ describe('the status of a merchant', () => {
     const { sim, bazaar, merchants } = place;
     const [merchant] = merchants as [Entity];
     expect(sim.workStatus(merchant)).toBeUndefined();
-    sim.world.add(bazaar, MarketTrade, { deals: [], value: MARKET.purse });
+    sim.world.add(bazaar, MarketTrade, { deals: [], value: MARKET.purse, agreed: 0 });
     expect(sim.workStatus(merchant)).toEqual({ kind: 'marketNoOrders' });
     order(place, WOOD, 'sell');
     expect(sim.workStatus(merchant)).toEqual({ kind: 'marketPurseFull' });

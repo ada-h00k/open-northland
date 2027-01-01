@@ -1,11 +1,6 @@
 import type { Market, MarketGood } from '@open-northland/data';
 import {
-  Building,
-  Chat,
-  CurrentAtomic,
   GLUT_PER_UNIT,
-  hasTalkedToCustomer,
-  isMerchantChat,
   JobAssignment,
   MarketTrade,
   marketDealsOf,
@@ -18,11 +13,9 @@ import {
   writeMarketGlut,
   writeMarketTrade,
 } from '../../components/index.js';
-import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { grantDealExperience, handsUnitsOf, settleTrip } from '../progression/index.js';
-import { assignedWorkers } from '../stores/assigned-workers.js';
 import { DEAL_UNITS, dealtGoods, marketOf, stockCapacity } from '../stores/index.js';
 import { marketBuyPrice, marketBuys, marketPricePct, marketSellPrice, marketSells } from './prices.js';
 import { purseRoom, tradeValueOf } from './purse.js';
@@ -46,7 +39,7 @@ function stockedAt(world: World, house: Entity, goodType: number): number {
  * shelf, then the market's own order, breaks a tie. None while the sale would run the trade value past
  * what the house may hold.
  */
-function nextSale(world: World, house: Entity, market: Market): Offer | null {
+export function nextSale(world: World, house: Entity, market: Market): Offer | null {
   const player = ownerOf(world, house);
   const room = purseRoom(world, house, market);
   let best: Offer | null = null;
@@ -67,7 +60,7 @@ function nextSale(world: World, house: Entity, market: Market): Offer | null {
  * the ceiling, the one cheapest against its value, the emptier shelf on a tie. It is the one the house saves
  * for: with too little trade value nothing cheaper is bought in its place, or a dear good would never come.
  */
-function nextPurchase(world: World, ctx: ContentContext, house: Entity, market: Market): Offer | null {
+export function nextPurchase(world: World, ctx: ContentContext, house: Entity, market: Market): Offer | null {
   const player = ownerOf(world, house);
   let best: Offer | null = null;
   for (const good of dealtGoods(market, marketDealsOf(world, house), 'buy')) {
@@ -108,67 +101,16 @@ export function marketPurseFull(world: World, ctx: ContentContext, house: Entity
   });
 }
 
-const worksOverDeal = (world: World, merchant: Entity): boolean =>
-  world.tryGet(merchant, CurrentAtomic)?.effect.kind === 'marketDeal';
-
-/** Whether `merchant` is taken up with a deal: with the customer he talks to first, on his way in, or at it. */
-function inDeal(world: World, merchant: Entity): boolean {
-  const chat = world.tryGet(merchant, Chat);
-  return (
-    (chat !== undefined && isMerchantChat(chat.kind) && chat.seeker) ||
-    hasTalkedToCustomer(world, merchant) ||
-    worksOverDeal(world, merchant)
-  );
-}
-
-/**
- * What `merchant`, or one more of a house, has to do beside his colleagues' running deals: a `deal`, a unit on the
- * shelves to sell or trade value for a purchase; else `gossip` for the small earnings of a talk, which the house
- * saves up whether or not a good is set to buy; else, with all the trade value it may hold, `nothing`.
- */
-export type MarketTalk = 'deal' | 'gossip' | 'nothing';
-
-/** The {@link MarketTalk} open at `house`. An estimate that spares idle talk, not a reservation: each deal takes
- *  what it finds at its end. A merchant who had his talk gives way only to those inside, or colleagues talking in
- *  turn would keep one another from the last unit for good. */
-export function openMarketTalk(
-  world: World,
-  ctx: ContentContext,
-  house: Entity,
-  merchant?: Entity,
-): MarketTalk {
-  const market = marketOf(world, ctx, house);
-  if (market === undefined || world.get(house, Building).built < ONE) return 'nothing';
-  let open = 0;
-  const sale = nextSale(world, house, market);
-  if (sale !== null) open += sale.stocked;
-  const purchase = nextPurchase(world, ctx, house, market);
-  if (purchase !== null) open += Math.floor(tradeValueOf(world, house) / purchase.price);
-  if (open > 0) {
-    const takes = merchant !== undefined && hasTalkedToCustomer(world, merchant) ? worksOverDeal : inDeal;
-    for (const worker of assignedWorkers(world, house))
-      if (worker !== merchant && takes(world, worker)) open--;
-  }
-  if (open > 0) return 'deal';
-  return market.talkValue > 0 && purseRoom(world, house, market) > 0 ? 'gossip' : 'nothing';
-}
-
-/** The trade value `merchant`'s talk with a customer earns his house as it ends. What he agreed on there he sees to
- *  inside ({@link strikeMarketDeals}). */
-export function earnByTalk(world: World, ctx: ContentContext, merchant: Entity): void {
-  const house = world.tryGet(merchant, JobAssignment)?.workplace;
-  const market = house === undefined ? undefined : marketOf(world, ctx, house);
-  if (house === undefined || market === undefined) return;
-  const earned = Math.min(market.talkValue, purseRoom(world, house, market));
-  if (earned > 0) writeMarketTrade(world, house, { value: tradeValueOf(world, house) + earned });
-}
-
 /**
  * Strike `merchant`'s deals at the end of his work inside the house: one, or two where his hands would lift a
  * pair, the work counting as a trip ({@link settleTrip}). Our rule: the second is as good a deal as the first, at
  * the price the first one leaves, and with nothing on offer for it the right to it waits.
  */
 export function strikeMarketDeals(world: World, ctx: SystemContext, merchant: Entity): void {
+  const house = world.tryGet(merchant, JobAssignment)?.workplace;
+  const agreed = (house === undefined ? undefined : world.tryGet(house, MarketTrade)?.agreed) ?? 0;
+  if (house === undefined || agreed === 0) return;
+  writeMarketTrade(world, house, { agreed: agreed - 1 });
   const most = handsUnitsOf(world, ctx.content, merchant);
   let struck = 0;
   while (struck < most && strikeOneDeal(world, ctx, merchant)) struck++;

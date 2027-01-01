@@ -139,7 +139,7 @@ export const NATIONS: ArticleGroup = {
           steps: [
             'W panelu Bazaru wybierasz przy towarach Sprzedaż albo Kupno.',
             '[[job:trader|Kupcy]] krążą wzdłuż straganów, a ludzie z okolicy sami przychodzą z nimi porozmawiać. Rozmowa daje {{market.talk}} wartości handlu, także wtedy, gdy żaden towar nie jest wybrany do sprzedaży ani kupna.',
-            'Po rozmowie Kupiec wchodzi do budynku i przez {{market.dealTime}} załatwia transakcję: sprzedaje jedną sztukę z półki i kupuje jedną sztukę wybranego towaru, jeśli wystarczy wartości handlu. Gdy długo nikt nie przychodzi, robi to bez rozmowy, ale rzadziej.',
+            'Uzgodnione transakcje załatwia Kupiec, który stoi najbliżej drzwi. Wchodzi do budynku, zwykle od razu po kilka, i na każdą poświęca {{market.dealTime}}: sprzedaje jedną sztukę z półki i kupuje jedną sztukę wybranego towaru, jeśli wystarczy wartości handlu. Pozostali dalej rozmawiają. Gdy długo nikt nie przychodzi, transakcje trafiają się bez rozmowy, ale rzadziej.',
             'Towar przywozi i wywozi [[job:carrier|Tragarz]], a Kupcy pomagają mu, gdy brakuje towaru do sprzedania.',
           ],
         },
