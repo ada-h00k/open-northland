@@ -5,17 +5,17 @@ export const GLIMPSE_MARGIN_PX = 5;
 
 /** World px the light is thrown off by, at most; kept under {@link GLIMPSE_MARGIN_PX}. */
 const BEND_PX = 4;
-/** The share of its light the rim of the figure gains on one side and loses on the other. */
-const RIM = 0.25;
+/** World px in from his outline over which the bend comes up, so that no edge gives his shape away. */
+const SOFT_EDGE_PX = 3;
 /** The least share of the bend left at the low of its slow swell. */
-const SWELL_LOW = 0.5;
+const SWELL_LOW = 0.3;
 
 const float = (value: number): string => value.toFixed(3);
 
 /**
- * The air over a man hidden from the viewer: nothing of him is drawn, only what
- * lies behind his outline, thrown a little off its place by waves that run through him, with the faintest
- * rim. Our own look, tuned by eye to be missed by whoever is not looking.
+ * The air over a man hidden from the viewer: nothing of him is drawn, only what lies behind him, thrown a
+ * little off its place by waves that run through him and die away towards his outline. Our own look, tuned
+ * by eye to be missed by whoever is not looking.
  */
 export const GLIMPSE_SOURCE: GlslProgramSource = {
   name: 'glimpse',
@@ -48,9 +48,10 @@ uniform vec4 uBodyFrame;
 uniform vec4 uBodyPlace;
 uniform vec4 uHeadFrame;
 uniform vec4 uHeadPlace;
-// Seconds of game time and the man's own phase.
-uniform vec2 uClock;
+// Seconds of game time, the man's own phase and the share of the bend the crowd round him leaves him.
+uniform vec3 uClock;
 out vec4 finalColor;
+const float EDGE = ${float(SOFT_EDGE_PX)};
 float texelOf(sampler2D page, vec4 frame, float green, vec2 at) {
   if (at.x < 0.0 || at.y < 0.0 || at.x >= frame.z || at.y >= frame.w) return 0.0;
   vec4 texel = texelFetch(page, ivec2(frame.xy + at), 0);
@@ -69,18 +70,25 @@ float partOf(sampler2D page, vec4 frame, vec4 place, vec2 local) {
 float figure(vec2 local) {
   return max(partOf(uBody, uBodyFrame, uBodyPlace, local), partOf(uHead, uHeadFrame, uHeadPlace, local));
 }
+// How much of the figure still covers the pixel when it is drawn in by this many world px.
+float within(float inset) {
+  vec2 x = vec2(inset, 0.0);
+  vec2 y = vec2(0.0, inset);
+  return min(
+    min(figure(vLocal + x), figure(vLocal - x)),
+    min(figure(vLocal + y), figure(vLocal - y)));
+}
 void main() {
   float cover = figure(vLocal);
   if (cover <= 0.0) discard;
   float t = uClock.x + uClock.y;
   float swell = mix(${float(SWELL_LOW)}, 1.0, 0.5 + 0.5 * sin(t * 1.1));
-  vec2 bend = ${float(BEND_PX)} * swell * vec2(
+  float depth = 0.5 * (within(EDGE) + within(0.5 * EDGE));
+  vec2 bend = ${float(BEND_PX)} * uClock.z * swell * depth * vec2(
     sin(vLocal.y * 0.5 + t * 2.3) * cos(vLocal.x * 0.21 - t * 0.9),
     sin(vLocal.x * 0.43 - t * 1.7) * cos(vLocal.y * 0.27 + t * 1.3));
   vec2 from = gl_FragCoord.xy + bend * uPxPerWorld - uBehindRect.xy;
   from = clamp(from, vec2(0.5), uBehindRect.zw - 0.5) / vec2(textureSize(uBehind, 0));
-  float rim = figure(vLocal + vec2(1.0)) - figure(vLocal - vec2(1.0));
-  vec3 behind = texture(uBehind, from).rgb * (1.0 + ${float(RIM)} * swell * rim);
-  finalColor = vec4(behind * cover, cover);
+  finalColor = vec4(texture(uBehind, from).rgb * cover, cover);
 }`,
 };

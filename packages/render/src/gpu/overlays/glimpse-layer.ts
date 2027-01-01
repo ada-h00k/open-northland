@@ -18,6 +18,7 @@ import { isIndexedSource } from '../pixel-art/registry.js';
 import { glProgramFor } from '../shaders/program-source.js';
 import { type ResolvedLayer, resolveLayers } from '../sprite-pool/index.js';
 import type { SpriteSheet } from '../textures/sprite-sheet.js';
+import { crowdShares } from './glimpse-crowd.js';
 import { GLIMPSE_MARGIN_PX, GLIMPSE_SOURCE } from './glimpse-shader.js';
 import { retireUndrawn } from './retained-pool.js';
 
@@ -56,6 +57,8 @@ interface Glimpse {
   y: number;
   phase: number;
   seconds: number;
+  /** The share of the bend the crowd round him leaves him ({@link crowdShares}). */
+  share: number;
   body: Part;
   head: Part;
   /** The quad from the feet: corner and size, world px. */
@@ -63,13 +66,15 @@ interface Glimpse {
 }
 
 /**
- * The bent light over each man hidden from the viewer ({@link GLIMPSE_SOURCE}), in the depth-sorted sprite layer, so whoever stands before him covers it. Each man costs a copy of the
- * few pixels behind him and one quad.
+ * The bent light over each man hidden from the viewer ({@link GLIMPSE_SOURCE}), in the depth-sorted sprite
+ * layer, so whoever stands before him covers it. Each man costs a copy of the few pixels behind him and one
+ * quad.
  */
 export class GlimpseLayer {
   private readonly glimpses = new Map<number, Glimpse>();
   private readonly seen = new Set<number>();
   private items: readonly DrawItem[] = [];
+  private shares: readonly number[] = [];
   private itemsOf: { readonly snapshot: WorldSnapshot; readonly hidden: ReadonlySet<number> } | undefined;
   private readonly geometry = new Geometry({
     attributes: { aPosition: { buffer: new Float32Array(QUAD.corners), format: 'float32x2' } },
@@ -85,7 +90,7 @@ export class GlimpseLayer {
     uBodyPlace: { value: new Float32Array(4), type: 'vec4<f32>' },
     uHeadFrame: { value: new Float32Array(4), type: 'vec4<f32>' },
     uHeadPlace: { value: new Float32Array(4), type: 'vec4<f32>' },
-    uClock: { value: new Float32Array(2), type: 'vec2<f32>' },
+    uClock: { value: new Float32Array(3), type: 'vec3<f32>' },
   });
   private shader: Shader | undefined;
   private behind: RenderTexture | undefined;
@@ -98,7 +103,7 @@ export class GlimpseLayer {
   draw(frame: GlimpseFrame): void {
     if (frame.hidden.size === 0 && this.glimpses.size === 0) return;
     this.seen.clear();
-    for (const item of this.itemsIn(frame)) {
+    for (const [index, item] of this.itemsIn(frame).entries()) {
       const y = item.y - (item.lift ?? 0);
       if (!isVisible(frame.viewport, item.x, y)) continue;
       const [body, head] = (resolveLayers(this.sheet, item, frame.snapshot.tick) ?? [])
@@ -109,6 +114,7 @@ export class GlimpseLayer {
       glimpse.x = item.x;
       glimpse.y = y;
       glimpse.seconds = frame.renderTime / TICKS_PER_SECOND;
+      glimpse.share = this.shares[index] ?? 1;
       glimpse.body = body;
       glimpse.head = head ?? NO_PART;
       glimpse.box = boxOf(head === undefined ? [body] : [body, head]);
@@ -130,6 +136,7 @@ export class GlimpseLayer {
             fogVisible,
             playedJobOf: this.sheet?.playedJobOf,
           });
+    this.shares = crowdShares(this.items);
     return this.items;
   }
 
@@ -145,6 +152,7 @@ export class GlimpseLayer {
       y: 0,
       phase: ref * PHASE_STEP,
       seconds: 0,
+      share: 1,
       body: NO_PART,
       head: NO_PART,
       box: [0, 0, 0, 0],
@@ -195,7 +203,7 @@ export class GlimpseLayer {
     values.uBodyPlace?.set(glimpse.body.place);
     values.uHeadFrame?.set(glimpse.head.frame);
     values.uHeadPlace?.set(glimpse.head.place);
-    values.uClock?.set([glimpse.seconds, glimpse.phase]);
+    values.uClock?.set([glimpse.seconds, glimpse.phase, glimpse.share]);
     this.uniforms.update();
     shader.resources.uBody = glimpse.body.source;
     shader.resources.uHead = glimpse.head.source;
