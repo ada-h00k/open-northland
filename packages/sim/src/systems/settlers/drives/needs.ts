@@ -442,7 +442,7 @@ function seekMeal(
 /**
  * The meals a `MealBreak` took the settler off its orders for: the hunger rung alone, so a nap or a
  * prayer waits for the orders like any other pressing need, run until the bar is sated so one detour
- * lasts; a carried draught it stops for goes first. False once it is sated, or when nothing in reach
+ * lasts; a carried draught it stops for goes first, carried food only with no cake close by. False once it is sated, or when nothing in reach
  * feeds the settler.
  */
 export function planMealBreak(
@@ -455,9 +455,10 @@ export function planMealBreak(
   if (!carriesNeeds(world, ctx.content, e)) return false;
   const hunger = needLevel(needsAfterDraughts(world, ctx, e), 'hunger', ctx.tick);
   if (hunger <= NEED_SATED_THRESHOLD) return false;
-  // Carried food comes before the walk, as on the needs ladder.
-  if (stopToDrink(world, ctx, front, e, 'due')) return true;
-  return seekMeal(world, ctx, e, meal, hunger, orderedNeed(world, e));
+  const ordered = orderedNeed(world, e);
+  const candy = candyInsteadOfBag(world, ctx, e, meal, ordered);
+  if (stopToDrink(world, ctx, front, e, 'due', candy !== null)) return true;
+  return seekMeal(world, ctx, e, meal, hunger, ordered, candy);
 }
 
 /**

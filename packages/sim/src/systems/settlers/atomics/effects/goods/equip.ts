@@ -104,8 +104,10 @@ export function equipFromStore(
   const stows = previous !== null && isCarriedOff(ctx.content, previous);
   if (stows) addCarry(world, settler, previous.goodType, 1, previous.degreeOfUse);
   else if (previous !== null) shedTakenOff(world, ctx, settler, previous);
-  // A settler already wounded starts the balm it has just taken.
-  if (group === 'misc') startMending(world, ctx, settler);
+  if (group === 'misc') {
+    packBag(world, ctx, settler); // loose units may start a bundle where the one swapped out was
+    startMending(world, ctx, settler); // a settler already wounded starts the balm it has just taken
+  }
   advanceOrder(world, settler, stows ? 'stow' : 'return');
 }
 

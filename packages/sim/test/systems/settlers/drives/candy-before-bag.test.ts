@@ -4,6 +4,8 @@ import {
   CurrentAtomic,
   Equipment,
   GroundDrop,
+  Health,
+  MealBreak,
   MoveGoal,
   NeedOrder,
   NoRegeneration,
@@ -13,6 +15,7 @@ import {
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { fx, positionOfNode, Simulation } from '../../../../src/index.js';
+import { mutNeeds } from '../../../../src/systems/lifecycle/needs/index.js';
 import { CANDY_INSTEAD_OF_BAG_NODES } from '../../../../src/systems/settlers/targets/index.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { testContent } from '../../../fixtures/content.js';
@@ -35,6 +38,13 @@ const CLOSE = SOLDIER_X + CANDY_INSTEAD_OF_BAG_NODES - 4;
 const TOO_FAR = SOLDIER_X + CANDY_INSTEAD_OF_BAG_NODES + 2;
 /** Time to walk to the close cake and eat it. */
 const MEAL_TICKS = 1200;
+/** Part of the walk to the close cake. */
+const WALK_TICKS = 40;
+/** Walks too short for a stop on the way, so hunger turns critical on them. */
+const SHORT_WALKS = 60;
+const SHORT_WALK_NODES = 3;
+const ALMOST_STARVING = fx.div(fx.fromInt(98), fx.fromInt(100));
+const ENEMY_CELLS = 5;
 
 function candyContent(): ContentSet {
   const base = testContent();
@@ -116,5 +126,45 @@ describe('a cake before the food in the bag', () => {
     held.sim.world.add(held.soldier, NoRegeneration, { prohibited: true });
     held.sim.step();
     expect(eatsFromBag(held.sim, held.soldier)).toBe(true);
+  });
+
+  it('keeps the bag for the march on a meal break from a string of walks too', () => {
+    const { sim, soldier } = hungrySoldier({ goodType: FOOD_EXTRA, x: CLOSE });
+    mutNeeds(sim.world, soldier, sim.tick).hunger = ALMOST_STARVING;
+    for (let i = 0; i < SHORT_WALKS; i++) {
+      const x = SOLDIER_X + (i % 2 === 0 ? SHORT_WALK_NODES : 0);
+      sim.enqueueSetup({ kind: 'moveUnit', entity: soldier, x, y: 6, queued: i > 0 });
+    }
+    let brokeOff = false;
+    for (let i = 0; i < MEAL_TICKS; i++) {
+      sim.step();
+      brokeOff ||= sim.world.has(soldier, MealBreak);
+      expect(eatsFromBag(sim, soldier)).toBe(false);
+    }
+    expect(brokeOff).toBe(true);
+    expect(needsOf(sim, soldier).hunger).toBeLessThan(NEED_DRIVE_THRESHOLD);
+    expect(mealsInBag(sim, soldier)).toBe(2);
+  });
+
+  it('turns to the bag when the cake is gone before he reaches it', () => {
+    const { sim, soldier } = hungrySoldier({ goodType: FOOD_EXTRA, x: CLOSE });
+    sim.run(WALK_TICKS);
+    expect(eatsFromBag(sim, soldier)).toBe(false);
+    for (const heap of [...sim.world.query(Stockpile)]) sim.world.destroy(heap);
+    for (let i = 0; i < MEAL_TICKS && mealsInBag(sim, soldier) === 2; i++) sim.step();
+    expect(mealsInBag(sim, soldier)).toBe(1);
+    expect(needsOf(sim, soldier).hunger).toBeLessThan(NEED_DRIVE_THRESHOLD);
+  });
+
+  it('feeds a soldier with an enemy near from the bag', () => {
+    const { sim, soldier } = hungrySoldier({ goodType: FOOD_EXTRA, x: CLOSE });
+    sim.world.add(soldier, Health, { hitpoints: 1000, max: 1000 });
+    const enemy = needsSettlerAt(sim, 1 + ENEMY_CELLS, 3, {}, SOLDIER);
+    sim.world.add(enemy, Owner, { player: PLAYER + 1 });
+    sim.world.add(enemy, Health, { hitpoints: 1000, max: 1000 });
+    sim.step();
+    expect(sim.world.has(soldier, MoveGoal)).toBe(false);
+    for (let i = 0; i < MEAL_TICKS && mealsInBag(sim, soldier) === 2; i++) sim.step();
+    expect(mealsInBag(sim, soldier)).toBe(1);
   });
 });

@@ -491,7 +491,7 @@ export function switchCarriersOf(
 /** One settler's gear against the give switches. */
 export interface GiveSwitchGear {
   /** The switches whose good he goes without though it would do something for him: he is in the switch's
-   *  pool and has room for the good, the rule {@link assistantShortagesOf} counts by. */
+   *  pool, has room for the good and carries none, as {@link assistantShortagesOf} counts at one unit a man. */
   readonly lacks: readonly GiveSwitchId[];
   /** The switches one of whose goods he carries, loose or in his provisions. */
   readonly holds: readonly GiveSwitchId[];

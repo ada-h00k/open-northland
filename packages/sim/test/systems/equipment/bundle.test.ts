@@ -36,6 +36,7 @@ import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
 
 const FOOD = 3;
 const MEAD = 13;
+const POTION = 16;
 const PROVISIONS = 30;
 const SPICE = 31;
 const FOOD_AMULET = 23;
@@ -249,6 +250,28 @@ describe('carried food and provisions', () => {
     sim.enqueueSetup({ kind: 'equipGood', entity: soldier, group: 'misc', slot: 1, goodType: FOOD });
     sim.run(ERRAND_TICKS);
     expect(sim.world.get(soldier, Equipment).misc).toEqual([full, fresh(FOOD), null, null]);
+  });
+
+  it('a potion ordered in the stead of provisions leaves the loose food and mead to pack anew', () => {
+    const sim = freshSim();
+    const soldier = manAt(sim, 2, 2, SOLDIER);
+    const whole = provisions(fresh(FOOD), fresh(FOOD), fresh(MEAD));
+    carry(sim, soldier, [whole, fresh(FOOD), fresh(MEAD), fresh(SPICE)]);
+    pileAt(sim, 10, 2, POTION, 1);
+    sim.enqueueSetup({ kind: 'equipGood', entity: soldier, group: 'misc', slot: 0, goodType: POTION });
+    sim.run(ERRAND_TICKS);
+    const { misc } = sim.world.get(soldier, Equipment);
+    expect(misc.flatMap((slot) => slot ?? [])).toEqual([
+      fresh(POTION),
+      provisions(fresh(FOOD), fresh(SPICE), fresh(MEAD)),
+    ]);
+    const ground = piles(sim).flatMap((pile) => pile.goods);
+    expect(ground.toString()).toBe(
+      [
+        [FOOD, 2],
+        [MEAD, 1],
+      ].toString(),
+    );
   });
 
   it('a soldier spawned with food and mead, or a man taking the trade with them, holds provisions; spawned ones come full', () => {
