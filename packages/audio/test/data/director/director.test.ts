@@ -3,6 +3,7 @@ import type { Camera, PlayedJobOf } from '@open-northland/render/data';
 import { ONE, tileToScreen } from '@open-northland/render/data';
 import type { Entity, SimEvent, WorldSnapshot } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
+import { computeSpatialAtNode } from '../../../src/data/spatial.js';
 import {
   type AudioTerrain,
   authoredVolumeGain,
@@ -407,6 +408,25 @@ describe('directAudio combat SFX', () => {
       { files: ['gui/briefing_popup.wav'], gain: 1, pan: 0, key: 'ui:briefing' },
       { files: ['misc/earthquak.wav'], gain: 1, pan: 0, key: 'ui:earthquake' },
     ]);
+  });
+
+  it("plays an event's own clip at its place, at full gain in the middle of the screen", () => {
+    const crack = ['/audio/crack.ogg'];
+    const event: SimEvent = { kind: 'lightningStruck', target: entity(3), at };
+    const frame = (gain: number) => ({ files: crack, gain, layer: 'impact' });
+    const clip = { kind: 'clip' as const, files: crack, layer: 'impact' as const };
+    const shots = directAudio({
+      events: [event],
+      snapshot: snapshotAt([event]),
+      camera,
+      canvasW: CANVAS_W,
+      canvasH: CANVAS_H,
+      index,
+      bindings: { ...bindings, byEvent: { lightningStruck: clip } },
+    }).oneShots;
+    const placed = computeSpatialAtNode(at.hx, at.hy, camera, CANVAS_W, CANVAS_H);
+    expect(shots).toHaveLength(1);
+    expect(shots[0]).toMatchObject(frame(placed?.gain ?? 0));
   });
 
   describe("a wielder's own sounds", () => {

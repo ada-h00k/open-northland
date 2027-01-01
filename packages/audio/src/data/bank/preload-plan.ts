@@ -32,7 +32,7 @@ function isTalk(files: readonly string[]): boolean {
  *  A wav two tiers share belongs to the earlier one. */
 export function preloadPlan(
   index: SoundIndex,
-  bindings: Pick<SoundBindings, 'wielderSounds' | 'sipCue'> = {},
+  bindings: Partial<Pick<SoundBindings, 'byEvent' | 'wielderSounds' | 'sipCue'>> = {},
 ): readonly PreloadEntry[] {
   const pools: Record<PreloadTier, (readonly string[])[]> = {
     interface: [
@@ -65,6 +65,9 @@ export function preloadPlan(
     pools.action.push(...Object.values(own.cues ?? {}));
   }
   if (bindings.sipCue !== undefined) pools.action.push(bindings.sipCue);
+  for (const sound of Object.values(bindings.byEvent ?? {})) {
+    if (sound.kind === 'clip') pools.action.push(sound.files);
+  }
 
   const plan: PreloadEntry[] = [];
   const seen = new Set<string>();

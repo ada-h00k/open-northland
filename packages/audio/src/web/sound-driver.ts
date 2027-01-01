@@ -48,7 +48,6 @@ import type {
   VoiceCall,
 } from '../data/types.js';
 import { DEFAULT_UNIT_RESPONSES, gateResponse, type UnitResponses } from '../data/unit-responses.js';
-import { BoltCracks } from '../data/weather/bolt-crack.js';
 import type { WeatherSoundInput } from '../data/weather/mix.js';
 import {
   type AudioEngineOptions,
@@ -132,7 +131,6 @@ export interface SoundDriverOptions extends AudioEngineOptions {
 export class SoundDriver {
   /** Attacks and notice voices reported since the last frame. */
   private readonly alerts = new AlertDesk();
-  private readonly boltCracks = new BoltCracks();
   private readonly engine: WebAudioEngine;
   private readonly random: RandomFn;
   private readonly arbiter: OneShotArbiter;
@@ -528,8 +526,6 @@ export class SoundDriver {
     const oneShots = alerts.length === 0 ? frame.oneShots : [...frame.oneShots, ...alerts];
     this.counts.frames++;
     this.engine.apply({ ...frame, oneShots: this.decide(oneShots, now) });
-    const crack = this.boltCracks.take(input.events, input, now);
-    if (crack !== null) this.engine.crack(crack);
     for (const shot of recordingShots(input.events, this.recordingIds, input))
       this.engine.playRecording(shot);
     this.updateMusic(input);

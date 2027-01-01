@@ -114,6 +114,9 @@ const reviewedBinaryAssets = new Set([
   // A mead sip: "heavy_swallow.wav" by Mikes-MultiMedia, CC0, from https://freesound.org/s/368711/,
   // levelled as Ogg FLAC; notice as above.
   'packages/app/public/audio/mead-sip.ogg',
+  // A thunder amulet's bolt: "lightning strike.wav" by parnellij, CC0, from https://freesound.org/s/74892/,
+  // cut and levelled as Ogg Opus; notice as above.
+  'packages/app/public/audio/lightning-strike.ogg',
   // A crossbow's shot and loading: cut and layered from CC0 recordings of the USC Cinema and Sunset
   // Editorial collections on https://archive.org, as FLAC; each source is named in the notice as above.
   'packages/app/public/audio/crossbow-shot-1.flac',

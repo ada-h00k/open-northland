@@ -134,6 +134,12 @@ export type EventSound =
       /** The zoom layer the sound fades in; absent is `detail`. */
       readonly layer?: ShotLayer;
     }
+  | {
+      /** Wavs of the app's own at the event's place, at full gain in the middle of the screen. */
+      readonly kind: 'clip';
+      readonly files: readonly string[];
+      readonly layer?: ShotLayer;
+    }
   | { readonly kind: 'cue'; readonly cue: UiCue }
   | {
       readonly kind: 'jingle';

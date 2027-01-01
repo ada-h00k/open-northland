@@ -125,6 +125,15 @@ function resolveSound(
       play: pool({ kind: 'world', layer: sound.layer ?? 'detail' }),
     };
   }
+  if (sound.kind === 'clip') {
+    return {
+      group: sound.files.join(', '),
+      kind: 'spatial',
+      screenGated: false,
+      clips: sound.files,
+      play: pool({ kind: 'world', layer: sound.layer ?? 'detail' }),
+    };
+  }
   if (sound.kind === 'cue') {
     return {
       group: sound.cue,

@@ -49,6 +49,9 @@ export const HOUSE_CRASH_MIN_BUILT = ONE / 2;
  */
 const ARROW_BLOCK_MIN_VOLUME = 80;
 
+/** An app clip is levelled in its file, so it plays as it is. */
+const FULL_GAIN = 1;
+
 /**
  * The entity that names a spatial event's emitter, or `undefined` when it names none. Only asked of an
  * event with no node of its own - deciding that is the caller's job ({@link eventNode}). `goodProduced`
@@ -399,15 +402,15 @@ interface EventPlace {
   readonly spatial: Spatial | null;
 }
 
-/** A bound static group at the event's place; off screen, or with nothing to place it by, silent. */
+/** A bound static group or clip at the event's place; off screen, or with nothing to place it by, silent. */
 function boundPending(
   ev: SimEvent,
-  sound: Extract<EventSound, { kind: 'spatial' }>,
+  sound: Extract<EventSound, { kind: 'spatial' | 'clip' }>,
   { atNode, spatial }: EventPlace,
   { index }: DirectorInput,
 ): Pending | null {
   if (atNode && spatial === null) return null;
-  const files = groupFiles(index, sound.group);
+  const files = sound.kind === 'clip' ? sound.files : groupFiles(index, sound.group);
   const entity = atNode ? undefined : eventEntity(ev);
   if (files === undefined || (!atNode && entity === undefined)) return null;
   return {
@@ -416,6 +419,7 @@ function boundPending(
     key: soundKey(ev, sound),
     spatial,
     entity,
+    ...(sound.kind === 'clip' ? { minGain: FULL_GAIN } : {}),
     ...(sound.layer !== undefined ? { layer: sound.layer } : {}),
   };
 }
@@ -543,7 +547,7 @@ export function eventOneShots(input: DirectorInput): OneShot[] {
     const place: EventPlace = { atNode: node !== null, spatial };
     for (const sound of resolveBindings(ev, bindings)) {
       if (sound.kind === 'cue') shots.push(uiCueShot(sound.cue));
-      else if (sound.kind === 'spatial') wait(boundPending(ev, sound, place, input));
+      else if (sound.kind === 'spatial' || sound.kind === 'clip') wait(boundPending(ev, sound, place, input));
       else {
         const files = index.jinglesByMusicType.get(sound.musicType);
         if (files === undefined || files.length === 0) continue;

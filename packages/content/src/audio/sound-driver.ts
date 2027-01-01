@@ -101,9 +101,19 @@ export function soundIndexOf(ir: ContentIr, sounds: SoundBank): SoundIndex {
  *  public/licenses), levelled to the chewing's loudness. */
 const SIP_CUE = ['/audio/mead-sip.ogg'];
 
-/** The event bindings of the game: the bank's own plus the app's {@link WIELDER_SOUNDS} and sip. */
+/** The crack of a thunder amulet's bolt, for which the bank has no sound. CC0 (notice in public/licenses),
+ *  levelled over the blows of a fight, about as loud as a house coming down. */
+const BOLT_CRACK = ['/audio/lightning-strike.ogg'];
+
+/** The event bindings of the game: the bank's own plus the app's {@link WIELDER_SOUNDS}, sip and bolt. */
 export function gameSoundBindings(): SoundBindings {
-  return { ...defaultBindings(), wielderSounds: WIELDER_SOUNDS, sipCue: SIP_CUE };
+  const bank = defaultBindings();
+  return {
+    ...bank,
+    byEvent: { ...bank.byEvent, lightningStruck: { kind: 'clip', files: BOLT_CRACK, layer: 'impact' } },
+    wielderSounds: WIELDER_SOUNDS,
+    sipCue: SIP_CUE,
+  };
 }
 
 /**
