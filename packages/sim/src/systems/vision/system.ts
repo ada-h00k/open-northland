@@ -6,6 +6,7 @@ import {
   FOG_MODE,
   fogMode,
   fogSettings,
+  hiddenFrom,
   isValidPlayer,
   MAX_PLAYERS,
   metContactBits,
@@ -220,7 +221,7 @@ export const visionSystem: System = (world, ctx) => {
   }
   // While the last pass's result stands, only an entity changed since can stand on explored ground of a
   // viewer that has not met its owner: the changed eyes list every entity whose node, owner or position
-  // membership changed, whatever its kind.
+  // membership changed, whatever its kind, and everyone who hid or showed himself.
   const settled = settledContactsOf(world);
   if (changedEyes !== null && !changed && settled.holds(fog, viewers)) {
     for (let i = 0; i < changedEyes.length; i++) {
@@ -295,7 +296,7 @@ function verifySettledContacts(world: World, settled: SettledContacts): string[]
       const index = cy * fog.cellsWide + cx;
       for (const v of viewers) {
         if (v.viewer === owner || (v.bits & (1 << owner)) !== 0 || v.mask === undefined) continue;
-        if (v.mask[index] !== FOG_STATE.UNEXPLORED) {
+        if (v.mask[index] !== FOG_STATE.UNEXPLORED && !hiddenFrom(world, v.viewer, e)) {
           violations.push(`fog: entity ${e} of ${owner} stands unmet on ground ${v.viewer} explored`);
         }
       }
@@ -380,8 +381,8 @@ function everyViewerMet(viewers: readonly ViewerBits[], owner: number): boolean 
   return viewers.every((v) => v.viewer === owner || (v.bits & ownerBit) !== 0);
 }
 
-/** Mark every viewer that has explored the cell under `e` as having met its owner, a contact the pass
- *  records as it ends. */
+/** Mark every viewer that has explored the cell under `e`, and from whom `e` does not hide, as having met
+ *  its owner, a contact the pass records as it ends. */
 function meetOwnerOf(world: World, contacts: ContactPass, e: Entity): void {
   const owner = world.get(e, Owner).player;
   if (!isValidPlayer(owner)) return; // never meetable - skip before any per-entity work
@@ -393,7 +394,7 @@ function meetOwnerOf(world: World, contacts: ContactPass, e: Entity): void {
   if (cx < 0 || cy < 0 || cx >= cellsWide || cy >= cellsHigh) return; // off-grid reads UNEXPLORED
   const index = cy * cellsWide + cx;
   for (const v of contacts.viewers) {
-    if (v.viewer === owner || (v.bits & ownerBit) !== 0) continue;
+    if (v.viewer === owner || (v.bits & ownerBit) !== 0 || hiddenFrom(world, v.viewer, e)) continue;
     // Any byte but UNEXPLORED is at least explored, a revealed one included.
     if (v.mask !== undefined && v.mask[index] !== FOG_STATE.UNEXPLORED) {
       contacts.made.push(v.viewer * MAX_PLAYERS + owner);

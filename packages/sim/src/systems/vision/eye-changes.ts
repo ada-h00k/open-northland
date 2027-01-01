@@ -1,6 +1,7 @@
 import {
   Age,
   Building,
+  Hiding,
   Owner,
   Position,
   Settler,
@@ -12,7 +13,8 @@ import type { ChangeFeed, Component, Entity, World } from '../../ecs/world.js';
 import { type NodeMoveFeed, watchNodeMoves } from '../spatial/node-moves.js';
 
 // Everything an eye's footprint reads besides its node: which kinds it is, its owner, and its radius (a
-// settler's by its job, or a young one's by its Age).
+// settler's by its job, or a young one's by its Age). Hiding changes no footprint: the contact pass, which
+// walks the same changes, introduces nobody who hides.
 const EYE_MEMBERSHIP: readonly Component<unknown>[] = [
   Age,
   Settler,
@@ -22,8 +24,9 @@ const EYE_MEMBERSHIP: readonly Component<unknown>[] = [
   Position,
   UnderConstruction,
   Upgrading,
+  Hiding,
 ];
-const EYE_VALUES: readonly Component<unknown>[] = [Settler, Building, Vehicle, Owner];
+const EYE_VALUES: readonly Component<unknown>[] = [Settler, Building, Vehicle, Owner, Hiding];
 
 /**
  * The entities whose eye footprint may have changed since the last vision rebuild: a node move, or a

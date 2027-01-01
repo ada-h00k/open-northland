@@ -1,5 +1,5 @@
 import { halfCellToScreen } from '@open-northland/render';
-import { positionOfNode } from '@open-northland/sim';
+import { components, positionOfNode } from '@open-northland/sim';
 import { sandboxContent } from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
 import { type Ent, snapshotOf } from '../../../../../world/test/support/snapshot.js';
@@ -191,5 +191,15 @@ describe('createOrderPaths', () => {
     const world = [walker(1, node(20, 10), [strike(9)]), enemy(9, 60, 30)];
     const hidden = pathsOf(world, [1], { ...DEPS, visibleTile: () => false });
     expect(hidden[0]?.stops).toEqual([{ ...halfCellToScreen(20, 10), kind: 'move' }]);
+  });
+
+  it('does not point at a target who hides', () => {
+    const target = enemy(9, 60, 30);
+    const hiding = {
+      ...target,
+      components: { ...target.components, Hiding: { seenBy: components.playerBit(OTHER_SEAT) } },
+    };
+    const stops = pathsOf([walker(1, node(20, 10), [strike(9)]), hiding], [1])[0]?.stops;
+    expect(stops).toEqual([{ ...halfCellToScreen(20, 10), kind: 'move' }]);
   });
 });

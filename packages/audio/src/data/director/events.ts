@@ -477,7 +477,7 @@ function soundingFiles(
 }
 
 /** The one-shot of a pending sound at its place; null for one off screen, without a position, of
- *  another player or behind the fog, which hides only a cue. */
+ *  another player, of a body the viewer does not see or behind the fog, which hides only a cue. */
 function placedShot(p: Pending, facts: EmitterFacts, tense: boolean, input: DirectorInput): OneShot | null {
   const { index, camera, canvasW, canvasH, localPlayer, visibleTile } = input;
   if (p.kind === 'stinger' && p.ownerEntity !== null) {
@@ -486,6 +486,7 @@ function placedShot(p: Pending, facts: EmitterFacts, tense: boolean, input: Dire
   }
   let { spatial } = p;
   if (p.entity !== undefined) {
+    if (p.kind !== 'stinger' && input.unseen?.has(p.entity) === true) return null;
     const tile = facts.tiles.get(p.entity);
     if (tile === undefined) return null;
     spatial = computeSpatial(tile.col, tile.row, camera, canvasW, canvasH);

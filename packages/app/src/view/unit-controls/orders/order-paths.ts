@@ -19,6 +19,7 @@ import {
 } from '@open-northland/sim';
 import { nodeOfId } from '@open-northland/world/game/node-id';
 import {
+  hiddenFromSeat,
   isSettler,
   isVehicle,
   ownerPlayerOf,
@@ -129,7 +130,7 @@ export function createOrderPaths(deps: OrderPathDeps): OrderPathsOf {
       if (round !== undefined) ends.delete(unit.id);
       if (round !== undefined && round.length <= PLAIN_PATROL_POINTS) continue;
       const stops = (round ?? aimsOf(unit))
-        .map((aim) => stopOf(snapshot, aim, deps))
+        .map((aim) => stopOf(snapshot, aim, deps, seat))
         .filter((stop) => stop !== undefined);
       if (stops.length === 0) continue;
       routes.push({ unit, stops, round: round !== undefined, place: placeOf(deps.content, unit) });
@@ -313,13 +314,18 @@ function currentVehicleAim(unit: SnapshotEntity): Aim | undefined {
 
 /** Where `aim` stands on the map now; undefined for an errand going nowhere yet and for a target that is
  *  gone or that the viewer cannot see. */
-function stopOf(snapshot: WorldSnapshot, aim: Aim, deps: OrderPathDeps): Stop | undefined {
+function stopOf(
+  snapshot: WorldSnapshot,
+  aim: Aim,
+  deps: OrderPathDeps,
+  seat: number | null,
+): Stop | undefined {
   if (aim.to === 'errand')
     return aim.at === undefined ? undefined : { ...halfCellToScreen(aim.at.hx, aim.at.hy), kind: 'task' };
   if (aim.to === 'node') return { ...halfCellToScreen(aim.at.hx, aim.at.hy), kind: aim.kind };
   const e = entityById(snapshot, aim.target);
   const position = e === undefined ? undefined : positionOf(e, snapshot.tick);
-  if (e === undefined || position === undefined) return undefined;
+  if (e === undefined || position === undefined || hiddenFromSeat(e, seat)) return undefined;
   const col = position.x / ONE;
   const row = position.y / ONE;
   // What stands still was seen when it was ordered; what moves would give its way away through the fog.

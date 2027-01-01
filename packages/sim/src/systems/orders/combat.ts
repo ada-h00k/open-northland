@@ -12,12 +12,14 @@ import {
   Garrison,
   Health,
   HuntFocus,
+  hiddenFrom,
   isAnimalForm,
   isHeldFast,
   isReloading,
   type March,
   NeedOrder,
   Owner,
+  ownerOf,
   Palisade,
   PickupClaim,
   PlayerOrder,
@@ -142,6 +144,8 @@ export function attackUnit(
   if (target === e) return; // a unit can't attack itself
   if (!world.isAlive(target) || !world.has(target, Health) || !world.has(target, Position)) return;
   if (ownersAtPeace(world, e, target)) return;
+  // His anchor would walk the fighter to a man he does not see, as a queued order finds one hidden by its turn.
+  if (hiddenFrom(world, ownerOf(world, e), target)) return;
   // A unit, a besiegeable building, a wall or a vehicle.
   if (
     !world.has(target, Settler) &&

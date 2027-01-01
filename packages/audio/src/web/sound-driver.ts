@@ -79,6 +79,8 @@ export interface SoundFrameInput {
   /** The viewer's fog-of-war visibility at a fractional tile - gates the settler animation cues (a
    *  settler hidden by the fog must not natter or hammer out of empty black). Omit → no fog. */
   readonly visibleTile?: (col: number, row: number) => boolean;
+  /** The bodies the viewer does not see though he sees their ground; none of their sounds ring. */
+  readonly unseen?: ReadonlySet<number>;
   /** Whether the viewer ever explored the ground at a fractional tile - gates the terrain beds and the
    *  object ambience. Omit → no fog. */
   readonly exploredTile?: (col: number, row: number) => boolean;
@@ -518,6 +520,7 @@ export class SoundDriver {
       },
       ...(input.localPlayer !== undefined ? { localPlayer: input.localPlayer } : {}),
       ...(input.visibleTile !== undefined ? { visibleTile: input.visibleTile } : {}),
+      ...(input.unseen !== undefined ? { unseen: input.unseen } : {}),
       ...(input.exploredTile !== undefined ? { exploredTile: input.exploredTile } : {}),
       ...(musicIntensity(this.mood) === 'tense' ? { tense: true } : {}),
     });

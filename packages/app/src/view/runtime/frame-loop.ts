@@ -565,6 +565,7 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
         // A settler's authored action cues locate their emitter off the snapshot, not off events, so
         // they need their own fog gate: a hidden enemy must not natter or hammer out of empty black.
         visibleTile: fogGates.visibleTile,
+        unseen: hiding,
         // Terrain ambience sounds over all explored ground: the grey still shows the land.
         exploredTile: fogGates.exploredTile,
         fogRevision: fogGates.revision(),

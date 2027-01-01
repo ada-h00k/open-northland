@@ -183,6 +183,7 @@ function direct(
     localPlayer?: number;
     bindings?: SoundBindings;
     visibleTile?: (col: number, row: number) => boolean;
+    unseen?: ReadonlySet<number>;
     exploredTile?: (col: number, row: number) => boolean;
   } = {},
 ) {
@@ -197,6 +198,7 @@ function direct(
     ...(opts.terrain !== undefined ? { terrain: opts.terrain } : {}),
     ...(opts.localPlayer !== undefined ? { localPlayer: opts.localPlayer } : {}),
     ...(opts.visibleTile !== undefined ? { visibleTile: opts.visibleTile } : {}),
+    ...(opts.unseen !== undefined ? { unseen: opts.unseen } : {}),
     ...(opts.exploredTile !== undefined ? { exploredTile: opts.exploredTile } : {}),
   });
 }
@@ -653,5 +655,13 @@ describe('authored cue one-shots', () => {
     ];
     const frame = direct(events, { visibleTile: () => false });
     expect(frame.oneShots.map((s) => s.key)).toEqual(['vehicleCreated:11,10']);
+  });
+
+  it('keeps a body the viewer does not see silent', () => {
+    const snore: readonly SimEvent[] = [
+      { kind: 'atomicSound', entity: entity(3), soundType: SOUND_SOCIALTALK_MALE },
+    ];
+    expect(direct(snore).oneShots).toHaveLength(1);
+    expect(direct(snore, { unseen: new Set([3]) }).oneShots).toHaveLength(0);
   });
 });

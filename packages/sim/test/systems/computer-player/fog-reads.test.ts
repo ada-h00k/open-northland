@@ -6,6 +6,8 @@ import {
   type ComputerDifficulty,
   ComputerIntel,
   FOG_MODE,
+  Hiding,
+  playerBit,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { Simulation } from '../../../src/index.js';
@@ -22,6 +24,7 @@ import {
   strongestBelievedEnemy,
 } from '../../../src/systems/computer-player/military/enemy-strength.js';
 import { nearestEnemyBuilding } from '../../../src/systems/computer-player/sea-route.js';
+import { stirHiding } from '../../../src/systems/conflict/hiding.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { ownedFightersOf } from '../../../src/systems/movement/collision/owned-fighters.js';
 import { cellOfNode } from '../../../src/systems/vision/gates.js';
@@ -279,5 +282,23 @@ describe('shared enemy reads by controller', () => {
     // Only the sight changed: the seat's cached scan must not outlive it.
     lookAt(fog, FIGHTERS_AT, ARMY_SIGHT_RADIUS);
     expect(raiders()).toBe(FIGHTERS);
+  });
+
+  it('reads nobody who hides, and everybody again once they show themselves where they stand', () => {
+    const sim = fogSim(STOCK_TYPE);
+    spawnFighters(sim);
+    const fog = fogOfWar(sim);
+    lookAt(fog, FIGHTERS_AT, ARMY_SIGHT_RADIUS);
+    const ctx = fogCtx(sim, fog);
+    const raiders = () => seatRaiders(sim.world, ctx, terrainOf(sim), SEAT).length;
+    const believedMen = () => strongestBelievedEnemy(sim.world, ctx, SEAT)?.men;
+    expect(raiders()).toBe(FIGHTERS);
+    const fighters = ownedFightersOf(sim.world, sim.content, OTHER);
+    for (const e of fighters) sim.world.add(e, Hiding, { stillSince: 0, seenBy: playerBit(OTHER) });
+    expect(raiders()).toBe(0);
+    expect(believedMen()).toBe(waveBandAt(sim.tick).min);
+    for (const e of fighters) stirHiding(sim.world, e);
+    expect(raiders()).toBe(FIGHTERS);
+    expect(believedMen()).toBe(FIGHTERS);
   });
 });

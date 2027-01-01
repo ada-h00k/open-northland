@@ -53,14 +53,11 @@ export const hidingSystem: System = (world, ctx) => {
   for (const e of world.query(Hiding)) {
     const { stillSince, seenBy } = world.get(e, Hiding);
     if (!keepsStill(world, e)) {
-      if (stillSince === undefined && seenBy === undefined) continue;
-      const hiding = world.mut(e, Hiding);
-      hiding.stillSince = undefined;
-      hiding.seenBy = undefined;
+      stirHiding(world, e);
       continue;
     }
     if (stillSince === undefined) {
-      world.mut(e, Hiding).stillSince = ctx.tick;
+      world.mutUnseen(e, Hiding).stillSince = ctx.tick;
       continue;
     }
     const seconds = hidesAfterSeconds(world, ctx.content, e) ?? 0;
@@ -75,11 +72,12 @@ export const hidingSystem: System = (world, ctx) => {
   }
 };
 
-/** A wound shows `e`: he starts keeping still anew. */
+/** Show `e` to everybody: he starts keeping still anew. */
 export function stirHiding(world: World, e: Entity): void {
   const hiding = world.tryGet(e, Hiding);
-  if (hiding === undefined || (hiding.stillSince === undefined && hiding.seenBy === undefined)) return;
-  const stirred = world.mut(e, Hiding);
+  if (hiding?.stillSince === undefined) return;
+  // No read view sees the clock alone.
+  const stirred = hiding.seenBy === undefined ? world.mutUnseen(e, Hiding) : world.mut(e, Hiding);
   stirred.stillSince = undefined;
   stirred.seenBy = undefined;
 }

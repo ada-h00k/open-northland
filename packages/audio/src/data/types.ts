@@ -279,6 +279,8 @@ export interface DirectorInput {
   /** The viewer's fog-of-war visibility at a fractional tile - gates an `atomicSound` (a settler hidden by
    *  the fog must not natter or hammer out of empty black). Omit → no fog, every on-screen cue is audible. */
   readonly visibleTile?: (col: number, row: number) => boolean;
+  /** The bodies the viewer does not see though he sees their ground; none of their sounds ring. */
+  readonly unseen?: ReadonlySet<number>;
   /** The local player is fighting, as the music's tense mood last read it; a jingle with a combat interval
    *  then rings sparingly and ducks nothing. Omit → calm. */
   readonly tense?: boolean;

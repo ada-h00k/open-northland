@@ -1,19 +1,24 @@
 import type { ContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  AttackOrder,
   addCurrentAtomic,
   Equipment,
+  FOG_MODE,
   Health,
   Hiding,
+  hasMetContact,
   hiddenFrom,
+  Stance,
   writeEquipSlot,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { exportSaveGame, fx, restoreSimulation, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
-import { isValidTarget } from '../../../src/systems/conflict/targeting.js';
+import { isFleeThreat, isValidTarget, keepsWildTarget } from '../../../src/systems/conflict/targeting.js';
 import { isTravelling } from '../../../src/systems/movement/nav-state.js';
 import { MILITARY_MODE, settlerIdentity } from '../../../src/systems/readviews/index.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
+import { VISION_CADENCE_TICKS } from '../../../src/systems/vision/index.js';
 import { allyVision } from '../../fixtures/allies.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
@@ -28,6 +33,8 @@ const OWN = 0;
 const ENEMY = 1;
 const ALLY = 2;
 const BLOW = 10;
+/** The fixture's soldier, whom an attack order gives an anchor to come back to. */
+const SOLDIER = 31;
 const LONGEST_FLIGHT_TICKS = 1000;
 /** A blow's clip, and one a man only passes the time with. */
 const STRIKE_ATOMIC = 81;
@@ -163,6 +170,71 @@ describe('a good that hides who keeps still', () => {
     expect(hiddenFrom(sim.world, undefined, cloaked)).toBe(false);
     expect(hiddenFrom(sim.world, ENEMY, cloaked)).toBe(true);
   });
+
+  it('ends the attack of a beast and the flight of a man it scared', () => {
+    const { sim, cloaked } = setup();
+    const bear = fighterAtNode(sim, AT.hx + FAR, AT.hy, BEAR, null);
+    const enemy = enemyAt(sim, FAR);
+    const scares = () =>
+      isFleeThreat(
+        sim.world,
+        ctxOf(sim),
+        enemy,
+        settlerIdentity(sim.world, sim.content, enemy),
+        cloaked,
+        new Set(),
+      );
+    expect(keepsWildTarget(sim.world, bear, cloaked)).toBe(true);
+    expect(scares()).toBe(true);
+    sim.world.destroy(bear);
+    hide(sim);
+    const later = fighterAtNode(sim, AT.hx + FAR, AT.hy, BEAR, null);
+    expect(keepsWildTarget(sim.world, later, cloaked)).toBe(false);
+    expect(scares()).toBe(false);
+  });
+
+  it('takes no order to attack him, so nobody is walked up to a man he cannot see', () => {
+    const { sim, cloaked } = setup();
+    hide(sim);
+    const enemy = combatantAtNode(sim, AT.hx + FAR, AT.hy, ENEMY, MILITARY_MODE.DEFEND, { jobType: SOLDIER });
+    sim.enqueueSetup({ kind: 'setStance', entity: enemy, mode: MILITARY_MODE.DEFEND });
+    sim.step();
+    const post = sim.world.get(enemy, Stance).anchorCell;
+    sim.enqueueSetup({ kind: 'attackUnit', entity: enemy, target: cloaked });
+    sim.step();
+    expect(post).not.toBeNull();
+    expect(sim.world.get(enemy, Stance).anchorCell).toBe(post);
+    expect(sim.world.has(enemy, AttackOrder)).toBe(false);
+  });
+
+  it('drops an attack under way once its target hides', () => {
+    const { sim, cloaked } = setup();
+    const enemy = enemyAt(sim, FAR);
+    sim.enqueueSetup({ kind: 'attackUnit', entity: enemy, target: cloaked });
+    run(sim, HIDE_TICKS / 2);
+    expect(sim.world.get(enemy, AttackOrder).target).toBe(cloaked);
+    hide(sim);
+    expect(sim.world.has(enemy, AttackOrder)).toBe(false);
+  });
+
+  it.each([FOG_MODE.CLASSIC, FOG_MODE.CLASSIC_FOG_OF_WAR])(
+    'introduces him to nobody until he shows himself, in fog mode %i',
+    (mode) => {
+      const { sim, cloaked } = setup();
+      sim.enqueueSetup({ kind: 'setFogMode', mode });
+      hide(sim);
+      enemyAt(sim, FAR);
+      run(sim, VISION_CADENCE_TICKS * 2);
+      expect(hasMetContact(sim.world, OWN, ENEMY)).toBe(true);
+      expect(hasMetContact(sim.world, ENEMY, OWN)).toBe(false);
+      expect(sim.world.verifyCaches()).toEqual([]);
+      // He takes the cloak off where he stands, which moves nobody.
+      writeEquipSlot(sim.world, cloaked, 'misc', 0, null);
+      run(sim, VISION_CADENCE_TICKS + 1);
+      expect(hasMetContact(sim.world, ENEMY, OWN)).toBe(true);
+      expect(sim.world.verifyCaches()).toEqual([]);
+    },
+  );
 
   it('hides nobody who has put the good away', () => {
     const { sim, cloaked } = setup();
