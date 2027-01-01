@@ -162,7 +162,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Un soldato o un eroe: {{market.spoilsSoldier}}. Un colono adulto: {{market.spoilsCivilian}}. Un edificio: {{market.spoilsBuilding}}. Bambini, mostri, palizzate e cantieri non finiti non danno nulla.',
-            'Ogni bottino abbassa la resa del successivo. {{market.spoilsHalf}} soldati uccisi insieme la dimezzano. Dopo {{market.recovery}} di calma resta circa un terzo di questo calo.',
+            'Ogni bottino abbassa la resa del successivo. {{market.spoilsHalf}} soldati uccisi insieme la dimezzano. Dopo {{market.recovery}} di calma ne conta ancora solo circa un terzo, poi la resa torna piena.',
             'Più attacchi piccoli, con pause, rendono più di una sola enorme battaglia.',
             'Il bottino va solo a un Bazar finito, e ciò che non ci sta va perso. Costruiscilo prima della guerra e spendi via via il valore di scambio.',
           ],

@@ -2,6 +2,7 @@ import { parseContentSet } from '@open-northland/data';
 import { expect, it } from 'vitest';
 import {
   Age,
+  Building,
   FatalBlow,
   Health,
   MarketTrade,
@@ -9,12 +10,15 @@ import {
   setDiplomacyStance,
   UnderConstruction,
 } from '../../../src/components/index.js';
+import { ONE, ZERO } from '../../../src/core/fixed.js';
 import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { Simulation } from '../../../src/index.js';
+import { exportSaveGame, Simulation } from '../../../src/index.js';
+import { reap } from '../../../src/systems/lifecycle/death.js';
 import { purseRoom } from '../../../src/systems/market/index.js';
 import { armedContent } from '../../fixtures/content/armed.js';
 import { withLooks } from '../../fixtures/content/looks.js';
+import { ctxOf } from '../../fixtures/context.js';
 import {
   buildingAt,
   grassMap,
@@ -72,13 +76,18 @@ function war(): War {
   return { sim, bazaar };
 }
 
-/** Strike `victim` of `owner` dead by a blow of the market's owner, reaped with the next step. */
-function strike({ sim }: War, victim: Entity, owner: number | null = ENEMY): void {
+/** Strike `victim` of `owner` dead by a blow of `striker`, reaped with the next step. */
+function strike(
+  { sim }: War,
+  victim: Entity,
+  owner: number | null = ENEMY,
+  striker: number = SARACEN_SEAT,
+): void {
   const { world } = sim;
   if (owner !== null) world.add(victim, Owner, { player: owner });
   if (world.has(victim, Health)) world.mut(victim, Health).hitpoints = 0;
   else world.add(victim, Health, { hitpoints: 0, max: FULL_POOL });
-  world.add(victim, FatalBlow, { player: SARACEN_SEAT });
+  world.add(victim, FatalBlow, { player: striker });
 }
 
 const soldier = ({ sim }: War): Entity => settlerAt(sim, 12, 2, SOLDIER);
@@ -93,12 +102,12 @@ it('pays for an enemy soldier, settler and house, each at the rate the spoils be
   strike(field, soldier(field));
   field.sim.step();
   expect(earned(field)).toEqual({ value: 60, spoils: 60 });
-  // 30 x 600 / 660, then 180 x 600 / 690.
+  // 30 x 600 / 660, then 180 x 600 / 690, to the nearest point.
   strike(field, settler(field));
   field.sim.step();
   strike(field, buildingAt(field.sim, HEADQUARTERS, 18, 2));
   field.sim.step();
-  expect(earned(field).spoils).toBe(60 + 27 + 156);
+  expect(earned(field).spoils).toBe(60 + 27 + 157);
 });
 
 it('pays nothing for a child, an unfinished site, an ally or a man of no player', () => {
@@ -108,7 +117,7 @@ it('pays nothing for a child, an unfinished site, an ally or a man of no player'
   world.add(child, Age, { ticks: 0, asOf: null, stage: 'child' });
   strike(field, child);
   const site = buildingAt(field.sim, HEADQUARTERS, 18, 2);
-  world.add(site, UnderConstruction, { underConstruction: true });
+  world.add(site, UnderConstruction, { labor: ZERO });
   strike(field, site);
   strike(field, soldier(field), null);
   field.sim.step();
@@ -117,6 +126,38 @@ it('pays nothing for a child, an unfinished site, an ally or a man of no player'
   strike(field, soldier(field));
   field.sim.step();
   expect(earned(field)).toEqual({ value: 0, spoils: 0 });
+});
+
+it('pays for the crew of an enemy ship sunk', () => {
+  const field = war();
+  const aboard = soldier(field);
+  field.sim.world.add(aboard, Owner, { player: ENEMY });
+  reap(field.sim.world, ctxOf(field.sim), aboard, { sunkBy: SARACEN_SEAT });
+  expect(earned(field).spoils).toBe(60);
+});
+
+it('counts nothing while the market is not finished', () => {
+  const field = war();
+  const { world } = field.sim;
+  world.mut(field.bazaar, Building).built = ZERO;
+  strike(field, soldier(field));
+  field.sim.step();
+  world.mut(field.bazaar, Building).built = ONE;
+  expect(earned(field).spoils).toBe(0);
+  strike(field, soldier(field));
+  field.sim.step();
+  expect(earned(field).spoils).toBe(60);
+});
+
+it('saves with the markets of two players paid and no good set to trade', () => {
+  const field = war();
+  const { sim } = field;
+  sim.world.add(buildingAt(sim, BAZAAR, 8, 2), Owner, { player: ENEMY });
+  strike(field, soldier(field));
+  strike(field, settlerAt(sim, 20, 4, SOLDIER), SARACEN_SEAT, ENEMY);
+  sim.step();
+  expect([...sim.world.query(MarketTrade)]).toHaveLength(2);
+  expect(() => exportSaveGame(sim)).not.toThrow();
 });
 
 it('recovers the rate in quiet minutes', () => {

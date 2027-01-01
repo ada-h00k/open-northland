@@ -162,7 +162,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'A soldier or hero: {{market.spoilsSoldier}}. A grown settler: {{market.spoilsCivilian}}. A building: {{market.spoilsBuilding}}. Children, monsters, palisades and unfinished sites bring nothing.',
-            'All spoils lower the rate of the next ones. {{market.spoilsHalf}} soldiers killed at once halve it. After {{market.recovery}} of quiet about a third of that drop is left.',
+            'All spoils lower the rate of the next ones. {{market.spoilsHalf}} soldiers killed at once halve it. After {{market.recovery}} of quiet only about a third of them still counts, and then the rate returns to the full one.',
             'Several smaller attacks with pauses bring more than one huge battle.',
             'Spoils go only to a finished Bazaar, and what it has no room for is lost. Build it before the war and keep spending the trade value.',
           ],

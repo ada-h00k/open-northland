@@ -51,11 +51,11 @@ export type SpoilsKind = 'soldier' | 'civilian' | 'building';
  *  prices' own curve: a massacre pays little more than a raid, and a raid now and then pays best. */
 export function spoilsPct(spoils: MarketSpoils, glut: number): number {
   const depth = spoils.depth * GLUT_PER_UNIT;
-  return Math.floor((PERCENT * depth) / (depth + glut));
+  return Math.round((PERCENT * depth) / (depth + glut));
 }
 
 /** The trade value the next spoils of `kind` bring at a spoils `glut`. */
 export function spoilsValue(spoils: MarketSpoils, kind: SpoilsKind, glut: number): number {
   const depth = spoils.depth * GLUT_PER_UNIT;
-  return Math.floor((spoils[kind] * depth) / (depth + glut));
+  return Math.round((spoils[kind] * depth) / (depth + glut));
 }

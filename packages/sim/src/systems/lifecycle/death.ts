@@ -85,7 +85,7 @@ export function reap(
     if (world.has(e, SettlerNeeds)) mutNeeds(world, e, ctx.tick);
     const starved = cause === DEATH_CAUSE_STARVATION;
     recordPersonDeath(world, ctx, e, sinking === undefined ? { starved } : { starved, sinking });
-    payForKill(world, ctx, e);
+    payForKill(world, ctx, e, sinking?.sunkBy);
   }
   if (!animal && pos !== undefined && !hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.GHOST)) {
     layBonePile(world, ctx.tick, eventAt(pos.x, pos.y));
@@ -101,10 +101,10 @@ export function reap(
   scatterSpilledStock(world, ctx, loot);
 }
 
-/** The spoils of an enemy struck dead, for the market of the side that struck him. A hero counts as any
- *  soldier; a child and a monster bring none. */
-function payForKill(world: World, ctx: SystemContext, e: Entity): void {
-  const killer = world.tryGet(e, FatalBlow)?.player;
+/** The spoils of an enemy struck dead, or drowned with the ship `sunkBy` sank, for the market of the side that
+ *  did it. A hero counts as any soldier; a child and a monster bring none. */
+function payForKill(world: World, ctx: SystemContext, e: Entity, sunkBy: number | undefined): void {
+  const killer = world.tryGet(e, FatalBlow)?.player ?? sunkBy;
   if (killer === undefined || !struckEnemy(world, killer, ownerOf(world, e))) return;
   const kind = personKind(world, ctx, e);
   if (kind === 'monster' || isMinor(world, e) || world.tryGet(e, StashedPerson)?.age !== undefined) return;

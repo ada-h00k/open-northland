@@ -162,7 +162,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Ein Soldat oder Held: {{market.spoilsSoldier}}. Ein erwachsener Siedler: {{market.spoilsCivilian}}. Ein Gebäude: {{market.spoilsBuilding}}. Kinder, Monster, Palisaden und unfertige Baustellen bringen nichts.',
-            'Jede Beute senkt den Satz der nächsten. {{market.spoilsHalf}} Soldaten, die auf einmal fallen, halbieren ihn. Nach {{market.recovery}} Ruhe ist noch etwa ein Drittel dieser Senkung übrig.',
+            'Jede Beute senkt den Satz der nächsten. {{market.spoilsHalf}} Soldaten, die auf einmal fallen, halbieren ihn. Nach {{market.recovery}} Ruhe zählt nur noch etwa ein Drittel von ihnen, und danach steigt der Satz wieder auf den vollen.',
             'Mehrere kleinere Angriffe mit Pausen bringen mehr als eine riesige Schlacht.',
             'Beute bekommt nur ein fertiger Basar, und was nicht hineinpasst, geht verloren. Baue ihn vor dem Krieg und gib den Handelswert laufend aus.',
           ],

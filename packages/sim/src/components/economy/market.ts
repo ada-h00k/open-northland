@@ -31,7 +31,7 @@ export function writeMarketTrade(
   change: Partial<{ deals: readonly MarketDealEntry[]; value: number; spoils: number }>,
 ): void {
   if (world.has(house, MarketTrade)) Object.assign(world.mut(house, MarketTrade), change);
-  else world.add(house, MarketTrade, { deals: NO_DEALS, value: 0, spoils: 0, ...change });
+  else world.add(house, MarketTrade, { deals: [], value: 0, spoils: 0, ...change });
 }
 
 /** The goods `house` is set to trade, ascending; none for a house without orders. */

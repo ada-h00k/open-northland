@@ -8827,6 +8827,9 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   height: 22px;
   font-size: 13px;
 }
+.on-hud .on-market-spoils[hidden] {
+  display: none;
+}
 .on-hud .on-market-spoils small {
   margin-left: 8px;
   font-size: 11px;

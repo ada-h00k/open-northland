@@ -162,7 +162,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'Żołnierz lub bohater: {{market.spoilsSoldier}}. Dorosły osadnik: {{market.spoilsCivilian}}. Budynek: {{market.spoilsBuilding}}. Za dzieci, potwory, palisady i nieskończone budowy nie dostajesz nic.',
-            'Każdy łup obniża stawkę za następne. {{market.spoilsHalf}} żołnierzy zabitych naraz obniża ją o połowę. Po {{market.recovery}} spokoju zostaje około jednej trzeciej tej obniżki.',
+            'Każdy łup obniża stawkę za następne. {{market.spoilsHalf}} żołnierzy zabitych naraz obniża ją o połowę. Po {{market.recovery}} spokoju liczy się już tylko około jedna trzecia z nich, a potem stawka wraca do pełnej.',
             'Kilka mniejszych ataków z przerwami daje więcej niż jedna wielka bitwa.',
             'Łup trafia tylko do gotowego Bazaru, a co się w nim nie zmieści, przepada. Postaw go przed wojną i wydawaj wartość handlu na bieżąco.',
           ],

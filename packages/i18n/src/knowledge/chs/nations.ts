@@ -160,7 +160,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             '士兵或英雄：{{market.spoilsSoldier}}。成年居民：{{market.spoilsCivilian}}。建筑：{{market.spoilsBuilding}}。儿童、怪物、栅栏和未完工的建筑不带来任何东西。',
-            '每次战利品都会降低下一次的比率。一次击杀{{market.spoilsHalf}}名士兵会让它减半。平静{{market.recovery}}后，降低的部分约剩三分之一。',
+            '每次战利品都会降低下一次的比率。一次击杀{{market.spoilsHalf}}名士兵会让它减半。平静{{market.recovery}}后，只有约三分之一仍计算在内，之后比率恢复到最高。',
             '分几次进行较小的进攻，比一场大战得到的更多。',
             '只有建成的集市才能得到战利品，装不下的部分会丢失。在开战前建好集市，并及时花掉贸易价值。',
           ],
