@@ -41,6 +41,7 @@ function frameOf(over: Partial<WorldMarksFrame> = {}): WorldMarksFrame {
     renderTime: 0,
     ships: [],
     walkers: [],
+    glimpsed: new Set<number>(),
     roadAt: () => false,
     wetAt: () => 0,
     water: NO_WATER,

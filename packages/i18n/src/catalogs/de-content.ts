@@ -349,7 +349,7 @@ export const deContent = {
     'desert-cloak': {
       title: 'Wüstenumhang',
       summary:
-        'Vier deiner Soldaten stehen in Wüstenumhängen still: Nach 15 Sekunden verblassen sie für dich und verschwinden für den Feind, dessen Patrouille nur den Mann ohne Umhang angreift. Weiter unten verschwinden zwei Feinde in denselben Umhängen für dich, bis einer deiner Männer auf sie stößt und der Kampf beginnt.',
+        'Vier deiner Soldaten stehen in Wüstenumhängen still: Nach 15 Sekunden verblassen sie für dich und verschwinden für den Feind, dessen Patrouille nur den Mann ohne Umhang angreift. Weiter unten verschwinden zwei Feinde in denselben Umhängen für dich, bis einer deiner Männer auf sie stößt und der Kampf beginnt. Einer deiner Männer steht nah genug, dass du über ihnen ein schwaches Flimmern der Luft erkennst.',
       stages: {
         hide: 'Die Männer in den Umhängen verschwinden',
         approach: 'Den Feind direkt an sie heranschicken',

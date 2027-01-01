@@ -37,7 +37,7 @@ import {
 } from '../../hud/tool-panel/placement.js';
 import { createForeignFlags } from '../foreign-flags.js';
 import type { GameToolPanelHandle } from '../game-tool-panel.js';
-import { createHiddenPeople } from '../hidden-people.js';
+import { createGlimpsedPeople, createHiddenPeople } from '../hidden-people.js';
 import { createFellingPresenter } from '../map-objects/felling-presenter.js';
 import { placementCursor } from '../placement/cursor.js';
 import { isPlacing } from '../placement/held.js';
@@ -250,6 +250,7 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
   // hides from the viewer.
   const foreignFlags = createForeignFlags(loop.viewer, loop.sightSeats);
   const hiddenPeople = createHiddenPeople(loop.viewer);
+  const glimpsedPeople = createGlimpsedPeople(loop.viewer);
   // Every version only grows, so their sum moves when any does.
   const plantedBanners = memoBySnapshot(
     (snapshot: WorldSnapshot) =>
@@ -483,6 +484,7 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
       hiding = people;
       withhold();
     }
+    renderer.setGlimpsedRefs(glimpsedPeople(snap, people));
     // A script's earthquake shakes the drawn world alone; picking and the HUD keep the steady frame.
     presentation?.steerCamera(snap, renderAlpha, nowMs);
     const jitter = presentation?.jitter(nowMs) ?? null;

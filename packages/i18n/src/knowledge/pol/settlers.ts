@@ -906,6 +906,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             '[[good:desert_cloak|Płaszcz Pustyni]] zajmuje miejsce w torbie jak amulet. Kto stoi w nim przez {{cloak.seconds}} s bez marszu, pracy i walki, znika: wrogowie go nie widzą i nie atakują, dzikie zwierzęta też nie.',
             'Widzi go ten, kto stanie na sąsiednim hexie, a razem z nim cała jego strona. Gdy odejdzie, płaszcz znów ukrywa.',
+            'Uważny gracz i tak może go wypatrzyć: gdy ktoś z jego ludzi jest nie dalej niż {{cloak.glimpse}} hexów, powietrze w tym miejscu ledwo widocznie faluje. Żołnierze tego nie zauważają, a minimapa tego nie pokazuje.',
             'Krok, praca, zadany cios i każdy otrzymany cios zdradzają go od razu, a {{cloak.seconds}} s liczy się od nowa. Jedzenie i sen nie przeszkadzają.',
             'Swoi i sojusznicy widzą go zawsze, tylko bledszego.',
             'Pierwszy cios, strzał albo rzut z ukrycia zadaje ×{{cloak.ambushFactor}} obrażeń i nikogo nie ogłusza. Łuk trzeba napiąć jeszcze w ukryciu. Mieczem, włócznią, [[good:javelin|Oszczepem]] i [[good:throwing_axe|Toporkiem]] można uderzyć jeszcze do {{cloak.ambushSeconds}} s po wyjściu. Następny taki cios będzie dopiero po ponownym ukryciu. Krytyk z [[good:amulet_crithit|Amuletu Precyzji]] już go nie zwiększa.',

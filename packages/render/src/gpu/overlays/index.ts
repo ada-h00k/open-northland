@@ -39,6 +39,7 @@ export {
 } from './experience-star-layer.js';
 export { FogLayer, type FogWashMask } from './fog-layer.js';
 export { type GeometryDebugCell, type GeometryDebugItem, GeometryDebugLayer } from './geometry-debug.js';
+export { GlimpseLayer } from './glimpse-layer.js';
 export { GroupNumberLayer } from './group-number-layer.js';
 export { type LifeHeart, LifeHeartLayer } from './heart-layer.js';
 export { type HudFrame, HudLayer, type HudStyle } from './hud-layer.js';

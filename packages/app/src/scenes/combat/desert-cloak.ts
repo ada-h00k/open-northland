@@ -35,6 +35,8 @@ const FOES = [
   { x: 8, y: 49 },
   { x: 8, y: 51 },
 ] as const;
+/** The viewer's man who stands near enough to them to notice the light waver, and no nearer. */
+const LOOKOUT = { x: 12, y: 50 };
 const FINDERS = [
   { x: 30, y: 48 },
   { x: 30, y: 50 },
@@ -90,6 +92,7 @@ function build(sim: Simulation): void {
   const finders = FINDERS.map(({ x, y }) =>
     spawnSettlerAtNode(sim, ARMED.longSword, cellAnchorNode(x, y), HUMAN_PLAYER),
   );
+  standing(sim, LOOKOUT);
   const plain = standing(sim, PLAIN);
   for (const y of PATROL.rows) {
     const e = spawnSettlerAtNode(sim, ARMED.shortSword, cellAnchorNode(PATROL.fromX, y), ENEMY_PLAYER);

@@ -32,6 +32,7 @@ import {
   ExperienceStarLayer,
   type GeometryDebugItem,
   GeometryDebugLayer,
+  GlimpseLayer,
   GroupNumberLayer,
   type ImportMarkerGfx,
   ImportMarkerLayer,
@@ -114,6 +115,8 @@ export interface WorldMarksFrame {
   readonly ships: readonly ShipAfloat[];
   /** The drawn humans on the map ground, off the pool's culled draw list. */
   readonly walkers: readonly DrawnWalker[];
+  /** The hidden people the viewer may notice, whom the pool withholds. */
+  readonly glimpsed: ReadonlySet<number>;
   /** Whether a road runs over a node. */
   readonly roadAt: (hx: number, hy: number) => boolean;
   /** The rain wetness 0..1 the ground shows at a node. */
@@ -173,6 +176,7 @@ export class WorldMarks {
   private readonly lightning: LightningLayer;
   private equipmentEffects = true;
   private readonly windTrails: WindTrailLayer;
+  private readonly glimpses: GlimpseLayer;
   /** Prints in their own ground slot, dust in the depth-sorted sprite layer. */
   private readonly footfall: FootfallLayer;
   private readonly constructionSigns: ConstructionSignLayer;
@@ -219,6 +223,7 @@ export class WorldMarks {
     this.ice = new IceLayer(spriteLayer);
     this.lightning = new LightningLayer(spriteLayer, textures);
     this.windTrails = new WindTrailLayer(spriteLayer);
+    this.glimpses = new GlimpseLayer(spriteLayer, sheet);
     this.footfall = new FootfallLayer(spriteLayer, textures, sheet);
     this.badges = new BadgeLayer(spriteLayer, playerColourOf);
     this.constructionSigns = new ConstructionSignLayer(playerColourOf);
@@ -424,6 +429,7 @@ export class WorldMarks {
     if (this.equipmentEffects && detail.windTrails)
       this.windTrails.draw({ snapshot: frame.snapshot, walkers: frame.walkers, drawn, viewport, renderTime });
     else this.windTrails.clear();
+    this.glimpses.draw(frame);
     this.footfall.draw({
       snapshot: frame.snapshot,
       walkers: detail.footfalls ? frame.walkers : NO_WALKERS,
@@ -493,6 +499,7 @@ export class WorldMarks {
     this.ice.destroy();
     this.lightning.destroy();
     this.windTrails.destroy();
+    this.glimpses.destroy();
     this.footfall.destroy();
     this.constructionSigns.destroy();
     this.bubbles.destroy();

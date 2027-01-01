@@ -29,6 +29,10 @@ import { settlersByNode } from '../movement/settler-nodes.js';
 
 /** How near (map points) a person or an animal sees a hidden man all the same: the next node. */
 export const HIDDEN_SEEN_WITHIN_NODES = 1;
+/** How near (map points) a player's own people have to be for him to notice the light waver over a man hidden
+ *  from him. He alone sees it: no rule reads this, and his people do not. Our rule; farther than a hidden
+ *  swordsman springs from, so that a player who looks has a moment to answer. */
+export const HIDDEN_GLIMPSED_WITHIN_NODES = 10;
 
 /** The clips a man keeps still in: he stands, eats, drinks or sleeps, or cannot move. */
 const STILL_CLIPS: ReadonlySet<AtomicEffect['kind']> = new Set<AtomicEffect['kind']>([

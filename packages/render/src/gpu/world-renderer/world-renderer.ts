@@ -212,6 +212,7 @@ export class WorldRenderer {
   private hoverOutline = true;
   private groupNumbersShown = false;
   private withheldRefs: ReadonlySet<number> | undefined;
+  private glimpsedRefs: ReadonlySet<number> = new Set();
   private openDoors: ReadonlySet<number> | undefined;
 
   constructor(app: Application, opts?: WorldRendererOptions) {
@@ -715,6 +716,12 @@ export class WorldRenderer {
     this.withheldRefs = refs.size > 0 ? refs : undefined;
   }
 
+  /** The people hidden from the viewer ({@link setWithheldRefs}) whom his men stand near enough to notice: a
+   *  faint waver of the light shows where each stands. Pass a new set on every change. */
+  setGlimpsedRefs(refs: ReadonlySet<number>): void {
+    this.glimpsedRefs = refs;
+  }
+
   /** The buildings whose door stands open this frame. Pass a new set on every change. */
   setOpenDoors(buildings: ReadonlySet<number>): void {
     this.openDoors = buildings.size > 0 ? buildings : undefined;
@@ -892,6 +899,7 @@ export class WorldRenderer {
       fogExplored: this.fog.exploredGate,
       ships: this.pool.shipsAfloat(),
       walkers: this.pool.walkersDrawn(),
+      glimpsed: this.glimpsedRefs,
       roadAt: this.terrain.roadAt,
       wetAt: this.weatherGround.wetnessAt,
       water: this.terrain.waterField(),
