@@ -44,6 +44,8 @@ const HITPOINTS = 100_000;
 const SWORD_LEN = 12;
 /** The sword's clip strikes twice. */
 const SWORD_FRAMES = [4, 8] as const;
+/** A sword whose one blow comes down later than the while after hiding lasts. */
+const SLOW_SWORD = { length: 60, frames: [50] } as const;
 const BOW_LEN = 20;
 const BOW_FRAME = 12;
 const AT = { hx: 20, hy: 10 };
@@ -53,7 +55,7 @@ const JAVELIN_RANGE = 5;
 /** Long enough for three blows of any weapon here to come down. */
 const WATCH_TICKS = 120;
 
-function content(): ContentSet {
+function content(sword: { length: number; frames: readonly number[] }): ContentSet {
   const misc = (typeId: number, id: string, equip: object) => ({
     typeId,
     id,
@@ -121,7 +123,7 @@ function content(): ContentSet {
         { typeId: FRANK, id: 'frank', kind: 'civilization', atomicBindings: [] },
       ],
       atomicAnimations: [
-        clip('sword_attack', SWORD_LEN, SWORD_FRAMES),
+        clip('sword_attack', sword.length, sword.frames),
         clip('bow_attack', BOW_LEN, [BOW_FRAME]),
       ],
     }),
@@ -139,8 +141,12 @@ function manAt(sim: Simulation, hx: number, tribe: number, jobType: number): Ent
 }
 
 /** A man of `jobType` who has hidden in his cloak, with the goods of `carried` beside it. */
-function ambusher(jobType: number, carried: readonly number[] = []) {
-  const sim = new Simulation({ seed: 1, content: content(), map: grassNodeMap(64, 32) });
+function ambusher(
+  jobType: number,
+  carried: readonly number[] = [],
+  sword: Parameters<typeof content>[0] = { length: SWORD_LEN, frames: SWORD_FRAMES },
+) {
+  const sim = new Simulation({ seed: 1, content: content(sword), map: grassNodeMap(64, 32) });
   const man = manAt(sim, AT.hx, VIKING, jobType);
   sim.world.add(man, Owner, { player: OWN });
   sim.world.add(man, Stance, { mode: MILITARY_MODE.IGNORE, anchorCell: null });
@@ -244,6 +250,15 @@ describe('the first blow out of hiding', () => {
     };
     expect(firstBlowAfter(TICKS_PER_SECOND)).toBe(true);
     expect(firstBlowAfter(MELEE_SECONDS * TICKS_PER_SECOND)).toBe(false);
+  });
+
+  it('is raised by when its swing begins, however long that takes to come down', () => {
+    expect(SLOW_SWORD.frames[0]).toBeGreaterThan(MELEE_SECONDS * TICKS_PER_SECOND);
+    const { sim, man } = ambusher(SWORDSMAN, [], SLOW_SWORD);
+    stepOut(sim, man);
+    const mark = markAt(sim, 0);
+    attack(sim, man, mark);
+    expect(blowsOn(sim, mark).raised[0]).toBe(true);
   });
 
   it('is not raised a second time by the critical hit of the amulet, which still stuns', () => {
