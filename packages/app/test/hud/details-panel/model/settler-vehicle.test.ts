@@ -60,6 +60,7 @@ it('offers a trader a vehicle until he is posted at a market', () => {
     buyCeilingPct: 250,
     recoverySeconds: 600,
     talkValue: 10,
+    dealSeconds: 2,
     goods: [{ goodType: 1, value: 20, depth: 60, sellable: true }],
   };
   const ctx = { ...base, buildings: [{ ...house, market }] };

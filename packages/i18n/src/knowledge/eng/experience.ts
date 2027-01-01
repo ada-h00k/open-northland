@@ -42,7 +42,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['[[job:carrier|Carrier]]', '{{haul.pair}} pieces at once on every trip'],
               [
                 '[[job:trader|Merchant]]',
-                '{{haul.pair}} pieces at once between his cart and your building, and {{haul.pair}} deals in every talk at a Bazaar',
+                '{{haul.pair}} pieces at once between his cart and your building, and always {{haul.pair}} deals at once at a Bazaar',
               ],
               ['[[job:scout|Scout]]', 'Sees {{vision.scoutFull}} hexes instead of {{vision.scout}}'],
               [

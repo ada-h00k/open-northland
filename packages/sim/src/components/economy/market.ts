@@ -1,3 +1,4 @@
+import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../core/loop.js';
 import { defineComponent, type Entity, type World } from '../../ecs/world.js';
 
 /** What a market's merchants do with a good they trade: sell the owner's units or buy new ones. */
@@ -18,8 +19,6 @@ export const MarketTrade = defineComponent<{
   deals: readonly MarketDealEntry[];
   /** Points earned by sales, talks and spoils and not yet spent on purchases. */
   value: number;
-  /** Points of the owner's spoils of war the house ever took in, spent or not. */
-  spoils: number;
 }>('MarketTrade', 'economy');
 
 const NO_DEALS: readonly MarketDealEntry[] = [];
@@ -28,10 +27,10 @@ const NO_DEALS: readonly MarketDealEntry[] = [];
 export function writeMarketTrade(
   world: World,
   house: Entity,
-  change: Partial<{ deals: readonly MarketDealEntry[]; value: number; spoils: number }>,
+  change: Partial<{ deals: readonly MarketDealEntry[]; value: number }>,
 ): void {
   if (world.has(house, MarketTrade)) Object.assign(world.mut(house, MarketTrade), change);
-  else world.add(house, MarketTrade, { deals: [], value: 0, spoils: 0, ...change });
+  else world.add(house, MarketTrade, { deals: [], value: 0, ...change });
 }
 
 /** The goods `house` is set to trade, ascending; none for a house without orders. */
@@ -107,4 +106,51 @@ export function addSpoilsGlut(world: World, player: number, glut: number): void 
 export function dropRestedGluts(world: World, carrier: Entity): void {
   const { gluts, spoils } = world.get(carrier, MarketGluts);
   if (gluts.size === 0 && spoils === 0) world.destroy(carrier);
+}
+
+/** The spoils taken in within one slot of time that began at tick `from`. */
+export interface SpoilsSlot {
+  readonly from: number;
+  readonly value: number;
+}
+
+/** The time the last minute's spoils are told by, five seconds, so a battle keeps a dozen figures. */
+const SPOILS_SLOT_TICKS = 5 * TICKS_PER_SECOND;
+
+/**
+ * What one player's markets took in by war, for the player to read: no rule reads it. One carrier entity per
+ * player, created with the first spoils and kept for the whole game, whatever becomes of the market.
+ */
+export const WarSpoils = defineComponent<{
+  /** The player slot that earned them (`[0, MAX_PLAYERS)`). */
+  player: number;
+  /** Trade value of the whole game, spent or not. */
+  total: number;
+  /** That of the minute before the last spoils, oldest first; replaced as a whole. */
+  recent: readonly SpoilsSlot[];
+}>('WarSpoils', 'players');
+
+const withinMinute = (slot: SpoilsSlot, tick: number): boolean => tick - slot.from < TICKS_PER_MINUTE;
+
+export function recordSpoils(world: World, player: number, tick: number, value: number): void {
+  let carrier: Entity | undefined;
+  for (const e of world.query(WarSpoils)) if (world.get(e, WarSpoils).player === player) carrier = e;
+  if (carrier === undefined) {
+    carrier = world.create();
+    world.add(carrier, WarSpoils, { player, total: 0, recent: [] });
+  }
+  const spoils = world.mut(carrier, WarSpoils);
+  spoils.total += value;
+  const from = tick - (tick % SPOILS_SLOT_TICKS);
+  const slots = spoils.recent.filter((slot) => withinMinute(slot, tick));
+  const last = slots.at(-1);
+  spoils.recent =
+    last?.from === from
+      ? [...slots.slice(0, -1), { from, value: last.value + value }]
+      : [...slots, { from, value }];
+}
+
+/** The trade value in `slots` taken in the minute before `tick`. */
+export function spoilsOfLastMinute(slots: readonly SpoilsSlot[], tick: number): number {
+  return slots.reduce((sum, slot) => (withinMinute(slot, tick) ? sum + slot.value : sum), 0);
 }

@@ -5,7 +5,9 @@ import {
   marketGlutsView,
   marketTradeView,
   systems,
+  type WarSpoilsView,
   type WorldSnapshot,
+  warSpoilsView,
 } from '@open-northland/sim';
 import {
   liveAmounts,
@@ -44,7 +46,9 @@ export interface MarketRow {
 
 /** What the owner's war brought a market, and what it pays for the next enemy of each kind. */
 export interface MarketSpoilsModel {
-  readonly earned: number;
+  readonly lastMinute: number;
+  /** Over the whole game. */
+  readonly total: number;
   /** The rate now over the full one, in whole percent. */
   readonly pct: number;
   readonly next: Readonly<Record<systems.SpoilsKind, number>>;
@@ -65,7 +69,7 @@ export interface MarketModel {
   readonly control: SeatControl;
 }
 
-/** Whether a merchant of `house` is with a customer, or talks a deal over alone. */
+/** Whether a merchant of `house` is with a customer, or works inside over a deal. */
 export function dealUnderway(snapshot: WorldSnapshot, house: number): boolean {
   return staffOf(snapshot, house).some((worker) => {
     const chat = worker.components.Chat as { kind: components.ChatKind; seeker?: unknown } | undefined;
@@ -75,10 +79,10 @@ export function dealUnderway(snapshot: WorldSnapshot, house: number): boolean {
   });
 }
 
-function spoilsModel(spoils: MarketSpoils, earned: number, glut: number): MarketSpoilsModel {
+function spoilsModel(spoils: MarketSpoils, earned: WarSpoilsView, glut: number): MarketSpoilsModel {
   const next = (kind: systems.SpoilsKind): number => systems.spoilsValue(spoils, kind, glut);
   return {
-    earned,
+    ...earned,
     pct: systems.spoilsPct(spoils, glut),
     next: { soldier: next('soldier'), civilian: next('civilian'), building: next('building') },
   };
@@ -95,7 +99,7 @@ export function marketModel(
   const { market } = def;
   const player = ownerPlayerOf(ent);
   if (market === undefined || player === undefined) return null;
-  const { value, spoils: earned, deals } = marketTradeView(ent);
+  const { value, deals } = marketTradeView(ent);
   const gluts = marketGlutsView(snapshot, player);
   const amounts = liveAmounts(ent.components.Stockpile);
   const rowOf = (good: MarketGood): MarketRow => {
@@ -129,7 +133,10 @@ export function marketModel(
     building: ent.id,
     value,
     purse: systems.marketPurse(market, hudPeopleOf(snapshot, player).population),
-    spoils: market.spoils === undefined ? null : spoilsModel(market.spoils, earned, gluts.spoils),
+    spoils:
+      market.spoils === undefined
+        ? null
+        : spoilsModel(market.spoils, warSpoilsView(snapshot, player), gluts.spoils),
     sellFloorPct: market.sellFloorPct,
     buyCeilingPct: market.buyCeilingPct,
     rows: market.goods.map(rowOf),

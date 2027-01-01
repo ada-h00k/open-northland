@@ -138,9 +138,9 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             'In the Bazaar’s panel you set goods to Sell or Buy.',
-            '[[job:trader|Merchants]] stroll along the stalls, and people from around come to talk to them. In each talk the Merchants sell one piece off the shelf, and what they earn goes into the trade value.',
-            'The talk itself earns {{market.talk}} trade value, even when no good is set to sell or buy.',
-            'With the trade value the Merchants buy the chosen goods by themselves. A [[job:carrier|Carrier]] brings and takes the goods, and the Merchants help when there is nothing left to sell.',
+            '[[job:trader|Merchants]] stroll along the stalls, and people from around come to talk to them. A talk earns {{market.talk}} trade value, even when no good is set to sell or buy.',
+            'After the talk the Merchant goes inside and works on a deal for {{market.dealTime}}: he sells one piece off the shelf and buys one piece of a chosen good if the trade value is enough. When nobody comes for long, he does it without a talk, but less often.',
+            'A [[job:carrier|Carrier]] brings and takes the goods, and the Merchants help when there is nothing left to sell.',
           ],
         },
         {
@@ -173,7 +173,7 @@ export const NATIONS: ArticleGroup = {
             'Sell several goods at once. Each one’s price falls on its own.',
             'Build the Bazaar in a busy place, close to a store. With nobody nearby a Merchant sells alone, but much more slowly and with nothing earned for the talk.',
             'Leave Crockery, Furniture, Shoes and Parchment to experienced craftsmen: they make more pieces to sell from the same materials.',
-            'Keep the same Merchants at the Bazaar. An experienced one closes {{haul.pair}} deals in one talk, at 50% experience in every other talk.',
+            'Keep the same Merchants at the Bazaar. An experienced one closes {{haul.pair}} deals at once, at 50% experience every other time.',
           ],
         },
         { h: 'Building and work' },

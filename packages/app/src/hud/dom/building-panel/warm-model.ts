@@ -144,7 +144,7 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
       building: -1,
       value: 100,
       purse: 500,
-      spoils: { earned: 100, pct: 50, next: { soldier: 30, civilian: 15, building: 90 } },
+      spoils: { lastMinute: 50, total: 100, pct: 50, next: { soldier: 30, civilian: 15, building: 90 } },
       sellFloorPct: 40,
       buyCeilingPct: 250,
       rows: [0, 1].map((goodType) => ({

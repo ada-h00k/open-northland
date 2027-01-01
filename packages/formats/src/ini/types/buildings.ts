@@ -86,7 +86,7 @@ function sandstormOf(sec: RuleSection, src: SourceRef): SandstormPower | undefin
 }
 
 /** Fields of a `logicmarket`, a `logicmarketgood` and a `logicmarketspoils` line, all the pack's own keys. */
-const MARKET_FIELDS = 7;
+const MARKET_FIELDS = 8;
 const MARKET_GOOD_FIELDS = 4;
 const MARKET_SPOILS_FIELDS = 4;
 
@@ -100,11 +100,20 @@ function marketSpoilsOf(sec: RuleSection, src: SourceRef): MarketSpoils | undefi
 }
 
 /** `logicmarket <purse> <pursePerPerson> <buyPct> <sellFloorPct> <buyCeilingPct> <recoverySeconds>
- *  <talkValue>` with one `logicmarketgood <good> <value> <depth> <sellable 0|1>` a traded good and at most one
+ *  <talkValue> <dealSeconds>` with one `logicmarketgood <good> <value> <depth> <sellable 0|1>` a traded good and at most one
  *  {@link marketSpoilsOf} line; undefined for a house with no market. */
 function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
-  const [purse, pursePerPerson, buyPct, sellFloorPct, buyCeilingPct, recoverySeconds, talkValue, ...rest] =
-    getIntValues(sec, 'logicmarket');
+  const [
+    purse,
+    pursePerPerson,
+    buyPct,
+    sellFloorPct,
+    buyCeilingPct,
+    recoverySeconds,
+    talkValue,
+    dealSeconds,
+    ...rest
+  ] = getIntValues(sec, 'logicmarket');
   const goods = findProps(sec, 'logicmarketgood').map((prop) => {
     const [goodType, value, depth, sellable] = prop.values.map((field) => Number.parseInt(field, 10));
     if (
@@ -129,6 +138,7 @@ function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
     buyCeilingPct === undefined ||
     recoverySeconds === undefined ||
     talkValue === undefined ||
+    dealSeconds === undefined ||
     rest.length > 0
   )
     throw new Error(`ini: \`logicmarket\` needs ${MARKET_FIELDS} numbers in ${src.file}`);
@@ -140,6 +150,7 @@ function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
     buyCeilingPct,
     recoverySeconds,
     talkValue,
+    dealSeconds,
     ...(spoils === undefined ? {} : { spoils }),
     goods,
   };

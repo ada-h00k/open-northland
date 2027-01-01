@@ -138,9 +138,9 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             'W panelu Bazaru wybierasz przy towarach Sprzedaż albo Kupno.',
-            '[[job:trader|Kupcy]] krążą wzdłuż straganów, a ludzie z okolicy sami przychodzą z nimi porozmawiać. W każdej rozmowie Kupcy sprzedają jedną sztukę towaru z półki, a zarobek trafia do wartości handlu.',
-            'Sama rozmowa daje {{market.talk}} wartości handlu, także wtedy, gdy żaden towar nie jest wybrany do sprzedaży ani kupna.',
-            'Za wartość handlu Kupcy sami kupują wybrane towary. Towar przywozi i wywozi [[job:carrier|Tragarz]], a Kupcy pomagają mu, gdy brakuje towaru do sprzedania.',
+            '[[job:trader|Kupcy]] krążą wzdłuż straganów, a ludzie z okolicy sami przychodzą z nimi porozmawiać. Rozmowa daje {{market.talk}} wartości handlu, także wtedy, gdy żaden towar nie jest wybrany do sprzedaży ani kupna.',
+            'Po rozmowie Kupiec wchodzi do budynku i przez {{market.dealTime}} załatwia transakcję: sprzedaje jedną sztukę z półki i kupuje jedną sztukę wybranego towaru, jeśli wystarczy wartości handlu. Gdy długo nikt nie przychodzi, robi to bez rozmowy, ale rzadziej.',
+            'Towar przywozi i wywozi [[job:carrier|Tragarz]], a Kupcy pomagają mu, gdy brakuje towaru do sprzedania.',
           ],
         },
         {
@@ -173,7 +173,7 @@ export const NATIONS: ArticleGroup = {
             'Sprzedawaj kilka towarów naraz. Cena każdego spada osobno.',
             'Postaw Bazar w ruchliwym miejscu, blisko magazynu. Gdy nikogo nie ma w pobliżu, Kupiec sprzedaje sam, ale dużo wolniej i bez punktów za rozmowę.',
             'Naczynia, Meble, Buty i Pergamin zostaw doświadczonym rzemieślnikom: z tych samych surowców robią więcej sztuk na sprzedaż.',
-            'Trzymaj na Bazarze stałych Kupców. Doświadczony zawiera {{haul.pair}} transakcje w jednej rozmowie, przy 50% doświadczenia w co drugiej.',
+            'Trzymaj na Bazarze stałych Kupców. Doświadczony załatwia {{haul.pair}} transakcje naraz, przy 50% doświadczenia za co drugim razem.',
           ],
         },
         { h: 'Budowa i praca' },

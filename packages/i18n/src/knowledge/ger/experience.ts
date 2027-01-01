@@ -45,7 +45,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['[[job:carrier|Träger]]', '{{haul.pair}} Stück auf einmal bei jedem Gang'],
               [
                 '[[job:trader|Händler]]',
-                '{{haul.pair}} Stück auf einmal zwischen Karren und deinem Gebäude, im Basar {{haul.pair}} Geschäfte in jedem Gespräch',
+                '{{haul.pair}} Stück auf einmal zwischen Karren und deinem Gebäude, im Basar immer {{haul.pair}} Geschäfte auf einmal',
               ],
               [
                 '[[job:scout|Kundschafter]]',

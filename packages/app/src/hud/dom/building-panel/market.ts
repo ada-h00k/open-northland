@@ -1,4 +1,4 @@
-import { formatMessage, messages } from '@open-northland/i18n';
+import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import {
   button,
   element,
@@ -52,11 +52,26 @@ interface MarketLine {
 
 const FULL_RATE_PCT = 100;
 
-/** What war brought the market since it stands, with the rate of the next spoils while it is down. */
+/** What war brought the player's markets in the last minute and over the whole game, with the rate of the next
+ *  spoils while it is down. */
 function createSpoilsLine(): { element: HTMLElement; update(spoils: MarketSpoilsModel | null): void } {
-  const line = element('div', 'on-market-spoils', '<span></span><small></small><b></b>');
-  const [label, rate, earned] = line.children;
-  if (label === undefined || !(rate instanceof HTMLElement) || earned === undefined)
+  const line = element(
+    'div',
+    'on-market-spoils',
+    '<span></span><small></small><b><span></span><small></small></b><b><span></span><small></small></b>',
+  );
+  const [label, rate, lastMinute, total] = line.children;
+  const [minuteFigure, minuteUnit] = lastMinute?.children ?? [];
+  const [totalFigure, totalUnit] = total?.children ?? [];
+  if (
+    label === undefined ||
+    !(rate instanceof HTMLElement) ||
+    lastMinute === undefined ||
+    minuteFigure === undefined ||
+    minuteUnit === undefined ||
+    totalFigure === undefined ||
+    totalUnit === undefined
+  )
     throw new Error('building panel: spoils of war');
   return {
     element: line,
@@ -67,7 +82,11 @@ function createSpoilsLine(): { element: HTMLElement; update(spoils: MarketSpoils
       write(label, copy.marketSpoils);
       setHidden(rate, spoils.pct >= FULL_RATE_PCT);
       write(rate, formatMessage(copy.marketSpoilsRate, { pct: spoils.pct }));
-      write(earned, spoils.earned > 0 ? `+${spoils.earned}` : '0');
+      write(minuteFigure, formatNumber(spoils.lastMinute, 0, 0, true, 'exceptZero'));
+      write(minuteUnit, copy.marketSpoilsMinute);
+      setClass(lastMinute, 'on-gain', spoils.lastMinute > 0);
+      write(totalFigure, formatNumber(spoils.total));
+      write(totalUnit, copy.marketSpoilsGame);
       setTip(line, formatMessage(copy.marketSpoilsTooltip, { ...spoils.next }));
     },
   };

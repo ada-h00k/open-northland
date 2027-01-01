@@ -38,7 +38,7 @@ const BOUGHT = ['iron'] as const;
 /** About three minutes: the raid and the quiet after it. */
 const RUN_TICKS = 2200;
 
-const { Building, Health, MarketTrade, Owner } = components;
+const { Health, Owner, WarSpoils } = components;
 
 function build(sim: Simulation): void {
   const type = marketTypeOf(sim);
@@ -75,14 +75,8 @@ function build(sim: Simulation): void {
 const enemiesLeft = (sim: Simulation): number =>
   [...sim.world.query(Health, Owner)].filter((e) => sim.world.get(e, Owner).player === ENEMY_PLAYER).length;
 
-/** What the raid brought the bazaar; undefined without one. */
-function spoilsOf(sim: Simulation): number | undefined {
-  const type = marketTypeOf(sim);
-  for (const e of sim.world.query(Building))
-    if (sim.world.get(e, Building).buildingType === type)
-      return sim.world.tryGet(e, MarketTrade)?.spoils ?? 0;
-  return undefined;
-}
+const hasSpoils = (sim: Simulation): boolean =>
+  [...sim.world.query(WarSpoils)].some((e) => sim.world.get(e, WarSpoils).total > 0);
 
 export const bazaarSpoilsScene: SceneDefinition = {
   id: 'bazaar-spoils',
@@ -98,7 +92,7 @@ export const bazaarSpoilsScene: SceneDefinition = {
     { label: 'the camp is wiped out', predicate: (sim) => enemiesLeft(sim) === 0 },
     {
       label: 'a bazaar, where the content has one, has earned by the raid',
-      predicate: (sim) => spoilsOf(sim) !== 0,
+      predicate: (sim) => marketTypeOf(sim) === undefined || hasSpoils(sim),
     },
   ],
 };

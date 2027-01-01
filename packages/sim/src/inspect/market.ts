@@ -1,16 +1,15 @@
-import type { MarketDeal } from '../components/economy/market.js';
+import { type MarketDeal, type SpoilsSlot, spoilsOfLastMinute } from '../components/economy/market.js';
 import { isPlainRecord } from '../core/plain-value.js';
 import type { EntitySnapshot, WorldSnapshot } from './snapshot.js';
 import { entitiesWith } from './snapshot-indexes.js';
 
-/** A market house's orders, the trade value it holds and what its owner's spoils ever brought it. */
+/** A market house's orders and the trade value it holds. */
 export interface MarketTradeView {
   readonly value: number;
-  readonly spoils: number;
   readonly deals: ReadonlyMap<number, MarketDeal>;
 }
 
-const NO_TRADE: MarketTradeView = { value: 0, spoils: 0, deals: new Map() };
+const NO_TRADE: MarketTradeView = { value: 0, deals: new Map() };
 const NO_GLUTS: MarketGlutsView = { goods: new Map(), spoils: 0 };
 
 /** Decode a house's `MarketTrade`; one without orders yet holds nothing and trades nothing. */
@@ -24,7 +23,6 @@ export function marketTradeView(house: EntitySnapshot): MarketTradeView {
   }
   return {
     value: typeof raw.value === 'number' ? raw.value : 0,
-    spoils: typeof raw.spoils === 'number' ? raw.spoils : 0,
     deals,
   };
 }
@@ -50,4 +48,28 @@ export function marketGlutsView(snapshot: WorldSnapshot, player: number): Market
     return { goods, spoils: typeof raw.spoils === 'number' ? raw.spoils : 0 };
   }
   return NO_GLUTS;
+}
+
+/** The trade value war brought a player's markets, over the whole game and in the minute before the snapshot. */
+export interface WarSpoilsView {
+  readonly total: number;
+  readonly lastMinute: number;
+}
+
+const isSpoilsSlot = (raw: unknown): raw is SpoilsSlot =>
+  isPlainRecord(raw) && typeof raw.from === 'number' && typeof raw.value === 'number';
+
+/** `player`'s {@link WarSpoilsView}, nothing for one who took no spoils yet. */
+export function warSpoilsView(snapshot: WorldSnapshot, player: number | undefined): WarSpoilsView {
+  for (const e of entitiesWith(snapshot, 'WarSpoils')) {
+    const raw = e.components.WarSpoils;
+    if (!isPlainRecord(raw) || raw.player !== player) continue;
+    return {
+      total: typeof raw.total === 'number' ? raw.total : 0,
+      lastMinute: Array.isArray(raw.recent)
+        ? spoilsOfLastMinute(raw.recent.filter(isSpoilsSlot), snapshot.tick)
+        : 0,
+    };
+  }
+  return { total: 0, lastMinute: 0 };
 }

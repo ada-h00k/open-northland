@@ -20,7 +20,7 @@ const merchant = (components: Record<string, unknown>) =>
     },
   ]);
 
-it('sees a market trading while a merchant talks a deal over, with a customer or alone', () => {
+it('sees a market trading while a merchant is with a customer or at a deal inside', () => {
   const customer = { partner: 3, talking: true, speaks: true };
   expect(dealUnderway(merchant({}), BAZAAR)).toBe(false);
   expect(dealUnderway(merchant({ Chat: { ...customer, seeker: true, kind: 'pastime' } }), BAZAAR)).toBe(

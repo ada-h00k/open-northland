@@ -42,7 +42,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['[[job:carrier|Tragarz]]', '{{haul.pair}} sztuki naraz w każdym kursie'],
               [
                 '[[job:trader|Kupiec]]',
-                '{{haul.pair}} sztuki naraz między wozem a twoim budynkiem, a na Bazarze {{haul.pair}} transakcje w każdej rozmowie',
+                '{{haul.pair}} sztuki naraz między wozem a twoim budynkiem, a na Bazarze zawsze {{haul.pair}} transakcje naraz',
               ],
               ['[[job:scout|Zwiadowca]]', 'Widzi na {{vision.scoutFull}} hexy zamiast {{vision.scout}}'],
               [

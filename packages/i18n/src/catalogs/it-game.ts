@@ -1480,10 +1480,12 @@ export const itGame = {
       marketValue: 'Valore di scambio',
       marketValueTooltip:
         'Guadagno delle vendite, delle chiacchierate dei mercanti e del bottino. I mercanti lo spendono per comprare merci. Il bazar ora ne contiene al massimo {purse}, di più in un insediamento più grande.',
-      marketSpoils: 'Bottino di guerra',
+      marketSpoils: 'Bottino',
       marketSpoilsRate: 'resa {pct}%',
+      marketSpoilsMinute: '/min',
+      marketSpoilsGame: '/partita',
       marketSpoilsTooltip:
-        'Per i nemici uccisi e gli edifici distrutti da quando esiste il bazar.\nOra: soldato {soldier}, colono {civilian}, edificio {building}.\nOgni bottino abbassa la resa del successivo. Nei periodi di calma torna al 100%.',
+        'Valore di scambio per i nemici uccisi e gli edifici distrutti: nell’ultimo minuto e in tutta la partita. Contano solo finché c’è un bazar finito.\nOra: soldato {soldier}, colono {civilian}, edificio {building}.\nOgni bottino abbassa la resa del successivo. Nei periodi di calma torna al 100%.',
       marketGood: 'Merce',
       marketStock: 'Scorta',
       marketSell: 'Vendita',
@@ -2529,7 +2531,7 @@ export const itGame = {
       harvests: 'Raccoglie il {pct}% più in fretta',
       kill: 'Il {pct}% di carne e pelle in più da ogni animale',
       pairs: 'Due pezzi alla volta nel {pct}% dei viaggi',
-      deals: 'Due affari alla volta nel {pct}% delle conversazioni al Bazar',
+      deals: 'Due affari alla volta al Bazar nel {pct}% dei casi',
       sight: 'Vede a {hexes} esagoni (un novizio: {novice})',
       blessing: 'Benedice per {radius} esagoni intorno (un novizio: {novice})',
       healing: 'Cura {health} Salute al secondo (un novizio: {novice})',

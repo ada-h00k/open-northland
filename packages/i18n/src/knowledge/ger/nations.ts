@@ -138,9 +138,9 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             'Im Fenster des Basars wählst du für die Waren Verkauf oder Kauf.',
-            '[[job:trader|Händler]] schlendern an den Ständen entlang, und Leute aus der Umgebung kommen von selbst zum Reden. In jedem Gespräch verkaufen die Händler ein Stück aus dem Regal, und der Erlös kommt zum Handelswert.',
-            'Das Gespräch selbst bringt {{market.talk}} Handelswert, auch wenn keine Ware zum Verkauf oder Kauf gewählt ist.',
-            'Mit dem Handelswert kaufen die Händler von selbst die gewählten Waren. Ein [[job:carrier|Träger]] bringt und holt die Waren, und die Händler helfen, wenn nichts mehr zum Verkaufen da ist.',
+            '[[job:trader|Händler]] schlendern an den Ständen entlang, und Leute aus der Umgebung kommen von selbst zum Reden. Ein Gespräch bringt {{market.talk}} Handelswert, auch wenn keine Ware zum Verkauf oder Kauf gewählt ist.',
+            'Nach dem Gespräch geht der Händler hinein und wickelt in {{market.dealTime}} ein Geschäft ab: Er verkauft ein Stück aus dem Regal und kauft ein Stück einer gewählten Ware, wenn der Handelswert reicht. Kommt lange niemand, tut er das ohne Gespräch, aber seltener.',
+            'Ein [[job:carrier|Träger]] bringt und holt die Waren, und die Händler helfen, wenn nichts mehr zum Verkaufen da ist.',
           ],
         },
         {
@@ -173,7 +173,7 @@ export const NATIONS: ArticleGroup = {
             'Verkaufe mehrere Waren zugleich. Der Preis jeder Ware sinkt für sich.',
             'Baue den Basar an einem belebten Ort nahe einem Lager. Ist niemand in der Nähe, verkauft ein Händler allein, aber viel langsamer und ohne Punkte für das Gespräch.',
             'Überlass Geschirr, Möbel, Schuhe und Pergament erfahrenen Handwerkern: Sie machen aus denselben Rohstoffen mehr Stücke zum Verkaufen.',
-            'Behalte im Basar dieselben Händler. Ein erfahrener schließt {{haul.pair}} Geschäfte in einem Gespräch ab, bei 50% Erfahrung in jedem zweiten.',
+            'Behalte im Basar dieselben Händler. Ein erfahrener schließt {{haul.pair}} Geschäfte auf einmal ab, bei 50% Erfahrung jedes zweite Mal.',
           ],
         },
         { h: 'Bau und Arbeit' },

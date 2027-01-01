@@ -96,6 +96,8 @@ export const Market = z.strictObject({
   recoverySeconds: z.number().int().positive(),
   /** Trade value every talk with a settler earns the house, whether it sells a unit or not. */
   talkValue: z.number().int().nonnegative(),
+  /** Seconds a merchant works inside the house over each deal, a unit sold and a unit bought. */
+  dealSeconds: z.number().int().positive(),
   /** Absent for a market no war pays. */
   spoils: MarketSpoils.optional(),
   goods: z.array(MarketGood).min(1),

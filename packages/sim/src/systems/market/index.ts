@@ -1,9 +1,10 @@
 export {
+  earnByTalk,
   fullPurchaseShelves,
   type MarketTalk,
   marketPurseFull,
   openMarketTalk,
-  strikeMarketDeal,
+  strikeMarketDeals,
 } from './deals.js';
 export { setMarketDeal } from './orders.js';
 export {

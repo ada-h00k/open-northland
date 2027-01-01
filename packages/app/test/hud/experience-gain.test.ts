@@ -58,6 +58,7 @@ describe('what a trade’s experience gives', () => {
       buyCeilingPct: 100,
       recoverySeconds: 1,
       talkValue: 5,
+      dealSeconds: 2,
       goods: [],
     };
     const technology = { houses: [{ house: BAZAAR, jobs: [], goods: [], works: [] }] };

@@ -11,9 +11,9 @@ import {
   UnderConstruction,
 } from '../../../src/components/index.js';
 import { ONE, ZERO } from '../../../src/core/fixed.js';
-import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
+import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../../src/core/loop.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { exportSaveGame, Simulation } from '../../../src/index.js';
+import { exportSaveGame, Simulation, warSpoilsView } from '../../../src/index.js';
 import { reap } from '../../../src/systems/lifecycle/death.js';
 import { purseRoom } from '../../../src/systems/market/index.js';
 import { armedContent } from '../../fixtures/content/armed.js';
@@ -44,6 +44,7 @@ const MARKET = {
   buyCeilingPct: 200,
   recoverySeconds: 600,
   talkValue: 5,
+  dealSeconds: 2,
   spoils: { soldier: 60, civilian: 30, building: 180, depth: 600 },
   goods: [{ goodType: WOOD, value: 20, depth: 10, sellable: true }],
 };
@@ -93,8 +94,8 @@ function strike(
 const soldier = ({ sim }: War): Entity => settlerAt(sim, 12, 2, SOLDIER);
 const settler = ({ sim }: War): Entity => settlerAt(sim, 14, 2, WOODCUTTER);
 const earned = ({ sim, bazaar }: War) => {
-  const trade = sim.world.tryGet(bazaar, MarketTrade);
-  return { value: trade?.value ?? 0, spoils: trade?.spoils ?? 0 };
+  const { total: spoils } = warSpoilsView(sim.snapshot(), SARACEN_SEAT);
+  return { value: sim.world.tryGet(bazaar, MarketTrade)?.value ?? 0, spoils };
 };
 
 it('pays for an enemy soldier, settler and house, each at the rate the spoils before it leave', () => {
@@ -160,6 +161,26 @@ it('saves with the markets of two players paid and no good set to trade', () => 
   expect(() => exportSaveGame(sim)).not.toThrow();
 });
 
+it('tells the spoils of the last minute from those of the whole game, which outlast the market', () => {
+  const field = war();
+  const { sim, bazaar } = field;
+  const spoils = () => warSpoilsView(sim.snapshot(), SARACEN_SEAT);
+  strike(field, soldier(field));
+  sim.step();
+  expect(spoils()).toEqual({ total: 60, lastMinute: 60 });
+  sim.run(TICKS_PER_MINUTE / 2);
+  strike(field, settler(field));
+  sim.step();
+  const both = spoils();
+  expect(both.lastMinute).toBe(both.total);
+  sim.run(TICKS_PER_MINUTE / 2);
+  expect(spoils()).toEqual({ total: both.total, lastMinute: both.total - 60 });
+  sim.run(TICKS_PER_MINUTE / 2);
+  sim.world.destroy(bazaar);
+  expect(spoils()).toEqual({ total: both.total, lastMinute: 0 });
+  expect(warSpoilsView(sim.snapshot(), ENEMY)).toEqual({ total: 0, lastMinute: 0 });
+});
+
 it('recovers the rate in quiet minutes', () => {
   const field = war();
   for (let i = 0; i < 10; i++) strike(field, soldier(field));
@@ -180,7 +201,7 @@ it('holds more for a larger settlement, loses spoils past that and keeps what it
   const people = Array.from({ length: 4 }, (_, i) => settlerAt(sim, 4 + i, 4, WOODCUTTER));
   for (const e of people) sim.world.add(e, Owner, { player: SARACEN_SEAT });
   const limit = MARKET.purse + people.length * MARKET.pursePerPerson;
-  sim.world.add(bazaar, MarketTrade, { deals: [], value: limit - 5, spoils: 0 });
+  sim.world.add(bazaar, MarketTrade, { deals: [], value: limit - 5 });
   expect(purseRoom(sim.world, bazaar, MARKET)).toBe(5);
   strike(field, soldier(field));
   sim.step();

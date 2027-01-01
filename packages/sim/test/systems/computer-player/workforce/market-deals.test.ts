@@ -90,6 +90,7 @@ function marketContent(): ContentSet {
             buyCeilingPct: 250,
             recoverySeconds: 600,
             talkValue: 10,
+            dealSeconds: 2,
             goods: traded,
           },
         },

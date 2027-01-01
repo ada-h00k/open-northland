@@ -11,8 +11,8 @@ import { CurrentAtomic } from './settler.js';
  * both halves, since the seeker left its work for it or was ordered to talk. A `passing` chat holds them
  * too, for the single round two neighbours short of company take between their tasks. The last
  * two are one talk of a market merchant's, the seeker, with a customer, holding both all the way: the customer
- * walks up to him at his stalls in a `visit`, and he strikes his house's bargain at the end of the one short
- * round of a `deal`.
+ * walks up to him at his stalls in a `visit`, and the one short round of a `deal` earns his house a little and
+ * sends him inside to see to the bargain.
  */
 export const Chat = defineComponent<{
   partner: Entity;
@@ -70,12 +70,20 @@ export const VisitRest = defineComponent<{ until: number; from?: NodeId }>('Visi
   simOnly: true,
 });
 
-/** Set on a market merchant as he takes up a deal: until tick `until` he waits for his next customer rather
- *  than talk a deal over alone, and idle neighbours do not draw him into chatter. */
-export const CustomerWait = defineComponent<{ until: number }>('CustomerWait', 'settlers', { simOnly: true });
+/** Set on a market merchant as he calls a customer or takes up a deal inside: until tick `until` he waits for his
+ *  next customer before he sees to another, and idle neighbours do not draw him into chatter. `talked` once he had
+ *  the talk: a deal the house has open is his to see to. */
+export const CustomerWait = defineComponent<{ until: number; talked?: true }>('CustomerWait', 'settlers', {
+  simOnly: true,
+});
 
 export function waitsForCustomer(world: World, tick: number, e: Entity): boolean {
   return (world.tryGet(e, CustomerWait)?.until ?? 0) > tick;
+}
+
+/** Whether a market merchant has talked to a customer since his last deal. */
+export function hasTalkedToCustomer(world: World, e: Entity): boolean {
+  return world.tryGet(e, CustomerWait)?.talked === true;
 }
 
 /**

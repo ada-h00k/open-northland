@@ -27,7 +27,7 @@ import type { System, SystemContext } from '../../context.js';
 import { carriesNeeds } from '../../lifecycle/needs/drain-class.js';
 import { needLevel, nextBandTick } from '../../lifecycle/needs/levels.js';
 import { NEED_DRIVE_THRESHOLD } from '../../lifecycle/needs/scale.js';
-import { strikeMarketDeal } from '../../market/index.js';
+import { earnByTalk } from '../../market/index.js';
 import { stopAtNextNode } from '../../movement/nav-state.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import { trySettlerIdentity } from '../../readviews/index.js';
@@ -41,6 +41,7 @@ import {
 import { anotherSystemOwns } from '../../settlers/action-owner.js';
 import { wakeIdle } from '../../settlers/planner/idle-replan.js';
 import { leaveStalls, merchantTalkHolds, walkVisit } from './stalls.js';
+import { noteCustomerTalk } from './visit.js';
 
 /** Ticks after a chat ends before either half chats again, the {@link ChatCooldown} breather that lets the
  *  freed settlers' work rungs reclaim them. Authored value, ~3 s at the 12 Hz tick. */
@@ -233,7 +234,10 @@ function drivePair(
     // never before the partner has had its own speaking turn, so every chat is at least one full exchange.
     // A passing chat and a merchant's deal are the one round.
     const isDeal = ca.kind === 'deal';
-    if (isDeal) strikeMarketDeal(world, ctx, a, 'talk');
+    if (isDeal) {
+      earnByTalk(world, ctx, a);
+      noteCustomerTalk(world, ctx.tick, a);
+    }
     if (
       ca.kind === 'passing' ||
       isDeal ||

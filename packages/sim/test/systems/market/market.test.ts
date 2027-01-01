@@ -114,6 +114,7 @@ const MARKET = {
   buyCeilingPct: 200,
   recoverySeconds: 600,
   talkValue: 5,
+  dealSeconds: 2,
   goods: [
     { goodType: WOOD, value: 20, depth: 10, sellable: true },
     { goodType: DEAR, value: 100, depth: 10, sellable: true },
@@ -424,7 +425,7 @@ describe('a staffed market', () => {
 });
 
 describe('a merchant', () => {
-  it('strikes his deal in talk with a lonely neighbour, whose company the round restores', () => {
+  it('sees to a deal inside after his talk with a lonely neighbour, whose company the round restores', () => {
     const place = town({ porter: false, shelf: SHELF });
     const { sim } = place;
     expect(needsEnabled(sim.world)).toBe(true);
@@ -432,12 +433,24 @@ describe('a merchant', () => {
     sim.world.mut(neighbour, SettlerNeeds).enjoyment = fx.div(fx.fromInt(2), fx.fromInt(5));
     sim.world.add(neighbour, IdleSince, { since: sim.tick });
     order(place, WOOD, 'sell');
+    const [merchant] = place.merchants as [Entity];
     let met = false;
-    for (let t = 0; t < TRADING_TICKS && tradeValueOf(place) === 0; t++) {
+    while (tradeValueOf(place) === 0 && sim.tick < TRADING_TICKS) {
       sim.step();
       met ||= sim.world.tryGet(neighbour, Chat)?.kind === 'deal';
     }
     expect(met).toBe(true);
+    // The talk itself sells nothing.
+    expect(tradeValueOf(place)).toBe(MARKET.talkValue);
+    expect(unitsIn(sim, place.bazaar, WOOD)).toBe(SHELF);
+    let worked = 0;
+    while (unitsIn(sim, place.bazaar, WOOD) === SHELF && sim.tick < TRADING_TICKS) {
+      sim.step();
+      if (sim.world.tryGet(merchant, CurrentAtomic)?.effect.kind !== 'marketDeal') continue;
+      expect(sim.world.tryGet(merchant, Resting)?.at).toBe(place.bazaar);
+      worked++;
+    }
+    expect(worked).toBeGreaterThanOrEqual(MARKET.dealSeconds * TICKS_PER_SECOND - 1);
     expect(tradeValueOf(place)).toBe(WOOD_TRADE.value + MARKET.talkValue);
   });
 
@@ -462,7 +475,7 @@ describe('a merchant', () => {
     });
   });
 
-  it('waits long for a customer before he talks the next deal over alone', () => {
+  it('waits long for a customer before he sees to the next deal without a talk', () => {
     const place = town({ porter: false, shelf: SHELF });
     order(place, WOOD, 'sell');
     const deals: number[] = [];
@@ -476,7 +489,7 @@ describe('a merchant', () => {
     expect((deals[1] ?? 0) - (deals[0] ?? 0)).toBeGreaterThanOrEqual(LONG_WAIT_TICKS);
   });
 
-  it('talks a deal over alone when nobody is near', () => {
+  it('sees to a deal when nobody is near', () => {
     const place = town({ porter: false, shelf: 1 });
     order(place, WOOD, 'sell');
     const [merchant] = place.merchants as [Entity];
@@ -489,21 +502,21 @@ describe('a merchant', () => {
     expect(tradeValueOf(place)).toBe(WOOD_TRADE.value);
   });
 
-  it('strikes two deals in a talk once practised, and keeps the right to the second while it finds none', () => {
+  it('strikes two deals at once when practised, and keeps the right to the second while it finds none', () => {
     const place = town({ porter: false, shelf: 1 });
     const { sim, bazaar } = place;
     const [merchant] = place.merchants as [Entity];
     setTrackXp(sim.world, merchant, TRADER_TRACK, FULL_TRADE_XP);
     keepCredit(sim.world, merchant, 'trips', PAIR_EARNED);
     order(place, WOOD, 'sell');
-    const soldInOneTalk = (): number => {
+    const soldAtOnce = (): number => {
       const before = unitsIn(sim, bazaar, WOOD);
       for (let t = 0; t < TRADING_TICKS && unitsIn(sim, bazaar, WOOD) === before; t++) sim.step();
       return before - unitsIn(sim, bazaar, WOOD);
     };
-    expect(soldInOneTalk()).toBe(1);
+    expect(soldAtOnce()).toBe(1);
     setStockAmount(sim.world, bazaar, WOOD, 4);
-    expect([soldInOneTalk(), soldInOneTalk()]).toEqual([2, 2]);
+    expect([soldAtOnce(), soldAtOnce()]).toEqual([2, 2]);
   });
 
   it('gives up his trade route when he is posted', () => {
@@ -652,7 +665,7 @@ describe('a market with nothing to sell', () => {
   it('calls no craftsman from his bench once it holds all it may, short of company as he may be', () => {
     const place = town({ porter: false });
     const { sim } = place;
-    sim.world.add(place.bazaar, MarketTrade, { deals: [], value: MARKET.purse, spoils: 0 });
+    sim.world.add(place.bazaar, MarketTrade, { deals: [], value: MARKET.purse });
     const { craftsman } = benchWorker(place);
     sim.world.mut(craftsman, SettlerNeeds).enjoyment = fx.div(fx.fromInt(2), fx.fromInt(5));
     for (let t = 0; t < TRADING_TICKS / 10; t++) {
@@ -806,7 +819,7 @@ describe('the status of a merchant', () => {
     const { sim, bazaar, merchants } = place;
     const [merchant] = merchants as [Entity];
     expect(sim.workStatus(merchant)).toBeUndefined();
-    sim.world.add(bazaar, MarketTrade, { deals: [], value: MARKET.purse, spoils: 0 });
+    sim.world.add(bazaar, MarketTrade, { deals: [], value: MARKET.purse });
     expect(sim.workStatus(merchant)).toEqual({ kind: 'marketNoOrders' });
     order(place, WOOD, 'sell');
     expect(sim.workStatus(merchant)).toEqual({ kind: 'marketPurseFull' });

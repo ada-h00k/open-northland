@@ -107,7 +107,7 @@ export function marketPurseFull(world: World, ctx: ContentContext, house: Entity
   });
 }
 
-/** Whether `merchant` is on his way to a deal or talking it over: with a customer, or alone by the stalls. */
+/** Whether `merchant` is taken up with a deal: with the customer he agrees it with, or at it inside. */
 function inDeal(world: World, merchant: Entity): boolean {
   const chat = world.tryGet(merchant, Chat);
   return (
@@ -138,30 +138,33 @@ export function openMarketTalk(world: World, ctx: ContentContext, house: Entity)
   return market.talkValue > 0 && purseRoom(world, house, market) > 0 ? 'gossip' : 'nothing';
 }
 
+/** The trade value `merchant`'s talk with a customer earns his house as it ends. What he agreed on there he sees to
+ *  inside ({@link strikeMarketDeals}). */
+export function earnByTalk(world: World, ctx: ContentContext, merchant: Entity): void {
+  const house = world.tryGet(merchant, JobAssignment)?.workplace;
+  const market = house === undefined ? undefined : marketOf(world, ctx, house);
+  if (house === undefined || market === undefined) return;
+  const earned = Math.min(market.talkValue, purseRoom(world, house, market));
+  if (earned > 0) writeMarketTrade(world, house, { value: tradeValueOf(world, house) + earned });
+}
+
 /**
- * Strike `merchant`'s deals at the end of his `talk` with a customer, or `alone`: one, or two where his hands
- * would lift a pair, a talk counting as a trip ({@link settleTrip}). Our rule: the second is as good a deal as the
- * first, at the price the first one leaves, and with nothing on offer for it the right to it waits. The talk
- * itself earns the house its little trade value once, however many deals it brings.
+ * Strike `merchant`'s deals at the end of his work inside the house: one, or two where his hands would lift a
+ * pair, the work counting as a trip ({@link settleTrip}). Our rule: the second is as good a deal as the first, at
+ * the price the first one leaves, and with nothing on offer for it the right to it waits.
  */
-export function strikeMarketDeal(
-  world: World,
-  ctx: SystemContext,
-  merchant: Entity,
-  held: 'talk' | 'alone',
-): void {
+export function strikeMarketDeals(world: World, ctx: SystemContext, merchant: Entity): void {
   const most = handsUnitsOf(world, ctx.content, merchant);
   let struck = 0;
-  while (struck < most && strikeOneDeal(world, ctx, merchant, held === 'talk' && struck === 0)) struck++;
+  while (struck < most && strikeOneDeal(world, ctx, merchant)) struck++;
   settleTrip(world, ctx, merchant, struck);
 }
 
 /**
- * One deal of `merchant`: his house sells one unit, earns the value of the talk where this deal `earnsTalk`, then
- * buys one unit with the trade value it holds. Either half is left out when nothing is on offer for it, and a deal
- * of neither teaches nothing. Whether there was one.
+ * One deal of `merchant`: his house sells one unit, then buys one with the trade value it holds. Either half is
+ * left out when nothing is on offer for it, and a deal of neither teaches nothing. Whether there was one.
  */
-function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity, earnsTalk: boolean): boolean {
+function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity): boolean {
   const house = world.tryGet(merchant, JobAssignment)?.workplace;
   const market = house === undefined ? undefined : marketOf(world, ctx, house);
   if (house === undefined || market === undefined) return false;
@@ -175,10 +178,6 @@ function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity, earns
     writeMarketGlut(world, player, goodType, sale.glut + DEAL_UNITS * GLUT_PER_UNIT);
     world.mut(house, MarketTrade).value += sale.price;
     recordGoods(world, player, 'goodsTradedOut', goodType, DEAL_UNITS);
-  }
-  if (earnsTalk) {
-    const earned = Math.min(market.talkValue, purseRoom(world, house, market));
-    if (earned > 0) writeMarketTrade(world, house, { value: tradeValueOf(world, house) + earned });
   }
   const purchase = nextPurchase(world, ctx, house, market);
   const bought = purchase !== null && purchase.price <= tradeValueOf(world, house);

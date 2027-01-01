@@ -138,9 +138,9 @@ export const NATIONS: ArticleGroup = {
         {
           steps: [
             'Nel pannello del Bazar scegli Vendita o Acquisto per le merci.',
-            'I [[job:trader|mercanti]] passeggiano lungo le bancarelle e la gente dei dintorni viene da sola a parlare con loro. In ogni chiacchierata i mercanti vendono un pezzo dallo scaffale, e il guadagno va nel valore di scambio.',
-            'La chiacchierata da sola dà {{market.talk}} di valore di scambio, anche se nessuna merce è scelta per la vendita o l’acquisto.',
-            'Con il valore di scambio i mercanti comprano da soli le merci scelte. Un [[job:carrier|trasportatore]] porta e ritira le merci, e i mercanti lo aiutano quando non resta nulla da vendere.',
+            'I [[job:trader|mercanti]] passeggiano lungo le bancarelle e la gente dei dintorni viene da sola a parlare con loro. Una chiacchierata dà {{market.talk}} di valore di scambio, anche se nessuna merce è scelta per la vendita o l’acquisto.',
+            'Dopo la chiacchierata il mercante entra nell’edificio e in {{market.dealTime}} conclude un affare: vende un pezzo dallo scaffale e compra un pezzo di una merce scelta, se il valore di scambio basta. Se a lungo non viene nessuno, lo fa senza chiacchierata, ma più di rado.',
+            'Un [[job:carrier|trasportatore]] porta e ritira le merci, e i mercanti lo aiutano quando non resta nulla da vendere.',
           ],
         },
         {
@@ -173,7 +173,7 @@ export const NATIONS: ArticleGroup = {
             'Vendi più merci insieme. Il prezzo di ognuna cala per conto suo.',
             'Costruisci il Bazar in un luogo frequentato, vicino a un magazzino. Se non c’è nessuno nei dintorni, un mercante vende da solo, ma molto più lentamente e senza punti per la chiacchierata.',
             'Lascia Vasellame, Mobilio, Scarpe e Pergamena agli artigiani esperti: dagli stessi materiali ricavano più pezzi da vendere.',
-            'Tieni al Bazar sempre gli stessi mercanti. Uno esperto conclude {{haul.pair}} affari in una conversazione, al 50% di esperienza in una su due.',
+            'Tieni al Bazar sempre gli stessi mercanti. Uno esperto conclude {{haul.pair}} affari alla volta, al 50% di esperienza una volta su due.',
           ],
         },
         { h: 'Costruzione e lavoro' },

@@ -1,8 +1,14 @@
 import { hexDistanceBetween } from '@open-northland/data';
-import { Chat, Owner, TALK_ATOMIC_ID, waitsForCustomer } from '../../../../../components/index.js';
+import {
+  Chat,
+  hasTalkedToCustomer,
+  Owner,
+  TALK_ATOMIC_ID,
+  waitsForCustomer,
+} from '../../../../../components/index.js';
+import { TICKS_PER_SECOND } from '../../../../../core/loop.js';
 import type { Entity } from '../../../../../ecs/world.js';
 import { fullPurchaseShelves, openMarketTalk } from '../../../../market/index.js';
-import { atomicDuration } from '../../../../readviews/animations.js';
 import {
   awaitNextCustomer,
   byHouse,
@@ -12,9 +18,10 @@ import {
   type VisitPurpose,
 } from '../../../../social/index.js';
 import { assignedWorkers } from '../../../../stores/assigned-workers.js';
-import { mergedRecipeOf } from '../../../../stores/index.js';
+import { marketOf, mergedRecipeOf } from '../../../../stores/index.js';
 import { walkPickupBatch } from '../../../atomics/lift.js';
 import { atOrWalk, startAtomic } from '../../../atomics/start.js';
+import { enterBuilding } from '../../../enter-building.js';
 import type { PlannerContext } from '../../../planner/context.js';
 import type { IdleStands } from '../../../planner/idle-replan.js';
 import type { PlannerSpacing } from '../../../planner/spacing.js';
@@ -36,11 +43,11 @@ const CALL_BACK_NODES = 30;
 const AT_STALLS_NODES = 6;
 
 /**
- * MERCHANT - an operator of a market, whose work is talk: he strolls along his house's stalls, people of the
- * neighbourhood walk up to him one at a time, and each short talk strikes a deal at its end. With nothing left
+ * MERCHANT - an operator of a market. He strolls along his house's stalls, people of the neighbourhood walk up
+ * to him one at a time, and after each short talk he goes inside and works a moment over one deal. With nothing left
  * to sell on the shelves he sees to them first, as any craftsman does: he clears a full one or fetches a good on
  * sale the house is out of. With nothing to fetch either he gossips on, for the little trade value a talk earns,
- * until the house holds all it may. Only after a long wait does he talk a deal over alone, so a market
+ * until the house holds all it may. Only after a long wait does he see to a deal without a talk, so a market
  * nobody passes still trades, but slowly. With nothing to earn he keeps the neighbours company and calls nobody
  * off his work. Owner's design: life goes on all along the stalls, and it holds nobody long.
  */
@@ -87,15 +94,14 @@ export function planMerchant(
   // On the short beat, so he looks round for the next customer every other second.
   const stroll = (): void => atOrWalk(world, e, here, spot, () => idle.stand(e, false, true));
   if (talk === 'deal') {
-    if (customerComes('trade')) return;
-    if (mayTrade && away > AT_STALLS_NODES) {
-      stroll();
+    const talked = hasTalkedToCustomer(world, e);
+    if (!talked && customerComes('trade')) return;
+    if (talked || !waitsForCustomer(world, ctx.tick, e)) {
+      enterBuilding(world, e, house, here, door, () => workOverDeal(plan, house));
       return;
     }
-    if (mayTrade && !waitsForCustomer(world, ctx.tick, e)) {
-      const ticks = atomicDuration(ctx.content, plan.identity, TALK_ATOMIC_ID);
-      startAtomic(world, e, TALK_ATOMIC_ID, { kind: 'marketDeal', house }, ticks, house);
-      awaitNextCustomer(world, ctx.tick, e);
+    if (mayTrade && away > AT_STALLS_NODES) {
+      stroll();
       return;
     }
   }
@@ -104,6 +110,14 @@ export function planMerchant(
   if (haulWorkplaceOutput(plan, house)) return;
   // A chat he keeps the neighbours company with goes on.
   if (!world.has(e, Chat)) stroll();
+}
+
+/** The moment inside a deal costs a merchant: the clip is his talk, which nobody sees. */
+function workOverDeal({ world, ctx, entity: e }: PlannerContext, house: Entity): void {
+  const seconds = marketOf(world, ctx, house)?.dealSeconds ?? 0;
+  const ticks = seconds * TICKS_PER_SECOND;
+  startAtomic(world, e, TALK_ATOMIC_ID, { kind: 'marketDeal', house }, ticks, house);
+  awaitNextCustomer(world, ctx.tick, e);
 }
 
 /** Clear a full shelf of what the house buys, or fetch a good on sale it is out of. */

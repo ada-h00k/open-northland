@@ -548,6 +548,7 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'market.floorPct': whole((base) => bazaarOf(base)?.market?.sellFloorPct),
   'market.ceilingPct': whole((base) => bazaarOf(base)?.market?.buyCeilingPct),
   'market.recovery': duration((base) => bazaarOf(base)?.market?.recoverySeconds),
+  'market.dealTime': duration((base) => bazaarOf(base)?.market?.dealSeconds),
   'market.talk': whole((base) => bazaarOf(base)?.market?.talkValue),
   'market.workReach': whole(systems.VISIT_WORK_REACH_NODES),
   'market.idleReach': whole(systems.VISIT_IDLE_REACH_NODES),

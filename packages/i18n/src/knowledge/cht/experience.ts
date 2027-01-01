@@ -39,7 +39,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['[[job:carrier|搬運工]]', '每趟都一次搬{{haul.pair}}份'],
               [
                 '[[job:trader|商人]]',
-                '在車和自己的建築之間一次搬{{haul.pair}}份，在市集每次交談成交{{haul.pair}}筆',
+                '在車和自己的建築之間一次搬{{haul.pair}}份，在市集每次成交{{haul.pair}}筆',
               ],
               ['[[job:scout|偵察兵]]', '能看{{vision.scoutFull}}格，而不是{{vision.scout}}格'],
               [

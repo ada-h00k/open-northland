@@ -137,6 +137,8 @@ export {
   type MarketTradeView,
   marketGlutsView,
   marketTradeView,
+  type WarSpoilsView,
+  warSpoilsView,
 } from './inspect/market.js';
 export { cloneReadView } from './inspect/plain-clone.js';
 export {

@@ -48,7 +48,7 @@ export const EXPERIENCE: ArticleGroup = {
               ['[[job:carrier|Trasportatore]]', '{{haul.pair}} pezzi alla volta a ogni viaggio'],
               [
                 '[[job:trader|Mercante]]',
-                '{{haul.pair}} pezzi alla volta tra il carretto e un tuo edificio, e al Bazar {{haul.pair}} affari in ogni conversazione',
+                '{{haul.pair}} pezzi alla volta tra il carretto e un tuo edificio, e al Bazar sempre {{haul.pair}} affari alla volta',
               ],
               ['[[job:scout|Esploratore]]', 'Vede a {{vision.scoutFull}} esagoni invece di {{vision.scout}}'],
               [

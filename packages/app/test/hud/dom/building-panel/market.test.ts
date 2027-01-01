@@ -149,14 +149,16 @@ it('gives no orders in a house of another seat', () => {
 
 it('tells what war brought the market and what the next enemy is worth', () => {
   const { element } = sectionOf(true, [WOOD], {
-    earned: 1240,
+    lastMinute: 242,
+    total: 12_340,
     pct: 72,
     next: { soldier: 43, civilian: 21, building: 129 },
   });
   const line = element.querySelector<HTMLElement>('.on-market-spoils');
   expect(line?.hidden).toBe(false);
   expect(line?.textContent).toContain('72%');
-  expect(line?.querySelector('b')?.textContent).toBe('+1240');
+  const figures = [...(line?.querySelectorAll('b') ?? [])].map((figure) => figure.textContent);
+  expect(figures).toEqual(['+242/min', expect.stringMatching(/^12.340\/gra$/)]);
   expect(line?.dataset.tip).toContain('43');
   expect(sectionOf().element.querySelector<HTMLElement>('.on-market-spoils')?.hidden).toBe(true);
 });

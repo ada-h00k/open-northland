@@ -8820,25 +8820,43 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   color: var(--text-hi);
   font-variant-numeric: tabular-nums;
 }
-/* What war brought the market, with the rate the next spoils are paid at. */
+/* What war brought the market, with the rate the next spoils are paid at; a long label gives way to the figures. */
 .on-hud .on-market-spoils {
   display: flex;
   align-items: center;
   height: 22px;
   font-size: 13px;
+  white-space: nowrap;
 }
 .on-hud .on-market-spoils[hidden] {
   display: none;
 }
+.on-hud .on-market-spoils > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .on-hud .on-market-spoils small {
-  margin-left: 8px;
   font-size: 11px;
+  font-weight: 400;
   color: var(--muted);
 }
+.on-hud .on-market-spoils > small {
+  margin: 0 8px;
+}
 .on-hud .on-market-spoils b {
-  margin-left: auto;
   color: var(--text-hi);
   font-variant-numeric: tabular-nums;
+}
+.on-hud .on-market-spoils b:first-of-type {
+  margin-left: auto;
+}
+.on-hud .on-market-spoils b.on-gain {
+  color: var(--ok);
+}
+.on-hud .on-market-spoils b + b {
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid #c9a26244;
 }
 /* The goods on sale and the goods being bought, a line of icons each, in view whatever tab is open. */
 .on-hud .on-market-orders {
