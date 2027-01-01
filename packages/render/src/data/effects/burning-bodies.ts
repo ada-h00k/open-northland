@@ -94,7 +94,9 @@ export function blazeFlare({ at, flaredAt }: BodyBlaze): number {
   return clamp01(1 - (at - flaredAt) / FLARE_TICKS);
 }
 
-/** The sizes a fire stays within, against a man's. A person's tall helmet or raised weapon hardly grows it. */
+/** How large every fire is drawn against the size it was baked at. */
+const DRAWN_SIZE = 0.88;
+/** The body sizes a fire grows with, against a man's. A person's tall helmet or raised weapon hardly grows it. */
 const SIZE_MIN = 0.55;
 const ARMED_SIZE_MAX = 1.1;
 const BEAST_SIZE_MAX = 2.2;
@@ -117,7 +119,7 @@ const FRONT_ALPHA_MIN = 0.65;
 export interface BlazePose {
   /** The fire behind the body. */
   fire: BodyFire;
-  /** The body's size against the one the flames were fed along. */
+  /** How large the fire, its light, smoke and embers are drawn against a man's as baked. */
   size: number;
   /** Fires side by side and the px between them. */
   fires: number;
@@ -134,13 +136,14 @@ export function poseBlaze(blaze: BodyBlaze, armed: boolean, out: BlazePose): voi
   const { level, body } = blaze;
   const height = body?.height ?? BODY_FIRE_MAN;
   const width = body?.width ?? 0;
-  const size = clamp(height / BODY_FIRE_MAN, SIZE_MIN, armed ? ARMED_SIZE_MAX : BEAST_SIZE_MAX);
+  const covers = clamp(height / BODY_FIRE_MAN, SIZE_MIN, armed ? ARMED_SIZE_MAX : BEAST_SIZE_MAX);
+  const size = DRAWN_SIZE * covers;
   const big = level >= BIG_FROM;
   const caught = clamp01(level / LEVEL_OF.small);
   const flare = 1 + FLARE_GROWTH * blazeFlare(blaze);
   out.fire = big ? 'big' : 'small';
   out.size = size;
-  out.fires = armed ? 1 : clamp(Math.round(width / (FIRE_COVERS_PX * size)), 1, MOST_FIRES);
+  out.fires = armed ? 1 : clamp(Math.round(width / (FIRE_COVERS_PX * covers)), 1, MOST_FIRES);
   out.gap = out.fires > 1 ? (width * FIRES_SPREAD) / (out.fires - 1) : 0;
   out.scaleX = size * lerp(CATCHING_WIDTH, 1, caught) * (big ? BIG_WIDTH : 1);
   out.scaleY = size * lerp(CATCHING_HEIGHT, 1, caught) * (big ? BIG_HEIGHT : 1) * flare;
