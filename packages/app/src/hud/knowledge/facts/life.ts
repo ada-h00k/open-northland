@@ -302,6 +302,7 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'cloak.seconds': whole((base) => equipOf(base, 'desert_cloak')?.hidesAfterSeconds),
   'cloak.ambushFactor': oneDecimal((base) => pctFactor(equipOf(base, 'desert_cloak')?.ambush?.damagePct)),
   'cloak.ambushSeconds': whole((base) => equipOf(base, 'desert_cloak')?.ambush?.meleeSeconds),
+  'cloak.rushPct': whole((base) => gainPct(equipOf(base, 'desert_cloak')?.ambush?.rushPacePct)),
   'cloak.springs': whole((base) => equipOf(base, 'desert_cloak')?.ambush?.springsWithin),
   'brew.uses': whole((base) => equipOf(base, 'potion_berserker')?.uses),
   'brew.rageSeconds': whole((base) => rageOf(base)?.seconds),

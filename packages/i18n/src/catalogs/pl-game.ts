@@ -592,7 +592,11 @@ export const plGame = {
         blow: 'Jego pierwszy cios z ukrycia zada ×{factor} obrażeń.',
         until: 'Mija, gdy się ruszy, uderzy albo oberwie.',
       },
-      ambush: { title: 'Cios z ukrycia', text: 'Jego następny cios wręcz albo rzut zada ×{factor} obrażeń.' },
+      ambush: {
+        title: 'Cios z ukrycia',
+        text: 'Jego następny cios wręcz albo rzut zada ×{factor} obrażeń.',
+        rush: 'Do tego czasu chodzi o {walk}% szybciej.',
+      },
       blessed: {
         title: 'Pobłogosławiony',
         text: 'Zdrowie rośnie o {hp} na sekundę, nawet do {max}%.',
@@ -1256,6 +1260,7 @@ export const plGame = {
       holdsNeeds: 'Energia i Wytrzymałość nie spadają',
       hides: 'Niewidoczny dla wrogów po {seconds} s bez ruchu',
       ambush: 'Pierwszy cios z ukrycia ×{factor}',
+      ambushRush: 'Z bronią białą wychodzi z ukrycia o {walk}% szybciej przez {seconds} s',
       damageDealt: '+{pct}% obrażeń',
       criticalHit: '{chance}% szans na cios ×{times}, który ogłusza na {seconds} s',
       damageTaken: '-{pct}% otrzymanych obrażeń',

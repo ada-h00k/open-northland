@@ -581,7 +581,11 @@ export const chtGame = {
         blow: '他隱身後的第一擊造成×{factor}傷害。',
         until: '移動、出手或被擊中後結束。',
       },
-      ambush: { title: '隱身一擊', text: '他的下一次近戰攻擊或投擲造成×{factor}傷害。' },
+      ambush: {
+        title: '隱身一擊',
+        text: '他的下一次近戰攻擊或投擲造成×{factor}傷害。',
+        rush: '在此之前移動快{walk}%。',
+      },
       blessed: {
         title: '受到祝福',
         text: '生命值每秒增加 {hp} 點，最高可達 {max}%。',
@@ -1211,6 +1215,7 @@ export const chtGame = {
       holdsNeeds: '體力和耐力不再下降',
       hides: '靜止 {seconds} 秒後敵人看不見',
       ambush: '隱身後首次攻擊 ×{factor}',
+      ambushRush: '持近戰武器現身後{seconds}秒內移動快{walk}%',
       damageDealt: '+{pct}% 傷害',
       criticalHit: '{chance}% 機率打出 ×{times} 重擊，並使目標暈眩 {seconds} 秒',
       damageTaken: '承受傷害 -{pct}%',

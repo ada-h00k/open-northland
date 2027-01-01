@@ -632,6 +632,7 @@ export const ruGame = {
       ambush: {
         title: 'Удар из укрытия',
         text: 'Его следующий удар в ближнем бою или бросок наносит урон ×{factor}.',
+        rush: 'До этого ходит на {walk}% быстрее.',
       },
       blessed: {
         title: 'Благословлён',
@@ -1346,6 +1347,7 @@ export const ruGame = {
       holdsNeeds: 'Энергия и Стамина не убывают',
       hides: 'Невидим для врагов через {seconds} с без движения',
       ambush: 'Первый удар из укрытия ×{factor}',
+      ambushRush: 'С оружием ближнего боя выходит из укрытия на {walk}% быстрее в течение {seconds} с',
       damageDealt: '+{pct}% к урону',
       criticalHit: 'Шанс {chance}% нанести удар с уроном ×{times}, который оглушает на {seconds} с',
       damageTaken: '-{pct}% получаемого урона',

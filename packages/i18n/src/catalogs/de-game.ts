@@ -635,6 +635,7 @@ export const deGame = {
       ambush: {
         title: 'Schlag aus dem Versteck',
         text: 'Sein nächster Nahkampfschlag oder Wurf richtet ×{factor} Schaden an.',
+        rush: 'Bis dahin geht er {walk}% schneller.',
       },
       blessed: {
         title: 'Gesegnet',
@@ -1363,6 +1364,7 @@ export const deGame = {
       holdsNeeds: 'Energie und Kondition sinken nicht',
       hides: 'Nach {seconds} s ohne Bewegung für Feinde unsichtbar',
       ambush: 'Erster Schlag aus dem Versteck ×{factor}',
+      ambushRush: 'Mit Nahkampfwaffe {seconds} s lang {walk}% schneller aus dem Versteck',
       damageDealt: '+{pct}% Schaden',
       criticalHit: '{chance}% Chance auf einen Treffer mit ×{times} Schaden, der {seconds} s betäubt',
       damageTaken: '-{pct}% erlittener Schaden',

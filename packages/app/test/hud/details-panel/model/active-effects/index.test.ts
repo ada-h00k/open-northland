@@ -128,11 +128,13 @@ describe('active effects', () => {
 
     it('count down the blow he may still land after it, which a drawn bow is not', () => {
       expect(effectsOf(cloaked(GOOD_SWORD_SHORT, comingOut))).toMatchObject([
-        { kind: 'ambush', secondsLeft: SECONDS },
+        { kind: 'ambush', secondsLeft: SECONDS, text: expect.stringContaining('50%') },
       ]);
       expect(effectsOf(cloaked(GOOD_SWORD_SHORT, comingOut), OWN, comingOut.ambushUntil)).toEqual([]);
       expect(effectsOf(cloaked(GOOD_BOW_SHORT, comingOut))).toEqual([]);
-      expect(kindsOf(effectsOf(cloaked(GOOD_BOW_SHORT, comingOut, GOOD_JAVELIN)))).toEqual(['ambush']);
+      const [thrower] = effectsOf(cloaked(GOOD_BOW_SHORT, comingOut, GOOD_JAVELIN));
+      expect(thrower?.kind).toBe('ambush');
+      expect(thrower?.text).not.toContain('%');
     });
 
     it('are kept from another seat', () => {

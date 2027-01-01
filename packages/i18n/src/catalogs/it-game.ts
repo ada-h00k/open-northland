@@ -601,6 +601,7 @@ export const itGame = {
       ambush: {
         title: 'Colpo dal nascondiglio',
         text: 'Il suo prossimo colpo in mischia o lancio infligge danni ×{factor}.',
+        rush: 'Fino ad allora cammina più veloce del {walk}%.',
       },
       blessed: {
         title: 'Benedetto',
@@ -1293,6 +1294,7 @@ export const itGame = {
       holdsNeeds: 'Energia e resistenza non calano',
       hides: 'Invisibile ai nemici dopo {seconds} s senza muoversi',
       ambush: 'Primo colpo dal nascondiglio ×{factor}',
+      ambushRush: 'Con un’arma da mischia esce dal nascondiglio più veloce del {walk}% per {seconds} s',
       damageDealt: '+{pct}% di danno',
       criticalHit: '{chance}% di probabilità di un colpo ×{times} che stordisce per {seconds} s',
       damageTaken: '-{pct}% di danno subito',

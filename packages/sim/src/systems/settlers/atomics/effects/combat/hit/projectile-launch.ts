@@ -19,8 +19,8 @@ import type { Entity, World } from '../../../../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, positionOfNode } from '../../../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../../../nav/terrain/index.js';
 import { ownFire } from '../../../../../conflict/ablaze.js';
+import { takeAmbush } from '../../../../../conflict/ambush.js';
 import type { FallenMark } from '../../../../../conflict/fallen-mark.js';
-import { takeAmbush } from '../../../../../conflict/hiding.js';
 import {
   isLiveMark,
   leadPoint,

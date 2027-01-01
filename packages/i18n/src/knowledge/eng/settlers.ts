@@ -404,7 +404,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:ambush|Blow from hiding]]',
-                'His next hand-to-hand blow or throw deals ×{{cloak.ambushFactor}} damage.',
+                'His next hand-to-hand blow or throw deals ×{{cloak.ambushFactor}} damage. With a hand-to-hand weapon he walks {{cloak.rushPct}}% faster until then.',
                 '[[good:desert_cloak|Desert Cloak]], up to {{cloak.ambushSeconds}} s after he comes out of hiding',
               ],
               [
@@ -931,7 +931,7 @@ export const SETTLERS: ArticleGroup = {
             'An attentive player can find him all the same: the air wavers very faintly where he stands. His soldiers do not notice it, and the minimap does not show it.',
             'A step, work, a blow he strikes and every blow that hits him give him away at once, and the {{cloak.seconds}} s start anew. Eating and sleeping do not.',
             'His own side and its allies always see him, only fainter.',
-            'His first blow, shot or throw from hiding deals ×{{cloak.ambushFactor}} damage and stuns nobody. A bow has to be drawn while he is still hidden. A sword, a spear, a [[good:javelin|Javelin]] or a [[good:throwing_axe|Throwing Axe]] may follow up to {{cloak.ambushSeconds}} s after he comes out. The next such blow comes once he has hidden again. A critical hit of the [[good:amulet_crithit|Amulet of Precision]] does not raise it further.',
+            'His first blow, shot or throw from hiding deals ×{{cloak.ambushFactor}} damage and stuns nobody. A bow has to be drawn while he is still hidden. A sword, a spear, a [[good:javelin|Javelin]] or a [[good:throwing_axe|Throwing Axe]] may follow up to {{cloak.ambushSeconds}} s after he comes out. Until then a fighter with a hand-to-hand weapon also walks {{cloak.rushPct}}% faster. The next such blow comes once he has hidden again. A critical hit of the [[good:amulet_crithit|Amulet of Precision]] does not raise it further.',
             'A man on guard or on the attack does not run at the enemy from afar while he hides. With a sword or a spear he waits until somebody comes within {{cloak.springs}} hexes, with a bow until somebody is in range. A blow on one of his own nearby brings him out at once.',
             "Only the Saracen [[job:sewer|Tailor]] makes it, from {{cloak.wool}} [[good:wool|Wool]] in the [[building:work_tailor_02|Tailor's Workshop 3]]. It asks as much experience as building that workshop: {{cloak.works}} works in his trade.",
             'It can be bought at the [[article:bazaar|Bazaar]] too. Every nation can wear one it got hold of.',

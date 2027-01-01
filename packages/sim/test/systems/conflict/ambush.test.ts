@@ -14,7 +14,7 @@ import {
   writeEquipSlot,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { fx, positionOfNode, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
+import { fx, nodeHxOfPosition, positionOfNode, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
 import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { addSettlerOfTribe } from '../../fixtures/settler.js';
@@ -38,6 +38,7 @@ const ARROW = 1;
 const HIDE_SECONDS = 5;
 const MELEE_SECONDS = 3;
 const SPRINGS_WITHIN = 4;
+const RUSH = 200;
 const DAMAGE = 100;
 const RAISED = 150;
 const HITPOINTS = 100_000;
@@ -82,7 +83,12 @@ function content(sword: { length: number; frames: readonly number[] }): ContentS
         { typeId: 0, id: 'none' },
         misc(CLOAK, 'desert_cloak', {
           hidesAfterSeconds: HIDE_SECONDS,
-          ambush: { damagePct: RAISED, meleeSeconds: MELEE_SECONDS, springsWithin: SPRINGS_WITHIN },
+          ambush: {
+            damagePct: RAISED,
+            meleeSeconds: MELEE_SECONDS,
+            rushPacePct: RUSH,
+            springsWithin: SPRINGS_WITHIN,
+          },
         }),
         misc(AMULET, 'amulet_crithit', { criticalHit: { chancePct: 100, damagePct: RAISED } }),
         misc(JAVELIN, 'javelin', {
@@ -296,5 +302,48 @@ describe('the first blow out of hiding', () => {
     markAt(sim, BOW_REACH + 1);
     run(sim, WATCH_TICKS);
     expect(sim.world.get(man, Hiding).seenBy).toBeDefined();
+  });
+});
+
+describe('a fighter leaving his hiding', () => {
+  /** How long each step takes a man of `jobType` sent off out of hiding. */
+  const stepsOf = (jobType: number, prepare?: (sim: Simulation, man: Entity) => void): number[] => {
+    const { sim, man } = ambusher(jobType);
+    prepare?.(sim, man);
+    sim.enqueueSetup({ kind: 'moveUnit', entity: man, x: AT.hx + FAR, y: AT.hy });
+    const steps: number[] = [];
+    let since = sim.tick;
+    let hx = AT.hx;
+    for (let i = 0; i < WATCH_TICKS; i++) {
+      sim.step();
+      const at = nodeHxOfPosition(sim.world.get(man, Position).x, sim.world.get(man, Position).y);
+      if (at === hx) continue;
+      steps.push(sim.tick - since);
+      since = sim.tick;
+      hx = at;
+    }
+    return steps.slice(1);
+  };
+  const FAR = 16;
+
+  it('runs until the while for his first blow is over, and walks on at his own pace', () => {
+    const plain = stepsOf(BOWMAN);
+    const [usual] = plain;
+    if (usual === undefined) throw new Error('he never walked');
+    expect(new Set(plain)).toEqual(new Set([usual]));
+    const steps = stepsOf(SWORDSMAN);
+    expect(steps[0]).toBe(Math.ceil(usual / 2));
+    expect(steps.at(-1)).toBe(usual);
+    const running = steps.filter((ticks) => ticks < usual);
+    expect(running.length * Math.ceil(usual / 2)).toBeLessThanOrEqual(
+      MELEE_SECONDS * TICKS_PER_SECOND + usual,
+    );
+  });
+
+  it('runs no further once that blow has landed', () => {
+    const { sim, man } = ambusher(SWORDSMAN);
+    expect(sim.world.get(man, Hiding).rushPacePct).toBe(RUSH);
+    blowsOn(sim, markAt(sim, 1), SWORD_FRAMES[0] + 2);
+    expect(sim.world.get(man, Hiding).rushPacePct).toBeUndefined();
   });
 });

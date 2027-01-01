@@ -18,23 +18,25 @@ export function hidingEffect(
   if (hiding === undefined) return null;
   const copy = messages().hud.effects;
   const carried = carriedGoods(ctx, ent);
-  const pct = carried.find((good) => good.equip?.ambush !== undefined)?.equip?.ambush?.damagePct;
-  const factor = pct === undefined ? undefined : formatNumber(pct / PERCENT, FACTOR_DIGITS);
+  const ambush = carried.find((good) => good.equip?.ambush !== undefined)?.equip?.ambush;
+  const factor = ambush === undefined ? undefined : formatNumber(ambush.damagePct / PERCENT, FACTOR_DIGITS);
   if (isHiding(ent)) {
     const { title, text, blow, until } = copy.hidden;
     const raised = factor === undefined ? '' : ` ${formatMessage(blow, { factor })}`;
     return effect('hidden', { title, text: `${text}${raised}` }, { until });
   }
   const left = (num(hiding.ambushUntil) ?? tick) - tick;
-  if (left <= 0 || factor === undefined) return null;
+  if (left <= 0 || ambush === undefined || factor === undefined) return null;
   // A bow has to be drawn in hiding, so the moment after it serves a bowman for a throw alone.
   const weapon = weaponGood(ent);
   const draws = ctx.weapons?.some((row) => row.goodType === weapon && systems.isRangedWeapon(row)) ?? false;
   if (draws && !carried.some((good) => good.equip?.thrown !== undefined)) return null;
-  const { title, text } = copy.ambush;
+  const { title, text, rush } = copy.ambush;
+  const walk = ambush.rushPacePct - PERCENT;
+  const runs = draws || walk === 0 ? '' : ` ${formatMessage(rush, { walk })}`;
   return effect(
     'ambush',
-    { title, text: formatMessage(text, { factor }) },
+    { title, text: `${formatMessage(text, { factor })}${runs}` },
     { secondsLeft: left / TICKS_PER_SECOND },
   );
 }

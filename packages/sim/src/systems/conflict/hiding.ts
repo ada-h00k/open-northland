@@ -22,6 +22,8 @@ import type { System, SystemContext } from '../context.js';
 import { ambushOf, hidesAfterSeconds } from '../equipment/index.js';
 import { isTravelling } from '../movement/nav-state.js';
 import { settlersByNode } from '../movement/settler-nodes.js';
+import { isFighterJob } from '../readviews/index.js';
+import { armedAtRange } from './weapons.js';
 
 // A good that hides its bearer while he keeps still. Our item and our rule: a man who has neither walked,
 // worked, struck nor been wounded for `hidesAfterSeconds` is hidden from everybody but his own side, until
@@ -51,7 +53,9 @@ export const hidingSystem: System = (world, ctx) => {
   let allies: readonly number[] | undefined;
   let mates: readonly number[] = [];
   for (const e of world.query(Hiding)) {
-    const { stillSince, seenBy } = world.get(e, Hiding);
+    const { stillSince, seenBy, ambushUntil, rushPacePct } = world.get(e, Hiding);
+    if (rushPacePct !== undefined && ambushUntil !== undefined && ctx.tick >= ambushUntil)
+      world.mutUnseen(e, Hiding).rushPacePct = undefined;
     if (!keepsStill(world, e)) {
       stirHiding(world, ctx, e);
       continue;
@@ -68,7 +72,11 @@ export const hidingSystem: System = (world, ctx) => {
     }
     const owner = ownerOf(world, e);
     const sees = (owner === undefined ? 0 : (allies[owner] ?? 0)) | spotters(world, e, mates);
-    if (sees !== seenBy) world.mut(e, Hiding).seenBy = sees;
+    if (sees === seenBy) continue;
+    const hidden = world.mut(e, Hiding);
+    hidden.seenBy = sees;
+    hidden.ambushUntil = undefined;
+    hidden.rushPacePct = rushPaceOf(world, ctx, e);
   }
 };
 
@@ -87,51 +95,24 @@ export function stirHiding(world: World, ctx: SystemContext, e: Entity): void {
   stirred.ambushUntil = ambush === undefined ? undefined : ctx.tick + ambush.meleeSeconds * TICKS_PER_SECOND;
 }
 
-/** The percent of its damage a blow `e` begins now deals as his first out of hiding, undefined for any other.
- *  A bow or a crossbow (`drawn`) has to begin in hiding; a hand-to-hand blow and a throw may follow it. */
-export function ambushPctOf(world: World, ctx: SystemContext, e: Entity, drawn: boolean): number | undefined {
-  const hiding = world.tryGet(e, Hiding);
-  if (hiding === undefined) return undefined;
-  const { seenBy, ambushUntil } = hiding;
-  if (seenBy === undefined && (drawn || ambushUntil === undefined || ctx.tick > ambushUntil))
-    return undefined;
-  return ambushOf(world, ctx.content, e)?.damagePct;
-}
-
-/** How near (map points) an enemy has to come before the hidden `e` starts a fight with `weapon` on his own, so
- *  that his first blow still comes from hiding; undefined for one who does not hide. Our rule. */
-export function ambushReachOf(
-  world: World,
-  ctx: SystemContext,
-  e: Entity,
-  weapon: { readonly maxRange: number },
-  drawn: boolean,
-): number | undefined {
-  if (world.tryGet(e, Hiding)?.seenBy === undefined) return undefined;
-  const ambush = ambushOf(world, ctx.content, e);
-  if (ambush === undefined) return undefined;
-  return drawn ? weapon.maxRange : Math.max(ambush.springsWithin, weapon.maxRange);
-}
-
-/** The raise `begun` ({@link ambushPctOf}) of a blow of `e` that lands now, a shot's or a throw's as it is
- *  loosed: undefined when an earlier one has taken it, and this one leaves none to the next. */
-export function takeAmbush(world: World, e: Entity, begun: number | undefined): number | undefined {
-  const hiding = world.tryGet(e, Hiding);
-  if (hiding === undefined || (hiding.seenBy === undefined && hiding.ambushUntil === undefined)) {
-    return undefined;
-  }
-  const spent = world.mut(e, Hiding);
-  spent.stillSince = undefined;
-  spent.seenBy = undefined;
-  spent.ambushUntil = undefined;
-  return begun;
+/** The pace `e` leaves his hiding at ({@link Hiding} `rushPacePct`): a fighter's with a hand-to-hand weapon. */
+function rushPaceOf(world: World, ctx: SystemContext, e: Entity): number | undefined {
+  const job = world.tryGet(e, Settler)?.jobType;
+  if (job == null || !isFighterJob(ctx.content, job) || armedAtRange(world, ctx, e)) return undefined;
+  return ambushOf(world, ctx.content, e)?.rushPacePct;
 }
 
 function syncBearers(world: World, ctx: SystemContext): void {
   const sync = (e: Entity): void => {
     const hides = world.has(e, Settler) && hidesAfterSeconds(world, ctx.content, e) !== undefined;
     if (hides === world.has(e, Hiding)) return;
-    if (hides) world.add(e, Hiding, { stillSince: undefined, seenBy: undefined, ambushUntil: undefined });
+    if (hides)
+      world.add(e, Hiding, {
+        stillSince: undefined,
+        seenBy: undefined,
+        ambushUntil: undefined,
+        rushPacePct: undefined,
+      });
     else world.remove(e, Hiding);
   };
   let feed = bearerFeeds.get(world);

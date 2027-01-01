@@ -34,10 +34,10 @@ import {
 } from '../readviews/index.js';
 import { hexNodeDistance } from '../spatial/metric.js';
 import { entityNode } from '../spatial/nodes.js';
+import { ambushReachOf } from './ambush.js';
 import { onStride, REPATH_CADENCE } from './chase.js';
 import type { BandGround, SearchMetric } from './combat-grid.js';
 import type { CombatIndex } from './combat-index.js';
-import { ambushReachOf } from './hiding.js';
 import { hunterEngageSpec } from './hunting/index.js';
 import { isInvulnerableHuman } from './invulnerable.js';
 import type { Crowding, OwnClaims, Side } from './melee-slots.js';

@@ -603,6 +603,7 @@ export const enGame = {
       ambush: {
         title: 'Blow from hiding',
         text: 'His next hand-to-hand blow or throw deals ×{factor} damage.',
+        rush: 'Walks {walk}% faster until then.',
       },
       blessed: {
         title: 'Blessed',
@@ -1279,6 +1280,7 @@ export const enGame = {
       holdsNeeds: 'Energy and Stamina do not drop',
       hides: 'Hidden from enemies after {seconds} s without moving',
       ambush: 'First blow from hiding ×{factor}',
+      ambushRush: 'Out of hiding {walk}% faster for {seconds} s, with a hand-to-hand weapon',
       damageDealt: '+{pct}% damage',
       criticalHit: '{chance}% chance of a ×{times} blow that stuns for {seconds} s',
       damageTaken: '-{pct}% damage taken',

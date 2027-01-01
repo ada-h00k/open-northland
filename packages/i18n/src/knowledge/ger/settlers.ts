@@ -417,7 +417,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:ambush|Schlag aus dem Versteck]]',
-                'Sein nächster Nahkampfschlag oder Wurf richtet ×{{cloak.ambushFactor}} Schaden an.',
+                'Sein nächster Nahkampfschlag oder Wurf richtet ×{{cloak.ambushFactor}} Schaden an. Mit Nahkampfwaffe geht er bis dahin {{cloak.rushPct}}% schneller.',
                 '[[good:desert_cloak|Wüstenumhang]], bis {{cloak.ambushSeconds}} s nach dem Versteck',
               ],
               [
@@ -942,7 +942,7 @@ export const SETTLERS: ArticleGroup = {
             'Ein aufmerksamer Spieler kann ihn trotzdem finden: Wo er steht, flimmert ganz schwach die Luft. Seine Soldaten bemerken es nicht, und die Minikarte zeigt es nicht.',
             'Ein Schritt, Arbeit, ein eigener Schlag und jeder Treffer verraten ihn sofort, und die {{cloak.seconds}} s beginnen von vorn. Essen und Schlafen stören nicht.',
             'Die eigene Seite und ihre Verbündeten sehen ihn immer, nur blasser.',
-            'Der erste Schlag, Schuss oder Wurf aus dem Versteck richtet ×{{cloak.ambushFactor}} Schaden an und betäubt niemanden. Ein Bogen muss noch im Versteck gespannt werden. Mit Schwert, Speer, [[good:javelin|Wurfspeer]] oder [[good:throwing_axe|Wurfbeil]] kann er noch bis {{cloak.ambushSeconds}} s danach zuschlagen. Der nächste solche Schlag kommt erst, wenn er sich wieder verborgen hat. Ein kritischer Treffer des [[good:amulet_crithit|Trefferamuletts]] erhöht ihn nicht weiter.',
+            'Der erste Schlag, Schuss oder Wurf aus dem Versteck richtet ×{{cloak.ambushFactor}} Schaden an und betäubt niemanden. Ein Bogen muss noch im Versteck gespannt werden. Mit Schwert, Speer, [[good:javelin|Wurfspeer]] oder [[good:throwing_axe|Wurfbeil]] kann er noch bis {{cloak.ambushSeconds}} s danach zuschlagen. Bis dahin geht ein Kämpfer mit Nahkampfwaffe auch {{cloak.rushPct}}% schneller. Der nächste solche Schlag kommt erst, wenn er sich wieder verborgen hat. Ein kritischer Treffer des [[good:amulet_crithit|Trefferamuletts]] erhöht ihn nicht weiter.',
             'Wer verborgen auf Verteidigung oder Angriff steht, läuft dem Feind nicht von weitem entgegen. Mit Schwert oder Speer wartet er, bis jemand auf {{cloak.springs}} Hexfelder herankommt, mit dem Bogen, bis jemand in Reichweite ist. Ein Schlag gegen einen der Seinen in der Nähe ruft ihn sofort heraus.',
             'Nur der sarazenische [[job:sewer|Näher]] fertigt ihn aus {{cloak.wool}} [[good:wool|Wolle]] in der [[building:work_tailor_02|Näherei 3]]. Er verlangt so viel Erfahrung wie der Bau dieser Näherei: {{cloak.works}} Arbeiten im Beruf.',
             'Im [[article:bazaar|Basar]] gibt es ihn auch zu kaufen. Jede Nation kann einen erbeuteten Umhang tragen.',

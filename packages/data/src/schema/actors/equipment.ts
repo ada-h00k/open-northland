@@ -227,6 +227,9 @@ const EquipAmbush = z.strictObject({
   /** Seconds after he comes out of hiding in which a hand-to-hand blow or a throw begun still is that first
    *  one. A bow or a crossbow has to be drawn in hiding. */
   meleeSeconds: z.number().int().positive(),
+  /** Percent of his walking pace a fighter with a hand-to-hand weapon comes out of hiding at, for as long as
+   *  that blow waits for him. */
+  rushPacePct: z.number().int().min(100),
   /** Map points a hidden man with a hand-to-hand weapon lets an enemy come within before he starts the fight
    *  himself, near enough to reach him in `meleeSeconds`; one with a bow starts at his weapon's reach. */
   springsWithin: z.number().int().positive(),

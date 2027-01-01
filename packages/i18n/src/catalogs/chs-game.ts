@@ -581,7 +581,11 @@ export const chsGame = {
         blow: '他隐身后的第一击造成×{factor}伤害。',
         until: '移动、出手或被击中后结束。',
       },
-      ambush: { title: '隐身一击', text: '他的下一次近战攻击或投掷造成×{factor}伤害。' },
+      ambush: {
+        title: '隐身一击',
+        text: '他的下一次近战攻击或投掷造成×{factor}伤害。',
+        rush: '在此之前移动快{walk}%。',
+      },
       blessed: {
         title: '受到祝福',
         text: '生命值每秒增加 {hp} 点，最高可达 {max}%。',
@@ -1210,6 +1214,7 @@ export const chsGame = {
       holdsNeeds: '体力和耐力不再下降',
       hides: '静止 {seconds} 秒后敌人看不见',
       ambush: '隐身后首次攻击 ×{factor}',
+      ambushRush: '持近战武器现身后{seconds}秒内移动快{walk}%',
       damageDealt: '+{pct}% 伤害',
       criticalHit: '{chance}% 几率打出 ×{times} 重击，并使目标眩晕 {seconds} 秒',
       damageTaken: '所受伤害 -{pct}%',
