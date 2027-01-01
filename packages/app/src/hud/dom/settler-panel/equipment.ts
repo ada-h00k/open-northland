@@ -62,6 +62,14 @@ function packedText(packs: readonly PackedGood[]): string {
   return packs.map((pack) => formatMessage(line, { good: pack.label, left: packedLeft(pack) })).join('\n');
 }
 
+const SINGLE_PLACE = 1;
+
+/** What one place of a bundle says: the uses left there, for a good it takes one of, and the good's effect. */
+function placeLines({ uses, effect, leftPcts }: PackedGood, leftPct: number): string[] {
+  if (leftPct === 0) return [messages().hud.settlerPanel.packedNone];
+  return [leftPcts.length > SINGLE_PLACE ? '' : usesText(uses), effect].filter((line) => line !== '');
+}
+
 /** A bundle in a socket: its food, the good beside it that has the most left, and its card of places. */
 function bundleOf(packs: readonly PackedGood[]): SocketBundle {
   const mean = (pcts: readonly number[]): number => pcts.reduce((sum, pct) => sum + pct, 0) / pcts.length;
@@ -71,7 +79,14 @@ function bundleOf(packs: readonly PackedGood[]): SocketBundle {
     besidePct: Math.max(0, ...packs.flatMap((pack) => (pack.base ? [] : pack.leftPcts))),
     card: {
       note: '',
-      cells: packs.flatMap(({ goodId, leftPcts }) => leftPcts.map((leftPct) => ({ goodId, leftPct }))),
+      cells: packs.flatMap((pack) =>
+        pack.leftPcts.map((leftPct) => ({
+          goodId: pack.goodId,
+          label: pack.label,
+          lines: placeLines(pack, leftPct),
+          leftPct,
+        })),
+      ),
     },
   };
 }

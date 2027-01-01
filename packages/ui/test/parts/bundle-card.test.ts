@@ -18,8 +18,8 @@ const bundled = (meadPct: number): SocketModel => ({
     card: {
       note: '',
       cells: [
-        { goodId: 'food_simple', leftPct: 100 },
-        { goodId: 'mead', leftPct: meadPct },
+        { goodId: 'food_simple', label: 'Food', lines: [], leftPct: 100 },
+        { goodId: 'mead', label: 'Mead', lines: [`${meadPct}%`], leftPct: meadPct },
       ],
     },
   },
@@ -105,6 +105,43 @@ describe('the card of a bundle', () => {
       new MouseEvent('mousemove', { clientX: CURSOR.clientX + 5, clientY: CURSOR.clientY + 3 }),
     );
     expect(at()).toEqual([x + 5, y + 3]);
+  });
+
+  it('stays where it is while Alt is down, with a tip on each place, and goes when it is let go', () => {
+    const { socket, face, card, hover } = panelWithSocket();
+    const press = (type: 'keydown' | 'keyup', key = 'Alt'): void => {
+      window.dispatchEvent(new KeyboardEvent(type, { key }));
+    };
+    const open = (): void => {
+      socket.update(bundled(75));
+      hover(true);
+      vi.advanceTimersByTime(TIP_DELAY_MS);
+    };
+    open();
+    const { left, top } = card.style;
+    press('keydown');
+    expect(card.classList.contains('on-bundle-card--held')).toBe(true);
+    face.dispatchEvent(new MouseEvent('mousemove', { clientX: 300, clientY: 300, altKey: true }));
+    hover(false);
+    socket.update(bundled(50));
+    expect([card.hidden, card.style.left, card.style.top]).toEqual([false, left, top]);
+    expect(card.querySelector('.on-socket:last-child')?.getAttribute('data-tip')).toBe('Mead\n50%');
+    press('keyup', 'Shift');
+    expect(card.hidden).toBe(false);
+    press('keyup');
+    expect(card.hidden).toBe(true);
+
+    open();
+    press('keydown');
+    hover(false);
+    window.dispatchEvent(new Event('blur')); // Alt + Tab sends no key up
+    expect(card.hidden).toBe(true);
+
+    open();
+    press('keydown');
+    press('keyup');
+    expect(card.hidden).toBe(false); // the cursor is still on the socket
+    expect(card.classList.contains('on-bundle-card--held')).toBe(false);
   });
 
   it('fills one half for the food and one for what is packed with it', () => {

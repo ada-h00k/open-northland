@@ -107,6 +107,7 @@ describe('equipment sockets', () => {
           {
             goodId: 'food_simple',
             label: 'Food',
+            effect: 'Energy +40%',
             base: true,
             uses: { left: 1, rated: 2, unit: 'portions' },
             leftPcts: [100, 0],
@@ -114,6 +115,7 @@ describe('equipment sockets', () => {
           {
             goodId: 'spice',
             label: 'Spices',
+            effect: 'Meals give more',
             base: false,
             uses: { left: 1, rated: 5, unit: 'pinches' },
             leftPcts: [20],
@@ -121,6 +123,7 @@ describe('equipment sockets', () => {
           {
             goodId: 'mead',
             label: 'Mead',
+            effect: 'Bars drop slower',
             base: false,
             uses: { left: 2, rated: 4, unit: 'sips' },
             leftPcts: [50],
@@ -142,10 +145,10 @@ describe('equipment sockets', () => {
         card: {
           note: '',
           cells: [
-            { goodId: 'food_simple', leftPct: 100 },
-            { goodId: 'food_simple', leftPct: 0 },
-            { goodId: 'spice', leftPct: 20 },
-            { goodId: 'mead', leftPct: 50 },
+            { goodId: 'food_simple', label: 'Food', lines: ['Energy +40%'], leftPct: 100 },
+            { goodId: 'food_simple', label: 'Food', lines: ['none'], leftPct: 0 },
+            { goodId: 'spice', label: 'Spices', lines: ['1 of 5 pinches', 'Meals give more'], leftPct: 20 },
+            { goodId: 'mead', label: 'Mead', lines: ['2 of 4 sips', 'Bars drop slower'], leftPct: 50 },
           ],
         },
       });

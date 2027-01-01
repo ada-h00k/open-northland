@@ -50,6 +50,8 @@ export interface PackedGood {
   readonly label: string;
   /** The good the bundle starts with: a soldier's food. */
   readonly base: boolean;
+  /** Its one-line effect without its rated count; empty when it has none. */
+  readonly effect: string;
   /** What is left of it: the units of a good it takes several of, else the uses of the one; 0 for none. */
   readonly uses: CarriedUses;
   /** The percent left of the unit in each of its places, 0 for an empty one. */
@@ -172,7 +174,16 @@ function packedGoods(
             rated,
             unit: useUnitOf(def.equip),
           };
-    return [{ goodId, label: goodLabel(ctx, def.typeId), base: goodId === bundle.base, uses, leftPcts }];
+    return [
+      {
+        goodId,
+        label: goodLabel(ctx, def.typeId),
+        base: goodId === bundle.base,
+        effect: goodEffectText(def.equip, false),
+        uses,
+        leftPcts,
+      },
+    ];
   });
 }
 

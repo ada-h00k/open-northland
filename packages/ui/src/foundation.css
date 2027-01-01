@@ -4224,6 +4224,22 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   box-shadow: 0 1px 4px #0008;
   pointer-events: none;
 }
+/* The bar along its top lights while Alt holds the card in place for the cursor to come onto it. */
+.on-hud .on-bundle-card::before {
+  content: "";
+  display: block;
+  height: 3px;
+  margin: -5px -5px 4px;
+  border-radius: 2px 2px 0 0;
+  background: #6f944033;
+}
+.on-hud .on-bundle-card--held {
+  pointer-events: auto;
+}
+.on-hud .on-bundle-card--held::before {
+  background: #a5d052;
+  box-shadow: 0 0 6px #a5d05288;
+}
 .on-hud .on-bundle-card__cells {
   display: flex;
   gap: 4px;
