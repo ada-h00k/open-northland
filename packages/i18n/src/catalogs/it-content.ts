@@ -346,12 +346,12 @@ export const itContent = {
     'desert-cloak': {
       title: 'Mantello del deserto',
       summary:
-        'Quattro tuoi soldati stanno fermi nei Mantelli del deserto: dopo 10 secondi per te sbiadiscono e per il nemico spariscono, e la sua pattuglia attacca solo chi non ha il mantello. Più in basso due nemici con gli stessi mantelli spariscono per te finché il tuo uomo non arriva proprio accanto a loro.',
+        'Quattro tuoi soldati stanno fermi nei Mantelli del deserto: dopo 10 secondi per te sbiadiscono e per il nemico spariscono, e la sua pattuglia attacca solo chi non ha il mantello. Più in basso due nemici con gli stessi mantelli spariscono per te finché uno dei tuoi uomini non li trova e comincia la lotta.',
       stages: {
         hide: 'Gli uomini col mantello spariscono',
         approach: 'Manda il nemico proprio accanto a loro',
         foes: 'Due nemici spariscono per te',
-        find: 'Manda il tuo uomo proprio accanto a loro',
+        find: 'Manda i tuoi uomini a cercarli',
       },
     },
     'berserker-brew': {

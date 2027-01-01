@@ -350,12 +350,12 @@ export const enContent = {
     'desert-cloak': {
       title: 'Desert Cloak',
       summary:
-        'Four of your soldiers keep still in Desert Cloaks: after 10 seconds they turn faint for you and vanish for the enemy, whose patrol attacks only the man without a cloak. Further down two enemies in the same cloaks vanish for you until your man comes right up to them.',
+        'Four of your soldiers keep still in Desert Cloaks: after 10 seconds they turn faint for you and vanish for the enemy, whose patrol attacks only the man without a cloak. Further down two enemies in the same cloaks vanish for you until one of your men comes right up to them and the fight begins.',
       stages: {
         hide: 'The cloaked men vanish',
         approach: 'Send the enemy right up to them',
         foes: 'Two enemies vanish for you',
-        find: 'Send your man right up to them',
+        find: 'Send your men to find them',
       },
     },
     'berserker-brew': {

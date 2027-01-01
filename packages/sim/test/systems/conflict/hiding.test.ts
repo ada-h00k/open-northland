@@ -36,6 +36,7 @@ const BLOW = 10;
 /** The fixture's soldier, whom an attack order gives an anchor to come back to. */
 const SOLDIER = 31;
 const LONGEST_FLIGHT_TICKS = 1000;
+const LONGEST_FIGHT_TICKS = 2000;
 /** A blow's clip, and one a man only passes the time with. */
 const STRIKE_ATOMIC = 81;
 const IDLE_ATOMIC = 1;
@@ -191,6 +192,17 @@ describe('a good that hides who keeps still', () => {
     const later = fighterAtNode(sim, AT.hx + FAR, AT.hy, BEAR, null);
     expect(keepsWildTarget(sim.world, later, cloaked)).toBe(false);
     expect(scares()).toBe(false);
+  });
+
+  it('lets a fighter on an attack march who comes upon him strike him down', () => {
+    const { sim, cloaked } = setup();
+    hide(sim);
+    const enemy = enemyAt(sim, FAR);
+    sim.enqueueSetup({ kind: 'attackMoveUnit', entity: enemy, x: AT.hx - FAR, y: AT.hy });
+    for (let i = 0; sim.world.isAlive(cloaked); i++) {
+      if (i > LONGEST_FIGHT_TICKS) throw new Error('he outlives the fight');
+      sim.step();
+    }
   });
 
   it('takes no order to attack him, so nobody is walked up to a man he cannot see', () => {

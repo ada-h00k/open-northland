@@ -349,12 +349,12 @@ export const deContent = {
     'desert-cloak': {
       title: 'Wüstenumhang',
       summary:
-        'Vier deiner Soldaten stehen in Wüstenumhängen still: Nach 10 Sekunden verblassen sie für dich und verschwinden für den Feind, dessen Patrouille nur den Mann ohne Umhang angreift. Weiter unten verschwinden zwei Feinde in denselben Umhängen für dich, bis dein Mann direkt an sie herankommt.',
+        'Vier deiner Soldaten stehen in Wüstenumhängen still: Nach 10 Sekunden verblassen sie für dich und verschwinden für den Feind, dessen Patrouille nur den Mann ohne Umhang angreift. Weiter unten verschwinden zwei Feinde in denselben Umhängen für dich, bis einer deiner Männer auf sie stößt und der Kampf beginnt.',
       stages: {
         hide: 'Die Männer in den Umhängen verschwinden',
         approach: 'Den Feind direkt an sie heranschicken',
         foes: 'Zwei Feinde verschwinden für dich',
-        find: 'Deinen Mann direkt an sie heranschicken',
+        find: 'Deine Männer nach ihnen suchen lassen',
       },
     },
     'berserker-brew': {
