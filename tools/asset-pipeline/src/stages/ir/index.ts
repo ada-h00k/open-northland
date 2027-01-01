@@ -1,16 +1,10 @@
 import { basename } from 'node:path';
 import {
-  type BuildingType,
   type ContentSet,
   emptySoundBank,
-  type GoodType,
   IR_VERSION,
-  type LandscapeGfx,
-  type LandscapeGroup,
-  type LandscapeType,
   PERSONAL_NAMES,
   parseContentSet,
-  type VehicleType,
 } from '@open-northland/data';
 import {
   extractAnimalCalls,
@@ -33,6 +27,7 @@ import { applyBuildingGraphicsOverlays } from './building-overlays.js';
 import { fillBuildingRecipes, pairVehicleGoods } from './building-recipes.js';
 import { loadBuildingSets } from './building-sets.js';
 import { loadCifTable, loadIniTable } from './cif-tables.js';
+import { withEngineAmulets } from './engine-amulets.js';
 import { withEngineVehicles } from './engine-vehicles.js';
 import { buildGatheringPipeline } from './gathering-pipeline.js';
 import { loadHumanPalettes } from './human-palettes.js';
@@ -164,7 +159,7 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
   );
   const sounds = await addAttackAlerts(roots, soundBank, tribes, animals);
   const buildingsWithCosts = applyBuildingGraphicsOverlays(buildings, buildingGraphicsOverlays);
-  const frost = withEngineFrostAmulet({
+  const amulets = withEngineAmulets({
     goods: pairVehicleGoods(goods, buildingsWithCosts),
     buildings: buildingsWithCosts,
     vehicles,
@@ -174,9 +169,9 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
   });
   assertJobExperienceConsistent(jobExperience, tribes);
   const added = withEngineVehicles({
-    goods: frost.goods,
-    buildings: frost.buildings,
-    vehicles: frost.vehicles,
+    goods: amulets.goods,
+    buildings: amulets.buildings,
+    vehicles: amulets.vehicles,
     tribes,
     jobExperience,
     vehicleGraphics,
@@ -231,9 +226,9 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
     armor,
     animals,
     vehicles: added.vehicles,
-    landscape: frost.landscape,
-    landscapeGfx: frost.landscapeGfx,
-    landscapeGroups: frost.landscapeGroups,
+    landscape: amulets.landscape,
+    landscapeGfx: amulets.landscapeGfx,
+    landscapeGroups: amulets.landscapeGroups,
     gatheringPipeline,
     gfxPatterns,
     gfxPatternTransitions,
@@ -280,140 +275,4 @@ export async function writeIr(roots: SourceRoots, out: string): Promise<ContentS
   const set = await buildIr(roots);
   await writeJsonFile(out, 'ir.json', set);
   return set;
-}
-
-const FROST_AMULET_ID = 'amulet_frost';
-/** The frost amulet's good id, which the data pack keeps free below its own later goods. */
-export const FROST_AMULET_GOOD_TYPE = 66;
-/** The frost amulet pile's landscape type, the first after the pack's own. */
-export const FROST_AMULET_LANDSCAPE_TYPE = 103;
-const FROST_AMULET_PCT = 150;
-const FROST_AMULET_EDIT_NAME = 'amulett frost';
-const FROST_AMULET_PALETTE = 'goods_amulet_frost';
-const REFERENCE_AMULET_ID = 'amulet_speed';
-
-interface FrostAmuletTables {
-  readonly goods: readonly GoodType[];
-  readonly buildings: readonly BuildingType[];
-  readonly vehicles: readonly VehicleType[];
-  readonly landscape: readonly LandscapeType[];
-  readonly landscapeGfx: readonly LandscapeGfx[];
-  readonly landscapeGroups: readonly LandscapeGroup[];
-}
-
-/**
- * Add Open Northland's non-craftable `amulet_frost` at its pinned ids when the source pack carries amulets
- * and omits it: the good row, storage slots in non-producing stores/barracks, vehicle cargo admission, and
- * ground-pile landscape/graphics/group entries so it can be stored, hauled, and placed in the editor.
- */
-export function withEngineFrostAmulet(tables: FrostAmuletTables): {
-  goods: GoodType[];
-  buildings: BuildingType[];
-  vehicles: VehicleType[];
-  landscape: LandscapeType[];
-  landscapeGfx: LandscapeGfx[];
-  landscapeGroups: LandscapeGroup[];
-} {
-  const ref = tables.goods.find((g) => g.id === REFERENCE_AMULET_ID);
-  if (ref === undefined || tables.goods.some((g) => g.id === FROST_AMULET_ID)) {
-    return {
-      goods: [...tables.goods],
-      buildings: [...tables.buildings],
-      vehicles: [...tables.vehicles],
-      landscape: [...tables.landscape],
-      landscapeGfx: [...tables.landscapeGfx],
-      landscapeGroups: [...tables.landscapeGroups],
-    };
-  }
-  const nextGoodType = FROST_AMULET_GOOD_TYPE;
-  const taken = tables.goods.find((g) => g.typeId === nextGoodType);
-  if (taken !== undefined) throw new Error(`good ${taken.id} takes the frost amulet's id ${nextGoodType}`);
-  const refLandscape =
-    ref.landscapeType === undefined
-      ? undefined
-      : tables.landscape.find((l) => l.typeId === ref.landscapeType);
-  const nextLandscapeType = refLandscape === undefined ? undefined : FROST_AMULET_LANDSCAPE_TYPE;
-  const takenLandscape = tables.landscape.find((l) => l.typeId === nextLandscapeType);
-  if (takenLandscape !== undefined) {
-    throw new Error(`landscape ${takenLandscape.id} takes the frost amulet's type ${nextLandscapeType}`);
-  }
-  const refGfx =
-    ref.landscapeType === undefined
-      ? undefined
-      : tables.landscapeGfx.find((g) => g.logicType === ref.landscapeType);
-
-  const frostGood: GoodType = {
-    typeId: nextGoodType,
-    id: FROST_AMULET_ID,
-    name: FROST_AMULET_ID,
-    weight: 0,
-    atomics: {},
-    ...(nextLandscapeType !== undefined ? { landscapeType: nextLandscapeType } : {}),
-    productionInputs: [],
-    classification: { producedOnMap: false, producedInHouse: false, inputGood: false },
-    equip: { category: 'misc', wears: false, frostOnHitPct: FROST_AMULET_PCT },
-  };
-
-  const buildings = tables.buildings.map((building) => {
-    if (building.produces.includes(ref.typeId)) return building;
-    const refSlot = building.stock.find((slot) => slot.goodType === ref.typeId);
-    if (refSlot === undefined || building.stock.some((slot) => slot.goodType === nextGoodType)) {
-      return building;
-    }
-    return { ...building, stock: [...building.stock, { ...refSlot, goodType: nextGoodType }] };
-  });
-
-  const vehicles = tables.vehicles.map((vehicle) => {
-    if (!vehicle.cargoGoods.includes(ref.typeId) || vehicle.cargoGoods.includes(nextGoodType)) return vehicle;
-    return { ...vehicle, cargoGoods: [...vehicle.cargoGoods, nextGoodType] };
-  });
-
-  const landscape = [...tables.landscape];
-  if (refLandscape !== undefined && nextLandscapeType !== undefined) {
-    landscape.push({
-      ...refLandscape,
-      typeId: nextLandscapeType,
-      id: FROST_AMULET_ID,
-      name: FROST_AMULET_ID,
-      transitions: refLandscape.transitions.map((row) =>
-        row.map((value, index) => {
-          if (index === 1 && value === refLandscape.typeId) return nextLandscapeType;
-          if (index === 4 && value === ref.typeId) return nextGoodType;
-          return value;
-        }),
-      ),
-    });
-  }
-
-  const landscapeGfx = [...tables.landscapeGfx];
-  if (refGfx !== undefined && nextLandscapeType !== undefined) {
-    const nextIndex = Math.max(...tables.landscapeGfx.map((g) => g.index)) + 1;
-    landscapeGfx.push({
-      ...refGfx,
-      index: nextIndex,
-      editName: FROST_AMULET_EDIT_NAME,
-      logicType: nextLandscapeType,
-      paletteName: FROST_AMULET_PALETTE,
-    });
-  }
-
-  const landscapeGroups = [...tables.landscapeGroups];
-  const refGroup =
-    refGfx === undefined ? undefined : tables.landscapeGroups.find((g) => g.name === refGfx.editName);
-  if (refGroup !== undefined && !landscapeGroups.some((g) => g.name === FROST_AMULET_EDIT_NAME)) {
-    landscapeGroups.push({
-      ...refGroup,
-      name: FROST_AMULET_EDIT_NAME,
-      items: refGroup.items.map((item) => ({ ...item, graphic: FROST_AMULET_EDIT_NAME })),
-    });
-  }
-
-  return {
-    goods: [...tables.goods, frostGood].sort((a, b) => a.typeId - b.typeId),
-    buildings,
-    vehicles,
-    landscape,
-    landscapeGfx,
-    landscapeGroups,
-  };
 }

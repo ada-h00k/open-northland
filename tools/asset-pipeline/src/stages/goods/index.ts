@@ -6,6 +6,12 @@ import { DATA_BOBS_DIR, type SourceRoots } from '../../roots.js';
 import { type BobAtlasCatalog, emitIndexedAndPreviewAtlas, writeJsonFile } from '../content-tree.js';
 import { identityPalette, writeLutPng } from '../palette-lut.js';
 import { readShippedSourceFile } from '../source-files.js';
+import {
+  AMULET_SOURCE_PALETTE,
+  type AmuletPalette,
+  ENGINE_AMULET_PALETTES,
+  rampedPalette,
+} from './amulet-palettes.js';
 import { buildGoodIcons, GOODS_ATLAS_STEM, type GoodIcon, loadGoods } from './icons.js';
 import { loadGoodsPalette, loadPaletteAliases } from './palettes.js';
 
@@ -32,9 +38,9 @@ const PREVIEW_PALETTE = 'goods_wood';
 /** The neutral palette the app's iconless-good fallback recolours through, pinned into the LUT so its row
  *  exists even when no bound good references it. */
 const GENERIC_ICON_PALETTE = 'goods01';
-/** Engine-synthesized icy-blue palette for `amulet_frost`, recolouring the shared amulet bob frame. */
-const FROST_AMULET_PALETTE = 'goods_amulet_frost';
-const FROST_AMULET_SOURCE_PALETTE = 'goods_iron';
+const AMULET_PALETTE_BY_NAME: ReadonlyMap<string, AmuletPalette> = new Map(
+  Object.values(ENGINE_AMULET_PALETTES).map((palette) => [palette.name, palette]),
+);
 
 /** The emitted `goods/manifest.json`. */
 export interface GoodsManifest {
@@ -71,8 +77,11 @@ export async function convertGoodsStage(
   }
 
   const amuletBase = icons.amulet_defense ?? icons.amulet_strength;
-  if (icons.amulet_frost === undefined && amuletBase !== undefined) {
-    icons = { ...icons, amulet_frost: { ...amuletBase, palette: FROST_AMULET_PALETTE } };
+  if (amuletBase !== undefined) {
+    const added = Object.entries(ENGINE_AMULET_PALETTES).map(
+      ([id, { name }]) => [id, { ...amuletBase, palette: name }] as const,
+    );
+    icons = { ...Object.fromEntries(added), ...icons };
   }
 
   const paletteAliases = await loadPaletteAliases(roots);
@@ -84,12 +93,14 @@ export async function convertGoodsStage(
   const paletteByName = new Map<string, Uint8Array>();
   const ordered: Uint8Array[] = [];
   for (const name of paletteNames) {
+    const amulet = AMULET_PALETTE_BY_NAME.get(name);
     let palette =
-      name === FROST_AMULET_PALETTE
-        ? frostAmuletPalette(
-            (await loadGoodsPalette(roots, FROST_AMULET_SOURCE_PALETTE, paletteAliases)) ?? identityPalette(),
-          )
-        : await loadGoodsPalette(roots, name, paletteAliases);
+      amulet === undefined
+        ? await loadGoodsPalette(roots, name, paletteAliases)
+        : rampedPalette(
+            (await loadGoodsPalette(roots, AMULET_SOURCE_PALETTE, paletteAliases)) ?? identityPalette(),
+            amulet.ramp,
+          );
     if (palette === undefined) {
       reportMissing('goods', `palette "${name}"`, 'unavailable; the goods draw on a neutral row');
       palette = identityPalette();
@@ -108,12 +119,10 @@ export async function convertGoodsStage(
       PREVIEW_PALETTE,
       paletteByName.get(PREVIEW_PALETTE) ?? identityPalette(),
     );
-    const frostPalette = paletteByName.get(FROST_AMULET_PALETTE);
-    if (frostPalette !== undefined) {
-      await bobAtlases.writeAtlas(
-        `${GOODS_ATLAS_STEM}.${FROST_AMULET_PALETTE}`,
-        packBobAtlas(bmd, frostPalette),
-      );
+    for (const name of AMULET_PALETTE_BY_NAME.keys()) {
+      const palette = paletteByName.get(name);
+      if (palette === undefined) continue;
+      await bobAtlases.writeAtlas(`${GOODS_ATLAS_STEM}.${name}`, packBobAtlas(bmd, palette));
     }
     frames = emitted.frames;
   } catch (err) {
@@ -132,27 +141,4 @@ export async function convertGoodsStage(
   await writeJsonFile(outDir, `${GOODS_CONTENT_DIR}/manifest.json`, manifest);
 
   return { frames, palettes: paletteNames.length, icons: Object.keys(icons).length };
-}
-
-/** Recolour a 768-byte RGB palette into a glacial blue-cyan ramp preserving its luminance curve. */
-function frostAmuletPalette(source: Uint8Array): Uint8Array {
-  const out = new Uint8Array(source.length);
-  for (let i = 0; i + 2 < source.length; i += 3) {
-    const r = source[i] ?? 0;
-    const g = source[i + 1] ?? 0;
-    const b = source[i + 2] ?? 0;
-    const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    if (l <= 0.5) {
-      const t = l * 2;
-      out[i] = Math.round(16 + (74 - 16) * t);
-      out[i + 1] = Math.round(46 + (188 - 46) * t);
-      out[i + 2] = Math.round(96 + (245 - 96) * t);
-    } else {
-      const t = (l - 0.5) * 2;
-      out[i] = Math.round(74 + (236 - 74) * t);
-      out[i + 1] = Math.round(188 + (250 - 188) * t);
-      out[i + 2] = Math.round(245 + (255 - 245) * t);
-    }
-  }
-  return out;
 }
