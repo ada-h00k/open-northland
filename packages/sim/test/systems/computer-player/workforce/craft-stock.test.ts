@@ -141,7 +141,7 @@ describe('stock-driven craft seats', () => {
     expect(held(0, shortLine, 100)).toEqual([['short'], ['short']]);
   });
 
-  it('makes one bag good for each man without, a share of the men or a few at a time, and a spare', () => {
+  it('makes one bag good for each man without or a few at a time, and a spare', () => {
     const work = (target: Extract<StockTarget, { kind: 'bagged' }>, stock: number, carrying: number) => {
       const plan: StockCraftPlan = { wants: [{ goods: ['spear'], target }], overflow: [] };
       const r = reads({ [SPEAR]: stock }, {}, { bag: () => ({ users: 20, carrying }) });
@@ -149,10 +149,24 @@ describe('stock-driven craft seats', () => {
     };
     expect(work({ kind: 'bagged', spare: 2 }, 6, 15)).toBe(true);
     expect(work({ kind: 'bagged', spare: 2 }, 7, 15)).toBe(false);
-    expect(work({ kind: 'bagged', pct: 50 }, 4, 5)).toBe(true);
-    expect(work({ kind: 'bagged', pct: 50 }, 5, 5)).toBe(false);
     expect(work({ kind: 'bagged', most: 3 }, 2, 0)).toBe(true);
     expect(work({ kind: 'bagged', most: 3 }, 3, 0)).toBe(false);
+  });
+
+  it('makes no surplus of a capped bag good', () => {
+    const surplus = (capped?: true) => {
+      const plan: StockCraftPlan = {
+        wants: [
+          { goods: ['sword'], target: { kind: 'bagged' } },
+          { goods: ['spear'], target: { kind: 'bagged', ...(capped && { capped }) } },
+        ],
+        overflow: [],
+      };
+      return stockSeats(plan, reads({}, {}, { bag: () => ({ users: 20, carrying: 0 }) }), PRODUCTS, [[]])
+        .surplus;
+    };
+    expect(surplus()).toEqual([['sword'], ['spear']]);
+    expect(surplus(true)).toEqual([['sword']]);
   });
 
   it('makes of two bag goods only the lacking one, and counts none the workshop cannot make', () => {

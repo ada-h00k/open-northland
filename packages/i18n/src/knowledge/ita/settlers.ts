@@ -169,7 +169,7 @@ export const SETTLERS: ArticleGroup = {
                 '{{talk.shortSeconds}}-{{talk.longSeconds}} s',
                 'Fino a +{{talk.pct}}% di socialità.',
               ],
-              ['Restare a casa, se il colono ha un coniuge', '-', 'Socialità al 100%.'],
+              ['Avere un figlio, ciascun genitore', '-', '+{{family.coupleCompanyPct}}% di socialità.'],
               ['Un sorso di [[good:beer|Birra]]', '-', 'La socialità non scende per {{draught.beerHold}}.'],
             ],
             num: [1],
@@ -508,7 +508,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Poi i genitori restano insieme in casa per {{family.coupleTime}}. Intanto il padre non lavora. Nella stessa abitazione più coppie possono fare un figlio nello stesso momento.',
+          p: 'Poi i genitori restano insieme in casa per {{family.coupleTime}}. Intanto il padre non lavora. Alla nascita ciascuno guadagna +{{family.coupleCompanyPct}}% di [[article:needs|socialità]], mentre il solo entrare in casa non ne dà. Nella stessa abitazione più coppie possono fare un figlio nello stesso momento.',
         },
         {
           h: "Assegnare un'abitazione",

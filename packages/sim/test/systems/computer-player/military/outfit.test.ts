@@ -330,12 +330,15 @@ describe('outfitGrantOrders - every shipped good for a soldier', () => {
     expect([...granted].sort()).toEqual([...wanted].sort());
     expect(soldiersOnly).toEqual(granted);
 
-    // The settlement's own goods go to every man, the parchments to the workers alone.
+    // The settlement's own goods go to every man, the beer and the parchments to the workers alone.
     const settlement = settlementGrantOrders(sim.world, ctxOf(sim), SEAT);
     const audiences = settlement.flatMap((c) =>
       c.kind === 'setAssistantGrantAudience' ? [[ids.get(c.goodType), ...c.groups]] : [],
     );
-    expect(audiences).toEqual([['parchment', 'workers']]);
+    expect(audiences).toEqual([
+      ['beer', 'workers'],
+      ['parchment', 'workers'],
+    ]);
 
     for (const c of [...orders, ...settlement]) sim.enqueueSetup(c);
     sim.step();

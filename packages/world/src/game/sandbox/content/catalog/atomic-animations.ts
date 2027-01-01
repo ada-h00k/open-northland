@@ -143,6 +143,9 @@ function slayClip(species: string, name: string) {
 
 export const CATAPULT_ANIMATION = 'viking_catapult_attack';
 
+/** The frames the pack's make_love clips, hers and his, pay company on. */
+const MAKE_LOVE_PULSE_FRAMES = [5, 10, 20, 30, 40] as const;
+
 export function buildSandboxAtomicAnimations(): readonly object[] {
   return [
     ...[...new Map(CREATURE_ATTACKS.map((attack) => [attack.name, attack])).values()].map((attack) => ({
@@ -167,8 +170,8 @@ export function buildSandboxAtomicAnimations(): readonly object[] {
     needClip('viking_civilist_enjoy', 25, SOCIAL, [10, 12, 14, 16, 18], 100),
     needClip('viking_woman_enjoy', 100, SOCIAL, [20, 40, 60, 80, 95], 800),
     clip('viking_civilist_kissed', 50),
-    clip('viking_woman_make_love', 50),
-    clip('viking_civilist_make_love', 240),
+    needClip('viking_woman_make_love', 50, SOCIAL, MAKE_LOVE_PULSE_FRAMES, TALK_PULSE_VALUE),
+    needClip('viking_civilist_make_love', 240, SOCIAL, MAKE_LOVE_PULSE_FRAMES, TALK_PULSE_VALUE),
     // Extracted lengths and channel-3 pulse rows. The woman restores little while listening because she
     // recovers on her talking turn, the pair alternating roles.
     needClip(

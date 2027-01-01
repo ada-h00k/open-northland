@@ -28,7 +28,7 @@ const RATION = 67;
 const BUILDER_TRACK = DEFENCE_TRACK + 1;
 
 /** {@link armedContent} with a good for every soldier, one for archers, one for the learning trades, one for
- *  the men who are no fighters, and two that a third packs in the bag. */
+ *  the workers, and two that a third packs in the bag. */
 function bagContent(): ContentSet {
   const base = armedContent();
   const bagged = (typeId: number, equip: object) => ({
@@ -82,7 +82,7 @@ describe("the seat's men a bag good serves", () => {
     expect(use(HEALING)).toEqual({ users: 5, carrying: 0 });
     expect(use(BURNING)).toEqual({ users: 2, carrying: 0 });
     expect(use(LESSON)).toEqual({ users: 4, carrying: 0 });
-    expect(use(COMPANY)).toEqual({ users: 5, carrying: 0 });
+    expect(use(COMPANY)).toEqual({ users: 4, carrying: 0 });
 
     const spearmen = [...sim.world.query(Settler)]
       .filter((e) => sim.world.get(e, Settler).jobType === SPEARMAN)

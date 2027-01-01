@@ -139,6 +139,10 @@ const EAT_ATOMIC = 10;
 const CRAFT_ATOMIC = 46;
 const CRAFT_CLIP_TICKS = 1000;
 const MEAL = needBar(4000);
+/** The make_love slot, and the company (`event` type 3) its clip pays each of the couple. */
+const MAKE_LOVE_ATOMIC = 78;
+const MAKE_LOVE_TICKS = 240;
+const COUPLE_COMPANY = needBar(4000);
 
 function familyContent(): ContentSet {
   return parseContentSet(
@@ -217,6 +221,8 @@ function familyContent(): ContentSet {
           atomicBindings: [
             { jobType: WOMAN, atomicId: EAT_ATOMIC, animation: 'viking_eat' },
             { jobType: CIVILIST, atomicId: EAT_ATOMIC, animation: 'viking_eat' },
+            { jobType: WOMAN, atomicId: MAKE_LOVE_ATOMIC, animation: 'viking_make_love' },
+            { jobType: CIVILIST, atomicId: MAKE_LOVE_ATOMIC, animation: 'viking_make_love' },
           ],
         },
         { typeId: WOLF, id: 'wolves', kind: 'animal' },
@@ -236,6 +242,12 @@ function familyContent(): ContentSet {
       // The eat clip's single `event <at> 2 +4000`: what one meal is worth to the eater's hunger.
       atomicAnimations: [
         { id: 'viking_eat', name: 'viking_eat', length: 5, events: [{ at: 3, type: 2, value: 4000 }] },
+        {
+          id: 'viking_make_love',
+          name: 'viking_make_love',
+          length: MAKE_LOVE_TICKS,
+          events: [{ at: 20, type: 3, value: 4000 }],
+        },
       ],
     }),
   );
@@ -777,16 +789,22 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     expect(walked).toBe(true);
   });
 
-  it("fills a lonely husband's company as the child order brings him in", () => {
+  it('pays the couple the company of their clip at the birth, and none for coming in', () => {
     const { sim, woman, man, home } = familySim(3);
     orderChildOf(sim, woman(), man(), home());
     sim.step();
     sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
     setNeeds(sim, man(), { enjoyment: ONE });
 
-    runUntil(sim, () => sim.world.tryGet(man(), Resting)?.at === home(), 600, 'husband walks home');
+    runUntil(sim, () => sim.world.has(woman(), MakingLove), 600, 'the couple is home');
+    expect(needsOf(sim, man()).enjoyment).toBe(ONE);
+    setNeeds(sim, woman(), { enjoyment: ONE });
 
-    expect(needsOf(sim, man()).enjoyment).toBe(0);
+    runUntil(sim, () => !sim.world.has(woman(), ChildOrder), MAKE_LOVE_TICKS + 1, 'the child is born');
+    for (const parent of [woman(), man()]) {
+      const paid = fx.sub(ONE, needsOf(sim, parent).enjoyment);
+      expect(Math.abs(paid - COUPLE_COMPANY)).toBeLessThanOrEqual(drainRise(1, 'enjoyment'));
+    }
   });
 
   it('waits for a husband aboard a vehicle, then calls him home once he steps off', () => {

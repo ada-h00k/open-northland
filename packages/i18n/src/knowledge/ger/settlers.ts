@@ -169,7 +169,11 @@ export const SETTLERS: ArticleGroup = {
                 '{{talk.shortSeconds}}-{{talk.longSeconds}} s',
                 'Bis +{{talk.pct}}% Soziale Motivation.',
               ],
-              ['Aufenthalt zu Hause, wenn der Siedler verheiratet ist', '-', 'Soziale Motivation 100%.'],
+              [
+                'Ein Kind bekommen, jeder Elternteil',
+                '-',
+                '+{{family.coupleCompanyPct}}% Soziale Motivation.',
+              ],
               [
                 'Ein Schluck [[good:beer|Bier]]',
                 '-',
@@ -511,7 +515,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Danach bleiben die Eltern {{family.coupleTime}} zusammen im Haus. Der Vater arbeitet in dieser Zeit nicht. In einem Wohnhaus können mehrere Paare gleichzeitig ein Kind zeugen.',
+          p: 'Danach bleiben die Eltern {{family.coupleTime}} zusammen im Haus. Der Vater arbeitet in dieser Zeit nicht. Bei der Geburt bekommt jeder von ihnen +{{family.coupleCompanyPct}}% [[article:needs|Soziale Motivation]], das bloße Betreten des Hauses bringt keine. In einem Wohnhaus können mehrere Paare gleichzeitig ein Kind zeugen.',
         },
         {
           h: 'Wohnhaus zuweisen',

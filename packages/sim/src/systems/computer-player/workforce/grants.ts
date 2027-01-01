@@ -17,13 +17,13 @@ import { underAttack } from '../strategy/military.js';
  *  men who take them.
  *  Owner ruling: the vikings live on mead, so bread goes to the children and, in the soldiers' outfit
  *  (`../military/outfit.ts`), to the fighters, and boots and tools speed every trade up; mead goes to every
- *  group of men, civilians included. The assistant gives a tool only to a trade that works with one, and
- *  beer, which only a nation that brews it ever stocks, to no fighter. Spices, which only the Saracens and
- *  Egyptians make, go as mead does. Parchments go to the workers of every nation (owner ruling), whose every
- *  work they teach by. */
+ *  group of men, civilians included. The assistant gives a tool only to a trade that works with one. Beer,
+ *  which only a nation that brews it ever stocks, goes to the workers alone (owner ruling): it saves the work
+ *  a talk would take. Spices, which only the Saracens and Egyptians make, go as mead does. Parchments go to
+ *  the workers of every nation (owner ruling), whose every work they teach by. */
 const SETTLEMENT_GRANTS = new Map<string, readonly AssistantGrantGroup[]>([
   ['mead', ASSISTANT_GRANT_GROUPS],
-  ['beer', ASSISTANT_GRANT_GROUPS],
+  ['beer', ['workers']],
   ['spice', ASSISTANT_GRANT_GROUPS],
   ['shoes', ASSISTANT_GRANT_GROUPS],
   ['tool_iron', ASSISTANT_GRANT_GROUPS],

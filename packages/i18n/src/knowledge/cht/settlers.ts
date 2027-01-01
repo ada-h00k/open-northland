@@ -138,7 +138,7 @@ export const SETTLERS: ArticleGroup = {
             head: ['活動', '時長', '效果'],
             rows: [
               ['交談', '{{talk.shortSeconds}}-{{talk.longSeconds}}秒', '社交最多+{{talk.pct}}%。'],
-              ['有配偶的居民留在家裡', '-', '社交100%。'],
+              ['生育孩子，父母雙方', '-', '社交+{{family.coupleCompanyPct}}%。'],
               ['喝一口[[good:beer|啤酒]]', '-', '{{draught.beerHold}}內社交不下降。'],
             ],
             num: [1],
@@ -458,7 +458,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '之後父母一起在家裡待{{family.coupleTime}}，父親這段時間不工作。同一住所裡可以有幾對夫妻同時生孩子。',
+          p: '之後父母一起在家裡待{{family.coupleTime}}，父親這段時間不工作。孩子出生時，父母雙方各得+{{family.coupleCompanyPct}}%[[article:needs|社交]]，單是回到家裡不會增加社交。同一住所裡可以有幾對夫妻同時生孩子。',
         },
         {
           h: '指派住所',

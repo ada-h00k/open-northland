@@ -3,16 +3,26 @@ import {
   AssistantChildOrder,
   ChildOrder,
   consumeAssistantCounter,
+  Female,
   MakingLove,
   Marriage,
+  needsEnabled,
   ownerOf,
   recordLedgerCount,
+  Settler,
+  SettlerNeeds,
 } from '../../../components/index.js';
 import { CIVILIST_JOB } from '../../../core/content-index/jobs.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
-import { atomicDurationForName, boundAtomicAnimation } from '../../readviews/animations.js';
-import { playedIdentity } from '../../readviews/index.js';
+import { carriesNeeds, mutNeeds } from '../../lifecycle/needs/index.js';
+import { applyNeedUnits } from '../../lifecycle/needs/scale.js';
+import {
+  atomicDurationForName,
+  atomicEventChannelDelta,
+  boundAtomicAnimation,
+} from '../../readviews/animations.js';
+import { ATOMIC_EVENT_CHANNEL, playedIdentity } from '../../readviews/index.js';
 import { stepOut } from '../../settlers/indoors.js';
 import { spawnNewborn } from '../../spawn/index.js';
 
@@ -31,11 +41,32 @@ const COUPLE_SEXES = [true, false] as const;
  *  grown woman's and a grown man's civilian job, or the pinned fallback when neither resolves. A nation's
  *  own time is the length its clip has. */
 export function makeLoveDuration(content: ContentSet, tribe: number): number {
-  const durations = COUPLE_SEXES.map((female) => personJob(content, CIVILIST_JOB, undefined, female))
-    .map((jobType) => boundAtomicAnimation(content, playedIdentity(tribe, jobType), MAKE_LOVE_ATOMIC_ID))
+  const durations = COUPLE_SEXES.map((female) => makeLoveClip(content, tribe, female))
     .filter((name): name is string => name !== undefined)
     .map((name) => atomicDurationForName(content, name));
   return durations.length > 0 ? Math.max(...durations) : MAKE_LOVE_DURATION_FALLBACK;
+}
+
+/** The make_love clip `tribe` binds to a grown woman's or a grown man's civilian job. */
+function makeLoveClip(content: ContentSet, tribe: number, female: boolean): string | undefined {
+  const jobType = personJob(content, CIVILIST_JOB, undefined, female);
+  return boundAtomicAnimation(content, playedIdentity(tribe, jobType), MAKE_LOVE_ATOMIC_ID);
+}
+
+/** The need units of company a child made gives each of the couple, from the make_love clip's events. */
+export function makeLoveCompanyUnits(content: ContentSet, tribe: number, female: boolean): number {
+  const clip = makeLoveClip(content, tribe, female);
+  return clip === undefined ? 0 : atomicEventChannelDelta(content, clip, ATOMIC_EVENT_CHANNEL.LEISURE);
+}
+
+/** Pay `e` the company of its make_love clip, as a talk pays its own. Our rule: coming home for anything else
+ *  gives none. Approximation: no clip plays on a couple indoors, so its events land together at the birth. */
+function payCompany(world: World, ctx: SystemContext, e: Entity): void {
+  if (!needsEnabled(world) || !world.has(e, SettlerNeeds) || !carriesNeeds(world, ctx.content, e)) return;
+  const units = makeLoveCompanyUnits(ctx.content, world.get(e, Settler).tribe, world.has(e, Female));
+  if (units === 0) return;
+  const needs = mutNeeds(world, e, ctx.tick);
+  needs.enjoyment = applyNeedUnits(needs.enjoyment, units);
 }
 
 /** The birth: the newborn joins the family, linked to both parents, and the family steps back outside.
@@ -59,6 +90,8 @@ export function birth(
   }
   world.remove(mother, ChildOrder);
   world.remove(mother, MakingLove);
+  payCompany(world, ctx, mother);
+  payCompany(world, ctx, father);
   stepOut(world, mother);
   stepOut(world, father);
   recordLedgerCount(world, ownerOf(world, baby), 'settlersBorn');

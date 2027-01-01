@@ -159,7 +159,7 @@ export const SETTLERS: ArticleGroup = {
             head: ['Czynność', 'Czas', 'Daje'],
             rows: [
               ['Rozmowa', '{{talk.shortSeconds}}-{{talk.longSeconds}} s', 'Do +{{talk.pct}}% Towarzystwa.'],
-              ['Pobyt w domu, gdy osadnik ma małżonka', '-', 'Towarzystwo 100%.'],
+              ['Zrobienie dziecka, każde z rodziców', '-', '+{{family.coupleCompanyPct}}% Towarzystwa.'],
               ['Łyk [[good:beer|Piwa]]', '-', 'Towarzystwo nie spada przez {{draught.beerHold}}.'],
             ],
             num: [1],
@@ -491,7 +491,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Potem rodzice spędzają razem w domu {{family.coupleTime}}. Ojciec wtedy nie pracuje. W jednym domu może się starać o dziecko kilka par naraz.',
+          p: 'Potem rodzice spędzają razem w domu {{family.coupleTime}}. Ojciec wtedy nie pracuje. Po narodzinach każde z nich dostaje +{{family.coupleCompanyPct}}% [[article:needs|Towarzystwa]], a samo wejście do domu nic do niego nie dodaje. W jednym domu może się starać o dziecko kilka par naraz.',
         },
         {
           h: 'Przydział domu',

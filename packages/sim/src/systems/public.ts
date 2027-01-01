@@ -173,7 +173,7 @@ export { defaultWeaponLine, hasWeaponLine } from './equipment/weapon-line.js';
 export { CARRYING_WEAR_FACTOR, KEPT_USES_PCT, keepsUses, usesLeftOf } from './equipment/wear.js';
 // What a child costs and how long a couple of a nation makes it, for the Knowledge.
 export { CHILD_FOOD_TIERS, CROCKERY_CHILD_FOOD_SAVING } from './family/children/food-cost.js';
-export { makeLoveDuration } from './family/children/make-love.js';
+export { makeLoveCompanyUnits, makeLoveDuration } from './family/children/make-love.js';
 export { isOnMission } from './family/eligibility.js';
 export { houseFootprintOf } from './footprint/geometry.js';
 export {

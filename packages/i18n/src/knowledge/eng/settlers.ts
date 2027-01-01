@@ -160,7 +160,7 @@ export const SETTLERS: ArticleGroup = {
                 '{{talk.shortSeconds}}-{{talk.longSeconds}} s',
                 'Up to +{{talk.pct}}% Social Motivation.',
               ],
-              ['Staying at home, when the settler has a spouse', '-', 'Social Motivation 100%.'],
+              ['Having a child, each parent', '-', '+{{family.coupleCompanyPct}}% Social Motivation.'],
               [
                 'A sip of [[good:beer|Beer]]',
                 '-',
@@ -504,7 +504,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Then the parents stay at home together for {{family.coupleTime}}. The father does not work meanwhile. Several couples in one dwelling can make a child at once.',
+          p: 'Then the parents stay at home together for {{family.coupleTime}}. The father does not work meanwhile. At the birth each of them gains +{{family.coupleCompanyPct}}% [[article:needs|Social Motivation]], while just stepping into the home adds none. Several couples in one dwelling can make a child at once.',
         },
         {
           h: 'Assigning a dwelling',

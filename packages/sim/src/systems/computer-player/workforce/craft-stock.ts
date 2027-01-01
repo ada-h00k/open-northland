@@ -28,10 +28,10 @@ export type StockTarget =
   | { readonly kind: 'bareSoldiers' }
   /** A unit for each of the seat's men the good serves who carries none ({@link StockReads.bag}), counting
    *  at most `most` of them at once, so a large army's want does not outgrow the others, plus `spare`
-   *  units. With `pct` only that share of the men is to carry one. */
+   *  units. With `capped` no surplus is made past it. */
   | {
       readonly kind: 'bagged';
-      readonly pct?: number;
+      readonly capped?: true;
       readonly most?: number;
       readonly spare?: number;
     }
@@ -184,7 +184,7 @@ type BaggedTarget = Extract<StockTarget, { kind: 'bagged' }>;
 /** The men a bagged `target` still wants a unit of `good` for. */
 function bagsLacking(reads: StockReads, target: BaggedTarget, good: number): number {
   const { users, carrying } = reads.bag(good);
-  const lacking = Math.max(0, shareOf(users, target.pct ?? PERCENT) - carrying);
+  const lacking = Math.max(0, users - carrying);
   return target.most === undefined ? lacking : Math.min(lacking, target.most);
 }
 
@@ -377,13 +377,13 @@ export function stockSeats(
   };
 }
 
-/** Whether nothing is made past the target: a building's fuel, a yard's bill, and a good only a part of the
- *  men is to carry. */
+/** Whether nothing is made past the target: a building's fuel, a yard's bill, and a good each man is to carry
+ *  while another of its workshop's takes the surplus. */
 function madeToTarget(target: StockTarget): boolean {
   return (
     target.kind === 'fuel' ||
     target.kind === 'yardBill' ||
-    (target.kind === 'bagged' && target.pct !== undefined)
+    (target.kind === 'bagged' && target.capped === true)
   );
 }
 

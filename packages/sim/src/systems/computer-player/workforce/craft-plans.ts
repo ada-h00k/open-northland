@@ -437,19 +437,15 @@ const COIN_MINT: StockCraftPlan = {
   ]),
 };
 
-/** The percent of the men who are no fighters that are to carry a beer (authored). A mug's three sips hold
- *  the company bar for half an hour, so a third of them always served takes about a quarter of the brew. */
-const BEER_DRINKERS_PCT = 33;
-
 /** The drinks brewed beyond the men waiting for one (authored). */
 const DRINK_SPARE_UNITS = 2;
 
-/** Of a nation that brews beer beside its mead: a brewer on each while both are short and every other on
- *  mead, then all of them on mead once enough men carry a beer. */
+/** Of a nation that brews beer beside its mead: a brewer on each while both are short and every other on the
+ *  drink more men lack, then all of them on mead once every worker carries a beer. */
 const TWO_DRINK_BREWERY: StockCraftPlan = {
   wants: [
     { goods: ['mead'], target: { kind: 'bagged', spare: DRINK_SPARE_UNITS } },
-    { goods: ['beer'], target: { kind: 'bagged', pct: BEER_DRINKERS_PCT, spare: DRINK_SPARE_UNITS } },
+    { goods: ['beer'], target: { kind: 'bagged', capped: true, spare: DRINK_SPARE_UNITS } },
   ],
   overflow: [],
 };

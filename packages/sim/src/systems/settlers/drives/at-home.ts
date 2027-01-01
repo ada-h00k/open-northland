@@ -1,6 +1,5 @@
 import {
   clearNeedOrder,
-  Marriage,
   needsEnabled,
   Residence,
   type SettlerIdentity,
@@ -13,7 +12,7 @@ import type { SystemContext } from '../../context.js';
 import { holyFireBurnsAt } from '../../family/home-quality.js';
 import { homeUsedBy } from '../../family/households.js';
 import { wearLodging } from '../../family/lodging.js';
-import { carriesNeeds, mutNeeds, NEED_SATED_THRESHOLD, needLevel } from '../../lifecycle/needs/index.js';
+import { carriesNeeds, NEED_SATED_THRESHOLD, needLevel } from '../../lifecycle/needs/index.js';
 import { atomicClipName, atomicDuration, atomicEventChannelDelta } from '../../readviews/animations.js';
 import { ATOMIC_EVENT_CHANNEL, trySettlerIdentity } from '../../readviews/index.js';
 import type { SupplyTally } from '../../stores/index.js';
@@ -84,17 +83,12 @@ export function topsUpAtHome(world: World, ctx: SystemContext, supply: SupplyTal
 }
 
 /**
- * What stepping into its own home gives `e`, on every entry. Owner's rule: a married settler leaves its
- * company bar full, wherever its spouse is; filling it outright is the approximation, as no clip in the data
- * pays company at home. Our rule: a burning holy fire fills Religion and answers a prayer order, with no
- * clip and no oil spent.
+ * What stepping into its own home gives `e`, on every entry. Our rule: a burning holy fire fills Religion and
+ * answers a prayer order, with no clip and no oil spent.
  */
 export function serveOnComingHome(world: World, ctx: SystemContext, e: Entity): void {
   if (!needsEnabled(world) || !carriesNeeds(world, ctx.content, e)) return;
-  const needs = world.tryGet(e, SettlerNeeds);
-  if (needs === undefined) return;
-  if (world.has(e, Marriage) && needLevel(needs, 'enjoyment', ctx.tick) !== ZERO)
-    mutNeeds(world, e, ctx.tick).enjoyment = ZERO;
+  if (!world.has(e, SettlerNeeds)) return;
   const home = world.tryGet(e, Residence)?.home;
   if (home === undefined || !isInside(world, e, home) || !holyFireBurnsAt(world, ctx, home)) return;
   if (world.get(e, SettlerNeeds).piety > ZERO) world.mut(e, SettlerNeeds).piety = ZERO;
