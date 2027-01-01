@@ -44,7 +44,7 @@ import { vehicleClassOf } from './vehicle.js';
 
 type GroupCopy = ReturnType<typeof messages>['hud']['groupPanel'];
 
-export type GroupStance = 'attack' | 'defend' | 'ignore';
+export type GroupStance = 'attack' | 'defend' | 'ignore' | 'holdFire';
 export type GroupGear = 'weapon' | 'armor' | 'boots' | 'tool' | 'misc';
 
 /** A kind's tab icon while the names do not fit: a soldier class shows its weapon, the rest a glyph. */
@@ -162,6 +162,7 @@ const STANCE_OF_MODE: ReadonlyMap<number, GroupStance> = new Map([
   [systems.MILITARY_MODE.ATTACK, 'attack'],
   [systems.MILITARY_MODE.DEFEND, 'defend'],
   [systems.MILITARY_MODE.IGNORE, 'ignore'],
+  [systems.MILITARY_MODE.HOLD_FIRE, 'holdFire'],
 ]);
 
 const ROLE_GLYPH: Readonly<Record<Exclude<SettlerRole, 'soldier'>, GroupKindIcon>> = {
@@ -515,7 +516,7 @@ function shared<T>(values: readonly T[]): T | null {
 function militaryOf(facts: readonly MemberFacts[], shape: GroupShape): GroupMilitaryModel | null {
   const fighters = facts.filter((f) => f.fighter);
   if (!shape.fighters) return null;
-  const stances: Record<GroupStance, number> = { attack: 0, defend: 0, ignore: 0 };
+  const stances: Record<GroupStance, number> = { attack: 0, defend: 0, ignore: 0, holdFire: 0 };
   for (const f of fighters) if (f.stance !== null) stances[f.stance] += 1;
   return {
     count: fighters.length,

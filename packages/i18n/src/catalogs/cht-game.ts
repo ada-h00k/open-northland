@@ -634,6 +634,13 @@ export const chtGame = {
     attack: '進攻',
     defend: '防禦',
     ignore: '無視',
+    holdFire: '待命',
+    stanceTips: {
+      attack: '攻擊他發現的任何敵人',
+      defend: '守衛他所站的位置',
+      ignore: '只攻擊範圍內的敵人',
+      holdFire: '沒有你的命令，不攻擊也不還手',
+    },
     categories: {
       all: '全部',
       work: '工作',

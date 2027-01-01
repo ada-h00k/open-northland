@@ -28,7 +28,7 @@ import {
   workAreaOf,
   workplaceOf,
 } from '@open-northland/world/game/snapshot/index';
-import { ACTION_COMMANDS, type ActionCommandId } from '../../../hud/action-ring/index.js';
+import { ACTION_COMMANDS, type ActionCommandId, type PanelOrderId } from '../../../hud/action-ring/index.js';
 
 /**
  * Which orders a selection may issue: the ones at least one selected settler allows, and a selection of
@@ -100,11 +100,16 @@ export function orderRecipients(
   content: ContentSet,
   snapshot: WorldSnapshot,
   ids: readonly number[],
-  id: ActionCommandId,
+  id: ActionCommandId | PanelOrderId,
 ): number[] {
   const settlers = settlersIn(snapshot, ids);
   const several = settlers.length > 1;
-  if (several && ACTION_COMMANDS.find((command) => command.id === id)?.multi !== true) return [];
+  if (
+    several &&
+    id !== 'holdFireMode' &&
+    ACTION_COMMANDS.find((command) => command.id === id)?.multi !== true
+  )
+    return [];
   return settlers.filter((e) => allows(content, snapshot, e, id, several)).map((e) => e.id);
 }
 
@@ -140,7 +145,7 @@ function strikesAnyTarget(content: ContentSet, e: SnapshotEntity, job: number | 
   return !isFemale(e) || systems.isHeroJob(content, job);
 }
 
-/** A lone fighter is offered the modes it is not in; a group is offered all three, as in the original. */
+/** A lone fighter is offered the modes it is not in; a group is offered all of them, as in the original. */
 function offersMode(
   content: ContentSet,
   e: SnapshotEntity,
@@ -168,7 +173,7 @@ function allows(
   content: ContentSet,
   snapshot: WorldSnapshot,
   e: SnapshotEntity,
-  id: ActionCommandId,
+  id: ActionCommandId | PanelOrderId,
   several: boolean,
 ): boolean {
   // The sim drops every player order for a unit a script put beyond the player's reach.
@@ -190,6 +195,8 @@ function allows(
         return several || stanceModeOf(e) !== systems.MILITARY_MODE.DEFEND;
       case 'ignorantMode':
         return several || stanceModeOf(e) !== systems.MILITARY_MODE.IGNORE;
+      case 'holdFireMode':
+        return several || stanceModeOf(e) !== systems.MILITARY_MODE.HOLD_FIRE;
       default:
         return false;
     }
@@ -285,6 +292,8 @@ function allows(
       return offersMode(content, e, job, systems.MILITARY_MODE.DEFEND, several);
     case 'ignorantMode':
       return offersMode(content, e, job, systems.MILITARY_MODE.IGNORE, several);
+    case 'holdFireMode':
+      return offersMode(content, e, job, systems.MILITARY_MODE.HOLD_FIRE, several);
     // The original's group ring lists both regeneration toggles; a lone soldier sees only the one that
     // flips the state it is in.
     case 'allowRegeneration':

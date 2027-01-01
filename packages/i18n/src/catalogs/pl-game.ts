@@ -657,6 +657,13 @@ export const plGame = {
     attack: 'Atak',
     defend: 'Obrona',
     ignore: 'Ignorowanie',
+    holdFire: 'Wstrzymanie',
+    stanceTips: {
+      attack: 'Idzie na każdego wroga, którego wypatrzy',
+      defend: 'Pilnuje miejsca, w którym stoi',
+      ignore: 'Bije tylko wrogów w swoim zasięgu',
+      holdFire: 'Nikogo nie atakuje i nie oddaje, dopóki nie wydasz rozkazu',
+    },
     categories: {
       all: 'Wszystko',
       work: 'Praca',

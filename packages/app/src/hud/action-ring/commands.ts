@@ -38,12 +38,16 @@ export type ActionOrderId =
   | 'attackMode'
   | 'defenceMode'
   | 'ignorantMode'
+  | 'holdFireMode'
   | 'allowRegeneration'
   | 'prohibitRegeneration'
   | 'removeVehicle'
   | 'assignVehicle';
 
-export type ActionCommandId = ActionOrderId | 'changeProfession';
+/** An order only a panel gives: our own, which the ring's original art has no button for. */
+export type PanelOrderId = 'holdFireMode';
+
+export type ActionCommandId = Exclude<ActionOrderId, PanelOrderId> | 'changeProfession';
 
 export interface ActionCommand {
   readonly id: ActionCommandId;

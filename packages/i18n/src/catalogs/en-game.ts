@@ -666,6 +666,13 @@ export const enGame = {
     attack: 'Attack',
     defend: 'Defence',
     ignore: 'Ignorant',
+    holdFire: 'Hold fire',
+    stanceTips: {
+      attack: 'Goes for any enemy he spots',
+      defend: 'Guards the place he stands at',
+      ignore: 'Strikes only enemies within his reach',
+      holdFire: 'Attacks nobody and does not strike back until you order it',
+    },
     categories: {
       all: 'All',
       work: 'Work',

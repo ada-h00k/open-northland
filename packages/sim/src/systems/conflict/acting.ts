@@ -292,7 +292,7 @@ export function reachPastPresence(world: World, ctx: Pick<SystemContext, 'conten
   return reach > PRESENCE_RADIUS ? reach : 0;
 }
 
-/** Whether a unit under `mode` holds a guard's anchor: DEFEND, or IGNORE on a fighter. */
+/** Whether a unit under `mode` holds a guard's anchor: DEFEND, or IGNORE or HOLD_FIRE on a fighter. */
 function guardsAnchor(
   content: ContentSet,
   mode: MilitaryMode,
@@ -301,7 +301,8 @@ function guardsAnchor(
 ): boolean {
   return (
     mode === MILITARY_MODE.DEFEND ||
-    (mode === MILITARY_MODE.IGNORE && (animal || isFighterJob(content, jobType)))
+    ((mode === MILITARY_MODE.IGNORE || mode === MILITARY_MODE.HOLD_FIRE) &&
+      (animal || isFighterJob(content, jobType)))
   );
 }
 

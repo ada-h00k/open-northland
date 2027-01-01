@@ -3,6 +3,7 @@ export {
   type ActionCommand,
   type ActionCommandId,
   type ActionOrderId,
+  type PanelOrderId,
 } from './commands.js';
 export {
   type ActionArm,

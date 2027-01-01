@@ -78,7 +78,7 @@ export function moveAnchor(world: World, content: ContentSet, e: Entity, cell: N
 /**
  * Set one owned unit's military stance - see the command doc. `ATTACK` keeps a fighter's anchor, as the
  * original's mode change leaves the work centre alone, and captures the tile only where it had none.
- * `DEFEND` and `IGNORE` capture the unit's current tile, a deliberate deviation: the AI march holds its men
+ * `DEFEND`, `IGNORE` and `HOLD_FIRE` capture the unit's current tile, a deliberate deviation: the AI march holds its men
  * on their places by setting the stance there. Every other mode clears it.
  *
  * The CombatSystem re-decides the unit's behavior from the new mode on its next pass, so this handler does
@@ -102,6 +102,7 @@ export function setStance(
     playedJobOf(world, ctx.content, e),
     isAnimalForm(world, e),
   );
+  if (command.mode === MILITARY_MODE.HOLD_FIRE && !anchored) return; // a fighter's stance alone
   if (anchored && kept !== null) anchorCell = kept;
   else if (anchored && ctx.terrain !== undefined && world.has(e, Position)) {
     anchorCell = entityNode(world, ctx.terrain, e);

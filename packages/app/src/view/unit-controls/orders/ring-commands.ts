@@ -125,6 +125,7 @@ export function issueRingCommand(
     case 'attackMode':
     case 'defenceMode':
     case 'ignorantMode':
+    case 'holdFireMode':
       return enqueueArmyOrder(
         {
           kind: 'setStanceGroup',
@@ -134,7 +135,9 @@ export function issueRingCommand(
               ? systems.MILITARY_MODE.ATTACK
               : id === 'defenceMode'
                 ? systems.MILITARY_MODE.DEFEND
-                : systems.MILITARY_MODE.IGNORE,
+                : id === 'holdFireMode'
+                  ? systems.MILITARY_MODE.HOLD_FIRE
+                  : systems.MILITARY_MODE.IGNORE,
         },
         deps.enqueue,
         deps.onOrderLimit,

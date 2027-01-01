@@ -6,16 +6,18 @@ import { createSegmented, type SegmentedOption } from '@open-northland/ui/parts/
 import type { ActionOrderId } from '../../action-ring/index.js';
 import type { GroupScopeModel, GroupStance } from '../../details-panel/model/index.js';
 import { orderOption } from '../refused-orders.js';
+import { stanceOption } from '../stance-option.js';
 import type { GroupPanelDeps } from './actions.js';
 
 type Regeneration = 'allowed' | 'forbidden';
 
-const STANCES: readonly GroupStance[] = ['attack', 'defend', 'ignore'];
+const STANCES: readonly GroupStance[] = ['attack', 'defend', 'ignore', 'holdFire'];
 /** The ring order each strip option gives, so a press obeys the gates the ring button does. */
 const STANCE_ORDER: Readonly<Record<GroupStance, ActionOrderId>> = {
   attack: 'attackMode',
   defend: 'defenceMode',
   ignore: 'ignorantMode',
+  holdFire: 'holdFireMode',
 };
 const REGENERATION_ORDER: Readonly<Record<Regeneration, ActionOrderId>> = {
   allowed: 'allowRegeneration',
@@ -95,6 +97,17 @@ export function createGroupMilitarySection(
     );
   };
 
+  const stanceChoice = (
+    key: GroupStance,
+    model: GroupScopeModel,
+    orders: boolean,
+    refused: string | undefined,
+  ): SegmentedOption => {
+    const reached = option(messages().hud[key], STANCE_ORDER[key], model, orders, refused);
+    const choice = stanceOption(key, reached.tooltip);
+    return reached.enabled === false ? { ...choice, ...reached } : choice;
+  };
+
   return {
     element: root,
     update(model, orders, refused): void {
@@ -107,7 +120,12 @@ export function createGroupMilitarySection(
       setHidden(stanceRow.element, military === null);
       setHidden(regenerationRow.element, military === null);
       if (military !== null) {
-        const stanceLabels = { attack: hud.attack, defend: hud.defend, ignore: hud.ignore };
+        const stanceLabels = {
+          attack: hud.attack,
+          defend: hud.defend,
+          ignore: hud.ignore,
+          holdFire: hud.holdFire,
+        };
         write(stanceRow.label, hud.settlerPanel.stance);
         setTip(
           stanceRow.label,
@@ -117,9 +135,10 @@ export function createGroupMilitarySection(
         );
         stance.update(
           {
-            attack: option(hud.attack, STANCE_ORDER.attack, model, orders, refused),
-            defend: option(hud.defend, STANCE_ORDER.defend, model, orders, refused),
-            ignore: option(hud.ignore, STANCE_ORDER.ignore, model, orders, refused),
+            attack: stanceChoice('attack', model, orders, refused),
+            defend: stanceChoice('defend', model, orders, refused),
+            ignore: stanceChoice('ignore', model, orders, refused),
+            holdFire: stanceChoice('holdFire', model, orders, refused),
           },
           military.stance,
         );

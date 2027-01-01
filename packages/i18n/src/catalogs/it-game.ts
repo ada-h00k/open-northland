@@ -667,6 +667,13 @@ export const itGame = {
     attack: 'Attacco',
     defend: 'Difesa',
     ignore: 'Indifferente',
+    holdFire: 'Attesa',
+    stanceTips: {
+      attack: 'Attacca ogni nemico che avvista',
+      defend: 'Sorveglia il punto in cui si trova',
+      ignore: 'Colpisce solo i nemici alla sua portata',
+      holdFire: 'Non attacca nessuno e non risponde finché non lo ordini',
+    },
     categories: {
       all: 'Tutti',
       work: 'Lavoro',

@@ -78,7 +78,7 @@ function warmModel(): GroupPanelModel {
     military: {
       count: ids.length,
       stance: null,
-      stances: { attack: 0, defend: 0, ignore: 0 },
+      stances: { attack: 0, defend: 0, ignore: 0, holdFire: 0 },
       regeneration: true,
     },
     siege: null,

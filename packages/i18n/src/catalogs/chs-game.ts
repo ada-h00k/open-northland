@@ -634,6 +634,13 @@ export const chsGame = {
     attack: '进攻',
     defend: '防御',
     ignore: '无视',
+    holdFire: '待命',
+    stanceTips: {
+      attack: '攻击他发现的任何敌人',
+      defend: '守卫他所站的位置',
+      ignore: '只攻击范围内的敌人',
+      holdFire: '没有你的命令，不攻击也不还手',
+    },
     categories: {
       all: '全部',
       work: '工作',

@@ -263,7 +263,18 @@ export class EngagementSpecs {
     const bank = terrain.isWalkable(here) ? terrain.componentOf(here) : -1;
     const givenUp = stance.post === null ? givenUpTargets(world, ctx, e) : undefined;
     const anchor = stanceAnchor(world, e, here);
-    // A posted fighter acquires only within its boosted weapon band, regardless of stance.
+    if (owned && !ordered && stance.mode === MILITARY_MODE.HOLD_FIRE) {
+      const leash = IGNORE_LEASH_NODES + weapon.maxRange;
+      return {
+        ...NO_SEARCH,
+        minDist: 0,
+        player: viewer ?? null,
+        lowPriority: this.lowPriority,
+        lock: null,
+        defend: stance.post === null ? { anchorCell: anchor, leash, hold: true } : null,
+      };
+    }
+    // A posted fighter acquires only within its boosted weapon band, whatever other stance it is in.
     const kind =
       stance.post !== null
         ? 'post'

@@ -589,6 +589,15 @@ describe('the tower garrison - shooting from cover', () => {
     expect(tileOf(sim, garrison)).toEqual(post);
   });
 
+  it('shoots at nobody while he holds his fire', () => {
+    const sim = simWithTower();
+    const garrison = settlerAt(sim, SOLDIER_JOB, 2, ROW);
+    manTheTower(sim, garrison, towerAt(sim, TOWER_X, ROW));
+    sim.world.mut(garrison, Stance).mode = MILITARY_MODE.HOLD_FIRE;
+    const enemy = standingTarget(sim, TOWER_X + 2);
+    expect(lowestHitpoints(sim, 200, enemy)).toBe(TOUGH);
+  });
+
   it('shoots at twice the pace the same man shoots at on the ground', () => {
     /** The ticks between two shots of a man at a target in his plain bow's reach, posted or not. */
     const shotTicks = (posted: boolean): number => {

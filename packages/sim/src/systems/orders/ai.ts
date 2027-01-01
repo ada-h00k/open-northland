@@ -14,6 +14,7 @@ import {
   DefenceMode,
   everyColonyModule,
   handOnMapBrief,
+  isMachinePlayer,
   Owner,
   playerPlacementTribes,
   Stance,
@@ -58,9 +59,11 @@ export function setAiControl(
   ctx: SystemContext,
   command: Extract<Command, { kind: 'setAiControl' }>,
 ): readonly PlayerCommand[] {
+  const wasMachine = isMachinePlayer(world, command.player);
   const wasLeft = seatLeftToMapAi(world, command.player);
   const released = applyAiControl(world, ctx, command);
   followSeatControl(world, command.player, command.enabled);
+  if (!wasMachine && isMachinePlayer(world, command.player)) endHeldFire(world, ctx, command.player);
   if (!wasLeft && seatLeftToMapAi(world, command.player)) standFightersOnDefence(world, ctx, command.player);
   return released;
 }
@@ -107,6 +110,16 @@ function standFightersOnDefence(world: World, ctx: SystemContext, player: number
     if (held.has(e)) continue;
     if (defaultStance(world, ctx.content, e) !== MILITARY_MODE.DEFEND) continue;
     world.mut(e, Stance).mode = MILITARY_MODE.DEFEND;
+  }
+}
+
+/** Give the fighters a player left holding their fire the stance they spawn in, as a machine takes his seat:
+ *  no controller sets or ends HOLD_FIRE, so a tower's garrison would never shoot again. */
+function endHeldFire(world: World, ctx: SystemContext, player: number): void {
+  for (const e of world.query(Stance, Owner)) {
+    if (world.get(e, Owner).player !== player || world.get(e, Stance).mode !== MILITARY_MODE.HOLD_FIRE)
+      continue;
+    world.mut(e, Stance).mode = defaultStance(world, ctx.content, e);
   }
 }
 

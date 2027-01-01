@@ -4339,6 +4339,13 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   filter: saturate(0.5);
   cursor: var(--cursor-not-allowed, not-allowed);
 }
+/* An option a glyph stands for. */
+.on-hud .on-segmented > button > .on-glyph {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
+}
 /* Each option as wide as its words, for labels whose length varies by language. */
 .on-hud .on-segmented--auto {
   grid-auto-columns: auto;

@@ -704,6 +704,13 @@ export const deGame = {
     attack: 'Angriff',
     defend: 'Verteidigung',
     ignore: 'Ignorant',
+    holdFire: 'Abwarten',
+    stanceTips: {
+      attack: 'Geht auf jeden Feind los, den er sieht',
+      defend: 'Bewacht den Ort, an dem er steht',
+      ignore: 'Schlägt nur Feinde in seiner Reichweite',
+      holdFire: 'Greift niemanden an und schlägt nicht zurück, bis du es befiehlst',
+    },
     categories: {
       all: 'Alle',
       work: 'Arbeit',

@@ -12,6 +12,8 @@ import {
 /** One option of a strip: its words, and a refused option faded with the reason in its tooltip. */
 export interface SegmentedOption {
   readonly label: string;
+  /** A glyph (`GLYPH`) drawn in place of the words, which then name the option; one option keeps its own. */
+  readonly icon?: string;
   /** False fades the option and ignores its press; the tooltip says why. Absent is true. */
   readonly enabled?: boolean;
   /** The chip's text, which describes an option its words name and names one a symbol labels. */
@@ -32,13 +34,14 @@ export interface SegmentView {
 const WORDS = /\p{L}/u;
 
 function segmentView(option: SegmentedOption, chosen: boolean): SegmentView {
-  const tip = option.tooltip ?? '';
+  const tip = option.tooltip ?? (option.icon === undefined ? '' : option.label);
+  const named = tip === '' || WORDS.test(option.label) ? null : tip;
   return {
     text: option.label,
     pressed: chosen,
     disabled: option.enabled === false,
     tip,
-    ariaLabel: tip === '' || WORDS.test(option.label) ? null : tip,
+    ariaLabel: option.icon === undefined ? named : option.label,
   };
 }
 
@@ -76,7 +79,9 @@ export function createSegmented<K extends string>(
       if (label !== undefined) setAttribute(root, 'aria-label', label);
       for (const { key, option } of options) {
         const view = segmentView(models[key], key === chosen);
-        write(option, view.text);
+        const icon = models[key].icon;
+        if (icon === undefined) write(option, view.text);
+        else if (option.firstElementChild === null) option.innerHTML = icon;
         setAttribute(option, 'aria-pressed', String(view.pressed));
         setDisabled(option, view.disabled);
         setTip(option, view.tip);

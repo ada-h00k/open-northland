@@ -29,6 +29,7 @@ const STANCE_ORDER: Readonly<Record<GroupStance, ActionOrderId>> = {
   attack: 'attackMode',
   defend: 'defenceMode',
   ignore: 'ignorantMode',
+  holdFire: 'holdFireMode',
 };
 
 /**

@@ -6,8 +6,8 @@ import { isFighter } from './people/roles.js';
 import { speciesOf } from './tribes/monsters.js';
 
 /**
- * The ids are verbatim from `logicdefines.inc` `MILITARY_MODE_{NONE, ATTACK, DEFEND, IGNORE, FLEE}`. The
- * radii and leashes live with the combat engagement (`conflict/engagement.ts`).
+ * The ids are verbatim from `logicdefines.inc` `MILITARY_MODE_{NONE, ATTACK, DEFEND, IGNORE, FLEE}`, except
+ * HOLD_FIRE, a stance of our own past them. The radii and leashes live with the combat engagement (`conflict/engagement.ts`).
  *
  *  - NONE: no assigned mode, treated as IGNORE so a stray value never becomes an aggressor.
  *  - ATTACK: look for an enemy around the unit, walk up to it and fight.
@@ -18,6 +18,9 @@ import { speciesOf } from './tribes/monsters.js';
  *    still works.
  *  - FLEE: accepted as a valid mode but given no behaviour of its own, so it acts as IGNORE. Original
  *    behavior: no one runs at the mere sight of an enemy; the runs come from blows alone.
+ *  - HOLD_FIRE: a fighter strikes nobody of its own accord, not even one who strikes it, on a tower or off
+ *    it, and keeps its place by the anchor. Only an explicit attack or an attack march makes it fight. No
+ *    one else takes it.
  *
  * Whoever is not a fighter runs from a blow on itself or beside it under IGNORE and FLEE alike; only ATTACK
  * or DEFEND set on it keeps it standing (`conflict/flee.ts`).
@@ -28,6 +31,7 @@ export const MILITARY_MODE = {
   DEFEND: 2,
   IGNORE: 3,
   FLEE: 4,
+  HOLD_FIRE: 5,
 } as const;
 
 export type MilitaryMode = (typeof MILITARY_MODE)[keyof typeof MILITARY_MODE];
@@ -39,7 +43,8 @@ export function isMilitaryMode(mode: number): mode is MilitaryMode {
     mode === MILITARY_MODE.ATTACK ||
     mode === MILITARY_MODE.DEFEND ||
     mode === MILITARY_MODE.IGNORE ||
-    mode === MILITARY_MODE.FLEE
+    mode === MILITARY_MODE.FLEE ||
+    mode === MILITARY_MODE.HOLD_FIRE
   );
 }
 
@@ -85,8 +90,8 @@ export function stanceMode(world: World, content: ContentSet, e: Entity): Milita
 }
 
 /**
- * Whether a unit under `mode` keeps an anchor in its {@link Stance}: the DEFEND or IGNORE leash anchor, or
- * the place an ATTACK fighter walks back to once nothing is left to fight. Original behavior: one point,
+ * Whether a unit under `mode` keeps an anchor in its {@link Stance}: the DEFEND or IGNORE leash anchor, the
+ * place a fighter holds its fire at, or the one an ATTACK fighter walks back to once nothing is left to fight. Original behavior: one point,
  * the soldier's work centre, serves all three, and a move order or an attack order moves it.
  */
 export function keepsAnchor(
@@ -98,7 +103,8 @@ export function keepsAnchor(
   return (
     mode === MILITARY_MODE.DEFEND ||
     mode === MILITARY_MODE.IGNORE ||
-    (mode === MILITARY_MODE.ATTACK && (animal || isFighterJob(content, jobType)))
+    ((mode === MILITARY_MODE.ATTACK || mode === MILITARY_MODE.HOLD_FIRE) &&
+      (animal || isFighterJob(content, jobType)))
   );
 }
 

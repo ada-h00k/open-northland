@@ -27,6 +27,11 @@ export const GLYPH = {
     '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-7 7c0 2.6 1.3 4.2 3 5.4V19h8v-3.6c1.7-1.2 3-2.8 3-5.4a7 7 0 0 0-7-7Z"/><circle cx="9.5" cy="10.5" r="1.4"/><circle cx="14.5" cy="10.5" r="1.4"/><path d="M10 19v2M14 19v2M12 13l-1 2h2Z"/></svg>',
   shield:
     '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 3.5v5.9M12 14.6v5.9M3.5 12h5.9M14.6 12h5.9"/></svg>',
+  /* An eye struck out: who passes by is ignored. */
+  eyeStruck:
+    '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM4.5 20 19.5 4"/><circle cx="12" cy="12" r="3"/></svg>',
+  /* A raised hand: the blow is held back. */
+  hand: '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M7.5 13V6a1.5 1.5 0 0 1 3 0v5M10.5 11V4.2a1.5 1.5 0 0 1 3 0V11M13.5 11V5.5a1.5 1.5 0 0 1 3 0V12M16.5 12V8a1.5 1.5 0 0 1 3 0v6.5a6.5 6.5 0 0 1-6.5 6.5c-2.7 0-4.3-1-5.7-3.2L3.7 13.8a1.6 1.6 0 0 1 2.6-1.8L7.5 13.5"/></svg>',
   /* A heater shield with an olive sprig: the lobby peace's countdown. */
   peace:
     '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M12 3 5 5.5V11c0 4.6 3 8 7 10 4-2 7-5.4 7-10V5.5Z"/><path d="M12 17V8.5M12 11.5 9.5 9.5M12 14.5l2.5-2"/></svg>',
@@ -143,7 +148,7 @@ export const GLYPH = {
   settlement:
     '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M2 20h20M3.5 20v-6l3-2.5 3 2.5v6M9.5 20V9l3-3 3 3v11M15.5 20v-6l3-2.5 3 2.5v6M12.5 11.5v1.5"/></svg>',
   flame:
-    '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.500 0 2 1 3 2 3 0-3-1-6 1-9.5Z"/></svg>',
+    '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5Z"/></svg>',
   demolish:
     '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M6 10v10h5l-1-3 2-2-1-3M14 20h4V10M16 4l2-2M19 6l2-1"/></svg>',
   /* Two sheets, one over the other: copy as text. */
