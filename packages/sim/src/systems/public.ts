@@ -7,6 +7,16 @@
 // two scans of a range condition, which the map editor's plan states; and a seat's decision interval, so a
 // real-content scenario steps whole decisions.
 export { AI_HANDLER_ROUND_TICKS, COMPUTER_DECISION_INTERVAL_TICKS } from './ai-shared/cadence.js';
+// What the map's scripts mean for a seat - objectives and scripted attacks - for a debug view; the
+// static part (`seatMapIntentOf`) reads only the scripts and the brief, so a snapshot view can call it.
+export {
+  type ChestBoost,
+  type Objective,
+  type SeatMapIntent,
+  seatMapIntentOf,
+  seatTerritoryOf,
+  type Trigger,
+} from './ai-shared/map-intent/index.js';
 // The scout chase's cap, asserted by the scout-village scene.
 export { SCOUT_CHASERS_PER_SCOUT } from './ai-shared/military/defence/militia.js';
 // The band the assistant's flag follow keeps a gatherer's flag in.
@@ -37,16 +47,6 @@ export {
 export { AI_PROFILES, profileBuildOrder } from './computer-player/difficulty.js';
 // What a computer seat remembers of the other seats, for a debug view.
 export type { SeatIntelView } from './computer-player/knowledge/intel/index.js';
-// What the map's scripts mean for a seat - objectives and scripted attacks - for a debug view; the
-// static part (`seatMapIntentOf`) reads only the scripts and the brief, so a snapshot view can call it.
-export {
-  type ChestBoost,
-  type Objective,
-  type SeatMapIntent,
-  seatMapIntentOf,
-  seatTerritoryOf,
-  type Trigger,
-} from './computer-player/knowledge/map-intent/index.js';
 // A seat's view of the map brief (the `MapBrief` component in a snapshot), for a debug view.
 export {
   seatBriefOf,

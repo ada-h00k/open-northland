@@ -18,12 +18,12 @@ import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { wonByHolding } from '../../ai-shared/hold-ground.js';
+import { type ChestBoost, chestBoostsOf } from '../../ai-shared/map-intent/index.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { anyNeedPressing } from '../../settlers/drives/needs.js';
 import { playerSawNode } from '../../vision/gates.js';
-import { type ChestBoost, chestBoostsOf } from '../knowledge/map-intent/index.js';
 import { militaryDeadlineTick } from '../military/deadline.js';
 import { scoutDanger } from './danger.js';
 

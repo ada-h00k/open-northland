@@ -28,8 +28,8 @@ const ROUND_COST = 2;
 const ROUND_MARGIN_NODES = 4;
 /** How near the enemy's start every step is dearer, in half-cell nodes, and how many times: the core of a
  *  base, so a band without towers in its way still comes in from the side. */
-export const BASE_BERTH_NODES = 40;
-export const BASE_BERTH_COST = 3;
+const BASE_BERTH_NODES = 40;
+const BASE_BERTH_COST = 3;
 /** How many times a step costs on the straight road to the target or on the side the raid leaves alone, and
  *  how far off the road its own side begins, in half-cell nodes. */
 const ROAD_COST = 3;
@@ -136,13 +136,13 @@ export interface LandSquares {
 /** How two neighbouring squares join: not yet looked at, by a straight walk, by one round something in the
  *  way, or not at all. */
 const UNREAD = 0;
-export const STRAIGHT = 1;
+const STRAIGHT = 1;
 const ROUND = 2;
 const APART = 3;
 
 const landSquaresByTerrain = new WeakMap<TerrainGraph, Map<number, LandSquares>>();
 
-export function landSquares(terrain: TerrainGraph, land: number): LandSquares {
+function landSquares(terrain: TerrainGraph, land: number): LandSquares {
   let byLand = landSquaresByTerrain.get(terrain);
   if (byLand === undefined) {
     byLand = new Map();
@@ -193,7 +193,7 @@ const COVERED = 1;
 const CLOSE = 2;
 
 /** How the squares of `land` lie to `covers`: {@link CLEAR} of all, in the reach of one, or within half of it. */
-export function coveredSquares(land: LandSquares, covers: readonly Cover[]): Uint8Array {
+function coveredSquares(land: LandSquares, covers: readonly Cover[]): Uint8Array {
   const { box, columns, rows, nodes } = land;
   const under = new Uint8Array(columns * rows);
   for (const cover of covers) {
@@ -290,7 +290,7 @@ function walksRound(terrain: TerrainGraph, a: HalfCellNode, b: HalfCellNode): bo
  *  cost times `weight(square)`, more where `walk` finds none but one round something ({@link walkBetween});
  *  null when none joins them. Buckets by cost, each in push order, so the result never depends on more than
  *  the grid. */
-export function cheapestSquares(
+function cheapestSquares(
   { columns, rows, nodes }: Pick<LandSquares, 'columns' | 'rows' | 'nodes'>,
   start: number,
   goal: number,

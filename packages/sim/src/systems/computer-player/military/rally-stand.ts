@@ -5,6 +5,7 @@ import { type HalfCellNode, hexDistance, nodeManhattan } from '../../../nav/half
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { holdAreaOf } from '../../ai-shared/hold-ground.js';
 import { seatRaiders } from '../../ai-shared/military/defence/index.js';
+import { isLiveFighter, unitPoints } from '../../ai-shared/military/points.js';
 import { seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import { anchorNodeOf, towardNode } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
@@ -16,7 +17,6 @@ import { enemiesSurround } from '../build-order/ground/front.js';
 import { minutesToTicks } from '../game-phase.js';
 import { nearestEnemyBuilding } from '../sea-route.js';
 import { forecastAttackOrigin } from './deadline.js';
-import { isLiveFighter, unitPoints } from './points.js';
 import { type StandGround, templeStationToward } from './temple-station.js';
 import { towerStandToward } from './tower-stand.js';
 

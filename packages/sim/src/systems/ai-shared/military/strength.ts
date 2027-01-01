@@ -1,8 +1,8 @@
-import { Health } from '../../../../components/index.js';
-import type { Entity, World } from '../../../../ecs/world.js';
-import { armedWith } from '../../../conflict/weapons.js';
-import type { SystemContext } from '../../../context.js';
-import { bodyRate, unitPoints } from '../points.js';
+import { Health } from '../../../components/index.js';
+import type { Entity, World } from '../../../ecs/world.js';
+import { armedWith } from '../../conflict/weapons.js';
+import type { SystemContext } from '../../context.js';
+import { bodyRate, unitPoints } from './points.js';
 
 /** What one body of fighters brings into a fight now, its wounds counted. */
 export interface Strength {

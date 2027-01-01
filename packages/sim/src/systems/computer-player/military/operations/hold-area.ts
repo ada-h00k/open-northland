@@ -12,6 +12,7 @@ import type { World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import { NO_COMPONENT, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import { holdAreaOf, onFortGround } from '../../../ai-shared/hold-ground.js';
+import type { IntentArea } from '../../../ai-shared/map-intent/index.js';
 import { TOWER_POST_STRENGTH } from '../../../ai-shared/military/census.js';
 import type { SystemContext } from '../../../context.js';
 import { fogHides } from '../../../vision/gates.js';
@@ -20,7 +21,6 @@ import {
   believedTowerPosts,
   lastFighterSighting,
 } from '../../knowledge/intel/index.js';
-import type { IntentArea } from '../../knowledge/map-intent/index.js';
 import { believedDefendingPoints, knownDefendingPoints } from '../enemy-strength.js';
 import { visibleEnemyFighters, visibleFriendFighters } from './raid-target.js';
 

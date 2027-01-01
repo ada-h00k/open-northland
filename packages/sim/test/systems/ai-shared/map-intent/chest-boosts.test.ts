@@ -1,15 +1,12 @@
 import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { TICKS_PER_SECOND } from '../../../../../src/core/loop.js';
-import {
-  chestBoosts,
-  MissionTiming,
-} from '../../../../../src/systems/computer-player/knowledge/map-intent/index.js';
+import { TICKS_PER_SECOND } from '../../../../src/core/loop.js';
+import { chestBoosts, MissionTiming } from '../../../../src/systems/ai-shared/map-intent/index.js';
 import {
   type MissionDefinition,
   type MissionResultOp,
   SUCCESSFUL_IF,
-} from '../../../../../src/systems/missions/index.js';
+} from '../../../../src/systems/missions/index.js';
 
 const SEAT = 0;
 const FRIEND = 1;

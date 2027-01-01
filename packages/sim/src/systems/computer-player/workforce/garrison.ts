@@ -23,6 +23,7 @@ import { fighterWeaponClass, isRangedFighter } from '../../ai-shared/military/ce
 import { keepsMobileGarrison } from '../../ai-shared/military/defence/mobile-garrison.js';
 import { builtTowers, TOWER_GARRISON_ARCHERS } from '../../ai-shared/military/defence/posts.js';
 import { towersOnTheWay } from '../../ai-shared/military/defence/tower-watch.js';
+import { isLiveFighter } from '../../ai-shared/military/points.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import { greenestFirst } from '../../ai-shared/workforce/experience.js';
 import type { SpareForce } from '../../ai-shared/workforce/pool.js';
@@ -46,7 +47,6 @@ import { ownArmyPoints, strongestBelievedEnemy } from '../military/enemy-strengt
 import { isFitSoldier, NO_ARMOUR_WAIT } from '../military/fit.js';
 import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
 import { type ReachableStockUnits, seatArmsStock } from '../military/outfit.js';
-import { isLiveFighter } from '../military/points.js';
 import { militaryOrdersOf, underAttack } from '../strategy/military.js';
 import { type FieldClass, type NationLean, seatNationLean } from '../strategy/nation-lean.js';
 import { COLLECTED_GOOD_IDS, fedAhead } from './collectors/index.js';

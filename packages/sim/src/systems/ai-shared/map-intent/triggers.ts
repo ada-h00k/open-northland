@@ -1,7 +1,7 @@
 import type { MapAiCondition, MapAiSeat } from '@open-northland/data';
-import { TICKS_PER_SECOND } from '../../../../core/loop.js';
-import type { MissionGoalOp, MissionResultOp, MissionScript } from '../../../missions/script.js';
-import { missionResultsRun, readsLive, SUCCESSFUL_IF } from '../../../missions/script.js';
+import { TICKS_PER_SECOND } from '../../../core/loop.js';
+import type { MissionGoalOp, MissionResultOp, MissionScript } from '../../missions/script.js';
+import { missionResultsRun, readsLive, SUCCESSFUL_IF } from '../../missions/script.js';
 
 /** A half-cell node, the unit both a mission point and a map-AI position are written in. */
 export interface IntentPoint {

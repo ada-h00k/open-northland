@@ -8,13 +8,13 @@ import { isPlayerDead } from '../../../../../components/match.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../../../../nav/halfcell.js';
 import { NO_COMPONENT } from '../../../../../nav/terrain/index.js';
+import { everyFighterPoints } from '../../../../ai-shared/military/points.js';
 import { buildingCombatClass } from '../../../../readviews/index.js';
 import type { Share } from '../../../difficulty.js';
 import { peakFighterPoints, rememberedLandPoints } from '../../../knowledge/intel/index.js';
 import { landOfPoint } from '../../../sea-route.js';
 import { knownDefendingPoints, ownArmyPoints } from '../../enemy-strength.js';
 import { launchRatioReached } from '../../plan.js';
-import { everyFighterPoints } from '../../points.js';
 import type { OperationEnv } from '../lifecycle.js';
 import { defenceAt, RAID_TOWER_DEFENCE, visibleEnemyFighters } from '../raid-target.js';
 import {

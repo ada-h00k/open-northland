@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Simulation } from '../../../../src/index.js';
-import type { Trigger } from '../../../../src/systems/computer-player/knowledge/map-intent/index.js';
+import type { Trigger } from '../../../../src/systems/ai-shared/map-intent/index.js';
 import {
   ASSUMED_PEACE_TICKS,
   earliestDeadline,

@@ -11,6 +11,7 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { Simulation } from '../../../src/index.js';
 import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
 import { seatRaiders } from '../../../src/systems/ai-shared/military/defence/index.js';
+import { unitPoints } from '../../../src/systems/ai-shared/military/points.js';
 import { ownedBuildings } from '../../../src/systems/ai-shared/seat-roster.js';
 import { minutesToTicks } from '../../../src/systems/computer-player/game-phase.js';
 import { campaignObjective, waveBandAt } from '../../../src/systems/computer-player/index.js';
@@ -20,7 +21,6 @@ import {
   reckonedArmy,
   strongestBelievedEnemy,
 } from '../../../src/systems/computer-player/military/enemy-strength.js';
-import { unitPoints } from '../../../src/systems/computer-player/military/points.js';
 import { nearestEnemyBuilding } from '../../../src/systems/computer-player/sea-route.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { ownedFightersOf } from '../../../src/systems/movement/collision/owned-fighters.js';

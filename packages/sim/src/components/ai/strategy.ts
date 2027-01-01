@@ -84,7 +84,7 @@ export type MilitaryRule = (typeof MILITARY_RULES)[number];
 export interface MilitaryChoice {
   posture: MilitaryPosture;
   evidence: MilitaryRule[];
-  /** The seat's own fighter points (`military/points.ts`). */
+  /** The seat's own fighter points (`ai-shared/military/points.ts`). */
   ownPoints: number;
   /** The owner of the campaign target the review weighed, and the points it believes he defends with;
    *  null without a target. */

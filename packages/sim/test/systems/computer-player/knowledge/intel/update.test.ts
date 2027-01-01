@@ -18,6 +18,7 @@ import {
   Simulation,
   serializeSaveGame,
 } from '../../../../../src/index.js';
+import { everyFighterPoints } from '../../../../../src/systems/ai-shared/military/points.js';
 import { anchorNodeOf } from '../../../../../src/systems/ai-shared/node-geometry.js';
 import { ownedBuildings, ownedSettlers } from '../../../../../src/systems/ai-shared/seat-roster.js';
 import { AI_PROFILES } from '../../../../../src/systems/computer-player/difficulty.js';
@@ -31,7 +32,6 @@ import {
   scoutLossZones,
   updateComputerIntel,
 } from '../../../../../src/systems/computer-player/index.js';
-import { everyFighterPoints } from '../../../../../src/systems/computer-player/military/points.js';
 import type { SystemContext } from '../../../../../src/systems/index.js';
 import { removeSettlerSilently } from '../../../../../src/systems/lifecycle/death.js';
 import { ownedFightersOf } from '../../../../../src/systems/movement/collision/owned-fighters.js';

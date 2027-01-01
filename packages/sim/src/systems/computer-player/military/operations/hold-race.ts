@@ -1,8 +1,8 @@
 import { diplomacyStance, MAX_PLAYERS, missionRecords } from '../../../../components/index.js';
 import type { World } from '../../../../ecs/world.js';
+import { type HoldReward, seatMapIntentOf } from '../../../ai-shared/map-intent/index.js';
 import type { SystemContext } from '../../../context.js';
 import type { MissionScript } from '../../../missions/script.js';
-import { type HoldReward, seatMapIntentOf } from '../../knowledge/map-intent/index.js';
 
 // How far the race for the area has run: the rewards of holding it the seat knows went to its rivals. A map that
 // pays one side arms the others against it, so a seat tells a rival's reward by its own reinforcements arriving,

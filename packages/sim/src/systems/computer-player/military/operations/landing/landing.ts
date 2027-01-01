@@ -23,6 +23,7 @@ import type { DeepReadonly, Entity, World } from '../../../../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../../../../nav/halfcell.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../../nav/terrain/index.js';
 import { onErrand, spokenFor } from '../../../../ai-shared/military/errand.js';
+import { unitPoints } from '../../../../ai-shared/military/points.js';
 import { crewInside } from '../../../../vehicles/movement.js';
 import { computerProfileOf } from '../../../difficulty.js';
 import { minutesToTicks } from '../../../game-phase.js';
@@ -39,7 +40,6 @@ import {
 } from '../../../workforce/craft-fleet.js';
 import { ownArmyPoints } from '../../enemy-strength.js';
 import { marchOrders } from '../../muster.js';
-import { unitPoints } from '../../points.js';
 import { homeOf } from '../band.js';
 import { enter, type Opened, type OperationEnv, type OperationHandler } from '../lifecycle.js';
 import { nodeOfEntity, RAID_DEFENCE_RADIUS_NODES, visibleEnemyFighters } from '../raid-target.js';

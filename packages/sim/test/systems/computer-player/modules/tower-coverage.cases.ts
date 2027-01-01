@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { aiControlEntity, ComputerStrategy, mapBriefOf, Settler } from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
 import { withinNodeRadius } from '../../../../src/nav/node-circle.js';
+import { seatTerritoryOf } from '../../../../src/systems/ai-shared/map-intent/index.js';
 import type { EnemyFire } from '../../../../src/systems/ai-shared/military/defence/index.js';
 import { ownedBuildings } from '../../../../src/systems/ai-shared/seat-roster.js';
 import { scheduledTowers } from '../../../../src/systems/computer-player/build-order/ground/front.js';
@@ -19,7 +20,6 @@ import {
   BUILD_SEARCH_MAX_RADIUS_NODES,
   buildOrderModule,
 } from '../../../../src/systems/computer-player/index.js';
-import { seatTerritoryOf } from '../../../../src/systems/computer-player/knowledge/map-intent/index.js';
 import {
   ASSUMED_PEACE_TICKS,
   TOWER_LEAD_TICKS,

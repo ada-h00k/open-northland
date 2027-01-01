@@ -5,13 +5,13 @@ import {
   type SeatTerritory,
   scriptedThreats,
   threatsToward,
-} from '../../../../../src/systems/computer-player/knowledge/map-intent/index.js';
+} from '../../../../src/systems/ai-shared/map-intent/index.js';
 import {
   type MissionDefinition,
   type MissionScript,
   SUCCESSFUL_IF,
-} from '../../../../../src/systems/missions/index.js';
-import { testContent } from '../../../../fixtures/content.js';
+} from '../../../../src/systems/missions/index.js';
+import { testContent } from '../../../fixtures/content.js';
 
 const SEAT = 0;
 const RAIDER = 6;

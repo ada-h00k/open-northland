@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { seatMapIntentOf } from '../../../../../src/systems/computer-player/knowledge/map-intent/index.js';
-import { type MissionScript, SUCCESSFUL_IF } from '../../../../../src/systems/missions/index.js';
-import { testContent } from '../../../../fixtures/content.js';
+import { seatMapIntentOf } from '../../../../src/systems/ai-shared/map-intent/index.js';
+import { type MissionScript, SUCCESSFUL_IF } from '../../../../src/systems/missions/index.js';
+import { testContent } from '../../../fixtures/content.js';
 
 const SEAT = 0;
 const RIVAL = 3;

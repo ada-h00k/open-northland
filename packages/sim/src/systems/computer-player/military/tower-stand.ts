@@ -4,6 +4,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
+import type { IntentPoint } from '../../ai-shared/map-intent/index.js';
 import {
   builtTowers,
   keepsMobileGarrison,
@@ -15,7 +16,6 @@ import { anchorCentroid, anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
 import { houseNationOf } from '../../readviews/index.js';
 import { seatBaseOf } from '../base.js';
-import type { IntentPoint } from '../knowledge/map-intent/index.js';
 import { forecastAttackOrigin } from './deadline.js';
 import { type StandGround, templeStationToward } from './temple-station.js';
 

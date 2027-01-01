@@ -1,10 +1,5 @@
 import { MISSION_BEHAVIOUR } from '@open-northland/data';
-import {
-  type MissionResultOp,
-  type MissionScript,
-  readsLive,
-  SUCCESSFUL_IF,
-} from '../../../missions/script.js';
+import { type MissionResultOp, type MissionScript, readsLive, SUCCESSFUL_IF } from '../../missions/script.js';
 import type { IntentArea } from './objectives.js';
 import type { MissionTiming } from './triggers.js';
 

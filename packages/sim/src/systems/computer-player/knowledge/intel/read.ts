@@ -8,8 +8,8 @@ import {
 } from '../../../../components/index.js';
 import { isPlayerDead } from '../../../../components/match.js';
 import type { DeepReadonly, World } from '../../../../ecs/world.js';
+import { everyFighterPoints } from '../../../ai-shared/military/points.js';
 import type { SystemContext } from '../../../context.js';
-import { everyFighterPoints } from '../../military/points.js';
 import { decayedPeak, LAND_FORCES_HALF_LIFE_TICKS, lessFelled, standingForces } from './update.js';
 
 type IntelView = DeepReadonly<ComputerIntelState>;

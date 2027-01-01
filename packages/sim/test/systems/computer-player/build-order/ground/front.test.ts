@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mapBriefOf } from '../../../../../src/components/index.js';
 import { Simulation } from '../../../../../src/index.js';
+import { seatTerritoryOf } from '../../../../../src/systems/ai-shared/map-intent/index.js';
 import { anchorNodeOf } from '../../../../../src/systems/ai-shared/node-geometry.js';
 import { ownedBuildings } from '../../../../../src/systems/ai-shared/seat-roster.js';
 import { seatBaseOf } from '../../../../../src/systems/computer-player/base.js';
@@ -9,7 +10,6 @@ import {
   FRONT_LINE_DEPTH_NODES,
   seatFrontLine,
 } from '../../../../../src/systems/computer-player/build-order/ground/front.js';
-import { seatTerritoryOf } from '../../../../../src/systems/computer-player/knowledge/map-intent/index.js';
 import { SUCCESSFUL_IF } from '../../../../../src/systems/missions/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';

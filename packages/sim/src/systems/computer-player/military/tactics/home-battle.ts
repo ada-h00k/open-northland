@@ -20,6 +20,7 @@ import type { EnemyArmy } from '../../../ai-shared/military/defence/index.js';
 import { mapAiSoldierClaims } from '../../../ai-shared/military/ownership.js';
 import { marchingMen } from '../../../ai-shared/military/settlement-defence.js';
 import { stanceOrder } from '../../../ai-shared/military/stance.js';
+import { standing, strengthOf, sumOf } from '../../../ai-shared/military/strength.js';
 import { towerPostFor } from '../../../conflict/tower-post.js';
 import type { SystemContext } from '../../../context.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
@@ -32,7 +33,6 @@ import { marchOrders, type Rally, rallyAt } from '../muster.js';
 import type { CoverFire } from './cover-fire.js';
 import { groundFor, headingOf } from './ground.js';
 import type { Stands } from './stands.js';
-import { standing, strengthOf, sumOf } from './strength.js';
 
 // An enemy army at the seat's own town. A player calls everybody in to one place under his towers first, meets the
 // army there or goes out at it as one body once he is the stronger, and lets it burn what he cannot save

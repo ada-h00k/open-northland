@@ -4,12 +4,12 @@ import { hexDistance } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { bodiesOf } from '../../../ai-shared/military/bodies.js';
 import type { EnemyArmy } from '../../../ai-shared/military/defence/index.js';
+import { type Strength, standing, strengthOf, sumOf } from '../../../ai-shared/military/strength.js';
 import type { SystemContext } from '../../../context.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { nodeOf } from '../march/geometry.js';
 import type { CoverFire } from './cover-fire.js';
 import type { Stands } from './stands.js';
-import { type Strength, standing, strengthOf, sumOf } from './strength.js';
 
 // Where the men called in before an enemy army gather. Shares are in permille of `standing` (`strength.ts`).
 

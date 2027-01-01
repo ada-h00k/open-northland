@@ -2,6 +2,7 @@ import { hexDistanceBetween } from '@open-northland/data';
 import { Building, DefenceMode, diplomacyStance, MAX_PLAYERS, Owner } from '../../../components/index.js';
 import type { World } from '../../../ecs/world.js';
 import type { HalfCellNode } from '../../../nav/halfcell.js';
+import { isLiveFighter } from '../../ai-shared/military/points.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
@@ -9,7 +10,6 @@ import { isHero } from '../../readviews/index.js';
 import { playerSeesNode } from '../../vision/gates.js';
 import { believedTowerPosts } from '../knowledge/intel/index.js';
 import { believedEnemyTowers, seesFighterWithin } from '../military/operations/raid-target.js';
-import { isLiveFighter } from '../military/points.js';
 
 /** How far (hex nodes) from a building that may shoot the scout keeps (authored): the house bow's
  *  extracted 29-node `maximumrange`, the longest any building or post fires (a long bow's 23 plus the

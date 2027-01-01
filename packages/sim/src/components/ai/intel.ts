@@ -27,7 +27,7 @@ export interface IntelForces {
   peakAt: number;
   /** How many of those {@link peak} fighters fought at range. */
   peakArchers: number;
-  /** The most fighter points seen at once (`military/points.ts`), as of {@link peakPointsAt}; decays
+  /** The most fighter points seen at once (`ai-shared/military/points.ts`), as of {@link peakPointsAt}; decays
    *  like {@link peak}. */
   peakPoints: number;
   peakPointsAt: number;

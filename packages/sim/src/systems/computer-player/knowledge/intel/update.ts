@@ -29,6 +29,7 @@ import { holdAreaOf } from '../../../ai-shared/hold-ground.js';
 import { everyBuildingOf, everySettlerOf } from '../../../ai-shared/home-roster.js';
 import { surveyRoads } from '../../../ai-shared/military/approach/enemy-roads.js';
 import { isRangedFighter } from '../../../ai-shared/military/census.js';
+import { everyFighterPoints, isLiveFighter, unitPoints } from '../../../ai-shared/military/points.js';
 import { mannedPostOf } from '../../../conflict/tower-post.js';
 import type { SystemContext } from '../../../context.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
@@ -37,7 +38,6 @@ import { playerSeesNode } from '../../../vision/gates.js';
 import type { FogState } from '../../../vision/state.js';
 import { computerProfileOf } from '../../difficulty.js';
 import { minutesToTicks } from '../../game-phase.js';
-import { everyFighterPoints, isLiveFighter, unitPoints } from '../../military/points.js';
 
 /** Ticks after a seat's decision slot its intel is updated (authored): off the seat's own workforce and
  *  build order phases, one phase before its military decision reads it. */

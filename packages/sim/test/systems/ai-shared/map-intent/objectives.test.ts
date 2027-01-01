@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { TICKS_PER_SECOND } from '../../../../../src/core/loop.js';
+import { TICKS_PER_SECOND } from '../../../../src/core/loop.js';
 import {
   MissionTiming,
   type Objective,
   objectiveOfGoal,
   scriptObjectivesOf,
-} from '../../../../../src/systems/computer-player/knowledge/map-intent/index.js';
+} from '../../../../src/systems/ai-shared/map-intent/index.js';
 import {
   type MissionDefinition,
   type MissionGoalOp,
   type MissionScript,
   SUCCESSFUL_IF,
-} from '../../../../../src/systems/missions/index.js';
+} from '../../../../src/systems/missions/index.js';
 
 const SEAT = 0;
 const RIVAL = 3;

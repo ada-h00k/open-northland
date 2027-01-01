@@ -13,6 +13,13 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import { everySettlerOf } from '../../ai-shared/home-roster.js';
 import { TOWER_POST_STRENGTH } from '../../ai-shared/military/census.js';
+import {
+  type ArmyPoints,
+  armyPointsOf,
+  COUNTED_ONCE,
+  isLiveFighter,
+  unitPoints,
+} from '../../ai-shared/military/points.js';
 import { isManningPost } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
@@ -28,7 +35,6 @@ import {
 import { peaceDeadlineTick } from './deadline.js';
 import { armourWaiters, isFitSoldier } from './fit.js';
 import { waveBandAt } from './plan.js';
-import { type ArmyPoints, armyPointsOf, COUNTED_ONCE, isLiveFighter, unitPoints } from './points.js';
 
 /** `player`'s own fighters and points, tower garrisons counted once: the army the seat commands, its fit
  *  soldiers alone ({@link isFitSoldier}). */

@@ -22,6 +22,7 @@ import { type HalfCellNode, hexDistance, nodeManhattan, nodeOfPosition } from '.
 import { NO_COMPONENT, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import { everySettlerOf } from '../../../ai-shared/home-roster.js';
 import { TOWER_POST_STRENGTH } from '../../../ai-shared/military/census.js';
+import { isLiveFighter, unitPoints } from '../../../ai-shared/military/points.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { jobGatherGoods } from '../../../economy/gather-goods.js';
@@ -37,7 +38,6 @@ import {
   believedBuildings,
   rememberedBuildings,
 } from '../../knowledge/intel/index.js';
-import { isLiveFighter, unitPoints } from '../points.js';
 import { type AlarmHouse, alarmHousesOf, showSpots, underFire } from './raid-houses.js';
 import { type Cover, type FlankSide, onSide, raidRoute } from './raid-route.js';
 
@@ -62,7 +62,7 @@ const CROWD_KEY_COLUMNS = 1024;
 /** What the enemy the seat's wave marches on is worth more (authored): he has to look two ways. */
 const RAID_PINNED_BONUS = 40;
 /** What a believed economy building is worth, its people unseen (authored): below a seen person. */
-export const RAID_ECONOMY_BUILDING_VALUE = 60;
+const RAID_ECONOMY_BUILDING_VALUE = 60;
 /** How long and how near a soldier's fall makes ground dearer, and by how much (authored): the last band's
  *  grave is the last place to look. */
 const RAID_FALLEN_TICKS = 10 * 60 * TICKS_PER_SECOND;
@@ -180,7 +180,7 @@ function towersOf(
 }
 
 /** The players `seat` holds an `enemy` stance toward now, ascending. */
-export function enemiesOf(world: World, seat: number): number[] {
+function enemiesOf(world: World, seat: number): number[] {
   const enemies: number[] = [];
   for (let owner = 0; owner < MAX_PLAYERS; owner++)
     if (owner !== seat && diplomacyStance(world, seat, owner) === 'enemy') enemies.push(owner);
@@ -315,7 +315,7 @@ export function raidSight(world: World, ctx: SystemContext, seat: number): RaidS
 
 /** The people of `owner` whom `seat` sees out in the open: those at work and the fighters loose on the map,
  *  whatever guards them. Costs the owner's people. */
-export function preyOfOwner(
+function preyOfOwner(
   world: World,
   ctx: SystemContext,
   seat: number,
@@ -511,7 +511,7 @@ function fallenOfLate(world: World, ctx: SystemContext, seat: number): HalfCellN
 
 /** A live grown-up with a trade, outside every house: a gatherer, a carrier, a builder, but no fighter, no
  *  scout, who only walks, nor a civilian armed as militia. */
-export function isOpenWorker(world: World, ctx: SystemContext, e: Entity): boolean {
+function isOpenWorker(world: World, ctx: SystemContext, e: Entity): boolean {
   if (!world.has(e, Person) || world.has(e, Militia) || (world.tryGet(e, Health)?.hitpoints ?? 0) <= 0)
     return false;
   if (!isAdultSettler(world, e) || world.has(e, Resting)) return false;
@@ -520,7 +520,7 @@ export function isOpenWorker(world: World, ctx: SystemContext, e: Entity): boole
 }
 
 /** The buildings of `owner`'s economy ({@link isEconomyBuilding}) `seat` believes stand. */
-export function economyBuildingsOf(
+function economyBuildingsOf(
   world: World,
   ctx: SystemContext,
   seat: number,

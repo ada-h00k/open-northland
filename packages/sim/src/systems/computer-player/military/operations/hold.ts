@@ -14,7 +14,9 @@ import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
 import { moduleBeatDue } from '../../../ai-shared/cadence.js';
 import { holdAreaOf } from '../../../ai-shared/hold-ground.js';
+import type { IntentArea } from '../../../ai-shared/map-intent/index.js';
 import { joinsBand, onErrand } from '../../../ai-shared/military/errand.js';
+import { isLiveFighter } from '../../../ai-shared/military/points.js';
 import { seatPlaysForGround } from '../../../ai-shared/military/settlement-defence.js';
 import { stanceOrder } from '../../../ai-shared/military/stance.js';
 import { towerPostFor } from '../../../conflict/tower-post.js';
@@ -24,7 +26,6 @@ import { MILITARY_MODE } from '../../../readviews/index.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import { computerProfileOf, type Share, shareOf, shareTimes } from '../../difficulty.js';
-import type { IntentArea } from '../../knowledge/map-intent/index.js';
 import { seatNationLean } from '../../strategy/nation-lean.js';
 import { militaryDeadlineTick } from '../deadline.js';
 import { nodeOf } from '../march/geometry.js';
@@ -36,7 +37,6 @@ import {
   gatheringPoint,
 } from '../march/route.js';
 import { rallyAt } from '../muster.js';
-import { isLiveFighter } from '../points.js';
 import { bandPoints, gatheredAt, homeOf, walkTo } from './band.js';
 import {
   believedAreaDefence,

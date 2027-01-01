@@ -2,15 +2,14 @@ import { type EconomicSide, Equipment, operationMembersOf, Position } from '../.
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { fighterWeaponClass } from '../../ai-shared/military/census.js';
+import { isLiveFighter } from '../../ai-shared/military/points.js';
 import { towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { armorGoodsByProtection, isFighter, mayChangeEquipSlot } from '../../readviews/index.js';
 import { seatBarracksOf } from '../base.js';
 import { seatHasSide } from '../seat-side.js';
-
 import { armourHandOut } from './outfit.js';
-import { isLiveFighter } from './points.js';
 
 /** The arms sides whose seat dresses its army: chain and plate on `ironArms`, tunics on the other two. */
 const ARMOURED_SIDES: readonly EconomicSide[] = ['ironArms', 'ironWeapons', 'naturalArms'];

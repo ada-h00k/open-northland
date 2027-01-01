@@ -1,13 +1,13 @@
 import { diplomacyStance, mapBriefOf, seatPeaceEndTick } from '../../../components/index.js';
 import type { World } from '../../../ecs/world.js';
-import type { SystemContext } from '../../context.js';
-import { minutesToTicks } from '../game-phase.js';
 import {
   type IntentPoint,
   type SeatThreat,
   seatThreatsOf,
   type Trigger,
-} from '../knowledge/map-intent/index.js';
+} from '../../ai-shared/map-intent/index.js';
+import type { SystemContext } from '../../context.js';
+import { minutesToTicks } from '../game-phase.js';
 
 /** The peace a seat outside a lobby peace plans for (owner ruling): an hour of game time, economy first,
  *  as under the lobby's usual peace. Being attacked still brings the defence forward at once. */

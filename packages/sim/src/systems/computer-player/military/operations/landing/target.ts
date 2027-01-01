@@ -9,6 +9,7 @@ import { contentIndex } from '../../../../../core/content-index.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../../../../nav/halfcell.js';
 import type { NodeId } from '../../../../../nav/terrain/index.js';
+import { fighterPoints, unbuffedOf } from '../../../../ai-shared/military/points.js';
 import { anchorNodeOf } from '../../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../../context.js';
 import {
@@ -20,7 +21,6 @@ import {
 } from '../../../../readviews/index.js';
 import { interactionCell } from '../../../../settlers/targets/index.js';
 import { believedBuildings, rememberedBuildings } from '../../../knowledge/intel/index.js';
-import { fighterPoints, unbuffedOf } from '../../points.js';
 import type { OperationEnv } from '../lifecycle.js';
 import { RAID_TOWER_CLEARANCE_NODES } from '../raid-target.js';
 

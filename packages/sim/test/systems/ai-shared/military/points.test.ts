@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Equipment, Health } from '../../../../src/components/index.js';
 import { ZERO } from '../../../../src/core/fixed.js';
 import { Simulation } from '../../../../src/index.js';
-import { fighterPoints, unitPoints } from '../../../../src/systems/computer-player/military/points.js';
+import { fighterPoints, unitPoints } from '../../../../src/systems/ai-shared/military/points.js';
 import { HUMAN_HITPOINTS } from '../../../../src/systems/lifecycle/unit-health.js';
 import { ARMOR_MATERIAL, WEAPON_MAIN_TYPE } from '../../../../src/systems/readviews/index.js';
 import { withLooks } from '../../../fixtures/content/looks.js';

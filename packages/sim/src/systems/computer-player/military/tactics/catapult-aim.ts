@@ -11,6 +11,7 @@ import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { inFight, seatCatapults } from '../../../ai-shared/military/catapults.js';
 import { isRangedFighter } from '../../../ai-shared/military/census.js';
+import { isLiveFighter } from '../../../ai-shared/military/points.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { inBoundsNeighbours } from '../../../conflict/projectile.js';
 import { mannedPostOf } from '../../../conflict/tower-post.js';
@@ -20,7 +21,6 @@ import { vehicleAnchor } from '../../../footprint/index.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import { computerProfileOf } from '../../difficulty.js';
-import { isLiveFighter } from '../points.js';
 
 // A catapult left to itself shoots the nearest archer. A player who watches it clicks the thick of them, as the
 // stone strikes everyone on its landing node and the six around it, his own men too.

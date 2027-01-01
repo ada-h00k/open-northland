@@ -110,7 +110,7 @@ export function seatArmsStock(world: World, ctx: SystemContext, player: number):
 
 /** The stock the seat's network brings within an errand of `player`'s men about `building` ({@link reachableStock}):
  *  its porters carry it to the door from farther off than a man there searches. Null without a map. */
-export function stockReachedFrom(
+function stockReachedFrom(
   world: World,
   ctx: SystemContext,
   player: number,

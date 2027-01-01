@@ -15,8 +15,10 @@ import {
   holdForts,
   onFortGround,
 } from '../../../ai-shared/hold-ground.js';
+import type { IntentArea } from '../../../ai-shared/map-intent/index.js';
 import { TOWER_POST_STRENGTH } from '../../../ai-shared/military/census.js';
 import { towerPostOrders } from '../../../ai-shared/military/defence/posts.js';
+import { unitPoints } from '../../../ai-shared/military/points.js';
 import { seatPlaysForGround } from '../../../ai-shared/military/settlement-defence.js';
 import { anchorNodeOf, firstRingNode } from '../../../ai-shared/node-geometry.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
@@ -29,9 +31,7 @@ import { nationTowers, placingHouse } from '../../../readviews/index.js';
 import { assignedWorkers } from '../../../stores/assigned-workers.js';
 import { siteCommand } from '../../build-order/ground/placement.js';
 import { homeStockOf } from '../../home-stock.js';
-import type { IntentArea } from '../../knowledge/map-intent/index.js';
 import { seatBillsOf } from '../../seat-bills.js';
-import { unitPoints } from '../points.js';
 import type { OperationEnv } from './lifecycle.js';
 
 // The towers a hold raises on the ground it keeps (owner ruling: defensive buildings in the centre are
@@ -41,7 +41,7 @@ import type { OperationEnv } from './lifecycle.js';
 
 /** The most towers a seat raises on the ground it holds (authored): the three together cover the area from
  *  every side. */
-export const HOLD_FORT_TOWERS = 3;
+const HOLD_FORT_TOWERS = 3;
 
 /** The papers that place any building the seat keeps for its hold while its towers there are fewer
  *  (authored): the one left of a start's three goes on the dearest house. */

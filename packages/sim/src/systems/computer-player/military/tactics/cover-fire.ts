@@ -4,13 +4,13 @@ import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import { homeSettlers } from '../../../ai-shared/home-roster.js';
 import { threatWatchNodes } from '../../../ai-shared/military/defence/index.js';
 import { garrisonSlots } from '../../../ai-shared/military/defence/posts.js';
+import { postedBowRate } from '../../../ai-shared/military/points.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { houseNationOf, shelterCapacityOf, sheltersOnAlarm } from '../../../readviews/index.js';
 import { assignedWorkers } from '../../../stores/assigned-workers.js';
 import { shelterRate } from '../assault-cost.js';
-import { postedBowRate } from '../points.js';
 
 /** The fire the seat's own houses and towers bring to a fight. */
 export interface CoverFire {

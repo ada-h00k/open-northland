@@ -1,11 +1,11 @@
-import { hexDistance } from '../../../../nav/halfcell.js';
+import { hexDistance } from '../../../nav/halfcell.js';
 import {
   type MissionGoalOp,
   type MissionResultOp,
   type MissionScript,
   readsLive,
   SUCCESSFUL_IF,
-} from '../../../missions/script.js';
+} from '../../missions/script.js';
 import type { IntentPoint, MissionTiming, Trigger } from './triggers.js';
 
 export interface IntentArea {

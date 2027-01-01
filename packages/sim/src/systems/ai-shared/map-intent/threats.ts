@@ -1,8 +1,8 @@
 import type { ContentSet, MapAiSeat } from '@open-northland/data';
-import { contentIndex } from '../../../../core/content-index.js';
-import { hexDistance } from '../../../../nav/halfcell.js';
-import type { MissionResultOp, MissionScript } from '../../../missions/script.js';
-import { isFighterJob } from '../../../readviews/index.js';
+import { contentIndex } from '../../../core/content-index.js';
+import { hexDistance } from '../../../nav/halfcell.js';
+import type { MissionResultOp, MissionScript } from '../../missions/script.js';
+import { isFighterJob } from '../../readviews/index.js';
 import { type IntentPoint, type MissionTiming, slotTrigger, type Trigger } from './triggers.js';
 
 /**

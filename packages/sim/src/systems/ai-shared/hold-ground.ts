@@ -7,14 +7,10 @@ import {
 } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../nav/halfcell.js';
-import {
-  type IntentArea,
-  type Objective,
-  seatMapIntentOf,
-} from '../computer-player/knowledge/map-intent/index.js';
 import type { SystemContext } from '../context.js';
 import type { MissionScript } from '../missions/script.js';
 import { buildingCombatClass } from '../readviews/index.js';
+import { type IntentArea, type Objective, seatMapIntentOf } from './map-intent/index.js';
 import { anchorNodeOf } from './node-geometry.js';
 import { ownedBuildings } from './seat-roster.js';
 

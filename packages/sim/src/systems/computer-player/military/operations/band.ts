@@ -3,9 +3,9 @@ import type { PlayerCommand } from '../../../../core/commands/index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
 import { spokenFor } from '../../../ai-shared/military/errand.js';
+import { unitPoints } from '../../../ai-shared/military/points.js';
 import { isTravelling } from '../../../movement/nav-state.js';
 import { entityNode } from '../../../spatial/nodes.js';
-import { unitPoints } from '../points.js';
 import type { OperationEnv } from './lifecycle.js';
 import { nodeOfEntity } from './raid-target.js';
 

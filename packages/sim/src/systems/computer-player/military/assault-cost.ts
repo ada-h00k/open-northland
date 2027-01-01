@@ -12,6 +12,14 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
 import { everySettlerOf } from '../../ai-shared/home-roster.js';
 import { threatWatchNodes } from '../../ai-shared/military/defence/index.js';
+import {
+  type ArmyPoints,
+  meanBodyDamage,
+  postedBowRate,
+  razeRate,
+  unitPoints,
+} from '../../ai-shared/military/points.js';
+import { permilleOf } from '../../ai-shared/military/strength.js';
 import { anchorCentroid, anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
 import { SHELTER_SHOT_PERIOD_TICKS } from '../../conflict/shelter-fire.js';
@@ -29,8 +37,6 @@ import {
 import { playerSeesEntity } from '../../vision/gates.js';
 import { believedBuildings, rememberedBuildings, rememberedFighterPeak } from '../knowledge/intel/index.js';
 import { armyOfAge, ownArmyPoints, reckonedArmy } from './enemy-strength.js';
-import { type ArmyPoints, meanBodyDamage, postedBowRate, razeRate, unitPoints } from './points.js';
-import { permilleOf } from './tactics/strength.js';
 
 // What storming a town costs a wave. Its soldiers fight by the square law the points are made for
 // (`points.ts`), all of its houses in reach shooting on meanwhile, and then the houses fall one after another. So

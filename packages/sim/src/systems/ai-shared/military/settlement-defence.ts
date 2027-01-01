@@ -18,7 +18,6 @@ import { aiCommand, type PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
-import { unitPoints } from '../../computer-player/military/points.js';
 import { leashedAttack, strikeParty } from '../../conflict/leash.js';
 import { forgetOffenders, liveOffenders } from '../../conflict/offenders.js';
 import { strikeBackLeash } from '../../conflict/strike-back.js';
@@ -70,6 +69,7 @@ import {
 import { wallDistanceWithin, wallSpanOf } from './defence/walls.js';
 import { onErrand } from './errand.js';
 import { mapAiSoldierClaims, plannedTowerCrew } from './ownership.js';
+import { unitPoints } from './points.js';
 
 export interface SettlementDefence {
   readonly commands: readonly PlayerCommand[];

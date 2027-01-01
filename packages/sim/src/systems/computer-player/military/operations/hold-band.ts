@@ -1,11 +1,11 @@
 import type { HoldOperation } from '../../../../components/index.js';
 import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { Entity } from '../../../../ecs/world.js';
+import type { IntentArea } from '../../../ai-shared/map-intent/index.js';
+import { unitPoints } from '../../../ai-shared/military/points.js';
 import type { Share } from '../../difficulty.js';
-import type { IntentArea } from '../../knowledge/map-intent/index.js';
 import type { HoldTuning } from '../../strategy/military.js';
 import { WAVE_MIN_SOLDIERS } from '../muster.js';
-import { unitPoints } from '../points.js';
 import type { OperationEnv } from './lifecycle.js';
 
 // Who goes with a hold (`hold.ts`), and the bounds of its way there and back. Every figure is authored.

@@ -15,13 +15,13 @@ import {
   settlementBox,
   threatWatchNodes,
 } from '../../../../ai-shared/military/defence/threat.js';
+import { isLiveFighter, unitPoints } from '../../../../ai-shared/military/points.js';
 import { ownedFightersOf } from '../../../../movement/collision/owned-fighters.js';
 import { recentThreat } from '../../../colony/settlement/garrison.js';
 import { visibleEnemyMooredShips } from '../../../knowledge/intel/index.js';
 import { landOfPoint } from '../../../sea-route.js';
 import { SOLDIERS_PER_SHIP } from '../../../workforce/craft-fleet.js';
 import { launchRatioReached } from '../../plan.js';
-import { isLiveFighter, unitPoints } from '../../points.js';
 import type { OperationEnv } from '../lifecycle.js';
 import { nodeOfEntity, visibleEnemyFighters } from '../raid-target.js';
 import {

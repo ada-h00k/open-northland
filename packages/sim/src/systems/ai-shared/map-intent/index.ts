@@ -1,7 +1,7 @@
 import type { ContentSet, MapAiSeat } from '@open-northland/data';
-import type { MapBriefView } from '../../../../components/index.js';
-import type { SystemContext } from '../../../context.js';
-import type { MissionScript } from '../../../missions/script.js';
+import type { MapBriefView } from '../../../components/index.js';
+import type { SystemContext } from '../../context.js';
+import type { MissionScript } from '../../missions/script.js';
 import { type ChestBoost, chestBoosts } from './chest-boosts.js';
 import { type ScriptObjective, scriptObjectivesOf } from './objectives.js';
 import { type ProgramTask, programOf } from './program.js';
