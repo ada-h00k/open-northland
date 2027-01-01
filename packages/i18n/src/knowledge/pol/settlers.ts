@@ -908,6 +908,7 @@ export const SETTLERS: ArticleGroup = {
             'Widzi go ten, kto stanie na sąsiednim hexie, a razem z nim cała jego strona. Gdy odejdzie, płaszcz znów ukrywa.',
             'Krok, praca, zadany cios i każdy otrzymany cios zdradzają go od razu, a {{cloak.seconds}} s liczy się od nowa. Jedzenie i sen nie przeszkadzają.',
             'Swoi i sojusznicy widzą go zawsze, tylko bledszego.',
+            'Pierwszy cios, strzał albo rzut z ukrycia zadaje ×{{cloak.ambushFactor}} obrażeń i nikogo nie ogłusza. Łuk trzeba napiąć jeszcze w ukryciu. Mieczem, włócznią, [[good:javelin|Oszczepem]] i [[good:throwing_axe|Toporkiem]] można uderzyć jeszcze do {{cloak.ambushSeconds}} s po wyjściu. Następny taki cios będzie dopiero po ponownym ukryciu. Krytyk z [[good:amulet_crithit|Amuletu Precyzji]] już go nie zwiększa.',
             'Szyje go tylko saraceński [[job:sewer|Krawiec]] z {{cloak.wool}} [[good:wool|Wełny]] w [[building:work_tailor_02|Zakładzie krawieckim 3]]. Wymaga tyle doświadczenia, co budowa tego zakładu: {{cloak.works}} prac w zawodzie.',
             'Można go też kupić na [[article:bazaar|Bazarze]]. Płaszcz, który zdobyła, może nosić każda nacja.',
             '[[article:assistant|Asystent]] wysyła po niego tylko żołnierzy, najpierw łuczników. Kolejność broni ustawisz pod przełącznikiem.',

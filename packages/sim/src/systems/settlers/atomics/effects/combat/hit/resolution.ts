@@ -23,7 +23,7 @@ import type { Entity, World } from '../../../../../../ecs/world.js';
 import { type Blaze, fireVs, ignitionChances, setAblaze } from '../../../../../conflict/ablaze.js';
 import { quickenByArrow, rolledDodge } from '../../../../../conflict/agility.js';
 import { deckShipOf } from '../../../../../conflict/deck-archers.js';
-import { stirHiding } from '../../../../../conflict/hiding.js';
+import { stirHiding, takeAmbush } from '../../../../../conflict/hiding.js';
 import { raiseHitAlarm } from '../../../../../conflict/hit-alarm.js';
 import { isUnharmable } from '../../../../../conflict/invulnerable.js';
 import { creditKill } from '../../../../../conflict/kill.js';
@@ -100,7 +100,9 @@ export function resolveAttackHit(
     return;
   }
   if (!atWar(world, ownerOf(world, attacker), ownerOf(world, effect.target))) return;
-  const blow = { ...effect, blowShare: share };
+  const { ambushPct: begun, ...swing } = effect;
+  const ambushPct = takeAmbush(world, attacker, begun);
+  const blow = { ...swing, blowShare: share, ...(ambushPct !== undefined ? { ambushPct } : {}) };
   resolveCombatHit(world, ctx, attacker, effect.target, blow, pendingReactions, 'melee');
 }
 
@@ -128,6 +130,8 @@ export interface LandingBlow {
   readonly frostOnHitPct?: number;
   /** The fire a shot strikes with; a melee blow reads its striker's amulet as it lands. */
   readonly fireOnHit?: EquipFire;
+  /** Percent of its damage the blow deals as its striker's first from hiding, which stuns nobody. */
+  readonly ambushPct?: number;
   /** The poison a shot carries; a melee blow reads its striker's vial as it lands. */
   readonly poison?: EquipPoison;
   /** Ticks the blow stuns a person or an animal it leaves alive (a thrown good's stun). */
@@ -170,7 +174,7 @@ function meleeTargetOutOfReach(
 export interface HitDamage {
   readonly damage: number;
   readonly targetMaxHealth: number;
-  /** The striker's critical hit came up for this blow. */
+  /** The striker's critical hit came up for this blow, or it was his first from hiding. */
   readonly critical?: true;
   /** The blow carried electricity. */
   readonly charged?: true;
@@ -240,7 +244,17 @@ export function resolveCombatHit(
   const landed =
     blocked !== undefined
       ? NO_DAMAGE
-      : landedDamage(world, ctx, attacker, target, blow.damage, from, blow.vehicleShot === true, fightUnits);
+      : landedDamage(
+          world,
+          ctx,
+          attacker,
+          target,
+          blow.damage,
+          from,
+          blow.vehicleShot === true,
+          fightUnits,
+          blow.ambushPct,
+        );
   // The side that struck, which a shot recorded as it was loosed, so it stands when the shooter is gone. Its
   // damage rule scales what the blow takes after armor, amulets and the critical roll.
   const side = blow.side === undefined ? ownerOf(world, attacker) : (blow.side ?? undefined);
@@ -261,7 +275,7 @@ export function resolveCombatHit(
   const wound: HitDamage = {
     damage: Math.min(pool.hitpoints, dealt),
     targetMaxHealth: pool.max,
-    ...(landed.critical ? { critical: true as const } : {}),
+    ...(landed.critical || blow.ambushPct !== undefined ? { critical: true as const } : {}),
     ...(charge !== undefined && dealtDamage ? { charged: true as const } : {}),
     ...(identity === undefined ? {} : { targetIdentity: { ...identity } }),
     ...(isFrozen(world, target) ? { frozen: true as const } : {}),
@@ -276,7 +290,7 @@ export function resolveCombatHit(
     saved = woundBearer(world, ctx, target, dealt, 'combat');
     markStructureDamaged(world, ctx, target);
   }
-  stirHiding(world, target);
+  stirHiding(world, ctx, target);
   // Original behavior: a struck beast turns angry and a struck person reacts whatever the damage. The
   // struck side answers a deck bowman's shot at his ship, the only body of him on the map.
   const striker = deckShipOf(world, ctx, attacker) ?? attacker;
@@ -304,7 +318,7 @@ export function resolveCombatHit(
     // body is not held.
     if (bolt !== undefined && dealt > 0)
       pendingReactions.push({ kind: 'shock', victim: target, ticks: bolt.holdSeconds * TICKS_PER_SECOND });
-    const left = { dealt: dealt > 0 ? struck : 0, wound, saved, fire };
+    const left = { dealt: dealt > 0 ? struck : 0, wound, saved, fire, stuns: landed.critical };
     markSurvivor(world, ctx, attacker, target, blow, source, left, pendingReactions);
   } else creditKill(world, ctx, attacker, side, target);
   if (blocked !== undefined) return { blocked };
@@ -368,6 +382,8 @@ interface SurvivedBlow {
   readonly wound: HitDamage;
   readonly saved: boolean;
   readonly fire: BlowFire | null;
+  /** The striker's critical hit came up. */
+  readonly stuns: boolean;
 }
 
 /** What a blow leaves on a target it did not kill: frost, poison and, by chance, a fire where it took
@@ -379,7 +395,7 @@ function markSurvivor(
   target: Entity,
   blow: LandingBlow,
   source: BlowSource,
-  { dealt, wound, saved, fire }: SurvivedBlow,
+  { dealt, wound, saved, fire, stuns }: SurvivedBlow,
   pendingReactions: PendingHitReaction[],
 ): void {
   const maxHealth = wound.targetMaxHealth;
@@ -396,11 +412,11 @@ function markSurvivor(
       }
     }
   }
-  // Every blow of a good that stuns and every critical hit that wounds, a vehicle never (owner ruling).
+  // Every blow of a good that stuns and every critical hit of the amulet that wounds, a vehicle never (owner ruling).
   if (wound.targetIdentity !== undefined && !world.has(target, Vehicle)) {
     if (blow.stunTicks !== undefined)
       pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });
-    if (wound.critical && dealt > 0)
+    if (stuns && dealt > 0)
       pendingReactions.push({ kind: 'stun', victim: target, ticks: CRITICAL_STUN_TICKS });
   }
   collectHitReaction(world, ctx, target, pendingReactions);

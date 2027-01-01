@@ -206,6 +206,7 @@ export const deKnowledge = {
       drainRelief: 'Energie und Kondition sinken {time} lang {pct}% langsamer',
       holdsNeeds: 'Energie und Kondition sinken nicht',
       hides: 'Nach {seconds} s ohne Bewegung für Feinde unsichtbar',
+      ambush: 'Erster Schlag aus dem Versteck ×{factor}',
       soldierOnly: 'Nur ein Soldat trägt ihn',
       mend: '+{pct}% Gesundheit über {seconds} s',
       experienceGain: 'Arbeits- und Kampferfahrung ×{factor}',

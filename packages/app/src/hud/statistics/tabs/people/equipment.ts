@@ -87,6 +87,7 @@ function carriedHelp(content: ContentSet): CarriedHelp {
     needDrainRelief: man,
     holdsBodyNeeds: man,
     hidesAfterSeconds: carrier,
+    ambush: fighter,
     mealBonusPct: man,
     companyHoldSeconds: (person) => SOCIABLE.has(person.kind),
     mend: carrier,

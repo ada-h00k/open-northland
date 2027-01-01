@@ -931,6 +931,7 @@ export const SETTLERS: ArticleGroup = {
             'Wer auf dem Nachbarhex steht, sieht ihn, und mit ihm dessen ganze Seite. Geht er weg, verbirgt der Umhang wieder.',
             'Ein Schritt, Arbeit, ein eigener Schlag und jeder Treffer verraten ihn sofort, und die {{cloak.seconds}} s beginnen von vorn. Essen und Schlafen stören nicht.',
             'Die eigene Seite und ihre Verbündeten sehen ihn immer, nur blasser.',
+            'Der erste Schlag, Schuss oder Wurf aus dem Versteck richtet ×{{cloak.ambushFactor}} Schaden an und betäubt niemanden. Ein Bogen muss noch im Versteck gespannt werden. Mit Schwert, Speer, [[good:javelin|Wurfspeer]] oder [[good:throwing_axe|Wurfbeil]] kann er noch bis {{cloak.ambushSeconds}} s danach zuschlagen. Der nächste solche Schlag kommt erst, wenn er sich wieder verborgen hat. Ein kritischer Treffer des [[good:amulet_crithit|Trefferamuletts]] erhöht ihn nicht weiter.',
             'Nur der sarazenische [[job:sewer|Näher]] fertigt ihn aus {{cloak.wool}} [[good:wool|Wolle]] in der [[building:work_tailor_02|Näherei 3]]. Er verlangt so viel Erfahrung wie der Bau dieser Näherei: {{cloak.works}} Arbeiten im Beruf.',
             'Im [[article:bazaar|Basar]] gibt es ihn auch zu kaufen. Jede Nation kann einen erbeuteten Umhang tragen.',
             'Der [[article:assistant|Assistent]] schickt nur Soldaten nach ihm, Bogenschützen zuerst. Die Reihenfolge der Waffen stellst du unter dem Schalter ein.',

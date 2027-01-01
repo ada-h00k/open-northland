@@ -146,7 +146,7 @@ export const enContent = {
     amulet_wanderer:
       'Whoever wears it grows neither hungry nor tired, at work and on the road too. The Coiner makes it in the Mint. It never wears out.',
     desert_cloak:
-      "Whoever stands still in it vanishes from the eyes of everyone but his own side and his allies. Only somebody right beside him sees him. Walking, working, striking or being struck gives him away at once. Only the Saracen Tailor makes it, in the Tailor's Workshop 3, and it can be bought at the Bazaar too. It never wears out.",
+      "Whoever stands still in it vanishes from the eyes of everyone but his own side and his allies. Only somebody right beside him sees him. Walking, working, striking or being struck gives him away at once. His first blow from hiding is stronger. Only the Saracen Tailor makes it, in the Tailor's Workshop 3, and it can be bought at the Bazaar too. It never wears out.",
     poison:
       'Only the Egyptian Druid brews it. Every blow and shot its bearer lands poisons: the victim goes on losing health for a few seconds, and potions and balms heal him less meanwhile. It does nothing to buildings and vehicles.',
     beer: "Only the Franks brew it. After a sip a settler's company does not drop for a good while, so he leaves his work for a talk less often. Soldiers do not drink it.",
@@ -350,7 +350,7 @@ export const enContent = {
     'desert-cloak': {
       title: 'Desert Cloak',
       summary:
-        'Four of your soldiers keep still in Desert Cloaks: after 10 seconds they turn faint for you and vanish for the enemy, whose patrol attacks only the man without a cloak. Further down two enemies in the same cloaks vanish for you until one of your men comes right up to them and the fight begins.',
+        'Four of your soldiers keep still in Desert Cloaks: after 15 seconds they turn faint for you and vanish for the enemy, whose patrol attacks only the man without a cloak. Further down two enemies in the same cloaks vanish for you until one of your men comes right up to them and the fight begins.',
       stages: {
         hide: 'The cloaked men vanish',
         approach: 'Send the enemy right up to them',

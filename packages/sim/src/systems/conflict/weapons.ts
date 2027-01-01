@@ -54,6 +54,7 @@ import {
   weaponDamageVsMonster,
   weaponDamageVsWildlife,
 } from '../readviews/index.js';
+import { ambushPctOf } from './hiding.js';
 
 // The combat weapon layer: what an attacker fights with, which armor material a target presents, and the
 // swing itself.
@@ -297,6 +298,7 @@ export function startAttack(
   // landing the blow in place; a melee weapon, or a ranged one missing its `speed`, falls back to the
   // in-place hit.
   const projectile = isRangedWeapon(weapon) && loosesMissile(weapon) ? missileOf(weapon) : undefined;
+  const ambushPct = ambushPctOf(world, ctx, e, projectile !== undefined);
   const swing: CurrentAtomicState = {
     atomicId: ATTACK_ATOMIC_ID,
     duration: atomicDurationForName(ctx.content, animation),
@@ -311,6 +313,7 @@ export function startAttack(
       ...(weapon.mainType !== undefined ? { weaponMainType: weapon.mainType } : {}),
       ...(weapon.attackPacePct !== undefined ? { pacePct: weapon.attackPacePct } : {}),
       ...(blow.hitSoundType !== undefined ? { hitSoundType: blow.hitSoundType } : {}),
+      ...(ambushPct !== undefined ? { ambushPct } : {}),
       // A melee swing carries the weapon's reach so the executor can whiff at the hit frame if the target
       // stepped out - through the same `withReach` clamp the engage band used, so the two cannot desync.
       ...(projectile === undefined ? { maxRange: withReach(weapon).maxRange } : { projectile }),
@@ -347,6 +350,7 @@ export function startThrow(
   const slot = THROW_CLIPS[thrown.clip].atomicId;
   const own = boundAtomicAnimation(ctx.content, thrower, slot);
   const animation = own ?? attackAnimationName(ctx.content, thrower);
+  const ambushPct = ambushPctOf(world, ctx, e, false);
   addCurrentAtomic(world, e, {
     atomicId: own === undefined ? ATTACK_ATOMIC_ID : slot,
     duration: atomicDurationForName(ctx.content, animation),
@@ -368,6 +372,7 @@ export function startThrow(
         thrown: true,
         ...(thrown.stunSeconds !== undefined ? { stunTicks: thrown.stunSeconds * TICKS_PER_SECOND } : {}),
       },
+      ...(ambushPct !== undefined ? { ambushPct } : {}),
       thrown: { goodType },
     },
     targetEntity: target,

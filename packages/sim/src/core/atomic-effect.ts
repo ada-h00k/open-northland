@@ -156,6 +156,9 @@ export type AtomicEffect =
         /** Percentage points of true shots the weapon adds to its bearer's aim. */
         readonly aimBonusPct?: number;
       };
+      /** Percent of its damage the blow deals, begun from hiding (`equip.ambush`), if no other took that raise
+       *  since. */
+      readonly ambushPct?: number;
       /** Present when the shot is a carried good thrown: the release spends one use of `goodType` and
        *  starts the thrower's wait for the next; a thrower who no longer carries it looses nothing. */
       readonly thrown?: { readonly goodType: number };

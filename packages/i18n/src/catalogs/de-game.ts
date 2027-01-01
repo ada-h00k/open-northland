@@ -1345,6 +1345,7 @@ export const deGame = {
       drainRelief: 'Energie und Kondition sinken {minutes} Min. lang {pct}% langsamer',
       holdsNeeds: 'Energie und Kondition sinken nicht',
       hides: 'Nach {seconds} s ohne Bewegung für Feinde unsichtbar',
+      ambush: 'Erster Schlag aus dem Versteck ×{factor}',
       damageDealt: '+{pct}% Schaden',
       criticalHit: '{chance}% Chance auf einen Treffer mit ×{times} Schaden, der {seconds} s betäubt',
       damageTaken: '-{pct}% erlittener Schaden',

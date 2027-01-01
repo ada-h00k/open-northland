@@ -1241,6 +1241,7 @@ export const plGame = {
       drainRelief: 'Energia i Wytrzymałość spadają o {pct}% wolniej przez {minutes} min',
       holdsNeeds: 'Energia i Wytrzymałość nie spadają',
       hides: 'Niewidoczny dla wrogów po {seconds} s bez ruchu',
+      ambush: 'Pierwszy cios z ukrycia ×{factor}',
       damageDealt: '+{pct}% obrażeń',
       criticalHit: '{chance}% szans na cios ×{times}, który ogłusza na {seconds} s',
       damageTaken: '-{pct}% otrzymanych obrażeń',

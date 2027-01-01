@@ -188,6 +188,7 @@ export const ruKnowledge = {
       drainRelief: 'Энергия и Стамина убывают на {pct}% медленнее в течение {time}',
       holdsNeeds: 'Энергия и Стамина не убывают',
       hides: 'Невидим для врагов через {seconds} с без движения',
+      ambush: 'Первый удар из укрытия ×{factor}',
       soldierOnly: 'Носит только солдат',
       mend: '+{pct}% здоровья за {seconds} с',
       experienceGain: 'Опыт работы и боя ×{factor}',

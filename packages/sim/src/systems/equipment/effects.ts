@@ -52,7 +52,8 @@ type CarriedEffect =
   | 'fireOnHit'
   | 'shockOnHit'
   | 'holdsBodyNeeds'
-  | 'hidesAfterSeconds';
+  | 'hidesAfterSeconds'
+  | 'ambush';
 
 /** A carried effect of `e`'s misc row: the first live slot's value, so a second copy adds nothing. */
 function carriedEffect<K extends CarriedEffect>(
@@ -309,6 +310,11 @@ export function holdsBodyNeeds(world: World, content: ContentSet, e: Entity): bo
 /** How many seconds `e` keeps still before a carried good hides him (the desert cloak), undefined without one. */
 export function hidesAfterSeconds(world: World, content: ContentSet, e: Entity): number | undefined {
   return carriedEffect(world, content, e, 'hidesAfterSeconds');
+}
+
+/** What `e`'s first blow out of hiding gains by a carried good (the desert cloak), undefined without one. */
+export function ambushOf(world: World, content: ContentSet, e: Entity): EquipClass['ambush'] {
+  return carriedEffect(world, content, e, 'ambush');
 }
 
 /** Whether `operator` crafts for itself: a non-carrier with a trade. The shared gate for the tool credit

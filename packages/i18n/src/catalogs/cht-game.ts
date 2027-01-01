@@ -1196,6 +1196,7 @@ export const chtGame = {
       drainRelief: '{minutes} 分鐘內體力和耐力下降減慢 {pct}%',
       holdsNeeds: '體力和耐力不再下降',
       hides: '靜止 {seconds} 秒後敵人看不見',
+      ambush: '隱身後首次攻擊 ×{factor}',
       damageDealt: '+{pct}% 傷害',
       criticalHit: '{chance}% 機率打出 ×{times} 重擊，並使目標暈眩 {seconds} 秒',
       damageTaken: '承受傷害 -{pct}%',

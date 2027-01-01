@@ -215,7 +215,9 @@ const AMULET_SPEED_STEP_TICKS_SAVED = 2;
 const AMULET_SPEED_STEP_PENALTY_PCT = 50;
 /** The desert cloak, our item and our balance: long enough that no fighter slips out of a running fight, short
  *  enough to lay an ambush with. */
-const DESERT_CLOAK_HIDES_AFTER_SECONDS = 10;
+const DESERT_CLOAK_HIDES_AFTER_SECONDS = 15;
+/** The cloak's first blow, our balance: as strong as the precision amulet's critical hit, which stuns besides. */
+const DESERT_CLOAK_AMBUSH = { damagePct: 150, meleeSeconds: 3 } as const;
 /** The berserker's brew, our balance. Measured at half this length, at 130 percent paces and 75 percent damage,
  *  in even and outnumbered fights of chain-clad long swords, a rage is worth about one strength or defence
  *  amulet while it lasts, and the spent spell after it leaves the drinker weaker than an undrugged one. */
@@ -531,6 +533,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: false,
     hidesAfterSeconds: DESERT_CLOAK_HIDES_AFTER_SECONDS,
+    ambush: DESERT_CLOAK_AMBUSH,
   },
   {
     typeId: GOOD_BALM_HEAL,

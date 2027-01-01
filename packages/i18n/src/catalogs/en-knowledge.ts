@@ -188,6 +188,7 @@ export const enKnowledge = {
       drainRelief: 'Energy and Stamina drop {pct}% slower for {time}',
       holdsNeeds: 'Energy and Stamina do not drop',
       hides: 'Hidden from enemies after {seconds} s without moving',
+      ambush: 'First blow from hiding ×{factor}',
       soldierOnly: 'Only a soldier carries it',
       mend: '+{pct}% health over {seconds} s',
       experienceGain: 'Work and combat experience ×{factor}',

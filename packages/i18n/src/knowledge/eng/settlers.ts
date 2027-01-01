@@ -920,6 +920,7 @@ export const SETTLERS: ArticleGroup = {
             'Somebody on the next hex sees him, and so does that player’s whole side. Once they leave, the cloak hides him again.',
             'A step, work, a blow he strikes and every blow that hits him give him away at once, and the {{cloak.seconds}} s start anew. Eating and sleeping do not.',
             'His own side and its allies always see him, only fainter.',
+            'His first blow, shot or throw from hiding deals ×{{cloak.ambushFactor}} damage and stuns nobody. A bow has to be drawn while he is still hidden. A sword, a spear, a [[good:javelin|Javelin]] or a [[good:throwing_axe|Throwing Axe]] may follow up to {{cloak.ambushSeconds}} s after he comes out. The next such blow comes once he has hidden again. A critical hit of the [[good:amulet_crithit|Amulet of Precision]] does not raise it further.',
             "Only the Saracen [[job:sewer|Tailor]] makes it, from {{cloak.wool}} [[good:wool|Wool]] in the [[building:work_tailor_02|Tailor's Workshop 3]]. It asks as much experience as building that workshop: {{cloak.works}} works in his trade.",
             'It can be bought at the [[article:bazaar|Bazaar]] too. Every nation can wear one it got hold of.',
             'The [[article:assistant|Assistant]] sends only soldiers for it, bowmen first. You set the order of weapons under the switch.',

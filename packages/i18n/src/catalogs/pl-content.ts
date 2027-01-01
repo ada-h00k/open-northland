@@ -141,7 +141,7 @@ export const plContent = {
     amulet_wanderer:
       'Kto go nosi, nie głodnieje i nie męczy się, także w pracy i w drodze. Amulet robi Mincerz w Mennicy. Nigdy się nie zużywa.',
     desert_cloak:
-      'Kto stoi w nim bez ruchu, znika z oczu wszystkim oprócz swoich i sojuszników. Widzi go tylko ten, kto podejdzie tuż obok. Marsz, praca, zadany albo otrzymany cios od razu go zdradzają. Szyje go tylko saraceński Krawiec w Zakładzie krawieckim 3, można go też kupić na Bazarze. Nigdy się nie zużywa.',
+      'Kto stoi w nim bez ruchu, znika z oczu wszystkim oprócz swoich i sojuszników. Widzi go tylko ten, kto podejdzie tuż obok. Marsz, praca, zadany albo otrzymany cios od razu go zdradzają. Pierwszy cios z ukrycia jest mocniejszy. Szyje go tylko saraceński Krawiec w Zakładzie krawieckim 3, można go też kupić na Bazarze. Nigdy się nie zużywa.',
     poison:
       'Warzy ją tylko egipski Druid. Każdy celny cios i strzał noszącego zatruwa: trafiony jeszcze przez kilka sekund traci zdrowie, a mikstury i balsam leczą go wtedy słabiej. Na budynki i pojazdy nie działa.',
     beer: 'Warzą je tylko Frankowie. Po łyku Towarzystwo przez dłuższy czas nie spada, więc osadnik rzadziej odchodzi od pracy, żeby porozmawiać. Żołnierze go nie piją.',
@@ -344,7 +344,7 @@ export const plContent = {
     'desert-cloak': {
       title: 'Płaszcz Pustyni',
       summary:
-        'Czterej twoi żołnierze stoją bez ruchu w Płaszczach Pustyni: po 10 sekundach dla ciebie bledną, a wrogowi znikają z oczu i jego patrol atakuje tylko tego bez płaszcza. Niżej dwaj wrogowie w takich samych płaszczach znikają tobie, dopóki któryś z twoich ludzi na nich nie trafi i nie zacznie walki.',
+        'Czterej twoi żołnierze stoją bez ruchu w Płaszczach Pustyni: po 15 sekundach dla ciebie bledną, a wrogowi znikają z oczu i jego patrol atakuje tylko tego bez płaszcza. Niżej dwaj wrogowie w takich samych płaszczach znikają tobie, dopóki któryś z twoich ludzi na nich nie trafi i nie zacznie walki.',
       stages: {
         hide: 'Ludzie w płaszczach znikają',
         approach: 'Wyślij wroga tuż obok nich',

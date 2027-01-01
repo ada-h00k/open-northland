@@ -200,6 +200,8 @@ export const Projectile = defineComponent<{
   frostOnHitPct?: number | undefined;
   /** The fire the shot strikes with, from the shooter's amulet at release. */
   fireOnHit?: EquipFire | undefined;
+  /** Percent of its damage the shot deals, loosed as its shooter's first blow from hiding (`equip.ambush`). */
+  ambushPct?: number | undefined;
   /** The poison the shot carries from the shooter's vial, whose dose was spent at release. */
   poison?: EquipPoison | undefined;
   /** The shot flies alight (its shooter's `BurningShots` or carried goods at release): an arrow deals
@@ -252,6 +254,7 @@ export const Projectile = defineComponent<{
     'frostOnHitPct',
     'fireOnHit',
     'amuletLit',
+    'ambushPct',
     'missSounds',
     'stunTicks',
   ],

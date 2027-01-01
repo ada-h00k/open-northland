@@ -19,7 +19,7 @@ import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { ChangeFeed, Entity, World } from '../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, rowReachLeft, rowReachRight } from '../../nav/halfcell.js';
 import type { System, SystemContext } from '../context.js';
-import { hidesAfterSeconds } from '../equipment/index.js';
+import { ambushOf, hidesAfterSeconds } from '../equipment/index.js';
 import { isTravelling } from '../movement/nav-state.js';
 import { settlersByNode } from '../movement/settler-nodes.js';
 
@@ -53,7 +53,7 @@ export const hidingSystem: System = (world, ctx) => {
   for (const e of world.query(Hiding)) {
     const { stillSince, seenBy } = world.get(e, Hiding);
     if (!keepsStill(world, e)) {
-      stirHiding(world, e);
+      stirHiding(world, ctx, e);
       continue;
     }
     if (stillSince === undefined) {
@@ -72,21 +72,51 @@ export const hidingSystem: System = (world, ctx) => {
   }
 };
 
-/** Show `e` to everybody: he starts keeping still anew. */
-export function stirHiding(world: World, e: Entity): void {
+/** Show `e` to everybody: he starts keeping still anew. One who was hidden has a while to land the first blow
+ *  his good raises ({@link ambushOf}). */
+export function stirHiding(world: World, ctx: SystemContext, e: Entity): void {
   const hiding = world.tryGet(e, Hiding);
   if (hiding?.stillSince === undefined) return;
   // No read view sees the clock alone.
-  const stirred = hiding.seenBy === undefined ? world.mutUnseen(e, Hiding) : world.mut(e, Hiding);
+  const hidden = hiding.seenBy !== undefined;
+  const stirred = hidden ? world.mut(e, Hiding) : world.mutUnseen(e, Hiding);
   stirred.stillSince = undefined;
   stirred.seenBy = undefined;
+  if (!hidden) return;
+  const ambush = ambushOf(world, ctx.content, e);
+  stirred.ambushUntil = ambush === undefined ? undefined : ctx.tick + ambush.meleeSeconds * TICKS_PER_SECOND;
+}
+
+/** The percent of its damage a blow `e` begins now deals as his first out of hiding, undefined for any other.
+ *  A bow or a crossbow (`drawn`) has to begin in hiding; a hand-to-hand blow and a throw may follow it. */
+export function ambushPctOf(world: World, ctx: SystemContext, e: Entity, drawn: boolean): number | undefined {
+  const hiding = world.tryGet(e, Hiding);
+  if (hiding === undefined) return undefined;
+  const { seenBy, ambushUntil } = hiding;
+  if (seenBy === undefined && (drawn || ambushUntil === undefined || ctx.tick > ambushUntil))
+    return undefined;
+  return ambushOf(world, ctx.content, e)?.damagePct;
+}
+
+/** The raise `begun` ({@link ambushPctOf}) of a blow of `e` that lands now, a shot's or a throw's as it is
+ *  loosed: undefined when an earlier one has taken it, and this one leaves none to the next. */
+export function takeAmbush(world: World, e: Entity, begun: number | undefined): number | undefined {
+  const hiding = world.tryGet(e, Hiding);
+  if (hiding === undefined || (hiding.seenBy === undefined && hiding.ambushUntil === undefined)) {
+    return undefined;
+  }
+  const spent = hiding.seenBy === undefined ? world.mutUnseen(e, Hiding) : world.mut(e, Hiding);
+  spent.stillSince = undefined;
+  spent.seenBy = undefined;
+  spent.ambushUntil = undefined;
+  return begun;
 }
 
 function syncBearers(world: World, ctx: SystemContext): void {
   const sync = (e: Entity): void => {
     const hides = world.has(e, Settler) && hidesAfterSeconds(world, ctx.content, e) !== undefined;
     if (hides === world.has(e, Hiding)) return;
-    if (hides) world.add(e, Hiding, { stillSince: undefined, seenBy: undefined });
+    if (hides) world.add(e, Hiding, { stillSince: undefined, seenBy: undefined, ambushUntil: undefined });
     else world.remove(e, Hiding);
   };
   let feed = bearerFeeds.get(world);

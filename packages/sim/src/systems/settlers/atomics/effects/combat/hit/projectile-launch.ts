@@ -20,6 +20,7 @@ import { nodeHxOfPosition, nodeHyOfPosition, positionOfNode } from '../../../../
 import type { NodeId, TerrainGraph } from '../../../../../../nav/terrain/index.js';
 import { ownFire } from '../../../../../conflict/ablaze.js';
 import type { FallenMark } from '../../../../../conflict/fallen-mark.js';
+import { takeAmbush } from '../../../../../conflict/hiding.js';
 import {
   isLiveMark,
   leadPoint,
@@ -69,6 +70,8 @@ export interface LooseShot {
   readonly frostOnHitPct?: number;
   /** The fire the shooter's amulet gives this shot. */
   readonly fireOnHit?: EquipFire;
+  /** As `Projectile.ambushPct`. */
+  readonly ambushPct?: number;
   /** The dose the shooter spent on this shot. */
   readonly poison?: EquipPoison;
   readonly burning?: boolean;
@@ -99,7 +102,8 @@ export function launchProjectile(
     if (share.event > 0 || !spendThrow(world, ctx, attacker, effect.thrown.goodType)) return;
   }
   const mainType = effect.weaponMainType ?? null;
-  looseSettlerShot(world, ctx, attacker, attacker, mark, weapon, mainType, 0, share);
+  const ambushPct = takeAmbush(world, attacker, effect.ambushPct);
+  looseSettlerShot(world, ctx, attacker, attacker, mark, weapon, mainType, 0, share, ambushPct);
   if (weapon.reloads === true) world.add(attacker, Unloaded, {});
 }
 
@@ -129,6 +133,7 @@ export function looseSettlerShot(
   weaponMainType: number | null,
   extraSpread: number,
   share?: BlowShare,
+  ambushPct?: number,
 ): void {
   const release = world.tryGet(body, Position);
   if (release === undefined) return;
@@ -159,6 +164,7 @@ export function looseSettlerShot(
     ...(body !== shooter ? { from: release } : {}),
     ...(frostOnHitPct > 0 ? { frostOnHitPct } : {}),
     ...(fireOnHit !== undefined ? { fireOnHit } : {}),
+    ...(ambushPct !== undefined ? { ambushPct } : {}),
     ...(poison !== undefined ? { poison } : {}),
     burning: fuelled || amuletLit,
     amuletLit,
@@ -242,6 +248,7 @@ export function looseProjectile(world: World, ctx: SystemContext, shot: LooseSho
     ...(shot.blowShare !== undefined ? { blowShare: shot.blowShare } : {}),
     ...(shot.frostOnHitPct !== undefined ? { frostOnHitPct: shot.frostOnHitPct } : {}),
     ...(shot.fireOnHit !== undefined ? { fireOnHit: ownFire(shot.fireOnHit) } : {}),
+    ...(shot.ambushPct !== undefined ? { ambushPct: shot.ambushPct } : {}),
     ...(shot.poison !== undefined ? { poison: { ...shot.poison } } : {}),
     ...(shot.burning === true ? { burning: true as const } : {}),
     ...(shot.amuletLit === true ? { amuletLit: true as const } : {}),

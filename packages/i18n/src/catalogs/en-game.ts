@@ -1261,6 +1261,7 @@ export const enGame = {
       drainRelief: 'Energy and Stamina drop {pct}% slower for {minutes} min',
       holdsNeeds: 'Energy and Stamina do not drop',
       hides: 'Hidden from enemies after {seconds} s without moving',
+      ambush: 'First blow from hiding ×{factor}',
       damageDealt: '+{pct}% damage',
       criticalHit: '{chance}% chance of a ×{times} blow that stuns for {seconds} s',
       damageTaken: '-{pct}% damage taken',

@@ -142,7 +142,7 @@ export const itContent = {
     amulet_wanderer:
       'Chi lo porta non ha mai fame né si stanca, nemmeno al lavoro e in viaggio. Lo fa il coniatore nella Zecca. Non si consuma mai.',
     desert_cloak:
-      'Chi lo indossa e sta fermo sparisce agli occhi di tutti, tranne i suoi e gli alleati. Lo vede solo chi gli arriva accanto. Camminare, lavorare, colpire o essere colpito lo tradisce subito. Lo cuce solo il Sarto saraceno nella Bottega del sarto 3, e si compra anche al Bazar. Non si consuma mai.',
+      'Chi lo indossa e sta fermo sparisce agli occhi di tutti, tranne i suoi e gli alleati. Lo vede solo chi gli arriva accanto. Camminare, lavorare, colpire o essere colpito lo tradisce subito. Il suo primo colpo dal nascondiglio è più forte. Lo cuce solo il Sarto saraceno nella Bottega del sarto 3, e si compra anche al Bazar. Non si consuma mai.',
     poison:
       'Lo prepara solo il druido egizio. Ogni colpo e ogni tiro andato a segno di chi lo porta avvelena: la vittima continua a perdere salute per qualche secondo, e intanto pozioni e balsamo la curano di meno. A edifici e veicoli non fa nulla.',
     beer: 'La producono solo i Franchi. Dopo un sorso la socialità non cala per un bel po’, così il colono lascia meno spesso il lavoro per parlare con qualcuno. I soldati non la bevono.',
@@ -347,7 +347,7 @@ export const itContent = {
     'desert-cloak': {
       title: 'Mantello del deserto',
       summary:
-        'Quattro tuoi soldati stanno fermi nei Mantelli del deserto: dopo 10 secondi per te sbiadiscono e per il nemico spariscono, e la sua pattuglia attacca solo chi non ha il mantello. Più in basso due nemici con gli stessi mantelli spariscono per te finché uno dei tuoi uomini non li trova e comincia la lotta.',
+        'Quattro tuoi soldati stanno fermi nei Mantelli del deserto: dopo 15 secondi per te sbiadiscono e per il nemico spariscono, e la sua pattuglia attacca solo chi non ha il mantello. Più in basso due nemici con gli stessi mantelli spariscono per te finché uno dei tuoi uomini non li trova e comincia la lotta.',
       stages: {
         hide: 'Gli uomini col mantello spariscono',
         approach: 'Manda il nemico proprio accanto a loro',

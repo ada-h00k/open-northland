@@ -187,6 +187,7 @@ export const chsKnowledge = {
       drainRelief: '{time}内体力和耐力下降速度减慢{pct}%',
       holdsNeeds: '体力和耐力不再下降',
       hides: '静止 {seconds} 秒后敌人看不见',
+      ambush: '隐身后首次攻击 ×{factor}',
       soldierOnly: '只有士兵可以携带',
       mend: '{seconds}秒内+{pct}%生命值',
       experienceGain: '工作和战斗经验×{factor}',

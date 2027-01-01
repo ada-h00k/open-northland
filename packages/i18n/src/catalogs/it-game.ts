@@ -1275,6 +1275,7 @@ export const itGame = {
       drainRelief: 'Energia e resistenza calano il {pct}% più lentamente per {minutes} min',
       holdsNeeds: 'Energia e resistenza non calano',
       hides: 'Invisibile ai nemici dopo {seconds} s senza muoversi',
+      ambush: 'Primo colpo dal nascondiglio ×{factor}',
       damageDealt: '+{pct}% di danno',
       criticalHit: '{chance}% di probabilità di un colpo ×{times} che stordisce per {seconds} s',
       damageTaken: '-{pct}% di danno subito',

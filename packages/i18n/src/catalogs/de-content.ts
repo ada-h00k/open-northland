@@ -144,7 +144,7 @@ export const deContent = {
     amulet_wanderer:
       'Wer es trägt, wird weder hungrig noch müde, auch nicht bei der Arbeit und unterwegs. Der Münzmacher stellt es in der Münzpräge her. Es nutzt sich nie ab.',
     desert_cloak:
-      'Wer darin stillsteht, ist nur noch für die eigene Seite und ihre Verbündeten zu sehen. Sonst sieht ihn nur, wer direkt neben ihm steht. Gehen, Arbeiten, ein Schlag oder ein Treffer verraten ihn sofort. Nur der sarazenische Näher fertigt ihn, in der Näherei 3, und im Basar gibt es ihn auch zu kaufen. Er nutzt sich nie ab.',
+      'Wer darin stillsteht, ist nur noch für die eigene Seite und ihre Verbündeten zu sehen. Sonst sieht ihn nur, wer direkt neben ihm steht. Gehen, Arbeiten, ein Schlag oder ein Treffer verraten ihn sofort. Sein erster Schlag aus dem Versteck ist stärker. Nur der sarazenische Näher fertigt ihn, in der Näherei 3, und im Basar gibt es ihn auch zu kaufen. Er nutzt sich nie ab.',
     poison:
       'Nur der ägyptische Druide braut es. Jeder Hieb und Schuss des Trägers, der trifft, vergiftet: Der Getroffene verliert noch einige Sekunden lang Gesundheit, und Tränke und Balsam heilen ihn so lange weniger. Gebäuden und Fahrzeugen schadet es nicht.',
     beer: 'Nur die Franken brauen es. Nach einem Schluck sinkt die Soziale Motivation eine ganze Weile nicht, der Siedler verlässt also seltener die Arbeit, um mit jemandem zu reden. Soldaten trinken es nicht.',
@@ -349,7 +349,7 @@ export const deContent = {
     'desert-cloak': {
       title: 'Wüstenumhang',
       summary:
-        'Vier deiner Soldaten stehen in Wüstenumhängen still: Nach 10 Sekunden verblassen sie für dich und verschwinden für den Feind, dessen Patrouille nur den Mann ohne Umhang angreift. Weiter unten verschwinden zwei Feinde in denselben Umhängen für dich, bis einer deiner Männer auf sie stößt und der Kampf beginnt.',
+        'Vier deiner Soldaten stehen in Wüstenumhängen still: Nach 15 Sekunden verblassen sie für dich und verschwinden für den Feind, dessen Patrouille nur den Mann ohne Umhang angreift. Weiter unten verschwinden zwei Feinde in denselben Umhängen für dich, bis einer deiner Männer auf sie stößt und der Kampf beginnt.',
       stages: {
         hide: 'Die Männer in den Umhängen verschwinden',
         approach: 'Den Feind direkt an sie heranschicken',

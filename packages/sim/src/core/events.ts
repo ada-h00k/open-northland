@@ -289,7 +289,7 @@ export type SimEvent =
       /** Wounding hitpoints after protection, capped to the living pool before instant healing. */
       readonly damage: number;
       readonly targetMaxHealth: number;
-      /** The striker's critical hit came up for this blow. */
+      /** The striker's critical hit came up for this blow, or it was his first from hiding. */
       readonly critical?: true;
       /** The blow carried electricity. */
       readonly charged?: true;

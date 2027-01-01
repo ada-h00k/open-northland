@@ -185,6 +185,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
     ...(equip.hidesAfterSeconds === undefined
       ? []
       : [formatMessage(text.hides, { seconds: equip.hidesAfterSeconds })]),
+    ...factor(text.ambush, equip.ambush?.damagePct),
     ...(equip.soldierOnly === true ? [text.soldierOnly] : []),
     ...(equip.mend === undefined
       ? []

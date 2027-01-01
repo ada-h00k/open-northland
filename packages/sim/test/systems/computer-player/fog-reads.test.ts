@@ -294,10 +294,11 @@ describe('shared enemy reads by controller', () => {
     const believedMen = () => strongestBelievedEnemy(sim.world, ctx, SEAT)?.men;
     expect(raiders()).toBe(FIGHTERS);
     const fighters = ownedFightersOf(sim.world, sim.content, OTHER);
-    for (const e of fighters) sim.world.add(e, Hiding, { stillSince: 0, seenBy: playerBit(OTHER) });
+    for (const e of fighters)
+      sim.world.add(e, Hiding, { stillSince: 0, seenBy: playerBit(OTHER), ambushUntil: undefined });
     expect(raiders()).toBe(0);
     expect(believedMen()).toBe(waveBandAt(sim.tick).min);
-    for (const e of fighters) stirHiding(sim.world, e);
+    for (const e of fighters) stirHiding(sim.world, ctx, e);
     expect(raiders()).toBe(FIGHTERS);
     expect(believedMen()).toBe(FIGHTERS);
   });

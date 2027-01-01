@@ -220,6 +220,15 @@ export const EquipMend = z.strictObject({
 });
 export type EquipMend = z.infer<typeof EquipMend>;
 
+/** The first blow, shot or throw of a man a good hid (`hidesAfterSeconds`), one each time he hides. Our rule. */
+const EquipAmbush = z.strictObject({
+  /** Percent of its damage that blow deals, in the place of a critical hit, never on top of one. */
+  damagePct: z.number().int().min(101),
+  /** Seconds after he comes out of hiding in which a hand-to-hand blow or a throw begun still is that first
+   *  one. A bow or a crossbow has to be drawn in hiding. */
+  meleeSeconds: z.number().int().positive(),
+});
+
 /**
  * A good's equipment classification. The manual pins the wear split ("Partly used items (potions,
  * shoes, ...) you drop are lost", while weapons, armour and amulets "can be used again") and potion
@@ -229,8 +238,8 @@ export type EquipMend = z.infer<typeof EquipMend>;
  * original's step cost drops by a fixed two ticks while a live pair is worn (`sim` `walkStepTicks`).
  *
  * The carried effects (`damageDealtPct`, `criticalHit`, `damageTakenPct`, `fireOnHit`, `shockOnHit`,
- * `walkStepTicksSaved`, `walkStepPenaltyPct`, `holdsBodyNeeds`, `hidesAfterSeconds`, and the draught stop
- * `needDrainRelief` / `stopsToDrink`) act while
+ * `walkStepTicksSaved`, `walkStepPenaltyPct`, `holdsBodyNeeds`, `hidesAfterSeconds`, `ambush`, and the
+ * draught stop `needDrainRelief` / `stopsToDrink`) act while
  * the good sits live in a misc slot. A second copy adds nothing: the original asks only whether one is
  * carried. A second `poisonOnHit` good is opened once the first is spent.
  */
@@ -290,6 +299,8 @@ export const EquipClass = z
     /** Seconds the bearer keeps still, neither walking, working nor fighting, before he is hidden from everybody
      *  but his own side and whoever stands beside him (the desert cloak). Our rule. */
     hidesAfterSeconds: z.number().int().positive().optional(),
+    /** What the first blow out of that hiding gains (the desert cloak). */
+    ambush: EquipAmbush.optional(),
     /** The rage one sip sends a hand-to-hand fighter into (the berserker's brew). */
     rage: EquipRage.optional(),
     /** The agility one sip gives its bearer as an arrow wounds him (the agility potion). */
@@ -333,6 +344,7 @@ export const EquipClass = z
         e.shockOnHit === undefined &&
         e.holdsBodyNeeds === undefined &&
         e.hidesAfterSeconds === undefined &&
+        e.ambush === undefined &&
         e.companyHoldSeconds === undefined &&
         e.mealBonusPct === undefined &&
         e.needDrainRelief === undefined &&

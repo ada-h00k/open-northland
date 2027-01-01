@@ -21,6 +21,7 @@ export {
   woundBearer,
 } from './draughts.js';
 export {
+  ambushOf,
   BARE_HANDS_WORK_FACTOR_PCT,
   boltStrikes,
   type Conductor,

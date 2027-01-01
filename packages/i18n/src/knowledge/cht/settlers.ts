@@ -819,6 +819,7 @@ export const SETTLERS: ArticleGroup = {
             '站在相鄰六角格上的人能看見他，那人的整個陣營也隨之看見。那人離開後，斗篷再次隱藏他。',
             '邁步、工作、出手和每次被擊中都會立刻暴露，{{cloak.seconds}}秒重新計算。進食和睡覺不受影響。',
             '己方和盟友始終看得見他，只是顏色變淡。',
+            '隱身後的第一次打擊、射擊或投擲造成×{{cloak.ambushFactor}}傷害，不會使人暈眩。弓必須在隱身時拉開。劍、矛、[[good:javelin|標槍]]或[[good:throwing_axe|飛斧]]在現身後{{cloak.ambushSeconds}}秒內出手仍算。再次隱身後才有下一次。[[good:amulet_crithit|精準護符]]的暴擊不會再提高它。',
             '只有撒拉遜[[job:sewer|裁縫]]能在[[building:work_tailor_02|三級裁縫鋪]]用{{cloak.wool}}份[[good:wool|羊毛]]製作。所需經驗與建造該裁縫鋪相同：本行工作{{cloak.works}}次。',
             '也可以在[[article:bazaar|市集]]購買。任何民族得到斗篷後都能穿。',
             '[[article:assistant|助手]]只派士兵去領，弓箭手優先。武器順序在開關下方設定。',
