@@ -18,7 +18,6 @@ import {
   type March,
   MoveGoal,
   NeedOrder,
-  OpenChestOrder,
   Owner,
   PathFollow,
   PathRequest,
@@ -257,8 +256,6 @@ function startPlayerWalk(
   world.remove(e, AttackOrder);
   world.remove(e, HuntFocus);
   world.remove(e, Fleeing);
-  world.remove(e, ErectSignpostOrder);
-  world.remove(e, OpenChestOrder);
   world.remove(e, ClaimAnimalOrder);
   // Cancelling the equip errand is the player's only way to call it off; left standing it would resume after
   // the walk and drag the settler back to its stale pre-order return spot.

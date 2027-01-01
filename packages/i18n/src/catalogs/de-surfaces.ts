@@ -1237,6 +1237,10 @@ export const deSurfaces = {
         label: 'Gebäude zerstört',
         trigger: 'wenn ein mindestens zur Hälfte errichtetes Gebäude zerstört wird',
       },
+      lightningStruck: {
+        label: 'Blitz des Amuletts',
+        trigger: 'wenn ein Donneramulett einen Blitz auf jemanden herabruft',
+      },
       settlerBorn: {
         label: 'Geburt',
         trigger: 'wenn dein Siedler im sichtbaren Bereich geboren wird',

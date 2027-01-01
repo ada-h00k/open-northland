@@ -542,6 +542,25 @@ describe('the openChest order', () => {
     expect(sim.world.has(opener, OpenChestOrder)).toBe(false);
   });
 
+  it('an order that cuts the bend calls the chest off', () => {
+    const sim = fresh();
+    const chest = createChest(sim.world, sim.content, {
+      kind: 'wooden',
+      contents: SHOES_CHEST,
+      x: 10,
+      y: 10,
+    });
+    const opener = spawn(sim, WOODCUTTER, 6, 8);
+    sim.enqueue(playerCommand(P0, { kind: 'openChest', entity: opener, chest }));
+    const bends = () => sim.world.tryGet(opener, CurrentAtomic)?.atomicId === OPEN_CHEST_ATOMIC_ID;
+    for (let t = 0; t < 200 && !bends(); t++) sim.step();
+    expect(bends()).toBe(true);
+    sim.enqueue(playerCommand(P0, { kind: 'orderNeed', entity: opener, need: 'fatigue' }));
+    for (let t = 0; t < 60; t++) sim.step();
+    expect(sim.world.has(chest, Chest)).toBe(true);
+    expect(sim.world.has(opener, OpenChestOrder)).toBe(false);
+  });
+
   it('two settlers sent to one chest: the second finds it gone and returns to autonomy', () => {
     const sim = fresh();
     const chest = createChest(sim.world, sim.content, {

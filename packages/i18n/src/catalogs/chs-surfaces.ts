@@ -1137,6 +1137,7 @@ export const chsSurfaces = {
         label: '建筑被毁',
         trigger: '至少建成一半的建筑倒塌时',
       },
+      lightningStruck: { label: '护符闪电', trigger: '雷霆护符召来闪电击中目标时' },
       settlerBorn: { label: '出生', trigger: '你的居民在屏幕内出生时' },
       settlersMarried: { label: '婚礼', trigger: '你的居民在屏幕内结婚时' },
       settlerDied: { label: '死亡', trigger: '你的居民在屏幕内死亡时' },

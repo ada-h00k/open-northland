@@ -26,8 +26,8 @@ export const OpenedChest = defineComponent<{
 }>('OpenedChest', 'economy');
 
 /**
- * A settler's pending "open that chest" order - the `openChest` command's en-route marker. The settler
- * walks to the chest's work cell under a normal `PlayerOrder`, then the open-chest atomic's effect hands
- * out the contents. Dropped when the walk fails, a need interrupts it, or the chest is gone.
+ * A settler's pending "open that chest" order - the `openChest` command's marker. The settler walks to the
+ * chest's work cell under a normal `PlayerOrder`, then the open-chest atomic's effect hands out the contents
+ * and retires the order. Dropped when the walk fails, a need interrupts it, or the chest is gone.
  */
 export const OpenChestOrder = defineComponent<{ chest: Entity }>('OpenChestOrder', 'settlers');

@@ -1237,6 +1237,10 @@ export const itSurfaces = {
         label: 'Edificio distrutto',
         trigger: 'quando crolla un edificio costruito almeno a metà',
       },
+      lightningStruck: {
+        label: 'Fulmine dell’amuleto',
+        trigger: 'quando un Amuleto del tuono richiama un fulmine su qualcuno',
+      },
       settlerBorn: {
         label: 'Nascita',
         trigger: 'quando nasce un tuo colono sullo schermo',

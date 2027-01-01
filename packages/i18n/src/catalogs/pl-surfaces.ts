@@ -1173,6 +1173,7 @@ export const plSurfaces = {
         label: 'Zniszczenie budynku',
         trigger: 'gdy wali się budynek zbudowany co najmniej w połowie',
       },
+      lightningStruck: { label: 'Piorun z amuletu', trigger: 'gdy Amulet Gromu ściąga na kogoś piorun' },
       settlerBorn: { label: 'Narodziny', trigger: 'gdy twój osadnik rodzi się na ekranie' },
       settlersMarried: { label: 'Ślub', trigger: 'gdy twoi osadnicy biorą ślub na ekranie' },
       settlerDied: { label: 'Śmierć', trigger: 'gdy twój osadnik ginie na ekranie' },

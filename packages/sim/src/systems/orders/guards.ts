@@ -6,11 +6,13 @@ import {
   CurrentAtomic,
   type DeferrableOrderCommand,
   DeferredOrder,
+  ErectSignpostOrder,
   ExploreOrder,
   Female,
   hasMissionBehaviour,
   type March,
   MealBreak,
+  OpenChestOrder,
   OrderQueue,
   Owner,
   Person,
@@ -72,7 +74,8 @@ export function mayTakeHome(world: World, e: Entity): boolean {
 /**
  * Drop the earlier orders that would act on `e` later and cancel an order that takes it now: a parked
  * order replays the tick its atomic ends, a scout's sweep walks its next leg the tick the scout is free,
- * the queued orders start once the current one ends, and a coin drill would walk him back to the barracks.
+ * the queued orders start once the current one ends, a coin drill would walk him back to the barracks, and a
+ * signpost or a chest he stands at would start its clip over.
  */
 export function supersedeStandingOrders(world: World, ctx: SystemContext, e: Entity): void {
   callOffCoinDrill(world, ctx, e);
@@ -82,6 +85,8 @@ export function supersedeStandingOrders(world: World, ctx: SystemContext, e: Ent
   world.remove(e, RouteWalked);
   world.remove(e, DeferredOrder);
   world.remove(e, ExploreOrder);
+  world.remove(e, ErectSignpostOrder);
+  world.remove(e, OpenChestOrder);
   endBuildMode(world, e);
 }
 

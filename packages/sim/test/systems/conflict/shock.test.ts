@@ -31,6 +31,7 @@ import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
 
 const THUNDER_AMULET = 999;
+const DEFENCE_AMULET = 998;
 const WOODCUTTER = 1;
 const SWING_ATOMIC = 81;
 const HP = 10_000;
@@ -61,7 +62,13 @@ function fight(carried: EquipShock | null) {
     atomics: {},
     equip: { category: 'misc' as const, wears: false, shockOnHit: carried ?? SHOCK },
   };
-  const content = { ...base, goods: [...base.goods, amulet] };
+  const defence = {
+    ...amulet,
+    typeId: DEFENCE_AMULET,
+    id: 'amulet_defense',
+    equip: { category: 'misc' as const, wears: false, damageTakenPct: 50 },
+  };
+  const content = { ...base, goods: [...base.goods, amulet, defence] };
   const sim = new Simulation({ seed: 3, content, map: grassCellMap(12, 4) });
   const attacker = woodcutterAt(sim, 4);
   const target = woodcutterAt(sim, 3);
@@ -127,6 +134,20 @@ describe('electric blows', () => {
     const quick = bolts(HP / 20, 4000);
     const slow = bolts(HP / 2, 400);
     for (const struck of [quick, slow]) expect(Math.abs(struck - 80)).toBeLessThan(25);
+  });
+
+  it('count the share by what the blow takes of the full hitpoints, the bolt apart', () => {
+    const bolt = { chancePctPerTenth: 200, damagePct: 900, holdSeconds: 1 };
+    const { sim, attacker, target } = fight({ damagePct: 1, metalFactor: 1, bolt });
+    const misc = [{ goodType: DEFENCE_AMULET, degreeOfUse: fx.fromInt(0) }];
+    sim.world.add(target, Equipment, { tool: null, weapon: null, armor: null, boots: null, misc });
+    let struck = 0;
+    for (let i = 0; i < 400; i++) {
+      sim.world.mut(target, Health).hitpoints = HP / 2;
+      if (strike(sim, attacker, target) > BLOW) struck++;
+    }
+    // 50 of 10000 is half a percent, so one blow in ten. Of the 5000 left, or unhalved, it would be two.
+    expect(Math.abs(struck - 40)).toBeLessThan(15);
   });
 
   it('spare a vehicle', () => {

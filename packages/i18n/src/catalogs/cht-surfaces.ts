@@ -1138,6 +1138,7 @@ export const chtSurfaces = {
         label: '建築被摧毀',
         trigger: '當一座至少建好一半的建築倒塌時',
       },
+      lightningStruck: { label: '護符閃電', trigger: '雷霆護符召來閃電擊中目標時' },
       settlerBorn: { label: '出生', trigger: '當你的居民在畫面內出生時' },
       settlersMarried: { label: '婚禮', trigger: '當你的居民在畫面內結婚時' },
       settlerDied: { label: '死亡', trigger: '當你的居民在畫面內死亡時' },

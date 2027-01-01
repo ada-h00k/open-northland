@@ -17,7 +17,6 @@ import {
   isReloading,
   type March,
   NeedOrder,
-  OpenChestOrder,
   Owner,
   Palisade,
   PickupClaim,
@@ -173,8 +172,7 @@ export function attackUnit(
   world.remove(e, Fleeing); // an explicit attack order overrides the flee mode - stop running, fight
   world.remove(e, HuntFocus); // and supersedes a hunter's self-committed prey, like a move order does
   world.remove(e, NeedOrder); // and an ordered meal, nap, chat or prayer
-  world.remove(e, OpenChestOrder); // and a walk to a chest
-  world.remove(e, ClaimAnimalOrder); // or after an animal
+  world.remove(e, ClaimAnimalOrder); // and a walk after an animal
   // A wall breached on the way to `target` stays this order's to finish.
   const assault = command.assault === true ? true : undefined;
   const current = world.tryGet(e, AttackOrder);

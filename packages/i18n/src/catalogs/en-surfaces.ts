@@ -1175,6 +1175,10 @@ export const enSurfaces = {
         label: 'Building destroyed',
         trigger: 'when a building at least half built comes down',
       },
+      lightningStruck: {
+        label: 'Amulet lightning',
+        trigger: 'when an Amulet of Thunder calls lightning down on someone',
+      },
       settlerBorn: { label: 'Birth', trigger: 'when your settler is born on screen' },
       settlersMarried: { label: 'Wedding', trigger: 'when your settlers marry on screen' },
       settlerDied: { label: 'Death', trigger: 'when your settler dies on screen' },
