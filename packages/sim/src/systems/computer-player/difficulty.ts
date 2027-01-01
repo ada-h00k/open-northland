@@ -5,7 +5,6 @@ import { BUILD_ORDER_LOOKAHEAD_ENTRIES, SITE_PACE_STEPS, type SitePace } from '.
 import { LATE_GAME_FROM_TICKS, minutesToTicks, SITES_GROW_FROM_TICKS, secondsToTicks } from './game-phase.js';
 import {
   AI_CATAPULT_CAP,
-  AI_CATAPULT_RESUME,
   CRAFT_PLANS_BY_JOINERY_ROLE,
   type JoineryRolePlans,
   joineryRolePlans,
@@ -62,11 +61,9 @@ export interface ComputerProfile {
    *  capped at zero is dropped. No house of the food chains is capped: more of them go up only as the town runs
    *  short, so a cap would starve it, and a lower level is smaller by its homes and births. */
   readonly buildingCaps: Readonly<Record<string, number>>;
-  /** The catapult fleet the joinery builds up to, and falls back to before it builds again; a cap of zero
-   *  drops the catapult joinery from the build order. */
   readonly catapults: {
+    /** The catapult fleet the joinery builds up to; zero drops the catapult joinery from the build order. */
     readonly cap: number;
-    readonly resume: number;
     /** Whether the seat clicks each one's target itself (owner ruling, `military/tactics/catapult-aim.ts`). */
     readonly aimed: boolean;
   };
@@ -158,7 +155,7 @@ const HARD: ComputerProfile = {
   birthShare: null,
   fisherCap: HARD_FISHER_CAP,
   buildingCaps: {},
-  catapults: { cap: AI_CATAPULT_CAP, resume: AI_CATAPULT_RESUME, aimed: true },
+  catapults: { cap: AI_CATAPULT_CAP, aimed: true },
   joineryRolePlans: CRAFT_PLANS_BY_JOINERY_ROLE,
   army: {
     cap: null,
@@ -175,7 +172,8 @@ const HARD: ComputerProfile = {
 /** The hard strategy whole: what makes it harder is the seat's bonus (`COMPUTER_BONUSES`). */
 const EXTREME: ComputerProfile = { ...HARD, difficulty: 'extreme' };
 
-/** The one construction site of the easy seat in every phase, and of the medium one in its opening. */
+/** The one construction site of the easy seat in every phase, and of the medium one in its opening, its homes
+ *  beside it (`build-order/site-budget.ts`). */
 const ONE_SITE = 1;
 /** The medium seat's construction sites once its opening is over, and when that is (authored): with one site for
  *  the whole hour of peace its first smithy stood a quarter of an hour after the peace. */
@@ -213,7 +211,7 @@ const MEDIUM: ComputerProfile = {
     work_armory_01: 2,
     work_coin_mint: 2,
   },
-  catapults: { cap: MEDIUM_CATAPULT_CAP, resume: MEDIUM_CATAPULT_RESUME, aimed: false },
+  catapults: { cap: MEDIUM_CATAPULT_CAP, aimed: false },
   joineryRolePlans: joineryRolePlans(MEDIUM_CATAPULT_CAP, MEDIUM_CATAPULT_RESUME),
   army: {
     cap: 100,
@@ -238,7 +236,7 @@ const EASY: ComputerProfile = {
     { fromTick: LATE_GAME_FROM_TICKS, sites: ONE_SITE, lookahead: BUILD_ORDER_LOOKAHEAD_ENTRIES + 2 },
   ],
   freeSitePauseTicks: EASY_FREE_SITE_PAUSE_TICKS,
-  // One open site in every phase: a larger crew would stand idle.
+  // One open site in every phase and a home beside it: a larger crew would stand idle.
   builders: { opening: 6, grown: 8, late: 8, perCivilian: null },
   birthShare: HALF,
   fisherCap: LOWER_FISHER_CAP,
@@ -252,7 +250,7 @@ const EASY: ComputerProfile = {
     // Its bill would keep the seat's one site for most of an hour.
     work_pyramid: 0,
   },
-  catapults: { cap: 0, resume: 0, aimed: false },
+  catapults: { cap: 0, aimed: false },
   joineryRolePlans: joineryRolePlans(0, 0),
   army: {
     cap: 60,

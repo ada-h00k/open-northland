@@ -195,7 +195,10 @@ export function runBuildOrder(
     const placed =
       entry.kind === 'housing' ? housingCommand(decision, entry) : coverageCommand(decision, entry);
     searches.searched(lane.line, lane.step, ctx.tick, placed !== null, false);
-    if (placed !== null) return started(walk.papered(placed, entry));
+    if (placed === null) continue;
+    const command = walk.papered(placed, entry);
+    // A home beside the workshops' sites is none of those the pause is for.
+    return entry.kind === 'housing' && homesAheadOfLine(profile) ? [command] : started(command);
   }
 
   const linesFull = ofLines.own >= ofLines.cap;

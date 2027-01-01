@@ -727,8 +727,7 @@ export type NationCraftTrait =
   /** It lives off hunters' houses (`../herd.ts`). */
   | 'hunterHuts';
 
-/** The rows over a seat's plans by each {@link NationCraftTrait} of its nation. A row its difficulty plans
- *  for itself stays. */
+/** The rows over a seat's plans by each {@link NationCraftTrait} of its nation. */
 export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Record<string, CraftPlan>>>> = {
   // Every species it may keep, whatever its side and herd: a species without a pair costs the feeding
   // nothing, and a stray of it is taken in only while a breeder tends it.
@@ -753,7 +752,7 @@ export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Reco
   hunterHuts: { work_animal_farm: { seats: [['sheep']] } },
 };
 
-/** The sides whose rows lie over a seat's difficulty plans, and those rows. */
+/** The sides whose rows lie over a seat's plans, and those rows. */
 export const SIDE_CRAFT_PLANS: readonly (readonly [EconomicSide, Readonly<Record<string, CraftPlan>>])[] = [
   ['naturalArms', NATURAL_ARMS_CRAFT_PLANS],
   ['ironWeapons', IRON_WEAPONS_CRAFT_PLANS],

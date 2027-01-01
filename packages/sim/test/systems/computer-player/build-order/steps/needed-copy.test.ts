@@ -15,6 +15,7 @@ import type { BuildOrderEntry } from '../../../../../src/systems/computer-player
 import { decisionMemo } from '../../../../../src/systems/computer-player/build-order/steps/memo.js';
 import { entryStatus } from '../../../../../src/systems/computer-player/build-order/steps/status.js';
 import { SITES_GROW_FROM_TICKS } from '../../../../../src/systems/computer-player/game-phase.js';
+import { buildOrderModule } from '../../../../../src/systems/computer-player/index.js';
 import { nextChildrenCost } from '../../../../../src/systems/computer-player/workforce/food.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
@@ -30,6 +31,8 @@ import {
   HQ_Y,
   IRON,
   MILL_TYPE,
+  makeAiSeat,
+  oneLine,
   placeHq,
   SEAT,
   STONE,
@@ -171,6 +174,18 @@ describe('a further copy as needed', () => {
   it('is not wanted while the product lies in store or the seat has food enough', () => {
     expect(status(seat(FULL, new Map([...GRAIN_ONLY, [STONE, SHELF]])))).toBe('satisfied');
     expect(status(seat(FULL, GRAIN_ONLY, PLENTY))).toBe('satisfied');
+  });
+
+  it('goes up as soon as it is needed, no razed house to wait for', () => {
+    const sim = seat(FULL, GRAIN_ONLY, PLENTY);
+    makeAiSeat(sim, SEAT, { houseBuild: false });
+    sim.step();
+    const order = buildOrderModule(oneLine([MORE_MILLS], 'moreFood'));
+    const decide = () =>
+      [...order.run(sim.world, { ...ctxOf(sim, SITES_GROW_FROM_TICKS), content }, SEAT)][0]?.kind;
+    expect(decide()).toBeUndefined();
+    sim.world.mut(entityOfBuilding(sim, BAKERY_TYPE), Stockpile).amounts.clear();
+    expect(decide()).toBe('placeBuilding');
   });
 
   it('counts the food in a larder once', () => {

@@ -173,7 +173,7 @@ export const BAZAAR: BuildOrderEntry = {
 
 /** The hunters' hut: game, and so meat and leather, without a herd or its wheat. It stands on the outskirts,
  *  where its hunters find the wild ground they need, and goes up the moment it unlocks, its bill no more than a
- *  home's. */
+ *  home's. With no ground for it the seat goes on to its animal farm and its tailors. */
 const HUNTERS_ON_THE_OUTSKIRTS: PlaceEntry = {
   kind: 'place',
   building: HUNTER_HUT,
@@ -182,6 +182,7 @@ const HUNTERS_ON_THE_OUTSKIRTS: PlaceEntry = {
   aheadOfCrews: true,
   lockPasses: true,
   atUnlock: true,
+  yieldsRoom: true,
 };
 
 /** The settlers from which a Frankish seat raises its second and its third hut (authored): all huts share the
@@ -204,8 +205,7 @@ const HUNTING_LINE: BuildLine = {
 /** The most houses of a kind an {@link ownHouse} step lifts (authored): every copy the richest seat raises. */
 const EVERY_COPY = 6;
 
-/** The steps to a top house its nation alone raises, whose third post and half a piece more a batch serve its own
- *  goods: the first copy the moment one man has done the works that open it, the others once that one stands, so
+/** The steps to a top house its nation alone raises, whose third post serves its own goods: the first copy the moment one man has done the works that open it, the others once that one stands, so
  *  the trade is never out of work whole. A line of its own, since the trade's line waits on far more. */
 function ownHouse(building: string): readonly BuildOrderEntry[] {
   return [

@@ -22,7 +22,7 @@ import { placementBlockerGrid } from '../../../footprint/placement/blocker-grid.
 import { typeAllowed } from '../../../progression/index.js';
 import { placingHouse } from '../../../readviews/index.js';
 import { SectorGrid } from '../../../wildlife/building-sectors.js';
-import { wildGroundPct } from '../../../wildlife/trail-survey.js';
+import { wildGround } from '../../../wildlife/trail-survey.js';
 import { seatBaseLand } from '../../base.js';
 import { rememberedBuildings } from '../../knowledge/intel/index.js';
 import { technologyReach } from '../../technology/reach.js';
@@ -245,9 +245,10 @@ function knownBuildings({ world, terrain, player }: SiteSearch): SectorGrid {
  *  {@link TOWN_ROUND_MAX_RINGS} by what it lacks of {@link ENOUGH_WILD_PCT}. More wild ground than that earns
  *  nothing, or a small town's middle, wild all round, would beat its edge. */
 function townPenalty(terrain: TerrainGraph, known: SectorGrid): SpotCost {
+  const wildPct = wildGround(terrain, known);
   return (x, y) => {
     const gap = known.nearestWithin(x, y, OUTSKIRTS_GAP_NODES) ?? OUTSKIRTS_GAP_NODES;
-    const lacks = Math.max(0, ENOUGH_WILD_PCT - wildGroundPct(terrain, known, x, y));
+    const lacks = Math.max(0, ENOUGH_WILD_PCT - wildPct(x, y));
     return (
       OUTSKIRTS_SHORTFALL_RINGS * (OUTSKIRTS_GAP_NODES - gap) +
       Math.ceil((TOWN_ROUND_MAX_RINGS * lacks) / ENOUGH_WILD_PCT)

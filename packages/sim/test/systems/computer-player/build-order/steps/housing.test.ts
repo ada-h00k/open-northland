@@ -265,7 +265,7 @@ describe('the housing lane', () => {
     expect(homePlaced(decide(sim, order, content))).toBe(true);
   });
 
-  it('takes the one site of an easy seat from no workshop', () => {
+  it('takes the one site of an easy seat from no workshop, nor its turn', () => {
     const { freeSitePauseTicks } = AI_PROFILES.easy;
     const bakery: BuildOrderEntry = { kind: 'place', building: 'work_bakery_00', count: 1 };
     const order = buildOrderModule(oneLine([HOUSING, bakery]));
@@ -274,9 +274,11 @@ describe('the housing lane', () => {
     const decideAt = (tick: number) =>
       [...order.run(sim.world, { ...ctxOf(sim, tick), content: aiContent() }, SEAT)][0];
     const placed: (number | undefined)[] = [];
+    // The first look finds the site free and starts the wait for it.
+    const due = sim.tick + freeSitePauseTicks;
+    expect(decideAt(sim.tick)).toBeUndefined();
     for (let i = 0; i < 3; i++) {
-      // The first look may find the site free and start the wait for it.
-      const next = decideAt(sim.tick) ?? decideAt(sim.tick + freeSitePauseTicks);
+      const next = decideAt(due);
       if (next?.kind !== 'placeBuilding') continue;
       placed.push(placedType(sim.content, next));
       sim.enqueueSetup(next);

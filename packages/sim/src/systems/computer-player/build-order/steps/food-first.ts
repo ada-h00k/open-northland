@@ -244,8 +244,8 @@ export function fishFeedsWomen(world: World, ctx: SystemContext, player: number)
  * pottery, the mason hut, the mill and then the bakery is earned, all builders go to it): the open site of
  * the first {@link FOCUS_CHAIN} kind the seat has none standing of at that tier or above, the lowest
  * entity id among several of one kind. The kinds past the mill count only once the seat owns a mill, site
- * or standing. Null once each counted kind stands or while none has a site open; an upgrade site never
- * counts. Past the chain the {@link FOCUS_AFTER_CHAIN} kinds take their turn, the towers a hard
+ * or standing. Null once each counted kind stands or while none has a site open; an upgrade site counts for
+ * none of these. Past the chain the {@link FOCUS_AFTER_CHAIN} kinds take their turn, the towers a hard
  * seat needs soon ({@link towerFocusSite}) behind the barracks. While no home of the seat stands, its
  * first home site comes ahead of them all ({@link firstHomeSite}). `hurried` are its {@link hurriedKinds}. While
  * the seat is `hungry` its food houses take their turn right behind the barracks ({@link foodHouseSite}).

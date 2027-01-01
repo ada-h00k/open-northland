@@ -194,7 +194,7 @@ describe('the seat nation shapes the build order', () => {
     expect(bazaars(DEFAULT_BUILD_ORDER)).toEqual([]);
   });
 
-  it('raises the first upper druid hut and the houses one nation has beside its other lines on hard alone', () => {
+  it('raises the first upper druid hut and the houses one nation has beside its other lines', () => {
     // A step behind a rising site of its line gives up its turn, so nothing stands before these.
     const special = (order: BuildOrder) =>
       order.lines
@@ -226,12 +226,12 @@ describe('the seat nation shapes the build order', () => {
     (side) => {
       const counts = (nation: string, building: string) =>
         orderSteps(ordered(nation, [side])).flatMap((e) =>
-          e.kind === 'place' && e.building === building ? [e.count] : [],
+          e.kind === 'place' && e.building === building && e.asNeeded !== true ? [e.count] : [],
         );
       expect(counts('frank', 'work_hunter_hut')).toEqual([1, 2, 3]);
       expect(counts('frank', 'work_animal_farm')).toEqual([1]);
       expect(counts('viking', 'work_hunter_hut')).toEqual([]);
-      expect(Math.max(...counts('viking', 'work_animal_farm'))).toBe(3);
+      expect(counts('viking', 'work_animal_farm').length).toBe(side === 'ironArms' ? 1 : 2);
     },
   );
 

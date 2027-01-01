@@ -72,10 +72,28 @@ export function onFirmGround(terrain: TerrainGraph, hx: number, hy: number): boo
   return true;
 }
 
-/** How much of the ground a hunters' house at `(x, y)` would send its hunters to is wild, in percent, water,
+/** How much of the ground a hunters' house at a spot would send its hunters to is wild, in percent, water,
  *  cliffs and other land left out: what its survey would find were `buildings` all there are, but for the walks
- *  there. */
-export function wildGroundPct(terrain: TerrainGraph, buildings: SectorGrid, x: number, y: number): number {
+ *  there. For one search: a node asked about once is remembered, since the rings of near spots share most. */
+export function wildGround(terrain: TerrainGraph, buildings: SectorGrid): (x: number, y: number) => number {
+  const wildAt = new Map<NodeId, boolean>();
+  const isWild = (node: NodeId, hx: number, hy: number): boolean => {
+    let wild = wildAt.get(node);
+    if (wild === undefined) {
+      wild = !buildings.anyWithin(hx, hy, WILD_GROUND_NODES);
+      wildAt.set(node, wild);
+    }
+    return wild;
+  };
+  return (x, y) => wildPctRound(terrain, isWild, x, y);
+}
+
+function wildPctRound(
+  terrain: TerrainGraph,
+  isWild: (node: NodeId, hx: number, hy: number) => boolean,
+  x: number,
+  y: number,
+): number {
   const land = terrain.componentOf(terrain.nodeAt(x, y));
   let ground = 0;
   let wild = 0;
@@ -85,9 +103,11 @@ export function wildGroundPct(terrain: TerrainGraph, buildings: SectorGrid, x: n
       const step = Math.floor((bearing * length) / SURVEY_BEARINGS);
       const hx = hexRingHx(x, y, range, step);
       const hy = hexRingHy(y, range, step);
-      if (!terrain.inBounds(hx, hy) || terrain.componentOf(terrain.nodeAt(hx, hy)) !== land) continue;
+      if (!terrain.inBounds(hx, hy)) continue;
+      const node = terrain.nodeAt(hx, hy);
+      if (terrain.componentOf(node) !== land) continue;
       ground++;
-      if (!buildings.anyWithin(hx, hy, WILD_GROUND_NODES)) wild++;
+      if (isWild(node, hx, hy)) wild++;
     }
   }
   return ground === 0 ? 0 : Math.floor((PERCENT * wild) / ground);

@@ -6,8 +6,8 @@ import { REBUILD_DELAY_TICKS } from '../order/limits.js';
 /**
  * Whether the acting step is a razed building's, fallen back below its line's frontier, still inside
  * {@link REBUILD_DELAY_TICKS} of the decision that first saw it or, later, of the last one that saw the
- * seat `attacked`. Only a counted building step regresses this way; a coverage step re-arms by design
- * and a collector is hired, not built, so neither moves the frontier. A passed-over placement that
+ * seat `attacked`. Only a counted building step regresses this way; a coverage step and one raised as needed
+ * re-arm by design and a collector is hired, not built, so none of them waits. A passed-over placement that
  * finds room again falls below the frontier the same way and waits the delay once. A seat with no AI
  * carrier (a module run directly) keeps no frontier and never waits.
  */
@@ -27,6 +27,7 @@ export function awaitingRebuild(
     return false;
   }
   if (entry.kind !== 'place' && entry.kind !== 'upgrade') return false;
+  if (entry.kind === 'place' && entry.asNeeded === true) return false;
   const held = frontier.rebuildTick;
   if (held === null) {
     world
