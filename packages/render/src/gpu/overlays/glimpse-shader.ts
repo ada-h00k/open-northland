@@ -6,9 +6,9 @@ export const GLIMPSE_MARGIN_PX = 5;
 /** World px the light is thrown off by, at most; kept under {@link GLIMPSE_MARGIN_PX}. */
 const BEND_PX = 4;
 /** World px in from his outline over which the bend comes up, so that no edge gives his shape away. */
-const SOFT_EDGE_PX = 3;
+const SOFT_EDGE_PX = 1.5;
 /** The least share of the bend left at the low of its slow swell. */
-const SWELL_LOW = 0.3;
+const SWELL_LOW = 0.5;
 
 const float = (value: number): string => value.toFixed(3);
 

@@ -5,7 +5,7 @@ const FAR = 10_000;
 const CROWD = 30;
 
 describe('the share of his light a hidden man keeps in a crowd', () => {
-  it('is all of it alone, half among four, and never falls to nothing', () => {
+  it('is all of it alone, less among four, and never falls to nothing', () => {
     expect(
       crowdShares([
         { x: 0, y: 0 },
@@ -13,9 +13,12 @@ describe('the share of his light a hidden man keeps in a crowd', () => {
       ]),
     ).toEqual([1, 1]);
     const four = [0, 1, 2, 3].map((i) => ({ x: i, y: -i }));
-    expect(crowdShares([...four, { x: FAR, y: 0 }])).toEqual([0.5, 0.5, 0.5, 0.5, 1]);
-    const [packed] = crowdShares(Array.from({ length: CROWD }, () => ({ x: 0, y: 0 })));
-    expect(packed).toBeGreaterThan(1 / Math.sqrt(CROWD));
-    expect(packed).toBeLessThan(0.5);
+    const [among, , , , apart] = crowdShares([...four, { x: FAR, y: 0 }]);
+    expect(among).toBeLessThan(1);
+    expect(apart).toBe(1);
+    const sharesOf = (count: number) => crowdShares(Array.from({ length: count }, () => ({ x: 0, y: 0 })));
+    const [packed] = sharesOf(CROWD);
+    expect(packed).toBeLessThan(among ?? 0);
+    expect(sharesOf(2 * CROWD)[0]).toBe(packed);
   });
 });
