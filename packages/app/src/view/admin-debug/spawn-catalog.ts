@@ -5,6 +5,7 @@ import { JOB_CIVILIST, JOB_HERO, JOB_SOLDIER } from '@open-northland/content/cat
 import {
   type ContentSet,
   HERO_JOBS,
+  MISSION_BEHAVIOUR,
   type PersonStage,
   PLACED_HITPOINTS_MAX,
   PLACED_HITPOINTS_MIN,
@@ -72,6 +73,13 @@ export function armorEntriesOf(content: Pick<ContentSet, 'armor' | 'goods'>): Ar
     .sort((a, b) => a.armorClass - b.armorClass);
 }
 
+/** The goods a person carries in his bag, in the content's order: amulets, cloaks, draughts and what he throws. */
+export function bagGoodsOf(content: Pick<ContentSet, 'goods'>): GoodEntry[] {
+  return content.goods.flatMap((good) =>
+    good.equip?.category === 'misc' ? [{ good: good.typeId, id: good.id }] : [],
+  );
+}
+
 /** The per-spawn settings shared by every person the panel drops. */
 export interface PersonSpawnOptions {
   /** A slot in `[0, MAX_PLAYERS)`. */
@@ -114,23 +122,28 @@ export interface SoldierSpawnOptions extends PersonSpawnOptions {
   readonly weapon: SoldierWeapon;
   /** Null spawns unarmored. */
   readonly armor: ArmorEntry | null;
+  /** The good in his bag; null leaves it empty. */
+  readonly bag: number | null;
+  /** He only stands: he starts no fight, strikes nobody back and does not flee. */
+  readonly passive: boolean;
   /** Resolves the weapon's good slug into the id space the sim actually plays on. */
   readonly goods: WeaponGoodLookup;
 }
 
 /**
  * A soldier spawn: the soldier's trade with the weapon good in his hands, which plays him as its class and
- * arms him, the armor's class, and both goods in their equipment slots, so the settler panel shows what
- * it fights with.
+ * arms him, the armor's class, and both goods in their equipment slots with the one in his bag, so the
+ * settler panel shows what it fights with.
  */
 export function soldierSpawnCommand(opts: SoldierSpawnOptions): Command {
   // Bare hands, or a good the content lacks, leave the slot empty.
   const good = opts.goods.find((row) => row.id === opts.weapon.good);
   const weapon = good === undefined ? undefined : { goodType: good.typeId };
-  const armor = opts.armor;
+  const { armor, bag } = opts;
   const equipment = {
     ...(weapon !== undefined ? { weapon } : {}),
     ...(armor !== null ? { armor: { goodType: armor.good } } : {}),
+    ...(bag !== null ? { misc: [{ goodType: bag }] } : {}),
   };
   return {
     kind: 'spawnSettler',
@@ -141,7 +154,8 @@ export function soldierSpawnCommand(opts: SoldierSpawnOptions): Command {
     owner: opts.player,
     ...ownPool(opts.hitpoints),
     ...(armor !== null ? { armorClass: armor.armorClass } : {}),
-    ...(weapon !== undefined || armor !== null ? { equipment } : {}),
+    ...(weapon !== undefined || armor !== null || bag !== null ? { equipment } : {}),
+    ...(opts.passive ? { behaviourFlags: MISSION_BEHAVIOUR.PASSIVE } : {}),
   };
 }
 

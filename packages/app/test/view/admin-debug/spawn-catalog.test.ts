@@ -48,6 +48,8 @@ describe('admin spawn command mapping', () => {
       hitpoints: 250,
       weapon: weapon('sword_short'),
       armor: chain,
+      bag: null,
+      passive: false,
       x: 7,
       y: 9,
       goods: sandboxGoods,

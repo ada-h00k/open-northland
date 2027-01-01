@@ -6,10 +6,13 @@ export type AdminTab = 'spawn' | 'act' | 'world' | 'ai';
 
 /** A per-spawn setting. Owner and health stand above every group; the rest show with a group whose
  *  tools apply them. */
-export type AdminKnob = 'owner' | 'hitpoints' | 'weapon' | 'armor' | 'skills';
+export type AdminKnob = 'owner' | 'hitpoints' | 'weapon' | 'armor' | 'bag' | 'conduct' | 'skills';
 
 /** A man's professions: the basic ones a newcomer may take, or every one already learned. */
 export type AdminSkills = 'basic' | 'all';
+
+/** A soldier's conduct: he fights as any other, or only stands where he is put. */
+export type AdminConduct = 'fights' | 'stands';
 
 /** One armable tool; `key` is the controller's, unique across the panel. */
 export interface AdminTool {
@@ -92,6 +95,9 @@ export interface AdminPanelSpec {
   readonly weapon: number;
   readonly armors: readonly AdminChoice[];
   readonly armor: number;
+  readonly bagGoods: readonly AdminChoice[];
+  readonly bag: number;
+  readonly conduct: AdminConduct;
   readonly skills: AdminSkills;
   readonly groups: readonly AdminSpawnGroup[];
   readonly actions: readonly AdminAction[];
@@ -114,6 +120,8 @@ export interface AdminPanelHandlers {
   readonly onHitpoints: (hitpoints: number) => void;
   readonly onWeapon: (weapon: number) => void;
   readonly onArmor: (armor: number) => void;
+  readonly onBag: (good: number) => void;
+  readonly onConduct: (conduct: AdminConduct) => void;
   readonly onSkills: (skills: AdminSkills) => void;
   readonly onHealthPercent: (percent: number) => void;
   readonly onNeeds: (enabled: boolean) => void;

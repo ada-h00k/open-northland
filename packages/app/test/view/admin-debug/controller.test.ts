@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { JOB_SOLDIER } from '@open-northland/content/catalog/jobs';
+import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
 import type { Command } from '@open-northland/sim';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -14,6 +15,7 @@ const PICKED = 42;
 const SEAT_TRIBE = 3;
 const LONG_BOW_GOOD = 38;
 const SWORD_GOOD = 41;
+const CLOAK_GOOD = 92;
 const CHAIN = { armorClass: 3, good: 35, id: 'armor_chain' };
 const LEARNED: readonly (readonly [number, number])[] = [[7, 500]];
 const HALL = { typeId: 1, label: 'Hala' };
@@ -45,6 +47,7 @@ function mount() {
       { good: LONG_BOW_GOOD, id: 'bow_long' },
     ],
     armors: [CHAIN],
+    bag: [{ good: CLOAK_GOOD, id: 'desert_cloak' }],
     learnedExperience: LEARNED,
     geometryEnabled: () => false,
     setGeometryEnabled: () => undefined,
@@ -112,7 +115,7 @@ describe('debug tools controller', () => {
     expect(footer()).toBe(copy.idle);
   });
 
-  it('arms a soldier with the picked weapon and armor, both in its equipment', () => {
+  it('arms a soldier with the picked weapon and armor and fills its bag, all in its equipment', () => {
     const { handle, tile, press, canvas, sent, option } = mount();
     handle.toggle.click();
     tile(copy.soldier).click();
@@ -122,12 +125,29 @@ describe('debug tools controller', () => {
 
     option(copy.weapon, goods.bow_long).click();
     option(copy.armor, goods.armor_chain).click();
+    option(copy.bag, goods.desert_cloak).click();
     press(canvas);
     expect(sent[1]).toMatchObject({
       jobType: JOB_SOLDIER,
       armorClass: CHAIN.armorClass,
-      equipment: { weapon: { goodType: LONG_BOW_GOOD }, armor: { goodType: CHAIN.good } },
+      equipment: {
+        weapon: { goodType: LONG_BOW_GOOD },
+        armor: { goodType: CHAIN.good },
+        misc: [{ goodType: CLOAK_GOOD }],
+      },
     });
+    expect(sent[1]).not.toHaveProperty('behaviourFlags');
+  });
+
+  it('puts down a soldier who only stands when asked to', () => {
+    const { handle, tile, press, canvas, plane, sent } = mount();
+    handle.toggle.click();
+    tile(copy.soldier).click();
+    [...plane.querySelectorAll<HTMLButtonElement>('.on-segmented button')]
+      .find((b) => b.textContent === copy.conductModes.stands)
+      ?.click();
+    press(canvas);
+    expect(sent[0]).toMatchObject({ jobType: JOB_SOLDIER, behaviourFlags: MISSION_BEHAVIOUR.PASSIVE });
   });
 
   it('drops a held HUD placement whenever a map tool is armed, never as one is put away', () => {

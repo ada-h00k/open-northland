@@ -8,6 +8,7 @@ import { createSegmented } from '@open-northland/ui/parts/segmented';
 import { quietTextField } from '@open-northland/ui/parts/text-field';
 import { createChoiceStrip } from './choice-strip.js';
 import type {
+  AdminConduct,
   AdminKnob,
   AdminPanelHandlers,
   AdminPanelSpec,
@@ -20,6 +21,7 @@ import type {
 const TILE_ICON_PX = 26;
 /** The settings that stand above every group; the rest show with a group that uses them. */
 const SHARED_KNOBS: ReadonlySet<AdminKnob> = new Set(['owner', 'hitpoints']);
+const CONDUCT_KEYS: readonly AdminConduct[] = ['fights', 'stands'];
 const SKILL_KEYS: readonly AdminSkills[] = ['basic', 'all'];
 
 export interface SpawnTab {
@@ -43,12 +45,12 @@ interface GroupView {
 }
 
 /** The spawn tab: who and how strong a spawn is, then every spawnable thing by group or by search, with
- *  the open group's own settings (a soldier's weapon and armor) above its tiles. */
+ *  the open group's own settings (a soldier's weapon, armor, bag and conduct) above its tiles. */
 export function createSpawnTab(
   spec: AdminPanelSpec,
   handlers: Pick<
     AdminPanelHandlers,
-    'onTool' | 'onOwner' | 'onHitpoints' | 'onWeapon' | 'onArmor' | 'onSkills'
+    'onTool' | 'onOwner' | 'onHitpoints' | 'onWeapon' | 'onArmor' | 'onBag' | 'onConduct' | 'onSkills'
   >,
 ): SpawnTab {
   const copy = messages().admin;
@@ -130,6 +132,23 @@ export function createSpawnTab(
     handlers.onArmor(value);
     armSoleTool('armor');
   });
+  const bag = createChoiceStrip(copy.bag, spec.bagGoods, spec.bag, spec.paintGood, (value) => {
+    handlers.onBag(value);
+    armSoleTool('bag');
+  });
+  const conductRow = knob('conduct', copy.conduct);
+  const conductOptions = {
+    fights: { label: copy.conductModes.fights },
+    stands: { label: copy.conductModes.stands },
+  };
+  const conduct = createSegmented(CONDUCT_KEYS, copy.conduct, (key) => {
+    conduct.update(conductOptions, key);
+    handlers.onConduct(key);
+    armSoleTool('conduct');
+  });
+  conduct.element.classList.add('on-admin__segmented');
+  conduct.update(conductOptions, spec.conduct);
+  conductRow.append(conduct.element);
   const skillsRow = knob('skills', copy.skills);
   const skillOptions = {
     basic: { label: copy.skillModes.basic },
@@ -145,6 +164,8 @@ export function createSpawnTab(
   options.append(
     stackedKnob('weapon', weapon.head, weapon.strip),
     stackedKnob('armor', armor.head, armor.strip),
+    stackedKnob('bag', bag.head, bag.strip),
+    conductRow,
     skillsRow,
   );
 

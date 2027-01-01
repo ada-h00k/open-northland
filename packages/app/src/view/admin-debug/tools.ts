@@ -29,7 +29,7 @@ import {
 /** What the next map click will do. */
 export type Armed =
   | { readonly kind: 'person'; readonly preset: PersonPreset }
-  /** Its weapon and armor are the panel's, read as each spawn lands. */
+  /** Its weapon, armor, bag and conduct are the panel's, read as each spawn lands. */
   | { readonly kind: 'soldier' }
   | { readonly kind: 'hero'; readonly preset: HeroPreset }
   | { readonly kind: 'creature'; readonly preset: CreaturePreset }
@@ -49,7 +49,7 @@ const TELEPORT_KEY = 'teleport';
 
 const LEARNER_KNOBS: readonly AdminKnob[] = ['owner', 'hitpoints', 'skills'];
 const PERSON_KNOBS: readonly AdminKnob[] = ['owner', 'hitpoints'];
-const SOLDIER_KNOBS: readonly AdminKnob[] = ['owner', 'hitpoints', 'weapon', 'armor'];
+const SOLDIER_KNOBS: readonly AdminKnob[] = ['owner', 'hitpoints', 'weapon', 'armor', 'bag', 'conduct'];
 /** Monsters fight with natural weapons, so they wear no armor. */
 const CREATURE_KNOBS: readonly AdminKnob[] = ['owner', 'hitpoints'];
 const OWNED_KNOBS: readonly AdminKnob[] = ['owner'];
@@ -58,6 +58,8 @@ const UNOWNED_KNOBS: readonly AdminKnob[] = [];
 
 /** The armor choice that spawns a soldier unarmored. */
 export const NO_ARMOR = 0;
+/** The bag choice that leaves a soldier's bag empty: no good is numbered under zero. */
+export const EMPTY_BAG = -1;
 
 /** The key a tile carries for an arm; the teleport keeps one key through both of its clicks. */
 export function armedKey(armed: Armed): string {
@@ -97,6 +99,8 @@ export interface BuildingEntry {
 export interface AdminToolSources {
   readonly goods: readonly GoodEntry[];
   readonly armors: readonly ArmorEntry[];
+  /** What a soldier may carry in his bag. */
+  readonly bag: readonly GoodEntry[];
   readonly animals: readonly AnimalEntry[];
   readonly vehicles: readonly VehicleEntry[];
   /** The finished structures the HUD can stand; a group with none is left out. */
@@ -115,6 +119,8 @@ export interface AdminToolCatalogue {
   readonly weapons: readonly AdminChoice[];
   /** {@link NO_ARMOR}, then each `value` an armor class. */
   readonly armors: readonly AdminChoice[];
+  /** {@link EMPTY_BAG}, then each `value` a good. */
+  readonly bag: readonly AdminChoice[];
   choiceOf(key: string): AdminToolChoice | undefined;
   /** `player` is the owner a spawn is dropped for. */
   describe(armed: Armed, player: number): AdminArmed;
@@ -162,6 +168,10 @@ export function createAdminToolCatalogue(
       label: labels.good(armor),
       goodId: armor.id,
     })),
+  ];
+  const bag: AdminChoice[] = [
+    { value: EMPTY_BAG, label: copy.bagNone },
+    ...sources.bag.map((entry) => ({ value: entry.good, label: labels.good(entry), goodId: entry.id })),
   ];
 
   const structures = [
@@ -243,6 +253,7 @@ export function createAdminToolCatalogue(
     actions,
     weapons,
     armors,
+    bag,
     choiceOf: (key) => choices.get(key),
     describe(armed, player): AdminArmed {
       const key = armedKey(armed);

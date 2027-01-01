@@ -17,7 +17,7 @@ import type { StandingStructure } from '../../hud/tool-panel/placement.js';
 import { readAiSeats } from '../admin-debug/ai-seats.js';
 import { createAdminEntityPicker } from '../admin-debug/entity-picker.js';
 import { type AdminDebugHandle, mountAdminDebug } from '../admin-debug/index.js';
-import { armorEntriesOf, everyJobExperience } from '../admin-debug/spawn-catalog.js';
+import { armorEntriesOf, bagGoodsOf, everyJobExperience } from '../admin-debug/spawn-catalog.js';
 import type { BuildingEntry } from '../admin-debug/tools.js';
 import {
   createGeometryDebugOverlay,
@@ -196,6 +196,7 @@ function mountAdminPanel(
     buildings: standingBuildings(host),
     goods: host.content.goods.map((g) => ({ good: g.typeId, id: g.id })),
     armors: armorEntriesOf(host.content),
+    bag: bagGoodsOf(host.content),
     learnedExperience: everyJobExperience(host.content),
     // Skips decorative swarms (hitpoints 0) and species with no body in the render roster; first-wins
     // dedup matches the sim's `animalRecord` read, so a listed entry is the record a spawn consumes.

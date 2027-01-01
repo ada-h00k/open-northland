@@ -15,7 +15,12 @@ import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { resourceCommand } from '@open-northland/world/game/sandbox/place/index';
 import { type AdminPanel, createAdminPanel } from '../../hud/dom/admin-panel/index.js';
-import type { AdminSkills, AdminWorldState, FogMapKey } from '../../hud/dom/admin-panel/model.js';
+import type {
+  AdminConduct,
+  AdminSkills,
+  AdminWorldState,
+  FogMapKey,
+} from '../../hud/dom/admin-panel/model.js';
 import { UNLIMITED_GAME_SPEED } from '../../hud/tool-panel/game-speed.js';
 import type { StandingStructure } from '../../hud/tool-panel/placement.js';
 import type { DebugAction, DebugTargetKind } from './actions-catalog.js';
@@ -38,7 +43,14 @@ import {
   type VehicleEntry,
   vehicleSpawnCommand,
 } from './spawn-catalog.js';
-import { type Armed, armedKey, type BuildingEntry, createAdminToolCatalogue, NO_ARMOR } from './tools.js';
+import {
+  type Armed,
+  armedKey,
+  type BuildingEntry,
+  createAdminToolCatalogue,
+  EMPTY_BAG,
+  NO_ARMOR,
+} from './tools.js';
 
 /**
  * The debug tools: arm a tool in the panel, then click the map to drop a test entity or run an entity
@@ -82,6 +94,8 @@ export interface AdminDebugDeps {
   readonly goods: readonly GoodEntry[];
   /** The armors a soldier may wear, in class order. */
   readonly armors: readonly ArmorEntry[];
+  /** What a soldier may carry in his bag. */
+  readonly bag: readonly GoodEntry[];
   /** The starting experience of a man spawned with every profession learned. */
   readonly learnedExperience: readonly (readonly [number, number])[];
   /** Wildlife entries, each spawnable as its data-pinned herd. Empty or absent hides the group. */
@@ -145,6 +159,7 @@ export function mountAdminDebug(deps: AdminDebugDeps): AdminDebugHandle {
   const catalogue = createAdminToolCatalogue(msgs, labels, {
     goods: deps.goods,
     armors: deps.armors,
+    bag: deps.bag,
     animals: deps.animals ?? [],
     vehicles: deps.vehicles ?? [],
     standing:
@@ -161,6 +176,8 @@ export function mountAdminDebug(deps: AdminDebugDeps): AdminDebugHandle {
   let healthPercent = DEFAULT_HEALTH_PERCENT;
   let weapon = DEFAULT_SOLDIER_WEAPON;
   let armor: ArmorEntry | null = null;
+  let bag: number | null = null;
+  let conduct: AdminConduct = 'fights';
   let skills: AdminSkills = 'basic';
   // The rules as last requested: a command applies next tick, so the sim's read lags a click.
   let needs = deps.needsEnabled?.() ?? true;
@@ -222,6 +239,9 @@ export function mountAdminDebug(deps: AdminDebugDeps): AdminDebugHandle {
       weapon: SOLDIER_WEAPONS.indexOf(weapon),
       armors: catalogue.armors,
       armor: NO_ARMOR,
+      bagGoods: catalogue.bag,
+      bag: EMPTY_BAG,
+      conduct,
       skills,
       groups: catalogue.groups,
       actions: catalogue.actions,
@@ -268,6 +288,12 @@ export function mountAdminDebug(deps: AdminDebugDeps): AdminDebugHandle {
       },
       onArmor: (armorClass) => {
         armor = deps.armors.find((entry) => entry.armorClass === armorClass) ?? null;
+      },
+      onBag: (good) => {
+        bag = good === EMPTY_BAG ? null : good;
+      },
+      onConduct: (next) => {
+        conduct = next;
       },
       onSkills: (next) => {
         skills = next;
@@ -351,7 +377,8 @@ export function mountAdminDebug(deps: AdminDebugDeps): AdminDebugHandle {
     }
     const person = { player, tribe: deps.seatTribeOf(player), hitpoints, x: col, y: row };
     if (armed.kind === 'soldier') {
-      deps.enqueue(soldierSpawnCommand({ ...person, weapon, armor, goods: spawnGoods }));
+      const passive = conduct === 'stands';
+      deps.enqueue(soldierSpawnCommand({ ...person, weapon, armor, bag, passive, goods: spawnGoods }));
       return;
     }
     const learned = armed.preset.learns === true && skills === 'all';

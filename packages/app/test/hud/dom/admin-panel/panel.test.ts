@@ -32,6 +32,12 @@ const SPEC: AdminPanelSpec = {
     { value: 3, label: 'Chain Mail', goodId: 'armor_chain' },
   ],
   armor: 0,
+  bagGoods: [
+    { value: -1, label: 'Empty' },
+    { value: 92, label: 'Desert Cloak', goodId: 'desert_cloak' },
+  ],
+  bag: -1,
+  conduct: 'fights',
   skills: 'basic',
   groups: [
     {
@@ -92,6 +98,8 @@ function mount(overrides: Partial<AdminPanelHandlers> = {}) {
     onHitpoints: log('hp'),
     onWeapon: log('weapon'),
     onArmor: log('armor'),
+    onBag: log('bag'),
+    onConduct: log('conduct'),
     onSkills: log('skills'),
     onHealthPercent: log('percent'),
     onNeeds: log('needs'),
@@ -122,22 +130,23 @@ function mount(overrides: Partial<AdminPanelHandlers> = {}) {
 }
 
 describe('admin panel', () => {
-  it('names the chosen weapon and armor and passes every equipment pick through', () => {
+  it('names the chosen weapon, armor and bag good and passes every equipment pick through', () => {
     const { panel, plane, calls, q } = mount();
     plane.querySelectorAll<HTMLButtonElement>('.on-admin__chip')[1]?.click();
     panel.showArmed({ key: 'soldier', name: 'Sword Soldier · Blue', hint: 'Click the map' });
     const names = (): string[] =>
       [...plane.querySelectorAll('.on-admin__choice-name')].map((name) => name.textContent ?? '');
-    expect(names()).toEqual(['Shortsword', 'None']);
+    expect(names()).toEqual(['Shortsword', 'None', 'Empty']);
     q<HTMLButtonElement>('.on-admin__choice[aria-label="Bare hands"]').click();
     q<HTMLButtonElement>('.on-admin__choice[aria-label="Chain Mail"]').click();
-    expect(names()).toEqual(['Bare hands', 'Chain Mail']);
+    q<HTMLButtonElement>('.on-admin__choice[aria-label="Desert Cloak"]').click();
+    expect(names()).toEqual(['Bare hands', 'Chain Mail', 'Desert Cloak']);
     plane.querySelectorAll<HTMLButtonElement>('.on-admin__chip')[0]?.click();
     const all = [
       ...plane.querySelectorAll<HTMLButtonElement>('.on-admin__options .on-segmented button'),
     ].find((b) => b.textContent === copy.skillModes.all);
     all?.click();
-    expect(calls).toEqual(['tool:soldier', 'weapon:31', 'armor:3', 'skills:all']);
+    expect(calls).toEqual(['tool:soldier', 'weapon:31', 'armor:3', 'bag:92', 'skills:all']);
   });
 
   it('reports a pressed tile and shows the armed tool lit in the tiles, the footer and the toggle', () => {
