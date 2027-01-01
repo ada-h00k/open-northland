@@ -688,7 +688,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             '助手不給婦女、兒童和[[article:heroes|英雄]]發裝備。箭塔駐軍只發[[good:mead|蜂蜜酒]]和[[good:spice|香料]]。',
             '低於[[article:hauling|最低庫存]]的貨物助手不會發放。',
-            '在「食物」一欄選擇每名士兵攜帶幾份：0、1 或 2。不夠的士兵會先從倉庫領取[[good:food_simple|食物]]，再去領蜂蜜酒或香料，吃掉後還會補上。帶著旅者護符的士兵不會領食物、蜂蜜酒或香料；帶著營養藥水的士兵不會領食物。',
+            '開啟「食物」後，每名士兵攜帶一份；再開啟下方的「第二份」，則攜帶兩份。不夠的士兵會先從倉庫領取[[good:food_simple|食物]]，再去領蜂蜜酒或香料，吃掉後還會補上。帶著旅者護符的士兵不會領食物、蜂蜜酒或香料；帶著營養藥水的士兵不會領食物。',
             '它會補空位，鐵質工具先於木質工具。開了「替換木質工具」後，它還會讓拿著木質工具的在職者去換鐵質工具：[[article:tools|工具]]。其他東西它不會換成更好的。',
             '每個居民有{{amulet.slots}}個飲品和護符欄位：[[article:draughts|飲品與護符]]。',
             '[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_agility|敏捷藥水]]、[[good:greek_fire|希臘火]]、[[good:poison|毒藥]]、[[good:javelin|標槍]]和[[good:throwing_axe|飛斧]]只發給士兵，依開關下方設定的武器順序：庫存不足時，武器排在前面的先領，持有劃掉武器的士兵不會領到。',
@@ -772,7 +772,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '士兵可以在行囊裡攜帶食物。他像取蜂蜜酒一樣從倉庫領取：在他的面板裡下令，或在[[article:assistant|助手]]視窗的「食物」一欄選擇份數。體力降到{{need.drivePct}}%時，他會停下來就地吃掉一份：體力+{{draught.foodPct}}%，與[[article:food|在外用餐]]相同。',
+            '士兵可以在行囊裡攜帶食物。他像取蜂蜜酒一樣從倉庫領取：在他的面板裡下令，或在[[article:assistant|助手]]視窗開啟「食物」。體力降到{{need.drivePct}}%時，他會停下來就地吃掉一份：體力+{{draught.foodPct}}%，與[[article:food|在外用餐]]相同。',
             '兩份食物，或食物加上蜂蜜酒或[[good:spice|香料]]，會合成[[good:provisions|乾糧]]，只佔一個欄位。乾糧最多裝{{draught.provisionsMeals}}份食物、一瓶蜂蜜酒和一份香料。每名士兵最多帶一份乾糧，裝不下的佔用普通欄位。',
             '乾糧裡的每樣東西分別生效、分別消耗，和單獨攜帶時一樣。用完的東西，即使行囊已滿，士兵也會補上。裡面什麼都不剩時，乾糧才會消失。',
             '如果{{draught.cakeWalk}}格以內有[[good:candy|蛋糕]]，飢餓的士兵會省下行囊裡的食物：他走過去吃蛋糕，把食物留給行軍。箭塔守軍和附近有敵人的士兵則吃行囊裡的。',

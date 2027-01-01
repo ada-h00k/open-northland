@@ -1854,13 +1854,9 @@ export const itGame = {
       supplies: 'Scorte',
       suppliesTip:
         "Cibo, idromele, pozioni e pergamene. Uno di ogni tipo per uomo, fino a due di cibo; chi ha una pozione piccola non viene mandato a prendere quella grande. Il cibo va solo ai soldati. Insieme all'idromele e alle spezie occupa un solo spazio nella loro bisaccia, come provviste.",
-      units: {
-        label: 'Pezzi per soldato',
-        tips: {
-          0: 'I soldati non ricevono cibo.',
-          1: 'Ogni soldato porta un pezzo di cibo.',
-          2: 'Ogni soldato porta due pezzi di cibo. Stanno entrambi in un solo spazio, come provviste.',
-        },
+      secondPiece: {
+        label: 'Un secondo pezzo',
+        tip: 'Ogni soldato porta due pezzi di cibo invece di uno. Stanno entrambi in un solo spazio, come provviste. Funziona finché si distribuisce cibo.',
       },
       charms: 'Amuleti',
       charmsTip: 'Uno di ogni tipo per uomo. Un amuleto non si consuma mai.',
@@ -1952,7 +1948,7 @@ export const itGame = {
         },
         giveFood: {
           label: 'Cibo',
-          tip: "Un soldato con meno cibo di quanto scelto qui ne preleva dal magazzino prima di andare a prendere l'idromele. Due pezzi di cibo, o cibo con idromele o spezie, sono provviste e occupano uno spazio. Civili e Lavoratori non ricevono cibo.",
+          tip: "Un soldato senza cibo ne preleva dal magazzino prima di andare a prendere l'idromele. Cibo con idromele o spezie è provviste e occupa uno spazio. Civili e Lavoratori non ricevono cibo.",
         },
         giveMead: { label: 'Idromele', tip: 'Ogni uomo adulto senza idromele ne preleva dal magazzino.' },
         giveBeer: {

@@ -777,7 +777,7 @@ export const SETTLERS: ArticleGroup = {
           list: [
             "The Assistant doesn't equip women, children or [[article:heroes|heroes]]. A tower crew gets only [[good:mead|Mead]] and [[good:spice|Spices]] from it.",
             "The Assistant doesn't hand out stock below the [[article:hauling|storage minimum]].",
-            "With Food you choose how many pieces a soldier carries: 0, 1 or 2. One who has fewer takes [[good:food_simple|Food]] from a store before he fetches Mead or Spices, and later replaces what he ate. A soldier with a Wanderer's Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food.",
+            'With Food on, a soldier carries one piece. Turn on "A second piece" under it and he carries two. One who has fewer takes [[good:food_simple|Food]] from a store before he fetches Mead or Spices, and later replaces what he ate. A soldier with a Wanderer\'s Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food.',
             'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',
             'A settler has {{amulet.slots}} slots for potions and amulets: [[article:draughts|Potions and Amulets]].',
             "The Assistant hands [[good:potion_berserker|Berserker's Brew]], the [[good:potion_agility|Agility Potion]], [[good:greek_fire|Greek Fire]], [[good:poison|Poison]], [[good:javelin|Javelins]] and [[good:throwing_axe|Throwing axes]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
@@ -861,7 +861,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'A soldier can carry Food in his bag. He fetches it from a store like Mead: order it in his panel or choose the number of pieces at Food in the [[article:assistant|Assistant]]. When his Energy drops to {{need.drivePct}}% he stops and eats a piece where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
+            'A soldier can carry Food in his bag. He fetches it from a store like Mead: order it in his panel or turn on Food in the [[article:assistant|Assistant]]. When his Energy drops to {{need.drivePct}}% he stops and eats a piece where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
             'Two pieces of Food, or Food with Mead or [[good:spice|Spices]], become [[good:provisions|Provisions]], which take one slot. They hold {{draught.provisionsMeals}} pieces of Food, one Mead and one Spices. A soldier carries one Provisions at most; what does not fit takes ordinary slots.',
             'Each thing in the Provisions works and is used up by itself, just as it does when carried loose. A soldier replaces what ran out even with a full bag. The Provisions are gone only when nothing is left in them.',
             'A hungry soldier spares the Food in his bag when a [[good:candy|Cake]] lies no more than {{draught.cakeWalk}} hexes away: he goes to eat it and keeps the Food for the march. A tower garrison and a soldier with an enemy near eat from the bag.',

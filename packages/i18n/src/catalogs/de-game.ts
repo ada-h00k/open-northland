@@ -1954,13 +1954,9 @@ export const deGame = {
       supplies: 'Vorräte',
       suppliesTip:
         'Nahrung, Met, Tränke und Pergament. Eines jeder Art pro Mann, Nahrung bis zu zwei; wer einen kleinen Trank hat, holt keinen großen. Nahrung bekommen nur Soldaten. Zusammen mit Met und Gewürzen belegt sie in ihrem Gepäck als Proviant einen Platz.',
-      units: {
-        label: 'Stück pro Soldat',
-        tips: {
-          0: 'Soldaten bekommen keine Nahrung.',
-          1: 'Jeder Soldat trägt ein Stück Nahrung.',
-          2: 'Jeder Soldat trägt zwei Stück Nahrung. Beide passen als Proviant auf einen Platz.',
-        },
+      secondPiece: {
+        label: 'Ein zweites Stück',
+        tip: 'Jeder Soldat trägt zwei Stück Nahrung statt einem. Beide passen als Proviant auf einen Platz. Wirkt, solange Nahrung ausgegeben wird.',
       },
       charms: 'Amulette',
       charmsTip: 'Eines jeder Art pro Mann. Ein Amulett nutzt sich nie ab.',
@@ -2052,7 +2048,7 @@ export const deGame = {
         },
         giveFood: {
           label: 'Nahrung',
-          tip: 'Ein Soldat mit weniger Nahrung als hier gewählt holt sich welche aus dem Lager, bevor er Met holt. Zwei Stück Nahrung oder Nahrung mit Met oder Gewürzen sind Proviant und belegen einen Platz. Zivilisten und Arbeiter bekommen keine Nahrung.',
+          tip: 'Ein Soldat ohne Nahrung holt sich welche aus dem Lager, bevor er Met holt. Nahrung mit Met oder Gewürzen ist Proviant und belegt einen Platz. Zivilisten und Arbeiter bekommen keine Nahrung.',
         },
         giveMead: {
           label: 'Met',

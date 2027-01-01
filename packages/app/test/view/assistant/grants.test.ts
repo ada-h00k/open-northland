@@ -99,7 +99,7 @@ describe('giveSwitchMadeBy', () => {
 });
 
 describe('assistantGrantsSeam', () => {
-  it('reads and sets how many pieces of food a soldier is handed, none turning it off', () => {
+  it('reads and sets whether a soldier is handed a second piece of food', () => {
     const sent: Command[] = [];
     const seamOf = (pairs: readonly number[]) =>
       assistantGrantsSeam(
@@ -109,17 +109,16 @@ describe('assistantGrantsSeam', () => {
         tribeOf,
         (command) => sent.push(command),
       );
-    expect(seamOf([]).readUnits('giveFood')).toBe(1);
+    expect(seamOf([]).readPair('giveFood')).toBe(false);
     const seam = seamOf([FOOD]);
-    expect(seam.readUnits('giveFood')).toBe(2);
-    expect(seam.readUnits('giveMead')).toBe(1);
+    expect(seam.readPair('giveFood')).toBe(true);
+    expect(seam.readPair('giveMead')).toBe(false);
 
-    for (const units of [2, 1, 0]) expect(seam.setUnits('giveFood', units)).toBe(true);
+    for (const pair of [true, false]) expect(seam.setPair('giveFood', pair)).toBe(true);
     const grant = { kind: 'setAssistantGrant', player: 0, goodType: FOOD };
     expect(sent).toEqual([
       { ...grant, enabled: true, units: 2 },
       { ...grant, enabled: true, units: 1 },
-      { ...grant, enabled: false },
     ]);
   });
 

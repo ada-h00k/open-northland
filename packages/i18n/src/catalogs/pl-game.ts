@@ -1814,13 +1814,9 @@ export const plGame = {
       supplies: 'Zapasy',
       suppliesTip:
         'Żywność, miód pitny, mikstury i pergamin. Po jednej sztuce każdego rodzaju na osobę, żywności do dwóch; kto ma małą miksturę, nie idzie po dużą. Żywność dostają tylko żołnierze. Razem z miodem pitnym i przyprawami zajmuje w ich ekwipunku jedno miejsce jako prowiant.',
-      units: {
-        label: 'Ile sztuk na żołnierza',
-        tips: {
-          0: 'Żołnierze nie dostają żywności.',
-          1: 'Każdy żołnierz ma jedną sztukę żywności.',
-          2: 'Każdy żołnierz ma dwie sztuki żywności. Obie mieszczą się w jednym miejscu, w prowiancie.',
-        },
+      secondPiece: {
+        label: 'Druga sztuka',
+        tip: 'Każdy żołnierz nosi dwie sztuki żywności zamiast jednej. Obie mieszczą się w jednym miejscu, w prowiancie. Działa, gdy żywność jest rozdawana.',
       },
       charms: 'Amulety',
       charmsTip: 'Po jednym każdego rodzaju na osobę. Amulet się nie zużywa.',
@@ -1906,7 +1902,7 @@ export const plGame = {
         },
         giveFood: {
           label: 'Żywność',
-          tip: 'Żołnierz, który ma mniej żywności niż tu wybrano, idzie po nią do magazynu, zanim pójdzie po miód pitny. Dwie sztuki żywności albo żywność z miodem pitnym lub przyprawami to prowiant i zajmują jedno miejsce. Cywile i Pracownicy żywności nie dostają.',
+          tip: 'Żołnierz bez żywności idzie po nią do magazynu, zanim pójdzie po miód pitny. Żywność z miodem pitnym lub przyprawami to prowiant i zajmuje jedno miejsce. Cywile i Pracownicy żywności nie dostają.',
         },
         giveMead: {
           label: 'Miód Pitny',

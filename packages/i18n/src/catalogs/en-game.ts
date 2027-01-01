@@ -1834,13 +1834,9 @@ export const enGame = {
       supplies: 'Supplies',
       suppliesTip:
         'Food, mead, potions and parchments. One of each kind per man, up to two of food; a man with a small potion is not sent for the big one. Only soldiers get food. Together with mead and spices it takes one slot in their bag, as provisions.',
-      units: {
-        label: 'Pieces per soldier',
-        tips: {
-          0: 'Soldiers get no food.',
-          1: 'Every soldier carries one piece of food.',
-          2: 'Every soldier carries two pieces of food. Both fit in one slot, as provisions.',
-        },
+      secondPiece: {
+        label: 'A second piece',
+        tip: 'Every soldier carries two pieces of food instead of one. Both fit in one slot, as provisions. Works while food is handed out.',
       },
       charms: 'Amulets',
       charmsTip: 'One of each kind per man. An amulet is never used up.',
@@ -1923,7 +1919,7 @@ export const enGame = {
         giveWoodenTools: { label: 'Wooden tools', tip: 'Anyone working in a profession gets wooden tools.' },
         giveFood: {
           label: 'Food',
-          tip: 'A soldier with less food than chosen here fetches some from the store before he fetches mead. Two pieces of food, or food with mead or spices, are provisions and take one slot. Civilians and Workers never get food.',
+          tip: 'A soldier without food fetches some from the store before he fetches mead. Food with mead or spices is provisions and takes one slot. Civilians and Workers never get food.',
         },
         giveMead: { label: 'Mead', tip: 'Every adult man without mead fetches some from the store.' },
         giveBeer: {

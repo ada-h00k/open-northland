@@ -1,4 +1,4 @@
-import type { PlayerCommand } from '@open-northland/sim';
+import { components, type PlayerCommand } from '@open-northland/sim';
 import { assistantShortagesOf, heldWeaponsOf } from '@open-northland/world/game/assistant-shortages';
 import { seatHomeTribeOf } from '@open-northland/world/game/snapshot/index';
 import type { SessionHost } from '@open-northland/world/session/index';
@@ -56,7 +56,7 @@ export function createSeatAssistant(
         viewer.seat(),
         (id) => draughts.read(id).off,
         experienceLimit.read(),
-        switches.readUnits,
+        (id) => (switches.readPair(id) ? components.PAIR_GRANT_UNITS : 1),
       ),
     () => viewer.version(),
   );

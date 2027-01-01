@@ -166,27 +166,19 @@ export function assistantGrantsSeam(
       for (const goodType of goods) enqueue({ kind: 'setAssistantGrant', player: seat, goodType, enabled });
       return true;
     },
-    readUnits: (id) => {
+    readPair: (id) => {
       const seat = player();
       const pairs = seat === null ? [] : host.assistantPairGrants(seat);
-      return grantGoods.get(id)?.every((goodType) => pairs.includes(goodType)) === true
-        ? components.PAIR_GRANT_UNITS
-        : 1;
+      return grantGoods.get(id)?.every((goodType) => pairs.includes(goodType)) === true;
     },
-    setUnits: (id, units) => {
+    setPair: (id, pair) => {
       const seat = player();
       if (!writable() || seat === null) return false;
       const goods = grantGoods.get(id);
       if (goods === undefined) return false;
-      const enabled = units > 0;
+      const units = pair ? components.PAIR_GRANT_UNITS : 1;
       for (const goodType of goods) {
-        enqueue({
-          kind: 'setAssistantGrant',
-          player: seat,
-          goodType,
-          enabled,
-          ...(enabled ? { units } : {}),
-        });
+        enqueue({ kind: 'setAssistantGrant', player: seat, goodType, enabled: true, units });
       }
       return true;
     },
