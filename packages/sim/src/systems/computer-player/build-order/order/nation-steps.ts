@@ -31,9 +31,12 @@ export interface NationPlay {
   readonly swaps?: ReadonlyMap<BuildOrderEntry, readonly BuildOrderEntry[]>;
   /** Lines only this nation plays, behind the order's own in the priority. */
   readonly lines?: readonly BuildLine[];
-  /** The line of its storm house, played by a seat that may raise one (`../../storm-house.ts`), behind every
-   *  other in the priority. */
-  readonly stormLine?: BuildLine;
+  /** What a seat that may raise its storm house (`../../storm-house.ts`) plays on top: the house's line, behind
+   *  every other in the priority, and further swaps of default steps. */
+  readonly storm?: {
+    readonly line: BuildLine;
+    readonly swaps: ReadonlyMap<BuildOrderEntry, readonly BuildOrderEntry[]>;
+  };
   /** Lines moved right ahead of another in the priority, `onSide` only on a seat holding that side. */
   readonly raises?: readonly {
     readonly line: BuildLineId;
@@ -109,7 +112,7 @@ const PYRAMID_FROM: StepHold = {
 /** A second upper mason hut for the pyramid's stone blocks, in the materials line, so the pyramid never waits
  *  behind it: observed on multiplayer_008_militar, one hut's two masons took half an hour over the blocks
  *  with a hundred stone in store. */
-export const PYRAMID_MASON_HUT: BuildOrderEntry = {
+const PYRAMID_MASON_HUT: BuildOrderEntry = {
   kind: 'place',
   building: 'work_mason_hut_01',
   count: 2,
@@ -284,11 +287,13 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
   },
   // Poison and balm, and the sandstorm that gives them time to work.
   egypt: {
-    stormLine: PYRAMID_LINE,
+    storm: {
+      line: PYRAMID_LINE,
+      swaps: new Map([[UPPER_MASON_HUT, [UPPER_MASON_HUT, PYRAMID_MASON_HUT]]]),
+    },
     lines: [{ id: 'ownHouse', steps: ownHouse('work_druid_02') }],
     raises: [HEALING_AHEAD_OF_COINS],
     swaps: new Map([
-      [UPPER_MASON_HUT, [UPPER_MASON_HUT, PYRAMID_MASON_HUT]],
       [TEMPLE, [EGYPTIAN_SECOND_DRUID_HUT, TEMPLE]],
       [FOURTH_DRUID_HUTS, [EGYPTIAN_FOURTH_DRUID_HUTS]],
     ]),

@@ -42,13 +42,7 @@ import {
   sitePace,
 } from './limits.js';
 import { CATAPULT_JOINERY } from './military-line.js';
-import {
-  BYZANTINE_CATAPULT_JOINERY,
-  NATION_PLAY,
-  type NationPlay,
-  PYRAMID_MASON_HUT,
-  seatNationId,
-} from './nation-steps.js';
+import { BYZANTINE_CATAPULT_JOINERY, NATION_PLAY, type NationPlay, seatNationId } from './nation-steps.js';
 
 /** What an economic archetype changes about the build order and its placements (authored). */
 export interface ArchetypeTuning {
@@ -391,15 +385,14 @@ export function shapeBuildOrder(order: BuildOrder, shape: OrderShape): BuildOrde
   const tuning = ARCHETYPE_TUNING[shape.archetype];
   const play = shape.nation === undefined ? undefined : NATION_PLAY[shape.nation];
   const fromHerd = dressesFromHerd(shape.sides, play);
-  const dropsOfSides = sideDrops(shape.sides, fromHerd);
-  const drops: SideDrop =
-    shape.stormHouse === true ? dropsOfSides : (entry) => entry === PYRAMID_MASON_HUT || dropsOfSides(entry);
+  const drops = sideDrops(shape.sides, fromHerd);
   const caps = copyCapsOf(tuning, shape.sides);
   const tightGround = shape.sides.some((side) => SIDE_RULES[side].tightGround === true);
-  const ownLines = play?.lines ?? [];
-  const stormLine = shape.stormHouse === true ? play?.stormLine : undefined;
-  const played = [...order.lines, ...ownLines, ...(stormLine === undefined ? [] : [stormLine])];
-  const lines = played.map((line) => shapeLine(line, tuning, play, drops, caps, tightGround));
+  const storm = shape.stormHouse === true ? play?.storm : undefined;
+  const swapped = (entry: BuildOrderEntry): readonly BuildOrderEntry[] =>
+    storm?.swaps.get(entry) ?? play?.swaps?.get(entry) ?? [entry];
+  const played = [...order.lines, ...(play?.lines ?? []), ...(storm === undefined ? [] : [storm.line])];
+  const lines = played.map((line) => shapeLine(line, tuning, swapped, drops, caps, tightGround));
   // An archetype on the default priority keeps the order's own; one with an authored priority plays it.
   let priority = tuning.priority === STANDARD_PRIORITY ? order.priority : tuning.priority;
   if (fromHerd) priority = raised(priority, ['clothing'], 'brewery');
@@ -454,13 +447,13 @@ function copyCapsOf(tuning: ArchetypeTuning, sides: readonly EconomicSide[]): Co
 function shapeLine(
   line: BuildLine,
   tuning: ArchetypeTuning,
-  play: NationPlay | undefined,
+  swapped: (entry: BuildOrderEntry) => readonly BuildOrderEntry[],
   dropped: SideDrop,
   caps: CopyCaps,
   tightGround: boolean,
 ): BuildLine {
   let steps = line.steps
-    .flatMap((entry) => play?.swaps?.get(entry) ?? [entry])
+    .flatMap(swapped)
     .filter((entry) => !tuning.drops.includes(entry) && !dropped(entry))
     .flatMap((entry) => copiesOf(entry, caps))
     .map((entry) => (tightGround ? onTightGround(entry) : entry));
