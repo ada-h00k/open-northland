@@ -368,7 +368,8 @@ export function shortOfExperienceLimit(
 }
 
 /** The men of `seat` past the experience limit who would otherwise lack the raise of `pool`, handed out `units`
- *  a man, by group. A walk over the seat's people, as every work moves their experience; read it once per snapshot. */
+ *  a man, by group. A walk over the seat's people, as every work moves their experience; read it once per
+ *  snapshot. */
 function pastLimit(
   snapshot: WorldSnapshot,
   content: ContentSet,
