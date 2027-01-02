@@ -36,12 +36,8 @@ type ArticleBlockBody =
   | { readonly faq: readonly (readonly [question: string, answer: string])[] }
   | { readonly figure: ArticleFigure };
 
-/** `tribes` keeps a block to a reader who picked one of these nations, by tribe id (`byzantine`); `when`
- *  names a fact: the block shows only where the game can read it, as a nation's bonus. */
-export type ArticleBlock = ArticleBlockBody & {
-  readonly tribes?: readonly string[];
-  readonly when?: string;
-};
+/** `when` names a fact: the block shows only where the game can read it, as a nation's bonus. */
+export type ArticleBlock = ArticleBlockBody & { readonly when?: string };
 
 export interface Article {
   readonly id: string;

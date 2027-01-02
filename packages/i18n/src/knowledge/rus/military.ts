@@ -864,7 +864,6 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          tribes: ['byzantine'],
           p: 'Византийцы вместо неё строят [[building:catapult_byzantine|Византийскую катапульту]]. Она стоит на {{catapultByzantine.greekFire}} ед. [[good:greek_fire|Греческого огня]] больше, ездит на {{catapultByzantine.fasterPct}}% быстрее, её камень наносит на {{catapultByzantine.strongerPct}}% больше урона, и стреляет она так же часто, но горящими камнями: там, где упал камень, {{groundFire.seconds}} с горит огонь. Кто в нём стоит, в том числе свои, теряет до {{groundFire.perSecond}} здоровья в секунду, а в доспехах меньше.',
         },
         {

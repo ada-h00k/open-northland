@@ -1045,11 +1045,9 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
-          tribes: ['byzantine'],
           h: 'Fuoco greco',
         },
         {
-          tribes: ['byzantine'],
           p: "Il [[good:greek_fire|Fuoco greco]] occupa uno spazio nella borsa come le pozioni e gli amuleti. Lo producono solo i Bizantini, nella [[building:work_druid_01|Capanna dell'alchimista 2]], con [[good:mushroom|fungo]], [[good:crockery|vasellame]] e [[good:wood|legno]]. Un arciere che lo porta scocca frecce infuocate, e ogni freccia consuma uno dei suoi {{greekFire.uses}} tiri, a meno che il bersaglio sia morto prima che partisse. Una freccia infuocata infligge il {{greekFire.bodyPct}}% di danni in più alle persone e il {{greekFire.structurePct}}% in più a edifici e veicoli. La [[building:catapult_byzantine|Catapulta bizantina]], che i Bizantini costruiscono al posto della catapulta, costa {{catapultByzantine.greekFire}} Fuoco greco in più, tira pietre infuocate e si muove più veloce.",
         },
         {

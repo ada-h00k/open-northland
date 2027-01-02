@@ -860,7 +860,6 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          tribes: ['byzantine'],
           p: 'Byzantines build the [[building:catapult_byzantine|Byzantine Catapult]] instead. It costs {{catapultByzantine.greekFire}} [[good:greek_fire|Greek Fire]] more, drives {{catapultByzantine.fasterPct}}% faster, its stone deals {{catapultByzantine.strongerPct}}% more damage and it shoots as often, but with burning stones: where a stone lands, a fire burns for {{groundFire.seconds}} s. Whoever stands in it, your own people too, loses up to {{groundFire.perSecond}} health a second, less in armour.',
         },
         {

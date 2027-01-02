@@ -1036,11 +1036,9 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
-          tribes: ['byzantine'],
           h: 'Griechisches Feuer',
         },
         {
-          tribes: ['byzantine'],
           p: '[[good:greek_fire|Griechisches Feuer]] belegt einen Platz im Rucksack wie Tränke und Amulette. Nur Byzantiner stellen es her, in der [[building:work_druid_01|Alchemistenhütte 2]], aus [[good:mushroom|Pilz]], [[good:crockery|Geschirr]] und [[good:wood|Holz]]. Ein Bogenschütze, der es trägt, schießt brennende Pfeile, und jeder Pfeil verbraucht einen seiner {{greekFire.uses}} Schüsse, außer das Ziel starb, bevor er losflog. Ein brennender Pfeil richtet an Menschen {{greekFire.bodyPct}}% mehr Schaden an, an Gebäuden und Fahrzeugen {{greekFire.structurePct}}% mehr. Das [[building:catapult_byzantine|Byzantinische Katapult]], das Byzantiner statt des Katapults bauen, kostet {{catapultByzantine.greekFire}} Griechisches Feuer mehr, schießt brennende Steine und fährt schneller.',
         },
         {

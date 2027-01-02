@@ -875,7 +875,6 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          tribes: ['byzantine'],
           p: 'I Bizantini costruiscono invece la [[building:catapult_byzantine|Catapulta bizantina]]. Costa {{catapultByzantine.greekFire}} [[good:greek_fire|Fuoco greco]] in più, si muove il {{catapultByzantine.fasterPct}}% più veloce, la sua pietra fa il {{catapultByzantine.strongerPct}}% di danno in più e tira con la stessa cadenza, ma pietre infuocate: dove cade una pietra arde per {{groundFire.seconds}} s un fuoco. Chi ci sta dentro, anche la tua gente, perde fino a {{groundFire.perSecond}} di salute al secondo, meno se ha un’armatura.',
         },
         {

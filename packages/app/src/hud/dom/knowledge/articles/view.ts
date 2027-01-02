@@ -72,7 +72,7 @@ function articleBody(article: Article, scope: ArticleScope): HTMLElement {
     body.append(lead);
   }
   for (const block of article.blocks) {
-    if (!blockShown(block, scope.context.base, scope.context.tribe())) continue;
+    if (!blockShown(block, scope.context.base)) continue;
     if ('data' in block && block.data === 'matrix') body.append(createCalculator(scope.context));
     body.append(renderBlock(block, scope));
   }

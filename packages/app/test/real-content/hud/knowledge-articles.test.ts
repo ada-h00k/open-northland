@@ -42,15 +42,6 @@ describe.runIf(hasRealIr())('the Mechaniki tab over the decoded content', () => 
     expect([...new Set(dead)]).toEqual([]);
   });
 
-  it('keeps a block only to nations the content plays', async () => {
-    const { merge } = await loadContentUnderTest();
-    const playable = new Set(
-      merge.content.tribes.filter((tribe) => tribe.kind === 'civilization').map((tribe) => tribe.id),
-    );
-    const named = articles.flatMap((article) => article.blocks.flatMap((block) => block.tribes ?? []));
-    expect(named.filter((slug) => !playable.has(slug))).toEqual([]);
-  });
-
   it('answers a fight for every tribe', async () => {
     const { merge } = await loadContentUnderTest();
     const base = createKnowledgeBase(merge.content);

@@ -277,7 +277,7 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
           goodId: target.entry.kind === 'good' ? target.entry.id : null,
         },
       })),
-      ...articleHits(articleGroups(), (block) => blockShown(block, deps.base, tribe)),
+      ...articleHits(articleGroups(), (block) => blockShown(block, deps.base)),
     ];
   };
 
