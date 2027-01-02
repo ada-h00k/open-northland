@@ -20,6 +20,7 @@ import type { SystemContext } from '../../../context.js';
 import { type FarmingSpec, farmWorkGood } from '../../../economy/fields.js';
 import { liveHaulFlag } from '../../../economy/work-flag.js';
 import { dynamicBlockOverlay, routeRegions } from '../../../footprint/index.js';
+import { groundOutsideZone } from '../../../forbidden-zone/index.js';
 import { workplaceStaffable } from '../../../progression/index.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { closer, manhattan } from '../../../spatial/metric.js';
@@ -119,6 +120,7 @@ export function planFarmer(plan: PlannerContext, claims: FarmClaims, idle?: Idle
   // nearest unclaimed ripe field by (distance, cell), and the least-grown thirsty field, nearest among
   // equals. Approximation: the can serving the laggards is what keeps a ring-watered plot ripening a few
   // fields at a time instead of as one cohort.
+  const open = groundOutsideZone(world, ctx.content, terrain, e, here);
   let fields = 0;
   let ripe: Entity | null = null;
   let ripeCell = 0 as NodeId;
@@ -146,11 +148,15 @@ export function planFarmer(plan: PlannerContext, claims: FarmClaims, idle?: Idle
     if (manhattan(terrain, anchor, terrain.nodeAtClamped(cn.hx, cn.hy)) > spec.farming.fieldRadius) continue;
     // The farm's own field counts before the reachability gate: the plot cap is a fact about the plot, not
     // about whether this farmer can reach a field of it, and the reclaim sweep frees the slot of a sealed
-    // one. Nothing frees an unowned field's, so that one counts only within reach.
+    // one. Nothing frees an unowned field's, so that one counts only within reach. Nor does a field behind the
+    // player's forbidden zone count, so that the farm sows outside it.
     let cell: NodeId | undefined;
     if (!owned) {
       cell = interactionCell(world, ctx, terrain, c, here);
       if (unreachableWorkCell(gates, here, cell)) continue;
+    } else if (open !== null) {
+      cell = interactionCell(world, ctx, terrain, c, here);
+      if (!open(cell)) continue;
     }
     fields++;
     if (claims.targets.has(c)) continue;

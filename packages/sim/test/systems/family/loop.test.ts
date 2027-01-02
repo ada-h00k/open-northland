@@ -85,6 +85,7 @@ import {
   WOMAN_FIELDS,
 } from '../../fixtures/settler.js';
 import { grassNodeMap as grassMap, waterColumnMap } from '../../fixtures/terrain.js';
+import { inZone, NODES_PER_TILE, paint } from '../forbidden-zone/support.js';
 
 /**
  * GAME-LEVEL (e2e) - the marriage → household → child loop under the real `Simulation.step()`
@@ -113,6 +114,8 @@ const CHILD_FOOD = 1;
 const TOWN_CHILD_FOOD = 2;
 const TOWN_PEOPLE = 40;
 const LARDER_SLOT = 5;
+/** Where {@link familySim} puts its home. */
+const HOME_AT = { hx: 10, hy: 0 } as const;
 /** The jobs the civilian's stage and sex fold into, as the pack numbers them. */
 const BABY_FEMALE = 1;
 const WOMAN = 5;
@@ -265,7 +268,12 @@ function familySim(
   home: () => Entity;
 } {
   const sim = new Simulation({ seed, content, map });
-  sim.enqueueSetup({ kind: 'placeBuilding', ...placing(sim.content, HOME, VIKING), x: 10, y: 0 });
+  sim.enqueueSetup({
+    kind: 'placeBuilding',
+    ...placing(sim.content, HOME, VIKING),
+    x: HOME_AT.hx,
+    y: HOME_AT.hy,
+  });
   sim.enqueueSetup({
     kind: 'spawnSettler',
     jobType: CIVILIST,
@@ -405,6 +413,9 @@ function orderedCoupleAmong(others: number): ReturnType<typeof familySim> {
   family.sim.step();
   return family;
 }
+
+/** Time for a walk of a few tiles out of a forbidden zone. */
+const WALK_OUT_TICKS = 100;
 
 /** A small population limit a host may pick. */
 const SMALL_POPULATION_LIMIT = 5;
@@ -1064,6 +1075,40 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     runUntil(sim, () => sim.world.get(woman(), Marriage).child !== null, 4000, 'child once the way opened');
   });
 
+  it('moves a couple into a home the forbidden zone closes without calling either lost', () => {
+    const { sim, woman, man, home } = familySim(3, familyContent(), grassMap(60, 40));
+    wed(sim, woman(), man());
+    paint(sim, [[HOME_AT.hx / NODES_PER_TILE, HOME_AT.hy / NODES_PER_TILE]], { radius: 2 });
+    sim.enqueue(playerCommand(PLAYER, { kind: 'assignHouse', entity: woman(), house: home() }));
+    let lost = 0;
+    for (let t = 0; t < WALK_OUT_TICKS; t++) {
+      sim.step();
+      lost += sim.events.current().filter((e) => e.kind === 'settlerLost').length;
+    }
+    expect([woman(), man()].map((e) => sim.world.tryGet(e, Residence)?.home)).toEqual([home(), home()]);
+    expect(lost).toBe(0);
+  });
+
+  it('has the couple leave a home the forbidden zone closes, and the order wait until it is open', () => {
+    const { sim, woman, man, home } = familySim(3, familyContent(), grassMap(60, 40));
+    sim.enqueueSetup({ kind: 'setNeedsEnabled', enabled: false });
+    sim.world.mut(home(), Stockpile).amounts.set(FOOD, CHILD_FOOD);
+    orderChildOf(sim, woman(), man(), home());
+    sim.step();
+    const zone = [[HOME_AT.hx / NODES_PER_TILE, HOME_AT.hy / NODES_PER_TILE]] as const;
+    paint(sim, zone, { radius: 5 });
+    const couple = [woman(), man()];
+    expect(couple.every((e) => inZone(sim, e))).toBe(true);
+    for (let t = 0; t < 600; t++) {
+      sim.step();
+      expect(sim.world.get(woman(), ChildOrder).blocked).toBe('homeUnreachable');
+      if (t >= WALK_OUT_TICKS) expect(couple.filter((e) => inZone(sim, e))).toEqual([]);
+    }
+
+    paint(sim, zone, { radius: 5, closed: false });
+    runUntil(sim, () => sim.world.get(woman(), Marriage).child !== null, 4000, 'child once the home is open');
+  });
+
   it('tells the player once of a home behind a wall too long to prove closed, however often he tries', () => {
     // Both sides of the wall outgrow ROUTE_REGION_POCKET_CAP, so only a failed walk shows it is closed.
     const { sim, woman, man, home } = familySim(3, familyContent(), grassMap(80, 48));
@@ -1251,6 +1296,31 @@ describe('e2e: marriage → household → child (full step schedule)', () => {
     expect(westmost).toBeGreaterThanOrEqual(hxAtMatch - 1);
     // Re-aimed once: the walk beside him then goes on unchanged to the kiss.
     expect(approachGoals.size).toBe(1);
+    expect(sim.world.get(woman, Marriage).spouse).toBe(man);
+  });
+
+  it("marries a pair whose partner stands right behind the player's forbidden zone", () => {
+    const sim = new Simulation({ seed: 3, content: familyContent(), map: grassMap(60, 30) });
+    sim.enqueueSetup({
+      kind: 'spawnSettler',
+      jobType: CIVILIST,
+      female: true,
+      x: 20,
+      y: 12,
+      tribe: VIKING,
+      owner: PLAYER,
+    });
+    sim.enqueueSetup({ kind: 'spawnSettler', jobType: CIVILIST, x: 40, y: 12, tribe: VIKING, owner: PLAYER });
+    sim.step();
+    const [woman, man] = [...sim.world.query(Settler)].sort((a, b) => a - b);
+    if (woman === undefined || man === undefined) throw new Error('setup: settlers missing');
+    // It ends on the nearest place beside him, a node short of his own.
+    const zoneAt = { hx: 36, hy: 12 };
+    paint(sim, [[zoneAt.hx / NODES_PER_TILE, zoneAt.hy / NODES_PER_TILE]], { radius: 1.5 });
+    expect(inZone(sim, man)).toBe(false);
+    sim.enqueueSetup({ kind: 'marry', entity: woman });
+    const events = runUntil(sim, () => sim.world.has(woman, Marriage), 600, 'wedding');
+    expect(events.some((e) => e.kind === 'settlerLost')).toBe(false);
     expect(sim.world.get(woman, Marriage).spouse).toBe(man);
   });
 

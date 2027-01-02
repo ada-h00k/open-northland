@@ -457,7 +457,7 @@ export function chainRecruitArmor(
   }
   const limit = outsideZone(
     goodsSearchLimitAt(world, ctx.content, terrain, owner, terrain.xOf(here), terrain.yOf(here)),
-    assistantZone(world, terrain, e),
+    assistantZone(world, ctx.content, terrain, e),
     here,
   );
   const pick = pickReachableArmor(
@@ -638,7 +638,7 @@ function fetchRouteFor(search: ArmingSearch, e: Entity, owner: number): FetchRou
     rank: rankFromSpot(navigationLimitFor(world, ctx.content, terrain, e), here),
     limit: outsideZone(
       goodsSearchLimitAt(world, ctx.content, terrain, owner, n.hx, n.hy),
-      assistantZone(world, terrain, e),
+      assistantZone(world, ctx.content, terrain, e),
       here,
     ),
     veto: unreachableGoalVeto(world, ctx, e),

@@ -19,6 +19,7 @@ import { ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
 import { mayPractiseAt, startPractice } from '../orders/education.js';
 import { holdsCurrentOrder } from '../orders/queue.js';
+import { assistantMaySend } from '../orders/training.js';
 import { unclaimedSeats } from '../orders/training-seats.js';
 import { isPracticeHouseType, tribePractisesAt } from '../progression/practice.js';
 import { settlerTradePercent } from '../progression/raise-limit.js';
@@ -110,7 +111,7 @@ function dispatchPracticeOf(world: World, ctx: SystemContext, player: number): v
       const next = { worker: e, house, idle, percent, distance };
       // People come in ascending id, so a tie keeps the earlier pick.
       if (pick !== null && !goesBefore(next, pick)) continue;
-      if (mayPractiseAt(world, ctx, e, house)) pick = next;
+      if (mayPractiseAt(world, ctx, e, house) && assistantMaySend(world, ctx, e, house)) pick = next;
     }
   }
   if (pick !== null) startPractice(world, ctx, pick.worker, pick.house);

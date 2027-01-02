@@ -89,6 +89,9 @@ const FORGE_UPGRADE = 26;
 const BREWHOUSE = 10;
 /** The fixture's soldier trade (`soldier_unarmed`) - what `isFighterJob` reads off the job slug. */
 const FIGHTER_JOB = 31;
+/** The fixture's trades signposts do not confine. */
+const HUNTER = 15;
+const SCOUT = 27;
 /** The fixture's hero trade; heroes keep the arms authored with their class and change only their bag. */
 const HERO_JOB = 45;
 
@@ -877,6 +880,40 @@ describe('unequipGood - take off at the stow store, walk back', () => {
     );
     expect(heaps).toHaveLength(1); // dropped at its feet as a loose heap
   });
+
+  it.each([
+    ['scout', SCOUT],
+    ['hunter', HUNTER],
+  ])(
+    "sets a %s's good down where he stands when its only store is far off, with a zone painted elsewhere",
+    (_trade, job) => {
+      const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(64, 6) });
+      setNeedsEnabled(sim.world, false);
+      sim.enqueueSetup({ kind: 'setSignpostNavigation', enabled: true });
+      const settler = ownedSettler(sim, 4, 3);
+      setSettlerJob(sim.world, settler, job);
+      wear(sim, settler, { boots: SHOES });
+      armouryAt(sim, 58, 3);
+      const { x, y } = sim.world.get(settler, Position);
+      sim.enqueueSetup({
+        kind: 'paintForbiddenZone',
+        player: HUMAN_PLAYER,
+        stamps: [{ x: 64, y: 0 }],
+        radius: 2,
+        shape: 'circle',
+        closed: true,
+      });
+      sim.step();
+
+      sim.enqueueSetup({ kind: 'unequipGood', entity: settler, group: 'boots', slot: 0 });
+      for (let t = 0; t < 100; t++) {
+        sim.step();
+        expect(sim.world.get(settler, Position)).toEqual({ x, y });
+      }
+      expect(sim.world.get(settler, Equipment).boots).toBeNull();
+      expect(groundUnits(sim, SHOES)).toBe(1);
+    },
+  );
 });
 
 describe('order validation (recoverable no-ops)', () => {

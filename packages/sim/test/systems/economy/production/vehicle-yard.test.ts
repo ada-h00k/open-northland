@@ -48,6 +48,7 @@ import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
 import { SHIP_DOOR, SHIP_HULL, SHIP_WORK_AREA } from '../../../fixtures/ship-yard.js';
 import { grassCellMap, waterColumnMap } from '../../../fixtures/terrain.js';
+import { paint } from '../../forbidden-zone/support.js';
 
 /**
  * The VEHICLE YARD drive (docs/formats/VEHICLES.md "Construction"): a workshop operator whose rotation
@@ -71,6 +72,8 @@ const SHIP_GOOD = 51;
 const HANDCART_YARD = 50;
 const SHIP_YARD = 51;
 const WAINWRIGHT = 52;
+/** More planks than the one batch a wainwright may have under way. */
+const FURTHER_PLANKS = 3;
 /** The planks its shelf holds. */
 const WAINWRIGHT_SHELF = 20;
 const HEADQUARTERS = 1;
@@ -891,6 +894,24 @@ describe('building the vehicle', () => {
     s.step();
     expect(vehiclesOf(s, HANDCART)).toHaveLength(1);
     expect(s.papers(P0)).toEqual([open]);
+  });
+
+  it("goes on making its planks while the player's forbidden zone closes the yard it builds the cart in", () => {
+    const s = sim(grassCellMap(2 * MAP_CELLS, MAP_CELLS));
+    const { shop, worker } = yardWorld(s, [PLANK, HANDCART_GOOD]);
+    const yard = { x: 12 + 7, y: 12 }; // off the workshop, inside the yard rings
+    siteAt(s, HANDCART_YARD, yard.x, yard.y);
+    s.world.mut(shop, Stockpile).amounts.set(WOOD, 1 + FURTHER_PLANKS);
+    s.world.mut(worker, SettlerProgress).experience.set(WOOD_TRACK, PLANK_GATE_RAW_XP); // planks are earned
+    s.enqueueSetup({ kind: 'spawnSettler', jobType: WOODCUTTER, x: 4, y: 4, tribe: VIKING, owner: P0 }); // and unlocked
+    for (let i = 0; i < BUILD_BUDGET_TICKS && !s.world.has(worker, SiteAssignment); i++) s.step();
+    expect(s.world.has(worker, SiteAssignment)).toBe(true);
+    paint(s, [[yard.x, yard.y]], { radius: 2 });
+    const planks = (): number => s.world.get(shop, Stockpile).amounts.get(PLANK) ?? 0;
+    const before = planks();
+    for (let i = 0; i < BUILD_BUDGET_TICKS && planks() < before + FURTHER_PLANKS; i++) s.step();
+    expect(planks()).toBe(before + FURTHER_PLANKS);
+    expect(vehiclesOf(s, HANDCART)).toEqual([]);
   });
 
   it('alternates: the cart turn follows a plank start and the rotation moves past it once built', () => {

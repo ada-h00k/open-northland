@@ -1,4 +1,4 @@
-export { ClusterRegions } from './cluster-regions.js';
+export { ClusterRegions, type FlipStampedBlocks } from './cluster-regions.js';
 export {
   type CorridorEntry,
   corridorBoxGap,
@@ -18,6 +18,7 @@ export {
 } from './find-path.js';
 export { GoalSweep } from './goal-sweep.js';
 export { nodeMarksOf } from './node-marks.js';
+export { type Ground, RegionGrounds } from './region-grounds.js';
 export { SealedPockets } from './sealed-pockets.js';
 export {
   columnStepMiddles,

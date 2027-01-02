@@ -112,11 +112,14 @@ export class CorridorRoutes {
   /** The clusters the running search has open, and the search that last opened each cluster. */
   private readonly opened: number[] = [];
   private readonly openedBy: Int32Array;
+  /** The regions the running search reads. */
+  private searched: ClusterRegions;
 
   constructor(
     private readonly terrain: TerrainGraph,
     readonly regions: ClusterRegions,
   ) {
+    this.searched = regions;
     const ids = regions.clusterCount * REGIONS_PER_CLUSTER;
     this.g = new Float64Array(ids);
     this.parent = new Int32Array(ids);
@@ -140,15 +143,17 @@ export class CorridorRoutes {
    * chain of regions joins the two, which no walk under the mask does either. Null is no verdict: an
    * endpoint outside every region (a blocked start stepping off, a blocked goal), bodies closing the
    * corridor, or a cluster too fragmented to label; the caller searches the whole map. `stats` is charged
-   * the regions and the nodes settled.
+   * the regions and the nodes settled. `regions` are those of another mask over the same terrain to search
+   * instead.
    */
   find(
     start: NodeId,
     goal: NodeId,
     stats: SearchStats,
     bodies?: CorridorBodies,
+    regions: ClusterRegions = this.regions,
   ): NodeId[] | 'unreachable' | null {
-    const { regions } = this;
+    this.searched = regions;
     regions.refresh();
     const from = regions.regionOf(start);
     const to = regions.regionOf(goal);
@@ -181,7 +186,7 @@ export class CorridorRoutes {
    * ways.
    */
   private goalSideReaches(to: number, from: number, stats: SearchStats): boolean {
-    const { regions, seen, heapRegion } = this;
+    const { searched: regions, seen, heapRegion } = this;
     this.nextQuery();
     const query = this.query;
     heapRegion.length = 0;
@@ -225,7 +230,7 @@ export class CorridorRoutes {
     stats: SearchStats,
     maxSettled: number,
   ): boolean | undefined {
-    const { regions, g, parent, seen, closed, heapF, heapRegion, terrain } = this;
+    const { searched: regions, g, parent, seen, closed, heapF, heapRegion, terrain } = this;
     this.nextQuery();
     const query = this.query;
     const goalY = terrain.yOf(goal);
@@ -273,10 +278,9 @@ export class CorridorRoutes {
 
   /** Open the clusters within the margin of the region route ending at `to`. */
   private openCorridor(to: number): void {
-    const { regions, parent, opened, openedBy, query } = this;
-    const lanes = regions.mask.blockLanes();
-    if (lanes.extra !== undefined || lanes.players !== undefined) {
-      throw new Error('the corridor reads a mask whose blocks are all in its byte lane');
+    const { searched: regions, parent, opened, openedBy, query } = this;
+    if (regions.mask.blockLanes().players !== undefined) {
+      throw new Error('the corridor reads a mask whose blocks are all in its byte lanes');
     }
     const bytes = this.blocks.bytes;
     for (let region = to; region !== NO_PARENT; region = parent[region] ?? NO_PARENT) {
@@ -291,7 +295,7 @@ export class CorridorRoutes {
           if (openedBy[near] === query) continue;
           openedBy[near] = query;
           opened.push(near);
-          regions.copyCluster(lanes.bytes, bytes, near);
+          regions.copyBlocks(bytes, near);
         }
       }
     }
@@ -301,7 +305,7 @@ export class CorridorRoutes {
     const bytes = this.blocks.bytes;
     for (let i = 0; i < this.opened.length; i++) {
       const cluster = this.opened[i] as number;
-      this.regions.fillCluster(bytes, cluster, OUTSIDE);
+      this.searched.fillCluster(bytes, cluster, OUTSIDE);
     }
     this.opened.length = 0;
   }

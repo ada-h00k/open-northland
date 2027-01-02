@@ -28,6 +28,7 @@ import { type IdleStands, standsStillForMachine } from '../../planner/idle-repla
 import type { PlannerSpacing } from '../../planner/spacing.js';
 import { interactionCell } from '../../targets/index.js';
 import { UNREACHABLE_GOAL_MEMO_TICKS } from '../../unreachable-goals.js';
+import { zoneKeepsFrom } from '../cut-off.js';
 import { fetchNeededMaterial } from './site-supply.js';
 
 /** The yard bookkeeping a worker at `workplace` settles on every plan, before anything it works on: lapsed
@@ -141,7 +142,7 @@ function releaseFinishedSite(
 /**
  * The site the worker builds `houseType` on: the one it already crews, else the nearest unfinished one of
  * the owner's within the yard rings, else a fresh one opened at their first admissible point.
- * Null when none can be had, which skips the turn.
+ * Null when none can be had, or the forbidden zone closes the one he crews, which skips the turn.
  */
 function siteFor(plan: PlannerContext, workplace: Entity, houseType: number): Entity | null {
   const { world, ctx, terrain, entity: e, here, targets } = plan;
@@ -152,7 +153,8 @@ function siteFor(plan: PlannerContext, workplace: Entity, houseType: number): En
     world.has(assigned.site, UnderConstruction) &&
     world.tryGet(assigned.site, Building)?.buildingType === houseType
   ) {
-    return assigned.site;
+    const point = vehicleSiteWorkPoint(world, ctx, terrain, assigned.site, terrain.componentOf(here));
+    return point !== null && zoneKeepsFrom(world, ctx, terrain, e, point) ? null : assigned.site;
   }
   const centreOf = world.get(workplace, Position);
   const centre = nodeOfPosition(centreOf.x, centreOf.y);

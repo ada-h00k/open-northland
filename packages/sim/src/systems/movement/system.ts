@@ -33,6 +33,7 @@ import { trafficCounter } from '../computer-player/traffic.js';
 import { BattleFront } from '../conflict/battle-alert.js';
 import type { System, SystemContext } from '../context.js';
 import { wearWornBoots } from '../equipment/index.js';
+import { zoneBinding } from '../forbidden-zone/index.js';
 import {
   barefootDrainTenths,
   beginDrink,
@@ -47,6 +48,7 @@ import { learnFromStep } from '../progression/index.js';
 import { locomotionOf } from '../readviews/index.js';
 import { anotherSystemOwns, divertsErrand } from '../settlers/action-owner.js';
 import { mutFollowKeepingNode, mutWalkerPosition } from '../spatial/node-moves.js';
+import { entityNode } from '../spatial/nodes.js';
 import { type MarchTraffic, marchTrafficOf } from './march/traffic.js';
 import { clearNavState, dropPath, onNodeCentre } from './nav-state.js';
 import { emptyLegMeasure, measureLeg, stepAlongLeg, stepWalkLeg, type WalkLegRule } from './stepping.js';
@@ -437,7 +439,8 @@ function stopsToDrink(
  * planner sends it to eat, off its own load first ({@link leavesWorkForMeal}). Original behavior: a walker
  * checks its needs on every tenth map position it reaches, unless it carries out a player's command, and
  * breaks its task off for one at the drive level. Here only hunger does, the one need that costs
- * hitpoints, and at every stop. A walk to food goes on.
+ * hitpoints, and at every stop. A walk to food goes on, and one out of the player's forbidden zone, which the
+ * planner has him leave before he eats.
  */
 function stopsForMeal(world: World, ctx: SystemContext, e: Entity, pf: Readonly<FollowState>): boolean {
   // Asked at every stop of every walk, so the stored bar answers first: few walkers are hungry, and it sits
@@ -449,8 +452,18 @@ function stopsForMeal(world: World, ctx: SystemContext, e: Entity, pf: Readonly<
   // A leg restarted between two nodes is no stop.
   if (!onNodeCentre(world, e) || walksToFood(world, ctx, e) || !leavesWorkForMeal(world, ctx, e))
     return false;
+  if (walksOutOfZone(world, ctx, e)) return false;
   clearNavState(world, e);
   return true;
+}
+
+/** Whether `e` stands in the forbidden zone its player has it leave, and can. */
+function walksOutOfZone(world: World, ctx: SystemContext, e: Entity): boolean {
+  const { terrain } = ctx;
+  if (terrain === undefined) return false;
+  const zone = zoneBinding(world, ctx.content, terrain, e);
+  const here = entityNode(world, terrain, e);
+  return zone?.holds(here) === true && zone.exitFrom(here) !== null;
 }
 
 function walkPeriodicLeg(

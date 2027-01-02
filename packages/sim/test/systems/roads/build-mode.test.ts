@@ -3,6 +3,7 @@ import { BuildMode, Palisade, SiteAssignment, UnderConstruction } from '../../..
 import type { Entity } from '../../../src/ecs/world.js';
 import { playerCommand, type Simulation, WALK_RANGE_NODES } from '../../../src/index.js';
 import { claimSite } from '../../../src/systems/economy/site-claim.js';
+import { NODES_PER_TILE, paint } from '../forbidden-zone/support.js';
 import {
   BUILD_TICKS,
   builderAt,
@@ -99,6 +100,15 @@ describe('a road run', () => {
     expect(roadAt(sim, BEYOND_RANGE_HX, ROW)).toBe(true);
   });
 
+  it("builds every site outside the player's forbidden zone and leaves the one inside", () => {
+    const { sim, builder } = roadRunScene();
+    const [first, closed, last] = ROAD_HXS;
+    paint(sim, [[closed / NODES_PER_TILE, ROW / NODES_PER_TILE]], { radius: 1 });
+    assign(sim, builder, siteOf(sim, first));
+    for (let tick = 0; tick < RUN_TICKS && !roadAt(sim, last, ROW); tick++) sim.step();
+    expect(ROAD_HXS.map((hx) => roadAt(sim, hx, ROW))).toEqual([true, false, true]);
+  });
+
   it('passes over a site another builder holds', () => {
     const { sim, builder } = roadRunScene();
     const [first, second] = ROAD_HXS;
@@ -133,12 +143,9 @@ describe('a road run', () => {
 });
 
 describe('a wall run', () => {
-  it('raises every own wall segment before a nearer house, then ends', () => {
-    const sim = roadSim();
-    storeAt(sim, STORE_HX);
-    const house = houseSiteAt(sim, HOUSE_HX);
-    const builder = builderAt(sim, BUILDER_HX);
-    for (const hx of [20, 30]) {
+  /** Own wall sites on the run's row at `hxs`. */
+  function wallSitesAt(sim: Simulation, hxs: readonly number[]): Entity[] {
+    for (const hx of hxs) {
       sim.enqueueSetup({
         kind: 'placePalisade',
         gfxIndex: WALL.typeId,
@@ -150,7 +157,29 @@ describe('a wall run', () => {
       });
     }
     sim.step();
-    const walls = [...sim.world.query(Palisade)];
+    return [...sim.world.query(Palisade)];
+  }
+
+  it("builds every segment outside the player's forbidden zone and leaves the one inside", () => {
+    const sim = roadSim();
+    storeAt(sim, STORE_HX);
+    const builder = builderAt(sim, BUILDER_HX);
+    const walls = wallSitesAt(sim, ROAD_HXS);
+    const [first] = walls;
+    if (first === undefined) throw new Error('expected wall segments');
+    paint(sim, [[ROAD_HXS[1] / NODES_PER_TILE, ROW / NODES_PER_TILE]], { radius: 1 });
+    assign(sim, builder, first);
+    const standing = (): boolean[] => walls.map((wall) => !sim.world.has(wall, UnderConstruction));
+    for (let tick = 0; tick < RUN_TICKS && standing().filter(Boolean).length < 2; tick++) sim.step();
+    expect(standing()).toEqual([true, false, true]);
+  });
+
+  it('raises every own wall segment before a nearer house, then ends', () => {
+    const sim = roadSim();
+    storeAt(sim, STORE_HX);
+    const house = houseSiteAt(sim, HOUSE_HX);
+    const builder = builderAt(sim, BUILDER_HX);
+    const walls = wallSitesAt(sim, [20, 30]);
     const [first] = walls;
     if (first === undefined) throw new Error('expected wall segments');
     assign(sim, builder, first);

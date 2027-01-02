@@ -7,12 +7,16 @@ import {
   MoveGoal,
   ownerOf,
   PathFollow,
+  PathRequest,
   PathRoute,
+  PlayerOrder,
   Position,
   Settler,
+  Stranded,
+  UnreachableGoals,
 } from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
-import type { World } from '../../ecs/world.js';
+import type { Entity, World } from '../../ecs/world.js';
 import type { TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { stopAtNextNode } from '../movement/nav-state.js';
@@ -44,18 +48,26 @@ export function paintForbiddenZone(
   if (carrier === null) world.add(world.create(), ForbiddenZone, { player, runs });
   else if (runs.length === 0) world.destroy(carrier);
   else world.mut(carrier, ForbiddenZone).runs = runs;
-  recallPeople(world, ctx, terrain, player);
+  recallPeople(world, ctx, terrain, player, closed);
 }
 
 /**
  * Have `player`'s people take the changed zone in at once: whoever walks into it on his own stops at his next
- * node and plans afresh, and whoever waits idle looks again, for work the zone closed or opened.
+ * node and plans afresh, and whoever waits idle looks again, for work the zone closed or opened. A stroke
+ * that opened ground drops the refusals it may have been the cause of.
  */
-function recallPeople(world: World, ctx: SystemContext, terrain: TerrainGraph, player: number): void {
-  const zone = forbiddenZoneOf(world, terrain, player);
+function recallPeople(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  player: number,
+  closed: boolean,
+): void {
+  const zone = forbiddenZoneOf(world, ctx.content, terrain, player);
   for (const e of world.canonicalQuery(Settler, Position)) {
     if (ownerOf(world, e) !== player) continue;
     wakeIdle(world, e);
+    if (!closed) forgetRefusals(world, e);
     if (zone === null || walkZone(world, ctx.content, terrain, e) === null) continue;
     const goal = world.tryGet(e, MoveGoal)?.cell;
     const index = world.tryGet(e, PathFollow)?.index;
@@ -65,4 +77,11 @@ function recallPeople(world: World, ctx: SystemContext, terrain: TerrainGraph, p
       (index !== undefined && stops !== undefined && zone.crossedBy(stops, Math.max(0, index - 1)));
     if (enters) stopAtNextNode(world, e);
   }
+}
+
+/** Have `e` try again what it was refused, rather than wait out the refusal's memory. */
+function forgetRefusals(world: World, e: Entity): void {
+  world.remove(e, UnreachableGoals);
+  world.remove(e, Stranded);
+  if (world.tryGet(e, PathRequest)?.failed === true && !world.has(e, PlayerOrder)) stopAtNextNode(world, e);
 }

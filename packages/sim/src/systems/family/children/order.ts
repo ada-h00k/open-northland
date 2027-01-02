@@ -32,6 +32,7 @@ import { nodeOfPosition } from '../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { interactionNodeId } from '../../footprint/interaction.js';
+import { zoneBinding } from '../../forbidden-zone/index.js';
 import { isTravelling, redirectRoute } from '../../movement/nav-state.js';
 import { leavesWorkForMeal } from '../../orders/meal-break.js';
 import { cookingWareOf, isFood, jobIgnoresHomeHouse, settlerIdentity } from '../../readviews/index.js';
@@ -281,8 +282,9 @@ function blockerAt(
 /**
  * What keeps a spouse ashore from walking to `home`'s door: it stands on other land, or on the same land the
  * way is provably closed or its own walk there just failed. Our own rule, so a household split by water or
- * by a wall is never called home across it; a failed walk is tried again once the settler forgets it
- * (`UNREACHABLE_GOAL_MEMO_TICKS`). A rider aboard a vehicle is waited for instead, until it steps off.
+ * by a wall or its player's forbidden zone is never called home across it; a failed walk is tried again once
+ * the settler forgets it (`UNREACHABLE_GOAL_MEMO_TICKS`). A rider aboard a vehicle is waited for instead,
+ * until it steps off.
  */
 function homeOutOfReach(
   world: World,
@@ -305,7 +307,10 @@ function homeOutOfReach(
   )
     return 'homeAcrossWater';
   const shutOut = (e: Entity, at: NodeId | undefined): boolean =>
-    at !== undefined && !isInside(world, e, home) && unreachableCellVeto(world, ctx, terrain, e, at)(door);
+    at !== undefined &&
+    !isInside(world, e, home) &&
+    (unreachableCellVeto(world, ctx, terrain, e, at)(door) ||
+      zoneBinding(world, ctx.content, terrain, e)?.mayWalk(at, door) === false);
   return shutOut(woman, wifeAt) || shutOut(husband, husbandAt) ? 'homeUnreachable' : undefined;
 }
 

@@ -10,12 +10,14 @@ import {
 import type { Command } from '../../core/commands/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
+import { assistantZone } from '../forbidden-zone/index.js';
 import { clearNavState } from '../movement/nav-state.js';
 import { isBarracksOrFoundation, isFighter } from '../readviews/index.js';
 import { BARRACKS_DRILL_TICKS, drillDoorOpen } from '../settlers/drives/training.js';
 import { wakeIdle } from '../settlers/planner/idle-replan.js';
 import { interactionCell } from '../settlers/targets/index.js';
-import { navigationLimitFor } from '../signposts/index.js';
+import { orderedLimitFor } from '../signposts/index.js';
+import { entityNode } from '../spatial/nodes.js';
 import { dropOrderQueue, isPersonOrderable, mayChangeTrade, supersedeStandingOrders } from './guards.js';
 
 /**
@@ -38,7 +40,7 @@ export function trainSoldier(
 
 /**
  * Whether `e` may be sent to drill at `house` right now, shared with the assistant's training dispatcher so
- * an auto-issued drill obeys exactly the player order's gates.
+ * an auto-issued drill obeys the player order's gates; {@link assistantMaySend} is its own.
  */
 export function mayDrillAt(world: World, ctx: SystemContext, e: Entity, house: Entity): boolean {
   if (!mayChangeTrade(world, e)) return false;
@@ -55,7 +57,16 @@ export function mayWalkToDrill(world: World, ctx: SystemContext, e: Entity, hous
   const terrain = ctx.terrain;
   if (terrain === undefined) return false;
   const door = interactionCell(world, ctx, terrain, house);
-  return drillDoorOpen(world, ctx, e, door, navigationLimitFor(world, ctx.content, terrain, e));
+  return drillDoorOpen(world, ctx, e, door, orderedLimitFor(world, ctx.content, terrain, e));
+}
+
+/** Whether nobody but the player has to send `e` to `house`: it lies outside his forbidden zone. */
+export function assistantMaySend(world: World, ctx: SystemContext, e: Entity, house: Entity): boolean {
+  const { terrain } = ctx;
+  if (terrain === undefined) return true;
+  const zone = assistantZone(world, ctx.content, terrain, e);
+  const door = zone === null ? null : interactionCell(world, ctx, terrain, house);
+  return door === null || zone?.mayWalk(entityNode(world, terrain, e), door) !== false;
 }
 
 /** Stamp the drill errand and drop what it supersedes, the accepting half of {@link trainSoldier} once

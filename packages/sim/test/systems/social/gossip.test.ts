@@ -8,6 +8,7 @@ import {
   MoveGoal,
   NeedOrder,
   Owner,
+  PathRequest,
   PlayerOrder,
   Position,
   removeCurrentAtomic,
@@ -38,6 +39,7 @@ import {
 } from '../../fixtures/needs.js';
 import { needsOf, setNeeds } from '../../fixtures/settler.js';
 import { waterColumnMap } from '../../fixtures/terrain.js';
+import { HEIGHT, MID_ROW, paint, WIDTH, wall, ZONE_TILE } from '../forbidden-zone/support.js';
 
 /**
  * Tests for the GOSSIP drive - the company need's self-satisfying loop: a lonely settler pairs up with
@@ -197,6 +199,22 @@ describe('gossip initiation (planner rungs)', () => {
     plannerSystem(sim.world, ctxOf(sim));
 
     expect(sim.world.get(lonely, Chat)).toMatchObject({ partner: idler, seeker: true });
+  });
+
+  it("a settler talks with the one on its own side of the player's forbidden zone, past a nearer one behind it", () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(WIDTH, HEIGHT) });
+    const lonely = gossiper(sim, ZONE_TILE - 2, MID_ROW, EMPTY);
+    const behind = gossiper(sim, ZONE_TILE + 1, MID_ROW, FULL);
+    const beside = gossiper(sim, ZONE_TILE - 6, MID_ROW, FULL);
+    paint(sim, wall(ZONE_TILE), { radius: 0.5, player: PLAYER });
+    let refused = 0;
+    for (let t = 0; t < 300 && sim.world.tryGet(lonely, Chat)?.talking !== true; t++) {
+      sim.step();
+      for (const e of [lonely, behind, beside])
+        if (sim.world.tryGet(e, PathRequest)?.failed === true) refused++;
+    }
+    expect(refused).toBe(0);
+    expect(sim.world.get(lonely, Chat)).toMatchObject({ partner: beside, talking: true });
   });
 
   it('a player talk order spends the whole budget: a far, busy settler with a full bar is taken', () => {

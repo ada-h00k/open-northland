@@ -3,7 +3,6 @@ import { stepCache } from '../../ecs/step-caches.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { BlockOverlay } from '../../nav/block-overlay.js';
 import {
-  ClusterRegions,
   type CorridorBodies,
   CorridorRoutes,
   findPath,
@@ -19,6 +18,7 @@ import type { NodeId, TerrainGraph, Traversal } from '../../nav/terrain/index.js
 import type { SystemContext } from '../context.js';
 import { buildingDoorwayNodes } from '../footprint/index.js';
 import { ROUTE_REGION_POCKET_CAP, type RouteRegions, routeRegions } from '../footprint/route-regions.js';
+import { structureGrounds } from '../footprint/structure-grounds.js';
 import { type WalkBlockMask, walkBlockMask } from '../footprint/walk-block-mask.js';
 import { type ForbiddenZoneView, ZonedBlocks } from '../forbidden-zone/index.js';
 import { isValidNodeId } from '../spatial/nodes.js';
@@ -296,17 +296,22 @@ export class PathDrain {
   }
 
   /** The land route from `start` to `goal` round a forbidden zone, for a walk whose own way crosses it; null
-   *  when structures close every way round. */
+   *  when zone and structures close every way round. */
   routeRound(zone: ForbiddenZoneView, overlay: BlockOverlay, start: NodeId, goal: NodeId): NodeId[] | null {
-    return findPath(
-      this.terrain,
-      start,
-      goal,
-      new ZonedBlocks(overlay, zone),
-      this.spent,
-      'land',
-      this.goalSlice,
-    );
+    this.dynamicOnly();
+    if (this.mask !== undefined) {
+      const { regions } = zone.grounds;
+      const found = this.corridorsOver(this.mask).find(
+        start,
+        goal,
+        this.spent,
+        corridorBodiesOf(overlay),
+        regions,
+      );
+      if (found !== null) return found === 'unreachable' ? null : found;
+    }
+    const blocks = new ZonedBlocks(overlay, zone.closedNodes);
+    return findPath(this.terrain, start, goal, blocks, this.spent, 'land', this.goalSlice);
   }
 
   /**
@@ -417,26 +422,12 @@ export class PathDrain {
   private corridorsOver(mask: WalkBlockMask): CorridorRoutes {
     let corridors = this.corridors;
     if (corridors === undefined || corridors.regions.mask !== mask) {
-      corridors = new CorridorRoutes(this.terrain, new ClusterRegions(this.terrain, mask));
+      const { regions } = structureGrounds(this.world, this.ctx, this.terrain);
+      corridors = new CorridorRoutes(this.terrain, regions);
       this.corridors = corridors;
-      registerCorridorVerifier(this.world);
     }
     return corridors;
   }
-
-  /** The cluster regions of the corridor search, once one ran. */
-  corridorRegions(): ClusterRegions | undefined {
-    return this.corridors?.regions;
-  }
-}
-
-/** Registers the verifier of `world`'s corridor regions, which reads the drain held then: a closure over
- *  the regions would keep them after a step cache let the drain go. */
-function registerCorridorVerifier(world: World): void {
-  world.registerCacheVerifier(
-    'corridorClusterRegions',
-    () => drains.get(world)?.corridorRegions()?.verify() ?? [],
-  );
 }
 
 /** The standing bodies `overlay` adds to the structures it is built over, for the corridor's node search. */

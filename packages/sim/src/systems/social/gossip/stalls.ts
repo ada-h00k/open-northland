@@ -23,6 +23,7 @@ import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { houseFootprintOf } from '../../footprint/geometry.js';
 import { buildingDoorwayNodes, dynamicBlockOverlay } from '../../footprint/index.js';
+import { groundOutsideZone } from '../../forbidden-zone/index.js';
 import { isTravelling, redirectRoute } from '../../movement/nav-state.js';
 import { nearestStand, nodeBeside, standsBeside } from '../../rendezvous.js';
 import { anotherSystemOwns } from '../../settlers/action-owner.js';
@@ -31,6 +32,7 @@ import { stationaryOwnedSettlers } from '../../settlers/planner/spacing.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { walkLengthsFrom } from '../../signposts/index.js';
 import type { NodeBuckets } from '../../spatial/nodes.js';
+import { entityNode } from '../../spatial/nodes.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
 import { marketOf } from '../../stores/index.js';
 import { houseBody, merchantPlace, walkToCounter } from './counters.js';
@@ -130,8 +132,9 @@ export function stallSpot(
   const front = stallFront(world, ctx, terrain, house);
   const share = front.length / Math.max(1, crew.length);
   const own = front.slice(Math.floor(place * share), Math.floor((place + 1) * share));
+  const open = groundOutsideZone(world, ctx.content, terrain, merchant, entityNode(world, terrain, merchant));
   const isFree = (node: NodeId): boolean =>
-    standing.at(terrain.xOf(node), terrain.yOf(node)).every((e) => e === merchant);
+    standing.at(terrain.xOf(node), terrain.yOf(node)).every((e) => e === merchant) && open?.(node) !== false;
   // Each sets off at his own moment, not all of them at once.
   const phase = Math.floor((place * STALL_STAND_TICKS) / Math.max(1, crew.length));
   const step = Math.floor((ctx.tick + phase) / STALL_STAND_TICKS);

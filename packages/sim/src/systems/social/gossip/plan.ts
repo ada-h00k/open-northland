@@ -29,6 +29,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, type nodesAdjacent } from '../../../nav/halfcell.js';
 import { walkLengthTo } from '../../../nav/range-search.js';
 import type { SystemContext } from '../../context.js';
+import { zoneBinding } from '../../forbidden-zone/index.js';
 import { carriesNeeds, NEED_DRIVE_THRESHOLD, needLevel } from '../../lifecycle/needs/index.js';
 import { NEED_RESERVE_UNITS, needBar } from '../../lifecycle/needs/scale.js';
 import { isTravelling } from '../../movement/nav-state.js';
@@ -312,9 +313,10 @@ function passingPartner(
   const rest = world.tryGet(e, ChatSearchRest);
   if (rest !== undefined && rest.until > tick) return false;
   const way = partnerWay(world, ctx, hx, hy, CHAT_PASSING_REACH_NODES);
+  const walksTo = partnerGround(world, ctx, e, hx, hy);
   const priceOf = (cand: Entity, dist: number, toBeat: number, x: number, y: number): number => {
     if (way.least(dist, x, y) > toBeat || cand === e || ownerOf(world, cand) !== owner) return NO_PARTNER;
-    if (!mayJoinChat(world, tick, cand)) return NO_PARTNER;
+    if (!mayJoinChat(world, tick, cand) || !walksTo(x, y)) return NO_PARTNER;
     const idle = world.has(cand, IdleSince) && !isTravelling(world, cand);
     return idle || wantsCompany(world, ctx, cand) ? way.to(dist, x, y) : NO_PARTNER;
   };
@@ -327,6 +329,21 @@ function passingPartner(
   }
   startChat(world, e, found, 'passing');
   return true;
+}
+
+/** Whether `e`, standing on `(hx, hy)`, may walk to a partner on a node under its player's forbidden zone. */
+function partnerGround(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  hx: number,
+  hy: number,
+): (x: number, y: number) => boolean {
+  const { terrain } = ctx;
+  const zone = terrain === undefined ? null : zoneBinding(world, ctx.content, terrain, e);
+  if (terrain === undefined || zone === null) return () => true;
+  const here = terrain.nodeAtClamped(hx, hy);
+  return (x, y) => zone.mayWalk(here, terrain.nodeAtClamped(x, y));
 }
 
 /** Ticks of work a company chat takes from each half: its two rounds, the seeker's speaking turn and the
@@ -401,9 +418,10 @@ function seekPartner(
   const budget = seekBudgetTicks(urgency);
   const reach = Math.floor(budget / SEEK_TICKS_PER_NODE);
   const way = partnerWay(world, ctx, hx, hy, reach);
+  const walksTo = partnerGround(world, ctx, e, hx, hy);
   const priceOf = (cand: Entity, dist: number, toBeat: number, x: number, y: number): number => {
     if (way.least(dist, x, y) * SEEK_TICKS_PER_NODE > toBeat) return NO_PARTNER;
-    if (cand === e || ownerOf(world, cand) !== owner) return NO_PARTNER;
+    if (cand === e || ownerOf(world, cand) !== owner || !walksTo(x, y)) return NO_PARTNER;
     if (world.has(cand, Chat)) {
       return mayLeavePastimeChat(world, tick, cand) ? way.to(dist, x, y) * SEEK_TICKS_PER_NODE : NO_PARTNER;
     }

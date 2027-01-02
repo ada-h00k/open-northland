@@ -310,7 +310,8 @@ function repairNearest(
 }
 
 /** The site a road or wall run keeps working: its current one while that is still an unfinished site of
- *  the run's kind on the builder's side that no other builder holds. Reach is not re-tested, like a pin. */
+ *  the run's kind on the builder's side that no other builder holds. Reach is not re-tested, like a pin,
+ *  but for the player's forbidden zone. */
 function keptRunSite(
   plan: PlannerContext,
   mode: BuildRunKind,
@@ -325,7 +326,8 @@ function keptRunSite(
     !onOwnSide(plan, site) ||
     !constructionSiteAvailableTo(world, site, e) ||
     segmentAwaitsClearance(plan, site) ||
-    foundations.underThreat(site)
+    foundations.underThreat(site) ||
+    siteBehindZone(world, plan.ctx, plan.terrain, e, site)
   ) {
     return null;
   }

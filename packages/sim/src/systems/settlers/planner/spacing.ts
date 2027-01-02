@@ -111,6 +111,12 @@ export class PlannerSpacing {
     return groundOutsideZone(this.world, this.ctx.content, this.terrain, self, here);
   }
 
+  /** {@link workCells} of `site` that {@link openGround} leaves `self`. */
+  workCellsFor(site: Entity, self: Entity, here: NodeId): readonly NodeId[] {
+    const open = this.openGround(self, here);
+    return open === null ? this.workCells(site) : this.workCells(site).filter(open);
+  }
+
   /** Whether another spacing drive has already taken `cell` this pass. Claims only accumulate. */
   isClaimed(cell: NodeId): boolean {
     return this.claims.has(cell);

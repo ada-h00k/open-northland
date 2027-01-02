@@ -308,7 +308,7 @@ function spiralPick(
     scout.x,
     scout.y,
     order.unreachable,
-    forbiddenZoneOf(world, terrain, player),
+    forbiddenZoneOf(world, ctx.content, terrain, player),
     from,
   );
   const o = terrain.coordsOf(order.origin);

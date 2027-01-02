@@ -1,9 +1,9 @@
 export {
   assistantZone,
   groundOutsideZone,
-  standsInZone,
   tradeZone,
   walkZone,
+  zoneBinding,
   zoneRefusedWalk,
 } from './bound.js';
 export { outsideZone } from './gate.js';

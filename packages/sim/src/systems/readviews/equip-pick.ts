@@ -21,7 +21,7 @@ import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { ContentContext, MapContext } from '../context.js';
 import { interactionCellOf } from '../footprint/interaction.js';
 import { LendableTally, storageLendable } from '../settlers/targets/stores/storage-reserve.js';
-import { equipErrandConfinement, navigationLimitFor } from '../signposts/index.js';
+import { equipErrandConfinement, orderedLimitFor } from '../signposts/index.js';
 import { goodsSearchCatchAt } from '../signposts/reach.js';
 import { accessibleStockAmounts, mayFetchGoodFrom } from '../stores/index.js';
 import { edibleGoodFormOf } from './food.js';
@@ -313,7 +313,7 @@ function fetchGateFor(
     terrain,
     entity,
     here,
-    navigationLimitFor(world, content, terrain, entity),
+    orderedLimitFor(world, content, terrain, entity),
   );
   return intersectReach(confinement, goodsSearchCatchAt(world, content, terrain, owner, hx, hy)) ?? null;
 }

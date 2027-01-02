@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addPerson,
-  Building,
   Carrying,
   DEFAULT_WORK_FLAG_RADIUS,
   FORBIDDEN_ZONE_SHAPES,
@@ -16,130 +14,46 @@ import {
   PathRoute,
   PlayerOrder,
   Position,
-  Resource,
   SiteAssignment,
-  Stockpile,
-  UnderConstruction,
 } from '../../../src/components/index.js';
-import { fx } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import {
-  cellAnchorNode,
-  nodeOfPosition,
-  playerCommand,
-  positionOfNode,
-  Simulation,
-} from '../../../src/index.js';
-import type { NodeId } from '../../../src/nav/terrain/index.js';
-import { stampResourceFootprintData } from '../../../src/systems/footprint/index.js';
+import { cellAnchorNode, nodeOfPosition, playerCommand } from '../../../src/index.js';
 import { stampBrush } from '../../../src/systems/forbidden-zone/brush.js';
 import { forbiddenZoneOf } from '../../../src/systems/forbidden-zone/index.js';
 import { navigationLimitFor } from '../../../src/systems/signposts/index.js';
-import { standingHouse } from '../../fixtures/buildings.js';
-import { testContent } from '../../fixtures/content.js';
-import { grassCellMap } from '../../fixtures/terrain.js';
 import { BUILDER, constructionContent, HEADQUARTERS, HOUSE } from '../economy/construction/system/support.js';
 import {
   bindToFlag,
   makeWoodcutter,
   placeFellableTree,
   runTicks,
-  VIKING,
 } from '../settlers/drives/gatherer-flag/support.js';
+import {
+  CARRIER,
+  CROSSING_TICKS,
+  EAST,
+  HEIGHT,
+  houseInZone,
+  inZone,
+  MID_ROW,
+  newSim,
+  nodeAtTile,
+  PLAYER,
+  paint,
+  person,
+  soldierJob,
+  standingNode,
+  terrainOf,
+  trunkAt,
+  WEST,
+  wall,
+  ZONE_TILE,
+} from './support.js';
 
-const PLAYER = 0;
-/** A trade with no work on an empty map. */
-const CARRIER = 36;
 /** The carrier the fixture's headquarters employs, and a good it stores. */
 const STORE_CARRIER = 24;
 const STORED_GOOD = 1;
 const OTHER_PLAYER = 1;
-const NODES_PER_TILE = 2;
-const WIDTH = 40;
-const HEIGHT = 24;
-const MID_ROW = 12;
-/** The tile column the test zones stand on, between a walker at {@link WEST} and his goal at {@link EAST}. */
-const ZONE_TILE = 20;
-const WEST = 8;
-const EAST = 32;
-/** In tiles, as {@link paint} takes it. */
-const ZONE_RADIUS = 3;
-/** Enough ticks to cross the map and plan again. */
-const CROSSING_TICKS = 1200;
-
-function newSim(content = testContent()): Simulation {
-  return new Simulation({ seed: 3, content, map: grassCellMap(WIDTH, HEIGHT) });
-}
-
-function terrainOf(sim: Simulation) {
-  if (sim.terrain === undefined) throw new Error('the zone tests need a map');
-  return sim.terrain;
-}
-
-function nodeAtTile(sim: Simulation, x: number, y: number): NodeId {
-  const anchor = cellAnchorNode(x, y);
-  return terrainOf(sim).nodeAt(anchor.hx, anchor.hy);
-}
-
-function paint(
-  sim: Simulation,
-  tiles: readonly (readonly [number, number])[],
-  { radius = ZONE_RADIUS, closed = true, player = PLAYER } = {},
-): void {
-  const stamps = tiles.map(([x, y]) => {
-    const anchor = cellAnchorNode(x, y);
-    return { x: anchor.hx, y: anchor.hy };
-  });
-  sim.enqueue(
-    playerCommand(player, {
-      kind: 'paintForbiddenZone',
-      player,
-      stamps,
-      radius: radius * NODES_PER_TILE,
-      shape: 'circle',
-      closed,
-    }),
-  );
-  sim.step();
-}
-
-/** The whole map column, top to bottom. */
-function wall(x: number): [number, number][] {
-  return Array.from({ length: HEIGHT }, (_, y) => [x, y]);
-}
-
-function person(sim: Simulation, jobType: number, x: number, y: number): Entity {
-  const e = sim.world.create();
-  const anchor = cellAnchorNode(x, y);
-  sim.world.add(e, Position, { x: fx.div(fx.fromInt(anchor.hx), fx.fromInt(2)), y: fx.fromInt(y) });
-  const none = fx.fromInt(0);
-  addPerson(sim.world, e, {
-    tribe: VIKING,
-    jobType,
-    hunger: none,
-    fatigue: none,
-    piety: none,
-    enjoyment: none,
-  });
-  sim.world.add(e, Owner, { player: PLAYER });
-  return e;
-}
-
-function soldierJob(sim: Simulation): number {
-  const job = sim.content.jobs.find((j) => j.id.startsWith('soldier'));
-  if (job === undefined) throw new Error('the fixture has no soldier');
-  return job.typeId;
-}
-
-function standingNode(sim: Simulation, e: Entity): NodeId {
-  const p = sim.world.get(e, Position);
-  const n = nodeOfPosition(p.x, p.y);
-  return terrainOf(sim).nodeAt(n.hx, n.hy);
-}
-
-function inZone(sim: Simulation, e: Entity): boolean {
-  return forbiddenZoneOf(sim.world, terrainOf(sim), PLAYER)?.closes(standingNode(sim, e)) === true;
-}
 
 describe('forbidden zone', () => {
   it('covers as far across as deep with either brush, the square its corners too', () => {
@@ -204,7 +118,7 @@ describe('forbidden zone', () => {
     const to = cellAnchorNode(EAST, MID_ROW + 1);
     sim.enqueue(playerCommand(PLAYER, { kind: 'moveUnit', entity: ordered, x: to.hx, y: to.hy }));
     runTicks(sim, 2);
-    const zone = forbiddenZoneOf(sim.world, terrainOf(sim), PLAYER);
+    const zone = forbiddenZoneOf(sim.world, sim.content, terrainOf(sim), PLAYER);
     const stopsInside = (e: Entity): number =>
       sim.world.get(e, PathRoute).nodes.filter((node) => zone?.closes(node) === true).length;
     expect(stopsInside(own)).toBe(0);
@@ -279,19 +193,6 @@ describe('forbidden zone', () => {
     expect(crowd.filter((e) => inZone(sim, e) || sim.world.has(e, LostWay))).toEqual([]);
   });
 
-  /** A house site of the player's in the middle of the zone, or a finished headquarters. */
-  function houseInZone(sim: Simulation, type: number, finished: boolean): Entity {
-    const house = sim.world.create();
-    const anchor = cellAnchorNode(ZONE_TILE, MID_ROW);
-    sim.world.add(house, Position, positionOfNode(anchor.hx, anchor.hy));
-    const built = fx.fromInt(finished ? 1 : 0);
-    sim.world.add(house, Building, { ...standingHouse(sim.content, type, VIKING), built, level: 0 });
-    if (!finished) sim.world.add(house, UnderConstruction, { labor: fx.fromInt(0) });
-    sim.world.add(house, Stockpile, { amounts: new Map() });
-    sim.world.add(house, Owner, { player: PLAYER });
-    return house;
-  }
-
   it.each([['pinned to it'], ['free to choose']])(
     'holds a builder %s off a site inside it and names the zone, not a lost way',
     (kind) => {
@@ -328,18 +229,6 @@ describe('forbidden zone', () => {
     expect(sim.workStatus(carrier)).toEqual({ kind: 'forbiddenZone' });
   });
 
-  /** A tree trunk nobody walks through on a node and the one east of it. */
-  function trunkAt(sim: Simulation, hx: number, hy: number): void {
-    const trunk = sim.world.create();
-    sim.world.add(trunk, Position, positionOfNode(hx, hy));
-    sim.world.add(trunk, Resource, { goodType: 1, remaining: 1, harvestAtomic: 24 });
-    const walk = [
-      { dx: 0, dy: 0 },
-      { dx: 1, dy: 0 },
-    ];
-    stampResourceFootprintData(sim.world, trunk, { walk, build: [], work: [] });
-  }
-
   it('leads a man out by the side of a wall he stands on when the nearest way out lies behind it', () => {
     const sim = newSim();
     const e = person(sim, CARRIER, ZONE_TILE, MID_ROW);
@@ -362,7 +251,10 @@ describe('forbidden zone', () => {
     paint(sim, [[ZONE_TILE, MID_ROW]], { radius: 2 });
     // Trunks close the column above and below the zone, which the zone's own labels do not read.
     for (let y = 0; y < terrain.height; y++) {
-      if (forbiddenZoneOf(sim.world, terrain, PLAYER)?.closes(terrain.nodeAt(2 * ZONE_TILE, y)) !== true)
+      if (
+        forbiddenZoneOf(sim.world, sim.content, terrain, PLAYER)?.closes(terrain.nodeAt(2 * ZONE_TILE, y)) !==
+        true
+      )
         trunkAt(sim, 2 * ZONE_TILE, y);
     }
     sim.world.add(e, MoveGoal, { cell: nodeAtTile(sim, EAST, MID_ROW) });

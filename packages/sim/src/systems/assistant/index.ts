@@ -35,9 +35,10 @@ import { towerPostFor } from '../conflict/tower-post.js';
 import type { System, SystemContext } from '../context.js';
 import { childOrderBlocker, populationFull } from '../family/children/index.js';
 import { isMarried } from '../family/eligibility.js';
+import { forbiddenZoneOf, outsideZone } from '../forbidden-zone/index.js';
 import { mayBearChild } from '../orders/family.js';
 import { isTradeAssignable } from '../orders/guards.js';
-import { mayDrillAt, mayWalkToDrill, startDrill } from '../orders/training.js';
+import { assistantMaySend, mayDrillAt, mayWalkToDrill, startDrill } from '../orders/training.js';
 import { hasUnclaimedSeat } from '../orders/training-seats.js';
 import { hasNoTrade, isBarracks, isSoldier, soldierProfession } from '../readviews/index.js';
 import { anotherSystemOwns } from '../settlers/action-owner.js';
@@ -492,7 +493,7 @@ function drillableHouses(
   const spare: Entity[] = [];
   const full: Entity[] = [];
   for (const house of houses) {
-    if (!mayDrillAt(world, ctx, e, house)) continue;
+    if (!mayDrillAt(world, ctx, e, house) || !assistantMaySend(world, ctx, e, house)) continue;
     if (hasUnclaimedSeat(world, ctx, house)) spare.push(house);
     else full.push(house);
   }
@@ -544,7 +545,7 @@ function gatheringBarracks(
   let nearest: Entity | undefined;
   let nearestDistance = Number.POSITIVE_INFINITY;
   for (const house of houses) {
-    if (!mayWalkToDrill(world, ctx, e, house)) continue;
+    if (!mayWalkToDrill(world, ctx, e, house) || !assistantMaySend(world, ctx, e, house)) continue;
     const distance = hexNodeDistance(terrain, here, interactionCell(world, ctx, terrain, house, here));
     if (distance < nearestDistance) {
       nearest = house;
@@ -640,7 +641,7 @@ function classStockCovers(
 }
 
 /** The units of `intent`'s class weapons a `tribe` recruit standing `at` may fetch: the side's and nobody's
- *  stores inside the goods reach there ({@link reachableStock}). */
+ *  stores inside the goods reach there ({@link reachableStock}), outside the player's forbidden zone. */
 function classUnitsInReach(
   world: World,
   ctx: SystemContext,
@@ -650,7 +651,11 @@ function classUnitsInReach(
   tribe: number,
   intent: ClassIntent,
 ): number {
-  const reach = goodsSearchLimitAt(world, ctx.content, terrain, beat.player, at.hx, at.hy);
+  const reach = outsideZone(
+    goodsSearchLimitAt(world, ctx.content, terrain, beat.player, at.hx, at.hy),
+    forbiddenZoneOf(world, ctx.content, terrain, beat.player),
+    terrain.nodeAtClamped(at.hx, at.hy),
+  );
   const stock = reachableStock(world, ctx, terrain, beat.player, reach);
   let units = 0;
   for (const good of armingGoodPreference(ctx.content, tribe, intent, beat.vetoed)) {

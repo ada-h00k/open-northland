@@ -2,7 +2,7 @@ import { JobAssignment, Stockpile, UnderConstruction } from '../../../../compone
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
 import { jobCanHarvestGood } from '../../../economy/work-flag.js';
-import { groundOutsideZone } from '../../../forbidden-zone/index.js';
+import { zoneBinding } from '../../../forbidden-zone/index.js';
 import { graceSupplyWanted, templeFuelShortfall } from '../../../lifecycle/temple/index.js';
 import { exportedGoodForm, isTempleFuel, isTempleSupply, personJobOf } from '../../../readviews/index.js';
 import { bankedSlot } from '../../../stores/index.js';
@@ -123,7 +123,7 @@ export function carriedGoodForm(world: World, ctx: SystemContext, settler: Entit
 
 function storeBehindZone(plan: PlannerContext, store: Entity): boolean {
   const { world, ctx, terrain, entity, here } = plan;
-  if (groundOutsideZone(world, ctx.content, terrain, entity, here) === null) return false;
+  if (zoneBinding(world, ctx.content, terrain, entity) === null) return false;
   if (world.has(store, UnderConstruction)) return siteBehindZone(world, ctx, terrain, entity, store);
   return zoneKeepsFrom(world, ctx, terrain, entity, interactionCell(world, ctx, terrain, store, here));
 }

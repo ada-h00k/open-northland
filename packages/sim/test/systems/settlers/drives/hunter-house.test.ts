@@ -333,10 +333,43 @@ describe('the hunter of a hunters’ house', () => {
       const spot = sim.world.tryGet(hunter, GameTrail)?.spot ?? null;
       if (spot === null) continue;
       picked++;
-      if (forbiddenZoneOf(sim.world, terrain, P0)?.closes(spot) === true) closed++;
+      if (forbiddenZoneOf(sim.world, sim.content, terrain, P0)?.closes(spot) === true) closed++;
     }
     expect(picked).toBeGreaterThan(0);
     expect(closed).toBe(0);
+  });
+
+  it("walks round his player's forbidden zone to game beyond it, and shoots it from outside", () => {
+    const sim = hunterHouseSim(NO_GAME);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    // Wider than his weapon's reach, so no stand on this side of it will do.
+    const radius = 10;
+    const middle = HOUSE.hx + radius + PREY_WALK;
+    const cow = preyAt(sim, middle + radius + PREY_WALK / 2, HOUSE.hy);
+    sim.world.mut(cow, Health).hitpoints = 1;
+    sim.enqueue(
+      playerCommand(P0, {
+        kind: 'paintForbiddenZone',
+        player: P0,
+        stamps: [{ x: middle, y: HOUSE.hy }],
+        radius,
+        shape: 'circle',
+        closed: true,
+      }),
+    );
+    const terrain = sim.terrain;
+    if (terrain === undefined) throw new Error('mapped sim expected');
+    let inside = 0;
+    for (let i = 0; i < 1000 && sim.world.isAlive(cow); i++) {
+      sim.step();
+      const { x, y } = sim.world.get(hunter, Position);
+      const { hx, hy } = nodeOfPosition(x, y);
+      const zone = forbiddenZoneOf(sim.world, sim.content, terrain, P0);
+      if (zone?.closes(terrain.nodeAt(hx, hy)) === true) inside++;
+    }
+    expect(sim.world.isAlive(cow)).toBe(false);
+    expect(inside).toBe(0);
   });
 
   it('keeps his own beat: two hunters of one house never set out for the same spot', () => {

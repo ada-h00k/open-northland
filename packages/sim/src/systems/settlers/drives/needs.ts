@@ -97,6 +97,19 @@ export function orderedNeed(world: World, e: Entity): NeedKind | undefined {
   return world.tryGet(e, NeedOrder)?.need;
 }
 
+/** Look again for what answers a need order that nothing did when `e` last planned. */
+export function retryNeedOrder(world: World, e: Entity): void {
+  if (world.tryGet(e, NeedOrder)?.unserved === true) world.mut(e, NeedOrder).unserved = undefined;
+}
+
+/** Have `e` go about its own work, its need order standing: nothing answered it this pass. False for one with
+ *  no such order, or with a chat under way that answers it. */
+export function passOverNeedOrder(world: World, e: Entity): boolean {
+  if (!world.has(e, NeedOrder) || world.has(e, Chat)) return false;
+  world.mut(e, NeedOrder).unserved = true;
+  return true;
+}
+
 /**
  * Drop a need order nothing answered this pass (no food or temple in reach, or the alarm outranking the
  * need) while orders wait behind it (`OrderQueue`), so the queue moves on instead of holding for what may

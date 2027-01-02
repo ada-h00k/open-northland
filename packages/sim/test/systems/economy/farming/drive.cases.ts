@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as components from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { cellAnchorNode, fx, nodeOfPosition, positionOfNode, Simulation } from '../../../../src/index.js';
+import { forbiddenZoneOf } from '../../../../src/systems/forbidden-zone/index.js';
 import {
   EXPERIENCE_MASTERY_WORKS,
   EXPERIENCE_XP_PER_WORK,
@@ -13,6 +14,7 @@ import { retribeHouse } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
 import { setTrackXp } from '../../../fixtures/skill.js';
 import { waterColumnMap } from '../../../fixtures/terrain.js';
+import { paint, standingNode, terrainOf } from '../../forbidden-zone/support.js';
 import {
   Carrying,
   Crop,
@@ -71,6 +73,11 @@ function contentWithStrokes(strokes: number): ReturnType<typeof testContent> {
 }
 
 const PLAYER = 0;
+/** Half a plot round a farm on column 4 stands on each of these tile columns. */
+const OPEN_COLUMN = 2;
+const CLOSED_COLUMN = 6;
+/** Time for a farmer to sow the other half of his plot again. */
+const SOW_BUDGET_TICKS = 400;
 
 describe('planFarmer - the drive ladder', () => {
   it('a farmer keeps the sow spot it set out for: arriving there sows instead of drawing a fresh one', () => {
@@ -335,6 +342,26 @@ describe('planFarmer - the drive ladder', () => {
       peak = Math.max(peak, [...sim.world.query(Crop)].length);
     }
     expect(peak).toBe(FIELD_CAP);
+  });
+
+  it("sows outside the player's forbidden zone for the fields of the plot it closes", () => {
+    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(12, 10) });
+    const farm = farmAt(sim, 4, 4);
+    for (const column of [CLOSED_COLUMN, OPEN_COLUMN])
+      for (const row of [2, 4, 6]) fieldAt(sim, farm, column, row);
+    sim.world.add(farmerAt(sim, 4, 4, farm), components.Owner, { player: PLAYER });
+    paint(
+      sim,
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((row) => [CLOSED_COLUMN, row]),
+      { radius: 1 },
+    );
+    const zone = forbiddenZoneOf(sim.world, sim.content, terrainOf(sim), PLAYER);
+    let open = 0;
+    for (let t = 0; t < SOW_BUDGET_TICKS && open < FIELD_CAP; t++) {
+      sim.step();
+      open = [...sim.world.query(Crop)].filter((e) => zone?.closes(standingNode(sim, e)) === false).length;
+    }
+    expect(open).toBe(FIELD_CAP);
   });
 
   it('a flagged farmer works around his flag: the plot left by the farm neither holds the cap nor calls him back', () => {

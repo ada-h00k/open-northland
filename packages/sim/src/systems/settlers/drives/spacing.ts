@@ -142,8 +142,7 @@ export function claimWorkCell(
   spacing: PlannerSpacing,
   rank: RankFrom,
 ): NodeId | null {
-  const open = spacing.openGround(e, here);
-  const cells = open === null ? spacing.workCells(site) : spacing.workCells(site).filter(open);
+  const cells = spacing.workCellsFor(site, e, here);
   if (cells.length === 0) return null;
   if (!world.has(e, Owner)) return nearestCell(terrain, cells, here);
   if (cells.includes(here)) {
@@ -205,24 +204,25 @@ export function loiterCell(
  * side, and free of another resting occupant, a settler walking there and this tick's claims. A cell with
  * none of those on its neighbours either wins over a nearer one beside another settler, which is taken
  * only when no clear cell is in reach. Null when nothing free is reachable within the search cap. Blocked
- * cells are neither entered nor traversed, mirroring the pathfinder that will carry the move out.
+ * cells are neither entered nor traversed, mirroring the pathfinder that will carry the move out. `serves`
+ * narrows the pick further.
  */
 export function nearestFreeCell(
   terrain: TerrainGraph,
   from: NodeId,
   spacing: PlannerSpacing,
   self: Entity,
+  serves: ((node: NodeId) => boolean) | null = spacing.openGround(self, from),
 ): NodeId | null {
   const blocked = spacing.blockedCells();
   const doorways = spacing.doorways();
-  const open = spacing.openGround(self, from);
   // The first free cell beside another settler in ring order, kept while the search looks for a clear one.
   let beside: NodeId | null = null;
   const clear = ringSearch(terrain, from, STAND_SEARCH_CAP, {
     traverse: (n) => !blocked.has(n),
     accept: (n) => {
       if (doorways.has(n) || spacing.standTaken(n, self) || !hasOpenSide(terrain, n, blocked)) return false;
-      if (open?.(n) === false) return false;
+      if (serves?.(n) === false) return false;
       if (!spacing.crowds(n, self)) return true;
       beside ??= n;
       return false;

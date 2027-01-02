@@ -14,7 +14,7 @@ import {
   VehicleStock,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { fx, playerCommand, Simulation } from '../../../src/index.js';
+import { fx, nodeOfPosition, playerCommand, Simulation } from '../../../src/index.js';
 import { SUCCESSFUL_IF } from '../../../src/systems/missions/index.js';
 import { PAIR_UNITS } from '../../../src/systems/progression/index.js';
 import { boardRider, createVehicle } from '../../../src/systems/vehicles/index.js';
@@ -24,6 +24,7 @@ import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { practisedLifter } from '../../fixtures/pair-lift.js';
 import { grassNodeMap, waterColumnMap } from '../../fixtures/terrain.js';
+import { NODES_PER_TILE, paint } from '../forbidden-zone/support.js';
 import { LOAD_PASS } from '../missions/support.js';
 
 /**
@@ -47,6 +48,9 @@ const BREAD = 7;
 const STONE = 4;
 const MAP_NODES = 120;
 const CART_AT = { hx: 20, hy: 20 };
+/** The same spot in tiles, as a zone stroke takes it, and one past the edge of such a stroke. */
+const CART_TILE = [CART_AT.hx / NODES_PER_TILE, CART_AT.hy / NODES_PER_TILE] as const;
+const OUT_OF_ZONE_AT = { hx: 20, hy: 30 };
 /** A carrier's round trip to a source four nodes from the door beside the cart at its nine ticks a
  *  node, with the pickup and pileup clips: one unit a trip. */
 const TRIP_TICKS = 120;
@@ -414,6 +418,44 @@ describe('the carrier rung', () => {
     expect(s.world.has(carrier, Carrying)).toBe(false);
     // The unit fetched before the ask went into the hold; nothing stays booked for a rider aboard.
     expect(line(s, cart, WOOD).reserved).toBe(line(s, cart, WOOD).current);
+  });
+
+  /** A cart the player's forbidden zone is painted over, its carrier on the way back to it with a unit. */
+  function cartInZone(): { s: Simulation; cart: Entity; carrier: Entity } {
+    const s = sim();
+    const cart = spawnCart(s);
+    const carrier = attachCarrier(s, cart);
+    dropPile(s, WOOD, SOURCE_AT, 5);
+    want(s, cart, WOOD, 2);
+    for (let tick = 0; tick < TRIP_TICKS && !s.world.has(carrier, Carrying); tick++) s.step();
+    paint(s, [CART_TILE], { radius: 1 });
+    return { s, cart, carrier };
+  }
+
+  it('keeps its seat while the forbidden zone closes the cart, and goes on loading once it is open', () => {
+    const { s, cart, carrier } = cartInZone();
+    let lost = 0;
+    for (let tick = 0; tick < TRIP_TICKS * 2; tick++) {
+      s.step();
+      lost += s.events.current().filter((ev) => ev.kind === 'settlerLost').length;
+    }
+    expect(lost).toBe(0);
+    expect(s.world.tryGet(carrier, Rider)?.vehicle).toBe(cart);
+    expect(line(s, cart, WOOD).current).toBe(0);
+    paint(s, [CART_TILE], { radius: 1, closed: false });
+    s.run(TRIP_TICKS * 2);
+    expect(line(s, cart, WOOD).current).toBe(2);
+  });
+
+  it("boards the cart inside the forbidden zone on the player's order and drives it out", () => {
+    const { s, cart, carrier } = cartInZone();
+    s.enqueue(
+      playerCommand(P0, { kind: 'moveVehicle', vehicle: cart, x: OUT_OF_ZONE_AT.hx, y: OUT_OF_ZONE_AT.hy }),
+    );
+    s.run(TRIP_TICKS * 4);
+    const p = s.world.get(cart, Position);
+    expect(nodeOfPosition(p.x, p.y)).toEqual(OUT_OF_ZONE_AT);
+    expect(s.world.tryGet(carrier, Rider)?.vehicle).toBe(cart);
   });
 
   it('ignores a source across the water and keeps its seat, the hold waiting unbooked', () => {

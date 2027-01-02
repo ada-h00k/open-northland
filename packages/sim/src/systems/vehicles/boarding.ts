@@ -18,6 +18,7 @@ import { type HalfCellNode, hexDistance, nodeOfPosition } from '../../nav/halfce
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { System, SystemContext } from '../context.js';
 import { vehicleAnchor, vehicleDoorNode } from '../footprint/index.js';
+import { zoneBinding, zoneRefusedWalk } from '../forbidden-zone/index.js';
 import { clearNavState, redirectRoute } from '../movement/nav-state.js';
 import { sendUnit } from '../orders/movement.js';
 import { isFighter } from '../readviews/people/roles.js';
@@ -181,16 +182,18 @@ export function planRider(
     else idle.stand(e, false);
     return true;
   }
-  redirectRoute(world, e, doorNode);
+  if (zoneBinding(world, ctx.content, terrain, e)?.keepsFrom(here, doorNode) === true) idle.stand(e, false);
+  else redirectRoute(world, e, doorNode);
   return true;
 }
 
 /**
  * Keep riders consistent with their seats: a rider whose vehicle is gone or whose seat was taken away is
  * released, one holding a script's detach steps out as soon as its ship lies moored, and one that cannot
- * find a way to the door is dropped where it stands with a lost note. A cargo hand's failed walk to a
- * cargo source or store is not a lost door: it takes the planner's ordinary stranded recovery and keeps
- * its seat. Before the planner, so the ladder's rider rung only sees riders that still belong somewhere.
+ * find a way to the door is dropped where it stands with a lost note, but for one its player's forbidden zone
+ * keeps from it, which waits. A cargo hand's failed walk to a cargo source or store is not a lost door: it
+ * takes the planner's ordinary stranded recovery and keeps its seat. Before the planner, so the ladder's
+ * rider rung only sees riders that still belong somewhere.
  */
 export const riderSystem: System = (world, ctx) => {
   const terrain = ctx.terrain;
@@ -230,6 +233,7 @@ export const riderSystem: System = (world, ctx) => {
     const request = world.tryGet(e, PathRequest);
     if (request?.failed !== true || !world.has(e, Position) || terrain === undefined) continue;
     if (request.goal !== boardingNode(world, ctx, terrain, rider.vehicle)) continue;
+    if (zoneRefusedWalk(world, ctx.content, terrain, e)) continue;
     markLostWay(world, ctx, e, request.goal);
     clearNavState(world, e);
     releaseRider(world, e, rider.vehicle);

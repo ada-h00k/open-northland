@@ -50,8 +50,8 @@ function cheapestShareWeight(counts: Int32Array, size: number): number {
   return Math.floor((sum * REGION_WEIGHT_SCALE) / share);
 }
 
-/** A walk-block overlay that stamps its flips and holds every block in its byte lane, as the structure
- *  mask does. */
+/** A walk-block overlay that stamps its flips and holds every block in its byte lanes, as the structure
+ *  mask does. Blocks in its `extra` lane flip unstamped: whoever moves one tells {@link ClusterRegions.forget}. */
 export interface FlipStampedBlocks extends BlockOverlay {
   blockLanes(): BlockLanes;
   /** The clock {@link flippedSince} reads: it advances with every flip. */
@@ -93,6 +93,8 @@ export class ClusterRegions {
   private readonly centreX: Int16Array;
   private readonly centreY: Int16Array;
   private readonly weights: Uint16Array;
+  /** Per region id: the nodes of the region. */
+  private readonly sizes: Uint16Array;
   /** Per cluster, by region number: the region ids of other clusters a step leads into. */
   private readonly links: (number[][] | undefined)[];
   private readonly areas: (NodeArea | undefined)[];
@@ -125,6 +127,7 @@ export class ClusterRegions {
     this.centreX = new Int16Array(clusters * REGIONS_PER_CLUSTER);
     this.centreY = new Int16Array(clusters * REGIONS_PER_CLUSTER);
     this.weights = new Uint16Array(clusters * REGIONS_PER_CLUSTER);
+    this.sizes = new Uint16Array(clusters * REGIONS_PER_CLUSTER);
     this.links = new Array<number[][] | undefined>(clusters).fill(undefined);
     this.areas = new Array<NodeArea | undefined>(clusters).fill(undefined);
   }
@@ -149,18 +152,22 @@ export class ClusterRegions {
     for (let y = minHy; y <= maxHy; y++) lane.fill(value, y * width + minHx, y * width + maxHx + 1);
   }
 
-  /** Copy every node of `cluster` from one per-node lane into another. */
-  copyCluster(from: Uint8Array, into: Uint8Array, cluster: number): void {
+  /** Write the mask's blocks on every node of `cluster` into a per-node lane, 1 where it is blocked. */
+  copyBlocks(into: Uint8Array, cluster: number): void {
+    const { bytes, extra } = this.mask.blockLanes();
     const { minHx, minHy, maxHx, maxHy } = this.areaOf(cluster);
     const width = this.terrain.width;
     for (let y = minHy; y <= maxHy; y++) {
       const end = y * width + maxHx;
-      for (let node = y * width + minHx; node <= end; node++) into[node] = from[node] ?? 0;
+      for (let node = y * width + minHx; node <= end; node++) {
+        into[node] = (bytes[node] ?? 0) | (extra?.[node] ?? 0);
+      }
     }
   }
 
-  /** Call before a batch of reads: later reads see the mask and the roads as they stand now. */
-  refresh(): void {
+  /** Call before a batch of reads: later reads see the mask and the roads as they stand now. Returns a count
+   *  that moves whenever a region may have. */
+  refresh(): number {
     const mask = this.mask.version;
     const resistance = this.terrain.resistanceClock;
     if (mask !== this.seenMask || resistance !== this.seenResistance) {
@@ -169,6 +176,15 @@ export class ClusterRegions {
       this.epoch += 1;
     }
     this.terrain.resetGate(this.gate, 'land', this.mask, NO_READMITTED);
+    return this.epoch;
+  }
+
+  /** Label the cluster of `node` anew on its next ask, whatever the mask's stamps say. */
+  forget(node: NodeId): void {
+    const cluster = this.clusterOf(node);
+    if (this.state[cluster] === UNBUILT) return;
+    this.state[cluster] = UNBUILT;
+    this.epoch += 1;
   }
 
   clusterOf(node: NodeId): number {
@@ -196,6 +212,11 @@ export class ClusterRegions {
   /** The route factor a walk across the region meets, in {@link REGION_WEIGHT_SCALE} parts. */
   weightOf(region: number): number {
     return this.weights[region] ?? 0;
+  }
+
+  /** The nodes of the region. */
+  sizeOf(region: number): number {
+    return this.sizes[region] ?? 0;
   }
 
   /** The regions of other clusters a step out of `region` enters, in a fixed order. */
@@ -265,6 +286,7 @@ export class ClusterRegions {
         this.centreX,
         this.centreY,
         this.weights,
+        this.sizes,
       );
       this.state[cluster] = regions === NO_REGION ? FRAGMENTED : LABELLED;
       this.regionCounts[cluster] = regions === NO_REGION ? 0 : regions;
@@ -274,7 +296,7 @@ export class ClusterRegions {
 
   /**
    * Number the regions of `area` from 1 in row-major order of their first node, into `labels` per node and
-   * the three lanes from `base`. Returns the region count, or {@link NO_REGION} with every label cleared
+   * the four lanes from `base`. Returns the region count, or {@link NO_REGION} with every label cleared
    * when the cluster holds more than {@link MAX_REGIONS}.
    */
   private label(
@@ -284,6 +306,7 @@ export class ClusterRegions {
     centreX: Int16Array,
     centreY: Int16Array,
     weights: Uint16Array,
+    sizes: Uint16Array,
   ): number {
     const { terrain, gate, queue, factorCounts } = this;
     const { minHx, minHy, maxHx, maxHy } = area;
@@ -333,6 +356,7 @@ export class ClusterRegions {
         centreX[base + regions] = Math.floor(sumX / size);
         centreY[base + regions] = Math.floor(sumY / size);
         weights[base + regions] = cheapestShareWeight(factorCounts, size);
+        sizes[base + regions] = size;
       }
     }
     return regions;
@@ -391,6 +415,7 @@ export class ClusterRegions {
     const centreX = new Int16Array(REGIONS_PER_CLUSTER);
     const centreY = new Int16Array(REGIONS_PER_CLUSTER);
     const weights = new Uint16Array(REGIONS_PER_CLUSTER);
+    const sizes = new Uint16Array(REGIONS_PER_CLUSTER);
     const width = this.terrain.width;
     const served: boolean[] = [];
     let stale = 0;
@@ -398,7 +423,7 @@ export class ClusterRegions {
       const area = this.areaOf(cluster);
       served[cluster] = this.current(cluster, area);
       if (!served[cluster]) continue;
-      const fresh = this.label(area, 0, scratchLabels, centreX, centreY, weights);
+      const fresh = this.label(area, 0, scratchLabels, centreX, centreY, weights, sizes);
       const base = cluster * REGIONS_PER_CLUSTER;
       let same =
         (fresh === NO_REGION) === (this.state[cluster] === FRAGMENTED) &&
@@ -412,7 +437,8 @@ export class ClusterRegions {
         same =
           centreX[label] === this.centreX[base + label] &&
           centreY[label] === this.centreY[base + label] &&
-          weights[label] === this.weights[base + label];
+          weights[label] === this.weights[base + label] &&
+          sizes[label] === this.sizes[base + label];
       }
       if (!same) stale += 1;
     }

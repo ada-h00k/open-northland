@@ -99,7 +99,7 @@ export function planEquipOrder(
     // the map the moment his store ran dry.
     gate: outsideZone(
       equipErrandConfinement(world, terrain, e, here, limit),
-      order.issuer === 'player' ? null : assistantZone(world, terrain, e),
+      order.issuer === 'player' ? null : assistantZone(world, ctx.content, terrain, e),
       here,
     ),
     rank: rankFromSpot(limit, here),

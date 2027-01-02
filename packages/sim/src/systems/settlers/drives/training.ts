@@ -28,6 +28,7 @@ import { postGraduate } from '../../assistant/graduates.js';
 import { practiceWorthwhile } from '../../assistant/practice.js';
 import type { SystemContext } from '../../context.js';
 import { heldGatherGood, holdToGatherGood, jobGathersGood } from '../../economy/gather-goods.js';
+import { assistantZone, outsideZone } from '../../forbidden-zone/index.js';
 import {
   isSchoolOrFoundation,
   mayPractiseAt,
@@ -36,6 +37,7 @@ import {
 } from '../../orders/education.js';
 import { keepingOrderQueue } from '../../orders/guards.js';
 import { takeRallyPost } from '../../orders/rally-point.js';
+import { assistantMaySend } from '../../orders/training.js';
 import { takeSeat } from '../../orders/training-seats.js';
 import { reidleAsJob } from '../../orders/work/index.js';
 import { courseReach } from '../../progression/course-reach.js';
@@ -198,7 +200,8 @@ function settleLesson(plan: PlannerContext, school: Entity, lesson: TradeLesson)
     // A graduate without a workplace takes a free one if the assistant posts graduates, else waits by
     // the school.
     const goods = good === undefined ? [] : [good];
-    if (!world.has(e, JobAssignment) && !postGraduate(world, ctx, terrain, e, here, limit, job, goods))
+    const posts = outsideZone(limit, assistantZone(world, ctx.content, terrain, e), here);
+    if (!world.has(e, JobAssignment) && !postGraduate(world, ctx, terrain, e, here, posts, job, goods))
       world.add(e, GraduateWait, { school });
     // A gatherer taught a good (a collector's iron or gold) leaves school gathering only that good,
     // unless the player already held it to one.
@@ -234,6 +237,7 @@ function stayToPractise(
   if (owner === undefined || jobType === null || !assistantPractisesTrades(world, owner)) return;
   if (world.has(e, OrderQueue)) return;
   if (!practiceWorthwhile(world, ctx, e, jobType) || !mayPractiseAt(world, ctx, e, house)) return;
+  if (!assistantMaySend(world, ctx, e, house)) return;
   world.add(e, TrainingOrder, {
     house,
     drillTicksLeft: practiceCourseTicks(world),

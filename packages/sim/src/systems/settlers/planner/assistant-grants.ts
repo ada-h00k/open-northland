@@ -218,7 +218,7 @@ function awaitsLined(world: World, ctx: SystemContext, spec: GrantSpec, e: Entit
   if (ctx.terrain === undefined) return true;
   const here = nodeUnder(world, ctx.terrain, e);
   if (here === null) return false;
-  const zone = assistantZone(world, ctx.terrain, e);
+  const zone = assistantZone(world, ctx.content, ctx.terrain, e);
   if (zone !== null && !zone.mayWalk(here, source)) return false;
   return goodsSearchGate(world, ctx.content, ctx.terrain, ownerOf(world, e), here).allowsNode(source);
 }
@@ -486,7 +486,11 @@ function grantRouteFor(pass: PlannerPass, e: Entity, owner: number): GrantRoute 
     terrain.nodeAtClamped(nodeHxOfPosition(p.x, p.y), nodeHyOfPosition(p.x, p.y));
   return {
     here,
-    gate: outsideZone(pass.targets.bands.goodsGate(here, owner), assistantZone(world, terrain, e), here),
+    gate: outsideZone(
+      pass.targets.bands.goodsGate(here, owner),
+      assistantZone(world, ctx.content, terrain, e),
+      here,
+    ),
     veto: unreachableGoalVeto(world, ctx, e),
   };
 }

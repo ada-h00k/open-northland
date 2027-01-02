@@ -136,4 +136,27 @@ describe('CorridorRoutes', () => {
       terrain.nodeAt(line, 20),
     );
   });
+
+  it('searches under the regions of another mask, round the blocks of its extra lane too', () => {
+    const terrain = riverLand();
+    const routes = fresh(terrain, new StampedMask(terrain));
+    const painted = new Uint8Array(terrain.nodeCount);
+    const regions = new ClusterRegions(terrain, new StampedMask(terrain, painted));
+    const start = terrain.nodeAt(4, 20);
+    const goal = terrain.nodeAt(40, 20);
+    const line = 22;
+    const gap = terrain.nodeAt(line, 60);
+    for (let y = 0; y < SIZE; y++) painted[terrain.nodeAt(line, y)] = 1;
+    painted[gap] = 0;
+    const under = (searched?: ClusterRegions) =>
+      routes.find(start, goal, { explored: 0 }, undefined, searched);
+    const round = under(regions);
+    if (!Array.isArray(round)) throw new Error('a way leads through the gap');
+    expect(round).toContain(gap);
+    expect(round.filter((node) => painted[node] === 1)).toEqual([]);
+    expect(under()).toContain(terrain.nodeAt(line, 20));
+    painted[gap] = 1;
+    regions.forget(gap);
+    expect(under(regions)).toBe('unreachable');
+  });
 });

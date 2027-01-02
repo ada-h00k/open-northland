@@ -2,7 +2,7 @@ import { Carrying, HaulingCart, type HaulingLift } from '../../../../components/
 import type { Entity } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
 import { collectStandOf } from '../../../footprint/index.js';
-import { groundOutsideZone, standsInZone } from '../../../forbidden-zone/index.js';
+import { zoneBinding } from '../../../forbidden-zone/index.js';
 import { isTrader } from '../../../readviews/jobs.js';
 import { boardingNode } from '../../../vehicles/crew.js';
 import {
@@ -72,13 +72,13 @@ export function planHaulingCart(plan: PlannerContext, seatClaims: WorkSeatClaims
 function cartWorkNodeOrRelease(plan: PlannerContext, vehicle: Entity): NodeId | null {
   const { world, ctx, terrain, entity: e, here } = plan;
   const node = cartWorkNode(world, ctx, terrain, vehicle) ?? boardingNode(world, ctx, terrain, vehicle);
+  // One left in the forbidden zone is given up, but a puller still inside takes it out with him.
+  const zone = zoneBinding(world, ctx.content, terrain, e);
   if (
     node !== null &&
     terrain.componentOf(node) === terrain.componentOf(here) &&
     (node === here || unreachableGoalVeto(world, ctx, e)?.(node) !== true) &&
-    // One left in the forbidden zone is given up, but a puller still inside takes it out with him.
-    (groundOutsideZone(world, ctx.content, terrain, e, here)?.(node) !== false ||
-      standsInZone(world, terrain, e, here))
+    (zone === null || zone.holds(here) || zone.mayWalk(here, node))
   ) {
     return node;
   }

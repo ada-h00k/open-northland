@@ -54,6 +54,9 @@ const WALK_BACK_TICKS = 600;
 /** A river column east of the school, cutting off the far bank. */
 const RIVER_COLUMN = 13;
 
+/** In half-cell nodes, over the school and the mill beside it. */
+const ZONE_RADIUS = 14;
+
 type Target = 'job' | 'good';
 
 /**
@@ -136,6 +139,26 @@ function postGraduates(sim: Simulation, enabled: boolean): void {
 }
 
 describe('school graduates', () => {
+  it('is not posted to a workplace inside the forbidden zone from a school inside it', () => {
+    const { sim, pupil, house } = school(COLLECTOR, CARPENTER);
+    building(sim, SAWMILL, { x: SCHOOL_AT.x + 4, y: SCHOOL_AT.y });
+    postGraduates(sim, true);
+    sim.enqueue(
+      playerCommand(SEAT, {
+        kind: 'paintForbiddenZone',
+        player: SEAT,
+        stamps: [{ x: 2 * SCHOOL_AT.x, y: 2 * SCHOOL_AT.y }],
+        radius: ZONE_RADIUS,
+        shape: 'circle',
+        closed: true,
+      }),
+    );
+    sim.step();
+    graduate(sim, pupil, house, CARPENTER);
+    expect(sim.world.get(pupil, Settler).jobType).toBe(CARPENTER);
+    expect(sim.world.has(pupil, JobAssignment)).toBe(false);
+  });
+
   it('waits by the school when the assistant does not post graduates', () => {
     const { sim, pupil, house } = school(COLLECTOR, CARPENTER);
     building(sim, SAWMILL, { x: 4, y: 4 });

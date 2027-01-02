@@ -29,7 +29,7 @@ import {
   type WalkLengths,
 } from '../../nav/node-circle.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../nav/terrain/index.js';
-import { type ForbiddenZoneView, outsideZone, tradeZone } from '../forbidden-zone/index.js';
+import { type ForbiddenZoneView, outsideZone, tradeZone, zoneBinding } from '../forbidden-zone/index.js';
 import {
   isCarrierJobRow,
   isDruidJob,
@@ -315,7 +315,7 @@ function limitFrom(
   const owner = world.tryGet(e, Owner);
   if (!world.has(e, Settler) || owner === undefined) return null;
   const jobType = personJobOf(world, content, e);
-  const zone = ordered ? null : tradeZone(world, content, terrain, owner.player, jobType);
+  const zone = ordered ? null : zoneBinding(world, content, terrain, e);
   return computeNavigationLimit(world, content, terrain, jobType, owner.player, hx, hy, zone);
 }
 
@@ -339,12 +339,21 @@ class WalkConfinement implements NavigationLimit, WalkLengths {
     readonly revision: number,
     /** The forbidden zone it keeps out of; a walk's length is measured as if there were none. */
     readonly zone: ForbiddenZoneView | null,
-  ) {}
+  ) {
+    this.zoneRevision = zone?.revision;
+  }
+
+  private readonly zoneRevision: number | undefined;
 
   private reach: WalkReach | null = null;
   private askedAt = -1;
   private innerBounds: NodeBox = EMPTY_BOX;
   private widened: NodeBox = EMPTY_BOX;
+
+  /** Whether it was made under `zone` as it is painted now. */
+  keepsOutOf(zone: ForbiddenZoneView | null): boolean {
+    return this.zone === zone && this.zoneRevision === zone?.revision;
+  }
 
   /** The spot's walk reach, asked again only after a world write: no reach moves without one. */
   private walk(): WalkReach | null {
@@ -459,10 +468,11 @@ const walkConfinements = new WeakMap<World, GenerationalCache<WalkConfinement>>(
 const neighbourScratch: NodeId[] = [];
 
 /**
- * The confinement an equip errand shops inside: the settler's own `limit`, or, for a job with none
- * (a soldier) and for a recruit being armed, the settlement network at his feet - the original's
- * equipment-search bound. The store search cuts it further to the goods search from `here`. The errand
- * and the pick menu both read it, so a menu row names only a store the fetch can reach.
+ * The confinement an equip errand shops inside: the settler's own `limit`, or, for a job signposts do not
+ * confine (a soldier) and for a recruit being armed, the settlement network at his feet - the original's
+ * equipment-search bound. A forbidden zone is the caller's to keep out of. The store search cuts it further
+ * to the goods search from `here`. The errand and the pick menu both read it, so a menu row names only a
+ * store the fetch can reach.
  */
 export function equipErrandConfinement(
   world: World,
@@ -471,7 +481,7 @@ export function equipErrandConfinement(
   here: NodeId,
   limit: NavigationLimit | null,
 ): NavigationLimit | undefined {
-  if (limit !== null && !world.has(e, AssistantRecruit)) return limit;
+  if (limit instanceof WalkConfinement && !world.has(e, AssistantRecruit)) return limit;
   const owner = ownerOf(world, e);
   if (owner === undefined) return limit ?? undefined;
   return networkLimitAt(world, terrain, owner, terrain.xOf(here), terrain.yOf(here)) ?? undefined;
@@ -527,7 +537,7 @@ function confinementAt(
   }
   const key = spotKey(terrain, 2 * player + (carrier ? 1 : 0), hx, hy);
   const known = key === null ? undefined : held.get(key);
-  if (known?.revision === revision && known.terrain === terrain && known.zone === zone) return known;
+  if (known?.revision === revision && known.terrain === terrain && known.keepsOutOf(zone)) return known;
   const made = new WalkConfinement(world, content, terrain, player, hx, hy, carrier, revision, zone);
   if (key !== null) held.set(key, made);
   return made;

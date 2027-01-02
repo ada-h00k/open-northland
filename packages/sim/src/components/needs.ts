@@ -6,10 +6,14 @@ export type NeedKind = 'hunger' | 'fatigue' | 'piety' | 'enjoyment';
 /**
  * A player order to answer one need now, whatever the bar reads: the drive ladder runs that need's rung as
  * if it were pressing, and the atomic that answers the need clears the order. A move, attack, or trade
- * order calls it off. Source basis: the original's own eat/sleep/talk/pray buttons set the settler's need
- * task directly (`misclogic` 4/6/8/10).
+ * order calls it off. `unserved` stands while nothing in reach answers it and the settler goes about its own
+ * work. Source basis: the original's own eat/sleep/talk/pray buttons set the settler's need task directly
+ * (`misclogic` 4/6/8/10).
  */
-export const NeedOrder = defineComponent<{ need: NeedKind }>('NeedOrder', 'settlers');
+export const NeedOrder = defineComponent<{ need: NeedKind; unserved?: true | undefined }>(
+  'NeedOrder',
+  'settlers',
+);
 
 /**
  * Present while the player has prohibited this soldier's regeneration: it answers a need only from a draught

@@ -1,80 +1,276 @@
-import { ForbiddenZone } from '../../components/index.js';
+import type { ContentSet } from '@open-northland/data';
+import { ForbiddenZone, isMachinePlayer } from '../../components/index.js';
+import { stepCache } from '../../ecs/step-caches.js';
 import type { World } from '../../ecs/world.js';
 import type { BlockLanes, BlockOverlay } from '../../nav/block-overlay.js';
+import {
+  ClusterRegions,
+  type FlipStampedBlocks,
+  type Ground,
+  RegionGrounds,
+} from '../../nav/pathfinding/index.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
+import { structureGrounds } from '../footprint/structure-grounds.js';
+import { type WalkBlockMask, walkBlockMask } from '../footprint/walk-block-mask.js';
 
-/** The label of a node the zone closes, and of one nobody walks on. */
-const UNLABELLED = 0;
-/** The exit of a node the zone leaves open, and of one no walk out starts from. */
+/** The exit of a node nobody has to leave, and of one no walk out starts from. */
 const NO_EXIT = -1;
 
-/** One player's forbidden zone over one terrain, as the walks of his people read it. */
+/** The open nodes up to which ground the zone cuts off larger ground counts as its own: a hole the brush left,
+ *  or a corner between the zone and a wood, holds no life of its own. Authored. */
+const SCRAP_MAX_NODES = 512;
+
+/** A count that {@link ForbiddenZoneView.level} never gives. */
+const UNREAD = -1;
+
+/** One player's forbidden zone over one terrain, as the walks of his people read it. Held for as long as he
+ *  has one and repainted in place. */
 export class ForbiddenZoneView {
   /** One byte per node, 1 where the zone closes it. */
   readonly closedNodes: Uint8Array;
-  private labels: Int32Array | undefined;
-  private exits: Int32Array | undefined;
+  /** The open grounds the zone and the structures leave. */
+  readonly grounds: RegionGrounds;
+  /** Moves with every repainting. */
+  revision = 0;
+  private painted: readonly number[] = [];
+  /** The {@link level} the two below were read at. */
+  private largestLevel = UNREAD;
+  private exitsLevel = UNREAD;
+  /** By stretch of ground the structures leave: the open nodes of the largest the zone leaves of it. */
+  private readonly largest = new Map<Ground, number>();
+  /** Per node: {@link exitFrom}'s answer, and the nodes that have one. */
+  private readonly exits: Int32Array;
+  private readonly leavers: NodeId[] = [];
+  private readonly beside: NodeId[] = [];
 
   constructor(
     readonly terrain: TerrainGraph,
-    readonly runs: readonly number[],
+    private readonly structures: WalkBlockMask,
+    /** The open grounds the structures alone leave. */
+    private readonly unzoned: RegionGrounds,
+    runs: readonly number[],
   ) {
-    this.closedNodes = nodesOfRuns(runs, terrain.nodeCount);
+    this.closedNodes = new Uint8Array(terrain.nodeCount);
+    this.exits = new Int32Array(terrain.nodeCount).fill(NO_EXIT);
+    const blocks = new ZonedStructures(structures, this.closedNodes);
+    this.grounds = new RegionGrounds(new ClusterRegions(terrain, blocks));
+    this.repaint(runs);
+  }
+
+  get runs(): readonly number[] {
+    return this.painted;
+  }
+
+  repaint(runs: readonly number[]): void {
+    const { closedNodes } = this;
+    const { regions } = this.grounds;
+    const now = nodesOfRuns(runs, closedNodes.length);
+    for (let node = 0 as NodeId; node < now.length; node++) {
+      if (now[node] !== closedNodes[node]) regions.forget(node);
+    }
+    closedNodes.set(now);
+    this.painted = runs;
+    this.revision++;
   }
 
   closes(node: NodeId): boolean {
     return this.closedNodes[node] === 1;
   }
 
-  /**
-   * Whether a walk from `from` may end on `to` without touching the zone: `to` lies outside it, and the
-   * ground the zone leaves open joins the two. A node nobody walks on has no side to judge, and a walker
-   * inside the zone may leave it any way. Approximation: structures are not read, so a wall that seals the
-   * only way round is found by the route search.
-   */
-  mayWalk(from: NodeId, to: NodeId): boolean {
-    if (this.closes(to)) return false;
-    this.labels ??= openGroundLabels(this.terrain, this.closedNodes);
-    const a = this.labels[from] as number;
-    const b = this.labels[to] as number;
-    return a === UNLABELLED || b === UNLABELLED || a === b;
+  /** Whether a man on `node` is to walk out: the zone closes it, or leaves it on a scrap of ground. */
+  holds(node: NodeId): boolean {
+    return this.closes(node) || this.isScrap(node);
   }
 
-  /** The open node nearest `node`, a closed one, by the steps of the route search; null when its ground has
-   *  none. Structures are not read. */
+  /** Whether `node` lies on {@link SCRAP_MAX_NODES} or less of ground that the zone cuts off larger ground. */
+  isScrap(node: NodeId): boolean {
+    const ground = this.grounds.at(node);
+    if (ground === null || !ground.whole || ground.nodes > SCRAP_MAX_NODES) return false;
+    const unzoned = this.unzoned.at(node);
+    if (unzoned === null || unzoned.nodes <= ground.nodes) return false;
+    return (this.largestOf(unzoned) ?? 0) > ground.nodes;
+  }
+
+  /**
+   * Whether a walk from `from` may end on `to` without touching the zone: some way round it and every
+   * structure joins the two. One the zone holds may go to any open ground but a scrap, and anywhere at all
+   * where no way leads out of it. True where the grounds do not tell, and the route search finds out.
+   */
+  mayWalk(from: NodeId, to: NodeId): boolean {
+    if (this.closes(to)) return this.closes(from) && this.exitFrom(from) === null;
+    if (this.holds(from)) return !this.isScrap(to);
+    return this.grounds.joins(from, to) !== false;
+  }
+
+  /** Whether the zone is what keeps a walk from `from` off `to`, where the structures alone would not. */
+  keepsFrom(from: NodeId, to: NodeId): boolean {
+    return !this.mayWalk(from, to) && this.joinsUnzoned(from, to);
+  }
+
+  /** Whether the structures alone leave a way from `from` to `to`, through the zone or not. */
+  joinsUnzoned(from: NodeId, to: NodeId): boolean {
+    return this.unzoned.joins(from, to) !== false;
+  }
+
+  /** The free node the zone does not hold that is nearest `node`, one it does, by the steps of the route
+   *  search; null when structures and water leave no way to any. */
   exitFrom(node: NodeId): NodeId | null {
-    this.exits ??= nearestOpenNodes(this.terrain, this.closedNodes);
+    const level = this.level();
+    if (this.exitsLevel !== level) {
+      this.exitsLevel = level;
+      this.findExits();
+    }
     const exit = this.exits[node] as number;
     return exit === NO_EXIT ? null : (exit as NodeId);
   }
 
-  /** Whether a walk over `nodes` steps into the zone; one that starts inside it is on its way out. */
-  crossedBy(nodes: readonly NodeId[], from = 0): boolean {
-    const first = nodes[from];
-    if (first === undefined || this.closes(first)) return false;
+  /** A count that moves whenever the zone or a structure has: each of its parts only grows. */
+  private level(): number {
+    return this.revision + this.grounds.epoch + this.unzoned.epoch;
+  }
+
+  private largestOf(unzoned: Ground): number | undefined {
+    const level = this.level();
+    if (this.largestLevel !== level) {
+      this.largestLevel = level;
+      this.measureGrounds();
+    }
+    return this.largest.get(unzoned);
+  }
+
+  /** Any ground the zone cuts off another borders on a node it closes. */
+  private measureGrounds(): void {
+    const { largest, grounds, unzoned } = this;
+    largest.clear();
+    this.eachBorder((_, open) => {
+      const ground = grounds.at(open);
+      const stretch = unzoned.at(open);
+      if (ground === null || stretch === null) return false;
+      const nodes = ground.whole ? ground.nodes : Number.POSITIVE_INFINITY;
+      if (nodes > (largest.get(stretch) ?? 0)) largest.set(stretch, nodes);
+      return false;
+    });
+  }
+
+  /** Breadth-first from the nodes beside the ground to leave for, started row by row. A man on a blocked node
+   *  steps off it, but nobody walks across one. */
+  private findExits(): void {
+    const { terrain, structures, exits, leavers, beside } = this;
+    for (const node of leavers) exits[node] = NO_EXIT;
+    leavers.length = 0;
+    const blocked: NodeId[] = [];
+    const reach = (node: NodeId, exit: number): void => {
+      exits[node] = exit;
+      (structures.has(node) ? blocked : leavers).push(node);
+    };
+    this.eachBorder((node, open) => {
+      if (this.isScrap(open)) return false;
+      reach(node, open);
+      return true;
+    });
+    for (let head = 0; head < leavers.length; head++) {
+      const node = leavers[head] as NodeId;
+      const count = terrain.walkableNeighboursInto(node, beside);
+      for (let k = 0; k < count; k++) {
+        const next = beside[k] as NodeId;
+        if (exits[next] === NO_EXIT && this.holds(next)) reach(next, exits[node] as number);
+      }
+    }
+    for (let head = 0; head < blocked.length; head++) {
+      const node = blocked[head] as NodeId;
+      const count = terrain.walkableNeighboursInto(node, beside);
+      for (let k = 0; k < count; k++) {
+        const next = beside[k] as NodeId;
+        if (exits[next] === NO_EXIT && this.closes(next) && structures.has(next))
+          reach(next, exits[node] as number);
+      }
+    }
+    for (const node of blocked) leavers.push(node);
+  }
+
+  /** Visit each closed node with each free node beside it that the zone leaves open, row by row, until `visit`
+   *  is done with the closed one. */
+  private eachBorder(visit: (closed: NodeId, open: NodeId) => boolean): void {
+    const { terrain, structures, painted } = this;
+    const beside: NodeId[] = [];
+    for (let i = 0; i < painted.length; i += 2) {
+      for (let node = painted[i] as NodeId; node < (painted[i + 1] as number); node++) {
+        if (!terrain.isWalkable(node)) continue;
+        const count = terrain.walkableNeighboursInto(node, beside);
+        for (let k = 0; k < count; k++) {
+          const open = beside[k] as NodeId;
+          if (!this.closes(open) && !structures.has(open) && visit(node, open)) break;
+        }
+      }
+    }
+  }
+
+  /** Whether a walk over `nodes` from index `from` steps into the zone; one that starts inside it may walk
+   *  out first. */
+  crossedBy(nodes: readonly NodeId[], from: number): boolean {
+    let at = from;
+    while (at < nodes.length && this.closes(nodes[at] as NodeId)) at++;
+    return this.closesAfter(nodes, at);
+  }
+
+  /** Whether the zone closes a node of `nodes` past index `from`. */
+  closesAfter(nodes: readonly NodeId[], from: number): boolean {
     for (let i = from + 1; i < nodes.length; i++) if (this.closes(nodes[i] as NodeId)) return true;
     return false;
   }
 }
 
-/** A walk-block overlay with a forbidden zone's ground closed besides. */
+/** The structure mask with a forbidden zone's ground closed besides, in the lanes' `extra`. */
+class ZonedStructures implements FlipStampedBlocks {
+  private readonly lanes: BlockLanes;
+
+  constructor(
+    private readonly structures: WalkBlockMask,
+    private readonly closed: Uint8Array,
+  ) {
+    this.lanes = { ...structures.blockLanes(), extra: closed };
+  }
+
+  has(node: NodeId): boolean {
+    return this.closed[node] === 1 || this.structures.has(node);
+  }
+
+  /** A zone always closes some node. */
+  get size(): number {
+    return this.structures.size + 1;
+  }
+
+  get version(): number {
+    return this.structures.version;
+  }
+
+  flippedSince(...asked: Parameters<WalkBlockMask['flippedSince']>): boolean {
+    return this.structures.flippedSince(...asked);
+  }
+
+  blockLanes(): BlockLanes {
+    this.structures.catchUp();
+    return this.lanes;
+  }
+}
+
+/** A walk-block overlay, bodies and all, with a forbidden zone's ground closed besides. */
 export class ZonedBlocks implements BlockOverlay {
   readonly size: number;
   private readonly lanes: BlockLanes | undefined;
 
   constructor(
     private readonly inner: BlockOverlay,
-    private readonly zone: ForbiddenZoneView,
+    private readonly closed: Uint8Array,
   ) {
-    // A view exists only for a painted zone, so it always blocks something.
+    // A zone always closes some node.
     this.size = inner.size + 1;
     const lanes = inner.blockLanes?.();
-    this.lanes =
-      lanes === undefined || lanes.extra !== undefined ? undefined : { ...lanes, extra: zone.closedNodes };
+    this.lanes = lanes === undefined || lanes.extra !== undefined ? undefined : { ...lanes, extra: closed };
   }
 
   has(node: NodeId): boolean {
-    return this.zone.closes(node) || this.inner.has(node);
+    return this.closed[node] === 1 || this.inner.has(node);
   }
 
   blockLanes(): BlockLanes | undefined {
@@ -83,36 +279,60 @@ export class ZonedBlocks implements BlockOverlay {
 }
 
 interface ZoneViews {
-  readonly membership: number;
-  readonly values: number;
   readonly terrain: TerrainGraph;
-  readonly byPlayer: ReadonlyMap<number, ForbiddenZoneView>;
+  readonly byPlayer: Map<number, ForbiddenZoneView>;
+  membership: number;
+  values: number;
 }
 
-/** Derived state, never hashed: each view is a pure function of its runs and the terrain. */
-const viewsByWorld = new WeakMap<World, ZoneViews>();
+/** Derived state, never hashed: each view is a pure function of its runs, the terrain and the structures. */
+const viewsByWorld = stepCache<World, ZoneViews>();
 
-/** `player`'s zone, or null while he has painted none. The view is one object until he paints again. */
+/** `player`'s zone, or null while he has painted none. One a computer plays for has none either: it cannot
+ *  lift what he painted, which holds again once he is back. */
 export function forbiddenZoneOf(
   world: World,
+  content: ContentSet,
   terrain: TerrainGraph,
   player: number,
 ): ForbiddenZoneView | null {
   const membership = world.componentGeneration(ForbiddenZone);
   const values = world.componentValueGeneration(ForbiddenZone);
   let held = viewsByWorld.get(world);
-  if (held?.membership !== membership || held.values !== values || held.terrain !== terrain) {
-    const byPlayer = new Map<number, ForbiddenZoneView>();
-    for (const e of world.canonicalQuery(ForbiddenZone)) {
-      const zone = world.get(e, ForbiddenZone);
-      if (byPlayer.has(zone.player)) continue;
-      const was = held?.terrain === terrain ? held.byPlayer.get(zone.player) : undefined;
-      byPlayer.set(zone.player, was?.runs === zone.runs ? was : new ForbiddenZoneView(terrain, zone.runs));
-    }
-    held = { membership, values, terrain, byPlayer };
+  if (held?.terrain !== terrain) {
+    held = { terrain, byPlayer: new Map(), membership: -1, values: -1 };
     viewsByWorld.set(world, held);
+    world.registerCacheVerifier('forbiddenZones', () =>
+      [...(viewsByWorld.get(world)?.byPlayer.values() ?? [])].flatMap((view) =>
+        view.grounds.regions.verify(),
+      ),
+    );
   }
-  return held.byPlayer.get(player) ?? null;
+  if (held.membership !== membership || held.values !== values) {
+    held.membership = membership;
+    held.values = values;
+    takeZones(world, content, held);
+  }
+  const view = held.byPlayer.get(player);
+  return view === undefined || isMachinePlayer(world, player) ? null : view;
+}
+
+/** Bring the held views in line with the zones painted now. */
+function takeZones(world: World, content: ContentSet, held: ZoneViews): void {
+  const { terrain, byPlayer } = held;
+  const painted = new Set<number>();
+  for (const e of world.canonicalQuery(ForbiddenZone)) {
+    const { player, runs } = world.get(e, ForbiddenZone);
+    if (painted.has(player)) continue;
+    painted.add(player);
+    const view = byPlayer.get(player);
+    if (view === undefined) {
+      const structures = walkBlockMask(world, { content }, terrain);
+      const unzoned = structureGrounds(world, { content }, terrain);
+      byPlayer.set(player, new ForbiddenZoneView(terrain, structures, unzoned, runs));
+    } else if (view.runs !== runs) view.repaint(runs);
+  }
+  for (const player of [...byPlayer.keys()]) if (!painted.has(player)) byPlayer.delete(player);
 }
 
 /** One byte per node, 1 where `runs` cover it. */
@@ -133,60 +353,4 @@ export function runsOfNodes(nodes: Uint8Array): number[] {
     start = nodes.indexOf(1, end);
   }
   return runs;
-}
-
-/** Labels from 1 up the separate grounds a walk reaches without entering `closed`, over the same steps the
- *  route search takes. */
-function openGroundLabels(terrain: TerrainGraph, closed: Uint8Array): Int32Array {
-  const labels = new Int32Array(terrain.nodeCount);
-  const open: NodeId[] = [];
-  const beside: NodeId[] = [];
-  let label = UNLABELLED;
-  for (let y = 0; y < terrain.height; y++) {
-    for (let x = 0; x < terrain.width; x++) {
-      const seed = terrain.nodeAt(x, y);
-      if (labels[seed] !== UNLABELLED || closed[seed] === 1 || !terrain.isWalkable(seed)) continue;
-      label++;
-      labels[seed] = label;
-      open.push(seed);
-      for (let node = open.pop(); node !== undefined; node = open.pop()) {
-        const count = terrain.walkableNeighboursInto(node, beside);
-        for (let i = 0; i < count; i++) {
-          const next = beside[i] as NodeId;
-          if (labels[next] !== UNLABELLED || closed[next] === 1) continue;
-          labels[next] = label;
-          open.push(next);
-        }
-      }
-    }
-  }
-  return labels;
-}
-
-/** Per closed node, the open node a breadth-first walk over the closed ground reaches first, rings started
- *  row by row. */
-function nearestOpenNodes(terrain: TerrainGraph, closed: Uint8Array): Int32Array {
-  const exits = new Int32Array(terrain.nodeCount).fill(NO_EXIT);
-  const queue: NodeId[] = [];
-  const beside: NodeId[] = [];
-  const spread = (node: NodeId, exit: NodeId): void => {
-    const count = terrain.walkableNeighboursInto(node, beside);
-    for (let i = 0; i < count; i++) {
-      const next = beside[i] as NodeId;
-      if (closed[next] !== 1 || exits[next] !== NO_EXIT) continue;
-      exits[next] = exit;
-      queue.push(next);
-    }
-  };
-  for (let y = 0; y < terrain.height; y++) {
-    for (let x = 0; x < terrain.width; x++) {
-      const node = terrain.nodeAt(x, y);
-      if (closed[node] !== 1 && terrain.isWalkable(node)) spread(node, node);
-    }
-  }
-  for (let head = 0; head < queue.length; head++) {
-    const node = queue[head] as NodeId;
-    spread(node, exits[node] as NodeId);
-  }
-  return exits;
 }

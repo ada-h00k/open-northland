@@ -917,6 +917,30 @@ describe('the training queue', () => {
     }
   });
 
+  it('drafts nobody for a weapon that lies in the forbidden zone, and arms the men with the one outside', () => {
+    const sim = new Simulation({ seed: 1, content: bowContent(), map: grassMap(16, 6) });
+    setNeedsEnabled(sim.world, false);
+    barracksAt(sim, 6, 3);
+    const men = [settlerAt(sim, CIVILIST, 2, 2), settlerAt(sim, CIVILIST, 2, 4)];
+    pileAt(sim, 13, 3, new Map([[SWORD_LONG_GOOD, men.length]]));
+    sim.enqueueSetup({
+      kind: 'paintForbiddenZone',
+      player: PLAYER,
+      stamps: [{ x: 27, y: 6 }],
+      radius: 4,
+      shape: 'circle',
+      closed: true,
+    });
+    setCounter(sim, 'trainSword', men.length);
+    run(sim, 4 * BEAT_TICKS);
+    expect(men.filter((e) => sim.world.has(e, AssistantRecruit))).toEqual([]);
+
+    pileAt(sim, 9, 3, new Map([[BOW_GOOD, men.length]]));
+    setCounter(sim, 'trainBow', men.length);
+    runUntil(sim, () => men.every((e) => played(sim, e) === ARCHER), 3000, 'both armed with bows');
+    expect(sim.assistantCounters(PLAYER).trainSword.value).toBe(men.length);
+  });
+
   it('calls off the arming of a recruit still waiting for a weapon once his counter is lowered', () => {
     const sim = trainSim();
     const recruit = drilledRecruitAt(sim, 3, 3, barracksAt(sim, 6, 3));

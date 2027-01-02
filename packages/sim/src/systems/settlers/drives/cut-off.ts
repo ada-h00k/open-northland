@@ -17,7 +17,7 @@ import { jobCanHarvest } from '../../economy/work-flag.js';
 import { homeUsedBy } from '../../family/households.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
 import { interactionNodeId } from '../../footprint/interaction.js';
-import { groundOutsideZone } from '../../forbidden-zone/index.js';
+import { zoneBinding } from '../../forbidden-zone/index.js';
 import { personJobOf } from '../../readviews/people/stage.js';
 import { confinedJob, type NavigationLimit, navigationLimitFor } from '../../signposts/index.js';
 import { entityNode } from '../../spatial/nodes.js';
@@ -148,7 +148,8 @@ export function zoneKeepsFrom(
   e: Entity,
   goal: NodeId,
 ): boolean {
-  return groundOutsideZone(world, ctx.content, terrain, e, entityNode(world, terrain, e))?.(goal) === false;
+  const zone = zoneBinding(world, ctx.content, terrain, e);
+  return zone?.keepsFrom(entityNode(world, terrain, e), goal) === true;
 }
 
 /** {@link zoneKeepsFrom} for a construction or repair site: every stand of its crew lies behind the zone. */
@@ -161,10 +162,14 @@ export function siteBehindZone(
 ): boolean {
   // Aboard a vehicle he stands nowhere.
   if (!world.has(e, Position)) return false;
-  const open = groundOutsideZone(world, ctx.content, terrain, e, entityNode(world, terrain, e));
-  if (open === null) return false;
+  const zone = zoneBinding(world, ctx.content, terrain, e);
+  if (zone === null) return false;
+  const here = entityNode(world, terrain, e);
   const stands = openWorkCells(world, ctx, terrain, dynamicBlockOverlay(world, ctx, terrain), site);
-  return stands.length > 0 && !stands.some(open);
+  return (
+    !stands.some((stand) => zone.mayWalk(here, stand)) &&
+    stands.some((stand) => zone.joinsUnzoned(here, stand))
+  );
 }
 
 /** Tell the player as soon as an order posts, flags or houses `e` beyond its reach. A far workplace or
@@ -183,9 +188,8 @@ export function markIfPostedOutOfReach(world: World, ctx: SystemContext, e: Enti
     return;
   }
   const home = homeUsedBy(world, ctx, e);
-  if (home !== undefined && doorOutOfReach(world, ctx, terrain, home, limit) !== null) {
-    announceLostWay(world, ctx, e);
-  }
+  const door = home === undefined ? null : doorOutOfReach(world, ctx, terrain, home, limit);
+  if (door !== null && !zoneKeepsFrom(world, ctx, terrain, e, door)) announceLostWay(world, ctx, e);
 }
 
 function doorOutOfReach(

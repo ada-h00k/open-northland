@@ -23,6 +23,7 @@ import type { NodeId, TerrainGraph } from '../nav/terrain/index.js';
 import { worldDistance } from '../nav/world-metric.js';
 import type { SystemContext } from './context.js';
 import { buildingDoorwayNodes, dynamicBlockOverlay, routeRegions } from './footprint/index.js';
+import { groundOutsideZone } from './forbidden-zone/index.js';
 import {
   clearNavState,
   isTravelling,
@@ -183,7 +184,8 @@ export function nodeBeside(
 /**
  * The one of `nodes` for `walker` to stand on, never a doorway: the nearest one with an open side no other
  * settler stands on, then one another settler stands on, and a sealed nook only when nothing else is left, so a
- * pair always meets. Equal picks keep the first node in scan order. Undefined when the walker reaches none.
+ * pair always meets. Equal picks keep the first node in scan order. Undefined when the walker reaches none, or
+ * none outside his player's forbidden zone.
  */
 export function nearestStand(
   world: World,
@@ -198,6 +200,7 @@ export function nearestStand(
   const regions = routeRegions(world, ctx, terrain);
   const standing = stationaryOwnedSettlers(world);
   const doorways = buildingDoorwayNodes(world, ctx, terrain);
+  const open = groundOutsideZone(world, ctx.content, terrain, walker, from);
   let goal: NodeId | undefined;
   let goalSealed = false;
   let goalTaken = false;
@@ -210,7 +213,8 @@ export function nearestStand(
       blocked.has(node) ||
       doorways.has(node) ||
       terrain.componentOf(from) !== terrain.componentOf(node) ||
-      regions.unroutable(from, node)
+      regions.unroutable(from, node) ||
+      open?.(node) === false
     )
       continue;
     const sealed = !hasOpenSide(terrain, node, blocked);

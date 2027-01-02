@@ -40,6 +40,7 @@ import { worldDistance } from '../../nav/world-metric.js';
 import type { SystemContext } from '../context.js';
 import { routeRegions } from '../footprint/index.js';
 import { walkBlockMask } from '../footprint/walk-block-mask.js';
+import { walkZone } from '../forbidden-zone/index.js';
 import { hasBodyCollision, standingFighterPosts } from '../movement/collision/index.js';
 import { isMarching } from '../movement/march/marching.js';
 import {
@@ -413,7 +414,10 @@ export function chase(
     weapon.minRange <= 1 && order?.target === target.entity && order.breach?.stand === null;
   const terrainBank = terrain.isWalkable(here) ? terrain.componentOf(here) : null;
   const banked = crowdedBreach ? slots.hasBank(here, e) : terrainBank !== null;
-  const onOurBank = bankTest(terrain, slots, e, here, banked, crowdedBreach, terrainBank);
+  const onLand = bankTest(terrain, slots, e, here, banked, crowdedBreach, terrainBank);
+  // A hunter shoots from outside his player's forbidden zone.
+  const zone = walkZone(world, ctx.content, terrain, e);
+  const onOurBank = zone === null ? onLand : (cell: NodeId) => onLand(cell) && zone.mayWalk(here, cell);
 
   // An ordered man marches on a target far off with his band (`movement/march`). The places round it go to
   // those who have come in sight of it, so the ones behind hold none and nobody turns them back.

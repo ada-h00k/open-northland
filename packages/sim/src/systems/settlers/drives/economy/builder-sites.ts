@@ -12,6 +12,7 @@ import type { NodeId } from '../../../../nav/terrain/index.js';
 import { needsRepair } from '../../../economy/repair.js';
 import { constructionSiteAvailableTo, isSoloSite, siteClaimHolder } from '../../../economy/site-claim.js';
 import { type RouteRegions, routeRegions } from '../../../footprint/route-regions.js';
+import { outsideZone, zoneBinding } from '../../../forbidden-zone/index.js';
 import { type RoadSitePlan, type RoadSiteRole, roadSitePlan } from '../../../roads/site-plan.js';
 import type { NavigationLimit } from '../../../signposts/index.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
@@ -77,10 +78,11 @@ export class BuilderSiteSearch {
   }
 
   /** The nearest site of the player's run. The run is an order, like a pin: it goes on past the signpost
-   *  area, to any site the builder can walk to. */
+   *  area, to any site the builder can walk to outside his player's forbidden zone. */
   nearestRunSite(mode: BuildRunKind): Entity | null {
-    const { targets } = this.plan;
-    const standable = standableSite(this.plan, this.spacing, null, this.foundations);
+    const { targets, world, ctx, terrain, entity, here } = this.plan;
+    const reach = outsideZone(null, zoneBinding(world, ctx.content, terrain, entity), here);
+    const standable = standableSite(this.plan, this.spacing, reach, this.foundations);
     return mode === 'roads'
       ? this.pickRoad(targets.roadSiteCells, standable, null)
       : this.nearestSite(targets.wallSiteCells, standable, null);

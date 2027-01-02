@@ -29,6 +29,7 @@ import { enterBuilding } from '../../enter-building.js';
 import { type PlannerContext, planRank } from '../../planner/context.js';
 import type { PlannerSpacing } from '../../planner/spacing.js';
 import { interactionCell, nearestFreeYardNode } from '../../targets/index.js';
+import { zoneKeepsFrom } from '../cut-off.js';
 import { deliveryTargetFor } from './delivery-targets.js';
 import { pairTopUp } from './pair-top-up.js';
 import { isBoundToStorageSink } from './store-policy.js';
@@ -127,7 +128,10 @@ export function planDelivery(
       !world.has(workplace, UnderConstruction) &&
       world.has(workplace, Position)
     ) {
-      enterBuilding(world, entity, workplace, here, interactionCell(world, ctx, terrain, workplace, here));
+      const door = interactionCell(world, ctx, terrain, workplace, here);
+      // He waits with the load where he stands while the forbidden zone closes his workplace.
+      if (!zoneKeepsFrom(world, ctx, terrain, entity, door))
+        enterBuilding(world, entity, workplace, here, door);
       return;
     }
     // A settler still bound to a living sink keeps its load, since dropping only churns: it would
@@ -202,7 +206,7 @@ function deliverTo(
           );
   } else if (world.has(store, UnderConstruction)) {
     // A stand on the carrier's own land first: a ship site's stands may lie on two shores.
-    const stands = spacing.workCells(store);
+    const stands = spacing.workCellsFor(store, entity, here);
     const land = terrain.componentOf(here);
     const rank = planRank(plan);
     cell =

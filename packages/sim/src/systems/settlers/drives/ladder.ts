@@ -104,8 +104,10 @@ import {
   anyNeedPressing,
   dropUnservedNeedOrder,
   orderedNeed,
+  passOverNeedOrder,
   planMealBreak,
   planNeeds,
+  retryNeedOrder,
 } from './needs.js';
 import { planShelter } from './shelter.js';
 import { deStackGuard, deStackIdle, stepOffHomeDoor } from './spacing.js';
@@ -169,6 +171,7 @@ export function planAdult(pass: PlannerPass, e: Entity, settler: SettlerIdentity
   const hy = nodeHyOfPosition(p.x, p.y);
   const here = doorstepOf(world, terrain, e) ?? terrain.nodeAtClamped(hx, hy);
   const load = world.tryGet(e, Carrying);
+  retryNeedOrder(world, e);
   const limit = navigationLimitFor(world, ctx.content, terrain, e);
   // A fresh plan: the work walk the mark waited on, if any, is over, found or failed.
   forgetWorkTried(world, e);
@@ -410,7 +413,7 @@ function planBreak(
   hy: number,
   alert: () => boolean,
 ): boolean {
-  const { world, ctx, terrain, entity: e, here, limit } = plan;
+  const { world, ctx, terrain, entity: e, here } = plan;
   if (
     !equipErrandHolds(world, e) &&
     answersNeeds(world, e) &&
@@ -424,7 +427,7 @@ function planBreak(
       load,
       pass.targets,
       pass.supply,
-      limit,
+      plan.limit,
       pass.spacing,
       pass.front,
       alert,
@@ -434,6 +437,19 @@ function planBreak(
     return true;
   }
   dropUnservedNeedOrder(world, e);
+  if (passOverNeedOrder(world, e)) {
+    // His own work keeps out of the forbidden zone that the order let him into.
+    if (planLeaveZone(plan, pass.spacing)) return true;
+    plannerContextOf(
+      pass,
+      e,
+      settler,
+      plan.jobType,
+      here,
+      navigationLimitFor(world, ctx.content, terrain, e),
+    );
+  }
+  const { limit } = plan;
 
   // Ownership gate, below the needs drives on purpose: hunger, fatigue and piety are soft overrides that
   // still pull the unit away, so a settler on its way to a wedding or a child still eats; only a couple

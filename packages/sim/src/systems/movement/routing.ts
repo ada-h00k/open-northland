@@ -26,7 +26,7 @@ import { RACE_SLICE_EXPLORED, straightenColumnSteps } from '../../nav/pathfindin
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import { ROW_STEP, worldDistance, worldX } from '../../nav/world-metric.js';
 import type { System, SystemContext } from '../context.js';
-import { walkZone } from '../forbidden-zone/index.js';
+import { type ForbiddenZoneView, walkZone, ZonedBlocks } from '../forbidden-zone/index.js';
 import { routeFound } from '../settlers/lost-way.js';
 import { isValidNodeId } from '../spatial/nodes.js';
 import { type ChaseAsk, chasedUnitNode } from './chase-route.js';
@@ -36,9 +36,9 @@ import { MarchingMates } from './march/mates.js';
 import { layMarches } from './march/parties.js';
 import { MARCH_MIN_NODES } from './march/plan.js';
 import { dropPath, restartLeg } from './nav-state.js';
-import { NO_PLAYER, pathDrainOf } from './path-drain.js';
-import { freePlace, routeAskOf } from './route-ask.js';
-import { grindStartCell } from './route-start.js';
+import { NO_PLAYER, type PathDrain, pathDrainOf } from './path-drain.js';
+import { freePlace, type RouteAsk, routeAskOf } from './route-ask.js';
+import { grindStartCell, routeStartCell } from './route-start.js';
 import { settlerTraversal } from './traversal.js';
 import { beginWalkTurn } from './turning.js';
 
@@ -154,9 +154,12 @@ export function drainPathRequests(
           liveBand,
         ));
     const zone = path === null || traversal !== 'land' ? null : walkZone(world, ctx.content, terrain, e);
-    const zoned = path !== null && zone?.crossedBy(path) === true;
-    if (zoned && zone !== null)
-      path = zone.mayWalk(start, goal) ? drain.routeRound(zone, searched ?? structures, start, goal) : null;
+    let zoned = false;
+    if (path !== null && zone !== null) {
+      const kept = keptOutside(world, terrain, drain, req, zone, ask, path, goal);
+      zoned = kept === null;
+      path = kept;
+    }
     // A soldier who sets out after his mates walks beside them, not in their line.
     if (joinsBand && lane === null && bodies !== null && path !== null && path.length >= MARCH_MIN_NODES) {
       mates ??= new MarchingMates(world, ctx.content, requests);
@@ -230,6 +233,40 @@ export function drainPathRequests(
     takeUpRoute(world, ctx, terrain, e, req, nodes, ask.stepEnd, ask.blocked);
   }
   drain.reset();
+}
+
+/**
+ * `path`, the route of `ask`'s walker to `goal`, as its player's forbidden `zone` lets it walk: round the
+ * zone where it crosses, null when no way leads round. One that starts inside only leads out, and ends on
+ * the first open ground if it goes back in, for the planner to take the walker on from there.
+ */
+function keptOutside(
+  world: World,
+  terrain: TerrainGraph,
+  drain: PathDrain,
+  req: { readonly retainRoute?: true | undefined },
+  zone: ForbiddenZoneView,
+  ask: RouteAsk,
+  path: readonly NodeId[],
+  goal: NodeId,
+): readonly NodeId[] | null {
+  const { e } = ask;
+  const overlay = ask.searched ?? ask.structures;
+  const at = world.tryGet(e, Position);
+  // A walker between two nodes may be asked from a closed one he only walks beside.
+  const start =
+    at === undefined || req.retainRoute || !zone.closes(ask.start)
+      ? ask.start
+      : routeStartCell(terrain, at.x, at.y, 'land', new ZonedBlocks(overlay, zone.closedNodes));
+  if (zone.closes(start) || (zone.isScrap(start) && !zone.isScrap(goal))) {
+    const out = path.findIndex((node) => !zone.holds(node));
+    if (out < 0 || !zone.closesAfter(path, out)) return path;
+    const end = path[out] as NodeId;
+    if (world.has(e, MoveGoal)) world.mut(e, MoveGoal).cell = end;
+    return path.slice(0, out + 1);
+  }
+  if (!zone.closesAfter(path, 0)) return path;
+  return zone.mayWalk(start, goal) ? drain.routeRound(zone, overlay, start, goal) : null;
 }
 
 /** Make `asked` the node `e` is ordered to. */
