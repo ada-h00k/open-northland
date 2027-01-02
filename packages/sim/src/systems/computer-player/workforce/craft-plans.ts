@@ -512,7 +512,8 @@ const DRAUGHT_AND_BALM: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [
  *  two or as `brews` lists them, then the big healing potion and the blur potion. Its `oil` goes ahead of
  *  them all. Owner ruling: the blur potion is the answer to an army of archers, so against one it takes
  *  half the druids first, and against others it waits until every soldier has his healing potion: in a trial
- *  battle that one was worth ten times as much (measured). */
+ *  battle that one was worth ten times as much (measured when the arrow that starts a blur potion still
+ *  landed). */
 function druidHut(
   oil: StockWant = TEMPLE_OIL,
   brews: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [{ goods: NATIONAL_BREWS, oneIn: 2 }],
