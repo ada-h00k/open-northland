@@ -2,12 +2,11 @@ import type { SimEvent } from '@open-northland/sim';
 import { Container, Graphics, GraphicsContext, Sprite, type Texture } from 'pixi.js';
 import { frac } from '../../data/effects/index.js';
 import { clamp01, easeOutCubic, lerp } from '../../data/math.js';
-import { isVisible, TILE_HALF_H, TILE_HALF_W, type Viewport } from '../../data/projection/index.js';
+import { TILE_HALF_H, TILE_HALF_W } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
-import type { DrawnGeometry } from '../sprite-pool/index.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { additiveLight } from './additive-light.js';
-import { retireUndrawn } from './retained-pool.js';
+import { type BodyMarksFrame, BodyNodes, type StandingBody, standingBody } from './body-marks.js';
 
 /**
  * The moment a settler drinks a draught: a glow of the drink's colour flushes over the body and fades,
@@ -136,12 +135,7 @@ interface GlowNode {
   colour: number | undefined;
 }
 
-export interface DraughtGlowFrame {
-  readonly drawn: DrawnGeometry;
-  readonly viewport: Viewport;
-  /** Interpolated render clock, `tick + alpha`. */
-  readonly renderTime: number;
-}
+export type DraughtGlowFrame = Pick<BodyMarksFrame, 'drawn' | 'viewport' | 'renderTime'>;
 
 function ringShape(): GraphicsContext {
   return new GraphicsContext()
@@ -161,8 +155,7 @@ function sparkShape(): GraphicsContext {
 export class DraughtGlowLayer {
   /** The latest sip of each drinker still showing. */
   private readonly sips = new Map<number, Sip>();
-  private readonly nodes = new Map<number, GlowNode>();
-  private readonly seen = new Set<number>();
+  private readonly nodes = new BodyNodes<GlowNode>(() => this.mint(), destroyNode);
   private colourOfGood: ReadonlyMap<number, number> | undefined;
   /** The white shapes every sip draws in its own tint, so a company's sips triangulate nothing. */
   private readonly shapes = { ring: ringShape(), spark: sparkShape() };
@@ -187,7 +180,7 @@ export class DraughtGlowLayer {
   }
 
   draw(frame: DraughtGlowFrame): void {
-    this.seen.clear();
+    this.nodes.begin();
     for (const [id, sip] of this.sips) {
       const age = frame.renderTime - sip.spawnTick;
       if (age >= DRAUGHT_GLOW_TICKS) {
@@ -195,18 +188,16 @@ export class DraughtGlowLayer {
         continue;
       }
       const pose = draughtGlowPose(age, id ^ sip.spawnTick);
-      const feet = frame.drawn.anchorOf(id);
-      const depth = frame.drawn.depthOf?.(id);
-      if (pose === null || feet === undefined || depth === undefined) continue;
-      if (!isVisible(frame.viewport, feet.x, feet.y)) continue;
-      this.place(this.nodeOf(id, sip.colour), pose, feet, depth);
-      this.seen.add(id);
+      const body = standingBody(frame, id);
+      if (pose === null || body === undefined) continue;
+      const node = this.nodes.of(id);
+      dye(node, sip.colour);
+      this.place(node, pose, body);
     }
-    retireUndrawn(this.nodes, this.seen, destroyNode);
+    this.nodes.end();
   }
 
   destroy(): void {
-    for (const node of this.nodes.values()) destroyNode(node);
     this.nodes.clear();
     this.sips.clear();
     for (const shape of Object.values(this.shapes)) shape.destroy();
@@ -214,36 +205,19 @@ export class DraughtGlowLayer {
     this.glowLight = undefined;
   }
 
-  private nodeOf(id: number, colour: number): GlowNode {
-    let node = this.nodes.get(id);
-    if (node === undefined) {
-      const ring = new Graphics(this.shapes.ring);
-      this.glowLight ??= additiveLight(GLOW_FRAME_PX, (radius) => clamp01(1 - radius));
-      const glow = worldBatched(new Sprite(this.glowLight));
-      glow.anchor.set(0.5);
-      const sparks = Array.from({ length: SPARKS }, () => new Graphics(this.shapes.spark));
-      const over = new Container();
-      over.addChild(glow, ...sparks);
-      this.spriteLayer.addChild(ring, over);
-      node = { ring, over, glow, sparks, colour: undefined };
-      this.nodes.set(id, node);
-    }
-    if (node.colour !== colour) {
-      node.colour = colour;
-      node.ring.tint = colour;
-      node.glow.tint = colour;
-      const sparkColour = lighten(colour, SPARK_LIGHTEN);
-      for (const spark of node.sparks) spark.tint = sparkColour;
-    }
-    return node;
+  private mint(): GlowNode {
+    const ring = new Graphics(this.shapes.ring);
+    this.glowLight ??= additiveLight(GLOW_FRAME_PX, (radius) => clamp01(1 - radius));
+    const glow = worldBatched(new Sprite(this.glowLight));
+    glow.anchor.set(0.5);
+    const sparks = Array.from({ length: SPARKS }, () => new Graphics(this.shapes.spark));
+    const over = new Container();
+    over.addChild(glow, ...sparks);
+    this.spriteLayer.addChild(ring, over);
+    return { ring, over, glow, sparks, colour: undefined };
   }
 
-  private place(
-    node: GlowNode,
-    pose: DraughtGlowPose,
-    feet: { readonly x: number; readonly y: number },
-    depth: number,
-  ): void {
+  private place(node: GlowNode, pose: DraughtGlowPose, { feet, depth }: StandingBody): void {
     // Alpha, not visibility, hides a part: a visibility change rebuilds the layer's draw instructions.
     node.ring.position.set(feet.x, feet.y);
     node.ring.scale.set(pose.ringScale);
@@ -267,6 +241,15 @@ export class DraughtGlowLayer {
       spark.scale.set(at.scale);
     }
   }
+}
+
+function dye(node: GlowNode, colour: number): void {
+  if (node.colour === colour) return;
+  node.colour = colour;
+  node.ring.tint = colour;
+  node.glow.tint = colour;
+  const sparkColour = lighten(colour, SPARK_LIGHTEN);
+  for (const spark of node.sparks) spark.tint = sparkColour;
 }
 
 function destroyNode(node: GlowNode): void {

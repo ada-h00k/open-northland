@@ -2,12 +2,11 @@ import type { SimEvent } from '@open-northland/sim';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { frac } from '../../data/effects/index.js';
 import { clamp01, easeOutCubic, lerp } from '../../data/math.js';
-import { isVisible, TILE_HALF_H, TILE_HALF_W, type Viewport } from '../../data/projection/index.js';
+import { TILE_HALF_H, TILE_HALF_W } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
-import type { DrawnGeometry } from '../sprite-pool/index.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { additiveLight } from './additive-light.js';
-import { retireUndrawn } from './retained-pool.js';
+import { type BodyMarksFrame, BodyNodes, standingBody } from './body-marks.js';
 
 /**
  * A priest's blessing: every few seconds he kneels one faint golden ring runs out over the ground from his feet
@@ -70,11 +69,7 @@ interface LightNode {
   readonly motes: readonly Sprite[];
 }
 
-export interface BlessingGlowFrame {
-  readonly drawn: DrawnGeometry;
-  readonly viewport: Viewport;
-  /** Interpolated render clock, `tick + alpha`. */
-  readonly renderTime: number;
+export interface BlessingGlowFrame extends Pick<BodyMarksFrame, 'drawn' | 'viewport' | 'renderTime'> {
   /** Whether each person's own light shows, an object or more a man of an army; the rings always do. */
   readonly lights: boolean;
 }
@@ -97,9 +92,11 @@ export class BlessingGlowLayer {
   /** The latest blessing each priest gave, and each person got. */
   private readonly given = new Map<number, Blessing>();
   private readonly got = new Map<number, Blessed>();
-  private readonly rings = new Map<number, Sprite>();
-  private readonly lights = new Map<number, LightNode>();
-  private readonly seen = new Set<number>();
+  private readonly rings = new BodyNodes<Sprite>(
+    () => this.mintRing(),
+    (ring) => ring.destroy(),
+  );
+  private readonly lights = new BodyNodes<LightNode>(() => this.mintLight(), destroyLight);
   private lightTexture: Texture | undefined;
   private ringTexture: Texture | undefined;
 
@@ -123,8 +120,6 @@ export class BlessingGlowLayer {
   }
 
   destroy(): void {
-    for (const ring of this.rings.values()) ring.destroy();
-    for (const node of this.lights.values()) destroyLight(node);
     this.rings.clear();
     this.lights.clear();
     this.given.clear();
@@ -135,30 +130,27 @@ export class BlessingGlowLayer {
   }
 
   private drawRings(frame: BlessingGlowFrame): void {
-    this.seen.clear();
+    this.rings.begin();
     for (const [priest, blessing] of this.given) {
       const age = frame.renderTime - blessing.spawnTick;
       if (age >= RING_TICKS) {
         this.given.delete(priest);
         continue;
       }
-      const feet = frame.drawn.anchorOf(priest);
-      // A priest the fog hides has no depth, and his ring would tell where he kneels.
-      if (age < 0 || feet === undefined || frame.drawn.depthOf?.(priest) === undefined) continue;
-      if (!isVisible(frame.viewport, feet.x, feet.y)) continue;
+      const body = standingBody(frame, priest);
+      if (age < 0 || body === undefined) continue;
       const life = age / RING_TICKS;
-      const ring = this.ringOf(priest);
+      const ring = this.rings.of(priest);
       const reach = (2 * blessing.radius * easeOutCubic(life)) / RING_FRAME_PX;
-      ring.position.set(feet.x, feet.y);
+      ring.position.set(body.feet.x, body.feet.y);
       ring.scale.set(RING_WIDTH_PER_POINT * reach, RING_HEIGHT_PER_POINT * reach);
       ring.alpha = RING_ALPHA * (1 - life);
-      this.seen.add(priest);
     }
-    retireUndrawn(this.rings, this.seen, (ring) => ring.destroy());
+    this.rings.end();
   }
 
   private drawLights(frame: BlessingGlowFrame): void {
-    this.seen.clear();
+    this.lights.begin();
     for (const [id, blessed] of this.got) {
       const since = frame.renderTime - blessed.spawnTick;
       if (since >= BLESSING_GLOW_TICKS) {
@@ -166,50 +158,40 @@ export class BlessingGlowLayer {
         continue;
       }
       if (!frame.lights) continue;
-      const feet = frame.drawn.anchorOf(id);
-      const depth = frame.drawn.depthOf?.(id);
-      if (feet === undefined || depth === undefined || !isVisible(frame.viewport, feet.x, feet.y)) continue;
+      const body = standingBody(frame, id);
+      if (body === undefined) continue;
+      const { feet, depth } = body;
       const priest = frame.drawn.anchorOf(blessed.priest);
       blessed.delay ??= priest === undefined ? 0 : ringDelay(priest, feet, blessed.radius);
       const age = since - blessed.delay;
       if (age < 0 || age >= LIGHT_TICKS) continue;
-      const node = this.lightOf(id);
+      const node = this.lights.of(id);
       node.root.position.set(feet.x, feet.y - LIGHT_ABOVE_FEET);
       node.root.zIndex = depth + SHADOW_DEPTH_EPS;
       poseLight(node, age, id ^ blessed.spawnTick);
-      this.seen.add(id);
     }
-    retireUndrawn(this.lights, this.seen, destroyLight);
+    this.lights.end();
   }
 
-  private ringOf(priest: number): Sprite {
-    let ring = this.rings.get(priest);
-    if (ring === undefined) {
-      this.ringTexture ??= additiveLight(RING_FRAME_PX, (radius) =>
-        clamp01(1 - Math.abs(radius - RING_CREST) / RING_SPREAD),
-      );
-      ring = worldBatched(new Sprite(this.ringTexture));
-      ring.anchor.set(0.5);
-      ring.tint = GOLD;
-      this.container.addChild(ring);
-      this.rings.set(priest, ring);
-    }
+  private mintRing(): Sprite {
+    this.ringTexture ??= additiveLight(RING_FRAME_PX, (radius) =>
+      clamp01(1 - Math.abs(radius - RING_CREST) / RING_SPREAD),
+    );
+    const ring = worldBatched(new Sprite(this.ringTexture));
+    ring.anchor.set(0.5);
+    ring.tint = GOLD;
+    this.container.addChild(ring);
     return ring;
   }
 
-  private lightOf(id: number): LightNode {
-    let node = this.lights.get(id);
-    if (node === undefined) {
-      this.lightTexture ??= additiveLight(LIGHT_FRAME_PX, (radius) => clamp01(1 - radius));
-      const root = new Container();
-      const light = this.dot(GOLD, LIGHT_HALF_WIDTH, LIGHT_HALF_HEIGHT);
-      const motes = Array.from({ length: MOTES }, () => this.dot(PALE_GOLD, MOTE_RADIUS, MOTE_RADIUS));
-      root.addChild(light, ...motes);
-      this.spriteLayer.addChild(root);
-      node = { root, light, motes };
-      this.lights.set(id, node);
-    }
-    return node;
+  private mintLight(): LightNode {
+    this.lightTexture ??= additiveLight(LIGHT_FRAME_PX, (radius) => clamp01(1 - radius));
+    const root = new Container();
+    const light = this.dot(GOLD, LIGHT_HALF_WIDTH, LIGHT_HALF_HEIGHT);
+    const motes = Array.from({ length: MOTES }, () => this.dot(PALE_GOLD, MOTE_RADIUS, MOTE_RADIUS));
+    root.addChild(light, ...motes);
+    this.spriteLayer.addChild(root);
+    return { root, light, motes };
   }
 
   private dot(tint: number, halfWidth: number, halfHeight: number): Sprite {

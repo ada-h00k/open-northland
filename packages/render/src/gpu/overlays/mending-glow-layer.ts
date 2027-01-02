@@ -1,13 +1,12 @@
-import { entityById, type WorldSnapshot } from '@open-northland/sim';
+import { entityById } from '@open-northland/sim';
 import { type Container, Sprite } from 'pixi.js';
 import { frac } from '../../data/effects/index.js';
-import { isVisible, TILE_HALF_H, TILE_HALF_W, type Viewport } from '../../data/projection/index.js';
+import { TILE_HALF_H, TILE_HALF_W } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import { readsMending } from '../../data/scene/snapshot-readers/index.js';
-import type { DrawnGeometry, DrawnWalker } from '../sprite-pool/index.js';
 import { PaintedSheet } from '../textures/painted-sheet.js';
 import { worldBatched } from '../world-batch/batcher.js';
-import { retireUndrawn } from './retained-pool.js';
+import { type BodyMarksFrame, BodyNodes, standingBody } from './body-marks.js';
 import { WalkerHits } from './walker-hits.js';
 
 /** One swell and fade of the glow, in sim ticks. */
@@ -50,16 +49,6 @@ function glowFrame(): Uint8Array {
   return pixels;
 }
 
-export interface MendingGlowFrame {
-  readonly snapshot: WorldSnapshot;
-  /** The drawn humans on the map ground, off the pool's culled draw list. */
-  readonly walkers: readonly DrawnWalker[];
-  readonly drawn: DrawnGeometry;
-  readonly viewport: Viewport;
-  /** Interpolated render clock, `tick + alpha`. */
-  readonly renderTime: number;
-}
-
 /**
  * A healing balm or potion at work: a soft warm light lies on the ground under the body and slowly swells
  * and fades for as long as either gives hitpoints back. Faint, so the flush of a sip stands out over it.
@@ -72,8 +61,10 @@ export class MendingGlowLayer {
     frameWidth: GLOW_FRAME_PX,
     frameHeight: GLOW_FRAME_PX,
   }));
-  private readonly nodes = new Map<number, Sprite>();
-  private readonly seen = new Set<number>();
+  private readonly nodes = new BodyNodes<Sprite>(
+    () => this.mint(),
+    (glow) => glow.destroy(),
+  );
   private readonly mending = new WalkerHits((snapshot, ref) => {
     const components = entityById(snapshot, ref)?.components;
     return components !== undefined && readsMending(components) ? true : undefined;
@@ -81,41 +72,30 @@ export class MendingGlowLayer {
 
   constructor(private readonly spriteLayer: Container) {}
 
-  draw(frame: MendingGlowFrame): void {
-    this.seen.clear();
+  draw(frame: BodyMarksFrame): void {
+    this.nodes.begin();
     for (const { ref } of this.mending.of(frame.snapshot, frame.walkers)) {
-      const feet = frame.drawn.anchorOf(ref);
-      const depth = frame.drawn.depthOf?.(ref);
-      if (feet === undefined || depth === undefined) continue;
-      if (!isVisible(frame.viewport, feet.x, feet.y)) continue;
-      const glow = this.nodeOf(ref);
-      glow.position.set(feet.x, feet.y);
+      const body = standingBody(frame, ref);
+      if (body === undefined) continue;
+      const glow = this.nodes.of(ref);
+      glow.position.set(body.feet.x, body.feet.y);
       glow.alpha = glowAlpha(frame.renderTime, ref);
-      glow.zIndex = depth - SHADOW_DEPTH_EPS;
-      this.seen.add(ref);
+      glow.zIndex = body.depth - SHADOW_DEPTH_EPS;
     }
-    retireUndrawn(this.nodes, this.seen, destroyNode);
+    this.nodes.end();
   }
 
   destroy(): void {
-    for (const node of this.nodes.values()) destroyNode(node);
     this.nodes.clear();
     this.sheet.destroy();
   }
 
-  private nodeOf(ref: number): Sprite {
-    let glow = this.nodes.get(ref);
-    if (glow !== undefined) return glow;
-    glow = worldBatched(new Sprite(this.sheet.frame()));
+  private mint(): Sprite {
+    const glow = worldBatched(new Sprite(this.sheet.frame()));
     glow.anchor.set(0.5);
     glow.width = GLOW_WIDTH;
     glow.height = GLOW_HEIGHT;
     this.spriteLayer.addChild(glow);
-    this.nodes.set(ref, glow);
     return glow;
   }
-}
-
-function destroyNode(glow: Sprite): void {
-  glow.destroy();
 }

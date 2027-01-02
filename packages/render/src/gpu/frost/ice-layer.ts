@@ -1,4 +1,4 @@
-import { entityById, type SimEvent, type WorldSnapshot } from '@open-northland/sim';
+import { entityById, type SimEvent } from '@open-northland/sim';
 import { type Container, Sprite, type Texture } from 'pixi.js';
 import {
   ICE_BLOCK_VARIANTS,
@@ -22,16 +22,14 @@ import {
   sizeIceBlock,
 } from '../../data/effects/ice-block.js';
 import { frac } from '../../data/effects/random.js';
-import { isVisible, type Viewport } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import {
   readAtomicDuration,
   readAtomicElapsed,
   readCaughtPose,
 } from '../../data/scene/snapshot-readers/index.js';
-import { retireUndrawn } from '../overlays/retained-pool.js';
+import { type BodyMarksFrame, BodyNodes, standingBody } from '../overlays/body-marks.js';
 import { WalkerHits } from '../overlays/walker-hits.js';
-import type { DrawnGeometry, DrawnWalker } from '../sprite-pool/index.js';
 import { PaintedSheet } from '../textures/painted-sheet.js';
 import { worldBatched } from '../world-batch/batcher.js';
 
@@ -46,16 +44,6 @@ const BACK_TINT = 0x5f93c4;
 const BACK_ALPHA = 0.8;
 /** The seeds a breaking block draws its pieces' paths from. */
 const SEED_SPAN = 2 ** 32;
-
-export interface IceFrame {
-  readonly snapshot: WorldSnapshot;
-  /** The drawn humans on the map ground, off the pool's culled draw list. */
-  readonly walkers: readonly DrawnWalker[];
-  readonly drawn: DrawnGeometry;
-  readonly viewport: Viewport;
-  /** Interpolated render clock, `tick + alpha`. */
-  readonly renderTime: number;
-}
 
 /** A freeze's first tick and its length. */
 interface Freeze {
@@ -103,8 +91,7 @@ export class IceLayer {
     frameHeight: ICE_SHARD_FRAME_PX,
     columns: ICE_SHARD_FRAMES + 1,
   }));
-  private readonly blocks = new Map<number, Block>();
-  private readonly seen = new Set<number>();
+  private readonly blocks = new BodyNodes<Block>((ref) => this.mint(ref), destroyBlock);
   private readonly shatters: Shatter[] = [];
   private readonly blockPose: IceBlockPose = { scaleX: 1, scaleY: 1, alpha: 1 };
   private readonly shardPose: IceShardPose = { x: 0, y: 0, rotation: 0, scale: 1, alpha: 1 };
@@ -122,19 +109,18 @@ export class IceLayer {
   ingest(events: readonly SimEvent[], tick: number): void {
     for (const event of events) {
       if (event.kind !== 'settlerDied' || event.frozen !== true) continue;
-      const block = this.blocks.get(event.entity);
+      const block = this.blocks.held(event.entity);
       if (block !== undefined) this.shatter(block, event.entity, tick);
     }
   }
 
-  draw(frame: IceFrame): void {
-    this.seen.clear();
+  draw(frame: BodyMarksFrame): void {
+    this.blocks.begin();
     for (const { ref, value } of this.frozen.of(frame.snapshot, frame.walkers)) {
-      const feet = frame.drawn.anchorOf(ref);
-      const depth = frame.drawn.depthOf?.(ref);
-      if (feet === undefined || depth === undefined) continue;
-      if (!isVisible(frame.viewport, feet.x, feet.y)) continue;
-      const block = this.blockOf(ref);
+      const body = standingBody(frame, ref);
+      if (body === undefined) continue;
+      const { feet, depth } = body;
+      const block = this.blocks.of(ref);
       const bounds = frame.drawn.boundsOf(ref);
       // The anchor is the middle of the feet, whose toes reach a little below it.
       const base = Math.min(bounds?.maxY ?? feet.y, feet.y + MAX_TOE_REACH) + BASE_MARGIN;
@@ -147,14 +133,12 @@ export class IceLayer {
       block.y = base;
       block.depth = depth;
       this.placeBlock(block, ref, frame.renderTime - value.start, value.duration);
-      this.seen.add(ref);
     }
-    retireUndrawn(this.blocks, this.seen, destroyBlock);
+    this.blocks.end();
     this.drawShatters(frame.renderTime);
   }
 
   destroy(): void {
-    for (const block of this.blocks.values()) destroyBlock(block);
     this.blocks.clear();
     for (const shatter of this.shatters) destroyShards(shatter);
     this.shatters.length = 0;
@@ -162,17 +146,13 @@ export class IceLayer {
     this.blockSheet.destroy();
   }
 
-  private blockOf(ref: number): Block {
-    let block = this.blocks.get(ref);
-    if (block !== undefined) return block;
+  private mint(ref: number): Block {
     const texture = this.blockSheet.frame(ref % ICE_BLOCK_VARIANTS);
     const back = this.sprite(texture);
     back.tint = BACK_TINT;
     const front = this.sprite(texture);
     for (const half of [back, front]) half.anchor.set(0.5, 1);
-    block = { back, front, x: 0, y: 0, width: 0, height: 0, depth: 0 };
-    this.blocks.set(ref, block);
-    return block;
+    return { back, front, x: 0, y: 0, width: 0, height: 0, depth: 0 };
   }
 
   private sprite(texture: Texture): Sprite {

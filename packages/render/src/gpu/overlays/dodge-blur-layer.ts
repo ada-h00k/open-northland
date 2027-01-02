@@ -8,19 +8,13 @@ import {
   dodgeBlurOpen,
   dodgeBlurStart,
 } from '../../data/effects/dodge-blur.js';
-import { isVisible, type Viewport } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import { PalettedQuad } from '../paletted-sprite/index.js';
 import { SelectionSprite } from '../selection/sprite-effect.js';
-import type { DrawnGeometry } from '../sprite-pool/index.js';
 import { worldBatched } from '../world-batch/batcher.js';
-import { retireUndrawn } from './retained-pool.js';
+import { type BodyMarksFrame, BodyNodes, type StandingBody, standingBody } from './body-marks.js';
 
-export interface DodgeBlurFrame {
-  readonly drawn: DrawnGeometry;
-  readonly viewport: Viewport;
-  /** Interpolated render clock, `tick + alpha`. */
-  readonly renderTime: number;
+export interface DodgeBlurFrame extends Pick<BodyMarksFrame, 'drawn' | 'viewport' | 'renderTime'> {
   /** Whether the view's detail tier draws the blur at all. */
   readonly shown: boolean;
 }
@@ -41,8 +35,7 @@ interface BlurNode {
 export class DodgeBlurLayer {
   /** The tick the blur of each body that dodged lately opened at. */
   private readonly opened = new Map<number, number>();
-  private readonly nodes = new Map<number, BlurNode>();
-  private readonly seen = new Set<number>();
+  private readonly nodes = new BodyNodes<BlurNode>(() => this.mint(), destroyNode);
   private readonly pose: BlurCopyPose = { dx: 0, alpha: 0 };
 
   /** The copies sit in the depth-sorted sprite layer, so what stands in front of the body covers them. */
@@ -58,7 +51,7 @@ export class DodgeBlurLayer {
   }
 
   draw(frame: DodgeBlurFrame): void {
-    this.seen.clear();
+    this.nodes.begin();
     for (const [id, since] of this.opened) {
       const age = frame.renderTime - since;
       if (age >= DODGE_BLUR_TICKS) {
@@ -67,38 +60,29 @@ export class DodgeBlurLayer {
       }
       const open = dodgeBlurOpen(age);
       if (!frame.shown || open === 0) continue;
-      const feet = frame.drawn.anchorOf(id);
-      if (feet === undefined || !isVisible(frame.viewport, feet.x, feet.y)) continue;
-      const depth = frame.drawn.depthOf?.(id);
-      const body = frame.drawn.bodyOf?.(id);
-      if (depth === undefined || body === undefined) continue;
-      this.place(this.nodeOf(id), body, open, frame.renderTime, feet, depth);
-      this.seen.add(id);
+      const stand = standingBody(frame, id);
+      const body = stand === undefined ? undefined : frame.drawn.bodyOf?.(id);
+      if (stand === undefined || body === undefined) continue;
+      this.place(this.nodes.of(id), body, open, frame.renderTime, stand);
     }
-    retireUndrawn(this.nodes, this.seen, destroyNode);
+    this.nodes.end();
   }
 
   destroy(): void {
-    for (const node of this.nodes.values()) destroyNode(node);
     this.nodes.clear();
     this.opened.clear();
   }
 
-  private nodeOf(id: number): BlurNode {
-    let node = this.nodes.get(id);
-    if (node === undefined) {
-      const behind = new Container();
-      const over = new Container();
-      const copies = BLUR_COPIES.map((copy) => {
-        const container = new Container<SelectionSprite>();
-        (copy.over ? over : behind).addChild(container);
-        return container;
-      });
-      this.spriteLayer.addChild(behind, over);
-      node = { behind, over, copies };
-      this.nodes.set(id, node);
-    }
-    return node;
+  private mint(): BlurNode {
+    const behind = new Container();
+    const over = new Container();
+    const copies = BLUR_COPIES.map((copy) => {
+      const container = new Container<SelectionSprite>();
+      (copy.over ? over : behind).addChild(container);
+      return container;
+    });
+    this.spriteLayer.addChild(behind, over);
+    return { behind, over, copies };
   }
 
   private place(
@@ -106,8 +90,7 @@ export class DodgeBlurLayer {
     body: readonly SelectionSprite[],
     open: number,
     time: number,
-    feet: { readonly x: number; readonly y: number },
-    depth: number,
+    { feet, depth }: StandingBody,
   ): void {
     node.behind.position.set(feet.x, feet.y);
     node.behind.zIndex = depth - SHADOW_DEPTH_EPS;

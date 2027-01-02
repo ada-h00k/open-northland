@@ -2,12 +2,12 @@ import { entitiesWith, entityById, type SimEvent, type WorldSnapshot } from '@op
 import { Container, Sprite, type Texture } from 'pixi.js';
 import { frac } from '../../data/effects/index.js';
 import { clamp01, easeOutCubic, lerp } from '../../data/math.js';
-import { isVisible, type Viewport } from '../../data/projection/index.js';
+import { isVisible } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS, SIGN_DEPTH_EPS, screenDepth } from '../../data/scene/index.js';
 import type { ElevationField } from '../../data/terrain/index.js';
-import type { DrawnGeometry, DrawnWalker } from '../sprite-pool/index.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { softLight } from './additive-light.js';
+import { type BodyMarksFrame, BodyNodes, standingBody } from './body-marks.js';
 import { badgeAnchor, type DoorBadge } from './building-signs/door-badge.js';
 import { SIGN_BAND_BOTTOM, SIGN_STEP } from './building-signs/sign-gfx.js';
 import { retireUndrawn } from './retained-pool.js';
@@ -128,17 +128,11 @@ interface ShaftNode {
 /** The jobs a golden age serves in each building type that crafts. */
 export type RiteCrafts = ReadonlyMap<number, ReadonlySet<number>>;
 
-export interface RiteLightFrame {
-  readonly snapshot: WorldSnapshot;
-  /** The drawn humans on the map ground whose halos may show, off the pool's culled draw list. */
-  readonly walkers: readonly DrawnWalker[];
+/** `walkers` are those whose halos may show. */
+export interface RiteLightFrame extends BodyMarksFrame {
   /** The door signs drawn, whose craftsmen's halos may show. */
   readonly badges: readonly DoorBadge[];
   readonly elevation?: ElevationField | undefined;
-  readonly drawn: DrawnGeometry;
-  readonly viewport: Viewport;
-  /** Interpolated render clock, `tick + alpha`. */
-  readonly renderTime: number;
 }
 
 /** Whether `ref` holds one of the craftsmen's jobs at a workshop of one of `players`. */
@@ -182,10 +176,10 @@ function isCared(snapshot: WorldSnapshot, ref: number): boolean {
 export class RiteLightLayer {
   private readonly shafts = new Map<number, Shaft>();
   private readonly shaftNodes = new Map<number, ShaftNode>();
-  private readonly halos = new Map<number, Sprite>();
+  private readonly halos = this.haloNodes(HALO_WIDTH, HALO_HEIGHT);
   /** The halos behind door signs, by the settler each sign stands for. */
-  private readonly signHalos = new Map<number, Sprite>();
-  private readonly seen = new Set<number>();
+  private readonly signHalos = this.haloNodes(SIGN_HALO_WIDTH, SIGN_HALO_HEIGHT);
+  private readonly drawnShafts = new Set<number>();
   private crafts: RiteCrafts = new Map();
   private readonly blest = new WalkerHits((snapshot, ref) =>
     isCared(snapshot, ref) || craftsFor(snapshot, ref, this.crafts, this.ageOf(snapshot)) ? true : undefined,
@@ -219,8 +213,6 @@ export class RiteLightLayer {
 
   destroy(): void {
     for (const node of this.shaftNodes.values()) destroyShaft(node);
-    for (const halo of this.halos.values()) halo.destroy();
-    for (const halo of this.signHalos.values()) halo.destroy();
     this.shafts.clear();
     this.shaftNodes.clear();
     this.halos.clear();
@@ -237,18 +229,18 @@ export class RiteLightLayer {
     return this.agePlayers;
   }
 
-  private drawShafts({ drawn, viewport, renderTime }: RiteLightFrame): void {
-    this.seen.clear();
+  private drawShafts(frame: RiteLightFrame): void {
+    const { drawn, renderTime } = frame;
+    this.drawnShafts.clear();
     for (const [id, shaft] of this.shafts) {
       const age = renderTime - shaft.spawnTick;
       if (age >= shaft.look.ticks) {
         this.shafts.delete(id);
         continue;
       }
-      const feet = drawn.anchorOf(id);
-      const depth = drawn.depthOf?.(id);
-      if (age < 0 || feet === undefined || depth === undefined) continue;
-      if (!isVisible(viewport, feet.x, feet.y)) continue;
+      const body = standingBody(frame, id);
+      if (age < 0 || body === undefined) continue;
+      const { feet, depth } = body;
       const bounds = shaft.look === TEMPLE_SHAFT ? drawn.boundsOf(id) : undefined;
       // A house only remembered under the fog has no bounds, and its light would tell that it still stands.
       if (shaft.look === TEMPLE_SHAFT && bounds === undefined) continue;
@@ -259,28 +251,26 @@ export class RiteLightLayer {
       node.root.position.set(x, y);
       node.root.zIndex = depth + SHADOW_DEPTH_EPS;
       poseShaft(node, shaft.look, age, id ^ shaft.spawnTick);
-      this.seen.add(id);
+      this.drawnShafts.add(id);
     }
-    retireUndrawn(this.shaftNodes, this.seen, destroyShaft);
+    retireUndrawn(this.shaftNodes, this.drawnShafts, destroyShaft);
   }
 
-  private drawHalos({ snapshot, walkers, drawn, viewport, renderTime }: RiteLightFrame): void {
-    this.seen.clear();
-    for (const { ref } of this.blest.of(snapshot, walkers)) {
-      const feet = drawn.anchorOf(ref);
-      const depth = drawn.depthOf?.(ref);
-      if (feet === undefined || depth === undefined || !isVisible(viewport, feet.x, feet.y)) continue;
-      const halo = this.haloOf(this.halos, ref, HALO_WIDTH, HALO_HEIGHT);
-      halo.position.set(feet.x, feet.y - HALO_ABOVE_FEET);
-      halo.zIndex = depth - SHADOW_DEPTH_EPS;
-      halo.alpha = haloAlpha(renderTime, ref);
-      this.seen.add(ref);
+  private drawHalos(frame: RiteLightFrame): void {
+    this.halos.begin();
+    for (const { ref } of this.blest.of(frame.snapshot, frame.walkers)) {
+      const body = standingBody(frame, ref);
+      if (body === undefined) continue;
+      const halo = this.halos.of(ref);
+      halo.position.set(body.feet.x, body.feet.y - HALO_ABOVE_FEET);
+      halo.zIndex = body.depth - SHADOW_DEPTH_EPS;
+      halo.alpha = haloAlpha(frame.renderTime, ref);
     }
-    retireUndrawn(this.halos, this.seen, (halo) => halo.destroy());
+    this.halos.end();
   }
 
   private drawSignHalos({ snapshot, badges, elevation, viewport, renderTime }: RiteLightFrame): void {
-    this.seen.clear();
+    this.signHalos.begin();
     const players = this.ageOf(snapshot);
     for (const badge of players.size === 0 ? [] : badges) {
       if (badge.player === undefined || !players.has(badge.player)) continue;
@@ -290,14 +280,13 @@ export class RiteLightLayer {
       for (let row = 0; row < badge.rows.length; row++) {
         const settler = badge.rows[row]?.settler;
         if (settler === undefined || !craftsFor(snapshot, settler, this.crafts, players)) continue;
-        const halo = this.haloOf(this.signHalos, settler, SIGN_HALO_WIDTH, SIGN_HALO_HEIGHT);
+        const halo = this.signHalos.of(settler);
         halo.position.set(anchor.x, anchor.y - SIGN_BAND_BOTTOM - (row + 0.5) * SIGN_STEP);
         halo.zIndex = depth;
         halo.alpha = haloAlpha(renderTime, settler);
-        this.seen.add(settler);
       }
     }
-    retireUndrawn(this.signHalos, this.seen, (halo) => halo.destroy());
+    this.signHalos.end();
   }
 
   private shaftOf(id: number, look: ShaftLook, width = look.width): ShaftNode {
@@ -329,14 +318,15 @@ export class RiteLightLayer {
     return node;
   }
 
-  private haloOf(halos: Map<number, Sprite>, ref: number, width: number, height: number): Sprite {
-    let halo = halos.get(ref);
-    if (halo === undefined) {
-      halo = this.disc(HALO_LIGHT, width, height);
-      this.spriteLayer.addChild(halo);
-      halos.set(ref, halo);
-    }
-    return halo;
+  private haloNodes(width: number, height: number): BodyNodes<Sprite> {
+    return new BodyNodes(
+      () => {
+        const halo = this.disc(HALO_LIGHT, width, height);
+        this.spriteLayer.addChild(halo);
+        return halo;
+      },
+      (halo) => halo.destroy(),
+    );
   }
 
   private disc(tint: number, width: number, height: number): Sprite {

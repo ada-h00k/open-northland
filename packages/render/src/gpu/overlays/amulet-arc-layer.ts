@@ -8,13 +8,11 @@ import {
   arcDot,
   arcDotStrip,
 } from '../../data/effects/amulet-arcs.js';
-import { isVisible, type Viewport } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import { readEquipmentMisc } from '../../data/scene/snapshot-readers/index.js';
-import type { DrawnGeometry, DrawnWalker } from '../sprite-pool/index.js';
 import { PaintedSheet } from '../textures/painted-sheet.js';
 import { worldBatched } from '../world-batch/batcher.js';
-import { retireUndrawn } from './retained-pool.js';
+import { type BodyMarksFrame, BodyNodes, type StandingBody, standingBody } from './body-marks.js';
 import { WalkerHits } from './walker-hits.js';
 
 /** A wearer's arcs are a bit set of colours, so the strip holds at most this many. */
@@ -31,16 +29,6 @@ interface ArcNode {
   colours: number;
 }
 
-export interface AmuletArcFrame {
-  readonly snapshot: WorldSnapshot;
-  /** The drawn humans on the map ground, off the pool's culled draw list. */
-  readonly walkers: readonly DrawnWalker[];
-  readonly drawn: DrawnGeometry;
-  readonly viewport: Viewport;
-  /** Interpolated render clock, `tick + alpha`. */
-  readonly renderTime: number;
-}
-
 /**
  * The arcs of light round each drawn human who carries an amulet the app gave a colour (see
  * `data/effects/amulet-arcs.ts`): one per colour carried, however many amulets share it. The sprites sit
@@ -54,8 +42,7 @@ export class AmuletArcLayer {
   private colourOfGood: ReadonlyMap<number, number> | undefined;
   /** A dot frame per colour. */
   private strip: PaintedSheet | undefined;
-  private readonly nodes = new Map<number, ArcNode>();
-  private readonly seen = new Set<number>();
+  private readonly nodes = new BodyNodes<ArcNode>(() => ({ sprites: [], colours: 0 }), destroyNode);
   private readonly dot: ArcDot = { x: 0, y: 0, scale: 1, alpha: 1, front: true };
   /** Each drawn wearer's colours, a bit each. */
   private readonly wearers = new WalkerHits((snapshot, ref) => {
@@ -68,7 +55,7 @@ export class AmuletArcLayer {
 
   /** Good type → the colour (0xRRGGBB) of the arc a carrier of that good shows; `null` draws none. */
   setColours(colourOfGood: ReadonlyMap<number, number> | null): void {
-    this.retireAll();
+    this.nodes.clear();
     this.strip?.destroy();
     this.strip = undefined;
     this.colourOfGood = undefined;
@@ -90,39 +77,29 @@ export class AmuletArcLayer {
     this.colourOfGood = indexOfGood;
   }
 
-  draw(frame: AmuletArcFrame): void {
-    this.seen.clear();
+  draw(frame: BodyMarksFrame): void {
+    this.nodes.begin();
     const { strip } = this;
     if (strip !== undefined) {
       for (const { ref, value: worn } of this.wearers.of(frame.snapshot, frame.walkers)) {
-        const feet = frame.drawn.anchorOf(ref);
-        const depth = frame.drawn.depthOf?.(ref);
-        if (feet === undefined || depth === undefined) continue;
-        if (!isVisible(frame.viewport, feet.x, feet.y)) continue;
-        this.place(this.nodeOf(ref, worn, strip), ref, feet, depth, frame.renderTime);
-        this.seen.add(ref);
+        const body = standingBody(frame, ref);
+        if (body === undefined) continue;
+        const node = this.nodes.of(ref);
+        this.dress(node, worn, strip);
+        this.place(node, ref, body, frame.renderTime);
       }
     }
-    retireUndrawn(this.nodes, this.seen, destroyNode);
+    this.nodes.end();
   }
 
   destroy(): void {
-    this.retireAll();
+    this.nodes.clear();
     this.strip?.destroy();
   }
 
-  private retireAll(): void {
-    for (const node of this.nodes.values()) destroyNode(node);
-    this.nodes.clear();
-  }
-
-  private nodeOf(ref: number, worn: number, strip: PaintedSheet): ArcNode {
-    let node = this.nodes.get(ref);
-    if (node === undefined) {
-      node = { sprites: [], colours: 0 };
-      this.nodes.set(ref, node);
-    }
-    if (node.colours === worn) return node;
+  /** Give `node` the sprites of the `worn` colours. */
+  private dress(node: ArcNode, worn: number, strip: PaintedSheet): void {
+    if (node.colours === worn) return;
     node.colours = worn;
     let used = 0;
     for (let colour = 0; worn >> colour !== 0; colour++) {
@@ -141,16 +118,9 @@ export class AmuletArcLayer {
       }
     }
     for (const spare of node.sprites.splice(used)) spare.destroy();
-    return node;
   }
 
-  private place(
-    node: ArcNode,
-    ref: number,
-    feet: { readonly x: number; readonly y: number },
-    depth: number,
-    renderTime: number,
-  ): void {
+  private place(node: ArcNode, ref: number, { feet, depth }: StandingBody, renderTime: number): void {
     const dot = this.dot;
     const dots = node.sprites.length / DOT_SIDES;
     const arcs = dots / ARC_DOTS;

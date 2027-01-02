@@ -1,4 +1,4 @@
-import { entityById, type WorldSnapshot } from '@open-northland/sim';
+import { entityById } from '@open-northland/sim';
 import { type Container, Sprite } from 'pixi.js';
 import {
   paintStunStar,
@@ -10,15 +10,13 @@ import {
   type StunStarTier,
   stunStar,
 } from '../../data/effects/stun-stars.js';
-import { isVisible, type Viewport } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import { readsStun } from '../../data/scene/snapshot-readers/index.js';
-import type { DrawnGeometry, DrawnWalker } from '../sprite-pool/index.js';
 import { PaintedSheet, type SheetPainting } from '../textures/painted-sheet.js';
 import { readFrameRgba } from '../textures/recoloured-pages.js';
 import { worldBatched } from '../world-batch/batcher.js';
+import { type BodyMarksFrame, BodyNodes, standingBody } from './body-marks.js';
 import type { ExperienceStarGfx } from './experience-star-layer.js';
-import { retireUndrawn } from './retained-pool.js';
 import { WalkerHits } from './walker-hits.js';
 
 /** A star owns a sprite under its body and one over, and shows the one on its side of the ring. */
@@ -35,16 +33,6 @@ const RGBA = 4;
 /** The height of a body whose drawn bounds are not known this frame, world px. */
 const FALLBACK_BODY_HEIGHT = 34;
 
-export interface StunStarFrame {
-  readonly snapshot: WorldSnapshot;
-  /** The drawn humans on the map ground, off the pool's culled draw list. */
-  readonly walkers: readonly DrawnWalker[];
-  readonly drawn: DrawnGeometry;
-  readonly viewport: Viewport;
-  /** Interpolated render clock, `tick + alpha`. */
-  readonly renderTime: number;
-}
-
 /**
  * The stars circling the head of each drawn human a critical hit stunned (see
  * `data/effects/stun-stars.ts`), painted from the experience star's art; without that art it draws none.
@@ -55,8 +43,7 @@ export interface StunStarFrame {
 export class StunStarLayer {
   private sheet: PaintedSheet | undefined;
   /** Each stunned body's {@link STAR_SIDES} sprites per star: the one under it, then the one over it. */
-  private readonly nodes = new Map<number, Sprite[]>();
-  private readonly seen = new Set<number>();
+  private readonly nodes = new BodyNodes<Sprite[]>(() => this.mint(), destroyNode);
   private readonly star: StunStar = { x: 0, y: 0, tier: 1, front: true };
   private readonly stunned = new WalkerHits((snapshot, ref) => {
     const components = entityById(snapshot, ref)?.components;
@@ -71,39 +58,32 @@ export class StunStarLayer {
     if (gfx !== null) this.sheet = new PaintedSheet(() => paintStars(gfx));
   }
 
-  draw(frame: StunStarFrame): void {
-    this.seen.clear();
+  draw(frame: BodyMarksFrame): void {
     const sheet = this.sheet;
     if (sheet === undefined) return;
+    this.nodes.begin();
     for (const { ref } of this.stunned.of(frame.snapshot, frame.walkers)) {
-      const feet = frame.drawn.anchorOf(ref);
-      const depth = frame.drawn.depthOf?.(ref);
-      if (feet === undefined || depth === undefined) continue;
-      if (!isVisible(frame.viewport, feet.x, feet.y)) continue;
+      const body = standingBody(frame, ref);
+      if (body === undefined) continue;
+      const { feet, depth } = body;
       const top = frame.drawn.boundsOf(ref)?.minY ?? feet.y - FALLBACK_BODY_HEIGHT;
-      this.place(sheet, this.nodeOf(ref), ref, feet.x, top - STUN_RING_LIFT, depth, frame.renderTime);
-      this.seen.add(ref);
+      this.place(sheet, this.nodes.of(ref), ref, feet.x, top - STUN_RING_LIFT, depth, frame.renderTime);
     }
-    retireUndrawn(this.nodes, this.seen, destroyNode);
+    this.nodes.end();
   }
 
   destroy(): void {
-    for (const node of this.nodes.values()) destroyNode(node);
     this.nodes.clear();
     this.sheet?.destroy();
     this.sheet = undefined;
   }
 
-  private nodeOf(ref: number): Sprite[] {
-    let node = this.nodes.get(ref);
-    if (node !== undefined) return node;
-    node = Array.from({ length: STUN_STARS * STAR_SIDES }, () => {
+  private mint(): Sprite[] {
+    return Array.from({ length: STUN_STARS * STAR_SIDES }, () => {
       const sprite = worldBatched(new Sprite());
       this.spriteLayer.addChild(sprite);
       return sprite;
     });
-    this.nodes.set(ref, node);
-    return node;
   }
 
   private place(

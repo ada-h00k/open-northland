@@ -19,21 +19,12 @@ import {
   windGustTailX,
   windGustTailY,
 } from '../../data/effects/index.js';
-import { isVisible, type Viewport } from '../../data/projection/index.js';
+import { isVisible } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import { readCarriesLiveGood } from '../../data/scene/snapshot-readers/index.js';
-import type { DrawnGeometry, DrawnWalker } from '../sprite-pool/index.js';
 import { PaintedSheet } from '../textures/painted-sheet.js';
 import { worldBatched } from '../world-batch/batcher.js';
-
-export interface WindTrailFrame {
-  readonly snapshot: WorldSnapshot;
-  readonly walkers: readonly DrawnWalker[];
-  readonly drawn: DrawnGeometry;
-  readonly viewport: Viewport;
-  /** Interpolated render clock, `tick + alpha`. */
-  readonly renderTime: number;
-}
+import type { BodyMarksFrame } from './body-marks.js';
 
 /** Ticks between two readings of a walker's drawn feet: long enough that the heading between them is
  *  steady, short enough that a turn shows in the next gust. */
@@ -94,7 +85,7 @@ export class WindTrailLayer {
     this.lastSnapshot = undefined;
   }
 
-  draw(frame: WindTrailFrame): void {
+  draw(frame: BodyMarksFrame): void {
     this.track(frame);
     const time = frame.renderTime;
     for (const [ref, trail] of this.trails) this.follow(ref, trail, frame, time);
@@ -116,7 +107,7 @@ export class WindTrailLayer {
   }
 
   /** Once a snapshot: keep a trail for every drawn walker that carries one of the goods. */
-  private track(frame: WindTrailFrame): void {
+  private track(frame: BodyMarksFrame): void {
     const snapshot = frame.snapshot;
     if (snapshot === this.lastSnapshot) return;
     this.lastSnapshot = snapshot;
@@ -139,7 +130,7 @@ export class WindTrailLayer {
   }
 
   /** Read a fast walker's drawn feet and, when it is walking and due one, raise its next gust. */
-  private follow(ref: number, trail: Trail, frame: WindTrailFrame, time: number): void {
+  private follow(ref: number, trail: Trail, frame: BodyMarksFrame, time: number): void {
     const feet = frame.drawn.anchorOf(ref);
     const depth = frame.drawn.depthOf?.(ref);
     if (feet === undefined || depth === undefined) {
@@ -192,7 +183,7 @@ export class WindTrailLayer {
   }
 
   /** Draw every gust's frame for its age and drop the ones that are over, compacting in place. */
-  private place(frame: WindTrailFrame, time: number): void {
+  private place(frame: BodyMarksFrame, time: number): void {
     const { viewport, drawn } = frame;
     let kept = 0;
     for (const gust of this.gusts) {

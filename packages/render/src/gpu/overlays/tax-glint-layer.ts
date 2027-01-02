@@ -2,12 +2,12 @@ import type { SimEvent } from '@open-northland/sim';
 import { Container, Sprite, type Texture } from 'pixi.js';
 import { frac } from '../../data/effects/index.js';
 import { clamp01, lerp } from '../../data/math.js';
-import { isVisible, type Viewport } from '../../data/projection/index.js';
+import { isVisible } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
-import type { DrawnGeometry, EntityBounds } from '../sprite-pool/index.js';
+import type { EntityBounds } from '../sprite-pool/index.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { softLight } from './additive-light.js';
-import { retireUndrawn } from './retained-pool.js';
+import { type BodyMarksFrame, BodyNodes } from './body-marks.js';
 
 /**
  * The glint of a home's tax: a few gold stars twinkle over the house. Our own effect. Extents in world px at
@@ -46,11 +46,7 @@ interface GlintNode {
   readonly twinkles: readonly Sprite[];
 }
 
-export interface TaxGlintFrame {
-  readonly drawn: DrawnGeometry;
-  readonly viewport: Viewport;
-  /** Interpolated render clock, `tick + alpha`. */
-  readonly renderTime: number;
+export interface TaxGlintFrame extends Pick<BodyMarksFrame, 'drawn' | 'viewport' | 'renderTime'> {
   /** Whether the view is near enough for the glint to read. */
   readonly shown: boolean;
 }
@@ -58,8 +54,7 @@ export interface TaxGlintFrame {
 export class TaxGlintLayer {
   /** The tick each home's tax fell at, until its glint is over. */
   private readonly glints = new Map<number, number>();
-  private readonly nodes = new Map<number, GlintNode>();
-  private readonly seen = new Set<number>();
+  private readonly nodes = new BodyNodes<GlintNode>(() => this.mint(), destroyGlint);
   private star: Texture | undefined;
 
   /** Everything sits in the depth-sorted sprite layer, so what stands in front of the house covers it. */
@@ -70,7 +65,7 @@ export class TaxGlintLayer {
   }
 
   draw({ drawn, viewport, renderTime, shown }: TaxGlintFrame): void {
-    this.seen.clear();
+    this.nodes.begin();
     for (const [home, since] of this.glints) {
       const age = renderTime - since;
       if (age >= GLINT_TICKS) {
@@ -84,39 +79,32 @@ export class TaxGlintLayer {
       const x = (bounds.minX + bounds.maxX) / 2;
       const y = bounds.minY;
       if (!isVisible(viewport, x, y)) continue;
-      const node = this.nodeOf(home);
+      const node = this.nodes.of(home);
       node.root.position.set(x, y);
       node.root.zIndex = depth + SHADOW_DEPTH_EPS;
       poseGlint(node, bounds, age, home ^ since);
-      this.seen.add(home);
     }
-    retireUndrawn(this.nodes, this.seen, destroyGlint);
+    this.nodes.end();
   }
 
   destroy(): void {
-    for (const node of this.nodes.values()) destroyGlint(node);
     this.glints.clear();
     this.nodes.clear();
     this.star?.destroy(true);
     this.star = undefined;
   }
 
-  private nodeOf(home: number): GlintNode {
-    let node = this.nodes.get(home);
-    if (node === undefined) {
-      this.star ??= softLight(STAR_FRAME_PX, STAR_FRAME_PX, COVER, (across, down) =>
-        // An astroid: four long points and a bright heart.
-        clamp01(1.25 * (1 - (Math.sqrt(Math.abs(across)) + Math.sqrt(Math.abs(2 * down - 1))) ** 2)),
-      );
-      const { star } = this;
-      const twinkles = Array.from({ length: TWINKLES }, () => starSprite(star));
-      const root = new Container();
-      root.addChild(...twinkles);
-      this.spriteLayer.addChild(root);
-      node = { root, twinkles };
-      this.nodes.set(home, node);
-    }
-    return node;
+  private mint(): GlintNode {
+    this.star ??= softLight(STAR_FRAME_PX, STAR_FRAME_PX, COVER, (across, down) =>
+      // An astroid: four long points and a bright heart.
+      clamp01(1.25 * (1 - (Math.sqrt(Math.abs(across)) + Math.sqrt(Math.abs(2 * down - 1))) ** 2)),
+    );
+    const { star } = this;
+    const twinkles = Array.from({ length: TWINKLES }, () => starSprite(star));
+    const root = new Container();
+    root.addChild(...twinkles);
+    this.spriteLayer.addChild(root);
+    return { root, twinkles };
   }
 }
 
