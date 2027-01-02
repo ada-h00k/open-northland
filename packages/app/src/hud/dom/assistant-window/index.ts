@@ -215,38 +215,38 @@ const NOTE_GLYPH: Readonly<Record<StatusNoteKey, string>> = {
   needsSoldierOrMan: GLYPH.addPerson,
   needsRecruitWeapon: GLYPH.blade,
 };
-/** Iron tools before wooden ones, as the assistant hands them out, then the thrown goods. */
-const GEAR_ORDER: readonly GiveSwitchId[] = [
-  'giveBoots',
-  'giveIronTools',
-  'giveWoodenTools',
-  'giveJavelins',
-  'giveThrowingAxes',
-];
-/** The supplies: a soldier's food and mead, as the assistant hands them out, then beer, the healing potions,
- *  the balm and the parchment, and last the fighters' draughts, the archers' fire, the poison and the cloak. */
-const SUPPLY_ORDER: readonly GiveSwitchId[] = [
-  'giveFood',
-  'giveMead',
-  'giveBeer',
-  'giveSpice',
-  'giveHealingPotions',
-  'giveHealingBalm',
-  'giveParchment',
-  'giveBerserkerBrew',
-  'giveAgility',
-  'giveGreekFire',
-  'givePoison',
-  'giveDesertCloak',
-];
-/** The amulets: the one that holds the body's needs, then the four for a fight and the road. */
-const CHARM_ORDER: readonly GiveSwitchId[] = [
-  'giveWandererAmulet',
-  'giveStrengthAmulet',
-  'giveDefenseAmulet',
-  'giveCriticalHitAmulet',
-  'giveSpeedAmulet',
-];
+/** The section each give switch's row stands in. The rows of a section keep the order written here. */
+const SECTION_OF: Readonly<Record<GiveSwitchId, 'gear' | 'supply' | 'charm'>> = {
+  // Iron tools before wooden ones, as the assistant hands them out, then the thrown goods.
+  giveBoots: 'gear',
+  giveIronTools: 'gear',
+  giveWoodenTools: 'gear',
+  giveJavelins: 'gear',
+  giveThrowingAxes: 'gear',
+  // A soldier's food and mead, as the assistant hands them out, then beer, the healing potions, the balm and
+  // the parchment, and last the fighters' draughts, the archers' fire, the poison and the cloak.
+  giveFood: 'supply',
+  giveMead: 'supply',
+  giveBeer: 'supply',
+  giveSpice: 'supply',
+  giveHealingPotions: 'supply',
+  giveHealingBalm: 'supply',
+  giveParchment: 'supply',
+  giveBerserkerBrew: 'supply',
+  giveAgility: 'supply',
+  giveGreekFire: 'supply',
+  givePoison: 'supply',
+  giveDesertCloak: 'supply',
+  // The amulet that holds the body's needs, then the four for a fight and the road.
+  giveWandererAmulet: 'charm',
+  giveStrengthAmulet: 'charm',
+  giveDefenseAmulet: 'charm',
+  giveCriticalHitAmulet: 'charm',
+  giveSpeedAmulet: 'charm',
+};
+const rowsOf = (section: 'gear' | 'supply' | 'charm'): readonly GiveSwitchId[] =>
+  (Object.keys(SECTION_OF) as GiveSwitchId[]).filter((id) => SECTION_OF[id] === section);
+
 export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindow {
   const copy = messages().hud.assistant;
   const locale = bcp47Tag();
@@ -679,18 +679,18 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
   standing.append(columnHead(copy.standing, copy.standingTip), standingColumns);
   wear.append(
     section(copy.equipment, copy.equipmentTip),
-    ...GEAR_ORDER.flatMap((id) =>
+    ...rowsOf('gear').flatMap((id) =>
       id === 'giveIronTools' ? [giveRow(id), subSwitchRow('upgradeTools', id)] : [giveRow(id)],
     ),
   );
   wear.append(
     section(copy.supplies, copy.suppliesTip, audienceHead()),
-    ...SUPPLY_ORDER.flatMap((id) => {
+    ...rowsOf('supply').flatMap((id) => {
       if (id === 'giveFood') return [giveRow(id), pairRow(id)];
       return id === 'giveParchment' ? [giveRow(id), limitRow(id)] : [giveRow(id)];
     }),
   );
-  carry.append(section(copy.charms, copy.charmsTip, audienceHead()), ...CHARM_ORDER.map(giveRow));
+  carry.append(section(copy.charms, copy.charmsTip, audienceHead()), ...rowsOf('charm').map(giveRow));
   // Under the military in the orders column, which is otherwise the shorter one.
   orders.append(section(copy.work, copy.workTip));
   const practice = switchRow('practiseTrades', glyphArt(GLYPH.tool)).row;
