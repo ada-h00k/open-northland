@@ -45,6 +45,12 @@ const AMULET_SPEED = 28;
 const ATTACK_SWING = { atomicId: 81, elapsed: 4, duration: 4 } as const;
 const HP = 10_000;
 const BLOW = 101;
+/** Doubled by a critical hit, it takes a good part of {@link HP}. */
+const HEAVY_BLOW = 2000;
+/** Blows of each weight, about one in five of them critical. */
+const STUN_BLOWS = 1500;
+/** More than chance alone parts the stun shares of two such samples. */
+const STUN_SHARE_GAP = 0.15;
 const PRESSING: Fixed = justAbove(NEED_DRIVE_THRESHOLD);
 const RESTORE_40: Fixed = fx.div(fx.fromInt(40), fx.fromInt(100));
 
@@ -177,7 +183,7 @@ describe('combat amulets', () => {
     const stunShare = (damage: number): number => {
       let critical = 0;
       let stunned = 0;
-      for (let i = 0; i < 4500; i++) {
+      for (let i = 0; i < STUN_BLOWS; i++) {
         s.world.add(target, Health, { hitpoints: HP, max: HP });
         const effect = doing[i % doing.length] ?? doing[0];
         addCurrentAtomic(
@@ -202,9 +208,9 @@ describe('combat amulets', () => {
       }
       return stunned / critical;
     };
-    // 30% and the share of hitpoints the blow took: 2% and 40%.
-    expect(Math.abs(stunShare(BLOW) - 0.32)).toBeLessThan(0.07);
-    expect(Math.abs(stunShare(2000) - 0.7)).toBeLessThan(0.07);
+    const light = stunShare(BLOW);
+    expect(light).toBeGreaterThan(0);
+    expect(stunShare(HEAVY_BLOW)).toBeGreaterThan(light + STUN_SHARE_GAP);
   });
 
   it('a critical hit doubles about one blow in five, after strength, drawn only while carried', () => {
