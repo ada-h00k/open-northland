@@ -24,8 +24,10 @@ import {
 import { type EntitySnapshot, systems } from '@open-northland/sim';
 import {
   AUDIENCE_SWITCH_IDS,
+  GIVE_SWITCH_GOODS,
   GIVE_SWITCH_IDS,
   type GiveSwitchId,
+  WEAPON_LINE_SWITCH_IDS,
 } from '@open-northland/world/game/assistant-grant-ids';
 import {
   assistantShortagesOf,
@@ -327,6 +329,16 @@ describe('assistantShortagesOf', () => {
     const pairs = assistantShortagesOf(snapshot, content, HUMAN_PLAYER, undefined, undefined, unitsOf);
     expect(pairs.giveFood).toEqual(soldiersLacking(2));
     expect(pairs.giveMead).toEqual(shortages.giveMead);
+  });
+});
+
+describe('WEAPON_LINE_SWITCH_IDS', () => {
+  it('lists the give switches whose goods have a weapon line in the content', () => {
+    const lined = new Set(
+      content.goods.filter((good) => systems.hasWeaponLine(good.equip)).map(({ id }) => id),
+    );
+    const switches = GIVE_SWITCH_IDS.filter((id) => GIVE_SWITCH_GOODS[id].some((good) => lined.has(good)));
+    expect([...WEAPON_LINE_SWITCH_IDS].sort()).toEqual([...switches].sort());
   });
 });
 
