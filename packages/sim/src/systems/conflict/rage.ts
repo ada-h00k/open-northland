@@ -5,6 +5,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { isFighterArmed } from '../equipment/fighter-arms.js';
 import { carriedGoodWith, spendSip } from '../equipment/index.js';
+import { armedAtRange } from './weapons.js';
 
 /** A blow in the last seconds of a rage drinks the next sip and extends it; an earlier one saves the
  *  sip. Our rule. */
@@ -39,12 +40,13 @@ export function stirRage(world: World, ctx: SystemContext, e: Entity): void {
   });
 }
 
-/** End each rage phase on its tick: a rage leaves its body spent, and the spent body recovers. Work
- *  scales with the bodies a draught is at work in. */
+/** End each rage phase on its tick, and a rage at once for a man re-armed with a weapon that shoots: it
+ *  leaves its body spent, and the spent body recovers. Work scales with the bodies a draught is at work
+ *  in. */
 export function rageSystem(world: World, ctx: SystemContext): void {
   for (const e of world.query(Rage)) {
     const rage = world.get(e, Rage);
-    if (rage.until > ctx.tick) continue;
+    if (rage.until > ctx.tick && (rage.phase === 'spent' || !armedAtRange(world, ctx, e))) continue;
     const spent = contentIndex(ctx.content).goods.get(rage.goodType)?.equip?.rage;
     if (rage.phase === 'spent' || spent === undefined || spent.spentSeconds === 0) {
       world.remove(e, Rage);

@@ -5,6 +5,7 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { fx, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
 import { RAGE_RENEWAL_SECONDS } from '../../../src/systems/conflict/rage.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
+import { wieldWeaponGood } from '../../../src/systems/settlers/atomics/effects/goods/weapon-class.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { settlerAt } from '../../fixtures/settler.js';
@@ -12,6 +13,8 @@ import { grassCellMap } from '../../fixtures/terrain.js';
 
 const WOODCUTTER = 1;
 const SOLDIER = 31;
+const ARCHER = 40;
+/** The bow as a weapon and as the good that arms a soldier as an {@link ARCHER}. */
 const BOW = 91;
 const BREW = 90;
 const ARROW = 1;
@@ -34,10 +37,15 @@ function brewContent(soldiersShoot = false): ContentSet {
   const base = testContent();
   const sample = base.goods[0];
   const axe = base.weapons[0];
-  if (sample === undefined || axe === undefined)
-    throw new Error('expected a good and a weapon in testContent');
+  const trade = base.jobs[0];
+  if (sample === undefined || axe === undefined || trade === undefined)
+    throw new Error('expected a good, a weapon and a job in testContent');
   return {
     ...base,
+    jobs: [
+      ...base.jobs,
+      { ...trade, typeId: ARCHER, id: 'archer', plays: { profession: SOLDIER, armed: true } },
+    ],
     goods: [
       ...base.goods,
       {
@@ -47,10 +55,19 @@ function brewContent(soldiersShoot = false): ContentSet {
         atomics: {},
         equip: { category: 'misc', wears: true, uses: SIPS, rage: RAGE },
       },
+      { ...sample, typeId: BOW, id: 'bow', atomics: {}, equip: { category: 'weapon', wears: false } },
     ],
-    weapons: soldiersShoot
-      ? [...base.weapons, { ...axe, typeId: BOW, id: 'test_bow', jobType: SOLDIER, munitionType: ARROW }]
-      : base.weapons,
+    weapons: [
+      ...base.weapons,
+      {
+        ...axe,
+        typeId: BOW,
+        id: 'test_bow',
+        jobType: soldiersShoot ? SOLDIER : ARCHER,
+        goodType: BOW,
+        munitionType: ARROW,
+      },
+    ],
   };
 }
 
@@ -129,6 +146,27 @@ describe('rage draught', () => {
     strike(sim, striker, struck);
     expect(sim.world.get(striker, Rage)).toMatchObject({ phase: 'raging', until: firstEnd + RAGE_TICKS });
     expect(sim.world.get(striker, Equipment).misc[0]).toBeNull();
+  });
+
+  it('gives way to the weakness at once, for its usual time, when its man takes up a weapon that shoots', () => {
+    const sim = new Simulation({ seed: 1, content: brewContent(), map: grassCellMap(12, 4) });
+    const striker = fighter(sim, 3, 0);
+    carryBrew(sim, striker);
+    strike(sim, striker, fighter(sim, 4, 1));
+    stepTicks(sim, TICKS_PER_SECOND);
+    expect(sim.world.get(striker, Rage).phase).toBe('raging');
+
+    wieldWeaponGood(sim.world, ctxOf(sim), striker, BOW);
+    const rearmedAt = sim.tick;
+    sim.step();
+    expect(sim.world.get(striker, Rage)).toMatchObject({
+      phase: 'spent',
+      attackPacePct: RAGE.spentAttackPacePct,
+      walkPacePct: RAGE.spentWalkPacePct,
+      damageTakenPct: FULL_PACE,
+    });
+    while (sim.world.has(striker, Rage)) sim.step();
+    expect(sim.tick - rearmedAt).toBe(SPENT_TICKS + 1);
   });
 
   it('is never drunk by one armed at range, nor by one who is no fighter', () => {
