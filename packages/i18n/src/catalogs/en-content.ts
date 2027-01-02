@@ -431,6 +431,7 @@ export const enContent = {
       stages: {
         skirmishes: 'Poison skirmishes',
         bodies: 'Poison strength on bodies',
+        spears: 'Poisoned spears of each nation',
       },
     },
     'combat-blood': {

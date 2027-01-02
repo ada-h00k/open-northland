@@ -20,6 +20,10 @@ const SARACEN_SHAFT_BAND = 2;
  *  sword, the hilt of the Saracen long sword. Other soldier bodies draw a shield or a quiver in it. */
 const SECOND_WEAPON_BAND = 15;
 
+/** The Egyptian spear's head. The body draws its food and single pixels in it outside the spear clips. */
+const EGYPTIAN_SPEAR_HEAD_BAND = 5;
+const SPEAR_JOBS: readonly number[] = [JOB_SOLDIER_SPEAR_WOODEN, JOB_SOLDIER_SPEAR];
+
 const NO_RAMPS: Readonly<Record<number, string>> = {};
 
 /** A body whose spear takes a material ramp in `bands` and whose weapons fill `venomBands` alone. */
@@ -46,9 +50,9 @@ const WEAPON_BY_BODY: Readonly<Record<string, WeaponLayout>> = {
     [SARACEN_SHAFT_BAND, WEAPON_BAND],
     [SARACEN_SHAFT_BAND, WEAPON_BAND, SECOND_WEAPON_BAND],
   ),
-  // Egyptian spearman: the shaft; the tip is grey already. The band also marks the body in other clips
-  // and the bow has no band of its own, so venom leaves this body alone.
-  cr_hum_body_78: spear([WEAPON_BAND], []),
+  // Egyptian spearman: the shaft; the head is grey already, and venom takes the head alone. The bow this
+  // body also draws has no band of its own.
+  cr_hum_body_78: { ...spear([WEAPON_BAND], [EGYPTIAN_SPEAR_HEAD_BAND]), venomJobs: SPEAR_JOBS },
   // Egyptian swordsman: the blade.
   cr_hum_body_79: { bands: [], rampByJob: NO_RAMPS, venomBands: [SECOND_WEAPON_BAND] },
 };

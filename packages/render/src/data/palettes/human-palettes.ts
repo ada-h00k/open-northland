@@ -77,6 +77,8 @@ export interface WeaponLayout {
   readonly rampByJob: Readonly<Record<number, string>>;
   /** Every band that holds the body's weapons and nothing else, which venom tints. */
   readonly venomBands: readonly number[];
+  /** The armed jobs {@link venomBands} holds for; absent for every job the body draws. */
+  readonly venomJobs?: readonly number[];
 }
 
 /** Everything that decides one human's composed palettes. */

@@ -1,8 +1,9 @@
-import { grassTerrain } from '@open-northland/content/catalog/buildings';
+import { grassTerrain, VIKING } from '@open-northland/content/catalog/buildings';
+import { BYZANTINE, EGYPTIAN, FRANK, SARACEN } from '@open-northland/content/catalog/civilizations';
 import { cellAnchorNode, components, type Entity, fx, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
-import { carry, toughen, wearArmor } from '../staging.js';
+import { carry, makeTarget, toughen, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 const { Equipment, Health, POISON_STEP_PER_MILLE, Stance } = components;
@@ -17,6 +18,10 @@ const ENDURANCE = 1_000_000;
 /** Long enough for the ladder's poison to outlast any look at it. */
 const LADDER_SECONDS = 3600;
 const LADDER_HEALING_PCT = 50;
+/** One spearman a nation, the front row with a vial and the back row without, to compare the spears. */
+const SPEARMEN = { x: 13, step: 2, poisonedY: 51, plainY: 48 } as const;
+const SPEARMEN_VIEW = { focus: { x: 17, y: 50 }, zoom: 1.6 };
+const NATIONS = [VIKING, FRANK, BYZANTINE, SARACEN, EGYPTIAN] as const;
 const PER_MILLE = 1000;
 
 interface Skirmish {
@@ -88,6 +93,14 @@ function build(sim: Simulation): void {
     systems.poison(sim.world, body, perSecond * LADDER_SECONDS, dose, null, null);
     return body;
   });
+  for (const [i, tribe] of NATIONS.entries()) {
+    for (const y of [SPEARMEN.plainY, SPEARMEN.poisonedY]) {
+      const at = cellAnchorNode(SPEARMEN.x + i * SPEARMEN.step, y);
+      const spearman = spawnSettlerAtNode(sim, ARMED.ironSpear, at, HUMAN_PLAYER, tribe);
+      makeTarget(sim, spearman);
+      if (y === SPEARMEN.poisonedY) carry(sim, spearman, [POISON]);
+    }
+  }
   casts.set(sim, { poisoners, ladder });
 }
 
@@ -99,13 +112,15 @@ function lostHitpoints(sim: Simulation, body: Entity | undefined): number {
 export const poisonScene: SceneDefinition = {
   id: 'poison',
   seed: 31,
-  terrain: grassTerrain(40, 46),
+  terrain: grassTerrain(40, 58),
+  graphicTribes: NATIONS,
   build,
   initialZoom: VIEW.zoom,
   runTicks: RUN_TICKS,
   stages: [
     { id: 'skirmishes', focus: VIEW.focus, zoom: VIEW.zoom, actions: [] },
     { id: 'bodies', focus: BODIES_VIEW.focus, zoom: BODIES_VIEW.zoom, actions: [] },
+    { id: 'spears', focus: SPEARMEN_VIEW.focus, zoom: SPEARMEN_VIEW.zoom, actions: [] },
   ],
   checks: [
     {

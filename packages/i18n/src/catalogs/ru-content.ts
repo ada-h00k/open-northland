@@ -425,6 +425,7 @@ export const ruContent = {
       stages: {
         skirmishes: 'Стычки с ядом',
         bodies: 'Сила яда на телах',
+        spears: 'Отравленные копья каждого народа',
       },
     },
     'combat-blood': {

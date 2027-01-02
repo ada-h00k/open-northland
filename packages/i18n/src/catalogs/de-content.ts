@@ -430,6 +430,7 @@ export const deContent = {
       stages: {
         skirmishes: 'Giftgefechte',
         bodies: 'Giftstärke an Körpern',
+        spears: 'Vergiftete Speere jedes Volkes',
       },
     },
     'combat-blood': {

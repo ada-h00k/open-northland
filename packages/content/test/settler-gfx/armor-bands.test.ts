@@ -26,7 +26,11 @@ describe('soldier armor layouts', () => {
       venomBands: [2, 14, 15],
     });
     expect(weaponLayout('cr_hum_body_05')).toMatchObject({ bands: [], rampByJob: {}, venomBands: [14] });
-    expect(weaponLayout('cr_hum_body_78_variant731')).toMatchObject({ bands: [14], venomBands: [] });
+    expect(weaponLayout('cr_hum_body_78_variant731')).toMatchObject({
+      bands: [14],
+      venomBands: [5],
+      venomJobs: [32, 33],
+    });
     expect(weaponLayout('cr_hum_body_60')).toBeUndefined();
   });
 

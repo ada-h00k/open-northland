@@ -425,6 +425,7 @@ export const plContent = {
       stages: {
         skirmishes: 'Potyczki z trucizną',
         bodies: 'Siła trucizny na ciałach',
+        spears: 'Zatrute włócznie każdej nacji',
       },
     },
     'combat-blood': {

@@ -428,6 +428,7 @@ export const itContent = {
       stages: {
         skirmishes: 'Scontri col veleno',
         bodies: 'Forza del veleno sui corpi',
+        spears: 'Lance avvelenate di ogni nazione',
       },
     },
     'combat-blood': {

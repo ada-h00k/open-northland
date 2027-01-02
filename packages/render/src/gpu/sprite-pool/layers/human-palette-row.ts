@@ -3,6 +3,7 @@ import {
   createHumanPaletteIdentity,
   type HumanPaletteIdentity,
   UNARMORED_TIER,
+  type WeaponLayout,
 } from '../../../data/palettes/human-palettes.js';
 import type { DrawItem } from '../../../data/scene/index.js';
 import { HUMAN_HEAD_ROW_OFFSET } from '../../textures/human-palette-lut.js';
@@ -72,14 +73,20 @@ export function humanPaletteIdentity(
   const worn = armorGood == null ? undefined : lut.armor.tierByGood.get(armorGood);
   const soldier = item.jobType !== undefined && lut.armor.soldierJobs.has(item.jobType);
   out.armorTier = fixed ? undefined : (worn ?? (soldier ? UNARMORED_TIER : undefined));
-  out.weaponRamp =
-    item.jobType === undefined ? undefined : character.palette?.weapon?.rampByJob[item.jobType];
-  out.weaponVenom = item.venom === true && (character.palette?.weapon?.venomBands.length ?? 0) > 0;
+  const weapon = character.palette?.weapon;
+  out.weaponRamp = item.jobType === undefined ? undefined : weapon?.rampByJob[item.jobType];
+  out.weaponVenom = item.venom === true && weapon !== undefined && venomShows(weapon, item.jobType);
   out.scripted = item.scriptedLook;
   out.cart = undefined;
   out.carried = item.carrying === true ? item.carryGood : undefined;
   out.seed = item.ref;
   return true;
+}
+
+/** Whether `weapon` has bands of its own for venom to tint while its bearer works as `job`. */
+function venomShows(weapon: WeaponLayout, job: number | undefined): boolean {
+  if (weapon.venomBands.length === 0) return false;
+  return weapon.venomJobs === undefined || (job !== undefined && weapon.venomJobs.includes(job));
 }
 
 /**

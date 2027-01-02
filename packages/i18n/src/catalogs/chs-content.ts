@@ -411,6 +411,7 @@ export const chsContent = {
       stages: {
         skirmishes: '毒药战斗',
         bodies: '身上的毒性强度',
+        spears: '各民族的淬毒长矛',
       },
     },
     'combat-blood': {

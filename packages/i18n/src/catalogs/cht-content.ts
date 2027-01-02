@@ -411,6 +411,7 @@ export const chtContent = {
       stages: {
         skirmishes: '毒藥戰鬥',
         bodies: '身上的毒性強度',
+        spears: '各民族的淬毒長矛',
       },
     },
     'combat-blood': {
