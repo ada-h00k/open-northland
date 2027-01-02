@@ -80,10 +80,8 @@ export const MarketSpoils = z.strictObject({
 export type MarketSpoils = z.infer<typeof MarketSpoils>;
 
 /**
- * A house whose merchants sell the owner's goods for trade value, gossip with his people for a little more
- * of it, and buy other goods for it (`logicmarket`).
- * Our own mechanic, none of the original's; every number is the pack's. Percentages are of a good's value
- * at rest.
+ * A house whose merchants sell the owner's goods for trade value and buy others for it (`logicmarket`). Our
+ * rule; every number is the pack's. Percentages are of a good's value at rest.
  */
 export const Market = z.strictObject({
   /** Trade value the house may hold whatever the settlement's size; its merchants stop selling at the whole
@@ -132,10 +130,9 @@ export const StormGrip = z.strictObject(stormGrip);
 export type StormGrip = z.infer<typeof StormGrip>;
 
 /**
- * The sandstorm a house calls up once its workers have filled its charge. It gathers for `gatherSeconds`,
- * then blows for `seconds` while it wanders at random: within `coreRadius` of its centre it holds every
- * fighter, whatever his side, in full, and from there to `radius` less and less. The fighters of the house's
- * own nation, whoever they fight for, know such storms and keep the paces of `kin`. Our rule.
+ * The storm a charged house calls: full strength within `coreRadius` of its wandering centre, fading to
+ * `radius`, on every fighter whatever his side. Fighters of the house's own nation, whoever they fight for,
+ * keep the paces of `kin`. Our rule.
  */
 export const SandstormPower = z.strictObject({
   /** The good a finished batch adds to the charge. It never lies on a shelf: one of the house's recipes

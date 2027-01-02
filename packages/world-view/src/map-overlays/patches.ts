@@ -60,10 +60,10 @@ function rowShift(hx: number, hy: number, step: number): number {
 }
 
 /**
- * The outline of the patch sampled at node `(hx, hy)`: a `step`-node box centred on the node, split
- * where the brick joints of the rows above and below meet its top and bottom edges. Wound top-left,
- * top-joint, top-right, bottom-right, bottom-joint, bottom-left. `lift` is the terrain lift at an
- * unlifted screen point, so vertices shared with neighbouring patches stay joined on slopes.
+ * The outline of the patch sampled at node `(hx, hy)`: a `step`-node box centred on the node, split where the
+ * brick joints of the rows above and below meet its top and bottom edges. Wound clockwise from the top left.
+ * `lift` is the terrain lift at an unlifted screen point, so vertices shared with neighbouring patches stay
+ * joined on slopes.
  */
 function overlayPatchPoints(
   hx: number,

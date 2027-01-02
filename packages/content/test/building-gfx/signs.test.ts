@@ -4,12 +4,9 @@ import { PLAYER_COLOR_COUNT } from '../../src/catalog/roster.js';
 import type { ContentIr, LandscapeGfxRow } from '../../src/ir/rows.js';
 
 /**
- * resolveBuildingSignRefs - the pure IR→sign-refs join: each player slot resolves its seven `ls_temp`
- * sign records (craftsman's disc, gatherer's shield, carrier pennant, three residence banners,
- * construction stand) into one served-stem + wave-loop-per-kind ref, or `undefined` when any record is
- * missing (the renderer then falls back to slot 0's sheet or the placeholder squares). The garrison flag's
- * ten-record star ladder rides along optionally: it degrades on its own without taking the slot's door
- * badges with it.
+ * The pure IR→sign-refs join: a slot with any of its seven `ls_temp` records missing resolves to `undefined`,
+ * and the renderer falls back to slot 0's sheet or the placeholder squares. The garrison flag's ten-record
+ * star ladder degrades on its own without taking the slot's door badges with it.
  */
 
 /** One synthetic `playerNN` sign record; the bob ids mirror the real sheet's (33/127/34/13/23/31/35). */

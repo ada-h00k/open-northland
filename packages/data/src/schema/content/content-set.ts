@@ -117,7 +117,9 @@ export const ContentSet = z.strictObject({
   buildingFlagPoints: z.array(BuildingFlagPoint).default([]),
   /** `[GfxHouse]` `gfxsoldierflagpoint` anchors: where a manned post flies its garrison flag. */
   buildingSoldierFlagPoints: z.array(BuildingFlagPoint).default([]),
-  /** `[GfxHouse]` `GfxHolyFirePoint` and `GfxEternalFirePoint` anchors, including repeated flames on one building tier. */
+  /**
+   * `[GfxHouse]` `GfxHolyFirePoint` and `GfxEternalFirePoint` anchors, repeated flames of one tier included.
+   */
   buildingHolyFirePoints: z.array(BuildingHolyFirePoint).default([]),
   /** `[GfxChimneys]` anchors: the chimney openings of the building bodies. */
   buildingChimneyPoints: z.array(BuildingChimneyPoint).default([]),

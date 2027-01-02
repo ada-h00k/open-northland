@@ -162,7 +162,7 @@ export interface SandboxBuildingRow {
   kind: string;
   /** How many families, not settlers, a home houses (`logichomesize`). */
   homeSize?: number;
-  /** The extra families a home takes while furnished (owner's design). */
+  /** The extra families a home takes while furnished (our rule). */
   furnishedFamilies?: number;
   schoolSize?: number;
   stock?: readonly StockSlot[];
@@ -785,8 +785,10 @@ function vehicleYardRow(yard: VehicleYard): SandboxBuildingRow {
   };
 }
 
-/** Extracted per home tier: `houses.ini` `logichomesize` 1..5 and `logicstock 16/17 <cap> 1`; the
- *  furnished extra families are the owner's design, as in the extracted content. */
+/**
+ * Extracted per home tier: `houses.ini` `logichomesize` 1..5 and `logicstock 16/17 <cap> 1`; the furnished
+ * extra families are our rule, as in the extracted content.
+ */
 const HOME_TIERS = [
   { homeSize: 1, furnishedFamilies: 1, foodCapacity: 5 },
   { homeSize: 2, furnishedFamilies: 1, foodCapacity: 10 },

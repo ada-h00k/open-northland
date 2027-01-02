@@ -58,11 +58,9 @@ export const EquipNeedDrainRelief = z.strictObject({
 export type EquipNeedDrainRelief = z.infer<typeof EquipNeedDrainRelief>;
 
 /**
- * The carried goods a bundle packs into one place of the bag, by id, with the units of each it has room for
- * (provisions: two of food, one of spices, one of mead). A bearer who may carry it starts one with the first
- * unit of any of them, and carries one at most; a further unit it has room for joins it. Each unit in it is
- * used and wears as if it lay loose. No store keeps a bundle. Our rule. `base` is the good its socket shows
- * apart from the others.
+ * The carried goods a bundle packs into one place of the bag, by id, with the units of each it has room for.
+ * A bearer carries one at most; each unit in it is used and wears as if it lay loose, and no store keeps a
+ * bundle. Our rule. `base` is the good its socket shows apart from the others.
  */
 export const EquipBundle = z
   .strictObject({
@@ -101,10 +99,9 @@ export const EquipShock = z.strictObject({
 export type EquipShock = z.infer<typeof EquipShock>;
 
 /**
- * A draught its bearer drinks by itself as a blow of his lands or one lands on him, while he fights hand
- * to hand: it sends him into a rage for `seconds`, then leaves him spent for `spentSeconds`. A blow near
- * the end of the rage drinks the next sip and extends it; a rage no longer than that closing window (the
- * sim's `RAGE_RENEWAL_SECONDS`) would drink a sip on every blow. Paces are percent of the full pace. Our rule.
+ * A draught its bearer drinks by himself in hand-to-hand combat: a rage for `seconds`, then `spentSeconds` of
+ * weakness. Keep `seconds` above the sim's `RAGE_RENEWAL_SECONDS`, or every blow drinks a sip. Paces are
+ * percent of the full pace. Our rule.
  */
 export const EquipRage = z.strictObject({
   seconds: z.number().int().positive(),
@@ -194,10 +191,9 @@ export const BLAZE_SIZES = ['small', 'big'] as const;
 export type BlazeSize = (typeof BLAZE_SIZES)[number];
 
 /**
- * The fire a bearer's blow or shot strikes a living victim with, our rule: `damage` hitpoints at once on top
- * of a wounding blow, whatever the weapon, and a chance to set him alight: `ignitePct` percent plus the share
- * of his full hitpoints the blow took. The same share is the chance that the fire is the `big` one, not the
- * `small`. The amounts are those against mail and plate; anyone else takes `unmailedPct` percent of them.
+ * The fire of a bearer's blow or shot, our rule: `damage` at once on a wounding blow, and `ignitePct` percent
+ * plus the share of his full hitpoints the blow took to set the victim alight. The same share is the chance
+ * of the `big` fire over the `small`. Anyone without mail or plate takes `unmailedPct` percent.
  */
 export const EquipFire = z.strictObject({
   damage: z.number().int().positive(),

@@ -77,10 +77,9 @@ async function loadOwnerLut(
 }
 
 /**
- * Load the vehicle bodies of `tribes`, the first being the world's base tribe, whose looks every other
- * falls back on. A nation's ship libraries run to tens of megabytes decoded, so a nation the world does
- * not field loads only once {@link VehicleSheet.grow} names it. With the ships' owner LUT served, their
- * libraries load as the indexed body instead of the baked first palette.
+ * Load the vehicle bodies of `tribes`, the first being the base tribe, whose looks every other falls back on.
+ * A nation's ship libraries run to tens of megabytes decoded, so one the world does not field loads only once
+ * {@link VehicleSheet.grow} names it.
  */
 export async function loadVehicleSheet(ir: ContentIr | null, tribes: WorldTribes): Promise<VehicleSheet> {
   const [baseTribe] = tribes;

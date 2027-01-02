@@ -91,11 +91,10 @@ function isFighterJobType(currentJob: number): boolean {
 }
 
 /**
- * Assignment priority for one settler here: a building that employs its current trade posts it in that
- * trade; otherwise the building default applies. A gatherer tries the building's crafts before its own
- * post, so the sim's experience gate makes one that earned the craft its craftsman and leaves the rest
- * gathering there (owner ruling). Slots match by canonical trade, so a sandbox-rebased slot seats its
- * raw twin.
+ * Assignment priority for one settler here: a building that employs its current trade posts it in that trade;
+ * otherwise the building default applies. A gatherer tries the building's crafts before its own post, so the
+ * sim's experience gate makes one that earned the craft its craftsman and leaves the rest gathering there
+ * (our rule). Slots match by canonical trade, so a sandbox-rebased slot seats its raw twin.
  */
 export function assignmentPriorityFor(currentJob: number | undefined, def: Workplace | undefined): number[] {
   const base = assignmentPriority(def);

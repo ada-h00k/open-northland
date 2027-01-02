@@ -10,11 +10,10 @@ import { findProps, getStr } from '../props.js';
 import { type GfxHouseLogicRecord, gfxHouseLogicRecords } from './shared.js';
 
 /**
- * The one value each contested building `typeId` collapses to: the lowest `LogicTribeType` (the
- * reference-tribe convention), within a tribe its first record in the file, so a house added after the
- * original never becomes the reference, and within a record the lowest `sizeIdx` (the base build stage).
- * Candidates come in file order. `read` runs only for a candidate that outranks the standing winner, and a
- * rejected candidate leaves that winner in place.
+ * The one value each contested building `typeId` collapses to: the lowest `LogicTribeType`, within a tribe
+ * its first record in the file, so a house added after the original never becomes the reference, and within a
+ * record the lowest `sizeIdx`. Candidates come in file order; `read` runs only for one that outranks the
+ * standing winner.
  */
 class GfxHouseWinners<T> {
   private readonly byTypeId = new Map<
@@ -219,10 +218,10 @@ export interface HouseRecordLevels {
 }
 
 /**
- * Extracts every named house record's own footprint, hitpoints, cost and post counts per building type and
- * size level, one entry per `(tribe, EditName, typeId)`. The first record of a repeated name and a level's
- * first valid `logichitpoints` and first `LogicConstructionGoods` win, as the per-tribe tables rank them. The
- * family body and reserved zone are the record's own, not widened over an upgrade chain.
+ * Extracts every named house record's own footprint, hitpoints, cost and post counts, one entry per `(tribe,
+ * EditName, typeId)`. The first record of a repeated name and a level's first valid `logichitpoints` and
+ * `LogicConstructionGoods` win. Family body and reserved zone are the record's own, not widened over an
+ * upgrade chain.
  */
 export function extractHouseRecordLevels(sections: readonly RuleSection[]): HouseRecordLevels[] {
   const out = new Map<

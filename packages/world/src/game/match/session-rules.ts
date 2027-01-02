@@ -68,7 +68,7 @@ export function resourceYieldParam(
   return choiceParam(params, RESOURCE_YIELD_PARAMS[rule], RESOURCE_YIELD_FACTORS);
 }
 
-/** Owner ruling: the campaigns play with doubled iron and gold deposits until the person picks otherwise. */
+/** Our rule: the campaigns play with doubled iron and gold deposits until the person picks otherwise. */
 export const CAMPAIGN_ORE_YIELD: ResourceYieldFactor = 2;
 
 /** What every lobby and campaign starts at: allies share explored ground once they have met on the map. */

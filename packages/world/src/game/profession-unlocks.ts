@@ -30,10 +30,10 @@ export interface UnmetGoodRequirement {
 }
 
 /**
- * The first `needforgood` row for `goodType` the settler has not met in repeats, or null once it has
- * earned the good, and for the charge of a storm's house, which asks its makers for no works. Goods are
- * civilian, so the progression toggle lifts them all with no fighter carve-out. `learningGate` is the
- * match's learning slowdown the thresholds are multiplied by, null while progression gates nothing.
+ * The first `needforgood` row for `goodType` the settler has not met in repeats, or null once it has earned
+ * the good, and for the charge of a storm's house, which asks no works. Goods are civilian, so the
+ * progression toggle lifts them all with no fighter carve-out. `learningGate` is the slowdown the thresholds
+ * are multiplied by, null while progression gates nothing.
  */
 export function unmetGoodRequirement(
   content: UnlockContent,

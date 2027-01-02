@@ -34,10 +34,9 @@ const spear = (venomBands: readonly number[] = [WEAPON_BAND]): WeaponLayout => (
 });
 
 /**
- * Soldier body stem → the bands its weapons are drawn in. The viking body takes its spear colours from
- * its own job-change recipes. A venom band was checked on the body's indexed pages to hold weapons only,
- * across its sword, spear and bow clips; the hero bodies are absent, the viking hero's sword sharing its
- * band with the shield.
+ * Soldier body stem → the bands its weapons are drawn in. A venom band was checked on the body's indexed
+ * pages to hold weapons only; the hero bodies are absent, the viking hero's sword sharing its band with the
+ * shield.
  */
 const WEAPON_BY_BODY: Readonly<Record<string, WeaponLayout>> = {
   cr_hum_body_05: { bands: [], rampByJob: NO_RAMPS, shaft: SPEAR_SHAFT, venomBands: [WEAPON_BAND] },

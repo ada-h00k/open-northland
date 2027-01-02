@@ -76,11 +76,9 @@ const EGYPT_PLATFORM: FiringPost = { x: 0, y: -195, halfWidth: 50 };
 const BYZANTINE_BATTLEMENTS: FiringPost = { x: 3, y: -225, halfWidth: 42 };
 
 /**
- * The level each tower record's garrison shoots from in defence mode, keyed by `EditName`, in bob-anchor
- * px (+y down): the middle of the firing level and the radius of the ring the archers stand on.
- * Approximation: placed on each drawn body by eye, the viking gallery and the windows under its stone
- * tower's roof, the frank and byzantine lookouts under their roofs and battlements, the saracen windows
- * under the dome and the egypt roof platforms.
+ * The level each tower record's garrison shoots from in defence mode, keyed by `EditName`, in bob-anchor px
+ * (+y down): the middle of the firing level and the radius of the ring the archers stand on. Approximation:
+ * placed on each drawn body by eye.
  */
 export const TOWER_FIRING_POSTS: ReadonlyMap<string, PerLevel<FiringPost>> = new Map<
   string,
@@ -107,10 +105,9 @@ const FRANK_PENNANT: ErasedRegion = [
 ];
 
 /**
- * The roof finial a tower's garrison flag replaces, keyed by the record's `EditName`, in bob-anchor px like
- * the masts: the frank tower's pennant, a cut above its spire and a band right of
- * it, and the saracen tower's crescent. Intentional deviation: the original draws the flag over the
- * body's own finial, which shows through the gaps of the wave; boxes measured on the drawn bodies.
+ * The roof finial a tower's garrison flag replaces, keyed by `EditName`, in bob-anchor px like the masts;
+ * boxes measured on the drawn bodies. Intentional deviation: the original draws the flag over the finial,
+ * which shows through the gaps of the wave.
  */
 export const GARRISON_FINIALS: ReadonlyMap<string, PerLevel<ErasedRegion | undefined>> = new Map<
   string,

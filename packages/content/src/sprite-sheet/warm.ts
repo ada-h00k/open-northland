@@ -9,10 +9,8 @@ import { loadLookLayers, resolveLooks } from './character-looks.js';
 import { sharedFamilies } from './world-families.js';
 
 /**
- * Starts the pages every world's sheet draws whatever its map fields (the wildlife, the effects and the
- * base people with their vehicles, whom every world brings), so the sheet workers decode them while the
- * page still reads the map. The sheet's own loaders then share these loads and tell what fails of them;
- * a missing body is told by both.
+ * Starts the pages every world's sheet draws whatever its map fields, so the sheet workers decode them while
+ * the page still reads the map. The sheet's own loaders share these loads and report what fails of them.
  */
 export function warmWorldSheet(ir: ContentIr): void {
   const shadowStems = shadowStemsByAtlasStem(ir);

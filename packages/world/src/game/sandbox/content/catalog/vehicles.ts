@@ -95,7 +95,7 @@ export function buildSandboxVehicles(
       ...cartJobs,
       jobOf(VEHICLE_CATAPULT),
     ]),
-    // Owner's choice, as the pipeline's rule: the big ship carries one cart, never a catapult.
+    // Our rule, as in the pipeline: the big ship carries one cart, never a catapult.
     ship(VEHICLE_SHIP_BIG, 'ship_big', SHIP_BIG_SLOTS, SHIP_BIG_PASSENGERS, 1, cartJobs),
     {
       typeId: VEHICLE_CATAPULT,
@@ -131,7 +131,7 @@ const CATAPULT_FULL_CREW_SPEED_PCT = 115;
 /** `passengervector 2 4`: the door four steps off at facing offset 2. */
 const SHIP_DOOR = { direction: 2, distance: 4 } as const;
 const CART_HITPOINTS = 1000;
-/** The pipeline's owner rule: both ships take 10000 where the original's table gives 5000. */
+/** Our rule, as in the pipeline: both ships take 10000 where the original's table gives 5000. */
 const SHIP_HITPOINTS = 10_000;
 /** As the content pipeline stamps it: the original's 3000 raised by a fifth. */
 const CATAPULT_HITPOINTS = 3600;

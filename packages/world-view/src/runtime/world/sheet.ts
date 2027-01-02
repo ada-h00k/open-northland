@@ -85,10 +85,9 @@ function standingArt(snapshot: WorldSnapshot): { looks: Set<number>; vehicles: V
 }
 
 /**
- * Restore a save's fog `memory` into `renderer`, and load into `sheet` the art of what its seats remember:
- * a razed wonder or a ship that sailed off stands nowhere the boot looks, so its remembered ghost would
- * draw the default. The ghosts are read off `memory`, as the renderer shows a seat's only from that
- * seat's first view.
+ * Restore a save's fog `memory` into `renderer`, and load into `sheet` the art of what its seats remember: a
+ * razed wonder or a ship that sailed off stands nowhere the boot looks, so its ghost would draw the default.
+ * The ghosts are read off `memory`, as the renderer shows a seat's only from that seat's first view.
  */
 export function restoreRemembered(
   renderer: Pick<WorldRenderer, 'restoreFogMemory'>,
@@ -126,11 +125,10 @@ function showVehicles(sheet: GrowingSpriteSheet, vehicles: Iterable<VehicleArt>)
 }
 
 /**
- * The events handler that loads the art a thing takes while the world runs, which the world's boot did
- * not load: a wonder a seat starts, an upgrade into a look of another set, a ship of a nation the world
- * does not field. A house's look and a vehicle's people are read off `snapshot`; art already drawn costs
- * a set lookup. A mission's hand-over needs no event: it moves a thing only to the people its new seat
- * plays, which the boot loaded.
+ * The events handler that loads the art a thing takes while the world runs and the boot did not load: a
+ * wonder a seat starts, an upgrade into a look of another set, a ship of a nation the world does not field.
+ * Art already drawn costs a set lookup. A mission's hand-over needs no event: the boot loaded the people its
+ * new seat plays.
  */
 export function bindArtGrowth(
   sheet: GrowingSpriteSheet,

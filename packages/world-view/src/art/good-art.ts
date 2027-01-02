@@ -15,11 +15,10 @@ import { createStaticPictures } from '@open-northland/ui/static-picture';
 import type { GoodIconSource, PresentationPack } from '../presentation-pack.js';
 
 /**
- * A good's icon for a DOM surface, drawn as a CSS background crop of its sheet: the presentation pack's
- * icon when it has one, a map button's picture for a good that is never seen, the swarm fish for the fish,
- * which has no pile of its own, else the original's recoloured pile atlas (`ls_goods.<palette>`), the same
- * frame the Pixi panels show, else a vehicle's or an animal's own sprite for a good with no pile, else for
- * a dish with no pile (fruit, sausage) the pile of the edible it becomes. `null` when nothing is served.
+ * A good's icon for a DOM surface, a CSS background crop of its sheet: the presentation pack's icon, a map
+ * button's picture for a good never seen, the swarm fish, the original's recoloured pile atlas
+ * (`ls_goods.<palette>`), a vehicle's or an animal's own sprite, else the pile of the edible a dish becomes.
+ * `null` when nothing is served.
  */
 
 /** The goods nobody ever sees lying: a map button's picture stands for each. */

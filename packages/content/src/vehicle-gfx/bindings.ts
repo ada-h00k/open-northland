@@ -222,10 +222,9 @@ function holdFirstFrame(anim: FrameListAnim): FrameListAnim {
 }
 
 /**
- * A look with a wait but no drive (the shipped Byzantine carts, the Saracen ox cart) takes the drives of
- * `base`, the base tribe's look of its type, when both draw from the same atlas, so its wheels turn
- * instead of sliding. The original looks a drive up by exact tribe and would slide; this is our
- * approximation.
+ * A look with a wait but no drive (the shipped Byzantine carts, the Saracen ox cart) takes the drives of the
+ * base tribe's look when both draw from the same atlas, so its wheels turn. Approximation: the original looks
+ * a drive up by exact tribe and would slide.
  */
 function withBaseDrives(look: VehicleLook, base: VehicleLook | undefined): VehicleLook {
   if (look.moving !== undefined || look.loadedMoving !== undefined) return look;

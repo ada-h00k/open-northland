@@ -29,10 +29,10 @@ import {
 } from './jobs.js';
 
 /**
- * The committed profession roster, transcribed from `Data/logic/jobtypes.ini` `[jobtype]` records: what
- * the picker offers and which job each row assigns. The soldier's jobs collapse to one profession, since
- * a soldier's class is its weapon, and collecting is the single `collector` (8), the original's one
- * outdoor gatherer. Life stages, animals, vehicles and heroes (1..6, 42..55) are not professions.
+ * The committed profession roster, from the `[jobtype]` records of `Data/logic/jobtypes.ini`. The soldier's
+ * jobs collapse to one profession, since a soldier's class is its weapon, and `collector` (8) is the
+ * original's one outdoor gatherer. Life stages, animals, vehicles and heroes (1..6, 42..55) are not
+ * professions.
  */
 
 /** The picker's ordered groups. */

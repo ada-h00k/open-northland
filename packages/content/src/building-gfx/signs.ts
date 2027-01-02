@@ -11,16 +11,13 @@ import { loadIr, loadLayer, MissingAtlasError } from '../ir/load.js';
 import type { ContentIr, LandscapeGfxRow } from '../ir/rows.js';
 
 /**
- * The building-sign art join: resolve the original's player-coloured `ls_temp` sign records and the
- * garrison flag's star ladder into the per-player {@link BuildingSignGfx} the render badge and
- * construction-sign layers draw.
+ * The building-sign art join: resolves the original's player-coloured `ls_temp` sign records and the garrison
+ * flag's star ladder into the per-player {@link BuildingSignGfx}.
  *
- * Source basis: the record names are the ones the original references and `landscapes.cif` binds per
- * player (`playerNN ...`); the banner→family-state and carrier→pennant assignments are observed
- * original behavior pending an in-game recheck. Signs 01-04 all bind the same disc bob, the original's one
- * sign for every worker but the carrier; the gatherer's `sign 06` is our pack's (owner ruling). Each
- * residence banner flies its authored 8-frame wave loop like the garrison flag. Named approximation: the
- * records' `ls_temp_s` shadow twin is not loaded.
+ * Source basis: the record names come from `landscapes.cif`; the banner→family-state and carrier→pennant
+ * assignments are observed original behavior pending an in-game recheck. Signs 01-04 bind the same disc bob;
+ * the gatherer's `sign 06` is our pack's. Named approximation: the records' `ls_temp_s` shadow twin is not
+ * loaded.
  */
 
 /** The `[GfxLandscape]` record name suffix each sign kind resolves (prefixed `playerNN `). */
@@ -110,7 +107,7 @@ function resolveSlot(
     return undefined;
   }
   const refs = [craftsman, gatherer, carrier, single, couple, family, construction];
-  if (refs.some((r) => r.stem !== craftsman.stem)) return undefined; // one sheet per player - a split basis is malformed
+  if (refs.some((r) => r.stem !== craftsman.stem)) return undefined; // one sheet per player, else malformed
   const garrisonBobs = resolveGarrisonBobs(byName, prefix, craftsman.stem);
   return {
     stem: craftsman.stem,
