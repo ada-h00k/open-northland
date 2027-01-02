@@ -105,9 +105,6 @@ export function classifyGround(r: number, g: number, b: number, out: GroundClass
 /** The final tone: saturation around the pixel's luma, then a contrast S-curve. */
 const SATURATION = 1.06;
 const CONTRAST = 0.18;
-const LUMA_R = 0.299;
-const LUMA_G = 0.587;
-const LUMA_B = 0.114;
 const BYTE_LEVELS = 256;
 
 /** The contrast curve as a byte lookup: a blend of identity and smoothstep, so mid-grey stays put. */
@@ -124,10 +121,6 @@ export function contrastCurve(): Uint8ClampedArray {
 /** Saturate one channel `c` of a pixel with luma `y`. */
 export function saturate(c: number, y: number): number {
   return y + (c - y) * SATURATION;
-}
-
-export function luma(r: number, g: number, b: number): number {
-  return LUMA_R * r + LUMA_G * g + LUMA_B * b;
 }
 
 /** A mutable colour scratch, channels 0..255 as floats. */

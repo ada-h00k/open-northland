@@ -1,6 +1,6 @@
 import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import { clamp01, easeInQuad, easeOutCubic, lerp } from '../../data/math.js';
-import { isVisible, TILE_HALF_H, TILE_HALF_W, type Viewport } from '../../data/projection/index.js';
+import { ISO_RATIO, isVisible, type Viewport } from '../../data/projection/index.js';
 import { type ElevationField, projectNode } from '../../data/terrain/index.js';
 import { markMagnifiedTexture } from '../pixel-art/registry.js';
 import { retireUndrawn } from './retained-pool.js';
@@ -71,10 +71,6 @@ const GILT = 0xd8a93a;
 
 const OUTLINE = 0x1a120a;
 const OUTLINE_WIDTH = 1.5;
-
-/** Ground-ellipse squash, the selection ring's: a ground circle spans a cell width east-west but only a
- *  row step north-south. */
-const ISO_RATIO = TILE_HALF_H / (2 * TILE_HALF_W);
 
 interface MapPingRing {
   readonly radius: number;

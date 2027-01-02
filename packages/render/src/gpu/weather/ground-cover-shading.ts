@@ -1,4 +1,5 @@
 import { BufferImageSource, UniformGroup } from 'pixi.js';
+import { LUMA_WEIGHTS } from '../../data/math.js';
 import { TILE_HALF_H, TILE_HALF_W } from '../../data/projection/index.js';
 import { COVER_HASH_SCALE, COVER_NOISE_PERIOD } from './cover-noise.js';
 
@@ -16,8 +17,7 @@ import { COVER_HASH_SCALE, COVER_NOISE_PERIOD } from './cover-noise.js';
  * taps to classify the ground under snow and one lattice texel of `uCoverNoise` per noise lookup.
  */
 
-/** Rec. 601 luma weights, the published grey the grades pivot on. */
-const LUMA_WEIGHTS = [0.299, 0.587, 0.114] as const;
+/** The published grey the grades pivot on. */
 const LUMA = `vec3(${LUMA_WEIGHTS.join(', ')})`;
 /** Ground y is drawn squashed by the projection; noise stretches it back so patches read round. */
 const ISO_Y_STRETCH = 1.8;

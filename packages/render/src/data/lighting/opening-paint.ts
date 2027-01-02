@@ -1,12 +1,8 @@
 import type { NightOpening } from '@open-northland/data';
 import { frac } from '../effects/random.js';
-import { clamp01, lerp } from '../math.js';
+import { clamp01, lerp, luma } from '../math.js';
 import { type BodyOpening, type OpeningGroup, WALL_REACH } from './night-openings.js';
 
-/** Rec. 601 luma weights. */
-const LUMA_R = 0.299;
-const LUMA_G = 0.587;
-const LUMA_B = 0.114;
 const CHANNEL_MAX = 255;
 const RGBA = 4;
 const RGB = 3;
@@ -140,7 +136,7 @@ const lampLook: LookOf = ({ kind }) => OPENING_LOOKS[kind === 'glow' ? 'lantern'
 
 /** Rec. 601 luma of the px at `at`, 0 to 255. */
 function lumaAt(rgba: BodyPixels['rgba'], at: number): number {
-  return LUMA_R * (rgba[at] ?? 0) + LUMA_G * (rgba[at + 1] ?? 0) + LUMA_B * (rgba[at + 2] ?? 0);
+  return luma(rgba[at] ?? 0, rgba[at + 1] ?? 0, rgba[at + 2] ?? 0);
 }
 
 /** How brightly the room behind an opening is lit: its marked share, varied by its place on the body. */

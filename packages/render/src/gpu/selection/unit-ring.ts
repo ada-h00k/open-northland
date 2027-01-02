@@ -1,5 +1,5 @@
 import type { Graphics } from 'pixi.js';
-import { TILE_HALF_H, TILE_HALF_W } from '../../data/projection/index.js';
+import { ISO_RATIO } from '../../data/projection/index.js';
 import type { SelectionEllipse } from '../../data/sprites/atlas.js';
 import type { EntityBounds } from '../sprite-pool/index.js';
 
@@ -16,9 +16,6 @@ const CREATURE_RING = { rx: 20, ry: 11 };
 const BUILDING_RING = { rx: 54, ry: 30 };
 /** Floor on a building ring's half-width, so even a small building reads as a building-sized marker. */
 const MIN_BUILDING_RX = 28;
-/** Ground-ellipse squash: a ground circle spans a cell width (2·halfW) E–W but only a row step
- *  (halfH) N–S under the staggered raster, so a flat footprint ellipse squashes by their ratio. */
-const ISO_RATIO = TILE_HALF_H / (2 * TILE_HALF_W);
 
 /** What a selection ring goes round: a settler's feet, another creature's, or a body (a building, a
  *  vehicle) whose ring fits its drawn sprite. */

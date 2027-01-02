@@ -1,5 +1,6 @@
 import { BRIGHTNESS_NEUTRAL, TINT_NEUTRAL_CHANNEL } from '@open-northland/data';
 import { Shader, type TextureSource, UniformGroup } from 'pixi.js';
+import { LUMA_WEIGHTS } from '../../data/math.js';
 import {
   DECOR_CLIP_HIDDEN_POSITION,
   DECOR_CLIP_VERTEX_DECLARATIONS,
@@ -157,8 +158,6 @@ const WATER_SHALLOW_TINT = [0.86, 1.0, 1.126] as const;
 const WATER_DEEP_TINT = [0.734, 0.944, 1.21] as const;
 /** Saturation gain on the water surface (1 = the painted texture's own). */
 const WATER_SATURATION = 1.1;
-/** Rec. 601 luma weights, the published grey the saturation grade pivots on. */
-const LUMA_WEIGHTS = [0.299, 0.587, 0.114] as const;
 
 const glslVec3 = (rgb: readonly [number, number, number]): string =>
   `vec3(${rgb.map((channel) => channel.toFixed(4)).join(', ')})`;

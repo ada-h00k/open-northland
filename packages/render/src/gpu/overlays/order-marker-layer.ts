@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { clamp01, easeOutCubic, lerp } from '../../data/math.js';
-import { isVisible, TILE_HALF_H, TILE_HALF_W, type Viewport } from '../../data/projection/index.js';
+import { ISO_RATIO, isVisible, type Viewport } from '../../data/projection/index.js';
 import { type ElevationField, projectNode } from '../../data/terrain/index.js';
 import { retireUndrawn } from './retained-pool.js';
 
@@ -49,10 +49,6 @@ export interface OrderMarkerPose {
 /** The refused-goal fill and outline, shared with the minimap's mark of the same goal. */
 export const LOST_GOAL_COLOUR = 0x9cc8f0;
 export const LOST_GOAL_OUTLINE = 0x10243a;
-
-/** Ground-ellipse squash, the selection ring's: a ground circle spans a cell width east-west but only a
- *  row step north-south. */
-const ISO_RATIO = TILE_HALF_H / (2 * TILE_HALF_W);
 
 /** The darts slide from about a cell out to just short of the spot, along the ground ellipse. */
 const REACH_START = 44;

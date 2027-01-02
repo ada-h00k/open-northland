@@ -1,3 +1,5 @@
+import { LUMA_WEIGHTS } from '../../data/math.js';
+
 /**
  * xBR's twelve texels around the judged corner, as `(dx, dy)` from the centre texel along the mirroring
  * step `magnifyWindowStep` returns, named after Hyllian's description with the corner at the lower right.
@@ -38,7 +40,7 @@ const float MAGNIFIED_BELOW = ${MAGNIFIED_BELOW.toFixed(6)};
 /** Floor on the screen-pixel footprint, so a degenerate transform cannot divide by zero. */
 const float MIN_TEXELS_PER_PIXEL = 0.0001;
 /** Rec. 601 luma weights, the published grey the texel distance is measured in. */
-const vec3 MAGNIFY_LUMA_WEIGHTS = vec3(0.299, 0.587, 0.114);
+const vec3 MAGNIFY_LUMA_WEIGHTS = vec3(${LUMA_WEIGHTS.join(', ')});
 /** xBR's published weights (Hyllian 2011). The diagonal comparison counts the direct pair four times
  *  its four continuation taps, and a shallower cut needs one shoulder at twice the other. */
 const float XBR_DIAGONAL_WEIGHT = 4.0;

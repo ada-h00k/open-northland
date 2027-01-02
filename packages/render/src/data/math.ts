@@ -32,3 +32,11 @@ export function easeInQuad(t: number): number {
 export function cycle(t: number): number {
   return t - Math.floor(t);
 }
+
+/** Rec. 601 luma weights. */
+export const LUMA_WEIGHTS = [0.299, 0.587, 0.114] as const;
+
+/** The Rec. 601 luma of a colour, on its channels' own scale. */
+export function luma(r: number, g: number, b: number): number {
+  return r * LUMA_WEIGHTS[0] + g * LUMA_WEIGHTS[1] + b * LUMA_WEIGHTS[2];
+}

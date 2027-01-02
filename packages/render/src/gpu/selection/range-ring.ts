@@ -1,5 +1,5 @@
 import { Mesh, MeshGeometry, Texture } from 'pixi.js';
-import { TILE_HALF_H, TILE_HALF_W } from '../../data/projection/index.js';
+import { ISO_RATIO, TILE_HALF_W } from '../../data/projection/index.js';
 
 export const RANGE_RING_KINDS = ['work', 'defence', 'stormReach', 'stormCall', 'stormRefused'] as const;
 export type RangeRingKind = (typeof RANGE_RING_KINDS)[number];
@@ -37,9 +37,6 @@ const RANGE_RING_GAP = 12;
 const RANGE_RING_STEPS_PER_DASH = 4;
 /** World px one half-cell node spans east-west, the unit a range radius is carried in. */
 const NODE_WIDTH_PX = TILE_HALF_W;
-/** Ground-ellipse squash: a ground circle spans a cell width (2·halfW) E–W but only a row step (halfH) N–S
- *  under the staggered raster. */
-const ISO_RATIO = TILE_HALF_H / (2 * TILE_HALF_W);
 
 /**
  * The share of a range's radius its ellipse spans east-west and north-south, the largest ellipse that fits

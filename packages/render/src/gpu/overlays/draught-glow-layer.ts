@@ -2,7 +2,7 @@ import type { SimEvent } from '@open-northland/sim';
 import { Container, Graphics, GraphicsContext, Sprite, type Texture } from 'pixi.js';
 import { frac } from '../../data/effects/index.js';
 import { clamp01, easeOutCubic, lerp } from '../../data/math.js';
-import { TILE_HALF_H, TILE_HALF_W } from '../../data/projection/index.js';
+import { ISO_RATIO } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { additiveLight } from './additive-light.js';
@@ -36,8 +36,6 @@ const RING_RADIUS = 21;
 const RING_START_SCALE = 0.4;
 const RING_WIDTH = 2.4;
 const RING_ALPHA = 0.75;
-/** Ground-ellipse squash, the selection ring's. */
-const ISO_RATIO = TILE_HALF_H / (2 * TILE_HALF_W);
 
 const SPARKS = 6;
 /** Sparks leave over the sip's first ticks rather than all at once. */

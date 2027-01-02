@@ -1,5 +1,6 @@
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import {
+  ISO_RATIO,
   isVisible,
   ONE,
   rowStagger,
@@ -53,8 +54,6 @@ const LINE_COLOURS: Readonly<Record<OrderStopKind, number>> = {
 const LINE_ALPHA = 0.85;
 const RIM_ALPHA = 0.3;
 const RIM_COLOUR = 0x000000;
-/** Ground-ellipse squash, the order marker's. */
-const ISO_RATIO = TILE_HALF_H / (2 * TILE_HALF_W);
 /** Dashes drawn a frame: a guard on many long queues at once. One full queue crossing a wide screen on
  *  every leg stays under it. */
 const MAX_DASHES = 3000;

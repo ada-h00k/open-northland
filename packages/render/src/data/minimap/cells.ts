@@ -1,11 +1,11 @@
-import { clamp, clamp01 } from '../math.js';
+import { clamp, clamp01, luma } from '../math.js';
 import { TILE_HALF_H, TILE_HALF_W } from '../projection/iso.js';
 import { type CellBox, joinedBox } from '../terrain/cell-box.js';
 import { forEachStaggerNeighbour, laneOf, staggerBlur } from './grid.js';
 import { CELL_LIGHT_REACH, cellLight, meanElevation } from './light.js';
 import { valueNoise } from './noise.js';
 import { MINIMAP_DEPOSIT_KINDS, type MinimapDepositKind, type MinimapScene } from './scene.js';
-import { classifyGround, type GroundClass, luma } from './texture.js';
+import { classifyGround, type GroundClass } from './texture.js';
 
 /**
  * The per-cell half of the minimap style: every term that varies slower than a cell (relief light,

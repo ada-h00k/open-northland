@@ -11,6 +11,7 @@ export {
   halfCellToScreen,
   halfCellToScreenX,
   halfCellToScreenY,
+  ISO_RATIO,
   ONE,
   rowStagger,
   screenToCell,

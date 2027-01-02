@@ -11,6 +11,9 @@ export const ONE: number = SIM_ONE;
  */
 export const TILE_HALF_W = 34;
 export const TILE_HALF_H = 38;
+/** Ground-ellipse squash: a ground circle spans a cell width (`2·TILE_HALF_W`) east-west but only a row step
+ *  (`TILE_HALF_H`) north-south under the staggered raster. */
+export const ISO_RATIO = TILE_HALF_H / (2 * TILE_HALF_W);
 
 /**
  * Tile `(col, row)` → pre-camera screen offset for the original's raster-with-stagger projection (by

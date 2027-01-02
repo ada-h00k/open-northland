@@ -1,4 +1,5 @@
 import type { HumanPalettes, RandomPalettePatch } from '@open-northland/data';
+import { luma } from '../math.js';
 
 /** Colours per palette, one 16-colour band per band id. */
 const PALETTE_COLOURS = 256;
@@ -447,13 +448,7 @@ function reorderedRamp(
 /** The green a venomed weapon leans to and how far, of 1; authored. */
 const VENOM_RGB: readonly [number, number, number] = [0x58, 0xe0, 0x30];
 const VENOM_SHARE = 0.6;
-/** Rec. 601 luma weights. */
-const LUMA_RGB: readonly [number, number, number] = [0.299, 0.587, 0.114];
 const BYTE_MAX = 255;
-
-function luma(r: number, g: number, b: number): number {
-  return r * LUMA_RGB[0] + g * LUMA_RGB[1] + b * LUMA_RGB[2];
-}
 
 const VENOM_LUMA = luma(VENOM_RGB[0], VENOM_RGB[1], VENOM_RGB[2]);
 

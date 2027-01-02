@@ -1,3 +1,4 @@
+import { luma } from '../../data/math.js';
 import { hash2, noise1 } from './noise.js';
 
 /**
@@ -109,9 +110,6 @@ const WALL_LIGHT_TO_PX = 16;
 const WALL_LIGHT_SMOOTH_PX = 4;
 /** The share of the frame's foot columns lit no better than its best-lit face, whose brightness is 1. */
 const WALL_LIGHT_REFERENCE_SHARE = 0.85;
-const LUMA_R = 0.299;
-const LUMA_G = 0.587;
-const LUMA_B = 0.114;
 
 /**
  * Per column, the wall's brightness just above its foot relative to the frame's best-lit face, so what
@@ -127,7 +125,7 @@ function wallLightOf(
   width: number,
   height: number,
 ): Float32Array {
-  const luma = new Float32Array(width).fill(-1);
+  const wall = new Float32Array(width).fill(-1);
   for (let x = 0; x < width; x++) {
     let sum = 0;
     let count = 0;
@@ -135,17 +133,17 @@ function wallLightOf(
       const h = above[y * width + x] ?? NO_CONTACT;
       if (h < WALL_LIGHT_FROM_PX || h > WALL_LIGHT_TO_PX) continue;
       const p = ((y + offsetY) * stride + x + offsetX) * RGBA;
-      sum += (pixels[p] ?? 0) * LUMA_R + (pixels[p + 1] ?? 0) * LUMA_G + (pixels[p + 2] ?? 0) * LUMA_B;
+      sum += luma(pixels[p] ?? 0, pixels[p + 1] ?? 0, pixels[p + 2] ?? 0);
       count++;
     }
-    if (count > 0) luma[x] = sum / count;
+    if (count > 0) wall[x] = sum / count;
   }
   const smooth = new Float32Array(width).fill(-1);
   for (let x = 0; x < width; x++) {
     let sum = 0;
     let count = 0;
     for (let k = -WALL_LIGHT_SMOOTH_PX; k <= WALL_LIGHT_SMOOTH_PX; k++) {
-      const v = luma[x + k] ?? -1;
+      const v = wall[x + k] ?? -1;
       if (v < 0) continue;
       sum += v;
       count++;

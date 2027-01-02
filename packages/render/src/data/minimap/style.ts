@@ -1,4 +1,4 @@
-import { clamp, clamp01 } from '../math.js';
+import { clamp, clamp01, luma } from '../math.js';
 import { TILE_HALF_H, TILE_HALF_W } from '../projection/iso.js';
 import { buildMinimapCellField, FIELD_COVER, FIELD_STRIDE, type MinimapCellFieldChange } from './cells.js';
 import { LandPainter } from './land.js';
@@ -8,7 +8,7 @@ import { hash2, smoothstep, valueNoise, valueNoisePair } from './noise.js';
 import { SAMPLE_LANES, sampleField } from './sampler.js';
 import type { MinimapScene } from './scene.js';
 import { COAST, SeaPainter } from './sea.js';
-import { contrastCurve, lightFrame, luma, mixToward, type Rgb, saturate, textureFade } from './texture.js';
+import { contrastCurve, lightFrame, mixToward, type Rgb, saturate, textureFade } from './texture.js';
 
 /**
  * The styled minimap raster every consumer shares: lobby preview, pipeline card and in-game surface.
