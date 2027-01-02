@@ -444,7 +444,7 @@ raises `vehicleNoPath` whether or not the commander is inside; the ship moors on
 `vehicleDocked` event (approximation: the tribe binds atomic 84 to a 12-tick dock clip, which is not
 played); a goto clears the pending mooring point; any drive that was no dock and ends with the commander not
 inside moors the ship on the first open land node of its door ring, with the same event (`moorByShore`,
-`movement.ts`), and with the commander inside the ship stays at sea. Unload people uses the ordinary
+`mooring.ts`), and with the commander inside the ship stays at sea. Unload people uses the ordinary
 boarding landing (`landingOf`, `crew.ts`). Deviation: a ship must be moored before its crew can unload, even
 beside land, so they can board it again. The crew panel disables unloading while unmoored; rejected unload
 orders preserve an ongoing dock drive. An unload may queue behind the current order like a drive, so a dock
