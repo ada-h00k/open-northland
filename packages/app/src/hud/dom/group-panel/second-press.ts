@@ -1,5 +1,5 @@
-/** `MouseEvent.button` of the main button. */
-const MAIN_BUTTON = 0;
+import { LEFT_BUTTON } from '../../mouse-press.js';
+
 /** The browser's click count (`MouseEvent.detail`) on the second press of a double one. */
 const SECOND_PRESS = 2;
 
@@ -13,7 +13,7 @@ export function awaitSecondPress(onSecond: () => void): () => void {
   const wait = new AbortController();
   const options = { capture: true, signal: wait.signal };
   const isSecond = (event: MouseEvent): boolean =>
-    event.button === MAIN_BUTTON && event.detail === SECOND_PRESS;
+    event.button === LEFT_BUTTON && event.detail === SECOND_PRESS;
   const take = (event: MouseEvent): void => {
     event.preventDefault();
     event.stopImmediatePropagation();
