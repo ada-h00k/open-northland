@@ -18,8 +18,6 @@ export const GLANCE_TICKS = 5;
 /** How long it lies on the ground before it fades, and the fade (about 0.6 and 0.4 s). */
 const LIE_TICKS = 7;
 const FADE_TICKS = 5;
-/** A blocked arrow's whole life on screen, in sim ticks. */
-export const DEFLECTION_TICKS = GLANCE_TICKS + LIE_TICKS + FADE_TICKS;
 /** How long a dodged arrow drops into the ground (about 0.15 s), and how long it stands there before it
  *  fades (about 5 s). Authored. */
 const DROP_TICKS = 2;
@@ -77,8 +75,13 @@ function deflectionSide(projectile: number): DeflectionSide {
 }
 
 /** Ticks `d` keeps still on show before it fades. */
-function settledTicks(d: Deflection): number {
+function settledTicks(d: Pick<Deflection, 'stuck'>): number {
   return d.stuck === undefined ? GLANCE_TICKS + LIE_TICKS : STUCK_TICKS;
+}
+
+/** The whole life of `d` on screen, in sim ticks. */
+export function deflectionTicks(d: Pick<Deflection, 'stuck'>): number {
+  return settledTicks(d) + FADE_TICKS;
 }
 
 /** Arrow `d` at `age` sim ticks after its block or landing, written to `out`. */
@@ -153,7 +156,7 @@ export class Deflections {
 
   /** Drop the arrows faded out by `renderTime`. */
   expire(renderTime: number): void {
-    const shown = (d: Deflection): boolean => renderTime - d.spawnTick < settledTicks(d) + FADE_TICKS;
+    const shown = (d: Deflection): boolean => renderTime - d.spawnTick < deflectionTicks(d);
     if (this.live.every(shown)) return;
     this.live = this.live.filter(shown);
     this.revision++;

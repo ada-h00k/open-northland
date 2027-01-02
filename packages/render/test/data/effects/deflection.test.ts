@@ -1,6 +1,6 @@
 import { type Entity, fx } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { DEFLECTION_TICKS, Deflections, deflectionPose } from '../../../src/data/effects/deflection.js';
+import { Deflections, deflectionPose, deflectionTicks } from '../../../src/data/effects/deflection.js';
 import { SHOT_STRIKE_HEIGHT_PX } from '../../../src/data/scene/projectiles/arc.js';
 
 describe('a blocked missile', () => {
@@ -54,15 +54,16 @@ describe('an arrow that wounded nobody', () => {
     if (arrow === undefined) throw new Error('no arrow');
     deflectionPose(arrow, 0, pose);
     expect(pose.lift).toBe(SHOT_STRIKE_HEIGHT_PX);
-    deflectionPose(arrow, DEFLECTION_TICKS, pose);
+    const glanced = deflectionTicks({});
+    deflectionPose(arrow, glanced, pose);
     expect(pose.alpha).toBe(1);
     expect(pose.lift).toBeLessThan(SHOT_STRIKE_HEIGHT_PX);
     expect(pose.dy).toBeGreaterThan(0); // in front of him
     expect(Math.hypot(pose.dx, pose.dy)).toBeLessThan(FEET_PX);
     // It outlasts a glancing arrow, then goes too.
-    deflections.expire(DEFLECTION_TICKS);
+    deflections.expire(glanced);
     expect(deflections.values).toHaveLength(1);
-    deflections.expire(10 * DEFLECTION_TICKS);
+    deflections.expire(deflectionTicks(arrow));
     expect(deflections.values).toHaveLength(0);
   });
 });

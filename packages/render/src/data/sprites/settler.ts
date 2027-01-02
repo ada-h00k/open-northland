@@ -222,7 +222,7 @@ function stretchedFrame(ref: SpriteFrameRef, facing: number, clock: number, peri
  * A strip fallback loops at its own cadence. An atomic spanning `clipTicks` of its clip's own clock plays
  * any of these faster or slower, by `clipTicks / duration`.
  */
-export function atomicFrame(
+function atomicFrame(
   ref: SpriteFrameRef,
   facing: number,
   elapsed: number,

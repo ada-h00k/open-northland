@@ -12,7 +12,7 @@ import { frac } from './random.js';
 export const BODY_FIRES = ['small', 'big', 'front'] as const;
 export type BodyFire = (typeof BODY_FIRES)[number];
 
-export const BODY_FIRE_W = 52;
+const BODY_FIRE_W = 52;
 export const BODY_FIRE_H = 84;
 /** The row of the body's feet, and the height of the man the fire is fed along. */
 export const BODY_FIRE_FEET = 78;
