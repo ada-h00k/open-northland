@@ -545,12 +545,17 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
     stage = 'overlays';
     loop.mapOverlay.update(snap, drawnCamera, app.screen, loop.viewer.seat(), fogView);
     const { forbiddenZone } = toolPanel.controller;
+    // The held brush claims the pointer itself, so the world pointer is none.
+    const aimedAt =
+      pointer === null || mountedMinimap.claimsPointer(pointer.clientX, pointer.clientY)
+        ? null
+        : { x: pointer.clientX, y: pointer.clientY };
     loop.zoneOverlay.update(
       forbiddenZone.shown(snap),
-      // The held brush claims the pointer itself, so the world pointer is none.
-      forbiddenZone.aim(pointer === null ? null : { x: pointer.clientX, y: pointer.clientY }),
+      forbiddenZone.aim(aimedAt),
       drawnCamera,
       app.screen,
+      fogView,
     );
     controls.refreshCursor(snap);
     worldHover.update(snap, nowMs); // after controls, so the pointer-claim state is current

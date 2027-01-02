@@ -26,10 +26,11 @@ interface Row {
 }
 
 /**
- * Fill a field of nodes and draw a line along its edge, as `drawPatches` does, with the sides run smoothly from
- * row to row: every other node row lies half a node aside, so a straight side would show as teeth.
+ * Fill a field of nodes into `area` and draw a line along its edge into `edge`, as `drawPatches` does, with the
+ * sides run smoothly from row to row: every other node row lies half a node aside, so a straight side would show
+ * as teeth. A patch shows when any node under it belongs to the field, so nothing closed vanishes at a distance.
  */
-export function drawSpans(graphics: Graphics, field: PatchField): void {
+export function drawSpans(area: Graphics, edge: Graphics, field: PatchField): void {
   const { lift, step } = field;
   const rows = rowsOf(field);
   for (let i = 1; i < rows.length; i++) joinRows(rows[i - 1]?.spans ?? [], rows[i]?.spans ?? [], step);
@@ -42,10 +43,10 @@ export function drawSpans(graphics: Graphics, field: PatchField): void {
     for (const s of inRow) {
       const points = along(s.topLeft, s.topRight, step).flatMap((x) => at(x, top));
       for (const x of along(s.bottomLeft, s.bottomRight, step).reverse()) points.push(...at(x, bottom));
-      graphics.poly(points);
+      area.poly(points);
     }
   }
-  graphics.fill(field.fill);
+  area.fill(field.fill);
 
   for (let i = 0; i <= rows.length; i++) {
     const above = rows[i - 1];
@@ -53,27 +54,35 @@ export function drawSpans(graphics: Graphics, field: PatchField): void {
     const y = below?.top ?? above?.bottom ?? 0;
     for (const [from, to] of ledges(above?.spans ?? [], below?.spans ?? [])) {
       const [first = from, ...rest] = along(from, to, step);
-      graphics.moveTo(...at(first, y));
-      for (const x of rest) graphics.lineTo(...at(x, y));
+      edge.moveTo(...at(first, y));
+      for (const x of rest) edge.lineTo(...at(x, y));
     }
     if (below === undefined) continue;
     for (const s of below.spans) {
-      graphics.moveTo(...at(s.topLeft, below.top)).lineTo(...at(s.bottomLeft, below.bottom));
-      graphics.moveTo(...at(s.topRight, below.top)).lineTo(...at(s.bottomRight, below.bottom));
+      edge.moveTo(...at(s.topLeft, below.top)).lineTo(...at(s.bottomLeft, below.bottom));
+      edge.moveTo(...at(s.topRight, below.top)).lineTo(...at(s.bottomRight, below.bottom));
     }
   }
-  graphics.stroke(field.stroke);
+  edge.stroke(field.stroke);
 }
 
 function rowsOf({ bounds, step, mapSize, covered }: PatchField): Row[] {
   const lastX = mapSize.width * 2 - 1;
   const lastY = mapSize.height * 2 - 1;
+  // A patch stands for the `step` by `step` nodes round its own, each node under one patch.
+  const before = Math.floor((step - 1) / 2);
+  const patchCovered = (hx: number, hy: number): boolean => {
+    for (let y = hy - before; y < hy - before + step; y++)
+      for (let x = hx - before; x < hx - before + step; x++) if (covered(x, y)) return true;
+    return false;
+  };
+  const maxX = bounds.maxX + before;
   const rows: Row[] = [];
-  for (let hy = Math.floor(bounds.minY / step) * step; hy <= bounds.maxY; hy += step) {
+  for (let hy = Math.floor(bounds.minY / step) * step; hy <= bounds.maxY + before; hy += step) {
     const spans: Span[] = [];
     let start: number | null = null;
-    for (let hx = Math.floor(bounds.minX / step) * step; hx <= bounds.maxX + step; hx += step) {
-      const inside = hx <= bounds.maxX && covered(hx, hy);
+    for (let hx = Math.floor(bounds.minX / step) * step; hx <= maxX + step; hx += step) {
+      const inside = hx <= maxX && patchCovered(hx, hy);
       if (inside) start ??= hx;
       if (inside || start === null) continue;
       const half = (step * TILE_HALF_W) / 2;
@@ -143,8 +152,12 @@ function ledges(above: readonly Span[], below: readonly Span[]): [number, number
   return found;
 }
 
-/** The points of a level line that follow the ground: its ends and one a node between. */
+/** The points of a level line that follow the ground: its ends and, between them, the columns every line shares,
+ *  so two rows that meet on a slope leave no crack. */
 function along(from: number, to: number, step: number): number[] {
-  const parts = Math.max(1, Math.round((to - from) / (step * TILE_HALF_W)));
-  return Array.from({ length: parts + 1 }, (_, i) => from + ((to - from) * i) / parts);
+  const width = step * TILE_HALF_W;
+  const points = [from];
+  for (let x = (Math.floor(from / width) + 1) * width; x < to; x += width) points.push(x);
+  points.push(to);
+  return points;
 }

@@ -116,14 +116,14 @@ export interface PatchField {
   readonly step: number;
   readonly mapSize: MapSize;
   readonly lift: PatchLift;
-  /** Whether a node belongs to the field. A patch shows only when every node under it does, so zooming out
-   *  paints nothing past an edge. */
+  /** Whether a node belongs to the field. */
   readonly covered: (hx: number, hy: number) => boolean;
   readonly fill: { readonly color: number; readonly alpha: number };
   readonly stroke: { readonly color: number; readonly alpha: number; readonly width: number };
 }
 
-/** Fill the field's patches inside its bounds and draw a line along its edge. */
+/** Fill the field's patches inside its bounds and draw a line along its edge. A patch shows only when every node
+ *  under it belongs to the field, so zooming out paints nothing past an edge. */
 export function drawPatches(graphics: Graphics, field: PatchField): void {
   const { bounds, step, mapSize, lift, covered } = field;
   const patches: { hx: number; hy: number; points: number[] }[] = [];
