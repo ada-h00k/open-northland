@@ -6,11 +6,15 @@ import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { foldText, hasWords, searchWords } from '@open-northland/ui/parts/name-search';
 import { quietTextField } from '@open-northland/ui/parts/text-field';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
+import type { KnowledgeGood } from '@open-northland/world-view/knowledge/model';
 import { fillTokens, type LoadedArticles, parseInline } from '../../../knowledge/articles.js';
 import { factText } from '../../../knowledge/facts/index.js';
 import { renderFigure } from './figures/index.js';
 
 const GOOD_CELL_ICON_PX = 20;
+
+/** What a line of text needs to fill its facts and links. */
+type TextScope = Pick<ArticleScope, 'context'>;
 
 /** What rendering an article's text needs. */
 export interface ArticleScope {
@@ -37,7 +41,7 @@ function stateMark(id: string, label: string): HTMLElement {
 }
 
 /** Appends `text` to `host`, with its `{{fact}}` numbers filled and its links live. */
-export function appendInline(host: HTMLElement, text: string, scope: ArticleScope): void {
+export function appendInline(host: HTMLElement, text: string, scope: TextScope): void {
   const filled = fillTokens(text, (name) => factText(name, scope.context.base));
   for (const part of parseInline(filled)) {
     if ('text' in part) host.append(part.text);
@@ -50,7 +54,7 @@ function textNode<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className: string,
   text: string,
-  scope: ArticleScope,
+  scope: TextScope,
 ): HTMLElementTagNameMap[K] {
   const node = element(tag, className);
   appendInline(node, text, scope);
@@ -65,6 +69,9 @@ export function goodCell({ art, base }: KnowledgeContext, id: string): HTMLEleme
   if (frame !== null) art.goodIcon(frame, id, GOOD_CELL_ICON_PX);
   return link;
 }
+
+/** A good as an article's text links it. */
+export const goodMark = ({ id, name }: KnowledgeGood): string => `[[good:${id}|${name}]]`;
 
 export type PlainCell = HTMLElement | number | string;
 
@@ -113,7 +120,7 @@ export function plainTable(
   return host;
 }
 
-function tableBody(table: ArticleTable, scope: ArticleScope): HTMLTableElement {
+function tableBody(table: ArticleTable, scope: TextScope): HTMLTableElement {
   const { head, rows, num = [] } = table;
   // The first column names the row and stays at the left edge even when it holds numbers.
   const align = (i: number): string => (i > 0 && num.includes(i) ? 'kn-num' : '');
@@ -171,7 +178,7 @@ function filterField(table: HTMLTableElement, placeholder: string): HTMLElement 
   return bar;
 }
 
-function tableBlock(table: ArticleTable, scope: ArticleScope): HTMLElement {
+export function tableBlock(table: ArticleTable, scope: TextScope): HTMLElement {
   const host = element('div', 'kn-block');
   const node = tableBody(table, scope);
   host.append(node);
@@ -183,7 +190,7 @@ function tableBlock(table: ArticleTable, scope: ArticleScope): HTMLElement {
   return host;
 }
 
-function faqBlock(rows: readonly (readonly [string, string])[], scope: ArticleScope): HTMLElement {
+function faqBlock(rows: readonly (readonly [string, string])[], scope: TextScope): HTMLElement {
   const host = element('div', 'kn-block');
   for (const [question, answer] of rows) {
     const details = element('details', 'kn-faq');
@@ -193,11 +200,11 @@ function faqBlock(rows: readonly (readonly [string, string])[], scope: ArticleSc
   return host;
 }
 
-function listBlock(
+export function listBlock(
   tag: 'ol' | 'ul',
   className: string,
   items: readonly string[],
-  scope: ArticleScope,
+  scope: TextScope,
 ): HTMLElement {
   const list = element(tag, className);
   for (const item of items) list.append(textNode('li', '', item, scope));
