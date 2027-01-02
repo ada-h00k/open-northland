@@ -26,6 +26,9 @@ const MAP_PARSE_TIMEOUT_MS = 180_000;
 
 const WOODEN_CHEST_LOGIC_TYPE = 85;
 const MAGICAL_CHEST_LOGIC_TYPE = 86;
+/** The chest types a map authors outside the table: `dolina_pelna_niespodzianek` has one chest of type 28,
+ *  which names no reward in the original either and opens empty. */
+const UNNAMED_CHEST_TYPES: readonly number[] = [28];
 
 /**
  * The walking ground our collision join makes of a decoded map: what the format's own checks cannot see
@@ -102,7 +105,7 @@ describe.runIf(hasRealIr() && existsSync(realMapPath(BRIDGE_MAP)))('the ground o
       expect(
         [...unknown].sort((a, b) => a - b),
         'chest types the table does not know',
-      ).toEqual([]);
+      ).toEqual(UNNAMED_CHEST_TYPES);
     },
     MAP_PARSE_TIMEOUT_MS,
   );

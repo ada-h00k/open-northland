@@ -46,6 +46,7 @@ const PARTITION_FLOOR = 0.9897;
 const FISHABLE_AT_LOAD: Readonly<Record<string, number>> = {
   gringo: 82,
   wielka_kolonizacja_iii_1_0: 81,
+  dolina_pelna_niespodzianek: 52,
   wielka_kolonizacja_ii_1_1: 46,
   'wonder-campaign_03_06': 36,
   straznicypolnocy: 35,
