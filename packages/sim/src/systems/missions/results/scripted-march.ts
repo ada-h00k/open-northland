@@ -26,7 +26,7 @@ import { sendUnit } from '../../orders/movement.js';
 import { sameRoute, startRouteMarch } from '../../orders/route-march.js';
 import { isBattleFighter } from '../../readviews/index.js';
 import { detachBeforeOrder, landingOf } from '../../vehicles/crew.js';
-import { stopVehicle } from '../../vehicles/movement.js';
+import { stopVehicle } from '../../vehicles/goto.js';
 import type { MissionPass } from '../pass.js';
 import type { MissionResultOp } from '../script.js';
 import { missionHumans } from '../targets.js';

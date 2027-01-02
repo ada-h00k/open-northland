@@ -27,7 +27,7 @@ import { ownedFightersOf } from '../movement/collision/owned-fighters.js';
 import { stopAtNextNode } from '../movement/nav-state.js';
 import { MILITARY_MODE } from '../readviews/index.js';
 import { defaultStance } from '../readviews/stances.js';
-import { stopVehicle } from '../vehicles/movement.js';
+import { stopVehicle } from '../vehicles/goto.js';
 import { anchorAtFeet, setStance } from './combat.js';
 import { withdrawQueuedAiOrders } from './queued.js';
 

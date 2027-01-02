@@ -8,7 +8,7 @@ import { sendUnit } from '../../orders/movement.js';
 import { sameRoute } from '../../orders/route-march.js';
 import { teleportCrowd } from '../../orders/teleport.js';
 import { dockVehicle } from '../../vehicles/dock.js';
-import { moveVehicle } from '../../vehicles/movement.js';
+import { moveVehicle } from '../../vehicles/goto.js';
 import { startVehicleRouteMarch } from '../../vehicles/route-march.js';
 import { holdGroupPlaces, leashGroup } from '../../wildlife/scripted-range.js';
 import type { MissionPass } from '../pass.js';

@@ -34,6 +34,7 @@ export {
   harnessVehicle,
   pickDraughtAnimal,
 } from './draught.js';
+export { moveVehicle, stopVehicle } from './goto.js';
 export {
   attachToVehicleGroup,
   canTakeHaulingCart,
@@ -49,8 +50,6 @@ export {
   SHIP_SWING_MAX,
 } from './helm.js';
 export {
-  moveVehicle,
-  stopVehicle,
   vehicleMovementSystem,
   vehicleMovePeriod,
   vehicleProgressPerTick,

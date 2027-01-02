@@ -28,7 +28,7 @@ import {
 } from '../orders/route-march.js';
 import { pinnedTraderAshore } from './crew.js';
 import { refuseMove } from './drive.js';
-import { moveVehicle } from './movement.js';
+import { moveVehicle } from './goto.js';
 import type { VehicleOrderRoutes } from './order-routes.js';
 import { snapVehicleTarget } from './route.js';
 
