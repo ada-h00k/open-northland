@@ -1266,7 +1266,7 @@ export const chtGame = {
       stun: '命中後使目標暈眩 {seconds} 秒',
       aim: '命中率比弓高 {points} 個百分點',
       companyHold: '{minutes} 分鐘內社交不下降',
-      fire: '攻擊帶火：+{hit} 傷害',
+      fire: '攻擊灼燒人和動物：+{hit} 傷害',
       ignites: '可能點燃目標',
       poison: '下毒：{seconds} 秒內再造成該次攻擊 {pct}% 的傷害',
       poisonHealing: '藥水和藥膏對中毒者的治療減少 {pct}%',

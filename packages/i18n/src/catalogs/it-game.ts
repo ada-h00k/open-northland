@@ -1343,7 +1343,7 @@ export const itGame = {
       stun: 'Stordisce il colpito per {seconds} s',
       aim: "Mira migliore di {points} punti percentuali rispetto all'arco",
       companyHold: 'La Socialità non cala per {minutes} min',
-      fire: 'I colpi bruciano: +{hit} danni',
+      fire: 'I colpi bruciano persone e animali: +{hit} danni',
       ignites: 'Possono incendiare il bersaglio',
       poison: 'Avvelena: {pct}% del colpo di nuovo in {seconds} s',
       poisonHealing: 'Pozioni e balsamo curano l’avvelenato il {pct}% in meno',

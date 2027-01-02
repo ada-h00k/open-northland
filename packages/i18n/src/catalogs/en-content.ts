@@ -408,7 +408,7 @@ export const enContent = {
     fire: {
       title: 'Amulet of Fire',
       summary:
-        'The left side wears Amulets of Fire, the right side Amulets of Strength. Every wounding blow and arrow burns and may set the victim alight with a small or a big fire. Chain mail and plate armour protect from it better than a tunic and leather. Below stand houses and catapults without fire, in a small one and in a big one.',
+        'The left side wears Amulets of Fire, the right side Amulets of Strength. Every wounding blow and arrow burns and may set the victim alight with a small or a big fire. A man in chain mail or plate armour catches fire less often than one in a tunic or leather. Below stand houses and catapults without fire, in a small one and in a big one.',
       stages: {
         skirmishes: 'Fire skirmishes',
         bodies: 'Small and big fire',

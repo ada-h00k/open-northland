@@ -1308,7 +1308,7 @@ export const plGame = {
       stun: 'Ogłusza trafionego na {seconds} s',
       aim: 'Celność większa o {points} pkt proc. niż z łuku',
       companyHold: 'Towarzystwo nie spada przez {minutes} min',
-      fire: 'Ciosy palą: +{hit} obrażeń',
+      fire: 'Ciosy palą ludzi i zwierzęta: +{hit} obrażeń',
       ignites: 'Mogą podpalić cel',
       poison: 'Trucizna zadaje jeszcze {pct}% obrażeń ciosu w ciągu {seconds} s',
       poisonHealing: 'Mikstury i balsam leczą zatrutego o {pct}% słabiej',

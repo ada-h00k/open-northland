@@ -521,7 +521,7 @@ function fireOfBlow(
   }
   if (!isLivingBody(world, target)) return null;
   const taken = (amount: number): number =>
-    ruledBlowDamage(world, side, fireTakenBy(world, ctx, target, amount, from));
+    ruledBlowDamage(world, side, fireTakenBy(world, ctx, target, amount, from, blow.vehicleShot === true));
   return {
     fire,
     target: fireTargetOf(targetMaterial(world, ctx, target)),

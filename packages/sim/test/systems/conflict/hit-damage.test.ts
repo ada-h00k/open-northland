@@ -25,7 +25,10 @@ import {
   WEAPON_MAIN_TYPE,
   WILDLIFE_DAMAGE_COLUMN,
 } from '../../../src/systems/index.js';
-import { landedDamage } from '../../../src/systems/settlers/atomics/effects/combat/hit/damage.js';
+import {
+  fireTakenBy,
+  landedDamage,
+} from '../../../src/systems/settlers/atomics/effects/combat/hit/damage.js';
 import type { PendingHitReaction } from '../../../src/systems/settlers/atomics/effects/combat/hit/reaction.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { standingHouse } from '../../fixtures/buildings.js';
@@ -138,6 +141,19 @@ describe('landedDamage - what guards a person', () => {
     expect(blowFrom(sim, striker, bearer, WEST)).toBe(1500);
     const front = positionOfNode(EAST?.hx ?? 0, EAST?.hy ?? 0);
     expect(landedDamage(sim.world, ctxOf(sim), striker, bearer, BASE, front, true).damage).toBe(BASE);
+  });
+
+  it("a shield cuts a fire as it cuts the blow that carries it, so never a siege stone's", () => {
+    const { sim } = guarded();
+    const bearer = fighterAtNode(sim, VICTIM.hx, VICTIM.hy, SAXON, SOLDIER_SWORD_SHORT);
+    facing(sim, bearer, WALK_DIRECTION.E);
+    const front = positionOfNode(EAST?.hx ?? 0, EAST?.hy ?? 0);
+    const behind = positionOfNode(WEST?.hx ?? 0, WEST?.hy ?? 0);
+    expect(fireTakenBy(sim.world, ctxOf(sim), bearer, BASE, front, false)).toBe(
+      (BASE * SHIELD_TAKEN_PCT) / 100,
+    );
+    expect(fireTakenBy(sim.world, ctxOf(sim), bearer, BASE, behind, false)).toBe(BASE);
+    expect(fireTakenBy(sim.world, ctxOf(sim), bearer, BASE, front, true)).toBe(BASE);
   });
 
   it("a nation's soldier takes its share in the armor it names, with his shield's, and no one else does", () => {

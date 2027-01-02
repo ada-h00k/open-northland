@@ -1265,7 +1265,7 @@ export const chsGame = {
       stun: '命中后使目标眩晕 {seconds} 秒',
       aim: '命中率比弓高 {points} 个百分点',
       companyHold: '{minutes} 分钟内社交不下降',
-      fire: '攻击带火：+{hit} 伤害',
+      fire: '攻击灼烧人和动物：+{hit} 伤害',
       ignites: '可能点燃目标',
       poison: '下毒：{seconds} 秒内再造成该次攻击 {pct}% 的伤害',
       poisonHealing: '药水和药膏对中毒者的治疗减少 {pct}%',

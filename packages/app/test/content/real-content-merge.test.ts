@@ -1,7 +1,7 @@
 import { DEFAULT_SHELTER_CAPACITY, shelterCapacityById } from '@open-northland/content/catalog/defence';
 import { FARMING_BALANCE_BY_ID } from '@open-northland/content/catalog/farming';
 import { WOOD_YIELD_PER_NODE } from '@open-northland/content/catalog/felling';
-import { EQUIP_CLASS_BY_SLUG } from '@open-northland/content/catalog/ids/economy/goods';
+import { BURNING_STONE_FIRE, EQUIP_CLASS_BY_SLUG } from '@open-northland/content/catalog/ids/economy/goods';
 import { MINE_LEVELS, STONE_DEPOSIT_UNITS } from '@open-northland/content/catalog/mining';
 import {
   NAV_LANDSCAPE_TYPES,
@@ -122,6 +122,24 @@ function rawRealLike(): ContentSet {
 }
 
 describe('mergeRealContent', () => {
+  it('gives a vehicle whose stones fly alight the fire they strike with, and no other', () => {
+    const raw = rawRealLike();
+    const row = { jobId: 1, stockSlots: 0, logicSize: 1, hitpoints: 100 };
+    const { content } = mergeRealContent(
+      parseContentSet({
+        ...raw,
+        vehicles: [
+          ...raw.vehicles,
+          { ...row, typeId: OUT_OF_CATALOG_TYPE_ID, id: 'plain_stones' },
+          { ...row, typeId: OUT_OF_CATALOG_TYPE_ID + 1, id: 'burning_stones', burningShots: true },
+        ],
+      }),
+    );
+    const fireOf = (id: string) => content.vehicles.find((vehicle) => vehicle.id === id)?.shotFire;
+    expect(fireOf('plain_stones')).toBeUndefined();
+    expect(fireOf('burning_stones')).toEqual(BURNING_STONE_FIRE);
+  });
+
   it('pins the clean-room felling/mining balance into the zeroed gathering blocks', () => {
     const raw = rawRealLike();
     // Precondition: the stand-in ships dead gathering, like real ir.json.

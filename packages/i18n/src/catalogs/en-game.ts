@@ -1330,7 +1330,7 @@ export const enGame = {
       stun: 'Stuns whom it hits for {seconds} s',
       aim: 'Aims {points} percentage points better than a bow',
       companyHold: 'Social Motivation does not drop for {minutes} min',
-      fire: 'Blows burn: +{hit} damage',
+      fire: 'Blows burn people and animals: +{hit} damage',
       ignites: 'Can set the target alight',
       poison: 'The poison deals another {pct}% of the blow over {seconds} s',
       poisonHealing: 'Potions and balms heal the poisoned {pct}% less',

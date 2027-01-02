@@ -407,7 +407,7 @@ export const deContent = {
     fire: {
       title: 'Feueramulett',
       summary:
-        'Die linke Seite trägt Feueramulette, die rechte Stärkeamulette. Jeder verwundende Hieb und Pfeil verbrennt und kann den Getroffenen in Brand setzen, mit kleinem oder großem Feuer. Kettenhemd und Plattenrüstung schützen davor besser als Tunika und Leder. Weiter unten stehen Häuser und Katapulte ohne Feuer, in kleinem und in großem Feuer.',
+        'Die linke Seite trägt Feueramulette, die rechte Stärkeamulette. Jeder verwundende Hieb und Pfeil verbrennt und kann den Getroffenen in Brand setzen, mit kleinem oder großem Feuer. In Kettenhemd und Plattenrüstung fängt man seltener Feuer als in Tunika und Leder. Weiter unten stehen Häuser und Katapulte ohne Feuer, in kleinem und in großem Feuer.',
       stages: {
         skirmishes: 'Feuergefechte',
         bodies: 'Kleines und großes Feuer',

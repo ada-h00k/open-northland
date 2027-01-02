@@ -402,7 +402,7 @@ export const plContent = {
     fire: {
       title: 'Amulet Ognia',
       summary:
-        'Lewa strona nosi Amulety Ognia, prawa Amulety Siły. Każdy raniący cios i strzała parzy i może podpalić trafionego lekkim lub dużym ogniem. Kolczuga i zbroja płytowa chronią przed nim lepiej niż tunika i skóra. Niżej stoją domy i katapulty bez ognia, w lekkim i w dużym ogniu.',
+        'Lewa strona nosi Amulety Ognia, prawa Amulety Siły. Każdy raniący cios i strzała parzy i może podpalić trafionego lekkim lub dużym ogniem. W kolczudze i zbroi płytowej człowiek zapala się rzadziej niż w tunice i w skórze. Niżej stoją domy i katapulty bez ognia, w lekkim i w dużym ogniu.',
       stages: {
         skirmishes: 'Potyczki ogniowe',
         bodies: 'Lekki i duży ogień',

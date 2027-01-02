@@ -118,9 +118,10 @@ export function fireTakenBy(
   target: Entity,
   damage: number,
   from: { readonly x: Fixed; readonly y: Fixed } | undefined,
+  siege: boolean,
 ): number {
   if (isWildlife(world, target)) return damage;
-  const atShield = hitDirectionBinOf(world, target, from) !== HIT_DIRECTION_BIN.BEHIND;
+  const atShield = !siege && hitDirectionBinOf(world, target, from) !== HIT_DIRECTION_BIN.BEHIND;
   return takenByPerson(world, ctx, target, damage, atShield);
 }
 

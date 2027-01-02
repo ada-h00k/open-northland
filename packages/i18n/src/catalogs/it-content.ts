@@ -405,7 +405,7 @@ export const itContent = {
     fire: {
       title: 'Amuleto del fuoco',
       summary:
-        'Il lato sinistro porta Amuleti del fuoco, il destro Amuleti della forza. Ogni colpo e freccia che ferisce brucia e può incendiare chi è colpito, con un fuoco piccolo o grande. Cotta di maglia e piastre proteggono meglio di tunica e cuoio. Più in basso ci sono case e catapulte senza fuoco, con un fuoco piccolo e con uno grande.',
+        'Il lato sinistro porta Amuleti del fuoco, il destro Amuleti della forza. Ogni colpo e freccia che ferisce brucia e può incendiare chi è colpito, con un fuoco piccolo o grande. Con cotta di maglia e piastre si prende fuoco meno spesso che con tunica e cuoio. Più in basso ci sono case e catapulte senza fuoco, con un fuoco piccolo e con uno grande.',
       stages: {
         skirmishes: 'Scontri col fuoco',
         bodies: 'Fuoco piccolo e grande',

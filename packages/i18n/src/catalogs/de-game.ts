@@ -1414,7 +1414,7 @@ export const deGame = {
       stun: 'Betäubt den Getroffenen für {seconds} s',
       aim: 'Zielt um {points} Prozentpunkte besser als ein Bogen',
       companyHold: 'Soziale Motivation sinkt {minutes} min lang nicht',
-      fire: 'Hiebe verbrennen: +{hit} Schaden',
+      fire: 'Hiebe verbrennen Menschen und Tiere: +{hit} Schaden',
       ignites: 'Können das Ziel in Brand setzen',
       poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
       poisonHealing: 'Tränke und Balsam heilen den Vergifteten um {pct}% weniger',

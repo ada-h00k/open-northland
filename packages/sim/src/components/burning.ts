@@ -5,8 +5,8 @@ import type { LingeringWound } from './lingering-wound.js';
 
 // Fire in a fight, our rule.
 
-/** Fire on a living body, a building or a vehicle, which a fiery blow (`EquipClass.fireOnHit`) or a shot of
- *  Greek fire (`EquipClass.shotFire`) set alight, small or big. */
+/** Fire on a living body, a building or a vehicle, small or big, lit by a fiery blow (`EquipClass.fireOnHit`),
+ *  a shot of Greek fire (`EquipClass.shotFire`) or a burning stone (`VehicleType.shotFire`). */
 export const Ablaze = defineComponent<LingeringWound & { size: BlazeSize }>('Ablaze', 'combat', {
   simOnlyFields: ['by', 'player'],
 });
@@ -25,7 +25,7 @@ export function setBurningShots(world: World, e: Entity, on: boolean): void {
 
 /** Percent of its damage a burning arrow deals, to a body and to a house, a wall or a vehicle. Our
  *  balance: a jar is cheap, so it serves a siege far more than a field battle. A burning siege shot deals its
- *  own and lights a {@link GroundFire} instead. */
+ *  own, and leaves a {@link GroundFire} besides the fire it may set what it strikes to. */
 export const BURNING_ARROW_VS_BODY_PCT = 125;
 export const BURNING_ARROW_VS_STRUCTURE_PCT = 200;
 
