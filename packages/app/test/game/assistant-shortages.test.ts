@@ -10,6 +10,7 @@ import {
   GOOD_SWORD_SHORT,
   GOOD_TOOL_IRON,
 } from '@open-northland/content/catalog/ids/economy/goods';
+import { WORKER_SLOT_JOB_BASE } from '@open-northland/content/catalog/ids/economy/jobs';
 import {
   JOB_CARRIER,
   JOB_CIVILIST,
@@ -152,6 +153,17 @@ describe('assistantShortagesOf', () => {
     // The residents window lists by the men, the assistant counts by the tallies.
     const shortages = assistantShortagesOf(snapshotOf(men), content, HUMAN_PLAYER);
     for (const id of GIVE_SWITCH_IDS) expect(lacking(id), id).toHaveLength(shortages[id].lacking);
+  });
+
+  it('counts a workshop trade of the fallback catalogue, whose job ids are the highest, as his own gear reads', () => {
+    const workshopJobs = content.jobs.map((job) => job.typeId).filter((job) => job >= WORKER_SLOT_JOB_BASE);
+    expect(workshopJobs).not.toHaveLength(0);
+    for (const job of workshopJobs) {
+      const e = man(1, job);
+      const shortages = assistantShortagesOf(snapshotOf([e]), content, HUMAN_PLAYER);
+      const counted = GIVE_SWITCH_IDS.filter((id) => shortages[id].lacking > 0);
+      expect(counted, `job ${job}`).toEqual(giveSwitchGearOf(snapshotOf([e]), content, e, job).lacks);
+    }
   });
 
   it('takes what his provisions hold for the goods a man carries', () => {

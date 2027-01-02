@@ -104,8 +104,9 @@ function roomOf(e: EntitySnapshot): { open: Record<FilledSlot, boolean>; heldOpe
   };
 }
 
-/** The span of the job part of a {@link tallyKey}; content job ids sit far below it. */
-const JOB_KEY_SPAN = 2 ** 10;
+/** The span of the job part of a {@link tallyKey}, above every job id: the fallback catalogue's workshop trades
+ *  are the highest, at 1000 and up. */
+const JOB_KEY_SPAN = 2 ** 11;
 
 /** The key a man of `job` counts under: the job, and above it the weapon good he holds, if any. */
 function tallyKey(job: number, weapon: number | undefined): number {
