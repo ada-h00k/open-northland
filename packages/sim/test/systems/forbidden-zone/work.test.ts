@@ -19,12 +19,7 @@ import {
   STONE,
   WOOD,
 } from '../economy/construction/system/support.js';
-import {
-  bindToFlag,
-  makeWoodcutter,
-  placeFellableTree,
-  runTicks,
-} from '../settlers/drives/gatherer-flag/support.js';
+import { bindToFlag, makeWoodcutter, placeFellableTree } from '../settlers/drives/gatherer-flag/support.js';
 import {
   CROSSING_TICKS,
   houseAt,
@@ -119,7 +114,7 @@ describe('work the forbidden zone closes', () => {
     expect(refusedTicks).toBe(0);
     expect(inZone(sim, farmer)).toBe(false);
     paint(sim, [[ZONE_TILE, MID_ROW]], { closed: false });
-    runTicks(sim, CROSSING_TICKS);
+    sim.run(CROSSING_TICKS);
     expect(sim.world.get(farm, Stockpile).amounts.get(WHEAT)).toBeGreaterThan(0);
   });
 });

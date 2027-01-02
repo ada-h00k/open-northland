@@ -105,7 +105,7 @@ describe('forbidden zone', () => {
     expect(sim.world.isAlive(tree)).toBe(true);
     expect(inZone(sim, gatherer)).toBe(false);
     paint(sim, [[WEST + 5, MID_ROW]], { radius: 2, closed: false });
-    runTicks(sim, CROSSING_TICKS);
+    sim.run(CROSSING_TICKS);
     expect(sim.world.isAlive(tree)).toBe(false);
   });
 
@@ -117,7 +117,7 @@ describe('forbidden zone', () => {
     sim.world.add(own, MoveGoal, { cell: nodeAtTile(sim, EAST, MID_ROW) });
     const to = cellAnchorNode(EAST, MID_ROW + 1);
     sim.enqueue(playerCommand(PLAYER, { kind: 'moveUnit', entity: ordered, x: to.hx, y: to.hy }));
-    runTicks(sim, 2);
+    sim.run(2);
     const zone = forbiddenZoneOf(sim.world, sim.content, terrainOf(sim), PLAYER);
     const stopsInside = (e: Entity): number =>
       sim.world.get(e, PathRoute).nodes.filter((node) => zone?.closes(node) === true).length;
@@ -138,9 +138,9 @@ describe('forbidden zone', () => {
     const sim = newSim();
     const e = person(sim, CARRIER, WEST, MID_ROW);
     sim.world.add(e, MoveGoal, { cell: nodeAtTile(sim, ZONE_TILE, MID_ROW) });
-    runTicks(sim, 10);
+    sim.run(10);
     paint(sim, [[ZONE_TILE, MID_ROW]]);
-    runTicks(sim, CROSSING_TICKS);
+    sim.run(CROSSING_TICKS);
     expect(inZone(sim, e)).toBe(false);
   });
 
@@ -172,7 +172,7 @@ describe('forbidden zone', () => {
       entered = standingNode(sim, e) === nodeAtTile(sim, ZONE_TILE, MID_ROW);
     }
     expect(entered).toBe(true);
-    runTicks(sim, CROSSING_TICKS);
+    sim.run(CROSSING_TICKS);
     expect(sim.world.has(e, PlayerOrder)).toBe(false);
     expect(inZone(sim, e)).toBe(false);
   });
@@ -183,7 +183,7 @@ describe('forbidden zone', () => {
       person(sim, CARRIER, ZONE_TILE - 2 + (i % 4), MID_ROW - 1 + Math.floor(i / 4)),
     );
     paint(sim, [[ZONE_TILE, MID_ROW]]);
-    runTicks(sim, CROSSING_TICKS);
+    sim.run(CROSSING_TICKS);
     let refused = 0;
     for (let t = 0; t < CROSSING_TICKS; t++) {
       sim.step();
@@ -239,7 +239,7 @@ describe('forbidden zone', () => {
     for (let row = 0; row < HEIGHT; row += 2) band.push([ZONE_TILE - 4, row]);
     paint(sim, band, { radius: 7 });
     expect(inZone(sim, e)).toBe(true);
-    runTicks(sim, CROSSING_TICKS);
+    sim.run(CROSSING_TICKS);
     expect(inZone(sim, e)).toBe(false);
     expect(nodeOfPosition(sim.world.get(e, Position).x, sim.world.get(e, Position).y).hx).toBeLessThan(wall);
   });

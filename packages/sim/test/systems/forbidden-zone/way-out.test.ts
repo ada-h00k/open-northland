@@ -7,7 +7,6 @@ import { justAbove, NEED_DRIVE_THRESHOLD } from '../../fixtures/needs.js';
 import { needsOf, setNeeds } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
 import { HEADQUARTERS } from '../economy/construction/system/support.js';
-import { runTicks } from '../settlers/drives/gatherer-flag/support.js';
 import {
   CARRIER,
   CROSSING_TICKS,
@@ -82,7 +81,7 @@ describe('the way out of the forbidden zone', () => {
     const hungry = justAbove(NEED_DRIVE_THRESHOLD);
     setNeeds(sim, e, { hunger: hungry });
     paint(sim, [[ZONE_TILE, MID_ROW]], { radius: DEEP_RADIUS });
-    runTicks(sim, CROSSING_TICKS);
+    sim.run(CROSSING_TICKS);
     expect(needsOf(sim, e).hunger).toBeLessThan(hungry);
     expect(inZone(sim, e)).toBe(false);
   });
@@ -96,7 +95,7 @@ describe('the way out of the forbidden zone', () => {
       RING.map(([x, y]) => [ZONE_TILE + x, MID_ROW + y]),
     );
     expect([inHole, beside].map((e) => inZone(sim, e))).toEqual([false, true]);
-    runTicks(sim, CROSSING_TICKS);
+    sim.run(CROSSING_TICKS);
     for (const e of [inHole, beside]) {
       expect(inZone(sim, e)).toBe(false);
       expect(tilesFromMiddle(sim, e)).toBeGreaterThan(RING_RADIUS);

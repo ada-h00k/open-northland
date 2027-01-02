@@ -87,7 +87,7 @@ describe('assistant flag follow', () => {
   it('leaves a worked-out flag where the player put it while the switch is off', () => {
     const { sim, flag } = setup(false);
     const before = nodeOf(sim, flag);
-    runTicks(sim, CHECK_ROUND_TICKS);
+    sim.run(CHECK_ROUND_TICKS);
     expect(nodeOf(sim, flag)).toEqual(before);
     expect(sim.assistantMovesFlags(PLAYER)).toBe(false);
   });
@@ -108,7 +108,7 @@ describe('assistant flag follow', () => {
     const { sim, flag } = setup(true);
     placeFellableTree(sim, FLAG_TILE + 3, 0);
     const before = nodeOf(sim, flag);
-    runTicks(sim, CHECK_ROUND_TICKS);
+    sim.run(CHECK_ROUND_TICKS);
     expect(nodeOf(sim, flag)).toEqual(before);
   });
 
@@ -116,7 +116,7 @@ describe('assistant flag follow', () => {
     const { sim, gatherer, flag, tree } = setup(true);
     sim.world.destroy(tree);
     const before = nodeOf(sim, flag);
-    runTicks(sim, CHECK_ROUND_TICKS);
+    sim.run(CHECK_ROUND_TICKS);
     expect(nodeOf(sim, flag)).toEqual(before);
     expect(sim.world.get(gatherer, ReplantMisses)).toEqual({ ...before, misses: 1 });
   });
@@ -127,7 +127,7 @@ describe('assistant flag follow', () => {
     const { sim, flag } = setupOn(walledMap(140, 300, [60, 61], 290));
     placeFellableTree(sim, 35, 0);
     const nearSide = placeFellableTree(sim, FLAG_TILE, 35); // 70 nodes south, on the flag's bank
-    runTicks(sim, CHECK_ROUND_TICKS);
+    sim.run(CHECK_ROUND_TICKS);
     expect(nodeDistance(nodeOf(sim, flag), nodeOf(sim, nearSide))).toBeLessThanOrEqual(FOLLOW_FLAG_BAND.max);
   });
 
@@ -151,7 +151,7 @@ describe('assistant flag follow', () => {
     }
     stampResourceFootprintData(sim.world, wall, { walk, build: [], work: [] });
     const farTree = placeFellableTree(sim, MID_FIELD_TILE - 60, MID_FIELD_TILE);
-    runTicks(sim, CHECK_ROUND_TICKS);
+    sim.run(CHECK_ROUND_TICKS);
     expect(nodeDistance(nodeOf(sim, flag), nodeOf(sim, farTree))).toBeLessThanOrEqual(FOLLOW_FLAG_BAND.max);
   });
 
@@ -173,7 +173,7 @@ describe('assistant flag follow', () => {
         force: true,
       });
     }
-    runTicks(sim, CHECK_ROUND_TICKS);
+    sim.run(CHECK_ROUND_TICKS);
     expect(nodeDistance(nodeOf(sim, flag), nodeOf(sim, bySouth))).toBeLessThanOrEqual(FOLLOW_FLAG_BAND.max);
   });
 
@@ -183,7 +183,7 @@ describe('assistant flag follow', () => {
     sim.world.add(neighbour, Owner, { player: OTHER_PLAYER });
     const neighbourFlag = bindToFlag(sim, neighbour, FLAG_TILE, 2, DEFAULT_WORK_FLAG_RADIUS);
     const before = [nodeOf(sim, flag), nodeOf(sim, neighbourFlag)];
-    runTicks(sim, CHECK_ROUND_TICKS);
+    sim.run(CHECK_ROUND_TICKS);
     expect(nodeOf(sim, flag)).not.toEqual(before[0]);
     expect(nodeOf(sim, neighbourFlag)).toEqual(before[1]);
   });
@@ -192,7 +192,7 @@ describe('assistant flag follow', () => {
     const { sim, gatherer, flag } = setup(true);
     sim.enqueueSetup({ kind: 'moveUnit', entity: gatherer, x: 90, y: 4 });
     const before = nodeOf(sim, flag);
-    runTicks(sim, CHECK_ROUND_TICKS);
+    sim.run(CHECK_ROUND_TICKS);
     expect(sim.world.has(gatherer, PlayerOrder)).toBe(true);
     expect(nodeOf(sim, flag)).toEqual(before);
   });
