@@ -43,6 +43,7 @@ import { isStructureTarget } from '../../../../../conflict/targeting.js';
 import { standsAtPost } from '../../../../../conflict/tower-post.js';
 import { attackClipTiming, targetMaterial } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
+import { unhurtHitpoints } from '../../../../../economy/construction.js';
 import { markStructureDamaged } from '../../../../../economy/repair.js';
 import {
   boltStrikes,
@@ -413,7 +414,9 @@ function markSurvivor(
     if (!saved) {
       poisonStruck(world, ctx, attacker, target, blow, source, dealt, side);
       if (fire !== null) {
-        const missing = fire.structure ? maxHealth - world.get(target, Health).hitpoints : undefined;
+        const missing = fire.structure
+          ? unhurtHitpoints(world, target) - world.get(target, Health).hitpoints
+          : undefined;
         const size = drawnBlaze(ctx, ignitionChances(fire.fire, wound.damage, maxHealth, missing));
         if (size !== null) setAblaze(world, target, blazeOf(fire, size), attacker, side ?? null);
       }

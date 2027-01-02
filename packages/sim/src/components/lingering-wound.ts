@@ -15,7 +15,8 @@ export interface LingeringWound {
   player: number | null;
 }
 
-/** Whether a lingering wound takes in `e`: a living person or beast, never a house, a wall or a vehicle. */
+/** Whether `e` is a living person or beast, as all a lingering wound takes in but fire, which also burns
+ *  houses and vehicles (`burnable`). */
 export function isLivingBody(world: World, e: Entity): boolean {
   return world.has(e, Settler) && (world.tryGet(e, Health)?.hitpoints ?? 0) > 0;
 }

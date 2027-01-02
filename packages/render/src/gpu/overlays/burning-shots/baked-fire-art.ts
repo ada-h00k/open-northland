@@ -11,14 +11,14 @@ import {
   ROOF_FIRE_FRAME_W,
   ROOF_FIRE_ROWS,
 } from '../../../data/effects/index.js';
-import { clamp } from '../../../data/math.js';
 import { PaintedSheet, type SheetPainting } from '../../textures/painted-sheet.js';
 
 /** What one frame spends on the bake, so the first fire of a game drops no frame. A machine that draws slowly
- *  spends a share of its long frames instead, or the fire would be over before its flames are there. */
+ *  spends a share of its long frames instead, or the fire would be over before its flames are there. A longer
+ *  gap is a pause between two fires. */
 const BAKE_MS_PER_FRAME = 5;
 const BAKE_SHARE = 0.25;
-const MOST_BAKE_MS = 60;
+const LONGEST_FRAME_MS = 400;
 
 interface FireBake extends Omit<SheetPainting, 'pixels'> {
   readonly run: () => Generator<undefined, Uint8Array>;
@@ -56,7 +56,9 @@ export class BakedFireArt {
     const { run, ...layout } = this.of;
     this.bake ??= run();
     const now = performance.now();
-    const until = now + clamp(BAKE_SHARE * (now - this.bakedAt), BAKE_MS_PER_FRAME, MOST_BAKE_MS);
+    const frameMs = now - this.bakedAt;
+    const share = frameMs > LONGEST_FRAME_MS ? 0 : BAKE_SHARE * frameMs;
+    const until = now + Math.max(BAKE_MS_PER_FRAME, share);
     this.bakedAt = now;
     do {
       const step = this.bake.next();

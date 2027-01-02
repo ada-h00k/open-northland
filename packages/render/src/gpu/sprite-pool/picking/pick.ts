@@ -152,25 +152,32 @@ export function burnSiteOf(pe: PooledEntity | undefined, frameId: number): BurnS
   const anchor = anchorOf(pe, frameId);
   if (bounds === undefined || anchor === undefined) return undefined;
   const depth = pe.container.zIndex;
-  // The frame line of a ship is rebuilt at each heading, so its fire takes a copy.
+  // The fire holds the keel past the frame, when the ship goes down.
   const keel = pe.paletted ? keelOf(pe, frameId, []) : undefined;
-  const picture = pe.kind === 'building' && !pe.paletted ? pictureOf(pe, bounds) : undefined;
+  const picture = pe.kind === 'building' && !pe.paletted ? pictureOf(pe) : undefined;
   return { ...anchor, depth, bounds, picture, keel };
 }
 
-function pictureOf(pe: PlainPooledEntity, bounds: EntityBounds): BurnPicture | undefined {
+/** The largest body a building draws whole. Only a site that has none burns on what it has built: an upgrade
+ *  keeps the old body whole while the next one rises round it. */
+function pictureOf(pe: PlainPooledEntity): BurnPicture | undefined {
   let largest: ResolvedLayer | undefined;
   for (const layer of pe.slotLayers) {
     // A front part repeats pixels of the body, and an overlay or a shadow is no part of it.
     if (layer.boundsExempt === true || layer.shadow === true || layer.front !== undefined) continue;
-    const area = layer.frame.width * layer.frame.height;
-    if (largest === undefined || area > largest.frame.width * largest.frame.height) largest = layer;
+    if (largest === undefined || standsBefore(layer, largest)) largest = layer;
   }
   if (largest === undefined) return undefined;
   const { source, frame, scale, reveal = 1 } = largest;
   const x = pe.container.x + (largest.dx ?? 0) + frame.offsetX * scale;
   const y = pe.container.y + (largest.dy ?? 0) + frame.offsetY * scale;
-  return bounds.maxX <= bounds.minX ? undefined : { source, frame, x, y, scale, built: reveal };
+  return { source, frame, x, y, scale, built: reveal };
+}
+
+function standsBefore(layer: ResolvedLayer, other: ResolvedLayer): boolean {
+  const whole = layer.reveal === undefined;
+  if (whole !== (other.reveal === undefined)) return whole;
+  return layer.frame.width * layer.frame.height > other.frame.width * other.frame.height;
 }
 
 /** The world-space bounding box of an entity's sprite as drawn this frame; `undefined` leaves the picker

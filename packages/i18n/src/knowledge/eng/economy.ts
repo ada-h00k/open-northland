@@ -162,7 +162,7 @@ export const ECONOMY: ArticleGroup = {
           ],
         },
         {
-          p: "A Builder won't repair on his own for {{repair.calmSeconds}} s after the last hit, or while a fight is on within {{alert.standTo}} hexes. On your order he goes right away.",
+          p: "A Builder won't repair on his own for {{repair.calmSeconds}} s after the last hit or the end of a fire, or while a fight is on within {{alert.standTo}} hexes. On your order he goes right away.",
         },
         {
           h: 'What is lost and what comes back',

@@ -198,7 +198,7 @@ export const Projectile = defineComponent<{
   blowShare?: BlowShare | undefined;
   /** Frost-on-hit scaling carried from the shooter at release (`FrostBlows` or a frost amulet). */
   frostOnHitPct?: number | undefined;
-  /** The fire the shot strikes with, from the shooter's amulet at release. */
+  /** The fire the shot strikes with, from the shooter's amulet or jar of Greek fire at release. */
   fireOnHit?: EquipFire | undefined;
   /** Percent of its damage the shot deals, loosed as its shooter's first blow from hiding (`equip.ambush`). */
   ambushPct?: number | undefined;
@@ -208,8 +208,8 @@ export const Projectile = defineComponent<{
    *  `BURNING_ARROW_VS_BODY_PCT` or `BURNING_ARROW_VS_STRUCTURE_PCT`, a siege shot lights a `GroundFire`
    *  where it comes down. */
   burning?: true | undefined;
-  /** A {@link burning} arrow that only its shooter's fire amulet lit: it looks the same, but its fire is
-   *  {@link fireOnHit} alone, so a house, a wall or a vehicle takes a plain arrow from it. */
+  /** A {@link burning} arrow that only its shooter's fire amulet lit: it looks the same, but all it
+   *  adds is {@link fireOnHit}, without the greater damage of Greek fire. */
   amuletLit?: true | undefined;
   /** The weapon's `soundtype_NoHit` table by ground logic type: what a shot that strikes nothing plays
    *  where it comes down. Carried whole and handed on with the miss event, because the sim navigates

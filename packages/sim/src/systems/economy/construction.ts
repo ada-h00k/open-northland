@@ -410,6 +410,14 @@ function poolCeiling(builtFraction: Fixed, max: number): number {
   return builtFraction >= ONE ? max : Math.max(1, Math.trunc((builtFraction * max) / ONE));
 }
 
+/** The hitpoints `e` would have unhurt: its pool, or for a site what it has been built up to. */
+export function unhurtHitpoints(world: World, e: Entity): number {
+  const { max } = world.get(e, Health);
+  const site = world.has(e, UnderConstruction) && !world.has(e, Upgrading);
+  const built = site ? world.tryGet(e, Building)?.built : undefined;
+  return built === undefined ? max : poolCeiling(built, max);
+}
+
 function fillHealth(world: World, e: Entity): void {
   const health = world.tryMut(e, Health);
   if (health !== undefined) health.hitpoints = health.max;

@@ -159,7 +159,7 @@ export const ECONOMY: ArticleGroup = {
           ],
         },
         {
-          p: 'Budowniczy sam nie naprawia przez {{repair.calmSeconds}} s od ostatniego trafienia ani wtedy, gdy w promieniu {{alert.standTo}} hexów trwa walka. Na twój rozkaz pójdzie od razu.',
+          p: 'Budowniczy sam nie naprawia przez {{repair.calmSeconds}} s od ostatniego trafienia albo zgaśnięcia pożaru ani wtedy, gdy w promieniu {{alert.standTo}} hexów trwa walka. Na twój rozkaz pójdzie od razu.',
         },
         {
           h: 'Co przepada, a co wraca',

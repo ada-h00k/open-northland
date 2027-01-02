@@ -150,7 +150,7 @@ export const ECONOMY: ArticleGroup = {
           ],
         },
         {
-          p: '最後一次挨打後{{repair.calmSeconds}}秒內，或{{alert.standTo}}格內有戰鬥時，建築工人不會自己去修理。你下命令的話他馬上就去。',
+          p: '最後一次挨打或火滅後{{repair.calmSeconds}}秒內，或{{alert.standTo}}格內有戰鬥時，建築工人不會自己去修理。你下命令的話他馬上就去。',
         },
         {
           h: '損失與返還',

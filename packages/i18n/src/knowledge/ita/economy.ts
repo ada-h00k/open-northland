@@ -165,7 +165,7 @@ export const ECONOMY: ArticleGroup = {
           ],
         },
         {
-          p: "Un costruttore non ripara di sua iniziativa per {{repair.calmSeconds}} s dopo l'ultimo colpo subito, né mentre c'è un combattimento entro {{alert.standTo}} esagoni. Su tuo ordine va subito.",
+          p: "Un costruttore non ripara di sua iniziativa per {{repair.calmSeconds}} s dopo l'ultimo colpo subito o la fine di un incendio, né mentre c'è un combattimento entro {{alert.standTo}} esagoni. Su tuo ordine va subito.",
         },
         {
           h: 'Cosa si perde e cosa torna',

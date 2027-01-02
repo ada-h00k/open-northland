@@ -16,6 +16,7 @@ import {
   Projectile,
   playerTally,
   setCustomRules,
+  UnderConstruction,
   Vehicle,
 } from '../../../src/components/index.js';
 import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
@@ -243,6 +244,16 @@ describe('a fiery blow', () => {
     sim.world.mut(house, Health).hitpoints = BLOW + 1;
     resolveCombatHit(sim.world, ctxOf(sim), striker, house, { damage: BLOW }, [], 'melee');
     expect(sim.world.get(house, Ablaze).size).toBe('big');
+  });
+
+  it('takes a site as built so far for unhurt, whatever it still lacks of the finished house', () => {
+    const { sim, striker } = duel();
+    const site = structureAt(sim, 'house');
+    sim.world.mut(site, Building).built = fx.div(ONE, fx.fromInt(4));
+    sim.world.add(site, UnderConstruction, { labor: fx.fromInt(0) });
+    sim.world.mut(site, Health).hitpoints = POOL / 4;
+    resolveCombatHit(sim.world, ctxOf(sim), striker, site, { damage: 1 }, [], 'melee');
+    expect(sim.world.get(site, Ablaze).size).toBe('small');
   });
 
   it('razes a house on the account of the side that lit it, and keeps the builders off it meanwhile', () => {

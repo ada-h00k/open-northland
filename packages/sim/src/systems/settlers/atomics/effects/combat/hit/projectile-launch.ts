@@ -68,7 +68,7 @@ export interface LooseShot {
   /** Where the shot leaves from when its source stands nowhere on the map: the ship a deck bowman rides. */
   readonly from?: { readonly x: Fixed; readonly y: Fixed };
   readonly frostOnHitPct?: number;
-  /** The fire the shooter's amulet gives this shot. */
+  /** The fire the shooter's amulet or jar of Greek fire gives this shot. */
   readonly fireOnHit?: EquipFire;
   /** As `Projectile.ambushPct`. */
   readonly ambushPct?: number;
