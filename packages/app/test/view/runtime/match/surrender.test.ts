@@ -1,5 +1,6 @@
+import type { MatchOutcome } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { createSeatSurrender } from '../../../../src/view/runtime/match/surrender.js';
+import { createMatchSurrender, createSeatSurrender } from '../../../../src/view/runtime/match/surrender.js';
 
 const SEAT = 1;
 const RIVAL = 0;
@@ -42,5 +43,40 @@ describe('seat surrender', () => {
     surrender.onEvents([{ kind: 'playerWon', player: SEAT }]);
     expect(steps.at(-1)).toBe('victory');
     expect(surrender.gaveUp()).toBe(false);
+  });
+});
+
+describe('match surrender', () => {
+  const surrenderUnder = (sharedClock: boolean, rival: MatchOutcome = 'undecided') => {
+    const steps: string[] = [];
+    const surrender = createMatchSurrender({
+      host: { matchOutcome: (seat) => (seat === RIVAL ? rival : 'undecided') },
+      seat: { player: SEAT, watching: () => false, startWatching: () => steps.push('watch') },
+      seats: () => [RIVAL, SEAT],
+      sharedClock,
+      submit: (command) => steps.push(`submit ${command.kind}`),
+      driver: { setPaused: (paused) => steps.push(`paused ${paused}`) },
+      pauseHolds: { isHeld: () => false },
+      handSeatBack: () => steps.push('seat back'),
+      finish: (outcome) => steps.push(outcome),
+    });
+    return { steps, surrender };
+  };
+  const defeated = [{ kind: 'playerDefeated', player: SEAT }] as const;
+
+  it('watches on under a shared clock and hands the seat back only with the verdict', () => {
+    const { steps, surrender } = surrenderUnder(true);
+    surrender.start();
+    expect(steps).toEqual(['submit surrender', 'watch']);
+    surrender.onEvents(defeated);
+    expect(steps.at(-1)).toBe('seat back');
+  });
+
+  it("lets the player's own clock run the order and ends the match for him", () => {
+    const { steps, surrender } = surrenderUnder(false);
+    surrender.start();
+    surrender.onEvents(defeated);
+    expect(steps).toEqual(['submit surrender', 'paused false', 'defeat']);
+    expect(surrenderUnder(false, 'defeat').surrender.available()).toBe(false);
   });
 });

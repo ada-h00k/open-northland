@@ -1,5 +1,5 @@
 import type { SceneryObject, SoundStatsView, UiCue, VoiceCall } from '@open-northland/audio';
-import { teamSwatch, teamSwatchHex } from '@open-northland/client-shell/accessibility/team-colour';
+import { teamSwatch } from '@open-northland/client-shell/accessibility/team-colour';
 import { clearCanvasCursors } from '@open-northland/client-shell/cursors/element';
 import { FrameStats } from '@open-northland/client-shell/diag/frame-stats';
 import { setReportGameView } from '@open-northland/client-shell/diag/report/view';
@@ -152,15 +152,12 @@ import {
   riteCrafts,
   windTrailGoods,
 } from '../projections/index.js';
-import type { ContestNaming } from '../script/contest.js';
 import { createScriptEffects } from '../script/effects.js';
 import { createScriptFilms, type ScriptFilms } from '../script/films.js';
 import { createGroundMarkers, type LoadMarkerObjects } from '../script/ground-markers.js';
 import { createScriptMarkers } from '../script/markers.js';
 import { createScriptMusic, type MapSoundtrack } from '../script/music.js';
 import { createScriptPresentation } from '../script/presentation.js';
-import { riteButtons } from '../script/rite-buttons.js';
-import { sandstormButton } from '../script/sandstorm-button.js';
 import { createScriptSounds } from '../script/sounds.js';
 import { installSpectatorKeys } from '../spectator-keys.js';
 import { createShortfallLook } from '../speed-shortfall.js';
@@ -180,7 +177,7 @@ import { createHostAnswers } from './host-answers.js';
 import { createHoverModels } from './hover-models.js';
 import { createKnowledgeSource } from './knowledge-source.js';
 import { createMatchProgress } from './match/progress.js';
-import { createSeatSurrender } from './match/surrender.js';
+import { createMatchSurrender } from './match/surrender.js';
 import { createMissionTexts } from './mission-texts.js';
 import { mountNetScreens, type NetScreens } from './net-screens.js';
 import { createAssistantRecall } from './new-game.js';
@@ -1268,36 +1265,23 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
         }
       },
     });
-    const undecided = (seat: number): boolean => host.matchOutcome(seat) === 'undecided';
     const surrender =
       deps.seatMaySurrender !== true || rankedMatch !== null || waysOut.toEditor !== null
         ? null
-        : createSeatSurrender({
-            player: localPlayer,
+        : createMatchSurrender({
+            host,
+            seat: localSeat,
+            seats: match.seats,
+            sharedClock,
             submit: (command) => {
               // Given up in a pause, too, which takes no other order.
               trainingMatch?.runNow();
               orders.player(command);
             },
-            ...(sharedClock
-              ? {
-                  mayStart: () => !watching() && undecided(localPlayer),
-                  onStarted: localSeat.startWatching,
-                  // The relay names a command's seat as it arrives, so a seat handed back before the
-                  // verdict would leave the surrender unsent.
-                  onDecided: () => deps.onWatchAfterResult?.(),
-                }
-              : {
-                  mayStart: () =>
-                    undecided(localPlayer) &&
-                    match.seats().some((seat) => seat !== localPlayer && undecided(seat)),
-                  // The order takes a step to land, which a game the player had paused never makes.
-                  onStarted: () => {
-                    if (!pauseHolds.isHeld()) driver.setPaused(false);
-                  },
-                  // The match goes on without this seat, so nothing later would end it for the player.
-                  onDecided: (outcome) => verdict?.finish(outcome),
-                }),
+            driver,
+            pauseHolds,
+            handSeatBack: () => deps.onWatchAfterResult?.(),
+            finish: (outcome) => verdict?.finish(outcome),
           });
     // Assembled below, once the controls and the camera it steers exist.
     const scriptTints = await mountScriptTints(host, renderer, {
@@ -1308,26 +1292,8 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       tick: host.tick,
     });
     cleanup.push(() => scriptTints.dispose());
-    const ownSeat = (): number | null => (viewer.wholeMap() ? null : viewer.seat());
-    const stormButton = sandstormButton({
-      content: host.content,
-      snapshot: () => host.snapshot(),
-      seat: ownSeat,
-      controls: () => unitSelection,
-    });
-    const templeButtons = riteButtons({
-      content: () => unitSelection?.panelModelContext ?? null,
-      snapshot: () => host.snapshot(),
-      seat: ownSeat,
-      submit: orders.player,
-    });
-    const contest: ContestNaming = {
-      self: () => (watching() || deps.replayPlayback === true ? null : viewer.seat()),
-      seatName,
-      seatColour: (player) => teamSwatchHex(deps.playerColourOf?.(player) ?? player),
-      allied: (a, b) => host.diplomacyStance(a, b) === 'friend' && host.diplomacyStance(b, a) === 'friend',
-      mapText,
-    };
+    const allied = (a: number, b: number): boolean =>
+      host.diplomacyStance(a, b) === 'friend' && host.diplomacyStance(b, a) === 'friend';
     const scriptHud = mountScriptHud({
       plane: hudDom.element,
       host,
@@ -1341,9 +1307,11 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       bindings: keyBindings,
       hold: holdPause(PAUSE_HOLDER_QUESTION),
       cue: uiCue,
-      ownButtons: () => [...stormButton(), ...templeButtons()],
+      controls: () => unitSelection,
       seatName,
-      contest,
+      playerColourOf: deps.playerColourOf,
+      allied,
+      replayPlayback: deps.replayPlayback === true,
     });
     cleanup.push(...scriptHud.disposers);
     const modeTitle = deps.modeTitle ?? null;
@@ -1617,7 +1585,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       workStatus: answers.workStatus,
       tierWithoutRoom: answers.tierWithoutRoom,
       diplomacyStance: (owner) => host.diplomacyStance(viewerPlayer(), owner),
-      allied: (a, b) => host.diplomacyStance(a, b) === 'friend' && host.diplomacyStance(b, a) === 'friend',
+      allied,
       storeSharingPartners: () => diplomacy.sharingPartners(host.snapshot()),
       ...(deps.seatNameOf !== undefined ? { seatNameOf: deps.seatNameOf } : {}),
     });
@@ -1698,7 +1666,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       // The info lines print through their `%d` placeholders, and a machine answer scrambles itself
       // around them, so they stay the map's own words even while the book translates.
       mapText,
-      contest,
+      contest: scriptHud.contest,
       goodLabel: (typeId) => goodLabelByType.get(typeId),
       now: () => performance.now(),
       keepPlayingAfterResult: () =>
