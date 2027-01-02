@@ -27,6 +27,11 @@ test('a changed module selects its folder, its importers and the contracts of th
   ]);
 });
 
+test('a changed module checks the load order of the modules, a changed test does not', () => {
+  assert.equal(checks('packages/sim/src/trade/route.ts').loadOrder, true);
+  assert.equal(checks('packages/sim/test/trade/route.test.ts').loadOrder, false);
+});
+
 test('a real-content test runs for its own change only', () => {
   assert.deepEqual(checks('packages/sim/src/trade/route.ts').contentTests, []);
   const own = 'packages/app/test/real-content/trade.test.ts';

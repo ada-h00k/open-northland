@@ -19,8 +19,9 @@ module uses an import while it loads and that import leads back to the module.
 npm run test:changed
 ```
 
-Run it once, on the finished change. It lints, typechecks, checks docs links and tracked files, and runs
-the tests that belong to the files changed since the branch left `main`: those at the same path under
+Run it once, on the finished change. It lints, typechecks, checks docs links, tracked files and the order
+modules load in, and runs the tests that belong to the files changed since the branch left `main`, or
+`balance-rework` when that is where it started (`--base <ref>` names another): those at the same path under
 `test/`, those that import a changed module, and the determinism and format contracts when the simulation or
 the map format changed. `-- --list` shows the selection; slow and browser tests it leaves out are named at the
 end. When it passes, the change is checked:

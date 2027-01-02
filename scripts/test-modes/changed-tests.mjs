@@ -103,6 +103,8 @@ export function checksFor(changed, files, read) {
     contentTests: sorted.filter((path) => path.startsWith(REAL_CONTENT) && changed.includes(path)),
     endToEnd: changed.filter((path) => END_TO_END.test(path) && TEST_FILE.test(path) && present.has(path)),
     scripts: changed.some((path) => path.startsWith('scripts/')),
+    /** Any module may close an import loop with one its tests never load. */
+    loadOrder: changed.some((path) => SOURCE.test(path)),
     translations: changed.some((path) => path.startsWith('translations/')),
     packMaps: changed.some((path) => MAP_FORMAT.test(path) && path.includes('/src/')),
     code: changed.some((path) => CODE.test(path) || path.endsWith('.json')),
