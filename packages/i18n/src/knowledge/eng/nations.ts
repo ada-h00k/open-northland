@@ -6,7 +6,7 @@ export const NATIONS: ArticleGroup = {
     {
       id: 'nations',
       name: 'Comparing the Nations',
-      lead: 'The Vikings are the point of reference. Details are on each nation’s page.',
+      lead: 'The table compares every nation with the Vikings. Each nation has a page with more about it.',
       blocks: [
         {
           data: 'nations',
@@ -122,7 +122,7 @@ export const NATIONS: ArticleGroup = {
         {
           list: [
             'For each Priest you choose in his own panel, under Production, whether he blesses soldiers or gathers grace. Set to do both, he blesses first.',
-            'The Coins are brought by the Temple’s own Priests and [[job:carrier|Carrier]].',
+            "The Coins are brought by the Temple's own Priests and [[job:carrier|Carrier]].",
             'How Priests heal soldiers: [[article:religion|Religion and the Temple]].',
           ],
         },
@@ -137,7 +137,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'How the trade works' },
         {
           steps: [
-            'In the Bazaar’s panel you set goods to Sell or Buy.',
+            "In the Bazaar's panel you set goods to Sell or Buy.",
             '[[job:trader|Merchants]] stroll along the stalls, and people from around come to talk to them. A talk earns {{market.talk}} trade value, even when no good is set to sell or buy.',
             'The Merchant nearest to the door sees to the deals they agree on. He goes inside, often for a few at once, and spends {{market.dealTime}} on each: he sells one piece off the shelf and buys one piece of a chosen good if the trade value is enough. The others talk on. When nobody comes for long, deals come without a talk, but less often.',
             'A [[job:carrier|Carrier]] brings and takes the goods, and the Merchants help when there is nothing left to sell.',
@@ -171,7 +171,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'How to earn the most' },
         {
           list: [
-            'Sell several goods at once. Each one’s price falls on its own.',
+            "Sell several goods at once. Each one's price falls on its own.",
             'Build the Bazaar in a busy place, close to a store. With nobody nearby a Merchant sells alone, but much more slowly and with nothing earned for the talk.',
             'Leave Crockery, Furniture, Shoes and Parchment to experienced craftsmen: they make more pieces to sell from the same materials.',
             'Keep the same Merchants at the Bazaar. An experienced one closes {{haul.pair}} deals at once, at 50% experience every other time.',
@@ -183,7 +183,7 @@ export const NATIONS: ArticleGroup = {
             'You can have only one Bazaar. To build it you need a Merchant, [[good:tile|roof tiles]] and [[good:ornament|marble]]. Posts: Merchants {{market.merchants}}, Carriers {{market.carriers}}.',
             'A Merchant of the Bazaar travels no [[article:trade|routes]].',
             'The Bazaar takes nothing below the [[article:hauling|storage minimum]] and nothing from a store an ally shares with you.',
-            'A talk with a Merchant restores people’s [[article:needs|Social Motivation]]. The same person comes at most once in {{market.idleRest}}, or once in {{market.workRest}} when it leaves its work for it.',
+            "A talk with a Merchant restores people's [[article:needs|Social Motivation]]. The same person comes at most once in {{market.idleRest}}, or once in {{market.workRest}} when it leaves its work for it.",
             'Idle people come from up to {{market.idleReach}} hexes from the entrance, people at work from up to {{market.workReach}}. Soldiers, children and anyone who carries goods, chops or builds do not come.',
           ],
         },
@@ -233,7 +233,7 @@ export const NATIONS: ArticleGroup = {
         },
         {
           list: [
-            'The nation of a fighter counts, not whom he serves: an enemy’s Egyptians are slowed as yours are. Civilians are not slowed.',
+            "The nation of a fighter counts, not whom he serves: an enemy's Egyptians are slowed as yours are. Civilians are not slowed.",
             'The arrows of heroes and towers are blown off just the same.',
             'Catapult stones fly on.',
             'Two storms in one place are no stronger than one. Whoever leaves the storm regains his pace.',

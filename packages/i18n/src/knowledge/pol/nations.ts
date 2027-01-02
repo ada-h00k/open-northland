@@ -1,12 +1,12 @@
 import type { ArticleGroup } from '../article.js';
 
 export const NATIONS: ArticleGroup = {
-  group: 'Narody',
+  group: 'Nacje',
   items: [
     {
       id: 'nations',
-      name: 'Porównanie narodów',
-      lead: 'Punktem odniesienia są Wikingowie. Szczegóły na stronie każdego narodu.',
+      name: 'Porównanie nacji',
+      lead: 'Tabela porównuje wszystkie nacje z Wikingami. Więcej o każdej przeczytasz na jej stronie.',
       blocks: [
         {
           data: 'nations',
