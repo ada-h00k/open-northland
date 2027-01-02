@@ -10,11 +10,10 @@ const SPEAR_RAMPS: Readonly<Record<number, string>> = {
   [JOB_SOLDIER_SPEAR]: 'colors grey',
 };
 
-/** The weapon band the viking spear recipes paint, which most soldier bodies draw their spear in. */
+/** The weapon band the viking spear recipes paint, which most soldier bodies draw a spear's head in. */
 const WEAPON_BAND = 14;
-/** The Saracen body's spear shaft while walking and striking, its head in {@link WEAPON_BAND}. Standing
- *  and picking up, it draws the whole spear there. */
-const SARACEN_SHAFT_BAND = 2;
+/** A spear's shaft, in the weapon's colours and out of the venom's reach. */
+const SPEAR_SHAFT = { band: 2, from: WEAPON_BAND } as const;
 
 /** The band beside {@link WEAPON_BAND}: the blade of the Saracen sabre, the Saracen bow and the Egyptian
  *  sword, the hilt of the Saracen long sword. Other soldier bodies draw a shield or a quiver in it. */
@@ -26,10 +25,11 @@ const SPEAR_JOBS: readonly number[] = [JOB_SOLDIER_SPEAR_WOODEN, JOB_SOLDIER_SPE
 
 const NO_RAMPS: Readonly<Record<number, string>> = {};
 
-/** A body whose spear takes a material ramp in `bands` and whose weapons fill `venomBands` alone. */
-const spear = (bands: readonly number[], venomBands: readonly number[] = bands): WeaponLayout => ({
-  bands,
+/** A body whose spear takes a material ramp and whose weapons fill `venomBands` alone. */
+const spear = (venomBands: readonly number[] = [WEAPON_BAND]): WeaponLayout => ({
+  bands: [WEAPON_BAND],
   rampByJob: SPEAR_RAMPS,
+  shaft: SPEAR_SHAFT,
   venomBands,
 });
 
@@ -40,19 +40,18 @@ const spear = (bands: readonly number[], venomBands: readonly number[] = bands):
  * band with the shield.
  */
 const WEAPON_BY_BODY: Readonly<Record<string, WeaponLayout>> = {
-  cr_hum_body_05: { bands: [], rampByJob: NO_RAMPS, venomBands: [WEAPON_BAND] },
-  // Frankish and Byzantine spearman: shaft and head.
-  cr_hum_body_52: spear([WEAPON_BAND]),
-  // Frankish soldier body, for a pack that draws the spearmen on it: its spear clips draw shaft and head in
-  // the weapon band and nothing else there.
-  cr_hum_body_32: spear([WEAPON_BAND]),
-  cr_hum_body_42: spear(
-    [SARACEN_SHAFT_BAND, WEAPON_BAND],
-    [SARACEN_SHAFT_BAND, WEAPON_BAND, SECOND_WEAPON_BAND],
-  ),
-  // Egyptian spearman: the shaft; the head is grey already, and venom takes the head alone. The bow this
+  cr_hum_body_05: { bands: [], rampByJob: NO_RAMPS, shaft: SPEAR_SHAFT, venomBands: [WEAPON_BAND] },
+  cr_hum_body_52: spear(),
+  cr_hum_body_32: spear(),
+  cr_hum_body_42: spear([WEAPON_BAND, SECOND_WEAPON_BAND]),
+  // Egyptian spearman: the shaft in the weapon band and the head, grey already, in its own. The bow this
   // body also draws has no band of its own.
-  cr_hum_body_78: { ...spear([WEAPON_BAND], [EGYPTIAN_SPEAR_HEAD_BAND]), venomJobs: SPEAR_JOBS },
+  cr_hum_body_78: {
+    bands: [WEAPON_BAND],
+    rampByJob: SPEAR_RAMPS,
+    venomBands: [EGYPTIAN_SPEAR_HEAD_BAND],
+    venomJobs: SPEAR_JOBS,
+  },
   // Egyptian swordsman: the blade.
   cr_hum_body_79: { bands: [], rampByJob: NO_RAMPS, venomBands: [SECOND_WEAPON_BAND] },
 };

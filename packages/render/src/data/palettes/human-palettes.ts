@@ -75,6 +75,8 @@ export interface WeaponLayout {
   readonly bands: readonly number[];
   /** Armed job → the ramp its weapon's material paints those bands. */
   readonly rampByJob: Readonly<Record<number, string>>;
+  /** The band of a spear's shaft, which takes the colours of band `from` before venom tints that one. */
+  readonly shaft?: { readonly band: number; readonly from: number };
   /** Every band that holds the body's weapons and nothing else, which venom tints. */
   readonly venomBands: readonly number[];
   /** The armed jobs {@link venomBands} holds for; absent for every job the body draws. */
@@ -263,8 +265,8 @@ export class HumanPaletteBook {
   /**
    * Compose `identity`'s palettes into `out`: the look's bases, then its player recipe by sex, one recipe
    * rolled from the look's list, the job-change recipe, the worn armor's recipe or the look's armor
-   * layout, the weapon's material, the map's scripted recipes, the cart's, the weapon's venom, and last
-   * the carried good's.
+   * layout, the weapon's material, the map's scripted recipes, the cart's, the spear's shaft, the
+   * weapon's venom, and last the carried good's.
    *
    * Approximation: the original lays a map's recipes over the palettes once, at load, so a later job
    * change or armor recipe goes over them; here they stay over the current job's and armor's recipes.
@@ -311,6 +313,8 @@ export class HumanPaletteBook {
     }
     const cart = identity.cart === undefined ? undefined : this.cartRecipes[identity.cart];
     if (cart !== undefined) this.apply(cart, seed, STAGE_CART, out);
+    const shaft = look.weapon?.shaft;
+    if (shaft !== undefined) copyBand(out, shaft.from, shaft.band);
     if (identity.weaponVenom && look.weapon !== undefined) {
       for (const band of look.weapon.venomBands) envenomBand(bandPalette(out, band), bandStart(band));
     }

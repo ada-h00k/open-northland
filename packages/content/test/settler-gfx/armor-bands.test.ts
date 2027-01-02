@@ -22,8 +22,9 @@ describe('soldier armor layouts', () => {
 
   it('names venom bands per body library without changing the bands a spear material paints', () => {
     expect(weaponLayout('cr_hum_body_42_variant33')).toMatchObject({
-      bands: [2, 14],
-      venomBands: [2, 14, 15],
+      bands: [14],
+      shaft: { band: 2, from: 14 },
+      venomBands: [14, 15],
     });
     expect(weaponLayout('cr_hum_body_05')).toMatchObject({ bands: [], rampByJob: {}, venomBands: [14] });
     expect(weaponLayout('cr_hum_body_78_variant731')).toMatchObject({

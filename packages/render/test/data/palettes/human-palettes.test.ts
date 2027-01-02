@@ -356,6 +356,16 @@ describe('a weapon layout', () => {
     expect(venomed.head).toEqual(clean.head);
   });
 
+  it("gives a spear's shaft its weapon's colours and keeps venom off it", () => {
+    const headed: CharacterPalette = {
+      ...PLAIN,
+      weapon: { bands: [APRON], rampByJob: {}, shaft: { band: SHAFT, from: APRON }, venomBands: [APRON] },
+    };
+    const out = compose(b(), identity(headed, { weaponRamp: 'wood', weaponVenom: true }));
+    expect(band(out.body, SHAFT)).toEqual(WOOD);
+    expect(band(out.body, APRON)).not.toEqual(WOOD);
+  });
+
   it('keeps the shading of a venomed band: a brighter colour stays brighter', () => {
     const shaded: CharacterPalette = { ...PLAIN, weapon: { bands: [], rampByJob: {}, venomBands: [SHAFT] } };
     const out = compose(b(), identity(shaded, { weaponVenom: true })).body;
