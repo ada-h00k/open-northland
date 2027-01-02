@@ -14,7 +14,7 @@ import { personJobOf } from '../readviews/people/stage.js';
 import { recordWorkPace } from '../statistics/experience.js';
 
 /** What one hammer swing of `builder` is worth, on a site or a repair, by his experience, raise and tool. */
-export interface SwingWorth {
+interface SwingWorth {
   /** The whole steps it installs, what his last swings left over counted in. */
   readonly steps: number;
   /** The worth of the swing alone, in hundredths of a step. */

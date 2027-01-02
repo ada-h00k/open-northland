@@ -66,7 +66,7 @@ const DRAUGHT_BARS: readonly DraughtBar[] = ['hunger', 'fatigue'];
 
 /** Percent of a bar left when its bearer drinks for a drain relief, early enough that the relief runs
  *  before hunger or fatigue drives him. Our rule. */
-export const DRAIN_RELIEF_DRINK_PCT = 70;
+const DRAIN_RELIEF_DRINK_PCT = 70;
 
 /** {@link DRAIN_RELIEF_DRINK_PCT} in reserve units. */
 export const DRAIN_RELIEF_DRINK_UNITS = reserveUnits(DRAIN_RELIEF_DRINK_PCT);

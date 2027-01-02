@@ -65,7 +65,7 @@ export const MarketGluts = defineComponent<{
 }>('MarketGluts', 'players');
 
 /** `player`'s glut carrier, or null while its prices rest. */
-export function marketGlutsEntity(world: World, player: number): Entity | null {
+function marketGlutsEntity(world: World, player: number): Entity | null {
   return playerCarrier(world, MarketGluts, player);
 }
 

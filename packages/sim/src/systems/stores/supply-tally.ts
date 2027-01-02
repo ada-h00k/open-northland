@@ -78,7 +78,7 @@ class TallySide<V extends { readonly goodType: number; readonly amount: number }
 }
 
 /** A fetch as its settler's re-plan found it: where the good was wanted, and where he was to lift it. */
-export interface ReleasedFetch {
+interface ReleasedFetch {
   readonly entity: Entity;
   readonly run: DeepReadonly<SupplyRunView>;
   readonly claim: DeepReadonly<PickupClaimView>;

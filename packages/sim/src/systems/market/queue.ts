@@ -58,7 +58,7 @@ const talksToCustomer = (world: World, merchant: Entity): boolean => {
 
 /** What the merchants of a house have to do. An estimate that spares idle talk, not a reservation: each deal takes
  *  what it finds at its end. */
-export interface MarketWork {
+interface MarketWork {
   /** Deals agreed on with a unit to sell or trade value for a purchase there: work inside. */
   readonly agreed: number;
   /** True once the house keeps as many deals agreed on as it may: whoever is free and nearest sees to them. */

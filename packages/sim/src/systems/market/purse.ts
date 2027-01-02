@@ -8,7 +8,7 @@ export const tradeValueOf = (world: World, house: Entity): number =>
   world.tryGet(house, MarketTrade)?.value ?? 0;
 
 /** The trade value `house` may hold now ({@link marketPurse}). Losing people takes none it already holds. */
-export function purseOf(world: World, house: Entity, market: Market): number {
+function purseOf(world: World, house: Entity, market: Market): number {
   const player = ownerOf(world, house);
   return marketPurse(market, player === undefined ? 0 : ownedSettlers(world, player).length);
 }
