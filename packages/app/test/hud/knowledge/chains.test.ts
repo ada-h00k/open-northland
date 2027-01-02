@@ -48,6 +48,9 @@ describe('goods chains', () => {
     if (source === undefined) throw new Error('no flour recipe');
     expect(recipeForTribe(source, NATION).inputs).toEqual([{ goodType: GOOD.water, amount: 1 }]);
     expect(recipeForTribe(source, OTHER_NATION)).toBe(source.recipe);
+    expect(rawCost(knowledge, GOOD.flour, NATION)).toEqual(new Map([[GOOD.water, 1]]));
+    expect(rawCost(knowledge, GOOD.flour, OTHER_NATION)).toEqual(new Map([[GOOD.wheat, 2]]));
+    expect(billOf(knowledge, good(knowledge, 'flour'), NATION).map((i) => i.good.id)).toEqual(['water']);
     expect(usesOf(knowledge, GOOD.water).map((s) => s.building.id)).toContain('work_mill_00');
     expect(inputsOf(knowledge, GOOD.flour).map((edge) => edge.from)).toContain(GOOD.water);
   });

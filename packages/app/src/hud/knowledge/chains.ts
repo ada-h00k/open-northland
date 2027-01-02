@@ -72,10 +72,10 @@ function pushTo<V>(map: Map<number, V[]>, key: number, value: V): void {
   else held.push(value);
 }
 
-/** The recipe a good's tree follows: the first one, and never a hunters' house's, which only one nation has
+/** The source a good's tree follows: the first one, and never a hunters' house, which only one nation has
  *  for goods the others take from their herds. */
-export function commonRecipe(sources: readonly RecipeSource[]): KnowledgeRecipe | undefined {
-  return sources.find(({ building }) => building.row.game === undefined)?.recipe;
+function treeSource(sources: readonly RecipeSource[]): RecipeSource | undefined {
+  return sources.find(({ building }) => building.row.game === undefined);
 }
 
 /** The yard a vehicle good is built on. */
@@ -98,7 +98,7 @@ function collectEdges(
     edges.push({ from, to, kind });
   };
   for (const [output, sources] of recipes) {
-    for (const input of commonRecipe(sources)?.inputs ?? []) add(input.goodType, output, 'recipe');
+    for (const input of treeSource(sources)?.recipe.inputs ?? []) add(input.goodType, output, 'recipe');
   }
   // A nation's own recipe links its inputs as well (the Saracen wanderer's amulet takes spices).
   for (const building of base.buildings) {
@@ -176,6 +176,16 @@ export function recipeForTribe(source: RecipeSource, tribe: number): KnowledgeRe
 /** Every way a good comes into being, in building order, so the lowest tier leads. */
 export function recipesOf(base: KnowledgeBase, goodType: number): readonly RecipeSource[] {
   return chainIndex(base).recipes.get(goodType) ?? [];
+}
+
+/** The recipe a good's tree follows in the houses of `tribe`. */
+export function treeRecipe(
+  base: KnowledgeBase,
+  goodType: number,
+  tribe: number,
+): KnowledgeRecipe | undefined {
+  const source = treeSource(recipesOf(base, goodType));
+  return source === undefined ? undefined : recipeForTribe(source, tribe);
 }
 
 /** Every recipe that spends a good. */
@@ -260,8 +270,8 @@ export function downstreamOf(base: KnowledgeBase, goodType: number): ReadonlySet
   return walk(goodType, (type) => outputsOf(base, type).map((e) => e.to));
 }
 
-/** What one unit is made of: a yard's cost for a vehicle, as `tribe` builds the yard, else its first recipe's
- *  `side` of inputs. */
+/** What one unit is made of: a yard's cost for a vehicle, as `tribe` builds the yard, else the `side` of inputs
+ *  of the recipe `tribe` runs. */
 function directBill(
   base: KnowledgeBase,
   goodType: number,
@@ -270,12 +280,12 @@ function directBill(
 ): readonly GoodQuantity[] {
   const good = base.goodByType.get(goodType);
   if (good === undefined || good.vehicleHouse === null)
-    return commonRecipe(recipesOf(base, goodType))?.[side] ?? [];
+    return treeRecipe(base, goodType, tribe)?.[side] ?? [];
   const yard = yardOf(base, good);
   return yard === undefined ? [] : buildingCost(yard, tribe);
 }
 
-/** Raw materials one unit costs `tribe` through each good's first recipe, stopping where no recipe exists. */
+/** Raw materials one unit costs `tribe` through each good's recipe, stopping where no recipe exists. */
 export function rawCost(base: KnowledgeBase, goodType: number, tribe: number): ReadonlyMap<number, number> {
   const into = new Map<number, number>();
   const add = (type: number, times: number): void => {

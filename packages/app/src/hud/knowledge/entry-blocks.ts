@@ -21,7 +21,7 @@ import type {
   KnowledgeVehicle,
   KnowledgeWeapon,
 } from '@open-northland/world-view/knowledge/model';
-import { commonRecipe, rawCost, recipesOf } from './chains.js';
+import { rawCost, treeRecipe } from './chains.js';
 import { isCatapult, shownWeapons, weaponsOf } from './combat.js';
 import { nationHas } from './nations.js';
 
@@ -183,7 +183,7 @@ export function goodBlocks(good: KnowledgeGood, shows: { readonly cost: boolean 
 export function rawCostAddsSteps(base: KnowledgeBase, good: KnowledgeGood, tribe: number): boolean {
   const raw = rawCost(base, good.typeId, tribe);
   if (raw.has(good.typeId)) return false;
-  const bill = commonRecipe(recipesOf(base, good.typeId))?.inputs;
+  const bill = treeRecipe(base, good.typeId, tribe)?.inputs;
   if (bill === undefined || good.vehicleHouse !== null) return raw.size > 0;
   return bill.length !== raw.size || bill.some((input) => raw.get(input.goodType) !== input.amount);
 }
