@@ -387,6 +387,11 @@ export const enContent = {
       summary:
         'A red scout walks past blue builders, who keep building and leave him be, into a computer village with no soldier. Two villagers take up bows as hunters and shoot at him until he runs, then go back to their work.',
     },
+    'scout-before-sheep': {
+      title: 'Scout before sheep',
+      summary:
+        'A red soldier picking its own target goes for the invulnerable blue scout beyond the palisade, not the blue sheep grazing nearer. It breaks the wall on its way and strikes the shielded scout, whose hitpoints stay whole while the sheep are left alone.',
+    },
     'see-through': {
       title: 'Behind the houses',
       summary:

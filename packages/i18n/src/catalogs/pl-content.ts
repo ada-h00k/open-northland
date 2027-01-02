@@ -386,6 +386,11 @@ export const plContent = {
       summary:
         'Czerwony zwiadowca mija niebieskich budowniczych, którzy budują dalej i zostawiają go w spokoju, i wchodzi do wioski komputera bez żołnierzy. Dwóch mieszkańców chwyta za łuki jako myśliwi i strzela do niego, aż ucieknie, a potem wraca do pracy.',
     },
+    'scout-before-sheep': {
+      title: 'Zwiadowca przed owcami',
+      summary:
+        'Czerwony żołnierz, sam wybierając cel, rusza na nietykalnego niebieskiego zwiadowcę za palisadą, a nie na bliżej pasące się niebieskie owce. Po drodze rozbija mur i uderza w chronionego zwiadowcę, którego punkty życia pozostają nietknięte, a owce zostają w spokoju.',
+    },
     'see-through': {
       title: 'Za domami',
       summary:

@@ -388,6 +388,11 @@ export const deContent = {
       summary:
         'Ein roter Späher geht an blauen Baumeistern vorbei, die weiterbauen und ihn in Ruhe lassen, in ein Computerdorf ohne Soldaten. Zwei Dorfbewohner greifen als Jäger zum Bogen und schießen auf ihn, bis er flieht, dann kehren sie an ihre Arbeit zurück.',
     },
+    'scout-before-sheep': {
+      title: 'Späher vor Schafen',
+      summary:
+        'Ein roter Soldat, der sein Ziel selbst wählt, geht auf den unverwundbaren blauen Späher hinter der Palisade los, nicht auf die näher weidenden blauen Schafe. Auf dem Weg durchbricht er die Mauer und schlägt auf den geschützten Späher ein, dessen Trefferpunkte unversehrt bleiben, während die Schafe unangetastet bleiben.',
+    },
     'see-through': {
       title: 'Hinter den Häusern',
       summary:

@@ -180,6 +180,10 @@ run they go back to their trade.
 `?scene=cow-raid` runs a red scout at a blue farm's cattle and back. The cows in his reach run, each
 its own way, the sheep beyond it keep grazing, and once he is gone the cows walk back to the farm.
 
+`?scene=scout-before-sheep` leaves a red soldier to pick its own target: a blue sheep herd grazes nearer
+than an invulnerable blue scout behind a palisade. The soldier goes for the scout, breaks the wall on
+its way and strikes the shielded scout, while the sheep stay untouched.
+
 `?scene=farm-larder` stands three homes beside a headquarters full of food and a cattle farm further
 east with a full meat shelf. Watch the women walk past the headquarters and carry meat home from the
 farm, while the stock farmer keeps slaughtering cattle and the farm's leather grows.

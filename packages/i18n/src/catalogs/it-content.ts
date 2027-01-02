@@ -391,6 +391,11 @@ export const itContent = {
       summary:
         "Un esploratore rosso passa accanto a costruttori blu, che continuano a costruire e lo lasciano stare, ed entra in un villaggio del computer senza soldati. Due abitanti prendono l'arco come cacciatori e gli tirano finché non fugge, poi tornano al lavoro.",
     },
+    'scout-before-sheep': {
+      title: 'Esploratore prima delle pecore',
+      summary:
+        "Un soldato rosso che sceglie da solo il bersaglio punta all'esploratore blu invulnerabile oltre la palizzata, non alle pecore blu che pascolano più vicino. Rompe il muro lungo la strada e colpisce l'esploratore protetto, i cui punti ferita restano intatti, mentre le pecore restano illese.",
+    },
     'see-through': {
       title: 'Dietro le case',
       summary:
