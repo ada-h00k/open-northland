@@ -137,6 +137,19 @@ describe('unit body collision - grind reroutes', () => {
     expect(s.world.has(runner, MoveGoal)).toBe(false);
   });
 
+  it('a walker the crowd still holds short of the free node it settles on walks nowhere else', () => {
+    const s = sim();
+    const runner = settlerAt(s, 4, 6, SOLDIER, P0);
+    orderTo(s, runner, 16, 6);
+    while (s.world.get(runner, Position).x === positionOfNode(4, 6).x) s.step();
+    wedge(s, runner, GIVE_UP_TICKS);
+    expect(s.world.get(runner, MoveGoal).cell).toBe(s.terrain?.nodeAt(4, 6));
+
+    wedge(s, runner, GIVE_UP_TICKS);
+
+    expect(s.world.has(runner, MoveGoal)).toBe(false);
+  });
+
   it('a walker that gives its walk up in a doorway rests beside it', () => {
     const s = new Simulation({ seed: 1, content: placementContent(), map: grassMap(12, 6) });
     const house = { x: 5, y: 6 };

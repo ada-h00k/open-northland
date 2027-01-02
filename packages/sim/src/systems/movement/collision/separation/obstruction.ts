@@ -149,7 +149,7 @@ function isTurning(world: World, entity: Entity): boolean {
 
 /** Let a walker that gave its walk up rest on the centre of the node it stands on when that is free, else on
  *  the free node nearest it, so it rests neither between two nodes nor on another body's. It is not sent
- *  again to `given`, the node it gave up on. */
+ *  again to `given`, the node it gave up on: held short of its free node, it stays as it stands. */
 function restNearby(
   world: World,
   ctx: SystemContext,
@@ -168,8 +168,8 @@ function restNearby(
     !walls.has(here) &&
     !doorways.has(here) &&
     !standsAnother(world, ctx, terrain, entity, hx, hy);
-  if (free && here !== given) {
-    if (!onNodeCentre(world, entity)) world.add(entity, MoveGoal, { cell: here });
+  if (free) {
+    if (here !== given && !onNodeCentre(world, entity)) world.add(entity, MoveGoal, { cell: here });
     return;
   }
   const occupied = new ColliderWalkBlocks(walls, unitWalkBlocks(world, ctx.content, terrain), EVERY_PLAYER);
