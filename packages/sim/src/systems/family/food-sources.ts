@@ -11,9 +11,9 @@ import { LENDING_STORE_INPUTS, SidedCandidates, sidesMatch } from './candidate-s
 import { isHome } from './households.js';
 
 /**
- * Meat on an animal farm's shelf, the food women fetch for their larders before any other (owner ruling):
- * a full shelf keeps the breeder carrying meat out instead of slaughtering, so the women clear it. Meat
- * anywhere else is ordinary food.
+ * Meat on an animal farm's shelf, the food women fetch for their larders before any other (our rule): a full
+ * shelf keeps the breeder carrying meat out instead of slaughtering, so the women clear it. Meat anywhere
+ * else is ordinary food.
  */
 const MEAT_GOOD_ID = 'meat';
 

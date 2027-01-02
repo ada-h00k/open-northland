@@ -39,12 +39,10 @@ export function barefootDrainTenths(roughness: number, laden: boolean): number {
 }
 
 /**
- * Add a departing leg of `legTicks` to the toll of `e`: the walk's own drain at the match's needs rate and
- * under the relief running, as the drain of time, and the `barefootTenths` of a leg without boots
- * ({@link barefootDrainTenths}, 0 with them) past both, the shoes' other promise in the manual ("uses up less
- * energy"). Spared are women, who wear none and lose as much walking as standing (our rule), and beyond the
- * original's age and script gates heroes, tribes without trades and a walker whose carried good holds his
- * hunger. Riders and passengers walk no leg.
+ * Add a departing leg of `legTicks` to the toll of `e`: the walk's own drain at the needs rate and under the
+ * relief running, and the `barefootTenths` of a leg without boots ({@link barefootDrainTenths}) past both
+ * (the manual on shoes: "uses up less energy"). Spared are women (our rule), and beyond the original's age
+ * and script gates heroes, tribes without trades and a walker whose carried good holds his hunger.
  */
 export function walkLeg(
   world: World,

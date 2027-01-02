@@ -20,10 +20,10 @@ import {
 } from './home-quality.js';
 import { builtHomeType, familiesOf, homeTypeOf, isMinor } from './households.js';
 
-// Owner's design, replacing the original's furniture rest bonus: a piece of furniture houses one family
-// above a home's base `homeSize`, up to its `furnishedFamilies`. The families that moved in last are the
-// extra ones; each wears its own piece, and the home's stored furniture replaces a piece that wears out.
-// A family whose piece is gone with no spare, or whose owner forbids furniture, moves out.
+// Our rule, in place of the original's furniture rest bonus: a piece of furniture houses one family above a
+// home's base `homeSize`, up to its `furnishedFamilies`. The families that moved in last are the extra ones;
+// each wears its own piece, and the home's stored furniture replaces a piece that wears out. A family whose
+// piece is gone with no spare, or whose owner forbids furniture, moves out.
 
 /** The household activity that wears a family's furniture. */
 export type LodgingWearSource = keyof LodgingWear;

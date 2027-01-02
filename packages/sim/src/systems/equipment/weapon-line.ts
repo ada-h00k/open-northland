@@ -57,8 +57,8 @@ const NO_LINE: DefaultWeaponLine = { order: [], off: [] };
 /**
  * The default weapon line of `goodType`: the weapon goods of the fighters it works for ({@link lineArmsOf}),
  * class by class and the strongest first; empty for a good without a line. A thrown good lists them all with
- * those that shoot off, so a bowman takes one only once his player says so. Our rule. The line is shared: read
- * it, never edit it.
+ * those that shoot off, so a bowman takes one only once his player says so. Our rule. The line is shared:
+ * read it, never edit it.
  */
 export function defaultWeaponLine(content: ContentSet, goodType: number): DefaultWeaponLine {
   let byGood = lines.get(content);

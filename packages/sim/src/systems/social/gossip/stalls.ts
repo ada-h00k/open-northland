@@ -113,10 +113,10 @@ function roundStop(step: number, count: number): number {
 }
 
 /**
- * The spot by his house's stalls `merchant` strolls to now. The merchants share the front out among them, each
- * going to and fro on his own stretch of it, so talk goes on all along the stalls. A spot another settler of
- * `standing` holds is passed over, and with his whole stretch taken he goes to any free one; undefined when there
- * is none. A pure read of the tick: the stroll keeps no state. Owner's design.
+ * The spot by his house's stalls `merchant` strolls to now: each goes to and fro on his own stretch of the
+ * front, so talk goes on all along it (our rule). A spot another settler of `standing` holds is passed over,
+ * and with his whole stretch taken he goes to any free one; undefined when there is none. A pure read of the
+ * tick: the stroll keeps no state.
  */
 export function stallSpot(
   world: World,
@@ -158,11 +158,10 @@ function isNear(at: HalfCellNode, spot: HalfCellNode): boolean {
 }
 
 /**
- * Walk a `visit` on. The merchant goes to the spot his stroll had for him as the customer was called, or back to
- * it from an errand, and waits there; the customer heads for the front of his stall when he stands behind one, or
- * else for a node beside him. The spot stays the same for the whole visit, so neither ever walks after the other.
- * `inPlace` once they face each other across the stall, `met` once both are close elsewhere, and it is the customer
- * who then walks up to him; `lost` when no way leads there.
+ * Walk a `visit` on. The merchant waits at the spot his stroll had for him as the customer was called, and
+ * the customer heads for the front of his stall, or else a node beside him. The spot stays the same for the
+ * whole visit, so neither ever walks after the other. `inPlace` once they face each other across the stall,
+ * `met` once both are close elsewhere, `lost` when no way leads there.
  */
 export function walkVisit(
   world: World,

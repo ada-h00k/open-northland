@@ -11,12 +11,10 @@ import { wearCarried } from './wear.js';
 
 const PERCENT = 100;
 
-// Carried draughts (mead, potions, carried food, the food and stamina amulets), loose or in a bundle: one
-// use applies what its good names, a restore or a drain relief, and spends one rated use, or nothing for an
-// amulet. A draught acts on the spot, with no clip and no walk (original behavior), except one whose good
-// `stopsToDrink`: its bearer stops and plays the eat clip (`lifecycle/needs/draughts.ts`). A company
-// draught (beer) restores nothing: its sip holds the company bar where it stands for a while. Spices are
-// used with a meal, a pinch adding to what it restores.
+// Carried draughts, loose or in a bundle: one use applies what its good names and spends one rated use, or
+// nothing for an amulet. A draught acts on the spot, with no clip and no walk (original behavior), except one
+// whose good `stopsToDrink` (`lifecycle/needs/draughts.ts`). A company draught (beer) restores nothing: its
+// sip holds the company bar where it stands for a while. Spices are used with a meal.
 
 /** What a draught is taken for: a bar it restores on the spot, keyed like the content's `restorePct`; the
  *  drain relief its bearer stops for (`needDrainRelief`); the meal it is, eaten on a stop

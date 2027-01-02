@@ -91,10 +91,9 @@ export function stanceMode(world: World, content: ContentSet, e: Entity): Milita
 }
 
 /**
- * Whether a unit under `mode` keeps an anchor in its {@link Stance}: the DEFEND or IGNORE leash anchor, the
- * place a fighter holds its fire at, or the one an ATTACK fighter walks back to once nothing is left to
- * fight. Original behavior: one point, the soldier's work centre, serves all three, and a move order or an
- * attack order moves it.
+ * Whether a unit under `mode` keeps an anchor in its {@link Stance}: the leash of DEFEND or IGNORE, the place
+ * a fighter holds its fire at, or the one an ATTACK fighter walks back to. Original behavior: one point, the
+ * soldier's work centre, serves all three, and a move or attack order moves it.
  */
 export function keepsAnchor(
   content: ContentSet,

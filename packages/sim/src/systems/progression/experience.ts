@@ -75,8 +75,10 @@ const STANDARD_CARRIED_UNITS = 2;
 /** The ticks behind an ordinary ware, which a swing at a vehicle is measured against. Our rule. */
 export const STANDARD_WORK_TICKS = STANDARD_CRAFT_TICKS + STANDARD_CARRIED_UNITS * CARRIED_UNIT_WORK_TICKS;
 
-/** What a workshop batch teaches, in tenths of a work: a whole one for the piece, more for each input unit past
- *  the first, and little for one a well or a hive fills by itself. Owner's ruling. */
+/**
+ * What a workshop batch teaches, in tenths of a work: a whole one for the piece, more for each input unit
+ * past the first, and little for one a well or a hive fills by itself. Our rule.
+ */
 export const PIECE_LESSON_TENTHS = 10;
 export const FURTHER_INPUT_LESSON_TENTHS = 5;
 export const SELF_FILLED_INPUT_LESSON_TENTHS = 2;
@@ -131,9 +133,11 @@ export function grantWorkExperience(
   if (track !== undefined) accrueWork(world, ctx, settler, track, units, share, raiseHelps);
 }
 
-/** One work's `units` repeats on its `track` and their `share` of skill, both at the percent a carried raise
- *  gives (the parchment's {@link carriedExperienceRaise}). The school's practice adds to the skill alone: an
- *  unlock counts the goods made. Owner's ruling. */
+/**
+ * One work's `units` repeats on its `track` and their `share` of skill, both at the percent a carried raise
+ * gives (the parchment's {@link carriedExperienceRaise}). The school's practice adds to the skill alone: an
+ * unlock counts the goods made. Our rule.
+ */
 function accrueWork(
   world: World,
   ctx: SystemContext,
@@ -361,8 +365,10 @@ export function grantCarryExperience(world: World, ctx: SystemContext, settler: 
 /** What a deal struck at a market teaches its trader. */
 const DEAL_SHARE: WorkShare = { numerator: 1, denominator: 2 };
 
-/** Teach `merchant` by a deal he struck at a market. A trader on a route learns from the way instead
- *  (`walk-learning.ts`), whatever he trades at its ends. Owner's ruling. */
+/**
+ * Teach `merchant` by a deal he struck at a market. A trader on a route learns from the way instead
+ * (`walk-learning.ts`), whatever he trades at its ends. Our rule.
+ */
 export function grantDealExperience(world: World, ctx: SystemContext, merchant: Entity): void {
   if (isTraderJob(ctx.content, world.tryGet(merchant, Settler)?.jobType ?? null))
     grantPartialWork(world, ctx, merchant, DEAL_SHARE);

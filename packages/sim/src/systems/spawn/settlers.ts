@@ -131,9 +131,8 @@ function heroArmorClass(content: ContentSet, hero: number): number | undefined {
 
 /**
  * What a spawned `hero` wears, undefined for one with nothing. His weapon, armor and shoes are part of the
- * authored class, not player-controlled inventory: the weapon of the same (tribe, job) record combat uses
- * and the good of his fixed armor, so map placement, mission `sethuman` and admin spawning all produce the
- * same loadout. The bag is the one part a spawn may fill, with the goods a hero may carry.
+ * authored class: the weapon of the same (tribe, job) record combat uses and the good of his fixed armor, so
+ * every way of spawning him gives the same loadout. Only the bag may be filled by a spawn.
  */
 function heroEquipment(content: ContentSet, spec: SettlerSpec, hero: number): SettlerEquipment | undefined {
   const index = contentIndex(content);

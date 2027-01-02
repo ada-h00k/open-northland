@@ -6,11 +6,9 @@ import { startMending } from '../equipment/index.js';
 const PERCENT = 100;
 
 /**
- * Take `damage` off `e`'s hitpoints. A survivor wounded deep enough starts the healing he carries
- * ({@link startMending}); nothing he carries softens the blow itself. Our rule, departing from the original's
- * sip that saves from death. Divine Care saves from a `combat` wound alone: hunger and a map's script still
- * kill. Hitpoints a temple raised above the max stay until the damage takes them.
- * Returns whether Divine Care saved him.
+ * Take `damage` off `e`'s hitpoints. A survivor wounded deep enough starts the healing he carries ({@link
+ * startMending}); nothing he carries softens the blow (our rule; the original's sip saves from death). Divine
+ * Care saves from a `combat` wound alone: hunger and a map's script still kill. Returns whether it saved him.
  */
 export function takeHitpoints(
   world: World,

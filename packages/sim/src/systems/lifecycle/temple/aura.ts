@@ -26,10 +26,10 @@ export const TEMPLE_AURA_PIETY_UNITS = 250;
 export const TEMPLE_AURA_HITPOINTS = 50;
 
 /**
- * Keep every finished temple's fire and rites, and once per game second let the whole temples of map-scripted
- * seats bless their owner's people and its allies' within {@link TEMPLE_AURA_RANGE}. Original behavior its
- * campaigns are balanced for, though the original also blesses children, and a person once for every temple in
- * reach. Other seats' temples bless through their priests (`blessing.ts`, our rule).
+ * Keeps every temple's fire and rites, and once a second lets the temples of map-scripted seats bless their
+ * side within {@link TEMPLE_AURA_RANGE}. Original behavior its campaigns are balanced for, though the
+ * original also blesses children, and a person once for every temple in reach. Other seats bless through
+ * their priests (`blessing.ts`, our rule).
  */
 export const templeAuraSystem: System = (world, ctx) => {
   // Caught up every tick, so a busy tick's building writes never pile past the feed's limit.

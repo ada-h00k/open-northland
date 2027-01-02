@@ -47,10 +47,10 @@ export const RITE_BURN_TICKS = 15 * TICKS_PER_SECOND;
 const RITE_COST_STEP = 10;
 
 /**
- * The grace a rite of `graceAtTen` costs a seat of `people`, never more than the pool's `max`. The cost grows
- * with the steps of {@link RITE_PEOPLE_STEP} people by the power of three quarters: a larger seat pays more,
- * but less than its size would ask (our rule; the power is authored). Found in whole numbers, as the least
- * multiple of {@link RITE_COST_STEP} with `cost^4 >= graceAtTen^4 * steps^3`.
+ * The grace a rite of `graceAtTen` costs a seat of `people`, never more than the pool's `max`: it grows with
+ * the steps of {@link RITE_PEOPLE_STEP} people by the power of three quarters, so a larger seat pays more,
+ * but less than its size would ask (our rule, authored). The least multiple of {@link RITE_COST_STEP} with
+ * `cost^4 >= graceAtTen^4 * steps^3`, found in whole numbers.
  */
 export function riteCost(graceAtTen: number, max: number, people: number): number {
   const steps = Math.max(1, Math.ceil(people / RITE_PEOPLE_STEP));

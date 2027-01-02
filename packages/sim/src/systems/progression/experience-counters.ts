@@ -54,11 +54,11 @@ export const EXPERIENCE_MASTERY_XP = EXPERIENCE_MASTERY_WORKS * EXPERIENCE_XP_PE
 export const MAX_EXPERIENCE_REPEATS = 10_000;
 
 /**
- * The fight-experience buckets, which back no `HumanJobExperienceType` record. Our rule, a departure from
- * the original's per-weapon-class buckets: every person keeps one personal fight counter that every
- * weapon but the catapult trains and reads, so a change of weapon keeps it; a map's fight experience
- * lowers to it. The catapult keeps its own bucket (`logicdefines.inc`
- * `JOB_EXPERIENCE_TYPE_FIGHT_CATAPULT`), read raw as the commander's aim.
+ * The fight-experience buckets, which back no `HumanJobExperienceType` record. Our rule in place of the
+ * original's per-weapon-class buckets: every person keeps one fight counter that every weapon but the
+ * catapult trains and reads, so a change of weapon keeps it; a map's fight experience lowers to it. The
+ * catapult keeps its own (`logicdefines.inc` `JOB_EXPERIENCE_TYPE_FIGHT_CATAPULT`), read raw as the
+ * commander's aim.
  */
 export const FIGHT_EXPERIENCE_TYPE = {
   PERSONAL: PERSONAL_FIGHT_TRACK,

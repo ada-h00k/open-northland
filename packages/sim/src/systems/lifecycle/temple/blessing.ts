@@ -398,11 +398,10 @@ function* peopleWithin(world: World, here: HalfCellNode, range: number): Generat
 }
 
 /**
- * One share of the blessing `priest` kneels at: everyone of his player and its allies within
- * {@link blessingRadiusOf} him, civilians too, heals a little past the max and gains some religion, the
- * starving the religion alone. His oil pays for the hitpoints: a share that costs more than he holds is given
- * whole, and the next unit makes it up. Two priests in reach of a man heal him twice. The first share of a
- * clip `shows`.
+ * One share of the blessing `priest` kneels at: everyone of his side within {@link blessingRadiusOf} him
+ * heals a little past the max and gains some religion, the starving the religion alone. His oil pays for the
+ * hitpoints: a share that costs more than he holds is given whole, and the next unit makes it up. Two priests
+ * in reach of a man heal him twice. The first share of a clip `shows`.
  */
 export function shareBlessing(world: World, ctx: SystemContext, priest: Entity, shows: boolean): void {
   const player = ownerOf(world, priest);

@@ -40,9 +40,11 @@ function buildsHouses(content: ContentSet, tribe: number): boolean {
   return houses === undefined || houses.length > 0;
 }
 
-/** The tribe of an ordinary settler of a folk that builds houses, or null for anyone else.
- *  A hero never counts for his nation: an owner ruling, since maps often hand a player a foreign hero;
- *  the original's own rule for heroes is unconfirmed. */
+/**
+ * The tribe of an ordinary settler of a folk that builds houses, or null for anyone else. A hero never counts
+ * for his nation, since maps often hand a player a foreign hero; the original's own rule for heroes is
+ * unconfirmed.
+ */
 function ordinaryTribe(world: World, content: ContentSet, e: Entity): number | null {
   if (!world.has(e, Person)) return null;
   const settler = world.tryGet(e, Settler);

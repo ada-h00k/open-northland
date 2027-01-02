@@ -126,7 +126,7 @@ export function lodgingPieces(world: World, home: Entity): readonly number[] {
 /**
  * How many families `home`, a home of `type`, takes now: its `homeSize`, plus one per piece of furniture in
  * use or whole in store, up to its `furnishedFamilies`, while it is finished and its owner allows furniture.
- * Owner's design: furniture houses extra families instead of improving rest.
+ * Our rule: furniture houses extra families instead of improving rest.
  */
 export function homeFamilyCapacity(
   world: World,

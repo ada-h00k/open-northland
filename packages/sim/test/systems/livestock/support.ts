@@ -63,8 +63,10 @@ export const HERD_CAPACITY = 20;
 export const WOOL_CAPACITY = 3;
 export const MEAT_CAPACITY = 3;
 
-/** The breeder's species actions, breeding and slaughter (`jobtypes.ini` breeder `allowatomic`), and the clips they play.
- *  The slay clip's name carries the species slug, which is the only link content gives the two. */
+/**
+ * The breeder's species actions, breeding and slaughter (`jobtypes.ini` breeder `allowatomic`), and the clips
+ * they play. The slay clip's name carries the species slug, which is the only link content gives the two.
+ */
 export const BREED_ATOMIC = 85;
 export const DEER_BREED_ATOMIC = 86;
 export const SLAY_ATOMIC = 87;

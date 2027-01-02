@@ -9,10 +9,9 @@ export interface CourseReach {
 }
 
 /**
- * What a course in the trade `job`, or in its good `good`, teaches: the trade, the good with every other good of
- * the trade that asks no more works, and the trades and goods on the way to the trade, whose works its own
- * `needforjob` rows ask for. Another trade that asks the same works is not on the way. Owner's rule, not the
- * original's, which teaches the named trade or good alone.
+ * What a course in the trade `job`, or in its good `good`, teaches: the trade, the good with every other good
+ * of the trade that asks no more works, and the trades and goods on the way to the trade, whose works its own
+ * `needforjob` rows ask for. Our rule; the original teaches the named trade or good alone.
  */
 export function courseReach(
   content: ContentSet,

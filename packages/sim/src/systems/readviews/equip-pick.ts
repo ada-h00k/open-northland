@@ -60,7 +60,7 @@ export function mayChangeEquipment(world: World, entity: Entity): boolean {
   return !isHero(world, entity);
 }
 
-/** Owner's rule: a hero fills and empties its misc bag; its arms, armor and shoes stay fixed by its class. */
+/** Our rule: a hero fills and empties its misc bag; its arms, armor and shoes stay fixed by its class. */
 export function heroMayChangeSlot(group: EquipCategory): boolean {
   return group === 'misc';
 }

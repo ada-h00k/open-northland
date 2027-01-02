@@ -57,18 +57,14 @@ export class ExternalFoodIndex {
   }
 
   /**
-   * The external food source a seeker at `from` hauls from: the nearest animal farm holding an unclaimed unit
-   * of meat, else the nearest source holding an unclaimed unit of any food, either one a food `home`'s larder
-   * has room for; null when none exists anywhere. A food whose slot is full is skipped, since the delivery
-   * would be refused and the unit carried straight back. `gate` is the seeker's signpost confinement (null
-   * when unlimited), `avoid` her failed-goal veto, probed at the source's interaction cell, the node
-   * `fetchFrom` walks to. `owner` is her player: she hauls only out of her own side's stores, and never off a
-   * pile under an enemy tower. The shared candidate list is owner-blind, so her side is checked per seeker.
-   * Nearest is by the Manhattan distance of the source's own node, or under a walk `rank`, measured from
-   * `from`, by the steps to the cell she lifts at.
+   * The external food source a seeker at `from` hauls from, or null: the nearest animal farm with an
+   * unclaimed unit of meat, else the nearest source of any food `home`'s larder has room for. `gate` is the
+   * seeker's signpost confinement (null when unlimited), `avoid` her failed-goal veto, `owner` her player:
+   * only her own side's stores, never a pile under an enemy tower. Nearest is the Manhattan distance of the
+   * source's own node, or under a walk `rank` the steps to the cell she lifts at.
    *
-   * Departure (owner ruling): the original takes the nearest source of any food. A farm's meat goes first,
-   * the reason at `MEAT_GOOD_ID`.
+   * Our rule: a farm's meat goes first, the reason at `MEAT_GOOD_ID`; the original takes the nearest source
+   * of any food.
    */
   nearest(
     from: { hx: number; hy: number },

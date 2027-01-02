@@ -33,8 +33,7 @@ export const LIVESTOCK_CAPTURE_RANGE = 2;
 /**
  * Whether a scout of `tribe` serving `player` may claim `animal`: a `catchable` creature of a species its
  * nation keeps ({@link tribeKeepsAnimal}) that is wild, or held by a player this one counts an enemy
- * (`DIPLOMACY_STATE_ENEMY`, the state the original's per-point claim tests) and no lobby peace binds it to.
- * Its own stock is never a candidate.
+ * (`DIPLOMACY_STATE_ENEMY`, as the original tests) and no lobby peace binds it to.
  */
 export function claimableBy(
   world: World,

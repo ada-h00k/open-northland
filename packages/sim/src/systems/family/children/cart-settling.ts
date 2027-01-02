@@ -10,11 +10,10 @@ import { parkHaulingCart } from '../../vehicles/hauling-cart.js';
 import { isUnclaimed, nodeUnder } from './duty.js';
 
 /**
- * What a husband called home does with his hauling cart (owner's rule). On the road he turns for home at
- * once: with the cart when the home lies nearer to where he was driving than he does, else on foot, the
- * cart parked where he left it, his own and loaded until he is back. A lift, or a load he stands with, he
- * works on first (the planner's load-first rung), which unloads him at the door he has reached. True while
- * he does either, or is on his way with it.
+ * What a husband called home does with his hauling cart (our rule): he turns for home with it when the home
+ * lies nearer to where he was driving than he does, else on foot, the cart parked, his own and loaded until
+ * he is back. A lift, or a load he stands with, he works on first. True while he does either, or is on his
+ * way with it.
  */
 export function settlesCartFirst(
   world: World,

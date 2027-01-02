@@ -41,10 +41,10 @@ export interface RaiseTaker {
 }
 
 /**
- * Whether a raise still helps `taker` in his trade once it can teach him no more, as a tool would (`raisedToolPct`):
- * a carrier's and a trader's work gains nothing from one, nor does a hunter's who plucks his kills where they fall
- * instead of dressing them in a hunters' house, nor a gatherer's who is held to goods he picks up whole. A priest is
- * passed over as with tools, though the pyramid's batches would gain a little.
+ * Whether a raise still helps `taker` in his trade as a tool would once it can teach him no more
+ * (`raisedToolPct`). Not a carrier, a trader, a hunter who plucks his kills where they fall, nor a gatherer
+ * held to goods he picks up whole. A priest is passed over as with tools, though the pyramid's batches would
+ * gain a little.
  */
 function raiseServesAsTool(content: ContentSet, taker: RaiseTaker): boolean {
   const { jobType, workplaceType } = taker;
@@ -75,10 +75,9 @@ function picksUpAll(content: ContentSet, { tribe, jobType, counters }: RaiseTake
 
 /**
  * Whether `taker` has less experience than `limitPct`, so the assistant still hands him a good that raises
- * it. A fighter is read by his fight experience, a worker by his trade's percent as his panel shows it: the
- * best of its tracks, less those of goods he is set not to gather. The top limit stops only those a raise gives
- * nothing any more: they read the most they can, and it does not help their trade as a tool. A man without a trade
- * has no limit, as his next trade is not known. Our rule.
+ * it: a fighter by his fight experience, a worker by his trade's percent as his panel shows it. The top limit
+ * stops only those a raise gives nothing any more, as a tool either. A man without a trade has no limit, as
+ * his next trade is not known. Our rule.
  */
 export function underExperienceLimit(content: ContentSet, taker: RaiseTaker, limitPct: number): boolean {
   const { jobType, progress } = taker;

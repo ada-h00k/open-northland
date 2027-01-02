@@ -148,8 +148,7 @@ function rulesGeneration(world: World): number {
 /**
  * The growing settlers a pass must read: those whose Age, Person, owner or behaviour mask changed since the
  * last pass, and those reaching a stage line this tick; everyone after a change that may move the lines
- * ({@link rulesGeneration}). Between those a settler's age class holds and its stored Age needs no write, so the
- * pass would change nothing for it.
+ * ({@link rulesGeneration}). For anyone else the pass would change nothing.
  */
 class GrowthSchedule {
   private readonly feed: ChangeFeed;

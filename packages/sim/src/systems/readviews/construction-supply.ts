@@ -21,12 +21,14 @@ export interface ConstructionShortfall {
   readonly delivered: number;
   /** Units some settler is bringing it. */
   readonly inbound: number;
-  /** Whether a whole unit lies where a builder could carry it to the site: on a store the site's owner owns or
-   *  on a neutral pile a builder can stand at (a miner's ore at its flag), within the site's signpost
-   *  reach, or anywhere while nothing confines builders. Anything beyond the signposts, a felled trunk in
-   *  a far wood say, counts as nothing: a builder minds its own network alone, and such a shortfall is the
-   *  player's to fix (owner ruling). Past {@link MAX_DIAGNOSTIC_STORES} own stores the good counts as
-   *  held; every neutral pile is tested. */
+  /**
+   * Whether a whole unit lies where a builder could carry it to the site: on a store the site's owner owns or
+   * on a neutral pile a builder can stand at (a miner's ore at its flag), within the site's signpost reach,
+   * or anywhere while nothing confines builders. Anything beyond the signposts, a felled trunk in a far wood
+   * say, counts as nothing: a builder minds its own network alone, and such a shortfall is the player's to
+   * fix (our rule). Past {@link MAX_DIAGNOSTIC_STORES} own stores the good counts as held; every neutral pile
+   * is tested.
+   */
   readonly held: boolean;
 }
 

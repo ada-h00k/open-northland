@@ -46,8 +46,10 @@ import { leaveStalls, merchantTalkHolds, walkVisit } from './stalls.js';
  *  freed settlers' work rungs reclaim them. Authored value, ~3 s at the 12 Hz tick. */
 export const CHAT_COOLDOWN_TICKS = 40;
 
-/** The most ticks a market merchant holds somebody in talk: the clip is cut there. Owner's ruling: people leave
- *  their work for it, so the talk is short. Authored value, past the first pulse of a man's talk clip. */
+/**
+ * The most ticks a market merchant holds somebody in talk: the clip is cut there. Authored: people leave
+ * their work for it, so the talk is short, just past the first pulse of a man's talk clip.
+ */
 export const DEAL_TALK_TICKS = 5 * TICKS_PER_SECOND;
 
 /** Remove a chat from both halves, interrupting any talk/listen atomic in flight (the clips are

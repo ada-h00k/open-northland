@@ -16,9 +16,9 @@ import { hasNoTrade, homeTaxOf, isFighterJob, isFinishedHouse, personJobOf } fro
 import { accessibleStockAmounts, recordUnstaffedOutput, setAccessibleStockAmount } from '../stores/index.js';
 import { residentsOf } from './households.js';
 
-// The home tax (owner's rule, not the original's). A nation's finished homes gather a good from the families
-// that live and work there, faster the more of them share the home. A home holds one unit, and nothing gathers
-// toward the next one until somebody takes it.
+// The home tax, our rule. A nation's finished homes gather a good from the families that live and work there,
+// faster the more of them share the home. A home holds one unit, and nothing gathers toward the next one
+// until somebody takes it.
 
 const taxedHomes = houseRoster(
   'taxedHomes',

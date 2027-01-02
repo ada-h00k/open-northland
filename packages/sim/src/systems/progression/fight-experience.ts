@@ -35,9 +35,8 @@ export interface FightPointsRate {
 
 /**
  * Our rule: fight points are earned by blow time, not per blow, so a slow weapon earns as fast as a quick
- * one. A landed melee blow earns its striker 3/4 point per second of his own attack clip, a landed shot
- * 1/2 point per second of the shooter's, and every damaging blow on a person earns him 1/2 point per
- * second of the attacker's clip, whoever the attacker is.
+ * one. A landed melee blow earns 3/4 point per second of the striker's attack clip, a landed shot 1/2 point,
+ * and every damaging blow on a person earns him 1/2 point per second of the attacker's clip.
  */
 export const MELEE_BLOW_POINTS_RATE: FightPointsRate = { points: 3, seconds: 4 };
 export const SHOT_POINTS_RATE: FightPointsRate = { points: 1, seconds: 2 };
@@ -73,10 +72,9 @@ function personalFightLimit(against: FightBlowTarget): number {
 }
 
 /**
- * Our rule: a blow or shot that lands on a structure earns its striker a quarter of what the same blow
- * earns on a living target. A quarter of a blow's units is whole only for a clip length that divides out
- * (a multiple of 4 ticks for melee, an even one for a shot), so it is rounded down: at most 3/4 of a unit,
- * 1/64 point, is lost per blow.
+ * Our rule: a blow or shot that lands on a structure earns its striker a quarter of what it earns on a living
+ * target, rounded down where the clip length does not divide out: at most 3/4 of a unit, 1/64 point, is lost
+ * per blow.
  */
 export const STRUCTURE_BLOW_SHARE = { numerator: 1, denominator: 4 } as const;
 
@@ -186,12 +184,11 @@ function earnsFightExperience(world: World, ctx: SystemContext, e: Entity): bool
 }
 
 /**
- * Grant an attacker fight XP for a landed hit, melee or ranged. The catapult bucket gains one raw point
- * per hit under {@link CATAPULT_EXPERIENCE_MAX}; the personal counter gains the blow time of `clipTicks`,
- * the attacker's own attack clip, at the `delivery`'s rate and the `target`'s share
- * ({@link strikerFightUnits}), cut to this blow's `share` of the clip and slowed by what it holds
- * ({@link slowedFightUnits}), under {@link FIGHT_EXPERIENCE_FULL_UNITS}, or off an animal under
- * {@link ANIMAL_FIGHT_POINTS_LIMIT}. A carried raise adds to either.
+ * Grant an attacker fight XP for a landed hit, melee or ranged. The catapult bucket gains one raw point per
+ * hit under {@link CATAPULT_EXPERIENCE_MAX}; the personal counter the blow time of `clipTicks` at the
+ * `delivery`'s rate and the `target`'s share ({@link strikerFightUnits}), cut to this blow's `share`, under
+ * {@link FIGHT_EXPERIENCE_FULL_UNITS}, or off an animal {@link ANIMAL_FIGHT_POINTS_LIMIT}. A carried raise
+ * adds to either.
  */
 export function grantFightExperience(
   world: World,
@@ -254,10 +251,9 @@ export const DEFENCE_EXPERIENCE_FULL_UNITS = DEFENCE_EXPERIENCE_FULL * FIGHT_EXP
 
 /**
  * Grant `defender`, who shot a building's arrow in an alarm, the defence points of its landing on a `target`:
- * its blow time of `clipTicks` at {@link DEFENCE_SHOT_POINTS_RATE}, raised by his nation's fight experience
- * bonus and slowed by what he holds as a fight gain is, under {@link DEFENCE_EXPERIENCE_FULL}. A nation that
- * learns to fight slower makes up for it by drilling, which the sheltering never do, so its cut stays off. It
- * trains no fight experience, so an alarm drills no army. Our rule.
+ * the blow time of `clipTicks` at {@link DEFENCE_SHOT_POINTS_RATE}, under {@link DEFENCE_EXPERIENCE_FULL}. A
+ * nation's fight-learning cut stays off, since it makes up for it by drilling, which the sheltering never do.
+ * It trains no fight experience, so an alarm drills no army. Our rule.
  */
 export function grantDefenceExperience(
   world: World,

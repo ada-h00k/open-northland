@@ -26,7 +26,7 @@ const POST_WALK_TICKS = TICKS_PER_MINUTE;
 /** What a signpost teaches: a whole work of the trade. */
 const POST_LESSON: WorkShare = { numerator: 1, denominator: 1 };
 
-/** Sight nodes a scout of full experience gains. Owner's ruling. */
+/** Sight nodes a scout of full experience gains. Our rule. */
 export const SCOUT_SIGHT_AT_FULL_NODES = 8;
 
 const PERCENT = 100;

@@ -19,9 +19,9 @@ import type { ExternalQualityIndex } from '../quality-search.js';
 
 /**
  * Settlers a child-order pass is driving; their {@link FamilyDuty} fences them off the planner's economy
- * drives, while needs still fire until the couple makes love. Whatever a pass does not re-claim, it
- * strips at its end. Each claim is stamped with its pass number, so the same couples claimed tick after
- * tick rewrite entries in place.
+ * drives, while needs still fire until the couple makes love. Each claim is stamped with its pass number, so
+ * the same couples claimed tick after tick rewrite entries in place, and what a pass does not re-claim it
+ * strips at its end.
  */
 export class DutyClaims {
   private readonly stamps = new Map<Entity, number>();

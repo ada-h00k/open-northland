@@ -146,8 +146,7 @@ interface StopTakes {
 /**
  * The draught `e`, standing at `at` (its own node unless given), would stop for, or null. Our rule: a soldier
  * whose regeneration the player prohibited stops for none in a fight or with an enemy in sight, unless the
- * player ordered the need answered. A caller that will not stop for the draught passes no `front`, and such a
- * soldier is held without asking it.
+ * player ordered the need answered. A caller that will not stop passes no `front`.
  */
 function stoppingDraughtDue(
   world: World,
@@ -222,12 +221,11 @@ export function stopToDrink(
 }
 
 /**
- * The draught walker `e` stops for on the stop of its route it stands on, or null. Only on a stop at least
- * {@link DRINK_STOP_CLEARANCE_LEGS} legs from both ends of the route, never in flight or on the way to
- * cover, and as soon as the draught is due unless it carries a load or pulls its hauling cart, which the
- * eat clip would hide: such a walker stops `late`. Our rule: mead is drunk and carried food eaten on
- * the way, not on arrival; on the way to a cake the food stays in the bag.
- * The caller drops or parks the walk before {@link beginDrink}.
+ * The draught walker `e` stops for at this point of its route, or null: at least
+ * {@link DRINK_STOP_CLEARANCE_LEGS} legs from both ends, never in flight or on the way to cover. One that
+ * carries a load or pulls its cart, which the eat clip would hide, stops `late`. Our rule: mead is drunk and
+ * carried food eaten on the way, not on arrival. The caller drops or parks the walk before
+ * {@link beginDrink}.
  */
 export function drinkDueOnTheWay(
   world: World,
@@ -269,10 +267,9 @@ export function beginDrink(world: World, ctx: SystemContext, e: Entity, draught:
 }
 
 /**
- * Start a sip of the company draught `e` carries, between two tasks and with its hands free, once its
- * company bar has fallen to {@link COMPANY_DRINK_THRESHOLD} and no earlier sip still holds it; false when
- * none is due. A settler whose company bar does not fall, a fighter, never drinks one, and neither does
- * one the player ordered to answer a need. Our rule.
+ * Start a sip of the company draught `e` carries, between two tasks and with its hands free, once its company
+ * bar has fallen to {@link COMPANY_DRINK_THRESHOLD} and no earlier sip still holds it; false when none is
+ * due. Never for a fighter, or one the player ordered to answer a need. Our rule.
  */
 export function stopForCompanyDraught(world: World, ctx: SystemContext, e: Entity): boolean {
   const needs = world.tryGet(e, SettlerNeeds);

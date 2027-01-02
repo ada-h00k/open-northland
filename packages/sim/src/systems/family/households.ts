@@ -37,10 +37,10 @@ function homeKindOf(ctx: ContentContext, buildingType: number): BuildingType | u
 }
 
 /**
- * The farthest a settler's home door may lie, in map points (hex node distance, one per walked step),
- * for it to walk home to eat or sleep: the normal walk range. Original behavior: a home errand is a walk
- * of that range, or along linked signposts beyond it. Owner's rule: no signpost leg, so a settler working
- * across the map serves its needs near its work instead of crossing the map.
+ * The farthest a settler's home door may lie, in map points (hex node distance, one per walked step), for it
+ * to walk home to eat or sleep: the normal walk range. Original behavior: a home errand is a walk of that
+ * range, or along linked signposts beyond it. Our rule: no signpost leg, so a settler working across the map
+ * serves its needs near its work instead of crossing the map.
  */
 export const HOME_ERRAND_RANGE_NODES = WALK_RANGE_NODES;
 

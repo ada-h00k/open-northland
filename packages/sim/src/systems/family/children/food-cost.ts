@@ -10,8 +10,10 @@ export interface ChildFoodTier {
   readonly food: number;
 }
 
-/** What a child costs as the settlement grows, smallest first. The owner's balance: the original takes 2
- *  food units whatever the settlement's size. */
+/**
+ * What a child costs as the settlement grows, smallest first. Authored; the original takes 2 food units
+ * whatever the settlement's size.
+ */
 export const CHILD_FOOD_TIERS: readonly ChildFoodTier[] = [
   { people: 0, food: 1 },
   { people: 40, food: 2 },
@@ -20,8 +22,10 @@ export const CHILD_FOOD_TIERS: readonly ChildFoodTier[] = [
   { people: 800, food: 5 },
 ];
 
-/** The food units one use of the home's crockery takes off a child's cost, the owner's balance. The
- *  smallest settlement's child then costs no food at all. */
+/**
+ * The food units one use of the home's crockery takes off a child's cost (authored). The smallest
+ * settlement's child then costs no food at all.
+ */
 export const CROCKERY_CHILD_FOOD_SAVING = 1;
 
 /** The food units a child costs `player` now, before the home's crockery: by the people the population

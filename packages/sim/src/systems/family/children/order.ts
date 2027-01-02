@@ -186,7 +186,7 @@ function blockerAt(
   const inSession = world.has(woman, MakingLove);
   // A birth under way finishes; the limit refuses only a new one.
   if (!inSession && populationFull(world, ownerOf(world, woman))) return 'populationLimit';
-  // An upgrade must not interrupt the couple's already-paid hearts phase (owner ruling).
+  // An upgrade must not interrupt the couple's already-paid hearts phase.
   if (builtHomeType(world, ctx, home) === undefined && !(inSession && world.has(home, Upgrading)))
     return 'homeUnbuilt';
   if (world.has(husband, AnimalForm)) return 'husbandAway';

@@ -20,10 +20,9 @@ import {
 } from './experience-counters.js';
 
 /**
- * The experience curve. Our rule: a person starts at 0 percent and reaches 100 after
- * {@link EXPERIENCE_MASTERY_WORKS} works. What a work adds falls evenly on the way, the first one
- * {@link FIRST_WORK_WEIGHT} times the last; the original's hyperbola gave 51 percent after 5 works. A track's
- * `experienceFactor` is its learning rate: 100 teaches a whole work, the builder's 7 a fourteenth.
+ * The experience curve: 0 to 100 percent over {@link EXPERIENCE_MASTERY_WORKS} works, the first worth
+ * {@link FIRST_WORK_WEIGHT} times the last. Our rule. A track adds its `experienceFactor` per work, so the
+ * factor is its learning rate.
  */
 
 const PERCENT = 100;
@@ -46,10 +45,9 @@ export function experiencePercent(xp: number, maxPct: number = PERCENT): number 
 }
 
 /**
- * A worker's experience percent for working `goodType`, read off his skill on the track its work accrues
- * into ({@link trackFor}; the general track for a good-less work, `null`, the builder's), up to the most
- * his nation reads for the job. 0 for a gone or jobless worker, a pairing with no track, or a carrier: what he
- * learned carrying pays there alone ({@link tradeExperiencePercent}).
+ * A worker's experience percent for working `goodType`, read off the track its work accrues into ({@link
+ * trackFor}; the general track for a good-less work, `null`), up to the most his nation reads for the job. 0
+ * for a carrier: what he learned carrying pays there alone ({@link tradeExperiencePercent}).
  */
 export function jobExperiencePercent(
   world: World,
@@ -62,10 +60,9 @@ export function jobExperiencePercent(
 }
 
 /**
- * What the experience raise `worker` carries (the parchment) gives him as a tool, in whole percent, once he reads the
- * most his nation does for the work; 0 below that. It adds to his tool's: to a workshop's output, by half to a
- * quick field's, and to the pace of strokes and build swings, so it helps where a tool does.
- * `goodType` picks the track as for {@link jobExperiencePercent}. Our rule.
+ * What the experience raise `worker` carries (the parchment) gives him as a tool, in whole percent, once he
+ * reads the most his nation does for the work; 0 below that. It adds to his tool's: to a workshop's output,
+ * by half to a quick field's, and to the pace of strokes and build swings. Our rule.
  */
 export function raisedToolPct(
   world: World,
