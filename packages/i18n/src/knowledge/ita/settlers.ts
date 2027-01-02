@@ -730,6 +730,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['[[good:greek_fire|Fuoco greco]]', 'spento', 'Arcieri e balestrieri'],
               ['[[good:poison|Veleno]]', 'spento', 'Soldati'],
+              ['[[good:desert_cloak|Mantello del deserto]]', 'spento', 'Soldati'],
               [
                 'Amuleto: viandante, forza, difesa, precisione, vento',
                 'spento',
@@ -933,6 +934,21 @@ export const SETTLERS: ArticleGroup = {
                 'ogni colpo',
               ],
               [
+                '[[good:amulet_fire|Amuleto del fuoco]]',
+                'danni aggiuntivi, e chi è colpito può bruciare per {{fire.smallSeconds}} o {{fire.bigSeconds}} s',
+                'ogni colpo',
+              ],
+              [
+                '[[good:amulet_frost|Amuleto del gelo]]',
+                'rallenta chi è colpito, e altri colpi lo congelano',
+                'ogni colpo',
+              ],
+              [
+                '[[good:amulet_thunder|Amuleto del tuono]]',
+                'danni aggiuntivi e una probabilità di un fulmine che blocca chi è colpito per {{thunder.holdSeconds}} s',
+                'ogni colpo',
+              ],
+              [
                 '[[good:amulet_defense|Amuleto della difesa]]',
                 'danni subiti ×{{amulet.defenseFactor}}',
                 'ogni colpo subito',
@@ -943,7 +959,7 @@ export const SETTLERS: ArticleGroup = {
                 'ogni passo',
               ],
             ],
-            foot: "La zecca non conia più l'Amuleto del nutrimento né l'Amuleto della resistenza: si trovano sulle mappe o si ottengono con il commercio o come tributo.",
+            foot: "La zecca non conia gli Amuleti del fuoco, del gelo e del tuono, e non conia più l'Amuleto del nutrimento né l'Amuleto della resistenza: si trovano sulle mappe o si ottengono con il commercio o come tributo.",
           },
         },
         {

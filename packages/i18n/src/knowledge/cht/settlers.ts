@@ -642,6 +642,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:potion_agility|朦朧藥水]]', '關', '近戰士兵'],
               ['[[good:greek_fire|希臘火]]', '關', '弓箭手和弩手'],
               ['[[good:poison|毒藥]]', '關', '士兵'],
+              ['[[good:desert_cloak|沙漠斗篷]]', '關', '士兵'],
               ['護符：旅者、力量、防禦、精準、疾風', '關', '平民、工人、士兵'],
               ['[[good:beer|啤酒]]', '關', '平民、工人（士兵從不）'],
               ['學校畢業生自動分派到工坊', '關', '[[building:school|學校]]畢業生'],
@@ -815,6 +816,17 @@ export const SETTLERS: ArticleGroup = {
                 '{{amulet.critChancePct}}%機率傷害×{{amulet.critFactor}}',
                 '每次攻擊',
               ],
+              [
+                '[[good:amulet_fire|火焰護符]]',
+                '額外傷害，並可能使被擊中者燃燒{{fire.smallSeconds}}秒或{{fire.bigSeconds}}秒',
+                '每次攻擊',
+              ],
+              ['[[good:amulet_frost|寒霜護符]]', '減慢被擊中者，繼續攻擊會將其凍結', '每次攻擊'],
+              [
+                '[[good:amulet_thunder|雷霆護符]]',
+                '額外傷害，並有機率召來閃電，定住被擊中者{{thunder.holdSeconds}}秒',
+                '每次攻擊',
+              ],
               ['[[good:amulet_defense|防禦護符]]', '受到傷害×{{amulet.defenseFactor}}', '每次受擊'],
               [
                 '[[good:amulet_speed|疾風護符]]',
@@ -822,7 +834,7 @@ export const SETTLERS: ArticleGroup = {
                 '每一步',
               ],
             ],
-            foot: '鑄幣廠已不再製作營養護符和耐力護符：只能在地圖上找到，或通過貿易和貢品獲得。',
+            foot: '鑄幣廠不製作火焰護符、寒霜護符和雷霆護符，也已不再製作營養護符和耐力護符：只能在地圖上找到，或通過貿易和貢品獲得。',
           },
         },
         {

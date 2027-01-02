@@ -704,6 +704,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:potion_agility|Mikstura Rozmycia]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               ['[[good:greek_fire|Ogień Grecki]]', 'wyłączony', 'Łucznicy i Kusznicy'],
               ['[[good:poison|Trucizna]]', 'wyłączony', 'Żołnierze'],
+              ['[[good:desert_cloak|Płaszcz Pustyni]]', 'wyłączony', 'Żołnierze'],
               ['[[good:beer|Piwo]]', 'wyłączony', 'Cywile, Pracownicy (Żołnierze nigdy)'],
               [
                 'Amulet: Wędrowca, Siły, Obrony, Precyzji, Wiatru',
@@ -901,6 +902,21 @@ export const SETTLERS: ArticleGroup = {
                 'każdy cios',
               ],
               [
+                '[[good:amulet_fire|Amulet Ognia]]',
+                'dodatkowe obrażenia, a trafiony może się zapalić na {{fire.smallSeconds}} albo {{fire.bigSeconds}} s',
+                'każdy cios',
+              ],
+              [
+                '[[good:amulet_frost|Amulet Mrozu]]',
+                'spowalnia trafionego, a kolejne ciosy go zamrażają',
+                'każdy cios',
+              ],
+              [
+                '[[good:amulet_thunder|Amulet Gromu]]',
+                'dodatkowe obrażenia i szansa na piorun, który trzyma trafionego przez {{thunder.holdSeconds}} s',
+                'każdy cios',
+              ],
+              [
                 '[[good:amulet_defense|Amulet Obrony]]',
                 'otrzymywane obrażenia ×{{amulet.defenseFactor}}',
                 'każdy otrzymany cios',
@@ -911,7 +927,7 @@ export const SETTLERS: ArticleGroup = {
                 'każdy krok',
               ],
             ],
-            foot: 'Odżywczego Amuletu i Amuletu Wytrzymałości mennica już nie wybija: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
+            foot: 'Amuletów Ognia, Mrozu i Gromu mennica nie wybija, a Odżywczego Amuletu i Amuletu Wytrzymałości już nie wybija: można je znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
           },
         },
         {

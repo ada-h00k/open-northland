@@ -1,5 +1,7 @@
+import { EQUIP_CLASS_BY_SLUG } from '@open-northland/content/catalog/ids/economy/goods';
 import type { Locale } from '@open-northland/i18n';
 import type { Article, ArticleBlock, ArticleGroup } from '@open-northland/i18n/knowledge/article';
+import { GIVE_SWITCH_GOODS } from '@open-northland/world/game/assistant-grant-ids';
 import { describe, expect, it } from 'vitest';
 import { ARTICLE_MODULES, parseInline, tokensOf } from '../../../src/hud/knowledge/articles.js';
 import { FACTS } from '../../../src/hud/knowledge/facts/index.js';
@@ -79,5 +81,40 @@ describe('article languages', () => {
     const links = [...strings.flatMap(linksOf), ...articles.flatMap((article) => article.see ?? [])];
     const articleLinks = links.filter((link) => link.startsWith('article:'));
     expect(articleLinks.filter((link) => !ids.has(link.slice('article:'.length)))).toEqual([]);
+  });
+
+  /** The `goods` an article links nowhere. A row that stands for several names them `inPlainText`. */
+  const unlinked = async (
+    articleId: string,
+    goods: readonly string[],
+    inPlainText: readonly string[] = [],
+  ): Promise<readonly string[]> => {
+    const articles = (await loadGroups(REFERENCE)).flatMap((group) => group.items);
+    const article = articles.find(({ id }) => id === articleId);
+    if (article === undefined) throw new Error(`no article ${articleId}`);
+    const linked = new Set(articleStrings(article).flatMap(linksOf));
+    return goods.filter((good) => !linked.has(`good:${good}`) && !inPlainText.includes(good));
+  };
+
+  it('gives every switch of the Assistant a row', async () => {
+    const goods = Object.values(GIVE_SWITCH_GOODS).flat();
+    expect(
+      await unlinked('assistant', goods, [
+        'tool_wooden',
+        'tool_iron',
+        'potion_heal_big',
+        'potion_heal_small',
+        'amulet_strength',
+        'amulet_defense',
+        'amulet_crithit',
+        'amulet_speed',
+        'amulet_wanderer',
+      ]),
+    ).toEqual([]);
+  });
+
+  it('gives every amulet a row', async () => {
+    const amulets = [...EQUIP_CLASS_BY_SLUG.keys()].filter((slug) => slug.startsWith('amulet_'));
+    expect(await unlinked('draughts', amulets)).toEqual([]);
   });
 });

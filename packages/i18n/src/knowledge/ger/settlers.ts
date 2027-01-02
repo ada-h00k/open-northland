@@ -724,6 +724,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:potion_agility|Trank des Verschwimmens]]', 'aus', 'Soldaten im Nahkampf'],
               ['[[good:greek_fire|Griechisches Feuer]]', 'aus', 'Bogen- und Armbrustschützen'],
               ['[[good:poison|Gift]]', 'aus', 'Soldaten'],
+              ['[[good:desert_cloak|Wüstenumhang]]', 'aus', 'Soldaten'],
               ['[[good:beer|Bier]]', 'aus', 'Zivilisten, Arbeiter (Soldaten nie)'],
               [
                 'Amulett des Wanderers, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
@@ -924,6 +925,21 @@ export const SETTLERS: ArticleGroup = {
                 'jeder Schlag',
               ],
               [
+                '[[good:amulet_fire|Feueramulett]]',
+                'zusätzlicher Schaden, und der Getroffene kann {{fire.smallSeconds}} oder {{fire.bigSeconds}} s lang brennen',
+                'jeder Schlag',
+              ],
+              [
+                '[[good:amulet_frost|Frostamulett]]',
+                'verlangsamt den Getroffenen, weitere Schläge frieren ihn ein',
+                'jeder Schlag',
+              ],
+              [
+                '[[good:amulet_thunder|Donneramulett]]',
+                'zusätzlicher Schaden und eine Chance auf einen Blitz, der den Getroffenen {{thunder.holdSeconds}} s festhält',
+                'jeder Schlag',
+              ],
+              [
                 '[[good:amulet_defense|Verteidigungsamulett]]',
                 'erlittener Schaden ×{{amulet.defenseFactor}}',
                 'jeder erlittene Schlag',
@@ -934,7 +950,7 @@ export const SETTLERS: ArticleGroup = {
                 'jeder Schritt',
               ],
             ],
-            foot: 'Nahrungsamulett und Wachbleibamulett prägt die Münzpräge nicht mehr: Man findet sie auf Karten oder erhält sie im Handel oder als Tribut.',
+            foot: 'Feuer-, Frost- und Donneramulett prägt die Münzpräge nicht, Nahrungsamulett und Wachbleibamulett nicht mehr: Man findet sie auf Karten oder erhält sie im Handel oder als Tribut.',
           },
         },
         {

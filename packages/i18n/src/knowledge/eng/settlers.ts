@@ -713,6 +713,7 @@ export const SETTLERS: ArticleGroup = {
               ['[[good:potion_agility|Blur Potion]]', 'off', 'Soldiers who fight hand to hand'],
               ['[[good:greek_fire|Greek Fire]]', 'off', 'Archers and Crossbowmen'],
               ['[[good:poison|Poison]]', 'off', 'Soldiers'],
+              ['[[good:desert_cloak|Desert Cloak]]', 'off', 'Soldiers'],
               ['[[good:beer|Beer]]', 'off', 'Civilians, Workers (never Soldiers)'],
               [
                 "Amulet: Wanderer's, Strength, Defence, Precision, Wind",
@@ -913,6 +914,21 @@ export const SETTLERS: ArticleGroup = {
                 'every blow',
               ],
               [
+                '[[good:amulet_fire|Amulet of Fire]]',
+                'extra damage, and the one hit may burn for {{fire.smallSeconds}} or {{fire.bigSeconds}} s',
+                'every blow',
+              ],
+              [
+                '[[good:amulet_frost|Amulet of Frost]]',
+                'slows the one hit, and further blows freeze him',
+                'every blow',
+              ],
+              [
+                '[[good:amulet_thunder|Amulet of Thunder]]',
+                'extra damage and a chance of lightning that holds the one hit for {{thunder.holdSeconds}} s',
+                'every blow',
+              ],
+              [
                 '[[good:amulet_defense|Amulet of Defence]]',
                 'damage taken ×{{amulet.defenseFactor}}',
                 'every blow taken',
@@ -923,7 +939,7 @@ export const SETTLERS: ArticleGroup = {
                 'every step',
               ],
             ],
-            foot: 'The mint no longer strikes the Nourishing Amulet or the Amulet of Stamina: they are found on maps or come by trade or as tribute.',
+            foot: 'The mint does not strike the Amulets of Fire, Frost and Thunder, and no longer strikes the Nourishing Amulet or the Amulet of Stamina: they are found on maps or come by trade or as tribute.',
           },
         },
         {
