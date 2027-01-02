@@ -322,6 +322,7 @@ export const enGame = {
     matchRankWon: 'won',
     matchRankLost: 'lost',
     matchRankSeat: 'Player {n}',
+    seatSurrendered: 'Player surrendered',
     matchGoalInhabitants: 'Inhabitants',
     matchGoalSoldiers: 'Soldiers',
     matchWatch: 'Keep watching',

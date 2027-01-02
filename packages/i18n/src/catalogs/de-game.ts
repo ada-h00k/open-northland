@@ -348,6 +348,7 @@ export const deGame = {
     matchRankWon: 'Sieg',
     matchRankLost: 'Niederlage',
     matchRankSeat: 'Spieler {n}',
+    seatSurrendered: 'Spieler hat aufgegeben',
     matchGoalInhabitants: 'Einwohner',
     matchGoalSoldiers: 'Soldaten',
     matchWatch: 'Weiter zuschauen',

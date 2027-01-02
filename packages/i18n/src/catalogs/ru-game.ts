@@ -344,6 +344,7 @@ export const ruGame = {
     matchRankWon: 'победил',
     matchRankLost: 'проиграл',
     matchRankSeat: 'Игрок {n}',
+    seatSurrendered: 'Игрок сдался',
     matchGoalInhabitants: 'Жители',
     matchGoalSoldiers: 'Солдаты',
     matchWatch: 'Продолжить наблюдение',

@@ -9,7 +9,7 @@ import { mountScriptQuestions } from '../script/questions.js';
 import type { LocalSeat } from './seat/local-seat.js';
 
 /** What a map's script puts on the viewer's screen: its notices, its buttons and its questions. The buttons of
- *  the seat's own houses join the map's, and the storms and rites called down its notices. */
+ *  the seat's own houses join the map's buttons; storms, rites and surrenders join its notices. */
 export interface ScriptHud {
   onEvents(events: readonly SimEvent[]): void;
   /** Once a frame, with the frame's tick. */

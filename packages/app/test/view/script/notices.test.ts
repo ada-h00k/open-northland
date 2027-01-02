@@ -9,6 +9,7 @@ import {
   riteNoticesOf,
   sameNotice,
   stormNoticesOf,
+  surrenderNoticesOf,
 } from '../../../src/view/script/notices.js';
 
 const ATTACK = { title: 1 };
@@ -60,6 +61,20 @@ describe('riteNoticesOf', () => {
       title: messages().hud.buildingPanel.rites.names.goldenAge,
       detail: expect.stringContaining('Olaf1'),
     });
+  });
+});
+
+describe('surrenderNoticesOf', () => {
+  it('names each player who gave the match up to the others, and no one who was beaten', () => {
+    const events: SimEvent[] = [
+      { kind: 'playerSurrendered', player: 1 },
+      { kind: 'playerDefeated', player: 1 },
+      { kind: 'playerDefeated', player: 2 },
+    ];
+    const read = (seat: number | null) => surrenderNoticesOf(events, seat, (player) => `Olaf${player}`);
+    expect(read(0)).toEqual([{ title: messages().hud.seatSurrendered, detail: 'Olaf1' }]);
+    expect(read(null)).toEqual(read(0));
+    expect(read(1)).toEqual([]);
   });
 });
 

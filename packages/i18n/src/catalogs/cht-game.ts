@@ -316,6 +316,7 @@ export const chtGame = {
     matchRankWon: '勝',
     matchRankLost: '敗',
     matchRankSeat: '玩家 {n}',
+    seatSurrendered: '玩家投降',
     matchGoalInhabitants: '居民',
     matchGoalSoldiers: '士兵',
     matchWatch: '繼續觀看',

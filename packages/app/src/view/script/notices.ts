@@ -94,6 +94,21 @@ export function riteNoticesOf(
   );
 }
 
+/** The centre-screen words of the players, people and computers, a batch of events saw give the match up. The
+ *  viewer playing the `seat` that gave up reads none: the match's summary opens over it. */
+export function surrenderNoticesOf(
+  events: readonly SimEvent[],
+  seat: number | null,
+  seatName: (player: number) => string,
+): CentreNoticeText[] {
+  const title = messages().hud.seatSurrendered;
+  return events.flatMap((event) =>
+    event.kind === 'playerSurrendered' && event.player !== seat
+      ? [{ title, detail: seatName(event.player) }]
+      : [],
+  );
+}
+
 export const sameNotice = (a: CentreNoticeText, b: CentreNoticeText): boolean =>
   a.title === b.title && a.detail === b.detail;
 
@@ -110,8 +125,8 @@ export interface ScriptNoticesDeps {
   readonly contest: ContestNaming;
 }
 
-/** The centre-screen notices a map's rules, its contest's points, the sandstorms and the players' rites raise,
- *  one at a time in that order. */
+/** The centre-screen notices a map's rules, its contest's points, the sandstorms, the players' rites and their
+ *  surrenders raise, one at a time in that order. */
 export interface ScriptNotices {
   onEvents(events: readonly SimEvent[]): void;
   /** Once a frame. */
@@ -134,6 +149,7 @@ export function mountScriptNotices(deps: ScriptNoticesDeps): ScriptNotices {
       for (const text of contestNoticesOf(events, deps.contest)) queue.push(text);
       for (const text of stormNoticesOf(events, seat, deps.seatName)) queue.push(text);
       for (const text of riteNoticesOf(events, deps.seatName)) queue.push(text);
+      for (const text of surrenderNoticesOf(events, seat, deps.seatName)) queue.push(text);
     },
     frame() {
       const next = queue.current(deps.now());

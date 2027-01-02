@@ -319,6 +319,7 @@ export const plGame = {
     matchRankWon: 'wygrał',
     matchRankLost: 'przegrał',
     matchRankSeat: 'Gracz {n}',
+    seatSurrendered: 'Gracz poddał się',
     matchGoalInhabitants: 'Mieszkańcy',
     matchGoalSoldiers: 'Żołnierze',
     matchWatch: 'Obserwuj dalej',

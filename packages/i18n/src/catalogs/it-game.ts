@@ -321,6 +321,7 @@ export const itGame = {
     matchRankWon: 'vittoria',
     matchRankLost: 'sconfitta',
     matchRankSeat: 'Giocatore {n}',
+    seatSurrendered: 'Un giocatore si è arreso',
     matchGoalInhabitants: 'Abitanti',
     matchGoalSoldiers: 'Soldati',
     matchWatch: 'Continua a osservare',
