@@ -12,16 +12,19 @@ export interface ZoneMaskLayer {
 const CLOSED_ALPHA = 0.5;
 
 /** The forbidden zone over the minimap while its brush is held: one raster of a pixel a map cell stretched over
- *  `mapRect`, each cell read at its own node and rewritten when the zone moves. Like the fog mask it ignores the odd rows' half-cell stagger. */
+ *  `mapRect`, each cell read at its own node. A change of the zone rewrites the cells it reached. Like the fog
+ *  mask it ignores the odd rows' half-cell stagger. */
 export function createZoneMaskLayer(container: Container, mapRect: Rect): ZoneMaskLayer {
   const sprite = new Sprite();
   sprite.visible = false;
   container.addChild(sprite);
   let texture: Texture | null = null;
-  let pixels = new Uint8Array(0);
+  let pixels = new Uint32Array(0);
   let version = 0;
   const channel = (shift: number): number => Math.round(((ZONE_COLOUR >> shift) & 0xff) * CLOSED_ALPHA);
-  const pixel = [channel(16), channel(8), channel(0), Math.round(0xff * CLOSED_ALPHA)];
+  const [closedPixel = 0] = new Uint32Array(
+    Uint8Array.of(channel(16), channel(8), channel(0), Math.round(0xff * CLOSED_ALPHA)).buffer,
+  );
   return {
     draw: (zone) => {
       sprite.visible = zone !== null;
@@ -29,10 +32,10 @@ export function createZoneMaskLayer(container: Container, mapRect: Rect): ZoneMa
       const width = zone.wide >> 1;
       const height = zone.high >> 1;
       if (texture === null) {
-        pixels = new Uint8Array(width * height * 4);
+        pixels = new Uint32Array(width * height);
         texture = new Texture({
           source: new BufferImageSource({
-            resource: pixels,
+            resource: new Uint8Array(pixels.buffer),
             width,
             height,
             scaleMode: 'nearest',
@@ -45,14 +48,18 @@ export function createZoneMaskLayer(container: Container, mapRect: Rect): ZoneMa
         sprite.height = mapRect.h;
       }
       version = zone.version;
-      pixels.fill(0);
+      let changed = false;
       for (let row = 0; row < height; row++) {
         for (let column = 0; column < width; column++) {
           const { hx, hy } = cellAnchorNode(column, row);
-          if (zone.nodes[hy * zone.wide + hx] === 1) pixels.set(pixel, (row * width + column) * 4);
+          const pixel = zone.nodes[hy * zone.wide + hx] === 1 ? closedPixel : 0;
+          const at = row * width + column;
+          if (pixels[at] === pixel) continue;
+          pixels[at] = pixel;
+          changed = true;
         }
       }
-      texture.source.update();
+      if (changed) texture.source.update();
     },
     dispose: () => {
       texture?.destroy(true);

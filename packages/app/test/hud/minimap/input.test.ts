@@ -21,6 +21,12 @@ function mount() {
   const onOrder = vi.fn((_x: number, _y: number, _event: MouseEvent) => false);
   const onPan = vi.fn();
   const onZoom = vi.fn();
+  const brush = {
+    press: vi.fn((_x: number, _y: number, _event: MouseEvent) => false),
+    drag: vi.fn(),
+    release: vi.fn(),
+    wheel: vi.fn(() => false),
+  };
   const input = createMinimapInput({
     canvas,
     bounds,
@@ -29,6 +35,7 @@ function mount() {
     toScreenPx: (x, y) => ({ x, y }),
     onJump,
     onOrder,
+    brush,
     onPan,
     onZoom,
   });
@@ -37,6 +44,7 @@ function mount() {
     input,
     onJump,
     onOrder,
+    brush,
     onPan,
     onZoom,
     bounds,
@@ -107,5 +115,29 @@ describe('Atlas input ownership', () => {
     m.input.dispose();
     m.canvas.dispatchEvent(wheel);
     expect(m.onZoom).toHaveBeenCalledOnce();
+  });
+
+  it("hands a held brush its press, moves and release, and leaves the camera's drag to the left button", () => {
+    const m = mount();
+    const r = m.layout().inner;
+    const calls: string[] = [];
+    m.brush.press.mockImplementation((_x, _y, event) => event.button === 0);
+    m.brush.drag.mockImplementation(() => calls.push('drag'));
+    m.brush.release.mockImplementation(() => calls.push('release'));
+    m.canvas.dispatchEvent(mouse('mousedown', r.x + 30, r.y + 30));
+    windowTarget.dispatchEvent(mouse('mousemove', r.x + 40, r.y + 25));
+    windowTarget.dispatchEvent(mouse('mouseup', r.x + 40, r.y + 25, 2));
+    windowTarget.dispatchEvent(mouse('mousemove', r.x + 50, r.y + 25));
+    // A middle press pans the map, so the stroke under way is over.
+    m.canvas.dispatchEvent(mouse('mousedown', r.x + 50, r.y + 25, 1));
+    windowTarget.dispatchEvent(mouse('mouseup', r.x + 50, r.y + 25, 1));
+    windowTarget.dispatchEvent(mouse('mouseup', r.x + 50, r.y + 25));
+    expect(calls).toEqual(['drag', 'drag', 'release']);
+    m.canvas.dispatchEvent(mouse('mousedown', r.x + 30, r.y + 30));
+    m.hide();
+    expect(calls.at(-1)).toBe('release');
+    expect(calls).toHaveLength(4);
+    expect(m.onJump).not.toHaveBeenCalled();
+    m.input.dispose();
   });
 });

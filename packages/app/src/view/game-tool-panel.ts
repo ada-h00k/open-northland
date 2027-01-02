@@ -6,6 +6,7 @@ import type { Camera, ElevationField } from '@open-northland/render';
 import { systems } from '@open-northland/sim';
 import type { SessionHost } from '@open-northland/world/session/index';
 import { screenScale } from '@open-northland/world-view/camera/index';
+import { exploredOverlayNode } from '@open-northland/world-view/map-overlays/signposts';
 import { clientToTile, type Tile } from '@open-northland/world-view/picking';
 import type { KitPiece } from '@open-northland/world-view/placement/wall-pieces';
 import type { Application } from 'pixi.js';
@@ -25,7 +26,7 @@ import type { HouseLook, HouseLookSource } from '../hud/tool-panel/placement.js'
  */
 
 export interface GameToolPanelDeps
-  extends Omit<ToolPanelOptions, 'screenToTile' | 'screenScale' | 'onSpeedChange'> {
+  extends Omit<ToolPanelOptions, 'screenToTile' | 'brushTileAt' | 'screenScale' | 'onSpeedChange'> {
   readonly app: Application;
   readonly camera: () => Camera;
   /** A placement click outside these bounds is rejected, never clamped to the border. */
@@ -151,23 +152,35 @@ export function wallJointsOf(
 
 export async function mountGameToolPanel(deps: GameToolPanelDeps): Promise<GameToolPanelHandle> {
   const { app, camera, mapSize, elevation, onSpeed, ...panel } = deps;
-  const tileAt = (clientX: number, clientY: number): Tile | null =>
+  const tileOn = (ground: ElevationField | undefined, clientX: number, clientY: number): Tile | null =>
     clientToTile(
       {
         canvas: panel.canvas,
         resolution: app.renderer.resolution,
         camera: camera(),
-        elevation,
+        elevation: ground,
         mapSize,
       },
       clientX,
       clientY,
     );
+  const tileAt = (clientX: number, clientY: number): Tile | null => tileOn(elevation, clientX, clientY);
+  // The zone is drawn flat over unexplored ground, which keeps its relief secret, so the brush aims flat there.
+  const brushTileAt = (clientX: number, clientY: number): Tile | null => {
+    const fog = panel.fogView();
+    const explored = (tile: Tile | null): boolean =>
+      tile !== null && exploredOverlayNode(fog, tile.col, tile.row);
+    const lifted = tileAt(clientX, clientY);
+    if (explored(lifted)) return lifted;
+    const flat = tileOn(undefined, clientX, clientY);
+    return explored(flat) ? lifted : flat;
+  };
 
   const controller = await mountToolPanel({
     ...panel,
     mapSize,
     screenToTile: tileAt,
+    brushTileAt,
     screenScale: (canvas) => screenScale(canvas, app.renderer.resolution),
     onSpeedChange: onSpeed,
   });

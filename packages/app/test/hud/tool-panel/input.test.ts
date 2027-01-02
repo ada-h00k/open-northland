@@ -212,7 +212,7 @@ describe('tool panel input clicks', () => {
     input.dispose();
   });
 
-  it('hands a held mode each move with the left button down, and the release anywhere', () => {
+  it('hands a held mode each move with the button of its press down, and the release of that button anywhere', () => {
     const { canvas, input, held, arm } = mount();
     const strokes: string[] = [];
     Object.assign(held, {
@@ -228,11 +228,34 @@ describe('tool panel input clicks', () => {
         shiftKey: false,
         altKey: false,
       });
+    canvas.dispatchEvent(move(5, 1));
+    canvas.dispatchEvent(press(10, 7));
     canvas.dispatchEvent(move(10, 0));
     canvas.dispatchEvent(move(20, 1));
-    windowTarget.dispatchEvent(Object.assign(new Event('mouseup'), { button: 2 }));
-    windowTarget.dispatchEvent(Object.assign(new Event('mouseup'), { button: 0 }));
+    windowTarget.dispatchEvent(Object.assign(new Event('mouseup'), { button: 2, buttons: 1 }));
+    windowTarget.dispatchEvent(Object.assign(new Event('mouseup'), { button: 0, buttons: 0 }));
+    canvas.dispatchEvent(move(30, 1));
     expect(strokes).toEqual(['drag 20,7', 'release']);
+    input.dispose();
+  });
+
+  it('hands the right button to a held mode that works with it, in place of calling the mode off', () => {
+    let refuses = false;
+    const { canvas, input, cues, held, arm } = mount(undefined, undefined, false, undefined, () => refuses);
+    const presses: string[] = [];
+    held.handleRightClick = (x, y) => {
+      presses.push(`${x},${y}`);
+      return true;
+    };
+    const behind = vi.fn();
+    canvas.addEventListener('mousedown', behind);
+    arm();
+    canvas.dispatchEvent(press(5, 6, 2));
+    refuses = true;
+    canvas.dispatchEvent(press(7, 8, 2));
+    expect(presses).toEqual(['5,6']);
+    expect(input.callOffHeld({ button: 2, ctrlKey: false })).toBe(false);
+    expect([held.isActive(), cues, behind.mock.calls.length]).toEqual([true, [], 0]);
     input.dispose();
   });
 

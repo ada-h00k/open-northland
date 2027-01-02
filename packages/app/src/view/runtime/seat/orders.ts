@@ -6,8 +6,8 @@ import type { LocalSeat } from './local-seat.js';
 
 /** How the client's commands reach the session. */
 export interface SeatOrders {
-  /** An order of the seat's own; one that may give none hears the refusal. */
-  player(command: PlayerCommand): void;
+  /** An order of the seat's own; false when it may give none, and hears the refusal. */
+  player(command: PlayerCommand): boolean;
   /** A command of the game itself, such as playing on after a win. It has no wire: a shared session drops
    *  it rather than hand it to the relay, and a playback refuses it whole, since its recording alone
    *  decides what applies and a submitted one would crash the session's clock. */
@@ -29,12 +29,13 @@ export function createSeatOrders(deps: {
     player(command) {
       if (seat.readOnly() || deps.refusesOrder?.() === true) {
         sound?.cue('fail');
-        return;
+        return false;
       }
       driver.submit(playerCommand(seat.player, command));
       // The ordered settlers answer at once, as in the original, whatever the sim then makes of the order.
       const answer = orderAnswerOf(command);
       if (answer !== null) sound?.respond(answer);
+      return true;
     },
     trusted(command) {
       if (takesTrusted) driver.submit(adminCommand(command));

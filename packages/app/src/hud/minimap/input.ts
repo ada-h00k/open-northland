@@ -5,13 +5,15 @@ import {
   minimapToWorld,
   pointOverMinimapHole,
 } from '@open-northland/world-view/minimap/model';
+import { endsPress, LEFT_BUTTON, MIDDLE_BUTTON } from '../mouse-press.js';
 import { createWheelSteps } from '../wheel-steps.js';
 
 /** A brush held over the map, in world px: it takes the left and the right button and the wheel. */
 export interface MinimapBrush {
-  /** True when the brush took the press. */
+  /** True when the brush took the press; its moves and its release then follow, wherever the pointer is. */
   readonly press: (x: number, y: number, event: MouseEvent) => boolean;
   readonly drag: (x: number, y: number) => void;
+  readonly release: () => void;
   /** True when the brush took the wheel, by single steps and 0 between two. */
   readonly wheel: (steps: number) => boolean;
 }
@@ -35,7 +37,7 @@ export function createMinimapInput(opts: MinimapInputOptions): {
   cancel(): void;
   dispose(): void;
 } {
-  let drag: 'camera' | 'atlas' | 'brush' | null = null;
+  let drag: { readonly kind: 'camera' | 'atlas' | 'brush'; readonly button: number } | null = null;
   let last = { x: 0, y: 0 };
   const spotAt = (x: number, y: number): { x: number; y: number } => {
     const layout = opts.layout();
@@ -55,13 +57,15 @@ export function createMinimapInput(opts: MinimapInputOptions): {
     const point = opts.toScreenPx(event.clientX, event.clientY);
     const layout = opts.layout();
     if (!pointOverMinimapHole(layout, point.x, point.y) || !contains(layout.map, point.x, point.y)) return;
-    if (event.button === 1) {
-      drag = 'atlas';
+    const { button } = event;
+    if (button === MIDDLE_BUTTON) {
+      cancel();
+      drag = { kind: 'atlas', button };
       last = point;
     } else {
       const spot = spotAt(point.x, point.y);
       if (opts.brush?.press(spot.x, spot.y, event) === true) {
-        drag = 'brush';
+        drag = { kind: 'brush', button };
         event.preventDefault();
         return;
       }
@@ -69,8 +73,8 @@ export function createMinimapInput(opts: MinimapInputOptions): {
         event.preventDefault();
         return;
       }
-      if (event.button !== 0) return;
-      drag = 'camera';
+      if (button !== LEFT_BUTTON) return;
+      drag = { kind: 'camera', button };
       opts.onJump(spot.x, spot.y);
     }
     event.preventDefault();
@@ -78,21 +82,21 @@ export function createMinimapInput(opts: MinimapInputOptions): {
   const move = (event: MouseEvent): void => {
     if (drag === null || !opts.enabled()) return;
     const point = opts.toScreenPx(event.clientX, event.clientY);
-    if (drag === 'atlas') {
+    if (drag.kind === 'atlas') {
       const { scaleX, scaleY } = opts.layout();
       if (scaleX > 0 && scaleY > 0) opts.onPan((last.x - point.x) / scaleX, (last.y - point.y) / scaleY);
       last = point;
     } else {
       const spot = spotAt(point.x, point.y);
-      if (drag === 'brush') opts.brush?.drag(spot.x, spot.y);
+      if (drag.kind === 'brush') opts.brush?.drag(spot.x, spot.y);
       else opts.onJump(spot.x, spot.y);
     }
   };
   const up = (event: MouseEvent): void => {
-    if (drag === 'brush' && event.button !== 1) drag = null;
-    if ((drag === 'camera' && event.button === 0) || (drag === 'atlas' && event.button === 1)) drag = null;
+    if (drag !== null && endsPress(event, drag.button)) cancel();
   };
   const cancel = (): void => {
+    if (drag?.kind === 'brush') opts.brush?.release();
     drag = null;
   };
   const wheelSteps = createWheelSteps();

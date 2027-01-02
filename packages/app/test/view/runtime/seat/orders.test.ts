@@ -34,7 +34,7 @@ function ordersOf(
 
 it("submits an order as the seat's own and lets the ordered answer", () => {
   const { orders, submitted, heard } = ordersOf();
-  orders.player(march);
+  expect(orders.player(march)).toBe(true);
   expect(submitted).toEqual([playerCommand(SEAT, march)]);
   expect(heard).toEqual([{ members: [settler] }]);
 });
@@ -42,13 +42,13 @@ it("submits an order as the seat's own and lets the ordered answer", () => {
 it('sounds the refusal of a seat that may give no orders, submitting nothing', () => {
   const { orders, submitted, heard, refuse } = ordersOf();
   refuse();
-  orders.player(march);
+  expect(orders.player(march)).toBe(false);
   expect([submitted, heard]).toEqual([[], ['fail']]);
 });
 
 it('submits nothing while the session takes no orders', () => {
   const { orders, submitted, heard } = ordersOf({ refusesOrder: () => true });
-  orders.player(march);
+  expect(orders.player(march)).toBe(false);
   expect([submitted, heard]).toEqual([[], ['fail']]);
 });
 

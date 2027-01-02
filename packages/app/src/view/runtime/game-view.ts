@@ -92,7 +92,7 @@ import { createSignpostMapOverlay } from '@open-northland/world-view/map-overlay
 import type { MapOverlayControls } from '@open-northland/world-view/map-overlays/toolbar';
 import { minimapFeatureOfGoodTypes } from '@open-northland/world-view/minimap/live-objects';
 import { minimapPlayerColour } from '@open-northland/world-view/minimap/palette';
-import { nodeBounds, worldToTile } from '@open-northland/world-view/picking';
+import { nodeBounds } from '@open-northland/world-view/picking';
 import { makeGhostPlotAt } from '@open-northland/world-view/placement/ghost-plot';
 import { mountScriptTints } from '@open-northland/world-view/script/tints';
 import { createWeatherFeed } from '@open-northland/world-view/weather-feed';
@@ -1026,7 +1026,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       roadAnswersKey,
       ownRoadSiteAt: (col, row) => ownRoadSiteAt(host.snapshot(), localPlayer, col, row),
       ownWallsAt: (points) => unitSelection?.ownWallsAt(points) ?? [],
-      commandSeat: () => (watching() ? null : localPlayer),
+      commandSeat: () => (readOnly() ? null : localPlayer),
       placementClickAsks: placementGates,
       palisadeTools: palisadeToolsOf(host),
       wallPiecesOf,
@@ -1432,7 +1432,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
     const mapOverlayState: MapOverlayControls = {
       active: null,
       zoneBrush: {
-        available: () => !watching(),
+        available: () => !readOnly(),
         held: forbiddenZone.isActive,
         toggle: forbiddenZone.toggle,
         key: () => {
@@ -1483,13 +1483,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       onOrder: (worldX, worldY, event) =>
         toolPanel.controller.callOffHeld(event) || (overviewPress?.(worldX, worldY, event) ?? false),
       toScreenPx: jumps.clientToScreen,
-      brush: {
-        press: (worldX, worldY, event) =>
-          (event.button === 0 || event.button === 2) &&
-          forbiddenZone.pressAt(worldToTile(worldX, worldY, deps.elevation), event.button === 2),
-        drag: (worldX, worldY) => forbiddenZone.dragTo(worldToTile(worldX, worldY, deps.elevation)),
-        wheel: forbiddenZone.handleWheel,
-      },
+      brush: forbiddenZone.minimap,
       forbiddenZone: forbiddenZone.shown,
       onOverviewButton: toolPanel.controller.toggleDiplomacyMap,
       ...(mapPing === undefined ? {} : { onSignalButton: () => toggleMapPing?.() }),

@@ -19,6 +19,7 @@ import type {
   FogView,
   HalfCellNode,
   Paper,
+  PlayerCommand,
   SimEvent,
   WorldSnapshot,
 } from '@open-northland/sim';
@@ -150,6 +151,8 @@ export interface PalisadeTools {
 }
 
 export interface ToolPanelOptions extends PlacementSeams {
+  /** Submit a seat command; false when it was refused, which the player has heard. */
+  readonly enqueue: (command: PlayerCommand) => boolean;
   readonly settlerName: (entity: SnapshotEntity) => string;
   readonly canvas: HTMLCanvasElement;
   /** Where the beam and the construction window mark the controls a script may highlight. */
@@ -247,7 +250,9 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly ownWallsAt: (points: readonly ClientPoint[]) => readonly (number | null)[];
   /** The map in cells. */
   readonly mapSize: { readonly width: number; readonly height: number };
-  /** The seat the player gives orders for, null while he only watches. */
+  /** The node the forbidden zone brush aims at under a client point; null off the map. */
+  readonly brushTileAt: PlacementSeams['screenToTile'];
+  /** The seat the player gives orders for, null while his orders go nowhere. */
   readonly commandSeat: () => number | null;
   /** The placement rules a click asks the sim as it lands. */
   readonly placementClickAsks: PlacementClickAsks;
@@ -566,14 +571,19 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
     const zoneBrush = createForbiddenZoneBrush({
       strip,
       mapSize: opts.mapSize,
-      tileAt: opts.screenToTile,
+      tileAt: opts.brushTileAt,
       seat: opts.commandSeat,
+      refusesOrder: opts.refusesOrder,
       paint: (stroke) => {
         const player = opts.commandSeat();
-        if (player !== null) enqueue({ kind: 'paintForbiddenZone', player, ...stroke });
+        return player !== null && enqueue({ kind: 'paintForbiddenZone', player, ...stroke });
       },
       cue: ctx.cue,
       onHold: () => {
+        // A central window covers the strip with the brush's controls. The construction window closes before the
+        // placement it waits for is called off, so it does not come back.
+        windows.closeAll();
+        windows.byId.menu.close();
         wallBrush.cancel();
         placement.cancel();
         heldPaper.cancel();

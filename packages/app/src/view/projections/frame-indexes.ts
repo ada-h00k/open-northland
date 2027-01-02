@@ -10,6 +10,7 @@ import {
 import {
   entitiesWith,
   entityById,
+  forbiddenZoneView,
   indexesOf,
   positionedWithin,
   type SignpostReachView,
@@ -122,6 +123,8 @@ export const FRAME_INDEX_READERS: readonly AppFrameIndexReader[] = [
   { name: 'market prices', read: (snapshot) => entitiesWith(snapshot, 'MarketGluts') },
   { name: 'spoils of war', read: (snapshot) => entitiesWith(snapshot, 'WarSpoils') },
   { name: 'invulnerable seats', read: (snapshot) => entitiesWith(snapshot, 'InvulnerableSeats') },
+  // The forbidden zone's overlays read it every frame while its brush is held.
+  { name: 'forbidden zone', read: (snapshot) => forbiddenZoneView(snapshot, NO_SEAT) },
   // The storm layer and the weather read the storms every frame, the Actions sheet the seat's pyramids.
   { name: 'sandstorms', read: (snapshot) => entitiesWith(snapshot, 'Sandstorm') },
   { name: 'buildings by owner', read: (snapshot) => ownedBuildingsOfType(snapshot, NO_SEAT, NO_TYPE) },

@@ -6,6 +6,7 @@ import {
   type KeybindingAction,
   matchesKeyboardBinding,
 } from '@open-northland/ui/keybindings';
+import { type ButtonPress, endsPress, isRightPress, LEFT_BUTTON, RIGHT_BUTTON } from '../mouse-press.js';
 import { createWheelSteps } from '../wheel-steps.js';
 import { NAV_ENTRY_IDS, NAV_KEYS, type NavEntryId } from './nav-effects.js';
 
@@ -23,7 +24,7 @@ export interface HeldMode {
   handleRightClick?(clientX: number, clientY: number): boolean;
   /** The pointer moved with the button of a taken press down; a brush paints along it from the press it took. */
   handleDrag?(clientX: number, clientY: number): void;
-  /** The button went up, wherever the pointer is. */
+  /** The button of a taken press went up, wherever the pointer is. */
   handleRelease?(): void;
   /** The wheel turned over the map, by single steps and 0 between two; true when this mode takes the wheel
    *  from the zoom. */
@@ -94,17 +95,6 @@ export interface ToolPanelInputDeps {
   readonly ctrlClickIsRightButton?: boolean;
 }
 
-/** `MouseEvent.buttons` bits. */
-const LEFT_BUTTON_HELD = 1;
-const RIGHT_BUTTON_HELD = 2;
-
-/** macOS turns Ctrl with the left button into a right-button press. */
-function platformCtrlClickIsRightButton(): boolean {
-  return typeof navigator !== 'undefined' && /Macintosh|Mac OS X/.test(navigator.userAgent);
-}
-
-type ButtonPress = Pick<MouseEvent, 'button' | 'ctrlKey'>;
-
 export interface ToolPanelInput {
   /** A right press on a surface that is not the game canvas, as the map overview: true when it called a
    *  held mode off, one rung, so it orders nothing. */
@@ -115,18 +105,18 @@ export interface ToolPanelInput {
 export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
   const { canvas, held } = deps;
   const anyHeld = (): boolean => held.some((m) => m.isActive());
-  const ctrlClickIsRightButton = deps.ctrlClickIsRightButton ?? platformCtrlClickIsRightButton();
   /** One rung per press: a mode's own step back first, otherwise every held mode is called off. */
   const cancelOneRung = (): void => {
     if (held.some((m) => m.isActive() && m.stepBack?.() === true)) return;
     for (const mode of held) mode.cancel();
   };
-  // Where Ctrl+left-click arrives as button 2, a Ctrl press counts as the primary press, so a wall tool
-  // stays armed for the next line.
-  const isRightPress = (e: ButtonPress): boolean => e.button === 2 && !(e.ctrlKey && ctrlClickIsRightButton);
+  const isRight = (e: ButtonPress): boolean => isRightPress(e, deps.ctrlClickIsRightButton);
+  /** The button of the press a held mode took, until it goes up. A press on the minimap, which shares this
+   *  canvas, is not one. */
+  let taken: number | null = null;
   const erasesWithRight = (): boolean => held.some((m) => m.isActive() && m.handleRightClick !== undefined);
   const callOffHeld = (e: ButtonPress): boolean => {
-    if (!isRightPress(e) || !anyHeld() || erasesWithRight()) return false;
+    if (!isRight(e) || !anyHeld() || erasesWithRight()) return false;
     deps.cue('fail');
     cancelOneRung();
     return true;
@@ -148,10 +138,14 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
     if (e.key === 'Shift') syncShift(e.type === 'keydown');
     if (e.key === 'Alt') syncErase(e.type === 'keydown');
   };
+  const release = (): void => {
+    taken = null;
+    for (const mode of held) mode.handleRelease?.();
+  };
   const onBlur = (): void => {
     syncShift(false);
     syncErase(false);
-    for (const mode of held) mode.handleRelease?.();
+    release();
   };
 
   const onMouseDown = (e: MouseEvent): void => {
@@ -162,10 +156,10 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
     };
 
     // Right button cancels an active placement or held paper; otherwise it is a world order for unit controls.
-    if (isRightPress(e)) {
+    if (isRight(e)) {
       if (deps.deferToOverlay?.(e.clientX, e.clientY) !== true && erasesWithRight()) {
-        if (deps.refusesOrder?.() !== true)
-          for (const mode of held) if (mode.handleRightClick?.(e.clientX, e.clientY) === true) break;
+        if (deps.refusesOrder?.() !== true && held.some((m) => m.handleRightClick?.(e.clientX, e.clientY)))
+          taken = e.button;
         consume();
         return;
       }
@@ -175,7 +169,7 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
       if (callOffHeld(e)) consume();
       return;
     }
-    if (e.button !== 0 && e.button !== 2) return;
+    if (e.button !== LEFT_BUTTON && e.button !== RIGHT_BUTTON) return;
     // A higher overlay covers this point, so its own handler takes the press instead.
     if (deps.deferToOverlay?.(e.clientX, e.clientY) === true) return;
 
@@ -184,20 +178,19 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
       return;
     }
     if (held.some((mode) => mode.handleClick(e.clientX, e.clientY, { keep: e.ctrlKey || e.metaKey }))) {
+      taken = e.button;
       e.stopImmediatePropagation();
     }
   };
 
   const onMouseMove = (e: MouseEvent): void => {
     syncModifiers(e);
-    const painting = erasesWithRight() ? LEFT_BUTTON_HELD | RIGHT_BUTTON_HELD : LEFT_BUTTON_HELD;
-    if ((e.buttons & painting) === 0) return;
+    if (taken === null || e.buttons === 0) return;
     for (const mode of held) mode.handleDrag?.(e.clientX, e.clientY);
   };
 
   const onMouseUp = (e: MouseEvent): void => {
-    if (e.button !== 0 && !(e.button === 2 && erasesWithRight())) return;
-    for (const mode of held) mode.handleRelease?.();
+    if (taken !== null && endsPress(e, taken)) release();
   };
 
   const wheelSteps = createWheelSteps();
