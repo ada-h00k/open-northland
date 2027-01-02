@@ -3,12 +3,20 @@ import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { describe, expect, it } from 'vitest';
 import {
   FRANK,
+  GOOD,
   knowledgeContent,
   nationScopedContent,
+  SMITH_JOB,
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
-import { categoryRows, jobFamily, missingTech, placeOf } from '../../../src/hud/knowledge/entry-blocks.js';
+import {
+  categoryRows,
+  jobFamily,
+  missingTech,
+  placeOf,
+  schoolCourses,
+} from '../../../src/hud/knowledge/entry-blocks.js';
 
 const base = (): KnowledgeBase => createKnowledgeBase(knowledgeContent());
 
@@ -55,6 +63,39 @@ describe('the discoveries a locked building waits for', () => {
       works: [],
       houses: [],
     });
+  });
+});
+
+describe('the courses of a school', () => {
+  it('are those of the picked nation, without the goods it may not have', () => {
+    const content = nationScopedContent();
+    const course = (good: number) => ({
+      enables: { jobType: SMITH_JOB, kind: 'good' as const, targetId: good },
+      row: {
+        requirement: 'train' as const,
+        target: 'good' as const,
+        targetId: good,
+        amount: 10,
+        experienceTypes: [77],
+      },
+    });
+    const held = new Map([
+      [VIKING, [GOOD.spear_wooden, GOOD.bread].map(course)],
+      [FRANK, [GOOD.armor_leather, GOOD.bread].map(course)],
+    ]);
+    const tribes = content.tribes.map((tribe) => {
+      const courses = held.get(tribe.typeId) ?? [];
+      return {
+        ...tribe,
+        jobEnables: [...tribe.jobEnables, ...courses.map(({ enables }) => enables)],
+        jobRequirements: [...tribe.jobRequirements, ...courses.map(({ row }) => row)],
+      };
+    });
+    const b = createKnowledgeBase({ ...content, tribes });
+    const goods = (tribe: number) => schoolCourses(b, tribe).goods.map((good) => good.typeId);
+    expect(goods(VIKING)).toEqual([GOOD.spear_wooden]);
+    expect(new Set(goods(FRANK))).toEqual(new Set([GOOD.bread, GOOD.armor_leather]));
+    expect(schoolCourses(b, FRANK).jobs.map((job) => job.typeId)).toEqual([SMITH_JOB]);
   });
 });
 

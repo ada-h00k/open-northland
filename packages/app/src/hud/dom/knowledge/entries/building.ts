@@ -116,7 +116,7 @@ function teachesBlock(context: KnowledgeContext, building: KnowledgeBuilding): E
       ),
     };
   }
-  const { jobs, goods } = schoolCourses(context.base);
+  const { jobs, goods } = schoolCourses(context.base, context.tribe());
   return {
     node: section(
       text.teaches,

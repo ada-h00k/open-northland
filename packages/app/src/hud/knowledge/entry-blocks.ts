@@ -1,4 +1,3 @@
-import { VIKING } from '@open-northland/content/catalog/buildings';
 import {
   isSoldierJob,
   JOB_HERO_UNARMED,
@@ -23,7 +22,7 @@ import type {
 } from '@open-northland/world-view/knowledge/model';
 import { rawCost, treeRecipe } from './chains.js';
 import { isCatapult, shownWeapons, weaponsOf } from './combat.js';
-import { nationHas } from './nations.js';
+import { nationHas, nationHasGood } from './nations.js';
 
 export type EntryCategory =
   'goods' | 'arms' | 'buildings' | 'wonders' | 'jobs' | 'vehicles' | 'animals' | 'tribes';
@@ -260,21 +259,29 @@ export function buildingCapacity(building: KnowledgeBuilding): BuildingCapacity 
 export const capacityShows = (capacity: BuildingCapacity): boolean =>
   capacity.store !== null || capacity.larder !== null || capacity.families > 0 || capacity.pupils > 0;
 
-/** What a school teaches: the goods it holds a course in and the trades those courses and lesson rows
- *  give. */
-export function schoolCourses(base: KnowledgeBase): {
+/** What a school of `tribe` teaches: the goods it holds a course in and the trades those courses and lesson
+ *  rows give, of those the nation may have. */
+export function schoolCourses(
+  base: KnowledgeBase,
+  tribe: number,
+): {
   readonly jobs: readonly KnowledgeJob[];
   readonly goods: readonly KnowledgeGood[];
 } {
   const goods = base.goods.filter(
-    (good) => systems.schoolCoursePoints(base.content, VIKING, 'good', good.typeId, null) !== undefined,
+    (good) =>
+      nationHasGood(base, good.typeId, tribe) &&
+      systems.schoolCoursePoints(base.content, tribe, 'good', good.typeId, null) !== undefined,
   );
   const trades = new Set(
-    goods.map((good) => systems.schoolMethodJob(base.content, VIKING, good.typeId, null)),
+    goods.map((good) => systems.schoolMethodJob(base.content, tribe, good.typeId, null)),
   );
   return {
     jobs: base.jobs.filter(
-      (job) => trades.has(job.typeId) || job.requirements.some((r) => r.route === 'train'),
+      (job) =>
+        trades.has(job.typeId) ||
+        (job.requirements.some((r) => r.route === 'train') &&
+          nationHas(base, { kind: 'job', id: job.id }, tribe)),
     ),
     goods,
   };
