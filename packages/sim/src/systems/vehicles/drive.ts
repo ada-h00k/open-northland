@@ -122,6 +122,11 @@ function deliverRoute(
     drive.goal = goal;
     drive.step = trail.length;
     drive.chaseLost = undefined;
+    if (drive.helm !== null) {
+      // Both speak of a ship met on the old track.
+      drive.helm.holdsAt = null;
+      drive.helm.waited = 0;
+    }
   }
   const held = world.tryGet(vehicle, VehicleRoute);
   if (held === undefined) world.add(vehicle, VehicleRoute, { nodes });

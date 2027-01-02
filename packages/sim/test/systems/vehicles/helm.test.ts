@@ -344,6 +344,47 @@ describe('ships giving way', () => {
     }
   });
 
+  it('gather way again at once when sent away from the ship they slow for', () => {
+    const s = simOn(seaMap());
+    const ship = crewedShip(s, node(25, 60));
+    const crossing = crewedShip(s, node(37, 76), 0);
+    order(s, crossing, node(37, 20));
+    s.run(12);
+    order(s, ship, node(90, 60));
+    s.step();
+    const drive = () => s.world.get(ship, VehicleDrive);
+    const way = (): number => drive().helm?.way ?? 0;
+    // Into a leg with one more to go before the crossing ship.
+    while (drive().from === null || drive().helm?.holdsAt !== drive().step + 1) s.step();
+    const gathered = way();
+    s.step();
+    expect(way()).toBeLessThan(gathered);
+
+    order(s, ship, node(25, 100));
+    const before = way();
+    s.step();
+    expect(way()).toBeGreaterThan(before);
+  });
+
+  it('wait for the ship on a new course, though they have waited out their patience on the old one', () => {
+    const s = simOn(seaMap((row) => Math.abs(row - 30) <= 1));
+    const ship = crewedShip(s, node(44, 60));
+    crewedShip(s, node(64, 60), 0);
+    const astern = crewedShip(s, node(42, 60), 0);
+    const waited = (): number => s.world.get(ship, VehicleDrive).helm?.waited ?? 0;
+    order(s, ship, node(90, 60));
+    s.step();
+    while (waited() < SHIP_PATIENCE_TICKS) s.step();
+
+    order(s, ship, node(24, 60));
+    s.step();
+    expect(waited()).toBe(0);
+    while (waited() < SHIP_PATIENCE_TICKS) {
+      s.step();
+      expect(touching(s, [ship, astern])).toBe(false);
+    }
+  });
+
   it('push past one another in a strait too narrow for both, once their patience runs out', () => {
     const s = simOn(seaMap((row) => Math.abs(row - 30) <= 1));
     const east = crewedShip(s, node(25, 60));
