@@ -9,17 +9,15 @@ const CLASSES = new Set(['ClassDeclaration', 'ClassExpression']);
 const CASTS = new Set(['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSTypeAssertion']);
 
 /**
- * Every import a module under `root`'s workspaces uses while it loads although the imported module leads
- * back to it. Loaded first, the imported module runs the user before itself, so the import may not be there
- * yet: Node throws, Vite's module runner hands out `undefined`. That silence is why this reads the source
- * instead of loading the modules. A cycle whose imports are used only inside functions loads from any side
- * and is not reported.
+ * Every import a module under `root`'s workspaces uses while it loads although the imported module leads back
+ * to it. Loaded first, the imported module runs the user before itself: Node throws, Vite's module runner
+ * hands out `undefined`, so this reads the source instead of loading the modules. A cycle used only inside
+ * functions is not reported.
  *
- * Load-time code is what stands at module level, the same-file functions and classes it calls by name, and
- * a function handed straight to a call, stored for later or not. Names are matched without scopes, so a
- * local that shadows an import counts as the import. A barrel that leads back is reported even where the
- * order of its lines happens to load the value in time. Not followed: a method or getter, and a function
- * kept in an object or array, returned, or assigned after its declaration.
+ * Load-time code is what stands at module level, the same-file functions and classes it calls by name, and a
+ * function handed straight to a call. Names are matched without scopes, so a local that shadows an import
+ * counts as the import. Not followed: a method or getter, and a function kept in an object or array,
+ * returned, or assigned after its declaration.
  */
 export function loadTimeCycleUses(root) {
   const modules = new Map(sourceFiles(root).map((file) => [file, readModule(file)]));

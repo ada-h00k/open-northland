@@ -19,12 +19,10 @@ const SAMPLE_RATE = 44100;
 const CHANNELS = 2;
 const VBR_QUALITY = 3;
 /**
- * Brings the mix back inside full scale: 12 of the 64 segments peak above it once the reverb's wet
- * sum is added, and this scaling is what keeps them from clipping rather than a spare margin over
- * one. Uniform, so the files keep the original's relative loudness (original behavior: music level
- * follows only the master volume and the jingle duck); the manifest's per-track `gainDb` levels them
- * at playback instead. The runtime music bus undoes this file headroom. Anything that raises levels
- * here lands on 0 dBFS.
+ * Brings the mix back inside full scale: 12 of the 64 segments peak above it once the reverb's wet sum is
+ * added, so anything that raises levels here clips. Uniform, so the files keep the original's relative
+ * loudness (original behavior: music level follows only the master volume and the jingle duck); the
+ * manifest's per-track `gainDb` levels them at playback. The runtime music bus undoes this file headroom.
  */
 const MASTER_GAIN = 10 ** (-3 / 20);
 /** Synthesized headroom over the two rendered passes, in whole seconds; trimmed away at encode. */

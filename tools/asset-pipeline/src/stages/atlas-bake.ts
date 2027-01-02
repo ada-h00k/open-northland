@@ -25,9 +25,8 @@ import { type CarriedLoad, carriedLoadBandEdit } from './bmd/load-band-edit.js';
 // `@open-northland/data` or another package that changes with the rules.
 
 /**
- * One recolour of an indexed bob set: the indexed atlas (`packIndexedBobAtlas`, with the alpha options
- * the RGB bake would take) and this stem's palette. It is served as the indexed sheet (an
- * `index-coverage-png`) plus the palette, which the app draws the sheet through, so the bob set's
+ * One recolour of an indexed bob set, served as the indexed sheet (an `index-coverage-png`, packed by
+ * `packIndexedBobAtlas` with the alpha options the RGB bake would take) plus the palette, so the bob set's
  * recolours cost one sheet. A stem the DOM shows carries its frames in colour beside as `picture`.
  */
 export interface PalettedBobAtlas {

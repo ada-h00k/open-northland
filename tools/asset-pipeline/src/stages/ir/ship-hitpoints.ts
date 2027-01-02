@@ -6,8 +6,10 @@ const SHIPS: ReadonlySet<number> = new Set([
   VEHICLE_TYPE_CODES.VEHICLE_TYPE_SHIP_BIG,
 ]);
 
-/** Owner's choice: both ships take 10000 hit points where the original's table gives 5000, so a deck of
- *  bowmen or a shore of them does not sink one in seconds. */
+/**
+ * Our rule: both ships take 10000 hit points where the original's table gives 5000, so a deck of bowmen or a
+ * shore of them does not sink one in seconds.
+ */
 export const SHIP_HITPOINTS = 10_000;
 
 export function withShipHitpoints(vehicle: VehicleType): VehicleType {

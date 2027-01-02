@@ -27,14 +27,11 @@ export interface LookValueSources {
 }
 
 /**
- * Each look with the ground, life, cost and posts its type has as this look. The footprint is the record's own
- * at the look's first stage, its family body and reserved zone widened by a look of every other type of
- * the type's upgrade chain in the same set: above it the look its line rises to ({@link nextTierLook}),
- * below it the look its own house record draws there, else that type's default look. A map's original
- * house so reserves its own line's ground, not the ground of a larger look its nation builds instead.
- * The hit points and the cost of raising the type's own tier are the record's own at the first stage, so a
- * new house beside an old one changes neither of the old one's. The cost and the posts are stated only where
- * they differ from the type's.
+ * Each look with the ground, life, cost and posts its type has as this look. The footprint is the record's
+ * own at the look's first stage, its family body and reserved zone widened by the looks its own line rises to
+ * ({@link nextTierLook}) and comes from, so a map's original house reserves its own line's ground, not a
+ * larger look's. Hit points and cost are the record's own, so a new house beside an old one changes neither.
+ * Cost and posts are stated only where they differ from the type's.
  */
 export function withLookValues(looks: readonly BuildingLook[], sources: LookValueSources): BuildingLook[] {
   const records = new Map<string, HouseRecordLevels>();

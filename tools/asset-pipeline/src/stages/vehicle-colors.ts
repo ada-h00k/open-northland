@@ -74,8 +74,8 @@ export async function convertVehiclePaletteFamilies(
 /**
  * For every vehicle body whose record names a `playerRange`, writes one atlas per player colour
  * (`<bmd-basename>.<palette>_player_NN`): the body's palette with that range in the player's colour. The
- * palette's own stem is served anew beside them, so that all of them colour one shared sheet. Returns how
- * many owner atlases it wrote; a body or palette that does not read is skipped with a warning.
+ * palette's own stem is served anew beside them, so all of them colour one shared sheet. Returns how many it
+ * wrote; an unreadable body or palette is skipped with a warning.
  */
 export async function convertVehicleOwnerAtlases(
   bindings: readonly Pick<VehicleGraphicsBinding, 'bmd' | 'paletteName' | 'playerRange'>[],

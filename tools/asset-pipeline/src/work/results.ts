@@ -29,10 +29,9 @@ const ABANDONED_MS = 10 * MINUTE_MS;
 const CLAIM_POLL_MS = 50;
 
 /**
- * Task results on disk, each named by a digest of the task's input and of the code that makes it, so a
- * change of either finds no entry instead of a stale one. Builds of several checkouts share one
- * directory: an entry appears whole by a rename, and a build waits for the result another is making.
- * A store that cannot be read or written costs time, never a build: the run goes on without it after one note.
+ * Task results on disk, each named by a digest of the task's input and of the code that makes it, so a change
+ * of either finds no entry instead of a stale one. Builds of several checkouts share one directory: an entry
+ * appears whole by a rename. A store that cannot be read or written costs time, never a build.
  */
 export class ResultStore {
   readonly #code = new Map<string, Promise<TaskCode | undefined>>();

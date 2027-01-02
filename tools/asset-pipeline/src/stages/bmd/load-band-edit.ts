@@ -20,11 +20,10 @@ export interface CarriedLoad extends Pick<CarriedLoadBand, 'plainWalk' | 'fromBa
 }
 
 /**
- * The edit that moves a woman's carried load out of her dress band. A carry frame's load pixels are its
+ * The edit that moves a woman's carried load out of her dress band: a carry frame's load pixels are its
  * dress-band pixels where the plain walk's same frame, anchored alike, draws no dress. Throws when the
- * body's sheet has no plain or carry walk, a walk reaches past the sheet, a carry walk's length differs
- * from the plain walk's, or the sheet already draws in the load band: the sheet would ship with the load
- * left in the team colour.
+ * sheet's walks do not line up or it already draws in the load band: it would ship with the load left in the
+ * team colour.
  */
 export function carriedLoadBandEdit(load: CarriedLoad, bmd: Bmd): FrameEdit {
   const { name, plainWalk, fromBand, band, sequences } = load;

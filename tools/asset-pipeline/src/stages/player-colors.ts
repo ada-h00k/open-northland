@@ -141,10 +141,10 @@ async function bakeRecolours(
 }
 
 /**
- * Writes the sign atlas of each synthetic player colour under the stem the original's own palettes
- * give it (`ls_temp.human_playerNN`, one-based), toned from player 0's palette; it takes the place of
- * one already served there. A colour without sign records of its own reads it with player 0's, whose
- * frames every player's records share.
+ * Writes the sign atlas of each synthetic player colour under the stem the original's palettes give it
+ * (`ls_temp.human_playerNN`, one-based), toned from player 0's palette, in place of one already served there.
+ * A colour without sign records of its own reads it with player 0's, whose frames every player's records
+ * share.
  */
 export async function convertSignPlayerAtlases(
   atlases: BobAtlasCatalog,

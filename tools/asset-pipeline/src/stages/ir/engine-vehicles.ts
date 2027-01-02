@@ -86,8 +86,10 @@ export type EngineVehicleLanes = { -readonly [K in keyof EngineVehicleTables]: E
   readonly twinLooks: readonly TwinLook[];
 };
 
-/** Add every {@link ENGINE_VEHICLES} entry at its pinned ids whose `like` vehicle, yard and good and whose extra cost goods
- *  the pack carries; any other entry leaves the tables as they are. */
+/**
+ * Add every {@link ENGINE_VEHICLES} entry at its pinned ids whose `like` vehicle, yard and good and whose
+ * extra cost goods the pack carries; any other entry leaves the tables as they are.
+ */
 export function withEngineVehicles(tables: EngineVehicleTables): EngineVehicleLanes {
   let out: EngineVehicleLanes = { ...tables, twinLooks: [] };
   for (const vehicle of ENGINE_VEHICLES) out = withEngineVehicle(out, vehicle);
