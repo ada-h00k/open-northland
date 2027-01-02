@@ -1371,7 +1371,7 @@ export const chsGame = {
         graceTooltip:
           '你的所有神庙共用这份储备。用它支付的仪式在“行动”里举行。\n祭司献上：{good}。每件可得：{grace}。',
         tasks: {
-          bless: { label: '祝福', tooltip: '祝福神庙附近的士兵。' },
+          bless: { label: '祝福', tooltip: '用油治疗神庙附近的士兵。' },
           grace: { label: '恩典', tooltip: '积攒恩典，献上：{good}。如果同时要祝福，则先祝福。' },
         },
         nobodyGathersHint: '没有祭司在积攒恩典。可以在祭司面板的“生产”里开启。',

@@ -1456,7 +1456,7 @@ export const itGame = {
         graceTooltip:
           'Una riserva comune a tutti i tuoi templi. I riti che paga si celebrano tra le Azioni.\nI sacerdoti offrono: {good}. Ogni pezzo dà: {grace}.',
         tasks: {
-          bless: { label: 'Benedizioni', tooltip: 'Benedice i soldati vicino al tempio.' },
+          bless: { label: 'Benedizioni', tooltip: "Cura con l'olio i soldati vicino al tempio." },
           grace: {
             label: 'Grazia',
             tooltip: 'Raccoglie grazia e offre: {good}. Se deve anche benedire, lo fa per primo.',

@@ -1372,7 +1372,7 @@ export const chtGame = {
         graceTooltip:
           '你的所有神廟共用這份儲備。用它支付的儀式在「行動」裡舉行。\n祭司獻上：{good}。每件可得：{grace}。',
         tasks: {
-          bless: { label: '祝福', tooltip: '祝福神廟附近的士兵。' },
+          bless: { label: '祝福', tooltip: '用油治療神廟附近的士兵。' },
           grace: { label: '恩典', tooltip: '積攢恩典，獻上：{good}。如果同時要祝福，則先祝福。' },
         },
         nobodyGathersHint: '沒有祭司在積攢恩典。可以在祭司面板的「生產」裡開啟。',

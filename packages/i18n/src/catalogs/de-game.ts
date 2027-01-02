@@ -1529,7 +1529,7 @@ export const deGame = {
         graceTooltip:
           'Ein Vorrat für alle deine Tempel. Die Riten dafür hältst du unter Aktionen ab.\nDie Priester opfern: {good}. Jedes Stück gibt: {grace}.',
         tasks: {
-          bless: { label: 'Segnen', tooltip: 'Segnet die Soldaten in der Nähe des Tempels.' },
+          bless: { label: 'Segnen', tooltip: 'Heilt mit Öl die Soldaten in der Nähe des Tempels.' },
           grace: {
             label: 'Gnade',
             tooltip: 'Sammelt Gnade und opfert: {good}. Soll er auch segnen, kommt das zuerst.',
