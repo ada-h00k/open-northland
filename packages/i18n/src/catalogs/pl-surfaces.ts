@@ -156,7 +156,7 @@ export const plSurfaces = {
       sit: 'Usiądź tutaj',
       choose: 'Wybierz',
       observerName: 'Obserwator',
-      observerDetail: 'Oglądaj rozgrywkę - podejrzyj każdą jednostkę i budynek, ale bez wydawania rozkazów',
+      observerDetail: 'Widzisz wszystkie jednostki i budynki, ale nie wydajesz rozkazów',
       observerTaken: 'Obserwujesz',
       teamColour: 'Kolor drużyny',
       teamColourLocked: 'ta mapa ma stałe kolory',
@@ -238,16 +238,16 @@ export const plSurfaces = {
           factor: '×{factor}',
         },
         buildingHitpoints: {
-          label: 'Wytrzymałość budynków',
-          detail: 'Punkty wytrzymałości każdego budynku.',
+          label: 'Zdrowie budynków',
+          detail: 'Punkty zdrowia każdego budynku.',
         },
         aiHitpoints: {
-          label: 'Życie jednostek AI',
-          detail: 'Punkty życia jednostek graczy komputerowych i AI mapy.',
+          label: 'Zdrowie jednostek AI',
+          detail: 'Punkty zdrowia jednostek graczy komputerowych i AI mapy.',
         },
         playerHitpoints: {
-          label: 'Życie jednostek graczy',
-          detail: 'Punkty życia jednostek graczy-ludzi.',
+          label: 'Zdrowie jednostek graczy',
+          detail: 'Punkty zdrowia jednostek graczy-ludzi.',
         },
         needsRate: {
           label: 'Tempo potrzeb',
@@ -411,13 +411,12 @@ export const plSurfaces = {
       postFxTip: 'Winieta i ocieplenie barw nakładane na obraz świata.',
       occlusionFill: 'Wypełnienie zasłoniętych jednostek',
       occlusionFillTip:
-        'Jednostka stojąca za budynkiem, murem lub drzewem jest widoczna jako półprzezroczyste wypełnienie w kolorze swojej drużyny. Przy włączonym konturze wypełnienie jest słabsze. W widoku prześwitującym oznacza tak wszystkie jednostki.',
+        'Jednostkę za budynkiem, murem lub drzewem widać jako półprzezroczystą plamę w kolorze drużyny.',
       occlusionOutline: 'Kontur zasłoniętych jednostek',
-      occlusionOutlineTip:
-        'Jednostka stojąca za budynkiem, murem lub drzewem jest widoczna jako kontur w kolorze swojej drużyny. W widoku prześwitującym oznacza tak wszystkie jednostki.',
+      occlusionOutlineTip: 'Jednostkę za budynkiem, murem lub drzewem widać jako kontur w kolorze drużyny.',
       integerScaling: 'Skalowanie całkowite',
       integerScalingTip:
-        'Przybliża tylko pełnymi krokami (½×, 1×, 2×, 3×…), więc każdy piksel grafiki zajmuje całą liczbę pikseli ekranu i nigdy nie jest przeskalowany ułamkowo. Widok przeskakuje między krokami zamiast płynnie się zmieniać.',
+        'Przybliża tylko pełnymi krokami (½×, 1×, 2×, 3×…). Grafika zostaje ostra, ale widok przeskakuje.',
       displayHeading: 'Ekran',
       cursorHeading: 'Kursor myszy',
       cursorTheme: 'Wygląd kursora',
@@ -453,10 +452,9 @@ export const plSurfaces = {
       accessibilityHeading: 'Dostępność',
       teamColorStrength: 'Natężenie kolorów graczy',
       teamColorStrengthTip:
-        'Wzmacnia kolory graczy na minimapie, serduszkach zdrowia, w powiadomieniach i panelach, dla graczy z wadami widzenia barw. Poziom 1 to oryginalna paleta, poziom 10 jest najbardziej wyrazisty i nie zmienia tego, jaki kolor ma gracz.',
+        'Mocniejsze kolory graczy na minimapie, serduszkach zdrowia i w panelach, dla osób z wadami widzenia barw. Poziom 1 to oryginalna paleta.',
       colorBlindFilter: 'Filtr daltonizmu',
-      colorBlindFilterTip:
-        'Obejmujący cały ekran filtr korekcyjny dla daltonistów; wyłączenie pozostawia obraz bez zmian.',
+      colorBlindFilterTip: 'Koryguje barwy całego ekranu dla daltonistów.',
       colorBlindFilterOff: 'Wył.',
       colorBlindFilterDeuteranopia: 'Czerwono-zielony (deuteranopia)',
       colorBlindFilterProtanopia: 'Ślepota na czerwień (protanopia)',
@@ -484,38 +482,31 @@ export const plSurfaces = {
       pixelArtFilterSuperXbrTip: 'Łagodniejsze niż xBRZ, z miększymi krawędziami.',
       pixelArtFilterMmpxTip: 'Wygładza kształty, ale zachowuje oryginalne kolory i pikselowy charakter.',
       softShadows: 'Ulepszone cienie',
-      softShadowsTip:
-        'Pogłębia i zmiękcza cienie budynków, drzew i dekoracji. Osadnicy i zwierzęta rzucają cień własnej sylwetki, pochylony zgodnie ze światłem budynków. Po wyłączeniu zostają cienie oryginału.',
+      softShadowsTip: 'Głębsze i miększe cienie. Osadnicy i zwierzęta rzucają cień własnej sylwetki.',
       enhancedWater: 'Ulepszona woda',
-      enhancedWaterTip:
-        'Krzyżujące się fale ze spokojnymi i wzburzonymi obszarami, zmienne odblaski, fale zalewające plażę i cofające się, ciemniejsze płycizny i jeszcze ciemniejsza głębia oraz chłodniejszy, bardziej niebieski kolor. Po wyłączeniu zostaje woda oryginału.',
+      enhancedWaterTip: 'Ruchome fale i odblaski, przybój na plaży i ciemniejsza głębia.',
       buildingDamage: 'Zniszczenia budynków',
-      buildingDamageTip:
-        'Wyrwy w dachach, odsłonięte belki, dym, ogień i odpadające fragmenty. Wyłącz, aby używać prostszego dymu i odciążyć grafikę.',
+      buildingDamageTip: 'Wyrwy w dachach, ogień i odpadające fragmenty. Po wyłączeniu zostaje prosty dym.',
       distantDetail: 'Więcej szczegółów w oddaleniu',
       distantDetailTip:
-        'Gdy kamera się oddala, gra zwykle przestaje rysować to, czego i tak nie widać: najpierw cienie osadników i zwierząt, ślady stóp i kołysanie drzew, potem dymki, serca, gwiazdki i cienie drzew, a w najszerszym widoku szyldy przy drzwiach. Budynki, osadnicy i kolory graczy zostają zawsze. Po włączeniu wszystkie te szczegóły zostają przy każdym oddaleniu, co w dużej osadzie obniża liczbę klatek.',
+        'Cienie, ślady stóp, dymki i szyldy widać przy każdym oddaleniu. W dużej osadzie obniża liczbę klatek.',
       environmentMotion: 'Ruch otoczenia',
       environmentMotionTip:
-        'Drzewa, które oryginał rysuje jedną nieruchomą klatką, kołyszą się na wietrze razem ze swoim cieniem, ryby pływają płynnie, a wiatr w roślinności projektu jest wygładzony. Osadnicy i zwierzęta zachowują krok oryginału, a oryginalne animacje nie dostają dodatkowych klatek. We wczytanym zapisie drzewa stoją nieruchomo.',
+        'Drzewa kołyszą się na wietrze, a ryby pływają płynnie. We wczytanym zapisie drzewa stoją nieruchomo.',
       groundedBuildings: 'Osadzenie budynków w terenie',
-      groundedBuildingsTip:
-        'Budynki, palisady i kamienne mury lekko zapadają się w teren, na którym stoją: miękki cień wzdłuż ścian, kępki trawy na łące i zaspa na śniegu, każde w świetle własnej ściany. Po wyłączeniu zostaje wygląd oryginału.',
+      groundedBuildingsTip: 'Miękki cień, trawa albo śnieg u podstawy budynków, palisad i murów.',
       blood: 'Krew',
-      bloodTip:
-        'Rozpryski przy trafieniach i zanikające plamy na ziemi, postaciach oraz pobliskich przedmiotach i obiektach. Wyłączenie usuwa również istniejące plamy.',
+      bloodTip: 'Rozpryski przy trafieniach i plamy, które z czasem znikają.',
       bonesFade: 'Znikające kości',
-      bonesFadeTip:
-        'Kości poległych chwilę leżą nietknięte, a potem powoli znikają, po pięciu minutach gry nie ma po nich śladu. Wyłączone zostają na ziemi na zawsze.',
+      bonesFadeTip: 'Kości poległych znikają po pięciu minutach gry. Po wyłączeniu zostają na zawsze.',
       equipmentEffects: 'Efekty ekwipunku',
       equipmentEffectsTip:
-        'Noszony ekwipunek widać na postaci: wokół stóp każdego, kto ma amulet, krąży łuk światła w kolorze amuletu, po jednym na każdy rodzaj, a za idącym z amuletem wiatru ciągną się podmuchy wiatru.',
+        'Wokół stóp noszącego amulet krąży światło w kolorze amuletu. Za noszącym Amulet Wiatru ciągną się podmuchy.',
       weather: 'Pogoda',
-      weatherTip:
-        'Deszcz, śnieg i burze piaskowe tam, gdzie przewiduje je mapa: padające krople i płatki, mgła i światło burzy, mokra i zaśnieżona ziemia, rozpryski, wiatr i grzmoty. Pogoda nigdy nie zmienia samej rozgrywki. Po wyłączeniu niebo jest czyste, a pogody nie słychać.',
+      weatherTip: 'Deszcz, śnieg i burze piaskowe tam, gdzie przewiduje je mapa. Nie wpływa na rozgrywkę.',
       dayNight: 'Cykl dnia i nocy',
       dayNightTip:
-        'Dzień i noc tam, gdzie prowadzi je mapa lub reguła gry: słońce, zmierzch i noc, w której ogniska, domy i osadnicy rozświetlają mapę. Cykl nigdy nie zmienia samej rozgrywki. Po wyłączeniu zawsze jest dzień, a grafika ma mniej pracy; mroczne mapy są wtedy równomiernie przyciemnione.',
+        'Dzień i noc tam, gdzie przewiduje je mapa lub zasady gry. Nie wpływa na rozgrywkę. Po wyłączeniu zawsze jest dzień.',
       menuScale: 'Skala menu',
       menuScaleTip: 'Wielkość przycisków i napisów w menu głównym.',
       uiScale: 'Skala interfejsu w grze',
@@ -528,8 +519,7 @@ export const plSurfaces = {
       soundInBackgroundTip:
         'Dźwięk gra dalej, gdy karta gry jest ukryta albo aktywne jest inne okno. Po wyłączeniu cichnie do czasu powrotu do gry.',
       monoSound: 'Dźwięk mono',
-      monoSoundTip:
-        'Łączy oba kanały stereo w jeden i odtwarza go po obu stronach, więc nic nie ginie na jednym głośniku albo jednym uchu.',
+      monoSoundTip: 'Ten sam dźwięk po obu stronach, dla jednego głośnika albo jednego ucha.',
       jinglesEnabled: 'Melodie zdarzeń',
       jinglesEnabledTip:
         'Krótkie melodie po ukończeniu budynku, odkryciu, narodzinach, ślubie i otwarciu skrzyni. Alarmy, śmierć i koniec misji słychać zawsze.',
@@ -539,11 +529,11 @@ export const plSurfaces = {
       unitResponseModes: { all: 'Zawsze', selection: 'Tylko przy zaznaczeniu', off: 'Nigdy' },
       musicSource: 'Muzyka',
       musicSourceTip:
-        'Muzyka mapy gra utwór tej mapy i zmienia nastrój przy walce. Muzyka nacji gra na zmianę utwory twojego ludu. Własne nagranie mapy i muzyka wybrana przez mapę grają zawsze.',
+        'Mapa: utwór tej mapy, w walce inny. Nacja: na zmianę utwory twojej nacji. Muzykę wybraną przez mapę słychać zawsze.',
       musicSources: { map: 'Mapa', nation: 'Nacja' },
       soundQuality: 'Jakość dźwięków',
       soundQualityTip:
-        'Bezstratne to oryginalne nagrania. Lekkie są skompresowane i ważą kilka razy mniej, co skraca wczytywanie w przeglądarce. Różnicę trudno usłyszeć.',
+        'Bezstratna to oryginalne nagrania. Lekka waży kilka razy mniej i szybciej się wczytuje w przeglądarce.',
       soundQualities: { lossless: 'Bezstratna', compact: 'Lekka' },
       volumeHeading: 'Głośność',
       volumeTest: 'Odsłuchaj',
@@ -588,14 +578,11 @@ export const plSurfaces = {
       debugHeading: 'Debug',
       noticesHeading: 'Powiadomienia',
       noticeNewSoldier: 'Nowy żołnierz',
-      noticeNewSoldierTip:
-        'Informuje, gdy mężczyzna ukończy szkolenie w koszarach i chwyci za broń. Wyłączenie usuwa tę wiadomość z listy razem z melodią.',
+      noticeNewSoldierTip: 'Wiadomość i melodia, gdy mężczyzna ukończy szkolenie w koszarach.',
       noticeAdultMan: 'Dorosły mężczyzna',
-      noticeAdultManTip:
-        'Informuje, gdy dziecko staje się dorosłym mężczyzną, który może przyjąć zawód i ożenić się. Wyłączenie usuwa tę wiadomość z listy razem z melodią.',
+      noticeAdultManTip: 'Wiadomość i melodia, gdy chłopiec dorośnie.',
       noticeAdultWoman: 'Dorosła kobieta',
-      noticeAdultWomanTip:
-        'Informuje, gdy dziecko staje się dorosłą kobietą, która może wyjść za mąż. Wyłączenie usuwa tę wiadomość z listy razem z melodią.',
+      noticeAdultWomanTip: 'Wiadomość i melodia, gdy dziewczynka dorośnie.',
       originalGame: 'Oryginalna gra',
       originalGameTip:
         'Zainstalowana gra Cultures, którą znalazło sprawdzenie. Wersja w przeglądarce pamięta tylko, która to gra.',
@@ -881,11 +868,11 @@ export const plSurfaces = {
     heading: 'Wskazówka',
     tips: {
       queueOrders:
-        '{shift} + klik ustawia polecenie w kolejce za bieżącym: ruch, atak, budowę, musztrę, drogowskazy, skrzynie, zakładanie przedmiotów, potrzeby, zwiad, zajmowanie zwierząt, wsiadanie oraz jazdę, atak i załadunek pojazdów.',
+        '{shift} + klik dodaje polecenie do kolejki, za bieżącym. Działa z ruchem, atakiem, budową i większością innych rozkazów.',
       buildMany: 'Przytrzymaj {shift} przy stawianiu budynku, a postawisz kilka takich, po jednym na klik.',
       attackMove: '{key} to atak w ruchu: jednostki idą do celu i atakują wszystko po drodze.',
       dockShips:
-        '{key} cumuje zaznaczone statki przy wskazanym brzegu, każdy w swoim miejscu. Z Ctrl/Cmd (klik po {key} albo prawy klik przy brzegu) po zacumowaniu wysiadają wszyscy prócz dowódców, a statki mogą od razu odpłynąć; z Alt wysiadają wszyscy.',
+        '{key} cumuje zaznaczone statki przy wskazanym brzegu. Z Ctrl/Cmd (klik po {key} albo prawy klik przy brzegu) po zacumowaniu wysiadają wszyscy prócz dowódców, z Alt wysiadają wszyscy.',
       postGraduates:
         'W oknie asystenta ({key}) opcja „{graduatesOption}” sama wysyła świeżo wyszkolonych osadników ze szkół do warsztatów.',
       moveFlags:

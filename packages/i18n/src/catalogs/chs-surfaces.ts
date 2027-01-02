@@ -405,14 +405,11 @@ export const chsSurfaces = {
       postFx: '后期处理',
       postFxTip: '叠加在世界画面上的暗角和暖色调色。',
       occlusionFill: '被遮挡单位的填充',
-      occlusionFillTip:
-        '站在建筑、城墙或树木后的单位，会以其队伍颜色的半透明填充显示在遮挡物之上。同时开启轮廓时，填充在轮廓下变浅。透视视图中所有单位都会这样标出。',
+      occlusionFillTip: '建筑、围墙或树木后面的单位以队伍颜色的半透明填充显示。',
       occlusionOutline: '被遮挡单位的轮廓',
-      occlusionOutlineTip:
-        '站在建筑、城墙或树木后的单位，会以其队伍颜色的轮廓显示在遮挡物之上。透视视图中所有单位都会这样标出。',
+      occlusionOutlineTip: '建筑、围墙或树木后面的单位以队伍颜色的轮廓显示。',
       integerScaling: '整数缩放',
-      integerScalingTip:
-        '仅以整数级缩放（½×、1×、2×、3×…），使图像的每个像素都占据整数个屏幕像素，不会被小数比例重新采样。视图在各级之间直接切换，而非平滑过渡。',
+      integerScalingTip: '仅按整级缩放（½×、1×、2×、3×…）。画面保持清晰，但视图会跳动。',
       displayHeading: '显示',
       cursorHeading: '鼠标指针',
       cursorTheme: '指针外观',
@@ -445,10 +442,9 @@ export const chsSurfaces = {
         '每个已编入编队的单位旁会显示一个小小的编队编号。属于多个编队的单位最多显示三个，例如 1,2,3。',
       accessibilityHeading: '无障碍',
       teamColorStrength: '队伍颜色强度',
-      teamColorStrengthTip:
-        '为色觉障碍玩家增强小地图、生命值心形、通知和面板中的玩家颜色。1 级为原始调色板，10 级最鲜明，且不会改变玩家对应的颜色。',
+      teamColorStrengthTip: '在小地图、生命值心形和面板上加强玩家颜色，方便色觉障碍玩家。1级为原始调色板。',
       colorBlindFilter: '色盲滤镜',
-      colorBlindFilterTip: '为色盲玩家提供的全屏校正滤镜；关闭则画面保持不变。',
+      colorBlindFilterTip: '为色盲玩家校正整个屏幕的颜色。',
       colorBlindFilterOff: '关闭',
       colorBlindFilterDeuteranopia: '红绿色盲（绿色盲）',
       colorBlindFilterProtanopia: '红色盲（红色盲）',
@@ -475,37 +471,27 @@ export const chsSurfaces = {
       pixelArtFilterSuperXbrTip: '比 xBRZ 更柔和，边缘更平缓。',
       pixelArtFilterMmpxTip: '平滑形状，但保留原版的色彩和像素质感。',
       softShadows: '增强阴影',
-      softShadowsTip:
-        '加深并柔化建筑、树木和装饰物的阴影。居民和动物会投下自身轮廓的阴影，倾斜方向与建筑所用的光照一致。关闭则保留原版阴影。',
+      softShadowsTip: '更深、更柔和的阴影。居民和动物投下自身轮廓的影子。',
       enhancedWater: '增强水面',
-      enhancedWaterTip:
-        '交错的涌浪与平静、汹涌交替的水域、流动的波光、涌上沙滩又退去的浪花、更暗的浅水和更暗的深水，以及更冷更蓝的色调。关闭则保留原版水面。',
+      enhancedWaterTip: '流动的波浪和闪光、海滩上的浪花和更暗的深水。',
       buildingDamage: '建筑损毁',
-      buildingDamageTip:
-        '破损的屋顶、裸露的梁木、烟雾、火焰和飞溅的碎片。关闭后改用更简单的烟雾，减轻图形负担。',
+      buildingDamageTip: '破损的屋顶、火焰和飞散的碎片。关闭后只有简单的烟雾。',
       distantDetail: '缩小时保留更多细节',
-      distantDetailTip:
-        '镜头拉远时，游戏通常不再绘制小到看不清的内容：先是居民和动物的阴影、脚印和树木的摇动，然后是想法气泡、爱心、星星和树木的阴影，在最远的视角下还有门前的招牌。建筑、居民和玩家颜色始终保留。开启则在任何缩放下都保留以上内容，在大型聚落中会降低帧率。',
+      distantDetailTip: '阴影、脚印、思绪气泡和招牌在任何缩放级别都显示。在大型聚落中会降低帧率。',
       environmentMotion: '环境动态',
-      environmentMotionTip:
-        '原版只用一帧静止画面绘制的树木会连同阴影随风摇曳，鱼会平滑地游动，本项目自带植被中的微风也更加平滑。居民和动物保留原版的步伐，原版动画不会增加额外的帧。在载入的存档中，树木保持静止。',
+      environmentMotionTip: '树木随风摇摆，鱼儿游动流畅。载入存档后树木静止不动。',
       groundedBuildings: '建筑融入地面',
-      groundedBuildingsTip:
-        '建筑、木栅栏和防御墙会略微沉入所在的地面：墙边的柔和阴影、草地上的草丛、雪地上的积雪，各自处在自身墙面的光照之中。关闭则保留原版外观。',
+      groundedBuildingsTip: '建筑、木栅栏和围墙底部有柔和的阴影、草丛或积雪。',
       blood: '血迹',
-      bloodTip: '命中时的血液喷溅，以及地面、角色和附近物体上逐渐消退的血迹。关闭时也会清除已有的血迹。',
+      bloodTip: '命中时的血溅和逐渐消退的血迹。',
       bonesFade: '骸骨消散',
-      bonesFadeTip:
-        '阵亡者的骸骨会完整地留存一段时间，然后慢慢消散，游戏时间五分钟后完全消失。关闭则永远留在地上。',
+      bonesFadeTip: '阵亡者的骸骨在五分钟游戏时间后消失。关闭后永久保留。',
       equipmentEffects: '装备特效',
-      equipmentEffectsTip:
-        '人物会显示所佩戴的装备：佩戴护身符者的脚边环绕着一道护身符颜色的光弧，每种护身符一道；佩戴疾风护符者行走时身后拖着阵阵风痕。',
+      equipmentEffectsTip: '佩戴护身符的人脚边环绕着护身符颜色的光。佩戴疾风护符的人身后带起阵风。',
       weather: '天气',
-      weatherTip:
-        '在地图需要的地方出现雨、雪和沙尘暴：落下的雨滴和雪花、雾气和风暴的光线、潮湿和积雪的地面、水花、风声和雷声。天气从不改变游戏本身。关闭则显示晴朗的天空，天气也不再发出声音。',
+      weatherTip: '在地图规定之处出现雨、雪和沙暴。不影响游戏本身。',
       dayNight: '昼夜循环',
-      dayNightTip:
-        '在地图或游戏规则运行昼夜的地方显示：太阳、黄昏，以及篝火、房屋和居民照亮地图的夜晚。昼夜循环不会改变游戏本身。关闭后始终是白天，图形负担更轻；黑暗地图则均匀变暗。',
+      dayNightTip: '在地图或游戏规则规定之处出现昼夜。不影响游戏本身。关闭后始终是白天。',
       menuScale: '菜单缩放',
       menuScaleTip: '主菜单中按钮和文字的大小。',
       uiScale: '游戏内界面缩放',
@@ -517,7 +503,7 @@ export const chsSurfaces = {
       soundInBackgroundTip:
         '游戏标签页被隐藏或其他窗口获得焦点时继续播放声音。关闭则声音渐弱，直到你返回游戏。',
       monoSound: '单声道',
-      monoSoundTip: '将两个立体声声道混合为一个并在两侧播放，即使只用一个扬声器或一只耳朵也不会漏掉声音。',
+      monoSoundTip: '两侧声音相同，适合单个扬声器或单耳使用。',
       jinglesEnabled: '事件乐曲',
       jinglesEnabledTip:
         '建筑完工、新发现、出生、婚礼和打开箱子时的简短乐曲。警报、死亡和任务结束的声音始终播放。',
@@ -526,10 +512,10 @@ export const chsSurfaces = {
       unitResponseModes: { all: '始终', selection: '仅首次选中', off: '从不' },
       musicSource: '音乐',
       musicSourceTip:
-        '地图音乐播放该地图自己的曲目，并随战斗切换情绪。民族音乐轮流播放你民族的曲目。地图自带的录音和地图选择的音乐总会播放。',
+        '地图：该地图的配乐，战斗时会变化。民族：轮流播放你的民族的曲目。地图指定的音乐始终播放。',
       musicSources: { map: '地图', nation: '民族' },
       soundQuality: '音效质量',
-      soundQualityTip: '无损保留原始录音。轻量将其压缩到几分之一，浏览器中的加载时间更短。差别很难听出。',
+      soundQualityTip: '无损保留原始录音。轻量小好几倍，在浏览器中加载更快。',
       soundQualities: { lossless: '无损', compact: '轻量' },
       volumeHeading: '音量',
       volumeTest: '试听',
@@ -573,11 +559,11 @@ export const chsSurfaces = {
       debugHeading: '调试',
       noticesHeading: '通知',
       noticeNewSoldier: '新士兵',
-      noticeNewSoldierTip: '当男子在兵营完成训练并成为士兵时提示。关闭后，该通知连同提示音不再显示。',
+      noticeNewSoldierTip: '男人在兵营完成训练时显示消息并播放提示音乐。',
       noticeAdultMan: '成年男子',
-      noticeAdultManTip: '当孩子成年为男子（可以从事职业并结婚）时提示。关闭后，该通知连同提示音不再显示。',
+      noticeAdultManTip: '男孩成年时显示消息并播放提示音乐。',
       noticeAdultWoman: '成年女子',
-      noticeAdultWomanTip: '当孩子成年为女子（可以结婚）时提示。关闭后，该通知连同提示音不再显示。',
+      noticeAdultWomanTip: '女孩成年时显示消息并播放提示音乐。',
       originalGame: '原版游戏',
       originalGameTip: '检测时找到的已安装 Cultures 游戏。浏览器版只记住是哪一款游戏。',
       originalGameUnknown: '尚未找到',
@@ -859,8 +845,7 @@ export const chsSurfaces = {
   loadingTips: {
     heading: '提示',
     tips: {
-      queueOrders:
-        '{shift} + 点击可将命令排在当前命令之后：行走、攻击、建造工地、训练、路标、箱子、穿戴、需求、探索、收服动物、登乘，以及载具的行驶、攻击和装载。',
+      queueOrders: '{shift} + 点击可将命令排在当前命令之后。适用于移动、攻击、工地和大多数其他命令。',
       buildMany: '放置建筑时按住 {shift}，每点击一次放置一座，可以连续放置多座。',
       attackMove: '{key} 为攻击移动：单位走向目标，并攻击沿途遇到的一切。',
       dockShips:

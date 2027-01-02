@@ -454,13 +454,13 @@ export const deSurfaces = {
       postFxTip: 'Legt eine Vignette und warme Farbtöne über die Spielwelt.',
       occlusionFill: 'Füllung verdeckter Einheiten',
       occlusionFillTip:
-        'Zeigt eine Einheit hinter einem Gebäude, einer Mauer oder einem Baum als halbtransparente Füllung in ihrer Teamfarbe über dem Verdeckenden. Ist auch der Umriss an, wird die Füllung unter dem Umriss heller. In der Durchsicht gilt das für alle Einheiten.',
+        'Eine Einheit hinter einem Gebäude, einer Mauer oder einem Baum ist als halbdurchsichtige Fläche in ihrer Teamfarbe zu sehen.',
       occlusionOutline: 'Umriss verdeckter Einheiten',
       occlusionOutlineTip:
-        'Zeigt eine Einheit hinter einem Gebäude, einer Mauer oder einem Baum als Umriss in ihrer Teamfarbe über dem Verdeckenden. In der Durchsicht gilt das für alle Einheiten.',
+        'Eine Einheit hinter einem Gebäude, einer Mauer oder einem Baum ist als Umriss in ihrer Teamfarbe zu sehen.',
       integerScaling: 'Ganzzahlige Skalierung',
       integerScalingTip:
-        'Zoomt nur in ganzen Stufen (½×, 1×, 2×, 3×…), sodass jedes Pixel der Grafik eine ganze Zahl von Bildschirmpixeln abdeckt und nie durch einen gebrochenen Maßstab neu abgetastet wird. Die Ansicht springt zwischen den Stufen, statt zu gleiten.',
+        'Zoomt nur in ganzen Stufen (½×, 1×, 2×, 3×…). Die Grafik bleibt scharf, aber die Ansicht springt.',
       displayHeading: 'Bildschirm',
       cursorHeading: 'Mauszeiger',
       cursorTheme: 'Aussehen des Mauszeigers',
@@ -498,10 +498,9 @@ export const deSurfaces = {
       accessibilityHeading: 'Barrierefreiheit',
       teamColorStrength: 'Stärke der Spielerfarben',
       teamColorStrengthTip:
-        'Macht die Spielerfarben auf der Minikarte, den Lebensherzen, in Meldungen und Fenstern kräftiger, für farbenschwache Spieler. Stufe 1 ist die ursprüngliche Palette; Stufe 10 ist die kräftigste, ohne zu ändern, welche Farbe ein Spieler hat.',
+        'Kräftigere Spielerfarben auf der Minikarte, den Lebensherzen und in Fenstern, für farbenschwache Spieler. Stufe 1 ist die ursprüngliche Palette.',
       colorBlindFilter: 'Farbblindfilter',
-      colorBlindFilterTip:
-        'Ein bildschirmweiter Korrekturfilter für farbblinde Spieler; ausgeschaltet bleibt das Bild unverändert.',
+      colorBlindFilterTip: 'Korrigiert die Farben des ganzen Bildschirms für farbenblinde Spieler.',
       colorBlindFilterOff: 'Aus',
       colorBlindFilterDeuteranopia: 'Rot-Grün (Deuteranopie)',
       colorBlindFilterProtanopia: 'Rotblind (Protanopie)',
@@ -529,38 +528,32 @@ export const deSurfaces = {
       pixelArtFilterSuperXbrTip: 'Weicher als xBRZ, mit sanfteren Kanten.',
       pixelArtFilterMmpxTip: 'Glättet Formen, behält aber die Originalfarben und den Pixel-Look.',
       softShadows: 'Verbesserte Schatten',
-      softShadowsTip:
-        'Verstärkt und glättet die Schatten von Gebäuden, Bäumen und Dekorationen. Siedler und Tiere werfen Schatten ihrer eigenen Umrisse, ausgerichtet nach derselben Lichtquelle wie die Gebäude. Aus verwendet die Originalschatten.',
+      softShadowsTip: 'Tiefere, weichere Schatten. Siedler und Tiere werfen Schatten ihrer eigenen Umrisse.',
       enhancedWater: 'Verbessertes Wasser',
-      enhancedWaterTip:
-        'Sich kreuzende Wellen mit ruhigen und rauen Bereichen, wandernder Schimmer, Brandung, die den Strand hinaufläuft und zurückweicht, dunklere flache und noch dunklere tiefe Stellen und kühlere Blautöne. Aus verwendet das Originalwasser.',
+      enhancedWaterTip: 'Bewegte Wellen und Schimmer, Brandung am Strand und dunkleres tiefes Wasser.',
       buildingDamage: 'Gebäudeschäden',
-      buildingDamageTip:
-        'Beschädigte Dächer, freiliegende Balken, Rauch, Feuer und Trümmer. Ausschalten reduziert die Grafiklast auf einfachen Rauch.',
+      buildingDamageTip: 'Beschädigte Dächer, Feuer und Trümmer. Ausgeschaltet bleibt einfacher Rauch.',
       distantDetail: 'Mehr Details beim Herauszoomen',
       distantDetailTip:
-        'Je weiter die Kamera herauszoomt, desto mehr lässt das Spiel normalerweise weg, was ohnehin zu klein ist: zuerst die Schatten von Siedlern und Tieren, Fußspuren und das Schwanken der Bäume, dann Gedankenblasen, Herzen, Sterne und die Schatten der Bäume und in der weitesten Ansicht die Schilder an den Türen. Gebäude, Siedler und Spielerfarben bleiben immer. Ein behält all das in jeder Zoomstufe, was in großen Siedlungen Bildrate kostet.',
+        'Schatten, Fußspuren, Gedankenblasen und Schilder sind in jeder Zoomstufe zu sehen. Kostet in großen Siedlungen Bildrate.',
       environmentMotion: 'Bewegte Umgebung',
       environmentMotionTip:
-        'Bäume, die im Original nur ein Einzelbild haben, wiegen sich samt Schatten im Wind. Fische schwimmen flüssig, und die Bewegung der eigenen Pflanzengrafiken wird geglättet. Siedler und Tiere behalten ihre ursprünglichen Bewegungsschritte; Originalanimationen erhalten keine zusätzlichen Bilder. In geladenen Spielständen stehen Bäume still.',
+        'Bäume wiegen sich im Wind, und Fische schwimmen flüssig. In geladenen Spielständen stehen Bäume still.',
       groundedBuildings: 'Gebäudeübergänge zum Boden',
-      groundedBuildingsTip:
-        'Gebäude, Palisaden und Steinmauern fügen sich in ihren Untergrund ein: weiche Schatten entlang der Wände, Grasbüschel auf Wiesen und Schneewehen im Schnee, jeweils passend zur Beleuchtung der Wand. Aus behält das ursprüngliche Aussehen bei.',
+      groundedBuildingsTip: 'Weicher Schatten, Gras oder Schnee am Fuß von Gebäuden, Palisaden und Mauern.',
       blood: 'Blut',
-      bloodTip:
-        'Blutspritzer bei Treffern und verblassende Flecken auf dem Boden, Figuren und nahen Gegenständen. Ausschalten entfernt auch vorhandenes Blut.',
+      bloodTip: 'Blutspritzer bei Treffern und Flecken, die mit der Zeit verblassen.',
       bonesFade: 'Verblassende Knochen',
       bonesFadeTip:
-        'Die Knochen der Gefallenen liegen eine Weile unberührt und verblassen dann langsam, nach fünf Minuten Spielzeit sind sie fort. Ausgeschaltet bleiben sie für immer liegen.',
+        'Die Knochen der Gefallenen verschwinden nach fünf Minuten Spielzeit. Ausgeschaltet bleiben sie für immer liegen.',
       equipmentEffects: 'Ausrüstungseffekte',
       equipmentEffectsTip:
-        'Getragene Ausrüstung ist an der Figur zu sehen: Um die Füße jedes Amulettträgers läuft ein Lichtbogen in der Farbe des Amuletts, einer je Art, und hinter dem Träger des Windamuletts ziehen im Lauf Windstöße her.',
+        'Um die Füße eines Amulettträgers läuft Licht in der Farbe des Amuletts. Hinter dem Träger des Windamuletts ziehen Windstöße her.',
       weather: 'Wetter',
-      weatherTip:
-        'Regen, Schnee und Sandstürme nach Vorgabe der Karte: Tropfen und Flocken, Nebel und Sturmlicht, nasser und verschneiter Boden, Spritzer, Wind und Donner. Das Wetter beeinflusst den Spielablauf nicht. Aus zeigt klaren Himmel und schaltet Wettergeräusche ab.',
+      weatherTip: 'Regen, Schnee und Sandstürme nach Vorgabe der Karte. Beeinflusst den Spielablauf nicht.',
       dayNight: 'Tag-und-Nacht-Zyklus',
       dayNightTip:
-        'Tag und Nacht, wo die Karte oder die Spielregel sie vorgibt: Sonne, Dämmerung und eine Nacht, in der Feuer, Häuser und Siedler die Karte erhellen. Der Zyklus ändert nie das Spiel selbst. Ausgeschaltet bleibt es Tag und die Grafiklast sinkt; dunkle Karten sind dann gleichmäßig abgedunkelt.',
+        'Tag und Nacht, wo die Karte oder die Spielregeln sie vorgeben. Beeinflusst den Spielablauf nicht. Ausgeschaltet bleibt es Tag.',
       menuScale: 'Größe des Menüs',
       menuScaleTip: 'Größe der Schaltflächen und Texte im Hauptmenü.',
       uiScale: 'Größe der Oberfläche im Spiel',
@@ -574,8 +567,7 @@ export const deSurfaces = {
       soundInBackgroundTip:
         'Der Ton läuft weiter, während der Spieltab verborgen oder ein anderes Fenster aktiv ist. Aus blendet ihn bis zur Rückkehr aus.',
       monoSound: 'Mono-Ton',
-      monoSoundTip:
-        'Mischt beide Stereokanäle zu einem und spielt ihn auf beiden Seiten, sodass auf einem einzelnen Lautsprecher oder Ohr nichts verloren geht.',
+      monoSoundTip: 'Derselbe Ton auf beiden Seiten, für einen einzelnen Lautsprecher oder ein Ohr.',
       jinglesEnabled: 'Ereignismelodien',
       jinglesEnabledTip:
         'Die kurzen Melodien für ein fertiges Gebäude, eine Entdeckung, eine Geburt, eine Hochzeit und eine geöffnete Kiste. Alarme, Tode und das Missionsende erklingen immer.',
@@ -585,11 +577,11 @@ export const deSurfaces = {
       unitResponseModes: { all: 'Immer', selection: 'Nur bei Auswahl', off: 'Nie' },
       musicSource: 'Musik',
       musicSourceTip:
-        'Kartenmusik spielt das Stück der Karte und wechselt im Kampf die Stimmung. Volksmusik spielt die Stücke deines Volkes im Wechsel. Eine eigene Aufnahme der Karte und Musik, die die Karte wählt, spielen immer.',
+        'Karte: das Stück der Karte, im Kampf ein anderes. Volk: die Stücke deines Volkes im Wechsel. Musik, die die Karte wählt, spielt immer.',
       musicSources: { map: 'Karte', nation: 'Volk' },
       soundQuality: 'Klangqualität',
       soundQualityTip:
-        'Verlustfrei behält die Originalaufnahmen. Leicht komprimiert sie auf ein Vielfaches weniger, was das Laden im Browser verkürzt. Der Unterschied ist kaum hörbar.',
+        'Verlustfrei behält die Originalaufnahmen. Leicht ist um ein Vielfaches kleiner und lädt im Browser schneller.',
       soundQualities: { lossless: 'Verlustfrei', compact: 'Leicht' },
       volumeHeading: 'Lautstärke',
       volumeTest: 'Anhören',
@@ -634,14 +626,11 @@ export const deSurfaces = {
       debugHeading: 'Debug',
       noticesHeading: 'Benachrichtigungen',
       noticeNewSoldier: 'Neuer Soldat',
-      noticeNewSoldierTip:
-        'Meldet, wenn ein Mann die Ausbildung in der Kaserne abschließt und zu den Waffen greift. Aus hält die Notiz samt Melodie aus der Liste.',
+      noticeNewSoldierTip: 'Meldung und Melodie, wenn ein Mann die Ausbildung in der Kaserne abschließt.',
       noticeAdultMan: 'Erwachsener Mann',
-      noticeAdultManTip:
-        'Meldet, wenn ein Kind zum erwachsenen Mann wird, der einen Beruf erhalten und heiraten kann. Aus hält die Notiz samt Melodie aus der Liste.',
+      noticeAdultManTip: 'Meldung und Melodie, wenn ein Junge erwachsen wird.',
       noticeAdultWoman: 'Erwachsene Frau',
-      noticeAdultWomanTip:
-        'Meldet, wenn ein Kind zur erwachsenen Frau wird, die heiraten kann. Aus hält die Notiz samt Melodie aus der Liste.',
+      noticeAdultWomanTip: 'Meldung und Melodie, wenn ein Mädchen erwachsen wird.',
       originalGame: 'Originalspiel',
       originalGameTip:
         'Das installierte Cultures-Spiel, das die Prüfung gefunden hat. Die Browserversion merkt sich nur, welches Spiel es war.',
@@ -930,7 +919,7 @@ export const deSurfaces = {
     heading: 'Tipp',
     tips: {
       queueOrders:
-        '{shift} + Klick reiht einen Auftrag hinter den laufenden ein: Gehen, Angriffe, Baustellen, Drill, Wegweiser, Kisten, das Anlegen von Gütern, Bedürfnisse, Erkunden, das Einfangen von Tieren, Einsteigen sowie Fahrten, Angriffe und Verladen von Fahrzeugen.',
+        '{shift} + Klick reiht einen Befehl hinter den laufenden ein. Das geht beim Gehen, bei Angriffen, Baustellen und den meisten anderen Befehlen.',
       buildMany:
         'Halte beim Platzieren eines Gebäudes {shift} gedrückt, um mehrere davon zu setzen, eines pro Klick.',
       attackMove:

@@ -412,13 +412,12 @@ export const enSurfaces = {
       postFxTip: 'A vignette and warm colour grade layered over the world.',
       occlusionFill: 'Hidden-unit fill',
       occlusionFillTip:
-        'Draws a unit standing behind a building, wall or tree as a translucent fill in its team colour over what hides it. With the outline also on, the fill turns light under the outline. The see-through view marks every unit this way.',
+        'A unit behind a building, wall or tree shows as a half-transparent fill in its team colour.',
       occlusionOutline: 'Hidden-unit outline',
-      occlusionOutlineTip:
-        'Draws a unit standing behind a building, wall or tree as an outline in its team colour over what hides it. The see-through view marks every unit this way.',
+      occlusionOutlineTip: 'A unit behind a building, wall or tree shows as an outline in its team colour.',
       integerScaling: 'Integer scaling',
       integerScalingTip:
-        'Zooms only in whole steps (½×, 1×, 2×, 3×…), so every pixel of the art covers a whole number of screen pixels and is never resampled by a fractional scale. The view jumps between steps instead of gliding.',
+        'Zooms only in whole steps (½×, 1×, 2×, 3×…). The art stays sharp, but the view jumps.',
       displayHeading: 'Display',
       cursorHeading: 'Mouse cursor',
       cursorTheme: 'Cursor appearance',
@@ -455,10 +454,9 @@ export const enSurfaces = {
       accessibilityHeading: 'Accessibility',
       teamColorStrength: 'Team colour strength',
       teamColorStrengthTip:
-        'Makes player colours bolder on the minimap, health hearts, notices and panels, for colour-vision-deficient players. Level 1 is the original palette; level 10 is the boldest, without changing which colour a player is.',
+        'Bolder player colours on the minimap, health hearts and panels, for colour-vision-deficient players. Level 1 is the original palette.',
       colorBlindFilter: 'Colour-blind filter',
-      colorBlindFilterTip:
-        'A screen-wide correction filter for colour-blind players; turning it off leaves the image unchanged.',
+      colorBlindFilterTip: 'Corrects the colours of the whole screen for colour-blind players.',
       colorBlindFilterOff: 'Off',
       colorBlindFilterDeuteranopia: 'Red-green (deuteranopia)',
       colorBlindFilterProtanopia: 'Red-blind (protanopia)',
@@ -486,38 +484,32 @@ export const enSurfaces = {
       pixelArtFilterSuperXbrTip: 'Softer than xBRZ, with gentler edges.',
       pixelArtFilterMmpxTip: 'Smooths shapes but keeps the original colours and the pixel look.',
       softShadows: 'Enhanced shadows',
-      softShadowsTip:
-        'Deepens and softens the shadows of buildings, trees and decorations. Settlers and animals cast a shadow of their own outline, leaning with the light the buildings use. Off keeps the original shadows.',
+      softShadowsTip: 'Deeper, softer shadows. Settlers and animals cast a shadow of their own outline.',
       enhancedWater: 'Enhanced water',
-      enhancedWaterTip:
-        'Crossing swells with calm and rough patches, a shifting shimmer, surf washing up the beach and drawing back, darker shallows and darker still deep water, and a cooler and bluer colour. Off keeps the original water.',
+      enhancedWaterTip: 'Moving waves and shimmer, surf on the beach and darker deep water.',
       buildingDamage: 'Building damage',
-      buildingDamageTip:
-        'Broken roofs, exposed beams, smoke, fire and flying fragments. Disable for simpler smoke with less graphics work.',
+      buildingDamageTip: 'Broken roofs, fire and flying fragments. Off leaves simple smoke.',
       distantDetail: 'More detail when zoomed out',
       distantDetailTip:
-        'As the camera pulls back, the game normally stops drawing what is too small to see: first the shadows of settlers and animals, footprints and the sway of trees, then thought bubbles, hearts, stars and the shadows of trees, and at the widest view the signs at doors. Buildings, settlers and team colours always stay. On keeps all of these at every zoom, which costs frame rate in a large settlement.',
+        'Shadows, footprints, thought bubbles and signs show at every zoom. Costs frame rate in a large settlement.',
       environmentMotion: 'Environment motion',
       environmentMotionTip:
-        "Trees the original draws as one still frame sway in the wind together with their shadow, fish swim smoothly, and the breeze in the project's own vegetation is smoothed. Settlers and animals keep the original stepping, and original animations gain no extra frames. Trees stand still in a restored save.",
+        'Trees sway in the wind and fish swim smoothly. Trees stand still in a restored save.',
       groundedBuildings: 'Grounded buildings',
-      groundedBuildingsTip:
-        'Buildings, stockades and defence walls sink a little into the ground they stand on: a soft shade along the walls, tufts of grass on a meadow and a drift on snow, each in the light of its own wall. Off keeps the original look.',
+      groundedBuildingsTip: 'A soft shade, grass or snow at the foot of buildings, stockades and walls.',
       blood: 'Blood',
-      bloodTip:
-        'Hit sprays and fading stains on the ground, characters and nearby objects. Turning this off also clears existing blood.',
+      bloodTip: 'Hit sprays and stains that fade with time.',
       bonesFade: 'Fading bones',
       bonesFadeTip:
-        'The bones of the fallen lie whole for a while, then slowly fade, gone after five minutes of game time. Off leaves them on the ground for good.',
+        'The bones of the fallen are gone after five minutes of game time. Off leaves them for good.',
       equipmentEffects: 'Equipment effects',
       equipmentEffectsTip:
-        "Worn equipment shows on a person: an arc of light in the amulet's colour runs round the feet of anyone carrying an amulet, one arc per kind, and the Wind Amulet trails gusts of wind behind its carrier on the move.",
+        "Light in the amulet's colour runs round the feet of its bearer. Gusts trail behind the bearer of a Wind Amulet.",
       weather: 'Weather',
-      weatherTip:
-        'Rain, snow and sandstorms where the map calls for them: falling drops and flakes, mist and storm light, wet and snowy ground, splashes, wind and thunder. Weather never changes the game itself. Off shows clear skies and silences the weather.',
+      weatherTip: 'Rain, snow and sandstorms where the map calls for them. Does not affect the game itself.',
       dayNight: 'Day and night cycle',
       dayNightTip:
-        'Day and night where the map or the game rule runs them: sun, dusk and a night when fires, houses and settlers light the map. The cycle never changes the game itself. Off keeps it daytime with less graphics work; dark maps are then evenly darkened.',
+        'Day and night where the map or the game rules call for them. Does not affect the game itself. Off keeps it daytime.',
       menuScale: 'Menu scale',
       menuScaleTip: 'Size of buttons and text in the main menu.',
       uiScale: 'In-game interface scale',
@@ -530,8 +522,7 @@ export const enSurfaces = {
       soundInBackgroundTip:
         'Keeps the sound playing while the game tab is hidden or another window has focus. Off fades it out until you come back.',
       monoSound: 'Mono sound',
-      monoSoundTip:
-        'Mixes both stereo channels into one and plays it on both sides, so nothing is lost on a single speaker or ear.',
+      monoSoundTip: 'The same sound on both sides, for a single speaker or ear.',
       jinglesEnabled: 'Event jingles',
       jinglesEnabledTip:
         'The short tunes for a finished building, a discovery, a birth, a wedding and an opened chest. Alerts, deaths and the end of a mission always sound.',
@@ -541,11 +532,11 @@ export const enSurfaces = {
       unitResponseModes: { all: 'Always', selection: 'First selection only', off: 'Never' },
       musicSource: 'Music',
       musicSourceTip:
-        "Map music plays the map's own score and follows the battle and your standing. Nation music shuffles your people's tracks. A map's own recording and music the map chooses always play.",
+        "Map: the map's own score, different in battle. Nation: your nation's tracks in turn. Music the map chooses always plays.",
       musicSources: { map: 'Map', nation: 'Nation' },
       soundQuality: 'Sound quality',
       soundQualityTip:
-        'Lossless keeps the original recordings. Light compresses them to a few times less, which shortens loading in the browser. The difference is hard to hear.',
+        'Lossless keeps the original recordings. Light is several times smaller and loads faster in the browser.',
       soundQualities: { lossless: 'Lossless', compact: 'Light' },
       volumeHeading: 'Volume',
       volumeTest: 'Test',
@@ -591,14 +582,11 @@ export const enSurfaces = {
       debugHeading: 'Debug',
       noticesHeading: 'Notices',
       noticeNewSoldier: 'New soldier',
-      noticeNewSoldierTip:
-        'Notes when a man finishes his training in the barracks and takes up arms. Off keeps the note out of the feed, its jingle included.',
+      noticeNewSoldierTip: 'A message and a jingle when a man finishes his training in the barracks.',
       noticeAdultMan: 'Grown man',
-      noticeAdultManTip:
-        'Notes when a child becomes an adult man, who can take a trade and marry. Off keeps the note out of the feed, its jingle included.',
+      noticeAdultManTip: 'A message and a jingle when a boy grows up.',
       noticeAdultWoman: 'Grown woman',
-      noticeAdultWomanTip:
-        'Notes when a child becomes an adult woman, who can marry. Off keeps the note out of the feed, its jingle included.',
+      noticeAdultWomanTip: 'A message and a jingle when a girl grows up.',
       originalGame: 'Original game',
       originalGameTip:
         'The installed Cultures game the check found. The browser version remembers only which game it was.',
@@ -885,7 +873,7 @@ export const enSurfaces = {
     heading: 'Tip',
     tips: {
       queueOrders:
-        '{shift} + click lines an order up behind the current one: walks, attacks, building sites, drills, signposts, chests, put-ons, needs, scouting, claiming animals, boarding, and vehicle drives, strikes and loads.',
+        '{shift} + click lines an order up behind the current one. Works for walks, attacks, building sites and most other orders.',
       buildMany: 'Hold {shift} while placing a building to place several of it, one per click.',
       attackMove: '{key} is attack-move: units walk to the target and attack everything on the way.',
       dockShips:

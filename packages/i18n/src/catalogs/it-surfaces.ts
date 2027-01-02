@@ -259,7 +259,7 @@ export const itSurfaces = {
           factor: '×{factor}',
         },
         buildingHitpoints: {
-          label: 'Resistenza degli edifici',
+          label: 'Salute degli edifici',
           detail: 'Punti struttura di ogni edificio.',
         },
         aiHitpoints: {
@@ -447,13 +447,13 @@ export const itSurfaces = {
       postFxTip: 'Una vignettatura e una correzione cromatica calda sopra il mondo.',
       occlusionFill: 'Riempimento delle unità nascoste',
       occlusionFillTip:
-        "Disegna un'unità dietro un edificio, un muro o un albero come riempimento semitrasparente nel colore della sua squadra su ciò che la nasconde. Con anche il profilo attivo, il riempimento diventa leggero sotto il profilo. Con la trasparenza attiva vale per tutte le unità.",
+        "Un'unità dietro un edificio, un muro o un albero si vede come macchia semitrasparente nel colore della sua squadra.",
       occlusionOutline: 'Profilo delle unità nascoste',
       occlusionOutlineTip:
-        "Disegna un'unità dietro un edificio, un muro o un albero come profilo nel colore della sua squadra su ciò che la nasconde. Con la trasparenza attiva vale per tutte le unità.",
+        "Un'unità dietro un edificio, un muro o un albero si vede come profilo nel colore della sua squadra.",
       integerScaling: 'Scala intera',
       integerScalingTip:
-        "Ingrandisce solo a passi interi (½×, 1×, 2×, 3×…), così ogni pixel della grafica copre un numero intero di pixel dello schermo e non viene mai ricampionato da una scala frazionaria. La vista salta da un passo all'altro invece di scorrere.",
+        'Ingrandisce solo a passi interi (½×, 1×, 2×, 3×…). La grafica resta nitida, ma la vista va a scatti.',
       displayHeading: 'Schermo',
       cursorHeading: 'Cursore del mouse',
       cursorTheme: 'Aspetto del cursore',
@@ -490,10 +490,9 @@ export const itSurfaces = {
       accessibilityHeading: 'Accessibilità',
       teamColorStrength: 'Intensità dei colori delle squadre',
       teamColorStrengthTip:
-        'Rende più marcati i colori dei giocatori su minimappa, cuori della salute, avvisi e pannelli, per chi ha difficoltà a distinguere i colori. Il livello 1 è la tavolozza originale; il livello 10 è il più marcato, senza cambiare quale colore ha un giocatore.',
+        'Colori dei giocatori più marcati su minimappa, cuori della salute e pannelli, per chi ha difficoltà a distinguere i colori. Il livello 1 è la tavolozza originale.',
       colorBlindFilter: 'Filtro per daltonici',
-      colorBlindFilterTip:
-        "Un filtro di correzione su tutto lo schermo per chi è daltonico; disattivato lascia l'immagine invariata.",
+      colorBlindFilterTip: 'Corregge i colori di tutto lo schermo per chi è daltonico.',
       colorBlindFilterOff: 'Nessuno',
       colorBlindFilterDeuteranopia: 'Rosso-verde (deuteranopia)',
       colorBlindFilterProtanopia: 'Cecità al rosso (protanopia)',
@@ -522,37 +521,32 @@ export const itSurfaces = {
       pixelArtFilterMmpxTip: "Smussa le forme ma mantiene i colori originali e l'aspetto a pixel.",
       softShadows: 'Ombre migliorate',
       softShadowsTip:
-        "Rende più profonde e morbide le ombre di edifici, alberi e decorazioni. Coloni e animali proiettano un'ombra della propria sagoma, inclinata secondo la luce degli edifici. Disattivato mantiene le ombre originali.",
+        "Ombre più profonde e morbide. Coloni e animali proiettano un'ombra della propria sagoma.",
       enhancedWater: 'Acqua migliorata',
-      enhancedWaterTip:
-        "Onde incrociate con tratti calmi e mossi, un luccichio mutevole, risacca che sale sulla spiaggia e si ritira, bassifondi più scuri e acque profonde ancora più scure, e un colore più freddo e più blu. Disattivato mantiene l'acqua originale.",
+      enhancedWaterTip: 'Onde e riflessi in movimento, risacca sulla spiaggia e acque profonde più scure.',
       buildingDamage: 'Danni agli edifici',
-      buildingDamageTip:
-        'Tetti rotti, travi scoperte, fumo, fuoco e frammenti volanti. Disattiva per un fumo più semplice e meno lavoro grafico.',
+      buildingDamageTip: 'Tetti rotti, fuoco e frammenti volanti. Disattivato resta un fumo semplice.',
       distantDetail: 'Più dettagli da lontano',
       distantDetailTip:
-        "Quando la visuale si allontana, il gioco di solito smette di disegnare ciò che è troppo piccolo da vedere: prima le ombre di coloni e animali, le impronte e l'ondeggiare degli alberi, poi i fumetti dei pensieri, i cuori, le stelle e le ombre degli alberi, e alla visuale più ampia le insegne alle porte. Edifici, coloni e colori delle squadre restano sempre. Attivo mantiene tutto a ogni zoom, il che costa frame rate in un insediamento grande.",
+        'Ombre, impronte, fumetti e insegne si vedono a ogni zoom. Costa frame rate in un insediamento grande.',
       environmentMotion: "Movimento dell'ambiente",
       environmentMotionTip:
-        "Gli alberi che l'originale disegna con un solo fotogramma fermo ondeggiano al vento insieme alla loro ombra, i pesci nuotano in modo fluido e la brezza nella vegetazione propria del progetto è resa più fluida. Coloni e animali mantengono il passo originale e le animazioni originali non ricevono fotogrammi in più. In un salvataggio ripristinato gli alberi restano fermi.",
+        'Gli alberi ondeggiano al vento e i pesci nuotano in modo fluido. In un salvataggio ripristinato gli alberi restano fermi.',
       groundedBuildings: 'Edifici ancorati al suolo',
-      groundedBuildingsTip:
-        "Edifici, palizzate e muri difensivi affondano un po' nel terreno su cui stanno: un'ombra morbida lungo i muri, ciuffi d'erba su un prato e un cumulo sulla neve, ognuno nella luce del proprio muro. Disattivato mantiene l'aspetto originale.",
+      groundedBuildingsTip: "Un'ombra morbida, erba o neve ai piedi di edifici, palizzate e muri.",
       blood: 'Sangue',
-      bloodTip:
-        'Schizzi ai colpi e macchie che svaniscono su terreno, personaggi e oggetti vicini. Disattivandolo si cancella anche il sangue presente.',
+      bloodTip: 'Schizzi ai colpi e macchie che svaniscono col tempo.',
       bonesFade: 'Ossa che svaniscono',
       bonesFadeTip:
-        "Le ossa dei caduti restano intere per un po', poi svaniscono lentamente e spariscono dopo cinque minuti di tempo di gioco. Disattivato le lascia a terra per sempre.",
+        'Le ossa dei caduti spariscono dopo cinque minuti di gioco. Disattivato restano per sempre.',
       equipmentEffects: "Effetti dell'equipaggiamento",
       equipmentEffectsTip:
-        "L'equipaggiamento indossato si vede sul personaggio: attorno ai piedi di chi porta un amuleto corre un arco di luce del colore dell'amuleto, uno per ogni tipo, e dietro chi porta l'amuleto del vento corrono folate di vento mentre cammina.",
+        "Attorno ai piedi di chi porta un amuleto corre una luce del suo colore. Dietro chi porta l'Amuleto del vento corrono folate.",
       weather: 'Meteo',
-      weatherTip:
-        'Pioggia, neve e tempeste di sabbia dove la mappa le prevede: gocce e fiocchi che cadono, nebbia e luce di tempesta, terreno bagnato e innevato, schizzi, vento e tuoni. Il meteo non cambia mai il gioco in sé. Disattivato mostra cieli sereni e zittisce il meteo.',
+      weatherTip: 'Pioggia, neve e tempeste di sabbia dove la mappa le prevede. Non influisce sulla partita.',
       dayNight: 'Ciclo giorno e notte',
       dayNightTip:
-        'Giorno e notte dove la mappa o la regola di gioco li prevedono: sole, crepuscolo e una notte in cui fuochi, case e coloni illuminano la mappa. Il ciclo non cambia mai il gioco in sé. Disattivato resta sempre giorno con meno lavoro grafico; le mappe buie vengono allora scurite in modo uniforme.',
+        'Giorno e notte dove la mappa o le regole li prevedono. Non influisce sulla partita. Disattivato è sempre giorno.',
       menuScale: 'Scala del menu',
       menuScaleTip: 'Dimensione di pulsanti e testi nel menu principale.',
       uiScale: "Scala dell'interfaccia in partita",
@@ -566,8 +560,7 @@ export const itSurfaces = {
       soundInBackgroundTip:
         "Mantiene l'audio quando la scheda del gioco è nascosta o un'altra finestra è attiva. Disattivato lo sfuma finché non torni.",
       monoSound: 'Audio mono',
-      monoSoundTip:
-        'Unisce i due canali stereo in uno e lo riproduce su entrambi i lati, così non si perde nulla con un solo altoparlante o un solo orecchio.',
+      monoSoundTip: 'Lo stesso suono su entrambi i lati, per un solo altoparlante o un solo orecchio.',
       jinglesEnabled: 'Jingle degli eventi',
       jinglesEnabledTip:
         'I brevi motivi per un edificio completato, una scoperta, una nascita, un matrimonio e una cassa aperta. Allarmi, morti e fine della missione suonano sempre.',
@@ -581,11 +574,11 @@ export const itSurfaces = {
       },
       musicSource: 'Musica',
       musicSourceTip:
-        'La musica della mappa riproduce la colonna sonora propria della mappa e segue la battaglia e la tua situazione. La musica del popolo mescola i brani del tuo popolo. Una registrazione propria della mappa e la musica scelta dalla mappa suonano sempre.',
+        'Mappa: la musica della mappa, diversa in battaglia. Popolo: a turno i brani del tuo popolo. La musica scelta dalla mappa suona sempre.',
       musicSources: { map: 'Mappa', nation: 'Popolo' },
       soundQuality: 'Qualità audio',
       soundQualityTip:
-        '«Senza perdita» mantiene le registrazioni originali. «Leggera» le rende molto più piccole e accorcia il caricamento nel browser. La differenza si sente a malapena.',
+        '«Senza perdita» mantiene le registrazioni originali. «Leggera» è molto più piccola e si carica prima nel browser.',
       soundQualities: { lossless: 'Senza perdita', compact: 'Leggera' },
       volumeHeading: 'Volume',
       volumeTest: 'Prova',
@@ -634,14 +627,11 @@ export const itSurfaces = {
       debugHeading: 'Debug',
       noticesHeading: 'Notifiche',
       noticeNewSoldier: 'Nuovo soldato',
-      noticeNewSoldierTip:
-        "Avvisa quando un uomo termina l'addestramento in caserma e prende le armi. Se disattivato, la notifica non compare nell'elenco e il suo jingle non suona.",
+      noticeNewSoldierTip: "Avviso e jingle quando un uomo termina l'addestramento in caserma.",
       noticeAdultMan: 'Uomo adulto',
-      noticeAdultManTip:
-        "Avvisa quando un bambino diventa un uomo adulto, che può imparare un mestiere e sposarsi. Se disattivato, la notifica non compare nell'elenco e il suo jingle non suona.",
+      noticeAdultManTip: 'Avviso e jingle quando un bambino diventa adulto.',
       noticeAdultWoman: 'Donna adulta',
-      noticeAdultWomanTip:
-        "Avvisa quando una bambina diventa una donna adulta, che può sposarsi. Se disattivato, la notifica non compare nell'elenco e il suo jingle non suona.",
+      noticeAdultWomanTip: 'Avviso e jingle quando una bambina diventa adulta.',
       originalGame: 'Gioco originale',
       originalGameTip:
         'Il gioco Cultures installato trovato dal controllo. La versione per browser ricorda solo quale gioco era.',
@@ -930,7 +920,7 @@ export const itSurfaces = {
     heading: 'Suggerimento',
     tips: {
       queueOrders:
-        '{shift} + clic mette un ordine in coda dopo quello attuale: spostamenti, attacchi, cantieri, addestramenti, cartelli, casse, equipaggiamento, bisogni, esplorazione, cattura di animali, imbarco, e guida, colpi e carico dei veicoli.',
+        '{shift} + clic mette un ordine in coda dopo quello attuale. Vale per spostamenti, attacchi, cantieri e la maggior parte degli altri ordini.',
       buildMany: 'Tieni premuto {shift} mentre piazzi un edificio per piazzarne diversi, uno per clic.',
       attackMove:
         "{key} è l'attacco in movimento: le unità vanno al bersaglio e attaccano tutto lungo la strada.",
