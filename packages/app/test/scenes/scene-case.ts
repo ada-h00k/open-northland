@@ -7,13 +7,13 @@ import type { SceneDefinition } from '../../src/scenes/types.js';
 
 export const SCENE_TEST_SUFFIX = '.test.ts';
 
-/** A hang-guard, not a budget: scene runs are seconds of CPU, but this suite spreads 26 of them over
- *  the worker pool, so any one of them can wait out most of its wall time on a busy machine. */
+/** A hang-guard, not a budget: scene runs are seconds of CPU, but the suite spreads all of them over the
+ *  worker pool, so any one can wait out most of its wall time on a busy machine. */
 const SCENE_RUN_TIMEOUT_MS = 300_000;
 
 /**
  * Runs one acceptance scene headlessly and asserts its mechanic checks. A caller imports its own scene
- * module rather than `src/scenes/index.js`: the barrel would make every worker evaluate all 26 scenes.
+ * module rather than `src/scenes/index.js`: the barrel would make every worker evaluate all the scenes.
  * `testFileUrl` is checked against `scene.id` so a copied stub cannot run a scene its file is not named
  * for, which `registry.test.ts` alone would not notice.
  */
