@@ -2,6 +2,7 @@ import {
   Building,
   DeliveryFlag,
   GroundDrop,
+  Owner,
   Palisade,
   Position,
   productionCostFactor,
@@ -14,8 +15,9 @@ import {
 import { JournaledCaptures } from '../../../../ecs/journaled-captures.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { ContentContext } from '../../../context.js';
+import { permissionGeneration } from '../../../progression/availability.js';
 import { edibleClassOf } from '../../../readviews/food.js';
-import { slottedGoods } from '../../../stores/index.js';
+import { CrewChanges, slottedGoods } from '../../../stores/index.js';
 import { acceptsGood, canStoreGood, takesDeposits } from './stock.js';
 
 /** The goods one store accepts, per producer mode; `storage` is the subset left with producers excluded.
@@ -45,19 +47,25 @@ export class StoreSinks {
   private readonly storageFactor: number;
   /** The production cost the captures were taken under: it raises a workshop's input shelf to a batch. */
   private readonly costFactor: number;
+  /** The permissions the captures were taken under: a workshop takes no input of a product they refuse. */
+  private readonly permissions: number;
 
   private constructor(
     private readonly world: World,
     readonly content: ContentContext,
+    /** The nations of a house's crew decide which of its inputs it takes. */
+    private readonly crews: CrewChanges,
   ) {
     this.storageFactor = storageCapacityFactor(world);
     this.costFactor = productionCostFactor(world);
+    this.permissions = permissionGeneration(world);
     this.captures = new JournaledCaptures(
       world,
       {
         membership: [
           Stockpile,
           Position,
+          Owner,
           Building,
           Palisade,
           RoadSite,
@@ -107,12 +115,13 @@ export class StoreSinks {
       ledger === undefined ||
       ledger.content.content !== ctx.content ||
       ledger.storageFactor !== storageCapacityFactor(world) ||
-      ledger.costFactor !== productionCostFactor(world)
+      ledger.costFactor !== productionCostFactor(world) ||
+      ledger.permissions !== permissionGeneration(world)
     ) {
       if (ledger === undefined) {
         world.registerCacheVerifier('storeSinks', () => ledgers.get(world)?.verify() ?? []);
       }
-      ledger = new StoreSinks(world, { content: ctx.content });
+      ledger = new StoreSinks(world, { content: ctx.content }, ledger?.crews ?? new CrewChanges(world));
       ledgers.set(world, ledger);
     } else {
       ledger.catchUp();
@@ -121,6 +130,7 @@ export class StoreSinks {
   }
 
   private catchUp(): void {
+    this.crews.drain(this.captures.touch);
     this.captures.catchUp();
     this.settleWithdrawn();
   }

@@ -263,6 +263,11 @@ export function technologyUnlockGeneration(world: World): number {
 /** Every store {@link typeAllowed} reads. */
 const PERMISSION_STORES: readonly Component<unknown>[] = [ScriptUnlocks, MapPermissions];
 
+/** A number that changes whenever a verdict of {@link typeAllowed} may have changed. */
+export function permissionGeneration(world: World): number {
+  return storesGeneration(world, PERMISSION_STORES);
+}
+
 function storesGeneration(world: World, stores: readonly Component<unknown>[]): number {
   let generation = 0;
   for (const store of stores) {
@@ -471,12 +476,7 @@ export function typeAllowed(
 ): boolean {
   const key = verdictKey(owner, tribe, kind, typeId);
   if (key === null) return typeVerdict(world, ctx, owner, tribe, kind, typeId);
-  const verdicts = currentVerdicts(
-    allowedVerdicts,
-    world,
-    ctx.content,
-    storesGeneration(world, PERMISSION_STORES),
-  );
+  const verdicts = currentVerdicts(allowedVerdicts, world, ctx.content, permissionGeneration(world));
   let verdict = verdicts.get(key);
   if (verdict === undefined) {
     verdict = typeVerdict(world, ctx, owner, tribe, kind, typeId);

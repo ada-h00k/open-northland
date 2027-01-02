@@ -3,6 +3,7 @@ import {
   Building,
   DeliveryFlag,
   GroundDrop,
+  JobAssignment,
   MarketTrade,
   Palisade,
   Position,
@@ -113,6 +114,7 @@ export class TargetBands {
       w.componentGeneration(Upgrading) +
       w.componentValueGeneration(Upgrading) +
       w.componentGeneration(Vehicle) +
+      w.componentGeneration(JobAssignment) + // a house's crew decides which inputs it takes
       w.componentGeneration(MarketTrade) + // a market's orders decide which of its goods it lends
       w.componentValueGeneration(MarketTrade) +
       w.componentGeneration(DeliveryFlag)

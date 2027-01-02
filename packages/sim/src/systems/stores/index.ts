@@ -27,6 +27,7 @@ export {
   scaledBill,
   upgradeBillOf,
 } from './construction.js';
+export { CrewChanges } from './crew-changes.js';
 export { accessibleStockAmounts, setAccessibleStockAmount } from './inventory.js';
 export { DEAL_UNITS, dealtGoods, marketOf, marketRecipeOf } from './market-recipe.js';
 export {

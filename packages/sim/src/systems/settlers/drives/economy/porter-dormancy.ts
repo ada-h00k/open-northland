@@ -40,6 +40,7 @@ import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { towerFireRevision } from '../../../conflict/tower-reach.js';
 import type { SystemContext } from '../../../context.js';
 import { liveHaulFlag } from '../../../economy/work-flag.js';
+import { permissionGeneration } from '../../../progression/availability.js';
 import { settlerIdentity } from '../../../readviews/index.js';
 import { roadRevision } from '../../../roads/index.js';
 import { navigationLimitFor } from '../../../signposts/index.js';
@@ -182,6 +183,7 @@ function porterScanVersion(world: World, ctx: SystemContext): number {
     world.componentValueGeneration(Owner) + // a store or pile handed to another side
     world.componentGeneration(StoreSharing) + // a storehouse opened to an ally or closed again
     world.componentValueGeneration(StoreSharing) +
+    permissionGeneration(world) + // a product allowed or banned opens or shuts its inputs' shelves
     landscapeTopologyRevision(world) +
     roadRevision(world) + // the goods search reach floods over road resistance
     towerFireRevision(world, ctx) // a pile a manned enemy tower shoots at is passed over

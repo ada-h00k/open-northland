@@ -28,8 +28,8 @@ export interface CaptureInputs {
 /**
  * Per-entity captures behind an incremental view, caught up by replaying the change journals of the
  * stores a capture reads, so a catch-up costs the entities that changed rather than the whole universe.
- * A journal gap re-captures the universe. A capture must read nothing outside its inputs; the view's
- * `verifyCaches` verifier is the tripwire when one does.
+ * A journal gap re-captures the universe. A capture must read nothing outside its inputs and what its view
+ * touches for it; the view's `verifyCaches` verifier is the tripwire when one does.
  */
 export class JournaledCaptures<C> {
   /** A store rather than a `Map`: entities entering and leaving would have a map re-lay its table. */
@@ -47,7 +47,8 @@ export class JournaledCaptures<C> {
   private readonly sparseTouched = new Set<Entity>();
   /** {@link World.mutationVersion} at the last catch-up; any write to the world moves it on. */
   private caughtUpAt = -1;
-  private readonly touch = (e: Entity): void => {
+  /** Queue `e` for the next catch-up, when a write to another entity changed what its capture reads. */
+  readonly touch = (e: Entity): void => {
     if (e < DENSE_MARK_LIMIT) {
       const word = e >>> WORD_SHIFT;
       const bit = 1 << (e & BIT_MASK);

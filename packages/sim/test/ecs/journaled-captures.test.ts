@@ -60,6 +60,21 @@ describe('journaled captures', () => {
     expect(v.refreshed).toEqual([]);
   });
 
+  it('refreshes a touched entity at the next catch-up that follows a world write', () => {
+    const world = new World();
+    const [a, other] = [world.create(), world.create()];
+    world.add(a, Held, { n: 0 });
+    world.add(a, Weight, { kg: 1 });
+    const v = weighed(world);
+    v.view.catchUp();
+    v.refreshed.length = 0;
+    world.add(other, Weight, { kg: 2 });
+    v.view.touch(a);
+    v.view.catchUp();
+    expect(v.refreshed).toEqual([a]);
+    expect(v.total()).toBe(1);
+  });
+
   it('rebuilds when the journal no longer covers the span', () => {
     const world = new World();
     const e = world.create();
