@@ -1007,7 +1007,7 @@ export const SETTLERS: ArticleGroup = {
             'Pije go tylko ten, kto walczy wręcz, nigdy łucznik. Bohater też może go nosić.',
             'Wypija łyk sam, nie przerywając walki, gdy tylko zada albo otrzyma obrażenia.',
             'Łyk daje szał na {{brew.rageSeconds}} s: pijący bije o {{brew.attackPct}}% szybciej, chodzi o {{brew.walkPct}}% szybciej i traci o {{brew.takenPct}}% mniej zdrowia od każdego ciosu.',
-            'Po szale jest osłabiony przez {{brew.spentSeconds}} s: bije o {{brew.spentAttackPct}}% i chodzi o {{brew.spentWalkPct}}% wolniej niż zwykle. W tym czasie nie pije.',
+            'Po szale jest osłabiony przez {{brew.spentSeconds}} s: bije o {{brew.spentAttackPct}}% i chodzi o {{brew.spentWalkPct}}% wolniej niż zwykle. W tym czasie nie pije. Gdy weźmie łuk albo kuszę, szał kończy się od razu.',
             'Jeśli zada albo otrzyma cios w ostatnich {{brew.renewSeconds}} s szału, a ma jeszcze łyk, wypija go. Szał trwa wtedy o pełne {{brew.rageSeconds}} s dłużej, bez osłabienia pomiędzy.',
             'W szale postać świeci na czerwono, osłabiona jest przygaszona.',
           ],

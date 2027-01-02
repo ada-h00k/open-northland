@@ -1019,7 +1019,7 @@ export const SETTLERS: ArticleGroup = {
             'Only someone who fights hand to hand drinks it, never a bowman. A hero may carry it too.',
             'He drinks a sip by himself, on the spot, the moment a blow of his does damage or one lands on him.',
             'A sip starts a rage of {{brew.rageSeconds}} s: he strikes {{brew.attackPct}}% faster, walks {{brew.walkPct}}% faster and takes {{brew.takenPct}}% less damage from every blow.',
-            'After the rage he is weakened for {{brew.spentSeconds}} s: he strikes {{brew.spentAttackPct}}% and walks {{brew.spentWalkPct}}% slower than normal. He does not drink then.',
+            'After the rage he is weakened for {{brew.spentSeconds}} s: he strikes {{brew.spentAttackPct}}% and walks {{brew.spentWalkPct}}% slower than normal. He does not drink then. Taking up a bow or a crossbow ends the rage at once.',
             'If he deals or takes a blow in the last {{brew.renewSeconds}} s of a rage and has a sip left, he drinks it. The rage then lasts a full {{brew.rageSeconds}} s longer, with no weakness in between.',
             'A raging body glows red. A weakened one looks dimmed.',
           ],

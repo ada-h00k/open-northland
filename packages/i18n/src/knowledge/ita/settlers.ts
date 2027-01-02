@@ -1034,7 +1034,7 @@ export const SETTLERS: ArticleGroup = {
             'Lo beve solo chi combatte corpo a corpo. Un arciere non lo beve mai. Un eroe può portarlo.',
             'Beve un sorso da solo, sul posto, nel momento in cui un suo colpo infligge danni o un colpo lo raggiunge.',
             'Un sorso scatena una furia di {{brew.rageSeconds}} s: colpi più veloci del {{brew.attackPct}}%, marcia più veloce del {{brew.walkPct}}%, {{brew.takenPct}}% di danni in meno da ogni colpo.',
-            'Finita la furia resta indebolito per {{brew.spentSeconds}} s: colpi più lenti del {{brew.spentAttackPct}}% e marcia più lenta del {{brew.spentWalkPct}}% rispetto al normale. Chi è indebolito non beve.',
+            'Finita la furia resta indebolito per {{brew.spentSeconds}} s: colpi più lenti del {{brew.spentAttackPct}}% e marcia più lenta del {{brew.spentWalkPct}}% rispetto al normale. Chi è indebolito non beve. Se impugna un arco o una balestra, la furia finisce subito.',
             'Se un colpo, inferto o subito, arriva negli ultimi {{brew.renewSeconds}} s della furia e resta un sorso, lo beve: la furia dura {{brew.rageSeconds}} s interi in più, senza indebolimento in mezzo.',
             'Chi è in preda alla furia brilla di rosso, chi è indebolito appare spento.',
           ],
