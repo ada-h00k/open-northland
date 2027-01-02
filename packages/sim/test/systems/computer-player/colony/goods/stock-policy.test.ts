@@ -154,8 +154,9 @@ describe("a colony's sites", () => {
 });
 
 describe("a colony's own chain", () => {
-  /** The fixture's farm growing wheat, flagged an input good, and a mill grinding it into flour. */
-  function chainContent(flagged: boolean) {
+  /** The fixture's farm growing wheat, flagged an input good, and a mill grinding it into flour: of wood for
+   *  every other nation when `vikingAlone`. */
+  function chainContent(flagged: boolean, vikingAlone = false) {
     const content = colonyContent();
     return parseContentSet(
       withLooks({
@@ -169,18 +170,25 @@ describe("a colony's own chain", () => {
         buildings: content.buildings.map((b) => {
           if (b.typeId === FARM_TYPE) return { ...b, produces: [WHEAT] };
           if (b.typeId !== MILL_TYPE) return b;
-          const recipe = {
-            inputs: [{ goodType: WHEAT, amount: 1 }],
+          const grinding = (goodType: number) => ({
+            inputs: [{ goodType, amount: 1 }],
             outputs: [{ goodType: FLOUR, amount: 1 }],
-          };
-          return { ...b, recipes: [{ ...recipe, ticks: MILL_TICKS }] };
+            ticks: MILL_TICKS,
+          });
+          if (!vikingAlone) return { ...b, recipes: [grinding(WHEAT)] };
+          const nationRecipes = [{ nations: [VIKING], recipe: grinding(WHEAT) }];
+          return { ...b, recipes: [grinding(WOOD)], nationRecipes };
         }),
       }),
     );
   }
 
-  function chainOf(flagged: boolean, buildings: readonly { type: number; site: boolean }[]) {
-    const sim = colonyWorld(SEED, chainContent(flagged));
+  function chainOf(
+    flagged: boolean,
+    buildings: readonly { type: number; site: boolean }[],
+    vikingAlone = false,
+  ) {
+    const sim = colonyWorld(SEED, chainContent(flagged, vikingAlone));
     buildings.forEach(({ type, site }, i) => {
       sim.enqueueSetup({
         kind: 'placeBuilding',
@@ -208,6 +216,11 @@ describe("a colony's own chain", () => {
         { type: MILL_TYPE, site: false },
       ]).has(WHEAT),
     ).toBe(false);
+  });
+
+  it("keeps an input good that only its own nation's recipe takes in", () => {
+    const farm = { type: FARM_TYPE, site: false };
+    expect(chainOf(true, [farm, { type: MILL_TYPE, site: false }], true).has(WHEAT)).toBe(true);
   });
 });
 

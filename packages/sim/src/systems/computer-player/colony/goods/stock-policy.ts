@@ -13,8 +13,8 @@ import { homeBuildings, homeSettlers } from '../../../ai-shared/home-roster.js';
 import { toolHelpsJob } from '../../../assistant/grant-trades.js';
 import type { SystemContext } from '../../../context.js';
 import { heldGatherGood } from '../../../economy/gather-goods.js';
-import { edibleGoodFormOf, mayChangeEquipment } from '../../../readviews/index.js';
-import { stockAtBuildings } from '../../../stores/index.js';
+import { edibleGoodFormOf, houseNationOf, mayChangeEquipment } from '../../../readviews/index.js';
+import { nationMergedRecipe, stockAtBuildings } from '../../../stores/index.js';
 import { sitesShortfalls } from '../../build-order/supply/upgrade-supply.js';
 import { FOOD_COMFORT_UNITS_PER_SETTLER, FOOD_SHORT_UNITS_PER_SETTLER } from '../../workforce/food.js';
 import type { SeatSupply } from '../../workforce/supply.js';
@@ -287,7 +287,8 @@ export function chainIntermediates(env: ColonyEnv, buildings: readonly Entity[])
   const made = workshopGoods(env, buildings);
   const kept = new Set<number>();
   for (const e of buildings) {
-    const recipe = index.mergedRecipeByBuilding.get(world.get(e, Building).buildingType);
+    const house = world.get(e, Building);
+    const recipe = nationMergedRecipe(ctx.content, house.buildingType, houseNationOf(ctx.content, house));
     for (const { goodType } of recipe?.inputs ?? [])
       if (made.has(goodType) && index.goods.get(goodType)?.classification.inputGood === true)
         kept.add(goodType);
