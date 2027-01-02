@@ -122,7 +122,7 @@ function copyBody(copy: Container<SelectionSprite>, body: readonly SelectionSpri
     to.tint = from.tint;
     to.alpha = from.alpha;
     to.bloodEffect = from.bloodEffect;
-    to.frostEffect = from.frostEffect;
+    to.coatEffect = from.coatEffect;
     to.nightLit = from.nightLit;
     if (to instanceof PalettedQuad && from instanceof PalettedQuad) to.lutRow = from.lutRow;
   }

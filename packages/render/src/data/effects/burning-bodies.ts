@@ -3,7 +3,6 @@ import { TICKS_PER_SECOND } from '@open-northland/sim';
 import { clamp, clamp01, lerp } from '../math.js';
 import { BODY_FIRE_FRAMES, BODY_FIRE_MAN, type BodyFire } from './body-fire.js';
 import { frac } from './random.js';
-import { SHOCK_COAT, SHOCK_UNIT, type ShockSource } from './shock.js';
 
 // How fire on a living body (`Ablaze`) stands, moves and dies down. Our own presentation, every number tuned
 // by eye; `body-fire.ts` bakes the flames themselves.
@@ -161,7 +160,8 @@ export function bodyFireFrame(seed: number, renderTime: number): number {
 }
 
 /** A burning body's own colours, lit by its flames. */
-export interface BurnSource extends ShockSource {
+export interface BurnSource {
+  readonly ref: number;
   /** How hot the fire on it is, 0..1 (`DrawItem.ablaze`). */
   readonly ablaze?: number;
 }
@@ -175,21 +175,14 @@ export function burnHeat(size: BlazeSize, pending: number, perSecond: number): n
   return perSecond > 0 ? HEAT_OF[size] * clamp01(pending / (perSecond * COOLING_SECONDS)) : HEAT_OF[size];
 }
 
-/** The steps of a fire's light: what a 32-bit float leaves exact past a shock's coats. */
-export const BURN_STEPS = 31 - SHOCK_COAT.bones;
+/** The steps of a fire's light: what its place in a body's packed coats leaves it (`body-coat.ts`). */
+export const BURN_STEPS = 28;
 const BURN_FLICKER = 0.3;
 const FLICKER_HZ = 5;
 const FLICKER_HZ_FAST = 12;
 
-/** The burn part of a body's `aFrost` value at `time` ticks, or 0 for none. It shares a shock's place there, so a
- *  body the lightning holds, which outshines its fire, has none. */
-export function packedBurn(source: BurnSource, time: number): number {
-  const steps = source.shocked === true ? 0 : burnSteps(source, time);
-  return steps === 0 ? 0 : (SHOCK_COAT.bones + steps) * SHOCK_UNIT;
-}
-
 /** The flickering light of a fire at `time` ticks in steps, 0 off a fire. */
-function burnSteps(source: BurnSource, time: number): number {
+export function burnSteps(source: BurnSource, time: number): number {
   if (source.ablaze === undefined || source.ablaze <= 0) return 0;
   const turns = (2 * Math.PI * time) / TICKS_PER_SECOND;
   const phase = frac(source.ref, 1) * 2 * Math.PI;

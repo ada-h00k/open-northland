@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  BOLT_TICKS,
-  boltPose,
-  packedShock,
-  SHOCK_UNIT,
-  shockTremble,
-} from '../../../src/data/effects/shock.js';
+import { BOLT_TICKS, boltPose, shockCoat, shockTremble } from '../../../src/data/effects/shock.js';
 import { assignSettlerFields } from '../../../src/data/scene/build/collect-fields.js';
 import { newDrawItem } from '../../../src/data/scene/draw-item.js';
 
@@ -26,13 +20,12 @@ describe('a body lightning holds', () => {
     expect(item.frost).toBeUndefined();
   });
 
-  it('flickers and trembles by the tick, above what the frost and the rage pack', () => {
+  it('flickers and trembles by the tick', () => {
     const shocked = { ref: REF, shocked: true };
     const ticks = [0, 1, 2, 3, 4, 5, 6, 7];
-    expect(new Set(ticks.map((tick) => packedShock(shocked, tick))).size).toBeGreaterThan(1);
-    for (const tick of ticks) expect(packedShock(shocked, tick) % SHOCK_UNIT).toBe(0);
+    expect(new Set(ticks.map((tick) => shockCoat(shocked, tick))).size).toBeGreaterThan(1);
     expect(shockTremble(shocked, 0)).toBe(-shockTremble(shocked, 1));
-    expect(packedShock({ ref: REF }, 0) + shockTremble({ ref: REF }, 0)).toBe(0);
+    expect(shockCoat({ ref: REF }, 0) + shockTremble({ ref: REF }, 0)).toBe(0);
   });
 
   it('is struck twice down two channels, and the light is gone at the end', () => {

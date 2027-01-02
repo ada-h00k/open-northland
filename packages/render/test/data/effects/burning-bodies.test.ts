@@ -2,23 +2,19 @@ import type { BlazeSize } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   type BlazePose,
-  BURN_STEPS,
   blazeFlare,
   burnHeat,
+  burnSteps,
   caughtBlaze,
   easeBlaze,
   followBody,
-  packedBurn,
   poseBlaze,
 } from '../../../src/data/effects/burning-bodies.js';
-import { SHOCK_COAT, SHOCK_UNIT } from '../../../src/data/effects/shock.js';
 import { assignSettlerFields } from '../../../src/data/scene/build/collect-fields.js';
 import { newDrawItem } from '../../../src/data/scene/draw-item.js';
 
 const MAN = { height: 38, width: 24 };
 const LONG = 100;
-/** Whole numbers a shader's float still tells apart. */
-const FLOAT_WHOLE = 2 ** 24;
 
 const blank = (): BlazePose => ({
   fire: 'small',
@@ -99,19 +95,12 @@ describe('fire on a body', () => {
 describe('the light of a fire on its body', () => {
   it('flickers, is brighter on a big fire and dies with the last of it', () => {
     const steps = new Set(
-      Array.from({ length: LONG }, (_, tick) => packedBurn({ ref: 7, ablaze: 1 }, tick / 4)),
+      Array.from({ length: LONG }, (_, tick) => burnSteps({ ref: 7, ablaze: 1 }, tick / 4)),
     );
     expect(steps.size).toBeGreaterThan(1);
     expect(burnHeat('big', 100, 10)).toBeGreaterThan(burnHeat('small', 100, 10));
     expect(burnHeat('big', 1, 10)).toBeLessThan(burnHeat('big', 100, 10));
-    expect(packedBurn({ ref: 7 }, 0)).toBe(0);
-  });
-
-  it('packs past a shock within what a float holds, and gives way to one', () => {
-    const faintest = packedBurn({ ref: 7, ablaze: 0.01 }, 0);
-    expect(faintest).toBeGreaterThan(SHOCK_COAT.bones * SHOCK_UNIT);
-    expect(faintest % SHOCK_UNIT).toBe(0);
-    expect((SHOCK_COAT.bones + BURN_STEPS + 1) * SHOCK_UNIT).toBeLessThanOrEqual(FLOAT_WHOLE);
-    expect(packedBurn({ ref: 7, ablaze: 1, shocked: true }, 0)).toBe(0);
+    expect(burnSteps({ ref: 7 }, 0)).toBe(0);
+    expect(burnSteps({ ref: 7, ablaze: 0.01 }, 0), 'the faintest still shows').toBe(1);
   });
 });

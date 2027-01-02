@@ -11,10 +11,10 @@ import { BloodLayer } from '../blood/layer.js';
 import type { FallenBody } from '../building-damage/building-damage.js';
 import type { DamageEffectTextures } from '../building-damage/effect-textures.js';
 import { CollapseLayer, type WreckAnchor } from '../demolition/collapse-layer.js';
-import { IceLayer } from '../frost/ice-layer.js';
 import { FallingSkeletons } from '../overlays/falling-skeletons.js';
 import { FamilyEffectsLayer } from '../overlays/family-effects-layer.js';
 import { FootfallLayer } from '../overlays/footfall-layer.js';
+import { IceLayer } from '../overlays/ice-layer.js';
 import {
   AmuletArcLayer,
   BadgeLayer,

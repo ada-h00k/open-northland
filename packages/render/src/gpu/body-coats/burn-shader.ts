@@ -1,9 +1,10 @@
+import { SHOCK_UNIT } from '../../data/effects/body-coat.js';
 import { BURN_STEPS } from '../../data/effects/burning-bodies.js';
-import { SHOCK_COAT, SHOCK_UNIT } from '../../data/effects/shock.js';
+import { SHOCK_COAT } from '../../data/effects/shock.js';
 
 /**
- * The light of its own flames on a burning body, by the steps `packedBurn` packs past a shock's coats in
- * `aFrost`: warm, strongest on the lit parts, with the cold colours scorched. An authored look, with no texture taps.
+ * The light of its own flames on a burning body, by the steps packed past a shock's coats
+ * (`data/effects/body-coat.ts`): warm, strongest on the lit parts, with the cold colours scorched. An authored look, with no texture taps.
  */
 export const BURN_COAT_GLSL = /* glsl */ `
 float burnSteps(float packed) {

@@ -1,8 +1,9 @@
-import { SHOCK_COAT, SHOCK_UNIT } from '../../data/effects/shock.js';
+import { SHOCK_UNIT } from '../../data/effects/body-coat.js';
+import { SHOCK_COAT } from '../../data/effects/shock.js';
 
 /**
- * A body lightning holds, by the coat `packedShock` packs above the rage in `aFrost`, where a fire's light
- * (`packedBurn`) takes the values past it. An authored look, with no texture taps.
+ * A body lightning holds, by the coat packed above the rage (`data/effects/body-coat.ts`), where a fire's
+ * light takes the values past it. An authored look, with no texture taps.
  */
 export const SHOCK_COAT_GLSL = /* glsl */ `
 float shockCoatOf(float packed) {

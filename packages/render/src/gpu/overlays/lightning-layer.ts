@@ -1,5 +1,6 @@
 import { entityById, type SimEvent, type WorldSnapshot } from '@open-northland/sim';
 import { type Container, Sprite, type Texture } from 'pixi.js';
+import { BONES_COAT } from '../../data/effects/body-coat.js';
 import { frac } from '../../data/effects/index.js';
 import {
   ARC_FRAME_PX,
@@ -17,8 +18,6 @@ import {
   BOLT_TICKS,
   boltPose,
   SHOCK_ARCS,
-  SHOCK_COAT,
-  SHOCK_UNIT,
   SPARK_ARCS,
   SPARK_TICKS,
   showsSkeleton,
@@ -60,7 +59,6 @@ const LIGHT_FRAME_PX = 64;
 /** The skeleton that shows through a body is scaled to its height, within these shares of the one a death
  *  leaves: a raised weapon stretches the drawn bounds. */
 const SKELETON_SCALE = { min: 0.7, max: 0.95 } as const;
-const BONE_GLOW = SHOCK_COAT.bones * SHOCK_UNIT;
 
 interface Bolt {
   readonly target: number;
@@ -297,7 +295,7 @@ export class LightningLayer {
     const bones = worldBatched(new SelectionSprite());
     const arcs = Array.from({ length: SHOCK_ARCS }, () => worldBatched(new Sprite()));
     this.spriteLayer.addChild(bones, ...arcs);
-    bones.frostEffect = BONE_GLOW;
+    bones.coatEffect = BONES_COAT;
     node = { arcs, bones };
     this.bodyNodes.set(ref, node);
     return node;

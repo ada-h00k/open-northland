@@ -2,14 +2,14 @@ import { SelectionSprite } from '../selection/sprite-effect.js';
 import type { PooledEntity } from './pooled-entity.js';
 
 /**
- * Lay the packed blood coat and the packed frost, rage and firelight over `pe`'s body layers, and tint them
+ * Lay the packed blood and the packed coats (`packedCoats`) over `pe`'s body layers, and tint them
  * `tint` (`poisonedTint`): a body that draws its head apart takes the tint on the head alone, an animal
  * or any other figure without one on the whole body.
  */
 export function coatBody(
   pe: PooledEntity,
   blood: number,
-  frost: number,
+  coats: number,
   tint: number,
   plainTint: number,
 ): void {
@@ -20,7 +20,7 @@ export function coatBody(
     const excluded = (!pe.paletted && pe.pickExempt[i]) || ('glow' in sprite && sprite.glow === true);
     if (!(sprite instanceof SelectionSprite)) continue;
     sprite.bloodEffect = excluded ? 0 : blood;
-    sprite.frostEffect = excluded ? 0 : frost;
+    sprite.coatEffect = excluded ? 0 : coats;
     if (excluded) continue;
     const layerTint = headed && !isHead(pe, i) ? plainTint : tint;
     // The tint setter allocates even for an unchanged value.

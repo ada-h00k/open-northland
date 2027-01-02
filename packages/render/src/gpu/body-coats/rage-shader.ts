@@ -1,9 +1,10 @@
-import { RAGE_GLOW_STEPS, RAGE_UNIT } from '../../data/effects/rage.js';
+import { RAGE_UNIT } from '../../data/effects/body-coat.js';
+import { RAGE_GLOW_STEPS } from '../../data/effects/rage.js';
 
 /**
- * A rage draught on a body, by the level `packedRage` packs above the frost in `aFrost`: a raging body
- * glows a hot red, brightest at its lit parts, a spent one loses colour and light. An authored look, with no
- * texture taps. `rageLevel` and `frostOf` split the shared slot.
+ * A rage draught on a body, by the level packed above the frost (`data/effects/body-coat.ts`): a raging
+ * body glows a hot red, brightest at its lit parts, a spent one loses colour and light. An authored look,
+ * with no texture taps.
  */
 export const RAGE_COAT_GLSL = /* glsl */ `
 float rageLevel(float packed) {

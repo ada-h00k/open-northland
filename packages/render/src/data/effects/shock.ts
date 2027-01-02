@@ -1,5 +1,4 @@
 import { clamp01 } from '../math.js';
-import { RAGE_UNIT } from './rage.js';
 import { frac } from './random.js';
 
 /**
@@ -13,8 +12,6 @@ export interface ShockSource {
   readonly shocked?: boolean;
 }
 
-/** A shock rides above the rage in the packed `aFrost` slot; the sum stays exact in a 32-bit float. */
-export const SHOCK_UNIT = RAGE_UNIT * 32;
 /** What one beat of a shock makes of the body: white light all over it, or a dark figure; 0 leaves it as it
  *  is. `bones` is the glow of the skeleton that shows through the dark one. */
 export const SHOCK_COAT = { lit: 1, dark: 2, bones: 3 } as const;
@@ -23,15 +20,10 @@ type ShockCoat = 0 | (typeof SHOCK_COAT)[keyof typeof SHOCK_COAT];
 /** The beats a shocked body runs through, one a tick. */
 const SHOCK_BEATS: readonly ShockCoat[] = [SHOCK_COAT.dark, SHOCK_COAT.dark, SHOCK_COAT.lit];
 
-/** The coat `source` wears at `time`; each body runs its beats from a place of its own. */
-function shockCoat(source: ShockSource, time: number): ShockCoat {
+/** The coat `source` wears at `time`, or 0 for none; each body runs its beats from a place of its own. */
+export function shockCoat(source: ShockSource, time: number): ShockCoat {
   if (source.shocked !== true) return 0;
   return SHOCK_BEATS[(Math.floor(time) + source.ref) % SHOCK_BEATS.length] ?? 0;
-}
-
-/** The shock part of a body's `aFrost` value at `time`, or 0 for none. */
-export function packedShock(source: ShockSource, time: number): number {
-  return shockCoat(source, time) * SHOCK_UNIT;
 }
 
 /** Whether the skeleton shows through the body `ref` at `time`. */

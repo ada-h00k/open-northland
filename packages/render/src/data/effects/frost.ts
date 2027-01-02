@@ -25,7 +25,7 @@ export function frostMelts(source: FrostSource, tick: number): boolean {
   return source.frostTick !== undefined && frostShare(source, tick) > 0;
 }
 
-/** The `aFrost` value of a body: its coverage in a byte under a six-bit pattern seed, or 0 for none. */
+/** The frost of a body as its coat packs it: its coverage in a byte under a six-bit pattern seed, or 0 for none. */
 export function packedFrost(source: FrostSource, tick: number): number {
   const amount = Math.round(frostShare(source, tick) * AMOUNT_STEPS);
   if (amount === 0) return 0;

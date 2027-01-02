@@ -28,10 +28,10 @@ import {
   readAtomicElapsed,
   readCaughtPose,
 } from '../../data/scene/snapshot-readers/index.js';
-import { type BodyMarksFrame, BodyNodes, standingBody } from '../overlays/body-marks.js';
-import { WalkerHits } from '../overlays/walker-hits.js';
 import { PaintedSheet } from '../textures/painted-sheet.js';
 import { worldBatched } from '../world-batch/batcher.js';
+import { type BodyMarksFrame, BodyNodes, standingBody } from './body-marks.js';
+import { WalkerHits } from './walker-hits.js';
 
 /** A body whose drawn bounds are not known this frame, world px. */
 const FALLBACK_BODY_WIDTH = 20;

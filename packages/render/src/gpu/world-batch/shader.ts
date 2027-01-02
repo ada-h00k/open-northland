@@ -1,10 +1,10 @@
 import { GLOW_PALETTE_INDEX } from '../../data/palettes/glow-colour.js';
 import { BLOOD_COAT_GLSL } from '../blood/coat-shader.js';
 import { BLOOD_SURFACE_GLSL } from '../blood/surface-shader.js';
-import { BURN_COAT_GLSL } from '../frost/burn-shader.js';
-import { FROST_COAT_GLSL } from '../frost/coat-shader.js';
-import { RAGE_COAT_GLSL } from '../frost/rage-shader.js';
-import { SHOCK_COAT_GLSL } from '../frost/shock-shader.js';
+import { BURN_COAT_GLSL } from '../body-coats/burn-shader.js';
+import { FROST_COAT_GLSL } from '../body-coats/frost-shader.js';
+import { RAGE_COAT_GLSL } from '../body-coats/rage-shader.js';
+import { SHOCK_COAT_GLSL } from '../body-coats/shock-shader.js';
 import { PIXEL_ART_MAGNIFY_CORE_GLSL, XBR_NEIGHBOURS } from '../pixel-art/magnify.js';
 import { PRESCALE_FACTOR } from '../pixel-art/prescale-pass.js';
 import { WORLD_MAGNIFY_MODES, worldMagnifyModeName } from '../pixel-art/registry.js';
@@ -96,7 +96,7 @@ in float aSelection;
 in float aBlood;
 in vec4 aSplashes;
 in float aNight;
-in float aFrost;
+in float aCoat;
 out vec4 vColor;
 out vec2 vUV;
 flat out float vTextureId;
@@ -106,7 +106,7 @@ flat out float vSelection;
 flat out float vBlood;
 flat out vec4 vSplashes;
 flat out float vNight;
-flat out float vFrost;
+flat out float vCoat;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform vec4 uWorldColorAlpha;
@@ -123,7 +123,7 @@ void main(void) {
   vBlood = aBlood;
   vSplashes = aSplashes;
   vNight = aNight;
-  vFrost = aFrost;
+  vCoat = aCoat;
   // A silhouette's night slot is its clip depth, which only the occlusion ghosts' depth clip tests.
   float z = aSelection < 0.0 ? aNight : 0.0;
   gl_Position = vec4((uProjectionMatrix * uWorldTransformMatrix * vec3(aPosition, 1.0)).xy, z, 1.0);
@@ -190,7 +190,7 @@ const vec3 SHADOW_TINT = vec3(${red}, ${green}, ${blue});`,
 export type WorldBatchSampling = 'magnifying' | 'unmagnified';
 
 /**
- * Whether a program paints blood and frost: `unstained` leaves the coat, splash and frost code out, for
+ * Whether a program paints blood and body coats: `unstained` leaves the blood, splash and coat code out, for
  * draws in which no element carries any. It draws those exactly as the full program does, and every fragment runs
  * faster without that code compiled in (measured on a Radeon Vega on Direct3D 11).
  */
@@ -213,7 +213,7 @@ export function worldBatchProgramSource(
   };
 }
 
-/** The coat, the splashes and the frost over a body's colour, which only a stained element's fragments
+/** The blood, the splashes and the coats over a body's colour, which only a stained element's fragments
  *  take. */
 function bloodGlsl(prescaled: boolean): string {
   return /* glsl */ `  if (vBlood > 0.0 && outColor.a > 0.0) {
@@ -232,16 +232,16 @@ function bloodGlsl(prescaled: boolean): string {
   }
   // The frost lies over the blood it froze, a rage colours the whole of it, a fire lights it all, and a shock
   // outshines them.
-  if (vFrost > 0.0 && outColor.a > 0.0) {
+  if (vCoat > 0.0 && outColor.a > 0.0) {
     vec2 bodyUV = (vUV - vFrame.xy) / max(vFrame.zw - vFrame.xy, vec2(0.000001));
-    float calm = belowShock(vFrost);
+    float calm = belowShock(vCoat);
     float frost = frostOf(calm);
     if (frost > 0.0) outColor.rgb = coatFrost(outColor.rgb / outColor.a, bodyUV, frost) * outColor.a;
     float rage = rageLevel(calm);
     if (rage > 0.0) outColor.rgb = coatRage(outColor.rgb / outColor.a, rage) * outColor.a;
-    float burn = burnSteps(vFrost);
+    float burn = burnSteps(vCoat);
     if (burn > 0.0) outColor.rgb = coatBurn(outColor.rgb / outColor.a, burn) * outColor.a;
-    float shock = shockCoatOf(vFrost);
+    float shock = shockCoatOf(vCoat);
     if (shock > 0.0) outColor.rgb = coatShock(outColor.rgb / outColor.a, shock) * outColor.a;
   }`;
 }
@@ -351,7 +351,7 @@ flat in float vSelection;
 flat in float vBlood;
 flat in vec4 vSplashes;
 flat in float vNight;
-flat in float vFrost;
+flat in float vCoat;
 layout(location = 0) out vec4 finalColor;
 // The night's lit mask in red, blended as the colour is; a target without it drops the write.
 layout(location = 1) out vec4 nightLit;
