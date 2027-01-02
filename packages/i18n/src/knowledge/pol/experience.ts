@@ -308,37 +308,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           p: 'Kurs uczy zawodu razem z jednym jego wyrobem. Czas obejmuje obie części, także gdy uczeń zna już zawód.',
         },
-        {
-          table: {
-            head: ['Kursy', 'Czas'],
-            rows: [
-              ['zawód z podstawowym wyrobem', '{{course.tradeSeconds}} s'],
-              [
-                '[[job:collector|Zbieracz]] z [[good:iron|Żelazem]] lub [[good:gold|Złotem]]',
-                '{{course.oreSeconds}} s',
-              ],
-              [
-                '[[good:armor_leather|Skórzana Zbroja]], [[good:spear_iron|Żelazna Włócznia]], [[good:sword_long|Długi Miecz]], [[good:javelin|Oszczep]], [[good:throwing_axe|Toporek]]',
-                '{{course.shortSeconds}} s',
-              ],
-              ['zawód z większością pozostałych wyrobów', '{{course.commonSeconds}} s'],
-              [
-                '[[good:potion_heal_big|Mikstura Lecznicza]], [[good:crockery|Naczynia]], [[good:armor_chain|Kolczuga]], [[good:armor_plate|Zbroja Płytowa]]',
-                '{{course.healSeconds}} s',
-              ],
-              [
-                '[[good:handcart|Wózek Ręczny]], [[good:crossbow|Kusza]], amulety',
-                '{{course.handcartSeconds}} s',
-              ],
-              ['[[good:oxcart|Zaprzęg]], [[good:caravan|Karawana]]', '{{course.oxcartSeconds}} s'],
-              [
-                '[[good:ship_small|Statek]], [[good:ship_big|Statek Handlowy]], [[good:catapult|Katapulta]]',
-                '{{course.shipSeconds}} s',
-              ],
-            ],
-            num: [1],
-          },
-        },
+        { data: 'courses' },
         {
           h: 'Zawód a miejsce pracy',
         },

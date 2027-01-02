@@ -14,7 +14,6 @@ import {
   JOB_FARMER,
   JOB_FISHER,
   JOB_HERBALIST,
-  JOB_JOINER,
   JOB_TRADER,
 } from '@open-northland/content/catalog/jobs';
 import {
@@ -56,7 +55,6 @@ import {
   formatted,
   goodNeedOf,
   goodTypeOf,
-  lessonSeconds,
   minutes,
   oneDecimal,
   PERCENT,
@@ -157,14 +155,6 @@ const roadSaving = (base: KnowledgeBase, ground: string): FactValue => {
   const off = stepAt(groundRoughness(base, ground));
   return road === undefined || off === undefined ? undefined : PERCENT * (1 - road / off);
 };
-
-/** The whole course in `good`: its producer trade's lesson points and its own. */
-function courseSeconds(base: KnowledgeBase, good: string): FactValue {
-  const goodType = goodTypeOf(base, good);
-  if (goodType === undefined) return undefined;
-  const points = systems.schoolCoursePoints(base.content, VIKING, 'good', goodType, null);
-  return points === undefined ? undefined : lessonSeconds(base, points);
-}
 
 /** A good's or a job's practice requirement, in repeats of its track. */
 const goodNeed = (base: KnowledgeBase, good: string): FactValue => {
@@ -640,15 +630,4 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
   'barracks.gearStock': whole((base) => stockOf(base, 'barracks', 'sword_long')),
   'barracks.foodStock': whole((base) => stockOf(base, 'barracks', 'food_simple')),
   'barracks.coinStock': whole((base) => stockOf(base, 'barracks', 'coin')),
-  'course.oreSeconds': oneDecimal((base) => courseSeconds(base, 'iron')),
-  'course.tradeSeconds': oneDecimal((base) => {
-    const points = systems.schoolCoursePoints(base.content, VIKING, 'job', JOB_JOINER, null);
-    return points === undefined ? undefined : lessonSeconds(base, points);
-  }),
-  'course.shortSeconds': oneDecimal((base) => courseSeconds(base, 'armor_leather')),
-  'course.commonSeconds': oneDecimal((base) => courseSeconds(base, 'bow_long')),
-  'course.healSeconds': oneDecimal((base) => courseSeconds(base, 'potion_heal_big')),
-  'course.handcartSeconds': oneDecimal((base) => courseSeconds(base, 'handcart')),
-  'course.oxcartSeconds': oneDecimal((base) => courseSeconds(base, 'oxcart')),
-  'course.shipSeconds': oneDecimal((base) => courseSeconds(base, 'ship_small')),
 };

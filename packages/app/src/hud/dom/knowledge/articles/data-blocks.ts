@@ -21,12 +21,12 @@ import {
   targetName,
   WEAPON_TABLE_TARGETS,
 } from '../../../knowledge/combat.js';
-import { cadenceText, rangeText, requirementText } from '../../../knowledge/entry-format.js';
+import { cadenceText, rangeText, requirementText, secondsText } from '../../../knowledge/entry-format.js';
 import { formatFactNumber, lessonSeconds } from '../../../knowledge/facts/reader.js';
 import { mostShared } from '../../../knowledge/nation-differences/model.js';
 import { nationsBlock } from '../nations/comparison.js';
 import { towersTable } from '../nations/houses.js';
-import { goLink, goodCell, goodMark, listBlock, NO_VALUE, plainTable } from './blocks.js';
+import { goLink, goodCell, goodMark, listBlock, NO_VALUE, plainTable, tableBlock } from './blocks.js';
 import { checkbox } from './calculator/controls.js';
 
 const SECONDS_DIGITS = 1;
@@ -291,6 +291,34 @@ function homes(context: KnowledgeContext): HTMLElement {
   );
 }
 
+/** How long the school's courses take, shortest first, each with the goods it teaches; those that take no longer
+ *  than their trade alone stand under one name. */
+function courses(context: KnowledgeContext): HTMLElement {
+  const { content, goods, tribes } = context.base;
+  const copy = messages().knowledge.mechanics;
+  const pointsOf = (tribe: number, target: 'good' | 'job', type: number | undefined): number | undefined =>
+    type === undefined ? undefined : systems.schoolCoursePoints(content, tribe, target, type, null);
+  // A course costs the same in every nation that holds it.
+  const taught = goods.flatMap((good) => {
+    const nation = tribes.find(({ typeId }) => pointsOf(typeId, 'good', good.typeId) !== undefined)?.typeId;
+    if (nation === undefined) return [];
+    const points = pointsOf(nation, 'good', good.typeId) ?? 0;
+    const trade = systems.schoolMethodJob(content, nation, good.typeId, null);
+    return [{ good, points, basic: points === pointsOf(nation, 'job', trade) }];
+  });
+  const lengths = [...new Set(taught.map(({ points }) => points))].sort((a, b) => a - b);
+  const rows = lengths.flatMap((points) => {
+    const time = secondsText(lessonSeconds(context.base, points) ?? 0);
+    const course = taught.filter((row) => row.points === points);
+    const named = course.filter(({ basic }) => !basic);
+    return [
+      ...(course.some(({ basic }) => basic) ? [[copy.courseBasic, time]] : []),
+      ...(named.length === 0 ? [] : [[goodList(named.map(({ good }) => good)), time]]),
+    ];
+  });
+  return tableBlock({ head: [copy.courseName, copy.courseTime], rows, num: [1] }, { context });
+}
+
 /** What a bazaar at rest pays for a unit and asks for one, and how fast sales wear the price down. */
 function market(context: KnowledgeContext): HTMLElement {
   const { base } = context;
@@ -343,6 +371,7 @@ function experience(): HTMLElement {
 
 const DATA_BLOCKS: Readonly<Record<ArticleDataBlock, (context: KnowledgeContext) => HTMLElement>> = {
   armour,
+  courses,
   experience,
   heroBag,
   homes,

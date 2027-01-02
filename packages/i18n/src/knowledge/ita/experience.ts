@@ -314,37 +314,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           p: "Un corso insegna una professione insieme a uno dei suoi prodotti. Il tempo comprende entrambe le parti, anche se l'allievo conosce già la professione.",
         },
-        {
-          table: {
-            head: ['Corsi', 'Tempo'],
-            rows: [
-              ['professione con un prodotto base', '{{course.tradeSeconds}} s'],
-              [
-                '[[job:collector|Estrattore]] con [[good:iron|ferro]] o [[good:gold|oro]]',
-                '{{course.oreSeconds}} s',
-              ],
-              [
-                '[[good:armor_leather|Armatura di cuoio]], [[good:spear_iron|Lancia di ferro]], [[good:sword_long|Spada lunga]], [[good:javelin|Giavellotto]], [[good:throwing_axe|Ascia da lancio]]',
-                '{{course.shortSeconds}} s',
-              ],
-              ['professione con la maggior parte degli altri prodotti', '{{course.commonSeconds}} s'],
-              [
-                '[[good:potion_heal_big|Pozione di guarigione]], [[good:crockery|Vasellame]], [[good:armor_chain|Cotta di maglia]], [[good:armor_plate|Armatura di piastre]]',
-                '{{course.healSeconds}} s',
-              ],
-              [
-                '[[good:handcart|Carretto a mano]], [[good:crossbow|Balestra]], amuleti',
-                '{{course.handcartSeconds}} s',
-              ],
-              ['[[good:oxcart|Carro di buoi]], [[good:caravan|Carovana]]', '{{course.oxcartSeconds}} s'],
-              [
-                '[[good:ship_small|Nave]], [[good:ship_big|grande nave]], [[good:catapult|catapulta]]',
-                '{{course.shipSeconds}} s',
-              ],
-            ],
-            num: [1],
-          },
-        },
+        { data: 'courses' },
         {
           h: 'Professione e luogo di lavoro',
         },

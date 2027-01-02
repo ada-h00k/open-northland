@@ -291,31 +291,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           p: '课程同时教授一门职业及其一种产品。时长包含这两部分，即使学员已掌握该职业。',
         },
-        {
-          table: {
-            head: ['课程', '时长'],
-            rows: [
-              ['职业加一种基础产品', '{{course.tradeSeconds}}秒'],
-              ['[[job:collector|采集者]]加[[good:iron|铁矿]]或[[good:gold|金矿]]', '{{course.oreSeconds}}秒'],
-              [
-                '[[good:armor_leather|皮甲]]、[[good:spear_iron|铁矛]]、[[good:sword_long|长剑]]、[[good:javelin|标枪]]、[[good:throwing_axe|飞斧]]',
-                '{{course.shortSeconds}}秒',
-              ],
-              ['职业加大多数其他产品', '{{course.commonSeconds}}秒'],
-              [
-                '[[good:potion_heal_big|治疗药水]]、[[good:crockery|陶器]]、[[good:armor_chain|锁甲]]、[[good:armor_plate|板甲]]',
-                '{{course.healSeconds}}秒',
-              ],
-              ['[[good:handcart|手推车]]、[[good:crossbow|弩]]、护身符', '{{course.handcartSeconds}}秒'],
-              ['[[good:oxcart|牛车]]、[[good:caravan|骆驼商队]]', '{{course.oxcartSeconds}}秒'],
-              [
-                '[[good:ship_small|船]]、[[good:ship_big|大船]]、[[good:catapult|投石机]]',
-                '{{course.shipSeconds}}秒',
-              ],
-            ],
-            num: [1],
-          },
-        },
+        { data: 'courses' },
         {
           h: '职业与工作场所',
         },

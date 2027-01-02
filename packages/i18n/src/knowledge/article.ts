@@ -1,6 +1,15 @@
 /** The shape of the Knowledge window's articles, as every language's texts write them. */
 export type ArticleDataBlock =
-  'armour' | 'experience' | 'heroBag' | 'homes' | 'jobs' | 'market' | 'matrix' | 'nations' | 'towers';
+  | 'armour'
+  | 'courses'
+  | 'experience'
+  | 'heroBag'
+  | 'homes'
+  | 'jobs'
+  | 'market'
+  | 'matrix'
+  | 'nations'
+  | 'towers';
 
 export interface ArticleTable {
   readonly head: readonly string[];

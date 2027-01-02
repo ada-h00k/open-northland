@@ -291,31 +291,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           p: '課程同時教授一門職業及其一種產品。時長包含這兩部分，即使學員已掌握該職業。',
         },
-        {
-          table: {
-            head: ['課程', '時長'],
-            rows: [
-              ['職業加一種基礎產品', '{{course.tradeSeconds}}秒'],
-              ['[[job:collector|採集者]]加[[good:iron|鐵礦]]或[[good:gold|金礦]]', '{{course.oreSeconds}}秒'],
-              [
-                '[[good:armor_leather|皮甲]]、[[good:spear_iron|鐵矛]]、[[good:sword_long|長劍]]、[[good:javelin|標槍]]、[[good:throwing_axe|飛斧]]',
-                '{{course.shortSeconds}}秒',
-              ],
-              ['職業加大多數其他產品', '{{course.commonSeconds}}秒'],
-              [
-                '[[good:potion_heal_big|治療藥水]]、[[good:crockery|陶器]]、[[good:armor_chain|鎖甲]]、[[good:armor_plate|板甲]]',
-                '{{course.healSeconds}}秒',
-              ],
-              ['[[good:handcart|手推車]]、[[good:crossbow|弩]]、護身符', '{{course.handcartSeconds}}秒'],
-              ['[[good:oxcart|牛車]]、[[good:caravan|駱駝商隊]]', '{{course.oxcartSeconds}}秒'],
-              [
-                '[[good:ship_small|船]]、[[good:ship_big|大船]]、[[good:catapult|投石機]]',
-                '{{course.shipSeconds}}秒',
-              ],
-            ],
-            num: [1],
-          },
-        },
+        { data: 'courses' },
         {
           h: '職業與工作地點',
         },

@@ -308,37 +308,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           p: 'Курс обучает профессии вместе с одним из её изделий. Время включает обе части, даже если ученик уже владеет профессией.',
         },
-        {
-          table: {
-            head: ['Курсы', 'Время'],
-            rows: [
-              ['профессия с базовым изделием', '{{course.tradeSeconds}} с'],
-              [
-                '[[job:collector|Добытчик]] с [[good:iron|железом]] или [[good:gold|золотом]]',
-                '{{course.oreSeconds}} с',
-              ],
-              [
-                '[[good:armor_leather|Кожаные Доспехи]], [[good:spear_iron|Железное копьё]], [[good:sword_long|Длинный меч]], [[good:javelin|Дротик]], [[good:throwing_axe|Метательный топорик]]',
-                '{{course.shortSeconds}} с',
-              ],
-              ['профессия с большинством остальных изделий', '{{course.commonSeconds}} с'],
-              [
-                '[[good:potion_heal_big|Целебное Зелье]], [[good:crockery|Посуда]], [[good:armor_chain|Кольчуга]], [[good:armor_plate|Пластинчатые доспехи]]',
-                '{{course.healSeconds}} с',
-              ],
-              [
-                '[[good:handcart|Ручная Тележка]], [[good:crossbow|Арбалет]], амулеты',
-                '{{course.handcartSeconds}} с',
-              ],
-              ['[[good:oxcart|Бычья Повозка]], [[good:caravan|Караван]]', '{{course.oxcartSeconds}} с'],
-              [
-                '[[good:ship_small|Корабль]], [[good:ship_big|Большой Корабль]], [[good:catapult|Катапульта]]',
-                '{{course.shipSeconds}} с',
-              ],
-            ],
-            num: [1],
-          },
-        },
+        { data: 'courses' },
         {
           h: 'Профессия и место работы',
         },

@@ -314,37 +314,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           p: 'Ein Kurs lehrt einen Beruf zusammen mit einem seiner Produkte. Die Dauer umfasst beide Teile, auch wenn der Schüler den Beruf schon hat.',
         },
-        {
-          table: {
-            head: ['Kurse', 'Dauer'],
-            rows: [
-              ['Beruf mit einem Grundprodukt', '{{course.tradeSeconds}} s'],
-              [
-                '[[job:collector|Abbauer]] mit [[good:iron|Eisen]] oder [[good:gold|Gold]]',
-                '{{course.oreSeconds}} s',
-              ],
-              [
-                '[[good:armor_leather|Lederrüstung]], [[good:spear_iron|Eisenspeer]], [[good:sword_long|Langschwert]], [[good:javelin|Wurfspeer]], [[good:throwing_axe|Wurfbeil]]',
-                '{{course.shortSeconds}} s',
-              ],
-              ['Beruf mit den meisten anderen Produkten', '{{course.commonSeconds}} s'],
-              [
-                '[[good:potion_heal_big|Heiltrank]], [[good:crockery|Geschirr]], [[good:armor_chain|Kettenhemd]], [[good:armor_plate|Plattenrüstung]]',
-                '{{course.healSeconds}} s',
-              ],
-              [
-                '[[good:handcart|Handkarren]], [[good:crossbow|Armbrust]], Amulette',
-                '{{course.handcartSeconds}} s',
-              ],
-              ['[[good:oxcart|Ochsenkarren]], [[good:caravan|Karawane]]', '{{course.oxcartSeconds}} s'],
-              [
-                '[[good:ship_small|Schiff]], [[good:ship_big|Großes Schiff]], [[good:catapult|Katapult]]',
-                '{{course.shipSeconds}} s',
-              ],
-            ],
-            num: [1],
-          },
-        },
+        { data: 'courses' },
         {
           h: 'Beruf und Arbeitsplatz',
         },

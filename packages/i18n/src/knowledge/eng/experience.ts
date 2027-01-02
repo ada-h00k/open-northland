@@ -308,37 +308,7 @@ export const EXPERIENCE: ArticleGroup = {
         {
           p: 'A course teaches a profession together with one of its products. The time covers both parts, also for a pupil who already has the profession.',
         },
-        {
-          table: {
-            head: ['Courses', 'Time'],
-            rows: [
-              ['profession with a basic product', '{{course.tradeSeconds}} s'],
-              [
-                '[[job:collector|Extractor]] with [[good:iron|Iron]] or [[good:gold|Gold]]',
-                '{{course.oreSeconds}} s',
-              ],
-              [
-                '[[good:armor_leather|Leather Armour]], [[good:spear_iron|Iron Spear]], [[good:sword_long|Longsword]], [[good:javelin|Javelin]], [[good:throwing_axe|Throwing axe]]',
-                '{{course.shortSeconds}} s',
-              ],
-              ['profession with most other products', '{{course.commonSeconds}} s'],
-              [
-                '[[good:potion_heal_big|Healing Potion]], [[good:crockery|Crockery]], [[good:armor_chain|Chain Mail]], [[good:armor_plate|Plate Armour]]',
-                '{{course.healSeconds}} s',
-              ],
-              [
-                '[[good:handcart|Handcart]], [[good:crossbow|Crossbow]], amulets',
-                '{{course.handcartSeconds}} s',
-              ],
-              ['[[good:oxcart|Ox Cart]], [[good:caravan|Caravan]]', '{{course.oxcartSeconds}} s'],
-              [
-                '[[good:ship_small|Ship]], [[good:ship_big|Big Ship]], [[good:catapult|Catapult]]',
-                '{{course.shipSeconds}} s',
-              ],
-            ],
-            num: [1],
-          },
-        },
+        { data: 'courses' },
         {
           h: 'Profession and workplace',
         },
