@@ -29,7 +29,7 @@ import { pileUnderEnemyTowers } from '../../conflict/tower-reach.js';
 import type { SystemContext } from '../../context.js';
 import { nationLine } from '../../equipment/nation-line.js';
 import { buildingBlockedCells } from '../../footprint/index.js';
-import { assistantZone, outsideZone } from '../../forbidden-zone/index.js';
+import { assistantGoodsLimit } from '../../forbidden-zone/assistant-goods.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { moveAnchor } from '../../orders/combat.js';
 import { takeRallyPost } from '../../orders/rally-point.js';
@@ -42,7 +42,6 @@ import {
   weaponGoodsByStrength,
 } from '../../readviews/index.js';
 import { type NavigationLimit, navigationLimitFor, rankFromSpot } from '../../signposts/index.js';
-import { goodsSearchLimitAt } from '../../signposts/reach.js';
 import { entityNode } from '../../spatial/nodes.js';
 import type { RankFrom } from '../../spatial/walk-rank.js';
 import { mayFetchGoodFrom, type SupplyTally } from '../../stores/index.js';
@@ -455,11 +454,7 @@ export function chainRecruitArmor(
     world.remove(e, AssistantRecruit); // already dressed - the booking is complete
     return null;
   }
-  const limit = outsideZone(
-    goodsSearchLimitAt(world, ctx.content, terrain, owner, terrain.xOf(here), terrain.yOf(here)),
-    assistantZone(world, ctx.content, terrain, e),
-    here,
-  );
+  const limit = assistantGoodsLimit(world, ctx.content, terrain, owner, here);
   const pick = pickReachableArmor(
     world,
     ctx,
@@ -636,11 +631,7 @@ function fetchRouteFor(search: ArmingSearch, e: Entity, owner: number): FetchRou
   return {
     here,
     rank: rankFromSpot(navigationLimitFor(world, ctx.content, terrain, e), here),
-    limit: outsideZone(
-      goodsSearchLimitAt(world, ctx.content, terrain, owner, n.hx, n.hy),
-      assistantZone(world, ctx.content, terrain, e),
-      here,
-    ),
+    limit: assistantGoodsLimit(world, ctx.content, terrain, owner, here),
     veto: unreachableGoalVeto(world, ctx, e),
   };
 }

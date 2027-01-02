@@ -35,7 +35,7 @@ import { towerPostFor } from '../conflict/tower-post.js';
 import type { System, SystemContext } from '../context.js';
 import { childOrderBlocker, populationFull } from '../family/children/index.js';
 import { isMarried } from '../family/eligibility.js';
-import { forbiddenZoneOf, outsideZone } from '../forbidden-zone/index.js';
+import { assistantGoodsLimit } from '../forbidden-zone/assistant-goods.js';
 import { mayBearChild } from '../orders/family.js';
 import { isTradeAssignable } from '../orders/guards.js';
 import { assistantMaySend, mayDrillAt, mayWalkToDrill, startDrill } from '../orders/training.js';
@@ -47,7 +47,6 @@ import type { INTENT_WEAPON_CLASS } from '../settlers/atomics/effects/goods/weap
 import { BARRACKS_DRILL_TICKS } from '../settlers/drives/training.js';
 import { armingGoodPreference, reachableStock } from '../settlers/planner/recruit-arming.js';
 import { FetchableStock, interactionCell } from '../settlers/targets/index.js';
-import { goodsSearchLimitAt } from '../signposts/reach.js';
 import { hexNodeDistance } from '../spatial/metric.js';
 import { entityNode } from '../spatial/nodes.js';
 import { foundFamilies } from './families.js';
@@ -651,11 +650,8 @@ function classUnitsInReach(
   tribe: number,
   intent: ClassIntent,
 ): number {
-  const reach = outsideZone(
-    goodsSearchLimitAt(world, ctx.content, terrain, beat.player, at.hx, at.hy),
-    forbiddenZoneOf(world, ctx.content, terrain, beat.player),
-    terrain.nodeAtClamped(at.hx, at.hy),
-  );
+  const here = terrain.nodeAtClamped(at.hx, at.hy);
+  const reach = assistantGoodsLimit(world, ctx.content, terrain, beat.player, here);
   const stock = reachableStock(world, ctx, terrain, beat.player, reach);
   let units = 0;
   for (const good of armingGoodPreference(ctx.content, tribe, intent, beat.vetoed)) {

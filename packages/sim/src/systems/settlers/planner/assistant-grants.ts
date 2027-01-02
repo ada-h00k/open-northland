@@ -45,7 +45,7 @@ import { drinkEquivalents, holdsAnyOf } from '../../equipment/drink-equivalents.
 import { isMeleeFighter, isRangedFighter } from '../../equipment/fighter-arms.js';
 import { isWornAtMost, packingPlaceIn } from '../../equipment/index.js';
 import { hasWeaponLine } from '../../equipment/weapon-line.js';
-import { assistantZone, outsideZone } from '../../forbidden-zone/index.js';
+import { assistantGoodsGate } from '../../forbidden-zone/assistant-goods.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
 import {
@@ -57,7 +57,6 @@ import {
   mayChangeEquipment,
   sourceFormsOf,
 } from '../../readviews/index.js';
-import { goodsSearchGate } from '../../signposts/index.js';
 import { assignedWorkers } from '../../stores/assigned-workers.js';
 import { anotherSystemOwns } from '../action-owner.js';
 import { equipFetchesHeld } from '../drives/equip-fetches.js';
@@ -163,10 +162,9 @@ function awaitsLined(world: World, ctx: SystemContext, spec: GrantSpec, e: Entit
   if (keepsPost(world, spec, towerPostFor(world, ctx, e))) return false;
   if (ctx.terrain === undefined) return true;
   const here = nodeUnder(world, ctx.terrain, e);
-  if (here === null) return false;
-  const zone = assistantZone(world, ctx.content, ctx.terrain, e);
-  if (zone !== null && !zone.mayWalk(here, source)) return false;
-  return goodsSearchGate(world, ctx.content, ctx.terrain, ownerOf(world, e), here).allowsNode(source);
+  const owner = ownerOf(world, e);
+  if (here === null || owner === undefined) return false;
+  return assistantGoodsGate(world, ctx.content, ctx.terrain, owner, here).allowsNode(source);
 }
 
 /** Whether a man of the tower `post` stays on it rather than fetch `spec`; false for one with no post. The
@@ -432,11 +430,7 @@ function grantRouteFor(pass: PlannerPass, e: Entity, owner: number): GrantRoute 
     terrain.nodeAtClamped(nodeHxOfPosition(p.x, p.y), nodeHyOfPosition(p.x, p.y));
   return {
     here,
-    gate: outsideZone(
-      pass.targets.bands.goodsGate(here, owner),
-      assistantZone(world, ctx.content, terrain, e),
-      here,
-    ),
+    gate: assistantGoodsGate(world, ctx.content, terrain, owner, here),
     veto: unreachableGoalVeto(world, ctx, e),
   };
 }
