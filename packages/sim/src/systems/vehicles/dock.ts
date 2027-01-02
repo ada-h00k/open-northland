@@ -24,7 +24,7 @@ import { pinnedTraderAshore, turnToVehicle } from './crew.js';
 import { dockRing } from './dock-ring.js';
 import { endDrive, refuseMove, startVehicleDrive } from './drive.js';
 import { crewInside, dropHeldGoal } from './held-orders.js';
-import { moorVehicle } from './movement.js';
+import { moorVehicle } from './mooring.js';
 import { vehicleRouteTo } from './route.js';
 import { type SeaRegions, seaRegions } from './sea-regions.js';
 

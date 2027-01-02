@@ -62,7 +62,7 @@ import {
 } from './crew.js';
 import { cartLiftTicks, cartSpeedLossPercent, isAnimalDrawnType, isCartType } from './drag.js';
 import { endDrive } from './drive.js';
-import { isOpenLand } from './movement.js';
+import { isOpenLand } from './mooring.js';
 import { tradeVehicleStock, vehicleLineCap, vehicleStockGood } from './stock.js';
 
 // A hauling cart (`HaulingCart` in `components/vehicle.ts`), the work tool of a posted carrier or a
