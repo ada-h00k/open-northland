@@ -30,12 +30,7 @@ import type { SystemContext } from '../context.js';
 import { followSeatControl } from '../match/strength-rules.js';
 import { defaultStance, MILITARY_MODE, seatLeftToMapAi } from '../readviews/stances.js';
 import { isMonsterTribe } from '../readviews/tribes/monsters.js';
-import {
-  retireComputerCampaign,
-  rousePassiveMen,
-  standDownAutonomousSorties,
-  withdrawAiOrders,
-} from './ai-lifecycle.js';
+import { retireComputerCampaign, rousePassiveMen, withdrawAiOrders } from './ai-lifecycle.js';
 import {
   clearAssistantWeaponOrders,
   clearAssistantWeaponVetoes,
@@ -172,7 +167,6 @@ function applyAiControl(
     Object.fromEntries(Object.entries(modules).map(([id, enabled]) => [id, computerEnabled && enabled])),
   );
   if (previous.military && !next.military) {
-    standDownAutonomousSorties(world, ctx, command.player);
     disbandMilitia(world, ctx, command.player);
     forgetAllOffenders(world, command.player);
   }

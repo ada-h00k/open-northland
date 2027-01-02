@@ -20,7 +20,6 @@ import {
 } from '../../components/index.js';
 import type { AiDecisionSource } from '../../core/commands/index.js';
 import type { Entity, World } from '../../ecs/world.js';
-import { fighterWeaponClass } from '../ai-shared/military/census.js';
 import { mapAiSoldierClaims } from '../ai-shared/military/ownership.js';
 import type { SystemContext } from '../context.js';
 import { ownedFightersOf } from '../movement/collision/owned-fighters.js';
@@ -58,18 +57,13 @@ export function withdrawAiOrders(
   }
 }
 
-/** Give the men a computer player held passive as it stops, its recruits without a weapon and the band of a raid,
- *  their own stance back: whoever takes the seat over arms them, and an arming never changes a stance. Reads
- *  the operations {@link retireComputerCampaign} drops. */
+/** Give every man a computer player held passive as it stops his own stance back: its recruits, a raid's band, and
+ *  on a map won by holding ground the whole army. No arming or handover changes a stance, so whoever takes the seat
+ *  over would be left with men who walk to no fight. A man on a map task keeps the stance it gave him. */
 export function rousePassiveMen(world: World, ctx: SystemContext, player: number): void {
-  const carrier = aiControlEntity(world, player);
-  const operations =
-    (carrier === null ? undefined : world.tryGet(carrier, ComputerOperations))?.operations ?? [];
-  const raiders = new Set(operations.flatMap((op) => (op.kind === 'raid' ? op.members : [])));
   const held = mapAiSoldierClaims(world, player);
   for (const entity of [...ownedFightersOf(world, ctx.content, player)]) {
     if (world.tryGet(entity, Stance)?.mode !== MILITARY_MODE.IGNORE || held.has(entity)) continue;
-    if (fighterWeaponClass(world, ctx, entity) !== null && !raiders.has(entity)) continue;
     setStance(world, ctx, { kind: 'setStance', entity, mode: defaultStance(world, ctx.content, entity) });
   }
 }
@@ -82,17 +76,6 @@ export function retireComputerCampaign(world: World, player: number): void {
     if (world.get(entity, Owner).player !== player) continue;
     world.remove(entity, MusterPlan);
     world.remove(entity, WaveMarch);
-  }
-}
-
-/** An unrestricted sortie must not reacquire its chase before map AI plans a bounded response. */
-export function standDownAutonomousSorties(world: World, ctx: SystemContext, player: number): void {
-  for (const entity of world.query(AiOrder, Owner)) {
-    const origin = world.get(entity, AiOrder);
-    if (origin.player !== player || origin.source !== 'settlement-defence') continue;
-    if (world.get(entity, Owner).player !== player) continue;
-    withdrawAiEntityOrder(world, ctx, entity);
-    setStance(world, ctx, { kind: 'setStance', entity, mode: MILITARY_MODE.IGNORE });
   }
 }
 

@@ -871,18 +871,17 @@ describe('military module - the campaign', () => {
     expect(run(sim)).toContainEqual({ kind: 'setStance', entity: armed, mode: MILITARY_MODE.ATTACK });
   });
 
-  it('gives its unarmed recruits their own stance back once the seat is handed over', () => {
+  it('gives its passive men, armed since or not, their own stance back once the seat is handed over', () => {
     const sim = armedSim(0);
     const [recruit] = spawn(sim, 1, { x: BARRACKS.x + 6, y: BARRACKS.y }, FIST);
-    const [posted] = spawn(sim, 1, { x: BARRACKS.x + 9, y: BARRACKS.y });
-    if (recruit === undefined || posted === undefined) throw new Error('setup: no men');
+    const [armed] = spawn(sim, 1, { x: BARRACKS.x + 9, y: BARRACKS.y });
+    if (recruit === undefined || armed === undefined) throw new Error('setup: no men');
     sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: true });
-    for (const entity of [recruit, posted])
+    for (const entity of [recruit, armed])
       sim.enqueueSetup({ kind: 'setStance', entity, mode: MILITARY_MODE.IGNORE });
     sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, enabled: false });
     sim.step();
-    expect(sim.world.get(recruit, Stance).mode).toBe(MILITARY_MODE.DEFEND);
-    expect(sim.world.get(posted, Stance).mode).toBe(MILITARY_MODE.IGNORE);
+    for (const e of [recruit, armed]) expect(sim.world.get(e, Stance).mode).toBe(MILITARY_MODE.DEFEND);
   });
 
   /** Ground between the two settlements nearer the foe's door than the seat's own, clear of the foe's men,

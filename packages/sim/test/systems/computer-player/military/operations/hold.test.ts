@@ -306,6 +306,21 @@ describe('hold operations', () => {
     expect(onlyHold(weaker).state).toBe('moving');
   });
 
+  it('leaves no man of an army that plays for the area ignoring the enemy once the computer is switched off', () => {
+    for (const off of [{ enabled: false }, { enabled: true, computerEnabled: false }]) {
+      const { sim, men } = holdWorld();
+      const ordered = [...decide(sim, LOOK), ...decide(sim, LOOK + DECISION)];
+      for (const command of ordered) if (command.kind === 'setStance') sim.enqueueSetup(command);
+      const passive = () => men.filter((e) => sim.world.get(e, Stance).mode === MILITARY_MODE.IGNORE);
+      sim.step();
+      expect(onlyHold(sim).members.length).toBeGreaterThan(0);
+      expect(passive()).toEqual(men);
+      sim.enqueueSetup({ kind: 'setAiControl', player: SEAT, ...off });
+      sim.step();
+      expect(passive()).toEqual([]);
+    }
+  });
+
   it('turns back from the area once clearly outmatched there', () => {
     const { sim } = holdWorld();
     campedHold(sim);

@@ -728,7 +728,7 @@ describe('map camp defence pursuit leash', () => {
     expect(sim.world.has(defender, PlayerOrder)).toBe(false);
     expect(sim.world.has(defender, Engagement)).toBe(false);
     expect(sim.world.has(defender, AiOrder)).toBe(false);
-    expect(sim.world.get(defender, Stance).mode).toBe(MILITARY_MODE.IGNORE);
+    expect(sim.world.get(defender, Stance).mode).toBe(MILITARY_MODE.DEFEND);
     sim.world.add(raider, Position, positionOfNode(SEAT_HQ.x + watchOf(sim), SEAT_HQ.y));
     // The controller is off now, so the seat's defence is back on the map-AI slot.
     const next = MAP_AI_DEFENCE_TICK + COMPUTER_DECISION_INTERVAL_TICKS;
