@@ -66,9 +66,9 @@ import {
   storeLendVerdicts,
 } from '../targets/index.js';
 import { unreachableGoalVeto } from '../unreachable-goals.js';
-import { DraughtTurns } from './draught-turns.js';
 import { wakeIdle } from './idle-replan.js';
 import type { PlannerPass } from './pass.js';
+import { WeaponLineTurns } from './weapon-line-turns.js';
 
 // The assistant's auto-equip pass sends settlers with a matching free slot to fetch a player's granted
 // goods. The manual states the intent ("you want to have shoes given out to all civilians - if there are
@@ -316,13 +316,13 @@ class GrantPassReads {
   private readonly experienceLimits = new Map<number, number>();
   private readonly lendsByPlayer = new Map<number, Map<number, StoreLends>>();
 
-  readonly turns: DraughtTurns<GrantSpec>;
+  readonly turns: WeaponLineTurns<GrantSpec>;
 
   constructor(
     private readonly pass: PlannerPass,
     private readonly stock: FetchableStock,
   ) {
-    this.turns = new DraughtTurns(pass.world, pass.ctx, awaitsLined);
+    this.turns = new WeaponLineTurns(pass.world, pass.ctx, awaitsLined);
   }
 
   /** The player's grants its stock covers at the pass start. One it does not cover stays uncovered all
@@ -661,7 +661,7 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
   const stock = FetchableStock.of(world, ctx);
   const underway = equipFetchesHeld(world).get(owner);
   const owed: OwedGrant[] = [];
-  let turns: DraughtTurns<GrantSpec> | undefined;
+  let turns: WeaponLineTurns<GrantSpec> | undefined;
   for (let i = 0; i < wanted.length; i++) {
     const spec = wanted[i] as GrantSpec;
     if (spec.line !== null && !bearsLined(world, ctx, spec, e)) continue;
@@ -674,7 +674,7 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
     )
       continue;
     if (spec.line !== null) {
-      turns ??= new DraughtTurns(world, ctx, awaitsLined);
+      turns ??= new WeaponLineTurns(world, ctx, awaitsLined);
       const place = turns.placeOf(owner, spec.goodType, e);
       if (place === null) continue;
       // He stands at the store, and awaits the unit himself only in his own place.

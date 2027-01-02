@@ -1963,7 +1963,7 @@ export const itGame = {
         label: 'Limite di esperienza',
         tip: 'Un lavoratore o un soldato con questa esperienza non riceve più Pergamene. A 100 la riceve chiunque ne ricavi ancora qualcosa.',
       },
-      draughtLine: {
+      weaponLine: {
         label: 'Arma',
         tip: "I soldati ricevono questa merce nell'ordine delle loro armi, da sinistra a destra. Chi porta un'arma barrata non la riceve.",
         chipOff: '{name} (i soldati che la portano non ne prendono)',

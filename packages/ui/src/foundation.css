@@ -9395,11 +9395,11 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   min-width: 58px;
 }
 /* A draught's and a thrown good's weapon line holds every weapon, so it takes the row's whole width. */
-.on-hud .on-asst-gear--draught {
+.on-hud .on-asst-gear--weapon-line {
   grid-column: 1 / -1;
   padding-left: 6px;
 }
-.on-hud .on-asst-gear--draught > .on-asst-sub__text {
+.on-hud .on-asst-gear--weapon-line > .on-asst-sub__text {
   min-width: 34px;
 }
 .on-hud .on-asst-gear__list {

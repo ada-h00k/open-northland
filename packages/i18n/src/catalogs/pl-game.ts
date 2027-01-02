@@ -1922,7 +1922,7 @@ export const plGame = {
         label: 'Limit doświadczenia',
         tip: 'Pracownik lub żołnierz z takim doświadczeniem nie dostaje już Pergaminu. Przy 100 dostaje go każdy, komu coś jeszcze daje.',
       },
-      draughtLine: {
+      weaponLine: {
         label: 'Broń',
         tip: 'Żołnierze dostają ten towar w kolejności broni, od lewej do prawej. Z przekreśloną bronią nie dostają go wcale.',
         chipOff: '{name} (żołnierze z nią nie biorą)',

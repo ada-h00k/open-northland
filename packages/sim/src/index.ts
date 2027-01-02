@@ -2,8 +2,8 @@ export type {
   AssistantArmingIntent,
   AssistantArmorOrder,
   AssistantCounterValues,
-  AssistantDraughtOrder,
   AssistantGrantGroup,
+  AssistantWeaponLine,
 } from './components/assistant.js';
 export {
   PRODUCTION_COUNT_MAX,

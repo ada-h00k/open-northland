@@ -1,6 +1,6 @@
 import type { Command } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { assistantDraughtSeam, assistantWeaponSeam } from '../../../src/view/assistant/gear-lines.js';
+import { assistantWeaponLineSeam, assistantWeaponSeam } from '../../../src/view/assistant/gear-lines.js';
 
 const SWORD_LONG = 40;
 const SWORD_SHORT = 41;
@@ -33,12 +33,12 @@ describe('assistantWeaponSeam', () => {
   });
 });
 
-describe('assistantDraughtSeam', () => {
+describe('assistantWeaponLineSeam', () => {
   it("reads and writes the line of the switch's good, and nothing for a switch without one", () => {
     const AGILITY = 171;
     const sent: Command[] = [];
-    const seam = assistantDraughtSeam(
-      { assistantDraughtOrders: () => [{ goodType: AGILITY, order: [SWORD_LONG, SWORD_SHORT], off: [] }] },
+    const seam = assistantWeaponLineSeam(
+      { assistantWeaponLines: () => [{ goodType: AGILITY, order: [SWORD_LONG, SWORD_SHORT], off: [] }] },
       { goods: [{ typeId: AGILITY, id: 'potion_agility' }] },
       () => SEAT,
       (c) => sent.push(c),
@@ -50,7 +50,7 @@ describe('assistantDraughtSeam', () => {
     expect(seam.set('giveBerserkerBrew', { order: [], off: [] })).toBe(false);
     expect(sent).toEqual([
       {
-        kind: 'setAssistantDraughtOrder',
+        kind: 'setAssistantWeaponLine',
         player: SEAT,
         goodType: AGILITY,
         order: [SWORD_SHORT, SWORD_LONG],

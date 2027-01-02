@@ -1509,11 +1509,11 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
       // with the AI seats now and then; the rules' readers see the singleton change mid-stream.
       return customRulesPatch(rng);
     case 89:
-      // A battle draught's weapon line: the valid lists with a weapon on or off (the AssistantDraughtOrders
+      // A battle draught's weapon line: the valid lists with a weapon on or off (the AssistantWeaponLines
       // carrier created, replaced and destroyed at default), the lists that are not every weapon once, and
       // a good without a line (skipped).
       return {
-        kind: 'setAssistantDraughtOrder',
+        kind: 'setAssistantWeaponLine',
         player: pick(rng, OWNERS),
         goodType: pick(rng, [WARD_DRAUGHT_GOOD, SHOES_GOOD]),
         order: pick(rng, WEAPON_ORDERS),

@@ -1853,7 +1853,7 @@ export const chsGame = {
         label: '经验上限',
         tip: '经验达到此值的工人或士兵不再领取羊皮纸。设为100时，凡是它仍有用处的人都会领取。',
       },
-      draughtLine: {
+      weaponLine: {
         label: '武器',
         tip: '士兵按所持武器从左到右的顺序领取。持有划掉武器的士兵领不到。',
         chipOff: '{name}（持此武器的士兵不领取）',

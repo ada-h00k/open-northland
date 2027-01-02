@@ -57,7 +57,7 @@ export interface AssistantSettings {
   serves(id: GiveSwitchId, group: AudienceGroup): boolean;
   gear(kind: GearKind, intent: ClassIntent): LineSetting;
   /** The weapon line of a give switch of {@link WEAPON_LINE_SWITCH_IDS}. */
-  draught(id: GiveSwitchId): LineSetting;
+  weaponLine(id: GiveSwitchId): LineSetting;
   readonly lines: readonly LineSetting[];
   limit(): number;
   setLimit(percent: number): boolean;
@@ -66,10 +66,10 @@ export interface AssistantSettings {
 export function createAssistantSettings(
   source: Pick<
     AssistantSource,
-    'counters' | 'switches' | 'weapons' | 'armor' | 'draughts' | 'standard' | 'experienceLimit'
+    'counters' | 'switches' | 'weapons' | 'armor' | 'weaponLines' | 'standard' | 'experienceLimit'
   >,
 ): AssistantSettings {
-  const { counters, switches, draughts, standard, experienceLimit } = source;
+  const { counters, switches, weaponLines, standard, experienceLimit } = source;
   let tick = 0;
   let liveCounters = counters.read();
   let liveSwitches = switches.read();
@@ -119,15 +119,15 @@ export function createAssistantSettings(
     weapons: perIntent('weapons'),
     armor: perIntent('armor'),
   };
-  const draughtLines = new Map(
+  const lineSettings = new Map(
     WEAPON_LINE_SWITCH_IDS.map((id) => [
       id,
       line(
-        `draught:${id}`,
+        `line:${id}`,
         id,
-        () => draughts.read(id),
-        () => standard.draught(id),
-        (choice) => draughts.set(id, choice),
+        () => weaponLines.read(id),
+        () => standard.weaponLine(id),
+        (choice) => weaponLines.set(id, choice),
       ),
     ]),
   );
@@ -170,14 +170,14 @@ export function createAssistantSettings(
       );
     },
     gear: (kind, intent) => gear[kind][intent],
-    draught: (id) => {
-      const setting = draughtLines.get(id);
+    weaponLine: (id) => {
+      const setting = lineSettings.get(id);
       if (setting === undefined) throw new Error(`assistant: ${id} has no weapon line`);
       return setting;
     },
     lines: [
       ...components.ASSISTANT_ARMING_INTENTS.flatMap((intent) => [gear.weapons[intent], gear.armor[intent]]),
-      ...draughtLines.values(),
+      ...lineSettings.values(),
     ],
     limit: () => heldLimit.shown('experience', experienceLimit.read(), tick),
     setLimit: (percent) =>

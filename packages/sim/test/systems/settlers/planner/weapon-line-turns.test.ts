@@ -1,7 +1,7 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
-  AssistantDraughtOrders,
+  AssistantWeaponLines,
   Equipment,
   ensureEquipment,
   Owner,
@@ -152,7 +152,7 @@ function setup(stock: number, { river = false, good = WARD_POTION, secondWeapon 
     sim.world.tryGet(e, Equipment)?.misc.some((slot) => slot?.goodType === good) === true;
   const line = (order: readonly number[], off: readonly number[] = []): void =>
     sim.enqueueSetup({
-      kind: 'setAssistantDraughtOrder',
+      kind: 'setAssistantWeaponLine',
       player: PLAYER,
       goodType: good,
       order,
@@ -198,7 +198,7 @@ describe('weapon line turns', () => {
     const { sim, line } = setup(1);
     line([LONG_SWORD]);
     sim.run(1);
-    expect(sim.assistantDraughtOrders(PLAYER)).toContainEqual({
+    expect(sim.assistantWeaponLines(PLAYER)).toContainEqual({
       goodType: WARD_POTION,
       order: [LONG_SWORD, SHORT_SWORD],
       off: [],
@@ -208,7 +208,7 @@ describe('weapon line turns', () => {
   it('hands a thrown good to no bowman until the line turns his bow on', () => {
     const bowman = { good: JAVELIN, secondWeapon: LONG_BOW };
     const byDefault = setup(3, bowman);
-    expect(byDefault.sim.assistantDraughtOrders(PLAYER)).toContainEqual({
+    expect(byDefault.sim.assistantWeaponLines(PLAYER)).toContainEqual({
       goodType: JAVELIN,
       order: [LONG_SWORD, SHORT_SWORD, LONG_BOW],
       off: [LONG_BOW],
@@ -226,13 +226,13 @@ describe('weapon line turns', () => {
   it('keeps every weapon of a thrown good on once the player turns them on, and drops the entry at default', () => {
     const { sim, line } = setup(0, { good: JAVELIN });
     const order = [LONG_SWORD, SHORT_SWORD, LONG_BOW];
-    const lineOf = () => sim.assistantDraughtOrders(PLAYER).find((held) => held.goodType === JAVELIN);
+    const lineOf = () => sim.assistantWeaponLines(PLAYER).find((held) => held.goodType === JAVELIN);
     line(order);
     sim.run(1);
     expect(lineOf()?.off).toEqual([]);
     line(order, [LONG_BOW]);
     sim.run(1);
     expect(lineOf()?.off).toEqual([LONG_BOW]);
-    expect([...sim.world.query(AssistantDraughtOrders)]).toEqual([]);
+    expect([...sim.world.query(AssistantWeaponLines)]).toEqual([]);
   });
 });

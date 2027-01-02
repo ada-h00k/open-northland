@@ -2063,7 +2063,7 @@ export const deGame = {
         label: 'Erfahrungsgrenze',
         tip: 'Ein Arbeiter oder Soldat mit so viel Erfahrung bekommt kein Pergament mehr. Bei 100 bekommt es jeder, dem es noch etwas bringt.',
       },
-      draughtLine: {
+      weaponLine: {
         label: 'Waffe',
         tip: 'Soldaten bekommen die Ware in der Reihenfolge ihrer Waffen, von links nach rechts. Mit einer durchgestrichenen Waffe bekommen sie keine.',
         chipOff: '{name} (Soldaten damit nehmen nichts davon)',

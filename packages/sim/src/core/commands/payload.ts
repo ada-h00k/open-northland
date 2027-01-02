@@ -485,7 +485,7 @@ const COMMAND_PAYLOAD: { readonly [K in Command['kind']]: PayloadSpec<Extract<Co
       order: { arrayOf: 'integer', maxLength: GOOD_TYPE_SPACE },
     },
   },
-  setAssistantDraughtOrder: {
+  setAssistantWeaponLine: {
     required: {
       player: 'integer',
       goodType: 'integer',

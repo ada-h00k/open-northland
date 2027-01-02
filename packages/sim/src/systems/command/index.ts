@@ -76,7 +76,6 @@ import {
   placeSignpost,
   setAssistantArmorOrder,
   setAssistantCounter,
-  setAssistantDraughtOrder,
   setAssistantExperienceLimit,
   setAssistantFoundFamilies,
   setAssistantGrant,
@@ -85,6 +84,7 @@ import {
   setAssistantPostGraduates,
   setAssistantPractice,
   setAssistantUpgradeTools,
+  setAssistantWeaponLine,
   setAssistantWeaponOrder,
   setAssistantWeaponVeto,
   setDefenceMode,
@@ -561,8 +561,8 @@ function applyCommand(
     case 'setAssistantArmorOrder':
       setAssistantArmorOrder(world, ctx, command);
       return;
-    case 'setAssistantDraughtOrder':
-      setAssistantDraughtOrder(world, ctx, command);
+    case 'setAssistantWeaponLine':
+      setAssistantWeaponLine(world, ctx, command);
       return;
     case 'setAssistantWeaponOrder':
       setAssistantWeaponOrder(world, ctx, command);

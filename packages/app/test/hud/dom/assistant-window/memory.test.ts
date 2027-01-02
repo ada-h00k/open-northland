@@ -125,11 +125,11 @@ function newGame(nation: Nation): {
         }),
     },
     armor: { read: () => EMPTY_LINE, set: () => false },
-    draughts: { read: () => EMPTY_LINE, set: () => false },
+    weaponLines: { read: () => EMPTY_LINE, set: () => false },
     standard: {
       weapons: (intent) => (intent === 'trainBow' ? bows : EMPTY_LINE),
       armor: () => EMPTY_LINE,
-      draught: () => EMPTY_LINE,
+      weaponLine: () => EMPTY_LINE,
     } satisfies AssistantSource['standard'],
     experienceLimit: {
       read: () => limit,

@@ -6,12 +6,11 @@ import {
   type AssistantArmorOrder,
   AssistantCounters,
   type AssistantCounterValues,
-  type AssistantDraughtOrder,
   type AssistantGrantGroup,
+  type AssistantWeaponLine,
   AssistantWeaponVetoes,
   assistantArmorOrder,
   assistantCountersEntity,
-  assistantDraughtOrder,
   assistantExperienceLimit,
   assistantFoundsFamilies,
   assistantGrantedGoods,
@@ -21,6 +20,7 @@ import {
   assistantPractisesTrades,
   assistantSettingsVersion,
   assistantUpgradesTools,
+  assistantWeaponLine,
   assistantWeaponOrder,
   assistantWithheldGoods,
   atPeace,
@@ -802,9 +802,9 @@ export class Simulation {
 
   /** The weapon line of each good of the content that has one for `player`, as detached copies: the default
    *  line while the seat has not set one. */
-  assistantDraughtOrders(player: number): readonly AssistantDraughtOrder[] {
+  assistantWeaponLines(player: number): readonly AssistantWeaponLine[] {
     return weaponLineGoods(this.content).map((goodType) => {
-      const line = assistantDraughtOrder(this.world, player, goodType);
+      const line = assistantWeaponLine(this.world, player, goodType);
       const byDefault = defaultWeaponLine(this.content, goodType);
       return {
         goodType,

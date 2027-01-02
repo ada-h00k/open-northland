@@ -4,8 +4,8 @@ import type {
   AssistantArmingIntent,
   AssistantArmorOrder,
   AssistantCounterValues,
-  AssistantDraughtOrder,
   AssistantGrantGroup,
+  AssistantWeaponLine,
   CommandEnvelope,
   ConstructionPlot,
   DiplomacyState,
@@ -210,7 +210,7 @@ export interface AssistantFacts {
   readonly experienceLimit: number;
   readonly armorOrders: Readonly<Record<AssistantArmingIntent, AssistantArmorOrder>>;
   readonly weaponOrders: Readonly<Record<AssistantArmingIntent, readonly number[]>>;
-  readonly draughtOrders: readonly AssistantDraughtOrder[];
+  readonly weaponLines: readonly AssistantWeaponLine[];
   readonly postsGraduates: boolean;
   readonly movesFlags: boolean;
   readonly upgradesTools: boolean;

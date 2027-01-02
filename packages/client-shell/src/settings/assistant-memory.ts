@@ -9,15 +9,15 @@ import {
 import { isRecord } from '../match-rules/presets.js';
 
 /** The layout of the stored memory; the store reads a record of any other version as nothing remembered. */
-export const ASSISTANT_MEMORY_VERSION = 1;
+export const ASSISTANT_MEMORY_VERSION = 2;
 
 /** A weapon class's weapons or armour, or the weapons a give switch hands its good to. */
-export type GearLineKey = `${'weapons' | 'armor'}:${AssistantArmingIntent}` | `draught:${GiveSwitchId}`;
+export type GearLineKey = `${'weapons' | 'armor'}:${AssistantArmingIntent}` | `line:${GiveSwitchId}`;
 export const GEAR_LINE_KEYS: readonly GearLineKey[] = [
   ...components.ASSISTANT_ARMING_INTENTS.flatMap(
     (intent) => [`weapons:${intent}`, `armor:${intent}`] as const,
   ),
-  ...WEAPON_LINE_SWITCH_IDS.map((id) => `draught:${id}` as const),
+  ...WEAPON_LINE_SWITCH_IDS.map((id) => `line:${id}` as const),
 ];
 
 /** A gear line by good id, which outlives the content's numbering; `off` names goods of `order`. */

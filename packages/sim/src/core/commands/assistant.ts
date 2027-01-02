@@ -12,7 +12,7 @@ export type AssistantCommand =
   | AssistantWeaponVetoCommand
   | AssistantArmorOrderCommand
   | AssistantWeaponOrderCommand
-  | AssistantDraughtOrderCommand
+  | AssistantWeaponLineCommand
   | AssistantCounterCommand
   | AssistantPostGraduatesCommand
   | AssistantMoveFlagsCommand
@@ -111,13 +111,13 @@ type AssistantWeaponOrderCommand = {
   readonly order: readonly number[];
 };
 
-type AssistantDraughtOrderCommand = {
+type AssistantWeaponLineCommand = {
   /**
    * Set the weapon line of one good that has one in `player`'s assistant hand-out, held on the
-   * per-player `AssistantDraughtOrders` carrier: a fighter holding an earlier weapon of `order` is served
+   * per-player `AssistantWeaponLines` carrier: a fighter holding an earlier weapon of `order` is served
    * before one holding a later, and one holding an `off` weapon never takes the good.
    */
-  readonly kind: 'setAssistantDraughtOrder';
+  readonly kind: 'setAssistantWeaponLine';
   /** The player slot (`[0, MAX_PLAYERS)`); an out-of-range slot skips the command. */
   readonly player: number;
   /** The content good type id; a good without a weapon line is skipped. */

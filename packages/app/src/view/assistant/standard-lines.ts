@@ -12,7 +12,7 @@ export function standardLines(content: ContentSet, nations: () => readonly numbe
       off: [],
     }),
     armor: () => ({ order: systems.armorGoodsByProtection(content), off: [] }),
-    draught: (id) => {
+    weaponLine: (id) => {
       const goodType = switchGoodOf(content, id);
       if (goodType === undefined) return NO_LINE;
       const { order, off } = systems.defaultWeaponLine(content, goodType);

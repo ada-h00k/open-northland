@@ -37,7 +37,7 @@ function readAssistants(sim: Simulation): readonly AssistantFacts[] {
         trainSpear: sim.assistantWeaponOrder(player, 'trainSpear'),
         trainBow: sim.assistantWeaponOrder(player, 'trainBow'),
       },
-      draughtOrders: sim.assistantDraughtOrders(player),
+      weaponLines: sim.assistantWeaponLines(player),
       armorOrders: {
         trainSword: sim.assistantArmorOrder(player, 'trainSword'),
         trainSpear: sim.assistantArmorOrder(player, 'trainSpear'),

@@ -20,7 +20,7 @@ export interface SeatResidents {
 
 export function createSeatResidents(deps: {
   readonly viewer: ViewerSeat;
-  readonly host: Pick<SessionHost, 'assistantDraughtOrders' | 'assistantExperienceLimit' | 'content'>;
+  readonly host: Pick<SessionHost, 'assistantWeaponLines' | 'assistantExperienceLimit' | 'content'>;
   readonly mapText: (stringId: number) => string | undefined;
   /** Moves when a technology answer lands, which a worker's products wait on. */
   readonly technologyVersion: () => number;

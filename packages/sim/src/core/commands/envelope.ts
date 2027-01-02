@@ -183,7 +183,7 @@ export const COMMAND_ISSUER: {
   setAssistantWeaponVeto: 'seat',
   setAssistantArmorOrder: 'seat',
   setAssistantWeaponOrder: 'seat',
-  setAssistantDraughtOrder: 'seat',
+  setAssistantWeaponLine: 'seat',
   setProductionGoods: 'seat',
   setProductionCount: 'seat',
   setDefenceMode: 'seat',

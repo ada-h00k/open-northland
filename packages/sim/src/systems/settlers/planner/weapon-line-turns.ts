@@ -1,4 +1,4 @@
-import { assistantDraughtOrder } from '../../../components/index.js';
+import { assistantWeaponLine } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
@@ -21,7 +21,7 @@ interface TurnLine {
  * Valid for one tick. The count walks the player's fighters only when one of a later place has found that
  * store.
  */
-export class DraughtTurns<Spec extends { readonly goodType: number }> {
+export class WeaponLineTurns<Spec extends { readonly goodType: number }> {
   private readonly lines = new Map<number, Map<number, TurnLine>>();
   /** Per player, then per good type and store node. */
   private readonly awaiting = new Map<number, Map<string, readonly number[]>>();
@@ -89,7 +89,7 @@ export class DraughtTurns<Spec extends { readonly goodType: number }> {
     }
     let line = byGood.get(goodType);
     if (line === undefined) {
-      const own = assistantDraughtOrder(this.world, player, goodType);
+      const own = assistantWeaponLine(this.world, player, goodType);
       const { content } = this.ctx;
       const byDefault = defaultWeaponLine(content, goodType);
       const order = own?.order ?? nationLine(this.world, content, player, byDefault.order);

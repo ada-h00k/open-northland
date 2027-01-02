@@ -2,7 +2,7 @@ import type { AssistantArmorOrder, PlayerCommand } from '@open-northland/sim';
 import type { GiveSwitchId } from '@open-northland/world/game/assistant-grant-ids';
 import { GIVE_SWITCH_GOODS } from '@open-northland/world/game/assistant-grant-ids';
 import type { SessionHost } from '@open-northland/world/session/index';
-import type { AssistantDraughtSeam, AssistantGearSeam } from '../../hud/dom/assistant-window/index.js';
+import type { AssistantGearSeam, AssistantWeaponLineSeam } from '../../hud/dom/assistant-window/index.js';
 
 /** The line of a seat or a switch that has none. */
 export const NO_LINE: AssistantArmorOrder = { order: [], off: [] };
@@ -63,7 +63,7 @@ export function assistantWeaponSeam(
   };
 }
 
-type DraughtOrdersHost = Pick<SessionHost, 'assistantDraughtOrders'>;
+type WeaponLinesHost = Pick<SessionHost, 'assistantWeaponLines'>;
 type GoodsById = { readonly goods: ReadonlyArray<{ readonly typeId: number; readonly id: string }> };
 
 /** The content's first good of a give switch. */
@@ -73,24 +73,24 @@ export const switchGoodOf = (content: GoodsById, id: GiveSwitchId): number | und
 /** `seat`'s weapon line of a give switch whose good has one, by the switch's first good the content has;
  *  empty for any other switch. */
 export function switchWeaponLine(
-  host: DraughtOrdersHost,
+  host: WeaponLinesHost,
   content: GoodsById,
   seat: number,
   id: GiveSwitchId,
 ): AssistantArmorOrder {
   const goodType = switchGoodOf(content, id);
   if (goodType === undefined) return NO_LINE;
-  return host.assistantDraughtOrders(seat).find((line) => line.goodType === goodType) ?? NO_LINE;
+  return host.assistantWeaponLines(seat).find((line) => line.goodType === goodType) ?? NO_LINE;
 }
 
 /** The {@link switchWeaponLine} of the seat `player` names, and the command that sets it. */
-export function assistantDraughtSeam(
-  host: DraughtOrdersHost,
+export function assistantWeaponLineSeam(
+  host: WeaponLinesHost,
   content: GoodsById,
   player: () => number | null,
   enqueue: (command: PlayerCommand) => void,
   writable: () => boolean = () => true,
-): AssistantDraughtSeam {
+): AssistantWeaponLineSeam {
   return {
     read: (id) => {
       const seat = player();
@@ -101,7 +101,7 @@ export function assistantDraughtSeam(
       const goodType = switchGoodOf(content, id);
       if (!writable() || seat === null || goodType === undefined) return false;
       enqueue({
-        kind: 'setAssistantDraughtOrder',
+        kind: 'setAssistantWeaponLine',
         player: seat,
         goodType,
         order: choice.order,

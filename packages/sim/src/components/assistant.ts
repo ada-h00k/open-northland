@@ -239,7 +239,7 @@ export function assistantWeaponOrder(
 
 /** The weapon line of one good the assistant hands out by weapon: the weapon goods in the order their bearers
  *  are served, and the goods whose bearers never take it. */
-export interface AssistantDraughtOrder extends AssistantArmorOrder {
+export interface AssistantWeaponLine extends AssistantArmorOrder {
   goodType: number;
 }
 
@@ -247,27 +247,27 @@ export interface AssistantDraughtOrder extends AssistantArmorOrder {
  * The per-player weapon lines of the goods the assistant hands its fighters by weapon. A good without an entry
  * serves its default line; the carrier lives while any good has one.
  */
-export const AssistantDraughtOrders = defineComponent<{
+export const AssistantWeaponLines = defineComponent<{
   /** The player slot the lines belong to (`[0, MAX_PLAYERS)`). */
   player: number;
   /** Ascending good type. */
-  lines: readonly AssistantDraughtOrder[];
-}>('AssistantDraughtOrders', 'players');
+  lines: readonly AssistantWeaponLine[];
+}>('AssistantWeaponLines', 'players');
 
-/** `player`'s {@link AssistantDraughtOrders} carrier, or null while every good keeps the default. */
-export function assistantDraughtOrdersEntity(world: World, player: number): Entity | null {
-  return playerCarrier(world, AssistantDraughtOrders, player);
+/** `player`'s {@link AssistantWeaponLines} carrier, or null while every good keeps the default. */
+export function assistantWeaponLinesEntity(world: World, player: number): Entity | null {
+  return playerCarrier(world, AssistantWeaponLines, player);
 }
 
 /** `player`'s own weapon line for `goodType`, or undefined while it keeps the default. */
-export function assistantDraughtOrder(
+export function assistantWeaponLine(
   world: World,
   player: number,
   goodType: number,
-): AssistantDraughtOrder | undefined {
-  const carrier = assistantDraughtOrdersEntity(world, player);
+): AssistantWeaponLine | undefined {
+  const carrier = assistantWeaponLinesEntity(world, player);
   if (carrier === null) return undefined;
-  return world.get(carrier, AssistantDraughtOrders).lines.find((line) => line.goodType === goodType);
+  return world.get(carrier, AssistantWeaponLines).lines.find((line) => line.goodType === goodType);
 }
 
 /**
@@ -447,7 +447,7 @@ export const ASSISTANT_SETTING_COMPONENTS: readonly Component<{ player: number }
   AssistantWeaponVetoes,
   AssistantArmorOrders,
   AssistantWeaponOrders,
-  AssistantDraughtOrders,
+  AssistantWeaponLines,
   AssistantCounters,
   AssistantPostsGraduates,
   AssistantMovesFlags,

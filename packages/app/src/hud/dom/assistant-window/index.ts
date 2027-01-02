@@ -112,7 +112,7 @@ export interface AssistantGearSeam {
 
 /** The weapon line of each of {@link WEAPON_LINE_SWITCH_IDS} for the watched seat, and the command that sets
  *  it; an empty line for any other switch. */
-export interface AssistantDraughtSeam {
+export interface AssistantWeaponLineSeam {
   read(id: GiveSwitchId): GearLine;
   /** False when the write was rejected, which the window must not echo. */
   set(id: GiveSwitchId, choice: GearLine): boolean;
@@ -130,7 +130,7 @@ export interface AssistantLimitSeam {
 export interface AssistantStandardLines {
   readonly weapons: (intent: ClassIntent) => GearLine;
   readonly armor: (intent: ClassIntent) => GearLine;
-  readonly draught: (id: GiveSwitchId) => GearLine;
+  readonly weaponLine: (id: GiveSwitchId) => GearLine;
 }
 
 /** The settings the player's new games start with. */
@@ -151,7 +151,7 @@ export interface AssistantSource {
   readonly switches: AssistantSwitchesSeam;
   readonly weapons: AssistantGearSeam;
   readonly armor: AssistantGearSeam;
-  readonly draughts: AssistantDraughtSeam;
+  readonly weaponLines: AssistantWeaponLineSeam;
   readonly standard: AssistantStandardLines;
   readonly experienceLimit: AssistantLimitSeam;
   readonly memory: AssistantMemorySeam;
@@ -602,17 +602,17 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
       setHidden(gear.row, !giveShown(id));
     });
     if (WEAPON_LINE_SWITCH_IDS.includes(id)) {
-      const line = settings.draught(id);
+      const line = settings.weaponLine(id);
       const strip = createGearStrip({
-        label: copy.draughtLine.label,
-        tip: copy.draughtLine.tip,
-        chips: { ...copy.gearChip, chipOff: copy.draughtLine.chipOff },
+        label: copy.weaponLine.label,
+        tip: copy.weaponLine.tip,
+        chips: { ...copy.gearChip, chipOff: copy.weaponLine.chipOff },
         paintGood: deps.paintGood,
         goodIdOf: deps.goodIdOf,
         goodLabel: deps.goodLabel,
         change: (choice) => pressLine(line, wholeLine(choice, line.now())),
       });
-      strip.element.classList.add('on-asst-gear--draught');
+      strip.element.classList.add('on-asst-gear--weapon-line');
       gear.row.append(strip.element);
       updates.push(() => strip.update(offeredLine(line.now(), gearOffered), writable, stockOf));
     }

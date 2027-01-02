@@ -1945,7 +1945,7 @@ export const enGame = {
         label: 'Experience limit',
         tip: 'A worker or soldier with this much experience gets no more Parchment. At 100 everyone it still helps gets one.',
       },
-      draughtLine: {
+      weaponLine: {
         label: 'Weapon',
         tip: 'Soldiers get it in the order of their weapons, from left to right. Those with a crossed-out weapon get none.',
         chipOff: '{name} (soldiers with it take none)',

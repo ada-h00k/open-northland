@@ -7,7 +7,11 @@ import type { AssistantSource } from '../../../hud/dom/assistant-window/index.js
 import { seatBookingsOf } from '../../assistant/bookings.js';
 import { assistantCountersSeam } from '../../assistant/counters.js';
 import { assistantExperienceLimitSeam } from '../../assistant/experience-limit.js';
-import { assistantArmorSeam, assistantDraughtSeam, assistantWeaponSeam } from '../../assistant/gear-lines.js';
+import {
+  assistantArmorSeam,
+  assistantWeaponLineSeam,
+  assistantWeaponSeam,
+} from '../../assistant/gear-lines.js';
 import { assistantGrantsSeam, giveSwitchMadeBy, goodsMadeBy } from '../../assistant/grants.js';
 import { standardLines } from '../../assistant/standard-lines.js';
 import { memoBySnapshot } from '../../projections/index.js';
@@ -41,7 +45,7 @@ export function createSeatAssistant(
     (snapshot) => heldWeaponsOf(snapshot, viewer.seat()),
     () => viewer.version(),
   );
-  const draughts = assistantDraughtSeam(host, host.content, viewer.seat, submit, writable);
+  const weaponLines = assistantWeaponLineSeam(host, host.content, viewer.seat, submit, writable);
   const experienceLimit = assistantExperienceLimitSeam(host, viewer.seat, submit, writable);
   const switches = assistantGrantsSeam(
     host,
@@ -58,7 +62,7 @@ export function createSeatAssistant(
         snapshot,
         host.content,
         viewer.seat(),
-        (id) => draughts.read(id).off,
+        (id) => weaponLines.read(id).off,
         experienceLimit.read(),
         (id) => (switches.readPair(id) ? components.PAIR_GRANT_UNITS : 1),
       ),
@@ -69,7 +73,7 @@ export function createSeatAssistant(
     switches,
     weapons: assistantWeaponSeam(host, viewer.seat, submit, writable),
     armor: assistantArmorSeam(host, viewer.seat, submit, writable),
-    draughts,
+    weaponLines,
     standard: standardLines(host.content, nations),
     experienceLimit,
     memory: {

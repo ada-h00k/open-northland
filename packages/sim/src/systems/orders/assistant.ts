@@ -10,7 +10,6 @@ import {
   AssistantArmorOrders,
   type AssistantCounterKind,
   AssistantCounters,
-  AssistantDraughtOrders,
   AssistantExperienceLimit,
   AssistantFoundsFamilies,
   AssistantGrants,
@@ -20,13 +19,14 @@ import {
   AssistantPractisesTrades,
   type AssistantSwitch,
   AssistantUpgradesTools,
+  AssistantWeaponLines,
   AssistantWeaponOrders,
   AssistantWeaponVetoes,
   assistantArmorOrdersEntity,
   assistantCountersAtDefault,
   assistantCountersEntity,
-  assistantDraughtOrdersEntity,
   assistantExperienceLimitEntity,
+  assistantWeaponLinesEntity,
   assistantWeaponOrdersEntity,
   DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
   defaultAssistantCounters,
@@ -243,10 +243,10 @@ export function clearAssistantWeaponOrders(world: World, player: number): void {
 
 /** Set the weapon line of one good that has one for `player` - see the command doc. The default line drops
  *  the good's entry, and the carrier goes with the last entry. */
-export function setAssistantDraughtOrder(
+export function setAssistantWeaponLine(
   world: World,
   ctx: SystemContext,
-  command: Extract<Command, { kind: 'setAssistantDraughtOrder' }>,
+  command: Extract<Command, { kind: 'setAssistantWeaponLine' }>,
 ): void {
   const { player, goodType, order, off } = command;
   const byDefault = defaultWeaponLine(ctx.content, goodType);
@@ -258,18 +258,18 @@ export function setAssistantDraughtOrder(
     offOnce.length === byDefault.off.length &&
     offOnce.every((good, i) => good === byDefault.off[i]) &&
     order.every((good, i) => good === goods[i]);
-  const carrier = assistantDraughtOrdersEntity(world, player);
+  const carrier = assistantWeaponLinesEntity(world, player);
   const others =
     carrier === null
       ? []
-      : world.get(carrier, AssistantDraughtOrders).lines.filter((line) => line.goodType !== goodType);
+      : world.get(carrier, AssistantWeaponLines).lines.filter((line) => line.goodType !== goodType);
   const lines = atDefault
     ? others
     : [...others, { goodType, order: [...order], off: offOnce }].sort((a, b) => a.goodType - b.goodType);
   if (carrier === null) {
-    if (lines.length > 0) world.add(world.create(), AssistantDraughtOrders, { player, lines });
+    if (lines.length > 0) world.add(world.create(), AssistantWeaponLines, { player, lines });
   } else if (lines.length === 0) world.destroy(carrier);
-  else world.mut(carrier, AssistantDraughtOrders).lines = lines;
+  else world.mut(carrier, AssistantWeaponLines).lines = lines;
 }
 
 /** Whether `order` holds every one of `goods` once and nothing else. */
