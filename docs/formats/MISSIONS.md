@@ -711,26 +711,20 @@ The `[AIData]` section (`ai.inc` in the plaintext skin; the corpus spells the he
 and `aidata`) configures the two AI layers every existing player owns. Readings unless marked otherwise:
 
 - **Map AI** runs authored tasks and maintains the existing settlement. It runs only for a
-  machine-controlled seat with `AiControl.mapAiEnabled`. `AI_Disable <player>` disables it and
-  the autonomous computer player, while retaining machine-player identity. Each
-  seat takes a turn every 60 ticks (seat `p` on tick `3p` of the round). Every turn it lists the
-  seat's soldiers that man no workhouse and carry no [behaviour bit 5](#human-behaviour-flags), and
-  a soldier joining the list gets the hold stance and its regenerate-in-world flag cleared, so it
-  never starts a need task and never walks off to eat or sleep; on every twelfth turn it
-  writes a full bar over every food and stamina bar of the seat's soldiers, heroes and vehicle
-  commanders that has fallen below the critical mark (the refill walks the seat's soldiers and heroes),
-  which is all that feeds a listed man; a civilian of the
-  seat seeks food and sleep like anyone's. Needs themselves run for every human as
-  [behaviour bit 0](#human-behaviour-flags) allows, and two rules of the human itself apply to every
-  computer-type player, AI enabled or not: a need task that fails (nothing to eat within 40 nodes, no
-  bed, no temple) writes the sated level over that need's bar, and no message the human raises
-  reaches the player, so a computer seat shows no need icons. This build keeps the silence in the HUD
-  for every seat carrying the `AiControl` marker, which `AI_Disable` leaves in place with both AI
-  layers off, and the other three for a seat whose economy the computer player does not run: the list
-  (its flag written over a posted garrison again, since this build's posting order lifts it) and the
-  refill on the scripted AI's turn (`ai-shared/military/defence`, `systems/lifecycle/needs`), and the
-  reset in the needs drives. Owner's ruling: a seat whose economy the computer player runs plays by a
-  human's rules, so its soldiers look for food like anyone's and an unserved need stays unserved.
+  machine-controlled seat with `AiControl.mapAiEnabled`. `AI_Disable <player>` disables it and the
+  autonomous computer player, while retaining machine-player identity. Each seat takes a turn every 60 ticks
+  (seat `p` on tick `3p` of the round). Every turn it lists the seat's soldiers that man no workhouse and
+  carry no [behaviour bit 5](#human-behaviour-flags), and a soldier joining the list gets the hold stance
+  and its regenerate-in-world flag cleared, so it never starts a need task and never walks off to eat or
+  sleep; on every twelfth turn it writes a full bar over every food and stamina bar of the seat's soldiers,
+  heroes and vehicle commanders that has fallen below the critical mark (the refill walks the seat's
+  soldiers and heroes), which is all that feeds a listed man; a civilian of the seat seeks food and sleep
+  like anyone's. Needs themselves run for every human as [behaviour bit 0](#human-behaviour-flags) allows,
+  and two rules of the human itself apply to every computer-type player, AI enabled or not: a need task that
+  fails (nothing to eat within 40 nodes, no bed, no temple) writes the sated level over that need's bar, and
+  no message the human raises reaches the player, so a computer seat shows no need icons. Here the HUD keeps
+  that silence for every `AiControl` seat. The list, the refill and the sated level apply only to a seat
+  whose economy the computer player does not run.
 - The **computer player** (the source format's HAI) independently plans the economy and army.
   `HAI_Disable <player>` clears its master permission, preserved as `computerDisabled` in content;
   it is not expanded into the current list of modules. `AI_Disable` is preserved as `allDisabled`.
@@ -839,19 +833,18 @@ original's search from wherever the catapult stands lets it drift after its targ
 
 Every radius below is a hex distance between map points, the radius itself included.
 
-The scripted AI mans the seat's finished towers with one free soldier of each bow class the tower
-offers a post for, and with every post while the tower is in defence mode. A blow on the seat puts
-every finished tower within 40 points of it in defence mode and mans it at once; the mode drops on all
-the seat's towers together 360 ticks after the seat's last blow. Each turn it walks the towers in turn
-from the one after the last it manned, sending one man of each class out of a tower holding more than
-it keeps, until one tower gains men, and takes only soldiers within 20 points. This build mans every
-tower each decision, one man per tower a round so a short garrison spreads over all of them, takes the
-nearest free archer it can reach for the peace posts and only one within 20 points for the extra ones,
-keeps two archers of any bow class in a quiet tower, whose one post takes them all in our data pack,
-and reads defence mode per tower as an enemy fighter inside its watch band, the extra men leaving once
-none stands within a further margin (`ai-shared/military/defence/posts.ts`). A plan of our own format
-replaces the peace crew with the crew its `manTowers` task names, which the towers take
-before any task's band (`map-ai/towers.ts`, MAP-FORMAT.md "Computer seats").
+The scripted AI mans the seat's finished towers with one free soldier of each bow class the tower offers a
+post for, and with every post while the tower is in defence mode. A blow on the seat puts every finished
+tower within 40 points of it in defence mode and mans it at once; the mode drops on all the seat's towers
+together 360 ticks after the seat's last blow. Each turn it walks the towers in turn from the one after the
+last it manned, sending one man of each class out of a tower holding more than it keeps, until one tower
+gains men, and takes only soldiers within 20 points. This build mans every tower each decision, one man per
+tower a round so a short garrison spreads over all of them, takes the nearest free archer it can reach for
+the peace posts and only one within 20 points for the extra ones, keeps two archers in a quiet tower, and
+reads defence mode per tower as an enemy fighter inside its watch band, the extra men leaving once none
+stands within a further margin (`ai-shared/military/defence/posts.ts`). A plan of our own format replaces
+the peace crew with the crew its `manTowers` task names, which the towers take before any task's band
+(`map-ai/towers.ts`, MAP-FORMAT.md "Computer seats").
 
 The scripted AI also keeps its town (this build: `systems/map-ai/town.ts`, `families.ts`, `rebuild.ts`;
 walls are left to the ordinary foundation and builder rules; gates are handled by shared gate control,
@@ -959,64 +952,59 @@ A reading of the original's trade agreements and trader work, which the goal `Nu
   seat (the player types are `none`, `human player` and `ai player`), one entry per house the id
   stamps, and stops at 60 entries. The corpus authors 300 rows over 35 maps; a house can offer
   several, and most trade houses belong to ordinary computer seats.
-- A trader (`jobtypes.ini` 25) commands a cart vehicle and holds a route of two houses
-  (`AttachTradeHouse` / `DetachTradeHouse`), each with
-  per-good import marks the player toggles, and one chosen agreement. At an own house before a
-  foreign trip it unloads everything but the give good, then loads give goods while the cart keeps
-  room for the take goods every aboard batch brings back and the house has spare above its minimum;
-  at the foreign house it hands one batch over unit by unit, then loads the take goods, then repeats
-  while another batch is aboard. A foreign house joins the route only while both players hold
-  `friend` toward each other (original behavior); after that the agreement holds while the trader's
-  player is `friend` toward the house's owner. Between two own houses the marks decide: a good marked at one house only
-  is carried to it while the other house has stock above its minimum, a good both houses mark is
-  balanced toward the house that is shorter of it, and cargo neither house marks is unloaded at the
-  first house that stores it. With no mark on either house the original balances every good; this
-  build moves nothing until the player sets a mark (owner's choice). A stop with nothing to move hands
-  the turn to the other stop and the cart stays parked until that stop has a unit to move. The two
-  stops are fixed slots: a new house takes the first free one, and a full route, which refuses a
-  third house in the original, gives this build's new house the first slot (owner's choice). The
-  panel's balance row marks a good at both own stops in one click, and every stop offers a mark for
-  each good its house stores, held anywhere or not (owner's choice). This build also takes only an own
-  house that keeps a stock, or another player's house that offers an agreement, and takes or reads no
-  import mark on a route with a foreign stop, where the agreement alone decides (owner's choice). Which stop
-  is foreign is read off the live owners, so a script's handover changes the rules a route runs under,
-  and a route it leaves with two foreign stops trades nothing. Every unit
-  loaded out of the foreign house adds one to the player's tally with the house's owner, which the
-  goal compares.
+- A trader (`jobtypes.ini` 25) commands a cart vehicle and holds a route of two houses (`AttachTradeHouse` /
+  `DetachTradeHouse`), each with per-good import marks the player toggles, and one chosen agreement. At an
+  own house before a foreign trip it unloads everything but the give good, then loads give goods while the
+  cart keeps room for the take goods every aboard batch brings back and the house has spare above its
+  minimum; at the foreign house it hands one batch over unit by unit, then loads the take goods, then
+  repeats while another batch is aboard. A foreign house joins the route only while both players hold
+  `friend` toward each other (original behavior); after that the agreement holds while the trader's player
+  is `friend` toward the house's owner. Between two own houses the marks decide: a good marked at one house
+  only is carried to it while the other house has stock above its minimum, a good both houses mark is
+  balanced toward the house that is shorter of it, and cargo neither house marks is unloaded at the first
+  house that stores it. With no mark on either house the original balances every good; this build moves
+  nothing until the player sets a mark. A stop with nothing to move hands the turn to the other stop and the
+  cart stays parked until that stop has a unit to move. The two stops are fixed slots: a new house takes the
+  first free one, and a full route, which refuses a third house in the original, gives this build's new
+  house the first slot. The panel's balance row marks a good at both own stops in one click, and every stop
+  offers a mark for each good its house stores, held anywhere or not. This build also takes only an own
+  house that keeps a stock, or another player's house that offers an agreement, and takes or reads no import
+  mark on a route with a foreign stop, where the agreement alone decides. Which stop is foreign is read off
+  the live owners, so a script's handover changes the rules a route runs under, and a route it leaves with
+  two foreign stops trades nothing. Every unit loaded out of the foreign house adds one to the player's
+  tally with the house's owner, which the goal compares.
 - The trader works from his commanded cart, idling without one (reading). A cart over 5 hexagon
   steps from the house's work point drives to a move point within radius 20, else the trader
   detaches. He carries goods one unit at a time between house and hold.
   Deviation: he may also work on foot, one unit a trip, or with a pulled hauling cart by the door
   (`systems/trade/drive.ts`).
-- The partner pays out of real stock: the trader's fetch fails at a shelf holding nothing, and he
-  comes back for the goods he is owed without paying again (reading). A computer seat's houses of the
-  storage main type hold it because its scripted handler writes 5 over every one of their stock
-  slots on every sixth turn (`turn % 6 == 0`), a fuller shelf cut down too (reading). The corpus relies on it: most computer seats' trade houses are authored empty, the trade
-  tutorial's among them, and no row pays out more than 5 a batch.
-- This build registers the rows through the `addTradeAgreement` setup command
-  (`components/trade.ts`), resolves the house by its mission object id at use, refuses a house of a
-  human seat (a match participant without the `AiControl` marker) when a match is set up, and runs
-  the trader through the planner's trade rung (`systems/trade/`). Owner's ruling: at every house
-  carrying a map agreement the agreement itself pays the take goods and takes the give goods, whatever
-  the house stores, banking the give goods on its shelf while it has room (a mission may count them)
-  and dropping them otherwise; the original pays out of the house's stock, which the computer seat's
-  handler refills. Owner's choices: the trader works
-  the route on foot, a unit in its hands a trip, or with a hauling cart (VEHICLES.md "Hauling cart"),
-  where the original's trader idles without a commanded cart; a hold too small for a whole exchange
-  carries it over several trips, where the original waits for room; a stop the trader cannot reach is
-  waited out for its failed-goal memo's span. Approximations: the load and unload clips at the
-  house move the unit straight between the shelf and the hold, where the original carries each unit
-  to the cart; the trader's hold write keeps the wanted amount on the actual one whatever crew
-  is attached (`tradeVehicleStock`, see VEHICLES.md "Cargo"); a house's minimum
-  stock is its recipe inputs; the request counters that rank the import-mark candidates are not kept,
-  so the lowest good id goes first; a chosen agreement that stops holding is kept and waited on, where the original's merchant drops its choice. The table holds rows and
-  resolves their houses live, so a row several houses carry costs one entry here and one per house there. The tally is `TradeLedger`,
-  saved with the game; the diplomacy window prints it (`miscwindow` 360) at its foot for a player
-  both sides hold as `friend`, the one case the original's window draws the line in (byte-level). Above
-  that line the window lists what the selected player's houses trade, each agreement once
-  (`Simulation.tradeOffersOf`), greyed out under a lock note while either side's stance is not
-  `friend`, with the viewer's own declaration offered in place; authored, since the original names a
-  tribe's agreements only in a trader's own window.
+- The partner pays out of real stock: the trader's fetch fails at a shelf holding nothing, and he comes back
+  for the goods he is owed without paying again (reading). A computer seat's houses of the storage main type
+  hold it because its scripted handler writes 5 over every one of their stock slots on every sixth turn
+  (`turn % 6 == 0`), a fuller shelf cut down too (reading). The corpus relies on it: most computer seats'
+  trade houses are authored empty, the trade tutorial's among them, and no row pays out more than 5 a batch.
+- This build registers the rows through the `addTradeAgreement` setup command (`components/trade.ts`),
+  resolves the house by its mission object id at use, refuses a house of a human seat (a match participant
+  without the `AiControl` marker) when a match is set up, and runs the trader through the planner's trade
+  rung (`systems/trade/`). Here at every house carrying a map agreement the agreement itself pays the take
+  goods and takes the give goods, whatever the house stores, banking the give goods on its shelf while it
+  has room (a mission may count them) and dropping them otherwise; the original pays out of the house's
+  stock, which the computer seat's handler refills. Here also the trader works the route on foot, a unit in
+  its hands a trip, or with a hauling cart (VEHICLES.md "Hauling cart"), where the original's trader idles
+  without a commanded cart; a hold too small for a whole exchange carries it over several trips, where the
+  original waits for room; a stop the trader cannot reach is waited out for its failed-goal memo's span.
+  Approximations: the load and unload clips at the house move the unit straight between the shelf and the
+  hold, where the original carries each unit to the cart; the trader's hold write keeps the wanted amount on
+  the actual one whatever crew is attached (`tradeVehicleStock`, see VEHICLES.md "Cargo"); a house's minimum
+  stock is its recipe inputs; the request counters that rank the import-mark candidates are not kept, so the
+  lowest good id goes first; a chosen agreement that stops holding is kept and waited on, where the
+  original's merchant drops its choice. The table holds rows and resolves their houses live, so a row
+  several houses carry costs one entry here and one per house there. The tally is `TradeLedger`, saved with
+  the game; the diplomacy window prints it (`miscwindow` 360) at its foot for a player both sides hold as
+  `friend`, the one case the original's window draws the line in (byte-level). Above that line the window
+  lists what the selected player's houses trade, each agreement once (`Simulation.tradeOffersOf`), greyed
+  out under a lock note while either side's stance is not `friend`, with the viewer's own declaration
+  offered in place; authored, since the original names a tribe's agreements only in a trader's own window.
 
 ## On-screen info lines
 
@@ -1275,20 +1263,19 @@ component.
 
 ## Seats played as another civilization
 
-A session may play a seat as another civilization than the roster row authors (`tribe=`, `tribes=`,
-a lobby choice). That seat's authored people become the chosen people, and so does everything of the
-authored people the script will hand it. Things of another people stay that people: a scenario that
-gives a viking seat saracen allies keeps them saracen, and a seat's own authored franks stay franks.
-A hero keeps his people, a monster or an animal its kind; a vehicle takes the chosen people, with the seats
-and the hit points they build it with, keeping its health fraction (a ship with a rider in a slot past
-those seats keeps its own seats). A house
-of the authored people's set takes the chosen set's default look for its type; walls, wonders and types
-the chosen set lacks keep their look. A soldier becomes the chosen people's soldier of the same class.
-The dragon a map places as a byzantine wooden spearman is a monster, so it stays a dragon. A house a
-handover delivers keeps its look when the two looks stand on different cells; the seat's own houses
-and spawns are placed fresh. A thing a re-tribed seat hands another keeps its giver's choice. Other
-seats keep their people, except a seat handed whole, whose roster row takes the chosen people when
-it was authored as the same people, so what it raises reaches the seat as the chosen people too. This is our rule; the original has no civilization choice for a map.
+A session may play a seat as another civilization than the roster row authors (`tribe=`, `tribes=`, a lobby
+choice). That seat's authored people become the chosen people, and so does everything of the authored people
+the script will hand it. Things of another people stay that people: a scenario that gives a viking seat
+saracen allies keeps them saracen, and a seat's own authored franks stay franks. A hero keeps his people, a
+monster or an animal its kind; a vehicle takes the chosen people, with their seats and hit points. A house
+of the authored people's set takes the chosen set's default look for its type; walls, wonders and types the
+chosen set lacks keep their look. A soldier becomes the chosen people's soldier of the same class. The
+dragon a map places as a byzantine wooden spearman is a monster, so it stays a dragon. A house a handover
+delivers keeps its look when the two looks stand on different cells; the seat's own houses and spawns are
+placed fresh. A thing a re-tribed seat hands another keeps its giver's choice. Other seats keep their
+people, except a seat handed whole, whose roster row takes the chosen people when it was authored as the
+same people, so what it raises reaches the seat as the chosen people too. This is our rule; the original has
+no civilization choice for a map.
 
 A person stored without a tribe is of his seat's people and follows the seat's choice. One who names
 a tribe, a hero, a man of no people and a monster are pinned and keep their people
@@ -1419,12 +1406,9 @@ behavior (a reading, the same in the owned 2001 copy; not timed against the runn
   animals turned wild; a winner keeps playing.
 - The goods and inhabitants rows also show their progress (`have/need`) in the on-screen info lines.
 
-Here: a map whose players contest points shows every playing seat's score in the goals and tells of each
-gained point in a centre-screen notice (`packages/sim/src/systems/missions/contest.ts`). The script sets such a
-contest when two seats or more each have an `InfoCountGoodsInArea` line of their own and a rule that names the
-seat in `MissionWon` once enough of that good lies in that area. Where the rule that lays the good, or the one
-that starts it, asks for the seat's unit in an area (`FindPosByPlayersMapMoveable`), the goals also show how long
-the seat has held it. Of the multiplayer corpus, `diamentowa_dolina` and `piramida_skarbow` set one.
+Here a map whose players contest points shows every score in the goals
+(`packages/sim/src/systems/missions/contest.ts`); in the multiplayer corpus `diamentowa_dolina` and
+`piramida_skarbow` do.
 
 Here: the map format adds two defaults ([how a match ends](MAP-FORMAT.md#how-a-match-ends)), and in a
 duel (`GameSession.duel`) the first verdict of either player decides for both.
