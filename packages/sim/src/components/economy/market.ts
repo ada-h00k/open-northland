@@ -131,9 +131,8 @@ export const WarSpoils = defineComponent<{
 const withinMinute = (slot: SpoilsSlot, tick: number): boolean => tick - slot.from < TICKS_PER_MINUTE;
 
 export function recordSpoils(world: World, player: number, tick: number, value: number): void {
-  let carrier: Entity | undefined;
-  for (const e of world.query(WarSpoils)) if (world.get(e, WarSpoils).player === player) carrier = e;
-  if (carrier === undefined) {
+  let carrier = playerCarrier(world, WarSpoils, player);
+  if (carrier === null) {
     carrier = world.create();
     world.add(carrier, WarSpoils, { player, total: 0, recent: [] });
   }
@@ -179,10 +178,8 @@ export function recordMarketDeal(
   goodType: number,
   { units, value }: TradeSum,
 ): void {
-  let carrier: Entity | undefined;
-  for (const e of world.query(MarketTurnover))
-    if (world.get(e, MarketTurnover).player === player) carrier = e;
-  if (carrier === undefined) {
+  let carrier = playerCarrier(world, MarketTurnover, player);
+  if (carrier === null) {
     carrier = world.create();
     world.add(carrier, MarketTurnover, { player, sell: new Map(), buy: new Map() });
   }
