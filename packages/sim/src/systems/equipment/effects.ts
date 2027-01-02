@@ -176,7 +176,7 @@ export function spendPoisonUse(
 }
 
 /** A shot a carried good set alight, with the fire it strikes with. */
-export interface LitShot {
+interface LitShot {
   readonly fire: EquipFire | undefined;
 }
 

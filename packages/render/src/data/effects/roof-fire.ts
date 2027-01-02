@@ -9,7 +9,7 @@ import { frac } from './random.js';
  */
 
 /** A wall of fire along a ridge, a tall tongue out of one spot, and the low flames that creep over a roof. */
-export const ROOF_FIRES = ['wall', 'tongue', 'creep'] as const;
+const ROOF_FIRES = ['wall', 'tongue', 'creep'] as const;
 export type RoofFire = (typeof ROOF_FIRES)[number];
 
 const WIDTH = 72;

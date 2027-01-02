@@ -484,7 +484,7 @@ export interface ArmyPoints {
 }
 
 /** Which fighters {@link armyPointsOf} counts, and how. */
-export interface ArmyCount {
+interface ArmyCount {
   /** Only the men this admits; absent, every one. */
   readonly counts?: (e: Entity) => boolean;
   /** The men holding a post, each weighed `weight` times; absent, like the rest. */

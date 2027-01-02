@@ -131,7 +131,7 @@ export function assistantWithheldGoods(
 }
 
 /** The experience percent from which the assistant hands a man no more experience raises, while his player
- *  names no other. Owner's ruling: everyone it still gives something, as a parchment serves as a weak tool at full
+ *  names no other. Our rule: everyone it still gives something, as a parchment serves as a weak tool at full
  *  experience. */
 export const DEFAULT_ASSISTANT_EXPERIENCE_LIMIT = 100;
 /** The inclusive range of that percent. The top one stops only those a raise gives nothing any more. */

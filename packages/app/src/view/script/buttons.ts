@@ -12,7 +12,7 @@ import {
   withOwnRows,
 } from '../../hud/dom/map-buttons/rows.js';
 
-export interface ScriptButtonsDeps {
+interface ScriptButtonsDeps {
   readonly plane: HTMLElement;
   readonly host: Pick<SessionHost, 'shownButtons'>;
   /** The seat whose buttons show; null for a viewer who plays none. */

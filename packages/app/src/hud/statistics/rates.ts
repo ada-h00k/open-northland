@@ -5,7 +5,7 @@ import type { SeatStatistics } from './reads.js';
 /** Game minutes of stock left under which a falling good runs out soon: drawn as a problem. */
 export const RUNS_OUT_MINUTES = 10;
 /** Game minutes of stock left under which a falling good runs low: drawn as a warning. */
-export const RUNS_LOW_MINUTES = 30;
+const RUNS_LOW_MINUTES = 30;
 /** Samples a "lasts for" figure waits for, so the first minutes' start-up is not read as a trend. */
 export const LASTS_LEAST_SAMPLES = 3;
 
