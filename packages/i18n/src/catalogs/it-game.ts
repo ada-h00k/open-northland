@@ -2033,7 +2033,7 @@ export const itGame = {
         },
         giveAgility: {
           label: 'Pozione della sfocatura',
-          tip: "Ogni soldato senza pozione della sfocatura ne preleva una dal magazzino, nell'ordine delle armi qui sotto. Arcieri e balestrieri non la prendono.",
+          tip: 'Per i soldati che combattono corpo a corpo.',
         },
         giveGreekFire: {
           label: 'Fuoco greco',

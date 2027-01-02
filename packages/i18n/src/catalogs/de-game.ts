@@ -2135,7 +2135,7 @@ export const deGame = {
         },
         giveAgility: {
           label: 'Trank des Verschwimmens',
-          tip: 'Jeder Soldat ohne Trank des Verschwimmens holt sich einen aus dem Lager, in der Reihenfolge der Waffen darunter. Bogen- und Armbrustschützen nehmen keinen.',
+          tip: 'Für Soldaten im Nahkampf.',
         },
         giveGreekFire: {
           label: 'Griechisches Feuer',

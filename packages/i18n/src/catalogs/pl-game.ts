@@ -1988,7 +1988,7 @@ export const plGame = {
         },
         giveAgility: {
           label: 'Mikstura Rozmycia',
-          tip: 'Każdy żołnierz bez Mikstury Rozmycia pójdzie po nią do magazynu, w kolejności broni poniżej. Łucznicy i kusznicy jej nie biorą.',
+          tip: 'Dla żołnierzy walczących wręcz.',
         },
         giveGreekFire: {
           label: 'Ogień Grecki',

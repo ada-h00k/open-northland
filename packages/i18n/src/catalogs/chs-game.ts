@@ -1913,7 +1913,7 @@ export const chsGame = {
         },
         giveAgility: {
           label: '朦胧药水',
-          tip: '每个没有朦胧药水的士兵都会去仓库领一瓶，按下方的武器顺序。弓箭手和弩手不领。',
+          tip: '发给近战士兵。',
         },
         giveGreekFire: {
           label: '希腊火',

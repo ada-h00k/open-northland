@@ -2004,7 +2004,7 @@ export const enGame = {
         },
         giveAgility: {
           label: 'Blur Potion',
-          tip: 'Every soldier without a Blur Potion fetches one from the store, in the order of the weapons below. Archers and crossbowmen take none.',
+          tip: 'For soldiers who fight hand to hand.',
         },
         giveGreekFire: {
           label: 'Greek Fire',

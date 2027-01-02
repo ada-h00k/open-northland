@@ -1914,7 +1914,7 @@ export const chtGame = {
         },
         giveAgility: {
           label: '朦朧藥水',
-          tip: '每位沒有朦朧藥水的士兵都會去倉庫領一瓶，依下方的武器順序。弓箭手和弩手不領。',
+          tip: '發給近戰士兵。',
         },
         giveGreekFire: {
           label: '希臘火',
