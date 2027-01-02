@@ -68,7 +68,8 @@ function lacksFaith(ctx: UnitPanelModelContext, ent: SnapshotEntity, needs: Sett
   return job !== undefined && ctx.needsReligion?.(job) === true;
 }
 
-/** Whether the person's Energy has run out while his needs drain. A priest gives Health to nobody in that state. */
+/** Whether the person's Energy has run out while his needs drain. A priest gives Health to nobody in that
+ *  state. */
 export function energySpent(needs: SettlerNeedsView, tick: number): boolean {
   return needs.drain !== 'none' && systems.needLevel(needs, 'hunger', tick) >= ONE;
 }

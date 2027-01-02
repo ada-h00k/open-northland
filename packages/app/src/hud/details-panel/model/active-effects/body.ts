@@ -1,6 +1,6 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
-import { components, entitiesWith, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
+import { components, entitiesWith, systems, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
 import {
   ablazeOf,
   mendingOf,
@@ -16,8 +16,6 @@ import { type ActiveEffect, effect } from './effect.js';
 import { isUnharmed, nodeOf } from './person.js';
 
 const PERCENT = 100;
-/** How far from its centre a ground fire burns, in map points: the one it lies on and the six around. */
-const GROUND_FIRE_REACH = 1;
 
 /** What is at work in the person's body, whoever looks: what holds or slows it, wounds it or heals it. */
 export function bodyEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): readonly ActiveEffect[] {
@@ -146,7 +144,7 @@ function groundFireOutTick(snapshot: WorldSnapshot, ent: SnapshotEntity): number
     if (hx === undefined || hy === undefined) continue;
     const lit = num(fire?.player);
     if (lit !== undefined && owner !== undefined && seatsAtPeace(snapshot, lit, owner)) continue;
-    if (hexDistanceBetween(hx, hy, at.hx, at.hy) <= GROUND_FIRE_REACH) {
+    if (hexDistanceBetween(hx, hy, at.hx, at.hy) <= systems.GROUND_FIRE_REACH) {
       last = Math.max(last, num(fire?.outTick) ?? 0);
     }
   }

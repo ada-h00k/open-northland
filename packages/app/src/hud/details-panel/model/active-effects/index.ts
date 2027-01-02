@@ -10,6 +10,7 @@ import {
   practisedTradesOf,
   type SnapshotEntity,
   settlerSkillOf,
+  settlerTribeOf,
   storedNeedsOf,
 } from '@open-northland/world/game/snapshot/index';
 import { PRACTISED_LEARNING_TIMES } from '../../../experience-gain.js';
@@ -92,13 +93,17 @@ function blesserOf(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, ent: Sna
   return hp > 0 ? { by: 'priest', hp } : null;
 }
 
-/** The experience percent `priest` blesses by, off his trade's general track. */
+/** The experience percent `priest` blesses by, off his trade's general track, up to the most his nation
+ *  reads. */
 function priestPercent(ctx: UnitPanelModelContext, priest: SnapshotEntity): number {
   const jobType = playedJobIn(ctx, priest);
   const track = ctx.jobExperience.find((t) => t.jobType === jobType && t.goodTypes.length === 0);
-  return track === undefined
-    ? 0
-    : systems.experiencePercent(settlerSkillOf(priest.components).get(track.typeId) ?? 0);
+  if (track === undefined) return 0;
+  const nation = ctx.tribes.find((tribe) => tribe.typeId === settlerTribeOf(priest))?.nation;
+  return systems.experiencePercent(
+    settlerSkillOf(priest.components).get(track.typeId) ?? 0,
+    systems.experienceMaxPctIn(nation, track.jobType),
+  );
 }
 
 /** Whether the person's need bars change at all: a script or a hero's nature holds some still. */

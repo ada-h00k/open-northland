@@ -8,7 +8,7 @@ import {
   GOOD_SWORD_SHORT,
 } from '@open-northland/content/catalog/ids/index';
 import { JOB_PRIEST, JOB_SMITH, JOB_SOLDIER } from '@open-northland/content/catalog/jobs';
-import { MISSION_BEHAVIOUR } from '@open-northland/data';
+import { MISSION_BEHAVIOUR, NationTraits } from '@open-northland/data';
 import { currentLocale, setActiveLocale } from '@open-northland/i18n';
 import { components, type EntitySnapshot, fx, ONE, systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -457,6 +457,12 @@ describe('active effects', () => {
     });
     expect(besideTemple(standing(), practised, { jobExperience: [PRIEST_TRACK] })).toMatchObject([
       { text: expect.stringContaining(`o ${systems.BLESSING_HITPOINTS_AT_FULL} na sekundę`) },
+    ]);
+    const RAISED_MAX_PCT = 200;
+    const nation = NationTraits.parse({ experienceMaxPct: { [JOB_PRIEST]: RAISED_MAX_PCT } });
+    const tribes = sandboxCtx().tribes.map((tribe) => ({ ...tribe, nation }));
+    expect(besideTemple(standing(), practised, { jobExperience: [PRIEST_TRACK], tribes })).toMatchObject([
+      { text: expect.stringContaining(`o ${systems.blessingHitpointsAt(RAISED_MAX_PCT)} na sekundę`) },
     ]);
     for (const other of [
       priest(systems.BLESSING_RADIUS + 1),

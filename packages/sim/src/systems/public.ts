@@ -111,6 +111,7 @@ export {
 } from './conflict/engagement.js';
 export { FLEE_STEP_NODES } from './conflict/flee.js';
 export { FLIGHT_REACH_NODES } from './conflict/fright.js';
+export { GROUND_FIRE_REACH } from './conflict/ground-fire.js';
 export { ALARM_PEOPLE_RADIUS_NODES, ALARM_SOLDIER_RADIUS_NODES } from './conflict/hit-alarm.js';
 export { HUNT_CHASE_SLACK_NODES } from './conflict/hunting/ground.js';
 export { HUNT_PREY_SCORE_CEILING } from './conflict/hunting/index.js';

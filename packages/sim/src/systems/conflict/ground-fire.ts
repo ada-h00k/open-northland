@@ -20,6 +20,8 @@ import { targetMaterial, weaponDamageVsTarget } from './weapons.js';
 type Fire = NonNullable<(typeof GroundFire)['__value']>;
 
 const PERCENT = 100;
+/** Map points (hex distance) from its centre a ground fire burns: its own and the six around it. */
+export const GROUND_FIRE_REACH = 1;
 /** The most bodies one pulse burns per map point; a point holds far fewer. */
 const BURNT_PER_NODE = 16;
 
